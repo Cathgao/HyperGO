@@ -88,8 +88,8 @@ jobs:
           fi
           apksigner="$ANDROID_HOME/build-tools/37.0.0/apksigner"
           "$apksigner" verify "${built[0]}"
-          # apksigner prints "Signer #1 ..." or "Signer (minSdkVersion=..., ...) ..." depending on the signing scheme
-          cert=$("$apksigner" verify --print-certs "${built[0]}" | sed -nE 's/^Signer.* certificate SHA-256 digest: //p' | head -1)
+          # apksigner prints "V3.0 Signer: ...", "Signer #1 ..." or "Signer (minSdkVersion=...) ..." depending on the scheme
+          cert=$("$apksigner" verify --print-certs "${built[0]}" | sed -nE 's/^.*Signer.*certificate SHA-256 digest: //p' | head -1)
           if [ -z "$cert" ]; then
             echo "::error::Could not read the signing certificate digest"
             exit 1

@@ -42,10 +42,10 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/statusbar-dark.webp">
-  <img src="docs/images/statusbar-light.webp" alt="状态栏效果示意：时钟显示秒数，网速双排显示，电池温度、电流与功率，电量显示在电池图标内，双卡信号上下堆叠，WLAN 图标标出 Wi-Fi 6" width="100%">
+  <img src="docs/images/statusbar-light.webp" alt="状态栏效果示意：常驻超级岛、iOS 27 风格的双排信号与电量数字镂空的电池胶囊；下方为三种双排信号风格、三种电池样式和超级岛常驻尺寸" width="100%">
 </picture>
 
-<p align="center"><sub>状态栏效果示意图，按 HyperGO 的实际选项绘制，并非实机截图</sub></p>
+<p align="center"><sub>示意图，按 HyperGO 渲染代码中的实际尺寸与样式绘制，并非实机截图</sub></p>
 
 | 分类 | 包含 |
 | :-- | :-- |
