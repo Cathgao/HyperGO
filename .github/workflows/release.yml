@@ -2,6 +2,7 @@ name: Release
 
 # Runs only when started by hand: Actions tab -> Release -> Run workflow, or `gh workflow run release.yml`.
 # The version comes from app/build.gradle.kts: versionName "Canary 1.0.0" -> tag v1.0.0-canary (pre-release).
+# After a successful release the same APK is synced to the LSPosed modules repo (sync-modules-repo.yml).
 on:
   workflow_dispatch:
     inputs:
@@ -21,6 +22,8 @@ jobs:
   release:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
     steps:
       - uses: actions/checkout@v7
 
@@ -140,3 +143,10 @@ jobs:
       - name: Remove signing key
         if: always()
         run: rm -f keystore/release.jks keystore/keystore.properties
+
+  sync-modules-repo:
+    needs: release
+    uses: ./.github/workflows/sync-modules-repo.yml
+    with:
+      tag: ${{ needs.release.outputs.tag }}
+    secrets: inherit

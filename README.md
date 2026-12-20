@@ -130,7 +130,8 @@ keyPassword=你的密钥密码
 | 工作流 | 触发方式 | 作用 |
 | :-- | :-- | :-- |
 | [Build](.github/workflows/build.yml) | 推送到 `main`、Pull Request、手动 | 编译调试版和发布版，上传调试版 APK |
-| [Release](.github/workflows/release.yml) | 仅手动 | 用正式签名构建发布版，创建 GitHub Release |
+| [Release](.github/workflows/release.yml) | 仅手动 | 用正式签名构建发布版，创建 GitHub Release，再同步到 LSPosed 模块仓库 |
+| [Sync to LSPosed modules repo](.github/workflows/sync-modules-repo.yml) | Release 完成后自动调用，也可手动 | 把已发布版本的同一个 APK 发到 [Xposed-Modules-Repo/com.eggfine.hypergo](https://github.com/Xposed-Modules-Repo/com.eggfine.hypergo) |
 
 发版步骤：
 
@@ -138,6 +139,8 @@ keyPassword=你的密钥密码
 2. 在 Actions 页面运行 Release，或执行 `gh workflow run release.yml`。
 
 标签由 `versionName` 自动生成，例如 `Canary 1.0.0` 对应 `v1.0.0-canary`。名称中带 Canary、Alpha、Beta 或 RC 的版本会标记为预发布。标签已存在时工作流会直接停止，不会覆盖旧版本。
+
+发布成功后会自动把同一个 APK 同步到 LSPosed 模块仓库，标签按模块仓库的格式生成，例如 `2-Canary_1.0.0`，并以正式版发布。模块仓库里已有该版本时会跳过。同步失败时，可以在 Actions 页面单独运行 Sync to LSPosed modules repo，或执行 `gh workflow run sync-modules-repo.yml -f tag=v1.0.0-canary`。
 
 <details>
 <summary><b>Release 所需的仓库密钥</b></summary>
@@ -150,6 +153,7 @@ keyPassword=你的密钥密码
 | `KEYSTORE_PASSWORD` | 密钥库密码 |
 | `KEY_ALIAS` | 密钥别名 |
 | `KEY_PASSWORD` | 密钥密码 |
+| `MODULES_REPO_TOKEN` | 能在模块仓库创建 Release 的访问令牌（细粒度令牌授予该仓库的 Contents 读写权限） |
 
 </details>
 
