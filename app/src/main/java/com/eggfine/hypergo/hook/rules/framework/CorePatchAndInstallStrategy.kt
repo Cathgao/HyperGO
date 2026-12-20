@@ -19,11 +19,68 @@ import io.github.libxposed.api.XposedModule
  *   `protectAppFromClearData`, `shouldInstallTargetSdkFail`, `assertValidApkAndInstaller`,
  *   `checkInstallRestriction`, `verifyInstallFromShell`
  * - `com.android.server.pm.verify.domain.DomainVerificationService`: `approvalLevelForDomain`
+ *
+ * `compareSignatures` is only relaxed for install / update verification. Boot-time scan policy must see
+ * the real result, because it decides whether a package counts as platform-signed:
+ * - `InstallPackageHelper.adjustScanFlags` grants SCAN_AS_PRIVILEGED to a non-platform-signed member of a
+ *   privileged shared user only when `compareSignatures(platform, pkg) != SIGNATURE_MATCH`. A faked match
+ *   strips `android.uid.bluetooth` (com.android.bluetooth, com.xiaomi.bluetooth) of its privileged
+ *   permissions and Bluetooth can no longer turn on.
+ * - `ScanPackageUtils.applyPolicy` sets `signedWithPlatformKey` from the same comparison; a faked match
+ *   marks every package as platform-signed.
  */
 class CorePatchAndInstallStrategy : HookStrategy {
     override val id: String = "system_corepatch_and_install"
     override val targetPackage: String = "system"
     override val isSystemServer: Boolean = true
+
+    /** Depth of scan-policy calls on this thread; while > 0, signature comparisons are left untouched. */
+    private val scanPolicyDepth = ThreadLocal.withInitial { 0 }
+
+    /** Set when the scan-policy guard hooks could not be installed, so the stack is checked instead. */
+    @Volatile
+    private var scanPolicyGuardMissing = false
+
+    private fun isInScanPolicy(): Boolean {
+        if (scanPolicyDepth.get() > 0) return true
+        if (!scanPolicyGuardMissing) return false
+        return Throwable().stackTrace.any { frame ->
+            (frame.methodName == "adjustScanFlags" &&
+                frame.className == "com.android.server.pm.InstallPackageHelper") ||
+                (frame.methodName == "applyPolicy" &&
+                    frame.className == "com.android.server.pm.ScanPackageUtils")
+        }
+    }
+
+    private fun installScanPolicyGuards(
+        module: XposedModule,
+        classLoader: ClassLoader,
+        handles: MutableList<XposedInterface.HookHandle>
+    ) {
+        var installed = 0
+        for ((className, methodName) in listOf(
+            "com.android.server.pm.InstallPackageHelper" to "adjustScanFlags",
+            "com.android.server.pm.ScanPackageUtils" to "applyPolicy"
+        )) {
+            val cls = ReflectHelper.loadClassOrNull(classLoader, className, module) ?: continue
+            ReflectHelper.findAllMethodsByNameOrR8(cls, methodName).forEach { m ->
+                ReflectHelper.hookSafe(module, "${id}_scan_guard_${methodName}_${m.parameterCount}", m) { chain ->
+                    val depth = scanPolicyDepth.get()
+                    scanPolicyDepth.set(depth + 1)
+                    try {
+                        chain.proceed()
+                    } finally {
+                        scanPolicyDepth.set(depth)
+                    }
+                }?.let {
+                    handles.add(it)
+                    installed++
+                }
+            }
+        }
+        // Without both guards, fall back to inspecting the stack on every relaxed comparison.
+        scanPolicyGuardMissing = installed < 2
+    }
 
     override fun isEnabled(config: HookConfigStore): Boolean {
         return config.moduleEnabled && config.system.framework.isCorePatchOrInstallActive()
@@ -133,11 +190,16 @@ class CorePatchAndInstallStrategy : HookStrategy {
                                 }?.let { handles.add(it) }
                             }
                         }
+                        installScanPolicyGuards(module, classLoader, handles)
                         for (cmpName in listOf("compareSignatures", "compareSignatureArrays")) {
                             ReflectHelper.findAllMethodsByNameOrR8(cls, cmpName).forEach { m ->
                                 if (m.returnType == Int::class.javaPrimitiveType) {
                                     ReflectHelper.hookSafe(module, "${id}_${cmpName}_${m.parameterCount}", m) { chain ->
                                         if (!config.moduleEnabled || !config.system.framework.corePatchAllowMismatchedSign) {
+                                            return@hookSafe chain.proceed()
+                                        }
+                                        // Scan policy decides platform-key and privileged status: keep the real result.
+                                        if (isInScanPolicy()) {
                                             return@hookSafe chain.proceed()
                                         }
                                         val raw = chain.proceed()
