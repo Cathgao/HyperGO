@@ -11,6 +11,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const root = dirname(fileURLToPath(import.meta.url));
 const chrome = process.env.CHROME || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 const svg = (name) => readFileSync(join(root, 'svg', name), 'utf8').trim();
+// SVGs rendered as data URLs cannot load files, so inline ../screenshots/* references as data URIs.
+const inlineShots = (src) => src.replace(/href="\.\.\/screenshots\/([^"]+)"/g, (_, f) =>
+  `href="data:image/${f.split('.').pop()};base64,${readFileSync(join(root, 'screenshots', f)).toString('base64')}"`);
 const sized = (src, px) => src.replace('<svg ', `<svg width="${px}" height="${px}" `);
 
 const mark = svg('hypergo.svg');
@@ -43,8 +46,8 @@ for (const [name, k] of Object.entries(densities)) {
 }
 
 // README images (1280-wide artboards, light + dark), exported at 2x for high-density screens.
-for (const name of ['banner', 'highlights', 'statusbar', 'architecture']) for (const theme of ['light', 'dark']) {
-  const src = svg(`${name}-${theme}.svg`).replace(/width="(\d+)" height="(\d+)"/, (_, w, h) => `width="${w * 2}" height="${h * 2}"`);
+for (const name of ['banner', 'highlights', 'statusbar', 'architecture', 'showcase']) for (const theme of ['light', 'dark']) {
+  const src = inlineShots(svg(`${name}-${theme}.svg`)).replace(/width="(\d+)" height="(\d+)"/, (_, w, h) => `width="${w * 2}" height="${h * 2}"`);
   const [, w, h] = src.match(/width="(\d+)" height="(\d+)"/);
   jobs.push({ svg: src, w: +w, h: +h, out: `../docs/images/${name}-${theme}.webp` });
 }

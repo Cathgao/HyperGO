@@ -22,7 +22,7 @@
 
 专为 HyperOS 4 原生适配的 LSPosed 系统增强与定制模块
 
-[功能](#功能) &emsp; [工作原理](#工作原理) &emsp; [运行要求](#运行要求) &emsp; [安装与使用](#安装与使用) &emsp; [从源码构建](#从源码构建) &emsp; [许可证](#许可证)
+[实机效果](#实机效果) &emsp; [功能](#功能) &emsp; [工作原理](#工作原理) &emsp; [运行要求](#运行要求) &emsp; [安装与使用](#安装与使用) &emsp; [从源码构建](#从源码构建) &emsp; [许可证](#许可证)
 
 </div>
 
@@ -37,6 +37,15 @@
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/highlights-dark.webp">
   <img src="docs/images/highlights-light.webp" alt="五项亮点：两套界面风格；熔断保护，Hook 出错达到阈值（默认 3 次）时自动停用并回退系统原始逻辑；抗混淆定位，DexKit 按特征定位并缓存结果；原生层 Hook，为 Rust 与 Flutter 构建的 HyperOS 4 桌面提供支持；配置备份，设置可导出为 JSON 并恢复" width="100%">
 </picture>
+
+## 实机效果
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/showcase-dark.webp">
+  <img src="docs/images/showcase-light.webp" alt="三张实机截图：双排信号图标设置页，带状态栏实时预览和 HyperOS 3、iOS 26、iOS 27、自定义 SVG 四种风格；桌面，状态栏显示双排信号与电量胶囊；超级岛，同时显示双排信号与电量胶囊" width="100%">
+</picture>
+
+<p align="center"><sub>HyperOS 4 实机截图</sub></p>
 
 ## 功能
 
