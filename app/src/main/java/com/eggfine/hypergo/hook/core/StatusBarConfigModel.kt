@@ -1,0 +1,896 @@
+package com.eggfine.hypergo.hook.core
+
+import android.content.SharedPreferences
+import kotlin.math.abs
+
+/**
+ * Shared preference keys & Remote File names synchronized between App (libxposed/service)
+ * and hooked SystemUI processes (XposedModule.getRemotePreferences / openRemoteFile).
+ */
+object PrefKeys {
+    const val REMOTE_PREFS_GROUP = "hypergo_prefs"
+    const val MODULE_ENABLED = "module_enabled"
+    const val DEBUG_LOG_ENABLED = "debug_log_enabled"
+
+    // Remote File names (no path separators per libxposed API 102 contract)
+    const val REMOTE_FILE_CUSTOM_FONT = "sb_custom_font.ttf"
+    const val REMOTE_FILE_MOBILE_TYPE_FONT = "sb_mobile_type_font.ttf"
+    const val REMOTE_FILE_SIGNAL_SINGLE_SVG = "sb_signal_single.svg"
+    const val REMOTE_FILE_SIGNAL_STACKED_SVG = "sb_signal_stacked.svg"
+    const val REMOTE_FILE_WIFI_SVG = "sb_wifi_custom.svg"
+
+    // === 1.1 Clock & Variable Font ===
+    const val CLOCK_ENABLED = "sb_clock_enabled"
+    const val CLOCK_GEEK_MODE = "sb_clock_geek_mode"
+    const val CLOCK_SHOW_SECONDS = "sb_clock_show_seconds"
+    const val CLOCK_LEADING_ZERO = "sb_clock_leading_zero"
+    const val CLOCK_SHOW_AM_PM = "sb_clock_show_am_pm"
+    const val CLOCK_FIXED_WIDTH = "sb_clock_fixed_width"
+    const val CLOCK_DISABLE_ANIM = "sb_clock_disable_anim"
+    const val CLOCK_FIX_COLOR = "sb_clock_fix_color"
+    const val CLOCK_HIDE_PAD_DATE = "sb_clock_hide_pad_date"
+    const val CLOCK_PATTERN_STATUSBAR = "sb_clock_pat_sb"
+    const val CLOCK_PATTERN_BIG = "sb_clock_pat_big"
+    const val CLOCK_PATTERN_DATE = "sb_clock_pat_date"
+    const val CLOCK_PATTERN_LANDSCAPE = "sb_clock_pat_land"
+    const val CLOCK_PATTERN_CC_DATE = "sb_clock_pat_cc_date"
+    const val CLOCK_CUSTOM_SIZE = "sb_clock_custom_size" // 0f = default, else sp
+    const val CLOCK_PADDING_START = "sb_clock_pad_start" // -1 = default, else dp
+    const val CLOCK_PADDING_END = "sb_clock_pad_end" // -1 = default, else dp
+    const val CLOCK_LINE_SPACING = "sb_clock_line_spacing" // 1.0f = default
+    const val CLOCK_ALIGN_MODE = "sb_clock_align_mode" // 0=start, 1=center, 2=end
+
+    const val FONT_ENABLED = "sb_font_enabled"
+    const val FONT_MODE = "sb_font_mode" // 0=system default, 1=MiSansVF, 2=custom remote font
+    const val FONT_WEIGHT_CLOCK = "sb_fw_clock" // 0=default, else 100..900
+    const val FONT_WEIGHT_DATE = "sb_fw_date"
+    const val FONT_WEIGHT_BIG_CLOCK = "sb_fw_big_clock"
+    const val FONT_WEIGHT_CC_DATE = "sb_fw_cc_date"
+    const val FONT_WEIGHT_CARRIER = "sb_fw_carrier"
+    const val FONT_WEIGHT_MOBILE_TYPE = "sb_fw_mobile_type"
+    const val FONT_WEIGHT_BATTERY = "sb_fw_battery"
+    const val FONT_WEIGHT_NET_SPEED = "sb_fw_net_speed"
+
+    // === 1.2 Mobile Network & 5G ===
+    const val MOBILE_HIDE_SIM1 = "sb_mobile_hide_sim1"
+    const val MOBILE_HIDE_SIM2 = "sb_mobile_hide_sim2"
+    const val MOBILE_ONLY_DATA_SIM = "sb_mobile_only_data_sim"
+    const val MOBILE_HIDE_NO_SIM = "sb_mobile_hide_no_sim"
+    const val MOBILE_CUSTOM_TYPE_ENABLED = "sb_mobile_custom_type_en"
+    const val MOBILE_CUSTOM_TYPE_MAP = "sb_mobile_custom_type_map" // '|' joined 15 slots
+    const val MOBILE_STANDALONE_TYPE = "sb_mobile_standalone_type" // 0=default, 1=force on, 2=force off
+    const val MOBILE_TYPE_FONT_MODE = "sb_mobile_type_font_mode" // MobileTypeFontStyle.code
+    const val MOBILE_TYPE_FONT_WEIGHT = "sb_mobile_type_font_weight" // 0=default, else 100..900
+    const val MOBILE_TYPE_WIDTH_SCALE = "sb_mobile_type_width_scale" // 0.70..1.20
+    const val MOBILE_TYPE_SIZE = "sb_mobile_type_size" // 0f = default, else sp
+    const val MOBILE_TYPE_OFFSET_Y = "sb_mobile_type_offset_y" // dp
+    const val MOBILE_SWAP_TYPE_SIGNAL = "sb_mobile_swap_type_sig"
+    const val MOBILE_HIDE_TYPE = "sb_mobile_hide_type"
+    const val MOBILE_HIDE_TYPE_ON_WIFI = "sb_mobile_hide_type_wifi"
+    const val MOBILE_HIDE_ACTIVITY = "sb_mobile_hide_activity"
+    const val MOBILE_HIDE_ROAM = "sb_mobile_hide_roam"
+    const val MOBILE_HIDE_SMALL_ROAM = "sb_mobile_hide_small_roam"
+    const val MOBILE_DISABLE_GLOBAL_ROAM = "sb_mobile_disable_global_roam"
+    const val MOBILE_HIDE_VOLTE = "sb_mobile_hide_volte"
+    const val MOBILE_HIDE_VOLTE_NO_SVC = "sb_mobile_hide_volte_nosvc"
+    const val MOBILE_HIDE_VOWIFI = "sb_mobile_hide_vowifi"
+    const val MOBILE_HIDE_HD = "sb_mobile_hide_hd"
+
+    // === 1.2b Dual-Row / Stacked Signal Icon (Hyper Helper style) ===
+    const val STACKED_SIGNAL_ENABLED = "sb_stacked_enabled"
+    const val STACKED_SIGNAL_STYLE = "sb_stacked_style" // 0=HyperOS3, 1=iOS26, 2=iOS27, 3=CustomSVG
+    const val STACKED_SIGNAL_SCALE = "sb_stacked_scale" // 0.7..1.4
+    const val STACKED_SIGNAL_FG_ALPHA = "sb_stacked_fg_alpha" // 0.3..1.0
+    const val STACKED_SIGNAL_BG_ALPHA = "sb_stacked_bg_alpha" // 0.1..0.8
+    const val STACKED_SIGNAL_ERR_ALPHA = "sb_stacked_err_alpha" // 0.2..1.0
+    const val STACKED_SIGNAL_SHOW_SMALL_TYPE = "sb_stacked_small_type"
+    const val STACKED_SIGNAL_SHOW_LARGE_TYPE = "sb_stacked_large_type"
+    const val STACKED_SIGNAL_LARGE_TYPE_OFFSET_Y = "sb_stacked_large_off_y"
+    const val STACKED_SIGNAL_CONDENSED_FONT = "sb_stacked_condensed_font" // 0=MiSans, 1=SFPro
+    const val STACKED_SIGNAL_HIDE_DISCONNECTED = "sb_stacked_hide_disc"
+    const val STACKED_SIGNAL_HIDE_ON_WIFI = "sb_stacked_hide_wifi"
+
+    // === 1.3a WLAN ===
+    const val WIFI_STANDARD_MODE = "sb_wifi_std_mode" // 0=default, 1=always show, 2=hide, 3=custom
+    const val WIFI_STANDARD_CUSTOM_MAP = "sb_wifi_std_custom" // "4:4,5:5,6:6,7:7"
+    const val WIFI_HIDE_ACTIVITY = "sb_wifi_hide_activity"
+    const val WIFI_ACTIVITY_RIGHT = "sb_wifi_activity_right"
+    const val WIFI_HIDE_UNAVAILABLE = "sb_wifi_hide_unavail"
+    const val WIFI_PADDING_START = "sb_wifi_pad_start" // -1=default
+    const val WIFI_PADDING_END = "sb_wifi_pad_end" // -1=default
+    const val WIFI_SWAP_MOBILE = "sb_wifi_swap_mobile"
+    const val WIFI_CUSTOM_ICON_STYLE = "sb_wifi_icon_style" // 0=default, 1=HyperOS2, 2=HyperOS3, 3=iOS26, 4=iOS27, 5=CustomSVG
+    const val WIFI_CUSTOM_ICON_SCALE = "sb_wifi_icon_scale"
+
+    // === 1.3b Battery Style & Detailed Info ===
+    const val BATTERY_STYLE_SB = "sb_bat_style_sb" // 0=default, 1=iconOnly, 2=inside, 3=outside, 4=textOnly, 5=topLine, 6=hidden
+    const val BATTERY_STYLE_CC = "sb_bat_style_cc" // same 0..6
+    const val BATTERY_HIDE_CHARGING = "sb_bat_hide_charging"
+    const val BATTERY_SWAP_ICON_PERCENT = "sb_bat_swap_icon_pct"
+    const val BATTERY_PERCENT_SIZE = "sb_bat_pct_size" // 0f=default, else sp
+    const val BATTERY_INSIDE_SIZE = "sb_bat_inside_size" // 0f=default
+    const val BATTERY_ICON_SCALE = "sb_bat_icon_scale" // 0.6f..1.6f, 1.0f=default
+    const val BATTERY_ICON_SCALE_WITH_INSIDE_TEXT = "sb_bat_icon_scale_inside_text"
+    const val BATTERY_MARK_MODE = "sb_bat_mark_mode" // 0=default, 1=matchDigit, 2=hide
+    const val BATTERY_MARK_OFFSET_Y = "sb_bat_mark_offset_y" // dp
+    const val BATTERY_PADDING_START = "sb_bat_pad_start" // -1=default
+    const val BATTERY_PADDING_END = "sb_bat_pad_end" // -1=default
+
+    const val BATTERY_DETAIL_ENABLED = "sb_bat_detail_en"
+    const val BATTERY_DETAIL_SHOW_TEMP = "sb_bat_detail_temp"
+    const val BATTERY_DETAIL_SHOW_CURRENT = "sb_bat_detail_curr"
+    const val BATTERY_DETAIL_SHOW_POWER = "sb_bat_detail_power"
+    const val BATTERY_DETAIL_CHARGING_ONLY = "sb_bat_detail_chg_only"
+    const val BATTERY_DETAIL_DUAL_ROW = "sb_bat_detail_dual_row"
+    const val BATTERY_DETAIL_LEFT_SIDE = "sb_bat_detail_left"
+    const val BATTERY_DETAIL_REVERSE = "sb_bat_detail_reverse"
+    const val BATTERY_DETAIL_POSITIVE_CURRENT = "sb_bat_detail_pos_curr"
+    const val BATTERY_DETAIL_CURRENT_RATIO = "sb_bat_detail_curr_ratio" // 0=auto, 1=mA, 2=uA(/1000)
+    const val BATTERY_DETAIL_DECIMAL_TEMP = "sb_bat_detail_dec_temp"
+    const val BATTERY_DETAIL_HIDE_UNIT = "sb_bat_detail_hide_unit"
+    const val BATTERY_DETAIL_REFRESH_SEC = "sb_bat_detail_refresh" // 1..10
+    const val BATTERY_DETAIL_TEXT_SIZE = "sb_bat_detail_size" // sp
+    const val BATTERY_DETAIL_BOLD = "sb_bat_detail_bold"
+    const val BATTERY_DETAIL_FIXED_WIDTH = "sb_bat_detail_fixed_w"
+
+    // === 1.3c Network Speed ===
+    const val NET_SPEED_ENABLED = "sb_netspeed_en"
+    const val NET_SPEED_STYLE = "sb_netspeed_style" // 0=default, 1=singleLine, 2=dualRow, 3=separated, 4=arrow(↑↓), 5=filledTri(▲▼), 6=outlineTri(△▽)
+    const val NET_SPEED_UNIT_STYLE = "sb_netspeed_unit" // 0=default(K/s), 1=short(K), 2=KB, 3=KB/s, 4=hideUnit
+    const val NET_SPEED_REFRESH_SEC = "sb_netspeed_refresh" // 1..6
+    const val NET_SPEED_SCALE = "sb_netspeed_scale" // 0.7..1.4
+    const val NET_SPEED_AUTO_HIDE = "sb_netspeed_auto_hide"
+    const val NET_SPEED_HIDE_THRESHOLD_KB = "sb_netspeed_threshold_kb" // 0..1024
+    const val NET_SPEED_SWAP_ICON = "sb_netspeed_swap_icon"
+
+    // === 1.4 Icon Tuner, Order, Left Container, Compound, Notifications, Island, Gestures, Sampling ===
+    const val IGNORE_SYS_ICON_HIDE = "sb_ignore_sys_hide"
+    const val ICON_HIDE_SB_SLOTS = "sb_icon_hide_sb" // comma-separated slot names
+    const val ICON_HIDE_CC_SLOTS = "sb_icon_hide_cc" // comma-separated slot names
+    const val ALARM_PRE_RING_HOURS = "sb_alarm_pre_ring_h" // 0=off, 1..24
+    const val ICON_CUSTOM_ORDER_ENABLED = "sb_icon_order_en"
+    const val ICON_CUSTOM_ORDER_LIST = "sb_icon_order_list" // comma-separated slot names
+    const val ICON_AUTO_MOVE_INVISIBLE = "sb_icon_auto_move_inv"
+
+    const val LEFT_CONTAINER_ENABLED = "sb_left_container_en"
+    const val LEFT_CONTAINER_UNLOCKED_ONLY = "sb_left_container_unlock"
+    const val LEFT_CONTAINER_SLOTS = "sb_left_container_slots" // comma-separated
+    const val LEFT_CONTAINER_BLOCK_SLOTS = "sb_left_container_block"
+
+    const val COMPOUND_ICON_ENABLED = "sb_compound_en"
+    const val COMPOUND_ICON_PRIORITY = "sb_compound_priority" // comma-separated: zen,volume,alarm_clock,location
+
+    const val NOTIF_MAX_ICONS = "sb_notif_max_icons" // 0=default, 1..10
+
+    const val ISLAND_UNLOCK_WHITELIST = "sb_island_unlock_wl"
+    const val ISLAND_UNLOCK_MEDIA_MINIWINDOW = "sb_island_media_mw"
+    const val HIDE_STRONG_TOAST = "sb_hide_strong_toast"
+    const val ISLAND_ALWAYS_ON = "sb_island_always_on"
+    const val ISLAND_ALWAYS_ON_WIDTH_DP = "sb_island_always_on_w"
+    const val ISLAND_ALWAYS_ON_HEIGHT_DP = "sb_island_always_on_h"
+    const val ISLAND_ALWAYS_ON_TOP_MARGIN_DP = "sb_island_always_on_top"
+
+    const val GESTURE_SINGLE_TAP_ACTION = "sb_gesture_single" // TapAction ordinal
+    const val GESTURE_DOUBLE_TAP_ACTION = "sb_gesture_double" // TapAction ordinal
+
+    const val REGION_SAMPLING_MODE = "sb_region_sampling" // 0=default, 1=forceOn, 2=forceOff
+}
+
+enum class StatusBarTapAction(val code: Int, val label: String) {
+    DEFAULT(0, "系统默认（滚回顶部）"),
+    NONE(1, "无动作（禁用）"),
+    LOCK_SCREEN(2, "锁屏 / 息屏"),
+    SCREENSHOT(3, "截屏"),
+    EXPAND_NOTIFICATIONS(4, "展开通知中心"),
+    EXPAND_CONTROL_CENTER(5, "展开控制中心"),
+    RECENTS(6, "打开最近任务"),
+    OPEN_MINI_FREEFORM(7, "当前应用转小窗"),
+    XIAOAI(8, "唤醒超级小爱"),
+    RECOGNIZE_SCREEN(9, "传送门 / 识屏"),
+    SCROLL_TO_TOP(10, "强制滚回顶部");
+
+    companion object {
+        fun fromCode(code: Int): StatusBarTapAction = entries.firstOrNull { it.code == code } ?: DEFAULT
+    }
+}
+
+enum class BatteryVisualStyle(val code: Int, val label: String) {
+    DEFAULT(0, "跟随系统默认"),
+    ICON_ONLY(1, "仅显示电池图标"),
+    PERCENT_INSIDE(2, "电池图标内显示百分比"),
+    PERCENT_OUTSIDE(3, "电池图标外显示百分比"),
+    TEXT_ONLY(4, "仅显示百分比数字"),
+    TOP_LINE(5, "顶部细条（Top Line）"),
+    HIDDEN(6, "完全隐藏");
+
+    companion object {
+        fun fromCode(code: Int): BatteryVisualStyle = entries.firstOrNull { it.code == code } ?: DEFAULT
+    }
+}
+
+enum class SignalIconStyle(val code: Int, val label: String) {
+    HYPEROS3(0, "HyperOS 3 胶囊圆角"),
+    IOS26(1, "iOS 26 经典阶梯"),
+    IOS27(2, "iOS 27 纤细胶囊"),
+    CUSTOM_SVG(3, "自定义导入 SVG");
+
+    companion object {
+        fun fromCode(code: Int): SignalIconStyle = entries.firstOrNull { it.code == code } ?: HYPEROS3
+    }
+}
+
+enum class MobileTypeFontStyle(val code: Int, val label: String) {
+    DEFAULT(0, "跟随系统默认"),
+    MI_SANS(1, "MiSans 可变体"),
+    MI_SANS_CONDENSED(2, "MiSans 窄体"),
+    ROBOTO_FLEX(3, "Roboto Flex（类 SF Pro）"),
+    MI_SANS_ROUNDED(4, "MiSans 圆体"),
+    CUSTOM_FILE(5, "自定义字体文件");
+
+    companion object {
+        fun fromCode(code: Int): MobileTypeFontStyle = entries.firstOrNull { it.code == code } ?: DEFAULT
+    }
+}
+
+enum class WifiIconStyle(val code: Int, val label: String) {
+    DEFAULT(0, "跟随系统默认"),
+    HYPEROS2(1, "HyperOS 2 经典弧形"),
+    HYPEROS3(2, "HyperOS 3 饱满扇形"),
+    IOS26(3, "iOS 26 紧凑圆弧"),
+    IOS27(4, "iOS 27 柔和扇弧"),
+    CUSTOM_SVG(5, "自定义导入 SVG");
+
+    companion object {
+        fun fromCode(code: Int): WifiIconStyle = entries.firstOrNull { it.code == code } ?: DEFAULT
+    }
+}
+
+enum class NetworkSpeedStyle(val code: Int, val label: String) {
+    DEFAULT(0, "系统默认"),
+    SINGLE_LINE(1, "单排简洁（数值 + 单位）"),
+    DUAL_ROW(2, "双排堆叠（数值上 / 单位下）"),
+    SEPARATED(3, "上下行分离（上行 / 下行）"),
+    ARROW(4, "箭头指示（↑ ↓）"),
+    FILLED_TRIANGLE(5, "实心三角（▲ ▼）"),
+    OUTLINE_TRIANGLE(6, "空心三角（△ ▽）");
+
+    companion object {
+        fun fromCode(code: Int): NetworkSpeedStyle = entries.firstOrNull { it.code == code } ?: DEFAULT
+    }
+}
+
+/**
+ * Built-in catalog of HyperOS 4 status bar icon slots (verified against MiuiIconManagerUtils).
+ */
+data class IconSlotSpec(
+    val slot: String,
+    val label: String,
+    val category: String
+)
+
+object StatusBarCatalog {
+    val defaultMobileTypeNames: List<String> = listOf(
+        "G",      // 0: GPRS / 2G
+        "E",      // 1: EDGE
+        "2G",     // 2: 2G
+        "3G",     // 3: 3G
+        "H",      // 4: HSDPA/HSUPA
+        "H+",     // 5: HSPA+
+        "4G",     // 6: LTE
+        "4G+",    // 7: LTE CA
+        "LTE",    // 8: LTE alt
+        "LTE+",   // 9: LTE+ alt
+        "5G",     // 10: 5G NR
+        "5G+",    // 11: 5G+ / NR CA
+        "5GA",    // 12: 5G-Advanced
+        "5Ge",    // 13: 5Ge
+        "4.5G"    // 14: 4.5G
+    )
+
+    val mobileTypeLabels: List<String> = listOf(
+        "0 - GPRS (G)",
+        "1 - EDGE (E)",
+        "2 - 2G",
+        "3 - 3G",
+        "4 - HSPA (H)",
+        "5 - HSPA+ (H+)",
+        "6 - 4G",
+        "7 - 4G+",
+        "8 - LTE",
+        "9 - LTE+",
+        "10 - 5G",
+        "11 - 5G+",
+        "12 - 5G-A (5GA)",
+        "13 - 5Ge",
+        "14 - 4.5G"
+    )
+
+    val allIconSlots: List<IconSlotSpec> = listOf(
+        IconSlotSpec("wifi", "WLAN 图标", "网络与连接"),
+        IconSlotSpec("mobile", "移动网络信号", "网络与连接"),
+        IconSlotSpec("no_sim", "无 SIM 卡提示", "网络与连接"),
+        IconSlotSpec("network_speed", "实时网速", "网络与连接"),
+        IconSlotSpec("hotspot", "个人热点", "网络与连接"),
+        IconSlotSpec("vpn", "VPN 钥匙", "网络与连接"),
+        IconSlotSpec("airplane", "飞行模式", "网络与连接"),
+        IconSlotSpec("data_saver", "流量节省程序", "网络与连接"),
+        IconSlotSpec("bluetooth", "蓝牙", "外设与音频"),
+        IconSlotSpec("bluetooth_handsfree_battery", "蓝牙设备电量", "外设与音频"),
+        IconSlotSpec("headset", "有线耳机", "外设与音频"),
+        IconSlotSpec("wireless_headset", "无线耳机", "外设与音频"),
+        IconSlotSpec("nfc", "NFC", "外设与音频"),
+        IconSlotSpec("handle_battery", "相机手柄电量", "外设与音频"),
+        IconSlotSpec("location", "定位服务", "系统状态"),
+        IconSlotSpec("alarm_clock", "闹钟", "系统状态"),
+        IconSlotSpec("volume", "静音 / 震动", "系统状态"),
+        IconSlotSpec("zen", "勿扰模式", "系统状态"),
+        IconSlotSpec("second_space", "手机分身", "系统状态"),
+        IconSlotSpec("camera", "相机/隐私提示", "系统状态"),
+        IconSlotSpec("phone", "互联 手机", "澎湃智联"),
+        IconSlotSpec("pad", "互联 平板", "澎湃智联"),
+        IconSlotSpec("pc", "互联 电脑", "澎湃智联"),
+        IconSlotSpec("tv", "互联 电视", "澎湃智联"),
+        IconSlotSpec("car", "互联 汽车", "澎湃智联"),
+        IconSlotSpec("sound_box", "互联 音箱", "澎湃智联"),
+        IconSlotSpec("stereo", "互联 立体声", "澎湃智联"),
+        IconSlotSpec("glasses", "互联 眼镜", "澎湃智联"),
+        IconSlotSpec("dist_compute", "互联 算力协同", "澎湃智联")
+    )
+
+    val defaultIconOrder: List<String> = listOf(
+        "network_speed",
+        "alarm_clock",
+        "zen",
+        "volume",
+        "location",
+        "bluetooth",
+        "bluetooth_handsfree_battery",
+        "headset",
+        "wireless_headset",
+        "nfc",
+        "vpn",
+        "hotspot",
+        "data_saver",
+        "second_space",
+        "airplane",
+        "wifi",
+        "mobile",
+        "no_sim"
+    )
+
+    val defaultCompoundPriority: List<String> = listOf(
+        "zen",
+        "volume",
+        "alarm_clock",
+        "location"
+    )
+
+    val compoundSlotLabels: Map<String, String> = mapOf(
+        "zen" to "勿扰模式",
+        "volume" to "静音 / 震动",
+        "alarm_clock" to "闹钟",
+        "location" to "定位"
+    )
+}
+
+/**
+ * Immutable snapshot of ALL Module 1 (Status Bar) preferences.
+ * Used identically on both App UI side and hooked SystemUI process side.
+ */
+data class StatusBarConfig(
+    // 1.1 Clock & Font
+    val clockEnabled: Boolean = false,
+    val clockGeekMode: Boolean = false,
+    val clockShowSeconds: Boolean = false,
+    val clockLeadingZero: Boolean = false,
+    val clockShowAmPm: Boolean = false,
+    val clockFixedWidth: Boolean = true,
+    val clockDisableAnim: Boolean = false,
+    val clockFixColor: Boolean = false,
+    val clockHidePadDate: Boolean = false,
+    val clockPatternStatusBar: String = "",
+    val clockPatternBig: String = "",
+    val clockPatternDate: String = "",
+    val clockPatternLandscape: String = "",
+    val clockPatternCcDate: String = "",
+    val clockCustomSizeSp: Float = 0f,
+    val clockPaddingStartDp: Int = -1,
+    val clockPaddingEndDp: Int = -1,
+    val clockLineSpacing: Float = 1.0f,
+    val clockAlignMode: Int = 0,
+
+    val fontEnabled: Boolean = false,
+    val fontMode: Int = 0, // 0=default, 1=MiSansVF, 2=custom remote font
+    val fontWeightClock: Int = 0,
+    val fontWeightDate: Int = 0,
+    val fontWeightBigClock: Int = 0,
+    val fontWeightCcDate: Int = 0,
+    val fontWeightCarrier: Int = 0,
+    val fontWeightMobileType: Int = 0,
+    val fontWeightBattery: Int = 0,
+    val fontWeightNetSpeed: Int = 0,
+
+    // 1.2 Mobile & 5G
+    val mobileHideSim1: Boolean = false,
+    val mobileHideSim2: Boolean = false,
+    val mobileOnlyDataSim: Boolean = false,
+    val mobileHideNoSim: Boolean = false,
+    val mobileCustomTypeEnabled: Boolean = false,
+    val mobileCustomTypeNames: List<String> = StatusBarCatalog.defaultMobileTypeNames,
+    val mobileStandaloneType: Int = 0, // 0=default, 1=force on, 2=force off
+    val mobileTypeFontMode: Int = MobileTypeFontStyle.DEFAULT.code,
+    val mobileTypeFontWeight: Int = 0, // 0=default(650), else 100..900
+    val mobileTypeWidthScale: Float = 1.0f, // 0.70..1.20
+    val mobileTypeSizeSp: Float = 0f,
+    val mobileTypeOffsetYDp: Float = 0f,
+    val mobileSwapTypeSignal: Boolean = false,
+    val mobileHideType: Boolean = false,
+    val mobileHideTypeOnWifi: Boolean = false,
+    val mobileHideActivity: Boolean = false,
+    val mobileHideRoam: Boolean = false,
+    val mobileHideSmallRoam: Boolean = false,
+    val mobileDisableGlobalRoam: Boolean = false,
+    val mobileHideVolte: Boolean = false,
+    val mobileHideVolteNoService: Boolean = false,
+    val mobileHideVowifi: Boolean = false,
+    val mobileHideHd: Boolean = false,
+
+    // 1.2b Stacked Signal
+    val stackedSignalEnabled: Boolean = false,
+    val stackedSignalStyle: Int = SignalIconStyle.HYPEROS3.code,
+    val stackedSignalScale: Float = 1.0f,
+    val stackedSignalFgAlpha: Float = 1.0f,
+    val stackedSignalBgAlpha: Float = 0.35f,
+    val stackedSignalErrAlpha: Float = 0.55f,
+    val stackedSignalShowSmallType: Boolean = true,
+    val stackedSignalShowLargeType: Boolean = false,
+    val stackedSignalLargeTypeOffsetY: Float = 0f,
+    val stackedSignalCondensedFont: Int = 0, // 0=MiSans, 1=SFPro
+    val stackedSignalHideDisconnected: Boolean = false,
+    val stackedSignalHideOnWifi: Boolean = false,
+
+    // 1.3a WLAN
+    val wifiStandardMode: Int = 0, // 0=default, 1=always show, 2=hide, 3=custom
+    val wifiStandardCustomMap: String = "4:4,5:5,6:6,7:7",
+    val wifiHideActivity: Boolean = false,
+    val wifiActivityRight: Boolean = false,
+    val wifiHideUnavailable: Boolean = false,
+    val wifiPaddingStartDp: Int = -1,
+    val wifiPaddingEndDp: Int = -1,
+    val wifiSwapMobile: Boolean = false,
+    val wifiCustomIconStyle: Int = WifiIconStyle.DEFAULT.code,
+    val wifiCustomIconScale: Float = 1.0f,
+
+    // 1.3b Battery Style & Detail
+    val batteryStyleStatusBar: Int = BatteryVisualStyle.DEFAULT.code,
+    val batteryStyleControlCenter: Int = BatteryVisualStyle.DEFAULT.code,
+    val batteryHideChargingIcon: Boolean = false,
+    val batterySwapIconPercent: Boolean = false,
+    val batteryPercentSizeSp: Float = 0f,
+    val batteryInsideSizeSp: Float = 0f,
+    val batteryIconScale: Float = 1.0f,
+    val batteryIconScaleWithInsideText: Boolean = true,
+    val batteryMarkMode: Int = 0, // 0=default, 1=matchDigit, 2=hide
+    val batteryMarkOffsetYDp: Float = 0f,
+    val batteryPaddingStartDp: Int = -1,
+    val batteryPaddingEndDp: Int = -1,
+
+    val batteryDetailEnabled: Boolean = false,
+    val batteryDetailShowTemp: Boolean = true,
+    val batteryDetailShowCurrent: Boolean = true,
+    val batteryDetailShowPower: Boolean = true,
+    val batteryDetailChargingOnly: Boolean = false,
+    val batteryDetailDualRow: Boolean = true,
+    val batteryDetailLeftSide: Boolean = false,
+    val batteryDetailReverse: Boolean = false,
+    val batteryDetailPositiveCurrent: Boolean = true,
+    val batteryDetailCurrentRatio: Int = 0, // 0=auto, 1=raw(mA), 2=/1000(uA)
+    val batteryDetailDecimalTemp: Boolean = true,
+    val batteryDetailHideUnit: Boolean = false,
+    val batteryDetailRefreshSec: Int = 2,
+    val batteryDetailTextSizeSp: Float = 9.5f,
+    val batteryDetailBold: Boolean = false,
+    val batteryDetailFixedWidth: Boolean = true,
+
+    // 1.3c Network Speed
+    val netSpeedEnabled: Boolean = false,
+    val netSpeedStyle: Int = NetworkSpeedStyle.DEFAULT.code,
+    val netSpeedUnitStyle: Int = 0, // 0=default, 1=K, 2=KB, 3=KB/s, 4=hide
+    val netSpeedRefreshSec: Int = 2,
+    val netSpeedScale: Float = 1.0f,
+    val netSpeedAutoHide: Boolean = false,
+    val netSpeedHideThresholdKb: Int = 10,
+    val netSpeedSwapIcon: Boolean = false,
+
+    // 1.4 Icon Tuner, Order, Left Container, Compound, Notifications, Island, Gestures, Sampling
+    val ignoreSysIconHide: Boolean = false,
+    val hiddenStatusBarSlots: Set<String> = emptySet(),
+    val hiddenControlCenterSlots: Set<String> = emptySet(),
+    val alarmPreRingHours: Int = 0,
+    val iconCustomOrderEnabled: Boolean = false,
+    val iconCustomOrder: List<String> = StatusBarCatalog.defaultIconOrder,
+    val iconAutoMoveInvisible: Boolean = false,
+
+    val leftContainerEnabled: Boolean = false,
+    val leftContainerUnlockedOnly: Boolean = false,
+    val leftContainerSlots: Set<String> = setOf("alarm_clock", "zen", "volume"),
+    val leftContainerBlockSlots: Set<String> = emptySet(),
+
+    val compoundIconEnabled: Boolean = false,
+    val compoundIconPriority: List<String> = StatusBarCatalog.defaultCompoundPriority,
+
+    val notifMaxIcons: Int = 0, // 0=default, 1..10
+
+    val islandUnlockWhitelist: Boolean = false,
+    val islandUnlockMediaMiniWindow: Boolean = false,
+    val hideStrongToast: Boolean = false,
+    val islandAlwaysOn: Boolean = false,
+    val islandAlwaysOnWidthDp: Int = 118,
+    val islandAlwaysOnHeightDp: Int = 28,
+    val islandAlwaysOnTopMarginDp: Int = 0,
+
+    val gestureSingleTapAction: Int = StatusBarTapAction.DEFAULT.code,
+    val gestureDoubleTapAction: Int = StatusBarTapAction.DEFAULT.code,
+
+    val regionSamplingMode: Int = 0 // 0=default, 1=forceOn, 2=forceOff
+) {
+    /** Count of active feature groups for UI summary badges. */
+    fun activeFeatureCount(): Int {
+        var count = 0
+        if (clockEnabled || fontEnabled) count++
+        if (mobileHideSim1 || mobileHideSim2 || mobileOnlyDataSim || mobileHideNoSim ||
+            mobileCustomTypeEnabled || mobileStandaloneType != 0 || mobileSwapTypeSignal ||
+            mobileTypeFontMode != 0 || mobileTypeFontWeight >= 100 || mobileTypeSizeSp >= 1f ||
+            mobileHideType || mobileHideTypeOnWifi || mobileHideActivity || mobileHideRoam || mobileHideSmallRoam ||
+            mobileDisableGlobalRoam || mobileHideVolte || mobileHideVolteNoService ||
+            mobileHideVowifi || mobileHideHd
+        ) count++
+        if (stackedSignalEnabled) count++
+        if (wifiStandardMode != 0 || wifiHideActivity || wifiActivityRight || wifiHideUnavailable ||
+            wifiSwapMobile || wifiCustomIconStyle != 0 || wifiPaddingStartDp >= 0 || wifiPaddingEndDp >= 0
+        ) count++
+        if (batteryStyleStatusBar != 0 || batteryStyleControlCenter != 0 || batteryHideChargingIcon ||
+            batterySwapIconPercent || batteryPercentSizeSp > 0f || batteryInsideSizeSp > 0f ||
+            abs(batteryIconScale - 1.0f) >= 0.005f ||
+            batteryMarkMode != 0 || batteryDetailEnabled
+        ) count++
+        if (netSpeedEnabled) count++
+        if (ignoreSysIconHide || hiddenStatusBarSlots.isNotEmpty() || hiddenControlCenterSlots.isNotEmpty() ||
+            alarmPreRingHours > 0 || iconCustomOrderEnabled || notifMaxIcons > 0
+        ) count++
+        if (leftContainerEnabled || compoundIconEnabled) count++
+        if (islandUnlockWhitelist || islandUnlockMediaMiniWindow || hideStrongToast ||
+            islandAlwaysOn ||
+            gestureSingleTapAction != 0 || gestureDoubleTapAction != 0 || regionSamplingMode != 0
+        ) count++
+        return count
+    }
+
+    fun writeTo(editor: SharedPreferences.Editor) {
+        editor.putBoolean(PrefKeys.CLOCK_ENABLED, clockEnabled)
+        editor.putBoolean(PrefKeys.CLOCK_GEEK_MODE, clockGeekMode)
+        editor.putBoolean(PrefKeys.CLOCK_SHOW_SECONDS, clockShowSeconds)
+        editor.putBoolean(PrefKeys.CLOCK_LEADING_ZERO, clockLeadingZero)
+        editor.putBoolean(PrefKeys.CLOCK_SHOW_AM_PM, clockShowAmPm)
+        editor.putBoolean(PrefKeys.CLOCK_FIXED_WIDTH, clockFixedWidth)
+        editor.putBoolean(PrefKeys.CLOCK_DISABLE_ANIM, clockDisableAnim)
+        editor.putBoolean(PrefKeys.CLOCK_FIX_COLOR, clockFixColor)
+        editor.putBoolean(PrefKeys.CLOCK_HIDE_PAD_DATE, clockHidePadDate)
+        editor.putString(PrefKeys.CLOCK_PATTERN_STATUSBAR, clockPatternStatusBar)
+        editor.putString(PrefKeys.CLOCK_PATTERN_BIG, clockPatternBig)
+        editor.putString(PrefKeys.CLOCK_PATTERN_DATE, clockPatternDate)
+        editor.putString(PrefKeys.CLOCK_PATTERN_LANDSCAPE, clockPatternLandscape)
+        editor.putString(PrefKeys.CLOCK_PATTERN_CC_DATE, clockPatternCcDate)
+        editor.putFloat(PrefKeys.CLOCK_CUSTOM_SIZE, clockCustomSizeSp)
+        editor.putInt(PrefKeys.CLOCK_PADDING_START, clockPaddingStartDp)
+        editor.putInt(PrefKeys.CLOCK_PADDING_END, clockPaddingEndDp)
+        editor.putFloat(PrefKeys.CLOCK_LINE_SPACING, clockLineSpacing)
+        editor.putInt(PrefKeys.CLOCK_ALIGN_MODE, clockAlignMode)
+
+        editor.putBoolean(PrefKeys.FONT_ENABLED, fontEnabled)
+        editor.putInt(PrefKeys.FONT_MODE, fontMode)
+        editor.putInt(PrefKeys.FONT_WEIGHT_CLOCK, fontWeightClock)
+        editor.putInt(PrefKeys.FONT_WEIGHT_DATE, fontWeightDate)
+        editor.putInt(PrefKeys.FONT_WEIGHT_BIG_CLOCK, fontWeightBigClock)
+        editor.putInt(PrefKeys.FONT_WEIGHT_CC_DATE, fontWeightCcDate)
+        editor.putInt(PrefKeys.FONT_WEIGHT_CARRIER, fontWeightCarrier)
+        editor.putInt(PrefKeys.FONT_WEIGHT_MOBILE_TYPE, fontWeightMobileType)
+        editor.putInt(PrefKeys.FONT_WEIGHT_BATTERY, fontWeightBattery)
+        editor.putInt(PrefKeys.FONT_WEIGHT_NET_SPEED, fontWeightNetSpeed)
+
+        editor.putBoolean(PrefKeys.MOBILE_HIDE_SIM1, mobileHideSim1)
+        editor.putBoolean(PrefKeys.MOBILE_HIDE_SIM2, mobileHideSim2)
+        editor.putBoolean(PrefKeys.MOBILE_ONLY_DATA_SIM, mobileOnlyDataSim)
+        editor.putBoolean(PrefKeys.MOBILE_HIDE_NO_SIM, mobileHideNoSim)
+        editor.putBoolean(PrefKeys.MOBILE_CUSTOM_TYPE_ENABLED, mobileCustomTypeEnabled)
+        editor.putString(PrefKeys.MOBILE_CUSTOM_TYPE_MAP, mobileCustomTypeNames.joinToString("|"))
+        editor.putInt(PrefKeys.MOBILE_STANDALONE_TYPE, mobileStandaloneType)
+        editor.putInt(PrefKeys.MOBILE_TYPE_FONT_MODE, mobileTypeFontMode)
+        editor.putInt(PrefKeys.MOBILE_TYPE_FONT_WEIGHT, mobileTypeFontWeight)
+        editor.putFloat(PrefKeys.MOBILE_TYPE_WIDTH_SCALE, mobileTypeWidthScale)
+        editor.putFloat(PrefKeys.MOBILE_TYPE_SIZE, mobileTypeSizeSp)
+        editor.putFloat(PrefKeys.MOBILE_TYPE_OFFSET_Y, mobileTypeOffsetYDp)
+        editor.putBoolean(PrefKeys.MOBILE_SWAP_TYPE_SIGNAL, mobileSwapTypeSignal)
+        editor.putBoolean(PrefKeys.MOBILE_HIDE_TYPE, mobileHideType)
+        editor.putBoolean(PrefKeys.MOBILE_HIDE_TYPE_ON_WIFI, mobileHideTypeOnWifi)
+        editor.putBoolean(PrefKeys.MOBILE_HIDE_ACTIVITY, mobileHideActivity)
+        editor.putBoolean(PrefKeys.MOBILE_HIDE_ROAM, mobileHideRoam)
+        editor.putBoolean(PrefKeys.MOBILE_HIDE_SMALL_ROAM, mobileHideSmallRoam)
+        editor.putBoolean(PrefKeys.MOBILE_DISABLE_GLOBAL_ROAM, mobileDisableGlobalRoam)
+        editor.putBoolean(PrefKeys.MOBILE_HIDE_VOLTE, mobileHideVolte)
+        editor.putBoolean(PrefKeys.MOBILE_HIDE_VOLTE_NO_SVC, mobileHideVolteNoService)
+        editor.putBoolean(PrefKeys.MOBILE_HIDE_VOWIFI, mobileHideVowifi)
+        editor.putBoolean(PrefKeys.MOBILE_HIDE_HD, mobileHideHd)
+
+        editor.putBoolean(PrefKeys.STACKED_SIGNAL_ENABLED, stackedSignalEnabled)
+        editor.putInt(PrefKeys.STACKED_SIGNAL_STYLE, stackedSignalStyle)
+        editor.putFloat(PrefKeys.STACKED_SIGNAL_SCALE, stackedSignalScale)
+        editor.putFloat(PrefKeys.STACKED_SIGNAL_FG_ALPHA, stackedSignalFgAlpha)
+        editor.putFloat(PrefKeys.STACKED_SIGNAL_BG_ALPHA, stackedSignalBgAlpha)
+        editor.putFloat(PrefKeys.STACKED_SIGNAL_ERR_ALPHA, stackedSignalErrAlpha)
+        editor.putBoolean(PrefKeys.STACKED_SIGNAL_SHOW_SMALL_TYPE, stackedSignalShowSmallType)
+        editor.putBoolean(PrefKeys.STACKED_SIGNAL_SHOW_LARGE_TYPE, stackedSignalShowLargeType)
+        editor.putFloat(PrefKeys.STACKED_SIGNAL_LARGE_TYPE_OFFSET_Y, stackedSignalLargeTypeOffsetY)
+        editor.putInt(PrefKeys.STACKED_SIGNAL_CONDENSED_FONT, stackedSignalCondensedFont)
+        editor.putBoolean(PrefKeys.STACKED_SIGNAL_HIDE_DISCONNECTED, stackedSignalHideDisconnected)
+        editor.putBoolean(PrefKeys.STACKED_SIGNAL_HIDE_ON_WIFI, stackedSignalHideOnWifi)
+
+        editor.putInt(PrefKeys.WIFI_STANDARD_MODE, wifiStandardMode)
+        editor.putString(PrefKeys.WIFI_STANDARD_CUSTOM_MAP, wifiStandardCustomMap)
+        editor.putBoolean(PrefKeys.WIFI_HIDE_ACTIVITY, wifiHideActivity)
+        editor.putBoolean(PrefKeys.WIFI_ACTIVITY_RIGHT, wifiActivityRight)
+        editor.putBoolean(PrefKeys.WIFI_HIDE_UNAVAILABLE, wifiHideUnavailable)
+        editor.putInt(PrefKeys.WIFI_PADDING_START, wifiPaddingStartDp)
+        editor.putInt(PrefKeys.WIFI_PADDING_END, wifiPaddingEndDp)
+        editor.putBoolean(PrefKeys.WIFI_SWAP_MOBILE, wifiSwapMobile)
+        editor.putInt(PrefKeys.WIFI_CUSTOM_ICON_STYLE, wifiCustomIconStyle)
+        editor.putFloat(PrefKeys.WIFI_CUSTOM_ICON_SCALE, wifiCustomIconScale)
+
+        editor.putInt(PrefKeys.BATTERY_STYLE_SB, batteryStyleStatusBar)
+        editor.putInt(PrefKeys.BATTERY_STYLE_CC, batteryStyleControlCenter)
+        editor.putBoolean(PrefKeys.BATTERY_HIDE_CHARGING, batteryHideChargingIcon)
+        editor.putBoolean(PrefKeys.BATTERY_SWAP_ICON_PERCENT, batterySwapIconPercent)
+        editor.putFloat(PrefKeys.BATTERY_PERCENT_SIZE, batteryPercentSizeSp)
+        editor.putFloat(PrefKeys.BATTERY_INSIDE_SIZE, batteryInsideSizeSp)
+        editor.putFloat(PrefKeys.BATTERY_ICON_SCALE, batteryIconScale)
+        editor.putBoolean(PrefKeys.BATTERY_ICON_SCALE_WITH_INSIDE_TEXT, batteryIconScaleWithInsideText)
+        editor.putInt(PrefKeys.BATTERY_MARK_MODE, batteryMarkMode)
+        editor.putFloat(PrefKeys.BATTERY_MARK_OFFSET_Y, batteryMarkOffsetYDp)
+        editor.putInt(PrefKeys.BATTERY_PADDING_START, batteryPaddingStartDp)
+        editor.putInt(PrefKeys.BATTERY_PADDING_END, batteryPaddingEndDp)
+
+        editor.putBoolean(PrefKeys.BATTERY_DETAIL_ENABLED, batteryDetailEnabled)
+        editor.putBoolean(PrefKeys.BATTERY_DETAIL_SHOW_TEMP, batteryDetailShowTemp)
+        editor.putBoolean(PrefKeys.BATTERY_DETAIL_SHOW_CURRENT, batteryDetailShowCurrent)
+        editor.putBoolean(PrefKeys.BATTERY_DETAIL_SHOW_POWER, batteryDetailShowPower)
+        editor.putBoolean(PrefKeys.BATTERY_DETAIL_CHARGING_ONLY, batteryDetailChargingOnly)
+        editor.putBoolean(PrefKeys.BATTERY_DETAIL_DUAL_ROW, batteryDetailDualRow)
+        editor.putBoolean(PrefKeys.BATTERY_DETAIL_LEFT_SIDE, batteryDetailLeftSide)
+        editor.putBoolean(PrefKeys.BATTERY_DETAIL_REVERSE, batteryDetailReverse)
+        editor.putBoolean(PrefKeys.BATTERY_DETAIL_POSITIVE_CURRENT, batteryDetailPositiveCurrent)
+        editor.putInt(PrefKeys.BATTERY_DETAIL_CURRENT_RATIO, batteryDetailCurrentRatio)
+        editor.putBoolean(PrefKeys.BATTERY_DETAIL_DECIMAL_TEMP, batteryDetailDecimalTemp)
+        editor.putBoolean(PrefKeys.BATTERY_DETAIL_HIDE_UNIT, batteryDetailHideUnit)
+        editor.putInt(PrefKeys.BATTERY_DETAIL_REFRESH_SEC, batteryDetailRefreshSec)
+        editor.putFloat(PrefKeys.BATTERY_DETAIL_TEXT_SIZE, batteryDetailTextSizeSp)
+        editor.putBoolean(PrefKeys.BATTERY_DETAIL_BOLD, batteryDetailBold)
+        editor.putBoolean(PrefKeys.BATTERY_DETAIL_FIXED_WIDTH, batteryDetailFixedWidth)
+
+        editor.putBoolean(PrefKeys.NET_SPEED_ENABLED, netSpeedEnabled)
+        editor.putInt(PrefKeys.NET_SPEED_STYLE, netSpeedStyle)
+        editor.putInt(PrefKeys.NET_SPEED_UNIT_STYLE, netSpeedUnitStyle)
+        editor.putInt(PrefKeys.NET_SPEED_REFRESH_SEC, netSpeedRefreshSec)
+        editor.putFloat(PrefKeys.NET_SPEED_SCALE, netSpeedScale)
+        editor.putBoolean(PrefKeys.NET_SPEED_AUTO_HIDE, netSpeedAutoHide)
+        editor.putInt(PrefKeys.NET_SPEED_HIDE_THRESHOLD_KB, netSpeedHideThresholdKb)
+        editor.putBoolean(PrefKeys.NET_SPEED_SWAP_ICON, netSpeedSwapIcon)
+
+        editor.putBoolean(PrefKeys.IGNORE_SYS_ICON_HIDE, ignoreSysIconHide)
+        editor.putString(PrefKeys.ICON_HIDE_SB_SLOTS, hiddenStatusBarSlots.joinToString(","))
+        editor.putString(PrefKeys.ICON_HIDE_CC_SLOTS, hiddenControlCenterSlots.joinToString(","))
+        editor.putInt(PrefKeys.ALARM_PRE_RING_HOURS, alarmPreRingHours)
+        editor.putBoolean(PrefKeys.ICON_CUSTOM_ORDER_ENABLED, iconCustomOrderEnabled)
+        editor.putString(PrefKeys.ICON_CUSTOM_ORDER_LIST, iconCustomOrder.joinToString(","))
+        editor.putBoolean(PrefKeys.ICON_AUTO_MOVE_INVISIBLE, iconAutoMoveInvisible)
+
+        editor.putBoolean(PrefKeys.LEFT_CONTAINER_ENABLED, leftContainerEnabled)
+        editor.putBoolean(PrefKeys.LEFT_CONTAINER_UNLOCKED_ONLY, leftContainerUnlockedOnly)
+        editor.putString(PrefKeys.LEFT_CONTAINER_SLOTS, leftContainerSlots.joinToString(","))
+        editor.putString(PrefKeys.LEFT_CONTAINER_BLOCK_SLOTS, leftContainerBlockSlots.joinToString(","))
+
+        editor.putBoolean(PrefKeys.COMPOUND_ICON_ENABLED, compoundIconEnabled)
+        editor.putString(PrefKeys.COMPOUND_ICON_PRIORITY, compoundIconPriority.joinToString(","))
+
+        editor.putInt(PrefKeys.NOTIF_MAX_ICONS, notifMaxIcons)
+
+        editor.putBoolean(PrefKeys.ISLAND_UNLOCK_WHITELIST, islandUnlockWhitelist)
+        editor.putBoolean(PrefKeys.ISLAND_UNLOCK_MEDIA_MINIWINDOW, islandUnlockMediaMiniWindow)
+        editor.putBoolean(PrefKeys.HIDE_STRONG_TOAST, hideStrongToast)
+        editor.putBoolean(PrefKeys.ISLAND_ALWAYS_ON, islandAlwaysOn)
+        editor.putInt(PrefKeys.ISLAND_ALWAYS_ON_WIDTH_DP, islandAlwaysOnWidthDp)
+        editor.putInt(PrefKeys.ISLAND_ALWAYS_ON_HEIGHT_DP, islandAlwaysOnHeightDp)
+        editor.putInt(PrefKeys.ISLAND_ALWAYS_ON_TOP_MARGIN_DP, islandAlwaysOnTopMarginDp)
+
+        editor.putInt(PrefKeys.GESTURE_SINGLE_TAP_ACTION, gestureSingleTapAction)
+        editor.putInt(PrefKeys.GESTURE_DOUBLE_TAP_ACTION, gestureDoubleTapAction)
+
+        editor.putInt(PrefKeys.REGION_SAMPLING_MODE, regionSamplingMode)
+    }
+
+    companion object {
+        private fun parseCsvSet(raw: String?): Set<String> {
+            if (raw.isNullOrBlank()) return emptySet()
+            return raw.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toSet()
+        }
+
+        private fun parseCsvList(raw: String?, fallback: List<String>): List<String> {
+            if (raw.isNullOrBlank()) return fallback
+            val parsed = raw.split(",").map { it.trim() }.filter { it.isNotEmpty() }
+            return if (parsed.isEmpty()) fallback else parsed
+        }
+
+        private fun parseMobileTypes(raw: String?): List<String> {
+            val defaults = StatusBarCatalog.defaultMobileTypeNames
+            if (raw.isNullOrEmpty()) return defaults
+            val split = raw.split("|")
+            return List(defaults.size) { idx -> split.getOrElse(idx) { defaults[idx] } }
+        }
+
+        fun fromPreferences(sp: SharedPreferences): StatusBarConfig {
+            val leftSlotsRaw = sp.getString(PrefKeys.LEFT_CONTAINER_SLOTS, null)
+            return StatusBarConfig(
+                clockEnabled = sp.getBoolean(PrefKeys.CLOCK_ENABLED, false),
+                clockGeekMode = sp.getBoolean(PrefKeys.CLOCK_GEEK_MODE, false),
+                clockShowSeconds = sp.getBoolean(PrefKeys.CLOCK_SHOW_SECONDS, false),
+                clockLeadingZero = sp.getBoolean(PrefKeys.CLOCK_LEADING_ZERO, false),
+                clockShowAmPm = sp.getBoolean(PrefKeys.CLOCK_SHOW_AM_PM, false),
+                clockFixedWidth = sp.getBoolean(PrefKeys.CLOCK_FIXED_WIDTH, true),
+                clockDisableAnim = sp.getBoolean(PrefKeys.CLOCK_DISABLE_ANIM, false),
+                clockFixColor = sp.getBoolean(PrefKeys.CLOCK_FIX_COLOR, false),
+                clockHidePadDate = sp.getBoolean(PrefKeys.CLOCK_HIDE_PAD_DATE, false),
+                clockPatternStatusBar = sp.getString(PrefKeys.CLOCK_PATTERN_STATUSBAR, "") ?: "",
+                clockPatternBig = sp.getString(PrefKeys.CLOCK_PATTERN_BIG, "") ?: "",
+                clockPatternDate = sp.getString(PrefKeys.CLOCK_PATTERN_DATE, "") ?: "",
+                clockPatternLandscape = sp.getString(PrefKeys.CLOCK_PATTERN_LANDSCAPE, "") ?: "",
+                clockPatternCcDate = sp.getString(PrefKeys.CLOCK_PATTERN_CC_DATE, "") ?: "",
+                clockCustomSizeSp = sp.getFloat(PrefKeys.CLOCK_CUSTOM_SIZE, 0f).coerceIn(0f, 30f),
+                clockPaddingStartDp = sp.getInt(PrefKeys.CLOCK_PADDING_START, -1).coerceIn(-1, 32),
+                clockPaddingEndDp = sp.getInt(PrefKeys.CLOCK_PADDING_END, -1).coerceIn(-1, 32),
+                clockLineSpacing = sp.getFloat(PrefKeys.CLOCK_LINE_SPACING, 1.0f).coerceIn(0.6f, 2.0f),
+                clockAlignMode = sp.getInt(PrefKeys.CLOCK_ALIGN_MODE, 0).coerceIn(0, 2),
+
+                fontEnabled = sp.getBoolean(PrefKeys.FONT_ENABLED, false),
+                fontMode = sp.getInt(PrefKeys.FONT_MODE, 0).coerceIn(0, 2),
+                fontWeightClock = sp.getInt(PrefKeys.FONT_WEIGHT_CLOCK, 0).coerceIn(0, 900),
+                fontWeightDate = sp.getInt(PrefKeys.FONT_WEIGHT_DATE, 0).coerceIn(0, 900),
+                fontWeightBigClock = sp.getInt(PrefKeys.FONT_WEIGHT_BIG_CLOCK, 0).coerceIn(0, 900),
+                fontWeightCcDate = sp.getInt(PrefKeys.FONT_WEIGHT_CC_DATE, 0).coerceIn(0, 900),
+                fontWeightCarrier = sp.getInt(PrefKeys.FONT_WEIGHT_CARRIER, 0).coerceIn(0, 900),
+                fontWeightMobileType = sp.getInt(PrefKeys.FONT_WEIGHT_MOBILE_TYPE, 0).coerceIn(0, 900),
+                fontWeightBattery = sp.getInt(PrefKeys.FONT_WEIGHT_BATTERY, 0).coerceIn(0, 900),
+                fontWeightNetSpeed = sp.getInt(PrefKeys.FONT_WEIGHT_NET_SPEED, 0).coerceIn(0, 900),
+
+                mobileHideSim1 = sp.getBoolean(PrefKeys.MOBILE_HIDE_SIM1, false),
+                mobileHideSim2 = sp.getBoolean(PrefKeys.MOBILE_HIDE_SIM2, false),
+                mobileOnlyDataSim = sp.getBoolean(PrefKeys.MOBILE_ONLY_DATA_SIM, false),
+                mobileHideNoSim = sp.getBoolean(PrefKeys.MOBILE_HIDE_NO_SIM, false),
+                mobileCustomTypeEnabled = sp.getBoolean(PrefKeys.MOBILE_CUSTOM_TYPE_ENABLED, false),
+                mobileCustomTypeNames = parseMobileTypes(sp.getString(PrefKeys.MOBILE_CUSTOM_TYPE_MAP, null)),
+                mobileStandaloneType = sp.getInt(PrefKeys.MOBILE_STANDALONE_TYPE, 0).coerceIn(0, 2),
+                mobileTypeFontMode = sp.getInt(PrefKeys.MOBILE_TYPE_FONT_MODE, 0).coerceIn(0, 5),
+                mobileTypeFontWeight = sp.getInt(PrefKeys.MOBILE_TYPE_FONT_WEIGHT, 0).coerceIn(0, 900),
+                mobileTypeWidthScale = sp.getFloat(PrefKeys.MOBILE_TYPE_WIDTH_SCALE, 1.0f).coerceIn(0.65f, 1.30f),
+                mobileTypeSizeSp = sp.getFloat(PrefKeys.MOBILE_TYPE_SIZE, 0f).coerceIn(0f, 22f),
+                mobileTypeOffsetYDp = sp.getFloat(PrefKeys.MOBILE_TYPE_OFFSET_Y, 0f).coerceIn(-6f, 6f),
+                mobileSwapTypeSignal = sp.getBoolean(PrefKeys.MOBILE_SWAP_TYPE_SIGNAL, false),
+                mobileHideType = sp.getBoolean(PrefKeys.MOBILE_HIDE_TYPE, false),
+                mobileHideTypeOnWifi = sp.getBoolean(
+                    PrefKeys.MOBILE_HIDE_TYPE_ON_WIFI,
+                    sp.getBoolean(PrefKeys.STACKED_SIGNAL_HIDE_ON_WIFI, false)
+                ),
+                mobileHideActivity = sp.getBoolean(PrefKeys.MOBILE_HIDE_ACTIVITY, false),
+                mobileHideRoam = sp.getBoolean(PrefKeys.MOBILE_HIDE_ROAM, false),
+                mobileHideSmallRoam = sp.getBoolean(PrefKeys.MOBILE_HIDE_SMALL_ROAM, false),
+                mobileDisableGlobalRoam = sp.getBoolean(PrefKeys.MOBILE_DISABLE_GLOBAL_ROAM, false),
+                mobileHideVolte = sp.getBoolean(PrefKeys.MOBILE_HIDE_VOLTE, false),
+                mobileHideVolteNoService = sp.getBoolean(PrefKeys.MOBILE_HIDE_VOLTE_NO_SVC, false),
+                mobileHideVowifi = sp.getBoolean(PrefKeys.MOBILE_HIDE_VOWIFI, false),
+                mobileHideHd = sp.getBoolean(PrefKeys.MOBILE_HIDE_HD, false),
+
+                stackedSignalEnabled = sp.getBoolean(PrefKeys.STACKED_SIGNAL_ENABLED, false),
+                stackedSignalStyle = sp.getInt(PrefKeys.STACKED_SIGNAL_STYLE, 0).coerceIn(0, 3),
+                stackedSignalScale = sp.getFloat(PrefKeys.STACKED_SIGNAL_SCALE, 1.0f).coerceIn(0.6f, 1.5f),
+                stackedSignalFgAlpha = sp.getFloat(PrefKeys.STACKED_SIGNAL_FG_ALPHA, 1.0f).coerceIn(0.2f, 1.0f),
+                stackedSignalBgAlpha = sp.getFloat(PrefKeys.STACKED_SIGNAL_BG_ALPHA, 0.35f).coerceIn(0.1f, 0.9f),
+                stackedSignalErrAlpha = sp.getFloat(PrefKeys.STACKED_SIGNAL_ERR_ALPHA, 0.55f).coerceIn(0.1f, 1.0f),
+                stackedSignalShowSmallType = sp.getBoolean(PrefKeys.STACKED_SIGNAL_SHOW_SMALL_TYPE, true),
+                stackedSignalShowLargeType = sp.getBoolean(PrefKeys.STACKED_SIGNAL_SHOW_LARGE_TYPE, false),
+                stackedSignalLargeTypeOffsetY = sp.getFloat(PrefKeys.STACKED_SIGNAL_LARGE_TYPE_OFFSET_Y, 0f).coerceIn(-6f, 6f),
+                stackedSignalCondensedFont = sp.getInt(PrefKeys.STACKED_SIGNAL_CONDENSED_FONT, 0).coerceIn(0, 1),
+                stackedSignalHideDisconnected = sp.getBoolean(PrefKeys.STACKED_SIGNAL_HIDE_DISCONNECTED, false),
+                stackedSignalHideOnWifi = sp.getBoolean(PrefKeys.STACKED_SIGNAL_HIDE_ON_WIFI, false),
+
+                wifiStandardMode = sp.getInt(PrefKeys.WIFI_STANDARD_MODE, 0).coerceIn(0, 3),
+                wifiStandardCustomMap = sp.getString(PrefKeys.WIFI_STANDARD_CUSTOM_MAP, "4:4,5:5,6:6,7:7") ?: "4:4,5:5,6:6,7:7",
+                wifiHideActivity = sp.getBoolean(PrefKeys.WIFI_HIDE_ACTIVITY, false),
+                wifiActivityRight = sp.getBoolean(PrefKeys.WIFI_ACTIVITY_RIGHT, false),
+                wifiHideUnavailable = sp.getBoolean(PrefKeys.WIFI_HIDE_UNAVAILABLE, false),
+                wifiPaddingStartDp = sp.getInt(PrefKeys.WIFI_PADDING_START, -1).coerceIn(-1, 24),
+                wifiPaddingEndDp = sp.getInt(PrefKeys.WIFI_PADDING_END, -1).coerceIn(-1, 24),
+                wifiSwapMobile = sp.getBoolean(PrefKeys.WIFI_SWAP_MOBILE, false),
+                wifiCustomIconStyle = sp.getInt(PrefKeys.WIFI_CUSTOM_ICON_STYLE, 0).coerceIn(0, 5),
+                wifiCustomIconScale = sp.getFloat(PrefKeys.WIFI_CUSTOM_ICON_SCALE, 1.0f).coerceIn(0.6f, 1.5f),
+
+                batteryStyleStatusBar = sp.getInt(PrefKeys.BATTERY_STYLE_SB, 0).coerceIn(0, 6),
+                batteryStyleControlCenter = sp.getInt(PrefKeys.BATTERY_STYLE_CC, 0).coerceIn(0, 6),
+                batteryHideChargingIcon = sp.getBoolean(PrefKeys.BATTERY_HIDE_CHARGING, false),
+                batterySwapIconPercent = sp.getBoolean(PrefKeys.BATTERY_SWAP_ICON_PERCENT, false),
+                batteryPercentSizeSp = sp.getFloat(PrefKeys.BATTERY_PERCENT_SIZE, 0f).coerceIn(0f, 24f),
+                batteryInsideSizeSp = sp.getFloat(PrefKeys.BATTERY_INSIDE_SIZE, 0f).coerceIn(0f, 20f),
+                batteryIconScale = sp.getFloat(PrefKeys.BATTERY_ICON_SCALE, 1.0f).coerceIn(0.6f, 1.6f),
+                batteryIconScaleWithInsideText = sp.getBoolean(PrefKeys.BATTERY_ICON_SCALE_WITH_INSIDE_TEXT, true),
+                batteryMarkMode = sp.getInt(PrefKeys.BATTERY_MARK_MODE, 0).coerceIn(0, 2),
+                batteryMarkOffsetYDp = sp.getFloat(PrefKeys.BATTERY_MARK_OFFSET_Y, 0f).coerceIn(-6f, 6f),
+                batteryPaddingStartDp = sp.getInt(PrefKeys.BATTERY_PADDING_START, -1).coerceIn(-1, 24),
+                batteryPaddingEndDp = sp.getInt(PrefKeys.BATTERY_PADDING_END, -1).coerceIn(-1, 24),
+
+                batteryDetailEnabled = sp.getBoolean(PrefKeys.BATTERY_DETAIL_ENABLED, false),
+                batteryDetailShowTemp = sp.getBoolean(PrefKeys.BATTERY_DETAIL_SHOW_TEMP, true),
+                batteryDetailShowCurrent = sp.getBoolean(PrefKeys.BATTERY_DETAIL_SHOW_CURRENT, true),
+                batteryDetailShowPower = sp.getBoolean(PrefKeys.BATTERY_DETAIL_SHOW_POWER, true),
+                batteryDetailChargingOnly = sp.getBoolean(PrefKeys.BATTERY_DETAIL_CHARGING_ONLY, false),
+                batteryDetailDualRow = sp.getBoolean(PrefKeys.BATTERY_DETAIL_DUAL_ROW, true),
+                batteryDetailLeftSide = sp.getBoolean(PrefKeys.BATTERY_DETAIL_LEFT_SIDE, false),
+                batteryDetailReverse = sp.getBoolean(PrefKeys.BATTERY_DETAIL_REVERSE, false),
+                batteryDetailPositiveCurrent = sp.getBoolean(PrefKeys.BATTERY_DETAIL_POSITIVE_CURRENT, true),
+                batteryDetailCurrentRatio = sp.getInt(PrefKeys.BATTERY_DETAIL_CURRENT_RATIO, 0).coerceIn(0, 2),
+                batteryDetailDecimalTemp = sp.getBoolean(PrefKeys.BATTERY_DETAIL_DECIMAL_TEMP, true),
+                batteryDetailHideUnit = sp.getBoolean(PrefKeys.BATTERY_DETAIL_HIDE_UNIT, false),
+                batteryDetailRefreshSec = sp.getInt(PrefKeys.BATTERY_DETAIL_REFRESH_SEC, 2).coerceIn(1, 10),
+                batteryDetailTextSizeSp = sp.getFloat(PrefKeys.BATTERY_DETAIL_TEXT_SIZE, 9.5f).coerceIn(6f, 16f),
+                batteryDetailBold = sp.getBoolean(PrefKeys.BATTERY_DETAIL_BOLD, false),
+                batteryDetailFixedWidth = sp.getBoolean(PrefKeys.BATTERY_DETAIL_FIXED_WIDTH, true),
+
+                netSpeedEnabled = sp.getBoolean(PrefKeys.NET_SPEED_ENABLED, false),
+                netSpeedStyle = sp.getInt(PrefKeys.NET_SPEED_STYLE, 0).coerceIn(0, 6),
+                netSpeedUnitStyle = sp.getInt(PrefKeys.NET_SPEED_UNIT_STYLE, 0).coerceIn(0, 4),
+                netSpeedRefreshSec = sp.getInt(PrefKeys.NET_SPEED_REFRESH_SEC, 2).coerceIn(1, 6),
+                netSpeedScale = sp.getFloat(PrefKeys.NET_SPEED_SCALE, 1.0f).coerceIn(0.6f, 1.5f),
+                netSpeedAutoHide = sp.getBoolean(PrefKeys.NET_SPEED_AUTO_HIDE, false),
+                netSpeedHideThresholdKb = sp.getInt(PrefKeys.NET_SPEED_HIDE_THRESHOLD_KB, 10).coerceIn(0, 2048),
+                netSpeedSwapIcon = sp.getBoolean(PrefKeys.NET_SPEED_SWAP_ICON, false),
+
+                ignoreSysIconHide = sp.getBoolean(PrefKeys.IGNORE_SYS_ICON_HIDE, false),
+                hiddenStatusBarSlots = parseCsvSet(sp.getString(PrefKeys.ICON_HIDE_SB_SLOTS, "")),
+                hiddenControlCenterSlots = parseCsvSet(sp.getString(PrefKeys.ICON_HIDE_CC_SLOTS, "")),
+                alarmPreRingHours = sp.getInt(PrefKeys.ALARM_PRE_RING_HOURS, 0).coerceIn(0, 24),
+                iconCustomOrderEnabled = sp.getBoolean(PrefKeys.ICON_CUSTOM_ORDER_ENABLED, false),
+                iconCustomOrder = parseCsvList(sp.getString(PrefKeys.ICON_CUSTOM_ORDER_LIST, null), StatusBarCatalog.defaultIconOrder),
+                iconAutoMoveInvisible = sp.getBoolean(PrefKeys.ICON_AUTO_MOVE_INVISIBLE, false),
+
+                leftContainerEnabled = sp.getBoolean(PrefKeys.LEFT_CONTAINER_ENABLED, false),
+                leftContainerUnlockedOnly = sp.getBoolean(PrefKeys.LEFT_CONTAINER_UNLOCKED_ONLY, false),
+                leftContainerSlots = if (leftSlotsRaw == null) setOf("alarm_clock", "zen", "volume") else parseCsvSet(leftSlotsRaw),
+                leftContainerBlockSlots = parseCsvSet(sp.getString(PrefKeys.LEFT_CONTAINER_BLOCK_SLOTS, "")),
+
+                compoundIconEnabled = sp.getBoolean(PrefKeys.COMPOUND_ICON_ENABLED, false),
+                compoundIconPriority = parseCsvList(sp.getString(PrefKeys.COMPOUND_ICON_PRIORITY, null), StatusBarCatalog.defaultCompoundPriority),
+
+                notifMaxIcons = sp.getInt(PrefKeys.NOTIF_MAX_ICONS, 0).coerceIn(0, 12),
+
+                islandUnlockWhitelist = sp.getBoolean(PrefKeys.ISLAND_UNLOCK_WHITELIST, false),
+                islandUnlockMediaMiniWindow = sp.getBoolean(PrefKeys.ISLAND_UNLOCK_MEDIA_MINIWINDOW, false),
+                hideStrongToast = sp.getBoolean(PrefKeys.HIDE_STRONG_TOAST, false),
+                islandAlwaysOn = sp.getBoolean(PrefKeys.ISLAND_ALWAYS_ON, false),
+                islandAlwaysOnWidthDp = sp.getInt(PrefKeys.ISLAND_ALWAYS_ON_WIDTH_DP, 118).coerceIn(76, 190),
+                islandAlwaysOnHeightDp = sp.getInt(PrefKeys.ISLAND_ALWAYS_ON_HEIGHT_DP, 28).coerceIn(18, 40),
+                islandAlwaysOnTopMarginDp = sp.getInt(PrefKeys.ISLAND_ALWAYS_ON_TOP_MARGIN_DP, 0).coerceIn(-6, 14),
+
+                gestureSingleTapAction = sp.getInt(PrefKeys.GESTURE_SINGLE_TAP_ACTION, 0).coerceIn(0, 10),
+                gestureDoubleTapAction = sp.getInt(PrefKeys.GESTURE_DOUBLE_TAP_ACTION, 0).coerceIn(0, 10),
+
+                regionSamplingMode = sp.getInt(PrefKeys.REGION_SAMPLING_MODE, 0).coerceIn(0, 2)
+            )
+        }
+    }
+}

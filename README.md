@@ -1,0 +1,120 @@
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/banner-dark.webp">
+  <img src="docs/images/banner-light.webp" alt="HyperGO：HyperOS 4 系统增强与定制" width="100%">
+</picture>
+
+<br>
+<br>
+
+<img src="https://img.shields.io/badge/HyperOS-4-3DD5FF?style=flat-square&labelColor=0C1D26" alt="HyperOS 4">
+<img src="https://img.shields.io/badge/Android-15%2B-5FDFCB?style=flat-square&labelColor=0C1D26&logo=android&logoColor=white" alt="Android 15+">
+<img src="https://img.shields.io/badge/LSPosed-API%20101%2B-A3EA6E?style=flat-square&labelColor=0C1D26" alt="LSPosed API 101+">
+<img src="https://img.shields.io/badge/ABI-arm64--v8a-8CE6FF?style=flat-square&labelColor=0C1D26" alt="arm64-v8a">
+<a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-8FA6AE?style=flat-square&labelColor=0C1D26" alt="GPL-3.0"></a>
+
+<br>
+<br>
+
+专为 HyperOS 4 原生适配的 LSPosed 系统增强与定制模块
+
+[功能](#功能) &emsp; [运行要求](#运行要求) &emsp; [安装与使用](#安装与使用) &emsp; [从源码构建](#从源码构建) &emsp; [许可证](#许可证)
+
+</div>
+
+<br>
+
+> [!NOTE]
+> HyperGO 是第三方开源项目，与小米公司无关。HyperOS、MIUI 是小米公司的商标。
+
+## 亮点
+
+- **两套界面风格**：Miuix（澎湃风格）与原生 Material 3，随时切换
+- **熔断保护**：某个 Hook 出错次数超过阈值时自动停用该功能，回退到系统原始逻辑，避免系统界面反复崩溃
+- **抗混淆定位**：使用 DexKit 按特征定位方法并缓存结果，系统应用更新、混淆名变化后仍能找到目标
+- **原生层 Hook**：HyperOS 4 的系统桌面由 Rust 与 Flutter 构建，没有可注入的 Java 代码，HyperGO 通过原生模块为它提供支持
+- **配置备份**：所有设置可导出为 JSON 文件，换机或重装后直接恢复
+
+## 功能
+
+| 分类 | 包含 |
+| :-- | :-- |
+| **状态栏** | 时钟与字体、移动网络与 5G、双排信号图标、WLAN 图标、电池与电量、实时网速、图标显隐与排序、左移与组合图标、超级岛与状态栏手势 |
+| **系统界面** | 通知与控制中心、手势与最近任务、妙享背屏与负一屏 |
+| **互联与 AI** | 澎湃 AI 与传送门、蓝牙与音频增强、CarWith 车载互联、HyperConnect 跨端互通 |
+| **系统应用** | 应用包管理组件、小米应用商店、系统更新、下载管理、小米浏览器、主题壁纸、短信与通讯录、通话与 VoIP 录音、基带与双卡网络、手机管家 |
+| **系统框架** | 核心破解与安装、显示与安全限制、后台与温控优化、系统设置增强、文件与存储限制、分享与全局搜索、云控反诈与遥测 |
+
+## 运行要求
+
+| 项目 | 要求 |
+| :-- | :-- |
+| 系统 | HyperOS 4（其他版本可能部分功能无效或出现异常） |
+| Android | 15 及以上（minSdk 35） |
+| 架构 | 仅 arm64-v8a |
+| 框架 | 支持现代 libxposed API（API 101 及以上）的 LSPosed |
+
+## 安装与使用
+
+1. 安装 APK，在 LSPosed 管理器中启用 HyperGO。
+2. 勾选需要的作用域（系统框架、系统界面等），也可以在模块内发起作用域申请。
+3. 在模块中开启功能后，重启对应的系统组件或重启手机。
+
+> [!TIP]
+> 首次使用建议一次只开启少量功能，确认稳定后再逐步增加，出现问题时更容易定位。
+
+## 从源码构建
+
+| 依赖 | 版本 |
+| :-- | :-- |
+| JDK | 17 或更高 |
+| Android SDK Platform | 37 |
+| NDK | 28.2.13676358 |
+| CMake | 3.22.1 |
+
+在项目根目录执行：
+
+```shell
+./gradlew assembleDebug      # 调试版
+./gradlew assembleRelease    # 发布版
+```
+
+<details>
+<summary><b>发布版签名（可选）</b></summary>
+
+<br>
+
+没有签名配置时，`assembleRelease` 会输出未签名的 APK。需要签名时，新建 `keystore/keystore.properties`（`keystore/` 已被 `.gitignore` 排除，不会提交）：
+
+```properties
+storeFile=keystore/your-release.jks
+storePassword=你的密钥库密码
+keyAlias=你的密钥别名
+keyPassword=你的密钥密码
+```
+
+</details>
+
+## 许可证
+
+HyperGO 以 [GNU General Public License v3.0 或更高版本](LICENSE)（GPL-3.0-or-later）发布。
+
+例外：[`HyperCeilerAboutEffect.kt`](app/src/main/java/com/eggfine/hypergo/ui/screens/HyperCeilerAboutEffect.kt) 包含移植自 [HyperCeiler](https://github.com/ReChronoRain/HyperCeiler) 的关于页动态背景代码，按 [GNU Affero General Public License v3.0](LICENSES/AGPL-3.0.txt)（AGPL-3.0-only）授权，详见该文件头部。GPL-3.0 第 13 条允许二者合并发布；合并后的整体同时受 AGPL-3.0 第 13 条（网络交互）约束。
+
+## 致谢
+
+| 项目 | 用途 | 许可证 |
+| :-- | :-- | :-- |
+| [libxposed/api](https://github.com/libxposed/api)、[libxposed/service](https://github.com/libxposed/service) | LSPosed 现代模块 API | Apache-2.0 |
+| [DexKit](https://github.com/LuckyPray/DexKit) | 混淆代码定位 | Apache-2.0 |
+| [miuix](https://github.com/compose-miuix-ui/miuix) | HyperOS 风格 Compose 组件 | Apache-2.0 |
+| [AndroidX / Jetpack Compose](https://github.com/androidx/androidx) | 界面与基础库 | Apache-2.0 |
+| [HyperCeiler](https://github.com/ReChronoRain/HyperCeiler) | 关于页动态背景效果 | AGPL-3.0 |
+
+## 免责声明
+
+> [!WARNING]
+> - HyperGO 会修改系统组件的行为，可能导致系统界面崩溃、功能异常甚至无法开机。使用前请做好备份，并确认自己有能力救砖。
+> - 部分功能（例如核心破解、放宽安全限制、关闭云控反诈与遥测）会降低设备安全性，请自行评估后再开启。
+> - 按照 GPL-3.0 第 15、16 条，本软件不提供任何担保，作者不对使用本软件造成的任何损失负责。

@@ -1,0 +1,42 @@
+package com.eggfine.hypergo.hook.core
+
+import io.github.libxposed.api.XposedInterface
+import io.github.libxposed.api.XposedModule
+
+/**
+ * Strategy contract for individual HyperGO feature hooks.
+ * Each strategy declares its exact package/process target (or `isSystemServer = true`)
+ * and returns registered handles for diagnostics and Hot Reload cleanup.
+ */
+interface HookStrategy {
+    val id: String
+    val targetPackage: String
+    val targetProcess: String get() = targetPackage
+
+    /**
+     * Set true for multi-process apps (e.g. securitycenter / guardprovider / trustservice)
+     * whose providers/services run in `:remote` or other sub-processes.
+     */
+    val matchAllSubProcesses: Boolean get() = false
+
+    /**
+     * Set true for strategies targeting `system_server` (installed in `onSystemServerStarting`).
+     */
+    val isSystemServer: Boolean get() = false
+
+    fun matchesProcess(processName: String?): Boolean {
+        if (processName == null) return true
+        if (matchAllSubProcesses) {
+            return processName == targetPackage || processName.startsWith("$targetPackage:")
+        }
+        return targetProcess == processName
+    }
+
+    fun isEnabled(config: HookConfigStore): Boolean = config.moduleEnabled
+
+    fun install(
+        module: XposedModule,
+        classLoader: ClassLoader,
+        config: HookConfigStore
+    ): List<XposedInterface.HookHandle>
+}

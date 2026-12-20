@@ -1,0 +1,23 @@
+*.iml
+.gradle
+/local.properties
+/.idea/
+.DS_Store
+/build
+/app/build
+/captures
+.externalNativeBuild
+.cxx
+*.apk
+*.aab
+*.apks
+*.jks
+*.keystore
+keystore/
+_refs/
+
+.kotlin/
+
+# 内部文档，暂不公开
+/hyper_features_summary.md
+/hyperos4_native_hook_evaluation.md

@@ -1,0 +1,1159 @@
+package com.eggfine.hypergo.hook.rules.systemui.statusbar
+
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.res.Resources
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Typeface
+import android.graphics.drawable.Drawable
+import android.os.BatteryManager
+import android.os.Handler
+import android.os.Looper
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import com.eggfine.hypergo.hook.core.BatteryVisualStyle
+import com.eggfine.hypergo.hook.core.HookConfigStore
+import com.eggfine.hypergo.hook.core.HookStrategy
+import com.eggfine.hypergo.hook.core.ReflectHelper
+import com.eggfine.hypergo.hook.core.StatusBarConfig
+import io.github.libxposed.api.XposedInterface
+import io.github.libxposed.api.XposedModule
+import java.lang.ref.WeakReference
+import java.lang.reflect.Method
+import java.util.concurrent.ConcurrentHashMap
+import kotlin.math.abs
+import kotlin.math.roundToInt
+
+/**
+ * Module 1.3b:
+ * - Hyper Helper-aligned independent Status Bar & Control Center battery styles (`mLayoutFromTag`),
+ *   charging icon hide, icon/percent swap, `%` mark styling & offset, horizontal padding,
+ *   and variable font weight on both `MiuiBatteryMeterView` and `MiuiHollowBatteryMeterIconView`.
+ * - HyperCeiler-style real-time Battery Detail Indicator (temperature / current / wattage)
+ *   safely attached in the status bar with lifecycle-bound timer cleanup.
+ *
+ * Verified against HyperOS 4.0.6.0 (`com.android.systemui.apk`):
+ * - `MiuiBatteryMeterView`: `mLayoutFromTag`, `mBatteryStyle`, `mStoreRealStyle`,
+ *   `mBatteryDigitalView`, `mBatteryDigitalViewFolme`, `mBatteryIconView`,
+ *   `mBatteryChargingView`, `mBatteryChargeingViewFolme`, `mBatteryPercentContainer`,
+ *   `mBatteryPercentContainerFolme`, `mBatteryPercentView`, `mBatteryPercentMarkView`,
+ *   `mHollowBatteryIconView`, `mUseTint`, `mTintColor`, `mDark`, `mDarkColor`, `mLightColor`,
+ *   `mDarkIntensity`, `onBatteryStyleChanged(I)`, `updateChargeAndText()`, `updateAll()`,
+ *   `updateVisibility$6()`, `onFinishInflate()`, `onAttachedToWindow()`, `onDarkChangedInternal()`,
+ *   `hideView(IFolme, View, String)`, `showView(IFolme, View, String)`
+ * - `MiuiBatteryMeterIconView`: `mCornerRadiusTranX`, `mCornerRadiusTranY`, `mTempBitmap`,
+ *   `mTempCanvas`, `onMeasure(II)`, `updateResources$10()`, `drawableToTempBitmap$1(Drawable, II)`,
+ *   `updateProgressBackgroundBitmap()`
+ * - `MiuiHollowBatteryMeterIconView`: `batteryWidth`, `cornerRadiusTranX`, `cornerRadiusTranY`,
+ *   `batteryLevelTranX`, `textPaint`, `hollowTextPaint`, `tempDrawableBitmap`, `tempDrawableCanvas`,
+ *   `onMeasure(II)`, `updateResources()`, `drawableToTempBitmap(Drawable, II)`,
+ *   `updateFirstBitmap()`, `updateSecondBitmap()`
+ */
+class BatteryHookStrategy : HookStrategy {
+    override val id: String = "statusbar_battery"
+    override val targetPackage: String = "com.android.systemui"
+
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val trackedBatteryViews = ConcurrentHashMap<Int, WeakReference<ViewGroup>>()
+    private val trackedHollowViews = ConcurrentHashMap<Int, WeakReference<View>>()
+    private val trackedIconViews = ConcurrentHashMap<Int, WeakReference<View>>()
+    private val setMeasuredDimensionMethod: Method? by lazy {
+        ReflectHelper.findMethodExactOrR8(
+            View::class.java,
+            "setMeasuredDimension",
+            Int::class.javaPrimitiveType!!,
+            Int::class.javaPrimitiveType!!
+        )
+    }
+
+    override fun isEnabled(config: HookConfigStore): Boolean = config.moduleEnabled
+
+    private fun effectiveIconScale(sb: StatusBarConfig): Float {
+        val clamped = sb.batteryIconScale.coerceIn(0.6f, 1.6f)
+        return if (abs(clamped - 1.0f) < 0.005f) 1.0f else clamped
+    }
+
+    private fun hasAnyBatteryTweak(sb: StatusBarConfig): Boolean {
+        return sb.batteryStyleStatusBar != BatteryVisualStyle.DEFAULT.code ||
+            sb.batteryStyleControlCenter != BatteryVisualStyle.DEFAULT.code ||
+            sb.batteryHideChargingIcon ||
+            sb.batterySwapIconPercent ||
+            sb.batteryPercentSizeSp >= 1f ||
+            sb.batteryInsideSizeSp >= 1f ||
+            effectiveIconScale(sb) != 1.0f ||
+            sb.batteryMarkMode != 0 ||
+            sb.batteryMarkOffsetYDp != 0f ||
+            sb.batteryPaddingStartDp >= 0 ||
+            sb.batteryPaddingEndDp >= 0 ||
+            sb.batteryDetailEnabled ||
+            (sb.fontEnabled && sb.fontWeightBattery >= 100)
+    }
+
+    override fun install(
+        module: XposedModule,
+        classLoader: ClassLoader,
+        config: HookConfigStore
+    ): List<XposedInterface.HookHandle> {
+        val handles = mutableListOf<XposedInterface.HookHandle>()
+
+        val batteryViewCls = ReflectHelper.loadClassOrNull(
+            classLoader,
+            "com.android.systemui.statusbar.views.MiuiBatteryMeterView",
+            module
+        )
+        if (batteryViewCls != null) {
+            // 1. Intercept onBatteryStyleChanged(int) to enforce separate SB / CC styles
+            ReflectHelper.findMethodExactOrR8(
+                batteryViewCls,
+                "onBatteryStyleChanged",
+                Int::class.javaPrimitiveType!!
+            )?.let { m ->
+                ReflectHelper.hookSafe(module, "${id}_style_changed", m) { chain ->
+                    val view = chain.thisObject as? ViewGroup ?: return@hookSafe chain.proceed()
+                    trackBatteryView(view)
+                    val rawStyleArg = (chain.getArg(0) as? Int)
+                    if (rawStyleArg != null) {
+                        view.setTag(TAG_LAST_RAW_STYLE, rawStyleArg)
+                    }
+                    val sb = if (config.moduleEnabled) config.statusBar else StatusBarConfig()
+                    if (!hasAnyBatteryTweak(sb) && view.getTag(TAG_BATTERY_MODIFIED) != true) {
+                        return@hookSafe chain.proceed()
+                    }
+                    val desiredStyle = resolveDesiredStyle(view, sb)
+                    val mappedArg = mapToNativeStyleArg(desiredStyle)
+                    val res = if (mappedArg != null) {
+                        chain.proceed(arrayOf(mappedArg))
+                    } else {
+                        chain.proceed()
+                    }
+                    applyBatteryPostStyle(module, batteryViewCls, view, desiredStyle, sb)
+                    res
+                }?.let { handles.add(it) }
+            }
+
+            // 2. Hook updateChargeAndText() — runs on every battery level / plug change and resets Folme subviews
+            ReflectHelper.findMethodExactOrR8(batteryViewCls, "updateChargeAndText")?.let { m ->
+                ReflectHelper.hookAfter(module, "${id}_charge_text", m) { chain, _ ->
+                    val view = chain.thisObject as? ViewGroup ?: return@hookAfter
+                    trackBatteryView(view)
+                    val sb = if (config.moduleEnabled) config.statusBar else StatusBarConfig()
+                    if (!hasAnyBatteryTweak(sb) && view.getTag(TAG_BATTERY_MODIFIED) != true) return@hookAfter
+                    applyBatteryPostStyle(module, batteryViewCls, view, resolveDesiredStyle(view, sb), sb)
+                }?.let { handles.add(it) }
+            }
+
+            // 3. Hook updateAll() — runs on theme / UI mode / density changes and resets icon height, percent textSize & typeface
+            ReflectHelper.findMethodExactOrR8(batteryViewCls, "updateAll")?.let { m ->
+                ReflectHelper.hookAfter(module, "${id}_update_all", m) { chain, _ ->
+                    val view = chain.thisObject as? ViewGroup ?: return@hookAfter
+                    trackBatteryView(view)
+                    captureFreshIconHeight(view)
+                    val sb = if (config.moduleEnabled) config.statusBar else StatusBarConfig()
+                    if (!hasAnyBatteryTweak(sb) && view.getTag(TAG_BATTERY_MODIFIED) != true) return@hookAfter
+                    applyBatteryPostStyle(module, batteryViewCls, view, resolveDesiredStyle(view, sb), sb)
+                }?.let { handles.add(it) }
+            }
+
+            // 4. Hook updateVisibility (updateVisibility$6 on OS4.0.6.0), onFinishInflate, onAttachedToWindow
+            ReflectHelper.findMethodByNameOrR8(batteryViewCls, "updateVisibility", 0)?.let { m ->
+                ReflectHelper.hookAfter(module, "${id}_update_vis", m) { chain, _ ->
+                    val view = chain.thisObject as? ViewGroup ?: return@hookAfter
+                    val sb = if (config.moduleEnabled) config.statusBar else StatusBarConfig()
+                    if (!hasAnyBatteryTweak(sb) && view.getTag(TAG_BATTERY_MODIFIED) != true) return@hookAfter
+                    applyBatteryPostStyle(module, batteryViewCls, view, resolveDesiredStyle(view, sb), sb)
+                }?.let { handles.add(it) }
+            }
+
+            if (batteryViewCls.declaredMethods.any { it.name == "onFinishInflate" && it.parameterCount == 0 }) {
+                ReflectHelper.findMethodExactOrR8(batteryViewCls, "onFinishInflate")?.let { m ->
+                    ReflectHelper.hookAfter(module, "${id}_inflate", m) { chain, _ ->
+                        val view = chain.thisObject as? ViewGroup ?: return@hookAfter
+                        trackBatteryView(view)
+                        captureInitialBatteryMetrics(view)
+                        val sb = if (config.moduleEnabled) config.statusBar else StatusBarConfig()
+                        if (!hasAnyBatteryTweak(sb) && view.getTag(TAG_BATTERY_MODIFIED) != true) return@hookAfter
+                        applyBatteryPostStyle(module, batteryViewCls, view, resolveDesiredStyle(view, sb), sb)
+                    }?.let { handles.add(it) }
+                }
+            }
+
+            if (batteryViewCls.declaredMethods.any { it.name == "onAttachedToWindow" && it.parameterCount == 0 }) {
+                ReflectHelper.findMethodExactOrR8(batteryViewCls, "onAttachedToWindow")?.let { m ->
+                    ReflectHelper.hookAfter(module, "${id}_attached", m) { chain, _ ->
+                        val view = chain.thisObject as? ViewGroup ?: return@hookAfter
+                        trackBatteryView(view)
+                        captureInitialBatteryMetrics(view)
+                        val sb = if (config.moduleEnabled) config.statusBar else StatusBarConfig()
+                        if (hasAnyBatteryTweak(sb) || view.getTag(TAG_BATTERY_MODIFIED) == true) {
+                            applyBatteryPostStyle(module, batteryViewCls, view, resolveDesiredStyle(view, sb), sb)
+                        }
+                        if (isStatusBarBattery(view)) {
+                            if (config.moduleEnabled && sb.batteryDetailEnabled) {
+                                attachOrUpdateDetailView(module, view, config)
+                            } else {
+                                hideDetailViewIfPresent(view)
+                            }
+                        }
+                    }?.let { handles.add(it) }
+                }
+            }
+
+            ReflectHelper.findMethodExactOrR8(batteryViewCls, "onDarkChangedInternal")?.let { m ->
+                ReflectHelper.hookAfter(module, "${id}_dark_sync", m) { chain, _ ->
+                    val view = chain.thisObject as? ViewGroup ?: return@hookAfter
+                    if (config.moduleEnabled && config.statusBar.batteryDetailEnabled && isStatusBarBattery(view)) {
+                        syncDetailViewColor(view)
+                    }
+                }?.let { handles.add(it) }
+            }
+        }
+
+        // 5. Hook MiuiHollowBatteryMeterIconView (inside-icon battery capsule scale, bitmap anti-clip & digit size)
+        val hollowCls = ReflectHelper.loadClassOrNull(
+            classLoader,
+            "com.android.systemui.statusbar.views.MiuiHollowBatteryMeterIconView"
+        )
+        if (hollowCls != null) {
+            ReflectHelper.findMethodExactOrR8(hollowCls, "updateResources")?.let { m ->
+                ReflectHelper.hookAfter(module, "${id}_hollow_res", m) { chain, _ ->
+                    val view = chain.thisObject as? View ?: return@hookAfter
+                    trackedHollowViews[System.identityHashCode(view)] = WeakReference(view)
+                    captureFreshHollowNativeMetrics(view)
+                    val sb = if (config.moduleEnabled) config.statusBar else StatusBarConfig()
+                    if (hasAnyBatteryTweak(sb) || view.getTag(TAG_HOLLOW_MODIFIED) == true) {
+                        applyHollowTweaks(module, view, sb, forceRedraw = true)
+                    }
+                }?.let { handles.add(it) }
+            }
+
+            ReflectHelper.findMethodExactOrR8(
+                hollowCls,
+                "drawableToTempBitmap",
+                Drawable::class.java,
+                Int::class.javaPrimitiveType!!,
+                Int::class.javaPrimitiveType!!
+            )?.let { m ->
+                ReflectHelper.hookSafe(module, "${id}_hollow_tmp_bmp", m) { chain ->
+                    val view = chain.thisObject as? View ?: return@hookSafe chain.proceed()
+                    val drawable = chain.getArg(0) as? Drawable ?: return@hookSafe null
+                    val sb = if (config.moduleEnabled) config.statusBar else StatusBarConfig()
+                    if (effectiveIconScale(sb) == 1.0f &&
+                        view.width <= drawable.intrinsicWidth &&
+                        view.height <= drawable.intrinsicHeight
+                    ) {
+                        return@hookSafe chain.proceed()
+                    }
+                    val dx = (chain.getArg(1) as? Int) ?: 0
+                    val dy = (chain.getArg(2) as? Int) ?: 0
+                    renderScaledDrawableToTempBitmap(
+                        view = view,
+                        drawable = drawable,
+                        dx = dx,
+                        dy = dy,
+                        bitmapField = "tempDrawableBitmap",
+                        canvasField = "tempDrawableCanvas"
+                    )
+                    null
+                }?.let { handles.add(it) }
+            }
+        }
+
+        // 5b. Hook MiuiBatteryMeterIconView (icon-only / outside-percent battery scale, onMeasure & bitmap anti-clip)
+        val iconCls = ReflectHelper.loadClassOrNull(
+            classLoader,
+            "com.android.systemui.statusbar.views.MiuiBatteryMeterIconView"
+        )
+        if (iconCls != null) {
+            ReflectHelper.findMethodExactOrR8(iconCls, "updateResources")?.let { m ->
+                ReflectHelper.hookAfter(module, "${id}_icon_res", m) { chain, _ ->
+                    val view = chain.thisObject as? View ?: return@hookAfter
+                    trackedIconViews[System.identityHashCode(view)] = WeakReference(view)
+                    captureFreshIconNativeMetrics(view)
+                    val sb = if (config.moduleEnabled) config.statusBar else StatusBarConfig()
+                    if (effectiveIconScale(sb) != 1.0f || view.getTag(TAG_ICON_MODIFIED) == true) {
+                        applyBatteryIconTweaks(view, sb, forceRedraw = true)
+                    }
+                }?.let { handles.add(it) }
+            }
+
+            ReflectHelper.findMethodExactOrR8(
+                iconCls,
+                "onMeasure",
+                Int::class.javaPrimitiveType!!,
+                Int::class.javaPrimitiveType!!
+            )?.let { m ->
+                ReflectHelper.hookAfter(module, "${id}_icon_measure", m) { chain, _ ->
+                    val view = chain.thisObject as? View ?: return@hookAfter
+                    trackedIconViews[System.identityHashCode(view)] = WeakReference(view)
+                    val sb = if (config.moduleEnabled) config.statusBar else StatusBarConfig()
+                    val scale = effectiveIconScale(sb)
+                    if (scale == 1.0f) return@hookAfter
+                    val baseW = view.measuredWidth
+                    if (baseW > 0) {
+                        val scaledW = (baseW * scale).roundToInt().coerceAtLeast(1)
+                        if (scaledW != baseW) {
+                            runCatching {
+                                setMeasuredDimensionMethod?.invoke(view, scaledW, view.measuredHeight)
+                            }
+                        }
+                    }
+                }?.let { handles.add(it) }
+            }
+
+            ReflectHelper.findMethodExactOrR8(
+                iconCls,
+                "drawableToTempBitmap",
+                Drawable::class.java,
+                Int::class.javaPrimitiveType!!,
+                Int::class.javaPrimitiveType!!
+            )?.let { m ->
+                ReflectHelper.hookSafe(module, "${id}_icon_tmp_bmp", m) { chain ->
+                    val view = chain.thisObject as? View ?: return@hookSafe chain.proceed()
+                    val drawable = chain.getArg(0) as? Drawable ?: return@hookSafe null
+                    val sb = if (config.moduleEnabled) config.statusBar else StatusBarConfig()
+                    if (effectiveIconScale(sb) == 1.0f &&
+                        view.width <= drawable.intrinsicWidth &&
+                        view.height <= drawable.intrinsicHeight
+                    ) {
+                        return@hookSafe chain.proceed()
+                    }
+                    val dx = (chain.getArg(1) as? Int) ?: 0
+                    val dy = (chain.getArg(2) as? Int) ?: 0
+                    renderScaledDrawableToTempBitmap(
+                        view = view,
+                        drawable = drawable,
+                        dx = dx,
+                        dy = dy,
+                        bitmapField = "mTempBitmap",
+                        canvasField = "mTempCanvas"
+                    )
+                    null
+                }?.let { handles.add(it) }
+            }
+        }
+
+        // 6. Live preference updates without restarting SystemUI
+        config.addOnChangeListener {
+            StatusBarFontHelper.clearCache()
+            mainHandler.post {
+                refreshAllBatteryViews(module, batteryViewCls, config)
+            }
+        }
+
+        return handles
+    }
+
+    private fun trackBatteryView(view: ViewGroup) {
+        trackedBatteryViews[System.identityHashCode(view)] = WeakReference(view)
+    }
+
+    private fun captureFreshIconHeight(view: ViewGroup) {
+        val hollowView = ReflectHelper.getFieldValue<View>(view, "mHollowBatteryIconView")
+        val iconView = ReflectHelper.getFieldValue<View>(view, "mBatteryIconView")
+        val h = hollowView?.layoutParams?.height?.takeIf { it > 0 }
+            ?: iconView?.layoutParams?.height?.takeIf { it > 0 }
+            ?: resolveDimenPx(view.resources, "status_bar_icon_height", ReflectHelper.dpToPx(view.context, 20f))
+        if (h > 0) {
+            view.setTag(TAG_ORIG_ICON_HEIGHT_PX, h)
+        }
+    }
+
+    private fun captureInitialBatteryMetrics(view: ViewGroup) {
+        if (view.getTag(TAG_ORIG_PAD_START) == null) {
+            view.setTag(TAG_ORIG_PAD_START, view.paddingStart)
+            view.setTag(TAG_ORIG_PAD_END, view.paddingEnd)
+        }
+        if (view.getTag(TAG_ORIG_ICON_HEIGHT_PX) == null) {
+            val h = resolveDimenPx(view.resources, "status_bar_icon_height", ReflectHelper.dpToPx(view.context, 20f))
+            if (h > 0) {
+                view.setTag(TAG_ORIG_ICON_HEIGHT_PX, h)
+            }
+        }
+        val chargingView = ReflectHelper.getFieldValue<ImageView>(view, "mBatteryChargingView")
+        if (chargingView != null && chargingView.getTag(TAG_ORIG_CHARGE_LP_W) == null) {
+            val lp = chargingView.layoutParams
+            if (lp != null) {
+                chargingView.setTag(TAG_ORIG_CHARGE_LP_W, lp.width)
+                chargingView.setTag(TAG_ORIG_CHARGE_LP_H, lp.height)
+            }
+            chargingView.setTag(TAG_ORIG_CHARGE_SCALE_TYPE, chargingView.scaleType)
+        }
+        val digitalView = ReflectHelper.getFieldValue<View>(view, "mBatteryDigitalView")
+        val percentContainer = ReflectHelper.getFieldValue<View>(view, "mBatteryPercentContainer")
+        if (view.getTag(TAG_ORIG_DIGITAL_BEFORE_PCT) == null &&
+            digitalView != null && percentContainer != null &&
+            digitalView.parent === view && percentContainer.parent === view
+        ) {
+            val idxIcon = view.indexOfChild(digitalView)
+            val idxPct = view.indexOfChild(percentContainer)
+            if (idxIcon >= 0 && idxPct >= 0) {
+                view.setTag(TAG_ORIG_DIGITAL_BEFORE_PCT, idxIcon < idxPct)
+            }
+        }
+    }
+
+    private fun refreshAllBatteryViews(
+        module: XposedModule,
+        batteryViewCls: Class<*>?,
+        config: HookConfigStore
+    ) {
+        val sb = if (config.moduleEnabled) config.statusBar else StatusBarConfig()
+        for ((key, ref) in trackedHollowViews.entries) {
+            val hv = ref.get()
+            if (hv == null) {
+                trackedHollowViews.remove(key)
+                continue
+            }
+            ReflectHelper.invokeMethod(hv, "updateResources")
+            hv.requestLayout()
+            hv.invalidate()
+        }
+
+        for ((key, ref) in trackedIconViews.entries) {
+            val iv = ref.get()
+            if (iv == null) {
+                trackedIconViews.remove(key)
+                continue
+            }
+            ReflectHelper.invokeMethod(iv, "updateResources")
+            iv.requestLayout()
+            iv.invalidate()
+        }
+
+        if (batteryViewCls == null) return
+        for ((key, ref) in trackedBatteryViews.entries) {
+            val view = ref.get()
+            if (view == null) {
+                trackedBatteryViews.remove(key)
+                continue
+            }
+            val rawStyle = (view.getTag(TAG_LAST_RAW_STYLE) as? Int)
+                ?: ReflectHelper.getFieldValue<Int>(view, "mStoreRealStyle")
+                ?: ReflectHelper.getFieldValue<Int>(view, "mBatteryStyle")
+                ?: 0
+            ReflectHelper.invokeMethod(view, "onBatteryStyleChanged", rawStyle)
+            ReflectHelper.invokeMethod(view, "updateAll")
+            ReflectHelper.invokeMethod(view, "updateVisibility")
+            view.requestLayout()
+            if (isStatusBarBattery(view)) {
+                if (config.moduleEnabled && sb.batteryDetailEnabled) {
+                    attachOrUpdateDetailView(module, view, config)
+                } else {
+                    hideDetailViewIfPresent(view)
+                }
+            }
+        }
+    }
+
+    private fun isStatusBarBattery(view: View): Boolean {
+        val tag = ReflectHelper.getFieldValue<Int>(view, "mLayoutFromTag") ?: 0
+        return tag == 0
+    }
+
+    private fun resolveDesiredStyle(view: View, sb: StatusBarConfig): BatteryVisualStyle {
+        val code = if (isStatusBarBattery(view)) sb.batteryStyleStatusBar else sb.batteryStyleControlCenter
+        return BatteryVisualStyle.fromCode(code)
+    }
+
+    /** Maps our BatteryVisualStyle to HyperOS native mBatteryStyle integer (0=icon, 1=inside, 2=topLine, 3=outside). */
+    private fun mapToNativeStyleArg(style: BatteryVisualStyle): Int? = when (style) {
+        BatteryVisualStyle.DEFAULT -> null
+        BatteryVisualStyle.ICON_ONLY -> 0
+        BatteryVisualStyle.PERCENT_INSIDE -> 1
+        BatteryVisualStyle.TOP_LINE -> 2
+        BatteryVisualStyle.PERCENT_OUTSIDE, BatteryVisualStyle.TEXT_ONLY -> 3
+        BatteryVisualStyle.HIDDEN -> 0
+    }
+
+    private fun forceHideSubView(
+        batteryViewCls: Class<*>,
+        owner: ViewGroup,
+        subView: View?,
+        folmeFieldName: String,
+        folmeTag: String
+    ) {
+        if (subView == null) return
+        val folme = ReflectHelper.getFieldValue<Any>(owner, folmeFieldName)
+        if (folme != null) {
+            ReflectHelper.invokeStaticMethod(batteryViewCls, "hideView", folme, subView, folmeTag)
+        }
+        if (subView.visibility != View.GONE) {
+            subView.visibility = View.GONE
+        }
+    }
+
+    private fun forceShowSubView(
+        batteryViewCls: Class<*>,
+        owner: ViewGroup,
+        subView: View?,
+        folmeFieldName: String,
+        folmeTag: String
+    ) {
+        if (subView == null) return
+        val folme = ReflectHelper.getFieldValue<Any>(owner, folmeFieldName)
+        if (folme != null) {
+            ReflectHelper.invokeStaticMethod(batteryViewCls, "showView", folme, subView, folmeTag)
+        }
+        if (subView.visibility != View.VISIBLE) {
+            subView.visibility = View.VISIBLE
+        }
+        if (subView.alpha == 0f) {
+            subView.alpha = 1f
+        }
+    }
+
+    private fun applyBatteryPostStyle(
+        module: XposedModule,
+        batteryViewCls: Class<*>,
+        view: ViewGroup,
+        style: BatteryVisualStyle,
+        sb: StatusBarConfig
+    ) {
+        captureInitialBatteryMetrics(view)
+        view.setTag(TAG_BATTERY_MODIFIED, hasAnyBatteryTweak(sb))
+        val ctx = view.context
+        if (style == BatteryVisualStyle.HIDDEN) {
+            view.setTag(TAG_HIDDEN_BY_HYPERGO, true)
+            if (view.visibility != View.GONE) {
+                view.visibility = View.GONE
+            }
+            return
+        } else if (view.getTag(TAG_HIDDEN_BY_HYPERGO) == true) {
+            view.setTag(TAG_HIDDEN_BY_HYPERGO, false)
+            val homeBlock = ReflectHelper.getFieldValue<Boolean>(view, "mHomeBlock") == true
+            val minimalism = ReflectHelper.getFieldValue<Boolean>(view, "mMinimalism") == true
+            if (!homeBlock && !minimalism && view.visibility == View.GONE) {
+                view.visibility = View.VISIBLE
+            }
+        }
+
+        val digitalView = ReflectHelper.getFieldValue<View>(view, "mBatteryDigitalView")
+        val batteryIconView = ReflectHelper.getFieldValue<View>(view, "mBatteryIconView")
+        val chargingView = ReflectHelper.getFieldValue<ImageView>(view, "mBatteryChargingView")
+        val percentContainer = ReflectHelper.getFieldValue<LinearLayout>(view, "mBatteryPercentContainer")
+        val percentView = ReflectHelper.getFieldValue<TextView>(view, "mBatteryPercentView")
+        val percentMarkView = ReflectHelper.getFieldValue<TextView>(view, "mBatteryPercentMarkView")
+        val hollowView = ReflectHelper.getFieldValue<View>(view, "mHollowBatteryIconView")
+
+        when (style) {
+            BatteryVisualStyle.TEXT_ONLY -> {
+                forceHideSubView(batteryViewCls, view, digitalView, "mBatteryDigitalViewFolme", "battery_digital_view")
+                forceShowSubView(batteryViewCls, view, percentContainer, "mBatteryPercentContainerFolme", "battery_percent_container")
+            }
+
+            BatteryVisualStyle.ICON_ONLY -> {
+                forceHideSubView(batteryViewCls, view, percentContainer, "mBatteryPercentContainerFolme", "battery_percent_container")
+                if (ReflectHelper.getFieldValue<Int>(view, "mBatteryStyle") != 2) {
+                    forceShowSubView(batteryViewCls, view, digitalView, "mBatteryDigitalViewFolme", "battery_digital_view")
+                }
+            }
+
+            else -> Unit
+        }
+
+        if (sb.batteryHideChargingIcon) {
+            forceHideSubView(batteryViewCls, view, chargingView, "mBatteryChargeingViewFolme", "battery_charging_view")
+        }
+
+        if (sb.batteryPercentSizeSp >= 1f && percentView != null) {
+            percentView.setTextSize(TypedValue.COMPLEX_UNIT_SP, sb.batteryPercentSizeSp)
+        }
+
+        if (percentMarkView != null) {
+            when (sb.batteryMarkMode) {
+                1 -> { // match digit size & weight
+                    if (percentView != null) {
+                        percentMarkView.setTextSize(TypedValue.COMPLEX_UNIT_PX, percentView.textSize)
+                        percentMarkView.typeface = percentView.typeface
+                    }
+                    percentMarkView.visibility = View.VISIBLE
+                }
+
+                2 -> percentMarkView.visibility = View.GONE
+                else -> percentMarkView.visibility = View.VISIBLE
+            }
+            percentMarkView.translationY = if (sb.batteryMarkOffsetYDp != 0f) {
+                ReflectHelper.dpToPx(ctx, sb.batteryMarkOffsetYDp).toFloat()
+            } else {
+                0f
+            }
+        }
+
+        if (sb.fontEnabled && sb.fontWeightBattery >= 100) {
+            StatusBarFontHelper.applyToTextView(module, sb, percentView, sb.fontWeightBattery)
+            if (sb.batteryMarkMode == 1) {
+                StatusBarFontHelper.applyToTextView(module, sb, percentMarkView, sb.fontWeightBattery)
+            }
+        }
+
+        // Apply layout-based battery icon scaling (Status Bar + Control Center, lossless at 1.0f)
+        val iconScale = effectiveIconScale(sb)
+        val isScaled = iconScale != 1.0f
+        var layoutChanged = false
+
+        val origIconHeightPx = (view.getTag(TAG_ORIG_ICON_HEIGHT_PX) as? Int)?.takeIf { it > 0 }
+            ?: resolveDimenPx(view.resources, "status_bar_icon_height", ReflectHelper.dpToPx(ctx, 20f))
+        val targetIconHeightPx = if (isScaled) {
+            (origIconHeightPx * iconScale).roundToInt().coerceAtLeast(1)
+        } else {
+            origIconHeightPx
+        }
+
+        if (isScaled && digitalView is ViewGroup) {
+            if (digitalView.clipChildren) digitalView.clipChildren = false
+            if (digitalView.clipToPadding) digitalView.clipToPadding = false
+        }
+
+        if (hollowView != null) {
+            trackedHollowViews[System.identityHashCode(hollowView)] = WeakReference(hollowView)
+            val lp = hollowView.layoutParams
+            if (lp != null && lp.height != targetIconHeightPx) {
+                lp.height = targetIconHeightPx
+                hollowView.layoutParams = lp
+                layoutChanged = true
+            }
+            applyHollowTweaks(module, hollowView, sb, forceRedraw = false)
+        }
+
+        if (batteryIconView != null) {
+            trackedIconViews[System.identityHashCode(batteryIconView)] = WeakReference(batteryIconView)
+            val lp = batteryIconView.layoutParams
+            if (lp != null && lp.height != targetIconHeightPx) {
+                lp.height = targetIconHeightPx
+                batteryIconView.layoutParams = lp
+                layoutChanged = true
+            }
+            applyBatteryIconTweaks(batteryIconView, sb, forceRedraw = false)
+        }
+
+        if (chargingView != null) {
+            val lp = chargingView.layoutParams
+            if (isScaled && lp != null) {
+                val baseChargeW = resolveDimenPx(
+                    view.resources,
+                    "hollow_battery_meter_charge_width",
+                    chargingView.drawable?.intrinsicWidth?.takeIf { it > 0 } ?: ReflectHelper.dpToPx(ctx, 8f)
+                )
+                val baseChargeH = resolveDimenPx(
+                    view.resources,
+                    "battery_meter_height",
+                    chargingView.drawable?.intrinsicHeight?.takeIf { it > 0 } ?: origIconHeightPx
+                )
+                val targetW = (baseChargeW * iconScale).roundToInt().coerceAtLeast(1)
+                val targetH = (baseChargeH * iconScale).roundToInt().coerceAtLeast(1)
+                if (chargingView.scaleType != ImageView.ScaleType.FIT_XY) {
+                    chargingView.scaleType = ImageView.ScaleType.FIT_XY
+                }
+                if (lp.width != targetW || lp.height != targetH) {
+                    lp.width = targetW
+                    lp.height = targetH
+                    chargingView.layoutParams = lp
+                    layoutChanged = true
+                }
+                chargingView.setTag(TAG_CHARGE_SCALED, true)
+            } else if (!isScaled && chargingView.getTag(TAG_CHARGE_SCALED) == true && lp != null) {
+                val origW = (chargingView.getTag(TAG_ORIG_CHARGE_LP_W) as? Int) ?: ViewGroup.LayoutParams.WRAP_CONTENT
+                val origH = (chargingView.getTag(TAG_ORIG_CHARGE_LP_H) as? Int) ?: ViewGroup.LayoutParams.MATCH_PARENT
+                val origScaleType = (chargingView.getTag(TAG_ORIG_CHARGE_SCALE_TYPE) as? ImageView.ScaleType)
+                    ?: ImageView.ScaleType.FIT_CENTER
+                if (chargingView.scaleType != origScaleType) {
+                    chargingView.scaleType = origScaleType
+                }
+                if (lp.width != origW || lp.height != origH) {
+                    lp.width = origW
+                    lp.height = origH
+                    chargingView.layoutParams = lp
+                    layoutChanged = true
+                }
+                chargingView.setTag(TAG_CHARGE_SCALED, false)
+            }
+        }
+
+        if (digitalView != null && percentContainer != null &&
+            digitalView.parent === view && percentContainer.parent === view
+        ) {
+            val origDigitalBeforePct = (view.getTag(TAG_ORIG_DIGITAL_BEFORE_PCT) as? Boolean) ?: true
+            val wantDigitalBeforePct = if (sb.batterySwapIconPercent) !origDigitalBeforePct else origDigitalBeforePct
+            val idxIcon = view.indexOfChild(digitalView)
+            val idxPct = view.indexOfChild(percentContainer)
+            if (idxIcon >= 0 && idxPct >= 0 && (idxIcon < idxPct) != wantDigitalBeforePct) {
+                if (wantDigitalBeforePct) {
+                    view.removeView(digitalView)
+                    val newPctIdx = view.indexOfChild(percentContainer).coerceAtLeast(0)
+                    view.addView(digitalView, newPctIdx)
+                } else {
+                    view.removeView(percentContainer)
+                    val newIconIdx = view.indexOfChild(digitalView).coerceAtLeast(0)
+                    view.addView(percentContainer, newIconIdx)
+                }
+                layoutChanged = true
+            }
+        }
+
+        if (isStatusBarBattery(view)) {
+            val origPs = (view.getTag(TAG_ORIG_PAD_START) as? Int) ?: view.paddingStart
+            val origPe = (view.getTag(TAG_ORIG_PAD_END) as? Int) ?: view.paddingEnd
+            val ps = if (sb.batteryPaddingStartDp >= 0) ReflectHelper.dpToPx(ctx, sb.batteryPaddingStartDp.toFloat()) else origPs
+            val pe = if (sb.batteryPaddingEndDp >= 0) ReflectHelper.dpToPx(ctx, sb.batteryPaddingEndDp.toFloat()) else origPe
+            if (view.paddingStart != ps || view.paddingEnd != pe) {
+                view.setPaddingRelative(ps, view.paddingTop, pe, view.paddingBottom)
+            }
+        }
+
+        if (layoutChanged) {
+            view.requestLayout()
+        }
+    }
+
+    private fun captureFreshHollowNativeMetrics(hollowView: View) {
+        val origW = ReflectHelper.getFieldValue<Int>(hollowView, "batteryWidth")
+        if (origW != null && origW > 0) {
+            hollowView.setTag(TAG_HOLLOW_ORIG_WIDTH, origW)
+        }
+        val origCornerX = ReflectHelper.getFieldValue<Float>(hollowView, "cornerRadiusTranX")
+        if (origCornerX != null) {
+            hollowView.setTag(TAG_HOLLOW_ORIG_CORNER_X, origCornerX)
+        }
+        val origCornerY = ReflectHelper.getFieldValue<Float>(hollowView, "cornerRadiusTranY")
+        if (origCornerY != null) {
+            hollowView.setTag(TAG_HOLLOW_ORIG_CORNER_Y, origCornerY)
+        }
+        val origLevelTranX = ReflectHelper.getFieldValue<Int>(hollowView, "batteryLevelTranX")
+        if (origLevelTranX != null) {
+            hollowView.setTag(TAG_HOLLOW_ORIG_LEVEL_TRAN_X, origLevelTranX)
+        }
+        val textPaint = ReflectHelper.getFieldValue<Paint>(hollowView, "textPaint")
+        val digitPx = textPaint?.textSize
+        if (digitPx != null && digitPx > 0f) {
+            hollowView.setTag(TAG_HOLLOW_ORIG_DIGIT_SIZE_PX, digitPx)
+        }
+    }
+
+    private fun applyHollowTweaks(
+        module: XposedModule,
+        hollowView: View,
+        sb: StatusBarConfig,
+        forceRedraw: Boolean
+    ) {
+        val ctx = hollowView.context
+        val res = hollowView.resources
+        val scale = effectiveIconScale(sb)
+        val isScaled = scale != 1.0f
+
+        val origW = (hollowView.getTag(TAG_HOLLOW_ORIG_WIDTH) as? Int)?.takeIf { it > 0 }
+            ?: resolveDimenPx(res, "battery_meter_width", ReflectHelper.dpToPx(ctx, 28f)).also {
+                hollowView.setTag(TAG_HOLLOW_ORIG_WIDTH, it)
+            }
+        val origCornerX = (hollowView.getTag(TAG_HOLLOW_ORIG_CORNER_X) as? Float)
+            ?: resolveDimenFloat(res, "hollow_battery_meter_corner_radius_tranX", -ReflectHelper.dpToPx(ctx, 23f).toFloat()).also {
+                hollowView.setTag(TAG_HOLLOW_ORIG_CORNER_X, it)
+            }
+        val origCornerY = (hollowView.getTag(TAG_HOLLOW_ORIG_CORNER_Y) as? Float)
+            ?: resolveDimenFloat(res, "hollow_battery_meter_corner_radius_tranY", ReflectHelper.dpToPx(ctx, 12.3f).toFloat()).also {
+                hollowView.setTag(TAG_HOLLOW_ORIG_CORNER_Y, it)
+            }
+        val origLevelTranX = (hollowView.getTag(TAG_HOLLOW_ORIG_LEVEL_TRAN_X) as? Int)
+            ?: resolveDimenPx(res, "hollow_battery_level_tranX", ReflectHelper.dpToPx(ctx, 1.34f)).also {
+                hollowView.setTag(TAG_HOLLOW_ORIG_LEVEL_TRAN_X, it)
+            }
+        val origDigitPx = (hollowView.getTag(TAG_HOLLOW_ORIG_DIGIT_SIZE_PX) as? Float)?.takeIf { it > 0f }
+            ?: resolveDimenFloat(res, "statusbar_battery_digit_size", ReflectHelper.dpToPx(ctx, 9.6f).toFloat()).also {
+                hollowView.setTag(TAG_HOLLOW_ORIG_DIGIT_SIZE_PX, it)
+            }
+
+        val targetW = if (isScaled) (origW * scale).roundToInt().coerceAtLeast(1) else origW
+        val targetCornerX = if (isScaled) origCornerX * scale else origCornerX
+        val targetCornerY = if (isScaled) origCornerY * scale else origCornerY
+        val targetLevelTranX = if (isScaled) (origLevelTranX * scale).roundToInt() else origLevelTranX
+
+        var geomChanged = false
+        val curW = ReflectHelper.getFieldValue<Int>(hollowView, "batteryWidth")
+        if (curW != targetW) {
+            ReflectHelper.setFieldValue(hollowView, "batteryWidth", targetW)
+            geomChanged = true
+        }
+        val curCornerX = ReflectHelper.getFieldValue<Float>(hollowView, "cornerRadiusTranX")
+        if (curCornerX == null || abs(curCornerX - targetCornerX) > 0.05f) {
+            ReflectHelper.setFieldValue(hollowView, "cornerRadiusTranX", targetCornerX)
+            geomChanged = true
+        }
+        val curCornerY = ReflectHelper.getFieldValue<Float>(hollowView, "cornerRadiusTranY")
+        if (curCornerY == null || abs(curCornerY - targetCornerY) > 0.05f) {
+            ReflectHelper.setFieldValue(hollowView, "cornerRadiusTranY", targetCornerY)
+            geomChanged = true
+        }
+        val curLevelTranX = ReflectHelper.getFieldValue<Int>(hollowView, "batteryLevelTranX")
+        if (curLevelTranX != targetLevelTranX) {
+            ReflectHelper.setFieldValue(hollowView, "batteryLevelTranX", targetLevelTranX)
+            geomChanged = true
+        }
+
+        val textPaint = ReflectHelper.getFieldValue<Paint>(hollowView, "textPaint")
+        val hollowPaint = ReflectHelper.getFieldValue<Paint>(hollowView, "hollowTextPaint")
+        val baseTextPx = if (sb.batteryInsideSizeSp >= 1f) {
+            TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_SP,
+                sb.batteryInsideSizeSp,
+                res.displayMetrics
+            )
+        } else {
+            origDigitPx
+        }
+        val effectiveTextPx = if (isScaled && sb.batteryIconScaleWithInsideText) {
+            baseTextPx * scale
+        } else {
+            baseTextPx
+        }
+
+        var textChanged = false
+        if (textPaint != null && abs(textPaint.textSize - effectiveTextPx) > 0.05f) {
+            textPaint.textSize = effectiveTextPx
+            textChanged = true
+        }
+        if (hollowPaint != null && abs(hollowPaint.textSize - effectiveTextPx) > 0.05f) {
+            hollowPaint.textSize = effectiveTextPx
+            textChanged = true
+        }
+
+        if (sb.fontEnabled && sb.fontWeightBattery >= 100) {
+            StatusBarFontHelper.applyToPaint(module, sb, textPaint, sb.fontWeightBattery)
+            StatusBarFontHelper.applyToPaint(module, sb, hollowPaint, sb.fontWeightBattery)
+        }
+
+        val modified = isScaled || sb.batteryInsideSizeSp >= 1f || (sb.fontEnabled && sb.fontWeightBattery >= 100)
+        hollowView.setTag(TAG_HOLLOW_MODIFIED, modified)
+
+        if (geomChanged || forceRedraw) {
+            if (hollowView.width > 0 && hollowView.height > 0) {
+                ReflectHelper.invokeMethod(hollowView, "updateFirstBitmap")
+                ReflectHelper.invokeMethod(hollowView, "updateSecondBitmap")
+            }
+            hollowView.requestLayout()
+            hollowView.invalidate()
+        } else if (textChanged) {
+            hollowView.invalidate()
+        }
+    }
+
+    private fun captureFreshIconNativeMetrics(iconView: View) {
+        val origCornerX = ReflectHelper.getFieldValue<Float>(iconView, "mCornerRadiusTranX")
+        if (origCornerX != null) {
+            iconView.setTag(TAG_ICON_ORIG_CORNER_X, origCornerX)
+        }
+        val origCornerY = ReflectHelper.getFieldValue<Float>(iconView, "mCornerRadiusTranY")
+        if (origCornerY != null) {
+            iconView.setTag(TAG_ICON_ORIG_CORNER_Y, origCornerY)
+        }
+    }
+
+    private fun applyBatteryIconTweaks(iconView: View, sb: StatusBarConfig, forceRedraw: Boolean) {
+        val ctx = iconView.context
+        val res = iconView.resources
+        val scale = effectiveIconScale(sb)
+        val isScaled = scale != 1.0f
+
+        val origCornerX = (iconView.getTag(TAG_ICON_ORIG_CORNER_X) as? Float)
+            ?: resolveDimenFloat(res, "battery_meter_corner_radius_tranX", -ReflectHelper.dpToPx(ctx, 16.6f).toFloat()).also {
+                iconView.setTag(TAG_ICON_ORIG_CORNER_X, it)
+            }
+        val origCornerY = (iconView.getTag(TAG_ICON_ORIG_CORNER_Y) as? Float)
+            ?: resolveDimenFloat(res, "battery_meter_corner_radius_tranY", ReflectHelper.dpToPx(ctx, 7f).toFloat()).also {
+                iconView.setTag(TAG_ICON_ORIG_CORNER_Y, it)
+            }
+
+        val targetCornerX = if (isScaled) origCornerX * scale else origCornerX
+        val targetCornerY = if (isScaled) origCornerY * scale else origCornerY
+
+        var geomChanged = false
+        val curCornerX = ReflectHelper.getFieldValue<Float>(iconView, "mCornerRadiusTranX")
+        if (curCornerX == null || abs(curCornerX - targetCornerX) > 0.05f) {
+            ReflectHelper.setFieldValue(iconView, "mCornerRadiusTranX", targetCornerX)
+            geomChanged = true
+        }
+        val curCornerY = ReflectHelper.getFieldValue<Float>(iconView, "mCornerRadiusTranY")
+        if (curCornerY == null || abs(curCornerY - targetCornerY) > 0.05f) {
+            ReflectHelper.setFieldValue(iconView, "mCornerRadiusTranY", targetCornerY)
+            geomChanged = true
+        }
+
+        val lastScale = iconView.getTag(TAG_ICON_LAST_SCALE) as? Float
+        val scaleChanged = lastScale == null || abs(lastScale - scale) > 0.001f
+        iconView.setTag(TAG_ICON_LAST_SCALE, scale)
+        iconView.setTag(TAG_ICON_MODIFIED, isScaled)
+
+        if (geomChanged || scaleChanged || forceRedraw) {
+            if (iconView.width > 0 && iconView.height > 0) {
+                ReflectHelper.invokeMethod(iconView, "updateProgressBackgroundBitmap")
+            }
+            iconView.requestLayout()
+            iconView.invalidate()
+        }
+    }
+
+    /**
+     * Replaces stock `drawableToTempBitmap` allocation (`drawable.intrinsicWidth x intrinsicHeight`)
+     * with `view.width x view.height` when battery icon scaling is active so enlarging > 100%
+     * renders crisp vector paths across the full scaled bounds without clipping right/bottom edges.
+     */
+    private fun renderScaledDrawableToTempBitmap(
+        view: View,
+        drawable: Drawable,
+        dx: Int,
+        dy: Int,
+        bitmapField: String,
+        canvasField: String
+    ) {
+        if (drawable.intrinsicWidth == 0 || drawable.intrinsicHeight == 0) return
+        val w = view.width
+        val h = view.height
+        if (w <= 0 || h <= 0) return
+
+        var bmp = ReflectHelper.getFieldValue<Bitmap>(view, bitmapField)
+        var cvs = ReflectHelper.getFieldValue<Canvas>(view, canvasField)
+        if (bmp == null || bmp.isRecycled || bmp.width != w || bmp.height != h || cvs == null) {
+            if (bmp != null && !bmp.isRecycled) {
+                bmp.recycle()
+            }
+            bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+            cvs = Canvas(bmp)
+            ReflectHelper.setFieldValue(view, bitmapField, bmp)
+            ReflectHelper.setFieldValue(view, canvasField, cvs)
+        }
+        bmp.eraseColor(0)
+        drawable.setBounds(dx, dy, w + dx, h + dy)
+        drawable.draw(cvs)
+    }
+
+    private fun resolveDimenPx(res: Resources, name: String, fallback: Int): Int {
+        val id = res.getIdentifier(name, "dimen", "com.android.systemui")
+        if (id == 0) return fallback
+        return runCatching { res.getDimensionPixelSize(id) }.getOrDefault(fallback)
+    }
+
+    private fun resolveDimenFloat(res: Resources, name: String, fallback: Float): Float {
+        val id = res.getIdentifier(name, "dimen", "com.android.systemui")
+        if (id == 0) return fallback
+        return runCatching { res.getDimension(id) }.getOrDefault(fallback)
+    }
+
+    // === Real-Time Battery Detailed Info (Temp / Current / Power) ===
+
+    private fun hideDetailViewIfPresent(batteryView: ViewGroup) {
+        val parent = batteryView.parent as? ViewGroup ?: return
+        val existing = parent.findViewWithTag<TextView>(DETAIL_VIEW_TAG) ?: return
+        existing.visibility = View.GONE
+    }
+
+    private fun attachOrUpdateDetailView(
+        module: XposedModule,
+        batteryView: ViewGroup,
+        config: HookConfigStore
+    ) {
+        val parent = batteryView.parent as? ViewGroup ?: return
+        val existing = parent.findViewWithTag<TextView>(DETAIL_VIEW_TAG)
+        val detailTv = existing ?: TextView(batteryView.context).apply {
+            tag = DETAIL_VIEW_TAG
+            gravity = Gravity.CENTER
+            includeFontPadding = false
+            val padH = ReflectHelper.dpToPx(context, 3f)
+            setPaddingRelative(padH, 0, padH, 0)
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply {
+                gravity = Gravity.CENTER_VERTICAL
+            }
+        }
+
+        val sb = config.statusBar
+        if (detailTv.parent == null) {
+            val batIdx = parent.indexOfChild(batteryView).coerceAtLeast(0)
+            val targetIdx = if (sb.batteryDetailLeftSide) batIdx else (batIdx + 1).coerceAtMost(parent.childCount)
+            parent.addView(detailTv, targetIdx)
+        } else if (detailTv.parent === parent) {
+            val curDetailIdx = parent.indexOfChild(detailTv)
+            val curBatIdx = parent.indexOfChild(batteryView)
+            if (curDetailIdx >= 0 && curBatIdx >= 0 && (curDetailIdx < curBatIdx) != sb.batteryDetailLeftSide) {
+                parent.removeView(detailTv)
+                val newBatIdx = parent.indexOfChild(batteryView).coerceAtLeast(0)
+                val targetIdx = if (sb.batteryDetailLeftSide) newBatIdx else (newBatIdx + 1).coerceAtMost(parent.childCount)
+                parent.addView(detailTv, targetIdx)
+            }
+        }
+
+        val existingRunner = detailTv.getTag(DETAIL_RUNNER_TAG) as? Runnable
+        if (existingRunner == null) {
+            val runner = object : Runnable {
+                override fun run() {
+                    if (!detailTv.isAttachedToWindow) return
+                    val curCfg = config.statusBar
+                    if (!curCfg.batteryDetailEnabled) {
+                        detailTv.visibility = View.GONE
+                        return
+                    }
+                    updateBatteryDetailText(module, detailTv, batteryView, curCfg)
+                    mainHandler.postDelayed(this, curCfg.batteryDetailRefreshSec.coerceIn(1, 10) * 1000L)
+                }
+            }
+            detailTv.setTag(DETAIL_RUNNER_TAG, runner)
+            detailTv.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+                override fun onViewAttachedToWindow(v: View) {
+                    mainHandler.removeCallbacks(runner)
+                    mainHandler.post(runner)
+                }
+
+                override fun onViewDetachedFromWindow(v: View) {
+                    mainHandler.removeCallbacks(runner)
+                }
+            })
+            mainHandler.post(runner)
+        } else {
+            mainHandler.removeCallbacks(existingRunner)
+            mainHandler.post(existingRunner)
+        }
+    }
+
+    private fun syncDetailViewColor(batteryView: ViewGroup) {
+        val parent = batteryView.parent as? ViewGroup ?: return
+        val detailTv = parent.findViewWithTag<TextView>(DETAIL_VIEW_TAG) ?: return
+        val useTint = ReflectHelper.getFieldValue<Boolean>(batteryView, "mUseTint") ?: false
+        val tint = ReflectHelper.getFieldValue<Int>(batteryView, "mTintColor")
+        val percentTv = ReflectHelper.getFieldValue<TextView>(batteryView, "mBatteryPercentView")
+
+        val color = if (useTint) {
+            val pctColor = percentTv?.currentTextColor
+            when {
+                pctColor != null && Color.alpha(pctColor) >= 0x40 -> pctColor
+                tint != null && Color.alpha(tint) >= 0x40 -> tint
+                else -> Color.WHITE
+            }
+        } else {
+            val mDark = ReflectHelper.getFieldValue<Int>(batteryView, "mDark") ?: 0
+            val darkIntensity = ReflectHelper.getFieldValue<Float>(batteryView, "mDarkIntensity") ?: 0f
+            val isDarkIcon = mDark == 2 || (mDark == 0 && darkIntensity > 0f)
+            if (isDarkIcon) {
+                ReflectHelper.getFieldValue<Int>(batteryView, "mDarkColor")
+                    ?.takeIf { Color.alpha(it) >= 0x40 }
+                    ?: SignalAndWifiDrawableRenderer.DARK_ICON_COLOR
+            } else {
+                ReflectHelper.getFieldValue<Int>(batteryView, "mLightColor")
+                    ?.takeIf { Color.alpha(it) >= 0x40 }
+                    ?: Color.WHITE
+            }
+        }
+        detailTv.setTextColor(color)
+    }
+
+    private fun updateBatteryDetailText(
+        module: XposedModule,
+        detailTv: TextView,
+        batteryView: ViewGroup,
+        sb: StatusBarConfig
+    ) {
+        val ctx = detailTv.context
+        val sticky: Intent? = runCatching {
+            ctx.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        }.getOrNull()
+
+        val status = sticky?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
+        val isCharging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
+            status == BatteryManager.BATTERY_STATUS_FULL ||
+            (ReflectHelper.getFieldValue<Boolean>(batteryView, "mCharging") == true)
+
+        if (sb.batteryDetailChargingOnly && !isCharging) {
+            detailTv.visibility = View.GONE
+            return
+        }
+
+        val tempTenth = sticky?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) ?: 0
+        val tempC = tempTenth / 10.0f
+        val voltageMv = sticky?.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0) ?: 0
+        val voltageV = if (voltageMv > 100) voltageMv / 1000.0f else voltageMv.toFloat()
+
+        val bm = ctx.getSystemService(Context.BATTERY_SERVICE) as? BatteryManager
+        val rawNow = runCatching { bm?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW) ?: 0 }.getOrDefault(0)
+        val currentMa = when (sb.batteryDetailCurrentRatio) {
+            1 -> rawNow.toFloat()
+            2 -> rawNow / 1000.0f
+            else -> if (abs(rawNow) > 20_000) rawNow / 1000.0f else rawNow.toFloat()
+        }
+        val displayMa = if (sb.batteryDetailPositiveCurrent) abs(currentMa) else currentMa
+        val watts = abs(currentMa) * voltageV / 1000.0f
+
+        val parts = mutableListOf<String>()
+        if (sb.batteryDetailShowCurrent) {
+            val unit = if (sb.batteryDetailHideUnit) "" else "mA"
+            parts.add("${displayMa.toInt()}$unit")
+        }
+        if (sb.batteryDetailShowPower) {
+            val unit = if (sb.batteryDetailHideUnit) "" else "W"
+            parts.add("%.1f%s".format(watts, unit))
+        }
+        if (sb.batteryDetailShowTemp) {
+            val unit = if (sb.batteryDetailHideUnit) "" else "℃"
+            val tStr = if (sb.batteryDetailDecimalTemp) "%.1f".format(tempC) else "${tempC.toInt()}"
+            parts.add("$tStr$unit")
+        }
+
+        if (parts.isEmpty()) {
+            detailTv.visibility = View.GONE
+            return
+        }
+        if (sb.batteryDetailReverse) parts.reverse()
+
+        val text = if (sb.batteryDetailDualRow && parts.size >= 2) {
+            val splitIdx = (parts.size + 1) / 2
+            parts.take(splitIdx).joinToString(" ") + "\n" + parts.drop(splitIdx).joinToString(" ")
+        } else {
+            parts.joinToString(" ")
+        }
+
+        detailTv.visibility = View.VISIBLE
+        detailTv.maxLines = if (sb.batteryDetailDualRow) 2 else 1
+        detailTv.setLineSpacing(0f, 0.88f)
+        detailTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, sb.batteryDetailTextSizeSp)
+        detailTv.fontFeatureSettings = if (sb.batteryDetailFixedWidth) "tnum" else null
+        if (sb.fontEnabled && sb.fontWeightBattery >= 100) {
+            StatusBarFontHelper.applyToTextView(module, sb, detailTv, sb.fontWeightBattery)
+        } else {
+            detailTv.typeface = if (sb.batteryDetailBold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+        }
+        detailTv.text = text
+        syncDetailViewColor(batteryView)
+    }
+
+    companion object {
+        private const val DETAIL_VIEW_TAG = "hypergo_battery_detail_tv"
+        private const val DETAIL_RUNNER_TAG = 0x7A020001
+        private const val TAG_ORIG_PAD_START = 0x7A020002
+        private const val TAG_ORIG_PAD_END = 0x7A020003
+        private const val TAG_ORIG_DIGITAL_BEFORE_PCT = 0x7A020004
+        private const val TAG_LAST_RAW_STYLE = 0x7A020005
+        private const val TAG_BATTERY_MODIFIED = 0x7A020006
+        private const val TAG_HIDDEN_BY_HYPERGO = 0x7A020007
+        private const val TAG_ORIG_ICON_HEIGHT_PX = 0x7A020008
+        private const val TAG_ORIG_CHARGE_LP_W = 0x7A020009
+        private const val TAG_ORIG_CHARGE_LP_H = 0x7A02000A
+        private const val TAG_ORIG_CHARGE_SCALE_TYPE = 0x7A02000B
+        private const val TAG_CHARGE_SCALED = 0x7A02000C
+        private const val TAG_HOLLOW_ORIG_WIDTH = 0x7A02000D
+        private const val TAG_HOLLOW_ORIG_CORNER_X = 0x7A02000E
+        private const val TAG_HOLLOW_ORIG_CORNER_Y = 0x7A02000F
+        private const val TAG_HOLLOW_ORIG_LEVEL_TRAN_X = 0x7A020010
+        private const val TAG_HOLLOW_ORIG_DIGIT_SIZE_PX = 0x7A020011
+        private const val TAG_HOLLOW_MODIFIED = 0x7A020012
+        private const val TAG_ICON_ORIG_CORNER_X = 0x7A020013
+        private const val TAG_ICON_ORIG_CORNER_Y = 0x7A020014
+        private const val TAG_ICON_LAST_SCALE = 0x7A020015
+        private const val TAG_ICON_MODIFIED = 0x7A020016
+    }
+}
