@@ -29,8 +29,10 @@ android {
         applicationId = "com.eggfine.hypergo"
         minSdk = 35
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1.0"
+        // Release workflow derives the tag from versionName: "Canary 1.0.0" -> v1.0.0-canary.
+        // Bump versionCode by 1 for every release.
+        versionCode = 2
+        versionName = "Canary 1.0.0"
 
         ndk {
             abiFilters += listOf("arm64-v8a")

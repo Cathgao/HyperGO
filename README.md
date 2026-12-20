@@ -8,6 +8,9 @@
 <br>
 <br>
 
+<a href="https://github.com/EggFine/HyperGO/releases"><img src="https://img.shields.io/github/v/release/EggFine/HyperGO?include_prereleases&display_name=release&style=flat-square&labelColor=0C1D26&color=3DD5FF&label=Release" alt="Release"></a>
+<a href="https://github.com/EggFine/HyperGO/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/EggFine/HyperGO/build.yml?branch=main&style=flat-square&labelColor=0C1D26&label=Build" alt="Build"></a>
+<br>
 <img src="https://img.shields.io/badge/HyperOS-4-3DD5FF?style=flat-square&labelColor=0C1D26" alt="HyperOS 4">
 <img src="https://img.shields.io/badge/Android-15%2B-5FDFCB?style=flat-square&labelColor=0C1D26&logo=android&logoColor=white" alt="Android 15+">
 <img src="https://img.shields.io/badge/LSPosed-API%20101%2B-A3EA6E?style=flat-square&labelColor=0C1D26" alt="LSPosed API 101+">
@@ -57,12 +60,16 @@
 
 ## 安装与使用
 
-1. 安装 APK，在 LSPosed 管理器中启用 HyperGO。
+1. 从 [Releases](https://github.com/EggFine/HyperGO/releases) 下载 APK 并安装，在 LSPosed 管理器中启用 HyperGO。
 2. 勾选需要的作用域（系统框架、系统界面等），也可以在模块内发起作用域申请。
 3. 在模块中开启功能后，重启对应的系统组件或重启手机。
 
 > [!TIP]
 > 首次使用建议一次只开启少量功能，确认稳定后再逐步增加，出现问题时更容易定位。
+
+Release 页面的每个版本都附有 APK 的 SHA-256 和签名证书指纹，可用于校验下载的文件。名称带 Canary 的版本是预览版，更新较快，稳定性不作保证。
+
+想尝鲜最新代码，可以在 [Actions](https://github.com/EggFine/HyperGO/actions/workflows/build.yml) 里打开最近一次成功的构建，下载调试版 APK（需登录 GitHub，保留 7 天）。调试版与正式版签名不同，不能覆盖安装。
 
 ## 从源码构建
 
@@ -93,6 +100,34 @@ storePassword=你的密钥库密码
 keyAlias=你的密钥别名
 keyPassword=你的密钥密码
 ```
+
+</details>
+
+## 持续集成与发版
+
+| 工作流 | 触发方式 | 作用 |
+| :-- | :-- | :-- |
+| [Build](.github/workflows/build.yml) | 推送到 `main`、Pull Request、手动 | 编译调试版和发布版，上传调试版 APK |
+| [Release](.github/workflows/release.yml) | 仅手动 | 用正式签名构建发布版，创建 GitHub Release |
+
+发版步骤：
+
+1. 修改 [`app/build.gradle.kts`](app/build.gradle.kts) 中的 `versionName` 并把 `versionCode` 加 1，提交并推送。
+2. 在 Actions 页面运行 Release，或执行 `gh workflow run release.yml`。
+
+标签由 `versionName` 自动生成，例如 `Canary 1.0.0` 对应 `v1.0.0-canary`。名称中带 Canary、Alpha、Beta 或 RC 的版本会标记为预发布。标签已存在时工作流会直接停止，不会覆盖旧版本。
+
+<details>
+<summary><b>Release 所需的仓库密钥</b></summary>
+
+<br>
+
+| 名称 | 内容 |
+| :-- | :-- |
+| `KEYSTORE_BASE64` | 签名密钥库文件的 Base64 编码 |
+| `KEYSTORE_PASSWORD` | 密钥库密码 |
+| `KEY_ALIAS` | 密钥别名 |
+| `KEY_PASSWORD` | 密钥密码 |
 
 </details>
 

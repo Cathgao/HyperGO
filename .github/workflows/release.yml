@@ -1,0 +1,137 @@
+name: Release
+
+# Runs only when started by hand: Actions tab -> Release -> Run workflow, or `gh workflow run release.yml`.
+# The version comes from app/build.gradle.kts: versionName "Canary 1.0.0" -> tag v1.0.0-canary (pre-release).
+on:
+  workflow_dispatch:
+    inputs:
+      notes:
+        description: 版本说明（Markdown，可留空）
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Read version
+        id: version
+        run: |
+          name=$(sed -nE 's/^[[:space:]]*versionName = "(.+)"/\1/p' app/build.gradle.kts)
+          code=$(sed -nE 's/^[[:space:]]*versionCode = ([0-9]+)/\1/p' app/build.gradle.kts)
+          number=$(grep -oE '[0-9]+\.[0-9]+\.[0-9]+' <<< "$name" | head -1)
+          if [ -z "$name" ] || [ -z "$code" ] || [ -z "$number" ]; then
+            echo "::error::Could not read versionName / versionCode from app/build.gradle.kts"
+            exit 1
+          fi
+          channel=$(sed -E "s/${number//./\\.}//; s/^ +| +$//g; s/ +/-/g" <<< "$name" | tr '[:upper:]' '[:lower:]')
+          tag="v${number}${channel:+-$channel}"
+          prerelease=false
+          case "$channel" in alpha*|beta*|canary*|rc*) prerelease=true ;; esac
+          if git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null; then
+            echo "::error::Tag $tag already exists. Bump versionName and versionCode before releasing."
+            exit 1
+          fi
+          {
+            echo "name=$name"
+            echo "code=$code"
+            echo "tag=$tag"
+            echo "prerelease=$prerelease"
+            echo "apk=HyperGO-${name// /-}.apk"
+          } >> "$GITHUB_OUTPUT"
+          echo "Releasing $name (versionCode $code) as $tag, prerelease=$prerelease"
+
+      - uses: ./.github/actions/setup-build
+
+      - name: Restore signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          for v in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!v}" ]; then
+              echo "::error::Repository secret $v is not set, see README (发布新版本)"
+              exit 1
+            fi
+          done
+          mkdir -p keystore
+          base64 -d <<< "$KEYSTORE_BASE64" > keystore/release.jks
+          printf 'storeFile=keystore/release.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+            "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > keystore/keystore.properties
+
+      - name: Build signed release
+        run: ./gradlew assembleRelease --stacktrace
+
+      - name: Verify signature and prepare assets
+        id: assets
+        env:
+          APK: ${{ steps.version.outputs.apk }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          shopt -s nullglob
+          built=(app/build/outputs/apk/release/*.apk)
+          if [ "${#built[@]}" -ne 1 ] || [[ "${built[0]}" == *unsigned* ]]; then
+            echo "::error::Expected exactly one signed release APK, found: ${built[*]}"
+            exit 1
+          fi
+          apksigner="$ANDROID_HOME/build-tools/37.0.0/apksigner"
+          "$apksigner" verify "${built[0]}"
+          cert=$("$apksigner" verify --print-certs "${built[0]}" | sed -nE 's/^Signer #1 certificate SHA-256 digest: //p')
+          cp "${built[0]}" "$APK"
+          sha256sum "$APK" > "$APK.sha256"
+          cp app/build/outputs/mapping/release/mapping.txt "HyperGO-${TAG}-mapping.txt"
+          {
+            echo "sha256=$(cut -d' ' -f1 "$APK.sha256")"
+            echo "cert=$cert"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: ${{ steps.version.outputs.name }}
+          CODE: ${{ steps.version.outputs.code }}
+          TAG: ${{ steps.version.outputs.tag }}
+          PRERELEASE: ${{ steps.version.outputs.prerelease }}
+          APK: ${{ steps.version.outputs.apk }}
+          SHA256: ${{ steps.assets.outputs.sha256 }}
+          CERT: ${{ steps.assets.outputs.cert }}
+          NOTES: ${{ inputs.notes }}
+        run: |
+          changes=$(gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" \
+            -f tag_name="$TAG" -f target_commitish="$GITHUB_SHA" --jq .body)
+          {
+            if [ -n "$NOTES" ]; then printf '%s\n\n' "$NOTES"; fi
+            echo "## 下载与校验"
+            echo
+            echo "| 文件 | SHA-256 |"
+            echo "| :-- | :-- |"
+            echo "| \`$APK\` | \`$SHA256\` |"
+            echo
+            echo "签名证书 SHA-256：\`$CERT\`"
+            echo
+            echo "版本：$NAME（versionCode $CODE）"
+            echo
+            echo "运行要求：HyperOS 4，Android 15 及以上，arm64-v8a，支持 libxposed API 101 及以上的 LSPosed"
+            echo
+            printf '%s\n' "$changes"
+          } > notes.md
+          flags=(--latest)
+          if [ "$PRERELEASE" = true ]; then flags=(--prerelease); fi
+          gh release create "$TAG" "$APK" "$APK.sha256" "HyperGO-${TAG}-mapping.txt" \
+            --title "$NAME" --target "$GITHUB_SHA" --notes-file notes.md "${flags[@]}"
+
+      - name: Remove signing key
+        if: always()
+        run: rm -f keystore/release.jks keystore/keystore.properties
