@@ -22,7 +22,7 @@
 
 专为 HyperOS 4 原生适配的 LSPosed 系统增强与定制模块
 
-[功能](#功能) &emsp; [运行要求](#运行要求) &emsp; [安装与使用](#安装与使用) &emsp; [从源码构建](#从源码构建) &emsp; [许可证](#许可证)
+[功能](#功能) &emsp; [工作原理](#工作原理) &emsp; [运行要求](#运行要求) &emsp; [安装与使用](#安装与使用) &emsp; [从源码构建](#从源码构建) &emsp; [许可证](#许可证)
 
 </div>
 
@@ -33,13 +33,19 @@
 
 ## 亮点
 
-- **两套界面风格**：Miuix（澎湃风格）与原生 Material 3，随时切换
-- **熔断保护**：某个 Hook 出错次数超过阈值时自动停用该功能，回退到系统原始逻辑，避免系统界面反复崩溃
-- **抗混淆定位**：使用 DexKit 按特征定位方法并缓存结果，系统应用更新、混淆名变化后仍能找到目标
-- **原生层 Hook**：HyperOS 4 的系统桌面由 Rust 与 Flutter 构建，没有可注入的 Java 代码，HyperGO 通过原生模块为它提供支持
-- **配置备份**：所有设置可导出为 JSON 文件，换机或重装后直接恢复
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/highlights-dark.webp">
+  <img src="docs/images/highlights-light.webp" alt="五项亮点：两套界面风格；熔断保护，Hook 出错达到阈值（默认 3 次）时自动停用并回退系统原始逻辑；抗混淆定位，DexKit 按特征定位并缓存结果；原生层 Hook，为 Rust 与 Flutter 构建的 HyperOS 4 桌面提供支持；配置备份，设置可导出为 JSON 并恢复" width="100%">
+</picture>
 
 ## 功能
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/statusbar-dark.webp">
+  <img src="docs/images/statusbar-light.webp" alt="状态栏效果示意：时钟显示秒数，网速双排显示，电池温度、电流与功率，电量显示在电池图标内，双卡信号上下堆叠，WLAN 图标标出 Wi-Fi 6" width="100%">
+</picture>
+
+<p align="center"><sub>状态栏效果示意图，按 HyperGO 的实际选项绘制，并非实机截图</sub></p>
 
 | 分类 | 包含 |
 | :-- | :-- |
@@ -48,6 +54,13 @@
 | **互联与 AI** | 澎湃 AI 与传送门、蓝牙与音频增强、CarWith 车载互联、HyperConnect 跨端互通 |
 | **系统应用** | 应用包管理组件、小米应用商店、系统更新、下载管理、小米浏览器、主题壁纸、短信与通讯录、通话与 VoIP 录音、基带与双卡网络、手机管家 |
 | **系统框架** | 核心破解与安装、显示与安全限制、后台与温控优化、系统设置增强、文件与存储限制、分享与全局搜索、云控反诈与遥测 |
+
+## 工作原理
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/architecture-dark.webp">
+  <img src="docs/images/architecture-light.webp" alt="工作原理：HyperGO 应用通过 libxposed service 写入远程配置；LSPosed 在每个作用域进程加载 HyperGoModuleEntry，由 HookRouter 分发给 76 条 HookStrategy，配合 DexKit 定位与 SafeModeFuse 熔断，作用于 system_server、系统界面和系统应用；Rust 与 Flutter 构建的系统桌面没有 DEX，由 libhypergo_native.so 原生 Hook，配置经 system_server 传入" width="100%">
+</picture>
 
 ## 运行要求
 

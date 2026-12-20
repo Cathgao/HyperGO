@@ -1,6 +1,7 @@
 // SVG -> PNG export for the HyperGO icon set, rendered by headless Chrome.
 // Usage: node export-png.mjs          export everything (set CHROME=<path to chrome.exe> to override)
-//        node export-png.mjs banner   export only the README banners (WebP) into ../docs/images
+//        node export-png.mjs docs     export only the README images (WebP) into ../docs/images
+//        node export-png.mjs banner   export only the README banner
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -41,11 +42,11 @@ for (const [name, k] of Object.entries(densities)) {
   add(mono, 108 * k, `${dir}/ic_launcher_monochrome.png`);
 }
 
-// README banners: 1280x400 artboards exported at 2x for high-density screens.
-for (const theme of ['light', 'dark']) {
-  const src = svg(`banner-${theme}.svg`).replace(/width="(\d+)" height="(\d+)"/, (_, w, h) => `width="${w * 2}" height="${h * 2}"`);
+// README images (1280-wide artboards, light + dark), exported at 2x for high-density screens.
+for (const name of ['banner', 'highlights', 'statusbar', 'architecture']) for (const theme of ['light', 'dark']) {
+  const src = svg(`${name}-${theme}.svg`).replace(/width="(\d+)" height="(\d+)"/, (_, w, h) => `width="${w * 2}" height="${h * 2}"`);
   const [, w, h] = src.match(/width="(\d+)" height="(\d+)"/);
-  jobs.push({ svg: src, w: +w, h: +h, out: `../docs/images/banner-${theme}.webp` });
+  jobs.push({ svg: src, w: +w, h: +h, out: `../docs/images/${name}-${theme}.webp` });
 }
 
 const only = process.argv[2];
