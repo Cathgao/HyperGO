@@ -31,8 +31,8 @@ android {
         targetSdk = 37
         // Release workflow derives the tag from versionName: "Canary 1.0.0" -> v1.0.0-canary.
         // Bump versionCode by 1 for every release.
-        versionCode = 2
-        versionName = "Canary 1.0.0"
+        versionCode = 3
+        versionName = "Canary 1.1.0"
 
         ndk {
             abiFilters += listOf("arm64-v8a")
