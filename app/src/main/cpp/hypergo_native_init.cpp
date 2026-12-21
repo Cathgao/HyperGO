@@ -61,6 +61,15 @@ constexpr const char *kHyosSpawnerExe = "/system_ext/bin/hyos_spawner";
 constexpr uint32_t kCfgFileMagic = 0x48474331U; // "HGC1"
 constexpr int64_t kFuseWindowSec = 30;
 constexpr int32_t kFuseTripThreshold = 2;
+
+// Home watcher polling. Library loads and config pushes wake the watcher at once (wake_home_watcher),
+// so these intervals only bound how stale a missed event can get.
+constexpr int kLibappFastPollMs = 150;           // first minute after process start
+constexpr int kLibappFastPollAttempts = 400;
+constexpr int kLibappSlowPollMs = 30000;         // afterwards (e.g. a launcher build without libapp.so)
+constexpr int kConfigPollMinMs = 2000;           // after a change, or until system_server answers
+constexpr int kConfigPollArmedMaxMs = 10000;     // patch armed: keep re-checking for reclaimed pages
+constexpr int kConfigPollIdleMaxMs = 60000;      // patch off or declined: config only changes rarely
 constexpr size_t kMaxDataScanBytes = 32U * 1024U * 1024U;
 constexpr size_t kMaxInstrScanBytes = 64U * 1024U * 1024U;
 constexpr size_t kMaxProtectedPages = 32;
@@ -1497,7 +1506,7 @@ void home_watcher_loop() {
         if (img.found) break;
 
         const uint64_t seen = g_wake_epoch.load(std::memory_order_acquire);
-        const int wait_ms = (attempt < 400) ? 150 : 2000;
+        const int wait_ms = (attempt < kLibappFastPollAttempts) ? kLibappFastPollMs : kLibappSlowPollMs;
         std::unique_lock<std::mutex> lock(g_wake_mutex);
         g_wake_cv.wait_for(lock, std::chrono::milliseconds(wait_ms), [seen]() {
             return g_wake_epoch.load(std::memory_order_acquire) != seen;
@@ -1548,6 +1557,7 @@ void home_watcher_loop() {
     bool has_last_cfg = false;
     const char *last_status = "";
     const char *last_binder_err = "";
+    int poll_ms = kConfigPollMinMs;
 
     // Phase 2: Live WMS Binder sync, dynamic arm/rollback, and page-reclaim self-healing.
     for (;;) {
@@ -1693,12 +1703,26 @@ void home_watcher_loop() {
             has_last_cfg = true;
         }
 
-        const int sleep_ms = wms_ever_succeeded ? 2000 : 500;
+        // Back off while nothing changes: every iteration is a Binder call into system_server.
+        int sleep_ms;
+        if (!wms_ever_succeeded) {
+            sleep_ms = 500;
+        } else if (status_changed) {
+            poll_ms = kConfigPollMinMs;
+            sleep_ms = poll_ms;
+        } else {
+            const int cap = is_patched ? kConfigPollArmedMaxMs : kConfigPollIdleMaxMs;
+            poll_ms = (poll_ms >= cap / 2) ? cap : poll_ms * 2;
+            sleep_ms = poll_ms;
+        }
         const uint64_t seen = g_wake_epoch.load(std::memory_order_acquire);
         std::unique_lock<std::mutex> lock(g_wake_mutex);
-        g_wake_cv.wait_for(lock, std::chrono::milliseconds(sleep_ms), [seen]() {
+        const bool woken = g_wake_cv.wait_for(lock, std::chrono::milliseconds(sleep_ms), [seen]() {
             return g_wake_epoch.load(std::memory_order_acquire) != seen;
         });
+        if (woken) {
+            poll_ms = kConfigPollMinMs;
+        }
     }
 }
 

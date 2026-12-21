@@ -11,6 +11,7 @@ import android.graphics.Paint
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.os.BatteryManager
+import android.os.PowerManager
 import android.os.Handler
 import android.os.Looper
 import android.util.TypedValue
@@ -1000,8 +1001,17 @@ class BatteryHookStrategy : HookStrategy {
                         detailTv.visibility = View.GONE
                         return
                     }
+                    val intervalMs = curCfg.batteryDetailRefreshSec.coerceIn(1, 10) * 1000L
+                    // Screen off, or the status bar hidden: skip the Binder reads and the relayout.
+                    val pm = detailTv.context.getSystemService(PowerManager::class.java)
+                    val visibleToUser = (pm?.isInteractive ?: true) &&
+                        (batteryView.isShown || detailTv.visibility != View.VISIBLE)
+                    if (!visibleToUser) {
+                        mainHandler.postDelayed(this, maxOf(intervalMs, DETAIL_IDLE_RECHECK_MS))
+                        return
+                    }
                     updateBatteryDetailText(module, detailTv, batteryView, curCfg)
-                    mainHandler.postDelayed(this, curCfg.batteryDetailRefreshSec.coerceIn(1, 10) * 1000L)
+                    mainHandler.postDelayed(this, intervalMs)
                 }
             }
             detailTv.setTag(DETAIL_RUNNER_TAG, runner)
@@ -1017,6 +1027,8 @@ class BatteryHookStrategy : HookStrategy {
             })
             mainHandler.post(runner)
         } else {
+            // Re-applied (e.g. after a settings change): re-resolve the font on the next refresh.
+            detailTv.setTag(DETAIL_FONT_KEY_TAG, null)
             mainHandler.removeCallbacks(existingRunner)
             mainHandler.post(existingRunner)
         }
@@ -1118,22 +1130,35 @@ class BatteryHookStrategy : HookStrategy {
         }
 
         detailTv.visibility = View.VISIBLE
-        detailTv.maxLines = if (sb.batteryDetailDualRow) 2 else 1
+        // setMaxLines requests a layout even when unchanged; the other setters already no-op on equal values.
+        val lines = if (sb.batteryDetailDualRow) 2 else 1
+        if (detailTv.maxLines != lines) {
+            detailTv.maxLines = lines
+        }
         detailTv.setLineSpacing(0f, 0.88f)
         detailTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, sb.batteryDetailTextSizeSp)
         detailTv.fontFeatureSettings = if (sb.batteryDetailFixedWidth) "tnum" else null
-        if (sb.fontEnabled && sb.fontWeightBattery >= 100) {
-            StatusBarFontHelper.applyToTextView(module, sb, detailTv, sb.fontWeightBattery)
-        } else {
-            detailTv.typeface = if (sb.batteryDetailBold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+        // Re-resolve the font only when the font settings change, not on every refresh.
+        val fontKey = "${sb.fontEnabled}|${sb.fontMode}|${sb.fontWeightBattery}|${sb.batteryDetailBold}"
+        if (detailTv.getTag(DETAIL_FONT_KEY_TAG) != fontKey) {
+            if (sb.fontEnabled && sb.fontWeightBattery >= 100) {
+                StatusBarFontHelper.applyToTextView(module, sb, detailTv, sb.fontWeightBattery)
+            } else {
+                detailTv.typeface = if (sb.batteryDetailBold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+            }
+            detailTv.setTag(DETAIL_FONT_KEY_TAG, fontKey)
         }
-        detailTv.text = text
+        if (!android.text.TextUtils.equals(detailTv.text, text)) {
+            detailTv.text = text
+        }
         syncDetailViewColor(batteryView)
     }
 
     companion object {
         private const val DETAIL_VIEW_TAG = "hypergo_battery_detail_tv"
         private const val DETAIL_RUNNER_TAG = 0x7A020001
+        private const val DETAIL_FONT_KEY_TAG = 0x7A020020
+        private const val DETAIL_IDLE_RECHECK_MS = 5000L
         private const val TAG_ORIG_PAD_START = 0x7A020002
         private const val TAG_ORIG_PAD_END = 0x7A020003
         private const val TAG_ORIG_DIGITAL_BEFORE_PCT = 0x7A020004

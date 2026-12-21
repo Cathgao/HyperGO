@@ -119,11 +119,13 @@ private object WirelessAdbConfigReader {
  *   auto-disable (`Settings.Global.adb_wifi_enabled = 0`) when keep-alive is active.
  * - `com.android.server.adb.AdbDebuggingManager$AdbDebuggingHandler`:
  *   - `handleMessage(Message)`: ensures `adbd` daemon is started (`AdbService.startAdbd()`) before
- *     `MSG_ADBDWIFI_ENABLE (11)` and `MSG_START_TLS_SERVICE (32)`, manages a low-latency `WifiLock`
- *     while keep-alive and `mAdbWifiEnabled` are both active, schedules bounded reconnect retries
+ *     `MSG_ADBDWIFI_ENABLE (11)` and `MSG_START_TLS_SERVICE (32)`, holds a low-latency `WifiLock`
+ *     only while a PC session is connected (idle Wireless Debugging keeps stock Wi-Fi power save),
+ *     schedules bounded reconnect retries
  *     if `WifiInfo` lags, holds an on-demand `PowerManager.PARTIAL_WAKE_LOCK` ONLY while an active
  *     PC wireless session exists (`mWifiConnectedKeys` non-empty via `case 22`/`case 23`, zero idle
- *     drain when no PC is connected), and releases all locks cleanly on manual disable (`case 12`).
+ *     drain when no PC is connected; release is debounced by `SESSION_IDLE_GRACE_MS` so a brief adb
+ *     reconnect does not flap the locks), and releases all locks cleanly on manual disable (`case 12`).
  *   - `verifyWifiNetwork(String, String)`: auto-trusts Wi-Fi networks when keep-alive is active so
  *     roaming / switching APs while screen is locked never stalls on an unclickable auth dialog
  *     (computer RSA/TLS pairing authentication in `adbd` remains strictly enforced).
@@ -140,10 +142,10 @@ private object WirelessAdbConfigReader {
  * - `com.android.server.wifi.WifiNative` (loaded lazily via `ServiceManager.getService("wifi")`
  *   APEX ClassLoader):
  *   - `setSuspendOptimizations(String, boolean)`: suppresses screen-off HAL packet filter and
- *     supplicant suspend mode (`true -> false`) while keep-alive and `mAdbWifiEnabled` are active,
- *     restoring stock behavior immediately when Wireless Debugging or keep-alive is turned off.
+ *     supplicant suspend mode (`true -> false`) only while keep-alive is on and a PC session is
+ *     connected, restoring stock behavior when the session ends or keep-alive is turned off.
  *   - `setDtimMultiplier(String, int)`: clamps screen-off DTIM multiplier (e.g. `9 -> 1`) while
- *     keep-alive and `mAdbWifiEnabled` are active, restoring stock DTIM multiplier on disable.
+ *     keep-alive is on and a PC session is connected, restoring the stock DTIM multiplier afterwards.
  *
  * Manual OFF guarantee: `AdbService.setAdbEnabledDoNotCallDirectly(false, 1)` and
  * `MSG_ADBDWIFI_DISABLE (12)` are never blocked, so turning Wireless Debugging off from Settings
@@ -200,6 +202,9 @@ class WirelessAdbKeepAliveStrategy : HookStrategy {
 
     private val retryGeneration = AtomicInteger(0)
     private val lastKeepAliveState = AtomicBoolean(false)
+
+    /** Bumped on every session start / idle request so a stale delayed idle release is dropped. */
+    private val sessionIdleGeneration = AtomicInteger(0)
 
     override fun isEnabled(config: HookConfigStore): Boolean = true
 
@@ -281,8 +286,9 @@ class WirelessAdbKeepAliveStrategy : HookStrategy {
 
                 if (keepAlive && fixedTcpPort > 0) {
                     ensureAdbdRunning(self)
-                    syncWifiLock(true)
-                    applyActiveWifiPowerOverrides(module, config)
+                    if (hasActiveWirelessSession()) {
+                        onWirelessSessionActive(module, config, reason = "system_ready")
+                    }
                     HookLogger.info(
                         module,
                         "adb_wifi_keep_alive",
@@ -307,10 +313,6 @@ class WirelessAdbKeepAliveStrategy : HookStrategy {
                 if (wifiEnabled) {
                     // Stock bootCompleted() sends MSG_ADBDWIFI_ENABLE without starting adbd when USB ADB is off
                     ensureAdbdRunning(self)
-                    if (keepAlive) {
-                        syncWifiLock(true)
-                        applyActiveWifiPowerOverrides(module, config)
-                    }
                     scheduleTlsStartRetries(module, config, reason = "boot_completed")
                     HookLogger.info(
                         module,
@@ -319,8 +321,6 @@ class WirelessAdbKeepAliveStrategy : HookStrategy {
                     )
                 } else if (keepAlive && fixedTcpPort > 0) {
                     ensureAdbdRunning(self)
-                    syncWifiLock(true)
-                    applyActiveWifiPowerOverrides(module, config)
                     HookLogger.info(
                         module,
                         "adb_wifi_keep_alive",
@@ -328,7 +328,7 @@ class WirelessAdbKeepAliveStrategy : HookStrategy {
                     )
                 }
                 if (keepAlive && hasActiveWirelessSession()) {
-                    syncSessionWakeLock(module, acquire = true, reason = "boot_active_session")
+                    onWirelessSessionActive(module, config, reason = "boot_active_session")
                 }
             }?.let { handles.add(it) }
         }
@@ -374,16 +374,14 @@ class WirelessAdbKeepAliveStrategy : HookStrategy {
                         ensureWifiNativeHooksInstalled(module, config)
                         val res = chain.proceed()
                         if (isFixedTcpPortConfigured() && hasActiveClassicConnectedClient()) {
-                            syncWifiLock(true)
-                            syncSessionWakeLock(module, acquire = true, reason = "classic_tcp_connected")
-                            applyActiveWifiPowerOverrides(module, config)
+                            onWirelessSessionActive(module, config, reason = "classic_tcp_connected")
                         }
                         res
                     }
                     MSG_ADB_DISCONNECT, MSG_ADB_CLEAR -> {
                         val res = chain.proceed()
                         if (!hasActiveWirelessSession()) {
-                            syncSessionWakeLock(module, acquire = false, reason = "msg_${msg.what}")
+                            scheduleWirelessSessionIdle(module, reason = "msg_${msg.what}")
                         }
                         res
                     }
@@ -392,8 +390,9 @@ class WirelessAdbKeepAliveStrategy : HookStrategy {
                         ensureAdbdRunning(adbServiceRef?.get())
                         val res = chain.proceed()
                         if (isAnyWirelessAdbActive()) {
-                            syncWifiLock(true)
-                            applyActiveWifiPowerOverrides(module, config)
+                            if (hasActiveWirelessSession()) {
+                                onWirelessSessionActive(module, config, reason = "msg_${msg.what}")
+                            }
                             if (isManagerAdbWifiEnabled() && getCurrentWirelessPort() <= 0 && hasAnyWifiTransport(systemContextRef?.get())) {
                                 scheduleTlsStartRetries(module, config, reason = "msg_${msg.what}")
                             }
@@ -404,12 +403,9 @@ class WirelessAdbKeepAliveStrategy : HookStrategy {
                         // Never block manual disable; cleanly cancel retries, release unused locks & restore Wi-Fi power save
                         retryGeneration.incrementAndGet()
                         val res = chain.proceed()
-                        if (!hasActiveWirelessSession()) {
-                            syncSessionWakeLock(module, acquire = false, reason = "manual_disable")
-                        }
-                        if (!isAnyWirelessAdbActive()) {
-                            syncWifiLock(false)
-                            restoreStockWifiPowerSave(module, reason = "manual_disable")
+                        if (!hasActiveWirelessSession() || !isAnyWirelessAdbActive()) {
+                            // Manual disable releases at once, without the idle grace period.
+                            releaseWirelessSessionResources(module, reason = "manual_disable")
                         }
                         HookLogger.info(
                             module,
@@ -422,9 +418,7 @@ class WirelessAdbKeepAliveStrategy : HookStrategy {
                         ensureWifiNativeHooksInstalled(module, config)
                         val res = chain.proceed()
                         if (isManagerAdbWifiEnabled() && hasActiveWifiConnectedClient()) {
-                            syncWifiLock(true)
-                            syncSessionWakeLock(module, acquire = true, reason = "client_connected")
-                            applyActiveWifiPowerOverrides(module, config)
+                            onWirelessSessionActive(module, config, reason = "client_connected")
                         }
                         res
                     }
@@ -434,29 +428,23 @@ class WirelessAdbKeepAliveStrategy : HookStrategy {
                     MSG_STOP_TLS_SERVICE -> {
                         val res = chain.proceed()
                         if (!hasActiveWirelessSession()) {
-                            syncSessionWakeLock(module, acquire = false, reason = "msg_${msg.what}")
-                        }
-                        if (msg.what == MSG_ADBD_SOCKET_DISCONNECTED && !isAnyWirelessAdbActive()) {
-                            syncWifiLock(false)
-                            restoreStockWifiPowerSave(module, reason = "adbd_socket_disconnected")
+                            scheduleWirelessSessionIdle(module, reason = "msg_${msg.what}")
                         }
                         res
                     }
                     MSG_ADBD_SOCKET_CONNECTED -> {
                         ensureWifiNativeHooksInstalled(module, config)
                         val res = chain.proceed()
-                        if (isAnyWirelessAdbActive()) {
-                            syncWifiLock(true)
-                            applyActiveWifiPowerOverrides(module, config)
+                        if (isAnyWirelessAdbActive() && hasActiveWirelessSession()) {
+                            onWirelessSessionActive(module, config, reason = "adbd_socket_connected")
                         }
                         res
                     }
                     MSG_SERVER_CONNECTED -> {
                         retryGeneration.incrementAndGet()
                         val res = chain.proceed()
-                        if (isAnyWirelessAdbActive()) {
-                            syncWifiLock(true)
-                            applyActiveWifiPowerOverrides(module, config)
+                        if (isAnyWirelessAdbActive() && hasActiveWirelessSession()) {
+                            onWirelessSessionActive(module, config, reason = "server_connected")
                         }
                         res
                     }
@@ -803,7 +791,43 @@ class WirelessAdbKeepAliveStrategy : HookStrategy {
     }
 
     private fun shouldSuppressWifiPowerSave(config: HookConfigStore): Boolean {
-        return WirelessAdbConfigReader.isKeepAliveEnabled(config) && isAnyWirelessAdbActive()
+        return WirelessAdbConfigReader.isKeepAliveEnabled(config) &&
+            isAnyWirelessAdbActive() &&
+            hasActiveWirelessSession()
+    }
+
+    /** A PC session is connected: cancel any pending idle release and hold the Wi-Fi / CPU resources. */
+    private fun onWirelessSessionActive(module: XposedModule, config: HookConfigStore, reason: String) {
+        sessionIdleGeneration.incrementAndGet()
+        ensureWifiNativeHooksInstalled(module, config)
+        syncWifiLock(true)
+        syncSessionWakeLock(module, acquire = true, reason = reason)
+        applyActiveWifiPowerOverrides(module, config)
+    }
+
+    /**
+     * No PC session is left: release the Wi-Fi lock, the session wakelock and the Wi-Fi power-save
+     * overrides after [SESSION_IDLE_GRACE_MS], unless a session comes back first.
+     */
+    private fun scheduleWirelessSessionIdle(module: XposedModule, reason: String) {
+        val gen = sessionIdleGeneration.incrementAndGet()
+        val handler = handlerRef?.get()
+        if (handler == null) {
+            releaseWirelessSessionResources(module, reason)
+            return
+        }
+        handler.postDelayed({
+            if (sessionIdleGeneration.get() == gen && !hasActiveWirelessSession()) {
+                releaseWirelessSessionResources(module, reason)
+            }
+        }, SESSION_IDLE_GRACE_MS)
+    }
+
+    private fun releaseWirelessSessionResources(module: XposedModule, reason: String) {
+        sessionIdleGeneration.incrementAndGet()
+        syncSessionWakeLock(module, acquire = false, reason = reason)
+        syncWifiLock(false)
+        restoreStockWifiPowerSave(module, reason = reason)
     }
 
     private fun applyActiveWifiPowerOverrides(module: XposedModule, config: HookConfigStore) {
@@ -882,9 +906,7 @@ class WirelessAdbKeepAliveStrategy : HookStrategy {
         val handler = handlerRef?.get()
         if (!nowKeepAlive) {
             retryGeneration.incrementAndGet()
-            syncSessionWakeLock(module, acquire = false, reason = "config_disabled")
-            syncWifiLock(false)
-            restoreStockWifiPowerSave(module, reason = "config_disabled")
+            releaseWirelessSessionResources(module, reason = "config_disabled")
             reRegisterNetworkMonitorAsync(handler)
             HookLogger.info(module, "adb_wifi_keep_alive", "event=config_disabled")
             return
@@ -895,10 +917,8 @@ class WirelessAdbKeepAliveStrategy : HookStrategy {
         reRegisterNetworkMonitorAsync(handler)
         if (isAnyWirelessAdbActive()) {
             ensureAdbdRunning(adbServiceRef?.get())
-            syncWifiLock(true)
-            applyActiveWifiPowerOverrides(module, config)
             if (hasActiveWirelessSession()) {
-                syncSessionWakeLock(module, acquire = true, reason = "config_enabled")
+                onWirelessSessionActive(module, config, reason = "config_enabled")
             }
             if (isManagerAdbWifiEnabled() && getCurrentWirelessPort() <= 0 && hasAnyWifiOrEthernetTransport(systemContextRef?.get())) {
                 scheduleTlsStartRetries(module, config, reason = "config_enabled")
@@ -1631,7 +1651,8 @@ class WirelessAdbKeepAliveStrategy : HookStrategy {
     /**
      * Holds a `PowerManager.PARTIAL_WAKE_LOCK` strictly while an active PC Wireless ADB session
      * is connected (native TLS `mWifiConnectedKeys` or fixed-TCP-port `mConnectedKeys`).
-     * Releases immediately when all clients disconnect or keep-alive is turned off — zero idle drain.
+     * Released [SESSION_IDLE_GRACE_MS] after the last client disconnects, or at once when Wireless
+     * Debugging or keep-alive is turned off — zero idle drain.
      */
     private fun syncSessionWakeLock(module: XposedModule, acquire: Boolean, reason: String) {
         synchronized(sessionWakeLockGuard) {
@@ -1736,6 +1757,9 @@ class WirelessAdbKeepAliveStrategy : HookStrategy {
         private const val MSG_STOP_TLS_SERVICE = 33
 
         private val RETRY_DELAYS_MS = longArrayOf(1500L, 4500L, 10000L)
+
+        /** How long locks stay after the last PC session ends, so a quick adb reconnect keeps them. */
+        private const val SESSION_IDLE_GRACE_MS = 30_000L
     }
 }
 

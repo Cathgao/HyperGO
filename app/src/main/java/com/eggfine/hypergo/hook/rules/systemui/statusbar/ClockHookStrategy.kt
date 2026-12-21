@@ -3,6 +3,7 @@ package com.eggfine.hypergo.hook.rules.systemui.statusbar
 import android.graphics.Color
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import android.text.format.DateFormat
 import android.util.TypedValue
 import android.view.Gravity
@@ -40,6 +41,17 @@ class ClockHookStrategy : HookStrategy {
 
     private val mainHandler = Handler(Looper.getMainLooper())
     private var tickerRunnable: Runnable? = null
+
+    /** True while the seconds ticker drives `updateTime`, so hidden clocks can be skipped. Main thread only. */
+    private var inSecondTick = false
+
+    @Volatile
+    private var powerManager: PowerManager? = null
+
+    /** Formatters keyed by pattern + locale; only used on the main thread. */
+    private val formatterCache = object : LinkedHashMap<String, SimpleDateFormat>(8, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, SimpleDateFormat>?): Boolean = size > 8
+    }
 
     @Volatile
     private var latestConfig: StatusBarConfig = StatusBarConfig()
@@ -79,6 +91,10 @@ class ClockHookStrategy : HookStrategy {
             ReflectHelper.findMethodExactOrR8(miuiClockCls, "updateTime")?.let { m ->
                 ReflectHelper.hookSafe(module, "${id}_update_time", m) { chain ->
                     val clockView = chain.thisObject as? TextView ?: return@hookSafe chain.proceed()
+                    // Seconds tick: a clock that isn't on screen is refreshed by the next tick once shown.
+                    if (inSecondTick && !clockView.isShown) {
+                        return@hookSafe null
+                    }
                     trackedClocks[System.identityHashCode(clockView)] = WeakReference(clockView)
                     captureClockInitialMetrics(clockView)
                     val sb = config.statusBar
@@ -504,8 +520,18 @@ class ClockHookStrategy : HookStrategy {
                             return
                         }
                         val ctrl = controllerRef?.get()
+                        if (!isScreenInteractive()) {
+                            // Screen off: nothing to show. Check again later; MIUI's own tick resumes on wake.
+                            mainHandler.postDelayed(this, SCREEN_OFF_TICK_MS)
+                            return
+                        }
                         if (ctrl != null) {
-                            ReflectHelper.invokeMethod(ctrl, "updateTime")
+                            inSecondTick = true
+                            try {
+                                ReflectHelper.invokeMethod(ctrl, "updateTime")
+                            } finally {
+                                inSecondTick = false
+                            }
                         }
                         val delay = 1000L - (System.currentTimeMillis() % 1000L)
                         mainHandler.postDelayed(this, delay.coerceIn(150L, 1000L))
@@ -517,6 +543,30 @@ class ClockHookStrategy : HookStrategy {
         } else {
             tickerRunnable?.let { mainHandler.removeCallbacks(it) }
             tickerRunnable = null
+        }
+    }
+
+    private fun isScreenInteractive(): Boolean {
+        val pm = powerManager ?: trackedClocks.values.firstNotNullOfOrNull { it.get()?.context }
+            ?.getSystemService(PowerManager::class.java)
+            ?.also { powerManager = it }
+        return pm?.isInteractive ?: true
+    }
+
+    private fun formatterFor(pattern: String): SimpleDateFormat {
+        val locale = Locale.getDefault()
+        val key = locale.toLanguageTag() + "|" + pattern
+        return formatterCache.getOrPut(key) { SimpleDateFormat(pattern, locale) }
+    }
+
+    private fun setLineModeIfChanged(clockView: TextView, multiline: Boolean) {
+        // setSingleLine / setMaxLines request a layout even when the value is unchanged.
+        if (clockView.isSingleLine == multiline) {
+            clockView.isSingleLine = !multiline
+        }
+        val lines = if (multiline) 2 else 1
+        if (clockView.maxLines != lines) {
+            clockView.maxLines = lines
         }
     }
 
@@ -564,12 +614,11 @@ class ClockHookStrategy : HookStrategy {
         if (customPattern.isNotBlank()) {
             val formatted = runCatching {
                 val normalized = customPattern.replace("\\n", "\n")
-                SimpleDateFormat(normalized, Locale.getDefault()).format(now)
+                formatterFor(normalized).format(now)
             }.getOrNull()
             if (formatted != null) {
                 val multiline = formatted.contains('\n')
-                clockView.isSingleLine = !multiline
-                clockView.maxLines = if (multiline) 2 else 1
+                setLineModeIfChanged(clockView, multiline)
                 if (multiline) {
                     clockView.setLineSpacing(0f, sb.clockLineSpacing)
                     clockView.gravity = when (sb.clockAlignMode) {
@@ -580,11 +629,12 @@ class ClockHookStrategy : HookStrategy {
                 } else {
                     (clockView.getTag(TAG_ORIG_GRAVITY) as? Int)?.let { clockView.gravity = it }
                 }
-                clockView.text = formatted
+                if (!android.text.TextUtils.equals(clockView.text, formatted)) {
+                    clockView.text = formatted
+                }
             }
         } else {
-            clockView.isSingleLine = true
-            clockView.maxLines = 1
+            setLineModeIfChanged(clockView, multiline = false)
         }
 
         if (mode == 0) {
@@ -610,7 +660,7 @@ class ClockHookStrategy : HookStrategy {
                 clockView.fontFeatureSettings = "tnum"
                 val curText = clockView.text?.toString() ?: ""
                 if (curText.isNotEmpty() && !curText.contains('\n')) {
-                    val sample = curText.replace(Regex("[0-9]"), "8")
+                    val sample = curText.replace(DIGIT_REGEX, "8")
                     val measured = clockView.paint.measureText(sample).toInt() + clockView.paddingStart + clockView.paddingEnd + 2
                     if (kotlin.math.abs(measured - clockView.minimumWidth) > 1) {
                         clockView.minimumWidth = measured
@@ -640,6 +690,8 @@ class ClockHookStrategy : HookStrategy {
     }
 
     companion object {
+        private val DIGIT_REGEX = Regex("[0-9]")
+        private const val SCREEN_OFF_TICK_MS = 2000L
         private const val TAG_ORIG_TEXT_SIZE_PX = 0x7A040001
         private const val TAG_ORIG_PAD_START = 0x7A040002
         private const val TAG_ORIG_PAD_END = 0x7A040003
