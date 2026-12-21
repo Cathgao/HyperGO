@@ -45,9 +45,11 @@ jobs:
             echo "::error::Repository secret MODULES_REPO_TOKEN is not set, see README (持续集成与发版)"
             exit 1
           fi
+          # Note: .permissions in this response are the account's role, not the token's own scope, so this
+          # only catches a revoked token or a missing maintainer role. Write access is checked at publish time.
           push=$(gh api "repos/$MODULES_REPO" --jq '.permissions.push' 2>/dev/null || true)
           if [ "$push" != "true" ]; then
-            echo "::error::MODULES_REPO_TOKEN cannot write to $MODULES_REPO (expired, or missing Contents: write)"
+            echo "::error::MODULES_REPO_TOKEN cannot reach $MODULES_REPO with push rights (expired or revoked token, or the account is not a maintainer)"
             exit 1
           fi
 
@@ -98,6 +100,12 @@ jobs:
             echo "源码与完整说明：$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$TAG"
           } > notes.md
           # Published as a regular release: it is unverified whether the modules site lists pre-release-only modules.
-          gh release create "$MODULE_TAG" "dist/$APK" -R "$MODULES_REPO" --target main \
-            --title "$NAME" --notes-file notes.md --latest
+          if ! gh release create "$MODULE_TAG" "dist/$APK" -R "$MODULES_REPO" --target main \
+            --title "$NAME" --notes-file notes.md --latest 2> gh_err.txt; then
+            cat gh_err.txt
+            if grep -q "HTTP 403" gh_err.txt; then
+              echo "::error::MODULES_REPO_TOKEN may not create releases in $MODULES_REPO. A fine-grained token needs Contents: Read and write on that repository and must be approved by the Xposed-Modules-Repo organization (pending tokens can only read). A classic token with public_repo works without approval. Re-run this workflow with tag=$TAG after fixing the token."
+            fi
+            exit 1
+          fi
           echo "::notice::Published $MODULE_TAG to $MODULES_REPO"
