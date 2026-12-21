@@ -191,6 +191,27 @@ object HyperGoSystemIcons {
         }
     }
 
+    /** 整行大小与位置 — Status bar strip with up / down arrows */
+    val StatusBarRow: ImageVector by lazy {
+        strokeIcon("HyperGoStatusBarRow") {
+            moveTo(3.5f, 10.0f)
+            lineTo(20.5f, 10.0f)
+            lineTo(20.5f, 14.0f)
+            lineTo(3.5f, 14.0f)
+            close()
+            moveTo(12.0f, 7.5f)
+            lineTo(12.0f, 3.5f)
+            moveTo(9.8f, 5.6f)
+            lineTo(12.0f, 3.5f)
+            lineTo(14.2f, 5.6f)
+            moveTo(12.0f, 16.5f)
+            lineTo(12.0f, 20.5f)
+            moveTo(9.8f, 18.4f)
+            lineTo(12.0f, 20.5f)
+            lineTo(14.2f, 18.4f)
+        }
+    }
+
     /** 8. 左移与组合图标 — Rounded bar container + left split column & indicators */
     val LeftCompound: ImageVector by lazy {
         strokeIcon("HyperGoLeftCompound") {

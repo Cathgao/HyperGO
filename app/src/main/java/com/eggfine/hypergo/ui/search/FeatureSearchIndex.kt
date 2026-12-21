@@ -42,6 +42,20 @@ object FeatureSearchIndex {
     val allFeatures: List<SearchableFeature> = listOf(
         // === 1. 状态栏与超级岛：时钟与字体 ===
         SearchableFeature(
+            id = "sb_row_scale",
+            title = "整行大小",
+            groupLabel = "整行大小与位置",
+            keywords = "状态栏整体缩放 所有图标大小 整行缩放 图标放大 图标缩小 状态栏大小",
+            targetPage = HyperGoSubPage.STATUSBAR_ROW
+        ),
+        SearchableFeature(
+            id = "sb_row_offset_y",
+            title = "整行垂直位置",
+            groupLabel = "整行大小与位置",
+            keywords = "状态栏整体上移 下移 垂直偏移 图标位置 整行位置 高度对齐",
+            targetPage = HyperGoSubPage.STATUSBAR_ROW
+        ),
+        SearchableFeature(
             id = "clock_en",
             title = "自定义状态栏时钟",
             groupLabel = "时钟与字体",

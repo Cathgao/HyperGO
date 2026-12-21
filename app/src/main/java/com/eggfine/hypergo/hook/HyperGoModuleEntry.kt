@@ -69,6 +69,7 @@ import com.eggfine.hypergo.hook.rules.systemui.notifcc.SystemUiNotifAndCcStrateg
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.BatteryHookStrategy
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.CellularTypeAndVisibilityStrategy
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.ClockHookStrategy
+import com.eggfine.hypergo.hook.rules.systemui.statusbar.StatusBarRowLayoutStrategy
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.DynamicIslandAndToastStrategy
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.IconTunerAndOrderStrategy
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.LeftAndCompoundIconStrategy
@@ -101,6 +102,7 @@ class HyperGoModuleEntry : XposedModule() {
         strategies = listOf(
             // SystemUI Status Bar
             ClockHookStrategy(),
+            StatusBarRowLayoutStrategy(),
             CellularTypeAndVisibilityStrategy(),
             StackedMobileIconStrategy(),
             WifiIconHookStrategy(),

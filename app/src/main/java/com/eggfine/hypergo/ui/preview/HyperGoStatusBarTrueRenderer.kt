@@ -65,6 +65,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -1578,6 +1580,10 @@ fun TrueHyperOsStatusBarPreview(
         ) {
             val stripWidthPx = constraints.maxWidth.toFloat().coerceAtLeast(300f)
             val scale = (stripWidthPx / physicalScreenWidthPx.toFloat()).coerceIn(0.45f, 1.0f)
+            // Whole-row size / offset, same as StatusBarRowLayoutStrategy on the device: each block is
+            // scaled around its outer edge and shifted, on top of the per-icon sizes inside it.
+            val rowScale = config.rowScale.coerceIn(0.6f, 1.4f)
+            val rowOffsetPx = with(density) { config.rowOffsetYDp.coerceIn(-8f, 8f).dp.toPx() } * scale
             val stripHeightPx = (realStatusBarHeightPx * scale).coerceAtLeast(with(density) { 30.dp.toPx() })
             val stripHeightDp = with(density) { stripHeightPx.toDp() }
 
@@ -1647,6 +1653,12 @@ fun TrueHyperOsStatusBarPreview(
                     modifier = Modifier
                         .align(Alignment.CenterStart)
                         .padding(start = scaledPadStartDp)
+                        .graphicsLayer {
+                            scaleX = rowScale
+                            scaleY = rowScale
+                            translationY = rowOffsetPx
+                            transformOrigin = TransformOrigin(0f, 0.5f)
+                        }
                         .width(leftMaxWidthDp)
                         .clipToBounds(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -1769,6 +1781,12 @@ fun TrueHyperOsStatusBarPreview(
                     modifier = Modifier
                         .align(Alignment.CenterEnd)
                         .padding(end = scaledPadEndDp)
+                        .graphicsLayer {
+                            scaleX = rowScale
+                            scaleY = rowScale
+                            translationY = rowOffsetPx
+                            transformOrigin = TransformOrigin(1f, 0.5f)
+                        }
                         .width(rightMaxWidthDp)
                         .clipToBounds(),
                     contentAlignment = Alignment.CenterEnd

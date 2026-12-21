@@ -83,6 +83,7 @@ enum class HyperGoPreset(val title: String, val subtitle: String) {
 
 enum class HyperGoSubPage(val title: String) {
     // 1. Status Bar & Dynamic Island
+    STATUSBAR_ROW("整行大小与位置"),
     CLOCK_FONT("时钟与字体"),
     MOBILE("移动网络与 5G"),
     STACKED_SIGNAL("双排信号图标"),
@@ -726,6 +727,18 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                     netSpeedAutoHide = sbDef.netSpeedAutoHide,
                     netSpeedHideThresholdKb = sbDef.netSpeedHideThresholdKb,
                     netSpeedSwapIcon = sbDef.netSpeedSwapIcon
+                )
+                prefs.saveStatusBarConfig(next)
+                localState.value = localState.value.copy(
+                    statusBar = next,
+                    feedbackMessage = "已恢复「${subPage.title}」默认配置"
+                )
+            }
+
+            HyperGoSubPage.STATUSBAR_ROW -> {
+                val next = curSb.copy(
+                    rowScale = sbDef.rowScale,
+                    rowOffsetYDp = sbDef.rowOffsetYDp
                 )
                 prefs.saveStatusBarConfig(next)
                 localState.value = localState.value.copy(

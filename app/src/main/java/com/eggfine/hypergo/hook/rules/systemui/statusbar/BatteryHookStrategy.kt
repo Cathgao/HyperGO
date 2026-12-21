@@ -357,15 +357,27 @@ class BatteryHookStrategy : HookStrategy {
         trackedBatteryViews[System.identityHashCode(view)] = WeakReference(view)
     }
 
+    /**
+     * Re-samples the stock icon height after MIUI's `updateAll()` (theme, UI mode, density changes).
+     *
+     * `updateAll()` does not always reset the icon views' layout height. When it doesn't, the height
+     * read back is the one HyperGO scaled last time; storing that as the "original" made every refresh
+     * multiply the height again, so the battery grew taller and taller (width is scaled separately).
+     * A height equal to the last one HyperGO applied is therefore never taken as the original.
+     */
     private fun captureFreshIconHeight(view: ViewGroup) {
         val hollowView = ReflectHelper.getFieldValue<View>(view, "mHollowBatteryIconView")
         val iconView = ReflectHelper.getFieldValue<View>(view, "mBatteryIconView")
+        val applied = view.getTag(TAG_APPLIED_ICON_HEIGHT_PX) as? Int
         val h = hollowView?.layoutParams?.height?.takeIf { it > 0 }
             ?: iconView?.layoutParams?.height?.takeIf { it > 0 }
             ?: resolveDimenPx(view.resources, "status_bar_icon_height", ReflectHelper.dpToPx(view.context, 20f))
-        if (h > 0) {
-            view.setTag(TAG_ORIG_ICON_HEIGHT_PX, h)
+        if (h <= 0) return
+        val orig = view.getTag(TAG_ORIG_ICON_HEIGHT_PX) as? Int
+        if (applied != null && h == applied && orig != null && orig != applied) {
+            return // still our scaled height, not a fresh stock value
         }
+        view.setTag(TAG_ORIG_ICON_HEIGHT_PX, h)
     }
 
     private fun captureInitialBatteryMetrics(view: ViewGroup) {
@@ -613,6 +625,8 @@ class BatteryHookStrategy : HookStrategy {
             if (digitalView.clipChildren) digitalView.clipChildren = false
             if (digitalView.clipToPadding) digitalView.clipToPadding = false
         }
+
+        view.setTag(TAG_APPLIED_ICON_HEIGHT_PX, targetIconHeightPx)
 
         if (hollowView != null) {
             trackedHollowViews[System.identityHashCode(hollowView)] = WeakReference(hollowView)
@@ -1166,6 +1180,7 @@ class BatteryHookStrategy : HookStrategy {
         private const val TAG_BATTERY_MODIFIED = 0x7A020006
         private const val TAG_HIDDEN_BY_HYPERGO = 0x7A020007
         private const val TAG_ORIG_ICON_HEIGHT_PX = 0x7A020008
+        private const val TAG_APPLIED_ICON_HEIGHT_PX = 0x7A020021
         private const val TAG_ORIG_CHARGE_LP_W = 0x7A020009
         private const val TAG_ORIG_CHARGE_LP_H = 0x7A02000A
         private const val TAG_ORIG_CHARGE_SCALE_TYPE = 0x7A02000B

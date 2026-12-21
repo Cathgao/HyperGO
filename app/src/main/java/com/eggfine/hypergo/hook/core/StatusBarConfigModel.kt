@@ -162,6 +162,10 @@ object PrefKeys {
 
     const val NOTIF_MAX_ICONS = "sb_notif_max_icons" // 0=default, 1..10
 
+    // === Whole status bar row (collapsed status bar only; per-icon settings apply on top) ===
+    const val ROW_SCALE = "sb_row_scale" // 0.6..1.4, 1.0=default
+    const val ROW_OFFSET_Y = "sb_row_offset_y" // dp, -8..8, 0=default
+
     const val ISLAND_UNLOCK_WHITELIST = "sb_island_unlock_wl"
     const val ISLAND_UNLOCK_MEDIA_MINIWINDOW = "sb_island_media_mw"
     const val HIDE_STRONG_TOAST = "sb_hide_strong_toast"
@@ -521,6 +525,11 @@ data class StatusBarConfig(
 
     val notifMaxIcons: Int = 0, // 0=default, 1..10
 
+    /** Scale of the whole collapsed status bar row; per-icon sizes are applied inside it. */
+    val rowScale: Float = 1.0f, // 0.6..1.4
+    /** Vertical offset of the whole collapsed status bar row, in dp; positive moves down. */
+    val rowOffsetYDp: Float = 0f, // -8..8
+
     val islandUnlockWhitelist: Boolean = false,
     val islandUnlockMediaMiniWindow: Boolean = false,
     val hideStrongToast: Boolean = false,
@@ -546,6 +555,7 @@ data class StatusBarConfig(
             mobileHideVowifi || mobileHideHd
         ) count++
         if (stackedSignalEnabled) count++
+        if (abs(rowScale - 1.0f) >= 0.005f || abs(rowOffsetYDp) >= 0.05f) count++
         if (wifiStandardMode != 0 || wifiHideActivity || wifiActivityRight || wifiHideUnavailable ||
             wifiSwapMobile || wifiCustomIconStyle != 0 || wifiPaddingStartDp >= 0 || wifiPaddingEndDp >= 0
         ) count++
@@ -702,6 +712,8 @@ data class StatusBarConfig(
         editor.putString(PrefKeys.COMPOUND_ICON_PRIORITY, compoundIconPriority.joinToString(","))
 
         editor.putInt(PrefKeys.NOTIF_MAX_ICONS, notifMaxIcons)
+        editor.putFloat(PrefKeys.ROW_SCALE, rowScale)
+        editor.putFloat(PrefKeys.ROW_OFFSET_Y, rowOffsetYDp)
 
         editor.putBoolean(PrefKeys.ISLAND_UNLOCK_WHITELIST, islandUnlockWhitelist)
         editor.putBoolean(PrefKeys.ISLAND_UNLOCK_MEDIA_MINIWINDOW, islandUnlockMediaMiniWindow)
@@ -877,6 +889,8 @@ data class StatusBarConfig(
                 compoundIconPriority = parseCsvList(sp.getString(PrefKeys.COMPOUND_ICON_PRIORITY, null), StatusBarCatalog.defaultCompoundPriority),
 
                 notifMaxIcons = sp.getInt(PrefKeys.NOTIF_MAX_ICONS, 0).coerceIn(0, 12),
+                rowScale = sp.getFloat(PrefKeys.ROW_SCALE, 1.0f).coerceIn(0.6f, 1.4f),
+                rowOffsetYDp = sp.getFloat(PrefKeys.ROW_OFFSET_Y, 0f).coerceIn(-8f, 8f),
 
                 islandUnlockWhitelist = sp.getBoolean(PrefKeys.ISLAND_UNLOCK_WHITELIST, false),
                 islandUnlockMediaMiniWindow = sp.getBoolean(PrefKeys.ISLAND_UNLOCK_MEDIA_MINIWINDOW, false),

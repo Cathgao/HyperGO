@@ -37,6 +37,7 @@ import com.eggfine.hypergo.ui.designsystem.LocalIsDarkTheme
 import com.eggfine.hypergo.ui.designsystem.LocalUiStyle
 import com.eggfine.hypergo.ui.search.FeatureSearchIndex
 import com.eggfine.hypergo.ui.search.SearchableFeature
+import kotlin.math.abs
 
 @Composable
 @Suppress("UNUSED_PARAMETER")
@@ -335,10 +336,20 @@ fun ModulesScreen(
             }
         }
 
-        // 1. 状态栏与超级岛 (10 entries)
+        // 1. 状态栏与超级岛 (11 entries)
         item(key = "group_statusbar_island") {
             HyperGoSectionTitle("状态栏与超级岛")
             HyperGoCard {
+                val rowActive = abs(sb.rowScale - 1.0f) >= 0.005f || abs(sb.rowOffsetYDp) >= 0.05f
+                HyperGoNavEntryItem(
+                    icon = HyperGoSystemIcons.StatusBarRow,
+                    title = "整行大小与位置",
+                    iconTint = cIconTuner,
+                    trailingText = if (rowActive) "已开" else "默认",
+                    onClick = { onOpenSubPage(HyperGoSubPage.STATUSBAR_ROW) }
+                )
+                HyperGoDivider()
+
                 HyperGoNavEntryItem(
                     icon = HyperGoSystemIcons.Clock,
                     title = "时钟与字体",

@@ -115,6 +115,7 @@ import com.eggfine.hypergo.ui.screens.modules.UtilitiesAndImePage
 import com.eggfine.hypergo.ui.screens.statusbar.BatteryPage
 import com.eggfine.hypergo.ui.screens.statusbar.ClockAndFontPage
 import com.eggfine.hypergo.ui.screens.statusbar.IconTunerPage
+import com.eggfine.hypergo.ui.screens.statusbar.StatusBarRowPage
 import com.eggfine.hypergo.ui.screens.statusbar.IslandAndGesturePage
 import com.eggfine.hypergo.ui.screens.statusbar.LeftAndCompoundPage
 import com.eggfine.hypergo.ui.screens.statusbar.MobileNetworkPage
@@ -732,6 +733,13 @@ private fun SubPageBody(
         )
 
         HyperGoSubPage.NET_SPEED -> NetworkSpeedPage(
+            config = state.statusBar,
+            contentPadding = innerPadding,
+            modifier = contentModifier,
+            onUpdate = viewModel::updateStatusBar
+        )
+
+        HyperGoSubPage.STATUSBAR_ROW -> StatusBarRowPage(
             config = state.statusBar,
             contentPadding = innerPadding,
             modifier = contentModifier,
