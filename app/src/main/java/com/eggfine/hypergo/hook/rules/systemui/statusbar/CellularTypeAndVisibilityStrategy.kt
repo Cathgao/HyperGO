@@ -247,8 +247,7 @@ class CellularTypeAndVisibilityStrategy : HookStrategy {
                         if (visible && config.moduleEnabled) {
                             val sb = config.statusBar
                             if (shouldSuppressAffiliateChildView(child, sb)) {
-                                setViewVisibilityInternal(child, View.GONE)
-                                return@hookSafe chain.proceed(arrayOf<Any?>(child, false))
+                                return@hookSafe suppressContainerChild(chain, child)
                             }
                             if (resolveEntryName(child) == "mobile_type_single") {
                                 val ownerRoot = (child.getTag(TAG_VIEW_OWNER_ROOT) as? WeakReference<*>)?.get() as? ViewGroup
@@ -789,6 +788,19 @@ class CellularTypeAndVisibilityStrategy : HookStrategy {
                 "mobile_speech_hd" -> sb.mobileHideHd
                 else -> false
             }
+        }
+
+        /**
+         * Keeps a child hidden that MIUI's MobileSignalAnimatorContainer wants to show.
+         *
+         * The container keeps no visibility state of its own: `setChildVisible(child, false)` on a child
+         * that is already GONE only cancels its animator and logs "disappearAnimator ... gone". So once
+         * the child is hidden, the call is dropped instead of being repeated on every signal update.
+         */
+        internal fun suppressContainerChild(chain: XposedInterface.Chain, child: View): Any? {
+            if (child.visibility == View.GONE) return null
+            setViewVisibilityInternal(child, View.GONE)
+            return chain.proceed(arrayOf<Any?>(child, false))
         }
 
         internal fun setViewVisibilityInternal(view: View, visibility: Int) {

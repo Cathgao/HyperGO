@@ -104,6 +104,13 @@ class DynamicIslandAndToastStrategy : HookStrategy {
         return config.moduleEnabled
     }
 
+    /** Whether the last refresh forced the always-on island visible; a later refresh must undo it. */
+    @Volatile
+    private var alwaysOnApplied = false
+
+    /** Last refresh diagnostic, so an unchanged refresh doesn't log again. Main thread only. */
+    private var lastRefreshDiag: String? = null
+
     private fun recordDiag(msg: String) {
         val ts = SystemClock.uptimeMillis()
         val entry = "[+$ts] $msg"
@@ -468,7 +475,11 @@ class DynamicIslandAndToastStrategy : HookStrategy {
                         override fun onDisplayAdded(displayId: Int) = Unit
                         override fun onDisplayRemoved(displayId: Int) = Unit
                         override fun onDisplayChanged(displayId: Int) {
-                            if (displayId == Display.DEFAULT_DISPLAY) {
+                            // Refresh rate and brightness changes land here too; only act while the
+                            // always-on island is on, or still needs to be undone.
+                            if (displayId == Display.DEFAULT_DISPLAY &&
+                                ((config.moduleEnabled && config.statusBar.islandAlwaysOn) || alwaysOnApplied)
+                            ) {
                                 refreshNativeIslandWindow(config)
                             }
                         }
@@ -1048,10 +1059,14 @@ class DynamicIslandAndToastStrategy : HookStrategy {
             runCatching {
                 attachWindowViewInvalidator(wv, config)
                 val show = shouldShowAlwaysOn(ctrl, config)
+                val wasApplied = alwaysOnApplied
+                alwaysOnApplied = show
                 val fallbackVis = if (lastNaturalHeight > 0) View.VISIBLE else View.INVISIBLE
                 val targetVis = if (show) View.VISIBLE else fallbackVis
+                var changed = show || wasApplied
                 if (wv.visibility != targetVis) {
                     wv.visibility = targetVis
+                    changed = true
                 }
                 if (ctrl != null) {
                     val lp = ReflectHelper.getFieldValue<WindowManager.LayoutParams>(ctrl, "lp")
@@ -1067,6 +1082,7 @@ class DynamicIslandAndToastStrategy : HookStrategy {
                     }
                     if (lp != null && lp.height != targetHeight) {
                         lp.height = targetHeight
+                        changed = true
                         if (wv.isAttachedToWindow && wm != null) {
                             wm.updateViewLayout(wv, lp)
                         }
@@ -1074,14 +1090,18 @@ class DynamicIslandAndToastStrategy : HookStrategy {
                         wm.updateViewLayout(wv, lp)
                     }
                 }
+                // Nothing to show and nothing changed: skip the relayout and the log line.
+                if (!changed) return@runCatching
                 wv.requestLayout()
                 wv.invalidate()
-                recordDiag(
-                    "refresh show=$show attached=${wv.isAttachedToWindow} vis=${wv.visibility} " +
-                        "size=${wv.width}x${wv.height} lpH=${
-                            ReflectHelper.getFieldValue<WindowManager.LayoutParams>(ctrl, "lp")?.height
-                        }"
-                )
+                val diag = "refresh show=$show attached=${wv.isAttachedToWindow} vis=${wv.visibility} " +
+                    "size=${wv.width}x${wv.height} lpH=${
+                        ReflectHelper.getFieldValue<WindowManager.LayoutParams>(ctrl, "lp")?.height
+                    }"
+                if (diag != lastRefreshDiag) {
+                    lastRefreshDiag = diag
+                    recordDiag(diag)
+                }
             }.onFailure { t ->
                 recordDiag("refresh err=${t.javaClass.simpleName}:${t.message}")
             }

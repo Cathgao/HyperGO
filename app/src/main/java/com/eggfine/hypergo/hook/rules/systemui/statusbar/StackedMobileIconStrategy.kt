@@ -387,8 +387,7 @@ class StackedMobileIconStrategy : HookStrategy {
                                 else -> false
                             }
                             if (suppress) {
-                                CellularTypeAndVisibilityStrategy.setViewVisibilityInternal(child, View.GONE)
-                                return@hookSafe chain.proceed(arrayOf<Any?>(child, false))
+                                return@hookSafe CellularTypeAndVisibilityStrategy.suppressContainerChild(chain, child)
                             }
                         }
                     }
