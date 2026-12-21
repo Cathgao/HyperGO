@@ -42,7 +42,7 @@ class CorePatchAndInstallStrategy : HookStrategy {
     private var scanPolicyGuardMissing = false
 
     private fun isInScanPolicy(): Boolean {
-        if (scanPolicyDepth.get() > 0) return true
+        if ((scanPolicyDepth.get() ?: 0) > 0) return true
         if (!scanPolicyGuardMissing) return false
         return Throwable().stackTrace.any { frame ->
             (frame.methodName == "adjustScanFlags" &&
@@ -65,7 +65,7 @@ class CorePatchAndInstallStrategy : HookStrategy {
             val cls = ReflectHelper.loadClassOrNull(classLoader, className, module) ?: continue
             ReflectHelper.findAllMethodsByNameOrR8(cls, methodName).forEach { m ->
                 ReflectHelper.hookSafe(module, "${id}_scan_guard_${methodName}_${m.parameterCount}", m) { chain ->
-                    val depth = scanPolicyDepth.get()
+                    val depth = scanPolicyDepth.get() ?: 0
                     scanPolicyDepth.set(depth + 1)
                     try {
                         chain.proceed()
