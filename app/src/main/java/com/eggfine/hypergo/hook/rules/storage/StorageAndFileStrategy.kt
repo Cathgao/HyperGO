@@ -6,8 +6,10 @@ import android.content.Context
 import android.text.TextUtils
 import android.widget.TextView
 import android.widget.Toast
+import com.eggfine.hypergo.R
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookStrategy
+import com.eggfine.hypergo.hook.core.HookStrings
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
@@ -112,7 +114,7 @@ class FileExplorerHookStrategy : HookStrategy {
                         val fullName = itemName?.takeIf { it.isNotBlank() }
                             ?: extractBaseName(itemPath)
                             ?: tv.text?.toString().orEmpty()
-                        applySingleLineAndCopy(tv, fullName)
+                        applySingleLineAndCopy(module, tv, fullName)
                         null
                     }?.let { handles.add(it) }
                 }
@@ -136,7 +138,7 @@ class FileExplorerHookStrategy : HookStrategy {
                         val fullName = curText.takeIf { it.isNotBlank() && !it.contains('\n') }
                             ?: extractBaseName(rawTag)
                             ?: curText
-                        applySingleLineAndCopy(tv, fullName)
+                        applySingleLineAndCopy(module, tv, fullName)
                         null
                     }?.let { handles.add(it) }
                 }
@@ -154,7 +156,7 @@ class FileExplorerHookStrategy : HookStrategy {
                             val fullName = curText.takeIf { it.isNotBlank() && !it.contains('\n') }
                                 ?: extractBaseName(tv.tag as? String)
                                 ?: curText.replace("\n", "")
-                            applySingleLineAndCopy(tv, fullName)
+                            applySingleLineAndCopy(module, tv, fullName)
                             null
                         }?.let { handles.add(it) }
                     }
@@ -173,7 +175,7 @@ class FileExplorerHookStrategy : HookStrategy {
         return name.takeIf { it.isNotBlank() }
     }
 
-    private fun applySingleLineAndCopy(tv: TextView, fullName: String) {
+    private fun applySingleLineAndCopy(module: XposedModule, tv: TextView, fullName: String) {
         if (fullName.isNotBlank() && tv.text?.toString() != fullName) {
             tv.text = fullName
         }
@@ -191,7 +193,8 @@ class FileExplorerHookStrategy : HookStrategy {
                 if (text.isNotBlank()) {
                     val cm = view.context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                     cm?.setPrimaryClip(ClipData.newPlainText("filename", text))
-                    Toast.makeText(view.context, "已复制：$text", Toast.LENGTH_SHORT).show()
+                    val message = HookStrings.get(module, view.context, R.string.hook_copied, text)
+                    Toast.makeText(view.context, message, Toast.LENGTH_SHORT).show()
                     true
                 } else {
                     false

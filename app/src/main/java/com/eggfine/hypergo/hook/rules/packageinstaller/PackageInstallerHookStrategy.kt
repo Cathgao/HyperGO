@@ -11,8 +11,10 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
+import com.eggfine.hypergo.R
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookStrategy
+import com.eggfine.hypergo.hook.core.HookStrings
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
@@ -303,7 +305,7 @@ class PackageInstallerHookStrategy : HookStrategy {
                         return@hookAfter
                     }
                     val obj = chain.thisObject ?: return@hookAfter
-                    injectExtendedApkMeta(obj, holder)
+                    injectExtendedApkMeta(module, obj, holder)
                 }?.let { handles.add(it) }
             }
         }
@@ -424,7 +426,7 @@ class PackageInstallerHookStrategy : HookStrategy {
         }
     }
 
-    private fun injectExtendedApkMeta(appInfoObj: Any, holder: Any) {
+    private fun injectExtendedApkMeta(module: XposedModule, appInfoObj: Any, holder: Any) {
         val apkInfo = ReflectHelper.getFieldValue<Any>(appInfoObj, "l")
             ?: appInfoObj.javaClass.declaredFields
                 .firstOrNull { it.type.simpleName == "ApkInfo" }
@@ -439,21 +441,34 @@ class PackageInstallerHookStrategy : HookStrategy {
         val fileSize = ReflectHelper.invokeMethod(apkInfo, "getFileSizeString") as? String ?: ""
         val installedVer = ReflectHelper.invokeMethod(apkInfo, "getInstalledVersionName") as? String ?: ""
 
+        val itemView = ReflectHelper.getFieldValue<View>(holder, "itemView") as? ViewGroup ?: return
+        val ctx = itemView.context ?: return
         val lines = buildList {
-            if (pkgName.isNotBlank()) add("包名：$pkgName")
+            if (pkgName.isNotBlank()) add(HookStrings.get(module, ctx, R.string.hook_apk_package, pkgName))
             if (verName.isNotBlank() || verCode != null) {
-                val installedSuffix = if (installedVer.isNotBlank()) "（已装 $installedVer）" else ""
-                add("版本：$verName ($verCode)$installedSuffix")
+                add(
+                    if (installedVer.isNotBlank()) {
+                        HookStrings.get(
+                            module,
+                            ctx,
+                            R.string.hook_apk_version_installed,
+                            verName,
+                            verCode.toString(),
+                            installedVer
+                        )
+                    } else {
+                        HookStrings.get(module, ctx, R.string.hook_apk_version, verName, verCode.toString())
+                    }
+                )
             }
             val extraParts = buildList {
                 if (targetSdk != null) add("Target SDK $targetSdk")
-                if (fileSize.isNotBlank()) add("大小 $fileSize")
+                if (fileSize.isNotBlank()) add(HookStrings.get(module, ctx, R.string.hook_apk_size, fileSize))
             }
             if (extraParts.isNotEmpty()) add(extraParts.joinToString("  |  "))
         }
         if (lines.isEmpty()) return
 
-        val itemView = ReflectHelper.getFieldValue<View>(holder, "itemView") as? ViewGroup ?: return
         val metaText = lines.joinToString("\n")
         val existing = itemView.findViewWithTag<TextView>(EXTENDED_META_TAG)
         if (existing != null) {
@@ -462,7 +477,6 @@ class PackageInstallerHookStrategy : HookStrategy {
             return
         }
 
-        val ctx = itemView.context ?: return
         val tv = TextView(ctx).apply {
             tag = EXTENDED_META_TAG
             text = metaText

@@ -72,6 +72,35 @@ object WirelessAdbBridgeContract {
     const val SELF_PACKAGE = "com.eggfine.hypergo"
 }
 
+/**
+ * Outcome of an action, sent as [code] so the app can show it in its own language.
+ * Codes are part of the wire format: never renumber or reuse one.
+ */
+enum class WirelessAdbBridgeResult(val code: Int, val success: Boolean = false) {
+    UNKNOWN_OP(1),
+    INTERNAL_ERROR(2),
+    WIFI_SERVICE_UNAVAILABLE(3),
+    WIFI_NOT_CONNECTED(4),
+    NO_GATEWAY(5),
+    NO_SAVED_CONFIG(6),
+    STATIC_APPLIED_DEVICE_MAC(7, success = true),
+    STATIC_APPLIED(8, success = true),
+    DHCP_RESTORED(9, success = true),
+    SAVE_TIMEOUT(10),
+    SAVE_IN_PROGRESS(11),
+    SAVE_BUSY(12),
+    SAVE_INVALID_ARGS(13),
+    SAVE_NOT_AUTHORIZED(14),
+    SAVE_FAILED(15),
+    IP_INVALID(16),
+    IP_RESERVED(17),
+    GATEWAY_INVALID(18),
+    IP_IS_GATEWAY(19),
+    PREFIX_INVALID(20),
+    SUBNET_MISMATCH(21),
+    IP_NOT_HOST(22)
+}
+
 private object WirelessAdbConfigReader {
     fun isKeepAliveEnabled(config: HookConfigStore): Boolean {
         if (!config.moduleEnabled) return false
@@ -1142,7 +1171,7 @@ class WirelessAdbKeepAliveStrategy : HookStrategy {
                         handleRestoreDhcp(module, wmsContext, reply)
                     }
                     else -> {
-                        writeActionReply(reply, ok = false, message = "未知操作码: op=$op (v=$reqVersion)")
+                        writeActionReply(reply, BridgeReply(WirelessAdbBridgeResult.UNKNOWN_OP, "op=$op (v=$reqVersion)"))
                     }
                 }
             } catch (t: Throwable) {
@@ -1151,7 +1180,10 @@ class WirelessAdbKeepAliveStrategy : HookStrategy {
                     "wifi_static_ip_bridge_error",
                     "op=$op err=${t.javaClass.simpleName}:${t.message.orEmpty()}"
                 )
-                writeActionReply(reply, ok = false, message = "系统侧处理异常: ${t.message ?: t.javaClass.simpleName}")
+                writeActionReply(
+                    reply,
+                    BridgeReply(WirelessAdbBridgeResult.INTERNAL_ERROR, t.message ?: t.javaClass.simpleName)
+                )
             } finally {
                 Binder.restoreCallingIdentity(idToken)
             }
@@ -1356,28 +1388,31 @@ class WirelessAdbKeepAliveStrategy : HookStrategy {
     ) {
         val wm = context.getSystemService(WifiManager::class.java)
         if (wm == null) {
-            writeActionReply(reply, ok = false, message = "无法获取系统 WifiManager 服务")
+            writeActionReply(reply, BridgeReply(WirelessAdbBridgeResult.WIFI_SERVICE_UNAVAILABLE))
             return
         }
 
         val snap = readCurrentWifiSnapshot(context)
         if (!snap.connected || snap.ip.isBlank()) {
-            writeActionReply(reply, ok = false, message = "当前未连接 Wi-Fi，请先连接目标无线网络")
+            writeActionReply(reply, BridgeReply(WirelessAdbBridgeResult.WIFI_NOT_CONNECTED))
             return
         }
         if (snap.gateway.isBlank()) {
-            writeActionReply(reply, ok = false, message = "未检测到当前 Wi-Fi 网关地址，无法安全生成静态 IP")
+            writeActionReply(reply, BridgeReply(WirelessAdbBridgeResult.NO_GATEWAY))
             return
         }
         val wifiConfig = snap.wifiConfig
         if (wifiConfig == null) {
-            writeActionReply(reply, ok = false, message = "未找到当前 Wi-Fi（${snap.ssid.ifBlank { "netId=${snap.netId}" }}）的已保存配置")
+            writeActionReply(
+                reply,
+                BridgeReply(WirelessAdbBridgeResult.NO_SAVED_CONFIG, snap.ssid.ifBlank { "netId=${snap.netId}" })
+            )
             return
         }
 
         val validationError = validateTargetStaticIpv4(targetIp, snap.gateway, snap.prefixLength)
         if (validationError != null) {
-            writeActionReply(reply, ok = false, message = validationError)
+            writeActionReply(reply, validationError)
             return
         }
 
@@ -1392,26 +1427,26 @@ class WirelessAdbKeepAliveStrategy : HookStrategy {
             ReflectHelper.setFieldValue(wifiConfig, "macRandomizationSetting", RANDOMIZATION_NONE)
         }
 
-        val (saved, saveMsg) = saveWifiConfigurationBlocking(wm, wifiConfig)
-        if (saved) {
+        val saveError = saveWifiConfigurationBlocking(wm, wifiConfig)
+        if (saveError == null) {
             HookLogger.info(
                 module,
                 "wifi_static_ip_applied",
                 "ssid=${snap.ssid} ip=$targetIp/${snap.prefixLength} gw=${snap.gateway} disableRandMac=$disableRandomMac"
             )
-            val macHint = if (disableRandomMac) "并已切换设备 MAC" else "保留原 MAC 策略"
-            writeActionReply(
-                reply,
-                ok = true,
-                message = "已将 ${snap.ssid.ifBlank { "当前 Wi-Fi" }} 固定为 $targetIp/${snap.prefixLength}（$macHint），配置已原子落盘并立即生效"
-            )
+            val result = if (disableRandomMac) {
+                WirelessAdbBridgeResult.STATIC_APPLIED_DEVICE_MAC
+            } else {
+                WirelessAdbBridgeResult.STATIC_APPLIED
+            }
+            writeActionReply(reply, BridgeReply(result, snap.ssid, "$targetIp/${snap.prefixLength}"))
         } else {
             HookLogger.warn(
                 module,
                 "wifi_static_ip_save_failed",
-                "ssid=${snap.ssid} ip=$targetIp reason=$saveMsg"
+                "ssid=${snap.ssid} ip=$targetIp reason=${saveError.debugText}"
             )
-            writeActionReply(reply, ok = false, message = saveMsg)
+            writeActionReply(reply, saveError)
         }
     }
 
@@ -1422,33 +1457,32 @@ class WirelessAdbKeepAliveStrategy : HookStrategy {
     ) {
         val wm = context.getSystemService(WifiManager::class.java)
         if (wm == null) {
-            writeActionReply(reply, ok = false, message = "无法获取系统 WifiManager 服务")
+            writeActionReply(reply, BridgeReply(WirelessAdbBridgeResult.WIFI_SERVICE_UNAVAILABLE))
             return
         }
 
         val snap = readCurrentWifiSnapshot(context)
         if (!snap.connected) {
-            writeActionReply(reply, ok = false, message = "当前未连接 Wi-Fi，无法定位要恢复 DHCP 的网络")
+            writeActionReply(reply, BridgeReply(WirelessAdbBridgeResult.WIFI_NOT_CONNECTED))
             return
         }
         val wifiConfig = snap.wifiConfig
         if (wifiConfig == null) {
-            writeActionReply(reply, ok = false, message = "未找到当前 Wi-Fi（${snap.ssid.ifBlank { "netId=${snap.netId}" }}）的已保存配置")
+            writeActionReply(
+                reply,
+                BridgeReply(WirelessAdbBridgeResult.NO_SAVED_CONFIG, snap.ssid.ifBlank { "netId=${snap.netId}" })
+            )
             return
         }
 
         applyIpAssignmentToConfig(wifiConfig, isStatic = false, staticIpConfig = null)
-        val (saved, saveMsg) = saveWifiConfigurationBlocking(wm, wifiConfig)
-        if (saved) {
+        val saveError = saveWifiConfigurationBlocking(wm, wifiConfig)
+        if (saveError == null) {
             HookLogger.info(module, "wifi_dhcp_restored", "ssid=${snap.ssid}")
-            writeActionReply(
-                reply,
-                ok = true,
-                message = "已将 ${snap.ssid.ifBlank { "当前 Wi-Fi" }} 恢复为自动获取 IP（DHCP），配置已原子落盘并立即生效"
-            )
+            writeActionReply(reply, BridgeReply(WirelessAdbBridgeResult.DHCP_RESTORED, snap.ssid))
         } else {
-            HookLogger.warn(module, "wifi_dhcp_restore_failed", "ssid=${snap.ssid} reason=$saveMsg")
-            writeActionReply(reply, ok = false, message = saveMsg)
+            HookLogger.warn(module, "wifi_dhcp_restore_failed", "ssid=${snap.ssid} reason=${saveError.debugText}")
+            writeActionReply(reply, saveError)
         }
     }
 
@@ -1503,11 +1537,12 @@ class WirelessAdbKeepAliveStrategy : HookStrategy {
             .invoke(wifiConfig, existingIpConfig)
     }
 
+    /** Returns `null` once the configuration is saved, otherwise the failure to report. */
     @Suppress("DEPRECATION")
     private fun saveWifiConfigurationBlocking(
         wm: WifiManager,
         wifiConfig: WifiConfiguration
-    ): Pair<Boolean, String> {
+    ): BridgeReply? {
         val listenerCls = Class.forName("android.net.wifi.WifiManager\$ActionListener")
         val saveMethod = WifiManager::class.java.getMethod("save", WifiConfiguration::class.java, listenerCls)
 
@@ -1542,48 +1577,47 @@ class WirelessAdbKeepAliveStrategy : HookStrategy {
 
         // Avoid deadlocking if ever called directly on system_server main looper
         if (Looper.myLooper() == Looper.getMainLooper()) {
-            return true to "已提交系统保存请求"
+            return null
         }
 
         val completed = latch.await(SAVE_CALLBACK_TIMEOUT_MS, TimeUnit.MILLISECONDS)
         if (!completed) {
-            return false to "保存 Wi-Fi 配置超时（>3s），请稍后重试"
+            return BridgeReply(WirelessAdbBridgeResult.SAVE_TIMEOUT)
         }
         if (succeeded.get()) {
-            return true to "OK"
+            return null
         }
-        val reason = when (failureCode.get()) {
-            1 -> "系统正忙（IN_PROGRESS）"
-            2 -> "Wi-Fi 服务繁忙（BUSY）"
-            3 -> "Wi-Fi 配置参数无效（INVALID_ARGS）"
-            4 -> "系统权限校验未通过（NOT_AUTHORIZED）"
-            else -> "系统内部保存失败（code=${failureCode.get()}）"
+        return when (failureCode.get()) {
+            1 -> BridgeReply(WirelessAdbBridgeResult.SAVE_IN_PROGRESS)
+            2 -> BridgeReply(WirelessAdbBridgeResult.SAVE_BUSY)
+            3 -> BridgeReply(WirelessAdbBridgeResult.SAVE_INVALID_ARGS)
+            4 -> BridgeReply(WirelessAdbBridgeResult.SAVE_NOT_AUTHORIZED)
+            else -> BridgeReply(WirelessAdbBridgeResult.SAVE_FAILED, failureCode.get().toString())
         }
-        return false to "保存 Wi-Fi 静态 IP 失败: $reason"
     }
 
-    private fun validateTargetStaticIpv4(targetIp: String, gatewayIp: String, prefixLength: Int): String? {
+    private fun validateTargetStaticIpv4(targetIp: String, gatewayIp: String, prefixLength: Int): BridgeReply? {
         val targetInt = parseStrictIpv4ToInt(targetIp)
-            ?: return "目标 IP 格式无效，请输入合法的 IPv4 地址（如 10.0.0.250）"
+            ?: return BridgeReply(WirelessAdbBridgeResult.IP_INVALID)
         val firstOctet = (targetInt ushr 24) and 0xFF
         if (firstOctet == 0 || firstOctet == 127 || firstOctet >= 224) {
-            return "目标 IP ($targetIp) 属于保留或组播地址段，不可作为设备静态 IP"
+            return BridgeReply(WirelessAdbBridgeResult.IP_RESERVED, targetIp)
         }
         val gatewayInt = parseStrictIpv4ToInt(gatewayIp)
-            ?: return "当前网关 IP ($gatewayIp) 无法解析，已终止操作"
+            ?: return BridgeReply(WirelessAdbBridgeResult.GATEWAY_INVALID, gatewayIp)
         if (targetInt == gatewayInt) {
-            return "目标 IP 不能与当前路由器网关 ($gatewayIp) 相同，已拦截以防冲突断网"
+            return BridgeReply(WirelessAdbBridgeResult.IP_IS_GATEWAY, gatewayIp)
         }
         if (prefixLength !in 1..30) {
-            return "当前子网前缀长度 (/$prefixLength) 异常，已终止操作"
+            return BridgeReply(WirelessAdbBridgeResult.PREFIX_INVALID, prefixLength.toString())
         }
         val mask = -1 shl (32 - prefixLength)
         if ((targetInt and mask) != (gatewayInt and mask)) {
-            return "目标 IP ($targetIp) 与当前网关 ($gatewayIp/$prefixLength) 不在同一子网，已拦截以防锁死断网"
+            return BridgeReply(WirelessAdbBridgeResult.SUBNET_MISMATCH, targetIp, "$gatewayIp/$prefixLength")
         }
         val hostPart = targetInt and mask.inv()
         if (hostPart == 0 || hostPart == mask.inv()) {
-            return "目标 IP ($targetIp) 不能为网络地址或广播地址，请选择可用主机地址"
+            return BridgeReply(WirelessAdbBridgeResult.IP_NOT_HOST, targetIp)
         }
         return null
     }
@@ -1612,11 +1646,22 @@ class WirelessAdbKeepAliveStrategy : HookStrategy {
         }
     }
 
-    private fun writeActionReply(reply: Parcel, ok: Boolean, message: String) {
+    private class BridgeReply(val result: WirelessAdbBridgeResult, vararg val args: String) {
+        val debugText: String
+            get() = if (args.isEmpty()) result.name else "${result.name}: ${args.joinToString()}"
+    }
+
+    /**
+     * The code and arguments follow the plain message, so an app and a `system_server` running
+     * different module versions still understand each other until the next soft reboot.
+     */
+    private fun writeActionReply(reply: Parcel, outcome: BridgeReply) {
         reply.writeNoException()
         reply.writeInt(WirelessAdbBridgeContract.PROTOCOL_VERSION)
-        reply.writeInt(if (ok) 1 else 0)
-        reply.writeString(message)
+        reply.writeInt(if (outcome.result.success) 1 else 0)
+        reply.writeString(outcome.debugText)
+        reply.writeInt(outcome.result.code)
+        reply.writeStringArray(outcome.args)
     }
 
     private fun syncWifiLock(acquire: Boolean) {

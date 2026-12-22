@@ -1,6 +1,7 @@
 package com.eggfine.hypergo.ui.designsystem
 
 import android.os.SystemClock
+import android.text.BidiFormatter
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -79,6 +80,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.CornerRadius
@@ -93,11 +95,15 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -106,6 +112,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.RestartTarget
 import com.eggfine.hypergo.data.UiStyle
 import com.eggfine.hypergo.ui.HyperGoTab
@@ -391,16 +398,17 @@ private fun MiuixTopBarRestartMenu(
     restartTargets: List<RestartTarget>,
     onSelectRestartTarget: (RestartTarget) -> Unit
 ) {
-    val entries = remember(restartTargets, onSelectRestartTarget) {
+    val resources = LocalResources.current
+    val entries = remember(restartTargets, onSelectRestartTarget, resources) {
         val hostItems = restartTargets.filter { !it.needsConfirm }.map { target ->
             DropdownItem(
-                text = target.label,
+                text = resources.getString(target.labelRes),
                 onClick = { onSelectRestartTarget(target) }
             )
         }
         val rebootItems = restartTargets.filter { it.needsConfirm }.map { target ->
             DropdownItem(
-                text = target.label,
+                text = resources.getString(target.labelRes),
                 onClick = { onSelectRestartTarget(target) }
             )
         }
@@ -417,7 +425,7 @@ private fun MiuixTopBarRestartMenu(
     ) {
         MiuixIcon(
             imageVector = MiuixIcons.Refresh,
-            contentDescription = "快捷重启",
+            contentDescription = stringResource(R.string.quick_restart),
             tint = MiuixTheme.colorScheme.onSurface
         )
     }
@@ -435,7 +443,7 @@ private fun NativeTopBarRestartMenu(
 
     Box {
         M3IconButton(onClick = { menuExpanded = true }) {
-            M3Icon(imageVector = Icons.Rounded.Refresh, contentDescription = "快捷重启")
+            M3Icon(imageVector = Icons.Rounded.Refresh, contentDescription = stringResource(R.string.quick_restart))
         }
         DropdownMenu(
             expanded = menuExpanded,
@@ -443,7 +451,7 @@ private fun NativeTopBarRestartMenu(
         ) {
             hostTargets.forEach { target ->
                 DropdownMenuItem(
-                    text = { M3Text(target.label) },
+                    text = { M3Text(stringResource(target.labelRes)) },
                     onClick = {
                         menuExpanded = false
                         onSelectRestartTarget(target)
@@ -457,7 +465,7 @@ private fun NativeTopBarRestartMenu(
                 DropdownMenuItem(
                     text = {
                         M3Text(
-                            text = target.label,
+                            text = stringResource(target.labelRes),
                             color = MaterialTheme.colorScheme.error
                         )
                     },
@@ -506,7 +514,7 @@ fun HyperGoScaffold(
                                     ) {
                                         MiuixIcon(
                                             imageVector = MiuixIcons.Tune,
-                                            contentDescription = "预设",
+                                            contentDescription = stringResource(R.string.presets),
                                             tint = MiuixTheme.colorScheme.onSurface
                                         )
                                     }
@@ -523,7 +531,7 @@ fun HyperGoScaffold(
                                     ) {
                                         MiuixIcon(
                                             imageVector = MiuixIcons.Refresh,
-                                            contentDescription = "快捷重启",
+                                            contentDescription = stringResource(R.string.quick_restart),
                                             tint = MiuixTheme.colorScheme.onSurface
                                         )
                                     }
@@ -540,7 +548,7 @@ fun HyperGoScaffold(
                                 selected = selected,
                                 onClick = { onTabSelected(tab) },
                                 icon = miuixTabIcon(tab),
-                                label = tab.label
+                                label = stringResource(tab.labelRes)
                             )
                         }
                     }
@@ -571,7 +579,7 @@ fun HyperGoScaffold(
                                 topBarActions?.invoke(this)
                                 if (onPresetsClick != null) {
                                     M3IconButton(onClick = onPresetsClick) {
-                                        M3Icon(imageVector = Icons.Rounded.Tune, contentDescription = "预设")
+                                        M3Icon(imageVector = Icons.Rounded.Tune, contentDescription = stringResource(R.string.presets))
                                     }
                                 }
                                 if (restartTargets.isNotEmpty() && onSelectRestartTarget != null) {
@@ -581,7 +589,7 @@ fun HyperGoScaffold(
                                     )
                                 } else if (onRestartClick != null) {
                                     M3IconButton(onClick = onRestartClick) {
-                                        M3Icon(imageVector = Icons.Rounded.Refresh, contentDescription = "快捷重启")
+                                        M3Icon(imageVector = Icons.Rounded.Refresh, contentDescription = stringResource(R.string.quick_restart))
                                     }
                                 }
                             }
@@ -598,10 +606,10 @@ fun HyperGoScaffold(
                                 icon = {
                                     M3Icon(
                                         imageVector = m3TabIcon(tab, selected),
-                                        contentDescription = tab.label
+                                        contentDescription = stringResource(tab.labelRes)
                                     )
                                 },
-                                label = { M3Text(tab.label) }
+                                label = { M3Text(stringResource(tab.labelRes)) }
                             )
                         }
                     }
@@ -643,8 +651,13 @@ fun HyperGoSubPageScaffold(
                             ) {
                                 MiuixIcon(
                                     imageVector = MiuixIcons.Back,
-                                    contentDescription = "返回",
-                                    tint = MiuixTheme.colorScheme.onSurface
+                                    contentDescription = stringResource(R.string.back),
+                                    tint = MiuixTheme.colorScheme.onSurface,
+                                    // Unlike the Material icon, this one does not mirror itself.
+                                    modifier = Modifier.scale(
+                                        scaleX = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f,
+                                        scaleY = 1f
+                                    )
                                 )
                             }
                         },
@@ -656,7 +669,7 @@ fun HyperGoSubPageScaffold(
                                 ) {
                                     MiuixIcon(
                                         imageVector = MiuixIcons.Reset,
-                                        contentDescription = "重置本页",
+                                        contentDescription = stringResource(R.string.reset_page),
                                         tint = MiuixTheme.colorScheme.onSurface
                                     )
                                 }
@@ -673,7 +686,7 @@ fun HyperGoSubPageScaffold(
                                 ) {
                                     MiuixIcon(
                                         imageVector = MiuixIcons.Refresh,
-                                        contentDescription = "快捷重启",
+                                        contentDescription = stringResource(R.string.quick_restart),
                                         tint = MiuixTheme.colorScheme.onSurface
                                     )
                                 }
@@ -712,14 +725,14 @@ fun HyperGoSubPageScaffold(
                             M3IconButton(onClick = onBack) {
                                 M3Icon(
                                     imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                                    contentDescription = "返回"
+                                    contentDescription = stringResource(R.string.back)
                                 )
                             }
                         },
                         actions = {
                             if (onResetPage != null) {
                                 M3IconButton(onClick = onResetPage) {
-                                    M3Icon(imageVector = Icons.Rounded.Restore, contentDescription = "重置本页")
+                                    M3Icon(imageVector = Icons.Rounded.Restore, contentDescription = stringResource(R.string.reset_page))
                                 }
                             }
                             if (restartTargets.isNotEmpty() && onSelectRestartTarget != null) {
@@ -729,7 +742,7 @@ fun HyperGoSubPageScaffold(
                                 )
                             } else if (onRestartClick != null) {
                                 M3IconButton(onClick = onRestartClick) {
-                                    M3Icon(imageVector = Icons.Rounded.Refresh, contentDescription = "快捷重启")
+                                    M3Icon(imageVector = Icons.Rounded.Refresh, contentDescription = stringResource(R.string.quick_restart))
                                 }
                             }
                         }
@@ -757,7 +770,7 @@ fun HyperGoSubPageScaffold(
 @Composable
 fun HyperGoSearchBar(
     query: String,
-    placeholder: String = "搜索功能与配置项",
+    placeholder: String = stringResource(R.string.search_features_and_settings),
     onQueryChange: (String) -> Unit,
     modifier: Modifier = Modifier,
     expanded: Boolean = false,
@@ -798,7 +811,7 @@ fun HyperGoSearchBar(
                 expanded = activeExpanded,
                 outsideEndAction = {
                     MiuixText(
-                        text = "取消",
+                        text = stringResource(R.string.cancel),
                         color = MiuixTheme.colorScheme.primary,
                         fontWeight = FontWeight.Medium,
                         modifier = Modifier
@@ -827,7 +840,7 @@ fun HyperGoSearchBar(
                 trailingIcon = if (query.isNotEmpty()) {
                     {
                         M3IconButton(onClick = { onQueryChange("") }) {
-                            M3Icon(Icons.Rounded.Close, contentDescription = "清空")
+                            M3Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.clear))
                         }
                     }
                 } else {
@@ -898,7 +911,7 @@ fun HyperGoCategoryRow(
                 endActions = {
                     if (!trailingText.isNullOrBlank()) {
                         MiuixText(
-                            text = trailingText,
+                            text = keepValueOrder(trailingText),
                             fontSize = MiuixTheme.textStyles.body2.fontSize,
                             color = MiuixTheme.colorScheme.onSurfaceVariantActions,
                             maxLines = 1,
@@ -944,7 +957,7 @@ fun HyperGoCategoryRow(
                 if (!trailingText.isNullOrBlank()) {
                     Spacer(Modifier.width(8.dp))
                     M3Text(
-                        text = trailingText,
+                        text = keepValueOrder(trailingText),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1129,7 +1142,7 @@ fun HyperGoActionItem(
             val endSlot: (@Composable RowScope.() -> Unit)? = if (!trailingText.isNullOrBlank()) {
                 {
                     MiuixText(
-                        text = trailingText,
+                        text = keepValueOrder(trailingText),
                         fontSize = MiuixTheme.textStyles.body2.fontSize,
                         color = MiuixTheme.colorScheme.onSurfaceVariantActions,
                         maxLines = 1,
@@ -1180,7 +1193,7 @@ fun HyperGoActionItem(
                 if (!trailingText.isNullOrBlank()) {
                     Spacer(Modifier.width(8.dp))
                     M3Text(
-                        text = trailingText,
+                        text = keepValueOrder(trailingText),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1199,6 +1212,15 @@ fun HyperGoActionItem(
     }
 }
 
+/** Keeps a value such as "-5 dp" from being reordered when the interface runs right to left. */
+@Composable
+internal fun keepValueOrder(value: String): String =
+    if (LocalLayoutDirection.current == LayoutDirection.Rtl) {
+        BidiFormatter.getInstance(true).unicodeWrap(value)
+    } else {
+        value
+    }
+
 @Composable
 fun HyperGoInfoRow(
     title: String,
@@ -1210,10 +1232,11 @@ fun HyperGoInfoRow(
                 title = title,
                 endActions = {
                     MiuixText(
-                        text = value,
+                        text = keepValueOrder(value),
                         fontSize = MiuixTheme.textStyles.body2.fontSize,
                         color = MiuixTheme.colorScheme.onSurfaceVariantActions,
-                        maxLines = 1,
+                        textAlign = TextAlign.End,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
@@ -1225,15 +1248,20 @@ fun HyperGoInfoRow(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                M3Text(text = title, style = MaterialTheme.typography.bodyLarge)
+                M3Text(
+                    text = title,
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.weight(1f)
+                )
                 Spacer(Modifier.width(12.dp))
                 M3Text(
-                    text = value,
+                    text = keepValueOrder(value),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.End,
+                    modifier = Modifier.widthIn(max = 180.dp)
                 )
             }
         }
@@ -1256,7 +1284,7 @@ fun HyperGoDropdownItem(
     when (LocalUiStyle.current) {
         UiStyle.MIUIX -> {
             OverlayDropdownPreference(
-                items = options,
+                items = options.map { keepValueOrder(it) },
                 selectedIndex = safeIndex,
                 title = title,
                 summary = summary,
@@ -1523,8 +1551,8 @@ fun HyperGoConfirmDialog(
     show: Boolean,
     title: String,
     message: String,
-    confirmText: String = "确定",
-    dismissText: String = "取消",
+    confirmText: String = stringResource(R.string.ok),
+    dismissText: String = stringResource(R.string.cancel),
     isDestructive: Boolean = false,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
@@ -1558,7 +1586,7 @@ fun HyperGoSliderItem(
     summary: String? = null,
     value: Float,
     valueRange: ClosedFloatingPointRange<Float>,
-    valueLabel: (Float) -> String,
+    valueLabel: @Composable (Float) -> String,
     enabled: Boolean = true,
     defaultValue: Float? = null,
     unitSuffix: String = "",
@@ -1649,12 +1677,12 @@ fun HyperGoSliderItem(
                 modifier = Modifier.hyperGoSearchHighlight(effectiveHighlight),
                 title = title,
                 summary = summary,
-                valueText = valueLabel(sliderPos),
+                valueText = keepValueOrder(valueLabel(sliderPos)),
                 endActions = if (resetTarget != null && canReset && enabled) {
                     {
                         MiuixIcon(
                             imageVector = MiuixIcons.Reset,
-                            contentDescription = "恢复默认",
+                            contentDescription = stringResource(R.string.restore_defaults),
                             tint = MiuixTheme.colorScheme.primary,
                             modifier = Modifier
                                 .padding(start = 6.dp)
@@ -1714,13 +1742,13 @@ fun HyperGoSliderItem(
                         ) {
                             M3Icon(
                                 imageVector = Icons.Rounded.Restore,
-                                contentDescription = "恢复默认",
+                                contentDescription = stringResource(R.string.restore_defaults),
                                 modifier = Modifier.size(16.dp)
                             )
                         }
                     }
                     M3Text(
-                        text = valueLabel(sliderPos),
+                        text = keepValueOrder(valueLabel(sliderPos)),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier
@@ -1759,16 +1787,11 @@ fun HyperGoSliderItem(
         showExactInputDialog = false
     }
 
-    val rangeHint = buildString {
-        append("有效范围 ")
-        append(formatEditableNumber(valueRange.start))
-        append(" ~ ")
-        append(formatEditableNumber(valueRange.endInclusive))
-        if (unitSuffix.isNotBlank()) {
-            append(" ")
-            append(unitSuffix)
-        }
-    }
+    val rangeText = "${formatEditableNumber(valueRange.start)} ~ ${formatEditableNumber(valueRange.endInclusive)}"
+    val rangeHint = stringResource(
+        R.string.valid_range,
+        if (unitSuffix.isNotBlank()) "$rangeText $unitSuffix" else rangeText
+    )
 
     HyperGoModalDialog(
         show = showExactInputDialog,
@@ -1792,7 +1815,7 @@ fun HyperGoSliderItem(
         actions = {
             if (resetTarget != null) {
                 HyperGoDialogButton(
-                    text = "默认",
+                    text = stringResource(R.string.default_value),
                     isPrimary = false,
                     onClick = {
                         val clamped = resetTarget.coerceIn(valueRange.start, valueRange.endInclusive)
@@ -1805,14 +1828,14 @@ fun HyperGoSliderItem(
                 )
             } else {
                 HyperGoDialogButton(
-                    text = "取消",
+                    text = stringResource(R.string.cancel),
                     isPrimary = false,
                     onClick = { showExactInputDialog = false },
                     modifier = Modifier.weight(1f)
                 )
             }
             HyperGoDialogButton(
-                text = "确定",
+                text = stringResource(R.string.ok),
                 isPrimary = true,
                 onClick = commitExactInput,
                 modifier = Modifier.weight(1f)
@@ -1846,7 +1869,7 @@ fun HyperGoTextInputItem(
     HyperGoActionItem(
         title = title,
         summary = summary,
-        trailingText = value.ifBlank { placeholder.ifBlank { "默认" } },
+        trailingText = value.ifBlank { placeholder.ifBlank { stringResource(R.string.default_value) } },
         highlighted = highlighted,
         onClick = { showDialog = true }
     )
@@ -1874,13 +1897,13 @@ fun HyperGoTextInputItem(
         },
         actions = {
             HyperGoDialogButton(
-                text = "取消",
+                text = stringResource(R.string.cancel),
                 isPrimary = false,
                 onClick = { showDialog = false },
                 modifier = Modifier.weight(1f)
             )
             HyperGoDialogButton(
-                text = "确定",
+                text = stringResource(R.string.ok),
                 isPrimary = true,
                 onClick = commit,
                 modifier = Modifier.weight(1f)
@@ -1908,7 +1931,7 @@ fun HyperGoReorderRow(
                     ) {
                         MiuixIcon(
                             imageVector = MiuixIcons.ExpandLess,
-                            contentDescription = "上移",
+                            contentDescription = stringResource(R.string.move_up),
                             tint = if (index > 0) {
                                 MiuixTheme.colorScheme.onSurface
                             } else {
@@ -1922,7 +1945,7 @@ fun HyperGoReorderRow(
                     ) {
                         MiuixIcon(
                             imageVector = MiuixIcons.ExpandMore,
-                            contentDescription = "下移",
+                            contentDescription = stringResource(R.string.move_down),
                             tint = if (index < total - 1) {
                                 MiuixTheme.colorScheme.onSurface
                             } else {
@@ -1947,10 +1970,10 @@ fun HyperGoReorderRow(
                     modifier = Modifier.weight(1f)
                 )
                 M3IconButton(onClick = onMoveUp, enabled = index > 0) {
-                    M3Icon(imageVector = Icons.Rounded.ArrowUpward, contentDescription = "上移")
+                    M3Icon(imageVector = Icons.Rounded.ArrowUpward, contentDescription = stringResource(R.string.move_up))
                 }
                 M3IconButton(onClick = onMoveDown, enabled = index < total - 1) {
-                    M3Icon(imageVector = Icons.Rounded.ArrowDownward, contentDescription = "下移")
+                    M3Icon(imageVector = Icons.Rounded.ArrowDownward, contentDescription = stringResource(R.string.move_down))
                 }
             }
         }

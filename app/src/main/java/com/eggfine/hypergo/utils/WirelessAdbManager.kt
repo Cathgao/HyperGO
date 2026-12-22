@@ -9,8 +9,11 @@ import android.os.IBinder
 import android.os.IInterface
 import android.os.Parcel
 import android.view.WindowManager
+import com.eggfine.hypergo.HyperGoApp
+import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.DiagnosticTools
 import com.eggfine.hypergo.hook.rules.framework.WirelessAdbBridgeContract
+import com.eggfine.hypergo.hook.rules.framework.WirelessAdbBridgeResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.net.Inet4Address
@@ -55,8 +58,6 @@ data class WirelessAdbActionResult(
 object WirelessAdbManager {
 
     private const val UNKNOWN_SSID = "<unknown ssid>"
-    private const val BRIDGE_NOT_READY_HINT =
-        "系统侧静态 IP 桥接尚未加载，请执行一次软重启后再使用一键固定 IP"
 
     suspend fun queryState(context: Context): WifiStaticIpState = withContext(Dispatchers.IO) {
         val bridgeState = queryStateViaBridge(context)
@@ -75,7 +76,7 @@ object WirelessAdbManager {
         if (!isValidIpv4(trimmed)) {
             return@withContext WirelessAdbActionResult(
                 success = false,
-                message = "请输入合法的 IPv4 地址（例如 10.0.0.250）"
+                message = HyperGoApp.str(R.string.adb_ip_invalid)
             )
         }
         transactAction(
@@ -98,8 +99,7 @@ object WirelessAdbManager {
         if (port !in WirelessAdbBridgeContract.VALID_TCP_PORT_MIN..WirelessAdbBridgeContract.VALID_TCP_PORT_MAX) {
             return@withContext WirelessAdbActionResult(
                 success = false,
-                message = "端口号必须在 ${WirelessAdbBridgeContract.VALID_TCP_PORT_MIN} 至 " +
-                    "${WirelessAdbBridgeContract.VALID_TCP_PORT_MAX} 之间"
+                message = HyperGoApp.str(R.string.port_range_error)
             )
         }
 
@@ -117,14 +117,13 @@ object WirelessAdbManager {
         if (res.exitCode == DiagnosticTools.EXIT_SU_UNAVAILABLE) {
             return@withContext WirelessAdbActionResult(
                 success = false,
-                message = res.output.ifBlank { "未获取到 Root 权限，请在 Magisk / KernelSU / APatch 中授予 HyperGO 超级用户权限" }
+                message = res.output.ifBlank { HyperGoApp.str(R.string.adb_root_denied) }
             )
         }
         if (res.exitCode != 0) {
-            val detail = res.output.take(160).takeIf { it.isNotBlank() }?.let { "（$it）" }.orEmpty()
             return@withContext WirelessAdbActionResult(
                 success = false,
-                message = "设置固定端口失败（exit=${res.exitCode}）$detail"
+                message = withDetail(HyperGoApp.str(R.string.adb_port_set_failed, res.exitCode), res.output.take(160))
             )
         }
 
@@ -134,15 +133,17 @@ object WirelessAdbManager {
         val portStr = port.toString()
 
         if (persistActual == portStr && serviceActual == portStr) {
-            val svcNote = if (svcState.isNotBlank()) "，adbd=$svcState" else ""
             WirelessAdbActionResult(
                 success = true,
-                message = "已固定无线调试端口为 $port（重启后自动保持$svcNote），PC 可直接连接 <IP>:$port"
+                message = withDetail(
+                    HyperGoApp.str(R.string.adb_port_fixed, port),
+                    if (svcState.isNotBlank()) "adbd=$svcState" else ""
+                )
             )
         } else {
             WirelessAdbActionResult(
                 success = false,
-                message = "端口复验未匹配（persist=$persistActual, service=$serviceActual），请检查 Root 或 SELinux 状态"
+                message = HyperGoApp.str(R.string.adb_port_verify_mismatch, persistActual, serviceActual)
             )
         }
     }
@@ -161,14 +162,13 @@ object WirelessAdbManager {
         if (res.exitCode == DiagnosticTools.EXIT_SU_UNAVAILABLE) {
             return@withContext WirelessAdbActionResult(
                 success = false,
-                message = res.output.ifBlank { "未获取到 Root 权限，请在 Magisk / KernelSU / APatch 中授予 HyperGO 超级用户权限" }
+                message = res.output.ifBlank { HyperGoApp.str(R.string.adb_root_denied) }
             )
         }
         if (res.exitCode != 0) {
-            val detail = res.output.take(160).takeIf { it.isNotBlank() }?.let { "（$it）" }.orEmpty()
             return@withContext WirelessAdbActionResult(
                 success = false,
-                message = "关闭固定端口失败（exit=${res.exitCode}）$detail"
+                message = withDetail(HyperGoApp.str(R.string.adb_port_clear_failed, res.exitCode), res.output.take(160))
             )
         }
 
@@ -180,12 +180,12 @@ object WirelessAdbManager {
         if (persistCleared && serviceCleared) {
             WirelessAdbActionResult(
                 success = true,
-                message = "已关闭固定 TCP 端口并重启 adbd，已恢复为系统原生无线调试"
+                message = HyperGoApp.str(R.string.adb_port_cleared)
             )
         } else {
             WirelessAdbActionResult(
                 success = false,
-                message = "关闭端口复验未完全清除（persist=$persistActual, service=$serviceActual）"
+                message = HyperGoApp.str(R.string.adb_port_clear_incomplete, persistActual, serviceActual)
             )
         }
     }
@@ -297,7 +297,7 @@ object WirelessAdbManager {
         val binder = resolveWindowServiceBinder(context)
             ?: return WirelessAdbActionResult(
                 success = false,
-                message = "无法连接系统窗口服务，请重启 HyperGO 后重试"
+                message = HyperGoApp.str(R.string.bridge_window_service_unavailable)
             )
 
         val data = Parcel.obtain()
@@ -314,7 +314,7 @@ object WirelessAdbManager {
             if (!transacted || reply.dataSize() <= 0) {
                 return WirelessAdbActionResult(
                     success = false,
-                    message = BRIDGE_NOT_READY_HINT
+                    message = HyperGoApp.str(R.string.bridge_not_ready)
                 )
             }
 
@@ -323,23 +323,70 @@ object WirelessAdbManager {
             if (version != WirelessAdbBridgeContract.PROTOCOL_VERSION) {
                 return WirelessAdbActionResult(
                     success = false,
-                    message = "系统桥接协议版本不匹配（v=$version），请执行一次软重启"
+                    message = HyperGoApp.str(R.string.bridge_version_mismatch, version)
                 )
             }
             val ok = reply.readInt() != 0
-            val message = reply.readString().orEmpty().ifBlank {
-                if (ok) "操作成功" else "系统侧未返回详情"
+            val rawMessage = reply.readString().orEmpty()
+            val message = readLocalizedResult(reply) ?: rawMessage.ifBlank {
+                HyperGoApp.str(if (ok) R.string.bridge_success else R.string.bridge_no_detail)
             }
             WirelessAdbActionResult(success = ok, message = message)
         } catch (t: Throwable) {
             WirelessAdbActionResult(
                 success = false,
-                message = "调用系统静态 IP 桥接失败: ${t.message ?: t.javaClass.simpleName}"
+                message = HyperGoApp.str(R.string.bridge_call_failed, t.message ?: t.javaClass.simpleName)
             )
         } finally {
             data.recycle()
             reply.recycle()
         }
+    }
+
+    /**
+     * Reads the result code and its arguments that follow the raw message. Returns `null` when
+     * `system_server` still runs a module version that sent only the message, or a newer one whose
+     * code is unknown here; the caller then shows the raw message.
+     */
+    private fun readLocalizedResult(reply: Parcel): String? {
+        if (reply.dataAvail() <= 0) return null
+        val code = reply.readInt()
+        val args = reply.createStringArray().orEmpty()
+        val result = WirelessAdbBridgeResult.entries.firstOrNull { it.code == code } ?: return null
+        fun arg(index: Int): String = args.getOrNull(index).orEmpty()
+        fun network(): String = arg(0).ifBlank { HyperGoApp.str(R.string.bridge_current_wifi) }
+        return when (result) {
+            WirelessAdbBridgeResult.UNKNOWN_OP -> HyperGoApp.str(R.string.bridge_unknown_op, arg(0))
+            WirelessAdbBridgeResult.INTERNAL_ERROR -> HyperGoApp.str(R.string.bridge_internal_error, arg(0))
+            WirelessAdbBridgeResult.WIFI_SERVICE_UNAVAILABLE ->
+                HyperGoApp.str(R.string.bridge_wifi_service_unavailable)
+            WirelessAdbBridgeResult.WIFI_NOT_CONNECTED -> HyperGoApp.str(R.string.bridge_wifi_not_connected)
+            WirelessAdbBridgeResult.NO_GATEWAY -> HyperGoApp.str(R.string.bridge_no_gateway)
+            WirelessAdbBridgeResult.NO_SAVED_CONFIG -> HyperGoApp.str(R.string.bridge_no_saved_config, arg(0))
+            WirelessAdbBridgeResult.STATIC_APPLIED_DEVICE_MAC ->
+                HyperGoApp.str(R.string.bridge_static_applied_device_mac, network(), arg(1))
+            WirelessAdbBridgeResult.STATIC_APPLIED ->
+                HyperGoApp.str(R.string.bridge_static_applied, network(), arg(1))
+            WirelessAdbBridgeResult.DHCP_RESTORED -> HyperGoApp.str(R.string.bridge_dhcp_restored, network())
+            WirelessAdbBridgeResult.SAVE_TIMEOUT -> HyperGoApp.str(R.string.bridge_save_timeout)
+            WirelessAdbBridgeResult.SAVE_IN_PROGRESS -> HyperGoApp.str(R.string.bridge_save_in_progress)
+            WirelessAdbBridgeResult.SAVE_BUSY -> HyperGoApp.str(R.string.bridge_save_busy)
+            WirelessAdbBridgeResult.SAVE_INVALID_ARGS -> HyperGoApp.str(R.string.bridge_save_invalid_args)
+            WirelessAdbBridgeResult.SAVE_NOT_AUTHORIZED -> HyperGoApp.str(R.string.bridge_save_not_authorized)
+            WirelessAdbBridgeResult.SAVE_FAILED -> HyperGoApp.str(R.string.bridge_save_failed, arg(0))
+            WirelessAdbBridgeResult.IP_INVALID -> HyperGoApp.str(R.string.adb_ip_invalid)
+            WirelessAdbBridgeResult.IP_RESERVED -> HyperGoApp.str(R.string.bridge_ip_reserved, arg(0))
+            WirelessAdbBridgeResult.GATEWAY_INVALID -> HyperGoApp.str(R.string.bridge_gateway_invalid, arg(0))
+            WirelessAdbBridgeResult.IP_IS_GATEWAY -> HyperGoApp.str(R.string.bridge_ip_is_gateway, arg(0))
+            WirelessAdbBridgeResult.PREFIX_INVALID -> HyperGoApp.str(R.string.bridge_prefix_invalid, arg(0))
+            WirelessAdbBridgeResult.SUBNET_MISMATCH ->
+                HyperGoApp.str(R.string.bridge_subnet_mismatch, arg(0), arg(1))
+            WirelessAdbBridgeResult.IP_NOT_HOST -> HyperGoApp.str(R.string.bridge_ip_not_host, arg(0))
+        }
+    }
+
+    private fun withDetail(message: String, detail: String): String {
+        return if (detail.isBlank()) message else HyperGoApp.str(R.string.text_with_detail, message, detail)
     }
 
     private fun queryStateLocalFallback(context: Context): WifiStaticIpState {
@@ -427,7 +474,7 @@ object WirelessAdbManager {
             persistTcpPort = persistTcpPort,
             serviceTcpPort = serviceTcpPort,
             suggestedHighIp = computeSuggestedHighIp(ip, gateway, prefixLength),
-            errorMessage = BRIDGE_NOT_READY_HINT
+            errorMessage = HyperGoApp.str(R.string.bridge_not_ready)
         )
     }
 

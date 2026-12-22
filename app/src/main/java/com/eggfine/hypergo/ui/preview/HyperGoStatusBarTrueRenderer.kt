@@ -80,11 +80,14 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.eggfine.hypergo.HyperGoApp
+import com.eggfine.hypergo.R
+import com.eggfine.hypergo.data.AppLanguage
 import com.eggfine.hypergo.data.UiStyle
 import com.eggfine.hypergo.hook.core.BatteryVisualStyle
 import com.eggfine.hypergo.hook.core.MobileTypeFontStyle
@@ -98,7 +101,9 @@ import com.eggfine.hypergo.hook.rules.systemui.statusbar.SignalAndWifiDrawableRe
 import com.eggfine.hypergo.ui.designsystem.HyperGoSquircleShape
 import com.eggfine.hypergo.ui.designsystem.LocalIsDarkTheme
 import com.eggfine.hypergo.ui.designsystem.LocalUiStyle
+import com.eggfine.hypergo.ui.designsystem.StatusBarLayoutDirection
 import com.eggfine.hypergo.ui.designsystem.TabularNumStyle
+import com.eggfine.hypergo.ui.designsystem.keepValueOrder
 import kotlinx.coroutines.delay
 import top.yukonga.miuix.kmp.basic.Card as MiuixCard
 import top.yukonga.miuix.kmp.basic.Text as MiuixText
@@ -1505,14 +1510,14 @@ fun TrueHyperOsStatusBarPreview(
         ) {
             if (isMiuix) {
                 MiuixText(
-                    text = "状态栏实时预览",
+                    text = stringResource(R.string.live_status_bar_preview),
                     fontSize = MiuixTheme.textStyles.footnote1.fontSize,
                     fontWeight = FontWeight.Medium,
                     color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                 )
             } else {
                 Text(
-                    text = "状态栏实时预览",
+                    text = stringResource(R.string.live_status_bar_preview),
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -1527,20 +1532,20 @@ fun TrueHyperOsStatusBarPreview(
                     val islandDimText = "${config.islandAlwaysOnWidthDp}×${config.islandAlwaysOnHeightDp} dp"
                     if (isMiuix) {
                         MiuixText(
-                            text = islandDimText,
+                            text = keepValueOrder(islandDimText),
                             style = MiuixTheme.textStyles.footnote1.merge(TabularNumStyle),
                             color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                         )
                     } else {
                         Text(
-                            text = islandDimText,
+                            text = keepValueOrder(islandDimText),
                             style = MaterialTheme.typography.labelSmall.merge(TabularNumStyle),
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
 
-                val toggleText = if (previewDarkBg) "切换浅色底" else "切换深色底"
+                val toggleText = if (previewDarkBg) stringResource(R.string.light_background) else stringResource(R.string.dark_background)
                 val toggleMod = Modifier
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
@@ -1571,330 +1576,332 @@ fun TrueHyperOsStatusBarPreview(
 
         Spacer(Modifier.height(8.dp))
 
-        BoxWithConstraints(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(stripShape)
-                .background(stripBg)
-                .border(0.5.dp, stripBorder, stripShape)
-        ) {
-            val stripWidthPx = constraints.maxWidth.toFloat().coerceAtLeast(300f)
-            val scale = (stripWidthPx / physicalScreenWidthPx.toFloat()).coerceIn(0.45f, 1.0f)
-            // Whole-row size / offset, same as StatusBarRowLayoutStrategy on the device: each block is
-            // scaled around its outer edge and shifted, on top of the per-icon sizes inside it.
-            val rowScale = config.rowScale.coerceIn(0.6f, 1.4f)
-            val rowOffsetPx = with(density) { config.rowOffsetYDp.coerceIn(-8f, 8f).dp.toPx() } * scale
-            val stripHeightPx = (realStatusBarHeightPx * scale).coerceAtLeast(with(density) { 30.dp.toPx() })
-            val stripHeightDp = with(density) { stripHeightPx.toDp() }
-
-            val physPadStartPx = with(density) {
-                (if (config.clockEnabled && config.clockPaddingStartDp >= 0) {
-                    14f + config.clockPaddingStartDp
-                } else {
-                    18f
-                }).dp.toPx()
-            }
-            val physPadEndPx = with(density) { 18.dp.toPx() }
-            val scaledPadStartDp = with(density) { (physPadStartPx * scale).toDp() }
-            val scaledPadEndDp = with(density) { (physPadEndPx * scale).toDp() }
-
-            // Compute exact center cutout / Always-On Dynamic Island bounds in scaled px
-            val physHoleW = if (cutoutBounds != null && cutoutBounds.width() > 0) {
-                cutoutBounds.width().toFloat()
-            } else {
-                with(density) { 24.dp.toPx() }
-            }
-            val physHoleCenterX = if (cutoutBounds != null && cutoutBounds.width() > 0) {
-                cutoutBounds.exactCenterX()
-            } else {
-                physicalScreenWidthPx / 2f
-            }
-            val physHoleCenterY = if (cutoutBounds != null && cutoutBounds.height() > 0) {
-                cutoutBounds.exactCenterY().coerceIn(physHoleW * 0.45f, realStatusBarHeightPx - physHoleW * 0.45f)
-            } else {
-                realStatusBarHeightPx / 2f
-            }
-
-            val physPillW = with(density) { config.islandAlwaysOnWidthDp.dp.toPx() }
-            val physPillH = with(density) { config.islandAlwaysOnHeightDp.dp.toPx() }
-            val physPillOffY = with(density) { config.islandAlwaysOnTopMarginDp.dp.toPx() }
-
-            val centerSpanHalfPx = if (config.islandAlwaysOn) {
-                (physPillW * 0.5f + with(density) { 6.dp.toPx() }) * scale
-            } else {
-                (physHoleW * 0.5f + with(density) { 6.dp.toPx() }) * scale
-            }
-
-            val centerXScaled = (physHoleCenterX * scale).coerceIn(stripWidthPx * 0.35f, stripWidthPx * 0.65f)
-            val leftMaxWidthDp = with(density) {
-                (centerXScaled - centerSpanHalfPx - physPadStartPx * scale).coerceAtLeast(36f).toDp()
-            }
-            val rightMaxWidthDp = with(density) {
-                (stripWidthPx - (centerXScaled + centerSpanHalfPx) - physPadEndPx * scale).coerceAtLeast(48f).toDp()
-            }
-
-            Box(
+        StatusBarLayoutDirection {
+            BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(stripHeightDp)
+                    .clip(stripShape)
+                    .background(stripBg)
+                    .border(0.5.dp, stripBorder, stripShape)
             ) {
-                // Top-line battery style along the very top edge of the status bar
-                if (BatteryVisualStyle.fromCode(config.batteryStyleStatusBar) == BatteryVisualStyle.TOP_LINE) {
-                    val lineColor = if (batSnapshot.isCharging) Color(0xFF2EE05B) else Color(0xFF2468F2)
-                    Canvas(modifier = Modifier.fillMaxSize()) {
-                        val lineH = (with(density) { 2.dp.toPx() } * scale).coerceAtLeast(2f)
-                        val progW = size.width * (batSnapshot.level / 100f).coerceIn(0.05f, 1f)
-                        drawRect(color = lineColor, topLeft = Offset.Zero, size = Size(progW, lineH))
-                    }
+                val stripWidthPx = constraints.maxWidth.toFloat().coerceAtLeast(300f)
+                val scale = (stripWidthPx / physicalScreenWidthPx.toFloat()).coerceIn(0.45f, 1.0f)
+                // Whole-row size / offset, same as StatusBarRowLayoutStrategy on the device: each block is
+                // scaled around its outer edge and shifted, on top of the per-icon sizes inside it.
+                val rowScale = config.rowScale.coerceIn(0.6f, 1.4f)
+                val rowOffsetPx = with(density) { config.rowOffsetYDp.coerceIn(-8f, 8f).dp.toPx() } * scale
+                val stripHeightPx = (realStatusBarHeightPx * scale).coerceAtLeast(with(density) { 30.dp.toPx() })
+                val stripHeightDp = with(density) { stripHeightPx.toDp() }
+
+                val physPadStartPx = with(density) {
+                    (if (config.clockEnabled && config.clockPaddingStartDp >= 0) {
+                        14f + config.clockPaddingStartDp
+                    } else {
+                        18f
+                    }).dp.toPx()
+                }
+                val physPadEndPx = with(density) { 18.dp.toPx() }
+                val scaledPadStartDp = with(density) { (physPadStartPx * scale).toDp() }
+                val scaledPadEndDp = with(density) { (physPadEndPx * scale).toDp() }
+
+                // Compute exact center cutout / Always-On Dynamic Island bounds in scaled px
+                val physHoleW = if (cutoutBounds != null && cutoutBounds.width() > 0) {
+                    cutoutBounds.width().toFloat()
+                } else {
+                    with(density) { 24.dp.toPx() }
+                }
+                val physHoleCenterX = if (cutoutBounds != null && cutoutBounds.width() > 0) {
+                    cutoutBounds.exactCenterX()
+                } else {
+                    physicalScreenWidthPx / 2f
+                }
+                val physHoleCenterY = if (cutoutBounds != null && cutoutBounds.height() > 0) {
+                    cutoutBounds.exactCenterY().coerceIn(physHoleW * 0.45f, realStatusBarHeightPx - physHoleW * 0.45f)
+                } else {
+                    realStatusBarHeightPx / 2f
                 }
 
-                // Left cluster: True Clock + optional Left Container slots
-                Row(
-                    modifier = Modifier
-                        .align(Alignment.CenterStart)
-                        .padding(start = scaledPadStartDp)
-                        .graphicsLayer {
-                            scaleX = rowScale
-                            scaleY = rowScale
-                            translationY = rowOffsetPx
-                            transformOrigin = TransformOrigin(0f, 0.5f)
-                        }
-                        .width(leftMaxWidthDp)
-                        .clipToBounds(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(with(density) { (4.dp.toPx() * scale).toDp() })
-                ) {
-                    TrueClockCanvas(
-                        config = config,
-                        nowMillis = nowMillis,
-                        color = barFg,
-                        scale = scale,
-                        remoteVer = remoteVer
-                    )
+                val physPillW = with(density) { config.islandAlwaysOnWidthDp.dp.toPx() }
+                val physPillH = with(density) { config.islandAlwaysOnHeightDp.dp.toPx() }
+                val physPillOffY = with(density) { config.islandAlwaysOnTopMarginDp.dp.toPx() }
 
-                    if (config.leftContainerEnabled) {
-                        val leftSlots = remember(config.leftContainerSlots, config.hiddenStatusBarSlots) {
-                            config.leftContainerSlots.filter { !config.hiddenStatusBarSlots.contains(it) }
+                val centerSpanHalfPx = if (config.islandAlwaysOn) {
+                    (physPillW * 0.5f + with(density) { 6.dp.toPx() }) * scale
+                } else {
+                    (physHoleW * 0.5f + with(density) { 6.dp.toPx() }) * scale
+                }
+
+                val centerXScaled = (physHoleCenterX * scale).coerceIn(stripWidthPx * 0.35f, stripWidthPx * 0.65f)
+                val leftMaxWidthDp = with(density) {
+                    (centerXScaled - centerSpanHalfPx - physPadStartPx * scale).coerceAtLeast(36f).toDp()
+                }
+                val rightMaxWidthDp = with(density) {
+                    (stripWidthPx - (centerXScaled + centerSpanHalfPx) - physPadEndPx * scale).coerceAtLeast(48f).toDp()
+                }
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(stripHeightDp)
+                ) {
+                    // Top-line battery style along the very top edge of the status bar
+                    if (BatteryVisualStyle.fromCode(config.batteryStyleStatusBar) == BatteryVisualStyle.TOP_LINE) {
+                        val lineColor = if (batSnapshot.isCharging) Color(0xFF2EE05B) else Color(0xFF2468F2)
+                        Canvas(modifier = Modifier.fillMaxSize()) {
+                            val lineH = (with(density) { 2.dp.toPx() } * scale).coerceAtLeast(2f)
+                            val progW = size.width * (batSnapshot.level / 100f).coerceIn(0.05f, 1f)
+                            drawRect(color = lineColor, topLeft = Offset.Zero, size = Size(progW, lineH))
                         }
-                        leftSlots.forEach { slot ->
-                            when (slot) {
-                                "network_speed" -> {
-                                    if (config.netSpeedEnabled) {
-                                        ScaledSlotBox(scale = scale) {
-                                            TrueNetSpeedStylePreview(
-                                                styleCode = config.netSpeedStyle,
-                                                color = barFg,
+                    }
+
+                    // Left cluster: True Clock + optional Left Container slots
+                    Row(
+                        modifier = Modifier
+                            .align(Alignment.CenterStart)
+                            .padding(start = scaledPadStartDp)
+                            .graphicsLayer {
+                                scaleX = rowScale
+                                scaleY = rowScale
+                                translationY = rowOffsetPx
+                                transformOrigin = TransformOrigin(0f, 0.5f)
+                            }
+                            .width(leftMaxWidthDp)
+                            .clipToBounds(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(with(density) { (4.dp.toPx() * scale).toDp() })
+                    ) {
+                        TrueClockCanvas(
+                            config = config,
+                            nowMillis = nowMillis,
+                            color = barFg,
+                            scale = scale,
+                            remoteVer = remoteVer
+                        )
+
+                        if (config.leftContainerEnabled) {
+                            val leftSlots = remember(config.leftContainerSlots, config.hiddenStatusBarSlots) {
+                                config.leftContainerSlots.filter { !config.hiddenStatusBarSlots.contains(it) }
+                            }
+                            leftSlots.forEach { slot ->
+                                when (slot) {
+                                    "network_speed" -> {
+                                        if (config.netSpeedEnabled) {
+                                            ScaledSlotBox(scale = scale) {
+                                                TrueNetSpeedStylePreview(
+                                                    styleCode = config.netSpeedStyle,
+                                                    color = barFg,
+                                                    config = config,
+                                                    useLiveTraffic = true
+                                                )
+                                            }
+                                        }
+                                    }
+
+                                    "wifi" -> {
+                                        if (showWifiInStrip) {
+                                            TrueStatusBarWifiCluster(
                                                 config = config,
-                                                useLiveTraffic = true
+                                                color = barFg,
+                                                scale = scale
                                             )
                                         }
                                     }
-                                }
 
-                                "wifi" -> {
-                                    if (showWifiInStrip) {
+                                    "mobile" -> {
+                                        if (!(config.mobileHideSim1 && config.mobileHideSim2)) {
+                                            TrueStatusBarMobileCluster(
+                                                config = config,
+                                                color = barFg,
+                                                scale = scale,
+                                                remoteVer = remoteVer,
+                                                allowMobileType = allowMobileTypeInStrip
+                                            )
+                                        }
+                                    }
+
+                                    else -> {
+                                        TrueSystemStatusSlotIcon(
+                                            slot = slot,
+                                            color = barFg,
+                                            scale = scale
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Center 1:1 Cutout or Always-On Dynamic Island
+                    Canvas(modifier = Modifier.fillMaxSize()) {
+                        if (config.islandAlwaysOn) {
+                            val w = physPillW * scale
+                            val h = physPillH * scale
+                            val cx = centerXScaled
+                            val cy = (physHoleCenterY + physPillOffY) * scale
+                            val clampedTop = (cy - h / 2f).coerceIn(1f, (size.height - h - 1f).coerceAtLeast(1f))
+                            val rx = h / 2f
+
+                            drawRoundRect(
+                                color = Color(0xFF050608),
+                                topLeft = Offset(cx - w / 2f, clampedTop),
+                                size = Size(w, h),
+                                cornerRadius = CornerRadius(rx, rx)
+                            )
+                            if (previewDarkBg) {
+                                drawRoundRect(
+                                    color = Color.White.copy(alpha = 0.14f),
+                                    topLeft = Offset(cx - w / 2f, clampedTop),
+                                    size = Size(w, h),
+                                    cornerRadius = CornerRadius(rx, rx),
+                                    style = Stroke(width = 1f)
+                                )
+                            }
+                            // Subtle front camera lens glint inside capsule
+                            val lensR = (physHoleW * 0.22f * scale).coerceIn(2.2f, h * 0.28f)
+                            drawCircle(
+                                color = Color(0xFF141B29),
+                                radius = lensR,
+                                center = Offset(cx, clampedTop + h / 2f)
+                            )
+                        } else {
+                            val r = (physHoleW * 0.5f * scale).coerceAtLeast(4f)
+                            val cy = (physHoleCenterY * scale).coerceIn(r + 1f, (size.height - r - 1f).coerceAtLeast(r + 1f))
+                            drawCircle(
+                                color = Color(0xFF07080B),
+                                radius = r,
+                                center = Offset(centerXScaled, cy)
+                            )
+                            if (previewDarkBg) {
+                                drawCircle(
+                                    color = Color.White.copy(alpha = 0.14f),
+                                    radius = r,
+                                    center = Offset(centerXScaled, cy),
+                                    style = Stroke(width = 0.8f)
+                                )
+                            }
+                        }
+                    }
+
+                    // Right cluster: Strictly ordered system status icons + NetSpeed + Signal/Wi-Fi + Battery Detail + Battery
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.CenterEnd)
+                            .padding(end = scaledPadEndDp)
+                            .graphicsLayer {
+                                scaleX = rowScale
+                                scaleY = rowScale
+                                translationY = rowOffsetPx
+                                transformOrigin = TransformOrigin(1f, 0.5f)
+                            }
+                            .width(rightMaxWidthDp)
+                            .clipToBounds(),
+                        contentAlignment = Alignment.CenterEnd
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(with(density) { (3.5.dp.toPx() * scale).toDp() })
+                        ) {
+                            val rightOrder = remember(
+                                config.iconCustomOrderEnabled,
+                                config.iconCustomOrder,
+                                config.wifiSwapMobile,
+                                config.hiddenStatusBarSlots,
+                                config.leftContainerEnabled,
+                                config.leftContainerSlots,
+                                config.compoundIconEnabled,
+                                config.compoundIconPriority,
+                                showWifiInStrip
+                            ) {
+                                buildEffectiveRightOrder(config, showWifiInStrip)
+                            }
+
+                            rightOrder.forEach { slot ->
+                                when (slot) {
+                                    "network_speed" -> {
+                                        if (config.netSpeedEnabled) {
+                                            ScaledSlotBox(scale = scale) {
+                                                TrueNetSpeedStylePreview(
+                                                    styleCode = config.netSpeedStyle,
+                                                    color = barFg,
+                                                    config = config,
+                                                    useLiveTraffic = true
+                                                )
+                                            }
+                                        }
+                                    }
+
+                                    "wifi" -> {
                                         TrueStatusBarWifiCluster(
                                             config = config,
                                             color = barFg,
                                             scale = scale
                                         )
                                     }
-                                }
 
-                                "mobile" -> {
-                                    if (!(config.mobileHideSim1 && config.mobileHideSim2)) {
-                                        TrueStatusBarMobileCluster(
-                                            config = config,
-                                            color = barFg,
-                                            scale = scale,
-                                            remoteVer = remoteVer,
-                                            allowMobileType = allowMobileTypeInStrip
-                                        )
-                                    }
-                                }
-
-                                else -> {
-                                    TrueSystemStatusSlotIcon(
-                                        slot = slot,
-                                        color = barFg,
-                                        scale = scale
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-
-                // Center 1:1 Cutout or Always-On Dynamic Island
-                Canvas(modifier = Modifier.fillMaxSize()) {
-                    if (config.islandAlwaysOn) {
-                        val w = physPillW * scale
-                        val h = physPillH * scale
-                        val cx = centerXScaled
-                        val cy = (physHoleCenterY + physPillOffY) * scale
-                        val clampedTop = (cy - h / 2f).coerceIn(1f, (size.height - h - 1f).coerceAtLeast(1f))
-                        val rx = h / 2f
-
-                        drawRoundRect(
-                            color = Color(0xFF050608),
-                            topLeft = Offset(cx - w / 2f, clampedTop),
-                            size = Size(w, h),
-                            cornerRadius = CornerRadius(rx, rx)
-                        )
-                        if (previewDarkBg) {
-                            drawRoundRect(
-                                color = Color.White.copy(alpha = 0.14f),
-                                topLeft = Offset(cx - w / 2f, clampedTop),
-                                size = Size(w, h),
-                                cornerRadius = CornerRadius(rx, rx),
-                                style = Stroke(width = 1f)
-                            )
-                        }
-                        // Subtle front camera lens glint inside capsule
-                        val lensR = (physHoleW * 0.22f * scale).coerceIn(2.2f, h * 0.28f)
-                        drawCircle(
-                            color = Color(0xFF141B29),
-                            radius = lensR,
-                            center = Offset(cx, clampedTop + h / 2f)
-                        )
-                    } else {
-                        val r = (physHoleW * 0.5f * scale).coerceAtLeast(4f)
-                        val cy = (physHoleCenterY * scale).coerceIn(r + 1f, (size.height - r - 1f).coerceAtLeast(r + 1f))
-                        drawCircle(
-                            color = Color(0xFF07080B),
-                            radius = r,
-                            center = Offset(centerXScaled, cy)
-                        )
-                        if (previewDarkBg) {
-                            drawCircle(
-                                color = Color.White.copy(alpha = 0.14f),
-                                radius = r,
-                                center = Offset(centerXScaled, cy),
-                                style = Stroke(width = 0.8f)
-                            )
-                        }
-                    }
-                }
-
-                // Right cluster: Strictly ordered system status icons + NetSpeed + Signal/Wi-Fi + Battery Detail + Battery
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.CenterEnd)
-                        .padding(end = scaledPadEndDp)
-                        .graphicsLayer {
-                            scaleX = rowScale
-                            scaleY = rowScale
-                            translationY = rowOffsetPx
-                            transformOrigin = TransformOrigin(1f, 0.5f)
-                        }
-                        .width(rightMaxWidthDp)
-                        .clipToBounds(),
-                    contentAlignment = Alignment.CenterEnd
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(with(density) { (3.5.dp.toPx() * scale).toDp() })
-                    ) {
-                        val rightOrder = remember(
-                            config.iconCustomOrderEnabled,
-                            config.iconCustomOrder,
-                            config.wifiSwapMobile,
-                            config.hiddenStatusBarSlots,
-                            config.leftContainerEnabled,
-                            config.leftContainerSlots,
-                            config.compoundIconEnabled,
-                            config.compoundIconPriority,
-                            showWifiInStrip
-                        ) {
-                            buildEffectiveRightOrder(config, showWifiInStrip)
-                        }
-
-                        rightOrder.forEach { slot ->
-                            when (slot) {
-                                "network_speed" -> {
-                                    if (config.netSpeedEnabled) {
-                                        ScaledSlotBox(scale = scale) {
-                                            TrueNetSpeedStylePreview(
-                                                styleCode = config.netSpeedStyle,
-                                                color = barFg,
+                                    "mobile" -> {
+                                        if (!(config.mobileHideSim1 && config.mobileHideSim2)) {
+                                            TrueStatusBarMobileCluster(
                                                 config = config,
-                                                useLiveTraffic = true
+                                                color = barFg,
+                                                scale = scale,
+                                                remoteVer = remoteVer,
+                                                allowMobileType = allowMobileTypeInStrip
                                             )
                                         }
                                     }
-                                }
 
-                                "wifi" -> {
-                                    TrueStatusBarWifiCluster(
-                                        config = config,
-                                        color = barFg,
-                                        scale = scale
-                                    )
-                                }
-
-                                "mobile" -> {
-                                    if (!(config.mobileHideSim1 && config.mobileHideSim2)) {
-                                        TrueStatusBarMobileCluster(
-                                            config = config,
+                                    else -> {
+                                        TrueSystemStatusSlotIcon(
+                                            slot = slot,
                                             color = barFg,
-                                            scale = scale,
-                                            remoteVer = remoteVer,
-                                            allowMobileType = allowMobileTypeInStrip
+                                            scale = scale
                                         )
                                     }
                                 }
+                            }
 
-                                else -> {
-                                    TrueSystemStatusSlotIcon(
-                                        slot = slot,
-                                        color = barFg,
-                                        scale = scale
-                                    )
+                            if (config.batteryDetailEnabled && config.batteryDetailLeftSide) {
+                                TrueBatteryDetailLabel(
+                                    config = config,
+                                    snapshot = batSnapshot,
+                                    color = barFg,
+                                    scale = scale,
+                                    remoteVer = remoteVer
+                                )
+                            }
+
+                            val batStyle = BatteryVisualStyle.fromCode(config.batteryStyleStatusBar)
+                            if (batStyle != BatteryVisualStyle.HIDDEN && batStyle != BatteryVisualStyle.TOP_LINE) {
+                                val padS = if (config.batteryPaddingStartDp >= 0) {
+                                    with(density) { (config.batteryPaddingStartDp.dp.toPx() * scale).toDp() }
+                                } else {
+                                    0.dp
+                                }
+                                val padE = if (config.batteryPaddingEndDp >= 0) {
+                                    with(density) { (config.batteryPaddingEndDp.dp.toPx() * scale).toDp() }
+                                } else {
+                                    0.dp
+                                }
+                                Box(modifier = Modifier.padding(start = padS, end = padE)) {
+                                    ScaledSlotBox(scale = scale) {
+                                        TrueBatteryStyleIcon(
+                                            styleCode = config.batteryStyleStatusBar,
+                                            color = barFg,
+                                            config = config
+                                        )
+                                    }
                                 }
                             }
-                        }
 
-                        if (config.batteryDetailEnabled && config.batteryDetailLeftSide) {
-                            TrueBatteryDetailLabel(
-                                config = config,
-                                snapshot = batSnapshot,
-                                color = barFg,
-                                scale = scale,
-                                remoteVer = remoteVer
-                            )
-                        }
-
-                        val batStyle = BatteryVisualStyle.fromCode(config.batteryStyleStatusBar)
-                        if (batStyle != BatteryVisualStyle.HIDDEN && batStyle != BatteryVisualStyle.TOP_LINE) {
-                            val padS = if (config.batteryPaddingStartDp >= 0) {
-                                with(density) { (config.batteryPaddingStartDp.dp.toPx() * scale).toDp() }
-                            } else {
-                                0.dp
+                            if (config.batteryDetailEnabled && !config.batteryDetailLeftSide) {
+                                TrueBatteryDetailLabel(
+                                    config = config,
+                                    snapshot = batSnapshot,
+                                    color = barFg,
+                                    scale = scale,
+                                    remoteVer = remoteVer
+                                )
                             }
-                            val padE = if (config.batteryPaddingEndDp >= 0) {
-                                with(density) { (config.batteryPaddingEndDp.dp.toPx() * scale).toDp() }
-                            } else {
-                                0.dp
-                            }
-                            Box(modifier = Modifier.padding(start = padS, end = padE)) {
-                                ScaledSlotBox(scale = scale) {
-                                    TrueBatteryStyleIcon(
-                                        styleCode = config.batteryStyleStatusBar,
-                                        color = barFg,
-                                        config = config
-                                    )
-                                }
-                            }
-                        }
-
-                        if (config.batteryDetailEnabled && !config.batteryDetailLeftSide) {
-                            TrueBatteryDetailLabel(
-                                config = config,
-                                snapshot = batSnapshot,
-                                color = barFg,
-                                scale = scale,
-                                remoteVer = remoteVer
-                            )
                         }
                     }
                 }
@@ -1977,6 +1984,7 @@ private fun TrueClockCanvas(
     val context = LocalContext.current
     val density = LocalDensity.current
     val is24 = remember(context) { DateFormat.is24HourFormat(context) }
+    val clockLocale = remember(context) { AppLanguage.systemLocale(context) }
 
     val formatted = remember(
         nowMillis,
@@ -1988,7 +1996,7 @@ private fun TrueClockCanvas(
         config.clockLeadingZero,
         config.clockShowAmPm
     ) {
-        formatTrueClockText(is24, config, Date(nowMillis))
+        formatTrueClockText(is24, config, Date(nowMillis), clockLocale)
     }
 
     val clockTf = remember(config.fontEnabled, config.fontMode, config.fontWeightClock, remoteVer) {
@@ -2084,15 +2092,15 @@ private fun TrueClockCanvas(
     }
 }
 
-private fun formatTrueClockText(is24: Boolean, sb: StatusBarConfig, now: Date): String {
+private fun formatTrueClockText(is24: Boolean, sb: StatusBarConfig, now: Date, locale: Locale): String {
     if (!sb.clockEnabled) {
         val pat = if (is24) "HH:mm" else "h:mm"
-        return runCatching { SimpleDateFormat(pat, Locale.getDefault()).format(now) }.getOrDefault("09:41")
+        return runCatching { SimpleDateFormat(pat, locale).format(now) }.getOrDefault("09:41")
     }
     if (sb.clockGeekMode && sb.clockPatternStatusBar.isNotBlank()) {
         val normalized = sb.clockPatternStatusBar.replace("\\n", "\n")
         val formatted = runCatching {
-            SimpleDateFormat(normalized, Locale.getDefault()).format(now)
+            SimpleDateFormat(normalized, locale).format(now)
         }.getOrNull()
         if (!formatted.isNullOrBlank()) return formatted
     }
@@ -2105,7 +2113,7 @@ private fun formatTrueClockText(is24: Boolean, sb: StatusBarConfig, now: Date): 
     val sec = if (sb.clockShowSeconds) ":ss" else ""
     val ampm = if (sb.clockShowAmPm) " a" else ""
     val pat = "$hour:mm$sec$ampm"
-    return runCatching { SimpleDateFormat(pat, Locale.getDefault()).format(now) }.getOrDefault("09:41")
+    return runCatching { SimpleDateFormat(pat, locale).format(now) }.getOrDefault("09:41")
 }
 
 @Composable

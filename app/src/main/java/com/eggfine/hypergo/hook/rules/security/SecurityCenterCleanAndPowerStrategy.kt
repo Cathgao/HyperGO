@@ -21,10 +21,12 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import com.eggfine.hypergo.R
 import com.eggfine.hypergo.hook.core.DexKitCacheManager
 import com.eggfine.hypergo.hook.core.DexMethodDescriptor
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookStrategy
+import com.eggfine.hypergo.hook.core.HookStrings
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
@@ -1047,7 +1049,7 @@ class SecurityCenterCleanAndPowerStrategy : HookStrategy {
                             }
                         }
                         iconView.setOnLongClickListener { v ->
-                            copyTextWithToast(v.context, pkg)
+                            copyTextWithToast(module, v.context, pkg)
                             true
                         }
                     }
@@ -1115,24 +1117,28 @@ class SecurityCenterCleanAndPowerStrategy : HookStrategy {
 
                     val category = runCatching { catCtor.newInstance(ctx) }.getOrNull() ?: return@hookAfter
                     ReflectHelper.invokeMethod(category, "setKey", GEEK_CATEGORY_KEY)
-                    ReflectHelper.invokeMethod(category, "setTitle", "极客应用信息")
+                    ReflectHelper.invokeMethod(
+                        category,
+                        "setTitle",
+                        HookStrings.get(module, ctx, R.string.hook_app_info_title)
+                    )
                     runCatching { addPrefMethod.invoke(screen, category) }
 
                     val rows = listOf(
-                        Triple("hypergo_geek_pkg", "应用包名", pkgInfo.packageName),
+                        Triple("hypergo_geek_pkg", R.string.hook_app_info_package, pkgInfo.packageName),
                         Triple(
                             "hypergo_geek_sdk",
-                            "SDK 与 UID",
+                            R.string.hook_app_info_sdk_uid,
                             "minSdk ${appInfo.minSdkVersion} / targetSdk ${appInfo.targetSdkVersion} / UID ${appInfo.uid}"
                         ),
-                        Triple("hypergo_geek_apk", "安装包路径", appInfo.sourceDir.orEmpty()),
-                        Triple("hypergo_geek_data", "数据目录", appInfo.dataDir.orEmpty())
+                        Triple("hypergo_geek_apk", R.string.hook_app_info_apk_path, appInfo.sourceDir.orEmpty()),
+                        Triple("hypergo_geek_data", R.string.hook_app_info_data_dir, appInfo.dataDir.orEmpty())
                     )
-                    for ((key, title, value) in rows) {
+                    for ((key, titleRes, value) in rows) {
                         if (value.isBlank()) continue
                         val item = runCatching { textPrefCtor.newInstance(ctx) }.getOrNull() ?: continue
                         ReflectHelper.invokeMethod(item, "setKey", key)
-                        ReflectHelper.invokeMethod(item, "setTitle", title)
+                        ReflectHelper.invokeMethod(item, "setTitle", HookStrings.get(module, ctx, titleRes))
                         ReflectHelper.invokeMethod(item, "setSummary", value)
                         ReflectHelper.invokeMethod(item, "setOnPreferenceClickListener", frag)
                         runCatching { addPrefMethod.invoke(category, item) }
@@ -1150,7 +1156,7 @@ class SecurityCenterCleanAndPowerStrategy : HookStrategy {
                         val summary = (ReflectHelper.invokeMethod(pref, "getSummary") as? CharSequence)?.toString()
                         val ctx = ReflectHelper.invokeMethod(pref, "getContext") as? Context
                         if (!summary.isNullOrBlank() && ctx != null) {
-                            copyTextWithToast(ctx, summary)
+                            copyTextWithToast(module, ctx, summary)
                             return@hookSafe true
                         }
                     }
@@ -1160,12 +1166,13 @@ class SecurityCenterCleanAndPowerStrategy : HookStrategy {
         }
     }
 
-    private fun copyTextWithToast(context: Context?, text: String) {
+    private fun copyTextWithToast(module: XposedModule, context: Context?, text: String) {
         if (context == null || text.isBlank()) return
         runCatching {
             val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
             cm?.setPrimaryClip(ClipData.newPlainText("HyperGO", text))
-            Toast.makeText(context, "已复制: $text", Toast.LENGTH_SHORT).show()
+            val message = HookStrings.get(module, context, R.string.hook_copied, text)
+            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
         }
     }
 

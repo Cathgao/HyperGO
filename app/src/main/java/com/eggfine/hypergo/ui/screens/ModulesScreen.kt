@@ -15,7 +15,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.UiStyle
 import com.eggfine.hypergo.hook.core.SignalIconStyle
 import com.eggfine.hypergo.hook.core.StatusBarConfig
@@ -117,8 +120,9 @@ fun ModulesScreen(
         }
     }
 
-    val searchResults = remember(state.searchQuery) {
-        FeatureSearchIndex.search(state.searchQuery)
+    val resources = LocalResources.current
+    val searchResults = remember(state.searchQuery, resources) {
+        FeatureSearchIndex.search(state.searchQuery, resources)
     }
 
     val totalScopes = SystemModuleCatalog.declaredScopes.size
@@ -141,18 +145,20 @@ fun ModulesScreen(
         onJump: (HyperGoSubPage, String) -> Unit
     ) {
         if (results.isEmpty()) {
-            HyperGoSectionTitle("搜索结果")
+            HyperGoSectionTitle(stringResource(R.string.search_results))
             HyperGoCard {
                 HyperGoActionItem(
-                    title = "未找到「${query.trim()}」相关功能",
-                    summary = "请尝试更换关键词（如：超级岛、背屏、录音、CarWith、分享）"
+                    title = stringResource(R.string.search_no_results, query.trim()),
+                    summary = stringResource(R.string.search_no_results_summary)
                 )
             }
         } else {
-            HyperGoSectionTitle("搜索结果（${results.size}）")
+            HyperGoSectionTitle(stringResource(R.string.search_results_count, results.size))
             HyperGoCard {
                 results.forEachIndexed { idx, item ->
                     if (idx > 0) HyperGoDivider()
+                    val itemTitle = item.title(resources)
+                    val itemGroup = stringResource(item.groupLabelRes)
                     val getSbBool = item.getStatusBarBool
                     val setSbBool = item.setStatusBarBool
                     val getSysBool = item.getSystemBool
@@ -160,8 +166,8 @@ fun ModulesScreen(
                     when {
                         getSbBool != null && setSbBool != null -> {
                             HyperGoSwitchItem(
-                                title = item.title,
-                                summary = item.groupLabel,
+                                title = itemTitle,
+                                summary = itemGroup,
                                 checked = getSbBool(sb),
                                 onCheckedChange = { checked ->
                                     onUpdateStatusBar { setSbBool(it, checked) }
@@ -171,8 +177,8 @@ fun ModulesScreen(
 
                         getSysBool != null && setSysBool != null -> {
                             HyperGoSwitchItem(
-                                title = item.title,
-                                summary = item.groupLabel,
+                                title = itemTitle,
+                                summary = itemGroup,
                                 checked = getSysBool(sys),
                                 onCheckedChange = { checked ->
                                     onUpdateSystem { setSysBool(it, checked) }
@@ -182,10 +188,10 @@ fun ModulesScreen(
 
                         else -> {
                             HyperGoActionItem(
-                                title = item.title,
-                                summary = item.groupLabel,
-                                trailingText = "前往",
-                                onClick = { onJump(item.targetPage, item.title) }
+                                title = itemTitle,
+                                summary = itemGroup,
+                                trailingText = stringResource(R.string.open),
+                                onClick = { onJump(item.targetPage, itemTitle) }
                             )
                         }
                     }
@@ -205,7 +211,7 @@ fun ModulesScreen(
         item(key = "search_bar") {
             HyperGoSearchBar(
                 query = state.searchQuery,
-                placeholder = "搜索 56 项澎湃 4 增强与配置项",
+                placeholder = stringResource(R.string.search_placeholder),
                 onQueryChange = onSearchQueryChange,
                 expanded = searchExpanded,
                 onExpandedChange = { next ->
@@ -221,41 +227,41 @@ fun ModulesScreen(
                             focusManager.clearFocus()
                             onOpenSubPage(targetPage)
                         }
-                        HyperGoSectionTitle("常用直达")
+                        HyperGoSectionTitle(stringResource(R.string.shortcuts))
                         HyperGoCard {
                             HyperGoNavEntryItem(
                                 icon = HyperGoSystemIcons.SubScreenRear,
-                                title = "妙享背屏与负一屏",
+                                title = stringResource(R.string.rear_display_and_app_vault),
                                 iconTint = cSubScreen,
-                                trailingText = if (sys.subScreen.isAnyActive()) "已开" else "前往",
+                                trailingText = if (sys.subScreen.isAnyActive()) stringResource(R.string.state_on) else stringResource(R.string.open),
                                 onClick = { quickJump(HyperGoSubPage.SUB_SCREEN) }
                             )
                             HyperGoNavEntryItem(
                                 icon = HyperGoSystemIcons.FlashlightIsland,
-                                title = "超级岛 4.0 与锁屏手电筒",
+                                title = stringResource(R.string.hyperisland_4_0_and_lock_screen),
                                 iconTint = cIsland4,
-                                trailingText = if (sys.island4.isAnyActive()) "已开" else "前往",
+                                trailingText = if (sys.island4.isAnyActive()) stringResource(R.string.state_on) else stringResource(R.string.open),
                                 onClick = { quickJump(HyperGoSubPage.ISLAND4_FLASHLIGHT) }
                             )
                             HyperGoNavEntryItem(
                                 icon = HyperGoSystemIcons.PhoneCall,
-                                title = "通话与 VoIP 录音",
+                                title = stringResource(R.string.calls_and_voip_recording),
                                 iconTint = cTelecom,
-                                trailingText = if (sys.telecom.isAnyActive() || sys.connectAudio.voipUnlockAllAppsRecording) "已开" else "前往",
+                                trailingText = if (sys.telecom.isAnyActive() || sys.connectAudio.voipUnlockAllAppsRecording) stringResource(R.string.state_on) else stringResource(R.string.open),
                                 onClick = { quickJump(HyperGoSubPage.TELECOM) }
                             )
                             HyperGoNavEntryItem(
                                 icon = HyperGoSystemIcons.SparkleAi,
-                                title = "澎湃 AI 与传送门",
+                                title = stringResource(R.string.page_hyperai_taplus),
                                 iconTint = cHyperAi,
-                                trailingText = if (sys.hyperAi.isAnyActive()) "已开" else "前往",
+                                trailingText = if (sys.hyperAi.isAnyActive()) stringResource(R.string.state_on) else stringResource(R.string.open),
                                 onClick = { quickJump(HyperGoSubPage.HYPER_AI) }
                             )
                             HyperGoNavEntryItem(
                                 icon = HyperGoSystemIcons.DualSignal,
-                                title = "双排信号图标",
+                                title = stringResource(R.string.stacked_signal_icon),
                                 iconTint = cSignal,
-                                trailingText = if (sb.stackedSignalEnabled) "已开" else "未开",
+                                trailingText = if (sb.stackedSignalEnabled) stringResource(R.string.state_on) else stringResource(R.string.state_off),
                                 onClick = { quickJump(HyperGoSubPage.STACKED_SIGNAL) }
                             )
                         }
@@ -295,20 +301,20 @@ fun ModulesScreen(
         // Native Miuix framework status card (1-row ArrowPreference)
         item(key = "framework_status") {
             val statusTitle = when {
-                !state.moduleEnabled -> "HyperGO 总开关已暂停"
-                fw.isBound -> "${fw.frameworkName.ifBlank { "LSPosed" }} API ${fw.apiVersion} 已激活"
-                else -> "模块未激活"
+                !state.moduleEnabled -> stringResource(R.string.hypergo_is_paused)
+                fw.isBound -> stringResource(R.string.framework_api_active, fw.frameworkName.ifBlank { "LSPosed" }, fw.apiVersion)
+                else -> stringResource(R.string.module_not_active)
             }
             val statusSummary = when {
-                !state.moduleEnabled -> "可在设置页面重新启用模块总开关"
-                fw.isBound && missingScopeCount > 0 -> "点击一键补齐缺失的 $missingScopeCount 个澎湃 4 推荐作用域"
-                !fw.isBound -> "请在 LSPosed 管理器中启用模块并勾选推荐作用域"
+                !state.moduleEnabled -> stringResource(R.string.turn_module_back_on_in_settings)
+                fw.isBound && missingScopeCount > 0 -> stringResource(R.string.tap_add_missing_recommended_hyperos_4, missingScopeCount)
+                !fw.isBound -> stringResource(R.string.enable_module_in_lsposed_and_select)
                 else -> null
             }
             val statusTrailing = when {
-                !fw.isBound -> "未绑定"
-                missingScopeCount > 0 -> "补齐 (${readyScopeCount}/${totalScopes})"
-                else -> "${readyScopeCount}/${totalScopes} 作用域"
+                !fw.isBound -> stringResource(R.string.framework_unbound)
+                missingScopeCount > 0 -> stringResource(R.string.scopes_add_missing, readyScopeCount, totalScopes)
+                else -> stringResource(R.string.scopes_ratio, readyScopeCount, totalScopes)
             }
 
             HyperGoCard {
@@ -329,7 +335,7 @@ fun ModulesScreen(
             item(key = "home_pending_restart") {
                 HyperGoApplyScopeBanner(
                     visible = true,
-                    targetLabel = state.pendingRestartScope.second,
+                    targetLabel = stringResource(state.pendingRestartScope.second),
                     onDismissClick = onDismissPendingRestart,
                     onApplyClick = onApplyPendingRestart
                 )
@@ -338,27 +344,27 @@ fun ModulesScreen(
 
         // 1. 状态栏与超级岛 (11 entries)
         item(key = "group_statusbar_island") {
-            HyperGoSectionTitle("状态栏与超级岛")
+            HyperGoSectionTitle(stringResource(R.string.status_bar_and_hyperisland))
             HyperGoCard {
                 val rowActive = abs(sb.rowScale - 1.0f) >= 0.005f || abs(sb.rowOffsetYDp) >= 0.05f
                 HyperGoNavEntryItem(
                     icon = HyperGoSystemIcons.StatusBarRow,
-                    title = "整行大小与位置",
+                    title = stringResource(R.string.row_size_and_position),
                     iconTint = cIconTuner,
-                    trailingText = if (rowActive) "已开" else "默认",
+                    trailingText = if (rowActive) stringResource(R.string.state_on) else stringResource(R.string.default_value),
                     onClick = { onOpenSubPage(HyperGoSubPage.STATUSBAR_ROW) }
                 )
                 HyperGoDivider()
 
                 HyperGoNavEntryItem(
                     icon = HyperGoSystemIcons.Clock,
-                    title = "时钟与字体",
+                    title = stringResource(R.string.page_clock_font),
                     iconTint = cClock,
                     trailingText = when {
-                        sb.clockEnabled && sb.fontEnabled -> "已开"
-                        sb.clockEnabled -> "时钟"
-                        sb.fontEnabled -> "字体"
-                        else -> "默认"
+                        sb.clockEnabled && sb.fontEnabled -> stringResource(R.string.state_on)
+                        sb.clockEnabled -> stringResource(R.string.clock)
+                        sb.fontEnabled -> stringResource(R.string.font)
+                        else -> stringResource(R.string.default_value)
                     },
                     onClick = { onOpenSubPage(HyperGoSubPage.CLOCK_FONT) }
                 )
@@ -370,26 +376,26 @@ fun ModulesScreen(
                     sb.mobileHideRoam || sb.mobileHideVolte || sb.mobileHideVowifi || sb.mobileHideHd
                 HyperGoNavEntryItem(
                     icon = HyperGoSystemIcons.Cellular5G,
-                    title = "移动网络与 5G",
+                    title = stringResource(R.string.mobile_network_and_5g),
                     iconTint = cMobile,
-                    trailingText = if (mobileActive) "已开" else "默认",
+                    trailingText = if (mobileActive) stringResource(R.string.state_on) else stringResource(R.string.default_value),
                     onClick = { onOpenSubPage(HyperGoSubPage.MOBILE) }
                 )
                 HyperGoDivider()
 
                 HyperGoNavEntryItem(
                     icon = HyperGoSystemIcons.DualSignal,
-                    title = "双排信号图标",
+                    title = stringResource(R.string.stacked_signal_icon),
                     iconTint = cSignal,
                     trailingText = if (sb.stackedSignalEnabled) {
                         when (SignalIconStyle.fromCode(sb.stackedSignalStyle)) {
-                            SignalIconStyle.HYPEROS3 -> "经典四格"
+                            SignalIconStyle.HYPEROS3 -> stringResource(R.string.classic_bars)
                             SignalIconStyle.IOS26 -> "iOS 26"
                             SignalIconStyle.IOS27 -> "iOS 27"
-                            SignalIconStyle.CUSTOM_SVG -> "自定义"
+                            SignalIconStyle.CUSTOM_SVG -> stringResource(R.string.custom)
                         }
                     } else {
-                        "未开"
+                        stringResource(R.string.state_off)
                     },
                     onClick = { onOpenSubPage(HyperGoSubPage.STACKED_SIGNAL) }
                 )
@@ -399,9 +405,9 @@ fun ModulesScreen(
                     sb.wifiHideUnavailable || sb.wifiSwapMobile || sb.wifiCustomIconStyle != 0
                 HyperGoNavEntryItem(
                     icon = HyperGoSystemIcons.Wifi,
-                    title = "WLAN 图标",
+                    title = stringResource(R.string.wifi_icon),
                     iconTint = cWifi,
-                    trailingText = if (wifiActive) "已开" else "默认",
+                    trailingText = if (wifiActive) stringResource(R.string.state_on) else stringResource(R.string.default_value),
                     onClick = { onOpenSubPage(HyperGoSubPage.WIFI) }
                 )
                 HyperGoDivider()
@@ -411,18 +417,18 @@ fun ModulesScreen(
                     sb.batteryHideChargingIcon || sb.batterySwapIconPercent || sb.batteryDetailEnabled
                 HyperGoNavEntryItem(
                     icon = HyperGoSystemIcons.Battery,
-                    title = "电池与电量",
+                    title = stringResource(R.string.battery),
                     iconTint = cBattery,
-                    trailingText = if (batActive) "已开" else "默认",
+                    trailingText = if (batActive) stringResource(R.string.state_on) else stringResource(R.string.default_value),
                     onClick = { onOpenSubPage(HyperGoSubPage.BATTERY) }
                 )
                 HyperGoDivider()
 
                 HyperGoNavEntryItem(
                     icon = HyperGoSystemIcons.NetSpeed,
-                    title = "实时网速",
+                    title = stringResource(R.string.network_speed),
                     iconTint = cNetSpeed,
-                    trailingText = if (sb.netSpeedEnabled) "${sb.netSpeedRefreshSec}s" else "默认",
+                    trailingText = if (sb.netSpeedEnabled) "${sb.netSpeedRefreshSec}s" else stringResource(R.string.default_value),
                     onClick = { onOpenSubPage(HyperGoSubPage.NET_SPEED) }
                 )
                 HyperGoDivider()
@@ -432,18 +438,18 @@ fun ModulesScreen(
                     sb.alarmPreRingHours > 0 || sb.notifMaxIcons > 0
                 HyperGoNavEntryItem(
                     icon = HyperGoSystemIcons.IconTuner,
-                    title = "图标显隐与排序",
+                    title = stringResource(R.string.icon_visibility_and_order),
                     iconTint = cIconTuner,
-                    trailingText = if (tunerActive) "已开" else "默认",
+                    trailingText = if (tunerActive) stringResource(R.string.state_on) else stringResource(R.string.default_value),
                     onClick = { onOpenSubPage(HyperGoSubPage.ICON_TUNER) }
                 )
                 HyperGoDivider()
 
                 HyperGoNavEntryItem(
                     icon = HyperGoSystemIcons.LeftCompound,
-                    title = "左移与组合图标",
+                    title = stringResource(R.string.left_side_and_combined_icons),
                     iconTint = cLeftCompound,
-                    trailingText = if (sb.leftContainerEnabled || sb.compoundIconEnabled) "已开" else "未开",
+                    trailingText = if (sb.leftContainerEnabled || sb.compoundIconEnabled) stringResource(R.string.state_on) else stringResource(R.string.state_off),
                     onClick = { onOpenSubPage(HyperGoSubPage.LEFT_COMPOUND) }
                 )
                 HyperGoDivider()
@@ -454,12 +460,12 @@ fun ModulesScreen(
                     sb.regionSamplingMode != 0
                 HyperGoNavEntryItem(
                     icon = HyperGoSystemIcons.DynamicIsland,
-                    title = "超级岛常驻与状态栏手势",
+                    title = stringResource(R.string.always_on_hyperisland_and_gestures),
                     iconTint = cIsland,
                     trailingText = when {
-                        sb.islandAlwaysOn -> "常驻"
-                        islandActive -> "已开"
-                        else -> "默认"
+                        sb.islandAlwaysOn -> stringResource(R.string.state_always_on)
+                        islandActive -> stringResource(R.string.state_on)
+                        else -> stringResource(R.string.default_value)
                     },
                     onClick = { onOpenSubPage(HyperGoSubPage.ISLAND_GESTURE) }
                 )
@@ -467,9 +473,9 @@ fun ModulesScreen(
 
                 HyperGoNavEntryItem(
                     icon = HyperGoSystemIcons.FlashlightIsland,
-                    title = "超级岛 4.0 与锁屏手电筒",
+                    title = stringResource(R.string.hyperisland_4_0_and_lock_screen),
                     iconTint = cIsland4,
-                    trailingText = if (sys.island4.isAnyActive()) "已开" else "默认",
+                    trailingText = if (sys.island4.isAnyActive()) stringResource(R.string.state_on) else stringResource(R.string.default_value),
                     onClick = { onOpenSubPage(HyperGoSubPage.ISLAND4_FLASHLIGHT) }
                 )
             }
@@ -477,29 +483,29 @@ fun ModulesScreen(
 
         // 2. 桌面、通知与控制中心 (3 entries)
         item(key = "group_launcher_notif_cc") {
-            HyperGoSectionTitle("桌面、通知与控制中心")
+            HyperGoSectionTitle(stringResource(R.string.home_screen_notifications_and_control_center))
             HyperGoCard {
                 HyperGoNavEntryItem(
                     icon = HyperGoSystemIcons.NotifControl,
-                    title = "通知与控制中心",
+                    title = stringResource(R.string.notifications_and_control_center),
                     iconTint = cNotifCc,
-                    trailingText = if (sys.notifCc.isAnyActive()) "已开" else "默认",
+                    trailingText = if (sys.notifCc.isAnyActive()) stringResource(R.string.state_on) else stringResource(R.string.default_value),
                     onClick = { onOpenSubPage(HyperGoSubPage.NOTIF_CONTROL_CENTER) }
                 )
                 HyperGoDivider()
                 HyperGoNavEntryItem(
                     icon = HyperGoSystemIcons.GestureNav,
-                    title = "手势与最近任务",
+                    title = stringResource(R.string.gestures_and_recents),
                     iconTint = cGestureNav,
-                    trailingText = if (sys.gestureNav.isAnyActive()) "已开" else "默认",
+                    trailingText = if (sys.gestureNav.isAnyActive()) stringResource(R.string.state_on) else stringResource(R.string.default_value),
                     onClick = { onOpenSubPage(HyperGoSubPage.GESTURE_NAV) }
                 )
                 HyperGoDivider()
                 HyperGoNavEntryItem(
                     icon = HyperGoSystemIcons.SubScreenRear,
-                    title = "妙享背屏与负一屏",
+                    title = stringResource(R.string.rear_display_and_app_vault),
                     iconTint = cSubScreen,
-                    trailingText = if (sys.subScreen.isAnyActive()) "已开" else "默认",
+                    trailingText = if (sys.subScreen.isAnyActive()) stringResource(R.string.state_on) else stringResource(R.string.default_value),
                     onClick = { onOpenSubPage(HyperGoSubPage.SUB_SCREEN) }
                 )
             }
@@ -507,13 +513,13 @@ fun ModulesScreen(
 
         // 3. 澎湃 AI 与跨端互联 (4 entries)
         item(key = "group_ai_connect") {
-            HyperGoSectionTitle("澎湃 AI 与跨端互联")
+            HyperGoSectionTitle(stringResource(R.string.hyperai_and_cross_device_features))
             HyperGoCard {
                 HyperGoNavEntryItem(
                     icon = HyperGoSystemIcons.SparkleAi,
-                    title = "澎湃 AI 与传送门",
+                    title = stringResource(R.string.page_hyperai_taplus),
                     iconTint = cHyperAi,
-                    trailingText = if (sys.hyperAi.isAnyActive()) "已开" else "默认",
+                    trailingText = if (sys.hyperAi.isAnyActive()) stringResource(R.string.state_on) else stringResource(R.string.default_value),
                     onClick = { onOpenSubPage(HyperGoSubPage.HYPER_AI) }
                 )
                 HyperGoDivider()
@@ -523,25 +529,25 @@ fun ModulesScreen(
                     sys.connectAudio.voipUnlockBtAndDistAudio
                 HyperGoNavEntryItem(
                     icon = HyperGoSystemIcons.BluetoothAudio,
-                    title = "蓝牙与音频增强",
+                    title = stringResource(R.string.bluetooth_and_audio),
                     iconTint = cBtAudio,
-                    trailingText = if (btAudioOnlyActive) "已开" else "默认",
+                    trailingText = if (btAudioOnlyActive) stringResource(R.string.state_on) else stringResource(R.string.default_value),
                     onClick = { onOpenSubPage(HyperGoSubPage.BLUETOOTH_AUDIO) }
                 )
                 HyperGoDivider()
                 HyperGoNavEntryItem(
                     icon = HyperGoSystemIcons.CarWithWheel,
-                    title = "CarWith 车载互联",
+                    title = stringResource(R.string.carwith),
                     iconTint = cCarWith,
-                    trailingText = if (sys.connectAudio.isCarWithActive()) "已开" else "默认",
+                    trailingText = if (sys.connectAudio.isCarWithActive()) stringResource(R.string.state_on) else stringResource(R.string.default_value),
                     onClick = { onOpenSubPage(HyperGoSubPage.CARWITH_CONNECT) }
                 )
                 HyperGoDivider()
                 HyperGoNavEntryItem(
                     icon = HyperGoSystemIcons.HyperConnectLink,
-                    title = "HyperConnect 跨端互通",
+                    title = stringResource(R.string.hyperconnect),
                     iconTint = cHyperConnect,
-                    trailingText = if (sys.connectAudio.isHyperConnectActive()) "已开" else "默认",
+                    trailingText = if (sys.connectAudio.isHyperConnectActive()) stringResource(R.string.state_on) else stringResource(R.string.default_value),
                     onClick = { onOpenSubPage(HyperGoSubPage.HYPER_CONNECT) }
                 )
             }
@@ -549,53 +555,53 @@ fun ModulesScreen(
 
         // 4. 应用净化与下载 (6 entries)
         item(key = "group_apps_downloads") {
-            HyperGoSectionTitle("应用净化与下载")
+            HyperGoSectionTitle(stringResource(R.string.app_cleanup_and_downloads))
             HyperGoCard {
                 HyperGoNavEntryItem(
                     icon = HyperGoSystemIcons.PackageInstaller,
-                    title = "应用包管理组件",
+                    title = stringResource(R.string.package_installer),
                     iconTint = cInstaller,
-                    trailingText = if (sys.packageInstaller.isAnyActive()) "已开" else "默认",
+                    trailingText = if (sys.packageInstaller.isAnyActive()) stringResource(R.string.state_on) else stringResource(R.string.default_value),
                     onClick = { onOpenSubPage(HyperGoSubPage.PACKAGE_INSTALLER) }
                 )
                 HyperGoDivider()
                 HyperGoNavEntryItem(
                     icon = HyperGoSystemIcons.AppMarket,
-                    title = "小米应用商店",
+                    title = stringResource(R.string.page_app_store),
                     iconTint = cMarket,
-                    trailingText = if (sys.market.isAnyActive()) "已开" else "默认",
+                    trailingText = if (sys.market.isAnyActive()) stringResource(R.string.state_on) else stringResource(R.string.default_value),
                     onClick = { onOpenSubPage(HyperGoSubPage.MARKET) }
                 )
                 HyperGoDivider()
                 HyperGoNavEntryItem(
                     icon = HyperGoSystemIcons.SystemUpdate,
-                    title = "系统更新控制",
+                    title = stringResource(R.string.page_system_update),
                     iconTint = cUpdater,
-                    trailingText = if (sys.updater.isAnyActive()) "已开" else "默认",
+                    trailingText = if (sys.updater.isAnyActive()) stringResource(R.string.state_on) else stringResource(R.string.default_value),
                     onClick = { onOpenSubPage(HyperGoSubPage.UPDATER) }
                 )
                 HyperGoDivider()
                 HyperGoNavEntryItem(
                     icon = HyperGoSystemIcons.DownloadManager,
-                    title = "下载管理净化",
+                    title = stringResource(R.string.page_downloads),
                     iconTint = cDownloads,
-                    trailingText = if (sys.downloads.isAnyActive()) "已开" else "默认",
+                    trailingText = if (sys.downloads.isAnyActive()) stringResource(R.string.state_on) else stringResource(R.string.default_value),
                     onClick = { onOpenSubPage(HyperGoSubPage.DOWNLOADS) }
                 )
                 HyperGoDivider()
                 HyperGoNavEntryItem(
                     icon = HyperGoSystemIcons.BrowserGlobe,
-                    title = "小米浏览器",
+                    title = stringResource(R.string.xiaomi_browser),
                     iconTint = cBrowser,
-                    trailingText = if (sys.browser.isAnyActive()) "已开" else "默认",
+                    trailingText = if (sys.browser.isAnyActive()) stringResource(R.string.state_on) else stringResource(R.string.default_value),
                     onClick = { onOpenSubPage(HyperGoSubPage.BROWSER) }
                 )
                 HyperGoDivider()
                 HyperGoNavEntryItem(
                     icon = HyperGoSystemIcons.ThemePalette,
-                    title = "主题壁纸",
+                    title = stringResource(R.string.themes),
                     iconTint = cTheme,
-                    trailingText = if (sys.themeManager.isAnyActive()) "已开" else "默认",
+                    trailingText = if (sys.themeManager.isAnyActive()) stringResource(R.string.state_on) else stringResource(R.string.default_value),
                     onClick = { onOpenSubPage(HyperGoSubPage.THEME_MANAGER) }
                 )
             }
@@ -603,48 +609,48 @@ fun ModulesScreen(
 
         // 5. 通信、隐私与安全 (5 entries)
         item(key = "group_comm_privacy_security") {
-            HyperGoSectionTitle("通信、隐私与安全")
+            HyperGoSectionTitle(stringResource(R.string.communication_privacy_and_security))
             HyperGoCard {
                 val telecomVoipActive = sys.telecom.isAnyActive() ||
                     sys.connectAudio.voipUnlockAllAppsRecording ||
                     sys.connectAudio.voipUnlockBtAndDistAudio
                 HyperGoNavEntryItem(
                     icon = HyperGoSystemIcons.PhoneCall,
-                    title = "通话与 VoIP 录音",
+                    title = stringResource(R.string.calls_and_voip_recording),
                     iconTint = cTelecom,
-                    trailingText = if (telecomVoipActive) "已开" else "默认",
+                    trailingText = if (telecomVoipActive) stringResource(R.string.state_on) else stringResource(R.string.default_value),
                     onClick = { onOpenSubPage(HyperGoSubPage.TELECOM) }
                 )
                 HyperGoDivider()
                 HyperGoNavEntryItem(
                     icon = HyperGoSystemIcons.MessageModem,
-                    title = "短信与通讯录",
+                    title = stringResource(R.string.messages_and_contacts),
                     iconTint = cCommModem,
-                    trailingText = if (sys.commModem.isMmsOrContactsActive()) "已开" else "默认",
+                    trailingText = if (sys.commModem.isMmsOrContactsActive()) stringResource(R.string.state_on) else stringResource(R.string.default_value),
                     onClick = { onOpenSubPage(HyperGoSubPage.COMM_MODEM) }
                 )
                 HyperGoDivider()
                 HyperGoNavEntryItem(
                     icon = HyperGoSystemIcons.SimModem,
-                    title = "基带与双卡网络",
+                    title = stringResource(R.string.modem_and_dual_sim),
                     iconTint = cModemNet,
-                    trailingText = if (sys.commModem.isPhoneActive()) "已开" else "默认",
+                    trailingText = if (sys.commModem.isPhoneActive()) stringResource(R.string.state_on) else stringResource(R.string.default_value),
                     onClick = { onOpenSubPage(HyperGoSubPage.MODEM_NETWORK) }
                 )
                 HyperGoDivider()
                 HyperGoNavEntryItem(
                     icon = HyperGoSystemIcons.AntiFraudShield,
-                    title = "云控反诈与遥测",
+                    title = stringResource(R.string.cloud_control_anti_fraud_and_telemetry),
                     iconTint = cAntiFraud,
-                    trailingText = if (sys.security.isAntiFraudActive()) "已开" else "默认",
+                    trailingText = if (sys.security.isAntiFraudActive()) stringResource(R.string.state_on) else stringResource(R.string.default_value),
                     onClick = { onOpenSubPage(HyperGoSubPage.ANTIFRAUD_TELEMETRY) }
                 )
                 HyperGoDivider()
                 HyperGoNavEntryItem(
                     icon = HyperGoSystemIcons.SecurityCenter,
-                    title = "手机管家增强",
+                    title = stringResource(R.string.page_security_app),
                     iconTint = cSecCenter,
-                    trailingText = if (sys.security.isSecurityCenterUiActive()) "已开" else "默认",
+                    trailingText = if (sys.security.isSecurityCenterUiActive()) stringResource(R.string.state_on) else stringResource(R.string.default_value),
                     onClick = { onOpenSubPage(HyperGoSubPage.SECURITY_CENTER_UI) }
                 )
             }
@@ -652,69 +658,69 @@ fun ModulesScreen(
 
         // 6. 系统框架与极客工具 (8 entries)
         item(key = "group_framework_geek") {
-            HyperGoSectionTitle("系统框架与极客工具")
+            HyperGoSectionTitle(stringResource(R.string.system_framework_and_power_tools))
             HyperGoCard {
                 HyperGoNavEntryItem(
                     icon = HyperGoSystemIcons.CorePatch,
-                    title = "核心破解与安装",
+                    title = stringResource(R.string.corepatch_and_app_installation),
                     iconTint = cCorePatch,
-                    trailingText = if (sys.framework.isCorePatchOrInstallActive()) "已开" else "默认",
+                    trailingText = if (sys.framework.isCorePatchOrInstallActive()) stringResource(R.string.state_on) else stringResource(R.string.default_value),
                     onClick = { onOpenSubPage(HyperGoSubPage.COREPATCH_INSTALL) }
                 )
                 HyperGoDivider()
                 HyperGoNavEntryItem(
                     icon = HyperGoSystemIcons.DisplaySecurity,
-                    title = "显示与安全限制",
+                    title = stringResource(R.string.display_and_security_limits),
                     iconTint = cDisplaySec,
-                    trailingText = if (sys.framework.isDisplayOrSecurityActive()) "已开" else "默认",
+                    trailingText = if (sys.framework.isDisplayOrSecurityActive()) stringResource(R.string.state_on) else stringResource(R.string.default_value),
                     onClick = { onOpenSubPage(HyperGoSubPage.DISPLAY_SECURITY) }
                 )
                 HyperGoDivider()
                 HyperGoNavEntryItem(
                     icon = HyperGoSystemIcons.ThermalPerf,
-                    title = "后台与温控优化",
+                    title = stringResource(R.string.background_and_thermal_tuning),
                     iconTint = cBgThermal,
-                    trailingText = if (sys.framework.isPerfOrBgActive()) "已开" else "默认",
+                    trailingText = if (sys.framework.isPerfOrBgActive()) stringResource(R.string.state_on) else stringResource(R.string.default_value),
                     onClick = { onOpenSubPage(HyperGoSubPage.BACKGROUND_THERMAL) }
                 )
                 HyperGoDivider()
                 HyperGoNavEntryItem(
                     icon = HyperGoSystemIcons.SettingsGear,
-                    title = "系统设置增强",
+                    title = stringResource(R.string.page_settings_app),
                     iconTint = cSettings,
-                    trailingText = if (sys.settingsStorage.isSettingsActive()) "已开" else "默认",
+                    trailingText = if (sys.settingsStorage.isSettingsActive()) stringResource(R.string.state_on) else stringResource(R.string.default_value),
                     onClick = { onOpenSubPage(HyperGoSubPage.SETTINGS_ENHANCE) }
                 )
                 HyperGoDivider()
                 HyperGoNavEntryItem(
                     icon = HyperGoSystemIcons.FileStorage,
-                    title = "文件与存储限制",
+                    title = stringResource(R.string.file_and_storage_limits),
                     iconTint = cStorage,
-                    trailingText = if (sys.settingsStorage.isStorageActive()) "已开" else "默认",
+                    trailingText = if (sys.settingsStorage.isStorageActive()) stringResource(R.string.state_on) else stringResource(R.string.default_value),
                     onClick = { onOpenSubPage(HyperGoSubPage.STORAGE_FILES) }
                 )
                 HyperGoDivider()
                 HyperGoNavEntryItem(
                     icon = HyperGoSystemIcons.ShareSearch,
-                    title = "分享与全局搜索",
+                    title = stringResource(R.string.page_share_search),
                     iconTint = cShareSearch,
-                    trailingText = if (sys.shareSearchNfc.isShareOrSearchActive()) "已开" else "默认",
+                    trailingText = if (sys.shareSearchNfc.isShareOrSearchActive()) stringResource(R.string.state_on) else stringResource(R.string.default_value),
                     onClick = { onOpenSubPage(HyperGoSubPage.SHARE_SEARCH) }
                 )
                 HyperGoDivider()
                 HyperGoNavEntryItem(
                     icon = HyperGoSystemIcons.NfcCard,
-                    title = "NFC 与漫游增强",
+                    title = stringResource(R.string.nfc_and_roaming),
                     iconTint = cNfcRoam,
-                    trailingText = if (sys.shareSearchNfc.isNfcOrSimActive()) "已开" else "默认",
+                    trailingText = if (sys.shareSearchNfc.isNfcOrSimActive()) stringResource(R.string.state_on) else stringResource(R.string.default_value),
                     onClick = { onOpenSubPage(HyperGoSubPage.NFC_ROAMING) }
                 )
                 HyperGoDivider()
                 HyperGoNavEntryItem(
                     icon = HyperGoSystemIcons.ToolboxIme,
-                    title = "系统组件与输入法",
+                    title = stringResource(R.string.page_system_tools),
                     iconTint = cUtilitiesIme,
-                    trailingText = if (sys.utilitiesIme.isAnyActive()) "已开" else "默认",
+                    trailingText = if (sys.utilitiesIme.isAnyActive()) stringResource(R.string.state_on) else stringResource(R.string.default_value),
                     onClick = { onOpenSubPage(HyperGoSubPage.UTILITIES_IME) }
                 )
             }
@@ -722,21 +728,21 @@ fun ModulesScreen(
 
         // 工程与诊断 (2 entries)
         item(key = "group_engineering") {
-            HyperGoSectionTitle("工程与诊断")
+            HyperGoSectionTitle(stringResource(R.string.engineering_and_diagnostics))
             HyperGoCard {
                 HyperGoNavEntryItem(
                     icon = HyperGoSystemIcons.ScopeReload,
-                    title = "作用域与热重载",
+                    title = stringResource(R.string.scopes_and_hot_reload),
                     iconTint = cScopeReload,
-                    trailingText = if (fw.isBound) "${readyScopeCount}/${totalScopes}" else "未绑定",
+                    trailingText = if (fw.isBound) "${readyScopeCount}/${totalScopes}" else stringResource(R.string.framework_unbound),
                     onClick = { onOpenSubPage(HyperGoSubPage.SCOPE_HOT_RELOAD) }
                 )
                 HyperGoDivider()
                 HyperGoNavEntryItem(
                     icon = HyperGoSystemIcons.DiagnosticsTerminal,
-                    title = "安全模式与日志诊断",
+                    title = stringResource(R.string.safe_mode_and_diagnostics),
                     iconTint = cDiagnostics,
-                    trailingText = if (sys.engineering.safeModeFuseEnabled) "已保护" else "关闭",
+                    trailingText = if (sys.engineering.safeModeFuseEnabled) stringResource(R.string.state_protected) else stringResource(R.string.state_off_closed),
                     onClick = { onOpenSubPage(HyperGoSubPage.DIAGNOSTICS_LOGS) }
                 )
             }

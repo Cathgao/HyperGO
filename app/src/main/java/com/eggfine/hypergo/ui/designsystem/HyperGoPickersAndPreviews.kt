@@ -1,5 +1,6 @@
 package com.eggfine.hypergo.ui.designsystem
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -42,6 +43,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text as M3Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -60,14 +62,21 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import com.eggfine.hypergo.R
+import com.eggfine.hypergo.data.AppLanguage
 import com.eggfine.hypergo.data.UiStyle
 import com.eggfine.hypergo.hook.core.BatteryVisualStyle
 import com.eggfine.hypergo.hook.core.NetworkSpeedStyle
@@ -96,14 +105,13 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.PressFeedbackType
 import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Locale
 import kotlin.math.roundToInt
 
-enum class EffectMode(val defaultLabel: String) {
-    LIVE("即时生效"),
-    RESTART_APP("重开生效"),
-    RESTART_SYSTEMUI("重启系统界面"),
-    REBOOT("重启生效")
+enum class EffectMode(@StringRes val defaultLabelRes: Int) {
+    LIVE(R.string.effect_live),
+    RESTART_APP(R.string.effect_restart_app),
+    RESTART_SYSTEMUI(R.string.restart_system_ui),
+    REBOOT(R.string.effect_reboot)
 }
 
 @Composable
@@ -113,9 +121,9 @@ fun HyperGoEffectBadge(
     modifier: Modifier = Modifier
 ) {
     val text = if (mode == EffectMode.RESTART_APP && !appName.isNullOrBlank()) {
-        "重开${appName}生效"
+        stringResource(R.string.effect_restart_named, appName)
     } else {
-        mode.defaultLabel
+        stringResource(mode.defaultLabelRes)
     }
     when (LocalUiStyle.current) {
         UiStyle.MIUIX -> {
@@ -185,7 +193,7 @@ fun HyperGoApplyScopeBanner(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         MiuixText(
-                            text = "已修改${targetLabel}配置",
+                            text = stringResource(R.string.changed_scope, targetLabel),
                             style = MiuixTheme.textStyles.headline1,
                             color = MiuixTheme.colorScheme.onSurface,
                             maxLines = 1,
@@ -194,7 +202,7 @@ fun HyperGoApplyScopeBanner(
                         )
                         Spacer(Modifier.width(10.dp))
                         MiuixTextButton(
-                            text = "立即重开生效",
+                            text = stringResource(R.string.restart_now),
                             onClick = onApplyClick,
                             minHeight = 34.dp,
                             minWidth = 0.dp,
@@ -211,7 +219,7 @@ fun HyperGoApplyScopeBanner(
                             ) {
                                 MiuixIcon(
                                     imageVector = MiuixIcons.Close,
-                                    contentDescription = "关闭",
+                                    contentDescription = stringResource(R.string.close),
                                     tint = MiuixTheme.colorScheme.onSurfaceVariantActions,
                                     modifier = Modifier.size(18.dp)
                                 )
@@ -237,7 +245,7 @@ fun HyperGoApplyScopeBanner(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         M3Text(
-                            text = "已修改${targetLabel}配置",
+                            text = stringResource(R.string.changed_scope, targetLabel),
                             style = MaterialTheme.typography.bodyMedium,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -245,11 +253,11 @@ fun HyperGoApplyScopeBanner(
                         )
                         Spacer(Modifier.width(8.dp))
                         M3Button(onClick = onApplyClick) {
-                            M3Text("立即重开生效")
+                            M3Text(stringResource(R.string.restart_now))
                         }
                         if (onDismissClick != null) {
                             M3IconButton(onClick = onDismissClick) {
-                                M3Icon(Icons.Rounded.Close, contentDescription = "关闭")
+                                M3Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.close))
                             }
                         }
                     }
@@ -333,11 +341,13 @@ fun HyperGoVisualStyleSelector(
                                 modifier = Modifier.height(26.dp),
                                 contentAlignment = Alignment.Center
                             ) {
-                                option.preview(
-                                    selected,
-                                    MiuixTheme.colorScheme.onSurface,
-                                    MiuixTheme.colorScheme.primary
-                                )
+                                StatusBarLayoutDirection {
+                                    option.preview(
+                                        selected,
+                                        MiuixTheme.colorScheme.onSurface,
+                                        MiuixTheme.colorScheme.primary
+                                    )
+                                }
                             }
                             Spacer(Modifier.height(6.dp))
                             MiuixText(
@@ -428,11 +438,13 @@ fun HyperGoVisualStyleSelector(
                                 modifier = Modifier.height(26.dp),
                                 contentAlignment = Alignment.Center
                             ) {
-                                option.preview(
-                                    selected,
-                                    MaterialTheme.colorScheme.onSurface,
-                                    MaterialTheme.colorScheme.primary
-                                )
+                                StatusBarLayoutDirection {
+                                    option.preview(
+                                        selected,
+                                        MaterialTheme.colorScheme.onSurface,
+                                        MaterialTheme.colorScheme.primary
+                                    )
+                                }
                             }
                             Spacer(Modifier.height(6.dp))
                             M3Text(
@@ -542,212 +554,230 @@ fun NetSpeedStyleMiniPreview(
 @Composable
 fun rememberSignalStyleOptions(
     config: StatusBarConfig = StatusBarConfig()
-): List<VisualStyleOption> = remember(config) {
-    listOf(
-        VisualStyleOption(SignalIconStyle.HYPEROS3.code, "HyperOS 3") { _, fg, _ ->
-            TrueSignalStyleIcon(
-                styleCode = SignalIconStyle.HYPEROS3.code,
-                color = fg,
-                stacked = true,
-                config = config
-            )
-        },
-        VisualStyleOption(SignalIconStyle.IOS26.code, "iOS 26") { _, fg, _ ->
-            TrueSignalStyleIcon(
-                styleCode = SignalIconStyle.IOS26.code,
-                color = fg,
-                stacked = true,
-                config = config
-            )
-        },
-        VisualStyleOption(SignalIconStyle.IOS27.code, "iOS 27") { _, fg, _ ->
-            TrueSignalStyleIcon(
-                styleCode = SignalIconStyle.IOS27.code,
-                color = fg,
-                stacked = true,
-                config = config
-            )
-        },
-        VisualStyleOption(SignalIconStyle.CUSTOM_SVG.code, "自定义 SVG") { _, fg, _ ->
-            TrueSignalStyleIcon(
-                styleCode = SignalIconStyle.CUSTOM_SVG.code,
-                color = fg,
-                stacked = true,
-                config = config
-            )
-        }
-    )
+): List<VisualStyleOption> {
+    val resources = LocalResources.current
+    return remember(config, resources) {
+        listOf(
+            VisualStyleOption(SignalIconStyle.HYPEROS3.code, "HyperOS 3") { _, fg, _ ->
+                TrueSignalStyleIcon(
+                    styleCode = SignalIconStyle.HYPEROS3.code,
+                    color = fg,
+                    stacked = true,
+                    config = config
+                )
+            },
+            VisualStyleOption(SignalIconStyle.IOS26.code, "iOS 26") { _, fg, _ ->
+                TrueSignalStyleIcon(
+                    styleCode = SignalIconStyle.IOS26.code,
+                    color = fg,
+                    stacked = true,
+                    config = config
+                )
+            },
+            VisualStyleOption(SignalIconStyle.IOS27.code, "iOS 27") { _, fg, _ ->
+                TrueSignalStyleIcon(
+                    styleCode = SignalIconStyle.IOS27.code,
+                    color = fg,
+                    stacked = true,
+                    config = config
+                )
+            },
+            VisualStyleOption(SignalIconStyle.CUSTOM_SVG.code, resources.getString(R.string.custom_svg)) { _, fg, _ ->
+                TrueSignalStyleIcon(
+                    styleCode = SignalIconStyle.CUSTOM_SVG.code,
+                    color = fg,
+                    stacked = true,
+                    config = config
+                )
+            }
+        )
+    }
 }
 
 @Composable
 fun rememberWifiStyleOptions(
     config: StatusBarConfig = StatusBarConfig()
-): List<VisualStyleOption> = remember(config) {
-    listOf(
-        VisualStyleOption(WifiIconStyle.DEFAULT.code, "系统默认") { _, fg, _ ->
-            TrueWifiStyleIcon(
-                styleCode = WifiIconStyle.DEFAULT.code,
-                color = fg,
-                config = config
-            )
-        },
-        VisualStyleOption(WifiIconStyle.HYPEROS2.code, "HyperOS 2") { _, fg, _ ->
-            TrueWifiStyleIcon(
-                styleCode = WifiIconStyle.HYPEROS2.code,
-                color = fg,
-                config = config
-            )
-        },
-        VisualStyleOption(WifiIconStyle.HYPEROS3.code, "HyperOS 3") { _, fg, _ ->
-            TrueWifiStyleIcon(
-                styleCode = WifiIconStyle.HYPEROS3.code,
-                color = fg,
-                config = config
-            )
-        },
-        VisualStyleOption(WifiIconStyle.IOS26.code, "iOS 26") { _, fg, _ ->
-            TrueWifiStyleIcon(
-                styleCode = WifiIconStyle.IOS26.code,
-                color = fg,
-                config = config
-            )
-        },
-        VisualStyleOption(WifiIconStyle.IOS27.code, "iOS 27") { _, fg, _ ->
-            TrueWifiStyleIcon(
-                styleCode = WifiIconStyle.IOS27.code,
-                color = fg,
-                config = config
-            )
-        },
-        VisualStyleOption(WifiIconStyle.CUSTOM_SVG.code, "自定义 SVG") { _, fg, _ ->
-            TrueWifiStyleIcon(
-                styleCode = WifiIconStyle.CUSTOM_SVG.code,
-                color = fg,
-                config = config
-            )
-        }
-    )
+): List<VisualStyleOption> {
+    val resources = LocalResources.current
+    return remember(config, resources) {
+        listOf(
+            VisualStyleOption(WifiIconStyle.DEFAULT.code, resources.getString(R.string.system_default)) { _, fg, _ ->
+                TrueWifiStyleIcon(
+                    styleCode = WifiIconStyle.DEFAULT.code,
+                    color = fg,
+                    config = config
+                )
+            },
+            VisualStyleOption(WifiIconStyle.HYPEROS2.code, "HyperOS 2") { _, fg, _ ->
+                TrueWifiStyleIcon(
+                    styleCode = WifiIconStyle.HYPEROS2.code,
+                    color = fg,
+                    config = config
+                )
+            },
+            VisualStyleOption(WifiIconStyle.HYPEROS3.code, "HyperOS 3") { _, fg, _ ->
+                TrueWifiStyleIcon(
+                    styleCode = WifiIconStyle.HYPEROS3.code,
+                    color = fg,
+                    config = config
+                )
+            },
+            VisualStyleOption(WifiIconStyle.IOS26.code, "iOS 26") { _, fg, _ ->
+                TrueWifiStyleIcon(
+                    styleCode = WifiIconStyle.IOS26.code,
+                    color = fg,
+                    config = config
+                )
+            },
+            VisualStyleOption(WifiIconStyle.IOS27.code, "iOS 27") { _, fg, _ ->
+                TrueWifiStyleIcon(
+                    styleCode = WifiIconStyle.IOS27.code,
+                    color = fg,
+                    config = config
+                )
+            },
+            VisualStyleOption(WifiIconStyle.CUSTOM_SVG.code, resources.getString(R.string.custom_svg)) { _, fg, _ ->
+                TrueWifiStyleIcon(
+                    styleCode = WifiIconStyle.CUSTOM_SVG.code,
+                    color = fg,
+                    config = config
+                )
+            }
+        )
+    }
 }
 
 @Composable
 fun rememberBatteryStyleOptions(
     config: StatusBarConfig = StatusBarConfig()
-): List<VisualStyleOption> = remember(config) {
-    listOf(
-        VisualStyleOption(BatteryVisualStyle.DEFAULT.code, "系统默认") { _, fg, _ ->
-            TrueBatteryStyleIcon(
-                styleCode = BatteryVisualStyle.DEFAULT.code,
-                color = fg,
-                config = config
-            )
-        },
-        VisualStyleOption(BatteryVisualStyle.ICON_ONLY.code, "仅图标") { _, fg, _ ->
-            TrueBatteryStyleIcon(
-                styleCode = BatteryVisualStyle.ICON_ONLY.code,
-                color = fg,
-                config = config
-            )
-        },
-        VisualStyleOption(BatteryVisualStyle.PERCENT_INSIDE.code, "内显百分比") { _, fg, _ ->
-            TrueBatteryStyleIcon(
-                styleCode = BatteryVisualStyle.PERCENT_INSIDE.code,
-                color = fg,
-                config = config
-            )
-        },
-        VisualStyleOption(BatteryVisualStyle.PERCENT_OUTSIDE.code, "外显百分比") { _, fg, _ ->
-            TrueBatteryStyleIcon(
-                styleCode = BatteryVisualStyle.PERCENT_OUTSIDE.code,
-                color = fg,
-                config = config
-            )
-        },
-        VisualStyleOption(BatteryVisualStyle.TEXT_ONLY.code, "纯数字") { _, fg, _ ->
-            TrueBatteryStyleIcon(
-                styleCode = BatteryVisualStyle.TEXT_ONLY.code,
-                color = fg,
-                config = config
-            )
-        },
-        VisualStyleOption(BatteryVisualStyle.TOP_LINE.code, "顶部细条") { _, fg, _ ->
-            TrueBatteryStyleIcon(
-                styleCode = BatteryVisualStyle.TOP_LINE.code,
-                color = fg,
-                config = config
-            )
-        },
-        VisualStyleOption(BatteryVisualStyle.HIDDEN.code, "隐藏电池") { _, fg, _ ->
-            TrueBatteryStyleIcon(
-                styleCode = BatteryVisualStyle.HIDDEN.code,
-                color = fg,
-                config = config
-            )
-        }
-    )
+): List<VisualStyleOption> {
+    val resources = LocalResources.current
+    return remember(config, resources) {
+        listOf(
+            VisualStyleOption(BatteryVisualStyle.DEFAULT.code, resources.getString(R.string.system_default)) { _, fg, _ ->
+                TrueBatteryStyleIcon(
+                    styleCode = BatteryVisualStyle.DEFAULT.code,
+                    color = fg,
+                    config = config
+                )
+            },
+            VisualStyleOption(BatteryVisualStyle.ICON_ONLY.code, resources.getString(R.string.battery_style_icon_only)) { _, fg, _ ->
+                TrueBatteryStyleIcon(
+                    styleCode = BatteryVisualStyle.ICON_ONLY.code,
+                    color = fg,
+                    config = config
+                )
+            },
+            VisualStyleOption(BatteryVisualStyle.PERCENT_INSIDE.code, resources.getString(R.string.battery_style_percent_inside)) { _, fg, _ ->
+                TrueBatteryStyleIcon(
+                    styleCode = BatteryVisualStyle.PERCENT_INSIDE.code,
+                    color = fg,
+                    config = config
+                )
+            },
+            VisualStyleOption(BatteryVisualStyle.PERCENT_OUTSIDE.code, resources.getString(R.string.battery_style_percent_outside)) { _, fg, _ ->
+                TrueBatteryStyleIcon(
+                    styleCode = BatteryVisualStyle.PERCENT_OUTSIDE.code,
+                    color = fg,
+                    config = config
+                )
+            },
+            VisualStyleOption(BatteryVisualStyle.TEXT_ONLY.code, resources.getString(R.string.battery_style_number_only)) { _, fg, _ ->
+                TrueBatteryStyleIcon(
+                    styleCode = BatteryVisualStyle.TEXT_ONLY.code,
+                    color = fg,
+                    config = config
+                )
+            },
+            VisualStyleOption(BatteryVisualStyle.TOP_LINE.code, resources.getString(R.string.battery_style_top_line)) { _, fg, _ ->
+                TrueBatteryStyleIcon(
+                    styleCode = BatteryVisualStyle.TOP_LINE.code,
+                    color = fg,
+                    config = config
+                )
+            },
+            VisualStyleOption(BatteryVisualStyle.HIDDEN.code, resources.getString(R.string.battery_style_hidden)) { _, fg, _ ->
+                TrueBatteryStyleIcon(
+                    styleCode = BatteryVisualStyle.HIDDEN.code,
+                    color = fg,
+                    config = config
+                )
+            }
+        )
+    }
 }
 
 @Composable
 fun rememberNetSpeedStyleOptions(
     config: StatusBarConfig = StatusBarConfig()
-): List<VisualStyleOption> = remember(config) {
-    listOf(
-        VisualStyleOption(NetworkSpeedStyle.DEFAULT.code, "系统默认") { _, fg, _ ->
-            TrueNetSpeedStylePreview(
-                styleCode = NetworkSpeedStyle.DEFAULT.code,
-                color = fg,
-                config = config,
-                useLiveTraffic = false
-            )
-        },
-        VisualStyleOption(NetworkSpeedStyle.SINGLE_LINE.code, "单排简洁") { _, fg, _ ->
-            TrueNetSpeedStylePreview(
-                styleCode = NetworkSpeedStyle.SINGLE_LINE.code,
-                color = fg,
-                config = config,
-                useLiveTraffic = false
-            )
-        },
-        VisualStyleOption(NetworkSpeedStyle.DUAL_ROW.code, "双排堆叠") { _, fg, _ ->
-            TrueNetSpeedStylePreview(
-                styleCode = NetworkSpeedStyle.DUAL_ROW.code,
-                color = fg,
-                config = config,
-                useLiveTraffic = false
-            )
-        },
-        VisualStyleOption(NetworkSpeedStyle.SEPARATED.code, "上下行分离") { _, fg, _ ->
-            TrueNetSpeedStylePreview(
-                styleCode = NetworkSpeedStyle.SEPARATED.code,
-                color = fg,
-                config = config,
-                useLiveTraffic = false
-            )
-        },
-        VisualStyleOption(NetworkSpeedStyle.ARROW.code, "箭头指示") { _, fg, _ ->
-            TrueNetSpeedStylePreview(
-                styleCode = NetworkSpeedStyle.ARROW.code,
-                color = fg,
-                config = config,
-                useLiveTraffic = false
-            )
-        },
-        VisualStyleOption(NetworkSpeedStyle.FILLED_TRIANGLE.code, "实心三角") { _, fg, _ ->
-            TrueNetSpeedStylePreview(
-                styleCode = NetworkSpeedStyle.FILLED_TRIANGLE.code,
-                color = fg,
-                config = config,
-                useLiveTraffic = false
-            )
-        },
-        VisualStyleOption(NetworkSpeedStyle.OUTLINE_TRIANGLE.code, "空心三角") { _, fg, _ ->
-            TrueNetSpeedStylePreview(
-                styleCode = NetworkSpeedStyle.OUTLINE_TRIANGLE.code,
-                color = fg,
-                config = config,
-                useLiveTraffic = false
-            )
-        }
-    )
+): List<VisualStyleOption> {
+    val resources = LocalResources.current
+    return remember(config, resources) {
+        listOf(
+            VisualStyleOption(NetworkSpeedStyle.DEFAULT.code, resources.getString(R.string.system_default)) { _, fg, _ ->
+                TrueNetSpeedStylePreview(
+                    styleCode = NetworkSpeedStyle.DEFAULT.code,
+                    color = fg,
+                    config = config,
+                    useLiveTraffic = false
+                )
+            },
+            VisualStyleOption(NetworkSpeedStyle.SINGLE_LINE.code, resources.getString(R.string.speed_style_single_line)) { _, fg, _ ->
+                TrueNetSpeedStylePreview(
+                    styleCode = NetworkSpeedStyle.SINGLE_LINE.code,
+                    color = fg,
+                    config = config,
+                    useLiveTraffic = false
+                )
+            },
+            VisualStyleOption(NetworkSpeedStyle.DUAL_ROW.code, resources.getString(R.string.speed_style_two_lines)) { _, fg, _ ->
+                TrueNetSpeedStylePreview(
+                    styleCode = NetworkSpeedStyle.DUAL_ROW.code,
+                    color = fg,
+                    config = config,
+                    useLiveTraffic = false
+                )
+            },
+            VisualStyleOption(NetworkSpeedStyle.SEPARATED.code, resources.getString(R.string.speed_style_split)) { _, fg, _ ->
+                TrueNetSpeedStylePreview(
+                    styleCode = NetworkSpeedStyle.SEPARATED.code,
+                    color = fg,
+                    config = config,
+                    useLiveTraffic = false
+                )
+            },
+            VisualStyleOption(NetworkSpeedStyle.ARROW.code, resources.getString(R.string.speed_style_arrows)) { _, fg, _ ->
+                TrueNetSpeedStylePreview(
+                    styleCode = NetworkSpeedStyle.ARROW.code,
+                    color = fg,
+                    config = config,
+                    useLiveTraffic = false
+                )
+            },
+            VisualStyleOption(NetworkSpeedStyle.FILLED_TRIANGLE.code, resources.getString(R.string.speed_style_filled_triangles)) { _, fg, _ ->
+                TrueNetSpeedStylePreview(
+                    styleCode = NetworkSpeedStyle.FILLED_TRIANGLE.code,
+                    color = fg,
+                    config = config,
+                    useLiveTraffic = false
+                )
+            },
+            VisualStyleOption(NetworkSpeedStyle.OUTLINE_TRIANGLE.code, resources.getString(R.string.speed_style_outlined_triangles)) { _, fg, _ ->
+                TrueNetSpeedStylePreview(
+                    styleCode = NetworkSpeedStyle.OUTLINE_TRIANGLE.code,
+                    color = fg,
+                    config = config,
+                    useLiveTraffic = false
+                )
+            }
+        )
+    }
+}
+
+/** Previews show a left-to-right status bar, which the "left" and "right" options refer to. */
+@Composable
+internal fun StatusBarLayoutDirection(content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr, content = content)
 }
 
 @Composable
@@ -767,7 +797,7 @@ fun HyperGoStatusBarLivePreview(
 
 private data class ClockTokenSpec(
     val token: String,
-    val label: String,
+    @StringRes val labelRes: Int,
     val replaceWholeWhenBlank: Boolean = false
 )
 
@@ -789,20 +819,22 @@ fun HyperGoClockTokenChips(
     }
 
     val effectivePat = currentPattern.ifBlank { "HH:mm:ss" }
-    val previewResult = remember(effectivePat, nowMillis) {
+    val context = LocalContext.current
+    val clockLocale = remember(context) { AppLanguage.systemLocale(context) }
+    val previewResult = remember(effectivePat, nowMillis, clockLocale) {
         runCatching {
-            SimpleDateFormat(effectivePat.replace("\\n", "\n"), Locale.getDefault())
+            SimpleDateFormat(effectivePat.replace("\\n", "\n"), clockLocale)
                 .format(Date(nowMillis))
         }
     }
 
     val tokens = remember {
         listOf(
-            ClockTokenSpec("HH:mm:ss", "HH:mm:ss 显秒", replaceWholeWhenBlank = true),
-            ClockTokenSpec("EEE", "EEE 星期"),
-            ClockTokenSpec("MM-dd", "MM-dd 日期"),
-            ClockTokenSpec("a", "a 上下午"),
-            ClockTokenSpec("\\n", "\\n 双行")
+            ClockTokenSpec("HH:mm:ss", R.string.clock_token_seconds, replaceWholeWhenBlank = true),
+            ClockTokenSpec("EEE", R.string.clock_token_weekday),
+            ClockTokenSpec("MM-dd", R.string.clock_token_date),
+            ClockTokenSpec("a", R.string.clock_token_ampm),
+            ClockTokenSpec("\\n", R.string.clock_token_newline)
         )
     }
 
@@ -845,13 +877,13 @@ fun HyperGoClockTokenChips(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             MiuixText(
-                                text = "格式串实时输出",
+                                text = stringResource(R.string.live_pattern_output),
                                 fontSize = MiuixTheme.textStyles.footnote1.fontSize,
                                 color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                             )
                             Spacer(Modifier.height(2.dp))
                             MiuixText(
-                                text = currentPattern.ifBlank { "HH:mm:ss（默认）" },
+                                text = currentPattern.ifBlank { stringResource(R.string.pattern_default_hms) },
                                 fontFamily = FontFamily.Monospace,
                                 fontSize = MiuixTheme.textStyles.footnote1.fontSize,
                                 color = MiuixTheme.colorScheme.onSurfaceVariantSummary
@@ -869,7 +901,7 @@ fun HyperGoClockTokenChips(
                             },
                             onFailure = {
                                 MiuixText(
-                                    text = "语法无效",
+                                    text = stringResource(R.string.invalid_pattern),
                                     fontSize = MiuixTheme.textStyles.footnote1.fontSize,
                                     color = MiuixTheme.colorScheme.error
                                 )
@@ -888,7 +920,7 @@ fun HyperGoClockTokenChips(
                     tokens.forEach { spec ->
                         val isPresent = currentPattern.contains(spec.token)
                         MiuixTextButton(
-                            text = spec.label,
+                            text = stringResource(spec.labelRes),
                             onClick = { applyToken(spec) },
                             cornerRadius = 10.dp,
                             minHeight = 32.dp,
@@ -904,7 +936,7 @@ fun HyperGoClockTokenChips(
                     }
                     if (currentPattern.isNotEmpty()) {
                         MiuixTextButton(
-                            text = "清空",
+                            text = stringResource(R.string.clear),
                             onClick = {
                                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                 onPatternChange("")
@@ -940,7 +972,7 @@ fun HyperGoClockTokenChips(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         M3Text(
-                            text = currentPattern.ifBlank { "HH:mm:ss（默认）" },
+                            text = currentPattern.ifBlank { stringResource(R.string.pattern_default_hms) },
                             fontFamily = FontFamily.Monospace,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -954,7 +986,7 @@ fun HyperGoClockTokenChips(
                             },
                             onFailure = {
                                 M3Text(
-                                    text = "语法无效",
+                                    text = stringResource(R.string.invalid_pattern),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.error
                                 )
@@ -972,14 +1004,14 @@ fun HyperGoClockTokenChips(
                         FilterChip(
                             selected = currentPattern.contains(spec.token),
                             onClick = { applyToken(spec) },
-                            label = { M3Text(spec.label) }
+                            label = { M3Text(stringResource(spec.labelRes)) }
                         )
                     }
                     if (currentPattern.isNotEmpty()) {
                         FilterChip(
                             selected = false,
                             onClick = { onPatternChange("") },
-                            label = { M3Text("清空") }
+                            label = { M3Text(stringResource(R.string.clear)) }
                         )
                     }
                 }
@@ -1116,7 +1148,7 @@ fun HyperGoDraggableReorderList(
                             ) {
                                 MiuixIcon(
                                     imageVector = MiuixIcons.Sort,
-                                    contentDescription = "按住拖动排序",
+                                    contentDescription = stringResource(R.string.hold_and_drag_reorder),
                                     tint = if (isDraggingThis) {
                                         MiuixTheme.colorScheme.primary
                                     } else {
@@ -1158,7 +1190,7 @@ fun HyperGoDraggableReorderList(
                             ) {
                                 MiuixIcon(
                                     imageVector = MiuixIcons.ExpandLess,
-                                    contentDescription = "上移",
+                                    contentDescription = stringResource(R.string.move_up),
                                     tint = if (index > 0) {
                                         MiuixTheme.colorScheme.onSurface
                                     } else {
@@ -1181,7 +1213,7 @@ fun HyperGoDraggableReorderList(
                             ) {
                                 MiuixIcon(
                                     imageVector = MiuixIcons.ExpandMore,
-                                    contentDescription = "下移",
+                                    contentDescription = stringResource(R.string.move_down),
                                     tint = if (index < items.lastIndex) {
                                         MiuixTheme.colorScheme.onSurface
                                     } else {
@@ -1222,13 +1254,13 @@ fun HyperGoDraggableReorderList(
                                 onClick = { if (index > 0) onMove(index, index - 1) },
                                 enabled = index > 0
                             ) {
-                                M3Icon(Icons.Rounded.ArrowUpward, contentDescription = "上移")
+                                M3Icon(Icons.Rounded.ArrowUpward, contentDescription = stringResource(R.string.move_up))
                             }
                             M3IconButton(
                                 onClick = { if (index < items.lastIndex) onMove(index, index + 1) },
                                 enabled = index < items.lastIndex
                             ) {
-                                M3Icon(Icons.Rounded.ArrowDownward, contentDescription = "下移")
+                                M3Icon(Icons.Rounded.ArrowDownward, contentDescription = stringResource(R.string.move_down))
                             }
                         }
                     }

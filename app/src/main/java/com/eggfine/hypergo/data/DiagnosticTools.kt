@@ -6,6 +6,8 @@ import android.content.pm.PackageManager
 import android.os.Build
 import com.eggfine.hypergo.BuildConfig
 import com.eggfine.hypergo.FrameworkStatus
+import com.eggfine.hypergo.HyperGoApp
+import com.eggfine.hypergo.R
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import com.eggfine.hypergo.hook.core.SafeModeFuse
 import kotlinx.coroutines.Dispatchers
@@ -106,9 +108,9 @@ object DiagnosticTools {
                 line.contains("circuit_breaker")
         }
         val emptyHint = if (!usedRoot && rootResult.exitCode == EXIT_SU_UNAVAILABLE) {
-            "暂无本进程日志（若需读取跨进程 LSPosed 模块日志，请在 Magisk / KernelSU / SukiSU / APatch 中授予 HyperGO 超级用户权限）"
+            HyperGoApp.str(R.string.log_empty_no_root)
         } else {
-            "暂无 HyperGO 运行日志（请确认已启用模块或开启调试日志）"
+            HyperGoApp.str(R.string.log_empty)
         }
         DiagnosticLogSnapshot(
             moduleLogs = raw.takeIf { hasMeaningfulLogLines(it) } ?: emptyHint,
@@ -181,10 +183,11 @@ object DiagnosticTools {
             }
             lastError = res.output
         }
-        val detail = lastError?.takeIf { it.isNotBlank() }?.let { "（$it）" }.orEmpty()
+        val hint = HyperGoApp.str(R.string.su_unavailable)
+        val detail = lastError?.takeIf { it.isNotBlank() }
         return ShellCommandOutput(
             EXIT_SU_UNAVAILABLE,
-            "无法调用 su，请在 Magisk / KernelSU / SukiSU / APatch 中授予 HyperGO Root 权限$detail"
+            if (detail != null) HyperGoApp.str(R.string.text_with_detail, hint, detail) else hint
         )
     }
 
@@ -228,7 +231,7 @@ object DiagnosticTools {
                 runCatching { proc.destroyForcibly() }
                 runCatching { proc.inputStream.close() }
                 runCatching { readerThread.join(300) }
-                ShellCommandOutput(EXIT_TIMEOUT, "命令执行超时（>${timeoutSec}s）")
+                ShellCommandOutput(EXIT_TIMEOUT, HyperGoApp.str(R.string.command_timed_out, timeoutSec))
             } else {
                 runCatching { readerThread.join(800) }
                 runCatching { proc.inputStream.close() }
@@ -237,7 +240,7 @@ object DiagnosticTools {
         } catch (t: Throwable) {
             runCatching { proc.destroyForcibly() }
             runCatching { proc.inputStream.close() }
-            ShellCommandOutput(EXIT_TIMEOUT, t.message ?: "命令执行异常")
+            ShellCommandOutput(EXIT_TIMEOUT, t.message ?: HyperGoApp.str(R.string.command_failed))
         }
     }
 }

@@ -2,20 +2,22 @@ package com.eggfine.hypergo.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.annotation.StringRes
 import com.eggfine.hypergo.HyperGoApp
+import com.eggfine.hypergo.R
 import com.eggfine.hypergo.hook.core.PrefKeys
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
 
-enum class UiStyle(val label: String, val description: String) {
-    MIUIX("Miuix（澎湃风格）", "HyperOS 视觉语言与组件交互"),
-    NATIVE("原生 Material 3", "Android 原生 Material You 动态配色")
+enum class UiStyle(@StringRes val labelRes: Int, @StringRes val descriptionRes: Int) {
+    MIUIX(R.string.miuix_hyperos_style, R.string.hyperos_visual_language_and_interactions),
+    NATIVE(R.string.native_material_3, R.string.androids_material_you_dynamic_colors)
 }
 
-enum class ThemeMode(val label: String) {
-    SYSTEM("跟随系统"),
-    LIGHT("浅色模式"),
-    DARK("深色模式")
+enum class ThemeMode(@StringRes val labelRes: Int) {
+    SYSTEM(R.string.follow_system),
+    LIGHT(R.string.light),
+    DARK(R.string.dark)
 }
 
 class HyperGoPreferences(context: Context) {

@@ -52,10 +52,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.eggfine.hypergo.BuildConfig
+import com.eggfine.hypergo.HyperGoApp
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.UiStyle
 import com.eggfine.hypergo.hook.core.SystemModuleCatalog
@@ -203,8 +205,8 @@ fun AboutScreen(
                         )
                     ) {
                         BasicComponent(
-                            title = "不受支持的系统版本",
-                            summary = "HyperGO 专为 HyperOS 4 原生适配，当前检测版本为 ${device.osVersion}，部分功能可能无法生效或产生异常。"
+                            title = stringResource(R.string.unsupported_system_version),
+                            summary = stringResource(R.string.unsupported_system_version_summary, device.osVersion)
                         )
                     }
                     Spacer(Modifier.height(12.dp))
@@ -218,7 +220,7 @@ fun AboutScreen(
                         .padding(horizontal = 12.dp)
                 ) {
                     BasicComponent(
-                        title = "设备名称",
+                        title = stringResource(R.string.device_name),
                         endActions = {
                             MiuixText(
                                 text = device.displayName,
@@ -228,7 +230,7 @@ fun AboutScreen(
                         }
                     )
                     BasicComponent(
-                        title = "设备型号",
+                        title = stringResource(R.string.device_model),
                         endActions = {
                             MiuixText(
                                 text = device.marketModel,
@@ -238,7 +240,7 @@ fun AboutScreen(
                         }
                     )
                     BasicComponent(
-                        title = "Android 版本",
+                        title = stringResource(R.string.android_version),
                         endActions = {
                             MiuixText(
                                 text = device.androidVersion,
@@ -248,7 +250,7 @@ fun AboutScreen(
                         }
                     )
                     BasicComponent(
-                        title = "OS 版本",
+                        title = stringResource(R.string.os_version),
                         endActions = {
                             MiuixText(
                                 text = device.osVersion,
@@ -268,8 +270,8 @@ fun AboutScreen(
                         .padding(horizontal = 12.dp)
                 ) {
                     ArrowPreference(
-                        title = "QQ 交流群",
-                        summary = "点击加入官方交流群",
+                        title = stringResource(R.string.qq_group),
+                        summary = stringResource(R.string.qq_group_summary),
                         endActions = {
                             MiuixText(
                                 text = "979604922",
@@ -291,7 +293,7 @@ fun AboutScreen(
                             if (!opened) {
                                 val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                                 cm?.setPrimaryClip(ClipData.newPlainText("qq_group", qqGroupNumber))
-                                val msg = "已复制 QQ 群号：$qqGroupNumber"
+                                val msg = HyperGoApp.str(R.string.qq_group_number_copied, qqGroupNumber)
                                 if (uiStyle == UiStyle.MIUIX) {
                                     showFeedback(msg)
                                 } else {
@@ -301,11 +303,11 @@ fun AboutScreen(
                         }
                     )
                     ArrowPreference(
-                        title = "赞助支持",
-                        summary = "感谢支持 HyperGO 持续适配与维护",
+                        title = stringResource(R.string.support_hypergo),
+                        summary = stringResource(R.string.support_hypergo_summary),
                         endActions = {
                             MiuixText(
-                                text = "微信 / 支付宝",
+                                text = stringResource(R.string.wechat_alipay),
                                 fontSize = MiuixTheme.textStyles.body2.fontSize,
                                 color = MiuixTheme.colorScheme.onSurfaceVariantActions
                             )
@@ -320,12 +322,12 @@ fun AboutScreen(
                 val frameworkText = if (fw.isBound) {
                     "${fw.frameworkName.ifBlank { "LSPosed" }} API ${fw.apiVersion}"
                 } else {
-                    "未激活"
+                    stringResource(R.string.not_active)
                 }
                 val scopeText = if (fw.isBound) {
                     "${fw.scopes.size} / ${SystemModuleCatalog.declaredScopes.size}"
                 } else {
-                    "共声明 ${SystemModuleCatalog.declaredScopes.size} 项"
+                    stringResource(R.string.scopes_declared, SystemModuleCatalog.declaredScopes.size)
                 }
 
                 Card(
@@ -334,8 +336,8 @@ fun AboutScreen(
                         .padding(horizontal = 12.dp)
                 ) {
                     ArrowPreference(
-                        title = "框架状态",
-                        summary = if (fw.isBound) "点击刷新框架连接状态" else "模块未激活，点击刷新状态",
+                        title = stringResource(R.string.framework_status),
+                        summary = if (fw.isBound) stringResource(R.string.tap_refresh_framework_connection) else stringResource(R.string.module_isnt_active_tap_refresh),
                         endActions = {
                             MiuixText(
                                 text = frameworkText,
@@ -346,7 +348,7 @@ fun AboutScreen(
                         onClick = onRefreshFramework
                     )
                     BasicComponent(
-                        title = "生效作用域",
+                        title = stringResource(R.string.active_scopes),
                         endActions = {
                             MiuixText(
                                 text = scopeText,
@@ -356,7 +358,7 @@ fun AboutScreen(
                         }
                     )
                     BasicComponent(
-                        title = "模块包名",
+                        title = stringResource(R.string.module_package),
                         endActions = {
                             MiuixText(
                                 text = BuildConfig.APPLICATION_ID,
@@ -367,7 +369,7 @@ fun AboutScreen(
                     )
                     if (device.hardwareCode.isNotBlank()) {
                         BasicComponent(
-                            title = "硬件代号",
+                            title = stringResource(R.string.hardware_codename),
                             endActions = {
                                 MiuixText(
                                     text = device.hardwareCode,
@@ -405,15 +407,15 @@ private fun SponsorSupportSheet(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val channelTabs = remember { listOf("微信支付", "支付宝") }
+    val channelTabs = listOf(stringResource(R.string.wechat_pay), stringResource(R.string.alipay))
     var selectedChannel by remember { mutableIntStateOf(0) }
     var isSaving by remember { mutableStateOf(false) }
     var savedStatusText by remember { mutableStateOf<String?>(null) }
 
     val isWeChat = selectedChannel == 0
     val qrResId = if (isWeChat) R.drawable.qr_sponsor_wechat else R.drawable.qr_sponsor_alipay
-    val channelLabel = if (isWeChat) "微信支付收款码" else "支付宝收款码"
-    val openAppLabel = if (isWeChat) "打开微信" else "打开支付宝"
+    val channelLabel = if (isWeChat) stringResource(R.string.wechat_pay_qr_code) else stringResource(R.string.alipay_qr_code)
+    val openAppLabel = if (isWeChat) stringResource(R.string.open_wechat) else stringResource(R.string.open_alipay)
 
     val handleSaveQr: () -> Unit = {
         if (!isSaving) {
@@ -430,9 +432,9 @@ private fun SponsorSupportSheet(
                 }
                 isSaving = false
                 val msg = when {
-                    ok && targetWeChat -> "已保存微信收款码到相册"
-                    ok -> "已保存支付宝收款码到相册"
-                    else -> "保存收款码失败，请重试"
+                    ok && targetWeChat -> HyperGoApp.str(R.string.wechat_pay_qr_code_saved)
+                    ok -> HyperGoApp.str(R.string.alipay_qr_code_saved_your_gallery)
+                    else -> HyperGoApp.str(R.string.couldnt_save_qr_code_try_again)
                 }
                 savedStatusText = if (ok) msg else null
                 onShowFeedback(msg)
@@ -443,7 +445,9 @@ private fun SponsorSupportSheet(
     val handleOpenApp: () -> Unit = {
         val opened = launchSponsorPaymentApp(context, isWeChat = isWeChat)
         if (!opened) {
-            onShowFeedback(if (isWeChat) "未检测到已安装的微信客户端" else "未检测到已安装的支付宝客户端")
+            onShowFeedback(
+                HyperGoApp.str(if (isWeChat) R.string.wechat_isnt_installed else R.string.alipay_isnt_installed)
+            )
         }
     }
 
@@ -451,7 +455,7 @@ private fun SponsorSupportSheet(
         UiStyle.MIUIX -> {
             OverlayBottomSheet(
                 show = show,
-                title = "赞助支持",
+                title = stringResource(R.string.support_hypergo),
                 endAction = {
                     MiuixIconButton(
                         onClick = onDismiss,
@@ -462,7 +466,7 @@ private fun SponsorSupportSheet(
                     ) {
                         MiuixIcon(
                             imageVector = MiuixIcons.Close,
-                            contentDescription = "关闭",
+                            contentDescription = stringResource(R.string.close),
                             tint = MiuixTheme.colorScheme.onSurfaceVariantActions,
                             modifier = Modifier.size(16.dp)
                         )
@@ -539,7 +543,7 @@ private fun SponsorSupportSheet(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         TextButton(
-                            text = "保存收款码到相册",
+                            text = stringResource(R.string.save_qr_code_gallery),
                             enabled = !isSaving,
                             onClick = handleSaveQr,
                             colors = ButtonDefaults.textButtonColorsPrimary(),
@@ -565,7 +569,7 @@ private fun SponsorSupportSheet(
                     savedStatusText = null
                     onDismiss()
                 },
-                title = { M3Text(text = "赞助支持") },
+                title = { M3Text(text = stringResource(R.string.support_hypergo)) },
                 text = {
                     Column(
                         modifier = Modifier.fillMaxWidth(),
@@ -623,7 +627,7 @@ private fun SponsorSupportSheet(
                                 modifier = Modifier.weight(1.25f),
                                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp)
                             ) {
-                                M3Text(text = "保存收款码到相册")
+                                M3Text(text = stringResource(R.string.save_qr_code_gallery))
                             }
                             M3FilledTonalButton(
                                 onClick = handleOpenApp,
@@ -642,7 +646,7 @@ private fun SponsorSupportSheet(
                             onDismiss()
                         }
                     ) {
-                        M3Text(text = "关闭")
+                        M3Text(text = stringResource(R.string.close))
                     }
                 }
             )

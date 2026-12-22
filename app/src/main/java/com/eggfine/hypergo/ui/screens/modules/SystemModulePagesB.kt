@@ -47,6 +47,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -54,6 +55,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import com.eggfine.hypergo.HyperGoApp
+import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.UiStyle
 import com.eggfine.hypergo.hook.core.FrameworkCoreConfig
 import com.eggfine.hypergo.hook.core.GestureNavConfig
@@ -103,39 +106,39 @@ fun CorePatchAndInstallPage(
         )
     ) {
         item {
-            HyperGoSectionTitle("核心破解（CorePatch）")
+            HyperGoSectionTitle(stringResource(R.string.section_corepatch))
             HyperGoCard {
                 HyperGoSwitchItem(
-                    title = "禁用 APK 签名摘要验证",
-                    summary = "允许安装修改包或未重新签名安装包（首次开启建议重启系统）",
+                    title = stringResource(R.string.disable_apk_digest_verification),
+                    summary = stringResource(R.string.disable_apk_digest_verification_summary),
                     checked = config.corePatchDisableDigestVerify,
                     onCheckedChange = { v -> onUpdate { it.copy(corePatchDisableDigestVerify = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "允许降级覆盖安装",
-                    summary = "直接覆盖安装旧版本应用并完整保留本地数据",
+                    title = stringResource(R.string.allow_downgrade_installs),
+                    summary = stringResource(R.string.allow_downgrade_installs_summary),
                     checked = config.corePatchAllowDowngrade,
                     onCheckedChange = { v -> onUpdate { it.copy(corePatchAllowDowngrade = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "允许不同签名覆盖安装",
-                    summary = "跳过新旧安装包签名一致性校验直接覆盖升级",
+                    title = stringResource(R.string.allow_installs_with_different_signature),
+                    summary = stringResource(R.string.allow_installs_with_different_signature_summary),
                     checked = config.corePatchAllowMismatchedSign,
                     onCheckedChange = { v -> onUpdate { it.copy(corePatchAllowMismatchedSign = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "绕过权限与共享签名校验",
-                    summary = "放行自定义权限与 sharedUserId 签名核验",
+                    title = stringResource(R.string.bypass_permission_and_shared_signature_checks),
+                    summary = stringResource(R.string.bypass_permission_and_shared_signature_checks_summary),
                     checked = config.corePatchBypassPermissionSign,
                     onCheckedChange = { v -> onUpdate { it.copy(corePatchBypassPermissionSign = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "解除低 Target SDK 安装限制",
-                    summary = "允许在 Android 17 系统上正常安装旧版历史应用",
+                    title = stringResource(R.string.remove_low_target_sdk_limit),
+                    summary = stringResource(R.string.remove_low_target_sdk_limit_summary),
                     checked = config.corePatchBypassMinSdk,
                     onCheckedChange = { v -> onUpdate { it.copy(corePatchBypassMinSdk = v) } }
                 )
@@ -144,32 +147,32 @@ fun CorePatchAndInstallPage(
         }
 
         item {
-            HyperGoSectionTitle("应用安装与默认链接放行")
+            HyperGoSectionTitle(stringResource(R.string.app_installs_and_default_links))
             HyperGoCard {
                 HyperGoSwitchItem(
-                    title = "替换为 Android 原生安装器",
-                    summary = "优先调用系统原生包安装程序（修改后重启系统生效）",
+                    title = stringResource(R.string.use_native_android_installer),
+                    summary = stringResource(R.string.use_native_android_installer_summary),
                     checked = config.useNativePackageInstaller,
                     onCheckedChange = { v -> onUpdate { it.copy(useNativePackageInstaller = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "允许卸载或清除受保护系统应用",
-                    summary = "放开预装受保护应用的卸载与清除数据按钮限制",
+                    title = stringResource(R.string.allow_uninstalling_or_clearing_protected_system),
+                    summary = stringResource(R.string.allow_uninstalling_or_clearing_protected_system_summary),
                     checked = config.allowUninstallProtectedApps,
                     onCheckedChange = { v -> onUpdate { it.copy(allowUninstallProtectedApps = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "绕过 ADB 与 Shell 安装校验",
-                    summary = "命令行 adb install 免确认直接极速装包",
+                    title = stringResource(R.string.bypass_adb_and_shell_install_checks),
+                    summary = stringResource(R.string.bypass_adb_and_shell_install_checks_summary),
                     checked = config.bypassShellInstallCheck,
                     onCheckedChange = { v -> onUpdate { it.copy(bypassShellInstallCheck = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "禁用应用链接域名强制验证",
-                    summary = "解除链接强绑官方客户端限制，自由选择浏览器或三方客户端",
+                    title = stringResource(R.string.disable_forced_app_link_domain_verification),
+                    summary = stringResource(R.string.disable_forced_app_link_domain_verification_summary),
                     checked = config.disableDomainVerification,
                     onCheckedChange = { v -> onUpdate { it.copy(disableDomainVerification = v) } }
                 )
@@ -193,32 +196,32 @@ fun DisplayAndSecurityPage(
         )
     ) {
         item {
-            HyperGoSectionTitle("窗口安全与跳转限制解除")
+            HyperGoSectionTitle(stringResource(R.string.window_security_and_redirect_limits))
             HyperGoCard {
                 HyperGoSwitchItem(
-                    title = "允许受保护页面截屏与录屏",
-                    summary = "全局忽略窗口 FLAG_SECURE 防截屏标记，投屏录屏不再黑屏",
+                    title = stringResource(R.string.allow_screenshots_and_recording_on_protected),
+                    summary = stringResource(R.string.allow_screenshots_and_recording_on_protected_summary),
                     checked = config.disableFlagSecure,
                     onCheckedChange = { v -> onUpdate { it.copy(disableFlagSecure = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "禁用每 72 小时验证锁屏密码",
-                    summary = "长期保持指纹与面容直接解锁，不再定期强制输入密码",
+                    title = stringResource(R.string.disable_72_hour_lock_screen_password),
+                    summary = stringResource(R.string.disable_72_hour_lock_screen_password_summary),
                     checked = config.disableStrongAuthTimeout,
                     onCheckedChange = { v -> onUpdate { it.copy(disableStrongAuthTimeout = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "隐藏「正在其他应用上层显示」通知",
-                    summary = "清除悬浮窗应用常驻的系统安全提醒通知",
+                    title = stringResource(R.string.hide_displaying_over_other_apps_notifications),
+                    summary = stringResource(R.string.hide_displaying_over_other_apps_notifications_summary),
                     checked = config.hideOverlayAlertNotification,
                     onCheckedChange = { v -> onUpdate { it.copy(hideOverlayAlertNotification = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "阻止强跳小米商店与下载管理",
-                    summary = "打开 market 链接或文件下载时弹出应用选择器而非强制拉起官方组件",
+                    title = stringResource(R.string.stop_forced_jumps_xiaomi_app_store),
+                    summary = stringResource(R.string.stop_forced_jumps_xiaomi_app_store_summary),
                     checked = config.stopForceMiStoreAndDownload,
                     onCheckedChange = { v -> onUpdate { it.copy(stopForceMiStoreAndDownload = v) } }
                 )
@@ -227,32 +230,32 @@ fun DisplayAndSecurityPage(
         }
 
         item {
-            HyperGoSectionTitle("显示、旋转与深色模式")
+            HyperGoSectionTitle(stringResource(R.string.display_rotation_and_dark_mode))
             HyperGoCard {
                 HyperGoSwitchItem(
-                    title = "允许 360° 全方向屏幕旋转",
-                    summary = "解锁手机倒置 180° 方向旋转支持",
+                    title = stringResource(R.string.allow_360_screen_rotation),
+                    summary = stringResource(R.string.allow_360_screen_rotation_summary),
                     checked = config.allowAllRotations,
                     onCheckedChange = { v -> onUpdate { it.copy(allowAllRotations = v) } }
                 )
                 HyperGoDivider()
                 HyperGoDropdownItem(
-                    title = "屏幕角落旋转建议按钮",
-                    options = listOf("系统默认", "强制启用", "强制禁用"),
+                    title = stringResource(R.string.rotation_suggestion_button_in_corner),
+                    options = listOf(stringResource(R.string.system_default), stringResource(R.string.force_on), stringResource(R.string.force_off)),
                     selectedIndex = config.rotationSuggestionMode.coerceIn(0, 2),
                     onSelectedIndexChange = { idx -> onUpdate { it.copy(rotationSuggestionMode = idx) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "强制开启全局高级材质",
-                    summary = "开启系统级实时窗口高斯模糊渲染（首次修改建议重启系统）",
+                    title = stringResource(R.string.force_advanced_materials_everywhere),
+                    summary = stringResource(R.string.force_advanced_materials_everywhere_summary),
                     checked = config.forceAdvancedTextureBlur,
                     onCheckedChange = { v -> onUpdate { it.copy(forceAdvancedTextureBlur = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "解除强制深色模式应用白名单",
-                    summary = "允许在更多深色模式设置中为全部三方应用开启强制暗色适配",
+                    title = stringResource(R.string.unlock_forced_dark_mode_allowlist),
+                    summary = stringResource(R.string.unlock_forced_dark_mode_allowlist_summary),
                     checked = config.unlockForceDarkWhitelist,
                     onCheckedChange = { v -> onUpdate { it.copy(unlockForceDarkWhitelist = v) } }
                 )
@@ -261,19 +264,19 @@ fun DisplayAndSecurityPage(
         }
 
         item {
-            HyperGoSectionTitle("媒体音量精细控制")
+            HyperGoSectionTitle(stringResource(R.string.fine_media_volume_control))
             HyperGoCard {
                 HyperGoSliderItem(
-                    title = "自定义媒体音量调节阶数",
+                    title = stringResource(R.string.custom_media_volume_steps),
                     value = config.customMediaVolumeSteps.toFloat(),
                     valueRange = 0f..60f,
                     defaultValue = 0f,
-                    unitSuffix = "级",
+                    unitSuffix = stringResource(R.string.unit_steps),
                     isInteger = true,
                     liveUpdateWhileDragging = true,
                     valueLabel = { raw ->
                         val steps = raw.roundToInt()
-                        if (steps < 15) "系统默认" else "$steps 级"
+                        if (steps < 15) stringResource(R.string.system_default) else stringResource(R.string.value_steps, steps)
                     },
                     onLiveValueChange = { raw ->
                         val steps = raw.roundToInt()
@@ -288,8 +291,8 @@ fun DisplayAndSecurityPage(
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "禁用高音量听力安全警告弹窗",
-                    summary = "佩戴耳机调高媒体音量时不再卡住或弹出高音量确认框",
+                    title = stringResource(R.string.disable_high_volume_warning),
+                    summary = stringResource(R.string.disable_high_volume_warning_summary),
                     checked = config.disableHighVolumeWarning,
                     onCheckedChange = { v -> onUpdate { it.copy(disableHighVolumeWarning = v) } }
                 )
@@ -326,29 +329,29 @@ fun BackgroundAndThermalPage(
     val fixedPortActive = config.adbFixedTcpPortEnabled ||
         wifiStaticIpState.persistTcpPort in 1024..65535 ||
         wifiStaticIpState.serviceTcpPort in 1024..65535
-    val hostIpForSummary = wifiStaticIpState.ip.ifBlank { "<手机IP>" }
+    val hostIpForSummary = wifiStaticIpState.ip.ifBlank { stringResource(R.string.phone_ip_placeholder) }
     val fixedPortSummary = if (fixedPortActive) {
-        "当前监听 $hostIpForSummary:$effectiveFixedPort（重启自动保持，接入息屏保活）"
+        stringResource(R.string.fixed_port_listening_summary, hostIpForSummary, effectiveFixedPort)
     } else {
-        "通过 persist.adb.tcp.port 固定监听端口（默认 5555），开关会瞬时重启 adbd"
+        stringResource(R.string.fixed_port_off_summary)
     }
 
     val isWifiOnline = wifiStaticIpState.connected || wifiStaticIpState.ip.isNotBlank()
     val staticIpSummary = if (isWifiOnline) {
-        val ssidPart = "Wi-Fi：${wifiStaticIpState.ssid.ifBlank { "已连接" }}"
-        val ipPart = "当前 ${wifiStaticIpState.ip.ifBlank { "获取中" }}"
+        val ssidPart = stringResource(R.string.wifi, wifiStaticIpState.ssid.ifBlank { stringResource(R.string.wifi_connected) })
+        val ipPart = stringResource(R.string.ip_now, wifiStaticIpState.ip.ifBlank { stringResource(R.string.ip_fetching) })
         val thirdPart = when {
-            fixedPortActive -> "固定端口 $effectiveFixedPort"
-            wifiStaticIpState.tlsPort > 0 -> "TLS 端口 ${wifiStaticIpState.tlsPort}"
-            else -> "子网 /${wifiStaticIpState.prefixLength}"
+            fixedPortActive -> stringResource(R.string.fixed_port, effectiveFixedPort)
+            wifiStaticIpState.tlsPort > 0 -> stringResource(R.string.tls_port, wifiStaticIpState.tlsPort)
+            else -> stringResource(R.string.subnet, wifiStaticIpState.prefixLength)
         }
         "$ssidPart | $ipPart | $thirdPart"
     } else {
-        "当前未连接 Wi-Fi，连接后可免进路由器一键锁定局域网静态 IP"
+        stringResource(R.string.static_ip_not_connected_summary)
     }
     val staticIpTrailing = when {
-        !isWifiOnline -> "未连接"
-        wifiStaticIpState.isStaticIp -> "静态 IP"
+        !isWifiOnline -> stringResource(R.string.not_connected)
+        wifiStaticIpState.isStaticIp -> stringResource(R.string.static_ip)
         else -> "DHCP"
     }
 
@@ -360,24 +363,24 @@ fun BackgroundAndThermalPage(
         )
     ) {
         item {
-            HyperGoSectionTitle("无线调试常驻")
+            HyperGoSectionTitle(stringResource(R.string.always_on_wireless_debugging))
             HyperGoCard {
                 HyperGoSwitchItem(
-                    title = "无线调试常驻保活",
-                    summary = "息屏、锁屏、关 Wi-Fi 或切网时保持无线调试开启，重连自动恢复并免 7 天授权过期（可随时手动关闭）",
+                    title = stringResource(R.string.keep_wireless_debugging_alive),
+                    summary = stringResource(R.string.keep_wireless_debugging_alive_summary),
                     checked = config.adbWifiKeepAlive,
                     onCheckedChange = { v -> onUpdate { it.copy(adbWifiKeepAlive = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "开机自动开启无线调试",
-                    summary = "整机重启或软重启后自动启用无线调试，连上 Wi-Fi 即刻可连 ADB",
+                    title = stringResource(R.string.start_wireless_debugging_on_boot),
+                    summary = stringResource(R.string.start_wireless_debugging_on_boot_summary),
                     checked = config.adbWifiAutoStartOnBoot,
                     onCheckedChange = { v -> onUpdate { it.copy(adbWifiAutoStartOnBoot = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "固定无线调试端口（需 Root）",
+                    title = stringResource(R.string.fixed_wireless_debugging_port_root),
                     summary = fixedPortSummary,
                     checked = config.adbFixedTcpPortEnabled,
                     enabled = !wirelessAdbBusy,
@@ -385,14 +388,14 @@ fun BackgroundAndThermalPage(
                 )
                 HyperGoDivider()
                 HyperGoActionItem(
-                    title = "自定义固定端口",
-                    summary = "有效范围 1024 ~ 65535，已信任电脑可直接 adb connect <IP>:端口 免配对直连",
+                    title = stringResource(R.string.custom_fixed_port),
+                    summary = stringResource(R.string.custom_fixed_port_summary),
                     trailingText = configuredPort.toString(),
                     onClick = { if (!wirelessAdbBusy) showPortDialog = true }
                 )
                 HyperGoDivider()
                 HyperGoActionItem(
-                    title = "当前 Wi-Fi 固定静态 IP（免路由器）",
+                    title = stringResource(R.string.static_ip_current_wifi_no_router),
                     summary = staticIpSummary,
                     trailingText = staticIpTrailing,
                     onClick = {
@@ -405,32 +408,32 @@ fun BackgroundAndThermalPage(
         }
 
         item {
-            HyperGoSectionTitle("温控、亮度与充电保护")
+            HyperGoSectionTitle(stringResource(R.string.thermal_brightness_and_charging_protection))
             HyperGoCard {
                 HyperGoSwitchItem(
-                    title = "解除温控杀进程与帧率限制",
-                    summary = "停用电量与性能温控后台查杀及游戏锁帧降频策略",
+                    title = stringResource(R.string.remove_thermal_process_kills_and_frame),
+                    summary = stringResource(R.string.remove_thermal_process_kills_and_frame_summary),
                     checked = config.disableThermalKillAndLimit,
                     onCheckedChange = { v -> onUpdate { it.copy(disableThermalKillAndLimit = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "禁止系统后台自动查杀",
-                    summary = "拦截 ProcessManagerService 内存与空闲自动杀后台任务",
+                    title = stringResource(R.string.stop_automatic_background_kills),
+                    summary = stringResource(R.string.stop_automatic_background_kills_summary),
                     checked = config.disableBackgroundAutoKill,
                     onCheckedChange = { v -> onUpdate { it.copy(disableBackgroundAutoKill = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "禁止非温控屏幕自动降亮度",
-                    summary = "防止高负载或特定应用下屏幕无故压低峰值激发亮度",
+                    title = stringResource(R.string.stop_non_thermal_screen_dimming),
+                    summary = stringResource(R.string.stop_non_thermal_screen_dimming_summary),
                     checked = config.disableNonThermalDimming,
                     onCheckedChange = { v -> onUpdate { it.copy(disableNonThermalDimming = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "解除导航场景充电限流保护",
-                    summary = "使用地图导航边充边用时保持正常快充功率不断充",
+                    title = stringResource(R.string.remove_navigation_charging_limit),
+                    summary = stringResource(R.string.remove_navigation_charging_limit_summary),
                     checked = config.unlockNavChargingCutoff,
                     onCheckedChange = { v -> onUpdate { it.copy(unlockNavChargingCutoff = v) } }
                 )
@@ -439,25 +442,25 @@ fun BackgroundAndThermalPage(
         }
 
         item {
-            HyperGoSectionTitle("剪贴板与唤醒优化")
+            HyperGoSectionTitle(stringResource(R.string.clipboard_and_wake_up_tuning))
             HyperGoCard {
                 HyperGoSwitchItem(
-                    title = "隐藏剪贴板粘贴系统提示",
-                    summary = "应用读取剪贴板时不再弹出顶部轻提示气泡",
+                    title = stringResource(R.string.hide_clipboard_paste_notices),
+                    summary = stringResource(R.string.hide_clipboard_paste_notices_summary),
                     checked = config.disableClipboardToast,
                     onCheckedChange = { v -> onUpdate { it.copy(disableClipboardToast = v) } }
                 )
                 HyperGoDivider()
                 HyperGoTextInputItem(
-                    title = "后台读取剪贴板白名单包名",
+                    title = stringResource(R.string.packages_allowed_read_clipboard_in_background),
                     value = config.bgClipboardReadWhitelist,
-                    placeholder = "逗号分隔，例如词典、分词或输入法辅助工具包名",
+                    placeholder = stringResource(R.string.packages_allowed_read_clipboard_in_background_hint),
                     onValueConfirm = { v -> onUpdate { it.copy(bgClipboardReadWhitelist = v.trim()) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "禁用后台链式唤醒追踪",
-                    summary = "减少系统唤醒路径监控统计开销",
+                    title = stringResource(R.string.disable_background_wake_up_chain_tracking),
+                    summary = stringResource(R.string.disable_background_wake_up_chain_tracking_summary),
                     checked = config.disableWakePathTrack,
                     onCheckedChange = { v -> onUpdate { it.copy(disableWakePathTrack = v) } }
                 )
@@ -524,8 +527,8 @@ private fun CustomFixedPortDialog(
 
     HyperGoModalDialog(
         show = show,
-        title = "自定义固定端口",
-        summary = "请输入 1024 ~ 65535 之间的 TCP 端口号（默认 5555）。若已开启固定端口，保存后会自动重启 adbd 切换至新端口。",
+        title = stringResource(R.string.custom_fixed_port),
+        summary = stringResource(R.string.custom_fixed_port_message),
         onDismissRequest = onDismiss,
         content = {
             HyperGoDialogTextField(
@@ -550,13 +553,13 @@ private fun CustomFixedPortDialog(
                 Spacer(Modifier.height(6.dp))
                 if (uiStyle == UiStyle.MIUIX) {
                     MiuixText(
-                        text = "端口号需在 1024 ~ 65535 之间",
+                        text = stringResource(R.string.port_range_hint),
                         fontSize = MiuixTheme.textStyles.body2.fontSize,
                         color = MiuixTheme.colorScheme.error
                     )
                 } else {
                     M3Text(
-                        text = "端口号需在 1024 ~ 65535 之间",
+                        text = stringResource(R.string.port_range_hint),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error
                     )
@@ -565,20 +568,20 @@ private fun CustomFixedPortDialog(
         },
         actions = {
             HyperGoDialogButton(
-                text = "恢复 5555",
+                text = stringResource(R.string.restore_5555),
                 isPrimary = false,
                 enabled = !busy,
                 onClick = { onConfirmPort(5555) },
                 modifier = Modifier.weight(1f)
             )
             HyperGoDialogButton(
-                text = "取消",
+                text = stringResource(R.string.cancel),
                 isPrimary = false,
                 onClick = onDismiss,
                 modifier = Modifier.weight(0.9f)
             )
             HyperGoDialogButton(
-                text = "确定",
+                text = stringResource(R.string.ok),
                 isPrimary = true,
                 enabled = parsedPort != null && !busy,
                 onClick = commit,
@@ -630,31 +633,31 @@ private fun WifiStaticIpSheet(
 
     val ssidDisplay = when {
         state.ssid.isNotBlank() -> state.ssid
-        hasWifiConnection -> "已连接（隐藏或未知 SSID）"
-        else -> "未连接 Wi-Fi"
+        hasWifiConnection -> stringResource(R.string.wifi_connected_unknown_ssid)
+        else -> stringResource(R.string.wifi_not_connected)
     }
     val ipWithPrefixDisplay = if (state.ip.isNotBlank()) {
-        val modeTag = if (state.isStaticIp) "静态 IP" else "DHCP"
-        "${state.ip}/${state.prefixLength}（$modeTag）"
+        val modeTag = if (state.isStaticIp) stringResource(R.string.static_ip) else "DHCP"
+        stringResource(R.string.ip_with_mode, state.ip, state.prefixLength, modeTag)
     } else {
-        "未分配"
+        stringResource(R.string.not_assigned)
     }
-    val gatewayDisplay = state.gateway.ifBlank { "未知" }
-    val dnsDisplay = state.dns.ifBlank { "跟随网关" }
+    val gatewayDisplay = state.gateway.ifBlank { stringResource(R.string.unknown) }
+    val dnsDisplay = state.dns.ifBlank { stringResource(R.string.same_as_gateway) }
     val macModeDisplay = when {
-        !state.bridgeReady -> "软重启后可读取"
-        state.isDeviceMac -> "设备固定 MAC"
-        else -> "随机 MAC"
+        !state.bridgeReady -> stringResource(R.string.available_after_soft_reboot)
+        state.isDeviceMac -> stringResource(R.string.fixed_device_mac)
+        else -> stringResource(R.string.randomized_mac)
     }
-    val tlsPortDisplay = if (state.tlsPort > 0) state.tlsPort.toString() else "未启动"
+    val tlsPortDisplay = if (state.tlsPort > 0) state.tlsPort.toString() else stringResource(R.string.not_running)
     val activeFixedPort = state.serviceTcpPort.takeIf { it in 1024..65535 }
         ?: state.persistTcpPort.takeIf { it in 1024..65535 }
         ?: configuredFixedPort.takeIf { fixedPortEnabled }
-    val fixedPortDisplay = if (activeFixedPort != null) "$activeFixedPort（已启用）" else "未启用"
+    val fixedPortDisplay = if (activeFixedPort != null) stringResource(R.string.value_enabled, activeFixedPort) else stringResource(R.string.state_disabled)
     val suggestedLabel = if (state.suggestedHighIp.isNotBlank()) {
-        "推荐高位 IP（${state.suggestedHighIp}）"
+        stringResource(R.string.suggested_high_ip_value, state.suggestedHighIp)
     } else {
-        "推荐高位 IP"
+        stringResource(R.string.suggested_high_ip)
     }
 
     val fillIp: (String) -> Unit = { candidate ->
@@ -668,7 +671,7 @@ private fun WifiStaticIpSheet(
         UiStyle.MIUIX -> {
             OverlayBottomSheet(
                 show = show,
-                title = "当前 Wi-Fi 固定静态 IP",
+                title = stringResource(R.string.static_ip_current_wifi),
                 endAction = {
                     MiuixIconButton(
                         onClick = onDismiss,
@@ -679,7 +682,7 @@ private fun WifiStaticIpSheet(
                     ) {
                         MiuixIcon(
                             imageVector = MiuixIcons.Close,
-                            contentDescription = "关闭",
+                            contentDescription = stringResource(R.string.close),
                             tint = MiuixTheme.colorScheme.onSurfaceVariantActions,
                             modifier = Modifier.size(16.dp)
                         )
@@ -706,14 +709,14 @@ private fun WifiStaticIpSheet(
                             )
                         ) {
                             MiuixText(
-                                text = "系统静态 IP 桥接尚未加载，请先软重启一次手机",
+                                text = stringResource(R.string.static_ip_bridge_not_loaded),
                                 fontSize = MiuixTheme.textStyles.body2.fontSize,
                                 fontWeight = FontWeight.Medium,
                                 color = MiuixTheme.colorScheme.primary
                             )
                             Spacer(Modifier.height(2.dp))
                             MiuixText(
-                                text = "软重启后即可通过系统服务免进路由器原子锁定当前 Wi-Fi 静态 IP",
+                                text = stringResource(R.string.static_ip_bridge_not_loaded_summary),
                                 fontSize = MiuixTheme.textStyles.footnote1.fontSize,
                                 color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                             )
@@ -732,7 +735,7 @@ private fun WifiStaticIpSheet(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             MiuixText(
-                                text = "当前网络信息",
+                                text = stringResource(R.string.current_network),
                                 fontSize = MiuixTheme.textStyles.body1.fontSize,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MiuixTheme.colorScheme.onSurface
@@ -747,7 +750,7 @@ private fun WifiStaticIpSheet(
                             ) {
                                 MiuixIcon(
                                     imageVector = MiuixIcons.Refresh,
-                                    contentDescription = "刷新网络状态",
+                                    contentDescription = stringResource(R.string.refresh_network_status),
                                     tint = MiuixTheme.colorScheme.onSurfaceVariantActions,
                                     modifier = Modifier.size(15.dp)
                                 )
@@ -755,12 +758,12 @@ private fun WifiStaticIpSheet(
                         }
                         Spacer(Modifier.height(8.dp))
                         MiuixKvRow("Wi-Fi (SSID)", ssidDisplay)
-                        MiuixKvRow("当前 IP / 掩码", ipWithPrefixDisplay)
-                        MiuixKvRow("默认网关", gatewayDisplay)
-                        MiuixKvRow("DNS 服务器", dnsDisplay)
-                        MiuixKvRow("MAC 模式", macModeDisplay)
-                        MiuixKvRow("原生 TLS 端口", tlsPortDisplay)
-                        MiuixKvRow("固定 TCP 端口", fixedPortDisplay)
+                        MiuixKvRow(stringResource(R.string.current_ip_mask), ipWithPrefixDisplay)
+                        MiuixKvRow(stringResource(R.string.default_gateway), gatewayDisplay)
+                        MiuixKvRow(stringResource(R.string.dns_servers), dnsDisplay)
+                        MiuixKvRow(stringResource(R.string.mac_mode), macModeDisplay)
+                        MiuixKvRow(stringResource(R.string.native_tls_port), tlsPortDisplay)
+                        MiuixKvRow(stringResource(R.string.fixed_tcp_port), fixedPortDisplay)
                     }
 
                     Spacer(Modifier.height(10.dp))
@@ -771,7 +774,7 @@ private fun WifiStaticIpSheet(
                             userEditedIp = true
                             ipDraft = next
                         },
-                        placeholder = "目标静态 IPv4（例如 10.0.0.250）",
+                        placeholder = stringResource(R.string.static_ip_current_wifi_hint),
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Uri,
                             imeAction = ImeAction.Done
@@ -783,7 +786,7 @@ private fun WifiStaticIpSheet(
                     if (showIpError) {
                         Spacer(Modifier.height(4.dp))
                         MiuixText(
-                            text = "请输入合法的局域网 IPv4 地址（需与当前网关处于同一子网）",
+                            text = stringResource(R.string.enter_valid_lan_ipv4_address),
                             fontSize = MiuixTheme.textStyles.footnote1.fontSize,
                             color = MiuixTheme.colorScheme.error,
                             modifier = Modifier.padding(horizontal = 4.dp)
@@ -797,7 +800,7 @@ private fun WifiStaticIpSheet(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         MiuixQuickFillChip(
-                            text = "填入当前 IP",
+                            text = stringResource(R.string.use_current_ip),
                             enabled = state.ip.isNotBlank(),
                             onClick = { fillIp(state.ip) }
                         )
@@ -817,8 +820,8 @@ private fun WifiStaticIpSheet(
                         SwitchPreference(
                             checked = disableRandomMac,
                             onCheckedChange = { disableRandomMac = it },
-                            title = "同时关闭该 Wi-Fi 随机 MAC（推荐）",
-                            summary = "切换为设备固定 MAC，防止重连后路由器识别为新设备引发租期冲突"
+                            title = stringResource(R.string.also_turn_off_randomized_mac),
+                            summary = stringResource(R.string.also_turn_off_randomized_mac_summary)
                         )
                     }
 
@@ -829,7 +832,7 @@ private fun WifiStaticIpSheet(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         MiuixTextButton(
-                            text = "恢复 DHCP",
+                            text = stringResource(R.string.restore_dhcp),
                             enabled = canRestoreDhcp,
                             onClick = {
                                 focusManager.clearFocus()
@@ -840,7 +843,7 @@ private fun WifiStaticIpSheet(
                             modifier = Modifier.weight(1f)
                         )
                         MiuixTextButton(
-                            text = "锁定静态 IP",
+                            text = stringResource(R.string.lock_static_ip),
                             enabled = canLockStaticIp,
                             onClick = {
                                 focusManager.clearFocus()
@@ -859,7 +862,7 @@ private fun WifiStaticIpSheet(
             if (!show) return
             AlertDialog(
                 onDismissRequest = onDismiss,
-                title = { M3Text(text = "当前 Wi-Fi 固定静态 IP") },
+                title = { M3Text(text = stringResource(R.string.static_ip_current_wifi)) },
                 text = {
                     Column(
                         modifier = Modifier
@@ -875,13 +878,13 @@ private fun WifiStaticIpSheet(
                             ) {
                                 Column(modifier = Modifier.padding(12.dp)) {
                                     M3Text(
-                                        text = "系统静态 IP 桥接尚未加载，请先软重启一次手机",
+                                        text = stringResource(R.string.static_ip_bridge_not_loaded),
                                         style = MaterialTheme.typography.labelLarge,
                                         color = MaterialTheme.colorScheme.onSecondaryContainer
                                     )
                                     Spacer(Modifier.height(2.dp))
                                     M3Text(
-                                        text = "软重启后即可通过系统服务免进路由器原子锁定当前 Wi-Fi 静态 IP",
+                                        text = stringResource(R.string.static_ip_bridge_not_loaded_summary),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSecondaryContainer
                                     )
@@ -903,7 +906,7 @@ private fun WifiStaticIpSheet(
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
                                     M3Text(
-                                        text = "当前网络信息",
+                                        text = stringResource(R.string.current_network),
                                         style = MaterialTheme.typography.titleSmall
                                     )
                                     M3IconButton(
@@ -913,19 +916,19 @@ private fun WifiStaticIpSheet(
                                     ) {
                                         M3Icon(
                                             imageVector = Icons.Rounded.Refresh,
-                                            contentDescription = "刷新网络状态",
+                                            contentDescription = stringResource(R.string.refresh_network_status),
                                             modifier = Modifier.size(18.dp)
                                         )
                                     }
                                 }
                                 Spacer(Modifier.height(4.dp))
                                 M3KvRow("Wi-Fi (SSID)", ssidDisplay)
-                                M3KvRow("当前 IP / 掩码", ipWithPrefixDisplay)
-                                M3KvRow("默认网关", gatewayDisplay)
-                                M3KvRow("DNS 服务器", dnsDisplay)
-                                M3KvRow("MAC 模式", macModeDisplay)
-                                M3KvRow("原生 TLS 端口", tlsPortDisplay)
-                                M3KvRow("固定 TCP 端口", fixedPortDisplay)
+                                M3KvRow(stringResource(R.string.current_ip_mask), ipWithPrefixDisplay)
+                                M3KvRow(stringResource(R.string.default_gateway), gatewayDisplay)
+                                M3KvRow(stringResource(R.string.dns_servers), dnsDisplay)
+                                M3KvRow(stringResource(R.string.mac_mode), macModeDisplay)
+                                M3KvRow(stringResource(R.string.native_tls_port), tlsPortDisplay)
+                                M3KvRow(stringResource(R.string.fixed_tcp_port), fixedPortDisplay)
                             }
                         }
 
@@ -937,7 +940,7 @@ private fun WifiStaticIpSheet(
                                 userEditedIp = true
                                 ipDraft = next
                             },
-                            placeholder = "目标静态 IPv4（例如 10.0.0.250）",
+                            placeholder = stringResource(R.string.static_ip_current_wifi_hint),
                             keyboardOptions = KeyboardOptions(
                                 keyboardType = KeyboardType.Uri,
                                 imeAction = ImeAction.Done
@@ -949,7 +952,7 @@ private fun WifiStaticIpSheet(
                         if (showIpError) {
                             Spacer(Modifier.height(4.dp))
                             M3Text(
-                                text = "请输入合法的局域网 IPv4 地址（需与当前网关处于同一子网）",
+                                text = stringResource(R.string.enter_valid_lan_ipv4_address),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.error
                             )
@@ -964,7 +967,7 @@ private fun WifiStaticIpSheet(
                             AssistChip(
                                 onClick = { fillIp(state.ip) },
                                 enabled = state.ip.isNotBlank(),
-                                label = { M3Text(text = "填入当前 IP", style = MaterialTheme.typography.labelMedium) }
+                                label = { M3Text(text = stringResource(R.string.use_current_ip), style = MaterialTheme.typography.labelMedium) }
                             )
                             AssistChip(
                                 onClick = { fillIp(state.suggestedHighIp) },
@@ -984,11 +987,11 @@ private fun WifiStaticIpSheet(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 M3Text(
-                                    text = "同时关闭该 Wi-Fi 随机 MAC（推荐）",
+                                    text = stringResource(R.string.also_turn_off_randomized_mac),
                                     style = MaterialTheme.typography.bodyMedium
                                 )
                                 M3Text(
-                                    text = "切换为设备固定 MAC，降低 DHCP 租期冲突风险",
+                                    text = stringResource(R.string.disable_random_mac_summary_short),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -1015,7 +1018,7 @@ private fun WifiStaticIpSheet(
                                 modifier = Modifier.weight(1f),
                                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp)
                             ) {
-                                M3Text(text = "恢复 DHCP")
+                                M3Text(text = stringResource(R.string.restore_dhcp))
                             }
                             M3Button(
                                 onClick = {
@@ -1026,14 +1029,14 @@ private fun WifiStaticIpSheet(
                                 modifier = Modifier.weight(1.25f),
                                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp)
                             ) {
-                                M3Text(text = "锁定静态 IP")
+                                M3Text(text = stringResource(R.string.lock_static_ip))
                             }
                         }
                     }
                 },
                 confirmButton = {
                     M3TextButton(onClick = onDismiss) {
-                        M3Text(text = "关闭")
+                        M3Text(text = stringResource(R.string.close))
                     }
                 }
             )
@@ -1131,24 +1134,24 @@ fun GestureAndNavPage(
         )
     ) {
         item {
-            HyperGoSectionTitle("全面屏与小窗手势提示线")
+            HyperGoSectionTitle(stringResource(R.string.gesture_bar_full_screen_and_floating))
             HyperGoCard {
                 HyperGoSwitchItem(
-                    title = "隐藏底部手势提示线",
-                    summary = "隐藏屏幕底部导航小白条且不影响上滑与横滑切换手势",
+                    title = stringResource(R.string.hide_bottom_gesture_bar),
+                    summary = stringResource(R.string.hide_bottom_gesture_bar_summary),
                     checked = config.hideGestureBar,
                     onCheckedChange = { v -> onUpdate { it.copy(hideGestureBar = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "隐藏小窗底部手势提示线",
-                    summary = "隐藏自由小窗底部操作横条，释放小窗可视空间",
+                    title = stringResource(R.string.hide_floating_window_gesture_bar),
+                    summary = stringResource(R.string.hide_floating_window_gesture_bar_summary),
                     checked = config.hideFreeformGestureBar,
                     onCheckedChange = { v -> onUpdate { it.copy(hideFreeformGestureBar = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSliderItem(
-                    title = "自定义底部导航栏容器高度",
+                    title = stringResource(R.string.custom_navigation_bar_height),
                     value = config.customNavBarHeightDp.toFloat(),
                     valueRange = 0f..48f,
                     defaultValue = 0f,
@@ -1157,7 +1160,7 @@ fun GestureAndNavPage(
                     liveUpdateWhileDragging = true,
                     valueLabel = { raw ->
                         val dpVal = raw.roundToInt()
-                        if (dpVal < 8) "系统默认" else "$dpVal dp"
+                        if (dpVal < 8) stringResource(R.string.system_default) else "$dpVal dp"
                     },
                     onLiveValueChange = { raw ->
                         val dpVal = raw.roundToInt()
@@ -1173,14 +1176,14 @@ fun GestureAndNavPage(
                 if (!config.hideGestureBar) {
                     HyperGoDivider()
                     HyperGoSwitchItem(
-                        title = "自定义提示线尺寸与透明度",
+                        title = stringResource(R.string.custom_gesture_bar_size_and_opacity),
                         checked = config.customGestureBarSize,
                         onCheckedChange = { v -> onUpdate { it.copy(customGestureBarSize = v) } }
                     )
                     if (config.customGestureBarSize) {
                         HyperGoDivider()
                         HyperGoSliderItem(
-                            title = "提示线宽度比例",
+                            title = stringResource(R.string.gesture_bar_width),
                             value = config.gestureBarWidthScale * 100f,
                             valueRange = 40f..180f,
                             defaultValue = 100f,
@@ -1201,7 +1204,7 @@ fun GestureAndNavPage(
                         )
                         HyperGoDivider()
                         HyperGoSliderItem(
-                            title = "提示线厚度比例",
+                            title = stringResource(R.string.gesture_bar_thickness),
                             value = config.gestureBarHeightScale * 100f,
                             valueRange = 50f..220f,
                             defaultValue = 100f,
@@ -1222,7 +1225,7 @@ fun GestureAndNavPage(
                         )
                         HyperGoDivider()
                         HyperGoSliderItem(
-                            title = "提示线不透明度",
+                            title = stringResource(R.string.gesture_bar_opacity),
                             value = config.gestureBarAlpha * 100f,
                             valueRange = 10f..100f,
                             defaultValue = 100f,
@@ -1244,15 +1247,15 @@ fun GestureAndNavPage(
                     }
                     HyperGoDivider()
                     HyperGoSwitchItem(
-                        title = "自定义提示线深浅色颜色",
-                        summary = "按状态栏深浅背景分别指定提示线十六进制颜色",
+                        title = stringResource(R.string.custom_gesture_bar_colors),
+                        summary = stringResource(R.string.custom_gesture_bar_colors_summary),
                         checked = config.customGestureBarColorEnabled,
                         onCheckedChange = { v -> onUpdate { it.copy(customGestureBarColorEnabled = v) } }
                     )
                     if (config.customGestureBarColorEnabled) {
                         HyperGoDivider()
                         HyperGoTextInputItem(
-                            title = "深色背景下的提示线颜色",
+                            title = stringResource(R.string.gesture_bar_color_on_dark_backgrounds),
                             value = config.gestureBarLightColorHex,
                             placeholder = "#FFFFFF",
                             onValueConfirm = { v ->
@@ -1261,7 +1264,7 @@ fun GestureAndNavPage(
                         )
                         HyperGoDivider()
                         HyperGoTextInputItem(
-                            title = "浅色背景下的提示线颜色",
+                            title = stringResource(R.string.gesture_bar_color_on_light_backgrounds),
                             value = config.gestureBarDarkColorHex,
                             placeholder = "#000000",
                             onValueConfirm = { v ->
@@ -1275,39 +1278,39 @@ fun GestureAndNavPage(
         }
 
         item {
-            HyperGoSectionTitle("侧滑返回热区与震动手感")
+            HyperGoSectionTitle(stringResource(R.string.back_gesture_area_and_haptics))
             HyperGoCard {
                 HyperGoSwitchItem(
-                    title = "横屏全屏时禁用边缘返回",
-                    summary = "全屏游戏或观影时避免手指贴边误触返回",
+                    title = stringResource(R.string.disable_edge_back_in_landscape_full),
+                    summary = stringResource(R.string.disable_edge_back_in_landscape_full_summary),
                     checked = config.disableEdgeBackInLandscape,
                     onCheckedChange = { v -> onUpdate { it.copy(disableEdgeBackInLandscape = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "修复预测性返回触发行程过短",
-                    summary = "优化侧滑返回触发阈值，降低滑动列表时的误返概率",
+                    title = stringResource(R.string.fix_predictive_back_triggering_too_early),
+                    summary = stringResource(R.string.fix_predictive_back_triggering_too_early_summary),
                     checked = config.fixPredictiveBackTravel,
                     onCheckedChange = { v -> onUpdate { it.copy(fixPredictiveBackTravel = v) } }
                 )
                 HyperGoDivider()
                 HyperGoDropdownItem(
-                    title = "侧滑返回震动反馈模式",
-                    options = listOf("系统默认", "清脆增强反馈", "关闭返回震动"),
+                    title = stringResource(R.string.back_gesture_haptics),
+                    options = listOf(stringResource(R.string.system_default), stringResource(R.string.crisp_enhanced_feedback), stringResource(R.string.no_haptics)),
                     selectedIndex = config.backGestureHapticMode.coerceIn(0, 2),
                     onSelectedIndexChange = { idx -> onUpdate { it.copy(backGestureHapticMode = idx) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "自定义侧滑返回触发区域",
-                    summary = "自由调节左右边缘触发宽度及顶部防误触留空比例",
+                    title = stringResource(R.string.custom_back_gesture_area),
+                    summary = stringResource(R.string.custom_back_gesture_area_summary),
                     checked = config.customBackGestureZone,
                     onCheckedChange = { v -> onUpdate { it.copy(customBackGestureZone = v) } }
                 )
                 if (config.customBackGestureZone) {
                     HyperGoDivider()
                     HyperGoSliderItem(
-                        title = "边缘返回触发宽度比例",
+                        title = stringResource(R.string.edge_trigger_width),
                         value = config.backGestureWidthScale * 100f,
                         valueRange = 50f..200f,
                         defaultValue = 100f,
@@ -1328,7 +1331,7 @@ fun GestureAndNavPage(
                     )
                     HyperGoDivider()
                     HyperGoSliderItem(
-                        title = "屏幕顶部不响应返回比例",
+                        title = stringResource(R.string.inactive_area_at_top),
                         value = config.backGestureTopLimitRatio * 100f,
                         valueRange = 0f..60f,
                         defaultValue = 0f,
@@ -1337,7 +1340,7 @@ fun GestureAndNavPage(
                         liveUpdateWhileDragging = true,
                         valueLabel = {
                             val p = it.roundToInt()
-                            if (p == 0) "不留空（0%）" else "顶部 $p%"
+                            if (p == 0) stringResource(R.string.value_none_0_percent) else stringResource(R.string.value_top_percent, p)
                         },
                         onLiveValueChange = { pct ->
                             onUpdate {
@@ -1356,32 +1359,32 @@ fun GestureAndNavPage(
         }
 
         item {
-            HyperGoSectionTitle("最近任务与零 DEX 桌面实验引擎")
+            HyperGoSectionTitle(stringResource(R.string.recents_and_zero_dex_launcher_engine))
             HyperGoCard {
                 HyperGoSwitchItem(
-                    title = "解除最近任务卡片安全遮罩",
-                    summary = "多任务预览不再将金融与隐私应用强制白屏模糊（首次开启需重启系统）",
+                    title = stringResource(R.string.remove_privacy_mask_on_recents_cards),
+                    summary = stringResource(R.string.remove_privacy_mask_on_recents_cards_summary),
                     checked = config.disableTaskSnapshotMask,
                     onCheckedChange = { v -> onUpdate { it.copy(disableTaskSnapshotMask = v) } }
                 )
                 HyperGoDivider()
                 HyperGoTextInputItem(
-                    title = "隐藏指定应用最近任务卡片",
+                    title = stringResource(R.string.hide_recents_cards_selected_apps),
                     value = config.hiddenRecentsPackages,
-                    placeholder = "逗号分隔包名，在多任务列表中隐藏对应卡片",
+                    placeholder = stringResource(R.string.hide_recents_cards_selected_apps_hint),
                     onValueConfirm = { v -> onUpdate { it.copy(hiddenRecentsPackages = v.trim()) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "隐藏最近任务底部一键清理按钮",
-                    summary = "日常开关约 2 秒热生效；HyperOS 4 零 DEX 桌面由 hyos_spawner 预加载原生库，首次安装或更新模块 APK 后需软重启生效",
+                    title = stringResource(R.string.hide_clear_all_button_in_recents),
+                    summary = stringResource(R.string.hide_clear_all_button_in_recents_summary),
                     checked = config.hideRecentsClearButton,
                     onCheckedChange = { v -> onUpdate { it.copy(hideRecentsClearButton = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "启用零 DEX 桌面 Native Hook 原型",
-                    summary = "默认开启以联动支持澎湃 4 纯原生桌面隐藏清理圆钮（更新模块 APK 后需软重启一次，内置 30 秒双崩溃自动熔断）",
+                    title = stringResource(R.string.enable_zero_dex_launcher_native_hook),
+                    summary = stringResource(R.string.enable_zero_dex_launcher_native_hook_summary),
                     checked = config.enableZeroDexNativeHomePatch,
                     onCheckedChange = { v -> onUpdate { it.copy(enableZeroDexNativeHomePatch = v) } }
                 )
@@ -1405,7 +1408,7 @@ fun SettingsEnhancePage(
             val intent = Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             context.startActivity(intent)
         }.onFailure {
-            val msg = "无法打开对应系统设置页"
+            val msg = HyperGoApp.str(R.string.couldnt_open_this_settings_page)
             if (uiStyle == UiStyle.MIUIX) {
                 showFeedback(msg)
             } else {
@@ -1422,18 +1425,18 @@ fun SettingsEnhancePage(
         )
     ) {
         item {
-            HyperGoSectionTitle("系统设置入口注入")
+            HyperGoSectionTitle(stringResource(R.string.settings_entry_injection))
             HyperGoCard {
                 HyperGoSwitchItem(
-                    title = "在系统设置首页显示 HyperGO",
-                    summary = "隐藏桌面图标后依然可以从系统设置直达模块",
+                    title = stringResource(R.string.show_hypergo_on_settings_home_page),
+                    summary = stringResource(R.string.show_hypergo_on_settings_home_page_summary),
                     checked = config.injectSettingsEntry,
                     onCheckedChange = { v -> onUpdate { it.copy(injectSettingsEntry = v) } }
                 )
                 if (config.injectSettingsEntry) {
                     HyperGoDivider()
                     HyperGoTextInputItem(
-                        title = "入口显示标题",
+                        title = stringResource(R.string.entry_title),
                         value = config.settingsEntryTitle,
                         placeholder = "HyperGO",
                         onValueConfirm = { v ->
@@ -1442,8 +1445,8 @@ fun SettingsEnhancePage(
                     )
                     HyperGoDivider()
                     HyperGoDropdownItem(
-                        title = "入口插入位置",
-                        options = listOf("列表顶部（我的设备下方）", "中部（更多设置附近）", "列表底部"),
+                        title = stringResource(R.string.entry_position),
+                        options = listOf(stringResource(R.string.top_list_below_my_device), stringResource(R.string.middle_near_more_settings), stringResource(R.string.bottom_list)),
                         selectedIndex = config.settingsEntryPosition,
                         onSelectedIndexChange = { idx -> onUpdate { it.copy(settingsEntryPosition = idx) } }
                     )
@@ -1453,46 +1456,46 @@ fun SettingsEnhancePage(
         }
 
         item {
-            HyperGoSectionTitle("设置隐藏项与极客增强")
+            HyperGoSectionTitle(stringResource(R.string.hidden_settings_and_extras))
             HyperGoCard {
                 HyperGoSwitchItem(
-                    title = "解除「受限设置」锁定",
-                    summary = "直接放行侧载应用的无障碍、通知读取与悬浮窗授权开关",
+                    title = stringResource(R.string.unlock_restricted_settings),
+                    summary = stringResource(R.string.unlock_restricted_settings_summary),
                     checked = config.quickGrantHighRiskPerms,
                     onCheckedChange = { v -> onUpdate { it.copy(quickGrantHighRiskPerms = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "高危权限授权页一步直达",
-                    summary = "跳转悬浮窗、未知来源安装与无障碍授权时直接定位目标应用",
+                    title = stringResource(R.string.jump_straight_high_risk_permission_pages),
+                    summary = stringResource(R.string.jump_straight_high_risk_permission_pages_summary),
                     checked = config.directJumpHighRiskPerms,
                     onCheckedChange = { v -> onUpdate { it.copy(directJumpHighRiskPerms = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "解锁息屏时长「永不」选项",
-                    summary = "在锁屏与自动息屏时间列表中恢复永不自动锁屏档位",
+                    title = stringResource(R.string.unlock_never_screen_timeout_option),
+                    summary = stringResource(R.string.unlock_never_screen_timeout_option_summary),
                     checked = config.unlockNeverSleepOption,
                     onCheckedChange = { v -> onUpdate { it.copy(unlockNeverSleepOption = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "已保存 WLAN 直接显示明文密码",
-                    summary = "在无线网络详情与二维码分享页直接展示已连接 Wi-Fi 密码",
+                    title = stringResource(R.string.show_saved_wifi_passwords_in_plain),
+                    summary = stringResource(R.string.show_saved_wifi_passwords_in_plain_summary),
                     checked = config.showWifiPlaintextPassword,
                     onCheckedChange = { v -> onUpdate { it.copy(showWifiPlaintextPassword = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "USB 连接按默认模式免弹窗",
-                    summary = "插入数据线连接电脑时直接按默认用途生效，不再反复弹出选择面板",
+                    title = stringResource(R.string.usb_default_mode_without_dialog),
+                    summary = stringResource(R.string.usb_default_mode_without_dialog_summary),
                     checked = config.usbDefaultModeNoDialog,
                     onCheckedChange = { v -> onUpdate { it.copy(usbDefaultModeNoDialog = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "恢复 Google 服务与蜂窝调试入口",
-                    summary = "在系统设置列表重新显示被隐藏的 Google 设置及网络诊断入口",
+                    title = stringResource(R.string.restore_google_services_and_cellular_debug),
+                    summary = stringResource(R.string.restore_google_services_and_cellular_debug_summary),
                     checked = config.restoreGoogleAndCellularDebugEntry,
                     onCheckedChange = { v -> onUpdate { it.copy(restoreGoogleAndCellularDebugEntry = v) } }
                 )
@@ -1501,25 +1504,25 @@ fun SettingsEnhancePage(
         }
 
         item {
-            HyperGoSectionTitle("特殊权限快捷直达")
+            HyperGoSectionTitle(stringResource(R.string.special_permission_shortcuts))
             HyperGoCard {
                 HyperGoActionItem(
-                    title = "直达「显示在其他应用上层」权限",
+                    title = stringResource(R.string.open_display_over_other_apps),
                     onClick = { launchSettingsAction(Settings.ACTION_MANAGE_OVERLAY_PERMISSION) }
                 )
                 HyperGoDivider()
                 HyperGoActionItem(
-                    title = "直达「安装未知应用」权限",
+                    title = stringResource(R.string.open_install_unknown_apps),
                     onClick = { launchSettingsAction(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES) }
                 )
                 HyperGoDivider()
                 HyperGoActionItem(
-                    title = "直达「无障碍服务」列表",
+                    title = stringResource(R.string.open_accessibility_service_list),
                     onClick = { launchSettingsAction(Settings.ACTION_ACCESSIBILITY_SETTINGS) }
                 )
                 HyperGoDivider()
                 HyperGoActionItem(
-                    title = "直达「所有文件访问」权限",
+                    title = stringResource(R.string.open_all_files_access),
                     onClick = { launchSettingsAction(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION) }
                 )
             }
@@ -1542,25 +1545,25 @@ fun StorageAndFilesPage(
         )
     ) {
         item {
-            HyperGoSectionTitle("存储目录与选择器增强")
+            HyperGoSectionTitle(stringResource(R.string.storage_folders_and_pickers))
             HyperGoCard {
                 HyperGoSwitchItem(
-                    title = "解除 Android/data 与 obb 访问限制",
-                    summary = "放行文件管理器通过 SAF 框架授权读写应用私有目录",
+                    title = stringResource(R.string.unlock_access_android_data_and_obb),
+                    summary = stringResource(R.string.unlock_access_android_data_and_obb_summary),
                     checked = config.unlockAndroidDataStorage,
                     onCheckedChange = { v -> onUpdate { it.copy(unlockAndroidDataStorage = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "文件管理单行优化与长按复制",
-                    summary = "单行居中省略长文件名保留扩展名，长按名称直接复制完整文件名",
+                    title = stringResource(R.string.single_line_file_names_and_long),
+                    summary = stringResource(R.string.single_line_file_names_and_long_summary),
                     checked = config.fileExplorerSingleLineFolder,
                     onCheckedChange = { v -> onUpdate { it.copy(fileExplorerSingleLineFolder = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "绕过系统照片选择器",
-                    summary = "将选图请求直接交回系统完整文件选择器以支持任意目录浏览",
+                    title = stringResource(R.string.bypass_system_photo_picker),
+                    summary = stringResource(R.string.bypass_system_photo_picker_summary),
                     checked = config.bypassPhotoPicker,
                     onCheckedChange = { v -> onUpdate { it.copy(bypassPhotoPicker = v) } }
                 )

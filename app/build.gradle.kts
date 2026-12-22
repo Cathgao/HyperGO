@@ -93,6 +93,12 @@ android {
         buildConfig = true
     }
 
+    androidResources {
+        // Without this, languages that only the libraries are translated into would hide a
+        // translated language further down the user's list.
+        localeFilters += listOf("en", "zh-rCN", "b+zh+Hant", "zh-rTW", "zh-rHK", "ja", "ko", "de", "fr", "ar")
+    }
+
     packaging {
         jniLibs {
             useLegacyPackaging = false
@@ -104,7 +110,35 @@ android {
     }
 }
 
+/**
+ * Android never falls back from Traditional to Simplified Chinese, so without a copy those users
+ * would get English. To be replaced by a real `values-b+zh+Hant` translation.
+ */
+abstract class CopySimplifiedChineseTask : DefaultTask() {
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val simplifiedValues: DirectoryProperty
+
+    @get:OutputDirectory
+    abstract val outputDirectory: DirectoryProperty
+
+    @TaskAction
+    fun copy() {
+        val target = outputDirectory.get().asFile.resolve("values-b+zh+Hant")
+        target.deleteRecursively()
+        simplifiedValues.get().asFile.copyRecursively(target)
+    }
+}
+
 androidComponents {
+    onVariants { variant ->
+        val copyTask = tasks.register<CopySimplifiedChineseTask>(
+            "copy${variant.name.replaceFirstChar { it.uppercase() }}SimplifiedChineseForTraditional"
+        ) {
+            simplifiedValues.set(layout.projectDirectory.dir("src/main/res/values-zh-rCN"))
+        }
+        variant.sources.res?.addGeneratedSourceDirectory(copyTask, CopySimplifiedChineseTask::outputDirectory)
+    }
     onVariants(selector().withBuildType("release")) { variant ->
         if (hasReleaseKeystore) {
             variant.signingConfig.enableV1Signing.set(true)

@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.SharedPreferences
 import android.os.Handler
 import android.os.Looper
+import androidx.annotation.StringRes
 import com.eggfine.hypergo.hook.core.PrefKeys
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
@@ -59,6 +60,12 @@ class HyperGoApp : Application(), XposedServiceHelper.OnServiceListener {
 
         private val _remoteFileVersion = MutableStateFlow(0)
         val remoteFileVersion: StateFlow<Int> = _remoteFileVersion.asStateFlow()
+
+        /** Localized text for code that runs outside composition. */
+        fun str(@StringRes id: Int, vararg args: Any): String {
+            // Text without arguments may contain a literal '%', so it must not go through the formatter.
+            return if (args.isEmpty()) instance.getString(id) else instance.getString(id, *args)
+        }
 
         fun refreshFrameworkStatus() {
             val svc = xposedService
@@ -157,11 +164,11 @@ class HyperGoApp : Application(), XposedServiceHelper.OnServiceListener {
         ) {
             val svc = xposedService
             if (svc == null) {
-                onResult(false, "LSPosed 服务未绑定")
+                onResult(false, str(R.string.lsposed_not_connected))
                 return
             }
             if (scopes.isEmpty()) {
-                onResult(true, "所有声明作用域均已激活")
+                onResult(true, str(R.string.all_scopes_active))
                 return
             }
             runCatching {
@@ -171,36 +178,36 @@ class HyperGoApp : Application(), XposedServiceHelper.OnServiceListener {
                         override fun onScopeRequestApproved(approved: MutableList<String>) {
                             mainHandler.post {
                                 refreshFrameworkStatus()
-                                onResult(true, "已请求添加 ${approved.size} 项作用域")
+                                onResult(true, str(R.string.scopes_requested, approved.size))
                             }
                         }
 
                         override fun onScopeRequestFailed(message: String) {
                             mainHandler.post {
-                                onResult(false, "请求未通过：$message")
+                                onResult(false, str(R.string.scope_request_rejected, message))
                             }
                         }
                     }
                 )
             }.onFailure { t ->
-                onResult(false, "无法发起作用域请求：${t.message ?: t.javaClass.simpleName}")
+                onResult(false, str(R.string.scope_request_error, t.message ?: t.javaClass.simpleName))
             }
         }
 
         fun triggerHotReloadTargets(onResult: (String) -> Unit) {
             val svc = xposedService
             if (svc == null) {
-                onResult("LSPosed 服务未绑定")
+                onResult(str(R.string.lsposed_not_connected))
                 return
             }
             val api = runCatching { svc.apiVersion }.getOrDefault(0)
             if (api < 102) {
-                onResult("当前框架 API $api 不支持热重载（需要 API 102+）")
+                onResult(str(R.string.hot_reload_api_unsupported, api))
                 return
             }
             val targets = runCatching { svc.runningTargets }.getOrDefault(emptyList())
             if (targets.isEmpty()) {
-                onResult("当前无运行中的可热重载目标进程")
+                onResult(str(R.string.hot_reload_no_targets))
                 return
             }
             var completed = 0
@@ -217,7 +224,7 @@ class HyperGoApp : Application(), XposedServiceHelper.OnServiceListener {
                             if (completed == total) {
                                 mainHandler.post {
                                     refreshFrameworkStatus()
-                                    onResult("热重载完成：成功 $succeeded / $total")
+                                    onResult(str(R.string.hot_reload_done, succeeded, total))
                                 }
                             }
                         }
@@ -228,7 +235,7 @@ class HyperGoApp : Application(), XposedServiceHelper.OnServiceListener {
                         if (completed == total) {
                             mainHandler.post {
                                 refreshFrameworkStatus()
-                                onResult("热重载完成：成功 $succeeded / $total")
+                                onResult(str(R.string.hot_reload_done, succeeded, total))
                             }
                         }
                     }

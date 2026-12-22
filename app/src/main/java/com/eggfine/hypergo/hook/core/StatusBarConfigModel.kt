@@ -1,6 +1,8 @@
 package com.eggfine.hypergo.hook.core
 
 import android.content.SharedPreferences
+import androidx.annotation.StringRes
+import com.eggfine.hypergo.R
 import kotlin.math.abs
 
 /**
@@ -180,83 +182,83 @@ object PrefKeys {
     const val REGION_SAMPLING_MODE = "sb_region_sampling" // 0=default, 1=forceOn, 2=forceOff
 }
 
-enum class StatusBarTapAction(val code: Int, val label: String) {
-    DEFAULT(0, "系统默认（滚回顶部）"),
-    NONE(1, "无动作（禁用）"),
-    LOCK_SCREEN(2, "锁屏 / 息屏"),
-    SCREENSHOT(3, "截屏"),
-    EXPAND_NOTIFICATIONS(4, "展开通知中心"),
-    EXPAND_CONTROL_CENTER(5, "展开控制中心"),
-    RECENTS(6, "打开最近任务"),
-    OPEN_MINI_FREEFORM(7, "当前应用转小窗"),
-    XIAOAI(8, "唤醒超级小爱"),
-    RECOGNIZE_SCREEN(9, "传送门 / 识屏"),
-    SCROLL_TO_TOP(10, "强制滚回顶部");
+enum class StatusBarTapAction(val code: Int, @StringRes val labelRes: Int) {
+    DEFAULT(0, R.string.system_default_scroll_top),
+    NONE(1, R.string.no_action_disabled),
+    LOCK_SCREEN(2, R.string.lock_turn_off_screen),
+    SCREENSHOT(3, R.string.take_screenshot),
+    EXPAND_NOTIFICATIONS(4, R.string.open_notification_shade),
+    EXPAND_CONTROL_CENTER(5, R.string.open_control_center),
+    RECENTS(6, R.string.open_recents),
+    OPEN_MINI_FREEFORM(7, R.string.turn_current_app_into_floating_window),
+    XIAOAI(8, R.string.launch_super_xiaoai),
+    RECOGNIZE_SCREEN(9, R.string.taplus_screen_recognition),
+    SCROLL_TO_TOP(10, R.string.always_scroll_top);
 
     companion object {
         fun fromCode(code: Int): StatusBarTapAction = entries.firstOrNull { it.code == code } ?: DEFAULT
     }
 }
 
-enum class BatteryVisualStyle(val code: Int, val label: String) {
-    DEFAULT(0, "跟随系统默认"),
-    ICON_ONLY(1, "仅显示电池图标"),
-    PERCENT_INSIDE(2, "电池图标内显示百分比"),
-    PERCENT_OUTSIDE(3, "电池图标外显示百分比"),
-    TEXT_ONLY(4, "仅显示百分比数字"),
-    TOP_LINE(5, "顶部细条（Top Line）"),
-    HIDDEN(6, "完全隐藏");
+enum class BatteryVisualStyle(val code: Int, @StringRes val labelRes: Int) {
+    DEFAULT(0, R.string.follow_system_default),
+    ICON_ONLY(1, R.string.battery_icon_only),
+    PERCENT_INSIDE(2, R.string.percentage_inside_icon),
+    PERCENT_OUTSIDE(3, R.string.percentage_outside_icon),
+    TEXT_ONLY(4, R.string.percentage_only),
+    TOP_LINE(5, R.string.thin_line_at_top),
+    HIDDEN(6, R.string.fully_hidden);
 
     companion object {
         fun fromCode(code: Int): BatteryVisualStyle = entries.firstOrNull { it.code == code } ?: DEFAULT
     }
 }
 
-enum class SignalIconStyle(val code: Int, val label: String) {
-    HYPEROS3(0, "HyperOS 3 胶囊圆角"),
-    IOS26(1, "iOS 26 经典阶梯"),
-    IOS27(2, "iOS 27 纤细胶囊"),
-    CUSTOM_SVG(3, "自定义导入 SVG");
+enum class SignalIconStyle(val code: Int, @StringRes val labelRes: Int) {
+    HYPEROS3(0, R.string.hyperos_3_rounded_capsule),
+    IOS26(1, R.string.ios_26_classic_bars),
+    IOS27(2, R.string.ios_27_slim_capsule),
+    CUSTOM_SVG(3, R.string.custom_svg_import);
 
     companion object {
         fun fromCode(code: Int): SignalIconStyle = entries.firstOrNull { it.code == code } ?: HYPEROS3
     }
 }
 
-enum class MobileTypeFontStyle(val code: Int, val label: String) {
-    DEFAULT(0, "跟随系统默认"),
-    MI_SANS(1, "MiSans 可变体"),
-    MI_SANS_CONDENSED(2, "MiSans 窄体"),
-    ROBOTO_FLEX(3, "Roboto Flex（类 SF Pro）"),
-    MI_SANS_ROUNDED(4, "MiSans 圆体"),
-    CUSTOM_FILE(5, "自定义字体文件");
+enum class MobileTypeFontStyle(val code: Int, @StringRes val labelRes: Int) {
+    DEFAULT(0, R.string.follow_system_default),
+    MI_SANS(1, R.string.misans_variable),
+    MI_SANS_CONDENSED(2, R.string.misans_condensed),
+    ROBOTO_FLEX(3, R.string.roboto_flex_similar_sf_pro),
+    MI_SANS_ROUNDED(4, R.string.misans_rounded),
+    CUSTOM_FILE(5, R.string.custom_font_file);
 
     companion object {
         fun fromCode(code: Int): MobileTypeFontStyle = entries.firstOrNull { it.code == code } ?: DEFAULT
     }
 }
 
-enum class WifiIconStyle(val code: Int, val label: String) {
-    DEFAULT(0, "跟随系统默认"),
-    HYPEROS2(1, "HyperOS 2 经典弧形"),
-    HYPEROS3(2, "HyperOS 3 饱满扇形"),
-    IOS26(3, "iOS 26 紧凑圆弧"),
-    IOS27(4, "iOS 27 柔和扇弧"),
-    CUSTOM_SVG(5, "自定义导入 SVG");
+enum class WifiIconStyle(val code: Int, @StringRes val labelRes: Int) {
+    DEFAULT(0, R.string.follow_system_default),
+    HYPEROS2(1, R.string.hyperos_2_classic_arcs),
+    HYPEROS3(2, R.string.hyperos_3_solid_fan),
+    IOS26(3, R.string.ios_26_compact_arcs),
+    IOS27(4, R.string.ios_27_soft_arcs),
+    CUSTOM_SVG(5, R.string.custom_svg_import);
 
     companion object {
         fun fromCode(code: Int): WifiIconStyle = entries.firstOrNull { it.code == code } ?: DEFAULT
     }
 }
 
-enum class NetworkSpeedStyle(val code: Int, val label: String) {
-    DEFAULT(0, "系统默认"),
-    SINGLE_LINE(1, "单排简洁（数值 + 单位）"),
-    DUAL_ROW(2, "双排堆叠（数值上 / 单位下）"),
-    SEPARATED(3, "上下行分离（上行 / 下行）"),
-    ARROW(4, "箭头指示（↑ ↓）"),
-    FILLED_TRIANGLE(5, "实心三角（▲ ▼）"),
-    OUTLINE_TRIANGLE(6, "空心三角（△ ▽）");
+enum class NetworkSpeedStyle(val code: Int, @StringRes val labelRes: Int) {
+    DEFAULT(0, R.string.system_default),
+    SINGLE_LINE(1, R.string.single_line_value_plus_unit),
+    DUAL_ROW(2, R.string.two_lines_value_above_unit),
+    SEPARATED(3, R.string.separate_upload_download),
+    ARROW(4, R.string.arrows),
+    FILLED_TRIANGLE(5, R.string.filled_triangles),
+    OUTLINE_TRIANGLE(6, R.string.outlined_triangles);
 
     companion object {
         fun fromCode(code: Int): NetworkSpeedStyle = entries.firstOrNull { it.code == code } ?: DEFAULT
@@ -268,8 +270,8 @@ enum class NetworkSpeedStyle(val code: Int, val label: String) {
  */
 data class IconSlotSpec(
     val slot: String,
-    val label: String,
-    val category: String
+    @StringRes val labelRes: Int,
+    @StringRes val categoryRes: Int
 )
 
 object StatusBarCatalog {
@@ -310,35 +312,35 @@ object StatusBarCatalog {
     )
 
     val allIconSlots: List<IconSlotSpec> = listOf(
-        IconSlotSpec("wifi", "WLAN 图标", "网络与连接"),
-        IconSlotSpec("mobile", "移动网络信号", "网络与连接"),
-        IconSlotSpec("no_sim", "无 SIM 卡提示", "网络与连接"),
-        IconSlotSpec("network_speed", "实时网速", "网络与连接"),
-        IconSlotSpec("hotspot", "个人热点", "网络与连接"),
-        IconSlotSpec("vpn", "VPN 钥匙", "网络与连接"),
-        IconSlotSpec("airplane", "飞行模式", "网络与连接"),
-        IconSlotSpec("data_saver", "流量节省程序", "网络与连接"),
-        IconSlotSpec("bluetooth", "蓝牙", "外设与音频"),
-        IconSlotSpec("bluetooth_handsfree_battery", "蓝牙设备电量", "外设与音频"),
-        IconSlotSpec("headset", "有线耳机", "外设与音频"),
-        IconSlotSpec("wireless_headset", "无线耳机", "外设与音频"),
-        IconSlotSpec("nfc", "NFC", "外设与音频"),
-        IconSlotSpec("handle_battery", "相机手柄电量", "外设与音频"),
-        IconSlotSpec("location", "定位服务", "系统状态"),
-        IconSlotSpec("alarm_clock", "闹钟", "系统状态"),
-        IconSlotSpec("volume", "静音 / 震动", "系统状态"),
-        IconSlotSpec("zen", "勿扰模式", "系统状态"),
-        IconSlotSpec("second_space", "手机分身", "系统状态"),
-        IconSlotSpec("camera", "相机/隐私提示", "系统状态"),
-        IconSlotSpec("phone", "互联 手机", "澎湃智联"),
-        IconSlotSpec("pad", "互联 平板", "澎湃智联"),
-        IconSlotSpec("pc", "互联 电脑", "澎湃智联"),
-        IconSlotSpec("tv", "互联 电视", "澎湃智联"),
-        IconSlotSpec("car", "互联 汽车", "澎湃智联"),
-        IconSlotSpec("sound_box", "互联 音箱", "澎湃智联"),
-        IconSlotSpec("stereo", "互联 立体声", "澎湃智联"),
-        IconSlotSpec("glasses", "互联 眼镜", "澎湃智联"),
-        IconSlotSpec("dist_compute", "互联 算力协同", "澎湃智联")
+        IconSlotSpec("wifi", R.string.wifi_icon, R.string.network_and_connectivity),
+        IconSlotSpec("mobile", R.string.mobile_signal, R.string.network_and_connectivity),
+        IconSlotSpec("no_sim", R.string.no_sim_card, R.string.network_and_connectivity),
+        IconSlotSpec("network_speed", R.string.network_speed, R.string.network_and_connectivity),
+        IconSlotSpec("hotspot", R.string.personal_hotspot, R.string.network_and_connectivity),
+        IconSlotSpec("vpn", R.string.vpn_key, R.string.network_and_connectivity),
+        IconSlotSpec("airplane", R.string.airplane_mode, R.string.network_and_connectivity),
+        IconSlotSpec("data_saver", R.string.data_saver, R.string.network_and_connectivity),
+        IconSlotSpec("bluetooth", R.string.bluetooth, R.string.peripherals_and_audio),
+        IconSlotSpec("bluetooth_handsfree_battery", R.string.bluetooth_device_battery, R.string.peripherals_and_audio),
+        IconSlotSpec("headset", R.string.wired_headset, R.string.peripherals_and_audio),
+        IconSlotSpec("wireless_headset", R.string.wireless_headset, R.string.peripherals_and_audio),
+        IconSlotSpec("nfc", R.string.nfc, R.string.peripherals_and_audio),
+        IconSlotSpec("handle_battery", R.string.camera_grip_battery, R.string.peripherals_and_audio),
+        IconSlotSpec("location", R.string.location_services, R.string.system_status),
+        IconSlotSpec("alarm_clock", R.string.alarm, R.string.system_status),
+        IconSlotSpec("volume", R.string.silent_vibrate, R.string.system_status),
+        IconSlotSpec("zen", R.string.do_not_disturb, R.string.system_status),
+        IconSlotSpec("second_space", R.string.second_space, R.string.system_status),
+        IconSlotSpec("camera", R.string.camera_privacy_indicator, R.string.system_status),
+        IconSlotSpec("phone", R.string.linked_phone, R.string.hyperconnect_devices),
+        IconSlotSpec("pad", R.string.linked_tablet, R.string.hyperconnect_devices),
+        IconSlotSpec("pc", R.string.linked_computer, R.string.hyperconnect_devices),
+        IconSlotSpec("tv", R.string.linked_tv, R.string.hyperconnect_devices),
+        IconSlotSpec("car", R.string.linked_car, R.string.hyperconnect_devices),
+        IconSlotSpec("sound_box", R.string.linked_speaker, R.string.hyperconnect_devices),
+        IconSlotSpec("stereo", R.string.linked_stereo, R.string.hyperconnect_devices),
+        IconSlotSpec("glasses", R.string.linked_glasses, R.string.hyperconnect_devices),
+        IconSlotSpec("dist_compute", R.string.linked_distributed_computing, R.string.hyperconnect_devices)
     )
 
     val defaultIconOrder: List<String> = listOf(
@@ -369,11 +371,11 @@ object StatusBarCatalog {
         "location"
     )
 
-    val compoundSlotLabels: Map<String, String> = mapOf(
-        "zen" to "勿扰模式",
-        "volume" to "静音 / 震动",
-        "alarm_clock" to "闹钟",
-        "location" to "定位"
+    val compoundSlotLabels: Map<String, Int> = mapOf(
+        "zen" to R.string.do_not_disturb,
+        "volume" to R.string.silent_vibrate,
+        "alarm_clock" to R.string.alarm,
+        "location" to R.string.location
     )
 }
 

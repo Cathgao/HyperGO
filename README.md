@@ -79,6 +79,7 @@
 | Android | 15 及以上（minSdk 35） |
 | 架构 | 仅 arm64-v8a |
 | 框架 | 支持现代 libxposed API（API 101 及以上）的 LSPosed |
+| 界面语言 | 简体中文、English、日本語、한국어、Deutsch、Français、العربية（默认跟随系统，可在 HyperGO 的设置中切换） |
 
 ## 安装与使用
 
@@ -124,6 +125,15 @@ keyPassword=你的密钥密码
 ```
 
 </details>
+
+## 翻译
+
+默认语言为英语，文本位于 `app/src/main/res/values/`，其他语言在对应的 `values-*/` 目录。每种语言各有两个文件：
+
+- `strings.xml`：界面文本，以及模块写入系统和其他应用的文本。
+- `strings_search.xml`：首页搜索用的关键词，以空格分隔，不会显示出来。
+
+繁体中文目前在构建时直接复制简体中文。新增语言时，还需要更新 `res/xml/locales_config.xml`、`app/build.gradle.kts` 中的 `localeFilters` 和 `AppLanguage`。
 
 ## 持续集成与发版
 

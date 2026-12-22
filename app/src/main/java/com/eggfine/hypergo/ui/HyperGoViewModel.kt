@@ -3,10 +3,12 @@ package com.eggfine.hypergo.ui
 import android.app.Application
 import android.net.Uri
 import android.widget.Toast
+import androidx.annotation.StringRes
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.eggfine.hypergo.FrameworkStatus
 import com.eggfine.hypergo.HyperGoApp
+import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.BackupAndRestoreHelper
 import com.eggfine.hypergo.data.DiagnosticLogSnapshot
 import com.eggfine.hypergo.data.DiagnosticTools
@@ -56,110 +58,110 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-enum class HyperGoTab(val label: String) {
-    MODULES("功能"),
-    SETTINGS("设置"),
-    ABOUT("关于")
+enum class HyperGoTab(@StringRes val labelRes: Int) {
+    MODULES(R.string.tab_features),
+    SETTINGS(R.string.tab_settings),
+    ABOUT(R.string.tab_about)
 }
 
-enum class HyperGoPreset(val title: String, val subtitle: String) {
+enum class HyperGoPreset(@StringRes val titleRes: Int, @StringRes val subtitleRes: Int) {
     IPHONE_ISLAND(
-        title = "果味灵动岛套装",
-        subtitle = "常驻超级岛、焦点白名单与 iOS 双排信号"
+        titleRes = R.string.dynamic_island_preset,
+        subtitleRes = R.string.dynamic_island_preset_summary
     ),
     HYPEROS4_CONNECT(
-        title = "澎湃 4 旗舰互联套装",
-        subtitle = "背屏生态解放、超级岛 4.0、VoIP 无痕录音与 AI 识屏解禁"
+        titleRes = R.string.hyperos_4_flagship_connectivity_preset,
+        subtitleRes = R.string.hyperos_4_flagship_connectivity_preset_summary
     ),
     HYPER_PURE(
-        title = "澎湃纯净防打扰",
-        subtitle = "净化商店、安装器、短信与管家广告，跳过高危读秒"
+        titleRes = R.string.clean_and_quiet_preset,
+        subtitleRes = R.string.clean_and_quiet_preset_summary
     ),
     GEEK_STATUSBAR(
-        title = "极客状态栏套装",
-        subtitle = "状态栏时钟显秒、实时网速与电池功耗详情"
+        titleRes = R.string.power_user_status_bar_preset,
+        subtitleRes = R.string.power_user_status_bar_preset_summary
     )
 }
 
-enum class HyperGoSubPage(val title: String) {
+enum class HyperGoSubPage(@StringRes val titleRes: Int) {
     // 1. Status Bar & Dynamic Island
-    STATUSBAR_ROW("整行大小与位置"),
-    CLOCK_FONT("时钟与字体"),
-    MOBILE("移动网络与 5G"),
-    STACKED_SIGNAL("双排信号图标"),
-    WIFI("WLAN 图标"),
-    BATTERY("电池与电量"),
-    NET_SPEED("实时网速"),
-    ICON_TUNER("图标显隐与排序"),
-    LEFT_COMPOUND("左移与组合图标"),
-    ISLAND_GESTURE("超级岛常驻与状态栏手势"),
-    ISLAND4_FLASHLIGHT("超级岛 4.0 与锁屏手电筒"),
+    STATUSBAR_ROW(R.string.row_size_and_position),
+    CLOCK_FONT(R.string.page_clock_font),
+    MOBILE(R.string.mobile_network_and_5g),
+    STACKED_SIGNAL(R.string.stacked_signal_icon),
+    WIFI(R.string.wifi_icon),
+    BATTERY(R.string.battery),
+    NET_SPEED(R.string.network_speed),
+    ICON_TUNER(R.string.icon_visibility_and_order),
+    LEFT_COMPOUND(R.string.left_side_and_combined_icons),
+    ISLAND_GESTURE(R.string.always_on_hyperisland_and_gestures),
+    ISLAND4_FLASHLIGHT(R.string.hyperisland_4_0_and_lock_screen),
 
     // 2. Launcher, Notification & Control Center
-    NOTIF_CONTROL_CENTER("通知与控制中心"),
-    GESTURE_NAV("手势与最近任务"),
-    SUB_SCREEN("妙享背屏与负一屏"),
+    NOTIF_CONTROL_CENTER(R.string.notifications_and_control_center),
+    GESTURE_NAV(R.string.gestures_and_recents),
+    SUB_SCREEN(R.string.rear_display_and_app_vault),
 
     // 3. HyperAI & Cross-Device Connect
-    HYPER_AI("澎湃 AI 与传送门"),
-    BLUETOOTH_AUDIO("蓝牙与音频增强"),
-    CARWITH_CONNECT("CarWith 车载互联"),
-    HYPER_CONNECT("HyperConnect 跨端互通"),
+    HYPER_AI(R.string.page_hyperai_taplus),
+    BLUETOOTH_AUDIO(R.string.bluetooth_and_audio),
+    CARWITH_CONNECT(R.string.carwith),
+    HYPER_CONNECT(R.string.hyperconnect),
 
     // 4. App Purification & Downloads
-    PACKAGE_INSTALLER("应用包管理组件"),
-    MARKET("小米应用商店"),
-    UPDATER("系统更新控制"),
-    DOWNLOADS("下载管理净化"),
-    BROWSER("小米浏览器"),
-    THEME_MANAGER("主题壁纸"),
+    PACKAGE_INSTALLER(R.string.package_installer),
+    MARKET(R.string.page_app_store),
+    UPDATER(R.string.page_system_update),
+    DOWNLOADS(R.string.page_downloads),
+    BROWSER(R.string.xiaomi_browser),
+    THEME_MANAGER(R.string.themes),
 
     // 5. Communication, Privacy & Security
-    TELECOM("通话与 VoIP 录音"),
-    COMM_MODEM("短信与通讯录"),
-    MODEM_NETWORK("基带与双卡网络"),
-    ANTIFRAUD_TELEMETRY("云控反诈与遥测"),
-    SECURITY_CENTER_UI("手机管家增强"),
+    TELECOM(R.string.calls_and_voip_recording),
+    COMM_MODEM(R.string.messages_and_contacts),
+    MODEM_NETWORK(R.string.modem_and_dual_sim),
+    ANTIFRAUD_TELEMETRY(R.string.cloud_control_anti_fraud_and_telemetry),
+    SECURITY_CENTER_UI(R.string.page_security_app),
 
     // 6. System Framework & Geek Tools
-    COREPATCH_INSTALL("核心破解与安装"),
-    DISPLAY_SECURITY("显示与安全限制"),
-    BACKGROUND_THERMAL("后台与温控优化"),
-    SETTINGS_ENHANCE("系统设置增强"),
-    STORAGE_FILES("文件与存储限制"),
-    SHARE_SEARCH("分享与全局搜索"),
-    NFC_ROAMING("NFC 与漫游增强"),
-    UTILITIES_IME("系统组件与输入法"),
+    COREPATCH_INSTALL(R.string.corepatch_and_app_installation),
+    DISPLAY_SECURITY(R.string.display_and_security_limits),
+    BACKGROUND_THERMAL(R.string.background_and_thermal_tuning),
+    SETTINGS_ENHANCE(R.string.page_settings_app),
+    STORAGE_FILES(R.string.file_and_storage_limits),
+    SHARE_SEARCH(R.string.page_share_search),
+    NFC_ROAMING(R.string.nfc_and_roaming),
+    UTILITIES_IME(R.string.page_system_tools),
 
     // Engineering & Diagnostics
-    SCOPE_HOT_RELOAD("作用域与热重载"),
-    DIAGNOSTICS_LOGS("安全模式与日志诊断");
+    SCOPE_HOT_RELOAD(R.string.scopes_and_hot_reload),
+    DIAGNOSTICS_LOGS(R.string.safe_mode_and_diagnostics);
 
-    fun restartableScopeOrNull(): Pair<String, String>? = when (this) {
-        ISLAND4_FLASHLIGHT -> "miui.systemui.plugin" to "超级岛与界面组件"
-        NOTIF_CONTROL_CENTER -> "com.android.systemui" to "系统界面与控制中心"
-        GESTURE_NAV -> "com.miui.home" to "系统桌面与导航"
-        SUB_SCREEN -> "com.xiaomi.subscreencenter" to "妙享背屏与负一屏"
-        HYPER_AI -> "com.xiaomi.aicr" to "澎湃 AI 与传送门"
-        BLUETOOTH_AUDIO -> "com.xiaomi.bluetooth" to "蓝牙与音频服务"
-        CARWITH_CONNECT -> "com.miui.carlink" to "CarWith 车载互联"
-        HYPER_CONNECT -> "com.milink.service" to "跨端互联服务"
-        PACKAGE_INSTALLER -> "com.miui.packageinstaller" to "应用包管理组件"
-        MARKET -> "com.xiaomi.market" to "应用商店"
-        UPDATER -> "com.android.updater" to "系统更新"
-        DOWNLOADS -> "com.android.providers.downloads.ui" to "下载管理"
-        BROWSER -> "com.android.browser" to "小米浏览器"
-        THEME_MANAGER -> "com.android.thememanager" to "主题壁纸"
-        TELECOM -> "com.android.incallui" to "通话与录音服务"
-        COMM_MODEM -> "com.android.mms" to "短信与通讯录"
-        ANTIFRAUD_TELEMETRY -> "com.miui.securitycenter" to "手机管家与安全组件"
-        SECURITY_CENTER_UI -> "com.miui.securitycenter" to "手机管家"
-        BACKGROUND_THERMAL -> "com.miui.powerkeeper" to "电量与性能"
-        SETTINGS_ENHANCE -> "com.android.settings" to "系统设置"
-        STORAGE_FILES -> "com.android.fileexplorer" to "文件管理与存储"
-        SHARE_SEARCH -> "com.android.intentresolver" to "分享面板与全局搜索"
-        NFC_ROAMING -> "com.miui.tsmclient" to "智能卡与漫游服务"
-        UTILITIES_IME -> "com.xiaomi.barrage" to "实用系统组件"
+    fun restartableScopeOrNull(): Pair<String, Int>? = when (this) {
+        ISLAND4_FLASHLIGHT -> "miui.systemui.plugin" to R.string.hyperisland_and_system_ui_plugin
+        NOTIF_CONTROL_CENTER -> "com.android.systemui" to R.string.scope_systemui_control_center
+        GESTURE_NAV -> "com.miui.home" to R.string.system_launcher_and_navigation
+        SUB_SCREEN -> "com.xiaomi.subscreencenter" to R.string.rear_display_and_app_vault
+        HYPER_AI -> "com.xiaomi.aicr" to R.string.page_hyperai_taplus
+        BLUETOOTH_AUDIO -> "com.xiaomi.bluetooth" to R.string.bluetooth_and_audio_services
+        CARWITH_CONNECT -> "com.miui.carlink" to R.string.carwith
+        HYPER_CONNECT -> "com.milink.service" to R.string.cross_device_services
+        PACKAGE_INSTALLER -> "com.miui.packageinstaller" to R.string.package_installer
+        MARKET -> "com.xiaomi.market" to R.string.app_store
+        UPDATER -> "com.android.updater" to R.string.app_system_updates
+        DOWNLOADS -> "com.android.providers.downloads.ui" to R.string.app_downloads
+        BROWSER -> "com.android.browser" to R.string.xiaomi_browser
+        THEME_MANAGER -> "com.android.thememanager" to R.string.themes
+        TELECOM -> "com.android.incallui" to R.string.scope_calls_recording
+        COMM_MODEM -> "com.android.mms" to R.string.messages_and_contacts
+        ANTIFRAUD_TELEMETRY -> "com.miui.securitycenter" to R.string.scope_security_services
+        SECURITY_CENTER_UI -> "com.miui.securitycenter" to R.string.app_security
+        BACKGROUND_THERMAL -> "com.miui.powerkeeper" to R.string.battery_and_performance
+        SETTINGS_ENHANCE -> "com.android.settings" to R.string.app_settings
+        STORAGE_FILES -> "com.android.fileexplorer" to R.string.file_manager_and_storage
+        SHARE_SEARCH -> "com.android.intentresolver" to R.string.scope_share_search
+        NFC_ROAMING -> "com.miui.tsmclient" to R.string.smart_cards_and_roaming_services
+        UTILITIES_IME -> "com.xiaomi.barrage" to R.string.scope_system_tools
         else -> null
     }
 }
@@ -179,10 +181,11 @@ data class HyperGoUiState(
     val feedbackMessage: String? = null,
     val diagnosticLogs: DiagnosticLogSnapshot? = null,
     val nativeHomeFuseTripped: Boolean = false,
-    val nativeHomeProbeStatus: String = "点击下方读取或下拉刷新",
+    /** `null` until the probe log has been read once. */
+    val nativeHomeProbeStatus: String? = null,
     val terminalOutput: String = "",
     val prefsSnapshot: Map<String, Any?> = emptyMap(),
-    val pendingRestartScope: Pair<String, String>? = null,
+    val pendingRestartScope: Pair<String, Int>? = null,
     val needsRootAuthPrompt: Boolean = false,
     val installedRootManager: InstalledRootManager? = null,
     val highlightedItemTitle: String? = null
@@ -389,7 +392,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
 
     fun updateSystemForScope(
         scopePkg: String,
-        scopeLabel: String,
+        @StringRes scopeLabelRes: Int,
         transform: (SystemModulesConfig) -> SystemModulesConfig
     ) {
         val prev = localState.value.system
@@ -400,7 +403,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
             maxFailures = updated.engineering.safeModeFuseThreshold
         )
         val nextPending = if (prev != updated) {
-            scopePkg to scopeLabel
+            scopePkg to scopeLabelRes
         } else {
             localState.value.pendingRestartScope
         }
@@ -426,7 +429,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                 prefs.saveStatusBarConfig(updatedSb)
                 localState.value = localState.value.copy(
                     statusBar = updatedSb,
-                    feedbackMessage = "已启用「${preset.title}」，常驻超级岛与 iOS 信号图标已实时生效"
+                    feedbackMessage = HyperGoApp.str(R.string.preset_feedback_island, HyperGoApp.str(preset.titleRes))
                 )
             }
 
@@ -463,8 +466,8 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                 prefs.saveSystemConfig(updatedSys)
                 localState.value = localState.value.copy(
                     system = updatedSys,
-                    pendingRestartScope = "miui.systemui.plugin" to "超级岛与界面组件",
-                    feedbackMessage = "已启用「${preset.title}」，点击重开生效即可激活澎湃 4 旗舰互联增强"
+                    pendingRestartScope = "miui.systemui.plugin" to R.string.hyperisland_and_system_ui_plugin,
+                    feedbackMessage = HyperGoApp.str(R.string.preset_feedback_connect, HyperGoApp.str(preset.titleRes))
                 )
             }
 
@@ -527,8 +530,8 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                 prefs.saveSystemConfig(updatedSys)
                 localState.value = localState.value.copy(
                     system = updatedSys,
-                    pendingRestartScope = "com.xiaomi.market" to "应用商店与安装器",
-                    feedbackMessage = "已启用「${preset.title}」，点击重开生效即可立即净化广告与拦截弹窗"
+                    pendingRestartScope = "com.xiaomi.market" to R.string.app_store_and_installer,
+                    feedbackMessage = HyperGoApp.str(R.string.preset_feedback_clean, HyperGoApp.str(preset.titleRes))
                 )
             }
 
@@ -551,11 +554,11 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                 prefs.saveStatusBarConfig(updatedSb)
                 localState.value = localState.value.copy(
                     statusBar = updatedSb,
-                    feedbackMessage = "已启用「${preset.title}」，时钟显秒、极简网速与电池功耗已实时开启"
+                    feedbackMessage = HyperGoApp.str(R.string.preset_feedback_power_user, HyperGoApp.str(preset.titleRes))
                 )
             }
         }
-        showNativeToastIfNeeded("已应用套装：${preset.title}")
+        showNativeToastIfNeeded(HyperGoApp.str(R.string.preset_applied, HyperGoApp.str(preset.titleRes)))
     }
 
     fun resetSubPage(subPage: HyperGoSubPage) {
@@ -600,7 +603,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                 prefs.saveStatusBarConfig(next)
                 localState.value = localState.value.copy(
                     statusBar = next,
-                    feedbackMessage = "已恢复「${subPage.title}」默认配置"
+                    feedbackMessage = HyperGoApp.str(R.string.page_restored_to_defaults, HyperGoApp.str(subPage.titleRes))
                 )
             }
 
@@ -633,7 +636,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                 prefs.saveStatusBarConfig(next)
                 localState.value = localState.value.copy(
                     statusBar = next,
-                    feedbackMessage = "已恢复「${subPage.title}」默认配置"
+                    feedbackMessage = HyperGoApp.str(R.string.page_restored_to_defaults, HyperGoApp.str(subPage.titleRes))
                 )
             }
 
@@ -655,7 +658,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                 prefs.saveStatusBarConfig(next)
                 localState.value = localState.value.copy(
                     statusBar = next,
-                    feedbackMessage = "已恢复「${subPage.title}」默认配置"
+                    feedbackMessage = HyperGoApp.str(R.string.page_restored_to_defaults, HyperGoApp.str(subPage.titleRes))
                 )
             }
 
@@ -675,7 +678,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                 prefs.saveStatusBarConfig(next)
                 localState.value = localState.value.copy(
                     statusBar = next,
-                    feedbackMessage = "已恢复「${subPage.title}」默认配置"
+                    feedbackMessage = HyperGoApp.str(R.string.page_restored_to_defaults, HyperGoApp.str(subPage.titleRes))
                 )
             }
 
@@ -713,7 +716,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                 prefs.saveStatusBarConfig(next)
                 localState.value = localState.value.copy(
                     statusBar = next,
-                    feedbackMessage = "已恢复「${subPage.title}」默认配置"
+                    feedbackMessage = HyperGoApp.str(R.string.page_restored_to_defaults, HyperGoApp.str(subPage.titleRes))
                 )
             }
 
@@ -731,7 +734,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                 prefs.saveStatusBarConfig(next)
                 localState.value = localState.value.copy(
                     statusBar = next,
-                    feedbackMessage = "已恢复「${subPage.title}」默认配置"
+                    feedbackMessage = HyperGoApp.str(R.string.page_restored_to_defaults, HyperGoApp.str(subPage.titleRes))
                 )
             }
 
@@ -743,7 +746,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                 prefs.saveStatusBarConfig(next)
                 localState.value = localState.value.copy(
                     statusBar = next,
-                    feedbackMessage = "已恢复「${subPage.title}」默认配置"
+                    feedbackMessage = HyperGoApp.str(R.string.page_restored_to_defaults, HyperGoApp.str(subPage.titleRes))
                 )
             }
 
@@ -761,7 +764,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                 prefs.saveStatusBarConfig(next)
                 localState.value = localState.value.copy(
                     statusBar = next,
-                    feedbackMessage = "已恢复「${subPage.title}」默认配置"
+                    feedbackMessage = HyperGoApp.str(R.string.page_restored_to_defaults, HyperGoApp.str(subPage.titleRes))
                 )
             }
 
@@ -777,7 +780,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                 prefs.saveStatusBarConfig(next)
                 localState.value = localState.value.copy(
                     statusBar = next,
-                    feedbackMessage = "已恢复「${subPage.title}」默认配置"
+                    feedbackMessage = HyperGoApp.str(R.string.page_restored_to_defaults, HyperGoApp.str(subPage.titleRes))
                 )
             }
 
@@ -797,7 +800,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                 prefs.saveStatusBarConfig(next)
                 localState.value = localState.value.copy(
                     statusBar = next,
-                    feedbackMessage = "已恢复「${subPage.title}」默认配置"
+                    feedbackMessage = HyperGoApp.str(R.string.page_restored_to_defaults, HyperGoApp.str(subPage.titleRes))
                 )
             }
 
@@ -1135,7 +1138,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                 saveResetSystem(next, subPage)
             }
         }
-        showNativeToastIfNeeded("已恢复「${subPage.title}」默认配置")
+        showNativeToastIfNeeded(HyperGoApp.str(R.string.page_restored_to_defaults, HyperGoApp.str(subPage.titleRes)))
     }
 
     private fun saveResetSystem(next: SystemModulesConfig, subPage: HyperGoSubPage) {
@@ -1143,7 +1146,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         localState.value = localState.value.copy(
             system = next,
             pendingRestartScope = subPage.restartableScopeOrNull(),
-            feedbackMessage = "已恢复「${subPage.title}」默认配置"
+            feedbackMessage = HyperGoApp.str(R.string.page_restored_to_defaults, HyperGoApp.str(subPage.titleRes))
         )
     }
 
@@ -1152,9 +1155,9 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         val ok = LauncherIconHelper.setHidden(ctx, hidden)
         val msg = if (ok) {
             updateSystem { it.copy(engineering = it.engineering.copy(hideLauncherIcon = hidden)) }
-            if (hidden) "已隐藏桌面图标，可通过系统设置或 LSPosed 打开" else "已恢复桌面图标"
+            if (hidden) HyperGoApp.str(R.string.launcher_icon_hidden_open_hypergo) else HyperGoApp.str(R.string.launcher_icon_restored)
         } else {
-            "修改桌面图标状态失败"
+            HyperGoApp.str(R.string.couldnt_change_launcher_icon)
         }
         notifyFeedback(msg)
     }
@@ -1162,7 +1165,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     fun resetStatusBarConfig() {
         val defaults = StatusBarConfig()
         prefs.saveStatusBarConfig(defaults)
-        val msg = "状态栏配置已重置"
+        val msg = HyperGoApp.str(R.string.status_bar_settings_reset)
         localState.value = localState.value.copy(
             statusBar = defaults,
             feedbackMessage = msg
@@ -1183,7 +1186,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         )
         SafeModeFuse.reset()
         LauncherIconHelper.setHidden(getApplication(), false)
-        val msg = "全部模块配置已恢复默认值"
+        val msg = HyperGoApp.str(R.string.all_module_settings_restored_defaults)
         localState.value = localState.value.copy(
             moduleEnabled = true,
             debugLogEnabled = false,
@@ -1199,8 +1202,8 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         val ctx = getApplication<Application>()
         val res = BackupAndRestoreHelper.exportToUri(ctx, prefs, uri)
         val msg = res.fold(
-            onSuccess = { count -> "配置导出成功（共 $count 项）" },
-            onFailure = { e -> "导出失败：${e.message}" }
+            onSuccess = { count -> HyperGoApp.str(R.string.settings_exported_items, count) },
+            onFailure = { e -> HyperGoApp.str(R.string.export_failed, e.message ?: e.javaClass.simpleName) }
         )
         notifyFeedback(msg)
     }
@@ -1231,9 +1234,9 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                     moduleEnabled = prefs.moduleEnabled,
                     debugLogEnabled = prefs.debugLogEnabled
                 )
-                "配置恢复成功（共 $count 项），请重启对应作用域"
+                HyperGoApp.str(R.string.settings_restored_items_restart_affected_scopes, count)
             },
-            onFailure = { e -> "恢复失败：${e.message}" }
+            onFailure = { e -> HyperGoApp.str(R.string.restore_failed, e.message ?: e.javaClass.simpleName) }
         )
         notifyFeedback(msg)
     }
@@ -1242,12 +1245,12 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         val ctx = getApplication<Application>()
         val resultMsg = runCatching {
             val bytes = ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-                ?: return@runCatching "无法读取文件"
-            if (bytes.isEmpty()) return@runCatching "文件为空"
-            if (bytes.size > maxBytes) return@runCatching "文件过大"
+                ?: return@runCatching HyperGoApp.str(R.string.couldnt_read_file)
+            if (bytes.isEmpty()) return@runCatching HyperGoApp.str(R.string.file_is_empty)
+            if (bytes.size > maxBytes) return@runCatching HyperGoApp.str(R.string.file_is_too_large)
             val ok = HyperGoApp.writeRemoteFile(targetFileName, bytes)
-            if (ok) "导入成功（${bytes.size / 1024} KB）" else "框架未绑定，暂未写入"
-        }.getOrElse { "导入失败" }
+            if (ok) HyperGoApp.str(R.string.imported_kb, bytes.size / 1024) else HyperGoApp.str(R.string.framework_not_connected_nothing_was_written)
+        }.getOrElse { HyperGoApp.str(R.string.import_failed) }
         notifyFeedback(resultMsg)
     }
 
@@ -1274,7 +1277,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         localState.value = localState.value.copy(needsRootAuthPrompt = false)
         if (!launched) {
             notifyFeedback(
-                message = "未能直接打开 Root 管理器，请手动打开 SukiSU Ultra / KernelSU / Magisk 授予权限",
+                message = HyperGoApp.str(R.string.root_manager_open_failed),
                 longDuration = true
             )
         }
@@ -1292,7 +1295,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         val ctx = getApplication<Application>()
         viewModelScope.launch {
             val result = when {
-                scope.second == "应用商店与安装器" -> RootRestartHelper.restart(RestartTarget.APP_INSTALL_STORE)
+                scope.second == R.string.app_store_and_installer -> RootRestartHelper.restart(RestartTarget.APP_INSTALL_STORE)
                 scope.first == "com.miui.securitycenter" && activePage == HyperGoSubPage.ANTIFRAUD_TELEMETRY ->
                     RootRestartHelper.restart(RestartTarget.SECURITY_SERVICES)
                 scope.first == "com.android.fileexplorer" && activePage == HyperGoSubPage.STORAGE_FILES ->
@@ -1379,10 +1382,11 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                 else -> RootRestartHelper.forceStopAndRelaunch(ctx, scope.first, relaunch = relaunch)
             }
             if (result.success) {
+                val scopeLabel = HyperGoApp.str(scope.second)
                 val feedback = if (scope.first == "com.miui.home") {
-                    "已重开${scope.second}（日常开关 2 秒热生效；HyperOS 4 零 DEX 桌面由 hyos_spawner 预加载原生库，更新模块 APK 后需软重启生效）"
+                    HyperGoApp.str(R.string.restarted_launcher, scopeLabel)
                 } else {
-                    "已重开${scope.second}，新配置已生效"
+                    HyperGoApp.str(R.string.restarted_scope, scopeLabel)
                 }
                 localState.value = localState.value.copy(
                     pendingRestartScope = null,
@@ -1413,7 +1417,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                 val nextPending = if (curPending?.first == "com.xiaomi.subscreencenter") null else curPending
                 localState.value = localState.value.copy(
                     pendingRestartScope = nextPending,
-                    feedbackMessage = "已重开妙享背屏中心与智能助理组件"
+                    feedbackMessage = HyperGoApp.str(R.string.rear_display_and_app_vault_restarted)
                 )
             } else if (result.isRootDenied) {
                 localState.value = localState.value.copy(
@@ -1489,7 +1493,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                 val trimmedPkg = packageName.trim()
                 val nextPending = if (curPending?.first == trimmedPkg) null else curPending
                 val feedback = if (trimmedPkg == "com.miui.home") {
-                    "${result.message}（HyperOS 4 零 DEX 桌面由 hyos_spawner 预加载原生库，更新模块 APK 后需软重启生效；日常开关 2 秒热生效）"
+                    HyperGoApp.str(R.string.restarted_launcher_detail, result.message)
                 } else {
                     result.message
                 }
@@ -1584,7 +1588,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
 
     fun updateFixedTcpPortNumber(port: Int) {
         if (port !in 1024..65535) {
-            notifyFeedback("端口号必须在 1024 至 65535 之间")
+            notifyFeedback(HyperGoApp.str(R.string.port_range_error))
             return
         }
         val curFw = localState.value.system.framework
@@ -1596,7 +1600,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         if (curFw.adbFixedTcpPortEnabled) {
             setFixedTcpPortEnabled(enabled = true, port = port)
         } else {
-            notifyFeedback("已将自定义固定端口设为 $port（开启固定无线调试端口后立即生效）")
+            notifyFeedback(HyperGoApp.str(R.string.fixed_port_set_it_takes_effect, port))
         }
     }
 
@@ -1653,9 +1657,9 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                 .map { it.trim() }
                 .firstOrNull { it.isNotEmpty() && it != "__FUSE_TRIPPED__" }
             val probeSummary = when {
-                !probeRes.exitCode.equals(0) && rawOut.isBlank() -> "需授予 Root 权限后读取"
+                !probeRes.exitCode.equals(0) && rawOut.isBlank() -> HyperGoApp.str(R.string.launcher_probe_needs_root)
                 lastLine != null -> lastLine.take(64)
-                else -> "尚未触发（开启零 DEX 桌面引擎并重开桌面后生成）"
+                else -> HyperGoApp.str(R.string.launcher_probe_not_triggered)
             }
             localState.value = localState.value.copy(
                 diagnosticLogs = snapshot,
@@ -1672,9 +1676,9 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                 "rm -f /data/user_de/0/com.miui.home/cache/hypergo_native_fuse"
             )
             val msg = if (res.exitCode == 0) {
-                "已清理桌面 Native 熔断哨兵文件"
+                HyperGoApp.str(R.string.launcher_native_fuse_file_cleared)
             } else {
-                "清理失败（请确认已授予 Root 权限）"
+                HyperGoApp.str(R.string.launcher_fuse_clear_failed)
             }
             notifyFeedback(msg)
             refreshDiagnostics()
@@ -1684,7 +1688,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     fun clearLogs() {
         viewModelScope.launch {
             val ok = DiagnosticTools.clearLogcat()
-            notifyFeedback(if (ok) "已清空系统日志" else "清空日志失败（需要 Root）")
+            notifyFeedback(if (ok) HyperGoApp.str(R.string.system_log_cleared) else HyperGoApp.str(R.string.couldnt_clear_log_root_required))
             refreshDiagnostics()
         }
     }
@@ -1692,7 +1696,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     fun clearReflectCaches() {
         ReflectHelper.clearCaches()
         SafeModeFuse.reset()
-        notifyFeedback("已清理反射缓存并重置熔断计数")
+        notifyFeedback(HyperGoApp.str(R.string.reflection_cache_cleared_and_fuse_counters))
         refreshDiagnostics()
     }
 
@@ -1706,18 +1710,18 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                 )
             )
         }
-        notifyFeedback("已递增缓存代次至 Epoch #$nextEpoch，各混淆宿主下次冷启动将自动重建缓存")
+        notifyFeedback(HyperGoApp.str(R.string.cache_generation_raised_epoch_obfuscated_host, nextEpoch))
         refreshDiagnostics()
     }
 
     fun runDiagnosticTerminalCommand(command: String) {
         viewModelScope.launch {
-            localState.value = localState.value.copy(terminalOutput = "执行中...")
+            localState.value = localState.value.copy(terminalOutput = HyperGoApp.str(R.string.running))
             val res = DiagnosticTools.runRootCommand(command)
             val formatted = buildString {
                 appendLine("$ $command")
                 appendLine("[exit=${res.exitCode}]")
-                append(res.output.ifBlank { "(无输出)" })
+                append(res.output.ifBlank { HyperGoApp.str(R.string.no_output) })
             }
             localState.value = localState.value.copy(terminalOutput = formatted)
         }
@@ -1736,34 +1740,34 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         prev: SystemModulesConfig,
         next: SystemModulesConfig,
         activeSubPage: HyperGoSubPage?
-    ): Pair<String, String>? {
+    ): Pair<String, Int>? {
         if (prev == next) return null
         return when {
-            prev.market != next.market -> "com.xiaomi.market" to "应用商店"
-            prev.packageInstaller != next.packageInstaller -> "com.miui.packageinstaller" to "应用包管理组件"
-            prev.updater != next.updater -> "com.android.updater" to "系统更新"
-            prev.downloads != next.downloads -> "com.android.providers.downloads.ui" to "下载管理"
-            prev.browser != next.browser -> "com.android.browser" to "小米浏览器"
-            prev.themeManager != next.themeManager -> "com.android.thememanager" to "主题壁纸"
-            prev.subScreen != next.subScreen -> "com.xiaomi.subscreencenter" to "妙享背屏与负一屏"
-            prev.island4 != next.island4 -> "miui.systemui.plugin" to "超级岛与界面组件"
-            prev.notifCc != next.notifCc -> "com.android.systemui" to "系统界面与控制中心"
-            prev.hyperAi != next.hyperAi -> "com.xiaomi.aicr" to "澎湃 AI 与传送门"
+            prev.market != next.market -> "com.xiaomi.market" to R.string.app_store
+            prev.packageInstaller != next.packageInstaller -> "com.miui.packageinstaller" to R.string.package_installer
+            prev.updater != next.updater -> "com.android.updater" to R.string.app_system_updates
+            prev.downloads != next.downloads -> "com.android.providers.downloads.ui" to R.string.app_downloads
+            prev.browser != next.browser -> "com.android.browser" to R.string.xiaomi_browser
+            prev.themeManager != next.themeManager -> "com.android.thememanager" to R.string.themes
+            prev.subScreen != next.subScreen -> "com.xiaomi.subscreencenter" to R.string.rear_display_and_app_vault
+            prev.island4 != next.island4 -> "miui.systemui.plugin" to R.string.hyperisland_and_system_ui_plugin
+            prev.notifCc != next.notifCc -> "com.android.systemui" to R.string.scope_systemui_control_center
+            prev.hyperAi != next.hyperAi -> "com.xiaomi.aicr" to R.string.page_hyperai_taplus
             prev.connectAudio != next.connectAudio -> {
                 when {
                     activeSubPage == HyperGoSubPage.TELECOM ||
                         prev.connectAudio.voipUnlockAllAppsRecording != next.connectAudio.voipUnlockAllAppsRecording ->
-                        "com.android.incallui" to "通话与录音服务"
+                        "com.android.incallui" to R.string.scope_calls_recording
                     prev.connectAudio.carWithUnlockAllApps != next.connectAudio.carWithUnlockAllApps ||
                         prev.connectAudio.carWithBypassModelAndCloud != next.connectAudio.carWithBypassModelAndCloud ||
                         prev.connectAudio.carWithUnlockResAndFps != next.connectAudio.carWithUnlockResAndFps ->
-                        "com.miui.carlink" to "CarWith 车载互联"
+                        "com.miui.carlink" to R.string.carwith
                     prev.connectAudio.hcUnlockAppleWatchNotifFilter != next.connectAudio.hcUnlockAppleWatchNotifFilter ||
                         prev.connectAudio.hcUnlockMirrorCastAndClipboard != next.connectAudio.hcUnlockMirrorCastAndClipboard ||
                         prev.connectAudio.hcBlockLeboJunkFiles != next.connectAudio.hcBlockLeboJunkFiles ||
                         prev.connectAudio.hcEnhanceAppleRelayAndAiSummary != next.connectAudio.hcEnhanceAppleRelayAndAiSummary ->
-                        "com.milink.service" to "跨端互联服务"
-                    else -> "com.xiaomi.bluetooth" to "蓝牙与音频服务"
+                        "com.milink.service" to R.string.cross_device_services
+                    else -> "com.xiaomi.bluetooth" to R.string.bluetooth_and_audio_services
                 }
             }
             prev.shareSearchNfc != next.shareSearchNfc -> {
@@ -1773,9 +1777,9 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                     prev.shareSearchNfc.tsmAutoToggleNfc != next.shareSearchNfc.tsmAutoToggleNfc ||
                     prev.shareSearchNfc.blockSim2RoamActivate != next.shareSearchNfc.blockSim2RoamActivate
                 ) {
-                    "com.miui.tsmclient" to "智能卡与漫游服务"
+                    "com.miui.tsmclient" to R.string.smart_cards_and_roaming_services
                 } else {
-                    "com.android.intentresolver" to "分享面板与全局搜索"
+                    "com.android.intentresolver" to R.string.scope_share_search
                 }
             }
             prev.commModem != next.commModem -> {
@@ -1784,14 +1788,14 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                     prev.commModem.mmsDisableFraudTips != next.commModem.mmsDisableFraudTips ||
                     prev.commModem.contactsBlockAds != next.commModem.contactsBlockAds
                 ) {
-                    "com.android.mms" to "短信与通讯录"
+                    "com.android.mms" to R.string.messages_and_contacts
                 } else {
                     null
                 }
             }
-            prev.utilitiesIme != next.utilitiesIme -> "com.xiaomi.barrage" to "实用系统组件"
-            prev.telecom != next.telecom -> "com.android.incallui" to "通话与录音服务"
-            prev.gestureNav != next.gestureNav -> "com.miui.home" to "系统桌面与导航"
+            prev.utilitiesIme != next.utilitiesIme -> "com.xiaomi.barrage" to R.string.scope_system_tools
+            prev.telecom != next.telecom -> "com.android.incallui" to R.string.scope_calls_recording
+            prev.gestureNav != next.gestureNav -> "com.miui.home" to R.string.system_launcher_and_navigation
             prev.security != next.security -> {
                 if (activeSubPage == HyperGoSubPage.ANTIFRAUD_TELEMETRY ||
                     prev.security.blockXsofFraudDb != next.security.blockXsofFraudDb ||
@@ -1804,9 +1808,9 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                     prev.security.blockMiTrustDeviceStatus != next.security.blockMiTrustDeviceStatus ||
                     prev.security.blockMiuiAnalytics != next.security.blockMiuiAnalytics
                 ) {
-                    "com.miui.securitycenter" to "手机管家与安全组件"
+                    "com.miui.securitycenter" to R.string.scope_security_services
                 } else {
-                    "com.miui.securitycenter" to "手机管家"
+                    "com.miui.securitycenter" to R.string.app_security
                 }
             }
             prev.settingsStorage != next.settingsStorage -> {
@@ -1814,15 +1818,15 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                     prev.settingsStorage.fileExplorerSingleLineFolder != next.settingsStorage.fileExplorerSingleLineFolder ||
                     prev.settingsStorage.bypassPhotoPicker != next.settingsStorage.bypassPhotoPicker
                 ) {
-                    "com.android.fileexplorer" to "文件管理与存储"
+                    "com.android.fileexplorer" to R.string.file_manager_and_storage
                 } else {
-                    "com.android.settings" to "系统设置"
+                    "com.android.settings" to R.string.app_settings
                 }
             }
             prev.framework.disableThermalKillAndLimit != next.framework.disableThermalKillAndLimit ->
-                "com.miui.powerkeeper" to "电量与性能"
+                "com.miui.powerkeeper" to R.string.battery_and_performance
             prev.framework.adbWifiKeepAlive != next.framework.adbWifiKeepAlive ->
-                "com.android.settings" to "系统设置"
+                "com.android.settings" to R.string.app_settings
             else -> null
         }
     }

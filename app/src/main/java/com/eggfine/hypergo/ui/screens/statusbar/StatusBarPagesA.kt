@@ -13,7 +13,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.UiStyle
 import com.eggfine.hypergo.hook.core.BatteryVisualStyle
 import com.eggfine.hypergo.hook.core.MobileTypeFontStyle
@@ -38,6 +40,7 @@ import com.eggfine.hypergo.ui.designsystem.LocalUiStyle
 import com.eggfine.hypergo.ui.designsystem.rememberBatteryStyleOptions
 import com.eggfine.hypergo.ui.designsystem.rememberSignalStyleOptions
 import com.eggfine.hypergo.ui.designsystem.rememberWifiStyleOptions
+import java.util.Locale
 import kotlin.math.roundToInt
 
 @Composable
@@ -78,62 +81,62 @@ fun ClockAndFontPage(
         }
 
         item {
-            HyperGoSectionTitle("时钟")
+            HyperGoSectionTitle(stringResource(R.string.clock))
             HyperGoCard {
                 HyperGoSwitchItem(
-                    title = "自定义状态栏时钟",
+                    title = stringResource(R.string.custom_status_bar_clock),
                     checked = config.clockEnabled,
                     onCheckedChange = { v -> onUpdate { it.copy(clockEnabled = v) } }
                 )
                 if (config.clockEnabled) {
                     HyperGoDivider()
                     HyperGoSwitchItem(
-                        title = "极客模式",
-                        summary = "手动填写日期时间格式串",
+                        title = stringResource(R.string.advanced_mode),
+                        summary = stringResource(R.string.advanced_mode_summary),
                         checked = config.clockGeekMode,
                         onCheckedChange = { v -> onUpdate { it.copy(clockGeekMode = v) } }
                     )
                     if (!config.clockGeekMode) {
                         HyperGoDivider()
                         HyperGoSwitchItem(
-                            title = "显示秒数",
+                            title = stringResource(R.string.show_seconds),
                             checked = config.clockShowSeconds,
                             onCheckedChange = { v -> onUpdate { it.copy(clockShowSeconds = v) } }
                         )
                         HyperGoDivider()
                         HyperGoSwitchItem(
-                            title = "小时补零",
+                            title = stringResource(R.string.leading_zero_hours),
                             checked = config.clockLeadingZero,
                             onCheckedChange = { v -> onUpdate { it.copy(clockLeadingZero = v) } }
                         )
                         HyperGoDivider()
                         HyperGoSwitchItem(
-                            title = "显示 AM/PM",
+                            title = stringResource(R.string.show_am_pm),
                             checked = config.clockShowAmPm,
                             onCheckedChange = { v -> onUpdate { it.copy(clockShowAmPm = v) } }
                         )
                     }
                     HyperGoDivider()
                     HyperGoSwitchItem(
-                        title = "固定宽度防抖动",
+                        title = stringResource(R.string.fixed_width_prevent_jitter),
                         checked = config.clockFixedWidth,
                         onCheckedChange = { v -> onUpdate { it.copy(clockFixedWidth = v) } }
                     )
                     HyperGoDivider()
                     HyperGoSwitchItem(
-                        title = "禁用过渡动画",
+                        title = stringResource(R.string.disable_transition_animation),
                         checked = config.clockDisableAnim,
                         onCheckedChange = { v -> onUpdate { it.copy(clockDisableAnim = v) } }
                     )
                     HyperGoDivider()
                     HyperGoSwitchItem(
-                        title = "修复深浅色异常",
+                        title = stringResource(R.string.fix_light_dark_color_issues),
                         checked = config.clockFixColor,
                         onCheckedChange = { v -> onUpdate { it.copy(clockFixColor = v) } }
                     )
                     HyperGoDivider()
                     HyperGoSwitchItem(
-                        title = "隐藏平板日期时钟",
+                        title = stringResource(R.string.hide_tablet_date_clock),
                         checked = config.clockHidePadDate,
                         onCheckedChange = { v -> onUpdate { it.copy(clockHidePadDate = v) } }
                     )
@@ -144,10 +147,10 @@ fun ClockAndFontPage(
 
         if (config.clockEnabled && config.clockGeekMode) {
             item {
-                HyperGoSectionTitle("格式串")
+                HyperGoSectionTitle(stringResource(R.string.patterns))
                 HyperGoCard {
                     HyperGoTextInputItem(
-                        title = "状态栏时间",
+                        title = stringResource(R.string.status_bar_time),
                         value = config.clockPatternStatusBar,
                         placeholder = "HH:mm:ss",
                         onValueConfirm = { v -> onUpdate { it.copy(clockPatternStatusBar = v) } }
@@ -159,30 +162,30 @@ fun ClockAndFontPage(
                     )
                     HyperGoDivider()
                     HyperGoTextInputItem(
-                        title = "通知中心大时钟",
+                        title = stringResource(R.string.large_notification_shade_clock),
                         value = config.clockPatternBig,
                         placeholder = "HH:mm:ss",
                         onValueConfirm = { v -> onUpdate { it.copy(clockPatternBig = v) } }
                     )
                     HyperGoDivider()
                     HyperGoTextInputItem(
-                        title = "日期格式",
+                        title = stringResource(R.string.date_format),
                         value = config.clockPatternDate,
-                        placeholder = "M月d日 E",
+                        placeholder = stringResource(R.string.date_pattern_hint),
                         onValueConfirm = { v -> onUpdate { it.copy(clockPatternDate = v) } }
                     )
                     HyperGoDivider()
                     HyperGoTextInputItem(
-                        title = "横屏时间",
+                        title = stringResource(R.string.landscape_time),
                         value = config.clockPatternLandscape,
                         placeholder = "HH:mm",
                         onValueConfirm = { v -> onUpdate { it.copy(clockPatternLandscape = v) } }
                     )
                     HyperGoDivider()
                     HyperGoTextInputItem(
-                        title = "控制中心日期",
+                        title = stringResource(R.string.control_center_date),
                         value = config.clockPatternCcDate,
-                        placeholder = "M月d日 E",
+                        placeholder = stringResource(R.string.date_pattern_hint),
                         onValueConfirm = { v -> onUpdate { it.copy(clockPatternCcDate = v) } }
                     )
                 }
@@ -192,17 +195,17 @@ fun ClockAndFontPage(
 
         if (config.clockEnabled) {
             item {
-                HyperGoSectionTitle("排版")
+                HyperGoSectionTitle(stringResource(R.string.typography))
                 HyperGoCard {
                     HyperGoSliderItem(
-                        title = "字号",
+                        title = stringResource(R.string.font_size),
                         value = config.clockCustomSizeSp,
                         valueRange = 0f..24f,
                         defaultValue = 0f,
                         unitSuffix = "sp",
                         isInteger = false,
                         liveUpdateWhileDragging = true,
-                        valueLabel = { if (it < 1f) "默认" else "%.1f sp".format((it * 2f).roundToInt() / 2f) },
+                        valueLabel = { if (it < 1f) stringResource(R.string.default_value) else "%.1f sp".format(Locale.ROOT, (it * 2f).roundToInt() / 2f) },
                         onValueChangeFinished = { v ->
                             val snapped = if (v < 1f) 0f else (v * 2f).roundToInt() / 2f
                             onUpdate { it.copy(clockCustomSizeSp = snapped) }
@@ -210,45 +213,45 @@ fun ClockAndFontPage(
                     )
                     HyperGoDivider()
                     HyperGoSliderItem(
-                        title = "左内边距",
+                        title = stringResource(R.string.left_padding),
                         value = config.clockPaddingStartDp.toFloat(),
                         valueRange = -1f..24f,
                         defaultValue = -1f,
                         unitSuffix = "dp",
                         isInteger = true,
                         liveUpdateWhileDragging = true,
-                        valueLabel = { if (it < 0f) "默认" else "${it.roundToInt()} dp" },
+                        valueLabel = { if (it < 0f) stringResource(R.string.default_value) else "${it.roundToInt()} dp" },
                         onValueChangeFinished = { v -> onUpdate { it.copy(clockPaddingStartDp = v.roundToInt()) } }
                     )
                     HyperGoDivider()
                     HyperGoSliderItem(
-                        title = "右内边距",
+                        title = stringResource(R.string.right_padding),
                         value = config.clockPaddingEndDp.toFloat(),
                         valueRange = -1f..24f,
                         defaultValue = -1f,
                         unitSuffix = "dp",
                         isInteger = true,
                         liveUpdateWhileDragging = true,
-                        valueLabel = { if (it < 0f) "默认" else "${it.roundToInt()} dp" },
+                        valueLabel = { if (it < 0f) stringResource(R.string.default_value) else "${it.roundToInt()} dp" },
                         onValueChangeFinished = { v -> onUpdate { it.copy(clockPaddingEndDp = v.roundToInt()) } }
                     )
                     HyperGoDivider()
                     HyperGoDropdownItem(
-                        title = "双排对齐",
-                        options = listOf("左对齐", "居中", "右对齐"),
+                        title = stringResource(R.string.two_line_alignment),
+                        options = listOf(stringResource(R.string.align_left), stringResource(R.string.align_center), stringResource(R.string.align_right)),
                         selectedIndex = config.clockAlignMode,
                         onSelectedIndexChange = { idx -> onUpdate { it.copy(clockAlignMode = idx) } }
                     )
                     HyperGoDivider()
                     HyperGoSliderItem(
-                        title = "行间距",
+                        title = stringResource(R.string.line_spacing),
                         value = config.clockLineSpacing,
                         valueRange = 0.6f..1.6f,
                         defaultValue = 1.0f,
                         unitSuffix = "x",
                         isInteger = false,
                         liveUpdateWhileDragging = true,
-                        valueLabel = { "%.2fx".format((it * 20f).roundToInt() / 20f) },
+                        valueLabel = { "%.2fx".format(Locale.ROOT, (it * 20f).roundToInt() / 20f) },
                         onValueChangeFinished = { v ->
                             onUpdate { it.copy(clockLineSpacing = (v * 20f).roundToInt() / 20f) }
                         }
@@ -259,38 +262,38 @@ fun ClockAndFontPage(
         }
 
         item {
-            HyperGoSectionTitle("全局可变字体与字重")
+            HyperGoSectionTitle(stringResource(R.string.section_variable_font))
             HyperGoCard {
                 HyperGoSwitchItem(
-                    title = "启用可变字体",
+                    title = stringResource(R.string.enable_variable_font),
                     checked = config.fontEnabled,
                     onCheckedChange = { v -> onUpdate { it.copy(fontEnabled = v) } }
                 )
                 if (config.fontEnabled) {
                     HyperGoDivider()
                     HyperGoDropdownItem(
-                        title = "字体来源",
-                        options = listOf("系统默认", "系统 MiSansVF", "自定义字体文件"),
+                        title = stringResource(R.string.font_source),
+                        options = listOf(stringResource(R.string.system_default), stringResource(R.string.system_misansvf), stringResource(R.string.custom_font_file)),
                         selectedIndex = config.fontMode,
                         onSelectedIndexChange = { idx -> onUpdate { it.copy(fontMode = idx) } }
                     )
                     if (config.fontMode == 2) {
                         HyperGoDivider()
                         HyperGoActionItem(
-                            title = "导入字体文件（.ttf / .otf）",
-                            trailingText = "选择",
+                            title = stringResource(R.string.import_font_file_ttf_otf),
+                            trailingText = stringResource(R.string.choose),
                             onClick = { onImportFile(PrefKeys.REMOTE_FILE_CUSTOM_FONT, arrayOf("*/*")) }
                         )
                     }
                     val weights: List<Triple<String, Int, (StatusBarConfig, Int) -> StatusBarConfig>> = listOf(
-                        Triple("状态栏时间", config.fontWeightClock) { c, w -> c.copy(fontWeightClock = w) },
-                        Triple("状态栏日期", config.fontWeightDate) { c, w -> c.copy(fontWeightDate = w) },
-                        Triple("通知中心大时间", config.fontWeightBigClock) { c, w -> c.copy(fontWeightBigClock = w) },
-                        Triple("控制中心日期", config.fontWeightCcDate) { c, w -> c.copy(fontWeightCcDate = w) },
-                        Triple("锁屏运营商", config.fontWeightCarrier) { c, w -> c.copy(fontWeightCarrier = w) },
-                        Triple("移动网络类型", config.fontWeightMobileType) { c, w -> c.copy(fontWeightMobileType = w) },
-                        Triple("电池百分比", config.fontWeightBattery) { c, w -> c.copy(fontWeightBattery = w) },
-                        Triple("实时网速", config.fontWeightNetSpeed) { c, w -> c.copy(fontWeightNetSpeed = w) }
+                        Triple(stringResource(R.string.status_bar_time), config.fontWeightClock) { c, w -> c.copy(fontWeightClock = w) },
+                        Triple(stringResource(R.string.status_bar_date), config.fontWeightDate) { c, w -> c.copy(fontWeightDate = w) },
+                        Triple(stringResource(R.string.large_notification_shade_time), config.fontWeightBigClock) { c, w -> c.copy(fontWeightBigClock = w) },
+                        Triple(stringResource(R.string.control_center_date), config.fontWeightCcDate) { c, w -> c.copy(fontWeightCcDate = w) },
+                        Triple(stringResource(R.string.lock_screen_carrier), config.fontWeightCarrier) { c, w -> c.copy(fontWeightCarrier = w) },
+                        Triple(stringResource(R.string.mobile_network_type), config.fontWeightMobileType) { c, w -> c.copy(fontWeightMobileType = w) },
+                        Triple(stringResource(R.string.battery_percentage), config.fontWeightBattery) { c, w -> c.copy(fontWeightBattery = w) },
+                        Triple(stringResource(R.string.network_speed), config.fontWeightNetSpeed) { c, w -> c.copy(fontWeightNetSpeed = w) }
                     )
                     weights.forEach { (label, wVal, updater) ->
                         HyperGoDivider()
@@ -304,7 +307,7 @@ fun ClockAndFontPage(
                             liveUpdateWhileDragging = true,
                             valueLabel = {
                                 val w = (it / 10f).roundToInt() * 10
-                                if (w < 100) "默认" else "$w"
+                                if (w < 100) stringResource(R.string.default_value) else "$w"
                             },
                             onValueChangeFinished = { v ->
                                 val snapped = ((v / 10f).roundToInt() * 10).let { if (it < 100) 0 else it }
@@ -344,17 +347,17 @@ fun MobileNetworkPage(
         }
 
         item {
-            HyperGoSectionTitle("5G / 网络类型文本")
+            HyperGoSectionTitle(stringResource(R.string.section_network_type_text))
             HyperGoCard {
                 HyperGoSwitchItem(
-                    title = "自定义网络类型文本",
+                    title = stringResource(R.string.custom_network_type_text),
                     checked = config.mobileCustomTypeEnabled,
                     onCheckedChange = { v -> onUpdate { it.copy(mobileCustomTypeEnabled = v) } }
                 )
                 if (config.mobileCustomTypeEnabled) {
                     HyperGoDivider()
                     HyperGoActionItem(
-                        title = "一键将 5G 显示为 5G-A",
+                        title = stringResource(R.string.show_5g_as_5g),
                         onClick = {
                             onUpdate { c ->
                                 val list = c.mobileCustomTypeNames.toMutableList()
@@ -371,8 +374,8 @@ fun MobileNetworkPage(
                     )
                     HyperGoDivider()
                     HyperGoActionItem(
-                        title = if (expandTypeMap) "收起 15 项映射表" else "编辑 15 项映射表",
-                        trailingText = if (expandTypeMap) "收起" else "展开",
+                        title = if (expandTypeMap) stringResource(R.string.collapse_15_item_mapping) else stringResource(R.string.edit_15_item_mapping),
+                        trailingText = if (expandTypeMap) stringResource(R.string.collapse) else stringResource(R.string.expand),
                         onClick = { expandTypeMap = !expandTypeMap }
                     )
                     if (expandTypeMap) {
@@ -396,7 +399,7 @@ fun MobileNetworkPage(
                         }
                         HyperGoDivider()
                         HyperGoActionItem(
-                            title = "恢复默认映射",
+                            title = stringResource(R.string.restore_default_mapping),
                             onClick = {
                                 onUpdate { it.copy(mobileCustomTypeNames = StatusBarCatalog.defaultMobileTypeNames) }
                             }
@@ -408,38 +411,38 @@ fun MobileNetworkPage(
         }
 
         item {
-            HyperGoSectionTitle("网络类型外观与布局")
+            HyperGoSectionTitle(stringResource(R.string.network_type_appearance_and_layout))
             HyperGoCard {
                 HyperGoDropdownItem(
-                    title = "独立网络类型图标",
-                    options = listOf("默认", "强制开启", "强制关闭"),
+                    title = stringResource(R.string.standalone_network_type_icon),
+                    options = listOf(stringResource(R.string.default_value), stringResource(R.string.force_always_on), stringResource(R.string.force_always_off)),
                     selectedIndex = config.mobileStandaloneType,
                     onSelectedIndexChange = { idx -> onUpdate { it.copy(mobileStandaloneType = idx) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "网络类型移至信号右侧",
+                    title = stringResource(R.string.move_network_type_right_signal),
                     checked = config.mobileSwapTypeSignal,
                     onCheckedChange = { v -> onUpdate { it.copy(mobileSwapTypeSignal = v) } }
                 )
                 HyperGoDivider()
                 HyperGoDropdownItem(
-                    title = "类型字体",
-                    options = MobileTypeFontStyle.entries.map { it.label },
+                    title = stringResource(R.string.type_font),
+                    options = MobileTypeFontStyle.entries.map { stringResource(it.labelRes) },
                     selectedIndex = config.mobileTypeFontMode,
                     onSelectedIndexChange = { idx -> onUpdate { it.copy(mobileTypeFontMode = idx) } }
                 )
                 if (config.mobileTypeFontMode == MobileTypeFontStyle.CUSTOM_FILE.code) {
                     HyperGoDivider()
                     HyperGoActionItem(
-                        title = "导入类型字体文件（.ttf / .otf）",
-                        trailingText = "选择",
+                        title = stringResource(R.string.import_type_font_file_ttf_otf),
+                        trailingText = stringResource(R.string.choose),
                         onClick = { onImportFile(PrefKeys.REMOTE_FILE_MOBILE_TYPE_FONT, arrayOf("*/*")) }
                     )
                 }
                 HyperGoDivider()
                 HyperGoSliderItem(
-                    title = "类型字重",
+                    title = stringResource(R.string.type_font_weight),
                     value = config.mobileTypeFontWeight.toFloat(),
                     valueRange = 0f..900f,
                     defaultValue = 0f,
@@ -448,7 +451,7 @@ fun MobileNetworkPage(
                     liveUpdateWhileDragging = true,
                     valueLabel = {
                         val w = (it / 10f).roundToInt() * 10
-                        if (w < 100) "默认" else "$w"
+                        if (w < 100) stringResource(R.string.default_value) else "$w"
                     },
                     onValueChangeFinished = { v ->
                         val snapped = ((v / 10f).roundToInt() * 10).let { if (it < 100) 0 else it }
@@ -457,28 +460,28 @@ fun MobileNetworkPage(
                 )
                 HyperGoDivider()
                 HyperGoSliderItem(
-                    title = "字体宽度",
+                    title = stringResource(R.string.font_width),
                     value = config.mobileTypeWidthScale,
                     valueRange = 0.70f..1.20f,
                     defaultValue = 1.0f,
                     unitSuffix = "x",
                     isInteger = false,
                     liveUpdateWhileDragging = true,
-                    valueLabel = { "%.2fx".format((it * 50f).roundToInt() / 50f) },
+                    valueLabel = { "%.2fx".format(Locale.ROOT, (it * 50f).roundToInt() / 50f) },
                     onValueChangeFinished = { v ->
                         onUpdate { it.copy(mobileTypeWidthScale = (v * 50f).roundToInt() / 50f) }
                     }
                 )
                 HyperGoDivider()
                 HyperGoSliderItem(
-                    title = "类型字号",
+                    title = stringResource(R.string.type_font_size),
                     value = if (config.mobileTypeSizeSp < 6f) 5.5f else config.mobileTypeSizeSp.coerceIn(6f, 18f),
                     valueRange = 5.5f..18f,
                     defaultValue = 5.5f,
                     unitSuffix = "sp",
                     isInteger = false,
                     liveUpdateWhileDragging = true,
-                    valueLabel = { if (it < 6f) "默认" else "%.1f sp".format((it * 2f).roundToInt() / 2f) },
+                    valueLabel = { if (it < 6f) stringResource(R.string.default_value) else "%.1f sp".format(Locale.ROOT, (it * 2f).roundToInt() / 2f) },
                     onValueChangeFinished = { v ->
                         val snapped = if (v < 6f) 0f else (v * 2f).roundToInt() / 2f
                         onUpdate { it.copy(mobileTypeSizeSp = snapped) }
@@ -486,14 +489,14 @@ fun MobileNetworkPage(
                 )
                 HyperGoDivider()
                 HyperGoSliderItem(
-                    title = "垂直偏移",
+                    title = stringResource(R.string.vertical_offset),
                     value = config.mobileTypeOffsetYDp,
                     valueRange = -4f..4f,
                     defaultValue = 0f,
                     unitSuffix = "dp",
                     isInteger = false,
                     liveUpdateWhileDragging = true,
-                    valueLabel = { "%.1f dp".format((it * 2f).roundToInt() / 2f) },
+                    valueLabel = { "%.1f dp".format(Locale.ROOT, (it * 2f).roundToInt() / 2f) },
                     onValueChangeFinished = { v ->
                         onUpdate { it.copy(mobileTypeOffsetYDp = (v * 2f).roundToInt() / 2f) }
                     }
@@ -503,28 +506,28 @@ fun MobileNetworkPage(
         }
 
         item {
-            HyperGoSectionTitle("SIM 卡显隐")
+            HyperGoSectionTitle(stringResource(R.string.sim_card_visibility))
             HyperGoCard {
                 HyperGoSwitchItem(
-                    title = "仅显示上网卡",
+                    title = stringResource(R.string.show_only_data_sim),
                     checked = config.mobileOnlyDataSim,
                     onCheckedChange = { v -> onUpdate { it.copy(mobileOnlyDataSim = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "隐藏 SIM 卡 1",
+                    title = stringResource(R.string.hide_sim_1),
                     checked = config.mobileHideSim1,
                     onCheckedChange = { v -> onUpdate { it.copy(mobileHideSim1 = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "隐藏 SIM 卡 2",
+                    title = stringResource(R.string.hide_sim_2),
                     checked = config.mobileHideSim2,
                     onCheckedChange = { v -> onUpdate { it.copy(mobileHideSim2 = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "隐藏无 SIM 卡图标",
+                    title = stringResource(R.string.hide_no_sim_icon),
                     checked = config.mobileHideNoSim,
                     onCheckedChange = { v -> onUpdate { it.copy(mobileHideNoSim = v) } }
                 )
@@ -533,16 +536,16 @@ fun MobileNetworkPage(
         }
 
         item {
-            HyperGoSectionTitle("隐藏附属图标")
+            HyperGoSectionTitle(stringResource(R.string.hide_extra_icons))
             HyperGoCard {
                 HyperGoSwitchItem(
-                    title = "隐藏网络类型（5G/4G）",
+                    title = stringResource(R.string.hide_network_type_5g_4g),
                     checked = config.mobileHideType,
                     onCheckedChange = { v -> onUpdate { it.copy(mobileHideType = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "连接 Wi-Fi 时隐藏网络类型",
+                    title = stringResource(R.string.hide_network_type_on_wifi),
                     checked = config.mobileHideTypeOnWifi,
                     onCheckedChange = { v ->
                         onUpdate { it.copy(mobileHideTypeOnWifi = v, stackedSignalHideOnWifi = v) }
@@ -550,49 +553,49 @@ fun MobileNetworkPage(
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "隐藏上下行箭头",
+                    title = stringResource(R.string.hide_data_activity_arrows),
                     checked = config.mobileHideActivity,
                     onCheckedChange = { v -> onUpdate { it.copy(mobileHideActivity = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "隐藏漫游图标",
+                    title = stringResource(R.string.hide_roaming_icon),
                     checked = config.mobileHideRoam,
                     onCheckedChange = { v -> onUpdate { it.copy(mobileHideRoam = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "隐藏小漫游角标",
+                    title = stringResource(R.string.hide_small_roaming_badge),
                     checked = config.mobileHideSmallRoam,
                     onCheckedChange = { v -> onUpdate { it.copy(mobileHideSmallRoam = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "全局屏蔽漫游提示",
+                    title = stringResource(R.string.block_all_roaming_indicators),
                     checked = config.mobileDisableGlobalRoam,
                     onCheckedChange = { v -> onUpdate { it.copy(mobileDisableGlobalRoam = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "隐藏 VoLTE",
+                    title = stringResource(R.string.hide_volte),
                     checked = config.mobileHideVolte,
                     onCheckedChange = { v -> onUpdate { it.copy(mobileHideVolte = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "隐藏 VoLTE 无服务",
+                    title = stringResource(R.string.hide_volte_no_service_icon),
                     checked = config.mobileHideVolteNoService,
                     onCheckedChange = { v -> onUpdate { it.copy(mobileHideVolteNoService = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "隐藏 VoWiFi",
+                    title = stringResource(R.string.hide_vowifi),
                     checked = config.mobileHideVowifi,
                     onCheckedChange = { v -> onUpdate { it.copy(mobileHideVowifi = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "隐藏高清通话（HD）",
+                    title = stringResource(R.string.hide_hd_call_icon),
                     checked = config.mobileHideHd,
                     onCheckedChange = { v -> onUpdate { it.copy(mobileHideHd = v) } }
                 )
@@ -628,17 +631,17 @@ fun StackedSignalPage(
         }
 
         item {
-            HyperGoSectionTitle("双排 / 堆叠信号")
+            HyperGoSectionTitle(stringResource(R.string.two_row_stacked_signal))
             HyperGoCard {
                 HyperGoSwitchItem(
-                    title = "启用双排堆叠信号图标",
+                    title = stringResource(R.string.enable_stacked_signal_icon),
                     checked = config.stackedSignalEnabled,
                     onCheckedChange = { v -> onUpdate { it.copy(stackedSignalEnabled = v) } }
                 )
                 if (config.stackedSignalEnabled) {
                     HyperGoDivider()
                     HyperGoVisualStyleSelector(
-                        title = "图标风格",
+                        title = stringResource(R.string.icon_style),
                         options = signalStyleOptions,
                         selectedIndex = config.stackedSignalStyle,
                         columns = 2,
@@ -647,14 +650,14 @@ fun StackedSignalPage(
                     if (config.stackedSignalStyle == SignalIconStyle.CUSTOM_SVG.code) {
                         HyperGoDivider()
                         HyperGoActionItem(
-                            title = "导入单卡 SVG",
-                            trailingText = "选择",
+                            title = stringResource(R.string.import_single_sim_svg),
+                            trailingText = stringResource(R.string.choose),
                             onClick = { onImportFile(PrefKeys.REMOTE_FILE_SIGNAL_SINGLE_SVG, arrayOf("image/svg+xml", "*/*")) }
                         )
                         HyperGoDivider()
                         HyperGoActionItem(
-                            title = "导入双卡 SVG",
-                            trailingText = "选择",
+                            title = stringResource(R.string.import_dual_sim_svg),
+                            trailingText = stringResource(R.string.choose),
                             onClick = { onImportFile(PrefKeys.REMOTE_FILE_SIGNAL_STACKED_SVG, arrayOf("image/svg+xml", "*/*")) }
                         )
                     }
@@ -665,24 +668,24 @@ fun StackedSignalPage(
 
         if (config.stackedSignalEnabled) {
             item {
-                HyperGoSectionTitle("尺寸与透明度")
+                HyperGoSectionTitle(stringResource(R.string.size_and_opacity))
                 HyperGoCard {
                     HyperGoSliderItem(
-                        title = "缩放倍率",
+                        title = stringResource(R.string.scale),
                         value = config.stackedSignalScale,
                         valueRange = 0.7f..1.4f,
                         defaultValue = 1.0f,
                         unitSuffix = "x",
                         isInteger = false,
                         liveUpdateWhileDragging = true,
-                        valueLabel = { "%.2fx".format((it * 20f).roundToInt() / 20f) },
+                        valueLabel = { "%.2fx".format(Locale.ROOT, (it * 20f).roundToInt() / 20f) },
                         onValueChangeFinished = { v ->
                             onUpdate { it.copy(stackedSignalScale = (v * 20f).roundToInt() / 20f) }
                         }
                     )
                     HyperGoDivider()
                     HyperGoSliderItem(
-                        title = "前景不透明度",
+                        title = stringResource(R.string.foreground_opacity),
                         value = config.stackedSignalFgAlpha,
                         valueRange = 0.3f..1.0f,
                         defaultValue = 1.0f,
@@ -696,7 +699,7 @@ fun StackedSignalPage(
                     )
                     HyperGoDivider()
                     HyperGoSliderItem(
-                        title = "背景不透明度",
+                        title = stringResource(R.string.background_opacity),
                         value = config.stackedSignalBgAlpha,
                         valueRange = 0.1f..0.8f,
                         defaultValue = 0.35f,
@@ -710,7 +713,7 @@ fun StackedSignalPage(
                     )
                     HyperGoDivider()
                     HyperGoSliderItem(
-                        title = "无服务不透明度",
+                        title = stringResource(R.string.no_service_opacity),
                         value = config.stackedSignalErrAlpha,
                         valueRange = 0.2f..1.0f,
                         defaultValue = 0.55f,
@@ -727,30 +730,30 @@ fun StackedSignalPage(
             }
 
             item {
-                HyperGoSectionTitle("网络类型集成")
+                HyperGoSectionTitle(stringResource(R.string.built_in_network_type))
                 HyperGoCard {
                     HyperGoSwitchItem(
-                        title = "集成小字网络类型",
+                        title = stringResource(R.string.small_built_in_network_type),
                         checked = config.stackedSignalShowSmallType,
                         onCheckedChange = { v -> onUpdate { it.copy(stackedSignalShowSmallType = v) } }
                     )
                     HyperGoDivider()
                     HyperGoSwitchItem(
-                        title = "独立大字网络类型",
+                        title = stringResource(R.string.large_standalone_network_type),
                         checked = config.stackedSignalShowLargeType,
                         onCheckedChange = { v -> onUpdate { it.copy(stackedSignalShowLargeType = v) } }
                     )
                     if (config.stackedSignalShowLargeType) {
                         HyperGoDivider()
                         HyperGoSliderItem(
-                            title = "大字垂直偏移",
+                            title = stringResource(R.string.large_text_vertical_offset),
                             value = config.stackedSignalLargeTypeOffsetY,
                             valueRange = -4f..4f,
                             defaultValue = 0f,
                             unitSuffix = "dp",
                             isInteger = false,
                             liveUpdateWhileDragging = true,
-                            valueLabel = { "%.1f dp".format((it * 2f).roundToInt() / 2f) },
+                            valueLabel = { "%.1f dp".format(Locale.ROOT, (it * 2f).roundToInt() / 2f) },
                             onValueChangeFinished = { v ->
                                 onUpdate { it.copy(stackedSignalLargeTypeOffsetY = (v * 2f).roundToInt() / 2f) }
                             }
@@ -758,13 +761,13 @@ fun StackedSignalPage(
                     }
                     HyperGoDivider()
                     HyperGoActionItem(
-                        title = "类型字体、字重与字号",
-                        trailingText = MobileTypeFontStyle.fromCode(config.mobileTypeFontMode).label,
+                        title = stringResource(R.string.type_font_weight_and_size),
+                        trailingText = stringResource(MobileTypeFontStyle.fromCode(config.mobileTypeFontMode).labelRes),
                         onClick = onOpenMobilePage
                     )
                     HyperGoDivider()
                     HyperGoSwitchItem(
-                        title = "连接 Wi-Fi 时隐藏网络类型",
+                        title = stringResource(R.string.hide_network_type_on_wifi),
                         checked = config.stackedSignalHideOnWifi || config.mobileHideTypeOnWifi,
                         onCheckedChange = { v ->
                             onUpdate { it.copy(stackedSignalHideOnWifi = v, mobileHideTypeOnWifi = v) }
@@ -772,7 +775,7 @@ fun StackedSignalPage(
                     )
                     HyperGoDivider()
                     HyperGoSwitchItem(
-                        title = "无连接时隐藏类型",
+                        title = stringResource(R.string.hide_type_when_disconnected),
                         checked = config.stackedSignalHideDisconnected,
                         onCheckedChange = { v -> onUpdate { it.copy(stackedSignalHideDisconnected = v) } }
                     )
@@ -808,10 +811,10 @@ fun WifiIconPage(
         }
 
         item {
-            HyperGoSectionTitle("图标风格与边距")
+            HyperGoSectionTitle(stringResource(R.string.icon_style_and_padding))
             HyperGoCard {
                 HyperGoVisualStyleSelector(
-                    title = "自定义 WLAN 图标",
+                    title = stringResource(R.string.custom_wifi_icon),
                     options = wifiStyleOptions,
                     selectedIndex = config.wifiCustomIconStyle,
                     columns = 3,
@@ -820,47 +823,47 @@ fun WifiIconPage(
                 if (config.wifiCustomIconStyle == WifiIconStyle.CUSTOM_SVG.code) {
                     HyperGoDivider()
                     HyperGoActionItem(
-                        title = "导入 WLAN SVG",
-                        trailingText = "选择",
+                        title = stringResource(R.string.import_wifi_svg),
+                        trailingText = stringResource(R.string.choose),
                         onClick = { onImportFile(PrefKeys.REMOTE_FILE_WIFI_SVG, arrayOf("image/svg+xml", "*/*")) }
                     )
                 }
                 HyperGoDivider()
                 HyperGoSliderItem(
-                    title = "图标缩放",
+                    title = stringResource(R.string.icon_scale),
                     value = config.wifiCustomIconScale,
                     valueRange = 0.7f..1.4f,
                     defaultValue = 1.0f,
                     unitSuffix = "x",
                     isInteger = false,
                     liveUpdateWhileDragging = true,
-                    valueLabel = { "%.2fx".format((it * 20f).roundToInt() / 20f) },
+                    valueLabel = { "%.2fx".format(Locale.ROOT, (it * 20f).roundToInt() / 20f) },
                     onValueChangeFinished = { v ->
                         onUpdate { it.copy(wifiCustomIconScale = (v * 20f).roundToInt() / 20f) }
                     }
                 )
                 HyperGoDivider()
                 HyperGoSliderItem(
-                    title = "左内边距",
+                    title = stringResource(R.string.left_padding),
                     value = config.wifiPaddingStartDp.toFloat(),
                     valueRange = -1f..16f,
                     defaultValue = -1f,
                     unitSuffix = "dp",
                     isInteger = true,
                     liveUpdateWhileDragging = true,
-                    valueLabel = { if (it < 0f) "默认" else "${it.roundToInt()} dp" },
+                    valueLabel = { if (it < 0f) stringResource(R.string.default_value) else "${it.roundToInt()} dp" },
                     onValueChangeFinished = { v -> onUpdate { it.copy(wifiPaddingStartDp = v.roundToInt()) } }
                 )
                 HyperGoDivider()
                 HyperGoSliderItem(
-                    title = "右内边距",
+                    title = stringResource(R.string.right_padding),
                     value = config.wifiPaddingEndDp.toFloat(),
                     valueRange = -1f..16f,
                     defaultValue = -1f,
                     unitSuffix = "dp",
                     isInteger = true,
                     liveUpdateWhileDragging = true,
-                    valueLabel = { if (it < 0f) "默认" else "${it.roundToInt()} dp" },
+                    valueLabel = { if (it < 0f) stringResource(R.string.default_value) else "${it.roundToInt()} dp" },
                     onValueChangeFinished = { v -> onUpdate { it.copy(wifiPaddingEndDp = v.roundToInt()) } }
                 )
             }
@@ -868,18 +871,18 @@ fun WifiIconPage(
         }
 
         item {
-            HyperGoSectionTitle("显示与交互")
+            HyperGoSectionTitle(stringResource(R.string.display_and_behavior))
             HyperGoCard {
                 HyperGoDropdownItem(
-                    title = "Wi-Fi 标准角标（5/6/7）",
-                    options = listOf("默认", "强制常显", "隐藏", "自定义映射"),
+                    title = stringResource(R.string.wifi_standard_badge_5_6_7),
+                    options = listOf(stringResource(R.string.default_value), stringResource(R.string.always_show), stringResource(R.string.hide), stringResource(R.string.custom_mapping)),
                     selectedIndex = config.wifiStandardMode,
                     onSelectedIndexChange = { idx -> onUpdate { it.copy(wifiStandardMode = idx) } }
                 )
                 if (config.wifiStandardMode == 3) {
                     HyperGoDivider()
                     HyperGoTextInputItem(
-                        title = "标准映射表",
+                        title = stringResource(R.string.standard_mapping_table),
                         value = config.wifiStandardCustomMap,
                         placeholder = "4:4,5:5,6:6,7:7",
                         onValueConfirm = { v -> onUpdate { it.copy(wifiStandardCustomMap = v) } }
@@ -887,29 +890,29 @@ fun WifiIconPage(
                 }
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "隐藏 Wi-Fi 信号指示箭头",
+                    title = stringResource(R.string.hide_wifi_activity_arrows),
                     checked = config.wifiHideActivity,
                     onCheckedChange = { v -> onUpdate { it.copy(wifiHideActivity = v) } }
                 )
                 if (!config.wifiHideActivity) {
                     HyperGoDivider()
                     HyperGoSwitchItem(
-                        title = "活动箭头置右",
+                        title = stringResource(R.string.move_activity_arrows_right),
                         checked = config.wifiActivityRight,
                         onCheckedChange = { v -> onUpdate { it.copy(wifiActivityRight = v) } }
                     )
                 }
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "无网络时隐藏图标",
-                    summary = "网络不可用或受限时自动收起无线图标",
+                    title = stringResource(R.string.hide_icon_without_network),
+                    summary = stringResource(R.string.hide_icon_without_network_summary),
                     checked = config.wifiHideUnavailable,
                     onCheckedChange = { v -> onUpdate { it.copy(wifiHideUnavailable = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "交换移动网络与 WLAN 位置",
-                    summary = "将无线网络图标移至移动信号柱左侧",
+                    title = stringResource(R.string.swap_mobile_network_and_wifi_positions),
+                    summary = stringResource(R.string.swap_mobile_network_and_wifi_positions_summary),
                     checked = config.wifiSwapMobile,
                     onCheckedChange = { v -> onUpdate { it.copy(wifiSwapMobile = v) } }
                 )
@@ -940,10 +943,10 @@ fun BatteryPage(
         }
 
         item {
-            HyperGoSectionTitle("电池样式")
+            HyperGoSectionTitle(stringResource(R.string.battery_style))
             HyperGoCard {
                 HyperGoVisualStyleSelector(
-                    title = "状态栏样式",
+                    title = stringResource(R.string.status_bar_battery_style),
                     options = batteryStyleOptions,
                     selectedIndex = config.batteryStyleStatusBar,
                     columns = 2,
@@ -951,27 +954,27 @@ fun BatteryPage(
                 )
                 HyperGoDivider()
                 HyperGoDropdownItem(
-                    title = "控制中心样式",
-                    options = BatteryVisualStyle.entries.map { it.label },
+                    title = stringResource(R.string.control_center_battery_style),
+                    options = BatteryVisualStyle.entries.map { stringResource(it.labelRes) },
                     selectedIndex = config.batteryStyleControlCenter,
                     onSelectedIndexChange = { idx -> onUpdate { it.copy(batteryStyleControlCenter = idx) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "隐藏充电闪电图标",
+                    title = stringResource(R.string.hide_charging_bolt),
                     checked = config.batteryHideChargingIcon,
                     onCheckedChange = { v -> onUpdate { it.copy(batteryHideChargingIcon = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "交换图标与百分比位置",
+                    title = stringResource(R.string.swap_icon_and_percentage),
                     checked = config.batterySwapIconPercent,
                     onCheckedChange = { v -> onUpdate { it.copy(batterySwapIconPercent = v) } }
                 )
                 HyperGoDivider()
                 HyperGoDropdownItem(
-                    title = "百分号（%）",
-                    options = listOf("默认", "匹配数字大小", "隐藏"),
+                    title = stringResource(R.string.percent_sign_percent),
+                    options = listOf(stringResource(R.string.default_value), stringResource(R.string.match_digit_size), stringResource(R.string.hide)),
                     selectedIndex = config.batteryMarkMode,
                     onSelectedIndexChange = { idx -> onUpdate { it.copy(batteryMarkMode = idx) } }
                 )
@@ -980,10 +983,10 @@ fun BatteryPage(
         }
 
         item {
-            HyperGoSectionTitle("尺寸与微调")
+            HyperGoSectionTitle(stringResource(R.string.size_and_fine_tuning))
             HyperGoCard {
                 HyperGoSliderItem(
-                    title = "电池图标大小",
+                    title = stringResource(R.string.battery_icon_size),
                     value = (config.batteryIconScale * 100f).roundToInt().toFloat().coerceIn(60f, 160f),
                     valueRange = 60f..160f,
                     defaultValue = 100f,
@@ -992,7 +995,7 @@ fun BatteryPage(
                     liveUpdateWhileDragging = true,
                     valueLabel = {
                         val pct = it.roundToInt().coerceIn(60, 160)
-                        if (pct == 100) "100%（默认）" else "$pct%"
+                        if (pct == 100) stringResource(R.string.value_default_100_percent) else "$pct%"
                     },
                     onValueChangeFinished = { v ->
                         val pct = v.roundToInt().coerceIn(60, 160)
@@ -1001,21 +1004,21 @@ fun BatteryPage(
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "图标与内部电量同比例缩放",
-                    summary = "开启后图标缩放时内部电量数字同步按比例缩放，关闭则仅缩放图标大小",
+                    title = stringResource(R.string.scale_inner_percentage_with_icon),
+                    summary = stringResource(R.string.scale_inner_percentage_with_icon_summary),
                     checked = config.batteryIconScaleWithInsideText,
                     onCheckedChange = { v -> onUpdate { it.copy(batteryIconScaleWithInsideText = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSliderItem(
-                    title = "外显百分比字号",
+                    title = stringResource(R.string.outside_percentage_font_size),
                     value = config.batteryPercentSizeSp,
                     valueRange = 0f..20f,
                     defaultValue = 0f,
                     unitSuffix = "sp",
                     isInteger = false,
                     liveUpdateWhileDragging = true,
-                    valueLabel = { if (it < 1f) "默认" else "%.1f sp".format((it * 2f).roundToInt() / 2f) },
+                    valueLabel = { if (it < 1f) stringResource(R.string.default_value) else "%.1f sp".format(Locale.ROOT, (it * 2f).roundToInt() / 2f) },
                     onValueChangeFinished = { v ->
                         val snapped = if (v < 1f) 0f else (v * 2f).roundToInt() / 2f
                         onUpdate { it.copy(batteryPercentSizeSp = snapped) }
@@ -1023,14 +1026,14 @@ fun BatteryPage(
                 )
                 HyperGoDivider()
                 HyperGoSliderItem(
-                    title = "内显百分比字号",
+                    title = stringResource(R.string.inside_percentage_font_size),
                     value = config.batteryInsideSizeSp,
                     valueRange = 0f..16f,
                     defaultValue = 0f,
                     unitSuffix = "sp",
                     isInteger = false,
                     liveUpdateWhileDragging = true,
-                    valueLabel = { if (it < 1f) "默认" else "%.1f sp".format((it * 2f).roundToInt() / 2f) },
+                    valueLabel = { if (it < 1f) stringResource(R.string.default_value) else "%.1f sp".format(Locale.ROOT, (it * 2f).roundToInt() / 2f) },
                     onValueChangeFinished = { v ->
                         val snapped = if (v < 1f) 0f else (v * 2f).roundToInt() / 2f
                         onUpdate { it.copy(batteryInsideSizeSp = snapped) }
@@ -1038,40 +1041,40 @@ fun BatteryPage(
                 )
                 HyperGoDivider()
                 HyperGoSliderItem(
-                    title = "百分号垂直偏移",
+                    title = stringResource(R.string.percent_sign_vertical_offset),
                     value = config.batteryMarkOffsetYDp,
                     valueRange = -4f..4f,
                     defaultValue = 0f,
                     unitSuffix = "dp",
                     isInteger = false,
                     liveUpdateWhileDragging = true,
-                    valueLabel = { "%.1f dp".format((it * 2f).roundToInt() / 2f) },
+                    valueLabel = { "%.1f dp".format(Locale.ROOT, (it * 2f).roundToInt() / 2f) },
                     onValueChangeFinished = { v ->
                         onUpdate { it.copy(batteryMarkOffsetYDp = (v * 2f).roundToInt() / 2f) }
                     }
                 )
                 HyperGoDivider()
                 HyperGoSliderItem(
-                    title = "左内边距",
+                    title = stringResource(R.string.left_padding),
                     value = config.batteryPaddingStartDp.toFloat(),
                     valueRange = -1f..16f,
                     defaultValue = -1f,
                     unitSuffix = "dp",
                     isInteger = true,
                     liveUpdateWhileDragging = true,
-                    valueLabel = { if (it < 0f) "默认" else "${it.roundToInt()} dp" },
+                    valueLabel = { if (it < 0f) stringResource(R.string.default_value) else "${it.roundToInt()} dp" },
                     onValueChangeFinished = { v -> onUpdate { it.copy(batteryPaddingStartDp = v.roundToInt()) } }
                 )
                 HyperGoDivider()
                 HyperGoSliderItem(
-                    title = "右内边距",
+                    title = stringResource(R.string.right_padding),
                     value = config.batteryPaddingEndDp.toFloat(),
                     valueRange = -1f..16f,
                     defaultValue = -1f,
                     unitSuffix = "dp",
                     isInteger = true,
                     liveUpdateWhileDragging = true,
-                    valueLabel = { if (it < 0f) "默认" else "${it.roundToInt()} dp" },
+                    valueLabel = { if (it < 0f) stringResource(R.string.default_value) else "${it.roundToInt()} dp" },
                     onValueChangeFinished = { v -> onUpdate { it.copy(batteryPaddingEndDp = v.roundToInt()) } }
                 )
             }
@@ -1079,115 +1082,115 @@ fun BatteryPage(
         }
 
         item {
-            HyperGoSectionTitle("实时电池信息（温度 / 电流 / 功率）")
+            HyperGoSectionTitle(stringResource(R.string.live_battery_info_temperature_current_power))
             HyperGoCard {
                 HyperGoSwitchItem(
-                    title = "状态栏显示实时电池信息",
+                    title = stringResource(R.string.show_live_battery_info_in_status),
                     checked = config.batteryDetailEnabled,
                     onCheckedChange = { v -> onUpdate { it.copy(batteryDetailEnabled = v) } }
                 )
                 if (config.batteryDetailEnabled) {
                     HyperGoDivider()
                     HyperGoSwitchItem(
-                        title = "温度（℃）",
+                        title = stringResource(R.string.temperature_c),
                         checked = config.batteryDetailShowTemp,
                         onCheckedChange = { v -> onUpdate { it.copy(batteryDetailShowTemp = v) } }
                     )
                     HyperGoDivider()
                     HyperGoSwitchItem(
-                        title = "电流（mA）",
+                        title = stringResource(R.string.current_ma),
                         checked = config.batteryDetailShowCurrent,
                         onCheckedChange = { v -> onUpdate { it.copy(batteryDetailShowCurrent = v) } }
                     )
                     HyperGoDivider()
                     HyperGoSwitchItem(
-                        title = "功率（W）",
+                        title = stringResource(R.string.power_w),
                         checked = config.batteryDetailShowPower,
                         onCheckedChange = { v -> onUpdate { it.copy(batteryDetailShowPower = v) } }
                     )
                     HyperGoDivider()
                     HyperGoSwitchItem(
-                        title = "仅充电时显示",
+                        title = stringResource(R.string.only_while_charging),
                         checked = config.batteryDetailChargingOnly,
                         onCheckedChange = { v -> onUpdate { it.copy(batteryDetailChargingOnly = v) } }
                     )
                     HyperGoDivider()
                     HyperGoSwitchItem(
-                        title = "双排显示",
+                        title = stringResource(R.string.two_line_display),
                         checked = config.batteryDetailDualRow,
                         onCheckedChange = { v -> onUpdate { it.copy(batteryDetailDualRow = v) } }
                     )
                     HyperGoDivider()
                     HyperGoSwitchItem(
-                        title = "显示在电池左侧",
+                        title = stringResource(R.string.show_left_battery),
                         checked = config.batteryDetailLeftSide,
                         onCheckedChange = { v -> onUpdate { it.copy(batteryDetailLeftSide = v) } }
                     )
                     HyperGoDivider()
                     HyperGoSwitchItem(
-                        title = "反序排列",
+                        title = stringResource(R.string.reverse_order),
                         checked = config.batteryDetailReverse,
                         onCheckedChange = { v -> onUpdate { it.copy(batteryDetailReverse = v) } }
                     )
                     HyperGoDivider()
                     HyperGoSwitchItem(
-                        title = "电流始终显示正值",
+                        title = stringResource(R.string.always_show_current_as_positive),
                         checked = config.batteryDetailPositiveCurrent,
                         onCheckedChange = { v -> onUpdate { it.copy(batteryDetailPositiveCurrent = v) } }
                     )
                     HyperGoDivider()
                     HyperGoDropdownItem(
-                        title = "电流比例修复",
-                        options = listOf("自动识别", "原始值（mA）", "÷1000（μA）"),
+                        title = stringResource(R.string.current_scale_correction),
+                        options = listOf(stringResource(R.string.auto_detect), stringResource(R.string.current_scale_raw), stringResource(R.string.current_scale_microamp)),
                         selectedIndex = config.batteryDetailCurrentRatio,
                         onSelectedIndexChange = { idx -> onUpdate { it.copy(batteryDetailCurrentRatio = idx) } }
                     )
                     HyperGoDivider()
                     HyperGoSwitchItem(
-                        title = "温度显示小数",
+                        title = stringResource(R.string.show_temperature_decimals),
                         checked = config.batteryDetailDecimalTemp,
                         onCheckedChange = { v -> onUpdate { it.copy(batteryDetailDecimalTemp = v) } }
                     )
                     HyperGoDivider()
                     HyperGoSwitchItem(
-                        title = "隐藏单位",
+                        title = stringResource(R.string.hide_units),
                         checked = config.batteryDetailHideUnit,
                         onCheckedChange = { v -> onUpdate { it.copy(batteryDetailHideUnit = v) } }
                     )
                     HyperGoDivider()
                     HyperGoSwitchItem(
-                        title = "文字加粗",
+                        title = stringResource(R.string.bold_text),
                         checked = config.batteryDetailBold,
                         onCheckedChange = { v -> onUpdate { it.copy(batteryDetailBold = v) } }
                     )
                     HyperGoDivider()
                     HyperGoSwitchItem(
-                        title = "固定宽度",
+                        title = stringResource(R.string.fixed_width),
                         checked = config.batteryDetailFixedWidth,
                         onCheckedChange = { v -> onUpdate { it.copy(batteryDetailFixedWidth = v) } }
                     )
                     HyperGoDivider()
                     HyperGoSliderItem(
-                        title = "刷新间隔",
+                        title = stringResource(R.string.refresh_interval),
                         value = config.batteryDetailRefreshSec.toFloat(),
                         valueRange = 1f..10f,
                         defaultValue = 2f,
-                        unitSuffix = "秒",
+                        unitSuffix = stringResource(R.string.unit_seconds),
                         isInteger = true,
                         liveUpdateWhileDragging = true,
-                        valueLabel = { "${it.roundToInt()} 秒" },
+                        valueLabel = { stringResource(R.string.value_seconds, it.roundToInt()) },
                         onValueChangeFinished = { v -> onUpdate { it.copy(batteryDetailRefreshSec = v.roundToInt()) } }
                     )
                     HyperGoDivider()
                     HyperGoSliderItem(
-                        title = "字号",
+                        title = stringResource(R.string.font_size),
                         value = config.batteryDetailTextSizeSp,
                         valueRange = 6.5f..14f,
                         defaultValue = 9.5f,
                         unitSuffix = "sp",
                         isInteger = false,
                         liveUpdateWhileDragging = true,
-                        valueLabel = { "%.1f sp".format((it * 2f).roundToInt() / 2f) },
+                        valueLabel = { "%.1f sp".format(Locale.ROOT, (it * 2f).roundToInt() / 2f) },
                         onValueChangeFinished = { v ->
                             onUpdate { it.copy(batteryDetailTextSizeSp = (v * 2f).roundToInt() / 2f) }
                         }

@@ -6,7 +6,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.eggfine.hypergo.R
 import com.eggfine.hypergo.hook.core.CommAndModemConfig
 import com.eggfine.hypergo.hook.core.HyperAiConfig
 import com.eggfine.hypergo.hook.core.Island4AndFlashlightConfig
@@ -37,24 +39,24 @@ fun SubScreenPage(
         )
     ) {
         item {
-            HyperGoSectionTitle("小米 17 Pro 妙享背屏生态")
+            HyperGoSectionTitle(stringResource(R.string.xiaomi_17_pro_rear_display))
             HyperGoCard {
                 HyperGoSwitchItem(
-                    title = "解除贴背屏与背屏应用白名单",
-                    summary = "开放任意三方应用投送与贴背屏固定，解除包名白名单限制",
+                    title = stringResource(R.string.unlock_rear_display_app_allowlist),
+                    summary = stringResource(R.string.unlock_rear_display_app_allowlist_summary),
                     checked = config.unlockAllAppsAndPin,
                     onCheckedChange = { v -> onUpdate { it.copy(unlockAllAppsAndPin = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "解锁背屏实时看板与全音乐歌词",
-                    summary = "解除便签贴纸字数限制，允许三方音乐应用在背屏显示实时歌词",
+                    title = stringResource(R.string.unlock_live_rear_dashboard_and_lyrics),
+                    summary = stringResource(R.string.unlock_live_rear_dashboard_and_lyrics_summary),
                     checked = config.enableLiveBoardAndLyric,
                     onCheckedChange = { v -> onUpdate { it.copy(enableLiveBoardAndLyric = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSliderItem(
-                    title = "自定义背屏显示超时秒数",
+                    title = stringResource(R.string.custom_rear_display_timeout_seconds),
                     value = config.customDisplayTimeoutSec.toFloat(),
                     valueRange = 0f..300f,
                     defaultValue = 0f,
@@ -63,7 +65,7 @@ fun SubScreenPage(
                     liveUpdateWhileDragging = true,
                     valueLabel = { raw ->
                         val sec = raw.roundToInt()
-                        if (sec < 15) "系统默认" else "${sec}s"
+                        if (sec < 15) stringResource(R.string.system_default) else "${sec}s"
                     },
                     onLiveValueChange = { raw ->
                         val sec = raw.roundToInt()
@@ -81,19 +83,19 @@ fun SubScreenPage(
         }
 
         item {
-            HyperGoSectionTitle("智能助理负一屏增强")
+            HyperGoSectionTitle(stringResource(R.string.app_vault_enhancements))
             HyperGoCard {
                 HyperGoSwitchItem(
-                    title = "解除负一屏小部件数量上限",
-                    summary = "突破智能助理卡片添加数量限制并优化小部件毛玻璃模糊质感",
+                    title = stringResource(R.string.remove_app_vault_widget_limit),
+                    summary = stringResource(R.string.remove_app_vault_widget_limit_summary),
                     checked = config.paUnlockUnlimitedWidgets,
                     onCheckedChange = { v -> onUpdate { it.copy(paUnlockUnlimitedWidgets = v) } }
                 )
                 HyperGoDivider()
                 HyperGoActionItem(
-                    title = "重开妙享背屏与智能助理生效",
-                    summary = "一键重启背屏中心与智能助理进程使最新配置立即生效",
-                    trailingText = "立即重开",
+                    title = stringResource(R.string.restart_rear_display_and_app_vault),
+                    summary = stringResource(R.string.restart_rear_display_and_app_vault_summary),
+                    trailingText = stringResource(R.string.restart_action),
                     onClick = onRestartSubScreen
                 )
             }
@@ -116,25 +118,25 @@ fun Island4AndFlashlightPage(
         )
     ) {
         item {
-            HyperGoSectionTitle("超级岛 4.0 × Android 17 实时通知")
+            HyperGoSectionTitle(stringResource(R.string.hyperisland_4_0_android_17_live))
             HyperGoCard {
                 HyperGoSwitchItem(
-                    title = "三方进度与实时状态桥接上岛",
-                    summary = "将下载、外卖、打车与 Android 17 Live Updates 进度通知转化为超级岛胶囊",
+                    title = stringResource(R.string.show_third_party_progress_and_live),
+                    summary = stringResource(R.string.show_third_party_progress_and_live_summary),
                     checked = config.bridgeProgressToIsland,
                     onCheckedChange = { v -> onUpdate { it.copy(bridgeProgressToIsland = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "解除焦点通知与 AI 摘要白名单",
-                    summary = "开放全部应用使用焦点通知卡片与通知中心 AI 智能摘要",
+                    title = stringResource(R.string.unlock_focus_notifications_and_ai_summaries),
+                    summary = stringResource(R.string.unlock_focus_notifications_and_ai_summaries_summary),
                     checked = config.unlockAiNotifSummaryAndFocus,
                     onCheckedChange = { v -> onUpdate { it.copy(unlockAiNotifSummaryAndFocus = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "增强超级岛多岛切换与快捷手势",
-                    summary = "优化超级岛左右滑动切换多任务胶囊与长按展开小窗手感",
+                    title = stringResource(R.string.enhance_hyperisland_switching_and_gestures),
+                    summary = stringResource(R.string.enhance_hyperisland_switching_and_gestures_summary),
                     checked = config.enhanceIslandGestures,
                     onCheckedChange = { v -> onUpdate { it.copy(enhanceIslandGestures = v) } }
                 )
@@ -143,11 +145,11 @@ fun Island4AndFlashlightPage(
         }
 
         item {
-            HyperGoSectionTitle("锁屏手电筒增强")
+            HyperGoSectionTitle(stringResource(R.string.lock_screen_flashlight))
             HyperGoCard {
                 HyperGoSwitchItem(
-                    title = "锁屏手电筒入口触发时自动点亮",
-                    summary = "从锁屏左下角唤起手电筒调光面板时立即点亮照明，无需二次点击",
+                    title = stringResource(R.string.turn_on_flashlight_as_soon),
+                    summary = stringResource(R.string.turn_on_flashlight_as_soon_summary),
                     checked = config.lockscreenFlashlightAutoOn,
                     onCheckedChange = { v -> onUpdate { it.copy(lockscreenFlashlightAutoOn = v) } }
                 )
@@ -171,32 +173,32 @@ fun HyperAiPage(
         )
     ) {
         item {
-            HyperGoSectionTitle("澎湃 AI、超级小爱与语音唤醒")
+            HyperGoSectionTitle(stringResource(R.string.hyperai_super_xiaoai_and_voice_wake))
             HyperGoCard {
                 HyperGoSwitchItem(
-                    title = "解除小爱识屏与圈选应用黑名单",
-                    summary = "移除哔哩哔哩、抖音、小红书、相册等 24 款应用的识屏封锁",
+                    title = stringResource(R.string.remove_xiaoai_screen_recognition_blocklist),
+                    summary = stringResource(R.string.remove_xiaoai_screen_recognition_blocklist_summary),
                     checked = config.unlockRecognizeBlacklist,
                     onCheckedChange = { v -> onUpdate { it.copy(unlockRecognizeBlacklist = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "开放全局 AI 写作与设备记忆白名单",
-                    summary = "解除全局 AI 写作面板与小爱设备记忆的应用场景及机型限制",
+                    title = stringResource(R.string.open_ai_writing_and_device_memory),
+                    summary = stringResource(R.string.open_ai_writing_and_device_memory_summary),
                     checked = config.unlockGlobalAiWritingAndMemory,
                     onCheckedChange = { v -> onUpdate { it.copy(unlockGlobalAiWritingAndMemory = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "允许无网离线录入语音唤醒词",
-                    summary = "无需连接互联网即可在本地完成超级小爱语音唤醒词录制",
+                    title = stringResource(R.string.allow_recording_wake_word_offline),
+                    summary = stringResource(R.string.allow_recording_wake_word_offline_summary),
                     checked = config.voiceTriggerOfflineEnroll,
                     onCheckedChange = { v -> onUpdate { it.copy(voiceTriggerOfflineEnroll = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "全链路去除澎湃 AI 与内测水印",
-                    summary = "清除超级小爱识屏、AI 写作与生成图片的底部水印标识",
+                    title = stringResource(R.string.remove_hyperai_and_beta_watermarks),
+                    summary = stringResource(R.string.remove_hyperai_and_beta_watermarks_summary),
                     checked = config.removeAllAiWatermarks,
                     onCheckedChange = { v -> onUpdate { it.copy(removeAllAiWatermarks = v) } }
                 )
@@ -205,33 +207,33 @@ fun HyperAiPage(
         }
 
         item {
-            HyperGoSectionTitle("传送门、浏览器解绑与目录净化")
+            HyperGoSectionTitle(stringResource(R.string.taplus_browser_choice_and_folder_cleanup))
             HyperGoCard {
                 HyperGoSwitchItem(
-                    title = "允许 AI 搜索与复制链接用任意浏览器",
-                    summary = "解除澎湃 AI 引擎卡片强绑小米浏览器限制，支持调用默认浏览器",
+                    title = stringResource(R.string.use_any_browser_ai_search),
+                    summary = stringResource(R.string.use_any_browser_ai_search_summary),
                     checked = config.openAiLinksInAnyBrowser,
                     onCheckedChange = { v -> onUpdate { it.copy(openAiLinksInAnyBrowser = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "传送门链接使用任意浏览器打开",
-                    summary = "小米传送门分词搜索与网址点击直接交由系统默认或自选浏览器处理",
+                    title = stringResource(R.string.open_taplus_links_in_any_browser),
+                    summary = stringResource(R.string.open_taplus_links_in_any_browser_summary),
                     checked = config.portalOpenInAnyBrowser,
                     onCheckedChange = { v -> onUpdate { it.copy(portalOpenInAnyBrowser = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "重定向根目录 AIVS 缓存文件夹",
-                    summary = "阻止超级小爱在内置存储根目录生成 AIVS 垃圾目录",
+                    title = stringResource(R.string.redirect_aivs_cache_folder),
+                    summary = stringResource(R.string.redirect_aivs_cache_folder_summary),
                     checked = config.redirectAivsFolder,
                     onCheckedChange = { v -> onUpdate { it.copy(redirectAivsFolder = v) } }
                 )
                 HyperGoDivider()
                 HyperGoTextInputItem(
-                    title = "超级小爱自定义搜索 URL",
+                    title = stringResource(R.string.super_xiaoai_custom_search_url),
                     value = config.xiaoaiCustomSearchEngineUrl,
-                    placeholder = "含 %s 关键词占位符，留空使用系统默认",
+                    placeholder = stringResource(R.string.super_xiaoai_custom_search_url_hint),
                     onValueConfirm = { v -> onUpdate { it.copy(xiaoaiCustomSearchEngineUrl = v.trim()) } }
                 )
             }
@@ -254,25 +256,25 @@ fun CommAndModemPage(
         )
     ) {
         item {
-            HyperGoSectionTitle("短信净化与验证码提取")
+            HyperGoSectionTitle(stringResource(R.string.messages_cleanup_and_verification_codes))
             HyperGoCard {
                 HyperGoSwitchItem(
-                    title = "屏蔽短信推广卡片与底部菜单",
-                    summary = "隐藏通知类短信服务号底部推广按钮、卡片广告与营销入口",
+                    title = stringResource(R.string.block_promo_cards_and_bottom_menu),
+                    summary = stringResource(R.string.block_promo_cards_and_bottom_menu_summary),
                     checked = config.mmsBlockAdsAndButtons,
                     onCheckedChange = { v -> onUpdate { it.copy(mmsBlockAdsAndButtons = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "收到短信验证码自动复制到剪贴板",
-                    summary = "智能提取新收到的数字或字母验证码并自动写入剪贴板",
+                    title = stringResource(R.string.copy_verification_codes_automatically),
+                    summary = stringResource(R.string.copy_verification_codes_automatically_summary),
                     checked = config.mmsAutoCopyOtp,
                     onCheckedChange = { v -> onUpdate { it.copy(mmsAutoCopyOtp = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "关闭境外短信与疑似诈骗风险横幅",
-                    summary = "移除短信会话顶部的境外号码与疑似风险警示条",
+                    title = stringResource(R.string.hide_overseas_message_and_suspected_fraud),
+                    summary = stringResource(R.string.hide_overseas_message_and_suspected_fraud_summary),
                     checked = config.mmsDisableFraudTips,
                     onCheckedChange = { v -> onUpdate { it.copy(mmsDisableFraudTips = v) } }
                 )
@@ -281,11 +283,11 @@ fun CommAndModemPage(
         }
 
         item {
-            HyperGoSectionTitle("通讯录与拨号净化")
+            HyperGoSectionTitle(stringResource(R.string.contacts_and_dialer_cleanup))
             HyperGoCard {
                 HyperGoSwitchItem(
-                    title = "屏蔽通讯录与拨号页营业厅广告",
-                    summary = "移除拨号黄页弹窗、好物卡片与双卡推广横幅并停用离线云控",
+                    title = stringResource(R.string.block_carrier_store_ads_in_contacts),
+                    summary = stringResource(R.string.block_carrier_store_ads_in_contacts_summary),
                     checked = config.contactsBlockAds,
                     onCheckedChange = { v -> onUpdate { it.copy(contactsBlockAds = v) } }
                 )
@@ -309,40 +311,40 @@ fun UtilitiesAndImePage(
         )
     ) {
         item {
-            HyperGoSectionTitle("弹幕通知与万能遥控")
+            HyperGoSectionTitle(stringResource(R.string.barrage_notifications_and_mi_remote))
             HyperGoCard {
                 HyperGoSwitchItem(
-                    title = "屏蔽万能遥控开屏与信息流广告",
-                    summary = "净化万能遥控启动页、插屏及首页推广位",
+                    title = stringResource(R.string.block_splash_and_feed_ads),
+                    summary = stringResource(R.string.block_splash_and_feed_ads_summary),
                     checked = config.remoteControllerBlockAds,
                     onCheckedChange = { v -> onUpdate { it.copy(remoteControllerBlockAds = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "解除弹幕通知应用白名单限制",
-                    summary = "允许在游戏与横屏场景下接收全部三方应用的弹幕通知",
+                    title = stringResource(R.string.unlock_barrage_notification_allowlist),
+                    summary = stringResource(R.string.unlock_barrage_notification_allowlist_summary),
                     checked = config.barrageUnlockAllApps,
                     onCheckedChange = { v -> onUpdate { it.copy(barrageUnlockAllApps = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "弹幕通知设为不可点击防误触",
-                    summary = "飘过屏幕的弹幕穿透触控事件，防止全屏游戏激战时误点跳转",
+                    title = stringResource(R.string.make_barrage_notifications_non_clickable),
+                    summary = stringResource(R.string.make_barrage_notifications_non_clickable_summary),
                     checked = config.barrageNonClickable,
                     onCheckedChange = { v -> onUpdate { it.copy(barrageNonClickable = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSliderItem(
-                    title = "自定义弹幕最大显示字数",
+                    title = stringResource(R.string.maximum_barrage_text_length),
                     value = config.barrageMaxLength.toFloat(),
                     valueRange = 0f..120f,
                     defaultValue = 0f,
-                    unitSuffix = "字",
+                    unitSuffix = stringResource(R.string.unit_chars),
                     isInteger = true,
                     liveUpdateWhileDragging = true,
                     valueLabel = { raw ->
                         val len = raw.roundToInt()
-                        if (len < 16) "系统默认" else "${len} 字"
+                        if (len < 16) stringResource(R.string.system_default) else stringResource(R.string.value_chars, len)
                     },
                     onLiveValueChange = { raw ->
                         val len = raw.roundToInt()
@@ -360,25 +362,25 @@ fun UtilitiesAndImePage(
         }
 
         item {
-            HyperGoSectionTitle("备份换机、云同步与通行密钥")
+            HyperGoSectionTitle(stringResource(R.string.backup_cloud_sync_and_passkeys))
             HyperGoCard {
                 HyperGoSwitchItem(
-                    title = "解除小米备份与换机应用限制",
-                    summary = "允许完整备份与迁移受限系统组件及全部三方应用数据",
+                    title = stringResource(R.string.remove_app_limits_in_backup),
+                    summary = stringResource(R.string.remove_app_limits_in_backup_summary),
                     checked = config.backupAndHuanjiUnlockAll,
                     onCheckedChange = { v -> onUpdate { it.copy(backupAndHuanjiUnlockAll = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "补全小米云同步列表与动态令牌同步",
-                    summary = "开放完整云同步应用开关并启用密码管理 TOTP 动态口令云同步",
+                    title = stringResource(R.string.complete_xiaomi_cloud_sync_list),
+                    summary = stringResource(R.string.complete_xiaomi_cloud_sync_list_summary),
                     checked = config.cloudAndPasswordsUnlockSync,
                     onCheckedChange = { v -> onUpdate { it.copy(cloudAndPasswordsUnlockSync = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "解除 MI FIDO 通行密钥三方限制",
-                    summary = "绕过厂商签名与域名白名单校验，允许任意应用调用系统 Passkeys",
+                    title = stringResource(R.string.unlock_mi_fido_passkeys_third_party),
+                    summary = stringResource(R.string.unlock_mi_fido_passkeys_third_party_summary),
                     checked = config.miFidoUnlockPasskeys,
                     onCheckedChange = { v -> onUpdate { it.copy(miFidoUnlockPasskeys = v) } }
                 )
@@ -387,18 +389,18 @@ fun UtilitiesAndImePage(
         }
 
         item {
-            HyperGoSectionTitle("三方输入法与常用语剪贴板")
+            HyperGoSectionTitle(stringResource(R.string.third_party_keyboards_and_clipboard_phrases))
             HyperGoCard {
                 HyperGoSwitchItem(
-                    title = "解锁三方输入法全面屏底部优化",
-                    summary = "为任意第三方输入法开放系统原生底部抬高与收起键盘栏支持",
+                    title = stringResource(R.string.unlock_full_screen_keyboard_layout_third),
+                    summary = stringResource(R.string.unlock_full_screen_keyboard_layout_third_summary),
                     checked = config.imeUnlockFullScreenBar,
                     onCheckedChange = { v -> onUpdate { it.copy(imeUnlockFullScreenBar = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "解除常用语与系统剪贴板条数及时限",
-                    summary = "突破常用语数量上限并阻止系统剪贴板历史自动过期清空",
+                    title = stringResource(R.string.remove_phrase_and_clipboard_limits),
+                    summary = stringResource(R.string.remove_phrase_and_clipboard_limits_summary),
                     checked = config.phraseUnlockClipboardLimits,
                     onCheckedChange = { v -> onUpdate { it.copy(phraseUnlockClipboardLimits = v) } }
                 )

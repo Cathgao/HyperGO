@@ -55,8 +55,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.eggfine.hypergo.data.BackupAndRestoreHelper
@@ -339,6 +342,8 @@ private fun HyperGoAppContent(
             @Composable
             fun AppLayersAndDialogs() {
                 val isMiuix = uiStyle == UiStyle.MIUIX
+                // Sub-pages come in from the end edge: right in LTR, left in RTL.
+                val pushDirection = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
                 val bgActiveFraction by animateFloatAsState(
                     targetValue = if (state.activeSubPage != null && (isMiuix || state.predictiveBackEnabled)) 1f else 0f,
                     animationSpec = folmeSpring(damping = 0.92f, response = 0.30f),
@@ -360,12 +365,12 @@ private fun HyperGoAppContent(
                                 if (effectiveDepth > 0.001f) {
                                     if (isMiuix) {
                                         // Pure HyperOS horizontal -25% parallax without shrinking scale
-                                        translationX = -size.width * 0.25f * effectiveDepth
+                                        translationX = -pushDirection * size.width * 0.25f * effectiveDepth
                                     } else {
                                         val s = 1f - 0.03f * effectiveDepth
                                         scaleX = s
                                         scaleY = s
-                                        translationX = -size.width * 0.06f * effectiveDepth
+                                        translationX = -pushDirection * size.width * 0.06f * effectiveDepth
                                     }
                                 }
                             }
@@ -373,8 +378,8 @@ private fun HyperGoAppContent(
                         HyperGoScaffold(
                             title = when (state.selectedTab) {
                                 HyperGoTab.MODULES -> "HyperGO"
-                                HyperGoTab.SETTINGS -> "设置"
-                                HyperGoTab.ABOUT -> "关于"
+                                HyperGoTab.SETTINGS -> stringResource(R.string.tab_settings)
+                                HyperGoTab.ABOUT -> stringResource(R.string.tab_about)
                             },
                             selectedTab = state.selectedTab,
                             onTabSelected = viewModel::selectTab,
@@ -454,7 +459,7 @@ private fun HyperGoAppContent(
                                 response = 0.30f,
                                 visibilityThreshold = IntOffset.VisibilityThreshold
                             ),
-                            initialOffsetX = { fullW -> fullW }
+                            initialOffsetX = { fullW -> pushDirection * fullW }
                         )
                     } else if (state.predictiveBackEnabled) {
                         slideInHorizontally(
@@ -463,12 +468,12 @@ private fun HyperGoAppContent(
                                 response = 0.32f,
                                 visibilityThreshold = IntOffset.VisibilityThreshold
                             ),
-                            initialOffsetX = { fullW -> (fullW * 0.94f).toInt() }
+                            initialOffsetX = { fullW -> pushDirection * (fullW * 0.94f).toInt() }
                         ) + fadeIn(animationSpec = tween(durationMillis = 130, easing = SinOutEasing))
                     } else {
                         slideInHorizontally(
                             animationSpec = tween(durationMillis = 240, easing = SinOutEasing),
-                            initialOffsetX = { fullW -> fullW }
+                            initialOffsetX = { fullW -> pushDirection * fullW }
                         ) + fadeIn(animationSpec = tween(durationMillis = 180, easing = SinOutEasing))
                     }
 
@@ -479,7 +484,7 @@ private fun HyperGoAppContent(
                                 response = 0.30f,
                                 visibilityThreshold = IntOffset.VisibilityThreshold
                             ),
-                            targetOffsetX = { fullW -> fullW }
+                            targetOffsetX = { fullW -> pushDirection * fullW }
                         )
                     } else if (state.predictiveBackEnabled) {
                         slideOutHorizontally(
@@ -488,12 +493,12 @@ private fun HyperGoAppContent(
                                 response = 0.32f,
                                 visibilityThreshold = IntOffset.VisibilityThreshold
                             ),
-                            targetOffsetX = { fullW -> (fullW * 0.94f).toInt() }
+                            targetOffsetX = { fullW -> pushDirection * (fullW * 0.94f).toInt() }
                         ) + fadeOut(animationSpec = tween(durationMillis = 120, easing = SinOutEasing))
                     } else {
                         slideOutHorizontally(
                             animationSpec = tween(durationMillis = 240, easing = SinOutEasing),
-                            targetOffsetX = { fullW -> fullW }
+                            targetOffsetX = { fullW -> pushDirection * fullW }
                         ) + fadeOut(animationSpec = tween(durationMillis = 180, easing = SinOutEasing))
                     }
 
@@ -541,13 +546,13 @@ private fun HyperGoAppContent(
                                         pageScope != null &&
                                         pendingScope.first == pageScope.first
                                     ) {
-                                        pendingScope.second
+                                        stringResource(pendingScope.second)
                                     } else {
                                         null
                                     }
 
                                     HyperGoSubPageScaffold(
-                                        title = displaySubPage.title,
+                                        title = stringResource(displaySubPage.titleRes),
                                         onBack = viewModel::navigateBack,
                                         onResetPage = { pendingResetSubPage = displaySubPage },
                                         restartTargets = RestartTarget.entries,
@@ -592,10 +597,10 @@ private fun HyperGoAppContent(
 
                 HyperGoConfirmDialog(
                     show = pendingPresetConfirm != null,
-                    title = "应用「${retainedPreset.title}」",
-                    message = "${retainedPreset.subtitle}。\n\n将自动开启该套装包含的推荐配置项（不影响其他无关设置），是否继续？",
-                    confirmText = "应用套装",
-                    dismissText = "取消",
+                    title = stringResource(R.string.apply_named, stringResource(retainedPreset.titleRes)),
+                    message = stringResource(R.string.preset_confirm_message, stringResource(retainedPreset.subtitleRes)),
+                    confirmText = stringResource(R.string.apply_preset),
+                    dismissText = stringResource(R.string.cancel),
                     onConfirm = {
                         val target = pendingPresetConfirm
                         pendingPresetConfirm = null
@@ -606,10 +611,10 @@ private fun HyperGoAppContent(
 
                 HyperGoConfirmDialog(
                     show = pendingConfirmRestart != null,
-                    title = retainedRestartTarget.label,
-                    message = "确定要立即执行「${retainedRestartTarget.label}」吗？未保存的其他应用数据可能会丢失。",
-                    confirmText = "立即执行",
-                    dismissText = "取消",
+                    title = stringResource(retainedRestartTarget.labelRes),
+                    message = stringResource(R.string.restart_confirm_message, stringResource(retainedRestartTarget.labelRes)),
+                    confirmText = stringResource(R.string.run_now),
+                    dismissText = stringResource(R.string.cancel),
                     isDestructive = true,
                     onConfirm = {
                         val target = pendingConfirmRestart
@@ -621,10 +626,10 @@ private fun HyperGoAppContent(
 
                 HyperGoConfirmDialog(
                     show = pendingResetSubPage != null,
-                    title = "重置本页配置",
-                    message = "确定将「${retainedResetPage.title}」页面的所有开关与数值恢复为默认状态吗？",
-                    confirmText = "恢复默认",
-                    dismissText = "取消",
+                    title = stringResource(R.string.reset_page_title),
+                    message = stringResource(R.string.reset_page_message, stringResource(retainedResetPage.titleRes)),
+                    confirmText = stringResource(R.string.restore_defaults),
+                    dismissText = stringResource(R.string.cancel),
                     isDestructive = true,
                     onConfirm = {
                         val target = pendingResetSubPage
@@ -635,17 +640,17 @@ private fun HyperGoAppContent(
                 )
 
                 val mgr = state.installedRootManager
-                val mgrName = mgr?.displayName ?: "Root 管理器"
+                val mgrName = mgr?.displayName ?: stringResource(R.string.root_manager)
                 HyperGoConfirmDialog(
                     show = state.needsRootAuthPrompt,
-                    title = "需要授予 Root 权限",
+                    title = stringResource(R.string.root_access_required),
                     message = if (mgr != null) {
-                        "执行进程重启需要超级用户权限。检测到设备已安装 $mgrName，请前往管理器为 HyperGO 开启超级用户授权后再试。"
+                        stringResource(R.string.root_required_message_installed, mgrName)
                     } else {
-                        "执行进程重启需要超级用户权限，请在 SukiSU Ultra / KernelSU / APatch / Magisk 管理器中为 HyperGO 开启超级用户授权后再试。"
+                        stringResource(R.string.root_required_message)
                     },
-                    confirmText = if (mgr != null) "打开 $mgrName 授权" else "知道了",
-                    dismissText = "稍后",
+                    confirmText = if (mgr != null) stringResource(R.string.open_root_manager, mgrName) else stringResource(R.string.action_got_it),
+                    dismissText = stringResource(R.string.later),
                     onConfirm = {
                         if (mgr != null) {
                             viewModel.openInstalledRootManager()
@@ -1012,7 +1017,7 @@ private fun PresetsSelectionSheet(
         UiStyle.MIUIX -> {
             OverlayBottomSheet(
                 show = show,
-                title = "推荐配置预设",
+                title = stringResource(R.string.recommended_presets),
                 endAction = {
                     MiuixIconButton(
                         onClick = onDismiss,
@@ -1023,7 +1028,7 @@ private fun PresetsSelectionSheet(
                     ) {
                         MiuixIcon(
                             imageVector = MiuixIcons.Close,
-                            contentDescription = "关闭",
+                            contentDescription = stringResource(R.string.close),
                             tint = MiuixTheme.colorScheme.onSurfaceVariantActions,
                             modifier = Modifier.size(16.dp)
                         )
@@ -1047,8 +1052,8 @@ private fun PresetsSelectionSheet(
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             ArrowPreference(
-                                title = preset.title,
-                                summary = preset.subtitle,
+                                title = stringResource(preset.titleRes),
+                                summary = stringResource(preset.subtitleRes),
                                 onClick = { onSelectPreset(preset) }
                             )
                         }
@@ -1067,7 +1072,7 @@ private fun PresetsSelectionSheet(
                         .padding(bottom = 24.dp)
                 ) {
                     M3Text(
-                        text = "推荐配置预设",
+                        text = stringResource(R.string.recommended_presets),
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 12.dp)
                     )
@@ -1080,8 +1085,8 @@ private fun PresetsSelectionSheet(
                             HyperGoPreset.entries.forEachIndexed { idx, preset ->
                                 if (idx > 0) HyperGoDivider()
                                 HyperGoActionItem(
-                                    title = preset.title,
-                                    summary = preset.subtitle,
+                                    title = stringResource(preset.titleRes),
+                                    summary = stringResource(preset.subtitleRes),
                                     onClick = { onSelectPreset(preset) }
                                 )
                             }

@@ -10,7 +10,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.eggfine.hypergo.R
+import com.eggfine.hypergo.data.AppLanguage
 import com.eggfine.hypergo.data.ThemeMode
 import com.eggfine.hypergo.data.UiStyle
 import com.eggfine.hypergo.hook.core.SystemModuleCatalog
@@ -68,11 +72,13 @@ fun SettingsScreen(
         }
 
         item(key = "settings_appearance") {
-            HyperGoSectionTitle("外观")
+            val context = LocalContext.current
+            var language by remember { mutableStateOf(AppLanguage.current(context)) }
+            HyperGoSectionTitle(stringResource(R.string.appearance))
             HyperGoCard {
                 HyperGoDropdownItem(
-                    title = "界面风格",
-                    options = UiStyle.entries.map { it.label },
+                    title = stringResource(R.string.interface_style),
+                    options = UiStyle.entries.map { stringResource(it.labelRes) },
                     selectedIndex = UiStyle.entries.indexOf(state.uiStyle),
                     onSelectedIndexChange = { idx ->
                         UiStyle.entries.getOrNull(idx)?.let(onUiStyleSelected)
@@ -80,17 +86,30 @@ fun SettingsScreen(
                 )
                 HyperGoDivider()
                 HyperGoDropdownItem(
-                    title = "颜色模式",
-                    options = ThemeMode.entries.map { it.label },
+                    title = stringResource(R.string.color_mode),
+                    options = ThemeMode.entries.map { stringResource(it.labelRes) },
                     selectedIndex = ThemeMode.entries.indexOf(state.themeMode),
                     onSelectedIndexChange = { idx ->
                         ThemeMode.entries.getOrNull(idx)?.let(onThemeModeSelected)
                     }
                 )
                 HyperGoDivider()
+                HyperGoDropdownItem(
+                    title = stringResource(R.string.language),
+                    summary = stringResource(R.string.language_summary),
+                    options = AppLanguage.entries.map { it.autonym ?: stringResource(R.string.follow_system) },
+                    selectedIndex = language.ordinal,
+                    onSelectedIndexChange = { idx ->
+                        AppLanguage.entries.getOrNull(idx)?.let {
+                            language = it
+                            it.applyTo(context)
+                        }
+                    }
+                )
+                HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "预测性返回手势",
-                    summary = "侧滑返回子页面时显示跟手缩放预览，默认关闭",
+                    title = stringResource(R.string.predictive_back_gesture),
+                    summary = stringResource(R.string.predictive_back_gesture_summary),
                     checked = state.predictiveBackEnabled,
                     onCheckedChange = onPredictiveBackChange
                 )
@@ -98,74 +117,74 @@ fun SettingsScreen(
         }
 
         item(key = "settings_module") {
-            HyperGoSectionTitle("模块与入口")
+            HyperGoSectionTitle(stringResource(R.string.module_and_entry_points))
             HyperGoCard {
                 HyperGoSwitchItem(
-                    title = "启用 HyperGO",
+                    title = stringResource(R.string.enable_hypergo),
                     checked = state.moduleEnabled,
                     onCheckedChange = onModuleEnabledChange
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "调试日志",
+                    title = stringResource(R.string.debug_log),
                     checked = state.debugLogEnabled,
                     onCheckedChange = onDebugLogEnabledChange
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "隐藏桌面图标",
-                    summary = "隐藏后可从系统设置或 LSPosed 管理器打开",
+                    title = stringResource(R.string.hide_launcher_icon),
+                    summary = stringResource(R.string.hide_launcher_icon_summary),
                     checked = state.system.engineering.hideLauncherIcon,
                     onCheckedChange = onHideLauncherIconChange
                 )
                 HyperGoDivider()
                 HyperGoActionItem(
-                    title = "系统设置入口配置",
-                    trailingText = if (state.system.settingsStorage.injectSettingsEntry) "已启用" else "未启用",
+                    title = stringResource(R.string.settings_entry),
+                    trailingText = if (state.system.settingsStorage.injectSettingsEntry) stringResource(R.string.state_enabled) else stringResource(R.string.state_disabled),
                     onClick = { onOpenSubPage(HyperGoSubPage.SETTINGS_ENHANCE) }
                 )
             }
         }
 
         item(key = "settings_engineering") {
-            HyperGoSectionTitle("工程与诊断")
+            HyperGoSectionTitle(stringResource(R.string.engineering_and_diagnostics))
             HyperGoCard {
                 HyperGoActionItem(
-                    title = "作用域同步与进程热重载",
-                    summary = "查看激活状态、单包重启及 API 102 热重载",
-                    trailingText = if (fw.isBound) "${fw.scopes.size}/${SystemModuleCatalog.declaredScopes.size}" else "未绑定",
+                    title = stringResource(R.string.scope_sync_and_process_hot_reload),
+                    summary = stringResource(R.string.scope_sync_and_process_hot_reload_summary),
+                    trailingText = if (fw.isBound) "${fw.scopes.size}/${SystemModuleCatalog.declaredScopes.size}" else stringResource(R.string.framework_unbound),
                     onClick = { onOpenSubPage(HyperGoSubPage.SCOPE_HOT_RELOAD) }
                 )
                 HyperGoDivider()
                 HyperGoActionItem(
-                    title = "安全模式与日志诊断工具",
-                    summary = "崩溃熔断、反射缓存、日志查看、键值检查与 Root 终端",
-                    trailingText = if (state.system.engineering.safeModeFuseEnabled) "已保护" else "关闭",
+                    title = stringResource(R.string.safe_mode_and_diagnostic_tools),
+                    summary = stringResource(R.string.safe_mode_and_diagnostic_tools_summary),
+                    trailingText = if (state.system.engineering.safeModeFuseEnabled) stringResource(R.string.state_protected) else stringResource(R.string.state_off_closed),
                     onClick = { onOpenSubPage(HyperGoSubPage.DIAGNOSTICS_LOGS) }
                 )
             }
         }
 
         item(key = "settings_backup") {
-            HyperGoSectionTitle("配置备份与重置")
+            HyperGoSectionTitle(stringResource(R.string.backup_and_reset))
             HyperGoCard {
                 HyperGoActionItem(
-                    title = "导出配置备份（JSON）",
+                    title = stringResource(R.string.export_settings_json),
                     onClick = onExportBackup
                 )
                 HyperGoDivider()
                 HyperGoActionItem(
-                    title = "导入配置恢复（JSON）",
+                    title = stringResource(R.string.import_settings_json),
                     onClick = onImportBackup
                 )
                 HyperGoDivider()
                 HyperGoActionItem(
-                    title = "重置状态栏配置",
+                    title = stringResource(R.string.reset_status_bar_settings),
                     onClick = { showResetSbConfirm = true }
                 )
                 HyperGoDivider()
                 HyperGoActionItem(
-                    title = "一键重置全部配置",
+                    title = stringResource(R.string.reset_all_settings),
                     onClick = { showResetAllConfirm = true }
                 )
             }
@@ -174,10 +193,10 @@ fun SettingsScreen(
 
     HyperGoConfirmDialog(
         show = showResetSbConfirm,
-        title = "重置状态栏配置",
-        message = "恢复所有状态栏开关与参数为默认值？重置后将立即同步生效。",
-        confirmText = "重置",
-        dismissText = "取消",
+        title = stringResource(R.string.reset_status_bar_settings),
+        message = stringResource(R.string.reset_status_bar_message),
+        confirmText = stringResource(R.string.reset),
+        dismissText = stringResource(R.string.cancel),
         isDestructive = true,
         onConfirm = {
             showResetSbConfirm = false
@@ -188,10 +207,10 @@ fun SettingsScreen(
 
     HyperGoConfirmDialog(
         show = showResetAllConfirm,
-        title = "一键重置全部配置",
-        message = "将状态栏、应用、隐私反诈、系统框架与工程设置全部恢复默认值？",
-        confirmText = "全部重置",
-        dismissText = "取消",
+        title = stringResource(R.string.reset_all_settings),
+        message = stringResource(R.string.reset_all_message),
+        confirmText = stringResource(R.string.reset_all),
+        dismissText = stringResource(R.string.cancel),
         isDestructive = true,
         onConfirm = {
             showResetAllConfirm = false

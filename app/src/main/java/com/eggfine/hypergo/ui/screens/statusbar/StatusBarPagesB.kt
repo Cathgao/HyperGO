@@ -11,7 +11,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.eggfine.hypergo.R
 import com.eggfine.hypergo.hook.core.StatusBarCatalog
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.StatusBarTapAction
@@ -26,6 +28,7 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoStatusBarLivePreview
 import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoVisualStyleSelector
 import com.eggfine.hypergo.ui.designsystem.rememberNetSpeedStyleOptions
+import java.util.Locale
 import kotlin.math.roundToInt
 
 @Composable
@@ -50,17 +53,17 @@ fun NetworkSpeedPage(
         }
 
         item {
-            HyperGoSectionTitle("实时网速")
+            HyperGoSectionTitle(stringResource(R.string.network_speed))
             HyperGoCard {
                 HyperGoSwitchItem(
-                    title = "自定义实时网速",
+                    title = stringResource(R.string.custom_network_speed),
                     checked = config.netSpeedEnabled,
                     onCheckedChange = { v -> onUpdate { it.copy(netSpeedEnabled = v) } }
                 )
                 if (config.netSpeedEnabled) {
                     HyperGoDivider()
                     HyperGoVisualStyleSelector(
-                        title = "显示样式",
+                        title = stringResource(R.string.display_style),
                         options = netSpeedStyleOptions,
                         selectedIndex = config.netSpeedStyle,
                         columns = 2,
@@ -68,40 +71,40 @@ fun NetworkSpeedPage(
                     )
                     HyperGoDivider()
                     HyperGoDropdownItem(
-                        title = "单位格式",
-                        options = listOf("默认（K/s）", "极简（K）", "缩写（KB）", "完整（KB/s）", "隐藏单位"),
+                        title = stringResource(R.string.unit_format),
+                        options = listOf(stringResource(R.string.speed_unit_default), stringResource(R.string.speed_unit_minimal), stringResource(R.string.speed_unit_short), stringResource(R.string.speed_unit_full), stringResource(R.string.hide_units)),
                         selectedIndex = config.netSpeedUnitStyle,
                         onSelectedIndexChange = { idx -> onUpdate { it.copy(netSpeedUnitStyle = idx) } }
                     )
                     HyperGoDivider()
                     HyperGoSliderItem(
-                        title = "刷新间隔",
+                        title = stringResource(R.string.refresh_interval),
                         value = config.netSpeedRefreshSec.toFloat(),
                         valueRange = 1f..6f,
                         defaultValue = 2f,
-                        unitSuffix = "秒",
+                        unitSuffix = stringResource(R.string.unit_seconds),
                         isInteger = true,
                         liveUpdateWhileDragging = true,
-                        valueLabel = { "${it.roundToInt()} 秒" },
+                        valueLabel = { stringResource(R.string.value_seconds, it.roundToInt()) },
                         onValueChangeFinished = { v -> onUpdate { it.copy(netSpeedRefreshSec = v.roundToInt()) } }
                     )
                     HyperGoDivider()
                     HyperGoSliderItem(
-                        title = "字体缩放",
+                        title = stringResource(R.string.font_scale),
                         value = config.netSpeedScale,
                         valueRange = 0.7f..1.4f,
                         defaultValue = 1.0f,
                         unitSuffix = "x",
                         isInteger = false,
                         liveUpdateWhileDragging = true,
-                        valueLabel = { "%.2fx".format((it * 20f).roundToInt() / 20f) },
+                        valueLabel = { "%.2fx".format(Locale.ROOT, (it * 20f).roundToInt() / 20f) },
                         onValueChangeFinished = { v ->
                             onUpdate { it.copy(netSpeedScale = (v * 20f).roundToInt() / 20f) }
                         }
                     )
                     HyperGoDivider()
                     HyperGoSwitchItem(
-                        title = "交换数值与方向图标",
+                        title = stringResource(R.string.swap_value_and_direction_icon),
                         checked = config.netSpeedSwapIcon,
                         onCheckedChange = { v -> onUpdate { it.copy(netSpeedSwapIcon = v) } }
                     )
@@ -112,17 +115,17 @@ fun NetworkSpeedPage(
 
         if (config.netSpeedEnabled) {
             item {
-                HyperGoSectionTitle("自动隐藏")
+                HyperGoSectionTitle(stringResource(R.string.auto_hide))
                 HyperGoCard {
                     HyperGoSwitchItem(
-                        title = "低网速自动隐藏",
+                        title = stringResource(R.string.hide_at_low_speed),
                         checked = config.netSpeedAutoHide,
                         onCheckedChange = { v -> onUpdate { it.copy(netSpeedAutoHide = v) } }
                     )
                     if (config.netSpeedAutoHide) {
                         HyperGoDivider()
                         HyperGoSliderItem(
-                            title = "慢速阈值",
+                            title = stringResource(R.string.low_speed_threshold),
                             value = config.netSpeedHideThresholdKb.toFloat(),
                             valueRange = 0f..500f,
                             defaultValue = 10f,
@@ -150,7 +153,7 @@ fun IconTunerPage(
 ) {
     var targetTab by remember { mutableIntStateOf(0) }
     var expandOrder by remember { mutableStateOf(false) }
-    val slotLabelMap = remember { StatusBarCatalog.allIconSlots.associate { it.slot to it.label } }
+    val slotLabelMap = StatusBarCatalog.allIconSlots.associate { it.slot to stringResource(it.labelRes) }
 
     LazyColumn(
         modifier = modifier,
@@ -165,35 +168,35 @@ fun IconTunerPage(
         }
 
         item {
-            HyperGoSectionTitle("通用规则")
+            HyperGoSectionTitle(stringResource(R.string.general_rules))
             HyperGoCard {
                 HyperGoSwitchItem(
-                    title = "忽略系统图标隐藏设置",
+                    title = stringResource(R.string.ignore_system_icon_hiding),
                     checked = config.ignoreSysIconHide,
                     onCheckedChange = { v -> onUpdate { it.copy(ignoreSysIconHide = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSliderItem(
-                    title = "最大通知图标数量",
+                    title = stringResource(R.string.maximum_notification_icons),
                     value = config.notifMaxIcons.toFloat(),
                     valueRange = 0f..10f,
                     defaultValue = 0f,
-                    unitSuffix = "个",
+                    unitSuffix = stringResource(R.string.unit_icons),
                     isInteger = true,
                     liveUpdateWhileDragging = true,
-                    valueLabel = { if (it.roundToInt() == 0) "默认" else "${it.roundToInt()} 个" },
+                    valueLabel = { if (it.roundToInt() == 0) stringResource(R.string.default_value) else stringResource(R.string.value_count, it.roundToInt()) },
                     onValueChangeFinished = { v -> onUpdate { it.copy(notifMaxIcons = v.roundToInt()) } }
                 )
                 HyperGoDivider()
                 HyperGoSliderItem(
-                    title = "闹钟仅响铃前显示",
+                    title = stringResource(R.string.show_alarm_only_before_it_rings),
                     value = config.alarmPreRingHours.toFloat(),
                     valueRange = 0f..24f,
                     defaultValue = 0f,
-                    unitSuffix = "小时",
+                    unitSuffix = stringResource(R.string.unit_hours),
                     isInteger = true,
                     liveUpdateWhileDragging = true,
-                    valueLabel = { if (it.roundToInt() == 0) "关闭" else "前 ${it.roundToInt()} 小时" },
+                    valueLabel = { if (it.roundToInt() == 0) stringResource(R.string.state_off_closed) else stringResource(R.string.value_hours_before, it.roundToInt()) },
                     onValueChangeFinished = { v -> onUpdate { it.copy(alarmPreRingHours = v.roundToInt()) } }
                 )
             }
@@ -201,25 +204,25 @@ fun IconTunerPage(
         }
 
         item {
-            HyperGoSectionTitle("自定义顺序")
+            HyperGoSectionTitle(stringResource(R.string.custom_order))
             HyperGoCard {
                 HyperGoSwitchItem(
-                    title = "启用图标自定义排序",
+                    title = stringResource(R.string.enable_custom_icon_order),
                     checked = config.iconCustomOrderEnabled,
                     onCheckedChange = { v -> onUpdate { it.copy(iconCustomOrderEnabled = v) } }
                 )
                 if (config.iconCustomOrderEnabled) {
                     HyperGoDivider()
                     HyperGoSwitchItem(
-                        title = "自动前移不可见图标",
+                        title = stringResource(R.string.move_invisible_icons_forward_automatically),
                         checked = config.iconAutoMoveInvisible,
                         onCheckedChange = { v -> onUpdate { it.copy(iconAutoMoveInvisible = v) } }
                     )
                     HyperGoDivider()
                     HyperGoActionItem(
-                        title = if (expandOrder) "收起排序列表" else "调整图标顺序",
-                        summary = if (expandOrder) "按住拖动柄或长按条目即可自由排序" else null,
-                        trailingText = if (expandOrder) "收起" else "展开",
+                        title = if (expandOrder) stringResource(R.string.collapse_order_list) else stringResource(R.string.adjust_icon_order),
+                        summary = if (expandOrder) stringResource(R.string.drag_handle_or_long_press_item) else null,
+                        trailingText = if (expandOrder) stringResource(R.string.collapse) else stringResource(R.string.expand),
                         onClick = { expandOrder = !expandOrder }
                     )
                     if (expandOrder) {
@@ -242,7 +245,7 @@ fun IconTunerPage(
                         )
                         HyperGoDivider()
                         HyperGoActionItem(
-                            title = "恢复默认顺序",
+                            title = stringResource(R.string.restore_default_order),
                             onClick = { onUpdate { it.copy(iconCustomOrder = StatusBarCatalog.defaultIconOrder) } }
                         )
                     }
@@ -252,13 +255,13 @@ fun IconTunerPage(
         }
 
         item {
-            HyperGoSectionTitle("图标隐藏")
+            HyperGoSectionTitle(stringResource(R.string.hide_icons))
             HyperGoCard {
                 HyperGoDropdownItem(
-                    title = "生效位置",
+                    title = stringResource(R.string.applies),
                     options = listOf(
-                        "状态栏（已藏 ${config.hiddenStatusBarSlots.size} 项）",
-                        "控制中心（已藏 ${config.hiddenControlCenterSlots.size} 项）"
+                        stringResource(R.string.icon_target_status_bar, config.hiddenStatusBarSlots.size),
+                        stringResource(R.string.icon_target_control_center, config.hiddenControlCenterSlots.size)
                     ),
                     selectedIndex = targetTab,
                     onSelectedIndexChange = { targetTab = it }
@@ -267,10 +270,10 @@ fun IconTunerPage(
             Spacer(Modifier.height(6.dp))
         }
 
-        val grouped = StatusBarCatalog.allIconSlots.groupBy { it.category }
-        grouped.forEach { (category, specs) ->
+        val grouped = StatusBarCatalog.allIconSlots.groupBy { it.categoryRes }
+        grouped.forEach { (categoryRes, specs) ->
             item {
-                HyperGoSectionTitle(category)
+                HyperGoSectionTitle(stringResource(categoryRes))
                 HyperGoCard {
                     specs.forEachIndexed { idx, spec ->
                         if (idx > 0) HyperGoDivider()
@@ -280,7 +283,7 @@ fun IconTunerPage(
                             config.hiddenControlCenterSlots.contains(spec.slot)
                         }
                         HyperGoSwitchItem(
-                            title = spec.label,
+                            title = stringResource(spec.labelRes),
                             checked = isHidden,
                             onCheckedChange = { hide ->
                                 onUpdate { c ->
@@ -311,23 +314,21 @@ fun LeftAndCompoundPage(
     modifier: Modifier = Modifier,
     onUpdate: ((StatusBarConfig) -> StatusBarConfig) -> Unit
 ) {
-    val movableSlots = remember {
-        listOf(
-            "alarm_clock" to "闹钟",
-            "zen" to "勿扰模式",
-            "volume" to "静音 / 震动",
-            "location" to "定位",
-            "bluetooth" to "蓝牙",
-            "bluetooth_handsfree_battery" to "蓝牙电量",
-            "headset" to "有线耳机",
-            "wireless_headset" to "无线耳机",
-            "nfc" to "NFC",
-            "vpn" to "VPN",
-            "hotspot" to "热点",
-            "airplane" to "飞行模式",
-            "network_speed" to "实时网速"
-        )
-    }
+    val movableSlots = listOf(
+        "alarm_clock" to stringResource(R.string.alarm),
+        "zen" to stringResource(R.string.do_not_disturb),
+        "volume" to stringResource(R.string.silent_vibrate),
+        "location" to stringResource(R.string.location),
+        "bluetooth" to stringResource(R.string.bluetooth),
+        "bluetooth_handsfree_battery" to stringResource(R.string.bluetooth_battery),
+        "headset" to stringResource(R.string.wired_headset),
+        "wireless_headset" to stringResource(R.string.wireless_headset),
+        "nfc" to stringResource(R.string.nfc),
+        "vpn" to "VPN",
+        "hotspot" to stringResource(R.string.hotspot),
+        "airplane" to stringResource(R.string.airplane_mode),
+        "network_speed" to stringResource(R.string.network_speed)
+    )
 
     LazyColumn(
         modifier = modifier,
@@ -342,18 +343,18 @@ fun LeftAndCompoundPage(
         }
 
         item {
-            HyperGoSectionTitle("图标左移")
+            HyperGoSectionTitle(stringResource(R.string.move_icons_left))
             HyperGoCard {
                 HyperGoSwitchItem(
-                    title = "启用左侧状态图标容器",
-                    summary = "移至时钟与通知图标之间",
+                    title = stringResource(R.string.enable_left_side_status_icon_area),
+                    summary = stringResource(R.string.enable_left_side_status_icon_area_summary),
                     checked = config.leftContainerEnabled,
                     onCheckedChange = { v -> onUpdate { it.copy(leftContainerEnabled = v) } }
                 )
                 if (config.leftContainerEnabled) {
                     HyperGoDivider()
                     HyperGoSwitchItem(
-                        title = "仅解锁后生效",
+                        title = stringResource(R.string.only_when_unlocked),
                         checked = config.leftContainerUnlockedOnly,
                         onCheckedChange = { v -> onUpdate { it.copy(leftContainerUnlockedOnly = v) } }
                     )
@@ -377,19 +378,17 @@ fun LeftAndCompoundPage(
         }
 
         item {
-            HyperGoSectionTitle("组合图标")
+            HyperGoSectionTitle(stringResource(R.string.combined_icon))
             HyperGoCard {
                 HyperGoSwitchItem(
-                    title = "单槽合并显示",
-                    summary = "按优先级合并勿扰、静音、闹钟与定位（按住拖动调整优先级）",
+                    title = stringResource(R.string.merge_into_one_slot),
+                    summary = stringResource(R.string.merge_into_one_slot_summary),
                     checked = config.compoundIconEnabled,
                     onCheckedChange = { v -> onUpdate { it.copy(compoundIconEnabled = v) } }
                 )
                 if (config.compoundIconEnabled) {
-                    val compoundItems = remember(config.compoundIconPriority) {
-                        config.compoundIconPriority.map { slot ->
-                            slot to (StatusBarCatalog.compoundSlotLabels[slot] ?: slot)
-                        }
+                    val compoundItems = config.compoundIconPriority.map { slot ->
+                        slot to (StatusBarCatalog.compoundSlotLabels[slot]?.let { stringResource(it) } ?: slot)
                     }
                     HyperGoDivider()
                     HyperGoDraggableReorderList(
@@ -407,7 +406,7 @@ fun LeftAndCompoundPage(
                     )
                     HyperGoDivider()
                     HyperGoActionItem(
-                        title = "恢复默认优先级",
+                        title = stringResource(R.string.restore_default_priority),
                         onClick = { onUpdate { it.copy(compoundIconPriority = StatusBarCatalog.defaultCompoundPriority) } }
                     )
                 }
@@ -436,18 +435,18 @@ fun IslandAndGesturePage(
         }
 
         item {
-            HyperGoSectionTitle("超级岛常驻")
+            HyperGoSectionTitle(stringResource(R.string.section_always_on_island))
             HyperGoCard {
                 HyperGoSwitchItem(
-                    title = "开启超级岛常驻",
-                    summary = "下拉通知与控制中心时保持常驻与原生弹性形变",
+                    title = stringResource(R.string.keep_hyperisland_always),
+                    summary = stringResource(R.string.keep_hyperisland_always_summary),
                     checked = config.islandAlwaysOn,
                     onCheckedChange = { v -> onUpdate { it.copy(islandAlwaysOn = v) } }
                 )
                 if (config.islandAlwaysOn) {
                     HyperGoDivider()
                     HyperGoSliderItem(
-                        title = "常驻时的宽度",
+                        title = stringResource(R.string.always_on_width),
                         value = config.islandAlwaysOnWidthDp.toFloat(),
                         valueRange = 76f..190f,
                         defaultValue = 118f,
@@ -459,7 +458,7 @@ fun IslandAndGesturePage(
                     )
                     HyperGoDivider()
                     HyperGoSliderItem(
-                        title = "常驻时的高度",
+                        title = stringResource(R.string.always_on_height),
                         value = config.islandAlwaysOnHeightDp.toFloat(),
                         valueRange = 18f..40f,
                         defaultValue = 28f,
@@ -471,7 +470,7 @@ fun IslandAndGesturePage(
                     )
                     HyperGoDivider()
                     HyperGoSliderItem(
-                        title = "顶部垂直微调",
+                        title = stringResource(R.string.top_vertical_adjustment),
                         value = config.islandAlwaysOnTopMarginDp.toFloat(),
                         valueRange = -6f..14f,
                         defaultValue = 0f,
@@ -487,25 +486,25 @@ fun IslandAndGesturePage(
         }
 
         item {
-            HyperGoSectionTitle("超级岛与灵动舞台")
+            HyperGoSectionTitle(stringResource(R.string.hyperisland_and_status_toasts))
             HyperGoCard {
                 HyperGoSwitchItem(
-                    title = "解除超级岛 / 焦点通知白名单",
-                    summary = "允许任意应用发送带焦点参数的实时胶囊通知",
+                    title = stringResource(R.string.unlock_hyperisland_focus_notification_allowlist),
+                    summary = stringResource(R.string.unlock_hyperisland_focus_notification_allowlist_summary),
                     checked = config.islandUnlockWhitelist,
                     onCheckedChange = { v -> onUpdate { it.copy(islandUnlockWhitelist = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "解除媒体超级岛下拉小窗白名单",
-                    summary = "音乐与视频胶囊下滑即可直接呼出自由小窗",
+                    title = stringResource(R.string.unlock_floating_windows_media_island),
+                    summary = stringResource(R.string.unlock_floating_windows_media_island_summary),
                     checked = config.islandUnlockMediaMiniWindow,
                     onCheckedChange = { v -> onUpdate { it.copy(islandUnlockMediaMiniWindow = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = "隐藏灵动舞台",
-                    summary = "屏蔽充电、静音等系统状态切换时的顶部悬浮横条",
+                    title = stringResource(R.string.hide_status_toasts),
+                    summary = stringResource(R.string.hide_status_toasts_summary),
                     checked = config.hideStrongToast,
                     onCheckedChange = { v -> onUpdate { it.copy(hideStrongToast = v) } }
                 )
@@ -514,18 +513,18 @@ fun IslandAndGesturePage(
         }
 
         item {
-            HyperGoSectionTitle("状态栏点击手势")
+            HyperGoSectionTitle(stringResource(R.string.status_bar_tap_gestures))
             HyperGoCard {
                 HyperGoDropdownItem(
-                    title = "单击空白处",
-                    options = StatusBarTapAction.entries.map { it.label },
+                    title = stringResource(R.string.tap_empty_area),
+                    options = StatusBarTapAction.entries.map { stringResource(it.labelRes) },
                     selectedIndex = config.gestureSingleTapAction,
                     onSelectedIndexChange = { idx -> onUpdate { it.copy(gestureSingleTapAction = idx) } }
                 )
                 HyperGoDivider()
                 HyperGoDropdownItem(
-                    title = "双击空白处",
-                    options = StatusBarTapAction.entries.map { it.label },
+                    title = stringResource(R.string.double_tap_empty_area),
+                    options = StatusBarTapAction.entries.map { stringResource(it.labelRes) },
                     selectedIndex = config.gestureDoubleTapAction,
                     onSelectedIndexChange = { idx -> onUpdate { it.copy(gestureDoubleTapAction = idx) } }
                 )
@@ -534,11 +533,11 @@ fun IslandAndGesturePage(
         }
 
         item {
-            HyperGoSectionTitle("区域采样")
+            HyperGoSectionTitle(stringResource(R.string.region_sampling))
             HyperGoCard {
                 HyperGoDropdownItem(
-                    title = "深浅色自适应采样",
-                    options = listOf("默认", "强制启用", "强制禁用"),
+                    title = stringResource(R.string.adaptive_light_dark_sampling),
+                    options = listOf(stringResource(R.string.default_value), stringResource(R.string.force_on), stringResource(R.string.force_off)),
                     selectedIndex = config.regionSamplingMode,
                     onSelectedIndexChange = { idx -> onUpdate { it.copy(regionSamplingMode = idx) } }
                 )

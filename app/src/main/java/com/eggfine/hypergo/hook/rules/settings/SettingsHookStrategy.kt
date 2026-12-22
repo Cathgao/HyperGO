@@ -26,8 +26,10 @@ import android.view.accessibility.AccessibilityManager
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
+import com.eggfine.hypergo.R
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookStrategy
+import com.eggfine.hypergo.hook.core.HookStrings
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
@@ -733,7 +735,11 @@ class SettingsHookStrategy : HookStrategy {
                     val wifiEntry = runCatching { wifiEntryField?.get(pref) }.getOrNull() ?: return@hookBefore
                     val plainPwd = extractPlainWifiPassword(ctx, wifiDppUtilsCls, wifiEntry)
                     if (!plainPwd.isNullOrBlank()) {
-                        ReflectHelper.invokeMethod(pref, "setSummary", "密码: $plainPwd")
+                        ReflectHelper.invokeMethod(
+                            pref,
+                            "setSummary",
+                            HookStrings.get(module, ctx, R.string.hook_wifi_password, plainPwd)
+                        )
                     }
                 }?.let(handles::add)
             }
@@ -760,7 +766,8 @@ class SettingsHookStrategy : HookStrategy {
                                 if (!pwd.isNullOrBlank()) {
                                     val cm = act.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                                     cm?.setPrimaryClip(ClipData.newPlainText("Wi-Fi Password", pwd))
-                                    Toast.makeText(act, "已复制 Wi-Fi 密码: $pwd", Toast.LENGTH_SHORT).show()
+                                    val message = HookStrings.get(module, act, R.string.hook_wifi_password_copied, pwd)
+                                    Toast.makeText(act, message, Toast.LENGTH_SHORT).show()
                                     return@hookSafe true
                                 }
                             }

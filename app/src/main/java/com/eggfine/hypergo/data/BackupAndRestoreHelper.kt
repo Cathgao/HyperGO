@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import android.net.Uri
 import com.eggfine.hypergo.BuildConfig
 import com.eggfine.hypergo.HyperGoApp
+import com.eggfine.hypergo.R
 import org.json.JSONObject
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -69,7 +70,7 @@ object BackupAndRestoreHelper {
             context.contentResolver.openOutputStream(uri)?.use { out ->
                 out.write(root.toString(2).toByteArray(Charsets.UTF_8))
                 out.flush()
-            } ?: error("无法打开写入流")
+            } ?: error(context.getString(R.string.backup_open_output_failed))
             count
         }
     }
@@ -78,10 +79,10 @@ object BackupAndRestoreHelper {
         return runCatching {
             val raw = context.contentResolver.openInputStream(uri)?.use {
                 it.bufferedReader(Charsets.UTF_8).readText()
-            } ?: error("无法读取备份文件")
+            } ?: error(context.getString(R.string.backup_read_failed))
 
             val root = JSONObject(raw)
-            val entries = root.optJSONObject("entries") ?: error("备份格式无效：缺少 entries 字段")
+            val entries = root.optJSONObject("entries") ?: error(context.getString(R.string.backup_missing_entries))
             val localEditor = prefs.getLocalPreferences().edit()
             val remoteEditor: SharedPreferences.Editor? = HyperGoApp.getRemotePrefsOrNull()?.edit()
 

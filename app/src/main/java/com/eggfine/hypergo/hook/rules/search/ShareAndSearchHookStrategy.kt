@@ -413,16 +413,16 @@ class QuickSearchEngineStrategy : HookStrategy {
                 trimmedUrl.contains("%s") -> trimmedUrl.replace("%s", "{searchTerms}")
                 else -> trimmedUrl + "{searchTerms}"
             }
-            val title = customNameRaw.trim().ifEmpty { "自定义" }
+            val title = customNameRaw.trim()
             val badgeGlyph = title.firstOrNull()?.uppercaseChar()?.toString() ?: "S"
             createSearchEngineItem(
                 ctor = itemCtor,
                 key = "custom",
                 searchUrl = normalizedUrl,
                 iconDataUri = getOrBuildBadgeDataUri("custom_$badgeGlyph", badgeGlyph, 0xFF10B981.toInt()),
-                zhCn = title,
-                zhTw = title,
-                enUs = title
+                zhCn = title.ifEmpty { "自定义" },
+                zhTw = title.ifEmpty { "自訂" },
+                enUs = title.ifEmpty { "Custom" }
             )?.let { items.add("custom" to it) }
         }
 

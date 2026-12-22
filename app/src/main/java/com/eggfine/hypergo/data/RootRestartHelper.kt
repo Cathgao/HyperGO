@@ -4,40 +4,47 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import androidx.annotation.StringRes
+import com.eggfine.hypergo.HyperGoApp
+import com.eggfine.hypergo.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 private const val KILL_SYSTEM_UI_CMD =
     "pid=\$(pidof com.android.systemui); if [ -n \"\$pid\" ]; then kill -9 \$pid; else killall com.android.systemui 2>/dev/null || pkill -f com.android.systemui; fi"
 
-enum class RestartTarget(val label: String, val command: String, val needsConfirm: Boolean = false) {
+enum class RestartTarget(
+    @StringRes val labelRes: Int,
+    val command: String,
+    val needsConfirm: Boolean = false
+) {
     SYSTEM_UI(
-        label = "重启系统界面",
+        labelRes = R.string.restart_system_ui,
         command = KILL_SYSTEM_UI_CMD
     ),
     APP_INSTALL_STORE(
-        label = "重启安装器、商店与更新",
+        labelRes = R.string.restart_installer_app_store_and_updater,
         command = "am force-stop com.miui.packageinstaller; am force-stop com.xiaomi.market; am force-stop com.android.updater"
     ),
     SECURITY_SERVICES(
-        label = "重启手机管家与安全组件",
+        labelRes = R.string.restart_security_and_related_services,
         command = "am force-stop com.miui.securitycenter; am force-stop com.miui.guardprovider; am force-stop com.xiaomi.joyose; am force-stop com.xiaomi.trustservice; am force-stop com.miui.analytics; am force-stop com.miui.powerkeeper"
     ),
     SETTINGS_STORAGE(
-        label = "重启设置与文件管理",
+        labelRes = R.string.restart_settings_and_file_manager,
         command = "am force-stop com.android.settings; am force-stop com.android.externalstorage; am force-stop com.android.fileexplorer; am force-stop com.android.photopicker"
     ),
     ALL_SCOPES(
-        label = "重启全部已激活作用域",
+        labelRes = R.string.restart_all_active_scopes,
         command = KILL_SYSTEM_UI_CMD
     ),
     SOFT_REBOOT(
-        label = "软重启（Zygote）",
+        labelRes = R.string.soft_reboot_zygote,
         command = "setprop ctl.restart zygote",
         needsConfirm = true
     ),
     REBOOT(
-        label = "重启手机",
+        labelRes = R.string.reboot_phone,
         command = "svc power reboot || reboot",
         needsConfirm = true
     )
@@ -211,23 +218,23 @@ object RootRestartHelper {
             } else {
                 target.command
             }
-            runSuCommand(cmd, target.label)
+            runSuCommand(cmd, HyperGoApp.str(target.labelRes))
         }
 
     suspend fun restartSinglePackage(packageName: String): RestartResult = withContext(Dispatchers.IO) {
         val pkg = packageName.trim()
         if (pkg == "system" || pkg == "android") {
-            return@withContext RestartResult(false, "系统框架需软重启或重启手机生效", isRootDenied = false)
+            return@withContext RestartResult(false, HyperGoApp.str(R.string.changes_system_framework_need_soft_reboot), isRootDenied = false)
         }
         if (!SAFE_PACKAGE_REGEX.matches(pkg)) {
-            return@withContext RestartResult(false, "包名格式无效：$pkg", isRootDenied = false)
+            return@withContext RestartResult(false, HyperGoApp.str(R.string.invalid_package_name, pkg), isRootDenied = false)
         }
         val cmd = if (pkg == "com.android.systemui") {
             KILL_SYSTEM_UI_CMD
         } else {
             "am force-stop $pkg"
         }
-        runSuCommand(cmd, "重启 $pkg")
+        runSuCommand(cmd, HyperGoApp.str(R.string.restart_package, pkg))
     }
 
     /**
@@ -242,10 +249,10 @@ object RootRestartHelper {
     ): RestartResult = withContext(Dispatchers.IO) {
         val pkg = packageName.trim()
         if (pkg == "system" || pkg == "android") {
-            return@withContext RestartResult(false, "系统框架需软重启或重启手机生效", isRootDenied = false)
+            return@withContext RestartResult(false, HyperGoApp.str(R.string.changes_system_framework_need_soft_reboot), isRootDenied = false)
         }
         if (!SAFE_PACKAGE_REGEX.matches(pkg)) {
-            return@withContext RestartResult(false, "包名格式无效：$pkg", isRootDenied = false)
+            return@withContext RestartResult(false, HyperGoApp.str(R.string.invalid_package_name, pkg), isRootDenied = false)
         }
 
         val detectedMgr = detectInstalledRootManager(context)
@@ -258,7 +265,7 @@ object RootRestartHelper {
             "am force-stop $pkg"
         }
 
-        val label = if (relaunch) "重开并启动 $pkg" else "重开 $pkg"
+        val label = if (relaunch) HyperGoApp.str(R.string.reopen_and_launch_package, pkg) else HyperGoApp.str(R.string.reopen_package, pkg)
         val stopResult = runSuCommand(cmd, label, detectedMgr?.displayName)
         if (!stopResult.success) {
             return@withContext stopResult
@@ -338,15 +345,15 @@ object RootRestartHelper {
         val res = DiagnosticTools.executeShell(cmd, useRoot = true, timeoutSec = 12)
         val mgrText = managerNameHint ?: "SukiSU Ultra / KernelSU / Magisk / APatch"
         return when (res.exitCode) {
-            0 -> RestartResult(true, "已执行：$label", isRootDenied = false)
+            0 -> RestartResult(true, HyperGoApp.str(R.string.command_done, label), isRootDenied = false)
             DiagnosticTools.EXIT_SU_UNAVAILABLE -> RestartResult(
                 success = false,
-                message = "未获 Root 授权，请在 $mgrText 中允许 HyperGO",
+                message = HyperGoApp.str(R.string.root_access_denied, mgrText),
                 isRootDenied = true
             )
             DiagnosticTools.EXIT_TIMEOUT -> RestartResult(
                 success = false,
-                message = "执行超时：$label",
+                message = HyperGoApp.str(R.string.command_timed_out_named, label),
                 isRootDenied = false
             )
             else -> {
@@ -362,13 +369,13 @@ object RootRestartHelper {
                 if (denied) {
                     RestartResult(
                         success = false,
-                        message = "未获 Root 授权，请在 $mgrText 中允许 HyperGO（$hint）",
+                        message = HyperGoApp.str(R.string.root_access_denied_detail, mgrText, hint),
                         isRootDenied = true
                     )
                 } else {
                     RestartResult(
                         success = false,
-                        message = "执行失败（$hint）",
+                        message = HyperGoApp.str(R.string.command_failed_detail, hint),
                         isRootDenied = false
                     )
                 }

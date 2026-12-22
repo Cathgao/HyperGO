@@ -26,10 +26,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.eggfine.hypergo.HyperGoApp
+import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.UiStyle
 import com.eggfine.hypergo.hook.core.EngineeringConfig
 import com.eggfine.hypergo.hook.core.ReflectHelper
@@ -63,11 +66,12 @@ import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import kotlin.math.roundToInt
 
-private val ENGINEERING_REFRESH_TEXTS = listOf(
-    "下拉刷新",
-    "松手立即刷新",
-    "正在刷新...",
-    "刷新成功"
+@Composable
+private fun engineeringRefreshTexts(): List<String> = listOf(
+    stringResource(R.string.pull_down_refresh),
+    stringResource(R.string.release_refresh),
+    stringResource(R.string.refreshing),
+    stringResource(R.string.refreshed)
 )
 
 @Composable
@@ -114,7 +118,7 @@ fun ScopeAndHotReloadPage(
                             .padding(horizontal = 12.dp)
                     ) {
                         BasicComponent(
-                            title = "操作结果",
+                            title = stringResource(R.string.result),
                             summary = state.feedbackMessage
                         )
                     }
@@ -123,35 +127,35 @@ fun ScopeAndHotReloadPage(
             }
 
             item {
-                HyperGoSectionTitle("API 102 进程热重载")
+                HyperGoSectionTitle(stringResource(R.string.process_hot_reload_section))
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 12.dp)
                 ) {
                     HyperGoSwitchItem(
-                        title = "允许普通 App 作用域热重载",
-                        summary = "系统界面与系统框架保持冷重启以确保稳定",
+                        title = stringResource(R.string.allow_hot_reload_regular_app_scopes),
+                        summary = stringResource(R.string.allow_hot_reload_regular_app_scopes_summary),
                         checked = eng.enableHotReload,
                         onCheckedChange = { v -> onUpdateEngineering { it.copy(enableHotReload = v) } }
                     )
                     BasicComponent(
-                        title = "当前运行中宿主进程",
+                        title = stringResource(R.string.running_host_processes),
                         endActions = {
                             Text(
-                                text = if (fw.isBound) "${fw.runningTargetCount} 个" else "框架未绑定",
+                                text = if (fw.isBound) stringResource(R.string.value_count, fw.runningTargetCount) else stringResource(R.string.framework_not_connected),
                                 fontSize = MiuixTheme.textStyles.body2.fontSize,
                                 color = MiuixTheme.colorScheme.onSurfaceVariantActions
                             )
                         }
                     )
                     ArrowPreference(
-                        title = "立即热重载全部运行中目标",
-                        summary = if (fw.supportsHotReload) "通过 libxposed API 102 服务异步触发" else "需 LSPosed API 102+ 服务支持",
+                        title = stringResource(R.string.hot_reload_all_running_targets),
+                        summary = if (fw.supportsHotReload) stringResource(R.string.runs_asynchronously_through_libxposed_api_102) else stringResource(R.string.requires_lsposed_api_102_plus),
                         onClick = onTriggerHotReload
                     )
                     ArrowPreference(
-                        title = "刷新框架连接状态",
+                        title = stringResource(R.string.refresh_framework_connection),
                         onClick = onRefreshFramework
                     )
                 }
@@ -159,18 +163,18 @@ fun ScopeAndHotReloadPage(
             }
 
             item {
-                HyperGoSectionTitle("作用域同步（已激活 $activeScopeCount / $totalScopes）")
+                HyperGoSectionTitle(stringResource(R.string.scope_sync_active, activeScopeCount, totalScopes))
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 12.dp)
                 ) {
                     ArrowPreference(
-                        title = if (missingScopes.isEmpty()) "全部声明作用域已就绪" else "请求添加缺失的 ${missingScopes.size} 项作用域",
-                        summary = if (missingScopes.isEmpty()) "点击刷新框架状态" else "通过 LSPosed 服务向框架发起作用域申请",
+                        title = if (missingScopes.isEmpty()) stringResource(R.string.all_declared_scopes_are_ready) else stringResource(R.string.request_missing_scopes, missingScopes.size),
+                        summary = if (missingScopes.isEmpty()) stringResource(R.string.tap_refresh_framework_status) else stringResource(R.string.requests_scopes_through_lsposed_service),
                         endActions = {
                             Text(
-                                text = if (missingScopes.isEmpty()) "已就绪" else "待补齐",
+                                text = if (missingScopes.isEmpty()) stringResource(R.string.ready) else stringResource(R.string.missing),
                                 fontSize = MiuixTheme.textStyles.body2.fontSize,
                                 color = MiuixTheme.colorScheme.onSurfaceVariantActions
                             )
@@ -180,18 +184,18 @@ fun ScopeAndHotReloadPage(
                         }
                     )
 
-                    SystemModuleCatalog.declaredScopes.forEach { (pkg, desc) ->
+                    SystemModuleCatalog.declaredScopes.forEach { (pkg, labelRes) ->
                         val isActive = if (pkg == "system") {
                             activeSet.contains("system") || activeSet.contains("android")
                         } else {
                             activeSet.contains(pkg)
                         }
                         ArrowPreference(
-                            title = desc,
+                            title = stringResource(labelRes),
                             summary = pkg,
                             endActions = {
                                 Text(
-                                    text = if (isActive) "已激活" else "未勾选",
+                                    text = if (isActive) stringResource(R.string.scope_active) else stringResource(R.string.not_selected),
                                     fontSize = MiuixTheme.textStyles.body2.fontSize,
                                     color = MiuixTheme.colorScheme.onSurfaceVariantActions
                                 )
@@ -226,7 +230,7 @@ fun ScopeAndHotReloadPage(
             pullToRefreshState = pullToRefreshState,
             contentPadding = contentPadding,
             color = indicatorColor,
-            refreshTexts = ENGINEERING_REFRESH_TEXTS,
+            refreshTexts = engineeringRefreshTexts(),
             refreshTextStyle = PullToRefreshDefaults.refreshTextStyle.copy(color = indicatorColor),
             content = listContent
         )
@@ -262,7 +266,7 @@ fun DiagnosticsAndLogsPage(
     val copyText: (String, String) -> Unit = { label, text ->
         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
         cm?.setPrimaryClip(ClipData.newPlainText(label, text))
-        val msg = "已复制$label"
+        val msg = HyperGoApp.str(R.string.copied_label, label)
         if (uiStyle == UiStyle.MIUIX) {
             showFeedback(msg)
         } else {
@@ -279,25 +283,25 @@ fun DiagnosticsAndLogsPage(
             )
         ) {
             item {
-                HyperGoSectionTitle("主动安全模式（崩溃熔断）")
+                HyperGoSectionTitle(stringResource(R.string.safe_mode_crash_fuse))
                 HyperGoCard {
                     HyperGoSwitchItem(
-                        title = "启用宿主异常熔断保护",
-                        summary = "策略连续异常超过阈值时自动停用并回退原逻辑",
+                        title = stringResource(R.string.enable_host_crash_fuse),
+                        summary = stringResource(R.string.enable_host_crash_fuse_summary),
                         checked = eng.safeModeFuseEnabled,
                         onCheckedChange = { v -> onUpdateEngineering { it.copy(safeModeFuseEnabled = v) } }
                     )
                     if (eng.safeModeFuseEnabled) {
                         HyperGoDivider()
                         HyperGoSliderItem(
-                            title = "熔断触发阈值",
+                            title = stringResource(R.string.fuse_threshold),
                             value = eng.safeModeFuseThreshold.toFloat(),
                             valueRange = 1f..10f,
                             defaultValue = 3f,
-                            unitSuffix = "次",
+                            unitSuffix = stringResource(R.string.unit_times),
                             isInteger = true,
                             liveUpdateWhileDragging = true,
-                            valueLabel = { "${it.roundToInt()} 次" },
+                            valueLabel = { stringResource(R.string.value_times, it.roundToInt()) },
                             onLiveValueChange = { v ->
                                 onUpdateEngineering { it.copy(safeModeFuseThreshold = v.roundToInt().coerceIn(1, 10)) }
                             },
@@ -308,47 +312,47 @@ fun DiagnosticsAndLogsPage(
                     }
                     HyperGoDivider()
                     HyperGoInfoRow(
-                        title = "当前熔断状态",
-                        value = if (fuseCount == 0) "正常" else "已熔断 $fuseCount 项"
+                        title = stringResource(R.string.fuse_status),
+                        value = if (fuseCount == 0) stringResource(R.string.fuse_normal) else stringResource(R.string.tripped, fuseCount)
                     )
                     HyperGoDivider()
                     HyperGoInfoRow(
-                        title = "反射缓存条目（类 / 字段 / 方法）",
+                        title = stringResource(R.string.reflection_cache_entries_classes_fields_methods),
                         value = "${cacheStats.classes} / ${cacheStats.fields} / ${cacheStats.methods}"
                     )
                     HyperGoDivider()
                     HyperGoActionItem(
-                        title = "清理反射缓存并重置熔断计数",
+                        title = stringResource(R.string.clear_reflection_cache_and_reset_fuse),
                         onClick = onClearCachesAndFuse
                     )
                     HyperGoDivider()
                     HyperGoActionItem(
-                        title = "复制完整诊断报告",
-                        summary = "包含设备版本、作用域、缓存状态与最近日志",
-                        onClick = { copyText("诊断报告", onBuildReport()) }
+                        title = stringResource(R.string.copy_full_diagnostic_report),
+                        summary = stringResource(R.string.copy_full_diagnostic_report_summary),
+                        onClick = { copyText(HyperGoApp.str(R.string.copy_label_diagnostic_report), onBuildReport()) }
                     )
                 }
                 Spacer(Modifier.height(6.dp))
             }
 
             item {
-                HyperGoSectionTitle("DexKit 持久化混淆缓存")
+                HyperGoSectionTitle(stringResource(R.string.dexkit_persistent_obfuscation_cache))
                 HyperGoCard {
                     HyperGoSwitchItem(
-                        title = "启用 DexKit 跨进程磁盘缓存",
-                        summary = "冷启动直接命中宿主私有缓存，免除重复加载 Native 检索库",
+                        title = stringResource(R.string.enable_cross_process_dexkit_disk_cache),
+                        summary = stringResource(R.string.enable_cross_process_dexkit_disk_cache_summary),
                         checked = eng.dexKitCacheEnabled,
                         onCheckedChange = { v -> onUpdateEngineering { it.copy(dexKitCacheEnabled = v) } }
                     )
                     HyperGoDivider()
                     HyperGoInfoRow(
-                        title = "当前缓存代次",
+                        title = stringResource(R.string.current_cache_generation),
                         value = "Epoch #${eng.dexKitCacheEpoch}"
                     )
                     HyperGoDivider()
                     HyperGoActionItem(
-                        title = "清理并重建 DexKit 缓存",
-                        summary = "递增缓存代次，通知全部混淆宿主下次冷启动重新扫描字节码",
+                        title = stringResource(R.string.clear_and_rebuild_dexkit_cache),
+                        summary = stringResource(R.string.clear_and_rebuild_dexkit_cache_summary),
                         onClick = onRebuildDexKitCache
                     )
                 }
@@ -358,41 +362,43 @@ fun DiagnosticsAndLogsPage(
             item {
                 val nativeEnabled = state.system.gestureNav.enableZeroDexNativeHomePatch
                 val nativeFuseText = when {
-                    state.nativeHomeFuseTripped -> "已触发熔断（已自动退回原厂行为）"
-                    else -> "正常（未熔断）"
+                    state.nativeHomeFuseTripped -> stringResource(R.string.fuse_tripped_stock_behavior_restored)
+                    else -> stringResource(R.string.normal_not_tripped)
                 }
-                HyperGoSectionTitle("零 DEX 桌面 Native Hook 探针与熔断状态")
+                HyperGoSectionTitle(stringResource(R.string.zero_dex_launcher_native_hook_probe))
                 HyperGoCard {
                     HyperGoInfoRow(
-                        title = "实验引擎启用状态",
-                        value = if (nativeEnabled) "已开启" else "默认关闭"
+                        title = stringResource(R.string.experimental_engine),
+                        value = if (nativeEnabled) stringResource(R.string.state_turned_on) else stringResource(R.string.off_by_default)
                     )
                     HyperGoDivider()
                     HyperGoInfoRow(
-                        title = "30 秒双崩溃熔断哨兵",
+                        title = stringResource(R.string.double_crash_fuse),
                         value = nativeFuseText
                     )
                     HyperGoDivider()
                     HyperGoInfoRow(
-                        title = "最近探针摘要",
+                        title = stringResource(R.string.latest_probe_summary),
                         value = state.nativeHomeProbeStatus
+                            ?: stringResource(R.string.launcher_probe_not_read_yet)
                     )
                     HyperGoDivider()
                     HyperGoActionItem(
-                        title = "查看桌面 Native 完整探针日志",
-                        summary = "读取 /data/user_de/0/com.miui.home/cache/hypergo_native_probe.log",
-                        trailingText = "读取",
+                        title = stringResource(R.string.view_full_launcher_native_probe_log),
+                        summary = stringResource(R.string.view_full_launcher_native_probe_log_summary),
+                        trailingText = stringResource(R.string.read),
                         onClick = {
                             inspectTab = 3
-                            val cmd = "cat /data/user_de/0/com.miui.home/cache/hypergo_native_probe.log 2>/dev/null || echo '尚未生成探针日志（请启用并重启桌面）'"
+                            val cmd = "cat /data/user_de/0/com.miui.home/cache/hypergo_native_probe.log 2>/dev/null || " +
+                                "echo '${HyperGoApp.str(R.string.native_probe_log_missing).replace("'", "'\\''")}'"
                             shellInput = cmd
                             onRunTerminalCommand(cmd)
                         }
                     )
                     HyperGoDivider()
                     HyperGoActionItem(
-                        title = "清理桌面 Native 熔断哨兵",
-                        summary = "删除 hypergo_native_fuse 标记文件以重新允许实验补丁挂载",
+                        title = stringResource(R.string.clear_launcher_native_fuse),
+                        summary = stringResource(R.string.clear_launcher_native_fuse_summary),
                         onClick = onClearNativeHomeFuse
                     )
                 }
@@ -400,11 +406,11 @@ fun DiagnosticsAndLogsPage(
             }
 
             item {
-                HyperGoSectionTitle("调试与检查工具")
+                HyperGoSectionTitle(stringResource(R.string.debugging_and_inspection_tools))
                 HyperGoCard {
                     HyperGoDropdownItem(
-                        title = "当前视图",
-                        options = listOf("模块运行日志", "熔断与异常记录", "配置键值检查器", "Root 诊断终端"),
+                        title = stringResource(R.string.current_view),
+                        options = listOf(stringResource(R.string.module_log), stringResource(R.string.fuse_and_error_records), stringResource(R.string.settings_key_inspector), stringResource(R.string.root_diagnostic_terminal)),
                         selectedIndex = inspectTab,
                         onSelectedIndexChange = { inspectTab = it }
                     )
@@ -426,23 +432,23 @@ fun DiagnosticsAndLogsPage(
                                 horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 TextButton(
-                                    text = "刷新日志",
+                                    text = stringResource(R.string.refresh_log),
                                     onClick = onRefreshDiagnostics,
                                     colors = ButtonDefaults.textButtonColorsPrimary(),
                                     insideMargin = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
                                     modifier = Modifier.weight(1f)
                                 )
                                 TextButton(
-                                    text = "复制",
+                                    text = stringResource(R.string.copy),
                                     onClick = {
-                                        copyText("模块日志", state.diagnosticLogs?.moduleLogs.orEmpty())
+                                        copyText(HyperGoApp.str(R.string.copy_label_module_log), state.diagnosticLogs?.moduleLogs.orEmpty())
                                     },
                                     colors = ButtonDefaults.textButtonColors(),
                                     insideMargin = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
                                     modifier = Modifier.weight(1f)
                                 )
                                 TextButton(
-                                    text = "清空",
+                                    text = stringResource(R.string.clear),
                                     onClick = onClearLogs,
                                     colors = ButtonDefaults.textButtonColors(),
                                     insideMargin = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
@@ -451,7 +457,7 @@ fun DiagnosticsAndLogsPage(
                             }
                             Spacer(Modifier.height(12.dp))
                             MiuixMonospaceCard(
-                                text = state.diagnosticLogs?.moduleLogs ?: "正在读取日志..."
+                                text = state.diagnosticLogs?.moduleLogs ?: stringResource(R.string.reading_log)
                             )
                         }
                     }
@@ -471,14 +477,14 @@ fun DiagnosticsAndLogsPage(
                                 horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 TextButton(
-                                    text = "刷新记录",
+                                    text = stringResource(R.string.refresh_records),
                                     onClick = onRefreshDiagnostics,
                                     colors = ButtonDefaults.textButtonColors(),
                                     insideMargin = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
                                     modifier = Modifier.weight(1f)
                                 )
                                 TextButton(
-                                    text = "重置熔断",
+                                    text = stringResource(R.string.reset_fuse),
                                     onClick = onClearCachesAndFuse,
                                     colors = if (fuseCount > 0) {
                                         ButtonDefaults.textButtonColorsPrimary()
@@ -492,7 +498,7 @@ fun DiagnosticsAndLogsPage(
                             Spacer(Modifier.height(12.dp))
                             MiuixMonospaceCard(
                                 text = if (events.isEmpty()) {
-                                    "近期未记录到任何 Hook 回退或熔断事件。"
+                                    stringResource(R.string.no_hook_fallbacks_or_fuse_events)
                                 } else {
                                     events.joinToString("\n")
                                 }
@@ -518,7 +524,7 @@ fun DiagnosticsAndLogsPage(
                             TextField(
                                 value = prefFilter,
                                 onValueChange = { prefFilter = it },
-                                label = "筛选键名或数值（匹配 ${filtered.size} / ${state.prefsSnapshot.size} 项）",
+                                label = stringResource(R.string.filter_by_key_or_value_matched, filtered.size, state.prefsSnapshot.size),
                                 useLabelAsPlaceholder = true,
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth()
@@ -526,7 +532,7 @@ fun DiagnosticsAndLogsPage(
                             Spacer(Modifier.height(12.dp))
                             val dumpText = filtered.take(120).joinToString("\n") { (k, v) -> "$k = $v" }
                             MiuixMonospaceCard(
-                                text = dumpText.ifBlank { "无匹配键值" }
+                                text = dumpText.ifBlank { stringResource(R.string.no_matching_keys) }
                             )
                         }
                     }
@@ -543,7 +549,7 @@ fun DiagnosticsAndLogsPage(
                             TextField(
                                 value = shellInput,
                                 onValueChange = { shellInput = it },
-                                label = "输入 Root Shell 诊断命令",
+                                label = stringResource(R.string.enter_root_shell_command),
                                 useLabelAsPlaceholder = true,
                                 singleLine = true,
                                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
@@ -563,14 +569,14 @@ fun DiagnosticsAndLogsPage(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 TextButton(
-                                    text = "执行",
+                                    text = stringResource(R.string.run),
                                     enabled = shellInput.isNotBlank(),
                                     onClick = { onRunTerminalCommand(shellInput.trim()) },
                                     colors = ButtonDefaults.textButtonColorsPrimary(),
                                     insideMargin = PaddingValues(horizontal = 16.dp, vertical = 10.dp)
                                 )
                                 TextButton(
-                                    text = "系统版本",
+                                    text = stringResource(R.string.system_version),
                                     onClick = {
                                         shellInput = "getprop ro.mi.os.version.incremental"
                                         onRunTerminalCommand(shellInput)
@@ -588,7 +594,7 @@ fun DiagnosticsAndLogsPage(
                                     insideMargin = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
                                 )
                                 TextButton(
-                                    text = "安全组件包",
+                                    text = stringResource(R.string.security_packages),
                                     onClick = {
                                         shellInput = "pm list packages | grep -E 'securitycenter|guardprovider|joyose|trustservice'"
                                         onRunTerminalCommand(shellInput)
@@ -630,7 +636,7 @@ fun DiagnosticsAndLogsPage(
             pullToRefreshState = pullToRefreshState,
             contentPadding = contentPadding,
             color = indicatorColor,
-            refreshTexts = ENGINEERING_REFRESH_TEXTS,
+            refreshTexts = engineeringRefreshTexts(),
             refreshTextStyle = PullToRefreshDefaults.refreshTextStyle.copy(color = indicatorColor),
             content = listContent
         )
