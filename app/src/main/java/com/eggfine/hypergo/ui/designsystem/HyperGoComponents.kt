@@ -74,6 +74,7 @@ import androidx.compose.material3.Switch as M3Switch
 import androidx.compose.material3.Text as M3Text
 import androidx.compose.material3.TextButton as M3TextButton
 import androidx.compose.material3.TopAppBar as M3TopAppBar
+import androidx.compose.material3.VerticalDivider as M3VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -126,6 +127,8 @@ import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.RestartTarget
 import com.eggfine.hypergo.data.UiStyle
 import com.eggfine.hypergo.ui.HyperGoTab
+import kotlin.math.abs
+import kotlin.math.roundToInt
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.Card as MiuixCard
@@ -147,6 +150,7 @@ import top.yukonga.miuix.kmp.basic.Text as MiuixText
 import top.yukonga.miuix.kmp.basic.TextButton as MiuixTextButton
 import top.yukonga.miuix.kmp.basic.TextField as MiuixTextField
 import top.yukonga.miuix.kmp.basic.TopAppBar as MiuixTopAppBar
+import top.yukonga.miuix.kmp.basic.VerticalDivider as MiuixVerticalDivider
 import top.yukonga.miuix.kmp.basic.rememberTopAppBarState
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.Back
@@ -169,8 +173,6 @@ import top.yukonga.miuix.kmp.squircle.addSquircleRect
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.PressFeedbackType
 import top.yukonga.miuix.kmp.utils.overScrollVertical
-import kotlin.math.abs
-import kotlin.math.roundToInt
 
 /**
  * HyperOS G2 continuous-curvature squircle Shape powered by Miuix `addSquircleRect`.
@@ -1333,16 +1335,20 @@ fun HyperGoLinkedSwitchItem(
 ) {
     TwoTargetRow(title = title, summary = summary, onClick = onOpen) {
         // The line shows that the switch is a target of its own.
-        Box(
-            Modifier
-                .padding(end = 14.dp)
-                .size(width = 1.dp, height = 26.dp)
-                .background(LocalHyperGoColors.current.divider)
-        )
+        val dividerModifier = Modifier
+            .padding(end = 14.dp)
+            .height(26.dp)
         val switchModifier = Modifier.semantics { contentDescription = title }
         when (LocalUiStyle.current) {
-            UiStyle.MIUIX -> MiuixSwitch(checked = checked, onCheckedChange = onCheckedChange, modifier = switchModifier)
-            UiStyle.NATIVE -> M3Switch(checked = checked, onCheckedChange = onCheckedChange, modifier = switchModifier)
+            UiStyle.MIUIX -> {
+                MiuixVerticalDivider(dividerModifier)
+                MiuixSwitch(checked = checked, onCheckedChange = onCheckedChange, modifier = switchModifier)
+            }
+
+            UiStyle.NATIVE -> {
+                M3VerticalDivider(dividerModifier)
+                M3Switch(checked = checked, onCheckedChange = onCheckedChange, modifier = switchModifier)
+            }
         }
     }
 }

@@ -4,7 +4,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -20,6 +19,8 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Checkbox as M3Checkbox
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton as M3RadioButton
 import androidx.compose.material3.Text as M3Text
@@ -31,8 +32,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalConfiguration
@@ -40,7 +41,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
@@ -53,9 +53,11 @@ import com.eggfine.hypergo.data.InstalledApps
 import com.eggfine.hypergo.data.UiStyle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import top.yukonga.miuix.kmp.basic.Checkbox as MiuixCheckbox
-import top.yukonga.miuix.kmp.basic.RadioButton as MiuixRadioButton
 import top.yukonga.miuix.kmp.basic.Text as MiuixText
+import top.yukonga.miuix.kmp.preference.CheckboxLocation
+import top.yukonga.miuix.kmp.preference.CheckboxPreference
+import top.yukonga.miuix.kmp.preference.RadioButtonLocation
+import top.yukonga.miuix.kmp.preference.RadioButtonPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /**
@@ -224,54 +226,52 @@ private fun AppRow(app: InstalledApp, checked: Boolean, multiple: Boolean, onCli
             }.getOrNull()
         }
     }
-    val isMiuix = LocalUiStyle.current == UiStyle.MIUIX
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .let {
-                if (multiple) {
-                    it.toggleable(value = checked, role = Role.Checkbox) { onClick() }
-                } else {
-                    it.selectable(selected = checked, role = Role.RadioButton, onClick = onClick)
-                }
-            }
-            .padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
+    val iconSlot: @Composable () -> Unit = {
         Box(Modifier.size(40.dp)) {
             icon?.let { Image(bitmap = it, contentDescription = null, modifier = Modifier.size(40.dp)) }
         }
-        Spacer(Modifier.width(14.dp))
-        Column(Modifier.weight(1f)) {
-            if (isMiuix) {
-                MiuixText(app.label, style = MiuixTheme.textStyles.headline1, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                MiuixText(
-                    text = app.packageName,
-                    style = MiuixTheme.textStyles.footnote1,
-                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+    }
+
+    when (LocalUiStyle.current) {
+        UiStyle.MIUIX -> if (multiple) {
+            CheckboxPreference(
+                title = app.label,
+                summary = app.packageName,
+                checked = checked,
+                onCheckedChange = { onClick() },
+                startAction = iconSlot,
+                checkboxLocation = CheckboxLocation.End
+            )
+        } else {
+            RadioButtonPreference(
+                title = app.label,
+                summary = app.packageName,
+                selected = checked,
+                onClick = onClick,
+                startAction = iconSlot,
+                radioButtonLocation = RadioButtonLocation.End
+            )
+        }
+
+        UiStyle.NATIVE -> ListItem(
+            headlineContent = { M3Text(app.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            supportingContent = { M3Text(app.packageName, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            leadingContent = iconSlot,
+            // The whole row is the target, so the control itself takes no clicks.
+            trailingContent = {
+                if (multiple) {
+                    M3Checkbox(checked = checked, onCheckedChange = null)
+                } else {
+                    M3RadioButton(selected = checked, onClick = null)
+                }
+            },
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+            modifier = if (multiple) {
+                Modifier.toggleable(value = checked, role = Role.Checkbox) { onClick() }
             } else {
-                M3Text(app.label, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                M3Text(
-                    text = app.packageName,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+                Modifier.selectable(selected = checked, role = Role.RadioButton, onClick = onClick)
             }
-        }
-        Spacer(Modifier.width(12.dp))
-        // The whole row is the target, so the control itself takes no clicks.
-        when {
-            isMiuix && multiple -> MiuixCheckbox(state = ToggleableState(checked), onClick = null)
-            isMiuix -> MiuixRadioButton(selected = checked, onClick = null)
-            multiple -> M3Checkbox(checked = checked, onCheckedChange = null)
-            else -> M3RadioButton(selected = checked, onClick = null)
-        }
+        )
     }
 }
 
