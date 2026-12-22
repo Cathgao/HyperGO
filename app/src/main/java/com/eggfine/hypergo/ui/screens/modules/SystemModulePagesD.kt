@@ -3,7 +3,6 @@ package com.eggfine.hypergo.ui.screens.modules
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -17,6 +16,7 @@ import com.eggfine.hypergo.hook.core.UtilitiesAndImeConfig
 import com.eggfine.hypergo.ui.designsystem.HyperGoActionItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoCard
 import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
+import com.eggfine.hypergo.ui.designsystem.HyperGoPageList
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.HyperGoSliderItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
@@ -31,13 +31,7 @@ fun SubScreenPage(
     onUpdate: ((SubScreenConfig) -> SubScreenConfig) -> Unit,
     onRestartSubScreen: () -> Unit = {}
 ) {
-    LazyColumn(
-        modifier = modifier,
-        contentPadding = PaddingValues(
-            top = contentPadding.calculateTopPadding() + 6.dp,
-            bottom = contentPadding.calculateBottomPadding() + 24.dp
-        )
-    ) {
+    HyperGoPageList(contentPadding, modifier) {
         item {
             HyperGoSectionTitle(stringResource(R.string.xiaomi_17_pro_rear_display))
             HyperGoCard {
@@ -110,13 +104,7 @@ fun Island4AndFlashlightPage(
     modifier: Modifier = Modifier,
     onUpdate: ((Island4AndFlashlightConfig) -> Island4AndFlashlightConfig) -> Unit
 ) {
-    LazyColumn(
-        modifier = modifier,
-        contentPadding = PaddingValues(
-            top = contentPadding.calculateTopPadding() + 6.dp,
-            bottom = contentPadding.calculateBottomPadding() + 24.dp
-        )
-    ) {
+    HyperGoPageList(contentPadding, modifier) {
         item {
             HyperGoSectionTitle(stringResource(R.string.hyperisland_4_0_android_17_live))
             HyperGoCard {
@@ -165,13 +153,7 @@ fun HyperAiPage(
     modifier: Modifier = Modifier,
     onUpdate: ((HyperAiConfig) -> HyperAiConfig) -> Unit
 ) {
-    LazyColumn(
-        modifier = modifier,
-        contentPadding = PaddingValues(
-            top = contentPadding.calculateTopPadding() + 6.dp,
-            bottom = contentPadding.calculateBottomPadding() + 24.dp
-        )
-    ) {
+    HyperGoPageList(contentPadding, modifier) {
         item {
             HyperGoSectionTitle(stringResource(R.string.hyperai_super_xiaoai_and_voice_wake))
             HyperGoCard {
@@ -248,13 +230,7 @@ fun CommAndModemPage(
     modifier: Modifier = Modifier,
     onUpdate: ((CommAndModemConfig) -> CommAndModemConfig) -> Unit
 ) {
-    LazyColumn(
-        modifier = modifier,
-        contentPadding = PaddingValues(
-            top = contentPadding.calculateTopPadding() + 6.dp,
-            bottom = contentPadding.calculateBottomPadding() + 24.dp
-        )
-    ) {
+    HyperGoPageList(contentPadding, modifier) {
         item {
             HyperGoSectionTitle(stringResource(R.string.messages_cleanup_and_verification_codes))
             HyperGoCard {
@@ -303,13 +279,7 @@ fun UtilitiesAndImePage(
     modifier: Modifier = Modifier,
     onUpdate: ((UtilitiesAndImeConfig) -> UtilitiesAndImeConfig) -> Unit
 ) {
-    LazyColumn(
-        modifier = modifier,
-        contentPadding = PaddingValues(
-            top = contentPadding.calculateTopPadding() + 6.dp,
-            bottom = contentPadding.calculateBottomPadding() + 24.dp
-        )
-    ) {
+    HyperGoPageList(contentPadding, modifier) {
         item {
             HyperGoSectionTitle(stringResource(R.string.barrage_notifications_and_mi_remote))
             HyperGoCard {

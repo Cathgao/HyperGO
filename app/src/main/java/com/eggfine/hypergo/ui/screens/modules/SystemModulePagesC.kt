@@ -3,7 +3,6 @@ package com.eggfine.hypergo.ui.screens.modules
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -16,6 +15,7 @@ import com.eggfine.hypergo.hook.core.TelecomConfig
 import com.eggfine.hypergo.hook.core.ThemeManagerConfig
 import com.eggfine.hypergo.ui.designsystem.HyperGoCard
 import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
+import com.eggfine.hypergo.ui.designsystem.HyperGoPageList
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
 
@@ -26,13 +26,7 @@ fun DownloadsPage(
     modifier: Modifier = Modifier,
     onUpdate: ((DownloadsConfig) -> DownloadsConfig) -> Unit
 ) {
-    LazyColumn(
-        modifier = modifier,
-        contentPadding = PaddingValues(
-            top = contentPadding.calculateTopPadding() + 6.dp,
-            bottom = contentPadding.calculateBottomPadding() + 24.dp
-        )
-    ) {
+    HyperGoPageList(contentPadding, modifier) {
         item {
             HyperGoSectionTitle(stringResource(R.string.download_folder_and_interface_cleanup))
             HyperGoCard {
@@ -68,13 +62,7 @@ fun BrowserPage(
     modifier: Modifier = Modifier,
     onUpdate: ((BrowserConfig) -> BrowserConfig) -> Unit
 ) {
-    LazyColumn(
-        modifier = modifier,
-        contentPadding = PaddingValues(
-            top = contentPadding.calculateTopPadding() + 6.dp,
-            bottom = contentPadding.calculateBottomPadding() + 24.dp
-        )
-    ) {
+    HyperGoPageList(contentPadding, modifier) {
         item {
             HyperGoSectionTitle(stringResource(R.string.ad_and_update_cleanup))
             HyperGoCard {
@@ -144,13 +132,7 @@ fun ThemeManagerPage(
     modifier: Modifier = Modifier,
     onUpdate: ((ThemeManagerConfig) -> ThemeManagerConfig) -> Unit
 ) {
-    LazyColumn(
-        modifier = modifier,
-        contentPadding = PaddingValues(
-            top = contentPadding.calculateTopPadding() + 6.dp,
-            bottom = contentPadding.calculateBottomPadding() + 24.dp
-        )
-    ) {
+    HyperGoPageList(contentPadding, modifier) {
         item {
             HyperGoSectionTitle(stringResource(R.string.interface_cleanup_and_download_limits))
             HyperGoCard {
@@ -208,13 +190,7 @@ fun TelecomPage(
     onUpdate: ((TelecomConfig) -> TelecomConfig) -> Unit,
     onUpdateConnect: ((ConnectAndAudioConfig) -> ConnectAndAudioConfig) -> Unit = {}
 ) {
-    LazyColumn(
-        modifier = modifier,
-        contentPadding = PaddingValues(
-            top = contentPadding.calculateTopPadding() + 6.dp,
-            bottom = contentPadding.calculateBottomPadding() + 24.dp
-        )
-    ) {
+    HyperGoPageList(contentPadding, modifier) {
         item {
             HyperGoSectionTitle(stringResource(R.string.ai_voip_call_recording_all_apps))
             HyperGoCard {

@@ -2,7 +2,6 @@ package com.eggfine.hypergo
 
 import android.graphics.Color as AndroidColor
 import android.os.Bundle
-import android.widget.Toast
 import androidx.activity.BackEventCompat
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -14,6 +13,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -24,24 +24,23 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text as M3Text
+import androidx.compose.material3.SnackbarDuration as M3SnackbarDuration
+import androidx.compose.material3.SnackbarHost as M3SnackbarHost
+import androidx.compose.material3.SnackbarHostState as M3SnackbarHostState
+import androidx.compose.material3.SnackbarResult as M3SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
@@ -50,41 +49,52 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.eggfine.hypergo.data.BackupAndRestoreHelper
+import com.eggfine.hypergo.data.RestartScope
 import com.eggfine.hypergo.data.RestartTarget
 import com.eggfine.hypergo.data.ThemeMode
 import com.eggfine.hypergo.data.UiStyle
 import com.eggfine.hypergo.hook.core.SystemModuleCatalog
+import com.eggfine.hypergo.ui.HyperGoMessage
 import com.eggfine.hypergo.ui.HyperGoPreset
 import com.eggfine.hypergo.ui.HyperGoSubPage
 import com.eggfine.hypergo.ui.HyperGoTab
 import com.eggfine.hypergo.ui.HyperGoUiState
 import com.eggfine.hypergo.ui.HyperGoViewModel
+import com.eggfine.hypergo.ui.ImportPrompt
+import com.eggfine.hypergo.ui.catalog.RiskySetting
 import com.eggfine.hypergo.ui.designsystem.HyperGoActionItem
-import com.eggfine.hypergo.ui.designsystem.HyperGoApplyScopeBanner
+import com.eggfine.hypergo.ui.designsystem.HyperGoBottomSheet
+import com.eggfine.hypergo.ui.designsystem.HyperGoCard
 import com.eggfine.hypergo.ui.designsystem.HyperGoConfirmDialog
-import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
 import com.eggfine.hypergo.ui.designsystem.HyperGoScaffold
 import com.eggfine.hypergo.ui.designsystem.HyperGoSquircleShape
 import com.eggfine.hypergo.ui.designsystem.HyperGoSubPageScaffold
 import com.eggfine.hypergo.ui.designsystem.HyperGoTheme
 import com.eggfine.hypergo.ui.designsystem.LocalHighlightedItemTitle
 import com.eggfine.hypergo.ui.designsystem.LocalHyperGoFeedback
+import com.eggfine.hypergo.ui.designsystem.LocalOnHighlightShown
 import com.eggfine.hypergo.ui.designsystem.LocalUiStyle
 import com.eggfine.hypergo.ui.screens.AboutScreen
+import com.eggfine.hypergo.ui.screens.ModifiedSettingsPage
 import com.eggfine.hypergo.ui.screens.ModulesScreen
+import com.eggfine.hypergo.ui.screens.PendingChangesBar
+import com.eggfine.hypergo.ui.screens.PendingChangesSheet
 import com.eggfine.hypergo.ui.screens.SettingsScreen
 import com.eggfine.hypergo.ui.screens.engineering.DiagnosticsAndLogsPage
 import com.eggfine.hypergo.ui.screens.engineering.ScopeAndHotReloadPage
@@ -125,21 +135,17 @@ import com.eggfine.hypergo.ui.screens.statusbar.MobileNetworkPage
 import com.eggfine.hypergo.ui.screens.statusbar.NetworkSpeedPage
 import com.eggfine.hypergo.ui.screens.statusbar.StackedSignalPage
 import com.eggfine.hypergo.ui.screens.statusbar.WifiIconPage
+import java.text.DateFormat
+import java.util.Date
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.anim.SinOutEasing
 import top.yukonga.miuix.kmp.anim.folmeSpring
-import top.yukonga.miuix.kmp.basic.Card as MiuixCard
-import top.yukonga.miuix.kmp.basic.Icon as MiuixIcon
-import top.yukonga.miuix.kmp.basic.IconButton as MiuixIconButton
 import top.yukonga.miuix.kmp.basic.Scaffold as MiuixScaffold
+import top.yukonga.miuix.kmp.basic.SnackbarDuration
 import top.yukonga.miuix.kmp.basic.SnackbarHost
 import top.yukonga.miuix.kmp.basic.SnackbarHostState
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Close
-import top.yukonga.miuix.kmp.overlay.OverlayBottomSheet
-import top.yukonga.miuix.kmp.preference.ArrowPreference
+import top.yukonga.miuix.kmp.basic.SnackbarResult
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 class MainActivity : ComponentActivity() {
@@ -183,36 +189,53 @@ private fun HyperGoAppContent(
     themeMode: ThemeMode
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val context = LocalContext.current
     val snackbarScope = rememberCoroutineScope()
     val miuixSnackbarHostState = remember { SnackbarHostState() }
+    val m3SnackbarHostState = remember { M3SnackbarHostState() }
+    val undoLabel = stringResource(R.string.undo)
 
-    val showFeedback: (String) -> Unit = remember(uiStyle, context, snackbarScope, miuixSnackbarHostState) {
+    // Returns true when the user tapped undo.
+    val showSnackbar: suspend (HyperGoMessage) -> Boolean = remember(uiStyle, undoLabel) {
         { message ->
-            if (message.isNotBlank()) {
-                if (uiStyle == UiStyle.MIUIX) {
-                    snackbarScope.launch {
-                        miuixSnackbarHostState.showSnackbar(message)
-                    }
-                } else {
-                    Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-                }
+            val action = undoLabel.takeIf { message.canUndo }
+            if (uiStyle == UiStyle.MIUIX) {
+                miuixSnackbarHostState.newestSnackbarData()?.dismiss()
+                miuixSnackbarHostState.showSnackbar(
+                    message = message.text,
+                    actionLabel = action,
+                    duration = if (message.canUndo) SnackbarDuration.Long else SnackbarDuration.Short
+                ) == SnackbarResult.ActionPerformed
+            } else {
+                m3SnackbarHostState.currentSnackbarData?.dismiss()
+                m3SnackbarHostState.showSnackbar(
+                    message = message.text,
+                    actionLabel = action,
+                    duration = if (message.canUndo) M3SnackbarDuration.Long else M3SnackbarDuration.Short
+                ) == M3SnackbarResult.ActionPerformed
             }
         }
     }
 
-    LaunchedEffect(state.feedbackMessage, uiStyle) {
-        val msg = state.feedbackMessage
-        if (uiStyle == UiStyle.MIUIX && !msg.isNullOrBlank()) {
-            viewModel.clearFeedbackMessage()
-            snackbarScope.launch {
-                miuixSnackbarHostState.showSnackbar(msg)
+    val showFeedback: (String) -> Unit = remember(showSnackbar) {
+        { message ->
+            if (message.isNotBlank()) {
+                snackbarScope.launch { showSnackbar(HyperGoMessage(message)) }
             }
+        }
+    }
+
+    LaunchedEffect(state.feedback, showSnackbar) {
+        val message = state.feedback ?: return@LaunchedEffect
+        viewModel.consumeFeedback()
+        snackbarScope.launch {
+            if (showSnackbar(message)) viewModel.undoLastChange()
         }
     }
 
     var pendingImportFileName by remember { mutableStateOf<String?>(null) }
     var showPresetsSheet by remember { mutableStateOf(false) }
+    var showPendingSheet by remember { mutableStateOf(false) }
+    var pendingBarHeight by remember { mutableStateOf(0.dp) }
     var pendingPresetConfirm by remember { mutableStateOf<HyperGoPreset?>(null) }
     var pendingConfirmRestart by remember { mutableStateOf<RestartTarget?>(null) }
     var pendingResetSubPage by remember { mutableStateOf<HyperGoSubPage?>(null) }
@@ -226,14 +249,19 @@ private fun HyperGoAppContent(
     var retainedResetPage by remember { mutableStateOf(HyperGoSubPage.CLOCK_FONT) }
     pendingResetSubPage?.let { retainedResetPage = it }
 
+    var retainedRisk by remember { mutableStateOf(RiskySetting.entries.first()) }
+    state.riskPrompt?.let { retainedRisk = it.setting }
+
+    var retainedImport by remember { mutableStateOf<ImportPrompt?>(null) }
+    state.importPrompt?.let { retainedImport = it }
+
     val modulesListState = rememberLazyListState()
     val settingsListState = rememberLazyListState()
     val aboutListState = rememberLazyListState()
 
-    var retainedSubPage by remember { mutableStateOf(state.activeSubPage) }
-    if (state.activeSubPage != null) {
-        retainedSubPage = state.activeSubPage
-    }
+    // Pages on screen: the open ones in order, then those that are still sliding away.
+    var pageLayers by remember { mutableStateOf(state.pageStack) }
+    pageLayers = state.pageStack + pageLayers.filter { it !in state.pageStack }
 
     var predictiveBackProgress by remember { mutableFloatStateOf(0f) }
     var backSwipeEdge by remember { mutableIntStateOf(BackEventCompat.EDGE_LEFT) }
@@ -272,13 +300,6 @@ private fun HyperGoAppContent(
         viewModel.setSearchQuery("")
     }
 
-    LaunchedEffect(state.highlightedItemTitle) {
-        if (state.highlightedItemTitle != null) {
-            delay(2400L)
-            viewModel.consumeHighlightedItem()
-        }
-    }
-
     val filePickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
     ) { uri ->
@@ -301,7 +322,7 @@ private fun HyperGoAppContent(
         contract = ActivityResultContracts.OpenDocument()
     ) { uri ->
         if (uri != null) {
-            viewModel.importBackupFromUri(uri)
+            viewModel.readBackupFromUri(uri)
         }
     }
 
@@ -336,24 +357,26 @@ private fun HyperGoAppContent(
 
     HyperGoTheme(uiStyle = uiStyle, themeMode = themeMode) {
         CompositionLocalProvider(
-            LocalHighlightedItemTitle provides state.highlightedItemTitle,
+            LocalOnHighlightShown provides viewModel::consumeHighlightedItem,
             LocalHyperGoFeedback provides showFeedback
         ) {
+            val snackbarBottomPadding = (if (state.activeSubPage != null) 0.dp else if (uiStyle == UiStyle.MIUIX) 64.dp else 80.dp) +
+                (if (state.pendingChanges.isEmpty()) 0.dp else pendingBarHeight)
+
             @Composable
             fun AppLayersAndDialogs() {
                 val isMiuix = uiStyle == UiStyle.MIUIX
+                var layersStarted by remember { mutableStateOf(false) }
                 // Sub-pages come in from the end edge: right in LTR, left in RTL.
                 val pushDirection = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
-                val bgActiveFraction by animateFloatAsState(
-                    targetValue = if (state.activeSubPage != null && (isMiuix || state.predictiveBackEnabled)) 1f else 0f,
-                    animationSpec = folmeSpring(damping = 0.92f, response = 0.30f),
-                    label = "home_parallax_depth"
-                )
                 val gestureProgress = if (state.predictiveBackEnabled) predictiveBackProgress else 0f
-                val effectiveDepth = if (isMiuix || state.predictiveBackEnabled) {
-                    (bgActiveFraction * (1f - gestureProgress)).coerceIn(0f, 1f)
-                } else {
-                    0f
+                val pendingBar: @Composable () -> Unit = {
+                    val density = LocalDensity.current
+                    PendingChangesBar(
+                        pending = state.pendingChanges,
+                        modifier = Modifier.onSizeChanged { pendingBarHeight = with(density) { it.height.toDp() } },
+                        onReview = { showPendingSheet = true }
+                    )
                 }
 
                 Box(modifier = Modifier.fillMaxSize()) {
@@ -361,19 +384,11 @@ private fun HyperGoAppContent(
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .graphicsLayer {
-                                if (effectiveDepth > 0.001f) {
-                                    if (isMiuix) {
-                                        // Pure HyperOS horizontal -25% parallax without shrinking scale
-                                        translationX = -pushDirection * size.width * 0.25f * effectiveDepth
-                                    } else {
-                                        val s = 1f - 0.03f * effectiveDepth
-                                        scaleX = s
-                                        scaleY = s
-                                        translationX = -pushDirection * size.width * 0.06f * effectiveDepth
-                                    }
-                                }
-                            }
+                            .pushedBack(
+                                covered = state.pageStack.isNotEmpty(),
+                                gestureProgress = if (state.pageStack.size == 1) gestureProgress else 0f,
+                                enabled = isMiuix || state.predictiveBackEnabled
+                            )
                     ) {
                         HyperGoScaffold(
                             title = when (state.selectedTab) {
@@ -390,7 +405,8 @@ private fun HyperGoAppContent(
                                 null
                             },
                             restartTargets = RestartTarget.entries,
-                            onSelectRestartTarget = handleRestartTargetSelected
+                            onSelectRestartTarget = handleRestartTargetSelected,
+                            bottomFloatingBar = pendingBar.takeIf { state.selectedTab != HyperGoTab.ABOUT }
                         ) { innerPadding, contentModifier ->
                             when (state.selectedTab) {
                                 HyperGoTab.MODULES -> ModulesScreen(
@@ -401,11 +417,9 @@ private fun HyperGoAppContent(
                                     onSearchQueryChange = viewModel::setSearchQuery,
                                     onRefreshFramework = viewModel::refreshFramework,
                                     onRequestMissingScopes = requestMissingFromHome,
-                                    onApplyPreset = viewModel::applyPreset,
                                     onOpenSubPage = viewModel::openSubPage,
-                                    onOpenSubPageFromSearch = viewModel::openSubPageFromSearch,
-                                    onApplyPendingRestart = { viewModel.applyPendingScopeRestart(relaunch = false) },
-                                    onDismissPendingRestart = viewModel::dismissPendingScopeRestart,
+                                    onOpenSubPageAt = viewModel::openSubPageAt,
+                                    onRebootPhone = { pendingConfirmRestart = RestartTarget.REBOOT },
                                     onUpdateStatusBar = viewModel::updateStatusBar,
                                     onUpdateSystem = viewModel::updateSystem
                                 )
@@ -441,17 +455,9 @@ private fun HyperGoAppContent(
                                 )
                             }
                         }
-
-                        if (effectiveDepth > 0.005f) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .background(Color.Black.copy(alpha = 0.12f * effectiveDepth))
-                            )
-                        }
                     }
 
-                    // Layer 1: SubPage Overlay (100% opaque Folme push/pop in Miuix, zero alpha fade)
+                    // Layers above: one per open page (100% opaque Folme push/pop in Miuix, zero alpha fade)
                     val enterTransition = if (isMiuix) {
                         slideInHorizontally(
                             animationSpec = folmeSpring(
@@ -502,86 +508,94 @@ private fun HyperGoAppContent(
                         ) + fadeOut(animationSpec = tween(durationMillis = 180, easing = SinOutEasing))
                     }
 
-                    AnimatedVisibility(
-                        visible = state.activeSubPage != null,
-                        enter = enterTransition,
-                        exit = exitTransition
-                    ) {
-                        val displaySubPage = state.activeSubPage ?: retainedSubPage
-                        if (displaySubPage != null) {
-                            val useGesturePreview = state.predictiveBackEnabled && predictiveBackProgress > 0.001f
-                            val swipeCorner = if (useGesturePreview) (20f * predictiveBackProgress).dp else 0.dp
-                            val swipeShape = remember(swipeCorner) { HyperGoSquircleShape(swipeCorner) }
-                            val subPageOpaqueBg = if (isMiuix) {
-                                MiuixTheme.colorScheme.surface
-                            } else {
-                                MaterialTheme.colorScheme.background
+                    val restoredPages = remember { state.pageStack }
+                    pageLayers.forEach { page ->
+                        key(page) {
+                            val isTop = page == state.activeSubPage
+                            val depth = state.pageStack.indexOf(page)
+                            // Pages that were open before, for example after rotating, are simply there.
+                            val visibility = remember { MutableTransitionState(page in restoredPages && !layersStarted) }
+                            visibility.targetState = depth >= 0
+                            LaunchedEffect(visibility.isIdle, visibility.currentState) {
+                                if (visibility.isIdle && !visibility.currentState) pageLayers -= page
                             }
-
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .graphicsLayer {
-                                        if (useGesturePreview) {
-                                            val dir = if (backSwipeEdge == BackEventCompat.EDGE_RIGHT) -1f else 1f
-                                            val s = 1f - 0.06f * predictiveBackProgress
-                                            scaleX = s
-                                            scaleY = s
-                                            translationX = dir * size.width * 0.16f * predictiveBackProgress
-                                            shadowElevation = 18f * (1f - predictiveBackProgress * 0.3f)
-                                        } else {
-                                            shadowElevation = 16f
-                                        }
-                                    }
-                                    .let { base ->
-                                        if (useGesturePreview) base.clip(swipeShape) else base
-                                    }
-                                    .background(subPageOpaqueBg)
+                            AnimatedVisibility(
+                                visibleState = visibility,
+                                enter = enterTransition,
+                                exit = exitTransition
                             ) {
-                                key(displaySubPage) {
-                                    val pageScope = displaySubPage.restartableScopeOrNull()
-                                    val pendingScope = state.pendingRestartScope
-                                    val scopeBannerLabel = if (
-                                        pendingScope != null &&
-                                        pageScope != null &&
-                                        pendingScope.first == pageScope.first
-                                    ) {
-                                        stringResource(pendingScope.second)
-                                    } else {
-                                        null
-                                    }
+                                val useGesturePreview = isTop && gestureProgress > 0.001f
+                                val swipeCorner = if (useGesturePreview) (20f * gestureProgress).dp else 0.dp
+                                val swipeShape = remember(swipeCorner) { HyperGoSquircleShape(swipeCorner) }
+                                val subPageOpaqueBg = if (isMiuix) {
+                                    MiuixTheme.colorScheme.surface
+                                } else {
+                                    MaterialTheme.colorScheme.background
+                                }
 
-                                    HyperGoSubPageScaffold(
-                                        title = stringResource(displaySubPage.titleRes),
-                                        onBack = viewModel::navigateBack,
-                                        onResetPage = { pendingResetSubPage = displaySubPage },
-                                        restartTargets = RestartTarget.entries,
-                                        onSelectRestartTarget = handleRestartTargetSelected,
-                                        bottomFloatingBar = if (scopeBannerLabel != null) {
-                                            {
-                                                HyperGoApplyScopeBanner(
-                                                    visible = true,
-                                                    targetLabel = scopeBannerLabel,
-                                                    onDismissClick = viewModel::dismissPendingScopeRestart,
-                                                    onApplyClick = { viewModel.applyPendingScopeRestart(relaunch = true) }
-                                                )
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        // Keeps touches away from the screens underneath.
+                                        .pointerInput(Unit) {}
+                                        .graphicsLayer {
+                                            if (useGesturePreview) {
+                                                val dir = if (backSwipeEdge == BackEventCompat.EDGE_RIGHT) -1f else 1f
+                                                val s = 1f - 0.06f * gestureProgress
+                                                scaleX = s
+                                                scaleY = s
+                                                translationX = dir * size.width * 0.16f * gestureProgress
+                                                shadowElevation = 18f * (1f - gestureProgress * 0.3f)
+                                            } else {
+                                                shadowElevation = 16f
                                             }
-                                        } else {
-                                            null
                                         }
-                                    ) { innerPadding, contentModifier ->
-                                        SubPageBody(
-                                            subPage = displaySubPage,
-                                            state = state,
-                                            innerPadding = innerPadding,
-                                            contentModifier = contentModifier,
-                                            viewModel = viewModel,
-                                            requestFileImport = requestFileImport
+                                        .let { base ->
+                                            if (useGesturePreview) base.clip(swipeShape) else base
+                                        }
+                                        .pushedBack(
+                                            covered = depth >= 0 && !isTop,
+                                            gestureProgress = if (depth == state.pageStack.lastIndex - 1) gestureProgress else 0f,
+                                            enabled = isMiuix || state.predictiveBackEnabled
                                         )
+                                        .background(subPageOpaqueBg)
+                                ) {
+                                    CompositionLocalProvider(
+                                        LocalHighlightedItemTitle provides state.highlightedItemTitle.takeIf { isTop }
+                                    ) {
+                                        HyperGoSubPageScaffold(
+                                            title = stringResource(page.titleRes),
+                                            onBack = viewModel::navigateBack,
+                                            onResetPage = { pendingResetSubPage = page }.takeIf { page != HyperGoSubPage.MODIFIED },
+                                            restartTargets = RestartTarget.entries,
+                                            onSelectRestartTarget = handleRestartTargetSelected,
+                                            bottomFloatingBar = pendingBar
+                                        ) { innerPadding, contentModifier ->
+                                            SubPageBody(
+                                                subPage = page,
+                                                state = state,
+                                                innerPadding = innerPadding,
+                                                contentModifier = contentModifier,
+                                                viewModel = viewModel,
+                                                requestFileImport = requestFileImport
+                                            )
+                                        }
                                     }
                                 }
                             }
                         }
+                    }
+                    SideEffect { layersStarted = true }
+
+                    if (!isMiuix) {
+                        M3SnackbarHost(
+                            hostState = m3SnackbarHostState,
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .navigationBarsPadding()
+                                .imePadding()
+                                .padding(bottom = snackbarBottomPadding)
+                        )
                     }
                 }
 
@@ -639,6 +653,40 @@ private fun HyperGoAppContent(
                     onDismiss = { pendingResetSubPage = null }
                 )
 
+                PendingChangesSheet(
+                    show = showPendingSheet,
+                    pending = state.pendingChanges,
+                    restartInProgress = state.restartInProgress,
+                    onDismiss = { showPendingSheet = false },
+                    onRestart = viewModel::restartScopes,
+                    onRebootPhone = {
+                        showPendingSheet = false
+                        pendingConfirmRestart = RestartTarget.REBOOT
+                    },
+                    onClear = viewModel::clearPendingChanges
+                )
+
+                HyperGoConfirmDialog(
+                    show = state.riskPrompt != null,
+                    title = stringResource(R.string.risk_title),
+                    message = stringResource(retainedRisk.messageRes),
+                    confirmText = stringResource(R.string.risk_accept),
+                    dismissText = stringResource(R.string.cancel),
+                    isDestructive = true,
+                    onConfirm = viewModel::acceptRisk,
+                    onDismiss = viewModel::dismissRisk
+                )
+
+                HyperGoConfirmDialog(
+                    show = state.importPrompt != null,
+                    title = stringResource(R.string.import_confirm_title),
+                    message = retainedImport?.let { importMessage(it) }.orEmpty(),
+                    confirmText = stringResource(R.string.restore_backup),
+                    dismissText = stringResource(R.string.cancel),
+                    onConfirm = viewModel::confirmImport,
+                    onDismiss = viewModel::dismissImport
+                )
+
                 val mgr = state.installedRootManager
                 val mgrName = mgr?.displayName ?: stringResource(R.string.root_manager)
                 HyperGoConfirmDialog(
@@ -668,9 +716,7 @@ private fun HyperGoAppContent(
                     snackbarHost = {
                         SnackbarHost(
                             state = miuixSnackbarHostState,
-                            modifier = Modifier.padding(
-                                bottom = if (state.activeSubPage == null) 64.dp else 0.dp
-                            )
+                            modifier = Modifier.padding(bottom = snackbarBottomPadding)
                         )
                     }
                 ) { _ ->
@@ -695,7 +741,6 @@ private fun SubPageBody(
     when (subPage) {
         HyperGoSubPage.CLOCK_FONT -> ClockAndFontPage(
             config = state.statusBar,
-            bannerMessage = state.feedbackMessage,
             contentPadding = innerPadding,
             modifier = contentModifier,
             onUpdate = viewModel::updateStatusBar,
@@ -704,7 +749,6 @@ private fun SubPageBody(
 
         HyperGoSubPage.MOBILE -> MobileNetworkPage(
             config = state.statusBar,
-            bannerMessage = state.feedbackMessage,
             contentPadding = innerPadding,
             modifier = contentModifier,
             onUpdate = viewModel::updateStatusBar,
@@ -713,7 +757,6 @@ private fun SubPageBody(
 
         HyperGoSubPage.STACKED_SIGNAL -> StackedSignalPage(
             config = state.statusBar,
-            bannerMessage = state.feedbackMessage,
             contentPadding = innerPadding,
             modifier = contentModifier,
             onUpdate = viewModel::updateStatusBar,
@@ -723,7 +766,6 @@ private fun SubPageBody(
 
         HyperGoSubPage.WIFI -> WifiIconPage(
             config = state.statusBar,
-            bannerMessage = state.feedbackMessage,
             contentPadding = innerPadding,
             modifier = contentModifier,
             onUpdate = viewModel::updateStatusBar,
@@ -819,7 +861,7 @@ private fun SubPageBody(
             contentPadding = innerPadding,
             modifier = contentModifier,
             onUpdate = { fn -> viewModel.updateSystem { it.copy(subScreen = fn(it.subScreen)) } },
-            onRestartSubScreen = viewModel::restartSubScreenScope
+            onRestartSubScreen = { viewModel.restartScopes(listOf(RestartScope.REAR_DISPLAY)) }
         )
 
         HyperGoSubPage.ISLAND4_FLASHLIGHT -> Island4AndFlashlightPage(
@@ -997,103 +1039,80 @@ private fun SubPageBody(
             },
             onRefreshDiagnostics = viewModel::refreshDiagnostics,
             onClearLogs = viewModel::clearLogs,
-            onClearCachesAndFuse = viewModel::clearReflectCaches,
+            onClearReflectionCache = viewModel::clearReflectCaches,
             onRebuildDexKitCache = viewModel::rebuildDexKitCache,
             onClearNativeHomeFuse = viewModel::clearNativeHomeFuse,
             onRunTerminalCommand = viewModel::runDiagnosticTerminalCommand,
             onBuildReport = viewModel::buildDiagnosticReportText
         )
+
+        HyperGoSubPage.MODIFIED -> ModifiedSettingsPage(
+            state = state,
+            contentPadding = innerPadding,
+            modifier = contentModifier,
+            onOpen = { entry -> viewModel.openSetting(entry) },
+            onRestore = viewModel::restoreSetting
+        )
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** Moves a screen back a little while another one covers it. */
+@Composable
+private fun Modifier.pushedBack(covered: Boolean, gestureProgress: Float, enabled: Boolean): Modifier {
+    val coveredFraction by animateFloatAsState(
+        targetValue = if (covered && enabled) 1f else 0f,
+        animationSpec = folmeSpring(damping = 0.92f, response = 0.30f),
+        label = "parallax_depth"
+    )
+    val depth = (coveredFraction * (1f - gestureProgress)).coerceIn(0f, 1f)
+    val isMiuix = LocalUiStyle.current == UiStyle.MIUIX
+    val pushDirection = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
+    return this
+        .graphicsLayer {
+            if (depth > 0.001f) {
+                if (isMiuix) {
+                    // Pure HyperOS horizontal -25% parallax without shrinking scale
+                    translationX = -pushDirection * size.width * 0.25f * depth
+                } else {
+                    val s = 1f - 0.03f * depth
+                    scaleX = s
+                    scaleY = s
+                    translationX = -pushDirection * size.width * 0.06f * depth
+                }
+            }
+        }
+        .drawWithContent {
+            drawContent()
+            if (depth > 0.005f) drawRect(Color.Black.copy(alpha = 0.12f * depth))
+        }
+}
+
+@Composable
+private fun importMessage(prompt: ImportPrompt): String {
+    val message = stringResource(R.string.import_confirm_message, prompt.changedSettings)
+    if (prompt.backup.exportedAt <= 0L) return message
+    val date = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(prompt.backup.exportedAt))
+    return stringResource(R.string.import_backup_date, date) + "\n\n" + message
+}
+
 @Composable
 private fun PresetsSelectionSheet(
     show: Boolean,
     onDismiss: () -> Unit,
     onSelectPreset: (HyperGoPreset) -> Unit
 ) {
-    when (LocalUiStyle.current) {
-        UiStyle.MIUIX -> {
-            OverlayBottomSheet(
-                show = show,
-                title = stringResource(R.string.recommended_presets),
-                endAction = {
-                    MiuixIconButton(
-                        onClick = onDismiss,
-                        backgroundColor = MiuixTheme.colorScheme.secondaryContainer,
-                        cornerRadius = 16.dp,
-                        minHeight = 32.dp,
-                        minWidth = 32.dp
-                    ) {
-                        MiuixIcon(
-                            imageVector = MiuixIcons.Close,
-                            contentDescription = stringResource(R.string.close),
-                            tint = MiuixTheme.colorScheme.onSurfaceVariantActions,
-                            modifier = Modifier.size(16.dp)
-                        )
-                    }
-                },
-                backgroundColor = MiuixTheme.colorScheme.surface,
-                onDismissRequest = onDismiss,
-                insideMargin = DpSize(12.dp, 0.dp),
-                defaultWindowInsetsPadding = true
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 20.dp)
-                ) {
-                    HyperGoPreset.entries.forEachIndexed { idx, preset ->
-                        if (idx > 0) {
-                            Spacer(Modifier.height(10.dp))
-                        }
-                        MiuixCard(
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            ArrowPreference(
-                                title = stringResource(preset.titleRes),
-                                summary = stringResource(preset.subtitleRes),
-                                onClick = { onSelectPreset(preset) }
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        UiStyle.NATIVE -> {
-            if (!show) return
-            ModalBottomSheet(onDismissRequest = onDismiss) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp)
-                        .padding(bottom = 24.dp)
-                ) {
-                    M3Text(
-                        text = stringResource(R.string.recommended_presets),
-                        style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 12.dp)
-                    )
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(16.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainer
-                    ) {
-                        Column {
-                            HyperGoPreset.entries.forEachIndexed { idx, preset ->
-                                if (idx > 0) HyperGoDivider()
-                                HyperGoActionItem(
-                                    title = stringResource(preset.titleRes),
-                                    summary = stringResource(preset.subtitleRes),
-                                    onClick = { onSelectPreset(preset) }
-                                )
-                            }
-                        }
-                    }
-                    Spacer(Modifier.height(8.dp))
-                }
+    HyperGoBottomSheet(
+        show = show,
+        title = stringResource(R.string.recommended_presets),
+        onDismiss = onDismiss
+    ) {
+        HyperGoPreset.entries.forEach { preset ->
+            HyperGoCard {
+                HyperGoActionItem(
+                    title = stringResource(preset.titleRes),
+                    summary = stringResource(preset.subtitleRes),
+                    onClick = { onSelectPreset(preset) }
+                )
             }
         }
     }

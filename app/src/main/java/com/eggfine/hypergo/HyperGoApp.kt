@@ -5,6 +5,8 @@ import android.content.SharedPreferences
 import android.os.Handler
 import android.os.Looper
 import androidx.annotation.StringRes
+import com.eggfine.hypergo.data.HyperGoPreferences
+import com.eggfine.hypergo.data.RunningConfigStore
 import com.eggfine.hypergo.hook.core.PrefKeys
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
@@ -367,7 +369,9 @@ class HyperGoApp : Application(), XposedServiceHelper.OnServiceListener {
     override fun onServiceBind(service: XposedService) {
         xposedService = service
         runCatching {
-            com.eggfine.hypergo.data.HyperGoPreferences(this).syncOnServiceBind()
+            val prefs = HyperGoPreferences(this)
+            val pulled = prefs.syncOnServiceBind()
+            RunningConfigStore(this).confirmWithFramework(prefs.readSystemConfig(), prefs.moduleEnabled, pulled)
             syncMirroredFilesOnBind(service)
         }
         _remoteFileVersion.value = _remoteFileVersion.value + 1

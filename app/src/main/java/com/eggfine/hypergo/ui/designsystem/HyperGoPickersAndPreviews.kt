@@ -1,14 +1,9 @@
 package com.eggfine.hypergo.ui.designsystem
 
 import androidx.annotation.StringRes
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -33,9 +28,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DragHandle
-import androidx.compose.material3.Button as M3Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon as M3Icon
 import androidx.compose.material3.IconButton as M3IconButton
@@ -97,7 +90,6 @@ import top.yukonga.miuix.kmp.basic.IconButton as MiuixIconButton
 import top.yukonga.miuix.kmp.basic.Text as MiuixText
 import top.yukonga.miuix.kmp.basic.TextButton as MiuixTextButton
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Close
 import top.yukonga.miuix.kmp.icon.extended.ExpandLess
 import top.yukonga.miuix.kmp.icon.extended.ExpandMore
 import top.yukonga.miuix.kmp.icon.extended.Sort
@@ -157,116 +149,6 @@ fun HyperGoPageEffectHeader(
     modifier: Modifier = Modifier
 ) = Unit
 
-/**
- * Floating bottom scope-restart bar built with official Miuix `Card` and `TextButton`.
- */
-@Composable
-fun HyperGoApplyScopeBanner(
-    visible: Boolean,
-    targetLabel: String,
-    modifier: Modifier = Modifier,
-    onDismissClick: (() -> Unit)? = null,
-    onApplyClick: () -> Unit
-) {
-    AnimatedVisibility(
-        visible = visible,
-        enter = slideInVertically(
-            initialOffsetY = { it },
-            animationSpec = spring(dampingRatio = 0.86f, stiffness = 500f)
-        ) + fadeIn(),
-        exit = slideOutVertically(targetOffsetY = { it }) + fadeOut(),
-        modifier = modifier
-    ) {
-        when (LocalUiStyle.current) {
-            UiStyle.MIUIX -> {
-                MiuixCard(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
-                    insideMargin = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
-                    colors = CardDefaults.defaultColors(
-                        color = MiuixTheme.colorScheme.surfaceContainerHigh
-                    )
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        MiuixText(
-                            text = stringResource(R.string.changed_scope, targetLabel),
-                            style = MiuixTheme.textStyles.headline1,
-                            color = MiuixTheme.colorScheme.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f)
-                        )
-                        Spacer(Modifier.width(10.dp))
-                        MiuixTextButton(
-                            text = stringResource(R.string.restart_now),
-                            onClick = onApplyClick,
-                            minHeight = 34.dp,
-                            minWidth = 0.dp,
-                            insideMargin = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
-                            textStyle = MiuixTheme.textStyles.footnote1,
-                            colors = ButtonDefaults.textButtonColorsPrimary()
-                        )
-                        if (onDismissClick != null) {
-                            Spacer(Modifier.width(4.dp))
-                            MiuixIconButton(
-                                onClick = onDismissClick,
-                                minHeight = 32.dp,
-                                minWidth = 32.dp
-                            ) {
-                                MiuixIcon(
-                                    imageVector = MiuixIcons.Close,
-                                    contentDescription = stringResource(R.string.close),
-                                    tint = MiuixTheme.colorScheme.onSurfaceVariantActions,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-
-            UiStyle.NATIVE -> {
-                Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    tonalElevation = 3.dp
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        M3Text(
-                            text = stringResource(R.string.changed_scope, targetLabel),
-                            style = MaterialTheme.typography.bodyMedium,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f)
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        M3Button(onClick = onApplyClick) {
-                            M3Text(stringResource(R.string.restart_now))
-                        }
-                        if (onDismissClick != null) {
-                            M3IconButton(onClick = onDismissClick) {
-                                M3Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.close))
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
 data class VisualStyleOption(
     val index: Int,
     val label: String,
@@ -287,6 +169,7 @@ fun HyperGoVisualStyleSelector(
     onSelect: (Int) -> Unit
 ) {
     val haptic = LocalHapticFeedback.current
+    val highlighted = title != null && LocalHighlightedItemTitle.current == title
     val safeSelected = selectedIndex.coerceIn(0, (options.size - 1).coerceAtLeast(0))
 
     when (LocalUiStyle.current) {
@@ -294,6 +177,7 @@ fun HyperGoVisualStyleSelector(
             Column(
                 modifier = modifier
                     .fillMaxWidth()
+                    .hyperGoSearchHighlight(highlighted)
                     .padding(horizontal = 16.dp, vertical = 12.dp)
             ) {
                 if (!title.isNullOrBlank()) {
@@ -400,6 +284,7 @@ fun HyperGoVisualStyleSelector(
             Column(
                 modifier = modifier
                     .fillMaxWidth()
+                    .hyperGoSearchHighlight(highlighted)
                     .padding(horizontal = 16.dp, vertical = 12.dp)
             ) {
                 if (!title.isNullOrBlank()) {

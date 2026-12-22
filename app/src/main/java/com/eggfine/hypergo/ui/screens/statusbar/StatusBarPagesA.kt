@@ -3,10 +3,6 @@ package com.eggfine.hypergo.ui.screens.statusbar
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text as M3Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -16,7 +12,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.eggfine.hypergo.R
-import com.eggfine.hypergo.data.UiStyle
 import com.eggfine.hypergo.hook.core.BatteryVisualStyle
 import com.eggfine.hypergo.hook.core.MobileTypeFontStyle
 import com.eggfine.hypergo.hook.core.PrefKeys
@@ -29,14 +24,13 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoCard
 import com.eggfine.hypergo.ui.designsystem.HyperGoClockTokenChips
 import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
 import com.eggfine.hypergo.ui.designsystem.HyperGoDropdownItem
+import com.eggfine.hypergo.ui.designsystem.HyperGoPageList
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.HyperGoSliderItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoStatusBarLivePreview
 import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoTextInputItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoVisualStyleSelector
-import com.eggfine.hypergo.ui.designsystem.LocalHyperGoColors
-import com.eggfine.hypergo.ui.designsystem.LocalUiStyle
 import com.eggfine.hypergo.ui.designsystem.rememberBatteryStyleOptions
 import com.eggfine.hypergo.ui.designsystem.rememberSignalStyleOptions
 import com.eggfine.hypergo.ui.designsystem.rememberWifiStyleOptions
@@ -44,42 +38,18 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 @Composable
-private fun FeedbackToastCard(message: String?) {
-    if (LocalUiStyle.current == UiStyle.MIUIX || message.isNullOrBlank()) return
-    HyperGoCard {
-        M3Text(
-            text = message,
-            style = MaterialTheme.typography.bodySmall,
-            color = LocalHyperGoColors.current.secondaryText,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
-        )
-    }
-    Spacer(Modifier.height(6.dp))
-}
-
-@Composable
 fun ClockAndFontPage(
     config: StatusBarConfig,
-    bannerMessage: String?,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
     onUpdate: ((StatusBarConfig) -> StatusBarConfig) -> Unit,
     onImportFile: (String, Array<String>) -> Unit
 ) {
-    LazyColumn(
+    HyperGoPageList(
+        contentPadding = contentPadding,
         modifier = modifier,
-        contentPadding = PaddingValues(
-            top = contentPadding.calculateTopPadding() + 12.dp,
-            bottom = contentPadding.calculateBottomPadding() + 24.dp
-        )
+        pinned = { HyperGoStatusBarLivePreview(config = config) }
     ) {
-        item { FeedbackToastCard(bannerMessage) }
-
-        item {
-            HyperGoStatusBarLivePreview(config = config)
-            Spacer(Modifier.height(6.dp))
-        }
-
         item {
             HyperGoSectionTitle(stringResource(R.string.clock))
             HyperGoCard {
@@ -324,7 +294,6 @@ fun ClockAndFontPage(
 @Composable
 fun MobileNetworkPage(
     config: StatusBarConfig,
-    bannerMessage: String?,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
     onUpdate: ((StatusBarConfig) -> StatusBarConfig) -> Unit,
@@ -332,20 +301,11 @@ fun MobileNetworkPage(
 ) {
     var expandTypeMap by remember { mutableStateOf(false) }
 
-    LazyColumn(
+    HyperGoPageList(
+        contentPadding = contentPadding,
         modifier = modifier,
-        contentPadding = PaddingValues(
-            top = contentPadding.calculateTopPadding() + 12.dp,
-            bottom = contentPadding.calculateBottomPadding() + 24.dp
-        )
+        pinned = { HyperGoStatusBarLivePreview(config = config) }
     ) {
-        item { FeedbackToastCard(bannerMessage) }
-
-        item {
-            HyperGoStatusBarLivePreview(config = config)
-            Spacer(Modifier.height(6.dp))
-        }
-
         item {
             HyperGoSectionTitle(stringResource(R.string.section_network_type_text))
             HyperGoCard {
@@ -607,7 +567,6 @@ fun MobileNetworkPage(
 @Composable
 fun StackedSignalPage(
     config: StatusBarConfig,
-    bannerMessage: String?,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
     onUpdate: ((StatusBarConfig) -> StatusBarConfig) -> Unit,
@@ -616,20 +575,11 @@ fun StackedSignalPage(
 ) {
     val signalStyleOptions = rememberSignalStyleOptions(config)
 
-    LazyColumn(
+    HyperGoPageList(
+        contentPadding = contentPadding,
         modifier = modifier,
-        contentPadding = PaddingValues(
-            top = contentPadding.calculateTopPadding() + 12.dp,
-            bottom = contentPadding.calculateBottomPadding() + 24.dp
-        )
+        pinned = { HyperGoStatusBarLivePreview(config = config) }
     ) {
-        item { FeedbackToastCard(bannerMessage) }
-
-        item {
-            HyperGoStatusBarLivePreview(config = config)
-            Spacer(Modifier.height(6.dp))
-        }
-
         item {
             HyperGoSectionTitle(stringResource(R.string.two_row_stacked_signal))
             HyperGoCard {
@@ -788,7 +738,6 @@ fun StackedSignalPage(
 @Composable
 fun WifiIconPage(
     config: StatusBarConfig,
-    bannerMessage: String?,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
     onUpdate: ((StatusBarConfig) -> StatusBarConfig) -> Unit,
@@ -796,20 +745,11 @@ fun WifiIconPage(
 ) {
     val wifiStyleOptions = rememberWifiStyleOptions(config)
 
-    LazyColumn(
+    HyperGoPageList(
+        contentPadding = contentPadding,
         modifier = modifier,
-        contentPadding = PaddingValues(
-            top = contentPadding.calculateTopPadding() + 12.dp,
-            bottom = contentPadding.calculateBottomPadding() + 24.dp
-        )
+        pinned = { HyperGoStatusBarLivePreview(config = config) }
     ) {
-        item { FeedbackToastCard(bannerMessage) }
-
-        item {
-            HyperGoStatusBarLivePreview(config = config)
-            Spacer(Modifier.height(6.dp))
-        }
-
         item {
             HyperGoSectionTitle(stringResource(R.string.icon_style_and_padding))
             HyperGoCard {
@@ -930,18 +870,11 @@ fun BatteryPage(
 ) {
     val batteryStyleOptions = rememberBatteryStyleOptions(config)
 
-    LazyColumn(
+    HyperGoPageList(
+        contentPadding = contentPadding,
         modifier = modifier,
-        contentPadding = PaddingValues(
-            top = contentPadding.calculateTopPadding() + 12.dp,
-            bottom = contentPadding.calculateBottomPadding() + 24.dp
-        )
+        pinned = { HyperGoStatusBarLivePreview(config = config) }
     ) {
-        item {
-            HyperGoStatusBarLivePreview(config = config)
-            Spacer(Modifier.height(6.dp))
-        }
-
         item {
             HyperGoSectionTitle(stringResource(R.string.battery_style))
             HyperGoCard {

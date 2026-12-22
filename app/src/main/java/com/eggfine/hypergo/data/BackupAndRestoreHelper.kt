@@ -75,64 +75,84 @@ object BackupAndRestoreHelper {
         }
     }
 
-    fun importFromUri(context: Context, prefs: HyperGoPreferences, uri: Uri): Result<Int> {
-        return runCatching {
-            val raw = context.contentResolver.openInputStream(uri)?.use {
-                it.bufferedReader(Charsets.UTF_8).readText()
-            } ?: error(context.getString(R.string.backup_read_failed))
+    /** Reads and checks a backup without changing anything. */
+    fun readFromUri(context: Context, uri: Uri): Result<BackupContent> = runCatching {
+        val raw = context.contentResolver.openInputStream(uri)?.use {
+            it.bufferedReader(Charsets.UTF_8).readText()
+        } ?: error(context.getString(R.string.backup_read_failed))
 
-            val root = JSONObject(raw)
-            val entries = root.optJSONObject("entries") ?: error(context.getString(R.string.backup_missing_entries))
-            val localEditor = prefs.getLocalPreferences().edit()
-            val remoteEditor: SharedPreferences.Editor? = HyperGoApp.getRemotePrefsOrNull()?.edit()
+        val root = JSONObject(raw)
+        val entries = root.optJSONObject("entries") ?: error(context.getString(R.string.backup_missing_entries))
+        val values = LinkedHashMap<String, Any>()
+        for (key in entries.keys()) {
+            if (key.startsWith("_hypergo_")) continue
+            val entry = entries.optJSONObject(key) ?: continue
+            values[key] = when (entry.optString("t")) {
+                "b" -> entry.optBoolean("v")
+                "i" -> entry.optInt("v")
+                "f" -> entry.optDouble("v").toFloat()
+                "l" -> entry.optLong("v")
+                "s" -> entry.optString("v")
+                else -> continue
+            }
+        }
+        if (values.isEmpty()) error(context.getString(R.string.backup_missing_entries))
+        BackupContent(values = values, exportedAt = root.optLong("exportedAt"))
+    }
 
-            var restored = 0
-            val keys = entries.keys()
-            while (keys.hasNext()) {
-                val key = keys.next()
-                if (key.startsWith("_hypergo_")) continue
-                val obj = entries.optJSONObject(key) ?: continue
-                when (obj.optString("t")) {
-                    "b" -> {
-                        val v = obj.optBoolean("v")
-                        localEditor.putBoolean(key, v)
-                        remoteEditor?.putBoolean(key, v)
-                        restored++
-                    }
-                    "i" -> {
-                        val v = obj.optInt("v")
-                        localEditor.putInt(key, v)
-                        remoteEditor?.putInt(key, v)
-                        restored++
-                    }
-                    "f" -> {
-                        val v = obj.optDouble("v").toFloat()
-                        localEditor.putFloat(key, v)
-                        remoteEditor?.putFloat(key, v)
-                        restored++
-                    }
-                    "l" -> {
-                        val v = obj.optLong("v")
-                        localEditor.putLong(key, v)
-                        remoteEditor?.putLong(key, v)
-                        restored++
-                    }
-                    "s" -> {
-                        val v = obj.optString("v")
-                        localEditor.putString(key, v)
-                        remoteEditor?.putString(key, v)
-                        restored++
-                    }
-                }
-            }
-            localEditor.apply()
-            if (remoteEditor != null) {
-                remoteEditor.apply()
-                prefs.clearNeedsRemoteSync()
-            } else {
-                prefs.markNeedsRemoteSync()
-            }
-            restored
+    /** Overwrites the stored settings with [backup]; settings it does not contain stay as they are. */
+    fun apply(prefs: HyperGoPreferences, backup: BackupContent) {
+        prefs.getLocalPreferences().edit().putAll(backup.values).apply()
+        val remoteEditor = HyperGoApp.getRemotePrefsOrNull()?.edit()
+        if (remoteEditor != null) {
+            remoteEditor.putAll(backup.values).apply()
+            prefs.clearNeedsRemoteSync()
+        } else {
+            prefs.markNeedsRemoteSync()
         }
     }
+
+    private fun SharedPreferences.Editor.putAll(values: Map<String, Any>): SharedPreferences.Editor {
+        for ((key, value) in values) {
+            when (value) {
+                is Boolean -> putBoolean(key, value)
+                is Int -> putInt(key, value)
+                is Float -> putFloat(key, value)
+                is Long -> putLong(key, value)
+                is String -> putString(key, value)
+            }
+        }
+        return this
+    }
+}
+
+/** The settings in a backup file, by preference key. */
+class BackupContent(
+    val values: Map<String, Any>,
+    /** When it was exported, or 0 when the file does not say. */
+    val exportedAt: Long
+)
+
+/** Read-only preferences over a map, so a backup can be compared before it is applied. */
+internal class MapPreferences(private val values: Map<String, Any?>) : SharedPreferences {
+    override fun getAll(): Map<String, *> = values
+    override fun contains(key: String): Boolean = key in values
+    override fun getString(key: String, defValue: String?): String? = values[key] as? String ?: defValue
+    override fun getInt(key: String, defValue: Int): Int = values[key] as? Int ?: defValue
+    override fun getLong(key: String, defValue: Long): Long = values[key] as? Long ?: defValue
+    override fun getFloat(key: String, defValue: Float): Float = values[key] as? Float ?: defValue
+    override fun getBoolean(key: String, defValue: Boolean): Boolean = values[key] as? Boolean ?: defValue
+
+    @Suppress("UNCHECKED_CAST")
+    override fun getStringSet(key: String, defValues: Set<String>?): Set<String>? =
+        values[key] as? Set<String> ?: defValues
+
+    override fun edit(): SharedPreferences.Editor = throw UnsupportedOperationException()
+    override fun registerOnSharedPreferenceChangeListener(
+        listener: SharedPreferences.OnSharedPreferenceChangeListener?
+    ) = Unit
+
+    override fun unregisterOnSharedPreferenceChangeListener(
+        listener: SharedPreferences.OnSharedPreferenceChangeListener?
+    ) = Unit
 }

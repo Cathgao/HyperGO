@@ -42,8 +42,6 @@
     <string name="changes_system_framework_need_soft_reboot">Changes to the system framework need a soft reboot or a full reboot</string>
     <string name="invalid_package_name">Invalid package name: %1$s</string>
     <string name="restart_package">Restart %1$s</string>
-    <string name="reopen_and_launch_package">Restart and open %1$s</string>
-    <string name="reopen_package">Close and restart %1$s</string>
     <string name="command_done">Done: %1$s</string>
     <string name="root_access_denied">Root access denied. Allow HyperGO in %1$s</string>
     <string name="command_timed_out_named">Timed out: %1$s</string>
@@ -99,7 +97,6 @@
     <string name="page_system_tools">System tools and input methods</string>
     <string name="scopes_and_hot_reload">Scopes and hot reload</string>
     <string name="safe_mode_and_diagnostics">Safe mode and diagnostics</string>
-    <string name="hyperisland_and_system_ui_plugin">HyperIsland and System UI plugin</string>
     <string name="scope_systemui_control_center">System UI and Control Center</string>
     <string name="system_launcher_and_navigation">System launcher and navigation</string>
     <string name="bluetooth_and_audio_services">Bluetooth and audio services</string>
@@ -117,12 +114,6 @@
     <string name="smart_cards_and_roaming_services">Smart cards and roaming services</string>
     <string name="scope_system_tools">System tools</string>
     <string name="launcher_probe_not_read_yet">Tap Read below or pull down to refresh</string>
-    <string name="preset_feedback_island">“%1$s” is on. The always-on HyperIsland and iOS-style signal icon are now active</string>
-    <string name="preset_feedback_connect">“%1$s” is on. Tap Restart to apply the HyperOS 4 connectivity features</string>
-    <string name="app_store_and_installer">App store and installer</string>
-    <string name="preset_feedback_clean">“%1$s” is on. Tap Restart to start blocking ads and pop-ups</string>
-    <string name="preset_feedback_power_user">“%1$s” is on. Clock seconds, compact network speed and battery power are now active</string>
-    <string name="preset_applied">Preset applied: %1$s</string>
     <string name="page_restored_to_defaults">“%1$s” restored to defaults</string>
     <string name="launcher_icon_hidden_open_hypergo">Launcher icon hidden. Open HyperGO from Settings or LSPosed</string>
     <string name="launcher_icon_restored">Launcher icon restored</string>
@@ -131,7 +122,6 @@
     <string name="all_module_settings_restored_defaults">All module settings restored to defaults</string>
     <string name="settings_exported_items">Settings exported (%1$s items)</string>
     <string name="export_failed">Export failed: %1$s</string>
-    <string name="settings_restored_items_restart_affected_scopes">Settings restored (%1$s items). Restart the affected scopes</string>
     <string name="restore_failed">Restore failed: %1$s</string>
     <string name="couldnt_read_file">Couldn’t read the file</string>
     <string name="file_is_empty">The file is empty</string>
@@ -142,7 +132,6 @@
     <string name="root_manager_open_failed">Couldn’t open the root manager. Open SukiSU Ultra, KernelSU or Magisk yourself and grant access</string>
     <string name="restarted_launcher">Restarted: %1$s. Everyday switches take effect in about 2 seconds. HyperOS 4’s zero-DEX launcher preloads native libraries through hyos_spawner, so a module update needs a soft reboot</string>
     <string name="restarted_scope">Restarted: %1$s. The new settings are active</string>
-    <string name="rear_display_and_app_vault_restarted">Rear display and App Vault restarted</string>
     <string name="restarted_launcher_detail">%1$s (HyperOS 4’s zero-DEX launcher preloads native libraries through hyos_spawner, so a module update needs a soft reboot. Everyday switches take effect in about 2 seconds)</string>
     <string name="port_range_error">The port must be between 1024 and 65535</string>
     <string name="fixed_port_set_it_takes_effect">Fixed port set to %1$s. It takes effect once the fixed wireless debugging port is turned on</string>
@@ -152,7 +141,6 @@
     <string name="launcher_fuse_clear_failed">Couldn’t clear the file. Check that root access is granted</string>
     <string name="system_log_cleared">System log cleared</string>
     <string name="couldnt_clear_log_root_required">Couldn’t clear the log (root required)</string>
-    <string name="reflection_cache_cleared_and_fuse_counters">Reflection cache cleared and fuse counters reset</string>
     <string name="cache_generation_raised_epoch_obfuscated_host">Cache generation raised to epoch #%1$s. Obfuscated host apps rebuild their cache on the next cold start</string>
     <string name="running">Running…</string>
     <string name="no_output">(no output)</string>
@@ -305,8 +293,6 @@
     <string name="effect_restart_app">Needs app restart</string>
     <string name="effect_reboot">Needs reboot</string>
     <string name="effect_restart_named">Restart %1$s to apply</string>
-    <string name="changed_scope">Changed: %1$s</string>
-    <string name="restart_now">Restart now</string>
     <string name="custom_svg">Custom SVG</string>
     <string name="battery_style_icon_only">Icon only</string>
     <string name="battery_style_percent_inside" formatted="false">% inside</string>
@@ -416,15 +402,11 @@
     <string name="module_not_active">Module not active</string>
     <string name="turn_module_back_on_in_settings">Turn the module back on in Settings</string>
     <string name="tap_add_missing_recommended_hyperos_4">Tap to add the missing recommended HyperOS 4 scopes (%1$s)</string>
-    <string name="enable_module_in_lsposed_and_select">Enable the module in LSPosed and select the recommended scopes</string>
     <string name="scopes_add_missing">Add (%1$s/%2$s)</string>
     <string name="scopes_ratio">%1$s/%2$s scopes</string>
     <string name="status_bar_and_hyperisland">Status bar and HyperIsland</string>
     <string name="clock">Clock</string>
-    <string name="font">Font</string>
-    <string name="classic_bars">Classic bars</string>
     <string name="custom">Custom</string>
-    <string name="state_always_on">Always on</string>
     <string name="home_screen_notifications_and_control_center">Home screen, notifications and Control Center</string>
     <string name="hyperai_and_cross_device_features">HyperAI and cross-device features</string>
     <string name="app_cleanup_and_downloads">App cleanup and downloads</string>
@@ -611,10 +593,6 @@
     <string name="adjust_icon_order">Adjust icon order</string>
     <string name="drag_handle_or_long_press_item">Drag the handle or long-press an item to reorder</string>
     <string name="restore_default_order">Restore default order</string>
-    <string name="hide_icons">Hide icons</string>
-    <string name="applies">Applies to</string>
-    <string name="icon_target_status_bar">Status bar (%1$s hidden)</string>
-    <string name="icon_target_control_center">Control Center (%1$s hidden)</string>
     <string name="bluetooth_battery">Bluetooth battery</string>
     <string name="hotspot">Hotspot</string>
     <string name="move_icons_left">Move icons to the left</string>
@@ -663,8 +641,8 @@
     <string name="fast_install_by_faking_offline_summary">Makes the installer believe it’s offline, skipping online checks and ads</string>
     <string name="treat_every_install_as_system_app">Treat every install as a system app</string>
     <string name="source_spoofing">Source spoofing</string>
-    <string name="custom_installer_package_name">Custom installer package name</string>
-    <string name="custom_installer_package_name_hint">Leave blank for default, e.g. com.xiaomi.market</string>
+    <string name="custom_installer_package_name">Custom installation source</string>
+    <string name="custom_installer_package_name_hint">The original source is used if no app is chosen</string>
     <string name="ad_and_pop_up_cleanup">Ad and pop-up cleanup</string>
     <string name="skip_splash_ads">Skip splash ads</string>
     <string name="clean_up_search_and_recommendation_ads">Clean up search and recommendation ads</string>
@@ -687,8 +665,8 @@
     <string name="block_new_version_pop_ups">Block new-version pop-ups and auto-download</string>
     <string name="block_silent_sota_component_updates">Block silent SOTA component updates</string>
     <string name="block_silent_sota_component_updates_summary">Clears the silent XmsUpdateInfo update list globally</string>
-    <string name="filter_sota_by_package_name">Filter SOTA by package name</string>
-    <string name="filter_sota_by_package_name_hint">Comma-separated packages. Blocks only these when global blocking is off</string>
+    <string name="filter_sota_by_package_name">Block SOTA for selected apps</string>
+    <string name="filter_sota_by_package_name_hint">Applies when global blocking is off</string>
     <string name="version_check_spoofing">Version check spoofing</string>
     <string name="spoof_device_codename_mod_device">Spoof device codename (mod_device)</string>
     <string name="spoof_device_codename_mod_device_hint">Leave blank for default, e.g. pandora</string>
@@ -830,8 +808,8 @@
     <string name="clipboard_and_wake_up_tuning">Clipboard and wake-up tuning</string>
     <string name="hide_clipboard_paste_notices">Hide clipboard paste notices</string>
     <string name="hide_clipboard_paste_notices_summary">No more toast when an app reads the clipboard</string>
-    <string name="packages_allowed_read_clipboard_in_background">Packages allowed to read the clipboard in the background</string>
-    <string name="packages_allowed_read_clipboard_in_background_hint">Comma-separated, e.g. dictionary or input helper apps</string>
+    <string name="packages_allowed_read_clipboard_in_background">Apps allowed to read the clipboard in the background</string>
+    <string name="packages_allowed_read_clipboard_in_background_hint">For example dictionary or input helper apps</string>
     <string name="disable_background_wake_up_chain_tracking">Disable background wake-up chain tracking</string>
     <string name="disable_background_wake_up_chain_tracking_summary">Reduces the overhead of monitoring system wake-up paths</string>
     <string name="custom_fixed_port_message">Enter a TCP port between 1024 and 65535 (default 5555). If the fixed port is on, adbd restarts and switches to the new port after you save.</string>
@@ -901,7 +879,7 @@
     <string name="remove_privacy_mask_on_recents_cards">Remove the privacy mask on Recents cards</string>
     <string name="remove_privacy_mask_on_recents_cards_summary">Banking and private apps are no longer blanked out in Recents. Reboot after turning this on for the first time</string>
     <string name="hide_recents_cards_selected_apps">Hide Recents cards for selected apps</string>
-    <string name="hide_recents_cards_selected_apps_hint">Comma-separated packages to hide from Recents</string>
+    <string name="hide_recents_cards_selected_apps_hint">The chosen apps no longer appear in Recents</string>
     <string name="hide_clear_all_button_in_recents">Hide the clear-all button in Recents</string>
     <string name="hide_clear_all_button_in_recents_summary">Everyday switches take effect in about 2 seconds. HyperOS 4’s zero-DEX launcher preloads native libraries through hyos_spawner, so installing or updating the module needs a soft reboot</string>
     <string name="enable_zero_dex_launcher_native_hook">Enable the zero-DEX launcher native hook prototype</string>
@@ -1127,10 +1105,10 @@
     <string name="block_pinned_ask_xiaoai_rear_display_summary">Removes the AI and sharing suggestions forced into the first row</string>
     <string name="use_clean_aosp_share_sheet">Use the clean AOSP share sheet</string>
     <string name="use_clean_aosp_share_sheet_summary">Uses the native Android share sheet without promotions</string>
-    <string name="packages_pinned_in_share_sheet">Packages pinned in the share sheet</string>
-    <string name="packages_pinned_in_share_sheet_hint">Comma-separated, shown first in the order entered</string>
-    <string name="packages_hidden_from_share_sheet">Packages hidden from the share sheet</string>
-    <string name="packages_hidden_from_share_sheet_hint">Comma-separated, removed from the share sheet</string>
+    <string name="packages_pinned_in_share_sheet">Apps pinned in the share sheet</string>
+    <string name="packages_pinned_in_share_sheet_hint">Shown first, in the order you choose them</string>
+    <string name="packages_hidden_from_share_sheet">Apps hidden from the share sheet</string>
+    <string name="packages_hidden_from_share_sheet_hint">Removed from the share sheet</string>
     <string name="global_search_engines">Global search engines</string>
     <string name="add_bing_and_google_search">Add Bing and Google search</string>
     <string name="add_bing_and_google_search_summary">Adds Bing and Google web search to the system’s global search</string>
@@ -1154,7 +1132,6 @@
     <string name="release_refresh">Release to refresh</string>
     <string name="refreshing">Refreshing…</string>
     <string name="refreshed">Refreshed</string>
-    <string name="result">Result</string>
     <string name="process_hot_reload_section">API 102 process hot reload</string>
     <string name="allow_hot_reload_regular_app_scopes">Allow hot reload for regular app scopes</string>
     <string name="allow_hot_reload_regular_app_scopes_summary">System UI and the system framework still use a cold restart for stability</string>
@@ -1184,7 +1161,6 @@
     <string name="fuse_normal">Normal</string>
     <string name="tripped">Tripped: %1$s</string>
     <string name="reflection_cache_entries_classes_fields_methods">Reflection cache entries (classes / fields / methods)</string>
-    <string name="clear_reflection_cache_and_reset_fuse">Clear reflection cache and reset fuse counters</string>
     <string name="copy_full_diagnostic_report">Copy the full diagnostic report</string>
     <string name="copy_full_diagnostic_report_summary">Includes the device version, scopes, cache status and recent logs</string>
     <string name="copy_label_diagnostic_report">diagnostic report</string>
@@ -1219,7 +1195,6 @@
     <string name="copy_label_module_log">module log</string>
     <string name="reading_log">Reading log…</string>
     <string name="refresh_records">Refresh</string>
-    <string name="reset_fuse">Reset fuse</string>
     <string name="no_hook_fallbacks_or_fuse_events">No hook fallbacks or fuse events recorded recently.</string>
     <string name="filter_by_key_or_value_matched">Filter by key or value (%1$s / %2$s matched)</string>
     <string name="no_matching_keys">No matching keys</string>
@@ -1309,4 +1284,101 @@
     <!-- Framework, backup and shell results -->
     <string name="wifi_connected">Connected</string>
     <string name="ip_fetching">getting IP…</string>
+
+    <!-- Shared -->
+    <string name="list_separator">", "</string>
+    <string name="undo">Undo</string>
+    <string name="change_undone">Change undone</string>
+    <string name="view">View</string>
+    <string name="state_unknown">Unknown</string>
+    <string name="system_framework">System framework</string>
+
+    <!-- Pending restarts -->
+    <string name="pending_components">Components to restart: %1$s</string>
+    <string name="pending_review">Review</string>
+    <string name="pending_changes">Pending changes</string>
+    <string name="pending_after_app_restart">Active after an app restart</string>
+    <string name="pending_after_phone_reboot">Active after a phone reboot</string>
+    <string name="pending_change_count">Changes: %1$s</string>
+    <string name="restart_only_this">Restart</string>
+    <string name="restart_these_apps">Restart all (%1$s)</string>
+    <string name="restart_in_progress">Restarting…</string>
+    <string name="reboot_phone_with_confirm">Reboot phone…</string>
+    <string name="pending_clear">Already restarted? Clear this list</string>
+    <string name="change_other_setting_first">“%1$s” depends on “%2$s”. Change that setting first</string>
+
+    <!-- Changed settings -->
+    <string name="page_modified_settings">Changed settings</string>
+    <string name="modified_count">Changed settings: %1$s</string>
+    <string name="modified_summary">View them or restore them one by one</string>
+    <string name="modified_empty">Nothing changed yet</string>
+    <string name="modified_empty_summary">Settings you change appear here</string>
+    <string name="active_count">%1$s on</string>
+    <string name="setting_restored_to_default">“%1$s” restored to default</string>
+    <string name="setting_group_value">%1$s: %2$s</string>
+    <string name="setting_group_font_weight">Font weight</string>
+    <string name="state_hidden">Hidden</string>
+    <string name="state_shown">Shown</string>
+    <string name="icon_place_status_bar">Status bar</string>
+    <string name="icon_place_control_center">Control Center</string>
+    <string name="show_icons">Show icons</string>
+    <string name="combined_icon_priority">Combined icon priority</string>
+
+    <!-- Restoring a backup -->
+    <string name="settings_restored_items">Settings restored (%1$s items)</string>
+    <string name="import_confirm_title">Restore this backup?</string>
+    <string name="import_confirm_message">Your current settings are overwritten. Feature settings that change: %1$s</string>
+    <string name="import_backup_date">Backup created: %1$s</string>
+    <string name="restore_backup">Restore</string>
+
+    <!-- Setup guide -->
+    <string name="setup_title">Activate HyperGO in three steps</string>
+    <string name="setup_step_module">1. Enable the module</string>
+    <string name="setup_step_module_summary">Turn on HyperGO in the module list of LSPosed</string>
+    <string name="setup_step_scope">2. Select the scopes</string>
+    <string name="setup_step_scope_summary">Select the recommended scopes on the same screen</string>
+    <string name="setup_step_reboot">3. Reboot the phone</string>
+    <string name="setup_step_reboot_summary">The module loads when the phone starts</string>
+    <string name="setup_note">You can change settings now. They are saved and take effect once the module is active.</string>
+    <string name="check_again">Check again</string>
+
+    <!-- Risk confirmation -->
+    <string name="risk_title">Before you turn this on</string>
+    <string name="risk_accept">Turn on</string>
+    <string name="risk_signature_checks">Android will accept modified or re-signed packages. A malicious package could replace an installed app and read its data. Only install packages from sources you trust, and turn this off when you no longer need it.</string>
+    <string name="risk_protected_apps">This also lets you remove apps the system needs. Removing the wrong one can keep the phone from starting. Back up your data first.</string>
+    <string name="risk_ota_validation">The updater no longer checks the package you choose. A package for another model or a damaged one can keep the phone from starting. Check the model and version yourself before installing.</string>
+    <string name="risk_thermal_limits">The system no longer slows down or closes apps when the phone gets hot. The phone can become very hot and the battery can age faster. Keep an eye on the temperature.</string>
+    <string name="risk_fixed_debug_port">Any device on the same network can then try to connect to the debugging port. Only use this on networks you trust, and turn it off afterwards.</string>
+
+    <!-- Fuse status -->
+    <string name="fuse_unknown_hint">Needs root access and at least one HyperGO entry in the LSPosed log</string>
+    <string name="fuse_tripped_hint">Resets when the affected app restarts: %1$s</string>
+    <string name="clear_reflection_cache">Clear reflection cache</string>
+    <string name="reflection_cache_cleared">Reflection cache cleared</string>
+
+    <!-- App and color pickers -->
+    <string name="choose_app">Choose an app</string>
+    <string name="choose_apps">Choose apps</string>
+    <string name="search_apps">Search by name or package</string>
+    <string name="apps_selected">Selected: %1$s</string>
+    <string name="enter_package_name">Enter package name</string>
+    <string name="enter_package_name_hint">Separate several names with commas</string>
+    <string name="app_not_found_on_phone">Not found on this phone</string>
+    <string name="loading_apps">Loading apps…</string>
+    <string name="no_matching_apps">No matching apps</string>
+    <string name="clear_selection">Clear selection</string>
+    <string name="color_code">Color code</string>
+    <string name="color_code_invalid">Enter 6 or 8 digits, for example %1$s</string>
+    <string name="use_default_color">Use default</string>
+
+    <!-- Setup guide -->
+    <string name="connecting_to_framework">Connecting to LSPosed…</string>
+
+    <!-- App inputs -->
+    <string name="no_app_chosen">None</string>
+
+    <!-- Presets -->
+    <string name="preset_applied">Preset applied: %1$s</string>
+    <string name="show_icons_hidden">Show icons (%1$s hidden)</string>
 </resources>

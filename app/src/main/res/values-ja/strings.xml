@@ -42,8 +42,6 @@
     <string name="changes_system_framework_need_soft_reboot">システムフレームワークの変更を反映するには、ソフト再起動または端末の再起動が必要です</string>
     <string name="invalid_package_name">無効なパッケージ名: %1$s</string>
     <string name="restart_package">%1$sを再起動</string>
-    <string name="reopen_and_launch_package">%1$sを再起動して開く</string>
-    <string name="reopen_package">%1$sを終了して再起動</string>
     <string name="command_done">完了: %1$s</string>
     <string name="root_access_denied">root権限がありません。%1$sでHyperGOを許可してください</string>
     <string name="command_timed_out_named">タイムアウト: %1$s</string>
@@ -99,7 +97,6 @@
     <string name="page_system_tools">システムツールとキーボード</string>
     <string name="scopes_and_hot_reload">スコープとホットリロード</string>
     <string name="safe_mode_and_diagnostics">セーフモードと診断</string>
-    <string name="hyperisland_and_system_ui_plugin">HyperIslandとシステムUIプラグイン</string>
     <string name="scope_systemui_control_center">システムUIとコントロールセンター</string>
     <string name="system_launcher_and_navigation">システムランチャーとナビゲーション</string>
     <string name="bluetooth_and_audio_services">Bluetoothとオーディオのサービス</string>
@@ -117,12 +114,6 @@
     <string name="smart_cards_and_roaming_services">スマートカードとローミングのサービス</string>
     <string name="scope_system_tools">システムツール</string>
     <string name="launcher_probe_not_read_yet">下の「読み取り」をタップ</string>
-    <string name="preset_feedback_island">「%1$s」をオンにしました。HyperIslandの常時表示とiOS風の電波アイコンが有効になりました</string>
-    <string name="preset_feedback_connect">「%1$s」をオンにしました。再起動をタップすると、HyperOS 4の連携機能が反映されます</string>
-    <string name="app_store_and_installer">アプリストアとインストーラー</string>
-    <string name="preset_feedback_clean">「%1$s」をオンにしました。再起動をタップすると、広告とポップアップのブロックが始まります</string>
-    <string name="preset_feedback_power_user">「%1$s」をオンにしました。時計の秒表示、コンパクトな通信速度、バッテリー電力が有効になりました</string>
-    <string name="preset_applied">プリセットを適用しました: %1$s</string>
     <string name="page_restored_to_defaults">「%1$s」をデフォルトに戻しました</string>
     <string name="launcher_icon_hidden_open_hypergo">ランチャーアイコンを非表示にしました。HyperGOは設定アプリまたはLSPosedから開けます</string>
     <string name="launcher_icon_restored">ランチャーアイコンを再表示しました</string>
@@ -131,7 +122,6 @@
     <string name="all_module_settings_restored_defaults">モジュールのすべての設定をデフォルトに戻しました</string>
     <string name="settings_exported_items">設定をエクスポートしました（%1$s件）</string>
     <string name="export_failed">エクスポートできませんでした: %1$s</string>
-    <string name="settings_restored_items_restart_affected_scopes">設定を復元しました（%1$s件）。対象のスコープを再起動してください</string>
     <string name="restore_failed">復元できませんでした: %1$s</string>
     <string name="couldnt_read_file">ファイルを読み取れませんでした</string>
     <string name="file_is_empty">ファイルが空です</string>
@@ -142,7 +132,6 @@
     <string name="root_manager_open_failed">rootマネージャーを開けませんでした。SukiSU Ultra、KernelSU、Magiskのいずれかを手動で開いて権限を付与してください</string>
     <string name="restarted_launcher">再起動しました: %1$s。通常のスイッチは約2秒で反映されます。HyperOS 4のゼロDEXランチャーはhyos_spawnerを通じてネイティブライブラリを事前に読み込むため、モジュールの更新後はソフト再起動が必要です</string>
     <string name="restarted_scope">再起動しました: %1$s。新しい設定が反映されました</string>
-    <string name="rear_display_and_app_vault_restarted">背面ディスプレイとApp Vaultを再起動しました</string>
     <string name="restarted_launcher_detail">%1$s（HyperOS 4のゼロDEXランチャーはhyos_spawnerを通じてネイティブライブラリを事前に読み込むため、モジュールの更新後はソフト再起動が必要です。通常のスイッチは約2秒で反映されます）</string>
     <string name="port_range_error">ポートは1024～65535の範囲で指定してください</string>
     <string name="fixed_port_set_it_takes_effect">固定ポートを%1$sに設定しました。ワイヤレスデバッグのポート固定をオンにすると有効になります</string>
@@ -152,7 +141,6 @@
     <string name="launcher_fuse_clear_failed">ファイルを削除できませんでした。root権限が付与されているか確認してください</string>
     <string name="system_log_cleared">システムログを消去しました</string>
     <string name="couldnt_clear_log_root_required">ログを消去できませんでした（root権限が必要）</string>
-    <string name="reflection_cache_cleared_and_fuse_counters">リフレクションキャッシュを消去し、ブレーカーのカウンターをリセットしました</string>
     <string name="cache_generation_raised_epoch_obfuscated_host">キャッシュ世代をepoch #%1$sに更新しました。難読化されたホストアプリは、次回のコールドスタート時にキャッシュを再構築します</string>
     <string name="running">実行中…</string>
     <string name="no_output">（出力なし）</string>
@@ -305,8 +293,6 @@
     <string name="effect_restart_app">アプリの再起動で反映</string>
     <string name="effect_reboot">端末の再起動で反映</string>
     <string name="effect_restart_named">%1$sの再起動で反映</string>
-    <string name="changed_scope">%1$sの設定を変更しました</string>
-    <string name="restart_now">今すぐ再起動</string>
     <string name="custom_svg">カスタムSVG</string>
     <string name="battery_style_icon_only">アイコンのみ</string>
     <string name="battery_style_percent_inside" formatted="false">内側に%</string>
@@ -416,15 +402,11 @@
     <string name="module_not_active">モジュールが有効になっていません</string>
     <string name="turn_module_back_on_in_settings">「設定」タブでモジュールをもう一度オンにしてください</string>
     <string name="tap_add_missing_recommended_hyperos_4">タップして、不足しているHyperOS 4の推奨スコープを追加（%1$s件）</string>
-    <string name="enable_module_in_lsposed_and_select">LSPosedでモジュールを有効にし、推奨スコープを選択してください</string>
     <string name="scopes_add_missing">追加（%1$s/%2$s）</string>
     <string name="scopes_ratio">スコープ %1$s/%2$s</string>
     <string name="status_bar_and_hyperisland">ステータスバーとHyperIsland</string>
     <string name="clock">時計</string>
-    <string name="font">フォント</string>
-    <string name="classic_bars">クラシックバー</string>
     <string name="custom">カスタム</string>
-    <string name="state_always_on">常時表示</string>
     <string name="home_screen_notifications_and_control_center">ホーム画面、通知、コントロールセンター</string>
     <string name="hyperai_and_cross_device_features">HyperAIとデバイス連携</string>
     <string name="app_cleanup_and_downloads">アプリのクリーンアップとダウンロード</string>
@@ -611,10 +593,6 @@
     <string name="adjust_icon_order">アイコンの並び順を調整</string>
     <string name="drag_handle_or_long_press_item">ハンドルをドラッグするか、項目を長押しして並べ替えます</string>
     <string name="restore_default_order">デフォルトの並び順に戻す</string>
-    <string name="hide_icons">アイコンの非表示</string>
-    <string name="applies">適用先</string>
-    <string name="icon_target_status_bar">ステータスバー（非表示: %1$s件）</string>
-    <string name="icon_target_control_center">コントロールセンター（非表示: %1$s件）</string>
     <string name="bluetooth_battery">Bluetoothの残量</string>
     <string name="hotspot">ホットスポット</string>
     <string name="move_icons_left">アイコンを左に移動</string>
@@ -663,8 +641,8 @@
     <string name="fast_install_by_faking_offline_summary">インストーラーにオフラインだと認識させ、オンライン確認と広告をスキップします</string>
     <string name="treat_every_install_as_system_app">すべてシステムアプリとしてインストール</string>
     <string name="source_spoofing">インストール元の偽装</string>
-    <string name="custom_installer_package_name">インストール元のパッケージ名を指定</string>
-    <string name="custom_installer_package_name_hint">空欄でデフォルト（例: com.xiaomi.market）</string>
+    <string name="custom_installer_package_name">インストール元のアプリを指定</string>
+    <string name="custom_installer_package_name_hint">アプリを選択しない場合は、元のインストール元を使用</string>
     <string name="ad_and_pop_up_cleanup">広告とポップアップのクリーンアップ</string>
     <string name="skip_splash_ads">スプラッシュ広告をスキップ</string>
     <string name="clean_up_search_and_recommendation_ads">検索とおすすめの広告を除去</string>
@@ -687,8 +665,8 @@
     <string name="block_new_version_pop_ups">新バージョンのポップアップと自動ダウンロードをブロック</string>
     <string name="block_silent_sota_component_updates">SOTAコンポーネントのサイレント更新をブロック</string>
     <string name="block_silent_sota_component_updates_summary">XmsUpdateInfoのサイレント更新リストをすべて空にします</string>
-    <string name="filter_sota_by_package_name">SOTAをパッケージ名で除外</string>
-    <string name="filter_sota_by_package_name_hint">パッケージ名をカンマ区切りで入力。全体のブロックがオフのとき、指定分のみブロック</string>
+    <string name="filter_sota_by_package_name">指定したアプリのSOTAのみブロック</string>
+    <string name="filter_sota_by_package_name_hint">全体のブロックがオフのときに有効</string>
     <string name="version_check_spoofing">バージョンチェックの偽装</string>
     <string name="spoof_device_codename_mod_device">機種コードネームを偽装（mod_device）</string>
     <string name="spoof_device_codename_mod_device_hint">空欄でデフォルト（例: pandora）</string>
@@ -830,8 +808,8 @@
     <string name="clipboard_and_wake_up_tuning">クリップボードとウェイクアップの調整</string>
     <string name="hide_clipboard_paste_notices">クリップボードの貼り付け通知を非表示</string>
     <string name="hide_clipboard_paste_notices_summary">アプリがクリップボードを読み取ったときにトーストを表示しません</string>
-    <string name="packages_allowed_read_clipboard_in_background">バックグラウンドでのクリップボード読み取りを許可するパッケージ</string>
-    <string name="packages_allowed_read_clipboard_in_background_hint">カンマ区切り（例: 辞書や入力補助アプリ）</string>
+    <string name="packages_allowed_read_clipboard_in_background">バックグラウンドでのクリップボード読み取りを許可するアプリ</string>
+    <string name="packages_allowed_read_clipboard_in_background_hint">例: 辞書や入力補助アプリ</string>
     <string name="disable_background_wake_up_chain_tracking">バックグラウンドの連鎖起動の追跡を無効化</string>
     <string name="disable_background_wake_up_chain_tracking_summary">システムのウェイクアップ経路を監視する負荷を減らします</string>
     <string name="custom_fixed_port_message">1024～65535のTCPポート番号を入力してください（デフォルトは5555）。ポート固定がオンの場合、保存するとadbdが再起動して新しいポートに切り替わります。</string>
@@ -901,7 +879,7 @@
     <string name="remove_privacy_mask_on_recents_cards">最近のタスクのプライバシーマスクを解除</string>
     <string name="remove_privacy_mask_on_recents_cards_summary">銀行アプリやプライベートなアプリも、最近のタスクで白く隠されなくなります。初めてオンにした後は端末を再起動してください</string>
     <string name="hide_recents_cards_selected_apps">指定したアプリを最近のタスクで非表示</string>
-    <string name="hide_recents_cards_selected_apps_hint">最近のタスクに表示しないパッケージ名をカンマ区切りで入力</string>
+    <string name="hide_recents_cards_selected_apps_hint">選択したアプリを最近のタスクに表示しません</string>
     <string name="hide_clear_all_button_in_recents">最近のタスクの全消去ボタンを非表示</string>
     <string name="hide_clear_all_button_in_recents_summary">通常のスイッチは約2秒で反映されます。HyperOS 4のゼロDEXランチャーはhyos_spawnerを通じてネイティブライブラリを事前に読み込むため、モジュールのインストール後や更新後はソフト再起動が必要です</string>
     <string name="enable_zero_dex_launcher_native_hook">ゼロDEXランチャーのネイティブフック（試作版）を有効化</string>
@@ -1127,10 +1105,10 @@
     <string name="block_pinned_ask_xiaoai_rear_display_summary">1行目に強制的に挿入されるAIと共有のおすすめを取り除きます</string>
     <string name="use_clean_aosp_share_sheet">シンプルなAOSP共有シートを使用</string>
     <string name="use_clean_aosp_share_sheet_summary">宣伝のないAndroid標準の共有シートを使用します</string>
-    <string name="packages_pinned_in_share_sheet">共有シートに固定するパッケージ</string>
-    <string name="packages_pinned_in_share_sheet_hint">カンマ区切り。入力した順に先頭に表示</string>
-    <string name="packages_hidden_from_share_sheet">共有シートで非表示にするパッケージ</string>
-    <string name="packages_hidden_from_share_sheet_hint">カンマ区切り。共有シートに表示しない</string>
+    <string name="packages_pinned_in_share_sheet">共有シートに固定するアプリ</string>
+    <string name="packages_pinned_in_share_sheet_hint">選択した順に先頭に表示</string>
+    <string name="packages_hidden_from_share_sheet">共有シートで非表示にするアプリ</string>
+    <string name="packages_hidden_from_share_sheet_hint">共有シートに表示しません</string>
     <string name="global_search_engines">グローバル検索の検索エンジン</string>
     <string name="add_bing_and_google_search">BingとGoogle検索を追加</string>
     <string name="add_bing_and_google_search_summary">システムのグローバル検索に、BingとGoogleのウェブ検索を追加します</string>
@@ -1154,7 +1132,6 @@
     <string name="release_refresh">離して更新</string>
     <string name="refreshing">更新中…</string>
     <string name="refreshed">更新しました</string>
-    <string name="result">結果</string>
     <string name="process_hot_reload_section">API 102プロセスのホットリロード</string>
     <string name="allow_hot_reload_regular_app_scopes">通常のアプリのスコープでホットリロードを許可</string>
     <string name="allow_hot_reload_regular_app_scopes_summary">安定性のため、システムUIとシステムフレームワークでは引き続きコールド再起動を使用します</string>
@@ -1184,7 +1161,6 @@
     <string name="fuse_normal">正常</string>
     <string name="tripped">作動: %1$s件</string>
     <string name="reflection_cache_entries_classes_fields_methods">リフレクションキャッシュの項目数（クラス / フィールド / メソッド）</string>
-    <string name="clear_reflection_cache_and_reset_fuse">リフレクションキャッシュを消去してブレーカーのカウンターをリセット</string>
     <string name="copy_full_diagnostic_report">診断レポート全体をコピー</string>
     <string name="copy_full_diagnostic_report_summary">端末のバージョン、スコープ、キャッシュの状態、最近のログが含まれます</string>
     <string name="copy_label_diagnostic_report">診断レポート</string>
@@ -1219,7 +1195,6 @@
     <string name="copy_label_module_log">モジュールのログ</string>
     <string name="reading_log">ログを読み取り中…</string>
     <string name="refresh_records">更新</string>
-    <string name="reset_fuse">リセット</string>
     <string name="no_hook_fallbacks_or_fuse_events">最近、フックのフォールバックやブレーカーの作動は記録されていません。</string>
     <string name="filter_by_key_or_value_matched">キーまたは値で絞り込み（%1$s / %2$s件が一致）</string>
     <string name="no_matching_keys">一致するキーはありません</string>
@@ -1309,4 +1284,101 @@
     <!-- Framework, backup and shell results -->
     <string name="wifi_connected">接続済み</string>
     <string name="ip_fetching">IPを取得中…</string>
+
+    <!-- Shared -->
+    <string name="list_separator">、</string>
+    <string name="undo">元に戻す</string>
+    <string name="change_undone">元に戻しました</string>
+    <string name="view">表示</string>
+    <string name="state_unknown">不明</string>
+    <string name="system_framework">システムフレームワーク</string>
+
+    <!-- Pending restarts -->
+    <string name="pending_components">再起動待ち: %1$s件</string>
+    <string name="pending_review">確認</string>
+    <string name="pending_changes">反映待ちの変更</string>
+    <string name="pending_after_app_restart">アプリの再起動で反映</string>
+    <string name="pending_after_phone_reboot">端末の再起動で反映</string>
+    <string name="pending_change_count">変更: %1$s件</string>
+    <string name="restart_only_this">再起動</string>
+    <string name="restart_these_apps">すべて再起動（%1$s件）</string>
+    <string name="restart_in_progress">再起動中…</string>
+    <string name="reboot_phone_with_confirm">端末を再起動…</string>
+    <string name="pending_clear">再起動済みの場合はリストを消去</string>
+    <string name="change_other_setting_first">「%1$s」を使うには、先に「%2$s」を変更してください</string>
+
+    <!-- Changed settings -->
+    <string name="page_modified_settings">変更した設定</string>
+    <string name="modified_count">変更した設定: %1$s件</string>
+    <string name="modified_summary">確認したり、1件ずつデフォルトに戻したりできます</string>
+    <string name="modified_empty">変更した設定はありません</string>
+    <string name="modified_empty_summary">設定を変更すると、ここに表示されます</string>
+    <string name="active_count">%1$s件オン</string>
+    <string name="setting_restored_to_default">「%1$s」をデフォルトに戻しました</string>
+    <string name="setting_group_value">%1$s: %2$s</string>
+    <string name="setting_group_font_weight">フォントの太さ</string>
+    <string name="state_hidden">非表示</string>
+    <string name="state_shown">表示</string>
+    <string name="icon_place_status_bar">ステータスバー</string>
+    <string name="icon_place_control_center">コントロールセンター</string>
+    <string name="show_icons">アイコンの表示</string>
+    <string name="combined_icon_priority">統合アイコンの優先順位</string>
+
+    <!-- Restoring a backup -->
+    <string name="settings_restored_items">設定を復元しました（%1$s件）</string>
+    <string name="import_confirm_title">このバックアップを復元しますか？</string>
+    <string name="import_confirm_message">現在の設定が上書きされます。変更される機能の設定: %1$s件</string>
+    <string name="import_backup_date">バックアップの作成日時: %1$s</string>
+    <string name="restore_backup">復元</string>
+
+    <!-- Setup guide -->
+    <string name="setup_title">3ステップでHyperGOを有効にする</string>
+    <string name="setup_step_module">1. モジュールを有効にする</string>
+    <string name="setup_step_module_summary">LSPosedのモジュール一覧でHyperGOをオンにします</string>
+    <string name="setup_step_scope">2. スコープを選択する</string>
+    <string name="setup_step_scope_summary">同じ画面で推奨スコープを選択します</string>
+    <string name="setup_step_reboot">3. 端末を再起動する</string>
+    <string name="setup_step_reboot_summary">モジュールは端末の起動時に読み込まれます</string>
+    <string name="setup_note">設定は今すぐ変更できます。変更は保存され、モジュールが有効になると反映されます。</string>
+    <string name="check_again">再確認</string>
+
+    <!-- Risk confirmation -->
+    <string name="risk_title">オンにする前に</string>
+    <string name="risk_accept">オンにする</string>
+    <string name="risk_signature_checks">改変または再署名されたパッケージもインストールできるようになります。悪意のあるパッケージがインストール済みのアプリを置き換え、データを読み取るおそれがあります。信頼できる提供元のパッケージだけをインストールし、不要になったらオフにしてください。</string>
+    <string name="risk_protected_apps">システムに必要なアプリも削除できるようになります。誤って削除すると端末が起動しなくなることがあります。先にデータをバックアップしてください。</string>
+    <string name="risk_ota_validation">選択したパッケージの検証が行われなくなります。別の機種用や破損したパッケージをインストールすると、端末が起動しなくなることがあります。インストール前に機種とバージョンを確認してください。</string>
+    <string name="risk_thermal_limits">端末が熱くなっても、速度の抑制やアプリの終了が行われなくなります。本体がかなり熱くなり、バッテリーの劣化が早まることがあります。温度に注意してください。</string>
+    <string name="risk_fixed_debug_port">同じネットワーク上のどのデバイスからもデバッグポートへの接続を試せるようになります。信頼できるネットワークでのみ使用し、使い終わったらオフにしてください。</string>
+
+    <!-- Fuse status -->
+    <string name="fuse_unknown_hint">root権限と、LSPosedのログにHyperGOの記録が必要です</string>
+    <string name="fuse_tripped_hint">該当アプリを再起動すると解除されます: %1$s</string>
+    <string name="clear_reflection_cache">リフレクションキャッシュを消去</string>
+    <string name="reflection_cache_cleared">リフレクションキャッシュを消去しました</string>
+
+    <!-- App and color pickers -->
+    <string name="choose_app">アプリを選択</string>
+    <string name="choose_apps">アプリを選択</string>
+    <string name="search_apps">アプリ名またはパッケージ名で検索</string>
+    <string name="apps_selected">選択中: %1$s件</string>
+    <string name="enter_package_name">パッケージ名を入力</string>
+    <string name="enter_package_name_hint">複数の場合はカンマで区切ります</string>
+    <string name="app_not_found_on_phone">この端末では見つかりません</string>
+    <string name="loading_apps">アプリを読み込み中…</string>
+    <string name="no_matching_apps">一致するアプリはありません</string>
+    <string name="clear_selection">選択を解除</string>
+    <string name="color_code">カラーコード</string>
+    <string name="color_code_invalid">6桁または8桁で入力してください（例: %1$s）</string>
+    <string name="use_default_color">デフォルトを使用</string>
+
+    <!-- Setup guide -->
+    <string name="connecting_to_framework">LSPosedに接続中…</string>
+
+    <!-- App inputs -->
+    <string name="no_app_chosen">未選択</string>
+
+    <!-- Presets -->
+    <string name="preset_applied">プリセットを適用しました: %1$s</string>
+    <string name="show_icons_hidden">アイコンの表示（非表示: %1$s件）</string>
 </resources>

@@ -3,7 +3,6 @@ package com.eggfine.hypergo.ui.screens.modules
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -14,8 +13,10 @@ import com.eggfine.hypergo.hook.core.PackageInstallerConfig
 import com.eggfine.hypergo.hook.core.SecurityAndAntiFraudConfig
 import com.eggfine.hypergo.hook.core.SystemModuleCatalog
 import com.eggfine.hypergo.hook.core.UpdaterConfig
+import com.eggfine.hypergo.ui.designsystem.HyperGoAppPickerItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoCard
 import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
+import com.eggfine.hypergo.ui.designsystem.HyperGoPageList
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoTextInputItem
@@ -27,13 +28,7 @@ fun PackageInstallerPage(
     modifier: Modifier = Modifier,
     onUpdate: ((PackageInstallerConfig) -> PackageInstallerConfig) -> Unit
 ) {
-    LazyColumn(
-        modifier = modifier,
-        contentPadding = PaddingValues(
-            top = contentPadding.calculateTopPadding() + 6.dp,
-            bottom = contentPadding.calculateBottomPadding() + 24.dp
-        )
-    ) {
+    HyperGoPageList(contentPadding, modifier) {
         item {
             HyperGoSectionTitle(stringResource(R.string.interface_cleanup))
             HyperGoCard {
@@ -97,11 +92,12 @@ fun PackageInstallerPage(
         item {
             HyperGoSectionTitle(stringResource(R.string.source_spoofing))
             HyperGoCard {
-                HyperGoTextInputItem(
+                HyperGoAppPickerItem(
                     title = stringResource(R.string.custom_installer_package_name),
+                    summary = stringResource(R.string.custom_installer_package_name_hint),
                     value = config.spoofInstallerSource,
-                    placeholder = stringResource(R.string.custom_installer_package_name_hint),
-                    onValueConfirm = { v -> onUpdate { it.copy(spoofInstallerSource = v.trim()) } }
+                    multiple = false,
+                    onValueConfirm = { v -> onUpdate { it.copy(spoofInstallerSource = v) } }
                 )
             }
         }
@@ -115,13 +111,7 @@ fun MarketPage(
     modifier: Modifier = Modifier,
     onUpdate: ((MarketConfig) -> MarketConfig) -> Unit
 ) {
-    LazyColumn(
-        modifier = modifier,
-        contentPadding = PaddingValues(
-            top = contentPadding.calculateTopPadding() + 6.dp,
-            bottom = contentPadding.calculateBottomPadding() + 24.dp
-        )
-    ) {
+    HyperGoPageList(contentPadding, modifier) {
         item {
             HyperGoSectionTitle(stringResource(R.string.ad_and_pop_up_cleanup))
             HyperGoCard {
@@ -215,13 +205,7 @@ fun UpdaterPage(
     modifier: Modifier = Modifier,
     onUpdate: ((UpdaterConfig) -> UpdaterConfig) -> Unit
 ) {
-    LazyColumn(
-        modifier = modifier,
-        contentPadding = PaddingValues(
-            top = contentPadding.calculateTopPadding() + 6.dp,
-            bottom = contentPadding.calculateBottomPadding() + 24.dp
-        )
-    ) {
+    HyperGoPageList(contentPadding, modifier) {
         item {
             HyperGoSectionTitle(stringResource(R.string.update_control))
             HyperGoCard {
@@ -245,11 +229,12 @@ fun UpdaterPage(
                     onCheckedChange = { v -> onUpdate { it.copy(blockSotaUpdates = v) } }
                 )
                 HyperGoDivider()
-                HyperGoTextInputItem(
+                HyperGoAppPickerItem(
                     title = stringResource(R.string.filter_sota_by_package_name),
+                    summary = stringResource(R.string.filter_sota_by_package_name_hint),
                     value = config.sotaFilterPackages,
-                    placeholder = stringResource(R.string.filter_sota_by_package_name_hint),
-                    onValueConfirm = { v -> onUpdate { it.copy(sotaFilterPackages = v.trim()) } }
+                    multiple = true,
+                    onValueConfirm = { v -> onUpdate { it.copy(sotaFilterPackages = v) } }
                 )
             }
             Spacer(Modifier.height(6.dp))
@@ -290,13 +275,7 @@ fun AntiFraudAndTelemetryPage(
     modifier: Modifier = Modifier,
     onUpdate: ((SecurityAndAntiFraudConfig) -> SecurityAndAntiFraudConfig) -> Unit
 ) {
-    LazyColumn(
-        modifier = modifier,
-        contentPadding = PaddingValues(
-            top = contentPadding.calculateTopPadding() + 6.dp,
-            bottom = contentPadding.calculateBottomPadding() + 24.dp
-        )
-    ) {
+    HyperGoPageList(contentPadding, modifier) {
         item {
             HyperGoSectionTitle(stringResource(R.string.built_in_anti_fraud_xsof))
             HyperGoCard {
@@ -386,13 +365,7 @@ fun SecurityCenterUiPage(
     modifier: Modifier = Modifier,
     onUpdate: ((SecurityAndAntiFraudConfig) -> SecurityAndAntiFraudConfig) -> Unit
 ) {
-    LazyColumn(
-        modifier = modifier,
-        contentPadding = PaddingValues(
-            top = contentPadding.calculateTopPadding() + 6.dp,
-            bottom = contentPadding.calculateBottomPadding() + 24.dp
-        )
-    ) {
+    HyperGoPageList(contentPadding, modifier) {
         item {
             HyperGoSectionTitle(stringResource(R.string.permission_and_install_blocking))
             HyperGoCard {

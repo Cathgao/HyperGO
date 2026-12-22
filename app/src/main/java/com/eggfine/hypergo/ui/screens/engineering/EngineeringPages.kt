@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -36,7 +35,6 @@ import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.UiStyle
 import com.eggfine.hypergo.hook.core.EngineeringConfig
 import com.eggfine.hypergo.hook.core.ReflectHelper
-import com.eggfine.hypergo.hook.core.SafeModeFuse
 import com.eggfine.hypergo.hook.core.SystemModuleCatalog
 import com.eggfine.hypergo.ui.HyperGoUiState
 import com.eggfine.hypergo.ui.designsystem.HyperGoActionItem
@@ -44,6 +42,7 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoCard
 import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
 import com.eggfine.hypergo.ui.designsystem.HyperGoDropdownItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoInfoRow
+import com.eggfine.hypergo.ui.designsystem.HyperGoPageList
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.HyperGoSliderItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
@@ -103,29 +102,7 @@ fun ScopeAndHotReloadPage(
     val activeScopeCount = totalScopes - missingScopes.size
 
     val listContent: @Composable () -> Unit = {
-        LazyColumn(
-            modifier = modifier,
-            contentPadding = PaddingValues(
-                top = contentPadding.calculateTopPadding() + 6.dp,
-                bottom = contentPadding.calculateBottomPadding() + 24.dp
-            )
-        ) {
-            if (uiStyle != UiStyle.MIUIX && !state.feedbackMessage.isNullOrBlank()) {
-                item {
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 12.dp)
-                    ) {
-                        BasicComponent(
-                            title = stringResource(R.string.result),
-                            summary = state.feedbackMessage
-                        )
-                    }
-                    Spacer(Modifier.height(6.dp))
-                }
-            }
-
+        HyperGoPageList(contentPadding, modifier) {
             item {
                 HyperGoSectionTitle(stringResource(R.string.process_hot_reload_section))
                 Card(
@@ -247,7 +224,7 @@ fun DiagnosticsAndLogsPage(
     onUpdateEngineering: ((EngineeringConfig) -> EngineeringConfig) -> Unit,
     onRefreshDiagnostics: () -> Unit,
     onClearLogs: () -> Unit,
-    onClearCachesAndFuse: () -> Unit,
+    onClearReflectionCache: () -> Unit,
     onRebuildDexKitCache: () -> Unit = {},
     onClearNativeHomeFuse: () -> Unit = {},
     onRunTerminalCommand: (String) -> Unit,
@@ -258,7 +235,7 @@ fun DiagnosticsAndLogsPage(
     val showFeedback = LocalHyperGoFeedback.current
     val eng = state.system.engineering
     val cacheStats = remember(state.diagnosticLogs) { ReflectHelper.cacheStats() }
-    val fuseCount = remember(state.diagnosticLogs) { SafeModeFuse.trippedSnapshot().size }
+    val trippedHooks = state.diagnosticLogs?.trippedHooks
     var inspectTab by remember { mutableIntStateOf(0) } // 0=模块日志, 1=熔断记录, 2=配置键值, 3=Root终端
     var shellInput by remember { mutableStateOf("getprop ro.mi.os.version.incremental") }
     var prefFilter by remember { mutableStateOf("") }
@@ -275,13 +252,7 @@ fun DiagnosticsAndLogsPage(
     }
 
     val listContent: @Composable () -> Unit = {
-        LazyColumn(
-            modifier = modifier,
-            contentPadding = PaddingValues(
-                top = contentPadding.calculateTopPadding() + 6.dp,
-                bottom = contentPadding.calculateBottomPadding() + 24.dp
-            )
-        ) {
+        HyperGoPageList(contentPadding, modifier) {
             item {
                 HyperGoSectionTitle(stringResource(R.string.safe_mode_crash_fuse))
                 HyperGoCard {
@@ -311,9 +282,22 @@ fun DiagnosticsAndLogsPage(
                         )
                     }
                     HyperGoDivider()
-                    HyperGoInfoRow(
+                    HyperGoActionItem(
                         title = stringResource(R.string.fuse_status),
-                        value = if (fuseCount == 0) stringResource(R.string.fuse_normal) else stringResource(R.string.tripped, fuseCount)
+                        summary = when {
+                            state.diagnosticLogs == null || trippedHooks?.isEmpty() == true -> null
+                            trippedHooks == null -> stringResource(R.string.fuse_unknown_hint)
+                            else -> stringResource(
+                                R.string.fuse_tripped_hint,
+                                trippedHooks.joinToString(stringResource(R.string.list_separator))
+                            )
+                        },
+                        trailingText = when {
+                            state.diagnosticLogs == null -> stringResource(R.string.reading_log)
+                            trippedHooks == null -> stringResource(R.string.state_unknown)
+                            trippedHooks.isEmpty() -> stringResource(R.string.fuse_normal)
+                            else -> stringResource(R.string.tripped, trippedHooks.size)
+                        }
                     )
                     HyperGoDivider()
                     HyperGoInfoRow(
@@ -322,8 +306,8 @@ fun DiagnosticsAndLogsPage(
                     )
                     HyperGoDivider()
                     HyperGoActionItem(
-                        title = stringResource(R.string.clear_reflection_cache_and_reset_fuse),
-                        onClick = onClearCachesAndFuse
+                        title = stringResource(R.string.clear_reflection_cache),
+                        onClick = onClearReflectionCache
                     )
                     HyperGoDivider()
                     HyperGoActionItem(
@@ -472,29 +456,13 @@ fun DiagnosticsAndLogsPage(
                                 .padding(horizontal = 12.dp),
                             insideMargin = PaddingValues(16.dp)
                         ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                TextButton(
-                                    text = stringResource(R.string.refresh_records),
-                                    onClick = onRefreshDiagnostics,
-                                    colors = ButtonDefaults.textButtonColors(),
-                                    insideMargin = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
-                                    modifier = Modifier.weight(1f)
-                                )
-                                TextButton(
-                                    text = stringResource(R.string.reset_fuse),
-                                    onClick = onClearCachesAndFuse,
-                                    colors = if (fuseCount > 0) {
-                                        ButtonDefaults.textButtonColorsPrimary()
-                                    } else {
-                                        ButtonDefaults.textButtonColors()
-                                    },
-                                    insideMargin = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
-                                    modifier = Modifier.weight(1f)
-                                )
-                            }
+                            TextButton(
+                                text = stringResource(R.string.refresh_records),
+                                onClick = onRefreshDiagnostics,
+                                colors = ButtonDefaults.textButtonColors(),
+                                insideMargin = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            )
                             Spacer(Modifier.height(12.dp))
                             MiuixMonospaceCard(
                                 text = if (events.isEmpty()) {

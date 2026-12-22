@@ -1,9 +1,6 @@
 package com.eggfine.hypergo.ui.screens.statusbar
 
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -12,6 +9,7 @@ import com.eggfine.hypergo.R
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.ui.designsystem.HyperGoCard
 import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
+import com.eggfine.hypergo.ui.designsystem.HyperGoPageList
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.HyperGoSliderItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoStatusBarLivePreview
@@ -30,18 +28,11 @@ fun StatusBarRowPage(
     modifier: Modifier = Modifier,
     onUpdate: ((StatusBarConfig) -> StatusBarConfig) -> Unit
 ) {
-    LazyColumn(
+    HyperGoPageList(
+        contentPadding = contentPadding,
         modifier = modifier,
-        contentPadding = PaddingValues(
-            top = contentPadding.calculateTopPadding() + 12.dp,
-            bottom = contentPadding.calculateBottomPadding() + 24.dp
-        )
+        pinned = { HyperGoStatusBarLivePreview(config = config) }
     ) {
-        item {
-            HyperGoStatusBarLivePreview(config = config)
-            Spacer(Modifier.height(6.dp))
-        }
-
         item {
             HyperGoSectionTitle(stringResource(R.string.row_adjustments))
             HyperGoCard {

@@ -27,7 +27,6 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
 import com.eggfine.hypergo.ui.designsystem.HyperGoDropdownItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
-import com.eggfine.hypergo.ui.designsystem.LocalUiStyle
 
 @Composable
 fun SettingsScreen(
@@ -51,8 +50,6 @@ fun SettingsScreen(
     var showResetAllConfirm by remember { mutableStateOf(false) }
     val fw = state.framework
 
-    val isNative = LocalUiStyle.current == UiStyle.NATIVE
-
     LazyColumn(
         state = listState,
         modifier = modifier,
@@ -61,16 +58,6 @@ fun SettingsScreen(
             bottom = contentPadding.calculateBottomPadding() + 24.dp
         )
     ) {
-        if (isNative && !state.feedbackMessage.isNullOrBlank()) {
-            item(key = "settings_feedback") {
-                HyperGoCard {
-                    HyperGoActionItem(
-                        title = state.feedbackMessage
-                    )
-                }
-            }
-        }
-
         item(key = "settings_appearance") {
             val context = LocalContext.current
             var language by remember { mutableStateOf(AppLanguage.current(context)) }

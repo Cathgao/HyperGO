@@ -371,6 +371,23 @@ object StatusBarCatalog {
         "location"
     )
 
+    /** Icons that can move to the left side, in the order the page lists them. */
+    val leftContainerSlotLabels: List<Pair<String, Int>> = listOf(
+        "alarm_clock" to R.string.alarm,
+        "zen" to R.string.do_not_disturb,
+        "volume" to R.string.silent_vibrate,
+        "location" to R.string.location,
+        "bluetooth" to R.string.bluetooth,
+        "bluetooth_handsfree_battery" to R.string.bluetooth_battery,
+        "headset" to R.string.wired_headset,
+        "wireless_headset" to R.string.wireless_headset,
+        "nfc" to R.string.nfc,
+        "vpn" to R.string.vpn,
+        "hotspot" to R.string.hotspot,
+        "airplane" to R.string.airplane_mode,
+        "network_speed" to R.string.network_speed
+    )
+
     val compoundSlotLabels: Map<String, Int> = mapOf(
         "zen" to R.string.do_not_disturb,
         "volume" to R.string.silent_vibrate,

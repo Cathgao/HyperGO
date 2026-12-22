@@ -3,7 +3,6 @@ package com.eggfine.hypergo.ui.screens.modules
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -13,9 +12,11 @@ import com.eggfine.hypergo.hook.core.CommAndModemConfig
 import com.eggfine.hypergo.hook.core.ConnectAndAudioConfig
 import com.eggfine.hypergo.hook.core.NotifAndControlCenterConfig
 import com.eggfine.hypergo.hook.core.ShareSearchNfcConfig
+import com.eggfine.hypergo.ui.designsystem.HyperGoAppPickerItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoCard
 import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
 import com.eggfine.hypergo.ui.designsystem.HyperGoDropdownItem
+import com.eggfine.hypergo.ui.designsystem.HyperGoPageList
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoTextInputItem
@@ -36,13 +37,7 @@ fun NotifAndControlCenterPage(
         else -> 0
     }
 
-    LazyColumn(
-        modifier = modifier,
-        contentPadding = PaddingValues(
-            top = contentPadding.calculateTopPadding() + 6.dp,
-            bottom = contentPadding.calculateBottomPadding() + 24.dp
-        )
-    ) {
+    HyperGoPageList(contentPadding, modifier) {
         item {
             HyperGoSectionTitle(stringResource(R.string.section_notification_shade))
             HyperGoCard {
@@ -135,13 +130,7 @@ fun BluetoothAndAudioPage(
     modifier: Modifier = Modifier,
     onUpdate: ((ConnectAndAudioConfig) -> ConnectAndAudioConfig) -> Unit
 ) {
-    LazyColumn(
-        modifier = modifier,
-        contentPadding = PaddingValues(
-            top = contentPadding.calculateTopPadding() + 6.dp,
-            bottom = contentPadding.calculateBottomPadding() + 24.dp
-        )
-    ) {
+    HyperGoPageList(contentPadding, modifier) {
         item {
             HyperGoSectionTitle(stringResource(R.string.bluetooth_hyperisland_and_third_party_earbuds))
             HyperGoCard {
@@ -190,13 +179,7 @@ fun CarWithConnectPage(
     modifier: Modifier = Modifier,
     onUpdate: ((ConnectAndAudioConfig) -> ConnectAndAudioConfig) -> Unit
 ) {
-    LazyColumn(
-        modifier = modifier,
-        contentPadding = PaddingValues(
-            top = contentPadding.calculateTopPadding() + 6.dp,
-            bottom = contentPadding.calculateBottomPadding() + 24.dp
-        )
-    ) {
+    HyperGoPageList(contentPadding, modifier) {
         item {
             HyperGoSectionTitle(stringResource(R.string.carwith_4_0))
             HyperGoCard {
@@ -232,13 +215,7 @@ fun HyperConnectPage(
     modifier: Modifier = Modifier,
     onUpdate: ((ConnectAndAudioConfig) -> ConnectAndAudioConfig) -> Unit
 ) {
-    LazyColumn(
-        modifier = modifier,
-        contentPadding = PaddingValues(
-            top = contentPadding.calculateTopPadding() + 6.dp,
-            bottom = contentPadding.calculateBottomPadding() + 24.dp
-        )
-    ) {
+    HyperGoPageList(contentPadding, modifier) {
         item {
             HyperGoSectionTitle(stringResource(R.string.apple_ecosystem_and_screen_handoff))
             HyperGoCard {
@@ -287,13 +264,7 @@ fun ModemAndNetworkPage(
     modifier: Modifier = Modifier,
     onUpdate: ((CommAndModemConfig) -> CommAndModemConfig) -> Unit
 ) {
-    LazyColumn(
-        modifier = modifier,
-        contentPadding = PaddingValues(
-            top = contentPadding.calculateTopPadding() + 6.dp,
-            bottom = contentPadding.calculateBottomPadding() + 24.dp
-        )
-    ) {
+    HyperGoPageList(contentPadding, modifier) {
         item {
             HyperGoSectionTitle(stringResource(R.string.v5g_bands_and_dual_sim))
             HyperGoCard {
@@ -329,13 +300,7 @@ fun ShareAndSearchPage(
     modifier: Modifier = Modifier,
     onUpdate: ((ShareSearchNfcConfig) -> ShareSearchNfcConfig) -> Unit
 ) {
-    LazyColumn(
-        modifier = modifier,
-        contentPadding = PaddingValues(
-            top = contentPadding.calculateTopPadding() + 6.dp,
-            bottom = contentPadding.calculateBottomPadding() + 24.dp
-        )
-    ) {
+    HyperGoPageList(contentPadding, modifier) {
         item {
             HyperGoSectionTitle(stringResource(R.string.section_share_sheet))
             HyperGoCard {
@@ -353,18 +318,20 @@ fun ShareAndSearchPage(
                     onCheckedChange = { v -> onUpdate { it.copy(shareUseAospStyle = v) } }
                 )
                 HyperGoDivider()
-                HyperGoTextInputItem(
+                HyperGoAppPickerItem(
                     title = stringResource(R.string.packages_pinned_in_share_sheet),
+                    summary = stringResource(R.string.packages_pinned_in_share_sheet_hint),
                     value = config.sharePinnedPackages,
-                    placeholder = stringResource(R.string.packages_pinned_in_share_sheet_hint),
-                    onValueConfirm = { v -> onUpdate { it.copy(sharePinnedPackages = v.trim()) } }
+                    multiple = true,
+                    onValueConfirm = { v -> onUpdate { it.copy(sharePinnedPackages = v) } }
                 )
                 HyperGoDivider()
-                HyperGoTextInputItem(
+                HyperGoAppPickerItem(
                     title = stringResource(R.string.packages_hidden_from_share_sheet),
+                    summary = stringResource(R.string.packages_hidden_from_share_sheet_hint),
                     value = config.shareHiddenPackages,
-                    placeholder = stringResource(R.string.packages_hidden_from_share_sheet_hint),
-                    onValueConfirm = { v -> onUpdate { it.copy(shareHiddenPackages = v.trim()) } }
+                    multiple = true,
+                    onValueConfirm = { v -> onUpdate { it.copy(shareHiddenPackages = v) } }
                 )
             }
             Spacer(Modifier.height(6.dp))
@@ -405,13 +372,7 @@ fun NfcAndRoamingPage(
     modifier: Modifier = Modifier,
     onUpdate: ((ShareSearchNfcConfig) -> ShareSearchNfcConfig) -> Unit
 ) {
-    LazyColumn(
-        modifier = modifier,
-        contentPadding = PaddingValues(
-            top = contentPadding.calculateTopPadding() + 6.dp,
-            bottom = contentPadding.calculateBottomPadding() + 24.dp
-        )
-    ) {
+    HyperGoPageList(contentPadding, modifier) {
         item {
             HyperGoSectionTitle(stringResource(R.string.nfc_and_xiaomi_smart_card))
             HyperGoCard {
