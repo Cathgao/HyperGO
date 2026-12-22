@@ -1942,7 +1942,9 @@ private fun ScaledSlotBox(
     content: @Composable () -> Unit
 ) {
     Layout(content = content) { measurables, constraints ->
-        val placeable = measurables.first().measure(
+        // The content may emit nothing, e.g. network speed hidden by "hide when slow": take no space.
+        val measurable = measurables.firstOrNull() ?: return@Layout layout(0, 0) {}
+        val placeable = measurable.measure(
             Constraints(
                 minWidth = 0,
                 maxWidth = Constraints.Infinity,
