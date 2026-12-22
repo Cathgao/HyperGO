@@ -1,0 +1,206 @@
+name: 问题反馈
+description: 功能不生效、闪退、系统界面异常等问题
+title: "[Bug] "
+labels: ["bug", "待确认"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！请**一个 issue 只写一个问题**，多个问题请分开提交，方便逐个跟进和关闭。
+        功能建议请改用「功能建议」模板。信息不全、无法复现的 issue 可能会被直接关闭。
+
+  - type: checkboxes
+    id: precheck
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 我已在 [Issues](https://github.com/EggFine/HyperGO/issues?q=is%3Aissue) 中搜索过，没有重复的反馈
+          required: true
+        - label: 我使用的是 [Releases](https://github.com/EggFine/HyperGO/releases) 中的最新版本
+          required: true
+        - label: 这个 issue 只描述一个问题
+          required: true
+
+  - type: input
+    id: hypergo_version
+    attributes:
+      label: HyperGO 版本
+      description: 在 HyperGO「关于」页查看
+      placeholder: 例如 Canary 1.1.0 (3)
+    validations:
+      required: true
+
+  - type: input
+    id: device
+    attributes:
+      label: 机型
+      placeholder: 例如 Xiaomi 17 Pro
+    validations:
+      required: true
+
+  - type: input
+    id: os_version
+    attributes:
+      label: HyperOS 版本
+      description: 系统设置 → 我的设备 → 小米澎湃 OS 版本
+      placeholder: 例如 OS4.0.6.0.XBLCNXM
+    validations:
+      required: true
+
+  - type: input
+    id: framework
+    attributes:
+      label: LSPosed 框架与版本
+      description: 例如 LSPosed、Vector 等，以及框架管理器里显示的版本号
+      placeholder: 例如 LSPosed 1.x (API 102)
+    validations:
+      required: true
+
+  - type: input
+    id: feature
+    attributes:
+      label: 出问题的功能
+      description: 写出 HyperGO 里的页面和选项名称
+      placeholder: 例如 状态栏与超级岛 → 实时网速 → 网速过慢时隐藏
+    validations:
+      required: true
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 问题类型
+      options:
+        - 功能不生效
+        - HyperGO 应用闪退
+        - 系统界面 / 其他应用闪退或卡住
+        - 显示异常（错位、拉伸、重叠等）
+        - 开启后影响了其他系统功能
+        - 其他
+    validations:
+      required: true
+
+  - type: dropdown
+    id: preview_vs_device
+    attributes:
+      label: 设置页里的「状态栏实时预览」显示正常吗？
+      description: 只有状态栏相关功能需要回答
+      options:
+        - 不涉及状态栏
+        - 预览正常，实际状态栏不正常
+        - 预览和实际状态栏都不正常
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 从打开 HyperGO 开始，一步一步写清楚。是否重启过相关应用或手机也请写上
+      placeholder: |
+        1. 打开 HyperGO → 状态栏与超级岛 → 实时网速
+        2. 开启「网速过慢时隐藏」
+        3. 重启手机
+        4. 再次进入状态栏相关设置页，HyperGO 闪退
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected_actual
+    attributes:
+      label: 预期效果与实际效果
+      placeholder: |
+        预期：……
+        实际：……
+    validations:
+      required: true
+
+  - type: dropdown
+    id: reproducibility
+    attributes:
+      label: 出现频率
+      options:
+        - 每次都出现
+        - 偶尔出现
+        - 只出现过一次
+    validations:
+      required: true
+
+  - type: markdown
+    attributes:
+      value: |
+        ### 对照测试
+        下面三项请**实际测试后**再选，每次改动后都要重启对应应用或重启手机。没有对照测试的反馈无法排查。
+
+  - type: dropdown
+    id: feature_off
+    attributes:
+      label: 只关掉这个功能后，问题还在吗？
+      options:
+        - 问题消失了
+        - 问题仍然存在
+    validations:
+      required: true
+
+  - type: dropdown
+    id: hypergo_off
+    attributes:
+      label: 在 LSPosed 里停用 HyperGO 并重启后，问题还在吗？
+      description: 如果停用 HyperGO 后问题仍然存在，说明不是 HyperGO 造成的，请向系统或其他模块反馈
+      options:
+        - 问题消失了
+        - 问题仍然存在
+    validations:
+      required: true
+
+  - type: dropdown
+    id: isolated
+    attributes:
+      label: 只启用 HyperGO、停用其他模块后，问题还在吗？
+      description: 尤其是 HyperCeiler 等同样修改 HyperOS 的模块
+      options:
+        - 问题仍然存在
+        - 问题消失了（和其他模块冲突）
+        - 没有安装其他模块
+    validations:
+      required: true
+
+  - type: textarea
+    id: diagnostic
+    attributes:
+      label: 诊断报告
+      description: |
+        HyperGO → 设置 → 安全模式与日志诊断工具 → **复制完整诊断报告**，粘贴到这里。
+        报告包含设备与系统版本、作用域和最近的 HyperGO 日志。建议先在「设置」里打开「调试日志」，复现一次问题后再复制。
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: LSPosed 日志 / logcat（闪退或系统界面异常时必填）
+      description: 在 LSPosed 管理器 → 日志 中导出，或用 `adb logcat` 抓取复现时的日志，以附件形式上传更好
+      render: text
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: 截图或录屏
+      description: 显示异常请附截图；如果问题跟设置有关，最好同时截一张对应设置页
+      placeholder: 可以直接把图片或视频拖到这里
+
+  - type: textarea
+    id: config_backup
+    attributes:
+      label: 配置备份
+      description: |
+        HyperGO → 设置 → 导出配置备份（JSON），把文件拖到这里上传。上传不了的话，把扩展名改成 .txt 再传。
+        有了它才能按你的设置原样复现。
+      placeholder: 把 HyperGO_backup_xxx.json 拖到这里
+    validations:
+      required: true
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: 补充说明

@@ -1,0 +1,67 @@
+name: 功能建议
+description: 新功能、新选项或对现有功能的改进
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请**一个 issue 只提一个建议**，方便单独讨论和跟进。
+        HyperGO 专为 HyperOS 4 适配，针对其他系统版本的建议可能无法实现。
+
+  - type: checkboxes
+    id: precheck
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 我已在 [Issues](https://github.com/EggFine/HyperGO/issues?q=is%3Aissue) 中搜索过，没有重复的建议
+          required: true
+        - label: 这个 issue 只描述一个建议
+          required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: 所属分类
+      options:
+        - 状态栏与超级岛
+        - 系统界面（通知、控制中心、桌面、手势）
+        - 互联与 AI
+        - 系统应用
+        - 系统框架
+        - HyperGO 应用本身
+        - 其他
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: 想解决什么问题
+      description: 说说现在遇到的不便，以及什么场景下会用到
+      placeholder: 例如：天冷出门前想快速看一眼温度，但每次都要打开天气应用
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: 希望的效果
+      description: 尽量具体：显示在哪里、显示什么、有哪些可调的选项
+      placeholder: 例如：状态栏显示当前温度和明日温度范围，如「17° 明10-18°」，今日和明日可分别开关
+    validations:
+      required: true
+
+  - type: textarea
+    id: reference
+    attributes:
+      label: 参考
+      description: 其他模块、系统或应用里类似的效果，可附截图
+      placeholder: 可以直接把图片拖到这里
+
+  - type: input
+    id: os_version
+    attributes:
+      label: HyperOS 版本
+      description: 部分系统应用的功能和版本有关
+      placeholder: 例如 OS4.0.6.0.XBLCNXM
