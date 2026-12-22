@@ -68,6 +68,7 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoDialogTextField
 import com.eggfine.hypergo.ui.designsystem.HyperGoColorItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
 import com.eggfine.hypergo.ui.designsystem.HyperGoDropdownItem
+import com.eggfine.hypergo.ui.designsystem.HyperGoMiuixIcons
 import com.eggfine.hypergo.ui.designsystem.HyperGoModalDialog
 import com.eggfine.hypergo.ui.designsystem.HyperGoPageList
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
@@ -85,9 +86,6 @@ import top.yukonga.miuix.kmp.basic.Icon as MiuixIcon
 import top.yukonga.miuix.kmp.basic.IconButton as MiuixIconButton
 import top.yukonga.miuix.kmp.basic.Text as MiuixText
 import top.yukonga.miuix.kmp.basic.TextButton as MiuixTextButton
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Close
-import top.yukonga.miuix.kmp.icon.extended.Refresh
 import top.yukonga.miuix.kmp.overlay.OverlayBottomSheet
 import top.yukonga.miuix.kmp.preference.SwitchPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -666,10 +664,10 @@ private fun WifiStaticIpSheet(
                         minWidth = 32.dp
                     ) {
                         MiuixIcon(
-                            imageVector = MiuixIcons.Close,
+                            imageVector = HyperGoMiuixIcons.Close,
                             contentDescription = stringResource(R.string.close),
                             tint = MiuixTheme.colorScheme.onSurfaceVariantActions,
-                            modifier = Modifier.size(16.dp)
+                            modifier = Modifier.size(20.dp)
                         )
                     }
                 },
@@ -734,7 +732,7 @@ private fun WifiStaticIpSheet(
                                 minWidth = 28.dp
                             ) {
                                 MiuixIcon(
-                                    imageVector = MiuixIcons.Refresh,
+                                    imageVector = HyperGoMiuixIcons.Refresh,
                                     contentDescription = stringResource(R.string.refresh_network_status),
                                     tint = MiuixTheme.colorScheme.onSurfaceVariantActions,
                                     modifier = Modifier.size(15.dp)

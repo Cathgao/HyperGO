@@ -50,6 +50,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -89,10 +90,6 @@ import top.yukonga.miuix.kmp.basic.Icon as MiuixIcon
 import top.yukonga.miuix.kmp.basic.IconButton as MiuixIconButton
 import top.yukonga.miuix.kmp.basic.Text as MiuixText
 import top.yukonga.miuix.kmp.basic.TextButton as MiuixTextButton
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.ExpandLess
-import top.yukonga.miuix.kmp.icon.extended.ExpandMore
-import top.yukonga.miuix.kmp.icon.extended.Sort
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.PressFeedbackType
 import java.text.SimpleDateFormat
@@ -1032,14 +1029,14 @@ fun HyperGoDraggableReorderList(
                                 contentAlignment = Alignment.Center
                             ) {
                                 MiuixIcon(
-                                    imageVector = MiuixIcons.Sort,
+                                    imageVector = HyperGoMiuixIcons.Sort,
                                     contentDescription = stringResource(R.string.hold_and_drag_reorder),
                                     tint = if (isDraggingThis) {
                                         MiuixTheme.colorScheme.primary
                                     } else {
                                         MiuixTheme.colorScheme.onSurfaceVariantActions
                                     },
-                                    modifier = Modifier.size(18.dp)
+                                    modifier = Modifier.size(20.dp)
                                 )
                             }
 
@@ -1074,14 +1071,14 @@ fun HyperGoDraggableReorderList(
                                 minWidth = 34.dp
                             ) {
                                 MiuixIcon(
-                                    imageVector = MiuixIcons.ExpandLess,
+                                    imageVector = HyperGoMiuixIcons.MoveUp,
                                     contentDescription = stringResource(R.string.move_up),
                                     tint = if (index > 0) {
                                         MiuixTheme.colorScheme.onSurface
                                     } else {
                                         MiuixTheme.colorScheme.disabledOnSurface
                                     },
-                                    modifier = Modifier.size(18.dp)
+                                    modifier = Modifier.size(18.dp).rotate(HyperGoMiuixIcons.MOVE_ROTATION)
                                 )
                             }
 
@@ -1097,14 +1094,14 @@ fun HyperGoDraggableReorderList(
                                 minWidth = 34.dp
                             ) {
                                 MiuixIcon(
-                                    imageVector = MiuixIcons.ExpandMore,
+                                    imageVector = HyperGoMiuixIcons.MoveDown,
                                     contentDescription = stringResource(R.string.move_down),
                                     tint = if (index < items.lastIndex) {
                                         MiuixTheme.colorScheme.onSurface
                                     } else {
                                         MiuixTheme.colorScheme.disabledOnSurface
                                     },
-                                    modifier = Modifier.size(18.dp)
+                                    modifier = Modifier.size(18.dp).rotate(HyperGoMiuixIcons.MOVE_ROTATION)
                                 )
                             }
                         }

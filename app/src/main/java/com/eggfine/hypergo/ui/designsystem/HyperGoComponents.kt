@@ -88,6 +88,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -152,16 +153,6 @@ import top.yukonga.miuix.kmp.basic.TextField as MiuixTextField
 import top.yukonga.miuix.kmp.basic.TopAppBar as MiuixTopAppBar
 import top.yukonga.miuix.kmp.basic.VerticalDivider as MiuixVerticalDivider
 import top.yukonga.miuix.kmp.basic.rememberTopAppBarState
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Back
-import top.yukonga.miuix.kmp.icon.extended.ExpandLess
-import top.yukonga.miuix.kmp.icon.extended.ExpandMore
-import top.yukonga.miuix.kmp.icon.extended.GridView
-import top.yukonga.miuix.kmp.icon.extended.Info
-import top.yukonga.miuix.kmp.icon.extended.Refresh
-import top.yukonga.miuix.kmp.icon.extended.Reset
-import top.yukonga.miuix.kmp.icon.extended.Settings
-import top.yukonga.miuix.kmp.icon.extended.Tune
 import top.yukonga.miuix.kmp.menu.OverlayIconDropdownMenu
 import top.yukonga.miuix.kmp.overlay.OverlayDialog
 import top.yukonga.miuix.kmp.preference.ArrowPreference
@@ -280,9 +271,9 @@ internal fun Modifier.hyperGoSearchHighlight(highlighted: Boolean): Modifier {
 }
 
 private fun miuixTabIcon(tab: HyperGoTab): ImageVector = when (tab) {
-    HyperGoTab.MODULES -> MiuixIcons.GridView
-    HyperGoTab.SETTINGS -> MiuixIcons.Settings
-    HyperGoTab.ABOUT -> MiuixIcons.Info
+    HyperGoTab.MODULES -> HyperGoMiuixIcons.GridView
+    HyperGoTab.SETTINGS -> HyperGoMiuixIcons.Settings
+    HyperGoTab.ABOUT -> HyperGoMiuixIcons.Info
 }
 
 private fun m3TabIcon(tab: HyperGoTab, selected: Boolean): ImageVector = when (tab) {
@@ -440,7 +431,7 @@ private fun MiuixTopBarRestartMenu(
         modifier = Modifier.padding(end = 12.dp)
     ) {
         MiuixIcon(
-            imageVector = MiuixIcons.Refresh,
+            imageVector = HyperGoMiuixIcons.Refresh,
             contentDescription = stringResource(R.string.quick_restart),
             tint = MiuixTheme.colorScheme.onSurface
         )
@@ -530,7 +521,7 @@ fun HyperGoScaffold(
                                         modifier = Modifier.padding(end = if (hasRestartAction) 4.dp else 12.dp)
                                     ) {
                                         MiuixIcon(
-                                            imageVector = MiuixIcons.Tune,
+                                            imageVector = HyperGoMiuixIcons.Tune,
                                             contentDescription = stringResource(R.string.presets),
                                             tint = MiuixTheme.colorScheme.onSurface
                                         )
@@ -547,7 +538,7 @@ fun HyperGoScaffold(
                                         modifier = Modifier.padding(end = 12.dp)
                                     ) {
                                         MiuixIcon(
-                                            imageVector = MiuixIcons.Refresh,
+                                            imageVector = HyperGoMiuixIcons.Refresh,
                                             contentDescription = stringResource(R.string.quick_restart),
                                             tint = MiuixTheme.colorScheme.onSurface
                                         )
@@ -684,7 +675,7 @@ fun HyperGoSubPageScaffold(
                                 modifier = Modifier.padding(start = 16.dp)
                             ) {
                                 MiuixIcon(
-                                    imageVector = MiuixIcons.Back,
+                                    imageVector = HyperGoMiuixIcons.Back,
                                     contentDescription = stringResource(R.string.back),
                                     tint = MiuixTheme.colorScheme.onSurface,
                                     // Unlike the Material icon, this one does not mirror itself.
@@ -702,7 +693,7 @@ fun HyperGoSubPageScaffold(
                                     modifier = Modifier.padding(end = if (hasRestartAction) 4.dp else 12.dp)
                                 ) {
                                     MiuixIcon(
-                                        imageVector = MiuixIcons.Reset,
+                                        imageVector = HyperGoMiuixIcons.Reset,
                                         contentDescription = stringResource(R.string.reset_page),
                                         tint = MiuixTheme.colorScheme.onSurface
                                     )
@@ -719,7 +710,7 @@ fun HyperGoSubPageScaffold(
                                     modifier = Modifier.padding(end = 12.dp)
                                 ) {
                                     MiuixIcon(
-                                        imageVector = MiuixIcons.Refresh,
+                                        imageVector = HyperGoMiuixIcons.Refresh,
                                         contentDescription = stringResource(R.string.quick_restart),
                                         tint = MiuixTheme.colorScheme.onSurface
                                     )
@@ -1091,7 +1082,7 @@ fun HyperGoCard(
 }
 
 /**
- * In Miuix 0.9.4, preference items inside a Card never draw horizontal divider lines.
+ * In Miuix, preference items inside a Card never draw horizontal divider lines.
  */
 @Composable
 @Suppress("UNUSED_PARAMETER")
@@ -1860,7 +1851,7 @@ fun HyperGoSliderItem(
                 endActions = if (resetTarget != null && canReset && enabled) {
                     {
                         MiuixIcon(
-                            imageVector = MiuixIcons.Reset,
+                            imageVector = HyperGoMiuixIcons.Reset,
                             contentDescription = stringResource(R.string.restore_defaults),
                             tint = MiuixTheme.colorScheme.primary,
                             modifier = Modifier
@@ -2109,13 +2100,14 @@ fun HyperGoReorderRow(
                         enabled = index > 0
                     ) {
                         MiuixIcon(
-                            imageVector = MiuixIcons.ExpandLess,
+                            imageVector = HyperGoMiuixIcons.MoveUp,
                             contentDescription = stringResource(R.string.move_up),
                             tint = if (index > 0) {
                                 MiuixTheme.colorScheme.onSurface
                             } else {
                                 MiuixTheme.colorScheme.disabledOnSurface
-                            }
+                            },
+                            modifier = Modifier.rotate(HyperGoMiuixIcons.MOVE_ROTATION)
                         )
                     }
                     MiuixIconButton(
@@ -2123,13 +2115,14 @@ fun HyperGoReorderRow(
                         enabled = index < total - 1
                     ) {
                         MiuixIcon(
-                            imageVector = MiuixIcons.ExpandMore,
+                            imageVector = HyperGoMiuixIcons.MoveDown,
                             contentDescription = stringResource(R.string.move_down),
                             tint = if (index < total - 1) {
                                 MiuixTheme.colorScheme.onSurface
                             } else {
                                 MiuixTheme.colorScheme.disabledOnSurface
-                            }
+                            },
+                            modifier = Modifier.rotate(HyperGoMiuixIcons.MOVE_ROTATION)
                         )
                     }
                 }

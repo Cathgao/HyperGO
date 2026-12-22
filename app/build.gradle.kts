@@ -174,5 +174,5 @@ dependencies {
     // Miuix (HyperOS-style Compose UI)
     implementation(libs.miuix.ui)
     implementation(libs.miuix.preference)
-    implementation(libs.miuix.icons)
+    implementation(libs.miuix.icons.symbol)
 }

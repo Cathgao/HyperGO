@@ -19,8 +19,6 @@ import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.UiStyle
 import top.yukonga.miuix.kmp.basic.Icon as MiuixIcon
 import top.yukonga.miuix.kmp.basic.IconButton as MiuixIconButton
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Close
 import top.yukonga.miuix.kmp.overlay.OverlayBottomSheet
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -48,10 +46,10 @@ fun HyperGoBottomSheet(
                         minWidth = 32.dp
                     ) {
                         MiuixIcon(
-                            imageVector = MiuixIcons.Close,
+                            imageVector = HyperGoMiuixIcons.Close,
                             contentDescription = stringResource(R.string.close),
                             tint = MiuixTheme.colorScheme.onSurfaceVariantActions,
-                            modifier = Modifier.size(16.dp)
+                            modifier = Modifier.size(20.dp)
                         )
                     }
                 },
