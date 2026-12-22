@@ -1,0 +1,815 @@
+package com.eggfine.hypergo.ui.catalog
+
+import android.content.res.Resources
+import com.eggfine.hypergo.R
+import com.eggfine.hypergo.data.RestartScope
+import com.eggfine.hypergo.hook.core.BatteryVisualStyle
+import com.eggfine.hypergo.hook.core.ConnectAndAudioConfig
+import com.eggfine.hypergo.hook.core.MobileTypeFontStyle
+import com.eggfine.hypergo.hook.core.NetworkSpeedStyle
+import com.eggfine.hypergo.hook.core.SignalIconStyle
+import com.eggfine.hypergo.hook.core.StatusBarCatalog
+import com.eggfine.hypergo.hook.core.StatusBarConfig
+import com.eggfine.hypergo.hook.core.StatusBarTapAction
+import com.eggfine.hypergo.hook.core.SystemModuleCatalog
+import com.eggfine.hypergo.hook.core.SystemModulesConfig
+import com.eggfine.hypergo.hook.core.WifiIconStyle
+import com.eggfine.hypergo.ui.HyperGoSubPage
+import java.util.Locale
+import kotlin.math.abs
+import kotlin.math.roundToInt
+
+/** Changed settings that wait for the same restart. */
+data class PendingChanges(val scope: RestartScope, val entries: List<SettingEntry>)
+
+/**
+ * Every setting that has a row on a feature page.
+ *
+ * The pending restarts, the counts on the home page, the list of changed settings, "restore
+ * defaults" on a page and the hints for hidden search results are all derived from this list, so
+ * a new row on a page needs an entry here.
+ */
+object SettingCatalog {
+
+    val entries: List<SettingEntry> = buildList {
+        statusBarEntries()
+        launcherAndNotificationEntries()
+        aiAndConnectivityEntries()
+        appEntries()
+        privacyEntries()
+        frameworkEntries()
+        engineeringEntries()
+    }
+
+    private val byPage: Map<HyperGoSubPage, List<SettingEntry>> =
+        HyperGoSubPage.entries.associateWith { page -> entries.filter { it.isOnPage(page) } }
+
+    fun onPage(page: HyperGoSubPage): List<SettingEntry> = byPage.getValue(page)
+
+    fun find(page: HyperGoSubPage, title: String, resources: Resources): SettingEntry? =
+        onPage(page).firstOrNull { it.title(resources) == title }
+
+    fun modified(config: ConfigSnapshot): List<SettingEntry> = entries.filter { it.isModified(config) }
+
+    fun activeCounts(config: ConfigSnapshot): Map<HyperGoSubPage, Int> =
+        byPage.mapValues { (page, items) -> items.count { it.isActiveOn(page, config) } }
+
+    fun resetPage(page: HyperGoSubPage, config: ConfigSnapshot): ConfigSnapshot {
+        val reset = onPage(page).fold(config) { acc, entry -> entry.restoredToDefault(acc) }
+        // Two values that belong to these pages have no row of their own.
+        val defaults = SettingEntry.DEFAULTS.statusBar
+        return when (page) {
+            HyperGoSubPage.STACKED_SIGNAL -> reset.copy(
+                statusBar = reset.statusBar.copy(stackedSignalCondensedFont = defaults.stackedSignalCondensedFont)
+            )
+            HyperGoSubPage.LEFT_COMPOUND -> reset.copy(
+                statusBar = reset.statusBar.copy(leftContainerBlockSlots = defaults.leftContainerBlockSlots)
+            )
+            else -> reset
+        }
+    }
+
+    /**
+     * Settings in [current] that the running apps have not picked up yet.
+     *
+     * @param running the values the host processes were started with
+     * @param systemUiHooked whether System UI was started while HyperGO was switched on; its status
+     *   bar hooks follow every change live once they are installed
+     */
+    fun pending(
+        running: SystemModulesConfig,
+        systemUiHooked: Boolean,
+        current: ConfigSnapshot
+    ): List<PendingChanges> {
+        val before = ConfigSnapshot(StatusBarConfig(), running)
+        val grouped = LinkedHashMap<RestartScope, MutableList<SettingEntry>>()
+        for (entry in entries) {
+            val scope = when {
+                entry.isStatusBar -> if (!systemUiHooked && entry.isModified(current)) RestartScope.SYSTEM_UI else null
+                entry.scope != null && entry.differs(before, current) -> entry.scope
+                else -> null
+            } ?: continue
+            grouped.getOrPut(scope) { mutableListOf() } += entry
+        }
+        return grouped.entries.sortedBy { it.key.ordinal }.map { PendingChanges(it.key, it.value) }
+    }
+
+    /** [running] after the hosts of [scopes] were restarted with [current]. */
+    fun afterRestart(
+        running: SystemModulesConfig,
+        current: SystemModulesConfig,
+        scopes: Set<RestartScope>
+    ): SystemModulesConfig {
+        val from = ConfigSnapshot(system = current)
+        return entries.filter { it.scope in scopes }
+            .fold(ConfigSnapshot(system = running)) { acc, entry -> entry.copyInto(acc, from) }
+            .system
+    }
+}
+
+private val STATUS_BAR_PAGES = HyperGoSubPage.entries.filter {
+    it.ordinal <= HyperGoSubPage.ISLAND_GESTURE.ordinal
+}.toSet()
+
+private val SettingEntry.isStatusBar: Boolean get() = page in STATUS_BAR_PAGES
+
+private fun MutableList<SettingEntry>.statusBar(
+    page: HyperGoSubPage,
+    block: SettingSection<StatusBarConfig>.() -> Unit
+) = SettingSection(
+    page = page,
+    scope = null,
+    read = { it.statusBar },
+    write = { snapshot, value -> snapshot.copy(statusBar = value) },
+    out = this
+).block()
+
+private fun <C> MutableList<SettingEntry>.system(
+    page: HyperGoSubPage,
+    scope: RestartScope?,
+    read: SystemModulesConfig.() -> C,
+    write: SystemModulesConfig.(C) -> SystemModulesConfig,
+    block: SettingSection<C>.() -> Unit
+) = SettingSection(
+    page = page,
+    scope = scope,
+    read = { it.system.read() },
+    write = { snapshot, value -> snapshot.copy(system = snapshot.system.write(value)) },
+    out = this
+).block()
+
+// Value labels, matching what the sliders on the pages show.
+
+private fun half(value: Float): Float = (value * 2f).roundToInt() / 2f
+
+private fun percent(value: Float): String = "${(value * 100f).roundToInt()}%"
+
+private fun times(value: Float): String = "%.2fx".format(Locale.ROOT, value)
+
+private fun Resources.spOrDefault(value: Float, min: Float): String =
+    if (value < min) getString(R.string.default_value) else "%.1f sp".format(Locale.ROOT, half(value))
+
+private fun halfDp(value: Float): String = "%.1f dp".format(Locale.ROOT, half(value))
+
+private fun Resources.dpOrDefault(value: Int): String =
+    if (value < 0) getString(R.string.default_value) else "$value dp"
+
+private fun Resources.weightOrDefault(value: Int): String =
+    if (value < 100) getString(R.string.default_value) else "$value"
+
+private fun MutableList<SettingEntry>.statusBarEntries() {
+    statusBar(HyperGoSubPage.STATUSBAR_ROW) {
+        entry(R.string.row_size, { rowScale }, { copy(rowScale = it) }) { percent(it) }
+        entry(R.string.row_vertical_position, { rowOffsetYDp }, { copy(rowOffsetYDp = it) }) {
+            val amount = abs(it).let { dp -> if (dp % 1f == 0f) dp.toInt().toString() else dp.toString() }
+            when {
+                it > 0f -> getString(R.string.down_dp, amount)
+                it < 0f -> getString(R.string.up_dp, amount)
+                else -> getString(R.string.value_default_0dp)
+            }
+        }
+    }
+
+    statusBar(HyperGoSubPage.CLOCK_FONT) {
+        switch(R.string.custom_status_bar_clock, { clockEnabled }, { copy(clockEnabled = it) })
+        within(R.string.custom_status_bar_clock, { clockEnabled }) {
+            switch(R.string.advanced_mode, { clockGeekMode }, { copy(clockGeekMode = it) })
+            within(R.string.advanced_mode, { !clockGeekMode }) {
+                switch(R.string.show_seconds, { clockShowSeconds }, { copy(clockShowSeconds = it) })
+                switch(R.string.leading_zero_hours, { clockLeadingZero }, { copy(clockLeadingZero = it) })
+                switch(R.string.show_am_pm, { clockShowAmPm }, { copy(clockShowAmPm = it) })
+            }
+            switch(R.string.fixed_width_prevent_jitter, { clockFixedWidth }, { copy(clockFixedWidth = it) })
+            switch(R.string.disable_transition_animation, { clockDisableAnim }, { copy(clockDisableAnim = it) })
+            switch(R.string.fix_light_dark_color_issues, { clockFixColor }, { copy(clockFixColor = it) })
+            switch(R.string.hide_tablet_date_clock, { clockHidePadDate }, { copy(clockHidePadDate = it) })
+            within(R.string.advanced_mode, { clockGeekMode }) {
+                text(R.string.status_bar_time, { clockPatternStatusBar }, { copy(clockPatternStatusBar = it) })
+                text(R.string.large_notification_shade_clock, { clockPatternBig }, { copy(clockPatternBig = it) })
+                text(R.string.date_format, { clockPatternDate }, { copy(clockPatternDate = it) })
+                text(R.string.landscape_time, { clockPatternLandscape }, { copy(clockPatternLandscape = it) })
+                text(R.string.control_center_date, { clockPatternCcDate }, { copy(clockPatternCcDate = it) })
+            }
+            entry(R.string.font_size, { clockCustomSizeSp }, { copy(clockCustomSizeSp = it) }) { spOrDefault(it, 1f) }
+            entry(R.string.left_padding, { clockPaddingStartDp }, { copy(clockPaddingStartDp = it) }) { dpOrDefault(it) }
+            entry(R.string.right_padding, { clockPaddingEndDp }, { copy(clockPaddingEndDp = it) }) { dpOrDefault(it) }
+            choice(
+                R.string.two_line_alignment, { clockAlignMode }, { copy(clockAlignMode = it) },
+                R.string.align_left, R.string.align_center, R.string.align_right
+            )
+            entry(R.string.line_spacing, { clockLineSpacing }, { copy(clockLineSpacing = it) }) { times(it) }
+        }
+        switch(R.string.enable_variable_font, { fontEnabled }, { copy(fontEnabled = it) })
+        within(R.string.enable_variable_font, { fontEnabled }) {
+            choice(
+                R.string.font_source, { fontMode }, { copy(fontMode = it) },
+                R.string.system_default, R.string.system_misansvf, R.string.custom_font_file
+            )
+            fun weight(title: Int, get: StatusBarConfig.() -> Int, set: StatusBarConfig.(Int) -> StatusBarConfig) =
+                entry(title, get, set, group = R.string.setting_group_font_weight) { weightOrDefault(it) }
+            weight(R.string.status_bar_time, { fontWeightClock }, { copy(fontWeightClock = it) })
+            weight(R.string.status_bar_date, { fontWeightDate }, { copy(fontWeightDate = it) })
+            weight(R.string.large_notification_shade_time, { fontWeightBigClock }, { copy(fontWeightBigClock = it) })
+            weight(R.string.control_center_date, { fontWeightCcDate }, { copy(fontWeightCcDate = it) })
+            weight(R.string.lock_screen_carrier, { fontWeightCarrier }, { copy(fontWeightCarrier = it) })
+            weight(R.string.mobile_network_type, { fontWeightMobileType }, { copy(fontWeightMobileType = it) })
+            weight(R.string.battery_percentage, { fontWeightBattery }, { copy(fontWeightBattery = it) })
+            weight(R.string.network_speed, { fontWeightNetSpeed }, { copy(fontWeightNetSpeed = it) })
+        }
+    }
+
+    statusBar(HyperGoSubPage.MOBILE) {
+        switch(R.string.custom_network_type_text, { mobileCustomTypeEnabled }, { copy(mobileCustomTypeEnabled = it) })
+        within(R.string.custom_network_type_text, { mobileCustomTypeEnabled }) {
+            entry(R.string.edit_15_item_mapping, { mobileCustomTypeNames }, { copy(mobileCustomTypeNames = it) }) {
+                getString(R.string.custom)
+            }
+        }
+        choice(
+            R.string.standalone_network_type_icon, { mobileStandaloneType }, { copy(mobileStandaloneType = it) },
+            R.string.default_value, R.string.force_always_on, R.string.force_always_off
+        )
+        switch(R.string.move_network_type_right_signal, { mobileSwapTypeSignal }, { copy(mobileSwapTypeSignal = it) })
+        entry(R.string.type_font, { mobileTypeFontMode }, { copy(mobileTypeFontMode = it) }) {
+            getString(MobileTypeFontStyle.fromCode(it).labelRes)
+        }
+        entry(R.string.type_font_weight, { mobileTypeFontWeight }, { copy(mobileTypeFontWeight = it) }) { weightOrDefault(it) }
+        entry(R.string.font_width, { mobileTypeWidthScale }, { copy(mobileTypeWidthScale = it) }) { times(it) }
+        entry(R.string.type_font_size, { mobileTypeSizeSp }, { copy(mobileTypeSizeSp = it) }) { spOrDefault(it, 6f) }
+        entry(R.string.vertical_offset, { mobileTypeOffsetYDp }, { copy(mobileTypeOffsetYDp = it) }) { halfDp(it) }
+        switch(R.string.show_only_data_sim, { mobileOnlyDataSim }, { copy(mobileOnlyDataSim = it) })
+        switch(R.string.hide_sim_1, { mobileHideSim1 }, { copy(mobileHideSim1 = it) })
+        switch(R.string.hide_sim_2, { mobileHideSim2 }, { copy(mobileHideSim2 = it) })
+        switch(R.string.hide_no_sim_icon, { mobileHideNoSim }, { copy(mobileHideNoSim = it) })
+        switch(R.string.hide_network_type_5g_4g, { mobileHideType }, { copy(mobileHideType = it) })
+        // One switch, shown on two pages and stored in two fields.
+        switch(
+            R.string.hide_network_type_on_wifi,
+            { mobileHideTypeOnWifi || stackedSignalHideOnWifi },
+            { copy(mobileHideTypeOnWifi = it, stackedSignalHideOnWifi = it) },
+            alsoOn = mapOf(HyperGoSubPage.STACKED_SIGNAL to { config -> config.statusBar.stackedSignalEnabled })
+        )
+        switch(R.string.hide_data_activity_arrows, { mobileHideActivity }, { copy(mobileHideActivity = it) })
+        switch(R.string.hide_roaming_icon, { mobileHideRoam }, { copy(mobileHideRoam = it) })
+        switch(R.string.hide_small_roaming_badge, { mobileHideSmallRoam }, { copy(mobileHideSmallRoam = it) })
+        switch(R.string.block_all_roaming_indicators, { mobileDisableGlobalRoam }, { copy(mobileDisableGlobalRoam = it) })
+        switch(R.string.hide_volte, { mobileHideVolte }, { copy(mobileHideVolte = it) })
+        switch(R.string.hide_volte_no_service_icon, { mobileHideVolteNoService }, { copy(mobileHideVolteNoService = it) })
+        switch(R.string.hide_vowifi, { mobileHideVowifi }, { copy(mobileHideVowifi = it) })
+        switch(R.string.hide_hd_call_icon, { mobileHideHd }, { copy(mobileHideHd = it) })
+    }
+
+    statusBar(HyperGoSubPage.STACKED_SIGNAL) {
+        switch(R.string.enable_stacked_signal_icon, { stackedSignalEnabled }, { copy(stackedSignalEnabled = it) })
+        within(R.string.enable_stacked_signal_icon, { stackedSignalEnabled }) {
+            entry(R.string.icon_style, { stackedSignalStyle }, { copy(stackedSignalStyle = it) }) {
+                getString(SignalIconStyle.fromCode(it).labelRes)
+            }
+            entry(R.string.scale, { stackedSignalScale }, { copy(stackedSignalScale = it) }) { times(it) }
+            entry(R.string.foreground_opacity, { stackedSignalFgAlpha }, { copy(stackedSignalFgAlpha = it) }) { percent(it) }
+            entry(R.string.background_opacity, { stackedSignalBgAlpha }, { copy(stackedSignalBgAlpha = it) }) { percent(it) }
+            entry(R.string.no_service_opacity, { stackedSignalErrAlpha }, { copy(stackedSignalErrAlpha = it) }) { percent(it) }
+            switch(R.string.small_built_in_network_type, { stackedSignalShowSmallType }, { copy(stackedSignalShowSmallType = it) })
+            switch(R.string.large_standalone_network_type, { stackedSignalShowLargeType }, { copy(stackedSignalShowLargeType = it) })
+            within(R.string.large_standalone_network_type, { stackedSignalShowLargeType }) {
+                entry(R.string.large_text_vertical_offset, { stackedSignalLargeTypeOffsetY }, { copy(stackedSignalLargeTypeOffsetY = it) }) { halfDp(it) }
+            }
+            switch(R.string.hide_type_when_disconnected, { stackedSignalHideDisconnected }, { copy(stackedSignalHideDisconnected = it) })
+        }
+    }
+
+    statusBar(HyperGoSubPage.WIFI) {
+        entry(R.string.custom_wifi_icon, { wifiCustomIconStyle }, { copy(wifiCustomIconStyle = it) }) {
+            getString(WifiIconStyle.fromCode(it).labelRes)
+        }
+        entry(R.string.icon_scale, { wifiCustomIconScale }, { copy(wifiCustomIconScale = it) }) { times(it) }
+        entry(R.string.left_padding, { wifiPaddingStartDp }, { copy(wifiPaddingStartDp = it) }) { dpOrDefault(it) }
+        entry(R.string.right_padding, { wifiPaddingEndDp }, { copy(wifiPaddingEndDp = it) }) { dpOrDefault(it) }
+        choice(
+            R.string.wifi_standard_badge_5_6_7, { wifiStandardMode }, { copy(wifiStandardMode = it) },
+            R.string.default_value, R.string.always_show, R.string.hide, R.string.custom_mapping
+        )
+        within(R.string.wifi_standard_badge_5_6_7, { wifiStandardMode == 3 }) {
+            text(R.string.standard_mapping_table, { wifiStandardCustomMap }, { copy(wifiStandardCustomMap = it) })
+        }
+        switch(R.string.hide_wifi_activity_arrows, { wifiHideActivity }, { copy(wifiHideActivity = it) })
+        within(R.string.hide_wifi_activity_arrows, { !wifiHideActivity }) {
+            switch(R.string.move_activity_arrows_right, { wifiActivityRight }, { copy(wifiActivityRight = it) })
+        }
+        switch(R.string.hide_icon_without_network, { wifiHideUnavailable }, { copy(wifiHideUnavailable = it) })
+        switch(R.string.swap_mobile_network_and_wifi_positions, { wifiSwapMobile }, { copy(wifiSwapMobile = it) })
+    }
+
+    statusBar(HyperGoSubPage.BATTERY) {
+        entry(R.string.status_bar_battery_style, { batteryStyleStatusBar }, { copy(batteryStyleStatusBar = it) }) {
+            getString(BatteryVisualStyle.fromCode(it).labelRes)
+        }
+        entry(R.string.control_center_battery_style, { batteryStyleControlCenter }, { copy(batteryStyleControlCenter = it) }) {
+            getString(BatteryVisualStyle.fromCode(it).labelRes)
+        }
+        switch(R.string.hide_charging_bolt, { batteryHideChargingIcon }, { copy(batteryHideChargingIcon = it) })
+        switch(R.string.swap_icon_and_percentage, { batterySwapIconPercent }, { copy(batterySwapIconPercent = it) })
+        choice(
+            R.string.percent_sign_percent, { batteryMarkMode }, { copy(batteryMarkMode = it) },
+            R.string.default_value, R.string.match_digit_size, R.string.hide
+        )
+        entry(R.string.battery_icon_size, { batteryIconScale }, { copy(batteryIconScale = it) }) { percent(it) }
+        switch(
+            R.string.scale_inner_percentage_with_icon,
+            { batteryIconScaleWithInsideText }, { copy(batteryIconScaleWithInsideText = it) }
+        )
+        entry(R.string.outside_percentage_font_size, { batteryPercentSizeSp }, { copy(batteryPercentSizeSp = it) }) { spOrDefault(it, 1f) }
+        entry(R.string.inside_percentage_font_size, { batteryInsideSizeSp }, { copy(batteryInsideSizeSp = it) }) { spOrDefault(it, 1f) }
+        entry(R.string.percent_sign_vertical_offset, { batteryMarkOffsetYDp }, { copy(batteryMarkOffsetYDp = it) }) { halfDp(it) }
+        entry(R.string.left_padding, { batteryPaddingStartDp }, { copy(batteryPaddingStartDp = it) }) { dpOrDefault(it) }
+        entry(R.string.right_padding, { batteryPaddingEndDp }, { copy(batteryPaddingEndDp = it) }) { dpOrDefault(it) }
+        switch(R.string.show_live_battery_info_in_status, { batteryDetailEnabled }, { copy(batteryDetailEnabled = it) })
+        within(R.string.show_live_battery_info_in_status, { batteryDetailEnabled }) {
+            switch(R.string.temperature_c, { batteryDetailShowTemp }, { copy(batteryDetailShowTemp = it) })
+            switch(R.string.current_ma, { batteryDetailShowCurrent }, { copy(batteryDetailShowCurrent = it) })
+            switch(R.string.power_w, { batteryDetailShowPower }, { copy(batteryDetailShowPower = it) })
+            switch(R.string.only_while_charging, { batteryDetailChargingOnly }, { copy(batteryDetailChargingOnly = it) })
+            switch(R.string.two_line_display, { batteryDetailDualRow }, { copy(batteryDetailDualRow = it) })
+            switch(R.string.show_left_battery, { batteryDetailLeftSide }, { copy(batteryDetailLeftSide = it) })
+            switch(R.string.reverse_order, { batteryDetailReverse }, { copy(batteryDetailReverse = it) })
+            switch(R.string.always_show_current_as_positive, { batteryDetailPositiveCurrent }, { copy(batteryDetailPositiveCurrent = it) })
+            choice(
+                R.string.current_scale_correction, { batteryDetailCurrentRatio }, { copy(batteryDetailCurrentRatio = it) },
+                R.string.auto_detect, R.string.current_scale_raw, R.string.current_scale_microamp
+            )
+            switch(R.string.show_temperature_decimals, { batteryDetailDecimalTemp }, { copy(batteryDetailDecimalTemp = it) })
+            switch(R.string.hide_units, { batteryDetailHideUnit }, { copy(batteryDetailHideUnit = it) })
+            switch(R.string.bold_text, { batteryDetailBold }, { copy(batteryDetailBold = it) })
+            switch(R.string.fixed_width, { batteryDetailFixedWidth }, { copy(batteryDetailFixedWidth = it) })
+            entry(R.string.refresh_interval, { batteryDetailRefreshSec }, { copy(batteryDetailRefreshSec = it) }) {
+                getString(R.string.value_seconds, it.toString())
+            }
+            entry(R.string.font_size, { batteryDetailTextSizeSp }, { copy(batteryDetailTextSizeSp = it) }) { spOrDefault(it, 1f) }
+        }
+    }
+
+    statusBar(HyperGoSubPage.NET_SPEED) {
+        switch(R.string.custom_network_speed, { netSpeedEnabled }, { copy(netSpeedEnabled = it) })
+        within(R.string.custom_network_speed, { netSpeedEnabled }) {
+            entry(R.string.display_style, { netSpeedStyle }, { copy(netSpeedStyle = it) }) {
+                getString(NetworkSpeedStyle.fromCode(it).labelRes)
+            }
+            choice(
+                R.string.unit_format, { netSpeedUnitStyle }, { copy(netSpeedUnitStyle = it) },
+                R.string.speed_unit_default, R.string.speed_unit_minimal, R.string.speed_unit_short,
+                R.string.speed_unit_full, R.string.hide_units
+            )
+            entry(R.string.refresh_interval, { netSpeedRefreshSec }, { copy(netSpeedRefreshSec = it) }) {
+                getString(R.string.value_seconds, it.toString())
+            }
+            entry(R.string.font_scale, { netSpeedScale }, { copy(netSpeedScale = it) }) { times(it) }
+            switch(R.string.swap_value_and_direction_icon, { netSpeedSwapIcon }, { copy(netSpeedSwapIcon = it) })
+            switch(R.string.hide_at_low_speed, { netSpeedAutoHide }, { copy(netSpeedAutoHide = it) })
+            within(R.string.hide_at_low_speed, { netSpeedAutoHide }) {
+                entry(R.string.low_speed_threshold, { netSpeedHideThresholdKb }, { copy(netSpeedHideThresholdKb = it) }) { "$it KB/s" }
+            }
+        }
+    }
+
+    statusBar(HyperGoSubPage.ICON_TUNER) {
+        switch(R.string.ignore_system_icon_hiding, { ignoreSysIconHide }, { copy(ignoreSysIconHide = it) })
+        entry(R.string.maximum_notification_icons, { notifMaxIcons }, { copy(notifMaxIcons = it) }) {
+            if (it == 0) getString(R.string.default_value) else getString(R.string.value_count, it.toString())
+        }
+        entry(R.string.show_alarm_only_before_it_rings, { alarmPreRingHours }, { copy(alarmPreRingHours = it) }) {
+            if (it == 0) getString(R.string.state_off_closed) else getString(R.string.value_hours_before, it.toString())
+        }
+        switch(R.string.enable_custom_icon_order, { iconCustomOrderEnabled }, { copy(iconCustomOrderEnabled = it) })
+        within(R.string.enable_custom_icon_order, { iconCustomOrderEnabled }) {
+            switch(R.string.move_invisible_icons_forward_automatically, { iconAutoMoveInvisible }, { copy(iconAutoMoveInvisible = it) })
+            entry(R.string.adjust_icon_order, { iconCustomOrder }, { copy(iconCustomOrder = it) }) { getString(R.string.custom) }
+        }
+        for (icon in StatusBarCatalog.allIconSlots) {
+            entry(
+                icon.labelRes,
+                { icon.slot in hiddenStatusBarSlots },
+                { hidden -> copy(hiddenStatusBarSlots = hiddenStatusBarSlots.with(icon.slot, hidden)) },
+                group = R.string.icon_place_status_bar
+            ) { hidden -> getString(if (hidden) R.string.state_hidden else R.string.state_shown) }
+            entry(
+                icon.labelRes,
+                { icon.slot in hiddenControlCenterSlots },
+                { hidden -> copy(hiddenControlCenterSlots = hiddenControlCenterSlots.with(icon.slot, hidden)) },
+                group = R.string.icon_place_control_center
+            ) { hidden -> getString(if (hidden) R.string.state_hidden else R.string.state_shown) }
+        }
+    }
+
+    statusBar(HyperGoSubPage.LEFT_COMPOUND) {
+        switch(R.string.enable_left_side_status_icon_area, { leftContainerEnabled }, { copy(leftContainerEnabled = it) })
+        within(R.string.enable_left_side_status_icon_area, { leftContainerEnabled }) {
+            switch(R.string.only_when_unlocked, { leftContainerUnlockedOnly }, { copy(leftContainerUnlockedOnly = it) })
+            for ((slot, labelRes) in StatusBarCatalog.leftContainerSlotLabels) {
+                switch(
+                    labelRes,
+                    { slot in leftContainerSlots },
+                    { moved -> copy(leftContainerSlots = leftContainerSlots.with(slot, moved)) },
+                    group = R.string.move_icons_left
+                )
+            }
+        }
+        switch(R.string.merge_into_one_slot, { compoundIconEnabled }, { copy(compoundIconEnabled = it) })
+        within(R.string.merge_into_one_slot, { compoundIconEnabled }) {
+            entry(R.string.combined_icon_priority, { compoundIconPriority }, { copy(compoundIconPriority = it) }) {
+                getString(R.string.custom)
+            }
+        }
+    }
+
+    statusBar(HyperGoSubPage.ISLAND_GESTURE) {
+        switch(R.string.keep_hyperisland_always, { islandAlwaysOn }, { copy(islandAlwaysOn = it) })
+        within(R.string.keep_hyperisland_always, { islandAlwaysOn }) {
+            entry(R.string.always_on_width, { islandAlwaysOnWidthDp }, { copy(islandAlwaysOnWidthDp = it) }) { "$it dp" }
+            entry(R.string.always_on_height, { islandAlwaysOnHeightDp }, { copy(islandAlwaysOnHeightDp = it) }) { "$it dp" }
+            entry(R.string.top_vertical_adjustment, { islandAlwaysOnTopMarginDp }, { copy(islandAlwaysOnTopMarginDp = it) }) { "$it dp" }
+        }
+        switch(R.string.unlock_hyperisland_focus_notification_allowlist, { islandUnlockWhitelist }, { copy(islandUnlockWhitelist = it) })
+        switch(R.string.unlock_floating_windows_media_island, { islandUnlockMediaMiniWindow }, { copy(islandUnlockMediaMiniWindow = it) })
+        switch(R.string.hide_status_toasts, { hideStrongToast }, { copy(hideStrongToast = it) })
+        entry(R.string.tap_empty_area, { gestureSingleTapAction }, { copy(gestureSingleTapAction = it) }) {
+            getString(StatusBarTapAction.fromCode(it).labelRes)
+        }
+        entry(R.string.double_tap_empty_area, { gestureDoubleTapAction }, { copy(gestureDoubleTapAction = it) }) {
+            getString(StatusBarTapAction.fromCode(it).labelRes)
+        }
+        choice(
+            R.string.adaptive_light_dark_sampling, { regionSamplingMode }, { copy(regionSamplingMode = it) },
+            R.string.default_value, R.string.force_on, R.string.force_off
+        )
+    }
+}
+
+private fun Set<String>.with(item: String, included: Boolean): Set<String> = if (included) this + item else this - item
+
+private fun MutableList<SettingEntry>.launcherAndNotificationEntries() {
+    system(HyperGoSubPage.ISLAND4_FLASHLIGHT, RestartScope.SYSTEM_UI, { island4 }, { copy(island4 = it) }) {
+        switch(R.string.show_third_party_progress_and_live, { bridgeProgressToIsland }, { copy(bridgeProgressToIsland = it) })
+        switch(R.string.unlock_focus_notifications_and_ai_summaries, { unlockAiNotifSummaryAndFocus }, { copy(unlockAiNotifSummaryAndFocus = it) })
+        switch(R.string.enhance_hyperisland_switching_and_gestures, { enhanceIslandGestures }, { copy(enhanceIslandGestures = it) })
+        switch(R.string.turn_on_flashlight_as_soon, { lockscreenFlashlightAutoOn }, { copy(lockscreenFlashlightAutoOn = it) })
+    }
+
+    system(HyperGoSubPage.NOTIF_CONTROL_CENTER, RestartScope.SYSTEM_UI, { notifCc }, { copy(notifCc = it) }) {
+        switch(R.string.expand_notifications_automatically, { autoExpandNotifications }, { copy(autoExpandNotifications = it) })
+        switch(R.string.dont_fold_unimportant_and_older_notifications, { disableHistoryNotifFold }, { copy(disableHistoryNotifFold = it) })
+        switch(R.string.pull_down_notifications_into_floating_window, { allowNotifPullDownFreeform }, { copy(allowNotifPullDownFreeform = it) })
+        switch(R.string.remove_notification_count_limits, { unlockNotifMaxCount }, { copy(unlockNotifMaxCount = it) })
+        switch(R.string.mute_notifications_while_using_phone, { muteNotifWhenScreenOn }, { copy(muteNotifWhenScreenOn = it) })
+        switch(R.string.hide_edit_button_in_control_center, { ccHideEditButton }, { copy(ccHideEditButton = it) })
+        switch(R.string.hide_carrier_name_in_control_center, { ccHideCarrierLabels }, { copy(ccHideCarrierLabels = it) })
+        entry(R.string.tiles_per_row, { ccCustomTileColumns }, { copy(ccCustomTileColumns = it) }) {
+            getString(
+                when (it) {
+                    3 -> R.string.columns_3
+                    4 -> R.string.columns_4
+                    5 -> R.string.columns_5
+                    6 -> R.string.columns_6
+                    else -> R.string.columns_default_4
+                }
+            )
+        }
+        switch(R.string.show_brightness_and_volume_percentages, { ccShowBrightnessAndVolumePct }, { copy(ccShowBrightnessAndVolumePct = it) })
+    }
+
+    system(HyperGoSubPage.GESTURE_NAV, RestartScope.LAUNCHER, { gestureNav }, { copy(gestureNav = it) }) {
+        switch(R.string.hide_bottom_gesture_bar, { hideGestureBar }, { copy(hideGestureBar = it) })
+        switch(R.string.hide_floating_window_gesture_bar, { hideFreeformGestureBar }, { copy(hideFreeformGestureBar = it) })
+        entry(R.string.custom_navigation_bar_height, { customNavBarHeightDp }, { copy(customNavBarHeightDp = it) }) {
+            if (it < 8) getString(R.string.system_default) else "$it dp"
+        }
+        within(R.string.hide_bottom_gesture_bar, { !hideGestureBar }) {
+            switch(R.string.custom_gesture_bar_size_and_opacity, { customGestureBarSize }, { copy(customGestureBarSize = it) })
+            within(R.string.custom_gesture_bar_size_and_opacity, { customGestureBarSize }) {
+                entry(R.string.gesture_bar_width, { gestureBarWidthScale }, { copy(gestureBarWidthScale = it) }) { percent(it) }
+                entry(R.string.gesture_bar_thickness, { gestureBarHeightScale }, { copy(gestureBarHeightScale = it) }) { percent(it) }
+                entry(R.string.gesture_bar_opacity, { gestureBarAlpha }, { copy(gestureBarAlpha = it) }) { percent(it) }
+            }
+            switch(R.string.custom_gesture_bar_colors, { customGestureBarColorEnabled }, { copy(customGestureBarColorEnabled = it) })
+            within(R.string.custom_gesture_bar_colors, { customGestureBarColorEnabled }) {
+                text(R.string.gesture_bar_color_on_dark_backgrounds, { gestureBarLightColorHex }, { copy(gestureBarLightColorHex = it) })
+                text(R.string.gesture_bar_color_on_light_backgrounds, { gestureBarDarkColorHex }, { copy(gestureBarDarkColorHex = it) })
+            }
+        }
+        switch(R.string.disable_edge_back_in_landscape_full, { disableEdgeBackInLandscape }, { copy(disableEdgeBackInLandscape = it) })
+        switch(R.string.fix_predictive_back_triggering_too_early, { fixPredictiveBackTravel }, { copy(fixPredictiveBackTravel = it) })
+        choice(
+            R.string.back_gesture_haptics, { backGestureHapticMode }, { copy(backGestureHapticMode = it) },
+            R.string.system_default, R.string.crisp_enhanced_feedback, R.string.no_haptics
+        )
+        switch(R.string.custom_back_gesture_area, { customBackGestureZone }, { copy(customBackGestureZone = it) })
+        within(R.string.custom_back_gesture_area, { customBackGestureZone }) {
+            entry(R.string.edge_trigger_width, { backGestureWidthScale }, { copy(backGestureWidthScale = it) }) { percent(it) }
+            entry(R.string.inactive_area_at_top, { backGestureTopLimitRatio }, { copy(backGestureTopLimitRatio = it) }) {
+                val pct = (it * 100f).roundToInt()
+                if (pct == 0) getString(R.string.value_none_0_percent) else getString(R.string.value_top_percent, pct.toString())
+            }
+        }
+        switch(
+            R.string.remove_privacy_mask_on_recents_cards,
+            { disableTaskSnapshotMask }, { copy(disableTaskSnapshotMask = it) }, scope = RestartScope.PHONE
+        )
+        text(R.string.hide_recents_cards_selected_apps, { hiddenRecentsPackages }, { copy(hiddenRecentsPackages = it) })
+        switch(R.string.hide_clear_all_button_in_recents, { hideRecentsClearButton }, { copy(hideRecentsClearButton = it) })
+        switch(R.string.enable_zero_dex_launcher_native_hook, { enableZeroDexNativeHomePatch }, { copy(enableZeroDexNativeHomePatch = it) })
+    }
+
+    system(HyperGoSubPage.SUB_SCREEN, RestartScope.REAR_DISPLAY, { subScreen }, { copy(subScreen = it) }) {
+        switch(R.string.unlock_rear_display_app_allowlist, { unlockAllAppsAndPin }, { copy(unlockAllAppsAndPin = it) })
+        switch(R.string.unlock_live_rear_dashboard_and_lyrics, { enableLiveBoardAndLyric }, { copy(enableLiveBoardAndLyric = it) })
+        entry(R.string.custom_rear_display_timeout_seconds, { customDisplayTimeoutSec }, { copy(customDisplayTimeoutSec = it) }) {
+            if (it < 15) getString(R.string.system_default) else getString(R.string.value_seconds, it.toString())
+        }
+        switch(R.string.remove_app_vault_widget_limit, { paUnlockUnlimitedWidgets }, { copy(paUnlockUnlimitedWidgets = it) })
+    }
+}
+
+private fun MutableList<SettingEntry>.connectAudio(
+    page: HyperGoSubPage,
+    scope: RestartScope,
+    block: SettingSection<ConnectAndAudioConfig>.() -> Unit
+) = system(page, scope, { connectAudio }, { copy(connectAudio = it) }, block)
+
+private fun MutableList<SettingEntry>.aiAndConnectivityEntries() {
+    system(HyperGoSubPage.HYPER_AI, RestartScope.HYPER_AI, { hyperAi }, { copy(hyperAi = it) }) {
+        switch(R.string.remove_xiaoai_screen_recognition_blocklist, { unlockRecognizeBlacklist }, { copy(unlockRecognizeBlacklist = it) })
+        switch(R.string.open_ai_writing_and_device_memory, { unlockGlobalAiWritingAndMemory }, { copy(unlockGlobalAiWritingAndMemory = it) })
+        switch(R.string.allow_recording_wake_word_offline, { voiceTriggerOfflineEnroll }, { copy(voiceTriggerOfflineEnroll = it) })
+        switch(R.string.remove_hyperai_and_beta_watermarks, { removeAllAiWatermarks }, { copy(removeAllAiWatermarks = it) })
+        switch(R.string.use_any_browser_ai_search, { openAiLinksInAnyBrowser }, { copy(openAiLinksInAnyBrowser = it) })
+        switch(R.string.open_taplus_links_in_any_browser, { portalOpenInAnyBrowser }, { copy(portalOpenInAnyBrowser = it) })
+        switch(R.string.redirect_aivs_cache_folder, { redirectAivsFolder }, { copy(redirectAivsFolder = it) })
+        text(R.string.super_xiaoai_custom_search_url, { xiaoaiCustomSearchEngineUrl }, { copy(xiaoaiCustomSearchEngineUrl = it) })
+    }
+
+    connectAudio(HyperGoSubPage.BLUETOOTH_AUDIO, RestartScope.BLUETOOTH_AUDIO) {
+        switch(R.string.unlock_bluetooth_pairing_pop_up_allowlist, { btUnlockIslandPopupWhitelist }, { copy(btUnlockIslandPopupWhitelist = it) })
+        switch(R.string.better_airpods_battery_and_announcements, { btEnhanceAirPodsAndHeadset }, { copy(btEnhanceAirPodsAndHeadset = it) })
+        switch(R.string.unlock_auracast_broadcast_audio, { btUnlockAuracast }, { copy(btUnlockAuracast = it) })
+        switch(
+            R.string.bluetooth_mic_and_cross_device_audio, { voipUnlockBtAndDistAudio }, { copy(voipUnlockBtAndDistAudio = it) },
+            alsoOn = mapOf(HyperGoSubPage.TELECOM to { _ -> true })
+        )
+    }
+
+    connectAudio(HyperGoSubPage.CARWITH_CONNECT, RestartScope.CARWITH) {
+        switch(R.string.unlock_in_car_app_allowlist, { carWithUnlockAllApps }, { copy(carWithUnlockAllApps = it) })
+        switch(R.string.bypass_car_model_blocklist_and_cloud, { carWithBypassModelAndCloud }, { copy(carWithBypassModelAndCloud = it) })
+        switch(R.string.unlock_high_resolution_and_frame_rate, { carWithUnlockResAndFps }, { copy(carWithUnlockResAndFps = it) })
+    }
+
+    connectAudio(HyperGoSubPage.HYPER_CONNECT, RestartScope.CROSS_DEVICE) {
+        switch(R.string.unlock_apple_watch_notification_allowlist, { hcUnlockAppleWatchNotifFilter }, { copy(hcUnlockAppleWatchNotifFilter = it) })
+        switch(R.string.better_apple_call_relay_and_ai, { hcEnhanceAppleRelayAndAiSummary }, { copy(hcEnhanceAppleRelayAndAiSummary = it) })
+        switch(R.string.unlock_screen_handoff_and_pc_clipboard, { hcUnlockMirrorCastAndClipboard }, { copy(hcUnlockMirrorCastAndClipboard = it) })
+        switch(R.string.block_lebo_casting_junk_folder, { hcBlockLeboJunkFiles }, { copy(hcBlockLeboJunkFiles = it) })
+    }
+}
+
+private fun MutableList<SettingEntry>.appEntries() {
+    system(HyperGoSubPage.PACKAGE_INSTALLER, RestartScope.PACKAGE_INSTALLER, { packageInstaller }, { copy(packageInstaller = it) }) {
+        switch(R.string.block_ads_and_recommendations_on_install, { disableAdsAndRecommend }, { copy(disableAdsAndRecommend = it) })
+        switch(R.string.show_full_app_info_on_install, { showExtendedApkInfo }, { copy(showExtendedApkInfo = it) })
+        switch(R.string.turn_off_pure_mode_and_risk, { disableRiskAndSafeMode }, { copy(disableRiskAndSafeMode = it) })
+        switch(R.string.remove_frequent_install_limit, { disableInstallCountLimit }, { copy(disableInstallCountLimit = it) })
+        switch(R.string.skip_cloud_security_scan, { disableCloudVirusScan }, { copy(disableCloudVirusScan = it) })
+        switch(R.string.fast_install_by_faking_offline, { pretendOfflineInstall }, { copy(pretendOfflineInstall = it) })
+        switch(R.string.treat_every_install_as_system_app, { treatAllAsSystemApp }, { copy(treatAllAsSystemApp = it) })
+        text(R.string.custom_installer_package_name, { spoofInstallerSource }, { copy(spoofInstallerSource = it) })
+    }
+
+    system(HyperGoSubPage.MARKET, RestartScope.APP_STORE, { market }, { copy(market = it) }) {
+        switch(R.string.skip_splash_ads, { skipSplashAd }, { copy(skipSplashAd = it) })
+        switch(R.string.clean_up_search_and_recommendation_ads, { blockPageAndSearchAds }, { copy(blockPageAndSearchAds = it) })
+        switch(R.string.block_update_pop_ups_and_auto, { blockUpdateDialog }, { copy(blockUpdateDialog = it) })
+        switch(R.string.hide_app_security_check, { hideAppSecurityCheck }, { copy(hideAppSecurityCheck = it) })
+        switch(R.string.stop_background_install_uninstall_monitoring, { blockBgAppMonitor }, { copy(blockBgAppMonitor = it) })
+        switch(R.string.block_promotional_icon_changes, { disableCustomizeIcon }, { copy(disableCustomizeIcon = it) })
+        switch(R.string.force_bottom_bar_blur, { forceBottomBarBlur }, { copy(forceBottomBarBlur = it) })
+        text(R.string.app_store_device_spoofing, { spoofMarketDevice }, { copy(spoofMarketDevice = it) })
+        for (tab in SystemModuleCatalog.marketBottomTabs) {
+            switch(
+                R.string.hide_tab,
+                { tab.tag in hiddenTabs },
+                { hidden -> copy(hiddenTabs = hiddenTabs.with(tab.tag, hidden)) },
+                titleArg = tab.labelRes
+            )
+        }
+    }
+
+    system(HyperGoSubPage.UPDATER, RestartScope.UPDATER, { updater }, { copy(updater = it) }) {
+        switch(R.string.disable_ota_validation_local_packages, { disableOtaValidate }, { copy(disableOtaValidate = it) })
+        switch(R.string.block_new_version_pop_ups, { blockAutoUpdateDialog }, { copy(blockAutoUpdateDialog = it) })
+        switch(R.string.block_silent_sota_component_updates, { blockSotaUpdates }, { copy(blockSotaUpdates = it) })
+        text(R.string.filter_sota_by_package_name, { sotaFilterPackages }, { copy(sotaFilterPackages = it) })
+        text(R.string.spoof_device_codename_mod_device, { spoofModDevice }, { copy(spoofModDevice = it) })
+        text(R.string.spoof_android_version, { spoofAndroidVersion }, { copy(spoofAndroidVersion = it) })
+        text(R.string.spoof_hyperos_xms_version, { spoofOsVersion }, { copy(spoofOsVersion = it) })
+    }
+
+    system(HyperGoSubPage.DOWNLOADS, RestartScope.DOWNLOADS, { downloads }, { copy(downloads = it) }) {
+        switch(R.string.block_xldownload_folder, { blockXlDownloadDir }, { copy(blockXlDownloadDir = it) })
+        switch(R.string.hide_xunlei_branding, { hideXunleiBrand }, { copy(hideXunleiBrand = it) })
+        switch(R.string.always_show_full_download_link, { showFullDownloadUrl }, { copy(showFullDownloadUrl = it) })
+    }
+
+    system(HyperGoSubPage.BROWSER, RestartScope.BROWSER, { browser }, { copy(browser = it) }) {
+        switch(R.string.skip_splash_screen_and_block_ads, { skipSplashAndAds }, { copy(skipSplashAndAds = it) })
+        switch(R.string.disable_in_app_update_checks, { blockUpdateCheck }, { copy(blockUpdateCheck = it) })
+        switch(R.string.hide_simple_home_page_header, { hideSimpleHomeHeader }, { copy(hideSimpleHomeHeader = it) })
+        switch(R.string.restore_search_picks_switch, { restoreSearchSelection }, { copy(restoreSearchSelection = it) })
+        switch(R.string.sync_client_hints_when_switching_ua, { syncClientHintsUa }, { copy(syncClientHintsUa = it) })
+        switch(R.string.fix_back_button_and_disable_url, { fixBackKeyAndDisableBlacklist }, { copy(fixBackKeyAndDisableBlacklist = it) })
+        switch(R.string.enable_legacy_debug_and_staging_menu, { enableDebugAndPreRelease }, { copy(enableDebugAndPreRelease = it) })
+    }
+
+    system(HyperGoSubPage.THEME_MANAGER, RestartScope.THEMES, { themeManager }, { copy(themeManager = it) }) {
+        switch(R.string.skip_splash_screen_and_remove_themes, { skipSplashAndAds }, { copy(skipSplashAndAds = it) })
+        switch(R.string.remove_free_download_limit_when_signed, { unlockFreeAndGuestLimit }, { copy(unlockFreeAndGuestLimit = it) })
+        switch(R.string.restore_local_theme_import_button, { restoreLocalThemeImport }, { copy(restoreLocalThemeImport = it) })
+        switch(R.string.unlock_ai_wallpaper_creation, { unlockAiWallpaperEntry }, { copy(unlockAiWallpaperEntry = it) })
+        switch(R.string.support_legacy_theme_packages, { bypassOldThemeVersionCheck }, { copy(bypassOldThemeVersionCheck = it) })
+    }
+}
+
+private fun MutableList<SettingEntry>.privacyEntries() {
+    connectAudio(HyperGoSubPage.TELECOM, RestartScope.CALLS) {
+        switch(R.string.unlock_voip_call_recording_all_apps, { voipUnlockAllAppsRecording }, { copy(voipUnlockAllAppsRecording = it) })
+    }
+    system(HyperGoSubPage.TELECOM, RestartScope.CALLS, { telecom }, { copy(telecom = it) }) {
+        switch(R.string.hide_video_ringback_tones_crbt, { hideVideoCrbt }, { copy(hideVideoCrbt = it) })
+        switch(R.string.answer_from_banner_without_going_full, { floatingAnswerNoFullScreen }, { copy(floatingAnswerNoFullScreen = it) })
+        // The telephony hook is always installed and reads this value on every dial.
+        switch(R.string.allow_dialing_call_forwarding_mmi_codes, { allowCallForwardMmi }, { copy(allowCallForwardMmi = it) }, scope = null)
+    }
+
+    system(HyperGoSubPage.COMM_MODEM, RestartScope.MESSAGES, { commModem }, { copy(commModem = it) }) {
+        switch(R.string.block_promo_cards_and_bottom_menu, { mmsBlockAdsAndButtons }, { copy(mmsBlockAdsAndButtons = it) })
+        switch(R.string.copy_verification_codes_automatically, { mmsAutoCopyOtp }, { copy(mmsAutoCopyOtp = it) })
+        switch(R.string.hide_overseas_message_and_suspected_fraud, { mmsDisableFraudTips }, { copy(mmsDisableFraudTips = it) })
+        switch(R.string.block_carrier_store_ads_in_contacts, { contactsBlockAds }, { copy(contactsBlockAds = it) })
+    }
+
+    system(HyperGoSubPage.MODEM_NETWORK, RestartScope.PHONE, { commModem }, { copy(commModem = it) }) {
+        switch(R.string.unlock_hidden_network_types_and_nr, { phoneUnlockNetworkMenus }, { copy(phoneUnlockNetworkMenus = it) })
+        switch(R.string.unlock_smart_dual_sim_and_wifi, { phoneUnlockSmartDualSimAndWlan }, { copy(phoneUnlockSmartDualSimAndWlan = it) })
+        switch(R.string.switch_data_automatically_during_volte_calls, { phoneDualSimVolteDataSwitch }, { copy(phoneDualSimVolteDataSwitch = it) })
+    }
+
+    system(HyperGoSubPage.ANTIFRAUD_TELEMETRY, RestartScope.SECURITY_SERVICES, { security }, { copy(security = it) }) {
+        switch(R.string.block_writes_anti_fraud_database, { blockXsofFraudDb }, { copy(blockXsofFraudDb = it) })
+        switch(R.string.disable_screenshot_call_and_screen_recording, { blockXsofSensorMonitor }, { copy(blockXsofSensorMonitor = it) })
+        switch(R.string.reject_external_xsof_risk_queries, { denyXsofExternalQuery }, { copy(denyXsofExternalQuery = it) })
+        switch(R.string.disable_payment_page_monitoring_and_anti, { blockPayAndAntiFraudMonitor }, { copy(blockPayAndAntiFraudMonitor = it) })
+        switch(R.string.block_silent_uploads_apks_and_app, { blockGuardApkUpload }, { copy(blockGuardApkUpload = it) })
+        switch(R.string.block_remote_push_commands_and_environment, { blockGuardPushAndRootReport }, { copy(blockGuardPushAndRootReport = it) })
+        switch(R.string.disable_joyose_cloud_control_and_scheduled, { blockJoyoseCloudControl }, { copy(blockJoyoseCloudControl = it) })
+        switch(R.string.block_mitrustservice_status_reports, { blockMiTrustDeviceStatus }, { copy(blockMiTrustDeviceStatus = it) })
+        switch(R.string.block_xiaomi_analytics_and_onetrack_telemetry, { blockMiuiAnalytics }, { copy(blockMiuiAnalytics = it) })
+    }
+
+    system(HyperGoSubPage.SECURITY_CENTER_UI, RestartScope.SECURITY_APP, { security }, { copy(security = it) }) {
+        switch(R.string.skip_5_s_10_s_high, { skipHighRiskCountdown }, { copy(skipHighRiskCountdown = it) })
+        switch(R.string.skip_usb_install_blocking_and_accessibility, { bypassUsbInstallAndA11yGuard }, { copy(bypassUsbInstallAndA11yGuard = it) })
+        switch(R.string.block_app_launch_confirmation_dialogs, { removeChainLaunchDialog }, { copy(removeChainLaunchDialog = it) })
+        switch(R.string.block_malicious_app_found_notifications, { blockMalwareAppNotification }, { copy(blockMalwareAppNotification = it) })
+        switch(R.string.remove_report_button_from_app_info, { removeAppInfoReportButton }, { copy(removeAppInfoReportButton = it) })
+        switch(R.string.lock_security_score_at_100, { lockSecurityScore100 }, { copy(lockSecurityScore100 = it) })
+        switch(R.string.clean_up_home_page_cards, { cleanSecurityHomeCards }, { copy(cleanSecurityHomeCards = it) })
+        switch(R.string.skip_security_splash_screen, { skipSecuritySplash }, { copy(skipSecuritySplash = it) })
+        switch(R.string.clean_up_sidebar_game_and_video, { cleanSidebarGameVideoToolbox }, { copy(cleanSidebarGameVideoToolbox = it) })
+        switch(R.string.advanced_app_info_and_tap_launch, { enhanceAppInfoGeekDetails }, { copy(enhanceAppInfoGeekDetails = it) })
+        switch(R.string.network_and_power_control_system_apps, { unlockSystemAppNetworkAndBattery }, { copy(unlockSystemAppNetworkAndBattery = it) })
+        switch(R.string.unlock_bubble_notification_allowlist, { unlockBubbleWhitelist }, { copy(unlockBubbleWhitelist = it) })
+        switch(R.string.shuffle_app_lock_keypad, { appLockShufflePin }, { copy(appLockShufflePin = it) })
+        switch(R.string.hide_20_percent_low_battery_dialog, { hideLowBattery20Dialog }, { copy(hideLowBattery20Dialog = it) })
+        switch(R.string.show_screen_usage_and_screen, { showBatteryScreenUsage }, { copy(showBatteryScreenUsage = it) })
+        switch(R.string.show_hidden_apps_and_system_usage, { showBatteryHiddenAndSystem }, { copy(showBatteryHiddenAndSystem = it) })
+    }
+}
+
+private fun MutableList<SettingEntry>.frameworkEntries() {
+    system(HyperGoSubPage.COREPATCH_INSTALL, RestartScope.PHONE, { framework }, { copy(framework = it) }) {
+        switch(R.string.disable_apk_digest_verification, { corePatchDisableDigestVerify }, { copy(corePatchDisableDigestVerify = it) })
+        switch(R.string.allow_downgrade_installs, { corePatchAllowDowngrade }, { copy(corePatchAllowDowngrade = it) })
+        switch(R.string.allow_installs_with_different_signature, { corePatchAllowMismatchedSign }, { copy(corePatchAllowMismatchedSign = it) })
+        switch(R.string.bypass_permission_and_shared_signature_checks, { corePatchBypassPermissionSign }, { copy(corePatchBypassPermissionSign = it) })
+        switch(R.string.remove_low_target_sdk_limit, { corePatchBypassMinSdk }, { copy(corePatchBypassMinSdk = it) })
+        switch(R.string.use_native_android_installer, { useNativePackageInstaller }, { copy(useNativePackageInstaller = it) })
+        switch(R.string.allow_uninstalling_or_clearing_protected_system, { allowUninstallProtectedApps }, { copy(allowUninstallProtectedApps = it) })
+        switch(R.string.bypass_adb_and_shell_install_checks, { bypassShellInstallCheck }, { copy(bypassShellInstallCheck = it) })
+        switch(R.string.disable_forced_app_link_domain_verification, { disableDomainVerification }, { copy(disableDomainVerification = it) })
+    }
+
+    system(HyperGoSubPage.DISPLAY_SECURITY, RestartScope.PHONE, { framework }, { copy(framework = it) }) {
+        switch(R.string.allow_screenshots_and_recording_on_protected, { disableFlagSecure }, { copy(disableFlagSecure = it) })
+        switch(R.string.disable_72_hour_lock_screen_password, { disableStrongAuthTimeout }, { copy(disableStrongAuthTimeout = it) })
+        switch(R.string.hide_displaying_over_other_apps_notifications, { hideOverlayAlertNotification }, { copy(hideOverlayAlertNotification = it) })
+        switch(R.string.stop_forced_jumps_xiaomi_app_store, { stopForceMiStoreAndDownload }, { copy(stopForceMiStoreAndDownload = it) })
+        switch(R.string.allow_360_screen_rotation, { allowAllRotations }, { copy(allowAllRotations = it) })
+        choice(
+            R.string.rotation_suggestion_button_in_corner, { rotationSuggestionMode }, { copy(rotationSuggestionMode = it) },
+            R.string.system_default, R.string.force_on, R.string.force_off
+        )
+        switch(R.string.force_advanced_materials_everywhere, { forceAdvancedTextureBlur }, { copy(forceAdvancedTextureBlur = it) })
+        switch(R.string.unlock_forced_dark_mode_allowlist, { unlockForceDarkWhitelist }, { copy(unlockForceDarkWhitelist = it) })
+        entry(R.string.custom_media_volume_steps, { customMediaVolumeSteps }, { copy(customMediaVolumeSteps = it) }) {
+            if (it < 15) getString(R.string.system_default) else getString(R.string.value_steps, it.toString())
+        }
+        switch(R.string.disable_high_volume_warning, { disableHighVolumeWarning }, { copy(disableHighVolumeWarning = it) })
+    }
+
+    system(HyperGoSubPage.BACKGROUND_THERMAL, RestartScope.PHONE, { framework }, { copy(framework = it) }) {
+        // Wireless debugging follows these four values while the phone is running.
+        switch(R.string.keep_wireless_debugging_alive, { adbWifiKeepAlive }, { copy(adbWifiKeepAlive = it) }, scope = null)
+        switch(R.string.start_wireless_debugging_on_boot, { adbWifiAutoStartOnBoot }, { copy(adbWifiAutoStartOnBoot = it) }, scope = null)
+        switch(R.string.fixed_wireless_debugging_port_root, { adbFixedTcpPortEnabled }, { copy(adbFixedTcpPortEnabled = it) }, scope = null)
+        entry(R.string.custom_fixed_port, { adbFixedTcpPort }, { copy(adbFixedTcpPort = it) }, scope = null) { it.toString() }
+        switch(
+            R.string.remove_thermal_process_kills_and_frame,
+            { disableThermalKillAndLimit }, { copy(disableThermalKillAndLimit = it) }, scope = RestartScope.BATTERY
+        )
+        switch(R.string.stop_automatic_background_kills, { disableBackgroundAutoKill }, { copy(disableBackgroundAutoKill = it) })
+        switch(R.string.stop_non_thermal_screen_dimming, { disableNonThermalDimming }, { copy(disableNonThermalDimming = it) })
+        switch(R.string.remove_navigation_charging_limit, { unlockNavChargingCutoff }, { copy(unlockNavChargingCutoff = it) })
+        switch(R.string.hide_clipboard_paste_notices, { disableClipboardToast }, { copy(disableClipboardToast = it) })
+        text(R.string.packages_allowed_read_clipboard_in_background, { bgClipboardReadWhitelist }, { copy(bgClipboardReadWhitelist = it) })
+        switch(R.string.disable_background_wake_up_chain_tracking, { disableWakePathTrack }, { copy(disableWakePathTrack = it) })
+    }
+
+    system(HyperGoSubPage.SETTINGS_ENHANCE, RestartScope.SETTINGS, { settingsStorage }, { copy(settingsStorage = it) }) {
+        switch(R.string.show_hypergo_on_settings_home_page, { injectSettingsEntry }, { copy(injectSettingsEntry = it) })
+        within(R.string.show_hypergo_on_settings_home_page, { injectSettingsEntry }) {
+            text(R.string.entry_title, { settingsEntryTitle }, { copy(settingsEntryTitle = it) })
+            choice(
+                R.string.entry_position, { settingsEntryPosition }, { copy(settingsEntryPosition = it) },
+                R.string.top_list_below_my_device, R.string.middle_near_more_settings, R.string.bottom_list
+            )
+        }
+        switch(R.string.unlock_restricted_settings, { quickGrantHighRiskPerms }, { copy(quickGrantHighRiskPerms = it) })
+        switch(R.string.jump_straight_high_risk_permission_pages, { directJumpHighRiskPerms }, { copy(directJumpHighRiskPerms = it) })
+        switch(R.string.unlock_never_screen_timeout_option, { unlockNeverSleepOption }, { copy(unlockNeverSleepOption = it) })
+        switch(R.string.show_saved_wifi_passwords_in_plain, { showWifiPlaintextPassword }, { copy(showWifiPlaintextPassword = it) })
+        switch(R.string.usb_default_mode_without_dialog, { usbDefaultModeNoDialog }, { copy(usbDefaultModeNoDialog = it) })
+        switch(R.string.restore_google_services_and_cellular_debug, { restoreGoogleAndCellularDebugEntry }, { copy(restoreGoogleAndCellularDebugEntry = it) })
+    }
+
+    system(HyperGoSubPage.STORAGE_FILES, RestartScope.STORAGE, { settingsStorage }, { copy(settingsStorage = it) }) {
+        switch(R.string.unlock_access_android_data_and_obb, { unlockAndroidDataStorage }, { copy(unlockAndroidDataStorage = it) })
+        switch(R.string.single_line_file_names_and_long, { fileExplorerSingleLineFolder }, { copy(fileExplorerSingleLineFolder = it) })
+        switch(R.string.bypass_system_photo_picker, { bypassPhotoPicker }, { copy(bypassPhotoPicker = it) })
+    }
+
+    system(HyperGoSubPage.SHARE_SEARCH, RestartScope.SHARE_SEARCH, { shareSearchNfc }, { copy(shareSearchNfc = it) }) {
+        switch(R.string.block_pinned_ask_xiaoai_rear_display, { shareBlockPinnedXiaoaiAndPin }, { copy(shareBlockPinnedXiaoaiAndPin = it) })
+        switch(R.string.use_clean_aosp_share_sheet, { shareUseAospStyle }, { copy(shareUseAospStyle = it) })
+        text(R.string.packages_pinned_in_share_sheet, { sharePinnedPackages }, { copy(sharePinnedPackages = it) })
+        text(R.string.packages_hidden_from_share_sheet, { shareHiddenPackages }, { copy(shareHiddenPackages = it) })
+        switch(R.string.add_bing_and_google_search, { searchAddBingAndGoogle }, { copy(searchAddBingAndGoogle = it) })
+        text(R.string.custom_search_engine_name, { searchCustomEngineName }, { copy(searchCustomEngineName = it) })
+        text(R.string.custom_search_engine_url_template, { searchCustomEngineUrl }, { copy(searchCustomEngineUrl = it) })
+    }
+
+    system(HyperGoSubPage.NFC_ROAMING, RestartScope.NFC_CARDS, { shareSearchNfc }, { copy(shareSearchNfc = it) }) {
+        switch(R.string.use_nfc_with_screen_off, { nfcScreenOffDetect }, { copy(nfcScreenOffDetect = it) })
+        switch(R.string.mute_nfc_tap_sound, { nfcDisableTapSound }, { copy(nfcDisableTapSound = it) })
+        switch(R.string.turn_nfc_on_and_off, { tsmAutoToggleNfc }, { copy(tsmAutoToggleNfc = it) })
+        switch(R.string.stop_sim_2_roaming_from_triggering, { blockSim2RoamActivate }, { copy(blockSim2RoamActivate = it) })
+    }
+
+    system(HyperGoSubPage.UTILITIES_IME, RestartScope.SYSTEM_TOOLS, { utilitiesIme }, { copy(utilitiesIme = it) }) {
+        switch(R.string.block_splash_and_feed_ads, { remoteControllerBlockAds }, { copy(remoteControllerBlockAds = it) })
+        switch(R.string.unlock_barrage_notification_allowlist, { barrageUnlockAllApps }, { copy(barrageUnlockAllApps = it) })
+        switch(R.string.make_barrage_notifications_non_clickable, { barrageNonClickable }, { copy(barrageNonClickable = it) })
+        entry(R.string.maximum_barrage_text_length, { barrageMaxLength }, { copy(barrageMaxLength = it) }) {
+            if (it < 16) getString(R.string.system_default) else getString(R.string.value_chars, it.toString())
+        }
+        switch(R.string.remove_app_limits_in_backup, { backupAndHuanjiUnlockAll }, { copy(backupAndHuanjiUnlockAll = it) })
+        switch(R.string.complete_xiaomi_cloud_sync_list, { cloudAndPasswordsUnlockSync }, { copy(cloudAndPasswordsUnlockSync = it) })
+        switch(R.string.unlock_mi_fido_passkeys_third_party, { miFidoUnlockPasskeys }, { copy(miFidoUnlockPasskeys = it) })
+        switch(
+            R.string.unlock_full_screen_keyboard_layout_third,
+            { imeUnlockFullScreenBar }, { copy(imeUnlockFullScreenBar = it) }, scope = RestartScope.PHONE
+        )
+        switch(R.string.remove_phrase_and_clipboard_limits, { phraseUnlockClipboardLimits }, { copy(phraseUnlockClipboardLimits = it) })
+    }
+}
+
+private fun MutableList<SettingEntry>.engineeringEntries() {
+    system(HyperGoSubPage.SCOPE_HOT_RELOAD, null, { engineering }, { copy(engineering = it) }) {
+        switch(R.string.allow_hot_reload_regular_app_scopes, { enableHotReload }, { copy(enableHotReload = it) })
+    }
+    system(HyperGoSubPage.DIAGNOSTICS_LOGS, null, { engineering }, { copy(engineering = it) }) {
+        switch(R.string.enable_host_crash_fuse, { safeModeFuseEnabled }, { copy(safeModeFuseEnabled = it) })
+        within(R.string.enable_host_crash_fuse, { safeModeFuseEnabled }) {
+            entry(R.string.fuse_threshold, { safeModeFuseThreshold }, { copy(safeModeFuseThreshold = it) }) {
+                getString(R.string.value_times, it.toString())
+            }
+        }
+        switch(R.string.enable_cross_process_dexkit_disk_cache, { dexKitCacheEnabled }, { copy(dexKitCacheEnabled = it) })
+    }
+}

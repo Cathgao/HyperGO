@@ -108,6 +108,13 @@ class HyperGoPreferences(context: Context) {
         }
     }
 
+    /** Whether the user already agreed to the risk called [key]; every risk is explained once. */
+    fun isRiskAccepted(key: String): Boolean = localPrefs.getBoolean(KEY_RISK_ACCEPTED_PREFIX + key, false)
+
+    fun acceptRisk(key: String) {
+        localPrefs.edit().putBoolean(KEY_RISK_ACCEPTED_PREFIX + key, true).apply()
+    }
+
     fun readAllLocalPrefsSnapshot(): Map<String, Any?> {
         return localPrefs.all.toSortedMap()
     }
@@ -126,8 +133,9 @@ class HyperGoPreferences(context: Context) {
         return localPrefs.getBoolean(KEY_NEEDS_REMOTE_SYNC, false)
     }
 
-    fun syncOnServiceBind() {
-        val remote = HyperGoApp.getRemotePrefsOrNull() ?: return
+    /** Returns true when the framework's settings replaced the local ones. */
+    fun syncOnServiceBind(): Boolean {
+        val remote = HyperGoApp.getRemotePrefsOrNull() ?: return false
         val hasLocalData = localPrefs.contains("sb_island_always_on") ||
             localPrefs.contains("sb_stacked_enabled") ||
             localPrefs.contains(PrefKeys.MODULE_ENABLED)
@@ -149,6 +157,7 @@ class HyperGoPreferences(context: Context) {
             SystemModulesConfig.fromPreferences(remote).writeTo(editor)
             editor.apply()
         }
+        return !shouldPushLocal
     }
 
     fun syncLocalToRemoteIfBound() {
@@ -165,6 +174,7 @@ class HyperGoPreferences(context: Context) {
         private const val KEY_THEME_MODE = "theme_mode"
         private const val KEY_PREDICTIVE_BACK_ENABLED = "predictive_back_enabled"
         private const val KEY_NEEDS_REMOTE_SYNC = "_hypergo_needs_remote_sync"
+        private const val KEY_RISK_ACCEPTED_PREFIX = "_hypergo_risk_accepted_"
         private const val KEY_REMOTE_SYNC_MARKER = "_hypergo_remote_synced_v1"
     }
 }

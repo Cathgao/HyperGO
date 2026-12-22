@@ -1,5 +1,7 @@
 package com.eggfine.hypergo.hook.core
 
+import android.app.Application
+import android.os.Process
 import io.github.libxposed.api.XposedModule
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
@@ -42,7 +44,8 @@ object SafeModeFuse {
                 code = "LSM-FUSE-001",
                 event = "circuit_breaker_tripped",
                 target = key,
-                reason = "failures=$count last=${throwable.javaClass.simpleName}:${throwable.message.orEmpty()}",
+                // The process lets the app tell whether this trip is still in force; see DiagnosticTools.
+                reason = "process=${Application.getProcessName() ?: "system_server"} pid=${Process.myPid()} failures=$count last=${throwable.javaClass.simpleName}:${throwable.message.orEmpty()}",
                 recover = "bypass_hook",
                 throwable = throwable
             )

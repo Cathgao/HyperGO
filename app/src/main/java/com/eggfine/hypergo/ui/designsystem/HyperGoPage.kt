@@ -1,0 +1,139 @@
+package com.eggfine.hypergo.ui.designsystem
+
+import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
+
+/** Where the highlighted row is, so that the page can scroll to it. */
+@Stable
+internal class HighlightTracker {
+    var row: LayoutCoordinates? by mutableStateOf(null)
+        private set
+
+    fun report(coordinates: LayoutCoordinates) {
+        if (row?.isAttached != true) row = coordinates
+    }
+}
+
+internal val LocalHighlightTracker = staticCompositionLocalOf<HighlightTracker?> { null }
+
+/** Called when a highlighted row has been in view long enough. */
+val LocalOnHighlightShown = staticCompositionLocalOf<() -> Unit> { {} }
+
+private const val HIGHLIGHT_DURATION_MS = 2_400L
+
+/** Below this window height a fixed preview would leave too little room for the settings. */
+private val MIN_WINDOW_HEIGHT_FOR_PINNING = 480.dp
+
+/**
+ * Scroll container of a feature page.
+ *
+ * [pinned] stays in view above the settings, so that its effect can be watched while changing them.
+ * When a row of the page is highlighted, the page scrolls to it.
+ */
+@Composable
+fun HyperGoPageList(
+    contentPadding: PaddingValues,
+    modifier: Modifier = Modifier,
+    pinned: (@Composable () -> Unit)? = null,
+    content: LazyListScope.() -> Unit
+) {
+    val listState = rememberLazyListState()
+    val highlightedTitle = LocalHighlightedItemTitle.current
+    val tracker = remember(highlightedTitle) { HighlightTracker() }
+    val onHighlightShown by rememberUpdatedState(LocalOnHighlightShown.current)
+    var list by remember { mutableStateOf<LayoutCoordinates?>(null) }
+
+    LaunchedEffect(tracker) {
+        if (highlightedTitle != null) {
+            listState.revealHighlightedRow(tracker) { list }
+            delay(HIGHLIGHT_DURATION_MS)
+            onHighlightShown()
+        }
+    }
+
+    val windowHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
+    val keepInView = pinned != null && windowHeight >= MIN_WINDOW_HEIGHT_FOR_PINNING
+    val top = contentPadding.calculateTopPadding()
+
+    CompositionLocalProvider(LocalHighlightTracker provides tracker) {
+        Column(Modifier.fillMaxSize()) {
+            if (pinned != null && keepInView) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = top + 6.dp, bottom = 6.dp)
+                ) {
+                    pinned()
+                }
+            }
+            LazyColumn(
+                state = listState,
+                modifier = modifier
+                    .weight(1f)
+                    .onGloballyPositioned { list = it },
+                contentPadding = PaddingValues(
+                    top = if (keepInView) 0.dp else top + 6.dp,
+                    bottom = contentPadding.calculateBottomPadding() + 24.dp
+                )
+            ) {
+                if (pinned != null && !keepInView) {
+                    item(key = "pinned") {
+                        Box(Modifier.padding(top = 6.dp, bottom = 6.dp)) { pinned() }
+                    }
+                }
+                content()
+            }
+        }
+    }
+}
+
+/**
+ * Rows outside the viewport do not exist yet, so walk down the page until the highlighted one
+ * reports its position, then move it to the upper third of the screen.
+ */
+private suspend fun LazyListState.revealHighlightedRow(tracker: HighlightTracker, list: () -> LayoutCoordinates?) {
+    repeat(2) { withFrameNanos {} }
+    if (tracker.row == null) scrollToItem(0)
+    withFrameNanos {}
+    while (tracker.row == null && canScrollForward) {
+        scrollBy(layoutInfo.viewportSize.height * 0.8f)
+        withFrameNanos {}
+    }
+    val row = tracker.row?.takeIf { it.isAttached }
+    val listCoordinates = list()?.takeIf { it.isAttached }
+    if (row == null || listCoordinates == null) {
+        scrollToItem(0)
+        return
+    }
+    val y = listCoordinates.localPositionOf(row, Offset.Zero).y
+    animateScrollBy(y - listCoordinates.size.height * 0.3f)
+}

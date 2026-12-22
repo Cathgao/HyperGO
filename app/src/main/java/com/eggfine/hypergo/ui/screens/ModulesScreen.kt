@@ -14,36 +14,33 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.UiStyle
-import com.eggfine.hypergo.hook.core.SignalIconStyle
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.SystemModuleCatalog
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
-import com.eggfine.hypergo.ui.HyperGoPreset
 import com.eggfine.hypergo.ui.HyperGoSubPage
 import com.eggfine.hypergo.ui.HyperGoUiState
 import com.eggfine.hypergo.ui.designsystem.HyperGoActionItem
-import com.eggfine.hypergo.ui.designsystem.HyperGoApplyScopeBanner
+import com.eggfine.hypergo.ui.designsystem.HyperGoButtonItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoCard
 import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
+import com.eggfine.hypergo.ui.designsystem.HyperGoLinkedSwitchItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoNavEntryItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoSearchBar
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
-import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoSystemIcons
 import com.eggfine.hypergo.ui.designsystem.LocalIsDarkTheme
 import com.eggfine.hypergo.ui.designsystem.LocalUiStyle
 import com.eggfine.hypergo.ui.search.FeatureSearchIndex
 import com.eggfine.hypergo.ui.search.SearchableFeature
-import kotlin.math.abs
 
 @Composable
-@Suppress("UNUSED_PARAMETER")
 fun ModulesScreen(
     state: HyperGoUiState,
     contentPadding: PaddingValues,
@@ -52,11 +49,9 @@ fun ModulesScreen(
     onSearchQueryChange: (String) -> Unit,
     onRefreshFramework: () -> Unit,
     onRequestMissingScopes: () -> Unit = {},
-    onApplyPreset: (HyperGoPreset) -> Unit = {},
     onOpenSubPage: (HyperGoSubPage) -> Unit,
-    onOpenSubPageFromSearch: (HyperGoSubPage, String) -> Unit = { page, _ -> onOpenSubPage(page) },
-    onApplyPendingRestart: () -> Unit = {},
-    onDismissPendingRestart: () -> Unit = {},
+    onOpenSubPageAt: (HyperGoSubPage, String) -> Unit,
+    onRebootPhone: () -> Unit,
     onUpdateStatusBar: ((StatusBarConfig) -> StatusBarConfig) -> Unit,
     onUpdateSystem: ((SystemModulesConfig) -> SystemModulesConfig) -> Unit
 ) {
@@ -138,6 +133,25 @@ fun ModulesScreen(
     }
     val readyScopeCount = (totalScopes - missingScopeCount).coerceIn(0, totalScopes)
 
+    /** An entry of the home page; shows how many settings on [page] are in use. */
+    @Composable
+    fun PageEntry(
+        icon: ImageVector,
+        tint: Color,
+        page: HyperGoSubPage,
+        onOpen: (HyperGoSubPage) -> Unit = onOpenSubPage
+    ) {
+        val active = state.activeCounts[page] ?: 0
+        HyperGoNavEntryItem(
+            icon = icon,
+            title = stringResource(page.titleRes),
+            iconTint = tint,
+            trailingText = if (active > 0) stringResource(R.string.active_count, active) else null,
+            accentTrailing = true,
+            onClick = { onOpen(page) }
+        )
+    }
+
     @Composable
     fun SearchResultsContent(
         query: String,
@@ -165,24 +179,26 @@ fun ModulesScreen(
                     val setSysBool = item.setSystemBool
                     when {
                         getSbBool != null && setSbBool != null -> {
-                            HyperGoSwitchItem(
+                            HyperGoLinkedSwitchItem(
                                 title = itemTitle,
                                 summary = itemGroup,
                                 checked = getSbBool(sb),
                                 onCheckedChange = { checked ->
                                     onUpdateStatusBar { setSbBool(it, checked) }
-                                }
+                                },
+                                onOpen = { onJump(item.targetPage, itemTitle) }
                             )
                         }
 
                         getSysBool != null && setSysBool != null -> {
-                            HyperGoSwitchItem(
+                            HyperGoLinkedSwitchItem(
                                 title = itemTitle,
                                 summary = itemGroup,
                                 checked = getSysBool(sys),
                                 onCheckedChange = { checked ->
                                     onUpdateSystem { setSysBool(it, checked) }
-                                }
+                                },
+                                onOpen = { onJump(item.targetPage, itemTitle) }
                             )
                         }
 
@@ -229,41 +245,11 @@ fun ModulesScreen(
                         }
                         HyperGoSectionTitle(stringResource(R.string.shortcuts))
                         HyperGoCard {
-                            HyperGoNavEntryItem(
-                                icon = HyperGoSystemIcons.SubScreenRear,
-                                title = stringResource(R.string.rear_display_and_app_vault),
-                                iconTint = cSubScreen,
-                                trailingText = if (sys.subScreen.isAnyActive()) stringResource(R.string.state_on) else stringResource(R.string.open),
-                                onClick = { quickJump(HyperGoSubPage.SUB_SCREEN) }
-                            )
-                            HyperGoNavEntryItem(
-                                icon = HyperGoSystemIcons.FlashlightIsland,
-                                title = stringResource(R.string.hyperisland_4_0_and_lock_screen),
-                                iconTint = cIsland4,
-                                trailingText = if (sys.island4.isAnyActive()) stringResource(R.string.state_on) else stringResource(R.string.open),
-                                onClick = { quickJump(HyperGoSubPage.ISLAND4_FLASHLIGHT) }
-                            )
-                            HyperGoNavEntryItem(
-                                icon = HyperGoSystemIcons.PhoneCall,
-                                title = stringResource(R.string.calls_and_voip_recording),
-                                iconTint = cTelecom,
-                                trailingText = if (sys.telecom.isAnyActive() || sys.connectAudio.voipUnlockAllAppsRecording) stringResource(R.string.state_on) else stringResource(R.string.open),
-                                onClick = { quickJump(HyperGoSubPage.TELECOM) }
-                            )
-                            HyperGoNavEntryItem(
-                                icon = HyperGoSystemIcons.SparkleAi,
-                                title = stringResource(R.string.page_hyperai_taplus),
-                                iconTint = cHyperAi,
-                                trailingText = if (sys.hyperAi.isAnyActive()) stringResource(R.string.state_on) else stringResource(R.string.open),
-                                onClick = { quickJump(HyperGoSubPage.HYPER_AI) }
-                            )
-                            HyperGoNavEntryItem(
-                                icon = HyperGoSystemIcons.DualSignal,
-                                title = stringResource(R.string.stacked_signal_icon),
-                                iconTint = cSignal,
-                                trailingText = if (sb.stackedSignalEnabled) stringResource(R.string.state_on) else stringResource(R.string.state_off),
-                                onClick = { quickJump(HyperGoSubPage.STACKED_SIGNAL) }
-                            )
+                            PageEntry(HyperGoSystemIcons.SubScreenRear, cSubScreen, HyperGoSubPage.SUB_SCREEN, quickJump)
+                            PageEntry(HyperGoSystemIcons.FlashlightIsland, cIsland4, HyperGoSubPage.ISLAND4_FLASHLIGHT, quickJump)
+                            PageEntry(HyperGoSystemIcons.PhoneCall, cTelecom, HyperGoSubPage.TELECOM, quickJump)
+                            PageEntry(HyperGoSystemIcons.SparkleAi, cHyperAi, HyperGoSubPage.HYPER_AI, quickJump)
+                            PageEntry(HyperGoSystemIcons.DualSignal, cSignal, HyperGoSubPage.STACKED_SIGNAL, quickJump)
                         }
                     } else {
                         SearchResultsContent(
@@ -271,7 +257,7 @@ fun ModulesScreen(
                             results = searchResults,
                             onJump = { page, title ->
                                 focusManager.clearFocus()
-                                onOpenSubPageFromSearch(page, title)
+                                onOpenSubPageAt(page, title)
                             }
                         )
                     }
@@ -291,53 +277,54 @@ fun ModulesScreen(
                     results = searchResults,
                     onJump = { page, title ->
                         focusManager.clearFocus()
-                        onOpenSubPageFromSearch(page, title)
+                        onOpenSubPageAt(page, title)
                     }
                 )
             }
             return@LazyColumn
         }
 
-        // Native Miuix framework status card (1-row ArrowPreference)
-        item(key = "framework_status") {
-            val statusTitle = when {
-                !state.moduleEnabled -> stringResource(R.string.hypergo_is_paused)
-                fw.isBound -> stringResource(R.string.framework_api_active, fw.frameworkName.ifBlank { "LSPosed" }, fw.apiVersion)
-                else -> stringResource(R.string.module_not_active)
-            }
-            val statusSummary = when {
-                !state.moduleEnabled -> stringResource(R.string.turn_module_back_on_in_settings)
-                fw.isBound && missingScopeCount > 0 -> stringResource(R.string.tap_add_missing_recommended_hyperos_4, missingScopeCount)
-                !fw.isBound -> stringResource(R.string.enable_module_in_lsposed_and_select)
-                else -> null
-            }
-            val statusTrailing = when {
-                !fw.isBound -> stringResource(R.string.framework_unbound)
-                missingScopeCount > 0 -> stringResource(R.string.scopes_add_missing, readyScopeCount, totalScopes)
-                else -> stringResource(R.string.scopes_ratio, readyScopeCount, totalScopes)
-            }
-
-            HyperGoCard {
-                HyperGoActionItem(
-                    title = statusTitle,
-                    summary = statusSummary,
-                    trailingText = statusTrailing,
-                    onClick = if (fw.isBound && missingScopeCount > 0) {
-                        onRequestMissingScopes
-                    } else {
-                        onRefreshFramework
-                    }
-                )
+        if (state.moduleEnabled && state.frameworkChecked && !fw.isBound) {
+            item(key = "setup_guide") {
+                SetupGuide(onCheckAgain = onRefreshFramework, onRebootPhone = onRebootPhone)
             }
         }
 
-        if (state.pendingRestartScope != null) {
-            item(key = "home_pending_restart") {
-                HyperGoApplyScopeBanner(
-                    visible = true,
-                    targetLabel = stringResource(state.pendingRestartScope.second),
-                    onDismissClick = onDismissPendingRestart,
-                    onApplyClick = onApplyPendingRestart
+        // Native Miuix framework status card
+        item(key = "framework_status") {
+            HyperGoCard {
+                if (!state.moduleEnabled || fw.isBound || !state.frameworkChecked) {
+                    val connecting = state.moduleEnabled && !fw.isBound
+                    HyperGoActionItem(
+                        title = when {
+                            !state.moduleEnabled -> stringResource(R.string.hypergo_is_paused)
+                            connecting -> stringResource(R.string.connecting_to_framework)
+                            else -> stringResource(R.string.framework_api_active, fw.frameworkName.ifBlank { "LSPosed" }, fw.apiVersion)
+                        },
+                        summary = when {
+                            !state.moduleEnabled -> stringResource(R.string.turn_module_back_on_in_settings)
+                            connecting || missingScopeCount == 0 -> null
+                            else -> stringResource(R.string.tap_add_missing_recommended_hyperos_4, missingScopeCount)
+                        },
+                        trailingText = when {
+                            connecting -> null
+                            !fw.isBound -> stringResource(R.string.framework_unbound)
+                            missingScopeCount > 0 -> stringResource(R.string.scopes_add_missing, readyScopeCount, totalScopes)
+                            else -> stringResource(R.string.scopes_ratio, readyScopeCount, totalScopes)
+                        },
+                        onClick = if (fw.isBound && missingScopeCount > 0) onRequestMissingScopes else onRefreshFramework
+                    )
+                    HyperGoDivider()
+                }
+                HyperGoActionItem(
+                    title = if (state.modifiedSettings.isEmpty()) {
+                        stringResource(R.string.modified_empty)
+                    } else {
+                        stringResource(R.string.modified_count, state.modifiedSettings.size)
+                    },
+                    summary = if (state.modifiedSettings.isEmpty()) null else stringResource(R.string.modified_summary),
+                    trailingText = if (state.modifiedSettings.isEmpty()) null else stringResource(R.string.view),
+                    onClick = if (state.modifiedSettings.isEmpty()) null else ({ onOpenSubPage(HyperGoSubPage.MODIFIED) })
                 )
             }
         }
@@ -346,138 +333,27 @@ fun ModulesScreen(
         item(key = "group_statusbar_island") {
             HyperGoSectionTitle(stringResource(R.string.status_bar_and_hyperisland))
             HyperGoCard {
-                val rowActive = abs(sb.rowScale - 1.0f) >= 0.005f || abs(sb.rowOffsetYDp) >= 0.05f
-                HyperGoNavEntryItem(
-                    icon = HyperGoSystemIcons.StatusBarRow,
-                    title = stringResource(R.string.row_size_and_position),
-                    iconTint = cIconTuner,
-                    trailingText = if (rowActive) stringResource(R.string.state_on) else stringResource(R.string.default_value),
-                    onClick = { onOpenSubPage(HyperGoSubPage.STATUSBAR_ROW) }
-                )
+                PageEntry(HyperGoSystemIcons.StatusBarRow, cIconTuner, HyperGoSubPage.STATUSBAR_ROW)
                 HyperGoDivider()
-
-                HyperGoNavEntryItem(
-                    icon = HyperGoSystemIcons.Clock,
-                    title = stringResource(R.string.page_clock_font),
-                    iconTint = cClock,
-                    trailingText = when {
-                        sb.clockEnabled && sb.fontEnabled -> stringResource(R.string.state_on)
-                        sb.clockEnabled -> stringResource(R.string.clock)
-                        sb.fontEnabled -> stringResource(R.string.font)
-                        else -> stringResource(R.string.default_value)
-                    },
-                    onClick = { onOpenSubPage(HyperGoSubPage.CLOCK_FONT) }
-                )
+                PageEntry(HyperGoSystemIcons.Clock, cClock, HyperGoSubPage.CLOCK_FONT)
                 HyperGoDivider()
-
-                val mobileActive = sb.mobileHideSim1 || sb.mobileHideSim2 || sb.mobileOnlyDataSim ||
-                    sb.mobileCustomTypeEnabled || sb.mobileStandaloneType != 0 || sb.mobileSwapTypeSignal ||
-                    sb.mobileHideType || sb.mobileHideTypeOnWifi || sb.mobileHideActivity ||
-                    sb.mobileHideRoam || sb.mobileHideVolte || sb.mobileHideVowifi || sb.mobileHideHd
-                HyperGoNavEntryItem(
-                    icon = HyperGoSystemIcons.Cellular5G,
-                    title = stringResource(R.string.mobile_network_and_5g),
-                    iconTint = cMobile,
-                    trailingText = if (mobileActive) stringResource(R.string.state_on) else stringResource(R.string.default_value),
-                    onClick = { onOpenSubPage(HyperGoSubPage.MOBILE) }
-                )
+                PageEntry(HyperGoSystemIcons.Cellular5G, cMobile, HyperGoSubPage.MOBILE)
                 HyperGoDivider()
-
-                HyperGoNavEntryItem(
-                    icon = HyperGoSystemIcons.DualSignal,
-                    title = stringResource(R.string.stacked_signal_icon),
-                    iconTint = cSignal,
-                    trailingText = if (sb.stackedSignalEnabled) {
-                        when (SignalIconStyle.fromCode(sb.stackedSignalStyle)) {
-                            SignalIconStyle.HYPEROS3 -> stringResource(R.string.classic_bars)
-                            SignalIconStyle.IOS26 -> "iOS 26"
-                            SignalIconStyle.IOS27 -> "iOS 27"
-                            SignalIconStyle.CUSTOM_SVG -> stringResource(R.string.custom)
-                        }
-                    } else {
-                        stringResource(R.string.state_off)
-                    },
-                    onClick = { onOpenSubPage(HyperGoSubPage.STACKED_SIGNAL) }
-                )
+                PageEntry(HyperGoSystemIcons.DualSignal, cSignal, HyperGoSubPage.STACKED_SIGNAL)
                 HyperGoDivider()
-
-                val wifiActive = sb.wifiStandardMode != 0 || sb.wifiHideActivity || sb.wifiActivityRight ||
-                    sb.wifiHideUnavailable || sb.wifiSwapMobile || sb.wifiCustomIconStyle != 0
-                HyperGoNavEntryItem(
-                    icon = HyperGoSystemIcons.Wifi,
-                    title = stringResource(R.string.wifi_icon),
-                    iconTint = cWifi,
-                    trailingText = if (wifiActive) stringResource(R.string.state_on) else stringResource(R.string.default_value),
-                    onClick = { onOpenSubPage(HyperGoSubPage.WIFI) }
-                )
+                PageEntry(HyperGoSystemIcons.Wifi, cWifi, HyperGoSubPage.WIFI)
                 HyperGoDivider()
-
-                val batActive = sb.batteryStyleStatusBar != 0 || sb.batteryStyleControlCenter != 0 ||
-                    sb.batteryIconScale != 1.0f ||
-                    sb.batteryHideChargingIcon || sb.batterySwapIconPercent || sb.batteryDetailEnabled
-                HyperGoNavEntryItem(
-                    icon = HyperGoSystemIcons.Battery,
-                    title = stringResource(R.string.battery),
-                    iconTint = cBattery,
-                    trailingText = if (batActive) stringResource(R.string.state_on) else stringResource(R.string.default_value),
-                    onClick = { onOpenSubPage(HyperGoSubPage.BATTERY) }
-                )
+                PageEntry(HyperGoSystemIcons.Battery, cBattery, HyperGoSubPage.BATTERY)
                 HyperGoDivider()
-
-                HyperGoNavEntryItem(
-                    icon = HyperGoSystemIcons.NetSpeed,
-                    title = stringResource(R.string.network_speed),
-                    iconTint = cNetSpeed,
-                    trailingText = if (sb.netSpeedEnabled) "${sb.netSpeedRefreshSec}s" else stringResource(R.string.default_value),
-                    onClick = { onOpenSubPage(HyperGoSubPage.NET_SPEED) }
-                )
+                PageEntry(HyperGoSystemIcons.NetSpeed, cNetSpeed, HyperGoSubPage.NET_SPEED)
                 HyperGoDivider()
-
-                val tunerActive = sb.ignoreSysIconHide || sb.hiddenStatusBarSlots.isNotEmpty() ||
-                    sb.hiddenControlCenterSlots.isNotEmpty() || sb.iconCustomOrderEnabled ||
-                    sb.alarmPreRingHours > 0 || sb.notifMaxIcons > 0
-                HyperGoNavEntryItem(
-                    icon = HyperGoSystemIcons.IconTuner,
-                    title = stringResource(R.string.icon_visibility_and_order),
-                    iconTint = cIconTuner,
-                    trailingText = if (tunerActive) stringResource(R.string.state_on) else stringResource(R.string.default_value),
-                    onClick = { onOpenSubPage(HyperGoSubPage.ICON_TUNER) }
-                )
+                PageEntry(HyperGoSystemIcons.IconTuner, cIconTuner, HyperGoSubPage.ICON_TUNER)
                 HyperGoDivider()
-
-                HyperGoNavEntryItem(
-                    icon = HyperGoSystemIcons.LeftCompound,
-                    title = stringResource(R.string.left_side_and_combined_icons),
-                    iconTint = cLeftCompound,
-                    trailingText = if (sb.leftContainerEnabled || sb.compoundIconEnabled) stringResource(R.string.state_on) else stringResource(R.string.state_off),
-                    onClick = { onOpenSubPage(HyperGoSubPage.LEFT_COMPOUND) }
-                )
+                PageEntry(HyperGoSystemIcons.LeftCompound, cLeftCompound, HyperGoSubPage.LEFT_COMPOUND)
                 HyperGoDivider()
-
-                val islandActive = sb.islandAlwaysOn || sb.islandUnlockWhitelist ||
-                    sb.islandUnlockMediaMiniWindow || sb.hideStrongToast ||
-                    sb.gestureSingleTapAction != 0 || sb.gestureDoubleTapAction != 0 ||
-                    sb.regionSamplingMode != 0
-                HyperGoNavEntryItem(
-                    icon = HyperGoSystemIcons.DynamicIsland,
-                    title = stringResource(R.string.always_on_hyperisland_and_gestures),
-                    iconTint = cIsland,
-                    trailingText = when {
-                        sb.islandAlwaysOn -> stringResource(R.string.state_always_on)
-                        islandActive -> stringResource(R.string.state_on)
-                        else -> stringResource(R.string.default_value)
-                    },
-                    onClick = { onOpenSubPage(HyperGoSubPage.ISLAND_GESTURE) }
-                )
+                PageEntry(HyperGoSystemIcons.DynamicIsland, cIsland, HyperGoSubPage.ISLAND_GESTURE)
                 HyperGoDivider()
-
-                HyperGoNavEntryItem(
-                    icon = HyperGoSystemIcons.FlashlightIsland,
-                    title = stringResource(R.string.hyperisland_4_0_and_lock_screen),
-                    iconTint = cIsland4,
-                    trailingText = if (sys.island4.isAnyActive()) stringResource(R.string.state_on) else stringResource(R.string.default_value),
-                    onClick = { onOpenSubPage(HyperGoSubPage.ISLAND4_FLASHLIGHT) }
-                )
+                PageEntry(HyperGoSystemIcons.FlashlightIsland, cIsland4, HyperGoSubPage.ISLAND4_FLASHLIGHT)
             }
         }
 
@@ -485,29 +361,11 @@ fun ModulesScreen(
         item(key = "group_launcher_notif_cc") {
             HyperGoSectionTitle(stringResource(R.string.home_screen_notifications_and_control_center))
             HyperGoCard {
-                HyperGoNavEntryItem(
-                    icon = HyperGoSystemIcons.NotifControl,
-                    title = stringResource(R.string.notifications_and_control_center),
-                    iconTint = cNotifCc,
-                    trailingText = if (sys.notifCc.isAnyActive()) stringResource(R.string.state_on) else stringResource(R.string.default_value),
-                    onClick = { onOpenSubPage(HyperGoSubPage.NOTIF_CONTROL_CENTER) }
-                )
+                PageEntry(HyperGoSystemIcons.NotifControl, cNotifCc, HyperGoSubPage.NOTIF_CONTROL_CENTER)
                 HyperGoDivider()
-                HyperGoNavEntryItem(
-                    icon = HyperGoSystemIcons.GestureNav,
-                    title = stringResource(R.string.gestures_and_recents),
-                    iconTint = cGestureNav,
-                    trailingText = if (sys.gestureNav.isAnyActive()) stringResource(R.string.state_on) else stringResource(R.string.default_value),
-                    onClick = { onOpenSubPage(HyperGoSubPage.GESTURE_NAV) }
-                )
+                PageEntry(HyperGoSystemIcons.GestureNav, cGestureNav, HyperGoSubPage.GESTURE_NAV)
                 HyperGoDivider()
-                HyperGoNavEntryItem(
-                    icon = HyperGoSystemIcons.SubScreenRear,
-                    title = stringResource(R.string.rear_display_and_app_vault),
-                    iconTint = cSubScreen,
-                    trailingText = if (sys.subScreen.isAnyActive()) stringResource(R.string.state_on) else stringResource(R.string.default_value),
-                    onClick = { onOpenSubPage(HyperGoSubPage.SUB_SCREEN) }
-                )
+                PageEntry(HyperGoSystemIcons.SubScreenRear, cSubScreen, HyperGoSubPage.SUB_SCREEN)
             }
         }
 
@@ -515,41 +373,13 @@ fun ModulesScreen(
         item(key = "group_ai_connect") {
             HyperGoSectionTitle(stringResource(R.string.hyperai_and_cross_device_features))
             HyperGoCard {
-                HyperGoNavEntryItem(
-                    icon = HyperGoSystemIcons.SparkleAi,
-                    title = stringResource(R.string.page_hyperai_taplus),
-                    iconTint = cHyperAi,
-                    trailingText = if (sys.hyperAi.isAnyActive()) stringResource(R.string.state_on) else stringResource(R.string.default_value),
-                    onClick = { onOpenSubPage(HyperGoSubPage.HYPER_AI) }
-                )
+                PageEntry(HyperGoSystemIcons.SparkleAi, cHyperAi, HyperGoSubPage.HYPER_AI)
                 HyperGoDivider()
-                val btAudioOnlyActive = sys.connectAudio.btUnlockIslandPopupWhitelist ||
-                    sys.connectAudio.btEnhanceAirPodsAndHeadset ||
-                    sys.connectAudio.btUnlockAuracast ||
-                    sys.connectAudio.voipUnlockBtAndDistAudio
-                HyperGoNavEntryItem(
-                    icon = HyperGoSystemIcons.BluetoothAudio,
-                    title = stringResource(R.string.bluetooth_and_audio),
-                    iconTint = cBtAudio,
-                    trailingText = if (btAudioOnlyActive) stringResource(R.string.state_on) else stringResource(R.string.default_value),
-                    onClick = { onOpenSubPage(HyperGoSubPage.BLUETOOTH_AUDIO) }
-                )
+                PageEntry(HyperGoSystemIcons.BluetoothAudio, cBtAudio, HyperGoSubPage.BLUETOOTH_AUDIO)
                 HyperGoDivider()
-                HyperGoNavEntryItem(
-                    icon = HyperGoSystemIcons.CarWithWheel,
-                    title = stringResource(R.string.carwith),
-                    iconTint = cCarWith,
-                    trailingText = if (sys.connectAudio.isCarWithActive()) stringResource(R.string.state_on) else stringResource(R.string.default_value),
-                    onClick = { onOpenSubPage(HyperGoSubPage.CARWITH_CONNECT) }
-                )
+                PageEntry(HyperGoSystemIcons.CarWithWheel, cCarWith, HyperGoSubPage.CARWITH_CONNECT)
                 HyperGoDivider()
-                HyperGoNavEntryItem(
-                    icon = HyperGoSystemIcons.HyperConnectLink,
-                    title = stringResource(R.string.hyperconnect),
-                    iconTint = cHyperConnect,
-                    trailingText = if (sys.connectAudio.isHyperConnectActive()) stringResource(R.string.state_on) else stringResource(R.string.default_value),
-                    onClick = { onOpenSubPage(HyperGoSubPage.HYPER_CONNECT) }
-                )
+                PageEntry(HyperGoSystemIcons.HyperConnectLink, cHyperConnect, HyperGoSubPage.HYPER_CONNECT)
             }
         }
 
@@ -557,53 +387,17 @@ fun ModulesScreen(
         item(key = "group_apps_downloads") {
             HyperGoSectionTitle(stringResource(R.string.app_cleanup_and_downloads))
             HyperGoCard {
-                HyperGoNavEntryItem(
-                    icon = HyperGoSystemIcons.PackageInstaller,
-                    title = stringResource(R.string.package_installer),
-                    iconTint = cInstaller,
-                    trailingText = if (sys.packageInstaller.isAnyActive()) stringResource(R.string.state_on) else stringResource(R.string.default_value),
-                    onClick = { onOpenSubPage(HyperGoSubPage.PACKAGE_INSTALLER) }
-                )
+                PageEntry(HyperGoSystemIcons.PackageInstaller, cInstaller, HyperGoSubPage.PACKAGE_INSTALLER)
                 HyperGoDivider()
-                HyperGoNavEntryItem(
-                    icon = HyperGoSystemIcons.AppMarket,
-                    title = stringResource(R.string.page_app_store),
-                    iconTint = cMarket,
-                    trailingText = if (sys.market.isAnyActive()) stringResource(R.string.state_on) else stringResource(R.string.default_value),
-                    onClick = { onOpenSubPage(HyperGoSubPage.MARKET) }
-                )
+                PageEntry(HyperGoSystemIcons.AppMarket, cMarket, HyperGoSubPage.MARKET)
                 HyperGoDivider()
-                HyperGoNavEntryItem(
-                    icon = HyperGoSystemIcons.SystemUpdate,
-                    title = stringResource(R.string.page_system_update),
-                    iconTint = cUpdater,
-                    trailingText = if (sys.updater.isAnyActive()) stringResource(R.string.state_on) else stringResource(R.string.default_value),
-                    onClick = { onOpenSubPage(HyperGoSubPage.UPDATER) }
-                )
+                PageEntry(HyperGoSystemIcons.SystemUpdate, cUpdater, HyperGoSubPage.UPDATER)
                 HyperGoDivider()
-                HyperGoNavEntryItem(
-                    icon = HyperGoSystemIcons.DownloadManager,
-                    title = stringResource(R.string.page_downloads),
-                    iconTint = cDownloads,
-                    trailingText = if (sys.downloads.isAnyActive()) stringResource(R.string.state_on) else stringResource(R.string.default_value),
-                    onClick = { onOpenSubPage(HyperGoSubPage.DOWNLOADS) }
-                )
+                PageEntry(HyperGoSystemIcons.DownloadManager, cDownloads, HyperGoSubPage.DOWNLOADS)
                 HyperGoDivider()
-                HyperGoNavEntryItem(
-                    icon = HyperGoSystemIcons.BrowserGlobe,
-                    title = stringResource(R.string.xiaomi_browser),
-                    iconTint = cBrowser,
-                    trailingText = if (sys.browser.isAnyActive()) stringResource(R.string.state_on) else stringResource(R.string.default_value),
-                    onClick = { onOpenSubPage(HyperGoSubPage.BROWSER) }
-                )
+                PageEntry(HyperGoSystemIcons.BrowserGlobe, cBrowser, HyperGoSubPage.BROWSER)
                 HyperGoDivider()
-                HyperGoNavEntryItem(
-                    icon = HyperGoSystemIcons.ThemePalette,
-                    title = stringResource(R.string.themes),
-                    iconTint = cTheme,
-                    trailingText = if (sys.themeManager.isAnyActive()) stringResource(R.string.state_on) else stringResource(R.string.default_value),
-                    onClick = { onOpenSubPage(HyperGoSubPage.THEME_MANAGER) }
-                )
+                PageEntry(HyperGoSystemIcons.ThemePalette, cTheme, HyperGoSubPage.THEME_MANAGER)
             }
         }
 
@@ -611,48 +405,15 @@ fun ModulesScreen(
         item(key = "group_comm_privacy_security") {
             HyperGoSectionTitle(stringResource(R.string.communication_privacy_and_security))
             HyperGoCard {
-                val telecomVoipActive = sys.telecom.isAnyActive() ||
-                    sys.connectAudio.voipUnlockAllAppsRecording ||
-                    sys.connectAudio.voipUnlockBtAndDistAudio
-                HyperGoNavEntryItem(
-                    icon = HyperGoSystemIcons.PhoneCall,
-                    title = stringResource(R.string.calls_and_voip_recording),
-                    iconTint = cTelecom,
-                    trailingText = if (telecomVoipActive) stringResource(R.string.state_on) else stringResource(R.string.default_value),
-                    onClick = { onOpenSubPage(HyperGoSubPage.TELECOM) }
-                )
+                PageEntry(HyperGoSystemIcons.PhoneCall, cTelecom, HyperGoSubPage.TELECOM)
                 HyperGoDivider()
-                HyperGoNavEntryItem(
-                    icon = HyperGoSystemIcons.MessageModem,
-                    title = stringResource(R.string.messages_and_contacts),
-                    iconTint = cCommModem,
-                    trailingText = if (sys.commModem.isMmsOrContactsActive()) stringResource(R.string.state_on) else stringResource(R.string.default_value),
-                    onClick = { onOpenSubPage(HyperGoSubPage.COMM_MODEM) }
-                )
+                PageEntry(HyperGoSystemIcons.MessageModem, cCommModem, HyperGoSubPage.COMM_MODEM)
                 HyperGoDivider()
-                HyperGoNavEntryItem(
-                    icon = HyperGoSystemIcons.SimModem,
-                    title = stringResource(R.string.modem_and_dual_sim),
-                    iconTint = cModemNet,
-                    trailingText = if (sys.commModem.isPhoneActive()) stringResource(R.string.state_on) else stringResource(R.string.default_value),
-                    onClick = { onOpenSubPage(HyperGoSubPage.MODEM_NETWORK) }
-                )
+                PageEntry(HyperGoSystemIcons.SimModem, cModemNet, HyperGoSubPage.MODEM_NETWORK)
                 HyperGoDivider()
-                HyperGoNavEntryItem(
-                    icon = HyperGoSystemIcons.AntiFraudShield,
-                    title = stringResource(R.string.cloud_control_anti_fraud_and_telemetry),
-                    iconTint = cAntiFraud,
-                    trailingText = if (sys.security.isAntiFraudActive()) stringResource(R.string.state_on) else stringResource(R.string.default_value),
-                    onClick = { onOpenSubPage(HyperGoSubPage.ANTIFRAUD_TELEMETRY) }
-                )
+                PageEntry(HyperGoSystemIcons.AntiFraudShield, cAntiFraud, HyperGoSubPage.ANTIFRAUD_TELEMETRY)
                 HyperGoDivider()
-                HyperGoNavEntryItem(
-                    icon = HyperGoSystemIcons.SecurityCenter,
-                    title = stringResource(R.string.page_security_app),
-                    iconTint = cSecCenter,
-                    trailingText = if (sys.security.isSecurityCenterUiActive()) stringResource(R.string.state_on) else stringResource(R.string.default_value),
-                    onClick = { onOpenSubPage(HyperGoSubPage.SECURITY_CENTER_UI) }
-                )
+                PageEntry(HyperGoSystemIcons.SecurityCenter, cSecCenter, HyperGoSubPage.SECURITY_CENTER_UI)
             }
         }
 
@@ -660,69 +421,21 @@ fun ModulesScreen(
         item(key = "group_framework_geek") {
             HyperGoSectionTitle(stringResource(R.string.system_framework_and_power_tools))
             HyperGoCard {
-                HyperGoNavEntryItem(
-                    icon = HyperGoSystemIcons.CorePatch,
-                    title = stringResource(R.string.corepatch_and_app_installation),
-                    iconTint = cCorePatch,
-                    trailingText = if (sys.framework.isCorePatchOrInstallActive()) stringResource(R.string.state_on) else stringResource(R.string.default_value),
-                    onClick = { onOpenSubPage(HyperGoSubPage.COREPATCH_INSTALL) }
-                )
+                PageEntry(HyperGoSystemIcons.CorePatch, cCorePatch, HyperGoSubPage.COREPATCH_INSTALL)
                 HyperGoDivider()
-                HyperGoNavEntryItem(
-                    icon = HyperGoSystemIcons.DisplaySecurity,
-                    title = stringResource(R.string.display_and_security_limits),
-                    iconTint = cDisplaySec,
-                    trailingText = if (sys.framework.isDisplayOrSecurityActive()) stringResource(R.string.state_on) else stringResource(R.string.default_value),
-                    onClick = { onOpenSubPage(HyperGoSubPage.DISPLAY_SECURITY) }
-                )
+                PageEntry(HyperGoSystemIcons.DisplaySecurity, cDisplaySec, HyperGoSubPage.DISPLAY_SECURITY)
                 HyperGoDivider()
-                HyperGoNavEntryItem(
-                    icon = HyperGoSystemIcons.ThermalPerf,
-                    title = stringResource(R.string.background_and_thermal_tuning),
-                    iconTint = cBgThermal,
-                    trailingText = if (sys.framework.isPerfOrBgActive()) stringResource(R.string.state_on) else stringResource(R.string.default_value),
-                    onClick = { onOpenSubPage(HyperGoSubPage.BACKGROUND_THERMAL) }
-                )
+                PageEntry(HyperGoSystemIcons.ThermalPerf, cBgThermal, HyperGoSubPage.BACKGROUND_THERMAL)
                 HyperGoDivider()
-                HyperGoNavEntryItem(
-                    icon = HyperGoSystemIcons.SettingsGear,
-                    title = stringResource(R.string.page_settings_app),
-                    iconTint = cSettings,
-                    trailingText = if (sys.settingsStorage.isSettingsActive()) stringResource(R.string.state_on) else stringResource(R.string.default_value),
-                    onClick = { onOpenSubPage(HyperGoSubPage.SETTINGS_ENHANCE) }
-                )
+                PageEntry(HyperGoSystemIcons.SettingsGear, cSettings, HyperGoSubPage.SETTINGS_ENHANCE)
                 HyperGoDivider()
-                HyperGoNavEntryItem(
-                    icon = HyperGoSystemIcons.FileStorage,
-                    title = stringResource(R.string.file_and_storage_limits),
-                    iconTint = cStorage,
-                    trailingText = if (sys.settingsStorage.isStorageActive()) stringResource(R.string.state_on) else stringResource(R.string.default_value),
-                    onClick = { onOpenSubPage(HyperGoSubPage.STORAGE_FILES) }
-                )
+                PageEntry(HyperGoSystemIcons.FileStorage, cStorage, HyperGoSubPage.STORAGE_FILES)
                 HyperGoDivider()
-                HyperGoNavEntryItem(
-                    icon = HyperGoSystemIcons.ShareSearch,
-                    title = stringResource(R.string.page_share_search),
-                    iconTint = cShareSearch,
-                    trailingText = if (sys.shareSearchNfc.isShareOrSearchActive()) stringResource(R.string.state_on) else stringResource(R.string.default_value),
-                    onClick = { onOpenSubPage(HyperGoSubPage.SHARE_SEARCH) }
-                )
+                PageEntry(HyperGoSystemIcons.ShareSearch, cShareSearch, HyperGoSubPage.SHARE_SEARCH)
                 HyperGoDivider()
-                HyperGoNavEntryItem(
-                    icon = HyperGoSystemIcons.NfcCard,
-                    title = stringResource(R.string.nfc_and_roaming),
-                    iconTint = cNfcRoam,
-                    trailingText = if (sys.shareSearchNfc.isNfcOrSimActive()) stringResource(R.string.state_on) else stringResource(R.string.default_value),
-                    onClick = { onOpenSubPage(HyperGoSubPage.NFC_ROAMING) }
-                )
+                PageEntry(HyperGoSystemIcons.NfcCard, cNfcRoam, HyperGoSubPage.NFC_ROAMING)
                 HyperGoDivider()
-                HyperGoNavEntryItem(
-                    icon = HyperGoSystemIcons.ToolboxIme,
-                    title = stringResource(R.string.page_system_tools),
-                    iconTint = cUtilitiesIme,
-                    trailingText = if (sys.utilitiesIme.isAnyActive()) stringResource(R.string.state_on) else stringResource(R.string.default_value),
-                    onClick = { onOpenSubPage(HyperGoSubPage.UTILITIES_IME) }
-                )
+                PageEntry(HyperGoSystemIcons.ToolboxIme, cUtilitiesIme, HyperGoSubPage.UTILITIES_IME)
             }
         }
 
@@ -747,5 +460,36 @@ fun ModulesScreen(
                 )
             }
         }
+    }
+}
+
+/** Shown until LSPosed has loaded the module: what to do, in order. */
+@Composable
+private fun SetupGuide(onCheckAgain: () -> Unit, onRebootPhone: () -> Unit) {
+    HyperGoSectionTitle(stringResource(R.string.setup_title))
+    HyperGoCard {
+        HyperGoActionItem(
+            title = stringResource(R.string.setup_step_module),
+            summary = stringResource(R.string.setup_step_module_summary)
+        )
+        HyperGoDivider()
+        HyperGoActionItem(
+            title = stringResource(R.string.setup_step_scope),
+            summary = stringResource(R.string.setup_step_scope_summary)
+        )
+        HyperGoDivider()
+        HyperGoButtonItem(
+            title = stringResource(R.string.setup_step_reboot),
+            summary = stringResource(R.string.setup_step_reboot_summary),
+            buttonText = stringResource(R.string.reboot_phone_with_confirm),
+            onButtonClick = onRebootPhone
+        )
+        HyperGoDivider()
+        HyperGoButtonItem(
+            title = stringResource(R.string.module_not_active),
+            summary = stringResource(R.string.setup_note),
+            buttonText = stringResource(R.string.check_again),
+            onButtonClick = onCheckAgain
+        )
     }
 }

@@ -15,14 +15,17 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -62,11 +65,16 @@ import androidx.compose.material3.NavigationBarItem as M3NavigationBarItem
 import androidx.compose.material3.OutlinedButton as M3OutlinedButton
 import androidx.compose.material3.OutlinedTextField as M3OutlinedTextField
 import androidx.compose.material3.Scaffold as M3Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider as M3Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch as M3Switch
 import androidx.compose.material3.Text as M3Text
+import androidx.compose.material3.TextButton as M3TextButton
 import androidx.compose.material3.TopAppBar as M3TopAppBar
+import androidx.compose.material3.VerticalDivider as M3VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -93,11 +101,14 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -116,6 +127,8 @@ import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.RestartTarget
 import com.eggfine.hypergo.data.UiStyle
 import com.eggfine.hypergo.ui.HyperGoTab
+import kotlin.math.abs
+import kotlin.math.roundToInt
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.Card as MiuixCard
@@ -131,10 +144,13 @@ import top.yukonga.miuix.kmp.basic.Scaffold as MiuixScaffold
 import top.yukonga.miuix.kmp.basic.SearchBar as MiuixSearchBar
 import top.yukonga.miuix.kmp.basic.SliderDefaults
 import top.yukonga.miuix.kmp.basic.SmallTitle
+import top.yukonga.miuix.kmp.basic.Switch as MiuixSwitch
+import top.yukonga.miuix.kmp.basic.TabRowWithContour
 import top.yukonga.miuix.kmp.basic.Text as MiuixText
 import top.yukonga.miuix.kmp.basic.TextButton as MiuixTextButton
 import top.yukonga.miuix.kmp.basic.TextField as MiuixTextField
 import top.yukonga.miuix.kmp.basic.TopAppBar as MiuixTopAppBar
+import top.yukonga.miuix.kmp.basic.VerticalDivider as MiuixVerticalDivider
 import top.yukonga.miuix.kmp.basic.rememberTopAppBarState
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.Back
@@ -157,8 +173,6 @@ import top.yukonga.miuix.kmp.squircle.addSquircleRect
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.PressFeedbackType
 import top.yukonga.miuix.kmp.utils.overScrollVertical
-import kotlin.math.abs
-import kotlin.math.roundToInt
 
 /**
  * HyperOS G2 continuous-curvature squircle Shape powered by Miuix `addSquircleRect`.
@@ -245,7 +259,7 @@ fun Modifier.hyperGoPressable(
 }
 
 @Composable
-private fun Modifier.hyperGoSearchHighlight(highlighted: Boolean): Modifier {
+internal fun Modifier.hyperGoSearchHighlight(highlighted: Boolean): Modifier {
     val accent = if (LocalUiStyle.current == UiStyle.MIUIX) {
         MiuixTheme.colorScheme.primary
     } else {
@@ -256,10 +270,12 @@ private fun Modifier.hyperGoSearchHighlight(highlighted: Boolean): Modifier {
         animationSpec = tween(durationMillis = 320),
         label = "search_item_highlight"
     )
+    val tracker = LocalHighlightTracker.current
+    val tracked = if (highlighted && tracker != null) this.onGloballyPositioned(tracker::report) else this
     return if (highlighted || highlightBg.alpha > 0.005f) {
-        this.background(highlightBg)
+        tracked.background(highlightBg)
     } else {
-        this
+        tracked
     }
 }
 
@@ -491,6 +507,7 @@ fun HyperGoScaffold(
     restartTargets: List<RestartTarget> = emptyList(),
     onSelectRestartTarget: ((RestartTarget) -> Unit)? = null,
     topBarActions: (@Composable RowScope.() -> Unit)? = null,
+    bottomFloatingBar: (@Composable () -> Unit)? = null,
     content: @Composable (PaddingValues, Modifier) -> Unit
 ) {
     val hasRestartAction = (restartTargets.isNotEmpty() && onSelectRestartTarget != null) || onRestartClick != null
@@ -541,15 +558,17 @@ fun HyperGoScaffold(
                     }
                 },
                 bottomBar = {
-                    MiuixNavigationBar {
-                        HyperGoTab.entries.forEach { tab ->
-                            val selected = tab == selectedTab
-                            MiuixNavigationBarItem(
-                                selected = selected,
-                                onClick = { onTabSelected(tab) },
-                                icon = miuixTabIcon(tab),
-                                label = stringResource(tab.labelRes)
-                            )
+                    BottomBarWithFloatingBar(bottomFloatingBar) {
+                        MiuixNavigationBar {
+                            HyperGoTab.entries.forEach { tab ->
+                                val selected = tab == selectedTab
+                                MiuixNavigationBarItem(
+                                    selected = selected,
+                                    onClick = { onTabSelected(tab) },
+                                    icon = miuixTabIcon(tab),
+                                    label = stringResource(tab.labelRes)
+                                )
+                            }
                         }
                     }
                 }
@@ -597,20 +616,22 @@ fun HyperGoScaffold(
                     }
                 },
                 bottomBar = {
-                    M3NavigationBar {
-                        HyperGoTab.entries.forEach { tab ->
-                            val selected = tab == selectedTab
-                            M3NavigationBarItem(
-                                selected = selected,
-                                onClick = { onTabSelected(tab) },
-                                icon = {
-                                    M3Icon(
-                                        imageVector = m3TabIcon(tab, selected),
-                                        contentDescription = stringResource(tab.labelRes)
-                                    )
-                                },
-                                label = { M3Text(stringResource(tab.labelRes)) }
-                            )
+                    BottomBarWithFloatingBar(bottomFloatingBar) {
+                        M3NavigationBar {
+                            HyperGoTab.entries.forEach { tab ->
+                                val selected = tab == selectedTab
+                                M3NavigationBarItem(
+                                    selected = selected,
+                                    onClick = { onTabSelected(tab) },
+                                    icon = {
+                                        M3Icon(
+                                            imageVector = m3TabIcon(tab, selected),
+                                            contentDescription = stringResource(tab.labelRes)
+                                        )
+                                    },
+                                    label = { M3Text(stringResource(tab.labelRes)) }
+                                )
+                            }
                         }
                     }
                 }
@@ -618,6 +639,19 @@ fun HyperGoScaffold(
                 content(innerPadding, Modifier.fillMaxSize())
             }
         }
+    }
+}
+
+/** Puts [floatingBar] above the navigation bar, or right above the keyboard while that is open. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun BottomBarWithFloatingBar(
+    floatingBar: (@Composable () -> Unit)?,
+    navigationBar: @Composable () -> Unit
+) {
+    Column(Modifier.imePadding()) {
+        floatingBar?.invoke()
+        if (!WindowInsets.isImeVisible) navigationBar()
     }
 }
 
@@ -882,6 +916,7 @@ fun HyperGoCategoryRow(
     iconTint: Color = Color.Unspecified,
     title: String,
     trailingText: String? = null,
+    accentTrailing: Boolean = false,
     summary: String? = null,
     iconGradient: HyperGoIconGradient? = null,
     highlighted: Boolean = false,
@@ -913,7 +948,7 @@ fun HyperGoCategoryRow(
                         MiuixText(
                             text = keepValueOrder(trailingText),
                             fontSize = MiuixTheme.textStyles.body2.fontSize,
-                            color = MiuixTheme.colorScheme.onSurfaceVariantActions,
+                            color = if (accentTrailing) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onSurfaceVariantActions,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -959,7 +994,7 @@ fun HyperGoCategoryRow(
                     M3Text(
                         text = keepValueOrder(trailingText),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = if (accentTrailing) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 Spacer(Modifier.width(4.dp))
@@ -980,6 +1015,7 @@ fun HyperGoNavEntryItem(
     title: String,
     iconTint: Color = Color.Unspecified,
     trailingText: String? = null,
+    accentTrailing: Boolean = false,
     summary: String? = null,
     highlighted: Boolean = false,
     onClick: () -> Unit
@@ -989,6 +1025,7 @@ fun HyperGoNavEntryItem(
         iconTint = iconTint,
         title = title,
         trailingText = trailingText,
+        accentTrailing = accentTrailing,
         summary = summary,
         highlighted = highlighted,
         onClick = onClick
@@ -1131,6 +1168,7 @@ fun HyperGoActionItem(
     title: String,
     summary: String? = null,
     trailingText: String? = null,
+    trailingContent: (@Composable RowScope.() -> Unit)? = null,
     highlighted: Boolean = false,
     onClick: (() -> Unit)? = null
 ) {
@@ -1139,15 +1177,19 @@ fun HyperGoActionItem(
 
     when (LocalUiStyle.current) {
         UiStyle.MIUIX -> {
-            val endSlot: (@Composable RowScope.() -> Unit)? = if (!trailingText.isNullOrBlank()) {
+            val endSlot: (@Composable RowScope.() -> Unit)? = if (!trailingText.isNullOrBlank() || trailingContent != null) {
                 {
-                    MiuixText(
-                        text = keepValueOrder(trailingText),
-                        fontSize = MiuixTheme.textStyles.body2.fontSize,
-                        color = MiuixTheme.colorScheme.onSurfaceVariantActions,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                    if (!trailingText.isNullOrBlank()) {
+                        MiuixText(
+                            text = keepValueOrder(trailingText),
+                            fontSize = MiuixTheme.textStyles.body2.fontSize,
+                            color = MiuixTheme.colorScheme.onSurfaceVariantActions,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.align(Alignment.CenterVertically)
+                        )
+                    }
+                    trailingContent?.invoke(this)
                 }
             } else {
                 null
@@ -1195,9 +1237,13 @@ fun HyperGoActionItem(
                     M3Text(
                         text = keepValueOrder(trailingText),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.widthIn(max = 180.dp)
                     )
                 }
+                trailingContent?.invoke(this)
                 if (onClick != null) {
                     Spacer(Modifier.width(4.dp))
                     M3Icon(
@@ -1208,6 +1254,139 @@ fun HyperGoActionItem(
                     )
                 }
             }
+        }
+    }
+}
+
+/** Switches between a few views of the same page. */
+@Composable
+fun HyperGoSegmentedTabs(
+    options: List<String>,
+    selectedIndex: Int,
+    modifier: Modifier = Modifier,
+    onSelect: (Int) -> Unit
+) {
+    when (LocalUiStyle.current) {
+        UiStyle.MIUIX -> TabRowWithContour(
+            tabs = options,
+            selectedTabIndex = selectedIndex,
+            onTabSelected = onSelect,
+            modifier = modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp),
+            maxWidth = 400.dp
+        )
+
+        UiStyle.NATIVE -> SingleChoiceSegmentedButtonRow(
+            modifier = modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp)
+        ) {
+            options.forEachIndexed { index, label ->
+                SegmentedButton(
+                    selected = index == selectedIndex,
+                    onClick = { onSelect(index) },
+                    shape = SegmentedButtonDefaults.itemShape(index, options.size),
+                    label = { M3Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                )
+            }
+        }
+    }
+}
+
+/** A row with its own small button; tapping the rest of the row runs [onClick], if there is one. */
+@Composable
+fun HyperGoButtonItem(
+    title: String,
+    summary: String? = null,
+    buttonText: String,
+    enabled: Boolean = true,
+    onClick: (() -> Unit)? = null,
+    onButtonClick: () -> Unit
+) {
+    TwoTargetRow(title = title, summary = summary, onClick = onClick) {
+        when (LocalUiStyle.current) {
+            UiStyle.MIUIX -> MiuixTextButton(
+                text = buttonText,
+                onClick = onButtonClick,
+                enabled = enabled,
+                minHeight = 34.dp,
+                minWidth = 0.dp,
+                insideMargin = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                textStyle = MiuixTheme.textStyles.footnote1,
+                colors = ButtonDefaults.textButtonColors(textColor = MiuixTheme.colorScheme.primary)
+            )
+
+            UiStyle.NATIVE -> M3TextButton(onClick = onButtonClick, enabled = enabled) {
+                M3Text(buttonText)
+            }
+        }
+    }
+}
+
+/** A switch for a setting that lives on another page: the switch toggles, the text opens the page. */
+@Composable
+fun HyperGoLinkedSwitchItem(
+    title: String,
+    summary: String? = null,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    onOpen: () -> Unit
+) {
+    TwoTargetRow(title = title, summary = summary, onClick = onOpen) {
+        // The line shows that the switch is a target of its own.
+        val dividerModifier = Modifier
+            .padding(end = 14.dp)
+            .height(26.dp)
+        val switchModifier = Modifier.semantics { contentDescription = title }
+        when (LocalUiStyle.current) {
+            UiStyle.MIUIX -> {
+                MiuixVerticalDivider(dividerModifier)
+                MiuixSwitch(checked = checked, onCheckedChange = onCheckedChange, modifier = switchModifier)
+            }
+
+            UiStyle.NATIVE -> {
+                M3VerticalDivider(dividerModifier)
+                M3Switch(checked = checked, onCheckedChange = onCheckedChange, modifier = switchModifier)
+            }
+        }
+    }
+}
+
+@Composable
+private fun TwoTargetRow(
+    title: String,
+    summary: String?,
+    onClick: (() -> Unit)?,
+    end: @Composable RowScope.() -> Unit
+) {
+    when (LocalUiStyle.current) {
+        UiStyle.MIUIX -> BasicComponent(
+            title = title,
+            summary = summary,
+            endActions = end,
+            onClick = onClick
+        )
+
+        UiStyle.NATIVE -> Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .let { base -> if (onClick != null) base.clickable(onClick = onClick) else base }
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                M3Text(text = title, style = MaterialTheme.typography.bodyLarge)
+                if (!summary.isNullOrBlank()) {
+                    M3Text(
+                        text = summary,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            Spacer(Modifier.width(12.dp))
+            end()
         }
     }
 }

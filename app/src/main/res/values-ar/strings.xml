@@ -42,8 +42,6 @@
     <string name="changes_system_framework_need_soft_reboot">تتطلب تغييرات إطار عمل النظام إعادة تشغيل خفيفة أو كاملة</string>
     <string name="invalid_package_name">اسم حزمة غير صالح: ⁨%1$s⁩</string>
     <string name="restart_package">إعادة تشغيل ⁨%1$s⁩</string>
-    <string name="reopen_and_launch_package">إعادة تشغيل وفتح: ⁨%1$s⁩</string>
-    <string name="reopen_package">إغلاق وإعادة تشغيل: ⁨%1$s⁩</string>
     <string name="command_done">تم التنفيذ: ⁨%1$s⁩</string>
     <string name="root_access_denied">تم رفض صلاحيات root. اسمح لتطبيق HyperGO في ⁨%1$s⁩</string>
     <string name="command_timed_out_named">انتهت المهلة: ⁨%1$s⁩</string>
@@ -99,7 +97,6 @@
     <string name="page_system_tools">أدوات النظام وأساليب الإدخال</string>
     <string name="scopes_and_hot_reload">النطاقات وإعادة التحميل الفورية</string>
     <string name="safe_mode_and_diagnostics">الوضع الآمن والتشخيص</string>
-    <string name="hyperisland_and_system_ui_plugin">المكوّن الإضافي لواجهة النظام وHyperIsland</string>
     <string name="scope_systemui_control_center">واجهة النظام ومركز التحكم</string>
     <string name="system_launcher_and_navigation">مشغّل النظام والتنقل</string>
     <string name="bluetooth_and_audio_services">خدمات البلوتوث والصوت</string>
@@ -117,12 +114,6 @@
     <string name="smart_cards_and_roaming_services">خدمات البطاقات الذكية والتجوال</string>
     <string name="scope_system_tools">أدوات النظام</string>
     <string name="launcher_probe_not_read_yet">انقر على «قراءة» أدناه أو اسحب للأسفل للتحديث</string>
-    <string name="preset_feedback_island">تم تفعيل «⁨%1$s⁩». أصبح ظهور HyperIsland الدائم ورمز الإشارة على نمط iOS نشطين الآن</string>
-    <string name="preset_feedback_connect">تم تفعيل «⁨%1$s⁩». انقر على «إعادة تشغيل» لتطبيق ميزات الاتصال في HyperOS 4</string>
-    <string name="app_store_and_installer">متجر التطبيقات وأداة التثبيت</string>
-    <string name="preset_feedback_clean">تم تفعيل «⁨%1$s⁩». انقر على «إعادة تشغيل» لبدء حظر الإعلانات والنوافذ المنبثقة</string>
-    <string name="preset_feedback_power_user">تم تفعيل «⁨%1$s⁩». أصبحت ثواني الساعة وسرعة الشبكة المختصرة وقدرة البطارية نشطة الآن</string>
-    <string name="preset_applied">تم تطبيق الإعداد المسبق: ⁨%1$s⁩</string>
     <string name="page_restored_to_defaults">تمت استعادة الإعدادات الافتراضية لصفحة «⁨%1$s⁩»</string>
     <string name="launcher_icon_hidden_open_hypergo">تم إخفاء رمز التطبيق. افتح HyperGO من الإعدادات أو LSPosed</string>
     <string name="launcher_icon_restored">تمت استعادة رمز التطبيق</string>
@@ -131,7 +122,6 @@
     <string name="all_module_settings_restored_defaults">تمت استعادة كل إعدادات الوحدة إلى القيم الافتراضية</string>
     <string name="settings_exported_items">تم تصدير الإعدادات (عدد العناصر: ⁨%1$s⁩)</string>
     <string name="export_failed">فشل التصدير: ⁨%1$s⁩</string>
-    <string name="settings_restored_items_restart_affected_scopes">تمت استعادة الإعدادات (عدد العناصر: ⁨%1$s⁩). أعد تشغيل النطاقات المتأثرة</string>
     <string name="restore_failed">فشلت الاستعادة: ⁨%1$s⁩</string>
     <string name="couldnt_read_file">تعذرت قراءة الملف</string>
     <string name="file_is_empty">الملف فارغ</string>
@@ -142,7 +132,6 @@
     <string name="root_manager_open_failed">تعذر فتح مدير root. افتح SukiSU Ultra أو KernelSU أو Magisk بنفسك وامنح الصلاحية</string>
     <string name="restarted_launcher">تمت إعادة التشغيل: ⁨%1$s⁩. يسري مفعول المفاتيح العادية خلال ثانيتين تقريبًا. يحمّل المشغّل بدون DEX في HyperOS 4 المكتبات الأصلية مسبقًا عبر hyos_spawner، لذا يتطلب تحديث الوحدة إعادة تشغيل خفيفة</string>
     <string name="restarted_scope">تمت إعادة التشغيل: ⁨%1$s⁩. الإعدادات الجديدة نشطة</string>
-    <string name="rear_display_and_app_vault_restarted">تمت إعادة تشغيل الشاشة الخلفية وخزنة التطبيقات</string>
     <string name="restarted_launcher_detail">⁨%1$s⁩ (يحمّل المشغّل بدون DEX في HyperOS 4 المكتبات الأصلية مسبقًا عبر hyos_spawner، لذا يتطلب تحديث الوحدة إعادة تشغيل خفيفة. يسري مفعول المفاتيح العادية خلال ثانيتين تقريبًا)</string>
     <string name="port_range_error">يجب أن يكون المنفذ بين 1024 و65535</string>
     <string name="fixed_port_set_it_takes_effect">تم تعيين المنفذ الثابت على ⁨%1$s⁩. يسري مفعوله بعد تفعيل المنفذ الثابت لتصحيح الأخطاء اللاسلكي</string>
@@ -152,7 +141,6 @@
     <string name="launcher_fuse_clear_failed">تعذر محو الملف. تأكد من منح صلاحيات root</string>
     <string name="system_log_cleared">تم محو سجل النظام</string>
     <string name="couldnt_clear_log_root_required">تعذر محو السجل (صلاحيات root مطلوبة)</string>
-    <string name="reflection_cache_cleared_and_fuse_counters">تم محو ذاكرة الانعكاس المؤقتة وتصفير عدادات قاطع الحماية</string>
     <string name="cache_generation_raised_epoch_obfuscated_host">تم رفع جيل الذاكرة المؤقتة إلى epoch #⁨%1$s⁩. ستعيد التطبيقات المضيفة المشوّشة بناء ذاكرتها المؤقتة عند التشغيل البارد التالي</string>
     <string name="running">جارٍ التنفيذ…</string>
     <string name="no_output">(لا توجد مخرجات)</string>
@@ -305,8 +293,6 @@
     <string name="effect_restart_app">تلزم إعادة تشغيل التطبيق</string>
     <string name="effect_reboot">تلزم إعادة تشغيل الهاتف</string>
     <string name="effect_restart_named">يسري بعد إعادة تشغيل: ⁨%1$s⁩</string>
-    <string name="changed_scope">تم التغيير: ⁨%1$s⁩</string>
-    <string name="restart_now">إعادة التشغيل الآن</string>
     <string name="custom_svg">رمز SVG مخصص</string>
     <string name="battery_style_icon_only">الرمز فقط</string>
     <string name="battery_style_percent_inside">النسبة بالداخل</string>
@@ -412,19 +398,15 @@
     <string name="state_on">مفعّل</string>
     <string name="state_off">غير مفعّل</string>
     <string name="hypergo_is_paused">تم إيقاف HyperGO مؤقتًا</string>
-    <string name="framework_api_active">إطار العمل نشط: ⁨%1$s⁩ API ⁨%2$s⁩</string>
+    <string name="framework_api_active">إطار العمل نشط: ⁨%1$s API %2$s⁩</string>
     <string name="module_not_active">الوحدة غير نشطة</string>
     <string name="turn_module_back_on_in_settings">أعد تفعيل الوحدة من الإعدادات</string>
     <string name="tap_add_missing_recommended_hyperos_4">انقر لإضافة النطاقات المقترحة الناقصة لنظام HyperOS 4 (⁨%1$s⁩)</string>
-    <string name="enable_module_in_lsposed_and_select">فعّل الوحدة في LSPosed وحدد النطاقات المقترحة</string>
     <string name="scopes_add_missing">إضافة (⁨%1$s⁩/⁨%2$s⁩)</string>
     <string name="scopes_ratio">النطاقات: ⁨%1$s⁩/⁨%2$s⁩</string>
     <string name="status_bar_and_hyperisland">شريط الحالة وHyperIsland</string>
     <string name="clock">الساعة</string>
-    <string name="font">الخط</string>
-    <string name="classic_bars">أشرطة كلاسيكية</string>
     <string name="custom">مخصص</string>
-    <string name="state_always_on">ظهور دائم</string>
     <string name="home_screen_notifications_and_control_center">الشاشة الرئيسية والإشعارات ومركز التحكم</string>
     <string name="hyperai_and_cross_device_features">ميزات HyperAI والربط بين الأجهزة</string>
     <string name="app_cleanup_and_downloads">تنظيف التطبيقات والتنزيلات</string>
@@ -611,10 +593,6 @@
     <string name="adjust_icon_order">تعديل ترتيب الرموز</string>
     <string name="drag_handle_or_long_press_item">اسحب المقبض أو اضغط مع الاستمرار على عنصر لإعادة الترتيب</string>
     <string name="restore_default_order">استعادة الترتيب الافتراضي</string>
-    <string name="hide_icons">إخفاء الرموز</string>
-    <string name="applies">يسري على</string>
-    <string name="icon_target_status_bar">شريط الحالة (المخفي: ⁨%1$s⁩)</string>
-    <string name="icon_target_control_center">مركز التحكم (المخفي: ⁨%1$s⁩)</string>
     <string name="bluetooth_battery">بطارية البلوتوث</string>
     <string name="hotspot">نقطة الاتصال</string>
     <string name="move_icons_left">نقل الرموز إلى اليسار</string>
@@ -663,8 +641,8 @@
     <string name="fast_install_by_faking_offline_summary">يوهم أداة التثبيت بعدم وجود اتصال، فتتخطى الفحوص عبر الإنترنت والإعلانات</string>
     <string name="treat_every_install_as_system_app">معاملة كل تثبيت كتطبيق نظام</string>
     <string name="source_spoofing">تزييف المصدر</string>
-    <string name="custom_installer_package_name">اسم حزمة مخصص لأداة التثبيت</string>
-    <string name="custom_installer_package_name_hint">اتركه فارغًا للقيمة الافتراضية، مثل com.xiaomi.market</string>
+    <string name="custom_installer_package_name">مصدر تثبيت مخصص</string>
+    <string name="custom_installer_package_name_hint">يُستخدم المصدر الأصلي إذا لم تختر تطبيقًا</string>
     <string name="ad_and_pop_up_cleanup">تنظيف الإعلانات والنوافذ المنبثقة</string>
     <string name="skip_splash_ads">تخطي إعلانات البداية</string>
     <string name="clean_up_search_and_recommendation_ads">تنظيف إعلانات البحث والاقتراحات</string>
@@ -687,8 +665,8 @@
     <string name="block_new_version_pop_ups">حظر نوافذ الإصدار الجديد والتنزيل التلقائي</string>
     <string name="block_silent_sota_component_updates">حظر تحديثات مكوّنات SOTA الصامتة</string>
     <string name="block_silent_sota_component_updates_summary">يمحو قائمة تحديثات XmsUpdateInfo الصامتة بالكامل</string>
-    <string name="filter_sota_by_package_name">تصفية SOTA حسب اسم الحزمة</string>
-    <string name="filter_sota_by_package_name_hint">حزم مفصولة بفواصل. يحظر هذه الحزم فقط عند إيقاف الحظر الشامل</string>
+    <string name="filter_sota_by_package_name">حظر SOTA لتطبيقات محددة</string>
+    <string name="filter_sota_by_package_name_hint">يسري عند إيقاف الحظر الشامل</string>
     <string name="version_check_spoofing">تزييف التحقق من الإصدار</string>
     <string name="spoof_device_codename_mod_device">تزييف الاسم الرمزي للجهاز (mod_device)</string>
     <string name="spoof_device_codename_mod_device_hint">اتركه فارغًا للقيمة الافتراضية، مثل pandora</string>
@@ -830,8 +808,8 @@
     <string name="clipboard_and_wake_up_tuning">ضبط الحافظة والإيقاظ</string>
     <string name="hide_clipboard_paste_notices">إخفاء إشعارات اللصق من الحافظة</string>
     <string name="hide_clipboard_paste_notices_summary">لن تظهر رسالة منبثقة عندما يقرأ أحد التطبيقات الحافظة</string>
-    <string name="packages_allowed_read_clipboard_in_background">الحزم المسموح لها بقراءة الحافظة في الخلفية</string>
-    <string name="packages_allowed_read_clipboard_in_background_hint">مفصولة بفواصل، مثل تطبيقات القواميس أو مساعدات الإدخال</string>
+    <string name="packages_allowed_read_clipboard_in_background">التطبيقات المسموح لها بقراءة الحافظة في الخلفية</string>
+    <string name="packages_allowed_read_clipboard_in_background_hint">مثل تطبيقات القواميس أو مساعدات الإدخال</string>
     <string name="disable_background_wake_up_chain_tracking">إيقاف تتبّع سلسلة الإيقاظ في الخلفية</string>
     <string name="disable_background_wake_up_chain_tracking_summary">يقلل العبء الناتج عن مراقبة مسارات إيقاظ النظام</string>
     <string name="custom_fixed_port_message">أدخل منفذ TCP بين 1024 و65535 (الافتراضي 5555). إذا كان المنفذ الثابت مفعّلًا، فستتم إعادة تشغيل adbd والتبديل إلى المنفذ الجديد بعد الحفظ.</string>
@@ -901,7 +879,7 @@
     <string name="remove_privacy_mask_on_recents_cards">إزالة قناع الخصوصية عن بطاقات التطبيقات الأخيرة</string>
     <string name="remove_privacy_mask_on_recents_cards_summary">يظهر محتوى التطبيقات المصرفية والخاصة في التطبيقات الأخيرة بدلًا من بطاقة فارغة. أعد تشغيل الهاتف بعد التفعيل لأول مرة</string>
     <string name="hide_recents_cards_selected_apps">إخفاء تطبيقات محددة من التطبيقات الأخيرة</string>
-    <string name="hide_recents_cards_selected_apps_hint">حزم مفصولة بفواصل لإخفائها من التطبيقات الأخيرة</string>
+    <string name="hide_recents_cards_selected_apps_hint">لن تظهر التطبيقات المختارة في التطبيقات الأخيرة</string>
     <string name="hide_clear_all_button_in_recents">إخفاء زر «محو الكل» في التطبيقات الأخيرة</string>
     <string name="hide_clear_all_button_in_recents_summary">يسري مفعول المفاتيح العادية خلال ثانيتين تقريبًا. يحمّل المشغّل بدون DEX في HyperOS 4 المكتبات الأصلية مسبقًا عبر hyos_spawner، لذا يتطلب تثبيت الوحدة أو تحديثها إعادة تشغيل خفيفة</string>
     <string name="enable_zero_dex_launcher_native_hook">تفعيل نموذج native hook للمشغّل بدون DEX</string>
@@ -1127,10 +1105,10 @@
     <string name="block_pinned_ask_xiaoai_rear_display_summary">يزيل اقتراحات الذكاء الاصطناعي والمشاركة المفروضة في الصف الأول</string>
     <string name="use_clean_aosp_share_sheet">استخدام لوحة مشاركة AOSP البسيطة</string>
     <string name="use_clean_aosp_share_sheet_summary">يستخدم لوحة مشاركة Android الأصلية دون ترويج</string>
-    <string name="packages_pinned_in_share_sheet">الحزم المعروضة أعلى لوحة المشاركة</string>
-    <string name="packages_pinned_in_share_sheet_hint">مفصولة بفواصل، وتظهر أولًا حسب ترتيب إدخالها</string>
-    <string name="packages_hidden_from_share_sheet">الحزم المخفية من لوحة المشاركة</string>
-    <string name="packages_hidden_from_share_sheet_hint">مفصولة بفواصل، وتُزال من لوحة المشاركة</string>
+    <string name="packages_pinned_in_share_sheet">التطبيقات المعروضة أعلى لوحة المشاركة</string>
+    <string name="packages_pinned_in_share_sheet_hint">تظهر أولًا حسب ترتيب اختيارها</string>
+    <string name="packages_hidden_from_share_sheet">التطبيقات المخفية من لوحة المشاركة</string>
+    <string name="packages_hidden_from_share_sheet_hint">تُزال من لوحة المشاركة</string>
     <string name="global_search_engines">محركات البحث الشامل</string>
     <string name="add_bing_and_google_search">إضافة بحث Bing وGoogle</string>
     <string name="add_bing_and_google_search_summary">يضيف بحث الويب من Bing وGoogle إلى البحث الشامل في النظام</string>
@@ -1154,7 +1132,6 @@
     <string name="release_refresh">أفلت للتحديث</string>
     <string name="refreshing">جارٍ التحديث…</string>
     <string name="refreshed">تم التحديث</string>
-    <string name="result">النتيجة</string>
     <string name="process_hot_reload_section">إعادة التحميل الفورية للعمليات (API 102)</string>
     <string name="allow_hot_reload_regular_app_scopes">إعادة التحميل الفورية للتطبيقات العادية</string>
     <string name="allow_hot_reload_regular_app_scopes_summary">تبقى إعادة التشغيل الباردة مستخدمة لواجهة النظام وإطار عمل النظام حفاظًا على الاستقرار</string>
@@ -1184,7 +1161,6 @@
     <string name="fuse_normal">عادي</string>
     <string name="tripped">مفصول: ⁨%1$s⁩</string>
     <string name="reflection_cache_entries_classes_fields_methods">إدخالات ذاكرة الانعكاس المؤقتة (الفئات / الحقول / الأساليب)</string>
-    <string name="clear_reflection_cache_and_reset_fuse">محو ذاكرة الانعكاس المؤقتة وتصفير عدادات القاطع</string>
     <string name="copy_full_diagnostic_report">نسخ تقرير التشخيص الكامل</string>
     <string name="copy_full_diagnostic_report_summary">يتضمن إصدار الجهاز والنطاقات وحالة الذاكرة المؤقتة وأحدث السجلات</string>
     <string name="copy_label_diagnostic_report">تقرير التشخيص</string>
@@ -1219,7 +1195,6 @@
     <string name="copy_label_module_log">سجل الوحدة</string>
     <string name="reading_log">جارٍ قراءة السجل…</string>
     <string name="refresh_records">تحديث</string>
-    <string name="reset_fuse">إعادة ضبط القاطع</string>
     <string name="no_hook_fallbacks_or_fuse_events">لم يُسجَّل مؤخرًا أي رجوع إلى السلوك الأصلي أو فصل للقاطع.</string>
     <string name="filter_by_key_or_value_matched">التصفية حسب المفتاح أو القيمة (المطابق: ⁨%1$s⁩ من ⁨%2$s⁩)</string>
     <string name="no_matching_keys">لا توجد مفاتيح مطابقة</string>
@@ -1309,4 +1284,101 @@
     <!-- Framework, backup and shell results -->
     <string name="wifi_connected">متصل</string>
     <string name="ip_fetching">جارٍ الحصول على IP…</string>
+
+    <!-- Shared -->
+    <string name="list_separator">"، "</string>
+    <string name="undo">تراجع</string>
+    <string name="change_undone">تم التراجع عن التغيير</string>
+    <string name="view">عرض</string>
+    <string name="state_unknown">غير معروف</string>
+    <string name="system_framework">إطار عمل النظام</string>
+
+    <!-- Pending restarts -->
+    <string name="pending_components">بانتظار إعادة التشغيل: ⁨%1$s⁩</string>
+    <string name="pending_review">مراجعة</string>
+    <string name="pending_changes">تغييرات لم تُطبَّق بعد</string>
+    <string name="pending_after_app_restart">تُطبَّق بعد إعادة تشغيل التطبيق</string>
+    <string name="pending_after_phone_reboot">تُطبَّق بعد إعادة تشغيل الهاتف</string>
+    <string name="pending_change_count">التغييرات: ⁨%1$s⁩</string>
+    <string name="restart_only_this">إعادة تشغيل</string>
+    <string name="restart_these_apps">إعادة تشغيل الكل (⁨%1$s⁩)</string>
+    <string name="restart_in_progress">جارٍ إعادة التشغيل…</string>
+    <string name="reboot_phone_with_confirm">إعادة تشغيل الهاتف…</string>
+    <string name="pending_clear">أعدت التشغيل بالفعل؟ امسح القائمة</string>
+    <string name="change_other_setting_first">لاستخدام «⁨%1$s⁩»، غيّر «⁨%2$s⁩» أولاً</string>
+
+    <!-- Changed settings -->
+    <string name="page_modified_settings">الإعدادات المعدّلة</string>
+    <string name="modified_count">الإعدادات المعدّلة: ⁨%1$s⁩</string>
+    <string name="modified_summary">اعرضها أو استعد كل إعداد على حدة</string>
+    <string name="modified_empty">لم تعدّل أي إعداد بعد</string>
+    <string name="modified_empty_summary">ستظهر هنا الإعدادات التي تعدّلها</string>
+    <string name="active_count">المفعّل: ⁨%1$s⁩</string>
+    <string name="setting_restored_to_default">تمت استعادة القيمة الافتراضية: ⁨%1$s⁩</string>
+    <string name="setting_group_value">⁨%1$s⁩: ⁨%2$s⁩</string>
+    <string name="setting_group_font_weight">سُمك الخط</string>
+    <string name="state_hidden">مخفي</string>
+    <string name="state_shown">ظاهر</string>
+    <string name="icon_place_status_bar">شريط الحالة</string>
+    <string name="icon_place_control_center">مركز التحكم</string>
+    <string name="show_icons">إظهار الرموز</string>
+    <string name="combined_icon_priority">أولوية الرمز المدمج</string>
+
+    <!-- Restoring a backup -->
+    <string name="settings_restored_items">تمت استعادة الإعدادات (⁨%1$s⁩)</string>
+    <string name="import_confirm_title">هل تريد استعادة هذه النسخة الاحتياطية؟</string>
+    <string name="import_confirm_message">سيتم استبدال إعداداتك الحالية. إعدادات الميزات التي ستتغير: ⁨%1$s⁩</string>
+    <string name="import_backup_date">تاريخ إنشاء النسخة: ⁨%1$s⁩</string>
+    <string name="restore_backup">استعادة</string>
+
+    <!-- Setup guide -->
+    <string name="setup_title">تفعيل HyperGO في ثلاث خطوات</string>
+    <string name="setup_step_module">1. فعّل الوحدة</string>
+    <string name="setup_step_module_summary">شغّل HyperGO في قائمة الوحدات في LSPosed</string>
+    <string name="setup_step_scope">2. حدد النطاقات</string>
+    <string name="setup_step_scope_summary">حدد النطاقات المقترحة في الشاشة نفسها</string>
+    <string name="setup_step_reboot">3. أعد تشغيل الهاتف</string>
+    <string name="setup_step_reboot_summary">تُحمَّل الوحدة عند بدء تشغيل الهاتف</string>
+    <string name="setup_note">يمكنك تغيير الإعدادات الآن. ستُحفظ وتُطبَّق بمجرد تفعيل الوحدة.</string>
+    <string name="check_again">إعادة الفحص</string>
+
+    <!-- Risk confirmation -->
+    <string name="risk_title">قبل التفعيل</string>
+    <string name="risk_accept">تفعيل</string>
+    <string name="risk_signature_checks">سيقبل Android الحزم المعدّلة أو المعاد توقيعها. قد تستبدل حزمة ضارة تطبيقًا مثبّتًا وتقرأ بياناته. ثبّت الحزم من مصادر موثوقة فقط، وأوقف هذا الخيار عند انتهاء الحاجة إليه.</string>
+    <string name="risk_protected_apps">يتيح هذا أيضًا إزالة تطبيقات يحتاجها النظام. قد تمنع إزالة التطبيق الخطأ الهاتف من الإقلاع. انسخ بياناتك احتياطيًا أولاً.</string>
+    <string name="risk_ota_validation">لن يتحقق النظام من الحزمة التي تختارها. قد تمنع حزمة تالفة أو مخصصة لطراز آخر الهاتف من الإقلاع. تحقق من الطراز والإصدار بنفسك قبل التثبيت.</string>
+    <string name="risk_thermal_limits">لن يبطئ النظام التطبيقات أو يغلقها عند ارتفاع حرارة الهاتف. قد يسخن الهاتف كثيرًا وتتقادم البطارية أسرع. راقب درجة الحرارة.</string>
+    <string name="risk_fixed_debug_port">يمكن لأي جهاز على الشبكة نفسها محاولة الاتصال بمنفذ تصحيح الأخطاء. استخدم هذا الخيار على الشبكات الموثوقة فقط، وأوقفه بعد الانتهاء.</string>
+
+    <!-- Fuse status -->
+    <string name="fuse_unknown_hint">يتطلب صلاحيات root ووجود إدخال واحد على الأقل من HyperGO في سجل LSPosed</string>
+    <string name="fuse_tripped_hint">يُعاد ضبطه عند إعادة تشغيل التطبيق المتأثر: ⁨%1$s⁩</string>
+    <string name="clear_reflection_cache">محو ذاكرة الانعكاس المؤقتة</string>
+    <string name="reflection_cache_cleared">تم محو ذاكرة الانعكاس المؤقتة</string>
+
+    <!-- App and color pickers -->
+    <string name="choose_app">اختيار تطبيق</string>
+    <string name="choose_apps">اختيار التطبيقات</string>
+    <string name="search_apps">البحث بالاسم أو الحزمة</string>
+    <string name="apps_selected">المحدد: ⁨%1$s⁩</string>
+    <string name="enter_package_name">إدخال اسم الحزمة</string>
+    <string name="enter_package_name_hint">افصل بين الأسماء بفواصل</string>
+    <string name="app_not_found_on_phone">غير موجود على هذا الهاتف</string>
+    <string name="loading_apps">جارٍ تحميل التطبيقات…</string>
+    <string name="no_matching_apps">لا توجد تطبيقات مطابقة</string>
+    <string name="clear_selection">مسح التحديد</string>
+    <string name="color_code">رمز اللون</string>
+    <string name="color_code_invalid">أدخل 6 أو 8 خانات، مثل ⁨%1$s⁩</string>
+    <string name="use_default_color">استخدام اللون الافتراضي</string>
+
+    <!-- Setup guide -->
+    <string name="connecting_to_framework">جارٍ الاتصال بـ LSPosed…</string>
+
+    <!-- App inputs -->
+    <string name="no_app_chosen">لا شيء</string>
+
+    <!-- Presets -->
+    <string name="preset_applied">تم تطبيق الإعداد المسبق: ⁨%1$s⁩</string>
+    <string name="show_icons_hidden">إظهار الرموز (المخفي: ⁨%1$s⁩)</string>
 </resources>

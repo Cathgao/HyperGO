@@ -10,44 +10,68 @@ import com.eggfine.hypergo.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+private const val SYSTEM_UI_PACKAGE = "com.android.systemui"
+
 private const val KILL_SYSTEM_UI_CMD =
     "pid=\$(pidof com.android.systemui); if [ -n \"\$pid\" ]; then kill -9 \$pid; else killall com.android.systemui 2>/dev/null || pkill -f com.android.systemui; fi"
 
+/** Processes that Android keeps alive through `am force-stop`; they come back after a kill. */
+private val PERSISTENT_PACKAGES: Set<String> = RestartScope.entries.flatMap { it.persistentPackages }.toSet()
+
+/** Shell command that restarts [packages], System UI last because it takes the screen down for a moment. */
+private fun restartCommand(packages: Collection<String>): String =
+    packages.distinct()
+        .sortedBy { it == SYSTEM_UI_PACKAGE }
+        .joinToString("; ") { pkg ->
+            when (pkg) {
+                SYSTEM_UI_PACKAGE -> "($KILL_SYSTEM_UI_CMD)"
+                in PERSISTENT_PACKAGES -> "pid=\$(pidof $pkg); if [ -n \"\$pid\" ]; then kill -9 \$pid; fi"
+                else -> "am force-stop $pkg"
+            }
+        }
+
 enum class RestartTarget(
     @StringRes val labelRes: Int,
-    val command: String,
-    val needsConfirm: Boolean = false
+    /** The pending changes this takes care of. */
+    val scopes: Set<RestartScope>,
+    val needsConfirm: Boolean = false,
+    private val fixedCommand: String? = null
 ) {
     SYSTEM_UI(
         labelRes = R.string.restart_system_ui,
-        command = KILL_SYSTEM_UI_CMD
+        scopes = setOf(RestartScope.SYSTEM_UI)
     ),
     APP_INSTALL_STORE(
         labelRes = R.string.restart_installer_app_store_and_updater,
-        command = "am force-stop com.miui.packageinstaller; am force-stop com.xiaomi.market; am force-stop com.android.updater"
+        scopes = setOf(RestartScope.PACKAGE_INSTALLER, RestartScope.APP_STORE, RestartScope.UPDATER)
     ),
     SECURITY_SERVICES(
         labelRes = R.string.restart_security_and_related_services,
-        command = "am force-stop com.miui.securitycenter; am force-stop com.miui.guardprovider; am force-stop com.xiaomi.joyose; am force-stop com.xiaomi.trustservice; am force-stop com.miui.analytics; am force-stop com.miui.powerkeeper"
+        scopes = setOf(RestartScope.SECURITY_SERVICES, RestartScope.SECURITY_APP, RestartScope.BATTERY)
     ),
     SETTINGS_STORAGE(
         labelRes = R.string.restart_settings_and_file_manager,
-        command = "am force-stop com.android.settings; am force-stop com.android.externalstorage; am force-stop com.android.fileexplorer; am force-stop com.android.photopicker"
+        scopes = setOf(RestartScope.SETTINGS, RestartScope.STORAGE)
     ),
     ALL_SCOPES(
         labelRes = R.string.restart_all_active_scopes,
-        command = KILL_SYSTEM_UI_CMD
+        scopes = RestartScope.entries.filterNot { it.needsReboot }.toSet()
     ),
     SOFT_REBOOT(
         labelRes = R.string.soft_reboot_zygote,
-        command = "setprop ctl.restart zygote",
-        needsConfirm = true
+        scopes = emptySet(),
+        needsConfirm = true,
+        fixedCommand = "setprop ctl.restart zygote"
     ),
     REBOOT(
         labelRes = R.string.reboot_phone,
-        command = "svc power reboot || reboot",
-        needsConfirm = true
-    )
+        scopes = emptySet(),
+        needsConfirm = true,
+        fixedCommand = "svc power reboot || reboot"
+    );
+
+    val command: String
+        get() = fixedCommand ?: restartCommand(scopes.flatMap { it.allPackages })
 }
 
 data class InstalledRootManager(
@@ -196,25 +220,10 @@ object RootRestartHelper {
     suspend fun restart(target: RestartTarget, activeScopes: List<String> = emptyList()): RestartResult =
         withContext(Dispatchers.IO) {
             val cmd = if (target == RestartTarget.ALL_SCOPES && activeScopes.isNotEmpty()) {
-                val validPkgs = activeScopes
-                    .map { it.trim() }
-                    .filter {
-                        it.isNotEmpty() &&
-                            it != "android" &&
-                            it != "system" &&
-                            it != "com.eggfine.hypergo" &&
-                            SAFE_PACKAGE_REGEX.matches(it)
-                    }
-                    .distinct()
-                val appCmds = validPkgs
-                    .filter { it != "com.android.systemui" }
-                    .map { "am force-stop $it" }
-                val sysUiCmd = if (validPkgs.contains("com.android.systemui")) {
-                    listOf("($KILL_SYSTEM_UI_CMD)")
-                } else {
-                    emptyList()
+                val hooked = activeScopes.map { it.trim() }.filter {
+                    it != "android" && it != "system" && it != "com.eggfine.hypergo" && SAFE_PACKAGE_REGEX.matches(it)
                 }
-                (appCmds + sysUiCmd).joinToString("; ").ifBlank { "true" }
+                restartCommand(hooked).ifBlank { "true" }
             } else {
                 target.command
             }
@@ -229,56 +238,15 @@ object RootRestartHelper {
         if (!SAFE_PACKAGE_REGEX.matches(pkg)) {
             return@withContext RestartResult(false, HyperGoApp.str(R.string.invalid_package_name, pkg), isRootDenied = false)
         }
-        val cmd = if (pkg == "com.android.systemui") {
-            KILL_SYSTEM_UI_CMD
-        } else {
-            "am force-stop $pkg"
-        }
-        runSuCommand(cmd, HyperGoApp.str(R.string.restart_package, pkg))
+        runSuCommand(restartCommand(listOf(pkg)), HyperGoApp.str(R.string.restart_package, pkg))
     }
 
-    /**
-     * Force-stops `packageName` (and optionally relaunches its main launcher Activity) for the
-     * in-page "立即重开生效" banner. Surfaces `isRootDenied = true` with manager-specific guidance
-     * (e.g. SukiSU Ultra) when Superuser access has not been granted yet.
-     */
-    suspend fun forceStopAndRelaunch(
-        context: Context,
-        packageName: String,
-        relaunch: Boolean = false
-    ): RestartResult = withContext(Dispatchers.IO) {
-        val pkg = packageName.trim()
-        if (pkg == "system" || pkg == "android") {
-            return@withContext RestartResult(false, HyperGoApp.str(R.string.changes_system_framework_need_soft_reboot), isRootDenied = false)
-        }
-        if (!SAFE_PACKAGE_REGEX.matches(pkg)) {
-            return@withContext RestartResult(false, HyperGoApp.str(R.string.invalid_package_name, pkg), isRootDenied = false)
-        }
-
-        val detectedMgr = detectInstalledRootManager(context)
-        val cmd = if (pkg == "com.android.systemui") {
-            KILL_SYSTEM_UI_CMD
-        } else if (relaunch && pkg != context.packageName) {
-            "am force-stop $pkg; comp=\$(cmd package resolve-activity --brief -c android.intent.category.LAUNCHER $pkg 2>/dev/null | tail -n 1); " +
-                "if [ -n \"\$comp\" ] && echo \"\$comp\" | grep -q '/'; then am start -n \"\$comp\" >/dev/null 2>&1; fi"
-        } else {
-            "am force-stop $pkg"
-        }
-
-        val label = if (relaunch) HyperGoApp.str(R.string.reopen_and_launch_package, pkg) else HyperGoApp.str(R.string.reopen_package, pkg)
-        val stopResult = runSuCommand(cmd, label, detectedMgr?.displayName)
-        if (!stopResult.success) {
-            return@withContext stopResult
-        }
-
-        if (relaunch && pkg != "com.android.systemui" && pkg != context.packageName) {
-            runCatching {
-                context.packageManager.getLaunchIntentForPackage(pkg)
-                    ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    ?.let { context.startActivity(it) }
-            }
-        }
-        stopResult
+    /** Restarts every host process of [scopes] in one go. */
+    suspend fun restartScopes(scopes: List<RestartScope>): RestartResult = withContext(Dispatchers.IO) {
+        val packages = scopes.flatMap { it.allPackages }
+        if (packages.isEmpty()) return@withContext RestartResult(true, "")
+        val label = scopes.joinToString(HyperGoApp.str(R.string.list_separator)) { HyperGoApp.str(it.labelRes) }
+        runSuCommand(restartCommand(packages), label, timeoutSec = 12L + packages.size)
     }
 
     private fun isPackageVisible(pm: PackageManager, candidate: RootManagerCandidate): Boolean {
@@ -340,10 +308,11 @@ object RootRestartHelper {
     private fun runSuCommand(
         cmd: String,
         label: String,
-        managerNameHint: String? = null
+        timeoutSec: Long = 12
     ): RestartResult {
-        val res = DiagnosticTools.executeShell(cmd, useRoot = true, timeoutSec = 12)
-        val mgrText = managerNameHint ?: "SukiSU Ultra / KernelSU / Magisk / APatch"
+        val res = DiagnosticTools.executeShell(cmd, useRoot = true, timeoutSec = timeoutSec)
+        val mgrText = detectInstalledRootManager(HyperGoApp.instance)?.displayName
+            ?: "SukiSU Ultra / KernelSU / Magisk / APatch"
         return when (res.exitCode) {
             0 -> RestartResult(true, HyperGoApp.str(R.string.command_done, label), isRootDenied = false)
             DiagnosticTools.EXIT_SU_UNAVAILABLE -> RestartResult(

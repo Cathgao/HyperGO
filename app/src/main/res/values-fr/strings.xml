@@ -42,8 +42,6 @@
     <string name="changes_system_framework_need_soft_reboot">Les modifications du framework système nécessitent un redémarrage logiciel ou complet</string>
     <string name="invalid_package_name">Nom de package non valide : %1$s</string>
     <string name="restart_package">Redémarrer %1$s</string>
-    <string name="reopen_and_launch_package">Redémarrer et ouvrir %1$s</string>
-    <string name="reopen_package">Fermer et relancer %1$s</string>
     <string name="command_done">Exécuté : %1$s</string>
     <string name="root_access_denied">Accès root refusé. Autorisez HyperGO dans %1$s</string>
     <string name="command_timed_out_named">Délai dépassé : %1$s</string>
@@ -99,7 +97,6 @@
     <string name="page_system_tools">Outils système et claviers</string>
     <string name="scopes_and_hot_reload">Portées et rechargement à chaud</string>
     <string name="safe_mode_and_diagnostics">Mode sans échec et diagnostic</string>
-    <string name="hyperisland_and_system_ui_plugin">HyperIsland et plug-in de l’interface système</string>
     <string name="scope_systemui_control_center">Interface système et centre de contrôle</string>
     <string name="system_launcher_and_navigation">Lanceur système et navigation</string>
     <string name="bluetooth_and_audio_services">Services Bluetooth et audio</string>
@@ -117,12 +114,6 @@
     <string name="smart_cards_and_roaming_services">Smart Card et services d’itinérance</string>
     <string name="scope_system_tools">Outils système</string>
     <string name="launcher_probe_not_read_yet">Appuyez sur Lire ou tirez vers le bas pour actualiser</string>
-    <string name="preset_feedback_island">Préréglage « %1$s » activé. L’affichage permanent d’HyperIsland et l’icône de signal façon iOS sont actifs</string>
-    <string name="preset_feedback_connect">Préréglage « %1$s » activé. Appuyez sur Redémarrer pour appliquer la connectivité HyperOS 4</string>
-    <string name="app_store_and_installer">Boutique d’applis et installateur</string>
-    <string name="preset_feedback_clean">Préréglage « %1$s » activé. Appuyez sur Redémarrer pour bloquer publicités et pop-ups</string>
-    <string name="preset_feedback_power_user">Préréglage « %1$s » activé. Les secondes, le débit réseau compact et la puissance de la batterie s’affichent désormais</string>
-    <string name="preset_applied">Préréglage appliqué : %1$s</string>
     <string name="page_restored_to_defaults">Valeurs par défaut rétablies : %1$s</string>
     <string name="launcher_icon_hidden_open_hypergo">Icône du lanceur masquée. Ouvrez HyperGO depuis Paramètres ou LSPosed</string>
     <string name="launcher_icon_restored">Icône du lanceur rétablie</string>
@@ -131,7 +122,6 @@
     <string name="all_module_settings_restored_defaults">Tous les paramètres du module ont été réinitialisés</string>
     <string name="settings_exported_items">Paramètres exportés (éléments : %1$s)</string>
     <string name="export_failed">Échec de l’exportation : %1$s</string>
-    <string name="settings_restored_items_restart_affected_scopes">Paramètres restaurés (éléments : %1$s). Redémarrez les portées concernées</string>
     <string name="restore_failed">Échec de la restauration : %1$s</string>
     <string name="couldnt_read_file">Impossible de lire le fichier</string>
     <string name="file_is_empty">Le fichier est vide</string>
@@ -142,7 +132,6 @@
     <string name="root_manager_open_failed">Impossible d’ouvrir le gestionnaire root. Ouvrez vous-même SukiSU Ultra, KernelSU ou Magisk et accordez l’accès</string>
     <string name="restarted_launcher">Redémarrage effectué : %1$s. Les options courantes s’appliquent en 2 secondes environ. Le lanceur sans DEX d’HyperOS 4 précharge les bibliothèques natives via hyos_spawner : une mise à jour du module nécessite donc un redémarrage logiciel</string>
     <string name="restarted_scope">Redémarrage effectué : %1$s. Les nouveaux paramètres sont actifs</string>
-    <string name="rear_display_and_app_vault_restarted">Écran arrière et App Vault redémarrés</string>
     <string name="restarted_launcher_detail">%1$s (le lanceur sans DEX d’HyperOS 4 précharge les bibliothèques natives via hyos_spawner : une mise à jour du module nécessite donc un redémarrage logiciel. Les options courantes s’appliquent en 2 secondes environ)</string>
     <string name="port_range_error">Le port doit être compris entre 1024 et 65535</string>
     <string name="fixed_port_set_it_takes_effect">Port fixe défini : %1$s. Il prendra effet dès l’activation du port fixe de débogage sans fil</string>
@@ -152,7 +141,6 @@
     <string name="launcher_fuse_clear_failed">Impossible de supprimer le fichier. Vérifiez que l’accès root est accordé</string>
     <string name="system_log_cleared">Journal système effacé</string>
     <string name="couldnt_clear_log_root_required">Impossible d’effacer le journal (root requis)</string>
-    <string name="reflection_cache_cleared_and_fuse_counters">Cache de réflexion vidé et disjoncteur réarmé</string>
     <string name="cache_generation_raised_epoch_obfuscated_host">Génération du cache portée à epoch #%1$s. Les applis hôtes obfusquées recréeront leur cache au prochain démarrage à froid</string>
     <string name="running">Exécution…</string>
     <string name="no_output">(aucune sortie)</string>
@@ -305,8 +293,6 @@
     <string name="effect_restart_app">Appli à redémarrer</string>
     <string name="effect_reboot">Téléphone à redémarrer</string>
     <string name="effect_restart_named">À redémarrer : %1$s</string>
-    <string name="changed_scope">Modifié : %1$s</string>
-    <string name="restart_now">Redémarrer</string>
     <string name="custom_svg">SVG personnalisé</string>
     <string name="battery_style_icon_only">Icône seule</string>
     <string name="battery_style_percent_inside" formatted="false">% intérieur</string>
@@ -416,15 +402,11 @@
     <string name="module_not_active">Module inactif</string>
     <string name="turn_module_back_on_in_settings">Réactivez le module dans l’onglet Paramètres</string>
     <string name="tap_add_missing_recommended_hyperos_4">Appuyez pour ajouter les portées HyperOS 4 recommandées manquantes (%1$s)</string>
-    <string name="enable_module_in_lsposed_and_select">Activez le module dans LSPosed et sélectionnez les portées recommandées</string>
     <string name="scopes_add_missing">Ajouter (%1$s/%2$s)</string>
     <string name="scopes_ratio">Portées : %1$s/%2$s</string>
     <string name="status_bar_and_hyperisland">Barre d’état et HyperIsland</string>
     <string name="clock">Horloge</string>
-    <string name="font">Police</string>
-    <string name="classic_bars">Barres classiques</string>
     <string name="custom">Personnalisé</string>
-    <string name="state_always_on">Permanent</string>
     <string name="home_screen_notifications_and_control_center">Écran d’accueil, notifications et centre de contrôle</string>
     <string name="hyperai_and_cross_device_features">HyperAI et fonctions multi-appareils</string>
     <string name="app_cleanup_and_downloads">Nettoyage d’applis et téléchargements</string>
@@ -611,10 +593,6 @@
     <string name="adjust_icon_order">Modifier l’ordre des icônes</string>
     <string name="drag_handle_or_long_press_item">Faites glisser la poignée, ou maintenez un élément appuyé, pour le déplacer</string>
     <string name="restore_default_order">Rétablir l’ordre par défaut</string>
-    <string name="hide_icons">Masquer des icônes</string>
-    <string name="applies">S’applique à</string>
-    <string name="icon_target_status_bar">Barre d’état (masquées : %1$s)</string>
-    <string name="icon_target_control_center">Centre de contrôle (masquées : %1$s)</string>
     <string name="bluetooth_battery">Batterie Bluetooth</string>
     <string name="hotspot">Point d’accès</string>
     <string name="move_icons_left">Déplacer des icônes à gauche</string>
@@ -663,8 +641,8 @@
     <string name="fast_install_by_faking_offline_summary">Fait croire à l’installateur que l’appareil est hors ligne, ce qui évite les vérifications en ligne et les publicités</string>
     <string name="treat_every_install_as_system_app">Traiter chaque installation comme appli système</string>
     <string name="source_spoofing">Falsification de la source</string>
-    <string name="custom_installer_package_name">Nom de package de l’installateur</string>
-    <string name="custom_installer_package_name_hint">Vide = par défaut, ex. : com.xiaomi.market</string>
+    <string name="custom_installer_package_name">Source d’installation personnalisée</string>
+    <string name="custom_installer_package_name_hint">Sans sélection, la source d’origine est utilisée</string>
     <string name="ad_and_pop_up_cleanup">Nettoyage des publicités et pop-ups</string>
     <string name="skip_splash_ads">Ignorer les publicités au démarrage</string>
     <string name="clean_up_search_and_recommendation_ads">Filtrer publicités de recherche et recommandations</string>
@@ -687,8 +665,8 @@
     <string name="block_new_version_pop_ups">Bloquer pop-ups et téléchargement auto des mises à jour</string>
     <string name="block_silent_sota_component_updates">Bloquer les mises à jour SOTA silencieuses</string>
     <string name="block_silent_sota_component_updates_summary">Vide globalement la liste des mises à jour silencieuses de composants (XmsUpdateInfo)</string>
-    <string name="filter_sota_by_package_name">Filtrer SOTA par nom de package</string>
-    <string name="filter_sota_by_package_name_hint">Packages séparés par des virgules. Eux seuls sont bloqués si le blocage global est désactivé</string>
+    <string name="filter_sota_by_package_name">Bloquer SOTA pour certaines applis</string>
+    <string name="filter_sota_by_package_name_hint">S’applique si le blocage global est désactivé</string>
     <string name="version_check_spoofing">Falsification du contrôle de version</string>
     <string name="spoof_device_codename_mod_device">Falsifier le nom de code (mod_device)</string>
     <string name="spoof_device_codename_mod_device_hint">Vide = par défaut, ex. : pandora</string>
@@ -830,8 +808,8 @@
     <string name="clipboard_and_wake_up_tuning">Presse-papiers et réveils d’applis</string>
     <string name="hide_clipboard_paste_notices">Masquer les avis de collage</string>
     <string name="hide_clipboard_paste_notices_summary">Plus de toast lorsqu’une appli lit le presse-papiers</string>
-    <string name="packages_allowed_read_clipboard_in_background">Packages pouvant lire le presse-papiers en arrière-plan</string>
-    <string name="packages_allowed_read_clipboard_in_background_hint">Séparés par des virgules, ex. : dictionnaires ou outils d’aide à la saisie</string>
+    <string name="packages_allowed_read_clipboard_in_background">Applis pouvant lire le presse-papiers en arrière-plan</string>
+    <string name="packages_allowed_read_clipboard_in_background_hint">Par exemple, dictionnaires ou outils d’aide à la saisie</string>
     <string name="disable_background_wake_up_chain_tracking">Désactiver le suivi des réveils d’applis en chaîne</string>
     <string name="disable_background_wake_up_chain_tracking_summary">Réduit le coût de la surveillance des réveils d’applis en arrière-plan</string>
     <string name="custom_fixed_port_message">Saisissez un port TCP entre 1024 et 65535 (5555 par défaut). Si le port fixe est activé, adbd redémarre et passe au nouveau port après l’enregistrement.</string>
@@ -901,7 +879,7 @@
     <string name="remove_privacy_mask_on_recents_cards">Retirer le masque des cartes d’applis récentes</string>
     <string name="remove_privacy_mask_on_recents_cards_summary">Les applis bancaires et privées ne sont plus masquées dans les applis récentes. Redémarrez après la première activation</string>
     <string name="hide_recents_cards_selected_apps">Masquer certaines cartes d’applis récentes</string>
-    <string name="hide_recents_cards_selected_apps_hint">Packages à masquer des applis récentes, séparés par des virgules</string>
+    <string name="hide_recents_cards_selected_apps_hint">Les applis choisies n’apparaissent plus dans les applis récentes</string>
     <string name="hide_clear_all_button_in_recents">Masquer « Tout effacer » dans les applis récentes</string>
     <string name="hide_clear_all_button_in_recents_summary">Les options courantes s’appliquent en 2 secondes environ. Le lanceur sans DEX d’HyperOS 4 précharge les bibliothèques natives via hyos_spawner : installer ou mettre à jour le module nécessite donc un redémarrage logiciel</string>
     <string name="enable_zero_dex_launcher_native_hook">Activer le prototype de hook natif du lanceur sans DEX</string>
@@ -1127,10 +1105,10 @@
     <string name="block_pinned_ask_xiaoai_rear_display_summary">Retire les suggestions d’IA et de partage imposées sur la première ligne</string>
     <string name="use_clean_aosp_share_sheet">Utiliser le panneau de partage AOSP épuré</string>
     <string name="use_clean_aosp_share_sheet_summary">Utilise le panneau de partage Android natif, sans promotions</string>
-    <string name="packages_pinned_in_share_sheet">Packages épinglés dans le panneau de partage</string>
-    <string name="packages_pinned_in_share_sheet_hint">Séparés par des virgules, affichés en premier dans l’ordre saisi</string>
-    <string name="packages_hidden_from_share_sheet">Packages masqués du panneau de partage</string>
-    <string name="packages_hidden_from_share_sheet_hint">Séparés par des virgules, retirés du panneau de partage</string>
+    <string name="packages_pinned_in_share_sheet">Applis épinglées dans le panneau de partage</string>
+    <string name="packages_pinned_in_share_sheet_hint">Affichées en premier, dans l’ordre de sélection</string>
+    <string name="packages_hidden_from_share_sheet">Applis masquées du panneau de partage</string>
+    <string name="packages_hidden_from_share_sheet_hint">Retirées du panneau de partage</string>
     <string name="global_search_engines">Moteurs de la recherche globale</string>
     <string name="add_bing_and_google_search">Ajouter la recherche Bing et Google</string>
     <string name="add_bing_and_google_search_summary">Ajoute la recherche web Bing et Google à la recherche globale du système</string>
@@ -1154,7 +1132,6 @@
     <string name="release_refresh">Relâcher pour actualiser</string>
     <string name="refreshing">Actualisation…</string>
     <string name="refreshed">Actualisé</string>
-    <string name="result">Résultat</string>
     <string name="process_hot_reload_section">Rechargement à chaud des processus (API 102)</string>
     <string name="allow_hot_reload_regular_app_scopes">Rechargement à chaud des applis ordinaires</string>
     <string name="allow_hot_reload_regular_app_scopes_summary">L’interface système et le framework système conservent un redémarrage à froid, pour plus de stabilité</string>
@@ -1184,7 +1161,6 @@
     <string name="fuse_normal">Normal</string>
     <string name="tripped">Déclenchements : %1$s</string>
     <string name="reflection_cache_entries_classes_fields_methods">Entrées du cache de réflexion (classes / champs / méthodes)</string>
-    <string name="clear_reflection_cache_and_reset_fuse">Vider le cache de réflexion et réarmer le disjoncteur</string>
     <string name="copy_full_diagnostic_report">Copier le rapport de diagnostic complet</string>
     <string name="copy_full_diagnostic_report_summary">Comprend la version de l’appareil, les portées, l’état du cache et les journaux récents</string>
     <string name="copy_label_diagnostic_report">rapport de diagnostic</string>
@@ -1219,7 +1195,6 @@
     <string name="copy_label_module_log">journal du module</string>
     <string name="reading_log">Lecture du journal…</string>
     <string name="refresh_records">Actualiser</string>
-    <string name="reset_fuse">Réarmer</string>
     <string name="no_hook_fallbacks_or_fuse_events">Aucun repli de hook ni déclenchement du disjoncteur récemment.</string>
     <string name="filter_by_key_or_value_matched">Filtrer par clé ou valeur (résultats : %1$s / %2$s)</string>
     <string name="no_matching_keys">Aucune clé correspondante</string>
@@ -1309,4 +1284,101 @@
     <!-- Framework, backup and shell results -->
     <string name="wifi_connected">Connecté</string>
     <string name="ip_fetching">obtention en cours…</string>
+
+    <!-- Shared -->
+    <string name="list_separator">", "</string>
+    <string name="undo">Annuler</string>
+    <string name="change_undone">Modification annulée</string>
+    <string name="view">Voir</string>
+    <string name="state_unknown">Inconnu</string>
+    <string name="system_framework">Framework système</string>
+
+    <!-- Pending restarts -->
+    <string name="pending_components">Redémarrages en attente : %1$s</string>
+    <string name="pending_review">Voir</string>
+    <string name="pending_changes">Modifications en attente</string>
+    <string name="pending_after_app_restart">Actives après redémarrage de l’appli</string>
+    <string name="pending_after_phone_reboot">Actives après redémarrage du téléphone</string>
+    <string name="pending_change_count">Modifications : %1$s</string>
+    <string name="restart_only_this">Redémarrer</string>
+    <string name="restart_these_apps">Tout redémarrer (%1$s)</string>
+    <string name="restart_in_progress">Redémarrage…</string>
+    <string name="reboot_phone_with_confirm">Redémarrer…</string>
+    <string name="pending_clear">Déjà redémarré ? Vider la liste</string>
+    <string name="change_other_setting_first">Modifiez d’abord « %2$s » pour utiliser « %1$s »</string>
+
+    <!-- Changed settings -->
+    <string name="page_modified_settings">Paramètres modifiés</string>
+    <string name="modified_count">Paramètres modifiés : %1$s</string>
+    <string name="modified_summary">Consultez-les ou réinitialisez-les un par un</string>
+    <string name="modified_empty">Aucun paramètre modifié</string>
+    <string name="modified_empty_summary">Les paramètres que vous modifiez apparaissent ici</string>
+    <string name="active_count">Actifs : %1$s</string>
+    <string name="setting_restored_to_default">Valeur par défaut rétablie : %1$s</string>
+    <string name="setting_group_value">%1$s : %2$s</string>
+    <string name="setting_group_font_weight">Graisse</string>
+    <string name="state_hidden">Masqué</string>
+    <string name="state_shown">Affiché</string>
+    <string name="icon_place_status_bar">Barre d’état</string>
+    <string name="icon_place_control_center">Centre de contrôle</string>
+    <string name="show_icons">Afficher les icônes</string>
+    <string name="combined_icon_priority">Priorité de l’icône combinée</string>
+
+    <!-- Restoring a backup -->
+    <string name="settings_restored_items">Paramètres restaurés (%1$s éléments)</string>
+    <string name="import_confirm_title">Restaurer cette sauvegarde ?</string>
+    <string name="import_confirm_message">Vos paramètres actuels seront remplacés. Réglages de fonctions modifiés : %1$s</string>
+    <string name="import_backup_date">Sauvegarde créée : %1$s</string>
+    <string name="restore_backup">Restaurer</string>
+
+    <!-- Setup guide -->
+    <string name="setup_title">Activer HyperGO en trois étapes</string>
+    <string name="setup_step_module">1. Activer le module</string>
+    <string name="setup_step_module_summary">Activez HyperGO dans la liste des modules de LSPosed</string>
+    <string name="setup_step_scope">2. Sélectionner les portées</string>
+    <string name="setup_step_scope_summary">Sélectionnez les portées recommandées sur le même écran</string>
+    <string name="setup_step_reboot">3. Redémarrer le téléphone</string>
+    <string name="setup_step_reboot_summary">Le module se charge au démarrage du téléphone</string>
+    <string name="setup_note">Vous pouvez déjà modifier les paramètres. Ils sont enregistrés et s’appliqueront dès que le module sera actif.</string>
+    <string name="check_again">Revérifier</string>
+
+    <!-- Risk confirmation -->
+    <string name="risk_title">Avant d’activer cette option</string>
+    <string name="risk_accept">Activer</string>
+    <string name="risk_signature_checks">Android acceptera des packages modifiés ou resignés. Un package malveillant pourrait remplacer une appli installée et lire ses données. N’installez que des packages de sources fiables et désactivez cette option dès qu’elle n’est plus utile.</string>
+    <string name="risk_protected_apps">Vous pourrez aussi supprimer des applis nécessaires au système. Une erreur peut empêcher le téléphone de démarrer. Sauvegardez d’abord vos données.</string>
+    <string name="risk_ota_validation">Le package choisi n’est plus vérifié. Un package endommagé ou destiné à un autre modèle peut empêcher le téléphone de démarrer. Vérifiez vous-même le modèle et la version avant l’installation.</string>
+    <string name="risk_thermal_limits">Le système ne ralentit ni ne ferme plus les applis en cas de surchauffe. Le téléphone peut devenir très chaud et la batterie vieillir plus vite. Surveillez la température.</string>
+    <string name="risk_fixed_debug_port">Tout appareil du même réseau pourra tenter de se connecter au port de débogage. Utilisez cette option uniquement sur des réseaux fiables et désactivez-la ensuite.</string>
+
+    <!-- Fuse status -->
+    <string name="fuse_unknown_hint">Nécessite l’accès root et au moins une entrée HyperGO dans le journal LSPosed</string>
+    <string name="fuse_tripped_hint">Réarmé au redémarrage de l’appli concernée : %1$s</string>
+    <string name="clear_reflection_cache">Vider le cache de réflexion</string>
+    <string name="reflection_cache_cleared">Cache de réflexion vidé</string>
+
+    <!-- App and color pickers -->
+    <string name="choose_app">Choisir une appli</string>
+    <string name="choose_apps">Choisir des applis</string>
+    <string name="search_apps">Rechercher par nom ou package</string>
+    <string name="apps_selected">Sélection : %1$s</string>
+    <string name="enter_package_name">Saisir le nom du package</string>
+    <string name="enter_package_name_hint">Séparez plusieurs noms par des virgules</string>
+    <string name="app_not_found_on_phone">Introuvable sur ce téléphone</string>
+    <string name="loading_apps">Chargement des applis…</string>
+    <string name="no_matching_apps">Aucune appli correspondante</string>
+    <string name="clear_selection">Effacer</string>
+    <string name="color_code">Code couleur</string>
+    <string name="color_code_invalid">Saisissez 6 ou 8 caractères, par exemple %1$s</string>
+    <string name="use_default_color">Couleur par défaut</string>
+
+    <!-- Setup guide -->
+    <string name="connecting_to_framework">Connexion à LSPosed…</string>
+
+    <!-- App inputs -->
+    <string name="no_app_chosen">Aucune</string>
+
+    <!-- Presets -->
+    <string name="preset_applied">Préréglage appliqué : %1$s</string>
+    <string name="show_icons_hidden">Afficher les icônes (masquées : %1$s)</string>
 </resources>

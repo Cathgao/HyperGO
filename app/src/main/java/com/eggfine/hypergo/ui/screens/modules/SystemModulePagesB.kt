@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -62,12 +61,15 @@ import com.eggfine.hypergo.hook.core.FrameworkCoreConfig
 import com.eggfine.hypergo.hook.core.GestureNavConfig
 import com.eggfine.hypergo.hook.core.SettingsAndStorageConfig
 import com.eggfine.hypergo.ui.designsystem.HyperGoActionItem
+import com.eggfine.hypergo.ui.designsystem.HyperGoAppPickerItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoCard
 import com.eggfine.hypergo.ui.designsystem.HyperGoDialogButton
 import com.eggfine.hypergo.ui.designsystem.HyperGoDialogTextField
+import com.eggfine.hypergo.ui.designsystem.HyperGoColorItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
 import com.eggfine.hypergo.ui.designsystem.HyperGoDropdownItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoModalDialog
+import com.eggfine.hypergo.ui.designsystem.HyperGoPageList
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.HyperGoSliderItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
@@ -98,13 +100,7 @@ fun CorePatchAndInstallPage(
     modifier: Modifier = Modifier,
     onUpdate: ((FrameworkCoreConfig) -> FrameworkCoreConfig) -> Unit
 ) {
-    LazyColumn(
-        modifier = modifier,
-        contentPadding = PaddingValues(
-            top = contentPadding.calculateTopPadding() + 6.dp,
-            bottom = contentPadding.calculateBottomPadding() + 24.dp
-        )
-    ) {
+    HyperGoPageList(contentPadding, modifier) {
         item {
             HyperGoSectionTitle(stringResource(R.string.section_corepatch))
             HyperGoCard {
@@ -188,13 +184,7 @@ fun DisplayAndSecurityPage(
     modifier: Modifier = Modifier,
     onUpdate: ((FrameworkCoreConfig) -> FrameworkCoreConfig) -> Unit
 ) {
-    LazyColumn(
-        modifier = modifier,
-        contentPadding = PaddingValues(
-            top = contentPadding.calculateTopPadding() + 6.dp,
-            bottom = contentPadding.calculateBottomPadding() + 24.dp
-        )
-    ) {
+    HyperGoPageList(contentPadding, modifier) {
         item {
             HyperGoSectionTitle(stringResource(R.string.window_security_and_redirect_limits))
             HyperGoCard {
@@ -355,13 +345,7 @@ fun BackgroundAndThermalPage(
         else -> "DHCP"
     }
 
-    LazyColumn(
-        modifier = modifier,
-        contentPadding = PaddingValues(
-            top = contentPadding.calculateTopPadding() + 6.dp,
-            bottom = contentPadding.calculateBottomPadding() + 24.dp
-        )
-    ) {
+    HyperGoPageList(contentPadding, modifier) {
         item {
             HyperGoSectionTitle(stringResource(R.string.always_on_wireless_debugging))
             HyperGoCard {
@@ -451,11 +435,12 @@ fun BackgroundAndThermalPage(
                     onCheckedChange = { v -> onUpdate { it.copy(disableClipboardToast = v) } }
                 )
                 HyperGoDivider()
-                HyperGoTextInputItem(
+                HyperGoAppPickerItem(
                     title = stringResource(R.string.packages_allowed_read_clipboard_in_background),
+                    summary = stringResource(R.string.packages_allowed_read_clipboard_in_background_hint),
                     value = config.bgClipboardReadWhitelist,
-                    placeholder = stringResource(R.string.packages_allowed_read_clipboard_in_background_hint),
-                    onValueConfirm = { v -> onUpdate { it.copy(bgClipboardReadWhitelist = v.trim()) } }
+                    multiple = true,
+                    onValueConfirm = { v -> onUpdate { it.copy(bgClipboardReadWhitelist = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
@@ -1126,13 +1111,7 @@ fun GestureAndNavPage(
     modifier: Modifier = Modifier,
     onUpdate: ((GestureNavConfig) -> GestureNavConfig) -> Unit
 ) {
-    LazyColumn(
-        modifier = modifier,
-        contentPadding = PaddingValues(
-            top = contentPadding.calculateTopPadding() + 6.dp,
-            bottom = contentPadding.calculateBottomPadding() + 24.dp
-        )
-    ) {
+    HyperGoPageList(contentPadding, modifier) {
         item {
             HyperGoSectionTitle(stringResource(R.string.gesture_bar_full_screen_and_floating))
             HyperGoCard {
@@ -1254,22 +1233,18 @@ fun GestureAndNavPage(
                     )
                     if (config.customGestureBarColorEnabled) {
                         HyperGoDivider()
-                        HyperGoTextInputItem(
+                        HyperGoColorItem(
                             title = stringResource(R.string.gesture_bar_color_on_dark_backgrounds),
                             value = config.gestureBarLightColorHex,
-                            placeholder = "#FFFFFF",
-                            onValueConfirm = { v ->
-                                onUpdate { it.copy(gestureBarLightColorHex = v.trim().ifBlank { "#FFFFFF" }) }
-                            }
+                            defaultValue = "#FFFFFF",
+                            onValueConfirm = { v -> onUpdate { it.copy(gestureBarLightColorHex = v) } }
                         )
                         HyperGoDivider()
-                        HyperGoTextInputItem(
+                        HyperGoColorItem(
                             title = stringResource(R.string.gesture_bar_color_on_light_backgrounds),
                             value = config.gestureBarDarkColorHex,
-                            placeholder = "#000000",
-                            onValueConfirm = { v ->
-                                onUpdate { it.copy(gestureBarDarkColorHex = v.trim().ifBlank { "#000000" }) }
-                            }
+                            defaultValue = "#000000",
+                            onValueConfirm = { v -> onUpdate { it.copy(gestureBarDarkColorHex = v) } }
                         )
                     }
                 }
@@ -1368,11 +1343,12 @@ fun GestureAndNavPage(
                     onCheckedChange = { v -> onUpdate { it.copy(disableTaskSnapshotMask = v) } }
                 )
                 HyperGoDivider()
-                HyperGoTextInputItem(
+                HyperGoAppPickerItem(
                     title = stringResource(R.string.hide_recents_cards_selected_apps),
+                    summary = stringResource(R.string.hide_recents_cards_selected_apps_hint),
                     value = config.hiddenRecentsPackages,
-                    placeholder = stringResource(R.string.hide_recents_cards_selected_apps_hint),
-                    onValueConfirm = { v -> onUpdate { it.copy(hiddenRecentsPackages = v.trim()) } }
+                    multiple = true,
+                    onValueConfirm = { v -> onUpdate { it.copy(hiddenRecentsPackages = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
@@ -1417,13 +1393,7 @@ fun SettingsEnhancePage(
         }
     }
 
-    LazyColumn(
-        modifier = modifier,
-        contentPadding = PaddingValues(
-            top = contentPadding.calculateTopPadding() + 6.dp,
-            bottom = contentPadding.calculateBottomPadding() + 24.dp
-        )
-    ) {
+    HyperGoPageList(contentPadding, modifier) {
         item {
             HyperGoSectionTitle(stringResource(R.string.settings_entry_injection))
             HyperGoCard {
@@ -1537,13 +1507,7 @@ fun StorageAndFilesPage(
     modifier: Modifier = Modifier,
     onUpdate: ((SettingsAndStorageConfig) -> SettingsAndStorageConfig) -> Unit
 ) {
-    LazyColumn(
-        modifier = modifier,
-        contentPadding = PaddingValues(
-            top = contentPadding.calculateTopPadding() + 6.dp,
-            bottom = contentPadding.calculateBottomPadding() + 24.dp
-        )
-    ) {
+    HyperGoPageList(contentPadding, modifier) {
         item {
             HyperGoSectionTitle(stringResource(R.string.storage_folders_and_pickers))
             HyperGoCard {

@@ -42,8 +42,6 @@
     <string name="changes_system_framework_need_soft_reboot">系统框架需软重启或重启手机生效</string>
     <string name="invalid_package_name">包名格式无效：%1$s</string>
     <string name="restart_package">重启 %1$s</string>
-    <string name="reopen_and_launch_package">重开并启动 %1$s</string>
-    <string name="reopen_package">重开 %1$s</string>
     <string name="command_done">已执行：%1$s</string>
     <string name="root_access_denied">未获 Root 授权，请在 %1$s 中允许 HyperGO</string>
     <string name="command_timed_out_named">执行超时：%1$s</string>
@@ -99,7 +97,6 @@
     <string name="page_system_tools">系统组件与输入法</string>
     <string name="scopes_and_hot_reload">作用域与热重载</string>
     <string name="safe_mode_and_diagnostics">安全模式与日志诊断</string>
-    <string name="hyperisland_and_system_ui_plugin">超级岛与界面组件</string>
     <string name="scope_systemui_control_center">系统界面与控制中心</string>
     <string name="system_launcher_and_navigation">系统桌面与导航</string>
     <string name="bluetooth_and_audio_services">蓝牙与音频服务</string>
@@ -117,12 +114,6 @@
     <string name="smart_cards_and_roaming_services">智能卡与漫游服务</string>
     <string name="scope_system_tools">实用系统组件</string>
     <string name="launcher_probe_not_read_yet">点击下方读取或下拉刷新</string>
-    <string name="preset_feedback_island">已启用「%1$s」，常驻超级岛与 iOS 信号图标已实时生效</string>
-    <string name="preset_feedback_connect">已启用「%1$s」，点击重开生效即可激活澎湃 4 旗舰互联增强</string>
-    <string name="app_store_and_installer">应用商店与安装器</string>
-    <string name="preset_feedback_clean">已启用「%1$s」，点击重开生效即可立即净化广告与拦截弹窗</string>
-    <string name="preset_feedback_power_user">已启用「%1$s」，时钟显秒、极简网速与电池功耗已实时开启</string>
-    <string name="preset_applied">已应用套装：%1$s</string>
     <string name="page_restored_to_defaults">已恢复「%1$s」默认配置</string>
     <string name="launcher_icon_hidden_open_hypergo">已隐藏桌面图标，可通过系统设置或 LSPosed 打开</string>
     <string name="launcher_icon_restored">已恢复桌面图标</string>
@@ -131,7 +122,6 @@
     <string name="all_module_settings_restored_defaults">全部模块配置已恢复默认值</string>
     <string name="settings_exported_items">配置导出成功（共 %1$s 项）</string>
     <string name="export_failed">导出失败：%1$s</string>
-    <string name="settings_restored_items_restart_affected_scopes">配置恢复成功（共 %1$s 项），请重启对应作用域</string>
     <string name="restore_failed">恢复失败：%1$s</string>
     <string name="couldnt_read_file">无法读取文件</string>
     <string name="file_is_empty">文件为空</string>
@@ -142,7 +132,6 @@
     <string name="root_manager_open_failed">未能直接打开 Root 管理器，请手动打开 SukiSU Ultra / KernelSU / Magisk 授予权限</string>
     <string name="restarted_launcher">已重开%1$s（日常开关 2 秒热生效；HyperOS 4 零 DEX 桌面由 hyos_spawner 预加载原生库，更新模块 APK 后需软重启生效）</string>
     <string name="restarted_scope">已重开%1$s，新配置已生效</string>
-    <string name="rear_display_and_app_vault_restarted">已重开妙享背屏中心与智能助理组件</string>
     <string name="restarted_launcher_detail">%1$s（HyperOS 4 零 DEX 桌面由 hyos_spawner 预加载原生库，更新模块 APK 后需软重启生效；日常开关 2 秒热生效）</string>
     <string name="port_range_error">端口号必须在 1024 至 65535 之间</string>
     <string name="fixed_port_set_it_takes_effect">已将自定义固定端口设为 %1$s（开启固定无线调试端口后立即生效）</string>
@@ -152,7 +141,6 @@
     <string name="launcher_fuse_clear_failed">清理失败（请确认已授予 Root 权限）</string>
     <string name="system_log_cleared">已清空系统日志</string>
     <string name="couldnt_clear_log_root_required">清空日志失败（需要 Root）</string>
-    <string name="reflection_cache_cleared_and_fuse_counters">已清理反射缓存并重置熔断计数</string>
     <string name="cache_generation_raised_epoch_obfuscated_host">已递增缓存代次至 Epoch #%1$s，各混淆宿主下次冷启动将自动重建缓存</string>
     <string name="running">执行中...</string>
     <string name="no_output">(无输出)</string>
@@ -305,8 +293,6 @@
     <string name="effect_restart_app">重开生效</string>
     <string name="effect_reboot">重启生效</string>
     <string name="effect_restart_named">重开%1$s生效</string>
-    <string name="changed_scope">已修改%1$s配置</string>
-    <string name="restart_now">立即重开生效</string>
     <string name="custom_svg">自定义 SVG</string>
     <string name="battery_style_icon_only">仅图标</string>
     <string name="battery_style_percent_inside">内显百分比</string>
@@ -416,15 +402,11 @@
     <string name="module_not_active">模块未激活</string>
     <string name="turn_module_back_on_in_settings">可在设置页面重新启用模块总开关</string>
     <string name="tap_add_missing_recommended_hyperos_4">点击一键补齐缺失的 %1$s 个澎湃 4 推荐作用域</string>
-    <string name="enable_module_in_lsposed_and_select">请在 LSPosed 管理器中启用模块并勾选推荐作用域</string>
     <string name="scopes_add_missing">补齐 (%1$s/%2$s)</string>
     <string name="scopes_ratio">%1$s/%2$s 作用域</string>
     <string name="status_bar_and_hyperisland">状态栏与超级岛</string>
     <string name="clock">时钟</string>
-    <string name="font">字体</string>
-    <string name="classic_bars">经典四格</string>
     <string name="custom">自定义</string>
-    <string name="state_always_on">常驻</string>
     <string name="home_screen_notifications_and_control_center">桌面、通知与控制中心</string>
     <string name="hyperai_and_cross_device_features">澎湃 AI 与跨端互联</string>
     <string name="app_cleanup_and_downloads">应用净化与下载</string>
@@ -611,10 +593,6 @@
     <string name="adjust_icon_order">调整图标顺序</string>
     <string name="drag_handle_or_long_press_item">按住拖动柄或长按条目即可自由排序</string>
     <string name="restore_default_order">恢复默认顺序</string>
-    <string name="hide_icons">图标隐藏</string>
-    <string name="applies">生效位置</string>
-    <string name="icon_target_status_bar">状态栏（已藏 %1$s 项）</string>
-    <string name="icon_target_control_center">控制中心（已藏 %1$s 项）</string>
     <string name="bluetooth_battery">蓝牙电量</string>
     <string name="hotspot">热点</string>
     <string name="move_icons_left">图标左移</string>
@@ -663,8 +641,8 @@
     <string name="fast_install_by_faking_offline_summary">让安装器判定离线以跳过联网检查与广告</string>
     <string name="treat_every_install_as_system_app">全部视为系统应用安装</string>
     <string name="source_spoofing">来源伪装</string>
-    <string name="custom_installer_package_name">自定义安装来源包名</string>
-    <string name="custom_installer_package_name_hint">留空默认，例如 com.xiaomi.market</string>
+    <string name="custom_installer_package_name">自定义安装来源</string>
+    <string name="custom_installer_package_name_hint">不选则使用原本的来源</string>
     <string name="ad_and_pop_up_cleanup">广告与弹窗净化</string>
     <string name="skip_splash_ads">跳过开屏广告</string>
     <string name="clean_up_search_and_recommendation_ads">净化搜索与推荐广告</string>
@@ -687,8 +665,8 @@
     <string name="block_new_version_pop_ups">屏蔽新版本弹窗与自动下载</string>
     <string name="block_silent_sota_component_updates">拦截 SOTA 静默组件更新</string>
     <string name="block_silent_sota_component_updates_summary">全局清空 XmsUpdateInfo 静默更新列表</string>
-    <string name="filter_sota_by_package_name">按包名细粒度过滤 SOTA</string>
-    <string name="filter_sota_by_package_name_hint">逗号分隔包名，全局拦截关闭时仅屏蔽指定包</string>
+    <string name="filter_sota_by_package_name">仅屏蔽指定应用的 SOTA</string>
+    <string name="filter_sota_by_package_name_hint">全局拦截关闭时生效</string>
     <string name="version_check_spoofing">版本检测伪装</string>
     <string name="spoof_device_codename_mod_device">伪装机型代号（mod_device）</string>
     <string name="spoof_device_codename_mod_device_hint">留空默认，例如 pandora</string>
@@ -830,8 +808,8 @@
     <string name="clipboard_and_wake_up_tuning">剪贴板与唤醒优化</string>
     <string name="hide_clipboard_paste_notices">隐藏剪贴板粘贴系统提示</string>
     <string name="hide_clipboard_paste_notices_summary">应用读取剪贴板时不再弹出顶部轻提示气泡</string>
-    <string name="packages_allowed_read_clipboard_in_background">后台读取剪贴板白名单包名</string>
-    <string name="packages_allowed_read_clipboard_in_background_hint">逗号分隔，例如词典、分词或输入法辅助工具包名</string>
+    <string name="packages_allowed_read_clipboard_in_background">允许后台读取剪贴板的应用</string>
+    <string name="packages_allowed_read_clipboard_in_background_hint">例如词典、分词或输入法辅助工具</string>
     <string name="disable_background_wake_up_chain_tracking">禁用后台链式唤醒追踪</string>
     <string name="disable_background_wake_up_chain_tracking_summary">减少系统唤醒路径监控统计开销</string>
     <string name="custom_fixed_port_message">请输入 1024 ~ 65535 之间的 TCP 端口号（默认 5555）。若已开启固定端口，保存后会自动重启 adbd 切换至新端口。</string>
@@ -901,7 +879,7 @@
     <string name="remove_privacy_mask_on_recents_cards">解除最近任务卡片安全遮罩</string>
     <string name="remove_privacy_mask_on_recents_cards_summary">多任务预览不再将金融与隐私应用强制白屏模糊（首次开启需重启系统）</string>
     <string name="hide_recents_cards_selected_apps">隐藏指定应用最近任务卡片</string>
-    <string name="hide_recents_cards_selected_apps_hint">逗号分隔包名，在多任务列表中隐藏对应卡片</string>
+    <string name="hide_recents_cards_selected_apps_hint">所选应用不再出现在最近任务中</string>
     <string name="hide_clear_all_button_in_recents">隐藏最近任务底部一键清理按钮</string>
     <string name="hide_clear_all_button_in_recents_summary">日常开关约 2 秒热生效；HyperOS 4 零 DEX 桌面由 hyos_spawner 预加载原生库，首次安装或更新模块 APK 后需软重启生效</string>
     <string name="enable_zero_dex_launcher_native_hook">启用零 DEX 桌面 Native Hook 原型</string>
@@ -1127,10 +1105,10 @@
     <string name="block_pinned_ask_xiaoai_rear_display_summary">移除系统分享列表首行强插的 AI 与互传推荐入口</string>
     <string name="use_clean_aosp_share_sheet">启用简洁原生 AOSP 分享面板</string>
     <string name="use_clean_aosp_share_sheet_summary">使用清爽无推广的 Android 原生分享样式</string>
-    <string name="packages_pinned_in_share_sheet">置顶分享应用包名</string>
-    <string name="packages_pinned_in_share_sheet_hint">逗号分隔，按填写顺序排在最前</string>
-    <string name="packages_hidden_from_share_sheet">隐藏分享应用包名</string>
-    <string name="packages_hidden_from_share_sheet_hint">逗号分隔，从分享列表中彻底隐藏</string>
+    <string name="packages_pinned_in_share_sheet">分享面板置顶应用</string>
+    <string name="packages_pinned_in_share_sheet_hint">按选择顺序排在最前</string>
+    <string name="packages_hidden_from_share_sheet">分享面板隐藏应用</string>
+    <string name="packages_hidden_from_share_sheet_hint">不再出现在分享面板中</string>
     <string name="global_search_engines">全局搜索引擎扩展</string>
     <string name="add_bing_and_google_search">添加必应与 Google 搜索引擎</string>
     <string name="add_bing_and_google_search_summary">在系统全局搜索中直接提供 Bing 与 Google 网页搜索选项</string>
@@ -1154,7 +1132,6 @@
     <string name="release_refresh">松手立即刷新</string>
     <string name="refreshing">正在刷新...</string>
     <string name="refreshed">刷新成功</string>
-    <string name="result">操作结果</string>
     <string name="process_hot_reload_section">API 102 进程热重载</string>
     <string name="allow_hot_reload_regular_app_scopes">允许普通 App 作用域热重载</string>
     <string name="allow_hot_reload_regular_app_scopes_summary">系统界面与系统框架保持冷重启以确保稳定</string>
@@ -1184,7 +1161,6 @@
     <string name="fuse_normal">正常</string>
     <string name="tripped">已熔断 %1$s 项</string>
     <string name="reflection_cache_entries_classes_fields_methods">反射缓存条目（类 / 字段 / 方法）</string>
-    <string name="clear_reflection_cache_and_reset_fuse">清理反射缓存并重置熔断计数</string>
     <string name="copy_full_diagnostic_report">复制完整诊断报告</string>
     <string name="copy_full_diagnostic_report_summary">包含设备版本、作用域、缓存状态与最近日志</string>
     <string name="copy_label_diagnostic_report">诊断报告</string>
@@ -1219,7 +1195,6 @@
     <string name="copy_label_module_log">模块日志</string>
     <string name="reading_log">正在读取日志...</string>
     <string name="refresh_records">刷新记录</string>
-    <string name="reset_fuse">重置熔断</string>
     <string name="no_hook_fallbacks_or_fuse_events">近期未记录到任何 Hook 回退或熔断事件。</string>
     <string name="filter_by_key_or_value_matched">筛选键名或数值（匹配 %1$s / %2$s 项）</string>
     <string name="no_matching_keys">无匹配键值</string>
@@ -1309,4 +1284,101 @@
     <!-- Framework, backup and shell results -->
     <string name="wifi_connected">已连接</string>
     <string name="ip_fetching">获取中</string>
+
+    <!-- Shared -->
+    <string name="list_separator">、</string>
+    <string name="undo">撤销</string>
+    <string name="change_undone">已撤销</string>
+    <string name="view">查看</string>
+    <string name="state_unknown">未知</string>
+    <string name="system_framework">系统框架</string>
+
+    <!-- Pending restarts -->
+    <string name="pending_components">%1$s 个组件待重启</string>
+    <string name="pending_review">处理</string>
+    <string name="pending_changes">待生效的改动</string>
+    <string name="pending_after_app_restart">重启应用即可生效</string>
+    <string name="pending_after_phone_reboot">需要重启手机</string>
+    <string name="pending_change_count">改动 %1$s 项</string>
+    <string name="restart_only_this">单独重启</string>
+    <string name="restart_these_apps">重启这 %1$s 个应用</string>
+    <string name="restart_in_progress">正在重启…</string>
+    <string name="reboot_phone_with_confirm">重启手机…</string>
+    <string name="pending_clear">已经重启过了？清空清单</string>
+    <string name="change_other_setting_first">先调整「%2$s」，才能使用「%1$s」</string>
+
+    <!-- Changed settings -->
+    <string name="page_modified_settings">已修改的设置</string>
+    <string name="modified_count">已修改 %1$s 项</string>
+    <string name="modified_summary">查看或逐项恢复默认</string>
+    <string name="modified_empty">还没有修改任何设置</string>
+    <string name="modified_empty_summary">修改过的设置会列在这里</string>
+    <string name="active_count">已开 %1$s 项</string>
+    <string name="setting_restored_to_default">已恢复「%1$s」的默认值</string>
+    <string name="setting_group_value">%1$s：%2$s</string>
+    <string name="setting_group_font_weight">字重</string>
+    <string name="state_hidden">已隐藏</string>
+    <string name="state_shown">显示</string>
+    <string name="icon_place_status_bar">状态栏</string>
+    <string name="icon_place_control_center">控制中心</string>
+    <string name="show_icons">图标显示</string>
+    <string name="combined_icon_priority">组合图标优先级</string>
+
+    <!-- Restoring a backup -->
+    <string name="settings_restored_items">已恢复 %1$s 项配置</string>
+    <string name="import_confirm_title">恢复这份备份？</string>
+    <string name="import_confirm_message">将覆盖当前配置，其中有 %1$s 项功能设置会改变</string>
+    <string name="import_backup_date">备份时间：%1$s</string>
+    <string name="restore_backup">恢复</string>
+
+    <!-- Setup guide -->
+    <string name="setup_title">三步启用 HyperGO</string>
+    <string name="setup_step_module">1. 启用模块</string>
+    <string name="setup_step_module_summary">在 LSPosed 的模块列表中打开 HyperGO</string>
+    <string name="setup_step_scope">2. 勾选作用域</string>
+    <string name="setup_step_scope_summary">在同一页面勾选推荐的作用域</string>
+    <string name="setup_step_reboot">3. 重启手机</string>
+    <string name="setup_step_reboot_summary">模块在开机时加载</string>
+    <string name="setup_note">现在就可以调整设置，改动会先保存，模块激活后生效。</string>
+    <string name="check_again">重新检测</string>
+
+    <!-- Risk confirmation -->
+    <string name="risk_title">开启前请确认</string>
+    <string name="risk_accept">了解风险，开启</string>
+    <string name="risk_signature_checks">系统会接受被修改或重新签名的安装包。恶意安装包可能顶替已安装的应用并读取其数据。请只安装来源可信的安装包，不需要时及时关闭。</string>
+    <string name="risk_protected_apps">系统必需的应用也会变得可以卸载，删错可能导致手机无法开机。操作前请先备份数据。</string>
+    <string name="risk_ota_validation">系统更新将不再检查所选安装包。机型不符或已损坏的包可能导致手机无法开机，刷入前请自行核对机型和版本。</string>
+    <string name="risk_thermal_limits">手机发热时系统不再降频或关闭应用，机身可能明显变烫，电池老化也会加快。使用时请留意温度。</string>
+    <string name="risk_fixed_debug_port">同一网络中的任何设备都可以尝试连接调试端口。请只在可信网络中使用，用完后关闭。</string>
+
+    <!-- Fuse status -->
+    <string name="fuse_unknown_hint">需要 Root 权限，且 LSPosed 日志中有 HyperGO 的记录</string>
+    <string name="fuse_tripped_hint">重启对应应用后自动复位：%1$s</string>
+    <string name="clear_reflection_cache">清理反射缓存</string>
+    <string name="reflection_cache_cleared">已清理反射缓存</string>
+
+    <!-- App and color pickers -->
+    <string name="choose_app">选择应用</string>
+    <string name="choose_apps">选择应用</string>
+    <string name="search_apps">搜索应用名或包名</string>
+    <string name="apps_selected">已选 %1$s 个</string>
+    <string name="enter_package_name">手动输入包名</string>
+    <string name="enter_package_name_hint">多个包名用逗号分隔</string>
+    <string name="app_not_found_on_phone">本机未找到</string>
+    <string name="loading_apps">正在读取应用列表…</string>
+    <string name="no_matching_apps">没有匹配的应用</string>
+    <string name="clear_selection">清除选择</string>
+    <string name="color_code">颜色代码</string>
+    <string name="color_code_invalid">请输入 6 位或 8 位代码，例如 %1$s</string>
+    <string name="use_default_color">用默认颜色</string>
+
+    <!-- Setup guide -->
+    <string name="connecting_to_framework">正在连接 LSPosed…</string>
+
+    <!-- App inputs -->
+    <string name="no_app_chosen">未选择</string>
+
+    <!-- Presets -->
+    <string name="preset_applied">已应用套装：%1$s</string>
+    <string name="show_icons_hidden">图标显示（已隐藏 %1$s 项）</string>
 </resources>

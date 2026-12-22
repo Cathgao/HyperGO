@@ -1,10 +1,14 @@
 package com.eggfine.hypergo.ui.screens.statusbar
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -22,11 +26,15 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoCard
 import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
 import com.eggfine.hypergo.ui.designsystem.HyperGoDraggableReorderList
 import com.eggfine.hypergo.ui.designsystem.HyperGoDropdownItem
+import com.eggfine.hypergo.ui.designsystem.HyperGoPageList
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
+import com.eggfine.hypergo.ui.designsystem.HyperGoSegmentedTabs
 import com.eggfine.hypergo.ui.designsystem.HyperGoSliderItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoStatusBarLivePreview
 import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoVisualStyleSelector
+import com.eggfine.hypergo.ui.designsystem.LocalHighlightedItemTitle
+import com.eggfine.hypergo.ui.designsystem.LocalHyperGoColors
 import com.eggfine.hypergo.ui.designsystem.rememberNetSpeedStyleOptions
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -40,18 +48,11 @@ fun NetworkSpeedPage(
 ) {
     val netSpeedStyleOptions = rememberNetSpeedStyleOptions(config)
 
-    LazyColumn(
+    HyperGoPageList(
+        contentPadding = contentPadding,
         modifier = modifier,
-        contentPadding = PaddingValues(
-            top = contentPadding.calculateTopPadding() + 12.dp,
-            bottom = contentPadding.calculateBottomPadding() + 24.dp
-        )
+        pinned = { HyperGoStatusBarLivePreview(config = config) }
     ) {
-        item {
-            HyperGoStatusBarLivePreview(config = config)
-            Spacer(Modifier.height(6.dp))
-        }
-
         item {
             HyperGoSectionTitle(stringResource(R.string.network_speed))
             HyperGoCard {
@@ -155,18 +156,23 @@ fun IconTunerPage(
     var expandOrder by remember { mutableStateOf(false) }
     val slotLabelMap = StatusBarCatalog.allIconSlots.associate { it.slot to stringResource(it.labelRes) }
 
-    LazyColumn(
-        modifier = modifier,
-        contentPadding = PaddingValues(
-            top = contentPadding.calculateTopPadding() + 12.dp,
-            bottom = contentPadding.calculateBottomPadding() + 24.dp
-        )
-    ) {
-        item {
-            HyperGoStatusBarLivePreview(config = config)
-            Spacer(Modifier.height(6.dp))
+    // Coming from search or the list of changed settings: show the place where the icon is hidden.
+    val highlightedSlot = LocalHighlightedItemTitle.current?.let { title ->
+        slotLabelMap.entries.firstOrNull { it.value == title }?.key
+    }
+    LaunchedEffect(highlightedSlot) {
+        if (highlightedSlot in config.hiddenStatusBarSlots) {
+            targetTab = 0
+        } else if (highlightedSlot in config.hiddenControlCenterSlots) {
+            targetTab = 1
         }
+    }
 
+    HyperGoPageList(
+        contentPadding = contentPadding,
+        modifier = modifier,
+        pinned = { HyperGoStatusBarLivePreview(config = config) }
+    ) {
         item {
             HyperGoSectionTitle(stringResource(R.string.general_rules))
             HyperGoCard {
@@ -254,47 +260,50 @@ fun IconTunerPage(
             Spacer(Modifier.height(6.dp))
         }
 
-        item {
-            HyperGoSectionTitle(stringResource(R.string.hide_icons))
-            HyperGoCard {
-                HyperGoDropdownItem(
-                    title = stringResource(R.string.applies),
+        val hiddenSlots = if (targetTab == 0) config.hiddenStatusBarSlots else config.hiddenControlCenterSlots
+        stickyHeader(key = "icon_place") {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .background(LocalHyperGoColors.current.pageBackground)
+                    .padding(bottom = 6.dp)
+            ) {
+                HyperGoSectionTitle(
+                    if (hiddenSlots.isEmpty()) {
+                        stringResource(R.string.show_icons)
+                    } else {
+                        stringResource(R.string.show_icons_hidden, hiddenSlots.size)
+                    }
+                )
+                HyperGoSegmentedTabs(
                     options = listOf(
-                        stringResource(R.string.icon_target_status_bar, config.hiddenStatusBarSlots.size),
-                        stringResource(R.string.icon_target_control_center, config.hiddenControlCenterSlots.size)
+                        stringResource(R.string.icon_place_status_bar),
+                        stringResource(R.string.icon_place_control_center)
                     ),
                     selectedIndex = targetTab,
-                    onSelectedIndexChange = { targetTab = it }
+                    onSelect = { targetTab = it }
                 )
             }
-            Spacer(Modifier.height(6.dp))
         }
 
         val grouped = StatusBarCatalog.allIconSlots.groupBy { it.categoryRes }
         grouped.forEach { (categoryRes, specs) ->
-            item {
+            item(key = categoryRes) {
                 HyperGoSectionTitle(stringResource(categoryRes))
                 HyperGoCard {
                     specs.forEachIndexed { idx, spec ->
                         if (idx > 0) HyperGoDivider()
-                        val isHidden = if (targetTab == 0) {
-                            config.hiddenStatusBarSlots.contains(spec.slot)
-                        } else {
-                            config.hiddenControlCenterSlots.contains(spec.slot)
-                        }
+                        val shown = spec.slot !in hiddenSlots
                         HyperGoSwitchItem(
                             title = stringResource(spec.labelRes),
-                            checked = isHidden,
-                            onCheckedChange = { hide ->
+                            summary = if (shown) null else stringResource(R.string.state_hidden),
+                            checked = shown,
+                            onCheckedChange = { show ->
                                 onUpdate { c ->
                                     if (targetTab == 0) {
-                                        val next = c.hiddenStatusBarSlots.toMutableSet()
-                                        if (hide) next.add(spec.slot) else next.remove(spec.slot)
-                                        c.copy(hiddenStatusBarSlots = next)
+                                        c.copy(hiddenStatusBarSlots = c.hiddenStatusBarSlots.with(spec.slot, !show))
                                     } else {
-                                        val next = c.hiddenControlCenterSlots.toMutableSet()
-                                        if (hide) next.add(spec.slot) else next.remove(spec.slot)
-                                        c.copy(hiddenControlCenterSlots = next)
+                                        c.copy(hiddenControlCenterSlots = c.hiddenControlCenterSlots.with(spec.slot, !show))
                                     }
                                 }
                             }
@@ -307,6 +316,8 @@ fun IconTunerPage(
     }
 }
 
+private fun Set<String>.with(slot: String, present: Boolean): Set<String> = if (present) this + slot else this - slot
+
 @Composable
 fun LeftAndCompoundPage(
     config: StatusBarConfig,
@@ -314,34 +325,11 @@ fun LeftAndCompoundPage(
     modifier: Modifier = Modifier,
     onUpdate: ((StatusBarConfig) -> StatusBarConfig) -> Unit
 ) {
-    val movableSlots = listOf(
-        "alarm_clock" to stringResource(R.string.alarm),
-        "zen" to stringResource(R.string.do_not_disturb),
-        "volume" to stringResource(R.string.silent_vibrate),
-        "location" to stringResource(R.string.location),
-        "bluetooth" to stringResource(R.string.bluetooth),
-        "bluetooth_handsfree_battery" to stringResource(R.string.bluetooth_battery),
-        "headset" to stringResource(R.string.wired_headset),
-        "wireless_headset" to stringResource(R.string.wireless_headset),
-        "nfc" to stringResource(R.string.nfc),
-        "vpn" to "VPN",
-        "hotspot" to stringResource(R.string.hotspot),
-        "airplane" to stringResource(R.string.airplane_mode),
-        "network_speed" to stringResource(R.string.network_speed)
-    )
-
-    LazyColumn(
+    HyperGoPageList(
+        contentPadding = contentPadding,
         modifier = modifier,
-        contentPadding = PaddingValues(
-            top = contentPadding.calculateTopPadding() + 12.dp,
-            bottom = contentPadding.calculateBottomPadding() + 24.dp
-        )
+        pinned = { HyperGoStatusBarLivePreview(config = config) }
     ) {
-        item {
-            HyperGoStatusBarLivePreview(config = config)
-            Spacer(Modifier.height(6.dp))
-        }
-
         item {
             HyperGoSectionTitle(stringResource(R.string.move_icons_left))
             HyperGoCard {
@@ -358,10 +346,10 @@ fun LeftAndCompoundPage(
                         checked = config.leftContainerUnlockedOnly,
                         onCheckedChange = { v -> onUpdate { it.copy(leftContainerUnlockedOnly = v) } }
                     )
-                    movableSlots.forEach { (slot, label) ->
+                    StatusBarCatalog.leftContainerSlotLabels.forEach { (slot, labelRes) ->
                         HyperGoDivider()
                         HyperGoSwitchItem(
-                            title = label,
+                            title = stringResource(labelRes),
                             checked = config.leftContainerSlots.contains(slot),
                             onCheckedChange = { checked ->
                                 onUpdate { c ->
@@ -391,6 +379,7 @@ fun LeftAndCompoundPage(
                         slot to (StatusBarCatalog.compoundSlotLabels[slot]?.let { stringResource(it) } ?: slot)
                     }
                     HyperGoDivider()
+                    HyperGoActionItem(title = stringResource(R.string.combined_icon_priority))
                     HyperGoDraggableReorderList(
                         items = compoundItems,
                         onMove = { fromIdx, toIdx ->
@@ -422,18 +411,11 @@ fun IslandAndGesturePage(
     modifier: Modifier = Modifier,
     onUpdate: ((StatusBarConfig) -> StatusBarConfig) -> Unit
 ) {
-    LazyColumn(
+    HyperGoPageList(
+        contentPadding = contentPadding,
         modifier = modifier,
-        contentPadding = PaddingValues(
-            top = contentPadding.calculateTopPadding() + 12.dp,
-            bottom = contentPadding.calculateBottomPadding() + 24.dp
-        )
+        pinned = { HyperGoStatusBarLivePreview(config = config) }
     ) {
-        item {
-            HyperGoStatusBarLivePreview(config = config)
-            Spacer(Modifier.height(6.dp))
-        }
-
         item {
             HyperGoSectionTitle(stringResource(R.string.section_always_on_island))
             HyperGoCard {

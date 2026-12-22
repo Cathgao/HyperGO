@@ -2,4 +2,5 @@
 <resources>
     <string name="app_name" translatable="false">HyperGO</string>
     <string name="nfc" translatable="false">NFC</string>
+    <string name="vpn" translatable="false">VPN</string>
 </resources>

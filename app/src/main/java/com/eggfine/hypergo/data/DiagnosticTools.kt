@@ -46,7 +46,9 @@ object LauncherIconHelper {
 data class DiagnosticLogSnapshot(
     val moduleLogs: String,
     val fuseEvents: List<String>,
-    val usedRoot: Boolean
+    val usedRoot: Boolean,
+    /** Hooks whose fuse is blown in a process that is still running; `null` when that is unknown. */
+    val trippedHooks: Set<String>?
 )
 
 data class ShellCommandOutput(
@@ -66,6 +68,10 @@ object DiagnosticTools {
         "/data/adb/ap/bin/su",
         "/data/adb/magisk/su"
     )
+
+    private const val LOG_FOUND = "__HYPERGO_LOG_FOUND__"
+    private const val RUNNING = "__RUNNING__"
+    private val TRIP_PATTERN = Regex("""event=circuit_breaker_tripped .*?target=(\S+) .*?reason=process=(\S+) pid=(\d+)""")
 
     private const val MAX_CAPTURED_CHARS = 512 * 1024
     const val EXIT_SU_UNAVAILABLE = -2
@@ -115,8 +121,38 @@ object DiagnosticTools {
         DiagnosticLogSnapshot(
             moduleLogs = raw.takeIf { hasMeaningfulLogLines(it) } ?: emptyHint,
             fuseEvents = fuseLines,
-            usedRoot = usedRoot
+            usedRoot = usedRoot,
+            trippedHooks = readTrippedHooks()
         )
+    }
+
+    /**
+     * The fuse lives in the memory of each hooked process, so its state is read from the log: a trip
+     * holds until the process that reported it ends.
+     */
+    private fun readTrippedHooks(): Set<String>? {
+        val log = "cat /data/adb/lspd/log/modules*.log 2>/dev/null"
+        val result = executeShell(
+            command = "$log | grep -qE 'HyperGO|com\\.eggfine\\.hypergo' && echo $LOG_FOUND; " +
+                "trips=\$($log | grep 'code=LSM-FUSE-001' | tail -n 200); echo \"\$trips\"; " +
+                "for p in \$(echo \"\$trips\" | grep -oE ' pid=[0-9]+' | cut -d= -f2 | sort -u); do " +
+                "[ -r /proc/\$p/cmdline ] && echo \"$RUNNING \$p \$(tr '\\0' ' ' < /proc/\$p/cmdline)\"; done; true",
+            useRoot = true,
+            timeoutSec = 8
+        )
+        return if (result.exitCode == 0) parseTrippedHooks(result.output) else null
+    }
+
+    internal fun parseTrippedHooks(output: String): Set<String>? {
+        val lines = output.lines().map { it.trim() }
+        if (LOG_FOUND !in lines) return null
+        val running = lines.filter { it.startsWith(RUNNING) }
+            .map { it.removePrefix(RUNNING).trim().split(' ').take(2) }
+            .toSet()
+        return lines.mapNotNull { TRIP_PATTERN.find(it)?.destructured }
+            .filter { (_, process, pid) -> listOf(pid, process) in running }
+            .map { (target) -> target }
+            .toSortedSet()
     }
 
     private fun hasMeaningfulLogLines(text: String): Boolean {
@@ -142,11 +178,14 @@ object DiagnosticTools {
 
     fun buildDiagnosticReport(
         framework: FrameworkStatus,
-        logs: String,
+        logs: DiagnosticLogSnapshot?,
         activeStatusBarGroups: Int
     ): String {
         val cache = ReflectHelper.cacheStats()
-        val tripped = SafeModeFuse.trippedSnapshot()
+        val tripped = when (val hooks = logs?.trippedHooks) {
+            null -> "unknown"
+            else -> "${hooks.size} ${hooks.joinToString(",")}".trim()
+        }
         return buildString {
             appendLine("=== HyperGO Diagnostic Report ===")
             appendLine("App: ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
@@ -157,10 +196,10 @@ object DiagnosticTools {
             appendLine("Running Targets: ${framework.runningTargetCount}")
             appendLine("Active StatusBar Groups: $activeStatusBarGroups")
             appendLine("Reflect Cache (UI process): classes=${cache.classes} fields=${cache.fields} methods=${cache.methods}")
-            appendLine("SafeModeFuse: enabled=${SafeModeFuse.enabled} threshold=${SafeModeFuse.threshold} tripped=${tripped.size}")
+            appendLine("SafeModeFuse: enabled=${SafeModeFuse.enabled} threshold=${SafeModeFuse.threshold} tripped=$tripped")
             appendLine()
             appendLine("--- Recent Logs ---")
-            appendLine(logs.takeLast(6000))
+            appendLine(logs?.moduleLogs.orEmpty().takeLast(6000))
         }
     }
 
