@@ -18,17 +18,21 @@ internal fun PageEntry(
     summary: String? = null,
     onOpen: (HyperGoSubPage) -> Unit
 ) {
-    val look = page.look
     HyperGoNavEntryItem(
-        icon = look.icon,
+        icon = page.icon,
         title = stringResource(page.titleRes),
-        iconTint = if (LocalIsDarkTheme.current) look.dark else look.light,
+        iconTint = page.iconTint(),
         trailingText = if (activeCount > 0) stringResource(R.string.active_count, activeCount) else null,
         accentTrailing = true,
         summary = summary,
         onClick = { onOpen(page) }
     )
 }
+
+internal val HyperGoSubPage.icon: ImageVector get() = look.icon
+
+@Composable
+internal fun HyperGoSubPage.iconTint(): Color = if (LocalIsDarkTheme.current) look.dark else look.light
 
 private class PageLook(val icon: ImageVector, val light: Color, val dark: Color)
 
@@ -37,16 +41,26 @@ private val HyperGoSubPage.look: PageLook
     get() = when (this) {
         HyperGoSubPage.STATUS_BAR -> PageLook(HyperGoSystemIcons.StatusBarRow, Color(0xFF3482FF), Color(0xFF5C9DFF))
         HyperGoSubPage.LAYOUT -> PageLook(HyperGoSystemIcons.IconTuner, Color(0xFF7C4DFF), Color(0xFF9E7BFF))
-        HyperGoSubPage.CLOCK_FONT -> PageLook(HyperGoSystemIcons.Clock, Color(0xFF3482FF), Color(0xFF5C9DFF))
+        HyperGoSubPage.ICON_VISIBILITY -> PageLook(HyperGoSystemIcons.Eye, Color(0xFF3949AB), Color(0xFF7C92FF))
+        HyperGoSubPage.ICON_ARRANGEMENT -> PageLook(HyperGoSystemIcons.Arrange, Color(0xFFFF7043), Color(0xFFFF9E80))
+        HyperGoSubPage.CLOCK -> PageLook(HyperGoSystemIcons.Clock, Color(0xFF3482FF), Color(0xFF5C9DFF))
+        HyperGoSubPage.FONT -> PageLook(HyperGoSystemIcons.FontLetter, Color(0xFFE91E63), Color(0xFFF06292))
         HyperGoSubPage.MOBILE -> PageLook(HyperGoSystemIcons.Cellular5G, Color(0xFF00B0FF), Color(0xFF40C4FF))
+        HyperGoSubPage.STACKED_SIGNAL -> PageLook(HyperGoSystemIcons.StackedBars, Color(0xFF7C4DFF), Color(0xFF9E7BFF))
+        HyperGoSubPage.NETWORK_TYPE -> PageLook(HyperGoSystemIcons.NetworkLabel, Color(0xFF0097A7), Color(0xFF4DD0E1))
         HyperGoSubPage.WIFI -> PageLook(HyperGoSystemIcons.Wifi, Color(0xFF2979FF), Color(0xFF5C9DFF))
         HyperGoSubPage.BATTERY -> PageLook(HyperGoSystemIcons.Battery, Color(0xFF18B96B), Color(0xFF3DDC84))
+        HyperGoSubPage.BATTERY_INFO -> PageLook(HyperGoSystemIcons.Pulse, Color(0xFFFFB300), Color(0xFFFFD54F))
         HyperGoSubPage.NET_SPEED -> PageLook(HyperGoSystemIcons.NetSpeed, Color(0xFF00BFA5), Color(0xFF26D7BE))
         HyperGoSubPage.TAP_GESTURES -> PageLook(HyperGoSystemIcons.GestureNav, Color(0xFF00ACC1), Color(0xFF4DD0E1))
 
         HyperGoSubPage.HYPERISLAND -> PageLook(HyperGoSystemIcons.DynamicIsland, Color(0xFF8E24AA), Color(0xFFBA68C8))
         HyperGoSubPage.HOME_GESTURES -> PageLook(HyperGoSystemIcons.GestureNav, Color(0xFF00ACC1), Color(0xFF4DD0E1))
         HyperGoSubPage.NOTIF_CONTROL_CENTER -> PageLook(HyperGoSystemIcons.NotifControl, Color(0xFFF59E0B), Color(0xFFFFD54F))
+
+        HyperGoSubPage.GESTURE_BAR -> PageLook(HyperGoSystemIcons.GestureBar, Color(0xFF3482FF), Color(0xFF5C9DFF))
+        HyperGoSubPage.BACK_GESTURE -> PageLook(HyperGoSystemIcons.BackSwipe, Color(0xFF00BFA5), Color(0xFF26D7BE))
+        HyperGoSubPage.RECENTS -> PageLook(HyperGoSystemIcons.RecentCards, Color(0xFF7C4DFF), Color(0xFF9E7BFF))
 
         HyperGoSubPage.AI_DEVICES,
         HyperGoSubPage.HYPER_AI -> PageLook(HyperGoSystemIcons.SparkleAi, Color(0xFF651FFF), Color(0xFF9E7BFF))
@@ -57,6 +71,7 @@ private val HyperGoSubPage.look: PageLook
 
         HyperGoSubPage.APPS -> PageLook(HyperGoSystemIcons.PackageInstaller, Color(0xFFFF6D00), Color(0xFFFF9E40))
         HyperGoSubPage.INSTALL -> PageLook(HyperGoSystemIcons.CorePatch, Color(0xFF7C4DFF), Color(0xFF9E7BFF))
+        HyperGoSubPage.PACKAGE_INSTALLER -> PageLook(HyperGoSystemIcons.InstallTray, Color(0xFF18B96B), Color(0xFF3DDC84))
         HyperGoSubPage.ADS -> PageLook(HyperGoSystemIcons.Block, Color(0xFFF44336), Color(0xFFFF6E6E))
         HyperGoSubPage.APP_STORE -> PageLook(HyperGoSystemIcons.AppMarket, Color(0xFFFF6D00), Color(0xFFFF9E40))
         HyperGoSubPage.UPDATER -> PageLook(HyperGoSystemIcons.SystemUpdate, Color(0xFF2979FF), Color(0xFF5C9DFF))

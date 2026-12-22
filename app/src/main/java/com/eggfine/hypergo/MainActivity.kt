@@ -99,12 +99,14 @@ import com.eggfine.hypergo.ui.screens.ModifiedSettingsPage
 import com.eggfine.hypergo.ui.screens.ModulesScreen
 import com.eggfine.hypergo.ui.screens.PendingChangesBar
 import com.eggfine.hypergo.ui.screens.PendingChangesSheet
+import com.eggfine.hypergo.ui.screens.PinSheet
 import com.eggfine.hypergo.ui.screens.SettingsScreen
 import com.eggfine.hypergo.ui.screens.engineering.DiagnosticsAndLogsPage
 import com.eggfine.hypergo.ui.screens.engineering.ScopeAndHotReloadPage
 import com.eggfine.hypergo.ui.screens.modules.AdsPage
 import com.eggfine.hypergo.ui.screens.modules.AntiFraudPage
 import com.eggfine.hypergo.ui.screens.modules.AppStorePage
+import com.eggfine.hypergo.ui.screens.modules.BackGesturePage
 import com.eggfine.hypergo.ui.screens.modules.BackgroundAndPerformancePage
 import com.eggfine.hypergo.ui.screens.modules.BluetoothHeadsetsPage
 import com.eggfine.hypergo.ui.screens.modules.BrowserAndDownloadsPage
@@ -112,7 +114,7 @@ import com.eggfine.hypergo.ui.screens.modules.CallsAndMessagesPage
 import com.eggfine.hypergo.ui.screens.modules.CarWithPage
 import com.eggfine.hypergo.ui.screens.modules.DisplayAndSoundPage
 import com.eggfine.hypergo.ui.screens.modules.FilesAndBackupPage
-import com.eggfine.hypergo.ui.screens.modules.HomeAndGesturesPage
+import com.eggfine.hypergo.ui.screens.modules.GestureBarPage
 import com.eggfine.hypergo.ui.screens.modules.HyperAiPage
 import com.eggfine.hypergo.ui.screens.modules.HyperConnectPage
 import com.eggfine.hypergo.ui.screens.modules.HyperIslandPage
@@ -120,18 +122,26 @@ import com.eggfine.hypergo.ui.screens.modules.InstallRestrictionsPage
 import com.eggfine.hypergo.ui.screens.modules.KeyboardPage
 import com.eggfine.hypergo.ui.screens.modules.LockAndClipboardPage
 import com.eggfine.hypergo.ui.screens.modules.NotificationsAndControlCenterPage
+import com.eggfine.hypergo.ui.screens.modules.PackageInstallerPage
 import com.eggfine.hypergo.ui.screens.modules.PermissionsAndSecurityAppPage
 import com.eggfine.hypergo.ui.screens.modules.RearDisplayPage
+import com.eggfine.hypergo.ui.screens.modules.RecentsAndAppVaultPage
 import com.eggfine.hypergo.ui.screens.modules.ShareAndSearchPage
 import com.eggfine.hypergo.ui.screens.modules.SimAndNfcPage
 import com.eggfine.hypergo.ui.screens.modules.SystemSettingsPage
 import com.eggfine.hypergo.ui.screens.modules.SystemUpdatePage
 import com.eggfine.hypergo.ui.screens.modules.ThemesPage
 import com.eggfine.hypergo.ui.screens.modules.WirelessDebuggingPage
+import com.eggfine.hypergo.ui.screens.statusbar.BatteryInfoPage
 import com.eggfine.hypergo.ui.screens.statusbar.BatteryPage
-import com.eggfine.hypergo.ui.screens.statusbar.ClockAndFontPage
+import com.eggfine.hypergo.ui.screens.statusbar.ClockPage
+import com.eggfine.hypergo.ui.screens.statusbar.IconArrangementPage
+import com.eggfine.hypergo.ui.screens.statusbar.IconVisibilityPage
 import com.eggfine.hypergo.ui.screens.statusbar.MobileSignalPage
 import com.eggfine.hypergo.ui.screens.statusbar.NetworkSpeedPage
+import com.eggfine.hypergo.ui.screens.statusbar.NetworkTypePage
+import com.eggfine.hypergo.ui.screens.statusbar.StackedSignalPage
+import com.eggfine.hypergo.ui.screens.statusbar.StatusBarFontPage
 import com.eggfine.hypergo.ui.screens.statusbar.StatusBarLayoutPage
 import com.eggfine.hypergo.ui.screens.statusbar.TapGesturesPage
 import com.eggfine.hypergo.ui.screens.statusbar.WifiIconPage
@@ -239,6 +249,7 @@ private fun HyperGoAppContent(
     var pendingPresetConfirm by remember { mutableStateOf<HyperGoPreset?>(null) }
     var pendingConfirmRestart by remember { mutableStateOf<RestartTarget?>(null) }
     var pendingResetSubPage by remember { mutableStateOf<HyperGoSubPage?>(null) }
+    var pinSheetPage by remember { mutableStateOf<HyperGoSubPage?>(null) }
 
     var retainedPreset by remember { mutableStateOf(HyperGoPreset.entries.first()) }
     pendingPresetConfirm?.let { retainedPreset = it }
@@ -248,6 +259,9 @@ private fun HyperGoAppContent(
 
     var retainedResetPage by remember { mutableStateOf(HyperGoSubPage.LAYOUT) }
     pendingResetSubPage?.let { retainedResetPage = it }
+
+    var retainedPinPage by remember { mutableStateOf(HyperGoSubPage.LAYOUT) }
+    pinSheetPage?.let { retainedPinPage = it }
 
     var retainedRisk by remember { mutableStateOf(RiskySetting.entries.first()) }
     state.riskPrompt?.let { retainedRisk = it.setting }
@@ -569,6 +583,8 @@ private fun HyperGoAppContent(
                                             title = stringResource(page.titleRes),
                                             onBack = viewModel::navigateBack,
                                             onResetPage = { pendingResetSubPage = page }.takeIf { SettingCatalog.onPage(page).isNotEmpty() },
+                                            onPin = { pinSheetPage = page }.takeIf { page in HomeCategory.settingPages },
+                                            isPinned = state.pinned.any { it.page == page },
                                             restartTargets = RestartTarget.entries,
                                             onSelectRestartTarget = handleRestartTargetSelected,
                                             bottomFloatingBar = pendingBar
@@ -602,6 +618,14 @@ private fun HyperGoAppContent(
                 }
 
                 // All root overlays sit INSIDE the root MiuixScaffold so LocalRootDialogStates hosts them
+                PinSheet(
+                    show = pinSheetPage != null,
+                    page = retainedPinPage,
+                    pinned = state.pinned,
+                    onSetPinned = viewModel::setPinned,
+                    onDismiss = { pinSheetPage = null }
+                )
+
                 PresetsSelectionSheet(
                     show = showPresetsSheet,
                     onDismiss = { showPresetsSheet = false },
@@ -742,6 +766,7 @@ private fun SubPageBody(
 ) {
     when (subPage) {
         HyperGoSubPage.STATUS_BAR,
+        HyperGoSubPage.HOME_GESTURES,
         HyperGoSubPage.AI_DEVICES,
         HyperGoSubPage.APPS,
         HyperGoSubPage.PRIVACY,
@@ -760,7 +785,28 @@ private fun SubPageBody(
             onUpdate = viewModel::updateStatusBar
         )
 
-        HyperGoSubPage.CLOCK_FONT -> ClockAndFontPage(
+        HyperGoSubPage.ICON_VISIBILITY -> IconVisibilityPage(
+            config = state.statusBar,
+            contentPadding = innerPadding,
+            modifier = contentModifier,
+            onUpdate = viewModel::updateStatusBar
+        )
+
+        HyperGoSubPage.ICON_ARRANGEMENT -> IconArrangementPage(
+            config = state.statusBar,
+            contentPadding = innerPadding,
+            modifier = contentModifier,
+            onUpdate = viewModel::updateStatusBar
+        )
+
+        HyperGoSubPage.CLOCK -> ClockPage(
+            config = state.statusBar,
+            contentPadding = innerPadding,
+            modifier = contentModifier,
+            onUpdate = viewModel::updateStatusBar
+        )
+
+        HyperGoSubPage.FONT -> StatusBarFontPage(
             config = state.statusBar,
             contentPadding = innerPadding,
             modifier = contentModifier,
@@ -769,6 +815,21 @@ private fun SubPageBody(
         )
 
         HyperGoSubPage.MOBILE -> MobileSignalPage(
+            config = state.statusBar,
+            contentPadding = innerPadding,
+            modifier = contentModifier,
+            onUpdate = viewModel::updateStatusBar
+        )
+
+        HyperGoSubPage.STACKED_SIGNAL -> StackedSignalPage(
+            config = state.statusBar,
+            contentPadding = innerPadding,
+            modifier = contentModifier,
+            onUpdate = viewModel::updateStatusBar,
+            onImportFile = requestFileImport
+        )
+
+        HyperGoSubPage.NETWORK_TYPE -> NetworkTypePage(
             config = state.statusBar,
             contentPadding = innerPadding,
             modifier = contentModifier,
@@ -785,6 +846,13 @@ private fun SubPageBody(
         )
 
         HyperGoSubPage.BATTERY -> BatteryPage(
+            config = state.statusBar,
+            contentPadding = innerPadding,
+            modifier = contentModifier,
+            onUpdate = viewModel::updateStatusBar
+        )
+
+        HyperGoSubPage.BATTERY_INFO -> BatteryInfoPage(
             config = state.statusBar,
             contentPadding = innerPadding,
             modifier = contentModifier,
@@ -814,7 +882,21 @@ private fun SubPageBody(
             onUpdateSystem = viewModel::updateSystem
         )
 
-        HyperGoSubPage.HOME_GESTURES -> HomeAndGesturesPage(
+        HyperGoSubPage.GESTURE_BAR -> GestureBarPage(
+            config = state.system,
+            contentPadding = innerPadding,
+            modifier = contentModifier,
+            onUpdate = viewModel::updateSystem
+        )
+
+        HyperGoSubPage.BACK_GESTURE -> BackGesturePage(
+            config = state.system,
+            contentPadding = innerPadding,
+            modifier = contentModifier,
+            onUpdate = viewModel::updateSystem
+        )
+
+        HyperGoSubPage.RECENTS -> RecentsAndAppVaultPage(
             config = state.system,
             contentPadding = innerPadding,
             modifier = contentModifier,
@@ -865,6 +947,13 @@ private fun SubPageBody(
         )
 
         HyperGoSubPage.INSTALL -> InstallRestrictionsPage(
+            config = state.system,
+            contentPadding = innerPadding,
+            modifier = contentModifier,
+            onUpdate = viewModel::updateSystem
+        )
+
+        HyperGoSubPage.PACKAGE_INSTALLER -> PackageInstallerPage(
             config = state.system,
             contentPadding = innerPadding,
             modifier = contentModifier,

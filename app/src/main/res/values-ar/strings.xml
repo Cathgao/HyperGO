@@ -58,7 +58,7 @@
     <string name="clean_and_quiet_preset_summary">يُخفي الإعلانات في تطبيقات النظام. ويوقف أيضًا فحص المخاطر أثناء التثبيت وتنبيهات التطبيقات الضارة والتحديث الصامت لمكوّنات النظام</string>
     <string name="power_user_status_bar_preset">شريط حالة مفصّل</string>
     <string name="power_user_status_bar_preset_summary">يعرض الثواني وسرعة الشبكة المباشرة ومعلومات البطارية</string>
-    <string name="page_clock_font">الساعة والخط</string>
+    <string name="page_icon_arrangement">تنسيق الرموز</string>
     <string name="wifi_icon">رمز Wi-Fi</string>
     <string name="battery">البطارية</string>
     <string name="network_speed">سرعة الشبكة</string>
@@ -370,9 +370,13 @@
     <string name="search_no_results">لا توجد نتائج عن «⁨%1$s⁩»</string>
     <string name="search_no_results_summary">جرّب كلمة أخرى، مثل HyperIsland أو التسجيل أو المشاركة</string>
     <string name="search_results_count">نتائج البحث (⁨%1$s⁩)</string>
-    <string name="open">فتح</string>
+    <string name="search_results_limited">تُعرض أول ⁨%1$s⁩ نتيجة فقط. اكتب المزيد لتضييق البحث</string>
     <string name="search_placeholder">البحث في الإعدادات</string>
-    <string name="shortcuts">الاختصارات</string>
+    <string name="recent_pages">المستخدمة مؤخرًا</string>
+    <string name="pinned_items">المثبّتة</string>
+    <string name="all_features">كل الميزات</string>
+    <string name="pin_to_home">التثبيت في الصفحة الرئيسية</string>
+    <string name="pin_whole_page">الصفحة كاملة</string>
     <string name="state_on">مفعّل</string>
     <string name="state_off">غير مفعّل</string>
     <string name="hypergo_is_paused">تم إيقاف HyperGO مؤقتًا</string>
@@ -1334,10 +1338,12 @@
     <string name="page_status_bar">شريط الحالة</string>
     <string name="page_layout">التخطيط</string>
     <string name="page_mobile_signal">إشارة الجوال</string>
+    <string name="page_network_type">علامة 5G / 4G</string>
     <string name="page_wifi">Wi-Fi</string>
     <string name="page_tap_gestures">إيماءات النقر</string>
     <string name="page_hyperisland">HyperIsland</string>
     <string name="page_home_gestures">الشاشة الرئيسية والإيماءات</string>
+    <string name="page_recents">التطبيقات الأخيرة وخزنة التطبيقات</string>
     <string name="page_ai_devices">الذكاء الاصطناعي والأجهزة المتصلة</string>
     <string name="page_apps">التطبيقات والتثبيت</string>
     <string name="page_privacy">الخصوصية والأمان</string>

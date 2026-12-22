@@ -58,7 +58,7 @@
     <string name="clean_and_quiet_preset_summary">システムアプリの広告を非表示にします。インストール時のリスクチェック、悪意のあるアプリの警告、システムコンポーネントのサイレント更新もオフになります</string>
     <string name="power_user_status_bar_preset">詳細なステータスバー</string>
     <string name="power_user_status_bar_preset_summary">秒、リアルタイムの通信速度、バッテリー情報を表示します</string>
-    <string name="page_clock_font">時計とフォント</string>
+    <string name="page_icon_arrangement">アイコンの配置</string>
     <string name="wifi_icon">Wi-Fiアイコン</string>
     <string name="battery">バッテリー</string>
     <string name="network_speed">通信速度</string>
@@ -370,9 +370,13 @@
     <string name="search_no_results">「%1$s」の検索結果はありません</string>
     <string name="search_no_results_summary">HyperIsland、録音、共有など、別のキーワードをお試しください</string>
     <string name="search_results_count">検索結果（%1$s件）</string>
-    <string name="open">開く</string>
+    <string name="search_results_limited">最初の%1$s件だけを表示しています。文字を追加すると絞り込めます</string>
     <string name="search_placeholder">設定を検索</string>
-    <string name="shortcuts">ショートカット</string>
+    <string name="recent_pages">最近使った項目</string>
+    <string name="pinned_items">固定済み</string>
+    <string name="all_features">すべての機能</string>
+    <string name="pin_to_home">トップページに固定</string>
+    <string name="pin_whole_page">ページ全体</string>
     <string name="state_on">オン</string>
     <string name="state_off">オフ</string>
     <string name="hypergo_is_paused">HyperGOは一時停止中です</string>
@@ -1334,10 +1338,12 @@
     <string name="page_status_bar">ステータスバー</string>
     <string name="page_layout">レイアウト</string>
     <string name="page_mobile_signal">モバイル電波</string>
+    <string name="page_network_type">5G / 4Gマーク</string>
     <string name="page_wifi">Wi-Fi</string>
     <string name="page_tap_gestures">タップ操作</string>
     <string name="page_hyperisland">HyperIsland</string>
     <string name="page_home_gestures">ホーム画面とジェスチャー</string>
+    <string name="page_recents">最近のタスクとApp Vault</string>
     <string name="page_ai_devices">AIとデバイス連携</string>
     <string name="page_apps">アプリとインストール</string>
     <string name="page_privacy">プライバシーとセキュリティ</string>

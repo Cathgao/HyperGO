@@ -58,7 +58,7 @@
     <string name="clean_and_quiet_preset_summary">Hides ads in system apps. Also turns off risk checks during installs, malicious app alerts and silent system component updates</string>
     <string name="power_user_status_bar_preset">Detailed status bar</string>
     <string name="power_user_status_bar_preset_summary">Shows seconds, live network speed and battery info</string>
-    <string name="page_clock_font">Clock and font</string>
+    <string name="page_icon_arrangement">Icon arrangement</string>
     <string name="wifi_icon">Wi-Fi icon</string>
     <string name="battery">Battery</string>
     <string name="network_speed">Network speed</string>
@@ -370,9 +370,13 @@
     <string name="search_no_results">No results for “%1$s”</string>
     <string name="search_no_results_summary">Try another keyword, such as HyperIsland, recording or share</string>
     <string name="search_results_count">Search results (%1$s)</string>
-    <string name="open">Open</string>
+    <string name="search_results_limited">Only the first %1$s are shown. Type more to narrow them down</string>
     <string name="search_placeholder">Search settings</string>
-    <string name="shortcuts">Shortcuts</string>
+    <string name="recent_pages">Recently used</string>
+    <string name="pinned_items">Pinned</string>
+    <string name="all_features">All features</string>
+    <string name="pin_to_home">Pin to the home page</string>
+    <string name="pin_whole_page">The whole page</string>
     <string name="state_on">On</string>
     <string name="state_off">Off</string>
     <string name="hypergo_is_paused">HyperGO is paused</string>
@@ -1334,10 +1338,12 @@
     <string name="page_status_bar">Status bar</string>
     <string name="page_layout">Layout</string>
     <string name="page_mobile_signal">Mobile signal</string>
+    <string name="page_network_type">5G / 4G label</string>
     <string name="page_wifi">Wi-Fi</string>
     <string name="page_tap_gestures">Tap gestures</string>
     <string name="page_hyperisland">HyperIsland</string>
     <string name="page_home_gestures">Home screen and gestures</string>
+    <string name="page_recents">Recents and App Vault</string>
     <string name="page_ai_devices">AI and connected devices</string>
     <string name="page_apps">Apps and installation</string>
     <string name="page_privacy">Privacy and security</string>

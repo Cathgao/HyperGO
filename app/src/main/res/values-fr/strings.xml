@@ -58,7 +58,7 @@
     <string name="clean_and_quiet_preset_summary">Masque les publicités des applis système. Désactive aussi le contrôle des risques à l’installation, les alertes d’applis malveillantes et les mises à jour silencieuses des composants système</string>
     <string name="power_user_status_bar_preset">Barre d’état détaillée</string>
     <string name="power_user_status_bar_preset_summary">Affiche les secondes, le débit réseau en direct et les infos de la batterie</string>
-    <string name="page_clock_font">Horloge et police</string>
+    <string name="page_icon_arrangement">Disposition des icônes</string>
     <string name="wifi_icon">Icône Wi-Fi</string>
     <string name="battery">Batterie</string>
     <string name="network_speed">Débit réseau</string>
@@ -370,9 +370,13 @@
     <string name="search_no_results">Aucun résultat pour « %1$s »</string>
     <string name="search_no_results_summary">Essayez un autre mot clé, par exemple HyperIsland, enregistrement ou partage</string>
     <string name="search_results_count">Résultats de recherche (%1$s)</string>
-    <string name="open">Ouvrir</string>
+    <string name="search_results_limited">Seuls les %1$s premiers sont affichés. Saisissez plus de texte pour affiner</string>
     <string name="search_placeholder">Rechercher un paramètre</string>
-    <string name="shortcuts">Raccourcis</string>
+    <string name="recent_pages">Utilisés récemment</string>
+    <string name="pinned_items">Épinglés</string>
+    <string name="all_features">Toutes les fonctions</string>
+    <string name="pin_to_home">Épingler à l’accueil</string>
+    <string name="pin_whole_page">Toute la page</string>
     <string name="state_on">Activé</string>
     <string name="state_off">Désactivé</string>
     <string name="hypergo_is_paused">HyperGO est en pause</string>
@@ -1334,10 +1338,12 @@
     <string name="page_status_bar">Barre d’état</string>
     <string name="page_layout">Disposition</string>
     <string name="page_mobile_signal">Signal mobile</string>
+    <string name="page_network_type">Libellé 5G / 4G</string>
     <string name="page_wifi">Wi-Fi</string>
     <string name="page_tap_gestures">Gestes d’appui</string>
     <string name="page_hyperisland">HyperIsland</string>
     <string name="page_home_gestures">Écran d’accueil et gestes</string>
+    <string name="page_recents">Applis récentes et App Vault</string>
     <string name="page_ai_devices">IA et appareils connectés</string>
     <string name="page_apps">Applis et installation</string>
     <string name="page_privacy">Confidentialité et sécurité</string>

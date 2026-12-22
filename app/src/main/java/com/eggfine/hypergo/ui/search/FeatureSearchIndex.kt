@@ -3,6 +3,7 @@ package com.eggfine.hypergo.ui.search
 import android.content.res.Resources
 import androidx.annotation.StringRes
 import com.eggfine.hypergo.R
+import com.eggfine.hypergo.hook.core.StatusBarCatalog
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
 import com.eggfine.hypergo.ui.HyperGoSubPage
@@ -14,10 +15,12 @@ import java.text.Normalizer
  * Boolean entries can also be switched right in the results.
  */
 data class SearchableFeature(
+    /** Also stored when the user pins the row to the home page, so it has to stay the same. */
     val id: String,
     @StringRes val titleRes: Int,
-    @StringRes val keywordsRes: Int,
     val targetPage: HyperGoSubPage,
+    /** Other words to find it by. Details of a larger setting have none and are found by their title. */
+    @StringRes val keywordsRes: Int? = null,
     @StringRes val sectionRes: Int? = null,
     @StringRes val titleArgRes: Int? = null,
     val getStatusBarBool: ((StatusBarConfig) -> Boolean)? = null,
@@ -39,19 +42,19 @@ data class SearchableFeature(
         return sectionRes?.let { resources.getString(R.string.setting_group_value, page, resources.getString(it)) } ?: page
     }
 
-    fun matches(query: String, resources: Resources): Boolean {
-        val tokens = foldForSearch(query).trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
-        if (tokens.isEmpty()) return false
-        val haystack = listOf(
-            title(resources),
-            place(resources),
-            resources.getString(keywordsRes)
-        ).joinToString(" ").let(::foldForSearch)
-        return tokens.all { haystack.contains(it) }
+    /** How well the row fits [tokens]: 0 when its title has all of them, 1 when it matches otherwise, `null` if it does not. */
+    internal fun rank(tokens: List<String>, resources: Resources): Int? {
+        val title = foldForSearch(title(resources))
+        if (tokens.all { it in title }) return 0
+        // The details of a setting would bury the others if the name of their page were enough.
+        if (keywordsRes == null && tokens.none { it in title }) return null
+        val rest = foldForSearch(listOfNotNull(place(resources), keywordsRes?.let(resources::getString)).joinToString(" "))
+        return if (tokens.all { it in title || it in rest }) 1 else null
     }
 }
 
 private val combiningMarks = Regex("\\p{Mn}+")
+private val whitespace = Regex("\\s+")
 
 /** Lets a query match without its accents or Arabic hamzas, which are often left out when typing. */
 private fun foldForSearch(text: String): String =
@@ -83,20 +86,6 @@ object FeatureSearchIndex {
             targetPage = HyperGoSubPage.LAYOUT
         ),
         SearchableFeature(
-            id = "notif_max_icons",
-            titleRes = R.string.maximum_notification_icons,
-            keywordsRes = R.string.search_kw_notif_max_icons,
-            targetPage = HyperGoSubPage.LAYOUT
-        ),
-        SearchableFeature(
-            id = "icon_order",
-            titleRes = R.string.enable_custom_icon_order,
-            keywordsRes = R.string.search_kw_icon_order,
-            targetPage = HyperGoSubPage.LAYOUT,
-            getStatusBarBool = { it.iconCustomOrderEnabled },
-            setStatusBarBool = { c, v -> c.copy(iconCustomOrderEnabled = v) }
-        ),
-        SearchableFeature(
             id = "icon_ignore_sys_hide",
             titleRes = R.string.ignore_system_icon_hiding,
             keywordsRes = R.string.search_kw_icon_ignore_sys_hide,
@@ -105,20 +94,15 @@ object FeatureSearchIndex {
             setStatusBarBool = { c, v -> c.copy(ignoreSysIconHide = v) }
         ),
         SearchableFeature(
-            id = "left_container",
-            titleRes = R.string.enable_left_side_status_icon_area,
-            keywordsRes = R.string.search_kw_left_container,
-            targetPage = HyperGoSubPage.LAYOUT,
-            getStatusBarBool = { it.leftContainerEnabled },
-            setStatusBarBool = { c, v -> c.copy(leftContainerEnabled = v) }
+            id = "notif_max_icons",
+            titleRes = R.string.maximum_notification_icons,
+            keywordsRes = R.string.search_kw_notif_max_icons,
+            targetPage = HyperGoSubPage.LAYOUT
         ),
         SearchableFeature(
-            id = "compound_icon",
-            titleRes = R.string.merge_into_one_slot,
-            keywordsRes = R.string.search_kw_compound_icon,
-            targetPage = HyperGoSubPage.LAYOUT,
-            getStatusBarBool = { it.compoundIconEnabled },
-            setStatusBarBool = { c, v -> c.copy(compoundIconEnabled = v) }
+            id = "layout_show_alarm_only_before_it_rings",
+            titleRes = R.string.show_alarm_only_before_it_rings,
+            targetPage = HyperGoSubPage.LAYOUT
         ),
         SearchableFeature(
             id = "sb_region_sampling",
@@ -127,20 +111,91 @@ object FeatureSearchIndex {
             targetPage = HyperGoSubPage.LAYOUT
         ),
 
-        // CLOCK_FONT
+        // ICON_ARRANGEMENT
+        SearchableFeature(
+            id = "icon_order",
+            titleRes = R.string.enable_custom_icon_order,
+            keywordsRes = R.string.search_kw_icon_order,
+            targetPage = HyperGoSubPage.ICON_ARRANGEMENT,
+            getStatusBarBool = { it.iconCustomOrderEnabled },
+            setStatusBarBool = { c, v -> c.copy(iconCustomOrderEnabled = v) }
+        ),
+        SearchableFeature(
+            id = "icon_arrangement_move_invisible_icons_forward_automatically",
+            titleRes = R.string.move_invisible_icons_forward_automatically,
+            targetPage = HyperGoSubPage.ICON_ARRANGEMENT,
+            getStatusBarBool = { it.iconAutoMoveInvisible },
+            setStatusBarBool = { c, v -> c.copy(iconAutoMoveInvisible = v) }
+        ),
+        SearchableFeature(
+            id = "icon_arrangement_adjust_icon_order",
+            titleRes = R.string.adjust_icon_order,
+            targetPage = HyperGoSubPage.ICON_ARRANGEMENT
+        ),
+        SearchableFeature(
+            id = "left_container",
+            titleRes = R.string.enable_left_side_status_icon_area,
+            keywordsRes = R.string.search_kw_left_container,
+            targetPage = HyperGoSubPage.ICON_ARRANGEMENT,
+            getStatusBarBool = { it.leftContainerEnabled },
+            setStatusBarBool = { c, v -> c.copy(leftContainerEnabled = v) }
+        ),
+        SearchableFeature(
+            id = "icon_arrangement_only_when_unlocked",
+            titleRes = R.string.only_when_unlocked,
+            targetPage = HyperGoSubPage.ICON_ARRANGEMENT,
+            getStatusBarBool = { it.leftContainerUnlockedOnly },
+            setStatusBarBool = { c, v -> c.copy(leftContainerUnlockedOnly = v) }
+        ),
+        SearchableFeature(
+            id = "compound_icon",
+            titleRes = R.string.merge_into_one_slot,
+            keywordsRes = R.string.search_kw_compound_icon,
+            targetPage = HyperGoSubPage.ICON_ARRANGEMENT,
+            getStatusBarBool = { it.compoundIconEnabled },
+            setStatusBarBool = { c, v -> c.copy(compoundIconEnabled = v) }
+        ),
+        SearchableFeature(
+            id = "icon_arrangement_combined_icon_priority",
+            titleRes = R.string.combined_icon_priority,
+            targetPage = HyperGoSubPage.ICON_ARRANGEMENT
+        ),
+
+        // TAP_GESTURES
+        SearchableFeature(
+            id = "tap_gestures_tap_empty_area",
+            titleRes = R.string.tap_empty_area,
+            targetPage = HyperGoSubPage.TAP_GESTURES
+        ),
+        SearchableFeature(
+            id = "sb_tap_gesture",
+            titleRes = R.string.double_tap_empty_area,
+            keywordsRes = R.string.search_kw_sb_tap_gesture,
+            targetPage = HyperGoSubPage.TAP_GESTURES
+        ),
+
+        // CLOCK
         SearchableFeature(
             id = "clock_en",
             titleRes = R.string.custom_status_bar_clock,
             keywordsRes = R.string.search_kw_clock_en,
-            targetPage = HyperGoSubPage.CLOCK_FONT,
+            targetPage = HyperGoSubPage.CLOCK,
             getStatusBarBool = { it.clockEnabled },
             setStatusBarBool = { c, v -> c.copy(clockEnabled = v) }
+        ),
+        SearchableFeature(
+            id = "clock_geek",
+            titleRes = R.string.advanced_mode,
+            keywordsRes = R.string.search_kw_clock_geek,
+            targetPage = HyperGoSubPage.CLOCK,
+            getStatusBarBool = { it.clockGeekMode },
+            setStatusBarBool = { c, v -> c.copy(clockEnabled = true, clockGeekMode = v) }
         ),
         SearchableFeature(
             id = "clock_sec",
             titleRes = R.string.show_seconds,
             keywordsRes = R.string.search_kw_clock_sec,
-            targetPage = HyperGoSubPage.CLOCK_FONT,
+            targetPage = HyperGoSubPage.CLOCK,
             getStatusBarBool = { it.clockShowSeconds },
             setStatusBarBool = { c, v -> c.copy(clockEnabled = true, clockShowSeconds = v) }
         ),
@@ -148,7 +203,7 @@ object FeatureSearchIndex {
             id = "clock_zero",
             titleRes = R.string.leading_zero_hours,
             keywordsRes = R.string.search_kw_clock_zero,
-            targetPage = HyperGoSubPage.CLOCK_FONT,
+            targetPage = HyperGoSubPage.CLOCK,
             getStatusBarBool = { it.clockLeadingZero },
             setStatusBarBool = { c, v -> c.copy(clockEnabled = true, clockLeadingZero = v) }
         ),
@@ -156,64 +211,155 @@ object FeatureSearchIndex {
             id = "clock_ampm",
             titleRes = R.string.show_am_pm,
             keywordsRes = R.string.search_kw_clock_ampm,
-            targetPage = HyperGoSubPage.CLOCK_FONT,
+            targetPage = HyperGoSubPage.CLOCK,
             getStatusBarBool = { it.clockShowAmPm },
             setStatusBarBool = { c, v -> c.copy(clockEnabled = true, clockShowAmPm = v) }
         ),
         SearchableFeature(
-            id = "clock_geek",
-            titleRes = R.string.advanced_mode,
-            keywordsRes = R.string.search_kw_clock_geek,
-            targetPage = HyperGoSubPage.CLOCK_FONT,
-            getStatusBarBool = { it.clockGeekMode },
-            setStatusBarBool = { c, v -> c.copy(clockEnabled = true, clockGeekMode = v) }
+            id = "clock_fixed_width_prevent_jitter",
+            titleRes = R.string.fixed_width_prevent_jitter,
+            targetPage = HyperGoSubPage.CLOCK,
+            getStatusBarBool = { it.clockFixedWidth },
+            setStatusBarBool = { c, v -> c.copy(clockFixedWidth = v) }
+        ),
+        SearchableFeature(
+            id = "clock_disable_transition_animation",
+            titleRes = R.string.disable_transition_animation,
+            targetPage = HyperGoSubPage.CLOCK,
+            getStatusBarBool = { it.clockDisableAnim },
+            setStatusBarBool = { c, v -> c.copy(clockDisableAnim = v) }
         ),
         SearchableFeature(
             id = "clock_fix_color",
             titleRes = R.string.fix_light_dark_color_issues,
             keywordsRes = R.string.search_kw_clock_fix_color,
-            targetPage = HyperGoSubPage.CLOCK_FONT,
+            targetPage = HyperGoSubPage.CLOCK,
             getStatusBarBool = { it.clockFixColor },
             setStatusBarBool = { c, v -> c.copy(clockEnabled = true, clockFixColor = v) }
+        ),
+        SearchableFeature(
+            id = "clock_hide_tablet_date_clock",
+            titleRes = R.string.hide_tablet_date_clock,
+            targetPage = HyperGoSubPage.CLOCK,
+            getStatusBarBool = { it.clockHidePadDate },
+            setStatusBarBool = { c, v -> c.copy(clockHidePadDate = v) }
+        ),
+        SearchableFeature(
+            id = "clock_status_bar_time",
+            titleRes = R.string.status_bar_time,
+            targetPage = HyperGoSubPage.CLOCK
+        ),
+        SearchableFeature(
+            id = "clock_large_notification_shade_clock",
+            titleRes = R.string.large_notification_shade_clock,
+            targetPage = HyperGoSubPage.CLOCK
+        ),
+        SearchableFeature(
+            id = "clock_date_format",
+            titleRes = R.string.date_format,
+            targetPage = HyperGoSubPage.CLOCK
+        ),
+        SearchableFeature(
+            id = "clock_landscape_time",
+            titleRes = R.string.landscape_time,
+            targetPage = HyperGoSubPage.CLOCK
+        ),
+        SearchableFeature(
+            id = "clock_control_center_date",
+            titleRes = R.string.control_center_date,
+            targetPage = HyperGoSubPage.CLOCK
         ),
         SearchableFeature(
             id = "clock_size",
             titleRes = R.string.font_size,
             keywordsRes = R.string.search_kw_clock_size,
-            targetPage = HyperGoSubPage.CLOCK_FONT
+            targetPage = HyperGoSubPage.CLOCK
         ),
+        SearchableFeature(
+            id = "clock_left_padding",
+            titleRes = R.string.left_padding,
+            targetPage = HyperGoSubPage.CLOCK
+        ),
+        SearchableFeature(
+            id = "clock_right_padding",
+            titleRes = R.string.right_padding,
+            targetPage = HyperGoSubPage.CLOCK
+        ),
+        SearchableFeature(
+            id = "clock_two_line_alignment",
+            titleRes = R.string.two_line_alignment,
+            targetPage = HyperGoSubPage.CLOCK
+        ),
+        SearchableFeature(
+            id = "clock_line_spacing",
+            titleRes = R.string.line_spacing,
+            targetPage = HyperGoSubPage.CLOCK
+        ),
+
+        // FONT
         SearchableFeature(
             id = "font_vf",
             titleRes = R.string.enable_variable_font,
             keywordsRes = R.string.search_kw_font_vf,
-            targetPage = HyperGoSubPage.CLOCK_FONT,
+            targetPage = HyperGoSubPage.FONT,
             getStatusBarBool = { it.fontEnabled },
             setStatusBarBool = { c, v -> c.copy(fontEnabled = v) }
         ),
+        SearchableFeature(
+            id = "font_font_source",
+            titleRes = R.string.font_source,
+            targetPage = HyperGoSubPage.FONT
+        ),
+        SearchableFeature(
+            id = "font_weight_status_bar_time",
+            titleRes = R.string.status_bar_time,
+            targetPage = HyperGoSubPage.FONT,
+            sectionRes = R.string.setting_group_font_weight
+        ),
+        SearchableFeature(
+            id = "font_weight_status_bar_date",
+            titleRes = R.string.status_bar_date,
+            targetPage = HyperGoSubPage.FONT,
+            sectionRes = R.string.setting_group_font_weight
+        ),
+        SearchableFeature(
+            id = "font_weight_large_notification_shade_time",
+            titleRes = R.string.large_notification_shade_time,
+            targetPage = HyperGoSubPage.FONT,
+            sectionRes = R.string.setting_group_font_weight
+        ),
+        SearchableFeature(
+            id = "font_weight_control_center_date",
+            titleRes = R.string.control_center_date,
+            targetPage = HyperGoSubPage.FONT,
+            sectionRes = R.string.setting_group_font_weight
+        ),
+        SearchableFeature(
+            id = "font_weight_lock_screen_carrier",
+            titleRes = R.string.lock_screen_carrier,
+            targetPage = HyperGoSubPage.FONT,
+            sectionRes = R.string.setting_group_font_weight
+        ),
+        SearchableFeature(
+            id = "font_weight_mobile_network_type",
+            titleRes = R.string.mobile_network_type,
+            targetPage = HyperGoSubPage.FONT,
+            sectionRes = R.string.setting_group_font_weight
+        ),
+        SearchableFeature(
+            id = "font_weight_battery_percentage",
+            titleRes = R.string.battery_percentage,
+            targetPage = HyperGoSubPage.FONT,
+            sectionRes = R.string.setting_group_font_weight
+        ),
+        SearchableFeature(
+            id = "font_weight_network_speed",
+            titleRes = R.string.network_speed,
+            targetPage = HyperGoSubPage.FONT,
+            sectionRes = R.string.setting_group_font_weight
+        ),
 
         // MOBILE
-        SearchableFeature(
-            id = "mobile_5g_text",
-            titleRes = R.string.custom_network_type_text,
-            keywordsRes = R.string.search_kw_mobile_5g_text,
-            targetPage = HyperGoSubPage.MOBILE,
-            getStatusBarBool = { it.mobileCustomTypeEnabled },
-            setStatusBarBool = { c, v -> c.copy(mobileCustomTypeEnabled = v) }
-        ),
-        SearchableFeature(
-            id = "mobile_standalone",
-            titleRes = R.string.standalone_network_type_icon,
-            keywordsRes = R.string.search_kw_mobile_standalone,
-            targetPage = HyperGoSubPage.MOBILE
-        ),
-        SearchableFeature(
-            id = "mobile_swap",
-            titleRes = R.string.move_network_type_right_signal,
-            keywordsRes = R.string.search_kw_mobile_swap,
-            targetPage = HyperGoSubPage.MOBILE,
-            getStatusBarBool = { it.mobileSwapTypeSignal },
-            setStatusBarBool = { c, v -> c.copy(mobileSwapTypeSignal = v) }
-        ),
         SearchableFeature(
             id = "mobile_only_data_sim",
             titleRes = R.string.show_only_data_sim,
@@ -223,12 +369,25 @@ object FeatureSearchIndex {
             setStatusBarBool = { c, v -> c.copy(mobileOnlyDataSim = v) }
         ),
         SearchableFeature(
-            id = "mobile_hide_type_wifi",
-            titleRes = R.string.hide_network_type_on_wifi,
-            keywordsRes = R.string.search_kw_mobile_hide_type_wifi,
+            id = "mobile_hide_sim_1",
+            titleRes = R.string.hide_sim_1,
             targetPage = HyperGoSubPage.MOBILE,
-            getStatusBarBool = { it.mobileHideTypeOnWifi },
-            setStatusBarBool = { c, v -> c.copy(mobileHideTypeOnWifi = v, stackedSignalHideOnWifi = v) }
+            getStatusBarBool = { it.mobileHideSim1 },
+            setStatusBarBool = { c, v -> c.copy(mobileHideSim1 = v) }
+        ),
+        SearchableFeature(
+            id = "mobile_hide_sim_2",
+            titleRes = R.string.hide_sim_2,
+            targetPage = HyperGoSubPage.MOBILE,
+            getStatusBarBool = { it.mobileHideSim2 },
+            setStatusBarBool = { c, v -> c.copy(mobileHideSim2 = v) }
+        ),
+        SearchableFeature(
+            id = "mobile_hide_no_sim_icon",
+            titleRes = R.string.hide_no_sim_icon,
+            targetPage = HyperGoSubPage.MOBILE,
+            getStatusBarBool = { it.mobileHideNoSim },
+            setStatusBarBool = { c, v -> c.copy(mobileHideNoSim = v) }
         ),
         SearchableFeature(
             id = "mobile_hide_act",
@@ -239,6 +398,48 @@ object FeatureSearchIndex {
             setStatusBarBool = { c, v -> c.copy(mobileHideActivity = v) }
         ),
         SearchableFeature(
+            id = "mobile_hide_roaming_icon",
+            titleRes = R.string.hide_roaming_icon,
+            targetPage = HyperGoSubPage.MOBILE,
+            getStatusBarBool = { it.mobileHideRoam },
+            setStatusBarBool = { c, v -> c.copy(mobileHideRoam = v) }
+        ),
+        SearchableFeature(
+            id = "mobile_hide_small_roaming_badge",
+            titleRes = R.string.hide_small_roaming_badge,
+            targetPage = HyperGoSubPage.MOBILE,
+            getStatusBarBool = { it.mobileHideSmallRoam },
+            setStatusBarBool = { c, v -> c.copy(mobileHideSmallRoam = v) }
+        ),
+        SearchableFeature(
+            id = "mobile_block_all_roaming_indicators",
+            titleRes = R.string.block_all_roaming_indicators,
+            targetPage = HyperGoSubPage.MOBILE,
+            getStatusBarBool = { it.mobileDisableGlobalRoam },
+            setStatusBarBool = { c, v -> c.copy(mobileDisableGlobalRoam = v) }
+        ),
+        SearchableFeature(
+            id = "mobile_hide_volte",
+            titleRes = R.string.hide_volte,
+            targetPage = HyperGoSubPage.MOBILE,
+            getStatusBarBool = { it.mobileHideVolte },
+            setStatusBarBool = { c, v -> c.copy(mobileHideVolte = v) }
+        ),
+        SearchableFeature(
+            id = "mobile_hide_volte_no_service_icon",
+            titleRes = R.string.hide_volte_no_service_icon,
+            targetPage = HyperGoSubPage.MOBILE,
+            getStatusBarBool = { it.mobileHideVolteNoService },
+            setStatusBarBool = { c, v -> c.copy(mobileHideVolteNoService = v) }
+        ),
+        SearchableFeature(
+            id = "mobile_hide_vowifi",
+            titleRes = R.string.hide_vowifi,
+            targetPage = HyperGoSubPage.MOBILE,
+            getStatusBarBool = { it.mobileHideVowifi },
+            setStatusBarBool = { c, v -> c.copy(mobileHideVowifi = v) }
+        ),
+        SearchableFeature(
             id = "mobile_hide_hd",
             titleRes = R.string.hide_hd_call_icon,
             keywordsRes = R.string.search_kw_mobile_hide_hd,
@@ -246,20 +447,168 @@ object FeatureSearchIndex {
             getStatusBarBool = { it.mobileHideHd },
             setStatusBarBool = { c, v -> c.copy(mobileHideHd = v) }
         ),
+
+        // STACKED_SIGNAL
         SearchableFeature(
             id = "stacked_sig",
             titleRes = R.string.enable_stacked_signal_icon,
             keywordsRes = R.string.search_kw_stacked_sig,
-            targetPage = HyperGoSubPage.MOBILE,
+            targetPage = HyperGoSubPage.STACKED_SIGNAL,
             getStatusBarBool = { it.stackedSignalEnabled },
             setStatusBarBool = { c, v -> c.copy(stackedSignalEnabled = v) }
+        ),
+        SearchableFeature(
+            id = "stacked_signal_icon_style",
+            titleRes = R.string.icon_style,
+            targetPage = HyperGoSubPage.STACKED_SIGNAL
+        ),
+        SearchableFeature(
+            id = "stacked_signal_scale",
+            titleRes = R.string.scale,
+            targetPage = HyperGoSubPage.STACKED_SIGNAL
+        ),
+        SearchableFeature(
+            id = "stacked_signal_foreground_opacity",
+            titleRes = R.string.foreground_opacity,
+            targetPage = HyperGoSubPage.STACKED_SIGNAL
+        ),
+        SearchableFeature(
+            id = "stacked_signal_background_opacity",
+            titleRes = R.string.background_opacity,
+            targetPage = HyperGoSubPage.STACKED_SIGNAL
+        ),
+        SearchableFeature(
+            id = "stacked_signal_no_service_opacity",
+            titleRes = R.string.no_service_opacity,
+            targetPage = HyperGoSubPage.STACKED_SIGNAL
+        ),
+        SearchableFeature(
+            id = "stacked_signal_small_built_in_network_type",
+            titleRes = R.string.small_built_in_network_type,
+            targetPage = HyperGoSubPage.STACKED_SIGNAL,
+            getStatusBarBool = { it.stackedSignalShowSmallType },
+            setStatusBarBool = { c, v -> c.copy(stackedSignalShowSmallType = v) }
+        ),
+        SearchableFeature(
+            id = "stacked_signal_large_standalone_network_type",
+            titleRes = R.string.large_standalone_network_type,
+            targetPage = HyperGoSubPage.STACKED_SIGNAL,
+            getStatusBarBool = { it.stackedSignalShowLargeType },
+            setStatusBarBool = { c, v -> c.copy(stackedSignalShowLargeType = v) }
+        ),
+        SearchableFeature(
+            id = "stacked_signal_large_text_vertical_offset",
+            titleRes = R.string.large_text_vertical_offset,
+            targetPage = HyperGoSubPage.STACKED_SIGNAL
+        ),
+        SearchableFeature(
+            id = "stacked_signal_hide_type_when_disconnected",
+            titleRes = R.string.hide_type_when_disconnected,
+            targetPage = HyperGoSubPage.STACKED_SIGNAL,
+            getStatusBarBool = { it.stackedSignalHideDisconnected },
+            setStatusBarBool = { c, v -> c.copy(stackedSignalHideDisconnected = v) }
+        ),
+
+        // NETWORK_TYPE
+        SearchableFeature(
+            id = "mobile_standalone",
+            titleRes = R.string.standalone_network_type_icon,
+            keywordsRes = R.string.search_kw_mobile_standalone,
+            targetPage = HyperGoSubPage.NETWORK_TYPE
+        ),
+        SearchableFeature(
+            id = "mobile_swap",
+            titleRes = R.string.move_network_type_right_signal,
+            keywordsRes = R.string.search_kw_mobile_swap,
+            targetPage = HyperGoSubPage.NETWORK_TYPE,
+            getStatusBarBool = { it.mobileSwapTypeSignal },
+            setStatusBarBool = { c, v -> c.copy(mobileSwapTypeSignal = v) }
+        ),
+        SearchableFeature(
+            id = "network_type_hide_network_type_5g_4g",
+            titleRes = R.string.hide_network_type_5g_4g,
+            targetPage = HyperGoSubPage.NETWORK_TYPE,
+            getStatusBarBool = { it.mobileHideType },
+            setStatusBarBool = { c, v -> c.copy(mobileHideType = v) }
+        ),
+        SearchableFeature(
+            id = "mobile_hide_type_wifi",
+            titleRes = R.string.hide_network_type_on_wifi,
+            keywordsRes = R.string.search_kw_mobile_hide_type_wifi,
+            targetPage = HyperGoSubPage.NETWORK_TYPE,
+            getStatusBarBool = { it.mobileHideTypeOnWifi },
+            setStatusBarBool = { c, v -> c.copy(mobileHideTypeOnWifi = v, stackedSignalHideOnWifi = v) }
+        ),
+        SearchableFeature(
+            id = "mobile_5g_text",
+            titleRes = R.string.custom_network_type_text,
+            keywordsRes = R.string.search_kw_mobile_5g_text,
+            targetPage = HyperGoSubPage.NETWORK_TYPE,
+            getStatusBarBool = { it.mobileCustomTypeEnabled },
+            setStatusBarBool = { c, v -> c.copy(mobileCustomTypeEnabled = v) }
+        ),
+        SearchableFeature(
+            id = "network_type_edit_15_item_mapping",
+            titleRes = R.string.edit_15_item_mapping,
+            targetPage = HyperGoSubPage.NETWORK_TYPE
+        ),
+        SearchableFeature(
+            id = "network_type_type_font",
+            titleRes = R.string.type_font,
+            targetPage = HyperGoSubPage.NETWORK_TYPE
+        ),
+        SearchableFeature(
+            id = "network_type_type_font_weight",
+            titleRes = R.string.type_font_weight,
+            targetPage = HyperGoSubPage.NETWORK_TYPE
+        ),
+        SearchableFeature(
+            id = "network_type_font_width",
+            titleRes = R.string.font_width,
+            targetPage = HyperGoSubPage.NETWORK_TYPE
+        ),
+        SearchableFeature(
+            id = "network_type_type_font_size",
+            titleRes = R.string.type_font_size,
+            targetPage = HyperGoSubPage.NETWORK_TYPE
+        ),
+        SearchableFeature(
+            id = "network_type_vertical_offset",
+            titleRes = R.string.vertical_offset,
+            targetPage = HyperGoSubPage.NETWORK_TYPE
         ),
 
         // WIFI
         SearchableFeature(
+            id = "wifi_custom",
+            titleRes = R.string.custom_wifi_icon,
+            keywordsRes = R.string.search_kw_wifi_custom,
+            targetPage = HyperGoSubPage.WIFI
+        ),
+        SearchableFeature(
+            id = "wifi_icon_scale",
+            titleRes = R.string.icon_scale,
+            targetPage = HyperGoSubPage.WIFI
+        ),
+        SearchableFeature(
+            id = "wifi_left_padding",
+            titleRes = R.string.left_padding,
+            targetPage = HyperGoSubPage.WIFI
+        ),
+        SearchableFeature(
+            id = "wifi_right_padding",
+            titleRes = R.string.right_padding,
+            targetPage = HyperGoSubPage.WIFI
+        ),
+        SearchableFeature(
             id = "wifi_std",
             titleRes = R.string.wifi_standard_badge_5_6_7,
             keywordsRes = R.string.search_kw_wifi_std,
+            targetPage = HyperGoSubPage.WIFI
+        ),
+        SearchableFeature(
+            id = "wifi_standard_mapping_table",
+            titleRes = R.string.standard_mapping_table,
             targetPage = HyperGoSubPage.WIFI
         ),
         SearchableFeature(
@@ -271,6 +620,20 @@ object FeatureSearchIndex {
             setStatusBarBool = { c, v -> c.copy(wifiHideActivity = v) }
         ),
         SearchableFeature(
+            id = "wifi_move_activity_arrows_right",
+            titleRes = R.string.move_activity_arrows_right,
+            targetPage = HyperGoSubPage.WIFI,
+            getStatusBarBool = { it.wifiActivityRight },
+            setStatusBarBool = { c, v -> c.copy(wifiActivityRight = v) }
+        ),
+        SearchableFeature(
+            id = "wifi_hide_icon_without_network",
+            titleRes = R.string.hide_icon_without_network,
+            targetPage = HyperGoSubPage.WIFI,
+            getStatusBarBool = { it.wifiHideUnavailable },
+            setStatusBarBool = { c, v -> c.copy(wifiHideUnavailable = v) }
+        ),
+        SearchableFeature(
             id = "wifi_swap_mobile",
             titleRes = R.string.swap_mobile_network_and_wifi_positions,
             keywordsRes = R.string.search_kw_wifi_swap_mobile,
@@ -278,11 +641,55 @@ object FeatureSearchIndex {
             getStatusBarBool = { it.wifiSwapMobile },
             setStatusBarBool = { c, v -> c.copy(wifiSwapMobile = v) }
         ),
+
+        // NET_SPEED
         SearchableFeature(
-            id = "wifi_custom",
-            titleRes = R.string.custom_wifi_icon,
-            keywordsRes = R.string.search_kw_wifi_custom,
-            targetPage = HyperGoSubPage.WIFI
+            id = "netspeed_en",
+            titleRes = R.string.custom_network_speed,
+            keywordsRes = R.string.search_kw_netspeed_en,
+            targetPage = HyperGoSubPage.NET_SPEED,
+            getStatusBarBool = { it.netSpeedEnabled },
+            setStatusBarBool = { c, v -> c.copy(netSpeedEnabled = v) }
+        ),
+        SearchableFeature(
+            id = "net_speed_display_style",
+            titleRes = R.string.display_style,
+            targetPage = HyperGoSubPage.NET_SPEED
+        ),
+        SearchableFeature(
+            id = "net_speed_unit_format",
+            titleRes = R.string.unit_format,
+            targetPage = HyperGoSubPage.NET_SPEED
+        ),
+        SearchableFeature(
+            id = "net_speed_refresh_interval",
+            titleRes = R.string.refresh_interval,
+            targetPage = HyperGoSubPage.NET_SPEED
+        ),
+        SearchableFeature(
+            id = "net_speed_font_scale",
+            titleRes = R.string.font_scale,
+            targetPage = HyperGoSubPage.NET_SPEED
+        ),
+        SearchableFeature(
+            id = "net_speed_swap_value_and_direction_icon",
+            titleRes = R.string.swap_value_and_direction_icon,
+            targetPage = HyperGoSubPage.NET_SPEED,
+            getStatusBarBool = { it.netSpeedSwapIcon },
+            setStatusBarBool = { c, v -> c.copy(netSpeedSwapIcon = v) }
+        ),
+        SearchableFeature(
+            id = "netspeed_autohide",
+            titleRes = R.string.hide_at_low_speed,
+            keywordsRes = R.string.search_kw_netspeed_autohide,
+            targetPage = HyperGoSubPage.NET_SPEED,
+            getStatusBarBool = { it.netSpeedAutoHide },
+            setStatusBarBool = { c, v -> c.copy(netSpeedEnabled = true, netSpeedAutoHide = v) }
+        ),
+        SearchableFeature(
+            id = "net_speed_low_speed_threshold",
+            titleRes = R.string.low_speed_threshold,
+            targetPage = HyperGoSubPage.NET_SPEED
         ),
 
         // BATTERY
@@ -290,6 +697,31 @@ object FeatureSearchIndex {
             id = "bat_style",
             titleRes = R.string.status_bar_battery_style,
             keywordsRes = R.string.search_kw_bat_style,
+            targetPage = HyperGoSubPage.BATTERY
+        ),
+        SearchableFeature(
+            id = "battery_control_center_battery_style",
+            titleRes = R.string.control_center_battery_style,
+            targetPage = HyperGoSubPage.BATTERY
+        ),
+        SearchableFeature(
+            id = "bat_hide_chg",
+            titleRes = R.string.hide_charging_bolt,
+            keywordsRes = R.string.search_kw_bat_hide_chg,
+            targetPage = HyperGoSubPage.BATTERY,
+            getStatusBarBool = { it.batteryHideChargingIcon },
+            setStatusBarBool = { c, v -> c.copy(batteryHideChargingIcon = v) }
+        ),
+        SearchableFeature(
+            id = "battery_swap_icon_and_percentage",
+            titleRes = R.string.swap_icon_and_percentage,
+            targetPage = HyperGoSubPage.BATTERY,
+            getStatusBarBool = { it.batterySwapIconPercent },
+            setStatusBarBool = { c, v -> c.copy(batterySwapIconPercent = v) }
+        ),
+        SearchableFeature(
+            id = "battery_percent_sign_percent",
+            titleRes = R.string.percent_sign_percent,
             targetPage = HyperGoSubPage.BATTERY
         ),
         SearchableFeature(
@@ -307,46 +739,138 @@ object FeatureSearchIndex {
             setStatusBarBool = { c, v -> c.copy(batteryIconScaleWithInsideText = v) }
         ),
         SearchableFeature(
-            id = "bat_hide_chg",
-            titleRes = R.string.hide_charging_bolt,
-            keywordsRes = R.string.search_kw_bat_hide_chg,
-            targetPage = HyperGoSubPage.BATTERY,
-            getStatusBarBool = { it.batteryHideChargingIcon },
-            setStatusBarBool = { c, v -> c.copy(batteryHideChargingIcon = v) }
+            id = "battery_outside_percentage_font_size",
+            titleRes = R.string.outside_percentage_font_size,
+            targetPage = HyperGoSubPage.BATTERY
         ),
+        SearchableFeature(
+            id = "battery_inside_percentage_font_size",
+            titleRes = R.string.inside_percentage_font_size,
+            targetPage = HyperGoSubPage.BATTERY
+        ),
+        SearchableFeature(
+            id = "battery_percent_sign_vertical_offset",
+            titleRes = R.string.percent_sign_vertical_offset,
+            targetPage = HyperGoSubPage.BATTERY
+        ),
+        SearchableFeature(
+            id = "battery_left_padding",
+            titleRes = R.string.left_padding,
+            targetPage = HyperGoSubPage.BATTERY
+        ),
+        SearchableFeature(
+            id = "battery_right_padding",
+            titleRes = R.string.right_padding,
+            targetPage = HyperGoSubPage.BATTERY
+        ),
+
+        // BATTERY_INFO
         SearchableFeature(
             id = "bat_detail",
             titleRes = R.string.show_live_battery_info_in_status,
             keywordsRes = R.string.search_kw_bat_detail,
-            targetPage = HyperGoSubPage.BATTERY,
+            targetPage = HyperGoSubPage.BATTERY_INFO,
             getStatusBarBool = { it.batteryDetailEnabled },
             setStatusBarBool = { c, v -> c.copy(batteryDetailEnabled = v) }
         ),
-
-        // NET_SPEED
         SearchableFeature(
-            id = "netspeed_en",
-            titleRes = R.string.custom_network_speed,
-            keywordsRes = R.string.search_kw_netspeed_en,
-            targetPage = HyperGoSubPage.NET_SPEED,
-            getStatusBarBool = { it.netSpeedEnabled },
-            setStatusBarBool = { c, v -> c.copy(netSpeedEnabled = v) }
+            id = "battery_info_temperature_c",
+            titleRes = R.string.temperature_c,
+            targetPage = HyperGoSubPage.BATTERY_INFO,
+            getStatusBarBool = { it.batteryDetailShowTemp },
+            setStatusBarBool = { c, v -> c.copy(batteryDetailShowTemp = v) }
         ),
         SearchableFeature(
-            id = "netspeed_autohide",
-            titleRes = R.string.hide_at_low_speed,
-            keywordsRes = R.string.search_kw_netspeed_autohide,
-            targetPage = HyperGoSubPage.NET_SPEED,
-            getStatusBarBool = { it.netSpeedAutoHide },
-            setStatusBarBool = { c, v -> c.copy(netSpeedEnabled = true, netSpeedAutoHide = v) }
+            id = "battery_info_current_ma",
+            titleRes = R.string.current_ma,
+            targetPage = HyperGoSubPage.BATTERY_INFO,
+            getStatusBarBool = { it.batteryDetailShowCurrent },
+            setStatusBarBool = { c, v -> c.copy(batteryDetailShowCurrent = v) }
         ),
-
-        // TAP_GESTURES
         SearchableFeature(
-            id = "sb_tap_gesture",
-            titleRes = R.string.double_tap_empty_area,
-            keywordsRes = R.string.search_kw_sb_tap_gesture,
-            targetPage = HyperGoSubPage.TAP_GESTURES
+            id = "battery_info_power_w",
+            titleRes = R.string.power_w,
+            targetPage = HyperGoSubPage.BATTERY_INFO,
+            getStatusBarBool = { it.batteryDetailShowPower },
+            setStatusBarBool = { c, v -> c.copy(batteryDetailShowPower = v) }
+        ),
+        SearchableFeature(
+            id = "battery_info_only_while_charging",
+            titleRes = R.string.only_while_charging,
+            targetPage = HyperGoSubPage.BATTERY_INFO,
+            getStatusBarBool = { it.batteryDetailChargingOnly },
+            setStatusBarBool = { c, v -> c.copy(batteryDetailChargingOnly = v) }
+        ),
+        SearchableFeature(
+            id = "battery_info_two_line_display",
+            titleRes = R.string.two_line_display,
+            targetPage = HyperGoSubPage.BATTERY_INFO,
+            getStatusBarBool = { it.batteryDetailDualRow },
+            setStatusBarBool = { c, v -> c.copy(batteryDetailDualRow = v) }
+        ),
+        SearchableFeature(
+            id = "battery_info_show_left_battery",
+            titleRes = R.string.show_left_battery,
+            targetPage = HyperGoSubPage.BATTERY_INFO,
+            getStatusBarBool = { it.batteryDetailLeftSide },
+            setStatusBarBool = { c, v -> c.copy(batteryDetailLeftSide = v) }
+        ),
+        SearchableFeature(
+            id = "battery_info_reverse_order",
+            titleRes = R.string.reverse_order,
+            targetPage = HyperGoSubPage.BATTERY_INFO,
+            getStatusBarBool = { it.batteryDetailReverse },
+            setStatusBarBool = { c, v -> c.copy(batteryDetailReverse = v) }
+        ),
+        SearchableFeature(
+            id = "battery_info_always_show_current_as_positive",
+            titleRes = R.string.always_show_current_as_positive,
+            targetPage = HyperGoSubPage.BATTERY_INFO,
+            getStatusBarBool = { it.batteryDetailPositiveCurrent },
+            setStatusBarBool = { c, v -> c.copy(batteryDetailPositiveCurrent = v) }
+        ),
+        SearchableFeature(
+            id = "battery_info_current_scale_correction",
+            titleRes = R.string.current_scale_correction,
+            targetPage = HyperGoSubPage.BATTERY_INFO
+        ),
+        SearchableFeature(
+            id = "battery_info_show_temperature_decimals",
+            titleRes = R.string.show_temperature_decimals,
+            targetPage = HyperGoSubPage.BATTERY_INFO,
+            getStatusBarBool = { it.batteryDetailDecimalTemp },
+            setStatusBarBool = { c, v -> c.copy(batteryDetailDecimalTemp = v) }
+        ),
+        SearchableFeature(
+            id = "battery_info_hide_units",
+            titleRes = R.string.hide_units,
+            targetPage = HyperGoSubPage.BATTERY_INFO,
+            getStatusBarBool = { it.batteryDetailHideUnit },
+            setStatusBarBool = { c, v -> c.copy(batteryDetailHideUnit = v) }
+        ),
+        SearchableFeature(
+            id = "battery_info_bold_text",
+            titleRes = R.string.bold_text,
+            targetPage = HyperGoSubPage.BATTERY_INFO,
+            getStatusBarBool = { it.batteryDetailBold },
+            setStatusBarBool = { c, v -> c.copy(batteryDetailBold = v) }
+        ),
+        SearchableFeature(
+            id = "battery_info_fixed_width",
+            titleRes = R.string.fixed_width,
+            targetPage = HyperGoSubPage.BATTERY_INFO,
+            getStatusBarBool = { it.batteryDetailFixedWidth },
+            setStatusBarBool = { c, v -> c.copy(batteryDetailFixedWidth = v) }
+        ),
+        SearchableFeature(
+            id = "battery_info_refresh_interval",
+            titleRes = R.string.refresh_interval,
+            targetPage = HyperGoSubPage.BATTERY_INFO
+        ),
+        SearchableFeature(
+            id = "battery_info_font_size",
+            titleRes = R.string.font_size,
+            targetPage = HyperGoSubPage.BATTERY_INFO
         ),
 
         // HYPERISLAND
@@ -357,6 +881,21 @@ object FeatureSearchIndex {
             targetPage = HyperGoSubPage.HYPERISLAND,
             getStatusBarBool = { it.islandAlwaysOn },
             setStatusBarBool = { c, v -> c.copy(islandAlwaysOn = v) }
+        ),
+        SearchableFeature(
+            id = "hyperisland_always_on_width",
+            titleRes = R.string.always_on_width,
+            targetPage = HyperGoSubPage.HYPERISLAND
+        ),
+        SearchableFeature(
+            id = "hyperisland_always_on_height",
+            titleRes = R.string.always_on_height,
+            targetPage = HyperGoSubPage.HYPERISLAND
+        ),
+        SearchableFeature(
+            id = "hyperisland_top_vertical_adjustment",
+            titleRes = R.string.top_vertical_adjustment,
+            targetPage = HyperGoSubPage.HYPERISLAND
         ),
         SearchableFeature(
             id = "island_wl",
@@ -407,123 +946,7 @@ object FeatureSearchIndex {
             setSystemBool = { c, v -> c.copy(island4 = c.island4.copy(enhanceIslandGestures = v)) }
         ),
 
-        // HOME_GESTURES
-        SearchableFeature(
-            id = "nav_hide_bar",
-            titleRes = R.string.hide_bottom_gesture_bar,
-            keywordsRes = R.string.search_kw_nav_hide_bar,
-            targetPage = HyperGoSubPage.HOME_GESTURES,
-            getSystemBool = { it.gestureNav.hideGestureBar },
-            setSystemBool = { c, v -> c.copy(gestureNav = c.gestureNav.copy(hideGestureBar = v)) }
-        ),
-        SearchableFeature(
-            id = "nav_hide_freeform_bar",
-            titleRes = R.string.hide_floating_window_gesture_bar,
-            keywordsRes = R.string.search_kw_nav_hide_freeform_bar,
-            targetPage = HyperGoSubPage.HOME_GESTURES,
-            getSystemBool = { it.gestureNav.hideFreeformGestureBar },
-            setSystemBool = { c, v -> c.copy(gestureNav = c.gestureNav.copy(hideFreeformGestureBar = v)) }
-        ),
-        SearchableFeature(
-            id = "nav_bar_height_dp",
-            titleRes = R.string.custom_navigation_bar_height,
-            keywordsRes = R.string.search_kw_nav_bar_height_dp,
-            targetPage = HyperGoSubPage.HOME_GESTURES
-        ),
-        SearchableFeature(
-            id = "nav_custom_size",
-            titleRes = R.string.custom_gesture_bar_size_and_opacity,
-            keywordsRes = R.string.search_kw_nav_custom_size,
-            targetPage = HyperGoSubPage.HOME_GESTURES,
-            getSystemBool = { it.gestureNav.customGestureBarSize },
-            setSystemBool = { c, v -> c.copy(gestureNav = c.gestureNav.copy(customGestureBarSize = v)) }
-        ),
-        SearchableFeature(
-            id = "nav_custom_color",
-            titleRes = R.string.custom_gesture_bar_colors,
-            keywordsRes = R.string.search_kw_nav_custom_color,
-            targetPage = HyperGoSubPage.HOME_GESTURES,
-            getSystemBool = { it.gestureNav.customGestureBarColorEnabled },
-            setSystemBool = { c, v -> c.copy(gestureNav = c.gestureNav.copy(customGestureBarColorEnabled = v)) }
-        ),
-        SearchableFeature(
-            id = "nav_edge_back_land",
-            titleRes = R.string.disable_edge_back_in_landscape_full,
-            keywordsRes = R.string.search_kw_nav_edge_back_land,
-            targetPage = HyperGoSubPage.HOME_GESTURES,
-            getSystemBool = { it.gestureNav.disableEdgeBackInLandscape },
-            setSystemBool = { c, v -> c.copy(gestureNav = c.gestureNav.copy(disableEdgeBackInLandscape = v)) }
-        ),
-        SearchableFeature(
-            id = "nav_fix_pred_back",
-            titleRes = R.string.fix_predictive_back_triggering_too_early,
-            keywordsRes = R.string.search_kw_nav_fix_pred_back,
-            targetPage = HyperGoSubPage.HOME_GESTURES,
-            getSystemBool = { it.gestureNav.fixPredictiveBackTravel },
-            setSystemBool = { c, v -> c.copy(gestureNav = c.gestureNav.copy(fixPredictiveBackTravel = v)) }
-        ),
-        SearchableFeature(
-            id = "nav_back_haptic",
-            titleRes = R.string.back_gesture_haptics,
-            keywordsRes = R.string.search_kw_nav_back_haptic,
-            targetPage = HyperGoSubPage.HOME_GESTURES
-        ),
-        SearchableFeature(
-            id = "nav_custom_back_zone",
-            titleRes = R.string.custom_back_gesture_area,
-            keywordsRes = R.string.search_kw_nav_custom_back_zone,
-            targetPage = HyperGoSubPage.HOME_GESTURES,
-            getSystemBool = { it.gestureNav.customBackGestureZone },
-            setSystemBool = { c, v -> c.copy(gestureNav = c.gestureNav.copy(customBackGestureZone = v)) }
-        ),
-        SearchableFeature(
-            id = "nav_snapshot_mask",
-            titleRes = R.string.remove_privacy_mask_on_recents_cards,
-            keywordsRes = R.string.search_kw_nav_snapshot_mask,
-            targetPage = HyperGoSubPage.HOME_GESTURES,
-            getSystemBool = { it.gestureNav.disableTaskSnapshotMask },
-            setSystemBool = { c, v -> c.copy(gestureNav = c.gestureNav.copy(disableTaskSnapshotMask = v)) }
-        ),
-        SearchableFeature(
-            id = "nav_hidden_recents",
-            titleRes = R.string.hide_recents_cards_selected_apps,
-            keywordsRes = R.string.search_kw_nav_hidden_recents,
-            targetPage = HyperGoSubPage.HOME_GESTURES
-        ),
-        SearchableFeature(
-            id = "nav_hide_recents_clear",
-            titleRes = R.string.hide_clear_all_button_in_recents,
-            keywordsRes = R.string.search_kw_nav_hide_recents_clear,
-            targetPage = HyperGoSubPage.HOME_GESTURES,
-            getSystemBool = { it.gestureNav.hideRecentsClearButton },
-            setSystemBool = { c, v -> c.copy(gestureNav = c.gestureNav.copy(hideRecentsClearButton = v)) }
-        ),
-        SearchableFeature(
-            id = "nav_zero_dex_native",
-            titleRes = R.string.enable_zero_dex_launcher_native_hook,
-            keywordsRes = R.string.search_kw_nav_zero_dex_native,
-            targetPage = HyperGoSubPage.HOME_GESTURES,
-            getSystemBool = { it.gestureNav.enableZeroDexNativeHomePatch },
-            setSystemBool = { c, v -> c.copy(gestureNav = c.gestureNav.copy(enableZeroDexNativeHomePatch = v)) }
-        ),
-        SearchableFeature(
-            id = "sub_pa_widgets",
-            titleRes = R.string.remove_app_vault_widget_limit,
-            keywordsRes = R.string.search_kw_sub_pa_widgets,
-            targetPage = HyperGoSubPage.HOME_GESTURES,
-            getSystemBool = { it.subScreen.paUnlockUnlimitedWidgets },
-            setSystemBool = { c, v -> c.copy(subScreen = c.subScreen.copy(paUnlockUnlimitedWidgets = v)) }
-        ),
-
         // NOTIF_CONTROL_CENTER
-        SearchableFeature(
-            id = "isl4_flashlight_auto",
-            titleRes = R.string.turn_on_flashlight_as_soon,
-            keywordsRes = R.string.search_kw_isl4_flashlight_auto,
-            targetPage = HyperGoSubPage.NOTIF_CONTROL_CENTER,
-            getSystemBool = { it.island4.lockscreenFlashlightAutoOn },
-            setSystemBool = { c, v -> c.copy(island4 = c.island4.copy(lockscreenFlashlightAutoOn = v)) }
-        ),
         SearchableFeature(
             id = "ncc_auto_expand",
             titleRes = R.string.expand_notifications_automatically,
@@ -603,6 +1026,13 @@ object FeatureSearchIndex {
             setSystemBool = { c, v -> c.copy(security = c.security.copy(unlockBubbleWhitelist = v)) }
         ),
         SearchableFeature(
+            id = "notif_control_center_hide_displaying_over_other_apps_notifications",
+            titleRes = R.string.hide_displaying_over_other_apps_notifications,
+            targetPage = HyperGoSubPage.NOTIF_CONTROL_CENTER,
+            getSystemBool = { it.framework.hideOverlayAlertNotification },
+            setSystemBool = { c, v -> c.copy(framework = c.framework.copy(hideOverlayAlertNotification = v)) }
+        ),
+        SearchableFeature(
             id = "utl_barrage_apps",
             titleRes = R.string.unlock_barrage_notification_allowlist,
             keywordsRes = R.string.search_kw_utl_barrage_apps,
@@ -623,6 +1053,161 @@ object FeatureSearchIndex {
             titleRes = R.string.maximum_barrage_text_length,
             keywordsRes = R.string.search_kw_utl_barrage_len,
             targetPage = HyperGoSubPage.NOTIF_CONTROL_CENTER
+        ),
+        SearchableFeature(
+            id = "isl4_flashlight_auto",
+            titleRes = R.string.turn_on_flashlight_as_soon,
+            keywordsRes = R.string.search_kw_isl4_flashlight_auto,
+            targetPage = HyperGoSubPage.NOTIF_CONTROL_CENTER,
+            getSystemBool = { it.island4.lockscreenFlashlightAutoOn },
+            setSystemBool = { c, v -> c.copy(island4 = c.island4.copy(lockscreenFlashlightAutoOn = v)) }
+        ),
+
+        // GESTURE_BAR
+        SearchableFeature(
+            id = "nav_hide_bar",
+            titleRes = R.string.hide_bottom_gesture_bar,
+            keywordsRes = R.string.search_kw_nav_hide_bar,
+            targetPage = HyperGoSubPage.GESTURE_BAR,
+            getSystemBool = { it.gestureNav.hideGestureBar },
+            setSystemBool = { c, v -> c.copy(gestureNav = c.gestureNav.copy(hideGestureBar = v)) }
+        ),
+        SearchableFeature(
+            id = "nav_hide_freeform_bar",
+            titleRes = R.string.hide_floating_window_gesture_bar,
+            keywordsRes = R.string.search_kw_nav_hide_freeform_bar,
+            targetPage = HyperGoSubPage.GESTURE_BAR,
+            getSystemBool = { it.gestureNav.hideFreeformGestureBar },
+            setSystemBool = { c, v -> c.copy(gestureNav = c.gestureNav.copy(hideFreeformGestureBar = v)) }
+        ),
+        SearchableFeature(
+            id = "nav_bar_height_dp",
+            titleRes = R.string.custom_navigation_bar_height,
+            keywordsRes = R.string.search_kw_nav_bar_height_dp,
+            targetPage = HyperGoSubPage.GESTURE_BAR
+        ),
+        SearchableFeature(
+            id = "nav_custom_size",
+            titleRes = R.string.custom_gesture_bar_size_and_opacity,
+            keywordsRes = R.string.search_kw_nav_custom_size,
+            targetPage = HyperGoSubPage.GESTURE_BAR,
+            getSystemBool = { it.gestureNav.customGestureBarSize },
+            setSystemBool = { c, v -> c.copy(gestureNav = c.gestureNav.copy(customGestureBarSize = v)) }
+        ),
+        SearchableFeature(
+            id = "gesture_bar_gesture_bar_width",
+            titleRes = R.string.gesture_bar_width,
+            targetPage = HyperGoSubPage.GESTURE_BAR
+        ),
+        SearchableFeature(
+            id = "gesture_bar_gesture_bar_thickness",
+            titleRes = R.string.gesture_bar_thickness,
+            targetPage = HyperGoSubPage.GESTURE_BAR
+        ),
+        SearchableFeature(
+            id = "gesture_bar_gesture_bar_opacity",
+            titleRes = R.string.gesture_bar_opacity,
+            targetPage = HyperGoSubPage.GESTURE_BAR
+        ),
+        SearchableFeature(
+            id = "nav_custom_color",
+            titleRes = R.string.custom_gesture_bar_colors,
+            keywordsRes = R.string.search_kw_nav_custom_color,
+            targetPage = HyperGoSubPage.GESTURE_BAR,
+            getSystemBool = { it.gestureNav.customGestureBarColorEnabled },
+            setSystemBool = { c, v -> c.copy(gestureNav = c.gestureNav.copy(customGestureBarColorEnabled = v)) }
+        ),
+        SearchableFeature(
+            id = "gesture_bar_gesture_bar_color_on_dark_backgrounds",
+            titleRes = R.string.gesture_bar_color_on_dark_backgrounds,
+            targetPage = HyperGoSubPage.GESTURE_BAR
+        ),
+        SearchableFeature(
+            id = "gesture_bar_gesture_bar_color_on_light_backgrounds",
+            titleRes = R.string.gesture_bar_color_on_light_backgrounds,
+            targetPage = HyperGoSubPage.GESTURE_BAR
+        ),
+
+        // BACK_GESTURE
+        SearchableFeature(
+            id = "nav_edge_back_land",
+            titleRes = R.string.disable_edge_back_in_landscape_full,
+            keywordsRes = R.string.search_kw_nav_edge_back_land,
+            targetPage = HyperGoSubPage.BACK_GESTURE,
+            getSystemBool = { it.gestureNav.disableEdgeBackInLandscape },
+            setSystemBool = { c, v -> c.copy(gestureNav = c.gestureNav.copy(disableEdgeBackInLandscape = v)) }
+        ),
+        SearchableFeature(
+            id = "nav_fix_pred_back",
+            titleRes = R.string.fix_predictive_back_triggering_too_early,
+            keywordsRes = R.string.search_kw_nav_fix_pred_back,
+            targetPage = HyperGoSubPage.BACK_GESTURE,
+            getSystemBool = { it.gestureNav.fixPredictiveBackTravel },
+            setSystemBool = { c, v -> c.copy(gestureNav = c.gestureNav.copy(fixPredictiveBackTravel = v)) }
+        ),
+        SearchableFeature(
+            id = "nav_back_haptic",
+            titleRes = R.string.back_gesture_haptics,
+            keywordsRes = R.string.search_kw_nav_back_haptic,
+            targetPage = HyperGoSubPage.BACK_GESTURE
+        ),
+        SearchableFeature(
+            id = "nav_custom_back_zone",
+            titleRes = R.string.custom_back_gesture_area,
+            keywordsRes = R.string.search_kw_nav_custom_back_zone,
+            targetPage = HyperGoSubPage.BACK_GESTURE,
+            getSystemBool = { it.gestureNav.customBackGestureZone },
+            setSystemBool = { c, v -> c.copy(gestureNav = c.gestureNav.copy(customBackGestureZone = v)) }
+        ),
+        SearchableFeature(
+            id = "back_gesture_edge_trigger_width",
+            titleRes = R.string.edge_trigger_width,
+            targetPage = HyperGoSubPage.BACK_GESTURE
+        ),
+        SearchableFeature(
+            id = "back_gesture_inactive_area_at_top",
+            titleRes = R.string.inactive_area_at_top,
+            targetPage = HyperGoSubPage.BACK_GESTURE
+        ),
+
+        // RECENTS
+        SearchableFeature(
+            id = "nav_snapshot_mask",
+            titleRes = R.string.remove_privacy_mask_on_recents_cards,
+            keywordsRes = R.string.search_kw_nav_snapshot_mask,
+            targetPage = HyperGoSubPage.RECENTS,
+            getSystemBool = { it.gestureNav.disableTaskSnapshotMask },
+            setSystemBool = { c, v -> c.copy(gestureNav = c.gestureNav.copy(disableTaskSnapshotMask = v)) }
+        ),
+        SearchableFeature(
+            id = "nav_hidden_recents",
+            titleRes = R.string.hide_recents_cards_selected_apps,
+            keywordsRes = R.string.search_kw_nav_hidden_recents,
+            targetPage = HyperGoSubPage.RECENTS
+        ),
+        SearchableFeature(
+            id = "nav_hide_recents_clear",
+            titleRes = R.string.hide_clear_all_button_in_recents,
+            keywordsRes = R.string.search_kw_nav_hide_recents_clear,
+            targetPage = HyperGoSubPage.RECENTS,
+            getSystemBool = { it.gestureNav.hideRecentsClearButton },
+            setSystemBool = { c, v -> c.copy(gestureNav = c.gestureNav.copy(hideRecentsClearButton = v)) }
+        ),
+        SearchableFeature(
+            id = "nav_zero_dex_native",
+            titleRes = R.string.enable_zero_dex_launcher_native_hook,
+            keywordsRes = R.string.search_kw_nav_zero_dex_native,
+            targetPage = HyperGoSubPage.RECENTS,
+            getSystemBool = { it.gestureNav.enableZeroDexNativeHomePatch },
+            setSystemBool = { c, v -> c.copy(gestureNav = c.gestureNav.copy(enableZeroDexNativeHomePatch = v)) }
+        ),
+        SearchableFeature(
+            id = "sub_pa_widgets",
+            titleRes = R.string.remove_app_vault_widget_limit,
+            keywordsRes = R.string.search_kw_sub_pa_widgets,
+            targetPage = HyperGoSubPage.RECENTS,
+            getSystemBool = { it.subScreen.paUnlockUnlimitedWidgets },
+            setSystemBool = { c, v -> c.copy(subScreen = c.subScreen.copy(paUnlockUnlimitedWidgets = v)) }
         ),
 
         // HYPER_AI
@@ -809,52 +1394,6 @@ object FeatureSearchIndex {
 
         // INSTALL
         SearchableFeature(
-            id = "pkg_ext_info",
-            titleRes = R.string.show_full_app_info_on_install,
-            keywordsRes = R.string.search_kw_pkg_ext_info,
-            targetPage = HyperGoSubPage.INSTALL,
-            getSystemBool = { it.packageInstaller.showExtendedApkInfo },
-            setSystemBool = { c, v -> c.copy(packageInstaller = c.packageInstaller.copy(showExtendedApkInfo = v)) }
-        ),
-        SearchableFeature(
-            id = "pkg_safe",
-            titleRes = R.string.turn_off_pure_mode_and_risk,
-            keywordsRes = R.string.search_kw_pkg_safe,
-            targetPage = HyperGoSubPage.INSTALL,
-            getSystemBool = { it.packageInstaller.disableRiskAndSafeMode },
-            setSystemBool = { c, v -> c.copy(packageInstaller = c.packageInstaller.copy(disableRiskAndSafeMode = v)) }
-        ),
-        SearchableFeature(
-            id = "pkg_count_limit",
-            titleRes = R.string.remove_frequent_install_limit,
-            keywordsRes = R.string.search_kw_pkg_count_limit,
-            targetPage = HyperGoSubPage.INSTALL,
-            getSystemBool = { it.packageInstaller.disableInstallCountLimit },
-            setSystemBool = { c, v -> c.copy(packageInstaller = c.packageInstaller.copy(disableInstallCountLimit = v)) }
-        ),
-        SearchableFeature(
-            id = "pkg_cloud_scan",
-            titleRes = R.string.skip_cloud_security_scan,
-            keywordsRes = R.string.search_kw_pkg_cloud_scan,
-            targetPage = HyperGoSubPage.INSTALL,
-            getSystemBool = { it.packageInstaller.disableCloudVirusScan },
-            setSystemBool = { c, v -> c.copy(packageInstaller = c.packageInstaller.copy(disableCloudVirusScan = v)) }
-        ),
-        SearchableFeature(
-            id = "pkg_offline",
-            titleRes = R.string.fast_install_by_faking_offline,
-            keywordsRes = R.string.search_kw_pkg_offline,
-            targetPage = HyperGoSubPage.INSTALL,
-            getSystemBool = { it.packageInstaller.pretendOfflineInstall },
-            setSystemBool = { c, v -> c.copy(packageInstaller = c.packageInstaller.copy(pretendOfflineInstall = v)) }
-        ),
-        SearchableFeature(
-            id = "pkg_spoof_source",
-            titleRes = R.string.custom_installer_package_name,
-            keywordsRes = R.string.search_kw_pkg_spoof_source,
-            targetPage = HyperGoSubPage.INSTALL
-        ),
-        SearchableFeature(
             id = "fw_corepatch_digest",
             titleRes = R.string.disable_apk_digest_verification,
             keywordsRes = R.string.search_kw_fw_corepatch_digest,
@@ -879,6 +1418,20 @@ object FeatureSearchIndex {
             setSystemBool = { c, v -> c.copy(framework = c.framework.copy(corePatchAllowMismatchedSign = v)) }
         ),
         SearchableFeature(
+            id = "install_bypass_permission_and_shared_signature_checks",
+            titleRes = R.string.bypass_permission_and_shared_signature_checks,
+            targetPage = HyperGoSubPage.INSTALL,
+            getSystemBool = { it.framework.corePatchBypassPermissionSign },
+            setSystemBool = { c, v -> c.copy(framework = c.framework.copy(corePatchBypassPermissionSign = v)) }
+        ),
+        SearchableFeature(
+            id = "install_remove_low_target_sdk_limit",
+            titleRes = R.string.remove_low_target_sdk_limit,
+            targetPage = HyperGoSubPage.INSTALL,
+            getSystemBool = { it.framework.corePatchBypassMinSdk },
+            setSystemBool = { c, v -> c.copy(framework = c.framework.copy(corePatchBypassMinSdk = v)) }
+        ),
+        SearchableFeature(
             id = "fw_native_installer",
             titleRes = R.string.use_native_android_installer,
             keywordsRes = R.string.search_kw_fw_native_installer,
@@ -886,17 +1439,84 @@ object FeatureSearchIndex {
             getSystemBool = { it.framework.useNativePackageInstaller },
             setSystemBool = { c, v -> c.copy(framework = c.framework.copy(useNativePackageInstaller = v)) }
         ),
+        SearchableFeature(
+            id = "install_allow_uninstalling_or_clearing_protected_system",
+            titleRes = R.string.allow_uninstalling_or_clearing_protected_system,
+            targetPage = HyperGoSubPage.INSTALL,
+            getSystemBool = { it.framework.allowUninstallProtectedApps },
+            setSystemBool = { c, v -> c.copy(framework = c.framework.copy(allowUninstallProtectedApps = v)) }
+        ),
+        SearchableFeature(
+            id = "install_bypass_adb_and_shell_install_checks",
+            titleRes = R.string.bypass_adb_and_shell_install_checks,
+            targetPage = HyperGoSubPage.INSTALL,
+            getSystemBool = { it.framework.bypassShellInstallCheck },
+            setSystemBool = { c, v -> c.copy(framework = c.framework.copy(bypassShellInstallCheck = v)) }
+        ),
+        SearchableFeature(
+            id = "install_disable_forced_app_link_domain_verification",
+            titleRes = R.string.disable_forced_app_link_domain_verification,
+            targetPage = HyperGoSubPage.INSTALL,
+            getSystemBool = { it.framework.disableDomainVerification },
+            setSystemBool = { c, v -> c.copy(framework = c.framework.copy(disableDomainVerification = v)) }
+        ),
+
+        // PACKAGE_INSTALLER
+        SearchableFeature(
+            id = "pkg_ext_info",
+            titleRes = R.string.show_full_app_info_on_install,
+            keywordsRes = R.string.search_kw_pkg_ext_info,
+            targetPage = HyperGoSubPage.PACKAGE_INSTALLER,
+            getSystemBool = { it.packageInstaller.showExtendedApkInfo },
+            setSystemBool = { c, v -> c.copy(packageInstaller = c.packageInstaller.copy(showExtendedApkInfo = v)) }
+        ),
+        SearchableFeature(
+            id = "pkg_safe",
+            titleRes = R.string.turn_off_pure_mode_and_risk,
+            keywordsRes = R.string.search_kw_pkg_safe,
+            targetPage = HyperGoSubPage.PACKAGE_INSTALLER,
+            getSystemBool = { it.packageInstaller.disableRiskAndSafeMode },
+            setSystemBool = { c, v -> c.copy(packageInstaller = c.packageInstaller.copy(disableRiskAndSafeMode = v)) }
+        ),
+        SearchableFeature(
+            id = "pkg_count_limit",
+            titleRes = R.string.remove_frequent_install_limit,
+            keywordsRes = R.string.search_kw_pkg_count_limit,
+            targetPage = HyperGoSubPage.PACKAGE_INSTALLER,
+            getSystemBool = { it.packageInstaller.disableInstallCountLimit },
+            setSystemBool = { c, v -> c.copy(packageInstaller = c.packageInstaller.copy(disableInstallCountLimit = v)) }
+        ),
+        SearchableFeature(
+            id = "pkg_cloud_scan",
+            titleRes = R.string.skip_cloud_security_scan,
+            keywordsRes = R.string.search_kw_pkg_cloud_scan,
+            targetPage = HyperGoSubPage.PACKAGE_INSTALLER,
+            getSystemBool = { it.packageInstaller.disableCloudVirusScan },
+            setSystemBool = { c, v -> c.copy(packageInstaller = c.packageInstaller.copy(disableCloudVirusScan = v)) }
+        ),
+        SearchableFeature(
+            id = "pkg_offline",
+            titleRes = R.string.fast_install_by_faking_offline,
+            keywordsRes = R.string.search_kw_pkg_offline,
+            targetPage = HyperGoSubPage.PACKAGE_INSTALLER,
+            getSystemBool = { it.packageInstaller.pretendOfflineInstall },
+            setSystemBool = { c, v -> c.copy(packageInstaller = c.packageInstaller.copy(pretendOfflineInstall = v)) }
+        ),
+        SearchableFeature(
+            id = "package_installer_treat_every_install_as_system_app",
+            titleRes = R.string.treat_every_install_as_system_app,
+            targetPage = HyperGoSubPage.PACKAGE_INSTALLER,
+            getSystemBool = { it.packageInstaller.treatAllAsSystemApp },
+            setSystemBool = { c, v -> c.copy(packageInstaller = c.packageInstaller.copy(treatAllAsSystemApp = v)) }
+        ),
+        SearchableFeature(
+            id = "pkg_spoof_source",
+            titleRes = R.string.custom_installer_package_name,
+            keywordsRes = R.string.search_kw_pkg_spoof_source,
+            targetPage = HyperGoSubPage.PACKAGE_INSTALLER
+        ),
 
         // ADS
-        SearchableFeature(
-            id = "pkg_ads",
-            titleRes = R.string.block_ads_and_recommendations_on_install,
-            keywordsRes = R.string.search_kw_pkg_ads,
-            targetPage = HyperGoSubPage.ADS,
-            sectionRes = R.string.package_installer,
-            getSystemBool = { it.packageInstaller.disableAdsAndRecommend },
-            setSystemBool = { c, v -> c.copy(packageInstaller = c.packageInstaller.copy(disableAdsAndRecommend = v)) }
-        ),
         SearchableFeature(
             id = "mkt_splash",
             titleRes = R.string.skip_splash_ads,
@@ -916,6 +1536,15 @@ object FeatureSearchIndex {
             setSystemBool = { c, v -> c.copy(market = c.market.copy(blockPageAndSearchAds = v)) }
         ),
         SearchableFeature(
+            id = "pkg_ads",
+            titleRes = R.string.block_ads_and_recommendations_on_install,
+            keywordsRes = R.string.search_kw_pkg_ads,
+            targetPage = HyperGoSubPage.ADS,
+            sectionRes = R.string.package_installer,
+            getSystemBool = { it.packageInstaller.disableAdsAndRecommend },
+            setSystemBool = { c, v -> c.copy(packageInstaller = c.packageInstaller.copy(disableAdsAndRecommend = v)) }
+        ),
+        SearchableFeature(
             id = "brw_splash_ads",
             titleRes = R.string.skip_splash_screen_and_block_ads,
             keywordsRes = R.string.search_kw_brw_splash_ads,
@@ -932,24 +1561,6 @@ object FeatureSearchIndex {
             sectionRes = R.string.themes,
             getSystemBool = { it.themeManager.skipSplashAndAds },
             setSystemBool = { c, v -> c.copy(themeManager = c.themeManager.copy(skipSplashAndAds = v)) }
-        ),
-        SearchableFeature(
-            id = "com_mms_ads",
-            titleRes = R.string.block_promo_cards_and_bottom_menu,
-            keywordsRes = R.string.search_kw_com_mms_ads,
-            targetPage = HyperGoSubPage.ADS,
-            sectionRes = R.string.messages_and_contacts,
-            getSystemBool = { it.commModem.mmsBlockAdsAndButtons },
-            setSystemBool = { c, v -> c.copy(commModem = c.commModem.copy(mmsBlockAdsAndButtons = v)) }
-        ),
-        SearchableFeature(
-            id = "com_contacts_ads",
-            titleRes = R.string.block_carrier_store_ads_in_contacts,
-            keywordsRes = R.string.search_kw_com_contacts_ads,
-            targetPage = HyperGoSubPage.ADS,
-            sectionRes = R.string.messages_and_contacts,
-            getSystemBool = { it.commModem.contactsBlockAds },
-            setSystemBool = { c, v -> c.copy(commModem = c.commModem.copy(contactsBlockAds = v)) }
         ),
         SearchableFeature(
             id = "sec_clean_home",
@@ -977,6 +1588,24 @@ object FeatureSearchIndex {
             sectionRes = R.string.app_security,
             getSystemBool = { it.security.cleanSidebarGameVideoToolbox },
             setSystemBool = { c, v -> c.copy(security = c.security.copy(cleanSidebarGameVideoToolbox = v)) }
+        ),
+        SearchableFeature(
+            id = "com_mms_ads",
+            titleRes = R.string.block_promo_cards_and_bottom_menu,
+            keywordsRes = R.string.search_kw_com_mms_ads,
+            targetPage = HyperGoSubPage.ADS,
+            sectionRes = R.string.messages_and_contacts,
+            getSystemBool = { it.commModem.mmsBlockAdsAndButtons },
+            setSystemBool = { c, v -> c.copy(commModem = c.commModem.copy(mmsBlockAdsAndButtons = v)) }
+        ),
+        SearchableFeature(
+            id = "com_contacts_ads",
+            titleRes = R.string.block_carrier_store_ads_in_contacts,
+            keywordsRes = R.string.search_kw_com_contacts_ads,
+            targetPage = HyperGoSubPage.ADS,
+            sectionRes = R.string.messages_and_contacts,
+            getSystemBool = { it.commModem.contactsBlockAds },
+            setSystemBool = { c, v -> c.copy(commModem = c.commModem.copy(contactsBlockAds = v)) }
         ),
         SearchableFeature(
             id = "utl_remote_ads",
@@ -1014,6 +1643,13 @@ object FeatureSearchIndex {
             setSystemBool = { c, v -> c.copy(market = c.market.copy(blockBgAppMonitor = v)) }
         ),
         SearchableFeature(
+            id = "app_store_block_promotional_icon_changes",
+            titleRes = R.string.block_promotional_icon_changes,
+            targetPage = HyperGoSubPage.APP_STORE,
+            getSystemBool = { it.market.disableCustomizeIcon },
+            setSystemBool = { c, v -> c.copy(market = c.market.copy(disableCustomizeIcon = v)) }
+        ),
+        SearchableFeature(
             id = "mkt_blur",
             titleRes = R.string.force_bottom_bar_blur,
             keywordsRes = R.string.search_kw_mkt_blur,
@@ -1037,6 +1673,14 @@ object FeatureSearchIndex {
             setSystemBool = { c, v -> toggleMarketTab(c, "shortplay", v) }
         ),
         SearchableFeature(
+            id = "fw_stop_force_store",
+            titleRes = R.string.stop_forced_jumps_xiaomi_app_store,
+            keywordsRes = R.string.search_kw_fw_stop_force_store,
+            targetPage = HyperGoSubPage.APP_STORE,
+            getSystemBool = { it.framework.stopForceMiStoreAndDownload },
+            setSystemBool = { c, v -> c.copy(framework = c.framework.copy(stopForceMiStoreAndDownload = v)) }
+        ),
+        SearchableFeature(
             id = "mkt_tab_game",
             titleRes = R.string.hide_tab,
             titleArgRes = R.string.games,
@@ -1053,14 +1697,6 @@ object FeatureSearchIndex {
             targetPage = HyperGoSubPage.APP_STORE,
             getSystemBool = { it.market.hiddenTabs.contains("agent") },
             setSystemBool = { c, v -> toggleMarketTab(c, "agent", v) }
-        ),
-        SearchableFeature(
-            id = "fw_stop_force_store",
-            titleRes = R.string.stop_forced_jumps_xiaomi_app_store,
-            keywordsRes = R.string.search_kw_fw_stop_force_store,
-            targetPage = HyperGoSubPage.APP_STORE,
-            getSystemBool = { it.framework.stopForceMiStoreAndDownload },
-            setSystemBool = { c, v -> c.copy(framework = c.framework.copy(stopForceMiStoreAndDownload = v)) }
         ),
 
         // UPDATER
@@ -1115,30 +1751,6 @@ object FeatureSearchIndex {
 
         // BROWSER
         SearchableFeature(
-            id = "dl_block_xldir",
-            titleRes = R.string.block_xldownload_folder,
-            keywordsRes = R.string.search_kw_dl_block_xldir,
-            targetPage = HyperGoSubPage.BROWSER,
-            getSystemBool = { it.downloads.blockXlDownloadDir },
-            setSystemBool = { c, v -> c.copy(downloads = c.downloads.copy(blockXlDownloadDir = v)) }
-        ),
-        SearchableFeature(
-            id = "dl_hide_xunlei",
-            titleRes = R.string.hide_xunlei_branding,
-            keywordsRes = R.string.search_kw_dl_hide_xunlei,
-            targetPage = HyperGoSubPage.BROWSER,
-            getSystemBool = { it.downloads.hideXunleiBrand },
-            setSystemBool = { c, v -> c.copy(downloads = c.downloads.copy(hideXunleiBrand = v)) }
-        ),
-        SearchableFeature(
-            id = "dl_full_url",
-            titleRes = R.string.always_show_full_download_link,
-            keywordsRes = R.string.search_kw_dl_full_url,
-            targetPage = HyperGoSubPage.BROWSER,
-            getSystemBool = { it.downloads.showFullDownloadUrl },
-            setSystemBool = { c, v -> c.copy(downloads = c.downloads.copy(showFullDownloadUrl = v)) }
-        ),
-        SearchableFeature(
             id = "brw_block_upd",
             titleRes = R.string.disable_in_app_update_checks,
             keywordsRes = R.string.search_kw_brw_block_upd,
@@ -1185,6 +1797,30 @@ object FeatureSearchIndex {
             targetPage = HyperGoSubPage.BROWSER,
             getSystemBool = { it.browser.enableDebugAndPreRelease },
             setSystemBool = { c, v -> c.copy(browser = c.browser.copy(enableDebugAndPreRelease = v)) }
+        ),
+        SearchableFeature(
+            id = "dl_block_xldir",
+            titleRes = R.string.block_xldownload_folder,
+            keywordsRes = R.string.search_kw_dl_block_xldir,
+            targetPage = HyperGoSubPage.BROWSER,
+            getSystemBool = { it.downloads.blockXlDownloadDir },
+            setSystemBool = { c, v -> c.copy(downloads = c.downloads.copy(blockXlDownloadDir = v)) }
+        ),
+        SearchableFeature(
+            id = "dl_hide_xunlei",
+            titleRes = R.string.hide_xunlei_branding,
+            keywordsRes = R.string.search_kw_dl_hide_xunlei,
+            targetPage = HyperGoSubPage.BROWSER,
+            getSystemBool = { it.downloads.hideXunleiBrand },
+            setSystemBool = { c, v -> c.copy(downloads = c.downloads.copy(hideXunleiBrand = v)) }
+        ),
+        SearchableFeature(
+            id = "dl_full_url",
+            titleRes = R.string.always_show_full_download_link,
+            keywordsRes = R.string.search_kw_dl_full_url,
+            targetPage = HyperGoSubPage.BROWSER,
+            getSystemBool = { it.downloads.showFullDownloadUrl },
+            setSystemBool = { c, v -> c.copy(downloads = c.downloads.copy(showFullDownloadUrl = v)) }
         ),
 
         // THEMES
@@ -1245,6 +1881,13 @@ object FeatureSearchIndex {
             targetPage = HyperGoSubPage.ANTI_FRAUD,
             getSystemBool = { it.security.denyXsofExternalQuery },
             setSystemBool = { c, v -> c.copy(security = c.security.copy(denyXsofExternalQuery = v)) }
+        ),
+        SearchableFeature(
+            id = "anti_fraud_disable_payment_page_monitoring_and_anti",
+            titleRes = R.string.disable_payment_page_monitoring_and_anti,
+            targetPage = HyperGoSubPage.ANTI_FRAUD,
+            getSystemBool = { it.security.blockPayAndAntiFraudMonitor },
+            setSystemBool = { c, v -> c.copy(security = c.security.copy(blockPayAndAntiFraudMonitor = v)) }
         ),
         SearchableFeature(
             id = "sec_guard_upload",
@@ -1313,6 +1956,22 @@ object FeatureSearchIndex {
             setSystemBool = { c, v -> c.copy(security = c.security.copy(removeChainLaunchDialog = v)) }
         ),
         SearchableFeature(
+            id = "set_high_risk",
+            titleRes = R.string.unlock_restricted_settings,
+            keywordsRes = R.string.search_kw_set_high_risk,
+            targetPage = HyperGoSubPage.PERMISSIONS,
+            getSystemBool = { it.settingsStorage.quickGrantHighRiskPerms },
+            setSystemBool = { c, v -> c.copy(settingsStorage = c.settingsStorage.copy(quickGrantHighRiskPerms = v)) }
+        ),
+        SearchableFeature(
+            id = "set_direct_jump",
+            titleRes = R.string.jump_straight_high_risk_permission_pages,
+            keywordsRes = R.string.search_kw_set_direct_jump,
+            targetPage = HyperGoSubPage.PERMISSIONS,
+            getSystemBool = { it.settingsStorage.directJumpHighRiskPerms },
+            setSystemBool = { c, v -> c.copy(settingsStorage = c.settingsStorage.copy(directJumpHighRiskPerms = v)) }
+        ),
+        SearchableFeature(
             id = "sec_malware_notif",
             titleRes = R.string.block_malicious_app_found_notifications,
             keywordsRes = R.string.search_kw_sec_malware_notif,
@@ -1352,24 +2011,16 @@ object FeatureSearchIndex {
             getSystemBool = { it.security.unlockSystemAppNetworkAndBattery },
             setSystemBool = { c, v -> c.copy(security = c.security.copy(unlockSystemAppNetworkAndBattery = v)) }
         ),
-        SearchableFeature(
-            id = "set_high_risk",
-            titleRes = R.string.unlock_restricted_settings,
-            keywordsRes = R.string.search_kw_set_high_risk,
-            targetPage = HyperGoSubPage.PERMISSIONS,
-            getSystemBool = { it.settingsStorage.quickGrantHighRiskPerms },
-            setSystemBool = { c, v -> c.copy(settingsStorage = c.settingsStorage.copy(quickGrantHighRiskPerms = v)) }
-        ),
-        SearchableFeature(
-            id = "set_direct_jump",
-            titleRes = R.string.jump_straight_high_risk_permission_pages,
-            keywordsRes = R.string.search_kw_set_direct_jump,
-            targetPage = HyperGoSubPage.PERMISSIONS,
-            getSystemBool = { it.settingsStorage.directJumpHighRiskPerms },
-            setSystemBool = { c, v -> c.copy(settingsStorage = c.settingsStorage.copy(directJumpHighRiskPerms = v)) }
-        ),
 
         // LOCK_PRIVACY
+        SearchableFeature(
+            id = "fw_strong_auth",
+            titleRes = R.string.disable_72_hour_lock_screen_password,
+            keywordsRes = R.string.search_kw_fw_strong_auth,
+            targetPage = HyperGoSubPage.LOCK_PRIVACY,
+            getSystemBool = { it.framework.disableStrongAuthTimeout },
+            setSystemBool = { c, v -> c.copy(framework = c.framework.copy(disableStrongAuthTimeout = v)) }
+        ),
         SearchableFeature(
             id = "sec_applock_pin",
             titleRes = R.string.shuffle_app_lock_keypad,
@@ -1379,20 +2030,20 @@ object FeatureSearchIndex {
             setSystemBool = { c, v -> c.copy(security = c.security.copy(appLockShufflePin = v)) }
         ),
         SearchableFeature(
+            id = "utl_mifido_passkey",
+            titleRes = R.string.unlock_mi_fido_passkeys_third_party,
+            keywordsRes = R.string.search_kw_utl_mifido_passkey,
+            targetPage = HyperGoSubPage.LOCK_PRIVACY,
+            getSystemBool = { it.utilitiesIme.miFidoUnlockPasskeys },
+            setSystemBool = { c, v -> c.copy(utilitiesIme = c.utilitiesIme.copy(miFidoUnlockPasskeys = v)) }
+        ),
+        SearchableFeature(
             id = "fw_flag_secure",
             titleRes = R.string.allow_screenshots_and_recording_on_protected,
             keywordsRes = R.string.search_kw_fw_flag_secure,
             targetPage = HyperGoSubPage.LOCK_PRIVACY,
             getSystemBool = { it.framework.disableFlagSecure },
             setSystemBool = { c, v -> c.copy(framework = c.framework.copy(disableFlagSecure = v)) }
-        ),
-        SearchableFeature(
-            id = "fw_strong_auth",
-            titleRes = R.string.disable_72_hour_lock_screen_password,
-            keywordsRes = R.string.search_kw_fw_strong_auth,
-            targetPage = HyperGoSubPage.LOCK_PRIVACY,
-            getSystemBool = { it.framework.disableStrongAuthTimeout },
-            setSystemBool = { c, v -> c.copy(framework = c.framework.copy(disableStrongAuthTimeout = v)) }
         ),
         SearchableFeature(
             id = "fw_clip_toast",
@@ -1407,14 +2058,6 @@ object FeatureSearchIndex {
             titleRes = R.string.packages_allowed_read_clipboard_in_background,
             keywordsRes = R.string.search_kw_fw_bg_clip_wl,
             targetPage = HyperGoSubPage.LOCK_PRIVACY
-        ),
-        SearchableFeature(
-            id = "utl_mifido_passkey",
-            titleRes = R.string.unlock_mi_fido_passkeys_third_party,
-            keywordsRes = R.string.search_kw_utl_mifido_passkey,
-            targetPage = HyperGoSubPage.LOCK_PRIVACY,
-            getSystemBool = { it.utilitiesIme.miFidoUnlockPasskeys },
-            setSystemBool = { c, v -> c.copy(utilitiesIme = c.utilitiesIme.copy(miFidoUnlockPasskeys = v)) }
         ),
 
         // DISPLAY_SOUND
@@ -1449,6 +2092,14 @@ object FeatureSearchIndex {
             setSystemBool = { c, v -> c.copy(framework = c.framework.copy(unlockForceDarkWhitelist = v)) }
         ),
         SearchableFeature(
+            id = "set_never_sleep",
+            titleRes = R.string.unlock_never_screen_timeout_option,
+            keywordsRes = R.string.search_kw_set_never_sleep,
+            targetPage = HyperGoSubPage.DISPLAY_SOUND,
+            getSystemBool = { it.settingsStorage.unlockNeverSleepOption },
+            setSystemBool = { c, v -> c.copy(settingsStorage = c.settingsStorage.copy(unlockNeverSleepOption = v)) }
+        ),
+        SearchableFeature(
             id = "fw_vol_steps",
             titleRes = R.string.custom_media_volume_steps,
             keywordsRes = R.string.search_kw_fw_vol_steps,
@@ -1462,40 +2113,8 @@ object FeatureSearchIndex {
             getSystemBool = { it.framework.disableHighVolumeWarning },
             setSystemBool = { c, v -> c.copy(framework = c.framework.copy(disableHighVolumeWarning = v)) }
         ),
-        SearchableFeature(
-            id = "set_never_sleep",
-            titleRes = R.string.unlock_never_screen_timeout_option,
-            keywordsRes = R.string.search_kw_set_never_sleep,
-            targetPage = HyperGoSubPage.DISPLAY_SOUND,
-            getSystemBool = { it.settingsStorage.unlockNeverSleepOption },
-            setSystemBool = { c, v -> c.copy(settingsStorage = c.settingsStorage.copy(unlockNeverSleepOption = v)) }
-        ),
 
         // BACKGROUND
-        SearchableFeature(
-            id = "sec_low_bat_20",
-            titleRes = R.string.hide_20_percent_low_battery_dialog,
-            keywordsRes = R.string.search_kw_sec_low_bat_20,
-            targetPage = HyperGoSubPage.BACKGROUND,
-            getSystemBool = { it.security.hideLowBattery20Dialog },
-            setSystemBool = { c, v -> c.copy(security = c.security.copy(hideLowBattery20Dialog = v)) }
-        ),
-        SearchableFeature(
-            id = "sec_bat_screen",
-            titleRes = R.string.show_screen_usage_and_screen,
-            keywordsRes = R.string.search_kw_sec_bat_screen,
-            targetPage = HyperGoSubPage.BACKGROUND,
-            getSystemBool = { it.security.showBatteryScreenUsage },
-            setSystemBool = { c, v -> c.copy(security = c.security.copy(showBatteryScreenUsage = v)) }
-        ),
-        SearchableFeature(
-            id = "sec_bat_hidden",
-            titleRes = R.string.show_hidden_apps_and_system_usage,
-            keywordsRes = R.string.search_kw_sec_bat_hidden,
-            targetPage = HyperGoSubPage.BACKGROUND,
-            getSystemBool = { it.security.showBatteryHiddenAndSystem },
-            setSystemBool = { c, v -> c.copy(security = c.security.copy(showBatteryHiddenAndSystem = v)) }
-        ),
         SearchableFeature(
             id = "fw_thermal",
             titleRes = R.string.remove_thermal_process_kills_and_frame,
@@ -1528,6 +2147,37 @@ object FeatureSearchIndex {
             getSystemBool = { it.framework.unlockNavChargingCutoff },
             setSystemBool = { c, v -> c.copy(framework = c.framework.copy(unlockNavChargingCutoff = v)) }
         ),
+        SearchableFeature(
+            id = "background_disable_background_wake_up_chain_tracking",
+            titleRes = R.string.disable_background_wake_up_chain_tracking,
+            targetPage = HyperGoSubPage.BACKGROUND,
+            getSystemBool = { it.framework.disableWakePathTrack },
+            setSystemBool = { c, v -> c.copy(framework = c.framework.copy(disableWakePathTrack = v)) }
+        ),
+        SearchableFeature(
+            id = "sec_low_bat_20",
+            titleRes = R.string.hide_20_percent_low_battery_dialog,
+            keywordsRes = R.string.search_kw_sec_low_bat_20,
+            targetPage = HyperGoSubPage.BACKGROUND,
+            getSystemBool = { it.security.hideLowBattery20Dialog },
+            setSystemBool = { c, v -> c.copy(security = c.security.copy(hideLowBattery20Dialog = v)) }
+        ),
+        SearchableFeature(
+            id = "sec_bat_screen",
+            titleRes = R.string.show_screen_usage_and_screen,
+            keywordsRes = R.string.search_kw_sec_bat_screen,
+            targetPage = HyperGoSubPage.BACKGROUND,
+            getSystemBool = { it.security.showBatteryScreenUsage },
+            setSystemBool = { c, v -> c.copy(security = c.security.copy(showBatteryScreenUsage = v)) }
+        ),
+        SearchableFeature(
+            id = "sec_bat_hidden",
+            titleRes = R.string.show_hidden_apps_and_system_usage,
+            keywordsRes = R.string.search_kw_sec_bat_hidden,
+            targetPage = HyperGoSubPage.BACKGROUND,
+            getSystemBool = { it.security.showBatteryHiddenAndSystem },
+            setSystemBool = { c, v -> c.copy(security = c.security.copy(showBatteryHiddenAndSystem = v)) }
+        ),
 
         // WIRELESS_DEBUGGING
         SearchableFeature(
@@ -1550,6 +2200,11 @@ object FeatureSearchIndex {
             id = "fw_adb_fixed_port",
             titleRes = R.string.fixed_wireless_debugging_port_root,
             keywordsRes = R.string.search_kw_fw_adb_fixed_port,
+            targetPage = HyperGoSubPage.WIRELESS_DEBUGGING
+        ),
+        SearchableFeature(
+            id = "wireless_debugging_custom_fixed_port",
+            titleRes = R.string.custom_fixed_port,
             targetPage = HyperGoSubPage.WIRELESS_DEBUGGING
         ),
         SearchableFeature(
@@ -1635,6 +2290,14 @@ object FeatureSearchIndex {
             setSystemBool = { c, v -> c.copy(commModem = c.commModem.copy(phoneDualSimVolteDataSwitch = v)) }
         ),
         SearchableFeature(
+            id = "ssn_sim2_roam",
+            titleRes = R.string.stop_sim_2_roaming_from_triggering,
+            keywordsRes = R.string.search_kw_ssn_sim2_roam,
+            targetPage = HyperGoSubPage.SIM_NFC,
+            getSystemBool = { it.shareSearchNfc.blockSim2RoamActivate },
+            setSystemBool = { c, v -> c.copy(shareSearchNfc = c.shareSearchNfc.copy(blockSim2RoamActivate = v)) }
+        ),
+        SearchableFeature(
             id = "ssn_nfc_screen_off",
             titleRes = R.string.use_nfc_with_screen_off,
             keywordsRes = R.string.search_kw_ssn_nfc_screen_off,
@@ -1657,14 +2320,6 @@ object FeatureSearchIndex {
             targetPage = HyperGoSubPage.SIM_NFC,
             getSystemBool = { it.shareSearchNfc.tsmAutoToggleNfc },
             setSystemBool = { c, v -> c.copy(shareSearchNfc = c.shareSearchNfc.copy(tsmAutoToggleNfc = v)) }
-        ),
-        SearchableFeature(
-            id = "ssn_sim2_roam",
-            titleRes = R.string.stop_sim_2_roaming_from_triggering,
-            keywordsRes = R.string.search_kw_ssn_sim2_roam,
-            targetPage = HyperGoSubPage.SIM_NFC,
-            getSystemBool = { it.shareSearchNfc.blockSim2RoamActivate },
-            setSystemBool = { c, v -> c.copy(shareSearchNfc = c.shareSearchNfc.copy(blockSim2RoamActivate = v)) }
         ),
 
         // KEYBOARD
@@ -1751,12 +2406,22 @@ object FeatureSearchIndex {
             targetPage = HyperGoSubPage.SHARE_SEARCH
         ),
         SearchableFeature(
+            id = "share_search_packages_hidden_from_share_sheet",
+            titleRes = R.string.packages_hidden_from_share_sheet,
+            targetPage = HyperGoSubPage.SHARE_SEARCH
+        ),
+        SearchableFeature(
             id = "ssn_search_bing_google",
             titleRes = R.string.add_bing_and_google_search,
             keywordsRes = R.string.search_kw_ssn_search_bing_google,
             targetPage = HyperGoSubPage.SHARE_SEARCH,
             getSystemBool = { it.shareSearchNfc.searchAddBingAndGoogle },
             setSystemBool = { c, v -> c.copy(shareSearchNfc = c.shareSearchNfc.copy(searchAddBingAndGoogle = v)) }
+        ),
+        SearchableFeature(
+            id = "share_search_custom_search_engine_name",
+            titleRes = R.string.custom_search_engine_name,
+            targetPage = HyperGoSubPage.SHARE_SEARCH
         ),
         SearchableFeature(
             id = "ssn_search_custom",
@@ -1773,6 +2438,16 @@ object FeatureSearchIndex {
             targetPage = HyperGoSubPage.SYSTEM_SETTINGS,
             getSystemBool = { it.settingsStorage.injectSettingsEntry },
             setSystemBool = { c, v -> c.copy(settingsStorage = c.settingsStorage.copy(injectSettingsEntry = v)) }
+        ),
+        SearchableFeature(
+            id = "system_settings_entry_title",
+            titleRes = R.string.entry_title,
+            targetPage = HyperGoSubPage.SYSTEM_SETTINGS
+        ),
+        SearchableFeature(
+            id = "system_settings_entry_position",
+            titleRes = R.string.entry_position,
+            targetPage = HyperGoSubPage.SYSTEM_SETTINGS
         ),
         SearchableFeature(
             id = "set_wifi_pwd",
@@ -1817,6 +2492,11 @@ object FeatureSearchIndex {
             setSystemBool = { c, v -> c.copy(engineering = c.engineering.copy(safeModeFuseEnabled = v)) }
         ),
         SearchableFeature(
+            id = "diagnostics_logs_fuse_threshold",
+            titleRes = R.string.fuse_threshold,
+            targetPage = HyperGoSubPage.DIAGNOSTICS_LOGS
+        ),
+        SearchableFeature(
             id = "eng_dexkit_cache",
             titleRes = R.string.enable_cross_process_dexkit_disk_cache,
             keywordsRes = R.string.search_kw_eng_dexkit_cache,
@@ -1842,10 +2522,44 @@ object FeatureSearchIndex {
             keywordsRes = R.string.search_kw_eng_native_home_fuse_clear,
             targetPage = HyperGoSubPage.DIAGNOSTICS_LOGS
         )
-    )
+    ) + iconSwitches()
 
     fun search(query: String, resources: Resources): List<SearchableFeature> {
-        if (query.isBlank()) return emptyList()
-        return allFeatures.filter { it.matches(query, resources) }
+        val tokens = foldForSearch(query).split(whitespace).filter { it.isNotEmpty() }
+        if (tokens.isEmpty()) return emptyList()
+        return allFeatures
+            .mapNotNull { feature -> feature.rank(tokens, resources)?.let { feature to it } }
+            .sortedBy { (_, rank) -> rank }
+            .map { (feature, _) -> feature }
     }
+
+    fun onPage(page: HyperGoSubPage): List<SearchableFeature> = allFeatures.filter { it.targetPage == page }
+
+    fun byId(id: String): SearchableFeature? = allFeatures.firstOrNull { it.id == id }
+
+    /** The switches that show or hide each icon in the status bar and in Control Center. */
+    private fun iconSwitches(): List<SearchableFeature> =
+        StatusBarCatalog.allIconSlots.map { icon ->
+            SearchableFeature(
+                id = "icon_status_bar_${icon.slot}",
+                titleRes = icon.labelRes,
+                targetPage = HyperGoSubPage.ICON_VISIBILITY,
+                sectionRes = R.string.icon_place_status_bar,
+                getStatusBarBool = { icon.slot !in it.hiddenStatusBarSlots },
+                setStatusBarBool = { c, shown ->
+                    c.copy(hiddenStatusBarSlots = if (shown) c.hiddenStatusBarSlots - icon.slot else c.hiddenStatusBarSlots + icon.slot)
+                }
+            )
+        } + StatusBarCatalog.allIconSlots.map { icon ->
+            SearchableFeature(
+                id = "icon_control_center_${icon.slot}",
+                titleRes = icon.labelRes,
+                targetPage = HyperGoSubPage.ICON_VISIBILITY,
+                sectionRes = R.string.icon_place_control_center,
+                getStatusBarBool = { icon.slot !in it.hiddenControlCenterSlots },
+                setStatusBarBool = { c, shown ->
+                    c.copy(hiddenControlCenterSlots = if (shown) c.hiddenControlCenterSlots - icon.slot else c.hiddenControlCenterSlots + icon.slot)
+                }
+            )
+        }
 }

@@ -4,75 +4,118 @@ import androidx.annotation.StringRes
 import com.eggfine.hypergo.R
 
 /**
- * The entries of the home page, in order. Each opens [page]: a list of its [subPages], or, when
- * there are none, the settings themselves.
+ * The entries of the home page, in order. Each opens [page]: a list of its [subPages], one card per
+ * group, or, when there are none, the settings themselves.
  */
 enum class HomeCategory(
     val page: HyperGoSubPage,
     @StringRes val summaryRes: Int,
-    val subPages: List<HyperGoSubPage> = emptyList()
+    val groups: List<List<HyperGoSubPage>> = emptyList()
 ) {
     STATUS_BAR(
         HyperGoSubPage.STATUS_BAR,
         R.string.category_status_bar_summary,
         listOf(
-            HyperGoSubPage.LAYOUT,
-            HyperGoSubPage.CLOCK_FONT,
-            HyperGoSubPage.MOBILE,
-            HyperGoSubPage.WIFI,
-            HyperGoSubPage.BATTERY,
-            HyperGoSubPage.NET_SPEED,
-            HyperGoSubPage.TAP_GESTURES
+            listOf(
+                HyperGoSubPage.LAYOUT,
+                HyperGoSubPage.ICON_VISIBILITY,
+                HyperGoSubPage.ICON_ARRANGEMENT,
+                HyperGoSubPage.TAP_GESTURES
+            ),
+            listOf(
+                HyperGoSubPage.CLOCK,
+                HyperGoSubPage.FONT
+            ),
+            listOf(
+                HyperGoSubPage.MOBILE,
+                HyperGoSubPage.STACKED_SIGNAL,
+                HyperGoSubPage.NETWORK_TYPE,
+                HyperGoSubPage.WIFI,
+                HyperGoSubPage.NET_SPEED
+            ),
+            listOf(
+                HyperGoSubPage.BATTERY,
+                HyperGoSubPage.BATTERY_INFO
+            )
         )
     ),
     HYPERISLAND(HyperGoSubPage.HYPERISLAND, R.string.category_hyperisland_summary),
-    HOME_GESTURES(HyperGoSubPage.HOME_GESTURES, R.string.category_home_gestures_summary),
+    HOME_GESTURES(
+        HyperGoSubPage.HOME_GESTURES,
+        R.string.category_home_gestures_summary,
+        listOf(
+            listOf(
+                HyperGoSubPage.GESTURE_BAR,
+                HyperGoSubPage.BACK_GESTURE,
+                HyperGoSubPage.RECENTS
+            )
+        )
+    ),
     NOTIF_CONTROL_CENTER(HyperGoSubPage.NOTIF_CONTROL_CENTER, R.string.category_notifications_summary),
     AI_DEVICES(
         HyperGoSubPage.AI_DEVICES,
         R.string.category_ai_devices_summary,
         listOf(
-            HyperGoSubPage.HYPER_AI,
-            HyperGoSubPage.BLUETOOTH_AUDIO,
-            HyperGoSubPage.HYPER_CONNECT,
-            HyperGoSubPage.CARWITH,
-            HyperGoSubPage.REAR_DISPLAY
+            listOf(
+                HyperGoSubPage.HYPER_AI,
+                HyperGoSubPage.BLUETOOTH_AUDIO,
+                HyperGoSubPage.HYPER_CONNECT,
+                HyperGoSubPage.CARWITH,
+                HyperGoSubPage.REAR_DISPLAY
+            )
         )
     ),
     APPS(
         HyperGoSubPage.APPS,
         R.string.category_apps_summary,
         listOf(
-            HyperGoSubPage.INSTALL,
-            HyperGoSubPage.ADS,
-            HyperGoSubPage.APP_STORE,
-            HyperGoSubPage.UPDATER,
-            HyperGoSubPage.BROWSER,
-            HyperGoSubPage.THEMES
+            listOf(
+                HyperGoSubPage.INSTALL,
+                HyperGoSubPage.PACKAGE_INSTALLER,
+                HyperGoSubPage.ADS,
+                HyperGoSubPage.APP_STORE,
+                HyperGoSubPage.UPDATER,
+                HyperGoSubPage.BROWSER,
+                HyperGoSubPage.THEMES
+            )
         )
     ),
     PRIVACY(
         HyperGoSubPage.PRIVACY,
         R.string.category_privacy_summary,
         listOf(
-            HyperGoSubPage.ANTI_FRAUD,
-            HyperGoSubPage.PERMISSIONS,
-            HyperGoSubPage.LOCK_PRIVACY
+            listOf(
+                HyperGoSubPage.ANTI_FRAUD,
+                HyperGoSubPage.PERMISSIONS,
+                HyperGoSubPage.LOCK_PRIVACY
+            )
         )
     ),
     SYSTEM(
         HyperGoSubPage.SYSTEM,
         R.string.category_system_summary,
         listOf(
-            HyperGoSubPage.DISPLAY_SOUND,
-            HyperGoSubPage.BACKGROUND,
-            HyperGoSubPage.WIRELESS_DEBUGGING,
-            HyperGoSubPage.CALLS_MESSAGES,
-            HyperGoSubPage.SIM_NFC,
-            HyperGoSubPage.KEYBOARD,
-            HyperGoSubPage.FILES_BACKUP,
-            HyperGoSubPage.SHARE_SEARCH,
-            HyperGoSubPage.SYSTEM_SETTINGS
+            listOf(
+                HyperGoSubPage.DISPLAY_SOUND,
+                HyperGoSubPage.BACKGROUND,
+                HyperGoSubPage.WIRELESS_DEBUGGING,
+                HyperGoSubPage.CALLS_MESSAGES,
+                HyperGoSubPage.SIM_NFC,
+                HyperGoSubPage.KEYBOARD,
+                HyperGoSubPage.FILES_BACKUP,
+                HyperGoSubPage.SHARE_SEARCH,
+                HyperGoSubPage.SYSTEM_SETTINGS
+            )
         )
-    )
+    );
+
+    val subPages: List<HyperGoSubPage> = groups.flatten()
+
+    companion object {
+        /** Pages inside a category. It takes more than one tap to get to them from the home page. */
+        val innerPages: Set<HyperGoSubPage> = entries.flatMap { it.subPages }.toSet()
+
+        /** Every page that has settings of the module. */
+        val settingPages: Set<HyperGoSubPage> = innerPages + entries.filter { it.subPages.isEmpty() }.map { it.page }
+    }
 }

@@ -597,4 +597,128 @@ object HyperGoSystemIcons {
             lineTo(12.0f, 16.6f)
         }
     }
+    /** Open eye */
+    val Eye: ImageVector by lazy {
+        strokeIcon("HyperGoEye") {
+            moveTo(2.8f, 12.0f)
+            curveTo(5.2f, 7.8f, 8.4f, 5.8f, 12.0f, 5.8f)
+            curveTo(15.6f, 5.8f, 18.8f, 7.8f, 21.2f, 12.0f)
+            curveTo(18.8f, 16.2f, 15.6f, 18.2f, 12.0f, 18.2f)
+            curveTo(8.4f, 18.2f, 5.2f, 16.2f, 2.8f, 12.0f)
+            close()
+            addCirclePath(12.0f, 12.0f, 2.8f)
+        }
+    }
+
+    /** Two arrows trading places */
+    val Arrange: ImageVector by lazy {
+        strokeIcon("HyperGoArrange") {
+            moveTo(4.4f, 8.4f)
+            lineTo(19.6f, 8.4f)
+            moveTo(16.0f, 4.8f)
+            lineTo(19.6f, 8.4f)
+            lineTo(16.0f, 12.0f)
+            moveTo(19.6f, 16.2f)
+            lineTo(4.4f, 16.2f)
+            moveTo(8.0f, 12.6f)
+            lineTo(4.4f, 16.2f)
+            lineTo(8.0f, 19.8f)
+        }
+    }
+
+    /** Capital letter A */
+    val FontLetter: ImageVector by lazy {
+        strokeIcon("HyperGoFontLetter") {
+            moveTo(4.8f, 19.6f)
+            lineTo(12.0f, 4.4f)
+            lineTo(19.2f, 19.6f)
+            moveTo(7.3f, 14.4f)
+            lineTo(16.7f, 14.4f)
+        }
+    }
+
+    /** Two rows of signal bars */
+    val StackedBars: ImageVector by lazy {
+        strokeIcon("HyperGoStackedBars") {
+            for ((bottom, tops) in listOf(10.4f to listOf(9.4f, 7.6f, 5.8f, 4.0f), 20.0f to listOf(19.0f, 17.2f, 15.4f, 13.6f))) {
+                tops.forEachIndexed { index, top ->
+                    val x = 4.8f + index * 4.8f
+                    moveTo(x, bottom)
+                    lineTo(x, top)
+                }
+            }
+        }
+    }
+
+    /** Label with a letter G */
+    val NetworkLabel: ImageVector by lazy {
+        strokeIcon("HyperGoNetworkLabel") {
+            addRoundedRectPath(2.8f, 5.0f, 21.2f, 19.0f, 3.4f)
+            moveTo(14.8f, 9.7f)
+            arcTo(3.6f, 3.6f, 0f, isMoreThanHalf = true, isPositiveArc = false, 15.6f, 12.3f)
+            lineTo(12.6f, 12.3f)
+        }
+    }
+
+    /** Heartbeat line, for live readings */
+    val Pulse: ImageVector by lazy {
+        strokeIcon("HyperGoPulse") {
+            moveTo(2.8f, 12.4f)
+            lineTo(6.8f, 12.4f)
+            lineTo(9.8f, 4.8f)
+            lineTo(14.2f, 19.2f)
+            lineTo(17.2f, 12.4f)
+            lineTo(21.2f, 12.4f)
+        }
+    }
+
+    /** Phone with the gesture bar at its bottom edge */
+    val GestureBar: ImageVector by lazy {
+        strokeIcon("HyperGoGestureBar") {
+            addRoundedRectPath(5.6f, 3.2f, 18.4f, 20.8f, 3.2f)
+            moveTo(9.8f, 17.4f)
+            lineTo(14.2f, 17.4f)
+        }
+    }
+
+    /** Arrow coming in from the edge of the screen */
+    val BackSwipe: ImageVector by lazy {
+        strokeIcon("HyperGoBackSwipe") {
+            moveTo(3.8f, 4.6f)
+            lineTo(3.8f, 19.4f)
+            moveTo(20.2f, 12.0f)
+            lineTo(8.4f, 12.0f)
+            moveTo(13.0f, 7.4f)
+            lineTo(8.4f, 12.0f)
+            lineTo(13.0f, 16.6f)
+        }
+    }
+
+    /** Two overlapping app cards */
+    val RecentCards: ImageVector by lazy {
+        strokeIcon("HyperGoRecentCards") {
+            addRoundedRectPath(3.4f, 7.4f, 14.4f, 20.6f, 2.8f)
+            moveTo(8.4f, 3.4f)
+            lineTo(17.4f, 3.4f)
+            arcTo(3.2f, 3.2f, 0f, isMoreThanHalf = false, isPositiveArc = true, 20.6f, 6.6f)
+            lineTo(20.6f, 16.6f)
+        }
+    }
+
+    /** Arrow pointing down into a tray */
+    val InstallTray: ImageVector by lazy {
+        strokeIcon("HyperGoInstallTray") {
+            moveTo(12.0f, 3.8f)
+            lineTo(12.0f, 14.6f)
+            moveTo(7.8f, 10.4f)
+            lineTo(12.0f, 14.6f)
+            lineTo(16.2f, 10.4f)
+            moveTo(4.2f, 15.4f)
+            lineTo(4.2f, 17.4f)
+            arcTo(2.8f, 2.8f, 0f, isMoreThanHalf = false, isPositiveArc = false, 7.0f, 20.2f)
+            lineTo(17.0f, 20.2f)
+            arcTo(2.8f, 2.8f, 0f, isMoreThanHalf = false, isPositiveArc = false, 19.8f, 17.4f)
+            lineTo(19.8f, 15.4f)
+        }
+    }
 }

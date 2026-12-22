@@ -58,7 +58,7 @@
     <string name="clean_and_quiet_preset_summary">隐藏系统应用的广告。同时关闭安装时的风险检查、恶意应用提醒和系统组件静默更新</string>
     <string name="power_user_status_bar_preset">详细状态栏</string>
     <string name="power_user_status_bar_preset_summary">显示秒、实时网速和电池信息</string>
-    <string name="page_clock_font">时间与字体</string>
+    <string name="page_icon_arrangement">图标排列</string>
     <string name="wifi_icon">Wi-Fi 图标</string>
     <string name="battery">电池</string>
     <string name="network_speed">网速</string>
@@ -370,9 +370,13 @@
     <string name="search_no_results">没有找到「%1$s」</string>
     <string name="search_no_results_summary">换个关键词试试，例如 超级岛、录音、分享</string>
     <string name="search_results_count">搜索结果（%1$s）</string>
-    <string name="open">前往</string>
+    <string name="search_results_limited">只显示前 %1$s 项，再多输入几个字可以缩小范围</string>
     <string name="search_placeholder">搜索设置</string>
-    <string name="shortcuts">快捷入口</string>
+    <string name="recent_pages">最近使用</string>
+    <string name="pinned_items">已固定</string>
+    <string name="all_features">全部功能</string>
+    <string name="pin_to_home">固定到首页</string>
+    <string name="pin_whole_page">整个页面</string>
     <string name="state_on">已开</string>
     <string name="state_off">未开</string>
     <string name="hypergo_is_paused">HyperGO 已暂停</string>
@@ -1334,10 +1338,12 @@
     <string name="page_status_bar">状态栏</string>
     <string name="page_layout">整体布局</string>
     <string name="page_mobile_signal">移动信号</string>
+    <string name="page_network_type">5G / 4G 标识</string>
     <string name="page_wifi">Wi-Fi</string>
     <string name="page_tap_gestures">点击手势</string>
     <string name="page_hyperisland">超级岛</string>
     <string name="page_home_gestures">桌面与手势</string>
+    <string name="page_recents">最近任务与负一屏</string>
     <string name="page_ai_devices">AI 与互联</string>
     <string name="page_apps">应用与安装</string>
     <string name="page_privacy">隐私与安全</string>

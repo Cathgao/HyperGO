@@ -39,6 +39,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Extension
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
@@ -46,6 +47,7 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material.icons.rounded.Search
@@ -59,6 +61,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon as M3Icon
 import androidx.compose.material3.IconButton as M3IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar as M3NavigationBar
 import androidx.compose.material3.NavigationBarItem as M3NavigationBarItem
@@ -655,6 +658,9 @@ fun HyperGoSubPageScaffold(
     restartTargets: List<RestartTarget> = emptyList(),
     onSelectRestartTarget: ((RestartTarget) -> Unit)? = null,
     onResetPage: (() -> Unit)? = null,
+    onPin: (() -> Unit)? = null,
+    /** Whether something of this page is on the home page. */
+    isPinned: Boolean = false,
     bottomFloatingBar: (@Composable () -> Unit)? = null,
     content: @Composable (PaddingValues, Modifier) -> Unit
 ) {
@@ -687,6 +693,18 @@ fun HyperGoSubPageScaffold(
                             }
                         },
                         actions = {
+                            if (onPin != null) {
+                                MiuixIconButton(
+                                    onClick = onPin,
+                                    modifier = Modifier.padding(end = 4.dp)
+                                ) {
+                                    MiuixIcon(
+                                        imageVector = HyperGoMiuixIcons.Pin,
+                                        contentDescription = stringResource(R.string.pin_to_home),
+                                        tint = if (isPinned) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onSurface
+                                    )
+                                }
+                            }
                             if (onResetPage != null) {
                                 MiuixIconButton(
                                     onClick = onResetPage,
@@ -755,6 +773,15 @@ fun HyperGoSubPageScaffold(
                             }
                         },
                         actions = {
+                            if (onPin != null) {
+                                M3IconButton(onClick = onPin) {
+                                    M3Icon(
+                                        imageVector = if (isPinned) Icons.Rounded.PushPin else Icons.Outlined.PushPin,
+                                        contentDescription = stringResource(R.string.pin_to_home),
+                                        tint = if (isPinned) MaterialTheme.colorScheme.primary else LocalContentColor.current
+                                    )
+                                }
+                            }
                             if (onResetPage != null) {
                                 M3IconButton(onClick = onResetPage) {
                                     M3Icon(imageVector = Icons.Rounded.Restore, contentDescription = stringResource(R.string.reset_page))
@@ -1318,13 +1345,15 @@ fun HyperGoButtonItem(
 /** A switch for a setting that lives on another page: the switch toggles, the text opens the page. */
 @Composable
 fun HyperGoLinkedSwitchItem(
+    icon: ImageVector,
+    iconTint: Color,
     title: String,
     summary: String? = null,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     onOpen: () -> Unit
 ) {
-    TwoTargetRow(title = title, summary = summary, onClick = onOpen) {
+    TwoTargetRow(title = title, summary = summary, icon = icon, iconTint = iconTint, onClick = onOpen) {
         // The line shows that the switch is a target of its own.
         val dividerModifier = Modifier
             .padding(end = 14.dp)
@@ -1348,6 +1377,8 @@ fun HyperGoLinkedSwitchItem(
 private fun TwoTargetRow(
     title: String,
     summary: String?,
+    icon: ImageVector? = null,
+    iconTint: Color = Color.Unspecified,
     onClick: (() -> Unit)?,
     end: @Composable RowScope.() -> Unit
 ) {
@@ -1355,6 +1386,7 @@ private fun TwoTargetRow(
         UiStyle.MIUIX -> BasicComponent(
             title = title,
             summary = summary,
+            startAction = icon?.let { { MiuixIcon(imageVector = it, contentDescription = null, tint = iconTint) } },
             endActions = end,
             onClick = onClick
         )
@@ -1366,6 +1398,10 @@ private fun TwoTargetRow(
                 .padding(horizontal = 16.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            if (icon != null) {
+                M3Icon(imageVector = icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(22.dp))
+                Spacer(Modifier.width(14.dp))
+            }
             Column(modifier = Modifier.weight(1f)) {
                 M3Text(text = title, style = MaterialTheme.typography.bodyLarge)
                 if (!summary.isNullOrBlank()) {

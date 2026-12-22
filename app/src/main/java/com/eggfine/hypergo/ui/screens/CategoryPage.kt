@@ -1,8 +1,11 @@
 package com.eggfine.hypergo.ui.screens
 
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.eggfine.hypergo.ui.HomeCategory
 import com.eggfine.hypergo.ui.HyperGoSubPage
 import com.eggfine.hypergo.ui.HyperGoUiState
@@ -20,12 +23,15 @@ fun CategoryPage(
     onOpen: (HyperGoSubPage) -> Unit
 ) {
     HyperGoPageList(contentPadding, modifier) {
-        item {
-            HyperGoCard {
-                category.subPages.filter { it !in state.hiddenPages }.forEachIndexed { index, page ->
-                    if (index > 0) HyperGoDivider()
-                    PageEntry(page = page, activeCount = state.activeCounts[page] ?: 0, onOpen = onOpen)
+        category.groups.forEach { group ->
+            item {
+                HyperGoCard {
+                    group.filter { it !in state.hiddenPages }.forEachIndexed { index, page ->
+                        if (index > 0) HyperGoDivider()
+                        PageEntry(page = page, activeCount = state.activeCounts[page] ?: 0, onOpen = onOpen)
+                    }
                 }
+                Spacer(Modifier.height(6.dp))
             }
         }
     }

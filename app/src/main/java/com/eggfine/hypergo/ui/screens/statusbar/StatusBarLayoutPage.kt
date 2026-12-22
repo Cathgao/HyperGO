@@ -41,10 +41,9 @@ import kotlin.math.roundToInt
 private val ICON_PLACES = listOf(R.string.icon_place_status_bar, R.string.icon_place_control_center)
 
 /**
- * Everything that moves the status bar as a whole: size and position of the row, which icons it
- * shows, their order and the side they are on. Size and position only affect the status bar at the
- * top of the screen; Control Center and the lock screen keep their own layout. Per-icon sizes on the
- * other pages are applied inside the row, on top of these values.
+ * Everything that affects the status bar as a whole. Size and position only change the status bar at
+ * the top of the screen; Control Center and the lock screen keep their own layout. Per-icon sizes on
+ * the other pages are applied inside the row, on top of these values.
  */
 @Composable
 fun StatusBarLayoutPage(
@@ -53,17 +52,6 @@ fun StatusBarLayoutPage(
     modifier: Modifier = Modifier,
     onUpdate: ((StatusBarConfig) -> StatusBarConfig) -> Unit
 ) {
-    var targetTab by remember { mutableIntStateOf(0) }
-    var expandOrder by remember { mutableStateOf(false) }
-    val slotLabelMap = StatusBarCatalog.allIconSlots.associate { it.slot to stringResource(it.labelRes) }
-
-    // Coming from the list of changed settings: show the place where the icon is hidden.
-    val highlighted = LocalHighlightedRow.current
-    LaunchedEffect(highlighted) {
-        val place = ICON_PLACES.indexOfFirst { it == highlighted?.group }
-        if (place >= 0) targetTab = place
-    }
-
     HyperGoPageList(
         contentPadding = contentPadding,
         modifier = modifier,
@@ -152,7 +140,25 @@ fun StatusBarLayoutPage(
             }
             Spacer(Modifier.height(6.dp))
         }
+    }
+}
 
+/** The order of the icons, which of them move to the left side, and the icon that several can share. */
+@Composable
+fun IconArrangementPage(
+    config: StatusBarConfig,
+    contentPadding: PaddingValues,
+    modifier: Modifier = Modifier,
+    onUpdate: ((StatusBarConfig) -> StatusBarConfig) -> Unit
+) {
+    var expandOrder by remember { mutableStateOf(false) }
+    val slotLabelMap = StatusBarCatalog.allIconSlots.associate { it.slot to stringResource(it.labelRes) }
+
+    HyperGoPageList(
+        contentPadding = contentPadding,
+        modifier = modifier,
+        pinned = { HyperGoStatusBarLivePreview(config = config) }
+    ) {
         item {
             HyperGoSectionTitle(stringResource(R.string.custom_order))
             HyperGoCard {
@@ -278,9 +284,34 @@ fun StatusBarLayoutPage(
             }
             Spacer(Modifier.height(6.dp))
         }
+    }
+}
 
+/** Which icons the status bar and Control Center show. */
+@Composable
+fun IconVisibilityPage(
+    config: StatusBarConfig,
+    contentPadding: PaddingValues,
+    modifier: Modifier = Modifier,
+    onUpdate: ((StatusBarConfig) -> StatusBarConfig) -> Unit
+) {
+    var targetTab by remember { mutableIntStateOf(0) }
+
+    // Coming from the list of changed settings: show the place where the icon is hidden.
+    val highlighted = LocalHighlightedRow.current
+    LaunchedEffect(highlighted) {
+        val place = ICON_PLACES.indexOfFirst { it == highlighted?.group }
+        if (place >= 0) targetTab = place
+    }
+
+    HyperGoPageList(
+        contentPadding = contentPadding,
+        modifier = modifier,
+        pinned = { HyperGoStatusBarLivePreview(config = config) }
+    ) {
         val place = ICON_PLACES[targetTab]
         val hiddenSlots = if (targetTab == 0) config.hiddenStatusBarSlots else config.hiddenControlCenterSlots
+
         stickyHeader(key = "icon_place") {
             Column(
                 Modifier

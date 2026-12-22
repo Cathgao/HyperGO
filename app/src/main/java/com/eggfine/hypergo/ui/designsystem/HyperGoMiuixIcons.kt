@@ -8,6 +8,7 @@ import top.yukonga.miuix.kmp.icon.symbol.ChevronForward
 import top.yukonga.miuix.kmp.icon.symbol.Close1
 import top.yukonga.miuix.kmp.icon.symbol.GridView
 import top.yukonga.miuix.kmp.icon.symbol.Info
+import top.yukonga.miuix.kmp.icon.symbol.Pin
 import top.yukonga.miuix.kmp.icon.symbol.Refresh
 import top.yukonga.miuix.kmp.icon.symbol.Reset
 import top.yukonga.miuix.kmp.icon.symbol.Settings
@@ -21,6 +22,7 @@ internal object HyperGoMiuixIcons {
     val Close: ImageVector by lazy { MiuixIcons.Symbol.Close1.toImageVector() }
     val GridView: ImageVector by lazy { MiuixIcons.Symbol.GridView.toImageVector() }
     val Info: ImageVector by lazy { MiuixIcons.Symbol.Info.toImageVector() }
+    val Pin: ImageVector by lazy { MiuixIcons.Symbol.Pin.toImageVector() }
     val Refresh: ImageVector by lazy { MiuixIcons.Symbol.Refresh.toImageVector() }
     val Reset: ImageVector by lazy { MiuixIcons.Symbol.Reset.toImageVector() }
     val Settings: ImageVector by lazy { MiuixIcons.Symbol.Settings.toImageVector() }

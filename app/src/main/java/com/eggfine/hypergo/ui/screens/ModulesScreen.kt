@@ -30,21 +30,14 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoActionItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoButtonItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoCard
 import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
-import com.eggfine.hypergo.ui.designsystem.HyperGoLinkedSwitchItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoSearchBar
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.LocalUiStyle
 import com.eggfine.hypergo.ui.search.FeatureSearchIndex
 import com.eggfine.hypergo.ui.search.SearchableFeature
 
-/** Suggested before anything is typed into the search field. */
-private val SHORTCUTS = listOf(
-    HyperGoSubPage.LAYOUT,
-    HyperGoSubPage.MOBILE,
-    HyperGoSubPage.ADS,
-    HyperGoSubPage.INSTALL,
-    HyperGoSubPage.WIRELESS_DEBUGGING
-)
+/** A single letter can match hundreds of rows, more than anybody reads or a phone draws in time. */
+private const val MAX_SEARCH_ROWS = 60
 
 @Composable
 fun ModulesScreen(
@@ -61,8 +54,6 @@ fun ModulesScreen(
     onUpdateStatusBar: ((StatusBarConfig) -> StatusBarConfig) -> Unit,
     onUpdateSystem: ((SystemModulesConfig) -> SystemModulesConfig) -> Unit
 ) {
-    val sb = state.statusBar
-    val sys = state.system
     val fw = state.framework
     val isMiuix = LocalUiStyle.current == UiStyle.MIUIX
     val focusManager = LocalFocusManager.current
@@ -109,48 +100,19 @@ fun ModulesScreen(
         } else {
             HyperGoSectionTitle(stringResource(R.string.search_results_count, results.size))
             HyperGoCard {
-                results.forEachIndexed { idx, item ->
-                    if (idx > 0) HyperGoDivider()
-                    val itemTitle = item.title(resources)
-                    val itemPlace = item.place(resources)
-                    val getSbBool = item.getStatusBarBool
-                    val setSbBool = item.setStatusBarBool
-                    val getSysBool = item.getSystemBool
-                    val setSysBool = item.setSystemBool
-                    when {
-                        getSbBool != null && setSbBool != null -> {
-                            HyperGoLinkedSwitchItem(
-                                title = itemTitle,
-                                summary = itemPlace,
-                                checked = getSbBool(sb),
-                                onCheckedChange = { checked ->
-                                    onUpdateStatusBar { setSbBool(it, checked) }
-                                },
-                                onOpen = { onJump(item) }
-                            )
-                        }
-
-                        getSysBool != null && setSysBool != null -> {
-                            HyperGoLinkedSwitchItem(
-                                title = itemTitle,
-                                summary = itemPlace,
-                                checked = getSysBool(sys),
-                                onCheckedChange = { checked ->
-                                    onUpdateSystem { setSysBool(it, checked) }
-                                },
-                                onOpen = { onJump(item) }
-                            )
-                        }
-
-                        else -> {
-                            HyperGoActionItem(
-                                title = itemTitle,
-                                summary = itemPlace,
-                                trailingText = stringResource(R.string.open),
-                                onClick = { onJump(item) }
-                            )
-                        }
-                    }
+                results.take(MAX_SEARCH_ROWS).forEachIndexed { index, feature ->
+                    if (index > 0) HyperGoDivider()
+                    FeatureRow(
+                        feature = feature,
+                        state = state,
+                        onOpen = onJump,
+                        onUpdateStatusBar = onUpdateStatusBar,
+                        onUpdateSystem = onUpdateSystem
+                    )
+                }
+                if (results.size > MAX_SEARCH_ROWS) {
+                    HyperGoDivider()
+                    HyperGoActionItem(title = stringResource(R.string.search_results_limited, MAX_SEARCH_ROWS))
                 }
             }
         }
@@ -183,16 +145,11 @@ fun ModulesScreen(
                 },
                 expandedContent = {
                     if (state.searchQuery.isBlank()) {
-                        val quickJump: (HyperGoSubPage) -> Unit = { targetPage ->
-                            searchExpanded = false
-                            focusManager.clearFocus()
-                            onOpenSubPage(targetPage)
-                        }
-                        HyperGoSectionTitle(stringResource(R.string.shortcuts))
-                        HyperGoCard {
-                            SHORTCUTS.forEachIndexed { index, page ->
-                                if (index > 0) HyperGoDivider()
-                                PageEntry(page = page, activeCount = state.activeCounts[page] ?: 0, onOpen = quickJump)
+                        if (state.recentOnHome.isNotEmpty()) {
+                            RecentPages(pages = state.recentOnHome) { page ->
+                                searchExpanded = false
+                                focusManager.clearFocus()
+                                onOpenSubPage(page)
                             }
                         }
                     } else {
@@ -267,8 +224,32 @@ fun ModulesScreen(
             }
         }
 
+        val pinned = state.pinnedOnHome
+        val recent = state.recentOnHome
+        if (pinned.isNotEmpty()) {
+            item(key = "pinned") {
+                PinnedItems(
+                    items = pinned,
+                    state = state,
+                    onOpenPage = onOpenSubPage,
+                    onOpenFeature = jump,
+                    onUpdateStatusBar = onUpdateStatusBar,
+                    onUpdateSystem = onUpdateSystem
+                )
+            }
+        }
+        if (recent.isNotEmpty()) {
+            item(key = "recent") {
+                RecentPages(pages = recent, onOpen = onOpenSubPage)
+            }
+        }
+
         item(key = "categories") {
-            Spacer(Modifier.height(6.dp))
+            if (pinned.isEmpty() && recent.isEmpty()) {
+                Spacer(Modifier.height(6.dp))
+            } else {
+                HyperGoSectionTitle(stringResource(R.string.all_features))
+            }
             HyperGoCard {
                 HomeCategory.entries.forEachIndexed { index, category ->
                     if (index > 0) HyperGoDivider()

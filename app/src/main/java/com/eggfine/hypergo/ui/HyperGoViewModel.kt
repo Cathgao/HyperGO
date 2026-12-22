@@ -80,6 +80,7 @@ enum class HyperGoPreset(@StringRes val titleRes: Int, @StringRes val subtitleRe
 enum class HyperGoSubPage(@StringRes val titleRes: Int) {
     // Lists of pages, see HomeCategory
     STATUS_BAR(R.string.page_status_bar),
+    HOME_GESTURES(R.string.page_home_gestures),
     AI_DEVICES(R.string.page_ai_devices),
     APPS(R.string.page_apps),
     PRIVACY(R.string.page_privacy),
@@ -87,16 +88,26 @@ enum class HyperGoSubPage(@StringRes val titleRes: Int) {
 
     // Status bar
     LAYOUT(R.string.page_layout),
-    CLOCK_FONT(R.string.page_clock_font),
-    MOBILE(R.string.page_mobile_signal),
-    WIFI(R.string.page_wifi),
-    BATTERY(R.string.battery),
-    NET_SPEED(R.string.network_speed),
+    ICON_VISIBILITY(R.string.show_icons),
+    ICON_ARRANGEMENT(R.string.page_icon_arrangement),
     TAP_GESTURES(R.string.page_tap_gestures),
+    CLOCK(R.string.clock),
+    FONT(R.string.section_variable_font),
+    MOBILE(R.string.page_mobile_signal),
+    STACKED_SIGNAL(R.string.two_row_stacked_signal),
+    NETWORK_TYPE(R.string.page_network_type),
+    WIFI(R.string.page_wifi),
+    NET_SPEED(R.string.network_speed),
+    BATTERY(R.string.battery),
+    BATTERY_INFO(R.string.live_battery_info_temperature_current_power),
 
     HYPERISLAND(R.string.page_hyperisland),
-    HOME_GESTURES(R.string.page_home_gestures),
     NOTIF_CONTROL_CENTER(R.string.notifications_and_control_center),
+
+    // Home screen and gestures
+    GESTURE_BAR(R.string.gesture_bar_full_screen_and_floating),
+    BACK_GESTURE(R.string.back_gesture_area_and_haptics),
+    RECENTS(R.string.page_recents),
 
     // AI and connected devices
     HYPER_AI(R.string.page_hyperai_taplus),
@@ -107,6 +118,7 @@ enum class HyperGoSubPage(@StringRes val titleRes: Int) {
 
     // Apps and installation
     INSTALL(R.string.page_install_restrictions),
+    PACKAGE_INSTALLER(R.string.package_installer),
     ADS(R.string.page_ads),
     APP_STORE(R.string.page_app_store),
     UPDATER(R.string.app_system_updates),
@@ -146,6 +158,9 @@ data class RiskPrompt(val setting: RiskySetting)
 /** A backup that was read but not applied yet. */
 data class ImportPrompt(val backup: BackupContent, val changedSettings: Int)
 
+/** The home page has room for this many recent pages. */
+internal const val RECENT_PAGES_ON_HOME = 4
+
 data class HyperGoUiState(
     val uiStyle: UiStyle = UiStyle.MIUIX,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
@@ -177,7 +192,10 @@ data class HyperGoUiState(
     val installedRootManager: InstalledRootManager? = null,
     val highlightedRow: HighlightedRow? = null,
     /** Pages for hardware this phone does not have. */
-    val hiddenPages: Set<HyperGoSubPage> = emptySet()
+    val hiddenPages: Set<HyperGoSubPage> = emptySet(),
+    val pinned: List<PinnedItem> = emptyList(),
+    /** Pages opened last, newest first. */
+    val recentPages: List<HyperGoSubPage> = emptyList()
 ) {
     val activeSubPage: HyperGoSubPage? get() = pageStack.lastOrNull()
 
@@ -200,6 +218,13 @@ data class HyperGoUiState(
     val activeCounts: Map<HyperGoSubPage, Int> by lazy(LazyThreadSafetyMode.NONE) {
         SettingCatalog.activeCounts(config)
     }
+
+    /** What the home page shows of [pinned] and [recentPages]. */
+    val pinnedOnHome: List<PinnedItem> get() = pinned.filter { it.page !in hiddenPages }
+
+    val recentOnHome: List<HyperGoSubPage>
+        get() = (recentPages - hiddenPages - pinned.filterIsInstance<PinnedItem.Page>().map { it.page }.toSet())
+            .take(RECENT_PAGES_ON_HOME)
 
     fun activeCount(category: HomeCategory): Int =
         (category.subPages.ifEmpty { listOf(category.page) } - hiddenPages).sumOf { activeCounts[it] ?: 0 }
@@ -225,7 +250,9 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                 )
             },
             installedRootManager = RootRestartHelper.detectInstalledRootManager(application),
-            hiddenPages = if (application.isInstalled(REAR_DISPLAY_PACKAGE)) emptySet() else setOf(HyperGoSubPage.REAR_DISPLAY)
+            hiddenPages = if (application.isInstalled(REAR_DISPLAY_PACKAGE)) emptySet() else setOf(HyperGoSubPage.REAR_DISPLAY),
+            pinned = prefs.pinnedKeys.mapNotNull(PinnedItem::fromKey),
+            recentPages = prefs.recentPageNames.mapNotNull { name -> HomeCategory.innerPages.firstOrNull { it.name == name } }
         ).let { it.copy(running = runningStore.load(it.system, it.moduleEnabled)) }
     )
 
@@ -322,11 +349,29 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
             pageStack = if (existing >= 0) stack.take(existing + 1) else stack + page,
             highlightedRow = highlight
         )
+        if (page in HomeCategory.innerPages) rememberRecentPage(page)
         if (page == HyperGoSubPage.DIAGNOSTICS_LOGS) {
             refreshDiagnostics()
         } else if (page == HyperGoSubPage.SCOPE_HOT_RELOAD) {
             refreshFramework()
         }
+    }
+
+    private fun rememberRecentPage(page: HyperGoSubPage) {
+        viewModelScope.launch {
+            // Wait until the page covers the home screen, so that nothing moves under the finger.
+            delay(PAGE_TRANSITION_MS)
+            val recent = (listOf(page) + (localState.value.recentPages - page)).take(MAX_RECENT_PAGES)
+            prefs.recentPageNames = recent.map { it.name }
+            localState.value = localState.value.copy(recentPages = recent)
+        }
+    }
+
+    fun setPinned(item: PinnedItem, isPinned: Boolean) {
+        val others = localState.value.pinned.filter { it.key != item.key }
+        val pinned = if (isPinned) others + item else others
+        prefs.pinnedKeys = pinned.map { it.key }
+        localState.value = localState.value.copy(pinned = pinned)
     }
 
     fun consumeHighlightedItem() {
@@ -1083,6 +1128,8 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
 
     private companion object {
         const val FRAMEWORK_CONNECT_GRACE_MS = 1_500L
+        const val PAGE_TRANSITION_MS = 500L
+        const val MAX_RECENT_PAGES = 10
 
         /** The system app that runs the rear display; phones without one do not have it. */
         const val REAR_DISPLAY_PACKAGE = "com.xiaomi.subscreencenter"

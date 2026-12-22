@@ -58,7 +58,7 @@
     <string name="clean_and_quiet_preset_summary">시스템 앱의 광고를 숨깁니다. 설치 시 위험 검사, 악성 앱 알림, 시스템 구성요소의 백그라운드 업데이트도 함께 꺼집니다</string>
     <string name="power_user_status_bar_preset">자세한 상태 표시줄</string>
     <string name="power_user_status_bar_preset_summary">초, 실시간 네트워크 속도, 배터리 정보를 표시합니다</string>
-    <string name="page_clock_font">시계 및 글꼴</string>
+    <string name="page_icon_arrangement">아이콘 배치</string>
     <string name="wifi_icon">Wi-Fi 아이콘</string>
     <string name="battery">배터리</string>
     <string name="network_speed">네트워크 속도</string>
@@ -370,9 +370,13 @@
     <string name="search_no_results">“%1$s” 검색 결과가 없습니다</string>
     <string name="search_no_results_summary">HyperIsland, 녹음, 공유 등 다른 검색어로 시도해 보세요</string>
     <string name="search_results_count">검색 결과(%1$s)</string>
-    <string name="open">열기</string>
+    <string name="search_results_limited">처음 %1$s개만 표시됩니다. 더 입력하면 범위를 좁힐 수 있습니다</string>
     <string name="search_placeholder">설정 검색</string>
-    <string name="shortcuts">바로가기</string>
+    <string name="recent_pages">최근 사용</string>
+    <string name="pinned_items">고정됨</string>
+    <string name="all_features">모든 기능</string>
+    <string name="pin_to_home">첫 화면에 고정</string>
+    <string name="pin_whole_page">페이지 전체</string>
     <string name="state_on">켜짐</string>
     <string name="state_off">꺼짐</string>
     <string name="hypergo_is_paused">HyperGO 일시중지됨</string>
@@ -1334,10 +1338,12 @@
     <string name="page_status_bar">상태 표시줄</string>
     <string name="page_layout">레이아웃</string>
     <string name="page_mobile_signal">모바일 신호</string>
+    <string name="page_network_type">5G / 4G 라벨</string>
     <string name="page_wifi">Wi-Fi</string>
     <string name="page_tap_gestures">탭 제스처</string>
     <string name="page_hyperisland">HyperIsland</string>
     <string name="page_home_gestures">홈 화면 및 제스처</string>
+    <string name="page_recents">최근 앱 및 앱 볼트</string>
     <string name="page_ai_devices">AI 및 기기 연결</string>
     <string name="page_apps">앱 및 설치</string>
     <string name="page_privacy">개인정보 보호 및 보안</string>

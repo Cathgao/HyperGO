@@ -60,10 +60,10 @@ object SettingCatalog {
         // Two values that belong to these pages have no row of their own.
         val defaults = SettingEntry.DEFAULTS.statusBar
         return when (page) {
-            HyperGoSubPage.MOBILE -> reset.copy(
+            HyperGoSubPage.STACKED_SIGNAL -> reset.copy(
                 statusBar = reset.statusBar.copy(stackedSignalCondensedFont = defaults.stackedSignalCondensedFont)
             )
-            HyperGoSubPage.LAYOUT -> reset.copy(
+            HyperGoSubPage.ICON_ARRANGEMENT -> reset.copy(
                 statusBar = reset.statusBar.copy(leftContainerBlockSlots = defaults.leftContainerBlockSlots)
             )
             else -> reset
@@ -186,6 +186,9 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
             R.string.adaptive_light_dark_sampling, { regionSamplingMode }, { copy(regionSamplingMode = it) },
             R.string.default_value, R.string.force_on, R.string.force_off
         )
+    }
+
+    statusBar(HyperGoSubPage.ICON_ARRANGEMENT) {
         switch(R.string.enable_custom_icon_order, { iconCustomOrderEnabled }, { copy(iconCustomOrderEnabled = it) })
         within(R.string.enable_custom_icon_order, { iconCustomOrderEnabled }) {
             switch(R.string.move_invisible_icons_forward_automatically, { iconAutoMoveInvisible }, { copy(iconAutoMoveInvisible = it) })
@@ -209,6 +212,9 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
                 getString(R.string.custom)
             }
         }
+    }
+
+    statusBar(HyperGoSubPage.ICON_VISIBILITY) {
         for (icon in StatusBarCatalog.allIconSlots) {
             entry(
                 icon.labelRes,
@@ -225,7 +231,7 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
         }
     }
 
-    statusBar(HyperGoSubPage.CLOCK_FONT) {
+    statusBar(HyperGoSubPage.CLOCK) {
         switch(R.string.custom_status_bar_clock, { clockEnabled }, { copy(clockEnabled = it) })
         within(R.string.custom_status_bar_clock, { clockEnabled }) {
             switch(R.string.advanced_mode, { clockGeekMode }, { copy(clockGeekMode = it) })
@@ -254,6 +260,9 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
             )
             entry(R.string.line_spacing, { clockLineSpacing }, { copy(clockLineSpacing = it) }) { times(it) }
         }
+    }
+
+    statusBar(HyperGoSubPage.FONT) {
         switch(R.string.enable_variable_font, { fontEnabled }, { copy(fontEnabled = it) })
         within(R.string.enable_variable_font, { fontEnabled }) {
             choice(
@@ -274,6 +283,21 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
     }
 
     statusBar(HyperGoSubPage.MOBILE) {
+        switch(R.string.show_only_data_sim, { mobileOnlyDataSim }, { copy(mobileOnlyDataSim = it) })
+        switch(R.string.hide_sim_1, { mobileHideSim1 }, { copy(mobileHideSim1 = it) })
+        switch(R.string.hide_sim_2, { mobileHideSim2 }, { copy(mobileHideSim2 = it) })
+        switch(R.string.hide_no_sim_icon, { mobileHideNoSim }, { copy(mobileHideNoSim = it) })
+        switch(R.string.hide_data_activity_arrows, { mobileHideActivity }, { copy(mobileHideActivity = it) })
+        switch(R.string.hide_roaming_icon, { mobileHideRoam }, { copy(mobileHideRoam = it) })
+        switch(R.string.hide_small_roaming_badge, { mobileHideSmallRoam }, { copy(mobileHideSmallRoam = it) })
+        switch(R.string.block_all_roaming_indicators, { mobileDisableGlobalRoam }, { copy(mobileDisableGlobalRoam = it) })
+        switch(R.string.hide_volte, { mobileHideVolte }, { copy(mobileHideVolte = it) })
+        switch(R.string.hide_volte_no_service_icon, { mobileHideVolteNoService }, { copy(mobileHideVolteNoService = it) })
+        switch(R.string.hide_vowifi, { mobileHideVowifi }, { copy(mobileHideVowifi = it) })
+        switch(R.string.hide_hd_call_icon, { mobileHideHd }, { copy(mobileHideHd = it) })
+    }
+
+    statusBar(HyperGoSubPage.STACKED_SIGNAL) {
         switch(R.string.enable_stacked_signal_icon, { stackedSignalEnabled }, { copy(stackedSignalEnabled = it) })
         within(R.string.enable_stacked_signal_icon, { stackedSignalEnabled }) {
             entry(R.string.icon_style, { stackedSignalStyle }, { copy(stackedSignalStyle = it) }) {
@@ -290,28 +314,14 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
             }
             switch(R.string.hide_type_when_disconnected, { stackedSignalHideDisconnected }, { copy(stackedSignalHideDisconnected = it) })
         }
-        switch(R.string.custom_network_type_text, { mobileCustomTypeEnabled }, { copy(mobileCustomTypeEnabled = it) })
-        within(R.string.custom_network_type_text, { mobileCustomTypeEnabled }) {
-            entry(R.string.edit_15_item_mapping, { mobileCustomTypeNames }, { copy(mobileCustomTypeNames = it) }) {
-                getString(R.string.custom)
-            }
-        }
+    }
+
+    statusBar(HyperGoSubPage.NETWORK_TYPE) {
         choice(
             R.string.standalone_network_type_icon, { mobileStandaloneType }, { copy(mobileStandaloneType = it) },
             R.string.default_value, R.string.force_always_on, R.string.force_always_off
         )
         switch(R.string.move_network_type_right_signal, { mobileSwapTypeSignal }, { copy(mobileSwapTypeSignal = it) })
-        entry(R.string.type_font, { mobileTypeFontMode }, { copy(mobileTypeFontMode = it) }) {
-            getString(MobileTypeFontStyle.fromCode(it).labelRes)
-        }
-        entry(R.string.type_font_weight, { mobileTypeFontWeight }, { copy(mobileTypeFontWeight = it) }) { weightOrDefault(it) }
-        entry(R.string.font_width, { mobileTypeWidthScale }, { copy(mobileTypeWidthScale = it) }) { times(it) }
-        entry(R.string.type_font_size, { mobileTypeSizeSp }, { copy(mobileTypeSizeSp = it) }) { spOrDefault(it, 6f) }
-        entry(R.string.vertical_offset, { mobileTypeOffsetYDp }, { copy(mobileTypeOffsetYDp = it) }) { halfDp(it) }
-        switch(R.string.show_only_data_sim, { mobileOnlyDataSim }, { copy(mobileOnlyDataSim = it) })
-        switch(R.string.hide_sim_1, { mobileHideSim1 }, { copy(mobileHideSim1 = it) })
-        switch(R.string.hide_sim_2, { mobileHideSim2 }, { copy(mobileHideSim2 = it) })
-        switch(R.string.hide_no_sim_icon, { mobileHideNoSim }, { copy(mobileHideNoSim = it) })
         switch(R.string.hide_network_type_5g_4g, { mobileHideType }, { copy(mobileHideType = it) })
         // One switch, stored once for each of the two signal icons.
         switch(
@@ -319,14 +329,19 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
             { mobileHideTypeOnWifi || stackedSignalHideOnWifi },
             { copy(mobileHideTypeOnWifi = it, stackedSignalHideOnWifi = it) }
         )
-        switch(R.string.hide_data_activity_arrows, { mobileHideActivity }, { copy(mobileHideActivity = it) })
-        switch(R.string.hide_roaming_icon, { mobileHideRoam }, { copy(mobileHideRoam = it) })
-        switch(R.string.hide_small_roaming_badge, { mobileHideSmallRoam }, { copy(mobileHideSmallRoam = it) })
-        switch(R.string.block_all_roaming_indicators, { mobileDisableGlobalRoam }, { copy(mobileDisableGlobalRoam = it) })
-        switch(R.string.hide_volte, { mobileHideVolte }, { copy(mobileHideVolte = it) })
-        switch(R.string.hide_volte_no_service_icon, { mobileHideVolteNoService }, { copy(mobileHideVolteNoService = it) })
-        switch(R.string.hide_vowifi, { mobileHideVowifi }, { copy(mobileHideVowifi = it) })
-        switch(R.string.hide_hd_call_icon, { mobileHideHd }, { copy(mobileHideHd = it) })
+        switch(R.string.custom_network_type_text, { mobileCustomTypeEnabled }, { copy(mobileCustomTypeEnabled = it) })
+        within(R.string.custom_network_type_text, { mobileCustomTypeEnabled }) {
+            entry(R.string.edit_15_item_mapping, { mobileCustomTypeNames }, { copy(mobileCustomTypeNames = it) }) {
+                getString(R.string.custom)
+            }
+        }
+        entry(R.string.type_font, { mobileTypeFontMode }, { copy(mobileTypeFontMode = it) }) {
+            getString(MobileTypeFontStyle.fromCode(it).labelRes)
+        }
+        entry(R.string.type_font_weight, { mobileTypeFontWeight }, { copy(mobileTypeFontWeight = it) }) { weightOrDefault(it) }
+        entry(R.string.font_width, { mobileTypeWidthScale }, { copy(mobileTypeWidthScale = it) }) { times(it) }
+        entry(R.string.type_font_size, { mobileTypeSizeSp }, { copy(mobileTypeSizeSp = it) }) { spOrDefault(it, 6f) }
+        entry(R.string.vertical_offset, { mobileTypeOffsetYDp }, { copy(mobileTypeOffsetYDp = it) }) { halfDp(it) }
     }
 
     statusBar(HyperGoSubPage.WIFI) {
@@ -374,6 +389,9 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
         entry(R.string.percent_sign_vertical_offset, { batteryMarkOffsetYDp }, { copy(batteryMarkOffsetYDp = it) }) { halfDp(it) }
         entry(R.string.left_padding, { batteryPaddingStartDp }, { copy(batteryPaddingStartDp = it) }) { dpOrDefault(it) }
         entry(R.string.right_padding, { batteryPaddingEndDp }, { copy(batteryPaddingEndDp = it) }) { dpOrDefault(it) }
+    }
+
+    statusBar(HyperGoSubPage.BATTERY_INFO) {
         switch(R.string.show_live_battery_info_in_status, { batteryDetailEnabled }, { copy(batteryDetailEnabled = it) })
         within(R.string.show_live_battery_info_in_status, { batteryDetailEnabled }) {
             switch(R.string.temperature_c, { batteryDetailShowTemp }, { copy(batteryDetailShowTemp = it) })
@@ -451,7 +469,7 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
         switch(R.string.enhance_hyperisland_switching_and_gestures, { enhanceIslandGestures }, { copy(enhanceIslandGestures = it) })
     }
 
-    system(HyperGoSubPage.HOME_GESTURES, RestartScope.LAUNCHER, { gestureNav }, { copy(gestureNav = it) }) {
+    system(HyperGoSubPage.GESTURE_BAR, RestartScope.LAUNCHER, { gestureNav }, { copy(gestureNav = it) }) {
         switch(R.string.hide_bottom_gesture_bar, { hideGestureBar }, { copy(hideGestureBar = it) })
         switch(R.string.hide_floating_window_gesture_bar, { hideFreeformGestureBar }, { copy(hideFreeformGestureBar = it) })
         entry(R.string.custom_navigation_bar_height, { customNavBarHeightDp }, { copy(customNavBarHeightDp = it) }) {
@@ -470,6 +488,9 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
                 text(R.string.gesture_bar_color_on_light_backgrounds, { gestureBarDarkColorHex }, { copy(gestureBarDarkColorHex = it) })
             }
         }
+    }
+
+    system(HyperGoSubPage.BACK_GESTURE, RestartScope.LAUNCHER, { gestureNav }, { copy(gestureNav = it) }) {
         switch(R.string.disable_edge_back_in_landscape_full, { disableEdgeBackInLandscape }, { copy(disableEdgeBackInLandscape = it) })
         switch(R.string.fix_predictive_back_triggering_too_early, { fixPredictiveBackTravel }, { copy(fixPredictiveBackTravel = it) })
         choice(
@@ -484,6 +505,9 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
                 if (pct == 0) getString(R.string.value_none_0_percent) else getString(R.string.value_top_percent, pct.toString())
             }
         }
+    }
+
+    system(HyperGoSubPage.RECENTS, RestartScope.LAUNCHER, { gestureNav }, { copy(gestureNav = it) }) {
         switch(
             R.string.remove_privacy_mask_on_recents_cards,
             { disableTaskSnapshotMask }, { copy(disableTaskSnapshotMask = it) }, scope = RestartScope.PHONE
@@ -493,7 +517,7 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
         switch(R.string.enable_zero_dex_launcher_native_hook, { enableZeroDexNativeHomePatch }, { copy(enableZeroDexNativeHomePatch = it) })
     }
 
-    system(HyperGoSubPage.HOME_GESTURES, RestartScope.APP_VAULT, { subScreen }, { copy(subScreen = it) }) {
+    system(HyperGoSubPage.RECENTS, RestartScope.APP_VAULT, { subScreen }, { copy(subScreen = it) }) {
         switch(R.string.remove_app_vault_widget_limit, { paUnlockUnlimitedWidgets }, { copy(paUnlockUnlimitedWidgets = it) })
     }
 
@@ -597,7 +621,7 @@ private fun MutableList<SettingEntry>.appEntries() {
         switch(R.string.disable_forced_app_link_domain_verification, { disableDomainVerification }, { copy(disableDomainVerification = it) })
     }
 
-    system(HyperGoSubPage.INSTALL, RestartScope.PACKAGE_INSTALLER, { packageInstaller }, { copy(packageInstaller = it) }) {
+    system(HyperGoSubPage.PACKAGE_INSTALLER, RestartScope.PACKAGE_INSTALLER, { packageInstaller }, { copy(packageInstaller = it) }) {
         switch(R.string.show_full_app_info_on_install, { showExtendedApkInfo }, { copy(showExtendedApkInfo = it) })
         switch(R.string.turn_off_pure_mode_and_risk, { disableRiskAndSafeMode }, { copy(disableRiskAndSafeMode = it) })
         switch(R.string.remove_frequent_install_limit, { disableInstallCountLimit }, { copy(disableInstallCountLimit = it) })

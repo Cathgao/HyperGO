@@ -101,9 +101,18 @@ fun InstallRestrictionsPage(
             }
             Spacer(Modifier.height(6.dp))
         }
+    }
+}
 
+@Composable
+fun PackageInstallerPage(
+    config: SystemModulesConfig,
+    contentPadding: PaddingValues,
+    modifier: Modifier = Modifier,
+    onUpdate: UpdateSystem
+) {
+    HyperGoPageList(contentPadding, modifier) {
         item {
-            HyperGoSectionTitle(stringResource(R.string.package_installer))
             HyperGoCard {
                 HyperGoSwitchItem(
                     title = stringResource(R.string.show_full_app_info_on_install),

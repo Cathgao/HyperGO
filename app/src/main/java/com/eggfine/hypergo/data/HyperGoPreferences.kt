@@ -115,6 +115,23 @@ class HyperGoPreferences(context: Context) {
         localPrefs.edit().putBoolean(KEY_RISK_ACCEPTED_PREFIX + key, true).apply()
     }
 
+    /** Keys of what is pinned to the home page, in order. Like the recent pages, not part of a backup. */
+    var pinnedKeys: List<String>
+        get() = readList(KEY_PINNED)
+        set(value) = writeList(KEY_PINNED, value)
+
+    /** Names of the pages opened last, newest first. */
+    var recentPageNames: List<String>
+        get() = readList(KEY_RECENT_PAGES)
+        set(value) = writeList(KEY_RECENT_PAGES, value)
+
+    private fun readList(key: String): List<String> =
+        localPrefs.getString(key, null).orEmpty().split('\n').filter { it.isNotEmpty() }
+
+    private fun writeList(key: String, value: List<String>) {
+        localPrefs.edit().putString(key, value.joinToString("\n")).apply()
+    }
+
     fun readAllLocalPrefsSnapshot(): Map<String, Any?> {
         return localPrefs.all.toSortedMap()
     }
@@ -175,6 +192,8 @@ class HyperGoPreferences(context: Context) {
         private const val KEY_PREDICTIVE_BACK_ENABLED = "predictive_back_enabled"
         private const val KEY_NEEDS_REMOTE_SYNC = "_hypergo_needs_remote_sync"
         private const val KEY_RISK_ACCEPTED_PREFIX = "_hypergo_risk_accepted_"
+        private const val KEY_PINNED = "_hypergo_pinned"
+        private const val KEY_RECENT_PAGES = "_hypergo_recent_pages"
         private const val KEY_REMOTE_SYNC_MARKER = "_hypergo_remote_synced_v1"
     }
 }

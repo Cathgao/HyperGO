@@ -58,7 +58,7 @@
     <string name="clean_and_quiet_preset_summary">Blendet Werbung in System-Apps aus. Schaltet auch Risikoprüfungen bei der Installation, Warnungen vor schädlichen Apps und stille Updates von Systemkomponenten aus</string>
     <string name="power_user_status_bar_preset">Detaillierte Statusleiste</string>
     <string name="power_user_status_bar_preset_summary">Zeigt Sekunden, aktuelle Datenrate und Akkuinfos an</string>
-    <string name="page_clock_font">Uhr und Schrift</string>
+    <string name="page_icon_arrangement">Symbolanordnung</string>
     <string name="wifi_icon">Wi-Fi-Symbol</string>
     <string name="battery">Akku</string>
     <string name="network_speed">Datenrate</string>
@@ -370,9 +370,13 @@
     <string name="search_no_results">Keine Ergebnisse für „%1$s“</string>
     <string name="search_no_results_summary">Einen anderen Suchbegriff versuchen, z. B. HyperIsland, Aufzeichnung oder Teilen</string>
     <string name="search_results_count">Suchergebnisse (%1$s)</string>
-    <string name="open">Öffnen</string>
+    <string name="search_results_limited">Nur die ersten %1$s werden angezeigt. Weitere Zeichen grenzen die Suche ein</string>
     <string name="search_placeholder">Einstellungen durchsuchen</string>
-    <string name="shortcuts">Schnellzugriff</string>
+    <string name="recent_pages">Zuletzt verwendet</string>
+    <string name="pinned_items">Angeheftet</string>
+    <string name="all_features">Alle Funktionen</string>
+    <string name="pin_to_home">An die Startseite anheften</string>
+    <string name="pin_whole_page">Die ganze Seite</string>
     <string name="state_on">An</string>
     <string name="state_off">Aus</string>
     <string name="hypergo_is_paused">HyperGO ist pausiert</string>
@@ -561,7 +565,7 @@
     <string name="enable_custom_icon_order">Symbolreihenfolge anpassen</string>
     <string name="move_invisible_icons_forward_automatically">Inaktive Symbole nach vorn verschieben</string>
     <string name="collapse_order_list">Liste einklappen</string>
-    <string name="adjust_icon_order">Symbolreihenfolge anpassen</string>
+    <string name="adjust_icon_order">Reihenfolge bearbeiten</string>
     <string name="drag_handle_or_long_press_item">Zum Sortieren am Ziehpunkt ziehen oder Eintrag gedrückt halten</string>
     <string name="restore_default_order">Standardreihenfolge wiederherstellen</string>
     <string name="bluetooth_battery">Bluetooth-Akku</string>
@@ -1334,10 +1338,12 @@
     <string name="page_status_bar">Statusleiste</string>
     <string name="page_layout">Layout</string>
     <string name="page_mobile_signal">Mobilfunksignal</string>
+    <string name="page_network_type">Netztyp (5G / 4G)</string>
     <string name="page_wifi">Wi-Fi</string>
     <string name="page_tap_gestures">Tippgesten</string>
     <string name="page_hyperisland">HyperIsland</string>
     <string name="page_home_gestures">Startbildschirm und Gesten</string>
+    <string name="page_recents">Letzte Apps und App Vault</string>
     <string name="page_ai_devices">KI und verbundene Geräte</string>
     <string name="page_apps">Apps und Installation</string>
     <string name="page_privacy">Datenschutz und Sicherheit</string>

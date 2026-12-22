@@ -39,12 +39,11 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 @Composable
-fun ClockAndFontPage(
+fun ClockPage(
     config: StatusBarConfig,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
-    onUpdate: ((StatusBarConfig) -> StatusBarConfig) -> Unit,
-    onImportFile: (String, Array<String>) -> Unit
+    onUpdate: ((StatusBarConfig) -> StatusBarConfig) -> Unit
 ) {
     HyperGoPageList(
         contentPadding = contentPadding,
@@ -52,7 +51,6 @@ fun ClockAndFontPage(
         pinned = { HyperGoStatusBarLivePreview(config = config) }
     ) {
         item {
-            HyperGoSectionTitle(stringResource(R.string.clock))
             HyperGoCard {
                 HyperGoSwitchItem(
                     title = stringResource(R.string.custom_status_bar_clock),
@@ -231,9 +229,23 @@ fun ClockAndFontPage(
                 Spacer(Modifier.height(6.dp))
             }
         }
+    }
+}
 
+@Composable
+fun StatusBarFontPage(
+    config: StatusBarConfig,
+    contentPadding: PaddingValues,
+    modifier: Modifier = Modifier,
+    onUpdate: ((StatusBarConfig) -> StatusBarConfig) -> Unit,
+    onImportFile: (String, Array<String>) -> Unit
+) {
+    HyperGoPageList(
+        contentPadding = contentPadding,
+        modifier = modifier,
+        pinned = { HyperGoStatusBarLivePreview(config = config) }
+    ) {
         item {
-            HyperGoSectionTitle(stringResource(R.string.section_variable_font))
             HyperGoCard {
                 HyperGoSwitchItem(
                     title = stringResource(R.string.enable_variable_font),
@@ -299,11 +311,107 @@ fun MobileSignalPage(
     config: StatusBarConfig,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
+    onUpdate: ((StatusBarConfig) -> StatusBarConfig) -> Unit
+) {
+    HyperGoPageList(
+        contentPadding = contentPadding,
+        modifier = modifier,
+        pinned = { HyperGoStatusBarLivePreview(config = config) }
+    ) {
+        item {
+            HyperGoSectionTitle(stringResource(R.string.sim_card_visibility))
+            HyperGoCard {
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.show_only_data_sim),
+                    checked = config.mobileOnlyDataSim,
+                    onCheckedChange = { v -> onUpdate { it.copy(mobileOnlyDataSim = v) } }
+                )
+                HyperGoDivider()
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.hide_sim_1),
+                    checked = config.mobileHideSim1,
+                    onCheckedChange = { v -> onUpdate { it.copy(mobileHideSim1 = v) } }
+                )
+                HyperGoDivider()
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.hide_sim_2),
+                    checked = config.mobileHideSim2,
+                    onCheckedChange = { v -> onUpdate { it.copy(mobileHideSim2 = v) } }
+                )
+                HyperGoDivider()
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.hide_no_sim_icon),
+                    checked = config.mobileHideNoSim,
+                    onCheckedChange = { v -> onUpdate { it.copy(mobileHideNoSim = v) } }
+                )
+            }
+            Spacer(Modifier.height(6.dp))
+        }
+
+        item {
+            HyperGoSectionTitle(stringResource(R.string.hide_extra_icons))
+            HyperGoCard {
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.hide_data_activity_arrows),
+                    checked = config.mobileHideActivity,
+                    onCheckedChange = { v -> onUpdate { it.copy(mobileHideActivity = v) } }
+                )
+                HyperGoDivider()
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.hide_roaming_icon),
+                    checked = config.mobileHideRoam,
+                    onCheckedChange = { v -> onUpdate { it.copy(mobileHideRoam = v) } }
+                )
+                HyperGoDivider()
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.hide_small_roaming_badge),
+                    checked = config.mobileHideSmallRoam,
+                    onCheckedChange = { v -> onUpdate { it.copy(mobileHideSmallRoam = v) } }
+                )
+                HyperGoDivider()
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.block_all_roaming_indicators),
+                    checked = config.mobileDisableGlobalRoam,
+                    onCheckedChange = { v -> onUpdate { it.copy(mobileDisableGlobalRoam = v) } }
+                )
+                HyperGoDivider()
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.hide_volte),
+                    checked = config.mobileHideVolte,
+                    onCheckedChange = { v -> onUpdate { it.copy(mobileHideVolte = v) } }
+                )
+                HyperGoDivider()
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.hide_volte_no_service_icon),
+                    checked = config.mobileHideVolteNoService,
+                    onCheckedChange = { v -> onUpdate { it.copy(mobileHideVolteNoService = v) } }
+                )
+                HyperGoDivider()
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.hide_vowifi),
+                    checked = config.mobileHideVowifi,
+                    onCheckedChange = { v -> onUpdate { it.copy(mobileHideVowifi = v) } }
+                )
+                HyperGoDivider()
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.hide_hd_call_icon),
+                    checked = config.mobileHideHd,
+                    onCheckedChange = { v -> onUpdate { it.copy(mobileHideHd = v) } }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun StackedSignalPage(
+    config: StatusBarConfig,
+    contentPadding: PaddingValues,
+    modifier: Modifier = Modifier,
     onUpdate: ((StatusBarConfig) -> StatusBarConfig) -> Unit,
     onImportFile: (String, Array<String>) -> Unit
 ) {
     val signalStyleOptions = rememberSignalStyleOptions(config)
-    var expandTypeMap by remember { mutableStateOf(false) }
 
     HyperGoPageList(
         contentPadding = contentPadding,
@@ -311,7 +419,6 @@ fun MobileSignalPage(
         pinned = { HyperGoStatusBarLivePreview(config = config) }
     ) {
         item {
-            HyperGoSectionTitle(stringResource(R.string.two_row_stacked_signal))
             HyperGoCard {
                 HyperGoSwitchItem(
                     title = stringResource(R.string.enable_stacked_signal_icon),
@@ -449,6 +556,56 @@ fun MobileSignalPage(
                 Spacer(Modifier.height(6.dp))
             }
         }
+    }
+}
+
+@Composable
+fun NetworkTypePage(
+    config: StatusBarConfig,
+    contentPadding: PaddingValues,
+    modifier: Modifier = Modifier,
+    onUpdate: ((StatusBarConfig) -> StatusBarConfig) -> Unit,
+    onImportFile: (String, Array<String>) -> Unit
+) {
+    var expandTypeMap by remember { mutableStateOf(false) }
+
+    HyperGoPageList(
+        contentPadding = contentPadding,
+        modifier = modifier,
+        pinned = { HyperGoStatusBarLivePreview(config = config) }
+    ) {
+        item {
+            HyperGoSectionTitle(stringResource(R.string.display_and_behavior))
+            HyperGoCard {
+                HyperGoDropdownItem(
+                    title = stringResource(R.string.standalone_network_type_icon),
+                    options = listOf(stringResource(R.string.default_value), stringResource(R.string.force_always_on), stringResource(R.string.force_always_off)),
+                    selectedIndex = config.mobileStandaloneType,
+                    onSelectedIndexChange = { idx -> onUpdate { it.copy(mobileStandaloneType = idx) } }
+                )
+                HyperGoDivider()
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.move_network_type_right_signal),
+                    checked = config.mobileSwapTypeSignal,
+                    onCheckedChange = { v -> onUpdate { it.copy(mobileSwapTypeSignal = v) } }
+                )
+                HyperGoDivider()
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.hide_network_type_5g_4g),
+                    checked = config.mobileHideType,
+                    onCheckedChange = { v -> onUpdate { it.copy(mobileHideType = v) } }
+                )
+                HyperGoDivider()
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.hide_network_type_on_wifi),
+                    checked = config.mobileHideTypeOnWifi || config.stackedSignalHideOnWifi,
+                    onCheckedChange = { v ->
+                        onUpdate { it.copy(mobileHideTypeOnWifi = v, stackedSignalHideOnWifi = v) }
+                    }
+                )
+            }
+            Spacer(Modifier.height(6.dp))
+        }
 
         item {
             HyperGoSectionTitle(stringResource(R.string.section_network_type_text))
@@ -517,19 +674,6 @@ fun MobileSignalPage(
         item {
             HyperGoSectionTitle(stringResource(R.string.network_type_appearance_and_layout))
             HyperGoCard {
-                HyperGoDropdownItem(
-                    title = stringResource(R.string.standalone_network_type_icon),
-                    options = listOf(stringResource(R.string.default_value), stringResource(R.string.force_always_on), stringResource(R.string.force_always_off)),
-                    selectedIndex = config.mobileStandaloneType,
-                    onSelectedIndexChange = { idx -> onUpdate { it.copy(mobileStandaloneType = idx) } }
-                )
-                HyperGoDivider()
-                HyperGoSwitchItem(
-                    title = stringResource(R.string.move_network_type_right_signal),
-                    checked = config.mobileSwapTypeSignal,
-                    onCheckedChange = { v -> onUpdate { it.copy(mobileSwapTypeSignal = v) } }
-                )
-                HyperGoDivider()
                 HyperGoDropdownItem(
                     title = stringResource(R.string.type_font),
                     options = MobileTypeFontStyle.entries.map { stringResource(it.labelRes) },
@@ -607,103 +751,6 @@ fun MobileSignalPage(
                 )
             }
             Spacer(Modifier.height(6.dp))
-        }
-
-        item {
-            HyperGoSectionTitle(stringResource(R.string.sim_card_visibility))
-            HyperGoCard {
-                HyperGoSwitchItem(
-                    title = stringResource(R.string.show_only_data_sim),
-                    checked = config.mobileOnlyDataSim,
-                    onCheckedChange = { v -> onUpdate { it.copy(mobileOnlyDataSim = v) } }
-                )
-                HyperGoDivider()
-                HyperGoSwitchItem(
-                    title = stringResource(R.string.hide_sim_1),
-                    checked = config.mobileHideSim1,
-                    onCheckedChange = { v -> onUpdate { it.copy(mobileHideSim1 = v) } }
-                )
-                HyperGoDivider()
-                HyperGoSwitchItem(
-                    title = stringResource(R.string.hide_sim_2),
-                    checked = config.mobileHideSim2,
-                    onCheckedChange = { v -> onUpdate { it.copy(mobileHideSim2 = v) } }
-                )
-                HyperGoDivider()
-                HyperGoSwitchItem(
-                    title = stringResource(R.string.hide_no_sim_icon),
-                    checked = config.mobileHideNoSim,
-                    onCheckedChange = { v -> onUpdate { it.copy(mobileHideNoSim = v) } }
-                )
-            }
-            Spacer(Modifier.height(6.dp))
-        }
-
-        item {
-            HyperGoSectionTitle(stringResource(R.string.hide_extra_icons))
-            HyperGoCard {
-                HyperGoSwitchItem(
-                    title = stringResource(R.string.hide_network_type_5g_4g),
-                    checked = config.mobileHideType,
-                    onCheckedChange = { v -> onUpdate { it.copy(mobileHideType = v) } }
-                )
-                HyperGoDivider()
-                HyperGoSwitchItem(
-                    title = stringResource(R.string.hide_network_type_on_wifi),
-                    checked = config.mobileHideTypeOnWifi || config.stackedSignalHideOnWifi,
-                    onCheckedChange = { v ->
-                        onUpdate { it.copy(mobileHideTypeOnWifi = v, stackedSignalHideOnWifi = v) }
-                    }
-                )
-                HyperGoDivider()
-                HyperGoSwitchItem(
-                    title = stringResource(R.string.hide_data_activity_arrows),
-                    checked = config.mobileHideActivity,
-                    onCheckedChange = { v -> onUpdate { it.copy(mobileHideActivity = v) } }
-                )
-                HyperGoDivider()
-                HyperGoSwitchItem(
-                    title = stringResource(R.string.hide_roaming_icon),
-                    checked = config.mobileHideRoam,
-                    onCheckedChange = { v -> onUpdate { it.copy(mobileHideRoam = v) } }
-                )
-                HyperGoDivider()
-                HyperGoSwitchItem(
-                    title = stringResource(R.string.hide_small_roaming_badge),
-                    checked = config.mobileHideSmallRoam,
-                    onCheckedChange = { v -> onUpdate { it.copy(mobileHideSmallRoam = v) } }
-                )
-                HyperGoDivider()
-                HyperGoSwitchItem(
-                    title = stringResource(R.string.block_all_roaming_indicators),
-                    checked = config.mobileDisableGlobalRoam,
-                    onCheckedChange = { v -> onUpdate { it.copy(mobileDisableGlobalRoam = v) } }
-                )
-                HyperGoDivider()
-                HyperGoSwitchItem(
-                    title = stringResource(R.string.hide_volte),
-                    checked = config.mobileHideVolte,
-                    onCheckedChange = { v -> onUpdate { it.copy(mobileHideVolte = v) } }
-                )
-                HyperGoDivider()
-                HyperGoSwitchItem(
-                    title = stringResource(R.string.hide_volte_no_service_icon),
-                    checked = config.mobileHideVolteNoService,
-                    onCheckedChange = { v -> onUpdate { it.copy(mobileHideVolteNoService = v) } }
-                )
-                HyperGoDivider()
-                HyperGoSwitchItem(
-                    title = stringResource(R.string.hide_vowifi),
-                    checked = config.mobileHideVowifi,
-                    onCheckedChange = { v -> onUpdate { it.copy(mobileHideVowifi = v) } }
-                )
-                HyperGoDivider()
-                HyperGoSwitchItem(
-                    title = stringResource(R.string.hide_hd_call_icon),
-                    checked = config.mobileHideHd,
-                    onCheckedChange = { v -> onUpdate { it.copy(mobileHideHd = v) } }
-                )
-            }
         }
     }
 }
@@ -986,9 +1033,22 @@ fun BatteryPage(
             }
             Spacer(Modifier.height(6.dp))
         }
+    }
+}
 
+@Composable
+fun BatteryInfoPage(
+    config: StatusBarConfig,
+    contentPadding: PaddingValues,
+    modifier: Modifier = Modifier,
+    onUpdate: ((StatusBarConfig) -> StatusBarConfig) -> Unit
+) {
+    HyperGoPageList(
+        contentPadding = contentPadding,
+        modifier = modifier,
+        pinned = { HyperGoStatusBarLivePreview(config = config) }
+    ) {
         item {
-            HyperGoSectionTitle(stringResource(R.string.live_battery_info_temperature_current_power))
             HyperGoCard {
                 HyperGoSwitchItem(
                     title = stringResource(R.string.show_live_battery_info_in_status),

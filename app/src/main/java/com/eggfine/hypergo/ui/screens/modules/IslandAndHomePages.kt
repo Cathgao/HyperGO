@@ -139,7 +139,7 @@ fun HyperIslandPage(
 }
 
 @Composable
-fun HomeAndGesturesPage(
+fun GestureBarPage(
     config: SystemModulesConfig,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
@@ -147,7 +147,6 @@ fun HomeAndGesturesPage(
 ) {
     HyperGoPageList(contentPadding, modifier) {
         item {
-            HyperGoSectionTitle(stringResource(R.string.gesture_bar_full_screen_and_floating))
             HyperGoCard {
                 HyperGoSwitchItem(
                     title = stringResource(R.string.hide_bottom_gesture_bar),
@@ -285,9 +284,18 @@ fun HomeAndGesturesPage(
             }
             Spacer(Modifier.height(6.dp))
         }
+    }
+}
 
+@Composable
+fun BackGesturePage(
+    config: SystemModulesConfig,
+    contentPadding: PaddingValues,
+    modifier: Modifier = Modifier,
+    onUpdate: UpdateSystem
+) {
+    HyperGoPageList(contentPadding, modifier) {
         item {
-            HyperGoSectionTitle(stringResource(R.string.back_gesture_area_and_haptics))
             HyperGoCard {
                 HyperGoSwitchItem(
                     title = stringResource(R.string.disable_edge_back_in_landscape_full),
@@ -366,7 +374,17 @@ fun HomeAndGesturesPage(
             }
             Spacer(Modifier.height(6.dp))
         }
+    }
+}
 
+@Composable
+fun RecentsAndAppVaultPage(
+    config: SystemModulesConfig,
+    contentPadding: PaddingValues,
+    modifier: Modifier = Modifier,
+    onUpdate: UpdateSystem
+) {
+    HyperGoPageList(contentPadding, modifier) {
         item {
             HyperGoSectionTitle(stringResource(R.string.recents_and_zero_dex_launcher_engine))
             HyperGoCard {
