@@ -26,8 +26,13 @@ enum class RestartScope(
         packages = listOf("com.miui.home"),
         persistentPackages = listOf("com.android.systemui")
     ),
+    APP_VAULT(
+        labelRes = R.string.app_vault,
+        packages = listOf("com.miui.personalassistant")
+    ),
+    /** App Vault provides the widget store of the rear display. */
     REAR_DISPLAY(
-        labelRes = R.string.rear_display_and_app_vault,
+        labelRes = R.string.page_rear_display,
         packages = listOf("com.miui.personalassistant", "com.xiaomi.subscreencenter")
     ),
     HYPER_AI(

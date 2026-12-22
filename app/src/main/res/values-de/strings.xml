@@ -58,43 +58,21 @@
     <string name="clean_and_quiet_preset_summary">Entfernt Werbung aus App Store, Installer, Nachrichten und Sicherheits-App und überspringt Risiko-Countdowns</string>
     <string name="power_user_status_bar_preset">Power-User-Statusleiste</string>
     <string name="power_user_status_bar_preset_summary">Uhr mit Sekunden, Live-Datenrate und Details zur Akkuleistung</string>
-    <string name="row_size_and_position">Größe und Position der Leiste</string>
     <string name="page_clock_font">Uhr und Schrift</string>
-    <string name="mobile_network_and_5g">Mobilfunk und 5G</string>
-    <string name="stacked_signal_icon">Gestapeltes Signalsymbol</string>
     <string name="wifi_icon">WLAN-Symbol</string>
     <string name="battery">Akku</string>
     <string name="network_speed">Datenrate</string>
-    <string name="icon_visibility_and_order">Symbole anzeigen und ordnen</string>
-    <string name="left_side_and_combined_icons">Linke und kombinierte Symbole</string>
-    <string name="always_on_hyperisland_and_gestures">Dauerhaftes HyperIsland und Gesten</string>
-    <string name="hyperisland_4_0_and_lock_screen">HyperIsland 4.0 und Taschenlampe</string>
     <string name="notifications_and_control_center">Benachrichtigungen und Kontrollzentrum</string>
-    <string name="gestures_and_recents">Gesten und letzte Apps</string>
-    <string name="rear_display_and_app_vault">Rückdisplay und App Vault</string>
     <string name="page_hyperai_taplus">HyperAI und Taplus</string>
-    <string name="bluetooth_and_audio">Bluetooth und Audio</string>
     <string name="carwith">CarWith</string>
     <string name="hyperconnect">HyperConnect</string>
     <string name="package_installer">Paket-Installer</string>
     <string name="page_app_store">Xiaomi App Store</string>
-    <string name="page_system_update">Systemupdate-Steuerung</string>
-    <string name="page_downloads">Downloads bereinigen</string>
     <string name="xiaomi_browser">Xiaomi Browser</string>
     <string name="themes">Designs</string>
-    <string name="calls_and_voip_recording">Anrufe und VoIP-Aufzeichnung</string>
     <string name="messages_and_contacts">Nachrichten und Kontakte</string>
-    <string name="modem_and_dual_sim">Modem und Dual-SIM</string>
-    <string name="cloud_control_anti_fraud_and_telemetry">Cloud-Steuerung, Betrugsschutz und Telemetrie</string>
-    <string name="page_security_app">Sicherheits-App</string>
-    <string name="corepatch_and_app_installation">CorePatch und App-Installation</string>
-    <string name="display_and_security_limits">Display- und Sicherheitslimits</string>
-    <string name="background_and_thermal_tuning">Hintergrund-Apps und Temperatur</string>
     <string name="page_settings_app">Einstellungen-App</string>
-    <string name="file_and_storage_limits">Datei- und Speicherlimits</string>
     <string name="page_share_search">Teilen-Menü und globale Suche</string>
-    <string name="nfc_and_roaming">NFC und Roaming</string>
-    <string name="page_system_tools">Systemtools und Tastaturen</string>
     <string name="scopes_and_hot_reload">Geltungsbereiche und Hot Reload</string>
     <string name="safe_mode_and_diagnostics">Abgesicherter Modus und Diagnose</string>
     <string name="scope_systemui_control_center">System-UI und Kontrollzentrum</string>
@@ -404,14 +382,8 @@
     <string name="tap_add_missing_recommended_hyperos_4">Tippen, um fehlende empfohlene Geltungsbereiche für HyperOS 4 hinzuzufügen (%1$s)</string>
     <string name="scopes_add_missing">Ergänzen (%1$s/%2$s)</string>
     <string name="scopes_ratio">%1$s/%2$s Geltungsbereiche</string>
-    <string name="status_bar_and_hyperisland">Statusleiste und HyperIsland</string>
     <string name="clock">Uhr</string>
     <string name="custom">Angepasst</string>
-    <string name="home_screen_notifications_and_control_center">Startbildschirm, Benachrichtigungen und Kontrollzentrum</string>
-    <string name="hyperai_and_cross_device_features">HyperAI und geräteübergreifende Funktionen</string>
-    <string name="app_cleanup_and_downloads">App-Bereinigung und Downloads</string>
-    <string name="communication_privacy_and_security">Kommunikation, Datenschutz und Sicherheit</string>
-    <string name="system_framework_and_power_tools">System-Framework und Power-User-Tools</string>
 
     <!-- Status bar: row -->
     <string name="row_adjustments">Gesamte Leiste</string>
@@ -511,7 +483,6 @@
     <string name="small_built_in_network_type">Kleiner integrierter Netztyp</string>
     <string name="large_standalone_network_type">Großer separater Netztyp</string>
     <string name="large_text_vertical_offset">Vertikaler Versatz (großer Text)</string>
-    <string name="type_font_weight_and_size">Netztyp: Schrift, Stärke und Größe</string>
     <string name="hide_type_when_disconnected">Netztyp ohne Verbindung ausblenden</string>
     <string name="icon_style_and_padding">Symbolstil und Abstand</string>
     <string name="custom_wifi_icon">WLAN-Symbol anpassen</string>
@@ -609,7 +580,6 @@
     <string name="always_on_width">Breite bei Daueranzeige</string>
     <string name="always_on_height">Höhe bei Daueranzeige</string>
     <string name="top_vertical_adjustment">Vertikale Feinanpassung oben</string>
-    <string name="hyperisland_and_status_toasts">HyperIsland und Status-Toasts</string>
     <string name="unlock_hyperisland_focus_notification_allowlist">HyperIsland / Fokus-Benachrichtigungen für alle Apps</string>
     <string name="unlock_hyperisland_focus_notification_allowlist_summary">Jede App darf Live-Kapseln mit Fokus-Parametern senden</string>
     <string name="unlock_floating_windows_media_island">Schwebende Fenster für alle Medienkapseln</string>
@@ -619,18 +589,15 @@
     <string name="status_bar_tap_gestures">Tippgesten in der Statusleiste</string>
     <string name="tap_empty_area">Tippen auf leere Fläche</string>
     <string name="double_tap_empty_area">Doppeltippen auf leere Fläche</string>
-    <string name="region_sampling">Bereichsabtastung</string>
     <string name="adaptive_light_dark_sampling">Adaptive Hell-/Dunkel-Abtastung</string>
     <string name="force_on">Immer an</string>
     <string name="force_off">Immer aus</string>
 
     <!-- Installer, app store, updater, security -->
-    <string name="interface_cleanup">Oberfläche bereinigen</string>
     <string name="block_ads_and_recommendations_on_install">Werbung und Empfehlungen beim Installieren blockieren</string>
     <string name="block_ads_and_recommendations_on_install_summary">Blendet App-Empfehlungen und Werbebanner aus</string>
     <string name="show_full_app_info_on_install">Vollständige App-Infos beim Installieren</string>
     <string name="show_full_app_info_on_install_summary">Zeigt zusätzlich Paketname, Version, Target-SDK und Größe</string>
-    <string name="remove_restrictions">Beschränkungen aufheben</string>
     <string name="turn_off_pure_mode_and_risk">Pure Mode und Risikosperre deaktivieren</string>
     <string name="turn_off_pure_mode_and_risk_summary">Deaktiviert Hinweise des Sicherheitswächters und FullSafe-Beschränkungen</string>
     <string name="remove_frequent_install_limit">Limit für häufige Installationen aufheben</string>
@@ -640,10 +607,8 @@
     <string name="fast_install_by_faking_offline">Schnellinstallation (offline vortäuschen)</string>
     <string name="fast_install_by_faking_offline_summary">Der Installer hält das Gerät für offline und überspringt Online-Prüfungen und Werbung</string>
     <string name="treat_every_install_as_system_app">Alles als System-App installieren</string>
-    <string name="source_spoofing">Quelle vortäuschen</string>
     <string name="custom_installer_package_name">Eigene Installationsquelle</string>
     <string name="custom_installer_package_name_hint">Ohne Auswahl gilt die ursprüngliche Quelle</string>
-    <string name="ad_and_pop_up_cleanup">Werbung und Pop-ups entfernen</string>
     <string name="skip_splash_ads">Splash-Werbung überspringen</string>
     <string name="clean_up_search_and_recommendation_ads">Werbung in Suche und Empfehlungen entfernen</string>
     <string name="clean_up_search_and_recommendation_ads_summary">Filtert Trendbegriffe, Suchvorschläge, Werbung auf der Seite „Ich“ und Bannerwerbung</string>
@@ -706,7 +671,6 @@
     <string name="block_malicious_app_found_notifications_summary">Schaltet Warnungen vor riskanten Apps und die erzwungene Netzwerksperre aus</string>
     <string name="remove_report_button_from_app_info">„Melden“ aus den App-Infos entfernen</string>
     <string name="remove_report_button_from_app_info_summary">Blendet die Meldefunktion oben in der Ecke oder unten auf der App-Detailseite aus</string>
-    <string name="home_page_cleanup_score_lock">Startseite, Sicherheitswert und Toolbox</string>
     <string name="lock_security_score_at_100">Sicherheitswert auf 100 fixieren</string>
     <string name="lock_security_score_at_100_summary">Hält den Wert auf der Startseite bei 100 und deaktiviert automatische Abzüge</string>
     <string name="clean_up_home_page_cards">Karten und rote Punkte der Startseite entfernen</string>
@@ -715,7 +679,6 @@
     <string name="skip_security_splash_screen_summary">Öffnet die Sicherheits-App direkt auf der Startseite, ohne Splash-Werbung</string>
     <string name="clean_up_sidebar_game_and_video">Seitenleiste, Spiele- und Video-Toolbox bereinigen</string>
     <string name="clean_up_sidebar_game_and_video_summary">Entfernt App-Empfehlungen aus der Seitenleiste, blockiert Werbung im Spielecenter und hebt das Temperaturlimit der Video-Toolbox auf</string>
-    <string name="app_management_app_lock_and_power">App-Verwaltung, App-Sperre und Energiesparen</string>
     <string name="advanced_app_info_and_tap_launch">Erweiterte App-Infos und Start per Tippen</string>
     <string name="advanced_app_info_and_tap_launch_summary">Zeigt APK-Pfad, UID und SDK-Versionen. Tippen auf das App-Symbol startet die App</string>
     <string name="network_and_power_control_system_apps">Netzwerk- und Energiekontrolle für System-Apps</string>
@@ -726,7 +689,6 @@
     <string name="shuffle_app_lock_keypad_summary">Ordnet die Zifferntasten bei jeder PIN-Eingabe zufällig an, damit niemand die PIN abschauen kann</string>
     <string name="hide_20_percent_low_battery_dialog" formatted="false">Dialog bei 20 % Akkustand ausblenden</string>
     <string name="hide_20_percent_low_battery_dialog_summary" formatted="false">Kein störender Energiespardialog mehr, wenn der Akkustand auf 20 % fällt</string>
-    <string name="battery_usage_ranking">Rangliste der Akkunutzung</string>
     <string name="show_screen_usage_and_screen">Bildschirmverbrauch und Display-an-Zeit anzeigen</string>
     <string name="show_screen_usage_and_screen_summary">Bringt Stromverbrauch des Bildschirms und Display-an-Zeit in die Details zur Akkunutzung zurück</string>
     <string name="show_hidden_apps_and_system_usage">Versteckte Apps und Systemverbrauch anzeigen</string>
@@ -753,7 +715,6 @@
     <string name="bypass_adb_and_shell_install_checks_summary">adb install läuft sofort und ohne Bestätigung</string>
     <string name="disable_forced_app_link_domain_verification">Erzwungene Domainprüfung für App-Links deaktivieren</string>
     <string name="disable_forced_app_link_domain_verification_summary">Links sind nicht mehr an die offizielle App gebunden, Browser oder Drittanbieter-App sind frei wählbar</string>
-    <string name="window_security_and_redirect_limits">Fenstersicherheit und Weiterleitungen</string>
     <string name="allow_screenshots_and_recording_on_protected">Screenshots und Aufnahmen geschützter Seiten erlauben</string>
     <string name="allow_screenshots_and_recording_on_protected_summary">Ignoriert FLAG_SECURE global, sodass Übertragungen und Aufnahmen nicht mehr schwarz bleiben</string>
     <string name="disable_72_hour_lock_screen_password">72-Stunden-Passwortabfrage am Sperrbildschirm deaktivieren</string>
@@ -805,7 +766,6 @@
     <string name="stop_non_thermal_screen_dimming_summary">Verhindert, dass die Spitzenhelligkeit bei hoher Last oder in bestimmten Apps gesenkt wird</string>
     <string name="remove_navigation_charging_limit">Ladelimit bei Navigation aufheben</string>
     <string name="remove_navigation_charging_limit_summary">Behält normales Schnellladen bei, während eine Karten-App navigiert</string>
-    <string name="clipboard_and_wake_up_tuning">Zwischenablage und Wake-ups</string>
     <string name="hide_clipboard_paste_notices">Hinweise beim Einfügen ausblenden</string>
     <string name="hide_clipboard_paste_notices_summary">Kein Toast mehr, wenn eine App die Zwischenablage liest</string>
     <string name="packages_allowed_read_clipboard_in_background">Apps mit Hintergrundzugriff auf die Zwischenablage</string>
@@ -920,21 +880,18 @@
     <string name="bypass_system_photo_picker_summary">Leitet Fotoanfragen an die vollständige Dateiauswahl weiter, sodass sich jeder Ordner durchsuchen lässt</string>
 
     <!-- Downloads, browser, themes, calls -->
-    <string name="download_folder_and_interface_cleanup">Download-Ordner und Oberfläche bereinigen</string>
     <string name="block_xldownload_folder">Ordner .xlDownload blockieren</string>
     <string name="block_xldownload_folder_summary">Verhindert, dass die Download-Engine den Xunlei-Cache-Ordner im Stammverzeichnis des internen Speichers anlegt</string>
     <string name="hide_xunlei_branding">Xunlei-Branding ausblenden</string>
     <string name="hide_xunlei_branding_summary">Entfernt Beschleunigungssymbole und Werbetexte von Xunlei aus den Downloads</string>
     <string name="always_show_full_download_link">Vollständigen Download-Link immer anzeigen</string>
     <string name="always_show_full_download_link_summary">Zeigt auf der Detailseite des Downloads die ursprüngliche URL, die sich auch kopieren lässt</string>
-    <string name="ad_and_update_cleanup">Werbung und Update-Hinweise entfernen</string>
     <string name="skip_splash_screen_and_block_ads">Splash-Screen überspringen und Werbung blockieren</string>
     <string name="skip_splash_screen_and_block_ads_summary">Blockiert Splash-Werbung, Werbe-Pop-ups auf der Startseite und Feed-Werbung</string>
     <string name="disable_in_app_update_checks">In-App-Updateprüfung und -Pop-ups deaktivieren</string>
     <string name="disable_in_app_update_checks_summary">Der Browser sucht nicht mehr nach neuen Versionen und zeigt keine Upgrade-Hinweise</string>
     <string name="hide_simple_home_page_header">Kopfzeile der einfachen Startseite ausblenden</string>
     <string name="hide_simple_home_page_header_summary">Entfernt die zusätzliche Navigations- und Wetterwerbeleiste oben auf der einfachen Startseite</string>
-    <string name="browsing_and_advanced_debugging">Surfen und erweitertes Debugging</string>
     <string name="restore_search_picks_switch">Schalter „Suchempfehlungen“ wiederherstellen</string>
     <string name="restore_search_picks_switch_summary">Zeigt die versteckte Option „Suchempfehlungen“ wieder in den Browsereinstellungen</string>
     <string name="sync_client_hints_when_switching_ua">Client Hints beim UA-Wechsel angleichen</string>
@@ -943,12 +900,10 @@
     <string name="fix_back_button_and_disable_url_summary">Verhindert, dass Seiten die Zurück-Geste kapern, und hebt die integrierte Cloud-Sperre für URLs auf</string>
     <string name="enable_legacy_debug_and_staging_menu">Altes Debug- und Staging-Menü aktivieren</string>
     <string name="enable_legacy_debug_and_staging_menu_summary">Schaltet das integrierte Debug-Panel und erweiterte Optionen zur Fehlersuche auf Webseiten frei</string>
-    <string name="interface_cleanup_and_download_limits">Oberfläche und Download-Limits</string>
     <string name="skip_splash_screen_and_remove_themes">Splash-Screen überspringen und Werbung in „Designs“ entfernen</string>
     <string name="skip_splash_screen_and_remove_themes_summary">Blockiert Splash-Werbung, Empfehlungsbanner und Werbekarten auf Detailseiten</string>
     <string name="remove_free_download_limit_when_signed">Gratis-Download-Limit ohne Anmeldung aufheben</string>
     <string name="remove_free_download_limit_when_signed_summary">Hebt für Gäste das Limit von 10 kostenlosen Designs und Hintergrundbildern pro Tag auf</string>
-    <string name="local_import_and_hidden_features">Lokaler Import und versteckte Funktionen</string>
     <string name="restore_local_theme_import_button">Lokalen Design-Import wiederherstellen</string>
     <string name="restore_local_theme_import_button_summary">Bringt auf der Seite „Ich“ die Schaltfläche zum Importieren lokaler .mtz-Designpakete zurück</string>
     <string name="unlock_ai_wallpaper_creation">KI-Hintergrundbilder freischalten</string>
@@ -975,13 +930,11 @@
     <string name="unlock_live_rear_dashboard_and_lyrics">Live-Dashboard und Songtexte aller Musik-Apps auf dem Rückdisplay</string>
     <string name="unlock_live_rear_dashboard_and_lyrics_summary">Hebt die Längenbegrenzung für Notizzettel auf und lässt Musik-Apps von Drittanbietern Live-Songtexte auf dem Rückdisplay anzeigen</string>
     <string name="custom_rear_display_timeout_seconds">Timeout des Rückdisplays anpassen (Sekunden)</string>
-    <string name="app_vault_enhancements">Erweiterungen für App Vault</string>
     <string name="remove_app_vault_widget_limit">Widget-Limit in App Vault aufheben</string>
     <string name="remove_app_vault_widget_limit_summary">Ermöglicht mehr Karten und verbessert den Milchglaseffekt der Widgets</string>
     <string name="restart_rear_display_and_app_vault">Rückdisplay und App Vault neu starten</string>
     <string name="restart_rear_display_and_app_vault_summary">Startet beide Prozesse neu, damit die neuesten Einstellungen wirken</string>
     <string name="restart_action">Neu starten</string>
-    <string name="hyperisland_4_0_android_17_live">HyperIsland 4.0 × Live-Updates von Android 17</string>
     <string name="show_third_party_progress_and_live">Fortschritt und Live-Status anderer Apps in HyperIsland</string>
     <string name="show_third_party_progress_and_live_summary">Macht Benachrichtigungen zu Downloads, Essenslieferungen und Fahrten sowie Live-Updates von Android 17 zu HyperIsland-Kapseln</string>
     <string name="unlock_focus_notifications_and_ai_summaries">Fokus-Benachrichtigungen und KI-Zusammenfassungen freigeben</string>
@@ -1009,17 +962,14 @@
     <string name="redirect_aivs_cache_folder_summary">Verhindert, dass Super XiaoAi den unnötigen Ordner AIVS im Stammverzeichnis des internen Speichers anlegt</string>
     <string name="super_xiaoai_custom_search_url">Eigene Such-URL für Super XiaoAi</string>
     <string name="super_xiaoai_custom_search_url_hint" formatted="false">Mit Platzhalter %s für den Suchbegriff. Leer lassen für Systemstandard</string>
-    <string name="messages_cleanup_and_verification_codes">Nachrichten und Bestätigungscodes</string>
     <string name="block_promo_cards_and_bottom_menu">Werbekarten und unteres Menü in „Nachrichten“ blockieren</string>
     <string name="block_promo_cards_and_bottom_menu_summary">Blendet Werbeschaltflächen, Anzeigenkarten und Marketingeinträge in Unterhaltungen mit Servicenummern aus</string>
     <string name="copy_verification_codes_automatically">Bestätigungscodes automatisch kopieren</string>
     <string name="copy_verification_codes_automatically_summary">Erkennt numerische und alphanumerische Codes in neuen Nachrichten und kopiert sie in die Zwischenablage</string>
     <string name="hide_overseas_message_and_suspected_fraud">Banner zu Auslandsnachrichten und Betrugsverdacht ausblenden</string>
     <string name="hide_overseas_message_and_suspected_fraud_summary">Entfernt oben in Unterhaltungen die Hinweise auf ausländische Nummern und Risiken</string>
-    <string name="contacts_and_dialer_cleanup">Kontakte und Wähltastatur bereinigen</string>
     <string name="block_carrier_store_ads_in_contacts">Anbieterwerbung in Kontakten und Wähltastatur blockieren</string>
     <string name="block_carrier_store_ads_in_contacts_summary">Entfernt Branchenbuch-Pop-ups, Produktkarten und Dual-SIM-Werbebanner und deaktiviert die Offline-Cloud-Steuerung</string>
-    <string name="barrage_notifications_and_mi_remote">Lauftext-Benachrichtigungen und Mi Remote</string>
     <string name="block_splash_and_feed_ads">Splash- und Feed-Werbung in Mi Remote blockieren</string>
     <string name="block_splash_and_feed_ads_summary">Entfernt Werbung vom Splash-Screen, Vollbildanzeigen und Startseitenwerbung in Mi Remote</string>
     <string name="unlock_barrage_notification_allowlist">Lauftext-Benachrichtigungen für alle Apps freigeben</string>
@@ -1029,7 +979,6 @@
     <string name="maximum_barrage_text_length">Maximale Lauftextlänge</string>
     <string name="unit_chars">Zeichen</string>
     <string name="value_chars">%1$s Zeichen</string>
-    <string name="backup_cloud_sync_and_passkeys">Sicherung, Cloud-Synchronisierung und Passkeys</string>
     <string name="remove_app_limits_in_backup">App-Limits in Xiaomi Backup und Mi Mover aufheben</string>
     <string name="remove_app_limits_in_backup_summary">Ermöglicht vollständige Sicherung und Übertragung eingeschränkter Systemkomponenten und aller Daten von Drittanbieter-Apps</string>
     <string name="complete_xiaomi_cloud_sync_list">Vollständige Sync-Liste der Xiaomi Cloud und TOTP-Codes</string>
@@ -1123,7 +1072,6 @@
     <string name="mute_nfc_tap_sound_summary">Kein Ton beim Verwenden einer Zugangs- oder Fahrkarte</string>
     <string name="turn_nfc_on_and_off">NFC mit Smart Card ein- und ausschalten</string>
     <string name="turn_nfc_on_and_off_summary">Schaltet NFC beim Öffnen der Kartenseite ein und danach wieder aus, falls es vorher aus war</string>
-    <string name="overseas_and_roaming_protection">Auslands- und Roaming-Schutz</string>
     <string name="stop_sim_2_roaming_from_triggering">Xiaomi-SIM-Aktivierung durch Roaming mit SIM 2 verhindern</string>
     <string name="stop_sim_2_roaming_from_triggering_summary">Blockiert automatische internationale Aktivierungs-SMS im Hintergrund, die beim Roaming Kosten verursachen können</string>
 
@@ -1381,4 +1329,47 @@
     <!-- Presets -->
     <string name="preset_applied">Angewendet: %1$s</string>
     <string name="show_icons_hidden">Symbole anzeigen (ausgeblendet: %1$s)</string>
+
+    <!-- Home page, feature pages and their sections -->
+    <string name="page_status_bar">Statusleiste</string>
+    <string name="page_layout">Layout</string>
+    <string name="page_mobile_signal">Mobilfunksignal</string>
+    <string name="page_wifi">WLAN</string>
+    <string name="page_tap_gestures">Tippgesten</string>
+    <string name="page_hyperisland">HyperIsland</string>
+    <string name="page_home_gestures">Startbildschirm und Gesten</string>
+    <string name="page_ai_devices">KI und verbundene Geräte</string>
+    <string name="page_apps">Apps und Installation</string>
+    <string name="page_privacy">Datenschutz und Sicherheit</string>
+    <string name="page_system">System</string>
+    <string name="page_bluetooth_headsets">Bluetooth-Kopfhörer</string>
+    <string name="page_rear_display">Rückdisplay</string>
+    <string name="page_install_restrictions">Installationsbeschränkungen</string>
+    <string name="page_ads">Werbung entfernen</string>
+    <string name="page_browser_downloads">Browser und Downloads</string>
+    <string name="page_anti_fraud">Betrugsschutz und Daten-Uploads</string>
+    <string name="page_permissions">Berechtigungen und Sicherheits-App</string>
+    <string name="page_lock_privacy">Sperre, Screenshots und Zwischenablage</string>
+    <string name="page_display_sound">Display und Ton</string>
+    <string name="page_background">Hintergrund und Leistung</string>
+    <string name="page_wireless_debugging">Debugging über WLAN</string>
+    <string name="page_calls_messages">Anrufe und Nachrichten</string>
+    <string name="page_sim_nfc">Dual-SIM und NFC</string>
+    <string name="page_keyboards">Tastaturen</string>
+    <string name="page_files_backup">Dateien und Sicherung</string>
+    <string name="app_vault">App Vault</string>
+    <string name="category_status_bar_summary">Layout, Uhr, Signal, WLAN, Akku, Datenrate</string>
+    <string name="category_hyperisland_summary">Dauerhafte Anzeige, Benachrichtigungen, Medienfenster</string>
+    <string name="category_home_gestures_summary">Gestenleiste, Zurück-Geste, letzte Apps, App Vault</string>
+    <string name="category_notifications_summary">Benachrichtigungen, Bubbles, Lauftext, Kacheln</string>
+    <string name="category_ai_devices_summary">XiaoAi, Bluetooth-Kopfhörer, andere Geräte, Auto</string>
+    <string name="category_apps_summary">Installationsbeschränkungen, Werbung, App Store, Systemupdates</string>
+    <string name="category_privacy_summary">Betrugsschutz, Berechtigungen, Sperre, Screenshots, Zwischenablage</string>
+    <string name="category_system_summary">Display, Leistung, Anrufe, Dateien, Debugging über WLAN</string>
+    <string name="section_island_notifications">Benachrichtigungen in HyperIsland</string>
+    <string name="section_island_gestures">Schwebende Fenster und Gesten</string>
+    <string name="section_store_popups">Pop-ups und Hintergrundaktivität</string>
+    <string name="section_lock_verification">Sperrbildschirm und Bestätigung</string>
+    <string name="section_screenshots_clipboard">Screenshots und Zwischenablage</string>
+    <string name="section_backup_sync">Sicherung und Cloud-Sync</string>
 </resources>

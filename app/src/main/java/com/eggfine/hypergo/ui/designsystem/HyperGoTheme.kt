@@ -1,5 +1,6 @@
 package com.eggfine.hypergo.ui.designsystem
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme as m3DarkColorScheme
@@ -28,7 +29,25 @@ val TabularNumStyle = TextStyle(fontFeatureSettings = TABULAR_FONT_FEATURE)
 
 val LocalUiStyle = staticCompositionLocalOf { UiStyle.MIUIX }
 val LocalIsDarkTheme = staticCompositionLocalOf { false }
+
+/** The row a page was opened at: its [title] and, where a page repeats titles, the [group] it is in. */
+@Immutable
+data class HighlightedRow(val title: String, @StringRes val group: Int? = null)
+
+val LocalHighlightedRow = compositionLocalOf<HighlightedRow?> { null }
+
+/** Title of the highlighted row; `null` where only a row of another group would match. */
 val LocalHighlightedItemTitle = compositionLocalOf<String?> { null }
+
+/** Marks [content] as the rows of [group], as named in the settings catalog. */
+@Composable
+fun HighlightGroup(@StringRes group: Int, content: @Composable () -> Unit) {
+    val row = LocalHighlightedRow.current
+    CompositionLocalProvider(
+        LocalHighlightedItemTitle provides row?.takeIf { it.group == group }?.title,
+        content = content
+    )
+}
 
 /**
  * Unified feedback callback: triggers native Miuix Snackbar in `UiStyle.MIUIX`

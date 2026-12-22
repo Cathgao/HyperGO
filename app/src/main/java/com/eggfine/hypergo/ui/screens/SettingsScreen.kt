@@ -128,7 +128,7 @@ fun SettingsScreen(
                 HyperGoActionItem(
                     title = stringResource(R.string.settings_entry),
                     trailingText = if (state.system.settingsStorage.injectSettingsEntry) stringResource(R.string.state_enabled) else stringResource(R.string.state_disabled),
-                    onClick = { onOpenSubPage(HyperGoSubPage.SETTINGS_ENHANCE) }
+                    onClick = { onOpenSubPage(HyperGoSubPage.SYSTEM_SETTINGS) }
                 )
             }
         }

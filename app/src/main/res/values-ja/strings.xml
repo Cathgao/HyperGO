@@ -58,43 +58,21 @@
     <string name="clean_and_quiet_preset_summary">アプリストア、インストーラー、メッセージ、セキュリティの広告を除去し、リスク確認のカウントダウンをスキップ</string>
     <string name="power_user_status_bar_preset">上級者向けステータスバープリセット</string>
     <string name="power_user_status_bar_preset_summary">秒付きの時計、リアルタイムの通信速度、バッテリー電力の詳細</string>
-    <string name="row_size_and_position">全体のサイズと位置</string>
     <string name="page_clock_font">時計とフォント</string>
-    <string name="mobile_network_and_5g">モバイルネットワークと5G</string>
-    <string name="stacked_signal_icon">2段電波アイコン</string>
     <string name="wifi_icon">Wi-Fiアイコン</string>
     <string name="battery">バッテリー</string>
     <string name="network_speed">通信速度</string>
-    <string name="icon_visibility_and_order">アイコンの表示と並び順</string>
-    <string name="left_side_and_combined_icons">左側アイコンと統合アイコン</string>
-    <string name="always_on_hyperisland_and_gestures">HyperIslandの常時表示とジェスチャー</string>
-    <string name="hyperisland_4_0_and_lock_screen">HyperIsland 4.0とロック画面のライト</string>
     <string name="notifications_and_control_center">通知とコントロールセンター</string>
-    <string name="gestures_and_recents">ジェスチャーと最近のタスク</string>
-    <string name="rear_display_and_app_vault">背面ディスプレイとApp Vault</string>
     <string name="page_hyperai_taplus">HyperAIとTaplus</string>
-    <string name="bluetooth_and_audio">Bluetoothとオーディオ</string>
     <string name="carwith">CarWith</string>
     <string name="hyperconnect">HyperConnect</string>
     <string name="package_installer">パッケージインストーラー</string>
     <string name="page_app_store">Xiaomiアプリストア</string>
-    <string name="page_system_update">システムアップデートの管理</string>
-    <string name="page_downloads">ダウンロードのクリーンアップ</string>
     <string name="xiaomi_browser">Xiaomiブラウザ</string>
     <string name="themes">テーマ</string>
-    <string name="calls_and_voip_recording">通話とVoIP録音</string>
     <string name="messages_and_contacts">メッセージと連絡先</string>
-    <string name="modem_and_dual_sim">モデムとデュアルSIM</string>
-    <string name="cloud_control_anti_fraud_and_telemetry">クラウド制御、詐欺対策、テレメトリ</string>
-    <string name="page_security_app">セキュリティアプリ</string>
-    <string name="corepatch_and_app_installation">CorePatchとアプリのインストール</string>
-    <string name="display_and_security_limits">表示とセキュリティの制限</string>
-    <string name="background_and_thermal_tuning">バックグラウンドと温度制御の調整</string>
     <string name="page_settings_app">設定アプリ</string>
-    <string name="file_and_storage_limits">ファイルとストレージの制限</string>
     <string name="page_share_search">共有シートとグローバル検索</string>
-    <string name="nfc_and_roaming">NFCとローミング</string>
-    <string name="page_system_tools">システムツールとキーボード</string>
     <string name="scopes_and_hot_reload">スコープとホットリロード</string>
     <string name="safe_mode_and_diagnostics">セーフモードと診断</string>
     <string name="scope_systemui_control_center">システムUIとコントロールセンター</string>
@@ -404,14 +382,8 @@
     <string name="tap_add_missing_recommended_hyperos_4">タップして、不足しているHyperOS 4の推奨スコープを追加（%1$s件）</string>
     <string name="scopes_add_missing">追加（%1$s/%2$s）</string>
     <string name="scopes_ratio">スコープ %1$s/%2$s</string>
-    <string name="status_bar_and_hyperisland">ステータスバーとHyperIsland</string>
     <string name="clock">時計</string>
     <string name="custom">カスタム</string>
-    <string name="home_screen_notifications_and_control_center">ホーム画面、通知、コントロールセンター</string>
-    <string name="hyperai_and_cross_device_features">HyperAIとデバイス連携</string>
-    <string name="app_cleanup_and_downloads">アプリのクリーンアップとダウンロード</string>
-    <string name="communication_privacy_and_security">通信、プライバシー、セキュリティ</string>
-    <string name="system_framework_and_power_tools">システムフレームワークと上級者向けツール</string>
 
     <!-- Status bar: row -->
     <string name="row_adjustments">全体の調整</string>
@@ -511,7 +483,6 @@
     <string name="small_built_in_network_type">ネットワーク種別を小さく組み込み</string>
     <string name="large_standalone_network_type">ネットワーク種別を大きく単独表示</string>
     <string name="large_text_vertical_offset">大きな文字の垂直オフセット</string>
-    <string name="type_font_weight_and_size">種別のフォント、太さ、サイズ</string>
     <string name="hide_type_when_disconnected">未接続時は種別を非表示</string>
     <string name="icon_style_and_padding">アイコンのスタイルと余白</string>
     <string name="custom_wifi_icon">Wi-Fiアイコンをカスタマイズ</string>
@@ -609,7 +580,6 @@
     <string name="always_on_width">常時表示時の幅</string>
     <string name="always_on_height">常時表示時の高さ</string>
     <string name="top_vertical_adjustment">上部の垂直位置の微調整</string>
-    <string name="hyperisland_and_status_toasts">HyperIslandとステータストースト</string>
     <string name="unlock_hyperisland_focus_notification_allowlist">HyperIsland / フォーカス通知の許可リスト制限を解除</string>
     <string name="unlock_hyperisland_focus_notification_allowlist_summary">フォーカスパラメータ付きのライブカプセル通知を、どのアプリからでも送信できるようにします</string>
     <string name="unlock_floating_windows_media_island">メディアアイランドのフローティングウィンドウ制限を解除</string>
@@ -619,18 +589,15 @@
     <string name="status_bar_tap_gestures">ステータスバーのタップ操作</string>
     <string name="tap_empty_area">空白部分をタップ</string>
     <string name="double_tap_empty_area">空白部分をダブルタップ</string>
-    <string name="region_sampling">領域サンプリング</string>
     <string name="adaptive_light_dark_sampling">明暗の自動サンプリング</string>
     <string name="force_on">強制的に有効</string>
     <string name="force_off">強制的に無効</string>
 
     <!-- Installer, app store, updater, security -->
-    <string name="interface_cleanup">UIのクリーンアップ</string>
     <string name="block_ads_and_recommendations_on_install">インストール画面の広告とおすすめをブロック</string>
     <string name="block_ads_and_recommendations_on_install_summary">おすすめアプリのカードと宣伝バナーを非表示にします</string>
     <string name="show_full_app_info_on_install">インストール画面に詳細なアプリ情報を表示</string>
     <string name="show_full_app_info_on_install_summary">パッケージ名、バージョン、ターゲットSDK、サイズも表示します</string>
-    <string name="remove_restrictions">制限の解除</string>
     <string name="turn_off_pure_mode_and_risk">ピュアモードとリスクブロックをオフ</string>
     <string name="turn_off_pure_mode_and_risk_summary">セキュリティ保護の確認画面とFullSafeの制限を無効にします</string>
     <string name="remove_frequent_install_limit">連続インストールの制限を解除</string>
@@ -640,10 +607,8 @@
     <string name="fast_install_by_faking_offline">オフライン偽装による高速インストール</string>
     <string name="fast_install_by_faking_offline_summary">インストーラーにオフラインだと認識させ、オンライン確認と広告をスキップします</string>
     <string name="treat_every_install_as_system_app">すべてシステムアプリとしてインストール</string>
-    <string name="source_spoofing">インストール元の偽装</string>
     <string name="custom_installer_package_name">インストール元のアプリを指定</string>
     <string name="custom_installer_package_name_hint">アプリを選択しない場合は、元のインストール元を使用</string>
-    <string name="ad_and_pop_up_cleanup">広告とポップアップのクリーンアップ</string>
     <string name="skip_splash_ads">スプラッシュ広告をスキップ</string>
     <string name="clean_up_search_and_recommendation_ads">検索とおすすめの広告を除去</string>
     <string name="clean_up_search_and_recommendation_ads_summary">急上昇ワード、検索候補、マイページの宣伝、バナー広告を取り除きます</string>
@@ -706,7 +671,6 @@
     <string name="block_malicious_app_found_notifications_summary">危険なアプリの警告と強制的なネットワーク遮断をオフにします</string>
     <string name="remove_report_button_from_app_info">アプリ情報の「報告」ボタンを削除</string>
     <string name="remove_report_button_from_app_info_summary">アプリの詳細ページの右上または下部にある報告の項目を非表示にします</string>
-    <string name="home_page_cleanup_score_lock">トップページの整理、スコア固定、ツールボックス</string>
     <string name="lock_security_score_at_100">セキュリティスコアを100に固定</string>
     <string name="lock_security_score_at_100_summary">トップページのスコアを100に保ち、自動的な減点を無効にします</string>
     <string name="clean_up_home_page_cards">トップページのカードと赤いドットを除去</string>
@@ -715,7 +679,6 @@
     <string name="skip_security_splash_screen_summary">起動時の広告画面を挟まず、セキュリティのトップページを直接開きます</string>
     <string name="clean_up_sidebar_game_and_video">サイドバー、ゲーム、動画ツールボックスを整理</string>
     <string name="clean_up_sidebar_game_and_video_summary">サイドバーのおすすめアプリを取り除き、ゲームセンターの広告をブロックして、動画ツールボックスの温度制限を解除します</string>
-    <string name="app_management_app_lock_and_power">アプリ管理、アプリロック、省電力</string>
     <string name="advanced_app_info_and_tap_launch">アプリ情報の詳細表示とタップで起動</string>
     <string name="advanced_app_info_and_tap_launch_summary">APKのパス、UID、SDKバージョンを表示します。アプリアイコンをタップするとアプリが起動します</string>
     <string name="network_and_power_control_system_apps">システムアプリの通信と省電力の管理</string>
@@ -726,7 +689,6 @@
     <string name="shuffle_app_lock_keypad_summary">のぞき見を防ぐため、アプリロックのPINを入力するたびに数字キーをランダムに並べ替えます</string>
     <string name="hide_20_percent_low_battery_dialog" formatted="false">残量20%の低バッテリー警告を非表示</string>
     <string name="hide_20_percent_low_battery_dialog_summary" formatted="false">バッテリー残量が20%に下がったときに、操作を中断する省電力ダイアログを表示しません</string>
-    <string name="battery_usage_ranking">バッテリー使用量ランキング</string>
     <string name="show_screen_usage_and_screen">画面の使用量と画面点灯時間を表示</string>
     <string name="show_screen_usage_and_screen_summary">バッテリー使用量の詳細に、画面の消費電力と画面点灯時間を再び表示します</string>
     <string name="show_hidden_apps_and_system_usage">非表示アプリとシステムの使用量を表示</string>
@@ -753,7 +715,6 @@
     <string name="bypass_adb_and_shell_install_checks_summary">adb installを確認なしですぐに実行します</string>
     <string name="disable_forced_app_link_domain_verification">アプリリンクの強制ドメイン検証を無効化</string>
     <string name="disable_forced_app_link_domain_verification_summary">リンクが公式アプリに固定されなくなり、ブラウザやサードパーティ製クライアントを選択できます</string>
-    <string name="window_security_and_redirect_limits">ウィンドウの保護とリダイレクトの制限</string>
     <string name="allow_screenshots_and_recording_on_protected">保護された画面のスクリーンショットと録画を許可</string>
     <string name="allow_screenshots_and_recording_on_protected_summary">FLAG_SECUREをシステム全体で無視し、キャストや録画で画面が黒くならないようにします</string>
     <string name="disable_72_hour_lock_screen_password">72時間ごとのロック画面パスワード確認を無効化</string>
@@ -805,7 +766,6 @@
     <string name="stop_non_thermal_screen_dimming_summary">高負荷時や特定のアプリで、画面のピーク輝度が下がるのを防ぎます</string>
     <string name="remove_navigation_charging_limit">ナビ使用中の充電制限を解除</string>
     <string name="remove_navigation_charging_limit_summary">地図アプリでのナビ中も通常の急速充電を維持します</string>
-    <string name="clipboard_and_wake_up_tuning">クリップボードとウェイクアップの調整</string>
     <string name="hide_clipboard_paste_notices">クリップボードの貼り付け通知を非表示</string>
     <string name="hide_clipboard_paste_notices_summary">アプリがクリップボードを読み取ったときにトーストを表示しません</string>
     <string name="packages_allowed_read_clipboard_in_background">バックグラウンドでのクリップボード読み取りを許可するアプリ</string>
@@ -920,21 +880,18 @@
     <string name="bypass_system_photo_picker_summary">写真の選択に通常のファイル選択ツールを使い、すべてのフォルダを参照できるようにします</string>
 
     <!-- Downloads, browser, themes, calls -->
-    <string name="download_folder_and_interface_cleanup">ダウンロードフォルダとUIのクリーンアップ</string>
     <string name="block_xldownload_folder">.xlDownloadフォルダの作成をブロック</string>
     <string name="block_xldownload_folder_summary">ダウンロードエンジンが内部ストレージの直下にXunleiのキャッシュフォルダを作成するのを防ぎます</string>
     <string name="hide_xunlei_branding">Xunleiのブランド表示を非表示</string>
     <string name="hide_xunlei_branding_summary">ダウンロードからXunleiの高速化バッジと宣伝文を取り除きます</string>
     <string name="always_show_full_download_link">ダウンロードリンク全体を常に表示</string>
     <string name="always_show_full_download_link_summary">ダウンロードの詳細ページに元のURLを表示し、コピーできるようにします</string>
-    <string name="ad_and_update_cleanup">広告と更新のクリーンアップ</string>
     <string name="skip_splash_screen_and_block_ads">起動画面をスキップして広告をブロック</string>
     <string name="skip_splash_screen_and_block_ads_summary">スプラッシュ広告、ホームページの宣伝ポップアップ、フィード広告をブロックします</string>
     <string name="disable_in_app_update_checks">アプリ内の更新確認とポップアップを無効化</string>
     <string name="disable_in_app_update_checks_summary">ブラウザが新しいバージョンを確認し、更新を促す画面を表示するのを防ぎます</string>
     <string name="hide_simple_home_page_header">シンプルホームページのヘッダーを非表示</string>
     <string name="hide_simple_home_page_header_summary">シンプルホームページ上部の余分なナビゲーションと天気の宣伝バーを取り除きます</string>
-    <string name="browsing_and_advanced_debugging">ブラウジングと高度なデバッグ</string>
     <string name="restore_search_picks_switch">「検索ピックアップ」のスイッチを復元</string>
     <string name="restore_search_picks_switch_summary">ブラウザの設定に、非表示になっている「検索ピックアップ」の項目を再び表示します</string>
     <string name="sync_client_hints_when_switching_ua">UAの切り替え時にClient Hintsを同期</string>
@@ -943,12 +900,10 @@
     <string name="fix_back_button_and_disable_url_summary">ウェブページによる「戻る」ジェスチャーの乗っ取りを防ぎ、内蔵のクラウドURLブロックを解除します</string>
     <string name="enable_legacy_debug_and_staging_menu">旧デバッグメニューとステージングメニューを有効化</string>
     <string name="enable_legacy_debug_and_staging_menu_summary">内蔵のデバッグパネルと、ウェブページの高度なトラブルシューティング項目を使えるようにします</string>
-    <string name="interface_cleanup_and_download_limits">UIのクリーンアップとダウンロード制限</string>
     <string name="skip_splash_screen_and_remove_themes">起動画面をスキップしてテーマの広告を除去</string>
     <string name="skip_splash_screen_and_remove_themes_summary">スプラッシュ広告、おすすめバナー、詳細ページの宣伝カードをブロックします</string>
     <string name="remove_free_download_limit_when_signed">未ログイン時の無料ダウンロード制限を解除</string>
     <string name="remove_free_download_limit_when_signed_summary">ゲストの場合に1日10回までとなっている、無料テーマと壁紙のダウンロード制限を解除します</string>
-    <string name="local_import_and_hidden_features">ローカルインポートと隠し機能</string>
     <string name="restore_local_theme_import_button">ローカルテーマのインポートボタンを復元</string>
     <string name="restore_local_theme_import_button_summary">マイページに、ローカルの.mtzテーマパッケージをインポートする項目を再び表示します</string>
     <string name="unlock_ai_wallpaper_creation">AI壁紙の作成を有効化</string>
@@ -975,13 +930,11 @@
     <string name="unlock_live_rear_dashboard_and_lyrics">背面のライブダッシュボードと全音楽アプリの歌詞を有効化</string>
     <string name="unlock_live_rear_dashboard_and_lyrics_summary">付箋の文字数制限を解除し、サードパーティ製音楽アプリの歌詞を背面ディスプレイにリアルタイムで表示できるようにします</string>
     <string name="custom_rear_display_timeout_seconds">背面ディスプレイの消灯時間を変更（秒）</string>
-    <string name="app_vault_enhancements">App Vaultの拡張</string>
     <string name="remove_app_vault_widget_limit">App Vaultのウィジェット数の制限を解除</string>
     <string name="remove_app_vault_widget_limit_summary">追加できるカードの数を増やし、ウィジェットのすりガラス効果を改善します</string>
     <string name="restart_rear_display_and_app_vault">背面ディスプレイとApp Vaultを再起動</string>
     <string name="restart_rear_display_and_app_vault_summary">両方のプロセスを再起動して、最新の設定を反映します</string>
     <string name="restart_action">再起動</string>
-    <string name="hyperisland_4_0_android_17_live">HyperIsland 4.0 × Android 17ライブアップデート</string>
     <string name="show_third_party_progress_and_live">サードパーティ製アプリの進行状況をHyperIslandに表示</string>
     <string name="show_third_party_progress_and_live_summary">ダウンロード、フードデリバリー、配車、Android 17のライブアップデートの通知をHyperIslandカプセルに変換します</string>
     <string name="unlock_focus_notifications_and_ai_summaries">フォーカス通知とAI要約の制限を解除</string>
@@ -1009,17 +962,14 @@
     <string name="redirect_aivs_cache_folder_summary">Super XiaoAiが内部ストレージの直下に不要なAIVSフォルダを作成するのを防ぎます</string>
     <string name="super_xiaoai_custom_search_url">Super XiaoAiのカスタム検索URL</string>
     <string name="super_xiaoai_custom_search_url_hint" formatted="false">キーワードの位置に%sを入力（空欄でシステムのデフォルト）</string>
-    <string name="messages_cleanup_and_verification_codes">メッセージのクリーンアップと認証コード</string>
     <string name="block_promo_cards_and_bottom_menu">メッセージの宣伝カードと下部メニューをブロック</string>
     <string name="block_promo_cards_and_bottom_menu_summary">サービス通知のスレッドで、宣伝ボタン、カード広告、マーケティング項目を非表示にします</string>
     <string name="copy_verification_codes_automatically">認証コードを自動コピー</string>
     <string name="copy_verification_codes_automatically_summary">新着メッセージから数字または英数字の認証コードを検出し、クリップボードにコピーします</string>
     <string name="hide_overseas_message_and_suspected_fraud">海外メッセージと詐欺の疑いのバナーを非表示</string>
     <string name="hide_overseas_message_and_suspected_fraud_summary">メッセージスレッドの上部に出る、海外の番号とリスクの警告を取り除きます</string>
-    <string name="contacts_and_dialer_cleanup">連絡先と電話のクリーンアップ</string>
     <string name="block_carrier_store_ads_in_contacts">連絡先と電話のキャリアショップ広告をブロック</string>
     <string name="block_carrier_store_ads_in_contacts_summary">イエローページのポップアップ、商品カード、デュアルSIMの宣伝バナーを取り除き、オフラインのクラウド制御を無効にします</string>
-    <string name="barrage_notifications_and_mi_remote">弾幕通知とMiリモート</string>
     <string name="block_splash_and_feed_ads">Miリモートのスプラッシュ広告とフィード広告をブロック</string>
     <string name="block_splash_and_feed_ads_summary">Miリモートの起動画面、全画面広告、トップページの宣伝を取り除きます</string>
     <string name="unlock_barrage_notification_allowlist">弾幕通知の許可リスト制限を解除</string>
@@ -1029,7 +979,6 @@
     <string name="maximum_barrage_text_length">弾幕の最大文字数</string>
     <string name="unit_chars">文字</string>
     <string name="value_chars">%1$s文字</string>
-    <string name="backup_cloud_sync_and_passkeys">バックアップ、クラウド同期、パスキー</string>
     <string name="remove_app_limits_in_backup">XiaomiバックアップとMi Moverのアプリ制限を解除</string>
     <string name="remove_app_limits_in_backup_summary">制限されているシステムコンポーネントと、すべてのサードパーティ製アプリのデータを完全にバックアップおよび移行できるようにします</string>
     <string name="complete_xiaomi_cloud_sync_list">Xiaomi Cloudの全同期項目とTOTPコードの同期</string>
@@ -1123,7 +1072,6 @@
     <string name="mute_nfc_tap_sound_summary">入館カードや交通系カードをタッチしたときに音を鳴らしません</string>
     <string name="turn_nfc_on_and_off">スマートカードに合わせてNFCをオン/オフ</string>
     <string name="turn_nfc_on_and_off_summary">カードのページを開くとNFCをオンにし、元がオフだった場合は閉じた後にオフに戻します</string>
-    <string name="overseas_and_roaming_protection">海外とローミングの保護</string>
     <string name="stop_sim_2_roaming_from_triggering">SIM 2のローミングによるXiaomi SIMアクティベーションを防止</string>
     <string name="stop_sim_2_roaming_from_triggering_summary">ローミング中に料金が発生することのある、国際アクティベーションSMSのバックグラウンド自動送信をブロックします</string>
 
@@ -1381,4 +1329,47 @@
     <!-- Presets -->
     <string name="preset_applied">プリセットを適用しました: %1$s</string>
     <string name="show_icons_hidden">アイコンの表示（非表示: %1$s件）</string>
+
+    <!-- Home page, feature pages and their sections -->
+    <string name="page_status_bar">ステータスバー</string>
+    <string name="page_layout">レイアウト</string>
+    <string name="page_mobile_signal">モバイル電波</string>
+    <string name="page_wifi">Wi-Fi</string>
+    <string name="page_tap_gestures">タップ操作</string>
+    <string name="page_hyperisland">HyperIsland</string>
+    <string name="page_home_gestures">ホーム画面とジェスチャー</string>
+    <string name="page_ai_devices">AIとデバイス連携</string>
+    <string name="page_apps">アプリとインストール</string>
+    <string name="page_privacy">プライバシーとセキュリティ</string>
+    <string name="page_system">システム</string>
+    <string name="page_bluetooth_headsets">Bluetoothイヤホン</string>
+    <string name="page_rear_display">背面ディスプレイ</string>
+    <string name="page_install_restrictions">インストールの制限</string>
+    <string name="page_ads">広告の非表示</string>
+    <string name="page_browser_downloads">ブラウザとダウンロード</string>
+    <string name="page_anti_fraud">詐欺対策とデータ送信</string>
+    <string name="page_permissions">権限とセキュリティアプリ</string>
+    <string name="page_lock_privacy">画面ロック、スクリーンショット、クリップボード</string>
+    <string name="page_display_sound">画面と音</string>
+    <string name="page_background">バックグラウンドとパフォーマンス</string>
+    <string name="page_wireless_debugging">ワイヤレスデバッグ</string>
+    <string name="page_calls_messages">通話とメッセージ</string>
+    <string name="page_sim_nfc">デュアルSIMとNFC</string>
+    <string name="page_keyboards">キーボード</string>
+    <string name="page_files_backup">ファイルとバックアップ</string>
+    <string name="app_vault">App Vault</string>
+    <string name="category_status_bar_summary">レイアウト、時計、電波、Wi-Fi、バッテリー、通信速度</string>
+    <string name="category_hyperisland_summary">常時表示、通知の許可リスト、メディアのフローティングウィンドウ</string>
+    <string name="category_home_gestures_summary">ジェスチャーバー、「戻る」ジェスチャー、最近のタスク、App Vault</string>
+    <string name="category_notifications_summary">通知、バブル、弾幕、コントロールセンターのタイル</string>
+    <string name="category_ai_devices_summary">XiaoAi、Bluetoothイヤホン、デバイス間連携、車載</string>
+    <string name="category_apps_summary">インストールの制限、広告、アプリストア、システムアップデート</string>
+    <string name="category_privacy_summary">詐欺対策、権限、画面ロック、スクリーンショット、クリップボード</string>
+    <string name="category_system_summary">画面、パフォーマンス、通話とメッセージ、ファイル、ワイヤレスデバッグ</string>
+    <string name="section_island_notifications">HyperIslandの通知</string>
+    <string name="section_island_gestures">フローティングウィンドウとジェスチャー</string>
+    <string name="section_store_popups">ポップアップとバックグラウンド動作</string>
+    <string name="section_lock_verification">画面ロックと認証</string>
+    <string name="section_screenshots_clipboard">スクリーンショットとクリップボード</string>
+    <string name="section_backup_sync">バックアップとクラウド同期</string>
 </resources>

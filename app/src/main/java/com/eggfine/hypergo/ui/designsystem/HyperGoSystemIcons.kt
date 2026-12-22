@@ -80,7 +80,7 @@ object HyperGoSystemIcons {
         close()
     }
 
-    /** 1. 时钟与字体 — Circular dial + hour/minute hands */
+    /** Circular dial + hour/minute hands */
     val Clock: ImageVector by lazy {
         strokeIcon("HyperGoClock") {
             addCirclePath(12f, 12f, 8.5f)
@@ -90,7 +90,7 @@ object HyperGoSystemIcons {
         }
     }
 
-    /** 2. 移动网络与 5G — Base station emitter + symmetric dual radio wave arcs + mast */
+    /** Base station emitter + symmetric dual radio wave arcs + mast */
     val Cellular5G: ImageVector by lazy {
         strokeIcon("HyperGoCellular5G") {
             addCirclePath(12f, 10.2f, 1.4f)
@@ -114,30 +114,7 @@ object HyperGoSystemIcons {
         }
     }
 
-    /** 3. 双排信号图标 — 4 stepped signal bars + dual-SIM bottom dots */
-    val DualSignal: ImageVector by lazy {
-        strokeIcon("HyperGoDualSignal") {
-            moveTo(5.0f, 14.4f)
-            lineTo(5.0f, 11.4f)
-            moveTo(9.7f, 14.4f)
-            lineTo(9.7f, 9.1f)
-            moveTo(14.3f, 14.4f)
-            lineTo(14.3f, 6.8f)
-            moveTo(19.0f, 14.4f)
-            lineTo(19.0f, 4.5f)
-
-            moveTo(5.0f, 19.2f)
-            lineTo(5.0f, 17.8f)
-            moveTo(9.7f, 19.2f)
-            lineTo(9.7f, 17.8f)
-            moveTo(14.3f, 19.2f)
-            lineTo(14.3f, 17.8f)
-            moveTo(19.0f, 19.2f)
-            lineTo(19.0f, 17.8f)
-        }
-    }
-
-    /** 4. WLAN 图标 — Concentric Wi-Fi arcs + focal base point */
+    /** Concentric Wi-Fi arcs + focal base point */
     val Wifi: ImageVector by lazy {
         strokeIcon("HyperGoWifi") {
             moveTo(3.2f, 9.8f)
@@ -150,7 +127,7 @@ object HyperGoSystemIcons {
         }
     }
 
-    /** 5. 电池与电量 — Horizontal rounded battery body + positive ear + lightning bolt */
+    /** Horizontal rounded battery body + positive ear + lightning bolt */
     val Battery: ImageVector by lazy {
         strokeIcon("HyperGoBattery") {
             addRoundedRectPath(2.8f, 6.6f, 19.0f, 17.4f, 2.8f)
@@ -163,7 +140,7 @@ object HyperGoSystemIcons {
         }
     }
 
-    /** 6. 实时网速 — Speedometer gauge arc + top-right needle */
+    /** Speedometer gauge arc + top-right needle */
     val NetSpeed: ImageVector by lazy {
         strokeIcon("HyperGoNetSpeed") {
             moveTo(4.6f, 17.2f)
@@ -174,7 +151,7 @@ object HyperGoSystemIcons {
         }
     }
 
-    /** 7. 图标显隐与排序 — Dual horizontal tracks with offset hollow tuning rings */
+    /** Dual horizontal tracks with offset hollow tuning rings */
     val IconTuner: ImageVector by lazy {
         strokeIcon("HyperGoIconTuner") {
             moveTo(4.0f, 8.5f)
@@ -212,25 +189,7 @@ object HyperGoSystemIcons {
         }
     }
 
-    /** 8. 左移与组合图标 — Rounded bar container + left split column & indicators */
-    val LeftCompound: ImageVector by lazy {
-        strokeIcon("HyperGoLeftCompound") {
-            addRoundedRectPath(3.2f, 5.2f, 20.8f, 18.8f, 3.2f)
-            moveTo(9.6f, 5.4f)
-            lineTo(9.6f, 18.6f)
-            moveTo(6.1f, 9.6f)
-            lineTo(6.8f, 9.6f)
-            moveTo(6.1f, 13.2f)
-            lineTo(6.8f, 13.2f)
-            moveTo(17.4f, 12.0f)
-            lineTo(13.0f, 12.0f)
-            moveTo(14.8f, 9.9f)
-            lineTo(12.7f, 12.0f)
-            lineTo(14.8f, 14.1f)
-        }
-    }
-
-    /** 9. 超级岛与手势 — Wide Super Island capsule + top-right sparkle */
+    /** Wide Super Island capsule + top-right sparkle */
     val DynamicIsland: ImageVector by lazy {
         strokeIcon("HyperGoDynamicIsland") {
             addRoundedRectPath(3.2f, 8.6f, 17.8f, 15.4f, 3.4f)
@@ -245,7 +204,7 @@ object HyperGoSystemIcons {
         }
     }
 
-    /** 10. 应用包管理组件 — Rounded package box + downward install arrow */
+    /** Rounded package box + downward install arrow */
     val PackageInstaller: ImageVector by lazy {
         strokeIcon("HyperGoPackageInstaller") {
             addRoundedRectPath(3.8f, 3.8f, 20.2f, 20.2f, 4.0f)
@@ -259,7 +218,7 @@ object HyperGoSystemIcons {
         }
     }
 
-    /** 11. 应用商店 — Rounded shopping tote bag + top handle + smile arc */
+    /** Rounded shopping tote bag + top handle + smile arc */
     val AppMarket: ImageVector by lazy {
         strokeIcon("HyperGoAppMarket") {
             addRoundedRectPath(4.5f, 7.6f, 19.5f, 20.2f, 3.2f)
@@ -270,7 +229,7 @@ object HyperGoSystemIcons {
         }
     }
 
-    /** 12. 系统更新 — Outer circle + upward upgrade arrow */
+    /** Outer circle + upward upgrade arrow */
     val SystemUpdate: ImageVector by lazy {
         strokeIcon("HyperGoSystemUpdate") {
             addCirclePath(12f, 12f, 8.5f)
@@ -282,7 +241,7 @@ object HyperGoSystemIcons {
         }
     }
 
-    /** 13. 云控与反诈管理 — Streamlined shield + interception exclamation */
+    /** Streamlined shield + interception exclamation */
     val AntiFraudShield: ImageVector by lazy {
         strokeIcon("HyperGoAntiFraudShield") {
             addShieldOutline()
@@ -293,7 +252,7 @@ object HyperGoSystemIcons {
         }
     }
 
-    /** 14. 手机管家增强 — Streamlined shield + crisp checkmark */
+    /** Streamlined shield + crisp checkmark */
     val SecurityCenter: ImageVector by lazy {
         strokeIcon("HyperGoSecurityCenter") {
             addShieldOutline()
@@ -303,7 +262,7 @@ object HyperGoSystemIcons {
         }
     }
 
-    /** 15. 核心破解与安装 — Square CPU/kernel chip + inner die + 8 side pins */
+    /** Square CPU/kernel chip + inner die + 8 side pins */
     val CorePatch: ImageVector by lazy {
         strokeIcon("HyperGoCorePatch") {
             addRoundedRectPath(6.6f, 6.6f, 17.4f, 17.4f, 2.2f)
@@ -329,7 +288,7 @@ object HyperGoSystemIcons {
         }
     }
 
-    /** 16. 显示与安全限制 — Rounded screen frame + viewport corner brackets */
+    /** Rounded screen frame + viewport corner brackets */
     val DisplaySecurity: ImageVector by lazy {
         strokeIcon("HyperGoDisplaySecurity") {
             addRoundedRectPath(3.4f, 5.0f, 20.6f, 19.0f, 3.0f)
@@ -342,7 +301,7 @@ object HyperGoSystemIcons {
         }
     }
 
-    /** 17. 后台与温控优化 — Thermometer bulb + stem + scale ticks */
+    /** Thermometer bulb + stem + scale ticks */
     val ThermalPerf: ImageVector by lazy {
         strokeIcon("HyperGoThermalPerf") {
             moveTo(9.2f, 13.6f)
@@ -361,7 +320,7 @@ object HyperGoSystemIcons {
         }
     }
 
-    /** 18. 手势与导航 — Bottom gesture bar pill + upward swipe arrow */
+    /** Bottom gesture bar pill + upward swipe arrow */
     val GestureNav: ImageVector by lazy {
         strokeIcon("HyperGoGestureNav") {
             moveTo(6.4f, 19.2f)
@@ -374,7 +333,7 @@ object HyperGoSystemIcons {
         }
     }
 
-    /** 19. 系统设置增强 — Smooth rounded HyperOS hexagon nut + center aperture */
+    /** Smooth rounded HyperOS hexagon nut + center aperture */
     val SettingsGear: ImageVector by lazy {
         strokeIcon("HyperGoSettingsGear") {
             moveTo(10.6f, 3.9f)
@@ -394,7 +353,7 @@ object HyperGoSystemIcons {
         }
     }
 
-    /** 20. 文件与存储限制 — Rounded folder outline + inner crease */
+    /** Rounded folder outline + inner crease */
     val FileStorage: ImageVector by lazy {
         strokeIcon("HyperGoFileStorage") {
             moveTo(3.5f, 8.0f)
@@ -413,28 +372,7 @@ object HyperGoSystemIcons {
         }
     }
 
-    /** 21. 作用域与热重载 — Dual circular sync arrows + center target dot */
-    val ScopeReload: ImageVector by lazy {
-        strokeIcon("HyperGoScopeReload") {
-            // Upper clockwise arc
-            moveTo(5.2f, 9.0f)
-            arcTo(7.5f, 7.5f, 0f, isMoreThanHalf = false, isPositiveArc = true, 18.8f, 9.0f)
-            moveTo(16.0f, 8.8f)
-            lineTo(19.0f, 9.2f)
-            lineTo(18.8f, 6.2f)
-
-            // Lower clockwise arc
-            moveTo(18.8f, 15.0f)
-            arcTo(7.5f, 7.5f, 0f, isMoreThanHalf = false, isPositiveArc = true, 5.2f, 15.0f)
-            moveTo(8.0f, 15.2f)
-            lineTo(5.0f, 14.8f)
-            lineTo(5.2f, 17.8f)
-
-            addCirclePath(12f, 12f, 1.5f)
-        }
-    }
-
-    /** 22. 安全模式与日志诊断 — Rounded terminal window + `>_` prompt */
+    /** Rounded terminal window + `>_` prompt */
     val DiagnosticsTerminal: ImageVector by lazy {
         strokeIcon("HyperGoDiagnosticsTerminal") {
             addRoundedRectPath(3.2f, 4.8f, 20.8f, 19.2f, 3.0f)
@@ -446,24 +384,7 @@ object HyperGoSystemIcons {
         }
     }
 
-    /** 23. 下载管理净化 — Downward arrow + rounded download tray */
-    val DownloadManager: ImageVector by lazy {
-        strokeIcon("HyperGoDownloadManager") {
-            moveTo(12.0f, 4.2f)
-            lineTo(12.0f, 14.2f)
-            moveTo(8.4f, 10.8f)
-            lineTo(12.0f, 14.4f)
-            lineTo(15.6f, 10.8f)
-            moveTo(4.2f, 14.8f)
-            lineTo(4.2f, 17.4f)
-            arcTo(2.4f, 2.4f, 0f, isMoreThanHalf = false, isPositiveArc = false, 6.6f, 19.8f)
-            lineTo(17.4f, 19.8f)
-            arcTo(2.4f, 2.4f, 0f, isMoreThanHalf = false, isPositiveArc = false, 19.8f, 17.4f)
-            lineTo(19.8f, 14.8f)
-        }
-    }
-
-    /** 24. 小米浏览器净化 — Globe outline + meridian arcs + equator */
+    /** Globe outline + meridian arcs + equator */
     val BrowserGlobe: ImageVector by lazy {
         strokeIcon("HyperGoBrowserGlobe") {
             addCirclePath(12f, 12f, 8.5f)
@@ -475,7 +396,7 @@ object HyperGoSystemIcons {
         }
     }
 
-    /** 25. 主题壁纸增强 — Artist palette contour + 3 hollow pigment rings */
+    /** Artist palette contour + 3 hollow pigment rings */
     val ThemePalette: ImageVector by lazy {
         strokeIcon("HyperGoThemePalette") {
             moveTo(12.0f, 3.5f)
@@ -491,7 +412,7 @@ object HyperGoSystemIcons {
         }
     }
 
-    /** 26. 通话净化与增强 — Smooth handset silhouette + dual call signal arcs */
+    /** Smooth handset silhouette + dual call signal arcs */
     val PhoneCall: ImageVector by lazy {
         strokeIcon("HyperGoPhoneCall") {
             moveTo(6.4f, 4.6f)
@@ -514,7 +435,7 @@ object HyperGoSystemIcons {
         }
     }
 
-    /** 27. 妙享背屏生态与看板 — Phone rear shell + upper sub-screen window + lens & live ticker */
+    /** Phone rear shell + upper sub-screen window + lens & live ticker */
     val SubScreenRear: ImageVector by lazy {
         strokeIcon("HyperGoSubScreenRear") {
             addRoundedRectPath(5.0f, 2.8f, 19.0f, 21.2f, 3.0f)
@@ -527,7 +448,7 @@ object HyperGoSystemIcons {
         }
     }
 
-    /** 28. 澎湃 AI 开放化 — 4-point HyperAI star + companion sparkle */
+    /** 4-point HyperAI star + companion sparkle */
     val SparkleAi: ImageVector by lazy {
         strokeIcon("HyperGoSparkleAi") {
             moveTo(11.2f, 3.4f)
@@ -543,48 +464,7 @@ object HyperGoSystemIcons {
         }
     }
 
-    /** 29. 超级岛 4.0 与锁屏手电筒 — Live capsule + sleek torch beam */
-    val FlashlightIsland: ImageVector by lazy {
-        strokeIcon("HyperGoFlashlightIsland") {
-            addRoundedRectPath(5.4f, 3.4f, 18.6f, 8.0f, 2.3f)
-            addCirclePath(8.4f, 5.7f, 0.7f)
-            moveTo(11.2f, 5.7f)
-            lineTo(15.6f, 5.7f)
-            moveTo(9.0f, 11.4f)
-            lineTo(15.0f, 11.4f)
-            lineTo(13.7f, 14.3f)
-            lineTo(13.7f, 19.0f)
-            arcTo(1.7f, 1.7f, 0f, isMoreThanHalf = false, isPositiveArc = true, 10.3f, 19.0f)
-            lineTo(10.3f, 14.3f)
-            close()
-        }
-    }
-
-    /** 30. 短信、通讯录与基带通信 — Rounded message bubble + modem carrier wave */
-    val MessageModem: ImageVector by lazy {
-        strokeIcon("HyperGoMessageModem") {
-            moveTo(6.4f, 5.2f)
-            lineTo(15.2f, 5.2f)
-            arcTo(2.8f, 2.8f, 0f, isMoreThanHalf = false, isPositiveArc = true, 18.0f, 8.0f)
-            lineTo(18.0f, 14.0f)
-            arcTo(2.8f, 2.8f, 0f, isMoreThanHalf = false, isPositiveArc = true, 15.2f, 16.8f)
-            lineTo(9.4f, 16.8f)
-            lineTo(5.6f, 19.8f)
-            lineTo(5.6f, 16.6f)
-            arcTo(2.4f, 2.4f, 0f, isMoreThanHalf = false, isPositiveArc = true, 3.6f, 14.0f)
-            lineTo(3.6f, 8.0f)
-            arcTo(2.8f, 2.8f, 0f, isMoreThanHalf = false, isPositiveArc = true, 6.4f, 5.2f)
-            close()
-            moveTo(7.6f, 9.6f)
-            lineTo(14.0f, 9.6f)
-            moveTo(7.6f, 12.8f)
-            lineTo(11.8f, 12.8f)
-            moveTo(17.2f, 2.8f)
-            arcTo(3.8f, 3.8f, 0f, isMoreThanHalf = false, isPositiveArc = true, 21.0f, 6.6f)
-        }
-    }
-
-    /** 31. 实用系统组件与输入法 — Toolbox / IME keyboard frame + top handle + spacebar */
+    /** Toolbox / IME keyboard frame + top handle + spacebar */
     val ToolboxIme: ImageVector by lazy {
         strokeIcon("HyperGoToolboxIme") {
             addRoundedRectPath(3.4f, 6.6f, 20.6f, 19.4f, 2.8f)
@@ -605,7 +485,7 @@ object HyperGoSystemIcons {
         }
     }
 
-    /** 32. 通知与控制中心 — Dual horizontal control tracks + hollow thumb rings */
+    /** Dual horizontal control tracks + hollow thumb rings */
     val NotifControl: ImageVector by lazy {
         strokeIcon("HyperGoNotifControl") {
             moveTo(4.0f, 8.2f)
@@ -622,7 +502,7 @@ object HyperGoSystemIcons {
         }
     }
 
-    /** 33. 蓝牙与音频增强 — Classic Bluetooth rune + acoustic wave arc */
+    /** Classic Bluetooth rune + acoustic wave arc */
     val BluetoothAudio: ImageVector by lazy {
         strokeIcon("HyperGoBluetoothAudio") {
             moveTo(6.8f, 7.8f)
@@ -636,7 +516,7 @@ object HyperGoSystemIcons {
         }
     }
 
-    /** 34. CarWith 车载互联 — Steering wheel outer rim + center hub + 3 spokes */
+    /** Steering wheel outer rim + center hub + 3 spokes */
     val CarWithWheel: ImageVector by lazy {
         strokeIcon("HyperGoCarWithWheel") {
             addCirclePath(12f, 12f, 8.5f)
@@ -650,7 +530,7 @@ object HyperGoSystemIcons {
         }
     }
 
-    /** 35. HyperConnect 跨端互通 — Overlapping tablet/screen & companion phone */
+    /** Overlapping tablet/screen & companion phone */
     val HyperConnectLink: ImageVector by lazy {
         strokeIcon("HyperGoHyperConnectLink") {
             moveTo(13.0f, 16.2f)
@@ -665,7 +545,7 @@ object HyperGoSystemIcons {
         }
     }
 
-    /** 36. 基带与双卡网络 — Clipped-corner SIM card + inner gold-pad contour */
+    /** Clipped-corner SIM card + inner gold-pad contour */
     val SimModem: ImageVector by lazy {
         strokeIcon("HyperGoSimModem") {
             moveTo(7.4f, 3.5f)
@@ -682,7 +562,7 @@ object HyperGoSystemIcons {
         }
     }
 
-    /** 37. 分享与全局搜索 — Search lens + upward share arrow inside */
+    /** Search lens + upward share arrow inside */
     val ShareSearch: ImageVector by lazy {
         strokeIcon("HyperGoShareSearch") {
             addCirclePath(10.6f, 10.6f, 6.6f)
@@ -696,16 +576,25 @@ object HyperGoSystemIcons {
         }
     }
 
-    /** 38. NFC 与漫游增强 — Smart card + contactless NFC wave arcs */
-    val NfcCard: ImageVector by lazy {
-        strokeIcon("HyperGoNfcCard") {
-            addRoundedRectPath(3.4f, 6.2f, 15.8f, 17.8f, 2.2f)
-            moveTo(6.6f, 10.4f)
-            lineTo(11.4f, 10.4f)
-            moveTo(17.8f, 9.2f)
-            arcTo(4.0f, 4.0f, 0f, isMoreThanHalf = false, isPositiveArc = true, 17.8f, 14.8f)
-            moveTo(19.8f, 7.0f)
-            arcTo(7.0f, 7.0f, 0f, isMoreThanHalf = false, isPositiveArc = true, 19.8f, 17.0f)
+    /** Circle with a slash, for what is kept from showing up */
+    val Block: ImageVector by lazy {
+        strokeIcon("HyperGoBlock") {
+            addCirclePath(12.0f, 12.0f, 8.4f)
+            moveTo(6.1f, 6.1f)
+            lineTo(17.9f, 17.9f)
+        }
+    }
+
+    /** Closed padlock */
+    val Lock: ImageVector by lazy {
+        strokeIcon("HyperGoLock") {
+            addRoundedRectPath(5.0f, 10.6f, 19.0f, 20.4f, 2.8f)
+            moveTo(8.0f, 10.6f)
+            lineTo(8.0f, 7.6f)
+            arcTo(4.0f, 4.0f, 0f, isMoreThanHalf = false, isPositiveArc = true, 16.0f, 7.6f)
+            lineTo(16.0f, 10.6f)
+            moveTo(12.0f, 14.4f)
+            lineTo(12.0f, 16.6f)
         }
     }
 }

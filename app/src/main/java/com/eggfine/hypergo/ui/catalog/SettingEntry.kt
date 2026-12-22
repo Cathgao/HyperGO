@@ -25,10 +25,12 @@ class SettingEntry internal constructor(
     val page: HyperGoSubPage,
     @StringRes val titleRes: Int,
     @StringRes private val titleArgRes: Int?,
-    /** Names the part of the page when the title alone is ambiguous there. */
-    @StringRes private val groupRes: Int?,
+    /** Names the part of the page when the title alone does not say which one it is. */
+    @StringRes val groupRes: Int?,
     /** What has to restart after a change; `null` when it applies right away. */
     val scope: RestartScope?,
+    /** Followed live by the status bar hooks, which only need System UI to have started with them. */
+    val isStatusBar: Boolean,
     private val gates: List<SettingGate>,
     /** Other pages that show the same setting, with the condition under which it matters there. */
     private val alsoOn: Map<HyperGoSubPage, (ConfigSnapshot) -> Boolean>,
@@ -77,7 +79,9 @@ internal class SettingSection<C>(
     private val scope: RestartScope?,
     private val read: (ConfigSnapshot) -> C,
     private val write: (ConfigSnapshot, C) -> ConfigSnapshot,
-    private val out: MutableList<SettingEntry>
+    private val out: MutableList<SettingEntry>,
+    @StringRes private val group: Int? = null,
+    private val isStatusBar: Boolean = false
 ) {
     private val gates = ArrayDeque<SettingGate>()
 
@@ -93,7 +97,7 @@ internal class SettingSection<C>(
         get: C.() -> V,
         set: C.(V) -> C,
         @StringRes titleArg: Int? = null,
-        @StringRes group: Int? = null,
+        @StringRes group: Int? = this.group,
         scope: RestartScope? = this.scope,
         alsoOn: Map<HyperGoSubPage, (ConfigSnapshot) -> Boolean> = emptyMap(),
         isOn: ((V) -> Boolean)? = null,
@@ -105,6 +109,7 @@ internal class SettingSection<C>(
             titleArgRes = titleArg,
             groupRes = group,
             scope = scope,
+            isStatusBar = isStatusBar,
             gates = gates.toList(),
             alsoOn = alsoOn,
             same = { a, b -> read(a).get() == read(b).get() },
@@ -119,7 +124,7 @@ internal class SettingSection<C>(
         get: C.() -> Boolean,
         set: C.(Boolean) -> C,
         @StringRes titleArg: Int? = null,
-        @StringRes group: Int? = null,
+        @StringRes group: Int? = this.group,
         scope: RestartScope? = this.scope,
         alsoOn: Map<HyperGoSubPage, (ConfigSnapshot) -> Boolean> = emptyMap()
     ) = entry(title, get, set, titleArg, group, scope, alsoOn, isOn = { it }) { on ->

@@ -58,43 +58,21 @@
     <string name="clean_and_quiet_preset_summary">Supprime les publicités de la boutique d’applis, de l’installateur, de Messages et de Sécurité, et passe les comptes à rebours de risque</string>
     <string name="power_user_status_bar_preset">Barre d’état avancée</string>
     <string name="power_user_status_bar_preset_summary">Horloge avec secondes, débit réseau en direct et détails de puissance de la batterie</string>
-    <string name="row_size_and_position">Taille et position de la ligne</string>
     <string name="page_clock_font">Horloge et police</string>
-    <string name="mobile_network_and_5g">Réseau mobile et 5G</string>
-    <string name="stacked_signal_icon">Icône de signal empilé</string>
     <string name="wifi_icon">Icône Wi-Fi</string>
     <string name="battery">Batterie</string>
     <string name="network_speed">Débit réseau</string>
-    <string name="icon_visibility_and_order">Visibilité et ordre des icônes</string>
-    <string name="left_side_and_combined_icons">Icônes à gauche et combinées</string>
-    <string name="always_on_hyperisland_and_gestures">HyperIsland en permanence et gestes</string>
-    <string name="hyperisland_4_0_and_lock_screen">HyperIsland 4.0 et lampe de poche</string>
     <string name="notifications_and_control_center">Notifications et centre de contrôle</string>
-    <string name="gestures_and_recents">Gestes et applis récentes</string>
-    <string name="rear_display_and_app_vault">Écran arrière et App Vault</string>
     <string name="page_hyperai_taplus">HyperAI et Taplus</string>
-    <string name="bluetooth_and_audio">Bluetooth et audio</string>
     <string name="carwith">CarWith</string>
     <string name="hyperconnect">HyperConnect</string>
     <string name="package_installer">Installateur d’applis</string>
     <string name="page_app_store">Boutique d’applis Xiaomi</string>
-    <string name="page_system_update">Contrôle des mises à jour</string>
-    <string name="page_downloads">Nettoyage de Téléchargements</string>
     <string name="xiaomi_browser">Navigateur Xiaomi</string>
     <string name="themes">Thèmes</string>
-    <string name="calls_and_voip_recording">Appels et enregistrement VoIP</string>
     <string name="messages_and_contacts">Messages et Contacts</string>
-    <string name="modem_and_dual_sim">Modem et double SIM</string>
-    <string name="cloud_control_anti_fraud_and_telemetry">Contrôle cloud, antifraude et télémétrie</string>
-    <string name="page_security_app">Appli Sécurité</string>
-    <string name="corepatch_and_app_installation">CorePatch et installation d’applis</string>
-    <string name="display_and_security_limits">Limites d’affichage et de sécurité</string>
-    <string name="background_and_thermal_tuning">Arrière-plan et gestion thermique</string>
     <string name="page_settings_app">Appli Paramètres</string>
-    <string name="file_and_storage_limits">Accès aux fichiers et au stockage</string>
     <string name="page_share_search">Partage et recherche globale</string>
-    <string name="nfc_and_roaming">NFC et itinérance</string>
-    <string name="page_system_tools">Outils système et claviers</string>
     <string name="scopes_and_hot_reload">Portées et rechargement à chaud</string>
     <string name="safe_mode_and_diagnostics">Mode sans échec et diagnostic</string>
     <string name="scope_systemui_control_center">Interface système et centre de contrôle</string>
@@ -404,14 +382,8 @@
     <string name="tap_add_missing_recommended_hyperos_4">Appuyez pour ajouter les portées HyperOS 4 recommandées manquantes (%1$s)</string>
     <string name="scopes_add_missing">Ajouter (%1$s/%2$s)</string>
     <string name="scopes_ratio">Portées : %1$s/%2$s</string>
-    <string name="status_bar_and_hyperisland">Barre d’état et HyperIsland</string>
     <string name="clock">Horloge</string>
     <string name="custom">Personnalisé</string>
-    <string name="home_screen_notifications_and_control_center">Écran d’accueil, notifications et centre de contrôle</string>
-    <string name="hyperai_and_cross_device_features">HyperAI et fonctions multi-appareils</string>
-    <string name="app_cleanup_and_downloads">Nettoyage d’applis et téléchargements</string>
-    <string name="communication_privacy_and_security">Communication, confidentialité et sécurité</string>
-    <string name="system_framework_and_power_tools">Framework système et outils avancés</string>
 
     <!-- Status bar: row -->
     <string name="row_adjustments">Réglages de la ligne</string>
@@ -511,7 +483,6 @@
     <string name="small_built_in_network_type">Petit type de réseau intégré</string>
     <string name="large_standalone_network_type">Grand type de réseau séparé</string>
     <string name="large_text_vertical_offset">Décalage vertical du grand texte</string>
-    <string name="type_font_weight_and_size">Police, graisse et taille du type</string>
     <string name="hide_type_when_disconnected">Masquer le type si déconnecté</string>
     <string name="icon_style_and_padding">Style d’icône et marges</string>
     <string name="custom_wifi_icon">Icône Wi-Fi personnalisée</string>
@@ -609,7 +580,6 @@
     <string name="always_on_width">Largeur en mode permanent</string>
     <string name="always_on_height">Hauteur en mode permanent</string>
     <string name="top_vertical_adjustment">Ajustement vertical en haut</string>
-    <string name="hyperisland_and_status_toasts">HyperIsland et toasts d’état</string>
     <string name="unlock_hyperisland_focus_notification_allowlist">HyperIsland / notifications Focus pour toutes les applis</string>
     <string name="unlock_hyperisland_focus_notification_allowlist_summary">Toute appli peut envoyer des capsules de notification en direct contenant des paramètres Focus</string>
     <string name="unlock_floating_windows_media_island">Autoriser la fenêtre flottante pour l’îlot multimédia</string>
@@ -619,18 +589,15 @@
     <string name="status_bar_tap_gestures">Appuis sur la barre d’état</string>
     <string name="tap_empty_area">Appui sur une zone vide</string>
     <string name="double_tap_empty_area">Double appui sur une zone vide</string>
-    <string name="region_sampling">Échantillonnage de zone</string>
     <string name="adaptive_light_dark_sampling">Échantillonnage adaptatif clair/sombre</string>
     <string name="force_on">Forcer l’activation</string>
     <string name="force_off">Forcer la désactivation</string>
 
     <!-- Installer, app store, updater, security -->
-    <string name="interface_cleanup">Nettoyage de l’interface</string>
     <string name="block_ads_and_recommendations_on_install">Bloquer publicités et recommandations à l’installation</string>
     <string name="block_ads_and_recommendations_on_install_summary">Masque les cartes d’applis recommandées et les bannières promotionnelles</string>
     <string name="show_full_app_info_on_install">Infos complètes de l’appli à l’installation</string>
     <string name="show_full_app_info_on_install_summary">Affiche aussi le nom de package, la version, le SDK cible et la taille</string>
-    <string name="remove_restrictions">Levée des restrictions</string>
     <string name="turn_off_pure_mode_and_risk">Désactiver le mode pur et le blocage des risques</string>
     <string name="turn_off_pure_mode_and_risk_summary">Désactive les alertes de protection et les restrictions FullSafe</string>
     <string name="remove_frequent_install_limit">Lever la limite d’installations fréquentes</string>
@@ -640,10 +607,8 @@
     <string name="fast_install_by_faking_offline">Installation rapide (hors ligne simulé)</string>
     <string name="fast_install_by_faking_offline_summary">Fait croire à l’installateur que l’appareil est hors ligne, ce qui évite les vérifications en ligne et les publicités</string>
     <string name="treat_every_install_as_system_app">Traiter chaque installation comme appli système</string>
-    <string name="source_spoofing">Falsification de la source</string>
     <string name="custom_installer_package_name">Source d’installation personnalisée</string>
     <string name="custom_installer_package_name_hint">Sans sélection, la source d’origine est utilisée</string>
-    <string name="ad_and_pop_up_cleanup">Nettoyage des publicités et pop-ups</string>
     <string name="skip_splash_ads">Ignorer les publicités au démarrage</string>
     <string name="clean_up_search_and_recommendation_ads">Filtrer publicités de recherche et recommandations</string>
     <string name="clean_up_search_and_recommendation_ads_summary">Filtre les tendances, les suggestions de recherche, les promotions de la page Moi et les bannières publicitaires</string>
@@ -706,7 +671,6 @@
     <string name="block_malicious_app_found_notifications_summary">Désactive les alertes d’applis à risque et la coupure réseau forcée</string>
     <string name="remove_report_button_from_app_info">Retirer le bouton Signaler des infos de l’appli</string>
     <string name="remove_report_button_from_app_info_summary">Masque l’entrée de signalement dans l’angle supérieur ou en bas de la page de détails de l’appli</string>
-    <string name="home_page_cleanup_score_lock">Accueil épuré, score verrouillé et boîtes à outils</string>
     <string name="lock_security_score_at_100">Verrouiller le score de sécurité à 100</string>
     <string name="lock_security_score_at_100_summary">Maintient le score de la page d’accueil à 100 et désactive les déductions automatiques</string>
     <string name="clean_up_home_page_cards">Retirer cartes et pastilles rouges de l’accueil</string>
@@ -715,7 +679,6 @@
     <string name="skip_security_splash_screen_summary">Ouvre Sécurité directement sur sa page d’accueil, sans écran publicitaire</string>
     <string name="clean_up_sidebar_game_and_video">Nettoyer barre latérale et boîtes à outils jeux et vidéo</string>
     <string name="clean_up_sidebar_game_and_video_summary">Supprime les applis recommandées de la barre latérale, bloque les publicités du centre de jeux et lève la limite thermique de la boîte à outils vidéo</string>
-    <string name="app_management_app_lock_and_power">Gestion et verrouillage des applis, économie d’énergie</string>
     <string name="advanced_app_info_and_tap_launch">Infos avancées de l’appli et lancement par appui</string>
     <string name="advanced_app_info_and_tap_launch_summary">Affiche le chemin de l’APK, l’UID et les versions du SDK. Appuyez sur l’icône de l’appli pour la lancer</string>
     <string name="network_and_power_control_system_apps">Contrôle réseau et énergie des applis système</string>
@@ -726,7 +689,6 @@
     <string name="shuffle_app_lock_keypad_summary">Change la place des chiffres à chaque saisie du code de verrouillage des applis, contre les regards indiscrets</string>
     <string name="hide_20_percent_low_battery_dialog" formatted="false">Masquer l’alerte de batterie faible à 20 %</string>
     <string name="hide_20_percent_low_battery_dialog_summary" formatted="false">La fenêtre d’économie d’énergie ne vous interrompt plus lorsque la batterie descend à 20 %</string>
-    <string name="battery_usage_ranking">Classement de la consommation</string>
     <string name="show_screen_usage_and_screen">Afficher consommation et durée d’allumage de l’écran</string>
     <string name="show_screen_usage_and_screen_summary">Rétablit la consommation et la durée d’allumage de l’écran dans les détails d’utilisation de la batterie</string>
     <string name="show_hidden_apps_and_system_usage">Afficher applis masquées et consommation système</string>
@@ -753,7 +715,6 @@
     <string name="bypass_adb_and_shell_install_checks_summary">adb install s’exécute immédiatement, sans confirmation</string>
     <string name="disable_forced_app_link_domain_verification">Désactiver la vérification forcée du domaine des liens</string>
     <string name="disable_forced_app_link_domain_verification_summary">Les liens ne sont plus réservés à l’appli officielle : vous pouvez choisir un navigateur ou un client tiers</string>
-    <string name="window_security_and_redirect_limits">Sécurité des fenêtres et limites de redirection</string>
     <string name="allow_screenshots_and_recording_on_protected">Autoriser captures et enregistrement des pages protégées</string>
     <string name="allow_screenshots_and_recording_on_protected_summary">Ignore FLAG_SECURE partout : la diffusion et l’enregistrement d’écran n’affichent plus d’écran noir</string>
     <string name="disable_72_hour_lock_screen_password">Désactiver la demande de mot de passe toutes les 72 h</string>
@@ -805,7 +766,6 @@
     <string name="stop_non_thermal_screen_dimming_summary">Empêche l’écran de réduire sa luminosité maximale sous forte charge ou dans certaines applis</string>
     <string name="remove_navigation_charging_limit">Lever la limite de charge en navigation</string>
     <string name="remove_navigation_charging_limit_summary">Conserve la charge rapide normale pendant la navigation avec une appli de cartographie</string>
-    <string name="clipboard_and_wake_up_tuning">Presse-papiers et réveils d’applis</string>
     <string name="hide_clipboard_paste_notices">Masquer les avis de collage</string>
     <string name="hide_clipboard_paste_notices_summary">Plus de toast lorsqu’une appli lit le presse-papiers</string>
     <string name="packages_allowed_read_clipboard_in_background">Applis pouvant lire le presse-papiers en arrière-plan</string>
@@ -920,21 +880,18 @@
     <string name="bypass_system_photo_picker_summary">Envoie les demandes de photos au sélecteur de fichiers complet, pour parcourir n’importe quel dossier</string>
 
     <!-- Downloads, browser, themes, calls -->
-    <string name="download_folder_and_interface_cleanup">Nettoyage du dossier et de l’interface</string>
     <string name="block_xldownload_folder">Bloquer le dossier .xlDownload</string>
     <string name="block_xldownload_folder_summary">Empêche le moteur de téléchargement de créer le dossier de cache Xunlei à la racine du stockage interne</string>
     <string name="hide_xunlei_branding">Masquer la marque Xunlei</string>
     <string name="hide_xunlei_branding_summary">Retire de Téléchargements les badges d’accélération et les textes promotionnels Xunlei</string>
     <string name="always_show_full_download_link">Toujours afficher le lien complet</string>
     <string name="always_show_full_download_link_summary">Affiche l’URL d’origine sur la page de détails du téléchargement et permet de la copier</string>
-    <string name="ad_and_update_cleanup">Nettoyage des publicités et mises à jour</string>
     <string name="skip_splash_screen_and_block_ads">Ignorer l’écran de démarrage et bloquer les publicités</string>
     <string name="skip_splash_screen_and_block_ads_summary">Bloque les publicités au démarrage, les pop-ups promotionnels de l’accueil et les publicités du flux</string>
     <string name="disable_in_app_update_checks">Désactiver la recherche de mises à jour et ses pop-ups</string>
     <string name="disable_in_app_update_checks_summary">Empêche le navigateur de rechercher de nouvelles versions et de proposer la mise à niveau</string>
     <string name="hide_simple_home_page_header">Masquer l’en-tête de l’accueil simplifié</string>
     <string name="hide_simple_home_page_header_summary">Retire la barre superflue de navigation et de météo en haut de la page d’accueil simplifiée</string>
-    <string name="browsing_and_advanced_debugging">Navigation et débogage avancé</string>
     <string name="restore_search_picks_switch">Rétablir l’option « Sélection de recherche »</string>
     <string name="restore_search_picks_switch_summary">Réaffiche l’option masquée « Sélection de recherche » dans les paramètres du navigateur</string>
     <string name="sync_client_hints_when_switching_ua">Synchroniser Client Hints au changement d’UA</string>
@@ -943,12 +900,10 @@
     <string name="fix_back_button_and_disable_url_summary">Empêche les pages de détourner le geste Retour et lève le blocage d’URL cloud intégré</string>
     <string name="enable_legacy_debug_and_staging_menu">Activer l’ancien menu de débogage et de préproduction</string>
     <string name="enable_legacy_debug_and_staging_menu_summary">Débloque le panneau de débogage intégré et les options avancées de dépannage des pages</string>
-    <string name="interface_cleanup_and_download_limits">Nettoyage de l’interface et limites de téléchargement</string>
     <string name="skip_splash_screen_and_remove_themes">Ignorer l’écran de démarrage et les publicités de Thèmes</string>
     <string name="skip_splash_screen_and_remove_themes_summary">Bloque les publicités au démarrage, les bannières de recommandation et les cartes promotionnelles des pages de détails</string>
     <string name="remove_free_download_limit_when_signed">Lever la limite de téléchargements gratuits sans compte</string>
     <string name="remove_free_download_limit_when_signed_summary">Supprime la limite de 10 téléchargements gratuits de thèmes et fonds d’écran par jour pour les invités</string>
-    <string name="local_import_and_hidden_features">Importation locale et fonctions masquées</string>
     <string name="restore_local_theme_import_button">Rétablir le bouton d’importation de thèmes locaux</string>
     <string name="restore_local_theme_import_button_summary">Rétablit sur la page Moi l’entrée d’importation de packages de thème .mtz locaux</string>
     <string name="unlock_ai_wallpaper_creation">Débloquer la création de fonds d’écran par IA</string>
@@ -975,13 +930,11 @@
     <string name="unlock_live_rear_dashboard_and_lyrics">Tableau de bord arrière et paroles pour toutes les applis musicales</string>
     <string name="unlock_live_rear_dashboard_and_lyrics_summary">Supprime la limite de longueur des notes et permet aux applis musicales tierces d’afficher les paroles en direct sur l’écran arrière</string>
     <string name="custom_rear_display_timeout_seconds">Mise en veille de l’écran arrière (secondes)</string>
-    <string name="app_vault_enhancements">Améliorations d’App Vault</string>
     <string name="remove_app_vault_widget_limit">Lever la limite de widgets d’App Vault</string>
     <string name="remove_app_vault_widget_limit_summary">Permet d’ajouter davantage de cartes et améliore l’effet de verre dépoli des widgets</string>
     <string name="restart_rear_display_and_app_vault">Redémarrer l’écran arrière et App Vault</string>
     <string name="restart_rear_display_and_app_vault_summary">Redémarre les deux processus pour appliquer les derniers paramètres</string>
     <string name="restart_action">Redémarrer</string>
-    <string name="hyperisland_4_0_android_17_live">HyperIsland 4.0 × Live Updates d’Android 17</string>
     <string name="show_third_party_progress_and_live">Progression et état en direct des applis tierces dans HyperIsland</string>
     <string name="show_third_party_progress_and_live_summary">Transforme en capsules HyperIsland les notifications de téléchargement, de livraison de repas, de VTC et Live Updates d’Android 17</string>
     <string name="unlock_focus_notifications_and_ai_summaries">Débloquer notifications Focus et résumés IA</string>
@@ -1009,17 +962,14 @@
     <string name="redirect_aivs_cache_folder_summary">Empêche Super XiaoAi de créer le dossier inutile AIVS à la racine du stockage interne</string>
     <string name="super_xiaoai_custom_search_url">URL de recherche personnalisée de Super XiaoAi</string>
     <string name="super_xiaoai_custom_search_url_hint" formatted="false">Inclure %s à la place du mot clé. Vide = par défaut</string>
-    <string name="messages_cleanup_and_verification_codes">Nettoyage de Messages et codes de validation</string>
     <string name="block_promo_cards_and_bottom_menu">Bloquer cartes promotionnelles et menu du bas dans Messages</string>
     <string name="block_promo_cards_and_bottom_menu_summary">Masque les boutons promotionnels, les cartes publicitaires et les entrées marketing dans les conversations de service</string>
     <string name="copy_verification_codes_automatically">Copier automatiquement les codes de validation</string>
     <string name="copy_verification_codes_automatically_summary">Détecte les codes numériques ou alphanumériques dans les nouveaux messages et les copie dans le presse-papiers</string>
     <string name="hide_overseas_message_and_suspected_fraud">Masquer les bannières de SMS étranger et de fraude présumée</string>
     <string name="hide_overseas_message_and_suspected_fraud_summary">Retire les avertissements de numéro étranger et de risque en haut des conversations</string>
-    <string name="contacts_and_dialer_cleanup">Nettoyage de Contacts et Téléphone</string>
     <string name="block_carrier_store_ads_in_contacts">Bloquer les publicités d’opérateur dans Contacts et Téléphone</string>
     <string name="block_carrier_store_ads_in_contacts_summary">Retire les pop-ups de l’annuaire, les cartes de produits et les bannières double SIM, et désactive le contrôle cloud hors ligne</string>
-    <string name="barrage_notifications_and_mi_remote">Notifications défilantes et Mi Remote</string>
     <string name="block_splash_and_feed_ads">Bloquer les publicités de Mi Remote</string>
     <string name="block_splash_and_feed_ads_summary">Nettoie l’écran de démarrage, le flux, les interstitiels et les promotions de l’accueil de Mi Remote</string>
     <string name="unlock_barrage_notification_allowlist">Notifications défilantes pour toutes les applis</string>
@@ -1029,7 +979,6 @@
     <string name="maximum_barrage_text_length">Longueur max. du texte défilant</string>
     <string name="unit_chars">car.</string>
     <string name="value_chars">%1$s car.</string>
-    <string name="backup_cloud_sync_and_passkeys">Sauvegarde, synchronisation cloud et clés d’accès</string>
     <string name="remove_app_limits_in_backup">Lever les limites d’applis de Sauvegarde et Mi Mover</string>
     <string name="remove_app_limits_in_backup_summary">Autorise la sauvegarde et la migration complètes des composants système restreints et des données de toutes les applis tierces</string>
     <string name="complete_xiaomi_cloud_sync_list">Synchronisation Xiaomi Cloud complète, codes TOTP inclus</string>
@@ -1123,7 +1072,6 @@
     <string name="mute_nfc_tap_sound_summary">Aucun son lorsque vous utilisez une carte d’accès ou de transport</string>
     <string name="turn_nfc_on_and_off">Activer et désactiver le NFC avec Smart Card</string>
     <string name="turn_nfc_on_and_off_summary">Active le NFC à l’ouverture de la page des cartes, puis le coupe à la sortie s’il était désactivé avant</string>
-    <string name="overseas_and_roaming_protection">Protection à l’étranger et en itinérance</string>
     <string name="stop_sim_2_roaming_from_triggering">Bloquer l’activation SIM Xiaomi en itinérance (SIM secondaire)</string>
     <string name="stop_sim_2_roaming_from_triggering_summary">Bloque l’envoi automatique en arrière-plan de SMS d’activation internationaux, qui peuvent être facturés en itinérance</string>
 
@@ -1381,4 +1329,47 @@
     <!-- Presets -->
     <string name="preset_applied">Préréglage appliqué : %1$s</string>
     <string name="show_icons_hidden">Afficher les icônes (masquées : %1$s)</string>
+
+    <!-- Home page, feature pages and their sections -->
+    <string name="page_status_bar">Barre d’état</string>
+    <string name="page_layout">Disposition</string>
+    <string name="page_mobile_signal">Signal mobile</string>
+    <string name="page_wifi">Wi-Fi</string>
+    <string name="page_tap_gestures">Gestes d’appui</string>
+    <string name="page_hyperisland">HyperIsland</string>
+    <string name="page_home_gestures">Écran d’accueil et gestes</string>
+    <string name="page_ai_devices">IA et appareils connectés</string>
+    <string name="page_apps">Applis et installation</string>
+    <string name="page_privacy">Confidentialité et sécurité</string>
+    <string name="page_system">Système</string>
+    <string name="page_bluetooth_headsets">Casques Bluetooth</string>
+    <string name="page_rear_display">Écran arrière</string>
+    <string name="page_install_restrictions">Restrictions d’installation</string>
+    <string name="page_ads">Suppression des pubs</string>
+    <string name="page_browser_downloads">Navigateur et téléchargements</string>
+    <string name="page_anti_fraud">Antifraude et envoi de données</string>
+    <string name="page_permissions">Autorisations et appli Sécurité</string>
+    <string name="page_lock_privacy">Verrouillage, captures et presse-papiers</string>
+    <string name="page_display_sound">Affichage et son</string>
+    <string name="page_background">Arrière-plan et performances</string>
+    <string name="page_wireless_debugging">Débogage sans fil</string>
+    <string name="page_calls_messages">Appels et messages</string>
+    <string name="page_sim_nfc">Double SIM et NFC</string>
+    <string name="page_keyboards">Claviers</string>
+    <string name="page_files_backup">Fichiers et sauvegarde</string>
+    <string name="app_vault">App Vault</string>
+    <string name="category_status_bar_summary">Disposition, horloge, signal, Wi-Fi, batterie, débit</string>
+    <string name="category_hyperisland_summary">Affichage permanent, notifications, fenêtre multimédia</string>
+    <string name="category_home_gestures_summary">Barre de gestes, geste Retour, applis récentes, App Vault</string>
+    <string name="category_notifications_summary">Notifications, bulles, défilement, tuiles</string>
+    <string name="category_ai_devices_summary">XiaoAi, casques Bluetooth, autres appareils, voiture</string>
+    <string name="category_apps_summary">Restrictions d’installation, pubs, boutique, mises à jour</string>
+    <string name="category_privacy_summary">Antifraude, autorisations, verrouillage, captures, presse-papiers</string>
+    <string name="category_system_summary">Affichage, performances, appels, fichiers, débogage sans fil</string>
+    <string name="section_island_notifications">Notifications dans HyperIsland</string>
+    <string name="section_island_gestures">Fenêtres flottantes et gestes</string>
+    <string name="section_store_popups">Pop-ups et activité en arrière-plan</string>
+    <string name="section_lock_verification">Verrouillage et vérification</string>
+    <string name="section_screenshots_clipboard">Captures d’écran et presse-papiers</string>
+    <string name="section_backup_sync">Sauvegarde et synchronisation cloud</string>
 </resources>

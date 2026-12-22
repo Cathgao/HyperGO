@@ -67,13 +67,13 @@ fun HyperGoPageList(
     content: LazyListScope.() -> Unit
 ) {
     val listState = rememberLazyListState()
-    val highlightedTitle = LocalHighlightedItemTitle.current
-    val tracker = remember(highlightedTitle) { HighlightTracker() }
+    val highlighted = LocalHighlightedRow.current
+    val tracker = remember(highlighted) { HighlightTracker() }
     val onHighlightShown by rememberUpdatedState(LocalOnHighlightShown.current)
     var list by remember { mutableStateOf<LayoutCoordinates?>(null) }
 
     LaunchedEffect(tracker) {
-        if (highlightedTitle != null) {
+        if (highlighted != null) {
             listState.revealHighlightedRow(tracker) { list }
             delay(HIGHLIGHT_DURATION_MS)
             onHighlightShown()

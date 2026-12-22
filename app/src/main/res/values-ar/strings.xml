@@ -58,43 +58,21 @@
     <string name="clean_and_quiet_preset_summary">إزالة الإعلانات من متجر التطبيقات وأداة التثبيت والرسائل والأمان، وتخطي العد التنازلي لتحذيرات المخاطر</string>
     <string name="power_user_status_bar_preset">شريط حالة المحترفين</string>
     <string name="power_user_status_bar_preset_summary">ساعة بالثواني وسرعة الشبكة المباشرة وتفاصيل قدرة البطارية</string>
-    <string name="row_size_and_position">حجم الصف وموضعه</string>
     <string name="page_clock_font">الساعة والخط</string>
-    <string name="mobile_network_and_5g">شبكة الجوال و5G</string>
-    <string name="stacked_signal_icon">رمز الإشارة بصفين</string>
     <string name="wifi_icon">رمز Wi-Fi</string>
     <string name="battery">البطارية</string>
     <string name="network_speed">سرعة الشبكة</string>
-    <string name="icon_visibility_and_order">ظهور الرموز وترتيبها</string>
-    <string name="left_side_and_combined_icons">الرموز اليسرى والمدمجة</string>
-    <string name="always_on_hyperisland_and_gestures">ظهور HyperIsland الدائم والإيماءات</string>
-    <string name="hyperisland_4_0_and_lock_screen">مصباح شاشة القفل وHyperIsland 4.0</string>
     <string name="notifications_and_control_center">الإشعارات ومركز التحكم</string>
-    <string name="gestures_and_recents">الإيماءات والتطبيقات الأخيرة</string>
-    <string name="rear_display_and_app_vault">الشاشة الخلفية وخزنة التطبيقات</string>
     <string name="page_hyperai_taplus">ميزات HyperAI وTaplus</string>
-    <string name="bluetooth_and_audio">البلوتوث والصوت</string>
     <string name="carwith">CarWith</string>
     <string name="hyperconnect">HyperConnect</string>
     <string name="package_installer">أداة تثبيت الحزم</string>
     <string name="page_app_store">متجر تطبيقات Xiaomi</string>
-    <string name="page_system_update">التحكم في تحديثات النظام</string>
-    <string name="page_downloads">تنظيف تطبيق التنزيلات</string>
     <string name="xiaomi_browser">متصفح Xiaomi</string>
     <string name="themes">السمات</string>
-    <string name="calls_and_voip_recording">المكالمات وتسجيل VoIP</string>
     <string name="messages_and_contacts">الرسائل وجهات الاتصال</string>
-    <string name="modem_and_dual_sim">المودم وشريحتا SIM</string>
-    <string name="cloud_control_anti_fraud_and_telemetry">التحكم السحابي ومكافحة الاحتيال والقياس عن بُعد</string>
-    <string name="page_security_app">تطبيق الأمان</string>
-    <string name="corepatch_and_app_installation">تثبيت التطبيقات وCorePatch</string>
-    <string name="display_and_security_limits">قيود الشاشة والأمان</string>
-    <string name="background_and_thermal_tuning">ضبط الخلفية والحرارة</string>
     <string name="page_settings_app">تطبيق الإعدادات</string>
-    <string name="file_and_storage_limits">قيود الملفات والتخزين</string>
     <string name="page_share_search">لوحة المشاركة والبحث الشامل</string>
-    <string name="nfc_and_roaming">التجوال وNFC</string>
-    <string name="page_system_tools">أدوات النظام وأساليب الإدخال</string>
     <string name="scopes_and_hot_reload">النطاقات وإعادة التحميل الفورية</string>
     <string name="safe_mode_and_diagnostics">الوضع الآمن والتشخيص</string>
     <string name="scope_systemui_control_center">واجهة النظام ومركز التحكم</string>
@@ -404,14 +382,8 @@
     <string name="tap_add_missing_recommended_hyperos_4">انقر لإضافة النطاقات المقترحة الناقصة لنظام HyperOS 4 (⁨%1$s⁩)</string>
     <string name="scopes_add_missing">إضافة (⁨%1$s⁩/⁨%2$s⁩)</string>
     <string name="scopes_ratio">النطاقات: ⁨%1$s⁩/⁨%2$s⁩</string>
-    <string name="status_bar_and_hyperisland">شريط الحالة وHyperIsland</string>
     <string name="clock">الساعة</string>
     <string name="custom">مخصص</string>
-    <string name="home_screen_notifications_and_control_center">الشاشة الرئيسية والإشعارات ومركز التحكم</string>
-    <string name="hyperai_and_cross_device_features">ميزات HyperAI والربط بين الأجهزة</string>
-    <string name="app_cleanup_and_downloads">تنظيف التطبيقات والتنزيلات</string>
-    <string name="communication_privacy_and_security">الاتصالات والخصوصية والأمان</string>
-    <string name="system_framework_and_power_tools">إطار عمل النظام والأدوات المتقدمة</string>
 
     <!-- Status bar: row -->
     <string name="row_adjustments">تعديلات الصف</string>
@@ -511,7 +483,6 @@
     <string name="small_built_in_network_type">نوع شبكة صغير مدمج</string>
     <string name="large_standalone_network_type">نوع شبكة كبير مستقل</string>
     <string name="large_text_vertical_offset">الإزاحة العمودية للنص الكبير</string>
-    <string name="type_font_weight_and_size">خط نوع الشبكة ووزنه وحجمه</string>
     <string name="hide_type_when_disconnected">إخفاء النوع عند عدم الاتصال</string>
     <string name="icon_style_and_padding">نمط الرمز وهوامشه</string>
     <string name="custom_wifi_icon">رمز Wi-Fi مخصص</string>
@@ -609,7 +580,6 @@
     <string name="always_on_width">العرض عند الظهور الدائم</string>
     <string name="always_on_height">الارتفاع عند الظهور الدائم</string>
     <string name="top_vertical_adjustment">الضبط العمودي من الأعلى</string>
-    <string name="hyperisland_and_status_toasts">تنبيهات الحالة وHyperIsland</string>
     <string name="unlock_hyperisland_focus_notification_allowlist">إتاحة HyperIsland وإشعارات التركيز لكل التطبيقات</string>
     <string name="unlock_hyperisland_focus_notification_allowlist_summary">يسمح لأي تطبيق بإرسال إشعارات كبسولة مباشرة تحمل معلمات التركيز</string>
     <string name="unlock_floating_windows_media_island">إتاحة النوافذ العائمة لجزيرة الوسائط</string>
@@ -619,18 +589,15 @@
     <string name="status_bar_tap_gestures">إيماءات النقر على شريط الحالة</string>
     <string name="tap_empty_area">النقر على مساحة فارغة</string>
     <string name="double_tap_empty_area">النقر مرتين على مساحة فارغة</string>
-    <string name="region_sampling">أخذ عينات المنطقة</string>
     <string name="adaptive_light_dark_sampling">تكييف الفاتح/الداكن حسب الخلفية</string>
     <string name="force_on">فرض التفعيل</string>
     <string name="force_off">فرض التعطيل</string>
 
     <!-- Installer, app store, updater, security -->
-    <string name="interface_cleanup">تنظيف الواجهة</string>
     <string name="block_ads_and_recommendations_on_install">حظر الإعلانات والاقتراحات في صفحة التثبيت</string>
     <string name="block_ads_and_recommendations_on_install_summary">يخفي بطاقات التطبيقات المقترحة واللافتات الترويجية</string>
     <string name="show_full_app_info_on_install">إظهار معلومات التطبيق كاملة في صفحة التثبيت</string>
     <string name="show_full_app_info_on_install_summary">يعرض أيضًا اسم الحزمة والإصدار وTarget SDK والحجم</string>
-    <string name="remove_restrictions">إزالة القيود</string>
     <string name="turn_off_pure_mode_and_risk">إيقاف الوضع النقي وحظر المخاطر</string>
     <string name="turn_off_pure_mode_and_risk_summary">يوقف مطالبات حارس الأمان وقيود FullSafe</string>
     <string name="remove_frequent_install_limit">إزالة حد التثبيت المتكرر</string>
@@ -640,10 +607,8 @@
     <string name="fast_install_by_faking_offline">تثبيت سريع بمحاكاة عدم الاتصال</string>
     <string name="fast_install_by_faking_offline_summary">يوهم أداة التثبيت بعدم وجود اتصال، فتتخطى الفحوص عبر الإنترنت والإعلانات</string>
     <string name="treat_every_install_as_system_app">معاملة كل تثبيت كتطبيق نظام</string>
-    <string name="source_spoofing">تزييف المصدر</string>
     <string name="custom_installer_package_name">مصدر تثبيت مخصص</string>
     <string name="custom_installer_package_name_hint">يُستخدم المصدر الأصلي إذا لم تختر تطبيقًا</string>
-    <string name="ad_and_pop_up_cleanup">تنظيف الإعلانات والنوافذ المنبثقة</string>
     <string name="skip_splash_ads">تخطي إعلانات البداية</string>
     <string name="clean_up_search_and_recommendation_ads">تنظيف إعلانات البحث والاقتراحات</string>
     <string name="clean_up_search_and_recommendation_ads_summary">يزيل الكلمات الرائجة واقتراحات البحث وترويجات صفحة «حسابي» واللافتات الإعلانية</string>
@@ -706,7 +671,6 @@
     <string name="block_malicious_app_found_notifications_summary">يوقف تحذيرات التطبيقات الخطرة وقطع الشبكة الإجباري عنها</string>
     <string name="remove_report_button_from_app_info">إزالة زر الإبلاغ من معلومات التطبيق</string>
     <string name="remove_report_button_from_app_info_summary">يخفي خيار الإبلاغ في الزاوية العلوية أو أسفل صفحة تفاصيل التطبيق</string>
-    <string name="home_page_cleanup_score_lock">تنظيف الصفحة الرئيسية وتثبيت الدرجة وصندوق الأدوات</string>
     <string name="lock_security_score_at_100">تثبيت درجة الأمان على 100</string>
     <string name="lock_security_score_at_100_summary">يبقي درجة الصفحة الرئيسية عند 100 ويوقف الخصم التلقائي</string>
     <string name="clean_up_home_page_cards">تنظيف بطاقات الصفحة الرئيسية والنقاط الحمراء</string>
@@ -715,7 +679,6 @@
     <string name="skip_security_splash_screen_summary">يفتح تطبيق الأمان على صفحته الرئيسية مباشرة دون شاشة الإعلان</string>
     <string name="clean_up_sidebar_game_and_video">تنظيف الشريط الجانبي وصندوقي أدوات الألعاب والفيديو</string>
     <string name="clean_up_sidebar_game_and_video_summary">يزيل التطبيقات المقترحة من الشريط الجانبي، ويحظر إعلانات مركز الألعاب، ويرفع قيد الحرارة عن صندوق أدوات الفيديو</string>
-    <string name="app_management_app_lock_and_power">إدارة التطبيقات وقفلها وتوفير الطاقة</string>
     <string name="advanced_app_info_and_tap_launch">معلومات تطبيق متقدمة وتشغيل بالنقر</string>
     <string name="advanced_app_info_and_tap_launch_summary">يعرض مسار APK وUID وإصدارات SDK. انقر على رمز التطبيق لتشغيله</string>
     <string name="network_and_power_control_system_apps">التحكم في الشبكة والطاقة لتطبيقات النظام</string>
@@ -726,7 +689,6 @@
     <string name="shuffle_app_lock_keypad_summary">يغيّر ترتيب الأرقام عشوائيًا عند كل إدخال لرقم PIN الخاص بقفل التطبيقات لمنع اختلاس النظر</string>
     <string name="hide_20_percent_low_battery_dialog" formatted="false">إخفاء تحذير انخفاض البطارية إلى 20%</string>
     <string name="hide_20_percent_low_battery_dialog_summary" formatted="false">لن يقاطعك مربع حوار توفير الطاقة عند انخفاض شحن البطارية إلى 20%</string>
-    <string name="battery_usage_ranking">ترتيب استهلاك البطارية</string>
     <string name="show_screen_usage_and_screen">إظهار استهلاك الشاشة ومدة تشغيلها</string>
     <string name="show_screen_usage_and_screen_summary">يعيد استهلاك الشاشة للطاقة ومدة تشغيلها إلى تفاصيل استخدام البطارية</string>
     <string name="show_hidden_apps_and_system_usage">إظهار استهلاك التطبيقات المخفية والنظام</string>
@@ -753,7 +715,6 @@
     <string name="bypass_adb_and_shell_install_checks_summary">يتم تنفيذ adb install فورًا دون تأكيد</string>
     <string name="disable_forced_app_link_domain_verification">إيقاف التحقق الإجباري من نطاقات روابط التطبيقات</string>
     <string name="disable_forced_app_link_domain_verification_summary">لا تعود الروابط مقيّدة بالتطبيق الرسمي، فيمكنك اختيار متصفح أو تطبيق تابع لجهة خارجية</string>
-    <string name="window_security_and_redirect_limits">أمان النوافذ وقيود إعادة التوجيه</string>
     <string name="allow_screenshots_and_recording_on_protected">السماح بالتقاط الشاشة وتسجيلها في الصفحات المحمية</string>
     <string name="allow_screenshots_and_recording_on_protected_summary">يتجاهل FLAG_SECURE في كل النظام، فلا تظهر شاشة سوداء عند البث أو التسجيل</string>
     <string name="disable_72_hour_lock_screen_password">إيقاف طلب كلمة مرور شاشة القفل كل 72 ساعة</string>
@@ -805,7 +766,6 @@
     <string name="stop_non_thermal_screen_dimming_summary">يمنع الشاشة من خفض سطوعها الأقصى عند الحمل المرتفع أو في تطبيقات معينة</string>
     <string name="remove_navigation_charging_limit">إزالة قيد الشحن أثناء الملاحة</string>
     <string name="remove_navigation_charging_limit_summary">يحافظ على الشحن السريع العادي أثناء الملاحة بتطبيق خرائط</string>
-    <string name="clipboard_and_wake_up_tuning">ضبط الحافظة والإيقاظ</string>
     <string name="hide_clipboard_paste_notices">إخفاء إشعارات اللصق من الحافظة</string>
     <string name="hide_clipboard_paste_notices_summary">لن تظهر رسالة منبثقة عندما يقرأ أحد التطبيقات الحافظة</string>
     <string name="packages_allowed_read_clipboard_in_background">التطبيقات المسموح لها بقراءة الحافظة في الخلفية</string>
@@ -920,21 +880,18 @@
     <string name="bypass_system_photo_picker_summary">يحوّل طلبات الصور إلى أداة اختيار الملفات الكاملة لتتمكن من تصفح أي مجلد</string>
 
     <!-- Downloads, browser, themes, calls -->
-    <string name="download_folder_and_interface_cleanup">مجلد التنزيل وتنظيف الواجهة</string>
     <string name="block_xldownload_folder">حظر مجلد Xunlei .xlDownload</string>
     <string name="block_xldownload_folder_summary">يمنع محرك التنزيل من إنشاء مجلد ذاكرة Xunlei المؤقتة في جذر التخزين الداخلي</string>
     <string name="hide_xunlei_branding">إخفاء علامة Xunlei التجارية</string>
     <string name="hide_xunlei_branding_summary">يزيل شارات التسريع والنصوص الترويجية الخاصة بخدمة Xunlei من التنزيلات</string>
     <string name="always_show_full_download_link">إظهار رابط التنزيل كاملًا دائمًا</string>
     <string name="always_show_full_download_link_summary">يعرض عنوان URL الأصلي في صفحة تفاصيل التنزيل ويتيح نسخه</string>
-    <string name="ad_and_update_cleanup">تنظيف الإعلانات والتحديثات</string>
     <string name="skip_splash_screen_and_block_ads">تخطي شاشة البداية وحظر الإعلانات</string>
     <string name="skip_splash_screen_and_block_ads_summary">يحظر إعلانات البداية والنوافذ الترويجية في الصفحة الرئيسية وإعلانات الموجز</string>
     <string name="disable_in_app_update_checks">إيقاف التحقق من التحديثات ونوافذها داخل التطبيق</string>
     <string name="disable_in_app_update_checks_summary">يمنع المتصفح من البحث عن إصدارات جديدة وعرض طلبات الترقية</string>
     <string name="hide_simple_home_page_header">إخفاء رأس الصفحة الرئيسية البسيطة</string>
     <string name="hide_simple_home_page_header_summary">يزيل شريط التنقل وترويج الطقس الزائد أعلى الصفحة الرئيسية البسيطة</string>
-    <string name="browsing_and_advanced_debugging">التصفح وتصحيح الأخطاء المتقدم</string>
     <string name="restore_search_picks_switch">استعادة مفتاح «مختارات البحث»</string>
     <string name="restore_search_picks_switch_summary">يعيد إظهار خيار «مختارات البحث» المخفي في إعدادات المتصفح</string>
     <string name="sync_client_hints_when_switching_ua">مزامنة Client Hints عند تبديل UA</string>
@@ -943,12 +900,10 @@
     <string name="fix_back_button_and_disable_url_summary">يمنع الصفحات من الاستيلاء على إيماءة الرجوع ويرفع الحظر السحابي المدمج لعناوين URL</string>
     <string name="enable_legacy_debug_and_staging_menu">تفعيل قائمة تصحيح الأخطاء والبيئة التجريبية القديمة</string>
     <string name="enable_legacy_debug_and_staging_menu_summary">يتيح لوحة تصحيح الأخطاء المدمجة وخيارات متقدمة لاستكشاف مشاكل الصفحات</string>
-    <string name="interface_cleanup_and_download_limits">تنظيف الواجهة وحدود التنزيل</string>
     <string name="skip_splash_screen_and_remove_themes">تخطي شاشة البداية وإزالة إعلانات السمات</string>
     <string name="skip_splash_screen_and_remove_themes_summary">يحظر إعلانات البداية ولافتات الاقتراحات والبطاقات الترويجية في صفحات التفاصيل</string>
     <string name="remove_free_download_limit_when_signed">إزالة حد التنزيل المجاني دون تسجيل الدخول</string>
     <string name="remove_free_download_limit_when_signed_summary">يرفع حد 10 تنزيلات مجانية يوميًا للسمات والخلفيات للضيوف</string>
-    <string name="local_import_and_hidden_features">الاستيراد المحلي والميزات المخفية</string>
     <string name="restore_local_theme_import_button">استعادة زر استيراد السمات المحلية</string>
     <string name="restore_local_theme_import_button_summary">يعيد خيار استيراد حزم سمات mtz المحلية إلى صفحة «حسابي»</string>
     <string name="unlock_ai_wallpaper_creation">إتاحة إنشاء الخلفيات بالذكاء الاصطناعي</string>
@@ -975,13 +930,11 @@
     <string name="unlock_live_rear_dashboard_and_lyrics">إتاحة اللوحة المباشرة وكلمات الأغاني على الشاشة الخلفية لكل تطبيقات الموسيقى</string>
     <string name="unlock_live_rear_dashboard_and_lyrics_summary">يزيل حد طول الملاحظات اللاصقة ويتيح لتطبيقات الموسيقى التابعة لجهات خارجية عرض كلمات الأغاني مباشرة على الشاشة الخلفية</string>
     <string name="custom_rear_display_timeout_seconds">مهلة مخصصة للشاشة الخلفية (بالثواني)</string>
-    <string name="app_vault_enhancements">تحسينات خزنة التطبيقات</string>
     <string name="remove_app_vault_widget_limit">إزالة حد الأدوات في خزنة التطبيقات</string>
     <string name="remove_app_vault_widget_limit_summary">يتيح إضافة المزيد من البطاقات ويحسّن تأثير الزجاج المصنفر على الأدوات</string>
     <string name="restart_rear_display_and_app_vault">إعادة تشغيل الشاشة الخلفية وخزنة التطبيقات</string>
     <string name="restart_rear_display_and_app_vault_summary">يعيد تشغيل العمليتين ليسري مفعول أحدث الإعدادات</string>
     <string name="restart_action">إعادة تشغيل</string>
-    <string name="hyperisland_4_0_android_17_live">تحديثات Android 17 المباشرة × HyperIsland 4.0</string>
     <string name="show_third_party_progress_and_live">إظهار تقدّم التطبيقات وحالتها المباشرة في HyperIsland</string>
     <string name="show_third_party_progress_and_live_summary">يحوّل إشعارات التنزيل وتوصيل الطعام وسيارات الأجرة وتحديثات Android 17 المباشرة إلى كبسولات HyperIsland</string>
     <string name="unlock_focus_notifications_and_ai_summaries">إتاحة إشعارات التركيز وملخصات الذكاء الاصطناعي</string>
@@ -1009,17 +962,14 @@
     <string name="redirect_aivs_cache_folder_summary">يمنع Super XiaoAi من إنشاء مجلد AIVS غير المفيد في جذر التخزين الداخلي</string>
     <string name="super_xiaoai_custom_search_url">عنوان URL مخصص لبحث Super XiaoAi</string>
     <string name="super_xiaoai_custom_search_url_hint" formatted="false">ضع في عنوان URL %s مكان الكلمة الرئيسية. اتركه فارغًا لاستخدام افتراضي النظام</string>
-    <string name="messages_cleanup_and_verification_codes">تنظيف الرسائل ورموز التحقق</string>
     <string name="block_promo_cards_and_bottom_menu">حظر البطاقات الترويجية والقائمة السفلية في الرسائل</string>
     <string name="block_promo_cards_and_bottom_menu_summary">يخفي الأزرار الترويجية والبطاقات الإعلانية والمداخل التسويقية في محادثات رسائل الخدمات</string>
     <string name="copy_verification_codes_automatically">نسخ رموز التحقق تلقائيًا</string>
     <string name="copy_verification_codes_automatically_summary">يرصد الرموز المكوّنة من أرقام أو أحرف وأرقام في الرسائل الجديدة وينسخها إلى الحافظة</string>
     <string name="hide_overseas_message_and_suspected_fraud">إخفاء تحذيرات الرسائل الدولية والاحتيال المشتبه به</string>
     <string name="hide_overseas_message_and_suspected_fraud_summary">يزيل تحذيرات الأرقام الدولية والمخاطر أعلى محادثات الرسائل</string>
-    <string name="contacts_and_dialer_cleanup">تنظيف جهات الاتصال ولوحة الاتصال</string>
     <string name="block_carrier_store_ads_in_contacts">حظر إعلانات متاجر شركات الاتصالات في جهات الاتصال ولوحة الاتصال</string>
     <string name="block_carrier_store_ads_in_contacts_summary">يزيل نوافذ الصفحات الصفراء المنبثقة وبطاقات المنتجات واللافتات الترويجية لشريحتي SIM، ويوقف التحكم السحابي غير المتصل</string>
-    <string name="barrage_notifications_and_mi_remote">الإشعارات المتحركة وMi Remote</string>
     <string name="block_splash_and_feed_ads">حظر إعلانات البداية والموجز في Mi Remote</string>
     <string name="block_splash_and_feed_ads_summary">ينظف شاشة البداية والإعلانات البينية وترويجات الصفحة الرئيسية في Mi Remote</string>
     <string name="unlock_barrage_notification_allowlist">إتاحة الإشعارات المتحركة لكل التطبيقات</string>
@@ -1029,7 +979,6 @@
     <string name="maximum_barrage_text_length">أقصى طول لنص الإشعار المتحرك</string>
     <string name="unit_chars">أحرف</string>
     <string name="value_chars">الأحرف: ⁨%1$s⁩</string>
-    <string name="backup_cloud_sync_and_passkeys">النسخ الاحتياطي والمزامنة السحابية ومفاتيح المرور</string>
     <string name="remove_app_limits_in_backup">إزالة قيود التطبيقات في النسخ الاحتياطي وMi Mover</string>
     <string name="remove_app_limits_in_backup_summary">يسمح بالنسخ الاحتياطي والنقل الكاملين لمكوّنات النظام المقيّدة وبيانات كل التطبيقات التابعة لجهات خارجية</string>
     <string name="complete_xiaomi_cloud_sync_list">إكمال قائمة مزامنة Xiaomi Cloud ومزامنة رموز TOTP</string>
@@ -1123,7 +1072,6 @@
     <string name="mute_nfc_tap_sound_summary">لا يصدر أي صوت عند تمرير بطاقة دخول أو مواصلات</string>
     <string name="turn_nfc_on_and_off">تشغيل NFC وإيقافه مع البطاقة الذكية</string>
     <string name="turn_nfc_on_and_off_summary">يشغّل NFC عند فتح صفحة البطاقات، ثم يوقفه بعد ذلك إذا كان متوقفًا من قبل</string>
-    <string name="overseas_and_roaming_protection">الحماية في الخارج وأثناء التجوال</string>
     <string name="stop_sim_2_roaming_from_triggering">منع تجوال SIM 2 من بدء تنشيط شريحة Xiaomi</string>
     <string name="stop_sim_2_roaming_from_triggering_summary">يحظر إرسال رسائل التنشيط الدولية تلقائيًا في الخلفية، إذ قد تترتب عليها رسوم أثناء التجوال</string>
 
@@ -1381,4 +1329,47 @@
     <!-- Presets -->
     <string name="preset_applied">تم تطبيق الإعداد المسبق: ⁨%1$s⁩</string>
     <string name="show_icons_hidden">إظهار الرموز (المخفي: ⁨%1$s⁩)</string>
+
+    <!-- Home page, feature pages and their sections -->
+    <string name="page_status_bar">شريط الحالة</string>
+    <string name="page_layout">التخطيط</string>
+    <string name="page_mobile_signal">إشارة الجوال</string>
+    <string name="page_wifi">Wi-Fi</string>
+    <string name="page_tap_gestures">إيماءات النقر</string>
+    <string name="page_hyperisland">HyperIsland</string>
+    <string name="page_home_gestures">الشاشة الرئيسية والإيماءات</string>
+    <string name="page_ai_devices">الذكاء الاصطناعي والأجهزة المتصلة</string>
+    <string name="page_apps">التطبيقات والتثبيت</string>
+    <string name="page_privacy">الخصوصية والأمان</string>
+    <string name="page_system">النظام</string>
+    <string name="page_bluetooth_headsets">سماعات البلوتوث</string>
+    <string name="page_rear_display">الشاشة الخلفية</string>
+    <string name="page_install_restrictions">قيود التثبيت</string>
+    <string name="page_ads">إزالة الإعلانات</string>
+    <string name="page_browser_downloads">المتصفح والتنزيلات</string>
+    <string name="page_anti_fraud">مكافحة الاحتيال ورفع البيانات</string>
+    <string name="page_permissions">الأذونات وتطبيق الأمان</string>
+    <string name="page_lock_privacy">القفل ولقطات الشاشة والحافظة</string>
+    <string name="page_display_sound">الشاشة والصوت</string>
+    <string name="page_background">الخلفية والأداء</string>
+    <string name="page_wireless_debugging">تصحيح الأخطاء اللاسلكي</string>
+    <string name="page_calls_messages">المكالمات والرسائل</string>
+    <string name="page_sim_nfc">شريحتا SIM وNFC</string>
+    <string name="page_keyboards">لوحات المفاتيح</string>
+    <string name="page_files_backup">الملفات والنسخ الاحتياطي</string>
+    <string name="app_vault">خزنة التطبيقات</string>
+    <string name="category_status_bar_summary">التخطيط والساعة والإشارة وWi-Fi والبطارية وسرعة الشبكة</string>
+    <string name="category_hyperisland_summary">الظهور الدائم والإشعارات المسموح بها ونوافذ الوسائط</string>
+    <string name="category_home_gestures_summary">شريط الإيماءات وإيماءة الرجوع والتطبيقات الأخيرة وخزنة التطبيقات</string>
+    <string name="category_notifications_summary">الإشعارات والفقاعات والإشعارات المتحركة ومربعات مركز التحكم</string>
+    <string name="category_ai_devices_summary">ميزات XiaoAi وسماعات البلوتوث والأجهزة الأخرى والسيارة</string>
+    <string name="category_apps_summary">قيود التثبيت والإعلانات ومتجر التطبيقات وتحديثات النظام</string>
+    <string name="category_privacy_summary">مكافحة الاحتيال والأذونات وقفل الشاشة ولقطات الشاشة والحافظة</string>
+    <string name="category_system_summary">الشاشة والأداء والمكالمات والملفات وتصحيح الأخطاء اللاسلكي</string>
+    <string name="section_island_notifications">إشعارات HyperIsland</string>
+    <string name="section_island_gestures">النوافذ العائمة والإيماءات</string>
+    <string name="section_store_popups">النوافذ المنبثقة ونشاط الخلفية</string>
+    <string name="section_lock_verification">شاشة القفل والتحقق</string>
+    <string name="section_screenshots_clipboard">لقطات الشاشة والحافظة</string>
+    <string name="section_backup_sync">النسخ الاحتياطي والمزامنة السحابية</string>
 </resources>

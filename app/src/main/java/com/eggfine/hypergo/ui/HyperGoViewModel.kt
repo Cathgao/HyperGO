@@ -1,6 +1,7 @@
 package com.eggfine.hypergo.ui
 
 import android.app.Application
+import android.content.Context
 import android.net.Uri
 import androidx.annotation.StringRes
 import androidx.lifecycle.AndroidViewModel
@@ -37,6 +38,7 @@ import com.eggfine.hypergo.ui.catalog.PendingChanges
 import com.eggfine.hypergo.ui.catalog.RiskySetting
 import com.eggfine.hypergo.ui.catalog.SettingCatalog
 import com.eggfine.hypergo.ui.catalog.SettingEntry
+import com.eggfine.hypergo.ui.designsystem.HighlightedRow
 import com.eggfine.hypergo.utils.WifiStaticIpState
 import com.eggfine.hypergo.utils.WirelessAdbManager
 import kotlinx.coroutines.Dispatchers
@@ -76,56 +78,58 @@ enum class HyperGoPreset(@StringRes val titleRes: Int, @StringRes val subtitleRe
 }
 
 enum class HyperGoSubPage(@StringRes val titleRes: Int) {
-    // 1. Status Bar & Dynamic Island
-    STATUSBAR_ROW(R.string.row_size_and_position),
+    // Lists of pages, see HomeCategory
+    STATUS_BAR(R.string.page_status_bar),
+    AI_DEVICES(R.string.page_ai_devices),
+    APPS(R.string.page_apps),
+    PRIVACY(R.string.page_privacy),
+    SYSTEM(R.string.page_system),
+
+    // Status bar
+    LAYOUT(R.string.page_layout),
     CLOCK_FONT(R.string.page_clock_font),
-    MOBILE(R.string.mobile_network_and_5g),
-    STACKED_SIGNAL(R.string.stacked_signal_icon),
-    WIFI(R.string.wifi_icon),
+    MOBILE(R.string.page_mobile_signal),
+    WIFI(R.string.page_wifi),
     BATTERY(R.string.battery),
     NET_SPEED(R.string.network_speed),
-    ICON_TUNER(R.string.icon_visibility_and_order),
-    LEFT_COMPOUND(R.string.left_side_and_combined_icons),
-    ISLAND_GESTURE(R.string.always_on_hyperisland_and_gestures),
-    ISLAND4_FLASHLIGHT(R.string.hyperisland_4_0_and_lock_screen),
+    TAP_GESTURES(R.string.page_tap_gestures),
 
-    // 2. Launcher, Notification & Control Center
+    HYPERISLAND(R.string.page_hyperisland),
+    HOME_GESTURES(R.string.page_home_gestures),
     NOTIF_CONTROL_CENTER(R.string.notifications_and_control_center),
-    GESTURE_NAV(R.string.gestures_and_recents),
-    SUB_SCREEN(R.string.rear_display_and_app_vault),
 
-    // 3. HyperAI & Cross-Device Connect
+    // AI and connected devices
     HYPER_AI(R.string.page_hyperai_taplus),
-    BLUETOOTH_AUDIO(R.string.bluetooth_and_audio),
-    CARWITH_CONNECT(R.string.carwith),
+    BLUETOOTH_AUDIO(R.string.page_bluetooth_headsets),
     HYPER_CONNECT(R.string.hyperconnect),
+    CARWITH(R.string.carwith),
+    REAR_DISPLAY(R.string.page_rear_display),
 
-    // 4. App Purification & Downloads
-    PACKAGE_INSTALLER(R.string.package_installer),
-    MARKET(R.string.page_app_store),
-    UPDATER(R.string.page_system_update),
-    DOWNLOADS(R.string.page_downloads),
-    BROWSER(R.string.xiaomi_browser),
-    THEME_MANAGER(R.string.themes),
+    // Apps and installation
+    INSTALL(R.string.page_install_restrictions),
+    ADS(R.string.page_ads),
+    APP_STORE(R.string.page_app_store),
+    UPDATER(R.string.app_system_updates),
+    BROWSER(R.string.page_browser_downloads),
+    THEMES(R.string.themes),
 
-    // 5. Communication, Privacy & Security
-    TELECOM(R.string.calls_and_voip_recording),
-    COMM_MODEM(R.string.messages_and_contacts),
-    MODEM_NETWORK(R.string.modem_and_dual_sim),
-    ANTIFRAUD_TELEMETRY(R.string.cloud_control_anti_fraud_and_telemetry),
-    SECURITY_CENTER_UI(R.string.page_security_app),
+    // Privacy and security
+    ANTI_FRAUD(R.string.page_anti_fraud),
+    PERMISSIONS(R.string.page_permissions),
+    LOCK_PRIVACY(R.string.page_lock_privacy),
 
-    // 6. System Framework & Geek Tools
-    COREPATCH_INSTALL(R.string.corepatch_and_app_installation),
-    DISPLAY_SECURITY(R.string.display_and_security_limits),
-    BACKGROUND_THERMAL(R.string.background_and_thermal_tuning),
-    SETTINGS_ENHANCE(R.string.page_settings_app),
-    STORAGE_FILES(R.string.file_and_storage_limits),
+    // System
+    DISPLAY_SOUND(R.string.page_display_sound),
+    BACKGROUND(R.string.page_background),
+    WIRELESS_DEBUGGING(R.string.page_wireless_debugging),
+    CALLS_MESSAGES(R.string.page_calls_messages),
+    SIM_NFC(R.string.page_sim_nfc),
+    KEYBOARD(R.string.page_keyboards),
+    FILES_BACKUP(R.string.page_files_backup),
     SHARE_SEARCH(R.string.page_share_search),
-    NFC_ROAMING(R.string.nfc_and_roaming),
-    UTILITIES_IME(R.string.page_system_tools),
+    SYSTEM_SETTINGS(R.string.page_settings_app),
 
-    // Engineering & Diagnostics
+    // Opened from the settings tab
     SCOPE_HOT_RELOAD(R.string.scopes_and_hot_reload),
     DIAGNOSTICS_LOGS(R.string.safe_mode_and_diagnostics),
 
@@ -171,7 +175,9 @@ data class HyperGoUiState(
     val importPrompt: ImportPrompt? = null,
     val needsRootAuthPrompt: Boolean = false,
     val installedRootManager: InstalledRootManager? = null,
-    val highlightedItemTitle: String? = null
+    val highlightedRow: HighlightedRow? = null,
+    /** Pages for hardware this phone does not have. */
+    val hiddenPages: Set<HyperGoSubPage> = emptySet()
 ) {
     val activeSubPage: HyperGoSubPage? get() = pageStack.lastOrNull()
 
@@ -194,6 +200,9 @@ data class HyperGoUiState(
     val activeCounts: Map<HyperGoSubPage, Int> by lazy(LazyThreadSafetyMode.NONE) {
         SettingCatalog.activeCounts(config)
     }
+
+    fun activeCount(category: HomeCategory): Int =
+        (category.subPages.ifEmpty { listOf(category.page) } - hiddenPages).sumOf { activeCounts[it] ?: 0 }
 }
 
 class HyperGoViewModel(application: Application) : AndroidViewModel(application) {
@@ -215,7 +224,8 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                     )
                 )
             },
-            installedRootManager = RootRestartHelper.detectInstalledRootManager(application)
+            installedRootManager = RootRestartHelper.detectInstalledRootManager(application),
+            hiddenPages = if (application.isInstalled(REAR_DISPLAY_PACKAGE)) emptySet() else setOf(HyperGoSubPage.REAR_DISPLAY)
         ).let { it.copy(running = runningStore.load(it.system, it.moduleEnabled)) }
     )
 
@@ -272,7 +282,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         localState.value = localState.value.copy(
             selectedTab = tab,
             pageStack = emptyList(),
-            highlightedItemTitle = null
+            highlightedRow = null
         )
     }
 
@@ -283,34 +293,34 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     fun openSubPage(page: HyperGoSubPage) = showPage(page, highlight = null)
 
     /**
-     * Opens [page] at the row called [itemTitle]. When that row is hidden behind another setting,
-     * the page opens at that one instead, with a hint.
+     * Opens [page] at [row]. When that row is hidden behind another setting, the page opens at that
+     * one instead, with a hint.
      */
-    fun openSubPageAt(page: HyperGoSubPage, itemTitle: String) =
-        openAt(page, itemTitle, SettingCatalog.find(page, itemTitle, getApplication<Application>().resources))
+    fun openSubPageAt(page: HyperGoSubPage, row: HighlightedRow) =
+        openAt(page, row, SettingCatalog.find(page, row.title, row.group, getApplication<Application>().resources))
 
     fun openSetting(entry: SettingEntry) =
-        openAt(entry.page, entry.title(getApplication<Application>().resources), entry)
+        openAt(entry.page, HighlightedRow(entry.title(getApplication<Application>().resources), entry.groupRes), entry)
 
-    private fun openAt(page: HyperGoSubPage, itemTitle: String, entry: SettingEntry?) {
+    private fun openAt(page: HyperGoSubPage, row: HighlightedRow, entry: SettingEntry?) {
         val resources = getApplication<Application>().resources
         val gate = entry?.closedGate(localState.value.config)
         if (gate == null) {
-            showPage(page, highlight = itemTitle)
+            showPage(page, highlight = row)
         } else {
             val gateTitle = resources.getString(gate.titleRes)
-            showPage(page, highlight = gateTitle)
-            showMessage(HyperGoApp.str(R.string.change_other_setting_first, itemTitle, gateTitle))
+            showPage(page, highlight = HighlightedRow(gateTitle))
+            showMessage(HyperGoApp.str(R.string.change_other_setting_first, row.title, gateTitle))
         }
     }
 
-    private fun showPage(page: HyperGoSubPage, highlight: String?) {
+    private fun showPage(page: HyperGoSubPage, highlight: HighlightedRow?) {
         val stack = localState.value.pageStack
         // A page that is already open further down is returned to, so pages never pile up in circles.
         val existing = stack.indexOf(page)
         localState.value = localState.value.copy(
             pageStack = if (existing >= 0) stack.take(existing + 1) else stack + page,
-            highlightedItemTitle = highlight
+            highlightedRow = highlight
         )
         if (page == HyperGoSubPage.DIAGNOSTICS_LOGS) {
             refreshDiagnostics()
@@ -320,8 +330,8 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun consumeHighlightedItem() {
-        if (localState.value.highlightedItemTitle != null) {
-            localState.value = localState.value.copy(highlightedItemTitle = null)
+        if (localState.value.highlightedRow != null) {
+            localState.value = localState.value.copy(highlightedRow = null)
         }
     }
 
@@ -330,7 +340,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         if (localState.value.pageStack.isNotEmpty()) {
             localState.value = localState.value.copy(
                 pageStack = localState.value.pageStack.dropLast(1),
-                highlightedItemTitle = null
+                highlightedRow = null
             )
         }
     }
@@ -1073,5 +1083,11 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
 
     private companion object {
         const val FRAMEWORK_CONNECT_GRACE_MS = 1_500L
+
+        /** The system app that runs the rear display; phones without one do not have it. */
+        const val REAR_DISPLAY_PACKAGE = "com.xiaomi.subscreencenter"
+
+        fun Context.isInstalled(packageName: String): Boolean =
+            runCatching { packageManager.getPackageInfo(packageName, 0) }.isSuccess
     }
 }

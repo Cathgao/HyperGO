@@ -58,43 +58,21 @@
     <string name="clean_and_quiet_preset_summary">净化商店、安装器、短信与管家广告，跳过高危读秒</string>
     <string name="power_user_status_bar_preset">极客状态栏套装</string>
     <string name="power_user_status_bar_preset_summary">状态栏时钟显秒、实时网速与电池功耗详情</string>
-    <string name="row_size_and_position">整行大小与位置</string>
-    <string name="page_clock_font">时钟与字体</string>
-    <string name="mobile_network_and_5g">移动网络与 5G</string>
-    <string name="stacked_signal_icon">双排信号图标</string>
+    <string name="page_clock_font">时间与字体</string>
     <string name="wifi_icon">WLAN 图标</string>
-    <string name="battery">电池与电量</string>
-    <string name="network_speed">实时网速</string>
-    <string name="icon_visibility_and_order">图标显隐与排序</string>
-    <string name="left_side_and_combined_icons">左移与组合图标</string>
-    <string name="always_on_hyperisland_and_gestures">超级岛常驻与状态栏手势</string>
-    <string name="hyperisland_4_0_and_lock_screen">超级岛 4.0 与锁屏手电筒</string>
+    <string name="battery">电池</string>
+    <string name="network_speed">网速</string>
     <string name="notifications_and_control_center">通知与控制中心</string>
-    <string name="gestures_and_recents">手势与最近任务</string>
-    <string name="rear_display_and_app_vault">妙享背屏与负一屏</string>
-    <string name="page_hyperai_taplus">澎湃 AI 与传送门</string>
-    <string name="bluetooth_and_audio">蓝牙与音频增强</string>
+    <string name="page_hyperai_taplus">小爱与传送门</string>
     <string name="carwith">CarWith 车载互联</string>
-    <string name="hyperconnect">HyperConnect 跨端互通</string>
+    <string name="hyperconnect">跨设备互联</string>
     <string name="package_installer">应用包管理组件</string>
-    <string name="page_app_store">小米应用商店</string>
-    <string name="page_system_update">系统更新控制</string>
-    <string name="page_downloads">下载管理净化</string>
+    <string name="page_app_store">应用商店</string>
     <string name="xiaomi_browser">小米浏览器</string>
     <string name="themes">主题壁纸</string>
-    <string name="calls_and_voip_recording">通话与 VoIP 录音</string>
     <string name="messages_and_contacts">短信与通讯录</string>
-    <string name="modem_and_dual_sim">基带与双卡网络</string>
-    <string name="cloud_control_anti_fraud_and_telemetry">云控反诈与遥测</string>
-    <string name="page_security_app">手机管家增强</string>
-    <string name="corepatch_and_app_installation">核心破解与安装</string>
-    <string name="display_and_security_limits">显示与安全限制</string>
-    <string name="background_and_thermal_tuning">后台与温控优化</string>
-    <string name="page_settings_app">系统设置增强</string>
-    <string name="file_and_storage_limits">文件与存储限制</string>
-    <string name="page_share_search">分享与全局搜索</string>
-    <string name="nfc_and_roaming">NFC 与漫游增强</string>
-    <string name="page_system_tools">系统组件与输入法</string>
+    <string name="page_settings_app">系统设置</string>
+    <string name="page_share_search">分享与搜索</string>
     <string name="scopes_and_hot_reload">作用域与热重载</string>
     <string name="safe_mode_and_diagnostics">安全模式与日志诊断</string>
     <string name="scope_systemui_control_center">系统界面与控制中心</string>
@@ -404,14 +382,8 @@
     <string name="tap_add_missing_recommended_hyperos_4">点击一键补齐缺失的 %1$s 个澎湃 4 推荐作用域</string>
     <string name="scopes_add_missing">补齐 (%1$s/%2$s)</string>
     <string name="scopes_ratio">%1$s/%2$s 作用域</string>
-    <string name="status_bar_and_hyperisland">状态栏与超级岛</string>
     <string name="clock">时钟</string>
     <string name="custom">自定义</string>
-    <string name="home_screen_notifications_and_control_center">桌面、通知与控制中心</string>
-    <string name="hyperai_and_cross_device_features">澎湃 AI 与跨端互联</string>
-    <string name="app_cleanup_and_downloads">应用净化与下载</string>
-    <string name="communication_privacy_and_security">通信、隐私与安全</string>
-    <string name="system_framework_and_power_tools">系统框架与极客工具</string>
 
     <!-- Status bar: row -->
     <string name="row_adjustments">整行调整</string>
@@ -511,7 +483,6 @@
     <string name="small_built_in_network_type">集成小字网络类型</string>
     <string name="large_standalone_network_type">独立大字网络类型</string>
     <string name="large_text_vertical_offset">大字垂直偏移</string>
-    <string name="type_font_weight_and_size">类型字体、字重与字号</string>
     <string name="hide_type_when_disconnected">无连接时隐藏类型</string>
     <string name="icon_style_and_padding">图标风格与边距</string>
     <string name="custom_wifi_icon">自定义 WLAN 图标</string>
@@ -609,7 +580,6 @@
     <string name="always_on_width">常驻时的宽度</string>
     <string name="always_on_height">常驻时的高度</string>
     <string name="top_vertical_adjustment">顶部垂直微调</string>
-    <string name="hyperisland_and_status_toasts">超级岛与灵动舞台</string>
     <string name="unlock_hyperisland_focus_notification_allowlist">解除超级岛 / 焦点通知白名单</string>
     <string name="unlock_hyperisland_focus_notification_allowlist_summary">允许任意应用发送带焦点参数的实时胶囊通知</string>
     <string name="unlock_floating_windows_media_island">解除媒体超级岛下拉小窗白名单</string>
@@ -619,18 +589,15 @@
     <string name="status_bar_tap_gestures">状态栏点击手势</string>
     <string name="tap_empty_area">单击空白处</string>
     <string name="double_tap_empty_area">双击空白处</string>
-    <string name="region_sampling">区域采样</string>
     <string name="adaptive_light_dark_sampling">深浅色自适应采样</string>
     <string name="force_on">强制启用</string>
     <string name="force_off">强制禁用</string>
 
     <!-- Installer, app store, updater, security -->
-    <string name="interface_cleanup">界面净化</string>
     <string name="block_ads_and_recommendations_on_install">屏蔽安装页广告与推荐</string>
     <string name="block_ads_and_recommendations_on_install_summary">隐藏应用推荐卡片与推广横幅</string>
     <string name="show_full_app_info_on_install">安装页显示完整应用信息</string>
     <string name="show_full_app_info_on_install_summary">额外展示包名、版本号、Target SDK 与体积</string>
-    <string name="remove_restrictions">限制解除</string>
     <string name="turn_off_pure_mode_and_risk">解除纯净模式与风险拦截</string>
     <string name="turn_off_pure_mode_and_risk_summary">关闭安全守护提示与 FullSafe 限制</string>
     <string name="remove_frequent_install_limit">解除频繁安装次数限制</string>
@@ -640,10 +607,8 @@
     <string name="fast_install_by_faking_offline">伪装无网极速安装</string>
     <string name="fast_install_by_faking_offline_summary">让安装器判定离线以跳过联网检查与广告</string>
     <string name="treat_every_install_as_system_app">全部视为系统应用安装</string>
-    <string name="source_spoofing">来源伪装</string>
     <string name="custom_installer_package_name">自定义安装来源</string>
     <string name="custom_installer_package_name_hint">不选则使用原本的来源</string>
-    <string name="ad_and_pop_up_cleanup">广告与弹窗净化</string>
     <string name="skip_splash_ads">跳过开屏广告</string>
     <string name="clean_up_search_and_recommendation_ads">净化搜索与推荐广告</string>
     <string name="clean_up_search_and_recommendation_ads_summary">过滤热词、搜索推荐、我的页推广与横幅广告</string>
@@ -706,7 +671,6 @@
     <string name="block_malicious_app_found_notifications_summary">关闭风险应用警告弹窗与强制断网拦截</string>
     <string name="remove_report_button_from_app_info">移除应用信息页「举报」按钮</string>
     <string name="remove_report_button_from_app_info_summary">隐藏应用详情页右上角或底部的违规举报入口</string>
-    <string name="home_page_cleanup_score_lock">首页净化、满分锁定与工具箱</string>
     <string name="lock_security_score_at_100">锁定安全得分 100 分</string>
     <string name="lock_security_score_at_100_summary">固定首页体检满分为 100 分并禁用自动扣分诱导</string>
     <string name="clean_up_home_page_cards">净化首页推荐卡片与红点</string>
@@ -715,7 +679,6 @@
     <string name="skip_security_splash_screen_summary">启动手机管家直达主页，跳过开屏广告过渡页</string>
     <string name="clean_up_sidebar_game_and_video">净化侧边栏与游戏视频工具箱</string>
     <string name="clean_up_sidebar_game_and_video_summary">去侧边栏推荐应用、屏蔽游戏中心广告并解除视频工具箱温控限制</string>
-    <string name="app_management_app_lock_and_power">应用管理、应用锁与省电增强</string>
     <string name="advanced_app_info_and_tap_launch">应用信息页极客详情与点击启动</string>
     <string name="advanced_app_info_and_tap_launch_summary">展示 APK 路径、UID 与 SDK 版本，点击应用图标直接启动该应用</string>
     <string name="network_and_power_control_system_apps">开放系统应用联网与省电控制</string>
@@ -726,7 +689,6 @@
     <string name="shuffle_app_lock_keypad_summary">每次输入应用锁 PIN 码时随机打乱数字键位防止旁人窥视</string>
     <string name="hide_20_percent_low_battery_dialog" formatted="false">隐藏 20% 低电量警告弹窗</string>
     <string name="hide_20_percent_low_battery_dialog_summary" formatted="false">电量降至 20% 时不再弹出全屏打断式省电提示框</string>
-    <string name="battery_usage_ranking">耗电排行增强</string>
     <string name="show_screen_usage_and_screen">耗电排行显示屏幕耗电与亮屏时长</string>
     <string name="show_screen_usage_and_screen_summary">在电池使用详情中恢复屏幕硬件耗电占比与亮屏时间</string>
     <string name="show_hidden_apps_and_system_usage">耗电排行显示隐藏应用与系统耗电</string>
@@ -753,7 +715,6 @@
     <string name="bypass_adb_and_shell_install_checks_summary">命令行 adb install 免确认直接极速装包</string>
     <string name="disable_forced_app_link_domain_verification">禁用应用链接域名强制验证</string>
     <string name="disable_forced_app_link_domain_verification_summary">解除链接强绑官方客户端限制，自由选择浏览器或三方客户端</string>
-    <string name="window_security_and_redirect_limits">窗口安全与跳转限制解除</string>
     <string name="allow_screenshots_and_recording_on_protected">允许受保护页面截屏与录屏</string>
     <string name="allow_screenshots_and_recording_on_protected_summary">全局忽略窗口 FLAG_SECURE 防截屏标记，投屏录屏不再黑屏</string>
     <string name="disable_72_hour_lock_screen_password">禁用每 72 小时验证锁屏密码</string>
@@ -805,7 +766,6 @@
     <string name="stop_non_thermal_screen_dimming_summary">防止高负载或特定应用下屏幕无故压低峰值激发亮度</string>
     <string name="remove_navigation_charging_limit">解除导航场景充电限流保护</string>
     <string name="remove_navigation_charging_limit_summary">使用地图导航边充边用时保持正常快充功率不断充</string>
-    <string name="clipboard_and_wake_up_tuning">剪贴板与唤醒优化</string>
     <string name="hide_clipboard_paste_notices">隐藏剪贴板粘贴系统提示</string>
     <string name="hide_clipboard_paste_notices_summary">应用读取剪贴板时不再弹出顶部轻提示气泡</string>
     <string name="packages_allowed_read_clipboard_in_background">允许后台读取剪贴板的应用</string>
@@ -920,21 +880,18 @@
     <string name="bypass_system_photo_picker_summary">将选图请求直接交回系统完整文件选择器以支持任意目录浏览</string>
 
     <!-- Downloads, browser, themes, calls -->
-    <string name="download_folder_and_interface_cleanup">下载目录与界面净化</string>
     <string name="block_xldownload_folder">阻止创建 .xlDownload 目录</string>
     <string name="block_xldownload_folder_summary">拦截下载引擎在内置存储根目录生成迅雷缓存文件夹</string>
     <string name="hide_xunlei_branding">隐藏迅雷品牌图标与文案</string>
     <string name="hide_xunlei_branding_summary">净化下载管理界面中的迅雷加速标识与推广文案</string>
     <string name="always_show_full_download_link">始终显示完整下载链接</string>
     <string name="always_show_full_download_link_summary">下载详情页完整展示原始 URL 并支持直接复制</string>
-    <string name="ad_and_update_cleanup">广告与更新净化</string>
     <string name="skip_splash_screen_and_block_ads">跳过开屏并屏蔽营销广告</string>
     <string name="skip_splash_screen_and_block_ads_summary">拦截开屏广告、首页营销弹窗与信息流广告位</string>
     <string name="disable_in_app_update_checks">禁用应用内更新检查与弹窗</string>
     <string name="disable_in_app_update_checks_summary">阻止浏览器自动检测新版本及弹出升级提示</string>
     <string name="hide_simple_home_page_header">隐藏简洁版主页顶栏</string>
     <string name="hide_simple_home_page_header_summary">移除简洁主页顶部冗余导航与天气推广栏</string>
-    <string name="browsing_and_advanced_debugging">浏览体验与高级调试</string>
     <string name="restore_search_picks_switch">恢复「搜索精选」开关</string>
     <string name="restore_search_picks_switch_summary">在浏览器设置中重新显示被隐藏的搜索精选控制项</string>
     <string name="sync_client_hints_when_switching_ua">切换 UA 时同步更新 Client Hints</string>
@@ -943,12 +900,10 @@
     <string name="fix_back_button_and_disable_url_summary">防止网页劫持返回手势，解除内置云端网址访问拦截</string>
     <string name="enable_legacy_debug_and_staging_menu">启用旧版 Debug 与预发切换入口</string>
     <string name="enable_legacy_debug_and_staging_menu_summary">解锁内置调试面板与高级网页排错选项</string>
-    <string name="interface_cleanup_and_download_limits">界面净化与下载限制</string>
     <string name="skip_splash_screen_and_remove_themes">跳过开屏并去除主题壁纸广告</string>
     <string name="skip_splash_screen_and_remove_themes_summary">屏蔽启动页广告、推荐横幅与详情页推广卡片</string>
     <string name="remove_free_download_limit_when_signed">未登录突破免费资源下载限制</string>
     <string name="remove_free_download_limit_when_signed_summary">解除游客模式下每日 10 次免费主题壁纸下载上限</string>
-    <string name="local_import_and_hidden_features">本地导入与隐藏功能</string>
     <string name="restore_local_theme_import_button">恢复本地主题导入按钮</string>
     <string name="restore_local_theme_import_button_summary">在我的页面重新开放本地 mtz 主题包导入入口</string>
     <string name="unlock_ai_wallpaper_creation">解锁 AI 壁纸创作入口</string>
@@ -975,13 +930,11 @@
     <string name="unlock_live_rear_dashboard_and_lyrics">解锁背屏实时看板与全音乐歌词</string>
     <string name="unlock_live_rear_dashboard_and_lyrics_summary">解除便签贴纸字数限制，允许三方音乐应用在背屏显示实时歌词</string>
     <string name="custom_rear_display_timeout_seconds">自定义背屏显示超时秒数</string>
-    <string name="app_vault_enhancements">智能助理负一屏增强</string>
     <string name="remove_app_vault_widget_limit">解除负一屏小部件数量上限</string>
     <string name="remove_app_vault_widget_limit_summary">突破智能助理卡片添加数量限制并优化小部件毛玻璃模糊质感</string>
     <string name="restart_rear_display_and_app_vault">重开妙享背屏与智能助理生效</string>
     <string name="restart_rear_display_and_app_vault_summary">一键重启背屏中心与智能助理进程使最新配置立即生效</string>
     <string name="restart_action">立即重开</string>
-    <string name="hyperisland_4_0_android_17_live">超级岛 4.0 × Android 17 实时通知</string>
     <string name="show_third_party_progress_and_live">三方进度与实时状态桥接上岛</string>
     <string name="show_third_party_progress_and_live_summary">将下载、外卖、打车与 Android 17 Live Updates 进度通知转化为超级岛胶囊</string>
     <string name="unlock_focus_notifications_and_ai_summaries">解除焦点通知与 AI 摘要白名单</string>
@@ -1009,17 +962,14 @@
     <string name="redirect_aivs_cache_folder_summary">阻止超级小爱在内置存储根目录生成 AIVS 垃圾目录</string>
     <string name="super_xiaoai_custom_search_url">超级小爱自定义搜索 URL</string>
     <string name="super_xiaoai_custom_search_url_hint" formatted="false">含 %s 关键词占位符，留空使用系统默认</string>
-    <string name="messages_cleanup_and_verification_codes">短信净化与验证码提取</string>
     <string name="block_promo_cards_and_bottom_menu">屏蔽短信推广卡片与底部菜单</string>
     <string name="block_promo_cards_and_bottom_menu_summary">隐藏通知类短信服务号底部推广按钮、卡片广告与营销入口</string>
     <string name="copy_verification_codes_automatically">收到短信验证码自动复制到剪贴板</string>
     <string name="copy_verification_codes_automatically_summary">智能提取新收到的数字或字母验证码并自动写入剪贴板</string>
     <string name="hide_overseas_message_and_suspected_fraud">关闭境外短信与疑似诈骗风险横幅</string>
     <string name="hide_overseas_message_and_suspected_fraud_summary">移除短信会话顶部的境外号码与疑似风险警示条</string>
-    <string name="contacts_and_dialer_cleanup">通讯录与拨号净化</string>
     <string name="block_carrier_store_ads_in_contacts">屏蔽通讯录与拨号页营业厅广告</string>
     <string name="block_carrier_store_ads_in_contacts_summary">移除拨号黄页弹窗、好物卡片与双卡推广横幅并停用离线云控</string>
-    <string name="barrage_notifications_and_mi_remote">弹幕通知与万能遥控</string>
     <string name="block_splash_and_feed_ads">屏蔽万能遥控开屏与信息流广告</string>
     <string name="block_splash_and_feed_ads_summary">净化万能遥控启动页、插屏及首页推广位</string>
     <string name="unlock_barrage_notification_allowlist">解除弹幕通知应用白名单限制</string>
@@ -1029,7 +979,6 @@
     <string name="maximum_barrage_text_length">自定义弹幕最大显示字数</string>
     <string name="unit_chars">字</string>
     <string name="value_chars">%1$s 字</string>
-    <string name="backup_cloud_sync_and_passkeys">备份换机、云同步与通行密钥</string>
     <string name="remove_app_limits_in_backup">解除小米备份与换机应用限制</string>
     <string name="remove_app_limits_in_backup_summary">允许完整备份与迁移受限系统组件及全部三方应用数据</string>
     <string name="complete_xiaomi_cloud_sync_list">补全小米云同步列表与动态令牌同步</string>
@@ -1123,7 +1072,6 @@
     <string name="mute_nfc_tap_sound_summary">刷门禁或公交卡时保持静音，不播放叮咚音效</string>
     <string name="turn_nfc_on_and_off">打开智能卡自动开关 NFC</string>
     <string name="turn_nfc_on_and_off_summary">进入刷卡页自动开启 NFC，退出后若原先关闭则自动关回省电</string>
-    <string name="overseas_and_roaming_protection">境外与漫游防护</string>
     <string name="stop_sim_2_roaming_from_triggering">禁止副卡漫游触发小米 SIM 激活</string>
     <string name="stop_sim_2_roaming_from_triggering_summary">阻止境外或漫游状态下后台自动发送国际激活短信产生扣费</string>
 
@@ -1381,4 +1329,47 @@
     <!-- Presets -->
     <string name="preset_applied">已应用套装：%1$s</string>
     <string name="show_icons_hidden">图标显示（已隐藏 %1$s 项）</string>
+
+    <!-- Home page, feature pages and their sections -->
+    <string name="page_status_bar">状态栏</string>
+    <string name="page_layout">整体布局</string>
+    <string name="page_mobile_signal">移动信号</string>
+    <string name="page_wifi">Wi-Fi</string>
+    <string name="page_tap_gestures">点击手势</string>
+    <string name="page_hyperisland">超级岛</string>
+    <string name="page_home_gestures">桌面与手势</string>
+    <string name="page_ai_devices">AI 与互联</string>
+    <string name="page_apps">应用与安装</string>
+    <string name="page_privacy">隐私与安全</string>
+    <string name="page_system">系统</string>
+    <string name="page_bluetooth_headsets">蓝牙耳机</string>
+    <string name="page_rear_display">背屏</string>
+    <string name="page_install_restrictions">安装限制</string>
+    <string name="page_ads">去广告</string>
+    <string name="page_browser_downloads">浏览器与下载</string>
+    <string name="page_anti_fraud">反诈与数据上传</string>
+    <string name="page_permissions">权限与手机管家</string>
+    <string name="page_lock_privacy">锁屏、截屏与剪贴板</string>
+    <string name="page_display_sound">显示与声音</string>
+    <string name="page_background">后台与性能</string>
+    <string name="page_wireless_debugging">无线调试</string>
+    <string name="page_calls_messages">通话与短信</string>
+    <string name="page_sim_nfc">双卡与 NFC</string>
+    <string name="page_keyboards">输入法</string>
+    <string name="page_files_backup">文件与备份</string>
+    <string name="app_vault">负一屏</string>
+    <string name="category_status_bar_summary">布局、时间、信号、Wi-Fi、电池、网速</string>
+    <string name="category_hyperisland_summary">常驻显示、通知白名单、媒体小窗</string>
+    <string name="category_home_gestures_summary">提示线、返回手势、最近任务、负一屏</string>
+    <string name="category_notifications_summary">通知、气泡、弹幕、控制中心磁贴</string>
+    <string name="category_ai_devices_summary">小爱、蓝牙耳机、跨设备、车载</string>
+    <string name="category_apps_summary">安装限制、去广告、应用商店、系统更新</string>
+    <string name="category_privacy_summary">反诈、权限、锁屏密码、截屏、剪贴板</string>
+    <string name="category_system_summary">显示、性能、通话短信、文件、无线调试</string>
+    <string name="section_island_notifications">岛上通知</string>
+    <string name="section_island_gestures">小窗与手势</string>
+    <string name="section_store_popups">弹窗与后台</string>
+    <string name="section_lock_verification">锁屏与验证</string>
+    <string name="section_screenshots_clipboard">截屏与剪贴板</string>
+    <string name="section_backup_sync">备份与云同步</string>
 </resources>

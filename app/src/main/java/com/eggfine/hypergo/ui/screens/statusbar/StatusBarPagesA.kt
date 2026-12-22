@@ -19,6 +19,7 @@ import com.eggfine.hypergo.hook.core.SignalIconStyle
 import com.eggfine.hypergo.hook.core.StatusBarCatalog
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.WifiIconStyle
+import com.eggfine.hypergo.ui.designsystem.HighlightGroup
 import com.eggfine.hypergo.ui.designsystem.HyperGoActionItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoCard
 import com.eggfine.hypergo.ui.designsystem.HyperGoClockTokenChips
@@ -265,25 +266,27 @@ fun ClockAndFontPage(
                         Triple(stringResource(R.string.battery_percentage), config.fontWeightBattery) { c, w -> c.copy(fontWeightBattery = w) },
                         Triple(stringResource(R.string.network_speed), config.fontWeightNetSpeed) { c, w -> c.copy(fontWeightNetSpeed = w) }
                     )
-                    weights.forEach { (label, wVal, updater) ->
-                        HyperGoDivider()
-                        HyperGoSliderItem(
-                            title = label,
-                            value = wVal.toFloat(),
-                            valueRange = 0f..900f,
-                            defaultValue = 0f,
-                            unitSuffix = "",
-                            isInteger = true,
-                            liveUpdateWhileDragging = true,
-                            valueLabel = {
-                                val w = (it / 10f).roundToInt() * 10
-                                if (w < 100) stringResource(R.string.default_value) else "$w"
-                            },
-                            onValueChangeFinished = { v ->
-                                val snapped = ((v / 10f).roundToInt() * 10).let { if (it < 100) 0 else it }
-                                onUpdate { updater(it, snapped) }
-                            }
-                        )
+                    HighlightGroup(R.string.setting_group_font_weight) {
+                        weights.forEach { (label, wVal, updater) ->
+                            HyperGoDivider()
+                            HyperGoSliderItem(
+                                title = label,
+                                value = wVal.toFloat(),
+                                valueRange = 0f..900f,
+                                defaultValue = 0f,
+                                unitSuffix = "",
+                                isInteger = true,
+                                liveUpdateWhileDragging = true,
+                                valueLabel = {
+                                    val w = (it / 10f).roundToInt() * 10
+                                    if (w < 100) stringResource(R.string.default_value) else "$w"
+                                },
+                                onValueChangeFinished = { v ->
+                                    val snapped = ((v / 10f).roundToInt() * 10).let { if (it < 100) 0 else it }
+                                    onUpdate { updater(it, snapped) }
+                                }
+                            )
+                        }
                     }
                 }
             }
@@ -292,13 +295,14 @@ fun ClockAndFontPage(
 }
 
 @Composable
-fun MobileNetworkPage(
+fun MobileSignalPage(
     config: StatusBarConfig,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
     onUpdate: ((StatusBarConfig) -> StatusBarConfig) -> Unit,
     onImportFile: (String, Array<String>) -> Unit
 ) {
+    val signalStyleOptions = rememberSignalStyleOptions(config)
     var expandTypeMap by remember { mutableStateOf(false) }
 
     HyperGoPageList(
@@ -306,6 +310,146 @@ fun MobileNetworkPage(
         modifier = modifier,
         pinned = { HyperGoStatusBarLivePreview(config = config) }
     ) {
+        item {
+            HyperGoSectionTitle(stringResource(R.string.two_row_stacked_signal))
+            HyperGoCard {
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.enable_stacked_signal_icon),
+                    checked = config.stackedSignalEnabled,
+                    onCheckedChange = { v -> onUpdate { it.copy(stackedSignalEnabled = v) } }
+                )
+                if (config.stackedSignalEnabled) {
+                    HyperGoDivider()
+                    HyperGoVisualStyleSelector(
+                        title = stringResource(R.string.icon_style),
+                        options = signalStyleOptions,
+                        selectedIndex = config.stackedSignalStyle,
+                        columns = 2,
+                        onSelect = { idx -> onUpdate { it.copy(stackedSignalStyle = idx) } }
+                    )
+                    if (config.stackedSignalStyle == SignalIconStyle.CUSTOM_SVG.code) {
+                        HyperGoDivider()
+                        HyperGoActionItem(
+                            title = stringResource(R.string.import_single_sim_svg),
+                            trailingText = stringResource(R.string.choose),
+                            onClick = { onImportFile(PrefKeys.REMOTE_FILE_SIGNAL_SINGLE_SVG, arrayOf("image/svg+xml", "*/*")) }
+                        )
+                        HyperGoDivider()
+                        HyperGoActionItem(
+                            title = stringResource(R.string.import_dual_sim_svg),
+                            trailingText = stringResource(R.string.choose),
+                            onClick = { onImportFile(PrefKeys.REMOTE_FILE_SIGNAL_STACKED_SVG, arrayOf("image/svg+xml", "*/*")) }
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.height(6.dp))
+        }
+
+        if (config.stackedSignalEnabled) {
+            item {
+                HyperGoSectionTitle(stringResource(R.string.size_and_opacity))
+                HyperGoCard {
+                    HyperGoSliderItem(
+                        title = stringResource(R.string.scale),
+                        value = config.stackedSignalScale,
+                        valueRange = 0.7f..1.4f,
+                        defaultValue = 1.0f,
+                        unitSuffix = "x",
+                        isInteger = false,
+                        liveUpdateWhileDragging = true,
+                        valueLabel = { "%.2fx".format(Locale.ROOT, (it * 20f).roundToInt() / 20f) },
+                        onValueChangeFinished = { v ->
+                            onUpdate { it.copy(stackedSignalScale = (v * 20f).roundToInt() / 20f) }
+                        }
+                    )
+                    HyperGoDivider()
+                    HyperGoSliderItem(
+                        title = stringResource(R.string.foreground_opacity),
+                        value = config.stackedSignalFgAlpha,
+                        valueRange = 0.3f..1.0f,
+                        defaultValue = 1.0f,
+                        unitSuffix = "",
+                        isInteger = false,
+                        liveUpdateWhileDragging = true,
+                        valueLabel = { "${(it * 100).roundToInt()}%" },
+                        onValueChangeFinished = { v ->
+                            onUpdate { it.copy(stackedSignalFgAlpha = (v * 20f).roundToInt() / 20f) }
+                        }
+                    )
+                    HyperGoDivider()
+                    HyperGoSliderItem(
+                        title = stringResource(R.string.background_opacity),
+                        value = config.stackedSignalBgAlpha,
+                        valueRange = 0.1f..0.8f,
+                        defaultValue = 0.35f,
+                        unitSuffix = "",
+                        isInteger = false,
+                        liveUpdateWhileDragging = true,
+                        valueLabel = { "${(it * 100).roundToInt()}%" },
+                        onValueChangeFinished = { v ->
+                            onUpdate { it.copy(stackedSignalBgAlpha = (v * 20f).roundToInt() / 20f) }
+                        }
+                    )
+                    HyperGoDivider()
+                    HyperGoSliderItem(
+                        title = stringResource(R.string.no_service_opacity),
+                        value = config.stackedSignalErrAlpha,
+                        valueRange = 0.2f..1.0f,
+                        defaultValue = 0.55f,
+                        unitSuffix = "",
+                        isInteger = false,
+                        liveUpdateWhileDragging = true,
+                        valueLabel = { "${(it * 100).roundToInt()}%" },
+                        onValueChangeFinished = { v ->
+                            onUpdate { it.copy(stackedSignalErrAlpha = (v * 20f).roundToInt() / 20f) }
+                        }
+                    )
+                }
+                Spacer(Modifier.height(6.dp))
+            }
+
+            item {
+                HyperGoSectionTitle(stringResource(R.string.built_in_network_type))
+                HyperGoCard {
+                    HyperGoSwitchItem(
+                        title = stringResource(R.string.small_built_in_network_type),
+                        checked = config.stackedSignalShowSmallType,
+                        onCheckedChange = { v -> onUpdate { it.copy(stackedSignalShowSmallType = v) } }
+                    )
+                    HyperGoDivider()
+                    HyperGoSwitchItem(
+                        title = stringResource(R.string.large_standalone_network_type),
+                        checked = config.stackedSignalShowLargeType,
+                        onCheckedChange = { v -> onUpdate { it.copy(stackedSignalShowLargeType = v) } }
+                    )
+                    if (config.stackedSignalShowLargeType) {
+                        HyperGoDivider()
+                        HyperGoSliderItem(
+                            title = stringResource(R.string.large_text_vertical_offset),
+                            value = config.stackedSignalLargeTypeOffsetY,
+                            valueRange = -4f..4f,
+                            defaultValue = 0f,
+                            unitSuffix = "dp",
+                            isInteger = false,
+                            liveUpdateWhileDragging = true,
+                            valueLabel = { "%.1f dp".format(Locale.ROOT, (it * 2f).roundToInt() / 2f) },
+                            onValueChangeFinished = { v ->
+                                onUpdate { it.copy(stackedSignalLargeTypeOffsetY = (v * 2f).roundToInt() / 2f) }
+                            }
+                        )
+                    }
+                    HyperGoDivider()
+                    HyperGoSwitchItem(
+                        title = stringResource(R.string.hide_type_when_disconnected),
+                        checked = config.stackedSignalHideDisconnected,
+                        onCheckedChange = { v -> onUpdate { it.copy(stackedSignalHideDisconnected = v) } }
+                    )
+                }
+                Spacer(Modifier.height(6.dp))
+            }
+        }
+
         item {
             HyperGoSectionTitle(stringResource(R.string.section_network_type_text))
             HyperGoCard {
@@ -506,7 +650,7 @@ fun MobileNetworkPage(
                 HyperGoDivider()
                 HyperGoSwitchItem(
                     title = stringResource(R.string.hide_network_type_on_wifi),
-                    checked = config.mobileHideTypeOnWifi,
+                    checked = config.mobileHideTypeOnWifi || config.stackedSignalHideOnWifi,
                     onCheckedChange = { v ->
                         onUpdate { it.copy(mobileHideTypeOnWifi = v, stackedSignalHideOnWifi = v) }
                     }
@@ -559,177 +703,6 @@ fun MobileNetworkPage(
                     checked = config.mobileHideHd,
                     onCheckedChange = { v -> onUpdate { it.copy(mobileHideHd = v) } }
                 )
-            }
-        }
-    }
-}
-
-@Composable
-fun StackedSignalPage(
-    config: StatusBarConfig,
-    contentPadding: PaddingValues,
-    modifier: Modifier = Modifier,
-    onUpdate: ((StatusBarConfig) -> StatusBarConfig) -> Unit,
-    onImportFile: (String, Array<String>) -> Unit,
-    onOpenMobilePage: () -> Unit
-) {
-    val signalStyleOptions = rememberSignalStyleOptions(config)
-
-    HyperGoPageList(
-        contentPadding = contentPadding,
-        modifier = modifier,
-        pinned = { HyperGoStatusBarLivePreview(config = config) }
-    ) {
-        item {
-            HyperGoSectionTitle(stringResource(R.string.two_row_stacked_signal))
-            HyperGoCard {
-                HyperGoSwitchItem(
-                    title = stringResource(R.string.enable_stacked_signal_icon),
-                    checked = config.stackedSignalEnabled,
-                    onCheckedChange = { v -> onUpdate { it.copy(stackedSignalEnabled = v) } }
-                )
-                if (config.stackedSignalEnabled) {
-                    HyperGoDivider()
-                    HyperGoVisualStyleSelector(
-                        title = stringResource(R.string.icon_style),
-                        options = signalStyleOptions,
-                        selectedIndex = config.stackedSignalStyle,
-                        columns = 2,
-                        onSelect = { idx -> onUpdate { it.copy(stackedSignalStyle = idx) } }
-                    )
-                    if (config.stackedSignalStyle == SignalIconStyle.CUSTOM_SVG.code) {
-                        HyperGoDivider()
-                        HyperGoActionItem(
-                            title = stringResource(R.string.import_single_sim_svg),
-                            trailingText = stringResource(R.string.choose),
-                            onClick = { onImportFile(PrefKeys.REMOTE_FILE_SIGNAL_SINGLE_SVG, arrayOf("image/svg+xml", "*/*")) }
-                        )
-                        HyperGoDivider()
-                        HyperGoActionItem(
-                            title = stringResource(R.string.import_dual_sim_svg),
-                            trailingText = stringResource(R.string.choose),
-                            onClick = { onImportFile(PrefKeys.REMOTE_FILE_SIGNAL_STACKED_SVG, arrayOf("image/svg+xml", "*/*")) }
-                        )
-                    }
-                }
-            }
-            Spacer(Modifier.height(6.dp))
-        }
-
-        if (config.stackedSignalEnabled) {
-            item {
-                HyperGoSectionTitle(stringResource(R.string.size_and_opacity))
-                HyperGoCard {
-                    HyperGoSliderItem(
-                        title = stringResource(R.string.scale),
-                        value = config.stackedSignalScale,
-                        valueRange = 0.7f..1.4f,
-                        defaultValue = 1.0f,
-                        unitSuffix = "x",
-                        isInteger = false,
-                        liveUpdateWhileDragging = true,
-                        valueLabel = { "%.2fx".format(Locale.ROOT, (it * 20f).roundToInt() / 20f) },
-                        onValueChangeFinished = { v ->
-                            onUpdate { it.copy(stackedSignalScale = (v * 20f).roundToInt() / 20f) }
-                        }
-                    )
-                    HyperGoDivider()
-                    HyperGoSliderItem(
-                        title = stringResource(R.string.foreground_opacity),
-                        value = config.stackedSignalFgAlpha,
-                        valueRange = 0.3f..1.0f,
-                        defaultValue = 1.0f,
-                        unitSuffix = "",
-                        isInteger = false,
-                        liveUpdateWhileDragging = true,
-                        valueLabel = { "${(it * 100).roundToInt()}%" },
-                        onValueChangeFinished = { v ->
-                            onUpdate { it.copy(stackedSignalFgAlpha = (v * 20f).roundToInt() / 20f) }
-                        }
-                    )
-                    HyperGoDivider()
-                    HyperGoSliderItem(
-                        title = stringResource(R.string.background_opacity),
-                        value = config.stackedSignalBgAlpha,
-                        valueRange = 0.1f..0.8f,
-                        defaultValue = 0.35f,
-                        unitSuffix = "",
-                        isInteger = false,
-                        liveUpdateWhileDragging = true,
-                        valueLabel = { "${(it * 100).roundToInt()}%" },
-                        onValueChangeFinished = { v ->
-                            onUpdate { it.copy(stackedSignalBgAlpha = (v * 20f).roundToInt() / 20f) }
-                        }
-                    )
-                    HyperGoDivider()
-                    HyperGoSliderItem(
-                        title = stringResource(R.string.no_service_opacity),
-                        value = config.stackedSignalErrAlpha,
-                        valueRange = 0.2f..1.0f,
-                        defaultValue = 0.55f,
-                        unitSuffix = "",
-                        isInteger = false,
-                        liveUpdateWhileDragging = true,
-                        valueLabel = { "${(it * 100).roundToInt()}%" },
-                        onValueChangeFinished = { v ->
-                            onUpdate { it.copy(stackedSignalErrAlpha = (v * 20f).roundToInt() / 20f) }
-                        }
-                    )
-                }
-                Spacer(Modifier.height(6.dp))
-            }
-
-            item {
-                HyperGoSectionTitle(stringResource(R.string.built_in_network_type))
-                HyperGoCard {
-                    HyperGoSwitchItem(
-                        title = stringResource(R.string.small_built_in_network_type),
-                        checked = config.stackedSignalShowSmallType,
-                        onCheckedChange = { v -> onUpdate { it.copy(stackedSignalShowSmallType = v) } }
-                    )
-                    HyperGoDivider()
-                    HyperGoSwitchItem(
-                        title = stringResource(R.string.large_standalone_network_type),
-                        checked = config.stackedSignalShowLargeType,
-                        onCheckedChange = { v -> onUpdate { it.copy(stackedSignalShowLargeType = v) } }
-                    )
-                    if (config.stackedSignalShowLargeType) {
-                        HyperGoDivider()
-                        HyperGoSliderItem(
-                            title = stringResource(R.string.large_text_vertical_offset),
-                            value = config.stackedSignalLargeTypeOffsetY,
-                            valueRange = -4f..4f,
-                            defaultValue = 0f,
-                            unitSuffix = "dp",
-                            isInteger = false,
-                            liveUpdateWhileDragging = true,
-                            valueLabel = { "%.1f dp".format(Locale.ROOT, (it * 2f).roundToInt() / 2f) },
-                            onValueChangeFinished = { v ->
-                                onUpdate { it.copy(stackedSignalLargeTypeOffsetY = (v * 2f).roundToInt() / 2f) }
-                            }
-                        )
-                    }
-                    HyperGoDivider()
-                    HyperGoActionItem(
-                        title = stringResource(R.string.type_font_weight_and_size),
-                        trailingText = stringResource(MobileTypeFontStyle.fromCode(config.mobileTypeFontMode).labelRes),
-                        onClick = onOpenMobilePage
-                    )
-                    HyperGoDivider()
-                    HyperGoSwitchItem(
-                        title = stringResource(R.string.hide_network_type_on_wifi),
-                        checked = config.stackedSignalHideOnWifi || config.mobileHideTypeOnWifi,
-                        onCheckedChange = { v ->
-                            onUpdate { it.copy(stackedSignalHideOnWifi = v, mobileHideTypeOnWifi = v) }
-                        }
-                    )
-                    HyperGoDivider()
-                    HyperGoSwitchItem(
-                        title = stringResource(R.string.hide_type_when_disconnected),
-                        checked = config.stackedSignalHideDisconnected,
-                        onCheckedChange = { v -> onUpdate { it.copy(stackedSignalHideDisconnected = v) } }
-                    )
-                }
             }
         }
     }

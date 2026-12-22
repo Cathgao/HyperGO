@@ -4,8 +4,10 @@
     <!-- HyperOS asks the user before an app may list installed apps; only the app picker needs it -->
     <uses-permission android:name="com.android.permission.GET_INSTALLED_APPS" />
 
-    <!-- Apps the picker can show: those with a launcher icon and those that accept shared content -->
+    <!-- Apps the picker can show: those with a launcher icon and those that accept shared content.
+         The package runs the rear display, whose settings are hidden on phones without one. -->
     <queries>
+        <package android:name="com.xiaomi.subscreencenter" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />

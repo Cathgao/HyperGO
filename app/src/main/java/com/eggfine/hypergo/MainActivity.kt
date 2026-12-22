@@ -70,6 +70,7 @@ import com.eggfine.hypergo.data.RestartTarget
 import com.eggfine.hypergo.data.ThemeMode
 import com.eggfine.hypergo.data.UiStyle
 import com.eggfine.hypergo.hook.core.SystemModuleCatalog
+import com.eggfine.hypergo.ui.HomeCategory
 import com.eggfine.hypergo.ui.HyperGoMessage
 import com.eggfine.hypergo.ui.HyperGoPreset
 import com.eggfine.hypergo.ui.HyperGoSubPage
@@ -78,6 +79,7 @@ import com.eggfine.hypergo.ui.HyperGoUiState
 import com.eggfine.hypergo.ui.HyperGoViewModel
 import com.eggfine.hypergo.ui.ImportPrompt
 import com.eggfine.hypergo.ui.catalog.RiskySetting
+import com.eggfine.hypergo.ui.catalog.SettingCatalog
 import com.eggfine.hypergo.ui.designsystem.HyperGoActionItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoBottomSheet
 import com.eggfine.hypergo.ui.designsystem.HyperGoCard
@@ -87,10 +89,12 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoSquircleShape
 import com.eggfine.hypergo.ui.designsystem.HyperGoSubPageScaffold
 import com.eggfine.hypergo.ui.designsystem.HyperGoTheme
 import com.eggfine.hypergo.ui.designsystem.LocalHighlightedItemTitle
+import com.eggfine.hypergo.ui.designsystem.LocalHighlightedRow
 import com.eggfine.hypergo.ui.designsystem.LocalHyperGoFeedback
 import com.eggfine.hypergo.ui.designsystem.LocalOnHighlightShown
 import com.eggfine.hypergo.ui.designsystem.LocalUiStyle
 import com.eggfine.hypergo.ui.screens.AboutScreen
+import com.eggfine.hypergo.ui.screens.CategoryPage
 import com.eggfine.hypergo.ui.screens.ModifiedSettingsPage
 import com.eggfine.hypergo.ui.screens.ModulesScreen
 import com.eggfine.hypergo.ui.screens.PendingChangesBar
@@ -98,42 +102,38 @@ import com.eggfine.hypergo.ui.screens.PendingChangesSheet
 import com.eggfine.hypergo.ui.screens.SettingsScreen
 import com.eggfine.hypergo.ui.screens.engineering.DiagnosticsAndLogsPage
 import com.eggfine.hypergo.ui.screens.engineering.ScopeAndHotReloadPage
-import com.eggfine.hypergo.ui.screens.modules.AntiFraudAndTelemetryPage
-import com.eggfine.hypergo.ui.screens.modules.BackgroundAndThermalPage
-import com.eggfine.hypergo.ui.screens.modules.BluetoothAndAudioPage
-import com.eggfine.hypergo.ui.screens.modules.BrowserPage
-import com.eggfine.hypergo.ui.screens.modules.CarWithConnectPage
-import com.eggfine.hypergo.ui.screens.modules.CommAndModemPage
-import com.eggfine.hypergo.ui.screens.modules.CorePatchAndInstallPage
-import com.eggfine.hypergo.ui.screens.modules.DisplayAndSecurityPage
-import com.eggfine.hypergo.ui.screens.modules.DownloadsPage
-import com.eggfine.hypergo.ui.screens.modules.GestureAndNavPage
+import com.eggfine.hypergo.ui.screens.modules.AdsPage
+import com.eggfine.hypergo.ui.screens.modules.AntiFraudPage
+import com.eggfine.hypergo.ui.screens.modules.AppStorePage
+import com.eggfine.hypergo.ui.screens.modules.BackgroundAndPerformancePage
+import com.eggfine.hypergo.ui.screens.modules.BluetoothHeadsetsPage
+import com.eggfine.hypergo.ui.screens.modules.BrowserAndDownloadsPage
+import com.eggfine.hypergo.ui.screens.modules.CallsAndMessagesPage
+import com.eggfine.hypergo.ui.screens.modules.CarWithPage
+import com.eggfine.hypergo.ui.screens.modules.DisplayAndSoundPage
+import com.eggfine.hypergo.ui.screens.modules.FilesAndBackupPage
+import com.eggfine.hypergo.ui.screens.modules.HomeAndGesturesPage
 import com.eggfine.hypergo.ui.screens.modules.HyperAiPage
 import com.eggfine.hypergo.ui.screens.modules.HyperConnectPage
-import com.eggfine.hypergo.ui.screens.modules.Island4AndFlashlightPage
-import com.eggfine.hypergo.ui.screens.modules.MarketPage
-import com.eggfine.hypergo.ui.screens.modules.ModemAndNetworkPage
-import com.eggfine.hypergo.ui.screens.modules.NfcAndRoamingPage
-import com.eggfine.hypergo.ui.screens.modules.NotifAndControlCenterPage
-import com.eggfine.hypergo.ui.screens.modules.PackageInstallerPage
-import com.eggfine.hypergo.ui.screens.modules.SecurityCenterUiPage
-import com.eggfine.hypergo.ui.screens.modules.SettingsEnhancePage
+import com.eggfine.hypergo.ui.screens.modules.HyperIslandPage
+import com.eggfine.hypergo.ui.screens.modules.InstallRestrictionsPage
+import com.eggfine.hypergo.ui.screens.modules.KeyboardPage
+import com.eggfine.hypergo.ui.screens.modules.LockAndClipboardPage
+import com.eggfine.hypergo.ui.screens.modules.NotificationsAndControlCenterPage
+import com.eggfine.hypergo.ui.screens.modules.PermissionsAndSecurityAppPage
+import com.eggfine.hypergo.ui.screens.modules.RearDisplayPage
 import com.eggfine.hypergo.ui.screens.modules.ShareAndSearchPage
-import com.eggfine.hypergo.ui.screens.modules.StorageAndFilesPage
-import com.eggfine.hypergo.ui.screens.modules.SubScreenPage
-import com.eggfine.hypergo.ui.screens.modules.TelecomPage
-import com.eggfine.hypergo.ui.screens.modules.ThemeManagerPage
-import com.eggfine.hypergo.ui.screens.modules.UpdaterPage
-import com.eggfine.hypergo.ui.screens.modules.UtilitiesAndImePage
+import com.eggfine.hypergo.ui.screens.modules.SimAndNfcPage
+import com.eggfine.hypergo.ui.screens.modules.SystemSettingsPage
+import com.eggfine.hypergo.ui.screens.modules.SystemUpdatePage
+import com.eggfine.hypergo.ui.screens.modules.ThemesPage
+import com.eggfine.hypergo.ui.screens.modules.WirelessDebuggingPage
 import com.eggfine.hypergo.ui.screens.statusbar.BatteryPage
 import com.eggfine.hypergo.ui.screens.statusbar.ClockAndFontPage
-import com.eggfine.hypergo.ui.screens.statusbar.IconTunerPage
-import com.eggfine.hypergo.ui.screens.statusbar.StatusBarRowPage
-import com.eggfine.hypergo.ui.screens.statusbar.IslandAndGesturePage
-import com.eggfine.hypergo.ui.screens.statusbar.LeftAndCompoundPage
-import com.eggfine.hypergo.ui.screens.statusbar.MobileNetworkPage
+import com.eggfine.hypergo.ui.screens.statusbar.MobileSignalPage
 import com.eggfine.hypergo.ui.screens.statusbar.NetworkSpeedPage
-import com.eggfine.hypergo.ui.screens.statusbar.StackedSignalPage
+import com.eggfine.hypergo.ui.screens.statusbar.StatusBarLayoutPage
+import com.eggfine.hypergo.ui.screens.statusbar.TapGesturesPage
 import com.eggfine.hypergo.ui.screens.statusbar.WifiIconPage
 import java.text.DateFormat
 import java.util.Date
@@ -246,7 +246,7 @@ private fun HyperGoAppContent(
     var retainedRestartTarget by remember { mutableStateOf(RestartTarget.entries.first()) }
     pendingConfirmRestart?.let { retainedRestartTarget = it }
 
-    var retainedResetPage by remember { mutableStateOf(HyperGoSubPage.CLOCK_FONT) }
+    var retainedResetPage by remember { mutableStateOf(HyperGoSubPage.LAYOUT) }
     pendingResetSubPage?.let { retainedResetPage = it }
 
     var retainedRisk by remember { mutableStateOf(RiskySetting.entries.first()) }
@@ -560,13 +560,15 @@ private fun HyperGoAppContent(
                                         )
                                         .background(subPageOpaqueBg)
                                 ) {
+                                    val highlighted = state.highlightedRow.takeIf { isTop }
                                     CompositionLocalProvider(
-                                        LocalHighlightedItemTitle provides state.highlightedItemTitle.takeIf { isTop }
+                                        LocalHighlightedRow provides highlighted,
+                                        LocalHighlightedItemTitle provides highlighted?.takeIf { it.group == null }?.title
                                     ) {
                                         HyperGoSubPageScaffold(
                                             title = stringResource(page.titleRes),
                                             onBack = viewModel::navigateBack,
-                                            onResetPage = { pendingResetSubPage = page }.takeIf { page != HyperGoSubPage.MODIFIED },
+                                            onResetPage = { pendingResetSubPage = page }.takeIf { SettingCatalog.onPage(page).isNotEmpty() },
                                             restartTargets = RestartTarget.entries,
                                             onSelectRestartTarget = handleRestartTargetSelected,
                                             bottomFloatingBar = pendingBar
@@ -739,6 +741,25 @@ private fun SubPageBody(
     requestFileImport: (String, Array<String>) -> Unit
 ) {
     when (subPage) {
+        HyperGoSubPage.STATUS_BAR,
+        HyperGoSubPage.AI_DEVICES,
+        HyperGoSubPage.APPS,
+        HyperGoSubPage.PRIVACY,
+        HyperGoSubPage.SYSTEM -> CategoryPage(
+            category = HomeCategory.entries.first { it.page == subPage },
+            state = state,
+            contentPadding = innerPadding,
+            modifier = contentModifier,
+            onOpen = viewModel::openSubPage
+        )
+
+        HyperGoSubPage.LAYOUT -> StatusBarLayoutPage(
+            config = state.statusBar,
+            contentPadding = innerPadding,
+            modifier = contentModifier,
+            onUpdate = viewModel::updateStatusBar
+        )
+
         HyperGoSubPage.CLOCK_FONT -> ClockAndFontPage(
             config = state.statusBar,
             contentPadding = innerPadding,
@@ -747,21 +768,12 @@ private fun SubPageBody(
             onImportFile = requestFileImport
         )
 
-        HyperGoSubPage.MOBILE -> MobileNetworkPage(
+        HyperGoSubPage.MOBILE -> MobileSignalPage(
             config = state.statusBar,
             contentPadding = innerPadding,
             modifier = contentModifier,
             onUpdate = viewModel::updateStatusBar,
             onImportFile = requestFileImport
-        )
-
-        HyperGoSubPage.STACKED_SIGNAL -> StackedSignalPage(
-            config = state.statusBar,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = viewModel::updateStatusBar,
-            onImportFile = requestFileImport,
-            onOpenMobilePage = { viewModel.openSubPage(HyperGoSubPage.MOBILE) }
         )
 
         HyperGoSubPage.WIFI -> WifiIconPage(
@@ -786,199 +798,159 @@ private fun SubPageBody(
             onUpdate = viewModel::updateStatusBar
         )
 
-        HyperGoSubPage.STATUSBAR_ROW -> StatusBarRowPage(
+        HyperGoSubPage.TAP_GESTURES -> TapGesturesPage(
             config = state.statusBar,
             contentPadding = innerPadding,
             modifier = contentModifier,
             onUpdate = viewModel::updateStatusBar
         )
 
-        HyperGoSubPage.ICON_TUNER -> IconTunerPage(
-            config = state.statusBar,
+        HyperGoSubPage.HYPERISLAND -> HyperIslandPage(
+            statusBar = state.statusBar,
+            system = state.system,
             contentPadding = innerPadding,
             modifier = contentModifier,
-            onUpdate = viewModel::updateStatusBar
+            onUpdateStatusBar = viewModel::updateStatusBar,
+            onUpdateSystem = viewModel::updateSystem
         )
 
-        HyperGoSubPage.LEFT_COMPOUND -> LeftAndCompoundPage(
-            config = state.statusBar,
+        HyperGoSubPage.HOME_GESTURES -> HomeAndGesturesPage(
+            config = state.system,
             contentPadding = innerPadding,
             modifier = contentModifier,
-            onUpdate = viewModel::updateStatusBar
+            onUpdate = viewModel::updateSystem
         )
 
-        HyperGoSubPage.ISLAND_GESTURE -> IslandAndGesturePage(
-            config = state.statusBar,
+        HyperGoSubPage.NOTIF_CONTROL_CENTER -> NotificationsAndControlCenterPage(
+            config = state.system,
             contentPadding = innerPadding,
             modifier = contentModifier,
-            onUpdate = viewModel::updateStatusBar
-        )
-
-        HyperGoSubPage.PACKAGE_INSTALLER -> PackageInstallerPage(
-            config = state.system.packageInstaller,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = { fn -> viewModel.updateSystem { it.copy(packageInstaller = fn(it.packageInstaller)) } }
-        )
-
-        HyperGoSubPage.MARKET -> MarketPage(
-            config = state.system.market,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = { fn -> viewModel.updateSystem { it.copy(market = fn(it.market)) } }
-        )
-
-        HyperGoSubPage.UPDATER -> UpdaterPage(
-            config = state.system.updater,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = { fn -> viewModel.updateSystem { it.copy(updater = fn(it.updater)) } }
-        )
-
-        HyperGoSubPage.DOWNLOADS -> DownloadsPage(
-            config = state.system.downloads,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = { fn -> viewModel.updateSystem { it.copy(downloads = fn(it.downloads)) } }
-        )
-
-        HyperGoSubPage.BROWSER -> BrowserPage(
-            config = state.system.browser,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = { fn -> viewModel.updateSystem { it.copy(browser = fn(it.browser)) } }
-        )
-
-        HyperGoSubPage.THEME_MANAGER -> ThemeManagerPage(
-            config = state.system.themeManager,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = { fn -> viewModel.updateSystem { it.copy(themeManager = fn(it.themeManager)) } }
-        )
-
-        HyperGoSubPage.SUB_SCREEN -> SubScreenPage(
-            config = state.system.subScreen,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = { fn -> viewModel.updateSystem { it.copy(subScreen = fn(it.subScreen)) } },
-            onRestartSubScreen = { viewModel.restartScopes(listOf(RestartScope.REAR_DISPLAY)) }
-        )
-
-        HyperGoSubPage.ISLAND4_FLASHLIGHT -> Island4AndFlashlightPage(
-            config = state.system.island4,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = { fn -> viewModel.updateSystem { it.copy(island4 = fn(it.island4)) } }
-        )
-
-        HyperGoSubPage.NOTIF_CONTROL_CENTER -> NotifAndControlCenterPage(
-            config = state.system.notifCc,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = { fn -> viewModel.updateSystem { it.copy(notifCc = fn(it.notifCc)) } }
+            onUpdate = viewModel::updateSystem
         )
 
         HyperGoSubPage.HYPER_AI -> HyperAiPage(
-            config = state.system.hyperAi,
+            config = state.system,
             contentPadding = innerPadding,
             modifier = contentModifier,
-            onUpdate = { fn -> viewModel.updateSystem { it.copy(hyperAi = fn(it.hyperAi)) } }
+            onUpdate = viewModel::updateSystem
         )
 
-        HyperGoSubPage.BLUETOOTH_AUDIO -> BluetoothAndAudioPage(
-            config = state.system.connectAudio,
+        HyperGoSubPage.BLUETOOTH_AUDIO -> BluetoothHeadsetsPage(
+            config = state.system,
             contentPadding = innerPadding,
             modifier = contentModifier,
-            onUpdate = { fn -> viewModel.updateSystem { it.copy(connectAudio = fn(it.connectAudio)) } }
-        )
-
-        HyperGoSubPage.CARWITH_CONNECT -> CarWithConnectPage(
-            config = state.system.connectAudio,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = { fn -> viewModel.updateSystem { it.copy(connectAudio = fn(it.connectAudio)) } }
+            onUpdate = viewModel::updateSystem
         )
 
         HyperGoSubPage.HYPER_CONNECT -> HyperConnectPage(
-            config = state.system.connectAudio,
+            config = state.system,
             contentPadding = innerPadding,
             modifier = contentModifier,
-            onUpdate = { fn -> viewModel.updateSystem { it.copy(connectAudio = fn(it.connectAudio)) } }
+            onUpdate = viewModel::updateSystem
         )
 
-        HyperGoSubPage.COMM_MODEM -> CommAndModemPage(
-            config = state.system.commModem,
+        HyperGoSubPage.CARWITH -> CarWithPage(
+            config = state.system,
             contentPadding = innerPadding,
             modifier = contentModifier,
-            onUpdate = { fn -> viewModel.updateSystem { it.copy(commModem = fn(it.commModem)) } }
+            onUpdate = viewModel::updateSystem
         )
 
-        HyperGoSubPage.MODEM_NETWORK -> ModemAndNetworkPage(
-            config = state.system.commModem,
+        HyperGoSubPage.REAR_DISPLAY -> RearDisplayPage(
+            config = state.system,
             contentPadding = innerPadding,
             modifier = contentModifier,
-            onUpdate = { fn -> viewModel.updateSystem { it.copy(commModem = fn(it.commModem)) } }
+            onUpdate = viewModel::updateSystem,
+            onRestartRearDisplay = { viewModel.restartScopes(listOf(RestartScope.REAR_DISPLAY)) }
         )
 
-        HyperGoSubPage.SHARE_SEARCH -> ShareAndSearchPage(
-            config = state.system.shareSearchNfc,
+        HyperGoSubPage.INSTALL -> InstallRestrictionsPage(
+            config = state.system,
             contentPadding = innerPadding,
             modifier = contentModifier,
-            onUpdate = { fn -> viewModel.updateSystem { it.copy(shareSearchNfc = fn(it.shareSearchNfc)) } }
+            onUpdate = viewModel::updateSystem
         )
 
-        HyperGoSubPage.NFC_ROAMING -> NfcAndRoamingPage(
-            config = state.system.shareSearchNfc,
+        HyperGoSubPage.ADS -> AdsPage(
+            config = state.system,
             contentPadding = innerPadding,
             modifier = contentModifier,
-            onUpdate = { fn -> viewModel.updateSystem { it.copy(shareSearchNfc = fn(it.shareSearchNfc)) } }
+            onUpdate = viewModel::updateSystem
         )
 
-        HyperGoSubPage.UTILITIES_IME -> UtilitiesAndImePage(
-            config = state.system.utilitiesIme,
+        HyperGoSubPage.APP_STORE -> AppStorePage(
+            config = state.system,
             contentPadding = innerPadding,
             modifier = contentModifier,
-            onUpdate = { fn -> viewModel.updateSystem { it.copy(utilitiesIme = fn(it.utilitiesIme)) } }
+            onUpdate = viewModel::updateSystem
         )
 
-        HyperGoSubPage.ANTIFRAUD_TELEMETRY -> AntiFraudAndTelemetryPage(
-            config = state.system.security,
+        HyperGoSubPage.UPDATER -> SystemUpdatePage(
+            config = state.system,
             contentPadding = innerPadding,
             modifier = contentModifier,
-            onUpdate = { fn -> viewModel.updateSystem { it.copy(security = fn(it.security)) } }
+            onUpdate = viewModel::updateSystem
         )
 
-        HyperGoSubPage.SECURITY_CENTER_UI -> SecurityCenterUiPage(
-            config = state.system.security,
+        HyperGoSubPage.BROWSER -> BrowserAndDownloadsPage(
+            config = state.system,
             contentPadding = innerPadding,
             modifier = contentModifier,
-            onUpdate = { fn -> viewModel.updateSystem { it.copy(security = fn(it.security)) } }
+            onUpdate = viewModel::updateSystem
         )
 
-        HyperGoSubPage.COREPATCH_INSTALL -> CorePatchAndInstallPage(
-            config = state.system.framework,
+        HyperGoSubPage.THEMES -> ThemesPage(
+            config = state.system,
             contentPadding = innerPadding,
             modifier = contentModifier,
-            onUpdate = { fn -> viewModel.updateSystem { it.copy(framework = fn(it.framework)) } }
+            onUpdate = viewModel::updateSystem
         )
 
-        HyperGoSubPage.DISPLAY_SECURITY -> DisplayAndSecurityPage(
-            config = state.system.framework,
+        HyperGoSubPage.ANTI_FRAUD -> AntiFraudPage(
+            config = state.system,
             contentPadding = innerPadding,
             modifier = contentModifier,
-            onUpdate = { fn -> viewModel.updateSystem { it.copy(framework = fn(it.framework)) } }
+            onUpdate = viewModel::updateSystem
         )
 
-        HyperGoSubPage.BACKGROUND_THERMAL -> {
+        HyperGoSubPage.PERMISSIONS -> PermissionsAndSecurityAppPage(
+            config = state.system,
+            contentPadding = innerPadding,
+            modifier = contentModifier,
+            onUpdate = viewModel::updateSystem
+        )
+
+        HyperGoSubPage.LOCK_PRIVACY -> LockAndClipboardPage(
+            config = state.system,
+            contentPadding = innerPadding,
+            modifier = contentModifier,
+            onUpdate = viewModel::updateSystem
+        )
+
+        HyperGoSubPage.DISPLAY_SOUND -> DisplayAndSoundPage(
+            config = state.system,
+            contentPadding = innerPadding,
+            modifier = contentModifier,
+            onUpdate = viewModel::updateSystem
+        )
+
+        HyperGoSubPage.BACKGROUND -> BackgroundAndPerformancePage(
+            config = state.system,
+            contentPadding = innerPadding,
+            modifier = contentModifier,
+            onUpdate = viewModel::updateSystem
+        )
+
+        HyperGoSubPage.WIRELESS_DEBUGGING -> {
             val wifiStaticIpState by viewModel.wifiStaticIpState.collectAsStateWithLifecycle()
             val wirelessAdbBusy by viewModel.wirelessAdbBusy.collectAsStateWithLifecycle()
-            BackgroundAndThermalPage(
-                config = state.system.framework,
+            WirelessDebuggingPage(
+                config = state.system,
                 wifiStaticIpState = wifiStaticIpState,
                 wirelessAdbBusy = wirelessAdbBusy,
                 contentPadding = innerPadding,
                 modifier = contentModifier,
-                onUpdate = { fn -> viewModel.updateSystem { it.copy(framework = fn(it.framework)) } },
+                onUpdate = viewModel::updateSystem,
                 onRefreshWirelessAdb = viewModel::refreshWirelessAdbState,
                 onToggleFixedTcpPort = viewModel::setFixedTcpPortEnabled,
                 onUpdateFixedTcpPortNumber = viewModel::updateFixedTcpPortNumber,
@@ -987,34 +959,46 @@ private fun SubPageBody(
             )
         }
 
-        HyperGoSubPage.GESTURE_NAV -> GestureAndNavPage(
-            config = state.system.gestureNav,
+        HyperGoSubPage.CALLS_MESSAGES -> CallsAndMessagesPage(
+            config = state.system,
             contentPadding = innerPadding,
             modifier = contentModifier,
-            onUpdate = { fn -> viewModel.updateSystem { it.copy(gestureNav = fn(it.gestureNav)) } }
+            onUpdate = viewModel::updateSystem
         )
 
-        HyperGoSubPage.TELECOM -> TelecomPage(
-            config = state.system.telecom,
-            connectConfig = state.system.connectAudio,
+        HyperGoSubPage.SIM_NFC -> SimAndNfcPage(
+            config = state.system,
             contentPadding = innerPadding,
             modifier = contentModifier,
-            onUpdate = { fn -> viewModel.updateSystem { it.copy(telecom = fn(it.telecom)) } },
-            onUpdateConnect = { fn -> viewModel.updateSystem { it.copy(connectAudio = fn(it.connectAudio)) } }
+            onUpdate = viewModel::updateSystem
         )
 
-        HyperGoSubPage.SETTINGS_ENHANCE -> SettingsEnhancePage(
-            config = state.system.settingsStorage,
+        HyperGoSubPage.KEYBOARD -> KeyboardPage(
+            config = state.system,
             contentPadding = innerPadding,
             modifier = contentModifier,
-            onUpdate = { fn -> viewModel.updateSystem { it.copy(settingsStorage = fn(it.settingsStorage)) } }
+            onUpdate = viewModel::updateSystem
         )
 
-        HyperGoSubPage.STORAGE_FILES -> StorageAndFilesPage(
-            config = state.system.settingsStorage,
+        HyperGoSubPage.FILES_BACKUP -> FilesAndBackupPage(
+            config = state.system,
             contentPadding = innerPadding,
             modifier = contentModifier,
-            onUpdate = { fn -> viewModel.updateSystem { it.copy(settingsStorage = fn(it.settingsStorage)) } }
+            onUpdate = viewModel::updateSystem
+        )
+
+        HyperGoSubPage.SHARE_SEARCH -> ShareAndSearchPage(
+            config = state.system,
+            contentPadding = innerPadding,
+            modifier = contentModifier,
+            onUpdate = viewModel::updateSystem
+        )
+
+        HyperGoSubPage.SYSTEM_SETTINGS -> SystemSettingsPage(
+            config = state.system,
+            contentPadding = innerPadding,
+            modifier = contentModifier,
+            onUpdate = viewModel::updateSystem
         )
 
         HyperGoSubPage.SCOPE_HOT_RELOAD -> ScopeAndHotReloadPage(
