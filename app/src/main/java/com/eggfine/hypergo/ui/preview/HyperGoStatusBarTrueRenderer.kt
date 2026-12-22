@@ -1193,13 +1193,11 @@ fun TrueNetSpeedStylePreview(
     val topPaint = remember {
         AndroidPaint(AndroidPaint.ANTI_ALIAS_FLAG or AndroidPaint.SUBPIXEL_TEXT_FLAG).apply {
             fontFeatureSettings = "tnum"
-            textAlign = AndroidPaint.Align.RIGHT
         }
     }
     val botPaint = remember {
         AndroidPaint(AndroidPaint.ANTI_ALIAS_FLAG or AndroidPaint.SUBPIXEL_TEXT_FLAG).apply {
             fontFeatureSettings = "tnum"
-            textAlign = AndroidPaint.Align.RIGHT
         }
     }
 
@@ -1262,11 +1260,18 @@ fun TrueNetSpeedStylePreview(
             nc.translate(ox, oy)
             nc.scale(fit, fit)
 
-            val rightEdge = targetW - with(density) { 1.dp.toPx() }
+            val edge = with(density) { 1.dp.toPx() }
+            val (textAlign, anchorX) = when (cfg.netSpeedAlignMode) {
+                0 -> AndroidPaint.Align.LEFT to edge
+                2 -> AndroidPaint.Align.RIGHT to targetW - edge
+                else -> AndroidPaint.Align.CENTER to targetW / 2f
+            }
+            topPaint.textAlign = textAlign
+            botPaint.textAlign = textAlign
             val fm1 = topPaint.fontMetrics
             if (bottomLine == null) {
                 val base = (targetH - (fm1.descent - fm1.ascent)) / 2f - fm1.ascent
-                nc.drawText(topLine, rightEdge, base, topPaint)
+                nc.drawText(topLine, anchorX, base, topPaint)
             } else {
                 val fm2 = botPaint.fontMetrics
                 val h1 = fm1.descent - fm1.ascent
@@ -1276,8 +1281,8 @@ fun TrueNetSpeedStylePreview(
                 val blockTop = (targetH - totalBlockH) / 2f
                 val base1 = blockTop - fm1.ascent
                 val base2 = blockTop + h1 + gap - fm2.ascent
-                nc.drawText(topLine, rightEdge, base1, topPaint)
-                nc.drawText(bottomLine, rightEdge, base2, botPaint)
+                nc.drawText(topLine, anchorX, base1, topPaint)
+                nc.drawText(bottomLine, anchorX, base2, botPaint)
             }
 
             nc.restore()

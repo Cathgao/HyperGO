@@ -144,6 +144,7 @@ object PrefKeys {
     const val NET_SPEED_AUTO_HIDE = "sb_netspeed_auto_hide"
     const val NET_SPEED_HIDE_THRESHOLD_KB = "sb_netspeed_threshold_kb" // 0..1024
     const val NET_SPEED_SWAP_ICON = "sb_netspeed_swap_icon"
+    const val NET_SPEED_ALIGN_MODE = "sb_netspeed_align_mode" // 0=left, 1=center, 2=right
 
     // === 1.4 Icon Tuner, Order, Left Container, Compound, Notifications, Island, Gestures, Sampling ===
     const val IGNORE_SYS_ICON_HIDE = "sb_ignore_sys_hide"
@@ -524,6 +525,7 @@ data class StatusBarConfig(
     val netSpeedAutoHide: Boolean = false,
     val netSpeedHideThresholdKb: Int = 10,
     val netSpeedSwapIcon: Boolean = false,
+    val netSpeedAlignMode: Int = 1, // 0=left, 1=center (as HyperOS does), 2=right
 
     // 1.4 Icon Tuner, Order, Left Container, Compound, Notifications, Island, Gestures, Sampling
     val ignoreSysIconHide: Boolean = false,
@@ -563,6 +565,14 @@ data class StatusBarConfig(
     val regionSamplingMode: Int = 0 // 0=default, 1=forceOn, 2=forceOff
 ) {
     /** Count of active feature groups for UI summary badges. */
+    /** Whether the network speed takes two rows: a single line does not, nor does a value without its unit. */
+    val netSpeedHasTwoRows: Boolean
+        get() = when (NetworkSpeedStyle.fromCode(netSpeedStyle)) {
+            NetworkSpeedStyle.SINGLE_LINE -> false
+            NetworkSpeedStyle.DEFAULT, NetworkSpeedStyle.DUAL_ROW -> netSpeedUnitStyle != 4
+            else -> true
+        }
+
     fun activeFeatureCount(): Int {
         var count = 0
         if (clockEnabled || fontEnabled) count++
@@ -713,6 +723,7 @@ data class StatusBarConfig(
         editor.putBoolean(PrefKeys.NET_SPEED_AUTO_HIDE, netSpeedAutoHide)
         editor.putInt(PrefKeys.NET_SPEED_HIDE_THRESHOLD_KB, netSpeedHideThresholdKb)
         editor.putBoolean(PrefKeys.NET_SPEED_SWAP_ICON, netSpeedSwapIcon)
+        editor.putInt(PrefKeys.NET_SPEED_ALIGN_MODE, netSpeedAlignMode)
 
         editor.putBoolean(PrefKeys.IGNORE_SYS_ICON_HIDE, ignoreSysIconHide)
         editor.putString(PrefKeys.ICON_HIDE_SB_SLOTS, hiddenStatusBarSlots.joinToString(","))
@@ -890,6 +901,7 @@ data class StatusBarConfig(
                 netSpeedAutoHide = sp.getBoolean(PrefKeys.NET_SPEED_AUTO_HIDE, false),
                 netSpeedHideThresholdKb = sp.getInt(PrefKeys.NET_SPEED_HIDE_THRESHOLD_KB, 10).coerceIn(0, 2048),
                 netSpeedSwapIcon = sp.getBoolean(PrefKeys.NET_SPEED_SWAP_ICON, false),
+                netSpeedAlignMode = sp.getInt(PrefKeys.NET_SPEED_ALIGN_MODE, 1).coerceIn(0, 2),
 
                 ignoreSysIconHide = sp.getBoolean(PrefKeys.IGNORE_SYS_ICON_HIDE, false),
                 hiddenStatusBarSlots = parseCsvSet(sp.getString(PrefKeys.ICON_HIDE_SB_SLOTS, "")),

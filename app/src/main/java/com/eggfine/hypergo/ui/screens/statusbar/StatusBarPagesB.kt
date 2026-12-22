@@ -61,6 +61,15 @@ fun NetworkSpeedPage(
                         selectedIndex = config.netSpeedUnitStyle,
                         onSelectedIndexChange = { idx -> onUpdate { it.copy(netSpeedUnitStyle = idx) } }
                     )
+                    if (config.netSpeedHasTwoRows) {
+                        HyperGoDivider()
+                        HyperGoDropdownItem(
+                            title = stringResource(R.string.two_line_alignment),
+                            options = listOf(stringResource(R.string.align_left), stringResource(R.string.align_center), stringResource(R.string.align_right)),
+                            selectedIndex = config.netSpeedAlignMode,
+                            onSelectedIndexChange = { idx -> onUpdate { it.copy(netSpeedAlignMode = idx) } }
+                        )
+                    }
                     HyperGoDivider()
                     HyperGoSliderItem(
                         title = stringResource(R.string.refresh_interval),

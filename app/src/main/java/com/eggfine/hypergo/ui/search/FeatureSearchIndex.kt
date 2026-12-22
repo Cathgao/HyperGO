@@ -662,6 +662,11 @@ object FeatureSearchIndex {
             targetPage = HyperGoSubPage.NET_SPEED
         ),
         SearchableFeature(
+            id = "net_speed_two_line_alignment",
+            titleRes = R.string.two_line_alignment,
+            targetPage = HyperGoSubPage.NET_SPEED
+        ),
+        SearchableFeature(
             id = "net_speed_refresh_interval",
             titleRes = R.string.refresh_interval,
             targetPage = HyperGoSubPage.NET_SPEED

@@ -7,6 +7,7 @@ import android.os.Message
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.eggfine.hypergo.hook.core.HookConfigStore
@@ -19,6 +20,7 @@ import io.github.libxposed.api.XposedModule
 import java.lang.ref.WeakReference
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
+import kotlin.math.roundToInt
 
 /**
  * Module 1.3c: Real-time Network Speed Indicator aligned with Hyper Helper styles
@@ -32,6 +34,7 @@ import java.util.concurrent.ConcurrentHashMap
  *   bytes and reschedules `mBgHandler.sendEmptyMessageDelayed(0x30d41, 4000L)`
  * - `NetworkSpeedView`: `mNetworkSpeedNumberText`, `mNetworkSpeedUnitText`, `mVisibleByController`,
  *   `mBlocked`, `mEmptyWidth`, `updateNetworkSpeed$1()`, `updateResources$15()`, `updateVisibility()`
+ * - `layout/network_speed`: both texts are `wrap_content` with `layout_gravity="center"` in one `FrameLayout`
  */
 class NetworkSpeedHookStrategy : HookStrategy {
     override val id: String = "statusbar_network_speed"
@@ -262,6 +265,7 @@ class NetworkSpeedHookStrategy : HookStrategy {
             if (view.getTag(TAG_SPEED_MODIFIED) == true) {
                 view.setTag(TAG_SPEED_MODIFIED, false)
                 restoreDualRowTranslations(numTv, unitTv)
+                alignRows(numTv, unitTv, mode = null)
                 unitTv?.visibility = View.VISIBLE
             }
             return
@@ -280,6 +284,8 @@ class NetworkSpeedHookStrategy : HookStrategy {
                 view.visibility = View.VISIBLE
             }
         }
+
+        alignRows(numTv, unitTv, sb.netSpeedAlignMode)
 
         val totalBps = (currentUpBytesPerSec + currentDownBytesPerSec).coerceAtLeast(0L)
         val style = NetworkSpeedStyle.fromCode(sb.netSpeedStyle)
@@ -334,11 +340,37 @@ class NetworkSpeedHookStrategy : HookStrategy {
             }
         }
 
-        numTv?.gravity = Gravity.END or Gravity.CENTER_VERTICAL
-        unitTv?.gravity = Gravity.END or Gravity.CENTER_VERTICAL
         if (view is LinearLayout) {
             view.gravity = Gravity.CENTER_VERTICAL
         }
+    }
+
+    /**
+     * Lines up the two rows. Each is only as wide as its text, so the gravity of the text does nothing:
+     * what counts is where the container puts the row. A null [mode] gives back the stock position.
+     */
+    private fun alignRows(numTv: TextView?, unitTv: TextView?, mode: Int?) {
+        // Each text ends with a space as wide as its font is large. Level that out, so the right edges meet.
+        val numSpace = if (mode == ALIGN_RIGHT) numTv?.paint?.measureText(" ") ?: 0f else 0f
+        val unitSpace = if (mode == ALIGN_RIGHT) unitTv?.paint?.measureText(" ") ?: 0f else 0f
+        alignRow(numTv, mode, rightMargin = (unitSpace - numSpace).roundToInt().coerceAtLeast(0))
+        alignRow(unitTv, mode, rightMargin = (numSpace - unitSpace).roundToInt().coerceAtLeast(0))
+    }
+
+    private fun alignRow(row: TextView?, mode: Int?, rightMargin: Int) {
+        val params = row?.layoutParams as? FrameLayout.LayoutParams ?: return
+        val stockGravity = row.getTag(TAG_ORIG_LAYOUT_GRAVITY) as? Int
+            ?: params.gravity.also { row.setTag(TAG_ORIG_LAYOUT_GRAVITY, it) }
+        val gravity = when (mode) {
+            null -> stockGravity
+            ALIGN_LEFT -> Gravity.LEFT or Gravity.CENTER_VERTICAL
+            ALIGN_RIGHT -> Gravity.RIGHT or Gravity.CENTER_VERTICAL
+            else -> Gravity.CENTER
+        }
+        if (params.gravity == gravity && params.rightMargin == rightMargin) return
+        params.gravity = gravity
+        params.rightMargin = rightMargin
+        row.layoutParams = params
     }
 
     private fun restoreDualRowTranslations(numTv: TextView?, unitTv: TextView?) {
@@ -470,5 +502,9 @@ class NetworkSpeedHookStrategy : HookStrategy {
         private const val TAG_ORIG_TEXT_SIZE_PX = 0x7A050002
         private const val TAG_HIDDEN_BY_THRESHOLD = 0x7A050003
         private const val TAG_SPEED_MODIFIED = 0x7A050004
+        private const val TAG_ORIG_LAYOUT_GRAVITY = 0x7A050005
+
+        private const val ALIGN_LEFT = 0
+        private const val ALIGN_RIGHT = 2
     }
 }

@@ -428,6 +428,14 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
                 R.string.speed_unit_default, R.string.speed_unit_minimal, R.string.speed_unit_short,
                 R.string.speed_unit_full, R.string.hide_units
             )
+            within(R.string.display_style, { netSpeedStyle != NetworkSpeedStyle.SINGLE_LINE.code }) {
+                within(R.string.unit_format, { netSpeedHasTwoRows }) {
+                    choice(
+                        R.string.two_line_alignment, { netSpeedAlignMode }, { copy(netSpeedAlignMode = it) },
+                        R.string.align_left, R.string.align_center, R.string.align_right
+                    )
+                }
+            }
             entry(R.string.refresh_interval, { netSpeedRefreshSec }, { copy(netSpeedRefreshSec = it) }) {
                 getString(R.string.value_seconds, it.toString())
             }
