@@ -21,7 +21,13 @@ import org.json.JSONObject
  * - `com.xiaomi.market.ui.UpdateListRvAdapter`: `shouldAddAutoUpdateItem`, `generateRecommendGroupItems`,
  *   `generateVerticalRecommendItems`, `addRelatedRecommend`, `setRecommendData`
  * - `com.xiaomi.market.ui.UpdateListFragment`: `tryShowNightUpgradeDialogFromMinePage`, `showNightUpgradeDialog`,
- *   `loadRecommendData`, `loadRecommendList`, `reloadRecommendList`, `loadGridRecommend`, `tryInitGridRecommend`
+ *   `reloadRecommendList`, `loadGridRecommend`, `tryInitGridRecommend`.
+ *   `loadRecommendList` is NOT skipped: it is also what stops the update page's loading spinner (directly when the
+ *   recommend is unsupported, otherwise through `onLoadFinished`). Skipping it left the page loading forever (#3).
+ *   The recommend is turned off through `AdSwitch` instead, so the store takes its own "no recommend" path.
+ * - `com.xiaomi.market.model.AdSwitch`: `isUpdateListRecommendSupported`, `isUpdateGridRecommendSupported`,
+ *   `isUpdateAppRelatedRecommendSupported`, `isUpdateHistoryListRecommendSupported`,
+ *   `isUpdateHistoryGridRecommendSupported`, `isDownloadRecommendSupported`
  * - `com.xiaomi.market.ui.DownloadListFragment`: `parseRecommendGroupResult`, `setRecommendGroup`
  * - `com.xiaomi.market.business_ui.main.mine.app_security.AppSecurityCheckUtils`: `isSupportGeneralGuard()Z`
  * - `com.xiaomi.market.business_ui.main.mine.app_security.MineAppSecurityView`: `checkShown()Z`, `checkSettingSwitch()Z`
@@ -142,9 +148,8 @@ class MarketHookStrategy : HookStrategy {
                     if (config.moduleEnabled && config.system.market.blockUpdateDialog) null else chain.proceed()
                 }?.let { handles.add(it) }
             }
+            // loadRecommendData / loadRecommendList must run: they stop the loading spinner (see class doc).
             for (name in listOf(
-                "loadRecommendData",
-                "loadRecommendList",
                 "reloadRecommendList",
                 "loadGridRecommend",
                 "tryInitGridRecommend"
@@ -154,6 +159,26 @@ class MarketHookStrategy : HookStrategy {
                         if (config.moduleEnabled && config.system.market.blockPageAndSearchAds) null else chain.proceed()
                     }?.let { handles.add(it) }
                 }
+            }
+        }
+
+        // Turn the update / download page recommends off at their switch, so the store skips them itself.
+        ReflectHelper.loadClassOrNull(classLoader, "com.xiaomi.market.model.AdSwitch")?.let { cls ->
+            for (name in listOf(
+                "isUpdateListRecommendSupported",
+                "isUpdateGridRecommendSupported",
+                "isUpdateAppRelatedRecommendSupported",
+                "isUpdateHistoryListRecommendSupported",
+                "isUpdateHistoryGridRecommendSupported",
+                "isDownloadRecommendSupported"
+            )) {
+                ReflectHelper.findMethodByNameOrR8(cls, name, 0)
+                    ?.takeIf { it.returnType == Boolean::class.javaPrimitiveType }
+                    ?.let { m ->
+                        ReflectHelper.hookSafe(module, "${id}_ad_switch_$name", m) { chain ->
+                            if (config.moduleEnabled && config.system.market.blockPageAndSearchAds) false else chain.proceed()
+                        }?.let { handles.add(it) }
+                    }
             }
         }
 
