@@ -56,7 +56,7 @@
     <string name="dynamic_island_preset_summary">HyperIsland 상시 표시, 모든 앱의 포커스 알림, iOS 스타일 2단 신호를 사용합니다</string>
     <string name="hyperos_4_flagship_connectivity_preset">HyperOS 4 플래그십 연결 프리셋</string>
     <string name="hyperos_4_flagship_connectivity_preset_summary">후면 디스플레이, HyperIsland 4.0, VoIP 통화 녹음, AI 화면 인식의 제한을 해제합니다</string>
-    <string name="clean_and_quiet_preset">광고·방해 차단 프리셋</string>
+    <string name="clean_and_quiet_preset">광고 및 방해 차단 프리셋</string>
     <string name="clean_and_quiet_preset_summary">앱 스토어, 설치 프로그램, 메시지, 보안 앱의 광고를 제거하고 위험 경고 카운트다운을 건너뜁니다</string>
     <string name="power_user_status_bar_preset">파워 유저 상태 표시줄 프리셋</string>
     <string name="power_user_status_bar_preset_summary">초 단위 시계, 실시간 네트워크 속도, 배터리 전력 정보를 표시합니다</string>
