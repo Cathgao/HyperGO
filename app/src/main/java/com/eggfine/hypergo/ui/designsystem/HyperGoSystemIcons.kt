@@ -705,6 +705,15 @@ object HyperGoSystemIcons {
         }
     }
 
+    /** The letter A on a baseline */
+    val FontBaseline: ImageVector by lazy {
+        strokeIcon("HyperGoFontBaseline") {
+            moveTo(5.6f, 16.4f); lineTo(12f, 3.8f); lineTo(18.4f, 16.4f)
+            moveTo(8.1f, 11.6f); lineTo(15.9f, 11.6f)
+            moveTo(3.6f, 20.4f); lineTo(20.4f, 20.4f)
+        }
+    }
+
     /** Two rows of a status bar */
     val TwoRows: ImageVector by lazy {
         strokeIcon("HyperGoTwoRows") {

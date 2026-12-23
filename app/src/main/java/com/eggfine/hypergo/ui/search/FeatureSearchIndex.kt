@@ -1870,6 +1870,14 @@ object FeatureSearchIndex {
             setSystemBool = { c, v -> c.copy(downloads = c.downloads.copy(showFullDownloadUrl = v)) }
         ),
 
+        // FONT_WORKSHOP
+        SearchableFeature(
+            id = "font_workshop",
+            titleRes = R.string.page_font_workshop,
+            keywordsRes = R.string.search_kw_font_workshop,
+            targetPage = HyperGoSubPage.FONT_WORKSHOP
+        ),
+
         // THEMES
         SearchableFeature(
             id = "thm_guest_limit",

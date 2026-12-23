@@ -78,6 +78,7 @@ private val HyperGoSubPage.look: PageLook
         HyperGoSubPage.APP_STORE -> PageLook(HyperGoSystemIcons.AppMarket, Color(0xFFFF6D00), Color(0xFFFF9E40))
         HyperGoSubPage.UPDATER -> PageLook(HyperGoSystemIcons.SystemUpdate, Color(0xFF2979FF), Color(0xFF5C9DFF))
         HyperGoSubPage.BROWSER -> PageLook(HyperGoSystemIcons.BrowserGlobe, Color(0xFF0097A7), Color(0xFF4DD0E1))
+        HyperGoSubPage.FONT_WORKSHOP -> PageLook(HyperGoSystemIcons.FontBaseline, Color(0xFF7E57C2), Color(0xFFB39DDB))
         HyperGoSubPage.THEMES -> PageLook(HyperGoSystemIcons.ThemePalette, Color(0xFFE91E63), Color(0xFFF06292))
 
         HyperGoSubPage.PRIVACY,

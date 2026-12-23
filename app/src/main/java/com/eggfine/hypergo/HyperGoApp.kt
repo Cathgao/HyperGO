@@ -46,7 +46,7 @@ class HyperGoApp : Application(), XposedServiceHelper.OnServiceListener {
 
     companion object {
         private const val MIRROR_DIR_NAME = "remote_mirror"
-        private const val MAX_MIRROR_READ_BYTES = 8 * 1024 * 1024
+        private const val MAX_MIRROR_READ_BYTES = 48 * 1024 * 1024
         private val mainHandler = Handler(Looper.getMainLooper())
 
         @Volatile
@@ -263,7 +263,12 @@ class HyperGoApp : Application(), XposedServiceHelper.OnServiceListener {
         fun writeRemoteFile(fileName: String, bytes: ByteArray): Boolean {
             if (fileName.isBlank() || fileName.contains('/') || fileName.contains('\\')) return false
             resolveMirrorFile(fileName)?.let { mirror ->
-                runCatching { mirror.writeBytes(bytes) }
+                // A preview may still have the old file mapped, so it is replaced rather than overwritten
+                runCatching {
+                    val next = File(mirror.parentFile, "${mirror.name}.new")
+                    next.writeBytes(bytes)
+                    next.renameTo(mirror)
+                }
             }
             _remoteFileVersion.value = _remoteFileVersion.value + 1
 
@@ -271,9 +276,10 @@ class HyperGoApp : Application(), XposedServiceHelper.OnServiceListener {
             return runCatching {
                 svc.openRemoteFile(fileName).use { pfd ->
                     FileOutputStream(pfd.fileDescriptor).use { out ->
-                        out.channel.truncate(0)
+                        // Truncated last: the old font can still be mapped in the hooked process
                         out.write(bytes)
                         out.flush()
+                        out.channel.truncate(bytes.size.toLong())
                     }
                 }
                 true

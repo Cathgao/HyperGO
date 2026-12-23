@@ -78,7 +78,8 @@ enum class HomeCategory(
                 HyperGoSubPage.APP_STORE,
                 HyperGoSubPage.UPDATER,
                 HyperGoSubPage.BROWSER,
-                HyperGoSubPage.THEMES
+                HyperGoSubPage.THEMES,
+                HyperGoSubPage.FONT_WORKSHOP
             )
         )
     ),

@@ -27,6 +27,7 @@ import com.eggfine.hypergo.data.ThemeMode
 import com.eggfine.hypergo.data.UiStyle
 import com.eggfine.hypergo.hook.core.FrameworkCoreConfig
 import com.eggfine.hypergo.hook.core.NetworkSpeedStyle
+import com.eggfine.hypergo.hook.core.PrefKeys
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import com.eggfine.hypergo.hook.core.SafeModeFuse
 import com.eggfine.hypergo.hook.core.SignalIconStyle
@@ -126,6 +127,7 @@ enum class HyperGoSubPage(@StringRes val titleRes: Int) {
     UPDATER(R.string.app_system_updates),
     BROWSER(R.string.page_browser_downloads),
     THEMES(R.string.themes),
+    FONT_WORKSHOP(R.string.page_font_workshop),
 
     // Privacy and security
     ANTI_FRAUD(R.string.page_anti_fraud),
@@ -398,7 +400,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    private fun showMessage(text: String, canUndo: Boolean = false) {
+    fun showMessage(text: String, canUndo: Boolean = false) {
         localState.value = localState.value.copy(feedback = HyperGoMessage(text, canUndo))
     }
 
@@ -769,7 +771,9 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    fun importRemoteFileFromUri(targetFileName: String, uri: Uri, maxBytes: Int = 8 * 1024 * 1024) {
+    fun importRemoteFileFromUri(targetFileName: String, uri: Uri) {
+        // Chinese fonts are often around 20 MB
+        val maxBytes = (if (targetFileName.endsWith(".ttf")) 48 else 8) * 1024 * 1024
         val ctx = getApplication<Application>()
         val resultMsg = runCatching {
             val bytes = ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() }
@@ -780,6 +784,16 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
             if (ok) HyperGoApp.str(R.string.imported_kb, bytes.size / 1024) else HyperGoApp.str(R.string.framework_not_connected_nothing_was_written)
         }.getOrElse { HyperGoApp.str(R.string.import_failed) }
         showMessage(resultMsg)
+    }
+
+    /** Makes a font from the workshop the status bar font. */
+    fun useStatusBarFont(bytes: ByteArray) {
+        if (HyperGoApp.writeRemoteFile(PrefKeys.REMOTE_FILE_CUSTOM_FONT, bytes)) {
+            updateStatusBar { it.copy(fontEnabled = true, fontMode = 2) }
+            showMessage(HyperGoApp.str(R.string.workshop_status_bar_font_set))
+        } else {
+            showMessage(HyperGoApp.str(R.string.framework_not_connected_nothing_was_written))
+        }
     }
 
     fun refreshFramework() {
