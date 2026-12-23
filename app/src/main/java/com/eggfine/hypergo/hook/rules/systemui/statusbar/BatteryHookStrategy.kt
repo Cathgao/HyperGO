@@ -1017,9 +1017,10 @@ class BatteryHookStrategy : HookStrategy {
                     }
                     val intervalMs = curCfg.batteryDetailRefreshSec.coerceIn(1, 10) * 1000L
                     // Screen off, or the status bar hidden: skip the Binder reads and the relayout.
+                    // Ask the container: the battery itself is gone when its icon is hidden.
                     val pm = detailTv.context.getSystemService(PowerManager::class.java)
                     val visibleToUser = (pm?.isInteractive ?: true) &&
-                        (batteryView.isShown || detailTv.visibility != View.VISIBLE)
+                        (detailTv.parent as? View)?.isShown == true
                     if (!visibleToUser) {
                         mainHandler.postDelayed(this, maxOf(intervalMs, DETAIL_IDLE_RECHECK_MS))
                         return
