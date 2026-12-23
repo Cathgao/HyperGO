@@ -10,11 +10,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -41,7 +39,9 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
@@ -66,6 +66,7 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoStatusBarLivePreview
 import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
 import com.eggfine.hypergo.ui.designsystem.LocalHyperGoColors
 import com.eggfine.hypergo.ui.designsystem.StatusBarLayoutDirection
+import com.eggfine.hypergo.ui.preview.text
 import kotlin.math.roundToInt
 
 private val RowZone.labelRes: Int
@@ -88,8 +89,11 @@ private fun RowItem.label(layout: DualRowLayout): String = when (this) {
     RowItem.Clock -> stringResource(R.string.clock)
     RowItem.Notifications -> stringResource(R.string.row_item_notifications)
     RowItem.Battery -> stringResource(R.string.battery)
-    is RowItem.Text -> layout.texts[id].orEmpty().lineSequence().firstOrNull { !it.startsWith("@") }.orEmpty()
-        .substringBefore(" |").trim().take(14).ifEmpty { stringResource(R.string.segment_empty) }
+    is RowItem.Text -> {
+        val text = remember(layout, id) { layout.text(this).segments.joinToString("") { it.text } }
+        rememberRendered(text, rememberNow(LABEL_INTERVAL_MS)).trim().let { if (it.length > 14) it.take(13) + "…" else it }
+            .ifEmpty { stringResource(R.string.segment_empty) }
+    }
     is RowItem.Icon -> stringResource(
         when (slot) {
             "network_speed" -> R.string.network_speed
@@ -100,6 +104,8 @@ private fun RowItem.label(layout: DualRowLayout): String = when (this) {
         }
     )
 }
+
+private const val LABEL_INTERVAL_MS = 3000L
 
 /** Two rows in the status bar: what they show, where, and their size. */
 @Composable
@@ -302,6 +308,7 @@ private fun ZoneEditor(
     val haptic = LocalHapticFeedback.current
     val zones = remember { mutableStateMapOf<RowZone, Rect>() }
     val chips = remember { mutableStateMapOf<RowItem, Rect>() }
+    val heights = remember { mutableStateMapOf<RowZone, Int>() }
     var origin by remember { mutableStateOf(Offset.Zero) }
     var dragged by remember { mutableStateOf<RowItem?>(null) }
     var pointer by remember { mutableStateOf(Offset.Zero) }
@@ -319,7 +326,14 @@ private fun ZoneEditor(
     @Composable
     fun Zone(zone: RowZone, modifier: Modifier) {
         val target = dragged != null && zoneAt(pointer) == zone
-        ZoneBox(zone, target, modifier.onGloballyPositioned { zones[zone] = it.boundsInRoot() }) {
+        ZoneBox(
+            zone = zone,
+            isTarget = target,
+            // Both zones of a row are as tall as the one with more in it
+            minHeight = maxOf(heights[zone] ?: 0, heights[zone.opposite] ?: 0),
+            onHeight = { heights[zone] = it },
+            modifier = modifier.onGloballyPositioned { zones[zone] = it.boundsInRoot() }
+        ) {
             for (item in layout.items(zone)) {
                 key(item) {
                     ItemChip(
@@ -362,13 +376,11 @@ private fun ZoneEditor(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (top in listOf(true, false)) {
                     Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .height(IntrinsicSize.Min),
+                        modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         for (zone in RowZone.entries.filter { it.isTop == top }.sortedByDescending { it.isLeft }) {
-                            Zone(zone, Modifier.weight(1f).fillMaxHeight())
+                            Zone(zone, Modifier.weight(1f))
                         }
                     }
                 }
@@ -399,7 +411,14 @@ private fun ZoneEditor(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ZoneBox(zone: RowZone, isTarget: Boolean, modifier: Modifier, content: @Composable () -> Unit) {
+private fun ZoneBox(
+    zone: RowZone,
+    isTarget: Boolean,
+    minHeight: Int,
+    onHeight: (Int) -> Unit,
+    modifier: Modifier,
+    content: @Composable () -> Unit
+) {
     val colors = LocalHyperGoColors.current
     val shape = RoundedCornerShape(12.dp)
     Column(
@@ -407,14 +426,16 @@ private fun ZoneBox(zone: RowZone, isTarget: Boolean, modifier: Modifier, conten
             .clip(shape)
             .background(colors.elevatedSurface)
             .border(1.dp, if (isTarget) colors.accent else colors.divider, shape)
-            .heightIn(min = 84.dp)
             .padding(8.dp)
     ) {
         EditorText(stringResource(zone.labelRes), colors.secondaryText, Modifier.padding(start = 2.dp, bottom = 6.dp))
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
-        ) { content() }
+        Box(Modifier.heightIn(min = maxOf(48.dp, with(LocalDensity.current) { minHeight.toDp() }))) {
+            FlowRow(
+                modifier = Modifier.onSizeChanged { onHeight(it.height) },
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) { content() }
+        }
     }
 }
 

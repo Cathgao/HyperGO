@@ -60,8 +60,11 @@ sealed interface RowItem {
     companion object {
         val ICON_SLOTS = listOf("network_speed", "bluetooth", "wifi", "mobile", Icon.OTHERS)
 
-        /** Items that always exist; only texts can be added and removed. */
-        val FIXED: List<RowItem> = listOf(Clock, Notifications) + ICON_SLOTS.map { Icon(it) } + Battery
+        /**
+         * Items that always exist; only texts can be added and removed. Lazy, because this runs as part of
+         * creating the first of these objects, when they are still `null`.
+         */
+        val FIXED: List<RowItem> by lazy { listOf(Clock, Notifications) + ICON_SLOTS.map { Icon(it) } + Battery }
 
         fun parse(key: String): RowItem? = when {
             key == Clock.key -> Clock

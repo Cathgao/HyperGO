@@ -526,8 +526,10 @@ private class DualRowBar(
         val start = positionInFrame(startBlock)
         val icons = positionInFrame(systemIcons)
         val clockMargin = clockParams?.second ?: 0
-        val outerLeft = if (rtl) icons.left else start.left + clockMargin
-        val outerRight = if (rtl) start.right - clockMargin else icons.right
+        // Level with what is drawn: the picture of the battery ends a little before its view does
+        val batteryInset = if (SystemIconExtras.obtain(systemIcons).batteryOutOfRow || isHidden(battery)) 0 else dp(BATTERY_INSET_DP)
+        val outerLeft = if (rtl) icons.left + systemIcons.paddingLeft + batteryInset else start.left + clockMargin
+        val outerRight = if (rtl) start.right - clockMargin else icons.right - systemIcons.paddingRight - batteryInset
 
         val camera = cameraSpace?.takeIf { it.visibility == View.VISIBLE && it.width > 0 }?.let(::positionInFrame)
         var innerLeft = camera?.left ?: (frame.width / 2)
@@ -677,7 +679,7 @@ private class DualRowBar(
         if (ReflectHelper.invokeMethod(state, "getState") != 0) return
         val host = ReflectHelper.getFieldValue<View>(header, "controlCenterHeaderView")?.parent as? ViewGroup ?: return
         val view = snapshot ?: takeSnapshot(host) ?: return
-        view.alpha = ((collapsed - 0.5f) * 2f).coerceIn(0f, 1f)
+        view.alpha = (1f - (1f - collapsed) / FADE_DISTANCE).coerceIn(0f, 1f)
     }
 
     private fun takeSnapshot(host: ViewGroup): StatusBarSnapshot? {
@@ -745,6 +747,10 @@ private class DualRowBar(
         const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
         const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
         const val INNER_GAP_DP = 4f
+        const val BATTERY_INSET_DP = 2.5f
+
+        /** Part of the way down after which the second row is gone, before the icons of the first one get there. */
+        const val FADE_DISTANCE = 0.1f
         const val SENSOR_INTERVAL_MS = 3000L
         const val EMPTY_ROW_DELAY_MS = 400L
         const val SNAPSHOT_RETRY_MS = 300L

@@ -237,8 +237,11 @@ internal class SecondRowView(context: Context) : ViewGroup(context) {
         val rtl = layoutDirection == LAYOUT_DIRECTION_RTL
         val onLeft = if (rtl) end else start
         val onRight = if (rtl) start else end
-        onLeft.layout(bounds.startFrom, 0, bounds.startFrom + onLeft.measuredWidth, height)
-        onRight.layout(bounds.endTo - onRight.measuredWidth, 0, bounds.endTo, height)
+        // The bounds are those of the parent, which has a padding
+        val from = bounds.startFrom - l
+        val to = bounds.endTo - l
+        onLeft.layout(from, 0, from + onLeft.measuredWidth, height)
+        onRight.layout(to - onRight.measuredWidth, 0, to, height)
     }
 }
 

@@ -470,7 +470,7 @@ internal fun rememberNow(intervalMs: Long): Long {
 }
 
 @Composable
-private fun rememberRendered(text: String, now: Long): String {
+internal fun rememberRendered(text: String, now: Long): String {
     val context = LocalContext.current
     return remember(text, now) {
         val single = SegmentText(listOf(TextSegment(text)))

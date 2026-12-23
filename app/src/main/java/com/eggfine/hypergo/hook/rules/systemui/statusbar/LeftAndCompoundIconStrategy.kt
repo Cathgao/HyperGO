@@ -126,21 +126,23 @@ class LeftAndCompoundIconStrategy : HookStrategy {
                 ReflectHelper.hookAfter(module, "${id}_refresh_group_filter", m) { chain, _ ->
                     val mgr = chain.getArg(0) ?: return@hookAfter
                     val active = iconGroups.filter { it.manager?.get() != null }
-                    if (active.isEmpty()) return@hookAfter
                     val views = ReflectHelper.getFieldValue<ViewGroup>(mgr, "mGroup") ?: return@hookAfter
                     val own = active.firstOrNull { it.manager?.get() === mgr }
-                    val isHome = own == null && locationOf(mgr) == "HOME"
-                    if (own == null && !isHome) return@hookAfter
+                    if (own == null && locationOf(mgr) != "HOME") return@hookAfter
 
+                    val sb = config.statusBar
+                    fun hides(slot: String): Boolean =
+                        if (own != null) !shows(own, slot, sb) else active.any { shows(it, slot, sb) }
+
+                    val slots = MODERN_SLOTS.toMutableSet()
                     for (i in 0 until views.childCount) {
                         val child = views.getChildAt(i) ?: continue
                         val slot = ReflectHelper.invokeMethod(child, "getSlot") as? String ?: continue
-                        if (own != null) {
-                            ReflectHelper.invokeMethod(child, "setBlocked", !shows(own, slot, config.statusBar))
-                        } else if (active.any { shows(it, slot, config.statusBar) }) {
-                            ReflectHelper.invokeMethod(child, "setBlocked", true)
-                        }
+                        slots += slot
+                        val hidden = hides(slot)
+                        if (own != null || hidden) ReflectHelper.invokeMethod(child, "setBlocked", hidden)
                     }
+                    ignoreSlots(views, slots.filter(::hides))
                 }?.let { handles.add(it) }
             }
 
@@ -382,6 +384,12 @@ class LeftAndCompoundIconStrategy : HookStrategy {
         return !sb.dualRowEnabled || (slot !in sb.hiddenStatusBarSlots && slot !in systemHiddenSlots())
     }
 
+    /** Wi-Fi and mobile signal do nothing in `setBlocked`; only their container can leave them out. */
+    private fun ignoreSlots(container: ViewGroup, slots: List<String>) {
+        val current = ReflectHelper.getFieldValue<Collection<*>>(container, "ignoredSlots") ?: return
+        if (current.toSet() != slots.toSet()) ReflectHelper.invokeMethod(container, "setIgnoredSlots", slots)
+    }
+
     private fun locationOf(manager: Any?): String =
         ReflectHelper.getFieldValue<Any>(manager, "mLocation")?.toString().orEmpty()
 
@@ -609,5 +617,6 @@ class LeftAndCompoundIconStrategy : HookStrategy {
 
     companion object {
         const val LEFT_HOST_TAG = "hypergo_left_status_icon_host"
+        private val MODERN_SLOTS = listOf("wifi", "mobile")
     }
 }
