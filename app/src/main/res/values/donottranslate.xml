@@ -3,4 +3,7 @@
     <string name="app_name" translatable="false">HyperGO</string>
     <string name="nfc" translatable="false">NFC</string>
     <string name="vpn" translatable="false">VPN</string>
+    <string name="theme_material" translatable="false">Material 3</string>
+    <!-- "LSPosed API 102", then "57/57 scopes" on a line of its own -->
+    <string name="status_active_details" translatable="false">%1$s API %2$s\n%3$s</string>
 </resources>

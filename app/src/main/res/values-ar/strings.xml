@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- App shell -->
+    <string name="tab_home">الرئيسية</string>
     <string name="tab_settings">الإعدادات</string>
     <string name="tab_about">حول</string>
     <string name="apply_named">تطبيق الإعداد «⁨%1$s⁩»</string>
@@ -23,10 +24,6 @@
     <string name="close">إغلاق</string>
 
     <!-- Appearance options -->
-    <string name="miuix_hyperos_style">واجهة Miuix (نمط HyperOS)</string>
-    <string name="hyperos_visual_language_and_interactions">تصميم يطابق مظهر النظام</string>
-    <string name="native_material_3">واجهة Material 3</string>
-    <string name="androids_material_you_dynamic_colors">ألوان تتبع خلفية الشاشة</string>
     <string name="follow_system">اتباع النظام</string>
     <string name="light">فاتح</string>
     <string name="dark">داكن</string>
@@ -346,11 +343,9 @@
     <string name="support_hypergo_summary">شكرًا لمساعدتك في استمرار تحديث HyperGO وصيانته</string>
     <string name="wechat_alipay">WeChat / Alipay</string>
     <string name="not_active">غير نشط</string>
-    <string name="scopes_declared">الإجمالي: ⁨%1$s⁩</string>
     <string name="framework_status">حالة إطار العمل</string>
     <string name="tap_refresh_framework_connection">انقر لتحديث الاتصال بإطار العمل</string>
     <string name="module_isnt_active_tap_refresh">الوحدة غير نشطة. انقر للتحديث</string>
-    <string name="active_scopes">النطاقات النشطة</string>
     <string name="module_package">حزمة الوحدة</string>
     <string name="hardware_codename">الاسم الرمزي للجهاز</string>
     <string name="wechat_pay">WeChat Pay</string>
@@ -375,17 +370,10 @@
     <string name="search_placeholder">البحث في الإعدادات</string>
     <string name="recent_pages">المستخدمة مؤخرًا</string>
     <string name="pinned_items">المثبّتة</string>
-    <string name="all_features">كل الميزات</string>
     <string name="pin_to_home">التثبيت في الصفحة الرئيسية</string>
     <string name="pin_whole_page">الصفحة كاملة</string>
     <string name="state_on">مفعّل</string>
     <string name="state_off">غير مفعّل</string>
-    <string name="hypergo_is_paused">تم إيقاف HyperGO مؤقتًا</string>
-    <string name="framework_api_active">إطار العمل نشط: ⁨%1$s API %2$s⁩</string>
-    <string name="module_not_active">الوحدة غير نشطة</string>
-    <string name="turn_module_back_on_in_settings">أعد تفعيله من الإعدادات</string>
-    <string name="tap_add_missing_recommended_hyperos_4">نطاقات مقترحة لم تُحدَّد بعد: ⁨%1$s⁩. انقر لإضافتها</string>
-    <string name="scopes_add_missing">إضافة (⁨%1$s⁩/⁨%2$s⁩)</string>
     <string name="scopes_ratio">النطاقات: ⁨%1$s⁩/⁨%2$s⁩</string>
     <string name="clock">الساعة</string>
     <string name="custom">مخصص</string>
@@ -1412,11 +1400,11 @@
 
     <!-- Setup guide -->
     <string name="setup_title">تفعيل HyperGO في ثلاث خطوات</string>
-    <string name="setup_step_module">1. فعّل الوحدة</string>
+    <string name="setup_step_module">فعّل الوحدة</string>
     <string name="setup_step_module_summary">شغّل HyperGO في قائمة الوحدات في LSPosed</string>
-    <string name="setup_step_scope">2. حدد النطاقات</string>
+    <string name="setup_step_scope">حدد النطاقات</string>
     <string name="setup_step_scope_summary">حدد النطاقات المقترحة في الشاشة نفسها</string>
-    <string name="setup_step_reboot">3. أعد تشغيل الهاتف</string>
+    <string name="setup_step_reboot">أعد تشغيل الهاتف</string>
     <string name="setup_step_reboot_summary">تُحمَّل الوحدة عند بدء تشغيل الهاتف</string>
     <string name="setup_note">يمكنك تغيير الإعدادات الآن. ستُحفظ وتُطبَّق بمجرد تفعيل الوحدة.</string>
     <string name="check_again">إعادة الفحص</string>
@@ -1506,4 +1494,51 @@
     <string name="section_lock_verification">شاشة القفل والتحقق</string>
     <string name="section_screenshots_clipboard">لقطات الشاشة والحافظة</string>
     <string name="section_backup_sync">النسخ الاحتياطي والمزامنة السحابية</string>
+
+    <!-- Home page -->
+    <string name="status_active">مفعّلة</string>
+    <string name="status_add_scopes">إضافة النطاقات الناقصة</string>
+    <string name="status_tripped">تم إيقاف ⁨%1$s⁩</string>
+    <string name="status_tripped_details">فشلت عدة مرات\nعاد النظام إلى سلوكه الأصلي</string>
+    <string name="status_show_reason">عرض السبب</string>
+    <string name="status_paused">متوقفة مؤقتًا</string>
+    <string name="status_paused_details">لا تعمل أي ميزة\nتبقى إعداداتك محفوظة</string>
+    <string name="status_resume">إعادة التشغيل</string>
+    <string name="status_inactive">غير مفعّلة</string>
+    <string name="status_inactive_details">لم يحمّل LSPosed\nHyperGO بعد</string>
+    <string name="update_available">يتوفر إصدار جديد</string>
+    <string name="update_ignore">تجاهل</string>
+    <string name="home_nothing_pinned">ضع هنا أكثر ما تستخدمه</string>
+    <string name="home_nothing_pinned_summary">افتح ميزة واضغط على الدبوس في الأعلى</string>
+
+    <!-- Updates -->
+    <string name="update_check">التحقق من التحديثات</string>
+    <string name="update_check_summary">يسأل GitHub عن إصدار جديد مرة واحدة يوميًا على الأكثر</string>
+
+    <!-- Appearance page -->
+    <string name="theme_glass">زجاج</string>
+    <string name="theme_classic">كلاسيكي</string>
+    <string name="light_effect">الإضاءة</string>
+    <string name="light_refraction">انكسار</string>
+    <string name="light_refraction_summary">طبقات من الزجاج</string>
+    <string name="light_flow">انسياب</string>
+    <string name="light_flow_summary">ألوان متحركة</string>
+    <string name="light_area">مكان الإضاءة</string>
+    <string name="light_area_card">البطاقة فقط</string>
+    <string name="light_area_page">الصفحة كاملة</string>
+    <string name="appearance_restore">العودة إلى المظهر الافتراضي</string>
+    <string name="appearance_material_note">تتبع الألوان خلفية الشاشة. لا يستخدم هذا النمط تأثيرات الإضاءة.</string>
+
+    <!-- Version menu, opened by tapping the version number -->
+    <string name="version_current">هذا الإصدار</string>
+    <string name="version_older">إصدار أقدم</string>
+    <string name="version_previous">الإصدار السابق</string>
+    <string name="version_next">الإصدار التالي</string>
+    <string name="version_and_date">⁨%1$s⁩، ⁨%2$s⁩</string>
+    <string name="version_taps_left">الضغطات المتبقية: ⁨%1$s⁩</string>
+    <string name="hidden_tools">أدوات مخفية</string>
+    <string name="release_1_0_0">أول إصدار علني</string>
+    <string name="release_1_1_0">حجم الصف وموضعه، واستهلاك أقل للطاقة والشاشة مطفأة</string>
+    <string name="release_1_2_0">سبع لغات، وتثبيت الميزات</string>
+    <string name="release_1_3_0">ورشة الخطوط، وشريط حالة من صفين</string>
 </resources>

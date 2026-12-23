@@ -73,6 +73,9 @@ object DiagnosticTools {
     private const val RUNNING = "__RUNNING__"
     private val TRIP_PATTERN = Regex("""event=circuit_breaker_tripped .*?target=(\S+) .*?reason=process=(\S+) pid=(\d+)""")
 
+    const val LAUNCHER_FUSE_FILE = "/data/user_de/0/com.miui.home/cache/hypergo_native_fuse"
+    const val FUSE_TRIPPED = "__FUSE_TRIPPED__"
+
     private const val MAX_CAPTURED_CHARS = 512 * 1024
     const val EXIT_SU_UNAVAILABLE = -2
     const val EXIT_TIMEOUT = -1
@@ -128,9 +131,9 @@ object DiagnosticTools {
 
     /**
      * The fuse lives in the memory of each hooked process, so its state is read from the log: a trip
-     * holds until the process that reported it ends.
+     * holds until the process that reported it ends. `null` when root or the log is missing.
      */
-    private fun readTrippedHooks(): Set<String>? {
+    suspend fun readTrippedHooks(): Set<String>? = withContext(Dispatchers.IO) {
         val log = "cat /data/adb/lspd/log/modules*.log 2>/dev/null"
         val result = executeShell(
             command = "$log | grep -qE 'HyperGO|com\\.eggfine\\.hypergo' && echo $LOG_FOUND; " +
@@ -140,7 +143,13 @@ object DiagnosticTools {
             useRoot = true,
             timeoutSec = 8
         )
-        return if (result.exitCode == 0) parseTrippedHooks(result.output) else null
+        if (result.exitCode == 0) parseTrippedHooks(result.output) else null
+    }
+
+    /** Whether the launcher crashed twice, so that its native hooks stay off. `null` without root. */
+    suspend fun isLauncherFuseTripped(): Boolean? {
+        val result = runRootCommand("grep -q '^tripped=1' $LAUNCHER_FUSE_FILE 2>/dev/null && echo $FUSE_TRIPPED; true")
+        return if (result.exitCode == 0) FUSE_TRIPPED in result.output else null
     }
 
     internal fun parseTrippedHooks(output: String): Set<String>? {

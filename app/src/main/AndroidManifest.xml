@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Only for the update check, which can be turned off in the settings -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <!-- HyperOS asks the user before an app may list installed apps; only the app picker needs it -->
     <uses-permission android:name="com.android.permission.GET_INSTALLED_APPS" />
 

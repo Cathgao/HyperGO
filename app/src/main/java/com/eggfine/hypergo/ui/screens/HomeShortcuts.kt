@@ -1,16 +1,21 @@
 package com.eggfine.hypergo.ui.screens
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon as M3Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text as M3Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -20,9 +25,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.UiStyle
 import com.eggfine.hypergo.hook.core.StatusBarConfig
@@ -38,6 +45,7 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoLinkedSwitchItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoNavEntryItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.LocalUiStyle
+import com.eggfine.hypergo.ui.designsystem.icon
 import com.eggfine.hypergo.ui.search.SearchableFeature
 import top.yukonga.miuix.kmp.basic.Icon as MiuixIcon
 import top.yukonga.miuix.kmp.basic.Text as MiuixText
@@ -98,7 +106,6 @@ internal fun FeatureRow(
     if (isOn != null && works) {
         HyperGoLinkedSwitchItem(
             icon = feature.targetPage.icon,
-            iconTint = feature.targetPage.iconTint(),
             title = title,
             summary = place,
             checked = isOn,
@@ -111,7 +118,6 @@ internal fun FeatureRow(
     } else {
         HyperGoNavEntryItem(
             icon = feature.targetPage.icon,
-            iconTint = feature.targetPage.iconTint(),
             title = title,
             summary = place,
             onClick = { onOpen(feature) }
@@ -123,23 +129,63 @@ internal fun FeatureRow(
 @Composable
 internal fun RecentPages(pages: List<HyperGoSubPage>, onOpen: (HyperGoSubPage) -> Unit) {
     HyperGoSectionTitle(stringResource(R.string.recent_pages))
-    HyperGoCard {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .padding(6.dp)
-        ) {
-            pages.forEach { page ->
-                PageTile(page = page, modifier = Modifier.weight(1f), onClick = { onOpen(page) })
+    when (LocalUiStyle.current) {
+        UiStyle.MIUIX -> HyperGoCard {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(6.dp)
+            ) {
+                pages.forEach { page -> MiuixPageTile(page, Modifier.weight(1f)) { onOpen(page) } }
+                // A few pages take no more room than a full row of them.
+                repeat(RECENT_PAGES_ON_HOME - pages.size) { Spacer(Modifier.weight(1f)) }
             }
-            // A few pages take no more room than a full row of them.
+        }
+
+        UiStyle.NATIVE -> Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp)
+                .padding(bottom = 8.dp)
+                .height(IntrinsicSize.Min),
+            horizontalArrangement = Arrangement.spacedBy(3.dp)
+        ) {
+            pages.forEachIndexed { index, page ->
+                val start = if (index == 0) 24.dp else 8.dp
+                val end = if (index == pages.lastIndex) 24.dp else 8.dp
+                Surface(
+                    onClick = { onOpen(page) },
+                    shape = RoundedCornerShape(topStart = start, bottomStart = start, topEnd = end, bottomEnd = end),
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .heightIn(min = 74.dp)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 2.dp, vertical = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        M3Icon(imageVector = page.icon, contentDescription = null, modifier = Modifier.size(24.dp))
+                        Spacer(Modifier.height(5.dp))
+                        M3Text(
+                            text = stringResource(page.titleRes),
+                            style = MaterialTheme.typography.labelMedium.copy(hyphens = Hyphens.Auto, letterSpacing = 0.sp),
+                            textAlign = TextAlign.Center,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
             repeat(RECENT_PAGES_ON_HOME - pages.size) { Spacer(Modifier.weight(1f)) }
         }
     }
 }
 
 @Composable
-private fun PageTile(page: HyperGoSubPage, modifier: Modifier, onClick: () -> Unit) {
+private fun MiuixPageTile(page: HyperGoSubPage, modifier: Modifier, onClick: () -> Unit) {
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(12.dp))
@@ -147,38 +193,15 @@ private fun PageTile(page: HyperGoSubPage, modifier: Modifier, onClick: () -> Un
             .padding(horizontal = 4.dp, vertical = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        val label = stringResource(page.titleRes)
-        when (LocalUiStyle.current) {
-            UiStyle.MIUIX -> {
-                MiuixIcon(imageVector = page.icon, contentDescription = null, tint = page.iconTint())
-                Spacer(Modifier.height(6.dp))
-                MiuixText(
-                    text = label,
-                    style = MiuixTheme.textStyles.footnote1,
-                    color = MiuixTheme.colorScheme.onSurface,
-                    textAlign = TextAlign.Center,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-
-            UiStyle.NATIVE -> {
-                M3Icon(
-                    imageVector = page.icon,
-                    contentDescription = null,
-                    tint = page.iconTint(),
-                    modifier = Modifier.size(24.dp)
-                )
-                Spacer(Modifier.height(6.dp))
-                M3Text(
-                    text = label,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    textAlign = TextAlign.Center,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
+        MiuixIcon(imageVector = page.icon, contentDescription = null, tint = MiuixTheme.colorScheme.onSurface)
+        Spacer(Modifier.height(6.dp))
+        MiuixText(
+            text = stringResource(page.titleRes),
+            style = MiuixTheme.textStyles.footnote1,
+            color = MiuixTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }

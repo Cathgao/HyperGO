@@ -21,9 +21,11 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -31,7 +33,11 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration as M3SnackbarDuration
 import androidx.compose.material3.SnackbarHost as M3SnackbarHost
@@ -59,17 +65,19 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.eggfine.hypergo.data.AppTheme
+import com.eggfine.hypergo.data.Appearance
 import com.eggfine.hypergo.data.BackupAndRestoreHelper
 import com.eggfine.hypergo.data.RestartScope
 import com.eggfine.hypergo.data.RestartTarget
 import com.eggfine.hypergo.data.ThemeMode
 import com.eggfine.hypergo.data.UiStyle
-import com.eggfine.hypergo.hook.core.SystemModuleCatalog
 import com.eggfine.hypergo.ui.HomeCategory
 import com.eggfine.hypergo.ui.HyperGoMessage
 import com.eggfine.hypergo.ui.HyperGoPreset
@@ -78,6 +86,7 @@ import com.eggfine.hypergo.ui.HyperGoTab
 import com.eggfine.hypergo.ui.HyperGoUiState
 import com.eggfine.hypergo.ui.HyperGoViewModel
 import com.eggfine.hypergo.ui.ImportPrompt
+import com.eggfine.hypergo.ui.MainLight
 import com.eggfine.hypergo.ui.catalog.RiskySetting
 import com.eggfine.hypergo.ui.catalog.SettingCatalog
 import com.eggfine.hypergo.ui.designsystem.HyperGoActionItem
@@ -93,16 +102,24 @@ import com.eggfine.hypergo.ui.designsystem.LocalHighlightedRow
 import com.eggfine.hypergo.ui.designsystem.LocalHyperGoFeedback
 import com.eggfine.hypergo.ui.designsystem.LocalOnHighlightShown
 import com.eggfine.hypergo.ui.designsystem.LocalUiStyle
+import com.eggfine.hypergo.ui.designsystem.MainTopBar
+import com.eggfine.hypergo.ui.light.LocalLightCovered
+import com.eggfine.hypergo.ui.light.VersionLight
 import com.eggfine.hypergo.ui.screens.AboutScreen
+import com.eggfine.hypergo.ui.screens.AppearancePage
 import com.eggfine.hypergo.ui.screens.CategoryPage
+import com.eggfine.hypergo.ui.screens.FeaturesScreen
+import com.eggfine.hypergo.ui.screens.HomeScreen
 import com.eggfine.hypergo.ui.screens.ModifiedSettingsPage
-import com.eggfine.hypergo.ui.screens.ModulesScreen
 import com.eggfine.hypergo.ui.screens.PendingChangesBar
 import com.eggfine.hypergo.ui.screens.PendingChangesSheet
 import com.eggfine.hypergo.ui.screens.PinSheet
+import com.eggfine.hypergo.ui.screens.SearchResults
 import com.eggfine.hypergo.ui.screens.SettingsScreen
+import com.eggfine.hypergo.ui.screens.StatusActions
 import com.eggfine.hypergo.ui.screens.engineering.DiagnosticsAndLogsPage
 import com.eggfine.hypergo.ui.screens.engineering.ScopeAndHotReloadPage
+import com.eggfine.hypergo.ui.screens.missingScopes
 import com.eggfine.hypergo.ui.screens.modules.AdsPage
 import com.eggfine.hypergo.ui.screens.modules.AntiFraudPage
 import com.eggfine.hypergo.ui.screens.modules.AppStorePage
@@ -115,6 +132,7 @@ import com.eggfine.hypergo.ui.screens.modules.CarWithPage
 import com.eggfine.hypergo.ui.screens.modules.DisplayAndSoundPage
 import com.eggfine.hypergo.ui.screens.modules.FilesAndBackupPage
 import com.eggfine.hypergo.ui.screens.modules.FloatingWindowsPage
+import com.eggfine.hypergo.ui.screens.modules.FontWorkshopPage
 import com.eggfine.hypergo.ui.screens.modules.GestureBarPage
 import com.eggfine.hypergo.ui.screens.modules.HyperAiPage
 import com.eggfine.hypergo.ui.screens.modules.HyperConnectPage
@@ -137,7 +155,6 @@ import com.eggfine.hypergo.ui.screens.statusbar.BatteryInfoPage
 import com.eggfine.hypergo.ui.screens.statusbar.BatteryPage
 import com.eggfine.hypergo.ui.screens.statusbar.ClockPage
 import com.eggfine.hypergo.ui.screens.statusbar.DualRowPage
-import com.eggfine.hypergo.ui.screens.modules.FontWorkshopPage
 import com.eggfine.hypergo.ui.screens.statusbar.IconArrangementPage
 import com.eggfine.hypergo.ui.screens.statusbar.IconVisibilityPage
 import com.eggfine.hypergo.ui.screens.statusbar.MobileSignalPage
@@ -148,6 +165,9 @@ import com.eggfine.hypergo.ui.screens.statusbar.StatusBarFontPage
 import com.eggfine.hypergo.ui.screens.statusbar.StatusBarLayoutPage
 import com.eggfine.hypergo.ui.screens.statusbar.TapGesturesPage
 import com.eggfine.hypergo.ui.screens.statusbar.WifiIconPage
+import com.eggfine.hypergo.ui.screens.titleRes
+import com.eggfine.hypergo.ui.screens.trippedRow
+import com.eggfine.hypergo.ui.status
 import java.text.DateFormat
 import java.util.Date
 import kotlinx.coroutines.CancellationException
@@ -159,6 +179,8 @@ import top.yukonga.miuix.kmp.basic.SnackbarDuration
 import top.yukonga.miuix.kmp.basic.SnackbarHost
 import top.yukonga.miuix.kmp.basic.SnackbarHostState
 import top.yukonga.miuix.kmp.basic.SnackbarResult
+import top.yukonga.miuix.kmp.glass.GlassSearchOverlay
+import top.yukonga.miuix.kmp.glass.GlassSearchOverlayDefaults
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 class MainActivity : ComponentActivity() {
@@ -188,7 +210,7 @@ class MainActivity : ComponentActivity() {
 
             HyperGoAppContent(
                 viewModel = viewModel,
-                uiStyle = state.uiStyle,
+                appearance = state.appearance,
                 themeMode = state.themeMode
             )
         }
@@ -198,9 +220,10 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun HyperGoAppContent(
     viewModel: HyperGoViewModel,
-    uiStyle: UiStyle,
+    appearance: Appearance,
     themeMode: ThemeMode
 ) {
+    val uiStyle = appearance.theme.uiStyle
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarScope = rememberCoroutineScope()
     val miuixSnackbarHostState = remember { SnackbarHostState() }
@@ -272,9 +295,15 @@ private fun HyperGoAppContent(
     var retainedImport by remember { mutableStateOf<ImportPrompt?>(null) }
     state.importPrompt?.let { retainedImport = it }
 
-    val modulesListState = rememberLazyListState()
+    val homeScrollState = rememberScrollState()
+    val featuresListState = rememberLazyListState()
     val settingsListState = rememberLazyListState()
-    val aboutListState = rememberLazyListState()
+    val aboutScrollState = rememberScrollState()
+
+    val version = remember { VersionLight() }
+    LaunchedEffect(state.selectedTab) {
+        if (state.selectedTab != HyperGoTab.ABOUT) version.close()
+    }
 
     // Pages on screen: the open ones in order, then those that are still sliding away.
     var pageLayers by remember { mutableStateOf(state.pageStack) }
@@ -287,34 +316,6 @@ private fun HyperGoAppContent(
         if (!state.predictiveBackEnabled || state.activeSubPage == null) {
             predictiveBackProgress = 0f
         }
-    }
-
-    // Predictive Back gesture preview (only active when user opts in; default OFF)
-    PredictiveBackHandler(enabled = state.activeSubPage != null && state.predictiveBackEnabled) { progressFlow ->
-        try {
-            progressFlow.collect { event ->
-                backSwipeEdge = event.swipeEdge
-                predictiveBackProgress = event.progress.coerceIn(0f, 1f)
-            }
-            predictiveBackProgress = 0f
-            viewModel.navigateBack()
-        } catch (_: CancellationException) {
-            predictiveBackProgress = 0f
-        }
-    }
-
-    // Crisp direct Back navigation when predictive back preview is disabled (default OFF)
-    BackHandler(enabled = state.activeSubPage != null && !state.predictiveBackEnabled) {
-        viewModel.navigateBack()
-    }
-
-    // Clear search query on Back before exiting app when on Home tab
-    BackHandler(
-        enabled = state.activeSubPage == null &&
-            state.selectedTab == HyperGoTab.MODULES &&
-            state.searchQuery.isNotEmpty()
-    ) {
-        viewModel.setSearchQuery("")
     }
 
     val filePickerLauncher = rememberLauncherForActivityResult(
@@ -348,22 +349,6 @@ private fun HyperGoAppContent(
         filePickerLauncher.launch(mimeTypes)
     }
 
-    val requestMissingFromHome: () -> Unit = {
-        val activeSet = state.framework.scopes.toSet()
-        val missing = SystemModuleCatalog.declaredScopes.map { it.first }.filter { pkg ->
-            if (pkg == "system") {
-                !activeSet.contains("system") && !activeSet.contains("android")
-            } else {
-                !activeSet.contains(pkg)
-            }
-        }
-        if (missing.isNotEmpty()) {
-            viewModel.requestMissingScopes(missing)
-        } else {
-            viewModel.refreshFramework()
-        }
-    }
-
     val handleRestartTargetSelected: (RestartTarget) -> Unit = { target ->
         if (target.needsConfirm) {
             pendingConfirmRestart = target
@@ -372,12 +357,17 @@ private fun HyperGoAppContent(
         }
     }
 
-    HyperGoTheme(uiStyle = uiStyle, themeMode = themeMode) {
+    HyperGoTheme(appearance = appearance, themeMode = themeMode) {
         CompositionLocalProvider(
             LocalOnHighlightShown provides viewModel::consumeHighlightedItem,
             LocalHyperGoFeedback provides showFeedback
         ) {
-            val snackbarBottomPadding = (if (state.activeSubPage != null) 0.dp else if (uiStyle == UiStyle.MIUIX) 64.dp else 80.dp) +
+            val navigationBarHeight = when {
+                state.activeSubPage != null || version.isOpen -> 0.dp
+                appearance.theme == AppTheme.CLASSIC -> 64.dp
+                else -> 80.dp
+            }
+            val snackbarBottomPadding = navigationBarHeight +
                 (if (state.pendingChanges.isEmpty()) 0.dp else pendingBarHeight)
 
             @Composable
@@ -407,70 +397,28 @@ private fun HyperGoAppContent(
                                 enabled = isMiuix || state.predictiveBackEnabled
                             )
                     ) {
-                        HyperGoScaffold(
-                            title = when (state.selectedTab) {
-                                HyperGoTab.MODULES -> "HyperGO"
-                                HyperGoTab.SETTINGS -> stringResource(R.string.tab_settings)
-                                HyperGoTab.ABOUT -> stringResource(R.string.tab_about)
-                            },
-                            selectedTab = state.selectedTab,
-                            onTabSelected = viewModel::selectTab,
-                            showTopBar = state.selectedTab != HyperGoTab.ABOUT,
-                            onPresetsClick = if (state.selectedTab == HyperGoTab.MODULES) {
-                                { showPresetsSheet = true }
-                            } else {
-                                null
-                            },
-                            restartTargets = RestartTarget.entries,
-                            onSelectRestartTarget = handleRestartTargetSelected,
-                            bottomFloatingBar = pendingBar.takeIf { state.selectedTab != HyperGoTab.ABOUT }
-                        ) { innerPadding, contentModifier ->
-                            when (state.selectedTab) {
-                                HyperGoTab.MODULES -> ModulesScreen(
-                                    state = state,
-                                    contentPadding = innerPadding,
-                                    modifier = contentModifier,
-                                    listState = modulesListState,
-                                    onSearchQueryChange = viewModel::setSearchQuery,
-                                    onRefreshFramework = viewModel::refreshFramework,
-                                    onRequestMissingScopes = requestMissingFromHome,
-                                    onOpenSubPage = viewModel::openSubPage,
-                                    onOpenSubPageAt = viewModel::openSubPageAt,
-                                    onRebootPhone = { pendingConfirmRestart = RestartTarget.REBOOT },
-                                    onUpdateStatusBar = viewModel::updateStatusBar,
-                                    onUpdateSystem = viewModel::updateSystem
-                                )
-
-                                HyperGoTab.SETTINGS -> SettingsScreen(
-                                    state = state,
-                                    contentPadding = innerPadding,
-                                    modifier = contentModifier,
-                                    listState = settingsListState,
-                                    onUiStyleSelected = viewModel::setUiStyle,
-                                    onThemeModeSelected = viewModel::setThemeMode,
-                                    onPredictiveBackChange = viewModel::setPredictiveBackEnabled,
-                                    onModuleEnabledChange = viewModel::setModuleEnabled,
-                                    onDebugLogEnabledChange = viewModel::setDebugLogEnabled,
-                                    onHideLauncherIconChange = viewModel::setHideLauncherIcon,
-                                    onOpenSubPage = viewModel::openSubPage,
-                                    onExportBackup = {
-                                        backupExportLauncher.launch(BackupAndRestoreHelper.defaultBackupFileName())
-                                    },
-                                    onImportBackup = {
-                                        backupImportLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
-                                    },
-                                    onResetStatusBarConfig = viewModel::resetStatusBarConfig,
-                                    onResetAllConfig = viewModel::resetAllConfig
-                                )
-
-                                HyperGoTab.ABOUT -> AboutScreen(
-                                    state = state,
-                                    contentPadding = innerPadding,
-                                    modifier = contentModifier,
-                                    listState = aboutListState,
-                                    onRefreshFramework = viewModel::refreshFramework
-                                )
-                            }
+                        // The light rests while something lies on top of it.
+                        val isCovered = state.pageStack.isNotEmpty() ||
+                            (state.isSearching && appearance.theme == AppTheme.GLASS)
+                        CompositionLocalProvider(LocalLightCovered provides isCovered) {
+                            MainPages(
+                                viewModel = viewModel,
+                                state = state,
+                                version = version,
+                                homeScrollState = homeScrollState,
+                                featuresListState = featuresListState,
+                                settingsListState = settingsListState,
+                                aboutScrollState = aboutScrollState,
+                                pendingBar = pendingBar,
+                                onOpenPresets = { showPresetsSheet = true },
+                                onRestart = handleRestartTargetSelected,
+                                onExportBackup = {
+                                    backupExportLauncher.launch(BackupAndRestoreHelper.defaultBackupFileName())
+                                },
+                                onImportBackup = {
+                                    backupImportLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
+                                }
+                            )
                         }
                     }
 
@@ -607,6 +555,18 @@ private fun HyperGoAppContent(
                         }
                     }
                     SideEffect { layersStarted = true }
+
+                    // Composed after everything that is below the open page, so that this page goes first.
+                    if (state.activeSubPage != null) {
+                        PageBackHandler(
+                            showsPreview = state.predictiveBackEnabled,
+                            onProgress = { progress, edge ->
+                                predictiveBackProgress = progress
+                                if (edge != null) backSwipeEdge = edge
+                            },
+                            onBack = viewModel::navigateBack
+                        )
+                    }
 
                     if (!isMiuix) {
                         M3SnackbarHost(
@@ -753,6 +713,204 @@ private fun HyperGoAppContent(
                 }
             } else {
                 AppLayersAndDialogs()
+            }
+        }
+    }
+}
+
+/** Closes the open page. With [showsPreview] the page follows the gesture before it closes. */
+@Composable
+private fun PageBackHandler(showsPreview: Boolean, onProgress: (Float, edge: Int?) -> Unit, onBack: () -> Unit) {
+    PredictiveBackHandler(enabled = showsPreview) { progressFlow ->
+        try {
+            progressFlow.collect { event -> onProgress(event.progress.coerceIn(0f, 1f), event.swipeEdge) }
+            onProgress(0f, null)
+            onBack()
+        } catch (_: CancellationException) {
+            onProgress(0f, null)
+        }
+    }
+    BackHandler(enabled = !showsPreview, onBack = onBack)
+}
+
+/** The four tabs, and what opens in their place: the search of the glass theme and the version menu. */
+@Composable
+private fun MainPages(
+    viewModel: HyperGoViewModel,
+    state: HyperGoUiState,
+    version: VersionLight,
+    homeScrollState: ScrollState,
+    featuresListState: LazyListState,
+    settingsListState: LazyListState,
+    aboutScrollState: ScrollState,
+    pendingBar: @Composable () -> Unit,
+    onOpenPresets: () -> Unit,
+    onRestart: (RestartTarget) -> Unit,
+    onExportBackup: () -> Unit,
+    onImportBackup: () -> Unit
+) {
+    val tab = state.selectedTab
+    val appearance = state.appearance
+    val showsVersions = tab == HyperGoTab.ABOUT && version.isOpen
+    val resources = LocalResources.current
+
+    BackHandler(enabled = showsVersions, onBack = version::close)
+    // The glass search closes itself.
+    BackHandler(
+        enabled = appearance.theme != AppTheme.GLASS && (state.isSearching || state.searchQuery.isNotEmpty()),
+        onBack = viewModel::closeSearch
+    )
+
+    val topBar = when (tab) {
+        HyperGoTab.HOME -> MainTopBar(
+            title = stringResource(R.string.app_name),
+            isCompact = appearance.hasPageLight,
+            onSearch = viewModel::openSearch,
+            restartTargets = RestartTarget.entries,
+            onRestart = onRestart
+        )
+
+        HyperGoTab.FEATURES -> MainTopBar(
+            title = stringResource(R.string.tab_features),
+            onPresets = onOpenPresets,
+            restartTargets = RestartTarget.entries,
+            onRestart = onRestart
+        )
+
+        HyperGoTab.SETTINGS -> MainTopBar(
+            title = stringResource(R.string.tab_settings),
+            restartTargets = RestartTarget.entries,
+            onRestart = onRestart
+        )
+
+        HyperGoTab.ABOUT -> when {
+            showsVersions -> MainTopBar(title = stringResource(version.titleRes), onBack = version::close)
+            appearance.theme == AppTheme.CLASSIC && !appearance.hasPageLight ->
+                MainTopBar(title = stringResource(R.string.tab_about))
+            // The logo reaches up to the top of the screen.
+            else -> null
+        }
+    }
+
+    HyperGoScaffold(
+        topBar = topBar,
+        selectedTab = tab,
+        onTabSelected = viewModel::selectTab,
+        onSearch = viewModel::openSearch,
+        showNavigation = !showsVersions,
+        background = if (appearance.hasPageLight) {
+            {
+                MainLight(
+                    tab = tab,
+                    status = state.status,
+                    version = version.takeIf { tab == HyperGoTab.ABOUT },
+                    scrolled = {
+                        when (tab) {
+                            HyperGoTab.HOME -> homeScrollState.value.toFloat()
+                            HyperGoTab.ABOUT -> aboutScrollState.value.toFloat()
+                            else -> 0f
+                        }
+                    }
+                )
+            }
+        } else {
+            null
+        },
+        bottomFloatingBar = pendingBar.takeIf { tab != HyperGoTab.ABOUT }
+    ) { innerPadding, contentModifier ->
+        when (tab) {
+            HyperGoTab.HOME -> HomeScreen(
+                state = state,
+                contentPadding = innerPadding,
+                modifier = contentModifier,
+                scrollState = homeScrollState,
+                statusActions = StatusActions(
+                    onShowReason = {
+                        viewModel.openSubPageAt(HyperGoSubPage.DIAGNOSTICS_LOGS, state.trippedRow(resources))
+                    },
+                    onResume = { viewModel.setModuleEnabled(true) },
+                    onCheckAgain = viewModel::refreshFramework,
+                    onAddScopes = { viewModel.requestMissingScopes(missingScopes(state.framework.scopes)) }
+                ),
+                onIgnoreUpdate = viewModel::ignoreUpdate,
+                onRebootPhone = { onRestart(RestartTarget.REBOOT) },
+                onOpenFeatures = { viewModel.selectTab(HyperGoTab.FEATURES) },
+                onOpenSubPage = viewModel::openSubPage,
+                onOpenSubPageAt = viewModel::openSubPageAt,
+                onUpdateStatusBar = viewModel::updateStatusBar,
+                onUpdateSystem = viewModel::updateSystem
+            )
+
+            HyperGoTab.FEATURES -> FeaturesScreen(
+                state = state,
+                contentPadding = innerPadding,
+                modifier = contentModifier,
+                listState = featuresListState,
+                onSearchQueryChange = viewModel::setSearchQuery,
+                onOpenSearch = viewModel::openSearch,
+                onCloseSearch = viewModel::closeSearch,
+                onOpenSubPage = viewModel::openSubPage,
+                onOpenSubPageAt = viewModel::openSubPageAt,
+                onUpdateStatusBar = viewModel::updateStatusBar,
+                onUpdateSystem = viewModel::updateSystem
+            )
+
+            HyperGoTab.SETTINGS -> SettingsScreen(
+                state = state,
+                contentPadding = innerPadding,
+                modifier = contentModifier,
+                listState = settingsListState,
+                onThemeModeSelected = viewModel::setThemeMode,
+                onPredictiveBackChange = viewModel::setPredictiveBackEnabled,
+                onModuleEnabledChange = viewModel::setModuleEnabled,
+                onUpdateCheckChange = viewModel::setUpdateCheckEnabled,
+                onDebugLogEnabledChange = viewModel::setDebugLogEnabled,
+                onHideLauncherIconChange = viewModel::setHideLauncherIcon,
+                onOpenSubPage = viewModel::openSubPage,
+                onExportBackup = onExportBackup,
+                onImportBackup = onImportBackup,
+                onResetStatusBarConfig = viewModel::resetStatusBarConfig,
+                onResetAllConfig = viewModel::resetAllConfig
+            )
+
+            HyperGoTab.ABOUT -> AboutScreen(
+                state = state,
+                contentPadding = innerPadding,
+                modifier = contentModifier,
+                scrollState = aboutScrollState,
+                version = version,
+                onRefreshFramework = viewModel::refreshFramework,
+                onOpenSubPage = viewModel::openSubPage,
+                onOpenSubPageAt = viewModel::openSubPageAt
+            )
+        }
+    }
+
+    if (appearance.theme == AppTheme.GLASS) {
+        val scrollState = rememberScrollState()
+        GlassSearchOverlay(
+            expanded = state.isSearching,
+            onDismissRequest = viewModel::closeSearch,
+            label = stringResource(R.string.search_placeholder),
+            scrollOffset = { scrollState.value.toFloat() }
+        ) { query ->
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .verticalScroll(scrollState)
+                    .statusBarsPadding()
+                    // The search bar lies on top of the results.
+                    .padding(top = GlassSearchOverlayDefaults.BarHeight + 12.dp, bottom = 24.dp)
+                    .navigationBarsPadding()
+            ) {
+                SearchResults(
+                    query = query,
+                    state = state,
+                    onOpenPage = viewModel::openSubPage,
+                    onOpenPageAt = viewModel::openSubPageAt,
+                    onUpdateStatusBar = viewModel::updateStatusBar,
+                    onUpdateSystem = viewModel::updateSystem
+                )
             }
         }
     }
@@ -1141,6 +1299,14 @@ private fun SubPageBody(
             onClearNativeHomeFuse = viewModel::clearNativeHomeFuse,
             onRunTerminalCommand = viewModel::runDiagnosticTerminalCommand,
             onBuildReport = viewModel::buildDiagnosticReportText
+        )
+
+        HyperGoSubPage.APPEARANCE -> AppearancePage(
+            state = state,
+            contentPadding = innerPadding,
+            modifier = contentModifier,
+            onThemeSelected = viewModel::setTheme,
+            onAppearanceChange = viewModel::setAppearance
         )
 
         HyperGoSubPage.MODIFIED -> ModifiedSettingsPage(

@@ -16,7 +16,6 @@ import androidx.compose.ui.unit.dp
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.AppLanguage
 import com.eggfine.hypergo.data.ThemeMode
-import com.eggfine.hypergo.data.UiStyle
 import com.eggfine.hypergo.hook.core.SystemModuleCatalog
 import com.eggfine.hypergo.ui.HyperGoSubPage
 import com.eggfine.hypergo.ui.HyperGoUiState
@@ -34,10 +33,10 @@ fun SettingsScreen(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
     listState: LazyListState = rememberLazyListState(),
-    onUiStyleSelected: (UiStyle) -> Unit,
     onThemeModeSelected: (ThemeMode) -> Unit,
     onPredictiveBackChange: (Boolean) -> Unit = {},
     onModuleEnabledChange: (Boolean) -> Unit,
+    onUpdateCheckChange: (Boolean) -> Unit,
     onDebugLogEnabledChange: (Boolean) -> Unit,
     onHideLauncherIconChange: (Boolean) -> Unit,
     onOpenSubPage: (HyperGoSubPage) -> Unit,
@@ -63,13 +62,10 @@ fun SettingsScreen(
             var language by remember { mutableStateOf(AppLanguage.current(context)) }
             HyperGoSectionTitle(stringResource(R.string.appearance))
             HyperGoCard {
-                HyperGoDropdownItem(
+                HyperGoActionItem(
                     title = stringResource(R.string.interface_style),
-                    options = UiStyle.entries.map { stringResource(it.labelRes) },
-                    selectedIndex = UiStyle.entries.indexOf(state.uiStyle),
-                    onSelectedIndexChange = { idx ->
-                        UiStyle.entries.getOrNull(idx)?.let(onUiStyleSelected)
-                    }
+                    trailingText = stringResource(state.appearance.theme.labelRes),
+                    onClick = { onOpenSubPage(HyperGoSubPage.APPEARANCE) }
                 )
                 HyperGoDivider()
                 HyperGoDropdownItem(
@@ -110,6 +106,13 @@ fun SettingsScreen(
                     title = stringResource(R.string.enable_hypergo),
                     checked = state.moduleEnabled,
                     onCheckedChange = onModuleEnabledChange
+                )
+                HyperGoDivider()
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.update_check),
+                    summary = stringResource(R.string.update_check_summary),
+                    checked = state.updateCheckEnabled,
+                    onCheckedChange = onUpdateCheckChange
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(

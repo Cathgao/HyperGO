@@ -37,22 +37,15 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.Extension
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.PushPin
-import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Extension
-import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Button as M3Button
 import androidx.compose.material3.ButtonDefaults as M3ButtonDefaults
 import androidx.compose.material3.DropdownMenu
@@ -63,8 +56,6 @@ import androidx.compose.material3.Icon as M3Icon
 import androidx.compose.material3.IconButton as M3IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar as M3NavigationBar
-import androidx.compose.material3.NavigationBarItem as M3NavigationBarItem
 import androidx.compose.material3.OutlinedButton as M3OutlinedButton
 import androidx.compose.material3.OutlinedTextField as M3OutlinedTextField
 import androidx.compose.material3.Scaffold as M3Scaffold
@@ -128,9 +119,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.eggfine.hypergo.R
+import com.eggfine.hypergo.data.AppTheme
 import com.eggfine.hypergo.data.RestartTarget
 import com.eggfine.hypergo.data.UiStyle
-import com.eggfine.hypergo.ui.HyperGoTab
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import top.yukonga.miuix.kmp.basic.BasicComponent
@@ -142,8 +133,6 @@ import top.yukonga.miuix.kmp.basic.Icon as MiuixIcon
 import top.yukonga.miuix.kmp.basic.IconButton as MiuixIconButton
 import top.yukonga.miuix.kmp.basic.InputField as MiuixInputField
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
-import top.yukonga.miuix.kmp.basic.NavigationBar as MiuixNavigationBar
-import top.yukonga.miuix.kmp.basic.NavigationBarItem as MiuixNavigationBarItem
 import top.yukonga.miuix.kmp.basic.Scaffold as MiuixScaffold
 import top.yukonga.miuix.kmp.basic.SearchBar as MiuixSearchBar
 import top.yukonga.miuix.kmp.basic.SliderDefaults
@@ -156,6 +145,7 @@ import top.yukonga.miuix.kmp.basic.TextField as MiuixTextField
 import top.yukonga.miuix.kmp.basic.TopAppBar as MiuixTopAppBar
 import top.yukonga.miuix.kmp.basic.VerticalDivider as MiuixVerticalDivider
 import top.yukonga.miuix.kmp.basic.rememberTopAppBarState
+import top.yukonga.miuix.kmp.glass.GlassCard
 import top.yukonga.miuix.kmp.menu.OverlayIconDropdownMenu
 import top.yukonga.miuix.kmp.overlay.OverlayDialog
 import top.yukonga.miuix.kmp.preference.ArrowPreference
@@ -271,18 +261,6 @@ internal fun Modifier.hyperGoSearchHighlight(highlighted: Boolean): Modifier {
     } else {
         tracked
     }
-}
-
-private fun miuixTabIcon(tab: HyperGoTab): ImageVector = when (tab) {
-    HyperGoTab.MODULES -> HyperGoMiuixIcons.GridView
-    HyperGoTab.SETTINGS -> HyperGoMiuixIcons.Settings
-    HyperGoTab.ABOUT -> HyperGoMiuixIcons.Info
-}
-
-private fun m3TabIcon(tab: HyperGoTab, selected: Boolean): ImageVector = when (tab) {
-    HyperGoTab.MODULES -> if (selected) Icons.Rounded.Extension else Icons.Outlined.Extension
-    HyperGoTab.SETTINGS -> if (selected) Icons.Rounded.Settings else Icons.Outlined.Settings
-    HyperGoTab.ABOUT -> if (selected) Icons.Rounded.Info else Icons.Outlined.Info
 }
 
 /**
@@ -404,12 +382,33 @@ fun HyperGoBentoTile(
 }
 
 @Composable
-private fun MiuixTopBarRestartMenu(
+internal fun MiuixTopBarRestartMenu(
     restartTargets: List<RestartTarget>,
     onSelectRestartTarget: (RestartTarget) -> Unit
 ) {
+    val entries = restartMenuEntries(restartTargets, onSelectRestartTarget)
+    if (entries.isEmpty()) return
+
+    OverlayIconDropdownMenu(
+        entries = entries,
+        modifier = Modifier.padding(end = 12.dp)
+    ) {
+        MiuixIcon(
+            imageVector = HyperGoMiuixIcons.Refresh,
+            contentDescription = stringResource(R.string.quick_restart),
+            tint = MiuixTheme.colorScheme.onSurface
+        )
+    }
+}
+
+/** Apps to restart, and in a group of their own the ways to reboot. */
+@Composable
+internal fun restartMenuEntries(
+    restartTargets: List<RestartTarget>,
+    onSelectRestartTarget: (RestartTarget) -> Unit
+): List<DropdownEntry> {
     val resources = LocalResources.current
-    val entries = remember(restartTargets, onSelectRestartTarget, resources) {
+    return remember(restartTargets, onSelectRestartTarget, resources) {
         val hostItems = restartTargets.filter { !it.needsConfirm }.map { target ->
             DropdownItem(
                 text = resources.getString(target.labelRes),
@@ -427,22 +426,10 @@ private fun MiuixTopBarRestartMenu(
             if (rebootItems.isNotEmpty()) add(DropdownEntry(items = rebootItems))
         }
     }
-    if (entries.isEmpty()) return
-
-    OverlayIconDropdownMenu(
-        entries = entries,
-        modifier = Modifier.padding(end = 12.dp)
-    ) {
-        MiuixIcon(
-            imageVector = HyperGoMiuixIcons.Refresh,
-            contentDescription = stringResource(R.string.quick_restart),
-            tint = MiuixTheme.colorScheme.onSurface
-        )
-    }
 }
 
 @Composable
-private fun NativeTopBarRestartMenu(
+internal fun NativeTopBarRestartMenu(
     restartTargets: List<RestartTarget>,
     onSelectRestartTarget: (RestartTarget) -> Unit
 ) {
@@ -489,161 +476,14 @@ private fun NativeTopBarRestartMenu(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun HyperGoScaffold(
-    title: String,
-    selectedTab: HyperGoTab,
-    onTabSelected: (HyperGoTab) -> Unit,
-    showTopBar: Boolean = true,
-    onPresetsClick: (() -> Unit)? = null,
-    onRestartClick: (() -> Unit)? = null,
-    restartTargets: List<RestartTarget> = emptyList(),
-    onSelectRestartTarget: ((RestartTarget) -> Unit)? = null,
-    topBarActions: (@Composable RowScope.() -> Unit)? = null,
-    bottomFloatingBar: (@Composable () -> Unit)? = null,
-    content: @Composable (PaddingValues, Modifier) -> Unit
-) {
-    val hasRestartAction = (restartTargets.isNotEmpty() && onSelectRestartTarget != null) || onRestartClick != null
-    when (LocalUiStyle.current) {
-        UiStyle.MIUIX -> {
-            val topAppBarState = key(selectedTab) { rememberTopAppBarState() }
-            val scrollBehavior = MiuixScrollBehavior(topAppBarState)
-            MiuixScaffold(
-                modifier = Modifier.fillMaxSize(),
-                topBar = {
-                    if (showTopBar) {
-                        MiuixTopAppBar(
-                            title = title,
-                            scrollBehavior = scrollBehavior,
-                            actions = {
-                                topBarActions?.invoke(this)
-                                if (onPresetsClick != null) {
-                                    MiuixIconButton(
-                                        onClick = onPresetsClick,
-                                        modifier = Modifier.padding(end = if (hasRestartAction) 4.dp else 12.dp)
-                                    ) {
-                                        MiuixIcon(
-                                            imageVector = HyperGoMiuixIcons.Tune,
-                                            contentDescription = stringResource(R.string.presets),
-                                            tint = MiuixTheme.colorScheme.onSurface
-                                        )
-                                    }
-                                }
-                                if (restartTargets.isNotEmpty() && onSelectRestartTarget != null) {
-                                    MiuixTopBarRestartMenu(
-                                        restartTargets = restartTargets,
-                                        onSelectRestartTarget = onSelectRestartTarget
-                                    )
-                                } else if (onRestartClick != null) {
-                                    MiuixIconButton(
-                                        onClick = onRestartClick,
-                                        modifier = Modifier.padding(end = 12.dp)
-                                    ) {
-                                        MiuixIcon(
-                                            imageVector = HyperGoMiuixIcons.Refresh,
-                                            contentDescription = stringResource(R.string.quick_restart),
-                                            tint = MiuixTheme.colorScheme.onSurface
-                                        )
-                                    }
-                                }
-                            }
-                        )
-                    }
-                },
-                bottomBar = {
-                    BottomBarWithFloatingBar(bottomFloatingBar) {
-                        MiuixNavigationBar {
-                            HyperGoTab.entries.forEach { tab ->
-                                val selected = tab == selectedTab
-                                MiuixNavigationBarItem(
-                                    selected = selected,
-                                    onClick = { onTabSelected(tab) },
-                                    icon = miuixTabIcon(tab),
-                                    label = stringResource(tab.labelRes)
-                                )
-                            }
-                        }
-                    }
-                }
-            ) { innerPadding ->
-                val contentModifier = if (showTopBar) {
-                    Modifier
-                        .fillMaxSize()
-                        .overScrollVertical()
-                        .nestedScroll(scrollBehavior.nestedScrollConnection)
-                } else {
-                    Modifier
-                        .fillMaxSize()
-                        .overScrollVertical()
-                }
-                content(innerPadding, contentModifier)
-            }
-        }
-
-        UiStyle.NATIVE -> {
-            M3Scaffold(
-                modifier = Modifier.fillMaxSize(),
-                topBar = {
-                    if (showTopBar) {
-                        M3TopAppBar(
-                            title = { M3Text(text = title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                            actions = {
-                                topBarActions?.invoke(this)
-                                if (onPresetsClick != null) {
-                                    M3IconButton(onClick = onPresetsClick) {
-                                        M3Icon(imageVector = Icons.Rounded.Tune, contentDescription = stringResource(R.string.presets))
-                                    }
-                                }
-                                if (restartTargets.isNotEmpty() && onSelectRestartTarget != null) {
-                                    NativeTopBarRestartMenu(
-                                        restartTargets = restartTargets,
-                                        onSelectRestartTarget = onSelectRestartTarget
-                                    )
-                                } else if (onRestartClick != null) {
-                                    M3IconButton(onClick = onRestartClick) {
-                                        M3Icon(imageVector = Icons.Rounded.Refresh, contentDescription = stringResource(R.string.quick_restart))
-                                    }
-                                }
-                            }
-                        )
-                    }
-                },
-                bottomBar = {
-                    BottomBarWithFloatingBar(bottomFloatingBar) {
-                        M3NavigationBar {
-                            HyperGoTab.entries.forEach { tab ->
-                                val selected = tab == selectedTab
-                                M3NavigationBarItem(
-                                    selected = selected,
-                                    onClick = { onTabSelected(tab) },
-                                    icon = {
-                                        M3Icon(
-                                            imageVector = m3TabIcon(tab, selected),
-                                            contentDescription = stringResource(tab.labelRes)
-                                        )
-                                    },
-                                    label = { M3Text(stringResource(tab.labelRes)) }
-                                )
-                            }
-                        }
-                    }
-                }
-            ) { innerPadding ->
-                content(innerPadding, Modifier.fillMaxSize())
-            }
-        }
-    }
-}
-
 /** Puts [floatingBar] above the navigation bar, or right above the keyboard while that is open. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun BottomBarWithFloatingBar(
+internal fun BottomBarWithFloatingBar(
     floatingBar: (@Composable () -> Unit)?,
     navigationBar: @Composable () -> Unit
 ) {
-    Column(Modifier.imePadding()) {
+    Column(Modifier.fillMaxWidth().imePadding(), horizontalAlignment = Alignment.CenterHorizontally) {
         floatingBar?.invoke()
         if (!WindowInsets.isImeVisible) navigationBar()
     }
@@ -884,6 +724,10 @@ fun HyperGoSearchBar(
         }
 
         UiStyle.NATIVE -> {
+            val focusRequester = remember { FocusRequester() }
+            LaunchedEffect(expanded) {
+                if (expanded) focusRequester.requestFocus()
+            }
             M3OutlinedTextField(
                 value = query,
                 onValueChange = onQueryChange,
@@ -903,6 +747,7 @@ fun HyperGoSearchBar(
                 keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
                 shape = RoundedCornerShape(28.dp),
                 modifier = modifier
+                    .focusRequester(focusRequester)
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 6.dp)
             )
@@ -931,7 +776,6 @@ fun HyperGoCompactStatusPill(
 @Suppress("UNUSED_PARAMETER")
 fun HyperGoCategoryRow(
     icon: ImageVector,
-    iconTint: Color = Color.Unspecified,
     title: String,
     trailingText: String? = null,
     accentTrailing: Boolean = false,
@@ -945,11 +789,6 @@ fun HyperGoCategoryRow(
 
     when (LocalUiStyle.current) {
         UiStyle.MIUIX -> {
-            val resolvedTint = if (iconTint != Color.Unspecified) {
-                iconTint
-            } else {
-                MiuixTheme.colorScheme.onSurface
-            }
             ArrowPreference(
                 title = title,
                 summary = summary,
@@ -958,7 +797,7 @@ fun HyperGoCategoryRow(
                     MiuixIcon(
                         imageVector = icon,
                         contentDescription = null,
-                        tint = resolvedTint
+                        tint = MiuixTheme.colorScheme.onSurface
                     )
                 },
                 endActions = {
@@ -977,11 +816,6 @@ fun HyperGoCategoryRow(
         }
 
         UiStyle.NATIVE -> {
-            val resolvedTint = if (iconTint != Color.Unspecified) {
-                iconTint
-            } else {
-                MaterialTheme.colorScheme.onSurface
-            }
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -993,7 +827,7 @@ fun HyperGoCategoryRow(
                 M3Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = resolvedTint,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(22.dp)
                 )
                 Spacer(Modifier.width(14.dp))
@@ -1031,7 +865,6 @@ fun HyperGoCategoryRow(
 fun HyperGoNavEntryItem(
     icon: ImageVector,
     title: String,
-    iconTint: Color = Color.Unspecified,
     trailingText: String? = null,
     accentTrailing: Boolean = false,
     summary: String? = null,
@@ -1040,7 +873,6 @@ fun HyperGoNavEntryItem(
 ) {
     HyperGoCategoryRow(
         icon = icon,
-        iconTint = iconTint,
         title = title,
         trailingText = trailingText,
         accentTrailing = accentTrailing,
@@ -1059,7 +891,12 @@ fun HyperGoSectionTitle(
         UiStyle.MIUIX -> {
             SmallTitle(
                 text = text,
-                modifier = modifier
+                modifier = modifier,
+                textColor = if (LocalIsOnLight.current) {
+                    MiuixTheme.colorScheme.onSurface.copy(alpha = 0.66f)
+                } else {
+                    MiuixTheme.colorScheme.onBackgroundVariant
+                }
             )
         }
 
@@ -1083,13 +920,15 @@ fun HyperGoCard(
 ) {
     when (LocalUiStyle.current) {
         UiStyle.MIUIX -> {
-            MiuixCard(
-                modifier = modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp)
-                    .padding(bottom = 6.dp),
-                content = content
-            )
+            val cardModifier = modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp)
+                .padding(bottom = 6.dp)
+            if (LocalIsOnLight.current && LocalAppearance.current.theme == AppTheme.GLASS) {
+                GlassCard(modifier = cardModifier, content = content)
+            } else {
+                MiuixCard(modifier = cardModifier, content = content)
+            }
         }
 
         UiStyle.NATIVE -> {
@@ -1346,14 +1185,13 @@ fun HyperGoButtonItem(
 @Composable
 fun HyperGoLinkedSwitchItem(
     icon: ImageVector,
-    iconTint: Color,
     title: String,
     summary: String? = null,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     onOpen: () -> Unit
 ) {
-    TwoTargetRow(title = title, summary = summary, icon = icon, iconTint = iconTint, onClick = onOpen) {
+    TwoTargetRow(title = title, summary = summary, icon = icon, onClick = onOpen) {
         // The line shows that the switch is a target of its own.
         val dividerModifier = Modifier
             .padding(end = 14.dp)
@@ -1378,7 +1216,6 @@ private fun TwoTargetRow(
     title: String,
     summary: String?,
     icon: ImageVector? = null,
-    iconTint: Color = Color.Unspecified,
     onClick: (() -> Unit)?,
     end: @Composable RowScope.() -> Unit
 ) {
@@ -1386,7 +1223,9 @@ private fun TwoTargetRow(
         UiStyle.MIUIX -> BasicComponent(
             title = title,
             summary = summary,
-            startAction = icon?.let { { MiuixIcon(imageVector = it, contentDescription = null, tint = iconTint) } },
+            startAction = icon?.let {
+                { MiuixIcon(imageVector = it, contentDescription = null, tint = MiuixTheme.colorScheme.onSurface) }
+            },
             endActions = end,
             onClick = onClick
         )
@@ -1399,7 +1238,12 @@ private fun TwoTargetRow(
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (icon != null) {
-                M3Icon(imageVector = icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(22.dp))
+                M3Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(22.dp)
+                )
                 Spacer(Modifier.width(14.dp))
             }
             Column(modifier = Modifier.weight(1f)) {

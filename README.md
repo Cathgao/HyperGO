@@ -67,7 +67,23 @@
 | **隐私与安全** | 反诈与数据上传、权限与手机管家、锁屏、截屏与剪贴板 |
 | **系统** | 显示与声音、后台与性能、无线调试、通话与短信、双卡与 NFC、输入法、文件与备份、分享与搜索、系统设置 |
 
-常用的页面和设置可以固定到首页，开关在首页就能直接拨动；最近打开过的页面也会列在首页。
+首页用图形显示模块状态，一眼就能看出是已激活、有功能被停用、已暂停还是未激活。常用的页面和设置可以固定到首页，开关在首页就能直接拨动；最近打开过的页面也会列在首页。
+
+### 界面风格
+
+在「设置 > 界面风格」中切换，改动立即生效：
+
+| 风格 | 说明 |
+| :-- | :-- |
+| **玻璃**（默认） | Miuix 的玻璃组件，光效铺满整页 |
+| **原版** | Miuix 的原版组件，光效默认显示在状态卡片里，也可以铺满整页 |
+| **Material 3** | 颜色跟随系统壁纸，不使用光效 |
+
+玻璃和原版都可以在「折光」和「流光」两种光效之间选择。系统关闭动画或开启省电模式时，光效保持静止。
+
+### 检查更新
+
+HyperGO 每天最多向 GitHub 查询一次新版本，有更新时显示在首页，可以忽略某个版本，也可以在设置中关闭检查。除此之外，HyperGO 应用自身不访问网络。
 
 ## 工作原理
 
@@ -176,8 +192,6 @@ keyPassword=你的密钥密码
 
 HyperGO 以 [GNU General Public License v3.0 或更高版本](LICENSE)（GPL-3.0-or-later）发布。
 
-例外：[`HyperCeilerAboutEffect.kt`](app/src/main/java/com/eggfine/hypergo/ui/screens/HyperCeilerAboutEffect.kt) 包含移植自 [HyperCeiler](https://github.com/ReChronoRain/HyperCeiler) 的关于页动态背景代码，按 [GNU Affero General Public License v3.0](LICENSES/AGPL-3.0.txt)（AGPL-3.0-only）授权，详见该文件头部。GPL-3.0 第 13 条允许二者合并发布；合并后的整体同时受 AGPL-3.0 第 13 条（网络交互）约束。
-
 ## 致谢
 
 | 项目 | 用途 | 许可证 |
@@ -186,7 +200,6 @@ HyperGO 以 [GNU General Public License v3.0 或更高版本](LICENSE)（GPL-3.0
 | [DexKit](https://github.com/LuckyPray/DexKit) | 混淆代码定位 | Apache-2.0 |
 | [miuix](https://github.com/compose-miuix-ui/miuix) | HyperOS 风格 Compose 组件 | Apache-2.0 |
 | [AndroidX / Jetpack Compose](https://github.com/androidx/androidx) | 界面与基础库 | Apache-2.0 |
-| [HyperCeiler](https://github.com/ReChronoRain/HyperCeiler) | 关于页动态背景效果 | AGPL-3.0 |
 
 ## 免责声明
 

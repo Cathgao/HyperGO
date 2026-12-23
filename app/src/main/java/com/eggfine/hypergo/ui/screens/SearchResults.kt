@@ -1,0 +1,78 @@
+package com.eggfine.hypergo.ui.screens
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
+import com.eggfine.hypergo.R
+import com.eggfine.hypergo.hook.core.StatusBarConfig
+import com.eggfine.hypergo.hook.core.SystemModulesConfig
+import com.eggfine.hypergo.ui.HyperGoSubPage
+import com.eggfine.hypergo.ui.HyperGoUiState
+import com.eggfine.hypergo.ui.designsystem.HighlightedRow
+import com.eggfine.hypergo.ui.designsystem.HyperGoActionItem
+import com.eggfine.hypergo.ui.designsystem.HyperGoCard
+import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
+import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
+import com.eggfine.hypergo.ui.search.FeatureSearchIndex
+
+/** A single letter can match hundreds of rows, more than anybody reads or a phone draws in time. */
+private const val MAX_SEARCH_ROWS = 60
+
+/** The settings that match [query], or the pages used last while there is no query yet. */
+@Composable
+internal fun SearchResults(
+    query: String,
+    state: HyperGoUiState,
+    onOpenPage: (HyperGoSubPage) -> Unit,
+    onOpenPageAt: (HyperGoSubPage, HighlightedRow) -> Unit,
+    onUpdateStatusBar: ((StatusBarConfig) -> StatusBarConfig) -> Unit,
+    onUpdateSystem: ((SystemModulesConfig) -> SystemModulesConfig) -> Unit
+) {
+    val focusManager = LocalFocusManager.current
+    if (query.isBlank()) {
+        if (state.recentOnHome.isNotEmpty()) {
+            RecentPages(pages = state.recentOnHome) { page ->
+                focusManager.clearFocus()
+                onOpenPage(page)
+            }
+        }
+        return
+    }
+
+    val resources = LocalResources.current
+    val results = remember(query, state.hiddenPages, resources) {
+        FeatureSearchIndex.search(query, resources).filter { it.targetPage !in state.hiddenPages }
+    }
+    if (results.isEmpty()) {
+        HyperGoSectionTitle(stringResource(R.string.search_results))
+        HyperGoCard {
+            HyperGoActionItem(
+                title = stringResource(R.string.search_no_results, query.trim()),
+                summary = stringResource(R.string.search_no_results_summary)
+            )
+        }
+        return
+    }
+    HyperGoSectionTitle(stringResource(R.string.search_results_count, results.size))
+    HyperGoCard {
+        results.take(MAX_SEARCH_ROWS).forEachIndexed { index, feature ->
+            if (index > 0) HyperGoDivider()
+            FeatureRow(
+                feature = feature,
+                state = state,
+                onOpen = {
+                    focusManager.clearFocus()
+                    onOpenPageAt(it.targetPage, HighlightedRow(it.title(resources), it.sectionRes))
+                },
+                onUpdateStatusBar = onUpdateStatusBar,
+                onUpdateSystem = onUpdateSystem
+            )
+        }
+        if (results.size > MAX_SEARCH_ROWS) {
+            HyperGoDivider()
+            HyperGoActionItem(title = stringResource(R.string.search_results_limited, MAX_SEARCH_ROWS))
+        }
+    }
+}

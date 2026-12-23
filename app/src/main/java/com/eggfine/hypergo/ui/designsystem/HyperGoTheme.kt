@@ -4,6 +4,8 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme as m3DarkColorScheme
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme as m3LightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -12,13 +14,18 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.Hyphens
+import com.eggfine.hypergo.data.Appearance
 import com.eggfine.hypergo.data.ThemeMode
 import com.eggfine.hypergo.data.UiStyle
 import top.yukonga.miuix.kmp.theme.ColorSchemeMode
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.theme.ThemeController
+import top.yukonga.miuix.kmp.theme.defaultTextStyles
 
 const val TABULAR_FONT_FEATURE = "tnum"
 
@@ -28,6 +35,11 @@ const val TABULAR_FONT_FEATURE = "tnum"
 val TabularNumStyle = TextStyle(fontFeatureSettings = TABULAR_FONT_FEATURE)
 
 val LocalUiStyle = staticCompositionLocalOf { UiStyle.MIUIX }
+val LocalAppearance = staticCompositionLocalOf { Appearance() }
+
+/** Whether the content lies on a page of light, as the main pages do in some appearances. */
+val LocalIsOnLight = compositionLocalOf { false }
+
 val LocalIsDarkTheme = staticCompositionLocalOf { false }
 
 /** The row a page was opened at: its [title] and, where a page repeats titles, the [group] it is in. */
@@ -113,7 +125,7 @@ val LocalHyperGoColors = staticCompositionLocalOf { HyperGoSemanticColors() }
 
 @Composable
 fun HyperGoTheme(
-    uiStyle: UiStyle,
+    appearance: Appearance,
     themeMode: ThemeMode,
     content: @Composable () -> Unit
 ) {
@@ -123,6 +135,7 @@ fun HyperGoTheme(
         ThemeMode.DARK -> true
     }
     val defaultTypography = remember { HyperGoTypography() }
+    val uiStyle = appearance.theme.uiStyle
 
     when (uiStyle) {
         UiStyle.MIUIX -> {
@@ -181,7 +194,12 @@ fun HyperGoTheme(
             // IMPORTANT: MaterialTheme MUST be outside MiuixTheme so MiuixTheme's LocalIndication
             // (MiuixIndication) and LocalOverscrollFactory remain innermost without Material ripple leaks.
             MaterialTheme(colorScheme = syncedM3Scheme) {
-                MiuixTheme(controller = controller) {
+                // Labels under icons have little room: long words of European languages break with a hyphen.
+                val textStyles = defaultTextStyles(
+                    footnote1 = MiuixTheme.textStyles.footnote1.copy(hyphens = Hyphens.Auto),
+                    footnote2 = MiuixTheme.textStyles.footnote2.copy(hyphens = Hyphens.Auto)
+                )
+                MiuixTheme(controller = controller, textStyles = textStyles) {
                     val miuixColors = MiuixTheme.colorScheme
                     val semantic = HyperGoSemanticColors(
                         pageBackground = miuixColors.surface,
@@ -202,6 +220,7 @@ fun HyperGoTheme(
                     )
                     CompositionLocalProvider(
                         LocalUiStyle provides uiStyle,
+                        LocalAppearance provides appearance,
                         LocalIsDarkTheme provides isDark,
                         LocalHyperGoTypography provides defaultTypography,
                         LocalHyperGoColors provides semantic,
@@ -212,7 +231,12 @@ fun HyperGoTheme(
         }
 
         UiStyle.NATIVE -> {
-            val nativeM3Scheme = if (isDark) m3DarkColorScheme() else m3LightColorScheme()
+            val context = LocalContext.current
+            val configuration = LocalConfiguration.current
+            // The colours of the wallpaper; a new wallpaper arrives as a change of configuration.
+            val nativeM3Scheme = remember(isDark, context, configuration) {
+                if (isDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+            }
             val semantic = HyperGoSemanticColors(
                 pageBackground = nativeM3Scheme.background,
                 primaryText = nativeM3Scheme.onSurface,
@@ -233,6 +257,7 @@ fun HyperGoTheme(
             MaterialTheme(colorScheme = nativeM3Scheme) {
                 CompositionLocalProvider(
                     LocalUiStyle provides uiStyle,
+                    LocalAppearance provides appearance,
                     LocalIsDarkTheme provides isDark,
                     LocalHyperGoTypography provides defaultTypography,
                     LocalHyperGoColors provides semantic,

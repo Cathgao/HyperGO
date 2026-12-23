@@ -9,6 +9,9 @@ import androidx.lifecycle.viewModelScope
 import com.eggfine.hypergo.FrameworkStatus
 import com.eggfine.hypergo.HyperGoApp
 import com.eggfine.hypergo.R
+import com.eggfine.hypergo.data.AppTheme
+import com.eggfine.hypergo.data.AppVersion
+import com.eggfine.hypergo.data.Appearance
 import com.eggfine.hypergo.data.BackupAndRestoreHelper
 import com.eggfine.hypergo.data.BackupContent
 import com.eggfine.hypergo.data.DiagnosticLogSnapshot
@@ -25,6 +28,7 @@ import com.eggfine.hypergo.data.RunningConfig
 import com.eggfine.hypergo.data.RunningConfigStore
 import com.eggfine.hypergo.data.ThemeMode
 import com.eggfine.hypergo.data.UiStyle
+import com.eggfine.hypergo.data.UpdateChecker
 import com.eggfine.hypergo.hook.core.FrameworkCoreConfig
 import com.eggfine.hypergo.hook.core.NetworkSpeedStyle
 import com.eggfine.hypergo.hook.core.PrefKeys
@@ -54,7 +58,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 enum class HyperGoTab(@StringRes val labelRes: Int) {
-    MODULES(R.string.tab_features),
+    HOME(R.string.tab_home),
+    FEATURES(R.string.tab_features),
     SETTINGS(R.string.tab_settings),
     ABOUT(R.string.tab_about)
 }
@@ -146,6 +151,7 @@ enum class HyperGoSubPage(@StringRes val titleRes: Int) {
     SYSTEM_SETTINGS(R.string.page_settings_app),
 
     // Opened from the settings tab
+    APPEARANCE(R.string.appearance),
     SCOPE_HOT_RELOAD(R.string.scopes_and_hot_reload),
     DIAGNOSTICS_LOGS(R.string.safe_mode_and_diagnostics),
 
@@ -166,12 +172,13 @@ data class ImportPrompt(val backup: BackupContent, val changedSettings: Int)
 internal const val RECENT_PAGES_ON_HOME = 4
 
 data class HyperGoUiState(
-    val uiStyle: UiStyle = UiStyle.MIUIX,
+    val appearance: Appearance = Appearance(),
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val predictiveBackEnabled: Boolean = false,
-    val selectedTab: HyperGoTab = HyperGoTab.MODULES,
+    val selectedTab: HyperGoTab = HyperGoTab.HOME,
     /** Opened pages, the visible one last. */
     val pageStack: List<HyperGoSubPage> = emptyList(),
+    val isSearching: Boolean = false,
     val searchQuery: String = "",
     val moduleEnabled: Boolean = true,
     val debugLogEnabled: Boolean = false,
@@ -184,6 +191,8 @@ data class HyperGoUiState(
     val running: RunningConfig = RunningConfig(),
     val feedback: HyperGoMessage? = null,
     val diagnosticLogs: DiagnosticLogSnapshot? = null,
+    /** Hooks that kept failing and were turned off; empty until root has been used once. */
+    val trippedHooks: Set<String> = emptySet(),
     val nativeHomeFuseTripped: Boolean = false,
     /** `null` until the probe log has been read once. */
     val nativeHomeProbeStatus: String? = null,
@@ -199,8 +208,15 @@ data class HyperGoUiState(
     val hiddenPages: Set<HyperGoSubPage> = emptySet(),
     val pinned: List<PinnedItem> = emptyList(),
     /** Pages opened last, newest first. */
-    val recentPages: List<HyperGoSubPage> = emptyList()
+    val recentPages: List<HyperGoSubPage> = emptyList(),
+    val updateCheckEnabled: Boolean = true,
+    /** A newer version, unless the user ignores it. */
+    val update: AppVersion? = null
 ) {
+    val uiStyle: UiStyle get() = appearance.theme.uiStyle
+
+    val trippedCount: Int get() = trippedHooks.size + if (nativeHomeFuseTripped) 1 else 0
+
     val activeSubPage: HyperGoSubPage? get() = pageStack.lastOrNull()
 
     val config: ConfigSnapshot get() = ConfigSnapshot(statusBar, system)
@@ -240,9 +256,11 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
 
     private val localState = MutableStateFlow(
         HyperGoUiState(
-            uiStyle = prefs.uiStyle,
+            appearance = prefs.readAppearance(),
             themeMode = prefs.themeMode,
             predictiveBackEnabled = prefs.predictiveBackEnabled,
+            updateCheckEnabled = prefs.updateCheckEnabled,
+            update = knownUpdate(),
             moduleEnabled = prefs.moduleEnabled,
             debugLogEnabled = prefs.debugLogEnabled,
             statusBar = prefs.readStatusBarConfig(),
@@ -262,8 +280,10 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
 
     private var undoPoint: UndoPoint? = null
     private var riskyAction: (() -> Unit)? = null
+    private var fusesRead = false
 
     init {
+        checkForUpdate()
         viewModelScope.launch {
             delay(FRAMEWORK_CONNECT_GRACE_MS)
             localState.value = localState.value.copy(frameworkChecked = true)
@@ -287,6 +307,10 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                         // Connecting can replace the state of a fresh install with the stored one.
                         running = runningStore.load(syncedSystem, prefs.moduleEnabled)
                     )
+                    if (!fusesRead) {
+                        fusesRead = true
+                        refreshFuses()
+                    }
                 }
             }
         }
@@ -313,8 +337,20 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         localState.value = localState.value.copy(
             selectedTab = tab,
             pageStack = emptyList(),
-            highlightedRow = null
+            highlightedRow = null,
+            isSearching = false,
+            searchQuery = ""
         )
+    }
+
+    /** The glass theme searches on top of any tab, the others have a search bar on the features tab. */
+    fun openSearch() {
+        if (localState.value.appearance.theme != AppTheme.GLASS) selectTab(HyperGoTab.FEATURES)
+        localState.value = localState.value.copy(isSearching = true)
+    }
+
+    fun closeSearch() {
+        localState.value = localState.value.copy(isSearching = false, searchQuery = "")
     }
 
     fun setSearchQuery(query: String) {
@@ -404,10 +440,13 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         localState.value = localState.value.copy(feedback = HyperGoMessage(text, canUndo))
     }
 
-    fun setUiStyle(style: UiStyle) {
-        prefs.uiStyle = style
-        localState.value = localState.value.copy(uiStyle = style)
+    fun setAppearance(appearance: Appearance) {
+        prefs.saveAppearance(appearance)
+        localState.value = localState.value.copy(appearance = appearance)
     }
+
+    /** Changes to [theme] with the light the user last chose for it. */
+    fun setTheme(theme: AppTheme) = setAppearance(prefs.readAppearance(theme))
 
     fun setThemeMode(mode: ThemeMode) {
         prefs.themeMode = mode
@@ -417,6 +456,36 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     fun setPredictiveBackEnabled(enabled: Boolean) {
         prefs.predictiveBackEnabled = enabled
         localState.value = localState.value.copy(predictiveBackEnabled = enabled)
+    }
+
+    fun setUpdateCheckEnabled(enabled: Boolean) {
+        prefs.updateCheckEnabled = enabled
+        localState.value = localState.value.copy(updateCheckEnabled = enabled, update = knownUpdate())
+        if (enabled) checkForUpdate()
+    }
+
+    fun ignoreUpdate() {
+        prefs.ignoredUpdate = localState.value.update?.tag
+        localState.value = localState.value.copy(update = null)
+    }
+
+    /** What the last check found, if it is newer than this version and not ignored. */
+    private fun knownUpdate(): AppVersion? = prefs.knownUpdate
+        ?.takeIf { prefs.updateCheckEnabled && it != prefs.ignoredUpdate }
+        ?.let(AppVersion::parse)
+        ?.takeIf { it.isUpdateFor(AppVersion.current) }
+
+    /** Asks GitHub at most once a day. Without an answer everything stays as it is. */
+    private fun checkForUpdate() {
+        val sinceLastCheck = System.currentTimeMillis() - prefs.lastUpdateCheck
+        if (!prefs.updateCheckEnabled || sinceLastCheck in 0 until UPDATE_CHECK_INTERVAL_MS) return
+        viewModelScope.launch {
+            val newest = UpdateChecker.newestVersion(
+                onReached = { prefs.lastUpdateCheck = System.currentTimeMillis() }
+            ) ?: return@launch
+            prefs.knownUpdate = newest.tag
+            localState.value = localState.value.copy(update = knownUpdate())
+        }
     }
 
     fun setModuleEnabled(enabled: Boolean) {
@@ -497,11 +566,12 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         undoPoint = null
         val before = point.before
         val current = localState.value
-        if (before.uiStyle != current.uiStyle) setUiStyle(before.uiStyle)
+        if (before.appearance != current.appearance) setAppearance(before.appearance)
         if (before.themeMode != current.themeMode) setThemeMode(before.themeMode)
         if (before.predictiveBackEnabled != current.predictiveBackEnabled) {
             setPredictiveBackEnabled(before.predictiveBackEnabled)
         }
+        if (before.updateCheckEnabled != current.updateCheckEnabled) setUpdateCheckEnabled(before.updateCheckEnabled)
         if (before.moduleEnabled != current.moduleEnabled) setModuleEnabled(before.moduleEnabled)
         if (before.debugLogEnabled != current.debugLogEnabled) setDebugLogEnabled(before.debugLogEnabled)
         restore(
@@ -758,9 +828,11 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                 maxFailures = system.engineering.safeModeFuseThreshold
             )
             localState.value = localState.value.copy(
-                uiStyle = prefs.uiStyle,
+                appearance = prefs.readAppearance(),
                 themeMode = prefs.themeMode,
                 predictiveBackEnabled = prefs.predictiveBackEnabled,
+                updateCheckEnabled = prefs.updateCheckEnabled,
+                update = knownUpdate(),
                 statusBar = prefs.readStatusBarConfig(),
                 system = system,
                 moduleEnabled = prefs.moduleEnabled,
@@ -871,8 +943,11 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
             try {
                 val result = command()
                 if (result.success) {
+                    prefs.hasUsedRoot = true
                     markRestarted(restartedScopes, before)
                     showMessage(successMessage(result))
+                    // A hook that was turned off gets another chance in the new process.
+                    if (before.trippedCount > 0) refreshFuses()
                 } else {
                     if (result.isRootDenied) {
                         localState.value = localState.value.copy(
@@ -1051,18 +1126,33 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    /** Reads what was turned off, but never makes a root prompt appear by itself. */
+    private fun refreshFuses() {
+        if (!prefs.hasUsedRoot) return
+        viewModelScope.launch {
+            val launcherTripped = DiagnosticTools.isLauncherFuseTripped()
+            if (launcherTripped == null) {
+                prefs.hasUsedRoot = false
+                return@launch
+            }
+            val hooks = DiagnosticTools.readTrippedHooks().orEmpty()
+            localState.value = localState.value.copy(trippedHooks = hooks, nativeHomeFuseTripped = launcherTripped)
+        }
+    }
+
     fun refreshDiagnostics() {
         viewModelScope.launch {
             val snapshot = DiagnosticTools.collectLogs()
+            if (snapshot.usedRoot) prefs.hasUsedRoot = true
             val prefMap = HyperGoApp.readAllRemotePrefsSnapshot()
                 .ifEmpty { prefs.readAllLocalPrefsSnapshot() }
-            val probeCmd = "if grep -q '^tripped=1' /data/user_de/0/com.miui.home/cache/hypergo_native_fuse 2>/dev/null; then echo '__FUSE_TRIPPED__'; fi; grep -E '^(cfg_source|binder_status|patch_status)=' /data/user_de/0/com.miui.home/cache/hypergo_native_probe.log 2>/dev/null | tr '\\n' ' '"
+            val probeCmd = "if grep -q '^tripped=1' ${DiagnosticTools.LAUNCHER_FUSE_FILE} 2>/dev/null; then echo '${DiagnosticTools.FUSE_TRIPPED}'; fi; grep -E '^(cfg_source|binder_status|patch_status)=' /data/user_de/0/com.miui.home/cache/hypergo_native_probe.log 2>/dev/null | tr '\\n' ' '"
             val probeRes = DiagnosticTools.runRootCommand(probeCmd)
             val rawOut = probeRes.output.trim()
-            val fuseTripped = rawOut.contains("__FUSE_TRIPPED__")
+            val fuseTripped = rawOut.contains(DiagnosticTools.FUSE_TRIPPED)
             val lastLine = rawOut.lineSequence()
                 .map { it.trim() }
-                .firstOrNull { it.isNotEmpty() && it != "__FUSE_TRIPPED__" }
+                .firstOrNull { it.isNotEmpty() && it != DiagnosticTools.FUSE_TRIPPED }
             val probeSummary = when {
                 !probeRes.exitCode.equals(0) && rawOut.isBlank() -> HyperGoApp.str(R.string.launcher_probe_needs_root)
                 lastLine != null -> lastLine.take(64)
@@ -1070,6 +1160,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
             }
             localState.value = localState.value.copy(
                 diagnosticLogs = snapshot,
+                trippedHooks = snapshot.trippedHooks ?: localState.value.trippedHooks,
                 prefsSnapshot = prefMap,
                 nativeHomeFuseTripped = fuseTripped,
                 nativeHomeProbeStatus = probeSummary
@@ -1080,7 +1171,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     fun clearNativeHomeFuse() {
         viewModelScope.launch {
             val res = DiagnosticTools.runRootCommand(
-                "rm -f /data/user_de/0/com.miui.home/cache/hypergo_native_fuse"
+                "rm -f ${DiagnosticTools.LAUNCHER_FUSE_FILE}"
             )
             val msg = if (res.exitCode == 0) {
                 HyperGoApp.str(R.string.launcher_native_fuse_file_cleared)
@@ -1146,6 +1237,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         const val FRAMEWORK_CONNECT_GRACE_MS = 1_500L
         const val PAGE_TRANSITION_MS = 500L
         const val MAX_RECENT_PAGES = 10
+        const val UPDATE_CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000L
 
         /** The system app that runs the rear display; phones without one do not have it. */
         const val REAR_DISPLAY_PACKAGE = "com.xiaomi.subscreencenter"

@@ -1,0 +1,28 @@
+package com.eggfine.hypergo.ui
+
+/** What the module is doing right now, as the home page shows it. */
+enum class ModuleStatus {
+    /** Just started; LSPosed may still answer. */
+    CONNECTING,
+
+    /** Loaded, with every feature free to work. */
+    ACTIVE,
+
+    /** Loaded, but features that kept failing were turned off to protect the system. */
+    TRIPPED,
+
+    /** Turned off in HyperGO. */
+    PAUSED,
+
+    /** LSPosed has not loaded the module. */
+    INACTIVE
+}
+
+val HyperGoUiState.status: ModuleStatus
+    get() = when {
+        !frameworkChecked && !framework.isBound -> ModuleStatus.CONNECTING
+        !framework.isBound -> ModuleStatus.INACTIVE
+        !moduleEnabled -> ModuleStatus.PAUSED
+        trippedCount > 0 -> ModuleStatus.TRIPPED
+        else -> ModuleStatus.ACTIVE
+    }
