@@ -72,6 +72,9 @@ class StatusBarRowLayoutStrategy : HookStrategy {
 
         installControlCenterHook(module, classLoader)?.let { handles.add(it) }
 
+        // With two rows, this one moves up to make room for the other.
+        DualRowHosts.onSecondRowChanged = { mainHandler.post { applyAll(rowConfig(config)) } }
+
         config.addOnChangeListener {
             mainHandler.post { applyAll(rowConfig(config)) }
         }
@@ -142,15 +145,15 @@ class StatusBarRowLayoutStrategy : HookStrategy {
         var block: View? = real
         var left = 0
         var top = 0
-        while (block != null && block.getTag(TAG_ROW_TRANSFORM) == null) {
+        while (block != null && RowTransforms.of(block) == null) {
             left += block.left
             top += block.top
             block = block.parent as? View
         }
-        val row = block?.getTag(TAG_ROW_TRANSFORM) as? RowTransform
+        val row = block?.let(RowTransforms::of)
         if (real == null || block == null || row == null || (row.scale == 1f && row.dyPx == 0f)) {
             for (view in listOf(icons.copy, icons.own)) {
-                if (view.getTag(TAG_ROW_APPLIED) == true) attachBlock(view, RowTransform(false, 1f, 0f))
+                if (RowTransforms.isApplied(view)) RowTransforms.attach(view, RowTransform(false, 1f, 0f))
             }
             return
         }
@@ -166,10 +169,10 @@ class StatusBarRowLayoutStrategy : HookStrategy {
             pivotDx = pivotDx,
             pivotDy = pivotDy
         )
-        attachBlock(icons.copy, transform)
+        RowTransforms.attach(icons.copy, transform)
         // The header's own icons line up without the battery, which can have another width there.
         val batteryWidthDiff = ReflectHelper.getFieldValue<Int>(icons.controller, "batteryWidthDiff") ?: 0
-        attachBlock(icons.own, transform.copy(pivotDx = pivotDx + batteryWidthDiff))
+        RowTransforms.attach(icons.own, transform.copy(pivotDx = pivotDx + batteryWidthDiff))
     }
 
     private fun rowConfig(config: HookConfigStore): StatusBarConfig =
@@ -187,17 +190,21 @@ class StatusBarRowLayoutStrategy : HookStrategy {
     }
 
     private fun applyRow(sbView: ViewGroup, sb: StatusBarConfig) {
-        val scale = sb.rowScale.coerceIn(MIN_SCALE, MAX_SCALE).let { if (abs(it - 1f) < 0.005f) 1f else it }
+        val twoRows = DualRowHosts.secondRowShown
+        val rowScale = sb.rowScale.coerceIn(MIN_SCALE, MAX_SCALE) * if (twoRows) sb.dualRowTopScale else 1f
+        val scale = if (abs(rowScale - 1f) < 0.005f) 1f else rowScale
+        val offsetDp = sb.rowOffsetYDp.coerceIn(-MAX_OFFSET_DP, MAX_OFFSET_DP) -
+            if (twoRows) sb.dualRowDistanceDp / 2f else 0f
         val dyPx = TypedValue.applyDimension(
             TypedValue.COMPLEX_UNIT_DIP,
-            sb.rowOffsetYDp.coerceIn(-MAX_OFFSET_DP, MAX_OFFSET_DP),
+            offsetDp,
             sbView.resources.displayMetrics
         ).let { if (abs(it) < 0.5f) 0f else it }
 
         val left = findChild(sbView, "phone_status_bar_left_container")
         val right = findChild(sbView, "system_icon_area")
-        left?.let { attachBlock(it, RowTransform(anchorStart = true, scale, dyPx)) }
-        right?.let { attachBlock(it, RowTransform(anchorStart = false, scale, dyPx)) }
+        left?.let { RowTransforms.attach(it, RowTransform(anchorStart = true, scale, dyPx)) }
+        right?.let { RowTransforms.attach(it, RowTransform(anchorStart = false, scale, dyPx)) }
     }
 
     private fun findChild(root: ViewGroup, idName: String): View? {
@@ -205,7 +212,33 @@ class StatusBarRowLayoutStrategy : HookStrategy {
         return if (id != 0) root.findViewById(id) else null
     }
 
-    private fun attachBlock(block: View, transform: RowTransform) {
+    companion object {
+        const val MIN_SCALE = 0.6f
+        const val MAX_SCALE = 1.4f
+        const val MAX_OFFSET_DP = 8f
+    }
+}
+
+/** [pivotDx] and [pivotDy] move the pivot away from the middle of the view's outer edge. */
+internal data class RowTransform(
+    val anchorStart: Boolean,
+    val scale: Float,
+    val dyPx: Float,
+    val pivotDx: Float = 0f,
+    val pivotDy: Float = 0f
+)
+
+/** Scales and shifts a block of the status bar with its animation matrix, see [StatusBarRowLayoutStrategy]. */
+internal object RowTransforms {
+    private const val TAG_ROW_TRANSFORM = 0x7A060001
+    private const val TAG_ROW_LISTENER = 0x7A060002
+    private const val TAG_ROW_APPLIED = 0x7A060003
+
+    fun of(block: View): RowTransform? = block.getTag(TAG_ROW_TRANSFORM) as? RowTransform
+
+    fun isApplied(block: View): Boolean = block.getTag(TAG_ROW_APPLIED) == true
+
+    fun attach(block: View, transform: RowTransform) {
         block.setTag(TAG_ROW_TRANSFORM, transform)
         if (block.getTag(TAG_ROW_LISTENER) == null) {
             // Size or direction changes move the pivot, so recompute the matrix after every layout.
@@ -244,23 +277,5 @@ class StatusBarRowLayoutStrategy : HookStrategy {
         block.setTag(TAG_ROW_APPLIED, true)
         block.invalidate()
         (block.parent as? View)?.invalidate()
-    }
-
-    /** [pivotDx] and [pivotDy] move the pivot away from the middle of the view's outer edge. */
-    private data class RowTransform(
-        val anchorStart: Boolean,
-        val scale: Float,
-        val dyPx: Float,
-        val pivotDx: Float = 0f,
-        val pivotDy: Float = 0f
-    )
-
-    companion object {
-        const val MIN_SCALE = 0.6f
-        const val MAX_SCALE = 1.4f
-        const val MAX_OFFSET_DP = 8f
-        private const val TAG_ROW_TRANSFORM = 0x7A060001
-        private const val TAG_ROW_LISTENER = 0x7A060002
-        private const val TAG_ROW_APPLIED = 0x7A060003
     }
 }

@@ -41,6 +41,7 @@ private val HyperGoSubPage.look: PageLook
     get() = when (this) {
         HyperGoSubPage.STATUS_BAR -> PageLook(HyperGoSystemIcons.StatusBarRow, Color(0xFF3482FF), Color(0xFF5C9DFF))
         HyperGoSubPage.LAYOUT -> PageLook(HyperGoSystemIcons.IconTuner, Color(0xFF7C4DFF), Color(0xFF9E7BFF))
+        HyperGoSubPage.DUAL_ROW -> PageLook(HyperGoSystemIcons.TwoRows, Color(0xFF00ACC1), Color(0xFF4DD0E1))
         HyperGoSubPage.ICON_VISIBILITY -> PageLook(HyperGoSystemIcons.Eye, Color(0xFF3949AB), Color(0xFF7C92FF))
         HyperGoSubPage.ICON_ARRANGEMENT -> PageLook(HyperGoSystemIcons.Arrange, Color(0xFFFF7043), Color(0xFFFF9E80))
         HyperGoSubPage.CLOCK -> PageLook(HyperGoSystemIcons.Clock, Color(0xFF3482FF), Color(0xFF5C9DFF))

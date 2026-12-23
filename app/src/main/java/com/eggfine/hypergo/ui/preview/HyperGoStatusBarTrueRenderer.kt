@@ -1,5 +1,10 @@
 package com.eggfine.hypergo.ui.preview
 
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import com.eggfine.hypergo.hook.core.RowItem
+import com.eggfine.hypergo.hook.core.RowZone
+import com.eggfine.hypergo.hook.core.clockText
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -1471,12 +1476,8 @@ fun TrueHyperOsStatusBarPreview(
     var previewDarkBg by remember(appDark) { mutableStateOf(appDark) }
     var nowMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
 
-    LaunchedEffect(config.clockEnabled, config.clockShowSeconds, config.clockGeekMode, config.clockPatternStatusBar) {
-        val tickMs = if (config.clockEnabled && (config.clockShowSeconds || config.clockPatternStatusBar.contains('s'))) {
-            1000L
-        } else {
-            5000L
-        }
+    val tickMs = remember(config) { previewInterval(config) }
+    LaunchedEffect(tickMs) {
         while (true) {
             nowMillis = System.currentTimeMillis()
             delay(tickMs)
@@ -1660,7 +1661,7 @@ fun TrueHyperOsStatusBarPreview(
                     }
 
                     // Left cluster: True Clock + optional Left Container slots
-                    Row(
+                    if (!config.dualRowEnabled) Row(
                         modifier = Modifier
                             .align(Alignment.CenterStart)
                             .padding(start = scaledPadStartDp)
@@ -1787,8 +1788,42 @@ fun TrueHyperOsStatusBarPreview(
                         }
                     }
 
+                    if (config.dualRowEnabled) {
+                        for (zone in RowZone.entries) {
+                            DualRowZone(
+                                config = config,
+                                zone = zone,
+                                nowMillis = nowMillis,
+                                color = barFg,
+                                scale = scale,
+                                remoteVer = remoteVer,
+                                snapshot = batSnapshot,
+                                showWifi = showWifiInStrip,
+                                allowMobileType = allowMobileTypeInStrip,
+                                modifier = Modifier
+                                    .align(if (zone.isLeft) Alignment.CenterStart else Alignment.CenterEnd)
+                                    .padding(
+                                        start = if (zone.isLeft) scaledPadStartDp else 0.dp,
+                                        end = if (zone.isLeft) 0.dp else scaledPadEndDp
+                                    )
+                                    .graphicsLayer {
+                                        val size = rowScale * if (zone.isTop) config.dualRowTopScale else config.dualRowBottomScale
+                                        scaleX = size
+                                        scaleY = size
+                                        val half = config.dualRowDistanceDp.dp.toPx() * scale / 2f
+                                        translationY = rowOffsetPx + if (zone.isTop) -half else half
+                                        val inset = if (zone.isTop) 0f else config.dualRowBottomInsetDp.dp.toPx() * scale
+                                        translationX = if (zone.isLeft) inset else -inset
+                                        transformOrigin = TransformOrigin(if (zone.isLeft) 0f else 1f, 0.5f)
+                                    }
+                                    .widthIn(max = if (zone.isLeft) leftMaxWidthDp else rightMaxWidthDp)
+                                    .clipToBounds()
+                            )
+                        }
+                    }
+
                     // Right cluster: Strictly ordered system status icons + NetSpeed + Signal/Wi-Fi + Battery Detail + Battery
-                    Box(
+                    if (!config.dualRowEnabled) Box(
                         modifier = Modifier
                             .align(Alignment.CenterEnd)
                             .padding(end = scaledPadEndDp)
@@ -1978,6 +2013,89 @@ private fun ScaledSlotBox(
     }
 }
 
+/** One zone of the two-row layout, in the order of its items. */
+@Composable
+private fun DualRowZone(
+    config: StatusBarConfig,
+    zone: RowZone,
+    nowMillis: Long,
+    color: Color,
+    scale: Float,
+    remoteVer: Int,
+    snapshot: RealBatterySnapshot,
+    showWifi: Boolean,
+    allowMobileType: Boolean,
+    modifier: Modifier
+) {
+    val context = LocalContext.current
+    val density = LocalDensity.current
+    val layout = config.dualRowLayout
+    val typeface = remember(config.fontEnabled, config.fontMode, config.fontWeightClock, remoteVer) {
+        PreviewAssetCache.resolveGlobalTypeface(config, config.fontWeightClock, 560, remoteVer)
+    }
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(with(density) { (config.dualRowItemGapDp.dp.toPx() * scale).toDp() })
+    ) {
+        for (item in layout.items(zone)) {
+            when (item) {
+                RowItem.Clock -> if (zone == RowZone.TOP_LEFT) {
+                    TrueClockCanvas(config, nowMillis, color, scale, remoteVer)
+                } else {
+                    val text = remember(config) { clockText(config, DateFormat.is24HourFormat(context)) }
+                    SegmentTextPreview(text, nowMillis, color, scale, typeface)
+                }
+
+                is RowItem.Text -> SegmentTextPreview(remember(layout, item) { layout.text(item) }, nowMillis, color, scale, typeface)
+
+                RowItem.Notifications -> repeat(3) { index ->
+                    Box(
+                        Modifier
+                            .size(with(density) { (15.dp.toPx() * scale).toDp() })
+                            .clip(RoundedCornerShape(30))
+                            .background(SAMPLE_NOTIFICATION_COLORS[index])
+                    )
+                }
+
+                RowItem.Battery -> {
+                    if (config.batteryDetailEnabled && zone.isTop && config.batteryDetailLeftSide) {
+                        TrueBatteryDetailLabel(config, snapshot, color, scale, remoteVer)
+                    }
+                    val style = BatteryVisualStyle.fromCode(config.batteryStyleStatusBar)
+                    if (style != BatteryVisualStyle.HIDDEN && style != BatteryVisualStyle.TOP_LINE) {
+                        ScaledSlotBox(scale = scale) {
+                            TrueBatteryStyleIcon(styleCode = config.batteryStyleStatusBar, color = color, config = config)
+                        }
+                    }
+                    if (config.batteryDetailEnabled && zone.isTop && !config.batteryDetailLeftSide) {
+                        TrueBatteryDetailLabel(config, snapshot, color, scale, remoteVer)
+                    }
+                }
+
+                is RowItem.Icon -> if (item.slot !in config.hiddenStatusBarSlots) when (item.slot) {
+                    "network_speed" -> if (config.netSpeedEnabled) {
+                        ScaledSlotBox(scale = scale) {
+                            TrueNetSpeedStylePreview(config.netSpeedStyle, color, config = config, useLiveTraffic = true)
+                        }
+                    }
+                    "wifi" -> if (showWifi) TrueStatusBarWifiCluster(config = config, color = color, scale = scale)
+                    "mobile" -> if (!(config.mobileHideSim1 && config.mobileHideSim2)) {
+                        TrueStatusBarMobileCluster(
+                            config = config, color = color, scale = scale,
+                            remoteVer = remoteVer, allowMobileType = allowMobileType
+                        )
+                    }
+                    RowItem.Icon.OTHERS -> TrueSystemStatusSlotIcon(slot = "alarm_clock", color = color, scale = scale)
+                    else -> TrueSystemStatusSlotIcon(slot = item.slot, color = color, scale = scale)
+                }
+            }
+        }
+    }
+}
+
+private val SAMPLE_NOTIFICATION_COLORS = listOf(Color(0xFF34C759), Color(0xFF3482FF), Color(0xFFFF9500))
+
 @Composable
 private fun TrueClockCanvas(
     config: StatusBarConfig,
@@ -2011,6 +2129,11 @@ private fun TrueClockCanvas(
             fallbackWeight = 560,
             remoteVer = remoteVer
         )
+    }
+
+    if (config.clockEnabled && config.clockSegmentsEnabled && config.clockSegmentText.segments.isNotEmpty()) {
+        SegmentTextPreview(config.clockSegmentText, nowMillis, color, scale, clockTf)
+        return
     }
 
     val lines = remember(formatted) { formatted.split('\n').take(2) }

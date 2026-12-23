@@ -41,6 +41,8 @@ object PrefKeys {
     const val CLOCK_PADDING_END = "sb_clock_pad_end" // -1 = default, else dp
     const val CLOCK_LINE_SPACING = "sb_clock_line_spacing" // 1.0f = default
     const val CLOCK_ALIGN_MODE = "sb_clock_align_mode" // 0=start, 1=center, 2=end
+    const val CLOCK_SEGMENTS_ENABLED = "sb_clock_segments_en"
+    const val CLOCK_SEGMENTS = "sb_clock_segments" // SegmentCodec
 
     const val FONT_ENABLED = "sb_font_enabled"
     const val FONT_MODE = "sb_font_mode" // 0=system default, 1=MiSansVF, 2=custom remote font
@@ -168,6 +170,13 @@ object PrefKeys {
     // === Whole status bar row (collapsed status bar only; per-icon settings apply on top) ===
     const val ROW_SCALE = "sb_row_scale" // 0.6..1.4, 1.0=default
     const val ROW_OFFSET_Y = "sb_row_offset_y" // dp, -8..8, 0=default
+    const val DUAL_ROW_ENABLED = "sb_dual_row_en"
+    const val DUAL_ROW_LAYOUT = "sb_dual_row_layout" // DualRowLayout.encode
+    const val DUAL_ROW_TOP_SCALE = "sb_dual_row_top_scale"
+    const val DUAL_ROW_BOTTOM_SCALE = "sb_dual_row_bottom_scale"
+    const val DUAL_ROW_DISTANCE = "sb_dual_row_distance" // dp between the centers of the rows
+    const val DUAL_ROW_ITEM_GAP = "sb_dual_row_item_gap" // dp
+    const val DUAL_ROW_BOTTOM_INSET = "sb_dual_row_bottom_inset" // dp, towards the middle
 
     const val ISLAND_UNLOCK_WHITELIST = "sb_island_unlock_wl"
     const val ISLAND_UNLOCK_MEDIA_MINIWINDOW = "sb_island_media_mw"
@@ -422,6 +431,9 @@ data class StatusBarConfig(
     val clockPaddingEndDp: Int = -1,
     val clockLineSpacing: Float = 1.0f,
     val clockAlignMode: Int = 0,
+    /** Segments of the status bar clock; they replace its pattern, size and line settings. */
+    val clockSegmentsEnabled: Boolean = false,
+    val clockSegments: String = DEFAULT_CLOCK_SEGMENTS,
 
     val fontEnabled: Boolean = false,
     val fontMode: Int = 0, // 0=default, 1=MiSansVF, 2=custom remote font
@@ -551,6 +563,15 @@ data class StatusBarConfig(
     /** Vertical offset of the whole collapsed status bar row, in dp; positive moves down. */
     val rowOffsetYDp: Float = 0f, // -8..8
 
+    val dualRowEnabled: Boolean = false,
+    /** See [DualRowLayout.encode]; blank means the first preset. */
+    val dualRowLayoutCode: String = "",
+    val dualRowTopScale: Float = 1.0f, // 0.6..1.2
+    val dualRowBottomScale: Float = 1.0f, // 0.6..1.2
+    val dualRowDistanceDp: Float = DEFAULT_DUAL_ROW_DISTANCE_DP, // 12..28
+    val dualRowItemGapDp: Float = 4f, // 0..12
+    val dualRowBottomInsetDp: Float = 0f, // 0..32
+
     val islandUnlockWhitelist: Boolean = false,
     val islandUnlockMediaMiniWindow: Boolean = false,
     val hideStrongToast: Boolean = false,
@@ -564,7 +585,40 @@ data class StatusBarConfig(
 
     val regionSamplingMode: Int = 0 // 0=default, 1=forceOn, 2=forceOff
 ) {
-    /** Count of active feature groups for UI summary badges. */
+    /** Only decoded when it is needed, and once per config. */
+    val dualRowLayout: DualRowLayout by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        if (dualRowLayoutCode.isBlank()) DualRowPreset.TIME_AND_NOTIFICATIONS.layout else DualRowLayout.decode(dualRowLayoutCode)
+    }
+
+    val clockSegmentText: SegmentText by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        SegmentCodec.decode(clockSegments).text
+    }
+
+    /** Status icons follow their order in the zones of the two-row layout, or the custom order. */
+    val hasIconOrder: Boolean get() = iconCustomOrderEnabled || dualRowEnabled
+
+    val effectiveIconOrder: List<String> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        val base = if (iconCustomOrderEnabled) iconCustomOrder else StatusBarCatalog.defaultIconOrder
+        if (!dualRowEnabled) return@lazy base
+        val order = base.toMutableList()
+        for (slot in RowItem.ICON_SLOTS) if (slot != RowItem.Icon.OTHERS && slot !in order) order += slot
+        for (zone in RowZone.entries) {
+            val slots = dualRowLayout.iconSlots(zone)
+            val split = slots.indexOf(RowItem.Icon.OTHERS)
+            val placed = slots - RowItem.Icon.OTHERS
+            if (split < 0) {
+                // Only the order among themselves matters.
+                val positions = placed.map { order.indexOf(it) }.sorted()
+                placed.forEachIndexed { i, slot -> order[positions[i]] = slot }
+            } else {
+                order.removeAll(placed)
+                order.addAll(0, slots.take(split))
+                order.addAll(slots.drop(split + 1))
+            }
+        }
+        order
+    }
+
     /** Whether the network speed takes two rows: a single line does not, nor does a value without its unit. */
     val netSpeedHasTwoRows: Boolean
         get() = when (NetworkSpeedStyle.fromCode(netSpeedStyle)) {
@@ -573,8 +627,10 @@ data class StatusBarConfig(
             else -> true
         }
 
+    /** Count of active feature groups for UI summary badges. */
     fun activeFeatureCount(): Int {
         var count = 0
+        if (dualRowEnabled) count++
         if (clockEnabled || fontEnabled) count++
         if (mobileHideSim1 || mobileHideSim2 || mobileOnlyDataSim || mobileHideNoSim ||
             mobileCustomTypeEnabled || mobileStandaloneType != 0 || mobileSwapTypeSignal ||
@@ -625,6 +681,8 @@ data class StatusBarConfig(
         editor.putInt(PrefKeys.CLOCK_PADDING_END, clockPaddingEndDp)
         editor.putFloat(PrefKeys.CLOCK_LINE_SPACING, clockLineSpacing)
         editor.putInt(PrefKeys.CLOCK_ALIGN_MODE, clockAlignMode)
+        editor.putBoolean(PrefKeys.CLOCK_SEGMENTS_ENABLED, clockSegmentsEnabled)
+        editor.putString(PrefKeys.CLOCK_SEGMENTS, clockSegments)
 
         editor.putBoolean(PrefKeys.FONT_ENABLED, fontEnabled)
         editor.putInt(PrefKeys.FONT_MODE, fontMode)
@@ -744,6 +802,13 @@ data class StatusBarConfig(
         editor.putInt(PrefKeys.NOTIF_MAX_ICONS, notifMaxIcons)
         editor.putFloat(PrefKeys.ROW_SCALE, rowScale)
         editor.putFloat(PrefKeys.ROW_OFFSET_Y, rowOffsetYDp)
+        editor.putBoolean(PrefKeys.DUAL_ROW_ENABLED, dualRowEnabled)
+        editor.putString(PrefKeys.DUAL_ROW_LAYOUT, dualRowLayoutCode)
+        editor.putFloat(PrefKeys.DUAL_ROW_TOP_SCALE, dualRowTopScale)
+        editor.putFloat(PrefKeys.DUAL_ROW_BOTTOM_SCALE, dualRowBottomScale)
+        editor.putFloat(PrefKeys.DUAL_ROW_DISTANCE, dualRowDistanceDp)
+        editor.putFloat(PrefKeys.DUAL_ROW_ITEM_GAP, dualRowItemGapDp)
+        editor.putFloat(PrefKeys.DUAL_ROW_BOTTOM_INSET, dualRowBottomInsetDp)
 
         editor.putBoolean(PrefKeys.ISLAND_UNLOCK_WHITELIST, islandUnlockWhitelist)
         editor.putBoolean(PrefKeys.ISLAND_UNLOCK_MEDIA_MINIWINDOW, islandUnlockMediaMiniWindow)
@@ -760,6 +825,9 @@ data class StatusBarConfig(
     }
 
     companion object {
+        const val DEFAULT_CLOCK_SEGMENTS = "{HH:mm} | size=13 weight=600 br\n{M/d EEE} | size=8.5 weight=500"
+        const val DEFAULT_DUAL_ROW_DISTANCE_DP = 19f
+
         private fun parseCsvSet(raw: String?): Set<String> {
             if (raw.isNullOrBlank()) return emptySet()
             return raw.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toSet()
@@ -800,6 +868,8 @@ data class StatusBarConfig(
                 clockPaddingEndDp = sp.getInt(PrefKeys.CLOCK_PADDING_END, -1).coerceIn(-1, 32),
                 clockLineSpacing = sp.getFloat(PrefKeys.CLOCK_LINE_SPACING, 1.0f).coerceIn(0.6f, 2.0f),
                 clockAlignMode = sp.getInt(PrefKeys.CLOCK_ALIGN_MODE, 0).coerceIn(0, 2),
+                clockSegmentsEnabled = sp.getBoolean(PrefKeys.CLOCK_SEGMENTS_ENABLED, false),
+                clockSegments = sp.getString(PrefKeys.CLOCK_SEGMENTS, null) ?: DEFAULT_CLOCK_SEGMENTS,
 
                 fontEnabled = sp.getBoolean(PrefKeys.FONT_ENABLED, false),
                 fontMode = sp.getInt(PrefKeys.FONT_MODE, 0).coerceIn(0, 2),
@@ -922,6 +992,13 @@ data class StatusBarConfig(
                 notifMaxIcons = sp.getInt(PrefKeys.NOTIF_MAX_ICONS, 0).coerceIn(0, 12),
                 rowScale = sp.getFloat(PrefKeys.ROW_SCALE, 1.0f).coerceIn(0.6f, 1.4f),
                 rowOffsetYDp = sp.getFloat(PrefKeys.ROW_OFFSET_Y, 0f).coerceIn(-8f, 8f),
+                dualRowEnabled = sp.getBoolean(PrefKeys.DUAL_ROW_ENABLED, false),
+                dualRowLayoutCode = sp.getString(PrefKeys.DUAL_ROW_LAYOUT, "") ?: "",
+                dualRowTopScale = sp.getFloat(PrefKeys.DUAL_ROW_TOP_SCALE, 1f).coerceIn(0.6f, 1.2f),
+                dualRowBottomScale = sp.getFloat(PrefKeys.DUAL_ROW_BOTTOM_SCALE, 1f).coerceIn(0.6f, 1.2f),
+                dualRowDistanceDp = sp.getFloat(PrefKeys.DUAL_ROW_DISTANCE, DEFAULT_DUAL_ROW_DISTANCE_DP).coerceIn(12f, 28f),
+                dualRowItemGapDp = sp.getFloat(PrefKeys.DUAL_ROW_ITEM_GAP, 4f).coerceIn(0f, 12f),
+                dualRowBottomInsetDp = sp.getFloat(PrefKeys.DUAL_ROW_BOTTOM_INSET, 0f).coerceIn(0f, 32f),
 
                 islandUnlockWhitelist = sp.getBoolean(PrefKeys.ISLAND_UNLOCK_WHITELIST, false),
                 islandUnlockMediaMiniWindow = sp.getBoolean(PrefKeys.ISLAND_UNLOCK_MEDIA_MINIWINDOW, false),

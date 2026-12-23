@@ -71,6 +71,7 @@ import com.eggfine.hypergo.hook.rules.systemui.statusbar.BatteryHookStrategy
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.CellularTypeAndVisibilityStrategy
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.ClockHookStrategy
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.StatusBarRowLayoutStrategy
+import com.eggfine.hypergo.hook.rules.systemui.statusbar.DualRowStatusBarStrategy
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.DynamicIslandAndToastStrategy
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.IconTunerAndOrderStrategy
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.LeftAndCompoundIconStrategy
@@ -79,6 +80,7 @@ import com.eggfine.hypergo.hook.rules.systemui.statusbar.NotificationMaxNumberSt
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.RegionSamplingStrategy
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.StackedMobileIconStrategy
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.StatusBarGestureStrategy
+import com.eggfine.hypergo.hook.rules.systemui.statusbar.SystemIconExtras
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.WifiIconHookStrategy
 import com.eggfine.hypergo.hook.rules.telecom.InCallUiHookStrategy
 import com.eggfine.hypergo.hook.rules.telecom.TelecomHookStrategy
@@ -105,6 +107,7 @@ class HyperGoModuleEntry : XposedModule() {
             // SystemUI Status Bar
             ClockHookStrategy(),
             StatusBarRowLayoutStrategy(),
+            SystemIconExtras.Strategy(),
             CellularTypeAndVisibilityStrategy(),
             StackedMobileIconStrategy(),
             WifiIconHookStrategy(),
@@ -112,6 +115,7 @@ class HyperGoModuleEntry : XposedModule() {
             NetworkSpeedHookStrategy(),
             IconTunerAndOrderStrategy(),
             LeftAndCompoundIconStrategy(),
+            DualRowStatusBarStrategy(),
             NotificationMaxNumberStrategy(),
             StatusBarGestureStrategy(),
             RegionSamplingStrategy(),

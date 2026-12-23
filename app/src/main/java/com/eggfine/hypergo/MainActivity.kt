@@ -136,6 +136,7 @@ import com.eggfine.hypergo.ui.screens.modules.WirelessDebuggingPage
 import com.eggfine.hypergo.ui.screens.statusbar.BatteryInfoPage
 import com.eggfine.hypergo.ui.screens.statusbar.BatteryPage
 import com.eggfine.hypergo.ui.screens.statusbar.ClockPage
+import com.eggfine.hypergo.ui.screens.statusbar.DualRowPage
 import com.eggfine.hypergo.ui.screens.statusbar.IconArrangementPage
 import com.eggfine.hypergo.ui.screens.statusbar.IconVisibilityPage
 import com.eggfine.hypergo.ui.screens.statusbar.MobileSignalPage
@@ -780,6 +781,13 @@ private fun SubPageBody(
         )
 
         HyperGoSubPage.LAYOUT -> StatusBarLayoutPage(
+            config = state.statusBar,
+            contentPadding = innerPadding,
+            modifier = contentModifier,
+            onUpdate = viewModel::updateStatusBar
+        )
+
+        HyperGoSubPage.DUAL_ROW -> DualRowPage(
             config = state.statusBar,
             contentPadding = innerPadding,
             modifier = contentModifier,

@@ -705,6 +705,14 @@ object HyperGoSystemIcons {
         }
     }
 
+    /** Two rows of a status bar */
+    val TwoRows: ImageVector by lazy {
+        strokeIcon("HyperGoTwoRows") {
+            addRoundedRectPath(3.4f, 4.6f, 20.6f, 10.4f, 2.4f)
+            addRoundedRectPath(3.4f, 13.6f, 20.6f, 19.4f, 2.4f)
+        }
+    }
+
     /** Small window in front of a phone screen */
     val FloatingWindow: ImageVector by lazy {
         strokeIcon("HyperGoFloatingWindow") {

@@ -989,21 +989,14 @@ class BatteryHookStrategy : HookStrategy {
             }
         }
 
+        // The container lays out nothing but its own children, so the text needs a reserved place.
         val sb = config.statusBar
-        if (detailTv.parent == null) {
-            val batIdx = parent.indexOfChild(batteryView).coerceAtLeast(0)
-            val targetIdx = if (sb.batteryDetailLeftSide) batIdx else (batIdx + 1).coerceAtMost(parent.childCount)
-            parent.addView(detailTv, targetIdx)
-        } else if (detailTv.parent === parent) {
-            val curDetailIdx = parent.indexOfChild(detailTv)
-            val curBatIdx = parent.indexOfChild(batteryView)
-            if (curDetailIdx >= 0 && curBatIdx >= 0 && (curDetailIdx < curBatIdx) != sb.batteryDetailLeftSide) {
-                parent.removeView(detailTv)
-                val newBatIdx = parent.indexOfChild(batteryView).coerceAtLeast(0)
-                val targetIdx = if (sb.batteryDetailLeftSide) newBatIdx else (newBatIdx + 1).coerceAtMost(parent.childCount)
-                parent.addView(detailTv, targetIdx)
-            }
+        val place = if (sb.batteryDetailLeftSide) {
+            SystemIconExtras.Place.BEFORE_BATTERY
+        } else {
+            SystemIconExtras.Place.AFTER_BATTERY
         }
+        SystemIconExtras.obtain(parent).put(parent, DETAIL_VIEW_TAG, detailTv, place)
 
         val existingRunner = detailTv.getTag(DETAIL_RUNNER_TAG) as? Runnable
         if (existingRunner == null) {
@@ -1052,32 +1045,7 @@ class BatteryHookStrategy : HookStrategy {
     private fun syncDetailViewColor(batteryView: ViewGroup) {
         val parent = batteryView.parent as? ViewGroup ?: return
         val detailTv = parent.findViewWithTag<TextView>(DETAIL_VIEW_TAG) ?: return
-        val useTint = ReflectHelper.getFieldValue<Boolean>(batteryView, "mUseTint") ?: false
-        val tint = ReflectHelper.getFieldValue<Int>(batteryView, "mTintColor")
-        val percentTv = ReflectHelper.getFieldValue<TextView>(batteryView, "mBatteryPercentView")
-
-        val color = if (useTint) {
-            val pctColor = percentTv?.currentTextColor
-            when {
-                pctColor != null && Color.alpha(pctColor) >= 0x40 -> pctColor
-                tint != null && Color.alpha(tint) >= 0x40 -> tint
-                else -> Color.WHITE
-            }
-        } else {
-            val mDark = ReflectHelper.getFieldValue<Int>(batteryView, "mDark") ?: 0
-            val darkIntensity = ReflectHelper.getFieldValue<Float>(batteryView, "mDarkIntensity") ?: 0f
-            val isDarkIcon = mDark == 2 || (mDark == 0 && darkIntensity > 0f)
-            if (isDarkIcon) {
-                ReflectHelper.getFieldValue<Int>(batteryView, "mDarkColor")
-                    ?.takeIf { Color.alpha(it) >= 0x40 }
-                    ?: SignalAndWifiDrawableRenderer.DARK_ICON_COLOR
-            } else {
-                ReflectHelper.getFieldValue<Int>(batteryView, "mLightColor")
-                    ?.takeIf { Color.alpha(it) >= 0x40 }
-                    ?: Color.WHITE
-            }
-        }
-        detailTv.setTextColor(color)
+        detailTv.setTextColor(tintOf(batteryView))
     }
 
     private fun updateBatteryDetailText(
@@ -1170,6 +1138,35 @@ class BatteryHookStrategy : HookStrategy {
     }
 
     companion object {
+        /** The colour of the battery text, for texts that are shown next to it. */
+        fun tintOf(batteryView: View): Int {
+            val useTint = ReflectHelper.getFieldValue<Boolean>(batteryView, "mUseTint") ?: false
+            val tint = ReflectHelper.getFieldValue<Int>(batteryView, "mTintColor")
+            val percentTv = ReflectHelper.getFieldValue<TextView>(batteryView, "mBatteryPercentView")
+
+            return if (useTint) {
+                val pctColor = percentTv?.currentTextColor
+                when {
+                    pctColor != null && Color.alpha(pctColor) >= 0x40 -> pctColor
+                    tint != null && Color.alpha(tint) >= 0x40 -> tint
+                    else -> Color.WHITE
+                }
+            } else {
+                val mDark = ReflectHelper.getFieldValue<Int>(batteryView, "mDark") ?: 0
+                val darkIntensity = ReflectHelper.getFieldValue<Float>(batteryView, "mDarkIntensity") ?: 0f
+                val isDarkIcon = mDark == 2 || (mDark == 0 && darkIntensity > 0f)
+                if (isDarkIcon) {
+                    ReflectHelper.getFieldValue<Int>(batteryView, "mDarkColor")
+                        ?.takeIf { Color.alpha(it) >= 0x40 }
+                        ?: SignalAndWifiDrawableRenderer.DARK_ICON_COLOR
+                } else {
+                    ReflectHelper.getFieldValue<Int>(batteryView, "mLightColor")
+                        ?.takeIf { Color.alpha(it) >= 0x40 }
+                        ?: Color.WHITE
+                }
+            }
+        }
+
         private const val DETAIL_VIEW_TAG = "hypergo_battery_detail_tv"
         private const val DETAIL_RUNNER_TAG = 0x7A020001
         private const val DETAIL_FONT_KEY_TAG = 0x7A020020

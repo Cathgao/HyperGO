@@ -204,7 +204,7 @@ class IconTunerAndOrderStrategy : HookStrategy {
                     if (slotsAfter > slotsBefore) {
                         captureDefaultSlotOrder(listObj)
                         val sb = config.statusBar
-                        if (sb.iconCustomOrderEnabled || sb.wifiSwapMobile) {
+                        if (sb.hasIconOrder || sb.wifiSwapMobile) {
                             reorderSlotsAndSyncViews(iconCtrlRef?.get(), listObj, sb)
                             val updatedIdx = findSlotIndexByName(listObj, slotName)
                             if (updatedIdx >= 0) {
@@ -358,7 +358,7 @@ class IconTunerAndOrderStrategy : HookStrategy {
         val beforeOrder = slots.map { ReflectHelper.getFieldValue<String>(it, "mName") ?: "" }
 
         synchronized(slots) {
-            if (!sb.iconCustomOrderEnabled && !sb.wifiSwapMobile) {
+            if (!sb.hasIconOrder && !sb.wifiSwapMobile) {
                 val baseOrder = defaultSlotOrder ?: return
                 val baseMap = baseOrder.withIndex().associate { it.value to it.index }
                 slots.sortBy { slotObj ->
@@ -368,14 +368,14 @@ class IconTunerAndOrderStrategy : HookStrategy {
             } else {
                 val baseOrder = defaultSlotOrder
                 val fallbackMap = baseOrder?.withIndex()?.associate { it.value to it.index } ?: emptyMap()
-                if (sb.iconCustomOrderEnabled && sb.iconCustomOrder.isNotEmpty()) {
-                    val orderMap = sb.iconCustomOrder.withIndex().associate { it.value to it.index }
-                    val baseSize = sb.iconCustomOrder.size
+                if (sb.hasIconOrder && sb.effectiveIconOrder.isNotEmpty()) {
+                    val orderMap = sb.effectiveIconOrder.withIndex().associate { it.value to it.index }
+                    val baseSize = sb.effectiveIconOrder.size
                     slots.sortWith(
                         compareBy<Any> { slotObj ->
                             val name = ReflectHelper.getFieldValue<String>(slotObj, "mName") ?: ""
                             val rank = orderMap[name] ?: (baseSize + (fallbackMap[name] ?: 0))
-                            if (sb.iconAutoMoveInvisible && !hasVisibleHolder(slotObj)) {
+                            if (sb.iconCustomOrderEnabled && sb.iconAutoMoveInvisible && !hasVisibleHolder(slotObj)) {
                                 -10_000 + rank
                             } else {
                                 rank
@@ -389,7 +389,7 @@ class IconTunerAndOrderStrategy : HookStrategy {
                     }
                 }
 
-                if (sb.wifiSwapMobile) {
+                if (sb.wifiSwapMobile && !sb.dualRowEnabled) {
                     val wifiIdx = slots.indexOfFirst { ReflectHelper.getFieldValue<String>(it, "mName") == "wifi" }
                     val mobileIdx = slots.indexOfFirst { ReflectHelper.getFieldValue<String>(it, "mName") == "mobile" }
                     if (wifiIdx >= 0 && mobileIdx >= 0 && wifiIdx != mobileIdx) {

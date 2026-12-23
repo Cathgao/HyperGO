@@ -2,6 +2,8 @@
 <resources>
     <string name="search_kw_sb_row_scale">상태 표시줄 상태바 전체 크기 배율 모든 아이콘 크기 확대 축소 크게 작게 status bar scale</string>
     <string name="search_kw_sb_row_offset_y">상태 표시줄 상태바 위로 아래로 이동 세로 위치 오프셋 아이콘 위치 높이 정렬 status bar offset</string>
+    <string name="search_kw_sb_dual_row">두 줄 이중 2단 상태 표시줄 레이아웃 드래그 날짜 알림</string>
+    <string name="search_kw_clock_segments">시계 부분 코드 크기 굵기 색상 배경 음력 절기 카운트다운 온도 전력 공유</string>
     <string name="search_kw_clock_en">시계 시간 시각 상태 표시줄 상태바 사용자 지정 시계 형식 clock format</string>
     <string name="search_kw_clock_sec">시계 초 표시 초침 실시간 갱신 seconds ss</string>
     <string name="search_kw_clock_zero">앞자리 0 시간 두 자리 채우기 09 hh</string>

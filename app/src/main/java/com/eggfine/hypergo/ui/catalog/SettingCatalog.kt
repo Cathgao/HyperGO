@@ -188,6 +188,18 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
         )
     }
 
+    statusBar(HyperGoSubPage.DUAL_ROW) {
+        switch(R.string.dual_row_status_bar, { dualRowEnabled }, { copy(dualRowEnabled = it) })
+        within(R.string.dual_row_status_bar, { dualRowEnabled }) {
+            entry(R.string.dual_row_content, { dualRowLayoutCode }, { copy(dualRowLayoutCode = it) }) { getString(R.string.custom) }
+            entry(R.string.dual_row_top_size, { dualRowTopScale }, { copy(dualRowTopScale = it) }) { percent(it) }
+            entry(R.string.dual_row_bottom_size, { dualRowBottomScale }, { copy(dualRowBottomScale = it) }) { percent(it) }
+            entry(R.string.dual_row_distance, { dualRowDistanceDp }, { copy(dualRowDistanceDp = it) }) { halfDp(it) }
+            entry(R.string.dual_row_item_gap, { dualRowItemGapDp }, { copy(dualRowItemGapDp = it) }) { halfDp(it) }
+            entry(R.string.dual_row_bottom_inset, { dualRowBottomInsetDp }, { copy(dualRowBottomInsetDp = it) }) { halfDp(it) }
+        }
+    }
+
     statusBar(HyperGoSubPage.ICON_ARRANGEMENT) {
         switch(R.string.enable_custom_icon_order, { iconCustomOrderEnabled }, { copy(iconCustomOrderEnabled = it) })
         within(R.string.enable_custom_icon_order, { iconCustomOrderEnabled }) {
@@ -234,6 +246,10 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
     statusBar(HyperGoSubPage.CLOCK) {
         switch(R.string.custom_status_bar_clock, { clockEnabled }, { copy(clockEnabled = it) })
         within(R.string.custom_status_bar_clock, { clockEnabled }) {
+            switch(R.string.clock_segments, { clockSegmentsEnabled }, { copy(clockSegmentsEnabled = it) })
+            within(R.string.clock_segments, { clockSegmentsEnabled }) {
+                entry(R.string.segment_edit_code, { clockSegments }, { copy(clockSegments = it) }) { getString(R.string.custom) }
+            }
             switch(R.string.advanced_mode, { clockGeekMode }, { copy(clockGeekMode = it) })
             within(R.string.advanced_mode, { !clockGeekMode }) {
                 switch(R.string.show_seconds, { clockShowSeconds }, { copy(clockShowSeconds = it) })

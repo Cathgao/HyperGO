@@ -2,6 +2,8 @@
 <resources>
     <string name="search_kw_sb_row_scale">barre état échelle globale taille toutes icônes ligne agrandir réduire icône plus grand petit zoom etat echelle icones reduire icone</string>
     <string name="search_kw_sb_row_offset_y">barre état monter descendre décalage vertical position icône ligne hauteur alignement haut bas etat decalage icone</string>
+    <string name="search_kw_sb_dual_row">deux lignes double barre état disposition glisser date notifications etat</string>
+    <string name="search_kw_clock_segments">horloge parties code taille graisse couleur fond décalage compte à rebours température puissance partager decalage</string>
     <string name="search_kw_clock_en">horloge heure barre état personnaliser personnalisée format clock etat personnalisee</string>
     <string name="search_kw_clock_sec">horloge secondes seconde trotteuse temps réel actualisation ss reel</string>
     <string name="search_kw_clock_zero">zéro initial heure deux chiffres 09 hh zero</string>

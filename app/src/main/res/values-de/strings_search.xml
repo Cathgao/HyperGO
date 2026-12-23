@@ -2,6 +2,8 @@
 <resources>
     <string name="search_kw_sb_row_scale">statusleiste gesamt skalierung skalieren alle symbole größe leiste zeile vergrößern verkleinern größer kleiner icons</string>
     <string name="search_kw_sb_row_offset_y">statusleiste nach oben unten verschieben vertikal versatz symbole position leiste zeile höhe ausrichtung</string>
+    <string name="search_kw_sb_dual_row">zwei zeilen zweizeilig doppelt statusleiste layout ziehen datum benachrichtigungen</string>
+    <string name="search_kw_clock_segments">uhr teile code größe stärke farbe hintergrund versatz countdown temperatur leistung teilen</string>
     <string name="search_kw_clock_en">uhr uhrzeit zeit statusleiste statusleistenuhr anpassen eigene format clock</string>
     <string name="search_kw_clock_sec">uhr sekunden sekunde sekundenanzeige live aktualisierung ss</string>
     <string name="search_kw_clock_zero">führende null stunde stunden nullen auffüllen 09 hh</string>

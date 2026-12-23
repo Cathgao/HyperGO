@@ -1,0 +1,271 @@
+package com.eggfine.hypergo.hook.core
+
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.icu.util.ChineseCalendar
+import android.os.BatteryManager
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
+import kotlin.math.abs
+import kotlin.math.floor
+import kotlin.math.sin
+
+/** What the battery tokens show. */
+data class BatteryValues(
+    val level: Int,
+    val temperatureC: Float,
+    val voltageV: Float,
+    val currentMa: Float,
+    val charging: Boolean
+) {
+    val watts: Float get() = abs(currentMa) * voltageV / 1000f
+
+    companion object {
+        /** Reads the sticky battery broadcast and the current sensor; cheap enough to do every few seconds. */
+        fun read(context: Context): BatteryValues? {
+            val intent = runCatching {
+                context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+            }.getOrNull() ?: return null
+            val max = intent.getIntExtra(BatteryManager.EXTRA_SCALE, 100).coerceAtLeast(1)
+            val millivolts = intent.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0)
+            val status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
+            val raw = runCatching {
+                context.getSystemService(BatteryManager::class.java)
+                    ?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW)
+            }.getOrNull()?.takeIf { it != Int.MIN_VALUE } ?: 0
+            return BatteryValues(
+                level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, 0) * 100 / max,
+                temperatureC = intent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) / 10f,
+                voltageV = if (millivolts > 100) millivolts / 1000f else millivolts.toFloat(),
+                // Most phones report microamperes, some milliamperes.
+                currentMa = if (abs(raw) > 20_000) raw / 1000f else raw.toFloat(),
+                charging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
+                    status == BatteryManager.BATTERY_STATUS_FULL
+            )
+        }
+    }
+}
+
+/**
+ * The tokens of a [TextSegment], written in braces:
+ *
+ * - any date pattern of [SimpleDateFormat]: `{HH:mm}`, `{M/d}`, `{EEEE}`
+ * - `{lunar}`, `{lunar_year}`, `{zodiac}`, `{term}` (solar term), `{shichen}` (traditional hour)
+ * - `{days:10-01}` days until a date, `{days:L01-01}` until a lunar one, `{days:L12-last}` New Year's Eve
+ * - `{battery}`, `{temp}`, `{volt}`, `{current}`, `{power}`: numbers without a unit
+ */
+object SegmentTokens {
+    const val LUNAR = "lunar"
+    const val LUNAR_YEAR = "lunar_year"
+    const val ZODIAC = "zodiac"
+    const val SOLAR_TERM = "term"
+    const val SHICHEN = "shichen"
+    const val BATTERY = "battery"
+    const val TEMPERATURE = "temp"
+    const val VOLTAGE = "volt"
+    const val CURRENT = "current"
+    const val POWER = "power"
+    private const val DAYS_PREFIX = "days:"
+
+    private val TOKEN = Regex("\\{([^{}]*)\\}")
+    private val DAYS = Regex("(L?)(\\d{2})-(\\d{2}|last)")
+    private val BATTERY_TOKENS = setOf(BATTERY, TEMPERATURE, VOLTAGE, CURRENT, POWER)
+    private val NAMED = BATTERY_TOKENS + setOf(LUNAR, LUNAR_YEAR, ZODIAC, SOLAR_TERM, SHICHEN)
+
+    /** How often a text has to be refreshed. */
+    enum class Pace { MINUTE, SENSOR, SECOND }
+
+    fun paceOf(text: SegmentText): Pace {
+        val tokens = text.segments.flatMap { tokensOf(it.text) }
+        return when {
+            tokens.any { it !in NAMED && !it.startsWith(DAYS_PREFIX) && patternHas(it, 's') } -> Pace.SECOND
+            tokens.any { it in BATTERY_TOKENS } -> Pace.SENSOR
+            else -> Pace.MINUTE
+        }
+    }
+
+    fun needsBattery(text: SegmentText): Boolean =
+        text.segments.any { segment -> tokensOf(segment.text).any { it in BATTERY_TOKENS } }
+
+    fun invalidTokens(text: String): List<String> = tokensOf(text).filterNot(::isValid)
+
+    private fun tokensOf(text: String): List<String> = TOKEN.findAll(text).map { it.groupValues[1] }.toList()
+
+    private fun isValid(token: String): Boolean = when {
+        token in NAMED -> true
+        token.startsWith(DAYS_PREFIX) -> parseDays(token.removePrefix(DAYS_PREFIX)) != null
+        token.isBlank() -> false
+        else -> runCatching { SimpleDateFormat(token, Locale.ROOT) }.isSuccess
+    }
+
+    /** Whether a date pattern contains [letter] outside of quotes. */
+    private fun patternHas(pattern: String, letter: Char): Boolean {
+        var quoted = false
+        for (c in pattern) {
+            if (c == '\'') quoted = !quoted else if (c == letter && !quoted) return true
+        }
+        return false
+    }
+
+    fun render(text: String, now: Date, locale: Locale, battery: BatteryValues?): String =
+        TOKEN.replace(text) { match -> value(match.groupValues[1], now, locale, battery) ?: match.value }
+
+    private fun value(token: String, now: Date, locale: Locale, battery: BatteryValues?): String? = when (token) {
+        LUNAR -> lunarDate(now)
+        LUNAR_YEAR -> lunarYear(now)
+        ZODIAC -> zodiac(now)
+        SOLAR_TERM -> solarTerm(now)
+        SHICHEN -> shichen(now)
+        BATTERY -> battery?.level?.toString().orEmpty()
+        TEMPERATURE -> battery?.let { "%.1f".format(Locale.ROOT, it.temperatureC) }.orEmpty()
+        VOLTAGE -> battery?.let { "%.2f".format(Locale.ROOT, it.voltageV) }.orEmpty()
+        CURRENT -> battery?.let { abs(it.currentMa).toInt().toString() }.orEmpty()
+        POWER -> battery?.let { "%.1f".format(Locale.ROOT, it.watts) }.orEmpty()
+        else -> if (token.startsWith(DAYS_PREFIX)) {
+            parseDays(token.removePrefix(DAYS_PREFIX))?.let { daysUntil(it, now).toString() }
+        } else {
+            format(token, now, locale)
+        }
+    }
+
+    private val formats = object : LinkedHashMap<String, SimpleDateFormat>(16, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, SimpleDateFormat>?) = size > 24
+    }
+
+    private fun format(pattern: String, now: Date, locale: Locale): String? = synchronized(formats) {
+        val zone = TimeZone.getDefault()
+        runCatching {
+            formats.getOrPut("${locale.toLanguageTag()}|$pattern") { SimpleDateFormat(pattern, locale) }
+                .apply { if (timeZone != zone) timeZone = zone }
+                .format(now)
+        }.getOrNull()
+    }
+
+    // region Chinese calendar
+
+    private const val STEMS = "甲乙丙丁戊己庚辛壬癸"
+    private const val BRANCHES = "子丑寅卯辰巳午未申酉戌亥"
+    private const val ANIMALS = "鼠牛虎兔龙蛇马羊猴鸡狗猪"
+    private const val DIGITS = "一二三四五六七八九十"
+    private const val LUNAR_MONTHS = "正二三四五六七八九十冬腊"
+
+    /** Starts at the spring equinox, where the longitude of the sun is 0°. */
+    private val SOLAR_TERMS = listOf(
+        "春分", "清明", "谷雨", "立夏", "小满", "芒种", "夏至", "小暑", "大暑", "立秋", "处暑", "白露",
+        "秋分", "寒露", "霜降", "立冬", "小雪", "大雪", "冬至", "小寒", "大寒", "立春", "雨水", "惊蛰"
+    )
+
+    private fun lunar(now: Date) = ChineseCalendar(now)
+
+    private fun lunarDate(now: Date): String {
+        val calendar = lunar(now)
+        val leap = if (calendar.get(ChineseCalendar.IS_LEAP_MONTH) == 1) "闰" else ""
+        val day = calendar.get(android.icu.util.Calendar.DAY_OF_MONTH)
+        val dayName = when {
+            day <= 10 -> "初" + DIGITS[day - 1]
+            day < 20 -> "十" + DIGITS[day - 11]
+            day == 20 -> "二十"
+            day < 30 -> "廿" + DIGITS[day - 21]
+            else -> "三十"
+        }
+        return leap + LUNAR_MONTHS[calendar.get(android.icu.util.Calendar.MONTH)] + "月" + dayName
+    }
+
+    private fun lunarYear(now: Date): String {
+        val year = lunar(now).get(android.icu.util.Calendar.YEAR) - 1
+        return "${STEMS[year % 10]}${BRANCHES[year % 12]}"
+    }
+
+    private fun zodiac(now: Date): String =
+        ANIMALS[(lunar(now).get(android.icu.util.Calendar.YEAR) - 1) % 12].toString()
+
+    private fun shichen(now: Date): String {
+        val hour = Calendar.getInstance().apply { time = now }.get(Calendar.HOUR_OF_DAY)
+        return "${BRANCHES[(hour + 1) / 2 % 12]}时"
+    }
+
+    /** The term that starts today, or the one we are in. */
+    private fun solarTerm(now: Date): String {
+        val endOfDay = Calendar.getInstance().apply {
+            time = now
+            set(Calendar.HOUR_OF_DAY, 23)
+            set(Calendar.MINUTE, 59)
+        }.timeInMillis
+        return SOLAR_TERMS[floor(sunLongitude(endOfDay) / 15.0).toInt().mod(24)]
+    }
+
+    /** Apparent longitude of the sun in degrees, accurate to about 0.01° (Meeus, chapter 25). */
+    private fun sunLongitude(millis: Long): Double {
+        val t = (millis / 86_400_000.0 + 2_440_587.5 - 2_451_545.0) / 36_525.0
+        val mean = 280.46646 + 36_000.76983 * t + 0.0003032 * t * t
+        val anomaly = Math.toRadians(357.52911 + 35_999.05029 * t)
+        val center = (1.914602 - 0.004817 * t) * sin(anomaly) + 0.019993 * sin(2 * anomaly) + 0.000289 * sin(3 * anomaly)
+        val node = Math.toRadians(125.04 - 1_934.136 * t)
+        return (mean + center - 0.00569 - 0.00478 * sin(node)).mod(360.0)
+    }
+
+    // endregion
+
+    // region Countdowns
+
+    private data class Target(val lunar: Boolean, val month: Int, val day: Int)
+
+    /** The day of [Target] that stands for the last day of the month. */
+    private const val LAST_DAY = 0
+
+    private fun parseDays(spec: String): Target? {
+        val match = DAYS.matchEntire(spec) ?: return null
+        val (lunar, month, day) = match.destructured
+        val isLunar = lunar.isNotEmpty()
+        val m = month.toInt()
+        val d = if (day == "last") LAST_DAY else day.toInt()
+        if (m !in 1..12 || d > (if (isLunar) 30 else 31) || (d == LAST_DAY && day != "last")) return null
+        return Target(isLunar, m, d)
+    }
+
+    @Volatile
+    private var countdowns: Pair<Long, MutableMap<Target, Int>> = -1L to HashMap()
+
+    private fun daysUntil(target: Target, now: Date): Int {
+        val noon = Calendar.getInstance().apply {
+            time = now
+            set(Calendar.HOUR_OF_DAY, 12)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+        val today = noon.timeInMillis
+        synchronized(this) {
+            if (countdowns.first != today) countdowns = today to HashMap()
+            return countdowns.second.getOrPut(target) {
+                // Lunar years have up to 385 days; February 29 can be eight years away.
+                val limit = if (target.lunar) 800 else 3000
+                (0..limit).firstOrNull { days ->
+                    val day = (noon.clone() as Calendar).apply { add(Calendar.DAY_OF_MONTH, days) }
+                    matches(target, day)
+                } ?: 0
+            }
+        }
+    }
+
+    private fun matches(target: Target, day: Calendar): Boolean {
+        if (!target.lunar) {
+            val dayOfMonth = if (target.day == LAST_DAY) day.getActualMaximum(Calendar.DAY_OF_MONTH) else target.day
+            return day.get(Calendar.MONTH) + 1 == target.month && day.get(Calendar.DAY_OF_MONTH) == dayOfMonth
+        }
+        if (target.day == LAST_DAY) {
+            val next = (day.clone() as Calendar).apply { add(Calendar.DAY_OF_MONTH, 1) }
+            return matches(Target(true, target.month % 12 + 1, 1), next)
+        }
+        val calendar = lunar(day.time)
+        return calendar.get(ChineseCalendar.IS_LEAP_MONTH) == 0 &&
+            calendar.get(android.icu.util.Calendar.MONTH) + 1 == target.month &&
+            calendar.get(android.icu.util.Calendar.DAY_OF_MONTH) == target.day
+    }
+
+    // endregion
+}

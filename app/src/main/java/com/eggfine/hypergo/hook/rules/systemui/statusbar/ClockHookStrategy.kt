@@ -9,9 +9,14 @@ import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.widget.TextView
+import com.eggfine.hypergo.hook.core.BatteryValues
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.ReflectHelper
+import com.eggfine.hypergo.hook.core.SegmentRenderer
+import com.eggfine.hypergo.hook.core.SegmentScale
+import com.eggfine.hypergo.hook.core.SegmentText
+import com.eggfine.hypergo.hook.core.SegmentTokens
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
@@ -502,20 +507,31 @@ class ClockHookStrategy : HookStrategy {
         }
     }
 
-    private fun needsSecondTicker(sb: StatusBarConfig): Boolean {
-        if (!sb.clockEnabled) return false
-        if (!sb.clockGeekMode) return sb.clockShowSeconds
-        return sb.clockPatternStatusBar.contains('s') ||
-            sb.clockPatternBig.contains('s') ||
-            sb.clockPatternLandscape.contains('s')
+    /** Milliseconds between two updates besides the one of the system every minute, or 0. */
+    private fun tickInterval(sb: StatusBarConfig): Long {
+        if (!sb.clockEnabled) return 0L
+        val segmentPace = if (sb.clockSegmentsEnabled) SegmentTokens.paceOf(sb.clockSegmentText) else null
+        val geek = sb.clockGeekMode
+        val statusBarSeconds = when {
+            segmentPace != null -> segmentPace == SegmentTokens.Pace.SECOND
+            geek -> sb.clockPatternStatusBar.contains('s')
+            else -> sb.clockShowSeconds
+        }
+        val otherSeconds = geek && (sb.clockPatternBig.contains('s') || sb.clockPatternLandscape.contains('s'))
+        return when {
+            statusBarSeconds || otherSeconds -> 1000L
+            segmentPace == SegmentTokens.Pace.SENSOR -> SENSOR_TICK_MS
+            else -> 0L
+        }
     }
 
     private fun ensureSecondTickerState(sb: StatusBarConfig) {
-        if (needsSecondTicker(sb)) {
+        if (tickInterval(sb) > 0L) {
             if (tickerRunnable == null) {
                 val r = object : Runnable {
                     override fun run() {
-                        if (!needsSecondTicker(latestConfig)) {
+                        val interval = tickInterval(latestConfig)
+                        if (interval == 0L) {
                             tickerRunnable = null
                             return
                         }
@@ -533,8 +549,8 @@ class ClockHookStrategy : HookStrategy {
                                 inSecondTick = false
                             }
                         }
-                        val delay = 1000L - (System.currentTimeMillis() % 1000L)
-                        mainHandler.postDelayed(this, delay.coerceIn(150L, 1000L))
+                        val delay = interval - (System.currentTimeMillis() % interval)
+                        mainHandler.postDelayed(this, delay.coerceIn(150L, interval))
                     }
                 }
                 tickerRunnable = r
@@ -596,6 +612,13 @@ class ClockHookStrategy : HookStrategy {
         val now = Date()
         clockView.setTag(TAG_CLOCK_MODIFIED, true)
 
+        if (mode == 0 && sb.clockSegmentsEnabled && sb.clockSegmentText.segments.isNotEmpty()) {
+            applySegments(clockView, sb.clockSegmentText, now)
+            applyClockPadding(clockView, sb)
+            return
+        }
+        clockView.setTag(TAG_SEGMENTS_KEY, null)
+
         val customPattern = if (sb.clockGeekMode) {
             when (mode) {
                 0 -> sb.clockPatternStatusBar
@@ -648,13 +671,7 @@ class ClockHookStrategy : HookStrategy {
                 }
             }
 
-            val origPs = (clockView.getTag(TAG_ORIG_PAD_START) as? Int) ?: clockView.paddingStart
-            val origPe = (clockView.getTag(TAG_ORIG_PAD_END) as? Int) ?: clockView.paddingEnd
-            val ps = if (sb.clockPaddingStartDp >= 0) ReflectHelper.dpToPx(ctx, sb.clockPaddingStartDp.toFloat()) else origPs
-            val pe = if (sb.clockPaddingEndDp >= 0) ReflectHelper.dpToPx(ctx, sb.clockPaddingEndDp.toFloat()) else origPe
-            if (clockView.paddingStart != ps || clockView.paddingEnd != pe) {
-                clockView.setPaddingRelative(ps, clockView.paddingTop, pe, clockView.paddingBottom)
-            }
+            applyClockPadding(clockView, sb)
 
             if (sb.clockFixedWidth) {
                 clockView.fontFeatureSettings = "tnum"
@@ -676,6 +693,45 @@ class ClockHookStrategy : HookStrategy {
         }
     }
 
+    private fun applyClockPadding(clockView: TextView, sb: StatusBarConfig) {
+        val ctx = clockView.context
+        val origPs = (clockView.getTag(TAG_ORIG_PAD_START) as? Int) ?: clockView.paddingStart
+        val origPe = (clockView.getTag(TAG_ORIG_PAD_END) as? Int) ?: clockView.paddingEnd
+        val ps = if (sb.clockPaddingStartDp >= 0) ReflectHelper.dpToPx(ctx, sb.clockPaddingStartDp.toFloat()) else origPs
+        val pe = if (sb.clockPaddingEndDp >= 0) ReflectHelper.dpToPx(ctx, sb.clockPaddingEndDp.toFloat()) else origPe
+        if (clockView.paddingStart != ps || clockView.paddingEnd != pe) {
+            clockView.setPaddingRelative(ps, clockView.paddingTop, pe, clockView.paddingBottom)
+        }
+    }
+
+    private fun applySegments(clockView: TextView, text: SegmentText, now: Date) {
+        val metrics = clockView.resources.displayMetrics
+        val scale = SegmentScale(
+            dp = metrics.density,
+            sp = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 1f, metrics)
+        )
+        (clockView.getTag(TAG_ORIG_TEXT_SIZE_PX) as? Float)?.let {
+            if (kotlin.math.abs(clockView.textSize - it) > 0.5f) clockView.setTextSize(TypedValue.COMPLEX_UNIT_PX, it)
+        }
+        if (clockView.minimumWidth != 0) clockView.minimumWidth = 0
+        if (clockView.isSingleLine) clockView.isSingleLine = false
+        if (clockView.maxLines != text.lineCount) clockView.maxLines = text.lineCount
+        clockView.setLineSpacing(0f, text.lineSpacing)
+        clockView.gravity = when (text.align) {
+            1 -> Gravity.CENTER
+            2 -> Gravity.END or Gravity.CENTER_VERTICAL
+            else -> Gravity.START or Gravity.CENTER_VERTICAL
+        }
+        val battery = if (SegmentTokens.needsBattery(text)) BatteryValues.read(clockView.context) else null
+        val content = SegmentRenderer.build(text, now, Locale.getDefault(), battery, scale)
+        // The system has just written its own time, so compare with what was shown before.
+        val key = Triple(text, scale, content.toString())
+        if (clockView.getTag(TAG_SEGMENTS_KEY) != key || !android.text.TextUtils.equals(clockView.text, content.toString())) {
+            clockView.setTag(TAG_SEGMENTS_KEY, key)
+            clockView.text = content
+        }
+    }
+
     private fun buildQuickPattern(is24: Boolean, sb: StatusBarConfig): String {
         if (!sb.clockShowSeconds && !sb.clockLeadingZero && !sb.clockShowAmPm) return ""
         val hour = when {
@@ -692,6 +748,8 @@ class ClockHookStrategy : HookStrategy {
     companion object {
         private val DIGIT_REGEX = Regex("[0-9]")
         private const val SCREEN_OFF_TICK_MS = 2000L
+        private const val SENSOR_TICK_MS = 3000L
+        private const val TAG_SEGMENTS_KEY = 0x7A040007
         private const val TAG_ORIG_TEXT_SIZE_PX = 0x7A040001
         private const val TAG_ORIG_PAD_START = 0x7A040002
         private const val TAG_ORIG_PAD_END = 0x7A040003

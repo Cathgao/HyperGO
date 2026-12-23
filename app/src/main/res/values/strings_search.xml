@@ -2,6 +2,8 @@
 <resources>
     <string name="search_kw_sb_row_scale">status bar overall scale all icons size row scale enlarge shrink icons bigger smaller</string>
     <string name="search_kw_sb_row_offset_y">status bar move up down vertical offset icon position row position height alignment</string>
+    <string name="search_kw_sb_dual_row">two rows second row dual double line status bar layout zones drag time above notifications date below</string>
+    <string name="search_kw_clock_segments">clock segments code font size weight colour background offset lunar solar term countdown battery temperature power share</string>
     <string name="search_kw_clock_en">clock time status bar clock custom clock format</string>
     <string name="search_kw_clock_sec">clock seconds second hand live refresh ss</string>
     <string name="search_kw_clock_zero">leading zero hour pad 09 hh</string>

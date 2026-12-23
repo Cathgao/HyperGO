@@ -11,6 +11,8 @@ import android.widget.LinearLayout
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.ReflectHelper
+import com.eggfine.hypergo.hook.core.RowItem
+import com.eggfine.hypergo.hook.core.RowZone
 import com.eggfine.hypergo.hook.core.StatusBarCatalog
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import io.github.libxposed.api.XposedInterface
@@ -46,11 +48,28 @@ class LeftAndCompoundIconStrategy : HookStrategy {
     @Volatile
     private var statusBarViewRef: WeakReference<ViewGroup>? = null
 
-    @Volatile
-    private var leftHostRef: WeakReference<ViewGroup>? = null
+    /** A group of status icons besides the one of the system, which stays at the top right. */
+    private class IconGroup(val zone: RowZone) {
+        @Volatile
+        var host: WeakReference<ViewGroup>? = null
 
-    @Volatile
-    private var leftIconMgrRef: WeakReference<Any>? = null
+        @Volatile
+        var manager: WeakReference<Any>? = null
+    }
+
+    /** Top left is also where the left container is when there is only one row. */
+    private val iconGroups = listOf(RowZone.TOP_LEFT, RowZone.BOTTOM_LEFT, RowZone.BOTTOM_RIGHT).map { IconGroup(it) }
+
+    /** Which slots a group shows. */
+    private class SlotFilter(
+        private val slots: Set<String>,
+        private val others: Boolean = false,
+        private val placedElsewhere: Set<String> = emptySet()
+    ) {
+        val isEmpty: Boolean get() = slots.isEmpty() && !others
+
+        fun allows(slot: String): Boolean = slot in slots || (others && slot !in placedElsewhere)
+    }
 
     @Volatile
     private var homeClockRef: WeakReference<View>? = null
@@ -101,31 +120,25 @@ class LeftAndCompoundIconStrategy : HookStrategy {
             }
 
             // Filter blocked state after native refreshIconGroup(IconManager) runs:
-            // - On our leftIconMgr: ONLY allow effectiveLeftSlots
-            // - On right-side HOME IconManager: block effectiveLeftSlots while leftIconMgr is active
+            // - our own groups only show the slots that belong to them
+            // - the system group at the top right hides the slots that another group shows
             ReflectHelper.findMethodByNameOrR8(iconCtrlCls, "refreshIconGroup", 1)?.let { m ->
                 ReflectHelper.hookAfter(module, "${id}_refresh_group_filter", m) { chain, _ ->
                     val mgr = chain.getArg(0) ?: return@hookAfter
-                    val leftMgr = leftIconMgrRef?.get() ?: return@hookAfter
-                    val allowedLeft = getEffectiveLeftSlots(config.statusBar)
-                    val group = ReflectHelper.getFieldValue<ViewGroup>(mgr, "mGroup") ?: return@hookAfter
+                    val active = iconGroups.filter { it.manager?.get() != null }
+                    if (active.isEmpty()) return@hookAfter
+                    val views = ReflectHelper.getFieldValue<ViewGroup>(mgr, "mGroup") ?: return@hookAfter
+                    val own = active.firstOrNull { it.manager?.get() === mgr }
+                    val isHome = own == null && locationOf(mgr) == "HOME"
+                    if (own == null && !isHome) return@hookAfter
 
-                    if (mgr === leftMgr) {
-                        for (i in 0 until group.childCount) {
-                            val child = group.getChildAt(i) ?: continue
-                            val slot = ReflectHelper.invokeMethod(child, "getSlot") as? String ?: continue
-                            ReflectHelper.invokeMethod(child, "setBlocked", !allowedLeft.contains(slot))
-                        }
-                    } else {
-                        val loc = ReflectHelper.getFieldValue<Any>(mgr, "mLocation")?.toString() ?: ""
-                        if (loc == "HOME" && allowedLeft.isNotEmpty()) {
-                            for (i in 0 until group.childCount) {
-                                val child = group.getChildAt(i) ?: continue
-                                val slot = ReflectHelper.invokeMethod(child, "getSlot") as? String ?: continue
-                                if (allowedLeft.contains(slot)) {
-                                    ReflectHelper.invokeMethod(child, "setBlocked", true)
-                                }
-                            }
+                    for (i in 0 until views.childCount) {
+                        val child = views.getChildAt(i) ?: continue
+                        val slot = ReflectHelper.invokeMethod(child, "getSlot") as? String ?: continue
+                        if (own != null) {
+                            ReflectHelper.invokeMethod(child, "setBlocked", !shows(own, slot, config.statusBar))
+                        } else if (active.any { shows(it, slot, config.statusBar) }) {
+                            ReflectHelper.invokeMethod(child, "setBlocked", true)
                         }
                     }
                 }?.let { handles.add(it) }
@@ -193,10 +206,11 @@ class LeftAndCompoundIconStrategy : HookStrategy {
         if (lightDarkMgrCls != null) {
             ReflectHelper.findMethodByNameOrR8(lightDarkMgrCls, "onIconAdded", 4)?.let { m ->
                 ReflectHelper.hookSafe(module, "${id}_left_mgr_icon_added", m) { chain ->
-                    if (chain.thisObject === leftIconMgrRef?.get()) {
+                    val own = iconGroups.firstOrNull { it.manager?.get() === chain.thisObject }
+                    if (own != null) {
                         val slot = chain.getArg(1) as? String
                         if (slot != null) {
-                            val allowed = getEffectiveLeftSlots(config.statusBar).contains(slot)
+                            val allowed = shows(own, slot, config.statusBar)
                             val args = chain.args.toTypedArray()
                             args[2] = !allowed
                             return@hookSafe chain.proceed(args)
@@ -214,10 +228,10 @@ class LeftAndCompoundIconStrategy : HookStrategy {
         if (darkMgrCls != null) {
             ReflectHelper.findMethodByNameOrR8(darkMgrCls, "onIconAdded", 4)?.let { m ->
                 ReflectHelper.hookSafe(module, "${id}_right_mgr_icon_added", m) { chain ->
-                    if (leftIconMgrRef?.get() != null) {
-                        val loc = ReflectHelper.getFieldValue<Any>(chain.thisObject, "mLocation")?.toString() ?: ""
+                    val active = iconGroups.filter { it.manager?.get() != null }
+                    if (active.isNotEmpty() && locationOf(chain.thisObject) == "HOME") {
                         val slot = chain.getArg(1) as? String
-                        if (loc == "HOME" && slot != null && getEffectiveLeftSlots(config.statusBar).contains(slot)) {
+                        if (slot != null && active.any { shows(it, slot, config.statusBar) }) {
                             val args = chain.args.toTypedArray()
                             args[2] = true
                             return@hookSafe chain.proceed(args)
@@ -259,7 +273,7 @@ class LeftAndCompoundIconStrategy : HookStrategy {
         if (homeInjectorCls != null && homeInjectorCls.declaredMethods.any { it.name == "onUnbind" && it.parameterCount == 0 }) {
             ReflectHelper.findMethodExactOrR8(homeInjectorCls, "onUnbind")?.let { m ->
                 ReflectHelper.hookBefore(module, "${id}_left_home_unbind", m) {
-                    detachLeftIconManager()
+                    iconGroups.forEach(::detachIconManager)
                 }?.let { handles.add(it) }
             }
         }
@@ -329,6 +343,9 @@ class LeftAndCompoundIconStrategy : HookStrategy {
             }
         }
 
+        // The two-row layout creates the containers of its zones itself.
+        DualRowHosts.onChanged = { mainHandler.post { syncLeftContainerState(classLoader, config.statusBar) } }
+
         // 7. Live preference updates for both Left Container and Compound Icon
         config.addOnChangeListener { sb ->
             mainHandler.post {
@@ -347,28 +364,79 @@ class LeftAndCompoundIconStrategy : HookStrategy {
         return sb.leftContainerSlots - sb.leftContainerBlockSlots
     }
 
+    private fun filterOf(group: IconGroup, sb: StatusBarConfig): SlotFilter {
+        if (sb.dualRowEnabled) {
+            val slots = sb.dualRowLayout.iconSlots(group.zone)
+            return SlotFilter(
+                slots = slots.toSet() - RowItem.Icon.OTHERS,
+                others = RowItem.Icon.OTHERS in slots,
+                placedElsewhere = RowItem.ICON_SLOTS.toSet() - RowItem.Icon.OTHERS
+            )
+        }
+        return SlotFilter(if (group.zone == RowZone.TOP_LEFT) getEffectiveLeftSlots(sb) else emptySet())
+    }
+
+    private fun shows(group: IconGroup, slot: String, sb: StatusBarConfig): Boolean {
+        if (!filterOf(group, sb).allows(slot)) return false
+        // "All other icons" must not bring back what the system or the user hides in the status bar.
+        return !sb.dualRowEnabled || (slot !in sb.hiddenStatusBarSlots && slot !in systemHiddenSlots())
+    }
+
+    private fun locationOf(manager: Any?): String =
+        ReflectHelper.getFieldValue<Any>(manager, "mLocation")?.toString().orEmpty()
+
+    @Volatile
+    private var hiddenBySystem: Set<String>? = null
+
+    /** Slots that the system never shows on the right side of the status bar. */
+    private fun systemHiddenSlots(): Set<String> = hiddenBySystem ?: run {
+        val loader = iconCtrlRef?.get()?.javaClass?.classLoader ?: return emptySet()
+        val utils = ReflectHelper.loadClassOrNull(loader, "com.android.systemui.statusbar.phone.MiuiIconManagerUtils")
+        val slots = utils?.let { ReflectHelper.getStaticFieldValue<Iterable<*>>(it, "RIGHT_BLOCK_LIST") }
+        slots?.filterIsInstance<String>()?.toSet().orEmpty().also { hiddenBySystem = it }
+    }
+
     private fun syncLeftContainerState(classLoader: ClassLoader, sb: StatusBarConfig) {
         val ctrl = iconCtrlRef?.get()
-        if (!sb.leftContainerEnabled) {
-            val wasActive = leftIconMgrRef?.get() != null || leftHostRef?.get()?.visibility == View.VISIBLE
-            leftHostRef?.get()?.visibility = View.GONE
-            detachLeftIconManager()
-            if (wasActive) {
-                refreshHomeAndLeftGroups(ctrl)
-            }
-            return
+        var changed = false
+        for (group in iconGroups) {
+            if (syncIconGroup(classLoader, group, ctrl, sb)) changed = true
         }
+        if (changed) refreshHomeAndLeftGroups(ctrl)
+    }
 
-        val sbView = statusBarViewRef?.get() ?: return
-        val host = ensureLeftIconHost(classLoader, sbView) ?: return
-        val allowedLeft = getEffectiveLeftSlots(sb)
+    /** @return whether the groups have to be refreshed */
+    private fun syncIconGroup(classLoader: ClassLoader, group: IconGroup, ctrl: Any?, sb: StatusBarConfig): Boolean {
+        val wanted = sb.dualRowEnabled || (group.zone == RowZone.TOP_LEFT && sb.leftContainerEnabled)
+        val host = when {
+            !wanted -> null
+            sb.dualRowEnabled -> DualRowHosts.iconHost(group.zone)
+            else -> statusBarViewRef?.get()?.let { ensureLeftIconHost(classLoader, it) }
+        }
+        val current = group.host?.get()
+        if (current != null && current !== host) {
+            val wasActive = group.manager?.get() != null || current.visibility == View.VISIBLE
+            current.visibility = View.GONE
+            detachIconManager(group)
+            group.host = null
+            if (host == null) return wasActive
+        }
+        if (host == null) return false
+        group.host = WeakReference(host)
 
-        var leftMgr = leftIconMgrRef?.get()
-        if (leftMgr == null) {
+        val filter = filterOf(group, sb)
+        if (filter.isEmpty && sb.dualRowEnabled) {
+            host.visibility = View.GONE
+            val wasActive = group.manager?.get() != null
+            detachIconManager(group)
+            return wasActive
+        }
+        var manager = group.manager?.get()
+        if (manager == null) {
             val factory = tintedFactoryRef?.get()
             val homeLocation = resolveHomeStatusBarLocation(classLoader)
             if (factory != null && ctrl != null && homeLocation != null) {
-                leftMgr = ReflectHelper.invokeMethod(
+                manager = ReflectHelper.invokeMethod(
                     factory,
                     "createMiuiIconManager",
                     host,
@@ -376,24 +444,24 @@ class LeftAndCompoundIconStrategy : HookStrategy {
                     true,
                     Color.WHITE
                 )
-                if (leftMgr != null) {
-                    populateLeftManagerBlockList(ctrl, leftMgr, allowedLeft)
-                    leftIconMgrRef = WeakReference(leftMgr)
-                    ReflectHelper.invokeMethod(ctrl, "addIconGroup", leftMgr)
+                if (manager != null) {
+                    populateBlockList(ctrl, manager, group, sb)
+                    group.manager = WeakReference(manager)
+                    ReflectHelper.invokeMethod(ctrl, "addIconGroup", manager)
                     homeClockRef?.get()?.let { syncLeftManagerTintFromClock(it) }
                 }
             }
         } else if (ctrl != null) {
-            populateLeftManagerBlockList(ctrl, leftMgr, allowedLeft)
+            populateBlockList(ctrl, manager, group, sb)
         }
 
-        host.visibility = if (allowedLeft.isEmpty()) View.GONE else View.VISIBLE
-        refreshHomeAndLeftGroups(ctrl)
+        host.visibility = if (filter.isEmpty) View.GONE else View.VISIBLE
+        return true
     }
 
     @Suppress("UNCHECKED_CAST")
-    private fun populateLeftManagerBlockList(ctrl: Any, leftMgr: Any, allowedLeft: Set<String>) {
-        val mBlockList = ReflectHelper.getFieldValue<MutableList<String>>(leftMgr, "mBlockList") ?: return
+    private fun populateBlockList(ctrl: Any, manager: Any, group: IconGroup, sb: StatusBarConfig) {
+        val mBlockList = ReflectHelper.getFieldValue<MutableList<String>>(manager, "mBlockList") ?: return
         val allKnown = LinkedHashSet<String>()
         StatusBarCatalog.allIconSlots.forEach { allKnown.add(it.slot) }
         val iconListObj = ReflectHelper.getFieldValue<Any>(ctrl, "mStatusBarIconList")
@@ -402,43 +470,35 @@ class LeftAndCompoundIconStrategy : HookStrategy {
             ReflectHelper.getFieldValue<String>(s, "mName")?.let { allKnown.add(it) }
         }
         mBlockList.clear()
-        for (slot in allKnown) {
-            if (!allowedLeft.contains(slot)) {
-                mBlockList.add(slot)
-            }
-        }
+        allKnown.filterNotTo(mBlockList) { shows(group, it, sb) }
     }
 
     private fun refreshHomeAndLeftGroups(ctrl: Any?) {
         if (ctrl == null) return
-        val groups = ReflectHelper.getFieldValue<Iterable<*>>(ctrl, "mIconGroups") ?: return
-        for (mgr in groups) {
+        val managers = ReflectHelper.getFieldValue<Iterable<*>>(ctrl, "mIconGroups")?.toList() ?: return
+        for (mgr in managers) {
             if (mgr == null) continue
-            val loc = ReflectHelper.getFieldValue<Any>(mgr, "mLocation")?.toString() ?: ""
-            if (mgr === leftIconMgrRef?.get() || loc == "HOME") {
+            if (locationOf(mgr) == "HOME" || iconGroups.any { it.manager?.get() === mgr }) {
                 ReflectHelper.invokeMethod(ctrl, "refreshIconGroup", mgr)
             }
         }
     }
 
-    private fun detachLeftIconManager() {
-        val leftMgr = leftIconMgrRef?.get()
-        leftIconMgrRef = null
-        if (leftMgr != null) {
+    private fun detachIconManager(group: IconGroup) {
+        val manager = group.manager?.get()
+        group.manager = null
+        if (manager != null) {
             val ctrl = iconCtrlRef?.get()
             if (ctrl != null) {
-                runCatching { ReflectHelper.invokeMethod(ctrl, "removeIconGroup", leftMgr) }
+                runCatching { ReflectHelper.invokeMethod(ctrl, "removeIconGroup", manager) }
             }
         }
-        leftHostRef?.get()?.removeAllViews()
+        group.host?.get()?.removeAllViews()
     }
 
     private fun ensureLeftIconHost(classLoader: ClassLoader, statusBarView: ViewGroup): ViewGroup? {
         val existing = statusBarView.findViewWithTag<ViewGroup>(LEFT_HOST_TAG)
-        if (existing != null) {
-            leftHostRef = WeakReference(existing)
-            return existing
-        }
+        if (existing != null) return existing
 
         val leftContainer = ReflectHelper.getFieldValue<View>(statusBarView, "mStatusBarLeftContainer") as? ViewGroup
             ?: return null
@@ -447,7 +507,7 @@ class LeftAndCompoundIconStrategy : HookStrategy {
             ?: ReflectHelper.getFieldValue<View>(statusBarView, "mDripStatusBarNotificationIconArea")
 
         val ctx = statusBarView.context
-        val host: ViewGroup = createMiuiStatusIconContainerOrFallback(classLoader, ctx).apply {
+        val host: ViewGroup = DualRowHosts.createIconContainer(classLoader, ctx).apply {
             tag = LEFT_HOST_TAG
             if (this is LinearLayout) {
                 orientation = LinearLayout.HORIZONTAL
@@ -471,24 +531,8 @@ class LeftAndCompoundIconStrategy : HookStrategy {
         }
         return runCatching {
             leftContainer.addView(host, insertIdx, lp)
-            leftHostRef = WeakReference(host)
             host
         }.getOrNull()
-    }
-
-    private fun createMiuiStatusIconContainerOrFallback(classLoader: ClassLoader, ctx: Context): ViewGroup {
-        val sicCls = ReflectHelper.loadClassOrNull(
-            classLoader,
-            "com.android.systemui.statusbar.views.MiuiStatusIconContainer"
-        )
-        if (sicCls != null) {
-            runCatching {
-                val ctor = sicCls.getDeclaredConstructor(Context::class.java)
-                ctor.isAccessible = true
-                return ctor.newInstance(ctx) as ViewGroup
-            }
-        }
-        return LinearLayout(ctx)
     }
 
     private fun resolveHomeStatusBarLocation(classLoader: ClassLoader): Any? {
@@ -500,7 +544,7 @@ class LeftAndCompoundIconStrategy : HookStrategy {
     }
 
     private fun syncLeftManagerTintFromClock(clockView: View) {
-        val leftMgr = leftIconMgrRef?.get() ?: return
+        val managers = iconGroups.mapNotNull { it.manager?.get() }.ifEmpty { return }
         val color = ReflectHelper.getFieldValue<Int>(clockView, "mNonAdaptedColor")
             ?.takeIf { Color.alpha(it) >= 0x40 }
             ?: (clockView as? android.widget.TextView)?.currentTextColor
@@ -508,7 +552,7 @@ class LeftAndCompoundIconStrategy : HookStrategy {
         val useTint = ReflectHelper.getFieldValue<Boolean>(clockView, "mUseTint") ?: false
         val lum = Color.red(color) * 299 + Color.green(color) * 587 + Color.blue(color) * 114
         val isLight = lum > 128_000
-        ReflectHelper.invokeMethod(leftMgr, "setLight", color, isLight, useTint)
+        managers.forEach { ReflectHelper.invokeMethod(it, "setLight", color, isLight, useTint) }
     }
 
     private fun seedMissingCompoundStatesFromController(ctrl: Any?, slots: List<String>) {

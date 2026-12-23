@@ -60,6 +60,13 @@ fun ClockPage(
                 if (config.clockEnabled) {
                     HyperGoDivider()
                     HyperGoSwitchItem(
+                        title = stringResource(R.string.clock_segments),
+                        summary = stringResource(R.string.clock_segments_summary),
+                        checked = config.clockSegmentsEnabled,
+                        onCheckedChange = { v -> onUpdate { it.copy(clockSegmentsEnabled = v) } }
+                    )
+                    HyperGoDivider()
+                    HyperGoSwitchItem(
                         title = stringResource(R.string.advanced_mode),
                         summary = stringResource(R.string.advanced_mode_summary),
                         checked = config.clockGeekMode,
@@ -114,6 +121,16 @@ fun ClockPage(
             Spacer(Modifier.height(6.dp))
         }
 
+        if (config.clockEnabled && config.clockSegmentsEnabled) {
+            item {
+                HyperGoSectionTitle(stringResource(R.string.status_bar_time))
+                HyperGoCard {
+                    SegmentTextEditor(config.clockSegments) { code -> onUpdate { it.copy(clockSegments = code) } }
+                }
+                Spacer(Modifier.height(6.dp))
+            }
+        }
+
         if (config.clockEnabled && config.clockGeekMode) {
             item {
                 HyperGoSectionTitle(stringResource(R.string.patterns))
@@ -166,21 +183,23 @@ fun ClockPage(
             item {
                 HyperGoSectionTitle(stringResource(R.string.typography))
                 HyperGoCard {
-                    HyperGoSliderItem(
-                        title = stringResource(R.string.font_size),
-                        value = config.clockCustomSizeSp,
-                        valueRange = 0f..24f,
-                        defaultValue = 0f,
-                        unitSuffix = "sp",
-                        isInteger = false,
-                        liveUpdateWhileDragging = true,
-                        valueLabel = { if (it < 1f) stringResource(R.string.default_value) else "%.1f sp".format(Locale.ROOT, (it * 2f).roundToInt() / 2f) },
-                        onValueChangeFinished = { v ->
-                            val snapped = if (v < 1f) 0f else (v * 2f).roundToInt() / 2f
-                            onUpdate { it.copy(clockCustomSizeSp = snapped) }
-                        }
-                    )
-                    HyperGoDivider()
+                    if (!config.clockSegmentsEnabled) {
+                        HyperGoSliderItem(
+                            title = stringResource(R.string.font_size),
+                            value = config.clockCustomSizeSp,
+                            valueRange = 0f..24f,
+                            defaultValue = 0f,
+                            unitSuffix = "sp",
+                            isInteger = false,
+                            liveUpdateWhileDragging = true,
+                            valueLabel = { if (it < 1f) stringResource(R.string.default_value) else "%.1f sp".format(Locale.ROOT, (it * 2f).roundToInt() / 2f) },
+                            onValueChangeFinished = { v ->
+                                val snapped = if (v < 1f) 0f else (v * 2f).roundToInt() / 2f
+                                onUpdate { it.copy(clockCustomSizeSp = snapped) }
+                            }
+                        )
+                        HyperGoDivider()
+                    }
                     HyperGoSliderItem(
                         title = stringResource(R.string.left_padding),
                         value = config.clockPaddingStartDp.toFloat(),
@@ -204,27 +223,29 @@ fun ClockPage(
                         valueLabel = { if (it < 0f) stringResource(R.string.default_value) else "${it.roundToInt()} dp" },
                         onValueChangeFinished = { v -> onUpdate { it.copy(clockPaddingEndDp = v.roundToInt()) } }
                     )
-                    HyperGoDivider()
-                    HyperGoDropdownItem(
-                        title = stringResource(R.string.two_line_alignment),
-                        options = listOf(stringResource(R.string.align_left), stringResource(R.string.align_center), stringResource(R.string.align_right)),
-                        selectedIndex = config.clockAlignMode,
-                        onSelectedIndexChange = { idx -> onUpdate { it.copy(clockAlignMode = idx) } }
-                    )
-                    HyperGoDivider()
-                    HyperGoSliderItem(
-                        title = stringResource(R.string.line_spacing),
-                        value = config.clockLineSpacing,
-                        valueRange = 0.6f..1.6f,
-                        defaultValue = 1.0f,
-                        unitSuffix = "x",
-                        isInteger = false,
-                        liveUpdateWhileDragging = true,
-                        valueLabel = { "%.2fx".format(Locale.ROOT, (it * 20f).roundToInt() / 20f) },
-                        onValueChangeFinished = { v ->
-                            onUpdate { it.copy(clockLineSpacing = (v * 20f).roundToInt() / 20f) }
-                        }
-                    )
+                    if (!config.clockSegmentsEnabled) {
+                        HyperGoDivider()
+                        HyperGoDropdownItem(
+                            title = stringResource(R.string.two_line_alignment),
+                            options = listOf(stringResource(R.string.align_left), stringResource(R.string.align_center), stringResource(R.string.align_right)),
+                            selectedIndex = config.clockAlignMode,
+                            onSelectedIndexChange = { idx -> onUpdate { it.copy(clockAlignMode = idx) } }
+                        )
+                        HyperGoDivider()
+                        HyperGoSliderItem(
+                            title = stringResource(R.string.line_spacing),
+                            value = config.clockLineSpacing,
+                            valueRange = 0.6f..1.6f,
+                            defaultValue = 1.0f,
+                            unitSuffix = "x",
+                            isInteger = false,
+                            liveUpdateWhileDragging = true,
+                            valueLabel = { "%.2fx".format(Locale.ROOT, (it * 20f).roundToInt() / 20f) },
+                            onValueChangeFinished = { v ->
+                                onUpdate { it.copy(clockLineSpacing = (v * 20f).roundToInt() / 20f) }
+                            }
+                        )
+                    }
                 }
                 Spacer(Modifier.height(6.dp))
             }

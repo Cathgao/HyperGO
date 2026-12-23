@@ -88,6 +88,7 @@ enum class HyperGoSubPage(@StringRes val titleRes: Int) {
 
     // Status bar
     LAYOUT(R.string.page_layout),
+    DUAL_ROW(R.string.page_dual_row),
     ICON_VISIBILITY(R.string.show_icons),
     ICON_ARRANGEMENT(R.string.page_icon_arrangement),
     TAP_GESTURES(R.string.page_tap_gestures),

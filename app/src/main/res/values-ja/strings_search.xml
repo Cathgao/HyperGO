@@ -2,6 +2,8 @@
 <resources>
     <string name="search_kw_sb_row_scale">ステータスバー 全体 サイズ 大きさ 倍率 拡大 縮小 アイコン 大きく 小さく スケール scale</string>
     <string name="search_kw_sb_row_offset_y">ステータスバー 全体 上下 位置 移動 垂直 オフセット アイコン位置 高さ 揃え ずらす</string>
+    <string name="search_kw_sb_dual_row">2段 二段 2行 ステータスバー レイアウト ドラッグ 日付 通知</string>
+    <string name="search_kw_clock_segments">時計 部分 コード サイズ 太さ 色 背景 旧暦 節気 カウントダウン 温度 電力 共有</string>
     <string name="search_kw_clock_en">時計 時刻 時間 ステータスバー カスタム 書式 clock format</string>
     <string name="search_kw_clock_sec">時計 秒 秒針 秒表示 リアルタイム 更新 seconds ss</string>
     <string name="search_kw_clock_zero">時計 ゼロ埋め 先頭のゼロ 2桁 09 hh</string>

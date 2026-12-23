@@ -86,6 +86,22 @@ object FeatureSearchIndex {
             targetPage = HyperGoSubPage.LAYOUT
         ),
         SearchableFeature(
+            id = "sb_dual_row",
+            titleRes = R.string.dual_row_status_bar,
+            keywordsRes = R.string.search_kw_sb_dual_row,
+            targetPage = HyperGoSubPage.DUAL_ROW,
+            getStatusBarBool = { it.dualRowEnabled },
+            setStatusBarBool = { c, v -> c.copy(dualRowEnabled = v) }
+        ),
+        SearchableFeature(
+            id = "clock_segments",
+            titleRes = R.string.clock_segments,
+            keywordsRes = R.string.search_kw_clock_segments,
+            targetPage = HyperGoSubPage.CLOCK,
+            getStatusBarBool = { it.clockSegmentsEnabled },
+            setStatusBarBool = { c, v -> c.copy(clockSegmentsEnabled = v) }
+        ),
+        SearchableFeature(
             id = "icon_ignore_sys_hide",
             titleRes = R.string.ignore_system_icon_hiding,
             keywordsRes = R.string.search_kw_icon_ignore_sys_hide,

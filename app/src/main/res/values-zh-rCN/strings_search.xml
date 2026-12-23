@@ -2,6 +2,8 @@
 <resources>
     <string name="search_kw_sb_row_scale">状态栏整体缩放 所有图标大小 整行缩放 图标放大 图标缩小 状态栏大小</string>
     <string name="search_kw_sb_row_offset_y">状态栏整体上移 下移 垂直偏移 图标位置 整行位置 高度对齐</string>
+    <string name="search_kw_sb_dual_row">双排 两排 双行 第二排 状态栏布局 四区 拖动 时间在上通知在下 日期</string>
+    <string name="search_kw_clock_segments">时间 时钟 分段 代码 字号 粗细 颜色 背景 圆角 偏移 农历 节气 时辰 倒计时 温度 功耗 分享</string>
     <string name="search_kw_clock_en">时钟 时间 状态栏时钟自定义 clock format</string>
     <string name="search_kw_clock_sec">时钟显秒 秒钟 实时刷新 seconds ss 显示秒数</string>
     <string name="search_kw_clock_zero">小时前导补零 前导0 09 hh 时钟 小时补零</string>
