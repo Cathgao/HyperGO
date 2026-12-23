@@ -30,8 +30,12 @@ import kotlin.math.abs
  * properties, so MIUI's icon animations keep working, and per-icon sizes (battery, signal, clock...)
  * stay layout-based inside the blocks: they apply on top of the row, never recomputed separately.
  *
- * Only the collapsed status bar is touched; Control Center headers and the keyguard status bar are
- * separate view trees.
+ * While Control Center opens or closes, SystemUI hides the status bar and moves a copy of its icons
+ * (`ControlCenterFakeStatusIcons`) between the status bar and the header, cross-fading it with the
+ * header's own icons. That movement ignores animation matrices, so both get the row's transform here,
+ * fading out with the expansion (`ControlCenterHeaderExpandController.controlCenterCallback`).
+ *
+ * The keyguard status bar is a separate view tree and stays as it is.
  */
 class StatusBarRowLayoutStrategy : HookStrategy {
     override val id: String = "statusbar_row_layout"
@@ -66,10 +70,106 @@ class StatusBarRowLayoutStrategy : HookStrategy {
             }
         }
 
+        installControlCenterHook(module, classLoader)?.let { handles.add(it) }
+
         config.addOnChangeListener {
             mainHandler.post { applyAll(rowConfig(config)) }
         }
         return handles
+    }
+
+    private fun installControlCenterHook(
+        module: XposedModule,
+        classLoader: ClassLoader
+    ): XposedInterface.HookHandle? {
+        val controllerCls = ReflectHelper.loadClassOrNull(
+            classLoader,
+            "com.android.systemui.controlcenter.shade.ControlCenterHeaderExpandController",
+            module
+        ) ?: return null
+        val callbackCls = ReflectHelper.findFieldOrNull(controllerCls, "controlCenterCallback")?.type ?: return null
+        val onExpansionChanged = ReflectHelper.findMethodExactOrR8(
+            callbackCls,
+            "onExpansionChanged",
+            Float::class.javaPrimitiveType!!
+        ) ?: return null
+        return ReflectHelper.hookAfter(module, "${id}_control_center", onExpansionChanged) { chain, _ ->
+            val expansion = chain.getArg(0) as? Float ?: return@hookAfter
+            val icons = headerIconsOf(chain.thisObject ?: return@hookAfter, controllerCls) ?: return@hookAfter
+            syncHeaderIcons(icons, collapsed = 1f - expansion.coerceIn(0f, 1f))
+        }
+    }
+
+    /** Views of the Control Center header; they live as long as SystemUI. */
+    private class HeaderIcons(
+        val callback: Any,
+        val controller: Any,
+        val realIconsHolder: Any,
+        val copy: View,
+        val own: View
+    )
+
+    private var headerIcons: HeaderIcons? = null
+
+    private fun headerIconsOf(callback: Any, controllerCls: Class<*>): HeaderIcons? {
+        headerIcons?.takeIf { it.callback === callback }?.let { return it }
+        val controller = callback.javaClass.declaredFields
+            .firstOrNull { it.type == controllerCls }
+            ?.apply { isAccessible = true }
+            ?.get(callback) ?: return null
+        val header = ReflectHelper.invokeMethod(
+            ReflectHelper.getFieldValue<Any>(controller, "headerController"),
+            "get"
+        ) ?: return null
+        val copyDelegate = ReflectHelper.getFieldValue<Any>(
+            ReflectHelper.getFieldValue<Any>(header, "controlCenterFakeStatusBar"),
+            "delegate"
+        )
+        return HeaderIcons(
+            callback = callback,
+            controller = controller,
+            realIconsHolder = ReflectHelper.getFieldValue<Any>(controller, "controlCenterFakeViewController")
+                ?: return null,
+            copy = ReflectHelper.getFieldValue<View>(copyDelegate, "statusBarArea") ?: return null,
+            own = ReflectHelper.getFieldValue<View>(header, "controlCenterSystemIcons") ?: return null
+        ).also { headerIcons = it }
+    }
+
+    /** @param collapsed 1 when the icons sit in the status bar, 0 when Control Center is open */
+    private fun syncHeaderIcons(icons: HeaderIcons, collapsed: Float) {
+        // On the lock screen these are the keyguard's icons, which have no row transform.
+        val real = ReflectHelper.getFieldValue<View>(icons.realIconsHolder, "realSystemIcons")
+        var block: View? = real
+        var left = 0
+        var top = 0
+        while (block != null && block.getTag(TAG_ROW_TRANSFORM) == null) {
+            left += block.left
+            top += block.top
+            block = block.parent as? View
+        }
+        val row = block?.getTag(TAG_ROW_TRANSFORM) as? RowTransform
+        if (real == null || block == null || row == null || (row.scale == 1f && row.dyPx == 0f)) {
+            for (view in listOf(icons.copy, icons.own)) {
+                if (view.getTag(TAG_ROW_APPLIED) == true) attachBlock(view, RowTransform(false, 1f, 0f))
+            }
+            return
+        }
+
+        // The copy lines up with the real icons, so it needs the pivot of the real block.
+        val rtl = block.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        val pivotDx = if (rtl) -left.toFloat() else (block.width - left - real.width).toFloat()
+        val pivotDy = block.height / 2f - (top + real.height / 2f)
+        val transform = RowTransform(
+            anchorStart = false,
+            scale = 1f + (row.scale - 1f) * collapsed,
+            dyPx = row.dyPx * collapsed,
+            pivotDx = pivotDx,
+            pivotDy = pivotDy
+        )
+        attachBlock(icons.copy, transform)
+        // The header's own icons line up without the battery, which can have another width there.
+        val batteryWidthDiff = ReflectHelper.getFieldValue<Int>(icons.controller, "batteryWidthDiff") ?: 0
+        attachBlock(icons.own, transform.copy(pivotDx = pivotDx + batteryWidthDiff))
     }
 
     private fun rowConfig(config: HookConfigStore): StatusBarConfig =
@@ -96,8 +196,8 @@ class StatusBarRowLayoutStrategy : HookStrategy {
 
         val left = findChild(sbView, "phone_status_bar_left_container")
         val right = findChild(sbView, "system_icon_area")
-        left?.let { attachBlock(it, anchorStart = true, scale, dyPx) }
-        right?.let { attachBlock(it, anchorStart = false, scale, dyPx) }
+        left?.let { attachBlock(it, RowTransform(anchorStart = true, scale, dyPx)) }
+        right?.let { attachBlock(it, RowTransform(anchorStart = false, scale, dyPx)) }
     }
 
     private fun findChild(root: ViewGroup, idName: String): View? {
@@ -105,8 +205,8 @@ class StatusBarRowLayoutStrategy : HookStrategy {
         return if (id != 0) root.findViewById(id) else null
     }
 
-    private fun attachBlock(block: View, anchorStart: Boolean, scale: Float, dyPx: Float) {
-        block.setTag(TAG_ROW_TRANSFORM, RowTransform(anchorStart, scale, dyPx))
+    private fun attachBlock(block: View, transform: RowTransform) {
+        block.setTag(TAG_ROW_TRANSFORM, transform)
         if (block.getTag(TAG_ROW_LISTENER) == null) {
             // Size or direction changes move the pivot, so recompute the matrix after every layout.
             val listener = View.OnLayoutChangeListener { v, l, t, r, b, ol, ot, or_, ob ->
@@ -137,7 +237,7 @@ class StatusBarRowLayoutStrategy : HookStrategy {
         // The block's outer edge is its start (left block) or its end (right block).
         val pivotAtLeft = t.anchorStart != rtl
         val m = Matrix().apply {
-            setScale(t.scale, t.scale, if (pivotAtLeft) 0f else w.toFloat(), h / 2f)
+            setScale(t.scale, t.scale, (if (pivotAtLeft) 0f else w.toFloat()) + t.pivotDx, h / 2f + t.pivotDy)
             postTranslate(0f, t.dyPx)
         }
         block.setAnimationMatrix(m)
@@ -146,7 +246,14 @@ class StatusBarRowLayoutStrategy : HookStrategy {
         (block.parent as? View)?.invalidate()
     }
 
-    private data class RowTransform(val anchorStart: Boolean, val scale: Float, val dyPx: Float)
+    /** [pivotDx] and [pivotDy] move the pivot away from the middle of the view's outer edge. */
+    private data class RowTransform(
+        val anchorStart: Boolean,
+        val scale: Float,
+        val dyPx: Float,
+        val pivotDx: Float = 0f,
+        val pivotDy: Float = 0f
+    )
 
     companion object {
         const val MIN_SCALE = 0.6f
