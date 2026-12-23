@@ -28,7 +28,9 @@ import java.lang.reflect.Modifier
  * - `B0.c`: `o()Z` (ads_enable), `p()Z` (app_store_recommend), `l()Z` (user_close_security_mode_flag),
  *   `a()Z` (installerCloseSafetyModel), `i()Z`, `q()Z` (secure_verify_enable), `r()Z` (installerOpenSafetyModel)
  * - `com.miui.packageInstaller.model.CloudParams`: ad/risk fields & boolean restriction getters
- * - `h2.b` (FullSafeHelper): boolean gate methods `i/j/k/l/m/n/o/p/q/r/s`
+ * - `h2.b` (FullSafeHelper): boolean gate methods `i/j/k/l/m/n/o/p/q/r/s`, and
+ *   `g(CloudParams, Virus)` -> strategy (`WHITELIST`, ..., `NO_NETWORK`); `NO_NETWORK` asks for a
+ *   confirmation (`offline_unregistered_install_popup`) before every install
  * - `com.miui.guardprovider.sdk.CoroutineVirusScanManager.checkSupported()Z`
  * - `com.miui.packageInstaller.c0`: `c(...)`, `d(List)`, `e(String, ApkInfo, Continuation)`, `f(String, ApkInfo, Context, Continuation)`
  * - `com.miui.packageInstaller.model.ApkInfo`: `getSystemApp()Z`, `getCloudParams()`, `setCloudParams(CloudParams)`
@@ -184,6 +186,34 @@ class PackageInstallerHookStrategy : HookStrategy {
                 }
             }
         }
+
+        // 3b. No cloud result, for example because of "pretend offline": install like a trusted app
+        // instead of warning about the network every time. A virus found on the phone still counts.
+        ReflectHelper.loadClassOrNull(classLoader, "h2.b")?.declaredMethods
+            ?.firstOrNull { it.parameterCount == 2 && it.returnType.isEnum }
+            ?.let { m ->
+                val trusted = m.returnType.enumConstants?.firstOrNull { (it as? Enum<*>)?.name == "WHITELIST" }
+                    ?: return@let
+                ReflectHelper.hookSafe(module, "${id}_no_network_strategy", m) { chain ->
+                    val stock = chain.proceed()
+                    val c = config.system.packageInstaller
+                    val skipWarning = c.disableRiskAndSafeMode ||
+                        (c.pretendOfflineInstall && chain.getArg(1) == null)
+                    if (config.moduleEnabled && skipWarning && (stock as? Enum<*>)?.name == "NO_NETWORK") {
+                        trusted
+                    } else {
+                        stock
+                    }
+                }?.let { handles.add(it) }
+            }
+        hideListComponentCard(
+            module,
+            classLoader,
+            "com.miui.packageInstaller.ui.listcomponets.NetworkErrorObject",
+            "${id}_hide_network_error",
+            { config.moduleEnabled && config.system.packageInstaller.pretendOfflineInstall },
+            handles
+        )
 
         // 4. Skip cloud / GuardProvider IPC virus & risk scan without coroutine stall
         ReflectHelper.loadClassOrNull(
