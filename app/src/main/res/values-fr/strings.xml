@@ -591,6 +591,8 @@
     <string name="unlock_floating_windows_media_island_summary">Balayez vers le bas sur une capsule de musique ou de vidéo pour l’ouvrir</string>
     <string name="hide_status_toasts">Masquer les bandeaux d’état</string>
     <string name="hide_status_toasts_summary">Plus de bandeau en haut de l’écran lors de la charge, du passage en silencieux ou d’autres changements d’état</string>
+    <string name="hide_screen_sharing_island">Masquer « Partage d’écran » de HyperIsland</string>
+    <string name="hide_screen_sharing_island_summary">La notification reste, pour pouvoir arrêter le partage à tout moment</string>
     <string name="status_bar_tap_gestures">Appuis sur la barre d’état</string>
     <string name="tap_empty_area">Appui sur une zone vide</string>
     <string name="double_tap_empty_area">Double appui sur une zone vide</string>

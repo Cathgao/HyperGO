@@ -35,6 +35,7 @@ import io.github.libxposed.api.XposedModule
  * - `com.miui.permcenter.privacymanager.{InterceptBaseFragment,InterceptPermissionFragment}.g0()I`
  * - `com.miui.permcenter.install.AdbInputApplyActivity` & `$a`
  * - `com.miui.appmanager.fragment.ApplicationsDetailsFragment.onCreateOptionsMenu(Menu, MenuInflater)`
+ * - `privacy_screen_share_*` notification with `miui.focus.*` extras, posted by `rf.h` / `rf.i`
  * - `zi.z.j()Z`, `com.miui.networkassistant.monitor.RiskAppNetworkMonitor`
  */
 class SecurityCenterHookStrategy : HookStrategy {
@@ -51,7 +52,8 @@ class SecurityCenterHookStrategy : HookStrategy {
                 sec.blockPayAndAntiFraudMonitor ||
                 sec.skipHighRiskCountdown ||
                 sec.blockMalwareAppNotification ||
-                sec.removeAppInfoReportButton
+                sec.removeAppInfoReportButton ||
+                sec.hideScreenShareIsland
             )
     }
 
@@ -62,6 +64,31 @@ class SecurityCenterHookStrategy : HookStrategy {
     ): List<XposedInterface.HookHandle> {
         val handles = mutableListOf<XposedInterface.HookHandle>()
         val cfg = config.system.security
+
+        // 0. Keep "Screen sharing" off HyperIsland
+        if (cfg.hideScreenShareIsland) {
+            ReflectHelper.findMethodExactOrR8(
+                NotificationManager::class.java,
+                "notify",
+                String::class.java,
+                Int::class.javaPrimitiveType!!,
+                Notification::class.java
+            )?.let { m ->
+                ReflectHelper.hookSafe(module, "${id}_screen_share_island", m) { chain ->
+                    val notification = chain.getArg(2) as? Notification
+                    val plain = if (config.moduleEnabled && config.system.security.hideScreenShareIsland) {
+                        notification?.let { plainScreenShareNotification(chain.thisObject, it) }
+                    } else {
+                        null
+                    }
+                    if (plain != null) {
+                        chain.proceed(arrayOf(chain.getArg(0), chain.getArg(1), plain))
+                    } else {
+                        chain.proceed()
+                    }
+                }?.let { handles.add(it) }
+            }
+        }
 
         // 1. Local XSOF provider insert opt-out
         if (cfg.blockXsofFraudDb) {
@@ -393,5 +420,43 @@ class SecurityCenterHookStrategy : HookStrategy {
             merged.contains("风险应用") ||
             merged.contains("危险应用") ||
             merged.contains("高危应用")
+    }
+
+    /**
+     * The screen sharing notification without the data that puts it on HyperIsland, or null for any
+     * other notification. It stays in the notification shade with its button to stop sharing.
+     */
+    private fun plainScreenShareNotification(manager: Any?, source: Notification): Notification? {
+        if (!source.extras.containsKey(FOCUS_PARAM)) return null
+        val context = ReflectHelper.getFieldValue<Context>(manager, "mContext") ?: return null
+        val title = source.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString() ?: return null
+        val isScreenShare = SCREEN_SHARE_TITLES.any { name ->
+            val resId = context.resources.getIdentifier(name, "string", "com.miui.securitycenter")
+            resId != 0 && context.getString(resId) == title
+        }
+        if (!isScreenShare) return null
+
+        val stopAction = source.extras.getBundle("miui.focus.actions")
+            ?.getParcelable("miui.focus.action_stop", Notification.Action::class.java)
+        val plain = source.clone()
+        plain.extras.keySet().filter { it.startsWith("miui.focus.") }.forEach(plain.extras::remove)
+        return Notification.Builder.recoverBuilder(context, plain)
+            .apply { if (stopAction != null) addAction(stopAction) }
+            // The channel is a high priority one: without this it would pop up as a banner instead.
+            .setGroup("hypergo_screen_share")
+            .setGroupAlertBehavior(Notification.GROUP_ALERT_SUMMARY)
+            .setOnlyAlertOnce(true)
+            .build()
+    }
+
+    private companion object {
+        const val FOCUS_PARAM = "miui.focus.param"
+
+        val SCREEN_SHARE_TITLES = listOf(
+            "privacy_screen_share_notification_title",
+            "privacy_screen_share_notification_protect_title",
+            "privacy_screen_share_v2_notification_title",
+            "privacy_screen_share_v2_notification_protect_title"
+        )
     }
 }

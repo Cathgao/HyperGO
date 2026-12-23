@@ -113,6 +113,13 @@ fun HyperIslandPage(
                     checked = statusBar.hideStrongToast,
                     onCheckedChange = { v -> onUpdateStatusBar { it.copy(hideStrongToast = v) } }
                 )
+                HyperGoDivider()
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.hide_screen_sharing_island),
+                    summary = stringResource(R.string.hide_screen_sharing_island_summary),
+                    checked = system.security.hideScreenShareIsland,
+                    onCheckedChange = { v -> onUpdateSystem.security { it.copy(hideScreenShareIsland = v) } }
+                )
             }
             Spacer(Modifier.height(6.dp))
         }

@@ -591,6 +591,8 @@
     <string name="unlock_floating_windows_media_island_summary">HyperIslandの音楽や動画のカプセルを下にスワイプすると開きます</string>
     <string name="hide_status_toasts">ステータストーストを非表示</string>
     <string name="hide_status_toasts_summary">充電やサイレントモードなどの状態が変わっても、画面上部にバーを表示しません</string>
+    <string name="hide_screen_sharing_island">HyperIslandの「画面共有中」を非表示</string>
+    <string name="hide_screen_sharing_island_summary">通知は残るため、いつでも共有を停止できます</string>
     <string name="status_bar_tap_gestures">ステータスバーのタップ操作</string>
     <string name="tap_empty_area">空白部分をタップ</string>
     <string name="double_tap_empty_area">空白部分をダブルタップ</string>

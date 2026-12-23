@@ -477,6 +477,10 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
         switch(R.string.enhance_hyperisland_switching_and_gestures, { enhanceIslandGestures }, { copy(enhanceIslandGestures = it) })
     }
 
+    system(HyperGoSubPage.HYPERISLAND, RestartScope.SECURITY_APP, { security }, { copy(security = it) }) {
+        switch(R.string.hide_screen_sharing_island, { hideScreenShareIsland }, { copy(hideScreenShareIsland = it) })
+    }
+
     system(HyperGoSubPage.GESTURE_BAR, RestartScope.LAUNCHER, { gestureNav }, { copy(gestureNav = it) }) {
         switch(R.string.hide_bottom_gesture_bar, { hideGestureBar }, { copy(hideGestureBar = it) })
         switch(R.string.hide_floating_window_gesture_bar, { hideFreeformGestureBar }, { copy(hideFreeformGestureBar = it) })

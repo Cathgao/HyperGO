@@ -173,6 +173,7 @@ object SystemPrefKeys {
     const val SEC_CLEAN_SIDEBAR_GAME_VIDEO = "sec_clean_sidebar_game_video"
     const val SEC_APPLOCK_SHUFFLE_PIN = "sec_applock_shuffle_pin"
     const val SEC_BYPASS_USB_INSTALL_A11Y = "sec_bypass_usb_install_a11y"
+    const val SEC_HIDE_SCREEN_SHARE_ISLAND = "sec_hide_screen_share_island"
 
     // === System Framework: CorePatch, Install, Display, Perf ===
     const val FW_COREPATCH_DIGEST = "fw_corepatch_digest"
@@ -581,7 +582,8 @@ data class SecurityAndAntiFraudConfig(
     val hideLowBattery20Dialog: Boolean = false,
     val cleanSidebarGameVideoToolbox: Boolean = false,
     val appLockShufflePin: Boolean = false,
-    val bypassUsbInstallAndA11yGuard: Boolean = false
+    val bypassUsbInstallAndA11yGuard: Boolean = false,
+    val hideScreenShareIsland: Boolean = false
 ) {
     fun isAntiFraudActive(): Boolean = blockXsofFraudDb || blockXsofSensorMonitor ||
         denyXsofExternalQuery || blockPayAndAntiFraudMonitor || blockGuardApkUpload ||
@@ -895,6 +897,7 @@ data class SystemModulesConfig(
         editor.putBoolean(SystemPrefKeys.SEC_CLEAN_SIDEBAR_GAME_VIDEO, security.cleanSidebarGameVideoToolbox)
         editor.putBoolean(SystemPrefKeys.SEC_APPLOCK_SHUFFLE_PIN, security.appLockShufflePin)
         editor.putBoolean(SystemPrefKeys.SEC_BYPASS_USB_INSTALL_A11Y, security.bypassUsbInstallAndA11yGuard)
+        editor.putBoolean(SystemPrefKeys.SEC_HIDE_SCREEN_SHARE_ISLAND, security.hideScreenShareIsland)
 
         // Framework
         editor.putBoolean(SystemPrefKeys.FW_COREPATCH_DIGEST, framework.corePatchDisableDigestVerify)
@@ -1162,7 +1165,8 @@ data class SystemModulesConfig(
                     hideLowBattery20Dialog = sp.getBoolean(SystemPrefKeys.SEC_HIDE_LOW_BATTERY_20_DIALOG, false),
                     cleanSidebarGameVideoToolbox = sp.getBoolean(SystemPrefKeys.SEC_CLEAN_SIDEBAR_GAME_VIDEO, false),
                     appLockShufflePin = sp.getBoolean(SystemPrefKeys.SEC_APPLOCK_SHUFFLE_PIN, false),
-                    bypassUsbInstallAndA11yGuard = sp.getBoolean(SystemPrefKeys.SEC_BYPASS_USB_INSTALL_A11Y, false)
+                    bypassUsbInstallAndA11yGuard = sp.getBoolean(SystemPrefKeys.SEC_BYPASS_USB_INSTALL_A11Y, false),
+                    hideScreenShareIsland = sp.getBoolean(SystemPrefKeys.SEC_HIDE_SCREEN_SHARE_ISLAND, false)
                 ),
                 framework = FrameworkCoreConfig(
                     corePatchDisableDigestVerify = sp.getBoolean(SystemPrefKeys.FW_COREPATCH_DIGEST, false),

@@ -591,6 +591,8 @@
     <string name="unlock_floating_windows_media_island_summary">Swipe down on a music or video capsule to open it</string>
     <string name="hide_status_toasts">Hide status toasts</string>
     <string name="hide_status_toasts_summary">No more bar at the top when charging, silent mode or other system states change</string>
+    <string name="hide_screen_sharing_island">Hide “Screen sharing” from HyperIsland</string>
+    <string name="hide_screen_sharing_island_summary">The notification stays, so you can still stop sharing</string>
     <string name="status_bar_tap_gestures">Status bar tap gestures</string>
     <string name="tap_empty_area">Tap an empty area</string>
     <string name="double_tap_empty_area">Double-tap an empty area</string>

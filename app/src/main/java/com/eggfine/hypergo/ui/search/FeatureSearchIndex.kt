@@ -950,6 +950,14 @@ object FeatureSearchIndex {
             getSystemBool = { it.island4.enhanceIslandGestures },
             setSystemBool = { c, v -> c.copy(island4 = c.island4.copy(enhanceIslandGestures = v)) }
         ),
+        SearchableFeature(
+            id = "sec_screen_share_island",
+            titleRes = R.string.hide_screen_sharing_island,
+            keywordsRes = R.string.search_kw_sec_screen_share_island,
+            targetPage = HyperGoSubPage.HYPERISLAND,
+            getSystemBool = { it.security.hideScreenShareIsland },
+            setSystemBool = { c, v -> c.copy(security = c.security.copy(hideScreenShareIsland = v)) }
+        ),
 
         // NOTIF_CONTROL_CENTER
         SearchableFeature(

@@ -591,6 +591,8 @@
     <string name="unlock_floating_windows_media_island_summary">음악이나 동영상 캡슐을 아래로 스와이프하면 열립니다</string>
     <string name="hide_status_toasts">상태 토스트 숨기기</string>
     <string name="hide_status_toasts_summary">충전, 무음 모드 등 시스템 상태가 바뀌어도 상단에 막대가 나타나지 않습니다</string>
+    <string name="hide_screen_sharing_island">HyperIsland에서 “화면 공유 중” 숨기기</string>
+    <string name="hide_screen_sharing_island_summary">알림은 그대로 남아 언제든지 공유를 중지할 수 있습니다</string>
     <string name="status_bar_tap_gestures">상태 표시줄 탭 제스처</string>
     <string name="tap_empty_area">빈 영역 탭</string>
     <string name="double_tap_empty_area">빈 영역 두 번 탭</string>

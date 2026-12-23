@@ -591,6 +591,8 @@
     <string name="unlock_floating_windows_media_island_summary">اسحب كبسولة الموسيقى أو الفيديو إلى الأسفل لفتحها</string>
     <string name="hide_status_toasts">إخفاء تنبيهات الحالة</string>
     <string name="hide_status_toasts_summary">لا يظهر شريط أعلى الشاشة عند الشحن أو تغيّر الوضع الصامت أو حالات النظام الأخرى</string>
+    <string name="hide_screen_sharing_island">إخفاء «مشاركة الشاشة» من HyperIsland</string>
+    <string name="hide_screen_sharing_island_summary">يبقى الإشعار لتتمكن من إيقاف المشاركة في أي وقت</string>
     <string name="status_bar_tap_gestures">إيماءات النقر على شريط الحالة</string>
     <string name="tap_empty_area">النقر على مساحة فارغة</string>
     <string name="double_tap_empty_area">النقر مرتين على مساحة فارغة</string>
