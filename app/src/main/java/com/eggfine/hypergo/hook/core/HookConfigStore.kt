@@ -32,15 +32,22 @@ class HookConfigStore(private val module: XposedModule) {
     private val changeListeners = CopyOnWriteArrayList<(StatusBarConfig) -> Unit>()
     private val systemChangeListeners = CopyOnWriteArrayList<(SystemModulesConfig) -> Unit>()
 
+    /**
+     * The app stores all settings at once, and this is called for every key of them. The first call
+     * already reads all new values; passing on the others would apply the same settings over a hundred
+     * times and keep the main thread of the host busy for seconds.
+     */
     private val listener = SharedPreferences.OnSharedPreferenceChangeListener { sp, _ ->
+        val oldStatusBar = statusBar
+        val oldSystem = system
         reloadFrom(sp)
         val sbSnapshot = statusBar
-        for (cb in changeListeners) {
-            runCatching { cb(sbSnapshot) }
+        if (sbSnapshot != oldStatusBar) {
+            for (cb in changeListeners) runCatching { cb(sbSnapshot) }
         }
         val sysSnapshot = system
-        for (cb in systemChangeListeners) {
-            runCatching { cb(sysSnapshot) }
+        if (sysSnapshot != oldSystem) {
+            for (cb in systemChangeListeners) runCatching { cb(sysSnapshot) }
         }
     }
 
