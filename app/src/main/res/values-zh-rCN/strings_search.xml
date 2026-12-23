@@ -66,6 +66,8 @@
     <string name="search_kw_nav_hidden_recents">隐藏多任务卡片 隐藏最近任务 隐私隐藏 隐藏指定应用最近任务卡片</string>
     <string name="search_kw_nav_hide_recents_clear">最近任务 多任务 一键清理 清理按钮 垃圾桶 桌面 home 隐藏最近任务底部一键清理按钮</string>
     <string name="search_kw_nav_zero_dex_native">零dex rust flutter native hook libhypergo_native 原生桌面清理按钮 启用零 原型</string>
+    <string name="search_kw_fw_freeform_limit">小窗 自由小窗 多小窗 多开 小窗数量 上限 限制 两个小窗</string>
+    <string name="search_kw_fw_freeform_pin">小窗 自由小窗 贴边小窗 强制前台 挂起 侧边 后台播放 暂停</string>
     <string name="search_kw_sub_unlock_apps">背屏 副屏 妙享背屏 贴背屏 应用白名单 subscreencenter 小米17pro 解除贴背屏 背屏应用白名单</string>
     <string name="search_kw_sub_live_board">背屏 副屏 实时看板 歌词 便签贴纸 网易云 qq音乐 applemusic 解锁背屏实时看板 全音乐歌词</string>
     <string name="search_kw_sub_timeout">背屏超时 背屏亮屏时间 副屏时长 常亮 秒数 自定义背屏显示超时秒数</string>
@@ -128,6 +130,8 @@
     <string name="search_kw_thm_local_import">主题壁纸 本地导入 mtz 第三方主题 从SD卡导入 恢复本地主题导入按钮</string>
     <string name="search_kw_thm_ai_wallpaper">主题壁纸 ai壁纸 动态壁纸 生成式壁纸 机型解锁</string>
     <string name="search_kw_thm_old_ver">主题壁纸 旧版主题 兼容性检测 版本过低 兼容旧版系统主题包</string>
+    <string name="search_kw_thm_loop_lock_video">锁屏 动态壁纸 视频壁纸 循环播放 重复播放 播完卡住 停住</string>
+    <string name="search_kw_thm_loop_home_video">桌面 动态壁纸 视频壁纸 循环播放 重复播放 播完卡住 停住</string>
     <string name="search_kw_con_voip_all_rec">voip 通话录音 微信录音 飞书录音 telegram录音 无痕录音 audiomonitor 解锁全应用 无痕通话录音</string>
     <string name="search_kw_tel_hide_crbt">通话 电话 incallui 视频彩铃 crbt 来电视频 运营商彩铃</string>
     <string name="search_kw_tel_float_answer">通话 电话 悬浮来电 横幅接听 不跳全屏 游戏来电 小条通话 悬浮通知接听不跳全屏</string>

@@ -66,6 +66,8 @@
     <string name="search_kw_nav_hidden_recents">masquer carte applis récentes applications cacher appli multitâche confidentialité recentes multitache confidentialite cartes d’applis</string>
     <string name="search_kw_nav_hide_recents_clear">applis récentes applications multitâche tout effacer fermer bouton corbeille lanceur accueil home recentes multitache</string>
     <string name="search_kw_nav_zero_dex_native">zéro sans dex rust flutter natif hook libhypergo_native lanceur effacer bouton native zero Activer prototype</string>
+    <string name="search_kw_fw_freeform_limit">fenêtre flottante freeform plusieurs nombre limite illimité fenetre illimite</string>
+    <string name="search_kw_fw_freeform_pin">fenêtre flottante freeform ancrée bord premier plan arrière-plan pause lecture fenetre ancree</string>
     <string name="search_kw_sub_unlock_apps">écran arrière secondaire dos épingler liste blanche autorisation subscreencenter xiaomi 17 pro ecran arriere epingler Ouvrir</string>
     <string name="search_kw_sub_live_board">écran arrière secondaire dos tableau bord paroles note autocollant netease qq music apple musique ecran arriere musicales</string>
     <string name="search_kw_sub_timeout">écran arrière délai veille durée allumé toujours actif secondes ecran arriere delai duree allume</string>
@@ -128,6 +130,8 @@
     <string name="search_kw_thm_local_import">thèmes importation locale importer mtz thème tiers carte sd themes theme Rétablir</string>
     <string name="search_kw_thm_ai_wallpaper">thèmes ia ai fond écran animé génératif appareil débloquer themes ecran anime generatif debloquer</string>
     <string name="search_kw_thm_old_ver">thèmes ancien thème compatibilité vérification version trop ancienne themes theme compatibilite verification Prendre charge</string>
+    <string name="search_kw_thm_loop_lock_video">écran verrouillage vidéo fond écran animé boucle répéter figé ecran video anime repeter fige</string>
+    <string name="search_kw_thm_loop_home_video">écran accueil vidéo fond écran animé boucle répéter figé ecran video anime repeter fige</string>
     <string name="search_kw_con_voip_all_rec">voip appel enregistrement enregistrer wechat feishu telegram audiomonitor Débloquer toutes applis</string>
     <string name="search_kw_tel_hide_crbt">appel téléphone incallui vidéo tonalité attente sonnerie crbt entrant opérateur telephone video tonalite operateur</string>
     <string name="search_kw_tel_float_answer">appel téléphone flottant bannière répondre décrocher plein écran jeu entrant capsule telephone banniere repondre decrocher ecran</string>

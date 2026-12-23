@@ -251,6 +251,7 @@
     <string name="xiaomi_smart_card">Xiaomi Smart Card</string>
     <string name="xiaomi_sim_activation_service">Service d’activation SIM Xiaomi</string>
     <string name="voice_wake_up_service">Service d’activation vocale</string>
+    <string name="wallpaper_service">Service de fond d’écran</string>
     <string name="xiaomi_taplus">Xiaomi Taplus</string>
 
     <!-- Shared components -->
@@ -816,6 +817,10 @@
     <string name="hide_bottom_gesture_bar_summary">Les gestes de balayage continuent de fonctionner</string>
     <string name="hide_floating_window_gesture_bar">Masquer la barre de gestes des fenêtres flottantes</string>
     <string name="hide_floating_window_gesture_bar_summary">Laisse plus de place au contenu de la fenêtre</string>
+    <string name="remove_floating_window_limit">Ne pas limiter le nombre de fenêtres flottantes</string>
+    <string name="remove_floating_window_limit_summary">Le système en ferme une à l’ouverture de la troisième. Plus de fenêtres utilisent plus de mémoire</string>
+    <string name="keep_docked_floating_windows_running">Garder actives les fenêtres flottantes ancrées</string>
+    <string name="keep_docked_floating_windows_running_summary">Elles ne se mettent plus en pause au bord de l’écran. Consomme plus de batterie</string>
     <string name="custom_navigation_bar_height">Personnaliser la hauteur de la zone de gestes</string>
     <string name="custom_gesture_bar_size_and_opacity">Personnaliser taille et opacité de la barre de gestes</string>
     <string name="gesture_bar_width">Largeur de la barre de gestes</string>
@@ -914,6 +919,11 @@
     <string name="unlock_ai_wallpaper_creation_summary">Ne se limite plus à certains modèles</string>
     <string name="support_legacy_theme_packages">Autoriser les anciens thèmes</string>
     <string name="support_legacy_theme_packages_summary">Ne vérifie plus la version du système prévue pour un thème. Certains écrans peuvent mal s’afficher</string>
+    <string name="section_video_wallpaper">Fonds d’écran vidéo</string>
+    <string name="loop_lock_screen_video_wallpaper">Lire en boucle la vidéo de l’écran de verrouillage</string>
+    <string name="loop_lock_screen_video_wallpaper_summary">Reprend au début au lieu de s’arrêter à la dernière image</string>
+    <string name="loop_home_screen_video_wallpaper">Lire en boucle la vidéo de l’écran d’accueil</string>
+    <string name="loop_home_screen_video_wallpaper_summary">Reprend au début au lieu de s’arrêter à la dernière image. Consomme plus de batterie</string>
     <string name="ai_voip_call_recording_all_apps">Enregistrement des appels Internet</string>
     <string name="unlock_voip_call_recording_all_apps">Autoriser l’enregistrement des appels Internet</string>
     <string name="unlock_voip_call_recording_all_apps_summary">Dans toutes les applis, dont WeChat, Feishu et Telegram. Obtenez d’abord le consentement de votre interlocuteur</string>
@@ -1344,6 +1354,7 @@
     <string name="page_hyperisland">HyperIsland</string>
     <string name="page_home_gestures">Écran d’accueil et gestes</string>
     <string name="page_recents">Applis récentes et App Vault</string>
+    <string name="page_floating_windows">Fenêtres flottantes</string>
     <string name="page_ai_devices">IA et appareils connectés</string>
     <string name="page_apps">Applis et installation</string>
     <string name="page_privacy">Confidentialité et sécurité</string>
@@ -1366,7 +1377,7 @@
     <string name="app_vault">App Vault</string>
     <string name="category_status_bar_summary">Disposition, horloge, signal, Wi-Fi, batterie, débit</string>
     <string name="category_hyperisland_summary">Affichage permanent, notifications d’applis, fenêtres flottantes</string>
-    <string name="category_home_gestures_summary">Barre de gestes, geste Retour, applis récentes, App Vault</string>
+    <string name="category_home_gestures_summary">Barre de gestes, geste Retour, applis récentes, App Vault, fenêtres flottantes</string>
     <string name="category_notifications_summary">Notifications, bulles, défilement, tuiles</string>
     <string name="category_ai_devices_summary">XiaoAi, casques Bluetooth, autres appareils, voiture, écran arrière</string>
     <string name="category_apps_summary">Restrictions d’installation, pubs, boutique, mises à jour</string>

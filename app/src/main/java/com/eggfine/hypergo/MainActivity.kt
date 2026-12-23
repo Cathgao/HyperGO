@@ -114,6 +114,7 @@ import com.eggfine.hypergo.ui.screens.modules.CallsAndMessagesPage
 import com.eggfine.hypergo.ui.screens.modules.CarWithPage
 import com.eggfine.hypergo.ui.screens.modules.DisplayAndSoundPage
 import com.eggfine.hypergo.ui.screens.modules.FilesAndBackupPage
+import com.eggfine.hypergo.ui.screens.modules.FloatingWindowsPage
 import com.eggfine.hypergo.ui.screens.modules.GestureBarPage
 import com.eggfine.hypergo.ui.screens.modules.HyperAiPage
 import com.eggfine.hypergo.ui.screens.modules.HyperConnectPage
@@ -897,6 +898,13 @@ private fun SubPageBody(
         )
 
         HyperGoSubPage.RECENTS -> RecentsAndAppVaultPage(
+            config = state.system,
+            contentPadding = innerPadding,
+            modifier = contentModifier,
+            onUpdate = viewModel::updateSystem
+        )
+
+        HyperGoSubPage.FLOATING_WINDOWS -> FloatingWindowsPage(
             config = state.system,
             contentPadding = innerPadding,
             modifier = contentModifier,

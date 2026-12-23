@@ -58,6 +58,8 @@ object SystemPrefKeys {
     const val THM_UNLOCK_FREE_GUEST_LIMIT = "thm_unlock_free_guest_limit"
     const val THM_RESTORE_LOCAL_IMPORT = "thm_restore_local_import"
     const val THM_UNLOCK_AI_WALLPAPER = "thm_unlock_ai_wallpaper"
+    const val THM_LOOP_LOCK_VIDEO = "thm_loop_lock_video"
+    const val THM_LOOP_HOME_VIDEO = "thm_loop_home_video"
     const val THM_BYPASS_OLD_VERSION_CHECK = "thm_bypass_old_version_check"
 
     // === InCallUI & Telecom (com.android.incallui & com.android.server.telecom) ===
@@ -203,6 +205,8 @@ object SystemPrefKeys {
     const val FW_ADB_WIFI_AUTO_START_ON_BOOT = "fw_adb_wifi_auto_start_on_boot"
     const val FW_ADB_FIXED_TCP_PORT_ENABLED = "fw_adb_fixed_tcp_port_enabled"
     const val FW_ADB_FIXED_TCP_PORT = "fw_adb_fixed_tcp_port"
+    const val FW_UNLOCK_FREEFORM_LIMIT = "fw_unlock_freeform_limit"
+    const val FW_KEEP_PINNED_FREEFORM_ACTIVE = "fw_keep_pinned_freeform_active"
 
     // === Gesture, Navigation & Recents (com.android.systemui + system + com.miui.home) ===
     const val NAV_HIDE_GESTURE_BAR = "nav_hide_gesture_bar"
@@ -281,6 +285,7 @@ object SystemModuleCatalog {
         "com.android.server.telecom" to R.string.telecom_phone_service,
         "com.android.browser" to R.string.xiaomi_browser,
         "com.android.thememanager" to R.string.themes,
+        "com.miui.miwallpaper" to R.string.wallpaper_service,
         "com.android.settings" to R.string.settings_entry_injection_and_permissions,
         "com.android.externalstorage" to R.string.external_storage_android_data_access,
         "com.android.fileexplorer" to R.string.app_file_manager,
@@ -402,10 +407,15 @@ data class ThemeManagerConfig(
     val unlockFreeAndGuestLimit: Boolean = false,
     val restoreLocalThemeImport: Boolean = false,
     val unlockAiWallpaperEntry: Boolean = false,
-    val bypassOldThemeVersionCheck: Boolean = false
+    val bypassOldThemeVersionCheck: Boolean = false,
+    val loopLockVideoWallpaper: Boolean = false,
+    val loopHomeVideoWallpaper: Boolean = false
 ) {
     fun isAnyActive(): Boolean = skipSplashAndAds || unlockFreeAndGuestLimit ||
         restoreLocalThemeImport || unlockAiWallpaperEntry || bypassOldThemeVersionCheck
+
+    /** Runs in the wallpaper service, not in Themes. */
+    fun isVideoLoopActive(): Boolean = loopLockVideoWallpaper || loopHomeVideoWallpaper
 }
 
 data class SubScreenConfig(
@@ -617,8 +627,12 @@ data class FrameworkCoreConfig(
     val adbWifiKeepAlive: Boolean = false,
     val adbWifiAutoStartOnBoot: Boolean = false,
     val adbFixedTcpPortEnabled: Boolean = false,
-    val adbFixedTcpPort: Int = 5555
+    val adbFixedTcpPort: Int = 5555,
+    val unlockFreeformLimit: Boolean = false,
+    val keepPinnedFreeformActive: Boolean = false
 ) {
+    fun isFreeformActive(): Boolean = unlockFreeformLimit || keepPinnedFreeformActive
+
     fun isCorePatchOrInstallActive(): Boolean = corePatchDisableDigestVerify ||
         corePatchAllowDowngrade || corePatchAllowMismatchedSign || corePatchBypassPermissionSign ||
         corePatchBypassMinSdk || useNativePackageInstaller || allowUninstallProtectedApps ||
@@ -771,6 +785,8 @@ data class SystemModulesConfig(
         editor.putBoolean(SystemPrefKeys.THM_UNLOCK_FREE_GUEST_LIMIT, themeManager.unlockFreeAndGuestLimit)
         editor.putBoolean(SystemPrefKeys.THM_RESTORE_LOCAL_IMPORT, themeManager.restoreLocalThemeImport)
         editor.putBoolean(SystemPrefKeys.THM_UNLOCK_AI_WALLPAPER, themeManager.unlockAiWallpaperEntry)
+        editor.putBoolean(SystemPrefKeys.THM_LOOP_LOCK_VIDEO, themeManager.loopLockVideoWallpaper)
+        editor.putBoolean(SystemPrefKeys.THM_LOOP_HOME_VIDEO, themeManager.loopHomeVideoWallpaper)
         editor.putBoolean(SystemPrefKeys.THM_BYPASS_OLD_VERSION_CHECK, themeManager.bypassOldThemeVersionCheck)
 
         // SubScreen Rear Display & PersonalAssistant
@@ -911,6 +927,8 @@ data class SystemModulesConfig(
         editor.putBoolean(SystemPrefKeys.FW_ADB_WIFI_AUTO_START_ON_BOOT, framework.adbWifiAutoStartOnBoot)
         editor.putBoolean(SystemPrefKeys.FW_ADB_FIXED_TCP_PORT_ENABLED, framework.adbFixedTcpPortEnabled)
         editor.putInt(SystemPrefKeys.FW_ADB_FIXED_TCP_PORT, framework.adbFixedTcpPort.coerceIn(1024, 65535))
+        editor.putBoolean(SystemPrefKeys.FW_UNLOCK_FREEFORM_LIMIT, framework.unlockFreeformLimit)
+        editor.putBoolean(SystemPrefKeys.FW_KEEP_PINNED_FREEFORM_ACTIVE, framework.keepPinnedFreeformActive)
 
         // Gesture & Navigation
         editor.putBoolean(SystemPrefKeys.NAV_HIDE_GESTURE_BAR, gestureNav.hideGestureBar)
@@ -1023,6 +1041,8 @@ data class SystemModulesConfig(
                     unlockFreeAndGuestLimit = sp.getBoolean(SystemPrefKeys.THM_UNLOCK_FREE_GUEST_LIMIT, false),
                     restoreLocalThemeImport = sp.getBoolean(SystemPrefKeys.THM_RESTORE_LOCAL_IMPORT, false),
                     unlockAiWallpaperEntry = sp.getBoolean(SystemPrefKeys.THM_UNLOCK_AI_WALLPAPER, false),
+                    loopLockVideoWallpaper = sp.getBoolean(SystemPrefKeys.THM_LOOP_LOCK_VIDEO, false),
+                    loopHomeVideoWallpaper = sp.getBoolean(SystemPrefKeys.THM_LOOP_HOME_VIDEO, false),
                     bypassOldThemeVersionCheck = sp.getBoolean(SystemPrefKeys.THM_BYPASS_OLD_VERSION_CHECK, false)
                 ),
                 subScreen = SubScreenConfig(
@@ -1178,7 +1198,9 @@ data class SystemModulesConfig(
                     adbWifiKeepAlive = sp.getBoolean(SystemPrefKeys.FW_ADB_WIFI_KEEP_ALIVE, false),
                     adbWifiAutoStartOnBoot = sp.getBoolean(SystemPrefKeys.FW_ADB_WIFI_AUTO_START_ON_BOOT, false),
                     adbFixedTcpPortEnabled = sp.getBoolean(SystemPrefKeys.FW_ADB_FIXED_TCP_PORT_ENABLED, false),
-                    adbFixedTcpPort = sp.getInt(SystemPrefKeys.FW_ADB_FIXED_TCP_PORT, 5555).coerceIn(1024, 65535)
+                    adbFixedTcpPort = sp.getInt(SystemPrefKeys.FW_ADB_FIXED_TCP_PORT, 5555).coerceIn(1024, 65535),
+                    unlockFreeformLimit = sp.getBoolean(SystemPrefKeys.FW_UNLOCK_FREEFORM_LIMIT, false),
+                    keepPinnedFreeformActive = sp.getBoolean(SystemPrefKeys.FW_KEEP_PINNED_FREEFORM_ACTIVE, false)
                 ),
                 gestureNav = GestureNavConfig(
                     hideGestureBar = sp.getBoolean(SystemPrefKeys.NAV_HIDE_GESTURE_BAR, false),

@@ -66,6 +66,8 @@
     <string name="search_kw_nav_hidden_recents">letzte apps recents karte ausblenden app verstecken multitasking datenschutz</string>
     <string name="search_kw_nav_hide_recents_clear">letzte apps recents multitasking alle schließen löschen schaltfläche button papierkorb launcher home</string>
     <string name="search_kw_nav_zero_dex_native">zero dex rust flutter native hook libhypergo_native nativer launcher alle schließen schaltfläche Nativen Hook-Prototyp für Zero-DEX-Launcher aktivieren</string>
+    <string name="search_kw_fw_freeform_limit">schwebendes fenster freeform mehrere anzahl limit begrenzung unbegrenzt</string>
+    <string name="search_kw_fw_freeform_pin">schwebendes fenster freeform angedockt rand vordergrund hintergrund pause weiter abspielen</string>
     <string name="search_kw_sub_unlock_apps">rückdisplay rückseite display zweites display anheften zulassungsliste whitelist subscreencenter xiaomi 17 pro für freigeben</string>
     <string name="search_kw_sub_live_board">rückdisplay rückseite display dashboard songtext songtexte liedtext lyrics notizzettel netease qq music apple music musik Live-Dashboard</string>
     <string name="search_kw_sub_timeout">rückdisplay timeout zeit display-an-zeit dauer immer an sekunden</string>
@@ -128,6 +130,8 @@
     <string name="search_kw_thm_local_import">designs design themes lokal import importieren mtz drittanbieter theme sd-karte wiederherstellen</string>
     <string name="search_kw_thm_ai_wallpaper">designs themes ki ai hintergrundbild wallpaper live hintergrund generativ gerät freischalten</string>
     <string name="search_kw_thm_old_ver">designs themes altes design kompatibilität prüfung version zu niedrig Designpakete unterstützen</string>
+    <string name="search_kw_thm_loop_lock_video">sperrbildschirm video hintergrundbild wallpaper live schleife loop wiederholen bleibt stehen</string>
+    <string name="search_kw_thm_loop_home_video">startbildschirm video hintergrundbild wallpaper live schleife loop wiederholen bleibt stehen</string>
     <string name="search_kw_con_voip_all_rec">voip anrufaufzeichnung aufzeichnung anruf aufnehmen aufnahme mitschnitt wechat feishu telegram audiomonitor VoIP-Anrufaufzeichnung für freischalten</string>
     <string name="search_kw_tel_hide_crbt">anruf telefon incallui video freizeichenton crbt eingehend anbieter</string>
     <string name="search_kw_tel_float_answer">anruf telefon schwebend banner annehmen vollbild spiel eingehender anruf kapsel</string>

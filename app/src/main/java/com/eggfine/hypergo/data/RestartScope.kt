@@ -13,7 +13,7 @@ enum class RestartScope(
     @StringRes val labelRes: Int,
     /** Force-stopped with `am force-stop`; Android starts them again when they are needed. */
     val packages: List<String> = emptyList(),
-    /** Persistent processes that `am force-stop` leaves running; they are killed by pid. */
+    /** Processes that `am force-stop` leaves running or would damage; they are killed by pid. */
     val persistentPackages: List<String> = emptyList()
 ) {
     SYSTEM_UI(
@@ -81,6 +81,11 @@ enum class RestartScope(
     THEMES(
         labelRes = R.string.themes,
         packages = listOf("com.android.thememanager")
+    ),
+    /** Killed instead of force-stopped: Android may reset the wallpaper when its app is force-stopped. */
+    WALLPAPER(
+        labelRes = R.string.wallpaper_service,
+        persistentPackages = listOf("com.miui.miwallpaper")
     ),
     CALLS(
         labelRes = R.string.scope_calls_recording,

@@ -66,6 +66,8 @@
     <string name="search_kw_nav_hidden_recents">最近のタスク 履歴 マルチタスク カード 非表示 隠す アプリ プライバシー</string>
     <string name="search_kw_nav_hide_recents_clear">最近のタスク 履歴 マルチタスク 全消去 すべて消去 クリア ボタン ゴミ箱 ランチャー ホーム home</string>
     <string name="search_kw_nav_zero_dex_native">ゼロdex zero dex rust flutter ネイティブ フック native hook libhypergo_native ランチャー 全消去 ボタン ゼロDEXランチャー ネイティブフック 試作版 有効化</string>
+    <string name="search_kw_fw_freeform_limit">フローティングウィンドウ フリーフォーム 小窓 複数 数 上限 制限 解除</string>
+    <string name="search_kw_fw_freeform_pin">フローティングウィンドウ フリーフォーム 小窓 画面端 最小化 フォアグラウンド 一時停止 再生</string>
     <string name="search_kw_sub_unlock_apps">背面ディスプレイ リアディスプレイ サブディスプレイ 背面 固定 許可リスト ホワイトリスト subscreencenter xiaomi 17 pro アプリ制限 解除</string>
     <string name="search_kw_sub_live_board">背面ディスプレイ リアディスプレイ 背面 ダッシュボード 歌詞 付箋 音楽 netease qq music apple music ライブダッシュボード 有効化</string>
     <string name="search_kw_sub_timeout">背面ディスプレイ リアディスプレイ 背面 消灯 タイムアウト 点灯時間 常時点灯 秒 変更</string>
@@ -128,6 +130,8 @@
     <string name="search_kw_thm_local_import">テーマ ローカル インポート 読み込み mtz サードパーティ sdカード 復元</string>
     <string name="search_kw_thm_ai_wallpaper">テーマ ai 壁紙 ライブ壁紙 生成 機種 制限解除 有効化</string>
     <string name="search_kw_thm_old_ver">テーマ 旧バージョン 古い 互換性 チェック バージョンが低い テーマパッケージに対応</string>
+    <string name="search_kw_thm_loop_lock_video">ロック画面 動画 壁紙 ライブ壁紙 ループ 繰り返し 止まる</string>
+    <string name="search_kw_thm_loop_home_video">ホーム画面 動画 壁紙 ライブ壁紙 ループ 繰り返し 止まる</string>
     <string name="search_kw_con_voip_all_rec">voip 通話録音 wechat feishu telegram line 録音 audiomonitor 全アプリでVoIP通話録音 有効化</string>
     <string name="search_kw_tel_hide_crbt">通話 電話 incallui ビデオ 動画 呼び出し音 crbt 着信 キャリア</string>
     <string name="search_kw_tel_float_answer">通話 電話 フローティング バナー 応答 出る 全画面 ゲーム 着信 カプセル</string>

@@ -66,6 +66,8 @@
     <string name="search_kw_nav_hidden_recents">إخفاء بطاقة التطبيقات الأخيرة تطبيق تعدد المهام الخصوصية recents اخفاء الاخيرة الايماءات</string>
     <string name="search_kw_nav_hide_recents_clear">التطبيقات الأخيرة تعدد المهام محو الكل مسح زر سلة الشاشة الرئيسية المشغل launcher home recents الاخيرة اخفاء الايماءات</string>
     <string name="search_kw_nav_zero_dex_native">zero dex rust flutter native hook libhypergo_native المشغل launcher زر محو مسح للمشغل الايماءات الاخيرة تفعيل نموذج بدون</string>
+    <string name="search_kw_fw_freeform_limit">نافذة عائمة نوافذ freeform متعددة عدد حد بلا حدود</string>
+    <string name="search_kw_fw_freeform_pin">نافذة عائمة نوافذ freeform حافة مثبتة خلفية ايقاف مؤقت تشغيل</string>
     <string name="search_kw_sub_unlock_apps">الشاشة الخلفية الثانوية الثانية تثبيت قائمة السماح البيضاء subscreencenter xiaomi 17 pro اتاحة 17pro لكل</string>
     <string name="search_kw_sub_live_board">الشاشة الخلفية لوحة مباشرة كلمات الأغاني ملاحظات لاصقة netease qq music apple music موسيقى الاغاني اتاحة applemusic اللوحة المباشرة وكلمات لكل</string>
     <string name="search_kw_sub_timeout">الشاشة الخلفية مهلة مدة التشغيل دائما الثواني مخصصة للشاشة بالثواني</string>
@@ -128,6 +130,8 @@
     <string name="search_kw_thm_local_import">السمات الثيمات استيراد محلي mtz سمة خارجية بطاقة sd استعادة</string>
     <string name="search_kw_thm_ai_wallpaper">السمات الثيمات ai الذكاء الاصطناعي خلفية متحركة توليد إتاحة اتاحة انشاء</string>
     <string name="search_kw_thm_old_ver">السمات الثيمات قديمة توافق فحص الإصدار منخفض الاصدار دعم حزم</string>
+    <string name="search_kw_thm_loop_lock_video">شاشة القفل فيديو خلفية متحركة تكرار حلقة توقف</string>
+    <string name="search_kw_thm_loop_home_video">الشاشة الرئيسية فيديو خلفية متحركة تكرار حلقة توقف</string>
     <string name="search_kw_con_voip_all_rec">voip تسجيل المكالمات wechat feishu telegram تسجيل audiomonitor اتاحة لكل</string>
     <string name="search_kw_tel_hide_crbt">مكالمة الهاتف incallui نغمة انتظار فيديو crbt واردة شركة الاتصالات اخفاء</string>
     <string name="search_kw_tel_float_answer">مكالمة الهاتف إشعار عائم الرد ملء الشاشة لعبة واردة كبسولة اشعار الاشعار</string>

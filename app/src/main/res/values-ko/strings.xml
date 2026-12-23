@@ -251,6 +251,7 @@
     <string name="xiaomi_smart_card">Xiaomi 스마트 카드</string>
     <string name="xiaomi_sim_activation_service">Xiaomi SIM 활성화 서비스</string>
     <string name="voice_wake_up_service">음성 호출 서비스</string>
+    <string name="wallpaper_service">배경화면 서비스</string>
     <string name="xiaomi_taplus">Xiaomi Taplus</string>
 
     <!-- Shared components -->
@@ -816,6 +817,10 @@
     <string name="hide_bottom_gesture_bar_summary">스와이프 제스처는 계속 작동합니다</string>
     <string name="hide_floating_window_gesture_bar">플로팅 창 제스처 바 숨기기</string>
     <string name="hide_floating_window_gesture_bar_summary">창 안의 콘텐츠를 더 많이 볼 수 있습니다</string>
+    <string name="remove_floating_window_limit">플로팅 창 개수 제한 해제</string>
+    <string name="remove_floating_window_limit_summary">시스템은 세 번째 창을 열면 하나를 닫습니다. 많이 열수록 메모리를 더 사용합니다</string>
+    <string name="keep_docked_floating_windows_running">가장자리에 붙인 플로팅 창 계속 실행</string>
+    <string name="keep_docked_floating_windows_running_summary">화면 가장자리에 붙여도 일시중지되지 않습니다. 배터리를 더 사용합니다</string>
     <string name="custom_navigation_bar_height">사용자 지정 제스처 바 영역 높이</string>
     <string name="custom_gesture_bar_size_and_opacity">사용자 지정 제스처 바 크기 및 불투명도</string>
     <string name="gesture_bar_width">제스처 바 너비</string>
@@ -914,6 +919,11 @@
     <string name="unlock_ai_wallpaper_creation_summary">더 이상 일부 모델로 제한되지 않습니다</string>
     <string name="support_legacy_theme_packages">오래된 테마 허용</string>
     <string name="support_legacy_theme_packages_summary">테마가 어떤 시스템 버전용인지 더 이상 확인하지 않습니다. 일부 화면이 올바르게 표시되지 않을 수 있습니다</string>
+    <string name="section_video_wallpaper">동영상 배경화면</string>
+    <string name="loop_lock_screen_video_wallpaper">잠금 화면 동영상 배경화면 반복 재생</string>
+    <string name="loop_lock_screen_video_wallpaper_summary">마지막 프레임에서 멈추지 않고 처음부터 다시 재생합니다</string>
+    <string name="loop_home_screen_video_wallpaper">홈 화면 동영상 배경화면 반복 재생</string>
+    <string name="loop_home_screen_video_wallpaper_summary">마지막 프레임에서 멈추지 않고 처음부터 다시 재생합니다. 배터리를 더 사용합니다</string>
     <string name="ai_voip_call_recording_all_apps">인터넷 통화 녹음</string>
     <string name="unlock_voip_call_recording_all_apps">모든 앱의 인터넷 통화 녹음 허용</string>
     <string name="unlock_voip_call_recording_all_apps_summary">WeChat, Feishu, Telegram 등이 포함됩니다. 녹음하기 전에 상대방의 동의를 받으세요</string>
@@ -1344,6 +1354,7 @@
     <string name="page_hyperisland">HyperIsland</string>
     <string name="page_home_gestures">홈 화면 및 제스처</string>
     <string name="page_recents">최근 앱 및 앱 볼트</string>
+    <string name="page_floating_windows">플로팅 창</string>
     <string name="page_ai_devices">AI 및 기기 연결</string>
     <string name="page_apps">앱 및 설치</string>
     <string name="page_privacy">개인정보 보호 및 보안</string>
@@ -1366,7 +1377,7 @@
     <string name="app_vault">앱 볼트</string>
     <string name="category_status_bar_summary">레이아웃, 시계, 신호, Wi-Fi, 배터리, 네트워크 속도</string>
     <string name="category_hyperisland_summary">상시 표시, 앱 알림, 플로팅 창</string>
-    <string name="category_home_gestures_summary">제스처 바, 뒤로 가기 제스처, 최근 앱, 앱 볼트</string>
+    <string name="category_home_gestures_summary">제스처 바, 뒤로 가기 제스처, 최근 앱, 앱 볼트, 플로팅 창</string>
     <string name="category_notifications_summary">알림, 버블, 흐르는 알림, 제어 센터 타일</string>
     <string name="category_ai_devices_summary">XiaoAi, 블루투스 헤드셋, 다른 기기, 차량, 후면 디스플레이</string>
     <string name="category_apps_summary">설치 제한, 광고, 앱 스토어, 시스템 업데이트</string>

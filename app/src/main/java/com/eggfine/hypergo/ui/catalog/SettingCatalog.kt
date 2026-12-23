@@ -529,6 +529,11 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
         switch(R.string.remove_app_vault_widget_limit, { paUnlockUnlimitedWidgets }, { copy(paUnlockUnlimitedWidgets = it) })
     }
 
+    system(HyperGoSubPage.FLOATING_WINDOWS, RestartScope.PHONE, { framework }, { copy(framework = it) }) {
+        switch(R.string.remove_floating_window_limit, { unlockFreeformLimit }, { copy(unlockFreeformLimit = it) })
+        switch(R.string.keep_docked_floating_windows_running, { keepPinnedFreeformActive }, { copy(keepPinnedFreeformActive = it) })
+    }
+
     system(HyperGoSubPage.NOTIF_CONTROL_CENTER, RestartScope.SYSTEM_UI, { notifCc }, { copy(notifCc = it) }) {
         switch(R.string.expand_notifications_automatically, { autoExpandNotifications }, { copy(autoExpandNotifications = it) })
         switch(R.string.dont_fold_unimportant_and_older_notifications, { disableHistoryNotifFold }, { copy(disableHistoryNotifFold = it) })
@@ -722,6 +727,11 @@ private fun MutableList<SettingEntry>.appEntries() {
         switch(R.string.restore_local_theme_import_button, { restoreLocalThemeImport }, { copy(restoreLocalThemeImport = it) })
         switch(R.string.unlock_ai_wallpaper_creation, { unlockAiWallpaperEntry }, { copy(unlockAiWallpaperEntry = it) })
         switch(R.string.support_legacy_theme_packages, { bypassOldThemeVersionCheck }, { copy(bypassOldThemeVersionCheck = it) })
+    }
+
+    system(HyperGoSubPage.THEMES, RestartScope.WALLPAPER, { themeManager }, { copy(themeManager = it) }) {
+        switch(R.string.loop_lock_screen_video_wallpaper, { loopLockVideoWallpaper }, { copy(loopLockVideoWallpaper = it) })
+        switch(R.string.loop_home_screen_video_wallpaper, { loopHomeVideoWallpaper }, { copy(loopHomeVideoWallpaper = it) })
     }
 }
 

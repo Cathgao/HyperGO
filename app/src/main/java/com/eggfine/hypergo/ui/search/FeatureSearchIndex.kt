@@ -1215,6 +1215,24 @@ object FeatureSearchIndex {
             setSystemBool = { c, v -> c.copy(subScreen = c.subScreen.copy(paUnlockUnlimitedWidgets = v)) }
         ),
 
+        // FLOATING_WINDOWS
+        SearchableFeature(
+            id = "fw_freeform_limit",
+            titleRes = R.string.remove_floating_window_limit,
+            keywordsRes = R.string.search_kw_fw_freeform_limit,
+            targetPage = HyperGoSubPage.FLOATING_WINDOWS,
+            getSystemBool = { it.framework.unlockFreeformLimit },
+            setSystemBool = { c, v -> c.copy(framework = c.framework.copy(unlockFreeformLimit = v)) }
+        ),
+        SearchableFeature(
+            id = "fw_freeform_pin",
+            titleRes = R.string.keep_docked_floating_windows_running,
+            keywordsRes = R.string.search_kw_fw_freeform_pin,
+            targetPage = HyperGoSubPage.FLOATING_WINDOWS,
+            getSystemBool = { it.framework.keepPinnedFreeformActive },
+            setSystemBool = { c, v -> c.copy(framework = c.framework.copy(keepPinnedFreeformActive = v)) }
+        ),
+
         // HYPER_AI
         SearchableFeature(
             id = "hai_recognize_bl",
@@ -1860,6 +1878,22 @@ object FeatureSearchIndex {
             targetPage = HyperGoSubPage.THEMES,
             getSystemBool = { it.themeManager.bypassOldThemeVersionCheck },
             setSystemBool = { c, v -> c.copy(themeManager = c.themeManager.copy(bypassOldThemeVersionCheck = v)) }
+        ),
+        SearchableFeature(
+            id = "thm_loop_lock_video",
+            titleRes = R.string.loop_lock_screen_video_wallpaper,
+            keywordsRes = R.string.search_kw_thm_loop_lock_video,
+            targetPage = HyperGoSubPage.THEMES,
+            getSystemBool = { it.themeManager.loopLockVideoWallpaper },
+            setSystemBool = { c, v -> c.copy(themeManager = c.themeManager.copy(loopLockVideoWallpaper = v)) }
+        ),
+        SearchableFeature(
+            id = "thm_loop_home_video",
+            titleRes = R.string.loop_home_screen_video_wallpaper,
+            keywordsRes = R.string.search_kw_thm_loop_home_video,
+            targetPage = HyperGoSubPage.THEMES,
+            getSystemBool = { it.themeManager.loopHomeVideoWallpaper },
+            setSystemBool = { c, v -> c.copy(themeManager = c.themeManager.copy(loopHomeVideoWallpaper = v)) }
         ),
 
         // ANTI_FRAUD

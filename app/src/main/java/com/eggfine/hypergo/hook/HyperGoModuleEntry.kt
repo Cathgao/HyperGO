@@ -29,6 +29,7 @@ import com.eggfine.hypergo.hook.rules.ecosystem.TsmClientHookStrategy
 import com.eggfine.hypergo.hook.rules.ecosystem.VoiceTriggerHookStrategy
 import com.eggfine.hypergo.hook.rules.framework.CorePatchAndInstallStrategy
 import com.eggfine.hypergo.hook.rules.framework.DisplaySecurityAndPerfStrategy
+import com.eggfine.hypergo.hook.rules.framework.FreeformWindowStrategy
 import com.eggfine.hypergo.hook.rules.framework.PowerKeeperHookStrategy
 import com.eggfine.hypergo.hook.rules.framework.SettingsWirelessAdbHookStrategy
 import com.eggfine.hypergo.hook.rules.framework.WirelessAdbKeepAliveStrategy
@@ -82,6 +83,7 @@ import com.eggfine.hypergo.hook.rules.systemui.statusbar.WifiIconHookStrategy
 import com.eggfine.hypergo.hook.rules.telecom.InCallUiHookStrategy
 import com.eggfine.hypergo.hook.rules.telecom.TelecomHookStrategy
 import com.eggfine.hypergo.hook.rules.theme.ThemeManagerHookStrategy
+import com.eggfine.hypergo.hook.rules.theme.VideoWallpaperLoopStrategy
 import com.eggfine.hypergo.hook.rules.updater.UpdaterHookStrategy
 import io.github.libxposed.api.XposedModule
 import io.github.libxposed.api.XposedModuleInterface
@@ -150,6 +152,7 @@ class HyperGoModuleEntry : XposedModule() {
             DownloadUiHookStrategy(),
             BrowserHookStrategy(),
             ThemeManagerHookStrategy(),
+            VideoWallpaperLoopStrategy(),
             // Telecom, InCallUI, Messaging, Contacts, Modem & NFC/SIM
             InCallUiHookStrategy(),
             TelecomHookStrategy(),
@@ -170,6 +173,7 @@ class HyperGoModuleEntry : XposedModule() {
             // System Framework, Wireless ADB Keep-Alive, PowerKeeper & IME Full-Screen Bar
             CorePatchAndInstallStrategy(),
             DisplaySecurityAndPerfStrategy(),
+            FreeformWindowStrategy(),
             WirelessAdbKeepAliveStrategy(),
             PowerKeeperHookStrategy(),
             SystemImeOptimizationStrategy(),

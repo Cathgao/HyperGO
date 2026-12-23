@@ -590,6 +590,26 @@ fun ThemesPage(
                     onCheckedChange = { v -> onUpdate.themeManager { it.copy(bypassOldThemeVersionCheck = v) } }
                 )
             }
+            Spacer(Modifier.height(6.dp))
+        }
+
+        item {
+            HyperGoSectionTitle(stringResource(R.string.section_video_wallpaper))
+            HyperGoCard {
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.loop_lock_screen_video_wallpaper),
+                    summary = stringResource(R.string.loop_lock_screen_video_wallpaper_summary),
+                    checked = config.themeManager.loopLockVideoWallpaper,
+                    onCheckedChange = { v -> onUpdate.themeManager { it.copy(loopLockVideoWallpaper = v) } }
+                )
+                HyperGoDivider()
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.loop_home_screen_video_wallpaper),
+                    summary = stringResource(R.string.loop_home_screen_video_wallpaper_summary),
+                    checked = config.themeManager.loopHomeVideoWallpaper,
+                    onCheckedChange = { v -> onUpdate.themeManager { it.copy(loopHomeVideoWallpaper = v) } }
+                )
+            }
         }
     }
 }

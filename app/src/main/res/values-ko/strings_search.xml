@@ -66,6 +66,8 @@
     <string name="search_kw_nav_hidden_recents">최근 앱 카드 숨기기 멀티태스킹 앱 숨김 개인정보 보호 recents 앱의</string>
     <string name="search_kw_nav_hide_recents_clear">최근 앱 멀티태스킹 모두 지우기 버튼 휴지통 런처 홈 화면 home</string>
     <string name="search_kw_nav_zero_dex_native">제로 zero dex rust flutter 네이티브 훅 native hook libhypergo_native 네이티브 런처 지우기 버튼 프로토타입 사용</string>
+    <string name="search_kw_fw_freeform_limit">플로팅 창 팝업 창 freeform 여러 개 개수 제한 해제</string>
+    <string name="search_kw_fw_freeform_pin">플로팅 창 팝업 창 freeform 가장자리 고정 포그라운드 백그라운드 일시중지 재생</string>
     <string name="search_kw_sub_unlock_apps">후면 디스플레이 뒷면 화면 보조 화면 고정 허용 목록 화이트리스트 subscreencenter xiaomi 샤오미 17 pro 제한 해제</string>
     <string name="search_kw_sub_live_board">후면 디스플레이 뒷면 화면 보조 화면 대시보드 가사 스티커 메모 netease qq music apple music 음악 앱에서 실시간 및 사용</string>
     <string name="search_kw_sub_timeout">후면 디스플레이 뒷면 화면 꺼짐 시간 켜짐 시간 지속 시간 항상 켜기 초</string>
@@ -128,6 +130,8 @@
     <string name="search_kw_thm_local_import">테마 로컬 가져오기 mtz 타사 서드파티 테마 sd 카드 복원</string>
     <string name="search_kw_thm_ai_wallpaper">테마 ai 배경화면 라이브 배경화면 월페이퍼 생성형 기기 잠금 해제</string>
     <string name="search_kw_thm_old_ver">테마 오래된 이전 버전 테마 호환성 확인 버전 낮음 패키지 지원</string>
+    <string name="search_kw_thm_loop_lock_video">잠금 화면 동영상 배경화면 라이브 배경화면 월페이퍼 반복 루프 멈춤</string>
+    <string name="search_kw_thm_loop_home_video">홈 화면 동영상 배경화면 라이브 배경화면 월페이퍼 반복 루프 멈춤</string>
     <string name="search_kw_con_voip_all_rec">voip 통화 녹음 wechat 위챗 feishu telegram 텔레그램 카카오톡 녹음 audiomonitor 잠금 해제</string>
     <string name="search_kw_tel_hide_crbt">통화 전화 incallui 영상 컬러링 통화 연결음 crbt 수신 영상 통신사</string>
     <string name="search_kw_tel_float_answer">통화 전화 플로팅 배너 받기 전체 화면 게임 수신 전화 캡슐</string>

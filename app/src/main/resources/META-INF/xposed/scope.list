@@ -16,6 +16,7 @@ com.android.incallui
 com.android.server.telecom
 com.android.browser
 com.android.thememanager
+com.miui.miwallpaper
 com.android.settings
 com.android.externalstorage
 com.android.fileexplorer

@@ -15,7 +15,7 @@ private const val SYSTEM_UI_PACKAGE = "com.android.systemui"
 private const val KILL_SYSTEM_UI_CMD =
     "pid=\$(pidof com.android.systemui); if [ -n \"\$pid\" ]; then kill -9 \$pid; else killall com.android.systemui 2>/dev/null || pkill -f com.android.systemui; fi"
 
-/** Processes that Android keeps alive through `am force-stop`; they come back after a kill. */
+/** Processes that must not be force-stopped or survive it; Android starts them again after a kill. */
 private val PERSISTENT_PACKAGES: Set<String> = RestartScope.entries.flatMap { it.persistentPackages }.toSet()
 
 /** Shell command that restarts [packages], System UI last because it takes the screen down for a moment. */

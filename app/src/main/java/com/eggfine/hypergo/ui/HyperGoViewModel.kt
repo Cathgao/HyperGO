@@ -108,6 +108,7 @@ enum class HyperGoSubPage(@StringRes val titleRes: Int) {
     GESTURE_BAR(R.string.gesture_bar_full_screen_and_floating),
     BACK_GESTURE(R.string.back_gesture_area_and_haptics),
     RECENTS(R.string.page_recents),
+    FLOATING_WINDOWS(R.string.page_floating_windows),
 
     // AI and connected devices
     HYPER_AI(R.string.page_hyperai_taplus),

@@ -251,6 +251,7 @@
     <string name="xiaomi_smart_card">Xiaomiスマートカード</string>
     <string name="xiaomi_sim_activation_service">Xiaomi SIMアクティベーションサービス</string>
     <string name="voice_wake_up_service">音声起動サービス</string>
+    <string name="wallpaper_service">壁紙サービス</string>
     <string name="xiaomi_taplus">Xiaomi Taplus</string>
 
     <!-- Shared components -->
@@ -816,6 +817,10 @@
     <string name="hide_bottom_gesture_bar_summary">スワイプ操作はそのまま使えます</string>
     <string name="hide_floating_window_gesture_bar">フローティングウィンドウのバーを非表示</string>
     <string name="hide_floating_window_gesture_bar_summary">ウィンドウの内容をより広く表示できます</string>
+    <string name="remove_floating_window_limit">フローティングウィンドウの数を制限しない</string>
+    <string name="remove_floating_window_limit_summary">通常は3つ目を開くと1つ閉じられます。多く開くほどメモリを使います</string>
+    <string name="keep_docked_floating_windows_running">端に寄せたウィンドウを動作させ続ける</string>
+    <string name="keep_docked_floating_windows_running_summary">画面の端に寄せても一時停止しなくなります。電池の消費が増えます</string>
     <string name="custom_navigation_bar_height">ジェスチャーバー領域の高さをカスタマイズ</string>
     <string name="custom_gesture_bar_size_and_opacity">ジェスチャーバーのサイズと不透明度をカスタマイズ</string>
     <string name="gesture_bar_width">ジェスチャーバーの幅</string>
@@ -914,6 +919,11 @@
     <string name="unlock_ai_wallpaper_creation_summary">特定の機種以外でも使えるようになります</string>
     <string name="support_legacy_theme_packages">古いテーマの使用を許可</string>
     <string name="support_legacy_theme_packages_summary">テーマが対応するシステムバージョンを確認しなくなります。一部の画面が正しく表示されないことがあります</string>
+    <string name="section_video_wallpaper">動画の壁紙</string>
+    <string name="loop_lock_screen_video_wallpaper">ロック画面の動画壁紙をループ再生</string>
+    <string name="loop_lock_screen_video_wallpaper_summary">最後のフレームで止まらず、最初から再生します</string>
+    <string name="loop_home_screen_video_wallpaper">ホーム画面の動画壁紙をループ再生</string>
+    <string name="loop_home_screen_video_wallpaper_summary">最後のフレームで止まらず、最初から再生します。電池の消費が増えます</string>
     <string name="ai_voip_call_recording_all_apps">インターネット通話の録音</string>
     <string name="unlock_voip_call_recording_all_apps">全アプリのインターネット通話録音を許可</string>
     <string name="unlock_voip_call_recording_all_apps_summary">WeChat、Feishu、Telegramなどで使えます。録音する前に相手の同意を得てください</string>
@@ -1344,6 +1354,7 @@
     <string name="page_hyperisland">HyperIsland</string>
     <string name="page_home_gestures">ホーム画面とジェスチャー</string>
     <string name="page_recents">最近のタスクとApp Vault</string>
+    <string name="page_floating_windows">フローティングウィンドウ</string>
     <string name="page_ai_devices">AIとデバイス連携</string>
     <string name="page_apps">アプリとインストール</string>
     <string name="page_privacy">プライバシーとセキュリティ</string>
@@ -1366,7 +1377,7 @@
     <string name="app_vault">App Vault</string>
     <string name="category_status_bar_summary">レイアウト、時計、電波、Wi-Fi、バッテリー、通信速度</string>
     <string name="category_hyperisland_summary">常時表示、アプリの通知、フローティングウィンドウ</string>
-    <string name="category_home_gestures_summary">ジェスチャーバー、「戻る」ジェスチャー、最近のタスク、App Vault</string>
+    <string name="category_home_gestures_summary">ジェスチャーバー、「戻る」ジェスチャー、最近のタスク、App Vault、フローティングウィンドウ</string>
     <string name="category_notifications_summary">通知、バブル、弾幕、コントロールセンターのタイル</string>
     <string name="category_ai_devices_summary">XiaoAi、Bluetoothイヤホン、他のデバイス、車載、背面ディスプレイ</string>
     <string name="category_apps_summary">インストールの制限、広告、アプリストア、システムアップデート</string>

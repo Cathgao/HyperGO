@@ -251,6 +251,7 @@
     <string name="xiaomi_smart_card">بطاقة Xiaomi الذكية</string>
     <string name="xiaomi_sim_activation_service">خدمة تنشيط شريحة SIM من Xiaomi</string>
     <string name="voice_wake_up_service">خدمة التنشيط الصوتي</string>
+    <string name="wallpaper_service">خدمة الخلفية</string>
     <string name="xiaomi_taplus">خدمة Taplus من Xiaomi</string>
 
     <!-- Shared components -->
@@ -816,6 +817,10 @@
     <string name="hide_bottom_gesture_bar_summary">تظل إيماءات السحب تعمل</string>
     <string name="hide_floating_window_gesture_bar">إخفاء شريط إيماءات النافذة العائمة</string>
     <string name="hide_floating_window_gesture_bar_summary">يترك مساحة أكبر لمحتوى النافذة</string>
+    <string name="remove_floating_window_limit">إزالة حد عدد النوافذ العائمة</string>
+    <string name="remove_floating_window_limit_summary">يغلق النظام نافذة عند فتح الثالثة. كلما زاد عدد النوافذ زاد استخدام الذاكرة</string>
+    <string name="keep_docked_floating_windows_running">إبقاء النوافذ العائمة المثبّتة على الحافة قيد التشغيل</string>
+    <string name="keep_docked_floating_windows_running_summary">لا تتوقف مؤقتًا عند حافة الشاشة. يستهلك المزيد من البطارية</string>
     <string name="custom_navigation_bar_height">تخصيص ارتفاع منطقة شريط الإيماءات</string>
     <string name="custom_gesture_bar_size_and_opacity">تخصيص حجم شريط الإيماءات وعتامته</string>
     <string name="gesture_bar_width">عرض شريط الإيماءات</string>
@@ -914,6 +919,11 @@
     <string name="unlock_ai_wallpaper_creation_summary">لا يقتصر على طرازات معينة</string>
     <string name="support_legacy_theme_packages">السماح بالسمات القديمة</string>
     <string name="support_legacy_theme_packages_summary">لا يتم التحقق من إصدار النظام الذي صُممت له السمة. قد لا تظهر بعض الشاشات بشكل صحيح</string>
+    <string name="section_video_wallpaper">خلفيات الفيديو</string>
+    <string name="loop_lock_screen_video_wallpaper">تكرار فيديو خلفية شاشة القفل</string>
+    <string name="loop_lock_screen_video_wallpaper_summary">يبدأ من جديد بدلاً من التوقف عند آخر إطار</string>
+    <string name="loop_home_screen_video_wallpaper">تكرار فيديو خلفية الشاشة الرئيسية</string>
+    <string name="loop_home_screen_video_wallpaper_summary">يبدأ من جديد بدلاً من التوقف عند آخر إطار. يستهلك المزيد من البطارية</string>
     <string name="ai_voip_call_recording_all_apps">تسجيل مكالمات الإنترنت</string>
     <string name="unlock_voip_call_recording_all_apps">السماح بتسجيل مكالمات الإنترنت في كل التطبيقات</string>
     <string name="unlock_voip_call_recording_all_apps_summary">تشمل WeChat وFeishu وTelegram وغيرها. احصل على موافقة الطرف الآخر أولًا</string>
@@ -1344,6 +1354,7 @@
     <string name="page_hyperisland">HyperIsland</string>
     <string name="page_home_gestures">الشاشة الرئيسية والإيماءات</string>
     <string name="page_recents">التطبيقات الأخيرة وخزنة التطبيقات</string>
+    <string name="page_floating_windows">النوافذ العائمة</string>
     <string name="page_ai_devices">الذكاء الاصطناعي والأجهزة المتصلة</string>
     <string name="page_apps">التطبيقات والتثبيت</string>
     <string name="page_privacy">الخصوصية والأمان</string>
@@ -1366,7 +1377,7 @@
     <string name="app_vault">خزنة التطبيقات</string>
     <string name="category_status_bar_summary">التخطيط والساعة والإشارة وWi-Fi والبطارية وسرعة الشبكة</string>
     <string name="category_hyperisland_summary">الظهور الدائم وإشعارات التطبيقات والنوافذ العائمة</string>
-    <string name="category_home_gestures_summary">شريط الإيماءات وإيماءة الرجوع والتطبيقات الأخيرة وخزنة التطبيقات</string>
+    <string name="category_home_gestures_summary">شريط الإيماءات وإيماءة الرجوع والتطبيقات الأخيرة وخزنة التطبيقات والنوافذ العائمة</string>
     <string name="category_notifications_summary">الإشعارات والفقاعات والإشعارات المتحركة ومربعات مركز التحكم</string>
     <string name="category_ai_devices_summary">ميزات XiaoAi وسماعات البلوتوث والأجهزة الأخرى والسيارة والشاشة الخلفية</string>
     <string name="category_apps_summary">قيود التثبيت والإعلانات ومتجر التطبيقات وتحديثات النظام</string>

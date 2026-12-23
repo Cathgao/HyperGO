@@ -705,6 +705,21 @@ object HyperGoSystemIcons {
         }
     }
 
+    /** Small window in front of a phone screen */
+    val FloatingWindow: ImageVector by lazy {
+        strokeIcon("HyperGoFloatingWindow") {
+            moveTo(9.4f, 20.6f)
+            lineTo(7.4f, 20.6f)
+            arcTo(2.8f, 2.8f, 0f, isMoreThanHalf = false, isPositiveArc = true, 4.6f, 17.8f)
+            lineTo(4.6f, 6.2f)
+            arcTo(2.8f, 2.8f, 0f, isMoreThanHalf = false, isPositiveArc = true, 7.4f, 3.4f)
+            lineTo(14.6f, 3.4f)
+            arcTo(2.8f, 2.8f, 0f, isMoreThanHalf = false, isPositiveArc = true, 17.4f, 6.2f)
+            lineTo(17.4f, 7.2f)
+            addRoundedRectPath(12.0f, 10.4f, 20.6f, 20.6f, 2.2f)
+        }
+    }
+
     /** Arrow pointing down into a tray */
     val InstallTray: ImageVector by lazy {
         strokeIcon("HyperGoInstallTray") {

@@ -61,6 +61,7 @@ private val HyperGoSubPage.look: PageLook
         HyperGoSubPage.GESTURE_BAR -> PageLook(HyperGoSystemIcons.GestureBar, Color(0xFF3482FF), Color(0xFF5C9DFF))
         HyperGoSubPage.BACK_GESTURE -> PageLook(HyperGoSystemIcons.BackSwipe, Color(0xFF00BFA5), Color(0xFF26D7BE))
         HyperGoSubPage.RECENTS -> PageLook(HyperGoSystemIcons.RecentCards, Color(0xFF7C4DFF), Color(0xFF9E7BFF))
+        HyperGoSubPage.FLOATING_WINDOWS -> PageLook(HyperGoSystemIcons.FloatingWindow, Color(0xFFFF7043), Color(0xFFFF9E80))
 
         HyperGoSubPage.AI_DEVICES,
         HyperGoSubPage.HYPER_AI -> PageLook(HyperGoSystemIcons.SparkleAi, Color(0xFF651FFF), Color(0xFF9E7BFF))

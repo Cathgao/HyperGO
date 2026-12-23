@@ -251,6 +251,7 @@
     <string name="xiaomi_smart_card">Xiaomi Smart Card</string>
     <string name="xiaomi_sim_activation_service">Xiaomi SIM activation service</string>
     <string name="voice_wake_up_service">Voice wake-up service</string>
+    <string name="wallpaper_service">Wallpaper service</string>
     <string name="xiaomi_taplus">Xiaomi Taplus</string>
 
     <!-- Shared components -->
@@ -816,6 +817,10 @@
     <string name="hide_bottom_gesture_bar_summary">Swipe gestures keep working</string>
     <string name="hide_floating_window_gesture_bar">Hide the floating window gesture bar</string>
     <string name="hide_floating_window_gesture_bar_summary">Leaves more room for the window’s content</string>
+    <string name="remove_floating_window_limit">Remove the floating window limit</string>
+    <string name="remove_floating_window_limit_summary">The system closes one when you open a third. More windows use more memory</string>
+    <string name="keep_docked_floating_windows_running">Keep docked floating windows running</string>
+    <string name="keep_docked_floating_windows_running_summary">They no longer pause at the edge of the screen. Uses more battery</string>
     <string name="custom_navigation_bar_height">Custom gesture bar area height</string>
     <string name="custom_gesture_bar_size_and_opacity">Custom gesture bar size and opacity</string>
     <string name="gesture_bar_width">Gesture bar width</string>
@@ -914,6 +919,11 @@
     <string name="unlock_ai_wallpaper_creation_summary">No longer limited to certain models</string>
     <string name="support_legacy_theme_packages">Allow older themes</string>
     <string name="support_legacy_theme_packages_summary">No longer checks which system version a theme was made for. Some screens may not look right</string>
+    <string name="section_video_wallpaper">Video wallpapers</string>
+    <string name="loop_lock_screen_video_wallpaper">Loop the lock screen video wallpaper</string>
+    <string name="loop_lock_screen_video_wallpaper_summary">Starts over instead of stopping at the last frame</string>
+    <string name="loop_home_screen_video_wallpaper">Loop the home screen video wallpaper</string>
+    <string name="loop_home_screen_video_wallpaper_summary">Starts over instead of stopping at the last frame. Uses more battery</string>
     <string name="ai_voip_call_recording_all_apps">Internet call recording</string>
     <string name="unlock_voip_call_recording_all_apps">Allow recording internet calls in all apps</string>
     <string name="unlock_voip_call_recording_all_apps_summary">Includes WeChat, Feishu, Telegram and others. Get the other person’s consent first</string>
@@ -1344,6 +1354,7 @@
     <string name="page_hyperisland">HyperIsland</string>
     <string name="page_home_gestures">Home screen and gestures</string>
     <string name="page_recents">Recents and App Vault</string>
+    <string name="page_floating_windows">Floating windows</string>
     <string name="page_ai_devices">AI and connected devices</string>
     <string name="page_apps">Apps and installation</string>
     <string name="page_privacy">Privacy and security</string>
@@ -1366,7 +1377,7 @@
     <string name="app_vault">App Vault</string>
     <string name="category_status_bar_summary">Layout, clock, signal, Wi-Fi, battery, network speed</string>
     <string name="category_hyperisland_summary">Always-on display, app notifications, floating windows</string>
-    <string name="category_home_gestures_summary">Gesture bar, back gesture, recents, App Vault</string>
+    <string name="category_home_gestures_summary">Gesture bar, back gesture, recents, App Vault, floating windows</string>
     <string name="category_notifications_summary">Notifications, bubbles, barrage, Control Center tiles</string>
     <string name="category_ai_devices_summary">XiaoAi, Bluetooth headsets, other devices, car, rear display</string>
     <string name="category_apps_summary">Install restrictions, ads, App Store, system updates</string>

@@ -378,6 +378,34 @@ fun BackGesturePage(
 }
 
 @Composable
+fun FloatingWindowsPage(
+    config: SystemModulesConfig,
+    contentPadding: PaddingValues,
+    modifier: Modifier = Modifier,
+    onUpdate: UpdateSystem
+) {
+    HyperGoPageList(contentPadding, modifier) {
+        item {
+            HyperGoCard {
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.remove_floating_window_limit),
+                    summary = stringResource(R.string.remove_floating_window_limit_summary),
+                    checked = config.framework.unlockFreeformLimit,
+                    onCheckedChange = { v -> onUpdate.framework { it.copy(unlockFreeformLimit = v) } }
+                )
+                HyperGoDivider()
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.keep_docked_floating_windows_running),
+                    summary = stringResource(R.string.keep_docked_floating_windows_running_summary),
+                    checked = config.framework.keepPinnedFreeformActive,
+                    onCheckedChange = { v -> onUpdate.framework { it.copy(keepPinnedFreeformActive = v) } }
+                )
+            }
+        }
+    }
+}
+
+@Composable
 fun RecentsAndAppVaultPage(
     config: SystemModulesConfig,
     contentPadding: PaddingValues,

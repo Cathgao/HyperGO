@@ -251,6 +251,7 @@
     <string name="xiaomi_smart_card">Xiaomi Smart Card</string>
     <string name="xiaomi_sim_activation_service">SIM-Aktivierungsdienst von Xiaomi</string>
     <string name="voice_wake_up_service">Sprachaktivierungsdienst</string>
+    <string name="wallpaper_service">Hintergrundbilddienst</string>
     <string name="xiaomi_taplus">Xiaomi Taplus</string>
 
     <!-- Shared components -->
@@ -816,6 +817,10 @@
     <string name="hide_bottom_gesture_bar_summary">Wischgesten funktionieren weiterhin</string>
     <string name="hide_floating_window_gesture_bar">Gestenleiste schwebender Fenster ausblenden</string>
     <string name="hide_floating_window_gesture_bar_summary">Schafft mehr Platz für den Fensterinhalt</string>
+    <string name="remove_floating_window_limit">Anzahl schwebender Fenster nicht begrenzen</string>
+    <string name="remove_floating_window_limit_summary">Das System schließt eines, sobald ein drittes geöffnet wird. Mehr Fenster brauchen mehr Speicher</string>
+    <string name="keep_docked_floating_windows_running">Angedockte schwebende Fenster weiterlaufen lassen</string>
+    <string name="keep_docked_floating_windows_running_summary">Sie pausieren am Bildschirmrand nicht mehr. Verbraucht mehr Akku</string>
     <string name="custom_navigation_bar_height">Höhe des Gestenleistenbereichs anpassen</string>
     <string name="custom_gesture_bar_size_and_opacity">Größe und Deckkraft der Gestenleiste anpassen</string>
     <string name="gesture_bar_width">Breite der Gestenleiste</string>
@@ -914,6 +919,11 @@
     <string name="unlock_ai_wallpaper_creation_summary">Nicht mehr auf bestimmte Modelle beschränkt</string>
     <string name="support_legacy_theme_packages">Ältere Designs erlauben</string>
     <string name="support_legacy_theme_packages_summary">Prüft nicht mehr, für welche Systemversion ein Design erstellt wurde. Einige Oberflächen werden eventuell nicht richtig dargestellt</string>
+    <string name="section_video_wallpaper">Video-Hintergrundbilder</string>
+    <string name="loop_lock_screen_video_wallpaper">Video auf dem Sperrbildschirm wiederholen</string>
+    <string name="loop_lock_screen_video_wallpaper_summary">Beginnt von vorn, statt beim letzten Bild stehen zu bleiben</string>
+    <string name="loop_home_screen_video_wallpaper">Video auf dem Startbildschirm wiederholen</string>
+    <string name="loop_home_screen_video_wallpaper_summary">Beginnt von vorn, statt beim letzten Bild stehen zu bleiben. Verbraucht mehr Akku</string>
     <string name="ai_voip_call_recording_all_apps">Aufzeichnung von Internetanrufen</string>
     <string name="unlock_voip_call_recording_all_apps">Aufzeichnung von Internetanrufen in allen Apps erlauben</string>
     <string name="unlock_voip_call_recording_all_apps_summary">Umfasst WeChat, Feishu, Telegram und andere. Vorher die Zustimmung der anderen Person einholen</string>
@@ -1344,6 +1354,7 @@
     <string name="page_hyperisland">HyperIsland</string>
     <string name="page_home_gestures">Startbildschirm und Gesten</string>
     <string name="page_recents">Letzte Apps und App Vault</string>
+    <string name="page_floating_windows">Schwebende Fenster</string>
     <string name="page_ai_devices">KI und verbundene Geräte</string>
     <string name="page_apps">Apps und Installation</string>
     <string name="page_privacy">Datenschutz und Sicherheit</string>
@@ -1366,7 +1377,7 @@
     <string name="app_vault">App Vault</string>
     <string name="category_status_bar_summary">Layout, Uhr, Signal, Wi-Fi, Akku, Datenrate</string>
     <string name="category_hyperisland_summary">Daueranzeige, App-Benachrichtigungen, schwebende Fenster</string>
-    <string name="category_home_gestures_summary">Gestenleiste, Zurück-Geste, letzte Apps, App Vault</string>
+    <string name="category_home_gestures_summary">Gestenleiste, Zurück-Geste, letzte Apps, App Vault, schwebende Fenster</string>
     <string name="category_notifications_summary">Benachrichtigungen, Bubbles, Lauftext, Kacheln</string>
     <string name="category_ai_devices_summary">XiaoAi, Bluetooth-Headsets, andere Geräte, Auto, Rückdisplay</string>
     <string name="category_apps_summary">Installationsbeschränkungen, Werbung, App Store, Systemupdates</string>
