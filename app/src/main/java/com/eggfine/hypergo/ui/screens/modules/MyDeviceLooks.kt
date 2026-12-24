@@ -57,6 +57,11 @@ import com.eggfine.hypergo.hook.core.DeviceTitle
 import com.eggfine.hypergo.hook.core.DeviceTokens
 import com.eggfine.hypergo.hook.core.MyDeviceConfig
 import com.eggfine.hypergo.hook.core.SavedLook
+import com.eggfine.hypergo.hook.core.SystemModulesConfig
+import com.eggfine.hypergo.ui.HyperGoSubPage
+import com.eggfine.hypergo.ui.catalog.ConfigSnapshot
+import com.eggfine.hypergo.ui.share.SharedConfigCodec
+import com.eggfine.hypergo.ui.share.Sharing
 import com.eggfine.hypergo.ui.designsystem.HyperGoActionItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoBottomSheet
 import com.eggfine.hypergo.ui.designsystem.HyperGoCard
@@ -157,7 +162,7 @@ internal fun SavedLooks(style: MyDeviceConfig, update: (MyDeviceConfig.() -> MyD
     var opened by remember { mutableStateOf<SavedLook?>(null) }
     fun copy(look: MyDeviceConfig, name: String) {
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-        clipboard?.setPrimaryClip(ClipData.newPlainText(name, look.shareLook()))
+        clipboard?.setPrimaryClip(ClipData.newPlainText(name, Sharing.codeOf(HyperGoSubPage.MY_DEVICE, ConfigSnapshot(system = SystemModulesConfig(myDevice = look.copy(enabled = true))))))
         showFeedback(copied)
     }
 
@@ -182,7 +187,7 @@ internal fun SavedLooks(style: MyDeviceConfig, update: (MyDeviceConfig.() -> MyD
             onClick = {
                 val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                 val text = clipboard?.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString()
-                val look = text?.let(MyDeviceConfig::parseLook)
+                val look = text?.let(SharedConfigCodec::parse)?.let(Sharing::deviceLookOf)
                 if (look == null) showFeedback(noCode) else update { withLook(look) }
             }
         )

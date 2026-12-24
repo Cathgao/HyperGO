@@ -55,19 +55,33 @@ object SettingCatalog {
     fun activeCounts(config: ConfigSnapshot): Map<HyperGoSubPage, Int> =
         byPage.mapValues { (page, items) -> items.count { it.isActiveOn(page, config) } }
 
-    fun resetPage(page: HyperGoSubPage, config: ConfigSnapshot): ConfigSnapshot {
-        val reset = onPage(page).fold(config) { acc, entry -> entry.restoredToDefault(acc) }
-        // Two values that belong to these pages have no row of their own.
-        val defaults = SettingEntry.DEFAULTS.statusBar
-        return when (page) {
-            HyperGoSubPage.STACKED_SIGNAL -> reset.copy(
-                statusBar = reset.statusBar.copy(stackedSignalCondensedFont = defaults.stackedSignalCondensedFont)
+    fun resetPage(page: HyperGoSubPage, config: ConfigSnapshot): ConfigSnapshot =
+        copyUnlisted(page, into = onPage(page).fold(config) { acc, entry -> entry.restoredToDefault(acc) }, from = SettingEntry.DEFAULTS)
+
+    val PAGES_WITH_UNLISTED = setOf(HyperGoSubPage.STACKED_SIGNAL, HyperGoSubPage.ICON_ARRANGEMENT, HyperGoSubPage.MY_DEVICE)
+
+    /** Copies the values of [page] that have no row of their own. */
+    fun copyUnlisted(page: HyperGoSubPage, into: ConfigSnapshot, from: ConfigSnapshot): ConfigSnapshot = when (page) {
+        HyperGoSubPage.STACKED_SIGNAL -> into.copy(
+            statusBar = into.statusBar.copy(stackedSignalCondensedFont = from.statusBar.stackedSignalCondensedFont)
+        )
+        HyperGoSubPage.ICON_ARRANGEMENT -> into.copy(
+            statusBar = into.statusBar.copy(leftContainerBlockSlots = from.statusBar.leftContainerBlockSlots)
+        )
+        HyperGoSubPage.MY_DEVICE -> from.system.myDevice.let { look ->
+            into.copy(
+                system = into.system.copy(
+                    myDevice = into.system.myDevice.copy(
+                        titleColorStart = look.titleColorStart,
+                        titleColorEnd = look.titleColorEnd,
+                        scene = look.scene,
+                        sceneShape = look.sceneShape,
+                        backgroundColors = look.backgroundColors
+                    )
+                )
             )
-            HyperGoSubPage.ICON_ARRANGEMENT -> reset.copy(
-                statusBar = reset.statusBar.copy(leftContainerBlockSlots = defaults.leftContainerBlockSlots)
-            )
-            else -> reset
         }
+        else -> into
     }
 
     /**

@@ -6,6 +6,7 @@ import android.net.Uri
 import com.eggfine.hypergo.BuildConfig
 import com.eggfine.hypergo.HyperGoApp
 import com.eggfine.hypergo.R
+import org.json.JSONException
 import org.json.JSONObject
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -17,6 +18,7 @@ import java.util.Locale
  * both local SharedPreferences and LSPosed Remote Preferences.
  */
 object BackupAndRestoreHelper {
+    private const val MAX_FILE_BYTES = 4 * 1024 * 1024
 
     fun defaultBackupFileName(): String {
         val stamp = SimpleDateFormat("yyyyMMdd_HHmm", Locale.US).format(Date())
@@ -75,14 +77,16 @@ object BackupAndRestoreHelper {
         }
     }
 
-    /** Reads and checks a backup without changing anything. */
-    fun readFromUri(context: Context, uri: Uri): Result<BackupContent> = runCatching {
-        val raw = context.contentResolver.openInputStream(uri)?.use {
-            it.bufferedReader(Charsets.UTF_8).readText()
-        } ?: error(context.getString(R.string.backup_read_failed))
+    /** A file that may hold settings; larger ones do not. */
+    fun readText(context: Context, uri: Uri): String? = context.contentResolver.openInputStream(uri)?.use { input ->
+        val bytes = input.readNBytes(MAX_FILE_BYTES + 1)
+        if (bytes.size > MAX_FILE_BYTES) null else String(bytes, Charsets.UTF_8)
+    }
 
-        val root = JSONObject(raw)
-        val entries = root.optJSONObject("entries") ?: error(context.getString(R.string.backup_missing_entries))
+    /** The backup in [text], without changing anything; `null` when it is something else. */
+    fun parse(text: String): BackupContent? = try {
+        val root = JSONObject(text)
+        val entries = root.getJSONObject("entries")
         val values = LinkedHashMap<String, Any>()
         for (key in entries.keys()) {
             if (key.startsWith("_hypergo_")) continue
@@ -96,8 +100,9 @@ object BackupAndRestoreHelper {
                 else -> continue
             }
         }
-        if (values.isEmpty()) error(context.getString(R.string.backup_missing_entries))
-        BackupContent(values = values, exportedAt = root.optLong("exportedAt"))
+        BackupContent(values = values, exportedAt = root.optLong("exportedAt")).takeIf { values.isNotEmpty() }
+    } catch (_: JSONException) {
+        null
     }
 
     /** Overwrites the stored settings with [backup]; settings it does not contain stay as they are. */

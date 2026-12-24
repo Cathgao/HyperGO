@@ -187,7 +187,6 @@
     <string name="all_module_settings_restored_defaults">すべての設定をデフォルトに戻しました</string>
     <string name="settings_exported_items">設定をエクスポートしました（%1$s件）</string>
     <string name="export_failed">エクスポートできませんでした: %1$s</string>
-    <string name="restore_failed">復元できませんでした: %1$s</string>
     <string name="couldnt_read_file">ファイルを読み取れませんでした</string>
     <string name="file_is_empty">ファイルが空です</string>
     <string name="file_is_too_large">ファイルが大きすぎます</string>
@@ -403,8 +402,6 @@
     <string name="framework_unbound">未接続</string>
     <string name="state_off_closed">オフ</string>
     <string name="backup_and_reset">バックアップとリセット</string>
-    <string name="export_settings_json">設定をエクスポート</string>
-    <string name="import_settings_json">設定をインポート</string>
     <string name="reset_status_bar_settings">ステータスバーの設定をリセット</string>
     <string name="reset_all_settings">すべての設定をリセット</string>
     <string name="reset_status_bar_message">ステータスバーのすべての設定が、すぐにデフォルトに戻ります。</string>
@@ -1475,6 +1472,42 @@
     <string name="run_export_failed">レポートを作成できませんでした</string>
     <string name="run_debug_summary">見つからない箇所や無視したエラーも記録します。調査のときだけオンにしてください</string>
     <string name="needs_root">root が必要</string>
+    <string name="share_page">このページを共有</string>
+    <string name="page_share_settings">設定を共有</string>
+    <string name="page_share_settings_summary">設定を選んで、コード・画像・ファイルで渡せます</string>
+    <string name="page_import_settings">設定を読み込む</string>
+    <string name="page_import_settings_summary">コード、画像、ファイルから</string>
+    <string name="full_backup">完全バックアップ</string>
+    <string name="full_backup_summary">機種変更用です。すべての設定と入力した文字を含むため、他の人には渡さないでください</string>
+    <string name="share_name">名前（省略可）</string>
+    <string name="share_nothing">すべて初期設定のため、共有するものはありません</string>
+    <string name="share_selected_count">%2$s 件中 %1$s 件を選択</string>
+    <string name="share_tag_risky">注意</string>
+    <string name="share_tag_personal">個人情報</string>
+    <string name="share_left_out">注意が必要な設定と個人的な内容は最初は選ばれていません。追加する前に確認してください</string>
+    <string name="share_without_files">フォントと画像は含まれません。相手が自分で読み込む必要があります</string>
+    <string name="share_copy_code">コードをコピー</string>
+    <string name="share_as_picture">画像</string>
+    <string name="share_as_file">ファイル</string>
+    <string name="share_code_copied">コードをコピーしました。チャットに貼り付けて送れます</string>
+    <string name="share_too_long">内容が多く画像に収まりません。コードかファイルを使ってください</string>
+    <string name="share_failed">共有できませんでした</string>
+    <string name="share_picture_title">HyperGO の設定</string>
+    <string name="share_picture_hint">この画像を保存し、HyperGO の「設定 > 設定を読み込む」で開いてください</string>
+    <string name="share_picture_more">ほか %1$s 件</string>
+    <string name="import_paste">コードを貼り付け</string>
+    <string name="import_paste_summary">HyperGO のコードはすべて使えます。以前のものも対応</string>
+    <string name="import_open">画像またはファイルを開く</string>
+    <string name="import_open_summary">QR コード付きの画像、共有ファイル、完全バックアップ</string>
+    <string name="import_no_code">HyperGO の設定が見つかりません</string>
+    <string name="import_same">今の設定と同じです</string>
+    <string name="import_untitled">共有された設定</string>
+    <string name="import_would_change">%1$s 件の設定が変わります。不要なものは外してください</string>
+    <string name="import_newer">%1$s 件は新しい HyperGO の設定のため省かれます</string>
+    <string name="import_change">%1$s → %2$s</string>
+    <string name="import_button">%1$s 件を読み込む</string>
+    <string name="import_others">外観などアプリの設定</string>
+    <string name="import_done">%1$s 件を読み込みました</string>
     <string name="log_search">ログを検索</string>
     <string name="log_filter_all">すべて</string>
     <string name="log_filter_warnings">警告とエラー</string>
@@ -1524,8 +1557,6 @@
     <string name="hot_reload_no_targets">ホットリロードできる実行中のアプリはありません</string>
     <string name="hot_reload_done">ホットリロード完了: %1$s / %2$s件成功</string>
     <string name="backup_open_output_failed">ファイルに書き込めませんでした</string>
-    <string name="backup_read_failed">バックアップファイルを読み取れませんでした</string>
-    <string name="backup_missing_entries">無効なバックアップ: entriesフィールドがありません</string>
     <string name="log_empty_no_root">このアプリのログはありません。他のアプリのモジュールログを見るには、rootマネージャーでHyperGOを許可してください</string>
     <string name="log_empty">HyperGOのログはまだありません。モジュールが有効になっているか確認するか、デバッグログをオンにしてください</string>
     <string name="su_unavailable">root権限がありません。rootマネージャーでHyperGOを許可してください</string>
@@ -1627,11 +1658,6 @@
     <string name="combined_icon_priority">統合アイコンの優先順位</string>
 
     <!-- Restoring a backup -->
-    <string name="settings_restored_items">設定を復元しました（%1$s件）</string>
-    <string name="import_confirm_title">このバックアップを復元しますか？</string>
-    <string name="import_confirm_message">現在の設定は上書きされます。変更される設定: %1$s件</string>
-    <string name="import_backup_date">バックアップの作成日時: %1$s</string>
-    <string name="restore_backup">復元</string>
 
     <!-- Setup guide -->
     <string name="setup_title">3ステップでHyperGOを有効にする</string>

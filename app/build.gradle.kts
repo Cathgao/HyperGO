@@ -177,4 +177,7 @@ dependencies {
     implementation(libs.miuix.blur)
     implementation(libs.miuix.glass)
     implementation(libs.miuix.icons.symbol)
+
+    // QR codes in shared pictures
+    implementation(libs.zxing.core)
 }

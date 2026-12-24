@@ -37,6 +37,10 @@ import com.eggfine.hypergo.hook.core.FusedMiddle
 import com.eggfine.hypergo.hook.core.FusedShape
 import com.eggfine.hypergo.hook.core.FusedSlot
 import com.eggfine.hypergo.hook.core.StatusBarConfig
+import com.eggfine.hypergo.ui.HyperGoSubPage
+import com.eggfine.hypergo.ui.catalog.ConfigSnapshot
+import com.eggfine.hypergo.ui.share.SharedConfigCodec
+import com.eggfine.hypergo.ui.share.Sharing
 import com.eggfine.hypergo.ui.designsystem.HyperGoActionItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoCard
 import com.eggfine.hypergo.ui.designsystem.HyperGoColorItem
@@ -268,6 +272,10 @@ fun FusedIconPage(
     }
 }
 
+/** Settings with nothing but this icon. */
+private fun shareable(style: FusedIconStyle) =
+    ConfigSnapshot(statusBar = StatusBarConfig(fusedIconEnabled = true, fusedIconCode = style.encode()))
+
 @Composable
 private fun ShareCard(style: FusedIconStyle, onPaste: (FusedIconStyle) -> Unit) {
     val context = LocalContext.current
@@ -281,7 +289,7 @@ private fun ShareCard(style: FusedIconStyle, onPaste: (FusedIconStyle) -> Unit) 
             title = stringResource(R.string.fused_copy),
             onClick = {
                 val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                clipboard?.setPrimaryClip(ClipData.newPlainText(name, style.share()))
+                clipboard?.setPrimaryClip(ClipData.newPlainText(name, Sharing.codeOf(HyperGoSubPage.FUSED_ICON, shareable(style))))
                 showFeedback(copied)
             }
         )
@@ -291,7 +299,7 @@ private fun ShareCard(style: FusedIconStyle, onPaste: (FusedIconStyle) -> Unit) 
             onClick = {
                 val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                 val text = clipboard?.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString()
-                val shared = text?.let(FusedIconStyle::parseShared)
+                val shared = text?.let(SharedConfigCodec::parse)?.let(Sharing::fusedIconOf)
                 if (shared == null) showFeedback(noCode) else onPaste(shared)
             }
         )

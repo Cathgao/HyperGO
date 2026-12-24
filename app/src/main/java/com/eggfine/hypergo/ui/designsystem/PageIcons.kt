@@ -183,7 +183,8 @@ private val HyperGoSubPage.symbol: VariableSymbol
         HyperGoSubPage.FILES_BACKUP -> MiuixIcons.Symbol.FolderFill
         HyperGoSubPage.SHARE_SEARCH -> MiuixIcons.Symbol.Address
         HyperGoSubPage.SCOPE_HOT_RELOAD -> MiuixIcons.Symbol.Hotspot
-        HyperGoSubPage.DIAGNOSTICS_LOGS, HyperGoSubPage.FULL_LOG, HyperGoSubPage.ADVANCED_TOOLS -> MiuixIcons.Symbol.Security1
+        HyperGoSubPage.DIAGNOSTICS_LOGS, HyperGoSubPage.FULL_LOG, HyperGoSubPage.ADVANCED_TOOLS,
+        HyperGoSubPage.SHARE_SETTINGS, HyperGoSubPage.IMPORT_SETTINGS -> MiuixIcons.Symbol.Security1
         HyperGoSubPage.MODIFIED -> MiuixIcons.Symbol.RepairMode
         HyperGoSubPage.APPEARANCE, HyperGoSubPage.LIGHT_WORKSHOP -> MiuixIcons.Symbol.Theme
     }
@@ -246,6 +247,7 @@ private val HyperGoSubPage.materialIcon: ImageVector
         HyperGoSubPage.FILES_BACKUP -> Icons.Rounded.Folder
         HyperGoSubPage.SHARE_SEARCH -> Icons.Rounded.Share
         HyperGoSubPage.SCOPE_HOT_RELOAD -> Icons.Rounded.Hub
-        HyperGoSubPage.DIAGNOSTICS_LOGS, HyperGoSubPage.FULL_LOG, HyperGoSubPage.ADVANCED_TOOLS -> Icons.Rounded.HealthAndSafety
+        HyperGoSubPage.DIAGNOSTICS_LOGS, HyperGoSubPage.FULL_LOG, HyperGoSubPage.ADVANCED_TOOLS,
+        HyperGoSubPage.SHARE_SETTINGS, HyperGoSubPage.IMPORT_SETTINGS -> Icons.Rounded.HealthAndSafety
         HyperGoSubPage.MODIFIED -> Icons.Rounded.Tune
     }

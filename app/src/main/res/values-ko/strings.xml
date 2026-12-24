@@ -187,7 +187,6 @@
     <string name="all_module_settings_restored_defaults">모든 설정을 기본값으로 복원했습니다</string>
     <string name="settings_exported_items">설정을 내보냈습니다(%1$s개 항목)</string>
     <string name="export_failed">내보내기 실패: %1$s</string>
-    <string name="restore_failed">복원 실패: %1$s</string>
     <string name="couldnt_read_file">파일을 읽을 수 없습니다</string>
     <string name="file_is_empty">파일이 비어 있습니다</string>
     <string name="file_is_too_large">파일이 너무 큽니다</string>
@@ -403,8 +402,6 @@
     <string name="framework_unbound">연결 안 됨</string>
     <string name="state_off_closed">꺼짐</string>
     <string name="backup_and_reset">백업 및 초기화</string>
-    <string name="export_settings_json">설정 내보내기</string>
-    <string name="import_settings_json">설정 가져오기</string>
     <string name="reset_status_bar_settings">상태 표시줄 설정 초기화</string>
     <string name="reset_all_settings">모든 설정 초기화</string>
     <string name="reset_status_bar_message">상태 표시줄의 모든 설정이 즉시 기본값으로 돌아갑니다.</string>
@@ -1475,6 +1472,42 @@
     <string name="run_export_failed">보고서를 만들지 못했습니다</string>
     <string name="run_debug_summary">찾지 못한 곳과 무시한 오류도 기록합니다. 문제를 확인할 때만 켜세요</string>
     <string name="needs_root">루트 필요</string>
+    <string name="share_page">이 페이지 공유</string>
+    <string name="page_share_settings">설정 공유</string>
+    <string name="page_share_settings_summary">일부 설정을 골라 코드, 사진, 파일로 보냅니다</string>
+    <string name="page_import_settings">설정 가져오기</string>
+    <string name="page_import_settings_summary">코드, 사진, 파일에서</string>
+    <string name="full_backup">전체 백업</string>
+    <string name="full_backup_summary">새 휴대전화용입니다. 모든 설정과 입력한 문구가 들어 있으니 공유하지 않는 것이 좋습니다</string>
+    <string name="share_name">이름(선택)</string>
+    <string name="share_nothing">모두 기본 설정이라 공유할 내용이 없습니다</string>
+    <string name="share_selected_count">%2$s개 중 %1$s개 선택</string>
+    <string name="share_tag_risky">위험</string>
+    <string name="share_tag_personal">개인 내용</string>
+    <string name="share_left_out">위험한 설정과 개인 내용은 처음에 선택되지 않습니다. 추가하기 전에 확인하세요</string>
+    <string name="share_without_files">글꼴과 사진은 포함되지 않습니다. 받는 사람이 직접 가져와야 합니다</string>
+    <string name="share_copy_code">코드 복사</string>
+    <string name="share_as_picture">사진</string>
+    <string name="share_as_file">파일</string>
+    <string name="share_code_copied">코드를 복사했습니다. 채팅에 붙여 넣으세요</string>
+    <string name="share_too_long">내용이 많아 사진에 담을 수 없습니다. 코드나 파일을 사용하세요</string>
+    <string name="share_failed">공유하지 못했습니다</string>
+    <string name="share_picture_title">HyperGO 설정</string>
+    <string name="share_picture_hint">사진을 저장한 뒤 HyperGO의 ‘설정 > 설정 가져오기’에서 여세요</string>
+    <string name="share_picture_more">외 %1$s개</string>
+    <string name="import_paste">코드 붙여넣기</string>
+    <string name="import_paste_summary">모든 HyperGO 코드를 인식합니다. 이전 코드도 됩니다</string>
+    <string name="import_open">사진 또는 파일 열기</string>
+    <string name="import_open_summary">QR 코드가 있는 사진, 공유 파일, 전체 백업</string>
+    <string name="import_no_code">HyperGO 설정을 찾지 못했습니다</string>
+    <string name="import_same">지금 설정과 같습니다</string>
+    <string name="import_untitled">공유된 설정</string>
+    <string name="import_would_change">설정 %1$s개가 바뀝니다. 원하지 않는 것은 선택 해제하세요</string>
+    <string name="import_newer">%1$s개는 더 새로운 HyperGO의 설정이라 제외됩니다</string>
+    <string name="import_change">%1$s → %2$s</string>
+    <string name="import_button">%1$s개 가져오기</string>
+    <string name="import_others">모양 등 앱 설정</string>
+    <string name="import_done">%1$s개를 가져왔습니다</string>
     <string name="log_search">로그 검색</string>
     <string name="log_filter_all">전체</string>
     <string name="log_filter_warnings">경고 및 오류</string>
@@ -1524,8 +1557,6 @@
     <string name="hot_reload_no_targets">실행 중인 앱 중 핫 리로드할 수 있는 앱이 없습니다</string>
     <string name="hot_reload_done">핫 리로드 완료: %2$s개 중 %1$s개 성공</string>
     <string name="backup_open_output_failed">파일에 쓸 수 없습니다</string>
-    <string name="backup_read_failed">백업 파일을 읽을 수 없습니다</string>
-    <string name="backup_missing_entries">잘못된 백업: entries 필드가 없습니다</string>
     <string name="log_empty_no_root">이 앱의 로그가 없습니다. 다른 앱의 모듈 로그를 보려면 루트 관리자에서 HyperGO를 허용하세요</string>
     <string name="log_empty">아직 HyperGO 로그가 없습니다. 모듈이 켜져 있는지 확인하거나 디버그 로그를 켜세요</string>
     <string name="su_unavailable">루트 권한이 없습니다. 루트 관리자에서 HyperGO를 허용하세요</string>
@@ -1627,11 +1658,6 @@
     <string name="combined_icon_priority">통합 아이콘 우선순위</string>
 
     <!-- Restoring a backup -->
-    <string name="settings_restored_items">설정을 복원했습니다(%1$s개)</string>
-    <string name="import_confirm_title">이 백업을 복원하시겠습니까?</string>
-    <string name="import_confirm_message">현재 설정을 덮어씁니다. 바뀌는 설정: %1$s개</string>
-    <string name="import_backup_date">백업 생성 시간: %1$s</string>
-    <string name="restore_backup">복원</string>
 
     <!-- Setup guide -->
     <string name="setup_title">3단계로 HyperGO 활성화</string>

@@ -187,7 +187,6 @@
     <string name="all_module_settings_restored_defaults">全部设置已恢复默认值</string>
     <string name="settings_exported_items">已导出 %1$s 项设置</string>
     <string name="export_failed">导出失败：%1$s</string>
-    <string name="restore_failed">恢复失败：%1$s</string>
     <string name="couldnt_read_file">无法读取文件</string>
     <string name="file_is_empty">文件为空</string>
     <string name="file_is_too_large">文件过大</string>
@@ -403,8 +402,6 @@
     <string name="framework_unbound">未连接</string>
     <string name="state_off_closed">关闭</string>
     <string name="backup_and_reset">备份与重置</string>
-    <string name="export_settings_json">导出设置</string>
-    <string name="import_settings_json">导入设置</string>
     <string name="reset_status_bar_settings">重置状态栏设置</string>
     <string name="reset_all_settings">重置全部设置</string>
     <string name="reset_status_bar_message">状态栏的所有设置都会恢复默认值，并立即生效。</string>
@@ -1475,6 +1472,42 @@
     <string name="run_export_failed">排错包生成失败</string>
     <string name="run_debug_summary">记下找不到的地方和被忽略的错误，查问题时再打开</string>
     <string name="needs_root">需要 Root</string>
+    <string name="share_page">分享这一页</string>
+    <string name="page_share_settings">分享配置</string>
+    <string name="page_share_settings_summary">挑一部分设置，用代码、图片或文件发给别人</string>
+    <string name="page_import_settings">导入配置</string>
+    <string name="page_import_settings_summary">粘贴代码，或打开图片和文件</string>
+    <string name="full_backup">完整备份</string>
+    <string name="full_backup_summary">换手机时用。包含所有设置和你填写的内容，不建议发给别人</string>
+    <string name="share_name">名称（可不填）</string>
+    <string name="share_nothing">都还是默认设置，没有可以分享的内容</string>
+    <string name="share_selected_count">已选 %1$s / %2$s 项</string>
+    <string name="share_tag_risky">有风险</string>
+    <string name="share_tag_personal">个人内容</string>
+    <string name="share_left_out">有风险的设置和个人内容默认不选，添加前请先看一眼</string>
+    <string name="share_without_files">不包含字体和图片，对方要自己导入</string>
+    <string name="share_copy_code">复制代码</string>
+    <string name="share_as_picture">图片</string>
+    <string name="share_as_file">文件</string>
+    <string name="share_code_copied">代码已复制，粘贴就能发给别人</string>
+    <string name="share_too_long">内容太多，放不进图片，请用代码或文件</string>
+    <string name="share_failed">分享失败</string>
+    <string name="share_picture_title">HyperGO 配置</string>
+    <string name="share_picture_hint">保存图片，在 HyperGO 的「设置 > 导入配置」里打开</string>
+    <string name="share_picture_more">另有 %1$s 项</string>
+    <string name="import_paste">粘贴代码</string>
+    <string name="import_paste_summary">HyperGO 的分享代码都能识别，包括旧版的</string>
+    <string name="import_open">打开图片或文件</string>
+    <string name="import_open_summary">带二维码的图片、分享的文件和完整备份</string>
+    <string name="import_no_code">没有找到 HyperGO 配置</string>
+    <string name="import_same">和你现在的设置一样</string>
+    <string name="import_untitled">一份配置</string>
+    <string name="import_would_change">有 %1$s 项会改变，不想要的可以取消勾选</string>
+    <string name="import_newer">有 %1$s 项来自更新版本的 HyperGO，会跳过</string>
+    <string name="import_change">%1$s → %2$s</string>
+    <string name="import_button">导入 %1$s 项</string>
+    <string name="import_others">HyperGO 的外观和其他应用设置</string>
+    <string name="import_done">已导入 %1$s 项</string>
     <string name="log_search">搜索日志</string>
     <string name="log_filter_all">全部</string>
     <string name="log_filter_warnings">警告和错误</string>
@@ -1524,8 +1557,6 @@
     <string name="hot_reload_no_targets">没有正在运行且可以热重载的应用</string>
     <string name="hot_reload_done">热重载完成，成功 %1$s / %2$s</string>
     <string name="backup_open_output_failed">无法写入文件</string>
-    <string name="backup_read_failed">无法读取备份文件</string>
-    <string name="backup_missing_entries">备份文件无效：缺少 entries</string>
     <string name="log_empty_no_root">没有本应用的日志。要查看其他应用中的模块日志，请在 Root 管理器中允许 HyperGO</string>
     <string name="log_empty">还没有 HyperGO 日志，请确认模块已启用，或开启调试日志</string>
     <string name="su_unavailable">没有 Root 权限，请在 Root 管理器中允许 HyperGO</string>
@@ -1627,11 +1658,6 @@
     <string name="combined_icon_priority">合并图标优先级</string>
 
     <!-- Restoring a backup -->
-    <string name="settings_restored_items">已恢复 %1$s 项设置</string>
-    <string name="import_confirm_title">恢复这份备份？</string>
-    <string name="import_confirm_message">会覆盖当前设置，其中有 %1$s 项会改变</string>
-    <string name="import_backup_date">备份时间：%1$s</string>
-    <string name="restore_backup">恢复</string>
 
     <!-- Setup guide -->
     <string name="setup_title">三步启用 HyperGO</string>

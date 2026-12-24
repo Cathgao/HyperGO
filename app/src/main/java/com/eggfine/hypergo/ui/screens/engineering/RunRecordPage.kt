@@ -39,6 +39,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -459,13 +460,14 @@ internal fun PageText(
     size: TextUnit,
     weight: FontWeight = FontWeight.Normal,
     modifier: Modifier = Modifier,
-    maxLines: Int = Int.MAX_VALUE
+    maxLines: Int = Int.MAX_VALUE,
+    align: TextAlign = TextAlign.Unspecified
 ) = when (LocalUiStyle.current) {
     UiStyle.MIUIX -> MiuixText(
-        text = text, color = color, fontSize = size, fontWeight = weight, lineHeight = size * 1.4f, maxLines = maxLines, modifier = modifier
+        text = text, color = color, fontSize = size, fontWeight = weight, lineHeight = size * 1.4f, maxLines = maxLines, textAlign = align, modifier = modifier
     )
     UiStyle.NATIVE -> M3Text(
-        text = text, color = color, fontSize = size, fontWeight = weight, lineHeight = size * 1.4f, maxLines = maxLines, modifier = modifier
+        text = text, color = color, fontSize = size, fontWeight = weight, lineHeight = size * 1.4f, maxLines = maxLines, textAlign = align, modifier = modifier
     )
 }
 

@@ -40,6 +40,7 @@ fun SettingsScreen(
     onHideLauncherIconChange: (Boolean) -> Unit,
     onOpenSubPage: (HyperGoSubPage) -> Unit,
     onExportBackup: () -> Unit,
+    onShareSettings: () -> Unit,
     onImportBackup: () -> Unit,
     onResetStatusBarConfig: () -> Unit,
     onResetAllConfig: () -> Unit
@@ -152,13 +153,21 @@ fun SettingsScreen(
             HyperGoSectionTitle(stringResource(R.string.backup_and_reset))
             HyperGoCard {
                 HyperGoActionItem(
-                    title = stringResource(R.string.export_settings_json),
-                    onClick = onExportBackup
+                    title = stringResource(R.string.page_share_settings),
+                    summary = stringResource(R.string.page_share_settings_summary),
+                    onClick = onShareSettings
                 )
                 HyperGoDivider()
                 HyperGoActionItem(
-                    title = stringResource(R.string.import_settings_json),
+                    title = stringResource(R.string.page_import_settings),
+                    summary = stringResource(R.string.page_import_settings_summary),
                     onClick = onImportBackup
+                )
+                HyperGoDivider()
+                HyperGoActionItem(
+                    title = stringResource(R.string.full_backup),
+                    summary = stringResource(R.string.full_backup_summary),
+                    onClick = onExportBackup
                 )
                 HyperGoDivider()
                 HyperGoActionItem(

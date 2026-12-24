@@ -1,10 +1,7 @@
 package com.eggfine.hypergo.data
 
-import android.content.ClipData
 import android.content.Context
-import android.content.Intent
 import android.os.Build
-import androidx.core.content.FileProvider
 import com.eggfine.hypergo.BuildConfig
 import com.eggfine.hypergo.FrameworkStatus
 import com.eggfine.hypergo.hook.core.SystemBridge
@@ -86,14 +83,4 @@ object ReportExporter {
             DiagnosticTools.runRootCommand("dumpsys activity exit-info $name | grep -E 'timestamp|reason|description' | head -n 60").output
         }.joinToString("\n\n")
     }
-
-    fun share(context: Context, file: File): Boolean = runCatching {
-        val uri = FileProvider.getUriForFile(context, "${context.packageName}.updates", file)
-        val send = Intent(Intent.ACTION_SEND)
-            .setType("application/zip")
-            .putExtra(Intent.EXTRA_STREAM, uri)
-            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        send.clipData = ClipData.newRawUri(file.name, uri)
-        context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-    }.isSuccess
 }

@@ -187,7 +187,6 @@
     <string name="all_module_settings_restored_defaults">All settings restored to defaults</string>
     <string name="settings_exported_items">Settings exported (%1$s items)</string>
     <string name="export_failed">Export failed: %1$s</string>
-    <string name="restore_failed">Restore failed: %1$s</string>
     <string name="couldnt_read_file">Couldn’t read the file</string>
     <string name="file_is_empty">The file is empty</string>
     <string name="file_is_too_large">The file is too large</string>
@@ -403,8 +402,6 @@
     <string name="framework_unbound">Not connected</string>
     <string name="state_off_closed">Off</string>
     <string name="backup_and_reset">Backup and reset</string>
-    <string name="export_settings_json">Export settings</string>
-    <string name="import_settings_json">Import settings</string>
     <string name="reset_status_bar_settings">Reset status bar settings</string>
     <string name="reset_all_settings">Reset all settings</string>
     <string name="reset_status_bar_message">All status bar settings go back to their defaults right away.</string>
@@ -1475,6 +1472,42 @@
     <string name="run_export_failed">Couldn’t create the report file</string>
     <string name="run_debug_summary">Notes what is not found and which errors are ignored. Only needed to look into a problem</string>
     <string name="needs_root">Needs root</string>
+    <string name="share_page">Share this page</string>
+    <string name="page_share_settings">Share settings</string>
+    <string name="page_share_settings_summary">Pick some settings and pass them on as a code, picture or file</string>
+    <string name="page_import_settings">Import settings</string>
+    <string name="page_import_settings_summary">From a code, a picture or a file</string>
+    <string name="full_backup">Full backup</string>
+    <string name="full_backup_summary">For a new phone. Has all settings and the texts you entered, so better not share it</string>
+    <string name="share_name">Name (optional)</string>
+    <string name="share_nothing">Everything here is at its default, there is nothing to share yet</string>
+    <string name="share_selected_count">%1$s of %2$s selected</string>
+    <string name="share_tag_risky">Risky</string>
+    <string name="share_tag_personal">Personal</string>
+    <string name="share_left_out">Risky and personal settings are not selected at first. Look at them before you add them</string>
+    <string name="share_without_files">Fonts and pictures are not included. The others have to import their own</string>
+    <string name="share_copy_code">Copy code</string>
+    <string name="share_as_picture">Picture</string>
+    <string name="share_as_file">File</string>
+    <string name="share_code_copied">Code copied. Paste it into any chat</string>
+    <string name="share_too_long">Too much for a picture. Use a code or a file</string>
+    <string name="share_failed">Couldn’t share it</string>
+    <string name="share_picture_title">HyperGO settings</string>
+    <string name="share_picture_hint">Save this picture and open it in HyperGO under Settings > Import settings</string>
+    <string name="share_picture_more">and %1$s more</string>
+    <string name="import_paste">Paste a code</string>
+    <string name="import_paste_summary">All HyperGO codes work, older ones too</string>
+    <string name="import_open">Open a picture or file</string>
+    <string name="import_open_summary">Pictures with a QR code, shared files and full backups</string>
+    <string name="import_no_code">No HyperGO settings found</string>
+    <string name="import_same">The same as your settings now</string>
+    <string name="import_untitled">Shared settings</string>
+    <string name="import_would_change">%1$s settings would change. Take out what you do not want</string>
+    <string name="import_newer">%1$s settings come from a newer HyperGO and are left out</string>
+    <string name="import_change">%1$s → %2$s</string>
+    <string name="import_button">Import %1$s</string>
+    <string name="import_others">Appearance and other settings of the app</string>
+    <string name="import_done">Imported %1$s settings</string>
     <string name="log_search">Search the log</string>
     <string name="log_filter_all">All</string>
     <string name="log_filter_warnings">Warnings</string>
@@ -1524,8 +1557,6 @@
     <string name="hot_reload_no_targets">No running apps can be hot reloaded</string>
     <string name="hot_reload_done">Hot reload finished: %1$s / %2$s succeeded</string>
     <string name="backup_open_output_failed">Couldn’t write the file</string>
-    <string name="backup_read_failed">Couldn’t read the backup file</string>
-    <string name="backup_missing_entries">Invalid backup: the entries field is missing</string>
     <string name="log_empty_no_root">No logs from this app. To see module logs from other apps, allow HyperGO in your root manager</string>
     <string name="log_empty">No HyperGO logs yet. Check that the module is enabled or turn on the debug log</string>
     <string name="su_unavailable">No root access. Allow HyperGO in your root manager</string>
@@ -1627,11 +1658,6 @@
     <string name="combined_icon_priority">Combined icon priority</string>
 
     <!-- Restoring a backup -->
-    <string name="settings_restored_items">Settings restored (%1$s items)</string>
-    <string name="import_confirm_title">Restore this backup?</string>
-    <string name="import_confirm_message">Your current settings are overwritten. Settings that change: %1$s</string>
-    <string name="import_backup_date">Backup created: %1$s</string>
-    <string name="restore_backup">Restore</string>
 
     <!-- Setup guide -->
     <string name="setup_title">Activate HyperGO in three steps</string>

@@ -55,7 +55,7 @@ data class CustomLight(
     }
 }
 
-/** Stores lights, and turns one into the code that users share. */
+/** Stores lights, and reads those that users share. */
 object CustomLightCodec {
     private const val PREFIX = "HyperGO-Light:"
 
@@ -72,9 +72,6 @@ object CustomLightCodec {
         emptyList()
     }
 
-    fun share(light: CustomLight): String =
-        PREFIX + Base64.encodeToString(toJson(light).toString().toByteArray(), Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
-
     /** The light in [text], which may have other words around the code; `null` without a usable code. */
     fun parseShared(text: String): CustomLight? {
         val code = text.substringAfter(PREFIX, "").takeWhile { it.isLetterOrDigit() || it == '-' || it == '_' }
@@ -88,7 +85,7 @@ object CustomLightCodec {
         }
     }
 
-    private fun toJson(light: CustomLight): JSONObject = JSONObject().apply {
+    internal fun toJson(light: CustomLight): JSONObject = JSONObject().apply {
         put("name", light.name)
         put("base", light.base.name)
         put("colors", JSONArray(light.colors.map(::hex)))
@@ -102,6 +99,9 @@ object CustomLightCodec {
         put("depth", shape.foldDepth.toDouble())
         put("speed", shape.speed.toDouble())
     }
+
+    /** A light that somebody else made. */
+    internal fun fromShared(json: JSONObject): CustomLight? = fromJson(json, CustomLight.newId())
 
     private fun fromJson(json: JSONObject, id: String): CustomLight? {
         val base = LightEffect.entries.firstOrNull { it.name == json.optString("base") } ?: return null

@@ -2,6 +2,7 @@ package com.eggfine.hypergo.ui
 
 import java.time.LocalDate
 import java.io.ByteArrayOutputStream
+import java.io.File
 import android.graphics.ImageDecoder
 import android.graphics.Bitmap
 import android.app.Application
@@ -31,7 +32,6 @@ import com.eggfine.hypergo.data.ReportExporter
 import com.eggfine.hypergo.data.HyperGoPreferences
 import com.eggfine.hypergo.data.InstalledRootManager
 import com.eggfine.hypergo.data.LauncherIconHelper
-import com.eggfine.hypergo.data.MapPreferences
 import com.eggfine.hypergo.data.RestartResult
 import com.eggfine.hypergo.data.RestartScope
 import com.eggfine.hypergo.data.RestartTarget
@@ -60,6 +60,13 @@ import com.eggfine.hypergo.ui.catalog.RiskySetting
 import com.eggfine.hypergo.ui.catalog.SettingCatalog
 import com.eggfine.hypergo.ui.catalog.SettingEntry
 import com.eggfine.hypergo.ui.designsystem.HighlightedRow
+import com.eggfine.hypergo.ui.share.ImportDraft
+import com.eggfine.hypergo.ui.share.QrCode
+import com.eggfine.hypergo.ui.share.ShareDraft
+import com.eggfine.hypergo.ui.share.SharePicture
+import com.eggfine.hypergo.ui.share.SharedConfigCodec
+import com.eggfine.hypergo.ui.share.SharedFiles
+import com.eggfine.hypergo.ui.share.Sharing
 import com.eggfine.hypergo.utils.WifiStaticIpState
 import com.eggfine.hypergo.utils.WirelessAdbManager
 import kotlinx.coroutines.cancelAndJoin
@@ -178,6 +185,8 @@ enum class HyperGoSubPage(@StringRes val titleRes: Int) {
     DIAGNOSTICS_LOGS(R.string.page_run_record),
     FULL_LOG(R.string.run_export_log),
     ADVANCED_TOOLS(R.string.page_advanced_tools),
+    SHARE_SETTINGS(R.string.page_share_settings),
+    IMPORT_SETTINGS(R.string.page_import_settings),
 
     /** Everything that differs from the defaults, across all pages. */
     MODIFIED(R.string.page_modified_settings)
@@ -200,9 +209,6 @@ data class HyperGoMessage(val text: String, val canUndo: Boolean = false)
 
 /** A switch that was turned on for the first time and waits for the user to accept its risk. */
 data class RiskPrompt(val setting: RiskySetting)
-
-/** A backup that was read but not applied yet. */
-data class ImportPrompt(val backup: BackupContent, val changedSettings: Int)
 
 /** A light while it is in the light workshop. Nothing is stored before the user saves it. */
 data class LightDraft(
@@ -266,7 +272,9 @@ data class HyperGoUiState(
     val prefsSnapshot: Map<String, Any?> = emptyMap(),
     val restartInProgress: Boolean = false,
     val riskPrompt: RiskPrompt? = null,
-    val importPrompt: ImportPrompt? = null,
+    /** Settings on their way out, and in. */
+    val shareDraft: ShareDraft? = null,
+    val importDraft: ImportDraft? = null,
     val needsRootAuthPrompt: Boolean = false,
     val installedRootManager: InstalledRootManager? = null,
     val highlightedRow: HighlightedRow? = null,
@@ -1072,63 +1080,109 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         showMessage(msg)
     }
 
-    /** Reads a backup and asks before anything is overwritten. */
-    fun readBackupFromUri(uri: Uri) {
-        val ctx = getApplication<Application>()
-        BackupAndRestoreHelper.readFromUri(ctx, uri).fold(
-            onSuccess = { backup ->
-                val preview = MapPreferences(prefs.readAllLocalPrefsSnapshot() + backup.values)
-                val imported = ConfigSnapshot(
-                    statusBar = StatusBarConfig.fromPreferences(preview),
-                    system = SystemModulesConfig.fromPreferences(preview)
-                )
-                val current = localState.value.config
-                localState.value = localState.value.copy(
-                    importPrompt = ImportPrompt(
-                        backup = backup,
-                        changedSettings = SettingCatalog.entries.count { it.differs(current, imported) }
-                    )
-                )
-            },
-            onFailure = { e ->
-                showMessage(HyperGoApp.str(R.string.restore_failed, e.message ?: e.javaClass.simpleName))
+    /** Opens the page to share settings from; [page] is where they belong, `null` offers all of them. */
+    fun openShare(page: HyperGoSubPage?) {
+        val state = localState.value
+        localState.value = state.copy(shareDraft = Sharing.draft(state.config, page, state.lights))
+        openSubPage(HyperGoSubPage.SHARE_SETTINGS)
+    }
+
+    fun updateShare(draft: ShareDraft) {
+        localState.value = localState.value.copy(shareDraft = draft)
+    }
+
+    /** The code of what is chosen, for the clipboard. */
+    fun shareCode(): String? = localState.value.shareDraft?.let { SharedConfigCodec.encode(Sharing.create(it)) }
+
+    fun shareAsFile() {
+        val draft = localState.value.shareDraft ?: return
+        val code = shareCode() ?: return
+        shareFile("text/plain") { app -> SharedFiles.write(app, draft.name, "txt") { it.writeText(code) } }
+    }
+
+    fun shareAsPicture(picture: SharePicture) {
+        viewModelScope.launch {
+            val bitmap = runCatching { picture.toBitmap() }.getOrNull()
+                ?: return@launch showMessage(HyperGoApp.str(R.string.share_failed))
+            shareFile("image/png") { app ->
+                SharedFiles.write(app, picture.name, "png") { file ->
+                    file.outputStream().use { bitmap.copy(Bitmap.Config.ARGB_8888, false).compress(Bitmap.CompressFormat.PNG, 100, it) }
+                }
             }
-        )
+        }
     }
 
-    fun dismissImport() {
-        localState.value = localState.value.copy(importPrompt = null)
+    private fun shareFile(type: String, write: (Application) -> File) {
+        viewModelScope.launch {
+            val app = getApplication<Application>()
+            val file = withContext(Dispatchers.IO) { runCatching { write(app) }.getOrNull() }
+            if (file == null || !SharedFiles.share(app, file, type)) showMessage(HyperGoApp.str(R.string.share_failed))
+        }
     }
 
-    fun confirmImport() {
-        val backup = localState.value.importPrompt?.backup ?: return
-        dismissImport()
+    /** Shows what the settings in [text] would change; nothing is taken over before the user has seen it. */
+    fun readShared(text: String?) {
+        viewModelScope.launch {
+            val shared = withContext(Dispatchers.Default) { text?.let(SharedConfigCodec::parse) }
+            if (shared == null) return@launch showMessage(HyperGoApp.str(R.string.import_no_code))
+            openImport(Sharing.preview(shared, localState.value.config))
+        }
+    }
+
+    /** The same for a picture with a code, a file with one, or a full backup. */
+    fun readSharedFrom(uri: Uri) {
+        val app = getApplication<Application>()
+        viewModelScope.launch {
+            val isPicture = app.contentResolver.getType(uri)?.startsWith("image/") == true
+            val text = withContext(Dispatchers.IO) {
+                runCatching { if (isPicture) QrCode.read(app, uri) else BackupAndRestoreHelper.readText(app, uri) }.getOrNull()
+            }
+            val backup = text?.takeIf { it.trimStart().startsWith("{") }?.let(BackupAndRestoreHelper::parse)
+            if (backup != null) openImport(Sharing.preview(backup, localState.value.config)) else readShared(text)
+        }
+    }
+
+    private fun openImport(draft: ImportDraft) {
+        localState.value = localState.value.copy(importDraft = draft)
+        openSubPage(HyperGoSubPage.IMPORT_SETTINGS)
+    }
+
+    fun updateImport(draft: ImportDraft) {
+        localState.value = localState.value.copy(importDraft = draft)
+    }
+
+    /** Takes over what is selected. The risks in it were confirmed on the page. */
+    fun applyImport() {
+        val draft = localState.value.importDraft ?: return
+        for (risk in draft.risks) prefs.acceptRisk(risk.name)
         finishSaving()
-        undoable(HyperGoApp.str(R.string.settings_restored_items, backup.values.size)) {
-            val old = localState.value.system
-            val before = old.framework
-            BackupAndRestoreHelper.apply(prefs, backup)
-            val system = prefs.readSystemConfig()
-            noteChanges(old, system)
-            SafeModeFuse.updatePolicy(
-                isEnabled = system.engineering.safeModeFuseEnabled,
-                maxFailures = system.engineering.safeModeFuseThreshold
-            )
-            localState.value = localState.value.copy(
-                appearance = prefs.readAppearance(),
-                lights = prefs.lights,
-                themeMode = prefs.themeMode,
-                predictiveBackEnabled = prefs.predictiveBackEnabled,
-                updateCheckEnabled = prefs.updateCheckEnabled,
-                update = knownUpdate(),
-                statusBar = prefs.readStatusBarConfig(),
-                system = system,
-                moduleEnabled = prefs.moduleEnabled,
-                debugLogEnabled = prefs.debugLogEnabled
-            )
+        undoable(HyperGoApp.str(R.string.import_done, draft.count)) {
+            val before = localState.value.system.framework
+            if (draft.backup != null && draft.withOthers) restoreOthers(draft.backup)
+            val result = draft.result
+            store(result.statusBar, result.system)
+            val room = CustomLight.MAX_COUNT - localState.value.lights.size
+            val lights = draft.lights.filter { it.id in draft.selectedLights }.take(room.coerceAtLeast(0))
+            if (lights.isNotEmpty()) storeLights(localState.value.lights + lights)
             syncLauncherIcon()
             syncFixedPort(before)
         }
+        navigateBack()
+    }
+
+    /** The part of a backup that is no setting of a page. */
+    private fun restoreOthers(backup: BackupContent) {
+        BackupAndRestoreHelper.apply(prefs, backup)
+        localState.value = localState.value.copy(
+            appearance = prefs.readAppearance(),
+            lights = prefs.lights,
+            themeMode = prefs.themeMode,
+            predictiveBackEnabled = prefs.predictiveBackEnabled,
+            updateCheckEnabled = prefs.updateCheckEnabled,
+            update = knownUpdate(),
+            moduleEnabled = prefs.moduleEnabled,
+            debugLogEnabled = prefs.debugLogEnabled
+        )
     }
 
     fun importRemoteFileFromUri(targetFileName: String, uri: Uri) {
@@ -1533,7 +1587,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
             }
             val file = ReportExporter.create(app, prefs, framework, reports, problems)
             localState.value = localState.value.copy(isExporting = false, hookReports = reports)
-            if (file == null || !ReportExporter.share(app, file)) showMessage(HyperGoApp.str(R.string.run_export_failed))
+            if (file == null || !SharedFiles.share(app, file, "application/zip")) showMessage(HyperGoApp.str(R.string.run_export_failed))
         }
     }
 

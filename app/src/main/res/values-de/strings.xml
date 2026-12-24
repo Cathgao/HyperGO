@@ -187,7 +187,6 @@
     <string name="all_module_settings_restored_defaults">Alle Einstellungen auf Standard zurückgesetzt</string>
     <string name="settings_exported_items">Einstellungen exportiert (Einträge: %1$s)</string>
     <string name="export_failed">Export fehlgeschlagen: %1$s</string>
-    <string name="restore_failed">Wiederherstellung fehlgeschlagen: %1$s</string>
     <string name="couldnt_read_file">Datei konnte nicht gelesen werden</string>
     <string name="file_is_empty">Die Datei ist leer</string>
     <string name="file_is_too_large">Die Datei ist zu groß</string>
@@ -403,8 +402,6 @@
     <string name="framework_unbound">Nicht verbunden</string>
     <string name="state_off_closed">Aus</string>
     <string name="backup_and_reset">Sichern und zurücksetzen</string>
-    <string name="export_settings_json">Einstellungen exportieren</string>
-    <string name="import_settings_json">Einstellungen importieren</string>
     <string name="reset_status_bar_settings">Statusleiste zurücksetzen</string>
     <string name="reset_all_settings">Alle Einstellungen zurücksetzen</string>
     <string name="reset_status_bar_message">Alle Einstellungen der Statusleiste werden sofort auf die Standardwerte zurückgesetzt.</string>
@@ -1475,6 +1472,42 @@
     <string name="run_export_failed">Bericht konnte nicht erstellt werden</string>
     <string name="run_debug_summary">Hält fest, was fehlt und welche Fehler übergangen werden. Nur zur Fehlersuche nötig</string>
     <string name="needs_root">Braucht Root</string>
+    <string name="share_page">Diese Seite teilen</string>
+    <string name="page_share_settings">Einstellungen teilen</string>
+    <string name="page_share_settings_summary">Einstellungen auswählen und als Code, Bild oder Datei weitergeben</string>
+    <string name="page_import_settings">Einstellungen importieren</string>
+    <string name="page_import_settings_summary">Aus Code, Bild oder Datei</string>
+    <string name="full_backup">Vollständiges Backup</string>
+    <string name="full_backup_summary">Für ein neues Handy. Enthält alle Einstellungen und deine Texte, also besser nicht teilen</string>
+    <string name="share_name">Name (optional)</string>
+    <string name="share_nothing">Hier ist alles auf Standard, es gibt nichts zu teilen</string>
+    <string name="share_selected_count">%1$s von %2$s ausgewählt</string>
+    <string name="share_tag_risky">Riskant</string>
+    <string name="share_tag_personal">Persönlich</string>
+    <string name="share_left_out">Riskantes und Persönliches ist anfangs nicht ausgewählt. Bitte vor dem Hinzufügen ansehen</string>
+    <string name="share_without_files">Schriften und Bilder sind nicht dabei. Die anderen müssen eigene importieren</string>
+    <string name="share_copy_code">Code kopieren</string>
+    <string name="share_as_picture">Bild</string>
+    <string name="share_as_file">Datei</string>
+    <string name="share_code_copied">Code kopiert. Einfach in einen Chat einfügen</string>
+    <string name="share_too_long">Zu viel für ein Bild. Nimm einen Code oder eine Datei</string>
+    <string name="share_failed">Teilen fehlgeschlagen</string>
+    <string name="share_picture_title">HyperGO-Einstellungen</string>
+    <string name="share_picture_hint">Bild speichern und in HyperGO unter Einstellungen > Einstellungen importieren öffnen</string>
+    <string name="share_picture_more">und %1$s weitere</string>
+    <string name="import_paste">Code einfügen</string>
+    <string name="import_paste_summary">Alle HyperGO-Codes funktionieren, auch ältere</string>
+    <string name="import_open">Bild oder Datei öffnen</string>
+    <string name="import_open_summary">Bilder mit QR-Code, geteilte Dateien und Backups</string>
+    <string name="import_no_code">Keine HyperGO-Einstellungen gefunden</string>
+    <string name="import_same">Wie deine jetzigen Einstellungen</string>
+    <string name="import_untitled">Geteilte Einstellungen</string>
+    <string name="import_would_change">%1$s Einstellungen würden sich ändern. Abwählen, was du nicht willst</string>
+    <string name="import_newer">%1$s stammen aus einem neueren HyperGO und entfallen</string>
+    <string name="import_change">%1$s → %2$s</string>
+    <string name="import_button">%1$s importieren</string>
+    <string name="import_others">Aussehen und weitere App-Einstellungen</string>
+    <string name="import_done">%1$s importiert</string>
     <string name="log_search">Protokoll durchsuchen</string>
     <string name="log_filter_all">Alle</string>
     <string name="log_filter_warnings">Warnungen</string>
@@ -1524,8 +1557,6 @@
     <string name="hot_reload_no_targets">Keine laufenden Apps für Hot Reload verfügbar</string>
     <string name="hot_reload_done">Hot Reload abgeschlossen: %1$s / %2$s erfolgreich</string>
     <string name="backup_open_output_failed">Datei konnte nicht geschrieben werden</string>
-    <string name="backup_read_failed">Sicherungsdatei konnte nicht gelesen werden</string>
-    <string name="backup_missing_entries">Ungültige Sicherung: Das Feld „entries“ fehlt</string>
     <string name="log_empty_no_root">Keine Protokolle dieser App. Für Modulprotokolle aus anderen Apps HyperGO im Root-Manager den Zugriff erlauben</string>
     <string name="log_empty">Noch keine HyperGO-Protokolle. Prüfen, ob das Modul aktiviert ist, oder das Debug-Protokoll einschalten</string>
     <string name="su_unavailable">Kein Root-Zugriff. HyperGO im Root-Manager den Zugriff erlauben</string>
@@ -1627,11 +1658,6 @@
     <string name="combined_icon_priority">Priorität im kombinierten Symbol</string>
 
     <!-- Restoring a backup -->
-    <string name="settings_restored_items">Einstellungen wiederhergestellt (%1$s Einträge)</string>
-    <string name="import_confirm_title">Diese Sicherung wiederherstellen?</string>
-    <string name="import_confirm_message">Die aktuellen Einstellungen werden überschrieben. Einstellungen, die sich ändern: %1$s</string>
-    <string name="import_backup_date">Sicherung erstellt: %1$s</string>
-    <string name="restore_backup">Wiederherstellen</string>
 
     <!-- Setup guide -->
     <string name="setup_title">HyperGO in drei Schritten aktivieren</string>
