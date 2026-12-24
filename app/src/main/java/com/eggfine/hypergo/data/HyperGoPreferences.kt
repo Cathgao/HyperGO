@@ -2,42 +2,51 @@ package com.eggfine.hypergo.data
 
 import android.content.Context
 import android.content.SharedPreferences
-import androidx.annotation.StringRes
 import com.eggfine.hypergo.HyperGoApp
-import com.eggfine.hypergo.R
 import com.eggfine.hypergo.hook.core.PrefKeys
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
-
-enum class UiStyle(@StringRes val labelRes: Int, @StringRes val descriptionRes: Int) {
-    MIUIX(R.string.miuix_hyperos_style, R.string.hyperos_visual_language_and_interactions),
-    NATIVE(R.string.native_material_3, R.string.androids_material_you_dynamic_colors)
-}
-
-enum class ThemeMode(@StringRes val labelRes: Int) {
-    SYSTEM(R.string.follow_system),
-    LIGHT(R.string.light),
-    DARK(R.string.dark)
-}
 
 class HyperGoPreferences(context: Context) {
     private val localPrefs: SharedPreferences =
         context.applicationContext.getSharedPreferences(LOCAL_PREFS_NAME, Context.MODE_PRIVATE)
 
-    var uiStyle: UiStyle
-        get() {
-            val name = localPrefs.getString(KEY_UI_STYLE, UiStyle.MIUIX.name)
-            return UiStyle.entries.firstOrNull { it.name == name } ?: UiStyle.MIUIX
-        }
+    var theme: AppTheme
+        get() = readEnum(KEY_APP_THEME)
+            // Older versions stored only the component family.
+            ?: if (readEnum<UiStyle>(KEY_UI_STYLE) == UiStyle.NATIVE) AppTheme.MATERIAL else AppTheme.GLASS
         set(value) {
-            localPrefs.edit().putString(KEY_UI_STYLE, value.name).apply()
+            localPrefs.edit().putString(KEY_APP_THEME, value.name).remove(KEY_UI_STYLE).apply()
         }
 
-    var themeMode: ThemeMode
-        get() {
-            val name = localPrefs.getString(KEY_THEME_MODE, ThemeMode.SYSTEM.name)
-            return ThemeMode.entries.firstOrNull { it.name == name } ?: ThemeMode.SYSTEM
+    /** The light the user chose for [theme]; each theme keeps its own. */
+    fun readAppearance(theme: AppTheme = this.theme): Appearance {
+        val default = Appearance.defaultFor(theme)
+        return when (theme) {
+            AppTheme.GLASS -> default.copy(effect = readEnum(KEY_GLASS_EFFECT) ?: default.effect)
+            AppTheme.CLASSIC -> default.copy(
+                effect = readEnum(KEY_CLASSIC_EFFECT) ?: default.effect,
+                area = readEnum(KEY_CLASSIC_AREA) ?: default.area
+            )
+            AppTheme.MATERIAL -> default
         }
+    }
+
+    fun saveAppearance(appearance: Appearance) {
+        theme = appearance.theme
+        val editor = localPrefs.edit()
+        when (appearance.theme) {
+            AppTheme.GLASS -> editor.putString(KEY_GLASS_EFFECT, appearance.effect.name)
+            AppTheme.CLASSIC -> editor
+                .putString(KEY_CLASSIC_EFFECT, appearance.effect.name)
+                .putString(KEY_CLASSIC_AREA, appearance.area.name)
+            AppTheme.MATERIAL -> Unit
+        }
+        editor.apply()
+    }
+
+    var themeMode: ThemeMode
+        get() = readEnum(KEY_THEME_MODE) ?: ThemeMode.SYSTEM
         set(value) {
             localPrefs.edit().putString(KEY_THEME_MODE, value.name).apply()
         }
@@ -108,6 +117,40 @@ class HyperGoPreferences(context: Context) {
         }
     }
 
+    /** Whether HyperGO asks GitHub for a newer version, at most once a day. */
+    var updateCheckEnabled: Boolean
+        get() = localPrefs.getBoolean(KEY_UPDATE_CHECK, true)
+        set(value) {
+            localPrefs.edit().putBoolean(KEY_UPDATE_CHECK, value).apply()
+        }
+
+    /** When GitHub was last asked, in milliseconds. */
+    var lastUpdateCheck: Long
+        get() = localPrefs.getLong(KEY_LAST_UPDATE_CHECK, 0L)
+        set(value) {
+            localPrefs.edit().putLong(KEY_LAST_UPDATE_CHECK, value).apply()
+        }
+
+    /** The tag of the newest version on GitHub, so that the hint stays between checks. */
+    var knownUpdate: String?
+        get() = localPrefs.getString(KEY_KNOWN_UPDATE, null)
+        set(value) {
+            localPrefs.edit().putString(KEY_KNOWN_UPDATE, value).apply()
+        }
+
+    var ignoredUpdate: String?
+        get() = localPrefs.getString(KEY_IGNORED_UPDATE, null)
+        set(value) {
+            localPrefs.edit().putString(KEY_IGNORED_UPDATE, value).apply()
+        }
+
+    /** Whether a root command has worked before, so that another one does not make a prompt appear. */
+    var hasUsedRoot: Boolean
+        get() = localPrefs.getBoolean(KEY_HAS_USED_ROOT, false)
+        set(value) {
+            localPrefs.edit().putBoolean(KEY_HAS_USED_ROOT, value).apply()
+        }
+
     /** Whether the user already agreed to the risk called [key]; every risk is explained once. */
     fun isRiskAccepted(key: String): Boolean = localPrefs.getBoolean(KEY_RISK_ACCEPTED_PREFIX + key, false)
 
@@ -124,6 +167,9 @@ class HyperGoPreferences(context: Context) {
     var recentPageNames: List<String>
         get() = readList(KEY_RECENT_PAGES)
         set(value) = writeList(KEY_RECENT_PAGES, value)
+
+    private inline fun <reified T : Enum<T>> readEnum(key: String): T? =
+        localPrefs.getString(key, null)?.let { name -> enumValues<T>().firstOrNull { it.name == name } }
 
     private fun readList(key: String): List<String> =
         localPrefs.getString(key, null).orEmpty().split('\n').filter { it.isNotEmpty() }
@@ -187,7 +233,16 @@ class HyperGoPreferences(context: Context) {
 
     companion object {
         private const val LOCAL_PREFS_NAME = "hypergo_ui_prefs"
-        private const val KEY_UI_STYLE = "ui_style"
+        internal const val KEY_UI_STYLE = "ui_style"
+        internal const val KEY_APP_THEME = "app_theme"
+        private const val KEY_GLASS_EFFECT = "glass_light_effect"
+        private const val KEY_CLASSIC_EFFECT = "classic_light_effect"
+        private const val KEY_CLASSIC_AREA = "classic_light_area"
+        private const val KEY_UPDATE_CHECK = "update_check_enabled"
+        private const val KEY_LAST_UPDATE_CHECK = "_hypergo_last_update_check"
+        private const val KEY_KNOWN_UPDATE = "_hypergo_known_update"
+        private const val KEY_IGNORED_UPDATE = "_hypergo_ignored_update"
+        private const val KEY_HAS_USED_ROOT = "_hypergo_has_used_root"
         private const val KEY_THEME_MODE = "theme_mode"
         private const val KEY_PREDICTIVE_BACK_ENABLED = "predictive_back_enabled"
         private const val KEY_NEEDS_REMOTE_SYNC = "_hypergo_needs_remote_sync"

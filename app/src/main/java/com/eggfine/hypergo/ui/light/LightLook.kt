@@ -1,0 +1,260 @@
+package com.eggfine.hypergo.ui.light
+
+import androidx.compose.runtime.Immutable
+import androidx.compose.ui.graphics.Color
+import com.eggfine.hypergo.data.LightEffect
+import com.eggfine.hypergo.ui.ModuleStatus
+
+/** What the light is behind: a whole page, or only the card at its top. */
+internal enum class LightPlace { PAGE, CARD }
+
+/** What the light shows. */
+internal enum class LightScene {
+    /** The mark of the module status: `>>`, `!`, `||` or `×`. */
+    STATUS,
+
+    /** The HyperGO logo in the middle. */
+    LOGO,
+
+    /** Only colour, for pages whose content starts at the top. */
+    PLAIN
+}
+
+/**
+ * Everything an effect needs to draw one picture, by the names of the uniforms in [LightShaders].
+ * Pictures of the same effect have the same names in the same order, so any two can be blended.
+ */
+@Immutable
+internal class LightLook private constructor(
+    val effect: LightEffect,
+    val isDark: Boolean,
+    /** Whether the graphic stays in the middle of a wide screen, instead of at the end of the line. */
+    val isCentered: Boolean,
+    /** Which mark [LightShaders] draws. */
+    val form: Float,
+    /** How fast the light moves; 0 for a state in which nothing runs. */
+    val speed: Float,
+    val startTime: Float,
+    val names: List<String>,
+    val values: List<FloatArray>
+) {
+    companion object {
+        private const val LOGO_FORM = 4f
+
+        fun of(
+            effect: LightEffect,
+            place: LightPlace,
+            scene: LightScene,
+            status: ModuleStatus,
+            isDark: Boolean
+        ): LightLook {
+            val isPage = place == LightPlace.PAGE
+            val values = linkedMapOf(
+                "uSurface" to when {
+                    isPage -> if (isDark) color(0x000000) else color(0xF7F7F7)
+                    else -> if (isDark) color(0x242424) else color(0xFFFFFF)
+                },
+                "uDark" to floatArrayOf(if (isDark) 1f else 0f)
+            )
+            when (effect) {
+                LightEffect.REFRACTION -> values.putRefraction(isPage, scene, status, isDark)
+                LightEffect.FLOW -> values.putFlow(isPage, scene, status, isDark)
+            }
+            val isStatus = scene == LightScene.STATUS
+            return LightLook(
+                effect = effect,
+                isDark = isDark,
+                isCentered = scene == LightScene.LOGO,
+                form = if (isStatus) status.form else LOGO_FORM,
+                speed = if (isStatus) status.speed else 1f,
+                startTime = when {
+                    effect == LightEffect.FLOW -> if (scene == LightScene.LOGO) 11f else 7f
+                    scene == LightScene.LOGO -> 14f
+                    isStatus && status == ModuleStatus.PAUSED -> 13f
+                    else -> 6f
+                },
+                names = values.keys.toList(),
+                values = values.values.toList()
+            )
+        }
+
+        private val ModuleStatus.form: Float
+            get() = when (this) {
+                ModuleStatus.CONNECTING -> LOGO_FORM
+                ModuleStatus.ACTIVE -> 0f
+                ModuleStatus.TRIPPED -> 1f
+                ModuleStatus.PAUSED -> 2f
+                ModuleStatus.INACTIVE -> 3f
+            }
+
+        private val ModuleStatus.speed: Float
+            get() = when (this) {
+                ModuleStatus.CONNECTING, ModuleStatus.ACTIVE -> 1f
+                ModuleStatus.TRIPPED -> 0.6f
+                ModuleStatus.PAUSED, ModuleStatus.INACTIVE -> 0f
+            }
+
+        private fun MutableMap<String, FloatArray>.putRefraction(
+            isPage: Boolean,
+            scene: LightScene,
+            status: ModuleStatus,
+            isDark: Boolean
+        ) {
+            val tipX: Float
+            val bend: Float
+            val slope: Float
+            when (status.takeIf { scene == LightScene.STATUS }) {
+                ModuleStatus.TRIPPED -> { tipX = 0.90f; bend = 0.45f; slope = 0f }
+                ModuleStatus.PAUSED -> { tipX = 1.10f; bend = 0.12f; slope = 0.18f }
+                ModuleStatus.INACTIVE -> { tipX = 0.90f; bend = 0f; slope = 0.75f }
+                else -> { tipX = 0.86f; bend = 0.92f; slope = 0f }
+            }
+            when {
+                isPage && scene == LightScene.STATUS -> {
+                    put("uAt", floatArrayOf(0.770f, 0.450f, 0.93f))
+                    put("uFade", floatArrayOf(1.05f, 1.85f))
+                    put("uTip", floatArrayOf(tipX, 0.46f, bend, slope))
+                    put("uQuiet", quiet(isDark, 0.58f, 0.90f, 0.72f, 1.10f))
+                }
+
+                isPage && scene == LightScene.LOGO -> {
+                    put("uAt", floatArrayOf(0.5f, 0.455f, 0.44f))
+                    put("uFade", floatArrayOf(1.15f, 1.95f))
+                    put("uTip", floatArrayOf(0.93f, 0.50f, bend, slope))
+                    put("uQuiet", quiet(isDark, -2f, -1f, 0.50f, 0.78f))
+                }
+
+                isPage -> {
+                    put("uAt", floatArrayOf(4f, 4f, 0.9f))
+                    put("uFade", floatArrayOf(0.55f, 1.25f))
+                    put("uTip", floatArrayOf(0.98f, 0.20f, bend, slope))
+                    put("uQuiet", quiet(isDark, 0.58f, 0.90f, 0.72f, 1.10f))
+                }
+
+                scene == LightScene.STATUS -> {
+                    put("uAt", floatArrayOf(0.800f, 0.236f, 0.78f))
+                    put("uFade", floatArrayOf(8f, 9f))
+                    put("uTip", floatArrayOf(tipX, 0.25f, bend, slope))
+                    put("uQuiet", quiet(isDark, 0.55f, 0.85f, 8f, 9f))
+                }
+
+                else -> {
+                    put("uAt", floatArrayOf(0.5f, 0.205f, 0.36f))
+                    put("uFade", floatArrayOf(8f, 9f))
+                    put("uTip", floatArrayOf(0.95f, 0.24f, bend, slope))
+                    put("uQuiet", quiet(isDark, -2f, -1f, 0.30f, 0.52f))
+                }
+            }
+            val colors = when (status) {
+                ModuleStatus.CONNECTING, ModuleStatus.ACTIVE ->
+                    if (isDark) listOf(if (isPage) 0x03090C else 0x0A1518, 0x0F86BA, 0x1FAE8C, 0xBFF6FF)
+                    else listOf(0xF0F4F7, 0x1F86AE, 0x3DB39C, 0xFFFFFF)
+
+                ModuleStatus.TRIPPED ->
+                    if (isDark) listOf(if (isPage) 0x0B0702 else 0x17100A, 0xC46A0C, 0xE39A2E, 0xFFE9C2)
+                    else listOf(0xF9F5EF, 0xDF7A12, 0xF0A43C, 0xFFFFFF)
+
+                ModuleStatus.PAUSED ->
+                    if (isDark) listOf(if (isPage) 0x07080A else 0x15171A, 0x5C6678, 0x7F8AA0, 0xE6ECF8)
+                    else listOf(0xF3F4F6, 0x717C8F, 0x98A2B3, 0xFFFFFF)
+
+                ModuleStatus.INACTIVE ->
+                    if (isDark) listOf(if (isPage) 0x0C0405 else 0x180C0E, 0xC22B33, 0xD9525F, 0xFFD3D3)
+                    else listOf(0xFAF3F3, 0xD0393F, 0xE8737A, 0xFFFFFF)
+            }
+            put("uBase", color(colors[0]))
+            put("uNear", color(colors[1]))
+            put("uFar", color(colors[2]))
+            put("uInk", color(colors[3]))
+        }
+
+        private fun MutableMap<String, FloatArray>.putFlow(
+            isPage: Boolean,
+            scene: LightScene,
+            status: ModuleStatus,
+            isDark: Boolean
+        ) {
+            when {
+                isPage && scene == LightScene.STATUS -> {
+                    put("uAt", floatArrayOf(0.735f, 0.455f, 0.78f))
+                    put("uFade", floatArrayOf(0.75f, 1.95f))
+                    put("uQuiet", quiet(isDark, 0.50f, 0.85f, 0.72f, 1.20f))
+                }
+
+                isPage && scene == LightScene.LOGO -> {
+                    put("uAt", floatArrayOf(0.5f, 0.455f, 0.44f))
+                    put("uFade", floatArrayOf(0.75f, 1.95f))
+                    put("uQuiet", quiet(isDark, -2f, -1f, 0.50f, 0.78f))
+                }
+
+                isPage -> {
+                    put("uAt", floatArrayOf(4f, 4f, 0.9f))
+                    put("uFade", floatArrayOf(0.35f, 1.15f))
+                    put("uQuiet", quiet(isDark, 0.50f, 0.85f, 0.72f, 1.20f))
+                }
+
+                scene == LightScene.STATUS -> {
+                    put("uAt", floatArrayOf(0.772f, 0.236f, 0.60f))
+                    put("uFade", floatArrayOf(8f, 9f))
+                    put("uQuiet", quiet(isDark, 0.45f, 0.80f, 8f, 9f))
+                }
+
+                else -> {
+                    put("uAt", floatArrayOf(0.5f, 0.205f, 0.34f))
+                    put("uFade", floatArrayOf(8f, 9f))
+                    put("uQuiet", quiet(isDark, -2f, -1f, 0.24f, 0.40f))
+                }
+            }
+            put(
+                "uTall",
+                floatArrayOf(
+                    when {
+                        isPage -> 1.7f
+                        scene == LightScene.STATUS -> 0.47f
+                        else -> 0.575f
+                    }
+                )
+            )
+            val colors = when (status) {
+                ModuleStatus.CONNECTING, ModuleStatus.ACTIVE ->
+                    if (isDark) listOf(0x0C4676, 0x0E7060, 0x0B5570, 0x357A35)
+                    else listOf(0x9CCBFF, 0x97EFD6, 0x8FE6EE, 0xC4F3AE)
+
+                ModuleStatus.TRIPPED ->
+                    if (isDark) listOf(0x5E3408, 0x8A4A0A, 0x5A2620, 0x7A5208)
+                    else listOf(0xFFE2A6, 0xFFC183, 0xFFCBC0, 0xFFD795)
+
+                ModuleStatus.PAUSED ->
+                    if (isDark) listOf(0x2C3444, 0x434F63, 0x262C39, 0x3A4557)
+                    else listOf(0xD6DCE9, 0xBFCADB, 0xE1E5EF, 0xCBD5E4)
+
+                ModuleStatus.INACTIVE ->
+                    if (isDark) listOf(0x5C1740, 0x8A2028, 0x401C5C, 0x7C2A20)
+                    else listOf(0xFFC6E6, 0xFF9FA6, 0xE4CBFF, 0xFFBBAE)
+            }
+            listOf("uA", "uB", "uC", "uD").forEachIndexed { i, name -> put(name, color(colors[i])) }
+        }
+
+        /** Where text stands in dark mode the light stays low; light mode does not need that. */
+        private fun quiet(isDark: Boolean, vararg area: Float): FloatArray =
+            if (isDark) area else floatArrayOf(-2f, -1f, 9f, 10f)
+    }
+}
+
+internal fun color(rgb: Int): FloatArray =
+    floatArrayOf((rgb shr 16 and 0xFF) / 255f, (rgb shr 8 and 0xFF) / 255f, (rgb and 0xFF) / 255f)
+
+/** Colours for text on flowing light: dark and saturated by day, pale at night. */
+internal fun statusInk(status: ModuleStatus, isDark: Boolean): List<Color> = when (status) {
+    ModuleStatus.CONNECTING, ModuleStatus.ACTIVE ->
+        if (isDark) listOf(0xFFA6E4FF, 0xFFA9F2E2, 0xFFD3F7B4) else listOf(0xFF064C74, 0xFF05564F, 0xFF265A22)
+
+    ModuleStatus.TRIPPED ->
+        if (isDark) listOf(0xFFFFD9A0, 0xFFFFE2B8, 0xFFFFEFC2) else listOf(0xFF7C340A, 0xFF7D4000, 0xFF6A4600)
+
+    ModuleStatus.PAUSED ->
+        if (isDark) listOf(0xFFDCE4F2, 0xFFC6D0E2) else listOf(0xFF343D4E, 0xFF48526A)
+
+    ModuleStatus.INACTIVE ->
+        if (isDark) listOf(0xFFFFC2D6, 0xFFFFC4C4, 0xFFF3CCFF) else listOf(0xFF84192D, 0xFF8C2222, 0xFF702462)
+}.map { Color(it) }

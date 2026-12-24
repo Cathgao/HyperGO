@@ -102,7 +102,12 @@ object BackupAndRestoreHelper {
 
     /** Overwrites the stored settings with [backup]; settings it does not contain stay as they are. */
     fun apply(prefs: HyperGoPreferences, backup: BackupContent) {
-        prefs.getLocalPreferences().edit().putAll(backup.values).apply()
+        val local = prefs.getLocalPreferences().edit().putAll(backup.values)
+        // An older backup names only the component family, see HyperGoPreferences.theme.
+        if (HyperGoPreferences.KEY_UI_STYLE in backup.values && HyperGoPreferences.KEY_APP_THEME !in backup.values) {
+            local.remove(HyperGoPreferences.KEY_APP_THEME)
+        }
+        local.apply()
         val remoteEditor = HyperGoApp.getRemotePrefsOrNull()?.edit()
         if (remoteEditor != null) {
             remoteEditor.putAll(backup.values).apply()

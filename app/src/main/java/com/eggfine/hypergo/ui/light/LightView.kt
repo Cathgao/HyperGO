@@ -1,0 +1,123 @@
+package com.eggfine.hypergo.ui.light
+
+import android.animation.ValueAnimator
+import android.content.Context
+import android.os.PowerManager
+import androidx.compose.foundation.Canvas
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.layer.CompositingStrategy
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
+
+/** True while another page covers the light, which then stands still. */
+val LocalLightCovered = compositionLocalOf { false }
+
+/** A page is drawn at most this many pixels wide and scaled up: nobody sees the difference in soft light. */
+private const val MAX_PAGE_WIDTH = 900
+
+/** On a tablet or an unfolded phone the graphic stays as large as on a wide phone. */
+internal val MAX_GRAPHIC_WIDTH = 440.dp
+
+/** The light flows slowly, so about 30 pictures a second are enough while nothing else happens. */
+private const val IDLE_PAUSE_MS = 24L
+
+/**
+ * Draws [look], and blends into it when it changes.
+ *
+ * [scrolled] is how far the content has moved up; the graphic moves along, so that text never runs
+ * across it.
+ */
+@Composable
+internal fun Light(
+    look: LightLook,
+    modifier: Modifier = Modifier,
+    isPage: Boolean = false,
+    version: VersionLight? = null,
+    scrolled: () -> Float = { 0f }
+) {
+    val painter = remember(look.effect) { LightPainter(look) }
+    val isCovered = LocalLightCovered.current
+    val currentVersion by rememberUpdatedState(version)
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val context = LocalContext.current
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val wasCentered = remember { mutableStateOf(look.isCentered) }
+
+    LaunchedEffect(painter, look, isCovered, version?.isOpen, version?.taps, version?.selected) {
+        val moves = canMove(context)
+        // A mark that is mirrored cannot turn into a logo that is not.
+        painter.show(look, animate = moves && (!isRtl || look.isCentered == wasCentered.value))
+        wasCentered.value = look.isCentered
+        if (!moves) {
+            currentVersion?.settle()
+            painter.redraw()
+        }
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            if (!canMove(context)) return@repeatOnLifecycle
+            var last = withFrameNanos { it }
+            while (true) {
+                val isBusy = painter.isBlending || currentVersion?.isBusy == true
+                if (!isBusy) {
+                    if (isCovered || !painter.isMoving) break
+                    delay(IDLE_PAUSE_MS)
+                }
+                withFrameNanos { now ->
+                    painter.advance(((now - last) / 1e9f).coerceIn(0f, 0.1f), currentVersion)
+                    last = now
+                }
+            }
+        }
+    }
+
+    val layer = rememberGraphicsLayer()
+    // In a layer of its own, so that a new frame of the light does not draw what lies around it again.
+    Canvas(modifier.graphicsLayer()) {
+        if (size.minDimension < 1f) return@Canvas
+        val unit = size.width.coerceAtMost(MAX_GRAPHIC_WIDTH.toPx())
+        val start = (size.width - unit) * if (look.isCentered) 0.5f else 1f
+        val scale = if (isPage) (MAX_PAGE_WIDTH / size.width).coerceAtMost(1f) else 1f
+        // Text starts on the right in some languages. The marks then go to the left, the logo stays as it is.
+        val isMirrored = isRtl && !look.isCentered
+        scale(scaleX = if (isMirrored) -1f else 1f, scaleY = 1f) {
+            if (scale == 1f) {
+                with(painter) { draw(unit, start, scrolled(), version) }
+                return@scale
+            }
+            val small = IntSize((size.width * scale).roundToInt(), (size.height * scale).roundToInt())
+            layer.compositingStrategy = CompositingStrategy.Offscreen
+            layer.pivotOffset = Offset.Zero
+            layer.scaleX = size.width / small.width
+            layer.scaleY = size.height / small.height
+            layer.record(small) {
+                with(painter) { draw(unit * scale, start * scale, scrolled() * scale, version) }
+            }
+            drawLayer(layer)
+        }
+    }
+}
+
+/** Follows the system: no motion with animations turned off or while saving power. */
+internal fun canMove(context: Context): Boolean =
+    ValueAnimator.areAnimatorsEnabled() &&
+        context.getSystemService(PowerManager::class.java)?.isPowerSaveMode != true

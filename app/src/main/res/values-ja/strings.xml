@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- App shell -->
+    <string name="tab_home">トップ</string>
     <string name="tab_settings">設定</string>
     <string name="tab_about">情報</string>
     <string name="apply_named">「%1$s」を適用</string>
@@ -23,10 +24,6 @@
     <string name="close">閉じる</string>
 
     <!-- Appearance options -->
-    <string name="miuix_hyperos_style">Miuix（HyperOSスタイル）</string>
-    <string name="hyperos_visual_language_and_interactions">システムと同じ見た目</string>
-    <string name="native_material_3">Material 3</string>
-    <string name="androids_material_you_dynamic_colors">壁紙に合わせた色</string>
     <string name="follow_system">システムに従う</string>
     <string name="light">ライト</string>
     <string name="dark">ダーク</string>
@@ -346,11 +343,9 @@
     <string name="support_hypergo_summary">HyperGOの継続的な更新とメンテナンスへのご支援ありがとうございます</string>
     <string name="wechat_alipay">WeChat / Alipay</string>
     <string name="not_active">無効</string>
-    <string name="scopes_declared">合計%1$s件</string>
     <string name="framework_status">フレームワークの状態</string>
     <string name="tap_refresh_framework_connection">タップしてフレームワークの接続を更新</string>
     <string name="module_isnt_active_tap_refresh">モジュールが有効になっていません。タップして更新</string>
-    <string name="active_scopes">有効なスコープ</string>
     <string name="module_package">モジュールのパッケージ名</string>
     <string name="hardware_codename">ハードウェアのコードネーム</string>
     <string name="wechat_pay">WeChat Pay</string>
@@ -375,17 +370,10 @@
     <string name="search_placeholder">設定を検索</string>
     <string name="recent_pages">最近使った項目</string>
     <string name="pinned_items">固定済み</string>
-    <string name="all_features">すべての機能</string>
     <string name="pin_to_home">トップページに固定</string>
     <string name="pin_whole_page">ページ全体</string>
     <string name="state_on">オン</string>
     <string name="state_off">オフ</string>
-    <string name="hypergo_is_paused">HyperGOは一時停止中です</string>
-    <string name="framework_api_active">%1$s API %2$s 有効</string>
-    <string name="module_not_active">モジュールが有効になっていません</string>
-    <string name="turn_module_back_on_in_settings">「設定」でもう一度オンにできます</string>
-    <string name="tap_add_missing_recommended_hyperos_4">まだ選択されていない推奨スコープが%1$s件あります。タップすると追加できます</string>
-    <string name="scopes_add_missing">追加（%1$s/%2$s）</string>
     <string name="scopes_ratio">スコープ %1$s/%2$s</string>
     <string name="clock">時計</string>
     <string name="custom">カスタム</string>
@@ -1412,11 +1400,11 @@
 
     <!-- Setup guide -->
     <string name="setup_title">3ステップでHyperGOを有効にする</string>
-    <string name="setup_step_module">1. モジュールを有効にする</string>
+    <string name="setup_step_module">モジュールを有効にする</string>
     <string name="setup_step_module_summary">LSPosedのモジュール一覧でHyperGOをオンにします</string>
-    <string name="setup_step_scope">2. スコープを選択する</string>
+    <string name="setup_step_scope">スコープを選択する</string>
     <string name="setup_step_scope_summary">同じ画面で推奨スコープを選択します</string>
-    <string name="setup_step_reboot">3. 端末を再起動する</string>
+    <string name="setup_step_reboot">端末を再起動する</string>
     <string name="setup_step_reboot_summary">モジュールは端末の起動時に読み込まれます</string>
     <string name="setup_note">設定は今すぐ変更できます。変更は保存され、モジュールが有効になると反映されます。</string>
     <string name="check_again">再確認</string>
@@ -1506,4 +1494,51 @@
     <string name="section_lock_verification">画面ロックと認証</string>
     <string name="section_screenshots_clipboard">スクリーンショットとクリップボード</string>
     <string name="section_backup_sync">バックアップとクラウド同期</string>
+
+    <!-- Home page -->
+    <string name="status_active">有効</string>
+    <string name="status_add_scopes">不足しているスコープを追加</string>
+    <string name="status_tripped">%1$s件を停止中</string>
+    <string name="status_tripped_details">エラーが続いたため\nシステム本来の動作に戻しました</string>
+    <string name="status_show_reason">原因を見る</string>
+    <string name="status_paused">一時停止中</string>
+    <string name="status_paused_details">すべての機能が無効です\n設定はそのまま残ります</string>
+    <string name="status_resume">再びオンにする</string>
+    <string name="status_inactive">無効</string>
+    <string name="status_inactive_details">LSPosedがまだHyperGOを\n読み込んでいません</string>
+    <string name="update_available">新しいバージョンがあります</string>
+    <string name="update_ignore">無視</string>
+    <string name="home_nothing_pinned">よく使うものをここに</string>
+    <string name="home_nothing_pinned_summary">機能を開いて、上部のピンをタップします</string>
+
+    <!-- Updates -->
+    <string name="update_check">アップデートを確認</string>
+    <string name="update_check_summary">1日1回まで、GitHubで新しいバージョンを確認します</string>
+
+    <!-- Appearance page -->
+    <string name="theme_glass">ガラス</string>
+    <string name="theme_classic">標準</string>
+    <string name="light_effect">光の効果</string>
+    <string name="light_refraction">屈折</string>
+    <string name="light_refraction_summary">重なるガラス</string>
+    <string name="light_flow">流れる光</string>
+    <string name="light_flow_summary">流れる色</string>
+    <string name="light_area">光を表示する場所</string>
+    <string name="light_area_card">カードのみ</string>
+    <string name="light_area_page">ページ全体</string>
+    <string name="appearance_restore">標準の組み合わせに戻す</string>
+    <string name="appearance_material_note">色は壁紙に合わせて変わります。光の効果は使いません。</string>
+
+    <!-- Version menu, opened by tapping the version number -->
+    <string name="version_current">このバージョン</string>
+    <string name="version_older">以前のバージョン</string>
+    <string name="version_previous">前のバージョン</string>
+    <string name="version_next">次のバージョン</string>
+    <string name="version_and_date">%1$s、%2$s</string>
+    <string name="version_taps_left">あと%1$s回タップ</string>
+    <string name="hidden_tools">隠しツール</string>
+    <string name="release_1_0_0">最初の公開版</string>
+    <string name="release_1_1_0">行全体の大きさと位置、画面オフ時の省電力</string>
+    <string name="release_1_2_0">7つの言語、よく使う機能の固定</string>
+    <string name="release_1_3_0">フォント工房、2段ステータスバー</string>
 </resources>

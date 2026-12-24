@@ -30,7 +30,7 @@ android {
         minSdk = 35
         targetSdk = 37
         // Release workflow derives the tag from versionName: "Canary 1.0.0" -> v1.0.0-canary.
-        // Bump versionCode by 1 for every release.
+        // Bump versionCode by 1 for every release, and add the version to VersionHistory.
         versionCode = 5
         versionName = "Canary 1.3.0"
 
@@ -174,5 +174,7 @@ dependencies {
     // Miuix (HyperOS-style Compose UI)
     implementation(libs.miuix.ui)
     implementation(libs.miuix.preference)
+    implementation(libs.miuix.blur)
+    implementation(libs.miuix.glass)
     implementation(libs.miuix.icons.symbol)
 }

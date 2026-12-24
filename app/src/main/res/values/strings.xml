@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- App shell -->
+    <string name="tab_home">Home</string>
     <string name="tab_settings">Settings</string>
     <string name="tab_about">About</string>
     <string name="apply_named">Apply “%1$s”</string>
@@ -23,10 +24,6 @@
     <string name="close">Close</string>
 
     <!-- Appearance options -->
-    <string name="miuix_hyperos_style">Miuix (HyperOS style)</string>
-    <string name="hyperos_visual_language_and_interactions">Looks like the system</string>
-    <string name="native_material_3">Material 3</string>
-    <string name="androids_material_you_dynamic_colors">Colors follow your wallpaper</string>
     <string name="follow_system">Follow system</string>
     <string name="light">Light</string>
     <string name="dark">Dark</string>
@@ -346,11 +343,9 @@
     <string name="support_hypergo_summary">Thank you for helping keep HyperGO updated and maintained</string>
     <string name="wechat_alipay">WeChat / Alipay</string>
     <string name="not_active">Not active</string>
-    <string name="scopes_declared">%1$s in total</string>
     <string name="framework_status">Framework status</string>
     <string name="tap_refresh_framework_connection">Tap to refresh the framework connection</string>
     <string name="module_isnt_active_tap_refresh">The module isn’t active. Tap to refresh</string>
-    <string name="active_scopes">Active scopes</string>
     <string name="module_package">Module package</string>
     <string name="hardware_codename">Hardware codename</string>
     <string name="wechat_pay">WeChat Pay</string>
@@ -375,17 +370,10 @@
     <string name="search_placeholder">Search settings</string>
     <string name="recent_pages">Recently used</string>
     <string name="pinned_items">Pinned</string>
-    <string name="all_features">All features</string>
     <string name="pin_to_home">Pin to the home page</string>
     <string name="pin_whole_page">The whole page</string>
     <string name="state_on">On</string>
     <string name="state_off">Off</string>
-    <string name="hypergo_is_paused">HyperGO is paused</string>
-    <string name="framework_api_active">%1$s API %2$s active</string>
-    <string name="module_not_active">Module not active</string>
-    <string name="turn_module_back_on_in_settings">Turn it back on in Settings</string>
-    <string name="tap_add_missing_recommended_hyperos_4">Recommended scopes not selected yet: %1$s. Tap to add them</string>
-    <string name="scopes_add_missing">Add (%1$s/%2$s)</string>
     <string name="scopes_ratio">%1$s/%2$s scopes</string>
     <string name="clock">Clock</string>
     <string name="custom">Custom</string>
@@ -1412,11 +1400,11 @@
 
     <!-- Setup guide -->
     <string name="setup_title">Activate HyperGO in three steps</string>
-    <string name="setup_step_module">1. Enable the module</string>
+    <string name="setup_step_module">Enable the module</string>
     <string name="setup_step_module_summary">Turn on HyperGO in the module list of LSPosed</string>
-    <string name="setup_step_scope">2. Select the scopes</string>
+    <string name="setup_step_scope">Select the scopes</string>
     <string name="setup_step_scope_summary">Select the recommended scopes on the same screen</string>
-    <string name="setup_step_reboot">3. Reboot the phone</string>
+    <string name="setup_step_reboot">Reboot the phone</string>
     <string name="setup_step_reboot_summary">The module loads when the phone starts</string>
     <string name="setup_note">You can change settings now. They are saved and take effect once the module is active.</string>
     <string name="check_again">Check again</string>
@@ -1506,4 +1494,51 @@
     <string name="section_lock_verification">Lock screen and verification</string>
     <string name="section_screenshots_clipboard">Screenshots and clipboard</string>
     <string name="section_backup_sync">Backup and cloud sync</string>
+
+    <!-- Home page -->
+    <string name="status_active">Active</string>
+    <string name="status_add_scopes">Add missing scopes</string>
+    <string name="status_tripped">%1$s turned off</string>
+    <string name="status_tripped_details">They failed several times\nThe system works as usual there</string>
+    <string name="status_show_reason">See why</string>
+    <string name="status_paused">Paused</string>
+    <string name="status_paused_details">No feature has any effect\nYour settings are kept</string>
+    <string name="status_resume">Turn back on</string>
+    <string name="status_inactive">Not active</string>
+    <string name="status_inactive_details">LSPosed has not loaded\nHyperGO yet</string>
+    <string name="update_available">Update available</string>
+    <string name="update_ignore">Ignore</string>
+    <string name="home_nothing_pinned">Put what you use most here</string>
+    <string name="home_nothing_pinned_summary">Open a feature and tap the pin at the top</string>
+
+    <!-- Updates -->
+    <string name="update_check">Check for updates</string>
+    <string name="update_check_summary">Asks GitHub for a new version at most once a day</string>
+
+    <!-- Appearance page -->
+    <string name="theme_glass">Glass</string>
+    <string name="theme_classic">Classic</string>
+    <string name="light_effect">Light</string>
+    <string name="light_refraction">Refraction</string>
+    <string name="light_refraction_summary">Layers of glass</string>
+    <string name="light_flow">Flow</string>
+    <string name="light_flow_summary">Moving colors</string>
+    <string name="light_area">Where the light is</string>
+    <string name="light_area_card">Card only</string>
+    <string name="light_area_page">Whole page</string>
+    <string name="appearance_restore">Back to the default look</string>
+    <string name="appearance_material_note">Colors follow your wallpaper. This style has no light effect.</string>
+
+    <!-- Version menu, opened by tapping the version number -->
+    <string name="version_current">This version</string>
+    <string name="version_older">Older version</string>
+    <string name="version_previous">Previous version</string>
+    <string name="version_next">Next version</string>
+    <string name="version_and_date">%1$s, %2$s</string>
+    <string name="version_taps_left">Taps left: %1$s</string>
+    <string name="hidden_tools">Hidden tools</string>
+    <string name="release_1_0_0">First public release</string>
+    <string name="release_1_1_0">Row size and position, less power with the screen off</string>
+    <string name="release_1_2_0">Seven languages, pinned features</string>
+    <string name="release_1_3_0">Font workshop, two-row status bar</string>
 </resources>

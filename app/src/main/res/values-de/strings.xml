@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- App shell -->
+    <string name="tab_home">Start</string>
     <string name="tab_settings">Einstellungen</string>
     <string name="tab_about">Info</string>
     <string name="apply_named">„%1$s“ anwenden</string>
@@ -23,10 +24,6 @@
     <string name="close">Schließen</string>
 
     <!-- Appearance options -->
-    <string name="miuix_hyperos_style">Miuix (HyperOS-Stil)</string>
-    <string name="hyperos_visual_language_and_interactions">Sieht aus wie das System</string>
-    <string name="native_material_3">Material 3</string>
-    <string name="androids_material_you_dynamic_colors">Farben richten sich nach dem Hintergrundbild</string>
     <string name="follow_system">Wie System</string>
     <string name="light">Hell</string>
     <string name="dark">Dunkel</string>
@@ -346,11 +343,9 @@
     <string name="support_hypergo_summary">Danke für die Unterstützung bei Pflege und Weiterentwicklung von HyperGO</string>
     <string name="wechat_alipay">WeChat / Alipay</string>
     <string name="not_active">Nicht aktiv</string>
-    <string name="scopes_declared">%1$s insgesamt</string>
     <string name="framework_status">Framework-Status</string>
     <string name="tap_refresh_framework_connection">Tippen, um die Framework-Verbindung zu aktualisieren</string>
     <string name="module_isnt_active_tap_refresh">Das Modul ist nicht aktiv. Zum Aktualisieren tippen</string>
-    <string name="active_scopes">Aktive Geltungsbereiche</string>
     <string name="module_package">Modulpaket</string>
     <string name="hardware_codename">Hardware-Codename</string>
     <string name="wechat_pay">WeChat Pay</string>
@@ -375,17 +370,10 @@
     <string name="search_placeholder">Einstellungen durchsuchen</string>
     <string name="recent_pages">Zuletzt verwendet</string>
     <string name="pinned_items">Angeheftet</string>
-    <string name="all_features">Alle Funktionen</string>
     <string name="pin_to_home">An die Startseite anheften</string>
     <string name="pin_whole_page">Die ganze Seite</string>
     <string name="state_on">An</string>
     <string name="state_off">Aus</string>
-    <string name="hypergo_is_paused">HyperGO ist pausiert</string>
-    <string name="framework_api_active">%1$s API %2$s aktiv</string>
-    <string name="module_not_active">Modul nicht aktiv</string>
-    <string name="turn_module_back_on_in_settings">Unter „Einstellungen“ wieder einschalten</string>
-    <string name="tap_add_missing_recommended_hyperos_4">Noch nicht ausgewählte empfohlene Geltungsbereiche: %1$s. Zum Hinzufügen tippen</string>
-    <string name="scopes_add_missing">Ergänzen (%1$s/%2$s)</string>
     <string name="scopes_ratio">%1$s/%2$s Geltungsbereiche</string>
     <string name="clock">Uhr</string>
     <string name="custom">Angepasst</string>
@@ -1412,11 +1400,11 @@
 
     <!-- Setup guide -->
     <string name="setup_title">HyperGO in drei Schritten aktivieren</string>
-    <string name="setup_step_module">1. Modul aktivieren</string>
+    <string name="setup_step_module">Modul aktivieren</string>
     <string name="setup_step_module_summary">HyperGO in der Modulliste von LSPosed einschalten</string>
-    <string name="setup_step_scope">2. Geltungsbereiche auswählen</string>
+    <string name="setup_step_scope">Geltungsbereiche auswählen</string>
     <string name="setup_step_scope_summary">Auf demselben Bildschirm die empfohlenen Geltungsbereiche auswählen</string>
-    <string name="setup_step_reboot">3. Gerät neu starten</string>
+    <string name="setup_step_reboot">Gerät neu starten</string>
     <string name="setup_step_reboot_summary">Das Modul wird beim Start des Geräts geladen</string>
     <string name="setup_note">Einstellungen lassen sich schon jetzt ändern. Sie werden gespeichert und wirken, sobald das Modul aktiv ist.</string>
     <string name="check_again">Erneut prüfen</string>
@@ -1506,4 +1494,51 @@
     <string name="section_lock_verification">Sperrbildschirm und Bestätigung</string>
     <string name="section_screenshots_clipboard">Screenshots und Zwischenablage</string>
     <string name="section_backup_sync">Sicherung und Cloud-Sync</string>
+
+    <!-- Home page -->
+    <string name="status_active">Aktiv</string>
+    <string name="status_add_scopes">Fehlende Bereiche hinzufügen</string>
+    <string name="status_tripped">%1$s gestoppt</string>
+    <string name="status_tripped_details">Mehrmals fehlgeschlagen\nDas System läuft dort normal</string>
+    <string name="status_show_reason">Grund ansehen</string>
+    <string name="status_paused">Pausiert</string>
+    <string name="status_paused_details">Keine Funktion wirkt\nDeine Einstellungen bleiben erhalten</string>
+    <string name="status_resume">Wieder einschalten</string>
+    <string name="status_inactive">Nicht aktiv</string>
+    <string name="status_inactive_details">LSPosed hat HyperGO\nnoch nicht geladen</string>
+    <string name="update_available">Update verfügbar</string>
+    <string name="update_ignore">Ignorieren</string>
+    <string name="home_nothing_pinned">Häufig Genutztes hier ablegen</string>
+    <string name="home_nothing_pinned_summary">Öffne eine Funktion und tippe oben auf die Nadel</string>
+
+    <!-- Updates -->
+    <string name="update_check">Nach Updates suchen</string>
+    <string name="update_check_summary">Fragt höchstens einmal am Tag bei GitHub nach einer neuen Version</string>
+
+    <!-- Appearance page -->
+    <string name="theme_glass">Glas</string>
+    <string name="theme_classic">Klassisch</string>
+    <string name="light_effect">Licht</string>
+    <string name="light_refraction">Brechung</string>
+    <string name="light_refraction_summary">Schichten aus Glas</string>
+    <string name="light_flow">Fluss</string>
+    <string name="light_flow_summary">Fließende Farben</string>
+    <string name="light_area">Wo das Licht ist</string>
+    <string name="light_area_card">Nur Karte</string>
+    <string name="light_area_page">Ganze Seite</string>
+    <string name="appearance_restore">Standardkombination wiederherstellen</string>
+    <string name="appearance_material_note">Die Farben folgen dem Hintergrundbild. Dieser Stil hat keinen Lichteffekt.</string>
+
+    <!-- Version menu, opened by tapping the version number -->
+    <string name="version_current">Diese Version</string>
+    <string name="version_older">Ältere Version</string>
+    <string name="version_previous">Vorherige Version</string>
+    <string name="version_next">Nächste Version</string>
+    <string name="version_and_date">%1$s, %2$s</string>
+    <string name="version_taps_left">Noch %1$s-mal tippen</string>
+    <string name="hidden_tools">Versteckte Werkzeuge</string>
+    <string name="release_1_0_0">Erste öffentliche Version</string>
+    <string name="release_1_1_0">Größe und Position der ganzen Zeile, sparsamer bei ausgeschaltetem Bildschirm</string>
+    <string name="release_1_2_0">Sieben Sprachen, anheftbare Funktionen</string>
+    <string name="release_1_3_0">Schriftwerkstatt, zweizeilige Statusleiste</string>
 </resources>

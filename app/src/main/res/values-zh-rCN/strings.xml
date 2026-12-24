@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- App shell -->
+    <string name="tab_home">首页</string>
     <string name="tab_settings">设置</string>
     <string name="tab_about">关于</string>
     <string name="apply_named">应用「%1$s」</string>
@@ -23,10 +24,6 @@
     <string name="close">关闭</string>
 
     <!-- Appearance options -->
-    <string name="miuix_hyperos_style">Miuix（HyperOS 风格）</string>
-    <string name="hyperos_visual_language_and_interactions">与系统界面一致</string>
-    <string name="native_material_3">Material 3</string>
-    <string name="androids_material_you_dynamic_colors">颜色跟随壁纸</string>
     <string name="follow_system">跟随系统</string>
     <string name="light">浅色模式</string>
     <string name="dark">深色模式</string>
@@ -346,11 +343,9 @@
     <string name="support_hypergo_summary">感谢支持 HyperGO 持续适配与维护</string>
     <string name="wechat_alipay">微信 / 支付宝</string>
     <string name="not_active">未激活</string>
-    <string name="scopes_declared">共 %1$s 个</string>
     <string name="framework_status">框架状态</string>
     <string name="tap_refresh_framework_connection">点击刷新框架连接</string>
     <string name="module_isnt_active_tap_refresh">模块未激活，点击刷新状态</string>
-    <string name="active_scopes">已激活的作用域</string>
     <string name="module_package">模块包名</string>
     <string name="hardware_codename">硬件代号</string>
     <string name="wechat_pay">微信支付</string>
@@ -375,17 +370,10 @@
     <string name="search_placeholder">搜索设置</string>
     <string name="recent_pages">最近使用</string>
     <string name="pinned_items">已固定</string>
-    <string name="all_features">全部功能</string>
     <string name="pin_to_home">固定到首页</string>
     <string name="pin_whole_page">整个页面</string>
     <string name="state_on">已开</string>
     <string name="state_off">未开</string>
-    <string name="hypergo_is_paused">HyperGO 已暂停</string>
-    <string name="framework_api_active">%1$s API %2$s 已激活</string>
-    <string name="module_not_active">模块未激活</string>
-    <string name="turn_module_back_on_in_settings">可在「设置」中重新开启</string>
-    <string name="tap_add_missing_recommended_hyperos_4">还有 %1$s 个推荐的作用域没有勾选，点击添加</string>
-    <string name="scopes_add_missing">添加（%1$s/%2$s）</string>
     <string name="scopes_ratio">作用域 %1$s/%2$s</string>
     <string name="clock">时钟</string>
     <string name="custom">自定义</string>
@@ -1412,11 +1400,11 @@
 
     <!-- Setup guide -->
     <string name="setup_title">三步启用 HyperGO</string>
-    <string name="setup_step_module">1. 启用模块</string>
+    <string name="setup_step_module">启用模块</string>
     <string name="setup_step_module_summary">在 LSPosed 的模块列表中打开 HyperGO</string>
-    <string name="setup_step_scope">2. 勾选作用域</string>
+    <string name="setup_step_scope">勾选作用域</string>
     <string name="setup_step_scope_summary">在同一页面勾选推荐的作用域</string>
-    <string name="setup_step_reboot">3. 重启手机</string>
+    <string name="setup_step_reboot">重启手机</string>
     <string name="setup_step_reboot_summary">模块在开机时加载</string>
     <string name="setup_note">现在就可以调整设置，改动会先保存，模块激活后生效。</string>
     <string name="check_again">重新检测</string>
@@ -1506,4 +1494,51 @@
     <string name="section_lock_verification">锁屏与验证</string>
     <string name="section_screenshots_clipboard">截屏与剪贴板</string>
     <string name="section_backup_sync">备份与云同步</string>
+
+    <!-- Home page -->
+    <string name="status_active">已激活</string>
+    <string name="status_add_scopes">添加缺少的作用域</string>
+    <string name="status_tripped">%1$s 项已停用</string>
+    <string name="status_tripped_details">多次出错\n已恢复系统原有行为</string>
+    <string name="status_show_reason">查看原因</string>
+    <string name="status_paused">已暂停</string>
+    <string name="status_paused_details">所有功能都不生效\n你的设置会保留</string>
+    <string name="status_resume">重新开启</string>
+    <string name="status_inactive">未激活</string>
+    <string name="status_inactive_details">LSPosed 还没有加载\nHyperGO</string>
+    <string name="update_available">有新版本可以更新</string>
+    <string name="update_ignore">忽略</string>
+    <string name="home_nothing_pinned">把常用的放在这里</string>
+    <string name="home_nothing_pinned_summary">打开一个功能，点右上角的图钉</string>
+
+    <!-- Updates -->
+    <string name="update_check">检查更新</string>
+    <string name="update_check_summary">每天最多向 GitHub 查询一次新版本</string>
+
+    <!-- Appearance page -->
+    <string name="theme_glass">玻璃</string>
+    <string name="theme_classic">原版</string>
+    <string name="light_effect">光效</string>
+    <string name="light_refraction">折光</string>
+    <string name="light_refraction_summary">玻璃层叠</string>
+    <string name="light_flow">流光</string>
+    <string name="light_flow_summary">彩色流动</string>
+    <string name="light_area">光效位置</string>
+    <string name="light_area_card">仅卡片</string>
+    <string name="light_area_page">整页</string>
+    <string name="appearance_restore">恢复默认搭配</string>
+    <string name="appearance_material_note">颜色跟随系统壁纸，不使用光效。</string>
+
+    <!-- Version menu, opened by tapping the version number -->
+    <string name="version_current">这个版本</string>
+    <string name="version_older">更早的版本</string>
+    <string name="version_previous">上一个版本</string>
+    <string name="version_next">下一个版本</string>
+    <string name="version_and_date">%1$s，%2$s</string>
+    <string name="version_taps_left">再点 %1$s 下</string>
+    <string name="hidden_tools">隐藏工具</string>
+    <string name="release_1_0_0">首次开源</string>
+    <string name="release_1_1_0">整行大小与垂直位置，息屏更省电</string>
+    <string name="release_1_2_0">7 种语言，常用功能可以固定</string>
+    <string name="release_1_3_0">字体工坊，双排状态栏</string>
 </resources>

@@ -13,9 +13,14 @@ import android.os.Environment
 import android.provider.MediaStore
 import android.widget.Toast
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -26,20 +31,23 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button as M3Button
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton as M3FilledTonalButton
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text as M3Text
 import androidx.compose.material3.TextButton as M3TextButton
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -49,23 +57,43 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.unit.min
+import androidx.compose.ui.unit.sp
 import com.eggfine.hypergo.BuildConfig
 import com.eggfine.hypergo.HyperGoApp
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.UiStyle
-import com.eggfine.hypergo.hook.core.SystemModuleCatalog
+import com.eggfine.hypergo.ui.HyperGoSubPage
 import com.eggfine.hypergo.ui.HyperGoUiState
+import com.eggfine.hypergo.ui.ModuleStatus
+import com.eggfine.hypergo.ui.designsystem.HighlightedRow
+import com.eggfine.hypergo.ui.designsystem.HyperGoActionItem
+import com.eggfine.hypergo.ui.designsystem.HyperGoCard
+import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
+import com.eggfine.hypergo.ui.designsystem.HyperGoInfoRow
 import com.eggfine.hypergo.ui.designsystem.HyperGoMiuixIcons
+import com.eggfine.hypergo.ui.designsystem.LocalAppearance
 import com.eggfine.hypergo.ui.designsystem.LocalHyperGoFeedback
 import com.eggfine.hypergo.ui.designsystem.LocalIsDarkTheme
+import com.eggfine.hypergo.ui.designsystem.LocalIsOnLight
 import com.eggfine.hypergo.ui.designsystem.LocalUiStyle
+import com.eggfine.hypergo.ui.light.Light
+import com.eggfine.hypergo.ui.light.LightLook
+import com.eggfine.hypergo.ui.light.LightPlace
+import com.eggfine.hypergo.ui.light.LightScene
+import com.eggfine.hypergo.ui.light.MAX_GRAPHIC_WIDTH
+import com.eggfine.hypergo.ui.light.VersionLight
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -80,7 +108,6 @@ import top.yukonga.miuix.kmp.basic.TabRowWithContour
 import top.yukonga.miuix.kmp.basic.Text as MiuixText
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.overlay.OverlayBottomSheet
-import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private data class DeviceAboutInfo(
@@ -134,268 +161,304 @@ private fun loadDeviceAboutInfo(): DeviceAboutInfo {
     )
 }
 
+private const val QQ_GROUP = "979604922"
+
+/**
+ * The app, its version and the phone it runs on. Tapping the version number opens the version menu,
+ * which takes the place of everything below the logo.
+ */
 @Composable
-fun AboutScreen(
+internal fun AboutScreen(
     state: HyperGoUiState,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
-    listState: LazyListState = rememberLazyListState(),
-    onRefreshFramework: () -> Unit
+    scrollState: ScrollState,
+    version: VersionLight,
+    onRefreshFramework: () -> Unit,
+    onOpenSubPage: (HyperGoSubPage) -> Unit,
+    onOpenSubPageAt: (HyperGoSubPage, HighlightedRow) -> Unit
 ) {
-    val context = LocalContext.current
-    val isDark = LocalIsDarkTheme.current
+    var showSponsorSheet by remember { mutableStateOf(false) }
     val uiStyle = LocalUiStyle.current
     val showFeedback = LocalHyperGoFeedback.current
-    val device = remember { loadDeviceAboutInfo() }
-    val fw = state.framework
-    var showSponsorSheet by remember { mutableStateOf(false) }
+    val context = LocalContext.current
 
-    val buildTag = if (BuildConfig.DEBUG) "debug" else "release"
-    val versionSubtitle = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) | $buildTag"
+    LaunchedEffect(version.isOpen) {
+        if (version.isOpen) scrollState.animateScrollTo(0)
+    }
+    // The bar of the version menu is lower than the title of this page, but the card stays in place.
+    var aboutTop by remember { mutableStateOf(contentPadding.calculateTopPadding()) }
+    if (!version.isOpen) aboutTop = contentPadding.calculateTopPadding()
 
-    Box(modifier = modifier.fillMaxSize()) {
-        // Layer 0: Exact HyperCeiler AGSL RuntimeShader background (RenderEffect.createShaderEffect)
-        AndroidView(
-            factory = { ctx ->
-                HyperCeilerBgEffectView(ctx).apply {
-                    setDarkTheme(isDark)
-                }
-            },
-            update = { view ->
-                view.setDarkTheme(isDark)
-            },
-            modifier = Modifier.fillMaxSize()
-        )
+    val cards = @Composable { AboutCards(state, onRefreshFramework, onSupport = { showSponsorSheet = true }) }
+    val menu = @Composable {
+        VersionStepper(version)
+        HiddenTools(state, onOpenSubPage, onOpenSubPageAt)
+    }
 
-        // Layer 1: Scrollable About content using 100% official Miuix Card (12.dp margin) & Preferences
-        LazyColumn(
-            state = listState,
+    BoxWithConstraints(modifier) {
+        // The light measures everything from the width of the screen, so the text does as well.
+        val unit = min(maxWidth, MAX_GRAPHIC_WIDTH)
+        Column(
             modifier = Modifier
-                .fillMaxSize()
-                .statusBarsPadding(),
-            contentPadding = PaddingValues(
-                top = 0.dp,
-                bottom = contentPadding.calculateBottomPadding() + 24.dp
-            ),
+                .verticalScroll(scrollState)
+                .fillMaxWidth()
+                .padding(bottom = contentPadding.calculateBottomPadding() + 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            item(key = "about_hero") {
-                AndroidView(
-                    factory = { ctx ->
-                        HyperCeilerHeroHeaderView(ctx).apply {
-                            bind(versionSubtitle, isDark)
+            when {
+                uiStyle == UiStyle.NATIVE -> {
+                    Spacer(Modifier.height(contentPadding.calculateTopPadding()))
+                    AboutOrVersion(
+                        isVersion = version.isOpen,
+                        about = {
+                            MaterialLogo(version)
+                            cards()
+                        },
+                        menu = {
+                            MaterialVersionDigits(version, Modifier.padding(top = 28.dp, bottom = 20.dp))
+                            menu()
                         }
-                    },
-                    update = { view ->
-                        view.bind(versionSubtitle, isDark)
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
+                    )
+                }
 
-            if (!device.isHyperOs4) {
-                item(key = "about_os_warn") {
+                LocalIsOnLight.current -> AboutOrVersion(
+                    isVersion = version.isOpen,
+                    about = {
+                        Spacer(Modifier.height(unit * 0.667f))
+                        AboutTitle(version, 40.sp)
+                        Spacer(Modifier.height(14.dp))
+                        cards()
+                    },
+                    menu = {
+                        Spacer(
+                            Modifier
+                                .fillMaxWidth()
+                                .height(unit * 0.86f)
+                                .turnsVersions(version)
+                        )
+                        menu()
+                    }
+                )
+
+                else -> {
+                    Spacer(Modifier.height(aboutTop + 6.dp))
+                    val cardUnit = min(this@BoxWithConstraints.maxWidth - 24.dp, MAX_GRAPHIC_WIDTH)
                     Card(
-                        modifier = Modifier
+                        Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 12.dp),
-                        colors = CardDefaults.defaultColors(
-                            color = MiuixTheme.colorScheme.errorContainer
-                        )
+                            .padding(horizontal = 12.dp)
                     ) {
-                        BasicComponent(
-                            title = stringResource(R.string.unsupported_system_version),
-                            summary = stringResource(R.string.unsupported_system_version_summary, device.osVersion)
-                        )
+                        Box(
+                            Modifier
+                                .fillMaxWidth()
+                                .height(cardUnit * 0.575f)
+                        ) {
+                            val isDark = LocalIsDarkTheme.current
+                            val effect = LocalAppearance.current.effect
+                            val look = remember(effect, isDark) {
+                                LightLook.of(effect, LightPlace.CARD, LightScene.LOGO, ModuleStatus.ACTIVE, isDark)
+                            }
+                            SideEffect { version.showOn(LightPlace.CARD) }
+                            Light(look, Modifier.matchParentSize(), version = version)
+                            AboutOrVersion(
+                                isVersion = version.isOpen,
+                                about = {
+                                    Spacer(Modifier.height(cardUnit * 0.342f))
+                                    AboutTitle(version, 29.sp)
+                                },
+                                menu = { Spacer(Modifier.fillMaxSize().turnsVersions(version)) }
+                            )
+                        }
                     }
                     Spacer(Modifier.height(12.dp))
-                }
-            }
-
-            item(key = "about_device") {
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp)
-                ) {
-                    BasicComponent(
-                        title = stringResource(R.string.device_name),
-                        endActions = {
-                            MiuixText(
-                                text = device.displayName,
-                                fontSize = MiuixTheme.textStyles.body2.fontSize,
-                                color = MiuixTheme.colorScheme.onSurfaceVariantActions
-                            )
-                        }
-                    )
-                    BasicComponent(
-                        title = stringResource(R.string.device_model),
-                        endActions = {
-                            MiuixText(
-                                text = device.marketModel,
-                                fontSize = MiuixTheme.textStyles.body2.fontSize,
-                                color = MiuixTheme.colorScheme.onSurfaceVariantActions
-                            )
-                        }
-                    )
-                    BasicComponent(
-                        title = stringResource(R.string.android_version),
-                        endActions = {
-                            MiuixText(
-                                text = device.androidVersion,
-                                fontSize = MiuixTheme.textStyles.body2.fontSize,
-                                color = MiuixTheme.colorScheme.onSurfaceVariantActions
-                            )
-                        }
-                    )
-                    BasicComponent(
-                        title = stringResource(R.string.os_version),
-                        endActions = {
-                            MiuixText(
-                                text = device.osVersion,
-                                fontSize = MiuixTheme.textStyles.body2.fontSize,
-                                color = MiuixTheme.colorScheme.onSurfaceVariantActions
-                            )
-                        }
-                    )
-                }
-                Spacer(Modifier.height(12.dp))
-            }
-
-            item(key = "about_qq_group") {
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp)
-                ) {
-                    ArrowPreference(
-                        title = stringResource(R.string.qq_group),
-                        summary = stringResource(R.string.qq_group_summary),
-                        endActions = {
-                            MiuixText(
-                                text = "979604922",
-                                fontSize = MiuixTheme.textStyles.body2.fontSize,
-                                color = MiuixTheme.colorScheme.onSurfaceVariantActions
-                            )
-                        },
-                        onClick = {
-                            val qqGroupNumber = "979604922"
-                            val qqGroupUri =
-                                "mqqapi://card/show_pslcard?src_type=internal&version=1&uin=$qqGroupNumber&card_type=group&source=qrcode"
-                            val opened = runCatching {
-                                context.startActivity(
-                                    Intent(Intent.ACTION_VIEW, Uri.parse(qqGroupUri))
-                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                )
-                                true
-                            }.getOrDefault(false)
-                            if (!opened) {
-                                val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                                cm?.setPrimaryClip(ClipData.newPlainText("qq_group", qqGroupNumber))
-                                val msg = HyperGoApp.str(R.string.qq_group_number_copied, qqGroupNumber)
-                                if (uiStyle == UiStyle.MIUIX) {
-                                    showFeedback(msg)
-                                } else {
-                                    Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
-                                }
-                            }
-                        }
-                    )
-                    ArrowPreference(
-                        title = stringResource(R.string.support_hypergo),
-                        summary = stringResource(R.string.support_hypergo_summary),
-                        endActions = {
-                            MiuixText(
-                                text = stringResource(R.string.wechat_alipay),
-                                fontSize = MiuixTheme.textStyles.body2.fontSize,
-                                color = MiuixTheme.colorScheme.onSurfaceVariantActions
-                            )
-                        },
-                        onClick = { showSponsorSheet = true }
-                    )
-                }
-                Spacer(Modifier.height(12.dp))
-            }
-
-            item(key = "about_framework") {
-                val frameworkText = if (fw.isBound) {
-                    "${fw.frameworkName.ifBlank { "LSPosed" }} API ${fw.apiVersion}"
-                } else {
-                    stringResource(R.string.not_active)
-                }
-                val scopeText = if (fw.isBound) {
-                    "${fw.scopes.size} / ${SystemModuleCatalog.declaredScopes.size}"
-                } else {
-                    stringResource(R.string.scopes_declared, SystemModuleCatalog.declaredScopes.size)
-                }
-
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp)
-                ) {
-                    ArrowPreference(
-                        title = stringResource(R.string.framework_status),
-                        summary = if (fw.isBound) stringResource(R.string.tap_refresh_framework_connection) else stringResource(R.string.module_isnt_active_tap_refresh),
-                        endActions = {
-                            MiuixText(
-                                text = frameworkText,
-                                fontSize = MiuixTheme.textStyles.body2.fontSize,
-                                color = MiuixTheme.colorScheme.onSurfaceVariantActions
-                            )
-                        },
-                        onClick = onRefreshFramework
-                    )
-                    BasicComponent(
-                        title = stringResource(R.string.active_scopes),
-                        endActions = {
-                            MiuixText(
-                                text = scopeText,
-                                fontSize = MiuixTheme.textStyles.body2.fontSize,
-                                color = MiuixTheme.colorScheme.onSurfaceVariantActions
-                            )
-                        }
-                    )
-                    BasicComponent(
-                        title = stringResource(R.string.module_package),
-                        endActions = {
-                            MiuixText(
-                                text = BuildConfig.APPLICATION_ID,
-                                fontSize = MiuixTheme.textStyles.body2.fontSize,
-                                color = MiuixTheme.colorScheme.onSurfaceVariantActions
-                            )
-                        }
-                    )
-                    if (device.hardwareCode.isNotBlank()) {
-                        BasicComponent(
-                            title = stringResource(R.string.hardware_codename),
-                            endActions = {
-                                MiuixText(
-                                    text = device.hardwareCode,
-                                    fontSize = MiuixTheme.textStyles.body2.fontSize,
-                                    color = MiuixTheme.colorScheme.onSurfaceVariantActions
-                                )
-                            }
-                        )
-                    }
+                    AboutOrVersion(isVersion = version.isOpen, about = { cards() }, menu = { menu() })
                 }
             }
         }
+    }
 
-        SponsorSupportSheet(
-            show = showSponsorSheet,
-            uiStyle = uiStyle,
-            onDismiss = { showSponsorSheet = false },
-            onShowFeedback = { msg ->
-                if (uiStyle == UiStyle.MIUIX) {
-                    showFeedback(msg)
-                } else {
-                    Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+    SponsorSupportSheet(
+        show = showSponsorSheet,
+        uiStyle = uiStyle,
+        onDismiss = { showSponsorSheet = false },
+        onShowFeedback = { msg ->
+            if (uiStyle == UiStyle.MIUIX) {
+                showFeedback(msg)
+            } else {
+                Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+            }
+        }
+    )
+}
+
+@Composable
+private fun AboutTitle(version: VersionLight, size: TextUnit) {
+    val color = MiuixTheme.colorScheme.onSurface
+    BasicText(
+        text = stringResource(R.string.app_name),
+        style = LightTitleStyle(ModuleStatus.ACTIVE).copy(fontSize = size, lineHeight = size * 1.26f),
+        modifier = Modifier.semantics { heading() }
+    )
+    MiuixText(
+        text = versionText,
+        fontSize = MiuixTheme.textStyles.footnote1.fontSize,
+        color = color.copy(alpha = if (LocalIsDarkTheme.current) 0.8f else 0.7f),
+        modifier = Modifier.opensVersions(version)
+    )
+}
+
+/** The shape that stands for a working module, and the name below it. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun MaterialLogo(version: VersionLight) {
+    val colors = MaterialTheme.colorScheme
+    val scale by animateFloatAsState(
+        targetValue = 1f + 0.03f * version.taps,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+        label = "taps"
+    )
+    Spacer(Modifier.height(36.dp))
+    StatusShape(
+        status = ModuleStatus.ACTIVE,
+        shape = MaterialShapes.Cookie12Sided.toShape(),
+        color = colors.primary,
+        markColor = colors.onPrimary,
+        modifier = Modifier
+            .size(148.dp)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+    )
+    Spacer(Modifier.height(14.dp))
+    M3Text(
+        text = stringResource(R.string.app_name),
+        fontSize = 36.sp,
+        lineHeight = 44.sp,
+        fontWeight = FontWeight.Bold,
+        modifier = Modifier.semantics { heading() }
+    )
+    M3Text(
+        text = versionText,
+        style = MaterialTheme.typography.bodyMedium,
+        color = colors.onSurfaceVariant,
+        modifier = Modifier.opensVersions(version)
+    )
+    Spacer(Modifier.height(8.dp))
+}
+
+/** "Canary 1.3.0 (5)" */
+private val versionText: String
+    @Composable get() = stringResource(
+        R.string.text_with_detail,
+        BuildConfig.VERSION_NAME,
+        if (BuildConfig.DEBUG) "${BuildConfig.VERSION_CODE}, debug" else BuildConfig.VERSION_CODE.toString()
+    )
+
+@Composable
+private fun AboutCards(state: HyperGoUiState, onRefreshFramework: () -> Unit, onSupport: () -> Unit) {
+    val context = LocalContext.current
+    val showFeedback = LocalHyperGoFeedback.current
+    val uiStyle = LocalUiStyle.current
+    val device = remember { loadDeviceAboutInfo() }
+    val framework = state.framework
+
+    if (!device.isHyperOs4) {
+        val title = stringResource(R.string.unsupported_system_version)
+        val summary = stringResource(R.string.unsupported_system_version_summary, device.osVersion)
+        when (uiStyle) {
+            UiStyle.MIUIX -> Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp),
+                colors = CardDefaults.defaultColors(color = MiuixTheme.colorScheme.errorContainer)
+            ) { BasicComponent(title = title, summary = summary) }
+
+            UiStyle.NATIVE -> Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.errorContainer
+            ) {
+                Column(Modifier.padding(16.dp)) {
+                    M3Text(title, style = MaterialTheme.typography.titleMedium)
+                    M3Text(summary, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+    }
+
+    HyperGoCard {
+        listOf(
+            R.string.device_name to device.displayName,
+            R.string.device_model to device.marketModel,
+            R.string.android_version to device.androidVersion,
+            R.string.os_version to device.osVersion,
+            R.string.hardware_codename to device.hardwareCode
+        ).filter { it.second.isNotBlank() }.forEachIndexed { index, (title, value) ->
+            if (index > 0) HyperGoDivider()
+            HyperGoInfoRow(title = stringResource(title), value = value)
+        }
+    }
+    Spacer(Modifier.height(6.dp))
+    HyperGoCard {
+        HyperGoActionItem(
+            title = stringResource(R.string.qq_group),
+            summary = stringResource(R.string.qq_group_summary),
+            trailingText = QQ_GROUP,
+            onClick = {
+                if (!openQqGroup(context)) {
+                    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                    clipboard?.setPrimaryClip(ClipData.newPlainText("qq_group", QQ_GROUP))
+                    val message = HyperGoApp.str(R.string.qq_group_number_copied, QQ_GROUP)
+                    if (uiStyle == UiStyle.MIUIX) {
+                        showFeedback(message)
+                    } else {
+                        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                    }
                 }
             }
         )
+        HyperGoDivider()
+        HyperGoActionItem(
+            title = stringResource(R.string.support_hypergo),
+            summary = stringResource(R.string.support_hypergo_summary),
+            trailingText = stringResource(R.string.wechat_alipay),
+            onClick = onSupport
+        )
+    }
+    Spacer(Modifier.height(6.dp))
+    HyperGoCard {
+        HyperGoActionItem(
+            title = stringResource(R.string.framework_status),
+            summary = stringResource(
+                if (framework.isBound) R.string.tap_refresh_framework_connection else R.string.module_isnt_active_tap_refresh
+            ),
+            trailingText = if (framework.isBound) {
+                "${framework.frameworkName.ifBlank { "LSPosed" }} API ${framework.apiVersion}"
+            } else {
+                stringResource(R.string.not_active)
+            },
+            onClick = onRefreshFramework
+        )
+        HyperGoDivider()
+        HyperGoInfoRow(title = stringResource(R.string.module_package), value = BuildConfig.APPLICATION_ID)
     }
 }
+
+private fun openQqGroup(context: Context): Boolean = runCatching {
+    context.startActivity(
+        Intent(
+            Intent.ACTION_VIEW,
+            Uri.parse(
+                "mqqapi://card/show_pslcard?src_type=internal&version=1&uin=$QQ_GROUP&card_type=group&source=qrcode"
+            )
+        ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    )
+}.isSuccess
 
 @Composable
 private fun SponsorSupportSheet(

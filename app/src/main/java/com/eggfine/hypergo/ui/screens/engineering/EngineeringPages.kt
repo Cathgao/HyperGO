@@ -46,6 +46,7 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoPageList
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.HyperGoSliderItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
+import com.eggfine.hypergo.ui.designsystem.LocalHighlightedRow
 import com.eggfine.hypergo.ui.designsystem.LocalHyperGoFeedback
 import com.eggfine.hypergo.ui.designsystem.LocalUiStyle
 import com.eggfine.hypergo.ui.designsystem.TabularNumStyle
@@ -236,7 +237,11 @@ fun DiagnosticsAndLogsPage(
     val eng = state.system.engineering
     val cacheStats = remember(state.diagnosticLogs) { ReflectHelper.cacheStats() }
     val trippedHooks = state.diagnosticLogs?.trippedHooks
-    var inspectTab by remember { mutableIntStateOf(0) } // 0=模块日志, 1=熔断记录, 2=配置键值, 3=Root终端
+    val openedAt = LocalHighlightedRow.current?.title
+    val opensTerminal = openedAt == stringResource(R.string.current_view)
+    val opensFuses = openedAt == stringResource(R.string.fuse_status) || openedAt == stringResource(R.string.double_crash_fuse)
+    // 0=模块日志, 1=熔断记录, 2=配置键值, 3=Root终端
+    var inspectTab by remember { mutableIntStateOf(if (opensTerminal) 3 else if (opensFuses) 1 else 0) }
     var shellInput by remember { mutableStateOf("getprop ro.mi.os.version.incremental") }
     var prefFilter by remember { mutableStateOf("") }
 

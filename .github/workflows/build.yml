@@ -17,6 +17,11 @@ on:
       - 'LICENSE'
       - 'LICENSES/**'
   workflow_dispatch:
+    inputs:
+      signed:
+        description: 用正式签名打测试包（可覆盖安装正式版，不会发布）
+        type: boolean
+        default: false
 
 concurrency:
   group: build-${{ github.ref }}
@@ -34,7 +39,27 @@ jobs:
 
       - uses: ./.github/actions/setup-build
 
-      # Compiles both variants. Release stays unsigned here: signed builds are only made by the Release workflow.
+      # Only when ticked by hand: a test build that installs over the released app. Nothing is published.
+      - name: Restore signing key
+        if: inputs.signed
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          for v in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!v}" ]; then
+              echo "::error::Repository secret $v is not set, see README (发布新版本)"
+              exit 1
+            fi
+          done
+          mkdir -p keystore
+          base64 -d <<< "$KEYSTORE_BASE64" > keystore/release.jks
+          printf 'storeFile=keystore/release.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+            "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > keystore/keystore.properties
+
+      # Compiles both variants. Release stays unsigned here unless a signed test build was asked for.
       - name: Build debug and release
         run: ./gradlew assembleDebug assembleRelease --stacktrace
 
@@ -44,4 +69,17 @@ jobs:
           name: HyperGO-debug-${{ github.sha }}
           path: app/build/outputs/apk/debug/*.apk
           retention-days: 7
+          if-no-files-found: error
+
+      - name: Remove signing key
+        if: always() && inputs.signed
+        run: rm -f keystore/release.jks keystore/keystore.properties
+
+      - name: Upload signed test APK
+        if: inputs.signed
+        uses: actions/upload-artifact@v7
+        with:
+          name: HyperGO-signed-test-${{ github.sha }}
+          path: app/build/outputs/apk/release/*.apk
+          retention-days: 1
           if-no-files-found: error
