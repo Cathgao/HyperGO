@@ -1769,6 +1769,11 @@
     <string name="light_area_card">仅卡片</string>
     <string name="light_area_page">整页</string>
     <string name="appearance_restore">恢复默认搭配</string>
+    <string name="festive_section">节日</string>
+    <string name="festive_christmas_effect">圣诞效果</string>
+    <string name="festive_christmas_summary">12 月 24 日到 26 日自动出现，过后自动恢复</string>
+    <string name="festive_eve">平安夜快乐</string>
+    <string name="festive_christmas">圣诞快乐</string>
     <string name="appearance_material_note">颜色跟随系统壁纸，不使用光效。</string>
 
     <!-- Version menu, opened by tapping the version number -->

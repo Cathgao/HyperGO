@@ -1769,6 +1769,11 @@
     <string name="light_area_card">البطاقة فقط</string>
     <string name="light_area_page">الصفحة كاملة</string>
     <string name="appearance_restore">العودة إلى المظهر الافتراضي</string>
+    <string name="festive_section">الأعياد</string>
+    <string name="festive_christmas_effect">أجواء عيد الميلاد</string>
+    <string name="festive_christmas_summary">تظهر من 24 إلى 26 ديسمبر ثم تختفي تلقائيًا</string>
+    <string name="festive_eve">ليلة عيد ميلاد سعيدة</string>
+    <string name="festive_christmas">عيد ميلاد سعيد</string>
     <string name="appearance_material_note">تتبع الألوان خلفية الشاشة. لا يستخدم هذا النمط تأثيرات الإضاءة.</string>
 
     <!-- Version menu, opened by tapping the version number -->

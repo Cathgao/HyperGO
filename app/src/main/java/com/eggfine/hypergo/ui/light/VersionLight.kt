@@ -216,8 +216,12 @@ class VersionLight {
             val old = VersionHistory.palette(turnFrom, isDark)
             val new = VersionHistory.palette(turnTo, isDark)
             // The logo keeps the colours of a light of the user, the digits have those of their version.
-            shader.setFloatUniform("uNear", mix(look.value("uNear") ?: logo.first, mix(old.first, new.first, turned), open))
-            shader.setFloatUniform("uFar", mix(look.value("uFar") ?: logo.second, mix(old.second, new.second, turned), open))
+            for (name in listOf("uNear", "uSkyNear")) {
+                shader.setFloatUniform(name, mix(look.value(name) ?: logo.first, mix(old.first, new.first, turned), open))
+            }
+            for (name in listOf("uFar", "uSkyFar")) {
+                shader.setFloatUniform(name, mix(look.value(name) ?: logo.second, mix(old.second, new.second, turned), open))
+            }
         }
     }
 

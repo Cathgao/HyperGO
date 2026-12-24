@@ -72,6 +72,13 @@ class HyperGoPreferences(context: Context) {
             localPrefs.edit().putBoolean(KEY_PREDICTIVE_BACK_ENABLED, value).apply()
         }
 
+    /** Whether the app dresses up on a [Festival]. */
+    var festiveEnabled: Boolean
+        get() = localPrefs.getBoolean(KEY_FESTIVE, true)
+        set(value) {
+            localPrefs.edit().putBoolean(KEY_FESTIVE, value).apply()
+        }
+
     var moduleEnabled: Boolean
         get() = HyperGoApp.readRemoteBoolean(PrefKeys.MODULE_ENABLED, true)
             ?: localPrefs.getBoolean(PrefKeys.MODULE_ENABLED, true)
@@ -262,6 +269,7 @@ class HyperGoPreferences(context: Context) {
         private const val KEY_IGNORED_UPDATE = "_hypergo_ignored_update"
         private const val KEY_HAS_USED_ROOT = "_hypergo_has_used_root"
         private const val KEY_THEME_MODE = "theme_mode"
+        private const val KEY_FESTIVE = "festive_enabled"
         private const val KEY_PREDICTIVE_BACK_ENABLED = "predictive_back_enabled"
         private const val KEY_NEEDS_REMOTE_SYNC = "_hypergo_needs_remote_sync"
         private const val KEY_RISK_ACCEPTED_PREFIX = "_hypergo_risk_accepted_"

@@ -1,5 +1,6 @@
 package com.eggfine.hypergo.ui
 
+import java.time.LocalDate
 import java.io.ByteArrayOutputStream
 import android.graphics.ImageDecoder
 import android.graphics.Bitmap
@@ -16,6 +17,7 @@ import com.eggfine.hypergo.data.ModuleScopes
 import com.eggfine.hypergo.data.AppTheme
 import com.eggfine.hypergo.data.AppVersion
 import com.eggfine.hypergo.data.CustomLight
+import com.eggfine.hypergo.data.Festival
 import com.eggfine.hypergo.data.Appearance
 import com.eggfine.hypergo.data.BackupAndRestoreHelper
 import com.eggfine.hypergo.data.BackupContent
@@ -214,6 +216,9 @@ private val SUGGESTED_PAGES = listOf(
 data class HyperGoUiState(
     val appearance: Appearance = Appearance(),
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    /** What today is, whether or not the app shows it. */
+    val today: Festival? = null,
+    val festiveEnabled: Boolean = true,
     val predictiveBackEnabled: Boolean = false,
     val selectedTab: HyperGoTab = HyperGoTab.HOME,
     /** Opened pages, the visible one last. */
@@ -257,6 +262,8 @@ data class HyperGoUiState(
     val updateDownload: UpdateDownload = UpdateDownload.None
 ) {
     val uiStyle: UiStyle get() = appearance.theme.uiStyle
+
+    val festival: Festival? get() = today.takeIf { festiveEnabled }
 
     val trippedCount: Int get() = trippedHooks.size + if (nativeHomeFuseTripped) 1 else 0
 
@@ -310,6 +317,8 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
             appearance = prefs.readAppearance(),
             lights = prefs.lights,
             themeMode = prefs.themeMode,
+            today = Festival.on(LocalDate.now()),
+            festiveEnabled = prefs.festiveEnabled,
             predictiveBackEnabled = prefs.predictiveBackEnabled,
             updateCheckEnabled = prefs.updateCheckEnabled,
             update = knownUpdate(),
@@ -571,6 +580,16 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
 
     /** Changes to [theme] with the light the user last chose for it. */
     fun setTheme(theme: AppTheme) = setAppearance(prefs.readAppearance(theme))
+
+    /** The day may have changed while the app was in the background. */
+    fun refreshToday() {
+        localState.value = localState.value.copy(today = Festival.on(LocalDate.now()))
+    }
+
+    fun setFestiveEnabled(enabled: Boolean) {
+        prefs.festiveEnabled = enabled
+        localState.value = localState.value.copy(festiveEnabled = enabled)
+    }
 
     fun setThemeMode(mode: ThemeMode) {
         prefs.themeMode = mode

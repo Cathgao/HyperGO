@@ -70,6 +70,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.eggfine.hypergo.data.ModuleScopes
 import com.eggfine.hypergo.data.AppTheme
@@ -88,6 +89,7 @@ import com.eggfine.hypergo.ui.HyperGoUiState
 import com.eggfine.hypergo.ui.HyperGoViewModel
 import com.eggfine.hypergo.ui.ImportPrompt
 import com.eggfine.hypergo.ui.MainLight
+import com.eggfine.hypergo.ui.ModuleStatus
 import com.eggfine.hypergo.ui.catalog.RiskySetting
 import com.eggfine.hypergo.ui.catalog.SettingCatalog
 import com.eggfine.hypergo.ui.designsystem.HyperGoActionItem
@@ -104,6 +106,8 @@ import com.eggfine.hypergo.ui.designsystem.LocalHyperGoFeedback
 import com.eggfine.hypergo.ui.designsystem.LocalOnHighlightShown
 import com.eggfine.hypergo.ui.designsystem.LocalUiStyle
 import com.eggfine.hypergo.ui.designsystem.MainTopBar
+import com.eggfine.hypergo.ui.festive.Festivity
+import com.eggfine.hypergo.ui.festive.LocalFestivity
 import com.eggfine.hypergo.ui.light.LocalLightCovered
 import com.eggfine.hypergo.ui.light.VersionLight
 import com.eggfine.hypergo.ui.screens.AboutScreen
@@ -177,6 +181,7 @@ import com.eggfine.hypergo.ui.screens.trippedRow
 import com.eggfine.hypergo.ui.status
 import java.text.DateFormat
 import java.util.Date
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.anim.SinOutEasing
@@ -381,6 +386,19 @@ private fun HyperGoAppContent(
             fun AppLayersAndDialogs() {
                 val isMiuix = uiStyle == UiStyle.MIUIX
                 var layersStarted by remember { mutableStateOf(false) }
+                LifecycleResumeEffect(Unit) {
+                    viewModel.refreshToday()
+                    onPauseOrDispose {}
+                }
+                val festivity = remember(state.festival) { state.festival?.let { Festivity(it) } }
+                if (festivity != null) {
+                    LaunchedEffect(festivity, state.status) {
+                        if (state.status != ModuleStatus.ACTIVE) return@LaunchedEffect
+                        // The arrows can be seen for a moment before they turn into a tree.
+                        delay(TREE_DELAY_MS)
+                        festivity.isRaised = true
+                    }
+                }
                 // Sub-pages come in from the end edge: right in LTR, left in RTL.
                 val pushDirection = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
                 val gestureProgress = if (state.predictiveBackEnabled) predictiveBackProgress else 0f
@@ -407,7 +425,7 @@ private fun HyperGoAppContent(
                         // The light rests while something lies on top of it.
                         val isCovered = state.pageStack.isNotEmpty() ||
                             (state.isSearching && appearance.theme == AppTheme.GLASS)
-                        CompositionLocalProvider(LocalLightCovered provides isCovered) {
+                        CompositionLocalProvider(LocalLightCovered provides isCovered, LocalFestivity provides festivity) {
                             MainPages(
                                 viewModel = viewModel,
                                 state = state,
@@ -725,6 +743,8 @@ private fun HyperGoAppContent(
         }
     }
 }
+
+private const val TREE_DELAY_MS = 450L
 
 /** Closes the open page. With [showsPreview] the page follows the gesture before it closes. */
 @Composable
@@ -1344,6 +1364,7 @@ private fun SubPageBody(
             modifier = contentModifier,
             onThemeSelected = viewModel::setTheme,
             onAppearanceChange = viewModel::setAppearance,
+            onFestiveChange = viewModel::setFestiveEnabled,
             lightActions = LightActions(
                 onEdit = viewModel::openLightWorkshop,
                 onStore = viewModel::storeLight,

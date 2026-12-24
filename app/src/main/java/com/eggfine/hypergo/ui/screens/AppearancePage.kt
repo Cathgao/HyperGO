@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text as M3Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -61,12 +62,16 @@ import com.eggfine.hypergo.ui.HyperGoTab
 import com.eggfine.hypergo.ui.HyperGoUiState
 import com.eggfine.hypergo.ui.MainLight
 import com.eggfine.hypergo.ui.ModuleStatus
+import com.eggfine.hypergo.ui.designsystem.HyperGoCard
 import com.eggfine.hypergo.ui.designsystem.HyperGoPageList
 import com.eggfine.hypergo.ui.designsystem.HyperGoScaffold
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.HyperGoSegmentedTabs
+import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
 import com.eggfine.hypergo.ui.designsystem.LocalIsDarkTheme
 import com.eggfine.hypergo.ui.designsystem.MainTopBar
+import com.eggfine.hypergo.ui.festive.Festivity
+import com.eggfine.hypergo.ui.festive.LocalFestivity
 import com.eggfine.hypergo.ui.light.Light
 import com.eggfine.hypergo.ui.light.LightLook
 import com.eggfine.hypergo.ui.light.LightPlace
@@ -89,6 +94,7 @@ internal fun AppearancePage(
     modifier: Modifier = Modifier,
     onThemeSelected: (AppTheme) -> Unit,
     onAppearanceChange: (Appearance) -> Unit,
+    onFestiveChange: (Boolean) -> Unit,
     lightActions: LightActions
 ) {
     val appearance = state.appearance
@@ -110,6 +116,20 @@ internal fun AppearancePage(
                 selectedIndex = appearance.theme.ordinal,
                 onSelect = { onThemeSelected(AppTheme.entries[it]) }
             )
+        }
+        // Only on the days themselves; at any other time it would do nothing.
+        if (state.today != null) {
+            item(key = "festive") {
+                HyperGoSectionTitle(stringResource(R.string.festive_section))
+                HyperGoCard {
+                    HyperGoSwitchItem(
+                        title = stringResource(R.string.festive_christmas_effect),
+                        summary = stringResource(R.string.festive_christmas_summary),
+                        checked = state.festiveEnabled,
+                        onCheckedChange = onFestiveChange
+                    )
+                }
+            }
         }
         if (appearance.theme == AppTheme.MATERIAL) {
             item(key = "material") {
@@ -315,7 +335,10 @@ private fun HomePreview(state: HyperGoUiState) {
                 }
             }
         ) {
-            key(state.appearance.theme) { PreviewedHome(state) }
+            val festivity = remember(state.festival) { state.festival?.let { Festivity(it, isPreview = true) } }
+            CompositionLocalProvider(LocalFestivity provides festivity) {
+                key(state.appearance.theme) { PreviewedHome(state) }
+            }
         }
         // Lies on top and takes the touches, so that nothing below reacts.
         Spacer(Modifier.matchParentSize().pointerInput(Unit) {})

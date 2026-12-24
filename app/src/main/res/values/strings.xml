@@ -1769,6 +1769,11 @@
     <string name="light_area_card">Card only</string>
     <string name="light_area_page">Whole page</string>
     <string name="appearance_restore">Back to the default look</string>
+    <string name="festive_section">Holidays</string>
+    <string name="festive_christmas_effect">Christmas look</string>
+    <string name="festive_christmas_summary">Shown from December 24 to 26, then it goes away by itself</string>
+    <string name="festive_eve">Merry Christmas Eve</string>
+    <string name="festive_christmas">Merry Christmas</string>
     <string name="appearance_material_note">Colors follow your wallpaper. This style has no light effect.</string>
 
     <!-- Version menu, opened by tapping the version number -->

@@ -14,10 +14,13 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.layer.CompositingStrategy
 import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -27,6 +30,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import com.eggfine.hypergo.ui.festive.Festivity
+import com.eggfine.hypergo.ui.festive.Scenery
+import com.eggfine.hypergo.ui.festive.mix
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 
@@ -54,9 +60,12 @@ internal fun Light(
     modifier: Modifier = Modifier,
     isPage: Boolean = false,
     version: VersionLight? = null,
+    festivity: Festivity? = null,
     scrolled: () -> Float = { 0f }
 ) {
-    val painter = remember(look.effect) { LightPainter(look) }
+    val painter = remember(look.effect, look.isFestive) { LightPainter(look) }
+    val scenery = festivity?.scenery?.takeIf { look.isFestive }
+    val snows = remember { mutableStateOf(true) }
     val isCovered = LocalLightCovered.current
     val currentVersion by rememberUpdatedState(version)
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -64,12 +73,14 @@ internal fun Light(
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val wasCentered = remember { mutableStateOf(look.isCentered) }
 
-    LaunchedEffect(painter, look, isCovered, version?.isOpen, version?.taps, version?.selected) {
+    LaunchedEffect(painter, look, isCovered, scenery, version?.isOpen, version?.taps, version?.selected) {
         val moves = canMove(context)
         // A mark that is mirrored cannot turn into a logo that is not.
         painter.show(look, animate = moves && (!isRtl || look.isCentered == wasCentered.value))
         wasCentered.value = look.isCentered
+        snows.value = moves
         if (!moves) {
+            scenery?.settle()
             currentVersion?.settle()
             painter.redraw()
         }
@@ -79,11 +90,13 @@ internal fun Light(
             while (true) {
                 val isBusy = painter.isBlending || currentVersion?.isBusy == true
                 if (!isBusy) {
-                    if (isCovered || !painter.isMoving) break
+                    if (isCovered || (!painter.isMoving && scenery == null)) break
                     delay(IDLE_PAUSE_MS)
                 }
                 withFrameNanos { now ->
-                    painter.advance(((now - last) / 1e9f).coerceIn(0f, 0.1f), currentVersion)
+                    val seconds = ((now - last) / 1e9f).coerceIn(0f, 0.1f)
+                    scenery?.advance(seconds, painter.tree())
+                    painter.advance(seconds, currentVersion)
                     last = now
                 }
             }
@@ -102,6 +115,7 @@ internal fun Light(
         scale(scaleX = if (isMirrored) -1f else 1f, scaleY = 1f) {
             if (scale == 1f) {
                 with(painter) { draw(unit, start, scrolled(), version) }
+                scenery?.let { drawScenery(it, painter.tree(), unit, start, scrolled(), isPage, version, snows.value, look.isDark) }
                 return@scale
             }
             val small = IntSize((size.width * scale).roundToInt(), (size.height * scale).roundToInt())
@@ -113,7 +127,38 @@ internal fun Light(
                 with(painter) { draw(unit * scale, start * scale, scrolled() * scale, version) }
             }
             drawLayer(layer)
+            scenery?.let { drawScenery(it, painter.tree(), unit, start, scrolled(), isPage, version, snows.value, look.isDark) }
         }
+    }
+}
+
+/** Snow, and what hangs on the [tree]. */
+private fun DrawScope.drawScenery(
+    scenery: Scenery,
+    tree: TreeShape?,
+    unit: Float,
+    start: Float,
+    scrolled: Float,
+    isPage: Boolean,
+    version: VersionLight?,
+    snows: Boolean,
+    isDark: Boolean
+) {
+    if (tree == null) return
+    drawIntoCanvas {
+        val canvas = it.nativeCanvas
+        canvas.save()
+        canvas.scale(density, density)
+        val height = size.height / density
+        // Pages without the tree are for reading.
+        val strength = (scenery.age / 1.4f).coerceIn(0f, 1f) * mix(0.5f, 1f, tree.shown)
+        scenery.drawSnow(canvas, size.width / density, height, strength, if (isPage) 250f else height, snows, isDark)
+        if (version?.isVisible != true) {
+            canvas.translate(start / density, -scrolled / density)
+            scenery.drawBowl(canvas, tree, unit / density, isDark)
+            scenery.drawLights(canvas, tree, unit / density, isDark)
+        }
+        canvas.restore()
     }
 }
 

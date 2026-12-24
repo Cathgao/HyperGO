@@ -61,6 +61,30 @@ half4 finish(float3 col, float2 p, float2 xy) {
 }
 """
 
+    /** Turns a graphic; `uSpin` holds the cosine and the sine. Turned up, the arrows are a tree and the logo is a bowl. */
+    @Language("AGSL")
+    private const val SPIN = """
+uniform float2 uSpin;
+
+float2 spun(float2 q) { return float2(uSpin.x * q.x - uSpin.y * q.y, uSpin.y * q.x + uSpin.x * q.y); }
+"""
+
+    /** The three layers of the tree: where the tip is, how long the arms are and how thick. */
+    @Language("AGSL")
+    private const val TIERS = """
+uniform float3 uT0;
+uniform float3 uT1;
+uniform float3 uT2;
+
+float3 tierOf(float i) { return i < 0.5 ? uT0 : (i < 1.5 ? uT1 : uT2); }
+
+float tier(float2 q, float i) {
+    float3 t = tierOf(i);
+    q.y = abs(q.y);
+    return seg(q, float2(t.x, 0.0), float2(t.x - t.y, t.y)) - t.z;
+}
+"""
+
     @Language("AGSL")
     private const val DIGITS = """
 uniform float uLit;
@@ -190,6 +214,8 @@ uniform float uGap;
 uniform float3 uBase;
 uniform float3 uNear;
 uniform float3 uFar;
+uniform float3 uSkyNear;
+uniform float3 uSkyFar;
 uniform float3 uInk;
 
 const float2 SUN = float2(0.86, 0.51);
@@ -216,14 +242,14 @@ float3 scene(float2 p) {
     float beam = exp(-2.6 * far * far);
     float lit = (a.x * 0.62 + b.x * 0.55) * (0.35 + 0.65 * beam);
     float rim = a.y * beam;
-    float3 tint = mix(uNear, uFar, clamp(0.5 + 0.9 * (p.y - uTip.y) - 0.35 * (p.x - uTip.x) + 0.25 * b.x, 0.0, 1.0));
+    float3 tint = mix(uSkyNear, uSkyFar, clamp(0.5 + 0.9 * (p.y - uTip.y) - 0.35 * (p.x - uTip.x) + 0.25 * b.x, 0.0, 1.0));
     if (uDark > 0.5) {
         return uBase + (tint * lit * 0.70 + uInk * rim * 0.15) * mix(0.20, 1.0, calm(p));
     }
     float f = fract(s);
     float shade = exp(-f * uGap / mix(0.05, 0.16, far)) * smoothstep(0.0, 0.02, f) * beam;
     float3 col = mix(uBase, tint, clamp(lit * 0.80, 0.0, 1.0));
-    col = mix(col, mix(tint, uNear * 0.62, 0.55), shade * 0.22);
+    col = mix(col, mix(tint, uSkyNear * 0.62, 0.55), shade * 0.22);
     return mix(col, float3(1.0), rim * 0.80);
 }
 
@@ -357,6 +383,40 @@ half4 main(float2 xy) {
 }
 """
 
+    /** The logo and a mark on flowing colour. Follows the definitions of `logo`, `mark` and `core`, half the width of its lines. */
+    @Language("AGSL")
+    private const val FLOW_MAIN = """
+half4 main(float2 xy) {
+    float2 p = xy / uRes.x;
+    p += uShift;
+    if (p.y > uFade.y) return half4(half3(uSurface), 1.0);
+    float3 back = silk(p);
+    if (uShow <= 0.0) return finish(back, p, xy);
+    float3 col = back;
+    float2 g = (p - uAt.xy) / uAt.z;
+    float px = 1.0 / (uRes.x * uAt.z);
+    float h = logo(g);
+    float m = mark(g);
+    float inHex = 1.0 - smoothstep(-px, px, h - 0.040);
+    float inMark = 1.0 - smoothstep(-px, px, m);
+    float lift = clamp(0.62 - 0.75 * g.y, 0.0, 1.0);
+    if (uDark < 0.5) {
+        float shadow = 1.0 - smoothstep(-0.03, 0.085, mark(g - float2(0.014, 0.030)));
+        col = mix(col, mix(uA, uB, 0.5) * 0.62, 0.26 * shadow * (1.0 - inMark));
+    }
+    float hexLine = 1.0 - smoothstep(0.6 * px, 2.0 * px, abs(h));
+    float markLine = 1.0 - smoothstep(0.6 * px, 2.2 * px, abs(m + core()));
+    float rim = 1.0 - smoothstep(0.6 * px, 2.6 * px, abs(m + 1.6 * px));
+    float3 ink = inkColor();
+    bool dark = uDark > 0.5;
+    col = mix(col, ink, inHex * (dark ? 0.10 : 0.34) * (0.65 + 0.5 * lift));
+    col = mix(col, ink, inMark * (dark ? 0.42 : 0.66) * (0.72 + 0.42 * lift));
+    float lines = hexLine * inHex * 0.35 + markLine * inMark * (dark ? 0.34 : 0.5) + rim * inMark * (dark ? 0.42 : 0.55) * lift;
+    col = mix(col, ink, clamp(lines, 0.0, 1.0));
+    return finish(mix(back, col, uShow), p, xy);
+}
+"""
+
     /** The state of the module on flowing colour. */
     @Language("AGSL")
     const val FLOW_STATE = SHAPES + SILK + """
@@ -373,40 +433,61 @@ float markOf(float2 p, float form) {
 
 float mark(float2 p) { return mix(markOf(p, uForm.x), markOf(p, uForm.y), uMix) - 0.056; }
 
+float logo(float2 g) { return hexagon(g); }
+float core() { return 0.056; }
+""" + FLOW_MAIN
+
+    /** The arrows in refracted light, which turn up and become a Christmas tree. `uHex` is for the logo around them. */
+    @Language("AGSL")
+    const val REFRACT_FESTIVE = SHAPES + SPIN + TIERS + """
+uniform float uHex;
+
+float part(float2 p, float i) {
+    float2 q = spun((p - uAt.xy) / uAt.z);
+    return (i > 2.5 ? hexagon(q) - 0.042 : tier(q, i)) * uAt.z;
+}
+
+float thickness(float i) { return (i > 2.5 ? 0.042 : tierOf(i).z) * uAt.z; }
+
+float2 facing(float2 p, float i) {
+    float y = spun(p - uAt.xy).y;
+    float2 f = normalize(float2(0.707, 0.707 * y / (abs(y) + 0.012)));
+    return float2(uSpin.x * f.x + uSpin.y * f.y, uSpin.x * f.y - uSpin.y * f.x);
+}
+
+float tone(float2 p, float i) { return 0.45 + 1.1 * (p.y - uAt.y) / uAt.z; }
+float lean(float2 p, float i) { return 0.0; }
+float sheen(float2 p, float i) { return 0.0; }
+float halo(float i) { return i > 2.5 ? 0.25 : 1.0; }
+""" + REFRACTION + """
 half4 main(float2 xy) {
     float2 p = xy / uRes.x;
     p += uShift;
     if (p.y > uFade.y) return half4(half3(uSurface), 1.0);
-    float3 back = silk(p);
+    float3 back = scene(p);
     if (uShow <= 0.0) return finish(back, p, xy);
     float3 col = back;
-    float2 g = (p - uAt.xy) / uAt.z;
-    float px = 1.0 / (uRes.x * uAt.z);
-    float h = hexagon(g);
-    float m = mark(g);
-    float inHex = 1.0 - smoothstep(-px, px, h - 0.040);
-    float inMark = 1.0 - smoothstep(-px, px, m);
-    float lift = clamp(0.62 - 0.75 * g.y, 0.0, 1.0);
-    if (uDark < 0.5) {
-        float shadow = 1.0 - smoothstep(-0.03, 0.085, mark(g - float2(0.014, 0.030)));
-        col = mix(col, mix(uA, uB, 0.5) * 0.62, 0.26 * shadow * (1.0 - inMark));
-    }
-    float hexLine = 1.0 - smoothstep(0.6 * px, 2.0 * px, abs(h));
-    float markLine = 1.0 - smoothstep(0.6 * px, 2.2 * px, abs(m + 0.056));
-    float rim = 1.0 - smoothstep(0.6 * px, 2.6 * px, abs(m + 1.6 * px));
-    float3 ink = inkColor();
-    bool dark = uDark > 0.5;
-    col = mix(col, ink, inHex * (dark ? 0.10 : 0.34) * (0.65 + 0.5 * lift));
-    col = mix(col, ink, inMark * (dark ? 0.42 : 0.66) * (0.72 + 0.42 * lift));
-    float lines = hexLine * inHex * 0.35 + markLine * inMark * (dark ? 0.34 : 0.5) + rim * inMark * (dark ? 0.42 : 0.55) * lift;
-    col = mix(col, ink, clamp(lines, 0.0, 1.0));
+    if (uHex > 0.0) col = mix(col, sheet(col, p, 3.0), uHex);
+    col = sheet(sheet(sheet(col, p, 0.0), p, 1.0), p, 2.0);
     return finish(mix(back, col, uShow), p, xy);
 }
 """
 
+    /** The logo on flowing colour, turned up with a tree in it. */
+    @Language("AGSL")
+    const val FLOW_FESTIVE = SHAPES + SILK + SPIN + TIERS + """
+float mark(float2 g) {
+    float2 q = spun(g);
+    return min(tier(q, 0.0), min(tier(q, 1.0), tier(q, 2.0)));
+}
+
+float logo(float2 g) { return hexagon(spun(g)); }
+float core() { return uT0.z; }
+""" + FLOW_MAIN
+
     /** The logo in refracted light, which opens to let the version number out. */
     @Language("AGSL")
-    const val REFRACT_VERSION = SHAPES + DIGITS + """
+    const val REFRACT_VERSION = SHAPES + SPIN + DIGITS + """
 float zoom() { return pow(22.0, uOpen * uOpen); }
 
 // 0 to 2 are the digits, 3 and 4 the dots between them, 5 is the hexagon and 6 the arrows.
@@ -418,9 +499,9 @@ float part(float2 p, float i) {
     if (i < 4.5) return dotAt(p, 0.133, uPop.z, 0.85);
     if (i < 5.5) {
         float s = uAt.z * zoom();
-        return (hexagon((p - mix(uAt.xy, float2(0.5, 1.0), uOpen * uOpen * uOpen)) / s) - 0.042) * s;
+        return (hexagon(spun(p - mix(uAt.xy, float2(0.5, 1.0), uOpen * uOpen * uOpen)) / s) - 0.042) * s;
     }
-    float2 q = (p - uAt.xy) / uAt.z;
+    float2 q = spun(p - uAt.xy) / uAt.z;
     q.x -= uKick;
     return (arrows(q) - 0.052) * uAt.z;
 }
@@ -434,8 +515,10 @@ float thickness(float i) {
 }
 
 float2 facing(float2 p, float i) {
-    float y = p.y - uAt.y;
-    return i > 4.5 ? float2(0.707, 0.707 * y / (abs(y) + 0.012)) : float2(0.86, 0.51);
+    if (i < 4.5) return float2(0.86, 0.51);
+    float y = spun(p - uAt.xy).y;
+    float2 f = float2(0.707, 0.707 * y / (abs(y) + 0.012));
+    return float2(uSpin.x * f.x + uSpin.y * f.y, uSpin.x * f.y - uSpin.y * f.x);
 }
 
 float tone(float2 p, float i) {
@@ -472,8 +555,9 @@ half4 main(float2 xy) {
     if (uOpen < 0.999 && uKick < 2.0) col = sheet(col, p, 6.0);
     if (uOpen < 0.999 && uLit > 0.0) {
         float s = 0.350 * uAt.z * zoom();
-        float2 c = mix(uAt.xy - float2(0.030, 0.0) * uAt.z, float2(0.5, 1.0), uOpen * uOpen * uOpen);
-        float2 lit = litEdges((p - c) / s, 1.5 / uRes.x / s);
+        float away = uOpen * uOpen * uOpen;
+        float2 q = spun(p - mix(uAt.xy, float2(0.5, 1.0), away)) + float2(0.030 * uAt.z * (1.0 - away), 0.0);
+        float2 lit = litEdges(q / s, 1.5 / uRes.x / s);
         float leaving = 1.0 - smoothstep(0.02, 0.55, uOpen);
         float glow = lit.x * (0.34 + 0.50 * uFlash) * leaving * (1.0 - lit.y);
         float core = lit.y * leaving;
@@ -491,9 +575,9 @@ half4 main(float2 xy) {
 
     /** The logo on flowing colour, which opens to let the version number out. */
     @Language("AGSL")
-    const val FLOW_VERSION = SHAPES + DIGITS + SILK + """
+    const val FLOW_VERSION = SHAPES + SPIN + DIGITS + SILK + """
 float mark(float2 p) {
-    float2 q = (p - uAt.xy) / uAt.z;
+    float2 q = spun(p - uAt.xy) / uAt.z;
     q.x -= uKick;
     float d = (arrows(q) - 0.056) * uAt.z;
     if (uPop.x > 0.02) {
@@ -514,7 +598,7 @@ half4 main(float2 xy) {
     float open = uOpen * uOpen * (3.0 - 2.0 * uOpen);
     float s = uAt.z * mix(1.0, 2.9, open);
     float2 c = mix(uAt.xy, float2(0.5, uSet.y), open);
-    float h = hexagon((p - c) / s) * s;
+    float h = hexagon(spun(p - c) / s) * s;
     float m = mark(p);
     float inHex = 1.0 - smoothstep(-px, px, h - 0.040 * s);
     float inMark = 1.0 - smoothstep(-px, px, m);
@@ -534,7 +618,7 @@ half4 main(float2 xy) {
     col = mix(col, ink, clamp(lines, 0.0, 1.0));
     if (uLit > 0.0 && uOpen < 0.9) {
         float r = 0.350 * s;
-        float2 lit = litEdges((p - c + float2(0.030, 0.0) * s) / r, 1.5 * px / r);
+        float2 lit = litEdges((spun(p - c) + float2(0.030, 0.0) * s) / r, 1.5 * px / r);
         float leaving = 1.0 - smoothstep(0.02, 0.65, uOpen);
         float glow = lit.x * (0.34 + 0.50 * uFlash) * leaving * (1.0 - lit.y);
         float core = lit.y * leaving;

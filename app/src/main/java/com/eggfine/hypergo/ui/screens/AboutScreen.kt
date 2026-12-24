@@ -89,6 +89,8 @@ import com.eggfine.hypergo.ui.designsystem.LocalHyperGoFeedback
 import com.eggfine.hypergo.ui.designsystem.LocalIsDarkTheme
 import com.eggfine.hypergo.ui.designsystem.LocalIsOnLight
 import com.eggfine.hypergo.ui.designsystem.LocalUiStyle
+import com.eggfine.hypergo.ui.festive.LocalFestivity
+import com.eggfine.hypergo.ui.festive.whirlsSnow
 import com.eggfine.hypergo.ui.light.Light
 import com.eggfine.hypergo.ui.light.LightLook
 import com.eggfine.hypergo.ui.light.LightPlace
@@ -226,7 +228,12 @@ internal fun AboutScreen(
                 LocalIsOnLight.current -> AboutOrVersion(
                     isVersion = version.isOpen,
                     about = {
-                        Spacer(Modifier.height(unit * 0.667f))
+                        Spacer(
+                            Modifier
+                                .fillMaxWidth()
+                                .height(unit * 0.667f)
+                                .whirlsSnow()
+                        )
                         AboutTitle(version, 40.sp)
                         Spacer(Modifier.height(14.dp))
                         cards()
@@ -258,15 +265,25 @@ internal fun AboutScreen(
                             val isDark = LocalIsDarkTheme.current
                             val effect = LocalAppearance.current.effect
                             val custom = LocalAppearance.current.custom
-                            val look = remember(effect, custom, isDark) {
-                                LightLook.of(effect, LightPlace.CARD, LightScene.LOGO, ModuleStatus.ACTIVE, isDark, custom)
+                            val festivity = LocalFestivity.current
+                            val isRaised = festivity?.isRaised == true && version.taps == 0 && !version.isOpen
+                            val look = remember(effect, custom, isDark, festivity?.festival, isRaised) {
+                                LightLook.of(
+                                    effect, LightPlace.CARD, LightScene.LOGO, ModuleStatus.ACTIVE, isDark, custom,
+                                    festivity?.festival, isRaised
+                                )
                             }
                             SideEffect { version.showOn(LightPlace.CARD) }
-                            Light(look, Modifier.matchParentSize(), version = version)
+                            Light(look, Modifier.matchParentSize(), version = version, festivity = festivity)
                             AboutOrVersion(
                                 isVersion = version.isOpen,
                                 about = {
-                                    Spacer(Modifier.height(cardUnit * 0.342f))
+                                    Spacer(
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .height(cardUnit * 0.342f)
+                                            .whirlsSnow()
+                                    )
                                     AboutTitle(version, 29.sp)
                                 },
                                 menu = { Spacer(Modifier.fillMaxSize().turnsVersions(version)) }

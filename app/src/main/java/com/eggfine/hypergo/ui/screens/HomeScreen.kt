@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button as M3Button
 import androidx.compose.material3.ButtonDefaults as M3ButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator as M3LinearProgressIndicator
@@ -56,6 +55,9 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.LocalHyperGoFeedback
 import com.eggfine.hypergo.ui.designsystem.LocalIsOnLight
 import com.eggfine.hypergo.ui.designsystem.LocalUiStyle
+import com.eggfine.hypergo.ui.festive.LocalFestivity
+import com.eggfine.hypergo.ui.festive.SnowyPage
+import com.eggfine.hypergo.ui.festive.catchesSnow
 import com.eggfine.hypergo.ui.status
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
@@ -81,49 +83,53 @@ internal fun HomeScreen(
     onUpdateSystem: ((SystemModulesConfig) -> SystemModulesConfig) -> Unit
 ) {
     val resources = LocalResources.current
-    Column(
-        modifier
-            .verticalScroll(scrollState)
-            .padding(
-                top = contentPadding.calculateTopPadding() + if (LocalIsOnLight.current) 16.dp else 6.dp,
-                bottom = contentPadding.calculateBottomPadding() + 24.dp
-            )
-    ) {
-        StatusHero(state, statusActions)
-        Spacer(Modifier.height(if (LocalIsOnLight.current) 0.dp else 12.dp))
-
-        if (state.status == ModuleStatus.INACTIVE) {
-            SetupSteps(onRebootPhone)
-            return@Column
-        }
-        state.update?.let { UpdateCard(it, state.updateDownload, updateActions) }
-
-        val pinned = state.pinnedOnHome
-        val recent = state.recentOnHome
-        if (pinned.isNotEmpty()) {
-            PinnedItems(
-                items = pinned,
-                state = state,
-                onOpenPage = onOpenSubPage,
-                onOpenFeature = {
-                    onOpenSubPageAt(it.targetPage, HighlightedRow(it.title(resources), it.sectionRes))
-                },
-                onUpdateStatusBar = onUpdateStatusBar,
-                onUpdateSystem = onUpdateSystem
-            )
-        } else {
-            HyperGoSectionTitle(stringResource(R.string.pinned_items))
-            HyperGoCard {
-                HyperGoActionItem(
-                    title = stringResource(R.string.home_nothing_pinned),
-                    summary = stringResource(R.string.home_nothing_pinned_summary),
-                    onClick = onOpenFeatures
+    // A status that needs attention looks as usual.
+    val festivity = LocalFestivity.current.takeIf { state.status == ModuleStatus.ACTIVE }
+    SnowyPage(festivity, scrollState, modifier) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .padding(
+                    top = contentPadding.calculateTopPadding() + if (LocalIsOnLight.current) 16.dp else 6.dp,
+                    bottom = contentPadding.calculateBottomPadding() + 24.dp
                 )
+        ) {
+            StatusHero(state, statusActions)
+            Spacer(Modifier.height(if (LocalIsOnLight.current) 0.dp else 12.dp))
+
+            if (state.status == ModuleStatus.INACTIVE) {
+                SetupSteps(onRebootPhone)
+                return@Column
             }
+            state.update?.let { UpdateCard(it, state.updateDownload, updateActions) }
+
+            val pinned = state.pinnedOnHome
+            val recent = state.recentOnHome
+            if (pinned.isNotEmpty()) {
+                PinnedItems(
+                    items = pinned,
+                    state = state,
+                    onOpenPage = onOpenSubPage,
+                    onOpenFeature = {
+                        onOpenSubPageAt(it.targetPage, HighlightedRow(it.title(resources), it.sectionRes))
+                    },
+                    onUpdateStatusBar = onUpdateStatusBar,
+                    onUpdateSystem = onUpdateSystem
+                )
+            } else {
+                HyperGoSectionTitle(stringResource(R.string.pinned_items))
+                HyperGoCard(Modifier.catchesSnow()) {
+                    HyperGoActionItem(
+                        title = stringResource(R.string.home_nothing_pinned),
+                        summary = stringResource(R.string.home_nothing_pinned_summary),
+                        onClick = onOpenFeatures
+                    )
+                }
+            }
+            if (recent.isNotEmpty()) PageTiles(R.string.recent_pages, recent, onOpenSubPage)
+            val suggested = state.suggestedOnHome
+            if (suggested.isNotEmpty()) PageTiles(R.string.suggested_pages, suggested, onOpenSubPage)
         }
-        if (recent.isNotEmpty()) PageTiles(R.string.recent_pages, recent, onOpenSubPage)
-        val suggested = state.suggestedOnHome
-        if (suggested.isNotEmpty()) PageTiles(R.string.suggested_pages, suggested, onOpenSubPage)
     }
 }
 

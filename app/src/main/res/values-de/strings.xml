@@ -1769,6 +1769,11 @@
     <string name="light_area_card">Nur Karte</string>
     <string name="light_area_page">Ganze Seite</string>
     <string name="appearance_restore">Standardkombination wiederherstellen</string>
+    <string name="festive_section">Feiertage</string>
+    <string name="festive_christmas_effect">Weihnachtslook</string>
+    <string name="festive_christmas_summary">Vom 24. bis 26. Dezember zu sehen, danach verschwindet er von selbst</string>
+    <string name="festive_eve">Einen schönen Heiligabend</string>
+    <string name="festive_christmas">Frohe Weihnachten</string>
     <string name="appearance_material_note">Die Farben folgen dem Hintergrundbild. Dieser Stil hat keinen Lichteffekt.</string>
 
     <!-- Version menu, opened by tapping the version number -->

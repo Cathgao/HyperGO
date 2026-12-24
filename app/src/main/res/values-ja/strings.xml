@@ -1769,6 +1769,11 @@
     <string name="light_area_card">カードのみ</string>
     <string name="light_area_page">ページ全体</string>
     <string name="appearance_restore">標準の組み合わせに戻す</string>
+    <string name="festive_section">季節</string>
+    <string name="festive_christmas_effect">クリスマスの演出</string>
+    <string name="festive_christmas_summary">12月24日から26日まで表示され、その後は自動で元に戻ります</string>
+    <string name="festive_eve">メリークリスマスイブ</string>
+    <string name="festive_christmas">メリークリスマス</string>
     <string name="appearance_material_note">色は壁紙に合わせて変わります。光の効果は使いません。</string>
 
     <!-- Version menu, opened by tapping the version number -->

@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import com.eggfine.hypergo.data.CustomLight
+import com.eggfine.hypergo.data.Festival
 import com.eggfine.hypergo.data.LightEffect
 import com.eggfine.hypergo.data.LightShape
 import com.eggfine.hypergo.ui.ModuleStatus
@@ -41,11 +42,20 @@ internal class LightLook private constructor(
     val startTime: Float,
     /** The colour in which the edges of the logo light up, or `null` for the usual one. */
     val edge: FloatArray?,
+    /** Drawn by the shaders for a [Festival], which know other values. */
+    val isFestive: Boolean,
     val names: List<String>,
     val values: List<FloatArray>
 ) {
-    /** The two colours of refracted light. */
+    /** What the shader gets under this name. */
     internal fun value(name: String): FloatArray? = names.indexOf(name).takeIf { it >= 0 }?.let(values::get)
+
+    /** The tree in its final place, once it stands. */
+    fun tree(): TreeShape? {
+        val spin = value("uSpin")?.get(0) ?: return null
+        if (spin == 0f) return null
+        return TreeShape(value("uAt")!!, spin, List(3) { value("uT$it")!! }, value("uHex")?.get(0) ?: 1f, value("uShow")!![0])
+    }
 
     companion object {
         private const val LOGO_FORM = 4f
@@ -61,7 +71,10 @@ internal class LightLook private constructor(
             status: ModuleStatus,
             isDark: Boolean,
             /** A light of the user that is based on [effect]. The other states keep their own colours, which mean something. */
-            custom: CustomLight? = null
+            custom: CustomLight? = null,
+            festival: Festival? = null,
+            /** Whether the arrows have turned into a tree yet. */
+            isRaised: Boolean = true
         ): LightLook {
             val isPage = place == LightPlace.PAGE
             val own = custom?.takeIf { status == ModuleStatus.ACTIVE || status == ModuleStatus.CONNECTING }
@@ -78,6 +91,10 @@ internal class LightLook private constructor(
                 LightEffect.FLOW -> values.putFlow(isPage, scene, status, isDark, own)
             }
             val isStatus = scene == LightScene.STATUS
+            val works = status == ModuleStatus.ACTIVE || status == ModuleStatus.CONNECTING
+            if (festival != null && works) {
+                values.dressUp(festival, effect, isPage, scene, status, isDark, isRaised && status == ModuleStatus.ACTIVE, own)
+            }
             return LightLook(
                 effect = effect,
                 isDark = isDark,
@@ -91,10 +108,66 @@ internal class LightLook private constructor(
                     else -> 6f
                 },
                 edge = own?.let { mix(it.colorsFor(isDark)[0], WHITE, if (isDark) 0.25f else 0.1f) },
+                isFestive = festival != null && works,
                 names = values.keys.toList(),
                 values = values.values.toList()
             )
         }
+
+        /** Adds what only the festive shaders know, and the colours of the day. */
+        private fun MutableMap<String, FloatArray>.dressUp(
+            festival: Festival,
+            effect: LightEffect,
+            isPage: Boolean,
+            scene: LightScene,
+            status: ModuleStatus,
+            isDark: Boolean,
+            isRaised: Boolean,
+            own: CustomLight?
+        ) {
+            val isLogo = effect == LightEffect.FLOW || scene == LightScene.LOGO || status == ModuleStatus.CONNECTING
+            put("uSpin", floatArrayOf(if (isRaised) QUARTER_TURN else 0f))
+            TreeShape.tiers(isLogo, isRaised).forEachIndexed { i, tier -> put("uT$i", tier) }
+            if (effect == LightEffect.REFRACTION) put("uHex", floatArrayOf(if (isLogo) 1f else 0f))
+            if (!isRaised) return
+
+            // A tree stands higher than the arrows are wide.
+            if (scene == LightScene.STATUS) {
+                put(
+                    "uAt",
+                    when {
+                        effect == LightEffect.FLOW -> if (isPage) floatArrayOf(0.745f, 0.470f, 0.62f) else floatArrayOf(0.79f, 0.255f, 0.46f)
+                        isPage -> floatArrayOf(0.762f, 0.462f, 0.68f)
+                        else -> floatArrayOf(0.80f, 0.262f, 0.50f)
+                    }
+                )
+            }
+            if (own != null) return
+            when (effect) {
+                LightEffect.REFRACTION -> {
+                    val (skyNear, skyFar) = if (festival == Festival.CHRISTMAS_EVE) 0x2B5FB4 to 0x4AA3C4 else 0x2C9470 to 0xD9AE58
+                    val (near, far) = if (festival == Festival.CHRISTMAS_EVE) 0x0F6B52 to 0x3BB489 else 0x0D6B45 to 0x4BB77D
+                    put("uBase", if (isDark) mix(BLACK, skyNear, if (isPage) 0.06f else 0.12f) else mix(skyNear, WHITE, 0.94f))
+                    put("uSkyNear", color(skyNear))
+                    put("uSkyFar", color(skyFar))
+                    put("uNear", color(near))
+                    put("uFar", color(far))
+                    put("uInk", if (isDark) mix(near, WHITE, 0.8f) else color(WHITE))
+                }
+
+                LightEffect.FLOW -> {
+                    val colors = when (festival) {
+                        Festival.CHRISTMAS_EVE -> listOf(0x2B5FB4, 0x3FB0C8, 0x1F4F9E, 0x4FC39E)
+                        Festival.CHRISTMAS -> listOf(0x2C9470, 0xE0B65C, 0x1F7F62, 0x9CC46A)
+                    }
+                    colors.zip(SILK_COLORS).forEach { (rgb, name) ->
+                        put(name, if (isDark) mix(BLACK, rgb, 0.46f) else mix(rgb, WHITE, 0.52f))
+                    }
+                }
+            }
+        }
+
+        private const val QUARTER_TURN = (Math.PI / 2).toFloat()
 
         private val ModuleStatus.form: Float
             get() = when (this) {
@@ -169,8 +242,7 @@ internal class LightLook private constructor(
             if (own != null) {
                 val (near, far) = own.colorsFor(isDark)
                 put("uBase", if (isDark) mix(BLACK, near, if (isPage) 0.06f else 0.12f) else mix(near, WHITE, 0.94f))
-                put("uNear", color(near))
-                put("uFar", color(far))
+                putColors(near, far)
                 put("uInk", if (isDark) mix(near, WHITE, 0.8f) else color(WHITE))
                 return
             }
@@ -192,9 +264,16 @@ internal class LightLook private constructor(
                     else listOf(0xFAF3F3, 0xD0393F, 0xE8737A, 0xFFFFFF)
             }
             put("uBase", color(colors[0]))
-            put("uNear", color(colors[1]))
-            put("uFar", color(colors[2]))
+            putColors(colors[1], colors[2])
             put("uInk", color(colors[3]))
+        }
+
+        /** The same for the graphic and for the light behind it. */
+        private fun MutableMap<String, FloatArray>.putColors(near: Int, far: Int) {
+            put("uNear", color(near))
+            put("uFar", color(far))
+            put("uSkyNear", color(near))
+            put("uSkyFar", color(far))
         }
 
         private fun MutableMap<String, FloatArray>.putFlow(

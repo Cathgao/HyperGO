@@ -1769,6 +1769,11 @@
     <string name="light_area_card">Carte seule</string>
     <string name="light_area_page">Page entière</string>
     <string name="appearance_restore">Rétablir l’apparence par défaut</string>
+    <string name="festive_section">Fêtes</string>
+    <string name="festive_christmas_effect">Ambiance de Noël</string>
+    <string name="festive_christmas_summary">Visible du 24 au 26 décembre, puis disparaît automatiquement</string>
+    <string name="festive_eve">Joyeux réveillon de Noël</string>
+    <string name="festive_christmas">Joyeux Noël</string>
     <string name="appearance_material_note">Les couleurs suivent le fond d’écran. Ce style n’a pas d’effet de lumière.</string>
 
     <!-- Version menu, opened by tapping the version number -->

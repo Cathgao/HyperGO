@@ -45,6 +45,7 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
 import com.eggfine.hypergo.ui.designsystem.HyperGoLinkedSwitchItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoNavEntryItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
+import com.eggfine.hypergo.ui.festive.catchesSnow
 import com.eggfine.hypergo.ui.designsystem.LocalUiStyle
 import com.eggfine.hypergo.ui.designsystem.icon
 import com.eggfine.hypergo.ui.search.SearchableFeature
@@ -63,7 +64,7 @@ internal fun PinnedItems(
     onUpdateSystem: ((SystemModulesConfig) -> SystemModulesConfig) -> Unit
 ) {
     HyperGoSectionTitle(stringResource(R.string.pinned_items))
-    HyperGoCard {
+    HyperGoCard(Modifier.catchesSnow()) {
         items.forEachIndexed { index, item ->
             if (index > 0) HyperGoDivider()
             when (item) {
@@ -133,7 +134,7 @@ internal fun FeatureRow(
 internal fun PageTiles(@StringRes titleRes: Int, pages: List<HyperGoSubPage>, onOpen: (HyperGoSubPage) -> Unit) {
     HyperGoSectionTitle(stringResource(titleRes))
     when (LocalUiStyle.current) {
-        UiStyle.MIUIX -> HyperGoCard {
+        UiStyle.MIUIX -> HyperGoCard(Modifier.catchesSnow()) {
             Row(
                 Modifier
                     .fillMaxWidth()
@@ -147,6 +148,7 @@ internal fun PageTiles(@StringRes titleRes: Int, pages: List<HyperGoSubPage>, on
 
         UiStyle.NATIVE -> Row(
             modifier = Modifier
+                .catchesSnow()
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp)
                 .padding(bottom = 8.dp)

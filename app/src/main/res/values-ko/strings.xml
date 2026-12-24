@@ -1769,6 +1769,11 @@
     <string name="light_area_card">카드만</string>
     <string name="light_area_page">페이지 전체</string>
     <string name="appearance_restore">기본 조합으로 되돌리기</string>
+    <string name="festive_section">기념일</string>
+    <string name="festive_christmas_effect">크리스마스 효과</string>
+    <string name="festive_christmas_summary">12월 24일부터 26일까지 표시되고 이후 자동으로 사라집니다</string>
+    <string name="festive_eve">즐거운 크리스마스이브 보내세요</string>
+    <string name="festive_christmas">메리 크리스마스</string>
     <string name="appearance_material_note">색상은 배경화면을 따릅니다. 빛 효과는 사용하지 않습니다.</string>
 
     <!-- Version menu, opened by tapping the version number -->

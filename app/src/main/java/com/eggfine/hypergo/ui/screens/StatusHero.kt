@@ -41,7 +41,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -66,6 +69,8 @@ import com.eggfine.hypergo.ui.designsystem.LocalAppearance
 import com.eggfine.hypergo.ui.designsystem.LocalIsDarkTheme
 import com.eggfine.hypergo.ui.designsystem.LocalIsOnLight
 import com.eggfine.hypergo.ui.designsystem.LocalUiStyle
+import com.eggfine.hypergo.ui.festive.LocalFestivity
+import com.eggfine.hypergo.ui.festive.LocalSnowField
 import com.eggfine.hypergo.ui.light.Light
 import com.eggfine.hypergo.ui.light.LightLook
 import com.eggfine.hypergo.ui.light.LightPlace
@@ -93,6 +98,8 @@ internal class StatusActions(
 private class StatusText(
     val title: String,
     val details: String,
+    /** Good wishes, on a holiday. */
+    val wish: String? = null,
     val action: String? = null,
     val onAction: () -> Unit = {}
 )
@@ -122,6 +129,7 @@ private fun statusText(state: HyperGoUiState, actions: StatusActions): StatusTex
                 framework.apiVersion,
                 stringResource(R.string.scopes_ratio, selected, all)
             ),
+            wish = LocalFestivity.current?.let { stringResource(it.festival.greetingRes) },
             action = if (selected < all) stringResource(R.string.status_add_scopes) else null,
             onAction = actions.onAddScopes
         )
@@ -178,10 +186,20 @@ internal fun StatusHero(state: HyperGoUiState, actions: StatusActions) {
             val isDark = LocalIsDarkTheme.current
             val effect = LocalAppearance.current.effect
             val custom = LocalAppearance.current.custom
-            val look = remember(effect, custom, state.status, isDark) {
-                LightLook.of(effect, LightPlace.CARD, LightScene.STATUS, state.status, isDark, custom)
+            val festivity = LocalFestivity.current
+            val look = remember(effect, custom, state.status, isDark, festivity?.festival, festivity?.isRaised) {
+                LightLook.of(
+                    effect, LightPlace.CARD, LightScene.STATUS, state.status, isDark, custom,
+                    festivity?.festival, festivity?.isRaised == true
+                )
             }
-            Card(Modifier.matchParentSize()) { Light(look, Modifier.fillMaxSize()) }
+            val field = LocalSnowField.current
+            val tree = remember(look) { look.tree() }
+            Card(
+                Modifier
+                    .matchParentSize()
+                    .onGloballyPositioned { if (tree != null) field?.placeTree(tree, it) }
+            ) { Light(look, Modifier.fillMaxSize(), festivity = festivity) }
             Column(
                 Modifier
                     .fillMaxWidth()
@@ -215,6 +233,15 @@ private fun ColumnScope.MiuixStatusText(
         color = colors.onSurface.copy(alpha = if (LocalIsDarkTheme.current) 0.8f else 0.7f),
         modifier = Modifier.fillMaxWidth(TEXT_WIDTH)
     )
+    if (text.wish != null) {
+        Spacer(Modifier.height(6.dp))
+        Text(
+            text = text.wish,
+            fontSize = detailSize,
+            fontWeight = FontWeight.SemiBold,
+            color = if (LocalIsDarkTheme.current) Color(0xFFFFD98A) else Color(0xFF94660A)
+        )
+    }
     if (text.action != null) {
         Spacer(Modifier.height(16.dp))
         TextButton(
@@ -348,6 +375,10 @@ private fun MaterialStatus(status: ModuleStatus, text: StatusText) {
                 )
                 Spacer(Modifier.height(4.dp))
                 M3Text(text = text.details, style = MaterialTheme.typography.bodyMedium)
+                if (text.wish != null) {
+                    Spacer(Modifier.height(6.dp))
+                    M3Text(text = text.wish, style = MaterialTheme.typography.titleSmall)
+                }
                 if (text.action != null) {
                     Spacer(Modifier.height(14.dp))
                     M3Button(
@@ -365,6 +396,7 @@ private fun MaterialStatus(status: ModuleStatus, text: StatusText) {
 @Composable
 internal fun StatusShape(status: ModuleStatus, shape: Shape, color: Color, markColor: Color, modifier: Modifier) {
     val turn = slowTurn(isRunning = status == ModuleStatus.ACTIVE)
+    val festivity = LocalFestivity.current.takeIf { status == ModuleStatus.ACTIVE }
     Box(modifier) {
         Box(
             Modifier
@@ -375,7 +407,7 @@ internal fun StatusShape(status: ModuleStatus, shape: Shape, color: Color, markC
         )
         Canvas(Modifier.matchParentSize()) {
             val lines = when (status) {
-                ModuleStatus.CONNECTING, ModuleStatus.ACTIVE -> RUNNING_MARK
+                ModuleStatus.CONNECTING, ModuleStatus.ACTIVE -> if (festivity != null) TREE_MARK else RUNNING_MARK
                 ModuleStatus.TRIPPED -> WARNING_MARK
                 ModuleStatus.PAUSED -> PAUSED_MARK
                 ModuleStatus.INACTIVE -> CROSS_MARK
@@ -391,6 +423,9 @@ internal fun StatusShape(status: ModuleStatus, shape: Shape, color: Color, markC
                     )
                 }
             }
+            if (festivity != null) drawIntoCanvas {
+                festivity.paint.star(it.nativeCanvas, size.width * 0.5f, size.height * 0.215f, size.width * 0.055f)
+            }
         }
     }
 }
@@ -399,6 +434,11 @@ internal fun StatusShape(status: ModuleStatus, shape: Shape, color: Color, markC
 private val RUNNING_MARK = listOf(
     floatArrayOf(0.433f, 0.396f, 0.521f, 0.485f, 0.433f, 0.573f),
     floatArrayOf(0.552f, 0.396f, 0.641f, 0.485f, 0.552f, 0.573f)
+)
+private val TREE_MARK = listOf(
+    floatArrayOf(0.325f, 0.755f, 0.5f, 0.58f, 0.675f, 0.755f),
+    floatArrayOf(0.36f, 0.58f, 0.5f, 0.44f, 0.64f, 0.58f),
+    floatArrayOf(0.40f, 0.40f, 0.5f, 0.30f, 0.60f, 0.40f)
 )
 private val WARNING_MARK = listOf(
     floatArrayOf(0.498f, 0.374f, 0.498f, 0.522f),

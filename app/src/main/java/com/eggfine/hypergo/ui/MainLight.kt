@@ -7,6 +7,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import com.eggfine.hypergo.ui.designsystem.LocalAppearance
 import com.eggfine.hypergo.ui.designsystem.LocalIsDarkTheme
+import com.eggfine.hypergo.ui.festive.LocalFestivity
 import com.eggfine.hypergo.ui.light.Light
 import com.eggfine.hypergo.ui.light.LightLook
 import com.eggfine.hypergo.ui.light.LightPlace
@@ -24,15 +25,20 @@ internal fun MainLight(
     val isDark = LocalIsDarkTheme.current
     val effect = LocalAppearance.current.effect
     val custom = LocalAppearance.current.custom
-    val look = remember(effect, custom, tab, status, isDark) {
+    val festivity = LocalFestivity.current
+    // The version number comes out of the logo as it usually is.
+    val isRaised = festivity?.isRaised == true && (version == null || (version.taps == 0 && !version.isOpen))
+    val look = remember(effect, custom, tab, status, isDark, festivity?.festival, isRaised) {
+        val day = festivity?.festival
         when (tab) {
-            HyperGoTab.HOME -> LightLook.of(effect, LightPlace.PAGE, LightScene.STATUS, status, isDark, custom)
+            HyperGoTab.HOME -> LightLook.of(effect, LightPlace.PAGE, LightScene.STATUS, status, isDark, custom, day, isRaised)
             HyperGoTab.FEATURES, HyperGoTab.SETTINGS ->
-                LightLook.of(effect, LightPlace.PAGE, LightScene.PLAIN, status, isDark, custom)
+                LightLook.of(effect, LightPlace.PAGE, LightScene.PLAIN, status, isDark, custom, day, isRaised)
             // The logo is not about the status, so it keeps the colours of the app.
-            HyperGoTab.ABOUT -> LightLook.of(effect, LightPlace.PAGE, LightScene.LOGO, ModuleStatus.ACTIVE, isDark, custom)
+            HyperGoTab.ABOUT -> LightLook.of(effect, LightPlace.PAGE, LightScene.LOGO, ModuleStatus.ACTIVE, isDark, custom, day, isRaised)
         }
     }
     if (version != null) SideEffect { version.showOn(LightPlace.PAGE) }
-    Light(look, Modifier.fillMaxSize(), isPage = true, version = version, scrolled = scrolled)
+    if (festivity != null && tab == HyperGoTab.HOME) SideEffect { festivity.homeTree = look.tree() }
+    Light(look, Modifier.fillMaxSize(), isPage = true, version = version, festivity = festivity, scrolled = scrolled)
 }
