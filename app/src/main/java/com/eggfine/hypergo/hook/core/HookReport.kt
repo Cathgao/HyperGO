@@ -57,6 +57,7 @@ object HookReport {
     private var isUpdateQueued = false
     private var packageName = ""
     private var processName = ""
+    private var startedAt = 0L
 
     /** Set when [CrashGuard] keeps HyperGO out of this process. */
     @Volatile
@@ -77,6 +78,7 @@ object HookReport {
         if (this.packageName.isNotEmpty()) return false
         this.packageName = packageName
         this.processName = processName
+        startedAt = System.currentTimeMillis()
         return true
     }
 
@@ -155,6 +157,7 @@ object HookReport {
             put("package", packageName)
             put("process", processName.ifEmpty { Application.getProcessName().orEmpty() })
             put("pid", Process.myPid())
+            put("started", startedAt)
             put("time", System.currentTimeMillis())
             if (isPaused) put("paused", true)
             put("features", list)

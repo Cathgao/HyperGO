@@ -78,16 +78,7 @@ class HyperGoApp : Application(), XposedServiceHelper.OnServiceListener {
             val props = runCatching { svc.frameworkProperties }.getOrDefault(0L)
             val apiVer = runCatching { svc.apiVersion }.getOrDefault(0)
             val scopes = runCatching { svc.scope }.getOrDefault(emptyList())
-            val runningInfos = runCatching {
-                svc.runningTargets.map { t ->
-                    RunningTargetInfo(
-                        pid = runCatching { t.pid }.getOrDefault(0),
-                        uid = runCatching { t.uid }.getOrDefault(0),
-                        processName = runCatching { t.processName }.getOrDefault(""),
-                        stateName = runCatching { t.state.name }.getOrDefault("UNKNOWN")
-                    )
-                }
-            }.getOrDefault(emptyList())
+            val runningInfos = readRunningTargets()
             _frameworkStatus.value = FrameworkStatus(
                 isBound = true,
                 frameworkName = runCatching { svc.frameworkName }.getOrDefault("LSPosed"),
@@ -101,6 +92,17 @@ class HyperGoApp : Application(), XposedServiceHelper.OnServiceListener {
                 runningTargets = runningInfos
             )
         }
+
+        fun readRunningTargets(): List<RunningTargetInfo> = runCatching {
+            xposedService?.runningTargets.orEmpty().map { t ->
+                RunningTargetInfo(
+                    pid = runCatching { t.pid }.getOrDefault(0),
+                    uid = runCatching { t.uid }.getOrDefault(0),
+                    processName = runCatching { t.processName }.getOrDefault(""),
+                    stateName = runCatching { t.state.name }.getOrDefault("UNKNOWN")
+                )
+            }
+        }.getOrDefault(emptyList())
 
         fun getRemotePrefsOrNull(): SharedPreferences? {
             val svc = xposedService ?: return null

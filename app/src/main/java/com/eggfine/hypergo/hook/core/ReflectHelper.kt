@@ -230,14 +230,46 @@ object ReflectHelper {
             .onEach { it.isAccessible = true }
     }
 
+    /**
+     * The overload that takes [args], as `setTitle(int)` comes before `setTitle(CharSequence)`. Falls back
+     * to the first one with as many parameters, so that the failed call is noted.
+     */
+    private fun findMethodFor(clazz: Class<*>, name: String, args: Array<out Any?>): Method? {
+        val first = findMethodByNameOrR8(clazz, name, args.size) ?: return null
+        if (first.accepts(args)) return first
+        val key = "${System.identityHashCode(clazz)}:$name(${args.joinToString(",") { it?.javaClass?.name ?: "null" }})?"
+        methodCache[key]?.let { return it }
+        return generateSequence<Class<*>>(clazz) { it.superclass }
+            .flatMap { it.declaredMethods.asSequence() }
+            .firstOrNull { it.name == name && it.parameterCount == args.size && it.accepts(args) }
+            ?.also {
+                it.isAccessible = true
+                methodCache[key] = it
+            } ?: first
+    }
+
+    private fun Method.accepts(args: Array<out Any?>): Boolean = parameterTypes.withIndex().all { (index, type) ->
+        val arg = args[index]
+        when {
+            !type.isPrimitive -> arg == null || type.isInstance(arg)
+            type.kotlin.javaObjectType.isInstance(arg) -> true
+            // Method.invoke widens these by itself.
+            type == Long::class.javaPrimitiveType -> arg is Int || arg is Short || arg is Byte
+            type == Float::class.javaPrimitiveType -> arg is Int || arg is Long || arg is Short || arg is Byte
+            type == Double::class.javaPrimitiveType -> arg is Float || arg is Int || arg is Long || arg is Short || arg is Byte
+            type == Int::class.javaPrimitiveType -> arg is Short || arg is Byte || arg is Char
+            else -> false
+        }
+    }
+
     fun invokeMethod(target: Any?, methodName: String, vararg args: Any?): Any? {
         if (target == null) return null
-        val m = findMethodByNameOrR8(target.javaClass, methodName, args.size) ?: return null
+        val m = findMethodFor(target.javaClass, methodName, args) ?: return null
         return runCatching { m.invoke(target, *args) }.onFailure { noteFailedCall(m, it) }.getOrNull()
     }
 
     fun invokeStaticMethod(clazz: Class<*>, methodName: String, vararg args: Any?): Any? {
-        val m = findMethodByNameOrR8(clazz, methodName, args.size) ?: return null
+        val m = findMethodFor(clazz, methodName, args) ?: return null
         return runCatching { m.invoke(null, *args) }.onFailure { noteFailedCall(m, it) }.getOrNull()
     }
 

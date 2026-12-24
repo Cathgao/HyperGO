@@ -49,6 +49,17 @@ class RunningConfigStore(private val context: Context) {
         editor.apply()
     }
 
+    /** Notes that settings of [scopes] were changed just now. */
+    fun noteChange(scopes: Collection<RestartScope>) {
+        if (scopes.isEmpty()) return
+        val editor = store.edit()
+        for (scope in scopes) editor.putLong(KEY_CHANGED_PREFIX + scope.name, System.currentTimeMillis())
+        editor.apply()
+    }
+
+    /** When a setting of [scope] was last changed; `null` when that was not noted. */
+    fun changedAt(scope: RestartScope): Long? = store.getLong(KEY_CHANGED_PREFIX + scope.name, 0L).takeIf { it > 0L }
+
     /**
      * Called once the framework is connected. After a reinstall the first launch only sees default
      * values; the framework still holds the settings the hosts really run with, so take those over.
@@ -67,6 +78,7 @@ class RunningConfigStore(private val context: Context) {
         private const val KEY_BOOT_COUNT = "running_boot_count"
         private const val KEY_SYSTEM_UI_HOOKED = "running_system_ui_hooked"
         private const val KEY_UNCONFIRMED = "running_unconfirmed"
+        private const val KEY_CHANGED_PREFIX = "running_changed_"
 
         /** Nothing is hooked in processes that start while HyperGO is switched off. */
         fun startedWith(system: SystemModulesConfig, moduleEnabled: Boolean): RunningConfig =

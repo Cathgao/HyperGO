@@ -95,6 +95,13 @@ object SettingCatalog {
         return grouped.entries.sortedBy { it.key.ordinal }.map { PendingChanges(it.key, it.value) }
     }
 
+    /** Whose settings differ between [before] and [after]. */
+    fun changedScopes(before: SystemModulesConfig, after: SystemModulesConfig): Set<RestartScope> {
+        val old = ConfigSnapshot(system = before)
+        val new = ConfigSnapshot(system = after)
+        return entries.filter { it.scope != null && it.differs(old, new) }.mapNotNullTo(HashSet()) { it.scope }
+    }
+
     /** [running] after the hosts of [scopes] were restarted with [current]. */
     fun afterRestart(
         running: SystemModulesConfig,

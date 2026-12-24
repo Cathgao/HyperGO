@@ -151,6 +151,14 @@ enum class RestartScope(
 
     val allPackages: Set<String> get() = (packages + persistentPackages).toSet()
 
+    /** Whose reports tell that this has restarted; empty when they cannot, as the launcher sends none. */
+    val reportedBy: Set<String>
+        get() = when (this) {
+            PHONE -> setOf("system", "com.android.phone")
+            LAUNCHER -> emptySet()
+            else -> allPackages
+        }
+
     companion object {
         /** Scopes whose hosts are all part of [restarted]. */
         fun coveredBy(restarted: Collection<String>): Set<RestartScope> =

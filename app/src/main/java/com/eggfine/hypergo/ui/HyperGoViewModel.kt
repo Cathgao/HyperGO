@@ -725,6 +725,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
 
     fun setModuleEnabled(enabled: Boolean) {
         prefs.moduleEnabled = enabled
+        runningStore.noteChange(RestartScope.entries)
         localState.value = localState.value.copy(moduleEnabled = enabled)
     }
 
@@ -774,6 +775,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     ) {
         val current = localState.value
         val isChanged = statusBar != current.statusBar || system != current.system
+        noteChanges(current.system, system)
         if (system != current.system) {
             SafeModeFuse.updatePolicy(
                 isEnabled = system.engineering.safeModeFuseEnabled,
@@ -782,6 +784,11 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         }
         localState.value = current.copy(statusBar = statusBar, system = system)
         if (isChanged) save()
+    }
+
+    /** Remembers when settings that need a restart changed, see [noticeRestarts]. */
+    private fun noteChanges(before: SystemModulesConfig, after: SystemModulesConfig) {
+        if (before != after) runningStore.noteChange(SettingCatalog.changedScopes(before, after))
     }
 
     private var saveJob: Job? = null
@@ -1098,9 +1105,11 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         dismissImport()
         finishSaving()
         undoable(HyperGoApp.str(R.string.settings_restored_items, backup.values.size)) {
-            val before = localState.value.system.framework
+            val old = localState.value.system
+            val before = old.framework
             BackupAndRestoreHelper.apply(prefs, backup)
             val system = prefs.readSystemConfig()
+            noteChanges(old, system)
             SafeModeFuse.updatePolicy(
                 isEnabled = system.engineering.safeModeFuseEnabled,
                 maxFailures = system.engineering.safeModeFuseThreshold
@@ -1263,10 +1272,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                     showMessage(successMessage(result))
                     // A hook that was turned off gets another chance in the new process.
                     if (before.nativeHomeFuseTripped) refreshLauncherFuse()
-                    viewModelScope.launch {
-                        delay(REPORT_DELAY_MS)
-                        refreshHookReports()
-                    }
+                    refreshReportsSoon()
                 } else {
                     if (result.isRootDenied) {
                         localState.value = localState.value.copy(
@@ -1291,6 +1297,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     fun triggerHotReload() {
         HyperGoApp.triggerHotReloadTargets { msg ->
             showMessage(msg)
+            refreshReportsSoon()
         }
     }
 
@@ -1445,12 +1452,33 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    /** After a restart, once the apps had time to start and report. */
+    private fun refreshReportsSoon() {
+        viewModelScope.launch {
+            delay(REPORT_DELAY_MS)
+            refreshHookReports()
+        }
+    }
+
     fun refreshHookReports() {
         if (!HyperGoApp.frameworkStatus.value.isBound) return
         viewModelScope.launch {
-            val reports = HookReports.read(HyperGoApp.frameworkStatus.value)
+            val reports = HookReports.read()
             localState.value = localState.value.copy(hookReports = reports)
+            if (reports != null) noticeRestarts(reports)
         }
+    }
+
+    /** Apps also restart without HyperGO, which leaves nothing to do for the changes that waited for it. */
+    private fun noticeRestarts(reports: HookReports) {
+        val state = localState.value
+        if (!state.moduleEnabled) return
+        val scopes = SettingCatalog.pending(state.running.system, state.running.systemUiHooked, state.config).map { it.scope }
+        val restarted = scopes.filter { scope ->
+            val changedAt = runningStore.changedAt(scope)
+            changedAt != null && scope.reportedBy.isNotEmpty() && reports.startedAfter(scope.reportedBy, changedAt)
+        }
+        markRestarted(restarted.toSet(), state)
     }
 
     /** Lets HyperGO back into an app that kept crashing, from its next start on. */
@@ -1499,7 +1527,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch {
             val app = getApplication<Application>()
             val framework = HyperGoApp.frameworkStatus.value
-            val reports = HookReports.read(framework)
+            val reports = HookReports.read()
             val problems = reports?.let { RunRecord.of(it, localState.value.config).problems }.orEmpty().map {
                 "${it.packageName}：${app.getString(it.page.titleRes)}，${it.details.replace("\n", " | ")}"
             }

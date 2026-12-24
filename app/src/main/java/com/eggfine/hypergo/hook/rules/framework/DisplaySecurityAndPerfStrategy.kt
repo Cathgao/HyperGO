@@ -21,6 +21,8 @@ import kotlin.math.roundToInt
  * All classes and methods are bytecode-verified against real `services.jar`, `miui-services.jar`,
  * and `miui-framework.jar`:
  * - `com.android.server.wm.WindowState.isSecureLocked()Z`
+ * - `com.android.server.wm.WindowManagerServiceImpl.notAllowCaptureDisplay(RootWindowContainer, int)Z`: HyperOS looks
+ *   at the flags of the windows itself before a screenshot, so that recording worked and screenshots did not
  * - `com.android.server.wm.AbsAppSnapshotController.getSnapshotMode(WindowContainer)I`
  * - `com.android.server.locksettings.LockSettingsStrongAuth`: `handleScheduleStrongAuthTimeout`,
  *   `rescheduleStrongAuthTimeoutAlarm`
@@ -94,6 +96,15 @@ class DisplaySecurityAndPerfStrategy : HookStrategy {
                             } else {
                                 chain.proceed()
                             }
+                        }?.let { handles.add(it) }
+                    }
+            }
+            ReflectHelper.loadClassOrNull(classLoader, "com.android.server.wm.WindowManagerServiceImpl", module)?.let { cls ->
+                ReflectHelper.findMethodByNameOrR8(cls, "notAllowCaptureDisplay", 2)
+                    ?.takeIf { it.returnType == Boolean::class.javaPrimitiveType }
+                    ?.let { m ->
+                        ReflectHelper.hookSafe(module, "${id}_screenshot", m) { chain ->
+                            if (config.moduleEnabled && config.system.framework.disableFlagSecure) false else chain.proceed()
                         }?.let { handles.add(it) }
                     }
             }

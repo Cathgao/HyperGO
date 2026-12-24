@@ -1,6 +1,7 @@
 package com.eggfine.hypergo.data
 
-import com.eggfine.hypergo.FrameworkStatus
+import com.eggfine.hypergo.HyperGoApp
+import com.eggfine.hypergo.RunningTargetInfo
 import com.eggfine.hypergo.hook.core.HookReport
 import com.eggfine.hypergo.hook.core.SystemBridge
 import kotlinx.coroutines.Dispatchers
@@ -11,6 +12,8 @@ import org.json.JSONObject
 /** What the hooked apps said about HyperGO in them, since they started. */
 data class HookReports(
     val processes: List<ProcessReport> = emptyList(),
+    /** Every process HyperGO is loaded in, as LSPosed knows them; empty when it does not say. */
+    val targets: List<RunningTargetInfo> = emptyList(),
     val paused: List<PausedTarget> = emptyList()
 ) {
     /** Features that kept failing and were turned off, by ID. */
@@ -19,15 +22,30 @@ data class HookReports(
             process.features.filter { it.state == HookReport.State.STOPPED }.map { it.id }
         }
 
+    /**
+     * Whether nothing of [packages] is left from before [time]. What is not running at all counts as well,
+     * as it reads the settings when it starts. `false` when it is not known.
+     */
+    fun startedAfter(packages: Set<String>, time: Long): Boolean {
+        if (targets.isEmpty()) return false
+        fun isOneOf(process: String) = packages.any { process == it || process.startsWith("$it:") }
+        val own = processes.filter { it.isAlive && it.packageName in packages }
+        if (SYSTEM in packages && own.none { it.packageName == SYSTEM }) return false
+        val silent = targets.any { target -> isOneOf(target.processName) && processes.none { it.pid == target.pid } }
+        return !silent && own.all { it.started > time }
+    }
+
     companion object {
         /**
          * Asks the system, which needs no root. `null` when it does not answer: HyperGO is not in the
          * system, or it is an older version there until the phone restarts.
          */
-        suspend fun read(framework: FrameworkStatus): HookReports? = withContext(Dispatchers.IO) {
+        suspend fun read(): HookReports? = withContext(Dispatchers.IO) {
             val reports = SystemBridge.readReports() ?: return@withContext null
-            val running = framework.runningTargets.mapTo(HashSet()) { it.pid }
+            val targets = HyperGoApp.readRunningTargets()
+            val running = targets.mapTo(HashSet()) { it.pid }
             HookReports(
+                targets = targets,
                 processes = reports.mapNotNull { runCatching { parseProcess(JSONObject(it)) }.getOrNull() }
                     // The reports of apps that ended stay until they start again.
                     .map { it.copy(isAlive = running.isEmpty() || it.pid in running || it.packageName == SYSTEM) },
@@ -43,6 +61,7 @@ data class HookReports(
             pid = json.optInt("pid"),
             moduleVersion = json.optInt("version"),
             time = json.optLong("time"),
+            started = json.optLong("started"),
             isPaused = json.optBoolean("paused"),
             features = json.optJSONArray("features").objects().mapNotNull { feature ->
                 FeatureReport(
@@ -75,6 +94,8 @@ data class ProcessReport(
     /** The version of HyperGO that runs there; an update only arrives when the process starts again. */
     val moduleVersion: Int,
     val time: Long,
+    /** When the process started; 0 when it runs an older version that does not say. */
+    val started: Long,
     val isPaused: Boolean,
     val features: List<FeatureReport>,
     /** Its last warnings, as "time level text". */

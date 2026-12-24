@@ -52,6 +52,8 @@ class HookRouter(private val strategies: List<HookStrategy>) {
         }
         if (matched.isEmpty()) {
             HookLogger.debug { "event=route_skipped package=$packageName process=$processName reason=no_strategy" }
+            // The app wants to know about every process that runs, to tell which ones are out of date.
+            if (config.moduleEnabled && HookReport.begin(packageName, processName ?: packageName)) HookReport.publish()
             return
         }
 
