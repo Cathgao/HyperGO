@@ -565,6 +565,7 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
     }
 
     system(HyperGoSubPage.FLOATING_WINDOWS, RestartScope.PHONE, { framework }, { copy(framework = it) }) {
+        switch(R.string.allow_floating_windows_for_all_apps, { forceFreeform }, { copy(forceFreeform = it) })
         switch(R.string.remove_floating_window_limit, { unlockFreeformLimit }, { copy(unlockFreeformLimit = it) })
         switch(R.string.keep_docked_floating_windows_running, { keepPinnedFreeformActive }, { copy(keepPinnedFreeformActive = it) })
     }
@@ -589,6 +590,11 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
             )
         }
         switch(R.string.show_brightness_and_volume_percentages, { ccShowBrightnessAndVolumePct }, { copy(ccShowBrightnessAndVolumePct = it) })
+    }
+
+    // Read when the page is opened.
+    system(HyperGoSubPage.NOTIF_CONTROL_CENTER, null, { settingsStorage }, { copy(settingsStorage = it) }) {
+        switch(R.string.more_notification_category_options, { moreChannelOptions }, { copy(moreChannelOptions = it) })
     }
 
     system(HyperGoSubPage.NOTIF_CONTROL_CENTER, RestartScope.SECURITY_APP, { security }, { copy(security = it) }) {

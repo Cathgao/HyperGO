@@ -939,6 +939,8 @@
     <string name="gesture_bar_lift_distance">움직이는 거리</string>
     <string name="gesture_bar_bounce">누르면 튕김</string>
     <string name="gesture_bar_bounce_summary">누르면 살짝 눌렸다가 떼면 튕겨 돌아옵니다. 진동은 없습니다</string>
+    <string name="allow_floating_windows_for_all_apps">모든 앱에 플로팅 창 허용</string>
+    <string name="allow_floating_windows_for_all_apps_summary">시스템 차단 목록과 앱의 금지 설정을 무시합니다. 일부 앱은 창에 맞지 않을 수 있습니다</string>
     <string name="hide_floating_window_gesture_bar">플로팅 창 제스처 바 숨기기</string>
     <string name="hide_floating_window_gesture_bar_summary">창 안의 콘텐츠를 더 많이 볼 수 있습니다</string>
     <string name="remove_floating_window_limit">플로팅 창 개수 제한 해제</string>
@@ -1178,6 +1180,8 @@
     <string name="expand_notifications_automatically_summary">알림창을 열면 전체 내용을 바로 표시합니다. 포커스 알림은 그대로 유지됩니다</string>
     <string name="dont_fold_unimportant_and_older_notifications">알림 접기 차단</string>
     <string name="dont_fold_unimportant_and_older_notifications_summary">중요하지 않은 알림과 이전 알림도 기본 목록에 표시됩니다</string>
+    <string name="more_notification_category_options">알림 카테고리 추가 옵션</string>
+    <string name="more_notification_category_options_summary">시스템 설정의 각 카테고리 페이지에 중요도와 잠금 화면 알림을 표시합니다</string>
     <string name="pull_down_notifications_into_floating_window">모든 알림의 플로팅 창 허용</string>
     <string name="pull_down_notifications_into_floating_window_summary">배너나 알림 카드를 아래로 당기면 열립니다</string>
     <string name="remove_notification_count_limits">더 많은 알림 표시 허용</string>

@@ -431,6 +431,13 @@ fun FloatingWindowsPage(
         item {
             HyperGoCard {
                 HyperGoSwitchItem(
+                    title = stringResource(R.string.allow_floating_windows_for_all_apps),
+                    summary = stringResource(R.string.allow_floating_windows_for_all_apps_summary),
+                    checked = config.framework.forceFreeform,
+                    onCheckedChange = { v -> onUpdate.framework { it.copy(forceFreeform = v) } }
+                )
+                HyperGoDivider()
+                HyperGoSwitchItem(
                     title = stringResource(R.string.remove_floating_window_limit),
                     summary = stringResource(R.string.remove_floating_window_limit_summary),
                     checked = config.framework.unlockFreeformLimit,
@@ -537,6 +544,13 @@ fun NotificationsAndControlCenterPage(
                     summary = stringResource(R.string.dont_fold_unimportant_and_older_notifications_summary),
                     checked = config.notifCc.disableHistoryNotifFold,
                     onCheckedChange = { v -> onUpdate.notifCc { it.copy(disableHistoryNotifFold = v) } }
+                )
+                HyperGoDivider()
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.more_notification_category_options),
+                    summary = stringResource(R.string.more_notification_category_options_summary),
+                    checked = config.settingsStorage.moreChannelOptions,
+                    onCheckedChange = { v -> onUpdate.settingsStorage { it.copy(moreChannelOptions = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(

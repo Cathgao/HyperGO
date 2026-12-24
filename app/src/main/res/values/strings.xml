@@ -939,6 +939,8 @@
     <string name="gesture_bar_lift_distance">How far it moves</string>
     <string name="gesture_bar_bounce">Bar springs when tapped</string>
     <string name="gesture_bar_bounce_summary">It gives way under the finger and swings back, without vibration</string>
+    <string name="allow_floating_windows_for_all_apps">Allow floating windows for all apps</string>
+    <string name="allow_floating_windows_for_all_apps_summary">Ignores the blocklist of the system and apps that opt out. Some of them may not fit the window</string>
     <string name="hide_floating_window_gesture_bar">Hide the floating window gesture bar</string>
     <string name="hide_floating_window_gesture_bar_summary">Leaves more room for the window’s content</string>
     <string name="remove_floating_window_limit">Remove the floating window limit</string>
@@ -1178,6 +1180,8 @@
     <string name="expand_notifications_automatically_summary">Shows the full content when you open the shade. Focus notifications stay as they are</string>
     <string name="dont_fold_unimportant_and_older_notifications">Block notification folding</string>
     <string name="dont_fold_unimportant_and_older_notifications_summary">Unimportant and older notifications also stay in the main list</string>
+    <string name="more_notification_category_options">More options for notification categories</string>
+    <string name="more_notification_category_options_summary">Shows importance and lock screen reminders in system settings, on the page of each category</string>
     <string name="pull_down_notifications_into_floating_window">Allow floating windows from all notifications</string>
     <string name="pull_down_notifications_into_floating_window_summary">Pull down a banner or notification card to open it</string>
     <string name="remove_notification_count_limits">Allow more notifications</string>

@@ -939,6 +939,8 @@
     <string name="gesture_bar_lift_distance">動く距離</string>
     <string name="gesture_bar_bounce">タップすると弾む</string>
     <string name="gesture_bar_bounce_summary">指の下で少し縮み、離すと弾んで戻ります。振動はしません</string>
+    <string name="allow_floating_windows_for_all_apps">すべてのアプリでフローティングウィンドウを許可</string>
+    <string name="allow_floating_windows_for_all_apps_summary">システムのブロックリストやアプリ側の禁止を無視します。表示が収まらないアプリもあります</string>
     <string name="hide_floating_window_gesture_bar">フローティングウィンドウのバーを非表示</string>
     <string name="hide_floating_window_gesture_bar_summary">ウィンドウの内容をより広く表示できます</string>
     <string name="remove_floating_window_limit">フローティングウィンドウの数を制限しない</string>
@@ -1178,6 +1180,8 @@
     <string name="expand_notifications_automatically_summary">通知シェードを開くとすべての内容が表示されます。フォーカス通知は変わりません</string>
     <string name="dont_fold_unimportant_and_older_notifications">通知の折りたたみをブロック</string>
     <string name="dont_fold_unimportant_and_older_notifications_summary">重要でない通知や古い通知も、一覧にそのまま表示されます</string>
+    <string name="more_notification_category_options">通知カテゴリの詳細オプション</string>
+    <string name="more_notification_category_options_summary">システム設定の各カテゴリのページに「重要度」と「ロック画面の通知」を表示します</string>
     <string name="pull_down_notifications_into_floating_window">すべての通知からのフローティングウィンドウを許可</string>
     <string name="pull_down_notifications_into_floating_window_summary">バナーや通知カードを下に引くと開きます</string>
     <string name="remove_notification_count_limits">より多くの通知の表示を許可</string>

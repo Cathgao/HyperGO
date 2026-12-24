@@ -939,6 +939,8 @@
     <string name="gesture_bar_lift_distance">上移幅度</string>
     <string name="gesture_bar_bounce">点击时弹动</string>
     <string name="gesture_bar_bounce_summary">按下时微微压缩，松手后弹回，不振动</string>
+    <string name="allow_floating_windows_for_all_apps">强制允许小窗</string>
+    <string name="allow_floating_windows_for_all_apps_summary">忽略系统黑名单和应用自己的禁用，个别应用在小窗里可能显示不全</string>
     <string name="hide_floating_window_gesture_bar">隐藏小窗底部提示线</string>
     <string name="hide_floating_window_gesture_bar_summary">小窗可以显示更多内容</string>
     <string name="remove_floating_window_limit">不限制小窗数量</string>
@@ -1178,6 +1180,8 @@
     <string name="expand_notifications_automatically_summary">下拉时直接显示完整内容，焦点通知不受影响</string>
     <string name="dont_fold_unimportant_and_older_notifications">阻止通知被折叠</string>
     <string name="dont_fold_unimportant_and_older_notifications_summary">不重要和较早的通知也直接显示在列表中</string>
+    <string name="more_notification_category_options">更多通知选项</string>
+    <string name="more_notification_category_options_summary">在系统设置的通知类别页显示「重要程度」和「锁屏通知」</string>
     <string name="pull_down_notifications_into_floating_window">允许所有通知下拉打开小窗</string>
     <string name="pull_down_notifications_into_floating_window_summary">在横幅或通知卡片上下滑即可打开</string>
     <string name="remove_notification_count_limits">允许显示更多通知</string>

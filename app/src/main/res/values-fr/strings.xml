@@ -939,6 +939,8 @@
     <string name="gesture_bar_lift_distance">Distance du mouvement</string>
     <string name="gesture_bar_bounce">La barre rebondit au toucher</string>
     <string name="gesture_bar_bounce_summary">Elle cède sous le doigt puis revient, sans vibration</string>
+    <string name="allow_floating_windows_for_all_apps">Autoriser les fenêtres flottantes pour toutes les applis</string>
+    <string name="allow_floating_windows_for_all_apps_summary">Ignore la liste de blocage du système et le refus des applis. Certaines peuvent mal s’afficher</string>
     <string name="hide_floating_window_gesture_bar">Masquer la barre de gestes des fenêtres flottantes</string>
     <string name="hide_floating_window_gesture_bar_summary">Laisse plus de place au contenu de la fenêtre</string>
     <string name="remove_floating_window_limit">Ne pas limiter le nombre de fenêtres flottantes</string>
@@ -1178,6 +1180,8 @@
     <string name="expand_notifications_automatically_summary">Affiche le contenu complet à l’ouverture du volet. Les notifications Focus restent inchangées</string>
     <string name="dont_fold_unimportant_and_older_notifications">Bloquer le repli des notifications</string>
     <string name="dont_fold_unimportant_and_older_notifications_summary">Les notifications peu importantes et anciennes restent aussi dans la liste principale</string>
+    <string name="more_notification_category_options">Plus d’options pour les catégories de notifications</string>
+    <string name="more_notification_category_options_summary">Affiche l’importance et les rappels sur l’écran verrouillé sur la page de chaque catégorie, dans les paramètres</string>
     <string name="pull_down_notifications_into_floating_window">Autoriser la fenêtre flottante des notifications</string>
     <string name="pull_down_notifications_into_floating_window_summary">Tirez n’importe quelle bannière ou carte de notification vers le bas pour l’ouvrir</string>
     <string name="remove_notification_count_limits">Autoriser plus de notifications</string>

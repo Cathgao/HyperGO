@@ -939,6 +939,8 @@
     <string name="gesture_bar_lift_distance">Wie weit sie sich bewegt</string>
     <string name="gesture_bar_bounce">Leiste federt beim Antippen</string>
     <string name="gesture_bar_bounce_summary">Sie gibt unter dem Finger nach und schwingt zurück, ohne Vibration</string>
+    <string name="allow_floating_windows_for_all_apps">Schwebende Fenster für alle Apps erlauben</string>
+    <string name="allow_floating_windows_for_all_apps_summary">Ignoriert die Sperrliste des Systems und Apps, die es ablehnen. Manche passen evtl. nicht ins Fenster</string>
     <string name="hide_floating_window_gesture_bar">Gestenleiste schwebender Fenster ausblenden</string>
     <string name="hide_floating_window_gesture_bar_summary">Schafft mehr Platz für den Fensterinhalt</string>
     <string name="remove_floating_window_limit">Anzahl schwebender Fenster nicht begrenzen</string>
@@ -1178,6 +1180,8 @@
     <string name="expand_notifications_automatically_summary">Zeigt beim Öffnen der Benachrichtigungsleiste den vollständigen Inhalt. Fokus-Benachrichtigungen bleiben unverändert</string>
     <string name="dont_fold_unimportant_and_older_notifications">Zusammenfassen von Benachrichtigungen blockieren</string>
     <string name="dont_fold_unimportant_and_older_notifications_summary">Auch unwichtige und ältere Benachrichtigungen bleiben in der Hauptliste</string>
+    <string name="more_notification_category_options">Mehr Optionen für Benachrichtigungskategorien</string>
+    <string name="more_notification_category_options_summary">Zeigt in den Systemeinstellungen auf der Seite jeder Kategorie Wichtigkeit und Sperrbildschirm-Hinweise</string>
     <string name="pull_down_notifications_into_floating_window">Schwebende Fenster aus allen Benachrichtigungen erlauben</string>
     <string name="pull_down_notifications_into_floating_window_summary">Zum Öffnen ein Banner oder eine Benachrichtigungskarte nach unten ziehen</string>
     <string name="remove_notification_count_limits">Mehr Benachrichtigungen erlauben</string>

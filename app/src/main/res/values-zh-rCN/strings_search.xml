@@ -75,6 +75,8 @@
     <string name="search_kw_nav_zero_dex_native">零dex rust flutter native hook libhypergo_native 原生桌面清理按钮 启用零 原型</string>
     <string name="search_kw_fw_freeform_limit">小窗 自由小窗 多小窗 多开 小窗数量 上限 限制 两个小窗</string>
     <string name="search_kw_fw_freeform_pin">小窗 自由小窗 贴边小窗 强制前台 挂起 侧边 后台播放 暂停</string>
+    <string name="search_kw_fw_force_freeform">小窗 强制 允许 黑名单 不支持 所有应用 自由窗口 禁用</string>
+    <string name="search_kw_more_channel_options">通知 类别 渠道 重要程度 重要性 优先级 锁屏通知 更多 设置项</string>
     <string name="search_kw_sec_screen_share_island">超级岛 屏幕共享中 屏幕共享防护中 投屏 录屏 共享屏幕 胶囊 隐藏 提示</string>
     <string name="search_kw_sub_unlock_apps">背屏 副屏 妙享背屏 贴背屏 应用白名单 subscreencenter 小米17pro 解除贴背屏 背屏应用白名单</string>
     <string name="search_kw_sub_live_board">背屏 副屏 实时看板 歌词 便签贴纸 网易云 qq音乐 applemusic 解锁背屏实时看板 全音乐歌词</string>

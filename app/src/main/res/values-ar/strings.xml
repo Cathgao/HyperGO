@@ -939,6 +939,8 @@
     <string name="gesture_bar_lift_distance">مقدار الحركة</string>
     <string name="gesture_bar_bounce">الشريط يرتد عند النقر</string>
     <string name="gesture_bar_bounce_summary">ينضغط تحت الإصبع ثم يرتد، دون اهتزاز</string>
+    <string name="allow_floating_windows_for_all_apps">السماح بالنوافذ العائمة لكل التطبيقات</string>
+    <string name="allow_floating_windows_for_all_apps_summary">يتجاهل قائمة الحظر في النظام ومنع التطبيقات نفسها. قد لا يظهر بعضها كاملًا في النافذة</string>
     <string name="hide_floating_window_gesture_bar">إخفاء شريط إيماءات النافذة العائمة</string>
     <string name="hide_floating_window_gesture_bar_summary">يترك مساحة أكبر لمحتوى النافذة</string>
     <string name="remove_floating_window_limit">إزالة حد عدد النوافذ العائمة</string>
@@ -1178,6 +1180,8 @@
     <string name="expand_notifications_automatically_summary">يعرض المحتوى الكامل عند فتح مركز الإشعارات. تبقى إشعارات التركيز كما هي</string>
     <string name="dont_fold_unimportant_and_older_notifications">منع طي الإشعارات</string>
     <string name="dont_fold_unimportant_and_older_notifications_summary">تبقى الإشعارات غير المهمة والأقدم في القائمة الرئيسية أيضًا</string>
+    <string name="more_notification_category_options">خيارات إضافية لفئات الإشعارات</string>
+    <string name="more_notification_category_options_summary">يعرض الأهمية وتنبيهات شاشة القفل في صفحة كل فئة ضمن إعدادات النظام</string>
     <string name="pull_down_notifications_into_floating_window">السماح بالنوافذ العائمة من كل الإشعارات</string>
     <string name="pull_down_notifications_into_floating_window_summary">اسحب إشعارًا عائمًا أو بطاقة إشعار إلى الأسفل لفتح النافذة</string>
     <string name="remove_notification_count_limits">السماح بمزيد من الإشعارات</string>

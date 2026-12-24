@@ -1,11 +1,19 @@
 package com.eggfine.hypergo.hook.rules.framework
 
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.PackageManager
+import android.os.Handler
+import android.os.HandlerThread
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookLogger
 import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Floating windows (`system_server`): number of open windows and pausing at the screen edge.
@@ -21,6 +29,13 @@ import io.github.libxposed.api.XposedModule
  *    window docked at the edge keeps running. Only games, allowlisted apps and some apps that are
  *    playing audio do. `Miui-WindowManager-Shell.jar` asks through `shouldForegroundPin(int)`, so
  *    System UI needs no hook.
+ * 3. `forceFreeform`:
+ *    Everything that asks whether an app may be in a floating window, in this process and in others
+ *    (`MiuiMultiWindowUtils.packageSupportFreeform`), reads the lists of `MiuiMultiWindowAdapter` here.
+ *    Apps on `getFreeformResizeableWhiteList` pass even if they are on the block list or declare that they
+ *    cannot be resized (`ActivityTaskManagerServiceImpl.getTaskResizeableForFreeform`,
+ *    `MiuiMultiTaskManager.isValidWindowingModeForTask`), so all apps are added to it. Landscape games are
+ *    left out, as they have a window of their own shape without it. The app lock screen stays excluded.
  */
 class FreeformWindowStrategy : HookStrategy {
     override val id: String = "system_freeform_window"
@@ -89,7 +104,107 @@ class FreeformWindowStrategy : HookStrategy {
             }
         }
 
+        if (fw.forceFreeform) {
+            fun isOn() = config.moduleEnabled && config.system.framework.forceFreeform
+            ReflectHelper.loadClassOrNull(classLoader, "android.util.MiuiMultiWindowAdapter", module)?.let { cls ->
+                val apps = LaunchableApps(module, classLoader)
+                ReflectHelper.findMethodByNameOrR8(cls, "getFreeformResizeableWhiteList", 0)?.let { target ->
+                    ReflectHelper.hookSafe(module, "${id}_allowed", target) { chain ->
+                        val stock = chain.proceed()
+                        if (!isOn() || stock !is List<*>) return@hookSafe stock
+                        val added = apps.get()
+                        if (added.isEmpty()) stock else ArrayList(LinkedHashSet(stock).apply { addAll(added) })
+                    }?.let { handles.add(it) }
+                } ?: HookLogger.warn(module, "method_missing", "id=$id method=getFreeformResizeableWhiteList")
+                listOfNotNull(
+                    ReflectHelper.findMethodByNameOrR8(cls, "getFreeformBlackList", 0),
+                    ReflectHelper.findMethodByNameOrR8(cls, "getAbnormalFreeformBlackList", 1)
+                ).forEach { target ->
+                    ReflectHelper.hookSafe(module, "${id}_blocked_${target.name}", target) { chain ->
+                        if (isOn()) ArrayList<String>() else chain.proceed()
+                    }?.let { handles.add(it) }
+                }
+                // Short methods may have been inlined into those that call them.
+                ReflectHelper.findMethodByNameOrR8(cls, "inFreeformWhiteList", 1)?.let { runCatching { module.deoptimize(it) } }
+                ReflectHelper.loadClassOrNull(classLoader, "com.android.server.wm.MiuiFreeformServiceImpl")?.let { service ->
+                    for (name in listOf("getFreeformResizeableWhiteList", "getFreeformBlackList", "getAbnormalFreeformBlackList", "inFreeformWhiteList")) {
+                        for (caller in ReflectHelper.findAllMethodsByNameOrR8(service, name)) runCatching { module.deoptimize(caller) }
+                    }
+                }
+            }
+        }
+
         return handles
+    }
+
+    /**
+     * Apps with an icon, except landscape games. Looked up in the background, as whoever asks may hold the
+     * lock of the window manager; until then the list is empty.
+     */
+    private class LaunchableApps(private val module: XposedModule, private val classLoader: ClassLoader) {
+        @Volatile
+        private var packages: Set<String> = emptySet()
+        private val started = AtomicBoolean(false)
+        private lateinit var handler: Handler
+
+        fun get(): Set<String> {
+            if (started.compareAndSet(false, true)) start()
+            return packages
+        }
+
+        private fun start() {
+            handler = Handler(HandlerThread("HyperGO-freeform").apply { start() }.looper)
+            handler.post(::prepare)
+        }
+
+        private fun prepare() {
+            val context = systemContext()
+            if (context == null || !isReady(context)) {
+                handler.postDelayed(::prepare, RETRY_MS)
+                return
+            }
+            runCatching {
+                val filter = IntentFilter().apply {
+                    addAction(Intent.ACTION_PACKAGE_ADDED)
+                    addAction(Intent.ACTION_PACKAGE_REMOVED)
+                    addAction(Intent.ACTION_PACKAGE_CHANGED)
+                    addDataScheme("package")
+                }
+                context.registerReceiver(object : BroadcastReceiver() {
+                    override fun onReceive(context: Context, intent: Intent) {
+                        handler.removeCallbacks(update)
+                        handler.postDelayed(update, SETTLE_MS)
+                    }
+                }, filter, null, handler)
+            }.onFailure { HookLogger.error(module, "freeform_receiver_failed", "reason=register", it) }
+            update.run()
+        }
+
+        private val update = Runnable {
+            runCatching {
+                val context = systemContext() ?: return@Runnable
+                val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+                val utils = ReflectHelper.loadClassOrNull(classLoader, "android.util.MiuiMultiWindowUtils")
+                packages = context.packageManager.queryIntentActivities(
+                    launcher, PackageManager.MATCH_DIRECT_BOOT_AWARE or PackageManager.MATCH_DIRECT_BOOT_UNAWARE
+                ).mapTo(LinkedHashSet()) { it.activityInfo.packageName }.filterNotTo(LinkedHashSet()) { name ->
+                    utils != null && ReflectHelper.invokeStaticMethod(utils, "isLandscapeGameApp", name, context) == true
+                }
+            }.onFailure { HookLogger.error(module, "freeform_apps_failed", "reason=query", it) }
+        }
+
+        private fun isReady(context: Context): Boolean = runCatching { context.packageManager.isSafeMode; true }.getOrDefault(false)
+
+        private fun systemContext(): Context? = runCatching {
+            val thread = classLoader.loadClass("android.app.ActivityThread")
+            val current = ReflectHelper.invokeStaticMethod(thread, "currentActivityThread")
+            ReflectHelper.invokeMethod(current, "getSystemContext") as? Context
+        }.getOrNull()
+
+        private companion object {
+            const val RETRY_MS = 3000L
+            const val SETTLE_MS = 1500L
+        }
     }
 
     private companion object {

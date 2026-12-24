@@ -1281,6 +1281,22 @@ object FeatureSearchIndex {
 
         // FLOATING_WINDOWS
         SearchableFeature(
+            id = "fw_force_freeform",
+            titleRes = R.string.allow_floating_windows_for_all_apps,
+            keywordsRes = R.string.search_kw_fw_force_freeform,
+            targetPage = HyperGoSubPage.FLOATING_WINDOWS,
+            getSystemBool = { it.framework.forceFreeform },
+            setSystemBool = { c, v -> c.copy(framework = c.framework.copy(forceFreeform = v)) }
+        ),
+        SearchableFeature(
+            id = "set_more_channel_options",
+            titleRes = R.string.more_notification_category_options,
+            keywordsRes = R.string.search_kw_more_channel_options,
+            targetPage = HyperGoSubPage.NOTIF_CONTROL_CENTER,
+            getSystemBool = { it.settingsStorage.moreChannelOptions },
+            setSystemBool = { c, v -> c.copy(settingsStorage = c.settingsStorage.copy(moreChannelOptions = v)) }
+        ),
+        SearchableFeature(
             id = "fw_freeform_limit",
             titleRes = R.string.remove_floating_window_limit,
             keywordsRes = R.string.search_kw_fw_freeform_limit,

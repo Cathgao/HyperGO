@@ -209,6 +209,7 @@ object SystemPrefKeys {
     const val FW_ADB_FIXED_TCP_PORT = "fw_adb_fixed_tcp_port"
     const val FW_UNLOCK_FREEFORM_LIMIT = "fw_unlock_freeform_limit"
     const val FW_KEEP_PINNED_FREEFORM_ACTIVE = "fw_keep_pinned_freeform_active"
+    const val FW_FORCE_FREEFORM = "fw_force_freeform"
 
     // === Gesture, Navigation & Recents (com.android.systemui + system + com.miui.home) ===
     const val NAV_HIDE_GESTURE_BAR = "nav_hide_gesture_bar"
@@ -244,6 +245,7 @@ object SystemPrefKeys {
     const val SET_UNLOCK_NEVER_SLEEP = "set_unlock_never_sleep"
     const val SET_SHOW_WIFI_PLAINTEXT_PWD = "set_show_wifi_plaintext_pwd"
     const val SET_USB_DEFAULT_NO_DIALOG = "set_usb_default_no_dialog"
+    const val SET_MORE_CHANNEL_OPTIONS = "set_more_channel_options"
     const val SET_RESTORE_GOOGLE_CELLULAR_DEBUG = "set_restore_google_cellular_debug"
     const val STG_UNLOCK_ANDROID_DATA = "stg_unlock_android_data"
     const val STG_FILE_SINGLE_LINE = "stg_file_single_line"
@@ -636,9 +638,11 @@ data class FrameworkCoreConfig(
     val adbFixedTcpPortEnabled: Boolean = false,
     val adbFixedTcpPort: Int = 5555,
     val unlockFreeformLimit: Boolean = false,
-    val keepPinnedFreeformActive: Boolean = false
+    val keepPinnedFreeformActive: Boolean = false,
+    /** Floating windows for apps that the system or the app itself does not allow. */
+    val forceFreeform: Boolean = false
 ) {
-    fun isFreeformActive(): Boolean = unlockFreeformLimit || keepPinnedFreeformActive
+    fun isFreeformActive(): Boolean = unlockFreeformLimit || keepPinnedFreeformActive || forceFreeform
 
     fun isCorePatchOrInstallActive(): Boolean = corePatchDisableDigestVerify ||
         corePatchAllowDowngrade || corePatchAllowMismatchedSign || corePatchBypassPermissionSign ||
@@ -699,6 +703,8 @@ data class SettingsAndStorageConfig(
     val unlockNeverSleepOption: Boolean = false,
     val showWifiPlaintextPassword: Boolean = false,
     val usbDefaultModeNoDialog: Boolean = false,
+    /** Importance and lock screen reminders of a notification category. */
+    val moreChannelOptions: Boolean = false,
     val restoreGoogleAndCellularDebugEntry: Boolean = false,
     val unlockAndroidDataStorage: Boolean = false,
     val fileExplorerSingleLineFolder: Boolean = false,
@@ -706,7 +712,7 @@ data class SettingsAndStorageConfig(
 ) {
     fun isSettingsActive(): Boolean = injectSettingsEntry || quickGrantHighRiskPerms ||
         directJumpHighRiskPerms || unlockNeverSleepOption || showWifiPlaintextPassword ||
-        usbDefaultModeNoDialog || restoreGoogleAndCellularDebugEntry
+        usbDefaultModeNoDialog || moreChannelOptions || restoreGoogleAndCellularDebugEntry
 
     fun isStorageActive(): Boolean = unlockAndroidDataStorage || fileExplorerSingleLineFolder || bypassPhotoPicker
 }
@@ -944,6 +950,7 @@ data class SystemModulesConfig(
         editor.putInt(SystemPrefKeys.FW_ADB_FIXED_TCP_PORT, framework.adbFixedTcpPort.coerceIn(1024, 65535))
         editor.putBoolean(SystemPrefKeys.FW_UNLOCK_FREEFORM_LIMIT, framework.unlockFreeformLimit)
         editor.putBoolean(SystemPrefKeys.FW_KEEP_PINNED_FREEFORM_ACTIVE, framework.keepPinnedFreeformActive)
+        editor.putBoolean(SystemPrefKeys.FW_FORCE_FREEFORM, framework.forceFreeform)
 
         // Gesture & Navigation
         editor.putBoolean(SystemPrefKeys.NAV_HIDE_GESTURE_BAR, gestureNav.hideGestureBar)
@@ -979,6 +986,7 @@ data class SystemModulesConfig(
         editor.putBoolean(SystemPrefKeys.SET_UNLOCK_NEVER_SLEEP, settingsStorage.unlockNeverSleepOption)
         editor.putBoolean(SystemPrefKeys.SET_SHOW_WIFI_PLAINTEXT_PWD, settingsStorage.showWifiPlaintextPassword)
         editor.putBoolean(SystemPrefKeys.SET_USB_DEFAULT_NO_DIALOG, settingsStorage.usbDefaultModeNoDialog)
+        editor.putBoolean(SystemPrefKeys.SET_MORE_CHANNEL_OPTIONS, settingsStorage.moreChannelOptions)
         editor.putBoolean(SystemPrefKeys.SET_RESTORE_GOOGLE_CELLULAR_DEBUG, settingsStorage.restoreGoogleAndCellularDebugEntry)
         editor.putBoolean(SystemPrefKeys.STG_UNLOCK_ANDROID_DATA, settingsStorage.unlockAndroidDataStorage)
         editor.putBoolean(SystemPrefKeys.STG_FILE_SINGLE_LINE, settingsStorage.fileExplorerSingleLineFolder)
@@ -1221,7 +1229,8 @@ data class SystemModulesConfig(
                     adbFixedTcpPortEnabled = sp.getBoolean(SystemPrefKeys.FW_ADB_FIXED_TCP_PORT_ENABLED, false),
                     adbFixedTcpPort = sp.getInt(SystemPrefKeys.FW_ADB_FIXED_TCP_PORT, 5555).coerceIn(1024, 65535),
                     unlockFreeformLimit = sp.getBoolean(SystemPrefKeys.FW_UNLOCK_FREEFORM_LIMIT, false),
-                    keepPinnedFreeformActive = sp.getBoolean(SystemPrefKeys.FW_KEEP_PINNED_FREEFORM_ACTIVE, false)
+                    keepPinnedFreeformActive = sp.getBoolean(SystemPrefKeys.FW_KEEP_PINNED_FREEFORM_ACTIVE, false),
+                    forceFreeform = sp.getBoolean(SystemPrefKeys.FW_FORCE_FREEFORM, false)
                 ),
                 gestureNav = GestureNavConfig(
                     hideGestureBar = sp.getBoolean(SystemPrefKeys.NAV_HIDE_GESTURE_BAR, false),
@@ -1261,6 +1270,7 @@ data class SystemModulesConfig(
                     unlockNeverSleepOption = sp.getBoolean(SystemPrefKeys.SET_UNLOCK_NEVER_SLEEP, false),
                     showWifiPlaintextPassword = sp.getBoolean(SystemPrefKeys.SET_SHOW_WIFI_PLAINTEXT_PWD, false),
                     usbDefaultModeNoDialog = sp.getBoolean(SystemPrefKeys.SET_USB_DEFAULT_NO_DIALOG, false),
+                    moreChannelOptions = sp.getBoolean(SystemPrefKeys.SET_MORE_CHANNEL_OPTIONS, false),
                     restoreGoogleAndCellularDebugEntry = sp.getBoolean(SystemPrefKeys.SET_RESTORE_GOOGLE_CELLULAR_DEBUG, false),
                     unlockAndroidDataStorage = sp.getBoolean(SystemPrefKeys.STG_UNLOCK_ANDROID_DATA, false),
                     fileExplorerSingleLineFolder = sp.getBoolean(SystemPrefKeys.STG_FILE_SINGLE_LINE, false),

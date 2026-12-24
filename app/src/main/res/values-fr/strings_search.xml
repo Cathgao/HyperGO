@@ -75,6 +75,8 @@
     <string name="search_kw_nav_zero_dex_native">zéro sans dex rust flutter natif hook libhypergo_native lanceur effacer bouton native zero Activer prototype</string>
     <string name="search_kw_fw_freeform_limit">fenêtre flottante freeform plusieurs nombre limite illimité fenetre illimite</string>
     <string name="search_kw_fw_freeform_pin">fenêtre flottante freeform ancrée bord premier plan arrière-plan pause lecture fenetre ancree</string>
+    <string name="search_kw_fw_force_freeform">fenêtre flottante forcer autoriser liste noire toutes applis</string>
+    <string name="search_kw_more_channel_options">notification canal catégorie importance priorité écran verrouillé</string>
     <string name="search_kw_sec_screen_share_island">partage écran diffusion hyperisland île capsule notification masquer ecran ile cacher</string>
     <string name="search_kw_sub_unlock_apps">écran arrière secondaire dos épingler liste blanche autorisation subscreencenter xiaomi 17 pro ecran arriere epingler Ouvrir</string>
     <string name="search_kw_sub_live_board">écran arrière secondaire dos tableau bord paroles note autocollant netease qq music apple musique ecran arriere musicales</string>
