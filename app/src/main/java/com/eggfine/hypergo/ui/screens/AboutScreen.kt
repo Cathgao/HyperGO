@@ -256,8 +256,9 @@ internal fun AboutScreen(
                         ) {
                             val isDark = LocalIsDarkTheme.current
                             val effect = LocalAppearance.current.effect
-                            val look = remember(effect, isDark) {
-                                LightLook.of(effect, LightPlace.CARD, LightScene.LOGO, ModuleStatus.ACTIVE, isDark)
+                            val custom = LocalAppearance.current.custom
+                            val look = remember(effect, custom, isDark) {
+                                LightLook.of(effect, LightPlace.CARD, LightScene.LOGO, ModuleStatus.ACTIVE, isDark, custom)
                             }
                             SideEffect { version.showOn(LightPlace.CARD) }
                             Light(look, Modifier.matchParentSize(), version = version)

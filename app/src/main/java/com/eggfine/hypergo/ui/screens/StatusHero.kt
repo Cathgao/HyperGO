@@ -55,6 +55,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.eggfine.hypergo.R
+import com.eggfine.hypergo.data.CustomLight
 import com.eggfine.hypergo.data.LightEffect
 import com.eggfine.hypergo.data.UiStyle
 import com.eggfine.hypergo.hook.core.SystemModuleCatalog
@@ -71,6 +72,7 @@ import com.eggfine.hypergo.ui.light.LightPlace
 import com.eggfine.hypergo.ui.light.LightScene
 import com.eggfine.hypergo.ui.light.LocalLightCovered
 import com.eggfine.hypergo.ui.light.canMove
+import com.eggfine.hypergo.ui.light.customInk
 import com.eggfine.hypergo.ui.light.statusInk
 import com.eggfine.hypergo.ui.status
 import kotlinx.coroutines.delay
@@ -183,8 +185,9 @@ internal fun StatusHero(state: HyperGoUiState, actions: StatusActions) {
         ) {
             val isDark = LocalIsDarkTheme.current
             val effect = LocalAppearance.current.effect
-            val look = remember(effect, state.status, isDark) {
-                LightLook.of(effect, LightPlace.CARD, LightScene.STATUS, state.status, isDark)
+            val custom = LocalAppearance.current.custom
+            val look = remember(effect, custom, state.status, isDark) {
+                LightLook.of(effect, LightPlace.CARD, LightScene.STATUS, state.status, isDark, custom)
             }
             Card(Modifier.matchParentSize()) { Light(look, Modifier.fillMaxSize()) }
             Column(
@@ -241,14 +244,26 @@ private fun ColumnScope.MiuixStatusText(
 @Composable
 internal fun LightTitleStyle(status: ModuleStatus): TextStyle {
     val colors = MiuixTheme.colorScheme
-    return if (LocalAppearance.current.effect == LightEffect.FLOW) {
-        TextStyle(
-            brush = Brush.horizontalGradient(statusInk(status, LocalIsDarkTheme.current)),
+    val isDark = LocalIsDarkTheme.current
+    val appearance = LocalAppearance.current
+    val custom = appearance.custom?.takeIf { status == ModuleStatus.ACTIVE || status == ModuleStatus.CONNECTING }
+    return when {
+        custom != null -> titleStyleOn(custom, isDark, plain = colors.onSurface)
+        appearance.effect == LightEffect.FLOW -> TextStyle(
+            brush = Brush.horizontalGradient(statusInk(status, isDark)),
             fontWeight = FontWeight.Bold
         )
-    } else {
-        TextStyle(color = colors.onSurface, fontWeight = FontWeight.SemiBold)
+        else -> TextStyle(color = colors.onSurface, fontWeight = FontWeight.SemiBold)
     }
+}
+
+@Composable
+internal fun titleStyleOn(light: CustomLight, isDark: Boolean, plain: Color): TextStyle = when (light.base) {
+    LightEffect.REFRACTION -> TextStyle(color = plain, fontWeight = FontWeight.SemiBold)
+    LightEffect.FLOW -> TextStyle(
+        brush = Brush.horizontalGradient(remember(light, isDark) { customInk(light, isDark) }),
+        fontWeight = FontWeight.Bold
+    )
 }
 
 /** Becomes smaller where the words are longer than in Chinese. */

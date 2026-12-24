@@ -181,7 +181,7 @@ private val HyperGoSubPage.symbol: VariableSymbol
         HyperGoSubPage.SCOPE_HOT_RELOAD -> MiuixIcons.Symbol.Hotspot
         HyperGoSubPage.DIAGNOSTICS_LOGS -> MiuixIcons.Symbol.Security1
         HyperGoSubPage.MODIFIED -> MiuixIcons.Symbol.RepairMode
-        HyperGoSubPage.APPEARANCE -> MiuixIcons.Symbol.Theme
+        HyperGoSubPage.APPEARANCE, HyperGoSubPage.LIGHT_WORKSHOP -> MiuixIcons.Symbol.Theme
     }
 
 private val HyperGoSubPage.materialIcon: ImageVector
@@ -222,7 +222,7 @@ private val HyperGoSubPage.materialIcon: ImageVector
         HyperGoSubPage.UPDATER -> Icons.Rounded.SystemUpdate
         HyperGoSubPage.BROWSER -> Icons.Rounded.Explore
         HyperGoSubPage.THEMES,
-        HyperGoSubPage.APPEARANCE -> Icons.Rounded.Palette
+        HyperGoSubPage.APPEARANCE, HyperGoSubPage.LIGHT_WORKSHOP -> Icons.Rounded.Palette
         HyperGoSubPage.FONT_WORKSHOP -> Icons.Rounded.FontDownload
         HyperGoSubPage.PRIVACY -> Icons.Rounded.Shield
         HyperGoSubPage.ANTI_FRAUD -> Icons.Rounded.GppMaybe

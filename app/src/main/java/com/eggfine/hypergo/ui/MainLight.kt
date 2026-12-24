@@ -23,13 +23,14 @@ internal fun MainLight(
 ) {
     val isDark = LocalIsDarkTheme.current
     val effect = LocalAppearance.current.effect
-    val look = remember(effect, tab, status, isDark) {
+    val custom = LocalAppearance.current.custom
+    val look = remember(effect, custom, tab, status, isDark) {
         when (tab) {
-            HyperGoTab.HOME -> LightLook.of(effect, LightPlace.PAGE, LightScene.STATUS, status, isDark)
+            HyperGoTab.HOME -> LightLook.of(effect, LightPlace.PAGE, LightScene.STATUS, status, isDark, custom)
             HyperGoTab.FEATURES, HyperGoTab.SETTINGS ->
-                LightLook.of(effect, LightPlace.PAGE, LightScene.PLAIN, status, isDark)
+                LightLook.of(effect, LightPlace.PAGE, LightScene.PLAIN, status, isDark, custom)
             // The logo is not about the status, so it keeps the colours of the app.
-            HyperGoTab.ABOUT -> LightLook.of(effect, LightPlace.PAGE, LightScene.LOGO, ModuleStatus.ACTIVE, isDark)
+            HyperGoTab.ABOUT -> LightLook.of(effect, LightPlace.PAGE, LightScene.LOGO, ModuleStatus.ACTIVE, isDark, custom)
         }
     }
     if (version != null) SideEffect { version.showOn(LightPlace.PAGE) }

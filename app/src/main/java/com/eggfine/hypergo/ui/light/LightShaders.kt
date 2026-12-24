@@ -185,6 +185,7 @@ float2 litEdges(float2 q, float px) {
     @Language("AGSL")
     private const val REFRACTION = """
 uniform float4 uTip;
+uniform float uGap;
 uniform float3 uBase;
 uniform float3 uNear;
 uniform float3 uFar;
@@ -208,9 +209,9 @@ float3 scene(float2 p) {
     float sway = 0.030 * sin(p.y * 3.1 + uTime * 0.23) + 0.022 * sin(p.x * 2.3 - uTime * 0.31 + p.y * 1.7);
     float far = clamp(length((p - uTip.xy) * float2(0.75, 0.62)), 0.0, 1.0);
     float soft = mix(0.05, 0.62, smoothstep(0.06, 0.62, far));
-    float s = (front(p, 0.10, 1.0) + sway) / 0.46 - uTime * 0.040;
+    float s = (front(p, 0.10, 1.0) + sway) / uGap - uTime * 0.040;
     float2 a = pane(s, soft);
-    float2 b = pane((front(p, 0.34, 0.76) + sway * 1.8) / 0.83 - uTime * 0.026 - 0.35, min(1.0, soft + 0.30));
+    float2 b = pane((front(p, 0.34, 0.76) + sway * 1.8) / (uGap * 1.8043) - uTime * 0.026 - 0.35, min(1.0, soft + 0.30));
     float beam = exp(-2.6 * far * far);
     float lit = (a.x * 0.62 + b.x * 0.55) * (0.35 + 0.65 * beam);
     float rim = a.y * beam;
@@ -219,7 +220,7 @@ float3 scene(float2 p) {
         return uBase + (tint * lit * 0.70 + uInk * rim * 0.15) * mix(0.20, 1.0, calm(p));
     }
     float f = fract(s);
-    float shade = exp(-f * 0.46 / mix(0.05, 0.16, far)) * smoothstep(0.0, 0.02, f) * beam;
+    float shade = exp(-f * uGap / mix(0.05, 0.16, far)) * smoothstep(0.0, 0.02, f) * beam;
     float3 col = mix(uBase, tint, clamp(lit * 0.80, 0.0, 1.0));
     col = mix(col, mix(tint, uNear * 0.62, 0.55), shade * 0.22);
     return mix(col, float3(1.0), rim * 0.80);
@@ -270,21 +271,22 @@ uniform float3 uB;
 uniform float3 uC;
 uniform float3 uD;
 uniform float uTall;
+uniform float2 uFold;
 
 float3 silk(float2 p) {
     float t = uTime * 0.22;
     float2 n = float2(p.x, p.y / uTall);
-    float2 q = n * 2.2;
+    float2 q = n * uFold.x;
     q += 0.42 * float2(sin(q.y * 1.9 + t * 1.1 + 0.6), cos(q.x * 1.7 - t * 0.9 + 2.1));
     q += 0.27 * float2(sin(q.y * 2.7 - t * 1.3 + 1.9), cos(q.x * 3.1 + t * 1.2 + 0.4));
-    float2 w = (q - n * 2.2) * 0.42;
+    float2 w = (q - n * uFold.x) * 0.42;
     float a = smoothstep(0.02, 0.98, n.x + w.x);
     float b = smoothstep(0.05, 0.95, n.y + w.y);
     float3 c = mix(mix(uA, uB, a), mix(uC, uD, a), b);
     float fold = 0.5 + 0.5 * sin(q.x * 2.4 + q.y * 3.0 + t * 0.8);
     fold *= fold;
-    if (uDark > 0.5) return c * (0.62 + 0.75 * fold) * mix(0.40, 1.0, calm(p));
-    return mix(c, float3(1.0), 0.34 * fold);
+    if (uDark > 0.5) return c * (0.62 + 0.75 * uFold.y * fold) * mix(0.40, 1.0, calm(p));
+    return mix(c, float3(1.0), min(0.34 * uFold.y, 1.0) * fold);
 }
 
 float3 inkColor() {

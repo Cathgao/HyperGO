@@ -23,23 +23,38 @@ class HyperGoPreferences(context: Context) {
     fun readAppearance(theme: AppTheme = this.theme): Appearance {
         val default = Appearance.defaultFor(theme)
         return when (theme) {
-            AppTheme.GLASS -> default.copy(effect = readEnum(KEY_GLASS_EFFECT) ?: default.effect)
+            AppTheme.GLASS -> default.copy(effect = readEnum(KEY_GLASS_EFFECT) ?: default.effect).withLight(KEY_GLASS_LIGHT)
             AppTheme.CLASSIC -> default.copy(
                 effect = readEnum(KEY_CLASSIC_EFFECT) ?: default.effect,
                 area = readEnum(KEY_CLASSIC_AREA) ?: default.area
-            )
+            ).withLight(KEY_CLASSIC_LIGHT)
             AppTheme.MATERIAL -> default
         }
     }
+
+    private fun Appearance.withLight(key: String): Appearance {
+        val id = localPrefs.getString(key, null) ?: return this
+        return lights.firstOrNull { it.id == id }?.let { with(it) } ?: this
+    }
+
+    /** What the user made in the light workshop, the oldest first. Both themes choose from them. */
+    var lights: List<CustomLight>
+        get() = localPrefs.getString(KEY_LIGHTS, null)?.let(CustomLightCodec::decodeAll).orEmpty()
+        set(value) {
+            localPrefs.edit().putString(KEY_LIGHTS, CustomLightCodec.encodeAll(value)).apply()
+        }
 
     fun saveAppearance(appearance: Appearance) {
         theme = appearance.theme
         val editor = localPrefs.edit()
         when (appearance.theme) {
-            AppTheme.GLASS -> editor.putString(KEY_GLASS_EFFECT, appearance.effect.name)
+            AppTheme.GLASS -> editor
+                .putString(KEY_GLASS_EFFECT, appearance.effect.name)
+                .putString(KEY_GLASS_LIGHT, appearance.custom?.id.orEmpty())
             AppTheme.CLASSIC -> editor
                 .putString(KEY_CLASSIC_EFFECT, appearance.effect.name)
                 .putString(KEY_CLASSIC_AREA, appearance.area.name)
+                .putString(KEY_CLASSIC_LIGHT, appearance.custom?.id.orEmpty())
             AppTheme.MATERIAL -> Unit
         }
         editor.apply()
@@ -236,6 +251,9 @@ class HyperGoPreferences(context: Context) {
         internal const val KEY_UI_STYLE = "ui_style"
         internal const val KEY_APP_THEME = "app_theme"
         private const val KEY_GLASS_EFFECT = "glass_light_effect"
+        private const val KEY_GLASS_LIGHT = "glass_custom_light"
+        private const val KEY_CLASSIC_LIGHT = "classic_custom_light"
+        private const val KEY_LIGHTS = "custom_lights"
         private const val KEY_CLASSIC_EFFECT = "classic_light_effect"
         private const val KEY_CLASSIC_AREA = "classic_light_area"
         private const val KEY_UPDATE_CHECK = "update_check_enabled"

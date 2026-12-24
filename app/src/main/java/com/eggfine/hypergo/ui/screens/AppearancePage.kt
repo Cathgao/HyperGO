@@ -1,6 +1,8 @@
 package com.eggfine.hypergo.ui.screens
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -13,14 +15,19 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text as M3Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -30,6 +37,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -38,11 +46,14 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.AppTheme
 import com.eggfine.hypergo.data.Appearance
+import com.eggfine.hypergo.data.CustomLight
 import com.eggfine.hypergo.data.LightArea
 import com.eggfine.hypergo.data.LightEffect
 import com.eggfine.hypergo.data.RestartTarget
@@ -77,9 +88,12 @@ internal fun AppearancePage(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
     onThemeSelected: (AppTheme) -> Unit,
-    onAppearanceChange: (Appearance) -> Unit
+    onAppearanceChange: (Appearance) -> Unit,
+    lightActions: LightActions
 ) {
     val appearance = state.appearance
+    var managed by remember { mutableStateOf<CustomLight?>(null) }
+    var isCreating by remember { mutableStateOf(false) }
     HyperGoPageList(contentPadding, modifier) {
         item(key = "preview") {
             Box(
@@ -110,22 +124,50 @@ internal fun AppearancePage(
         }
         item(key = "effect") {
             HyperGoSectionTitle(stringResource(R.string.light_effect))
+            val scroll = rememberScrollState()
+            val density = LocalDensity.current
+            val selectedIndex = appearance.custom
+                ?.let { custom -> LightEffect.entries.size + state.lights.indexOfFirst { it.id == custom.id } }
+                ?: appearance.effect.ordinal
+            // Brings the light in use into view, with a part of the one before it.
+            LaunchedEffect(selectedIndex, state.lights.size) {
+                val start = with(density) { ((EFFECT_CARD_WIDTH + 12.dp) * selectedIndex - 80.dp).roundToPx() }
+                scroll.animateScrollTo(start.coerceAtLeast(0))
+            }
             Row(
                 modifier = Modifier
+                    .horizontalScroll(scroll)
                     .padding(horizontal = 12.dp)
                     .height(IntrinsicSize.Min),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                val cardModifier = Modifier
+                    .width(EFFECT_CARD_WIDTH)
+                    .fillMaxHeight()
                 LightEffect.entries.forEach { effect ->
                     EffectCard(
                         effect = effect,
-                        isSelected = effect == appearance.effect,
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight(),
-                        onClick = { onAppearanceChange(appearance.copy(effect = effect)) }
+                        title = stringResource(effect.labelRes),
+                        summary = stringResource(effect.summaryRes),
+                        isSelected = appearance.custom == null && effect == appearance.effect,
+                        modifier = cardModifier,
+                        onClick = { onAppearanceChange(appearance.copy(effect = effect, custom = null)) }
                     )
                 }
+                state.lights.forEach { light ->
+                    val isSelected = light.id == appearance.custom?.id
+                    EffectCard(
+                        effect = light.base,
+                        custom = light,
+                        title = light.name,
+                        summary = stringResource(if (isSelected) R.string.light_tap_to_manage else R.string.light_mine),
+                        isSelected = isSelected,
+                        modifier = cardModifier,
+                        onLongPress = { managed = light },
+                        onClick = { if (isSelected) managed = light else onAppearanceChange(appearance.with(light)) }
+                    )
+                }
+                if (state.lights.size < CustomLight.MAX_COUNT) NewLightCard(cardModifier) { isCreating = true }
             }
         }
         if (appearance.theme == AppTheme.CLASSIC) {
@@ -155,13 +197,27 @@ internal fun AppearancePage(
             }
         }
     }
+
+    LightSheet(managed, onDismiss = { managed = null }, actions = lightActions)
+    NewLightSheet(isCreating, onDismiss = { isCreating = false }, actions = lightActions)
 }
 
+private val EFFECT_CARD_WIDTH = 148.dp
+
 @Composable
-private fun EffectCard(effect: LightEffect, isSelected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun EffectCard(
+    effect: LightEffect,
+    title: String,
+    summary: String,
+    isSelected: Boolean,
+    modifier: Modifier,
+    custom: CustomLight? = null,
+    onLongPress: (() -> Unit)? = null,
+    onClick: () -> Unit
+) {
     val isDark = LocalIsDarkTheme.current
-    val look = remember(effect, isDark) {
-        LightLook.of(effect, LightPlace.CARD, LightScene.STATUS, ModuleStatus.ACTIVE, isDark)
+    val look = remember(effect, custom, isDark) {
+        LightLook.of(effect, LightPlace.CARD, LightScene.STATUS, ModuleStatus.ACTIVE, isDark, custom)
     }
     Card(
         modifier = modifier
@@ -171,6 +227,7 @@ private fun EffectCard(effect: LightEffect, isSelected: Boolean, modifier: Modif
                 selected = isSelected
             },
         insideMargin = PaddingValues(8.dp),
+        onLongPress = onLongPress,
         onClick = onClick
     ) {
         Box(
@@ -188,13 +245,41 @@ private fun EffectCard(effect: LightEffect, isSelected: Boolean, modifier: Modif
             )
         }
         Text(
-            text = stringResource(effect.labelRes),
+            text = title,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
             fontSize = MiuixTheme.textStyles.body1.fontSize,
             fontWeight = FontWeight.Medium,
             modifier = Modifier.padding(start = 6.dp, end = 6.dp, top = 8.dp)
         )
         Text(
-            text = stringResource(effect.summaryRes),
+            text = summary,
+            fontSize = MiuixTheme.textStyles.footnote1.fontSize,
+            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+            modifier = Modifier.padding(start = 6.dp, end = 6.dp, bottom = 2.dp)
+        )
+    }
+}
+
+@Composable
+private fun NewLightCard(modifier: Modifier, onClick: () -> Unit) {
+    Card(modifier = modifier.semantics { role = Role.Button }, insideMargin = PaddingValues(8.dp), onClick = onClick) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(64.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .background(MiuixTheme.colorScheme.onSurface.copy(alpha = 0.06f)),
+            contentAlignment = Alignment.Center
+        ) { Text("+", fontSize = 28.sp, color = MiuixTheme.colorScheme.primary) }
+        Text(
+            text = stringResource(R.string.light_new),
+            fontSize = MiuixTheme.textStyles.body1.fontSize,
+            fontWeight = FontWeight.Medium,
+            modifier = Modifier.padding(start = 6.dp, end = 6.dp, top = 8.dp)
+        )
+        Text(
+            text = stringResource(R.string.page_light_workshop),
             fontSize = MiuixTheme.textStyles.footnote1.fontSize,
             color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
             modifier = Modifier.padding(start = 6.dp, end = 6.dp, bottom = 2.dp)

@@ -107,6 +107,9 @@ import com.eggfine.hypergo.ui.light.LocalLightCovered
 import com.eggfine.hypergo.ui.light.VersionLight
 import com.eggfine.hypergo.ui.screens.AboutScreen
 import com.eggfine.hypergo.ui.screens.AppearancePage
+import com.eggfine.hypergo.ui.screens.LightActions
+import com.eggfine.hypergo.ui.screens.LightWorkshopDialogs
+import com.eggfine.hypergo.ui.screens.LightWorkshopPage
 import com.eggfine.hypergo.ui.screens.CategoryPage
 import com.eggfine.hypergo.ui.screens.FeaturesScreen
 import com.eggfine.hypergo.ui.screens.HomeScreen
@@ -537,8 +540,9 @@ private fun HyperGoAppContent(
                                             onResetPage = { pendingResetSubPage = page }.takeIf { SettingCatalog.onPage(page).isNotEmpty() },
                                             onPin = { pinSheetPage = page }.takeIf { page in HomeCategory.settingPages },
                                             isPinned = state.pinned.any { it.page == page },
-                                            restartTargets = RestartTarget.entries,
+                                            restartTargets = if (page == HyperGoSubPage.LIGHT_WORKSHOP) emptyList() else RestartTarget.entries,
                                             onSelectRestartTarget = handleRestartTargetSelected,
+                                            onSave = { viewModel.saveLightDraft() }.takeIf { page == HyperGoSubPage.LIGHT_WORKSHOP },
                                             bottomFloatingBar = pendingBar
                                         ) { innerPadding, contentModifier ->
                                             SubPageBody(
@@ -1312,8 +1316,31 @@ private fun SubPageBody(
             contentPadding = innerPadding,
             modifier = contentModifier,
             onThemeSelected = viewModel::setTheme,
-            onAppearanceChange = viewModel::setAppearance
+            onAppearanceChange = viewModel::setAppearance,
+            lightActions = LightActions(
+                onEdit = viewModel::openLightWorkshop,
+                onStore = viewModel::storeLight,
+                onDelete = viewModel::deleteLight
+            )
         )
+
+        HyperGoSubPage.LIGHT_WORKSHOP -> {
+            // Still there while the page slides out after the light was saved.
+            state.lightDraft?.let { draft ->
+                LightWorkshopPage(
+                    draft = draft,
+                    contentPadding = innerPadding,
+                    modifier = contentModifier,
+                    onChange = viewModel::changeLightDraft
+                )
+            }
+            LightWorkshopDialogs(
+                draft = state.lightDraft,
+                onSave = viewModel::saveLightDraft,
+                onDiscard = viewModel::discardLightDraft,
+                onStay = viewModel::dismissLightPrompt
+            )
+        }
 
         HyperGoSubPage.MODIFIED -> ModifiedSettingsPage(
             state = state,

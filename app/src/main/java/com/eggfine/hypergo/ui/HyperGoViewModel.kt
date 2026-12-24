@@ -11,6 +11,7 @@ import com.eggfine.hypergo.HyperGoApp
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.AppTheme
 import com.eggfine.hypergo.data.AppVersion
+import com.eggfine.hypergo.data.CustomLight
 import com.eggfine.hypergo.data.Appearance
 import com.eggfine.hypergo.data.BackupAndRestoreHelper
 import com.eggfine.hypergo.data.BackupContent
@@ -157,6 +158,7 @@ enum class HyperGoSubPage(@StringRes val titleRes: Int) {
 
     // Opened from the settings tab
     APPEARANCE(R.string.appearance),
+    LIGHT_WORKSHOP(R.string.page_light_workshop),
     SCOPE_HOT_RELOAD(R.string.scopes_and_hot_reload),
     DIAGNOSTICS_LOGS(R.string.safe_mode_and_diagnostics),
 
@@ -172,6 +174,19 @@ data class RiskPrompt(val setting: RiskySetting)
 
 /** A backup that was read but not applied yet. */
 data class ImportPrompt(val backup: BackupContent, val changedSettings: Int)
+
+/** A light while it is in the light workshop. Nothing is stored before the user saves it. */
+data class LightDraft(
+    val light: CustomLight,
+    /** How it was when the workshop was opened. */
+    val start: CustomLight,
+    val isNew: Boolean,
+    val prompt: Prompt? = null
+) {
+    enum class Prompt { NAME, DISCARD }
+
+    val isChanged: Boolean get() = light != start
+}
 
 /** The home page has room for this many recent pages. */
 internal const val RECENT_PAGES_ON_HOME = 4
@@ -229,6 +244,8 @@ data class HyperGoUiState(
     val updateCheckEnabled: Boolean = true,
     /** A newer version, unless the user ignores it. */
     val update: AppVersion? = null,
+    val lights: List<CustomLight> = emptyList(),
+    val lightDraft: LightDraft? = null,
     val updateDownload: UpdateDownload = UpdateDownload.None
 ) {
     val uiStyle: UiStyle get() = appearance.theme.uiStyle
@@ -283,6 +300,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     private val localState = MutableStateFlow(
         HyperGoUiState(
             appearance = prefs.readAppearance(),
+            lights = prefs.lights,
             themeMode = prefs.themeMode,
             predictiveBackEnabled = prefs.predictiveBackEnabled,
             updateCheckEnabled = prefs.updateCheckEnabled,
@@ -449,6 +467,15 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
 
     /** Goes back one page, or to the tab the first page was opened from. */
     fun navigateBack() {
+        val draft = localState.value.lightDraft
+        if (localState.value.activeSubPage == HyperGoSubPage.LIGHT_WORKSHOP && draft?.isChanged == true) {
+            localState.value = localState.value.copy(lightDraft = draft.copy(prompt = LightDraft.Prompt.DISCARD))
+            return
+        }
+        closeSubPage()
+    }
+
+    private fun closeSubPage() {
         if (localState.value.pageStack.isNotEmpty()) {
             localState.value = localState.value.copy(
                 pageStack = localState.value.pageStack.dropLast(1),
@@ -471,6 +498,68 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         prefs.saveAppearance(appearance)
         localState.value = localState.value.copy(appearance = appearance)
     }
+
+    // region Light workshop
+
+    /** Opens the workshop with a new light like [template], or with [template] itself. */
+    fun openLightWorkshop(template: CustomLight, isNew: Boolean) {
+        if (isNew && !hasRoomForLight()) return
+        localState.value = localState.value.copy(lightDraft = LightDraft(template, template, isNew))
+        openSubPage(HyperGoSubPage.LIGHT_WORKSHOP)
+    }
+
+    fun changeLightDraft(light: CustomLight) {
+        val draft = localState.value.lightDraft ?: return
+        localState.value = localState.value.copy(lightDraft = draft.copy(light = light))
+    }
+
+    fun dismissLightPrompt() {
+        val draft = localState.value.lightDraft ?: return
+        localState.value = localState.value.copy(lightDraft = draft.copy(prompt = null))
+    }
+
+    fun discardLightDraft() {
+        dismissLightPrompt()
+        closeSubPage()
+    }
+
+    /** Stores the light and uses it. A new one is asked for a [name] first. */
+    fun saveLightDraft(name: String? = null) {
+        val draft = localState.value.lightDraft ?: return
+        if (draft.isNew && name == null) {
+            localState.value = localState.value.copy(lightDraft = draft.copy(prompt = LightDraft.Prompt.NAME))
+            return
+        }
+        val light = if (name == null) draft.light else draft.light.copy(name = name)
+        storeLight(light)
+        setAppearance(localState.value.appearance.with(light))
+        localState.value = localState.value.copy(lightDraft = draft.copy(light = light, start = light, prompt = null))
+        closeSubPage()
+    }
+
+    private fun hasRoomForLight(): Boolean {
+        if (localState.value.lights.size < CustomLight.MAX_COUNT) return true
+        showMessage(HyperGoApp.str(R.string.light_limit, CustomLight.MAX_COUNT))
+        return false
+    }
+
+    /** Adds [light], or replaces the one with its id. */
+    fun storeLight(light: CustomLight) {
+        val lights = localState.value.lights
+        val isKnown = lights.any { it.id == light.id }
+        if (!isKnown && !hasRoomForLight()) return
+        storeLights(if (isKnown) lights.map { if (it.id == light.id) light else it } else lights + light)
+    }
+
+    fun deleteLight(light: CustomLight) = storeLights(localState.value.lights.filter { it.id != light.id })
+
+    private fun storeLights(lights: List<CustomLight>) {
+        prefs.lights = lights
+        // The theme in use may show one that was changed or is gone.
+        localState.value = localState.value.copy(lights = lights, appearance = prefs.readAppearance())
+    }
+
+    // endregion
 
     /** Changes to [theme] with the light the user last chose for it. */
     fun setTheme(theme: AppTheme) = setAppearance(prefs.readAppearance(theme))
@@ -652,6 +741,10 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         undoPoint = null
         val before = point.before
         val current = localState.value
+        if (before.lights != current.lights) {
+            prefs.lights = before.lights
+            localState.value = localState.value.copy(lights = before.lights)
+        }
         if (before.appearance != current.appearance) setAppearance(before.appearance)
         if (before.themeMode != current.themeMode) setThemeMode(before.themeMode)
         if (before.predictiveBackEnabled != current.predictiveBackEnabled) {
@@ -915,6 +1008,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
             )
             localState.value = localState.value.copy(
                 appearance = prefs.readAppearance(),
+                lights = prefs.lights,
                 themeMode = prefs.themeMode,
                 predictiveBackEnabled = prefs.predictiveBackEnabled,
                 updateCheckEnabled = prefs.updateCheckEnabled,

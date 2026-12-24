@@ -2,7 +2,11 @@ package com.eggfine.hypergo.ui.light
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
+import com.eggfine.hypergo.data.CustomLight
 import com.eggfine.hypergo.data.LightEffect
+import com.eggfine.hypergo.data.LightShape
 import com.eggfine.hypergo.ui.ModuleStatus
 
 /** What the light is behind: a whole page, or only the card at its top. */
@@ -35,20 +39,32 @@ internal class LightLook private constructor(
     /** How fast the light moves; 0 for a state in which nothing runs. */
     val speed: Float,
     val startTime: Float,
+    /** The colour in which the edges of the logo light up, or `null` for the usual one. */
+    val edge: FloatArray?,
     val names: List<String>,
     val values: List<FloatArray>
 ) {
+    /** The two colours of refracted light. */
+    internal fun value(name: String): FloatArray? = names.indexOf(name).takeIf { it >= 0 }?.let(values::get)
+
     companion object {
         private const val LOGO_FORM = 4f
+        private const val BLACK = 0x000000
+        private const val WHITE = 0xFFFFFF
+        private val SILK_COLORS = listOf("uA", "uB", "uC", "uD")
+        private val USUAL = LightShape()
 
         fun of(
             effect: LightEffect,
             place: LightPlace,
             scene: LightScene,
             status: ModuleStatus,
-            isDark: Boolean
+            isDark: Boolean,
+            /** A light of the user that is based on [effect]. The other states keep their own colours, which mean something. */
+            custom: CustomLight? = null
         ): LightLook {
             val isPage = place == LightPlace.PAGE
+            val own = custom?.takeIf { status == ModuleStatus.ACTIVE || status == ModuleStatus.CONNECTING }
             val values = linkedMapOf(
                 "uSurface" to when {
                     isPage -> if (isDark) color(0x000000) else color(0xF7F7F7)
@@ -57,8 +73,8 @@ internal class LightLook private constructor(
                 "uDark" to floatArrayOf(if (isDark) 1f else 0f)
             )
             when (effect) {
-                LightEffect.REFRACTION -> values.putRefraction(isPage, scene, status, isDark)
-                LightEffect.FLOW -> values.putFlow(isPage, scene, status, isDark)
+                LightEffect.REFRACTION -> values.putRefraction(isPage, scene, status, isDark, own)
+                LightEffect.FLOW -> values.putFlow(isPage, scene, status, isDark, own)
             }
             val isStatus = scene == LightScene.STATUS
             return LightLook(
@@ -66,13 +82,14 @@ internal class LightLook private constructor(
                 isDark = isDark,
                 isCentered = scene == LightScene.LOGO,
                 form = if (isStatus) status.form else LOGO_FORM,
-                speed = if (isStatus) status.speed else 1f,
+                speed = (if (isStatus) status.speed else 1f) * (own?.shape?.speed ?: 1f),
                 startTime = when {
                     effect == LightEffect.FLOW -> if (scene == LightScene.LOGO) 11f else 7f
                     scene == LightScene.LOGO -> 14f
                     isStatus && status == ModuleStatus.PAUSED -> 13f
                     else -> 6f
                 },
+                edge = own?.let { mix(it.colorsFor(isDark)[0], WHITE, if (isDark) 0.25f else 0.1f) },
                 names = values.keys.toList(),
                 values = values.values.toList()
             )
@@ -98,7 +115,8 @@ internal class LightLook private constructor(
             isPage: Boolean,
             scene: LightScene,
             status: ModuleStatus,
-            isDark: Boolean
+            isDark: Boolean,
+            own: CustomLight?
         ) {
             val tipX: Float
             val bend: Float
@@ -107,7 +125,7 @@ internal class LightLook private constructor(
                 ModuleStatus.TRIPPED -> { tipX = 0.90f; bend = 0.45f; slope = 0f }
                 ModuleStatus.PAUSED -> { tipX = 1.10f; bend = 0.12f; slope = 0.18f }
                 ModuleStatus.INACTIVE -> { tipX = 0.90f; bend = 0f; slope = 0.75f }
-                else -> { tipX = 0.86f; bend = 0.92f; slope = 0f }
+                else -> { tipX = 0.86f; bend = own?.shape?.bend ?: USUAL.bend; slope = own?.shape?.slope ?: USUAL.slope }
             }
             when {
                 isPage && scene == LightScene.STATUS -> {
@@ -145,6 +163,16 @@ internal class LightLook private constructor(
                     put("uQuiet", quiet(isDark, -2f, -1f, 0.30f, 0.52f))
                 }
             }
+            if (own != null) getValue("uTip")[1] *= own.shape.height / USUAL.height
+            put("uGap", floatArrayOf(own?.shape?.gap ?: USUAL.gap))
+            if (own != null) {
+                val (near, far) = own.colorsFor(isDark)
+                put("uBase", if (isDark) mix(BLACK, near, if (isPage) 0.06f else 0.12f) else mix(near, WHITE, 0.94f))
+                put("uNear", color(near))
+                put("uFar", color(far))
+                put("uInk", if (isDark) mix(near, WHITE, 0.8f) else color(WHITE))
+                return
+            }
             val colors = when (status) {
                 ModuleStatus.CONNECTING, ModuleStatus.ACTIVE ->
                     if (isDark) listOf(if (isPage) 0x03090C else 0x0A1518, 0x0F86BA, 0x1FAE8C, 0xBFF6FF)
@@ -172,7 +200,8 @@ internal class LightLook private constructor(
             isPage: Boolean,
             scene: LightScene,
             status: ModuleStatus,
-            isDark: Boolean
+            isDark: Boolean,
+            own: CustomLight?
         ) {
             when {
                 isPage && scene == LightScene.STATUS -> {
@@ -215,6 +244,13 @@ internal class LightLook private constructor(
                     }
                 )
             )
+            put("uFold", floatArrayOf(own?.shape?.folds ?: USUAL.folds, own?.shape?.foldDepth ?: USUAL.foldDepth))
+            if (own != null) {
+                own.colorsFor(isDark).zip(SILK_COLORS).forEach { (rgb, name) ->
+                    put(name, if (isDark) mix(BLACK, rgb, 0.46f) else mix(rgb, WHITE, 0.52f))
+                }
+                return
+            }
             val colors = when (status) {
                 ModuleStatus.CONNECTING, ModuleStatus.ACTIVE ->
                     if (isDark) listOf(0x0C4676, 0x0E7060, 0x0B5570, 0x357A35)
@@ -232,7 +268,7 @@ internal class LightLook private constructor(
                     if (isDark) listOf(0x5C1740, 0x8A2028, 0x401C5C, 0x7C2A20)
                     else listOf(0xFFC6E6, 0xFF9FA6, 0xE4CBFF, 0xFFBBAE)
             }
-            listOf("uA", "uB", "uC", "uD").forEachIndexed { i, name -> put(name, color(colors[i])) }
+            SILK_COLORS.forEachIndexed { i, name -> put(name, color(colors[i])) }
         }
 
         /** Where text stands in dark mode the light stays low; light mode does not need that. */
@@ -241,8 +277,24 @@ internal class LightLook private constructor(
     }
 }
 
+private fun mix(from: Int, to: Int, part: Float): FloatArray {
+    val start = color(from)
+    val end = color(to)
+    return FloatArray(3) { start[it] + (end[it] - start[it]) * part }
+}
+
 internal fun color(rgb: Int): FloatArray =
     floatArrayOf((rgb shr 16 and 0xFF) / 255f, (rgb shr 8 and 0xFF) / 255f, (rgb and 0xFF) / 255f)
+
+/** Colours for text on a flowing light of the user. */
+internal fun customInk(light: CustomLight, isDark: Boolean): List<Color> =
+    light.colorsFor(isDark).let { listOf(it[0], it[1], it[3]) }.map { rgb ->
+        // Just as far towards black or white as it takes to be easy to read.
+        val color = Color(rgb or 0xFF000000.toInt())
+        val end = if (isDark) Color.White else Color.Black
+        generateSequence(0f) { it + 0.05f }.takeWhile { it < 1f }.map { lerp(color, end, it) }
+            .firstOrNull { if (isDark) it.luminance() >= 0.62f else it.luminance() <= 0.075f } ?: end
+    }
 
 /** Colours for text on flowing light: dark and saturated by day, pale at night. */
 internal fun statusInk(status: ModuleStatus, isDark: Boolean): List<Color> = when (status) {

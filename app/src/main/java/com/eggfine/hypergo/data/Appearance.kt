@@ -27,8 +27,12 @@ enum class LightArea(@StringRes val labelRes: Int) {
 data class Appearance(
     val theme: AppTheme = AppTheme.GLASS,
     val effect: LightEffect = LightEffect.REFRACTION,
-    val area: LightArea = LightArea.PAGE
+    val area: LightArea = LightArea.PAGE,
+    /** A light of the user in place of the built-in one. [effect] is what it is based on. */
+    val custom: CustomLight? = null
 ) {
+    fun with(light: CustomLight): Appearance = copy(effect = light.base, custom = light)
+
     /** Whether light fills the whole page behind the cards. */
     val hasPageLight: Boolean get() = theme != AppTheme.MATERIAL && area == LightArea.PAGE
 

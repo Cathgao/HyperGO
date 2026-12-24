@@ -92,7 +92,7 @@ internal class LightPainter(look: LightLook) {
         shader.setFloatUniform("uShift", -start / unit, scroll)
         names.forEachIndexed { i, name -> shader.setFloatUniform(name, blended(i, mix)) }
         if (showsVersion) {
-            version.apply(shader, effect, to.isDark)
+            version.apply(shader, to)
         } else {
             shader.setFloatUniform("uForm", fromForm, to.form)
             shader.setFloatUniform("uMix", mix)

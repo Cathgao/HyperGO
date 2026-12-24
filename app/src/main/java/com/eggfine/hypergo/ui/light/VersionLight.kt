@@ -164,7 +164,9 @@ class VersionLight {
         for (i in tilt.indices) tilt[i] += (wantedTilt[i] - tilt[i]) * min(1f, dt * 5f)
     }
 
-    internal fun apply(shader: RuntimeShader, effect: LightEffect, isDark: Boolean) {
+    internal fun apply(shader: RuntimeShader, look: LightLook) {
+        val effect = look.effect
+        val isDark = look.isDark
         val turned = 1f - (1f - turn).pow(3)
         val from = VersionHistory.releases[turnFrom]
         val to = VersionHistory.releases[turnTo]
@@ -184,6 +186,7 @@ class VersionLight {
         shader.setFloatUniform(
             "uEdge",
             when {
+                look.edge != null -> look.edge
                 effect == LightEffect.FLOW -> color(0x2FD8F0)
                 isDark -> color(0x25C8E8)
                 else -> color(0x17B2D6)
@@ -212,8 +215,9 @@ class VersionLight {
             val logo = VersionHistory.palette(VersionHistory.releases.lastIndex, isDark)
             val old = VersionHistory.palette(turnFrom, isDark)
             val new = VersionHistory.palette(turnTo, isDark)
-            shader.setFloatUniform("uNear", mix(logo.first, mix(old.first, new.first, turned), open))
-            shader.setFloatUniform("uFar", mix(logo.second, mix(old.second, new.second, turned), open))
+            // The logo keeps the colours of a light of the user, the digits have those of their version.
+            shader.setFloatUniform("uNear", mix(look.value("uNear") ?: logo.first, mix(old.first, new.first, turned), open))
+            shader.setFloatUniform("uFar", mix(look.value("uFar") ?: logo.second, mix(old.second, new.second, turned), open))
         }
     }
 

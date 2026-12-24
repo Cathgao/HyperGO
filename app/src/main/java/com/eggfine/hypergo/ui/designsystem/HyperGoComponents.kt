@@ -501,6 +501,8 @@ fun HyperGoSubPageScaffold(
     onPin: (() -> Unit)? = null,
     /** Whether something of this page is on the home page. */
     isPinned: Boolean = false,
+    /** For a page whose changes have to be saved. Only the Miuix themes have one. */
+    onSave: (() -> Unit)? = null,
     bottomFloatingBar: (@Composable () -> Unit)? = null,
     content: @Composable (PaddingValues, Modifier) -> Unit
 ) {
@@ -533,6 +535,17 @@ fun HyperGoSubPageScaffold(
                             }
                         },
                         actions = {
+                            if (onSave != null) {
+                                MiuixTextButton(
+                                    text = stringResource(R.string.light_save),
+                                    onClick = onSave,
+                                    minWidth = 0.dp,
+                                    minHeight = 36.dp,
+                                    insideMargin = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+                                    colors = ButtonDefaults.textButtonColorsPrimary(),
+                                    modifier = Modifier.padding(end = 16.dp)
+                                )
+                            }
                             if (onPin != null) {
                                 MiuixIconButton(
                                     onClick = onPin,
