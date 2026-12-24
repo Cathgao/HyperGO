@@ -1,6 +1,5 @@
 package com.eggfine.hypergo.ui.screens
 
-import android.content.res.Resources
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -66,7 +65,6 @@ import com.eggfine.hypergo.ui.HyperGoUiState
 import com.eggfine.hypergo.ui.ModuleStatus
 import com.eggfine.hypergo.ui.REQUIRED_API
 import com.eggfine.hypergo.ui.isFrameworkOutdated
-import com.eggfine.hypergo.ui.designsystem.HighlightedRow
 import com.eggfine.hypergo.ui.designsystem.LocalAppearance
 import com.eggfine.hypergo.ui.designsystem.LocalIsDarkTheme
 import com.eggfine.hypergo.ui.designsystem.LocalIsOnLight
@@ -104,13 +102,6 @@ private class StatusText(
     val wish: String? = null,
     val action: String? = null,
     val onAction: () -> Unit = {}
-)
-
-/** The row of the diagnostics page that names what was turned off. */
-internal fun HyperGoUiState.trippedRow(resources: Resources): HighlightedRow = HighlightedRow(
-    resources.getString(
-        if (hookReports?.stopped.isNullOrEmpty() && nativeHomeFuseTripped) R.string.double_crash_fuse else R.string.fuse_status
-    )
 )
 
 @Composable

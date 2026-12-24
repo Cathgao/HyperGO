@@ -1,5 +1,6 @@
 package com.eggfine.hypergo.ui.screens.statusbar
 
+import android.text.format.DateFormat
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -41,6 +42,7 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
@@ -211,7 +213,8 @@ fun DualRowPage(
         ItemSettings(
             item = shown ?: return@HyperGoBottomSheet,
             layout = layout,
-            isFusedIconHigh = config.isFusedIconHigh,
+            config = config,
+            onUpdate = onUpdate,
             onMove = { zone -> shown?.let { target -> update { it.moved(target, zone, Int.MAX_VALUE) } } },
             onTextChange = { id, code -> update { it.withText(id, code) } },
             onDelete = { id ->
@@ -226,7 +229,8 @@ fun DualRowPage(
 private fun ItemSettings(
     item: RowItem,
     layout: DualRowLayout,
-    isFusedIconHigh: Boolean,
+    config: StatusBarConfig,
+    onUpdate: ((StatusBarConfig) -> StatusBarConfig) -> Unit,
     onMove: (RowZone) -> Unit,
     onTextChange: (String, String) -> Unit,
     onDelete: (String) -> Unit
@@ -258,12 +262,27 @@ private fun ItemSettings(
                 )
             }
 
+            RowItem.Clock -> {
+                val context = LocalContext.current
+                HyperGoDivider()
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.clock_style),
+                    summary = stringResource(R.string.clock_style_summary),
+                    checked = config.hasClockStyle,
+                    onCheckedChange = { isOn -> onUpdate { it.withClockStyle(isOn, DateFormat.is24HourFormat(context)) } }
+                )
+                if (config.hasClockStyle) {
+                    HyperGoDivider()
+                    SegmentTextEditor(config.clockSegments) { code -> onUpdate { it.copy(clockSegments = code) } }
+                }
+            }
+
             else -> Box(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
                 SmallText(
                     stringResource(
                         when (item) {
                             RowItem.Notifications -> R.string.dual_row_notifications_hint
-                            RowItem.Battery -> if (isFusedIconHigh) R.string.dual_row_fused_hint else R.string.dual_row_battery_hint
+                            RowItem.Battery -> if (config.isFusedIconHigh) R.string.dual_row_fused_hint else R.string.dual_row_battery_hint
                             else -> R.string.dual_row_item_hint
                         }
                     )

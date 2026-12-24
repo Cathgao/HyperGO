@@ -23,55 +23,55 @@ object BackupAndRestoreHelper {
         return "HyperGO_backup_$stamp.json"
     }
 
-    fun exportToUri(context: Context, prefs: HyperGoPreferences, uri: Uri): Result<Int> {
-        return runCatching {
-            val allMap = prefs.readAllLocalPrefsSnapshot()
-            val entriesObj = JSONObject()
-            var count = 0
-            for ((key, value) in allMap) {
-                if (key.startsWith("_hypergo_")) continue
-                val entry = JSONObject()
-                when (value) {
-                    is Boolean -> {
-                        entry.put("t", "b")
-                        entry.put("v", value)
-                    }
-                    is Int -> {
-                        entry.put("t", "i")
-                        entry.put("v", value)
-                    }
-                    is Float -> {
-                        entry.put("t", "f")
-                        entry.put("v", value.toDouble())
-                    }
-                    is Long -> {
-                        entry.put("t", "l")
-                        entry.put("v", value)
-                    }
-                    is String -> {
-                        entry.put("t", "s")
-                        entry.put("v", value)
-                    }
-                    else -> continue
+    fun exportToUri(context: Context, prefs: HyperGoPreferences, uri: Uri): Result<Int> = runCatching {
+        val root = toJson(prefs)
+        context.contentResolver.openOutputStream(uri)?.use { out ->
+            out.write(root.toString(2).toByteArray(Charsets.UTF_8))
+            out.flush()
+        } ?: error(context.getString(R.string.backup_open_output_failed))
+        root.getJSONObject("entries").length()
+    }
+
+    /** All settings in the form of a backup. */
+    fun toJson(prefs: HyperGoPreferences): JSONObject {
+        val allMap = prefs.readAllLocalPrefsSnapshot()
+        val entriesObj = JSONObject()
+        for ((key, value) in allMap) {
+            if (key.startsWith("_hypergo_")) continue
+            val entry = JSONObject()
+            when (value) {
+                is Boolean -> {
+                    entry.put("t", "b")
+                    entry.put("v", value)
                 }
-                entriesObj.put(key, entry)
-                count++
+                is Int -> {
+                    entry.put("t", "i")
+                    entry.put("v", value)
+                }
+                is Float -> {
+                    entry.put("t", "f")
+                    entry.put("v", value.toDouble())
+                }
+                is Long -> {
+                    entry.put("t", "l")
+                    entry.put("v", value)
+                }
+                is String -> {
+                    entry.put("t", "s")
+                    entry.put("v", value)
+                }
+                else -> continue
             }
+            entriesObj.put(key, entry)
+        }
 
-            val root = JSONObject().apply {
-                put("schema", 1)
-                put("app", "HyperGO")
-                put("versionName", BuildConfig.VERSION_NAME)
-                put("versionCode", BuildConfig.VERSION_CODE)
-                put("exportedAt", System.currentTimeMillis())
-                put("entries", entriesObj)
-            }
-
-            context.contentResolver.openOutputStream(uri)?.use { out ->
-                out.write(root.toString(2).toByteArray(Charsets.UTF_8))
-                out.flush()
-            } ?: error(context.getString(R.string.backup_open_output_failed))
-            count
+        return JSONObject().apply {
+            put("schema", 1)
+            put("app", "HyperGO")
+            put("versionName", BuildConfig.VERSION_NAME)
+            put("versionCode", BuildConfig.VERSION_CODE)
+            put("exportedAt", System.currentTimeMillis())
+            put("entries", entriesObj)
         }
     }
 

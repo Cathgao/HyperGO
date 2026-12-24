@@ -234,6 +234,7 @@
     <string name="search_kw_utl_phrase_clip">phrases fréquentes presse-papiers limite expiration historique phrase frequentes Lever limites</string>
     <string name="search_kw_eng_scope_hot">portées portée scope synchronisation api102 rechargement chaud hot reload redémarrage rapide portees portee redemarrage ordinaires</string>
     <string name="search_kw_eng_diag">mode sans échec disjoncteur fusible journal logs logcat lspd cache réflexion inspecteur clés terminal root rapport diagnostic echec reflexion cles applis hôtes</string>
+    <string name="search_kw_run_debug_log">journal erreur plantage rapport export</string>
     <string name="search_kw_eng_dexkit_cache">dexkit obfuscation cache disque démarrage froid persistant demarrage Activer interprocessus diagnostic</string>
     <string name="search_kw_eng_dexkit_rebuild">dexkit recréer reconstruire cache vider génération epoch recreer generation diagnostic</string>
     <string name="search_kw_eng_native_home_probe">zéro sans dex lanceur natif native sonde hypergo_native_probe disjoncteur zero complet diagnostic</string>

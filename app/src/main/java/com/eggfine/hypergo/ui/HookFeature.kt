@@ -1,12 +1,6 @@
 package com.eggfine.hypergo.ui
 
-import com.eggfine.hypergo.data.FeatureReport
-import com.eggfine.hypergo.data.HookReports
-import com.eggfine.hypergo.data.ProcessReport
-import com.eggfine.hypergo.hook.core.HookReport
 import com.eggfine.hypergo.ui.HyperGoSubPage.*
-import com.eggfine.hypergo.ui.catalog.ConfigSnapshot
-import com.eggfine.hypergo.ui.catalog.SettingCatalog
 
 /** The pages with the settings of each hook strategy, the most telling one first. */
 private val PAGES_OF_STRATEGY: Map<String, List<HyperGoSubPage>> = mapOf(
@@ -101,30 +95,3 @@ private val PAGES_OF_STRATEGY: Map<String, List<HyperGoSubPage>> = mapOf(
 
 /** The pages whose settings the feature with this ID takes care of. */
 fun pagesOf(featureId: String): List<HyperGoSubPage> = PAGES_OF_STRATEGY[featureId].orEmpty()
-
-/** A feature that does not do what its settings promise. */
-data class HookProblem(
-    val process: ProcessReport,
-    val feature: FeatureReport,
-    val page: HyperGoSubPage?
-)
-
-/**
- * What the user should know about. Some strategies always look for their place, so one that finds
- * nothing only matters when a setting of it is in use.
- */
-fun HookReports.problems(config: ConfigSnapshot): List<HookProblem> {
-    val active = SettingCatalog.activeCounts(config)
-    return processes.flatMap { process ->
-        process.features.mapNotNull { feature ->
-            val pages = pagesOf(feature.id)
-            val inUse = pages.filter { (active[it] ?: 0) > 0 }
-            val isProblem = when (feature.state) {
-                HookReport.State.NOT_FOUND -> inUse.isNotEmpty()
-                HookReport.State.FAILED, HookReport.State.STOPPED -> true
-                HookReport.State.WORKING, HookReport.State.OFF -> false
-            }
-            if (isProblem) HookProblem(process, feature, inUse.firstOrNull() ?: pages.firstOrNull()) else null
-        }
-    }
-}

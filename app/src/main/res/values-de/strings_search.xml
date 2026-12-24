@@ -234,6 +234,7 @@
     <string name="search_kw_utl_phrase_clip">textbausteine häufige phrasen zwischenablage limit ablauf verlauf phrase Limits für aufheben</string>
     <string name="search_kw_eng_scope_hot">geltungsbereich scope abgleich sync api102 hot reload schnellneustart neustart App-Geltungsbereiche</string>
     <string name="search_kw_eng_diag">abgesicherter modus sicherer schutzschalter sicherung protokoll log anzeige logcat lspd reflection cache schlüssel inspektor root terminal diagnosebericht für Host-Apps aktivieren</string>
+    <string name="search_kw_run_debug_log">protokoll log fehler absturz bericht export</string>
     <string name="search_kw_eng_dexkit_cache">dexkit obfuskation cache disk cache festplatte kaltstart persistent Prozessübergreifenden DexKit-Disk-Cache aktivieren Diagnose</string>
     <string name="search_kw_eng_dexkit_rebuild">dexkit cache neu aufbauen leeren löschen generation epoch Diagnose</string>
     <string name="search_kw_eng_native_home_probe">zero dex launcher native sonde probe hypergo_native_probe schutzschalter Vollständiges Launcher-Sondenprotokoll Diagnose</string>

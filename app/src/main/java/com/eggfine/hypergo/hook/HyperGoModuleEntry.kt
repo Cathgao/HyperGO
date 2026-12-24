@@ -222,6 +222,7 @@ class HyperGoModuleEntry : XposedModule() {
     override fun onModuleLoaded(param: XposedModuleInterface.ModuleLoadedParam) {
         HookLogger.attach(this)
         loadedProcess = param.processName
+        HookLogger.process = param.processName
         configStore.isSystemServer = param.isSystemServer
         configStore.init()
         HookLogger.info(
@@ -233,6 +234,7 @@ class HyperGoModuleEntry : XposedModule() {
 
     override fun onSystemServerStarting(param: XposedModuleInterface.SystemServerStartingParam) {
         loadedProcess = "system_server"
+        HookLogger.process = "system_server"
         configStore.isSystemServer = true
         router.dispatchSystemServerStarting(
             module = this,
@@ -287,6 +289,7 @@ class HyperGoModuleEntry : XposedModule() {
         HookLogger.attach(this)
         val state = param.savedInstanceState as? Array<*>
         loadedProcess = state?.getOrNull(0) as? String ?: param.processName
+        HookLogger.process = loadedProcess.orEmpty()
         for (handle in param.oldHookHandles) {
             runCatching { handle.unhook() }
         }

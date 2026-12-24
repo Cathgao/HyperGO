@@ -126,7 +126,9 @@ import com.eggfine.hypergo.ui.screens.SearchResults
 import com.eggfine.hypergo.ui.screens.SettingsScreen
 import com.eggfine.hypergo.ui.screens.StatusActions
 import com.eggfine.hypergo.ui.screens.UpdateActions
-import com.eggfine.hypergo.ui.screens.engineering.DiagnosticsAndLogsPage
+import com.eggfine.hypergo.ui.screens.engineering.AdvancedToolsPage
+import com.eggfine.hypergo.ui.screens.engineering.FullLogPage
+import com.eggfine.hypergo.ui.screens.engineering.RunRecordPage
 import com.eggfine.hypergo.ui.screens.engineering.ScopeAndHotReloadPage
 import com.eggfine.hypergo.ui.screens.modules.SmallScreenPage
 import com.eggfine.hypergo.ui.screens.modules.AdsPage
@@ -177,7 +179,6 @@ import com.eggfine.hypergo.ui.screens.statusbar.StatusBarLayoutPage
 import com.eggfine.hypergo.ui.screens.statusbar.TapGesturesPage
 import com.eggfine.hypergo.ui.screens.statusbar.WifiIconPage
 import com.eggfine.hypergo.ui.screens.titleRes
-import com.eggfine.hypergo.ui.screens.trippedRow
 import com.eggfine.hypergo.ui.status
 import java.text.DateFormat
 import java.util.Date
@@ -855,7 +856,7 @@ private fun MainPages(
                 scrollState = homeScrollState,
                 statusActions = StatusActions(
                     onShowReason = {
-                        viewModel.openSubPageAt(HyperGoSubPage.DIAGNOSTICS_LOGS, state.trippedRow(resources))
+                        viewModel.openSubPage(HyperGoSubPage.DIAGNOSTICS_LOGS)
                     },
                     onResume = { viewModel.setModuleEnabled(true) },
                     onCheckAgain = viewModel::refreshFramework,
@@ -898,7 +899,6 @@ private fun MainPages(
                 onPredictiveBackChange = viewModel::setPredictiveBackEnabled,
                 onModuleEnabledChange = viewModel::setModuleEnabled,
                 onUpdateCheckChange = viewModel::setUpdateCheckEnabled,
-                onDebugLogEnabledChange = viewModel::setDebugLogEnabled,
                 onHideLauncherIconChange = viewModel::setHideLauncherIcon,
                 onOpenSubPage = viewModel::openSubPage,
                 onExportBackup = onExportBackup,
@@ -914,6 +914,7 @@ private fun MainPages(
                 scrollState = aboutScrollState,
                 version = version,
                 onRefreshFramework = viewModel::refreshFramework,
+                onRefreshStars = viewModel::refreshStars,
                 onOpenSubPage = viewModel::openSubPage,
                 onOpenSubPageAt = viewModel::openSubPageAt
             )
@@ -1343,20 +1344,33 @@ private fun SubPageBody(
             onRestartSingleScope = viewModel::restartSingleScope
         )
 
-        HyperGoSubPage.DIAGNOSTICS_LOGS -> DiagnosticsAndLogsPage(
+        HyperGoSubPage.DIAGNOSTICS_LOGS -> RunRecordPage(
+            state = state,
+            contentPadding = innerPadding,
+            modifier = contentModifier,
+            onOpenSubPage = viewModel::openSubPage,
+            onDebugLogEnabledChange = viewModel::setDebugLogEnabled,
+            onRestartApp = viewModel::restartSingleScope,
+            onResume = viewModel::resumeTarget,
+            onExport = viewModel::exportReport
+        )
+
+        HyperGoSubPage.FULL_LOG -> FullLogPage(
+            log = state.fullLog,
+            contentPadding = innerPadding,
+            modifier = contentModifier
+        )
+
+        HyperGoSubPage.ADVANCED_TOOLS -> AdvancedToolsPage(
             state = state,
             contentPadding = innerPadding,
             modifier = contentModifier,
             onUpdateEngineering = { fn ->
                 viewModel.updateSystem { it.copy(engineering = fn(it.engineering)) }
             },
-            onRefreshDiagnostics = viewModel::refreshDiagnostics,
-            onClearLogs = viewModel::clearLogs,
-            onClearReflectionCache = viewModel::clearReflectCaches,
             onRebuildDexKitCache = viewModel::rebuildDexKitCache,
             onClearNativeHomeFuse = viewModel::clearNativeHomeFuse,
-            onRunTerminalCommand = viewModel::runDiagnosticTerminalCommand,
-            onBuildReport = viewModel::buildDiagnosticReportText
+            onRunTerminalCommand = viewModel::runDiagnosticTerminalCommand
         )
 
         HyperGoSubPage.APPEARANCE -> AppearancePage(

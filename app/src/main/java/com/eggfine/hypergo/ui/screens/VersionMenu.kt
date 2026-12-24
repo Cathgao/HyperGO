@@ -330,15 +330,15 @@ internal fun HiddenTools(
                     state.trippedCount > 0 -> stringResource(R.string.status_tripped, state.trippedCount)
                     else -> stringResource(R.string.fuse_normal)
                 },
-                onClick = { onOpenSubPageAt(HyperGoSubPage.DIAGNOSTICS_LOGS, state.trippedRow(resources)) }
+                onClick = { onOpenSubPage(HyperGoSubPage.DIAGNOSTICS_LOGS) }
             )
             HyperGoDivider()
             HyperGoActionItem(
                 title = stringResource(R.string.root_diagnostic_terminal),
                 onClick = {
                     onOpenSubPageAt(
-                        HyperGoSubPage.DIAGNOSTICS_LOGS,
-                        HighlightedRow(resources.getString(R.string.current_view))
+                        HyperGoSubPage.ADVANCED_TOOLS,
+                        HighlightedRow(resources.getString(R.string.root_diagnostic_terminal))
                     )
                 }
             )

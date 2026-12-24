@@ -14,6 +14,10 @@ object HookLogger {
     @Volatile
     private var module: XposedModule? = null
 
+    /** Where this runs. Warnings name it, as the lines of all apps end up in one file. */
+    @Volatile
+    var process = ""
+
     /** The debug log of the settings: says what was not found and what was ignored. */
     @Volatile
     var isDebug = false
@@ -46,7 +50,8 @@ object HookLogger {
         write(module, Log.ERROR, "E", event, details, throwable)
 
     private fun write(module: XposedModule, priority: Int, level: String, event: String, details: String, throwable: Throwable?) {
-        val message = line(event, details)
+        val place = if (process.isEmpty() || "process=" in details) "" else " process=$process"
+        val message = line(event, details) + place
         remember(level, message)
         if (throwable != null) {
             module.log(priority, TAG, message, throwable)

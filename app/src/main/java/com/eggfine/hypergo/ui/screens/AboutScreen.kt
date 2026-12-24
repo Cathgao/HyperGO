@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button as M3Button
@@ -65,6 +66,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -73,6 +75,7 @@ import androidx.compose.ui.unit.sp
 import com.eggfine.hypergo.BuildConfig
 import com.eggfine.hypergo.HyperGoApp
 import com.eggfine.hypergo.R
+import com.eggfine.hypergo.data.Project
 import com.eggfine.hypergo.data.UiStyle
 import com.eggfine.hypergo.ui.HyperGoSubPage
 import com.eggfine.hypergo.ui.HyperGoUiState
@@ -81,10 +84,12 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoNotice
 import com.eggfine.hypergo.ui.designsystem.HighlightedRow
 import com.eggfine.hypergo.ui.designsystem.HyperGoActionItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoCard
+import com.eggfine.hypergo.ui.designsystem.HyperGoDialogButton
 import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
 import com.eggfine.hypergo.ui.designsystem.HyperGoInfoRow
 import com.eggfine.hypergo.ui.designsystem.HyperGoMiuixIcons
 import com.eggfine.hypergo.ui.designsystem.LocalAppearance
+import com.eggfine.hypergo.ui.designsystem.LocalHyperGoColors
 import com.eggfine.hypergo.ui.designsystem.LocalHyperGoFeedback
 import com.eggfine.hypergo.ui.designsystem.LocalIsDarkTheme
 import com.eggfine.hypergo.ui.designsystem.LocalIsOnLight
@@ -165,6 +170,9 @@ private fun loadDeviceAboutInfo(): DeviceAboutInfo {
 }
 
 private const val QQ_GROUP = "979604922"
+private const val BINANCE_ID = "541486885"
+private const val BINANCE_PACKAGE = "com.binance.dev"
+private const val BINANCE_TAB = 2
 
 /**
  * The app, its version and the phone it runs on. Tapping the version number opens the version menu,
@@ -178,6 +186,7 @@ internal fun AboutScreen(
     scrollState: ScrollState,
     version: VersionLight,
     onRefreshFramework: () -> Unit,
+    onRefreshStars: () -> Unit,
     onOpenSubPage: (HyperGoSubPage) -> Unit,
     onOpenSubPageAt: (HyperGoSubPage, HighlightedRow) -> Unit
 ) {
@@ -186,6 +195,7 @@ internal fun AboutScreen(
     val showFeedback = LocalHyperGoFeedback.current
     val context = LocalContext.current
 
+    LaunchedEffect(Unit) { onRefreshStars() }
     LaunchedEffect(version.isOpen) {
         if (version.isOpen) scrollState.animateScrollTo(0)
     }
@@ -378,8 +388,7 @@ private val versionText: String
 @Composable
 private fun AboutCards(state: HyperGoUiState, onRefreshFramework: () -> Unit, onSupport: () -> Unit) {
     val context = LocalContext.current
-    val showFeedback = LocalHyperGoFeedback.current
-    val uiStyle = LocalUiStyle.current
+    val showMessage = rememberMessage()
     val device = remember { loadDeviceAboutInfo() }
     val framework = state.framework
 
@@ -405,28 +414,47 @@ private fun AboutCards(state: HyperGoUiState, onRefreshFramework: () -> Unit, on
     }
     Spacer(Modifier.height(6.dp))
     HyperGoCard {
+        fun open(page: Uri) {
+            if (openPage(context, page)) return
+            context.copyText(page.toString())
+            showMessage(HyperGoApp.str(R.string.no_browser))
+        }
+        HyperGoActionItem(
+            title = stringResource(R.string.github_repository),
+            summary = stringResource(R.string.github_repository_summary),
+            trailingText = state.stars?.let { "★ $it" },
+            onClick = { open(Uri.parse(Project.PAGE)) }
+        )
+        HyperGoDivider()
+        HyperGoActionItem(
+            title = stringResource(R.string.report_problem),
+            summary = stringResource(R.string.report_problem_summary),
+            onClick = { open(Project.problemForm(framework)) }
+        )
+        HyperGoDivider()
+        HyperGoActionItem(
+            title = stringResource(R.string.suggest_feature),
+            summary = stringResource(R.string.suggest_feature_summary),
+            onClick = { open(Project.suggestionForm()) }
+        )
+        HyperGoDivider()
         HyperGoActionItem(
             title = stringResource(R.string.qq_group),
             summary = stringResource(R.string.qq_group_summary),
             trailingText = QQ_GROUP,
             onClick = {
                 if (!openQqGroup(context)) {
-                    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                    clipboard?.setPrimaryClip(ClipData.newPlainText("qq_group", QQ_GROUP))
-                    val message = HyperGoApp.str(R.string.qq_group_number_copied, QQ_GROUP)
-                    if (uiStyle == UiStyle.MIUIX) {
-                        showFeedback(message)
-                    } else {
-                        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-                    }
+                    context.copyText(QQ_GROUP)
+                    showMessage(HyperGoApp.str(R.string.qq_group_number_copied, QQ_GROUP))
                 }
             }
         )
-        HyperGoDivider()
+    }
+    Spacer(Modifier.height(6.dp))
+    HyperGoCard {
         HyperGoActionItem(
             title = stringResource(R.string.support_hypergo),
-            summary = stringResource(R.string.support_hypergo_summary),
-            trailingText = stringResource(R.string.wechat_alipay),
+            summary = stringResource(R.string.wechat_alipay),
             onClick = onSupport
         )
     }
@@ -449,6 +477,22 @@ private fun AboutCards(state: HyperGoUiState, onRefreshFramework: () -> Unit, on
     }
 }
 
+/** Shows a short message the way the style of the app does it. */
+@Composable
+private fun rememberMessage(): (String) -> Unit {
+    val context = LocalContext.current
+    val feedback = LocalHyperGoFeedback.current
+    return if (LocalUiStyle.current == UiStyle.MIUIX) feedback else ({ Toast.makeText(context, it, Toast.LENGTH_SHORT).show() })
+}
+
+private fun Context.copyText(text: String) {
+    getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("HyperGO", text))
+}
+
+private fun openPage(context: Context, page: Uri): Boolean = runCatching {
+    context.startActivity(Intent(Intent.ACTION_VIEW, page).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+}.isSuccess
+
 private fun openQqGroup(context: Context): Boolean = runCatching {
     context.startActivity(
         Intent(
@@ -469,11 +513,12 @@ private fun SponsorSupportSheet(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val channelTabs = listOf(stringResource(R.string.wechat_pay), stringResource(R.string.alipay))
+    val channelTabs = listOf(stringResource(R.string.wechat_pay), stringResource(R.string.alipay), "USDT")
     var selectedChannel by remember { mutableIntStateOf(0) }
     var isSaving by remember { mutableStateOf(false) }
     var savedStatusText by remember { mutableStateOf<String?>(null) }
 
+    val isBinance = selectedChannel == BINANCE_TAB
     val isWeChat = selectedChannel == 0
     val qrResId = if (isWeChat) R.drawable.qr_sponsor_wechat else R.drawable.qr_sponsor_alipay
     val channelLabel = if (isWeChat) stringResource(R.string.wechat_pay_qr_code) else stringResource(R.string.alipay_qr_code)
@@ -574,7 +619,7 @@ private fun SponsorSupportSheet(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            Box(
+                            if (isBinance) BinanceId() else Box(
                                 modifier = Modifier.fillMaxWidth(),
                                 contentAlignment = Alignment.Center
                             ) {
@@ -600,7 +645,7 @@ private fun SponsorSupportSheet(
 
                     Spacer(Modifier.height(12.dp))
 
-                    Row(
+                    if (isBinance) BinanceButtons(onShowFeedback) else Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
@@ -660,7 +705,7 @@ private fun SponsorSupportSheet(
                             shape = RoundedCornerShape(16.dp),
                             color = MaterialTheme.colorScheme.surfaceContainerLow
                         ) {
-                            Box(
+                            if (isBinance) BinanceId(Modifier.padding(16.dp)) else Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(12.dp),
@@ -679,7 +724,7 @@ private fun SponsorSupportSheet(
 
                         Spacer(Modifier.height(12.dp))
 
-                        Row(
+                        if (isBinance) BinanceButtons(onShowFeedback) else Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
@@ -713,6 +758,51 @@ private fun SponsorSupportSheet(
                 }
             )
         }
+    }
+}
+
+@Composable
+private fun BinanceId(modifier: Modifier = Modifier) {
+    val colors = LocalHyperGoColors.current
+    Column(
+        modifier
+            .fillMaxWidth()
+            .padding(vertical = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        M3Text(stringResource(R.string.binance_id), color = colors.secondaryText, fontSize = 14.sp)
+        SelectionContainer {
+            M3Text(BINANCE_ID, color = colors.primaryText, fontSize = 34.sp, lineHeight = 46.sp, fontWeight = FontWeight.SemiBold)
+        }
+        Spacer(Modifier.height(8.dp))
+        M3Text(
+            stringResource(R.string.binance_steps),
+            color = colors.secondaryText, fontSize = 14.sp, lineHeight = 20.sp, textAlign = TextAlign.Center
+        )
+    }
+}
+
+@Composable
+private fun BinanceButtons(onShowFeedback: (String) -> Unit) {
+    val context = LocalContext.current
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        HyperGoDialogButton(
+            text = stringResource(R.string.copy_binance_id),
+            onClick = {
+                context.copyText(BINANCE_ID)
+                onShowFeedback(HyperGoApp.str(R.string.binance_id_copied))
+            },
+            isPrimary = true,
+            modifier = Modifier.weight(1f)
+        )
+        HyperGoDialogButton(
+            text = stringResource(R.string.open_binance),
+            onClick = {
+                val app = context.packageManager.getLaunchIntentForPackage(BINANCE_PACKAGE)
+                if (app == null) onShowFeedback(HyperGoApp.str(R.string.binance_isnt_installed)) else context.startActivity(app)
+            },
+            modifier = Modifier.weight(1f)
+        )
     }
 }
 

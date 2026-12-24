@@ -1,5 +1,6 @@
 package com.eggfine.hypergo.data
 
+import com.eggfine.hypergo.FrameworkStatus
 import com.eggfine.hypergo.hook.core.HookReport
 import com.eggfine.hypergo.hook.core.SystemBridge
 import kotlinx.coroutines.Dispatchers
@@ -14,7 +15,7 @@ data class HookReports(
 ) {
     /** Features that kept failing and were turned off, by ID. */
     val stopped: Set<String>
-        get() = processes.flatMapTo(LinkedHashSet()) { process ->
+        get() = processes.filter { it.isAlive }.flatMapTo(LinkedHashSet()) { process ->
             process.features.filter { it.state == HookReport.State.STOPPED }.map { it.id }
         }
 
@@ -23,13 +24,18 @@ data class HookReports(
          * Asks the system, which needs no root. `null` when it does not answer: HyperGO is not in the
          * system, or it is an older version there until the phone restarts.
          */
-        suspend fun read(): HookReports? = withContext(Dispatchers.IO) {
+        suspend fun read(framework: FrameworkStatus): HookReports? = withContext(Dispatchers.IO) {
             val reports = SystemBridge.readReports() ?: return@withContext null
+            val running = framework.runningTargets.mapTo(HashSet()) { it.pid }
             HookReports(
-                processes = reports.mapNotNull { runCatching { parseProcess(JSONObject(it)) }.getOrNull() },
+                processes = reports.mapNotNull { runCatching { parseProcess(JSONObject(it)) }.getOrNull() }
+                    // The reports of apps that ended stay until they start again.
+                    .map { it.copy(isAlive = running.isEmpty() || it.pid in running || it.packageName == SYSTEM) },
                 paused = SystemBridge.readPaused()?.let { runCatching { parsePaused(JSONObject(it)) }.getOrNull() }.orEmpty()
             )
         }
+
+        private const val SYSTEM = "system"
 
         internal fun parseProcess(json: JSONObject) = ProcessReport(
             packageName = json.getString("package"),
@@ -72,7 +78,8 @@ data class ProcessReport(
     val isPaused: Boolean,
     val features: List<FeatureReport>,
     /** Its last warnings, as "time level text". */
-    val log: List<String>
+    val log: List<String>,
+    val isAlive: Boolean = true
 )
 
 data class FeatureReport(

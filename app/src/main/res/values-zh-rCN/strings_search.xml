@@ -234,6 +234,7 @@
     <string name="search_kw_utl_phrase_clip">常用语 剪贴板 条数限制 过期清空 历史记录 phrase 解除常用语 系统剪贴板条数 时限</string>
     <string name="search_kw_eng_scope_hot">作用域同步 scope api102 热重载 hot reload 快捷重启 允许普通 App 作用域热重载</string>
     <string name="search_kw_eng_diag">主动安全模式 熔断 日志查看器 logcat lspd 反射缓存 键值检查 root终端 诊断报告 启用宿主异常熔断保护 日志诊断</string>
+    <string name="search_kw_run_debug_log">运行记录 日志 排错 报错 出错 崩溃 导出 没生效 不生效</string>
     <string name="search_kw_eng_dexkit_cache">dexkit 混淆缓存 磁盘缓存 冷启动 持久化缓存 启用 跨进程磁盘缓存 日志诊断</string>
     <string name="search_kw_eng_dexkit_rebuild">dexkit 重建缓存 清理缓存 缓存代次 epoch 日志诊断</string>
     <string name="search_kw_eng_native_home_probe">零dex桌面 native探针 hypergo_native_probe 熔断哨兵 完整探针日志 日志诊断</string>

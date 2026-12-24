@@ -234,6 +234,7 @@
     <string name="search_kw_utl_phrase_clip">frequent phrases clipboard limit expire history phrase Remove limits</string>
     <string name="search_kw_eng_scope_hot">scope sync api102 hot reload quick restart</string>
     <string name="search_kw_eng_diag">safe mode fuse log viewer logcat lspd reflection cache key inspector root terminal diagnostic report Enable host crash diagnostics</string>
+    <string name="search_kw_run_debug_log">run record log report error crash export zip</string>
     <string name="search_kw_eng_dexkit_cache">dexkit obfuscation cache disk cache cold start persistent cache Enable cross-process diagnostics</string>
     <string name="search_kw_eng_dexkit_rebuild">dexkit rebuild cache clear cache generation epoch diagnostics</string>
     <string name="search_kw_eng_native_home_probe">zero dex launcher native probe hypergo_native_probe fuse full diagnostics</string>

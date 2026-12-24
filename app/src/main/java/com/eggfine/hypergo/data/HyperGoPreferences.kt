@@ -72,6 +72,15 @@ class HyperGoPreferences(context: Context) {
             localPrefs.edit().putBoolean(KEY_PREDICTIVE_BACK_ENABLED, value).apply()
         }
 
+    /** The stars of the project on GitHub when they were last asked for. */
+    var stars: Int?
+        get() = localPrefs.getInt(KEY_STARS, -1).takeIf { it >= 0 }
+        set(value) {
+            localPrefs.edit().putInt(KEY_STARS, value ?: -1).putLong(KEY_STARS_READ, System.currentTimeMillis()).apply()
+        }
+
+    val starsReadAt: Long get() = localPrefs.getLong(KEY_STARS_READ, 0L)
+
     /** Whether the app dresses up on a [Festival]. */
     var festiveEnabled: Boolean
         get() = localPrefs.getBoolean(KEY_FESTIVE, true)
@@ -260,6 +269,8 @@ class HyperGoPreferences(context: Context) {
         private const val KEY_KNOWN_UPDATE = "_hypergo_known_update"
         private const val KEY_IGNORED_UPDATE = "_hypergo_ignored_update"
         private const val KEY_HAS_USED_ROOT = "_hypergo_has_used_root"
+        private const val KEY_STARS = "_hypergo_stars"
+        private const val KEY_STARS_READ = "_hypergo_stars_read"
         private const val KEY_THEME_MODE = "theme_mode"
         private const val KEY_FESTIVE = "festive_enabled"
         private const val KEY_PREDICTIVE_BACK_ENABLED = "predictive_back_enabled"

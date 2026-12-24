@@ -1030,7 +1030,7 @@ private fun MutableList<SettingEntry>.engineeringEntries() {
         switch(R.string.allow_hot_reload_regular_app_scopes, { enableHotReload }, { copy(enableHotReload = it) })
     }
 
-    system(HyperGoSubPage.DIAGNOSTICS_LOGS, null, { engineering }, { copy(engineering = it) }) {
+    system(HyperGoSubPage.ADVANCED_TOOLS, null, { engineering }, { copy(engineering = it) }) {
         switch(R.string.enable_host_crash_fuse, { safeModeFuseEnabled }, { copy(safeModeFuseEnabled = it) })
         within(R.string.enable_host_crash_fuse, { safeModeFuseEnabled }) {
             entry(R.string.fuse_threshold, { safeModeFuseThreshold }, { copy(safeModeFuseThreshold = it) }) {

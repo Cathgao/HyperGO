@@ -81,6 +81,8 @@
             <action android:name="android.intent.action.SEND_MULTIPLE" />
             <data android:mimeType="*/*" />
         </intent>
+        <!-- To open it from the page for supporters -->
+        <package android:name="com.binance.dev" />
     </queries>
 
     <application

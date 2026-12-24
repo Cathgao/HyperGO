@@ -2639,23 +2639,31 @@ object FeatureSearchIndex {
 
         // DIAGNOSTICS_LOGS
         SearchableFeature(
+            id = "run_debug_log",
+            titleRes = R.string.debug_log,
+            keywordsRes = R.string.search_kw_run_debug_log,
+            targetPage = HyperGoSubPage.DIAGNOSTICS_LOGS
+        ),
+
+        // ADVANCED_TOOLS
+        SearchableFeature(
             id = "eng_diag",
             titleRes = R.string.enable_host_crash_fuse,
             keywordsRes = R.string.search_kw_eng_diag,
-            targetPage = HyperGoSubPage.DIAGNOSTICS_LOGS,
+            targetPage = HyperGoSubPage.ADVANCED_TOOLS,
             getSystemBool = { it.engineering.safeModeFuseEnabled },
             setSystemBool = { c, v -> c.copy(engineering = c.engineering.copy(safeModeFuseEnabled = v)) }
         ),
         SearchableFeature(
             id = "diagnostics_logs_fuse_threshold",
             titleRes = R.string.fuse_threshold,
-            targetPage = HyperGoSubPage.DIAGNOSTICS_LOGS
+            targetPage = HyperGoSubPage.ADVANCED_TOOLS
         ),
         SearchableFeature(
             id = "eng_dexkit_cache",
             titleRes = R.string.enable_cross_process_dexkit_disk_cache,
             keywordsRes = R.string.search_kw_eng_dexkit_cache,
-            targetPage = HyperGoSubPage.DIAGNOSTICS_LOGS,
+            targetPage = HyperGoSubPage.ADVANCED_TOOLS,
             getSystemBool = { it.engineering.dexKitCacheEnabled },
             setSystemBool = { c, v -> c.copy(engineering = c.engineering.copy(dexKitCacheEnabled = v)) }
         ),
@@ -2663,19 +2671,19 @@ object FeatureSearchIndex {
             id = "eng_dexkit_rebuild",
             titleRes = R.string.clear_and_rebuild_dexkit_cache,
             keywordsRes = R.string.search_kw_eng_dexkit_rebuild,
-            targetPage = HyperGoSubPage.DIAGNOSTICS_LOGS
+            targetPage = HyperGoSubPage.ADVANCED_TOOLS
         ),
         SearchableFeature(
             id = "eng_native_home_probe",
             titleRes = R.string.view_full_launcher_native_probe_log,
             keywordsRes = R.string.search_kw_eng_native_home_probe,
-            targetPage = HyperGoSubPage.DIAGNOSTICS_LOGS
+            targetPage = HyperGoSubPage.ADVANCED_TOOLS
         ),
         SearchableFeature(
             id = "eng_native_home_fuse_clear",
             titleRes = R.string.clear_launcher_native_fuse,
             keywordsRes = R.string.search_kw_eng_native_home_fuse_clear,
-            targetPage = HyperGoSubPage.DIAGNOSTICS_LOGS
+            targetPage = HyperGoSubPage.ADVANCED_TOOLS
         )
     ) + iconSwitches()
 

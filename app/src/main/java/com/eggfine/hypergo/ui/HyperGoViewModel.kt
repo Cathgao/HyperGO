@@ -22,9 +22,12 @@ import com.eggfine.hypergo.data.Festival
 import com.eggfine.hypergo.data.Appearance
 import com.eggfine.hypergo.data.BackupAndRestoreHelper
 import com.eggfine.hypergo.data.BackupContent
-import com.eggfine.hypergo.data.DiagnosticLogSnapshot
 import com.eggfine.hypergo.data.DiagnosticTools
 import com.eggfine.hypergo.data.HookReports
+import com.eggfine.hypergo.data.LogEntry
+import com.eggfine.hypergo.data.ModuleLog
+import com.eggfine.hypergo.data.Project
+import com.eggfine.hypergo.data.ReportExporter
 import com.eggfine.hypergo.data.HyperGoPreferences
 import com.eggfine.hypergo.data.InstalledRootManager
 import com.eggfine.hypergo.data.LauncherIconHelper
@@ -172,11 +175,25 @@ enum class HyperGoSubPage(@StringRes val titleRes: Int) {
     APPEARANCE(R.string.appearance),
     LIGHT_WORKSHOP(R.string.page_light_workshop),
     SCOPE_HOT_RELOAD(R.string.scopes_and_hot_reload),
-    DIAGNOSTICS_LOGS(R.string.safe_mode_and_diagnostics),
+    DIAGNOSTICS_LOGS(R.string.page_run_record),
+    FULL_LOG(R.string.run_export_log),
+    ADVANCED_TOOLS(R.string.page_advanced_tools),
 
     /** Everything that differs from the defaults, across all pages. */
     MODIFIED(R.string.page_modified_settings)
 }
+
+/** The module log as far as it can be read. */
+sealed interface FullLog {
+    data object Loading : FullLog
+    data object NeedsRoot : FullLog
+    data class Entries(val list: List<LogEntry>) : FullLog
+}
+
+/** The name the phone shows for an app. */
+internal fun Context.nameOf(packageName: String): String = runCatching {
+    packageManager.getApplicationLabel(packageManager.getApplicationInfo(packageName, 0)).toString()
+}.getOrDefault(packageName)
 
 /** A short message at the bottom of the screen, optionally with an undo button. */
 data class HyperGoMessage(val text: String, val canUndo: Boolean = false)
@@ -238,12 +255,13 @@ data class HyperGoUiState(
     /** What the hooked apps were started with; the difference to [system] waits for a restart. */
     val running: RunningConfig = RunningConfig(),
     val feedback: HyperGoMessage? = null,
-    val diagnosticLogs: DiagnosticLogSnapshot? = null,
+    val fullLog: FullLog = FullLog.Loading,
+    val isExporting: Boolean = false,
+    /** `null` until GitHub has answered once. */
+    val stars: Int? = null,
     /** What the hooked apps report; `null` while the system does not answer. */
     val hookReports: HookReports? = null,
     val nativeHomeFuseTripped: Boolean = false,
-    /** `null` until the probe log has been read once. */
-    val nativeHomeProbeStatus: String? = null,
     val terminalOutput: String = "",
     val prefsSnapshot: Map<String, Any?> = emptyMap(),
     val restartInProgress: Boolean = false,
@@ -459,10 +477,18 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
             highlightedRow = highlight
         )
         if (page in HomeCategory.innerPages) rememberRecentPage(page)
-        if (page == HyperGoSubPage.DIAGNOSTICS_LOGS) {
-            refreshDiagnostics()
-        } else if (page == HyperGoSubPage.SCOPE_HOT_RELOAD) {
-            refreshFramework()
+        when (page) {
+            HyperGoSubPage.DIAGNOSTICS_LOGS -> {
+                refreshFramework()
+                refreshHookReports()
+            }
+            HyperGoSubPage.FULL_LOG -> loadFullLog()
+            HyperGoSubPage.ADVANCED_TOOLS -> {
+                localState.value = localState.value.copy(prefsSnapshot = prefs.readAllLocalPrefsSnapshot())
+                refreshLauncherFuse()
+            }
+            HyperGoSubPage.SCOPE_HOT_RELOAD -> refreshFramework()
+            else -> Unit
         }
     }
 
@@ -1422,7 +1448,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     fun refreshHookReports() {
         if (!HyperGoApp.frameworkStatus.value.isBound) return
         viewModelScope.launch {
-            val reports = HookReports.read()
+            val reports = HookReports.read(HyperGoApp.frameworkStatus.value)
             localState.value = localState.value.copy(hookReports = reports)
         }
     }
@@ -1432,6 +1458,13 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch {
             withContext(Dispatchers.IO) { SystemBridge.resume(name) }
             refreshHookReports()
+            showMessage(
+                if (name == "system") {
+                    HyperGoApp.str(R.string.run_resumed_system)
+                } else {
+                    HyperGoApp.str(R.string.run_resumed, HyperGoApp.instance.nameOf(name))
+                }
+            )
         }
     }
 
@@ -1448,31 +1481,44 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    fun refreshDiagnostics() {
+    private fun loadFullLog() {
+        localState.value = localState.value.copy(fullLog = FullLog.Loading)
         viewModelScope.launch {
-            val snapshot = DiagnosticTools.collectLogs()
-            if (snapshot.usedRoot) prefs.hasUsedRoot = true
-            val prefMap = HyperGoApp.readAllRemotePrefsSnapshot()
-                .ifEmpty { prefs.readAllLocalPrefsSnapshot() }
-            val probeCmd = "if grep -q '^tripped=1' ${DiagnosticTools.LAUNCHER_FUSE_FILE} 2>/dev/null; then echo '${DiagnosticTools.FUSE_TRIPPED}'; fi; grep -E '^(cfg_source|binder_status|patch_status)=' /data/user_de/0/com.miui.home/cache/hypergo_native_probe.log 2>/dev/null | tr '\\n' ' '"
-            val probeRes = DiagnosticTools.runRootCommand(probeCmd)
-            val rawOut = probeRes.output.trim()
-            val fuseTripped = rawOut.contains(DiagnosticTools.FUSE_TRIPPED)
-            val lastLine = rawOut.lineSequence()
-                .map { it.trim() }
-                .firstOrNull { it.isNotEmpty() && it != DiagnosticTools.FUSE_TRIPPED }
-            val probeSummary = when {
-                !probeRes.exitCode.equals(0) && rawOut.isBlank() -> HyperGoApp.str(R.string.launcher_probe_needs_root)
-                lastLine != null -> lastLine.take(64)
-                else -> HyperGoApp.str(R.string.launcher_probe_not_triggered)
+            val text = ModuleLog.read()
+            if (text != null) prefs.hasUsedRoot = true
+            val log = if (text == null) FullLog.NeedsRoot else withContext(Dispatchers.Default) { FullLog.Entries(LogEntry.parse(text)) }
+            localState.value = localState.value.copy(fullLog = log)
+        }
+    }
+
+    /** Collects a report file and offers it to other apps. */
+    fun exportReport() {
+        if (localState.value.isExporting) return
+        finishSaving()
+        localState.value = localState.value.copy(isExporting = true)
+        viewModelScope.launch {
+            val app = getApplication<Application>()
+            val framework = HyperGoApp.frameworkStatus.value
+            val reports = HookReports.read(framework)
+            val problems = reports?.let { RunRecord.of(it, localState.value.config).problems }.orEmpty().map {
+                "${it.packageName}：${app.getString(it.page.titleRes)}，${it.details.replace("\n", " | ")}"
             }
-            localState.value = localState.value.copy(
-                diagnosticLogs = snapshot,
-                hookReports = HookReports.read(),
-                prefsSnapshot = prefMap,
-                nativeHomeFuseTripped = fuseTripped,
-                nativeHomeProbeStatus = probeSummary
-            )
+            val file = ReportExporter.create(app, prefs, framework, reports, problems)
+            localState.value = localState.value.copy(isExporting = false, hookReports = reports)
+            if (file == null || !ReportExporter.share(app, file)) showMessage(HyperGoApp.str(R.string.run_export_failed))
+        }
+    }
+
+    /** For the about page; asks at most every few hours, and never when HyperGO may not look for updates. */
+    fun refreshStars() {
+        val known = prefs.stars
+        localState.value = localState.value.copy(stars = known)
+        val age = System.currentTimeMillis() - prefs.starsReadAt
+        if (!prefs.updateCheckEnabled || known != null && age in 0..STARS_AGE_MS) return
+        viewModelScope.launch {
+            val stars = Project.stars() ?: return@launch
+            prefs.stars = stars
+            localState.value = localState.value.copy(stars = stars)
         }
     }
 
@@ -1487,22 +1533,8 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                 HyperGoApp.str(R.string.launcher_fuse_clear_failed)
             }
             showMessage(msg)
-            refreshDiagnostics()
+            refreshLauncherFuse()
         }
-    }
-
-    fun clearLogs() {
-        viewModelScope.launch {
-            val ok = DiagnosticTools.clearLogcat()
-            showMessage(if (ok) HyperGoApp.str(R.string.system_log_cleared) else HyperGoApp.str(R.string.couldnt_clear_log_root_required))
-            refreshDiagnostics()
-        }
-    }
-
-    fun clearReflectCaches() {
-        ReflectHelper.clearCaches()
-        showMessage(HyperGoApp.str(R.string.reflection_cache_cleared))
-        refreshDiagnostics()
     }
 
     fun rebuildDexKitCache() {
@@ -1516,7 +1548,6 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
             )
         }
         showMessage(HyperGoApp.str(R.string.cache_generation_raised_epoch_obfuscated_host, nextEpoch))
-        refreshDiagnostics()
     }
 
     fun runDiagnosticTerminalCommand(command: String) {
@@ -1532,19 +1563,10 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    fun buildDiagnosticReportText(): String {
-        val state = uiState.value
-        return DiagnosticTools.buildDiagnosticReport(
-            framework = state.framework,
-            logs = state.diagnosticLogs,
-            stoppedHooks = state.hookReports?.stopped,
-            activeStatusBarGroups = state.statusBar.activeFeatureCount()
-        )
-    }
-
     private companion object {
         const val FRAMEWORK_CONNECT_GRACE_MS = 1_500L
         private const val SAVE_INTERVAL_MS = 120L
+        private const val STARS_AGE_MS = 6 * 60 * 60_000L
 
         /** An app that was restarted needs a moment until it has reported. */
         private const val REPORT_DELAY_MS = 4_000L

@@ -37,7 +37,6 @@ fun SettingsScreen(
     onPredictiveBackChange: (Boolean) -> Unit = {},
     onModuleEnabledChange: (Boolean) -> Unit,
     onUpdateCheckChange: (Boolean) -> Unit,
-    onDebugLogEnabledChange: (Boolean) -> Unit,
     onHideLauncherIconChange: (Boolean) -> Unit,
     onOpenSubPage: (HyperGoSubPage) -> Unit,
     onExportBackup: () -> Unit,
@@ -116,12 +115,6 @@ fun SettingsScreen(
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = stringResource(R.string.debug_log),
-                    checked = state.debugLogEnabled,
-                    onCheckedChange = onDebugLogEnabledChange
-                )
-                HyperGoDivider()
-                HyperGoSwitchItem(
                     title = stringResource(R.string.hide_launcher_icon),
                     summary = stringResource(R.string.hide_launcher_icon_summary),
                     checked = state.system.engineering.hideLauncherIcon,
@@ -147,9 +140,9 @@ fun SettingsScreen(
                 )
                 HyperGoDivider()
                 HyperGoActionItem(
-                    title = stringResource(R.string.safe_mode_and_diagnostic_tools),
-                    summary = stringResource(R.string.safe_mode_and_diagnostic_tools_summary),
-                    trailingText = if (state.system.engineering.safeModeFuseEnabled) stringResource(R.string.state_protected) else stringResource(R.string.state_off_closed),
+                    title = stringResource(R.string.page_run_record),
+                    summary = stringResource(R.string.page_run_record_summary),
+                    trailingText = state.trippedCount.takeIf { it > 0 }?.let { stringResource(R.string.status_tripped, it) },
                     onClick = { onOpenSubPage(HyperGoSubPage.DIAGNOSTICS_LOGS) }
                 )
             }

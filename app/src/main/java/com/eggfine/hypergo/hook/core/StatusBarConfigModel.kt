@@ -640,6 +640,35 @@ data class StatusBarConfig(
             if (fusedIconStyle.showsSignal) add("mobile")
         }
 
+    /** Whether the clock of the status bar has a style of its own. */
+    val hasClockStyle: Boolean get() = clockEnabled && clockSegmentsEnabled
+
+    /**
+     * Turns the style of the clock on or off. It starts with what the clock shows anyway, so that turning
+     * it on changes nothing by itself.
+     */
+    fun withClockStyle(isOn: Boolean, is24Hour: Boolean): StatusBarConfig {
+        if (!isOn) return copy(clockSegmentsEnabled = false)
+        return copy(
+            clockEnabled = true,
+            clockSegmentsEnabled = true,
+            clockSegments = if (clockSegments == DEFAULT_CLOCK_SEGMENTS) plainClock(is24Hour) else clockSegments
+        )
+    }
+
+    private fun plainClock(is24Hour: Boolean): String {
+        val pattern = clockPatternStatusBar.trim()
+        if (clockEnabled && clockGeekMode && pattern.isNotEmpty() && '\n' !in pattern) {
+            val code = "{$pattern}"
+            if (SegmentTokens.invalidTokens(code).isEmpty()) return code
+        }
+        val isPlain = !clockEnabled || clockGeekMode
+        val hour = (if (is24Hour) "H" else "h").repeat(if (is24Hour || !isPlain && clockLeadingZero) 2 else 1)
+        val seconds = if (!isPlain && clockShowSeconds) ":ss" else ""
+        val period = if (!isPlain && clockShowAmPm && !is24Hour) "a " else ""
+        return "{$period$hour:mm$seconds}"
+    }
+
     val clockSegmentText: SegmentText by lazy(LazyThreadSafetyMode.PUBLICATION) {
         SegmentCodec.decode(clockSegments).text
     }
