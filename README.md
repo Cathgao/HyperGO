@@ -8,53 +8,58 @@
 <br>
 <br>
 
-<a href="https://github.com/EggFine/HyperGO/releases"><img src="https://img.shields.io/github/v/release/EggFine/HyperGO?include_prereleases&display_name=release&style=flat-square&labelColor=0C1D26&color=3DD5FF&label=Release" alt="Release"></a>
-<a href="https://github.com/EggFine/HyperGO/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/EggFine/HyperGO/build.yml?branch=main&style=flat-square&labelColor=0C1D26&label=Build" alt="Build"></a>
-<br>
-<img src="https://img.shields.io/badge/HyperOS-4-3DD5FF?style=flat-square&labelColor=0C1D26" alt="HyperOS 4">
-<img src="https://img.shields.io/badge/Android-15%2B-5FDFCB?style=flat-square&labelColor=0C1D26&logo=android&logoColor=white" alt="Android 15+">
-<img src="https://img.shields.io/badge/LSPosed-API%20101%2B-A3EA6E?style=flat-square&labelColor=0C1D26" alt="LSPosed API 101+">
-<img src="https://img.shields.io/badge/ABI-arm64--v8a-8CE6FF?style=flat-square&labelColor=0C1D26" alt="arm64-v8a">
-<a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-8FA6AE?style=flat-square&labelColor=0C1D26" alt="GPL-3.0"></a>
+<a href="https://github.com/EggFine/HyperGO/releases"><img src="https://img.shields.io/github/v/release/EggFine/HyperGO?include_prereleases&display_name=release&style=flat-square&labelColor=0D2430&color=1F86AE&label=%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC" alt="最新版本"></a>
+<img src="https://img.shields.io/badge/HyperOS-4-1F86AE?style=flat-square&labelColor=0D2430" alt="HyperOS 4">
+<img src="https://img.shields.io/badge/LSPosed-API%20101%2B-2A9AA5?style=flat-square&labelColor=0D2430" alt="LSPosed API 101+">
+<a href="LICENSE"><img src="https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-GPL--3.0-3DB39C?style=flat-square&labelColor=0D2430" alt="GPL-3.0"></a>
 
 <br>
 <br>
 
-专为 HyperOS 4 原生适配的 LSPosed 系统增强与定制模块
+为 HyperOS 4 制作的 LSPosed 模块：改状态栏、超级岛、桌面手势和系统应用，每一项都能单独开关
 
-[实机效果](#实机效果) &emsp; [功能](#功能) &emsp; [工作原理](#工作原理) &emsp; [运行要求](#运行要求) &emsp; [安装与使用](#安装与使用) &emsp; [从源码构建](#从源码构建) &emsp; [许可证](#许可证)
+**[下载](https://github.com/EggFine/HyperGO/releases)** &emsp; [功能](#功能) &emsp; [安装](#安装) &emsp; [常见问题](#常见问题) &emsp; [反馈](https://github.com/EggFine/HyperGO/issues/new/choose)
 
 </div>
 
 <br>
 
-> [!NOTE]
-> HyperGO 是第三方开源项目，与小米公司无关。HyperOS、MIUI 是小米公司的商标。
-
-## 亮点
-
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/highlights-dark.webp">
-  <img src="docs/images/highlights-light.webp" alt="五项亮点：两套界面风格；熔断保护，Hook 出错达到阈值（默认 3 次）时自动停用并回退系统原始逻辑；抗混淆定位，DexKit 按特征定位并缓存结果；原生层 Hook，为 Rust 与 Flutter 构建的 HyperOS 4 桌面提供支持；配置备份，设置可导出为 JSON 并恢复" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/app-dark.webp">
+  <img src="docs/images/app-light.webp" alt="HyperGO 的四个页面：首页显示已激活和固定的功能，功能页按类别排列，融合图标页有六种预设，双排状态栏页可以拖动排列图标" width="100%">
 </picture>
-
-## 实机效果
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/showcase-dark.webp">
-  <img src="docs/images/showcase-light.webp" alt="三张实机截图：双排信号图标设置页，带状态栏实时预览和 HyperOS 3、iOS 26、iOS 27、自定义 SVG 四种风格；桌面，状态栏显示双排信号与电量胶囊；超级岛，同时显示双排信号与电量胶囊" width="100%">
-</picture>
-
-<p align="center"><sub>HyperOS 4 实机截图</sub></p>
 
 ## 功能
 
+**状态栏**
+
+- **双排状态栏**：图标分成四个区域，拖动就能排列，高度不变
+- **融合图标**：电量、Wi-Fi 和双卡信号画成一个图标，有六种预设，样式可以用代码分享
+- **时钟**：日期、农历、电池数据、倒计时和自己的文字随意组合，每一段都能单独设置字体和颜色
+- **电池、信号、网速**：多种样式，设置页里就能看到状态栏的实时预览
+
+**超级岛、桌面与手势**
+
+- **超级岛**：常驻显示、尺寸调整、第三方应用进度
+- **单手小屏**：在小白条上下滑，整个屏幕缩小到左下或右下角
+- **小窗、侧滑返回、最近任务、负一屏**
+
+**系统与应用**
+
+- **「我的设备」页**：换背景、文字和卡片，内置八种模板
+- **字体工坊、动态壁纸、系统设置里的隐藏选项**
+- **净化**：系统应用的广告和推荐、安装时的拦截与提示
+- **互联**：小爱、蓝牙耳机、CarWith、跨设备互联、背屏
+
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/statusbar-dark.webp">
-  <img src="docs/images/statusbar-light.webp" alt="状态栏效果示意：常驻超级岛、iOS 27 风格的双排信号与电量数字镂空的电池胶囊；下方为三种双排信号风格、三种电池样式和超级岛常驻尺寸" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/more-dark.webp">
+  <img src="docs/images/more-light.webp" alt="另外三个页面：「我的设备」页的模板，单手小屏的位置和缩放比例，以及界面风格与光效" width="100%">
 </picture>
 
-<p align="center"><sub>示意图，按 HyperGO 渲染代码中的实际尺寸与样式绘制，并非实机截图</sub></p>
+<details>
+<summary><b>全部功能页</b></summary>
+
+<br>
 
 | 分类 | 包含 |
 | :-- | :-- |
@@ -67,147 +72,75 @@
 | **隐私与安全** | 反诈与数据上传、权限与手机管家、锁屏、截屏与剪贴板 |
 | **系统** | 显示与声音、后台与性能、无线调试、通话与短信、双卡与 NFC、输入法、文件与备份、分享与搜索、系统设置、「我的设备」页 |
 
-首页用图形显示模块状态，一眼就能看出是已激活、有功能被停用、已暂停还是未激活。常用的页面和设置可以固定到首页，开关在首页就能直接拨动；最近打开过的页面也会列在首页，刚开始使用时还会推荐几个常用页面。
+</details>
 
-### 界面风格
+HyperGO 自己的界面有玻璃、原版和 Material 3 三种风格。光效可以换，也可以在光效工坊里自己做。支持简体中文、English、日本語、한국어、Deutsch、Français 和 العربية。
 
-在「设置 > 界面风格」中切换，改动立即生效：
+## 安装
 
-| 风格 | 说明 |
-| :-- | :-- |
-| **玻璃**（默认） | Miuix 的玻璃组件，光效铺满整页 |
-| **原版** | Miuix 的原版组件，光效默认显示在状态卡片里，也可以铺满整页 |
-| **Material 3** | 颜色跟随系统壁纸，不使用光效 |
+需要 **HyperOS 4**、**arm64-v8a**，以及支持 libxposed API 101 或更高版本的 **LSPosed**。
 
-玻璃和原版都可以在「折光」和「流光」两种光效之间选择，也可以在光效工坊里调整颜色、形状和速度，做出自己的光效并用代码分享。自定义的颜色只用于「已激活」，其他状态保留各自的提示色。系统关闭动画或开启省电模式时，光效保持静止。
-
-12 月 24 日到 26 日，首页的箭头会变成圣诞树，页面下起雪，还有一只叫卡皮的水豚在卡片上滑雪、扫雪、堆雪人。可以点它，也可以拎起来扔。不想要的话，在「界面风格」里关掉「圣诞效果」。
-
-### 检查更新
-
-HyperGO 每天最多向 GitHub 查询一次新版本，有更新时显示在首页，可以忽略某个版本，也可以在设置中关闭检查。
-
-点「更新」会从 GitHub Release 下载安装包，核对 SHA-256、包名、版本和签名后交给系统安装器，由你确认安装。下载中断后可以接着下载。除此之外，HyperGO 应用自身不访问网络。
-
-## 工作原理
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/architecture-dark.webp">
-  <img src="docs/images/architecture-light.webp" alt="工作原理：HyperGO 应用通过 libxposed service 写入远程配置；LSPosed 在每个作用域进程加载 HyperGoModuleEntry，由 HookRouter 分发给 76 条 HookStrategy，配合 DexKit 定位与 SafeModeFuse 熔断，作用于 system_server、系统界面和系统应用；Rust 与 Flutter 构建的系统桌面没有 DEX，由 libhypergo_native.so 原生 Hook，配置经 system_server 传入" width="100%">
-</picture>
-
-## 运行要求
-
-| 项目 | 要求 |
-| :-- | :-- |
-| 系统 | HyperOS 4（其他版本可能部分功能无效或出现异常） |
-| Android | 15 及以上（minSdk 35） |
-| 架构 | 仅 arm64-v8a |
-| 框架 | 支持现代 libxposed API（API 101 及以上）的 LSPosed |
-| 界面语言 | 简体中文、English、日本語、한국어、Deutsch、Français、العربية（默认跟随系统，可在 HyperGO 的设置中切换） |
-
-## 安装与使用
-
-1. 从 [Releases](https://github.com/EggFine/HyperGO/releases) 下载 APK 并安装，在 LSPosed 管理器中启用 HyperGO。
-2. 勾选需要的作用域（系统框架、系统界面等），也可以在模块内发起作用域申请。
-3. 在模块中开启功能后，重启对应的系统组件或重启手机。
+1. 从 [Releases](https://github.com/EggFine/HyperGO/releases) 下载 APK 并安装，在 LSPosed 管理器里启用 HyperGO。
+2. 重启手机，打开 HyperGO。首页显示「已激活」就可以用了，缺少作用域时按提示添加。
+3. 打开想要的功能，再按底部的提示重开对应的应用或系统界面。
 
 > [!TIP]
-> 首次使用建议一次只开启少量功能，确认稳定后再逐步增加，出现问题时更容易定位。
+> 刚开始一次只开几项，确认稳定后再加。出问题时更容易知道是哪一项。
 
-Release 页面的每个版本都附有 APK 的 SHA-256 和签名证书指纹，可用于校验下载的文件。名称带 Canary 的版本是预览版，更新较快，稳定性不作保证。
+带 Canary 的是预览版，更新快，但不保证稳定。每个版本都附有 APK 的 SHA-256，可以用来核对下载的文件。
 
-想尝鲜最新代码，可以在 [Actions](https://github.com/EggFine/HyperGO/actions/workflows/build.yml) 里打开最近一次成功的构建，下载调试版 APK（需登录 GitHub，保留 7 天）。调试版与正式版签名不同，不能覆盖安装。
+从 1.4.0 起可以在应用内更新：HyperGO 每天最多查询一次新版本，由你决定要不要下载和安装，也可以在设置里关掉。除此之外，HyperGO 自己不联网。
+
+## 常见问题
+
+<details>
+<summary><b>打开功能后没有变化</b></summary>
+
+<br>
+
+先确认首页是「已激活」，对应的应用在作用域里，并且已经重开过。系统框架相关的功能要重启手机。
+
+不同机型和系统版本的内部实现不一样，个别功能可能不生效。欢迎[反馈](https://github.com/EggFine/HyperGO/issues/new/choose)，请写明机型和完整的系统版本号。
+
+</details>
+
+<details>
+<summary><b>系统界面或某个应用反复崩溃</b></summary>
+
+<br>
+
+某项功能连续出错三次后，HyperGO 会自动停用它，恢复系统原来的行为。次数可以在设置里改，首页会显示停用了几项。
+
+如果还是不正常，在 HyperGO 里关掉刚打开的功能，或者在 LSPosed 管理器里停用 HyperGO，然后重启。
+
+</details>
+
+<details>
+<summary><b>换手机或重装后怎么恢复设置</b></summary>
+
+<br>
+
+在「设置 > 备份与重置」导出备份文件，到新手机上导入。
+
+</details>
 
 ## 从源码构建
 
-| 依赖 | 版本 |
-| :-- | :-- |
-| JDK | 17 或更高 |
-| Android SDK Platform | 37 |
-| NDK | 28.2.13676358 |
-| CMake | 3.22.1 |
-
-在项目根目录执行：
+需要 JDK 17、Android SDK Platform 37、NDK 28.2.13676358 和 CMake 3.22.1：
 
 ```shell
-./gradlew assembleDebug      # 调试版
-./gradlew assembleRelease    # 发布版
+./gradlew assembleDebug
 ```
 
-<details>
-<summary><b>发布版签名（可选）</b></summary>
-
-<br>
-
-没有签名配置时，`assembleRelease` 会输出未签名的 APK。需要签名时，新建 `keystore/keystore.properties`（`keystore/` 已被 `.gitignore` 排除，不会提交）：
-
-```properties
-storeFile=keystore/your-release.jks
-storePassword=你的密钥库密码
-keyAlias=你的密钥别名
-keyPassword=你的密钥密码
-```
-
-</details>
-
-## 翻译
-
-默认语言为英语，文本位于 `app/src/main/res/values/`，其他语言在对应的 `values-*/` 目录。每种语言各有两个文件：
-
-- `strings.xml`：界面文本，以及模块写入系统和其他应用的文本。
-- `strings_search.xml`：首页搜索用的关键词，以空格分隔，不会显示出来。
-
-繁体中文目前在构建时直接复制简体中文。新增语言时，还需要更新 `res/xml/locales_config.xml`、`app/build.gradle.kts` 中的 `localeFilters` 和 `AppLanguage`。
-
-## 持续集成与发版
-
-| 工作流 | 触发方式 | 作用 |
-| :-- | :-- | :-- |
-| [Build](.github/workflows/build.yml) | 推送到 `main`、Pull Request、手动 | 编译调试版和发布版，上传调试版 APK |
-| [Release](.github/workflows/release.yml) | 仅手动 | 用正式签名构建发布版，创建 GitHub Release，再同步到 LSPosed 模块仓库 |
-| [Sync to LSPosed modules repo](.github/workflows/sync-modules-repo.yml) | Release 完成后自动调用，也可手动 | 把已发布版本的同一个 APK 发到 [Xposed-Modules-Repo/com.eggfine.hypergo](https://github.com/Xposed-Modules-Repo/com.eggfine.hypergo) |
-
-发版步骤：
-
-1. 修改 [`app/build.gradle.kts`](app/build.gradle.kts) 中的 `versionName` 并把 `versionCode` 加 1，提交并推送。
-2. 在 Actions 页面运行 Release，或执行 `gh workflow run release.yml`。
-
-标签由 `versionName` 自动生成，例如 `Canary 1.0.0` 对应 `v1.0.0-canary`。名称中带 Canary、Alpha、Beta 或 RC 的版本会标记为预发布。标签已存在时工作流会直接停止，不会覆盖旧版本。
-
-发布成功后会自动把同一个 APK 同步到 LSPosed 模块仓库，标签按模块仓库的格式生成，例如 `2-Canary_1.0.0`，并以正式版发布。模块仓库里已有该版本时会跳过。同步失败时，可以在 Actions 页面单独运行 Sync to LSPosed modules repo，或执行 `gh workflow run sync-modules-repo.yml -f tag=v1.0.0-canary`。
-
-<details>
-<summary><b>Release 所需的仓库密钥</b></summary>
-
-<br>
-
-| 名称 | 内容 |
-| :-- | :-- |
-| `KEYSTORE_BASE64` | 签名密钥库文件的 Base64 编码 |
-| `KEYSTORE_PASSWORD` | 密钥库密码 |
-| `KEY_ALIAS` | 密钥别名 |
-| `KEY_PASSWORD` | 密钥密码 |
-| `MODULES_REPO_TOKEN` | 能在模块仓库创建 Release 的访问令牌（细粒度令牌授予该仓库的 Contents 读写权限） |
-
-</details>
-
-## 许可证
-
-HyperGO 以 [GNU General Public License v3.0 或更高版本](LICENSE)（GPL-3.0-or-later）发布。
+自己构建的版本和发布版签名不同，不能互相覆盖安装。
 
 ## 致谢
 
-| 项目 | 用途 | 许可证 |
-| :-- | :-- | :-- |
-| [libxposed/api](https://github.com/libxposed/api)、[libxposed/service](https://github.com/libxposed/service) | LSPosed 现代模块 API | Apache-2.0 |
-| [DexKit](https://github.com/LuckyPray/DexKit) | 混淆代码定位 | Apache-2.0 |
-| [miuix](https://github.com/compose-miuix-ui/miuix) | HyperOS 风格 Compose 组件 | Apache-2.0 |
-| [AndroidX / Jetpack Compose](https://github.com/androidx/androidx) | 界面与基础库 | Apache-2.0 |
+[libxposed](https://github.com/libxposed)、[DexKit](https://github.com/LuckyPray/DexKit)、[miuix](https://github.com/compose-miuix-ui/miuix) 和 [Jetpack Compose](https://github.com/androidx/androidx)，均以 Apache-2.0 许可证发布。
 
-## 免责声明
+## 许可证与免责声明
+
+HyperGO 以 [GPL-3.0-or-later](LICENSE) 发布，是第三方开源项目，与小米公司无关。HyperOS 是小米公司的商标。
 
 > [!WARNING]
-> - HyperGO 会修改系统组件的行为，可能导致系统界面崩溃、功能异常甚至无法开机。使用前请做好备份，并确认自己有能力救砖。
-> - 部分功能（例如核心破解、放宽安全限制、关闭云控反诈与遥测）会降低设备安全性，请自行评估后再开启。
-> - 按照 GPL-3.0 第 15、16 条，本软件不提供任何担保，作者不对使用本软件造成的任何损失负责。
+> HyperGO 会修改系统组件，可能导致系统界面崩溃、功能异常甚至无法开机。使用前请备份，并确认自己有办法恢复。核心破解、关闭反诈与数据上传等功能会降低安全性，请想清楚再开。本软件不提供任何担保，后果由使用者自己承担。

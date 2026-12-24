@@ -42,7 +42,7 @@ jobs:
           GH_TOKEN: ${{ secrets.MODULES_REPO_TOKEN }}
         run: |
           if [ -z "$GH_TOKEN" ]; then
-            echo "::error::Repository secret MODULES_REPO_TOKEN is not set, see README (持续集成与发版)"
+            echo "::error::Repository secret MODULES_REPO_TOKEN is not set"
             exit 1
           fi
           # Note: .permissions in this response are the account's role, not the token's own scope, so this

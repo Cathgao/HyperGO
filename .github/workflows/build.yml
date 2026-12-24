@@ -50,7 +50,7 @@ jobs:
         run: |
           for v in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
             if [ -z "${!v}" ]; then
-              echo "::error::Repository secret $v is not set, see README (发布新版本)"
+              echo "::error::Repository secret $v is not set"
               exit 1
             fi
           done

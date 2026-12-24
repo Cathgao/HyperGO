@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>HyperGO 图标与 README 插图</title>
+<style>body{margin:24px;background:#8d9299;color:#fff;font:14px system-ui,sans-serif}#show{display:flex;gap:28px;align-items:center}</style>
+<div id="show"></div>
+<script type="x-shader" id="frag">
+precision highp float;
+uniform float uGap;float part(vec2 p, float i);float thickness(float i);vec2 facing(vec2 p, float i);float tone(vec2 p, float i);float lean(vec2 p, float i);float sheen(vec2 p, float i);float halo(float i);
+uniform vec2 uRes;
+uniform float uTime;
+uniform vec2 uShift;
+uniform vec3 uAt;
+uniform vec2 uFade;
+uniform float uDark;
+uniform vec3 uSurface;
+uniform vec4 uQuiet;
+
+float seg(vec2 p, vec2 a, vec2 b) {
+    vec2 u = p - a;
+    vec2 v = b - a;
+    return length(u - v * clamp(dot(u, v) / dot(v, v), 0.0, 1.0));
+}
+
+float chevron(vec2 p) {
+    p.y = abs(p.y);
+    return seg(p, vec2(0.17, 0.0), vec2(0.0, 0.17));
+}
+
+// The open hexagon of the logo.
+float hexagon(vec2 p) {
+    float d = seg(p, vec2(0.081, -0.286), vec2(-0.030, -0.350));
+    d = min(d, seg(p, vec2(-0.030, -0.350), vec2(-0.333, -0.175)));
+    d = min(d, seg(p, vec2(-0.333, -0.175), vec2(-0.333, 0.175)));
+    d = min(d, seg(p, vec2(-0.333, 0.175), vec2(-0.030, 0.350)));
+    return min(d, seg(p, vec2(-0.030, 0.350), vec2(0.081, 0.286)));
+}
+
+float arrows(vec2 p) {
+    return min(chevron(p - vec2(-0.090, 0.0)), chevron(p - vec2(0.140, 0.0)));
+}
+
+// Where it is dark, text needs a calm background: the light stays in one part of the picture.
+float calm(vec2 p) {
+    return smoothstep(uQuiet.x, uQuiet.y, p.x) * (1.0 - smoothstep(uQuiet.z, uQuiet.w, p.y));
+}
+
+// Blends into the page below and adds a little noise, without which soft gradients show steps.
+vec4 finish(vec3 col, vec2 p, vec2 xy) {
+    float visible = 1.0 - smoothstep(uFade.x, uFade.y, p.y);
+    col = mix(uSurface, clamp(col, 0.0, 1.0), visible);
+    float a = fract(sin(dot(xy, vec2(41.37, 289.11))) * 7919.13);
+    float b = fract(sin(dot(xy.yx, vec2(73.91, 157.43))) * 6151.77);
+    return vec4(vec3(col + (a + b - 1.0) / 255.0), 1.0);
+}
+
+uniform float uTurn;
+uniform float uLayer;
+uniform float uLogo;
+uniform vec3 uT0;
+uniform vec3 uT1;
+uniform vec3 uT2;
+
+vec2 turned(vec2 q) {
+    float c = cos(uTurn);
+    float s = sin(uTurn);
+    return vec2(c * q.x - s * q.y, s * q.x + c * q.y);
+}
+
+vec3 tierOf(float i) { return i < 0.5 ? uT0 : (i < 1.5 ? uT1 : uT2); }
+
+float part(vec2 p, float i) {
+    vec2 q = turned((p - uAt.xy) / uAt.z);
+    if (i > 2.5) return (hexagon(q) - 0.042) * uAt.z;
+    vec3 t = tierOf(i);
+    q.y = abs(q.y);
+    return (seg(q, vec2(t.x, 0.0), vec2(t.x - t.y, t.y)) - t.z) * uAt.z;
+}
+
+float thickness(float i) { return (i > 2.5 ? 0.042 : tierOf(i).z) * uAt.z; }
+
+vec2 facing(vec2 p, float i) {
+    float y = turned((p - uAt.xy) / uAt.z).y;
+    vec2 f = normalize(vec2(0.707, 0.707 * y / (abs(y) + 0.012)));
+    float c = cos(uTurn);
+    float s = sin(uTurn);
+    return vec2(c * f.x + s * f.y, c * f.y - s * f.x);
+}
+
+float tone(vec2 p, float i) { return 0.45 + 1.1 * (p.y - uAt.y) / uAt.z; }
+float lean(vec2 p, float i) { return 0.0; }
+float sheen(vec2 p, float i) { return 0.0; }
+float halo(float i) { return i > 2.5 ? 0.25 : 1.0; }
+
+uniform vec3 uSkyA;
+uniform vec3 uSkyB;
+uniform vec4 uTip;
+uniform vec3 uBase;
+uniform vec3 uNear;
+uniform vec3 uFar;
+uniform vec3 uInk;
+
+const vec2 SUN = vec2(0.86, 0.51);
+
+float front(vec2 p, float r, float g) {
+    float y = p.y - uTip.y;
+    return p.x - uTip.x + uTip.z * g * (sqrt(y * y + r * r) - r) + uTip.w * y;
+}
+
+vec2 pane(float s, float soft) {
+    float f = fract(s);
+    float cut = 1.0 - smoothstep(1.0 - soft, 1.0, f);
+    float rim = smoothstep(max(0.0, 1.0 - soft * 2.2 - 0.02), 1.0 - soft * 0.98, f);
+    return vec2(f * f * cut, rim * cut);
+}
+
+vec3 scene(vec2 p) {
+    float sway = 0.030 * sin(p.y * 3.1 + uTime * 0.23) + 0.022 * sin(p.x * 2.3 - uTime * 0.31 + p.y * 1.7);
+    float far = clamp(length((p - uTip.xy) * vec2(0.75, 0.62)), 0.0, 1.0);
+    float soft = mix(0.05, 0.62, smoothstep(0.06, 0.62, far));
+    float s = (front(p, 0.10, 1.0) + sway) / uGap - uTime * 0.040;
+    vec2 a = pane(s, soft);
+    vec2 b = pane((front(p, 0.34, 0.76) + sway * 1.8) / (uGap * 1.8) - uTime * 0.026 - 0.35, min(1.0, soft + 0.30));
+    float beam = exp(-2.6 * far * far);
+    float lit = (a.x * 0.62 + b.x * 0.55) * (0.35 + 0.65 * beam);
+    float rim = a.y * beam;
+    vec3 tint = mix(uSkyA, uSkyB, clamp(0.5 + 0.9 * (p.y - uTip.y) - 0.35 * (p.x - uTip.x) + 0.25 * b.x, 0.0, 1.0));
+    if (uDark > 0.5) {
+        return uBase + (tint * lit * 0.70 + uInk * rim * 0.15) * mix(0.20, 1.0, calm(p));
+    }
+    float f = fract(s);
+    float shade = exp(-f * uGap / mix(0.05, 0.16, far)) * smoothstep(0.0, 0.02, f) * beam;
+    vec3 col = mix(uBase, tint, clamp(lit * 0.80, 0.0, 1.0));
+    col = mix(col, mix(tint, uSkyA * 0.62, 0.55), shade * 0.22);
+    return mix(col, vec3(1.0), rim * 0.80);
+}
+
+vec3 sheet(vec3 col, vec2 p, float i) {
+    bool dark = uDark > 0.5;
+    float d = part(p, i);
+    // As far as the glow or the shadow reaches.
+    if (d > (dark ? 0.24 : 0.12)) return col;
+    float e = 0.003;
+    vec2 n = normalize(vec2(part(p + vec2(e, 0.0), i) - d, part(p + vec2(0.0, e), i) - d) + 1e-6);
+    float px = 0.9 / uRes.x;
+    float side = dot(n, facing(p, i));
+    float inside = 1.0 - smoothstep(-px, px, d);
+    vec3 hue = mix(uNear, uFar, clamp(tone(p, i), 0.0, 1.0));
+    if (dark) {
+        col += hue * exp(-max(d, 0.0) / 0.045) * 0.30 * max(side, 0.0) * (1.0 - inside) * halo(i);
+    } else {
+        float shadow = 1.0 - smoothstep(-0.030, 0.075, part(p - SUN * 0.040, i));
+        col = mix(col, uNear * 0.62, shadow * 0.20 * (1.0 - inside));
+    }
+    if (inside <= 0.0) return col;
+    float w = thickness(i);
+    float m = clamp((d + w) / w, 0.0, 1.0);
+    float u = clamp(0.5 + 0.5 * side * m + lean(p, i), 0.0, 1.0);
+    float line = 1.0 - smoothstep(0.7 * px, 2.4 * px, abs(d + 1.4 * px));
+    vec3 bent = scene(p - n * m * m * 0.030);
+    vec3 g;
+    if (dark) {
+        g = mix(bent, col, 0.5) * 0.75 + hue * (0.15 + 1.05 * u * u * u);
+        g += uInk * line * (0.16 + 0.84 * smoothstep(-0.2, 0.9, side));
+    } else {
+        g = mix(mix(bent, col, 0.5), vec3(1.0), 0.30);
+        g = mix(g, hue, 0.16 + 0.80 * smoothstep(0.05, 1.0, u));
+        g = mix(g, vec3(1.0), line * (0.50 + 0.45 * abs(side)));
+    }
+    g = mix(g, vec3(1.0), sheen(p, i) * (dark ? 0.10 : 0.34));
+    return mix(col, g, inside);
+}
+
+vec4 shade(vec2 xy) {
+    vec2 p = xy / uRes.x;
+    p += uShift;
+    if (p.y > uFade.y) return vec4(vec3(uSurface), 1.0);
+    vec3 col = scene(p);
+    if (uLayer > 1.5) {
+        float d = min(part(p, 0.0), part(p, 1.0));
+        return vec4(vec3(1.0 - smoothstep(-0.0007, 0.0007, d)), 1.0);
+    }
+    if (uLayer > 0.5) return vec4(clamp(col, 0.0, 1.0), 1.0);
+    if (uLogo > 0.5) col = sheet(col, p, 3.0);
+    col = sheet(sheet(col, p, 0.0), p, 1.0);
+    if (uTurn > 0.01) col = sheet(col, p, 2.0);
+    return finish(col, p, xy);
+}
+
+void main(){gl_FragColor=shade(vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y));}
+</script>
+<script>
+// The refracted light of the app's home page, see ui/light/LightShaders.kt. Draws the launcher icon and the
+// backgrounds of the images in the README. export.mjs stores what window.draw returns.
+const gl = document.createElement('canvas').getContext('webgl', { preserveDrawingBuffer: true });
+const program = gl.createProgram();
+for (const [type, source] of [
+  [gl.VERTEX_SHADER, 'attribute vec2 a; void main() { gl_Position = vec4(a, 0., 1.); }'],
+  [gl.FRAGMENT_SHADER, document.getElementById('frag').textContent.trim()]
+]) {
+  const shader = gl.createShader(type);
+  gl.shaderSource(shader, source);
+  gl.compileShader(shader);
+  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(shader));
+  gl.attachShader(program, shader);
+}
+gl.linkProgram(program);
+gl.useProgram(program);
+gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+gl.enableVertexAttribArray(0);
+gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+const rgb = (code) => [1, 3, 5].map((i) => parseInt(code.slice(i, i + 2), 16) / 255);
+const canvas = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
+
+/** layer: 0 everything, 1 only the light, 2 where the arrows are. */
+function light(look, w, h, layer = 0) {
+  gl.canvas.width = w;
+  gl.canvas.height = h;
+  gl.viewport(0, 0, w, h);
+  const values = {
+    uRes: [look.unit ?? w, h], uTime: [look.time ?? 6], uShift: look.shift ?? [0, 0], uDark: [look.dark ? 1 : 0], uSurface: [0, 0, 0],
+    uAt: look.at, uFade: [8, 9], uQuiet: look.quiet ?? [-2, -1, 9, 10], uTip: look.tip, uGap: [look.gap],
+    uBase: rgb(look.base), uSkyA: rgb(look.sky[0]), uSkyB: rgb(look.sky[1]), uNear: rgb(look.glass[0]), uFar: rgb(look.glass[1]),
+    uInk: rgb(look.ink), uTurn: [0], uLogo: [0], uLayer: [layer],
+    uT0: [-0.055, 0.18, 0.071], uT1: [0.18, 0.18, 0.071], uT2: [0.18, 0.18, 0.071]
+  };
+  for (const name in values) {
+    const at = gl.getUniformLocation(program, name);
+    if (at) gl[`uniform${values[name].length}fv`](at, values[name]);
+  }
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  const out = canvas(w, h);
+  out.getContext('2d').drawImage(gl.canvas, 0, 0);
+  return out;
+}
+
+function scaled(source, w, h = w, from = [0, 0, source.width, source.height]) {
+  const out = canvas(w, h);
+  const c = out.getContext('2d');
+  c.imageSmoothingQuality = 'high';
+  c.drawImage(source, ...from, 0, 0, w, h);
+  return out;
+}
+
+const ICON = {
+  at: [0.527, 0.5, 0.82], tip: [0.86, 0.47, 0.92, 0], gap: 0.46,
+  base: '#d3ecf2', sky: ['#0f7fae', '#2bb396'], glass: ['#0a6594', '#12997f'], ink: '#ffffff'
+};
+const SIZE = 1728;
+
+/** The arrows with their shadow, cut out of the whole picture, so that a launcher can move them on their own. */
+function foreground() {
+  const [all, back, mask] = [0, 1, 2].map((layer) => light(ICON, SIZE, SIZE, layer).getContext('2d').getImageData(0, 0, SIZE, SIZE));
+  const shade = rgb(ICON.glass[0]).map((v) => v * 0.62 * 255);
+  for (let i = 0; i < all.data.length; i += 4) {
+    const inside = mask.data[i] / 255;
+    let along = 0;
+    let length = 0;
+    for (let k = 0; k < 3; k++) {
+      along += (back.data[i + k] - all.data[i + k]) * (back.data[i + k] - shade[k]);
+      length += (back.data[i + k] - shade[k]) ** 2;
+    }
+    const shadow = Math.min(1, Math.max(0, along / length));
+    const alpha = inside + (1 - inside) * shadow;
+    for (let k = 0; k < 3; k++) all.data[i + k] = inside > 0 ? all.data[i + k] : shade[k];
+    all.data[i + 3] = alpha * 255;
+  }
+  const out = canvas(SIZE, SIZE);
+  out.getContext('2d').putImageData(all, 0, 0);
+  return out;
+}
+
+/** The part of the icon a launcher shows, in a rounded square with [margin] around it. */
+function app(px, margin = 4 / 96, corner = 21 / 96) {
+  const out = canvas(px, px);
+  const c = out.getContext('2d');
+  c.imageSmoothingQuality = 'high';
+  c.beginPath();
+  c.roundRect(margin * px, margin * px, px * (1 - 2 * margin), px * (1 - 2 * margin), corner * px);
+  c.clip();
+  c.drawImage(light(ICON, SIZE, SIZE), SIZE / 6, SIZE / 6, SIZE * 2 / 3, SIZE * 2 / 3, margin * px, margin * px, px * (1 - 2 * margin), px * (1 - 2 * margin));
+  return out;
+}
+
+// ---- Images of the README, 1280 units wide and drawn at twice that ----
+
+const FONT = '"Noto Sans SC", "Microsoft YaHei", sans-serif';
+const THEMES = {
+  light: {
+    dark: false, ink: '#0d2430', soft: '#45606c', frame: 'rgb(13 36 48 / .10)', shadow: 'rgb(20 60 78 / .22)',
+    base: '#eaf4f7', sky: ['#1f86ae', '#3db39c'], glass: ['#0d76a6', '#1fae92'], glint: '#ffffff'
+  },
+  dark: {
+    dark: true, ink: '#f1fafc', soft: '#a9bfc7', frame: 'rgb(255 255 255 / .16)', shadow: 'rgb(0 0 0 / .5)',
+    base: '#04100f', sky: ['#0f86ba', '#1fae8c'], glass: ['#0f86ba', '#1fae8c'], glint: '#bff6ff'
+  }
+};
+
+function board(theme, height, look) {
+  const out = canvas(2560, height * 2);
+  const c = out.getContext('2d');
+  c.beginPath();
+  c.roundRect(0, 0, 2560, height * 2, 56);
+  c.clip();
+  const picture = light({ gap: 0.46, base: theme.base, sky: theme.sky, glass: theme.glass, ink: theme.glint, dark: theme.dark, ...look }, 2560, height * 2, look.layer ?? 0);
+  c.drawImage(picture, 0, 0);
+  c.scale(2, 2);
+  c.imageSmoothingQuality = 'high';
+  return [out, c];
+}
+
+function text(c, words, x, y, size, weight, color, align = 'left') {
+  c.font = `${weight} ${size}px ${FONT}`;
+  c.fillStyle = color;
+  c.textAlign = align;
+  c.fillText(words, x, y);
+}
+
+async function banner(theme) {
+  // Two arrows as large as on the home page, measured from the height of the banner.
+  const [out, c] = board(theme, 420, { unit: 1040, shift: [-1.42, 0], at: [0.62, 0.404, 0.94], tip: [0.72, 0.38, 0.92, 0], quiet: [-0.5, 0.35, 9, 10] });
+  c.drawImage(app(400), 84, 88, 112, 112);
+  text(c, 'HyperGO', 84, 288, 76, 800, theme.ink);
+  text(c, 'HyperOS 4 系统增强与定制', 88, 340, 27, 500, theme.soft);
+  return out;
+}
+
+async function phones(theme, name, shots) {
+  const height = 700;
+  const [out, c] = board(theme, height, { at: [4, 4, 0.9], tip: [0.94, 0.2, 0.92, 0], quiet: [0.1, 0.8, 9, 10], layer: 1 });
+  const width = 252;
+  const tall = width * 1616 / 720;
+  const space = (1280 - width * shots.length) / (shots.length + 1);
+  for (const [i, [file, label]] of shots.entries()) {
+    const picture = new Image();
+    picture.src = `screens/${file}-${name}.webp`;
+    await picture.decode();
+    const x = space + i * (width + space);
+    const y = 40;
+    c.save();
+    c.shadowColor = theme.shadow;
+    c.shadowBlur = 60;
+    c.shadowOffsetY = 28;
+    c.fillStyle = theme.dark ? '#000' : '#fff';
+    c.beginPath();
+    c.roundRect(x, y, width, tall, 30);
+    c.fill();
+    c.restore();
+    c.save();
+    c.beginPath();
+    c.roundRect(x, y, width, tall, 30);
+    c.clip();
+    c.drawImage(picture, x, y, width, tall);
+    c.restore();
+    c.strokeStyle = theme.frame;
+    c.lineWidth = 1.5;
+    c.beginPath();
+    c.roundRect(x, y, width, tall, 30);
+    c.stroke();
+    text(c, label, x + width / 2, y + tall + 42, 20, 600, theme.ink, 'center');
+  }
+  return out;
+}
+
+window.draw = {
+  'app/src/main/res/mipmap-xxxhdpi/ic_launcher_background.webp': () => scaled(light(ICON, SIZE, SIZE, 1), 432),
+  'app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.webp': () => scaled(foreground(), 432),
+  'app/src/main/res/drawable-nodpi/ic_hypergo_brand.webp': () => app(512)
+};
+for (const name in THEMES) {
+  window.draw[`docs/images/banner-${name}.webp`] = () => banner(THEMES[name]);
+  window.draw[`docs/images/app-${name}.webp`] = () =>
+    phones(THEMES[name], name, [['home', '首页'], ['features', '功能'], ['fused', '融合图标'], ['dual', '双排状态栏']]);
+  window.draw[`docs/images/more-${name}.webp`] = () =>
+    phones(THEMES[name], name, [['device', '「我的设备」页'], ['small', '单手小屏'], ['look', '界面风格与光效']]);
+}
+if (!location.search) for (const px of [320, 120, 60, 36]) document.getElementById('show').append(app(px));
+</script>
+</html>
