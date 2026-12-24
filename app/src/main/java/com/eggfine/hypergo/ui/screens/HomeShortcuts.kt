@@ -1,5 +1,6 @@
 package com.eggfine.hypergo.ui.screens
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -125,10 +126,10 @@ internal fun FeatureRow(
     }
 }
 
-/** The pages opened last, side by side so that the list below stays where it is. */
+/** A few pages side by side, such as those opened last. */
 @Composable
-internal fun RecentPages(pages: List<HyperGoSubPage>, onOpen: (HyperGoSubPage) -> Unit) {
-    HyperGoSectionTitle(stringResource(R.string.recent_pages))
+internal fun PageTiles(@StringRes titleRes: Int, pages: List<HyperGoSubPage>, onOpen: (HyperGoSubPage) -> Unit) {
+    HyperGoSectionTitle(stringResource(titleRes))
     when (LocalUiStyle.current) {
         UiStyle.MIUIX -> HyperGoCard {
             Row(

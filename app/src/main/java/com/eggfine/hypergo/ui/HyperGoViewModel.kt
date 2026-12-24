@@ -29,6 +29,9 @@ import com.eggfine.hypergo.data.RunningConfigStore
 import com.eggfine.hypergo.data.ThemeMode
 import com.eggfine.hypergo.data.UiStyle
 import com.eggfine.hypergo.data.UpdateChecker
+import com.eggfine.hypergo.data.UpdateDownload
+import com.eggfine.hypergo.data.UpdateDownloader
+import com.eggfine.hypergo.data.UpdateException
 import com.eggfine.hypergo.hook.core.FrameworkCoreConfig
 import com.eggfine.hypergo.hook.core.NetworkSpeedStyle
 import com.eggfine.hypergo.hook.core.PrefKeys
@@ -46,6 +49,8 @@ import com.eggfine.hypergo.ui.catalog.SettingEntry
 import com.eggfine.hypergo.ui.designsystem.HighlightedRow
 import com.eggfine.hypergo.utils.WifiStaticIpState
 import com.eggfine.hypergo.utils.WirelessAdbManager
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -171,6 +176,18 @@ data class ImportPrompt(val backup: BackupContent, val changedSettings: Int)
 /** The home page has room for this many recent pages. */
 internal const val RECENT_PAGES_ON_HOME = 4
 
+/** Pages that most people come for, the most popular first. More than fit, as opened ones are left out. */
+private val SUGGESTED_PAGES = listOf(
+    HyperGoSubPage.CLOCK,
+    HyperGoSubPage.GESTURE_BAR,
+    HyperGoSubPage.BATTERY,
+    HyperGoSubPage.ADS,
+    HyperGoSubPage.DUAL_ROW,
+    HyperGoSubPage.INSTALL,
+    HyperGoSubPage.FLOATING_WINDOWS,
+    HyperGoSubPage.NET_SPEED
+)
+
 data class HyperGoUiState(
     val appearance: Appearance = Appearance(),
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
@@ -211,7 +228,8 @@ data class HyperGoUiState(
     val recentPages: List<HyperGoSubPage> = emptyList(),
     val updateCheckEnabled: Boolean = true,
     /** A newer version, unless the user ignores it. */
-    val update: AppVersion? = null
+    val update: AppVersion? = null,
+    val updateDownload: UpdateDownload = UpdateDownload.None
 ) {
     val uiStyle: UiStyle get() = appearance.theme.uiStyle
 
@@ -245,6 +263,14 @@ data class HyperGoUiState(
     val recentOnHome: List<HyperGoSubPage>
         get() = (recentPages - hiddenPages - pinned.filterIsInstance<PinnedItem.Page>().map { it.page }.toSet())
             .take(RECENT_PAGES_ON_HOME)
+
+    /** What to look at first, until the user has pages of their own to come back to. */
+    val suggestedOnHome: List<HyperGoSubPage>
+        get() = if (recentPages.size >= RECENT_PAGES_ON_HOME) {
+            emptyList()
+        } else {
+            (SUGGESTED_PAGES - hiddenPages - recentPages.toSet() - pinned.map { it.page }.toSet()).take(RECENT_PAGES_ON_HOME)
+        }
 
     fun activeCount(category: HomeCategory): Int =
         (category.subPages.ifEmpty { listOf(category.page) } - hiddenPages).sumOf { activeCounts[it] ?: 0 }
@@ -283,6 +309,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     private var fusesRead = false
 
     init {
+        findDownloadedUpdate()
         checkForUpdate()
         viewModelScope.launch {
             delay(FRAMEWORK_CONNECT_GRACE_MS)
@@ -465,8 +492,62 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun ignoreUpdate() {
+        cancelUpdateDownload()
         prefs.ignoredUpdate = localState.value.update?.tag
         localState.value = localState.value.copy(update = null)
+        UpdateDownloader.clean(getApplication(), null)
+    }
+
+    private var downloadJob: Job? = null
+
+    /** Downloads the newer version and opens the installer with it. */
+    fun downloadUpdate() {
+        val update = localState.value.update ?: return
+        if (localState.value.updateDownload is UpdateDownload.Running) return
+        val previous = downloadJob
+        showDownload(UpdateDownload.Running(0, 0))
+        downloadJob = viewModelScope.launch {
+            // Two of them would write into the same file.
+            previous?.cancelAndJoin()
+            try {
+                UpdateDownloader.download(getApplication(), update) { done, total ->
+                    showDownload(UpdateDownload.Running(done, total))
+                }
+                showDownload(UpdateDownload.Ready)
+                installUpdate()
+            } catch (e: UpdateException) {
+                showDownload(UpdateDownload.Failed(e.reasonRes))
+            }
+        }
+    }
+
+    /** What is there already stays for the next attempt. */
+    fun cancelUpdateDownload() {
+        downloadJob?.cancel()
+        showDownload(UpdateDownload.None)
+    }
+
+    fun installUpdate() {
+        val update = localState.value.update ?: return
+        if (!UpdateDownloader.install(getApplication(), update)) {
+            showDownload(UpdateDownload.Failed(R.string.update_failed_installer))
+        }
+    }
+
+    private fun showDownload(download: UpdateDownload) {
+        localState.value = localState.value.copy(updateDownload = download)
+    }
+
+    /** Offers what was downloaded before the app was closed, and removes files of other versions. */
+    private fun findDownloadedUpdate() {
+        val update = localState.value.update
+        viewModelScope.launch(Dispatchers.IO) {
+            UpdateDownloader.clean(getApplication(), update)
+            if (update == null || !UpdateDownloader.isReady(getApplication(), update)) return@launch
+            withContext(Dispatchers.Main) {
+                if (localState.value.updateDownload == UpdateDownload.None) showDownload(UpdateDownload.Ready)
+            }
+        }
     }
 
     /** What the last check found, if it is newer than this version and not ignored. */
@@ -484,7 +565,12 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                 onReached = { prefs.lastUpdateCheck = System.currentTimeMillis() }
             ) ?: return@launch
             prefs.knownUpdate = newest.tag
+            val before = localState.value.update
             localState.value = localState.value.copy(update = knownUpdate())
+            if (localState.value.update != before) {
+                cancelUpdateDownload()
+                findDownloadedUpdate()
+            }
         }
     }
 

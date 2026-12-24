@@ -259,7 +259,7 @@ private fun PreviewedHome(state: HyperGoUiState) {
             modifier = contentModifier,
             scrollState = rememberScrollState(),
             statusActions = nothing,
-            onIgnoreUpdate = {},
+            updateActions = remember { UpdateActions({}, {}, {}, {}) },
             onRebootPhone = {},
             onOpenFeatures = {},
             onOpenSubPage = {},

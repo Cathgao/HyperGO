@@ -4,6 +4,9 @@
     <!-- Only for the update check, which can be turned off in the settings -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Opens the package installer with an update that was downloaded in the app -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
     <!-- HyperOS asks the user before an app may list installed apps; only the app picker needs it -->
     <uses-permission android:name="com.android.permission.GET_INSTALLED_APPS" />
 
@@ -61,6 +64,16 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.updates"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/update_files" />
+        </provider>
 
     </application>
 

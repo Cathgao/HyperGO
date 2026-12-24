@@ -117,6 +117,7 @@ import com.eggfine.hypergo.ui.screens.PinSheet
 import com.eggfine.hypergo.ui.screens.SearchResults
 import com.eggfine.hypergo.ui.screens.SettingsScreen
 import com.eggfine.hypergo.ui.screens.StatusActions
+import com.eggfine.hypergo.ui.screens.UpdateActions
 import com.eggfine.hypergo.ui.screens.engineering.DiagnosticsAndLogsPage
 import com.eggfine.hypergo.ui.screens.engineering.ScopeAndHotReloadPage
 import com.eggfine.hypergo.ui.screens.missingScopes
@@ -832,7 +833,12 @@ private fun MainPages(
                     onCheckAgain = viewModel::refreshFramework,
                     onAddScopes = { viewModel.requestMissingScopes(missingScopes(state.framework.scopes)) }
                 ),
-                onIgnoreUpdate = viewModel::ignoreUpdate,
+                updateActions = UpdateActions(
+                    onIgnore = viewModel::ignoreUpdate,
+                    onDownload = viewModel::downloadUpdate,
+                    onCancel = viewModel::cancelUpdateDownload,
+                    onInstall = viewModel::installUpdate
+                ),
                 onRebootPhone = { onRestart(RestartTarget.REBOOT) },
                 onOpenFeatures = { viewModel.selectTab(HyperGoTab.FEATURES) },
                 onOpenSubPage = viewModel::openSubPage,

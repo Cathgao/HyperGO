@@ -33,7 +33,7 @@ internal fun SearchResults(
     val focusManager = LocalFocusManager.current
     if (query.isBlank()) {
         if (state.recentOnHome.isNotEmpty()) {
-            RecentPages(pages = state.recentOnHome) { page ->
+            PageTiles(R.string.recent_pages, state.recentOnHome) { page ->
                 focusManager.clearFocus()
                 onOpenPage(page)
             }
