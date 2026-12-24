@@ -40,6 +40,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
@@ -54,6 +55,7 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextRange
@@ -65,6 +67,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.eggfine.hypergo.HyperGoApp
 import com.eggfine.hypergo.R
+import com.eggfine.hypergo.data.CustomLight
+import com.eggfine.hypergo.data.LightEffect
+import com.eggfine.hypergo.hook.core.DeviceScene
 import com.eggfine.hypergo.hook.core.MyDeviceConfig
 import com.eggfine.hypergo.hook.core.MyDeviceRow
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
@@ -97,6 +102,8 @@ private const val SETTINGS = "com.android.settings"
 @Composable
 fun MyDevicePage(
     config: SystemModulesConfig,
+    /** The lights of the light workshop. */
+    lights: List<CustomLight>,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
     onUpdate: UpdateSystem,
@@ -141,6 +148,17 @@ fun MyDevicePage(
         if (!style.enabled) return@HyperGoPageList
 
         item {
+            HyperGoSectionTitle(stringResource(R.string.device_looks))
+            HyperGoCard { DeviceLooks(style) { look -> update { withLook(look) } } }
+            Spacer(Modifier.height(6.dp))
+        }
+
+        item {
+            SavedLooks(style, ::update)
+            Spacer(Modifier.height(6.dp))
+        }
+
+        item {
             HyperGoSectionTitle(stringResource(R.string.my_device_title))
             HyperGoCard {
                 HyperGoDropdownItem(
@@ -166,13 +184,13 @@ fun MyDevicePage(
                         onValueChangeFinished = { v -> update { copy(titleWeight = tens(v)) } }
                     )
                     HyperGoDivider()
-                    HyperGoSwitchItem(
-                        title = stringResource(R.string.my_device_title_gradient),
-                        summary = stringResource(R.string.my_device_title_gradient_summary),
-                        checked = style.titleGradient,
-                        onCheckedChange = { v -> update { copy(titleGradient = v) } }
+                    HyperGoDropdownItem(
+                        title = stringResource(R.string.device_title_effect),
+                        options = TITLE_EFFECTS.map { stringResource(it) },
+                        selectedIndex = style.titleEffect,
+                        onSelectedIndexChange = { v -> update { copy(titleEffect = v) } }
                     )
-                    if (style.titleGradient) {
+                    if (style.titleEffect == MyDeviceConfig.EFFECT_GRADIENT || style.titleEffect == MyDeviceConfig.EFFECT_SHEEN) {
                         HyperGoDivider()
                         ColorRow(R.string.my_device_color_start, style.titleColorStart, MyDeviceConfig().titleColorStart) { v ->
                             update { copy(titleColorStart = v) }
@@ -182,6 +200,12 @@ fun MyDevicePage(
                             update { copy(titleColorEnd = v) }
                         }
                     }
+                    HyperGoDivider()
+                    HyperGoSwitchItem(
+                        title = stringResource(R.string.device_title_two_lines),
+                        checked = style.titleTwoLines,
+                        onCheckedChange = { v -> update { copy(titleTwoLines = v) } }
+                    )
                 }
                 if (style.titleMode == MyDeviceConfig.TITLE_IMAGE) {
                     HyperGoDivider()
@@ -205,6 +229,13 @@ fun MyDevicePage(
                         onValueChangeFinished = { v -> update { copy(titleScale = v.roundToInt() / 100f) } }
                     )
                 }
+                HyperGoDivider()
+                HyperGoDropdownItem(
+                    title = stringResource(R.string.device_title_layout),
+                    options = TITLE_LAYOUTS.map { stringResource(it) },
+                    selectedIndex = style.titleLayout,
+                    onSelectedIndexChange = { v -> update { copy(titleLayout = v) } }
+                )
                 HyperGoDivider()
                 HyperGoSwitchItem(
                     title = stringResource(R.string.my_device_version_hide),
@@ -236,20 +267,46 @@ fun MyDevicePage(
                     title = stringResource(R.string.my_device_background_kind),
                     options = listOf(
                         stringResource(R.string.system_default), stringResource(R.string.my_device_moving_colors),
-                        stringResource(R.string.my_device_picture)
+                        stringResource(R.string.my_device_picture), stringResource(R.string.device_scene)
                     ),
                     selectedIndex = style.backgroundMode,
                     onSelectedIndexChange = { v -> update { copy(backgroundMode = v) } }
                 )
                 when (style.backgroundMode) {
-                    MyDeviceConfig.BACKGROUND_COLORS -> {
+                    MyDeviceConfig.BACKGROUND_COLORS, MyDeviceConfig.BACKGROUND_SCENE -> {
+                        val isScene = style.backgroundMode == MyDeviceConfig.BACKGROUND_SCENE
+                        if (isScene) {
+                            HyperGoDivider()
+                            HyperGoDropdownItem(
+                                title = stringResource(R.string.device_scene_kind),
+                                options = DeviceScene.entries.map { stringResource(it.labelRes) },
+                                selectedIndex = style.scene.ordinal,
+                                onSelectedIndexChange = { v -> update { copy(scene = DeviceScene.entries[v]) } }
+                            )
+                            if (lights.isNotEmpty()) {
+                                HyperGoDivider()
+                                WorkshopLights(style, lights) { light ->
+                                    update {
+                                        copy(
+                                            scene = if (light.base == LightEffect.FLOW) DeviceScene.FLOW else DeviceScene.REFRACTION,
+                                            backgroundColors = light.colors, sceneShape = light.shape, backgroundSpeed = light.shape.speed
+                                        )
+                                    }
+                                }
+                            }
+                        }
                         HyperGoDivider()
                         LightPalettes(style.backgroundColors, count = 4) { v -> update { copy(backgroundColors = v) } }
                         val labels = listOf(R.string.zone_top_right, R.string.zone_bottom_right, R.string.zone_bottom_left, R.string.zone_top_left)
                         // The lights of the system start at the top right; people read from the top left.
-                        for (light in listOf(3, 0, 2, 1)) {
+                        val shown = when {
+                            !isScene -> listOf(3, 0, 2, 1)
+                            style.scene == DeviceScene.REFRACTION -> listOf(0, 1)
+                            else -> listOf(0, 1, 2, 3)
+                        }
+                        for (light in shown) {
                             HyperGoDivider()
-                            ColorRow(labels[light], style.backgroundColors[light], MyDeviceConfig.DEFAULT_COLORS[light]) { v ->
+                            ColorRow(if (isScene) SCENE_COLORS[light] else labels[light], style.backgroundColors[light], MyDeviceConfig.DEFAULT_COLORS[light]) { v ->
                                 update { copy(backgroundColors = backgroundColors.toMutableList().also { it[light] = v }) }
                             }
                         }
@@ -294,16 +351,32 @@ fun MyDevicePage(
         item {
             HyperGoSectionTitle(stringResource(R.string.my_device_cards))
             HyperGoCard {
-                HyperGoSliderItem(
-                    title = stringResource(R.string.my_device_card_opacity),
-                    value = style.cardOpacity.toFloat(),
-                    valueRange = 0f..100f,
-                    defaultValue = 100f,
-                    unitSuffix = "%",
-                    isInteger = true,
-                    valueLabel = { "${it.roundToInt()}%" },
-                    onValueChangeFinished = { v -> update { copy(cardOpacity = v.roundToInt()) } }
+                HyperGoDropdownItem(
+                    title = stringResource(R.string.device_card_style),
+                    options = CARD_STYLES.map { stringResource(it) },
+                    selectedIndex = style.cardStyle,
+                    onSelectedIndexChange = { v -> update { copy(cardStyle = v) } }
                 )
+                HyperGoDivider()
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.device_tiles),
+                    summary = stringResource(R.string.device_tiles_summary),
+                    checked = style.tiles,
+                    onCheckedChange = { v -> update { copy(tiles = v) } }
+                )
+                if (style.cardStyle == MyDeviceConfig.CARD_SOLID) {
+                    HyperGoDivider()
+                    HyperGoSliderItem(
+                        title = stringResource(R.string.my_device_card_opacity),
+                        value = style.cardOpacity.toFloat(),
+                        valueRange = 0f..100f,
+                        defaultValue = 100f,
+                        unitSuffix = "%",
+                        isInteger = true,
+                        valueLabel = { "${it.roundToInt()}%" },
+                        onValueChangeFinished = { v -> update { copy(cardOpacity = v.roundToInt()) } }
+                    )
+                }
                 HyperGoDivider()
                 val usual = stringResource(R.string.system_default)
                 HyperGoSliderItem(
@@ -355,7 +428,7 @@ fun MyDevicePage(
             HyperGoCard {
                 style.rows.forEachIndexed { index, row ->
                     if (index > 0) HyperGoDivider()
-                    HyperGoActionItem(title = row.title, trailingText = row.value, onClick = { edited = index to row })
+                    HyperGoActionItem(title = row.title, trailingText = rememberTokens(row.value), onClick = { edited = index to row })
                 }
                 if (style.rows.size < MyDeviceConfig.MAX_ROWS) {
                     if (style.rows.isNotEmpty()) HyperGoDivider()
@@ -431,6 +504,10 @@ private fun RowDialog(
             HyperGoDialogTextField(title, { title = it }, placeholder = stringResource(R.string.my_device_row_title))
             Spacer(Modifier.height(10.dp))
             HyperGoDialogTextField(value, { value = it }, placeholder = stringResource(R.string.my_device_row_value))
+            LiveValues { token ->
+                val text = value.text.replaceRange(value.selection.min, value.selection.max, token)
+                value = TextFieldValue(text, TextRange(value.selection.min + token.length))
+            }
             Spacer(Modifier.height(16.dp))
         },
         actions = {
@@ -505,53 +582,67 @@ private fun MyDevicePreview(style: MyDeviceConfig) {
                 if (style.backgroundMode == MyDeviceConfig.BACKGROUND_IMAGE && picture != null) {
                     Image(picture, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = style.backgroundDim / 100f)))
+                } else if (style.backgroundMode == MyDeviceConfig.BACKGROUND_SCENE) {
+                    SceneCanvas(style, isDark, moves = true, Modifier.fillMaxSize())
                 } else {
                     MovingLights(style.takeIf { it.backgroundMode == MyDeviceConfig.BACKGROUND_COLORS }, isDark, Modifier.fillMaxSize())
                 }
 
+                val isAtStart = style.titleLayout == MyDeviceConfig.LAYOUT_START || style.titleLayout == MyDeviceConfig.LAYOUT_LOW
+                val isLow = style.titleLayout == MyDeviceConfig.LAYOUT_LOW
+                val text = if (style.titleMode == MyDeviceConfig.TITLE_TEXT && style.titleText.isNotBlank()) rememberTitle(style, isDark) else null
+                // The version keeps its distance from a title that is higher than the logo.
+                val extra = if (text == null || isLow) 0.dp else with(LocalDensity.current) { ((text.height - text.margin * 2f).toDp() - 46.dp) / 2 }.coerceAtLeast(0.dp)
+                val across = if (isAtStart) Alignment.Start else Alignment.CenterHorizontally
+                val side = if (isAtStart) 26.dp else 0.dp
                 // The logo of the system is 40 dp high, 208 dp below the top edge.
-                Box(Modifier.fillMaxWidth().offset(y = 178.dp).height(100.dp), contentAlignment = Alignment.Center) {
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .offset(y = if (isLow) 126.dp else 148.dp)
+                        .padding(horizontal = side)
+                        .height(if (isLow) 180.dp else 160.dp),
+                    contentAlignment = BiasAlignment(if (isAtStart) -1f else 0f, if (isLow) 1f else 0f)
+                ) {
                     when (style.titleMode) {
                         MyDeviceConfig.TITLE_HIDDEN -> Unit
                         MyDeviceConfig.TITLE_IMAGE -> title?.let {
                             Image(it, null, Modifier.height(64.dp * style.titleScale).widthIn(max = PAGE_WIDTH - 48.dp), contentScale = ContentScale.Fit)
                         } ?: SystemLogo(logo, ink)
 
-                        MyDeviceConfig.TITLE_TEXT -> if (style.titleText.isBlank()) SystemLogo(logo, ink) else {
-                            val size = 38.sp * style.titleScale
-                            val weight = FontWeight(style.titleWeight)
-                            BasicText(
-                                text = style.titleText,
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Clip,
-                                style = if (style.titleGradient) {
-                                    TextStyle(
-                                        brush = Brush.horizontalGradient(listOf(opaque(style.titleColorStart), opaque(style.titleColorEnd))),
-                                        fontSize = size, fontWeight = weight
-                                    )
-                                } else {
-                                    TextStyle(color = ink.copy(alpha = 0.75f), fontSize = size, fontWeight = weight)
-                                }
-                            )
-                        }
-
+                        MyDeviceConfig.TITLE_TEXT -> if (text == null) SystemLogo(logo, ink) else TitleCanvas(text)
                         else -> SystemLogo(logo, ink)
                     }
                 }
-                if (!style.hideVersion) {
-                    BasicText(
-                        text = style.versionText.ifEmpty { Build.VERSION.INCREMENTAL.removePrefix("OS").split('.').take(4).joinToString(".") },
-                        style = TextStyle(color = ink.copy(alpha = 0.6f), fontSize = 14.sp),
-                        modifier = Modifier.align(Alignment.TopCenter).offset(y = 272.dp)
-                    )
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .offset(y = if (isLow) 326.dp else 272.dp + extra)
+                        .padding(horizontal = side),
+                    horizontalAlignment = across
+                ) {
+                    if (!style.hideVersion) {
+                        val isBadge = style.titleLayout == MyDeviceConfig.LAYOUT_BADGE
+                        BasicText(
+                            text = rememberTokens(style.versionText)
+                                .ifEmpty { Build.VERSION.INCREMENTAL.removePrefix("OS").split('.').take(4).joinToString(".") },
+                            style = TextStyle(color = ink.copy(alpha = if (isBadge) 1f else 0.6f), fontSize = 14.sp),
+                            modifier = if (isBadge) {
+                                Modifier
+                                    .background(Color.White.copy(alpha = if (isDark) 0.3f else 0.6f), RoundedCornerShape(50))
+                                    .padding(horizontal = 14.dp, vertical = 4.dp)
+                            } else {
+                                Modifier
+                            }
+                        )
+                    }
                 }
                 if (!style.hideUpdateButton) {
                     Box(
                         Modifier
-                            .align(Alignment.TopCenter)
-                            .offset(y = 398.dp)
-                            .size(256.dp, 50.dp)
+                            .align(if (isAtStart) Alignment.TopStart else Alignment.TopCenter)
+                            .offset(x = if (isLow) 12.dp else side, y = if (isLow) 434.dp else 398.dp)
+                            .size(if (isLow) PAGE_WIDTH - 24.dp else if (isAtStart) 178.dp else 256.dp, 50.dp)
                             .background((if (isDark) Color.White.copy(alpha = 0.14f) else Color.White.copy(alpha = 0.6f)), RoundedCornerShape(18.dp)),
                         contentAlignment = Alignment.Center
                     ) {
@@ -575,15 +666,36 @@ private fun PreviewRows(style: MyDeviceConfig, isDark: Boolean, ink: Color, modi
         stringResource(R.string.my_device_name) to style.deviceName.ifEmpty { name },
         stringResource(R.string.my_device_storage) to style.storage.ifEmpty { "128GB/512GB" },
         stringResource(R.string.my_device_os_version) to style.osVersion.ifEmpty { Build.VERSION.INCREMENTAL.removePrefix("OS") }
-    ) + style.rows.map { it.title to it.value }
+    ).map { (title, value) -> title to rememberTokens(value) } + style.rows.map { it.title to rememberTokens(it.value) }
     val corner = if (style.cardCorner == MyDeviceConfig.CORNER_SYSTEM) 20 else style.cardCorner
-    val color = if (isDark) Color.White.copy(alpha = 0.14f * style.cardOpacity / 100f) else Color.White.copy(alpha = style.cardOpacity / 100f)
-    Column(
-        modifier
-            .padding(horizontal = 12.dp)
-            .fillMaxWidth()
-            .background(color, RoundedCornerShape(corner.dp))
-    ) {
+    val shape = RoundedCornerShape(corner.dp)
+    val card = when (style.cardStyle) {
+        MyDeviceConfig.CARD_GLASS -> Modifier
+            .background(if (isDark) Color(0x52484A52) else Color(0x70FFFFFF), shape)
+            .border(1.dp, Color.White.copy(alpha = if (isDark) 0.2f else 0.55f), shape)
+        MyDeviceConfig.CARD_OUTLINE -> Modifier.border(1.4.dp, ink.copy(alpha = 0.34f), shape)
+        MyDeviceConfig.CARD_NONE -> Modifier
+        else -> Modifier.background(Color.White.copy(alpha = (if (isDark) 0.14f else 1f) * style.cardOpacity / 100f), shape)
+    }
+    val place = modifier.padding(horizontal = 12.dp).fillMaxWidth()
+    if (style.tiles) {
+        Column(place, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            for (pair in rows.chunked(2)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    for ((title, value) in pair) {
+                        Column(card.weight(1f).padding(horizontal = 16.dp, vertical = 13.dp)) {
+                            BasicText(value, style = TextStyle(color = ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Spacer(Modifier.height(5.dp))
+                            BasicText(title, style = TextStyle(color = ink.copy(alpha = 0.6f), fontSize = 13.sp), maxLines = 1)
+                        }
+                    }
+                    if (pair.size == 1) Spacer(Modifier.weight(1f))
+                }
+            }
+        }
+        return
+    }
+    Column(place.then(card)) {
         for ((title, value) in rows) {
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 15.dp),

@@ -1286,6 +1286,7 @@ private fun SubPageBody(
 
         HyperGoSubPage.MY_DEVICE -> MyDevicePage(
             config = state.system,
+            lights = state.lights,
             contentPadding = innerPadding,
             modifier = contentModifier,
             onUpdate = viewModel::updateSystem,

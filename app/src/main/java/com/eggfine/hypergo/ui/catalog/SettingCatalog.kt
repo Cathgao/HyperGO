@@ -953,17 +953,31 @@ private fun MutableList<SettingEntry>.systemEntries() {
             text(R.string.my_device_title_text, { titleText }, { copy(titleText = it) })
             entry(R.string.my_device_size, { titleScale }, { copy(titleScale = it) }) { percent(it) }
             entry(R.string.segment_weight, { titleWeight }, { copy(titleWeight = it) }) { "$it" }
-            switch(R.string.my_device_title_gradient, { titleGradient }, { copy(titleGradient = it) })
+            choice(
+                R.string.device_title_effect, { titleEffect }, { copy(titleEffect = it) },
+                R.string.device_effect_blend, R.string.device_effect_gradient, R.string.device_effect_sheen,
+                R.string.device_effect_outline, R.string.device_effect_glass, R.string.device_effect_rise
+            )
+            choice(
+                R.string.device_title_layout, { titleLayout }, { copy(titleLayout = it) },
+                R.string.device_layout_center, R.string.device_layout_start, R.string.device_layout_low, R.string.device_layout_badge
+            )
+            switch(R.string.device_title_two_lines, { titleTwoLines }, { copy(titleTwoLines = it) })
             text(R.string.my_device_version_text, { versionText }, { copy(versionText = it) })
             switch(R.string.my_device_version_hide, { hideVersion }, { copy(hideVersion = it) })
             text(R.string.my_device_update_text, { updateButtonText }, { copy(updateButtonText = it) })
             switch(R.string.my_device_update_hide, { hideUpdateButton }, { copy(hideUpdateButton = it) })
             choice(
                 R.string.my_device_background_kind, { backgroundMode }, { copy(backgroundMode = it) },
-                R.string.system_default, R.string.my_device_moving_colors, R.string.my_device_picture
+                R.string.system_default, R.string.my_device_moving_colors, R.string.my_device_picture, R.string.device_scene
             )
             entry(R.string.light_speed, { backgroundSpeed }, { copy(backgroundSpeed = it) }) { percent(it) }
             entry(R.string.my_device_dim, { backgroundDim }, { copy(backgroundDim = it) }) { "$it%" }
+            choice(
+                R.string.device_card_style, { cardStyle }, { copy(cardStyle = it) },
+                R.string.device_card_solid, R.string.device_effect_glass, R.string.device_effect_outline, R.string.device_card_none
+            )
+            switch(R.string.device_tiles, { tiles }, { copy(tiles = it) })
             entry(R.string.my_device_card_opacity, { cardOpacity }, { copy(cardOpacity = it) }) { "$it%" }
             entry(R.string.segment_corner, { cardCorner }, { copy(cardCorner = it) }) { "$it dp" }
             switch(R.string.my_device_warranty_hide, { hideWarranty }, { copy(hideWarranty = it) })
