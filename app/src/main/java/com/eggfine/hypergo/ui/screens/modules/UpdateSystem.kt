@@ -10,6 +10,7 @@ import com.eggfine.hypergo.hook.core.HyperAiConfig
 import com.eggfine.hypergo.hook.core.Island4AndFlashlightConfig
 import com.eggfine.hypergo.hook.core.MarketConfig
 import com.eggfine.hypergo.hook.core.NotifAndControlCenterConfig
+import com.eggfine.hypergo.hook.core.OneHandedConfig
 import com.eggfine.hypergo.hook.core.PackageInstallerConfig
 import com.eggfine.hypergo.hook.core.SecurityAndAntiFraudConfig
 import com.eggfine.hypergo.hook.core.SettingsAndStorageConfig
@@ -77,6 +78,9 @@ internal fun UpdateSystem.framework(change: (FrameworkCoreConfig) -> FrameworkCo
 
 internal fun UpdateSystem.gestureNav(change: (GestureNavConfig) -> GestureNavConfig) =
     invoke { it.copy(gestureNav = change(it.gestureNav)) }
+
+internal fun UpdateSystem.oneHanded(change: (OneHandedConfig) -> OneHandedConfig) =
+    this { it.copy(oneHanded = change(it.oneHanded)) }
 
 internal fun UpdateSystem.settingsStorage(change: (SettingsAndStorageConfig) -> SettingsAndStorageConfig) =
     invoke { it.copy(settingsStorage = change(it.settingsStorage)) }

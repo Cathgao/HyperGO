@@ -222,6 +222,13 @@ object SystemPrefKeys {
     const val NAV_HIDE_RECENTS_CLEAR_BTN = "nav_hide_recents_clear_btn"
     const val NAV_HIDE_FREEFORM_GESTURE_BAR = "nav_hide_freeform_gesture_bar"
     const val NAV_GESTURE_BAR_BOUNCE = "nav_gesture_bar_bounce"
+    const val OH_ENABLED = "oh_small_screen"
+    const val OH_SCALE = "oh_scale"
+    const val OH_SIDE = "oh_side"
+    const val OH_MARGIN = "oh_margin"
+    const val OH_BACKGROUND = "oh_background"
+    const val OH_BACKGROUND_COLOR = "oh_background_color"
+    const val OH_KEEP_ON_SWITCH = "oh_keep_on_switch"
     const val NAV_GESTURE_BAR_LIFT = "nav_gesture_bar_lift"
     const val NAV_GESTURE_BAR_LIFT_DP = "nav_gesture_bar_lift_dp"
     const val NAV_CUSTOM_BAR_HEIGHT_DP = "nav_custom_bar_height_dp"
@@ -694,6 +701,32 @@ data class GestureNavConfig(
         hiddenRecentsPackages.isNotBlank()
 }
 
+/** One-handed mode as a small screen in a lower corner. */
+data class OneHandedConfig(
+    val enabled: Boolean = false,
+    /** Percent of the size of the screen. */
+    val scale: Int = 72,
+    val side: Int = SIDE_FOLLOW,
+    val marginDp: Int = 0,
+    val background: Int = BACKGROUND_WALLPAPER,
+    val backgroundColor: Int = 0x000000,
+    /** Stays small when another app is opened, also on the way to the home screen. */
+    val keepOnSwitch: Boolean = false
+) {
+    companion object {
+        /** On the half of the screen that was swiped. */
+        const val SIDE_FOLLOW = 0
+        const val SIDE_LEFT = 1
+        const val SIDE_RIGHT = 2
+
+        const val BACKGROUND_WALLPAPER = 0
+        const val BACKGROUND_COLOR = 1
+
+        val SCALE = 50..90
+        val MARGIN = 0..24
+    }
+}
+
 data class SettingsAndStorageConfig(
     val injectSettingsEntry: Boolean = true,
     val settingsEntryTitle: String = "HyperGO",
@@ -746,6 +779,7 @@ data class SystemModulesConfig(
     val framework: FrameworkCoreConfig = FrameworkCoreConfig(),
     val gestureNav: GestureNavConfig = GestureNavConfig(),
     val settingsStorage: SettingsAndStorageConfig = SettingsAndStorageConfig(),
+    val oneHanded: OneHandedConfig = OneHandedConfig(),
     val myDevice: MyDeviceConfig = MyDeviceConfig(),
     val engineering: EngineeringConfig = EngineeringConfig()
 ) {
@@ -992,6 +1026,15 @@ data class SystemModulesConfig(
         editor.putBoolean(SystemPrefKeys.STG_FILE_SINGLE_LINE, settingsStorage.fileExplorerSingleLineFolder)
         editor.putBoolean(SystemPrefKeys.STG_BYPASS_PHOTOPICKER, settingsStorage.bypassPhotoPicker)
         myDevice.writeTo(editor)
+
+        // One-handed mode
+        editor.putBoolean(SystemPrefKeys.OH_ENABLED, oneHanded.enabled)
+        editor.putInt(SystemPrefKeys.OH_SCALE, oneHanded.scale)
+        editor.putInt(SystemPrefKeys.OH_SIDE, oneHanded.side)
+        editor.putInt(SystemPrefKeys.OH_MARGIN, oneHanded.marginDp)
+        editor.putInt(SystemPrefKeys.OH_BACKGROUND, oneHanded.background)
+        editor.putInt(SystemPrefKeys.OH_BACKGROUND_COLOR, oneHanded.backgroundColor)
+        editor.putBoolean(SystemPrefKeys.OH_KEEP_ON_SWITCH, oneHanded.keepOnSwitch)
 
         // Engineering
         editor.putBoolean(SystemPrefKeys.ENG_HIDE_LAUNCHER_ICON, engineering.hideLauncherIcon)
@@ -1275,6 +1318,16 @@ data class SystemModulesConfig(
                     unlockAndroidDataStorage = sp.getBoolean(SystemPrefKeys.STG_UNLOCK_ANDROID_DATA, false),
                     fileExplorerSingleLineFolder = sp.getBoolean(SystemPrefKeys.STG_FILE_SINGLE_LINE, false),
                     bypassPhotoPicker = sp.getBoolean(SystemPrefKeys.STG_BYPASS_PHOTOPICKER, false)
+                ),
+                oneHanded = OneHandedConfig(
+                    enabled = sp.getBoolean(SystemPrefKeys.OH_ENABLED, false),
+                    scale = sp.getInt(SystemPrefKeys.OH_SCALE, 72).coerceIn(OneHandedConfig.SCALE),
+                    side = sp.getInt(SystemPrefKeys.OH_SIDE, OneHandedConfig.SIDE_FOLLOW).coerceIn(OneHandedConfig.SIDE_FOLLOW, OneHandedConfig.SIDE_RIGHT),
+                    marginDp = sp.getInt(SystemPrefKeys.OH_MARGIN, 0).coerceIn(OneHandedConfig.MARGIN),
+                    background = sp.getInt(SystemPrefKeys.OH_BACKGROUND, OneHandedConfig.BACKGROUND_WALLPAPER)
+                        .coerceIn(OneHandedConfig.BACKGROUND_WALLPAPER, OneHandedConfig.BACKGROUND_COLOR),
+                    backgroundColor = sp.getInt(SystemPrefKeys.OH_BACKGROUND_COLOR, 0) and 0xFFFFFF,
+                    keepOnSwitch = sp.getBoolean(SystemPrefKeys.OH_KEEP_ON_SWITCH, false)
                 ),
                 myDevice = MyDeviceConfig.fromPreferences(sp),
                 engineering = EngineeringConfig(

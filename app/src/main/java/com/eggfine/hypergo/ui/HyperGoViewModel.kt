@@ -124,6 +124,7 @@ enum class HyperGoSubPage(@StringRes val titleRes: Int) {
     // Home screen and gestures
     GESTURE_BAR(R.string.gesture_bar_full_screen_and_floating),
     BACK_GESTURE(R.string.back_gesture_area_and_haptics),
+    SMALL_SCREEN(R.string.small_screen),
     RECENTS(R.string.page_recents),
     FLOATING_WINDOWS(R.string.page_floating_windows),
 

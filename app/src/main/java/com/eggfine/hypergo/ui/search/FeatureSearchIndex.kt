@@ -1287,6 +1287,16 @@ object FeatureSearchIndex {
             setSystemBool = { c, v -> c.copy(subScreen = c.subScreen.copy(paUnlockUnlimitedWidgets = v)) }
         ),
 
+        // SMALL_SCREEN
+        SearchableFeature(
+            id = "small_screen",
+            titleRes = R.string.small_screen,
+            keywordsRes = R.string.search_kw_small_screen,
+            targetPage = HyperGoSubPage.SMALL_SCREEN,
+            getSystemBool = { it.oneHanded.enabled },
+            setSystemBool = { c, v -> c.copy(oneHanded = c.oneHanded.copy(enabled = v)) }
+        ),
+
         // FLOATING_WINDOWS
         SearchableFeature(
             id = "fw_force_freeform",

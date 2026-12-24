@@ -542,6 +542,25 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
         }
     }
 
+    // Followed live while SystemUI runs.
+    system(HyperGoSubPage.SMALL_SCREEN, null, { oneHanded }, { copy(oneHanded = it) }) {
+        switch(R.string.small_screen, { enabled }, { copy(enabled = it) })
+        within(R.string.small_screen, { enabled }) {
+            choice(
+                R.string.small_screen_side, { side }, { copy(side = it) },
+                R.string.small_screen_side_follow, R.string.zone_bottom_left, R.string.zone_bottom_right
+            )
+            entry(R.string.small_screen_size, { scale }, { copy(scale = it) }) { "$it%" }
+            entry(R.string.small_screen_margin, { marginDp }, { copy(marginDp = it) }) { "$it dp" }
+            choice(
+                R.string.small_screen_background, { background }, { copy(background = it) },
+                R.string.small_screen_wallpaper, R.string.small_screen_plain
+            )
+            entry(R.string.small_screen_color, { backgroundColor }, { copy(backgroundColor = it) }) { "#%06X".format(null, it) }
+            switch(R.string.small_screen_keep, { keepOnSwitch }, { copy(keepOnSwitch = it) })
+        }
+    }
+
     system(HyperGoSubPage.BACK_GESTURE, RestartScope.LAUNCHER, { gestureNav }, { copy(gestureNav = it) }) {
         switch(R.string.disable_edge_back_in_landscape_full, { disableEdgeBackInLandscape }, { copy(disableEdgeBackInLandscape = it) })
         switch(R.string.fix_predictive_back_triggering_too_early, { fixPredictiveBackTravel }, { copy(fixPredictiveBackTravel = it) })

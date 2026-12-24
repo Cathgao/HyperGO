@@ -7,6 +7,7 @@
     <string name="search_kw_hide_mi_share">Mi Share 共有 近くのデバイス 隠す</string>
     <string name="search_kw_gesture_bar_lift">ジェスチャーバー ホームバー 動く アニメーション</string>
     <string name="search_kw_gesture_bar_bounce">ジェスチャーバー タップ 弾む アニメーション</string>
+    <string name="search_kw_small_screen">片手モード 小さい画面 縮小 隅</string>
     <string name="search_kw_notif_two_lines">通知アイコン 2段 2行 すべて表示</string>
     <string name="search_kw_notif_plain_icons">単色 モノクロ 通知アイコン</string>
     <string name="search_kw_clock_segments">時計 部分 コード サイズ 太さ 色 背景 旧暦 節気 カウントダウン 温度 電力 共有</string>

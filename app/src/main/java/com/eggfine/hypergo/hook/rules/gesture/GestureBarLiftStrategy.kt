@@ -4,20 +4,15 @@ import android.content.Context
 import android.graphics.Canvas
 import android.os.Handler
 import android.os.Looper
-import android.view.Choreographer
 import android.view.Display
 import android.view.MotionEvent
 import android.view.View
-import android.view.WindowManager
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookLogger
 import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
-import java.lang.reflect.Proxy
-import java.util.Collections
-import java.util.WeakHashMap
 import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.hypot
@@ -26,23 +21,15 @@ import kotlin.math.hypot
  * The gesture bar follows a swipe up for a few dp and springs back when the finger lets go, and it gives
  * way like rubber when it is tapped.
  *
- * SystemUI draws the bar (`NavigationHandle`), but its window gets no touches: the launcher recognises the
- * gestures. So this watches the touches of the main display through `InputMonitorCompat`, as SystemUI
- * does elsewhere, and only while one of the two is on. The bar itself is moved while it is drawn.
- *
- * The launcher claims a swipe for itself, which ends it for everybody else who watches. The exception are
- * monitors whose name ends in [KEEPS_TOUCHES] (`GestureMonitorSpyWindow`, HyperOS 4.0.6.0).
+ * SystemUI draws the bar (`NavigationHandle`); it is moved while it is drawn. The touches come from
+ * [GestureTouches], and only while one of the two is on.
  */
 class GestureBarLiftStrategy : HookStrategy {
     override val id: String = "gesture_bar_lift"
     override val targetPackage: String = "com.android.systemui"
 
     private val mainHandler = Handler(Looper.getMainLooper())
-    private val bars: MutableSet<View> = Collections.newSetFromMap(WeakHashMap())
-    private var monitor: Any? = null
-
-    /** Kept, as nothing else holds on to it. */
-    private var receiver: Any? = null
+    private val bars: MutableSet<View> get() = GestureBars.views
 
     private class Spring(private val restDistance: Float) {
         var value = 0f
@@ -95,7 +82,7 @@ class GestureBarLiftStrategy : HookStrategy {
         val handles = mutableListOf<XposedInterface.HookHandle>()
         val barCls = ReflectHelper.loadClassOrNull(
             classLoader,
-            "com.android.systemui.navigationbar.gestural.NavigationHandle",
+            GestureBars.VIEW_CLASS,
             module
         ) ?: return handles
 
@@ -105,11 +92,9 @@ class GestureBarLiftStrategy : HookStrategy {
             maxLiftDp = if (isShown && nav.gestureBarLift) nav.gestureBarLiftDp else 0
             isBouncing = isShown && nav.gestureBarBounce
             val isOn = maxLiftDp > 0 || isBouncing
-            if (isOn && monitor == null) {
-                runCatching { watchTouches(classLoader, context) }
-                    .onFailure { HookLogger.error(module, "gesture_bar_monitor_failed", "id=$id", it) }
-            }
-            if (!isOn) stopWatching()
+            runCatching { GestureTouches.listen(id, classLoader, if (isOn) ({ onTouch(context, it) }) else null) }
+                .onFailure { HookLogger.error(module, "gesture_monitor_failed", "id=$id", it) }
+            if (!isOn) rest()
         }
 
         ReflectHelper.findMethodExactOrR8(barCls, "onAttachedToWindow")?.let { m ->
@@ -153,33 +138,7 @@ class GestureBarLiftStrategy : HookStrategy {
     private fun roomBelow(bar: View): Float = BAR_BOTTOM_DP * density(bar)
     private fun density(view: View) = view.resources.displayMetrics.density
 
-    private fun watchTouches(classLoader: ClassLoader, context: Context) {
-        val monitorCls = classLoader.loadClass("com.android.systemui.shared.system.InputMonitorCompat")
-        val listenerCls = classLoader.loadClass("com.android.systemui.shared.system.InputChannelCompat\$InputEventListener")
-        val listener = Proxy.newProxyInstance(classLoader, arrayOf(listenerCls)) { proxy, method, args ->
-            when (method.name) {
-                "onInputEvent" -> {
-                    (args?.getOrNull(0) as? MotionEvent)?.let { event -> runCatching { onTouch(context, event) } }
-                    null
-                }
-                "equals" -> proxy === args?.getOrNull(0)
-                "hashCode" -> System.identityHashCode(proxy)
-                "toString" -> "GestureBarLift"
-                else -> null
-            }
-        }
-        val created = monitorCls.getDeclaredConstructor(String::class.java, Int::class.javaPrimitiveType)
-            .apply { isAccessible = true }
-            .newInstance("hypergo-gesture-bar-$KEEPS_TOUCHES", Display.DEFAULT_DISPLAY)
-        monitor = created
-        receiver = ReflectHelper.invokeMethod(created, "getInputReceiver", Looper.getMainLooper(), Choreographer.getInstance(), listener)
-    }
-
-    private fun stopWatching() {
-        ReflectHelper.invokeMethod(receiver, "dispose")
-        ReflectHelper.invokeMethod(monitor, "dispose")
-        receiver = null
-        monitor = null
+    private fun rest() {
         startY = Float.NaN
         isPressed = false
         lift.goal = 0f
@@ -192,10 +151,8 @@ class GestureBarLiftStrategy : HookStrategy {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 val bar = bars.firstOrNull { it.isAttachedToWindow }?.takeIf { it.isShown && it.alpha > 0f }
-                val screen = context.getSystemService(WindowManager::class.java)?.currentWindowMetrics?.bounds ?: return
-                val fromBottom = screen.height() - event.rawY
                 startX = event.rawX
-                startY = if (bar != null && fromBottom <= EDGE_DP * density) event.rawY else Float.NaN
+                startY = if (bar != null && event.fromBottom(context) <= EDGE_DP * density) event.rawY else Float.NaN
                 isPressed = isBouncing && !startY.isNaN() && bar != null && isOver(bar, event.rawX)
                 if (isPressed) {
                     squeeze.goal = 1f
@@ -232,7 +189,8 @@ class GestureBarLiftStrategy : HookStrategy {
     private fun isOver(bar: View, x: Float): Boolean {
         val drawn = ReflectHelper.getFieldValue<Float>(bar, "mHandleWidth")?.takeIf { it > 0f } ?: bar.width.toFloat()
         val place = IntArray(2).also(bar::getLocationOnScreen)
-        return abs(x - (place[0] + bar.width / 2f)) <= drawn / 2f + TAP_MARGIN_DP * density(bar)
+        // The small screen of one-handed mode takes the bar along.
+        return abs(x - (place[0] + bar.width * bar.scaleX / 2f)) <= drawn * bar.scaleX / 2f + TAP_MARGIN_DP * density(bar)
     }
 
     private fun animate() {
@@ -270,9 +228,6 @@ class GestureBarLiftStrategy : HookStrategy {
         const val EDGE_DP = 28f
         const val SLOP_DP = 10f
         const val TAP_MARGIN_DP = 16f
-
-        /** `GestureMonitorSpyWindow` looks for it at the end of the name. */
-        const val KEEPS_TOUCHES = "MultiTaskSwitch"
 
         const val SQUEEZE_WIDTH = 0.12f
         const val SQUEEZE_HEIGHT = 0.45f

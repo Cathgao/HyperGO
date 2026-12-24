@@ -103,6 +103,7 @@ import top.yukonga.miuix.kmp.icon.symbol.Security1
 import top.yukonga.miuix.kmp.icon.symbol.SecurityStatus
 import top.yukonga.miuix.kmp.icon.symbol.SignalStrength
 import top.yukonga.miuix.kmp.icon.symbol.SmallWindow
+import top.yukonga.miuix.kmp.icon.symbol.SmallWindowFold
 import top.yukonga.miuix.kmp.icon.symbol.Sort1
 import top.yukonga.miuix.kmp.icon.symbol.SuperXiaoai
 import top.yukonga.miuix.kmp.icon.symbol.SystemPersonalization
@@ -148,6 +149,7 @@ private val HyperGoSubPage.symbol: VariableSymbol
         HyperGoSubPage.NOTIF_CONTROL_CENTER -> MiuixIcons.Symbol.ControlCenter
         HyperGoSubPage.GESTURE_BAR -> MiuixIcons.Symbol.PhoneBackupRestore
         HyperGoSubPage.BACK_GESTURE -> MiuixIcons.Symbol.Reset
+        HyperGoSubPage.SMALL_SCREEN -> MiuixIcons.Symbol.SmallWindowFold
         HyperGoSubPage.RECENTS -> MiuixIcons.Symbol.RecentTasks
         HyperGoSubPage.FLOATING_WINDOWS -> MiuixIcons.Symbol.SmallWindow
         HyperGoSubPage.AI_DEVICES,
@@ -209,6 +211,7 @@ private val HyperGoSubPage.materialIcon: ImageVector
         HyperGoSubPage.NOTIF_CONTROL_CENTER -> Icons.Rounded.Notifications
         HyperGoSubPage.GESTURE_BAR -> Icons.Rounded.Smartphone
         HyperGoSubPage.BACK_GESTURE -> Icons.Rounded.SwipeLeft
+        HyperGoSubPage.SMALL_SCREEN -> Icons.Rounded.PictureInPicture
         HyperGoSubPage.RECENTS -> Icons.Rounded.ViewCarousel
         HyperGoSubPage.FLOATING_WINDOWS -> Icons.Rounded.PictureInPicture
         HyperGoSubPage.AI_DEVICES -> Icons.Rounded.Devices

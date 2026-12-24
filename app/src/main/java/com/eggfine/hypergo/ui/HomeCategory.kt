@@ -49,6 +49,7 @@ enum class HomeCategory(
             listOf(
                 HyperGoSubPage.GESTURE_BAR,
                 HyperGoSubPage.BACK_GESTURE,
+                HyperGoSubPage.SMALL_SCREEN,
                 HyperGoSubPage.RECENTS,
                 HyperGoSubPage.FLOATING_WINDOWS
             )

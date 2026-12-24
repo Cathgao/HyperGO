@@ -124,6 +124,7 @@ import com.eggfine.hypergo.ui.screens.UpdateActions
 import com.eggfine.hypergo.ui.screens.engineering.DiagnosticsAndLogsPage
 import com.eggfine.hypergo.ui.screens.engineering.ScopeAndHotReloadPage
 import com.eggfine.hypergo.ui.screens.missingScopes
+import com.eggfine.hypergo.ui.screens.modules.SmallScreenPage
 import com.eggfine.hypergo.ui.screens.modules.AdsPage
 import com.eggfine.hypergo.ui.screens.modules.AntiFraudPage
 import com.eggfine.hypergo.ui.screens.modules.AppStorePage
@@ -1070,6 +1071,13 @@ private fun SubPageBody(
         )
 
         HyperGoSubPage.GESTURE_BAR -> GestureBarPage(
+            config = state.system,
+            contentPadding = innerPadding,
+            modifier = contentModifier,
+            onUpdate = viewModel::updateSystem
+        )
+
+        HyperGoSubPage.SMALL_SCREEN -> SmallScreenPage(
             config = state.system,
             contentPadding = innerPadding,
             modifier = contentModifier,

@@ -35,6 +35,7 @@ import com.eggfine.hypergo.hook.rules.framework.SettingsWirelessAdbHookStrategy
 import com.eggfine.hypergo.hook.rules.framework.WirelessAdbKeepAliveStrategy
 import com.eggfine.hypergo.hook.rules.gesture.GestureAndNavHookStrategy
 import com.eggfine.hypergo.hook.rules.gesture.GestureBarLiftStrategy
+import com.eggfine.hypergo.hook.rules.gesture.SmallScreenStrategy
 import com.eggfine.hypergo.hook.rules.home.HomeNativeConfigBridgeStrategy
 import com.eggfine.hypergo.hook.rules.home.HomeRecentsHookStrategy
 import com.eggfine.hypergo.hook.rules.island.MiuiNotificationFocusStrategy
@@ -147,6 +148,7 @@ class HyperGoModuleEntry : XposedModule() {
             // SystemUI Gesture, Navigation & Home Recents (+ Zero-DEX Native Bridge)
             GestureAndNavHookStrategy(),
             GestureBarLiftStrategy(),
+            SmallScreenStrategy(),
             HomeRecentsHookStrategy(),
             HomeNativeConfigBridgeStrategy(),
             // HyperAI Open (AICR, AiService, ContentCatcher, VoiceAssist) & Ecosystem
