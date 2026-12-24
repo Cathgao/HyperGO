@@ -1835,4 +1835,5 @@
     <string name="release_1_3_0">フォント工房、2段ステータスバー</string>
     <string name="release_1_4_0">新しいホーム、まとめアイコン、片手の小画面</string>
     <string name="release_1_5_0">動作記録、クラッシュ保護、2段表示の時計スタイル</string>
+    <string name="release_1_5_1">アプリ情報、スクリーンショット、再起動の案内を修正</string>
 </resources>

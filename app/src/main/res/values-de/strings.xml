@@ -1835,4 +1835,5 @@
     <string name="release_1_3_0">Schriftwerkstatt, zweizeilige Statusleiste</string>
     <string name="release_1_4_0">Neue Startseite, kombiniertes Symbol, Einhand-Ansicht</string>
     <string name="release_1_5_0">Laufprotokoll, Absturzschutz, Uhrstil in zwei Zeilen</string>
+    <string name="release_1_5_1">Korrekturen: App-Info, Screenshots, Neustart-Hinweis</string>
 </resources>
