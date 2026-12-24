@@ -1,0 +1,496 @@
+package com.eggfine.hypergo.hook.core
+
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.PathMeasure
+import android.graphics.Rect
+import android.graphics.RectF
+import android.graphics.Typeface
+import android.util.Base64
+import java.util.Locale
+import org.json.JSONException
+import org.json.JSONObject
+
+enum class FusedShape { PILL, RING, SQUARE, DOUBLE }
+
+/** How the four steps of a signal are drawn. */
+enum class FusedMarks { DOT, DASH, BARS }
+
+/** What a line around the icon shows. */
+enum class FusedLine { BATTERY, SIGNAL, WIFI, NONE }
+
+/** What the gap at the top or bottom shows; without anything the line is closed there. */
+enum class FusedSlot { SIM1, SIM2, BOTH, LEVEL, TYPE, NONE }
+
+enum class FusedMiddle { WIFI, WIFI_LEVEL, LEVEL, TYPE, BOLT, NONE }
+
+/** One icon for battery, Wi-Fi and mobile signal. Sizes are percentages of its height unless noted. */
+data class FusedIconStyle(
+    val shape: FusedShape = FusedShape.PILL,
+    /** Of the usual height. */
+    val size: Int = 100,
+    val stroke: Int = 10,
+    /** Width of the pill. */
+    val length: Int = 185,
+    val marks: FusedMarks = FusedMarks.DOT,
+    /** Of the usual width. */
+    val gap: Int = 100,
+    val edge: FusedLine = FusedLine.BATTERY,
+    /** Only with [FusedShape.DOUBLE]. */
+    val inner: FusedLine = FusedLine.NONE,
+    val top: FusedSlot = FusedSlot.SIM1,
+    val middle: FusedMiddle = FusedMiddle.WIFI_LEVEL,
+    val bottom: FusedSlot = FusedSlot.SIM2,
+    /** Colours of the edge; `null` follows the status bar. */
+    val color: Int? = null,
+    val lowColor: Int? = 0xFF453A,
+    val chargingColor: Int? = 0x30D158,
+    val saverColor: Int? = 0xFFB03A,
+    /** Percent of opacity of whatever is not reached. */
+    val dim: Int = 30
+) {
+    /** Width of the icon for a height of 1. */
+    val aspect: Float get() = if (shape == FusedShape.PILL) length / 100f else 1f
+
+    val showsWifi: Boolean
+        get() = middle == FusedMiddle.WIFI || middle == FusedMiddle.WIFI_LEVEL || edge == FusedLine.WIFI ||
+            (shape == FusedShape.DOUBLE && inner == FusedLine.WIFI)
+
+    val showsSignal: Boolean
+        get() = listOf(top, bottom).any { it == FusedSlot.SIM1 || it == FusedSlot.SIM2 || it == FusedSlot.BOTH } ||
+            edge == FusedLine.SIGNAL || (shape == FusedShape.DOUBLE && inner == FusedLine.SIGNAL)
+
+    fun encode(): String = JSONObject().apply {
+        put("shape", shape.name)
+        put("size", size)
+        put("stroke", stroke)
+        put("length", length)
+        put("marks", marks.name)
+        put("gap", gap)
+        put("edge", edge.name)
+        put("inner", inner.name)
+        put("top", top.name)
+        put("middle", middle.name)
+        put("bottom", bottom.name)
+        put("color", hex(color))
+        put("low", hex(lowColor))
+        put("charging", hex(chargingColor))
+        put("saver", hex(saverColor))
+        put("dim", dim)
+    }.toString()
+
+    fun share(): String =
+        PREFIX + Base64.encodeToString(encode().toByteArray(), Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
+
+    companion object {
+        private const val PREFIX = "HyperGO-Icon:"
+        val SIZE = 60..130
+        val STROKE = 5..18
+        val LENGTH = 130..240
+        val GAP = 70..140
+        val DIM = 0..60
+
+        /** Heights in dp at 100 %. */
+        const val HEIGHT_DP = 23f
+        const val TWO_ROW_HEIGHT_DP = 38f
+
+        fun decode(code: String): FusedIconStyle = parse(code) ?: FusedIconStyle()
+
+        /** The style in [text], which may have other words around the code. */
+        fun parseShared(text: String): FusedIconStyle? {
+            val code = text.substringAfter(PREFIX, "").takeWhile { it.isLetterOrDigit() || it == '-' || it == '_' }
+            if (code.isEmpty()) return null
+            return try {
+                parse(String(Base64.decode(code, Base64.URL_SAFE)))
+            } catch (_: IllegalArgumentException) {
+                null
+            }
+        }
+
+        private fun parse(code: String): FusedIconStyle? = try {
+            val json = JSONObject(code)
+            val usual = FusedIconStyle()
+            fun number(key: String, default: Int, range: IntRange) = json.optInt(key, default).coerceIn(range)
+            fun color(key: String, default: Int?) =
+                if (json.has(key)) json.optString(key).takeIf { it.length == 6 }?.toIntOrNull(16) else default
+            FusedIconStyle(
+                shape = json.pick("shape", usual.shape),
+                size = number("size", usual.size, SIZE),
+                stroke = number("stroke", usual.stroke, STROKE),
+                length = number("length", usual.length, LENGTH),
+                marks = json.pick("marks", usual.marks),
+                gap = number("gap", usual.gap, GAP),
+                edge = json.pick("edge", usual.edge),
+                inner = json.pick("inner", usual.inner),
+                top = json.pick("top", usual.top),
+                middle = json.pick("middle", usual.middle),
+                bottom = json.pick("bottom", usual.bottom),
+                color = color("color", usual.color),
+                lowColor = color("low", usual.lowColor),
+                chargingColor = color("charging", usual.chargingColor),
+                saverColor = color("saver", usual.saverColor),
+                dim = number("dim", usual.dim, DIM)
+            )
+        } catch (_: JSONException) {
+            null
+        }
+
+        private inline fun <reified T : Enum<T>> JSONObject.pick(key: String, default: T): T =
+            enumValues<T>().firstOrNull { it.name == optString(key) } ?: default
+
+        private fun hex(rgb: Int?) = rgb?.let { "%06X".format(Locale.ROOT, it and 0xFFFFFF) }.orEmpty()
+    }
+}
+
+/** Styles to start from. */
+enum class FusedIconPreset(val style: FusedIconStyle) {
+    PILL(FusedIconStyle()),
+    RING(
+        FusedIconStyle(
+            shape = FusedShape.RING, stroke = 9,
+            top = FusedSlot.LEVEL, middle = FusedMiddle.WIFI, bottom = FusedSlot.BOTH
+        )
+    ),
+    DOUBLE(
+        FusedIconStyle(
+            shape = FusedShape.DOUBLE, stroke = 8, inner = FusedLine.SIGNAL,
+            top = FusedSlot.NONE, middle = FusedMiddle.LEVEL, bottom = FusedSlot.NONE
+        )
+    ),
+    SQUARE(FusedIconStyle(shape = FusedShape.SQUARE, stroke = 9, marks = FusedMarks.DASH, middle = FusedMiddle.LEVEL)),
+    COLOR(
+        FusedIconStyle(
+            shape = FusedShape.RING, stroke = 12, color = 0xFF7A45,
+            top = FusedSlot.NONE, middle = FusedMiddle.WIFI, bottom = FusedSlot.SIM1
+        )
+    ),
+    MINIMAL(
+        FusedIconStyle(
+            stroke = 8, length = 170,
+            top = FusedSlot.NONE, middle = FusedMiddle.LEVEL, bottom = FusedSlot.NONE
+        )
+    )
+}
+
+/** What the icon has to show. Signal and Wi-Fi go from 0 to 4 and are `null` without a SIM or a connection. */
+data class FusedIconState(
+    val level: Int = 100,
+    val isCharging: Boolean = false,
+    val isSaving: Boolean = false,
+    val sim1: Int? = null,
+    val sim2: Int? = null,
+    /** Of the SIM that is used for data. */
+    val dataSignal: Int? = null,
+    val wifi: Int? = null,
+    /** "5G" and the like. */
+    val networkType: String = ""
+)
+
+/** Draws the icon; the app and System UI use the same. Not thread-safe. */
+class FusedIconPainter {
+    private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+        strokeJoin = Paint.Join.ROUND
+    }
+    private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val text = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
+        textAlign = Paint.Align.CENTER
+        typeface = Typeface.create(Typeface.DEFAULT, 700, false)
+    }
+    private val outline = Path()
+    private val measure = PathMeasure()
+    private var outlineKey: Any? = null
+    private val part = Path()
+    private val digitBounds = Rect()
+    private val box = RectF()
+
+    var typeface: Typeface?
+        get() = text.typeface
+        set(value) {
+            if (value != null && text.typeface !== value) text.typeface = value
+        }
+
+    /** @param flow how far the light that runs along the edge while charging has come, or below 0 for none */
+    fun draw(canvas: Canvas, centerX: Float, centerY: Float, height: Float, style: FusedIconStyle, state: FusedIconState, ink: Int, flow: Float = -1f) {
+        val count = canvas.save()
+        canvas.translate(centerX, centerY)
+        Drawing(canvas, height, style, state, ink).run {
+            edge(flow)
+            slot(top, isTop = true)
+            slot(bottom, isTop = false)
+            middle()
+        }
+        canvas.restoreToCount(count)
+    }
+
+    private inner class Drawing(
+        val canvas: Canvas,
+        val h: Float,
+        val style: FusedIconStyle,
+        val state: FusedIconState,
+        val ink: Int
+    ) {
+        val stroke = h * style.stroke / 100f
+        val sims = listOfNotNull(state.sim1, state.sim2)
+        val top = shown(style.top)
+        val bottom = shown(style.bottom)
+
+        /** A SIM that is not there takes no space; the only one is shown wherever there is a place for one. */
+        fun shown(slot: FusedSlot): FusedSlot = when (slot) {
+            FusedSlot.SIM1 -> if (sims.isEmpty()) FusedSlot.NONE else slot
+            FusedSlot.SIM2 -> if (sims.size < 2 && (sims.isEmpty() || otherShowsSim(slot))) FusedSlot.NONE else slot
+            FusedSlot.BOTH -> if (sims.isEmpty()) FusedSlot.NONE else if (sims.size == 1) FusedSlot.SIM1 else slot
+            FusedSlot.TYPE -> if (state.networkType.isBlank()) FusedSlot.NONE else slot
+            else -> slot
+        }
+
+        private fun otherShowsSim(slot: FusedSlot): Boolean {
+            val other = if (style.bottom == slot) style.top else style.bottom
+            return other == FusedSlot.SIM1 || other == FusedSlot.BOTH
+        }
+
+        fun levelOf(slot: FusedSlot): Int = if (slot == FusedSlot.SIM2) sims.last() else sims.first()
+
+        fun faded(color: Int): Int = withAlpha(color, style.dim / 100f)
+
+        fun edge(flow: Float) {
+            if (style.edge == FusedLine.NONE) return
+            prepareOutline()
+            val length = measure.length
+            val cap = stroke / 2f
+            val topGap = gapOf(top)
+            val bottomGap = gapOf(bottom)
+            // From the gap below, over the left side and the top, down to the other end of the gap.
+            val half = length / 2f
+            val from = half + bottomGap / 2f + if (bottomGap > 0f) cap else 0f
+            val to = half - bottomGap / 2f - if (bottomGap > 0f) cap else 0f
+            val parts = if (topGap > 0f) {
+                listOf(from to length - topGap / 2f - cap, topGap / 2f + cap to to)
+            } else {
+                listOf(from to length + to)
+            }.filter { it.second > it.first }
+            val total = parts.sumOf { (it.second - it.first).toDouble() }.toFloat()
+
+            val color = when {
+                state.isCharging && style.chargingColor != null -> opaque(style.chargingColor)
+                state.level <= LOW_LEVEL && style.lowColor != null -> opaque(style.lowColor)
+                state.isSaving && style.saverColor != null -> opaque(style.saverColor)
+                style.color != null -> opaque(style.color)
+                else -> ink
+            }
+            line.strokeWidth = stroke
+            var left = total * fractionOf(style.edge)
+            for ((start, end) in parts) {
+                val size = end - start
+                val reached = left.coerceIn(0f, size)
+                if (reached < size) stroke(start + reached, end, faded(color))
+                if (reached > 0f) stroke(start, start + reached, color)
+                left -= size
+            }
+            if (flow >= 0f && state.isCharging) {
+                var at = flow * total
+                for ((start, end) in parts) {
+                    if (at in 0f..(end - start)) stroke(start + at, minOf(end, start + at + h * 0.16f), 0x8CFFFFFF.toInt())
+                    at -= end - start
+                }
+            }
+        }
+
+        /** Distances run clockwise from the middle of the top and may go past the end. */
+        fun stroke(from: Float, to: Float, color: Int) {
+            val length = measure.length
+            part.rewind()
+            when {
+                from >= length -> measure.getSegment(from - length, to - length, part, true)
+                to <= length -> measure.getSegment(from, to, part, true)
+                else -> {
+                    measure.getSegment(from, length, part, true)
+                    measure.getSegment(0f, to - length, part, false)
+                }
+            }
+            line.color = color
+            canvas.drawPath(part, line)
+        }
+
+        fun fractionOf(what: FusedLine): Float = when (what) {
+            FusedLine.BATTERY -> state.level / 100f
+            FusedLine.SIGNAL -> (state.dataSignal ?: sims.firstOrNull() ?: 0) / 4f
+            FusedLine.WIFI -> (state.wifi ?: 0) / 4f
+            FusedLine.NONE -> 0f
+        }.coerceIn(0f, 1f)
+
+        fun gapOf(slot: FusedSlot): Float = when (slot) {
+            FusedSlot.NONE -> 0f
+            FusedSlot.LEVEL -> widthOf(state.level.toString(), h * SLOT_TEXT) + stroke * 1.2f
+            FusedSlot.TYPE -> widthOf(state.networkType, h * SLOT_TEXT) + stroke * 1.2f
+            else -> stroke * (MARK_STEP * 3f + 2.1f)
+        } * style.gap / 100f
+
+        fun slot(slot: FusedSlot, isTop: Boolean) {
+            val y = (h / 2f - stroke / 2f) * if (isTop) -1f else 1f
+            when (slot) {
+                FusedSlot.NONE -> Unit
+                FusedSlot.LEVEL -> label(state.level.toString(), 0f, y, h * SLOT_TEXT)
+                FusedSlot.TYPE -> label(state.networkType, 0f, y, h * SLOT_TEXT)
+                FusedSlot.BOTH -> {
+                    // The second one keeps to the edge, the first is on the inside of it.
+                    marks(sims.first(), if (isTop) y else y - stroke * 1.5f)
+                    marks(sims.last(), if (isTop) y + stroke * 1.5f else y)
+                }
+                else -> marks(levelOf(slot), y)
+            }
+        }
+
+        fun marks(level: Int, y: Float) {
+            for (i in 0 until 4) {
+                fill.color = if (i < level) ink else faded(ink)
+                val x = (i - 1.5f) * stroke * MARK_STEP
+                when (style.marks) {
+                    FusedMarks.DOT -> canvas.drawCircle(x, y, stroke * 0.52f, fill)
+                    FusedMarks.DASH -> {
+                        box.set(x - stroke * 0.6f, y - stroke * 0.3f, x + stroke * 0.6f, y + stroke * 0.3f)
+                        canvas.drawRoundRect(box, stroke * 0.3f, stroke * 0.3f, fill)
+                    }
+                    FusedMarks.BARS -> {
+                        val bottom = y + stroke * 0.85f
+                        box.set(x - stroke * 0.4f, bottom - stroke * (0.7f + i * 0.35f), x + stroke * 0.4f, bottom)
+                        canvas.drawRoundRect(box, stroke * 0.3f, stroke * 0.3f, fill)
+                    }
+                }
+            }
+        }
+
+        fun middle() {
+            var room = h / 2f - stroke
+            if (style.shape == FusedShape.DOUBLE && style.inner != FusedLine.NONE) {
+                val radius = h / 2f - stroke * 2.1f
+                line.strokeWidth = stroke * 0.8f
+                val reached = Math.round(fractionOf(style.inner) * 4f)
+                box.set(-radius, -radius, radius, radius)
+                for (i in 0 until 4) {
+                    line.color = if (i < reached) ink else faded(ink)
+                    canvas.drawArc(box, i * 90f - 90f + INNER_GAP, 90f - INNER_GAP * 2f, false, line)
+                }
+                room = radius - stroke
+            }
+            // Sizes below are for a room of 0.4 of the height.
+            val k = room / 0.4f
+            val y = (if (top == FusedSlot.BOTH) stroke * 0.55f else 0f) - if (bottom == FusedSlot.BOTH) stroke * 0.55f else 0f
+            val level = state.level.toString()
+            val type = state.networkType
+            when (style.middle) {
+                FusedMiddle.WIFI -> if (state.wifi != null) fan(0f, y, 0.21f * k) else label(type, 0f, y, 0.36f * k, room * 1.7f)
+                FusedMiddle.LEVEL -> label(level, 0f, y, 0.5f * k * if (style.shape == FusedShape.PILL) 1.12f else 1f, widest(room))
+                FusedMiddle.TYPE -> label(type, 0f, y, 0.36f * k, widest(room))
+                FusedMiddle.WIFI_LEVEL -> both(level, type, y, k, widest(room))
+                FusedMiddle.BOLT -> bolt(y, k)
+                FusedMiddle.NONE -> if (state.isCharging) bolt(y, k)
+            }
+        }
+
+        /** How wide a text may be without touching the edge. */
+        fun widest(room: Float): Float = h * style.aspect - stroke * 2f - (h / 2f - room - stroke) * 2f - h * 0.14f
+
+        fun both(level: String, type: String, y: Float, k: Float, widest: Float) {
+            val size = 0.46f * k
+            var numberWidth = widthOf(level, size)
+            var signWidth = when {
+                state.wifi != null -> 0.4f * k
+                type.isNotBlank() -> widthOf(type, size * TYPE_BESIDE)
+                else -> 0f
+            }
+            var space = if (signWidth > 0f) 0.09f * k else 0f
+            val fit = minOf(1f, widest / (numberWidth + signWidth + space))
+            numberWidth *= fit
+            signWidth *= fit
+            space *= fit
+            val start = -(numberWidth + signWidth + space) / 2f
+            if (state.wifi != null) {
+                fan(start + signWidth / 2f, y, 0.22f * k * fit)
+            } else if (signWidth > 0f) {
+                label(type, start + signWidth / 2f, y, size * TYPE_BESIDE * fit)
+            }
+            label(level, start + signWidth + space + numberWidth / 2f, y, size * fit)
+        }
+
+        fun fan(x: Float, y: Float, radius: Float) {
+            val wifi = state.wifi ?: return
+            val bottom = y + radius * 0.42f
+            line.strokeWidth = radius * 0.2f
+            for ((step, size) in FAN) {
+                line.color = if (wifi >= step) ink else faded(ink)
+                box.set(x - radius * size, bottom - radius * size, x + radius * size, bottom + radius * size)
+                canvas.drawArc(box, -135f, 90f, false, line)
+            }
+            fill.color = if (wifi >= 1) ink else faded(ink)
+            box.set(x - radius * 0.3f, bottom - radius * 0.3f, x + radius * 0.3f, bottom + radius * 0.3f)
+            canvas.drawArc(box, -135f, 90f, true, fill)
+        }
+
+        fun bolt(y: Float, k: Float) {
+            part.rewind()
+            BOLT.forEachIndexed { i, (px, py) ->
+                if (i == 0) part.moveTo(px * k, y + py * k) else part.lineTo(px * k, y + py * k)
+            }
+            part.close()
+            fill.color = ink
+            canvas.drawPath(part, fill)
+        }
+
+        fun label(value: String, x: Float, y: Float, size: Float, widest: Float = Float.MAX_VALUE) {
+            if (value.isBlank()) return
+            text.color = ink
+            text.textSize = size
+            val width = text.measureText(value)
+            if (width > widest) text.textSize = size * widest / width
+            text.getTextBounds("0", 0, 1, digitBounds)
+            canvas.drawText(value, x, y + digitBounds.height() / 2f, text)
+        }
+
+        fun widthOf(value: String, size: Float): Float {
+            text.textSize = size
+            return text.measureText(value)
+        }
+
+        fun prepareOutline() {
+            val key = listOf(style.shape, style.stroke, style.length, h)
+            if (key == outlineKey) return
+            outlineKey = key
+            val x = h * style.aspect / 2f - stroke / 2f
+            val y = h / 2f - stroke / 2f
+            val corner = h * (if (style.shape == FusedShape.SQUARE) 0.3f else 0.5f) - stroke / 2f
+            val d = corner * 2f
+            outline.rewind()
+            outline.moveTo(0f, -y)
+            outline.lineTo(x - corner, -y)
+            outline.arcTo(x - d, -y, x, -y + d, -90f, 90f, false)
+            outline.lineTo(x, y - corner)
+            outline.arcTo(x - d, y - d, x, y, 0f, 90f, false)
+            outline.lineTo(-x + corner, y)
+            outline.arcTo(-x, y - d, -x + d, y, 90f, 90f, false)
+            outline.lineTo(-x, -y + corner)
+            outline.arcTo(-x, -y, -x + d, -y + d, 180f, 90f, false)
+            outline.close()
+            measure.setPath(outline, false)
+        }
+    }
+
+    private companion object {
+        const val LOW_LEVEL = 20
+        const val MARK_STEP = 1.55f
+        const val SLOT_TEXT = 0.25f
+        const val TYPE_BESIDE = 0.72f
+
+        /** Degrees left free at both ends of a quarter of the inner ring. */
+        const val INNER_GAP = 14f
+        val FAN = listOf(3 to 0.95f, 2 to 0.58f)
+        val BOLT = listOf(0.06f to -0.2f, -0.12f to 0.04f, 0f to 0.04f, -0.05f to 0.2f, 0.13f to -0.05f, 0.01f to -0.05f)
+
+        fun opaque(rgb: Int): Int = rgb or 0xFF000000.toInt()
+
+        fun withAlpha(color: Int, part: Float): Int =
+            (color and 0xFFFFFF) or (((color ushr 24) * part).toInt().coerceIn(0, 255) shl 24)
+    }
+}

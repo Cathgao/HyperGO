@@ -3,6 +3,7 @@
     <string name="search_kw_sb_row_scale">barre état échelle globale taille toutes icônes ligne agrandir réduire icône plus grand petit zoom etat echelle icones reduire icone</string>
     <string name="search_kw_sb_row_offset_y">barre état monter descendre décalage vertical position icône ligne hauteur alignement haut bas etat decalage icone</string>
     <string name="search_kw_sb_dual_row">deux lignes double barre état disposition glisser date notifications etat</string>
+    <string name="search_kw_fused_icon">icône combinée fusion batterie wifi signal anneau gélule charge</string>
     <string name="search_kw_hide_mi_share">mi share partage appareils à proximité masquer</string>
     <string name="search_kw_gesture_bar_lift">barre de gestes animation mouvement ressort</string>
     <string name="search_kw_gesture_bar_bounce">barre de gestes toucher rebond animation</string>

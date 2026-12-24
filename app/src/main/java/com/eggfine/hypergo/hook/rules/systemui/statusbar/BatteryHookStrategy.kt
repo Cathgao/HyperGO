@@ -473,6 +473,8 @@ class BatteryHookStrategy : HookStrategy {
     }
 
     private fun resolveDesiredStyle(view: View, sb: StatusBarConfig): BatteryVisualStyle {
+        // The icon that takes its place has a look of its own, and must not be hidden with the battery.
+        if (sb.fusedIconEnabled) return BatteryVisualStyle.DEFAULT
         val code = if (isStatusBarBattery(view)) sb.batteryStyleStatusBar else sb.batteryStyleControlCenter
         return BatteryVisualStyle.fromCode(code)
     }

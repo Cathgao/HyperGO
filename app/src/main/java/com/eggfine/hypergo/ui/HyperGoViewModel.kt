@@ -104,6 +104,7 @@ enum class HyperGoSubPage(@StringRes val titleRes: Int) {
     // Status bar
     LAYOUT(R.string.page_layout),
     DUAL_ROW(R.string.page_dual_row),
+    FUSED_ICON(R.string.fused_icon),
     ICON_VISIBILITY(R.string.show_icons),
     ICON_ARRANGEMENT(R.string.page_icon_arrangement),
     TAP_GESTURES(R.string.page_tap_gestures),
@@ -202,6 +203,7 @@ private val SUGGESTED_PAGES = listOf(
     HyperGoSubPage.BATTERY,
     HyperGoSubPage.ADS,
     HyperGoSubPage.DUAL_ROW,
+    HyperGoSubPage.FUSED_ICON,
     HyperGoSubPage.INSTALL,
     HyperGoSubPage.FLOATING_WINDOWS,
     HyperGoSubPage.NET_SPEED

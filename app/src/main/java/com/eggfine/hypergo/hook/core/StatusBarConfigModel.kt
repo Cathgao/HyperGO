@@ -181,6 +181,11 @@ object PrefKeys {
     const val DUAL_ROW_ITEM_GAP = "sb_dual_row_item_gap" // dp
     const val DUAL_ROW_BOTTOM_INSET = "sb_dual_row_bottom_inset" // dp, towards the middle
 
+    const val FUSED_ICON_ENABLED = "sb_fused_icon"
+    const val FUSED_ICON_STYLE = "sb_fused_icon_style"
+    const val FUSED_ICON_TWO_ROWS = "sb_fused_icon_two_rows"
+    const val FUSED_ICON_HIDE_ORIGINALS = "sb_fused_icon_hide_originals"
+
     const val ISLAND_UNLOCK_WHITELIST = "sb_island_unlock_wl"
     const val ISLAND_UNLOCK_MEDIA_MINIWINDOW = "sb_island_media_mw"
     const val HIDE_STRONG_TOAST = "sb_hide_strong_toast"
@@ -581,6 +586,15 @@ data class StatusBarConfig(
     val dualRowItemGapDp: Float = 4f, // 0..12
     val dualRowBottomInsetDp: Float = 0f, // 0..32
 
+    /** One icon for battery, Wi-Fi and signal in the place of the battery. */
+    val fusedIconEnabled: Boolean = false,
+    /** See [FusedIconStyle.encode]; blank means the first preset. */
+    val fusedIconCode: String = "",
+    /** With two rows, the icon is as high as both. */
+    val fusedInTwoRows: Boolean = true,
+    /** Hides the icons of the system whose content it shows. */
+    val fusedHidesOriginals: Boolean = true,
+
     val islandUnlockWhitelist: Boolean = false,
     val islandUnlockMediaMiniWindow: Boolean = false,
     val hideStrongToast: Boolean = false,
@@ -600,6 +614,28 @@ data class StatusBarConfig(
     val dualRowLayout: DualRowLayout by lazy(LazyThreadSafetyMode.PUBLICATION) {
         if (dualRowLayoutCode.isBlank()) DualRowPreset.TIME_AND_NOTIFICATIONS.layout else DualRowLayout.decode(dualRowLayoutCode)
     }
+
+    /** [dualRowLayout] with what other settings put into a place of its own. */
+    val shownRowLayout: DualRowLayout by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        var layout = dualRowLayout
+        // Notifications in two lines take up both rows next to the clock, the high icon those at the other end.
+        if (notifTwoLines) layout = layout.moved(RowItem.Notifications, RowZone.TOP_LEFT, Int.MAX_VALUE)
+        if (isFusedIconHigh) layout = layout.moved(RowItem.Battery, RowZone.TOP_RIGHT, Int.MAX_VALUE)
+        layout
+    }
+
+    val isFusedIconHigh: Boolean get() = fusedIconEnabled && dualRowEnabled && fusedInTwoRows
+
+    val fusedIconStyle: FusedIconStyle by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        if (fusedIconCode.isBlank()) FusedIconStyle() else FusedIconStyle.decode(fusedIconCode)
+    }
+
+    /** Status icons that are part of the icon. */
+    val slotsInFusedIcon: Set<String>
+        get() = if (!fusedIconEnabled || !fusedHidesOriginals) emptySet() else buildSet {
+            if (fusedIconStyle.showsWifi) add("wifi")
+            if (fusedIconStyle.showsSignal) add("mobile")
+        }
 
     val clockSegmentText: SegmentText by lazy(LazyThreadSafetyMode.PUBLICATION) {
         SegmentCodec.decode(clockSegments).text
@@ -642,6 +678,7 @@ data class StatusBarConfig(
     fun activeFeatureCount(): Int {
         var count = 0
         if (dualRowEnabled) count++
+        if (fusedIconEnabled) count++
         if (clockEnabled || fontEnabled) count++
         if (mobileHideSim1 || mobileHideSim2 || mobileOnlyDataSim || mobileHideNoSim ||
             mobileCustomTypeEnabled || mobileStandaloneType != 0 || mobileSwapTypeSignal ||
@@ -823,6 +860,10 @@ data class StatusBarConfig(
         editor.putFloat(PrefKeys.DUAL_ROW_DISTANCE, dualRowDistanceDp)
         editor.putFloat(PrefKeys.DUAL_ROW_ITEM_GAP, dualRowItemGapDp)
         editor.putFloat(PrefKeys.DUAL_ROW_BOTTOM_INSET, dualRowBottomInsetDp)
+        editor.putBoolean(PrefKeys.FUSED_ICON_ENABLED, fusedIconEnabled)
+        editor.putString(PrefKeys.FUSED_ICON_STYLE, fusedIconCode)
+        editor.putBoolean(PrefKeys.FUSED_ICON_TWO_ROWS, fusedInTwoRows)
+        editor.putBoolean(PrefKeys.FUSED_ICON_HIDE_ORIGINALS, fusedHidesOriginals)
 
         editor.putBoolean(PrefKeys.ISLAND_UNLOCK_WHITELIST, islandUnlockWhitelist)
         editor.putBoolean(PrefKeys.ISLAND_UNLOCK_MEDIA_MINIWINDOW, islandUnlockMediaMiniWindow)
@@ -1017,6 +1058,10 @@ data class StatusBarConfig(
                 dualRowDistanceDp = sp.getFloat(PrefKeys.DUAL_ROW_DISTANCE, DEFAULT_DUAL_ROW_DISTANCE_DP).coerceIn(12f, 28f),
                 dualRowItemGapDp = sp.getFloat(PrefKeys.DUAL_ROW_ITEM_GAP, 4f).coerceIn(0f, 12f),
                 dualRowBottomInsetDp = sp.getFloat(PrefKeys.DUAL_ROW_BOTTOM_INSET, 0f).coerceIn(0f, 32f),
+                fusedIconEnabled = sp.getBoolean(PrefKeys.FUSED_ICON_ENABLED, false),
+                fusedIconCode = sp.getString(PrefKeys.FUSED_ICON_STYLE, "") ?: "",
+                fusedInTwoRows = sp.getBoolean(PrefKeys.FUSED_ICON_TWO_ROWS, true),
+                fusedHidesOriginals = sp.getBoolean(PrefKeys.FUSED_ICON_HIDE_ORIGINALS, true),
 
                 islandUnlockWhitelist = sp.getBoolean(PrefKeys.ISLAND_UNLOCK_WHITELIST, false),
                 islandUnlockMediaMiniWindow = sp.getBoolean(PrefKeys.ISLAND_UNLOCK_MEDIA_MINIWINDOW, false),

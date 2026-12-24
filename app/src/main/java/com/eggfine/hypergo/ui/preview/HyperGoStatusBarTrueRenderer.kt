@@ -1,5 +1,9 @@
 package com.eggfine.hypergo.ui.preview
 
+import androidx.compose.ui.unit.Dp
+import com.eggfine.hypergo.hook.core.FusedIconStyle
+import com.eggfine.hypergo.hook.core.FusedIconState
+import com.eggfine.hypergo.hook.core.FusedIconPainter
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.eggfine.hypergo.hook.core.RowItem
@@ -1552,6 +1556,32 @@ private fun StartIcons(config: StatusBarConfig, now: StatusBarNow, color: Color,
     }
 }
 
+/** The icon for battery, Wi-Fi and signal, [height] high. */
+@Composable
+fun FusedIconPreview(style: FusedIconStyle, state: FusedIconState, color: Color, height: Dp, modifier: Modifier = Modifier) {
+    val painter = remember { FusedIconPainter() }
+    Canvas(modifier.size(height * style.aspect, height)) {
+        drawIntoCanvas { painter.draw(it.nativeCanvas, size.width / 2f, size.height / 2f, size.height, style, state, color.toArgb()) }
+    }
+}
+
+private fun fusedStateOf(now: StatusBarNow) = FusedIconState(
+    level = now.battery.level,
+    isCharging = now.battery.isCharging,
+    sim1 = 4,
+    sim2 = 3,
+    dataSignal = 4,
+    wifi = if (now.showWifi) 4 else null,
+    networkType = "5G"
+)
+
+/** The icon that is as high as both rows. */
+@Composable
+private fun HighFusedIcon(config: StatusBarConfig, state: FusedIconState, color: Color, scale: Float, modifier: Modifier = Modifier) {
+    val style = config.fusedIconStyle
+    FusedIconPreview(style, state, color, (FusedIconStyle.TWO_ROW_HEIGHT_DP * style.size / 100f * scale).dp, modifier)
+}
+
 /** Status icons and battery at the other end of a single row. */
 @Composable
 private fun EndIcons(config: StatusBarConfig, now: StatusBarNow, color: Color, scale: Float) {
@@ -1565,6 +1595,7 @@ private fun EndIcons(config: StatusBarConfig, now: StatusBarNow, color: Color, s
         config.leftContainerSlots,
         config.compoundIconEnabled,
         config.compoundIconPriority,
+        config.slotsInFusedIcon,
         now.showWifi
     ) {
         buildEffectiveRightOrder(config, now.showWifi)
@@ -1625,7 +1656,7 @@ private fun EndIcons(config: StatusBarConfig, now: StatusBarNow, color: Color, s
         )
     }
 
-    val batStyle = BatteryVisualStyle.fromCode(config.batteryStyleStatusBar)
+    val batStyle = if (config.fusedIconEnabled) BatteryVisualStyle.DEFAULT else BatteryVisualStyle.fromCode(config.batteryStyleStatusBar)
     if (batStyle != BatteryVisualStyle.HIDDEN && batStyle != BatteryVisualStyle.TOP_LINE) {
         val padS = if (config.batteryPaddingStartDp >= 0) {
             with(density) { (config.batteryPaddingStartDp.dp.toPx() * scale).toDp() }
@@ -1639,11 +1670,15 @@ private fun EndIcons(config: StatusBarConfig, now: StatusBarNow, color: Color, s
         }
         Box(modifier = Modifier.padding(start = padS, end = padE)) {
             ScaledSlotBox(scale = scale) {
-                TrueBatteryStyleIcon(
-                    styleCode = config.batteryStyleStatusBar,
-                    color = color,
-                    config = config
-                )
+                if (config.fusedIconEnabled) {
+                    FusedIconPreview(config.fusedIconStyle, fusedStateOf(now), color, (FusedIconStyle.HEIGHT_DP * config.fusedIconStyle.size / 100f).dp)
+                } else {
+                    TrueBatteryStyleIcon(
+                        styleCode = config.batteryStyleStatusBar,
+                        color = color,
+                        config = config
+                    )
+                }
             }
         }
     }
@@ -1685,6 +1720,7 @@ fun CompactStatusBar(config: StatusBarConfig, color: Color, modifier: Modifier =
                             modifier = Modifier
                         )
                     }
+                    if (config.isFusedIconHigh) HighFusedIcon(config, fusedStateOf(now), color, 1f)
                 } else {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         StartIcons(config, now, color, 1f)
@@ -1696,7 +1732,10 @@ fun CompactStatusBar(config: StatusBarConfig, color: Color, modifier: Modifier =
             }
         ) { measurables, constraints ->
             // Start and end of the first row, then of the second.
-            val rows = measurables.map { it.measure(Constraints()) }.chunked(2)
+            val parts = measurables.map { it.measure(Constraints()) }
+            val rows = parts.take(4).chunked(2)
+            val icon = parts.getOrNull(4)
+            val taken = icon?.let { it.width + 5.dp.toPx() } ?: 0f
             val rowScale = config.rowScale.coerceIn(0.6f, 1.4f)
             val sizes = if (rows.size == 1) {
                 listOf(rowScale)
@@ -1705,17 +1744,22 @@ fun CompactStatusBar(config: StatusBarConfig, color: Color, modifier: Modifier =
             }
             val gap = 10.dp.toPx()
             val fit = rows.indices.minOf { row ->
-                val wanted = rows[row].sumOf { it.width } * sizes[row]
+                val wanted = rows[row].sumOf { it.width } * sizes[row] + taken
                 if (wanted > 0f) ((constraints.maxWidth - gap) / wanted) else 1f
             }.coerceIn(0.2f, 1f)
             val heights = rows.indices.map { row -> rows[row].maxOf { it.height } * sizes[row] * fit }
             val distance = if (rows.size == 1) 0f else config.dualRowDistanceDp.dp.toPx() * fit
             layout(constraints.maxWidth, (heights.first() / 2 + distance + heights.last() / 2).roundToInt()) {
+                icon?.placeWithLayer(constraints.maxWidth - icon.width, ((heights.first() + distance - icon.height) / 2f).roundToInt()) {
+                    scaleX = fit
+                    scaleY = fit
+                    transformOrigin = TransformOrigin(1f, 0.5f)
+                }
                 rows.forEachIndexed { row, ends ->
                     val center = heights.first() / 2 + distance * row
                     ends.forEachIndexed { end, part ->
                         part.placeWithLayer(
-                            x = if (end == 0) 0 else constraints.maxWidth - part.width,
+                            x = if (end == 0) 0 else constraints.maxWidth - part.width - (taken * fit).roundToInt(),
                             y = (center - part.height / 2f).roundToInt()
                         ) {
                             scaleX = sizes[row] * fit
@@ -1987,6 +2031,22 @@ fun TrueHyperOsStatusBarPreview(
                         }
                     }
 
+                    // Next to the icon that is as high as both rows
+                    val highIconDp = if (config.isFusedIconHigh) {
+                        val style = config.fusedIconStyle
+                        ((FusedIconStyle.TWO_ROW_HEIGHT_DP * style.size / 100f * style.aspect + config.dualRowItemGapDp) * scale).dp
+                    } else {
+                        0.dp
+                    }
+                    if (config.isFusedIconHigh) {
+                        HighFusedIcon(
+                            config, fusedStateOf(now), barFg, scale,
+                            Modifier
+                                .align(Alignment.CenterEnd)
+                                .padding(end = scaledPadEndDp)
+                                .graphicsLayer { translationY = rowOffsetPx }
+                        )
+                    }
                     if (config.dualRowEnabled) {
                         for (zone in RowZone.entries) {
                             DualRowZone(
@@ -2003,7 +2063,7 @@ fun TrueHyperOsStatusBarPreview(
                                     .align(if (zone.isLeft) Alignment.CenterStart else Alignment.CenterEnd)
                                     .padding(
                                         start = if (zone.isLeft) scaledPadStartDp else 0.dp,
-                                        end = if (zone.isLeft) 0.dp else scaledPadEndDp
+                                        end = if (zone.isLeft) 0.dp else scaledPadEndDp + highIconDp
                                     )
                                     .graphicsLayer {
                                         val size = rowScale * if (zone.isTop) config.dualRowTopScale else config.dualRowBottomScale
@@ -2015,7 +2075,7 @@ fun TrueHyperOsStatusBarPreview(
                                         translationX = if (zone.isLeft) inset else -inset
                                         transformOrigin = TransformOrigin(if (zone.isLeft) 0f else 1f, 0.5f)
                                     }
-                                    .widthIn(max = if (zone.isLeft) leftMaxWidthDp else rightMaxWidthDp)
+                                    .widthIn(max = if (zone.isLeft) leftMaxWidthDp else (rightMaxWidthDp - highIconDp).coerceAtLeast(1.dp))
                                     .clipToBounds()
                             )
                         }
@@ -2128,7 +2188,7 @@ private fun DualRowZone(
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
-    val layout = config.dualRowLayout
+    val layout = config.shownRowLayout
     val typeface = remember(config.fontEnabled, config.fontMode, config.fontWeightClock, remoteVer) {
         PreviewAssetCache.resolveGlobalTypeface(config, config.fontWeightClock, 560, remoteVer)
     }
@@ -2157,12 +2217,18 @@ private fun DualRowZone(
                     )
                 }
 
-                RowItem.Battery -> {
+                RowItem.Battery -> if (!config.isFusedIconHigh) {
                     if (config.batteryDetailEnabled && zone.isTop && config.batteryDetailLeftSide) {
                         TrueBatteryDetailLabel(config, snapshot, color, scale, remoteVer)
                     }
                     val style = BatteryVisualStyle.fromCode(config.batteryStyleStatusBar)
-                    if (style != BatteryVisualStyle.HIDDEN && style != BatteryVisualStyle.TOP_LINE) {
+                    if (config.fusedIconEnabled) {
+                        val state = FusedIconState(
+                            level = snapshot.level, isCharging = snapshot.isCharging, sim1 = 4, sim2 = 3, dataSignal = 4,
+                            wifi = if (showWifi) 4 else null, networkType = "5G"
+                        )
+                        FusedIconPreview(config.fusedIconStyle, state, color, (FusedIconStyle.HEIGHT_DP * config.fusedIconStyle.size / 100f * scale).dp)
+                    } else if (style != BatteryVisualStyle.HIDDEN && style != BatteryVisualStyle.TOP_LINE) {
                         ScaledSlotBox(scale = scale) {
                             TrueBatteryStyleIcon(styleCode = config.batteryStyleStatusBar, color = color, config = config)
                         }
@@ -2172,7 +2238,7 @@ private fun DualRowZone(
                     }
                 }
 
-                is RowItem.Icon -> if (item.slot !in config.hiddenStatusBarSlots) when (item.slot) {
+                is RowItem.Icon -> if (item.slot !in config.hiddenStatusBarSlots && item.slot !in config.slotsInFusedIcon) when (item.slot) {
                     "network_speed" -> if (config.netSpeedEnabled) {
                         ScaledSlotBox(scale = scale) {
                             TrueNetSpeedStylePreview(config.netSpeedStyle, color, config = config, useLiveTraffic = true)
@@ -2685,7 +2751,7 @@ private fun buildEffectiveRightOrder(config: StatusBarConfig, showWifiInStrip: B
     }
 
     return base.filter { slot ->
-        if (config.hiddenStatusBarSlots.contains(slot)) return@filter false
+        if (config.hiddenStatusBarSlots.contains(slot) || slot in config.slotsInFusedIcon) return@filter false
         if (config.leftContainerEnabled && config.leftContainerSlots.contains(slot)) return@filter false
         when {
             slot == "wifi" -> showWifiInStrip

@@ -3,6 +3,7 @@
     <string name="search_kw_sb_row_scale">status bar overall scale all icons size row scale enlarge shrink icons bigger smaller</string>
     <string name="search_kw_sb_row_offset_y">status bar move up down vertical offset icon position row position height alignment</string>
     <string name="search_kw_sb_dual_row">two rows second row dual double line status bar layout zones drag time above notifications date below</string>
+    <string name="search_kw_fused_icon">combined fused icon battery wifi signal sim one ring pill charging color</string>
     <string name="search_kw_hide_mi_share">mi share nearby sharing share sheet hide device discovery</string>
     <string name="search_kw_gesture_bar_lift">gesture bar home indicator lift animation follow finger ios spring</string>
     <string name="search_kw_gesture_bar_bounce">gesture bar home indicator tap bounce spring press animation</string>

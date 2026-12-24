@@ -79,6 +79,7 @@ import com.eggfine.hypergo.hook.rules.systemui.statusbar.DynamicIslandAndToastSt
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.IconTunerAndOrderStrategy
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.LeftAndCompoundIconStrategy
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.NetworkSpeedHookStrategy
+import com.eggfine.hypergo.hook.rules.systemui.statusbar.FusedIconStrategy
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.NotificationLinesStrategy
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.NotificationMaxNumberStrategy
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.RegionSamplingStrategy
@@ -122,6 +123,7 @@ class HyperGoModuleEntry : XposedModule() {
             DualRowStatusBarStrategy(),
             NotificationMaxNumberStrategy(),
             NotificationLinesStrategy(),
+            FusedIconStrategy(),
             StatusBarGestureStrategy(),
             RegionSamplingStrategy(),
             DynamicIslandAndToastStrategy(),

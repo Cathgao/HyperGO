@@ -130,6 +130,7 @@ private val HyperGoSubPage.symbol: VariableSymbol
         HyperGoSubPage.STATUS_BAR -> MiuixIcons.Symbol.NotificationsStatusBar
         HyperGoSubPage.LAYOUT -> MiuixIcons.Symbol.ScreenSize
         HyperGoSubPage.DUAL_ROW -> MiuixIcons.Symbol.IcSplitScreenVertical
+        HyperGoSubPage.FUSED_ICON -> MiuixIcons.Symbol.Battery
         HyperGoSubPage.ICON_VISIBILITY -> MiuixIcons.Symbol.Privacy
         HyperGoSubPage.ICON_ARRANGEMENT -> MiuixIcons.Symbol.Sort1
         HyperGoSubPage.TAP_GESTURES -> MiuixIcons.Symbol.HapticIntensity
@@ -190,6 +191,7 @@ private val HyperGoSubPage.materialIcon: ImageVector
         HyperGoSubPage.STATUS_BAR -> Icons.Rounded.WebAsset
         HyperGoSubPage.LAYOUT -> Icons.Rounded.AspectRatio
         HyperGoSubPage.DUAL_ROW -> Icons.Rounded.HorizontalSplit
+        HyperGoSubPage.FUSED_ICON -> Icons.Rounded.BatteryFull
         HyperGoSubPage.ICON_VISIBILITY -> Icons.Rounded.Visibility
         HyperGoSubPage.ICON_ARRANGEMENT -> Icons.Rounded.SwapVert
         HyperGoSubPage.TAP_GESTURES -> Icons.Rounded.TouchApp

@@ -38,6 +38,7 @@ import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.clockText
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
+import java.util.Collections
 import java.util.Date
 import java.util.Locale
 import java.util.WeakHashMap
@@ -241,12 +242,9 @@ private class DualRowBar(
             return
         }
         isActive = true
-        // Notifications in two lines take up both rows next to the clock.
-        val layout = if (sb.notifTwoLines) {
-            sb.dualRowLayout.moved(RowItem.Notifications, RowZone.TOP_LEFT, Int.MAX_VALUE)
-        } else {
-            sb.dualRowLayout
-        }
+        val layout = sb.shownRowLayout
+        FusedIcons.twoRowScale = if (sb.isFusedIconHigh) sb.rowScale * sb.dualRowTopScale else null
+        allowDrawingOutside(sb.isFusedIconHigh)
         val row = secondRow ?: SecondRowView(context).also {
             secondRow = it
             frame.addView(it, FrameLayout.LayoutParams(MATCH, MATCH))
@@ -281,6 +279,8 @@ private class DualRowBar(
         for (item in textViews.keys) extras.remove(extraKey(item))
         extras.batteryOutOfRow = false
         resetBattery()
+        FusedIcons.twoRowScale = null
+        allowDrawingOutside(false)
         systemIcons.requestLayout()
         (textViews.values + iconHosts.values).forEach { (it.parent as? ViewGroup)?.removeView(it) }
         textViews.clear()
@@ -384,7 +384,7 @@ private class DualRowBar(
             extras.batteryOutOfRow = outOfRow
             systemIcons.requestLayout()
         }
-        if (!outOfRow) resetBattery()
+        if (!outOfRow && !config.isFusedIconHigh) resetBattery()
     }
 
     private fun resetBattery() {
@@ -532,7 +532,12 @@ private class DualRowBar(
         val icons = positionInFrame(systemIcons)
         val clockMargin = clockParams?.second ?: 0
         // Level with what is drawn: the picture of the battery ends a little before its view does
-        val batteryInset = if (SystemIconExtras.obtain(systemIcons).batteryOutOfRow || isHidden(battery)) 0 else dp(BATTERY_INSET_DP)
+        val batteryInset = when {
+            SystemIconExtras.obtain(systemIcons).batteryOutOfRow || isHidden(battery) -> 0
+            // The second row ends next to the icon that is as high as both.
+            config.isFusedIconHigh -> (battery.width * endTransform().scale).toInt() + dp(config.dualRowItemGapDp)
+            else -> dp(BATTERY_INSET_DP)
+        }
         val outerLeft = if (rtl) icons.left + systemIcons.paddingLeft + batteryInset else start.left + clockMargin
         val outerRight = if (rtl) start.right - clockMargin else icons.right - systemIcons.paddingRight - batteryInset
 
@@ -577,8 +582,57 @@ private class DualRowBar(
 
     private val batteryMatrix = Matrix()
 
+    /** How the first row moves the block with the status icons. */
+    private fun endTransform(): RowTransform {
+        var block: View? = systemIcons
+        while (block != null) {
+            RowTransforms.of(block)?.let { return it }
+            block = block.parent as? View
+        }
+        return RowTransform(anchorStart = false, scale = 1f, dyPx = 0f)
+    }
+
+    /** From the first row to the middle of both, inside of the block that [endTransform] moves. */
+    private fun shiftToMiddle(): Float = endTransform().let { (config.rowOffsetYDp * context.resources.displayMetrics.density - it.dyPx) / it.scale }
+
+    private val clipping = HashMap<ViewGroup, Boolean>()
+
+    /** The icons in the header of Control Center that [shrinkIntoHeader] has moved. */
+    private val headerIcons: MutableSet<View> = Collections.newSetFromMap(WeakHashMap())
+
+    /** The high icon reaches over the lower edge of the views around it, which are moved up with the first row. */
+    private fun allowDrawingOutside(allow: Boolean) {
+        if (!allow) {
+            headerIcons.forEach { it.animationMatrix = null }
+            headerIcons.clear()
+        }
+        if (allow == clipping.isNotEmpty()) return
+        if (!allow) {
+            clipping.forEach { (view, clips) -> view.clipChildren = clips }
+            clipping.clear()
+            return
+        }
+        var parent = battery.parent as? ViewGroup
+        while (parent != null) {
+            clipping[parent] = parent.clipChildren
+            parent.clipChildren = false
+            if (parent === frame) break
+            parent = parent.parent as? ViewGroup
+        }
+    }
+
+    private fun setBatteryMatrix(wanted: Matrix) {
+        if (wanted == batteryMatrix) return
+        batteryMatrix.set(wanted)
+        battery.animationMatrix = Matrix(wanted)
+    }
+
     /** Draws the battery over [batterySpace]; its place in the view tree does not change. */
     private fun placeBattery() {
+        if (config.isFusedIconHigh) {
+            setBatteryMatrix(Matrix().apply { setTranslate(0f, shiftToMiddle()) })
+            return
+        }
         if (!SystemIconExtras.obtain(systemIcons).batteryOutOfRow || batterySpace.parent == null) return
         if (battery.visibility != View.GONE && batterySpace.measuredWidth != battery.measuredWidth) batterySpace.requestLayout()
 
@@ -591,10 +645,7 @@ private class DualRowBar(
         } else {
             Matrix().apply { setScale(0f, 0f) } // no room for it
         }
-        if (wanted != batteryMatrix) {
-            batteryMatrix.set(wanted)
-            battery.animationMatrix = Matrix(wanted)
-        }
+        setBatteryMatrix(wanted)
     }
 
     /** Notification icons come and go; the first row should not jump for a moment without them. */
@@ -674,18 +725,21 @@ private class DualRowBar(
 
     fun onShadeExpansion(controller: Any, expansion: Float) {
         val header = ReflectHelper.invokeMethod(ReflectHelper.getFieldValue<Any>(controller, "headerController"), "get")
-        ReflectHelper.getFieldValue<Any>(header, "controlCenterFakeStatusBar")?.let(::mirrorFirstRow)
-
         val collapsed = 1f - expansion.coerceIn(0f, 1f)
+        // On the lock screen there is another status bar.
+        val isLocked = ReflectHelper.invokeMethod(ReflectHelper.getFieldValue<Any>(controller, "statusBarStateController"), "getState") != 0
+        ReflectHelper.getFieldValue<Any>(header, "controlCenterFakeStatusBar")?.let { copy ->
+            val own = ReflectHelper.getFieldValue<View>(header, "controlCenterSystemIcons")
+            mirrorFirstRow(copy, own, if (isLocked) 0f else collapsed, if (isLocked) 1f else endTransform().scale)
+        }
+
         if (collapsed <= 0f || collapsed >= 1f) {
             if (snapshotOwner === controller) dropSnapshot()
             return
         }
         if (snapshotOwner !== controller) dropSnapshot()
         snapshotOwner = controller
-        // On the lock screen there is another status bar.
-        val state = ReflectHelper.getFieldValue<Any>(controller, "statusBarStateController")
-        if (ReflectHelper.invokeMethod(state, "getState") != 0) return
+        if (isLocked) return
         val host = ReflectHelper.getFieldValue<View>(header, "controlCenterHeaderView")?.parent as? ViewGroup ?: return
         val view = snapshot ?: takeSnapshot(host) ?: return
         view.alpha = (1f - (1f - collapsed) / FADE_DISTANCE).coerceIn(0f, 1f)
@@ -733,7 +787,7 @@ private class DualRowBar(
     }
 
     /** The icons that move into Control Center start from the layout of the real ones. */
-    private fun mirrorFirstRow(copy: Any) {
+    private fun mirrorFirstRow(copy: Any, ownIcons: View?, collapsed: Float, rowScale: Float) {
         val area = ReflectHelper.getFieldValue<ViewGroup>(ReflectHelper.getFieldValue<Any>(copy, "delegate"), "statusBarArea")
             ?: return
         val real = SystemIconExtras.obtain(systemIcons)
@@ -743,8 +797,38 @@ private class DualRowBar(
             extras.batteryOutOfRow = real.batteryOutOfRow
             area.requestLayout()
         }
-        ReflectHelper.getFieldValue<View>(area, "mBattery")?.let { icon ->
+        val copied = ReflectHelper.getFieldValue<View>(area, "mBattery")
+        if (config.isFusedIconHigh) {
+            shrinkIntoHeader(copied ?: return, ReflectHelper.getFieldValue<View>(ownIcons, "mBattery") ?: return, collapsed, rowScale)
+            return
+        }
+        copied?.let { icon ->
             if (icon.animationMatrix != battery.animationMatrix) icon.animationMatrix = battery.animationMatrix?.let { Matrix(it) }
+        }
+    }
+
+    /** The high icon becomes as small as the one in Control Center on its way there, and both stay the same size. */
+    private fun shrinkIntoHeader(copy: View, own: View, collapsed: Float, rowScale: Float) {
+        val high = (FusedIcons.of(copy)?.iconHeight ?: return) * rowScale
+        val usual = FusedIcons.of(own)?.iconHeight ?: return
+        // SystemUI's blocks get the scale and offset of the row as well, fading out in the same way.
+        val row = 1f + (rowScale - 1f) * collapsed
+        val height = usual + (high - usual) * collapsed
+        val shift = shiftToMiddle() * endTransform().scale * collapsed / row
+        for (icon in listOf(copy, own)) {
+            val measured = FusedIcons.of(icon)?.iconHeight?.takeIf { it > 0f } ?: continue
+            var parent = icon.parent as? ViewGroup
+            repeat(3) {
+                parent?.clipChildren = false
+                parent = parent?.parent as? ViewGroup
+            }
+            val end = if (icon.layoutDirection == View.LAYOUT_DIRECTION_RTL) 0f else icon.width.toFloat()
+            val scale = height / (row * measured)
+            headerIcons += icon
+            icon.animationMatrix = Matrix().apply {
+                setScale(scale, scale, end, icon.height / 2f)
+                postTranslate(0f, shift)
+            }
         }
     }
 

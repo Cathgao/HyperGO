@@ -205,6 +205,15 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
         }
     }
 
+    statusBar(HyperGoSubPage.FUSED_ICON) {
+        switch(R.string.fused_icon, { fusedIconEnabled }, { copy(fusedIconEnabled = it) })
+        within(R.string.fused_icon, { fusedIconEnabled }) {
+            entry(R.string.fused_look, { fusedIconCode }, { copy(fusedIconCode = it) }) { getString(R.string.custom) }
+            switch(R.string.fused_hide_originals, { fusedHidesOriginals }, { copy(fusedHidesOriginals = it) })
+            switch(R.string.fused_two_rows, { fusedInTwoRows }, { copy(fusedInTwoRows = it) })
+        }
+    }
+
     statusBar(HyperGoSubPage.ICON_ARRANGEMENT) {
         switch(R.string.enable_custom_icon_order, { iconCustomOrderEnabled }, { copy(iconCustomOrderEnabled = it) })
         within(R.string.enable_custom_icon_order, { iconCustomOrderEnabled }) {

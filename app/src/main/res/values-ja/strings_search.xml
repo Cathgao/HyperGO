@@ -3,6 +3,7 @@
     <string name="search_kw_sb_row_scale">ステータスバー 全体 サイズ 大きさ 倍率 拡大 縮小 アイコン 大きく 小さく スケール scale</string>
     <string name="search_kw_sb_row_offset_y">ステータスバー 全体 上下 位置 移動 垂直 オフセット アイコン位置 高さ 揃え ずらす</string>
     <string name="search_kw_sb_dual_row">2段 二段 2行 ステータスバー レイアウト ドラッグ 日付 通知</string>
+    <string name="search_kw_fused_icon">まとめ 統合 アイコン バッテリー 電波 Wi-Fi リング カプセル</string>
     <string name="search_kw_hide_mi_share">Mi Share 共有 近くのデバイス 隠す</string>
     <string name="search_kw_gesture_bar_lift">ジェスチャーバー ホームバー 動く アニメーション</string>
     <string name="search_kw_gesture_bar_bounce">ジェスチャーバー タップ 弾む アニメーション</string>

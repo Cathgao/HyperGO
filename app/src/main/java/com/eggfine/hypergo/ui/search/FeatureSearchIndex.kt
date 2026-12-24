@@ -134,6 +134,14 @@ object FeatureSearchIndex {
             setStatusBarBool = { c, v -> c.copy(dualRowEnabled = v) }
         ),
         SearchableFeature(
+            id = "fused_icon",
+            titleRes = R.string.fused_icon,
+            keywordsRes = R.string.search_kw_fused_icon,
+            targetPage = HyperGoSubPage.FUSED_ICON,
+            getStatusBarBool = { it.fusedIconEnabled },
+            setStatusBarBool = { c, v -> c.copy(fusedIconEnabled = v) }
+        ),
+        SearchableFeature(
             id = "clock_segments",
             titleRes = R.string.clock_segments,
             keywordsRes = R.string.search_kw_clock_segments,

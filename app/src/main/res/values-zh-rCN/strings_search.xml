@@ -3,6 +3,7 @@
     <string name="search_kw_sb_row_scale">状态栏整体缩放 所有图标大小 整行缩放 图标放大 图标缩小 状态栏大小</string>
     <string name="search_kw_sb_row_offset_y">状态栏整体上移 下移 垂直偏移 图标位置 整行位置 高度对齐</string>
     <string name="search_kw_sb_dual_row">双排 两排 双行 第二排 状态栏布局 四区 拖动 时间在上通知在下 日期</string>
+    <string name="search_kw_fused_icon">融合 合并 图标 电池 电量 信号 双卡 Wi-Fi 一体 圆环 胶囊 充电 颜色</string>
     <string name="search_kw_hide_mi_share">小米互传 互传 分享面板 附近设备 隐藏 去除</string>
     <string name="search_kw_gesture_bar_lift">小白条 提示线 手势条 上移 跟手 动画 回弹 iOS 动态</string>
     <string name="search_kw_gesture_bar_bounce">小白条 提示线 手势条 点击 弹动 回弹 按压 动画</string>

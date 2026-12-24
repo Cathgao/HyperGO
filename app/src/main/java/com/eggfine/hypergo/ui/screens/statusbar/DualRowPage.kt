@@ -85,10 +85,10 @@ private val DualRowPreset.labelRes: Int
     }
 
 @Composable
-private fun RowItem.label(layout: DualRowLayout): String = when (this) {
+private fun RowItem.label(layout: DualRowLayout, fused: Set<String>?): String = when (this) {
     RowItem.Clock -> stringResource(R.string.clock)
     RowItem.Notifications -> stringResource(R.string.row_item_notifications)
-    RowItem.Battery -> stringResource(R.string.battery)
+    RowItem.Battery -> stringResource(if (fused != null) R.string.fused_icon else R.string.battery)
     is RowItem.Text -> {
         val text = remember(layout, id) { layout.text(this).segments.joinToString("") { it.text } }
         rememberRendered(text, rememberNow(LABEL_INTERVAL_MS)).trim().let { if (it.length > 14) it.take(13) + "…" else it }
@@ -102,7 +102,7 @@ private fun RowItem.label(layout: DualRowLayout): String = when (this) {
             "mobile" -> R.string.page_mobile_signal
             else -> R.string.row_item_other_icons
         }
-    )
+    ).let { if (fused != null && slot in fused) stringResource(R.string.row_item_in_fused_icon, it) else it }
 }
 
 private const val LABEL_INTERVAL_MS = 3000L
@@ -115,10 +115,11 @@ fun DualRowPage(
     modifier: Modifier = Modifier,
     onUpdate: ((StatusBarConfig) -> StatusBarConfig) -> Unit
 ) {
-    val layout = config.dualRowLayout
+    val layout = config.shownRowLayout
     var selected by remember { mutableStateOf<RowItem?>(null) }
     fun update(change: (DualRowLayout) -> DualRowLayout) =
         onUpdate { it.copy(dualRowLayoutCode = change(it.dualRowLayout).encode()) }
+    val fused = if (config.fusedIconEnabled) config.slotsInFusedIcon else null
 
     HyperGoPageList(
         contentPadding = contentPadding,
@@ -143,6 +144,7 @@ fun DualRowPage(
             HyperGoCard {
                 ZoneEditor(
                     layout = layout,
+                    fused = fused,
                     onMove = { item, zone, index -> update { it.moved(item, zone, index) } },
                     onSelect = { selected = it }
                 )
@@ -201,7 +203,7 @@ fun DualRowPage(
     val item = selected
     HyperGoBottomSheet(
         show = item != null,
-        title = item?.label(layout) ?: "",
+        title = item?.label(layout, fused) ?: "",
         onDismiss = { selected = null }
     ) {
         var shown by remember { mutableStateOf(item) }
@@ -209,6 +211,7 @@ fun DualRowPage(
         ItemSettings(
             item = shown ?: return@HyperGoBottomSheet,
             layout = layout,
+            isFusedIconHigh = config.isFusedIconHigh,
             onMove = { zone -> shown?.let { target -> update { it.moved(target, zone, Int.MAX_VALUE) } } },
             onTextChange = { id, code -> update { it.withText(id, code) } },
             onDelete = { id ->
@@ -223,6 +226,7 @@ fun DualRowPage(
 private fun ItemSettings(
     item: RowItem,
     layout: DualRowLayout,
+    isFusedIconHigh: Boolean,
     onMove: (RowZone) -> Unit,
     onTextChange: (String, String) -> Unit,
     onDelete: (String) -> Unit
@@ -259,7 +263,7 @@ private fun ItemSettings(
                     stringResource(
                         when (item) {
                             RowItem.Notifications -> R.string.dual_row_notifications_hint
-                            RowItem.Battery -> R.string.dual_row_battery_hint
+                            RowItem.Battery -> if (isFusedIconHigh) R.string.dual_row_fused_hint else R.string.dual_row_battery_hint
                             else -> R.string.dual_row_item_hint
                         }
                     )
@@ -302,6 +306,8 @@ private fun DpSlider(
 @Composable
 private fun ZoneEditor(
     layout: DualRowLayout,
+    /** Status icons that are part of the fused icon, or `null` without it. */
+    fused: Set<String>?,
     onMove: (RowItem, RowZone, Int) -> Unit,
     onSelect: (RowItem) -> Unit
 ) {
@@ -337,7 +343,7 @@ private fun ZoneEditor(
             for (item in layout.items(zone)) {
                 key(item) {
                     ItemChip(
-                        text = item.label(layout),
+                        text = item.label(layout, fused),
                         modifier = Modifier
                             .onGloballyPositioned { chips[item] = it.boundsInRoot() }
                             .alpha(if (dragged == item) 0.3f else 1f)
@@ -389,7 +395,7 @@ private fun ZoneEditor(
             dragged?.let { item ->
                 val size = chips[item]?.size
                 ItemChip(
-                    text = item.label(layout),
+                    text = item.label(layout, fused),
                     modifier = Modifier
                         .zIndex(1f)
                         .offset {

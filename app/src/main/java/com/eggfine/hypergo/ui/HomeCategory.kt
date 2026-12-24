@@ -19,6 +19,7 @@ enum class HomeCategory(
             listOf(
                 HyperGoSubPage.LAYOUT,
                 HyperGoSubPage.DUAL_ROW,
+                HyperGoSubPage.FUSED_ICON,
                 HyperGoSubPage.ICON_VISIBILITY,
                 HyperGoSubPage.ICON_ARRANGEMENT,
                 HyperGoSubPage.TAP_GESTURES
