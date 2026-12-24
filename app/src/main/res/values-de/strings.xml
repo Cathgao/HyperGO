@@ -1393,7 +1393,6 @@
     <string name="framework_not_connected">Framework nicht verbunden</string>
     <string name="hot_reload_all_running_targets">Hot Reload für alle laufenden Apps</string>
     <string name="runs_asynchronously_through_libxposed_api_102">Läuft im Hintergrund und meldet, wenn es fertig ist</string>
-    <string name="requires_lsposed_api_102_plus">Erfordert LSPosed API 102 oder höher</string>
     <string name="refresh_framework_connection">Framework-Verbindung aktualisieren</string>
     <string name="scope_sync_active">Geltungsbereiche (%1$s / %2$s aktiv)</string>
     <string name="all_declared_scopes_are_ready">Alle Geltungsbereiche sind aktiv</string>
@@ -1471,7 +1470,6 @@
     <string name="scopes_requested">Geltungsbereiche angefordert (%1$s)</string>
     <string name="scope_request_rejected">Anforderung abgelehnt: %1$s</string>
     <string name="scope_request_error">Geltungsbereiche konnten nicht angefordert werden: %1$s</string>
-    <string name="hot_reload_api_unsupported">Framework-API %1$s unterstützt kein Hot Reload. 102 oder höher ist erforderlich</string>
     <string name="hot_reload_no_targets">Keine laufenden Apps für Hot Reload verfügbar</string>
     <string name="hot_reload_done">Hot Reload abgeschlossen: %1$s / %2$s erfolgreich</string>
     <string name="backup_open_output_failed">Datei konnte nicht geschrieben werden</string>
@@ -1695,6 +1693,7 @@
     <string name="status_resume">Wieder einschalten</string>
     <string name="status_inactive">Nicht aktiv</string>
     <string name="status_inactive_details">LSPosed hat HyperGO\nnoch nicht geladen</string>
+    <string name="status_outdated_details">LSPosed unterstützt nur API %1$s\nHyperGO braucht %2$s</string>
     <string name="update_to">%1$s ist verfügbar</string>
     <string name="update_notes">Was ist neu</string>
     <string name="update_now">Laden</string>

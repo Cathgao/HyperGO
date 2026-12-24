@@ -10,7 +10,7 @@
 
 <a href="https://github.com/EggFine/HyperGO/releases"><img src="https://img.shields.io/github/v/release/EggFine/HyperGO?include_prereleases&display_name=release&style=flat-square&labelColor=0D2430&color=1F86AE&label=%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC" alt="最新版本"></a>
 <img src="https://img.shields.io/badge/HyperOS-4-1F86AE?style=flat-square&labelColor=0D2430" alt="HyperOS 4">
-<img src="https://img.shields.io/badge/LSPosed-API%20101%2B-2A9AA5?style=flat-square&labelColor=0D2430" alt="LSPosed API 101+">
+<img src="https://img.shields.io/badge/LSPosed-API%20102%2B-2A9AA5?style=flat-square&labelColor=0D2430" alt="LSPosed API 102+">
 <a href="LICENSE"><img src="https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-GPL--3.0-3DB39C?style=flat-square&labelColor=0D2430" alt="GPL-3.0"></a>
 
 <br>
@@ -78,7 +78,7 @@ HyperGO 自己的界面有玻璃、原版和 Material 3 三种风格。光效可
 
 ## 安装
 
-需要 **HyperOS 4**、**arm64-v8a**，以及支持 libxposed API 101 或更高版本的 **LSPosed**。
+需要 **HyperOS 4**、**arm64-v8a**，以及支持 libxposed API 102 的 **LSPosed**，建议用最新版。
 
 1. 从 [Releases](https://github.com/EggFine/HyperGO/releases) 下载 APK 并安装，在 LSPosed 管理器里启用 HyperGO。
 2. 重启手机，打开 HyperGO。首页显示「已激活」就可以用了，缺少作用域时按提示添加。
@@ -110,6 +110,8 @@ HyperGO 自己的界面有玻璃、原版和 Material 3 三种风格。光效可
 <br>
 
 某项功能连续出错三次后，HyperGO 会自动停用它，恢复系统原来的行为。次数可以在设置里改，首页会显示停用了几项。
+
+如果系统界面、某个应用或整个系统接连崩溃，HyperGO 会暂停在其中运行，重启也不会自动恢复，直到你在 HyperGO 里点恢复。
 
 如果还是不正常，在 HyperGO 里关掉刚打开的功能，或者在 LSPosed 管理器里停用 HyperGO，然后重启。
 

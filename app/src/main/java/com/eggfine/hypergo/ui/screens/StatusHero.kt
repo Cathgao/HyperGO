@@ -64,6 +64,8 @@ import com.eggfine.hypergo.data.UiStyle
 import com.eggfine.hypergo.data.ModuleScopes
 import com.eggfine.hypergo.ui.HyperGoUiState
 import com.eggfine.hypergo.ui.ModuleStatus
+import com.eggfine.hypergo.ui.REQUIRED_API
+import com.eggfine.hypergo.ui.isFrameworkOutdated
 import com.eggfine.hypergo.ui.designsystem.HighlightedRow
 import com.eggfine.hypergo.ui.designsystem.LocalAppearance
 import com.eggfine.hypergo.ui.designsystem.LocalIsDarkTheme
@@ -107,7 +109,7 @@ private class StatusText(
 /** The row of the diagnostics page that names what was turned off. */
 internal fun HyperGoUiState.trippedRow(resources: Resources): HighlightedRow = HighlightedRow(
     resources.getString(
-        if (trippedHooks.isEmpty() && nativeHomeFuseTripped) R.string.double_crash_fuse else R.string.fuse_status
+        if (hookReports?.stopped.isNullOrEmpty() && nativeHomeFuseTripped) R.string.double_crash_fuse else R.string.fuse_status
     )
 )
 
@@ -151,7 +153,11 @@ private fun statusText(state: HyperGoUiState, actions: StatusActions): StatusTex
 
     ModuleStatus.INACTIVE -> StatusText(
         title = stringResource(R.string.status_inactive),
-        details = stringResource(R.string.status_inactive_details),
+        details = if (state.isFrameworkOutdated) {
+            stringResource(R.string.status_outdated_details, state.framework.apiVersion, REQUIRED_API)
+        } else {
+            stringResource(R.string.status_inactive_details)
+        },
         action = stringResource(R.string.check_again),
         onAction = actions.onCheckAgain
     )

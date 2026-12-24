@@ -18,10 +18,16 @@ enum class ModuleStatus {
     INACTIVE
 }
 
+/** The only API HyperGO is made for; as in `module.prop`. LSPosed does not load it with an older one. */
+const val REQUIRED_API = 102
+
+val HyperGoUiState.isFrameworkOutdated: Boolean
+    get() = framework.isBound && framework.apiVersion < REQUIRED_API
+
 val HyperGoUiState.status: ModuleStatus
     get() = when {
         !frameworkChecked && !framework.isBound -> ModuleStatus.CONNECTING
-        !framework.isBound -> ModuleStatus.INACTIVE
+        !framework.isBound || isFrameworkOutdated -> ModuleStatus.INACTIVE
         !moduleEnabled -> ModuleStatus.PAUSED
         trippedCount > 0 -> ModuleStatus.TRIPPED
         else -> ModuleStatus.ACTIVE

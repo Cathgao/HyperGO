@@ -46,9 +46,7 @@ object LauncherIconHelper {
 data class DiagnosticLogSnapshot(
     val moduleLogs: String,
     val fuseEvents: List<String>,
-    val usedRoot: Boolean,
-    /** Hooks whose fuse is blown in a process that is still running; `null` when that is unknown. */
-    val trippedHooks: Set<String>?
+    val usedRoot: Boolean
 )
 
 data class ShellCommandOutput(
@@ -69,9 +67,6 @@ object DiagnosticTools {
         "/data/adb/magisk/su"
     )
 
-    private const val LOG_FOUND = "__HYPERGO_LOG_FOUND__"
-    private const val RUNNING = "__RUNNING__"
-    private val TRIP_PATTERN = Regex("""event=circuit_breaker_tripped .*?target=(\S+) .*?reason=process=(\S+) pid=(\d+)""")
 
     const val LAUNCHER_FUSE_FILE = "/data/user_de/0/com.miui.home/cache/hypergo_native_fuse"
     const val FUSE_TRIPPED = "__FUSE_TRIPPED__"
@@ -124,44 +119,14 @@ object DiagnosticTools {
         DiagnosticLogSnapshot(
             moduleLogs = raw.takeIf { hasMeaningfulLogLines(it) } ?: emptyHint,
             fuseEvents = fuseLines,
-            usedRoot = usedRoot,
-            trippedHooks = readTrippedHooks()
+            usedRoot = usedRoot
         )
-    }
-
-    /**
-     * The fuse lives in the memory of each hooked process, so its state is read from the log: a trip
-     * holds until the process that reported it ends. `null` when root or the log is missing.
-     */
-    suspend fun readTrippedHooks(): Set<String>? = withContext(Dispatchers.IO) {
-        val log = "cat /data/adb/lspd/log/modules*.log 2>/dev/null"
-        val result = executeShell(
-            command = "$log | grep -qE 'HyperGO|com\\.eggfine\\.hypergo' && echo $LOG_FOUND; " +
-                "trips=\$($log | grep 'code=LSM-FUSE-001' | tail -n 200); echo \"\$trips\"; " +
-                "for p in \$(echo \"\$trips\" | grep -oE ' pid=[0-9]+' | cut -d= -f2 | sort -u); do " +
-                "[ -r /proc/\$p/cmdline ] && echo \"$RUNNING \$p \$(tr '\\0' ' ' < /proc/\$p/cmdline)\"; done; true",
-            useRoot = true,
-            timeoutSec = 8
-        )
-        if (result.exitCode == 0) parseTrippedHooks(result.output) else null
     }
 
     /** Whether the launcher crashed twice, so that its native hooks stay off. `null` without root. */
     suspend fun isLauncherFuseTripped(): Boolean? {
         val result = runRootCommand("grep -q '^tripped=1' $LAUNCHER_FUSE_FILE 2>/dev/null && echo $FUSE_TRIPPED; true")
         return if (result.exitCode == 0) FUSE_TRIPPED in result.output else null
-    }
-
-    internal fun parseTrippedHooks(output: String): Set<String>? {
-        val lines = output.lines().map { it.trim() }
-        if (LOG_FOUND !in lines) return null
-        val running = lines.filter { it.startsWith(RUNNING) }
-            .map { it.removePrefix(RUNNING).trim().split(' ').take(2) }
-            .toSet()
-        return lines.mapNotNull { TRIP_PATTERN.find(it)?.destructured }
-            .filter { (_, process, pid) -> listOf(pid, process) in running }
-            .map { (target) -> target }
-            .toSortedSet()
     }
 
     private fun hasMeaningfulLogLines(text: String): Boolean {
@@ -188,12 +153,13 @@ object DiagnosticTools {
     fun buildDiagnosticReport(
         framework: FrameworkStatus,
         logs: DiagnosticLogSnapshot?,
+        stoppedHooks: Set<String>?,
         activeStatusBarGroups: Int
     ): String {
         val cache = ReflectHelper.cacheStats()
-        val tripped = when (val hooks = logs?.trippedHooks) {
+        val tripped = when (stoppedHooks) {
             null -> "unknown"
-            else -> "${hooks.size} ${hooks.joinToString(",")}".trim()
+            else -> "${stoppedHooks.size} ${stoppedHooks.joinToString(",")}".trim()
         }
         return buildString {
             appendLine("=== HyperGO Diagnostic Report ===")

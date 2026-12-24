@@ -1393,7 +1393,6 @@
     <string name="framework_not_connected">フレームワーク未接続</string>
     <string name="hot_reload_all_running_targets">実行中のアプリをすべてホットリロード</string>
     <string name="runs_asynchronously_through_libxposed_api_102">バックグラウンドで実行し、完了するとお知らせします</string>
-    <string name="requires_lsposed_api_102_plus">LSPosed API 102以降が必要です</string>
     <string name="refresh_framework_connection">フレームワークの接続を更新</string>
     <string name="scope_sync_active">スコープ（有効 %1$s / %2$s）</string>
     <string name="all_declared_scopes_are_ready">すべてのスコープが有効です</string>
@@ -1471,7 +1470,6 @@
     <string name="scopes_requested">スコープをリクエストしました（%1$s件）</string>
     <string name="scope_request_rejected">リクエストが拒否されました: %1$s</string>
     <string name="scope_request_error">スコープをリクエストできませんでした: %1$s</string>
-    <string name="hot_reload_api_unsupported">フレームワークAPI %1$sはホットリロードに対応していません。102以降が必要です</string>
     <string name="hot_reload_no_targets">ホットリロードできる実行中のアプリはありません</string>
     <string name="hot_reload_done">ホットリロード完了: %1$s / %2$s件成功</string>
     <string name="backup_open_output_failed">ファイルに書き込めませんでした</string>
@@ -1695,6 +1693,7 @@
     <string name="status_resume">再びオンにする</string>
     <string name="status_inactive">無効</string>
     <string name="status_inactive_details">LSPosedがまだHyperGOを\n読み込んでいません</string>
+    <string name="status_outdated_details">LSPosed は API %1$s までの対応です\nAPI %2$s 対応版に更新してください</string>
     <string name="update_to">%1$s に更新できます</string>
     <string name="update_notes">更新内容を見る</string>
     <string name="update_now">更新</string>

@@ -352,7 +352,7 @@ class ClockHookStrategy : HookStrategy {
 
         config.addOnChangeListener { sb ->
             latestConfig = sb
-            StatusBarFontHelper.clearCache()
+            StatusBarFontHelper.update(sb)
             mainHandler.post {
                 ensureSecondTickerState(sb)
                 refreshAllClockAndFontTargets(module, sb)

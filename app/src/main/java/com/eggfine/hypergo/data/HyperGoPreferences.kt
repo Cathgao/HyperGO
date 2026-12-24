@@ -102,18 +102,14 @@ class HyperGoPreferences(context: Context) {
     fun readStatusBarConfig(): StatusBarConfig {
         val remote = HyperGoApp.readRemoteStatusBarConfig()
         if (remote != null && !needsRemoteSync()) {
-            val editor = localPrefs.edit()
-            remote.writeTo(editor)
-            editor.apply()
+            localPrefs.editChanged(remote::writeTo)
             return remote
         }
         return StatusBarConfig.fromPreferences(localPrefs)
     }
 
     fun saveStatusBarConfig(config: StatusBarConfig) {
-        val editor = localPrefs.edit()
-        config.writeTo(editor)
-        editor.apply()
+        localPrefs.editChanged(config::writeTo)
         if (!HyperGoApp.writeRemoteStatusBarConfig(config)) {
             markNeedsRemoteSync()
         }
@@ -122,18 +118,14 @@ class HyperGoPreferences(context: Context) {
     fun readSystemConfig(): SystemModulesConfig {
         val remote = HyperGoApp.readRemoteSystemConfig()
         if (remote != null && !needsRemoteSync()) {
-            val editor = localPrefs.edit()
-            remote.writeTo(editor)
-            editor.apply()
+            localPrefs.editChanged(remote::writeTo)
             return remote
         }
         return SystemModulesConfig.fromPreferences(localPrefs)
     }
 
     fun saveSystemConfig(config: SystemModulesConfig) {
-        val editor = localPrefs.edit()
-        config.writeTo(editor)
-        editor.apply()
+        localPrefs.editChanged(config::writeTo)
         if (!HyperGoApp.writeRemoteSystemConfig(config)) {
             markNeedsRemoteSync()
         }

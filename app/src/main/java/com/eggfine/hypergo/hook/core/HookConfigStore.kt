@@ -1,10 +1,14 @@
 package com.eggfine.hypergo.hook.core
 
 import android.content.SharedPreferences
+import android.os.Handler
+import android.os.HandlerThread
+import android.os.Looper
 import io.github.libxposed.api.XposedModule
 import java.io.ByteArrayOutputStream
 import java.io.FileInputStream
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Read-only reactive configuration & Remote File wrapper for hooked target processes.
@@ -32,24 +36,45 @@ class HookConfigStore(private val module: XposedModule) {
     private val changeListeners = CopyOnWriteArrayList<(StatusBarConfig) -> Unit>()
     private val systemChangeListeners = CopyOnWriteArrayList<(SystemModulesConfig) -> Unit>()
 
+    private val isReloadQueued = AtomicBoolean()
+
     /**
-     * The app stores all settings at once, and this is called for every key of them. The first call
-     * already reads all new values; passing on the others would apply the same settings over a hundred
-     * times and keep the main thread of the host busy for seconds.
+     * Where changes are read and passed on: the main thread, as most of them end at views. `system_server`
+     * has better things to do there.
      */
+    private val handler by lazy {
+        Handler(
+            if (isSystemServer) HandlerThread("HyperGO-config").apply { start() }.looper else Looper.getMainLooper()
+        )
+    }
+
+    /** Set before any change can arrive. */
+    var isSystemServer = false
+
+    /** Called for every key that was stored, up to several hundred at once. Reading takes them all in. */
     private val listener = SharedPreferences.OnSharedPreferenceChangeListener { sp, _ ->
+        if (isReloadQueued.compareAndSet(false, true)) handler.post {
+            isReloadQueued.set(false)
+            applyChanges(sp)
+        }
+    }
+
+    private fun applyChanges(sp: SharedPreferences) {
         val oldStatusBar = statusBar
         val oldSystem = system
         reloadFrom(sp)
         val sbSnapshot = statusBar
         if (sbSnapshot != oldStatusBar) {
-            for (cb in changeListeners) runCatching { cb(sbSnapshot) }
+            for (cb in changeListeners) runCatching { cb(sbSnapshot) }.onFailure(::noteFailure)
         }
         val sysSnapshot = system
         if (sysSnapshot != oldSystem) {
-            for (cb in systemChangeListeners) runCatching { cb(sysSnapshot) }
+            for (cb in systemChangeListeners) runCatching { cb(sysSnapshot) }.onFailure(::noteFailure)
         }
     }
+
+    private fun noteFailure(cause: Throwable) =
+        HookLogger.warn(module, "config_listener_failed", "reason=${cause.javaClass.simpleName}", cause)
 
     val isRemoteBound: Boolean
         get() = prefs != null
@@ -80,6 +105,22 @@ class HookConfigStore(private val module: XposedModule) {
 
     fun addOnSystemChangeListener(callback: (SystemModulesConfig) -> Unit) {
         systemChangeListeners.add(callback)
+    }
+
+    /**
+     * Installs hooks that everything in the process passes through only once their feature is on, now or
+     * later. They stay from then on.
+     */
+    fun whenNeeded(isNeeded: (StatusBarConfig) -> Boolean, install: () -> Unit) {
+        if (isNeeded(statusBar)) return install()
+        val feature = HookReport.current?.id
+        var isInstalled = false
+        addOnChangeListener { statusBar ->
+            if (!isInstalled && moduleEnabled && isNeeded(statusBar)) {
+                isInstalled = true
+                if (feature != null) HookReport.record(feature) { install() } else install()
+            }
+        }
     }
 
     fun release() {
@@ -133,6 +174,7 @@ class HookConfigStore(private val module: XposedModule) {
         runCatching {
             moduleEnabled = sp.getBoolean(PrefKeys.MODULE_ENABLED, true)
             debugLogEnabled = sp.getBoolean(PrefKeys.DEBUG_LOG_ENABLED, false)
+            HookLogger.isDebug = debugLogEnabled
             statusBar = StatusBarConfig.fromPreferences(sp)
             system = SystemModulesConfig.fromPreferences(sp)
             SafeModeFuse.updatePolicy(

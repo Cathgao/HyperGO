@@ -44,6 +44,8 @@ object PrefKeys {
     const val CLOCK_SEGMENTS_ENABLED = "sb_clock_segments_en"
     const val CLOCK_SEGMENTS = "sb_clock_segments" // SegmentCodec
 
+    /** Counts the imported fonts and icons, as the settings around them can stay the same. */
+    const val FILE_REVISION = "sb_file_revision"
     const val FONT_ENABLED = "sb_font_enabled"
     const val FONT_MODE = "sb_font_mode" // 0=system default, 1=MiSansVF, 2=custom remote font
     const val FONT_WEIGHT_CLOCK = "sb_fw_clock" // 0=default, else 100..900
@@ -444,6 +446,7 @@ data class StatusBarConfig(
     val clockSegmentsEnabled: Boolean = false,
     val clockSegments: String = DEFAULT_CLOCK_SEGMENTS,
 
+    val fileRevision: Int = 0,
     val fontEnabled: Boolean = false,
     val fontMode: Int = 0, // 0=default, 1=MiSansVF, 2=custom remote font
     val fontWeightClock: Int = 0,
@@ -732,6 +735,7 @@ data class StatusBarConfig(
         editor.putBoolean(PrefKeys.CLOCK_SEGMENTS_ENABLED, clockSegmentsEnabled)
         editor.putString(PrefKeys.CLOCK_SEGMENTS, clockSegments)
 
+        editor.putInt(PrefKeys.FILE_REVISION, fileRevision)
         editor.putBoolean(PrefKeys.FONT_ENABLED, fontEnabled)
         editor.putInt(PrefKeys.FONT_MODE, fontMode)
         editor.putInt(PrefKeys.FONT_WEIGHT_CLOCK, fontWeightClock)
@@ -927,6 +931,7 @@ data class StatusBarConfig(
                 clockSegmentsEnabled = sp.getBoolean(PrefKeys.CLOCK_SEGMENTS_ENABLED, false),
                 clockSegments = sp.getString(PrefKeys.CLOCK_SEGMENTS, null) ?: DEFAULT_CLOCK_SEGMENTS,
 
+                fileRevision = sp.getInt(PrefKeys.FILE_REVISION, 0),
                 fontEnabled = sp.getBoolean(PrefKeys.FONT_ENABLED, false),
                 fontMode = sp.getInt(PrefKeys.FONT_MODE, 0).coerceIn(0, 2),
                 fontWeightClock = sp.getInt(PrefKeys.FONT_WEIGHT_CLOCK, 0).coerceIn(0, 900),

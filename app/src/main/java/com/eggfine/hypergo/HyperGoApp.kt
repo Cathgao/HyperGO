@@ -7,6 +7,7 @@ import android.os.Looper
 import androidx.annotation.StringRes
 import com.eggfine.hypergo.data.HyperGoPreferences
 import com.eggfine.hypergo.data.RunningConfigStore
+import com.eggfine.hypergo.data.editChanged
 import com.eggfine.hypergo.hook.core.PrefKeys
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
@@ -36,7 +37,6 @@ data class FrameworkStatus(
     val scopes: List<String> = emptyList(),
     val supportsRemote: Boolean = false,
     val supportsSystemScope: Boolean = false,
-    val supportsHotReload: Boolean = false,
     val runningTargetCount: Int = 0,
     val runningTargets: List<RunningTargetInfo> = emptyList(),
     val lastError: String? = null
@@ -78,20 +78,16 @@ class HyperGoApp : Application(), XposedServiceHelper.OnServiceListener {
             val props = runCatching { svc.frameworkProperties }.getOrDefault(0L)
             val apiVer = runCatching { svc.apiVersion }.getOrDefault(0)
             val scopes = runCatching { svc.scope }.getOrDefault(emptyList())
-            val runningInfos = if (apiVer >= 102) {
-                runCatching {
-                    svc.runningTargets.map { t ->
-                        RunningTargetInfo(
-                            pid = runCatching { t.pid }.getOrDefault(0),
-                            uid = runCatching { t.uid }.getOrDefault(0),
-                            processName = runCatching { t.processName }.getOrDefault(""),
-                            stateName = runCatching { t.state.name }.getOrDefault("UNKNOWN")
-                        )
-                    }
-                }.getOrDefault(emptyList())
-            } else {
-                emptyList()
-            }
+            val runningInfos = runCatching {
+                svc.runningTargets.map { t ->
+                    RunningTargetInfo(
+                        pid = runCatching { t.pid }.getOrDefault(0),
+                        uid = runCatching { t.uid }.getOrDefault(0),
+                        processName = runCatching { t.processName }.getOrDefault(""),
+                        stateName = runCatching { t.state.name }.getOrDefault("UNKNOWN")
+                    )
+                }
+            }.getOrDefault(emptyList())
             _frameworkStatus.value = FrameworkStatus(
                 isBound = true,
                 frameworkName = runCatching { svc.frameworkName }.getOrDefault("LSPosed"),
@@ -101,7 +97,6 @@ class HyperGoApp : Application(), XposedServiceHelper.OnServiceListener {
                 scopes = scopes,
                 supportsRemote = (props and XposedService.PROP_CAP_REMOTE) != 0L,
                 supportsSystemScope = (props and XposedService.PROP_CAP_SYSTEM) != 0L,
-                supportsHotReload = apiVer >= 102,
                 runningTargetCount = runningInfos.size,
                 runningTargets = runningInfos
             )
@@ -128,9 +123,7 @@ class HyperGoApp : Application(), XposedServiceHelper.OnServiceListener {
         fun writeRemoteStatusBarConfig(config: StatusBarConfig): Boolean {
             val remote = getRemotePrefsOrNull() ?: return false
             return runCatching {
-                val editor = remote.edit()
-                config.writeTo(editor)
-                editor.apply()
+                remote.editChanged(config::writeTo)
                 true
             }.onFailure(::recordError).getOrDefault(false)
         }
@@ -143,9 +136,7 @@ class HyperGoApp : Application(), XposedServiceHelper.OnServiceListener {
         fun writeRemoteSystemConfig(config: SystemModulesConfig): Boolean {
             val remote = getRemotePrefsOrNull() ?: return false
             return runCatching {
-                val editor = remote.edit()
-                config.writeTo(editor)
-                editor.apply()
+                remote.editChanged(config::writeTo)
                 true
             }.onFailure(::recordError).getOrDefault(false)
         }
@@ -200,11 +191,6 @@ class HyperGoApp : Application(), XposedServiceHelper.OnServiceListener {
             val svc = xposedService
             if (svc == null) {
                 onResult(str(R.string.lsposed_not_connected))
-                return
-            }
-            val api = runCatching { svc.apiVersion }.getOrDefault(0)
-            if (api < 102) {
-                onResult(str(R.string.hot_reload_api_unsupported, api))
                 return
             }
             val targets = runCatching { svc.runningTargets }.getOrDefault(emptyList())

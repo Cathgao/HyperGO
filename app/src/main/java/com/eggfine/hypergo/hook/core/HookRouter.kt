@@ -7,7 +7,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 
 /**
  * Routes package/process and system_server lifecycle events to registered HookStrategy instances
- * with idempotent installation guards, SafeModeFuse circuit breaking, and clean teardown.
+ * with idempotent installation guards, the [CrashGuard], a [HookReport] and clean teardown.
  */
 class HookRouter(private val strategies: List<HookStrategy>) {
     private val installedKeys = ConcurrentHashMap.newKeySet<String>()
@@ -18,20 +18,23 @@ class HookRouter(private val strategies: List<HookStrategy>) {
         classLoader: ClassLoader,
         config: HookConfigStore
     ) {
-        val matched = strategies.filter { it.isSystemServer }
-        if (matched.isEmpty()) return
         if (!config.moduleEnabled) {
             HookLogger.info(module, "route_skipped", "package=system reason=module_disabled")
             return
         }
+        HookReport.begin(CrashGuard.SYSTEM, SYSTEM_SERVER)
+        val boot = CrashGuard.onBoot(module, config.system.engineering.safeModeFuseEnabled)
+        if (boot == CrashGuard.Boot.NOTHING) return
+        HookReport.isPaused = boot == CrashGuard.Boot.ONLY_BRIDGE
         installStrategies(
             module = module,
-            matched = matched,
-            packageName = "system",
-            processName = "system_server",
+            matched = strategies.filter { it.isSystemServer && (!HookReport.isPaused || it is SystemBridge.Strategy) },
+            packageName = CrashGuard.SYSTEM,
+            processName = SYSTEM_SERVER,
             classLoader = classLoader,
             config = config
         )
+        HookReport.publish()
     }
 
     fun dispatchPackageReady(
@@ -48,13 +51,7 @@ class HookRouter(private val strategies: List<HookStrategy>) {
                 it.matchesProcess(processName)
         }
         if (matched.isEmpty()) {
-            if (config.debugLogEnabled) {
-                HookLogger.info(
-                    module,
-                    "route_skipped",
-                    "package=$packageName process=$processName reason=no_strategy"
-                )
-            }
+            HookLogger.debug { "event=route_skipped package=$packageName process=$processName reason=no_strategy" }
             return
         }
 
@@ -67,7 +64,17 @@ class HookRouter(private val strategies: List<HookStrategy>) {
             return
         }
 
+        val process = processName ?: packageName
         val engineering = config.system.engineering
+        if (HookReport.begin(packageName, process) && engineering.safeModeFuseEnabled &&
+            !SystemBridge.mayStart(packageName, process)
+        ) {
+            HookReport.isPaused = true
+            HookLogger.error(module, "crash_guard", "target=$packageName process=$process result=paused")
+            HookReport.publish()
+        }
+        if (HookReport.isPaused) return
+
         DexKitCacheManager.beginPackage(
             module = module,
             packageName = packageName,
@@ -88,6 +95,7 @@ class HookRouter(private val strategies: List<HookStrategy>) {
         } finally {
             DexKitCacheManager.endPackage()
         }
+        HookReport.publish()
     }
 
     private fun installStrategies(
@@ -99,22 +107,9 @@ class HookRouter(private val strategies: List<HookStrategy>) {
         config: HookConfigStore
     ) {
         for (strategy in matched) {
-            if (SafeModeFuse.isTripped(strategy.id)) {
-                HookLogger.warn(
-                    module,
-                    "strategy_skipped",
-                    "id=${strategy.id} package=$packageName process=$processName reason=fuse_tripped"
-                )
-                continue
-            }
             if (!strategy.isEnabled(config)) {
-                if (config.debugLogEnabled) {
-                    HookLogger.info(
-                        module,
-                        "strategy_skipped",
-                        "id=${strategy.id} package=$packageName process=$processName reason=disabled"
-                    )
-                }
+                if (!strategy.isInternal) HookReport.setState(strategy.id, HookReport.State.OFF)
+                HookLogger.debug { "event=strategy_skipped id=${strategy.id} package=$packageName process=$processName reason=disabled" }
                 continue
             }
             val guardKey = "${strategy.id}@$packageName@$processName"
@@ -122,23 +117,36 @@ class HookRouter(private val strategies: List<HookStrategy>) {
                 continue
             }
 
-            try {
-                val handles = strategy.install(module, classLoader, config)
-                activeHandles.addAll(handles)
-                HookLogger.info(
-                    module,
-                    "strategy_installed",
-                    "id=${strategy.id} package=$packageName process=$processName hooks=${handles.size}"
-                )
-            } catch (t: Throwable) {
-                installedKeys.remove(guardKey)
-                SafeModeFuse.recordFailure(module, strategy.id, t)
-                HookLogger.error(
-                    module,
-                    "strategy_failed",
-                    "id=${strategy.id} package=$packageName process=$processName",
-                    t
-                )
+            HookReport.record(strategy.id) { feature ->
+                try {
+                    val handles = strategy.install(module, classLoader, config)
+                    activeHandles.addAll(handles)
+                    val state = when {
+                        handles.isNotEmpty() -> HookReport.State.WORKING
+                        feature.missing.isNotEmpty() -> HookReport.State.NOT_FOUND
+                        // Asked for nothing, as all of its settings are off.
+                        else -> HookReport.State.OFF
+                    }
+                    if (!strategy.isInternal) HookReport.setState(strategy.id, state, handles.size)
+                    val details = "id=${strategy.id} package=$packageName process=$processName hooks=${handles.size}"
+                    if (state == HookReport.State.NOT_FOUND && !strategy.isInternal) {
+                        HookLogger.warn(module, "strategy_found_nothing", "$details missing=${feature.missing.joinToString("; ")}")
+                    } else {
+                        HookLogger.info(module, "strategy_installed", details)
+                        if (feature.missing.isNotEmpty()) {
+                            HookLogger.debug { "event=not_found id=${strategy.id} ${feature.missing.joinToString("; ")}" }
+                        }
+                    }
+                } catch (t: Throwable) {
+                    installedKeys.remove(guardKey)
+                    HookReport.failed(feature, "install", t)
+                    HookLogger.error(
+                        module,
+                        "strategy_failed",
+                        "id=${strategy.id} package=$packageName process=$processName",
+                        t
+                    )
+                }
             }
         }
     }
@@ -149,5 +157,9 @@ class HookRouter(private val strategies: List<HookStrategy>) {
         }
         activeHandles.clear()
         installedKeys.clear()
+    }
+
+    private companion object {
+        const val SYSTEM_SERVER = "system_server"
     }
 }

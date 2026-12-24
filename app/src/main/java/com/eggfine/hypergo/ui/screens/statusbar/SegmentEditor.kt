@@ -24,7 +24,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text as M3Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -40,6 +39,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
+import com.eggfine.hypergo.ui.designsystem.WhileVisible
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.AppLanguage
 import com.eggfine.hypergo.data.UiStyle
@@ -461,7 +461,7 @@ private const val PREVIEW_SCALE = 1.5f
 @Composable
 internal fun rememberNow(intervalMs: Long): Long {
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(intervalMs) {
+    WhileVisible(intervalMs) {
         while (true) {
             now = System.currentTimeMillis()
             delay(intervalMs)

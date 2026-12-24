@@ -7,6 +7,7 @@ import android.graphics.Bitmap
 import android.app.Application
 import android.content.Context
 import android.net.Uri
+import android.os.SystemClock
 import androidx.annotation.StringRes
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -23,6 +24,7 @@ import com.eggfine.hypergo.data.BackupAndRestoreHelper
 import com.eggfine.hypergo.data.BackupContent
 import com.eggfine.hypergo.data.DiagnosticLogSnapshot
 import com.eggfine.hypergo.data.DiagnosticTools
+import com.eggfine.hypergo.data.HookReports
 import com.eggfine.hypergo.data.HyperGoPreferences
 import com.eggfine.hypergo.data.InstalledRootManager
 import com.eggfine.hypergo.data.LauncherIconHelper
@@ -46,6 +48,7 @@ import com.eggfine.hypergo.hook.core.ReflectHelper
 import com.eggfine.hypergo.hook.core.SafeModeFuse
 import com.eggfine.hypergo.hook.core.SignalIconStyle
 import com.eggfine.hypergo.hook.core.StatusBarConfig
+import com.eggfine.hypergo.hook.core.SystemBridge
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
 import com.eggfine.hypergo.hook.core.WifiIconStyle
 import com.eggfine.hypergo.ui.catalog.ConfigSnapshot
@@ -236,8 +239,8 @@ data class HyperGoUiState(
     val running: RunningConfig = RunningConfig(),
     val feedback: HyperGoMessage? = null,
     val diagnosticLogs: DiagnosticLogSnapshot? = null,
-    /** Hooks that kept failing and were turned off; empty until root has been used once. */
-    val trippedHooks: Set<String> = emptySet(),
+    /** What the hooked apps report; `null` while the system does not answer. */
+    val hookReports: HookReports? = null,
     val nativeHomeFuseTripped: Boolean = false,
     /** `null` until the probe log has been read once. */
     val nativeHomeProbeStatus: String? = null,
@@ -265,7 +268,9 @@ data class HyperGoUiState(
 
     val festival: Festival? get() = today.takeIf { festiveEnabled }
 
-    val trippedCount: Int get() = trippedHooks.size + if (nativeHomeFuseTripped) 1 else 0
+    /** Features that kept failing, and apps that kept crashing, until HyperGO turned itself off there. */
+    val trippedCount: Int
+        get() = (hookReports?.let { it.stopped.size + it.paused.size } ?: 0) + if (nativeHomeFuseTripped) 1 else 0
 
     val activeSubPage: HyperGoSubPage? get() = pageStack.lastOrNull()
 
@@ -353,6 +358,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch {
             HyperGoApp.frameworkStatus.collect { fw ->
                 if (fw.isBound) {
+                    finishSaving()
                     val syncedStatusBar = prefs.readStatusBarConfig()
                     val syncedSystem = prefs.readSystemConfig().let { loaded ->
                         loaded.copy(
@@ -369,9 +375,10 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                         // Connecting can replace the state of a fresh install with the stored one.
                         running = runningStore.load(syncedSystem, prefs.moduleEnabled)
                     )
+                    refreshHookReports()
                     if (!fusesRead) {
                         fusesRead = true
-                        refreshFuses()
+                        refreshLauncherFuse()
                     }
                 }
             }
@@ -740,15 +747,53 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         system: SystemModulesConfig = localState.value.system
     ) {
         val current = localState.value
-        if (statusBar != current.statusBar) prefs.saveStatusBarConfig(statusBar)
+        val isChanged = statusBar != current.statusBar || system != current.system
         if (system != current.system) {
-            prefs.saveSystemConfig(system)
             SafeModeFuse.updatePolicy(
                 isEnabled = system.engineering.safeModeFuseEnabled,
                 maxFailures = system.engineering.safeModeFuseThreshold
             )
         }
         localState.value = current.copy(statusBar = statusBar, system = system)
+        if (isChanged) save()
+    }
+
+    private var saveJob: Job? = null
+    private var savedAt = 0L
+
+    /**
+     * Stores the settings at once, or a moment later while a slider is dragged: every hooked app reads
+     * them again each time. Nothing is lost in between, as the last state is what gets stored.
+     */
+    private fun save() {
+        if (saveJob?.isActive == true) return
+        val wait = savedAt + SAVE_INTERVAL_MS - SystemClock.uptimeMillis()
+        if (wait <= 0) {
+            saveNow()
+        } else {
+            saveJob = viewModelScope.launch {
+                delay(wait)
+                saveNow()
+            }
+        }
+    }
+
+    private fun saveNow() {
+        savedAt = SystemClock.uptimeMillis()
+        val state = localState.value
+        prefs.saveStatusBarConfig(state.statusBar)
+        prefs.saveSystemConfig(state.system)
+    }
+
+    /** Before anything that reads the stored settings, or needs the hooked apps to have them. */
+    private fun finishSaving() {
+        if (saveJob?.isActive != true) return
+        saveJob?.cancel()
+        saveNow()
+    }
+
+    override fun onCleared() {
+        finishSaving()
     }
 
     /** The state around the last reset, preset or import. */
@@ -1025,6 +1070,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     fun confirmImport() {
         val backup = localState.value.importPrompt?.backup ?: return
         dismissImport()
+        finishSaving()
         undoable(HyperGoApp.str(R.string.settings_restored_items, backup.values.size)) {
             val before = localState.value.system.framework
             BackupAndRestoreHelper.apply(prefs, backup)
@@ -1054,15 +1100,21 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         // Chinese fonts are often around 20 MB
         val maxBytes = (if (targetFileName.endsWith(".ttf")) 48 else 8) * 1024 * 1024
         val ctx = getApplication<Application>()
-        val resultMsg = runCatching {
-            val bytes = ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-                ?: return@runCatching HyperGoApp.str(R.string.couldnt_read_file)
-            if (bytes.isEmpty()) return@runCatching HyperGoApp.str(R.string.file_is_empty)
-            if (bytes.size > maxBytes) return@runCatching HyperGoApp.str(R.string.file_is_too_large)
-            val ok = HyperGoApp.writeRemoteFile(targetFileName, bytes)
-            if (ok) HyperGoApp.str(R.string.imported_kb, bytes.size / 1024) else HyperGoApp.str(R.string.framework_not_connected_nothing_was_written)
-        }.getOrElse { HyperGoApp.str(R.string.import_failed) }
-        showMessage(resultMsg)
+        viewModelScope.launch {
+            var isImported = false
+            val resultMsg = withContext(Dispatchers.IO) {
+                runCatching {
+                    val bytes = ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                        ?: return@runCatching HyperGoApp.str(R.string.couldnt_read_file)
+                    if (bytes.isEmpty()) return@runCatching HyperGoApp.str(R.string.file_is_empty)
+                    if (bytes.size > maxBytes) return@runCatching HyperGoApp.str(R.string.file_is_too_large)
+                    isImported = HyperGoApp.writeRemoteFile(targetFileName, bytes)
+                    if (isImported) HyperGoApp.str(R.string.imported_kb, bytes.size / 1024) else HyperGoApp.str(R.string.framework_not_connected_nothing_was_written)
+                }.getOrElse { HyperGoApp.str(R.string.import_failed) }
+            }
+            if (isImported) updateStatusBar { it.copy(fileRevision = it.fileRevision + 1) }
+            showMessage(resultMsg)
+        }
     }
 
     /** Takes over a picture for the "My device" page, no larger than a screen can show. */
@@ -1097,7 +1149,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     /** Makes a font from the workshop the status bar font. */
     fun useStatusBarFont(bytes: ByteArray) {
         if (HyperGoApp.writeRemoteFile(PrefKeys.REMOTE_FILE_CUSTOM_FONT, bytes)) {
-            updateStatusBar { it.copy(fontEnabled = true, fontMode = 2) }
+            updateStatusBar { it.copy(fontEnabled = true, fontMode = 2, fileRevision = it.fileRevision + 1) }
             showMessage(HyperGoApp.str(R.string.workshop_status_bar_font_set))
         } else {
             showMessage(HyperGoApp.str(R.string.framework_not_connected_nothing_was_written))
@@ -1172,6 +1224,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         command: suspend () -> RestartResult
     ) {
         if (localState.value.restartInProgress) return
+        finishSaving()
         // Changes made while the command runs may miss the restart, so they stay pending.
         val before = localState.value
         localState.value = before.copy(restartInProgress = true)
@@ -1183,7 +1236,11 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                     markRestarted(restartedScopes, before)
                     showMessage(successMessage(result))
                     // A hook that was turned off gets another chance in the new process.
-                    if (before.trippedCount > 0) refreshFuses()
+                    if (before.nativeHomeFuseTripped) refreshLauncherFuse()
+                    viewModelScope.launch {
+                        delay(REPORT_DELAY_MS)
+                        refreshHookReports()
+                    }
                 } else {
                     if (result.isRootDenied) {
                         localState.value = localState.value.copy(
@@ -1362,8 +1419,24 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    /** Reads what was turned off, but never makes a root prompt appear by itself. */
-    private fun refreshFuses() {
+    fun refreshHookReports() {
+        if (!HyperGoApp.frameworkStatus.value.isBound) return
+        viewModelScope.launch {
+            val reports = HookReports.read()
+            localState.value = localState.value.copy(hookReports = reports)
+        }
+    }
+
+    /** Lets HyperGO back into an app that kept crashing, from its next start on. */
+    fun resumeTarget(name: String) {
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) { SystemBridge.resume(name) }
+            refreshHookReports()
+        }
+    }
+
+    /** The launcher runs no Java code, so its state is in a file. Never makes a root prompt appear by itself. */
+    private fun refreshLauncherFuse() {
         if (!prefs.hasUsedRoot) return
         viewModelScope.launch {
             val launcherTripped = DiagnosticTools.isLauncherFuseTripped()
@@ -1371,8 +1444,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                 prefs.hasUsedRoot = false
                 return@launch
             }
-            val hooks = DiagnosticTools.readTrippedHooks().orEmpty()
-            localState.value = localState.value.copy(trippedHooks = hooks, nativeHomeFuseTripped = launcherTripped)
+            localState.value = localState.value.copy(nativeHomeFuseTripped = launcherTripped)
         }
     }
 
@@ -1396,7 +1468,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
             }
             localState.value = localState.value.copy(
                 diagnosticLogs = snapshot,
-                trippedHooks = snapshot.trippedHooks ?: localState.value.trippedHooks,
+                hookReports = HookReports.read(),
                 prefsSnapshot = prefMap,
                 nativeHomeFuseTripped = fuseTripped,
                 nativeHomeProbeStatus = probeSummary
@@ -1465,12 +1537,17 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         return DiagnosticTools.buildDiagnosticReport(
             framework = state.framework,
             logs = state.diagnosticLogs,
+            stoppedHooks = state.hookReports?.stopped,
             activeStatusBarGroups = state.statusBar.activeFeatureCount()
         )
     }
 
     private companion object {
         const val FRAMEWORK_CONNECT_GRACE_MS = 1_500L
+        private const val SAVE_INTERVAL_MS = 120L
+
+        /** An app that was restarted needs a moment until it has reported. */
+        private const val REPORT_DELAY_MS = 4_000L
         const val PAGE_TRANSITION_MS = 500L
         const val MAX_RECENT_PAGES = 10
         const val MAX_IMAGE_SIDE = 2800f

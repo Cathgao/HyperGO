@@ -25,6 +25,7 @@ import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookLogger
 import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.ReflectHelper
+import com.eggfine.hypergo.hook.core.SystemBridge
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
 import java.lang.ref.WeakReference
@@ -250,7 +251,7 @@ class WirelessAdbKeepAliveStrategy : HookStrategy {
         installNetworkMonitorHooks(module, classLoader, config, handles)
         installBroadcastReceiverHooks(module, classLoader, config, handles)
         installKeyStoreHooks(module, classLoader, config, handles)
-        installWifiStaticIpBridgeHook(module, classLoader, handles)
+        registerWifiStaticIpBridge(module)
 
         config.addOnSystemChangeListener {
             onConfigChanged(module, config)
@@ -1089,39 +1090,10 @@ class WirelessAdbKeepAliveStrategy : HookStrategy {
      *
      * All non-matching transactions short-circuit on a single integer inequality check.
      */
-    private fun installWifiStaticIpBridgeHook(
-        module: XposedModule,
-        classLoader: ClassLoader,
-        handles: MutableList<XposedInterface.HookHandle>
-    ) {
-        val wmsCls = ReflectHelper.loadClassOrNull(
-            classLoader,
-            "com.android.server.wm.WindowManagerService",
-            module
-        ) ?: return
-
-        val onTransact = ReflectHelper.findMethodExactOrR8(
-            wmsCls,
-            "onTransact",
-            Int::class.javaPrimitiveType!!,
-            Parcel::class.java,
-            Parcel::class.java,
-            Int::class.javaPrimitiveType!!
-        ) ?: return
-
-        if (onTransact.returnType != Boolean::class.javaPrimitiveType) return
-
-        ReflectHelper.hookSafe(module, "${id}_wms_wifi_static_ip_bridge", onTransact) { chain ->
-            val code = chain.args.getOrNull(0) as? Int ?: return@hookSafe chain.proceed()
-            if (code != WirelessAdbBridgeContract.TX_CODE_WIFI_STATIC_IP) {
-                return@hookSafe chain.proceed()
-            }
-
-            val data = chain.args.getOrNull(1) as? Parcel ?: return@hookSafe chain.proceed()
-            val reply = chain.args.getOrNull(2) as? Parcel ?: return@hookSafe chain.proceed()
-
+    private fun registerWifiStaticIpBridge(module: XposedModule) {
+        SystemBridge.register(WirelessAdbBridgeContract.TX_CODE_WIFI_STATIC_IP) { service, data, reply ->
             val callingUid = Binder.getCallingUid()
-            val wmsContext = ReflectHelper.getFieldValue<Context>(chain.thisObject, "mContext")
+            val wmsContext = ReflectHelper.getFieldValue<Context>(service, "mContext")
                 ?: systemContextRef?.get()
             if (wmsContext == null || !isAuthorizedBridgeCaller(wmsContext, callingUid)) {
                 HookLogger.codedWarn(
@@ -1132,7 +1104,7 @@ class WirelessAdbKeepAliveStrategy : HookStrategy {
                     reason = "unauthorized_caller",
                     recover = "proceed"
                 )
-                return@hookSafe chain.proceed()
+                return@register false
             }
 
             val startPos = data.dataPosition()
@@ -1150,7 +1122,7 @@ class WirelessAdbKeepAliveStrategy : HookStrategy {
                     reason = "interface_token_mismatch",
                     recover = "proceed"
                 )
-                return@hookSafe chain.proceed()
+                return@register false
             }
 
             val reqVersion = if (data.dataAvail() >= 4) data.readInt() else WirelessAdbBridgeContract.PROTOCOL_VERSION
@@ -1188,14 +1160,8 @@ class WirelessAdbKeepAliveStrategy : HookStrategy {
                 Binder.restoreCallingIdentity(idToken)
             }
             true
-        }?.let {
-            handles.add(it)
-            HookLogger.info(
-                module,
-                "wifi_static_ip_bridge_armed",
-                "target=WindowManagerService.onTransact tx=0x00484757"
-            )
         }
+        HookLogger.info(module, "wifi_static_ip_bridge_armed", "tx=0x00484757")
     }
 
     private fun isAuthorizedBridgeCaller(context: Context, callingUid: Int): Boolean {

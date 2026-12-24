@@ -121,7 +121,7 @@ fun ScopeAndHotReloadPage(
                     )
                     ArrowPreference(
                         title = stringResource(R.string.hot_reload_all_running_targets),
-                        summary = if (fw.supportsHotReload) stringResource(R.string.runs_asynchronously_through_libxposed_api_102) else stringResource(R.string.requires_lsposed_api_102_plus),
+                        summary = stringResource(R.string.runs_asynchronously_through_libxposed_api_102),
                         onClick = onTriggerHotReload
                     )
                     ArrowPreference(
@@ -224,7 +224,7 @@ fun DiagnosticsAndLogsPage(
     val showFeedback = LocalHyperGoFeedback.current
     val eng = state.system.engineering
     val cacheStats = remember(state.diagnosticLogs) { ReflectHelper.cacheStats() }
-    val trippedHooks = state.diagnosticLogs?.trippedHooks
+    val trippedHooks = state.hookReports?.stopped
     val openedAt = LocalHighlightedRow.current?.title
     val opensTerminal = openedAt == stringResource(R.string.current_view)
     val opensFuses = openedAt == stringResource(R.string.fuse_status) || openedAt == stringResource(R.string.double_crash_fuse)

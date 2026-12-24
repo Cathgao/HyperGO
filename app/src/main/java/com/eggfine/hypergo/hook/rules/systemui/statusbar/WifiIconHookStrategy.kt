@@ -43,6 +43,7 @@ class WifiIconHookStrategy : HookStrategy {
 
     @Volatile
     private var cachedWifiSvg: SignalAndWifiDrawableRenderer.ParsedSvg? = null
+    private var loadedRevision: Int? = null
 
     @Volatile
     private var iconHelperCls: Class<*>? = null
@@ -52,6 +53,9 @@ class WifiIconHookStrategy : HookStrategy {
 
     override fun isEnabled(config: HookConfigStore): Boolean = config.moduleEnabled
 
+    private fun replacesImage(sb: StatusBarConfig): Boolean =
+        sb.wifiCustomIconStyle != WifiIconStyle.DEFAULT.code || kotlin.math.abs(sb.wifiCustomIconScale - 1.0f) >= 0.01f
+
     private fun hasAnyWifiTweak(sb: StatusBarConfig): Boolean {
         return sb.wifiStandardMode != 0 ||
             sb.wifiHideActivity ||
@@ -59,8 +63,7 @@ class WifiIconHookStrategy : HookStrategy {
             sb.wifiHideUnavailable ||
             sb.wifiPaddingStartDp >= 0 ||
             sb.wifiPaddingEndDp >= 0 ||
-            sb.wifiCustomIconStyle != WifiIconStyle.DEFAULT.code ||
-            kotlin.math.abs(sb.wifiCustomIconScale - 1.0f) >= 0.01f
+            replacesImage(sb)
     }
 
     override fun install(
@@ -362,25 +365,28 @@ class WifiIconHookStrategy : HookStrategy {
             Int::class.javaPrimitiveType!!
         )
         if (setImgRes != null) {
-            ReflectHelper.hookSafe(module, "${id}_wifi_img_res_intercept", setImgRes) { chain ->
-                val sb = config.statusBar
-                val iv = chain.thisObject as? ImageView
-                if (iv == null || iv.getTag(TAG_IS_WIFI_SIGNAL) != true) {
-                    return@hookSafe chain.proceed()
-                }
-                if (sb.wifiCustomIconStyle == WifiIconStyle.DEFAULT.code) {
-                    val res = chain.proceed()
-                    applyNativeWifiScale(iv, sb)
-                    return@hookSafe res
-                }
+            // Every image of the process passes through this hook.
+            config.whenNeeded(::replacesImage) {
+                ReflectHelper.hookSafe(module, "${id}_wifi_img_res_intercept", setImgRes) { chain ->
+                    val sb = config.statusBar
+                    val iv = chain.thisObject as? ImageView
+                    if (iv == null || iv.getTag(TAG_IS_WIFI_SIGNAL) != true) {
+                        return@hookSafe chain.proceed()
+                    }
+                    if (sb.wifiCustomIconStyle == WifiIconStyle.DEFAULT.code) {
+                        val res = chain.proceed()
+                        applyNativeWifiScale(iv, sb)
+                        return@hookSafe res
+                    }
 
-                val transformedResId = (chain.getArg(0) as? Int) ?: 0
-                val rawResId = (iv.tag as? Int)?.takeIf { it != 0 } ?: transformedResId
-                val root = iv.getTag(TAG_OWNER_ROOT) as? ViewGroup
-                val tintColor = resolveRootTintColor(root)
-                applyCustomWifiDrawable(iv, root, rawResId, tintColor, sb)
-                null
-            }?.let { handles.add(it) }
+                    val transformedResId = (chain.getArg(0) as? Int) ?: 0
+                    val rawResId = (iv.tag as? Int)?.takeIf { it != 0 } ?: transformedResId
+                    val root = iv.getTag(TAG_OWNER_ROOT) as? ViewGroup
+                    val tintColor = resolveRootTintColor(root)
+                    applyCustomWifiDrawable(iv, root, rawResId, tintColor, sb)
+                    null
+                }?.let { handles.add(it) }
+            }
         }
 
         // 4. Live dark/light & tint sync on MiuiWifiViewBinder$bind$2
@@ -813,7 +819,9 @@ class WifiIconHookStrategy : HookStrategy {
     }
 
     private fun loadCustomWifiSvg(config: HookConfigStore) {
-        if (config.statusBar.wifiCustomIconStyle == WifiIconStyle.CUSTOM_SVG.code) {
+        val sb = config.statusBar
+        if (sb.wifiCustomIconStyle == WifiIconStyle.CUSTOM_SVG.code && loadedRevision != sb.fileRevision) {
+            loadedRevision = sb.fileRevision
             cachedWifiSvg = SignalAndWifiDrawableRenderer.parseSvg(
                 StatusBarFontHelper.loadCustomSvgText(config, PrefKeys.REMOTE_FILE_WIFI_SVG)
             )

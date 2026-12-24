@@ -108,9 +108,9 @@ object BackupAndRestoreHelper {
             local.remove(HyperGoPreferences.KEY_APP_THEME)
         }
         local.apply()
-        val remoteEditor = HyperGoApp.getRemotePrefsOrNull()?.edit()
-        if (remoteEditor != null) {
-            remoteEditor.putAll(backup.values).apply()
+        val remote = HyperGoApp.getRemotePrefsOrNull()
+        if (remote != null) {
+            remote.editChanged { it.putAll(backup.values) }
             prefs.clearNeedsRemoteSync()
         } else {
             prefs.markNeedsRemoteSync()

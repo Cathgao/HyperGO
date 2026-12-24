@@ -1393,7 +1393,6 @@
     <string name="framework_not_connected">إطار العمل غير متصل</string>
     <string name="hot_reload_all_running_targets">إعادة تحميل كل التطبيقات قيد التشغيل فورًا</string>
     <string name="runs_asynchronously_through_libxposed_api_102">تعمل في الخلفية وتُعلمك عند الانتهاء</string>
-    <string name="requires_lsposed_api_102_plus">يتطلب LSPosed API 102 أو أحدث</string>
     <string name="refresh_framework_connection">تحديث الاتصال بإطار العمل</string>
     <string name="scope_sync_active">النطاقات (النشطة: ⁨%1$s⁩ من ⁨%2$s⁩)</string>
     <string name="all_declared_scopes_are_ready">كل النطاقات نشطة</string>
@@ -1471,7 +1470,6 @@
     <string name="scopes_requested">تم طلب النطاقات (⁨%1$s⁩)</string>
     <string name="scope_request_rejected">تم رفض الطلب: ⁨%1$s⁩</string>
     <string name="scope_request_error">تعذر طلب النطاقات: ⁨%1$s⁩</string>
-    <string name="hot_reload_api_unsupported">الإصدار API ⁨%1$s⁩ من إطار العمل لا يدعم إعادة التحميل الفورية. يلزم الإصدار 102 أو أحدث</string>
     <string name="hot_reload_no_targets">لا توجد تطبيقات قيد التشغيل يمكن إعادة تحميلها فورًا</string>
     <string name="hot_reload_done">اكتملت إعادة التحميل الفورية: نجح ⁨%1$s⁩ من ⁨%2$s⁩</string>
     <string name="backup_open_output_failed">تعذرت كتابة الملف</string>
@@ -1695,6 +1693,7 @@
     <string name="status_resume">إعادة التشغيل</string>
     <string name="status_inactive">غير مفعّلة</string>
     <string name="status_inactive_details">لم يحمّل LSPosed\nHyperGO بعد</string>
+    <string name="status_outdated_details">يدعم LSPosed واجهة API %1$s فقط\nيحتاج HyperGO إلى %2$s</string>
     <string name="update_to">يتوفر %1$s</string>
     <string name="update_notes">ما الجديد</string>
     <string name="update_now">تحديث</string>

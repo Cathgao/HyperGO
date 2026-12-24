@@ -388,6 +388,7 @@ private fun HyperGoAppContent(
                 var layersStarted by remember { mutableStateOf(false) }
                 LifecycleResumeEffect(Unit) {
                     viewModel.refreshToday()
+                    viewModel.refreshHookReports()
                     onPauseOrDispose {}
                 }
                 val festivity = remember(state.festival) { state.festival?.let { Festivity(it) } }

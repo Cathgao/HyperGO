@@ -60,6 +60,7 @@ class StackedMobileIconStrategy : HookStrategy {
 
     @Volatile
     private var cachedStackedSvg: SignalAndWifiDrawableRenderer.ParsedSvg? = null
+    private var loadedRevision: Int? = null
 
     @Volatile
     private var iconHelperCls: Class<*>? = null
@@ -97,7 +98,7 @@ class StackedMobileIconStrategy : HookStrategy {
 
         loadCustomSvgs(config)
         config.addOnChangeListener { sb ->
-            StatusBarFontHelper.clearCache()
+            StatusBarFontHelper.update(sb)
             loadCustomSvgs(config)
             val effectiveSb = if (config.moduleEnabled) sb else StatusBarConfig()
             refreshAllBoundViews(module, effectiveSb)
@@ -428,29 +429,32 @@ class StackedMobileIconStrategy : HookStrategy {
             Int::class.javaPrimitiveType!!
         )
         if (setImgRes != null) {
-            ReflectHelper.hookSafe(module, "${id}_img_res_intercept", setImgRes) { chain ->
-                val sb = config.statusBar
-                val iv = chain.thisObject as? ImageView
-                if (!sb.stackedSignalEnabled || iv == null || iv.getTag(TAG_IS_MOBILE_SIGNAL) != true) {
-                    return@hookSafe chain.proceed()
-                }
+            // Every image of the process passes through this hook.
+            config.whenNeeded({ it.stackedSignalEnabled }) {
+                ReflectHelper.hookSafe(module, "${id}_img_res_intercept", setImgRes) { chain ->
+                    val sb = config.statusBar
+                    val iv = chain.thisObject as? ImageView
+                    if (!sb.stackedSignalEnabled || iv == null || iv.getTag(TAG_IS_MOBILE_SIGNAL) != true) {
+                        return@hookSafe chain.proceed()
+                    }
 
-                val transformedResId = (chain.getArg(0) as? Int) ?: 0
-                val root = iv.getTag(TAG_OWNER_ROOT) as? ViewGroup ?: return@hookSafe chain.proceed()
-                val subId = (root.getTag(TAG_SUB_ID) as? Int) ?: return@hookSafe chain.proceed()
+                    val transformedResId = (chain.getArg(0) as? Int) ?: 0
+                    val root = iv.getTag(TAG_OWNER_ROOT) as? ViewGroup ?: return@hookSafe chain.proceed()
+                    val subId = (root.getTag(TAG_SUB_ID) as? Int) ?: return@hookSafe chain.proceed()
 
-                // Ignore transient 0 resource clears so icon NEVER disappears while holding space!
-                val rawResId = (iv.tag as? Int)?.takeIf { it != 0 } ?: transformedResId
-                if (rawResId != 0) {
-                    val isError = isNoServiceResId(iv.context, rawResId)
-                    val level = if (isError) 0 else parseSignalLevelFromResId(iv.context, rawResId)
-                    updateSnapshotAndRender(module, root, iv, subId, level, isError, sb)
-                } else if (iv.drawable !is SignalAndWifiDrawableRenderer.StackedSignalDrawable && !isSecondarySubId(subId)) {
-                    renderStackedDrawable(module, root, iv, activeSubIds.size >= 2, sb)
-                }
-                // Consume setImageResource so Android never overwrites our StackedSignalDrawable
-                null
-            }?.let { handles.add(it) }
+                    // Ignore transient 0 resource clears so icon NEVER disappears while holding space!
+                    val rawResId = (iv.tag as? Int)?.takeIf { it != 0 } ?: transformedResId
+                    if (rawResId != 0) {
+                        val isError = isNoServiceResId(iv.context, rawResId)
+                        val level = if (isError) 0 else parseSignalLevelFromResId(iv.context, rawResId)
+                        updateSnapshotAndRender(module, root, iv, subId, level, isError, sb)
+                    } else if (iv.drawable !is SignalAndWifiDrawableRenderer.StackedSignalDrawable && !isSecondarySubId(subId)) {
+                        renderStackedDrawable(module, root, iv, activeSubIds.size >= 2, sb)
+                    }
+                    // Consume setImageResource so Android never overwrites our StackedSignalDrawable
+                    null
+                }?.let { handles.add(it) }
+            }
         }
 
         return handles
@@ -897,7 +901,8 @@ class StackedMobileIconStrategy : HookStrategy {
 
     private fun loadCustomSvgs(config: HookConfigStore) {
         val sb = config.statusBar
-        if (sb.stackedSignalStyle == SignalIconStyle.CUSTOM_SVG.code) {
+        if (sb.stackedSignalStyle == SignalIconStyle.CUSTOM_SVG.code && loadedRevision != sb.fileRevision) {
+            loadedRevision = sb.fileRevision
             cachedSingleSvg = SignalAndWifiDrawableRenderer.parseSvg(
                 StatusBarFontHelper.loadCustomSvgText(config, PrefKeys.REMOTE_FILE_SIGNAL_SINGLE_SVG)
             )

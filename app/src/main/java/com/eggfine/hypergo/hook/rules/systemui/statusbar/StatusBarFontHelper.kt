@@ -2,6 +2,7 @@ package com.eggfine.hypergo.hook.rules.systemui.statusbar
 
 import android.graphics.Paint
 import android.graphics.Typeface
+import android.util.LruCache
 import android.widget.TextView
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.MobileTypeFontStyle
@@ -9,7 +10,6 @@ import com.eggfine.hypergo.hook.core.PrefKeys
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import io.github.libxposed.api.XposedModule
 import java.io.File
-import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.roundToInt
 
 /**
@@ -26,7 +26,12 @@ object StatusBarFontHelper {
         val variationSettings: String?
     )
 
-    private val cache = ConcurrentHashMap<String, Typeface>()
+    /** The keys name everything a font depends on, besides the file behind an imported one. */
+    private val cache = LruCache<String, Typeface>(24)
+    private var fileRevision = 0
+
+    private inline fun cached(key: String, build: () -> Typeface): Typeface =
+        cache[key] ?: build().also { cache.put(key, it) }
 
     private val miSansCandidates = listOf(
         "/system/fonts/MiSansVF.ttf",
@@ -65,8 +70,12 @@ object StatusBarFontHelper {
         return found
     }
 
-    fun clearCache() {
-        cache.clear()
+    /** Several features call this for the same change; only a newly imported file makes a difference. */
+    @Synchronized
+    fun update(config: StatusBarConfig) {
+        if (config.fileRevision == fileRevision) return
+        fileRevision = config.fileRevision
+        cache.evictAll()
     }
 
     fun hasCustomMobileTypeTypography(config: StatusBarConfig): Boolean {
@@ -94,8 +103,10 @@ object StatusBarFontHelper {
             MobileTypeFontStyle.DEFAULT -> {
                 val tf = when {
                     explicitWeight >= 100 && config.fontEnabled -> resolveTypeface(module, config, explicitWeight)
-                    explicitWeight >= 100 -> buildFromFile(findMiSansFile(), explicitWeight, null)
-                        ?: runCatching { Typeface.create(Typeface.DEFAULT, explicitWeight, false) }.getOrNull()
+                    explicitWeight >= 100 -> cached("mt_default:$explicitWeight") {
+                        buildFromFile(findMiSansFile(), explicitWeight, null)
+                            ?: Typeface.create(Typeface.DEFAULT, explicitWeight, false)
+                    }
                     config.fontEnabled -> resolveTypeface(module, config, 650)
                     else -> null
                 }
@@ -110,7 +121,7 @@ object StatusBarFontHelper {
             MobileTypeFontStyle.MI_SANS -> {
                 val axis = "'wght' $effectiveWeight"
                 val key = "mt_misans:$effectiveWeight"
-                val tf = cache.getOrPut(key) {
+                val tf = cached(key) {
                     buildFromFile(findMiSansFile(), effectiveWeight, axis)
                         ?: Typeface.create(Typeface.DEFAULT, effectiveWeight, false)
                 }
@@ -123,7 +134,7 @@ object StatusBarFontHelper {
                     val condWdth = (widthScale * 100f).roundToInt().coerceIn(50, 140)
                     val axis = "'wght' $effectiveWeight, 'wdth' $condWdth"
                     val key = "mt_misans_cond:$effectiveWeight:$condWdth"
-                    val tf = cache.getOrPut(key) {
+                    val tf = cached(key) {
                         buildFromFile(condensedFile, effectiveWeight, axis)
                             ?: buildFromFile(condensedFile, effectiveWeight, "'wght' $effectiveWeight")
                             ?: buildFromFile(findMiSansFile(), effectiveWeight, "'wght' $effectiveWeight")
@@ -133,7 +144,7 @@ object StatusBarFontHelper {
                 } else {
                     val axis = "'wght' $effectiveWeight"
                     val key = "mt_misans_cond_fb:$effectiveWeight"
-                    val tf = cache.getOrPut(key) {
+                    val tf = cached(key) {
                         buildFromFile(findMiSansFile(), effectiveWeight, axis)
                             ?: Typeface.create(Typeface.DEFAULT, effectiveWeight, false)
                     }
@@ -144,7 +155,7 @@ object StatusBarFontHelper {
             MobileTypeFontStyle.ROBOTO_FLEX -> {
                 val axis = "'wght' $effectiveWeight, 'wdth' $wdthVal"
                 val key = "mt_roboto_flex:$effectiveWeight:$wdthVal"
-                val tf = cache.getOrPut(key) {
+                val tf = cached(key) {
                     buildFromFile(findFirstReadable(robotoFlexCandidates), effectiveWeight, axis)
                         ?: Typeface.create(Typeface.SANS_SERIF, effectiveWeight, false)
                 }
@@ -154,7 +165,7 @@ object StatusBarFontHelper {
             MobileTypeFontStyle.MI_SANS_ROUNDED -> {
                 val axis = "'wght' $effectiveWeight, 'wdth' $wdthVal"
                 val key = "mt_misans_round:$effectiveWeight:$wdthVal"
-                val tf = cache.getOrPut(key) {
+                val tf = cached(key) {
                     buildFromFile(findFirstReadable(miSansRoundedCandidates), effectiveWeight, axis)
                         ?: buildFromFile(findFirstReadable(miSansRoundedCandidates), effectiveWeight, "'wght' $effectiveWeight")
                         ?: buildFromFile(findMiSansFile(), effectiveWeight, "'wght' $effectiveWeight")
@@ -170,7 +181,7 @@ object StatusBarFontHelper {
                     module = module,
                     remoteFileName = PrefKeys.REMOTE_FILE_MOBILE_TYPE_FONT,
                     weight = explicitWeight
-                )?.also { cache[key] = it }
+                )?.also { cache.put(key, it) }
                     ?: buildFromFile(findMiSansFile(), effectiveWeight, "'wght' $effectiveWeight")
                 MobileTypeTypography(tf, widthScale, axis)
             }
@@ -232,7 +243,7 @@ object StatusBarFontHelper {
         } ?: runCatching { Typeface.create(Typeface.DEFAULT, clampedWeight, false) }.getOrNull()
 
         if (tf != null) {
-            cache[cacheKey] = tf
+            cache.put(cacheKey, tf)
         }
         return tf
     }

@@ -1393,7 +1393,6 @@
     <string name="framework_not_connected">Framework non connecté</string>
     <string name="hot_reload_all_running_targets">Recharger à chaud toutes les applis en cours</string>
     <string name="runs_asynchronously_through_libxposed_api_102">S’exécute en arrière-plan et vous prévient une fois terminé</string>
-    <string name="requires_lsposed_api_102_plus">Nécessite l’API LSPosed 102 ou ultérieure</string>
     <string name="refresh_framework_connection">Actualiser la connexion au framework</string>
     <string name="scope_sync_active">Portées (%1$s / %2$s actives)</string>
     <string name="all_declared_scopes_are_ready">Toutes les portées sont actives</string>
@@ -1471,7 +1470,6 @@
     <string name="scopes_requested">Portées demandées (%1$s)</string>
     <string name="scope_request_rejected">Demande refusée : %1$s</string>
     <string name="scope_request_error">Impossible de demander les portées : %1$s</string>
-    <string name="hot_reload_api_unsupported">L’API %1$s du framework ne prend pas en charge le rechargement à chaud. Version 102 ou ultérieure requise</string>
     <string name="hot_reload_no_targets">Aucune appli en cours ne peut être rechargée à chaud</string>
     <string name="hot_reload_done">Rechargement à chaud terminé (réussites : %1$s / %2$s)</string>
     <string name="backup_open_output_failed">Impossible d’écrire le fichier</string>
@@ -1695,6 +1693,7 @@
     <string name="status_resume">Réactiver</string>
     <string name="status_inactive">Non activé</string>
     <string name="status_inactive_details">LSPosed n’a pas encore\nchargé HyperGO</string>
+    <string name="status_outdated_details">LSPosed ne prend en charge que l’API %1$s\nHyperGO exige la %2$s</string>
     <string name="update_to">%1$s est disponible</string>
     <string name="update_notes">Nouveautés</string>
     <string name="update_now">Mettre à jour</string>

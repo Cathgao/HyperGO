@@ -24,6 +24,9 @@ interface HookStrategy {
      */
     val isSystemServer: Boolean get() = false
 
+    /** Set true for parts that only serve other ones, so that nobody needs to read about them. */
+    val isInternal: Boolean get() = false
+
     fun matchesProcess(processName: String?): Boolean {
         if (processName == null) return true
         if (matchAllSubProcesses) {

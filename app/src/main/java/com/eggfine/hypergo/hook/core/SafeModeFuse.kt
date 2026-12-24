@@ -7,12 +7,11 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * Active Safe-Mode Circuit Breaker (熔断保护).
+ * Turns off what keeps failing (熔断保护).
  *
- * Tracks unexpected failures per hook/strategy inside a hooked process.
- * Once a hook exceeds the configured failure threshold, the fuse trips and skips
- * custom hook logic cleanly (falling back to original execution) to prevent
- * SystemUI / system_server crash loops.
+ * Counts how often in a row a hook or a feature fails inside this process. At the threshold it is
+ * skipped, so that the original runs alone, until the process starts again. Crashes of the whole
+ * process are not seen here; [CrashGuard] takes care of those.
  */
 object SafeModeFuse {
     private val failureCounters = ConcurrentHashMap<String, AtomicInteger>()
@@ -20,9 +19,15 @@ object SafeModeFuse {
 
     @Volatile
     var enabled: Boolean = true
+        private set
 
     @Volatile
     var threshold: Int = 3
+        private set
+
+    /** Spares every call of a hook the lookup in [succeeded] as long as nothing went wrong. */
+    @Volatile
+    private var hasFailures = false
 
     fun updatePolicy(isEnabled: Boolean, maxFailures: Int) {
         enabled = isEnabled
@@ -30,13 +35,21 @@ object SafeModeFuse {
         if (!isEnabled) {
             trippedKeys.clear()
             failureCounters.clear()
+            hasFailures = false
         }
     }
 
-    fun isTripped(key: String): Boolean = enabled && trippedKeys.contains(key)
+    fun isTripped(key: String): Boolean = hasFailures && enabled && trippedKeys.contains(key)
 
+    /** Only failures in a row count. */
+    fun succeeded(key: String) {
+        if (hasFailures) failureCounters[key]?.set(0)
+    }
+
+    /** Returns whether this failure was the one too many. */
     fun recordFailure(module: XposedModule, key: String, throwable: Throwable): Boolean {
         if (!enabled) return false
+        hasFailures = true
         val count = failureCounters.computeIfAbsent(key) { AtomicInteger(0) }.incrementAndGet()
         if (count >= threshold && trippedKeys.add(key)) {
             HookLogger.codedError(
@@ -44,7 +57,6 @@ object SafeModeFuse {
                 code = "LSM-FUSE-001",
                 event = "circuit_breaker_tripped",
                 target = key,
-                // The process lets the app tell whether this trip is still in force; see DiagnosticTools.
                 reason = "process=${Application.getProcessName() ?: "system_server"} pid=${Process.myPid()} failures=$count last=${throwable.javaClass.simpleName}:${throwable.message.orEmpty()}",
                 recover = "bypass_hook",
                 throwable = throwable
@@ -53,16 +65,4 @@ object SafeModeFuse {
         }
         return false
     }
-
-    fun reset(key: String? = null) {
-        if (key == null) {
-            trippedKeys.clear()
-            failureCounters.clear()
-        } else {
-            trippedKeys.remove(key)
-            failureCounters.remove(key)
-        }
-    }
-
-    fun trippedSnapshot(): Set<String> = trippedKeys.toSet()
 }

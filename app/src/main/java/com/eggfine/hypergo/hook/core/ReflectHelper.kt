@@ -15,13 +15,16 @@ import java.util.concurrent.ConcurrentHashMap
  * - R8 suffix tolerance: matches `name` first, then `name$<digits>` (e.g. `updateTime$1`, `updateVisibility$6`)
  *   while validating parameter counts/types so minor HyperOS OTA suffix shifts do not break hooks.
  * - Superclass traversal for fields & methods.
- * - Every hook uses `ExceptionMode.DEFAULT` and wraps callbacks to fall back to `chain.proceed()` on failure.
+ * - A failing hook falls back to what the original did, and never runs the original a second time.
  */
 object ReflectHelper {
 
     private val classCache = ConcurrentHashMap<String, Class<*>>()
     private val fieldCache = ConcurrentHashMap<String, Field>()
     private val methodCache = ConcurrentHashMap<String, Method>()
+
+    /** Fields and methods that a class does not have, which takes the longest to find out. */
+    private val missingMembers = ConcurrentHashMap.newKeySet<String>()
     private val r8SuffixRegex = Regex("""^\$[0-9]+(?:\$[0-9]+)*$""")
 
     data class CacheStats(val classes: Int, val fields: Int, val methods: Int)
@@ -36,6 +39,13 @@ object ReflectHelper {
         classCache.clear()
         fieldCache.clear()
         methodCache.clear()
+        missingMembers.clear()
+    }
+
+    private fun isMissing(key: String): Boolean = key in missingMembers
+
+    private fun noteMissing(key: String, what: () -> String) {
+        if (missingMembers.add(key)) HookLogger.debug { "event=member_missing ${what()}" }
     }
 
     fun loadClassOrNull(
@@ -50,6 +60,7 @@ object ReflectHelper {
             classCache[key] = clazz
             clazz
         } catch (t: Throwable) {
+            HookReport.missing("class $className")
             if (module != null) {
                 HookLogger.codedWarn(
                     module = module,
@@ -67,6 +78,7 @@ object ReflectHelper {
     fun findFieldOrNull(clazz: Class<*>, fieldName: String): Field? {
         val key = "${System.identityHashCode(clazz)}:$fieldName"
         fieldCache[key]?.let { return it }
+        if (isMissing(key)) return null
         var cur: Class<*>? = clazz
         while (cur != null && cur != Any::class.java) {
             try {
@@ -78,6 +90,7 @@ object ReflectHelper {
                 cur = cur.superclass
             }
         }
+        noteMissing(key) { "field=${clazz.name}.$fieldName" }
         return null
     }
 
@@ -121,6 +134,11 @@ object ReflectHelper {
     ): Method? {
         val sigKey = "${System.identityHashCode(clazz)}:$baseName(${paramTypes.joinToString(",") { it.name }})"
         methodCache[sigKey]?.let { return it }
+        val name = { "${clazz.name}.$baseName(${paramTypes.joinToString(",") { it.simpleName }})" }
+        if (isMissing(sigKey)) {
+            HookReport.missing("method ${name()}")
+            return null
+        }
 
         var cur: Class<*>? = clazz
         while (cur != null && cur != Any::class.java) {
@@ -147,6 +165,8 @@ object ReflectHelper {
             }
             cur = cur.superclass
         }
+        noteMissing(sigKey) { "method=${name()}" }
+        HookReport.missing("method ${name()}")
         return null
     }
 
@@ -160,6 +180,7 @@ object ReflectHelper {
     ): Method? {
         val key = "${System.identityHashCode(clazz)}:$baseName#$paramCount"
         methodCache[key]?.let { return it }
+        if (isMissing(key)) return null
 
         var cur: Class<*>? = clazz
         while (cur != null && cur != Any::class.java) {
@@ -184,6 +205,9 @@ object ReflectHelper {
             }
             cur = cur.superclass
         }
+        val name = "${clazz.name}.$baseName" + if (paramCount < 0) "" else " with $paramCount parameters"
+        noteMissing(key) { "method=$name" }
+        HookReport.missing("method $name")
         return null
     }
 
@@ -196,6 +220,7 @@ object ReflectHelper {
                 result.add(m)
             }
         }
+        if (result.isEmpty()) HookReport.missing("method ${clazz.name}.$baseName")
         return result
     }
 
@@ -208,17 +233,48 @@ object ReflectHelper {
     fun invokeMethod(target: Any?, methodName: String, vararg args: Any?): Any? {
         if (target == null) return null
         val m = findMethodByNameOrR8(target.javaClass, methodName, args.size) ?: return null
-        return runCatching { m.invoke(target, *args) }.getOrNull()
+        return runCatching { m.invoke(target, *args) }.onFailure { noteFailedCall(m, it) }.getOrNull()
     }
 
     fun invokeStaticMethod(clazz: Class<*>, methodName: String, vararg args: Any?): Any? {
         val m = findMethodByNameOrR8(clazz, methodName, args.size) ?: return null
-        return runCatching { m.invoke(null, *args) }.getOrNull()
+        return runCatching { m.invoke(null, *args) }.onFailure { noteFailedCall(m, it) }.getOrNull()
+    }
+
+    private fun noteFailedCall(method: Method, thrown: Throwable) = HookLogger.debug {
+        "event=call_failed method=${method.declaringClass.name}.${method.name} reason=${thrown.cause ?: thrown}"
+    }
+
+    /** Knows whether the original has run and how it ended, for the case that the hook fails afterwards. */
+    private class TrackedChain(private val chain: XposedInterface.Chain) : XposedInterface.Chain by chain {
+        var hasRun = false
+            private set
+        var result: Any? = null
+            private set
+        var thrown: Throwable? = null
+            private set
+
+        override fun proceed(): Any? = track { chain.proceed() }
+        override fun proceed(args: Array<out Any?>): Any? = track { chain.proceed(args) }
+        override fun proceedWith(thisObject: Any): Any? = track { chain.proceedWith(thisObject) }
+        override fun proceedWith(thisObject: Any, args: Array<out Any?>): Any? = track { chain.proceedWith(thisObject, args) }
+
+        private inline fun track(run: () -> Any?): Any? {
+            hasRun = true
+            thrown = null
+            try {
+                return run().also { result = it }
+            } catch (t: Throwable) {
+                thrown = t
+                throw t
+            }
+        }
     }
 
     /**
-     * Installs an API 102 hook with structured logging and automatic fallback to `chain.proceed()`
-     * if the custom interceptor throws an unexpected exception.
+     * Installs a hook. What the original throws reaches its caller as ever and is no failure of the hook.
+     * If the hook itself fails, the caller gets what the original returned or threw; the original only
+     * runs then if it has not yet.
      */
     fun hookSafe(
         module: XposedModule,
@@ -227,6 +283,7 @@ object ReflectHelper {
         priority: Int = XposedInterface.PRIORITY_DEFAULT,
         onIntercept: (XposedInterface.Chain) -> Any?
     ): XposedInterface.HookHandle? {
+        val feature = HookReport.current
         return try {
             executable.isAccessible = true
             val handle = module.hook(executable)
@@ -237,26 +294,29 @@ object ReflectHelper {
                     if (SafeModeFuse.isTripped(hookId)) {
                         return@intercept chain.proceed()
                     }
+                    val tracked = TrackedChain(chain)
                     try {
-                        onIntercept(chain)
+                        onIntercept(tracked).also { SafeModeFuse.succeeded(hookId) }
                     } catch (t: Throwable) {
-                        if (t.javaClass.name == "com.android.server.pm.PackageManagerException") {
-                            throw t
-                        }
-                        SafeModeFuse.recordFailure(module, hookId, t)
+                        if (t === tracked.thrown) throw t
+                        val isStopped = SafeModeFuse.recordFailure(module, hookId, t)
+                        HookReport.failed(feature, hookId, t, isStopped)
                         HookLogger.codedWarn(
                             module = module,
                             code = "LSM-HOOK-004",
                             event = "hook_fallback",
                             target = hookId,
                             reason = t.javaClass.simpleName + ":" + (t.message ?: ""),
-                            recover = "proceed"
+                            recover = "proceed",
+                            throwable = t
                         )
-                        chain.proceed()
+                        tracked.thrown?.let { throw it }
+                        if (tracked.hasRun) tracked.result else chain.proceed()
                     }
                 }
             handle
         } catch (t: Throwable) {
+            HookReport.failed(feature, hookId, t)
             HookLogger.codedError(
                 module = module,
                 code = "LSM-HOOK-003",

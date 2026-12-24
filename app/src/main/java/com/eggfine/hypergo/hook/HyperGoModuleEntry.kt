@@ -3,8 +3,10 @@ package com.eggfine.hypergo.hook
 import com.eggfine.hypergo.hook.core.DexKitCacheManager
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookLogger
+import com.eggfine.hypergo.hook.core.HookReport
 import com.eggfine.hypergo.hook.core.HookRouter
 import com.eggfine.hypergo.hook.core.ReflectHelper
+import com.eggfine.hypergo.hook.core.SystemBridge
 import com.eggfine.hypergo.hook.rules.ai.AiServiceHookStrategy
 import com.eggfine.hypergo.hook.rules.ai.AicrHookStrategy
 import com.eggfine.hypergo.hook.rules.ai.ContentCatcherHookStrategy
@@ -99,17 +101,22 @@ import io.github.libxposed.api.XposedModuleInterface
 /**
  * Modern libxposed API 102 module entry point declared in META-INF/xposed/java_init.list.
  * Routes both normal app scopes (`onPackageReady`) and `system_server` (`onSystemServerStarting`),
- * and supports opt-in API 102 Hot Reload for non-critical app targets.
+ * and supports opt-in Hot Reload for non-critical app targets.
  */
 class HyperGoModuleEntry : XposedModule() {
 
     @Volatile
     private var loadedProcess: String? = null
 
+    /** What [onPackageReady] was called with, to install it again in the code that a hot reload brings. */
+    private val readyPackages = ArrayList<Array<Any?>>()
+
     private val configStore by lazy { HookConfigStore(this) }
 
     private val router = HookRouter(
         strategies = listOf(
+            // First, as others answer calls through it
+            SystemBridge.Strategy(),
             // SystemUI Status Bar
             ClockHookStrategy(),
             StatusBarRowLayoutStrategy(),
@@ -213,7 +220,9 @@ class HyperGoModuleEntry : XposedModule() {
     )
 
     override fun onModuleLoaded(param: XposedModuleInterface.ModuleLoadedParam) {
+        HookLogger.attach(this)
         loadedProcess = param.processName
+        configStore.isSystemServer = param.isSystemServer
         configStore.init()
         HookLogger.info(
             this,
@@ -224,6 +233,7 @@ class HyperGoModuleEntry : XposedModule() {
 
     override fun onSystemServerStarting(param: XposedModuleInterface.SystemServerStartingParam) {
         loadedProcess = "system_server"
+        configStore.isSystemServer = true
         router.dispatchSystemServerStarting(
             module = this,
             classLoader = param.classLoader,
@@ -238,11 +248,16 @@ class HyperGoModuleEntry : XposedModule() {
         } else {
             runCatching { param.applicationInfo.sourceDir }.getOrNull()
         }
+        install(param.packageName, param.classLoader, apkPath)
+    }
+
+    private fun install(packageName: String, classLoader: ClassLoader, apkPath: String?) {
+        readyPackages += arrayOf(packageName, classLoader, apkPath)
         router.dispatchPackageReady(
             module = this,
-            packageName = param.packageName,
+            packageName = packageName,
             processName = loadedProcess,
-            classLoader = param.classLoader,
+            classLoader = classLoader,
             config = configStore,
             apkPath = apkPath
         )
@@ -261,18 +276,25 @@ class HyperGoModuleEntry : XposedModule() {
         router.clearAll()
         ReflectHelper.clearCaches()
         DexKitCacheManager.clearInMemoryCache()
-        param.setSavedInstanceState(proc ?: "")
+        HookReport.clear()
+        // Only classes of the system: those of the module are other ones after the reload.
+        param.setSavedInstanceState(arrayOf(proc, readyPackages.toTypedArray()))
         HookLogger.info(this, "hot_reloading", "process=$proc accepted=true")
         return true
     }
 
     override fun onHotReloaded(param: XposedModuleInterface.HotReloadedParam) {
-        val prevProcess = param.getSavedInstanceState() as? String
-        loadedProcess = prevProcess?.takeIf { it.isNotBlank() }
-        for (handle in param.getOldHookHandles()) {
+        HookLogger.attach(this)
+        val state = param.savedInstanceState as? Array<*>
+        loadedProcess = state?.getOrNull(0) as? String ?: param.processName
+        for (handle in param.oldHookHandles) {
             runCatching { handle.unhook() }
         }
         configStore.init()
-        HookLogger.info(this, "hot_reloaded", "process=$loadedProcess oldHandlesCleared=true")
+        val packages = (state?.getOrNull(1) as? Array<*>).orEmpty().filterIsInstance<Array<*>>()
+        for ((packageName, classLoader, apkPath) in packages) {
+            install(packageName as String, classLoader as ClassLoader, apkPath as String?)
+        }
+        HookLogger.info(this, "hot_reloaded", "process=$loadedProcess packages=${packages.size}")
     }
 }

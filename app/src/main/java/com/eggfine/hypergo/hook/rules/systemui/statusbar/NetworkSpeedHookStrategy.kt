@@ -162,7 +162,7 @@ class NetworkSpeedHookStrategy : HookStrategy {
 
         // 4. Live config listener: trigger immediate background sample + re-style all NetworkSpeedViews
         config.addOnChangeListener { sb ->
-            StatusBarFontHelper.clearCache()
+            StatusBarFontHelper.update(sb)
             mainHandler.post {
                 val ctrl = controllerRef?.get()
                 if (ctrl != null) {

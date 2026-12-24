@@ -1,0 +1,89 @@
+package com.eggfine.hypergo.data
+
+import com.eggfine.hypergo.hook.core.HookReport
+import com.eggfine.hypergo.hook.core.SystemBridge
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+
+/** What the hooked apps said about HyperGO in them, since they started. */
+data class HookReports(
+    val processes: List<ProcessReport> = emptyList(),
+    val paused: List<PausedTarget> = emptyList()
+) {
+    /** Features that kept failing and were turned off, by ID. */
+    val stopped: Set<String>
+        get() = processes.flatMapTo(LinkedHashSet()) { process ->
+            process.features.filter { it.state == HookReport.State.STOPPED }.map { it.id }
+        }
+
+    companion object {
+        /**
+         * Asks the system, which needs no root. `null` when it does not answer: HyperGO is not in the
+         * system, or it is an older version there until the phone restarts.
+         */
+        suspend fun read(): HookReports? = withContext(Dispatchers.IO) {
+            val reports = SystemBridge.readReports() ?: return@withContext null
+            HookReports(
+                processes = reports.mapNotNull { runCatching { parseProcess(JSONObject(it)) }.getOrNull() },
+                paused = SystemBridge.readPaused()?.let { runCatching { parsePaused(JSONObject(it)) }.getOrNull() }.orEmpty()
+            )
+        }
+
+        internal fun parseProcess(json: JSONObject) = ProcessReport(
+            packageName = json.getString("package"),
+            processName = json.getString("process"),
+            pid = json.optInt("pid"),
+            moduleVersion = json.optInt("version"),
+            time = json.optLong("time"),
+            isPaused = json.optBoolean("paused"),
+            features = json.optJSONArray("features").objects().mapNotNull { feature ->
+                FeatureReport(
+                    id = feature.getString("id"),
+                    state = HookReport.State.entries.firstOrNull { it.code == feature.optString("state") } ?: return@mapNotNull null,
+                    hooks = feature.optInt("hooks"),
+                    missing = feature.optJSONArray("missing").strings(),
+                    errors = feature.optJSONArray("errors").objects().map {
+                        FeatureError(it.optString("at"), it.optString("what"), it.optInt("count", 1))
+                    }
+                )
+            },
+            log = json.optJSONArray("log").strings()
+        )
+
+        internal fun parsePaused(json: JSONObject) = json.keys().asSequence().map { name ->
+            val pause = json.getJSONObject(name)
+            PausedTarget(name, pause.optLong("time"), pause.optInt("count"), pause.optString("reason"))
+        }.toList()
+
+        private fun JSONArray?.objects() = if (this == null) emptyList() else (0 until length()).map { getJSONObject(it) }
+        private fun JSONArray?.strings() = if (this == null) emptyList() else (0 until length()).map { getString(it) }
+    }
+}
+
+data class ProcessReport(
+    val packageName: String,
+    val processName: String,
+    val pid: Int,
+    /** The version of HyperGO that runs there; an update only arrives when the process starts again. */
+    val moduleVersion: Int,
+    val time: Long,
+    val isPaused: Boolean,
+    val features: List<FeatureReport>,
+    /** Its last warnings, as "time level text". */
+    val log: List<String>
+)
+
+data class FeatureReport(
+    val id: String,
+    val state: HookReport.State,
+    val hooks: Int,
+    val missing: List<String>,
+    val errors: List<FeatureError>
+)
+
+data class FeatureError(val where: String, val what: String, val count: Int)
+
+/** An app, or "system", that crashed again and again and runs without HyperGO for now. */
+data class PausedTarget(val name: String, val time: Long, val count: Int, val reason: String)

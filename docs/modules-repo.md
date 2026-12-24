@@ -45,7 +45,7 @@
 
 ## 安装
 
-需要 **HyperOS 4**、**arm64-v8a**，以及支持 libxposed API 101 或更高版本的 **LSPosed**。
+需要 **HyperOS 4**、**arm64-v8a**，以及支持 libxposed API 102 的 **LSPosed**，建议用最新版。
 
 1. 安装后在 LSPosed 管理器里启用 HyperGO。
 2. 重启手机，打开 HyperGO。首页显示「已激活」就可以用了，缺少作用域时按提示添加。

@@ -8,6 +8,7 @@ import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookLogger
 import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.ReflectHelper
+import com.eggfine.hypergo.hook.core.SystemBridge
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
 import java.util.concurrent.atomic.AtomicBoolean
@@ -21,16 +22,13 @@ import java.util.concurrent.atomic.AtomicLong
  * - On Xiaomi 17 Pro (`OS4.0.6.0.XBLCNXM`, Android 17), `com.miui.home` (`isRustPackage=true`,
  *   0 `.dex` files) is spawned by `zygote_next` -> native `usap64` without ART/JVM, so it cannot
  *   call `XposedModule.getRemotePreferences()`.
- * - This strategy hooks `com.android.server.wm.WindowManagerService.onTransact(int, Parcel, Parcel, int)`
- *   for a single private transaction code (`0x00484731`, `"HG1"`, strictly within
- *   `IBinder.FIRST_CALL_TRANSACTION..LAST_CALL_TRANSACTION`).
- * - All other WMS Binder transactions short-circuit on a single integer inequality check directly to
- *   `chain.proceed()` with near-zero overhead.
+ * - This strategy answers a single private transaction code (`0x00484731`, `"HG1"`) of [SystemBridge].
  */
 class HomeNativeConfigBridgeStrategy : HookStrategy {
     override val id: String = "home_native_config_bridge"
     override val targetPackage: String = "system"
     override val isSystemServer: Boolean = true
+    override val isInternal: Boolean = true
 
     private val nativeFuseTripped = AtomicBoolean(false)
     private val queryCount = AtomicLong(0L)
@@ -51,7 +49,6 @@ class HomeNativeConfigBridgeStrategy : HookStrategy {
     /**
      * Always install once at `system_server` startup so flipping `enableZeroDexNativeHomePatch`
      * or `hideRecentsClearButton` takes effect on launcher restart without rebooting `system_server`.
-     * Non-matching transactions exit immediately on `code != TX_CODE_NATIVE_CFG`.
      */
     override fun isEnabled(config: HookConfigStore): Boolean = true
 
@@ -60,38 +57,9 @@ class HomeNativeConfigBridgeStrategy : HookStrategy {
         classLoader: ClassLoader,
         config: HookConfigStore
     ): List<XposedInterface.HookHandle> {
-        val handles = mutableListOf<XposedInterface.HookHandle>()
-
-        val wmsClass = ReflectHelper.loadClassOrNull(
-            classLoader,
-            "com.android.server.wm.WindowManagerService",
-            module
-        ) ?: return handles
-
-        val onTransact = ReflectHelper.findMethodExactOrR8(
-            wmsClass,
-            "onTransact",
-            Int::class.javaPrimitiveType!!,
-            Parcel::class.java,
-            Parcel::class.java,
-            Int::class.javaPrimitiveType!!
-        ) ?: return handles
-
-        if (onTransact.returnType != Boolean::class.javaPrimitiveType) {
-            return handles
-        }
-
-        ReflectHelper.hookSafe(module, "${id}_wms_on_transact", onTransact) { chain ->
-            val code = chain.args.getOrNull(0) as? Int ?: return@hookSafe chain.proceed()
-            if (code != TX_CODE_NATIVE_CFG) {
-                return@hookSafe chain.proceed()
-            }
-
-            val data = chain.args.getOrNull(1) as? Parcel ?: return@hookSafe chain.proceed()
-            val reply = chain.args.getOrNull(2) as? Parcel ?: return@hookSafe chain.proceed()
-
+        SystemBridge.register(TX_CODE_NATIVE_CFG) { service, data, reply ->
             val callingUid = Binder.getCallingUid()
-            val isTrustedCaller = isAuthorizedCaller(chain.thisObject, callingUid)
+            val isTrustedCaller = isAuthorizedCaller(service, callingUid)
             val isShellCaller = callingUid == Process.SHELL_UID
             if (!isTrustedCaller && !isShellCaller) {
                 HookLogger.codedWarn(
@@ -102,7 +70,7 @@ class HomeNativeConfigBridgeStrategy : HookStrategy {
                     reason = "unauthorized_caller",
                     recover = "proceed"
                 )
-                return@hookSafe chain.proceed()
+                return@register false
             }
 
             if (!verifyInterfaceToken(data)) {
@@ -114,7 +82,7 @@ class HomeNativeConfigBridgeStrategy : HookStrategy {
                     reason = "interface_token_mismatch",
                     recover = "proceed"
                 )
-                return@hookSafe chain.proceed()
+                return@register false
             }
 
             val reqVersion = if (data.dataAvail() >= 4) data.readInt() else PROTOCOL_VERSION
@@ -130,7 +98,7 @@ class HomeNativeConfigBridgeStrategy : HookStrategy {
                     reason = "shell_read_status_only",
                     recover = "proceed"
                 )
-                return@hookSafe chain.proceed()
+                return@register false
             }
 
             val gestureNav = config.system.gestureNav
@@ -151,7 +119,7 @@ class HomeNativeConfigBridgeStrategy : HookStrategy {
                 reply.writeNoException()
                 reply.writeInt(PROTOCOL_VERSION)
                 reply.writeString(diag)
-                return@hookSafe true
+                return@register true
             }
 
             when (fuseOp) {
@@ -188,7 +156,7 @@ class HomeNativeConfigBridgeStrategy : HookStrategy {
                     }
                     reply.writeNoException()
                     reply.writeInt(PROTOCOL_VERSION)
-                    return@hookSafe true
+                    return@register true
                 }
             }
 
@@ -214,16 +182,9 @@ class HomeNativeConfigBridgeStrategy : HookStrategy {
                 )
             }
             true
-        }?.let {
-            handles.add(it)
-            HookLogger.info(
-                module,
-                "native_home_cfg_bridge_armed",
-                "target=WindowManagerService.onTransact tx=0x00484731"
-            )
         }
-
-        return handles
+        HookLogger.info(module, "native_home_cfg_bridge_armed", "tx=0x00484731")
+        return emptyList()
     }
 
     /**

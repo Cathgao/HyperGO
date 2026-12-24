@@ -1,6 +1,7 @@
 package com.eggfine.hypergo.ui.preview
 
 import androidx.compose.ui.unit.Dp
+import com.eggfine.hypergo.ui.designsystem.WhileVisible
 import com.eggfine.hypergo.hook.core.FusedIconStyle
 import com.eggfine.hypergo.hook.core.FusedIconState
 import com.eggfine.hypergo.hook.core.FusedIconPainter
@@ -63,7 +64,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -660,7 +660,7 @@ private fun rememberRealBatterySnapshot(refreshSec: Int = 2): RealBatterySnapsho
         }
     }
 
-    LaunchedEffect(context, refreshSec) {
+    WhileVisible(context, refreshSec) {
         val intervalMs = refreshSec.coerceIn(1, 10) * 1000L
         while (true) {
             snapshot = readBatterySnapshotOnce(context)
@@ -1106,8 +1106,8 @@ private data class LiveTrafficRates(
 @Composable
 private fun rememberLiveTrafficRates(enabled: Boolean): LiveTrafficRates {
     var rates by remember { mutableStateOf(LiveTrafficRates(upBytesPerSec = 0L, downBytesPerSec = 0L)) }
-    LaunchedEffect(enabled) {
-        if (!enabled) return@LaunchedEffect
+    WhileVisible(enabled) {
+        if (!enabled) return@WhileVisible
         var prevTx = -1L
         var prevRx = -1L
         var prevTimeMs = 0L
@@ -1391,7 +1391,7 @@ private fun rememberWifiConnectedState(): Boolean {
         }
     }
 
-    LaunchedEffect(context) {
+    WhileVisible(context) {
         while (true) {
             connected = isWifiTransportActiveSafe(context)
             delay(3000L)
@@ -1477,7 +1477,7 @@ private fun rememberStatusBarNow(config: StatusBarConfig): StatusBarNow {
 
     var millis by remember { mutableLongStateOf(System.currentTimeMillis()) }
     val tickMs = remember(config) { previewInterval(config) }
-    LaunchedEffect(tickMs) {
+    WhileVisible(tickMs) {
         while (true) {
             millis = System.currentTimeMillis()
             delay(tickMs)

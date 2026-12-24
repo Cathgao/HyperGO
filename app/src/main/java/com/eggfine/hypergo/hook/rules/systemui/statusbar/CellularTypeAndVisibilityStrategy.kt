@@ -91,7 +91,7 @@ class CellularTypeAndVisibilityStrategy : HookStrategy {
             refreshAllBoundMobileViews(module, effectiveSb, refreshPolicy = false, trueFlow = null)
         }
         config.addOnChangeListener { sb ->
-            StatusBarFontHelper.clearCache()
+            StatusBarFontHelper.update(sb)
             val effectiveSb = if (config.moduleEnabled) sb else StatusBarConfig()
             refreshAllBoundMobileViews(module, effectiveSb, refreshPolicy = true, trueFlow = trueFlow)
         }

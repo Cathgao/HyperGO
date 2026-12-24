@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Build
 import android.os.Process
+import com.eggfine.hypergo.BuildConfig
 import dalvik.system.BaseDexClassLoader
 import io.github.libxposed.api.XposedModule
 import org.json.JSONArray
@@ -120,8 +121,9 @@ data class DexMethodDescriptor(
  * Performance & safety guarantees:
  * - Cold-start cache hit path reads only the host-private `.properties` file and NEVER loads
  *   `libdexkit.so` or creates a `DexKitBridge` (<1 ms overhead, 0 native memory).
- * - Cache header validates `apk_size`, `apk_mtime`, `cache_epoch`, and `schema_version`; host updates
- *   or manual epoch increments automatically trigger a clean re-scan and atomic overwrite.
+ * - Cache header validates `apk_size`, `apk_mtime`, `cache_epoch`, `schema_version` and the installed
+ *   module; host or module updates and manual epoch increments automatically trigger a clean re-scan and
+ *   atomic overwrite.
  * - `DexKitBridge` is created lazily on the first cache miss and closed unconditionally in
  *   `endPackage()` so native memory is immediately reclaimed after strategy installation.
  * - Native library loading resolves `libdexkit.so` from `module.moduleApplicationInfo` (extracted
@@ -142,6 +144,7 @@ object DexKitCacheManager {
     private const val META_APK_SIZE = "__meta.apk_size"
     private const val META_APK_MTIME = "__meta.apk_mtime"
     private const val META_CACHE_EPOCH = "__meta.cache_epoch"
+    private const val META_MODULE = "__meta.module"
 
     private const val KEY_PREFIX_CLASS = "c."
     private const val KEY_PREFIX_METHOD = "m."
@@ -155,6 +158,8 @@ object DexKitCacheManager {
         val apkSize: Long,
         val apkMtime: Long,
         val cacheEpoch: Int,
+        /** Changes with every install, as a new version may search in another way. */
+        val module: String,
         val schemaVersion: Int = SCHEMA_VERSION
     )
 
@@ -476,7 +481,7 @@ object DexKitCacheManager {
         }
         session.cacheInitialized = true
 
-        val fingerprint = buildFingerprint(session.packageName, session.apkPath, session.cacheEpoch)
+        val fingerprint = buildFingerprint(session.module, session.packageName, session.apkPath, session.cacheEpoch)
         lastSessionPackage = fingerprint.packageName
         lastSessionEpoch = fingerprint.cacheEpoch
         lastSessionApkSize = fingerprint.apkSize
@@ -500,6 +505,7 @@ object DexKitCacheManager {
     }
 
     private fun buildFingerprint(
+        module: XposedModule,
         packageName: String,
         apkPath: String?,
         cacheEpoch: Int
@@ -522,6 +528,7 @@ object DexKitCacheManager {
             apkSize = size,
             apkMtime = mtime,
             cacheEpoch = cacheEpoch,
+            module = "${BuildConfig.VERSION_CODE} ${runCatching { module.moduleApplicationInfo.sourceDir }.getOrNull()}",
             schemaVersion = SCHEMA_VERSION
         )
     }
@@ -624,6 +631,7 @@ object DexKitCacheManager {
                 props.setProperty(META_APK_SIZE, fp.apkSize.toString())
                 props.setProperty(META_APK_MTIME, fp.apkMtime.toString())
                 props.setProperty(META_CACHE_EPOCH, fp.cacheEpoch.toString())
+                props.setProperty(META_MODULE, fp.module)
 
                 for ((k, v) in state.entries) {
                     props.setProperty(k, v)
@@ -895,6 +903,7 @@ object DexKitCacheManager {
             props.getProperty(META_SCHEMA_VERSION) == fp.schemaVersion.toString() &&
             props.getProperty(META_PACKAGE_NAME) == fp.packageName &&
             props.getProperty(META_CACHE_EPOCH) == fp.cacheEpoch.toString() &&
+            props.getProperty(META_MODULE) == fp.module &&
             props.getProperty(META_APK_SIZE) == fp.apkSize.toString() &&
             props.getProperty(META_APK_MTIME) == fp.apkMtime.toString()
     }

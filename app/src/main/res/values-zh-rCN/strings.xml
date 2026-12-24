@@ -1393,7 +1393,6 @@
     <string name="framework_not_connected">框架未连接</string>
     <string name="hot_reload_all_running_targets">热重载全部运行中的应用</string>
     <string name="runs_asynchronously_through_libxposed_api_102">在后台进行，完成后会提示</string>
-    <string name="requires_lsposed_api_102_plus">需要 LSPosed API 102 或更高版本</string>
     <string name="refresh_framework_connection">刷新框架连接</string>
     <string name="scope_sync_active">作用域（已激活 %1$s / %2$s）</string>
     <string name="all_declared_scopes_are_ready">所有作用域都已激活</string>
@@ -1471,7 +1470,6 @@
     <string name="scopes_requested">已申请 %1$s 个作用域</string>
     <string name="scope_request_rejected">申请未通过：%1$s</string>
     <string name="scope_request_error">无法申请作用域：%1$s</string>
-    <string name="hot_reload_api_unsupported">当前框架 API %1$s 不支持热重载，需要 102 或更高版本</string>
     <string name="hot_reload_no_targets">没有正在运行且可以热重载的应用</string>
     <string name="hot_reload_done">热重载完成，成功 %1$s / %2$s</string>
     <string name="backup_open_output_failed">无法写入文件</string>
@@ -1695,6 +1693,7 @@
     <string name="status_resume">重新开启</string>
     <string name="status_inactive">未激活</string>
     <string name="status_inactive_details">LSPosed 还没有加载\nHyperGO</string>
+    <string name="status_outdated_details">当前 LSPosed 仅支持 API %1$s\n请更新到支持 API %2$s 的版本</string>
     <string name="update_to">可以更新到 %1$s</string>
     <string name="update_notes">查看更新内容</string>
     <string name="update_now">更新</string>
