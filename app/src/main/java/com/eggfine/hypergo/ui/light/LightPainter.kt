@@ -49,7 +49,13 @@ internal class LightPainter(look: LightLook) {
     /** Changes with every frame, so that only the drawing is repeated and nothing is composed again. */
     private var frame by mutableIntStateOf(0)
 
-    val isBlending: Boolean get() = progress < 1f
+    /** The graphic comes and goes at its own pace, which is much faster than that of the colours. */
+    private var graphicProgress = 1f
+    private var graphicSeconds = LEAVE_SECONDS
+    private val at = names.indexOf("uAt")
+    private val show = names.indexOf("uShow")
+
+    val isBlending: Boolean get() = progress < 1f || graphicProgress < 1f
     val isMoving: Boolean get() = to.speed > 0f
 
     fun show(look: LightLook, animate: Boolean) {
@@ -57,7 +63,7 @@ internal class LightPainter(look: LightLook) {
         // The colours of day and night have too little in common to blend.
         if (animate && look.isDark == to.isDark) {
             val mix = eased()
-            from = names.indices.map { blended(it, mix) }
+            from = names.indices.map { blended(it, mixOf(it, mix)) }
             fromSpeed += (to.speed - fromSpeed) * mix
             fromScroll = scroll
             // Halfway into another blend the graphic that is closer to complete goes on.
@@ -68,30 +74,53 @@ internal class LightPainter(look: LightLook) {
         }
         goal = look.values
         goalForm = look.form
-        if (progress < 1f) keepGraphicInPlace()
+        graphicProgress = 1f
+        if (progress < 1f) moveGraphic(isCentered = to.isCentered || look.isCentered)
         to = look
         frame++
     }
 
     /**
-     * One of the two pictures may have no graphic. The other one's then fades where it is and steps back
-     * a little, instead of crossing the screen on its way in or out.
+     * One of the two pictures may have no graphic. The mark then dashes off the way its arrows point, and
+     * comes back from behind; the logo in the middle of the page only steps back.
      */
-    private fun keepGraphicInPlace() {
-        val at = names.indexOf("uAt")
-        val show = names.indexOf("uShow")
-        fun steppedBack(place: FloatArray) = floatArrayOf(place[0], place[1], place[2] * STEP_BACK)
+    private fun moveGraphic(isCentered: Boolean) {
+        fun beside(place: FloatArray, distance: Float) =
+            if (isCentered) floatArrayOf(place[0], place[1], place[2] * STEP_BACK) else floatArrayOf(place[0] + distance, place[1], place[2])
         if (goal[show][0] == 0f) {
-            goal = goal.toMutableList().also { it[at] = steppedBack(from[at]) }
+            goal = goal.toMutableList().also { it[at] = beside(from[at], LEAVE_DISTANCE) }
             goalForm = fromForm
-        } else if (from[show][0] < 0.01f) {
-            from = from.toMutableList().also { it[at] = steppedBack(goal[at]) }
+            graphicProgress = 0f
+            graphicSeconds = LEAVE_SECONDS
+        } else if (from[show][0] < 0.99f) {
+            // Halfway out it turns around where it is.
+            if (from[show][0] < 0.01f) from = from.toMutableList().also { it[at] = beside(goal[at], -ENTER_DISTANCE) }
             fromForm = goalForm
+            graphicProgress = 0f
+            graphicSeconds = ENTER_SECONDS
         }
     }
 
+    /** How far the value at [index] is on its way, when most others are at [mix]. */
+    private fun mixOf(index: Int, mix: Float): Float {
+        if ((index != at && index != show) || !isGraphicOnItsOwn) return mix
+        val t = graphicProgress
+        val isLeaving = goal[show][0] == 0f
+        return when {
+            // Slow to start and gone at full speed; the other way round when it arrives.
+            isLeaving && index == at -> t * t
+            isLeaving -> t * t * (3f - 2f * t)
+            index == at -> 1f - (1f - t) * (1f - t) * (1f - t)
+            else -> 1f - (1f - t) * (1f - t)
+        }
+    }
+
+    /** Whether the graphic is fading, rather than turning into another one. */
+    private val isGraphicOnItsOwn: Boolean get() = goal[show][0] == 0f || from[show][0] < 0.99f
+
     fun advance(seconds: Float, version: VersionLight?) {
         if (progress < 1f) progress = (progress + seconds / BLEND_SECONDS).coerceAtMost(1f)
+        if (graphicProgress < 1f) graphicProgress = (graphicProgress + seconds / graphicSeconds).coerceAtMost(1f)
         time += seconds * (fromSpeed + (to.speed - fromSpeed) * eased())
         version?.advance(seconds)
         frame++
@@ -112,7 +141,7 @@ internal class LightPainter(look: LightLook) {
         shader.setFloatUniform("uTime", time)
         scroll = if (mix < 1f) fromScroll + (scrolled / unit - fromScroll) * mix else scrolled / unit
         shader.setFloatUniform("uShift", -start / unit, scroll)
-        names.forEachIndexed { i, name -> shader.setFloatUniform(name, blended(i, mix)) }
+        names.forEachIndexed { i, name -> shader.setFloatUniform(name, blended(i, mixOf(i, mix))) }
         if (showsVersion) {
             version.apply(shader, to)
         } else {
@@ -137,5 +166,11 @@ internal class LightPainter(look: LightLook) {
     private companion object {
         const val BLEND_SECONDS = 0.8f
         const val STEP_BACK = 0.9f
+
+        // In widths of the screen.
+        const val LEAVE_DISTANCE = 0.16f
+        const val ENTER_DISTANCE = 0.10f
+        const val LEAVE_SECONDS = 0.24f
+        const val ENTER_SECONDS = 0.38f
     }
 }
