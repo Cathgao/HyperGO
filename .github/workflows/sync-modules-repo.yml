@@ -1,8 +1,9 @@
 name: Sync to LSPosed modules repo
 
 # Copies a published HyperGO release to the LSPosed module repository so modules.lsposed.org and
-# the LSPosed manager pick it up. Called by the Release workflow after a successful release, and can
-# be run by hand for an existing tag (for example after setting the token for the first time).
+# the LSPosed manager pick it up, and docs/modules-repo.md as the README there. Called by the Release
+# workflow after a successful release, and can be run by hand for an existing tag (for example after
+# setting the token for the first time, or to update only the README).
 # Needs the repository secret MODULES_REPO_TOKEN: a token that can create releases in MODULES_REPO.
 on:
   workflow_call:
@@ -109,3 +110,23 @@ jobs:
             exit 1
           fi
           echo "::notice::Published $MODULE_TAG to $MODULES_REPO"
+
+      # The page of the module there shows pictures from docs/images on main, so its text comes from main as well.
+      - name: Update the README of the modules repo
+        env:
+          GH_TOKEN: ${{ secrets.MODULES_REPO_TOKEN }}
+          SELF_TOKEN: ${{ github.token }}
+          NAME: ${{ steps.version.outputs.name }}
+        run: |
+          GH_TOKEN="$SELF_TOKEN" gh api -H "Accept: application/vnd.github.raw+json" \
+            "repos/$GITHUB_REPOSITORY/contents/docs/modules-repo.md?ref=main" > readme.new
+          gh api "repos/$MODULES_REPO/contents/README.md" > readme.json
+          jq -r .content readme.json | base64 -d > readme.old
+          if cmp -s readme.old readme.new; then
+            echo "::notice::README of $MODULES_REPO is up to date"
+            exit 0
+          fi
+          jq -n --arg message "README: $NAME" --arg sha "$(jq -r .sha readme.json)" --rawfile text readme.new \
+            '{message: $message, sha: $sha, content: ($text | @base64)}' \
+            | gh api -X PUT "repos/$MODULES_REPO/contents/README.md" --input - > /dev/null
+          echo "::notice::Updated the README of $MODULES_REPO"
