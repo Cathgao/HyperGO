@@ -730,6 +730,7 @@ data class SystemModulesConfig(
     val framework: FrameworkCoreConfig = FrameworkCoreConfig(),
     val gestureNav: GestureNavConfig = GestureNavConfig(),
     val settingsStorage: SettingsAndStorageConfig = SettingsAndStorageConfig(),
+    val myDevice: MyDeviceConfig = MyDeviceConfig(),
     val engineering: EngineeringConfig = EngineeringConfig()
 ) {
     fun writeTo(editor: SharedPreferences.Editor) {
@@ -968,6 +969,7 @@ data class SystemModulesConfig(
         editor.putBoolean(SystemPrefKeys.STG_UNLOCK_ANDROID_DATA, settingsStorage.unlockAndroidDataStorage)
         editor.putBoolean(SystemPrefKeys.STG_FILE_SINGLE_LINE, settingsStorage.fileExplorerSingleLineFolder)
         editor.putBoolean(SystemPrefKeys.STG_BYPASS_PHOTOPICKER, settingsStorage.bypassPhotoPicker)
+        myDevice.writeTo(editor)
 
         // Engineering
         editor.putBoolean(SystemPrefKeys.ENG_HIDE_LAUNCHER_ICON, engineering.hideLauncherIcon)
@@ -1246,6 +1248,7 @@ data class SystemModulesConfig(
                     fileExplorerSingleLineFolder = sp.getBoolean(SystemPrefKeys.STG_FILE_SINGLE_LINE, false),
                     bypassPhotoPicker = sp.getBoolean(SystemPrefKeys.STG_BYPASS_PHOTOPICKER, false)
                 ),
+                myDevice = MyDeviceConfig.fromPreferences(sp),
                 engineering = EngineeringConfig(
                     hideLauncherIcon = sp.getBoolean(SystemPrefKeys.ENG_HIDE_LAUNCHER_ICON, false),
                     enableHotReload = sp.getBoolean(SystemPrefKeys.ENG_ENABLE_HOT_RELOAD, false),

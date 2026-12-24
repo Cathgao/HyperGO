@@ -56,6 +56,7 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.HyperGoSegmentedTabs
 import com.eggfine.hypergo.ui.designsystem.HyperGoSliderItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
+import com.eggfine.hypergo.ui.designsystem.LocalHyperGoColors
 import com.eggfine.hypergo.ui.designsystem.LocalIsDarkTheme
 import com.eggfine.hypergo.ui.designsystem.formatColorCode
 import com.eggfine.hypergo.ui.designsystem.parseColorCode
@@ -65,7 +66,6 @@ import com.eggfine.hypergo.ui.light.LightPlace
 import com.eggfine.hypergo.ui.light.LightScene
 import kotlin.math.roundToInt
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /** Colours that go well together. The first is what a new light starts with. */
 internal val LIGHT_PALETTES: List<List<Int>> = listOf(
@@ -120,7 +120,7 @@ internal fun LightWorkshopPage(
                 }
                 item(key = "palettes") {
                     if (editsNight) HyperGoSectionTitle(stringResource(R.string.light_editing_dark))
-                    HyperGoCard { Palettes(shown, light.base, setColors) }
+                    HyperGoCard { LightPalettes(shown, if (light.base == LightEffect.FLOW) 4 else 2, setColors) }
                 }
                 item(key = "colors") {
                     HyperGoCard {
@@ -250,8 +250,9 @@ private fun ShapeSlider(
     )
 }
 
+/** [LIGHT_PALETTES] to choose from, each with its first [count] colours. */
 @Composable
-private fun Palettes(current: List<Int>, base: LightEffect, onSelect: (List<Int>) -> Unit) {
+internal fun LightPalettes(current: List<Int>, count: Int, onSelect: (List<Int>) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -262,12 +263,12 @@ private fun Palettes(current: List<Int>, base: LightEffect, onSelect: (List<Int>
             val isSelected = palette == current
             val shape = RoundedCornerShape(12.dp)
             val label = stringResource(R.string.light_palette, index + 1)
-            val shown = palette.take(if (base == LightEffect.FLOW) 4 else 2).map { Color(it or 0xFF000000.toInt()) }
+            val shown = palette.take(count).map { Color(it or 0xFF000000.toInt()) }
             Box(
                 Modifier
                     .weight(1f)
                     .height(42.dp)
-                    .border(2.dp, if (isSelected) MiuixTheme.colorScheme.onSurface else Color.Transparent, RoundedCornerShape(15.dp))
+                    .border(2.dp, if (isSelected) LocalHyperGoColors.current.primaryText else Color.Transparent, RoundedCornerShape(15.dp))
                     .padding(4.dp)
                     .clip(shape)
                     .background(Brush.linearGradient(shown))

@@ -137,6 +137,7 @@ import com.eggfine.hypergo.ui.screens.modules.DisplayAndSoundPage
 import com.eggfine.hypergo.ui.screens.modules.FilesAndBackupPage
 import com.eggfine.hypergo.ui.screens.modules.FloatingWindowsPage
 import com.eggfine.hypergo.ui.screens.modules.FontWorkshopPage
+import com.eggfine.hypergo.ui.screens.modules.MyDevicePage
 import com.eggfine.hypergo.ui.screens.modules.GestureBarPage
 import com.eggfine.hypergo.ui.screens.modules.HyperAiPage
 import com.eggfine.hypergo.ui.screens.modules.HyperConnectPage
@@ -1273,6 +1274,14 @@ private fun SubPageBody(
             contentPadding = innerPadding,
             modifier = contentModifier,
             onUpdate = viewModel::updateSystem
+        )
+
+        HyperGoSubPage.MY_DEVICE -> MyDevicePage(
+            config = state.system,
+            contentPadding = innerPadding,
+            modifier = contentModifier,
+            onUpdate = viewModel::updateSystem,
+            onImportImage = viewModel::importMyDeviceImage
         )
 
         HyperGoSubPage.SYSTEM_SETTINGS -> SystemSettingsPage(

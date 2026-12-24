@@ -185,6 +185,7 @@ object PrefKeys {
     const val ISLAND_ALWAYS_ON_WIDTH_DP = "sb_island_always_on_w"
     const val ISLAND_ALWAYS_ON_HEIGHT_DP = "sb_island_always_on_h"
     const val ISLAND_ALWAYS_ON_TOP_MARGIN_DP = "sb_island_always_on_top"
+    const val ISLAND_TAP_FEEDBACK = "sb_island_tap_feedback"
 
     const val GESTURE_SINGLE_TAP_ACTION = "sb_gesture_single" // TapAction ordinal
     const val GESTURE_DOUBLE_TAP_ACTION = "sb_gesture_double" // TapAction ordinal
@@ -579,6 +580,8 @@ data class StatusBarConfig(
     val islandAlwaysOnWidthDp: Int = 118,
     val islandAlwaysOnHeightDp: Int = 28,
     val islandAlwaysOnTopMarginDp: Int = 0,
+    /** Bounces and vibrates when the idle island is touched. */
+    val islandTapFeedback: Boolean = true,
 
     val gestureSingleTapAction: Int = StatusBarTapAction.DEFAULT.code,
     val gestureDoubleTapAction: Int = StatusBarTapAction.DEFAULT.code,
@@ -817,6 +820,7 @@ data class StatusBarConfig(
         editor.putInt(PrefKeys.ISLAND_ALWAYS_ON_WIDTH_DP, islandAlwaysOnWidthDp)
         editor.putInt(PrefKeys.ISLAND_ALWAYS_ON_HEIGHT_DP, islandAlwaysOnHeightDp)
         editor.putInt(PrefKeys.ISLAND_ALWAYS_ON_TOP_MARGIN_DP, islandAlwaysOnTopMarginDp)
+        editor.putBoolean(PrefKeys.ISLAND_TAP_FEEDBACK, islandTapFeedback)
 
         editor.putInt(PrefKeys.GESTURE_SINGLE_TAP_ACTION, gestureSingleTapAction)
         editor.putInt(PrefKeys.GESTURE_DOUBLE_TAP_ACTION, gestureDoubleTapAction)
@@ -1007,6 +1011,7 @@ data class StatusBarConfig(
                 islandAlwaysOnWidthDp = sp.getInt(PrefKeys.ISLAND_ALWAYS_ON_WIDTH_DP, 118).coerceIn(76, 190),
                 islandAlwaysOnHeightDp = sp.getInt(PrefKeys.ISLAND_ALWAYS_ON_HEIGHT_DP, 28).coerceIn(18, 40),
                 islandAlwaysOnTopMarginDp = sp.getInt(PrefKeys.ISLAND_ALWAYS_ON_TOP_MARGIN_DP, 0).coerceIn(-6, 14),
+                islandTapFeedback = sp.getBoolean(PrefKeys.ISLAND_TAP_FEEDBACK, true),
 
                 gestureSingleTapAction = sp.getInt(PrefKeys.GESTURE_SINGLE_TAP_ACTION, 0).coerceIn(0, 10),
                 gestureDoubleTapAction = sp.getInt(PrefKeys.GESTURE_DOUBLE_TAP_ACTION, 0).coerceIn(0, 10),

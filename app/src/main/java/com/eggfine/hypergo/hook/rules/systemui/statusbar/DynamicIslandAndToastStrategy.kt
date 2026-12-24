@@ -17,6 +17,7 @@ import android.os.SystemClock
 import android.util.Log
 import android.view.Display
 import android.view.DisplayCutout
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
@@ -133,6 +134,8 @@ class DynamicIslandAndToastStrategy : HookStrategy {
                 "alwaysOn=${config.statusBar.islandAlwaysOn} w=${config.statusBar.islandAlwaysOnWidthDp} " +
                 "h=${config.statusBar.islandAlwaysOnHeightDp}"
         )
+
+        handles += installTapHooks(module, classLoader, config)
 
         val tryBridgeFromPluginInstance: (Any?, String) -> Unit = { pluginInstance, source ->
             if (pluginInstance != null && !pluginHooked.get()) {
@@ -531,6 +534,36 @@ class DynamicIslandAndToastStrategy : HookStrategy {
         }
     }
 
+    /** Bounces the idle island while it is touched. Main thread only. */
+    private val islandBounce = IslandBounce { islandWindowViewRef?.get() }
+
+    /**
+     * The idle island lets touches through, so that the status bar below still opens the notification
+     * shade and scrolls to the top. This only watches them go by, in the status bar and on the lock screen.
+     */
+    private fun installTapHooks(
+        module: XposedModule,
+        classLoader: ClassLoader,
+        config: HookConfigStore
+    ): List<XposedInterface.HookHandle> = listOf(
+        "com.android.systemui.statusbar.phone.PhoneStatusBarView",
+        "com.android.systemui.shade.NotificationShadeWindowView"
+    ).mapNotNull { name ->
+        val cls = ReflectHelper.loadClassOrNull(classLoader, name) ?: return@mapNotNull null
+        val method = ReflectHelper.findMethodExactOrR8(cls, "dispatchTouchEvent", MotionEvent::class.java) ?: return@mapNotNull null
+        ReflectHelper.hookBefore(module, "${id}_tap_${cls.simpleName}", method) { chain ->
+            val sb = config.statusBar
+            if (!sb.islandAlwaysOn || !sb.islandTapFeedback) return@hookBefore
+            val event = chain.getArg(0) as? MotionEvent ?: return@hookBefore
+            islandBounce.onTouch(event) {
+                islandWindowViewRef?.get()
+                    // Behind a real island the idle one cannot be seen.
+                    ?.takeIf { lastNaturalHeight == 0 && it.isAttachedToWindow && shouldShowAlwaysOnForView(it, config) }
+                    ?.let { computePillRect(it, config) }
+            }
+        }
+    }
+
     private fun installPluginIslandHooks(
         module: XposedModule,
         pluginCl: ClassLoader,
@@ -926,6 +959,7 @@ class DynamicIslandAndToastStrategy : HookStrategy {
                             if (firstDrawLogged.compareAndSet(false, true)) {
                                 recordDiag("dispatchDraw pill rect=$rect view=${wv.width}x${wv.height}")
                             }
+                            islandBounce.applyTo(rect)
                             val radius = rect.height() * 0.5f
                             canvas.drawRoundRect(rect, radius, radius, fillPaint)
                             val strokeW = (wv.resources.displayMetrics.density * 0.5f).coerceAtLeast(1f)

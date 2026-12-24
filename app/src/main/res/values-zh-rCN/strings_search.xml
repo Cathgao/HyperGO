@@ -132,6 +132,7 @@
     <string name="search_kw_thm_guest_limit">主题壁纸 未登录 游客 免登录 10次限制 免费下载 未登录突破免费资源下载限制</string>
     <string name="search_kw_thm_local_import">主题壁纸 本地导入 mtz 第三方主题 从SD卡导入 恢复本地主题导入按钮</string>
     <string name="search_kw_font_workshop">字体 工坊 制作 修改 打包 导出 mtz 主题字体 字号 粗细 加粗 对齐 偏移 可变字体 ttf otf</string>
+    <string name="search_kw_my_device">我的设备 关于手机 系统信息 标志 logo 标题 背景 图片 渐变 自定义 ROM 卡片 透明 圆角 保修期 参数 处理器 更新按钮</string>
     <string name="search_kw_thm_ai_wallpaper">主题壁纸 ai壁纸 动态壁纸 生成式壁纸 机型解锁</string>
     <string name="search_kw_thm_old_ver">主题壁纸 旧版主题 兼容性检测 版本过低 兼容旧版系统主题包</string>
     <string name="search_kw_thm_loop_lock_video">锁屏 动态壁纸 视频壁纸 循环播放 重复播放 播完卡住 停住</string>

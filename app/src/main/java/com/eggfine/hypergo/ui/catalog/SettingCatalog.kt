@@ -481,6 +481,7 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
             entry(R.string.always_on_width, { islandAlwaysOnWidthDp }, { copy(islandAlwaysOnWidthDp = it) }) { "$it dp" }
             entry(R.string.always_on_height, { islandAlwaysOnHeightDp }, { copy(islandAlwaysOnHeightDp = it) }) { "$it dp" }
             entry(R.string.top_vertical_adjustment, { islandAlwaysOnTopMarginDp }, { copy(islandAlwaysOnTopMarginDp = it) }) { "$it dp" }
+            switch(R.string.island_tap_feedback, { islandTapFeedback }, { copy(islandTapFeedback = it) })
         }
         switch(R.string.unlock_hyperisland_focus_notification_allowlist, { islandUnlockWhitelist }, { copy(islandUnlockWhitelist = it) })
         switch(R.string.unlock_floating_windows_media_island, { islandUnlockMediaMiniWindow }, { copy(islandUnlockMediaMiniWindow = it) })
@@ -909,6 +910,41 @@ private fun MutableList<SettingEntry>.systemEntries() {
         switch(R.string.add_bing_and_google_search, { searchAddBingAndGoogle }, { copy(searchAddBingAndGoogle = it) })
         text(R.string.custom_search_engine_name, { searchCustomEngineName }, { copy(searchCustomEngineName = it) })
         text(R.string.custom_search_engine_url_template, { searchCustomEngineUrl }, { copy(searchCustomEngineUrl = it) })
+    }
+
+    // Read whenever the page is opened, so nothing has to be restarted.
+    system(HyperGoSubPage.MY_DEVICE, null, { myDevice }, { copy(myDevice = it) }) {
+        switch(R.string.my_device_custom, { enabled }, { copy(enabled = it) })
+        within(R.string.my_device_custom, { enabled }) {
+            choice(
+                R.string.my_device_title_kind, { titleMode }, { copy(titleMode = it) },
+                R.string.system_default, R.string.my_device_text, R.string.my_device_picture, R.string.my_device_hidden
+            )
+            text(R.string.my_device_title_text, { titleText }, { copy(titleText = it) })
+            entry(R.string.my_device_size, { titleScale }, { copy(titleScale = it) }) { percent(it) }
+            entry(R.string.segment_weight, { titleWeight }, { copy(titleWeight = it) }) { "$it" }
+            switch(R.string.my_device_title_gradient, { titleGradient }, { copy(titleGradient = it) })
+            text(R.string.my_device_version_text, { versionText }, { copy(versionText = it) })
+            switch(R.string.my_device_version_hide, { hideVersion }, { copy(hideVersion = it) })
+            text(R.string.my_device_update_text, { updateButtonText }, { copy(updateButtonText = it) })
+            switch(R.string.my_device_update_hide, { hideUpdateButton }, { copy(hideUpdateButton = it) })
+            choice(
+                R.string.my_device_background_kind, { backgroundMode }, { copy(backgroundMode = it) },
+                R.string.system_default, R.string.my_device_moving_colors, R.string.my_device_picture
+            )
+            entry(R.string.light_speed, { backgroundSpeed }, { copy(backgroundSpeed = it) }) { percent(it) }
+            entry(R.string.my_device_dim, { backgroundDim }, { copy(backgroundDim = it) }) { "$it%" }
+            entry(R.string.my_device_card_opacity, { cardOpacity }, { copy(cardOpacity = it) }) { "$it%" }
+            entry(R.string.segment_corner, { cardCorner }, { copy(cardCorner = it) }) { "$it dp" }
+            switch(R.string.my_device_warranty_hide, { hideWarranty }, { copy(hideWarranty = it) })
+            switch(R.string.my_device_specs_hide, { hideSpecs }, { copy(hideSpecs = it) })
+            text(R.string.my_device_name, { deviceName }, { copy(deviceName = it) })
+            text(R.string.my_device_storage, { storage }, { copy(storage = it) })
+            text(R.string.my_device_os_version, { osVersion }, { copy(osVersion = it) })
+            text(R.string.my_device_specs_name, { specsName }, { copy(specsName = it) })
+            text(R.string.my_device_processor, { specsProcessor }, { copy(specsProcessor = it) })
+            entry(R.string.my_device_rows, { rows }, { copy(rows = it) }) { "${it.size}" }
+        }
     }
 
     system(HyperGoSubPage.SYSTEM_SETTINGS, RestartScope.SETTINGS, { settingsStorage }, { copy(settingsStorage = it) }) {

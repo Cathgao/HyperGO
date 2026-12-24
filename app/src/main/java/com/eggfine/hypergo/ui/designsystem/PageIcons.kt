@@ -170,6 +170,7 @@ private val HyperGoSubPage.symbol: VariableSymbol
         HyperGoSubPage.LOCK_PRIVACY -> MiuixIcons.Symbol.LockScreen
         HyperGoSubPage.SYSTEM,
         HyperGoSubPage.SYSTEM_SETTINGS -> MiuixIcons.Symbol.AppSettings
+        HyperGoSubPage.MY_DEVICE -> MiuixIcons.Symbol.Phone
         HyperGoSubPage.DISPLAY_SOUND -> MiuixIcons.Symbol.DisplayBrightness
         HyperGoSubPage.BACKGROUND -> MiuixIcons.Symbol.Rocket
         HyperGoSubPage.WIRELESS_DEBUGGING -> MiuixIcons.Symbol.HtmlViewer
@@ -230,6 +231,7 @@ private val HyperGoSubPage.materialIcon: ImageVector
         HyperGoSubPage.LOCK_PRIVACY -> Icons.Rounded.Lock
         HyperGoSubPage.SYSTEM,
         HyperGoSubPage.SYSTEM_SETTINGS -> Icons.Rounded.Settings
+        HyperGoSubPage.MY_DEVICE -> Icons.Rounded.Smartphone
         HyperGoSubPage.DISPLAY_SOUND -> Icons.Rounded.LightMode
         HyperGoSubPage.BACKGROUND -> Icons.Rounded.RocketLaunch
         HyperGoSubPage.WIRELESS_DEBUGGING -> Icons.Rounded.Terminal

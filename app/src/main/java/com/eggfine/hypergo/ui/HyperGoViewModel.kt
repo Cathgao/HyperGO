@@ -1,5 +1,8 @@
 package com.eggfine.hypergo.ui
 
+import java.io.ByteArrayOutputStream
+import android.graphics.ImageDecoder
+import android.graphics.Bitmap
 import android.app.Application
 import android.content.Context
 import android.net.Uri
@@ -155,6 +158,7 @@ enum class HyperGoSubPage(@StringRes val titleRes: Int) {
     FILES_BACKUP(R.string.page_files_backup),
     SHARE_SEARCH(R.string.page_share_search),
     SYSTEM_SETTINGS(R.string.page_settings_app),
+    MY_DEVICE(R.string.page_my_device),
 
     // Opened from the settings tab
     APPEARANCE(R.string.appearance),
@@ -1038,6 +1042,35 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         showMessage(resultMsg)
     }
 
+    /** Takes over a picture for the "My device" page, no larger than a screen can show. */
+    fun importMyDeviceImage(file: String, uri: Uri) {
+        viewModelScope.launch {
+            val stored = withContext(Dispatchers.IO) {
+                runCatching {
+                    val source = ImageDecoder.createSource(getApplication<Application>().contentResolver, uri)
+                    val picture = ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
+                        val largest = maxOf(info.size.width, info.size.height)
+                        val scale = (MAX_IMAGE_SIDE / largest).coerceAtMost(1f)
+                        decoder.setTargetSize(
+                            (info.size.width * scale).toInt().coerceAtLeast(1),
+                            (info.size.height * scale).toInt().coerceAtLeast(1)
+                        )
+                        decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+                    }
+                    val bytes = ByteArrayOutputStream().also {
+                        picture.compress(Bitmap.CompressFormat.WEBP_LOSSY, 92, it)
+                    }.toByteArray()
+                    HyperGoApp.writeRemoteFile(file, bytes)
+                }.getOrNull()
+            }
+            when (stored) {
+                null -> showMessage(HyperGoApp.str(R.string.my_device_picture_unusable))
+                false -> showMessage(HyperGoApp.str(R.string.framework_not_connected_nothing_was_written))
+                true -> updateSystem { it.copy(myDevice = it.myDevice.copy(imageRevision = it.myDevice.imageRevision + 1)) }
+            }
+        }
+    }
+
     /** Makes a font from the workshop the status bar font. */
     fun useStatusBarFont(bytes: ByteArray) {
         if (HyperGoApp.writeRemoteFile(PrefKeys.REMOTE_FILE_CUSTOM_FONT, bytes)) {
@@ -1417,6 +1450,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         const val FRAMEWORK_CONNECT_GRACE_MS = 1_500L
         const val PAGE_TRANSITION_MS = 500L
         const val MAX_RECENT_PAGES = 10
+        const val MAX_IMAGE_SIDE = 2800f
         const val UPDATE_CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000L
 
         /** The system app that runs the rear display; phones without one do not have it. */

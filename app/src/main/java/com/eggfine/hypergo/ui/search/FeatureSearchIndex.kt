@@ -1870,6 +1870,16 @@ object FeatureSearchIndex {
             setSystemBool = { c, v -> c.copy(downloads = c.downloads.copy(showFullDownloadUrl = v)) }
         ),
 
+        // MY_DEVICE
+        SearchableFeature(
+            id = "my_device",
+            titleRes = R.string.my_device_custom,
+            keywordsRes = R.string.search_kw_my_device,
+            targetPage = HyperGoSubPage.MY_DEVICE,
+            getSystemBool = { it.myDevice.enabled },
+            setSystemBool = { c, v -> c.copy(myDevice = c.myDevice.copy(enabled = v)) }
+        ),
+
         // FONT_WORKSHOP
         SearchableFeature(
             id = "font_workshop",

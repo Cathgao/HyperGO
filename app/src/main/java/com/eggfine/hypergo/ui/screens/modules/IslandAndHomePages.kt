@@ -78,6 +78,13 @@ fun HyperIslandPage(
                         valueLabel = { "${it.roundToInt()} dp" },
                         onValueChangeFinished = { v -> onUpdateStatusBar { it.copy(islandAlwaysOnTopMarginDp = v.roundToInt()) } }
                     )
+                    HyperGoDivider()
+                    HyperGoSwitchItem(
+                        title = stringResource(R.string.island_tap_feedback),
+                        summary = stringResource(R.string.island_tap_feedback_summary),
+                        checked = statusBar.islandTapFeedback,
+                        onCheckedChange = { v -> onUpdateStatusBar { it.copy(islandTapFeedback = v) } }
+                    )
                 }
             }
             Spacer(Modifier.height(6.dp))

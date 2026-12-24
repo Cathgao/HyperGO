@@ -132,6 +132,7 @@
     <string name="search_kw_thm_guest_limit">テーマ 壁紙 未ログイン ゲスト ログインなし 10回 制限 無料 ダウンロード 未ログイン時 無料ダウンロード制限 解除</string>
     <string name="search_kw_thm_local_import">テーマ ローカル インポート 読み込み mtz サードパーティ sdカード 復元</string>
     <string name="search_kw_font_workshop">フォント 作成 編集 書き出し mtz テーマ 太さ 大きさ 位置 可変 ttf otf</string>
+    <string name="search_kw_my_device">マイデバイス デバイス情報 端末情報 ロゴ タイトル 背景 画像 グラデーション カード 透明 仕様 プロセッサ</string>
     <string name="search_kw_thm_ai_wallpaper">テーマ ai 壁紙 ライブ壁紙 生成 機種 制限解除 有効化</string>
     <string name="search_kw_thm_old_ver">テーマ 旧バージョン 古い 互換性 チェック バージョンが低い テーマパッケージに対応</string>
     <string name="search_kw_thm_loop_lock_video">ロック画面 動画 壁紙 ライブ壁紙 ループ 繰り返し 止まる</string>

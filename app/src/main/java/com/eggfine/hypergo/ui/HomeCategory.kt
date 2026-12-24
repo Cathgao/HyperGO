@@ -107,7 +107,8 @@ enum class HomeCategory(
                 HyperGoSubPage.KEYBOARD,
                 HyperGoSubPage.FILES_BACKUP,
                 HyperGoSubPage.SHARE_SEARCH,
-                HyperGoSubPage.SYSTEM_SETTINGS
+                HyperGoSubPage.SYSTEM_SETTINGS,
+                HyperGoSubPage.MY_DEVICE
             )
         )
     );
