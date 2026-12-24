@@ -1788,5 +1788,5 @@
     <string name="release_1_1_0">줄 전체의 크기와 위치, 화면이 꺼졌을 때 절전</string>
     <string name="release_1_2_0">7개 언어, 자주 쓰는 기능 고정</string>
     <string name="release_1_3_0">글꼴 공방, 두 줄 상태 표시줄</string>
-    <string name="release_1_4_0">새 홈 화면, 빛 공방</string>
+    <string name="release_1_4_0">새 홈 화면, 통합 아이콘, 한 손 작은 화면</string>
 </resources>
