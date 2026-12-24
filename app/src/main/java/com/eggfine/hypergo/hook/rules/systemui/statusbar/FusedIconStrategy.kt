@@ -80,10 +80,16 @@ class FusedIconStrategy : HookStrategy {
             ReflectHelper.findMethodExactOrR8(cls, "isIconVisible")?.let { m ->
                 ReflectHelper.hookSafe(module, "${id}_originals", m) { chain ->
                     val view = chain.thisObject as? View
-                    if (view != null && Looper.myLooper() == Looper.getMainLooper()) signalIcons += view
-                    if (!config.moduleEnabled || !config.statusBar.fusedIconEnabled) return@hookSafe chain.proceed()
-                    val slot = ReflectHelper.getFieldValue<String>(view, "slot")
-                    if (slot in config.statusBar.slotsInFusedIcon) false else chain.proceed()
+                    val isReplaced = config.moduleEnabled && config.statusBar.fusedIconEnabled &&
+                        ReflectHelper.getFieldValue<String>(view, "slot") in config.statusBar.slotsInFusedIcon
+                    if (view != null && Looper.myLooper() == Looper.getMainLooper()) {
+                        signalIcons += view
+                        // The container only leaves it out of the row: it stays VISIBLE at the start of the
+                        // container, and every layout sets its alpha back to 1.
+                        val seen = if (isReplaced) 0f else 1f
+                        if (view.transitionAlpha != seen) view.transitionAlpha = seen
+                    }
+                    if (isReplaced) false else chain.proceed()
                 }?.let { handles.add(it) }
             }
         }
