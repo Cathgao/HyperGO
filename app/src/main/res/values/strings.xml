@@ -499,6 +499,7 @@
     <string name="fused_look">Look</string>
     <string name="fused_shape">Shape</string>
     <string name="fused_size">Icon size</string>
+    <string name="fused_wifi_size">Wi-Fi sign size</string>
     <string name="fused_stroke">Line thickness</string>
     <string name="fused_length">Pill length</string>
     <string name="fused_marks">Signal marks</string>

@@ -499,6 +499,7 @@
     <string name="fused_look">外形</string>
     <string name="fused_shape">形状</string>
     <string name="fused_size">图标大小</string>
+    <string name="fused_wifi_size">Wi-Fi 大小</string>
     <string name="fused_stroke">线条粗细</string>
     <string name="fused_length">胶囊长度</string>
     <string name="fused_marks">信号样式</string>

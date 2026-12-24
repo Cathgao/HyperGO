@@ -499,6 +499,7 @@
     <string name="fused_look">모양</string>
     <string name="fused_shape">형태</string>
     <string name="fused_size">아이콘 크기</string>
+    <string name="fused_wifi_size">Wi-Fi 표시 크기</string>
     <string name="fused_stroke">선 굵기</string>
     <string name="fused_length">캡슐 길이</string>
     <string name="fused_marks">신호 표시</string>

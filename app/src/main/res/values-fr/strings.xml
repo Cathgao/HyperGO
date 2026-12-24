@@ -499,6 +499,7 @@
     <string name="fused_look">Apparence</string>
     <string name="fused_shape">Forme</string>
     <string name="fused_size">Taille de l’icône</string>
+    <string name="fused_wifi_size">Taille du signe Wi-Fi</string>
     <string name="fused_stroke">Épaisseur du trait</string>
     <string name="fused_length">Longueur de la gélule</string>
     <string name="fused_marks">Marques du signal</string>

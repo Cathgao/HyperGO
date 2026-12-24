@@ -499,6 +499,7 @@
     <string name="fused_look">Aussehen</string>
     <string name="fused_shape">Form</string>
     <string name="fused_size">Symbolgröße</string>
+    <string name="fused_wifi_size">Größe des WLAN-Zeichens</string>
     <string name="fused_stroke">Linienstärke</string>
     <string name="fused_length">Länge der Pille</string>
     <string name="fused_marks">Signalzeichen</string>

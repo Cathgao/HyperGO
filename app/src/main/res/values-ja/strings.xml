@@ -499,6 +499,7 @@
     <string name="fused_look">外観</string>
     <string name="fused_shape">形</string>
     <string name="fused_size">アイコンの大きさ</string>
+    <string name="fused_wifi_size">Wi-Fi マークの大きさ</string>
     <string name="fused_stroke">線の太さ</string>
     <string name="fused_length">カプセルの長さ</string>
     <string name="fused_marks">電波の表示</string>

@@ -187,6 +187,10 @@ fun FusedIconPage(
                 }
                 HyperGoDivider()
                 Amount(R.string.fused_size, style.size, FusedIconStyle.SIZE, 100) { v -> change { it.copy(size = v) } }
+                if (style.hasWifiSign) {
+                    HyperGoDivider()
+                    Amount(R.string.fused_wifi_size, style.wifiSize, FusedIconStyle.WIFI_SIZE, 100) { v -> change { it.copy(wifiSize = v) } }
+                }
                 HyperGoDivider()
                 Amount(R.string.fused_stroke, style.stroke, FusedIconStyle.STROKE, 10) { v -> change { it.copy(stroke = v) } }
                 if (style.shape == FusedShape.PILL) {
