@@ -12,13 +12,18 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.eggfine.hypergo.R
+import com.eggfine.hypergo.hook.core.DexKitCacheManager
+import com.eggfine.hypergo.hook.core.DexMethodDescriptor
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.HookStrings
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
+import java.lang.reflect.Method
 import java.lang.reflect.Modifier
+import org.luckypray.dexkit.query.FindMethod
+import org.luckypray.dexkit.query.matchers.MethodMatcher
 
 /**
  * Package Installer purification & restriction unlock for HyperOS 4 (`com.miui.packageinstaller`).
@@ -188,9 +193,9 @@ class PackageInstallerHookStrategy : HookStrategy {
         }
 
         // 3b. No cloud result, for example because of "pretend offline": install like a trusted app
-        // instead of warning about the network every time. A virus found on the phone still counts.
-        ReflectHelper.loadClassOrNull(classLoader, "h2.b")?.declaredMethods
-            ?.firstOrNull { it.parameterCount == 2 && it.returnType.isEnum }
+        // instead of warning about the network every time. An app that the scan on the phone forbids stays
+        // blocked; for any other finding the page has its own card, and the warning is only about the network.
+        findStrategyMethod(classLoader)
             ?.let { m ->
                 val trusted = m.returnType.enumConstants?.firstOrNull { (it as? Enum<*>)?.name == "WHITELIST" }
                     ?: return@let
@@ -198,7 +203,7 @@ class PackageInstallerHookStrategy : HookStrategy {
                     val stock = chain.proceed()
                     val c = config.system.packageInstaller
                     val skipWarning = c.disableRiskAndSafeMode ||
-                        (c.pretendOfflineInstall && chain.getArg(1) == null)
+                        (c.pretendOfflineInstall && !isForbidden(chain.getArg(1)))
                     if (config.moduleEnabled && skipWarning && (stock as? Enum<*>)?.name == "NO_NETWORK") {
                         trusted
                     } else {
@@ -384,6 +389,24 @@ class PackageInstallerHookStrategy : HookStrategy {
         return handles
     }
 
+    /** `(CloudParams, Virus) -> strategy`. The models keep their names in every version, the helper does not. */
+    private fun findStrategyMethod(classLoader: ClassLoader): Method? {
+        fun isStrategy(m: Method) = m.parameterTypes.map { it.name } == listOf(CLOUD_PARAMS, VIRUS) && m.returnType.isEnum
+        ReflectHelper.loadClassOrNull(classLoader, "h2.b")?.declaredMethods?.firstOrNull(::isStrategy)?.let {
+            it.isAccessible = true
+            return it
+        }
+        return DexKitCacheManager.getOrFindMethod("pi_install_strategy") { bridge ->
+            bridge.findMethod(
+                FindMethod.create().matcher(MethodMatcher.create().paramTypes(CLOUD_PARAMS, VIRUS))
+            ).firstOrNull { it.returnTypeName != "boolean" && it.returnTypeName != "void" }
+                ?.let { DexMethodDescriptor(it.className, it.methodName, it.paramTypeNames) }
+        }?.resolve(classLoader)?.takeIf(::isStrategy)
+    }
+
+    private fun isForbidden(virus: Any?): Boolean =
+        virus != null && ReflectHelper.invokeMethod(virus, "isProhibitInstalling") != false
+
     private fun isInstallStartActivity(target: Any?): Boolean {
         return target?.javaClass?.name?.contains("InstallStart") == true
     }
@@ -533,5 +556,7 @@ class PackageInstallerHookStrategy : HookStrategy {
 
     companion object {
         private const val EXTENDED_META_TAG = "hypergo_apk_meta"
+        private const val CLOUD_PARAMS = "com.miui.packageInstaller.model.CloudParams"
+        private const val VIRUS = "com.miui.packageInstaller.model.Virus"
     }
 }
