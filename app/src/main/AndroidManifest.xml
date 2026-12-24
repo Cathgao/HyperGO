@@ -11,9 +11,64 @@
     <uses-permission android:name="com.android.permission.GET_INSTALLED_APPS" />
 
     <!-- Apps the picker can show: those with a launcher icon and those that accept shared content.
-         The package runs the rear display, whose settings are hidden on phones without one. -->
+         The packages are those of scope.list: a phone does not miss a scope whose app it does not have. -->
     <queries>
+        <package android:name="com.android.systemui" />
+        <package android:name="com.miui.home" />
+        <package android:name="com.miui.packageinstaller" />
+        <package android:name="com.xiaomi.market" />
+        <package android:name="com.android.updater" />
+        <package android:name="com.android.providers.downloads" />
+        <package android:name="com.android.providers.downloads.ui" />
+        <package android:name="com.miui.securitycenter" />
+        <package android:name="com.miui.guardprovider" />
+        <package android:name="com.xiaomi.joyose" />
+        <package android:name="com.xiaomi.trustservice" />
+        <package android:name="com.miui.analytics" />
+        <package android:name="com.miui.powerkeeper" />
+        <package android:name="com.android.incallui" />
+        <package android:name="com.android.server.telecom" />
+        <package android:name="com.android.browser" />
+        <package android:name="com.android.thememanager" />
+        <package android:name="com.miui.miwallpaper" />
+        <package android:name="com.android.settings" />
+        <package android:name="com.android.externalstorage" />
+        <package android:name="com.android.fileexplorer" />
+        <package android:name="com.android.photopicker" />
         <package android:name="com.xiaomi.subscreencenter" />
+        <package android:name="com.miui.personalassistant" />
+        <package android:name="com.miui.notification" />
+        <package android:name="miui.systemui.plugin" />
+        <package android:name="com.xiaomi.aicr" />
+        <package android:name="com.xiaomi.aiservice" />
+        <package android:name="com.miui.contentcatcher" />
+        <package android:name="com.miui.voiceassist" />
+        <package android:name="com.android.mms" />
+        <package android:name="com.android.contacts" />
+        <package android:name="com.android.phone" />
+        <package android:name="com.duokan.phone.remotecontroller" />
+        <package android:name="com.xiaomi.barrage" />
+        <package android:name="com.miui.backup" />
+        <package android:name="com.miui.huanji" />
+        <package android:name="com.miui.cloudservice" />
+        <package android:name="com.miui.passwords" />
+        <package android:name="com.fido.asm" />
+        <package android:name="com.miui.phrase" />
+        <package android:name="com.xiaomi.bluetooth" />
+        <package android:name="com.miui.audiomonitor" />
+        <package android:name="com.miui.carlink" />
+        <package android:name="com.milink.service" />
+        <package android:name="com.xiaomi.mirror" />
+        <package android:name="com.xiaomi.phone" />
+        <package android:name="com.xiaomi.mis" />
+        <package android:name="com.miui.securityadd" />
+        <package android:name="com.android.intentresolver" />
+        <package android:name="com.android.quicksearchbox" />
+        <package android:name="com.android.nfc" />
+        <package android:name="com.miui.tsmclient" />
+        <package android:name="com.xiaomi.simactivate.service" />
+        <package android:name="com.miui.voicetrigger" />
+        <package android:name="com.miui.contentextension" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />

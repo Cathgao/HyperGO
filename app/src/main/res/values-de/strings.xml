@@ -1652,6 +1652,8 @@
     <string name="page_system">System</string>
     <string name="page_bluetooth_headsets">Bluetooth-Kopfhörer</string>
     <string name="page_rear_display">Rückdisplay</string>
+    <string name="unsupported_device">Auf diesem Gerät nicht unterstützt</string>
+    <string name="no_rear_display">Dieses Telefon hat kein Rückdisplay, daher gibt es hier nichts einzustellen.</string>
     <string name="page_install_restrictions">Installationsbeschränkungen</string>
     <string name="page_ads">Werbung ausblenden</string>
     <string name="page_browser_downloads">Browser und Downloads</string>

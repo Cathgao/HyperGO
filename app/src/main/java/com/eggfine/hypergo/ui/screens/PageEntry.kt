@@ -13,13 +13,19 @@ internal fun PageEntry(
     page: HyperGoSubPage,
     activeCount: Int,
     summary: String? = null,
+    /** Off for a page whose hardware this phone does not have. */
+    isSupported: Boolean = true,
     onOpen: (HyperGoSubPage) -> Unit
 ) {
     HyperGoNavEntryItem(
         icon = page.icon,
         title = stringResource(page.titleRes),
-        trailingText = if (activeCount > 0) stringResource(R.string.active_count, activeCount) else null,
-        accentTrailing = true,
+        trailingText = when {
+            !isSupported -> stringResource(R.string.unsupported_device)
+            activeCount > 0 -> stringResource(R.string.active_count, activeCount)
+            else -> null
+        },
+        accentTrailing = isSupported,
         summary = summary,
         onClick = { onOpen(page) }
     )

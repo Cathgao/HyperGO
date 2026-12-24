@@ -58,7 +58,7 @@ import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.CustomLight
 import com.eggfine.hypergo.data.LightEffect
 import com.eggfine.hypergo.data.UiStyle
-import com.eggfine.hypergo.hook.core.SystemModuleCatalog
+import com.eggfine.hypergo.data.ModuleScopes
 import com.eggfine.hypergo.ui.HyperGoUiState
 import com.eggfine.hypergo.ui.ModuleStatus
 import com.eggfine.hypergo.ui.designsystem.HighlightedRow
@@ -97,13 +97,6 @@ private class StatusText(
     val onAction: () -> Unit = {}
 )
 
-/** Recommended scopes that are not selected in LSPosed. */
-internal fun missingScopes(selected: List<String>): List<String> =
-    SystemModuleCatalog.declaredScopes.map { it.first }.filter { scope ->
-        // LSPosed calls the system either way.
-        if (scope == "system") "system" !in selected && "android" !in selected else scope !in selected
-    }
-
 /** The row of the diagnostics page that names what was turned off. */
 internal fun HyperGoUiState.trippedRow(resources: Resources): HighlightedRow = HighlightedRow(
     resources.getString(
@@ -120,17 +113,16 @@ private fun statusText(state: HyperGoUiState, actions: StatusActions): StatusTex
 
     ModuleStatus.ACTIVE -> {
         val framework = state.framework
-        val all = SystemModuleCatalog.declaredScopes.size
-        val missing = remember(framework.scopes) { missingScopes(framework.scopes).size }
+        val (selected, all) = remember(framework.scopes) { ModuleScopes.ratio(framework.scopes) }
         StatusText(
             title = stringResource(R.string.status_active),
             details = stringResource(
                 R.string.status_active_details,
                 framework.frameworkName.ifBlank { "LSPosed" },
                 framework.apiVersion,
-                stringResource(R.string.scopes_ratio, all - missing, all)
+                stringResource(R.string.scopes_ratio, selected, all)
             ),
-            action = if (missing > 0) stringResource(R.string.status_add_scopes) else null,
+            action = if (selected < all) stringResource(R.string.status_add_scopes) else null,
             onAction = actions.onAddScopes
         )
     }

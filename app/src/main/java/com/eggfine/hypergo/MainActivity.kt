@@ -71,6 +71,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.eggfine.hypergo.data.ModuleScopes
 import com.eggfine.hypergo.data.AppTheme
 import com.eggfine.hypergo.data.Appearance
 import com.eggfine.hypergo.data.BackupAndRestoreHelper
@@ -123,7 +124,6 @@ import com.eggfine.hypergo.ui.screens.StatusActions
 import com.eggfine.hypergo.ui.screens.UpdateActions
 import com.eggfine.hypergo.ui.screens.engineering.DiagnosticsAndLogsPage
 import com.eggfine.hypergo.ui.screens.engineering.ScopeAndHotReloadPage
-import com.eggfine.hypergo.ui.screens.missingScopes
 import com.eggfine.hypergo.ui.screens.modules.SmallScreenPage
 import com.eggfine.hypergo.ui.screens.modules.AdsPage
 import com.eggfine.hypergo.ui.screens.modules.AntiFraudPage
@@ -838,7 +838,7 @@ private fun MainPages(
                     },
                     onResume = { viewModel.setModuleEnabled(true) },
                     onCheckAgain = viewModel::refreshFramework,
-                    onAddScopes = { viewModel.requestMissingScopes(missingScopes(state.framework.scopes)) }
+                    onAddScopes = { viewModel.requestMissingScopes(ModuleScopes.missing(state.framework.scopes)) }
                 ),
                 updateActions = UpdateActions(
                     onIgnore = viewModel::ignoreUpdate,
@@ -1141,6 +1141,7 @@ private fun SubPageBody(
         )
 
         HyperGoSubPage.REAR_DISPLAY -> RearDisplayPage(
+            isSupported = HyperGoSubPage.REAR_DISPLAY !in state.unsupportedPages,
             config = state.system,
             contentPadding = innerPadding,
             modifier = contentModifier,

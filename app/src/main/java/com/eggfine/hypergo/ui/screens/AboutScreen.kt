@@ -77,6 +77,7 @@ import com.eggfine.hypergo.data.UiStyle
 import com.eggfine.hypergo.ui.HyperGoSubPage
 import com.eggfine.hypergo.ui.HyperGoUiState
 import com.eggfine.hypergo.ui.ModuleStatus
+import com.eggfine.hypergo.ui.designsystem.HyperGoNotice
 import com.eggfine.hypergo.ui.designsystem.HighlightedRow
 import com.eggfine.hypergo.ui.designsystem.HyperGoActionItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoCard
@@ -366,29 +367,10 @@ private fun AboutCards(state: HyperGoUiState, onRefreshFramework: () -> Unit, on
     val framework = state.framework
 
     if (!device.isHyperOs4) {
-        val title = stringResource(R.string.unsupported_system_version)
-        val summary = stringResource(R.string.unsupported_system_version_summary, device.osVersion)
-        when (uiStyle) {
-            UiStyle.MIUIX -> Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp),
-                colors = CardDefaults.defaultColors(color = MiuixTheme.colorScheme.errorContainer)
-            ) { BasicComponent(title = title, summary = summary) }
-
-            UiStyle.NATIVE -> Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-                shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.errorContainer
-            ) {
-                Column(Modifier.padding(16.dp)) {
-                    M3Text(title, style = MaterialTheme.typography.titleMedium)
-                    M3Text(summary, style = MaterialTheme.typography.bodyMedium)
-                }
-            }
-        }
+        HyperGoNotice(
+            title = stringResource(R.string.unsupported_system_version),
+            summary = stringResource(R.string.unsupported_system_version_summary, device.osVersion)
+        )
         Spacer(Modifier.height(12.dp))
     }
 

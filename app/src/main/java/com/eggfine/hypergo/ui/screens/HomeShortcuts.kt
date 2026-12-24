@@ -101,7 +101,8 @@ internal fun FeatureRow(
         SettingCatalog.find(feature.targetPage, title, feature.sectionRes, resources)
     }
     // A switch that waits for another setting would do nothing, so its row only leads to the page.
-    val works = entry?.closedGate(state.config) == null
+    val isSupported = feature.targetPage !in state.unsupportedPages
+    val works = isSupported && entry?.closedGate(state.config) == null
 
     val isOn = feature.getStatusBarBool?.invoke(state.statusBar) ?: feature.getSystemBool?.invoke(state.system)
     if (isOn != null && works) {
@@ -120,6 +121,7 @@ internal fun FeatureRow(
         HyperGoNavEntryItem(
             icon = feature.targetPage.icon,
             title = title,
+            trailingText = if (isSupported) null else stringResource(R.string.unsupported_device),
             summary = place,
             onClick = { onOpen(feature) }
         )

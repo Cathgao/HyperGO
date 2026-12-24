@@ -127,6 +127,7 @@ import kotlin.math.roundToInt
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.Card as MiuixCard
+import top.yukonga.miuix.kmp.basic.CardDefaults as MiuixCardDefaults
 import top.yukonga.miuix.kmp.basic.DropdownEntry
 import top.yukonga.miuix.kmp.basic.DropdownItem
 import top.yukonga.miuix.kmp.basic.Icon as MiuixIcon
@@ -955,6 +956,32 @@ fun HyperGoCard(
                 border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
                 Column(content = content)
+            }
+        }
+    }
+}
+
+/** Says what does not work on this phone. */
+@Composable
+fun HyperGoNotice(title: String, summary: String) {
+    when (LocalUiStyle.current) {
+        UiStyle.MIUIX -> MiuixCard(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp),
+            colors = MiuixCardDefaults.defaultColors(color = MiuixTheme.colorScheme.errorContainer)
+        ) { BasicComponent(title = title, summary = summary) }
+
+        UiStyle.NATIVE -> Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+            shape = RoundedCornerShape(16.dp),
+            color = MaterialTheme.colorScheme.errorContainer
+        ) {
+            Column(Modifier.padding(16.dp)) {
+                M3Text(title, style = MaterialTheme.typography.titleMedium)
+                M3Text(summary, style = MaterialTheme.typography.bodyMedium)
             }
         }
     }

@@ -1652,6 +1652,8 @@
     <string name="page_system">النظام</string>
     <string name="page_bluetooth_headsets">سماعات البلوتوث</string>
     <string name="page_rear_display">الشاشة الخلفية</string>
+    <string name="unsupported_device">غير مدعوم على هذا الجهاز</string>
+    <string name="no_rear_display">لا يحتوي هذا الهاتف على شاشة خلفية، لذا لا يمكن استخدام ميزات هذه الصفحة.</string>
     <string name="page_install_restrictions">قيود التثبيت</string>
     <string name="page_ads">إخفاء الإعلانات</string>
     <string name="page_browser_downloads">المتصفح والتنزيلات</string>

@@ -35,7 +35,7 @@ import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.UiStyle
 import com.eggfine.hypergo.hook.core.EngineeringConfig
 import com.eggfine.hypergo.hook.core.ReflectHelper
-import com.eggfine.hypergo.hook.core.SystemModuleCatalog
+import com.eggfine.hypergo.data.ModuleScopes
 import com.eggfine.hypergo.ui.HyperGoUiState
 import com.eggfine.hypergo.ui.designsystem.HyperGoActionItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoCard
@@ -89,17 +89,9 @@ fun ScopeAndHotReloadPage(
     val eng = state.system.engineering
     val uiStyle = LocalUiStyle.current
 
-    val activeSet = remember(fw.scopes) { fw.scopes.toSet() }
-    val missingScopes = remember(activeSet) {
-        SystemModuleCatalog.declaredScopes.map { it.first }.filter { pkg ->
-            if (pkg == "system") {
-                !activeSet.contains("system") && !activeSet.contains("android")
-            } else {
-                !activeSet.contains(pkg)
-            }
-        }
-    }
-    val totalScopes = SystemModuleCatalog.declaredScopes.size
+    val scopes = remember(fw.scopes) { ModuleScopes.available(fw.scopes) }
+    val missingScopes = remember(fw.scopes) { ModuleScopes.missing(fw.scopes) }
+    val totalScopes = scopes.size
     val activeScopeCount = totalScopes - missingScopes.size
 
     val listContent: @Composable () -> Unit = {
@@ -162,12 +154,8 @@ fun ScopeAndHotReloadPage(
                         }
                     )
 
-                    SystemModuleCatalog.declaredScopes.forEach { (pkg, labelRes) ->
-                        val isActive = if (pkg == "system") {
-                            activeSet.contains("system") || activeSet.contains("android")
-                        } else {
-                            activeSet.contains(pkg)
-                        }
+                    scopes.forEach { (pkg, labelRes) ->
+                        val isActive = ModuleScopes.isSelected(pkg, fw.scopes)
                         ArrowPreference(
                             title = stringResource(labelRes),
                             summary = pkg,

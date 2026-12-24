@@ -12,6 +12,7 @@ import androidx.lifecycle.viewModelScope
 import com.eggfine.hypergo.FrameworkStatus
 import com.eggfine.hypergo.HyperGoApp
 import com.eggfine.hypergo.R
+import com.eggfine.hypergo.data.ModuleScopes
 import com.eggfine.hypergo.data.AppTheme
 import com.eggfine.hypergo.data.AppVersion
 import com.eggfine.hypergo.data.CustomLight
@@ -243,8 +244,8 @@ data class HyperGoUiState(
     val needsRootAuthPrompt: Boolean = false,
     val installedRootManager: InstalledRootManager? = null,
     val highlightedRow: HighlightedRow? = null,
-    /** Pages for hardware this phone does not have. */
-    val hiddenPages: Set<HyperGoSubPage> = emptySet(),
+    /** Pages for hardware this phone does not have. They say so, and are not suggested anywhere. */
+    val unsupportedPages: Set<HyperGoSubPage> = emptySet(),
     val pinned: List<PinnedItem> = emptyList(),
     /** Pages opened last, newest first. */
     val recentPages: List<HyperGoSubPage> = emptyList(),
@@ -282,10 +283,10 @@ data class HyperGoUiState(
     }
 
     /** What the home page shows of [pinned] and [recentPages]. */
-    val pinnedOnHome: List<PinnedItem> get() = pinned.filter { it.page !in hiddenPages }
+    val pinnedOnHome: List<PinnedItem> get() = pinned.filter { it.page !in unsupportedPages }
 
     val recentOnHome: List<HyperGoSubPage>
-        get() = (recentPages - hiddenPages - pinned.filterIsInstance<PinnedItem.Page>().map { it.page }.toSet())
+        get() = (recentPages - unsupportedPages - pinned.filterIsInstance<PinnedItem.Page>().map { it.page }.toSet())
             .take(RECENT_PAGES_ON_HOME)
 
     /** What to look at first, until the user has pages of their own to come back to. */
@@ -293,11 +294,11 @@ data class HyperGoUiState(
         get() = if (recentPages.size >= RECENT_PAGES_ON_HOME) {
             emptyList()
         } else {
-            (SUGGESTED_PAGES - hiddenPages - recentPages.toSet() - pinned.map { it.page }.toSet()).take(RECENT_PAGES_ON_HOME)
+            (SUGGESTED_PAGES - unsupportedPages - recentPages.toSet() - pinned.map { it.page }.toSet()).take(RECENT_PAGES_ON_HOME)
         }
 
     fun activeCount(category: HomeCategory): Int =
-        (category.subPages.ifEmpty { listOf(category.page) } - hiddenPages).sumOf { activeCounts[it] ?: 0 }
+        (category.subPages.ifEmpty { listOf(category.page) } - unsupportedPages).sumOf { activeCounts[it] ?: 0 }
 }
 
 class HyperGoViewModel(application: Application) : AndroidViewModel(application) {
@@ -323,7 +324,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                 )
             },
             installedRootManager = RootRestartHelper.detectInstalledRootManager(application),
-            hiddenPages = if (application.isInstalled(REAR_DISPLAY_PACKAGE)) emptySet() else setOf(HyperGoSubPage.REAR_DISPLAY),
+            unsupportedPages = if (ModuleScopes.hasRearDisplay) emptySet() else setOf(HyperGoSubPage.REAR_DISPLAY),
             pinned = prefs.pinnedKeys.mapNotNull(PinnedItem::fromKey),
             recentPages = prefs.recentPageNames.mapNotNull { name -> HomeCategory.innerPages.firstOrNull { it.name == name } }
         ).let { it.copy(running = runningStore.load(it.system, it.moduleEnabled)) }
@@ -1455,11 +1456,5 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         const val MAX_RECENT_PAGES = 10
         const val MAX_IMAGE_SIDE = 2800f
         const val UPDATE_CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000L
-
-        /** The system app that runs the rear display; phones without one do not have it. */
-        const val REAR_DISPLAY_PACKAGE = "com.xiaomi.subscreencenter"
-
-        fun Context.isInstalled(packageName: String): Boolean =
-            runCatching { packageManager.getPackageInfo(packageName, 0) }.isSuccess
     }
 }

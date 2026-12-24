@@ -1652,6 +1652,8 @@
     <string name="page_system">시스템</string>
     <string name="page_bluetooth_headsets">블루투스 이어폰</string>
     <string name="page_rear_display">후면 디스플레이</string>
+    <string name="unsupported_device">이 기기에서 지원하지 않음</string>
+    <string name="no_rear_display">이 휴대전화에는 후면 디스플레이가 없어 이 페이지의 기능을 사용할 수 없습니다.</string>
     <string name="page_install_restrictions">설치 제한</string>
     <string name="page_ads">광고 숨기기</string>
     <string name="page_browser_downloads">브라우저 및 다운로드</string>

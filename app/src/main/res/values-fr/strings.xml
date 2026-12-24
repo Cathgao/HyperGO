@@ -1652,6 +1652,8 @@
     <string name="page_system">Système</string>
     <string name="page_bluetooth_headsets">Casques Bluetooth</string>
     <string name="page_rear_display">Écran arrière</string>
+    <string name="unsupported_device">Non pris en charge sur cet appareil</string>
+    <string name="no_rear_display">Ce téléphone n’a pas d’écran arrière, il n’y a donc rien à régler ici.</string>
     <string name="page_install_restrictions">Restrictions d’installation</string>
     <string name="page_ads">Masquer les publicités</string>
     <string name="page_browser_downloads">Navigateur et téléchargements</string>

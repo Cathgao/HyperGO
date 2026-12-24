@@ -1652,6 +1652,8 @@
     <string name="page_system">System</string>
     <string name="page_bluetooth_headsets">Bluetooth headsets</string>
     <string name="page_rear_display">Rear display</string>
+    <string name="unsupported_device">Not supported on this device</string>
+    <string name="no_rear_display">This phone has no rear display, so there is nothing to set up here.</string>
     <string name="page_install_restrictions">Install restrictions</string>
     <string name="page_ads">Hide ads</string>
     <string name="page_browser_downloads">Browser and downloads</string>

@@ -1652,6 +1652,8 @@
     <string name="page_system">システム</string>
     <string name="page_bluetooth_headsets">Bluetoothイヤホン</string>
     <string name="page_rear_display">背面ディスプレイ</string>
+    <string name="unsupported_device">このデバイスは非対応</string>
+    <string name="no_rear_display">このスマートフォンには背面ディスプレイがないため、このページの機能は使えません。</string>
     <string name="page_install_restrictions">インストールの制限</string>
     <string name="page_ads">広告を非表示</string>
     <string name="page_browser_downloads">ブラウザとダウンロード</string>

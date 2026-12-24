@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.dp
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.AppLanguage
 import com.eggfine.hypergo.data.ThemeMode
-import com.eggfine.hypergo.hook.core.SystemModuleCatalog
+import com.eggfine.hypergo.data.ModuleScopes
 import com.eggfine.hypergo.ui.HyperGoSubPage
 import com.eggfine.hypergo.ui.HyperGoUiState
 import com.eggfine.hypergo.ui.designsystem.HyperGoActionItem
@@ -142,7 +142,7 @@ fun SettingsScreen(
                 HyperGoActionItem(
                     title = stringResource(R.string.scope_sync_and_process_hot_reload),
                     summary = stringResource(R.string.scope_sync_and_process_hot_reload_summary),
-                    trailingText = if (fw.isBound) "${fw.scopes.size}/${SystemModuleCatalog.declaredScopes.size}" else stringResource(R.string.framework_unbound),
+                    trailingText = if (fw.isBound) ModuleScopes.ratio(fw.scopes).let { (selected, all) -> "$selected/$all" } else stringResource(R.string.framework_unbound),
                     onClick = { onOpenSubPage(HyperGoSubPage.SCOPE_HOT_RELOAD) }
                 )
                 HyperGoDivider()

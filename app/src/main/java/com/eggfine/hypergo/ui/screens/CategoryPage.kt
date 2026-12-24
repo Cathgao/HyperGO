@@ -26,9 +26,14 @@ fun CategoryPage(
         category.groups.forEach { group ->
             item {
                 HyperGoCard {
-                    group.filter { it !in state.hiddenPages }.forEachIndexed { index, page ->
+                    group.forEachIndexed { index, page ->
                         if (index > 0) HyperGoDivider()
-                        PageEntry(page = page, activeCount = state.activeCounts[page] ?: 0, onOpen = onOpen)
+                        PageEntry(
+                            page = page,
+                            activeCount = state.activeCounts[page] ?: 0,
+                            isSupported = page !in state.unsupportedPages,
+                            onOpen = onOpen
+                        )
                     }
                 }
                 Spacer(Modifier.height(6.dp))

@@ -12,6 +12,7 @@ import com.eggfine.hypergo.hook.core.SystemModulesConfig
 import com.eggfine.hypergo.ui.designsystem.HyperGoActionItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoCard
 import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
+import com.eggfine.hypergo.ui.designsystem.HyperGoNotice
 import com.eggfine.hypergo.ui.designsystem.HyperGoPageList
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.HyperGoSliderItem
@@ -232,6 +233,8 @@ fun CarWithPage(
 
 @Composable
 fun RearDisplayPage(
+    /** Whether the phone has a rear display. */
+    isSupported: Boolean,
     config: SystemModulesConfig,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
@@ -239,6 +242,10 @@ fun RearDisplayPage(
     onRestartRearDisplay: () -> Unit
 ) {
     HyperGoPageList(contentPadding, modifier) {
+        if (!isSupported) {
+            item { HyperGoNotice(stringResource(R.string.unsupported_device), stringResource(R.string.no_rear_display)) }
+            return@HyperGoPageList
+        }
         item {
             HyperGoSectionTitle(stringResource(R.string.xiaomi_17_pro_rear_display))
             HyperGoCard {

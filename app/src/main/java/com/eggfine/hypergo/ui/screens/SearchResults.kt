@@ -42,8 +42,8 @@ internal fun SearchResults(
     }
 
     val resources = LocalResources.current
-    val results = remember(query, state.hiddenPages, resources) {
-        FeatureSearchIndex.search(query, resources).filter { it.targetPage !in state.hiddenPages }
+    val results = remember(query, resources) {
+        FeatureSearchIndex.search(query, resources)
     }
     if (results.isEmpty()) {
         HyperGoSectionTitle(stringResource(R.string.search_results))

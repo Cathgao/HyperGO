@@ -73,7 +73,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.UiStyle
-import com.eggfine.hypergo.hook.core.SystemModuleCatalog
+import com.eggfine.hypergo.data.ModuleScopes
 import com.eggfine.hypergo.ui.HyperGoSubPage
 import com.eggfine.hypergo.ui.HyperGoUiState
 import com.eggfine.hypergo.ui.Release
@@ -309,7 +309,6 @@ internal fun HiddenTools(
     onOpenSubPageAt: (HyperGoSubPage, HighlightedRow) -> Unit
 ) {
     val resources = LocalResources.current
-    val declared = SystemModuleCatalog.declaredScopes.size
     Column(Modifier.fillMaxWidth()) {
         Spacer(Modifier.size(8.dp))
         HyperGoSectionTitle(stringResource(R.string.hidden_tools))
@@ -317,7 +316,7 @@ internal fun HiddenTools(
             HyperGoActionItem(
                 title = stringResource(R.string.scopes_and_hot_reload),
                 trailingText = if (state.framework.isBound) {
-                    "${declared - missingScopes(state.framework.scopes).size}/$declared"
+                    ModuleScopes.ratio(state.framework.scopes).let { (selected, all) -> "$selected/$all" }
                 } else {
                     stringResource(R.string.framework_unbound)
                 },

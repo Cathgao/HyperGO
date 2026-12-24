@@ -1652,6 +1652,8 @@
     <string name="page_system">系统</string>
     <string name="page_bluetooth_headsets">蓝牙耳机</string>
     <string name="page_rear_display">背屏</string>
+    <string name="unsupported_device">此设备不支持</string>
+    <string name="no_rear_display">这台手机没有背屏，这一页的功能无法使用。</string>
     <string name="page_install_restrictions">安装限制</string>
     <string name="page_ads">隐藏广告</string>
     <string name="page_browser_downloads">浏览器与下载</string>
