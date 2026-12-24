@@ -31,43 +31,36 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.ui.HomeCategory
 import com.eggfine.hypergo.ui.designsystem.HyperGoMiuixIcons
+import com.eggfine.hypergo.ui.preview.CompactStatusBar
 import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
-/** The categories that change something one can point at have a picture of it. */
-internal val HomeCategory.picture: (@Composable () -> Unit)?
+/** The categories that change something one can point at have a picture of it. The status bar looks as it is set up. */
+internal val HomeCategory.picture: (@Composable (StatusBarConfig) -> Unit)?
     get() = when (this) {
-        HomeCategory.STATUS_BAR -> { -> StatusBarPicture() }
-        HomeCategory.HYPERISLAND -> { -> IslandPicture() }
-        HomeCategory.HOME_GESTURES -> { -> HomeScreenPicture() }
-        HomeCategory.NOTIF_CONTROL_CENTER -> { -> ControlCenterPicture() }
+        HomeCategory.STATUS_BAR -> { config -> StatusBarPicture(config) }
+        HomeCategory.HYPERISLAND -> { _ -> IslandPicture() }
+        HomeCategory.HOME_GESTURES -> { _ -> HomeScreenPicture() }
+        HomeCategory.NOTIF_CONTROL_CENTER -> { _ -> ControlCenterPicture() }
         else -> null
     }
 
 @Composable
-private fun StatusBarPicture() = PhoneEdge(isTop = true) {
-    Row(
+private fun StatusBarPicture(config: StatusBarConfig) = PhoneEdge(isTop = true) {
+    CompactStatusBar(
+        config = config,
+        color = MiuixTheme.colorScheme.onSurface,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 13.dp, end = 10.dp, top = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(3.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text("12:30", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-        Spacer(Modifier.weight(1f))
-        Symbol(HyperGoMiuixIcons.SignalStrength, 15.dp)
-        Symbol(HyperGoMiuixIcons.Wlan, 17.dp)
-        Symbol(HyperGoMiuixIcons.Battery, 20.dp)
-    }
+            .padding(start = 13.dp, end = 11.dp, top = if (config.dualRowEnabled) 5.dp else 8.dp)
+    )
 }
 
 @Composable

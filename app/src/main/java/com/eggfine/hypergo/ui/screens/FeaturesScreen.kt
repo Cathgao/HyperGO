@@ -117,6 +117,7 @@ fun FeaturesScreen(
                                 CategoryTile(
                                     category = category,
                                     activeCount = state.activeCount(category),
+                                    statusBar = state.statusBar,
                                     modifier = Modifier
                                         .weight(1f)
                                         .fillMaxHeight(),
@@ -162,9 +163,15 @@ fun FeaturesScreen(
 
 /** A category with a small picture of the part of the screen it changes. */
 @Composable
-private fun CategoryTile(category: HomeCategory, activeCount: Int, modifier: Modifier, onClick: () -> Unit) {
+private fun CategoryTile(
+    category: HomeCategory,
+    activeCount: Int,
+    statusBar: StatusBarConfig,
+    modifier: Modifier,
+    onClick: () -> Unit
+) {
     val content: @Composable () -> Unit = {
-        category.picture?.invoke()
+        category.picture?.invoke(statusBar)
         // Both names of a row end on the same line, whatever their length.
         Spacer(Modifier.height(10.dp))
         Text(
