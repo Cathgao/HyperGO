@@ -1,11 +1,13 @@
 package com.eggfine.hypergo.hook.rules.systemui.statusbar
 
+import android.content.res.Configuration
 import android.graphics.Matrix
 import android.os.Handler
 import android.os.Looper
 import android.util.TypedValue
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.ReflectHelper
@@ -34,6 +36,10 @@ import kotlin.math.abs
  * (`ControlCenterFakeStatusIcons`) between the status bar and the header, cross-fading it with the
  * header's own icons. That movement ignores animation matrices, so both get the row's transform here,
  * fading out with the expansion (`ControlCenterHeaderExpandController.controlCenterCallback`).
+ *
+ * The notification shade does the same with the time: its large clock starts at the place of the one in
+ * the status bar, but always in the size and at the height that one has by default
+ * (`NotificationHeaderExpandController.notificationCallback`). It is matched to what is really there.
  *
  * The keyguard status bar is a separate view tree and stays as it is.
  */
@@ -71,6 +77,7 @@ class StatusBarRowLayoutStrategy : HookStrategy {
         }
 
         installControlCenterHook(module, classLoader)?.let { handles.add(it) }
+        installNotificationShadeHook(module, classLoader, config)?.let { handles.add(it) }
 
         // With two rows, this one moves up to make room for the other.
         DualRowHosts.onSecondRowChanged = { mainHandler.post { applyAll(rowConfig(config)) } }
@@ -175,6 +182,94 @@ class StatusBarRowLayoutStrategy : HookStrategy {
         RowTransforms.attach(icons.own, transform.copy(pivotDx = pivotDx + batteryWidthDiff))
     }
 
+    private fun installNotificationShadeHook(
+        module: XposedModule,
+        classLoader: ClassLoader,
+        config: HookConfigStore
+    ): XposedInterface.HookHandle? {
+        val controllerCls = ReflectHelper.loadClassOrNull(
+            classLoader,
+            "com.android.systemui.controlcenter.shade.NotificationHeaderExpandController",
+            module
+        ) ?: return null
+        val callbackCls = ReflectHelper.findFieldOrNull(controllerCls, "notificationCallback")?.type ?: return null
+        val controllerOf = callbackCls.declaredFields.firstOrNull { it.type == controllerCls }
+            ?.apply { isAccessible = true } ?: return null
+        val onExpansionChanged = ReflectHelper.findMethodExactOrR8(
+            callbackCls,
+            "onExpansionChanged",
+            Float::class.javaPrimitiveType!!
+        ) ?: return null
+        return ReflectHelper.hookAfter(module, "${id}_notification_shade", onExpansionChanged) { chain, _ ->
+            val expansion = chain.getArg(0) as? Float ?: return@hookAfter
+            // SystemUI leaves everything as it is outside of this range.
+            if (expansion !in 0f..1f) return@hookAfter
+            syncLargeClock(controllerOf.get(chain.thisObject) ?: return@hookAfter, expansion, rowConfig(config))
+        }
+    }
+
+    /** @param expansion 0 when the clock sits in the status bar, 1 when the shade is open */
+    private fun syncLargeClock(controller: Any, expansion: Float, sb: StatusBarConfig) {
+        val header = ReflectHelper.invokeMethod(ReflectHelper.getFieldValue<Any>(controller, "headerController"), "get")
+        val large = ReflectHelper.getFieldValue<TextView>(header, "notificationBigTime") ?: return
+        val clock = ReflectHelper.getFieldValue<TextView>(
+            ReflectHelper.getFieldValue<Any>(controller, "miuiPhoneStatusBarClockController"),
+            "statusBarClock"
+        )
+        val defaultSize = ReflectHelper.getFieldValue<Int>(controller, "statusBarClockSize")?.toFloat() ?: 0f
+        val largeSize = ReflectHelper.getFieldValue<Int>(controller, "bigTimeSize")?.toFloat() ?: 0f
+        // In landscape the large clock does not come out of the status bar.
+        val isPortrait = large.resources.configuration.orientation != Configuration.ORIENTATION_LANDSCAPE
+        if (clock == null || !isPortrait || clock.width == 0 || defaultSize <= 0f || largeSize <= 0f) {
+            if (RowTransforms.isApplied(large)) RowTransforms.attach(large, RowTransform(true, 1f, 0f))
+            return
+        }
+
+        var block: View? = clock
+        var left = 0
+        var top = 0
+        while (block != null && RowTransforms.of(block) == null) {
+            left += block.left
+            top += block.top
+            block = block.parent as? View
+        }
+        val row = block?.let(RowTransforms::of)
+        val rowScale = row?.scale ?: 1f
+
+        val collapsed = 1f - expansion
+        fun sizeFrom(start: Float) = start + (largeSize - start) * expansion
+        // How far the row moves the start edge and the middle of the clock.
+        var dx = 0f
+        var dy = 0f
+        if (block != null && row != null) {
+            val rtl = block.layoutDirection == View.LAYOUT_DIRECTION_RTL
+            dx = (rowScale - 1f) * if (rtl) (left + clock.width - block.width) else left
+            dy = row.dyPx + (rowScale - 1f) * (top + clock.height / 2f - block.height / 2f)
+        }
+        RowTransforms.attach(
+            large,
+            RowTransform(
+                anchorStart = true,
+                scale = sizeFrom(timeSizeOf(clock, sb) * rowScale) / sizeFrom(defaultSize),
+                dyPx = dy * collapsed,
+                // The system moves the clock with its translation, on which this matrix comes on top.
+                pivotDx = large.translationX,
+                pivotDy = large.translationY,
+                dxPx = dx * collapsed
+            )
+        )
+    }
+
+    /** Text size of the time in the status bar; the parts of a segmented clock can have sizes of their own. */
+    private fun timeSizeOf(clock: TextView, sb: StatusBarConfig): Float {
+        val part = if (sb.clockEnabled && sb.clockSegmentsEnabled) {
+            sb.clockSegmentText.segments.firstOrNull { it.sizeSp > 0f && TIME_TOKEN.containsMatchIn(it.text) }
+        } else {
+            null
+        } ?: return clock.textSize
+        return TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, part.sizeSp, clock.resources.displayMetrics)
+    }
+
     private fun rowConfig(config: HookConfigStore): StatusBarConfig =
         if (config.moduleEnabled) config.statusBar else StatusBarConfig()
 
@@ -216,6 +311,9 @@ class StatusBarRowLayoutStrategy : HookStrategy {
         const val MIN_SCALE = 0.6f
         const val MAX_SCALE = 1.4f
         const val MAX_OFFSET_DP = 8f
+
+        /** A token with the hour, such as `{HH:mm}`. */
+        private val TIME_TOKEN = Regex("""\{[^}]*[HhKk]{1,2}[^a-zA-Z}]{0,3}(?:m|\})""")
     }
 }
 
@@ -225,7 +323,8 @@ internal data class RowTransform(
     val scale: Float,
     val dyPx: Float,
     val pivotDx: Float = 0f,
-    val pivotDy: Float = 0f
+    val pivotDy: Float = 0f,
+    val dxPx: Float = 0f
 )
 
 /** Scales and shifts a block of the status bar with its animation matrix, see [StatusBarRowLayoutStrategy]. */
@@ -255,7 +354,7 @@ internal object RowTransforms {
 
     private fun updateMatrix(block: View) {
         val t = block.getTag(TAG_ROW_TRANSFORM) as? RowTransform ?: return
-        if (t.scale == 1f && t.dyPx == 0f) {
+        if (t.scale == 1f && t.dyPx == 0f && t.dxPx == 0f) {
             if (block.getTag(TAG_ROW_APPLIED) == true) {
                 block.setAnimationMatrix(null)
                 block.setTag(TAG_ROW_APPLIED, false)
@@ -271,7 +370,7 @@ internal object RowTransforms {
         val pivotAtLeft = t.anchorStart != rtl
         val m = Matrix().apply {
             setScale(t.scale, t.scale, (if (pivotAtLeft) 0f else w.toFloat()) + t.pivotDx, h / 2f + t.pivotDy)
-            postTranslate(0f, t.dyPx)
+            postTranslate(t.dxPx, t.dyPx)
         }
         block.setAnimationMatrix(m)
         block.setTag(TAG_ROW_APPLIED, true)
