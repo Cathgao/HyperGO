@@ -1834,4 +1834,5 @@
     <string name="release_1_2_0">7 种语言，常用功能可以固定</string>
     <string name="release_1_3_0">字体工坊，双排状态栏</string>
     <string name="release_1_4_0">新首页，融合图标，单手小屏</string>
+    <string name="release_1_5_0">运行记录，崩溃保护，双排里改时钟样式</string>
 </resources>

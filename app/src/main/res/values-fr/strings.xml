@@ -1834,4 +1834,5 @@
     <string name="release_1_2_0">Sept langues, fonctions épinglées</string>
     <string name="release_1_3_0">Atelier de polices, barre d’état sur deux lignes</string>
     <string name="release_1_4_0">Nouvel accueil, icône combinée, petit écran à une main</string>
+    <string name="release_1_5_0">Journal de fonctionnement, protection contre les plantages, style de l’horloge</string>
 </resources>

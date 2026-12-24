@@ -1834,4 +1834,5 @@
     <string name="release_1_2_0">سبع لغات، وتثبيت الميزات</string>
     <string name="release_1_3_0">ورشة الخطوط، وشريط حالة من صفين</string>
     <string name="release_1_4_0">صفحة رئيسية جديدة، وأيقونة مدمجة، وشاشة صغيرة ليد واحدة</string>
+    <string name="release_1_5_0">سجل التشغيل، والحماية من الأعطال، ونمط الساعة في الصفين</string>
 </resources>
