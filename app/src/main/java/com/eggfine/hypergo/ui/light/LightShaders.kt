@@ -20,6 +20,7 @@ uniform float2 uFade;
 uniform float uDark;
 uniform float3 uSurface;
 uniform float4 uQuiet;
+uniform float uShow;
 
 float seg(float2 p, float2 a, float2 b) {
     float2 u = p - a;
@@ -350,7 +351,9 @@ half4 main(float2 xy) {
     float2 p = xy / uRes.x;
     p += uShift;
     if (p.y > uFade.y) return half4(half3(uSurface), 1.0);
-    return finish(sheet(sheet(scene(p), p, 0.0), p, 1.0), p, xy);
+    float3 col = scene(p);
+    if (uShow > 0.0) col = mix(col, sheet(sheet(col, p, 0.0), p, 1.0), uShow);
+    return finish(col, p, xy);
 }
 """
 
@@ -374,7 +377,9 @@ half4 main(float2 xy) {
     float2 p = xy / uRes.x;
     p += uShift;
     if (p.y > uFade.y) return half4(half3(uSurface), 1.0);
-    float3 col = silk(p);
+    float3 back = silk(p);
+    if (uShow <= 0.0) return finish(back, p, xy);
+    float3 col = back;
     float2 g = (p - uAt.xy) / uAt.z;
     float px = 1.0 / (uRes.x * uAt.z);
     float h = hexagon(g);
@@ -395,7 +400,7 @@ half4 main(float2 xy) {
     col = mix(col, ink, inMark * (dark ? 0.42 : 0.66) * (0.72 + 0.42 * lift));
     float lines = hexLine * inHex * 0.35 + markLine * inMark * (dark ? 0.34 : 0.5) + rim * inMark * (dark ? 0.42 : 0.55) * lift;
     col = mix(col, ink, clamp(lines, 0.0, 1.0));
-    return finish(col, p, xy);
+    return finish(mix(back, col, uShow), p, xy);
 }
 """
 

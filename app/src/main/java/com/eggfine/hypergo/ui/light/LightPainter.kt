@@ -35,7 +35,9 @@ internal class LightPainter(look: LightLook) {
     private val names = look.names
     private var from = look.values
     private var to = look
+    private var goal = look.values
     private var fromForm = look.form
+    private var goalForm = look.form
     private var fromSpeed = look.speed
     private var progress = 1f
     private var time = look.startTime
@@ -59,13 +61,33 @@ internal class LightPainter(look: LightLook) {
             fromSpeed += (to.speed - fromSpeed) * mix
             fromScroll = scroll
             // Halfway into another blend the graphic that is closer to complete goes on.
-            if (mix >= 0.5f) fromForm = to.form
+            if (mix >= 0.5f) fromForm = goalForm
             progress = 0f
         } else {
             progress = 1f
         }
+        goal = look.values
+        goalForm = look.form
+        if (progress < 1f) keepGraphicInPlace()
         to = look
         frame++
+    }
+
+    /**
+     * One of the two pictures may have no graphic. The other one's then fades where it is and steps back
+     * a little, instead of crossing the screen on its way in or out.
+     */
+    private fun keepGraphicInPlace() {
+        val at = names.indexOf("uAt")
+        val show = names.indexOf("uShow")
+        fun steppedBack(place: FloatArray) = floatArrayOf(place[0], place[1], place[2] * STEP_BACK)
+        if (goal[show][0] == 0f) {
+            goal = goal.toMutableList().also { it[at] = steppedBack(from[at]) }
+            goalForm = fromForm
+        } else if (from[show][0] < 0.01f) {
+            from = from.toMutableList().also { it[at] = steppedBack(goal[at]) }
+            fromForm = goalForm
+        }
     }
 
     fun advance(seconds: Float, version: VersionLight?) {
@@ -94,7 +116,7 @@ internal class LightPainter(look: LightLook) {
         if (showsVersion) {
             version.apply(shader, to)
         } else {
-            shader.setFloatUniform("uForm", fromForm, to.form)
+            shader.setFloatUniform("uForm", fromForm, goalForm)
             shader.setFloatUniform("uMix", mix)
         }
         drawRect(if (showsVersion) versionBrush else stateBrush)
@@ -106,7 +128,7 @@ internal class LightPainter(look: LightLook) {
     }
 
     private fun blended(index: Int, mix: Float): FloatArray {
-        val end = to.values[index]
+        val end = goal[index]
         if (mix >= 1f) return end
         val start = from[index]
         return FloatArray(end.size) { start[it] + (end[it] - start[it]) * mix }
@@ -114,5 +136,6 @@ internal class LightPainter(look: LightLook) {
 
     private companion object {
         const val BLEND_SECONDS = 0.8f
+        const val STEP_BACK = 0.9f
     }
 }

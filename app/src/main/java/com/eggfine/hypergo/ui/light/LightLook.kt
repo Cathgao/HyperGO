@@ -70,7 +70,8 @@ internal class LightLook private constructor(
                     isPage -> if (isDark) color(0x000000) else color(0xF7F7F7)
                     else -> if (isDark) color(0x242424) else color(0xFFFFFF)
                 },
-                "uDark" to floatArrayOf(if (isDark) 1f else 0f)
+                "uDark" to floatArrayOf(if (isDark) 1f else 0f),
+                "uShow" to floatArrayOf(if (scene == LightScene.PLAIN) 0f else 1f)
             )
             when (effect) {
                 LightEffect.REFRACTION -> values.putRefraction(isPage, scene, status, isDark, own)
