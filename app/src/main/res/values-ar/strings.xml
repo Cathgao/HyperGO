@@ -666,6 +666,11 @@
     <string name="general_rules">عام</string>
     <string name="ignore_system_icon_hiding">إظهار الرموز المخفية في إعدادات النظام</string>
     <string name="maximum_notification_icons">الحد الأقصى لرموز الإشعارات</string>
+    <string name="notif_two_lines">أيقونات الإشعارات في سطرين</string>
+    <string name="notif_two_lines_summary">أصغر بجانب الساعة، وتظهر كلها ما دام هناك متسع</string>
+    <string name="notif_icon_size">حجم الأيقونات في سطرين</string>
+    <string name="notif_plain_icons">أيقونات إشعارات أحادية اللون</string>
+    <string name="notif_plain_icons_summary">الرموز التي ترسمها التطبيقات لشريط الحالة بدل أيقوناتها. للإشعارات الجديدة</string>
     <string name="unit_icons">رموز</string>
     <string name="value_count">%1$s</string>
     <string name="show_alarm_only_before_it_rings">إظهار رمز المنبه قبل رنينه فقط</string>
@@ -928,6 +933,9 @@
     <string name="gesture_bar_full_screen_and_floating">شريط الإيماءات</string>
     <string name="hide_bottom_gesture_bar">إخفاء شريط الإيماءات السفلي</string>
     <string name="hide_bottom_gesture_bar_summary">تظل إيماءات السحب تعمل</string>
+    <string name="gesture_bar_lift">الشريط يتبع السحب لأعلى</string>
+    <string name="gesture_bar_lift_summary">يرتفع قليلًا ثم يعود عند رفع الإصبع</string>
+    <string name="gesture_bar_lift_distance">مقدار الحركة</string>
     <string name="hide_floating_window_gesture_bar">إخفاء شريط إيماءات النافذة العائمة</string>
     <string name="hide_floating_window_gesture_bar_summary">يترك مساحة أكبر لمحتوى النافذة</string>
     <string name="remove_floating_window_limit">إزالة حد عدد النوافذ العائمة</string>
@@ -1219,6 +1227,8 @@
     <string name="block_pinned_ask_xiaoai_rear_display_summary">يبقى الخياران في القائمة دون موضع ثابت في المقدمة</string>
     <string name="use_clean_aosp_share_sheet">استخدام لوحة مشاركة Android الأصلية</string>
     <string name="use_clean_aosp_share_sheet_summary">بلا ترويجات</string>
+    <string name="hide_mi_share">إخفاء Mi Share</string>
+    <string name="hide_mi_share_summary">يزيل هذا الجزء من لوحة المشاركة ويتوقف البحث عن الأجهزة القريبة</string>
     <string name="packages_pinned_in_share_sheet">التطبيقات المعروضة أعلى لوحة المشاركة</string>
     <string name="packages_pinned_in_share_sheet_hint">تظهر أولًا حسب ترتيب اختيارها</string>
     <string name="packages_hidden_from_share_sheet">التطبيقات المخفية من لوحة المشاركة</string>

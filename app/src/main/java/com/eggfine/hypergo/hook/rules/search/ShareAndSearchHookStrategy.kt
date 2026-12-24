@@ -1,5 +1,6 @@
 package com.eggfine.hypergo.hook.rules.search
 
+import android.view.View
 import android.content.Context
 import android.content.pm.ResolveInfo
 import android.graphics.Bitmap
@@ -50,6 +51,7 @@ class IntentResolverShareStrategy : HookStrategy {
         return config.moduleEnabled && (
             s.shareBlockPinnedXiaoaiAndPin ||
                 s.shareUseAospStyle ||
+                s.shareHideMiShare ||
                 s.sharePinnedPackages.isNotBlank() ||
                 s.shareHiddenPackages.isNotBlank()
             )
@@ -61,6 +63,18 @@ class IntentResolverShareStrategy : HookStrategy {
         config: HookConfigStore
     ): List<XposedInterface.HookHandle> {
         val handles = mutableListOf<XposedInterface.HookHandle>()
+
+        // 0. The Mi Share row. The share sheet looks it up by its id and goes without it when there is
+        // none, so it neither shows up nor starts to look for devices nearby.
+        ReflectHelper.loadClassOrNull(classLoader, "com.miui.mishare.app.view.MiShareTransmissionView")?.let { cls ->
+            ReflectHelper.findConstructors(cls).forEachIndexed { index, constructor ->
+                ReflectHelper.hookAfter(module, "share_hide_mi_share_$index", constructor) { chain, _ ->
+                    if (config.moduleEnabled && config.system.shareSearchNfc.shareHideMiShare) {
+                        (chain.thisObject as? View)?.id = View.NO_ID
+                    }
+                }?.let { handles.add(it) }
+            }
+        }
 
         // 1. ApplicationStubImpl: AOSP sharesheet toggle & MiComparator priority neutralization
         val appStubCls = ReflectHelper.loadClassOrNull(

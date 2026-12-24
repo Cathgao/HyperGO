@@ -666,6 +666,11 @@
     <string name="general_rules">全般</string>
     <string name="ignore_system_icon_hiding">システム設定で非表示のアイコンを表示</string>
     <string name="maximum_notification_icons">通知アイコンの最大数</string>
+    <string name="notif_two_lines">通知アイコンを2段に</string>
+    <string name="notif_two_lines_summary">小さくして時刻の横に並べ、入る限りすべて表示します</string>
+    <string name="notif_icon_size">2段のアイコンの大きさ</string>
+    <string name="notif_plain_icons">単色の通知アイコン</string>
+    <string name="notif_plain_icons_summary">アプリのアイコンの代わりに、ステータスバー用の記号を使います。新しい通知から反映されます</string>
     <string name="unit_icons">個</string>
     <string name="value_count">%1$s個</string>
     <string name="show_alarm_only_before_it_rings">アラームアイコンを鳴る前だけ表示</string>
@@ -928,6 +933,9 @@
     <string name="gesture_bar_full_screen_and_floating">ジェスチャーバー</string>
     <string name="hide_bottom_gesture_bar">下部のジェスチャーバーを非表示</string>
     <string name="hide_bottom_gesture_bar_summary">スワイプ操作はそのまま使えます</string>
+    <string name="gesture_bar_lift">上スワイプでバーが指についてくる</string>
+    <string name="gesture_bar_lift_summary">少し上に動き、指を離すと元に戻ります</string>
+    <string name="gesture_bar_lift_distance">動く距離</string>
     <string name="hide_floating_window_gesture_bar">フローティングウィンドウのバーを非表示</string>
     <string name="hide_floating_window_gesture_bar_summary">ウィンドウの内容をより広く表示できます</string>
     <string name="remove_floating_window_limit">フローティングウィンドウの数を制限しない</string>
@@ -1219,6 +1227,8 @@
     <string name="block_pinned_ask_xiaoai_rear_display_summary">一覧には残りますが、先頭に固定されなくなります</string>
     <string name="use_clean_aosp_share_sheet">Android標準の共有シートを使用</string>
     <string name="use_clean_aosp_share_sheet_summary">宣伝は表示されません</string>
+    <string name="hide_mi_share">Mi Share を隠す</string>
+    <string name="hide_mi_share_summary">共有シートからこの部分を取り除き、近くのデバイスも探さなくなります</string>
     <string name="packages_pinned_in_share_sheet">共有シートに固定するアプリ</string>
     <string name="packages_pinned_in_share_sheet_hint">選択した順に先頭に表示</string>
     <string name="packages_hidden_from_share_sheet">共有シートで非表示にするアプリ</string>

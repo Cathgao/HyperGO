@@ -666,6 +666,11 @@
     <string name="general_rules">通用</string>
     <string name="ignore_system_icon_hiding">显示被系统设置隐藏的图标</string>
     <string name="maximum_notification_icons">通知图标数量上限</string>
+    <string name="notif_two_lines">通知图标分两排</string>
+    <string name="notif_two_lines_summary">图标缩小排在时间旁边，放得下就全部显示</string>
+    <string name="notif_icon_size">两排图标的大小</string>
+    <string name="notif_plain_icons">单色通知图标</string>
+    <string name="notif_plain_icons_summary">用应用自带的状态栏图标代替彩色应用图标，对新通知生效</string>
     <string name="unit_icons">个</string>
     <string name="value_count">%1$s 个</string>
     <string name="show_alarm_only_before_it_rings">闹钟图标只在响铃前显示</string>
@@ -928,6 +933,9 @@
     <string name="gesture_bar_full_screen_and_floating">手势提示线</string>
     <string name="hide_bottom_gesture_bar">隐藏底部手势提示线</string>
     <string name="hide_bottom_gesture_bar_summary">上滑和横滑手势照常可用</string>
+    <string name="gesture_bar_lift">上滑时跟随手指轻移</string>
+    <string name="gesture_bar_lift_summary">小白条轻轻上移，松手后弹回</string>
+    <string name="gesture_bar_lift_distance">上移幅度</string>
     <string name="hide_floating_window_gesture_bar">隐藏小窗底部提示线</string>
     <string name="hide_floating_window_gesture_bar_summary">小窗可以显示更多内容</string>
     <string name="remove_floating_window_limit">不限制小窗数量</string>
@@ -1219,6 +1227,8 @@
     <string name="block_pinned_ask_xiaoai_rear_display_summary">两项仍在列表中，但不再固定在最前</string>
     <string name="use_clean_aosp_share_sheet">使用 Android 原生分享面板</string>
     <string name="use_clean_aosp_share_sheet_summary">没有推广内容</string>
+    <string name="hide_mi_share">隐藏小米互传</string>
+    <string name="hide_mi_share_summary">去掉分享面板里的这一块，同时不再搜索附近的设备</string>
     <string name="packages_pinned_in_share_sheet">分享面板置顶的应用</string>
     <string name="packages_pinned_in_share_sheet_hint">按选择顺序排在最前</string>
     <string name="packages_hidden_from_share_sheet">分享面板隐藏的应用</string>

@@ -86,6 +86,38 @@ object FeatureSearchIndex {
             targetPage = HyperGoSubPage.LAYOUT
         ),
         SearchableFeature(
+            id = "notif_two_lines",
+            titleRes = R.string.notif_two_lines,
+            keywordsRes = R.string.search_kw_notif_two_lines,
+            targetPage = HyperGoSubPage.LAYOUT,
+            getStatusBarBool = { it.notifTwoLines },
+            setStatusBarBool = { c, v -> c.copy(notifTwoLines = v) }
+        ),
+        SearchableFeature(
+            id = "notif_plain_icons",
+            titleRes = R.string.notif_plain_icons,
+            keywordsRes = R.string.search_kw_notif_plain_icons,
+            targetPage = HyperGoSubPage.LAYOUT,
+            getStatusBarBool = { it.notifPlainIcons },
+            setStatusBarBool = { c, v -> c.copy(notifPlainIcons = v) }
+        ),
+        SearchableFeature(
+            id = "gesture_bar_lift",
+            titleRes = R.string.gesture_bar_lift,
+            keywordsRes = R.string.search_kw_gesture_bar_lift,
+            targetPage = HyperGoSubPage.GESTURE_BAR,
+            getSystemBool = { it.gestureNav.gestureBarLift },
+            setSystemBool = { c, v -> c.copy(gestureNav = c.gestureNav.copy(gestureBarLift = v)) }
+        ),
+        SearchableFeature(
+            id = "hide_mi_share",
+            titleRes = R.string.hide_mi_share,
+            keywordsRes = R.string.search_kw_hide_mi_share,
+            targetPage = HyperGoSubPage.SHARE_SEARCH,
+            getSystemBool = { it.shareSearchNfc.shareHideMiShare },
+            setSystemBool = { c, v -> c.copy(shareSearchNfc = c.shareSearchNfc.copy(shareHideMiShare = v)) }
+        ),
+        SearchableFeature(
             id = "sb_dual_row",
             titleRes = R.string.dual_row_status_bar,
             keywordsRes = R.string.search_kw_sb_dual_row,

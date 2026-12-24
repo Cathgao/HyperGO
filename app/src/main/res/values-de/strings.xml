@@ -666,6 +666,11 @@
     <string name="general_rules">Allgemein</string>
     <string name="ignore_system_icon_hiding">Vom System ausgeblendete Symbole anzeigen</string>
     <string name="maximum_notification_icons">Max. Benachrichtigungssymbole</string>
+    <string name="notif_two_lines">Benachrichtigungssymbole in zwei Zeilen</string>
+    <string name="notif_two_lines_summary">Kleiner neben der Uhr und alle, für die Platz ist</string>
+    <string name="notif_icon_size">Größe der Symbole in zwei Zeilen</string>
+    <string name="notif_plain_icons">Einfarbige Benachrichtigungssymbole</string>
+    <string name="notif_plain_icons_summary">Die Symbole der Apps für die Statusleiste statt der App-Symbole. Gilt für neue Benachrichtigungen</string>
     <string name="unit_icons">Symbole</string>
     <string name="value_count">%1$s</string>
     <string name="show_alarm_only_before_it_rings">Weckersymbol nur vor dem Klingeln anzeigen</string>
@@ -928,6 +933,9 @@
     <string name="gesture_bar_full_screen_and_floating">Gestenleiste</string>
     <string name="hide_bottom_gesture_bar">Untere Gestenleiste ausblenden</string>
     <string name="hide_bottom_gesture_bar_summary">Wischgesten funktionieren weiterhin</string>
+    <string name="gesture_bar_lift">Leiste folgt dem Wischen nach oben</string>
+    <string name="gesture_bar_lift_summary">Sie hebt sich ein wenig und federt beim Loslassen zurück</string>
+    <string name="gesture_bar_lift_distance">Wie weit sie sich bewegt</string>
     <string name="hide_floating_window_gesture_bar">Gestenleiste schwebender Fenster ausblenden</string>
     <string name="hide_floating_window_gesture_bar_summary">Schafft mehr Platz für den Fensterinhalt</string>
     <string name="remove_floating_window_limit">Anzahl schwebender Fenster nicht begrenzen</string>
@@ -1219,6 +1227,8 @@
     <string name="block_pinned_ask_xiaoai_rear_display_summary">Beide bleiben in der Liste, stehen aber nicht mehr fest an erster Stelle</string>
     <string name="use_clean_aosp_share_sheet">Natives Android-Teilen-Menü verwenden</string>
     <string name="use_clean_aosp_share_sheet_summary">Keine Werbung</string>
+    <string name="hide_mi_share">Mi Share ausblenden</string>
+    <string name="hide_mi_share_summary">Entfernt diesen Teil der Freigabe, die dann nicht mehr nach Geräten in der Nähe sucht</string>
     <string name="packages_pinned_in_share_sheet">Im Teilen-Menü angeheftete Apps</string>
     <string name="packages_pinned_in_share_sheet_hint">Erscheinen zuerst, in der Reihenfolge der Auswahl</string>
     <string name="packages_hidden_from_share_sheet">Im Teilen-Menü ausgeblendete Apps</string>

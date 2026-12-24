@@ -241,7 +241,12 @@ private class DualRowBar(
             return
         }
         isActive = true
-        val layout = sb.dualRowLayout
+        // Notifications in two lines take up both rows next to the clock.
+        val layout = if (sb.notifTwoLines) {
+            sb.dualRowLayout.moved(RowItem.Notifications, RowZone.TOP_LEFT, Int.MAX_VALUE)
+        } else {
+            sb.dualRowLayout
+        }
         val row = secondRow ?: SecondRowView(context).also {
             secondRow = it
             frame.addView(it, FrameLayout.LayoutParams(MATCH, MATCH))
@@ -540,6 +545,10 @@ private class DualRowBar(
         }
         val inset = dp(config.dualRowBottomInsetDp)
         val gap = dp(INNER_GAP_DP)
+        // Whatever is below the clock ends where the second line of notifications starts.
+        notificationArea?.takeIf { config.notifTwoLines && it.parent === startBlock && it.width > 0 }?.let(::positionInFrame)?.let { area ->
+            if (rtl) innerRight = maxOf(innerRight, area.right) else innerLeft = minOf(innerLeft, area.left)
+        }
         return SecondRowView.Bounds(
             startFrom = outerLeft + inset,
             startTo = maxOf(outerLeft + inset, innerLeft - gap),

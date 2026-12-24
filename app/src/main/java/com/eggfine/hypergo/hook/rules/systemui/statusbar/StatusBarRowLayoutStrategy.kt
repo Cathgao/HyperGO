@@ -80,7 +80,7 @@ class StatusBarRowLayoutStrategy : HookStrategy {
         installNotificationShadeHook(module, classLoader, config)?.let { handles.add(it) }
 
         // With two rows, this one moves up to make room for the other.
-        DualRowHosts.onSecondRowChanged = { mainHandler.post { applyAll(rowConfig(config)) } }
+        DualRowHosts.addSecondRowListener { mainHandler.post { applyAll(rowConfig(config)) } }
 
         config.addOnChangeListener {
             mainHandler.post { applyAll(rowConfig(config)) }

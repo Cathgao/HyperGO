@@ -666,6 +666,11 @@
     <string name="general_rules">Général</string>
     <string name="ignore_system_icon_hiding">Afficher les icônes masquées dans Paramètres</string>
     <string name="maximum_notification_icons">Nombre max. d’icônes de notification</string>
+    <string name="notif_two_lines">Icônes de notification sur deux lignes</string>
+    <string name="notif_two_lines_summary">Plus petites, à côté de l’heure, toutes tant qu’il y a de la place</string>
+    <string name="notif_icon_size">Taille des icônes sur deux lignes</string>
+    <string name="notif_plain_icons">Icônes de notification monochromes</string>
+    <string name="notif_plain_icons_summary">Les symboles prévus par les applications au lieu de leurs icônes. Pour les nouvelles notifications</string>
     <string name="unit_icons">icônes</string>
     <string name="value_count">%1$s</string>
     <string name="show_alarm_only_before_it_rings">Afficher l’alarme juste avant la sonnerie</string>
@@ -928,6 +933,9 @@
     <string name="gesture_bar_full_screen_and_floating">Barre de gestes</string>
     <string name="hide_bottom_gesture_bar">Masquer la barre de gestes du bas</string>
     <string name="hide_bottom_gesture_bar_summary">Les gestes de balayage continuent de fonctionner</string>
+    <string name="gesture_bar_lift">La barre suit le balayage vers le haut</string>
+    <string name="gesture_bar_lift_summary">Elle monte légèrement et revient quand vous relâchez</string>
+    <string name="gesture_bar_lift_distance">Distance du mouvement</string>
     <string name="hide_floating_window_gesture_bar">Masquer la barre de gestes des fenêtres flottantes</string>
     <string name="hide_floating_window_gesture_bar_summary">Laisse plus de place au contenu de la fenêtre</string>
     <string name="remove_floating_window_limit">Ne pas limiter le nombre de fenêtres flottantes</string>
@@ -1219,6 +1227,8 @@
     <string name="block_pinned_ask_xiaoai_rear_display_summary">« Demander à XiaoAi » et « Écran arrière » restent dans la liste, mais ne sont plus fixés en tête</string>
     <string name="use_clean_aosp_share_sheet">Utiliser le panneau de partage Android natif</string>
     <string name="use_clean_aosp_share_sheet_summary">Aucune promotion</string>
+    <string name="hide_mi_share">Masquer Mi Share</string>
+    <string name="hide_mi_share_summary">Retire cette partie du partage, qui ne cherche alors plus d’appareils à proximité</string>
     <string name="packages_pinned_in_share_sheet">Applis épinglées dans le panneau de partage</string>
     <string name="packages_pinned_in_share_sheet_hint">Affichées en premier, dans l’ordre de sélection</string>
     <string name="packages_hidden_from_share_sheet">Applis masquées du panneau de partage</string>

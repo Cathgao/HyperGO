@@ -117,6 +117,7 @@ object SystemPrefKeys {
     // === Share Sheet, Global Search, NFC, TSM & SIM Roaming ===
     const val SSN_SHARE_BLOCK_PINNED_XIAOAI = "ssn_share_block_pinned_xiaoai"
     const val SSN_SHARE_USE_AOSP_STYLE = "ssn_share_use_aosp_style"
+    const val SSN_SHARE_HIDE_MI_SHARE = "ssn_share_hide_mi_share"
     const val SSN_SHARE_PINNED_PACKAGES = "ssn_share_pinned_packages"
     const val SSN_SHARE_HIDDEN_PACKAGES = "ssn_share_hidden_packages"
     const val SSN_SEARCH_ADD_BING_GOOGLE = "ssn_search_add_bing_google"
@@ -219,6 +220,8 @@ object SystemPrefKeys {
     const val NAV_DISABLE_SNAPSHOT_MASK = "nav_disable_snapshot_mask"
     const val NAV_HIDE_RECENTS_CLEAR_BTN = "nav_hide_recents_clear_btn"
     const val NAV_HIDE_FREEFORM_GESTURE_BAR = "nav_hide_freeform_gesture_bar"
+    const val NAV_GESTURE_BAR_LIFT = "nav_gesture_bar_lift"
+    const val NAV_GESTURE_BAR_LIFT_DP = "nav_gesture_bar_lift_dp"
     const val NAV_CUSTOM_BAR_HEIGHT_DP = "nav_custom_bar_height_dp"
     const val NAV_CUSTOM_BAR_COLOR_ENABLED = "nav_custom_bar_color_enabled"
     const val NAV_BAR_LIGHT_COLOR_HEX = "nav_bar_light_color_hex"
@@ -502,6 +505,7 @@ data class ConnectAndAudioConfig(
 data class ShareSearchNfcConfig(
     val shareBlockPinnedXiaoaiAndPin: Boolean = false,
     val shareUseAospStyle: Boolean = false,
+    val shareHideMiShare: Boolean = false,
     val sharePinnedPackages: String = "",
     val shareHiddenPackages: String = "",
     val searchAddBingAndGoogle: Boolean = false,
@@ -512,7 +516,7 @@ data class ShareSearchNfcConfig(
     val tsmAutoToggleNfc: Boolean = false,
     val blockSim2RoamActivate: Boolean = false
 ) {
-    fun isShareOrSearchActive(): Boolean = shareBlockPinnedXiaoaiAndPin || shareUseAospStyle ||
+    fun isShareOrSearchActive(): Boolean = shareBlockPinnedXiaoaiAndPin || shareUseAospStyle || shareHideMiShare ||
         sharePinnedPackages.isNotBlank() || shareHiddenPackages.isNotBlank() ||
         searchAddBingAndGoogle || searchCustomEngineName.isNotBlank() || searchCustomEngineUrl.isNotBlank()
 
@@ -661,6 +665,9 @@ data class GestureNavConfig(
     val disableTaskSnapshotMask: Boolean = false,
     val hideRecentsClearButton: Boolean = false,
     val hideFreeformGestureBar: Boolean = false,
+    /** The bar follows a swipe up, by at most [gestureBarLiftDp]. */
+    val gestureBarLift: Boolean = false,
+    val gestureBarLiftDp: Int = 6,
     val customNavBarHeightDp: Int = 0,
     val customGestureBarColorEnabled: Boolean = false,
     val gestureBarLightColorHex: String = "#FFFFFF",
@@ -675,7 +682,7 @@ data class GestureNavConfig(
 ) {
     fun isAnyActive(): Boolean = hideGestureBar || customGestureBarSize ||
         disableEdgeBackInLandscape || disableTaskSnapshotMask || hideRecentsClearButton ||
-        hideFreeformGestureBar || customNavBarHeightDp > 0 || customGestureBarColorEnabled ||
+        hideFreeformGestureBar || gestureBarLift || customNavBarHeightDp > 0 || customGestureBarColorEnabled ||
         customBackGestureZone || backGestureHapticMode != 0 || fixPredictiveBackTravel ||
         hiddenRecentsPackages.isNotBlank()
 }
@@ -842,6 +849,7 @@ data class SystemModulesConfig(
         // Share Sheet, Search, NFC & SIM Roaming
         editor.putBoolean(SystemPrefKeys.SSN_SHARE_BLOCK_PINNED_XIAOAI, shareSearchNfc.shareBlockPinnedXiaoaiAndPin)
         editor.putBoolean(SystemPrefKeys.SSN_SHARE_USE_AOSP_STYLE, shareSearchNfc.shareUseAospStyle)
+        editor.putBoolean(SystemPrefKeys.SSN_SHARE_HIDE_MI_SHARE, shareSearchNfc.shareHideMiShare)
         editor.putString(SystemPrefKeys.SSN_SHARE_PINNED_PACKAGES, shareSearchNfc.sharePinnedPackages)
         editor.putString(SystemPrefKeys.SSN_SHARE_HIDDEN_PACKAGES, shareSearchNfc.shareHiddenPackages)
         editor.putBoolean(SystemPrefKeys.SSN_SEARCH_ADD_BING_GOOGLE, shareSearchNfc.searchAddBingAndGoogle)
@@ -944,6 +952,8 @@ data class SystemModulesConfig(
         editor.putBoolean(SystemPrefKeys.NAV_DISABLE_SNAPSHOT_MASK, gestureNav.disableTaskSnapshotMask)
         editor.putBoolean(SystemPrefKeys.NAV_HIDE_RECENTS_CLEAR_BTN, gestureNav.hideRecentsClearButton)
         editor.putBoolean(SystemPrefKeys.NAV_HIDE_FREEFORM_GESTURE_BAR, gestureNav.hideFreeformGestureBar)
+        editor.putBoolean(SystemPrefKeys.NAV_GESTURE_BAR_LIFT, gestureNav.gestureBarLift)
+        editor.putInt(SystemPrefKeys.NAV_GESTURE_BAR_LIFT_DP, gestureNav.gestureBarLiftDp)
         editor.putInt(SystemPrefKeys.NAV_CUSTOM_BAR_HEIGHT_DP, gestureNav.customNavBarHeightDp)
         editor.putBoolean(SystemPrefKeys.NAV_CUSTOM_BAR_COLOR_ENABLED, gestureNav.customGestureBarColorEnabled)
         editor.putString(SystemPrefKeys.NAV_BAR_LIGHT_COLOR_HEX, gestureNav.gestureBarLightColorHex)
@@ -1108,6 +1118,7 @@ data class SystemModulesConfig(
                 shareSearchNfc = ShareSearchNfcConfig(
                     shareBlockPinnedXiaoaiAndPin = sp.getBoolean(SystemPrefKeys.SSN_SHARE_BLOCK_PINNED_XIAOAI, false),
                     shareUseAospStyle = sp.getBoolean(SystemPrefKeys.SSN_SHARE_USE_AOSP_STYLE, false),
+                    shareHideMiShare = sp.getBoolean(SystemPrefKeys.SSN_SHARE_HIDE_MI_SHARE, false),
                     sharePinnedPackages = sp.getString(SystemPrefKeys.SSN_SHARE_PINNED_PACKAGES, "") ?: "",
                     shareHiddenPackages = sp.getString(SystemPrefKeys.SSN_SHARE_HIDDEN_PACKAGES, "") ?: "",
                     searchAddBingAndGoogle = sp.getBoolean(SystemPrefKeys.SSN_SEARCH_ADD_BING_GOOGLE, false),
@@ -1218,6 +1229,8 @@ data class SystemModulesConfig(
                     disableTaskSnapshotMask = sp.getBoolean(SystemPrefKeys.NAV_DISABLE_SNAPSHOT_MASK, false),
                     hideRecentsClearButton = sp.getBoolean(SystemPrefKeys.NAV_HIDE_RECENTS_CLEAR_BTN, false),
                     hideFreeformGestureBar = sp.getBoolean(SystemPrefKeys.NAV_HIDE_FREEFORM_GESTURE_BAR, false),
+                    gestureBarLift = sp.getBoolean(SystemPrefKeys.NAV_GESTURE_BAR_LIFT, false),
+                    gestureBarLiftDp = sp.getInt(SystemPrefKeys.NAV_GESTURE_BAR_LIFT_DP, 6).coerceIn(2, 9),
                     customNavBarHeightDp = normalizeZeroOrRange(
                         sp.getInt(SystemPrefKeys.NAV_CUSTOM_BAR_HEIGHT_DP, 0),
                         8,

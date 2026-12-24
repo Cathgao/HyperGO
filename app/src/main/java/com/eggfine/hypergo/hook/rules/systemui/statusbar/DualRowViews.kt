@@ -14,6 +14,7 @@ import com.eggfine.hypergo.hook.core.ReflectHelper
 import com.eggfine.hypergo.hook.core.RowZone
 import java.lang.ref.WeakReference
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CopyOnWriteArrayList
 
 /** Connects the two-row layout with the strategies that own the status icons and the first row. */
 internal object DualRowHosts {
@@ -21,8 +22,11 @@ internal object DualRowHosts {
     @Volatile
     var onChanged: (() -> Unit)? = null
 
-    @Volatile
-    var onSecondRowChanged: (() -> Unit)? = null
+    private val secondRowListeners = CopyOnWriteArrayList<() -> Unit>()
+
+    fun addSecondRowListener(listener: () -> Unit) {
+        secondRowListeners += listener
+    }
 
     /** False while the second row is empty; the first one then goes back to the middle. */
     @Volatile
@@ -30,7 +34,7 @@ internal object DualRowHosts {
         set(value) {
             if (field == value) return
             field = value
-            onSecondRowChanged?.invoke()
+            secondRowListeners.forEach { it() }
         }
 
     private val iconHosts = ConcurrentHashMap<RowZone, WeakReference<ViewGroup>>()

@@ -179,6 +179,11 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
         entry(R.string.maximum_notification_icons, { notifMaxIcons }, { copy(notifMaxIcons = it) }) {
             if (it == 0) getString(R.string.default_value) else getString(R.string.value_count, it.toString())
         }
+        switch(R.string.notif_two_lines, { notifTwoLines }, { copy(notifTwoLines = it) })
+        within(R.string.notif_two_lines, { notifTwoLines }) {
+            entry(R.string.notif_icon_size, { notifIconScale }, { copy(notifIconScale = it) }) { percent(it) }
+        }
+        switch(R.string.notif_plain_icons, { notifPlainIcons }, { copy(notifPlainIcons = it) })
         entry(R.string.show_alarm_only_before_it_rings, { alarmPreRingHours }, { copy(alarmPreRingHours = it) }) {
             if (it == 0) getString(R.string.state_off_closed) else getString(R.string.value_hours_before, it.toString())
         }
@@ -496,6 +501,14 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
 
     system(HyperGoSubPage.HYPERISLAND, RestartScope.SECURITY_APP, { security }, { copy(security = it) }) {
         switch(R.string.hide_screen_sharing_island, { hideScreenShareIsland }, { copy(hideScreenShareIsland = it) })
+    }
+
+    // Followed live while SystemUI runs.
+    system(HyperGoSubPage.GESTURE_BAR, null, { gestureNav }, { copy(gestureNav = it) }) {
+        switch(R.string.gesture_bar_lift, { gestureBarLift }, { copy(gestureBarLift = it) })
+        within(R.string.gesture_bar_lift, { gestureBarLift }) {
+            entry(R.string.gesture_bar_lift_distance, { gestureBarLiftDp }, { copy(gestureBarLiftDp = it) }) { "$it dp" }
+        }
     }
 
     system(HyperGoSubPage.GESTURE_BAR, RestartScope.LAUNCHER, { gestureNav }, { copy(gestureNav = it) }) {
@@ -905,6 +918,7 @@ private fun MutableList<SettingEntry>.systemEntries() {
     system(HyperGoSubPage.SHARE_SEARCH, RestartScope.SHARE_SEARCH, { shareSearchNfc }, { copy(shareSearchNfc = it) }) {
         switch(R.string.block_pinned_ask_xiaoai_rear_display, { shareBlockPinnedXiaoaiAndPin }, { copy(shareBlockPinnedXiaoaiAndPin = it) })
         switch(R.string.use_clean_aosp_share_sheet, { shareUseAospStyle }, { copy(shareUseAospStyle = it) })
+        switch(R.string.hide_mi_share, { shareHideMiShare }, { copy(shareHideMiShare = it) })
         text(R.string.packages_pinned_in_share_sheet, { sharePinnedPackages }, { copy(sharePinnedPackages = it) })
         text(R.string.packages_hidden_from_share_sheet, { shareHiddenPackages }, { copy(shareHiddenPackages = it) })
         switch(R.string.add_bing_and_google_search, { searchAddBingAndGoogle }, { copy(searchAddBingAndGoogle = it) })

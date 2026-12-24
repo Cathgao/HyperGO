@@ -3,6 +3,10 @@
     <string name="search_kw_sb_row_scale">状态栏整体缩放 所有图标大小 整行缩放 图标放大 图标缩小 状态栏大小</string>
     <string name="search_kw_sb_row_offset_y">状态栏整体上移 下移 垂直偏移 图标位置 整行位置 高度对齐</string>
     <string name="search_kw_sb_dual_row">双排 两排 双行 第二排 状态栏布局 四区 拖动 时间在上通知在下 日期</string>
+    <string name="search_kw_hide_mi_share">小米互传 互传 分享面板 附近设备 隐藏 去除</string>
+    <string name="search_kw_gesture_bar_lift">小白条 提示线 手势条 上移 跟手 动画 回弹 iOS 动态</string>
+    <string name="search_kw_notif_two_lines">通知图标 两排 双排 两行 全部显示 省略号 状态栏</string>
+    <string name="search_kw_notif_plain_icons">单色 黑白 原生 通知图标 应用图标 小图标</string>
     <string name="search_kw_clock_segments">时间 时钟 分段 代码 字号 粗细 颜色 背景 圆角 偏移 农历 节气 时辰 倒计时 温度 功耗 分享</string>
     <string name="search_kw_clock_en">时钟 时间 状态栏时钟自定义 clock format</string>
     <string name="search_kw_clock_sec">时钟显秒 秒钟 实时刷新 seconds ss 显示秒数</string>

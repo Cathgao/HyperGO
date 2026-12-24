@@ -119,6 +119,33 @@ fun StatusBarLayoutPage(
                     onValueChangeFinished = { v -> onUpdate { it.copy(notifMaxIcons = v.roundToInt()) } }
                 )
                 HyperGoDivider()
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.notif_two_lines),
+                    summary = stringResource(R.string.notif_two_lines_summary),
+                    checked = config.notifTwoLines,
+                    onCheckedChange = { v -> onUpdate { it.copy(notifTwoLines = v) } }
+                )
+                if (config.notifTwoLines) {
+                    HyperGoDivider()
+                    HyperGoSliderItem(
+                        title = stringResource(R.string.notif_icon_size),
+                        value = (config.notifIconScale * 100).roundToInt().toFloat(),
+                        valueRange = 50f..100f,
+                        defaultValue = 78f,
+                        unitSuffix = "%",
+                        isInteger = true,
+                        valueLabel = { "${it.roundToInt()}%" },
+                        onValueChangeFinished = { v -> onUpdate { it.copy(notifIconScale = v.roundToInt() / 100f) } }
+                    )
+                }
+                HyperGoDivider()
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.notif_plain_icons),
+                    summary = stringResource(R.string.notif_plain_icons_summary),
+                    checked = config.notifPlainIcons,
+                    onCheckedChange = { v -> onUpdate { it.copy(notifPlainIcons = v) } }
+                )
+                HyperGoDivider()
                 HyperGoSliderItem(
                     title = stringResource(R.string.show_alarm_only_before_it_rings),
                     value = config.alarmPreRingHours.toFloat(),

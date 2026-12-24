@@ -34,6 +34,7 @@ import com.eggfine.hypergo.hook.rules.framework.PowerKeeperHookStrategy
 import com.eggfine.hypergo.hook.rules.framework.SettingsWirelessAdbHookStrategy
 import com.eggfine.hypergo.hook.rules.framework.WirelessAdbKeepAliveStrategy
 import com.eggfine.hypergo.hook.rules.gesture.GestureAndNavHookStrategy
+import com.eggfine.hypergo.hook.rules.gesture.GestureBarLiftStrategy
 import com.eggfine.hypergo.hook.rules.home.HomeNativeConfigBridgeStrategy
 import com.eggfine.hypergo.hook.rules.home.HomeRecentsHookStrategy
 import com.eggfine.hypergo.hook.rules.island.MiuiNotificationFocusStrategy
@@ -77,6 +78,7 @@ import com.eggfine.hypergo.hook.rules.systemui.statusbar.DynamicIslandAndToastSt
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.IconTunerAndOrderStrategy
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.LeftAndCompoundIconStrategy
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.NetworkSpeedHookStrategy
+import com.eggfine.hypergo.hook.rules.systemui.statusbar.NotificationLinesStrategy
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.NotificationMaxNumberStrategy
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.RegionSamplingStrategy
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.StackedMobileIconStrategy
@@ -118,6 +120,7 @@ class HyperGoModuleEntry : XposedModule() {
             LeftAndCompoundIconStrategy(),
             DualRowStatusBarStrategy(),
             NotificationMaxNumberStrategy(),
+            NotificationLinesStrategy(),
             StatusBarGestureStrategy(),
             RegionSamplingStrategy(),
             DynamicIslandAndToastStrategy(),
@@ -140,6 +143,7 @@ class HyperGoModuleEntry : XposedModule() {
             XiaomiMisConnectStrategy(),
             // SystemUI Gesture, Navigation & Home Recents (+ Zero-DEX Native Bridge)
             GestureAndNavHookStrategy(),
+            GestureBarLiftStrategy(),
             HomeRecentsHookStrategy(),
             HomeNativeConfigBridgeStrategy(),
             // HyperAI Open (AICR, AiService, ContentCatcher, VoiceAssist) & Ecosystem

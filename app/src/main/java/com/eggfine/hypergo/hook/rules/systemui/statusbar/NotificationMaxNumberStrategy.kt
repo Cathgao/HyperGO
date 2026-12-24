@@ -5,6 +5,7 @@ import android.os.Looper
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.ReflectHelper
+import com.eggfine.hypergo.hook.core.StatusBarConfig
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
 import java.lang.ref.WeakReference
@@ -41,7 +42,7 @@ class NotificationMaxNumberStrategy : HookStrategy {
         config: HookConfigStore
     ): List<XposedInterface.HookHandle> {
         val handles = mutableListOf<XposedInterface.HookHandle>()
-        lastAppliedMax = config.statusBar.notifMaxIcons
+        lastAppliedMax = wantedMax(config.statusBar)
 
         val observerCls = ReflectHelper.loadClassOrNull(
             classLoader,
@@ -68,7 +69,7 @@ class NotificationMaxNumberStrategy : HookStrategy {
                         observerRef = WeakReference(it)
                     }
                     val settingVal = ReflectHelper.getFieldValue<Int>(chain.thisObject, "I\$0")
-                    val maxIcons = if (config.moduleEnabled) config.statusBar.notifMaxIcons else 0
+                    val maxIcons = if (config.moduleEnabled) wantedMax(config.statusBar) else 0
                     val res = chain.proceed()
                     if (maxIcons > 0 && res is Int && settingVal != 0) {
                         maxIcons
@@ -81,8 +82,8 @@ class NotificationMaxNumberStrategy : HookStrategy {
 
         // Pulse regionFlow on config changes so flowCombine re-evaluates maxIconFlow$1 immediately!
         config.addOnChangeListener { sb ->
-            if (sb.notifMaxIcons != lastAppliedMax) {
-                lastAppliedMax = sb.notifMaxIcons
+            if (wantedMax(sb) != lastAppliedMax) {
+                lastAppliedMax = wantedMax(sb)
                 mainHandler.post {
                     val obs = observerRef?.get() ?: return@post
                     val regionFlow = ReflectHelper.getFieldValue<Any>(obs, "regionFlow") ?: return@post
@@ -94,5 +95,13 @@ class NotificationMaxNumberStrategy : HookStrategy {
         }
 
         return handles
+    }
+
+    /** Two lines are meant to show everything, unless the user set a number. */
+    private fun wantedMax(sb: StatusBarConfig): Int =
+        if (sb.notifMaxIcons == 0 && sb.notifTwoLines) MAX_IN_TWO_LINES else sb.notifMaxIcons
+
+    private companion object {
+        const val MAX_IN_TWO_LINES = 24
     }
 }

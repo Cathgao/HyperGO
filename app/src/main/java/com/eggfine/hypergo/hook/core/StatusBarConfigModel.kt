@@ -166,6 +166,9 @@ object PrefKeys {
     const val COMPOUND_ICON_PRIORITY = "sb_compound_priority" // comma-separated: zen,volume,alarm_clock,location
 
     const val NOTIF_MAX_ICONS = "sb_notif_max_icons" // 0=default, 1..10
+    const val NOTIF_TWO_LINES = "sb_notif_two_lines"
+    const val NOTIF_ICON_SCALE = "sb_notif_icon_scale"
+    const val NOTIF_PLAIN_ICONS = "sb_notif_plain_icons"
 
     // === Whole status bar row (collapsed status bar only; per-icon settings apply on top) ===
     const val ROW_SCALE = "sb_row_scale" // 0.6..1.4, 1.0=default
@@ -558,6 +561,11 @@ data class StatusBarConfig(
     val compoundIconPriority: List<String> = StatusBarCatalog.defaultCompoundPriority,
 
     val notifMaxIcons: Int = 0, // 0=default, 1..10
+    val notifTwoLines: Boolean = false,
+    /** Size of the icons in two lines. */
+    val notifIconScale: Float = 0.78f,
+    /** The one-coloured icons that apps draw for the status bar, instead of their app icons. */
+    val notifPlainIcons: Boolean = false,
 
     /** Scale of the whole collapsed status bar row; per-icon sizes are applied inside it. */
     val rowScale: Float = 1.0f, // 0.6..1.4
@@ -654,7 +662,7 @@ data class StatusBarConfig(
         ) count++
         if (netSpeedEnabled) count++
         if (ignoreSysIconHide || hiddenStatusBarSlots.isNotEmpty() || hiddenControlCenterSlots.isNotEmpty() ||
-            alarmPreRingHours > 0 || iconCustomOrderEnabled || notifMaxIcons > 0
+            alarmPreRingHours > 0 || iconCustomOrderEnabled || notifMaxIcons > 0 || notifTwoLines || notifPlainIcons
         ) count++
         if (leftContainerEnabled || compoundIconEnabled) count++
         if (islandUnlockWhitelist || islandUnlockMediaMiniWindow || hideStrongToast ||
@@ -803,6 +811,9 @@ data class StatusBarConfig(
         editor.putString(PrefKeys.COMPOUND_ICON_PRIORITY, compoundIconPriority.joinToString(","))
 
         editor.putInt(PrefKeys.NOTIF_MAX_ICONS, notifMaxIcons)
+        editor.putBoolean(PrefKeys.NOTIF_TWO_LINES, notifTwoLines)
+        editor.putFloat(PrefKeys.NOTIF_ICON_SCALE, notifIconScale)
+        editor.putBoolean(PrefKeys.NOTIF_PLAIN_ICONS, notifPlainIcons)
         editor.putFloat(PrefKeys.ROW_SCALE, rowScale)
         editor.putFloat(PrefKeys.ROW_OFFSET_Y, rowOffsetYDp)
         editor.putBoolean(PrefKeys.DUAL_ROW_ENABLED, dualRowEnabled)
@@ -994,6 +1005,9 @@ data class StatusBarConfig(
                 compoundIconPriority = parseCsvList(sp.getString(PrefKeys.COMPOUND_ICON_PRIORITY, null), StatusBarCatalog.defaultCompoundPriority),
 
                 notifMaxIcons = sp.getInt(PrefKeys.NOTIF_MAX_ICONS, 0).coerceIn(0, 12),
+                notifTwoLines = sp.getBoolean(PrefKeys.NOTIF_TWO_LINES, false),
+                notifIconScale = sp.getFloat(PrefKeys.NOTIF_ICON_SCALE, 0.78f).coerceIn(0.5f, 1f),
+                notifPlainIcons = sp.getBoolean(PrefKeys.NOTIF_PLAIN_ICONS, false),
                 rowScale = sp.getFloat(PrefKeys.ROW_SCALE, 1.0f).coerceIn(0.6f, 1.4f),
                 rowOffsetYDp = sp.getFloat(PrefKeys.ROW_OFFSET_Y, 0f).coerceIn(-8f, 8f),
                 dualRowEnabled = sp.getBoolean(PrefKeys.DUAL_ROW_ENABLED, false),

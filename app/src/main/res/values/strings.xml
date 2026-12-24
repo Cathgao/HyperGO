@@ -666,6 +666,11 @@
     <string name="general_rules">General</string>
     <string name="ignore_system_icon_hiding">Show icons hidden in system settings</string>
     <string name="maximum_notification_icons">Maximum notification icons</string>
+    <string name="notif_two_lines">Notification icons in two lines</string>
+    <string name="notif_two_lines_summary">Smaller, next to the clock, and all of them as far as there is room</string>
+    <string name="notif_icon_size">Size of the icons in two lines</string>
+    <string name="notif_plain_icons">One-coloured notification icons</string>
+    <string name="notif_plain_icons_summary">The symbols apps draw for the status bar instead of their app icons. For new notifications</string>
     <string name="unit_icons">icons</string>
     <string name="value_count">%1$s</string>
     <string name="show_alarm_only_before_it_rings">Show the alarm icon only before it rings</string>
@@ -928,6 +933,9 @@
     <string name="gesture_bar_full_screen_and_floating">Gesture bar</string>
     <string name="hide_bottom_gesture_bar">Hide the bottom gesture bar</string>
     <string name="hide_bottom_gesture_bar_summary">Swipe gestures keep working</string>
+    <string name="gesture_bar_lift">Bar follows a swipe up</string>
+    <string name="gesture_bar_lift_summary">It moves up a little and springs back when you let go</string>
+    <string name="gesture_bar_lift_distance">How far it moves</string>
     <string name="hide_floating_window_gesture_bar">Hide the floating window gesture bar</string>
     <string name="hide_floating_window_gesture_bar_summary">Leaves more room for the window’s content</string>
     <string name="remove_floating_window_limit">Remove the floating window limit</string>
@@ -1219,6 +1227,8 @@
     <string name="block_pinned_ask_xiaoai_rear_display_summary">They stay in the list but are no longer fixed at the front</string>
     <string name="use_clean_aosp_share_sheet">Use the native Android share sheet</string>
     <string name="use_clean_aosp_share_sheet_summary">No promotions</string>
+    <string name="hide_mi_share">Hide Mi Share</string>
+    <string name="hide_mi_share_summary">Removes that part of the share sheet, which then no longer looks for devices nearby</string>
     <string name="packages_pinned_in_share_sheet">Apps pinned in the share sheet</string>
     <string name="packages_pinned_in_share_sheet_hint">Shown first, in the order you choose them</string>
     <string name="packages_hidden_from_share_sheet">Apps hidden from the share sheet</string>

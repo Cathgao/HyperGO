@@ -440,6 +440,13 @@ fun ShareAndSearchPage(
                     onCheckedChange = { v -> onUpdate.shareSearchNfc { it.copy(shareUseAospStyle = v) } }
                 )
                 HyperGoDivider()
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.hide_mi_share),
+                    summary = stringResource(R.string.hide_mi_share_summary),
+                    checked = config.shareSearchNfc.shareHideMiShare,
+                    onCheckedChange = { v -> onUpdate.shareSearchNfc { it.copy(shareHideMiShare = v) } }
+                )
+                HyperGoDivider()
                 HyperGoAppPickerItem(
                     title = stringResource(R.string.packages_pinned_in_share_sheet),
                     summary = stringResource(R.string.packages_pinned_in_share_sheet_hint),

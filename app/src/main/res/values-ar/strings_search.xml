@@ -3,6 +3,10 @@
     <string name="search_kw_sb_row_scale">شريط الحالة حجم الكل كل الرموز الأيقونات الصف تكبير تصغير أكبر أصغر مقياس الايقونات اكبر اصغر</string>
     <string name="search_kw_sb_row_offset_y">شريط الحالة تحريك رفع خفض لأعلى لأسفل إزاحة عمودية رأسية موضع الرموز الصف الارتفاع محاذاة لاعلى لاسفل ازاحة راسية</string>
     <string name="search_kw_sb_dual_row">صفين صفان سطرين شريط الحالة تخطيط سحب التاريخ الاشعارات</string>
+    <string name="search_kw_hide_mi_share">مشاركة الأجهزة القريبة إخفاء اخفاء</string>
+    <string name="search_kw_gesture_bar_lift">شريط الإيماءات حركة رسوم</string>
+    <string name="search_kw_notif_two_lines">ايقونات الاشعارات سطرين صفين الكل</string>
+    <string name="search_kw_notif_plain_icons">احادي اللون ايقونات الاشعارات</string>
     <string name="search_kw_clock_segments">الساعة اجزاء رمز حجم سماكة لون خلفية ازاحة عد تنازلي حرارة قدرة مشاركة</string>
     <string name="search_kw_clock_en">الساعة الوقت شريط الحالة تخصيص مخصصة تنسيق صيغة clock format</string>
     <string name="search_kw_clock_sec">الساعة الثواني ثانية مباشر تحديث ss اظهار seconds</string>
