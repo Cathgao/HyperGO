@@ -335,6 +335,7 @@ private val TOKEN_CHIPS = listOf(
     TokenChip("{M/d}", R.string.token_date),
     TokenChip("{EEE}", R.string.token_weekday),
     TokenChip("{lunar}", R.string.token_lunar),
+    TokenChip("{lunar_day}", R.string.token_lunar_day),
     TokenChip("{lunar_year}", R.string.token_lunar_year),
     TokenChip("{zodiac}", R.string.token_zodiac),
     TokenChip("{term}", R.string.token_solar_term),

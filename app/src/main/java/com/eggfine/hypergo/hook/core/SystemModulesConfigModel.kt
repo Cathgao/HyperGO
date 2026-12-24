@@ -220,6 +220,7 @@ object SystemPrefKeys {
     const val NAV_DISABLE_SNAPSHOT_MASK = "nav_disable_snapshot_mask"
     const val NAV_HIDE_RECENTS_CLEAR_BTN = "nav_hide_recents_clear_btn"
     const val NAV_HIDE_FREEFORM_GESTURE_BAR = "nav_hide_freeform_gesture_bar"
+    const val NAV_GESTURE_BAR_BOUNCE = "nav_gesture_bar_bounce"
     const val NAV_GESTURE_BAR_LIFT = "nav_gesture_bar_lift"
     const val NAV_GESTURE_BAR_LIFT_DP = "nav_gesture_bar_lift_dp"
     const val NAV_CUSTOM_BAR_HEIGHT_DP = "nav_custom_bar_height_dp"
@@ -668,6 +669,8 @@ data class GestureNavConfig(
     /** The bar follows a swipe up, by at most [gestureBarLiftDp]. */
     val gestureBarLift: Boolean = false,
     val gestureBarLiftDp: Int = 6,
+    /** The bar springs when it is tapped. */
+    val gestureBarBounce: Boolean = false,
     val customNavBarHeightDp: Int = 0,
     val customGestureBarColorEnabled: Boolean = false,
     val gestureBarLightColorHex: String = "#FFFFFF",
@@ -682,7 +685,7 @@ data class GestureNavConfig(
 ) {
     fun isAnyActive(): Boolean = hideGestureBar || customGestureBarSize ||
         disableEdgeBackInLandscape || disableTaskSnapshotMask || hideRecentsClearButton ||
-        hideFreeformGestureBar || gestureBarLift || customNavBarHeightDp > 0 || customGestureBarColorEnabled ||
+        hideFreeformGestureBar || gestureBarLift || gestureBarBounce || customNavBarHeightDp > 0 || customGestureBarColorEnabled ||
         customBackGestureZone || backGestureHapticMode != 0 || fixPredictiveBackTravel ||
         hiddenRecentsPackages.isNotBlank()
 }
@@ -953,6 +956,7 @@ data class SystemModulesConfig(
         editor.putBoolean(SystemPrefKeys.NAV_HIDE_RECENTS_CLEAR_BTN, gestureNav.hideRecentsClearButton)
         editor.putBoolean(SystemPrefKeys.NAV_HIDE_FREEFORM_GESTURE_BAR, gestureNav.hideFreeformGestureBar)
         editor.putBoolean(SystemPrefKeys.NAV_GESTURE_BAR_LIFT, gestureNav.gestureBarLift)
+        editor.putBoolean(SystemPrefKeys.NAV_GESTURE_BAR_BOUNCE, gestureNav.gestureBarBounce)
         editor.putInt(SystemPrefKeys.NAV_GESTURE_BAR_LIFT_DP, gestureNav.gestureBarLiftDp)
         editor.putInt(SystemPrefKeys.NAV_CUSTOM_BAR_HEIGHT_DP, gestureNav.customNavBarHeightDp)
         editor.putBoolean(SystemPrefKeys.NAV_CUSTOM_BAR_COLOR_ENABLED, gestureNav.customGestureBarColorEnabled)
@@ -1230,6 +1234,7 @@ data class SystemModulesConfig(
                     hideRecentsClearButton = sp.getBoolean(SystemPrefKeys.NAV_HIDE_RECENTS_CLEAR_BTN, false),
                     hideFreeformGestureBar = sp.getBoolean(SystemPrefKeys.NAV_HIDE_FREEFORM_GESTURE_BAR, false),
                     gestureBarLift = sp.getBoolean(SystemPrefKeys.NAV_GESTURE_BAR_LIFT, false),
+                    gestureBarBounce = sp.getBoolean(SystemPrefKeys.NAV_GESTURE_BAR_BOUNCE, false),
                     gestureBarLiftDp = sp.getInt(SystemPrefKeys.NAV_GESTURE_BAR_LIFT_DP, 6).coerceIn(2, 9),
                     customNavBarHeightDp = normalizeZeroOrRange(
                         sp.getInt(SystemPrefKeys.NAV_CUSTOM_BAR_HEIGHT_DP, 0),

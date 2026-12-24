@@ -110,6 +110,14 @@ object FeatureSearchIndex {
             setSystemBool = { c, v -> c.copy(gestureNav = c.gestureNav.copy(gestureBarLift = v)) }
         ),
         SearchableFeature(
+            id = "gesture_bar_bounce",
+            titleRes = R.string.gesture_bar_bounce,
+            keywordsRes = R.string.search_kw_gesture_bar_bounce,
+            targetPage = HyperGoSubPage.GESTURE_BAR,
+            getSystemBool = { it.gestureNav.gestureBarBounce },
+            setSystemBool = { c, v -> c.copy(gestureNav = c.gestureNav.copy(gestureBarBounce = v)) }
+        ),
+        SearchableFeature(
             id = "hide_mi_share",
             titleRes = R.string.hide_mi_share,
             keywordsRes = R.string.search_kw_hide_mi_share,

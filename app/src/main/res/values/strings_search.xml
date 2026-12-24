@@ -5,6 +5,7 @@
     <string name="search_kw_sb_dual_row">two rows second row dual double line status bar layout zones drag time above notifications date below</string>
     <string name="search_kw_hide_mi_share">mi share nearby sharing share sheet hide device discovery</string>
     <string name="search_kw_gesture_bar_lift">gesture bar home indicator lift animation follow finger ios spring</string>
+    <string name="search_kw_gesture_bar_bounce">gesture bar home indicator tap bounce spring press animation</string>
     <string name="search_kw_notif_two_lines">notification icons two lines rows small all overflow status bar</string>
     <string name="search_kw_notif_plain_icons">monochrome one colour notification icons app icon symbol</string>
     <string name="search_kw_clock_segments">clock segments code font size weight colour background offset lunar solar term countdown battery temperature power share</string>

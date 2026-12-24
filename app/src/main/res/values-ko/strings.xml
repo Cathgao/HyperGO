@@ -493,6 +493,7 @@
     <string name="token_date">날짜</string>
     <string name="token_weekday">요일</string>
     <string name="token_lunar">음력</string>
+    <string name="token_lunar_day">음력 일</string>
     <string name="token_lunar_year">간지년</string>
     <string name="token_zodiac">띠</string>
     <string name="token_solar_term">절기</string>
@@ -936,6 +937,8 @@
     <string name="gesture_bar_lift">위로 쓸 때 막대가 따라 움직임</string>
     <string name="gesture_bar_lift_summary">살짝 올라갔다가 손을 떼면 돌아옵니다</string>
     <string name="gesture_bar_lift_distance">움직이는 거리</string>
+    <string name="gesture_bar_bounce">누르면 튕김</string>
+    <string name="gesture_bar_bounce_summary">누르면 살짝 눌렸다가 떼면 튕겨 돌아옵니다. 진동은 없습니다</string>
     <string name="hide_floating_window_gesture_bar">플로팅 창 제스처 바 숨기기</string>
     <string name="hide_floating_window_gesture_bar_summary">창 안의 콘텐츠를 더 많이 볼 수 있습니다</string>
     <string name="remove_floating_window_limit">플로팅 창 개수 제한 해제</string>

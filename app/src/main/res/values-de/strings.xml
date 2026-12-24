@@ -493,6 +493,7 @@
     <string name="token_date">Datum</string>
     <string name="token_weekday">Wochentag</string>
     <string name="token_lunar">Mondkalender</string>
+    <string name="token_lunar_day">Nur Mondtag</string>
     <string name="token_lunar_year">Mondjahr</string>
     <string name="token_zodiac">Tierkreis</string>
     <string name="token_solar_term">Sonnenperiode</string>
@@ -936,6 +937,8 @@
     <string name="gesture_bar_lift">Leiste folgt dem Wischen nach oben</string>
     <string name="gesture_bar_lift_summary">Sie hebt sich ein wenig und federt beim Loslassen zurück</string>
     <string name="gesture_bar_lift_distance">Wie weit sie sich bewegt</string>
+    <string name="gesture_bar_bounce">Leiste federt beim Antippen</string>
+    <string name="gesture_bar_bounce_summary">Sie gibt unter dem Finger nach und schwingt zurück, ohne Vibration</string>
     <string name="hide_floating_window_gesture_bar">Gestenleiste schwebender Fenster ausblenden</string>
     <string name="hide_floating_window_gesture_bar_summary">Schafft mehr Platz für den Fensterinhalt</string>
     <string name="remove_floating_window_limit">Anzahl schwebender Fenster nicht begrenzen</string>

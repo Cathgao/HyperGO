@@ -54,12 +54,13 @@ data class BatteryValues(
  * The tokens of a [TextSegment], written in braces:
  *
  * - any date pattern of [SimpleDateFormat]: `{HH:mm}`, `{M/d}`, `{EEEE}`
- * - `{lunar}`, `{lunar_year}`, `{zodiac}`, `{term}` (solar term), `{shichen}` (traditional hour)
+ * - `{lunar}`, `{lunar_day}` (without the month), `{lunar_year}`, `{zodiac}`, `{term}` (solar term), `{shichen}` (traditional hour)
  * - `{days:10-01}` days until a date, `{days:L01-01}` until a lunar one, `{days:L12-last}` New Year's Eve
  * - `{battery}`, `{temp}`, `{volt}`, `{current}`, `{power}`: numbers without a unit
  */
 object SegmentTokens {
     const val LUNAR = "lunar"
+    const val LUNAR_DAY = "lunar_day"
     const val LUNAR_YEAR = "lunar_year"
     const val ZODIAC = "zodiac"
     const val SOLAR_TERM = "term"
@@ -74,7 +75,7 @@ object SegmentTokens {
     private val TOKEN = Regex("\\{([^{}]*)\\}")
     private val DAYS = Regex("(L?)(\\d{2})-(\\d{2}|last)")
     private val BATTERY_TOKENS = setOf(BATTERY, TEMPERATURE, VOLTAGE, CURRENT, POWER)
-    private val NAMED = BATTERY_TOKENS + setOf(LUNAR, LUNAR_YEAR, ZODIAC, SOLAR_TERM, SHICHEN)
+    private val NAMED = BATTERY_TOKENS + setOf(LUNAR, LUNAR_DAY, LUNAR_YEAR, ZODIAC, SOLAR_TERM, SHICHEN)
 
     /** How often a text has to be refreshed. */
     enum class Pace { MINUTE, SENSOR, SECOND }
@@ -116,6 +117,7 @@ object SegmentTokens {
 
     private fun value(token: String, now: Date, locale: Locale, battery: BatteryValues?): String? = when (token) {
         LUNAR -> lunarDate(now)
+        LUNAR_DAY -> lunarDay(lunar(now))
         LUNAR_YEAR -> lunarYear(now)
         ZODIAC -> zodiac(now)
         SOLAR_TERM -> solarTerm(now)
@@ -164,15 +166,18 @@ object SegmentTokens {
     private fun lunarDate(now: Date): String {
         val calendar = lunar(now)
         val leap = if (calendar.get(ChineseCalendar.IS_LEAP_MONTH) == 1) "闰" else ""
+        return leap + LUNAR_MONTHS[calendar.get(android.icu.util.Calendar.MONTH)] + "月" + lunarDay(calendar)
+    }
+
+    private fun lunarDay(calendar: ChineseCalendar): String {
         val day = calendar.get(android.icu.util.Calendar.DAY_OF_MONTH)
-        val dayName = when {
+        return when {
             day <= 10 -> "初" + DIGITS[day - 1]
             day < 20 -> "十" + DIGITS[day - 11]
             day == 20 -> "二十"
             day < 30 -> "廿" + DIGITS[day - 21]
             else -> "三十"
         }
-        return leap + LUNAR_MONTHS[calendar.get(android.icu.util.Calendar.MONTH)] + "月" + dayName
     }
 
     private fun lunarYear(now: Date): String {

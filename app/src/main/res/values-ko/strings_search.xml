@@ -5,6 +5,7 @@
     <string name="search_kw_sb_dual_row">두 줄 이중 2단 상태 표시줄 레이아웃 드래그 날짜 알림</string>
     <string name="search_kw_hide_mi_share">미 셰어 공유 시트 주변 기기 숨기기</string>
     <string name="search_kw_gesture_bar_lift">제스처 바 홈 막대 움직임 애니메이션</string>
+    <string name="search_kw_gesture_bar_bounce">제스처 바 누르기 튕김 애니메이션</string>
     <string name="search_kw_notif_two_lines">알림 아이콘 두 줄 모두 표시</string>
     <string name="search_kw_notif_plain_icons">단색 흑백 알림 아이콘</string>
     <string name="search_kw_clock_segments">시계 부분 코드 크기 굵기 색상 배경 음력 절기 카운트다운 온도 전력 공유</string>

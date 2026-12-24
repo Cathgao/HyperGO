@@ -493,6 +493,7 @@
     <string name="token_date">日期</string>
     <string name="token_weekday">星期</string>
     <string name="token_lunar">农历</string>
+    <string name="token_lunar_day">农历日</string>
     <string name="token_lunar_year">干支年</string>
     <string name="token_zodiac">生肖</string>
     <string name="token_solar_term">节气</string>
@@ -936,6 +937,8 @@
     <string name="gesture_bar_lift">上滑时跟随手指轻移</string>
     <string name="gesture_bar_lift_summary">小白条轻轻上移，松手后弹回</string>
     <string name="gesture_bar_lift_distance">上移幅度</string>
+    <string name="gesture_bar_bounce">点击时弹动</string>
+    <string name="gesture_bar_bounce_summary">按下时微微压缩，松手后弹回，不振动</string>
     <string name="hide_floating_window_gesture_bar">隐藏小窗底部提示线</string>
     <string name="hide_floating_window_gesture_bar_summary">小窗可以显示更多内容</string>
     <string name="remove_floating_window_limit">不限制小窗数量</string>

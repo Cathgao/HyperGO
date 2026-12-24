@@ -5,6 +5,7 @@
     <string name="search_kw_sb_dual_row">zwei zeilen zweizeilig doppelt statusleiste layout ziehen datum benachrichtigungen</string>
     <string name="search_kw_hide_mi_share">mi share freigabe teilen geräte in der nähe ausblenden</string>
     <string name="search_kw_gesture_bar_lift">gestenleiste leiste bewegung animation federn</string>
+    <string name="search_kw_gesture_bar_bounce">gestenleiste antippen federn animation</string>
     <string name="search_kw_notif_two_lines">benachrichtigungssymbole zwei zeilen alle anzeigen</string>
     <string name="search_kw_notif_plain_icons">einfarbig schwarzweiß benachrichtigungssymbole</string>
     <string name="search_kw_clock_segments">uhr teile code größe stärke farbe hintergrund versatz countdown temperatur leistung teilen</string>

@@ -493,6 +493,7 @@
     <string name="token_date">Date</string>
     <string name="token_weekday">Weekday</string>
     <string name="token_lunar">Lunar date</string>
+    <string name="token_lunar_day">Lunar day only</string>
     <string name="token_lunar_year">Lunar year</string>
     <string name="token_zodiac">Zodiac</string>
     <string name="token_solar_term">Solar term</string>
@@ -936,6 +937,8 @@
     <string name="gesture_bar_lift">Bar follows a swipe up</string>
     <string name="gesture_bar_lift_summary">It moves up a little and springs back when you let go</string>
     <string name="gesture_bar_lift_distance">How far it moves</string>
+    <string name="gesture_bar_bounce">Bar springs when tapped</string>
+    <string name="gesture_bar_bounce_summary">It gives way under the finger and swings back, without vibration</string>
     <string name="hide_floating_window_gesture_bar">Hide the floating window gesture bar</string>
     <string name="hide_floating_window_gesture_bar_summary">Leaves more room for the window’s content</string>
     <string name="remove_floating_window_limit">Remove the floating window limit</string>

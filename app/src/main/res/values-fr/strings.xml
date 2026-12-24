@@ -493,6 +493,7 @@
     <string name="token_date">Date</string>
     <string name="token_weekday">Jour</string>
     <string name="token_lunar">Date lunaire</string>
+    <string name="token_lunar_day">Jour lunaire</string>
     <string name="token_lunar_year">Année lunaire</string>
     <string name="token_zodiac">Zodiaque</string>
     <string name="token_solar_term">Période solaire</string>
@@ -936,6 +937,8 @@
     <string name="gesture_bar_lift">La barre suit le balayage vers le haut</string>
     <string name="gesture_bar_lift_summary">Elle monte légèrement et revient quand vous relâchez</string>
     <string name="gesture_bar_lift_distance">Distance du mouvement</string>
+    <string name="gesture_bar_bounce">La barre rebondit au toucher</string>
+    <string name="gesture_bar_bounce_summary">Elle cède sous le doigt puis revient, sans vibration</string>
     <string name="hide_floating_window_gesture_bar">Masquer la barre de gestes des fenêtres flottantes</string>
     <string name="hide_floating_window_gesture_bar_summary">Laisse plus de place au contenu de la fenêtre</string>
     <string name="remove_floating_window_limit">Ne pas limiter le nombre de fenêtres flottantes</string>

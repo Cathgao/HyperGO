@@ -509,6 +509,7 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
         within(R.string.gesture_bar_lift, { gestureBarLift }) {
             entry(R.string.gesture_bar_lift_distance, { gestureBarLiftDp }, { copy(gestureBarLiftDp = it) }) { "$it dp" }
         }
+        switch(R.string.gesture_bar_bounce, { gestureBarBounce }, { copy(gestureBarBounce = it) })
     }
 
     system(HyperGoSubPage.GESTURE_BAR, RestartScope.LAUNCHER, { gestureNav }, { copy(gestureNav = it) }) {

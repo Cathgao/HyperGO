@@ -493,6 +493,7 @@
     <string name="token_date">التاريخ</string>
     <string name="token_weekday">اليوم</string>
     <string name="token_lunar">التاريخ القمري الصيني</string>
+    <string name="token_lunar_day">اليوم القمري فقط</string>
     <string name="token_lunar_year">السنة القمرية الصينية</string>
     <string name="token_zodiac">البرج الصيني</string>
     <string name="token_solar_term">الفترة الشمسية</string>
@@ -936,6 +937,8 @@
     <string name="gesture_bar_lift">الشريط يتبع السحب لأعلى</string>
     <string name="gesture_bar_lift_summary">يرتفع قليلًا ثم يعود عند رفع الإصبع</string>
     <string name="gesture_bar_lift_distance">مقدار الحركة</string>
+    <string name="gesture_bar_bounce">الشريط يرتد عند النقر</string>
+    <string name="gesture_bar_bounce_summary">ينضغط تحت الإصبع ثم يرتد، دون اهتزاز</string>
     <string name="hide_floating_window_gesture_bar">إخفاء شريط إيماءات النافذة العائمة</string>
     <string name="hide_floating_window_gesture_bar_summary">يترك مساحة أكبر لمحتوى النافذة</string>
     <string name="remove_floating_window_limit">إزالة حد عدد النوافذ العائمة</string>

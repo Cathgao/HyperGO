@@ -493,6 +493,7 @@
     <string name="token_date">日付</string>
     <string name="token_weekday">曜日</string>
     <string name="token_lunar">旧暦</string>
+    <string name="token_lunar_day">旧暦の日</string>
     <string name="token_lunar_year">干支の年</string>
     <string name="token_zodiac">十二支</string>
     <string name="token_solar_term">節気</string>
@@ -936,6 +937,8 @@
     <string name="gesture_bar_lift">上スワイプでバーが指についてくる</string>
     <string name="gesture_bar_lift_summary">少し上に動き、指を離すと元に戻ります</string>
     <string name="gesture_bar_lift_distance">動く距離</string>
+    <string name="gesture_bar_bounce">タップすると弾む</string>
+    <string name="gesture_bar_bounce_summary">指の下で少し縮み、離すと弾んで戻ります。振動はしません</string>
     <string name="hide_floating_window_gesture_bar">フローティングウィンドウのバーを非表示</string>
     <string name="hide_floating_window_gesture_bar_summary">ウィンドウの内容をより広く表示できます</string>
     <string name="remove_floating_window_limit">フローティングウィンドウの数を制限しない</string>

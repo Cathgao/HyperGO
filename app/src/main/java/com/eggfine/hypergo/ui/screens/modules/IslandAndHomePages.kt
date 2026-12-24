@@ -189,6 +189,13 @@ fun GestureBarPage(
                             onValueChangeFinished = { v -> onUpdate.gestureNav { it.copy(gestureBarLiftDp = v.roundToInt()) } }
                         )
                     }
+                    HyperGoDivider()
+                    HyperGoSwitchItem(
+                        title = stringResource(R.string.gesture_bar_bounce),
+                        summary = stringResource(R.string.gesture_bar_bounce_summary),
+                        checked = config.gestureNav.gestureBarBounce,
+                        onCheckedChange = { v -> onUpdate.gestureNav { it.copy(gestureBarBounce = v) } }
+                    )
                 }
                 HyperGoDivider()
                 HyperGoSwitchItem(
