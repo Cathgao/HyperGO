@@ -1515,6 +1515,8 @@
     <string name="import_newer">%1$s stammen aus einem neueren HyperGO und entfallen</string>
     <string name="import_change">%1$s → %2$s</string>
     <string name="import_button">%1$s importieren</string>
+    <string name="import_excluded_icons">Nicht nach links verschobene Symbole</string>
+    <string name="import_light_room">Noch Platz für %1$d Lichteffekte. Aktuell ausgewählt sind %2$d. Entferne vor dem Import überzählige Auswahlen.</string>
     <string name="import_others">Aussehen und weitere App-Einstellungen</string>
     <string name="import_done">%1$s importiert</string>
     <string name="log_search">Protokoll durchsuchen</string>

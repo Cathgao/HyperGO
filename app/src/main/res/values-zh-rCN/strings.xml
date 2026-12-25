@@ -1515,6 +1515,8 @@
     <string name="import_newer">有 %1$s 项来自更新版本的 HyperGO，会跳过</string>
     <string name="import_change">%1$s → %2$s</string>
     <string name="import_button">导入 %1$s 项</string>
+    <string name="import_excluded_icons">不移到左侧的图标</string>
+    <string name="import_light_room">还可添加 %1$d 个光效，已选 %2$d 个。请取消勾选超出数量的光效后再导入。</string>
     <string name="import_others">HyperGO 的外观和其他应用设置</string>
     <string name="import_done">已导入 %1$s 项</string>
     <string name="log_search">搜索日志</string>

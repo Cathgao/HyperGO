@@ -1515,6 +1515,8 @@
     <string name="import_newer">%1$s settings come from a newer HyperGO and are left out</string>
     <string name="import_change">%1$s → %2$s</string>
     <string name="import_button">Import %1$s</string>
+    <string name="import_excluded_icons">Icons excluded from the left side</string>
+    <string name="import_light_room">Room for %1$d more lights. You selected %2$d. Deselect any extras before importing.</string>
     <string name="import_others">Appearance and other settings of the app</string>
     <string name="import_done">Imported %1$s settings</string>
     <string name="log_search">Search the log</string>

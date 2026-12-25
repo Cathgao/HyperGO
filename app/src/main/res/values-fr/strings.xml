@@ -1515,6 +1515,8 @@
     <string name="import_newer">%1$s viennent d’un HyperGO plus récent et sont ignorés</string>
     <string name="import_change">%1$s → %2$s</string>
     <string name="import_button">Importer %1$s</string>
+    <string name="import_excluded_icons">Icônes exclues du côté gauche</string>
+    <string name="import_light_room">Vous pouvez encore ajouter %1$d effets lumineux. Vous en avez sélectionné %2$d. Désélectionnez les effets en trop avant l’importation.</string>
     <string name="import_others">Apparence et autres réglages de l’app</string>
     <string name="import_done">%1$s importés</string>
     <string name="log_search">Rechercher dans le journal</string>

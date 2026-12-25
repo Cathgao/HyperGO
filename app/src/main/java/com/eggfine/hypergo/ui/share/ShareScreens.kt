@@ -114,7 +114,12 @@ fun ShareSettingsPage(
                     config = draft.config,
                     selected = draft.selected,
                     isOpenAtFirst = draft.page != null || pages.size <= 3,
-                    onSelect = { onChange(draft.copy(selected = it)) }
+                    onSelect = { selected, whole ->
+                        onChange(draft.copy(
+                            selected = selected,
+                            wholePages = if (whole) draft.wholePages + page else draft.wholePages - page
+                        ))
+                    }
                 ) { entry -> SettingRow(entry, entry.valueText(LocalResources.current, draft.config), draft.config) }
             }
             if (draft.lights.isNotEmpty()) item(key = "lights") {
@@ -153,6 +158,7 @@ fun ShareSettingsPage(
 @Composable
 fun ImportSettingsPage(
     draft: ImportDraft,
+    storedLightCount: Int,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
     onChange: (ImportDraft) -> Unit,
@@ -161,7 +167,7 @@ fun ImportSettingsPage(
     var asksAboutRisks by remember { mutableStateOf(false) }
     val pages = remember(draft.changes) { draft.changes.groupBy { it.page }.toList() }
     val risks = draft.risks
-    val isEmpty = draft.changes.isEmpty() && draft.lights.isEmpty() && draft.backup == null
+    val room = draft.lightRoom(storedLightCount)
 
     PageWithButtons(
         contentPadding = contentPadding,
@@ -170,7 +176,7 @@ fun ImportSettingsPage(
                 text = stringResource(R.string.import_button, draft.count),
                 onClick = { if (risks.isEmpty()) onImport() else asksAboutRisks = true },
                 isPrimary = true,
-                enabled = draft.count > 0 || draft.withOthers,
+                enabled = draft.count > 0 && draft.selectedLights.size <= room,
                 modifier = Modifier.weight(1f)
             )
         }
@@ -185,7 +191,9 @@ fun ImportSettingsPage(
                         }
                         PageText(title, colors.primaryText, 18.sp)
                         val lines = listOfNotNull(
-                            if (isEmpty || draft.changes.isEmpty() && draft.lights.isEmpty()) stringResource(R.string.import_same) else stringResource(R.string.import_would_change, draft.changes.size + draft.lights.size),
+                            if (draft.availableCount == 0) stringResource(R.string.import_same)
+                            else stringResource(R.string.import_would_change, draft.availableCount),
+                            if (draft.selectedLights.size > room) stringResource(R.string.import_light_room, room, draft.selectedLights.size) else null,
                             draft.unknownCount.takeIf { it > 0 }?.let { stringResource(R.string.import_newer, it) },
                             stringResource(R.string.share_without_files).takeIf { Sharing.needsFiles(draft.imported) && !Sharing.needsFiles(draft.current) }
                         )
@@ -202,7 +210,7 @@ fun ImportSettingsPage(
                     config = draft.imported,
                     selected = draft.selected,
                     isOpenAtFirst = pages.size <= 6,
-                    onSelect = { onChange(draft.copy(selected = it)) }
+                    onSelect = { selected, _ -> onChange(draft.copy(selected = selected)) }
                 ) { entry ->
                     val change = stringResource(
                         R.string.import_change, entry.valueText(resources, draft.current), entry.valueText(resources, draft.imported)
@@ -307,7 +315,7 @@ private fun SettingGroup(
     config: ConfigSnapshot,
     selected: Set<SettingEntry>,
     isOpenAtFirst: Boolean,
-    onSelect: (Set<SettingEntry>) -> Unit,
+    onSelect: (Set<SettingEntry>, Boolean) -> Unit,
     row: @Composable (SettingEntry) -> Unit
 ) {
     var isOpen by remember { mutableStateOf(isOpenAtFirst) }
@@ -332,7 +340,7 @@ private fun SettingGroup(
                 Modifier.triStateToggleable(state, role = Role.Checkbox) {
                     val plain = entries.filter { Sharing.isPlain(it, config) }
                     if (plain.isEmpty()) isOpen = true
-                    onSelect(if (count > 0) selected - entries.toSet() else selected + plain)
+                    onSelect(if (count > 0) selected - entries.toSet() else selected + plain, count == 0 && plain.isNotEmpty())
                 }
             )
             Column(Modifier.weight(1f)) {
@@ -343,7 +351,10 @@ private fun SettingGroup(
         }
         if (isOpen) for (entry in entries) {
             HyperGoDivider()
-            CheckRow(isChecked = entry in selected, onChange = { onSelect(if (it) selected + entry else selected - entry) }) { row(entry) }
+            CheckRow(
+                isChecked = entry in selected,
+                onChange = { onSelect(if (it) selected + entry else selected - entry, false) }
+            ) { row(entry) }
         }
     }
     Spacer(Modifier.height(6.dp))

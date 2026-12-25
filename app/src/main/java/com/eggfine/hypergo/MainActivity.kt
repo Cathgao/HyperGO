@@ -1398,6 +1398,7 @@ private fun SubPageBody(
         HyperGoSubPage.IMPORT_SETTINGS -> state.importDraft?.let { draft ->
             ImportSettingsPage(
                 draft = draft,
+                storedLightCount = state.lights.size,
                 contentPadding = innerPadding,
                 modifier = contentModifier,
                 onChange = viewModel::updateImport,

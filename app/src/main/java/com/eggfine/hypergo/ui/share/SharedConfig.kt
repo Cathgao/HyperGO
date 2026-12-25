@@ -34,7 +34,9 @@ data class SharedConfig(
     val values: Map<String, Any> = emptyMap(),
     val lights: List<CustomLight> = emptyList(),
     /** Settings this version does not know. */
-    val unknownCount: Int = 0
+    val unknownCount: Int = 0,
+    /** Format 1 attached extra page values even when the sender selected an unrelated row. */
+    val implicitExtras: Boolean = false
 ) {
     val isEmpty: Boolean get() = values.isEmpty() && pages.isEmpty() && lights.isEmpty() && unknownCount == 0
 }
@@ -57,7 +59,7 @@ internal fun configOf(values: Map<String, Any>): ConfigSnapshot = MapPreferences
  */
 object SharedConfigCodec {
     private const val PREFIX = "HyperGO:"
-    private const val FORMAT = 1
+    private const val FORMAT = 2
     private const val MAX_CODE_CHARS = 400_000
     private const val MAX_JSON_BYTES = 512 * 1024
     private const val MAX_TEXT_CHARS = 20_000
@@ -66,7 +68,7 @@ object SharedConfigCodec {
 
     fun encode(shared: SharedConfig): String {
         val json = JSONObject()
-            .put("format", FORMAT)
+            .put("format", if (shared.implicitExtras) 1 else FORMAT)
             .put("version", BuildConfig.VERSION_CODE)
         if (shared.name.isNotBlank()) json.put("name", shared.name.trim())
         if (shared.pages.isNotEmpty()) json.put("pages", JSONArray(shared.pages.toList()))
@@ -108,7 +110,8 @@ object SharedConfigCodec {
             values = values,
             lights = (0 until (lights?.length() ?: 0)).take(CustomLight.MAX_COUNT)
                 .mapNotNull { lights!!.optJSONObject(it)?.let(CustomLightCodec::fromShared) },
-            unknownCount = unknown
+            unknownCount = unknown,
+            implicitExtras = json.optInt("format", 1) < 2
         ).takeUnless { it.isEmpty }
     } catch (_: IllegalArgumentException) {
         null

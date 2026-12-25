@@ -17,6 +17,7 @@ import com.eggfine.hypergo.hook.core.SystemModuleCatalog
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
 import com.eggfine.hypergo.hook.core.WifiIconStyle
 import com.eggfine.hypergo.ui.HyperGoSubPage
+import com.eggfine.hypergo.ui.screens.modules.labelRes
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -56,34 +57,54 @@ object SettingCatalog {
     fun activeCounts(config: ConfigSnapshot): Map<HyperGoSubPage, Int> =
         byPage.mapValues { (page, items) -> items.count { it.isActiveOn(page, config) } }
 
-    fun resetPage(page: HyperGoSubPage, config: ConfigSnapshot): ConfigSnapshot =
-        copyUnlisted(page, into = onPage(page).fold(config) { acc, entry -> entry.restoredToDefault(acc) }, from = SettingEntry.DEFAULTS)
-
-    val PAGES_WITH_UNLISTED = setOf(HyperGoSubPage.STACKED_SIGNAL, HyperGoSubPage.ICON_ARRANGEMENT, HyperGoSubPage.MY_DEVICE)
-
-    /** Copies the values of [page] that have no row of their own. */
-    fun copyUnlisted(page: HyperGoSubPage, into: ConfigSnapshot, from: ConfigSnapshot): ConfigSnapshot = when (page) {
-        HyperGoSubPage.STACKED_SIGNAL -> into.copy(
-            statusBar = into.statusBar.copy(stackedSignalCondensedFont = from.statusBar.stackedSignalCondensedFont)
-        )
-        HyperGoSubPage.ICON_ARRANGEMENT -> into.copy(
-            statusBar = into.statusBar.copy(leftContainerBlockSlots = from.statusBar.leftContainerBlockSlots)
-        )
-        HyperGoSubPage.MY_DEVICE -> from.system.myDevice.let { look ->
-            into.copy(
-                system = into.system.copy(
-                    myDevice = into.system.myDevice.copy(
-                        titleColorStart = look.titleColorStart,
-                        titleColorEnd = look.titleColorEnd,
-                        scene = look.scene,
-                        sceneShape = look.sceneShape,
-                        backgroundColors = look.backgroundColors
-                    )
-                )
-            )
+    // These values are edited inside other controls. Give them their own selections for
+    // sharing/restoring, without inflating the active counts on the feature pages.
+    internal val extraEntries = buildList<SettingEntry> {
+        statusBar(HyperGoSubPage.STACKED_SIGNAL) {
+            entry(R.string.type_font, { stackedSignalCondensedFont }, { copy(stackedSignalCondensedFont = it) }) {
+                if (it == 1) "SF Pro" else "MiSans"
+            }
         }
-        else -> into
+        statusBar(HyperGoSubPage.ICON_ARRANGEMENT) {
+            entry(R.string.import_excluded_icons, { leftContainerBlockSlots }, { copy(leftContainerBlockSlots = it) }) { slots ->
+                slots.sorted().joinToString(getString(R.string.list_separator)).ifEmpty { getString(R.string.default_value) }
+            }
+        }
+        system(HyperGoSubPage.MY_DEVICE, null, { myDevice }, { copy(myDevice = it) }) {
+            entry(R.string.my_device_color_start, { titleColorStart }, { copy(titleColorStart = it) }) { rgb(it) }
+            entry(R.string.my_device_color_end, { titleColorEnd }, { copy(titleColorEnd = it) }) { rgb(it) }
+            entry(R.string.device_scene_kind, { scene }, { copy(scene = it) }) { getString(it.labelRes) }
+            entry(R.string.light_tab_shape, { sceneShape }, { copy(sceneShape = it) }, group = R.string.device_scene) {
+                listOf(it.bend, it.slope, it.height, it.gap, it.folds, it.foldDepth).joinToString(" / ")
+            }
+            entry(R.string.segment_background_color, { backgroundColors }, { copy(backgroundColors = it) }) { colors ->
+                colors.joinToString(" ", transform = ::rgb)
+            }
+        }
     }
+
+    internal val shareEntries = entries + extraEntries
+
+    // Saved templates belong to the owner. Never share them or reset them with the page.
+    internal val savedLooksEntry = buildList<SettingEntry> {
+        system(HyperGoSubPage.MY_DEVICE, null, { myDevice }, { copy(myDevice = it) }) {
+            entry(R.string.device_my_looks, { savedLooks }, { copy(savedLooks = it) }) { looks ->
+                looks.joinToString(getString(R.string.list_separator)) { it.name }.ifEmpty {
+                    getString(R.string.device_card_none_chosen)
+                }
+            }
+        }
+    }.single()
+    internal val backupEntries = buildList<SettingEntry> {
+        addAll(shareEntries)
+        add(savedLooksEntry)
+        system(HyperGoSubPage.ADVANCED_TOOLS, null, { engineering }, { copy(engineering = it) }) {
+            switch(R.string.hide_launcher_icon, { hideLauncherIcon }, { copy(hideLauncherIcon = it) })
+        }
+    }
+
+    fun resetPage(page: HyperGoSubPage, config: ConfigSnapshot): ConfigSnapshot =
+        shareEntries.filter { it.isOnPage(page) }.fold(config) { acc, entry -> entry.restoredToDefault(acc) }
 
     /**
      * Settings in [current] that the running apps have not picked up yet.
@@ -166,6 +187,8 @@ private fun MutableList<SettingEntry>.connectAudio(
 ) = system(page, scope, { connectAudio }, { copy(connectAudio = it) }, block = block)
 
 // Value labels, matching what the sliders on the pages show.
+
+private fun rgb(color: Int) = "#%06X".format(Locale.ROOT, color and 0xFFFFFF)
 
 private fun half(value: Float): Float = (value * 2f).roundToInt() / 2f
 

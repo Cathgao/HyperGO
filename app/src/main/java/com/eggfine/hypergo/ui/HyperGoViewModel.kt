@@ -68,6 +68,7 @@ import com.eggfine.hypergo.ui.share.SharePicture
 import com.eggfine.hypergo.ui.share.SharedConfigCodec
 import com.eggfine.hypergo.ui.share.SharedFiles
 import com.eggfine.hypergo.ui.share.Sharing
+import com.eggfine.hypergo.ui.share.undoLights
 import com.eggfine.hypergo.utils.WifiStaticIpState
 import com.eggfine.hypergo.utils.WirelessAdbManager
 import kotlinx.coroutines.cancelAndJoin
@@ -854,42 +855,51 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     }
 
     /** The state around the last reset, preset or import. */
-    private class UndoPoint(val before: HyperGoUiState, val after: ConfigSnapshot)
+    private class UndoPoint(val before: HyperGoUiState, val after: HyperGoUiState)
 
     /** Runs [change] and offers to undo it. */
     private fun undoable(message: String, change: () -> Unit) {
         val before = localState.value
         change()
-        undoPoint = UndoPoint(before, localState.value.config)
+        undoPoint = UndoPoint(before, localState.value)
         showMessage(message, canUndo = true)
     }
 
     /** Takes back the last reset, preset or import, but keeps what the user changed since. */
     fun undoLastChange() {
         val point = undoPoint ?: return
-        undoPoint = null
         val before = point.before
+        val after = point.after
         val current = localState.value
-        if (before.lights != current.lights) {
-            prefs.lights = before.lights
-            localState.value = localState.value.copy(lights = before.lights)
+        val lights = undoLights(before.lights, after.lights, current.lights)
+        if (lights == null) {
+            showMessage(HyperGoApp.str(R.string.light_limit, CustomLight.MAX_COUNT))
+            return
         }
-        if (before.appearance != current.appearance) setAppearance(before.appearance)
-        if (before.themeMode != current.themeMode) setThemeMode(before.themeMode)
-        if (before.predictiveBackEnabled != current.predictiveBackEnabled) {
-            setPredictiveBackEnabled(before.predictiveBackEnabled)
+        undoPoint = null
+        if (lights != current.lights) storeLights(lights)
+
+        // Restore a field only if the operation changed it and nobody changed it again.
+        fun <T> revert(get: HyperGoUiState.() -> T, set: (T) -> Unit) {
+            val was = before.get()
+            val applied = after.get()
+            if (was != applied && current.get() == applied) set(was)
         }
-        if (before.updateCheckEnabled != current.updateCheckEnabled) setUpdateCheckEnabled(before.updateCheckEnabled)
-        if (before.moduleEnabled != current.moduleEnabled) setModuleEnabled(before.moduleEnabled)
-        if (before.debugLogEnabled != current.debugLogEnabled) setDebugLogEnabled(before.debugLogEnabled)
+        revert({ appearance }, ::setAppearance)
+        revert({ themeMode }, ::setThemeMode)
+        revert({ predictiveBackEnabled }, ::setPredictiveBackEnabled)
+        revert({ updateCheckEnabled }, ::setUpdateCheckEnabled)
+        revert({ moduleEnabled }, ::setModuleEnabled)
+        revert({ debugLogEnabled }, ::setDebugLogEnabled)
+        revert({ festiveEnabled }, ::setFestiveEnabled)
+        val oldConfig = before.config
+        val appliedConfig = after.config
+        val currentConfig = current.config
         restore(
-            if (current.config == point.after) {
-                before.config
-            } else {
-                SettingCatalog.entries
-                    .filter { it.differs(before.config, point.after) && !it.differs(current.config, point.after) }
-                    .fold(current.config) { config, entry -> entry.copyInto(config, before.config) }
-            }
+            if (currentConfig == appliedConfig) oldConfig
+            else SettingCatalog.backupEntries
+                .filter { it.differs(oldConfig, appliedConfig) && !it.differs(currentConfig, appliedConfig) }
+                .fold(currentConfig) { config, entry -> entry.copyInto(config, oldConfig) }
         )
         syncLauncherIcon()
         showMessage(HyperGoApp.str(R.string.change_undone))
@@ -1154,7 +1164,11 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                 runCatching { if (isPicture) QrCode.read(app, uri) else BackupAndRestoreHelper.readText(app, uri) }.getOrNull()
             }
             val backup = text?.takeIf { it.trimStart().startsWith("{") }?.let(BackupAndRestoreHelper::parse)
-            if (backup != null) openImport(Sharing.preview(backup, localState.value.config)) else readShared(text)
+            if (backup != null) {
+                openImport(Sharing.preview(backup, localState.value.config, prefs.readAllLocalPrefsSnapshot()))
+            } else {
+                readShared(text)
+            }
         }
     }
 
@@ -1170,16 +1184,29 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     /** Takes over what is selected. The risks in it were confirmed on the page. */
     fun applyImport() {
         val draft = localState.value.importDraft ?: return
+        val current = localState.value
+        val room = draft.lightRoom(current.lights.size)
+        val lights = draft.lights.filter { it.id in draft.selectedLights }
+        if (lights.size > room) {
+            showMessage(HyperGoApp.str(R.string.import_light_room, room, lights.size))
+            return
+        }
+        val base = current.config
+        val result = draft.applyTo(base)
+        val others = draft.selectedOthers
+        val count = draft.selected.count { it.differs(base, result) } +
+            lights.size + if (others != null) 1 else 0
+        if (count == 0) {
+            showMessage(HyperGoApp.str(R.string.import_same))
+            return
+        }
         for (risk in draft.risks) prefs.acceptRisk(risk.name)
         finishSaving()
-        undoable(HyperGoApp.str(R.string.import_done, draft.count)) {
-            val before = localState.value.system.framework
-            if (draft.backup != null && draft.withOthers) restoreOthers(draft.backup)
-            val result = draft.result
+        undoable(HyperGoApp.str(R.string.import_done, count)) {
+            val before = current.system.framework
+            if (others != null) restoreOthers(others)
             store(result.statusBar, result.system)
-            val room = CustomLight.MAX_COUNT - localState.value.lights.size
-            val lights = draft.lights.filter { it.id in draft.selectedLights }.take(room.coerceAtLeast(0))
-            if (lights.isNotEmpty()) storeLights(localState.value.lights + lights)
+            if (lights.isNotEmpty()) storeLights(current.lights + lights)
             syncLauncherIcon()
             syncFixedPort(before)
         }
@@ -1193,6 +1220,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
             appearance = prefs.readAppearance(),
             lights = prefs.lights,
             themeMode = prefs.themeMode,
+            festiveEnabled = prefs.festiveEnabled,
             predictiveBackEnabled = prefs.predictiveBackEnabled,
             updateCheckEnabled = prefs.updateCheckEnabled,
             update = knownUpdate(),
