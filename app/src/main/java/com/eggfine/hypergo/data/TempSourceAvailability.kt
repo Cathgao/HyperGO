@@ -1,5 +1,6 @@
 package com.eggfine.hypergo.data
 
+import android.os.SystemClock
 import com.eggfine.hypergo.hook.core.BatteryTempSource
 import com.eggfine.hypergo.hook.core.HardwareTempReader
 import com.eggfine.hypergo.hook.core.SystemBridge
@@ -48,7 +49,7 @@ object TempSourceAvailability {
      * or when the retry cooldown has elapsed.
      */
     fun refreshIfNeededAsync() {
-        val now = System.currentTimeMillis()
+        val now = SystemClock.elapsedRealtime()
         val cooldownElapsed = now - lastProbeTimeMs >= HardwareTempReader.DEFAULT_RETRY_COOLDOWN_MS
         if (!lastProbeHadBridge || cooldownElapsed) {
             enqueueProbe()
@@ -64,7 +65,7 @@ object TempSourceAvailability {
                 val localMask = runCatching { previewReader.probeAvailableMask() }.getOrDefault(batteryBit)
                 val combined = (bridgeMask ?: 0) or localMask or batteryBit
                 lastProbeHadBridge = bridgeMask != null
-                lastProbeTimeMs = System.currentTimeMillis()
+                lastProbeTimeMs = SystemClock.elapsedRealtime()
                 _availableSources.value = BatteryTempSource.entries
                     .filter { (combined and (1 shl it.code)) != 0 }
                     .ifEmpty { listOf(BatteryTempSource.BATTERY) }

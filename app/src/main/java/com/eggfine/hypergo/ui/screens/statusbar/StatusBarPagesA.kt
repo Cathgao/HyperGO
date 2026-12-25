@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -17,6 +16,7 @@ import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.TempSourceAvailability
 import com.eggfine.hypergo.hook.core.BatteryTempSource
 import com.eggfine.hypergo.hook.core.BatteryVisualStyle
+import com.eggfine.hypergo.hook.core.HardwareTempReader
 import com.eggfine.hypergo.hook.core.MobileTypeFontStyle
 import com.eggfine.hypergo.hook.core.PrefKeys
 import com.eggfine.hypergo.hook.core.SignalIconStyle
@@ -36,9 +36,11 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoStatusBarLivePreview
 import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoTextInputItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoVisualStyleSelector
+import com.eggfine.hypergo.ui.designsystem.WhileVisible
 import com.eggfine.hypergo.ui.designsystem.rememberBatteryStyleOptions
 import com.eggfine.hypergo.ui.designsystem.rememberSignalStyleOptions
 import com.eggfine.hypergo.ui.designsystem.rememberWifiStyleOptions
+import kotlinx.coroutines.delay
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -1088,8 +1090,11 @@ fun BatteryInfoPage(
                         onCheckedChange = { v -> onUpdate { it.copy(batteryDetailShowTemp = v) } }
                     )
                     if (config.batteryDetailShowTemp) {
-                        LaunchedEffect(Unit) {
-                            TempSourceAvailability.refreshIfNeededAsync()
+                        WhileVisible(Unit) {
+                            while (true) {
+                                TempSourceAvailability.refreshIfNeededAsync()
+                                delay(HardwareTempReader.DEFAULT_RETRY_COOLDOWN_MS)
+                            }
                         }
                         val availableTempSources by TempSourceAvailability.availableSources.collectAsState()
                         val savedSource = BatteryTempSource.fromCode(config.batteryDetailTempSource)

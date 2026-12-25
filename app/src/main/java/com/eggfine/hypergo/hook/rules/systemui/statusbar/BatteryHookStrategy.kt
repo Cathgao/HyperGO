@@ -1009,6 +1009,7 @@ class BatteryHookStrategy : HookStrategy {
     private fun hideDetailViewIfPresent(batteryView: ViewGroup) {
         val parent = batteryView.parent as? ViewGroup ?: return
         val existing = parent.findViewWithTag<TextView>(DETAIL_VIEW_TAG) ?: return
+        (existing.getTag(DETAIL_RUNNER_TAG) as? Runnable)?.let { mainHandler.removeCallbacks(it) }
         detachTempSubscription(existing)
         existing.setTag(DETAIL_HW_TEMP_TAG, null)
         existing.setTag(DETAIL_HW_TEMP_SRC_TAG, null)
@@ -1060,7 +1061,7 @@ class BatteryHookStrategy : HookStrategy {
                         return
                     }
                     val curCfg = config.statusBar
-                    if (!curCfg.batteryDetailEnabled) {
+                    if (!config.moduleEnabled || !curCfg.batteryDetailEnabled) {
                         detachTempSubscription(detailTv)
                         detailTv.visibility = View.GONE
                         return
@@ -1088,7 +1089,7 @@ class BatteryHookStrategy : HookStrategy {
                             sub = tempCoordinator.subscribe(srcCode) { hwTemp ->
                                 if (!detailTv.isAttachedToWindow) return@subscribe
                                 val latestCfg = config.statusBar
-                                if (!latestCfg.batteryDetailEnabled ||
+                                if (!config.moduleEnabled || !latestCfg.batteryDetailEnabled ||
                                     !latestCfg.batteryDetailShowTemp ||
                                     latestCfg.batteryDetailTempSource != srcCode
                                 ) {

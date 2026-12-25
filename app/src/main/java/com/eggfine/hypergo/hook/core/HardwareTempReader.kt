@@ -8,6 +8,7 @@ import java.nio.ByteBuffer
 import java.nio.channels.FileChannel
 import java.util.concurrent.Executor
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.abs
 
@@ -33,7 +34,7 @@ object TempIoExecutor : Executor {
  *
  * Design guarantees:
  * - Zero shell / `su` subprocesses.
- * - One-time discovery of thermal zone paths, locked [UnitScale] per sensor, and
+ * - Periodic discovery of thermal zone paths, stable [UnitScale] per sensor, and
  *   `VIRTUAL-SENSOR-FORMULA` definition.
  * - Deduplicated sysfs reads with reused 32-byte `ByteBuffer` and allocation-free ASCII parsing.
  * - Non-blocking [release]: marks cleanup pending and queues channel closing onto [ioExecutor]
@@ -45,7 +46,7 @@ class HardwareTempReader(
     private val thermalRootDir: File = File("/sys/class/thermal"),
     private val formulaConfCandidates: Array<String> = DEFAULT_FORMULA_CONF_CANDIDATES,
     private val boardSensorPath: String = DEFAULT_BOARD_SENSOR_PATH,
-    private val clockMs: () -> Long = System::currentTimeMillis,
+    private val clockMs: () -> Long = { TimeUnit.NANOSECONDS.toMillis(System.nanoTime()) },
     private val retryCooldownMs: Long = DEFAULT_RETRY_COOLDOWN_MS,
     private val maxConsecutiveFailures: Int = DEFAULT_MAX_CONSECUTIVE_FAILURES,
     private val ioExecutor: Executor = TempIoExecutor,
@@ -57,19 +58,21 @@ class HardwareTempReader(
     private val readByteBuf = ByteBuffer.wrap(readBuf)
     private val releasePending = AtomicBoolean(false)
 
-    @Volatile
+    // Protected by ioLock. Unit evidence outlives a read plan and short outages.
     private var zoneMap: Map<String, String>? = null
+    private var rescanZonesAtMs = Long.MIN_VALUE
+    private val zoneTypes = HashMap<String, String>()
+    private val units = HashMap<String, UnitScale>()
 
     private val plans = HashMap<Int, CachedPlan>(4)
     private var activeSourceCode: Int = -1
     private var activeChannels: Array<FileChannel?> = emptyArray()
 
     // Cached IThermalService reflection handles
-    private var thermalServiceChecked = false
+    private var thermalRetryAtMs = Long.MIN_VALUE
     private var thermalServiceObj: Any? = null
     private var getTempsWithTypeMethod: Method? = null
     private var tempGetValueMethod: Method? = null
-    private var thermalServiceDenied = false
 
     /**
      * Probes every known temperature source and returns a bitmask of `1 shl BatteryTempSource.code`.
@@ -82,26 +85,15 @@ class HardwareTempReader(
         for (src in BatteryTempSource.entries) {
             if (src == BatteryTempSource.BATTERY) continue
             val cached = plans[src.code]
-            val now = clockMs()
-            if (cached != null && cached.plan !is SourcePlan.None) {
-                // Re-verify live reading so disappeared sensors drop off the list.
-                val live = readWithPlanLocked(src.code, cached.plan)
-                if (live != null) {
-                    cached.consecutiveFailures = 0
-                    mask = mask or (1 shl src.code)
-                    continue
-                }
-                plans[src.code] = CachedPlan(SourcePlan.None, retryAtMs = now + retryCooldownMs)
-                if (activeSourceCode == src.code) closeChannelsLocked()
+            val plan = getOrResolvePlanLocked(src.code)
+            if (plan is SourcePlan.None) continue
+            // Newly resolved plans were already checked against a real sample.
+            if (cached === plans[src.code] && readWithPlanLocked(src.code, plan) == null) {
+                invalidatePlanLocked(src.code)
                 continue
             }
-            if (cached != null && cached.plan is SourcePlan.None && now < cached.retryAtMs) {
-                continue
-            }
-            val resolved = resolveAndCachePlanLocked(src.code, now)
-            if (resolved !is SourcePlan.None) {
-                mask = mask or (1 shl src.code)
-            }
+            plans[src.code]?.consecutiveFailures = 0
+            mask = mask or (1 shl src.code)
         }
         closeChannelsLocked()
         mask
@@ -139,10 +131,7 @@ class HardwareTempReader(
         } else if (cached != null) {
             cached.consecutiveFailures++
             if (cached.consecutiveFailures >= maxConsecutiveFailures) {
-                val now = clockMs()
-                zoneMap = null
-                plans[sourceCode] = CachedPlan(SourcePlan.None, retryAtMs = now + retryCooldownMs)
-                if (activeSourceCode == sourceCode) closeChannelsLocked()
+                invalidatePlanLocked(sourceCode)
             }
         }
 
@@ -173,6 +162,7 @@ class HardwareTempReader(
         ioExecutor.execute {
             synchronized(ioLock) {
                 zoneMap = null
+                thermalRetryAtMs = Long.MIN_VALUE
                 plans.clear()
                 closeChannelsLocked()
             }
@@ -200,31 +190,27 @@ class HardwareTempReader(
         }
     }
 
+    private fun invalidatePlanLocked(sourceCode: Int) {
+        plans[sourceCode] = CachedPlan(SourcePlan.None, clockMs() + retryCooldownMs)
+        if (activeSourceCode == sourceCode) closeChannelsLocked()
+    }
+
     private fun getOrResolvePlanLocked(sourceCode: Int): SourcePlan {
         val now = clockMs()
         val cached = plans[sourceCode]
-        if (cached != null) {
-            if (cached.plan !is SourcePlan.None || now < cached.retryAtMs) {
-                return cached.plan
-            }
-            // Retry deadline passed for a previously failed source: refresh zone map and re-probe.
-            zoneMap = null
-        }
-        return resolveAndCachePlanLocked(sourceCode, now)
-    }
+        if (cached != null && now < cached.refreshAtMs) return cached.plan
 
-    private fun resolveAndCachePlanLocked(sourceCode: Int, nowMs: Long): SourcePlan {
+        // A valid maximum may still be missing a previously offline core. Refresh the candidate
+        // set on the same schedule for the picker and polling. Slot indices may now refer to
+        // different files even when the number of sensors has not changed.
+        if (activeSourceCode == sourceCode) closeChannelsLocked()
         val resolved = when (BatteryTempSource.fromCode(sourceCode)) {
             BatteryTempSource.BATTERY -> SourcePlan.None
             BatteryTempSource.VIRTUAL_SKIN -> resolveVirtualSkinPlanLocked()
             BatteryTempSource.CPU_MAX -> resolveCpuPlanLocked()
             BatteryTempSource.GPU -> resolveGpuPlanLocked()
         }
-        plans[sourceCode] = if (resolved is SourcePlan.None) {
-            CachedPlan(SourcePlan.None, retryAtMs = nowMs + retryCooldownMs)
-        } else {
-            CachedPlan(resolved)
-        }
+        plans[sourceCode] = CachedPlan(resolved, clockMs() + retryCooldownMs)
         return resolved
     }
 
@@ -395,7 +381,8 @@ class HardwareTempReader(
     }
 
     private fun getZoneMapLocked(): Map<String, String> {
-        zoneMap?.let { return it }
+        val now = clockMs()
+        zoneMap?.let { if (now < rescanZonesAtMs) return it }
         val result = LinkedHashMap<String, String>()
         val entries = runCatching { thermalRootDir.listFiles() }.getOrNull()
         if (entries != null) {
@@ -408,14 +395,17 @@ class HardwareTempReader(
                     if (!typeFile.canRead() || !tempFile.canRead()) return@runCatching null
                     typeFile.readText().trim().takeIf { it.isNotEmpty() }
                 }.getOrNull() ?: continue
-                result[type] = tempFile.path
                 val lower = type.lowercase()
+                // Zone numbers can be reused. Never apply a previous sensor's unit to its replacement.
+                if (zoneTypes.put(tempFile.path, lower) != lower) units.remove(tempFile.path)
+                result[type] = tempFile.path
                 if (lower != type && lower !in result) {
                     result[lower] = tempFile.path
                 }
             }
         }
         zoneMap = result
+        rescanZonesAtMs = now + retryCooldownMs
         return result
     }
 
@@ -431,9 +421,10 @@ class HardwareTempReader(
 
     private fun probeScaledSensor(path: String): ScaledSensor? {
         val raw = readRawDirect(path) ?: return null
-        val unit = UnitScale.inferFromInitialRaw(raw) ?: return null
-        val tempC = unit.toTempC(raw)
-        return if (isValidTempC(tempC)) ScaledSensor(path, unit) else null
+        val unit = units[path] ?: UnitScale.inferFromInitialRaw(raw) ?: return null
+        if (!isValidTempC(unit.toTempC(raw))) return null
+        units[path] = unit
+        return ScaledSensor(path, unit)
     }
 
     private fun readFormulaLocked(sourceCode: Int, plan: SourcePlan.FormulaSysfs): Float? {
@@ -527,7 +518,6 @@ class HardwareTempReader(
         thermalServiceReader?.let { reader ->
             return reader(type)?.takeIf(::isValidTempC)
         }
-        if (thermalServiceDenied) return null
         ensureThermalServiceHandles()
         val svc = thermalServiceObj ?: return null
         val method = getTempsWithTypeMethod ?: return null
@@ -543,18 +533,19 @@ class HardwareTempReader(
                 }
             }
             if (maxC.isFinite()) maxC else null
-        } catch (t: Throwable) {
-            val cause = t.cause ?: t
-            if (cause is SecurityException) {
-                thermalServiceDenied = true
-            }
+        } catch (_: Exception) {
+            // A dead binder or a transient permission failure should not disable this backend forever.
+            thermalServiceObj = null
+            thermalRetryAtMs = clockMs() + retryCooldownMs
             null
         }
     }
 
     private fun ensureThermalServiceHandles() {
-        if (thermalServiceChecked) return
-        thermalServiceChecked = true
+        if (thermalServiceObj != null) return
+        val now = clockMs()
+        if (now < thermalRetryAtMs) return
+        thermalRetryAtMs = now + retryCooldownMs
         runCatching {
             val smCls = Class.forName("android.os.ServiceManager")
             val getService = smCls.getDeclaredMethod("getService", String::class.java).apply {
@@ -586,8 +577,11 @@ class HardwareTempReader(
             fun inferFromInitialRaw(raw: Long): UnitScale? {
                 val a = abs(raw)
                 return when {
-                    a in 1000L..135_000L -> MILLI_C
-                    a in 150L..999L -> DECI_C
+                    a in 1350L..135_000L -> MILLI_C
+                    // 1000 could be 1 °C or 100 °C. Prefer a typed fallback until a
+                    // less ambiguous sample establishes the node's scale.
+                    a in 1000L..1349L -> null
+                    a in 135L..999L -> DECI_C
                     a in 1L..134L -> DEGREE_C
                     else -> null
                 }
@@ -606,7 +600,7 @@ class HardwareTempReader(
 
     private class CachedPlan(
         val plan: SourcePlan,
-        val retryAtMs: Long = 0L,
+        val refreshAtMs: Long,
         var consecutiveFailures: Int = 0
     )
 

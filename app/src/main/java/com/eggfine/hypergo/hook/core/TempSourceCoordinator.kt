@@ -59,23 +59,31 @@ class TempSourceCoordinator(
     /**
      * Ensures one in-flight read is running for [sourceCode].
      * If a read is already in flight for this source, this call is a no-op and the result
-     * will be delivered to all active subscribers once that read finishes.
+     * will be delivered to views that are still subscribed. A new group gets a fresh sample.
      *
      * @return `true` if a new read was dispatched, `false` if coalesced into an existing in-flight read.
      */
     fun requestRead(sourceCode: Int): Boolean {
-        synchronized(lock) {
-            if (sourceCode in inFlightSources) return false
-            if (subscribersBySource[sourceCode].isNullOrEmpty()) return false
-            inFlightSources.add(sourceCode)
+        val group = synchronized(lock) {
+            val current = subscribersBySource[sourceCode] ?: return false
+            if (!inFlightSources.add(sourceCode)) return false
+            current
         }
         ioExecutor.execute {
             val value = runCatching { readTemp(sourceCode) }.getOrNull()
-            onBackendSample?.invoke(sourceCode, value)
             val targets = synchronized(lock) {
                 inFlightSources.remove(sourceCode)
-                subscribersBySource[sourceCode]?.filter { it.active }?.toList().orEmpty()
+                // Removing the last subscriber ends this group. Never publish its old sample
+                // to a replacement group after a rapid disable/enable or source round trip.
+                if (subscribersBySource[sourceCode] === group) group.toList() else null
             }
+            if (targets == null) {
+                // A replacement group's first request may have been coalesced with this read.
+                requestRead(sourceCode)
+                return@execute
+            }
+            // Diagnostics must neither strand the in-flight flag nor swallow a valid sample.
+            onBackendSample?.let { observer -> runCatching { observer(sourceCode, value) } }
             if (targets.isNotEmpty()) {
                 deliver {
                     for (sub in targets) {
