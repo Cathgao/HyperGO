@@ -1872,6 +1872,7 @@
     <string name="release_1_5_0">動作記録、クラッシュ保護、2段表示の時計スタイル</string>
     <string name="release_1_5_1">アプリ情報、スクリーンショット、再起動の案内を修正</string>
     <string name="release_1_5_2">祝日の演出、設定の共有、ハードウェア温度の表示</string>
+    <string name="release_1_5_3">設定の読み込み、光の効果の読み込み取り消し、こどもの日の風車を修正</string>
     <string name="channel_enable_first">先にこの通知カテゴリをオンにしてください</string>
     <string name="channel_save_failed">通知設定を保存できませんでした。ページを開き直してください。</string>
     <string name="screen_duration_value">画面点灯時間 · %1$s</string>

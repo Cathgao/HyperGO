@@ -1872,6 +1872,7 @@
     <string name="release_1_5_0">Laufprotokoll, Absturzschutz, Uhrstil in zwei Zeilen</string>
     <string name="release_1_5_1">Korrekturen: App-Info, Screenshots, Neustart-Hinweis</string>
     <string name="release_1_5_2">Feiertagseffekte, Einstellungen teilen und Hardwaretemperaturen</string>
+    <string name="release_1_5_3">Korrekturen beim Einstellungsimport, beim Rückgängigmachen von Lichtimporten und beim Windrad zum Kindertag</string>
     <string name="channel_enable_first">Aktiviere zuerst diese Benachrichtigungskategorie</string>
     <string name="channel_save_failed">Speichern fehlgeschlagen. Öffne die Seite erneut.</string>
     <string name="screen_duration_value">Bildschirmzeit · %1$s</string>
