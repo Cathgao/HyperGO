@@ -2,11 +2,16 @@ package com.eggfine.hypergo.ui.festive
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -16,7 +21,11 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
@@ -28,17 +37,27 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.input.pointer.util.addPointerInputChange
 import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import com.eggfine.hypergo.R
+import com.eggfine.hypergo.data.Festival
 import com.eggfine.hypergo.data.UiStyle
+import com.eggfine.hypergo.ui.designsystem.LocalHyperGoColors
 import com.eggfine.hypergo.ui.designsystem.LocalIsDarkTheme
 import com.eggfine.hypergo.ui.designsystem.LocalIsOnLight
 import com.eggfine.hypergo.ui.designsystem.LocalUiStyle
@@ -94,15 +113,24 @@ internal fun Modifier.catchesSnow(): Modifier {
 /** A tap on the logo throws up the snow in it. */
 @Composable
 internal fun Modifier.whirlsSnow(): Modifier {
-    val festivity = LocalFestivity.current ?: return this
-    return pointerInput(festivity) { detectTapGestures { festivity.scenery.whirl() } }
+    val festivity = LocalFestivity.current?.takeIf { it.festival.hasCapy } ?: return this
+    val context = LocalContext.current
+    return pointerInput(festivity) {
+        detectTapGestures {
+            if (festivity.festival.isTree) festivity.scenery.whirl() else festivity.tap(canMove(context))
+        }
+    }
 }
 
 /** A page that scrolls. With a [festivity] there is snow on its cards, and Capy. */
 @Composable
 internal fun SnowyPage(festivity: Festivity?, scroll: ScrollState, modifier: Modifier, content: @Composable () -> Unit) {
-    if (festivity == null || festivity.isPreview) {
-        Box(modifier.verticalScroll(scroll)) { content() }
+    if (festivity == null || festivity.isPreview || !festivity.festival.hasCapy) {
+        val page = if (festivity?.festival == Festival.QINGMING) {
+            val quiet = remember { ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(.08f) }) }
+            modifier.graphicsLayer { colorFilter = quiet }
+        } else modifier
+        Box(page.verticalScroll(scroll)) { content() }
         return
     }
     val capy = festivity.capy
@@ -111,13 +139,21 @@ internal fun SnowyPage(festivity: Festivity?, scroll: ScrollState, modifier: Mod
     val field = remember(capy, density, isRtl) { SnowField(capy, density, isRtl) }
     val haptic = LocalHapticFeedback.current
     val isPageLit = LocalIsOnLight.current
-    val hasTree = LocalUiStyle.current == UiStyle.MIUIX
+    val hasTree = festivity.festival.isTree && LocalUiStyle.current == UiStyle.MIUIX
     val frame = remember { mutableIntStateOf(0) }
+    val speech = remember(capy) { mutableIntStateOf(0) }
+    LaunchedEffect(speech.intValue) {
+        if (speech.intValue != 0) {
+            delay(2500L)
+            speech.intValue = 0
+        }
+    }
 
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val isCovered = LocalLightCovered.current
     LaunchedEffect(capy, field, isCovered, hasTree) {
+        capy.rtl = isRtl
         capy.expectsTree = hasTree
         if (!hasTree) capy.tree = null
         lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
@@ -145,7 +181,14 @@ internal fun SnowyPage(festivity: Festivity?, scroll: ScrollState, modifier: Mod
             modifier
                 .verticalScroll(scroll)
                 .onPlaced(field::placePage)
-                .pointerInput(capy) { playWith(festivity) { haptic.performHapticFeedback(it) } }
+                .pointerInput(capy) {
+                    playWith(festivity) {
+                        haptic.performHapticFeedback(it)
+                        if (it == HapticFeedbackType.SegmentTick && festivity.festival == Festival.DEVELOPER_BIRTHDAY) {
+                            speech.intValue++
+                        }
+                    }
+                }
         ) {
             content()
             val isDark = LocalIsDarkTheme.current
@@ -159,8 +202,48 @@ internal fun SnowyPage(festivity: Festivity?, scroll: ScrollState, modifier: Mod
                     canvas.restore()
                 }
             }
+            if (speech.intValue > 0) CapyReply(capy) { frame.intValue }
         }
     }
+}
+
+/** Anchor the reply to Capy even when the card moves, without recomposing on every frame. */
+@Composable
+private fun CapyReply(capy: CapyWorld, frame: () -> Int) {
+    val colors = LocalHyperGoColors.current
+    Text(
+        text = stringResource(R.string.festive_reply),
+        color = colors.pageBackground,
+        fontSize = 13.sp,
+        lineHeight = 17.sp,
+        modifier = Modifier
+            .semantics { liveRegion = LiveRegionMode.Polite }
+            .layout { measurable, constraints ->
+                val child = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0))
+                layout(constraints.maxWidth, child.height) {
+                    frame()
+                    val left = (capy.x * density - child.width / 2f).toInt()
+                    val top = ((capy.y - 53f) * density).toInt() - child.height
+                    child.place(left.coerceIn(0, constraints.maxWidth - child.width), top.coerceAtLeast(0))
+                }
+            }
+            .widthIn(max = 234.dp)
+            .drawBehind {
+                frame()
+                val center = capy.x * density
+                val left = (center - size.width / 2).coerceIn(0f, (capy.width * density - size.width).coerceAtLeast(0f))
+                val x = (center - left).coerceIn(0f, size.width)
+                val tip = 7.dp.toPx()
+                drawPath(Path().apply {
+                    moveTo(x - tip, size.height - 1f)
+                    lineTo(x, size.height + tip)
+                    lineTo(x + tip, size.height - 1f)
+                    close()
+                }, colors.primaryText)
+            }
+            .background(colors.primaryText, RoundedCornerShape(14.dp))
+            .padding(horizontal = 12.dp, vertical = 7.dp)
+    )
 }
 
 /** Capy is quiet: about 30 pictures a second are enough. */

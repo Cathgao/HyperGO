@@ -596,8 +596,10 @@ fun NotificationsAndControlCenterPage(
             HyperGoCard {
                 HyperGoSwitchItem(
                     title = stringResource(R.string.hide_edit_button_in_control_center),
-                    summary = stringResource(R.string.hide_edit_button_in_control_center_summary),
-                    checked = config.notifCc.ccHideEditButton,
+                    summary = stringResource(if (config.notifCc.ccEditTileWidths) R.string.cc_edit_button_required
+                        else R.string.hide_edit_button_in_control_center_summary),
+                    enabled = !config.notifCc.ccEditTileWidths,
+                    checked = config.notifCc.ccHideEditButton && !config.notifCc.ccEditTileWidths,
                     onCheckedChange = { v -> onUpdate.notifCc { it.copy(ccHideEditButton = v) } }
                 )
                 HyperGoDivider()
@@ -606,6 +608,13 @@ fun NotificationsAndControlCenterPage(
                     summary = stringResource(R.string.hide_carrier_name_in_control_center_summary),
                     checked = config.notifCc.ccHideCarrierLabels,
                     onCheckedChange = { v -> onUpdate.notifCc { it.copy(ccHideCarrierLabels = v) } }
+                )
+                HyperGoDivider()
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.cc_edit_tile_widths),
+                    summary = stringResource(R.string.cc_edit_tile_widths_summary),
+                    checked = config.notifCc.ccEditTileWidths,
+                    onCheckedChange = { v -> onUpdate.notifCc { it.copy(ccEditTileWidths = v) } }
                 )
                 HyperGoDivider()
                 HyperGoDropdownItem(

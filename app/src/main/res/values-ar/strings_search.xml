@@ -11,6 +11,7 @@
     <string name="search_kw_notif_two_lines">ايقونات الاشعارات سطرين صفين الكل</string>
     <string name="search_kw_notif_plain_icons">احادي اللون ايقونات الاشعارات</string>
     <string name="search_kw_clock_segments">الساعة اجزاء رمز حجم سماكة لون خلفية ازاحة عد تنازلي حرارة قدرة مشاركة</string>
+    <string name="search_kw_center_shade_clock">إشعارات لوحة الساعة الوقت التاريخ توسيط</string>
     <string name="search_kw_clock_en">الساعة الوقت شريط الحالة تخصيص مخصصة تنسيق صيغة clock format</string>
     <string name="search_kw_clock_sec">الساعة الثواني ثانية مباشر تحديث ss اظهار seconds</string>
     <string name="search_kw_clock_zero">صفر بادئ الساعات خانتين 09 hh للساعات</string>

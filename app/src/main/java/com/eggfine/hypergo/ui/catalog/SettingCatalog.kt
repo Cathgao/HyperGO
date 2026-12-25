@@ -56,19 +56,33 @@ object SettingCatalog {
     fun activeCounts(config: ConfigSnapshot): Map<HyperGoSubPage, Int> =
         byPage.mapValues { (page, items) -> items.count { it.isActiveOn(page, config) } }
 
-    fun resetPage(page: HyperGoSubPage, config: ConfigSnapshot): ConfigSnapshot {
-        val reset = onPage(page).fold(config) { acc, entry -> entry.restoredToDefault(acc) }
-        // Two values that belong to these pages have no row of their own.
-        val defaults = SettingEntry.DEFAULTS.statusBar
-        return when (page) {
-            HyperGoSubPage.STACKED_SIGNAL -> reset.copy(
-                statusBar = reset.statusBar.copy(stackedSignalCondensedFont = defaults.stackedSignalCondensedFont)
+    fun resetPage(page: HyperGoSubPage, config: ConfigSnapshot): ConfigSnapshot =
+        copyUnlisted(page, into = onPage(page).fold(config) { acc, entry -> entry.restoredToDefault(acc) }, from = SettingEntry.DEFAULTS)
+
+    val PAGES_WITH_UNLISTED = setOf(HyperGoSubPage.STACKED_SIGNAL, HyperGoSubPage.ICON_ARRANGEMENT, HyperGoSubPage.MY_DEVICE)
+
+    /** Copies the values of [page] that have no row of their own. */
+    fun copyUnlisted(page: HyperGoSubPage, into: ConfigSnapshot, from: ConfigSnapshot): ConfigSnapshot = when (page) {
+        HyperGoSubPage.STACKED_SIGNAL -> into.copy(
+            statusBar = into.statusBar.copy(stackedSignalCondensedFont = from.statusBar.stackedSignalCondensedFont)
+        )
+        HyperGoSubPage.ICON_ARRANGEMENT -> into.copy(
+            statusBar = into.statusBar.copy(leftContainerBlockSlots = from.statusBar.leftContainerBlockSlots)
+        )
+        HyperGoSubPage.MY_DEVICE -> from.system.myDevice.let { look ->
+            into.copy(
+                system = into.system.copy(
+                    myDevice = into.system.myDevice.copy(
+                        titleColorStart = look.titleColorStart,
+                        titleColorEnd = look.titleColorEnd,
+                        scene = look.scene,
+                        sceneShape = look.sceneShape,
+                        backgroundColors = look.backgroundColors
+                    )
+                )
             )
-            HyperGoSubPage.ICON_ARRANGEMENT -> reset.copy(
-                statusBar = reset.statusBar.copy(leftContainerBlockSlots = defaults.leftContainerBlockSlots)
-            )
-            else -> reset
         }
+        else -> into
     }
 
     /**
@@ -266,6 +280,7 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
     }
 
     statusBar(HyperGoSubPage.CLOCK) {
+        switch(R.string.center_shade_clock, { centerShadeClock }, { copy(centerShadeClock = it) })
         switch(R.string.custom_status_bar_clock, { clockEnabled }, { copy(clockEnabled = it) })
         within(R.string.custom_status_bar_clock, { clockEnabled }) {
             switch(R.string.clock_segments, { clockSegmentsEnabled }, { copy(clockSegmentsEnabled = it) })
@@ -619,6 +634,7 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
         switch(R.string.mute_notifications_while_using_phone, { muteNotifWhenScreenOn }, { copy(muteNotifWhenScreenOn = it) })
         switch(R.string.hide_edit_button_in_control_center, { ccHideEditButton }, { copy(ccHideEditButton = it) })
         switch(R.string.hide_carrier_name_in_control_center, { ccHideCarrierLabels }, { copy(ccHideCarrierLabels = it) })
+        switch(R.string.cc_edit_tile_widths, { ccEditTileWidths }, { copy(ccEditTileWidths = it) })
         entry(R.string.tiles_per_row, { ccCustomTileColumns }, { copy(ccCustomTileColumns = it) }) {
             getString(
                 when (it) {

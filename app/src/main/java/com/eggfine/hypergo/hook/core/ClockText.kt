@@ -33,3 +33,14 @@ private fun quickClockPattern(sb: StatusBarConfig, is24Hour: Boolean): String {
     val period = if (!is24Hour && sb.clockShowAmPm) " a" else ""
     return "$hour:mm$seconds$period"
 }
+
+/** Independent of the small clock's segment text, padding and font size. Empty keeps SystemUI's text. */
+internal fun StatusBarConfig.shadeTimePattern(is24Hour: Boolean): String = when {
+    !clockEnabled -> ""
+    clockGeekMode -> clockPatternBig
+    clockShowSeconds || clockLeadingZero || clockShowAmPm -> quickClockPattern(this, is24Hour)
+    else -> ""
+}
+
+internal val StatusBarConfig.shadeDatePattern: String
+    get() = if (clockEnabled && clockGeekMode) clockPatternDate else ""

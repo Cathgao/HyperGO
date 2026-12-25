@@ -187,7 +187,6 @@
     <string name="all_module_settings_restored_defaults">Valeurs par défaut rétablies pour tous les paramètres</string>
     <string name="settings_exported_items">Paramètres exportés (éléments : %1$s)</string>
     <string name="export_failed">Échec de l’exportation : %1$s</string>
-    <string name="restore_failed">Échec de la restauration : %1$s</string>
     <string name="couldnt_read_file">Impossible de lire le fichier</string>
     <string name="file_is_empty">Le fichier est vide</string>
     <string name="file_is_too_large">Le fichier est trop volumineux</string>
@@ -403,8 +402,6 @@
     <string name="framework_unbound">Non connecté</string>
     <string name="state_off_closed">Désactivé</string>
     <string name="backup_and_reset">Sauvegarde et réinitialisation</string>
-    <string name="export_settings_json">Exporter les paramètres</string>
-    <string name="import_settings_json">Importer les paramètres</string>
     <string name="reset_status_bar_settings">Réinitialiser la barre d’état</string>
     <string name="reset_all_settings">Réinitialiser tous les paramètres</string>
     <string name="reset_status_bar_message">Toutes les options de la barre d’état reviendront immédiatement à leur valeur par défaut.</string>
@@ -613,6 +610,8 @@
     <string name="up_dp">%1$s dp plus haut</string>
 
     <!-- Status bar: clock, mobile, signal, Wi-Fi, battery -->
+    <string name="center_shade_clock">Centrer la grande horloge du volet de notifications</string>
+    <string name="center_shade_clock_summary">En mode portrait, la date est centrée au-dessus de l’heure</string>
     <string name="custom_status_bar_clock">Personnaliser l’horloge</string>
     <string name="advanced_mode">Personnaliser le format de l’heure</string>
     <string name="advanced_mode_summary">Saisissez vous-même les formats de l’heure et de la date</string>
@@ -1482,6 +1481,42 @@
     <string name="run_export_failed">Impossible de créer le rapport</string>
     <string name="run_debug_summary">Note ce qui manque et les erreurs ignorées. Utile seulement pour chercher un problème</string>
     <string name="needs_root">Nécessite root</string>
+    <string name="share_page">Partager cette page</string>
+    <string name="page_share_settings">Partager des réglages</string>
+    <string name="page_share_settings_summary">Choisir des réglages et les envoyer en code, image ou fichier</string>
+    <string name="page_import_settings">Importer des réglages</string>
+    <string name="page_import_settings_summary">Depuis un code, une image ou un fichier</string>
+    <string name="full_backup">Sauvegarde complète</string>
+    <string name="full_backup_summary">Pour un nouveau téléphone. Contient tous les réglages et vos textes, mieux vaut ne pas la partager</string>
+    <string name="share_name">Nom (facultatif)</string>
+    <string name="share_nothing">Tout est par défaut ici, il n’y a rien à partager</string>
+    <string name="share_selected_count">%1$s sur %2$s sélectionnés</string>
+    <string name="share_tag_risky">Risqué</string>
+    <string name="share_tag_personal">Personnel</string>
+    <string name="share_left_out">Le risqué et le personnel ne sont pas sélectionnés au départ. Vérifiez avant d’ajouter</string>
+    <string name="share_without_files">Polices et images non incluses. Chacun doit importer les siennes</string>
+    <string name="share_copy_code">Copier le code</string>
+    <string name="share_as_picture">Image</string>
+    <string name="share_as_file">Fichier</string>
+    <string name="share_code_copied">Code copié. Collez-le dans une discussion</string>
+    <string name="share_too_long">Trop de contenu pour une image. Utilisez un code ou un fichier</string>
+    <string name="share_failed">Échec du partage</string>
+    <string name="share_picture_title">Réglages HyperGO</string>
+    <string name="share_picture_hint">Enregistrez l’image et ouvrez-la dans HyperGO : Réglages > Importer des réglages</string>
+    <string name="share_picture_more">et %1$s autres</string>
+    <string name="import_paste">Coller un code</string>
+    <string name="import_paste_summary">Tous les codes HyperGO marchent, même anciens</string>
+    <string name="import_open">Ouvrir une image ou un fichier</string>
+    <string name="import_open_summary">Images avec QR code, fichiers partagés et sauvegardes</string>
+    <string name="import_no_code">Aucun réglage HyperGO trouvé</string>
+    <string name="import_same">Identique à vos réglages actuels</string>
+    <string name="import_untitled">Réglages partagés</string>
+    <string name="import_would_change">%1$s réglages changeraient. Décochez ce que vous ne voulez pas</string>
+    <string name="import_newer">%1$s viennent d’un HyperGO plus récent et sont ignorés</string>
+    <string name="import_change">%1$s → %2$s</string>
+    <string name="import_button">Importer %1$s</string>
+    <string name="import_others">Apparence et autres réglages de l’app</string>
+    <string name="import_done">%1$s importés</string>
     <string name="log_search">Rechercher dans le journal</string>
     <string name="log_filter_all">Tout</string>
     <string name="log_filter_warnings">Avertissements</string>
@@ -1531,8 +1566,6 @@
     <string name="hot_reload_no_targets">Aucune appli en cours ne peut être rechargée à chaud</string>
     <string name="hot_reload_done">Rechargement à chaud terminé (réussites : %1$s / %2$s)</string>
     <string name="backup_open_output_failed">Impossible d’écrire le fichier</string>
-    <string name="backup_read_failed">Impossible de lire le fichier de sauvegarde</string>
-    <string name="backup_missing_entries">Sauvegarde non valide : le champ entries est absent</string>
     <string name="log_empty_no_root">Aucun journal de cette appli. Pour voir les journaux du module dans les autres applis, autorisez HyperGO dans votre gestionnaire root</string>
     <string name="log_empty">Aucun journal HyperGO pour l’instant. Vérifiez que le module est activé ou activez le journal de débogage</string>
     <string name="su_unavailable">Aucun accès root. Autorisez HyperGO dans votre gestionnaire root</string>
@@ -1634,11 +1667,6 @@
     <string name="combined_icon_priority">Priorité de l’icône combinée</string>
 
     <!-- Restoring a backup -->
-    <string name="settings_restored_items">Paramètres restaurés (%1$s éléments)</string>
-    <string name="import_confirm_title">Restaurer cette sauvegarde ?</string>
-    <string name="import_confirm_message">Vos paramètres actuels seront remplacés. Paramètres modifiés : %1$s</string>
-    <string name="import_backup_date">Sauvegarde créée : %1$s</string>
-    <string name="restore_backup">Restaurer</string>
 
     <!-- Setup guide -->
     <string name="setup_title">Activer HyperGO en trois étapes</string>
@@ -1822,8 +1850,6 @@
     <string name="light_area_page">Page entière</string>
     <string name="appearance_restore">Rétablir l’apparence par défaut</string>
     <string name="festive_section">Fêtes</string>
-    <string name="festive_christmas_effect">Ambiance de Noël</string>
-    <string name="festive_christmas_summary">Visible du 24 au 26 décembre, puis disparaît automatiquement</string>
     <string name="festive_eve">Joyeux réveillon de Noël</string>
     <string name="festive_christmas">Joyeux Noël</string>
     <string name="appearance_material_note">Les couleurs suivent le fond d’écran. Ce style n’a pas d’effet de lumière.</string>
@@ -1843,4 +1869,13 @@
     <string name="release_1_4_0">Nouvel accueil, icône combinée, petit écran à une main</string>
     <string name="release_1_5_0">Journal de fonctionnement, protection contre les plantages, style de l’horloge</string>
     <string name="release_1_5_1">Corrections : infos de l’app, captures, rappel de redémarrage</string>
+    <string name="channel_enable_first">Activez d’abord cette catégorie de notifications</string>
+    <string name="channel_save_failed">Enregistrement impossible. Rouvrez cette page.</string>
+    <string name="screen_duration_value">Écran allumé · %1$s</string>
+    <string name="screen_duration_unavailable">Durée d’écran indisponible pour cette période</string>
+    <string name="cc_edit_tile_widths">Ajuster la largeur des tuiles</string>
+    <string name="cc_edit_tile_widths_summary">En mode édition, faites glisser ou touchez le coin inférieur droit. Un appui long rétablit la largeur initiale.</string>
+    <string name="cc_edit_button_required">Le bouton d’édition reste visible pour ajuster la largeur.</string>
+    <string name="cc_tile_width_handle">Largeur %1$d. Touchez pour changer, maintenez pour réinitialiser.</string>
+    <string name="search_kw_ncc_cc_edit_tile_widths">Centre de contrôle tuiles taille largeur modifier disposition</string>
 </resources>

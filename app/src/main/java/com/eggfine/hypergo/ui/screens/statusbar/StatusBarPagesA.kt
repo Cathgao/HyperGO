@@ -127,6 +127,19 @@ fun ClockPage(
             Spacer(Modifier.height(6.dp))
         }
 
+        item(key = "center_shade_clock") {
+            HyperGoCard {
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.center_shade_clock),
+                    summary = stringResource(R.string.center_shade_clock_summary),
+                    checked = config.centerShadeClock,
+                    onCheckedChange = { value -> onUpdate { it.copy(centerShadeClock = value) } }
+                )
+                if (config.centerShadeClock) ShadeClockPreview(config)
+            }
+            Spacer(Modifier.height(6.dp))
+        }
+
         if (config.clockEnabled && config.clockSegmentsEnabled) {
             item {
                 HyperGoSectionTitle(stringResource(R.string.status_bar_time))

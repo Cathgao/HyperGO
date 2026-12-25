@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -42,7 +43,10 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -59,18 +63,20 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.CustomLight
 import com.eggfine.hypergo.data.LightEffect
-import com.eggfine.hypergo.data.UiStyle
 import com.eggfine.hypergo.data.ModuleScopes
+import com.eggfine.hypergo.data.UiStyle
 import com.eggfine.hypergo.ui.HyperGoUiState
 import com.eggfine.hypergo.ui.ModuleStatus
 import com.eggfine.hypergo.ui.REQUIRED_API
-import com.eggfine.hypergo.ui.isFrameworkOutdated
 import com.eggfine.hypergo.ui.designsystem.LocalAppearance
 import com.eggfine.hypergo.ui.designsystem.LocalIsDarkTheme
 import com.eggfine.hypergo.ui.designsystem.LocalIsOnLight
 import com.eggfine.hypergo.ui.designsystem.LocalUiStyle
+import com.eggfine.hypergo.ui.festive.Festivity
 import com.eggfine.hypergo.ui.festive.LocalFestivity
 import com.eggfine.hypergo.ui.festive.LocalSnowField
+import com.eggfine.hypergo.ui.festive.festivalTouch
+import com.eggfine.hypergo.ui.isFrameworkOutdated
 import com.eggfine.hypergo.ui.light.Light
 import com.eggfine.hypergo.ui.light.LightLook
 import com.eggfine.hypergo.ui.light.LightPlace
@@ -122,7 +128,9 @@ private fun statusText(state: HyperGoUiState, actions: StatusActions): StatusTex
                 framework.apiVersion,
                 stringResource(R.string.scopes_ratio, selected, all)
             ),
-            wish = LocalFestivity.current?.let { stringResource(it.festival.greetingRes) },
+            wish = LocalFestivity.current?.festival?.greetingRes?.takeIf { it != 0 }?.let {
+                stringResource(if (state.yearEnd) R.string.festive_year_end else it)
+            },
             action = if (selected < all) stringResource(R.string.status_add_scopes) else null,
             onAction = actions.onAddScopes
         )
@@ -161,6 +169,14 @@ private fun statusText(state: HyperGoUiState, actions: StatusActions): StatusTex
 @Composable
 internal fun StatusHero(state: HyperGoUiState, actions: StatusActions) {
     val text = statusText(state, actions)
+    val season = LocalFestivity.current?.takeIf { state.status == ModuleStatus.ACTIVE }
+    Box(Modifier.fillMaxWidth().festivalTouch(season)) {
+        StatusContent(state, text)
+    }
+}
+
+@Composable
+private fun StatusContent(state: HyperGoUiState, text: StatusText) {
     when {
         LocalUiStyle.current == UiStyle.NATIVE -> MaterialStatus(state.status, text)
         // The graphic is part of the light behind the page.
@@ -187,11 +203,11 @@ internal fun StatusHero(state: HyperGoUiState, actions: StatusActions) {
             val look = remember(effect, custom, state.status, isDark, festivity?.festival, festivity?.isRaised) {
                 LightLook.of(
                     effect, LightPlace.CARD, LightScene.STATUS, state.status, isDark, custom,
-                    festivity?.festival, festivity?.isRaised == true
+                    festivity, festivity?.isRaised == true
                 )
             }
             val field = LocalSnowField.current
-            val tree = remember(look) { look.tree() }
+            val tree = remember(look) { look.tree()?.takeIf { look.holiday?.isTree == true } }
             Card(
                 Modifier
                     .matchParentSize()
@@ -221,32 +237,50 @@ private fun ColumnScope.MiuixStatusText(
     cornerRadius: Int
 ) {
     val colors = MiuixTheme.colorScheme
-    StatusTitle(text.title, LightTitleStyle(status).copy(fontSize = titleSize, lineHeight = titleSize * 1.27f))
+    val festive = status == ModuleStatus.ACTIVE && LocalFestivity.current != null
+    val textWidth = if (festive) .58f else TEXT_WIDTH
+    StatusTitle(
+        text.title, LightTitleStyle(status).copy(fontSize = titleSize, lineHeight = titleSize * 1.27f),
+        Modifier.fillMaxWidth(textWidth)
+    )
     Spacer(Modifier.height(4.dp))
     Text(
         text = text.details,
         fontSize = detailSize,
         lineHeight = detailSize * 1.4f,
         color = colors.onSurface.copy(alpha = if (LocalIsDarkTheme.current) 0.8f else 0.7f),
-        modifier = Modifier.fillMaxWidth(TEXT_WIDTH)
+        modifier = Modifier.fillMaxWidth(textWidth)
     )
     if (text.wish != null) {
+        val tint = LocalFestivity.current?.art?.sky?.first
+        val dark = LocalIsDarkTheme.current
+        val ink = remember(tint, dark) {
+            if (tint == null) {
+                if (dark) Color(0xFFFFD98A) else Color(0xFF895807)
+            } else {
+                val source = Color(tint)
+                (0..20).map { lerp(source, if (dark) Color.White else Color.Black, it / 20f) }
+                    .first { if (dark) it.luminance() > .64f else it.luminance() < .11f }
+            }
+        }
         Spacer(Modifier.height(6.dp))
         Text(
             text = text.wish,
             fontSize = detailSize,
+            modifier = Modifier.fillMaxWidth(0.54f),
             fontWeight = FontWeight.SemiBold,
-            color = if (LocalIsDarkTheme.current) Color(0xFFFFD98A) else Color(0xFF94660A)
+            color = ink
         )
     }
     if (text.action != null) {
         Spacer(Modifier.height(16.dp))
         TextButton(
+            modifier = if (festive) Modifier.fillMaxWidth(.55f) else Modifier,
             text = text.action,
             onClick = text.onAction,
             cornerRadius = cornerRadius.dp,
             minHeight = 40.dp,
-            insideMargin = PaddingValues(horizontal = 20.dp),
+            insideMargin = PaddingValues(horizontal = if (festive) 10.dp else 20.dp),
             colors = if (status == ModuleStatus.INACTIVE) {
                 ButtonDefaults.textButtonColors(color = colors.surfaceContainer, textColor = colors.onSurface)
             } else {
@@ -342,6 +376,8 @@ private fun MaterialStatus(status: ModuleStatus, text: StatusText) {
             .padding(horizontal = 16.dp)
     ) {
         Box(contentAlignment = Alignment.CenterStart) {
+            val season = LocalFestivity.current?.takeIf { status == ModuleStatus.ACTIVE }
+            MaterialWeather(season)
             StatusShape(
                 status = status,
                 shape = shape,
@@ -389,12 +425,65 @@ private fun MaterialStatus(status: ModuleStatus, text: StatusText) {
     }
 }
 
+@Composable
+internal fun BoxScope.MaterialWeather(season: Festivity?) {
+    if (season == null || season.festival.isTree) return
+    val dark = LocalIsDarkTheme.current
+    val moving = canMove(LocalContext.current)
+    val clock = slowTurn(moving)
+    val plane = if (season.festival.isShower) Modifier.onGloballyPositioned {
+        season.target.plane = it
+        season.target.mirrored = false
+    } else Modifier
+    Canvas(plane.matchParentSize().graphicsLayer()) {
+        if (moving) drawIntoCanvas {
+            val canvas = it.nativeCanvas
+            canvas.save()
+            canvas.scale(density, density)
+            season.weather.draw(canvas, size.width / density, size.height / density, clock.value / 9f, dark, 1f)
+            canvas.restore()
+        }
+    }
+}
+
 /** [shape] with the mark of [status] on it. While the module works, the shape turns slowly. */
 @Composable
-internal fun StatusShape(status: ModuleStatus, shape: Shape, color: Color, markColor: Color, modifier: Modifier) {
+internal fun StatusShape(
+    status: ModuleStatus, shape: Shape, color: Color, markColor: Color, modifier: Modifier, about: Boolean = false
+) {
     val turn = slowTurn(isRunning = status == ModuleStatus.ACTIVE)
-    val festivity = LocalFestivity.current.takeIf { status == ModuleStatus.ACTIVE }
-    Box(modifier) {
+    val festivity = LocalFestivity.current?.takeIf {
+        status == ModuleStatus.ACTIVE && it.festival.changesMark && (!about || it.festival.hasCapy)
+    }
+    val dark = LocalIsDarkTheme.current
+    val motion = remember(festivity) { mutableFloatStateOf(0f) }
+    val context = LocalContext.current
+    val owner = LocalLifecycleOwner.current
+    val covered = LocalLightCovered.current
+    LaunchedEffect(festivity, festivity?.isRaised, covered) {
+        if (festivity?.art == null || !festivity.isRaised || covered) return@LaunchedEffect
+        owner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            if (!canMove(context) || festivity.isPreview) {
+                motion.floatValue = 1f
+                return@repeatOnLifecycle
+            }
+            var last = withFrameNanos { it }
+            while (true) {
+                delay(24L)
+                withFrameNanos { now ->
+                    val dt = ((now - last) / 1e9f).coerceAtMost(.1f)
+                    festivity.scenery.advance(dt, null, winter = false)
+                    motion.floatValue += dt
+                    last = now
+                }
+            }
+        }
+    }
+    val surface = if (about || festivity?.art == null) modifier else modifier.onGloballyPositioned {
+        festivity.target.plane = it
+        festivity.target.mirrored = false
+    }
+    Box(surface) {
         Box(
             Modifier
                 .matchParentSize()
@@ -403,6 +492,25 @@ internal fun StatusShape(status: ModuleStatus, shape: Shape, color: Color, markC
                 .background(color)
         )
         Canvas(Modifier.matchParentSize()) {
+            if (festivity?.art != null) {
+                drawIntoCanvas {
+                    val canvas = it.nativeCanvas
+                    canvas.save()
+                    if (!about) {
+                        festivity.target.x = size.width * .5f / density
+                        festivity.target.y = size.height * .5f / density
+                        festivity.target.radius = size.width * .44f / density
+                    }
+                    canvas.translate(size.width * .5f, size.height * .5f)
+                    canvas.scale(size.width * .94f, size.width * .94f)
+                    festivity.art.draw(
+                        canvas, motion.floatValue.coerceAtMost(1f), false, dark, markColor.toArgb(),
+                        festivity.scenery.time, festivity.scenery.pulse, festivity.number, festivity.opened, color.toArgb()
+                    )
+                    canvas.restore()
+                }
+                return@Canvas
+            }
             val lines = when (status) {
                 ModuleStatus.CONNECTING, ModuleStatus.ACTIVE -> if (festivity != null) TREE_MARK else RUNNING_MARK
                 ModuleStatus.TRIPPED -> WARNING_MARK

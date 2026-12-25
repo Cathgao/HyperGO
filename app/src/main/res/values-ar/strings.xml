@@ -187,7 +187,6 @@
     <string name="all_module_settings_restored_defaults">تمت استعادة القيم الافتراضية لكل الإعدادات</string>
     <string name="settings_exported_items">تم تصدير الإعدادات (عدد العناصر: ⁨%1$s⁩)</string>
     <string name="export_failed">فشل التصدير: ⁨%1$s⁩</string>
-    <string name="restore_failed">فشلت الاستعادة: ⁨%1$s⁩</string>
     <string name="couldnt_read_file">تعذرت قراءة الملف</string>
     <string name="file_is_empty">الملف فارغ</string>
     <string name="file_is_too_large">الملف كبير جدًا</string>
@@ -403,8 +402,6 @@
     <string name="framework_unbound">غير متصل</string>
     <string name="state_off_closed">غير مفعّل</string>
     <string name="backup_and_reset">النسخ الاحتياطي وإعادة الضبط</string>
-    <string name="export_settings_json">تصدير الإعدادات</string>
-    <string name="import_settings_json">استيراد الإعدادات</string>
     <string name="reset_status_bar_settings">إعادة ضبط إعدادات شريط الحالة</string>
     <string name="reset_all_settings">إعادة ضبط كل الإعدادات</string>
     <string name="reset_status_bar_message">ستعود كل إعدادات شريط الحالة إلى قيمها الافتراضية فورًا.</string>
@@ -613,6 +610,8 @@
     <string name="up_dp">لأعلى ⁨%1$s⁩dp</string>
 
     <!-- Status bar: clock, mobile, signal, Wi-Fi, battery -->
+    <string name="center_shade_clock">توسيط الساعة الكبيرة في لوحة الإشعارات</string>
+    <string name="center_shade_clock_summary">في الوضع الرأسي يظهر التاريخ فوق الوقت في منتصف لوحة الإشعارات</string>
     <string name="custom_status_bar_clock">تخصيص ساعة شريط الحالة</string>
     <string name="advanced_mode">تخصيص صيغة الوقت</string>
     <string name="advanced_mode_summary">أدخل صيغ الوقت والتاريخ بنفسك</string>
@@ -1482,6 +1481,42 @@
     <string name="run_export_failed">تعذّر إنشاء ملف التقرير</string>
     <string name="run_debug_summary">يسجّل ما لم يُعثر عليه والأخطاء المتجاهلة. فعّله فقط عند البحث عن مشكلة</string>
     <string name="needs_root">يحتاج إلى root</string>
+    <string name="share_page">مشاركة هذه الصفحة</string>
+    <string name="page_share_settings">مشاركة الإعدادات</string>
+    <string name="page_share_settings_summary">اختر بعض الإعدادات وأرسلها كرمز أو صورة أو ملف</string>
+    <string name="page_import_settings">استيراد الإعدادات</string>
+    <string name="page_import_settings_summary">من رمز أو صورة أو ملف</string>
+    <string name="full_backup">نسخة احتياطية كاملة</string>
+    <string name="full_backup_summary">لهاتف جديد. تشمل كل الإعدادات والنصوص التي أدخلتها، فالأفضل ألا تشاركها</string>
+    <string name="share_name">الاسم (اختياري)</string>
+    <string name="share_nothing">كل شيء هنا افتراضي ولا يوجد ما تشاركه</string>
+    <string name="share_selected_count">تم تحديد %1$s من %2$s</string>
+    <string name="share_tag_risky">خطِر</string>
+    <string name="share_tag_personal">شخصي</string>
+    <string name="share_left_out">الإعدادات الخطِرة والشخصية غير محددة في البداية. راجعها قبل إضافتها</string>
+    <string name="share_without_files">لا تشمل الخطوط والصور، وعلى الآخرين استيراد ما يخصهم</string>
+    <string name="share_copy_code">نسخ الرمز</string>
+    <string name="share_as_picture">صورة</string>
+    <string name="share_as_file">ملف</string>
+    <string name="share_code_copied">نُسخ الرمز. ألصقه في أي محادثة</string>
+    <string name="share_too_long">المحتوى أكبر من أن تتسع له صورة. استخدم رمزًا أو ملفًا</string>
+    <string name="share_failed">تعذّرت المشاركة</string>
+    <string name="share_picture_title">إعدادات HyperGO</string>
+    <string name="share_picture_hint">احفظ الصورة وافتحها في HyperGO من الإعدادات > استيراد الإعدادات</string>
+    <string name="share_picture_more">و%1$s أخرى</string>
+    <string name="import_paste">لصق رمز</string>
+    <string name="import_paste_summary">تعمل كل رموز HyperGO بما فيها القديمة</string>
+    <string name="import_open">فتح صورة أو ملف</string>
+    <string name="import_open_summary">صور بها رمز QR وملفات مشتركة ونسخ احتياطية</string>
+    <string name="import_no_code">لم يُعثر على إعدادات HyperGO</string>
+    <string name="import_same">مطابقة لإعداداتك الحالية</string>
+    <string name="import_untitled">إعدادات مشتركة</string>
+    <string name="import_would_change">سيتغير %1$s من الإعدادات. ألغِ تحديد ما لا تريده</string>
+    <string name="import_newer">%1$s من إصدار أحدث من HyperGO وسيتم تخطيها</string>
+    <string name="import_change">%1$s ← %2$s</string>
+    <string name="import_button">استيراد %1$s</string>
+    <string name="import_others">المظهر وإعدادات التطبيق الأخرى</string>
+    <string name="import_done">تم استيراد %1$s</string>
     <string name="log_search">البحث في السجل</string>
     <string name="log_filter_all">الكل</string>
     <string name="log_filter_warnings">التحذيرات</string>
@@ -1531,8 +1566,6 @@
     <string name="hot_reload_no_targets">لا توجد تطبيقات قيد التشغيل يمكن إعادة تحميلها فورًا</string>
     <string name="hot_reload_done">اكتملت إعادة التحميل الفورية: نجح ⁨%1$s⁩ من ⁨%2$s⁩</string>
     <string name="backup_open_output_failed">تعذرت كتابة الملف</string>
-    <string name="backup_read_failed">تعذرت قراءة ملف النسخة الاحتياطية</string>
-    <string name="backup_missing_entries">نسخة احتياطية غير صالحة: الحقل entries غير موجود</string>
     <string name="log_empty_no_root">لا توجد سجلات من هذا التطبيق. لعرض سجلات الوحدة من التطبيقات الأخرى، اسمح لتطبيق HyperGO في مدير root</string>
     <string name="log_empty">لا توجد سجلات HyperGO بعد. تأكد من تفعيل الوحدة أو فعّل سجل تصحيح الأخطاء</string>
     <string name="su_unavailable">لا تتوفر صلاحيات root. اسمح لتطبيق HyperGO في مدير root</string>
@@ -1634,11 +1667,6 @@
     <string name="combined_icon_priority">أولوية الرمز المدمج</string>
 
     <!-- Restoring a backup -->
-    <string name="settings_restored_items">تمت استعادة الإعدادات (⁨%1$s⁩)</string>
-    <string name="import_confirm_title">هل تريد استعادة هذه النسخة الاحتياطية؟</string>
-    <string name="import_confirm_message">سيتم استبدال إعداداتك الحالية. الإعدادات التي ستتغير: ⁨%1$s⁩</string>
-    <string name="import_backup_date">تاريخ إنشاء النسخة: ⁨%1$s⁩</string>
-    <string name="restore_backup">استعادة</string>
 
     <!-- Setup guide -->
     <string name="setup_title">تفعيل HyperGO في ثلاث خطوات</string>
@@ -1822,8 +1850,6 @@
     <string name="light_area_page">الصفحة كاملة</string>
     <string name="appearance_restore">العودة إلى المظهر الافتراضي</string>
     <string name="festive_section">الأعياد</string>
-    <string name="festive_christmas_effect">أجواء عيد الميلاد</string>
-    <string name="festive_christmas_summary">تظهر من 24 إلى 26 ديسمبر ثم تختفي تلقائيًا</string>
     <string name="festive_eve">ليلة عيد ميلاد سعيدة</string>
     <string name="festive_christmas">عيد ميلاد سعيد</string>
     <string name="appearance_material_note">تتبع الألوان خلفية الشاشة. لا يستخدم هذا النمط تأثيرات الإضاءة.</string>
@@ -1843,4 +1869,13 @@
     <string name="release_1_4_0">صفحة رئيسية جديدة، وأيقونة مدمجة، وشاشة صغيرة ليد واحدة</string>
     <string name="release_1_5_0">سجل التشغيل، والحماية من الأعطال، ونمط الساعة في الصفين</string>
     <string name="release_1_5_1">إصلاحات لمعلومات التطبيق ولقطات الشاشة وتذكير إعادة التشغيل</string>
+    <string name="channel_enable_first">فعّل فئة الإشعارات هذه أولاً</string>
+    <string name="channel_save_failed">تعذّر حفظ إعداد الإشعارات. أعد فتح الصفحة وحاول مجددًا.</string>
+    <string name="screen_duration_value">مدة تشغيل الشاشة · %1$s</string>
+    <string name="screen_duration_unavailable">مدة تشغيل الشاشة غير متاحة لهذه الفترة</string>
+    <string name="cc_edit_tile_widths">تغيير عرض المربعات</string>
+    <string name="cc_edit_tile_widths_summary">في وضع التعديل، اسحب الزاوية السفلية اليسرى أو انقر عليها لتغيير العرض. اضغط مطولاً لاستعادته.</string>
+    <string name="cc_edit_button_required">يبقى زر التعديل ظاهرًا لتغيير عرض المربعات.</string>
+    <string name="cc_tile_width_handle">العرض %1$d. انقر للتغيير واضغط مطولاً للاستعادة.</string>
+    <string name="search_kw_ncc_cc_edit_tile_widths">مركز التحكم حجم المربعات عرض تعديل تخطيط</string>
 </resources>

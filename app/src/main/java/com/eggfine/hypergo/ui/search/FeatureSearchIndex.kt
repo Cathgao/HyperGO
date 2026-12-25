@@ -240,6 +240,14 @@ object FeatureSearchIndex {
 
         // CLOCK
         SearchableFeature(
+            id = "center_shade_clock",
+            titleRes = R.string.center_shade_clock,
+            keywordsRes = R.string.search_kw_center_shade_clock,
+            targetPage = HyperGoSubPage.CLOCK,
+            getStatusBarBool = { it.centerShadeClock },
+            setStatusBarBool = { c, v -> c.copy(centerShadeClock = v) }
+        ),
+        SearchableFeature(
             id = "clock_en",
             titleRes = R.string.custom_status_bar_clock,
             keywordsRes = R.string.search_kw_clock_en,
@@ -1074,8 +1082,10 @@ object FeatureSearchIndex {
             titleRes = R.string.hide_edit_button_in_control_center,
             keywordsRes = R.string.search_kw_ncc_cc_hide_edit,
             targetPage = HyperGoSubPage.NOTIF_CONTROL_CENTER,
-            getSystemBool = { it.notifCc.ccHideEditButton },
-            setSystemBool = { c, v -> c.copy(notifCc = c.notifCc.copy(ccHideEditButton = v)) }
+            getSystemBool = { it.notifCc.ccHideEditButton && !it.notifCc.ccEditTileWidths },
+            setSystemBool = { c, v ->
+                c.copy(notifCc = c.notifCc.copy(ccHideEditButton = v, ccEditTileWidths = !v && c.notifCc.ccEditTileWidths))
+            }
         ),
         SearchableFeature(
             id = "ncc_cc_hide_carrier",
@@ -1084,6 +1094,14 @@ object FeatureSearchIndex {
             targetPage = HyperGoSubPage.NOTIF_CONTROL_CENTER,
             getSystemBool = { it.notifCc.ccHideCarrierLabels },
             setSystemBool = { c, v -> c.copy(notifCc = c.notifCc.copy(ccHideCarrierLabels = v)) }
+        ),
+        SearchableFeature(
+            id = "ncc_cc_edit_tile_widths",
+            titleRes = R.string.cc_edit_tile_widths,
+            keywordsRes = R.string.search_kw_ncc_cc_edit_tile_widths,
+            targetPage = HyperGoSubPage.NOTIF_CONTROL_CENTER,
+            getSystemBool = { it.notifCc.ccEditTileWidths },
+            setSystemBool = { c, v -> c.copy(notifCc = c.notifCc.copy(ccEditTileWidths = v)) }
         ),
         SearchableFeature(
             id = "ncc_cc_tile_cols",

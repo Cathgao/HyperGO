@@ -87,6 +87,7 @@ object SystemPrefKeys {
     const val NCC_MUTE_NOTIF_SCREEN_ON = "ncc_mute_notif_screen_on"
     const val NCC_CC_HIDE_EDIT_BUTTON = "ncc_cc_hide_edit_button"
     const val NCC_CC_HIDE_CARRIER_LABELS = "ncc_cc_hide_carrier_labels"
+    const val NCC_CC_EDIT_TILE_WIDTHS = "ncc_cc_edit_tile_widths"
     const val NCC_CC_CUSTOM_TILE_COLUMNS = "ncc_cc_custom_tile_columns"
     const val NCC_CC_SHOW_BRIGHTNESS_VOLUME_PCT = "ncc_cc_show_brightness_volume_pct"
 
@@ -452,6 +453,10 @@ data class Island4AndFlashlightConfig(
         enhanceIslandGestures || lockscreenFlashlightAutoOn
 }
 
+private fun normalizeZeroOrRange(raw: Int, minVal: Int, maxVal: Int): Int {
+    return if (raw <= 0) 0 else raw.coerceIn(minVal, maxVal)
+}
+
 data class NotifAndControlCenterConfig(
     val autoExpandNotifications: Boolean = false,
     val disableHistoryNotifFold: Boolean = false,
@@ -460,13 +465,46 @@ data class NotifAndControlCenterConfig(
     val muteNotifWhenScreenOn: Boolean = false,
     val ccHideEditButton: Boolean = false,
     val ccHideCarrierLabels: Boolean = false,
+    val ccEditTileWidths: Boolean = false,
     val ccCustomTileColumns: Int = 0,
     val ccShowBrightnessAndVolumePct: Boolean = false
 ) {
     fun isAnyActive(): Boolean = autoExpandNotifications || disableHistoryNotifFold ||
         allowNotifPullDownFreeform || unlockNotifMaxCount || muteNotifWhenScreenOn ||
-        ccHideEditButton || ccHideCarrierLabels || ccCustomTileColumns > 0 ||
+        ccHideEditButton || ccHideCarrierLabels || ccEditTileWidths || ccCustomTileColumns > 0 ||
         ccShowBrightnessAndVolumePct
+
+    fun writeTo(editor: SharedPreferences.Editor) {
+        editor.putBoolean(SystemPrefKeys.NCC_AUTO_EXPAND_NOTIFS, autoExpandNotifications)
+        editor.putBoolean(SystemPrefKeys.NCC_DISABLE_HISTORY_FOLD, disableHistoryNotifFold)
+        editor.putBoolean(SystemPrefKeys.NCC_ALLOW_NOTIF_PULL_FREEFORM, allowNotifPullDownFreeform)
+        editor.putBoolean(SystemPrefKeys.NCC_UNLOCK_NOTIF_MAX_COUNT, unlockNotifMaxCount)
+        editor.putBoolean(SystemPrefKeys.NCC_MUTE_NOTIF_SCREEN_ON, muteNotifWhenScreenOn)
+        editor.putBoolean(SystemPrefKeys.NCC_CC_HIDE_EDIT_BUTTON, ccHideEditButton)
+        editor.putBoolean(SystemPrefKeys.NCC_CC_HIDE_CARRIER_LABELS, ccHideCarrierLabels)
+        editor.putBoolean(SystemPrefKeys.NCC_CC_EDIT_TILE_WIDTHS, ccEditTileWidths)
+        editor.putInt(SystemPrefKeys.NCC_CC_CUSTOM_TILE_COLUMNS, ccCustomTileColumns)
+        editor.putBoolean(SystemPrefKeys.NCC_CC_SHOW_BRIGHTNESS_VOLUME_PCT, ccShowBrightnessAndVolumePct)
+    }
+
+    companion object {
+        fun fromPreferences(sp: SharedPreferences) = NotifAndControlCenterConfig(
+            autoExpandNotifications = sp.getBoolean(SystemPrefKeys.NCC_AUTO_EXPAND_NOTIFS, false),
+            disableHistoryNotifFold = sp.getBoolean(SystemPrefKeys.NCC_DISABLE_HISTORY_FOLD, false),
+            allowNotifPullDownFreeform = sp.getBoolean(SystemPrefKeys.NCC_ALLOW_NOTIF_PULL_FREEFORM, false),
+            unlockNotifMaxCount = sp.getBoolean(SystemPrefKeys.NCC_UNLOCK_NOTIF_MAX_COUNT, false),
+            muteNotifWhenScreenOn = sp.getBoolean(SystemPrefKeys.NCC_MUTE_NOTIF_SCREEN_ON, false),
+            ccHideEditButton = sp.getBoolean(SystemPrefKeys.NCC_CC_HIDE_EDIT_BUTTON, false),
+            ccHideCarrierLabels = sp.getBoolean(SystemPrefKeys.NCC_CC_HIDE_CARRIER_LABELS, false),
+            ccEditTileWidths = sp.getBoolean(SystemPrefKeys.NCC_CC_EDIT_TILE_WIDTHS, false),
+            ccCustomTileColumns = normalizeZeroOrRange(
+                sp.getInt(SystemPrefKeys.NCC_CC_CUSTOM_TILE_COLUMNS, 0),
+                3,
+                6
+            ),
+            ccShowBrightnessAndVolumePct = sp.getBoolean(SystemPrefKeys.NCC_CC_SHOW_BRIGHTNESS_VOLUME_PCT, false)
+        )
+    }
 }
 
 data class HyperAiConfig(
@@ -855,15 +893,7 @@ data class SystemModulesConfig(
         editor.putBoolean(SystemPrefKeys.ISL4_LOCKSCREEN_FLASHLIGHT_AUTO_ON, island4.lockscreenFlashlightAutoOn)
 
         // Notification & Control Center 4.0
-        editor.putBoolean(SystemPrefKeys.NCC_AUTO_EXPAND_NOTIFS, notifCc.autoExpandNotifications)
-        editor.putBoolean(SystemPrefKeys.NCC_DISABLE_HISTORY_FOLD, notifCc.disableHistoryNotifFold)
-        editor.putBoolean(SystemPrefKeys.NCC_ALLOW_NOTIF_PULL_FREEFORM, notifCc.allowNotifPullDownFreeform)
-        editor.putBoolean(SystemPrefKeys.NCC_UNLOCK_NOTIF_MAX_COUNT, notifCc.unlockNotifMaxCount)
-        editor.putBoolean(SystemPrefKeys.NCC_MUTE_NOTIF_SCREEN_ON, notifCc.muteNotifWhenScreenOn)
-        editor.putBoolean(SystemPrefKeys.NCC_CC_HIDE_EDIT_BUTTON, notifCc.ccHideEditButton)
-        editor.putBoolean(SystemPrefKeys.NCC_CC_HIDE_CARRIER_LABELS, notifCc.ccHideCarrierLabels)
-        editor.putInt(SystemPrefKeys.NCC_CC_CUSTOM_TILE_COLUMNS, notifCc.ccCustomTileColumns)
-        editor.putBoolean(SystemPrefKeys.NCC_CC_SHOW_BRIGHTNESS_VOLUME_PCT, notifCc.ccShowBrightnessAndVolumePct)
+        notifCc.writeTo(editor)
 
         // HyperOS 4 AI Suite, VoiceTrigger & Portal
         editor.putBoolean(SystemPrefKeys.HAI_UNLOCK_RECOGNIZE_BLACKLIST, hyperAi.unlockRecognizeBlacklist)
@@ -1051,10 +1081,6 @@ data class SystemModulesConfig(
             return raw.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toSet()
         }
 
-        private fun normalizeZeroOrRange(raw: Int, minVal: Int, maxVal: Int): Int {
-            return if (raw <= 0) 0 else raw.coerceIn(minVal, maxVal)
-        }
-
         fun fromPreferences(sp: SharedPreferences): SystemModulesConfig {
             return SystemModulesConfig(
                 packageInstaller = PackageInstallerConfig(
@@ -1131,21 +1157,7 @@ data class SystemModulesConfig(
                     enhanceIslandGestures = sp.getBoolean(SystemPrefKeys.ISL4_ENHANCE_ISLAND_GESTURES, false),
                     lockscreenFlashlightAutoOn = sp.getBoolean(SystemPrefKeys.ISL4_LOCKSCREEN_FLASHLIGHT_AUTO_ON, false)
                 ),
-                notifCc = NotifAndControlCenterConfig(
-                    autoExpandNotifications = sp.getBoolean(SystemPrefKeys.NCC_AUTO_EXPAND_NOTIFS, false),
-                    disableHistoryNotifFold = sp.getBoolean(SystemPrefKeys.NCC_DISABLE_HISTORY_FOLD, false),
-                    allowNotifPullDownFreeform = sp.getBoolean(SystemPrefKeys.NCC_ALLOW_NOTIF_PULL_FREEFORM, false),
-                    unlockNotifMaxCount = sp.getBoolean(SystemPrefKeys.NCC_UNLOCK_NOTIF_MAX_COUNT, false),
-                    muteNotifWhenScreenOn = sp.getBoolean(SystemPrefKeys.NCC_MUTE_NOTIF_SCREEN_ON, false),
-                    ccHideEditButton = sp.getBoolean(SystemPrefKeys.NCC_CC_HIDE_EDIT_BUTTON, false),
-                    ccHideCarrierLabels = sp.getBoolean(SystemPrefKeys.NCC_CC_HIDE_CARRIER_LABELS, false),
-                    ccCustomTileColumns = normalizeZeroOrRange(
-                        sp.getInt(SystemPrefKeys.NCC_CC_CUSTOM_TILE_COLUMNS, 0),
-                        3,
-                        6
-                    ),
-                    ccShowBrightnessAndVolumePct = sp.getBoolean(SystemPrefKeys.NCC_CC_SHOW_BRIGHTNESS_VOLUME_PCT, false)
-                ),
+                notifCc = NotifAndControlCenterConfig.fromPreferences(sp),
                 hyperAi = HyperAiConfig(
                     unlockRecognizeBlacklist = sp.getBoolean(SystemPrefKeys.HAI_UNLOCK_RECOGNIZE_BLACKLIST, false),
                     unlockGlobalAiWritingAndMemory = sp.getBoolean(SystemPrefKeys.HAI_UNLOCK_GLOBAL_WRITING_MEMORY, false),

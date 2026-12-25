@@ -23,7 +23,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.CustomLight
-import com.eggfine.hypergo.data.CustomLightCodec
 import com.eggfine.hypergo.data.LightEffect
 import com.eggfine.hypergo.ui.ModuleStatus
 import com.eggfine.hypergo.ui.designsystem.HyperGoActionItem
@@ -37,6 +36,8 @@ import com.eggfine.hypergo.ui.light.Light
 import com.eggfine.hypergo.ui.light.LightLook
 import com.eggfine.hypergo.ui.light.LightPlace
 import com.eggfine.hypergo.ui.light.LightScene
+import com.eggfine.hypergo.ui.share.SharedConfig
+import com.eggfine.hypergo.ui.share.SharedConfigCodec
 
 /** What can be done with the lights of the user. */
 internal class LightActions(
@@ -93,7 +94,7 @@ internal fun LightSheet(light: CustomLight?, onDismiss: () -> Unit, actions: Lig
                     summary = stringResource(R.string.light_share_summary),
                     onClick = {
                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                        clipboard?.setPrimaryClip(ClipData.newPlainText(current.name, CustomLightCodec.share(current)))
+                        clipboard?.setPrimaryClip(ClipData.newPlainText(current.name, SharedConfigCodec.encode(SharedConfig(name = current.name, lights = listOf(current)))))
                         then { showFeedback(copied) }
                     }
                 )
@@ -153,7 +154,7 @@ internal fun NewLightSheet(show: Boolean, onDismiss: () -> Unit, actions: LightA
                     onClick = {
                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                         val text = clipboard?.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString()
-                        val light = text?.let(CustomLightCodec::parseShared)
+                        val light = text?.let(SharedConfigCodec::parse)?.lights?.firstOrNull()
                         if (light == null) {
                             showFeedback(noCode)
                         } else {

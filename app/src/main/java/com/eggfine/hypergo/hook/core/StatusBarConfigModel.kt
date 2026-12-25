@@ -22,6 +22,7 @@ object PrefKeys {
     const val REMOTE_FILE_WIFI_SVG = "sb_wifi_custom.svg"
 
     // === 1.1 Clock & Variable Font ===
+    const val CENTER_SHADE_CLOCK = "sb_center_shade_clock"
     const val CLOCK_ENABLED = "sb_clock_enabled"
     const val CLOCK_GEEK_MODE = "sb_clock_geek_mode"
     const val CLOCK_SHOW_SECONDS = "sb_clock_show_seconds"
@@ -435,6 +436,7 @@ object StatusBarCatalog {
  */
 data class StatusBarConfig(
     // 1.1 Clock & Font
+    val centerShadeClock: Boolean = false,
     val clockEnabled: Boolean = false,
     val clockGeekMode: Boolean = false,
     val clockShowSeconds: Boolean = false,
@@ -724,7 +726,7 @@ data class StatusBarConfig(
         var count = 0
         if (dualRowEnabled) count++
         if (fusedIconEnabled) count++
-        if (clockEnabled || fontEnabled) count++
+        if (centerShadeClock || clockEnabled || fontEnabled) count++
         if (mobileHideSim1 || mobileHideSim2 || mobileOnlyDataSim || mobileHideNoSim ||
             mobileCustomTypeEnabled || mobileStandaloneType != 0 || mobileSwapTypeSignal ||
             mobileTypeFontMode != 0 || mobileTypeFontWeight >= 100 || mobileTypeSizeSp >= 1f ||
@@ -755,6 +757,7 @@ data class StatusBarConfig(
     }
 
     fun writeTo(editor: SharedPreferences.Editor) {
+        editor.putBoolean(PrefKeys.CENTER_SHADE_CLOCK, centerShadeClock)
         editor.putBoolean(PrefKeys.CLOCK_ENABLED, clockEnabled)
         editor.putBoolean(PrefKeys.CLOCK_GEEK_MODE, clockGeekMode)
         editor.putBoolean(PrefKeys.CLOCK_SHOW_SECONDS, clockShowSeconds)
@@ -952,6 +955,7 @@ data class StatusBarConfig(
         fun fromPreferences(sp: SharedPreferences): StatusBarConfig {
             val leftSlotsRaw = sp.getString(PrefKeys.LEFT_CONTAINER_SLOTS, null)
             return StatusBarConfig(
+                centerShadeClock = sp.getBoolean(PrefKeys.CENTER_SHADE_CLOCK, false),
                 clockEnabled = sp.getBoolean(PrefKeys.CLOCK_ENABLED, false),
                 clockGeekMode = sp.getBoolean(PrefKeys.CLOCK_GEEK_MODE, false),
                 clockShowSeconds = sp.getBoolean(PrefKeys.CLOCK_SHOW_SECONDS, false),

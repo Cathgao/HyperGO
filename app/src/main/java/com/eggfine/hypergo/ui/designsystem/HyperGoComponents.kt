@@ -45,6 +45,7 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Restore
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Button as M3Button
 import androidx.compose.material3.ButtonDefaults as M3ButtonDefaults
@@ -502,6 +503,7 @@ fun HyperGoSubPageScaffold(
     onPin: (() -> Unit)? = null,
     /** Whether something of this page is on the home page. */
     isPinned: Boolean = false,
+    onShare: (() -> Unit)? = null,
     /** For a page whose changes have to be saved. Only the Miuix themes have one. */
     onSave: (() -> Unit)? = null,
     bottomFloatingBar: (@Composable () -> Unit)? = null,
@@ -556,6 +558,18 @@ fun HyperGoSubPageScaffold(
                                         imageVector = HyperGoMiuixIcons.Pin,
                                         contentDescription = stringResource(R.string.pin_to_home),
                                         tint = if (isPinned) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onSurface
+                                    )
+                                }
+                            }
+                            if (onShare != null) {
+                                MiuixIconButton(
+                                    onClick = onShare,
+                                    modifier = Modifier.padding(end = 4.dp)
+                                ) {
+                                    MiuixIcon(
+                                        imageVector = HyperGoMiuixIcons.Share,
+                                        contentDescription = stringResource(R.string.share_page),
+                                        tint = MiuixTheme.colorScheme.onSurface
                                     )
                                 }
                             }
@@ -634,6 +648,11 @@ fun HyperGoSubPageScaffold(
                                         contentDescription = stringResource(R.string.pin_to_home),
                                         tint = if (isPinned) MaterialTheme.colorScheme.primary else LocalContentColor.current
                                     )
+                                }
+                            }
+                            if (onShare != null) {
+                                M3IconButton(onClick = onShare) {
+                                    M3Icon(imageVector = Icons.Rounded.Share, contentDescription = stringResource(R.string.share_page))
                                 }
                             }
                             if (onResetPage != null) {

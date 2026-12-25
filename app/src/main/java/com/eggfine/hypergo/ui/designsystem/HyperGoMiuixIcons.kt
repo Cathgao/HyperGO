@@ -25,6 +25,7 @@ import top.yukonga.miuix.kmp.icon.symbol.Refresh
 import top.yukonga.miuix.kmp.icon.symbol.Reset
 import top.yukonga.miuix.kmp.icon.symbol.Search
 import top.yukonga.miuix.kmp.icon.symbol.Settings
+import top.yukonga.miuix.kmp.icon.symbol.Share
 import top.yukonga.miuix.kmp.icon.symbol.SignalStrength
 import top.yukonga.miuix.kmp.icon.symbol.Sort1
 import top.yukonga.miuix.kmp.icon.symbol.Tune
@@ -52,6 +53,7 @@ internal object HyperGoMiuixIcons {
     val Phone: ImageVector by lazy { MiuixIcons.Symbol.Phone.toImageVector() }
     val Pin: ImageVector by lazy { MiuixIcons.Symbol.Pin.toImageVector() }
     val Refresh: ImageVector by lazy { MiuixIcons.Symbol.Refresh.toImageVector() }
+    val Share: ImageVector by lazy { MiuixIcons.Symbol.Share.toImageVector() }
     val Reset: ImageVector by lazy { MiuixIcons.Symbol.Reset.toImageVector() }
     val Search: ImageVector by lazy { MiuixIcons.Symbol.Search.toImageVector() }
     val Settings: ImageVector by lazy { MiuixIcons.Symbol.Settings.toImageVector() }

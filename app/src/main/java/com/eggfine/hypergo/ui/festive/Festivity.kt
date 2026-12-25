@@ -18,18 +18,37 @@ import kotlin.random.Random
 /** What the app looks like today, or `null` on an ordinary day. */
 internal val LocalFestivity = staticCompositionLocalOf<Festivity?> { null }
 
-/** A [festival] while it lasts: the tree, the snow and who lives in it. A preview has nobody living in it. */
+/** A [festival] while it lasts: the mark, particles and Capy. A preview has nobody living in it. */
 @Stable
-internal class Festivity(val festival: Festival, val isPreview: Boolean = false) {
-    /** Whether the arrows have turned into a tree. They do so once, soon after the app opens. */
+internal class Festivity(val festival: Festival, val isPreview: Boolean, val art: FestivalArt?) {
+    var opened by mutableStateOf(false)
+        private set
+
+    fun tap(animate: Boolean) {
+        if (festival == Festival.QINGMING) return
+        if (festival == Festival.APRIL_FOOLS && opened) return
+        opened = true
+        if (animate) scenery.chase()
+    }
+
+    /** Whether the arrows have changed shape. They do so once, soon after the app opens. */
     var isRaised by mutableStateOf(isPreview)
+    private var currentNumber by mutableStateOf(0)
+    var number: Int
+        get() = currentNumber
+        set(value) {
+            if (currentNumber > 0 && value == 0 && festival == Festival.NEW_YEAR) scenery.chase()
+            currentNumber = value
+        }
 
     /** The tree behind the home page, for the themes where the light fills it. */
     var homeTree: TreeShape? = null
 
     val paint = SnowPaint()
     val scenery = Scenery(paint, isSettled = isPreview)
-    val capy = CapyWorld(paint, scenery)
+    val capy = CapyWorld(paint, scenery, art)
+    val target = FestivalTarget()
+    val weather = FestivalWeather(festival, art)
 }
 
 /** Everything that is drawn into the light: snow, the lights of the tree, its star, and the snow in the logo. */
@@ -53,14 +72,16 @@ internal class Scenery(private val paint: SnowPaint, isSettled: Boolean) {
         Grain(-0.285f + random.nextFloat() * 0.07f * (1f - (y / 0.2f).pow(2)), y, 0.6f + random.nextFloat())
     }
     private val path = Path()
-    private var time = 3f
+    var time = 3f
+        private set
 
     /** Seconds since the tree stands. */
     var age = if (isSettled) 9f else 0f
         private set
 
     /** Seconds since the lights last ran up the tree. */
-    private var pulse = 9f
+    var pulse = 9f
+        private set
     private val flashes = FloatArray(LAMPS)
 
     fun settle() {
@@ -92,9 +113,10 @@ internal class Scenery(private val paint: SnowPaint, isSettled: Boolean) {
         }
     }
 
-    fun advance(seconds: Float, tree: TreeShape?) {
+    fun advance(seconds: Float, tree: TreeShape?, winter: Boolean = true) {
         time += seconds
         pulse += seconds
+        if (!winter) return
         for (i in flashes.indices) flashes[i] = max(0f, flashes[i] - seconds)
         if (tree != null && tree.risen > 0.97f) age += seconds
         for (flake in flakes) {

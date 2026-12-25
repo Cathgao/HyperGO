@@ -88,9 +88,6 @@ data class MyDeviceConfig(
         put("corner", cardCorner)
     }
 
-    fun shareLook(): String =
-        PREFIX + Base64.encodeToString(lookJson().toString().toByteArray(), Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
-
     /** Takes over the look of [other], but not its texts. A picture is not part of a look. */
     fun withLook(other: MyDeviceConfig): MyDeviceConfig = copy(
         titleMode = if (titleMode == TITLE_SYSTEM) TITLE_TEXT else titleMode,

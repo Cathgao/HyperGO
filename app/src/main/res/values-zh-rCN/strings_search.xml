@@ -11,6 +11,7 @@
     <string name="search_kw_notif_two_lines">通知图标 两排 双排 两行 全部显示 省略号 状态栏</string>
     <string name="search_kw_notif_plain_icons">单色 黑白 原生 通知图标 应用图标 小图标</string>
     <string name="search_kw_clock_segments">时间 时钟 分段 代码 字号 粗细 颜色 背景 圆角 偏移 农历 节气 时辰 倒计时 温度 功耗 分享</string>
+    <string name="search_kw_center_shade_clock">居中大时钟 下拉通知栏 通知面板 时间 日期 居中对齐</string>
     <string name="search_kw_clock_en">时钟 时间 状态栏时钟自定义 clock format</string>
     <string name="search_kw_clock_sec">时钟显秒 秒钟 实时刷新 seconds ss 显示秒数</string>
     <string name="search_kw_clock_zero">小时前导补零 前导0 09 hh 时钟 小时补零</string>

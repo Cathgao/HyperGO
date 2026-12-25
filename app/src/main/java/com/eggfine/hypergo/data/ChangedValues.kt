@@ -13,6 +13,10 @@ internal fun SharedPreferences.editChanged(write: (SharedPreferences.Editor) -> 
     if (changed.isNotEmpty()) edit().putAll(changed).apply()
 }
 
+/** What [write] would store, by key. */
+internal fun collectValues(write: (SharedPreferences.Editor) -> Unit): Map<String, Any> =
+    CollectingEditor().also(write).values.mapNotNull { (key, value) -> value?.let { key to it } }.toMap()
+
 private fun SharedPreferences.Editor.putAll(values: Map<String, Any?>): SharedPreferences.Editor {
     for ((key, value) in values) {
         when (value) {

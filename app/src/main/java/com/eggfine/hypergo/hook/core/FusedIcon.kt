@@ -85,9 +85,6 @@ data class FusedIconStyle(
         put("dim", dim)
     }.toString()
 
-    fun share(): String =
-        PREFIX + Base64.encodeToString(encode().toByteArray(), Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
-
     companion object {
         private const val PREFIX = "HyperGO-Icon:"
         val SIZE = 60..130

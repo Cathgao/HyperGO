@@ -149,6 +149,8 @@ androidComponents {
 }
 
 dependencies {
+    testImplementation(libs.junit)
+
     // Modern LSPosed API 102: api MUST be compileOnly; service is implementation for App <-> Framework IPC
     compileOnly(libs.libxposed.api)
     implementation(libs.libxposed.service)
@@ -178,5 +180,6 @@ dependencies {
     implementation(libs.miuix.glass)
     implementation(libs.miuix.icons.symbol)
 
-    testImplementation(libs.junit)
+    // QR codes in shared pictures
+    implementation(libs.zxing.core)
 }

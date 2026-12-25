@@ -1,6 +1,7 @@
 package com.eggfine.hypergo.data
 
 import android.content.Context
+import java.time.MonthDay
 import android.content.SharedPreferences
 import com.eggfine.hypergo.HyperGoApp
 import com.eggfine.hypergo.hook.core.PrefKeys
@@ -80,6 +81,16 @@ class HyperGoPreferences(context: Context) {
         }
 
     val starsReadAt: Long get() = localPrefs.getLong(KEY_STARS_READ, 0L)
+
+    // Separate from both shared configurations and Android cloud / device transfer backups.
+    private val birthdayPrefs by lazy {
+        context.applicationContext.getSharedPreferences("birthday", Context.MODE_PRIVATE)
+    }
+    var birthday: MonthDay?
+        get() = birthdayPrefs.getString("month_day", null)?.let { runCatching { MonthDay.parse(it) }.getOrNull() }
+        set(value) {
+            birthdayPrefs.edit().putString("month_day", value?.toString()).apply()
+        }
 
     /** Whether the app dresses up on a [Festival]. */
     var festiveEnabled: Boolean

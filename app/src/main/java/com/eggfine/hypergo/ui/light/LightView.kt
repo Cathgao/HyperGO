@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.layer.CompositingStrategy
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.IntSize
@@ -31,7 +32,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.eggfine.hypergo.ui.festive.Festivity
-import com.eggfine.hypergo.ui.festive.Scenery
 import com.eggfine.hypergo.ui.festive.mix
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
@@ -63,8 +63,9 @@ internal fun Light(
     festivity: Festivity? = null,
     scrolled: () -> Float = { 0f }
 ) {
-    val painter = remember(look.effect, look.isFestive) { LightPainter(look) }
-    val scenery = festivity?.scenery?.takeIf { look.isFestive }
+    val painter = remember(look.effect, look.holiday) { LightPainter(look) }
+    val season = festivity?.takeIf { look.holiday != null }
+    val scenery = season?.scenery
     val snows = remember { mutableStateOf(true) }
     val isCovered = LocalLightCovered.current
     val currentVersion by rememberUpdatedState(version)
@@ -95,7 +96,10 @@ internal fun Light(
                 }
                 withFrameNanos { now ->
                     val seconds = ((now - last) / 1e9f).coerceIn(0f, 0.1f)
-                    scenery?.advance(seconds, painter.tree())
+                    if (scenery != null) {
+                        val tree = look.holiday?.isTree == true
+                        scenery.advance(seconds, if (tree) painter.tree() else null, tree)
+                    }
                     painter.advance(seconds, currentVersion)
                     last = now
                 }
@@ -105,7 +109,11 @@ internal fun Light(
 
     val layer = rememberGraphicsLayer()
     // In a layer of its own, so that a new frame of the light does not draw what lies around it again.
-    Canvas(modifier.graphicsLayer()) {
+    val surface = if (season == null || look.isCentered) modifier else modifier.onGloballyPositioned {
+        season.target.plane = it
+        season.target.mirrored = isRtl
+    }
+    Canvas(surface.graphicsLayer()) {
         if (size.minDimension < 1f) return@Canvas
         val unit = size.width.coerceAtMost(MAX_GRAPHIC_WIDTH.toPx())
         val start = (size.width - unit) * if (look.isCentered) 0.5f else 1f
@@ -115,7 +123,7 @@ internal fun Light(
         scale(scaleX = if (isMirrored) -1f else 1f, scaleY = 1f) {
             if (scale == 1f) {
                 with(painter) { draw(unit, start, scrolled(), version) }
-                scenery?.let { drawScenery(it, painter.tree(), unit, start, scrolled(), isPage, version, snows.value, look.isDark) }
+                season?.let { drawScenery(it, painter.tree(), unit, start, scrolled(), isPage, version, snows.value, look, isMirrored) }
                 return@scale
             }
             val small = IntSize((size.width * scale).roundToInt(), (size.height * scale).roundToInt())
@@ -127,14 +135,14 @@ internal fun Light(
                 with(painter) { draw(unit * scale, start * scale, scrolled() * scale, version) }
             }
             drawLayer(layer)
-            scenery?.let { drawScenery(it, painter.tree(), unit, start, scrolled(), isPage, version, snows.value, look.isDark) }
+            season?.let { drawScenery(it, painter.tree(), unit, start, scrolled(), isPage, version, snows.value, look, isMirrored) }
         }
     }
 }
 
 /** Snow, and what hangs on the [tree]. */
 private fun DrawScope.drawScenery(
-    scenery: Scenery,
+    season: Festivity,
     tree: TreeShape?,
     unit: Float,
     start: Float,
@@ -142,14 +150,46 @@ private fun DrawScope.drawScenery(
     isPage: Boolean,
     version: VersionLight?,
     snows: Boolean,
-    isDark: Boolean
+    look: LightLook,
+    mirrored: Boolean
 ) {
-    if (tree == null) return
+    val isDark = look.isDark
+    val scenery = season.scenery
     drawIntoCanvas {
         val canvas = it.nativeCanvas
         canvas.save()
         canvas.scale(density, density)
         val height = size.height / density
+        if (!season.festival.isTree) {
+            if (snows && version?.isVisible != true) {
+                season.weather.draw(canvas, size.width / density, height, scenery.time, isDark, tree?.shown ?: 1f)
+            }
+            if (tree != null && tree.risen > 0f && tree.shown > 0f && version?.isVisible != true) {
+                val scale = tree.size * unit / density
+                val x = (start + tree.at[0] * unit) / density
+                val y = (tree.at[1] * unit - scrolled) / density
+                if (!look.isCentered) {
+                    season.target.x = x
+                    season.target.y = y
+                    season.target.radius = (scale * .36f).coerceAtLeast(24f)
+                }
+                canvas.translate(x, y)
+                canvas.scale(if (mirrored) -scale else scale, scale)
+                val alpha = (tree.shown * 255).toInt()
+                if (alpha < 255) canvas.saveLayerAlpha(-.6f, -.6f, .6f, .6f, alpha)
+                season.art?.draw(
+                    canvas, tree.spin / (Math.PI / 2).toFloat(), tree.logo > .5f, isDark, look.customInk,
+                    scenery.time, scenery.pulse, season.number, season.opened
+                )
+                if (alpha < 255) canvas.restore()
+            }
+            canvas.restore()
+            return@drawIntoCanvas
+        }
+        if (tree == null) {
+            canvas.restore()
+            return@drawIntoCanvas
+        }
         // Pages without the tree are for reading.
         val strength = (scenery.age / 1.4f).coerceIn(0f, 1f) * mix(0.5f, 1f, tree.shown)
         scenery.drawSnow(canvas, size.width / density, height, strength, if (isPage) 250f else height, snows, isDark)

@@ -10,6 +10,7 @@ import android.view.ViewGroup
 import android.widget.TextView
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookStrategy
+import com.eggfine.hypergo.hook.core.HookLogger
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import io.github.libxposed.api.XposedInterface
@@ -50,6 +51,11 @@ class StatusBarRowLayoutStrategy : HookStrategy {
     private val mainHandler = Handler(Looper.getMainLooper())
     private val statusBarViews = ConcurrentHashMap<Int, WeakReference<ViewGroup>>()
 
+    private var lastShade = WeakReference<Any>(null)
+    private var lastExpansion = 0f
+    private var centered = WeakReference<CenteredShadeClock>(null)
+    private var warnedMissingHeader = false
+
     /** Kept enabled with the module so the row can be changed live from settings. */
     override fun isEnabled(config: HookConfigStore): Boolean = config.moduleEnabled
 
@@ -77,13 +83,42 @@ class StatusBarRowLayoutStrategy : HookStrategy {
         }
 
         installControlCenterHook(module, classLoader)?.let { handles.add(it) }
-        installNotificationShadeHook(module, classLoader, config)?.let { handles.add(it) }
+        val shadeHook = installNotificationShadeHook(module, classLoader, config)
+        if (shadeHook != null) {
+            handles.add(shadeHook)
+            // Sliding from Control Center back to notifications rewrites the same translations.
+            val combined = ReflectHelper.loadClassOrNull(
+                classLoader, "com.android.systemui.controlcenter.shade.CombinedHeaderController"
+            )
+            combined?.let { ReflectHelper.findMethodExactOrR8(it, "onSwitchProgressChanged", Float::class.javaPrimitiveType!!) }
+                ?.let { method ->
+                    ReflectHelper.hookAfter(module, "${id}_shade_switch", method) { chain, _ ->
+                        val pair = centered.get() ?: return@hookAfter
+                        val progress = chain.getArg(0) as? Float ?: return@hookAfter
+                        if (progress > .5f && ReflectHelper.getFieldValue<TextView>(chain.thisObject, "notificationBigTime") === pair.clock) {
+                            pair.update()
+                        }
+                    }?.let { handles.add(it) }
+                }
+        } else {
+            HookLogger.warn(module, "shade_clock_unavailable", "id=$id reason=expansion_callback_missing")
+        }
 
         // With two rows, this one moves up to make room for the other.
         DualRowHosts.addSecondRowListener { mainHandler.post { applyAll(rowConfig(config)) } }
 
         config.addOnChangeListener {
-            mainHandler.post { applyAll(rowConfig(config)) }
+            mainHandler.post {
+                val sb = rowConfig(config)
+                applyAll(sb)
+                // The shade may already be fully open with no further expansion event.
+                if (sb.centerShadeClock || centered.get() != null) {
+                    lastShade.get()?.let { controller ->
+                        runCatching { syncLargeClock(controller, lastExpansion, sb) }
+                            .onFailure { HookLogger.warn(module, "shade_clock_refresh_failed", "id=$id", it) }
+                    }
+                }
+            }
         }
         return handles
     }
@@ -105,8 +140,9 @@ class StatusBarRowLayoutStrategy : HookStrategy {
         ) ?: return null
         return ReflectHelper.hookAfter(module, "${id}_control_center", onExpansionChanged) { chain, _ ->
             val expansion = chain.getArg(0) as? Float ?: return@hookAfter
+            if (expansion !in 0f..1f) return@hookAfter
             val icons = headerIconsOf(chain.thisObject ?: return@hookAfter, controllerCls) ?: return@hookAfter
-            syncHeaderIcons(icons, collapsed = 1f - expansion.coerceIn(0f, 1f))
+            syncHeaderIcons(icons, collapsed = 1f - expansion)
         }
     }
 
@@ -204,7 +240,10 @@ class StatusBarRowLayoutStrategy : HookStrategy {
             val expansion = chain.getArg(0) as? Float ?: return@hookAfter
             // SystemUI leaves everything as it is outside of this range.
             if (expansion !in 0f..1f) return@hookAfter
-            syncLargeClock(controllerOf.get(chain.thisObject) ?: return@hookAfter, expansion, rowConfig(config))
+            val controller = controllerOf.get(chain.thisObject) ?: return@hookAfter
+            if (lastShade.get() !== controller) lastShade = WeakReference(controller)
+            lastExpansion = expansion
+            syncLargeClock(controller, expansion, rowConfig(config))
         }
     }
 
@@ -212,6 +251,35 @@ class StatusBarRowLayoutStrategy : HookStrategy {
     private fun syncLargeClock(controller: Any, expansion: Float, sb: StatusBarConfig) {
         val header = ReflectHelper.invokeMethod(ReflectHelper.getFieldValue<Any>(controller, "headerController"), "get")
         val large = ReflectHelper.getFieldValue<TextView>(header, "notificationBigTime") ?: return
+        val base = rowClockTransform(controller, large, expansion, sb)
+        var pair = centered.get()
+        if (pair != null && (!sb.centerShadeClock || pair.clock !== large)) {
+            pair.release()
+            centered.clear()
+            pair = null
+        }
+        if (sb.centerShadeClock && pair == null) {
+            val host = large.parent as? ViewGroup
+            val date = ReflectHelper.getFieldValue<TextView>(header, "notificationDateTime")
+            if (host != null && date != null && date !== large && date.parent === host) {
+                pair = CenteredShadeClock(
+                    host, large, date,
+                    ReflectHelper.getFieldValue(host, "mCarrierContainer"),
+                    ReflectHelper.getFieldValue(host, "mStatusBarPrivacyContainer")
+                )
+                centered = WeakReference(pair)
+            } else if (!warnedMissingHeader) {
+                warnedMissingHeader = true
+                HookLogger.debug { "event=shade_clock_unavailable reason=header_views_missing" }
+            }
+        }
+        pair?.update(expansion)
+        if (base != IDENTITY || RowTransforms.isApplied(large)) RowTransforms.attach(large, base)
+    }
+
+    private fun rowClockTransform(
+        controller: Any, large: TextView, expansion: Float, sb: StatusBarConfig
+    ): RowTransform {
         val clock = ReflectHelper.getFieldValue<TextView>(
             ReflectHelper.getFieldValue<Any>(controller, "miuiPhoneStatusBarClockController"),
             "statusBarClock"
@@ -221,8 +289,7 @@ class StatusBarRowLayoutStrategy : HookStrategy {
         // In landscape the large clock does not come out of the status bar.
         val isPortrait = large.resources.configuration.orientation != Configuration.ORIENTATION_LANDSCAPE
         if (clock == null || !isPortrait || clock.width == 0 || defaultSize <= 0f || largeSize <= 0f) {
-            if (RowTransforms.isApplied(large)) RowTransforms.attach(large, RowTransform(true, 1f, 0f))
-            return
+            return IDENTITY
         }
 
         var block: View? = clock
@@ -246,17 +313,14 @@ class StatusBarRowLayoutStrategy : HookStrategy {
             dx = (rowScale - 1f) * if (rtl) (left + clock.width - block.width) else left
             dy = row.dyPx + (rowScale - 1f) * (top + clock.height / 2f - block.height / 2f)
         }
-        RowTransforms.attach(
-            large,
-            RowTransform(
-                anchorStart = true,
-                scale = sizeFrom(timeSizeOf(clock, sb) * rowScale) / sizeFrom(defaultSize),
-                dyPx = dy * collapsed,
-                // The system moves the clock with its translation, on which this matrix comes on top.
-                pivotDx = large.translationX,
-                pivotDy = large.translationY,
-                dxPx = dx * collapsed
-            )
+        return RowTransform(
+            anchorStart = true,
+            scale = sizeFrom(timeSizeOf(clock, sb) * rowScale) / sizeFrom(defaultSize),
+            dyPx = dy * collapsed,
+            // The system moves the clock with its translation, on which this matrix comes on top.
+            pivotDx = large.translationX,
+            pivotDy = large.translationY,
+            dxPx = dx * collapsed
         )
     }
 
@@ -308,6 +372,7 @@ class StatusBarRowLayoutStrategy : HookStrategy {
     }
 
     companion object {
+        private val IDENTITY = RowTransform(anchorStart = true, scale = 1f, dyPx = 0f)
         const val MIN_SCALE = 0.6f
         const val MAX_SCALE = 1.4f
         const val MAX_OFFSET_DP = 8f

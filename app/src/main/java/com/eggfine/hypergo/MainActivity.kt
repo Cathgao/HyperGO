@@ -1,6 +1,9 @@
 package com.eggfine.hypergo
 
 import android.graphics.Color as AndroidColor
+import android.content.ClipData
+import android.content.ClipboardManager
+import androidx.compose.ui.platform.LocalContext
 import android.os.Bundle
 import androidx.activity.BackEventCompat
 import androidx.activity.ComponentActivity
@@ -70,7 +73,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.eggfine.hypergo.data.ModuleScopes
 import com.eggfine.hypergo.data.AppTheme
@@ -87,7 +93,6 @@ import com.eggfine.hypergo.ui.HyperGoSubPage
 import com.eggfine.hypergo.ui.HyperGoTab
 import com.eggfine.hypergo.ui.HyperGoUiState
 import com.eggfine.hypergo.ui.HyperGoViewModel
-import com.eggfine.hypergo.ui.ImportPrompt
 import com.eggfine.hypergo.ui.MainLight
 import com.eggfine.hypergo.ui.ModuleStatus
 import com.eggfine.hypergo.ui.catalog.RiskySetting
@@ -106,7 +111,7 @@ import com.eggfine.hypergo.ui.designsystem.LocalHyperGoFeedback
 import com.eggfine.hypergo.ui.designsystem.LocalOnHighlightShown
 import com.eggfine.hypergo.ui.designsystem.LocalUiStyle
 import com.eggfine.hypergo.ui.designsystem.MainTopBar
-import com.eggfine.hypergo.ui.festive.Festivity
+import com.eggfine.hypergo.ui.festive.rememberFestivity
 import com.eggfine.hypergo.ui.festive.LocalFestivity
 import com.eggfine.hypergo.ui.light.LocalLightCovered
 import com.eggfine.hypergo.ui.light.VersionLight
@@ -179,9 +184,11 @@ import com.eggfine.hypergo.ui.screens.statusbar.StatusBarLayoutPage
 import com.eggfine.hypergo.ui.screens.statusbar.TapGesturesPage
 import com.eggfine.hypergo.ui.screens.statusbar.WifiIconPage
 import com.eggfine.hypergo.ui.screens.titleRes
+import com.eggfine.hypergo.ui.share.ImportSettingsPage
+import com.eggfine.hypergo.ui.share.ImportSheet
+import com.eggfine.hypergo.ui.share.ShareSettingsPage
+import com.eggfine.hypergo.ui.share.Sharing
 import com.eggfine.hypergo.ui.status
-import java.text.DateFormat
-import java.util.Date
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -305,8 +312,12 @@ private fun HyperGoAppContent(
     var retainedRisk by remember { mutableStateOf(RiskySetting.entries.first()) }
     state.riskPrompt?.let { retainedRisk = it.setting }
 
-    var retainedImport by remember { mutableStateOf<ImportPrompt?>(null) }
-    state.importPrompt?.let { retainedImport = it }
+    var showImportSheet by remember { mutableStateOf(false) }
+    val clipboardContext = LocalContext.current
+    val pasteShared: () -> Unit = {
+        val clipboard = clipboardContext.getSystemService(ClipboardManager::class.java)
+        viewModel.readShared(clipboard?.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(clipboardContext)?.toString())
+    }
 
     val homeScrollState = rememberScrollState()
     val featuresListState = rememberLazyListState()
@@ -353,7 +364,7 @@ private fun HyperGoAppContent(
         contract = ActivityResultContracts.OpenDocument()
     ) { uri ->
         if (uri != null) {
-            viewModel.readBackupFromUri(uri)
+            viewModel.readSharedFrom(uri)
         }
     }
 
@@ -387,17 +398,23 @@ private fun HyperGoAppContent(
             fun AppLayersAndDialogs() {
                 val isMiuix = uiStyle == UiStyle.MIUIX
                 var layersStarted by remember { mutableStateOf(false) }
+                val owner = LocalLifecycleOwner.current
+                LaunchedEffect(owner) {
+                    owner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                        while (true) delay(viewModel.refreshToday())
+                    }
+                }
                 LifecycleResumeEffect(Unit) {
-                    viewModel.refreshToday()
                     viewModel.refreshHookReports()
                     onPauseOrDispose {}
                 }
-                val festivity = remember(state.festival) { state.festival?.let { Festivity(it) } }
+                val festivity = rememberFestivity(state.festival)
                 if (festivity != null) {
+                    androidx.compose.runtime.SideEffect { festivity.number = state.holidayNumber }
                     LaunchedEffect(festivity, state.status) {
                         if (state.status != ModuleStatus.ACTIVE) return@LaunchedEffect
-                        // The arrows can be seen for a moment before they turn into a tree.
-                        delay(TREE_DELAY_MS)
+                        // The arrows can be seen for a moment before they change shape.
+                        delay(FESTIVE_DELAY_MS)
                         festivity.isRaised = true
                     }
                 }
@@ -443,7 +460,7 @@ private fun HyperGoAppContent(
                                     backupExportLauncher.launch(BackupAndRestoreHelper.defaultBackupFileName())
                                 },
                                 onImportBackup = {
-                                    backupImportLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
+                                    showImportSheet = true
                                 }
                             )
                         }
@@ -563,6 +580,7 @@ private fun HyperGoAppContent(
                                             onResetPage = { pendingResetSubPage = page }.takeIf { SettingCatalog.onPage(page).isNotEmpty() },
                                             onPin = { pinSheetPage = page }.takeIf { page in HomeCategory.settingPages },
                                             isPinned = state.pinned.any { it.page == page },
+                                            onShare = { viewModel.openShare(page) }.takeIf { Sharing.canShare(page) },
                                             restartTargets = if (page == HyperGoSubPage.LIGHT_WORKSHOP) emptyList() else RestartTarget.entries,
                                             onSelectRestartTarget = handleRestartTargetSelected,
                                             onSave = { viewModel.saveLightDraft() }.takeIf { page == HyperGoSubPage.LIGHT_WORKSHOP },
@@ -694,14 +712,11 @@ private fun HyperGoAppContent(
                     onDismiss = viewModel::dismissRisk
                 )
 
-                HyperGoConfirmDialog(
-                    show = state.importPrompt != null,
-                    title = stringResource(R.string.import_confirm_title),
-                    message = retainedImport?.let { importMessage(it) }.orEmpty(),
-                    confirmText = stringResource(R.string.restore_backup),
-                    dismissText = stringResource(R.string.cancel),
-                    onConfirm = viewModel::confirmImport,
-                    onDismiss = viewModel::dismissImport
+                ImportSheet(
+                    show = showImportSheet,
+                    onDismiss = { showImportSheet = false },
+                    onPaste = pasteShared,
+                    onOpenFile = { backupImportLauncher.launch(arrayOf("*/*")) }
                 )
 
                 val mgr = state.installedRootManager
@@ -746,7 +761,7 @@ private fun HyperGoAppContent(
     }
 }
 
-private const val TREE_DELAY_MS = 450L
+private const val FESTIVE_DELAY_MS = 450L
 
 /** Closes the open page. With [showsPreview] the page follows the gesture before it closes. */
 @Composable
@@ -902,6 +917,7 @@ private fun MainPages(
                 onHideLauncherIconChange = viewModel::setHideLauncherIcon,
                 onOpenSubPage = viewModel::openSubPage,
                 onExportBackup = onExportBackup,
+                onShareSettings = { viewModel.openShare(null) },
                 onImportBackup = onImportBackup,
                 onResetStatusBarConfig = viewModel::resetStatusBarConfig,
                 onResetAllConfig = viewModel::resetAllConfig
@@ -1361,6 +1377,34 @@ private fun SubPageBody(
             modifier = contentModifier
         )
 
+        HyperGoSubPage.SHARE_SETTINGS -> state.shareDraft?.let { draft ->
+            val context = LocalContext.current
+            ShareSettingsPage(
+                draft = draft,
+                contentPadding = innerPadding,
+                modifier = contentModifier,
+                onChange = viewModel::updateShare,
+                onCopy = {
+                    viewModel.shareCode()?.let { code ->
+                        context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("HyperGO", code))
+                        viewModel.showMessage(HyperGoApp.str(R.string.share_code_copied))
+                    }
+                },
+                onShareFile = viewModel::shareAsFile,
+                onSharePicture = viewModel::shareAsPicture
+            )
+        } ?: Unit
+
+        HyperGoSubPage.IMPORT_SETTINGS -> state.importDraft?.let { draft ->
+            ImportSettingsPage(
+                draft = draft,
+                contentPadding = innerPadding,
+                modifier = contentModifier,
+                onChange = viewModel::updateImport,
+                onImport = viewModel::applyImport
+            )
+        } ?: Unit
+
         HyperGoSubPage.ADVANCED_TOOLS -> AdvancedToolsPage(
             state = state,
             contentPadding = innerPadding,
@@ -1380,6 +1424,7 @@ private fun SubPageBody(
             onThemeSelected = viewModel::setTheme,
             onAppearanceChange = viewModel::setAppearance,
             onFestiveChange = viewModel::setFestiveEnabled,
+            onBirthdayChange = viewModel::setBirthday,
             lightActions = LightActions(
                 onEdit = viewModel::openLightWorkshop,
                 onStore = viewModel::storeLight,
@@ -1444,14 +1489,6 @@ private fun Modifier.pushedBack(covered: Boolean, gestureProgress: Float, enable
             drawContent()
             if (depth > 0.005f) drawRect(Color.Black.copy(alpha = 0.12f * depth))
         }
-}
-
-@Composable
-private fun importMessage(prompt: ImportPrompt): String {
-    val message = stringResource(R.string.import_confirm_message, prompt.changedSettings)
-    if (prompt.backup.exportedAt <= 0L) return message
-    val date = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(prompt.backup.exportedAt))
-    return stringResource(R.string.import_backup_date, date) + "\n\n" + message
 }
 
 @Composable
