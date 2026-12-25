@@ -35,7 +35,7 @@
     <string name="search_kw_bat_icon_scale">电池大小 电池缩放 电池图标缩放 放大 缩小 电池尺寸 电量</string>
     <string name="search_kw_bat_icon_scale_inside">电池大小 电池缩放 电池图标缩放 内部电量 内显数字 同比例缩放 内部电量同比例缩放</string>
     <string name="search_kw_bat_hide_chg">充电 闪电 电池图标 百分号 电量</string>
-    <string name="search_kw_bat_detail">温度 电流 功率 功耗 瓦数 w ma 充电信息 实时电池详情 电量 状态栏显示实时电池信息</string>
+    <string name="search_kw_bat_detail">温度 电流 功率 功耗 瓦数 w ma 充电信息 实时电池详情 实时硬件信息 电量 温度来源 虚拟壳温 表面虚拟壳温 VIRTUAL-SENSOR-FORMULA CPU GPU 状态栏显示实时硬件信息</string>
     <string name="search_kw_netspeed_en">网速 速率 单排 双排 上下行分离 刷新间隔 单位 箭头 三角 kb mb 自定义实时网速</string>
     <string name="search_kw_netspeed_autohide">网速隐藏 慢速阈值 空闲隐藏 实时网速 低网速自动隐藏</string>
     <string name="search_kw_notif_max_icons">通知图标 数量上限 更多通知 折叠 点号 最大通知图标数量</string>

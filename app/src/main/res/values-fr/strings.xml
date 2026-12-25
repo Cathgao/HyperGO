@@ -730,7 +730,7 @@
     <string name="outside_percentage_font_size">Taille du pourcentage extérieur</string>
     <string name="inside_percentage_font_size">Taille du pourcentage intérieur</string>
     <string name="percent_sign_vertical_offset" formatted="false">Position verticale du symbole %</string>
-    <string name="live_battery_info_temperature_current_power">Infos batterie en direct</string>
+    <string name="live_battery_info_temperature_current_power">Infos matériel en direct</string>
     <string name="show_live_battery_info_in_status">Afficher les infos batterie dans la barre d’état</string>
     <string name="temperature_c">Température (°C)</string>
     <string name="current_ma">Courant (mA)</string>

@@ -4,6 +4,7 @@ import android.content.res.Resources
 import androidx.annotation.StringRes
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.RestartScope
+import com.eggfine.hypergo.hook.core.BatteryTempSource
 import com.eggfine.hypergo.hook.core.BatteryVisualStyle
 import com.eggfine.hypergo.hook.core.ConnectAndAudioConfig
 import com.eggfine.hypergo.hook.core.MobileTypeFontStyle
@@ -432,6 +433,11 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
         switch(R.string.show_live_battery_info_in_status, { batteryDetailEnabled }, { copy(batteryDetailEnabled = it) })
         within(R.string.show_live_battery_info_in_status, { batteryDetailEnabled }) {
             switch(R.string.temperature_c, { batteryDetailShowTemp }, { copy(batteryDetailShowTemp = it) })
+            within(R.string.temperature_c, { batteryDetailShowTemp }) {
+                entry(R.string.temperature_source, { batteryDetailTempSource }, { copy(batteryDetailTempSource = it) }) {
+                    getString(BatteryTempSource.fromCode(it).labelRes)
+                }
+            }
             switch(R.string.current_ma, { batteryDetailShowCurrent }, { copy(batteryDetailShowCurrent = it) })
             switch(R.string.power_w, { batteryDetailShowPower }, { copy(batteryDetailShowPower = it) })
             switch(R.string.only_while_charging, { batteryDetailChargingOnly }, { copy(batteryDetailChargingOnly = it) })

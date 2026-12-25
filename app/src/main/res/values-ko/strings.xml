@@ -730,7 +730,7 @@
     <string name="outside_percentage_font_size">외부 백분율 글꼴 크기</string>
     <string name="inside_percentage_font_size">내부 백분율 글꼴 크기</string>
     <string name="percent_sign_vertical_offset">퍼센트 기호 세로 위치</string>
-    <string name="live_battery_info_temperature_current_power">실시간 배터리 정보</string>
+    <string name="live_battery_info_temperature_current_power">실시간 하드웨어 정보</string>
     <string name="show_live_battery_info_in_status">상태 표시줄에 실시간 배터리 정보 표시</string>
     <string name="temperature_c">온도(°C)</string>
     <string name="current_ma">전류(mA)</string>

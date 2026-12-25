@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -12,6 +13,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.eggfine.hypergo.R
+import com.eggfine.hypergo.data.TempSourceAvailability
+import com.eggfine.hypergo.hook.core.BatteryTempSource
 import com.eggfine.hypergo.hook.core.BatteryVisualStyle
 import com.eggfine.hypergo.hook.core.MobileTypeFontStyle
 import com.eggfine.hypergo.hook.core.PrefKeys
@@ -1083,6 +1086,22 @@ fun BatteryInfoPage(
                         checked = config.batteryDetailShowTemp,
                         onCheckedChange = { v -> onUpdate { it.copy(batteryDetailShowTemp = v) } }
                     )
+                    if (config.batteryDetailShowTemp) {
+                        val availableTempSources by TempSourceAvailability.availableSources.collectAsState()
+                        val selectedSourceIdx = availableTempSources
+                            .indexOfFirst { it.code == config.batteryDetailTempSource }
+                            .coerceAtLeast(0)
+                        HyperGoDivider()
+                        HyperGoDropdownItem(
+                            title = stringResource(R.string.temperature_source),
+                            options = availableTempSources.map { stringResource(it.labelRes) },
+                            selectedIndex = selectedSourceIdx,
+                            onSelectedIndexChange = { idx ->
+                                val chosen = availableTempSources.getOrNull(idx) ?: BatteryTempSource.BATTERY
+                                onUpdate { it.copy(batteryDetailTempSource = chosen.code) }
+                            }
+                        )
+                    }
                     HyperGoDivider()
                     HyperGoSwitchItem(
                         title = stringResource(R.string.current_ma),

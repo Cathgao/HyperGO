@@ -7,6 +7,7 @@ import android.os.Looper
 import androidx.annotation.StringRes
 import com.eggfine.hypergo.data.HyperGoPreferences
 import com.eggfine.hypergo.data.RunningConfigStore
+import com.eggfine.hypergo.data.TempSourceAvailability
 import com.eggfine.hypergo.data.editChanged
 import com.eggfine.hypergo.hook.core.PrefKeys
 import com.eggfine.hypergo.hook.core.StatusBarConfig
@@ -358,6 +359,7 @@ class HyperGoApp : Application(), XposedServiceHelper.OnServiceListener {
         runCatching {
             XposedServiceHelper.registerListener(this)
         }
+        TempSourceAvailability.detectOnceAsync()
     }
 
     override fun onServiceBind(service: XposedService) {

@@ -730,9 +730,14 @@
     <string name="outside_percentage_font_size">图标外百分比字号</string>
     <string name="inside_percentage_font_size">图标内百分比字号</string>
     <string name="percent_sign_vertical_offset">百分号上下位置</string>
-    <string name="live_battery_info_temperature_current_power">实时电池信息</string>
-    <string name="show_live_battery_info_in_status">在状态栏显示电池信息</string>
+    <string name="live_battery_info_temperature_current_power">实时硬件信息</string>
+    <string name="show_live_battery_info_in_status">在状态栏显示硬件信息</string>
     <string name="temperature_c">温度（℃）</string>
+    <string name="temperature_source">温度来源</string>
+    <string name="temp_source_battery">电池温度</string>
+    <string name="temp_source_virtual_skin">表面虚拟壳温</string>
+    <string name="temp_source_cpu_max">CPU温度</string>
+    <string name="temp_source_gpu">GPU温度</string>
     <string name="current_ma">电流（mA）</string>
     <string name="power_w">功率（W）</string>
     <string name="only_while_charging">只在充电时显示</string>

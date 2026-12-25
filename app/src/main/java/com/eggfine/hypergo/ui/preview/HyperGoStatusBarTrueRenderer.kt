@@ -2,9 +2,13 @@ package com.eggfine.hypergo.ui.preview
 
 import androidx.compose.ui.unit.Dp
 import com.eggfine.hypergo.ui.designsystem.WhileVisible
+import com.eggfine.hypergo.data.TempSourceAvailability
+import com.eggfine.hypergo.hook.core.BatteryTempSource
 import com.eggfine.hypergo.hook.core.FusedIconStyle
 import com.eggfine.hypergo.hook.core.FusedIconState
 import com.eggfine.hypergo.hook.core.FusedIconPainter
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.eggfine.hypergo.hook.core.RowItem
@@ -642,14 +646,19 @@ private data class RealBatterySnapshot(
 )
 
 @Composable
-private fun rememberRealBatterySnapshot(refreshSec: Int = 2): RealBatterySnapshot {
+private fun rememberRealBatterySnapshot(
+    refreshSec: Int = 2,
+    tempSourceCode: Int = BatteryTempSource.BATTERY.code
+): RealBatterySnapshot {
     val context = LocalContext.current
     var snapshot by remember { mutableStateOf(readBatterySnapshotOnce(context)) }
+    val tempSource = remember(tempSourceCode) { BatteryTempSource.fromCode(tempSourceCode) }
 
-    DisposableEffect(context) {
+    DisposableEffect(context, tempSource) {
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(ctx: Context?, intent: Intent?) {
-                snapshot = readBatterySnapshotOnce(context, intent)
+                val base = readBatterySnapshotOnce(context, intent)
+                snapshot = if (tempSource == BatteryTempSource.BATTERY) base else base.copy(tempC = snapshot.tempC)
             }
         }
         runCatching {
@@ -657,13 +666,22 @@ private fun rememberRealBatterySnapshot(refreshSec: Int = 2): RealBatterySnapsho
         }
         onDispose {
             runCatching { context.unregisterReceiver(receiver) }
+            TempSourceAvailability.releasePreviewReader()
         }
     }
 
-    WhileVisible(context, refreshSec) {
+    WhileVisible(context, refreshSec, tempSourceCode) {
         val intervalMs = refreshSec.coerceIn(1, 10) * 1000L
         while (true) {
-            snapshot = readBatterySnapshotOnce(context)
+            val base = readBatterySnapshotOnce(context)
+            snapshot = if (tempSource == BatteryTempSource.BATTERY) {
+                base
+            } else {
+                val hwTemp = withContext(Dispatchers.IO) {
+                    TempSourceAvailability.readTempForPreview(tempSource)
+                }
+                if (hwTemp != null) base.copy(tempC = hwTemp) else base
+            }
             delay(intervalMs)
         }
     }
@@ -1485,7 +1503,14 @@ private fun rememberStatusBarNow(config: StatusBarConfig): StatusBarNow {
     }
     return StatusBarNow(
         millis = millis,
-        battery = rememberRealBatterySnapshot(config.batteryDetailRefreshSec),
+        battery = rememberRealBatterySnapshot(
+            refreshSec = config.batteryDetailRefreshSec,
+            tempSourceCode = if (config.batteryDetailEnabled && config.batteryDetailShowTemp) {
+                config.batteryDetailTempSource
+            } else {
+                BatteryTempSource.BATTERY.code
+            }
+        ),
         showWifi = isWifiConnected || config.wifiCustomIconStyle != WifiIconStyle.DEFAULT.code,
         allowMobileType = !config.mobileHideType && (!isWifiConnected || mobileAlwaysShowType),
         remoteVer = remoteVer

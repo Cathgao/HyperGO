@@ -730,7 +730,7 @@
     <string name="outside_percentage_font_size">Schriftgröße Prozent außen</string>
     <string name="inside_percentage_font_size">Schriftgröße Prozent innen</string>
     <string name="percent_sign_vertical_offset">Vertikale Position des Prozentzeichens</string>
-    <string name="live_battery_info_temperature_current_power">Live-Akkuinfos</string>
+    <string name="live_battery_info_temperature_current_power">Live-Hardwareinfos</string>
     <string name="show_live_battery_info_in_status">Live-Akkuinfos in der Statusleiste anzeigen</string>
     <string name="temperature_c">Temperatur (°C)</string>
     <string name="current_ma">Stromstärke (mA)</string>
