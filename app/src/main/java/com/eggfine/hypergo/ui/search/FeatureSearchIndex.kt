@@ -850,6 +850,11 @@ object FeatureSearchIndex {
             setStatusBarBool = { c, v -> c.copy(batteryDetailShowTemp = v) }
         ),
         SearchableFeature(
+            id = "battery_info_temp_source",
+            titleRes = R.string.temperature_source,
+            targetPage = HyperGoSubPage.BATTERY_INFO
+        ),
+        SearchableFeature(
             id = "battery_info_current_ma",
             titleRes = R.string.current_ma,
             targetPage = HyperGoSubPage.BATTERY_INFO,

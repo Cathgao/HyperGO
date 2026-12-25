@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -12,7 +13,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.eggfine.hypergo.R
+import com.eggfine.hypergo.data.TempSourceAvailability
+import com.eggfine.hypergo.hook.core.BatteryTempSource
 import com.eggfine.hypergo.hook.core.BatteryVisualStyle
+import com.eggfine.hypergo.hook.core.HardwareTempReader
 import com.eggfine.hypergo.hook.core.MobileTypeFontStyle
 import com.eggfine.hypergo.hook.core.PrefKeys
 import com.eggfine.hypergo.hook.core.SignalIconStyle
@@ -32,9 +36,11 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoStatusBarLivePreview
 import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoTextInputItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoVisualStyleSelector
+import com.eggfine.hypergo.ui.designsystem.WhileVisible
 import com.eggfine.hypergo.ui.designsystem.rememberBatteryStyleOptions
 import com.eggfine.hypergo.ui.designsystem.rememberSignalStyleOptions
 import com.eggfine.hypergo.ui.designsystem.rememberWifiStyleOptions
+import kotlinx.coroutines.delay
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -1083,6 +1089,41 @@ fun BatteryInfoPage(
                         checked = config.batteryDetailShowTemp,
                         onCheckedChange = { v -> onUpdate { it.copy(batteryDetailShowTemp = v) } }
                     )
+                    if (config.batteryDetailShowTemp) {
+                        WhileVisible(Unit) {
+                            while (true) {
+                                TempSourceAvailability.refreshIfNeededAsync()
+                                delay(HardwareTempReader.DEFAULT_RETRY_COOLDOWN_MS)
+                            }
+                        }
+                        val availableTempSources by TempSourceAvailability.availableSources.collectAsState()
+                        val savedSource = BatteryTempSource.fromCode(config.batteryDetailTempSource)
+                        val savedIndexInAvailable = availableTempSources.indexOf(savedSource)
+                        val isSavedAvailable = savedIndexInAvailable >= 0
+                        val displayedSources = if (isSavedAvailable) {
+                            availableTempSources
+                        } else {
+                            availableTempSources + savedSource
+                        }
+                        val selectedSourceIdx = if (isSavedAvailable) savedIndexInAvailable else displayedSources.lastIndex
+                        val unavailableSuffix = stringResource(R.string.temp_source_unavailable)
+                        HyperGoDivider()
+                        HyperGoDropdownItem(
+                            title = stringResource(R.string.temperature_source),
+                            summary = if (isSavedAvailable) null else stringResource(R.string.temp_source_unavailable_summary),
+                            options = displayedSources.map { src ->
+                                val label = stringResource(src.labelRes)
+                                if (src == savedSource && !isSavedAvailable) "$label ($unavailableSuffix)" else label
+                            },
+                            selectedIndex = selectedSourceIdx,
+                            onSelectedIndexChange = { idx ->
+                                val chosen = displayedSources.getOrNull(idx) ?: return@HyperGoDropdownItem
+                                if (chosen != savedSource || isSavedAvailable) {
+                                    onUpdate { it.copy(batteryDetailTempSource = chosen.code) }
+                                }
+                            }
+                        )
+                    }
                     HyperGoDivider()
                     HyperGoSwitchItem(
                         title = stringResource(R.string.current_ma),
@@ -1173,7 +1214,7 @@ fun BatteryInfoPage(
                         title = stringResource(R.string.font_size),
                         value = config.batteryDetailTextSizeSp,
                         valueRange = 6.5f..14f,
-                        defaultValue = 9.5f,
+                        defaultValue = 8.0f,
                         unitSuffix = "sp",
                         isInteger = false,
                         liveUpdateWhileDragging = true,

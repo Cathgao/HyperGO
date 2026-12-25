@@ -124,6 +124,7 @@ object PrefKeys {
 
     const val BATTERY_DETAIL_ENABLED = "sb_bat_detail_en"
     const val BATTERY_DETAIL_SHOW_TEMP = "sb_bat_detail_temp"
+    const val BATTERY_DETAIL_TEMP_SOURCE = "sb_bat_detail_temp_src" // 0=battery, 1=virtualSkin, 2=cpuMax, 3=gpu
     const val BATTERY_DETAIL_SHOW_CURRENT = "sb_bat_detail_curr"
     const val BATTERY_DETAIL_SHOW_POWER = "sb_bat_detail_power"
     const val BATTERY_DETAIL_CHARGING_ONLY = "sb_bat_detail_chg_only"
@@ -218,6 +219,17 @@ enum class StatusBarTapAction(val code: Int, @StringRes val labelRes: Int) {
 
     companion object {
         fun fromCode(code: Int): StatusBarTapAction = entries.firstOrNull { it.code == code } ?: DEFAULT
+    }
+}
+
+enum class BatteryTempSource(val code: Int, @StringRes val labelRes: Int) {
+    BATTERY(0, R.string.temp_source_battery),
+    VIRTUAL_SKIN(1, R.string.temp_source_virtual_skin),
+    CPU_MAX(2, R.string.temp_source_cpu_max),
+    GPU(3, R.string.temp_source_gpu);
+
+    companion object {
+        fun fromCode(code: Int): BatteryTempSource = entries.firstOrNull { it.code == code } ?: BATTERY
     }
 }
 
@@ -525,6 +537,7 @@ data class StatusBarConfig(
 
     val batteryDetailEnabled: Boolean = false,
     val batteryDetailShowTemp: Boolean = true,
+    val batteryDetailTempSource: Int = BatteryTempSource.BATTERY.code,
     val batteryDetailShowCurrent: Boolean = true,
     val batteryDetailShowPower: Boolean = true,
     val batteryDetailChargingOnly: Boolean = false,
@@ -536,7 +549,7 @@ data class StatusBarConfig(
     val batteryDetailDecimalTemp: Boolean = true,
     val batteryDetailHideUnit: Boolean = false,
     val batteryDetailRefreshSec: Int = 2,
-    val batteryDetailTextSizeSp: Float = 9.5f,
+    val batteryDetailTextSizeSp: Float = 8.0f,
     val batteryDetailBold: Boolean = false,
     val batteryDetailFixedWidth: Boolean = true,
 
@@ -839,6 +852,7 @@ data class StatusBarConfig(
 
         editor.putBoolean(PrefKeys.BATTERY_DETAIL_ENABLED, batteryDetailEnabled)
         editor.putBoolean(PrefKeys.BATTERY_DETAIL_SHOW_TEMP, batteryDetailShowTemp)
+        editor.putInt(PrefKeys.BATTERY_DETAIL_TEMP_SOURCE, batteryDetailTempSource)
         editor.putBoolean(PrefKeys.BATTERY_DETAIL_SHOW_CURRENT, batteryDetailShowCurrent)
         editor.putBoolean(PrefKeys.BATTERY_DETAIL_SHOW_POWER, batteryDetailShowPower)
         editor.putBoolean(PrefKeys.BATTERY_DETAIL_CHARGING_ONLY, batteryDetailChargingOnly)
@@ -1038,6 +1052,7 @@ data class StatusBarConfig(
 
                 batteryDetailEnabled = sp.getBoolean(PrefKeys.BATTERY_DETAIL_ENABLED, false),
                 batteryDetailShowTemp = sp.getBoolean(PrefKeys.BATTERY_DETAIL_SHOW_TEMP, true),
+                batteryDetailTempSource = sp.getInt(PrefKeys.BATTERY_DETAIL_TEMP_SOURCE, 0).coerceIn(0, 3),
                 batteryDetailShowCurrent = sp.getBoolean(PrefKeys.BATTERY_DETAIL_SHOW_CURRENT, true),
                 batteryDetailShowPower = sp.getBoolean(PrefKeys.BATTERY_DETAIL_SHOW_POWER, true),
                 batteryDetailChargingOnly = sp.getBoolean(PrefKeys.BATTERY_DETAIL_CHARGING_ONLY, false),
@@ -1049,7 +1064,7 @@ data class StatusBarConfig(
                 batteryDetailDecimalTemp = sp.getBoolean(PrefKeys.BATTERY_DETAIL_DECIMAL_TEMP, true),
                 batteryDetailHideUnit = sp.getBoolean(PrefKeys.BATTERY_DETAIL_HIDE_UNIT, false),
                 batteryDetailRefreshSec = sp.getInt(PrefKeys.BATTERY_DETAIL_REFRESH_SEC, 2).coerceIn(1, 10),
-                batteryDetailTextSizeSp = sp.getFloat(PrefKeys.BATTERY_DETAIL_TEXT_SIZE, 9.5f).coerceIn(6f, 16f),
+                batteryDetailTextSizeSp = sp.getFloat(PrefKeys.BATTERY_DETAIL_TEXT_SIZE, 8.0f).coerceIn(6f, 16f),
                 batteryDetailBold = sp.getBoolean(PrefKeys.BATTERY_DETAIL_BOLD, false),
                 batteryDetailFixedWidth = sp.getBoolean(PrefKeys.BATTERY_DETAIL_FIXED_WIDTH, true),
 

@@ -60,12 +60,16 @@ class HookConfigStore(private val module: XposedModule) {
     }
 
     private fun applyChanges(sp: SharedPreferences) {
+        val wasEnabled = moduleEnabled
         val oldStatusBar = statusBar
         val oldSystem = system
         reloadFrom(sp)
         val sbSnapshot = statusBar
-        if (sbSnapshot != oldStatusBar) {
-            for (cb in changeListeners) runCatching { cb(sbSnapshot) }.onFailure(::noteFailure)
+        // Pausing only changes MODULE_ENABLED. Stop active views and restore the saved
+        // configuration on resume even when no individual status bar preference changed.
+        if (wasEnabled != moduleEnabled || sbSnapshot != oldStatusBar) {
+            val effective = if (moduleEnabled) sbSnapshot else StatusBarConfig()
+            for (cb in changeListeners) runCatching { cb(effective) }.onFailure(::noteFailure)
         }
         val sysSnapshot = system
         if (sysSnapshot != oldSystem) {

@@ -2,9 +2,13 @@ package com.eggfine.hypergo.ui.preview
 
 import androidx.compose.ui.unit.Dp
 import com.eggfine.hypergo.ui.designsystem.WhileVisible
+import com.eggfine.hypergo.data.TempSourceAvailability
+import com.eggfine.hypergo.hook.core.BatteryTempSource
 import com.eggfine.hypergo.hook.core.FusedIconStyle
 import com.eggfine.hypergo.hook.core.FusedIconState
 import com.eggfine.hypergo.hook.core.FusedIconPainter
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlin.coroutines.resume
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.eggfine.hypergo.hook.core.RowItem
@@ -642,14 +646,25 @@ private data class RealBatterySnapshot(
 )
 
 @Composable
-private fun rememberRealBatterySnapshot(refreshSec: Int = 2): RealBatterySnapshot {
+private fun rememberRealBatterySnapshot(
+    refreshSec: Int = 2,
+    tempSourceCode: Int = BatteryTempSource.BATTERY.code
+): RealBatterySnapshot {
     val context = LocalContext.current
-    var snapshot by remember { mutableStateOf(readBatterySnapshotOnce(context)) }
+    val tempSource = remember(tempSourceCode) { BatteryTempSource.fromCode(tempSourceCode) }
+    var snapshot by remember(context) {
+        val base = readBatterySnapshotOnce(context)
+        mutableStateOf(if (tempSource == BatteryTempSource.BATTERY) base else base.copy(tempC = Float.NaN))
+    }
 
-    DisposableEffect(context) {
+    DisposableEffect(context, tempSource) {
+        if (tempSource != BatteryTempSource.BATTERY) {
+            snapshot = snapshot.copy(tempC = Float.NaN)
+        }
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(ctx: Context?, intent: Intent?) {
-                snapshot = readBatterySnapshotOnce(context, intent)
+                val base = readBatterySnapshotOnce(context, intent)
+                snapshot = if (tempSource == BatteryTempSource.BATTERY) base else base.copy(tempC = snapshot.tempC)
             }
         }
         runCatching {
@@ -657,13 +672,25 @@ private fun rememberRealBatterySnapshot(refreshSec: Int = 2): RealBatterySnapsho
         }
         onDispose {
             runCatching { context.unregisterReceiver(receiver) }
+            TempSourceAvailability.releasePreviewReader()
         }
     }
 
-    WhileVisible(context, refreshSec) {
+    WhileVisible(context, refreshSec, tempSourceCode) {
         val intervalMs = refreshSec.coerceIn(1, 10) * 1000L
         while (true) {
-            snapshot = readBatterySnapshotOnce(context)
+            val base = readBatterySnapshotOnce(context)
+            snapshot = if (tempSource == BatteryTempSource.BATTERY) {
+                base
+            } else {
+                val hwTemp = suspendCancellableCoroutine<Float?> { cont ->
+                    TempSourceAvailability.readTempForPreviewAsync(tempSource) { value ->
+                        if (cont.isActive) cont.resume(value)
+                    }
+                }
+                // Never silently fall back to battery temperature for a selected hardware source.
+                base.copy(tempC = hwTemp ?: Float.NaN)
+            }
             delay(intervalMs)
         }
     }
@@ -1485,7 +1512,14 @@ private fun rememberStatusBarNow(config: StatusBarConfig): StatusBarNow {
     }
     return StatusBarNow(
         millis = millis,
-        battery = rememberRealBatterySnapshot(config.batteryDetailRefreshSec),
+        battery = rememberRealBatterySnapshot(
+            refreshSec = config.batteryDetailRefreshSec,
+            tempSourceCode = if (config.batteryDetailEnabled && config.batteryDetailShowTemp) {
+                config.batteryDetailTempSource
+            } else {
+                BatteryTempSource.BATTERY.code
+            }
+        ),
         showWifi = isWifiConnected || config.wifiCustomIconStyle != WifiIconStyle.DEFAULT.code,
         allowMobileType = !config.mobileHideType && (!isWifiConnected || mobileAlwaysShowType),
         remoteVer = remoteVer
@@ -2601,7 +2635,7 @@ private fun TrueBatteryDetailLabel(
             val u = if (config.batteryDetailHideUnit) "" else "W"
             add("%.1f%s".format(Locale.US, watts, u))
         }
-        if (config.batteryDetailShowTemp) {
+        if (config.batteryDetailShowTemp && snapshot.tempC.isFinite()) {
             val u = if (config.batteryDetailHideUnit) "" else "℃"
             val t = if (config.batteryDetailDecimalTemp) {
                 "%.1f".format(Locale.US, snapshot.tempC)
@@ -2622,14 +2656,33 @@ private fun TrueBatteryDetailLabel(
     }
 
     val density = LocalDensity.current
-    val tf = remember(config.fontEnabled, config.fontMode, config.fontWeightBattery, config.batteryDetailBold, remoteVer) {
-        if (config.fontEnabled && config.fontWeightBattery >= 100) {
-            PreviewAssetCache.resolveGlobalTypeface(config, config.fontWeightBattery, 560, remoteVer)
+    val tf = remember(
+        config.fontEnabled,
+        config.fontMode,
+        config.fontWeightBattery,
+        config.fontWeightNetSpeed,
+        config.fontWeightClock,
+        config.batteryDetailBold,
+        remoteVer
+    ) {
+        val explicitWeight = when {
+            config.fontWeightBattery >= 100 -> config.fontWeightBattery
+            config.fontWeightNetSpeed >= 100 -> config.fontWeightNetSpeed
+            config.fontWeightClock >= 100 -> config.fontWeightClock
+            else -> 0
+        }
+        if (config.fontEnabled && (explicitWeight >= 100 || config.fontMode != 0)) {
+            PreviewAssetCache.resolveGlobalTypeface(
+                config,
+                if (explicitWeight >= 100) explicitWeight else if (config.batteryDetailBold) 700 else 630,
+                630,
+                remoteVer
+            )
         } else {
             PreviewAssetCache.resolveGlobalTypeface(
                 config = null,
                 targetWeight = 0,
-                fallbackWeight = if (config.batteryDetailBold) 650 else 500,
+                fallbackWeight = if (config.batteryDetailBold) 700 else 630,
                 remoteVer = remoteVer
             )
         }

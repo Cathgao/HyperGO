@@ -35,7 +35,7 @@
     <string name="search_kw_bat_icon_scale">battery size battery scale icon scale enlarge shrink bigger smaller</string>
     <string name="search_kw_bat_icon_scale_inside">battery size battery scale icon scale inner number inside percentage proportional</string>
     <string name="search_kw_bat_hide_chg">charging bolt lightning battery icon percent sign</string>
-    <string name="search_kw_bat_detail">temperature current power consumption watts w ma charging info live battery details</string>
+    <string name="search_kw_bat_detail">temperature source current power consumption watts w ma charging info live battery hardware details cpu gpu skin virtual sensor formula</string>
     <string name="search_kw_netspeed_en">network speed rate single line two lines upload download split refresh interval unit arrows triangles kb mb</string>
     <string name="search_kw_netspeed_autohide">hide network speed low threshold idle hide</string>
     <string name="search_kw_notif_max_icons">notification icons limit count more notifications fold dot</string>
