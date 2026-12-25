@@ -350,9 +350,17 @@ class NetworkSpeedHookStrategy : HookStrategy {
      * what counts is where the container puts the row. A null [mode] gives back the stock position.
      */
     private fun alignRows(numTv: TextView?, unitTv: TextView?, mode: Int?) {
-        // Each text ends with a space as wide as its font is large. Level that out, so the right edges meet.
-        val numSpace = if (mode == ALIGN_RIGHT) numTv?.paint?.measureText(" ") ?: 0f else 0f
-        val unitSpace = if (mode == ALIGN_RIGHT) unitTv?.paint?.measureText(" ") ?: 0f else 0f
+        // Only level out trailing space when the current text actually ends with one.
+        val numSpace = if (mode == ALIGN_RIGHT && numTv?.text?.endsWith(' ') == true) {
+            numTv.paint.measureText(" ")
+        } else {
+            0f
+        }
+        val unitSpace = if (mode == ALIGN_RIGHT && unitTv?.text?.endsWith(' ') == true) {
+            unitTv.paint.measureText(" ")
+        } else {
+            0f
+        }
         alignRow(numTv, mode, rightMargin = (unitSpace - numSpace).roundToInt().coerceAtLeast(0))
         alignRow(unitTv, mode, rightMargin = (numSpace - unitSpace).roundToInt().coerceAtLeast(0))
     }
@@ -387,11 +395,17 @@ class NetworkSpeedHookStrategy : HookStrategy {
     ) {
         val upVal = formatCompact(currentUpBytesPerSec, sb.netSpeedUnitStyle)
         val downVal = formatCompact(currentDownBytesPerSec, sb.netSpeedUnitStyle)
-        val topLine = if (sb.netSpeedSwapIcon) "$upVal$upIcon " else "$upIcon$upVal "
-        val botLine = if (sb.netSpeedSwapIcon) "$downVal$downIcon " else "$downIcon$downVal "
+        val topLine = if (sb.netSpeedSwapIcon) "$upVal$upIcon" else "$upIcon$upVal"
+        val botLine = if (sb.netSpeedSwapIcon) "$downVal$downIcon" else "$downIcon$downVal"
         numTv?.text = topLine
         unitTv?.text = botLine
         unitTv?.visibility = View.VISIBLE
+        // Keep a consistent compact trailing gap instead of a full font-width space character.
+        val container = numTv?.parent as? View ?: return
+        val endPad = ReflectHelper.dpToPx(container.context, 2f)
+        if (container.paddingEnd != endPad) {
+            container.setPaddingRelative(container.paddingStart, container.paddingTop, endPad, container.paddingBottom)
+        }
     }
 
     private fun applySpeedFontAndScale(module: XposedModule, view: View, sb: StatusBarConfig) {

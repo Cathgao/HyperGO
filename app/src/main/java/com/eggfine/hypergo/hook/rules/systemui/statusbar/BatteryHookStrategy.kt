@@ -75,6 +75,7 @@ class BatteryHookStrategy : HookStrategy {
     private var tempHandler: Handler? = null
     @Volatile
     private var loggedTempSourceCode: Int = -1
+    private var cachedStyleRefTv: WeakReference<TextView>? = null
     private val trackedBatteryViews = ConcurrentHashMap<Int, WeakReference<ViewGroup>>()
     private val trackedHollowViews = ConcurrentHashMap<Int, WeakReference<View>>()
     private val trackedIconViews = ConcurrentHashMap<Int, WeakReference<View>>()
@@ -1005,8 +1006,6 @@ class BatteryHookStrategy : HookStrategy {
             tag = DETAIL_VIEW_TAG
             gravity = Gravity.CENTER
             includeFontPadding = false
-            val padH = ReflectHelper.dpToPx(context, 3f)
-            setPaddingRelative(padH, 0, padH, 0)
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
@@ -1017,6 +1016,13 @@ class BatteryHookStrategy : HookStrategy {
 
         // The container lays out nothing but its own children, so the text needs a reserved place.
         val sb = config.statusBar
+        val padOuter = ReflectHelper.dpToPx(batteryView.context, 3f)
+        val padInner = ReflectHelper.dpToPx(batteryView.context, 0.5f)
+        if (sb.batteryDetailLeftSide) {
+            detailTv.setPaddingRelative(padInner, 0, padOuter, 0)
+        } else {
+            detailTv.setPaddingRelative(padOuter, 0, padInner, 0)
+        }
         val place = if (sb.batteryDetailLeftSide) {
             SystemIconExtras.Place.BEFORE_BATTERY
         } else {
@@ -1183,20 +1189,86 @@ class BatteryHookStrategy : HookStrategy {
         detailTv.setLineSpacing(0f, 0.88f)
         detailTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, sb.batteryDetailTextSizeSp)
         detailTv.fontFeatureSettings = if (sb.batteryDetailFixedWidth) "tnum" else null
-        // Re-resolve the font only when the font settings change, not on every refresh.
-        val fontKey = "${sb.fontEnabled}|${sb.fontMode}|${sb.fontWeightBattery}|${sb.batteryDetailBold}"
-        if (detailTv.getTag(DETAIL_FONT_KEY_TAG) != fontKey) {
-            if (sb.fontEnabled && sb.fontWeightBattery >= 100) {
-                StatusBarFontHelper.applyToTextView(module, sb, detailTv, sb.fontWeightBattery)
-            } else {
-                detailTv.typeface = if (sb.batteryDetailBold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
-            }
-            detailTv.setTag(DETAIL_FONT_KEY_TAG, fontKey)
-        }
+        applyDetailTypography(module, detailTv, batteryView, sb)
         if (!android.text.TextUtils.equals(detailTv.text, text)) {
             detailTv.text = text
         }
         syncDetailViewColor(batteryView)
+    }
+
+    /**
+     * Aligns the hardware detail text's typeface, variable-font weight and letter spacing
+     * with HyperOS's native status bar typography (`mipro-bold`, mapped to `wght=630` on HyperOS 4),
+     * matching `NetworkSpeedView` and `MiuiClock` instead of dropping to thin regular or over-bold `wght=700`.
+     */
+    private fun applyDetailTypography(
+        module: XposedModule,
+        detailTv: TextView,
+        batteryView: ViewGroup,
+        sb: StatusBarConfig
+    ) {
+        var refTv = cachedStyleRefTv?.get()?.takeIf { it.isAttachedToWindow }
+        if (refTv == null) {
+            refTv = findSiblingStyleTextView(batteryView)
+            // Cache only when we actually found NetworkSpeedView so we don't lock onto a fallback view forever.
+            if (refTv != null && refTv.id != View.NO_ID && refTv.parent?.javaClass?.name == "android.widget.FrameLayout") {
+                cachedStyleRefTv = WeakReference(refTv)
+            }
+        }
+        val refId = if (refTv != null) System.identityHashCode(refTv) else 0
+        val fontKey = "${sb.fontEnabled}|${sb.fontMode}|${sb.fontWeightBattery}|${sb.fontWeightNetSpeed}|${sb.fontWeightClock}|${sb.batteryDetailBold}|$refId"
+        if (detailTv.getTag(DETAIL_FONT_KEY_TAG) == fontKey) return
+
+        val explicitWeight = when {
+            sb.fontWeightBattery >= 100 -> sb.fontWeightBattery
+            sb.fontWeightNetSpeed >= 100 -> sb.fontWeightNetSpeed
+            sb.fontWeightClock >= 100 -> sb.fontWeightClock
+            else -> 0
+        }
+        if (sb.fontEnabled && (explicitWeight >= 100 || sb.fontMode != 0)) {
+            val weight = if (explicitWeight >= 100) explicitWeight else if (sb.batteryDetailBold) 700 else 630
+            StatusBarFontHelper.applyToTextView(module, sb, detailTv, weight)
+        } else {
+            val targetFamily = if (sb.batteryDetailBold) "mipro-heavy" else "mipro-bold"
+            val matchedTf = runCatching { Typeface.create(targetFamily, Typeface.BOLD) }.getOrNull()
+                ?: refTv?.typeface
+                ?: Typeface.DEFAULT_BOLD
+            detailTv.typeface = matchedTf
+            val refFvs = if (!sb.batteryDetailBold) refTv?.fontVariationSettings else null
+            if (!refFvs.isNullOrBlank()) {
+                detailTv.fontVariationSettings = refFvs
+            } else if (detailTv.fontVariationSettings != null) {
+                detailTv.fontVariationSettings = null
+            }
+        }
+        if (refTv != null) {
+            detailTv.letterSpacing = refTv.letterSpacing
+        }
+        detailTv.setTag(DETAIL_FONT_KEY_TAG, fontKey)
+    }
+
+    private fun findSiblingStyleTextView(batteryView: ViewGroup): TextView? {
+        // Walk up at most 2 containers (battery -> system_icons -> status_bar_contents) to find NetworkSpeedView.
+        var container: ViewGroup? = batteryView.parent as? ViewGroup
+        repeat(2) {
+            val cur = container ?: return@repeat
+            findNetSpeedNumberText(cur)?.let { return it }
+            container = cur.parent as? ViewGroup
+        }
+        return ReflectHelper.getFieldValue<TextView>(batteryView, "mBatteryPercentView")
+    }
+
+    private fun findNetSpeedNumberText(root: ViewGroup): TextView? {
+        for (i in 0 until root.childCount) {
+            val child = root.getChildAt(i) ?: continue
+            if (child.javaClass.name.endsWith("NetworkSpeedView")) {
+                ReflectHelper.getFieldValue<TextView>(child, "mNetworkSpeedNumberText")?.let { return it }
+            }
+            if (child is ViewGroup && child.childCount in 1..24) {
+                findNetSpeedNumberText(child)?.let { return it }
+            }
+        }
+        return null
     }
 
     companion object {

@@ -549,7 +549,7 @@ data class StatusBarConfig(
     val batteryDetailDecimalTemp: Boolean = true,
     val batteryDetailHideUnit: Boolean = false,
     val batteryDetailRefreshSec: Int = 2,
-    val batteryDetailTextSizeSp: Float = 9.5f,
+    val batteryDetailTextSizeSp: Float = 8.0f,
     val batteryDetailBold: Boolean = false,
     val batteryDetailFixedWidth: Boolean = true,
 
@@ -1064,7 +1064,7 @@ data class StatusBarConfig(
                 batteryDetailDecimalTemp = sp.getBoolean(PrefKeys.BATTERY_DETAIL_DECIMAL_TEMP, true),
                 batteryDetailHideUnit = sp.getBoolean(PrefKeys.BATTERY_DETAIL_HIDE_UNIT, false),
                 batteryDetailRefreshSec = sp.getInt(PrefKeys.BATTERY_DETAIL_REFRESH_SEC, 2).coerceIn(1, 10),
-                batteryDetailTextSizeSp = sp.getFloat(PrefKeys.BATTERY_DETAIL_TEXT_SIZE, 9.5f).coerceIn(6f, 16f),
+                batteryDetailTextSizeSp = sp.getFloat(PrefKeys.BATTERY_DETAIL_TEXT_SIZE, 8.0f).coerceIn(6f, 16f),
                 batteryDetailBold = sp.getBoolean(PrefKeys.BATTERY_DETAIL_BOLD, false),
                 batteryDetailFixedWidth = sp.getBoolean(PrefKeys.BATTERY_DETAIL_FIXED_WIDTH, true),
 

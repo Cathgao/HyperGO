@@ -2647,14 +2647,33 @@ private fun TrueBatteryDetailLabel(
     }
 
     val density = LocalDensity.current
-    val tf = remember(config.fontEnabled, config.fontMode, config.fontWeightBattery, config.batteryDetailBold, remoteVer) {
-        if (config.fontEnabled && config.fontWeightBattery >= 100) {
-            PreviewAssetCache.resolveGlobalTypeface(config, config.fontWeightBattery, 560, remoteVer)
+    val tf = remember(
+        config.fontEnabled,
+        config.fontMode,
+        config.fontWeightBattery,
+        config.fontWeightNetSpeed,
+        config.fontWeightClock,
+        config.batteryDetailBold,
+        remoteVer
+    ) {
+        val explicitWeight = when {
+            config.fontWeightBattery >= 100 -> config.fontWeightBattery
+            config.fontWeightNetSpeed >= 100 -> config.fontWeightNetSpeed
+            config.fontWeightClock >= 100 -> config.fontWeightClock
+            else -> 0
+        }
+        if (config.fontEnabled && (explicitWeight >= 100 || config.fontMode != 0)) {
+            PreviewAssetCache.resolveGlobalTypeface(
+                config,
+                if (explicitWeight >= 100) explicitWeight else if (config.batteryDetailBold) 700 else 630,
+                630,
+                remoteVer
+            )
         } else {
             PreviewAssetCache.resolveGlobalTypeface(
                 config = null,
                 targetWeight = 0,
-                fallbackWeight = if (config.batteryDetailBold) 650 else 500,
+                fallbackWeight = if (config.batteryDetailBold) 700 else 630,
                 remoteVer = remoteVer
             )
         }

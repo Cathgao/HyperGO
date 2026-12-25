@@ -1192,7 +1192,7 @@ fun BatteryInfoPage(
                         title = stringResource(R.string.font_size),
                         value = config.batteryDetailTextSizeSp,
                         valueRange = 6.5f..14f,
-                        defaultValue = 9.5f,
+                        defaultValue = 8.0f,
                         unitSuffix = "sp",
                         isInteger = false,
                         liveUpdateWhileDragging = true,
