@@ -7,8 +7,8 @@ import com.eggfine.hypergo.hook.core.BatteryTempSource
 import com.eggfine.hypergo.hook.core.FusedIconStyle
 import com.eggfine.hypergo.hook.core.FusedIconState
 import com.eggfine.hypergo.hook.core.FusedIconPainter
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlin.coroutines.resume
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.eggfine.hypergo.hook.core.RowItem
@@ -651,10 +651,16 @@ private fun rememberRealBatterySnapshot(
     tempSourceCode: Int = BatteryTempSource.BATTERY.code
 ): RealBatterySnapshot {
     val context = LocalContext.current
-    var snapshot by remember { mutableStateOf(readBatterySnapshotOnce(context)) }
     val tempSource = remember(tempSourceCode) { BatteryTempSource.fromCode(tempSourceCode) }
+    var snapshot by remember(context) {
+        val base = readBatterySnapshotOnce(context)
+        mutableStateOf(if (tempSource == BatteryTempSource.BATTERY) base else base.copy(tempC = Float.NaN))
+    }
 
     DisposableEffect(context, tempSource) {
+        if (tempSource != BatteryTempSource.BATTERY) {
+            snapshot = snapshot.copy(tempC = Float.NaN)
+        }
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(ctx: Context?, intent: Intent?) {
                 val base = readBatterySnapshotOnce(context, intent)
@@ -677,10 +683,13 @@ private fun rememberRealBatterySnapshot(
             snapshot = if (tempSource == BatteryTempSource.BATTERY) {
                 base
             } else {
-                val hwTemp = withContext(Dispatchers.IO) {
-                    TempSourceAvailability.readTempForPreview(tempSource)
+                val hwTemp = suspendCancellableCoroutine<Float?> { cont ->
+                    TempSourceAvailability.readTempForPreviewAsync(tempSource) { value ->
+                        if (cont.isActive) cont.resume(value)
+                    }
                 }
-                if (hwTemp != null) base.copy(tempC = hwTemp) else base
+                // Never silently fall back to battery temperature for a selected hardware source.
+                base.copy(tempC = hwTemp ?: Float.NaN)
             }
             delay(intervalMs)
         }
@@ -2626,7 +2635,7 @@ private fun TrueBatteryDetailLabel(
             val u = if (config.batteryDetailHideUnit) "" else "W"
             add("%.1f%s".format(Locale.US, watts, u))
         }
-        if (config.batteryDetailShowTemp) {
+        if (config.batteryDetailShowTemp && snapshot.tempC.isFinite()) {
             val u = if (config.batteryDetailHideUnit) "" else "℃"
             val t = if (config.batteryDetailDecimalTemp) {
                 "%.1f".format(Locale.US, snapshot.tempC)

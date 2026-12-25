@@ -738,6 +738,8 @@
     <string name="temp_source_virtual_skin">表面虚拟壳温</string>
     <string name="temp_source_cpu_max">CPU温度</string>
     <string name="temp_source_gpu">GPU温度</string>
+    <string name="temp_source_unavailable">不可用</string>
+    <string name="temp_source_unavailable_summary">当前已选来源不可用，仅隐藏温度，电流与功率正常显示</string>
     <string name="current_ma">电流（mA）</string>
     <string name="power_w">功率（W）</string>
     <string name="only_while_charging">只在充电时显示</string>

@@ -6,73 +6,116 @@ import java.io.RandomAccessFile
 import java.lang.reflect.Method
 import java.nio.ByteBuffer
 import java.nio.channels.FileChannel
+import java.util.concurrent.Executor
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.abs
 
 /**
- * Low-overhead hardware temperature reader shared between SystemUI (`BatteryHookStrategy`),
- * `system_server` (`SystemBridge`), and the HyperGO app (fallback probe/preview).
- *
- * Design goals:
- * - Zero shell / `su` subprocesses.
- * - One-time discovery of thermal zone paths & `VIRTUAL-SENSOR-FORMULA` definition.
- * - Deduplicated sysfs reads with reused 32-byte `ByteBuffer` and allocation-free ASCII parsing.
- * - Optional persistent `FileChannel`s (`pread(0)`) for the single active polling source only,
- *   released immediately via [release] on detach, screen off, disable, or source change.
- * - Seamless fallback to `IThermalService.getCurrentTemperaturesWithType(type)` when sysfs
- *   is blocked by SELinux (e.g., privileged `system_app` / `system_server`).
+ * Shared single-threaded daemon executor for all thermal sysfs / Binder reads and cleanup.
+ * Keeps I/O and `FileChannel.close()` strictly off the main UI thread.
  */
-class HardwareTempReader(private val keepOpen: Boolean = true) {
+object TempIoExecutor : Executor {
+    private val executor by lazy {
+        Executors.newSingleThreadExecutor { runnable ->
+            Thread(runnable, "HyperGO-TempIO").apply { isDaemon = true }
+        }
+    }
 
-    private val lock = Any()
+    override fun execute(command: Runnable) {
+        executor.execute(command)
+    }
+}
+
+/**
+ * Low-overhead hardware temperature reader shared between SystemUI (`BatteryHookStrategy`),
+ * `system_server` (`SystemBridge`), and the HyperGO app (probe/preview).
+ *
+ * Design guarantees:
+ * - Zero shell / `su` subprocesses.
+ * - One-time discovery of thermal zone paths, locked [UnitScale] per sensor, and
+ *   `VIRTUAL-SENSOR-FORMULA` definition.
+ * - Deduplicated sysfs reads with reused 32-byte `ByteBuffer` and allocation-free ASCII parsing.
+ * - Non-blocking [release]: marks cleanup pending and queues channel closing onto [ioExecutor]
+ *   so main-thread callers (detach, screen-off, Compose dispose) never wait on in-flight I/O.
+ * - Retry cooldown on failed probes and automatic plan invalidation after consecutive read failures.
+ */
+class HardwareTempReader(
+    private val keepOpen: Boolean = true,
+    private val thermalRootDir: File = File("/sys/class/thermal"),
+    private val formulaConfCandidates: Array<String> = DEFAULT_FORMULA_CONF_CANDIDATES,
+    private val boardSensorPath: String = DEFAULT_BOARD_SENSOR_PATH,
+    private val clockMs: () -> Long = System::currentTimeMillis,
+    private val retryCooldownMs: Long = DEFAULT_RETRY_COOLDOWN_MS,
+    private val maxConsecutiveFailures: Int = DEFAULT_MAX_CONSECUTIVE_FAILURES,
+    private val ioExecutor: Executor = TempIoExecutor,
+    private val thermalServiceReader: ((type: Int) -> Float?)? = null,
+    private val bridgeFallbackReader: ((sourceCode: Int) -> Float?)? = null
+) {
+    private val ioLock = Any()
     private val readBuf = ByteArray(32)
     private val readByteBuf = ByteBuffer.wrap(readBuf)
+    private val releasePending = AtomicBoolean(false)
 
     @Volatile
     private var zoneMap: Map<String, String>? = null
 
-    private val plans = HashMap<Int, SourcePlan>(4)
+    private val plans = HashMap<Int, CachedPlan>(4)
     private var activeSourceCode: Int = -1
     private var activeChannels: Array<FileChannel?> = emptyArray()
 
-    // Cached IThermalService reflection handles (lazy, guarded against SecurityException spam)
-    @Volatile
+    // Cached IThermalService reflection handles
     private var thermalServiceChecked = false
-    @Volatile
     private var thermalServiceObj: Any? = null
-    @Volatile
     private var getTempsWithTypeMethod: Method? = null
-    @Volatile
     private var tempGetValueMethod: Method? = null
-    @Volatile
     private var thermalServiceDenied = false
 
     /**
-     * Probes every known temperature source once and returns a bitmask of
-     * `1 shl BatteryTempSource.code`.
-     * `BATTERY` is always marked available because `ACTION_BATTERY_CHANGED` requires no extra access.
+     * Probes every known temperature source and returns a bitmask of `1 shl BatteryTempSource.code`.
+     * Existing plans are live-verified so a sensor that becomes unreadable stops being listed.
+     * Failed probes are retried after [retryCooldownMs].
      */
-    fun probeAvailableMask(): Int = synchronized(lock) {
+    fun probeAvailableMask(): Int = synchronized(ioLock) {
+        releasePending.set(false)
         var mask = 1 shl BatteryTempSource.BATTERY.code
         for (src in BatteryTempSource.entries) {
             if (src == BatteryTempSource.BATTERY) continue
-            val plan = getOrResolvePlanLocked(src.code)
-            if (plan !is SourcePlan.None) {
+            val cached = plans[src.code]
+            val now = clockMs()
+            if (cached != null && cached.plan !is SourcePlan.None) {
+                // Re-verify live reading so disappeared sensors drop off the list.
+                val live = readWithPlanLocked(src.code, cached.plan)
+                if (live != null) {
+                    cached.consecutiveFailures = 0
+                    mask = mask or (1 shl src.code)
+                    continue
+                }
+                plans[src.code] = CachedPlan(SourcePlan.None, retryAtMs = now + retryCooldownMs)
+                if (activeSourceCode == src.code) closeChannelsLocked()
+                continue
+            }
+            if (cached != null && cached.plan is SourcePlan.None && now < cached.retryAtMs) {
+                continue
+            }
+            val resolved = resolveAndCachePlanLocked(src.code, now)
+            if (resolved !is SourcePlan.None) {
                 mask = mask or (1 shl src.code)
             }
         }
-        // Release any temporary probe handles; channels are opened only for the active polling source.
         closeChannelsLocked()
         mask
     }
 
     /** Returns a short human-readable description of the resolved backend for [sourceCode]. */
-    fun describeBackend(sourceCode: Int): String = synchronized(lock) {
+    fun describeBackend(sourceCode: Int): String = synchronized(ioLock) {
         if (sourceCode == BatteryTempSource.BATTERY.code) return "BATTERY_INTENT"
         when (val p = getOrResolvePlanLocked(sourceCode)) {
-            is SourcePlan.FormulaSysfs -> "FORMULA_SYSFS(${p.paths.size},math=${p.math})"
-            is SourcePlan.SingleSysfs -> "SINGLE_SYSFS(${p.label})"
-            is SourcePlan.MaxSysfs -> "SYSFS_MAX(${p.paths.size})"
+            is SourcePlan.FormulaSysfs -> "FORMULA_SYSFS(${p.sensors.size},math=${p.math})"
+            is SourcePlan.SingleSysfs -> "SINGLE_SYSFS(${p.label},unit=${p.sensor.unit})"
+            is SourcePlan.MaxSysfs -> "SYSFS_MAX(${p.sensors.size})"
             is SourcePlan.ThermalService -> "THERMAL_SERVICE(type=${p.type})"
+            is SourcePlan.Bridge -> "SYSTEM_BRIDGE"
             SourcePlan.None -> "NONE"
         }
     }
@@ -81,31 +124,59 @@ class HardwareTempReader(private val keepOpen: Boolean = true) {
      * Reads the current temperature in degrees Celsius for [sourceCode], or `null` if unavailable.
      * For [BatteryTempSource.BATTERY], always returns `null` (caller uses `ACTION_BATTERY_CHANGED`).
      */
-    fun readTempC(sourceCode: Int): Float? = synchronized(lock) {
+    fun readTempC(sourceCode: Int): Float? = synchronized(ioLock) {
         if (sourceCode == BatteryTempSource.BATTERY.code) return null
         val plan = getOrResolvePlanLocked(sourceCode)
-        if (plan is SourcePlan.None) return null
-
-        val value = when (plan) {
-            is SourcePlan.FormulaSysfs -> readFormulaLocked(sourceCode, plan)
-            is SourcePlan.SingleSysfs -> {
-                val raw = readSingleRawLocked(sourceCode, plan.path, 0, totalSlots = 1)
-                raw?.let(::normalizeRawTempC)?.takeIf(::isValidTempC)
-            }
-            is SourcePlan.MaxSysfs -> readMaxSysfsLocked(sourceCode, plan)
-            is SourcePlan.ThermalService -> readFromThermalServiceLocked(plan.type)
-            SourcePlan.None -> null
+        if (plan is SourcePlan.None) {
+            if (!keepOpen || releasePending.getAndSet(false)) closeChannelsLocked()
+            return null
         }
 
-        if (!keepOpen) {
+        val value = readWithPlanLocked(sourceCode, plan)
+        val cached = plans[sourceCode]
+        if (value != null) {
+            cached?.consecutiveFailures = 0
+        } else if (cached != null) {
+            cached.consecutiveFailures++
+            if (cached.consecutiveFailures >= maxConsecutiveFailures) {
+                val now = clockMs()
+                zoneMap = null
+                plans[sourceCode] = CachedPlan(SourcePlan.None, retryAtMs = now + retryCooldownMs)
+                if (activeSourceCode == sourceCode) closeChannelsLocked()
+            }
+        }
+
+        if (!keepOpen || releasePending.getAndSet(false)) {
             closeChannelsLocked()
         }
         value
     }
 
-    /** Closes any open `FileChannel`s immediately (call on detach, screen off, or source disable). */
-    fun release() = synchronized(lock) {
-        closeChannelsLocked()
+    /**
+     * Non-blocking release: never acquires [ioLock] on the caller thread.
+     * Marks cleanup pending and queues channel closing onto [ioExecutor] so UI/main threads
+     * never wait on an in-flight sysfs or Binder read.
+     */
+    fun release() {
+        releasePending.set(true)
+        ioExecutor.execute {
+            synchronized(ioLock) {
+                if (releasePending.getAndSet(false)) {
+                    closeChannelsLocked()
+                }
+            }
+        }
+    }
+
+    /** Resets cached failure/plan state so the next read or probe re-evaluates immediately. */
+    fun resetCacheAsync() {
+        ioExecutor.execute {
+            synchronized(ioLock) {
+                zoneMap = null
+                plans.clear()
+                closeChannelsLocked()
+            }
+        }
     }
 
     private fun closeChannelsLocked() {
@@ -130,15 +201,43 @@ class HardwareTempReader(private val keepOpen: Boolean = true) {
     }
 
     private fun getOrResolvePlanLocked(sourceCode: Int): SourcePlan {
-        plans[sourceCode]?.let { return it }
+        val now = clockMs()
+        val cached = plans[sourceCode]
+        if (cached != null) {
+            if (cached.plan !is SourcePlan.None || now < cached.retryAtMs) {
+                return cached.plan
+            }
+            // Retry deadline passed for a previously failed source: refresh zone map and re-probe.
+            zoneMap = null
+        }
+        return resolveAndCachePlanLocked(sourceCode, now)
+    }
+
+    private fun resolveAndCachePlanLocked(sourceCode: Int, nowMs: Long): SourcePlan {
         val resolved = when (BatteryTempSource.fromCode(sourceCode)) {
             BatteryTempSource.BATTERY -> SourcePlan.None
             BatteryTempSource.VIRTUAL_SKIN -> resolveVirtualSkinPlanLocked()
             BatteryTempSource.CPU_MAX -> resolveCpuPlanLocked()
             BatteryTempSource.GPU -> resolveGpuPlanLocked()
         }
-        plans[sourceCode] = resolved
+        plans[sourceCode] = if (resolved is SourcePlan.None) {
+            CachedPlan(SourcePlan.None, retryAtMs = nowMs + retryCooldownMs)
+        } else {
+            CachedPlan(resolved)
+        }
         return resolved
+    }
+
+    private fun readWithPlanLocked(sourceCode: Int, plan: SourcePlan): Float? = when (plan) {
+        is SourcePlan.FormulaSysfs -> readFormulaLocked(sourceCode, plan)
+        is SourcePlan.SingleSysfs -> {
+            val raw = readSingleRawLocked(sourceCode, plan.sensor.path, 0)
+            raw?.let(plan.sensor.unit::toTempC)?.takeIf(::isValidTempC)
+        }
+        is SourcePlan.MaxSysfs -> readMaxSysfsLocked(sourceCode, plan)
+        is SourcePlan.ThermalService -> readFromThermalServiceLocked(plan.type)
+        is SourcePlan.Bridge -> bridgeFallbackReader?.invoke(sourceCode)?.takeIf(::isValidTempC)
+        SourcePlan.None -> null
     }
 
     private fun resolveVirtualSkinPlanLocked(): SourcePlan {
@@ -151,14 +250,18 @@ class HardwareTempReader(private val keepOpen: Boolean = true) {
         }
 
         // 2. Xiaomi mi_thermald virtual board/shell sensor node
-        val boardSensorPath = "/sys/class/thermal/thermal_message/board_sensor_temp"
-        if (tryReadValidTempOnce(boardSensorPath) != null) {
-            return SourcePlan.SingleSysfs(boardSensorPath, "board_sensor_temp")
+        probeScaledSensor(boardSensorPath)?.let { sensor ->
+            return SourcePlan.SingleSysfs(sensor, "board_sensor_temp")
         }
 
         // 3. Android IThermalService TYPE_SKIN fallback
         if (readFromThermalServiceLocked(TEMP_TYPE_SKIN) != null) {
             return SourcePlan.ThermalService(TEMP_TYPE_SKIN)
+        }
+
+        // 4. Optional SystemBridge fallback (unified across preview and SystemUI)
+        if (bridgeFallbackReader?.invoke(BatteryTempSource.VIRTUAL_SKIN.code)?.let(::isValidTempC) == true) {
+            return SourcePlan.Bridge
         }
 
         return SourcePlan.None
@@ -177,7 +280,7 @@ class HardwareTempReader(private val keepOpen: Boolean = true) {
                         lower == "mtktscpu" || lower == "soc_thermal" -> tier2.add(path)
                 }
             }
-            val chosen = filterReadableTempPaths(tier1).ifEmpty { filterReadableTempPaths(tier2) }
+            val chosen = probeScaledSensors(tier1).ifEmpty { probeScaledSensors(tier2) }
             if (chosen.isNotEmpty()) {
                 return SourcePlan.MaxSysfs(chosen.toTypedArray())
             }
@@ -186,6 +289,11 @@ class HardwareTempReader(private val keepOpen: Boolean = true) {
         if (readFromThermalServiceLocked(TEMP_TYPE_CPU) != null) {
             return SourcePlan.ThermalService(TEMP_TYPE_CPU)
         }
+
+        if (bridgeFallbackReader?.invoke(BatteryTempSource.CPU_MAX.code)?.let(::isValidTempC) == true) {
+            return SourcePlan.Bridge
+        }
+
         return SourcePlan.None
     }
 
@@ -199,7 +307,7 @@ class HardwareTempReader(private val keepOpen: Boolean = true) {
                     candidates.add(path)
                 }
             }
-            val chosen = filterReadableTempPaths(candidates)
+            val chosen = probeScaledSensors(candidates)
             if (chosen.isNotEmpty()) {
                 return SourcePlan.MaxSysfs(chosen.toTypedArray())
             }
@@ -208,11 +316,16 @@ class HardwareTempReader(private val keepOpen: Boolean = true) {
         if (readFromThermalServiceLocked(TEMP_TYPE_GPU) != null) {
             return SourcePlan.ThermalService(TEMP_TYPE_GPU)
         }
+
+        if (bridgeFallbackReader?.invoke(BatteryTempSource.GPU.code)?.let(::isValidTempC) == true) {
+            return SourcePlan.Bridge
+        }
+
         return SourcePlan.None
     }
 
     private fun parseVirtualFormulaPlanLocked(): SourcePlan.FormulaSysfs? {
-        val confFile = FORMULA_CONF_CANDIDATES.firstOrNull { File(it).canRead() } ?: return null
+        val confFile = formulaConfCandidates.firstOrNull { File(it).canRead() } ?: return null
         val text = runCatching { File(confFile).readText() }.getOrNull() ?: return null
         val zones = getZoneMapLocked()
         if (zones.isEmpty()) return null
@@ -248,9 +361,14 @@ class HardwareTempReader(private val keepOpen: Boolean = true) {
         }
 
         if (uniquePathIndex.isEmpty() || terms.isEmpty()) return null
-        val paths = uniquePathIndex.keys.toTypedArray()
+        val sensors = ArrayList<ScaledSensor>(uniquePathIndex.size)
+        for (path in uniquePathIndex.keys) {
+            // Lock each formula input sensor's unit once so readings never jump across thresholds.
+            val sensor = probeScaledSensor(path) ?: return null
+            sensors.add(sensor)
+        }
         return SourcePlan.FormulaSysfs(
-            paths = paths,
+            sensors = sensors.toTypedArray(),
             terms = terms.toTypedArray(),
             math = math
         )
@@ -279,8 +397,7 @@ class HardwareTempReader(private val keepOpen: Boolean = true) {
     private fun getZoneMapLocked(): Map<String, String> {
         zoneMap?.let { return it }
         val result = LinkedHashMap<String, String>()
-        val root = File("/sys/class/thermal")
-        val entries = runCatching { root.listFiles() }.getOrNull()
+        val entries = runCatching { thermalRootDir.listFiles() }.getOrNull()
         if (entries != null) {
             for (dir in entries) {
                 val name = dir.name
@@ -302,31 +419,32 @@ class HardwareTempReader(private val keepOpen: Boolean = true) {
         return result
     }
 
-    private fun filterReadableTempPaths(paths: List<String>): List<String> {
+    private fun probeScaledSensors(paths: List<String>): List<ScaledSensor> {
         if (paths.isEmpty()) return emptyList()
         val distinct = paths.distinct()
-        val valid = ArrayList<String>(distinct.size)
+        val valid = ArrayList<ScaledSensor>(distinct.size)
         for (p in distinct) {
-            if (tryReadValidTempOnce(p) != null) {
-                valid.add(p)
-            }
+            probeScaledSensor(p)?.let(valid::add)
         }
         return valid
     }
 
-    private fun tryReadValidTempOnce(path: String): Float? {
+    private fun probeScaledSensor(path: String): ScaledSensor? {
         val raw = readRawDirect(path) ?: return null
-        return normalizeRawTempC(raw).takeIf(::isValidTempC)
+        val unit = UnitScale.inferFromInitialRaw(raw) ?: return null
+        val tempC = unit.toTempC(raw)
+        return if (isValidTempC(tempC)) ScaledSensor(path, unit) else null
     }
 
     private fun readFormulaLocked(sourceCode: Int, plan: SourcePlan.FormulaSysfs): Float? {
-        val paths = plan.paths
+        val sensors = plan.sensors
         val scratch = plan.rawScratch
-        ensureChannelsLocked(sourceCode, paths.size)
+        ensureChannelsLocked(sourceCode, sensors.size)
 
-        for (i in paths.indices) {
-            val raw = readSingleRawLocked(sourceCode, paths[i], i, paths.size) ?: return null
-            scratch[i] = normalizeRawToMilliC(raw)
+        for (i in sensors.indices) {
+            val sensor = sensors[i]
+            val raw = readSingleRawLocked(sourceCode, sensor.path, i) ?: return null
+            scratch[i] = sensor.unit.toMilliC(raw)
         }
 
         val terms = plan.terms
@@ -355,18 +473,19 @@ class HardwareTempReader(private val keepOpen: Boolean = true) {
         }
 
         val finalMilli = if (plan.math == MATH_AVG) sum / terms.size else agg
-        val tempC = finalMilli / 1000f
+        val tempC = UnitScale.MILLI_C.toTempC(finalMilli)
         return tempC.takeIf(::isValidTempC)
     }
 
     private fun readMaxSysfsLocked(sourceCode: Int, plan: SourcePlan.MaxSysfs): Float? {
-        val paths = plan.paths
-        ensureChannelsLocked(sourceCode, paths.size)
+        val sensors = plan.sensors
+        ensureChannelsLocked(sourceCode, sensors.size)
 
         var maxC = Float.NEGATIVE_INFINITY
-        for (i in paths.indices) {
-            val raw = readSingleRawLocked(sourceCode, paths[i], i, paths.size) ?: continue
-            val tempC = normalizeRawTempC(raw)
+        for (i in sensors.indices) {
+            val sensor = sensors[i]
+            val raw = readSingleRawLocked(sourceCode, sensor.path, i) ?: continue
+            val tempC = sensor.unit.toTempC(raw)
             if (isValidTempC(tempC) && tempC > maxC) {
                 maxC = tempC
             }
@@ -374,7 +493,7 @@ class HardwareTempReader(private val keepOpen: Boolean = true) {
         return if (maxC.isFinite()) maxC else null
     }
 
-    private fun readSingleRawLocked(sourceCode: Int, path: String, slot: Int, totalSlots: Int): Long? {
+    private fun readSingleRawLocked(sourceCode: Int, path: String, slot: Int): Long? {
         if (!keepOpen || activeSourceCode != sourceCode || slot >= activeChannels.size) {
             return readRawDirect(path)
         }
@@ -405,6 +524,9 @@ class HardwareTempReader(private val keepOpen: Boolean = true) {
     }
 
     private fun readFromThermalServiceLocked(type: Int): Float? {
+        thermalServiceReader?.let { reader ->
+            return reader(type)?.takeIf(::isValidTempC)
+        }
         if (thermalServiceDenied) return null
         ensureThermalServiceHandles()
         val svc = thermalServiceObj ?: return null
@@ -451,6 +573,30 @@ class HardwareTempReader(private val keepOpen: Boolean = true) {
         }
     }
 
+    /** Fixed unit multiplier locked once per sensor node at discovery time. */
+    internal enum class UnitScale(val toMilliFactor: Long, val divisor: Float) {
+        MILLI_C(1L, 1000f),
+        DECI_C(100L, 10f),
+        DEGREE_C(1000L, 1f);
+
+        fun toMilliC(raw: Long): Long = raw * toMilliFactor
+        fun toTempC(raw: Long): Float = raw / divisor
+
+        companion object {
+            fun inferFromInitialRaw(raw: Long): UnitScale? {
+                val a = abs(raw)
+                return when {
+                    a in 1000L..135_000L -> MILLI_C
+                    a in 150L..999L -> DECI_C
+                    a in 1L..134L -> DEGREE_C
+                    else -> null
+                }
+            }
+        }
+    }
+
+    private class ScaledSensor(val path: String, val unit: UnitScale)
+
     private class FormulaTerm(
         val sensorIndices: IntArray,
         val weights: LongArray,
@@ -458,30 +604,41 @@ class HardwareTempReader(private val keepOpen: Boolean = true) {
         val compensation: Long
     )
 
+    private class CachedPlan(
+        val plan: SourcePlan,
+        val retryAtMs: Long = 0L,
+        var consecutiveFailures: Int = 0
+    )
+
     private sealed class SourcePlan {
         data object None : SourcePlan()
-        class SingleSysfs(val path: String, val label: String) : SourcePlan()
-        class MaxSysfs(val paths: Array<String>) : SourcePlan()
+        class SingleSysfs(val sensor: ScaledSensor, val label: String) : SourcePlan()
+        class MaxSysfs(val sensors: Array<ScaledSensor>) : SourcePlan()
         class FormulaSysfs(
-            val paths: Array<String>,
+            val sensors: Array<ScaledSensor>,
             val terms: Array<FormulaTerm>,
             val math: Int,
-            val rawScratch: LongArray = LongArray(paths.size)
+            val rawScratch: LongArray = LongArray(sensors.size)
         ) : SourcePlan()
         class ThermalService(val type: Int) : SourcePlan()
+        data object Bridge : SourcePlan()
     }
 
     companion object {
-        private const val TEMP_TYPE_CPU = 0
-        private const val TEMP_TYPE_GPU = 1
-        private const val TEMP_TYPE_SKIN = 3
+        internal const val TEMP_TYPE_CPU = 0
+        internal const val TEMP_TYPE_GPU = 1
+        internal const val TEMP_TYPE_SKIN = 3
 
         private const val MATH_MAX = 0
         private const val MATH_MIN = 1
         private const val MATH_AVG = 2
 
+        const val DEFAULT_RETRY_COOLDOWN_MS = 30_000L
+        const val DEFAULT_MAX_CONSECUTIVE_FAILURES = 2
+
         private const val FORMULA_ROOT_SECTION = "VIRTUAL-SENSOR-FORMULA"
-        private val FORMULA_CONF_CANDIDATES = arrayOf(
+        private const val DEFAULT_BOARD_SENSOR_PATH = "/sys/class/thermal/thermal_message/board_sensor_temp"
+        private val DEFAULT_FORMULA_CONF_CANDIDATES = arrayOf(
             "/odm/etc/thermal-chg-only.conf",
             "/vendor/etc/thermal-chg-only.conf"
         )
@@ -490,7 +647,7 @@ class HardwareTempReader(private val keepOpen: Boolean = true) {
         private val CPU_CORE_REGEX = Regex("^cpu-\\d+(-\\d+)*$|^cpu\\d+$")
         private val GPU_REGEX = Regex("^gpuss-\\d+$|^gpu-\\d+(-\\d+)*$|^gpu\\d+$|^gpu_therm$|^gpu-therm$|^mtktsgpu$|^kgsl.*|^mali.*")
 
-        private fun parseLongAscii(bytes: ByteArray, length: Int): Long? {
+        internal fun parseLongAscii(bytes: ByteArray, length: Int): Long? {
             var i = 0
             while (i < length && bytes[i] <= 32) i++
             if (i >= length) return null
@@ -519,25 +676,7 @@ class HardwareTempReader(private val keepOpen: Boolean = true) {
             return if (neg) -acc else acc
         }
 
-        private fun normalizeRawToMilliC(raw: Long): Long {
-            val a = abs(raw)
-            return when {
-                a >= 1000L -> raw
-                a >= 150L -> raw * 100L
-                else -> raw * 1000L
-            }
-        }
-
-        private fun normalizeRawTempC(raw: Long): Float {
-            val a = abs(raw)
-            return when {
-                a >= 1000L -> raw / 1000f
-                a >= 150L -> raw / 10f
-                else -> raw.toFloat()
-            }
-        }
-
-        private fun isValidTempC(tempC: Float): Boolean =
+        internal fun isValidTempC(tempC: Float): Boolean =
             tempC.isFinite() && tempC > -10f && tempC < 135f
     }
 }

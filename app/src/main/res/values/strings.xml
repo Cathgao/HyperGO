@@ -738,6 +738,8 @@
     <string name="temp_source_virtual_skin">Surface virtual skin</string>
     <string name="temp_source_cpu_max">CPU temperature</string>
     <string name="temp_source_gpu">GPU temperature</string>
+    <string name="temp_source_unavailable">Unavailable</string>
+    <string name="temp_source_unavailable_summary">Selected source is unavailable; only temperature is hidden while current and power stay visible</string>
     <string name="current_ma">Current (mA)</string>
     <string name="power_w">Power (W)</string>
     <string name="only_while_charging">Only while charging</string>

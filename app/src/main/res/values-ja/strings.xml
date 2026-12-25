@@ -731,8 +731,15 @@
     <string name="inside_percentage_font_size" formatted="false">内側の%のフォントサイズ</string>
     <string name="percent_sign_vertical_offset">パーセント記号の上下位置</string>
     <string name="live_battery_info_temperature_current_power">リアルタイムのハードウェア情報</string>
-    <string name="show_live_battery_info_in_status">ステータスバーにバッテリー情報を表示</string>
+    <string name="show_live_battery_info_in_status">ステータスバーにハードウェア情報を表示</string>
     <string name="temperature_c">温度（°C）</string>
+    <string name="temperature_source">温度ソース</string>
+    <string name="temp_source_battery">バッテリー温度</string>
+    <string name="temp_source_virtual_skin">仮想表面温度</string>
+    <string name="temp_source_cpu_max">CPU温度</string>
+    <string name="temp_source_gpu">GPU温度</string>
+    <string name="temp_source_unavailable">利用不可</string>
+    <string name="temp_source_unavailable_summary">選択中のソースは利用できないため、温度のみ非表示にしています</string>
     <string name="current_ma">電流（mA）</string>
     <string name="power_w">電力（W）</string>
     <string name="only_while_charging">充電中のみ</string>

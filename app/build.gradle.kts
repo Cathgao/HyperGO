@@ -177,4 +177,6 @@ dependencies {
     implementation(libs.miuix.blur)
     implementation(libs.miuix.glass)
     implementation(libs.miuix.icons.symbol)
+
+    testImplementation(libs.junit)
 }

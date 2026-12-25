@@ -731,8 +731,15 @@
     <string name="inside_percentage_font_size">Taille du pourcentage intérieur</string>
     <string name="percent_sign_vertical_offset" formatted="false">Position verticale du symbole %</string>
     <string name="live_battery_info_temperature_current_power">Infos matériel en direct</string>
-    <string name="show_live_battery_info_in_status">Afficher les infos batterie dans la barre d’état</string>
+    <string name="show_live_battery_info_in_status">Afficher les infos matériel dans la barre d’état</string>
     <string name="temperature_c">Température (°C)</string>
+    <string name="temperature_source">Source de température</string>
+    <string name="temp_source_battery">Température de la batterie</string>
+    <string name="temp_source_virtual_skin">Température virtuelle de surface</string>
+    <string name="temp_source_cpu_max">Température CPU</string>
+    <string name="temp_source_gpu">Température GPU</string>
+    <string name="temp_source_unavailable">Indisponible</string>
+    <string name="temp_source_unavailable_summary">La source sélectionnée est indisponible ; seule la température est masquée</string>
     <string name="current_ma">Courant (mA)</string>
     <string name="power_w">Puissance (W)</string>
     <string name="only_while_charging">Seulement pendant la charge</string>

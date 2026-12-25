@@ -13,7 +13,6 @@ import android.graphics.drawable.Drawable
 import android.os.BatteryManager
 import android.os.PowerManager
 import android.os.Handler
-import android.os.HandlerThread
 import android.os.Looper
 import android.util.TypedValue
 import android.view.Gravity
@@ -30,12 +29,14 @@ import com.eggfine.hypergo.hook.core.HookLogger
 import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import com.eggfine.hypergo.hook.core.StatusBarConfig
+import com.eggfine.hypergo.hook.core.SystemBridge
+import com.eggfine.hypergo.hook.core.TempIoExecutor
+import com.eggfine.hypergo.hook.core.TempSourceCoordinator
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
 import java.lang.ref.WeakReference
 import java.lang.reflect.Method
 import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.atomic.AtomicInteger
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -69,10 +70,30 @@ class BatteryHookStrategy : HookStrategy {
     override val targetPackage: String = "com.android.systemui"
 
     private val mainHandler = Handler(Looper.getMainLooper())
-    private val tempReader = HardwareTempReader(keepOpen = true)
-    private val tempReadGeneration = AtomicInteger(0)
-    private var tempHandlerThread: HandlerThread? = null
-    private var tempHandler: Handler? = null
+    private val tempReader = HardwareTempReader(
+        keepOpen = true,
+        ioExecutor = TempIoExecutor,
+        bridgeFallbackReader = SystemBridge::readTempC
+    )
+    private val tempCoordinator = TempSourceCoordinator(
+        ioExecutor = TempIoExecutor,
+        readTemp = tempReader::readTempC,
+        onNoSubscribers = tempReader::release,
+        deliver = mainHandler::post,
+        onBackendSample = { srcCode, sample ->
+            if (loggedTempSourceCode != srcCode) {
+                loggedTempSourceCode = srcCode
+                hookModuleRef?.get()?.let { mod ->
+                    HookLogger.info(
+                        mod,
+                        "temp_source_backend",
+                        "source=${BatteryTempSource.fromCode(srcCode).name} backend=${tempReader.describeBackend(srcCode)} sample=${sample ?: "null"}"
+                    )
+                }
+            }
+        }
+    )
+    private var hookModuleRef: WeakReference<XposedModule>? = null
     @Volatile
     private var loggedTempSourceCode: Int = -1
     private var cachedStyleRefTv: WeakReference<TextView>? = null
@@ -976,22 +997,21 @@ class BatteryHookStrategy : HookStrategy {
 
     // === Real-Time Battery Detailed Info (Temp / Current / Power) ===
 
-    private fun getTempHandler(): Handler {
-        tempHandler?.let { return it }
-        synchronized(this) {
-            tempHandler?.let { return it }
-            val thread = HandlerThread("HyperGO-Temp").apply { start() }
-            tempHandlerThread = thread
-            val handler = Handler(thread.looper)
-            tempHandler = handler
-            return handler
+    private fun detachTempSubscription(detailTv: TextView?) {
+        if (detailTv == null) return
+        val sub = detailTv.getTag(DETAIL_TEMP_SUB_TAG) as? TempSourceCoordinator.Subscription
+        if (sub != null) {
+            detailTv.setTag(DETAIL_TEMP_SUB_TAG, null)
+            tempCoordinator.unsubscribe(sub)
         }
     }
 
     private fun hideDetailViewIfPresent(batteryView: ViewGroup) {
-        tempReader.release()
         val parent = batteryView.parent as? ViewGroup ?: return
         val existing = parent.findViewWithTag<TextView>(DETAIL_VIEW_TAG) ?: return
+        detachTempSubscription(existing)
+        existing.setTag(DETAIL_HW_TEMP_TAG, null)
+        existing.setTag(DETAIL_HW_TEMP_SRC_TAG, null)
         existing.visibility = View.GONE
     }
 
@@ -1030,14 +1050,18 @@ class BatteryHookStrategy : HookStrategy {
         }
         SystemIconExtras.obtain(parent).put(parent, DETAIL_VIEW_TAG, detailTv, place)
 
+        hookModuleRef = WeakReference(module)
         val existingRunner = detailTv.getTag(DETAIL_RUNNER_TAG) as? Runnable
         if (existingRunner == null) {
             val runner = object : Runnable {
                 override fun run() {
-                    if (!detailTv.isAttachedToWindow) return
+                    if (!detailTv.isAttachedToWindow) {
+                        detachTempSubscription(detailTv)
+                        return
+                    }
                     val curCfg = config.statusBar
                     if (!curCfg.batteryDetailEnabled) {
-                        tempReader.release()
+                        detachTempSubscription(detailTv)
                         detailTv.visibility = View.GONE
                         return
                     }
@@ -1048,41 +1072,47 @@ class BatteryHookStrategy : HookStrategy {
                     val visibleToUser = (pm?.isInteractive ?: true) &&
                         (detailTv.parent as? View)?.isShown == true
                     if (!visibleToUser) {
-                        tempReader.release()
+                        detachTempSubscription(detailTv)
                         mainHandler.postDelayed(this, maxOf(intervalMs, DETAIL_IDLE_RECHECK_MS))
                         return
                     }
                     val needHwTemp = curCfg.batteryDetailShowTemp &&
                         curCfg.batteryDetailTempSource != BatteryTempSource.BATTERY.code
-                    val gen = tempReadGeneration.incrementAndGet()
                     if (needHwTemp) {
                         val srcCode = curCfg.batteryDetailTempSource
-                        getTempHandler().post {
-                            if (tempReadGeneration.get() != gen) return@post
-                            val hwTemp = tempReader.readTempC(srcCode)
-                            if (loggedTempSourceCode != srcCode) {
-                                loggedTempSourceCode = srcCode
-                                HookLogger.info(
-                                    module,
-                                    "temp_source_backend",
-                                    "source=${BatteryTempSource.fromCode(srcCode).name} backend=${tempReader.describeBackend(srcCode)} sample=${hwTemp ?: "null"}"
-                                )
-                            }
-                            if (tempReadGeneration.get() != gen) return@post
-                            mainHandler.post {
-                                if (!detailTv.isAttachedToWindow || tempReadGeneration.get() != gen) return@post
+                        var sub = detailTv.getTag(DETAIL_TEMP_SUB_TAG) as? TempSourceCoordinator.Subscription
+                        if (sub == null || sub.sourceCode != srcCode) {
+                            detachTempSubscription(detailTv)
+                            detailTv.setTag(DETAIL_HW_TEMP_SRC_TAG, srcCode)
+                            detailTv.setTag(DETAIL_HW_TEMP_TAG, null)
+                            sub = tempCoordinator.subscribe(srcCode) { hwTemp ->
+                                if (!detailTv.isAttachedToWindow) return@subscribe
                                 val latestCfg = config.statusBar
-                                if (!latestCfg.batteryDetailEnabled) {
-                                    tempReader.release()
-                                    detailTv.visibility = View.GONE
-                                    return@post
+                                if (!latestCfg.batteryDetailEnabled ||
+                                    !latestCfg.batteryDetailShowTemp ||
+                                    latestCfg.batteryDetailTempSource != srcCode
+                                ) {
+                                    return@subscribe
                                 }
-                                if (latestCfg.batteryDetailTempSource != srcCode) return@post
+                                detailTv.setTag(DETAIL_HW_TEMP_SRC_TAG, srcCode)
+                                detailTv.setTag(DETAIL_HW_TEMP_TAG, hwTemp ?: Float.NaN)
                                 updateBatteryDetailText(module, detailTv, batteryView, latestCfg, hwTemp)
                             }
+                            detailTv.setTag(DETAIL_TEMP_SUB_TAG, sub)
                         }
+                        // Current & power update immediately using cached hwTemp without waiting for slow reads.
+                        val cachedSrc = detailTv.getTag(DETAIL_HW_TEMP_SRC_TAG) as? Int
+                        val cachedTemp = if (cachedSrc == srcCode) {
+                            (detailTv.getTag(DETAIL_HW_TEMP_TAG) as? Float)?.takeIf { it.isFinite() }
+                        } else {
+                            null
+                        }
+                        updateBatteryDetailText(module, detailTv, batteryView, curCfg, cachedTemp)
+                        tempCoordinator.requestRead(srcCode)
                     } else {
-                        tempReader.release()
+                        detachTempSubscription(detailTv)
+                        detailTv.setTag(DETAIL_HW_TEMP_SRC_TAG, null)
+                        detailTv.setTag(DETAIL_HW_TEMP_TAG, null)
                         updateBatteryDetailText(module, detailTv, batteryView, curCfg, hwTempOverride = null)
                     }
                     mainHandler.postDelayed(this, intervalMs)
@@ -1097,7 +1127,7 @@ class BatteryHookStrategy : HookStrategy {
 
                 override fun onViewDetachedFromWindow(v: View) {
                     mainHandler.removeCallbacks(runner)
-                    tempReader.release()
+                    detachTempSubscription(detailTv)
                 }
             })
             mainHandler.post(runner)
@@ -1137,8 +1167,13 @@ class BatteryHookStrategy : HookStrategy {
             return
         }
 
-        val tempTenth = sticky?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) ?: 0
-        val tempC = hwTempOverride ?: (tempTenth / 10.0f)
+        val useBatteryTemp = sb.batteryDetailTempSource == BatteryTempSource.BATTERY.code
+        val tempC: Float? = if (useBatteryTemp) {
+            (sticky?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) ?: 0) / 10.0f
+        } else {
+            // Never silently fall back to battery temperature when a hardware source is selected.
+            hwTempOverride?.takeIf { it.isFinite() }
+        }
         val voltageMv = sticky?.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0) ?: 0
         val voltageV = if (voltageMv > 100) voltageMv / 1000.0f else voltageMv.toFloat()
 
@@ -1161,7 +1196,7 @@ class BatteryHookStrategy : HookStrategy {
             val unit = if (sb.batteryDetailHideUnit) "" else "W"
             parts.add("%.1f%s".format(watts, unit))
         }
-        if (sb.batteryDetailShowTemp) {
+        if (sb.batteryDetailShowTemp && tempC != null) {
             val unit = if (sb.batteryDetailHideUnit) "" else "℃"
             val tStr = if (sb.batteryDetailDecimalTemp) "%.1f".format(tempC) else "${tempC.toInt()}"
             parts.add("$tStr$unit")
@@ -1304,6 +1339,9 @@ class BatteryHookStrategy : HookStrategy {
         private const val DETAIL_VIEW_TAG = "hypergo_battery_detail_tv"
         private const val DETAIL_RUNNER_TAG = 0x7A020001
         private const val DETAIL_FONT_KEY_TAG = 0x7A020020
+        private const val DETAIL_TEMP_SUB_TAG = 0x7A020022
+        private const val DETAIL_HW_TEMP_TAG = 0x7A020023
+        private const val DETAIL_HW_TEMP_SRC_TAG = 0x7A020024
         private const val DETAIL_IDLE_RECHECK_MS = 5000L
         private const val TAG_ORIG_PAD_START = 0x7A020002
         private const val TAG_ORIG_PAD_END = 0x7A020003

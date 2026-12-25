@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -1087,18 +1088,34 @@ fun BatteryInfoPage(
                         onCheckedChange = { v -> onUpdate { it.copy(batteryDetailShowTemp = v) } }
                     )
                     if (config.batteryDetailShowTemp) {
+                        LaunchedEffect(Unit) {
+                            TempSourceAvailability.refreshIfNeededAsync()
+                        }
                         val availableTempSources by TempSourceAvailability.availableSources.collectAsState()
-                        val selectedSourceIdx = availableTempSources
-                            .indexOfFirst { it.code == config.batteryDetailTempSource }
-                            .coerceAtLeast(0)
+                        val savedSource = BatteryTempSource.fromCode(config.batteryDetailTempSource)
+                        val savedIndexInAvailable = availableTempSources.indexOf(savedSource)
+                        val isSavedAvailable = savedIndexInAvailable >= 0
+                        val displayedSources = if (isSavedAvailable) {
+                            availableTempSources
+                        } else {
+                            availableTempSources + savedSource
+                        }
+                        val selectedSourceIdx = if (isSavedAvailable) savedIndexInAvailable else displayedSources.lastIndex
+                        val unavailableSuffix = stringResource(R.string.temp_source_unavailable)
                         HyperGoDivider()
                         HyperGoDropdownItem(
                             title = stringResource(R.string.temperature_source),
-                            options = availableTempSources.map { stringResource(it.labelRes) },
+                            summary = if (isSavedAvailable) null else stringResource(R.string.temp_source_unavailable_summary),
+                            options = displayedSources.map { src ->
+                                val label = stringResource(src.labelRes)
+                                if (src == savedSource && !isSavedAvailable) "$label ($unavailableSuffix)" else label
+                            },
                             selectedIndex = selectedSourceIdx,
                             onSelectedIndexChange = { idx ->
-                                val chosen = availableTempSources.getOrNull(idx) ?: BatteryTempSource.BATTERY
-                                onUpdate { it.copy(batteryDetailTempSource = chosen.code) }
+                                val chosen = displayedSources.getOrNull(idx) ?: return@HyperGoDropdownItem
+                                if (chosen != savedSource || isSavedAvailable) {
+                                    onUpdate { it.copy(batteryDetailTempSource = chosen.code) }
+                                }
                             }
                         )
                     }
