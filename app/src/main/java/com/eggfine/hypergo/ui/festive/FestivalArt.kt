@@ -108,6 +108,9 @@ internal class FestivalArt(assets: AssetManager, val day: Festival, private val 
         const val TILE = 448
         const val FIRST_CLIP = 23
         const val CLIP_FRAMES = 36
+        // The handle and all four blades in child.json meet above the centre of the tile.
+        const val PINWHEEL_HUB_Y = -.06f
+        const val HANDLE_STRIP = 64
     }
     private val base = "festivals/" + day.art
     private val data = assets.open("$base.json").bufferedReader().use { JSONObject(it.readText()) }
@@ -185,17 +188,30 @@ internal class FestivalArt(assets: AssetManager, val day: Festival, private val 
         tile(canvas, frame[0], frame[1], frame[2], frame[3])
     }
 
-    private fun mark(canvas: Canvas, p: Float, logo: Boolean, dark: Boolean, ink: Int?, background: Int?) {
+    private fun shape(canvas: Canvas, p: Float, logo: Boolean, dark: Boolean, ink: Int?, handle: Boolean = false) {
         // The costly normals, edge light and shadow are computed by the exporter once.
         // Only the short transition and recoloured marks need the vector paths at runtime.
         val glass = if (ink == null) ease((p - .8f) * 5f) else 0f
         if (glass < .999f) {
             if (glass > 0f) canvas.saveLayerAlpha(-.6f, -.6f, .6f, .6f, ((1f - glass) * 255).toInt())
-            layers.forEach { it.draw(canvas, pen, p, logo, ink) }
+            val first = if (day == Festival.CHILD && !handle) 1 else 0
+            val end = if (handle) 1 else layers.size
+            for (i in first until end) layers[i].draw(canvas, pen, p, logo, ink)
             if (glass > 0f) canvas.restore()
         }
-        dst.set(-.5f, -.5f, .5f, .5f)
-        if (glass > 0f) tile(canvas, if (dark) TILE else 0, 0, TILE, TILE, glass)
+        if (glass == 0f) return
+        if (handle) {
+            val halfWidth = HANDLE_STRIP * .5f / TILE
+            val x = TILE * 3 - HANDLE_STRIP * (if (dark) 1 else 2)
+            dst.set(-halfWidth, -.5f, halfWidth, .5f)
+            tile(canvas, x, TILE, HANDLE_STRIP, TILE, glass)
+        } else {
+            dst.set(-.5f, -.5f, .5f, .5f)
+            tile(canvas, if (dark) TILE else 0, 0, TILE, TILE, glass)
+        }
+    }
+
+    private fun details(canvas: Canvas, p: Float, dark: Boolean, background: Int?) {
         if (p <= .87f) return
         if (background != null) {
             if (cutoutColor != background || cutout == null) {
@@ -204,6 +220,7 @@ internal class FestivalArt(assets: AssetManager, val day: Festival, private val 
             }
             pen.colorFilter = cutout
         }
+        dst.set(-.5f, -.5f, .5f, .5f)
         tile(canvas, if (dark) 0 else 2 * TILE, if (dark) TILE else 0, TILE, TILE, (p - .87f) / .13f)
         pen.colorFilter = null
     }
@@ -234,7 +251,8 @@ internal class FestivalArt(assets: AssetManager, val day: Festival, private val 
                     canvas.clipRect(-.5f, -.045f, .5f, .5f)
                 }
                 canvas.saveLayerAlpha(-.5f, -.5f, .5f, .5f, (255 * visible).toInt())
-                mark(canvas, 1f, false, dark, ink, background)
+                shape(canvas, 1f, false, dark, ink)
+                details(canvas, 1f, dark, background)
                 canvas.restore()
                 canvas.restore()
             }
@@ -257,7 +275,8 @@ internal class FestivalArt(assets: AssetManager, val day: Festival, private val 
         if (logo) canvas.translate(0f, -.043f * progress)
         val bounce = sin(PI.toFloat() * (pulse / .62f).coerceIn(0f, 1f))
         val enlargement = 1f + .055f * bounce
-        canvas.scale(enlargement, enlargement)
+        val pinwheel = day == Festival.CHILD
+        if (!pinwheel) canvas.scale(enlargement, enlargement)
         val anniversary = day == Festival.ANNIVERSARY
         when {
             day == Festival.DEVELOPER_BIRTHDAY && opened -> {
@@ -300,7 +319,6 @@ internal class FestivalArt(assets: AssetManager, val day: Festival, private val 
             else -> {
                 when (day) {
                     Festival.APRIL_FOOLS -> if (opened) canvas.rotate(180f * ease(pulse / .55f))
-                    Festival.CHILD -> canvas.rotate(time * 22f + 360f * ease(pulse / 1.4f))
                     Festival.SPRING_FESTIVAL -> canvas.rotate(360f * ease(pulse / .92f))
                     Festival.FATHER, Festival.LANTERN, Festival.LABOUR -> canvas.rotate(3f * sin(time * 1.6f) + 13f * bounce)
                     Festival.LUNAR_EVE -> canvas.rotate(1.8f * sin(time * 1.5f) + 8f * bounce * sin(pulse * 28f), 0f, -.32f)
@@ -313,7 +331,20 @@ internal class FestivalArt(assets: AssetManager, val day: Festival, private val 
                     }
                     else -> Unit
                 }
-                mark(canvas, progress, logo, dark, ink, materialBackground)
+                if (pinwheel) {
+                    // Keep the handle behind the blades and the cap in front. Only the blades
+                    // spin and bounce, including during the transition to the glass texture.
+                    shape(canvas, progress, logo, dark, ink, handle = true)
+                    canvas.save()
+                    val angle = time * 22f * ease(progress) + 360f * ease(pulse / 1.4f)
+                    canvas.rotate(angle, 0f, PINWHEEL_HUB_Y)
+                    canvas.scale(enlargement, enlargement, 0f, PINWHEEL_HUB_Y)
+                    shape(canvas, progress, logo, dark, ink)
+                    canvas.restore()
+                } else {
+                    shape(canvas, progress, logo, dark, ink)
+                }
+                details(canvas, progress, dark, materialBackground)
                 if (progress > .88f) {
                     if (day == Festival.QINGMING || day == Festival.BIRTHDAY) {
                         if (day == Festival.QINGMING) {

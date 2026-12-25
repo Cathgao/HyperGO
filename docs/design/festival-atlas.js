@@ -102,11 +102,22 @@ id => {
   pulse=9;
   const plate=document.createElement('canvas');
   plate.width=plate.height=tile;
+  // The pinwheel handle is the first vector sheet. Keep it out of the rotating glass
+  // texture, and leave the hub in the stationary detail overlay.
+  const pinwheel = id === 'child';
+  const sheets = pinwheel ? goal.sheets.slice(1) : goal.sheets;
   for(let d=0;d<2;d++) {
     dark=!!d;
     plate.getContext('2d').clearRect(0,0,tile,tile);
-    light(plate,{...goal,at:[.5,.5,1]},tile,tile,{isolated:true});
+    light(plate,{...goal,sheets,at:[.5,.5,1]},tile,tile,{isolated:true});
     c.drawImage(plate,d*tile,0);
+    if (pinwheel) {
+      // The two spare 64px strips to the right of the card borders fit the lit handle.
+      const strip = 64;
+      plate.getContext('2d').clearRect(0,0,tile,tile);
+      light(plate,{...goal,sheets:goal.sheets.slice(0,1),at:[.5,.5,1]},tile,tile,{isolated:true});
+      c.drawImage(plate,(tile-strip)/2,0,strip,tile,width-(2-d)*strip,tile,strip,tile);
+    }
     region(d?0:tile*2,d?tile:0,tile,tile,()=>{
       c.translate(tile/2,tile/2); c.scale(tile,tile);
       f.shape.art?.(c,{k:1,age:9,kind:'home',flat:0,s:f.shape});
