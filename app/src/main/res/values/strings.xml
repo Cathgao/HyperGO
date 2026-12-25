@@ -1869,6 +1869,7 @@
     <string name="release_1_4_0">New home page, combined icon, one-handed small screen</string>
     <string name="release_1_5_0">Run record, crash protection, clock style in two rows</string>
     <string name="release_1_5_1">Fixes for app info, screenshots and the restart reminder</string>
+    <string name="release_1_5_2">Holiday effects, configuration sharing and hardware temperatures</string>
     <string name="channel_enable_first">Turn on this notification category first</string>
     <string name="channel_save_failed">Couldn’t save the notification setting. Reopen this page and try again.</string>
     <string name="screen_duration_value">Screen on · %1$s</string>

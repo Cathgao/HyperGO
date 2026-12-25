@@ -131,7 +131,7 @@ jobs:
             echo
             echo "版本：$NAME（versionCode $CODE）"
             echo
-            echo "运行要求：HyperOS 4，Android 15 及以上，arm64-v8a，支持 libxposed API 101 及以上的 LSPosed"
+            echo "需要 HyperOS 4、Android 15 及以上、arm64-v8a，以及支持 libxposed API 102 及以上的 LSPosed。"
             echo
             printf '%s\n' "$changes"
           } > notes.md
