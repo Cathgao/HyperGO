@@ -13,6 +13,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.core.animateFloatAsState
@@ -37,6 +38,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration as M3SnackbarDuration
@@ -57,8 +59,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -322,12 +322,14 @@ private fun HyperGoAppContent(
     var pageLayers by remember { mutableStateOf(state.pageStack) }
     pageLayers = state.pageStack + pageLayers.filter { it !in state.pageStack }
 
-    var predictiveBackProgress by remember { mutableFloatStateOf(0f) }
+    val predictiveBackAnim = remember { Animatable(0f) }
+    var backGesturePage by remember { mutableStateOf<HyperGoSubPage?>(null) }
     var backSwipeEdge by remember { mutableIntStateOf(BackEventCompat.EDGE_LEFT) }
 
-    LaunchedEffect(state.predictiveBackEnabled, state.activeSubPage) {
-        if (!state.predictiveBackEnabled || state.activeSubPage == null) {
-            predictiveBackProgress = 0f
+    LaunchedEffect(state.predictiveBackEnabled, pageLayers.isEmpty()) {
+        if (!state.predictiveBackEnabled || pageLayers.isEmpty()) {
+            backGesturePage = null
+            predictiveBackAnim.snapTo(0f)
         }
     }
 
@@ -401,9 +403,24 @@ private fun HyperGoAppContent(
                         festivity.isRaised = true
                     }
                 }
+                val backGestureScope = rememberCoroutineScope()
                 // Sub-pages come in from the end edge: right in LTR, left in RTL.
                 val pushDirection = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
-                val gestureProgress = if (state.predictiveBackEnabled) predictiveBackProgress else 0f
+                val readGestureProgress: () -> Float = remember(state.predictiveBackEnabled, predictiveBackAnim) {
+                    { if (state.predictiveBackEnabled) predictiveBackAnim.value else 0f }
+                }
+                val rootCoveredDepth = rememberPushedBackDepth(
+                    covered = state.pageStack.isNotEmpty(),
+                    gestureProgress = {
+                        val activeOrExiting = state.pageStack.firstOrNull() ?: backGesturePage
+                        if (state.pageStack.size <= 1 && activeOrExiting != null && activeOrExiting == backGesturePage) {
+                            readGestureProgress()
+                        } else {
+                            0f
+                        }
+                    },
+                    enabled = isMiuix || state.predictiveBackEnabled
+                )
                 val pendingBar: @Composable () -> Unit = {
                     val density = LocalDensity.current
                     PendingChangesBar(
@@ -418,14 +435,11 @@ private fun HyperGoAppContent(
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .pushedBack(
-                                covered = state.pageStack.isNotEmpty(),
-                                gestureProgress = if (state.pageStack.size == 1) gestureProgress else 0f,
-                                enabled = isMiuix || state.predictiveBackEnabled
-                            )
+                            .pushedBackTransform(rootCoveredDepth)
                     ) {
-                        // The light rests while something lies on top of it.
-                        val isCovered = state.pageStack.isNotEmpty() ||
+                        // Keep the background shader/snow paused until exiting subpages finish sliding out,
+                        // avoiding a heavy shader/canvas wake-up spike on frame 0 of pop animations.
+                        val isCovered = pageLayers.isNotEmpty() ||
                             (state.isSearching && appearance.theme == AppTheme.GLASS)
                         CompositionLocalProvider(LocalLightCovered provides isCovered, LocalFestivity provides festivity) {
                             MainPages(
@@ -448,6 +462,8 @@ private fun HyperGoAppContent(
                             )
                         }
                     }
+                    // Sibling GPU-only scrim avoids invalidating Layer 0's `layerBackdrop` draw scope each frame.
+                    PushedBackScrim(rootCoveredDepth)
 
                     // Layers above: one per open page (100% opaque Folme push/pop in Miuix, zero alpha fade)
                     val enterTransition = if (isMiuix) {
@@ -509,16 +525,32 @@ private fun HyperGoAppContent(
                             val visibility = remember { MutableTransitionState(page in restoredPages && !layersStarted) }
                             visibility.targetState = depth >= 0
                             LaunchedEffect(visibility.isIdle, visibility.currentState) {
-                                if (visibility.isIdle && !visibility.currentState) pageLayers -= page
+                                if (visibility.isIdle && !visibility.currentState) {
+                                    pageLayers -= page
+                                    if (backGesturePage == page) {
+                                        backGesturePage = null
+                                        predictiveBackAnim.snapTo(0f)
+                                    }
+                                }
+                            }
+                            val subPageDepth = rememberPushedBackDepth(
+                                covered = depth >= 0 && !isTop,
+                                gestureProgress = {
+                                    val isDirectlyUnderActive = depth == state.pageStack.lastIndex - 1
+                                    val isDirectlyUnderExiting = depth == state.pageStack.lastIndex &&
+                                        backGesturePage != null && backGesturePage != page
+                                    if (isDirectlyUnderActive || isDirectlyUnderExiting) readGestureProgress() else 0f
+                                },
+                                enabled = isMiuix || state.predictiveBackEnabled
+                            )
+                            val pageGestureProgress: () -> Float = remember(page, readGestureProgress) {
+                                { if (backGesturePage == page) readGestureProgress() else 0f }
                             }
                             AnimatedVisibility(
                                 visibleState = visibility,
                                 enter = enterTransition,
                                 exit = exitTransition
                             ) {
-                                val useGesturePreview = isTop && gestureProgress > 0.001f
-                                val swipeCorner = if (useGesturePreview) (20f * gestureProgress).dp else 0.dp
-                                val swipeShape = remember(swipeCorner) { HyperGoSquircleShape(swipeCorner) }
                                 val subPageOpaqueBg = if (isMiuix) {
                                     MiuixTheme.colorScheme.surface
                                 } else {
@@ -531,53 +563,54 @@ private fun HyperGoAppContent(
                                         // Keeps touches away from the screens underneath.
                                         .pointerInput(Unit) {}
                                         .graphicsLayer {
-                                            if (useGesturePreview) {
+                                            val p = pageGestureProgress()
+                                            if (p > 0.001f) {
                                                 val dir = if (backSwipeEdge == BackEventCompat.EDGE_RIGHT) -1f else 1f
-                                                val s = 1f - 0.06f * gestureProgress
+                                                val s = 1f - 0.06f * p
                                                 scaleX = s
                                                 scaleY = s
-                                                translationX = dir * size.width * 0.16f * gestureProgress
-                                                shadowElevation = 18f * (1f - gestureProgress * 0.3f)
+                                                translationX = dir * size.width * 0.16f * p
+                                                shape = PREDICTIVE_BACK_CORNER_SHAPES[(p * 20f).toInt().coerceIn(0, 20)]
+                                                clip = true
                                             } else {
-                                                shadowElevation = 16f
+                                                clip = false
                                             }
                                         }
-                                        .let { base ->
-                                            if (useGesturePreview) base.clip(swipeShape) else base
-                                        }
-                                        .pushedBack(
-                                            covered = depth >= 0 && !isTop,
-                                            gestureProgress = if (depth == state.pageStack.lastIndex - 1) gestureProgress else 0f,
-                                            enabled = isMiuix || state.predictiveBackEnabled
-                                        )
-                                        .background(subPageOpaqueBg)
+                                        .pushedBackTransform(subPageDepth)
                                 ) {
-                                    val highlighted = state.highlightedRow.takeIf { isTop }
-                                    CompositionLocalProvider(
-                                        LocalHighlightedRow provides highlighted,
-                                        LocalHighlightedItemTitle provides highlighted?.takeIf { it.group == null }?.title
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .background(subPageOpaqueBg)
                                     ) {
-                                        HyperGoSubPageScaffold(
-                                            title = stringResource(page.titleRes),
-                                            onBack = viewModel::navigateBack,
-                                            onResetPage = { pendingResetSubPage = page }.takeIf { SettingCatalog.onPage(page).isNotEmpty() },
-                                            onPin = { pinSheetPage = page }.takeIf { page in HomeCategory.settingPages },
-                                            isPinned = state.pinned.any { it.page == page },
-                                            restartTargets = if (page == HyperGoSubPage.LIGHT_WORKSHOP) emptyList() else RestartTarget.entries,
-                                            onSelectRestartTarget = handleRestartTargetSelected,
-                                            onSave = { viewModel.saveLightDraft() }.takeIf { page == HyperGoSubPage.LIGHT_WORKSHOP },
-                                            bottomFloatingBar = pendingBar
-                                        ) { innerPadding, contentModifier ->
-                                            SubPageBody(
-                                                subPage = page,
-                                                state = state,
-                                                innerPadding = innerPadding,
-                                                contentModifier = contentModifier,
-                                                viewModel = viewModel,
-                                                requestFileImport = requestFileImport
-                                            )
+                                        val highlighted = state.highlightedRow.takeIf { isTop }
+                                        CompositionLocalProvider(
+                                            LocalHighlightedRow provides highlighted,
+                                            LocalHighlightedItemTitle provides highlighted?.takeIf { it.group == null }?.title
+                                        ) {
+                                            HyperGoSubPageScaffold(
+                                                title = stringResource(page.titleRes),
+                                                onBack = viewModel::navigateBack,
+                                                onResetPage = { pendingResetSubPage = page }.takeIf { SettingCatalog.onPage(page).isNotEmpty() },
+                                                onPin = { pinSheetPage = page }.takeIf { page in HomeCategory.settingPages },
+                                                isPinned = state.pinned.any { it.page == page },
+                                                restartTargets = if (page == HyperGoSubPage.LIGHT_WORKSHOP) emptyList() else RestartTarget.entries,
+                                                onSelectRestartTarget = handleRestartTargetSelected,
+                                                onSave = { viewModel.saveLightDraft() }.takeIf { page == HyperGoSubPage.LIGHT_WORKSHOP },
+                                                bottomFloatingBar = pendingBar
+                                            ) { innerPadding, contentModifier ->
+                                                SubPageBody(
+                                                    subPage = page,
+                                                    state = state,
+                                                    innerPadding = innerPadding,
+                                                    contentModifier = contentModifier,
+                                                    viewModel = viewModel,
+                                                    requestFileImport = requestFileImport
+                                                )
+                                            }
                                         }
                                     }
+                                    PushedBackScrim(subPageDepth)
                                 }
                             }
                         }
@@ -586,11 +619,22 @@ private fun HyperGoAppContent(
 
                     // Composed after everything that is below the open page, so that this page goes first.
                     if (state.activeSubPage != null) {
+                        val activePage = state.activeSubPage
                         PageBackHandler(
                             showsPreview = state.predictiveBackEnabled,
                             onProgress = { progress, edge ->
-                                predictiveBackProgress = progress
+                                if (backGesturePage != activePage) backGesturePage = activePage
                                 if (edge != null) backSwipeEdge = edge
+                                backGestureScope.launch { predictiveBackAnim.snapTo(progress) }
+                            },
+                            onCancel = {
+                                backGestureScope.launch {
+                                    predictiveBackAnim.animateTo(
+                                        0f,
+                                        folmeSpring(damping = 0.92f, response = 0.26f)
+                                    )
+                                    if (backGesturePage == activePage) backGesturePage = null
+                                }
                             },
                             onBack = viewModel::navigateBack
                         )
@@ -748,16 +792,23 @@ private fun HyperGoAppContent(
 
 private const val TREE_DELAY_MS = 450L
 
+private val PREDICTIVE_BACK_CORNER_SHAPES: Array<RoundedCornerShape> =
+    Array(21) { RoundedCornerShape(it.dp) }
+
 /** Closes the open page. With [showsPreview] the page follows the gesture before it closes. */
 @Composable
-private fun PageBackHandler(showsPreview: Boolean, onProgress: (Float, edge: Int?) -> Unit, onBack: () -> Unit) {
+private fun PageBackHandler(
+    showsPreview: Boolean,
+    onProgress: (Float, edge: Int?) -> Unit,
+    onCancel: () -> Unit,
+    onBack: () -> Unit
+) {
     PredictiveBackHandler(enabled = showsPreview) { progressFlow ->
         try {
             progressFlow.collect { event -> onProgress(event.progress.coerceIn(0f, 1f), event.swipeEdge) }
-            onProgress(0f, null)
             onBack()
         } catch (_: CancellationException) {
-            onProgress(0f, null)
+            onCancel()
         }
     }
     BackHandler(enabled = !showsPreview, onBack = onBack)
@@ -1415,35 +1466,55 @@ private fun SubPageBody(
     }
 }
 
-/** Moves a screen back a little while another one covers it. */
+/** Returns a draw-phase-only depth reader so animations never recompose or re-record backdrops. */
 @Composable
-private fun Modifier.pushedBack(covered: Boolean, gestureProgress: Float, enabled: Boolean): Modifier {
-    val coveredFraction by animateFloatAsState(
+private fun rememberPushedBackDepth(
+    covered: Boolean,
+    gestureProgress: () -> Float,
+    enabled: Boolean
+): () -> Float {
+    val coveredFraction = animateFloatAsState(
         targetValue = if (covered && enabled) 1f else 0f,
         animationSpec = folmeSpring(damping = 0.92f, response = 0.30f),
         label = "parallax_depth"
     )
-    val depth = (coveredFraction * (1f - gestureProgress)).coerceIn(0f, 1f)
+    return remember(coveredFraction, gestureProgress) {
+        { (coveredFraction.value * (1f - gestureProgress())).coerceIn(0f, 1f) }
+    }
+}
+
+/** Moves a screen back a little while another one covers it (pure GPU transform). */
+@Composable
+private fun Modifier.pushedBackTransform(depthReader: () -> Float): Modifier {
     val isMiuix = LocalUiStyle.current == UiStyle.MIUIX
     val pushDirection = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
-    return this
-        .graphicsLayer {
-            if (depth > 0.001f) {
-                if (isMiuix) {
-                    // Pure HyperOS horizontal -25% parallax without shrinking scale
-                    translationX = -pushDirection * size.width * 0.25f * depth
-                } else {
-                    val s = 1f - 0.03f * depth
-                    scaleX = s
-                    scaleY = s
-                    translationX = -pushDirection * size.width * 0.06f * depth
-                }
+    return graphicsLayer {
+        val depth = depthReader()
+        if (depth > 0.001f) {
+            if (isMiuix) {
+                // Pure HyperOS horizontal -25% parallax without shrinking scale
+                translationX = -pushDirection * size.width * 0.25f * depth
+            } else {
+                val s = 1f - 0.03f * depth
+                scaleX = s
+                scaleY = s
+                translationX = -pushDirection * size.width * 0.06f * depth
             }
         }
-        .drawWithContent {
-            drawContent()
-            if (depth > 0.005f) drawRect(Color.Black.copy(alpha = 0.12f * depth))
-        }
+    }
+}
+
+/** Pure GPU-composited scrim overlay so dimming never invalidates the underlying layer's draw scope. */
+@Composable
+private fun PushedBackScrim(depthReader: () -> Float) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .graphicsLayer {
+                alpha = (depthReader() * 0.12f).coerceIn(0f, 1f)
+            }
+            .background(Color.Black)
+    )
 }
 
 @Composable
