@@ -265,6 +265,7 @@ class NetworkSpeedHookStrategy : HookStrategy {
             if (view.getTag(TAG_SPEED_MODIFIED) == true) {
                 view.setTag(TAG_SPEED_MODIFIED, false)
                 restoreDualRowTranslations(numTv, unitTv)
+                restoreContainerEndPadding(view, numTv)
                 alignRows(numTv, unitTv, mode = null)
                 unitTv?.visibility = View.VISIBLE
             }
@@ -285,19 +286,20 @@ class NetworkSpeedHookStrategy : HookStrategy {
             }
         }
 
-        alignRows(numTv, unitTv, sb.netSpeedAlignMode)
-
         val totalBps = (currentUpBytesPerSec + currentDownBytesPerSec).coerceAtLeast(0L)
         val style = NetworkSpeedStyle.fromCode(sb.netSpeedStyle)
         if (style == NetworkSpeedStyle.DEFAULT && sb.netSpeedUnitStyle == 0) {
             restoreDualRowTranslations(numTv, unitTv)
+            restoreContainerEndPadding(view, numTv)
             unitTv?.visibility = View.VISIBLE
+            alignRows(numTv, unitTv, sb.netSpeedAlignMode)
             return
         }
 
         when (style) {
             NetworkSpeedStyle.DEFAULT, NetworkSpeedStyle.DUAL_ROW -> {
                 restoreDualRowTranslations(numTv, unitTv)
+                restoreContainerEndPadding(view, numTv)
                 val (numStr, unitStr) = formatSpeed(totalBps, sb.netSpeedUnitStyle)
                 numTv?.text = "$numStr "
                 unitTv?.text = "$unitStr "
@@ -310,6 +312,7 @@ class NetworkSpeedHookStrategy : HookStrategy {
             NetworkSpeedStyle.SINGLE_LINE -> {
                 // Clear stock negative dual-row translationY so single-line speed sits vertically centered!
                 numTv?.translationY = 0f
+                restoreContainerEndPadding(view, numTv)
                 val (numStr, unitStr) = formatSpeed(totalBps, sb.netSpeedUnitStyle)
                 numTv?.text = if (unitStr.isEmpty()) "$numStr " else "$numStr$unitStr "
                 unitTv?.visibility = View.GONE
@@ -317,6 +320,7 @@ class NetworkSpeedHookStrategy : HookStrategy {
 
             NetworkSpeedStyle.SEPARATED -> {
                 restoreDualRowTranslations(numTv, unitTv)
+                restoreContainerEndPadding(view, numTv)
                 val upText = formatCompact(currentUpBytesPerSec, sb.netSpeedUnitStyle)
                 val downText = formatCompact(currentDownBytesPerSec, sb.netSpeedUnitStyle)
                 numTv?.text = "$upText "
@@ -326,19 +330,22 @@ class NetworkSpeedHookStrategy : HookStrategy {
 
             NetworkSpeedStyle.ARROW -> {
                 restoreDualRowTranslations(numTv, unitTv)
-                applyDirectionalSpeed(numTv, unitTv, "↑", "↓", sb)
+                applyDirectionalSpeed(view, numTv, unitTv, "↑", "↓", sb)
             }
 
             NetworkSpeedStyle.FILLED_TRIANGLE -> {
                 restoreDualRowTranslations(numTv, unitTv)
-                applyDirectionalSpeed(numTv, unitTv, "▲", "▼", sb)
+                applyDirectionalSpeed(view, numTv, unitTv, "▲", "▼", sb)
             }
 
             NetworkSpeedStyle.OUTLINE_TRIANGLE -> {
                 restoreDualRowTranslations(numTv, unitTv)
-                applyDirectionalSpeed(numTv, unitTv, "△", "▽", sb)
+                applyDirectionalSpeed(view, numTv, unitTv, "△", "▽", sb)
             }
         }
+
+        // Align after writing the new text so trailing-space measurement matches the current frame.
+        alignRows(numTv, unitTv, sb.netSpeedAlignMode)
 
         if (view is LinearLayout) {
             view.gravity = Gravity.CENTER_VERTICAL
@@ -387,6 +394,7 @@ class NetworkSpeedHookStrategy : HookStrategy {
     }
 
     private fun applyDirectionalSpeed(
+        view: View,
         numTv: TextView?,
         unitTv: TextView?,
         upIcon: String,
@@ -402,9 +410,22 @@ class NetworkSpeedHookStrategy : HookStrategy {
         unitTv?.visibility = View.VISIBLE
         // Keep a consistent compact trailing gap instead of a full font-width space character.
         val container = numTv?.parent as? View ?: return
+        if (container.getTag(TAG_ORIG_CONTAINER_PAD_END) == null) {
+            container.setTag(TAG_ORIG_CONTAINER_PAD_END, container.paddingEnd)
+        }
         val endPad = ReflectHelper.dpToPx(container.context, 2f)
         if (container.paddingEnd != endPad) {
             container.setPaddingRelative(container.paddingStart, container.paddingTop, endPad, container.paddingBottom)
+            ReflectHelper.setFieldValue(view, "mEmptyWidth", -1)
+        }
+    }
+
+    private fun restoreContainerEndPadding(view: View, numTv: TextView?) {
+        val container = numTv?.parent as? View ?: return
+        val origEnd = container.getTag(TAG_ORIG_CONTAINER_PAD_END) as? Int ?: return
+        if (container.paddingEnd != origEnd) {
+            container.setPaddingRelative(container.paddingStart, container.paddingTop, origEnd, container.paddingBottom)
+            ReflectHelper.setFieldValue(view, "mEmptyWidth", -1)
         }
     }
 
@@ -517,6 +538,7 @@ class NetworkSpeedHookStrategy : HookStrategy {
         private const val TAG_HIDDEN_BY_THRESHOLD = 0x7A050003
         private const val TAG_SPEED_MODIFIED = 0x7A050004
         private const val TAG_ORIG_LAYOUT_GRAVITY = 0x7A050005
+        private const val TAG_ORIG_CONTAINER_PAD_END = 0x7A050006
 
         private const val ALIGN_LEFT = 0
         private const val ALIGN_RIGHT = 2
