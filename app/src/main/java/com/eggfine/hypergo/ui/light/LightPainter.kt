@@ -196,7 +196,7 @@ internal class LightPainter(look: LightLook) {
         const val STEP_BACK = 0.9f
 
         /** Not part of the shaders for the version number. */
-        val FESTIVE_ONLY = setOf("uT0", "uT1", "uT2", "uHex")
+        val FESTIVE_ONLY = setOf("uArt", "uT0", "uT1", "uT2", "uHex")
 
         // In widths of the screen.
         const val LEAVE_DISTANCE = 0.16f

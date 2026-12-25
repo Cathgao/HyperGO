@@ -11,6 +11,7 @@
     <string name="search_kw_notif_two_lines">通知アイコン 2段 2行 すべて表示</string>
     <string name="search_kw_notif_plain_icons">単色 モノクロ 通知アイコン</string>
     <string name="search_kw_clock_segments">時計 部分 コード サイズ 太さ 色 背景 旧暦 節気 カウントダウン 温度 電力 共有</string>
+    <string name="search_kw_center_shade_clock">通知センター 通知シェード 中央 時計 時刻 日付</string>
     <string name="search_kw_clock_en">時計 時刻 時間 ステータスバー カスタム 書式 clock format</string>
     <string name="search_kw_clock_sec">時計 秒 秒針 秒表示 リアルタイム 更新 seconds ss</string>
     <string name="search_kw_clock_zero">時計 ゼロ埋め 先頭のゼロ 2桁 09 hh</string>

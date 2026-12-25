@@ -18,6 +18,8 @@ import com.eggfine.hypergo.hook.core.SegmentScale
 import com.eggfine.hypergo.hook.core.SegmentText
 import com.eggfine.hypergo.hook.core.SegmentTokens
 import com.eggfine.hypergo.hook.core.StatusBarConfig
+import com.eggfine.hypergo.hook.core.shadeDatePattern
+import com.eggfine.hypergo.hook.core.shadeTimePattern
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
 import java.lang.ref.WeakReference
@@ -103,7 +105,7 @@ class ClockHookStrategy : HookStrategy {
                     trackedClocks[System.identityHashCode(clockView)] = WeakReference(clockView)
                     captureClockInitialMetrics(clockView)
                     val sb = config.statusBar
-                    val mode = ReflectHelper.getFieldValue<Int>(clockView, "mClockMode") ?: 0
+                    val mode = clockRole(clockView)
 
                     if (sb.clockEnabled && sb.clockHidePadDate && mode == 2) {
                         clockView.visibility = View.GONE
@@ -388,9 +390,22 @@ class ClockHookStrategy : HookStrategy {
             if (updateOrigSize && clockView.textSize > 0f) {
                 clockView.setTag(TAG_ORIG_TEXT_SIZE_PX, clockView.textSize)
             }
-            val mode = ReflectHelper.getFieldValue<Int>(clockView, "mClockMode") ?: 0
+            val mode = clockRole(clockView)
             applyClockAndFont(module, clockView, mode, sb)
         }
+    }
+
+    // On HyperOS 4, big_time and date_time in miui_ns_notification_header_view use
+    // raw modes 0 and 4. The status-bar clock and Control Center use those numbers too.
+    // Never write a small segmented span into the clock the shade is trying to enlarge.
+    private fun clockRole(view: TextView): Int {
+        if (view.javaClass.name == "com.android.systemui.statusbar.views.MiuiNotificationHeaderClock") return SHADE_TIME
+        val parent = view.parent
+        if (parent?.javaClass?.name == "com.android.systemui.qs.MiuiNotificationHeaderView") {
+            if (ReflectHelper.getFieldValue<TextView>(parent, "mBigTime") === view) return SHADE_TIME
+            if (ReflectHelper.getFieldValue<TextView>(parent, "mDateView") === view) return SHADE_DATE
+        }
+        return ReflectHelper.getFieldValue<Int>(view, "mClockMode") ?: 0
     }
 
     private fun applyClockAndFont(
@@ -407,8 +422,8 @@ class ClockHookStrategy : HookStrategy {
         if (sb.fontEnabled) {
             val targetWeight = when (mode) {
                 0 -> sb.fontWeightClock
-                1 -> sb.fontWeightBigClock
-                2 -> sb.fontWeightDate
+                1, SHADE_TIME -> sb.fontWeightBigClock
+                2, SHADE_DATE -> sb.fontWeightDate
                 4 -> sb.fontWeightCcDate
                 else -> sb.fontWeightClock
             }
@@ -517,7 +532,9 @@ class ClockHookStrategy : HookStrategy {
             geek -> sb.clockPatternStatusBar.contains('s')
             else -> sb.clockShowSeconds
         }
-        val otherSeconds = geek && (sb.clockPatternBig.contains('s') || sb.clockPatternLandscape.contains('s'))
+        val otherSeconds = if (geek) {
+            sb.clockPatternBig.contains('s') || sb.clockPatternLandscape.contains('s') || sb.clockPatternDate.contains('s')
+        } else sb.clockShowSeconds
         return when {
             statusBarSeconds || otherSeconds -> 1000L
             segmentPace == SegmentTokens.Pace.SENSOR -> SENSOR_TICK_MS
@@ -619,7 +636,11 @@ class ClockHookStrategy : HookStrategy {
         }
         clockView.setTag(TAG_SEGMENTS_KEY, null)
 
-        val customPattern = if (sb.clockGeekMode) {
+        val customPattern = if (mode == SHADE_TIME) {
+            sb.shadeTimePattern(is24)
+        } else if (mode == SHADE_DATE) {
+            sb.shadeDatePattern
+        } else if (sb.clockGeekMode) {
             when (mode) {
                 0 -> sb.clockPatternStatusBar
                 1 -> sb.clockPatternBig
@@ -749,6 +770,8 @@ class ClockHookStrategy : HookStrategy {
         private val DIGIT_REGEX = Regex("[0-9]")
         private const val SCREEN_OFF_TICK_MS = 2000L
         private const val SENSOR_TICK_MS = 3000L
+        private const val SHADE_TIME = -10
+        private const val SHADE_DATE = -11
         private const val TAG_SEGMENTS_KEY = 0x7A040007
         private const val TAG_ORIG_TEXT_SIZE_PX = 0x7A040001
         private const val TAG_ORIG_PAD_START = 0x7A040002

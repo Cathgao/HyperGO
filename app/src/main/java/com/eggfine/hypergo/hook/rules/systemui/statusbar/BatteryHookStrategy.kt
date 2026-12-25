@@ -536,6 +536,9 @@ class BatteryHookStrategy : HookStrategy {
         captureInitialBatteryMetrics(view)
         view.setTag(TAG_BATTERY_MODIFIED, hasAnyBatteryTweak(sb))
         val ctx = view.context
+        if (style != BatteryVisualStyle.TEXT_ONLY || sb.batteryHideChargingIcon) {
+            removeTextBolt(view)
+        }
         if (style == BatteryVisualStyle.HIDDEN) {
             view.setTag(TAG_HIDDEN_BY_HYPERGO, true)
             if (view.visibility != View.GONE) {
@@ -621,6 +624,17 @@ class BatteryHookStrategy : HookStrategy {
             (origIconHeightPx * iconScale).roundToInt().coerceAtLeast(1)
         } else {
             origIconHeightPx
+        }
+
+        if (style == BatteryVisualStyle.TEXT_ONLY && !sb.batteryHideChargingIcon) {
+            if (percentContainer != null && percentView != null &&
+                ReflectHelper.getFieldValue<Boolean>(view, "mCharging") == true &&
+                ReflectHelper.getFieldValue<Boolean>(view, "mIsAddBatteryIsland") != true
+            ) {
+                updateTextBolt(view, percentContainer, percentView, chargingView, targetIconHeightPx)
+            } else {
+                removeTextBolt(view)
+            }
         }
 
         if (isScaled && digitalView is ViewGroup) {
@@ -728,6 +742,50 @@ class BatteryHookStrategy : HookStrategy {
 
         if (layoutChanged) {
             view.requestLayout()
+        }
+    }
+
+    // In style 3 SystemUI measures the percentage container but skips the external charging view.
+    private fun removeTextBolt(owner: ViewGroup) {
+        val bolt = owner.getTag(TAG_TEXT_BOLT) as? ImageView ?: return
+        (bolt.parent as? ViewGroup)?.removeView(bolt)
+        owner.setTag(TAG_TEXT_BOLT, null)
+    }
+
+    private fun updateTextBolt(
+        owner: ViewGroup,
+        container: LinearLayout,
+        number: TextView,
+        stock: ImageView?,
+        height: Int
+    ) {
+        val icon = ReflectHelper.invokeMethod(owner, "getHollowChargingIconId") as? Int ?: 0
+        val existing = owner.getTag(TAG_TEXT_BOLT) as? ImageView
+        val bolt = if (existing?.parent === container) existing else {
+            removeTextBolt(owner)
+            ImageView(owner.context).apply {
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                container.addView(this, LinearLayout.LayoutParams(1, 1).apply {
+                    gravity = Gravity.CENTER_VERTICAL
+                    marginStart = ReflectHelper.dpToPx(context, 1f)
+                })
+                owner.setTag(TAG_TEXT_BOLT, this)
+            }
+        }
+        if (bolt.drawable == null || bolt.tag != icon) {
+            val image = if (icon != 0) runCatching { owner.context.getDrawable(icon) }.getOrNull() else null
+            bolt.setImageDrawable(image ?: stock?.drawable?.constantState?.newDrawable(owner.resources)?.mutate())
+            bolt.tag = icon
+        }
+        if (bolt.drawable == null) return removeTextBolt(owner)
+        if (bolt.imageTintList != number.textColors) bolt.imageTintList = number.textColors
+        val params = bolt.layoutParams
+        val width = (height * 0.5f).roundToInt().coerceAtLeast(1)
+        if (params.width != width || params.height != height) {
+            params.width = width
+            params.height = height
+            bolt.layoutParams = params
         }
     }
 
@@ -1195,5 +1253,6 @@ class BatteryHookStrategy : HookStrategy {
         private const val TAG_ICON_ORIG_CORNER_Y = 0x7A020014
         private const val TAG_ICON_LAST_SCALE = 0x7A020015
         private const val TAG_ICON_MODIFIED = 0x7A020016
+        private const val TAG_TEXT_BOLT = 0x7A020017
     }
 }

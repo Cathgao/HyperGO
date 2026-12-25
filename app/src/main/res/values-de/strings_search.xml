@@ -11,6 +11,7 @@
     <string name="search_kw_notif_two_lines">benachrichtigungssymbole zwei zeilen alle anzeigen</string>
     <string name="search_kw_notif_plain_icons">einfarbig schwarzweiß benachrichtigungssymbole</string>
     <string name="search_kw_clock_segments">uhr teile code größe stärke farbe hintergrund versatz countdown temperatur leistung teilen</string>
+    <string name="search_kw_center_shade_clock">Benachrichtigungen Uhr Uhrzeit Datum Mitte zentriert</string>
     <string name="search_kw_clock_en">uhr uhrzeit zeit statusleiste statusleistenuhr anpassen eigene format clock</string>
     <string name="search_kw_clock_sec">uhr sekunden sekunde sekundenanzeige live aktualisierung ss</string>
     <string name="search_kw_clock_zero">führende null stunde stunden nullen auffüllen 09 hh</string>

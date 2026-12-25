@@ -73,7 +73,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.eggfine.hypergo.data.ModuleScopes
 import com.eggfine.hypergo.data.AppTheme
@@ -108,7 +111,7 @@ import com.eggfine.hypergo.ui.designsystem.LocalHyperGoFeedback
 import com.eggfine.hypergo.ui.designsystem.LocalOnHighlightShown
 import com.eggfine.hypergo.ui.designsystem.LocalUiStyle
 import com.eggfine.hypergo.ui.designsystem.MainTopBar
-import com.eggfine.hypergo.ui.festive.Festivity
+import com.eggfine.hypergo.ui.festive.rememberFestivity
 import com.eggfine.hypergo.ui.festive.LocalFestivity
 import com.eggfine.hypergo.ui.light.LocalLightCovered
 import com.eggfine.hypergo.ui.light.VersionLight
@@ -395,17 +398,23 @@ private fun HyperGoAppContent(
             fun AppLayersAndDialogs() {
                 val isMiuix = uiStyle == UiStyle.MIUIX
                 var layersStarted by remember { mutableStateOf(false) }
+                val owner = LocalLifecycleOwner.current
+                LaunchedEffect(owner) {
+                    owner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                        while (true) delay(viewModel.refreshToday())
+                    }
+                }
                 LifecycleResumeEffect(Unit) {
-                    viewModel.refreshToday()
                     viewModel.refreshHookReports()
                     onPauseOrDispose {}
                 }
-                val festivity = remember(state.festival) { state.festival?.let { Festivity(it) } }
+                val festivity = rememberFestivity(state.festival)
                 if (festivity != null) {
+                    androidx.compose.runtime.SideEffect { festivity.number = state.holidayNumber }
                     LaunchedEffect(festivity, state.status) {
                         if (state.status != ModuleStatus.ACTIVE) return@LaunchedEffect
-                        // The arrows can be seen for a moment before they turn into a tree.
-                        delay(TREE_DELAY_MS)
+                        // The arrows can be seen for a moment before they change shape.
+                        delay(FESTIVE_DELAY_MS)
                         festivity.isRaised = true
                     }
                 }
@@ -752,7 +761,7 @@ private fun HyperGoAppContent(
     }
 }
 
-private const val TREE_DELAY_MS = 450L
+private const val FESTIVE_DELAY_MS = 450L
 
 /** Closes the open page. With [showsPreview] the page follows the gesture before it closes. */
 @Composable
@@ -1415,6 +1424,7 @@ private fun SubPageBody(
             onThemeSelected = viewModel::setTheme,
             onAppearanceChange = viewModel::setAppearance,
             onFestiveChange = viewModel::setFestiveEnabled,
+            onBirthdayChange = viewModel::setBirthday,
             lightActions = LightActions(
                 onEdit = viewModel::openLightWorkshop,
                 onStore = viewModel::storeLight,

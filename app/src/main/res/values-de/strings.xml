@@ -610,6 +610,8 @@
     <string name="up_dp">%1$s dp nach oben</string>
 
     <!-- Status bar: clock, mobile, signal, Wi-Fi, battery -->
+    <string name="center_shade_clock">Große Uhr in der Benachrichtigungsleiste zentrieren</string>
+    <string name="center_shade_clock_summary">Im Hochformat stehen Datum und Uhrzeit mittig untereinander, das Datum oben</string>
     <string name="custom_status_bar_clock">Statusleistenuhr anpassen</string>
     <string name="advanced_mode">Zeitformat anpassen</string>
     <string name="advanced_mode_summary">Formate für Uhrzeit und Datum selbst eingeben</string>
@@ -1841,8 +1843,6 @@
     <string name="light_area_page">Ganze Seite</string>
     <string name="appearance_restore">Standardkombination wiederherstellen</string>
     <string name="festive_section">Feiertage</string>
-    <string name="festive_christmas_effect">Weihnachtslook</string>
-    <string name="festive_christmas_summary">Vom 24. bis 26. Dezember zu sehen, danach verschwindet er von selbst</string>
     <string name="festive_eve">Einen schönen Heiligabend</string>
     <string name="festive_christmas">Frohe Weihnachten</string>
     <string name="appearance_material_note">Die Farben folgen dem Hintergrundbild. Dieser Stil hat keinen Lichteffekt.</string>
@@ -1862,4 +1862,13 @@
     <string name="release_1_4_0">Neue Startseite, kombiniertes Symbol, Einhand-Ansicht</string>
     <string name="release_1_5_0">Laufprotokoll, Absturzschutz, Uhrstil in zwei Zeilen</string>
     <string name="release_1_5_1">Korrekturen: App-Info, Screenshots, Neustart-Hinweis</string>
+    <string name="channel_enable_first">Aktiviere zuerst diese Benachrichtigungskategorie</string>
+    <string name="channel_save_failed">Speichern fehlgeschlagen. Öffne die Seite erneut.</string>
+    <string name="screen_duration_value">Bildschirmzeit · %1$s</string>
+    <string name="screen_duration_unavailable">Keine Bildschirmzeit für diesen Zeitraum</string>
+    <string name="cc_edit_tile_widths">Kachelbreite anpassen</string>
+    <string name="cc_edit_tile_widths_summary">Ziehe oder tippe im Bearbeitungsmodus auf die untere rechte Ecke. Halte sie zum Zurücksetzen gedrückt.</string>
+    <string name="cc_edit_button_required">Zum Ändern der Kachelbreite bleibt die Bearbeitung sichtbar.</string>
+    <string name="cc_tile_width_handle">Breite %1$d. Tippen zum Ändern, halten zum Zurücksetzen.</string>
+    <string name="search_kw_ncc_cc_edit_tile_widths">Kontrollzentrum Kacheln Größe Breite Anordnung bearbeiten</string>
 </resources>

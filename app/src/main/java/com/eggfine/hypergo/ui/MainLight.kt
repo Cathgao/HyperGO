@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import com.eggfine.hypergo.data.AppTheme
 import com.eggfine.hypergo.ui.designsystem.LocalAppearance
 import com.eggfine.hypergo.ui.designsystem.LocalIsDarkTheme
 import com.eggfine.hypergo.ui.festive.LocalFestivity
@@ -25,11 +26,12 @@ internal fun MainLight(
     val isDark = LocalIsDarkTheme.current
     val effect = LocalAppearance.current.effect
     val custom = LocalAppearance.current.custom
-    val festivity = LocalFestivity.current
+    val glass = LocalAppearance.current.theme == AppTheme.GLASS
+    val festivity = LocalFestivity.current.takeIf { glass || tab == HyperGoTab.HOME || tab == HyperGoTab.ABOUT }
     // The version number comes out of the logo as it usually is.
     val isRaised = festivity?.isRaised == true && (version == null || (version.taps == 0 && !version.isOpen))
     val look = remember(effect, custom, tab, status, isDark, festivity?.festival, isRaised) {
-        val day = festivity?.festival
+        val day = festivity
         when (tab) {
             HyperGoTab.HOME -> LightLook.of(effect, LightPlace.PAGE, LightScene.STATUS, status, isDark, custom, day, isRaised)
             HyperGoTab.FEATURES, HyperGoTab.SETTINGS ->
@@ -39,6 +41,6 @@ internal fun MainLight(
         }
     }
     if (version != null) SideEffect { version.showOn(LightPlace.PAGE) }
-    if (festivity != null && tab == HyperGoTab.HOME) SideEffect { festivity.homeTree = look.tree() }
+    if (festivity?.festival?.isTree == true && tab == HyperGoTab.HOME) SideEffect { festivity.homeTree = look.tree() }
     Light(look, Modifier.fillMaxSize(), isPage = true, version = version, festivity = festivity, scrolled = scrolled)
 }

@@ -72,6 +72,8 @@ float2 spun(float2 q) { return float2(uSpin.x * q.x - uSpin.y * q.y, uSpin.y * q
     /** The three layers of the tree: where the tip is, how long the arms are and how thick. */
     @Language("AGSL")
     private const val TIERS = """
+// Native paths replace just the arrow tiers, preserving the surrounding light and logo.
+uniform float uArt;
 uniform float3 uT0;
 uniform float3 uT1;
 uniform float3 uT2;
@@ -468,7 +470,7 @@ half4 main(float2 xy) {
     if (uShow <= 0.0) return finish(back, p, xy);
     float3 col = back;
     if (uHex > 0.0) col = mix(col, sheet(col, p, 3.0), uHex);
-    col = sheet(sheet(sheet(col, p, 0.0), p, 1.0), p, 2.0);
+    if (uArt <= 0.0) col = sheet(sheet(sheet(col, p, 0.0), p, 1.0), p, 2.0);
     return finish(mix(back, col, uShow), p, xy);
 }
 """
@@ -477,6 +479,7 @@ half4 main(float2 xy) {
     @Language("AGSL")
     const val FLOW_FESTIVE = SHAPES + SILK + SPIN + TIERS + """
 float mark(float2 g) {
+    if (uArt > 0.0) return 9.0;
     float2 q = spun(g);
     return min(tier(q, 0.0), min(tier(q, 1.0), tier(q, 2.0)));
 }

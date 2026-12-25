@@ -777,6 +777,7 @@ private object SharedPluginControlCenterInstaller {
         if (!shouldInstall) return emptyList()
 
         val handles = mutableListOf<XposedInterface.HookHandle>()
+        TileWidthEditor.install(module, pluginCl, config, handles) { refreshTileSpans() }
         installHideEditButtonHooks(module, pluginCl, config, handles)
         installCustomTileColumnsHooks(module, pluginCl, config, handles)
         installCcSliderPercentageHooks(module, pluginCl, config, handles)
@@ -834,7 +835,7 @@ private object SharedPluginControlCenterInstaller {
             Boolean::class.javaPrimitiveType!!
         )?.let { m ->
             ReflectHelper.hookSafe(module, "plugin_cc_hide_edit_avail", m) { chain ->
-                if (config.moduleEnabled && config.system.notifCc.ccHideEditButton) {
+                if (config.moduleEnabled && config.system.notifCc.ccHideEditButton && !config.system.notifCc.ccEditTileWidths) {
                     false
                 } else {
                     chain.proceed()
@@ -844,7 +845,7 @@ private object SharedPluginControlCenterInstaller {
 
         ReflectHelper.findMethodExactOrR8(editBtnCls, "getListItems")?.let { m ->
             ReflectHelper.hookSafe(module, "plugin_cc_hide_edit_items", m) { chain ->
-                if (config.moduleEnabled && config.system.notifCc.ccHideEditButton) {
+                if (config.moduleEnabled && config.system.notifCc.ccHideEditButton && !config.system.notifCc.ccEditTileWidths) {
                     ArrayList<Any>(0)
                 } else {
                     chain.proceed()
@@ -967,7 +968,8 @@ private object SharedPluginControlCenterInstaller {
             )?.let { m ->
                 ReflectHelper.hookSafe(module, "plugin_cc_span_lookup", m) { chain ->
                     val cols = resolveCustomCols(config)
-                    if (cols == 0 || cols == 4) {
+                    val editable = config.moduleEnabled && config.system.notifCc.ccEditTileWidths
+                    if (!editable && (cols == 0 || cols == 4)) {
                         return@hookSafe chain.proceed()
                     }
                     val lookup = chain.thisObject ?: return@hookSafe chain.proceed()
@@ -984,8 +986,11 @@ private object SharedPluginControlCenterInstaller {
                     val item = findAdapterItemAt(contentMap, pos) ?: return@hookSafe gridSpan
                     val itemType = ReflectHelper.invokeMethod(item, "getType") as? Int ?: 0
                     if (itemType == ITEM_TYPE_QS_TILE) {
-                        return@hookSafe (gridSpan / cols).coerceIn(1, gridSpan)
+                        val columns = if (cols == 0) 4 else cols
+                        val width = if (editable) TileWidthEditor.width(item, columns) else 1
+                        return@hookSafe TileWidths.span(gridSpan, columns, width)
                     }
+                    if (cols == 0 || cols == 4) return@hookSafe chain.proceed()
                     val rawSpan = (ReflectHelper.invokeMethod(item, "getSpanSize") as? Int ?: 4)
                         .coerceIn(1, 4)
                     val scaleUnit = gridSpan / 4
@@ -1317,18 +1322,21 @@ private object SharedPluginControlCenterInstaller {
         badge.visibility = View.VISIBLE
     }
 
-    fun applyLivePluginConfigChanges(config: HookConfigStore) {
+    private fun refreshTileSpans(configChanged: Boolean = false) {
         val adapters = synchronized(mainPanelAdapters) { mainPanelAdapters.toList() }
         for (adapter in adapters) {
-            ReflectHelper.invokeMethod(adapter, "updateSpanCount")
+            if (configChanged) ReflectHelper.invokeMethod(adapter, "updateSpanCount")
             val lm = ReflectHelper.getFieldValue<Any>(adapter, "layoutManager")
             val lookup = ReflectHelper.invokeMethod(lm, "getSpanSizeLookup")
             ReflectHelper.invokeMethod(lookup, "invalidateSpanIndexCache")
             ReflectHelper.invokeMethod(lookup, "invalidateSpanGroupIndexCache")
-            ReflectHelper.invokeMethod(adapter, "notifyChanged", false, false)
+            if (configChanged) ReflectHelper.invokeMethod(adapter, "notifyChanged", false, false)
             ReflectHelper.invokeMethod(adapter, "notifyDataSetChanged")
         }
+    }
 
+    fun applyLivePluginConfigChanges(config: HookConfigStore) {
+        refreshTileSpans(configChanged = true)
         val tileViews = synchronized(qsTileViews) { qsTileViews.toList() }
         for (tv in tileViews) {
             applyTileIconColumnScale(tv, tv.width, config)

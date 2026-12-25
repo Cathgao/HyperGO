@@ -4,6 +4,7 @@ import android.graphics.Canvas
 import android.graphics.Path
 import androidx.compose.runtime.Stable
 import com.eggfine.hypergo.ui.light.TreeShape
+import com.eggfine.hypergo.data.Festival
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.exp
@@ -17,6 +18,9 @@ import kotlin.math.sqrt
 import kotlin.random.Random
 
 private const val COLUMNS = 48
+private val MOVING_ACTIONS = setOf(
+    "reverse", "carry", "light", "leaf", "egg", "boat", "yuanxiao", "mooncake", "skate", "flag", "kite", "bug"
+)
 
 /** The upper edge of a card, on which snow gathers. In dp. */
 internal class Ledge {
@@ -73,7 +77,16 @@ internal enum class Outfit { SCARF, HAT, ANTLERS, SHADES }
  * plays with whoever touches the screen. Everything is in dp from the top of the page's content.
  */
 @Stable
-internal class CapyWorld(private val paint: SnowPaint, private val scenery: Scenery) {
+internal class CapyWorld(
+    private val paint: SnowPaint,
+    private val scenery: Scenery,
+    private val art: FestivalArt?
+) {
+    private var activity = 0
+    private var visits = 0
+    private var performing = false
+    var rtl = false
+    var inGallery = false
     private class Puff(var x: Float, var y: Float, var speedX: Float, var speedY: Float, val radius: Float, var life: Float)
     private class Spark(var x: Float, var y: Float, var speedX: Float, var speedY: Float, val color: Int, val size: Float, var life: Float)
     private class Target(val x: Float, val y: Float, val lamp: Int = -1, val isStar: Boolean = false, val isGlass: Boolean = false)
@@ -114,8 +127,10 @@ internal class CapyWorld(private val paint: SnowPaint, private val scenery: Scen
     var mood = Mood.WAIT
         private set
     private var moodTime = 0f
-    private var x = 0f
-    private var y = 0f
+    var x = 0f
+        private set
+    var y = 0f
+        private set
     private var speedX = 0f
     private var speedY = 0f
     private var facing = -1f
@@ -208,10 +223,14 @@ internal class CapyWorld(private val paint: SnowPaint, private val scenery: Scen
 
     /** It takes a moment until Capy notices. */
     fun tap() {
-        if (mood != Mood.HELD) notice = 0.38f
+        if (mood != Mood.HELD) notice = if (art != null) .07f else .38f
     }
 
     private fun react() {
+        if (art?.day == Festival.DEVELOPER_BIRTHDAY && !isAway) {
+            rest(2.8f, hops = true)
+            return
+        }
         taps = taps.filter { time - it < 2.2f } + time
         when {
             isAway -> Unit
@@ -220,7 +239,7 @@ internal class CapyWorld(private val paint: SnowPaint, private val scenery: Scen
                 go(Mood.DIZZY)
             }
             mood == Mood.SLEEP -> rest(2f, hops = true)
-            else -> when (reaction++ % 4) {
+            else -> when (reaction++ % (if (art == null) 4 else 3)) {
                 0 -> hop()
                 1 -> wave()
                 2 -> hop(flips = true)
@@ -231,7 +250,12 @@ internal class CapyWorld(private val paint: SnowPaint, private val scenery: Scen
 
     /** Throws a snowball at a free spot. */
     fun aimAt(x: Float, y: Float) {
-        if (!isAway) toss(1) { Target(x, y, isGlass = true) }
+        if (isAway) return
+        if (art == null) toss(1) { Target(x, y, isGlass = true) }
+        else {
+            facing = if (this.x > x) -1f else 1f
+            hop()
+        }
     }
 
     /** The snow falls off a card that is pressed. */
@@ -270,7 +294,7 @@ internal class CapyWorld(private val paint: SnowPaint, private val scenery: Scen
         rest(Float.MAX_VALUE)
         moodTime = 3f
         on = 0
-        x = home.right - 30f
+        x = if (rtl) home.left + 36f else home.right - 36f
         y = home.y + 1f
         facing = -1f
         hasSkis = false
@@ -285,6 +309,7 @@ internal class CapyWorld(private val paint: SnowPaint, private val scenery: Scen
         if (mood == Mood.SWEEP && next != Mood.SWEEP && heap > 0.03f) puff(x + facing * 34f, y - 6f, 12, 18f)
         if (next != Mood.SWEEP) heap = 0f
         if (next != Mood.TOSS) target = null
+        performing = false
         mood = next
         moodTime = 0f
     }
@@ -346,6 +371,7 @@ internal class CapyWorld(private val paint: SnowPaint, private val scenery: Scen
 
     private fun arrive(next: Mood) {
         val below = ledge ?: return
+        if (art != null && performing) activity = (activity + 1) % art.moves.size
         when (next) {
             Mood.SWEEP -> facing = if (x < below.middle) 1f else -1f
             Mood.BUILD -> facing = 1f
@@ -364,6 +390,34 @@ internal class CapyWorld(private val paint: SnowPaint, private val scenery: Scen
         val below = ledge ?: return
         val present = gift
         if (present != null && present.landed > 6f && on == 0) return walkTo(present.x + if (x < present.x) -24f else 24f, Mood.UNWRAP)
+        if (art != null) {
+            if (performing) {
+                activity = (activity + 1) % art.moves.size
+                return rest(between(.68f, 1.45f))
+            }
+            // Vary the pace and destination. Keep the space above a section heading free.
+            val moving = art.moves[activity] in MOVING_ACTIONS
+            val wantsWalk = moving || visits % 2 == 1
+            visits++
+            when {
+                visits % 9 == 0 -> go(Mood.SLEEP)
+                visits % 5 == 0 && !moving -> wave()
+                wantsWalk && below.width >= 110f -> {
+                    val band = if (inGallery) .19f else .46f
+                    val left = if (rtl) below.left + 40f else below.x + below.width * band
+                    val right = if (rtl) below.x + below.width * (1f - band) else below.right - 40f
+                    val dest = if (x < (left + right) / 2f) right else left
+                    walkTo(dest, Mood.REST)
+                    pause = between(.45f, .9f)
+                    performing = moving
+                }
+                else -> {
+                    rest(2.95f)
+                    performing = true
+                }
+            }
+            return
+        }
         val ideas = mutableListOf(Mood.TOSS, Mood.TOSS, Mood.BALLOON, Mood.SLEEP, Mood.WAVE)
         if (present == null) {
             if (below.fill > 0.4f) repeat(3) { ideas += Mood.SWEEP }
@@ -403,7 +457,7 @@ internal class CapyWorld(private val paint: SnowPaint, private val scenery: Scen
         on = index
         y = below.y + 1f
         tilt = 0f
-        puff(x, y - 3f, (6 + impact / 45f).toInt(), 30f)
+        puff(x, y - 3f, if (art != null) 5 else (6 + impact / 45f).toInt(), 30f)
         below.press(x, 18f, 0.3f)
         snowman?.let { if (it.on == index && abs(it.x - x) < 24f) topple() }
         when {
@@ -414,6 +468,10 @@ internal class CapyWorld(private val paint: SnowPaint, private val scenery: Scen
                 if (speed != 0f) facing = sign(speed)
             }
             impact > 760f -> go(Mood.DIZZY)
+            art != null -> {
+                rest(if (visits == 0) .34f else between(.6f, 1.6f))
+                facing = if (x > below.middle) -1f else 1f
+            }
             else -> rest(between(2.5f, 4f))
         }
     }
@@ -422,7 +480,7 @@ internal class CapyWorld(private val paint: SnowPaint, private val scenery: Scen
 
     fun advance(seconds: Float) {
         time += seconds
-        for (below in ledges) for (i in below.snow.indices) below.snow[i] = min(1f, below.snow[i] + seconds / 17f)
+        for (below in ledges) for (i in below.snow.indices) below.snow[i] = min(1f, below.snow[i] + seconds / (if (art == null) 17f else 4f))
         advanceParticles(seconds)
         if (ledges.isEmpty() || width <= 0f) return
         if (mood == Mood.WAIT) {
@@ -434,6 +492,15 @@ internal class CapyWorld(private val paint: SnowPaint, private val scenery: Scen
                     x = stands.slopes[0].first()[0]
                     y = stands.slopes[0].first()[1]
                     ski(stands.slopes[0], 26f)
+                }
+                art != null && time > .65f -> {
+                    val first = ledges[0]
+                    on = 0
+                    val start = if (inGallery) .70f else .74f
+                    x = first.x + first.width * (if (rtl) 1f - start else start)
+                    facing = if (rtl) 1f else -1f
+                    y = first.y - 38f
+                    fall(15f * facing, -82f)
                 }
                 time > 1f -> {
                     on = 0
@@ -455,7 +522,7 @@ internal class CapyWorld(private val paint: SnowPaint, private val scenery: Scen
         if (on >= ledges.size) on = 0
         if (snowman?.let { it.on >= ledges.size } == true) snowman = null
         act(seconds)
-        if (gift == null && time > nextGift) ledges.first().let { gift = Gift(between(it.left + 40f, it.right - 40f)) }
+        if (!inGallery && gift == null && time > nextGift) ledges.first().let { gift = Gift(between(it.left + 40f, it.right - 40f)) }
         gift?.let { present ->
             val ground = ledges.first().y + 1f
             if (present.y < ground) {
@@ -516,8 +583,17 @@ internal class CapyWorld(private val paint: SnowPaint, private val scenery: Scen
             }
 
             Mood.WALK -> {
-                walked += 48f * seconds
-                x += facing * 48f * seconds
+                val stride = if (art == null) 48f else {
+                    val near = min(moodTime / .24f, abs(goal - x) / 12f).coerceIn(0f, 1f)
+                    val speed = when (art.moves[activity]) {
+                        "boat", "skate" -> 58f
+                        "leaf", "light", "reverse" -> 30f
+                        else -> 39f
+                    }
+                    speed * (.58f + .42f * near)
+                }
+                walked += stride * seconds
+                x += facing * stride * seconds
                 if ((goal - x) * facing <= 0f) {
                     x = goal
                     arrive(afterWalk)
@@ -687,7 +763,9 @@ internal class CapyWorld(private val paint: SnowPaint, private val scenery: Scen
     // ---- Drawing ----
 
     fun draw(canvas: Canvas, isDark: Boolean) {
-        for (below in ledges) drawSnow(canvas, below, isDark)
+        for (below in ledges) {
+            if (art != null) art.border(canvas, below, isDark) else drawSnow(canvas, below, isDark)
+        }
         snowman?.let { drawSnowman(canvas, it, isDark) }
         gift?.let { drawGift(canvas, it, isDark) }
         if (heap > 0.01f) {
@@ -700,7 +778,9 @@ internal class CapyWorld(private val paint: SnowPaint, private val scenery: Scen
             path.close()
             paint.snow(canvas, path, y - high, y + 1f, isDark)
         }
-        if (mood != Mood.WAIT && ledges.isNotEmpty()) drawCapy(canvas, isDark)
+        if (mood != Mood.WAIT && ledges.isNotEmpty()) {
+            if (art == null) drawCapy(canvas, isDark) else drawGuest(canvas, art)
+        }
         for (ball in balls) {
             val part = ball.time / ball.flight
             val radius = 3.6f + if (ball.isBig) 16f * part * part else 0f
@@ -708,13 +788,44 @@ internal class CapyWorld(private val paint: SnowPaint, private val scenery: Scen
         }
         for (splat in splats) drawSplat(canvas, splat, isDark)
         for (puff in puffs) {
-            val alpha = puff.life * 1.6f
-            if (isDark) paint.grain(canvas, puff.x, puff.y, puff.radius, alpha) else paint.flake(canvas, puff.x, puff.y, puff.radius, alpha, false)
+            val alpha = puff.life * if (art == null) 1.6f else .74f
+            if (art != null) art.particle(canvas, puff.x.toInt().coerceAtLeast(0), puff.x, puff.y, puff.radius, alpha, isDark)
+            else if (isDark) paint.grain(canvas, puff.x, puff.y, puff.radius, alpha) else paint.flake(canvas, puff.x, puff.y, puff.radius, alpha, false)
         }
         for (spark in sparks) {
             val color = spark.color and 0xFFFFFF or ((spark.life * 2f).coerceIn(0f, 1f) * 255).toInt().shl(24)
             paint.box(canvas, spark.x, spark.y, spark.size, spark.size * (0.5f + 0.5f * abs(sin(spark.life * 9f))), color)
         }
+    }
+
+    /** The animation is relative to the feet. Gravity, throwing, landing and card bounds stay live. */
+    private fun drawGuest(canvas: Canvas, art: FestivalArt) {
+        val walking = mood == Mood.WALK
+        val reverse = art.day == Festival.APRIL_FOOLS
+        val move = art.moves[activity]
+        val travelling = move in MOVING_ACTIONS
+        val playing = performing && (walking == travelling) && moodTime < 3f
+        val reverseWalk = reverse && walking
+        val direction = when {
+            playing && (move == "board" || move == "code") -> 1f
+            reverseWalk -> -facing
+            playing && !walking -> if (x > (ledge?.middle ?: width / 2)) -1f else 1f
+            else -> facing
+        }
+        val bob = if (walking) .75f * abs(sin(walked * .39f)) else 0f
+        val breathe = if (mood == Mood.REST && !playing) .017f * sin(time * 2.4f) else 0f
+        val land = if (mood == Mood.REST && moodTime < .23f) .08f * sin(moodTime * PI.toFloat() / .23f) else 0f
+        canvas.save()
+        canvas.translate(x, y - bob - 17f * sin(hop * PI.toFloat()))
+        canvas.scale(direction * (1f + land), 1f + breathe - land)
+        val angle = when (mood) {
+            Mood.WAVE -> 9f * sin(moodTime * 8f)
+            Mood.DIZZY -> 5f * sin(moodTime * 7f)
+            else -> tilt * 57.29578f
+        }
+        canvas.rotate(angle + if (isFlip) (1f - hop) * 360f else 0f, 0f, -15f)
+        art.companion(canvas, mood, moodTime, walked, if (playing) activity else null)
+        canvas.restore()
     }
 
     private fun drawBall(canvas: Canvas, x: Float, y: Float, radius: Float, isDark: Boolean) {

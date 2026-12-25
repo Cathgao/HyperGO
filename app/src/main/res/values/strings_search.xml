@@ -11,6 +11,7 @@
     <string name="search_kw_notif_two_lines">notification icons two lines rows small all overflow status bar</string>
     <string name="search_kw_notif_plain_icons">monochrome one colour notification icons app icon symbol</string>
     <string name="search_kw_clock_segments">clock segments code font size weight colour background offset lunar solar term countdown battery temperature power share</string>
+    <string name="search_kw_center_shade_clock">large clock center centre date notifications notification shade pull down</string>
     <string name="search_kw_clock_en">clock time status bar clock custom clock format</string>
     <string name="search_kw_clock_sec">clock seconds second hand live refresh ss</string>
     <string name="search_kw_clock_zero">leading zero hour pad 09 hh</string>

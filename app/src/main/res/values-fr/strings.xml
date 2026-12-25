@@ -610,6 +610,8 @@
     <string name="up_dp">%1$s dp plus haut</string>
 
     <!-- Status bar: clock, mobile, signal, Wi-Fi, battery -->
+    <string name="center_shade_clock">Centrer la grande horloge du volet de notifications</string>
+    <string name="center_shade_clock_summary">En mode portrait, la date est centrée au-dessus de l’heure</string>
     <string name="custom_status_bar_clock">Personnaliser l’horloge</string>
     <string name="advanced_mode">Personnaliser le format de l’heure</string>
     <string name="advanced_mode_summary">Saisissez vous-même les formats de l’heure et de la date</string>
@@ -1841,8 +1843,6 @@
     <string name="light_area_page">Page entière</string>
     <string name="appearance_restore">Rétablir l’apparence par défaut</string>
     <string name="festive_section">Fêtes</string>
-    <string name="festive_christmas_effect">Ambiance de Noël</string>
-    <string name="festive_christmas_summary">Visible du 24 au 26 décembre, puis disparaît automatiquement</string>
     <string name="festive_eve">Joyeux réveillon de Noël</string>
     <string name="festive_christmas">Joyeux Noël</string>
     <string name="appearance_material_note">Les couleurs suivent le fond d’écran. Ce style n’a pas d’effet de lumière.</string>
@@ -1862,4 +1862,13 @@
     <string name="release_1_4_0">Nouvel accueil, icône combinée, petit écran à une main</string>
     <string name="release_1_5_0">Journal de fonctionnement, protection contre les plantages, style de l’horloge</string>
     <string name="release_1_5_1">Corrections : infos de l’app, captures, rappel de redémarrage</string>
+    <string name="channel_enable_first">Activez d’abord cette catégorie de notifications</string>
+    <string name="channel_save_failed">Enregistrement impossible. Rouvrez cette page.</string>
+    <string name="screen_duration_value">Écran allumé · %1$s</string>
+    <string name="screen_duration_unavailable">Durée d’écran indisponible pour cette période</string>
+    <string name="cc_edit_tile_widths">Ajuster la largeur des tuiles</string>
+    <string name="cc_edit_tile_widths_summary">En mode édition, faites glisser ou touchez le coin inférieur droit. Un appui long rétablit la largeur initiale.</string>
+    <string name="cc_edit_button_required">Le bouton d’édition reste visible pour ajuster la largeur.</string>
+    <string name="cc_tile_width_handle">Largeur %1$d. Touchez pour changer, maintenez pour réinitialiser.</string>
+    <string name="search_kw_ncc_cc_edit_tile_widths">Centre de contrôle tuiles taille largeur modifier disposition</string>
 </resources>

@@ -122,6 +122,7 @@ class SecurityCenterCleanAndPowerStrategy : HookStrategy {
         installCleanHomeCardsHooks(module, classLoader, config, handles)
         installLockScore100Hooks(module, classLoader, config, handles)
         installPowerRankingHooks(module, classLoader, config, handles)
+        ScreenUsageDetails().install(module, classLoader, config, handles)
         installChainLaunchConfirmHooks(module, classLoader, config, handles)
         installBubbleAppListHooks(module, classLoader, config, handles)
         installSystemAppNetAndPowerHooks(module, classLoader, config, handles)

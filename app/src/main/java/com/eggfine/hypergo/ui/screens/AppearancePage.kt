@@ -67,10 +67,9 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoPageList
 import com.eggfine.hypergo.ui.designsystem.HyperGoScaffold
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.HyperGoSegmentedTabs
-import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
 import com.eggfine.hypergo.ui.designsystem.LocalIsDarkTheme
 import com.eggfine.hypergo.ui.designsystem.MainTopBar
-import com.eggfine.hypergo.ui.festive.Festivity
+import com.eggfine.hypergo.ui.festive.rememberFestivity
 import com.eggfine.hypergo.ui.festive.LocalFestivity
 import com.eggfine.hypergo.ui.light.Light
 import com.eggfine.hypergo.ui.light.LightLook
@@ -95,6 +94,7 @@ internal fun AppearancePage(
     onThemeSelected: (AppTheme) -> Unit,
     onAppearanceChange: (Appearance) -> Unit,
     onFestiveChange: (Boolean) -> Unit,
+    onBirthdayChange: (java.time.MonthDay?) -> Unit,
     lightActions: LightActions
 ) {
     val appearance = state.appearance
@@ -117,19 +117,8 @@ internal fun AppearancePage(
                 onSelect = { onThemeSelected(AppTheme.entries[it]) }
             )
         }
-        // Only on the days themselves; at any other time it would do nothing.
-        if (state.today != null) {
-            item(key = "festive") {
-                HyperGoSectionTitle(stringResource(R.string.festive_section))
-                HyperGoCard {
-                    HyperGoSwitchItem(
-                        title = stringResource(R.string.festive_christmas_effect),
-                        summary = stringResource(R.string.festive_christmas_summary),
-                        checked = state.festiveEnabled,
-                        onCheckedChange = onFestiveChange
-                    )
-                }
-            }
+        item(key = "festive") {
+            HolidaySettings(state, onFestiveChange, onBirthdayChange)
         }
         if (appearance.theme == AppTheme.MATERIAL) {
             item(key = "material") {
@@ -335,7 +324,8 @@ private fun HomePreview(state: HyperGoUiState) {
                 }
             }
         ) {
-            val festivity = remember(state.festival) { state.festival?.let { Festivity(it, isPreview = true) } }
+            val festivity = rememberFestivity(state.festival, preview = true)
+            androidx.compose.runtime.SideEffect { festivity?.number = state.holidayNumber }
             CompositionLocalProvider(LocalFestivity provides festivity) {
                 key(state.appearance.theme) { PreviewedHome(state) }
             }

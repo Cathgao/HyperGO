@@ -610,6 +610,8 @@
     <string name="up_dp">لأعلى ⁨%1$s⁩dp</string>
 
     <!-- Status bar: clock, mobile, signal, Wi-Fi, battery -->
+    <string name="center_shade_clock">توسيط الساعة الكبيرة في لوحة الإشعارات</string>
+    <string name="center_shade_clock_summary">في الوضع الرأسي يظهر التاريخ فوق الوقت في منتصف لوحة الإشعارات</string>
     <string name="custom_status_bar_clock">تخصيص ساعة شريط الحالة</string>
     <string name="advanced_mode">تخصيص صيغة الوقت</string>
     <string name="advanced_mode_summary">أدخل صيغ الوقت والتاريخ بنفسك</string>
@@ -1841,8 +1843,6 @@
     <string name="light_area_page">الصفحة كاملة</string>
     <string name="appearance_restore">العودة إلى المظهر الافتراضي</string>
     <string name="festive_section">الأعياد</string>
-    <string name="festive_christmas_effect">أجواء عيد الميلاد</string>
-    <string name="festive_christmas_summary">تظهر من 24 إلى 26 ديسمبر ثم تختفي تلقائيًا</string>
     <string name="festive_eve">ليلة عيد ميلاد سعيدة</string>
     <string name="festive_christmas">عيد ميلاد سعيد</string>
     <string name="appearance_material_note">تتبع الألوان خلفية الشاشة. لا يستخدم هذا النمط تأثيرات الإضاءة.</string>
@@ -1862,4 +1862,13 @@
     <string name="release_1_4_0">صفحة رئيسية جديدة، وأيقونة مدمجة، وشاشة صغيرة ليد واحدة</string>
     <string name="release_1_5_0">سجل التشغيل، والحماية من الأعطال، ونمط الساعة في الصفين</string>
     <string name="release_1_5_1">إصلاحات لمعلومات التطبيق ولقطات الشاشة وتذكير إعادة التشغيل</string>
+    <string name="channel_enable_first">فعّل فئة الإشعارات هذه أولاً</string>
+    <string name="channel_save_failed">تعذّر حفظ إعداد الإشعارات. أعد فتح الصفحة وحاول مجددًا.</string>
+    <string name="screen_duration_value">مدة تشغيل الشاشة · %1$s</string>
+    <string name="screen_duration_unavailable">مدة تشغيل الشاشة غير متاحة لهذه الفترة</string>
+    <string name="cc_edit_tile_widths">تغيير عرض المربعات</string>
+    <string name="cc_edit_tile_widths_summary">في وضع التعديل، اسحب الزاوية السفلية اليسرى أو انقر عليها لتغيير العرض. اضغط مطولاً لاستعادته.</string>
+    <string name="cc_edit_button_required">يبقى زر التعديل ظاهرًا لتغيير عرض المربعات.</string>
+    <string name="cc_tile_width_handle">العرض %1$d. انقر للتغيير واضغط مطولاً للاستعادة.</string>
+    <string name="search_kw_ncc_cc_edit_tile_widths">مركز التحكم حجم المربعات عرض تعديل تخطيط</string>
 </resources>

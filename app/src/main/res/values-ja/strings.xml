@@ -610,6 +610,8 @@
     <string name="up_dp">上へ%1$sdp</string>
 
     <!-- Status bar: clock, mobile, signal, Wi-Fi, battery -->
+    <string name="center_shade_clock">通知パネルの大時計を中央に表示</string>
+    <string name="center_shade_clock_summary">縦向きのとき、日付を上に、時刻を下に並べて中央に表示します</string>
     <string name="custom_status_bar_clock">ステータスバーの時計をカスタマイズ</string>
     <string name="advanced_mode">時刻の書式をカスタマイズ</string>
     <string name="advanced_mode_summary">時刻と日付の書式を自分で入力します</string>
@@ -1841,8 +1843,6 @@
     <string name="light_area_page">ページ全体</string>
     <string name="appearance_restore">標準の組み合わせに戻す</string>
     <string name="festive_section">季節</string>
-    <string name="festive_christmas_effect">クリスマスの演出</string>
-    <string name="festive_christmas_summary">12月24日から26日まで表示され、その後は自動で元に戻ります</string>
     <string name="festive_eve">メリークリスマスイブ</string>
     <string name="festive_christmas">メリークリスマス</string>
     <string name="appearance_material_note">色は壁紙に合わせて変わります。光の効果は使いません。</string>
@@ -1862,4 +1862,13 @@
     <string name="release_1_4_0">新しいホーム、まとめアイコン、片手の小画面</string>
     <string name="release_1_5_0">動作記録、クラッシュ保護、2段表示の時計スタイル</string>
     <string name="release_1_5_1">アプリ情報、スクリーンショット、再起動の案内を修正</string>
+    <string name="channel_enable_first">先にこの通知カテゴリをオンにしてください</string>
+    <string name="channel_save_failed">通知設定を保存できませんでした。ページを開き直してください。</string>
+    <string name="screen_duration_value">画面点灯時間 · %1$s</string>
+    <string name="screen_duration_unavailable">この期間の画面点灯時間は不明です</string>
+    <string name="cc_edit_tile_widths">タイルの幅を変更</string>
+    <string name="cc_edit_tile_widths_summary">編集画面でタイルの右下をドラッグまたはタップして調整します。長押しで元に戻します。</string>
+    <string name="cc_edit_button_required">タイルの幅を変更するには編集ボタンが必要です</string>
+    <string name="cc_tile_width_handle">幅 %1$d 列。タップで変更、長押しでリセット</string>
+    <string name="search_kw_ncc_cc_edit_tile_widths">コントロールセンター タイル サイズ 幅 配置 編集</string>
 </resources>

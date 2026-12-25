@@ -280,7 +280,7 @@ internal fun AboutScreen(
                             val look = remember(effect, custom, isDark, festivity?.festival, isRaised) {
                                 LightLook.of(
                                     effect, LightPlace.CARD, LightScene.LOGO, ModuleStatus.ACTIVE, isDark, custom,
-                                    festivity?.festival, isRaised
+                                    festivity, isRaised
                                 )
                             }
                             SideEffect { version.showOn(LightPlace.CARD) }
@@ -350,11 +350,13 @@ private fun MaterialLogo(version: VersionLight) {
     Spacer(Modifier.height(36.dp))
     StatusShape(
         status = ModuleStatus.ACTIVE,
+        about = true,
         shape = MaterialShapes.Cookie12Sided.toShape(),
         color = colors.primary,
         markColor = colors.onPrimary,
         modifier = Modifier
             .size(148.dp)
+            .whirlsSnow()
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale

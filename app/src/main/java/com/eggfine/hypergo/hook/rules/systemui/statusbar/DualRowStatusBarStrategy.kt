@@ -163,7 +163,10 @@ class DualRowStatusBarStrategy : HookStrategy {
         return ReflectHelper.hookAfter(module, "${id}_$callbackField", method) { chain, _ ->
             val bar = bars.values.firstOrNull { it.isActive } ?: return@hookAfter
             val controller = controllerOf.get(chain.thisObject) ?: return@hookAfter
-            bar.onShadeExpansion(controller, chain.getArg(0) as? Float ?: return@hookAfter)
+            val expansion = chain.getArg(0) as? Float ?: return@hookAfter
+            // Both SystemUI controllers ignore spring overshoot. Do not end the snapshot early.
+            if (expansion !in 0f..1f) return@hookAfter
+            bar.onShadeExpansion(controller, expansion, callbackField == "controlCenterCallback")
         }
     }
 
@@ -723,30 +726,35 @@ private class DualRowBar(
     private var snapshotOwner: Any? = null
     private var snapshotTakenAt = 0L
 
-    fun onShadeExpansion(controller: Any, expansion: Float) {
+    fun onShadeExpansion(controller: Any, expansion: Float, controlCenter: Boolean) {
         val header = ReflectHelper.invokeMethod(ReflectHelper.getFieldValue<Any>(controller, "headerController"), "get")
-        val collapsed = 1f - expansion.coerceIn(0f, 1f)
+        val collapsed = 1f - expansion
         // On the lock screen there is another status bar.
         val isLocked = ReflectHelper.invokeMethod(ReflectHelper.getFieldValue<Any>(controller, "statusBarStateController"), "getState") != 0
-        ReflectHelper.getFieldValue<Any>(header, "controlCenterFakeStatusBar")?.let { copy ->
-            val own = ReflectHelper.getFieldValue<View>(header, "controlCenterSystemIcons")
-            mirrorFirstRow(copy, own, if (isLocked) 0f else collapsed, if (isLocked) 1f else endTransform().scale)
+        if (controlCenter) {
+            ReflectHelper.getFieldValue<Any>(header, "controlCenterFakeStatusBar")?.let { copy ->
+                val own = ReflectHelper.getFieldValue<View>(header, "controlCenterSystemIcons")
+                mirrorFirstRow(copy, own, if (isLocked) 0f else collapsed, if (isLocked) 1f else endTransform().scale)
+            }
         }
 
-        if (collapsed <= 0f || collapsed >= 1f) {
+        // Only record during the visible part of the fade. A picture captured on the first frame
+        // of a closing shade can contain old notification positions by the time it becomes visible.
+        val opacity = DualRowTransition.snapshotAlpha(expansion)
+        if (isLocked || opacity <= 0f || expansion == 0f) {
             if (snapshotOwner === controller) dropSnapshot()
             return
         }
-        if (snapshotOwner !== controller) dropSnapshot()
-        snapshotOwner = controller
-        if (isLocked) return
         val host = ReflectHelper.getFieldValue<View>(header, "controlCenterHeaderView")?.parent as? ViewGroup ?: return
+        if (snapshotOwner !== controller || (snapshot != null && snapshotHost !== host)) dropSnapshot()
+        snapshotOwner = controller
         val view = snapshot ?: takeSnapshot(host) ?: return
-        view.alpha = (1f - (1f - collapsed) / FADE_DISTANCE).coerceIn(0f, 1f)
+        view.alpha = opacity
     }
 
     private fun takeSnapshot(host: ViewGroup): StatusBarSnapshot? {
         val row = secondRow ?: return null
+        if (!root.isAttachedToWindow || !host.isAttachedToWindow || root.width <= 0 || root.height <= 0) return null
         // Without a second row there may be nothing to draw; do not try again for every frame.
         val now = SystemClock.uptimeMillis()
         if (now - snapshotTakenAt < SNAPSHOT_RETRY_MS) return null
@@ -771,7 +779,12 @@ private class DualRowBar(
         }
         picture.endRecording()
         return StatusBarSnapshot(context, picture).also {
-            it.layout(0, 0, root.width, root.height)
+            // The shade overlay and the phone status bar may be in windows with different insets.
+            val source = IntArray(2).also(root::getLocationOnScreen)
+            val target = IntArray(2).also(host::getLocationOnScreen)
+            val x = source[0] - target[0]
+            val y = source[1] - target[1]
+            it.layout(x, y, x + root.width, y + root.height)
             host.overlay.add(it)
             snapshot = it
             snapshotHost = host
@@ -809,11 +822,11 @@ private class DualRowBar(
 
     /** The high icon becomes as small as the one in Control Center on its way there, and both stay the same size. */
     private fun shrinkIntoHeader(copy: View, own: View, collapsed: Float, rowScale: Float) {
-        val high = (FusedIcons.of(copy)?.iconHeight ?: return) * rowScale
+        // The copy can fit the full 38 dp while the real status bar constrains the icon's height.
+        val high = FusedIcons.of(battery)?.iconHeight ?: return
         val usual = FusedIcons.of(own)?.iconHeight ?: return
         // SystemUI's blocks get the scale and offset of the row as well, fading out in the same way.
         val row = 1f + (rowScale - 1f) * collapsed
-        val height = usual + (high - usual) * collapsed
         val shift = shiftToMiddle() * endTransform().scale * collapsed / row
         for (icon in listOf(copy, own)) {
             val measured = FusedIcons.of(icon)?.iconHeight?.takeIf { it > 0f } ?: continue
@@ -823,7 +836,7 @@ private class DualRowBar(
                 parent = parent?.parent as? ViewGroup
             }
             val end = if (icon.layoutDirection == View.LAYOUT_DIRECTION_RTL) 0f else icon.width.toFloat()
-            val scale = height / (row * measured)
+            val scale = DualRowTransition.iconScale(collapsed, rowScale, high, usual, measured) ?: continue
             headerIcons += icon
             icon.animationMatrix = Matrix().apply {
                 setScale(scale, scale, end, icon.height / 2f)
@@ -842,8 +855,6 @@ private class DualRowBar(
         const val INNER_GAP_DP = 4f
         const val BATTERY_INSET_DP = 2.5f
 
-        /** Part of the way down after which the second row is gone, before the icons of the first one get there. */
-        const val FADE_DISTANCE = 0.1f
         const val SENSOR_INTERVAL_MS = 3000L
         const val EMPTY_ROW_DELAY_MS = 400L
         const val SNAPSHOT_RETRY_MS = 300L

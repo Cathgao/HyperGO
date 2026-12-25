@@ -610,6 +610,8 @@
     <string name="up_dp">위로 %1$sdp</string>
 
     <!-- Status bar: clock, mobile, signal, Wi-Fi, battery -->
+    <string name="center_shade_clock">알림창 큰 시계 가운데 정렬</string>
+    <string name="center_shade_clock_summary">세로 모드에서 날짜를 시간 위에 놓고 가운데에 표시합니다</string>
     <string name="custom_status_bar_clock">사용자 지정 상태 표시줄 시계</string>
     <string name="advanced_mode">사용자 지정 시간 형식</string>
     <string name="advanced_mode_summary">시간과 날짜 형식을 직접 입력합니다</string>
@@ -1841,8 +1843,6 @@
     <string name="light_area_page">페이지 전체</string>
     <string name="appearance_restore">기본 조합으로 되돌리기</string>
     <string name="festive_section">기념일</string>
-    <string name="festive_christmas_effect">크리스마스 효과</string>
-    <string name="festive_christmas_summary">12월 24일부터 26일까지 표시되고 이후 자동으로 사라집니다</string>
     <string name="festive_eve">즐거운 크리스마스이브 보내세요</string>
     <string name="festive_christmas">메리 크리스마스</string>
     <string name="appearance_material_note">색상은 배경화면을 따릅니다. 빛 효과는 사용하지 않습니다.</string>
@@ -1862,4 +1862,13 @@
     <string name="release_1_4_0">새 홈 화면, 통합 아이콘, 한 손 작은 화면</string>
     <string name="release_1_5_0">실행 기록, 충돌 보호, 두 줄 시계 스타일</string>
     <string name="release_1_5_1">앱 정보, 스크린샷, 다시 시작 안내 수정</string>
+    <string name="channel_enable_first">먼저 이 알림 카테고리를 켜세요</string>
+    <string name="channel_save_failed">알림 설정을 저장할 수 없습니다. 페이지를 다시 열어 주세요.</string>
+    <string name="screen_duration_value">화면 켜짐 시간 · %1$s</string>
+    <string name="screen_duration_unavailable">이 기간의 화면 켜짐 시간 데이터가 없습니다</string>
+    <string name="cc_edit_tile_widths">타일 너비 조절</string>
+    <string name="cc_edit_tile_widths_summary">편집 화면에서 타일 오른쪽 아래를 끌거나 눌러 조절하세요. 길게 누르면 한 칸으로 돌아갑니다.</string>
+    <string name="cc_edit_button_required">너비 조절 중에는 편집 버튼을 표시합니다</string>
+    <string name="cc_tile_width_handle">너비 %1$d칸. 탭하여 변경, 길게 눌러 초기화</string>
+    <string name="search_kw_ncc_cc_edit_tile_widths">제어 센터 타일 크기 편집 너비 배치</string>
 </resources>

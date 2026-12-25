@@ -6,6 +6,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import com.eggfine.hypergo.data.CustomLight
 import com.eggfine.hypergo.data.Festival
+import com.eggfine.hypergo.ui.festive.Festivity
 import com.eggfine.hypergo.data.LightEffect
 import com.eggfine.hypergo.data.LightShape
 import com.eggfine.hypergo.ui.ModuleStatus
@@ -44,6 +45,8 @@ internal class LightLook private constructor(
     val edge: FloatArray?,
     /** Drawn by the shaders for a [Festival], which know other values. */
     val isFestive: Boolean,
+    val holiday: Festival?,
+    val customInk: Int?,
     val names: List<String>,
     val values: List<FloatArray>
 ) {
@@ -72,7 +75,7 @@ internal class LightLook private constructor(
             isDark: Boolean,
             /** A light of the user that is based on [effect]. The other states keep their own colours, which mean something. */
             custom: CustomLight? = null,
-            festival: Festival? = null,
+            festivity: Festivity? = null,
             /** Whether the arrows have turned into a tree yet. */
             isRaised: Boolean = true
         ): LightLook {
@@ -91,9 +94,12 @@ internal class LightLook private constructor(
                 LightEffect.FLOW -> values.putFlow(isPage, scene, status, isDark, own)
             }
             val isStatus = scene == LightScene.STATUS
-            val works = status == ModuleStatus.ACTIVE || status == ModuleStatus.CONNECTING
-            if (festival != null && works) {
-                values.dressUp(festival, effect, isPage, scene, status, isDark, isRaised && status == ModuleStatus.ACTIVE, own)
+            val festival = festivity?.festival?.takeIf {
+                status == ModuleStatus.ACTIVE && (isStatus || it.hasCapy)
+            }
+            val hasMark = festival?.changesMark == true
+            if (festival != null && hasMark) {
+                values.dressUp(festival, effect, isPage, scene, status, isDark, isRaised, own, festivity.art?.sky)
             }
             return LightLook(
                 effect = effect,
@@ -108,7 +114,9 @@ internal class LightLook private constructor(
                     else -> 6f
                 },
                 edge = own?.let { mix(it.colorsFor(isDark)[0], WHITE, if (isDark) 0.25f else 0.1f) },
-                isFestive = festival != null && works,
+                isFestive = hasMark,
+                holiday = festival,
+                customInk = own?.colorsFor(isDark)?.first()?.or(0xFF000000.toInt()),
                 names = values.keys.toList(),
                 values = values.values.toList()
             )
@@ -123,9 +131,11 @@ internal class LightLook private constructor(
             status: ModuleStatus,
             isDark: Boolean,
             isRaised: Boolean,
-            own: CustomLight?
+            own: CustomLight?,
+            sky: Pair<Int, Int>?
         ) {
             val isLogo = effect == LightEffect.FLOW || scene == LightScene.LOGO || status == ModuleStatus.CONNECTING
+            put("uArt", floatArrayOf(if (isRaised && !festival.isTree) 1f else 0f))
             put("uSpin", floatArrayOf(if (isRaised) QUARTER_TURN else 0f))
             TreeShape.tiers(isLogo, isRaised).forEachIndexed { i, tier -> put("uT$i", tier) }
             if (effect == LightEffect.REFRACTION) put("uHex", floatArrayOf(if (isLogo) 1f else 0f))
@@ -136,6 +146,10 @@ internal class LightLook private constructor(
                 put(
                     "uAt",
                     when {
+                        !festival.isTree && effect == LightEffect.FLOW ->
+                            if (isPage) floatArrayOf(.765f, .49f, .585f) else floatArrayOf(.78f, .255f, .49f)
+                        !festival.isTree ->
+                            if (isPage) floatArrayOf(.766f, .49f, .59f) else floatArrayOf(.773f, .26f, .505f)
                         effect == LightEffect.FLOW -> if (isPage) floatArrayOf(0.745f, 0.470f, 0.62f) else floatArrayOf(0.79f, 0.255f, 0.46f)
                         isPage -> floatArrayOf(0.762f, 0.462f, 0.68f)
                         else -> floatArrayOf(0.80f, 0.262f, 0.50f)
@@ -145,8 +159,8 @@ internal class LightLook private constructor(
             if (own != null) return
             when (effect) {
                 LightEffect.REFRACTION -> {
-                    val (skyNear, skyFar) = if (festival == Festival.CHRISTMAS_EVE) 0x2B5FB4 to 0x4AA3C4 else 0x2C9470 to 0xD9AE58
-                    val (near, far) = if (festival == Festival.CHRISTMAS_EVE) 0x0F6B52 to 0x3BB489 else 0x0D6B45 to 0x4BB77D
+                    val (skyNear, skyFar) = sky ?: if (festival == Festival.CHRISTMAS_EVE) 0x2B5FB4 to 0x4AA3C4 else 0x2C9470 to 0xD9AE58
+                    val (near, far) = sky ?: if (festival == Festival.CHRISTMAS_EVE) 0x0F6B52 to 0x3BB489 else 0x0D6B45 to 0x4BB77D
                     put("uBase", if (isDark) mix(BLACK, skyNear, if (isPage) 0.06f else 0.12f) else mix(skyNear, WHITE, 0.94f))
                     put("uSkyNear", color(skyNear))
                     put("uSkyFar", color(skyFar))
@@ -156,9 +170,9 @@ internal class LightLook private constructor(
                 }
 
                 LightEffect.FLOW -> {
-                    val colors = when (festival) {
+                    val colors = if (sky != null) listOf(sky.first, sky.second, sky.second, sky.first) else when (festival) {
                         Festival.CHRISTMAS_EVE -> listOf(0x2B5FB4, 0x3FB0C8, 0x1F4F9E, 0x4FC39E)
-                        Festival.CHRISTMAS -> listOf(0x2C9470, 0xE0B65C, 0x1F7F62, 0x9CC46A)
+                        else -> listOf(0x2C9470, 0xE0B65C, 0x1F7F62, 0x9CC46A)
                     }
                     colors.zip(SILK_COLORS).forEach { (rgb, name) ->
                         put(name, if (isDark) mix(BLACK, rgb, 0.46f) else mix(rgb, WHITE, 0.52f))

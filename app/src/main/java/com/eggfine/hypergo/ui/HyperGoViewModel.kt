@@ -1,6 +1,7 @@
 package com.eggfine.hypergo.ui
 
-import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.MonthDay
 import java.io.ByteArrayOutputStream
 import java.io.File
 import android.graphics.ImageDecoder
@@ -244,6 +245,9 @@ data class HyperGoUiState(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     /** What today is, whether or not the app shows it. */
     val today: Festival? = null,
+    val birthday: MonthDay? = null,
+    val holidayNumber: Int = 0,
+    val yearEnd: Boolean = false,
     val festiveEnabled: Boolean = true,
     val predictiveBackEnabled: Boolean = false,
     val selectedTab: HyperGoTab = HyperGoTab.HOME,
@@ -348,7 +352,8 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
             appearance = prefs.readAppearance(),
             lights = prefs.lights,
             themeMode = prefs.themeMode,
-            today = Festival.on(LocalDate.now()),
+            today = Festival.on(LocalDateTime.now(), prefs.birthday),
+            birthday = prefs.birthday,
             festiveEnabled = prefs.festiveEnabled,
             predictiveBackEnabled = prefs.predictiveBackEnabled,
             updateCheckEnabled = prefs.updateCheckEnabled,
@@ -622,9 +627,20 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     /** Changes to [theme] with the light the user last chose for it. */
     fun setTheme(theme: AppTheme) = setAppearance(prefs.readAppearance(theme))
 
-    /** The day may have changed while the app was in the background. */
-    fun refreshToday() {
-        localState.value = localState.value.copy(today = Festival.on(LocalDate.now()))
+    fun refreshToday(): Long {
+        val now = LocalDateTime.now()
+        val birthday = prefs.birthday
+        val day = Festival.on(now, birthday)
+        val yearEnd = day == Festival.NEW_YEAR && now.monthValue == 12
+        localState.value = localState.value.copy(
+            today = day, birthday = birthday, holidayNumber = day?.numberAt(now) ?: 0, yearEnd = yearEnd
+        )
+        return Festival.nextRefreshMillis(now)
+    }
+
+    fun setBirthday(value: MonthDay?) {
+        prefs.birthday = value
+        refreshToday()
     }
 
     fun setFestiveEnabled(enabled: Boolean) {

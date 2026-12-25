@@ -279,6 +279,7 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
     }
 
     statusBar(HyperGoSubPage.CLOCK) {
+        switch(R.string.center_shade_clock, { centerShadeClock }, { copy(centerShadeClock = it) })
         switch(R.string.custom_status_bar_clock, { clockEnabled }, { copy(clockEnabled = it) })
         within(R.string.custom_status_bar_clock, { clockEnabled }) {
             switch(R.string.clock_segments, { clockSegmentsEnabled }, { copy(clockSegmentsEnabled = it) })
@@ -627,6 +628,7 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
         switch(R.string.mute_notifications_while_using_phone, { muteNotifWhenScreenOn }, { copy(muteNotifWhenScreenOn = it) })
         switch(R.string.hide_edit_button_in_control_center, { ccHideEditButton }, { copy(ccHideEditButton = it) })
         switch(R.string.hide_carrier_name_in_control_center, { ccHideCarrierLabels }, { copy(ccHideCarrierLabels = it) })
+        switch(R.string.cc_edit_tile_widths, { ccEditTileWidths }, { copy(ccEditTileWidths = it) })
         entry(R.string.tiles_per_row, { ccCustomTileColumns }, { copy(ccCustomTileColumns = it) }) {
             getString(
                 when (it) {

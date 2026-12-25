@@ -13,7 +13,6 @@ import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
-import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Floating windows (`system_server`): number of open windows and pausing at the screen edge.
@@ -34,8 +33,8 @@ import java.util.concurrent.atomic.AtomicBoolean
  *    (`MiuiMultiWindowUtils.packageSupportFreeform`), reads the lists of `MiuiMultiWindowAdapter` here.
  *    Apps on `getFreeformResizeableWhiteList` pass even if they are on the block list or declare that they
  *    cannot be resized (`ActivityTaskManagerServiceImpl.getTaskResizeableForFreeform`,
- *    `MiuiMultiTaskManager.isValidWindowingModeForTask`), so all apps are added to it. Landscape games are
- *    left out, as they have a window of their own shape without it. The app lock screen stays excluded.
+ *    `MiuiMultiTaskManager.isValidWindowingModeForTask`), so include launcher packages regardless of orientation.
+ *    The separate landscape-game path is optional on HyperOS. App lock is checked before these lists.
  */
 class FreeformWindowStrategy : HookStrategy {
     override val id: String = "system_freeform_window"
@@ -112,8 +111,7 @@ class FreeformWindowStrategy : HookStrategy {
                     ReflectHelper.hookSafe(module, "${id}_allowed", target) { chain ->
                         val stock = chain.proceed()
                         if (!isOn() || stock !is List<*>) return@hookSafe stock
-                        val added = apps.get()
-                        if (added.isEmpty()) stock else ArrayList(LinkedHashSet(stock).apply { addAll(added) })
+                        mergeFreeformPackages(stock, apps.packages)
                     }?.let { handles.add(it) }
                 } ?: HookLogger.warn(module, "method_missing", "id=$id method=getFreeformResizeableWhiteList")
                 listOfNotNull(
@@ -121,7 +119,10 @@ class FreeformWindowStrategy : HookStrategy {
                     ReflectHelper.findMethodByNameOrR8(cls, "getAbnormalFreeformBlackList", 1)
                 ).forEach { target ->
                     ReflectHelper.hookSafe(module, "${id}_blocked_${target.name}", target) { chain ->
-                        if (isOn()) ArrayList<String>() else chain.proceed()
+                        val stock = chain.proceed()
+                        if (!isOn() || stock !is List<*>) return@hookSafe stock
+                        val allowed = apps.packages
+                        if (allowed.isEmpty()) stock else stock.filterNotTo(ArrayList()) { it in allowed }
                     }?.let { handles.add(it) }
                 }
                 // Short methods may have been inlined into those that call them.
@@ -137,25 +138,12 @@ class FreeformWindowStrategy : HookStrategy {
         return handles
     }
 
-    /**
-     * Apps with an icon, except landscape games. Looked up in the background, as whoever asks may hold the
-     * lock of the window manager; until then the list is empty.
-     */
+    /** Warm up outside the window manager lock, before the first launcher query can cache an empty list. */
     private class LaunchableApps(private val module: XposedModule, private val classLoader: ClassLoader) {
         @Volatile
-        private var packages: Set<String> = emptySet()
-        private val started = AtomicBoolean(false)
-        private lateinit var handler: Handler
-
-        fun get(): Set<String> {
-            if (started.compareAndSet(false, true)) start()
-            return packages
-        }
-
-        private fun start() {
-            handler = Handler(HandlerThread("HyperGO-freeform").apply { start() }.looper)
-            handler.post(::prepare)
-        }
+        var packages: Set<String> = emptySet()
+            private set
+        private val handler = Handler(HandlerThread("HyperGO-freeform").apply { start() }.looper)
 
         private fun prepare() {
             val context = systemContext()
@@ -180,17 +168,36 @@ class FreeformWindowStrategy : HookStrategy {
             update.run()
         }
 
-        private val update = Runnable {
+        private var attempts = 0
+        private val update = Runnable { reload() }
+
+        private fun retryLoad() {
+            if (++attempts <= MAX_RETRIES) handler.postDelayed(update, RETRY_MS)
+        }
+
+        private fun reload() {
             runCatching {
-                val context = systemContext() ?: return@Runnable
+                val context = checkNotNull(systemContext())
                 val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-                val utils = ReflectHelper.loadClassOrNull(classLoader, "android.util.MiuiMultiWindowUtils")
-                packages = context.packageManager.queryIntentActivities(
+                val next = context.packageManager.queryIntentActivities(
                     launcher, PackageManager.MATCH_DIRECT_BOOT_AWARE or PackageManager.MATCH_DIRECT_BOOT_UNAWARE
-                ).mapTo(LinkedHashSet()) { it.activityInfo.packageName }.filterNotTo(LinkedHashSet()) { name ->
-                    utils != null && ReflectHelper.invokeStaticMethod(utils, "isLandscapeGameApp", name, context) == true
+                ).mapNotNullTo(LinkedHashSet()) { it.activityInfo?.packageName?.takeIf(String::isNotBlank) }
+                if (next.isEmpty()) {
+                    // During early boot the package manager can be reachable before it has indexed launchers.
+                    retryLoad()
+                } else {
+                    attempts = 0
+                    packages = next
+                    HookLogger.debug { "freeform launcher packages=${packages.size}" }
                 }
-            }.onFailure { HookLogger.error(module, "freeform_apps_failed", "reason=query", it) }
+            }.onFailure {
+                HookLogger.error(module, "freeform_apps_failed", "reason=query", it)
+                if (packages.isEmpty()) retryLoad()
+            }
+        }
+
+        init {
+            handler.post(::prepare)
         }
 
         private fun isReady(context: Context): Boolean = runCatching { context.packageManager.isSafeMode; true }.getOrDefault(false)
@@ -202,6 +209,7 @@ class FreeformWindowStrategy : HookStrategy {
         }.getOrNull()
 
         private companion object {
+            const val MAX_RETRIES = 20
             const val RETRY_MS = 3000L
             const val SETTLE_MS = 1500L
         }
@@ -211,3 +219,7 @@ class FreeformWindowStrategy : HookStrategy {
         const val DESKTOP_MODE_LIMIT = 4
     }
 }
+
+/** Keep the vendor entries in order and never mutate the list owned by the framework. */
+internal fun mergeFreeformPackages(stock: List<*>, launchers: Set<String>): List<*> =
+    if (launchers.isEmpty()) stock else ArrayList(LinkedHashSet(stock).apply { addAll(launchers) })

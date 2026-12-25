@@ -149,6 +149,8 @@ androidComponents {
 }
 
 dependencies {
+    testImplementation("junit:junit:4.13.2")
+
     // Modern LSPosed API 102: api MUST be compileOnly; service is implementation for App <-> Framework IPC
     compileOnly(libs.libxposed.api)
     implementation(libs.libxposed.service)

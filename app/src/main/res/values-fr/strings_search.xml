@@ -11,6 +11,7 @@
     <string name="search_kw_notif_two_lines">icônes notification deux lignes toutes icones</string>
     <string name="search_kw_notif_plain_icons">monochrome noir et blanc icônes notification icones</string>
     <string name="search_kw_clock_segments">horloge parties code taille graisse couleur fond décalage compte à rebours température puissance partager decalage</string>
+    <string name="search_kw_center_shade_clock">horloge heure date notifications centrer panneau</string>
     <string name="search_kw_clock_en">horloge heure barre état personnaliser personnalisée format clock etat personnalisee</string>
     <string name="search_kw_clock_sec">horloge secondes seconde trotteuse temps réel actualisation ss reel</string>
     <string name="search_kw_clock_zero">zéro initial heure deux chiffres 09 hh zero</string>
