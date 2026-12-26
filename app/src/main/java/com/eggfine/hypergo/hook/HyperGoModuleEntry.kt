@@ -72,6 +72,7 @@ import com.eggfine.hypergo.hook.rules.storage.FileExplorerHookStrategy
 import com.eggfine.hypergo.hook.rules.storage.PhotoPickerHookStrategy
 import com.eggfine.hypergo.hook.rules.subscreen.PersonalAssistantSubScreenStrategy
 import com.eggfine.hypergo.hook.rules.subscreen.SubScreenCenterHookStrategy
+import com.eggfine.hypergo.hook.rules.systemui.notifcc.CellularDetailFiveGStrategy
 import com.eggfine.hypergo.hook.rules.systemui.notifcc.PluginControlCenterStrategy
 import com.eggfine.hypergo.hook.rules.systemui.notifcc.SystemUiNotifAndCcStrategy
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.BatteryHookStrategy
@@ -141,6 +142,7 @@ class HyperGoModuleEntry : XposedModule() {
             MiuiNotificationFocusStrategy(),
             PluginIslandAndFlashlightStrategy(),
             SystemUiNotifAndCcStrategy(),
+            CellularDetailFiveGStrategy(),
             PluginControlCenterStrategy(),
             // SubScreen Rear Display & Personal Assistant
             SubScreenCenterHookStrategy(),

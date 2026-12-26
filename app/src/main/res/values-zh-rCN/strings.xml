@@ -1900,4 +1900,7 @@
     <string name="block_network_assistant_ads_summary">包括弹窗、推荐卡片、流量横幅和境外流量推广</string>
     <string name="bypass_network_assistant_offline">解除流量查询离线限制</string>
     <string name="bypass_network_assistant_offline_summary">绕过网络助手的离线配置，恢复套餐流量、话费查询与自动校正</string>
+    <string name="show_5g_toggle_in_mobile_data_detail">在移动数据详情页显示 5G 开关</string>
+    <string name="show_5g_toggle_in_mobile_data_detail_summary">长按控制中心的移动数据磁贴即可切换 5G</string>
+    <string name="dashboard_5g">使用 5G 网络</string>
 </resources>

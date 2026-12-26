@@ -1900,4 +1900,7 @@
     <string name="block_network_assistant_ads_summary">Includes pop-ups, promo cards, banners, and roaming offers</string>
     <string name="bypass_network_assistant_offline">Restore online data usage queries</string>
     <string name="bypass_network_assistant_offline_summary">Bypasses Network Assistant offline mode so plan usage, billing, and auto-correction keep working</string>
+    <string name="show_5g_toggle_in_mobile_data_detail">Show 5G toggle in Mobile Data panel</string>
+    <string name="show_5g_toggle_in_mobile_data_detail_summary">Press and hold the Mobile Data tile in Control Center to switch 5G</string>
+    <string name="dashboard_5g">Use 5G</string>
 </resources>

@@ -680,6 +680,7 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
             )
         }
         switch(R.string.show_brightness_and_volume_percentages, { ccShowBrightnessAndVolumePct }, { copy(ccShowBrightnessAndVolumePct = it) })
+        switch(R.string.show_5g_toggle_in_mobile_data_detail, { ccShow5gDetailToggle }, { copy(ccShow5gDetailToggle = it) })
     }
 
     // Read when the page is opened.

@@ -242,4 +242,5 @@
     <string name="search_kw_eng_native_home_fuse_clear">المشغل launcher قاطع الحماية hypergo_native_fuse إعادة ضبط تصحيح اعادة الاصلي للمشغل محو والتشخيص</string>
     <string name="search_kw_sec_na_ads">مساعد الشبكة مساعد البيانات إعلانات نوافذ منبثقة لافتة تجوال الأمان network assistant</string>
     <string name="search_kw_sec_na_offline">مساعد الشبكة مساعد البيانات وضع غير متصل استهلاك البيانات الفاتورة تصحيح تلقائي التحكم السريع offline</string>
+    <string name="search_kw_ncc_cc_5g_toggle">5g بيانات الجوال تفاصيل مركز التحكم مربع تبديل زر cellular fiveg</string>
 </resources>

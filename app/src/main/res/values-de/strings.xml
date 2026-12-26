@@ -1900,4 +1900,7 @@
     <string name="block_network_assistant_ads_summary">Umfasst Pop-ups, Werbekarten, Banner und Roaming-Angebote</string>
     <string name="bypass_network_assistant_offline">Online-Datenabfrage wiederherstellen</string>
     <string name="bypass_network_assistant_offline_summary">Umgeht den Offline-Modus des Netzwerkassistenten, damit Datenvolumen, Rechnung und automatische Korrektur funktionieren</string>
+    <string name="show_5g_toggle_in_mobile_data_detail">5G-Schalter im Mobilfunk-Detailpanel anzeigen</string>
+    <string name="show_5g_toggle_in_mobile_data_detail_summary">Kachel „Mobile Daten“ im Kontrollzentrum gedrückt halten, um 5G umzuschalten</string>
+    <string name="dashboard_5g">5G verwenden</string>
 </resources>

@@ -1900,4 +1900,7 @@
     <string name="block_network_assistant_ads_summary">ポップアップ、プロモーションカード、バナー、ローミング案内を含みます</string>
     <string name="bypass_network_assistant_offline">オンラインのデータ通信量照会を復元</string>
     <string name="bypass_network_assistant_offline_summary">ネットワークアシスタントのオフライン制限を回避し、プラン残量・料金照会・自動補正を利用できるようにします</string>
+    <string name="show_5g_toggle_in_mobile_data_detail">モバイルデータ詳細に 5G スイッチを表示</string>
+    <string name="show_5g_toggle_in_mobile_data_detail_summary">コントロールセンターのモバイルデータタイルを長押しして 5G を切り替え</string>
+    <string name="dashboard_5g">5G を使用</string>
 </resources>

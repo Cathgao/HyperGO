@@ -242,4 +242,5 @@
     <string name="search_kw_eng_native_home_fuse_clear">ランチャー ブレーカー ヒューズ hypergo_native_fuse リセット 解除 パッチ ネイティブブレーカー 診断</string>
     <string name="search_kw_sec_na_ads">ネットワークアシスタント 広告 バナー ポップアップ ローミング セキュリティ network assistant</string>
     <string name="search_kw_sec_na_offline">ネットワークアシスタント オフライン 制限 通信量 料金照会 自動補正 クイックコントロール offline</string>
+    <string name="search_kw_ncc_cc_5g_toggle">5g モバイルデータ 詳細パネル コントロールセンター タイル スイッチ 切り替え cellular fiveg</string>
 </resources>

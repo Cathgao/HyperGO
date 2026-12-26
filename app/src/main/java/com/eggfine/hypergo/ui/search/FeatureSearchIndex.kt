@@ -1137,6 +1137,14 @@ object FeatureSearchIndex {
             setSystemBool = { c, v -> c.copy(notifCc = c.notifCc.copy(ccShowBrightnessAndVolumePct = v)) }
         ),
         SearchableFeature(
+            id = "ncc_cc_5g_toggle",
+            titleRes = R.string.show_5g_toggle_in_mobile_data_detail,
+            keywordsRes = R.string.search_kw_ncc_cc_5g_toggle,
+            targetPage = HyperGoSubPage.NOTIF_CONTROL_CENTER,
+            getSystemBool = { it.notifCc.ccShow5gDetailToggle },
+            setSystemBool = { c, v -> c.copy(notifCc = c.notifCc.copy(ccShow5gDetailToggle = v)) }
+        ),
+        SearchableFeature(
             id = "sec_bubble_wl",
             titleRes = R.string.unlock_bubble_notification_allowlist,
             keywordsRes = R.string.search_kw_sec_bubble_wl,

@@ -639,6 +639,13 @@ fun NotificationsAndControlCenterPage(
                     checked = config.notifCc.ccShowBrightnessAndVolumePct,
                     onCheckedChange = { v -> onUpdate.notifCc { it.copy(ccShowBrightnessAndVolumePct = v) } }
                 )
+                HyperGoDivider()
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.show_5g_toggle_in_mobile_data_detail),
+                    summary = stringResource(R.string.show_5g_toggle_in_mobile_data_detail_summary),
+                    checked = config.notifCc.ccShow5gDetailToggle,
+                    onCheckedChange = { v -> onUpdate.notifCc { it.copy(ccShow5gDetailToggle = v) } }
+                )
             }
             Spacer(Modifier.height(6.dp))
         }

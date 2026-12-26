@@ -90,6 +90,7 @@ object SystemPrefKeys {
     const val NCC_CC_EDIT_TILE_WIDTHS = "ncc_cc_edit_tile_widths"
     const val NCC_CC_CUSTOM_TILE_COLUMNS = "ncc_cc_custom_tile_columns"
     const val NCC_CC_SHOW_BRIGHTNESS_VOLUME_PCT = "ncc_cc_show_brightness_volume_pct"
+    const val NCC_CC_SHOW_5G_DETAIL_TOGGLE = "ncc_cc_show_5g_detail_toggle"
 
     // === HyperOS 4 AI, VoiceTrigger & Portal (aicr + aiservice + contentcatcher + voiceassist + voicetrigger + contentextension) ===
     const val HAI_UNLOCK_RECOGNIZE_BLACKLIST = "hai_unlock_recognize_blacklist"
@@ -469,12 +470,13 @@ data class NotifAndControlCenterConfig(
     val ccHideCarrierLabels: Boolean = false,
     val ccEditTileWidths: Boolean = false,
     val ccCustomTileColumns: Int = 0,
-    val ccShowBrightnessAndVolumePct: Boolean = false
+    val ccShowBrightnessAndVolumePct: Boolean = false,
+    val ccShow5gDetailToggle: Boolean = false
 ) {
     fun isAnyActive(): Boolean = autoExpandNotifications || disableHistoryNotifFold ||
         allowNotifPullDownFreeform || unlockNotifMaxCount || muteNotifWhenScreenOn ||
         ccHideEditButton || ccHideCarrierLabels || ccEditTileWidths || ccCustomTileColumns > 0 ||
-        ccShowBrightnessAndVolumePct
+        ccShowBrightnessAndVolumePct || ccShow5gDetailToggle
 
     fun writeTo(editor: SharedPreferences.Editor) {
         editor.putBoolean(SystemPrefKeys.NCC_AUTO_EXPAND_NOTIFS, autoExpandNotifications)
@@ -487,6 +489,7 @@ data class NotifAndControlCenterConfig(
         editor.putBoolean(SystemPrefKeys.NCC_CC_EDIT_TILE_WIDTHS, ccEditTileWidths)
         editor.putInt(SystemPrefKeys.NCC_CC_CUSTOM_TILE_COLUMNS, ccCustomTileColumns)
         editor.putBoolean(SystemPrefKeys.NCC_CC_SHOW_BRIGHTNESS_VOLUME_PCT, ccShowBrightnessAndVolumePct)
+        editor.putBoolean(SystemPrefKeys.NCC_CC_SHOW_5G_DETAIL_TOGGLE, ccShow5gDetailToggle)
     }
 
     companion object {
@@ -504,7 +507,8 @@ data class NotifAndControlCenterConfig(
                 3,
                 6
             ),
-            ccShowBrightnessAndVolumePct = sp.getBoolean(SystemPrefKeys.NCC_CC_SHOW_BRIGHTNESS_VOLUME_PCT, false)
+            ccShowBrightnessAndVolumePct = sp.getBoolean(SystemPrefKeys.NCC_CC_SHOW_BRIGHTNESS_VOLUME_PCT, false),
+            ccShow5gDetailToggle = sp.getBoolean(SystemPrefKeys.NCC_CC_SHOW_5G_DETAIL_TOGGLE, false)
         )
     }
 }

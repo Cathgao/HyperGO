@@ -242,4 +242,5 @@
     <string name="search_kw_eng_native_home_fuse_clear">런처 안전 차단기 퓨즈 hypergo_native_fuse 초기화 런처 패치 네이티브 진단</string>
     <string name="search_kw_sec_na_ads">네트워크 도우미 광고 배너 팝업 로밍 보안 network assistant</string>
     <string name="search_kw_sec_na_offline">네트워크 도우미 오프라인 제한 데이터 사용량 요금 조회 자동 보정 제어 센터 offline</string>
+    <string name="search_kw_ncc_cc_5g_toggle">5g 모바일 데이터 상세 패널 제어 센터 타일 스위치 전환 cellular fiveg</string>
 </resources>
