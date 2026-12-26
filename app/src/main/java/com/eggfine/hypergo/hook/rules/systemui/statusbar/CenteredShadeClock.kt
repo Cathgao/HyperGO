@@ -5,6 +5,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.WindowInsets
 import android.widget.TextView
+import androidx.core.view.isVisible
 import com.eggfine.hypergo.hook.core.HookLogger
 
 /**
@@ -18,11 +19,15 @@ internal class CenteredShadeClock(
     private val carrier: ViewGroup?,
     private val privacy: View?
 ) : View.OnLayoutChangeListener {
-    private val watched = listOfNotNull(header, clock, date, carrier, privacy)
+    private val watched = buildList {
+        addAll(listOfNotNull(header, clock, date, carrier, privacy))
+        if (carrier != null) for (i in 0 until carrier.childCount) add(carrier.getChildAt(i))
+    }
     private var placement: ShadeClockLayout? = null
     private var progress = 0f
     private val timeOffset = Offset(clock)
     private val dateOffset = Offset(date)
+    private val carrierOffset = carrier?.let(::Offset)
     private var failed = false
 
     init {
@@ -56,21 +61,21 @@ internal class CenteredShadeClock(
         val topInset = header.rootWindowInsets?.getInsetsIgnoringVisibility(
             WindowInsets.Type.statusBars() or WindowInsets.Type.displayCutout()
         )?.top ?: 0
-        var side = maxOf(header.paddingLeft, header.paddingRight)
-        // The carrier container may fill the entire row. Reserve only its visible children.
-        fun reserve(view: View?, parentX: Int) {
-            if (view == null || view.visibility != View.VISIBLE || view.width == 0) return
-            val left = parentX + view.left
-            val right = left + view.width
-            side = maxOf(side, minOf(right, header.width - left) + (4f * density).toInt())
-        }
-        reserve(privacy, 0)
-        if (carrier != null && carrier.visibility == View.VISIBLE) {
-            for (i in 0 until carrier.childCount) reserve(carrier.getChildAt(i), carrier.left)
+        fun View.occupied() = isVisible && width > 0 && height > 0
+        val labels = buildList {
+            if (carrier != null && carrier.occupied()) {
+                for (i in 0 until carrier.childCount) {
+                    val label = carrier.getChildAt(i)
+                    if (label.occupied()) add(ShadeClockLayout.Box(
+                        carrier.left + label.left, carrier.top + label.top, label.width, label.height
+                    ))
+                }
+            }
         }
         placement = ShadeClockLayout.fit(
             header.width, maxOf(header.paddingTop, topInset), header.height - header.paddingBottom,
-            side, 2f * density, clock.box(), date.box(), header.layoutDirection == View.LAYOUT_DIRECTION_RTL
+            maxOf(header.paddingLeft, header.paddingRight), 2f * density, clock.box(), date.box(),
+            header.layoutDirection == View.LAYOUT_DIRECTION_RTL, labels, privacy?.takeIf { it.occupied() }?.box()
         )
     }
 
@@ -95,7 +100,14 @@ internal class CenteredShadeClock(
         } else {
             ShadeClockLayout.progress(expansion, ShadeClockLayout.SWAP, .92f)
         }
-        dateOffset.apply(target.date.x * datePart, target.dateY(expansion, timePart), fade = fade)
+        val dateY = target.dateY(expansion, timePart)
+        val dateScale = if (expansion < ShadeClockLayout.SWAP) 1f else target.date.scale
+        dateOffset.apply(target.date.x * datePart, dateY, dateScale, fade)
+        val edge = target.carrierEdge
+        if (edge != null && carrier != null) {
+            val correction = (edge - carrier.left - carrier.pivotX) * (1f - dateScale)
+            carrierOffset?.apply(correction, dateY, dateScale, fade)
+        } else carrierOffset?.reset()
     }
 
     private class Offset(private val view: View) {
@@ -114,14 +126,10 @@ internal class CenteredShadeClock(
         fun apply(dx: Float, dy: Float, factor: Float = 1f, fade: Float = 1f) {
             // A layout pass can repeat without SystemUI writing anything. Do not
             // add our own shift a second time or undo a later change from the host.
-            if (!applied || view.translationX != lastX || view.translationY != lastY) {
-                x = view.translationX
-                y = view.translationY
-            }
-            if (!applied || view.scaleX != lastSx || view.scaleY != lastSy) {
-                sx = view.scaleX
-                sy = view.scaleY
-            }
+            if (!applied || view.translationX != lastX) x = view.translationX
+            if (!applied || view.translationY != lastY) y = view.translationY
+            if (!applied || view.scaleX != lastSx) sx = view.scaleX
+            if (!applied || view.scaleY != lastSy) sy = view.scaleY
             if (!applied || view.transitionAlpha != lastAlpha) alpha = view.transitionAlpha
             lastX = x + dx
             lastY = y + dy
@@ -138,14 +146,10 @@ internal class CenteredShadeClock(
 
         fun reset() {
             if (!applied) return
-            if (view.translationX == lastX && view.translationY == lastY) {
-                view.translationX = x
-                view.translationY = y
-            }
-            if (view.scaleX == lastSx && view.scaleY == lastSy) {
-                view.scaleX = sx
-                view.scaleY = sy
-            }
+            if (view.translationX == lastX) view.translationX = x
+            if (view.translationY == lastY) view.translationY = y
+            if (view.scaleX == lastSx) view.scaleX = sx
+            if (view.scaleY == lastSy) view.scaleY = sy
             if (view.transitionAlpha == lastAlpha) view.transitionAlpha = alpha
             applied = false
         }
@@ -154,6 +158,7 @@ internal class CenteredShadeClock(
     private fun restore() {
         timeOffset.reset()
         dateOffset.reset()
+        carrierOffset?.reset()
     }
 
     fun release() {

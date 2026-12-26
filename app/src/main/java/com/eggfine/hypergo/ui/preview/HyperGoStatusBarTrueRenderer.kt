@@ -112,6 +112,7 @@ import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.WifiIconStyle
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.SignalAndWifiDrawableRenderer
 import com.eggfine.hypergo.ui.designsystem.HyperGoSquircleShape
+import com.eggfine.hypergo.ui.designsystem.LocalHyperGoColors
 import com.eggfine.hypergo.ui.designsystem.LocalIsDarkTheme
 import com.eggfine.hypergo.ui.designsystem.LocalUiStyle
 import com.eggfine.hypergo.ui.designsystem.StatusBarLayoutDirection
@@ -467,6 +468,7 @@ fun TrueSignalStyleIcon(
         cfg.stackedSignalBgAlpha,
         cfg.stackedSignalErrAlpha,
         smallLabel,
+        cfg.fiveGa,
         customTypeSizePx,
         typeOffsetYPx,
         typeScaleX,
@@ -487,6 +489,7 @@ fun TrueSignalStyleIcon(
             bgAlpha = cfg.stackedSignalBgAlpha,
             errAlpha = cfg.stackedSignalErrAlpha,
             smallTypeText = smallLabel,
+            fiveGa = cfg.fiveGa,
             typeSizePx = customTypeSizePx,
             typeOffsetYPx = typeOffsetYPx,
             typeScaleX = typeScaleX,
@@ -1599,14 +1602,15 @@ fun FusedIconPreview(style: FusedIconStyle, state: FusedIconState, color: Color,
     }
 }
 
-private fun fusedStateOf(now: StatusBarNow) = FusedIconState(
+private fun fusedStateOf(now: StatusBarNow, config: StatusBarConfig) = FusedIconState(
     level = now.battery.level,
     isCharging = now.battery.isCharging,
     sim1 = 4,
     sim2 = 3,
     dataSignal = 4,
     wifi = if (now.showWifi) 4 else null,
-    networkType = "5G"
+    networkType = resolve5GLabel(config),
+    fiveGa = config.fiveGa
 )
 
 /** The icon that is as high as both rows. */
@@ -1705,7 +1709,7 @@ private fun EndIcons(config: StatusBarConfig, now: StatusBarNow, color: Color, s
         Box(modifier = Modifier.padding(start = padS, end = padE)) {
             ScaledSlotBox(scale = scale) {
                 if (config.fusedIconEnabled) {
-                    FusedIconPreview(config.fusedIconStyle, fusedStateOf(now), color, (FusedIconStyle.HEIGHT_DP * config.fusedIconStyle.size / 100f).dp)
+                    FusedIconPreview(config.fusedIconStyle, fusedStateOf(now, config), color, (FusedIconStyle.HEIGHT_DP * config.fusedIconStyle.size / 100f).dp)
                 } else {
                     TrueBatteryStyleIcon(
                         styleCode = config.batteryStyleStatusBar,
@@ -1754,7 +1758,7 @@ fun CompactStatusBar(config: StatusBarConfig, color: Color, modifier: Modifier =
                             modifier = Modifier
                         )
                     }
-                    if (config.isFusedIconHigh) HighFusedIcon(config, fusedStateOf(now), color, 1f)
+                    if (config.isFusedIconHigh) HighFusedIcon(config, fusedStateOf(now, config), color, 1f)
                 } else {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         StartIcons(config, now, color, 1f)
@@ -2074,7 +2078,7 @@ fun TrueHyperOsStatusBarPreview(
                     }
                     if (config.isFusedIconHigh) {
                         HighFusedIcon(
-                            config, fusedStateOf(now), barFg, scale,
+                            config, fusedStateOf(now, config), barFg, scale,
                             Modifier
                                 .align(Alignment.CenterEnd)
                                 .padding(end = scaledPadEndDp)
@@ -2259,7 +2263,7 @@ private fun DualRowZone(
                     if (config.fusedIconEnabled) {
                         val state = FusedIconState(
                             level = snapshot.level, isCharging = snapshot.isCharging, sim1 = 4, sim2 = 3, dataSignal = 4,
-                            wifi = if (showWifi) 4 else null, networkType = "5G"
+                            wifi = if (showWifi) 4 else null, networkType = resolve5GLabel(config), fiveGa = config.fiveGa
                         )
                         FusedIconPreview(config.fusedIconStyle, state, color, (FusedIconStyle.HEIGHT_DP * config.fusedIconStyle.size / 100f * scale).dp)
                     } else if (style != BatteryVisualStyle.HIDDEN && style != BatteryVisualStyle.TOP_LINE) {
@@ -2519,7 +2523,7 @@ private fun TrueStatusBarMobileCluster(
             (config.stackedSignalEnabled && config.stackedSignalShowLargeType)
         )
 
-    val typeText = remember(config.mobileCustomTypeEnabled, config.mobileCustomTypeNames) {
+    val typeText = remember(config.mobileCustomTypeEnabled, config.mobileCustomTypeNames, config.fiveGa.enabled) {
         resolve5GLabel(config)
     }
 
@@ -2550,7 +2554,7 @@ private fun TrueStatusBarMobileCluster(
             paint.typeface = tf
             paint.textScaleX = scaleX
             paint.textSize = sizeSp.sp.toPx() * scale
-            val w = paint.measureText(typeText) + 2f
+            val w = config.fiveGa.measure(typeText, paint) + 2f
             val fm = paint.fontMetrics
             val h = (fm.descent - fm.ascent) + abs(offYDp.dp.toPx() * scale) * 2f + 2f
             w.toDp() to h.toDp()
@@ -2565,7 +2569,7 @@ private fun TrueStatusBarMobileCluster(
             val offPx = with(density) { offYDp.dp.toPx() * scale }
             val base = (size.height - (fm.descent - fm.ascent)) / 2f - fm.ascent + offPx
             drawIntoCanvas { c ->
-                c.nativeCanvas.drawText(typeText, 0f, base, paint)
+                config.fiveGa.draw(c.nativeCanvas, typeText, 0f, base, paint)
             }
         }
     }
@@ -2815,7 +2819,33 @@ private fun buildEffectiveRightOrder(config: StatusBarConfig, showWifiInStrip: B
     }
 }
 
+/** A stable sample, even on Wi-Fi or when a user's current mapping has no 5GA text. */
+@Composable
+internal fun FiveGaPreview(config: StatusBarConfig) {
+    val remoteVer by HyperGoApp.remoteFileVersion.collectAsState()
+    val ink = LocalHyperGoColors.current.primaryText
+    val paint = remember(config.mobileTypeFontMode, config.mobileTypeFontWeight, config.mobileTypeWidthScale,
+        config.fontEnabled, config.fontWeightMobileType, config.fontMode, remoteVer) {
+        val (font, width) = PreviewAssetCache.resolveMobileTypeStyle(config, remoteVer)
+        AndroidPaint(AndroidPaint.ANTI_ALIAS_FLAG or AndroidPaint.SUBPIXEL_TEXT_FLAG).apply {
+            typeface = font
+            textScaleX = width
+            textAlign = AndroidPaint.Align.CENTER
+        }
+    }
+    Canvas(Modifier.fillMaxWidth().height(72.dp)) {
+        paint.color = ink.toArgb()
+        paint.textSize = 38.dp.toPx()
+        val base = (size.height - paint.ascent() - paint.descent()) / 2f
+        drawIntoCanvas { config.fiveGa.draw(it.nativeCanvas, "5GA", size.width / 2f, base, paint) }
+    }
+}
+
 private fun resolve5GLabel(config: StatusBarConfig): String {
+    if (config.fiveGa.enabled) {
+        if (!config.mobileCustomTypeEnabled) return "5GA"
+        config.mobileCustomTypeNames.getOrNull(12)?.takeIf(config.fiveGa::matches)?.let { return it }
+    }
     return if (config.mobileCustomTypeEnabled) {
         config.mobileCustomTypeNames.getOrNull(10)?.ifBlank { "5G" } ?: "5G"
     } else {

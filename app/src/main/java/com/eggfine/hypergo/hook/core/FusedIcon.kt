@@ -49,6 +49,7 @@ data class FusedIconStyle(
     val lowColor: Int? = 0xFF453A,
     val chargingColor: Int? = 0x30D158,
     val saverColor: Int? = 0xFFB03A,
+    val performanceColor: Int? = null,
     /** Percent of opacity of whatever is not reached. */
     val dim: Int = 30
 ) {
@@ -64,6 +65,18 @@ data class FusedIconStyle(
     val showsSignal: Boolean
         get() = listOf(top, bottom).any { it == FusedSlot.SIM1 || it == FusedSlot.SIM2 || it == FusedSlot.BOTH } ||
             edge == FusedLine.SIGNAL || (shape == FusedShape.DOUBLE && inner == FusedLine.SIGNAL)
+
+    /** Keep charging and battery warnings visible when more than one mode is active. */
+    internal fun edgeColor(state: FusedIconState, ink: Int): Int {
+        val rgb = when {
+            state.isCharging && chargingColor != null -> chargingColor
+            state.level <= 20 && lowColor != null -> lowColor
+            state.isSaving && saverColor != null -> saverColor
+            state.isPerformanceMode && performanceColor != null -> performanceColor
+            else -> color
+        }
+        return rgb?.or(0xFF000000.toInt()) ?: ink
+    }
 
     fun encode(): String = JSONObject().apply {
         put("shape", shape.name)
@@ -82,6 +95,7 @@ data class FusedIconStyle(
         put("low", hex(lowColor))
         put("charging", hex(chargingColor))
         put("saver", hex(saverColor))
+        put("performance", hex(performanceColor))
         put("dim", dim)
     }.toString()
 
@@ -136,6 +150,7 @@ data class FusedIconStyle(
                 lowColor = color("low", usual.lowColor),
                 chargingColor = color("charging", usual.chargingColor),
                 saverColor = color("saver", usual.saverColor),
+                performanceColor = color("performance", usual.performanceColor),
                 dim = number("dim", usual.dim, DIM)
             )
         } catch (_: JSONException) {
@@ -184,13 +199,15 @@ data class FusedIconState(
     val level: Int = 100,
     val isCharging: Boolean = false,
     val isSaving: Boolean = false,
+    val isPerformanceMode: Boolean = false,
     val sim1: Int? = null,
     val sim2: Int? = null,
     /** Of the SIM that is used for data. */
     val dataSignal: Int? = null,
     val wifi: Int? = null,
     /** "5G" and the like. */
-    val networkType: String = ""
+    val networkType: String = "",
+    val fiveGa: FiveGaStyle = FiveGaStyle()
 )
 
 /** Draws the icon; the app and System UI use the same. Not thread-safe. */
@@ -279,13 +296,7 @@ class FusedIconPainter {
             }.filter { it.second > it.first }
             val total = parts.sumOf { (it.second - it.first).toDouble() }.toFloat()
 
-            val color = when {
-                state.isCharging && style.chargingColor != null -> opaque(style.chargingColor)
-                state.level <= LOW_LEVEL && style.lowColor != null -> opaque(style.lowColor)
-                state.isSaving && style.saverColor != null -> opaque(style.saverColor)
-                style.color != null -> opaque(style.color)
-                else -> ink
-            }
+            val color = style.edgeColor(state, ink)
             line.strokeWidth = stroke
             var left = total * fractionOf(style.edge)
             for ((start, end) in parts) {
@@ -453,15 +464,15 @@ class FusedIconPainter {
             if (value.isBlank()) return
             text.color = ink
             text.textSize = size
-            val width = text.measureText(value)
+            val width = state.fiveGa.measure(value, text)
             if (width > widest) text.textSize = size * widest / width
             text.getTextBounds("0", 0, 1, digitBounds)
-            canvas.drawText(value, x, y + digitBounds.height() / 2f, text)
+            state.fiveGa.draw(canvas, value, x, y + digitBounds.height() / 2f, text)
         }
 
         fun widthOf(value: String, size: Float): Float {
             text.textSize = size
-            return text.measureText(value)
+            return state.fiveGa.measure(value, text)
         }
 
         fun prepareOutline() {
@@ -488,7 +499,6 @@ class FusedIconPainter {
     }
 
     private companion object {
-        const val LOW_LEVEL = 20
         const val MARK_STEP = 1.55f
         const val SLOT_TEXT = 0.25f
         const val TYPE_BESIDE = 0.72f
@@ -501,8 +511,6 @@ class FusedIconPainter {
         const val FAN_WIDTH = 1.54f
         const val FAN_HEIGHT = 1.05f
         val BOLT = listOf(0.06f to -0.2f, -0.12f to 0.04f, 0f to 0.04f, -0.05f to 0.2f, 0.13f to -0.05f, 0.01f to -0.05f)
-
-        fun opaque(rgb: Int): Int = rgb or 0xFF000000.toInt()
 
         fun withAlpha(color: Int, part: Float): Int =
             (color and 0xFFFFFF) or (((color ushr 24) * part).toInt().coerceIn(0, 255) shl 24)

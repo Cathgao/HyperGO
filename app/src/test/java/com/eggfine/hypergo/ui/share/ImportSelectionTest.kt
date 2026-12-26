@@ -5,6 +5,7 @@ import com.eggfine.hypergo.data.BackupContent
 import com.eggfine.hypergo.data.CustomLight
 import com.eggfine.hypergo.data.LightEffect
 import com.eggfine.hypergo.hook.core.DeviceScene
+import com.eggfine.hypergo.hook.core.FiveGaStyle
 import com.eggfine.hypergo.hook.core.MyDeviceConfig
 import com.eggfine.hypergo.hook.core.SavedLook
 import com.eggfine.hypergo.ui.HyperGoSubPage
@@ -26,6 +27,22 @@ class ImportSelectionTest {
         hideWarranty = true, titleColorStart = 0x885544
     ))
     private val backup = BackupContent(mapOf("festive_enabled" to false), 1L)
+
+    @Test fun advancedLabelAndShadeDateCanBeImportedIndependently() {
+        val sb = mine.statusBar.copy(
+            fiveGa = FiveGaStyle(true, 70, 95, 50, 15),
+            centerShadeClock = true, centerShadeDatePattern = "M/d {lunar}"
+        )
+        val incoming = mine.copy(statusBar = sb)
+        val rows = SettingCatalog.backupEntries.filter { it.differs(mine, incoming) }
+        val all = ImportDraft(current = mine, imported = incoming, changes = rows, selected = rows.toSet())
+        assertEquals(incoming, all.result)
+        val onlyA = rows.filter { it.titleRes == R.string.five_ga_style || it.titleRes == R.string.five_ga_size }
+        val selected = all.copy(selected = onlyA.toSet()).result.statusBar
+        assertEquals(FiveGaStyle(enabled = true, size = 70), selected.fiveGa)
+        assertFalse(selected.centerShadeClock)
+        assertEquals("", selected.centerShadeDatePattern)
+    }
 
     @Test fun restoreOnlyTheCheckedClockAndKeepLaterEdits() {
         val incoming = other.copy(statusBar = other.statusBar.copy(centerShadeClock = true))

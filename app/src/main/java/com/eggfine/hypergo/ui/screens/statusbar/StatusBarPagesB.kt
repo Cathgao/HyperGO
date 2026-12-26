@@ -121,7 +121,7 @@ fun NetworkSpeedPage(
                         HyperGoSliderItem(
                             title = stringResource(R.string.low_speed_threshold),
                             value = config.netSpeedHideThresholdKb.toFloat(),
-                            valueRange = 0f..500f,
+                            valueRange = 0f..StatusBarConfig.MAX_NET_SPEED_THRESHOLD_KB.toFloat(),
                             defaultValue = 10f,
                             unitSuffix = "KB/s",
                             isInteger = true,

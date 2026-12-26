@@ -304,6 +304,9 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
 
     statusBar(HyperGoSubPage.CLOCK) {
         switch(R.string.center_shade_clock, { centerShadeClock }, { copy(centerShadeClock = it) })
+        within(R.string.center_shade_clock, { centerShadeClock }) {
+            text(R.string.shade_date_format, { centerShadeDatePattern }, { copy(centerShadeDatePattern = it) })
+        }
         switch(R.string.custom_status_bar_clock, { clockEnabled }, { copy(clockEnabled = it) })
         within(R.string.custom_status_bar_clock, { clockEnabled }) {
             switch(R.string.clock_segments, { clockSegmentsEnabled }, { copy(clockSegmentsEnabled = it) })
@@ -410,6 +413,13 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
             entry(R.string.edit_15_item_mapping, { mobileCustomTypeNames }, { copy(mobileCustomTypeNames = it) }) {
                 getString(R.string.custom)
             }
+        }
+        switch(R.string.five_ga_style, { fiveGa.enabled }, { copy(fiveGa = fiveGa.copy(enabled = it)) })
+        within(R.string.five_ga_style, { fiveGa.enabled }) {
+            entry(R.string.five_ga_size, { fiveGa.size }, { copy(fiveGa = fiveGa.copy(size = it)) }) { "$it%" }
+            entry(R.string.five_ga_width, { fiveGa.width }, { copy(fiveGa = fiveGa.copy(width = it)) }) { "$it%" }
+            entry(R.string.five_ga_lift, { fiveGa.lift }, { copy(fiveGa = fiveGa.copy(lift = it)) }) { "$it%" }
+            entry(R.string.five_ga_spacing, { fiveGa.spacing }, { copy(fiveGa = fiveGa.copy(spacing = it)) }) { "$it%" }
         }
         entry(R.string.type_font, { mobileTypeFontMode }, { copy(mobileTypeFontMode = it) }) {
             getString(MobileTypeFontStyle.fromCode(it).labelRes)

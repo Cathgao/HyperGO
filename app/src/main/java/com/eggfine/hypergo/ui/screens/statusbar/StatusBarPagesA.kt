@@ -16,13 +16,16 @@ import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.TempSourceAvailability
 import com.eggfine.hypergo.hook.core.BatteryTempSource
 import com.eggfine.hypergo.hook.core.BatteryVisualStyle
+import com.eggfine.hypergo.hook.core.FiveGaStyle
 import com.eggfine.hypergo.hook.core.HardwareTempReader
 import com.eggfine.hypergo.hook.core.MobileTypeFontStyle
 import com.eggfine.hypergo.hook.core.PrefKeys
+import com.eggfine.hypergo.hook.core.SegmentTokens
 import com.eggfine.hypergo.hook.core.SignalIconStyle
 import com.eggfine.hypergo.hook.core.StatusBarCatalog
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.WifiIconStyle
+import com.eggfine.hypergo.hook.core.shadeDatePattern
 import com.eggfine.hypergo.ui.designsystem.HighlightGroup
 import com.eggfine.hypergo.ui.designsystem.HyperGoActionItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoCard
@@ -40,6 +43,7 @@ import com.eggfine.hypergo.ui.designsystem.WhileVisible
 import com.eggfine.hypergo.ui.designsystem.rememberBatteryStyleOptions
 import com.eggfine.hypergo.ui.designsystem.rememberSignalStyleOptions
 import com.eggfine.hypergo.ui.designsystem.rememberWifiStyleOptions
+import com.eggfine.hypergo.ui.preview.FiveGaPreview
 import kotlinx.coroutines.delay
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -135,7 +139,27 @@ fun ClockPage(
                     checked = config.centerShadeClock,
                     onCheckedChange = { value -> onUpdate { it.copy(centerShadeClock = value) } }
                 )
-                if (config.centerShadeClock) ShadeClockPreview(config)
+                if (config.centerShadeClock) {
+                    ShadeClockPreview(config)
+                    val hint = stringResource(R.string.date_pattern_hint)
+                    HyperGoTextInputItem(
+                        title = stringResource(R.string.shade_date_format),
+                        value = config.centerShadeDatePattern,
+                        placeholder = config.shadeDatePattern.ifBlank { hint },
+                        onValueConfirm = { v -> onUpdate { it.copy(centerShadeDatePattern = v.trim()) } }
+                    )
+                    HyperGoDivider()
+                    HyperGoSwitchItem(
+                        title = stringResource(R.string.token_lunar),
+                        checked = SegmentTokens.hasLunarDate(config.shadeDatePattern),
+                        onCheckedChange = { enabled ->
+                            onUpdate {
+                                val next = SegmentTokens.toggleLunarDate(it.shadeDatePattern, hint, enabled)
+                                it.copy(centerShadeDatePattern = next)
+                            }
+                        }
+                    )
+                }
             }
             Spacer(Modifier.height(6.dp))
         }
@@ -706,6 +730,33 @@ fun NetworkTypePage(
                             }
                         )
                     }
+                }
+            }
+            Spacer(Modifier.height(6.dp))
+        }
+
+        item(key = "network_type_5ga") {
+            val a = config.fiveGa
+            fun updateA(change: (FiveGaStyle) -> FiveGaStyle) = onUpdate { it.copy(fiveGa = change(it.fiveGa)) }
+            HyperGoCard {
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.five_ga_style),
+                    summary = stringResource(R.string.five_ga_summary),
+                    checked = a.enabled,
+                    onCheckedChange = { v -> updateA { it.copy(enabled = v) } }
+                )
+                if (a.enabled) {
+                    val defaults = FiveGaStyle(enabled = true)
+                    FiveGaPreview(config)
+                    Amount(R.string.five_ga_size, a.size, FiveGaStyle.SIZE, defaults.size) { v -> updateA { it.copy(size = v) } }
+                    HyperGoDivider()
+                    Amount(R.string.five_ga_width, a.width, FiveGaStyle.WIDTH, defaults.width) { v -> updateA { it.copy(width = v) } }
+                    HyperGoDivider()
+                    Amount(R.string.five_ga_lift, a.lift, FiveGaStyle.LIFT, defaults.lift) { v -> updateA { it.copy(lift = v) } }
+                    HyperGoDivider()
+                    Amount(R.string.five_ga_spacing, a.spacing, FiveGaStyle.SPACING, defaults.spacing) { v -> updateA { it.copy(spacing = v) } }
+                    HyperGoDivider()
+                    HyperGoActionItem(title = stringResource(R.string.restore_defaults), onClick = { updateA { defaults } })
                 }
             }
             Spacer(Modifier.height(6.dp))

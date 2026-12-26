@@ -1882,4 +1882,14 @@
     <string name="cc_edit_button_required">タイルの幅を変更するには編集ボタンが必要です</string>
     <string name="cc_tile_width_handle">幅 %1$d 列。タップで変更、長押しでリセット</string>
     <string name="search_kw_ncc_cc_edit_tile_widths">コントロールセンター タイル サイズ 幅 配置 編集</string>
+    <string name="fused_sample_performance">パフォーマンスモード</string>
+    <string name="fused_performance_color">パフォーマンスモードで外周の色を変更</string>
+    <string name="fused_performance_color_value">パフォーマンスモードの外周色</string>
+    <string name="shade_date_format">通知パネルの日付形式</string>
+    <string name="five_ga_style">5GA の A をカスタマイズ</string>
+    <string name="five_ga_summary">5GA と 5G-A の A だけを調整します</string>
+    <string name="five_ga_size">A のサイズ</string>
+    <string name="five_ga_width">A の幅</string>
+    <string name="five_ga_lift">A の上方向の位置</string>
+    <string name="five_ga_spacing">A の前の間隔</string>
 </resources>

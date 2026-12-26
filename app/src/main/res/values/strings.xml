@@ -1882,4 +1882,14 @@
     <string name="cc_edit_button_required">The edit button stays visible while tile resizing is on.</string>
     <string name="cc_tile_width_handle">Tile width · %1$d. Tap to change, hold to reset.</string>
     <string name="search_kw_ncc_cc_edit_tile_widths">Control Center quick settings tile size resize edit width layout reorder</string>
+    <string name="fused_sample_performance">Performance mode</string>
+    <string name="fused_performance_color">Change ring color in performance mode</string>
+    <string name="fused_performance_color_value">Performance mode ring color</string>
+    <string name="shade_date_format">Shade date format</string>
+    <string name="five_ga_style">Customize the A in 5GA</string>
+    <string name="five_ga_summary">Adjust the A in 5GA and 5G-A without changing 5G</string>
+    <string name="five_ga_size">A size</string>
+    <string name="five_ga_width">A width</string>
+    <string name="five_ga_lift">A position from baseline to top</string>
+    <string name="five_ga_spacing">Space before A</string>
 </resources>

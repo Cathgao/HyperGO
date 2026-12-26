@@ -1,6 +1,7 @@
 package com.eggfine.hypergo.hook.rules.systemui.statusbar
 
 import android.content.Context
+import android.graphics.Canvas
 import android.graphics.Paint
 import android.os.Handler
 import android.os.Looper
@@ -11,6 +12,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.core.view.isVisible
+import com.eggfine.hypergo.hook.core.FiveGaStyle
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.MobileTypeFontStyle
@@ -20,6 +23,27 @@ import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
 import java.lang.ref.WeakReference
 import java.util.concurrent.ConcurrentHashMap
+
+// Only Flow<Boolean> getters belong here. On international HyperOS the VoLTE flow emits
+// Pair<Boolean, Boolean>. Leave it alone and hide mobile_volte in setChildVisible instead.
+private fun smallTypeHidden(sb: StatusBarConfig) =
+    sb.mobileHideType || sb.stackedSignalEnabled || sb.mobileStandaloneType == 1
+
+internal val mobileBooleanVisibility: Map<String, (StatusBarConfig) -> Boolean> = mapOf(
+    "getMobileTypeVisible" to ::smallTypeHidden,
+    "getMobileTypeImageVisible" to ::smallTypeHidden,
+    "getShowSpecial5GIcon" to ::smallTypeHidden,
+    "getMobileTypeSingleVisible" to { sb ->
+        sb.mobileHideType || (sb.stackedSignalEnabled && !sb.stackedSignalShowLargeType) ||
+            (!sb.stackedSignalEnabled && sb.mobileStandaloneType == 2)
+    },
+    "getInOutVisible" to { it.mobileHideActivity },
+    "getMobileRoamVisible" to { it.mobileHideRoam || it.mobileDisableGlobalRoam },
+    "getSmallRoamVisible" to { it.mobileHideSmallRoam || it.mobileDisableGlobalRoam },
+    "getVolteNoService" to { it.mobileHideVolteNoService },
+    "getVowifiVisible" to { it.mobileHideVowifi },
+    "getSpeechHd" to { it.mobileHideHd }
+)
 
 /**
  * Module 1.2a: Custom 5G/Mobile network type names (15 slots), standalone big type icon,
@@ -42,6 +66,7 @@ class CellularTypeAndVisibilityStrategy : HookStrategy {
 
     private val mainHandler = Handler(Looper.getMainLooper())
     private val boundRoots = ConcurrentHashMap<Int, WeakReference<ViewGroup>>()
+    private var mobileBinder: Class<*>? = null
 
     @Volatile
     private var operatorPolicyRef: WeakReference<Any>? = null
@@ -56,6 +81,7 @@ class CellularTypeAndVisibilityStrategy : HookStrategy {
 
     private fun hasAnyMobileTweak(sb: StatusBarConfig): Boolean {
         return sb.stackedSignalEnabled ||
+            sb.fiveGa.enabled ||
             sb.mobileCustomTypeEnabled ||
             sb.mobileStandaloneType != 0 ||
             sb.mobileTypeSizeSp >= 1f ||
@@ -155,6 +181,7 @@ class CellularTypeAndVisibilityStrategy : HookStrategy {
             "com.miui.systemui.statusbar.views.MobileTypeDrawable"
         )
         if (typeDrawableCls != null) {
+            installFiveGaDrawable(module, config, typeDrawableCls, handles)
             ReflectHelper.findMethodByNameOrR8(typeDrawableCls, "setMiuiStatusBarTypeface", 1)?.let { m ->
                 ReflectHelper.hookAfter(module, "${id}_type_font", m) { chain, _ ->
                     val sb = config.statusBar
@@ -174,6 +201,7 @@ class CellularTypeAndVisibilityStrategy : HookStrategy {
             "com.android.systemui.statusbar.pipeline.mobile.ui.binder.MiuiMobileIconBinder"
         )
         if (binderCls != null) {
+            mobileBinder = binderCls
             ReflectHelper.findMethodByNameOrR8(binderCls, "updateMobileTypeSize", 2)?.let { m ->
                 ReflectHelper.hookAfter(module, "${id}_type_size", m) { chain, _ ->
                     val sb = config.statusBar
@@ -342,37 +370,10 @@ class CellularTypeAndVisibilityStrategy : HookStrategy {
                 "com.android.systemui.statusbar.pipeline.mobile.ui.viewmodel.MiuiMobileIconVMImpl"
             ).forEach { vmName ->
                 val vmCls = ReflectHelper.loadClassOrNull(classLoader, vmName) ?: return@forEach
-                val flowHooks: List<Pair<String, () -> Boolean>> = listOf(
-                    "getMobileTypeVisible" to {
-                        val sb = config.statusBar
-                        sb.mobileHideType || sb.stackedSignalEnabled || sb.mobileStandaloneType == 1
-                    },
-                    "getMobileTypeImageVisible" to {
-                        val sb = config.statusBar
-                        sb.mobileHideType || sb.stackedSignalEnabled || sb.mobileStandaloneType == 1
-                    },
-                    "getShowSpecial5GIcon" to {
-                        val sb = config.statusBar
-                        sb.mobileHideType || sb.stackedSignalEnabled || sb.mobileStandaloneType == 1
-                    },
-                    "getMobileTypeSingleVisible" to {
-                        val sb = config.statusBar
-                        sb.mobileHideType ||
-                            (sb.stackedSignalEnabled && !sb.stackedSignalShowLargeType) ||
-                            (!sb.stackedSignalEnabled && sb.mobileStandaloneType == 2)
-                    },
-                    "getInOutVisible" to { config.statusBar.mobileHideActivity },
-                    "getMobileRoamVisible" to { config.statusBar.mobileHideRoam || config.statusBar.mobileDisableGlobalRoam },
-                    "getSmallRoamVisible" to { config.statusBar.mobileHideSmallRoam || config.statusBar.mobileDisableGlobalRoam },
-                    "getVolteVisibleGlobal" to { config.statusBar.mobileHideVolte },
-                    "getVolteNoService" to { config.statusBar.mobileHideVolteNoService },
-                    "getVowifiVisible" to { config.statusBar.mobileHideVowifi },
-                    "getSpeechHd" to { config.statusBar.mobileHideHd }
-                )
-                for ((methodName, shouldHide) in flowHooks) {
+                for ((methodName, shouldHide) in mobileBooleanVisibility) {
                     ReflectHelper.findMethodExactOrR8(vmCls, methodName)?.let { method ->
                         ReflectHelper.hookSafe(module, "${id}_${vmCls.simpleName}_$methodName", method) { chain ->
-                            if (shouldHide()) falseFlow else chain.proceed()
+                            if (config.moduleEnabled && shouldHide(config.statusBar)) falseFlow else chain.proceed()
                         }?.let { handles.add(it) }
                     }
                 }
@@ -455,9 +456,6 @@ class CellularTypeAndVisibilityStrategy : HookStrategy {
             sb.mobileStandaloneType == 2 ->
                 ReflectHelper.setFieldValue(cfgObj, "showMobileDataTypeSingle", false)
         }
-        if (sb.mobileHideVolte) {
-            ReflectHelper.setFieldValue(cfgObj, "hideVolte", true)
-        }
         if (sb.mobileHideVowifi) {
             ReflectHelper.setFieldValue(cfgObj, "hideVowifi", true)
         }
@@ -489,6 +487,47 @@ class CellularTypeAndVisibilityStrategy : HookStrategy {
             for (slotId in slots) {
                 ReflectHelper.invokeMethod(policy, "updateMiuiOperatorConfig", slotId)
             }
+        }
+    }
+
+    // The compact icon draws into a fixed-width ImageView. Only resize when both the
+    // measurement and drawing paths are available on this SystemUI build.
+    private fun installFiveGaDrawable(
+        module: XposedModule, config: HookConfigStore, cls: Class<*>, handles: MutableList<XposedInterface.HookHandle>
+    ) {
+        val measure = ReflectHelper.findMethodExactOrR8(cls, "measure") ?: return
+        val draw = ReflectHelper.findMethodExactOrR8(cls, "draw", Canvas::class.java)
+            ?.takeIf { it.declaringClass == cls } ?: return
+        val textField = ReflectHelper.findFieldOrNull(cls, "mMobileType") ?: return
+        val paintField = ReflectHelper.findFieldOrNull(cls, "mMobileTypeTextPaint") ?: return
+        val heightField = ReflectHelper.findFieldOrNull(cls, "mHeight") ?: return
+        val widthField = ReflectHelper.findFieldOrNull(cls, "mWidth") ?: return
+        if (heightField.type != Int::class.javaPrimitiveType || widthField.type != Int::class.javaPrimitiveType) return
+        val drawHandle = ReflectHelper.hookSafe(module, "${id}_5ga_draw", draw) { chain ->
+            val style = config.statusBar.fiveGa
+            if (!style.enabled || !config.moduleEnabled) return@hookSafe chain.proceed()
+            val drawable = chain.thisObject
+            val label = textField.get(drawable) as? String ?: return@hookSafe chain.proceed()
+            if (!style.matches(label)) return@hookSafe chain.proceed()
+            val paint = paintField.get(drawable) as? Paint ?: return@hookSafe chain.proceed()
+            val height = heightField.getInt(drawable)
+            style.draw(chain.getArg(0) as Canvas, label, 0f, height.toFloat(), paint)
+            null
+        } ?: return
+        val measureHandle = ReflectHelper.hookAfter(module, "${id}_5ga_measure", measure) { chain, _ ->
+            val style = config.statusBar.fiveGa
+            if (!style.enabled || !config.moduleEnabled) return@hookAfter
+            val drawable = chain.thisObject
+            val label = textField.get(drawable) as? String ?: return@hookAfter
+            if (!style.matches(label)) return@hookAfter
+            val paint = paintField.get(drawable) as? Paint ?: return@hookAfter
+            widthField.setInt(drawable, kotlin.math.ceil(style.measure(label, paint)).toInt())
+        }
+        if (measureHandle == null) {
+            runCatching { drawHandle.unhook() }
+        } else {
+            handles.add(drawHandle)
+            handles.add(measureHandle)
         }
     }
 
@@ -625,16 +664,26 @@ class CellularTypeAndVisibilityStrategy : HookStrategy {
             }
             root.post {
                 val ctx = root.context
-                tagManagedMobileViews(root)
+                val image = tagManagedMobileViews(root)
                 val singleId = ctx.resources.getIdentifier("mobile_type_single", "id", ctx.packageName)
                 val singleTv = if (singleId != 0) root.findViewById<TextView>(singleId) else null
                 if (singleTv != null) {
                     applySingleTypeViewStyle(module, singleTv, sb)
                 }
-                @Suppress("UNCHECKED_CAST")
-                val drawable = (root.getTag(TAG_TYPE_DRAWABLE) as? WeakReference<Any>)?.get()
+                val drawable = (root.getTag(TAG_TYPE_DRAWABLE) as? WeakReference<*>)?.get()
+                    ?: image?.drawable?.takeIf { it.javaClass.simpleName == "MobileTypeDrawable" }
                 if (drawable != null) {
                     applyToMobileTypeDrawable(module, ctx, drawable, sb)
+                    if (refreshPolicy && image != null) {
+                        val label = ReflectHelper.getFieldValue<String>(drawable, "mMobileType").orEmpty()
+                        if (FiveGaStyle.isAdvanced(label)) {
+                            // Also restore the stock measured width when the switch is turned off.
+                            ReflectHelper.invokeMethod(drawable, "measure")
+                            mobileBinder?.let {
+                                ReflectHelper.invokeStaticMethod(it, "updateMobileTypeLayoutParams", drawable, label, image)
+                            }
+                        }
+                    }
                 }
                 applyMobileTypeLayoutAdjustments(root, ctx, sb)
                 syncMobileViewsVisibility(root, sb)
@@ -699,16 +748,18 @@ class CellularTypeAndVisibilityStrategy : HookStrategy {
             return false to false
         }
 
-        internal fun tagManagedMobileViews(root: ViewGroup) {
+        internal fun tagManagedMobileViews(root: ViewGroup): ImageView? {
             val res = root.context.resources
             val pkg = root.context.packageName
             val ownerRef = WeakReference(root)
+            var typeImage: ImageView? = null
             for (name in SMALL_NATIVE_TYPE_IDS) {
                 val vid = res.getIdentifier(name, "id", pkg)
                 if (vid != 0) {
                     root.findViewById<View>(vid)?.let { v ->
                         v.setTag(TAG_NATIVE_SMALL_TYPE_VIEW, true)
                         v.setTag(TAG_VIEW_OWNER_ROOT, ownerRef)
+                        if (name == "mobile_type") typeImage = v as? ImageView
                     }
                 }
             }
@@ -727,6 +778,7 @@ class CellularTypeAndVisibilityStrategy : HookStrategy {
                     root.findViewById<View>(vid)?.setTag(TAG_VIEW_OWNER_ROOT, ownerRef)
                 }
             }
+            return typeImage
         }
 
         internal fun shouldHideAllMobileTypeNow(ctx: Context, sb: StatusBarConfig): Boolean {
@@ -902,6 +954,7 @@ class CellularTypeAndVisibilityStrategy : HookStrategy {
             }
 
             val offsetDp = effectiveSingleTypeOffsetYDp(sb)
+            tv.applyFiveGa(sb.fiveGa)
             tv.translationY = if (offsetDp != 0f) {
                 ReflectHelper.dpToPx(tv.context, offsetDp).toFloat()
             } else {
@@ -1004,6 +1057,9 @@ class CellularTypeAndVisibilityStrategy : HookStrategy {
                 if (vid == 0) continue
                 val view = root.findViewById<View>(vid) ?: continue
                 if (shouldSuppressAffiliateChildView(view, sb)) {
+                    if (view.getTag(TAG_SYSTEM_WANTED_VISIBLE) == null) {
+                        view.setTag(TAG_SYSTEM_WANTED_VISIBLE, view.isVisible)
+                    }
                     setMobileGroupChildVisibleInternal(view, false)
                 } else if (view.getTag(TAG_SYSTEM_WANTED_VISIBLE) == true) {
                     setMobileGroupChildVisibleInternal(view, true)

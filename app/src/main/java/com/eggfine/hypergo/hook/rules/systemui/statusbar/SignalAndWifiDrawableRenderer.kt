@@ -12,6 +12,7 @@ import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import androidx.core.graphics.PathParser
+import com.eggfine.hypergo.hook.core.FiveGaStyle
 import com.eggfine.hypergo.hook.core.SignalIconStyle
 import com.eggfine.hypergo.hook.core.WifiIconStyle
 import kotlin.math.min
@@ -93,6 +94,7 @@ object SignalAndWifiDrawableRenderer {
         private val bgAlpha: Float,
         private val errAlpha: Float,
         private val smallTypeText: String?,
+        private val fiveGa: FiveGaStyle = FiveGaStyle(),
         private val typeSizePx: Float = 0f,
         private val typeOffsetYPx: Float = 0f,
         private val typeScaleX: Float = 0.94f,
@@ -128,7 +130,7 @@ object SignalAndWifiDrawableRenderer {
         }
         private val hasSmallType: Boolean = !smallTypeText.isNullOrBlank()
         private val typeGapPx: Float = if (hasSmallType) (scaledH * 0.14f) else 0f
-        private val typeTextW: Float = if (hasSmallType) textPaint.measureText(smallTypeText!!) else 0f
+        private val typeTextW: Float = if (hasSmallType) fiveGa.measure(smallTypeText!!, textPaint) else 0f
         private val typeTotalW: Float = if (hasSmallType) typeTextW + typeGapPx else 0f
         private val canvasH: Float = if (hasSmallType) {
             val fm = textPaint.fontMetrics
@@ -191,7 +193,7 @@ object SignalAndWifiDrawableRenderer {
                 textPaint.color = applyAlpha(color, fgAlpha)
                 val fm = textPaint.fontMetrics
                 val baseline = (canvasH - (fm.descent - fm.ascent)) / 2f - fm.ascent + typeOffsetYPx
-                canvas.drawText(smallTypeText!!, textOffsetX, baseline, textPaint)
+                fiveGa.draw(canvas, smallTypeText!!, textOffsetX, baseline, textPaint)
             } else {
                 sigOffsetX = 0f
             }

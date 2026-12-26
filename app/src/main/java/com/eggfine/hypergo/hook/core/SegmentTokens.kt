@@ -115,6 +115,29 @@ object SegmentTokens {
     fun render(text: String, now: Date, locale: Locale, battery: BatteryValues?): String =
         TOKEN.replace(text) { match -> value(match.groupValues[1], now, locale, battery) ?: match.value }
 
+    // A shade date is a SimpleDateFormat pattern with optional calendar fields. Quoted
+    // literals keep their normal meaning and the calendar fields only emit Chinese text.
+    private val calendarField = Regex("""'[^']*'|\{(lunar|lunar_day|lunar_year|zodiac|term|shichen)\}""")
+
+    internal fun dateHasSeconds(pattern: String) = 's' in pattern && 's' in calendarField.replace(pattern, "")
+
+    internal fun hasLunarDate(pattern: String) = calendarField.findAll(pattern).any { it.groups[1]?.value == LUNAR }
+
+    internal fun toggleLunarDate(pattern: String, defaultPattern: String, enabled: Boolean): String {
+        if (enabled == hasLunarDate(pattern)) return pattern
+        if (enabled) return pattern.ifBlank { defaultPattern }.trimEnd() + " {lunar}"
+        return calendarField.replace(pattern) { if (it.groups[1]?.value == LUNAR) "" else it.value }.trim()
+    }
+
+    internal fun dateText(pattern: String, now: Date, locale: Locale): String? = runCatching {
+        val normalized = pattern.replace("\\n", "\n")
+        val expanded = if ('{' !in normalized) normalized else calendarField.replace(normalized) { match ->
+            val field = match.groups[1]?.value
+            if (field == null) match.value else value(field, now, locale, null).orEmpty()
+        }
+        format(expanded, now, locale)?.trim()?.takeIf { it.isNotBlank() }
+    }.getOrNull()
+
     private fun value(token: String, now: Date, locale: Locale, battery: BatteryValues?): String? = when (token) {
         LUNAR -> lunarDate(now)
         LUNAR_DAY -> lunarDay(lunar(now))

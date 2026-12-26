@@ -39,6 +39,62 @@ class ShadeClockLayoutTest {
         assertEquals(180f / 190, fit(360, 90)!!.time.scale, .001f)
     }
 
+    @Test fun dualCarrierDoesNotForceLongClockBackToTheLeft() {
+        // #22: 13:22:53, two carrier labels on the stock date row, 1280 px wide.
+        for (rtl in listOf(false, true)) {
+            val time = Box(if (rtl) 566 else 95, 175, 619, 118)
+            val date = Box(if (rtl) 881 else 97, 327, 302, 36)
+            val carrier = Box(if (rtl) 90 else 852, 327, 338, 36)
+            val result = requireNotNull(ShadeClockLayout.fit(
+                1280, 140, 412, 95, 6f, time, date, rtl, listOf(carrier)
+            ))
+            val pivot = if (rtl) time.right else time.left
+            assertEquals(640f, pivot + (time.centerX - pivot) * result.time.scale + result.time.x, .01f)
+            assertEquals(640f, date.centerX + result.date.x, .01f)
+            assertTrue(result.moveCarrierWithDate)
+            assertTrue(date.top + result.date.y >= 140)
+            assertTrue(carrier.bottom + result.date.y < time.centerY + result.time.y - time.height * result.time.scale / 2)
+        }
+    }
+
+    @Test fun longLunarDateAndTimeCanFitAboveButNeverCoverTheCarrier() {
+        val time = Box(95, 175, 619, 118)
+        val date = Box(97, 327, 560, 36)
+        val carrier = Box(852, 327, 338, 36)
+        fun fit(top: Int) = ShadeClockLayout.fit(1280, top, 412, 95, 6f, time, date, false, listOf(carrier))
+        val good = requireNotNull(fit(140))
+        assertFalse(good.moveCarrierWithDate)
+        assertTrue(time.centerY + good.time.y + time.height * good.time.scale / 2 <= carrier.top - 6f)
+        assertTrue(date.top + good.date.y >= 140)
+        assertNull(fit(290))
+    }
+
+    @Test fun compactHeaderKeepsLongLunarDateAndTwoCarriersApart() {
+        // 125dp header, 10dp bottom padding, fixed 64dp clock and a 17dp date at 3.5x.
+        for (rtl in listOf(false, true)) {
+            val time = Box(95, 115, 619, 224)
+            val date = Box(97, 310, 560, 61)
+            val carrier = Box(if (rtl) 90 else 852, 310, 338, 61)
+            val layout = requireNotNull(ShadeClockLayout.fit(
+                1280, 140, 403, 91, 7f, time, date, rtl, listOf(carrier)
+            ))
+            val edge = requireNotNull(layout.carrierEdge)
+            assertEquals(if (rtl) carrier.left else carrier.right, edge)
+            assertTrue(layout.date.scale in .84f..1f)
+            assertEquals(640f, date.centerX + layout.date.x, .01f)
+            val used = (date.width / 2f + carrier.width) * layout.date.scale
+            assertTrue(used + 14f <= kotlin.math.abs(640f - edge) + .01f)
+        }
+    }
+
+    @Test fun privacyChipOnlyReservesItsOwnRow() {
+        val time = Box(26, 42, 190, 60)
+        val date = Box(28, 99, 96, 16)
+        fun fit(privacy: Box) = ShadeClockLayout.fit(360, 32, 115, 26, 2f, time, date, false, privacy = privacy)
+        assertNotNull(fit(Box(235, 32, 108, 15)))
+        assertNull(fit(Box(200, 32, 143, 83)))
+    }
+
     @Test fun collapsedClockStartsAtItsNativePositionAndDoesNotOvershoot() {
         for (start in listOf(.50f, ShadeClockLayout.SWAP)) {
             val values = (0..100).map { ShadeClockLayout.progress(it / 100f, start) }
@@ -88,5 +144,18 @@ class ShadeClockLayoutTest {
         assertEquals("MMM d", geek.shadeDatePattern)
         assertEquals("h:mm:ss a", sb.copy(clockShowSeconds = true, clockShowAmPm = true).shadeTimePattern(false))
         assertEquals("", geek.copy(clockEnabled = false).shadeTimePattern(true))
+    }
+
+    @Test fun customShadeDateWorksWithoutClockModeAndFallsBackToPriorPattern() {
+        val format = "M月d日 E {lunar}"
+        val clock = StatusBarConfig(centerShadeClock = true, centerShadeDatePattern = format)
+        val read = StatusBarConfig.fromPreferences(MapPreferences(collectValues(clock::writeTo)))
+        assertEquals(format, read.shadeDatePattern)
+        assertFalse(read.clockEnabled)
+        assertEquals("", read.copy(centerShadeClock = false).shadeDatePattern)
+        val geek = read.copy(clockEnabled = true, clockGeekMode = true, clockPatternDate = "EEE")
+        assertEquals(format, geek.shadeDatePattern)
+        assertEquals("EEE", geek.copy(centerShadeClock = false).shadeDatePattern)
+        assertEquals("EEE", geek.copy(centerShadeDatePattern = "").shadeDatePattern)
     }
 }

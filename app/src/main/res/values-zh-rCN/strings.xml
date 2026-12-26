@@ -1882,4 +1882,14 @@
     <string name="cc_edit_button_required">调整磁贴宽度时需要保留编辑入口</string>
     <string name="cc_tile_width_handle">磁贴宽度 %1$d 格，轻点切换，长按恢复</string>
     <string name="search_kw_ncc_cc_edit_tile_widths">通知与控制中心 自定义磁贴 布局 编辑 排序 大小 拉伸 宽度 快捷开关</string>
+    <string name="fused_sample_performance">狂暴模式</string>
+    <string name="fused_performance_color">狂暴模式时外圈变色</string>
+    <string name="fused_performance_color_value">狂暴模式外圈颜色</string>
+    <string name="shade_date_format">通知中心日期格式</string>
+    <string name="five_ga_style">自定义 5GA 的 A</string>
+    <string name="five_ga_summary">单独调整 5GA、5G-A 中的 A，保留 5G 原有样式</string>
+    <string name="five_ga_size">A 的字号</string>
+    <string name="five_ga_width">A 的宽度</string>
+    <string name="five_ga_lift">A 的上移幅度</string>
+    <string name="five_ga_spacing">A 的前间距</string>
 </resources>

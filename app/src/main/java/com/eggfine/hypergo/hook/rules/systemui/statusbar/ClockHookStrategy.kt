@@ -80,7 +80,7 @@ class ClockHookStrategy : HookStrategy {
         config: HookConfigStore
     ): List<XposedInterface.HookHandle> {
         val handles = mutableListOf<XposedInterface.HookHandle>()
-        latestConfig = config.statusBar
+        latestConfig = if (config.moduleEnabled) config.statusBar else StatusBarConfig()
         mainHandler.post { ensureSecondTickerState(latestConfig) }
 
         val darkExtCls = ReflectHelper.loadClassOrNull(
@@ -104,7 +104,7 @@ class ClockHookStrategy : HookStrategy {
                     }
                     trackedClocks[System.identityHashCode(clockView)] = WeakReference(clockView)
                     captureClockInitialMetrics(clockView)
-                    val sb = config.statusBar
+                    val sb = latestConfig
                     val mode = clockRole(clockView)
 
                     if (sb.clockEnabled && sb.clockHidePadDate && mode == 2) {
@@ -414,7 +414,7 @@ class ClockHookStrategy : HookStrategy {
         mode: Int,
         sb: StatusBarConfig
     ) {
-        if (sb.clockEnabled) {
+        if (sb.clockEnabled || (mode == SHADE_DATE && sb.shadeDatePattern.isNotBlank())) {
             applyClockFormatAndStyle(clockView, mode, sb)
         } else {
             restoreClockDefaultsIfModified(clockView, mode)
@@ -524,6 +524,7 @@ class ClockHookStrategy : HookStrategy {
 
     /** Milliseconds between two updates besides the one of the system every minute, or 0. */
     private fun tickInterval(sb: StatusBarConfig): Long {
+        if (SegmentTokens.dateHasSeconds(sb.shadeDatePattern)) return 1000L
         if (!sb.clockEnabled) return 0L
         val segmentPace = if (sb.clockSegmentsEnabled) SegmentTokens.paceOf(sb.clockSegmentText) else null
         val geek = sb.clockGeekMode
@@ -533,7 +534,8 @@ class ClockHookStrategy : HookStrategy {
             else -> sb.clockShowSeconds
         }
         val otherSeconds = if (geek) {
-            sb.clockPatternBig.contains('s') || sb.clockPatternLandscape.contains('s') || sb.clockPatternDate.contains('s')
+            sb.clockPatternBig.contains('s') || sb.clockPatternLandscape.contains('s') ||
+                SegmentTokens.dateHasSeconds(sb.clockPatternDate)
         } else sb.clockShowSeconds
         return when {
             statusBarSeconds || otherSeconds -> 1000L
@@ -657,8 +659,11 @@ class ClockHookStrategy : HookStrategy {
 
         if (customPattern.isNotBlank()) {
             val formatted = runCatching {
-                val normalized = customPattern.replace("\\n", "\n")
-                formatterFor(normalized).format(now)
+                if (mode == SHADE_DATE || mode == 2) {
+                    SegmentTokens.dateText(customPattern, now, Locale.getDefault())
+                } else {
+                    formatterFor(customPattern.replace("\\n", "\n")).format(now)
+                }
             }.getOrNull()
             if (formatted != null) {
                 val multiline = formatted.contains('\n')

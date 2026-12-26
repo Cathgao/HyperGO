@@ -1882,4 +1882,14 @@
     <string name="cc_edit_button_required">يبقى زر التعديل ظاهرًا لتغيير عرض المربعات.</string>
     <string name="cc_tile_width_handle">العرض %1$d. انقر للتغيير واضغط مطولاً للاستعادة.</string>
     <string name="search_kw_ncc_cc_edit_tile_widths">مركز التحكم حجم المربعات عرض تعديل تخطيط</string>
+    <string name="fused_sample_performance">وضع الأداء</string>
+    <string name="fused_performance_color">تغيير لون الإطار في وضع الأداء</string>
+    <string name="fused_performance_color_value">لون الإطار في وضع الأداء</string>
+    <string name="shade_date_format">تنسيق تاريخ لوحة الإشعارات</string>
+    <string name="five_ga_style">تخصيص حرف A في 5GA</string>
+    <string name="five_ga_summary">عدّل حرف A فقط في 5GA و5G-A مع إبقاء 5G كما هو</string>
+    <string name="five_ga_size">حجم حرف A</string>
+    <string name="five_ga_width">عرض حرف A</string>
+    <string name="five_ga_lift">رفع حرف A</string>
+    <string name="five_ga_spacing">المسافة قبل A</string>
 </resources>

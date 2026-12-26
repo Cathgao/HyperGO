@@ -17,6 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -25,7 +26,9 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.AppLanguage
+import com.eggfine.hypergo.hook.core.SegmentTokens
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.shadeDatePattern
 import com.eggfine.hypergo.hook.core.shadeTimePattern
@@ -43,15 +46,15 @@ internal fun ShadeClockPreview(config: StatusBarConfig) {
     val is24 = DateFormat.is24HourFormat(context)
     val timePattern = config.shadeTimePattern(is24)
     val datePattern = config.shadeDatePattern
-    val (date, time) = remember(datePattern, timePattern, locale, is24) {
+    val (date, time) = remember(timePattern, locale, is24) {
         fun formatter(pattern: String, skeleton: String): SimpleDateFormat {
             val custom = pattern.takeIf { it.isNotBlank() }?.replace("\\n", "\n")
             return custom?.let { runCatching { SimpleDateFormat(it, locale) }.getOrNull() }
                 ?: SimpleDateFormat(DateFormat.getBestDateTimePattern(locale, skeleton), locale)
         }
-        formatter(datePattern, "MMMEd") to formatter(timePattern, if (is24) "Hm" else "hm")
+        formatter("", "MMMEd") to formatter(timePattern, if (is24) "Hm" else "hm")
     }
-    val interval = if ('s' in timePattern || 's' in datePattern) 1000L else 60_000L
+    val interval = if ('s' in timePattern || SegmentTokens.dateHasSeconds(datePattern)) 1000L else 60_000L
     val now by produceState(Date(), owner, interval) {
         owner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             while (true) {
@@ -70,7 +73,8 @@ internal fun ShadeClockPreview(config: StatusBarConfig) {
         verticalArrangement = Arrangement.Center
     ) {
         BasicText(
-            date.format(now),
+            if (datePattern.isBlank()) date.format(now)
+            else SegmentTokens.dateText(datePattern, now, locale) ?: stringResource(R.string.invalid_pattern),
             style = TextStyle(color = colors.secondaryText, fontSize = 14.sp, textAlign = TextAlign.Center),
             maxLines = 2
         )

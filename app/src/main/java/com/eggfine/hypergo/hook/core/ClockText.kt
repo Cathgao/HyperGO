@@ -43,4 +43,8 @@ internal fun StatusBarConfig.shadeTimePattern(is24Hour: Boolean): String = when 
 }
 
 internal val StatusBarConfig.shadeDatePattern: String
-    get() = if (clockEnabled && clockGeekMode) clockPatternDate else ""
+    get() = when {
+        centerShadeClock && centerShadeDatePattern.isNotBlank() -> centerShadeDatePattern
+        clockEnabled && clockGeekMode -> clockPatternDate
+        else -> ""
+    }

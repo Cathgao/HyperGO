@@ -16,7 +16,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -118,7 +117,8 @@ private enum class Sample(@StringRes val labelRes: Int, val state: FusedIconStat
     ONE_SIM(R.string.fused_sample_one_sim, FusedIconState(level = 100, sim1 = 3, dataSignal = 3, wifi = 2, networkType = "5G")),
     CHARGING(R.string.fused_sample_charging, FusedIconState(level = 48, isCharging = true, sim1 = 4, sim2 = 3, dataSignal = 4, wifi = 4, networkType = "5G")),
     LOW(R.string.fused_sample_low, FusedIconState(level = 12, sim1 = 2, sim2 = 1, dataSignal = 2, networkType = "4G")),
-    SAVER(R.string.fused_sample_saver, FusedIconState(level = 37, isSaving = true, sim1 = 4, sim2 = 3, dataSignal = 4, wifi = 3, networkType = "5G"))
+    SAVER(R.string.fused_sample_saver, FusedIconState(level = 37, isSaving = true, sim1 = 4, sim2 = 3, dataSignal = 4, wifi = 3, networkType = "5G")),
+    PERFORMANCE(R.string.fused_sample_performance, FusedIconState(level = 78, isPerformanceMode = true, sim1 = 4, sim2 = 3, dataSignal = 4, networkType = "5GA"))
 }
 
 /** One icon for battery, Wi-Fi and signal: what it looks like and what it shows. */
@@ -137,7 +137,7 @@ fun FusedIconPage(
     HyperGoPageList(
         contentPadding = contentPadding,
         modifier = modifier,
-        pinned = { LargeIcon(style, Sample.entries[sample].state) }
+        pinned = { LargeIcon(style, Sample.entries[sample].state.copy(fiveGa = config.fiveGa)) }
     ) {
         item {
             HyperGoCard {
@@ -243,6 +243,11 @@ fun FusedIconPage(
                     change { it.copy(saverColor = v) }
                 }
                 HyperGoDivider()
+                OwnColor(R.string.fused_performance_color, R.string.fused_performance_color_value, style.performanceColor, 0x3482FF) { v ->
+                    sample = Sample.PERFORMANCE.ordinal
+                    change { it.copy(performanceColor = v) }
+                }
+                HyperGoDivider()
                 Amount(R.string.fused_dim, style.dim, FusedIconStyle.DIM, 30) { v -> change { it.copy(dim = v) } }
             }
             Spacer(Modifier.height(6.dp))
@@ -337,7 +342,7 @@ private fun <T> Choice(@StringRes title: Int, options: List<T>, selected: T, lab
     )
 
 @Composable
-private fun Amount(@StringRes title: Int, value: Int, range: IntRange, default: Int, onChange: (Int) -> Unit) = HyperGoSliderItem(
+internal fun Amount(@StringRes title: Int, value: Int, range: IntRange, default: Int, onChange: (Int) -> Unit) = HyperGoSliderItem(
     title = stringResource(title),
     value = value.toFloat(),
     valueRange = range.first.toFloat()..range.last.toFloat(),
@@ -352,11 +357,14 @@ private fun Amount(@StringRes title: Int, value: Int, range: IntRange, default: 
 /** A switch, and the colour below it while it is on. */
 @Composable
 private fun OwnColor(@StringRes title: Int, @StringRes colorTitle: Int, value: Int?, default: Int, onChange: (Int?) -> Unit) {
-    val last = remember(value) { value ?: default }
+    var last by rememberSaveable(default) { mutableIntStateOf(value ?: default) }
     HyperGoSwitchItem(
         title = stringResource(title),
         checked = value != null,
-        onCheckedChange = { onChange(if (it) last else null) }
+        onCheckedChange = { enabled ->
+            if (value != null) last = value
+            onChange(if (enabled) last else null)
+        }
     )
     if (value != null) {
         HyperGoDivider()

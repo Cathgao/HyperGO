@@ -142,6 +142,11 @@ object FeatureSearchIndex {
             setStatusBarBool = { c, v -> c.copy(fusedIconEnabled = v) }
         ),
         SearchableFeature(
+            id = "fused_performance_color",
+            titleRes = R.string.fused_performance_color,
+            targetPage = HyperGoSubPage.FUSED_ICON
+        ),
+        SearchableFeature(
             id = "clock_segments",
             titleRes = R.string.clock_segments,
             keywordsRes = R.string.search_kw_clock_segments,
@@ -324,6 +329,12 @@ object FeatureSearchIndex {
         SearchableFeature(
             id = "clock_large_notification_shade_clock",
             titleRes = R.string.large_notification_shade_clock,
+            targetPage = HyperGoSubPage.CLOCK
+        ),
+        SearchableFeature(
+            id = "shade_date_format",
+            titleRes = R.string.shade_date_format,
+            keywordsRes = R.string.token_lunar,
             targetPage = HyperGoSubPage.CLOCK
         ),
         SearchableFeature(
@@ -618,6 +629,14 @@ object FeatureSearchIndex {
             targetPage = HyperGoSubPage.NETWORK_TYPE,
             getStatusBarBool = { it.mobileCustomTypeEnabled },
             setStatusBarBool = { c, v -> c.copy(mobileCustomTypeEnabled = v) }
+        ),
+        SearchableFeature(
+            id = "network_type_5ga",
+            titleRes = R.string.five_ga_style,
+            keywordsRes = R.string.five_ga_summary,
+            targetPage = HyperGoSubPage.NETWORK_TYPE,
+            getStatusBarBool = { it.fiveGa.enabled },
+            setStatusBarBool = { c, v -> c.copy(fiveGa = c.fiveGa.copy(enabled = v)) }
         ),
         SearchableFeature(
             id = "network_type_edit_15_item_mapping",

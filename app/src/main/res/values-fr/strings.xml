@@ -1882,4 +1882,14 @@
     <string name="cc_edit_button_required">Le bouton d’édition reste visible pour ajuster la largeur.</string>
     <string name="cc_tile_width_handle">Largeur %1$d. Touchez pour changer, maintenez pour réinitialiser.</string>
     <string name="search_kw_ncc_cc_edit_tile_widths">Centre de contrôle tuiles taille largeur modifier disposition</string>
+    <string name="fused_sample_performance">Mode performance</string>
+    <string name="fused_performance_color">Changer la couleur du contour en mode performance</string>
+    <string name="fused_performance_color_value">Couleur du contour en mode performance</string>
+    <string name="shade_date_format">Format de la date du volet de notifications</string>
+    <string name="five_ga_style">Personnaliser le A de 5GA</string>
+    <string name="five_ga_summary">Ajuster uniquement le A de 5GA et 5G-A</string>
+    <string name="five_ga_size">Taille du A</string>
+    <string name="five_ga_width">Largeur du A</string>
+    <string name="five_ga_lift">Décalage du A vers le haut</string>
+    <string name="five_ga_spacing">Espacement avant le A</string>
 </resources>

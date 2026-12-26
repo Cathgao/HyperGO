@@ -671,6 +671,7 @@ class StackedMobileIconStrategy : HookStrategy {
             bgAlpha = sb.stackedSignalBgAlpha,
             errAlpha = sb.stackedSignalErrAlpha,
             smallTypeText = if (showSmallType) rawType else null,
+            fiveGa = sb.fiveGa,
             typeSizePx = typeSizePx,
             typeOffsetYPx = typeOffsetYPx,
             typeScaleX = typeTypography.textScaleX,

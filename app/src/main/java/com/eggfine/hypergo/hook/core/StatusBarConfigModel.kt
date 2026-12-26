@@ -23,6 +23,7 @@ object PrefKeys {
 
     // === 1.1 Clock & Variable Font ===
     const val CENTER_SHADE_CLOCK = "sb_center_shade_clock"
+    const val CENTER_SHADE_DATE_PATTERN = "sb_center_shade_date_pattern"
     const val CLOCK_ENABLED = "sb_clock_enabled"
     const val CLOCK_GEEK_MODE = "sb_clock_geek_mode"
     const val CLOCK_SHOW_SECONDS = "sb_clock_show_seconds"
@@ -69,6 +70,11 @@ object PrefKeys {
     const val MOBILE_TYPE_FONT_MODE = "sb_mobile_type_font_mode" // MobileTypeFontStyle.code
     const val MOBILE_TYPE_FONT_WEIGHT = "sb_mobile_type_font_weight" // 0=default, else 100..900
     const val MOBILE_TYPE_WIDTH_SCALE = "sb_mobile_type_width_scale" // 0.70..1.20
+    const val FIVE_GA_ENABLED = "sb_mobile_5ga_enabled"
+    const val FIVE_GA_SIZE = "sb_mobile_5ga_size"
+    const val FIVE_GA_WIDTH = "sb_mobile_5ga_width"
+    const val FIVE_GA_LIFT = "sb_mobile_5ga_lift"
+    const val FIVE_GA_SPACING = "sb_mobile_5ga_spacing"
     const val MOBILE_TYPE_SIZE = "sb_mobile_type_size" // 0f = default, else sp
     const val MOBILE_TYPE_OFFSET_Y = "sb_mobile_type_offset_y" // dp
     const val MOBILE_SWAP_TYPE_SIGNAL = "sb_mobile_swap_type_sig"
@@ -148,7 +154,7 @@ object PrefKeys {
     const val NET_SPEED_REFRESH_SEC = "sb_netspeed_refresh" // 1..6
     const val NET_SPEED_SCALE = "sb_netspeed_scale" // 0.7..1.4
     const val NET_SPEED_AUTO_HIDE = "sb_netspeed_auto_hide"
-    const val NET_SPEED_HIDE_THRESHOLD_KB = "sb_netspeed_threshold_kb" // 0..1024
+    const val NET_SPEED_HIDE_THRESHOLD_KB = "sb_netspeed_threshold_kb"
     const val NET_SPEED_SWAP_ICON = "sb_netspeed_swap_icon"
     const val NET_SPEED_ALIGN_MODE = "sb_netspeed_align_mode" // 0=left, 1=center, 2=right
 
@@ -437,6 +443,7 @@ object StatusBarCatalog {
 data class StatusBarConfig(
     // 1.1 Clock & Font
     val centerShadeClock: Boolean = false,
+    val centerShadeDatePattern: String = "",
     val clockEnabled: Boolean = false,
     val clockGeekMode: Boolean = false,
     val clockShowSeconds: Boolean = false,
@@ -483,6 +490,7 @@ data class StatusBarConfig(
     val mobileTypeFontMode: Int = MobileTypeFontStyle.DEFAULT.code,
     val mobileTypeFontWeight: Int = 0, // 0=default(650), else 100..900
     val mobileTypeWidthScale: Float = 1.0f, // 0.70..1.20
+    val fiveGa: FiveGaStyle = FiveGaStyle(),
     val mobileTypeSizeSp: Float = 0f,
     val mobileTypeOffsetYDp: Float = 0f,
     val mobileSwapTypeSignal: Boolean = false,
@@ -728,7 +736,7 @@ data class StatusBarConfig(
         if (fusedIconEnabled) count++
         if (centerShadeClock || clockEnabled || fontEnabled) count++
         if (mobileHideSim1 || mobileHideSim2 || mobileOnlyDataSim || mobileHideNoSim ||
-            mobileCustomTypeEnabled || mobileStandaloneType != 0 || mobileSwapTypeSignal ||
+            mobileCustomTypeEnabled || fiveGa.enabled || mobileStandaloneType != 0 || mobileSwapTypeSignal ||
             mobileTypeFontMode != 0 || mobileTypeFontWeight >= 100 || mobileTypeSizeSp >= 1f ||
             mobileHideType || mobileHideTypeOnWifi || mobileHideActivity || mobileHideRoam || mobileHideSmallRoam ||
             mobileDisableGlobalRoam || mobileHideVolte || mobileHideVolteNoService ||
@@ -758,6 +766,7 @@ data class StatusBarConfig(
 
     fun writeTo(editor: SharedPreferences.Editor) {
         editor.putBoolean(PrefKeys.CENTER_SHADE_CLOCK, centerShadeClock)
+        editor.putString(PrefKeys.CENTER_SHADE_DATE_PATTERN, centerShadeDatePattern)
         editor.putBoolean(PrefKeys.CLOCK_ENABLED, clockEnabled)
         editor.putBoolean(PrefKeys.CLOCK_GEEK_MODE, clockGeekMode)
         editor.putBoolean(PrefKeys.CLOCK_SHOW_SECONDS, clockShowSeconds)
@@ -802,6 +811,11 @@ data class StatusBarConfig(
         editor.putInt(PrefKeys.MOBILE_TYPE_FONT_MODE, mobileTypeFontMode)
         editor.putInt(PrefKeys.MOBILE_TYPE_FONT_WEIGHT, mobileTypeFontWeight)
         editor.putFloat(PrefKeys.MOBILE_TYPE_WIDTH_SCALE, mobileTypeWidthScale)
+        editor.putBoolean(PrefKeys.FIVE_GA_ENABLED, fiveGa.enabled)
+        editor.putInt(PrefKeys.FIVE_GA_SIZE, fiveGa.size)
+        editor.putInt(PrefKeys.FIVE_GA_WIDTH, fiveGa.width)
+        editor.putInt(PrefKeys.FIVE_GA_LIFT, fiveGa.lift)
+        editor.putInt(PrefKeys.FIVE_GA_SPACING, fiveGa.spacing)
         editor.putFloat(PrefKeys.MOBILE_TYPE_SIZE, mobileTypeSizeSp)
         editor.putFloat(PrefKeys.MOBILE_TYPE_OFFSET_Y, mobileTypeOffsetYDp)
         editor.putBoolean(PrefKeys.MOBILE_SWAP_TYPE_SIGNAL, mobileSwapTypeSignal)
@@ -933,6 +947,7 @@ data class StatusBarConfig(
     companion object {
         const val DEFAULT_CLOCK_SEGMENTS = "{HH:mm} | size=13 weight=600 br\n{M/d EEE} | size=8.5 weight=500"
         const val DEFAULT_DUAL_ROW_DISTANCE_DP = 19f
+        const val MAX_NET_SPEED_THRESHOLD_KB = 2048
 
         private fun parseCsvSet(raw: String?): Set<String> {
             if (raw.isNullOrBlank()) return emptySet()
@@ -953,9 +968,11 @@ data class StatusBarConfig(
         }
 
         fun fromPreferences(sp: SharedPreferences): StatusBarConfig {
+            val defaultA = FiveGaStyle()
             val leftSlotsRaw = sp.getString(PrefKeys.LEFT_CONTAINER_SLOTS, null)
             return StatusBarConfig(
                 centerShadeClock = sp.getBoolean(PrefKeys.CENTER_SHADE_CLOCK, false),
+                centerShadeDatePattern = sp.getString(PrefKeys.CENTER_SHADE_DATE_PATTERN, "").orEmpty(),
                 clockEnabled = sp.getBoolean(PrefKeys.CLOCK_ENABLED, false),
                 clockGeekMode = sp.getBoolean(PrefKeys.CLOCK_GEEK_MODE, false),
                 clockShowSeconds = sp.getBoolean(PrefKeys.CLOCK_SHOW_SECONDS, false),
@@ -1000,6 +1017,13 @@ data class StatusBarConfig(
                 mobileTypeFontMode = sp.getInt(PrefKeys.MOBILE_TYPE_FONT_MODE, 0).coerceIn(0, 5),
                 mobileTypeFontWeight = sp.getInt(PrefKeys.MOBILE_TYPE_FONT_WEIGHT, 0).coerceIn(0, 900),
                 mobileTypeWidthScale = sp.getFloat(PrefKeys.MOBILE_TYPE_WIDTH_SCALE, 1.0f).coerceIn(0.65f, 1.30f),
+                fiveGa = FiveGaStyle(
+                    enabled = sp.getBoolean(PrefKeys.FIVE_GA_ENABLED, false),
+                    size = sp.getInt(PrefKeys.FIVE_GA_SIZE, defaultA.size).coerceIn(FiveGaStyle.SIZE),
+                    width = sp.getInt(PrefKeys.FIVE_GA_WIDTH, defaultA.width).coerceIn(FiveGaStyle.WIDTH),
+                    lift = sp.getInt(PrefKeys.FIVE_GA_LIFT, defaultA.lift).coerceIn(FiveGaStyle.LIFT),
+                    spacing = sp.getInt(PrefKeys.FIVE_GA_SPACING, defaultA.spacing).coerceIn(FiveGaStyle.SPACING)
+                ),
                 mobileTypeSizeSp = sp.getFloat(PrefKeys.MOBILE_TYPE_SIZE, 0f).coerceIn(0f, 22f),
                 mobileTypeOffsetYDp = sp.getFloat(PrefKeys.MOBILE_TYPE_OFFSET_Y, 0f).coerceIn(-6f, 6f),
                 mobileSwapTypeSignal = sp.getBoolean(PrefKeys.MOBILE_SWAP_TYPE_SIGNAL, false),
@@ -1078,7 +1102,8 @@ data class StatusBarConfig(
                 netSpeedRefreshSec = sp.getInt(PrefKeys.NET_SPEED_REFRESH_SEC, 2).coerceIn(1, 6),
                 netSpeedScale = sp.getFloat(PrefKeys.NET_SPEED_SCALE, 1.0f).coerceIn(0.6f, 1.5f),
                 netSpeedAutoHide = sp.getBoolean(PrefKeys.NET_SPEED_AUTO_HIDE, false),
-                netSpeedHideThresholdKb = sp.getInt(PrefKeys.NET_SPEED_HIDE_THRESHOLD_KB, 10).coerceIn(0, 2048),
+                netSpeedHideThresholdKb = sp.getInt(PrefKeys.NET_SPEED_HIDE_THRESHOLD_KB, 10)
+                    .coerceIn(0, MAX_NET_SPEED_THRESHOLD_KB),
                 netSpeedSwapIcon = sp.getBoolean(PrefKeys.NET_SPEED_SWAP_ICON, false),
                 netSpeedAlignMode = sp.getInt(PrefKeys.NET_SPEED_ALIGN_MODE, 1).coerceIn(0, 2),
 

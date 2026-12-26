@@ -1882,4 +1882,14 @@
     <string name="cc_edit_button_required">Zum Ändern der Kachelbreite bleibt die Bearbeitung sichtbar.</string>
     <string name="cc_tile_width_handle">Breite %1$d. Tippen zum Ändern, halten zum Zurücksetzen.</string>
     <string name="search_kw_ncc_cc_edit_tile_widths">Kontrollzentrum Kacheln Größe Breite Anordnung bearbeiten</string>
+    <string name="fused_sample_performance">Leistungsmodus</string>
+    <string name="fused_performance_color">Ringfarbe im Leistungsmodus ändern</string>
+    <string name="fused_performance_color_value">Ringfarbe im Leistungsmodus</string>
+    <string name="shade_date_format">Datumsformat im Benachrichtigungsbereich</string>
+    <string name="five_ga_style">A in 5GA anpassen</string>
+    <string name="five_ga_summary">Nur das A in 5GA und 5G-A ändern</string>
+    <string name="five_ga_size">Größe des A</string>
+    <string name="five_ga_width">Breite des A</string>
+    <string name="five_ga_lift">A nach oben verschieben</string>
+    <string name="five_ga_spacing">Abstand vor dem A</string>
 </resources>

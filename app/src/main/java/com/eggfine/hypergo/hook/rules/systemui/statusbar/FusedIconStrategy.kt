@@ -10,6 +10,7 @@ import android.os.PowerManager
 import android.view.View
 import android.view.View.MeasureSpec
 import android.view.ViewGroup
+import com.eggfine.hypergo.hook.core.FiveGaStyle
 import com.eggfine.hypergo.hook.core.FusedIconPainter
 import com.eggfine.hypergo.hook.core.FusedIconState
 import com.eggfine.hypergo.hook.core.FusedIconStyle
@@ -75,6 +76,7 @@ class FusedIconStrategy : HookStrategy {
         after("updateChargeAndText") { battery, _ -> FusedIcons.refresh(battery) }
         after("onDarkChangedInternal") { battery, _ -> FusedIcons.refresh(battery) }
         after("onPowerSaveChanged", bool) { battery, _ -> FusedIcons.refresh(battery) }
+        after("onPerformanceModeChanged", bool) { battery, _ -> FusedIcons.refresh(battery) }
 
         ReflectHelper.loadClassOrNull(classLoader, "com.android.systemui.statusbar.pipeline.shared.ui.view.ModernStatusBarView")?.let { cls ->
             ReflectHelper.findMethodExactOrR8(cls, "isIconVisible")?.let { m ->
@@ -156,11 +158,13 @@ internal object FusedIcons {
                 level = ReflectHelper.getFieldValue<Int>(battery, "mLevel") ?: 0,
                 isCharging = ReflectHelper.getFieldValue<Boolean>(battery, "mCharging") == true,
                 isSaving = ReflectHelper.getFieldValue<Boolean>(battery, "mPowerSave") == true,
+                isPerformanceMode = ReflectHelper.getFieldValue<Boolean>(battery, "mPerformanceMode") == true,
                 sim1 = signals.sim1,
                 sim2 = signals.sim2,
                 dataSignal = signals.data,
                 wifi = signals.wifi,
-                networkType = signals.networkType
+                networkType = signals.networkType,
+                fiveGa = icon.fiveGa
             ),
             BatteryHookStrategy.tintOf(battery)
         )
@@ -174,6 +178,8 @@ internal object FusedIcons {
 internal class FusedIconView(context: Context) : View(context) {
     private val painter = FusedIconPainter()
     private var style = FusedIconStyle()
+    var fiveGa = FiveGaStyle()
+        private set
     private var state = FusedIconState()
     private var ink = Color.WHITE
     private var flow = -1f
@@ -189,6 +195,7 @@ internal class FusedIconView(context: Context) : View(context) {
 
     fun apply(module: XposedModule, sb: StatusBarConfig) {
         style = sb.fusedIconStyle
+        fiveGa = sb.fiveGa
         painter.typeface = Typeface.create(Typeface.DEFAULT, 700, false)
         if (sb.fontEnabled && sb.fontWeightBattery >= 100) {
             painter.typeface = StatusBarFontHelper.resolveTypeface(module, sb, sb.fontWeightBattery)

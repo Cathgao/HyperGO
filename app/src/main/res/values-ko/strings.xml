@@ -1882,4 +1882,14 @@
     <string name="cc_edit_button_required">너비 조절 중에는 편집 버튼을 표시합니다</string>
     <string name="cc_tile_width_handle">너비 %1$d칸. 탭하여 변경, 길게 눌러 초기화</string>
     <string name="search_kw_ncc_cc_edit_tile_widths">제어 센터 타일 크기 편집 너비 배치</string>
+    <string name="fused_sample_performance">성능 모드</string>
+    <string name="fused_performance_color">성능 모드에서 테두리 색상 변경</string>
+    <string name="fused_performance_color_value">성능 모드 테두리 색상</string>
+    <string name="shade_date_format">알림창 날짜 형식</string>
+    <string name="five_ga_style">5GA의 A 맞춤 설정</string>
+    <string name="five_ga_summary">5G는 그대로 두고 5GA 및 5G-A의 A만 조절합니다</string>
+    <string name="five_ga_size">A 크기</string>
+    <string name="five_ga_width">A 너비</string>
+    <string name="five_ga_lift">A 위쪽 이동</string>
+    <string name="five_ga_spacing">A 앞 간격</string>
 </resources>
