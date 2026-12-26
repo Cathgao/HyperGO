@@ -1873,6 +1873,7 @@
     <string name="release_1_5_1">Fixes for app info, screenshots and the restart reminder</string>
     <string name="release_1_5_2">Holiday effects, configuration sharing and hardware temperatures</string>
     <string name="release_1_5_3">Fixes for settings imports, undoing light imports and the Children’s Day pinwheel</string>
+    <string name="release_1_5_4">Fix for a System UI crash when hiding VoLTE, lunar dates in the notification shade, custom 5GA lettering and performance mode colors</string>
     <string name="channel_enable_first">Turn on this notification category first</string>
     <string name="channel_save_failed">Couldn’t save the notification setting. Reopen this page and try again.</string>
     <string name="screen_duration_value">Screen on · %1$s</string>

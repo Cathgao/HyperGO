@@ -1873,6 +1873,7 @@
     <string name="release_1_5_1">修复应用信息页、截屏和重开提示</string>
     <string name="release_1_5_2">节日特效、配置分享和硬件温度显示</string>
     <string name="release_1_5_3">修复配置导入、光效撤销和儿童节风车动画</string>
+    <string name="release_1_5_4">修复隐藏 VoLTE 导致的系统界面崩溃，优化大时钟居中，新增农历日期、5GA 样式和狂暴模式配色</string>
     <string name="channel_enable_first">请先开启此通知类别</string>
     <string name="channel_save_failed">未能保存通知设置，请重新打开此页后重试。</string>
     <string name="screen_duration_value">亮屏时长 · %1$s</string>

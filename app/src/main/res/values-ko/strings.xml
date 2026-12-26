@@ -1873,6 +1873,7 @@
     <string name="release_1_5_1">앱 정보, 스크린샷, 다시 시작 안내 수정</string>
     <string name="release_1_5_2">기념일 효과, 설정 공유, 하드웨어 온도 표시</string>
     <string name="release_1_5_3">설정 가져오기, 조명 효과 가져오기 취소 및 어린이날 바람개비 애니메이션 수정</string>
+    <string name="release_1_5_4">VoLTE 숨김 시 시스템 UI가 종료되는 문제 수정, 알림창 음력 날짜 표시 및 5GA 글자와 성능 모드 색상 맞춤 설정 추가</string>
     <string name="channel_enable_first">먼저 이 알림 카테고리를 켜세요</string>
     <string name="channel_save_failed">알림 설정을 저장할 수 없습니다. 페이지를 다시 열어 주세요.</string>
     <string name="screen_duration_value">화면 켜짐 시간 · %1$s</string>

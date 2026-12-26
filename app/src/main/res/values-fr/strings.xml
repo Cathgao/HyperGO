@@ -1873,6 +1873,7 @@
     <string name="release_1_5_1">Corrections : infos de l’app, captures, rappel de redémarrage</string>
     <string name="release_1_5_2">Effets de fêtes, partage des réglages et températures des composants</string>
     <string name="release_1_5_3">Corrections de l’import des réglages, de l’annulation des imports d’effets lumineux et du moulin à vent de la fête des enfants</string>
+    <string name="release_1_5_4">Correction du plantage de l’interface système quand VoLTE est masqué, date lunaire dans les notifications et personnalisation du A de 5GA et de la couleur du mode performance</string>
     <string name="channel_enable_first">Activez d’abord cette catégorie de notifications</string>
     <string name="channel_save_failed">Enregistrement impossible. Rouvrez cette page.</string>
     <string name="screen_duration_value">Écran allumé · %1$s</string>
