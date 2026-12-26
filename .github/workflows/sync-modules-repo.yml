@@ -4,7 +4,7 @@ name: Sync to LSPosed modules repo
 # the LSPosed manager pick it up, and docs/modules-repo.md as the README there. Called by the Release
 # workflow after a successful release, and can be run by hand for an existing tag (for example after
 # setting the token for the first time, or to update only the README).
-# Needs the repository secret MODULES_REPO_TOKEN: a token that can create releases in MODULES_REPO.
+# MODULES_REPO_TOKEN needs Contents read/write in MODULES_REPO for commits, tags and releases.
 on:
   workflow_call:
     inputs:
@@ -34,9 +34,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      # Run the current sync code, including when retrying a release from an older tag.
       - uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.tag }}
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+
+      - name: Test module publication and retries
+        run: python3 -B -m unittest discover -s .github/scripts -p test_publish_module.py
 
       - name: Check token access
         env:
@@ -57,16 +62,21 @@ jobs:
       - name: Read version at the tag
         id: version
         env:
+          GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag }}
         run: |
-          name=$(sed -nE 's/^[[:space:]]*versionName = "(.+)"/\1/p' app/build.gradle.kts)
-          code=$(sed -nE 's/^[[:space:]]*versionCode = ([0-9]+)/\1/p' app/build.gradle.kts)
+          source_sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .sha)
+          gh api -H 'Accept: application/vnd.github.raw+json' \
+            "repos/$GITHUB_REPOSITORY/contents/app/build.gradle.kts?ref=$source_sha" > version.gradle.kts
+          name=$(sed -nE 's/^[[:space:]]*versionName = "(.+)"/\1/p' version.gradle.kts)
+          code=$(sed -nE 's/^[[:space:]]*versionCode = ([0-9]+)/\1/p' version.gradle.kts)
           if [ -z "$name" ] || [ -z "$code" ]; then
             echo "::error::Could not read versionName / versionCode at $TAG"
             exit 1
           fi
           # Same tag format the modules repo bot writes: <versionCode>-<versionName, spaces as _>
           {
+            echo "source_sha=$source_sha"
             echo "name=$name"
             echo "module_tag=${code}-${name// /_}"
             echo "apk=HyperGO-${name// /-}.apk"
@@ -77,39 +87,27 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag }}
           APK: ${{ steps.version.outputs.apk }}
+          SOURCE_SHA: ${{ steps.version.outputs.source_sha }}
         run: |
           mkdir -p dist
           gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p "$APK" -p "$APK.sha256" -D dist
           (cd dist && sha256sum -c "$APK.sha256")
 
-      - name: Publish to the modules repo
+          {
+            gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json body --jq .body
+            echo
+            echo "[完整发布说明]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$TAG) · [对应源码]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/$SOURCE_SHA)"
+          } > notes.md
+
+      - name: Publish and check LSPosed release ordering
+        id: publish
         env:
           GH_TOKEN: ${{ secrets.MODULES_REPO_TOKEN }}
-          TAG: ${{ inputs.tag }}
+          SOURCE_SHA: ${{ steps.version.outputs.source_sha }}
           NAME: ${{ steps.version.outputs.name }}
           MODULE_TAG: ${{ steps.version.outputs.module_tag }}
           APK: ${{ steps.version.outputs.apk }}
-          SELF_TOKEN: ${{ github.token }}
-        run: |
-          if gh release view "$MODULE_TAG" -R "$MODULES_REPO" > /dev/null 2>&1; then
-            echo "::notice::$MODULES_REPO already has $MODULE_TAG, nothing to do"
-            exit 0
-          fi
-          {
-            GH_TOKEN="$SELF_TOKEN" gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json body --jq .body
-            echo
-            echo "源码与完整说明：$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$TAG"
-          } > notes.md
-          # Published as a regular release: it is unverified whether the modules site lists pre-release-only modules.
-          if ! gh release create "$MODULE_TAG" "dist/$APK" -R "$MODULES_REPO" --target main \
-            --title "$NAME" --notes-file notes.md --latest 2> gh_err.txt; then
-            cat gh_err.txt
-            if grep -q "HTTP 403" gh_err.txt; then
-              echo "::error::MODULES_REPO_TOKEN may not create releases in $MODULES_REPO. A fine-grained token needs Contents: Read and write on that repository and must be approved by the Xposed-Modules-Repo organization (pending tokens can only read). A classic token with public_repo works without approval. Re-run this workflow with tag=$TAG after fixing the token."
-            fi
-            exit 1
-          fi
-          echo "::notice::Published $MODULE_TAG to $MODULES_REPO"
+        run: python3 .github/scripts/publish_module.py
 
       # The page of the module there shows pictures from docs/images on main, so its text comes from main as well.
       - name: Update the README of the modules repo
@@ -130,3 +128,20 @@ jobs:
             '{message: $message, sha: $sha, content: ($text | @base64)}' \
             | gh api -X PUT "repos/$MODULES_REPO/contents/README.md" --input - > /dev/null
           echo "::notice::Updated the README of $MODULES_REPO"
+
+      # LSPosed builds its public index independently. A delayed index must not cause a re-upload.
+      - name: Check the public LSPosed index
+        env:
+          EXPECTED: ${{ steps.publish.outputs.latest }}
+        run: |
+          url="https://modules.lsposed.org/module/${MODULES_REPO#*/}"
+          current=unavailable
+          if curl -fsSL --max-time 20 "$url.json" -o index.json; then
+            current=$(jq -er '.latestRelease // empty' index.json || echo unavailable)
+          fi
+          if [ "$current" = "$EXPECTED" ]; then
+            echo "::notice::LSPosed lists $EXPECTED as latest"
+          else
+            echo "::warning::GitHub lists $EXPECTED first. LSPosed index pending ($current). Check $url/ later."
+          fi
+          printf 'GitHub: `%s` · [LSPosed](%s/): `%s`\n' "$EXPECTED" "$url" "$current" >> "$GITHUB_STEP_SUMMARY"
