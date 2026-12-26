@@ -9,6 +9,7 @@ import android.view.ViewGroup
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookLogger
+import com.eggfine.hypergo.hook.core.HookReport
 import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.HookStrings
 import com.eggfine.hypergo.hook.core.ReflectHelper
@@ -35,23 +36,13 @@ class CellularDetailFiveGStrategy : HookStrategy {
     override val id: String = "cellular_detail_fiveg"
     override val targetPackage: String = "com.android.systemui"
 
-    private var telResolved = false
-    private var telInstance: Any? = null
-    private var isFiveGCapableMethod: Method? = null
-    private var isUserFiveGEnabledMethod: Method? = null
-    private var setUserFiveGEnabledMethod: Method? = null
-
-    @Volatile
-    private var labelUse5G: String? = null
+    private val originalMargins = WeakHashMap<View, Int>()
 
     // Weak identity list (ToggleItem.hashCode mutates when isChecked flips, so avoid WeakHashMap keys)
     private val customToggles = ArrayList<WeakReference<Any>>()
     private val trackedDetailViews: MutableSet<View> = Collections.newSetFromMap(WeakHashMap())
 
     override fun isEnabled(config: HookConfigStore): Boolean =
-        config.moduleEnabled && config.system.notifCc.ccShow5gDetailToggle
-
-    private fun isActive(config: HookConfigStore): Boolean =
         config.moduleEnabled && config.system.notifCc.ccShow5gDetailToggle
 
     override fun install(
@@ -82,87 +73,71 @@ class CellularDetailFiveGStrategy : HookStrategy {
         }
         val suffixField = ReflectHelper.findFieldOrNull(detailCls, "suffix") ?: return handles
 
-        val createDetailView = ReflectHelper.findMethodExactOrR8(
-            adapterCls,
-            "createDetailView",
-            Context::class.java,
-            View::class.java,
-            ViewGroup::class.java
-        )
-        val onDetailItemClick = ReflectHelper.findMethodExactOrR8(
-            adapterCls,
-            "onDetailItemClick",
-            itemCls
-        )
+        val onClick = ReflectHelper.findMethodExactOrR8(adapterCls, "onDetailItemClick", itemCls)
+            ?.takeIf { it.returnType == Void.TYPE } ?: return handles
         val setItems = ReflectHelper.findMethodExactOrR8(
-            detailCls,
-            "setItems",
-            ReflectArray.newInstance(itemCls, 0).javaClass
-        )
-        val updateItems = factory.checkedField?.let {
-            ReflectHelper.findMethodExactOrR8(adapterCls, "updateItems")
+            detailCls, "setItems", ReflectArray.newInstance(itemCls, 0).javaClass
+        ) ?: return handles
+        val update = ReflectHelper.findMethodExactOrR8(adapterCls, "updateItems")
+        val radio = runCatching {
+            FiveGAccess.resolve(Class.forName("miui.telephony.TelephonyManager", false, classLoader))
+        }.getOrElse {
+            HookReport.missing("5G controls: ${it.javaClass.simpleName}")
+            HookLogger.warn(module, "${id}_telephony_unavailable", "reason=${it.javaClass.simpleName}", it)
+            return handles
         }
 
-        if (onDetailItemClick != null) {
-            ReflectHelper.hookSafe(module, "${id}_on_item_click", onDetailItemClick) { chain ->
-                val item = chain.getArg(0)
-                if (item == null || !isCustomToggle(item)) {
-                    return@hookSafe chain.proceed()
-                }
-                runCatching {
-                    val checkedField = factory.checkedField
-                    if (updateItems == null) {
-                        setUserFiveGEnabled(module, !isUserFiveGEnabled())
-                    } else {
-                        val checked = checkedField.getBoolean(item)
-                        setUserFiveGEnabled(module, checked)
-                        updateItems.invoke(chain.thisObject)
-                    }
-                }.onFailure { t ->
-                    HookLogger.warn(module, "${id}_click_failed", "reason=${t.javaClass.simpleName}", t)
-                }
-                null
-            }?.let(handles::add)
-        }
+        // SystemUI treats every unclaimed ToggleItem as its smart dual-SIM switch. A stale row
+        // must be consumed even after the user pauses the module or the radio becomes unavailable.
+        val click = ReflectHelper.hookSafe(module, "${id}_on_item_click", onClick) { chain ->
+            val item = chain.getArg(0)
+            if (item == null || !isCustomToggle(item)) return@hookSafe chain.proceed()
+            runCatching {
+                if (isEnabled(config)) radio.change(factory.checkedField?.getBoolean(item))
+            }.onFailure { HookLogger.warn(module, "${id}_click_failed", "reason=${it.javaClass.simpleName}", it) }
+            runCatching { update?.invoke(chain.thisObject) }
+                .onFailure { HookLogger.warn(module, "${id}_refresh_failed", "reason=${it.javaClass.simpleName}", it) }
+            null
+        } ?: return handles
 
-        if (createDetailView != null) {
-            ReflectHelper.hookAfter(module, "${id}_create_detail_view", createDetailView) { chain, res ->
-                if (!isActive(config)) return@hookAfter
+        val insert = ReflectHelper.hookSafe(module, "${id}_set_items", setItems) { chain ->
+            if (!isEnabled(config)) return@hookSafe chain.proceed()
+            val content = chain.thisObject as? ViewGroup ?: return@hookSafe chain.proceed()
+            if (suffixField.get(content) != "Cellular") return@hookSafe chain.proceed()
+            val items = chain.getArg(0) as? Array<*> ?: return@hookSafe chain.proceed()
+            val index = findInsertIndex(items, selectableCls)
+            if (index < 0) return@hookSafe chain.proceed()
+            val enabled = radio.read() ?: return@hookSafe chain.proceed()
+            val label = HookStrings.get(module, content.context, R.string.dashboard_5g).ifBlank { "5G" }
+            val toggle = factory.create(label, enabled)
+            @Suppress("UNCHECKED_CAST")
+            val result = ReflectArray.newInstance(itemCls, items.size + 1) as Array<Any?>
+            System.arraycopy(items, 0, result, 0, index)
+            result[index] = toggle
+            System.arraycopy(items, index, result, index + 1, items.size - index)
+            rememberCustomToggle(toggle)
+            chain.proceed(arrayOf(result))
+        }
+        if (insert == null) {
+            runCatching { click.unhook() }
+            return handles
+        }
+        handles.add(click)
+        handles.add(insert)
+
+        ReflectHelper.findMethodExactOrR8(
+            adapterCls, "createDetailView", Context::class.java, View::class.java, ViewGroup::class.java
+        )?.let { create ->
+            ReflectHelper.hookAfter(module, "${id}_create_detail_view", create) { _, res ->
+                if (!isEnabled(config) || radio.read() == null) return@hookAfter
                 val view = res as? View ?: return@hookAfter
-                synchronized(trackedDetailViews) {
-                    if (trackedDetailViews.add(view)) {
-                        val adj = DetailHeightAdjustment()
-                        view.addOnAttachStateChangeListener(adj)
-                        if (view.isAttachedToWindow) adj.onViewAttachedToWindow(view)
-                    }
+                if (trackedDetailViews.add(view)) {
+                    val adjustment = DetailHeightAdjustment { isEnabled(config) }
+                    view.addOnAttachStateChangeListener(adjustment)
+                    if (view.isAttachedToWindow) adjustment.onViewAttachedToWindow(view)
                 }
             }?.let(handles::add)
         }
-
-        if (setItems != null) {
-            ReflectHelper.hookSafe(module, "${id}_set_items", setItems) { chain ->
-                if (!isActive(config)) return@hookSafe chain.proceed()
-                val content = chain.thisObject as? ViewGroup ?: return@hookSafe chain.proceed()
-                @Suppress("UNCHECKED_CAST")
-                val items = chain.getArg(0) as? Array<Any?> ?: return@hookSafe chain.proceed()
-                if (items.isNotEmpty() && "Cellular" == suffixField.get(content)) {
-                    val insertIdx = findInsertIndex(items, selectableCls)
-                    if (insertIdx >= 0 && isFiveGCapable(module)) {
-                        val label = resolveLabel(module, content.context)
-                        val toggle = factory.create(label, isUserFiveGEnabled())
-                        @Suppress("UNCHECKED_CAST")
-                        val newItems = ReflectArray.newInstance(itemCls, items.size + 1) as Array<Any?>
-                        System.arraycopy(items, 0, newItems, 0, insertIdx)
-                        newItems[insertIdx] = toggle
-                        System.arraycopy(items, insertIdx, newItems, insertIdx + 1, items.size - insertIdx)
-                        rememberCustomToggle(toggle)
-                        return@hookSafe chain.proceed(arrayOf(newItems))
-                    }
-                }
-                chain.proceed()
-            }?.let(handles::add)
-        }
-
         installToggleTopMarginHook(module, classLoader, detailCls, suffixField, handles)
         return handles
     }
@@ -186,15 +161,20 @@ class CellularDetailFiveGStrategy : HookStrategy {
                 ReflectHelper.hookAfter(module, "${id}_bind_margin_$idx", m) { chain, _ ->
                     val holder = chain.getArg(0)
                     if (!toggleHolderCls.isInstance(holder)) return@hookAfter
-                    val content = outerField.get(chain.thisObject) ?: return@hookAfter
-                    if ("Cellular" != suffixField.get(content)) return@hookAfter
-                    val items = itemsField.get(content) as? Array<*> ?: return@hookAfter
-                    val pos = chain.getArg(1) as? Int ?: return@hookAfter
-                    if (pos !in items.indices) return@hookAfter
-                    val item = items[pos] ?: return@hookAfter
-                    if (!isCustomToggle(item)) return@hookAfter
                     val itemView = itemViewField.get(holder) as? View ?: return@hookAfter
                     val mlp = itemView.layoutParams as? ViewGroup.MarginLayoutParams ?: return@hookAfter
+                    val content = outerField.get(chain.thisObject) ?: return@hookAfter
+                    val items = itemsField.get(content) as? Array<*>
+                    val pos = chain.getArg(1) as? Int ?: return@hookAfter
+                    val item = items?.getOrNull(pos)
+                    if (suffixField.get(content) != "Cellular" || item == null || !isCustomToggle(item)) {
+                        originalMargins.remove(itemView)?.let { original ->
+                            mlp.topMargin = original
+                            itemView.layoutParams = mlp
+                        }
+                        return@hookAfter
+                    }
+                    originalMargins.getOrPut(itemView) { mlp.topMargin }
                     val gap = TypedValue.applyDimension(
                         TypedValue.COMPLEX_UNIT_DIP,
                         8f,
@@ -208,7 +188,7 @@ class CellularDetailFiveGStrategy : HookStrategy {
             }
     }
 
-    private fun findInsertIndex(items: Array<Any?>, selectableCls: Class<*>): Int {
+    private fun findInsertIndex(items: Array<*>, selectableCls: Class<*>): Int {
         var insertIndex = -1
         for (i in items.indices.reversed()) {
             val item = items[i]
@@ -241,63 +221,13 @@ class CellularDetailFiveGStrategy : HookStrategy {
         }
     }
 
-    private fun resolveLabel(module: XposedModule, hostCtx: Context?): String {
-        labelUse5G?.let { return it }
-        val resolved = if (hostCtx != null) {
-            HookStrings.get(module, hostCtx, R.string.dashboard_5g).ifBlank { "使用 5G 网络" }
-        } else {
-            "使用 5G 网络"
-        }
-        labelUse5G = resolved
-        return resolved
-    }
-
-    private fun ensureTelephony(module: XposedModule) {
-        if (telResolved) return
-        telResolved = true
-        runCatching {
-            val cls = Class.forName("miui.telephony.TelephonyManager", false, ClassLoader.getSystemClassLoader())
-            val getDefault = cls.getDeclaredMethod("getDefault").apply { isAccessible = true }
-            telInstance = getDefault.invoke(null)
-            isFiveGCapableMethod = cls.getDeclaredMethod("isFiveGCapable").apply { isAccessible = true }
-            isUserFiveGEnabledMethod = cls.getDeclaredMethod("isUserFiveGEnabled").apply { isAccessible = true }
-            setUserFiveGEnabledMethod = cls.getDeclaredMethod("setUserFiveGEnabled", Boolean::class.javaPrimitiveType).apply {
-                isAccessible = true
-            }
-        }.onFailure { t ->
-            HookLogger.warn(module, "${id}_telephony_unavailable", "reason=${t.javaClass.simpleName}", t)
-        }
-    }
-
-    private fun isFiveGCapable(module: XposedModule): Boolean {
-        ensureTelephony(module)
-        val instance = telInstance ?: return false
-        val method = isFiveGCapableMethod ?: return false
-        return runCatching { method.invoke(instance) == true }.getOrDefault(false)
-    }
-
-    private fun isUserFiveGEnabled(): Boolean {
-        val instance = telInstance ?: return false
-        val method = isUserFiveGEnabledMethod ?: return false
-        return runCatching { method.invoke(instance) == true }.getOrDefault(false)
-    }
-
-    private fun setUserFiveGEnabled(module: XposedModule, enabled: Boolean) {
-        ensureTelephony(module)
-        val instance = telInstance ?: return
-        val method = setUserFiveGEnabledMethod ?: return
-        runCatching { method.invoke(instance, enabled) }.onFailure { t ->
-            HookLogger.warn(module, "${id}_set_5g_failed", "reason=${t.javaClass.simpleName}", t)
-        }
-    }
-
-    private class DetailHeightAdjustment : View.OnAttachStateChangeListener {
+    private class DetailHeightAdjustment(private val active: () -> Boolean) : View.OnAttachStateChangeListener {
         private var container: WeakReference<View>? = null
         private var originalHeight = 0
         private var adjustedHeight = 0
 
         override fun onViewAttachedToWindow(view: View) {
-            if (view.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) return
+            if (!active() || view.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) return
             var child: View = view
             while (child.parent is View) {
                 val parent = child.parent as View
@@ -379,7 +309,8 @@ class CellularDetailFiveGStrategy : HookStrategy {
                 allocateInstance = null
                 titleField = null
                 summaryField = null
-                checkedField = null
+                checkedField = ReflectHelper.findFieldOrNull(type, "isChecked")
+                    ?.takeIf { it.type == Boolean::class.javaPrimitiveType }
             }
         }
 

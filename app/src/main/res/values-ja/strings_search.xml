@@ -236,11 +236,11 @@
     <string name="search_kw_eng_scope_hot">スコープ 同期 scope api102 ホットリロード hot reload クイック再起動 スコープでホットリロード</string>
     <string name="search_kw_eng_diag">セーフモード ブレーカー ヒューズ ログ ビューア logcat lspd リフレクション キャッシュ キー インスペクター root ターミナル 診断レポート ホスト クラッシュブレーカー 有効化</string>
     <string name="search_kw_run_debug_log">動作記録 ログ エラー クラッシュ レポート</string>
+    <string name="search_kw_sec_na_ads">ネットワークアシスタント 広告 バナー ポップアップ ローミング セキュリティ network assistant</string>
+    <string name="search_kw_sec_na_offline">ネットワークアシスタント オフライン 制限 通信量 料金照会 自動補正 クイックコントロール offline</string>
+    <string name="search_kw_ncc_cc_5g_toggle">5g モバイルデータ 詳細パネル コントロールセンター タイル スイッチ 切り替え cellular fiveg</string>
     <string name="search_kw_eng_dexkit_cache">dexkit 難読化 キャッシュ ディスク コールドスタート 永続 プロセス間 DexKitディスクキャッシュ 有効化 診断</string>
     <string name="search_kw_eng_dexkit_rebuild">dexkit 再構築 キャッシュ 消去 クリア 世代 epoch 診断</string>
     <string name="search_kw_eng_native_home_probe">ゼロdex zero dex ランチャー ネイティブ プローブ hypergo_native_probe ブレーカー ヒューズ ネイティブプローブログ全体 診断</string>
     <string name="search_kw_eng_native_home_fuse_clear">ランチャー ブレーカー ヒューズ hypergo_native_fuse リセット 解除 パッチ ネイティブブレーカー 診断</string>
-    <string name="search_kw_sec_na_ads">ネットワークアシスタント 広告 バナー ポップアップ ローミング セキュリティ network assistant</string>
-    <string name="search_kw_sec_na_offline">ネットワークアシスタント オフライン 制限 通信量 料金照会 自動補正 クイックコントロール offline</string>
-    <string name="search_kw_ncc_cc_5g_toggle">5g モバイルデータ 詳細パネル コントロールセンター タイル スイッチ 切り替え cellular fiveg</string>
 </resources>

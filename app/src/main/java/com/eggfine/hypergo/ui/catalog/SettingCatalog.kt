@@ -797,15 +797,12 @@ private fun MutableList<SettingEntry>.appEntries() {
         switch(R.string.clean_up_home_page_cards, { cleanSecurityHomeCards }, { copy(cleanSecurityHomeCards = it) })
         switch(R.string.skip_security_splash_screen, { skipSecuritySplash }, { copy(skipSecuritySplash = it) })
         switch(R.string.clean_up_sidebar_game_and_video, { cleanSidebarGameVideoToolbox }, { copy(cleanSidebarGameVideoToolbox = it) })
+        switch(R.string.block_network_assistant_ads, { networkAssistantBlockAds }, { copy(networkAssistantBlockAds = it) })
     }
 
     system(HyperGoSubPage.ADS, RestartScope.MESSAGES, { commModem }, { copy(commModem = it) }, R.string.messages_and_contacts) {
         switch(R.string.block_promo_cards_and_bottom_menu, { mmsBlockAdsAndButtons }, { copy(mmsBlockAdsAndButtons = it) })
         switch(R.string.block_carrier_store_ads_in_contacts, { contactsBlockAds }, { copy(contactsBlockAds = it) })
-    }
-
-    system(HyperGoSubPage.ADS, RestartScope.SECURITY_APP, { security }, { copy(security = it) }, R.string.messages_and_contacts) {
-        switch(R.string.block_network_assistant_ads, { networkAssistantBlockAds }, { copy(networkAssistantBlockAds = it) })
     }
 
     system(HyperGoSubPage.ADS, RestartScope.SYSTEM_TOOLS, { utilitiesIme }, { copy(utilitiesIme = it) }, R.string.mi_remote) {

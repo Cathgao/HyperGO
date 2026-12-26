@@ -908,6 +908,13 @@
     <string name="clean_up_home_page_cards_summary">تشمل ترويجات الميزات وبطاقات الأخبار والنقاط الحمراء على الاختصارات</string>
     <string name="skip_security_splash_screen">إخفاء شاشة بداية تطبيق الأمان</string>
     <string name="skip_security_splash_screen_summary">يفتح على الصفحة الرئيسية مباشرة</string>
+    <string name="block_network_assistant_ads">إخفاء إعلانات مساعد الشبكة</string>
+    <string name="block_network_assistant_ads_summary">يشمل النوافذ المنبثقة والبطاقات الترويجية واللافتات وعروض التجوال</string>
+    <string name="bypass_network_assistant_offline">استعادة استعلامات البيانات عبر الإنترنت</string>
+    <string name="bypass_network_assistant_offline_summary">يتجاوز الوضع غير المتصل في مساعد الشبكة لتعمل بيانات الباقة والفاتورة والتصحيح التلقائي</string>
+    <string name="show_5g_toggle_in_mobile_data_detail">إظهار زر 5G في تفاصيل بيانات الجوال</string>
+    <string name="show_5g_toggle_in_mobile_data_detail_summary">اضغط مطوّلاً على مربع بيانات الجوال في مركز التحكم للتبديل إلى 5G</string>
+    <string name="dashboard_5g">استخدام 5G</string>
     <string name="clean_up_sidebar_game_and_video">إخفاء إعلانات الشريط الجانبي وأدوات الألعاب</string>
     <string name="clean_up_sidebar_game_and_video_summary">تشمل التطبيقات المقترحة وترويجات مركز الألعاب. ويرفع أيضًا حد الحرارة عن صندوق أدوات الفيديو</string>
     <string name="advanced_app_info_and_tap_launch">إظهار تفاصيل أكثر في معلومات التطبيق</string>
@@ -1893,14 +1900,4 @@
     <string name="five_ga_width">عرض حرف A</string>
     <string name="five_ga_lift">رفع حرف A</string>
     <string name="five_ga_spacing">المسافة قبل A</string>
-
-
-    <!-- HyperFlow5G merged features -->
-    <string name="block_network_assistant_ads">إخفاء إعلانات مساعد الشبكة</string>
-    <string name="block_network_assistant_ads_summary">يشمل النوافذ المنبثقة والبطاقات الترويجية واللافتات وعروض التجوال</string>
-    <string name="bypass_network_assistant_offline">استعادة استعلامات البيانات عبر الإنترنت</string>
-    <string name="bypass_network_assistant_offline_summary">يتجاوز الوضع غير المتصل في مساعد الشبكة لتعمل بيانات الباقة والفاتورة والتصحيح التلقائي</string>
-    <string name="show_5g_toggle_in_mobile_data_detail">إظهار زر 5G في تفاصيل بيانات الجوال</string>
-    <string name="show_5g_toggle_in_mobile_data_detail_summary">اضغط مطوّلاً على مربع بيانات الجوال في مركز التحكم للتبديل إلى 5G</string>
-    <string name="dashboard_5g">استخدام 5G</string>
 </resources>

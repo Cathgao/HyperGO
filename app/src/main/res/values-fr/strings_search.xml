@@ -236,11 +236,11 @@
     <string name="search_kw_eng_scope_hot">portées portée scope synchronisation api102 rechargement chaud hot reload redémarrage rapide portees portee redemarrage ordinaires</string>
     <string name="search_kw_eng_diag">mode sans échec disjoncteur fusible journal logs logcat lspd cache réflexion inspecteur clés terminal root rapport diagnostic echec reflexion cles applis hôtes</string>
     <string name="search_kw_run_debug_log">journal erreur plantage rapport export</string>
+    <string name="search_kw_sec_na_ads">assistant réseau pubs publicités bannière popup itinérance sécurité network assistant</string>
+    <string name="search_kw_sec_na_offline">assistant réseau hors ligne données forfait facture correction automatique contrôle rapide offline</string>
+    <string name="search_kw_ncc_cc_5g_toggle">5g données mobiles panneau détails centre de contrôle tuile bouton cellular fiveg</string>
     <string name="search_kw_eng_dexkit_cache">dexkit obfuscation cache disque démarrage froid persistant demarrage Activer interprocessus diagnostic</string>
     <string name="search_kw_eng_dexkit_rebuild">dexkit recréer reconstruire cache vider génération epoch recreer generation diagnostic</string>
     <string name="search_kw_eng_native_home_probe">zéro sans dex lanceur natif native sonde hypergo_native_probe disjoncteur zero complet diagnostic</string>
     <string name="search_kw_eng_native_home_fuse_clear">lanceur disjoncteur fusible hypergo_native_fuse réarmer réinitialiser correctif rearmer reinitialiser natif diagnostic</string>
-    <string name="search_kw_sec_na_ads">assistant réseau pubs publicités bannière popup itinérance sécurité network assistant</string>
-    <string name="search_kw_sec_na_offline">assistant réseau hors ligne données forfait facture correction automatique contrôle rapide offline</string>
-    <string name="search_kw_ncc_cc_5g_toggle">5g données mobiles panneau détails centre de contrôle tuile bouton cellular fiveg</string>
 </resources>

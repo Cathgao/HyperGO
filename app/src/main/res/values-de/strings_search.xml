@@ -236,11 +236,11 @@
     <string name="search_kw_eng_scope_hot">geltungsbereich scope abgleich sync api102 hot reload schnellneustart neustart App-Geltungsbereiche</string>
     <string name="search_kw_eng_diag">abgesicherter modus sicherer schutzschalter sicherung protokoll log anzeige logcat lspd reflection cache schlüssel inspektor root terminal diagnosebericht für Host-Apps aktivieren</string>
     <string name="search_kw_run_debug_log">protokoll log fehler absturz bericht export</string>
+    <string name="search_kw_sec_na_ads">netzwerkassistent datenassistent werbung banner pop-up roaming sicherheit network assistant</string>
+    <string name="search_kw_sec_na_offline">netzwerkassistent offline datenvolumen rechnung automatische korrektur schnellsteuerung security center</string>
+    <string name="search_kw_ncc_cc_5g_toggle">5g mobile daten detailpanel kontrollzentrum kachel schalter cellular fiveg</string>
     <string name="search_kw_eng_dexkit_cache">dexkit obfuskation cache disk cache festplatte kaltstart persistent Prozessübergreifenden DexKit-Disk-Cache aktivieren Diagnose</string>
     <string name="search_kw_eng_dexkit_rebuild">dexkit cache neu aufbauen leeren löschen generation epoch Diagnose</string>
     <string name="search_kw_eng_native_home_probe">zero dex launcher native sonde probe hypergo_native_probe schutzschalter Vollständiges Launcher-Sondenprotokoll Diagnose</string>
     <string name="search_kw_eng_native_home_fuse_clear">launcher schutzschalter hypergo_native_fuse zurücksetzen patch Nativen Launcher-Schutzschalter Diagnose</string>
-    <string name="search_kw_sec_na_ads">netzwerkassistent datenassistent werbung banner pop-up roaming sicherheit network assistant</string>
-    <string name="search_kw_sec_na_offline">netzwerkassistent offline datenvolumen rechnung automatische korrektur schnellsteuerung security center</string>
-    <string name="search_kw_ncc_cc_5g_toggle">5g mobile daten detailpanel kontrollzentrum kachel schalter cellular fiveg</string>
 </resources>

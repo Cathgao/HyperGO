@@ -1761,6 +1761,15 @@ object FeatureSearchIndex {
             setSystemBool = { c, v -> c.copy(security = c.security.copy(cleanSidebarGameVideoToolbox = v)) }
         ),
         SearchableFeature(
+            id = "sec_na_ads",
+            titleRes = R.string.block_network_assistant_ads,
+            keywordsRes = R.string.search_kw_sec_na_ads,
+            targetPage = HyperGoSubPage.ADS,
+            sectionRes = R.string.app_security,
+            getSystemBool = { it.security.networkAssistantBlockAds },
+            setSystemBool = { c, v -> c.copy(security = c.security.copy(networkAssistantBlockAds = v)) }
+        ),
+        SearchableFeature(
             id = "com_mms_ads",
             titleRes = R.string.block_promo_cards_and_bottom_menu,
             keywordsRes = R.string.search_kw_com_mms_ads,
@@ -1777,15 +1786,6 @@ object FeatureSearchIndex {
             sectionRes = R.string.messages_and_contacts,
             getSystemBool = { it.commModem.contactsBlockAds },
             setSystemBool = { c, v -> c.copy(commModem = c.commModem.copy(contactsBlockAds = v)) }
-        ),
-        SearchableFeature(
-            id = "sec_na_ads",
-            titleRes = R.string.block_network_assistant_ads,
-            keywordsRes = R.string.search_kw_sec_na_ads,
-            targetPage = HyperGoSubPage.ADS,
-            sectionRes = R.string.messages_and_contacts,
-            getSystemBool = { it.security.networkAssistantBlockAds },
-            setSystemBool = { c, v -> c.copy(security = c.security.copy(networkAssistantBlockAds = v)) }
         ),
         SearchableFeature(
             id = "utl_remote_ads",

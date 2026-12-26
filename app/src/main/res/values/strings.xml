@@ -908,6 +908,13 @@
     <string name="clean_up_home_page_cards_summary">Includes feature promos, news cards and red dots on the shortcuts</string>
     <string name="skip_security_splash_screen">Hide the Security splash screen</string>
     <string name="skip_security_splash_screen_summary">Opens straight to the home page</string>
+    <string name="block_network_assistant_ads">Hide Network Assistant ads</string>
+    <string name="block_network_assistant_ads_summary">Includes pop-ups, promo cards, banners, and roaming offers</string>
+    <string name="bypass_network_assistant_offline">Restore online data usage queries</string>
+    <string name="bypass_network_assistant_offline_summary">Bypasses Network Assistant offline mode so plan usage, billing, and auto-correction keep working</string>
+    <string name="show_5g_toggle_in_mobile_data_detail">Show 5G toggle in Mobile Data panel</string>
+    <string name="show_5g_toggle_in_mobile_data_detail_summary">Press and hold the Mobile Data tile in Control Center to switch 5G</string>
+    <string name="dashboard_5g">Use 5G</string>
     <string name="clean_up_sidebar_game_and_video">Hide sidebar and game toolbox ads</string>
     <string name="clean_up_sidebar_game_and_video_summary">Includes recommended apps and Game Center promos. Also lifts the video toolbox temperature limit</string>
     <string name="advanced_app_info_and_tap_launch">Show more details in app info</string>
@@ -1893,14 +1900,4 @@
     <string name="five_ga_width">A width</string>
     <string name="five_ga_lift">A position from baseline to top</string>
     <string name="five_ga_spacing">Space before A</string>
-
-
-    <!-- HyperFlow5G merged features -->
-    <string name="block_network_assistant_ads">Hide Network Assistant ads</string>
-    <string name="block_network_assistant_ads_summary">Includes pop-ups, promo cards, banners, and roaming offers</string>
-    <string name="bypass_network_assistant_offline">Restore online data usage queries</string>
-    <string name="bypass_network_assistant_offline_summary">Bypasses Network Assistant offline mode so plan usage, billing, and auto-correction keep working</string>
-    <string name="show_5g_toggle_in_mobile_data_detail">Show 5G toggle in Mobile Data panel</string>
-    <string name="show_5g_toggle_in_mobile_data_detail_summary">Press and hold the Mobile Data tile in Control Center to switch 5G</string>
-    <string name="dashboard_5g">Use 5G</string>
 </resources>

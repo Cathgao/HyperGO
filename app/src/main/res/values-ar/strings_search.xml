@@ -236,11 +236,11 @@
     <string name="search_kw_eng_scope_hot">النطاق النطاقات مزامنة scope api102 إعادة تحميل فورية hot reload إعادة تشغيل سريعة اعادة باعادة</string>
     <string name="search_kw_eng_diag">الوضع الآمن قاطع الحماية السجل log logcat lspd ذاكرة الانعكاس المؤقتة فاحص المفاتيح طرفية root terminal تقرير التشخيص الامن تفعيل التطبيقات المضيفة والتشخيص</string>
     <string name="search_kw_run_debug_log">سجل خطأ تعطل تقرير تصدير</string>
+    <string name="search_kw_sec_na_ads">مساعد الشبكة مساعد البيانات إعلانات نوافذ منبثقة لافتة تجوال الأمان network assistant</string>
+    <string name="search_kw_sec_na_offline">مساعد الشبكة مساعد البيانات وضع غير متصل استهلاك البيانات الفاتورة تصحيح تلقائي التحكم السريع offline</string>
+    <string name="search_kw_ncc_cc_5g_toggle">5g بيانات الجوال تفاصيل مركز التحكم مربع تبديل زر cellular fiveg</string>
     <string name="search_kw_eng_dexkit_cache">dexkit تشويش ذاكرة مؤقتة كاش القرص تشغيل بارد دائمة تفعيل بين العمليات والتشخيص</string>
     <string name="search_kw_eng_dexkit_rebuild">dexkit إعادة بناء محو مسح ذاكرة مؤقتة كاش جيل epoch اعادة واعادة والتشخيص</string>
     <string name="search_kw_eng_native_home_probe">zero dex المشغل launcher native فحص سجل hypergo_native_probe قاطع الحماية الاصلي للمشغل الكامل والتشخيص</string>
     <string name="search_kw_eng_native_home_fuse_clear">المشغل launcher قاطع الحماية hypergo_native_fuse إعادة ضبط تصحيح اعادة الاصلي للمشغل محو والتشخيص</string>
-    <string name="search_kw_sec_na_ads">مساعد الشبكة مساعد البيانات إعلانات نوافذ منبثقة لافتة تجوال الأمان network assistant</string>
-    <string name="search_kw_sec_na_offline">مساعد الشبكة مساعد البيانات وضع غير متصل استهلاك البيانات الفاتورة تصحيح تلقائي التحكم السريع offline</string>
-    <string name="search_kw_ncc_cc_5g_toggle">5g بيانات الجوال تفاصيل مركز التحكم مربع تبديل زر cellular fiveg</string>
 </resources>

@@ -236,11 +236,11 @@
     <string name="search_kw_eng_scope_hot">scope sync api102 hot reload quick restart</string>
     <string name="search_kw_eng_diag">safe mode fuse log viewer logcat lspd reflection cache key inspector root terminal diagnostic report Enable host crash diagnostics</string>
     <string name="search_kw_run_debug_log">run record log report error crash export zip</string>
+    <string name="search_kw_sec_na_ads">network assistant traffic assistant ads banner promo popup roaming security center</string>
+    <string name="search_kw_sec_na_offline">network assistant traffic assistant offline config data usage billing auto-correction quick control</string>
+    <string name="search_kw_ncc_cc_5g_toggle">5g mobile data cellular detail panel control center tile switch toggle</string>
     <string name="search_kw_eng_dexkit_cache">dexkit obfuscation cache disk cache cold start persistent cache Enable cross-process diagnostics</string>
     <string name="search_kw_eng_dexkit_rebuild">dexkit rebuild cache clear cache generation epoch diagnostics</string>
     <string name="search_kw_eng_native_home_probe">zero dex launcher native probe hypergo_native_probe fuse full diagnostics</string>
     <string name="search_kw_eng_native_home_fuse_clear">launcher fuse hypergo_native_fuse reset launcher patch Clear diagnostics</string>
-    <string name="search_kw_sec_na_ads">network assistant traffic assistant ads banner promo popup roaming security center</string>
-    <string name="search_kw_sec_na_offline">network assistant traffic assistant offline config data usage billing auto-correction quick control</string>
-    <string name="search_kw_ncc_cc_5g_toggle">5g mobile data cellular detail panel control center tile switch toggle</string>
 </resources>

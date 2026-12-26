@@ -1003,6 +1003,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                             cleanSecurityHomeCards = true,
                             skipSecuritySplash = true,
                             cleanSidebarGameVideoToolbox = true,
+                            networkAssistantBlockAds = true,
                             blockMiuiAnalytics = true
                         ),
                         updater = current.system.updater.copy(
