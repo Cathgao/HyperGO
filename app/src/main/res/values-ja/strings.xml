@@ -1893,4 +1893,11 @@
     <string name="five_ga_width">A の幅</string>
     <string name="five_ga_lift">A の上方向の位置</string>
     <string name="five_ga_spacing">A の前の間隔</string>
+
+
+    <!-- HyperFlow5G merged features -->
+    <string name="block_network_assistant_ads">ネットワークアシスタントの広告を非表示</string>
+    <string name="block_network_assistant_ads_summary">ポップアップ、プロモーションカード、バナー、ローミング案内を含みます</string>
+    <string name="bypass_network_assistant_offline">オンラインのデータ通信量照会を復元</string>
+    <string name="bypass_network_assistant_offline_summary">ネットワークアシスタントのオフライン制限を回避し、プラン残量・料金照会・自動補正を利用できるようにします</string>
 </resources>

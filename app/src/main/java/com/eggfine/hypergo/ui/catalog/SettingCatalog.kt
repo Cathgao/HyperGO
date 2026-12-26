@@ -803,6 +803,10 @@ private fun MutableList<SettingEntry>.appEntries() {
         switch(R.string.block_carrier_store_ads_in_contacts, { contactsBlockAds }, { copy(contactsBlockAds = it) })
     }
 
+    system(HyperGoSubPage.ADS, RestartScope.SECURITY_APP, { security }, { copy(security = it) }, R.string.messages_and_contacts) {
+        switch(R.string.block_network_assistant_ads, { networkAssistantBlockAds }, { copy(networkAssistantBlockAds = it) })
+    }
+
     system(HyperGoSubPage.ADS, RestartScope.SYSTEM_TOOLS, { utilitiesIme }, { copy(utilitiesIme = it) }, R.string.mi_remote) {
         switch(R.string.block_splash_and_feed_ads, { remoteControllerBlockAds }, { copy(remoteControllerBlockAds = it) })
     }
@@ -896,6 +900,7 @@ private fun MutableList<SettingEntry>.privacyEntries() {
         switch(R.string.lock_security_score_at_100, { lockSecurityScore100 }, { copy(lockSecurityScore100 = it) })
         switch(R.string.advanced_app_info_and_tap_launch, { enhanceAppInfoGeekDetails }, { copy(enhanceAppInfoGeekDetails = it) })
         switch(R.string.network_and_power_control_system_apps, { unlockSystemAppNetworkAndBattery }, { copy(unlockSystemAppNetworkAndBattery = it) })
+        switch(R.string.bypass_network_assistant_offline, { networkAssistantBypassOffline }, { copy(networkAssistantBypassOffline = it) })
     }
 
     system(HyperGoSubPage.LOCK_PRIVACY, RestartScope.PHONE, { framework }, { copy(framework = it) }) {

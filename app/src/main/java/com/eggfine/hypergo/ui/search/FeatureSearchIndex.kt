@@ -1771,6 +1771,15 @@ object FeatureSearchIndex {
             setSystemBool = { c, v -> c.copy(commModem = c.commModem.copy(contactsBlockAds = v)) }
         ),
         SearchableFeature(
+            id = "sec_na_ads",
+            titleRes = R.string.block_network_assistant_ads,
+            keywordsRes = R.string.search_kw_sec_na_ads,
+            targetPage = HyperGoSubPage.ADS,
+            sectionRes = R.string.messages_and_contacts,
+            getSystemBool = { it.security.networkAssistantBlockAds },
+            setSystemBool = { c, v -> c.copy(security = c.security.copy(networkAssistantBlockAds = v)) }
+        ),
+        SearchableFeature(
             id = "utl_remote_ads",
             titleRes = R.string.block_splash_and_feed_ads,
             keywordsRes = R.string.search_kw_utl_remote_ads,
@@ -2207,6 +2216,14 @@ object FeatureSearchIndex {
             targetPage = HyperGoSubPage.PERMISSIONS,
             getSystemBool = { it.security.unlockSystemAppNetworkAndBattery },
             setSystemBool = { c, v -> c.copy(security = c.security.copy(unlockSystemAppNetworkAndBattery = v)) }
+        ),
+        SearchableFeature(
+            id = "sec_na_offline",
+            titleRes = R.string.bypass_network_assistant_offline,
+            keywordsRes = R.string.search_kw_sec_na_offline,
+            targetPage = HyperGoSubPage.PERMISSIONS,
+            getSystemBool = { it.security.networkAssistantBypassOffline },
+            setSystemBool = { c, v -> c.copy(security = c.security.copy(networkAssistantBypassOffline = v)) }
         ),
 
         // LOCK_PRIVACY

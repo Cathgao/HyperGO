@@ -1893,4 +1893,11 @@
     <string name="five_ga_width">A 的宽度</string>
     <string name="five_ga_lift">A 的上移幅度</string>
     <string name="five_ga_spacing">A 的前间距</string>
+
+
+    <!-- HyperFlow5G merged features -->
+    <string name="block_network_assistant_ads">隐藏网络助手里的广告</string>
+    <string name="block_network_assistant_ads_summary">包括弹窗、推荐卡片、流量横幅和境外流量推广</string>
+    <string name="bypass_network_assistant_offline">解除流量查询离线限制</string>
+    <string name="bypass_network_assistant_offline_summary">绕过网络助手的离线配置，恢复套餐流量、话费查询与自动校正</string>
 </resources>

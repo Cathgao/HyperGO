@@ -63,6 +63,7 @@ import com.eggfine.hypergo.hook.rules.security.MiuiAnalyticsHookStrategy
 import com.eggfine.hypergo.hook.rules.security.SecurityAddToolboxStrategy
 import com.eggfine.hypergo.hook.rules.security.SecurityCenterCleanAndPowerStrategy
 import com.eggfine.hypergo.hook.rules.security.SecurityCenterHookStrategy
+import com.eggfine.hypergo.hook.rules.security.SecurityCenterNetworkAssistantStrategy
 import com.eggfine.hypergo.hook.rules.settings.ChannelNotificationStrategy
 import com.eggfine.hypergo.hook.rules.settings.MyDevicePageStrategy
 import com.eggfine.hypergo.hook.rules.settings.SettingsHookStrategy
@@ -186,6 +187,7 @@ class HyperGoModuleEntry : XposedModule() {
             // Cloud Control, Anti-Fraud, Security Center, SecurityAdd & Telemetry
             SecurityCenterHookStrategy(),
             SecurityCenterCleanAndPowerStrategy(),
+            SecurityCenterNetworkAssistantStrategy(),
             SecurityAddToolboxStrategy(),
             GuardProviderHookStrategy(),
             JoyoseCloudControlStrategy(),

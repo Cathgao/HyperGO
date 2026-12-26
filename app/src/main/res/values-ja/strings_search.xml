@@ -240,4 +240,6 @@
     <string name="search_kw_eng_dexkit_rebuild">dexkit 再構築 キャッシュ 消去 クリア 世代 epoch 診断</string>
     <string name="search_kw_eng_native_home_probe">ゼロdex zero dex ランチャー ネイティブ プローブ hypergo_native_probe ブレーカー ヒューズ ネイティブプローブログ全体 診断</string>
     <string name="search_kw_eng_native_home_fuse_clear">ランチャー ブレーカー ヒューズ hypergo_native_fuse リセット 解除 パッチ ネイティブブレーカー 診断</string>
+    <string name="search_kw_sec_na_ads">ネットワークアシスタント 広告 バナー ポップアップ ローミング セキュリティ network assistant</string>
+    <string name="search_kw_sec_na_offline">ネットワークアシスタント オフライン 制限 通信量 料金照会 自動補正 クイックコントロール offline</string>
 </resources>

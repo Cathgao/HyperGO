@@ -240,4 +240,6 @@
     <string name="search_kw_eng_dexkit_rebuild">dexkit recréer reconstruire cache vider génération epoch recreer generation diagnostic</string>
     <string name="search_kw_eng_native_home_probe">zéro sans dex lanceur natif native sonde hypergo_native_probe disjoncteur zero complet diagnostic</string>
     <string name="search_kw_eng_native_home_fuse_clear">lanceur disjoncteur fusible hypergo_native_fuse réarmer réinitialiser correctif rearmer reinitialiser natif diagnostic</string>
+    <string name="search_kw_sec_na_ads">assistant réseau pubs publicités bannière popup itinérance sécurité network assistant</string>
+    <string name="search_kw_sec_na_offline">assistant réseau hors ligne données forfait facture correction automatique contrôle rapide offline</string>
 </resources>

@@ -176,6 +176,8 @@ object SystemPrefKeys {
     const val SEC_APPLOCK_SHUFFLE_PIN = "sec_applock_shuffle_pin"
     const val SEC_BYPASS_USB_INSTALL_A11Y = "sec_bypass_usb_install_a11y"
     const val SEC_HIDE_SCREEN_SHARE_ISLAND = "sec_hide_screen_share_island"
+    const val SEC_NA_BYPASS_OFFLINE = "sec_na_bypass_offline"
+    const val SEC_NA_BLOCK_ADS = "sec_na_block_ads"
 
     // === System Framework: CorePatch, Install, Display, Perf ===
     const val FW_COREPATCH_DIGEST = "fw_corepatch_digest"
@@ -635,7 +637,9 @@ data class SecurityAndAntiFraudConfig(
     val cleanSidebarGameVideoToolbox: Boolean = false,
     val appLockShufflePin: Boolean = false,
     val bypassUsbInstallAndA11yGuard: Boolean = false,
-    val hideScreenShareIsland: Boolean = false
+    val hideScreenShareIsland: Boolean = false,
+    val networkAssistantBypassOffline: Boolean = false,
+    val networkAssistantBlockAds: Boolean = false
 ) {
     fun isAntiFraudActive(): Boolean = blockXsofFraudDb || blockXsofSensorMonitor ||
         denyXsofExternalQuery || blockPayAndAntiFraudMonitor || blockGuardApkUpload ||
@@ -648,7 +652,8 @@ data class SecurityAndAntiFraudConfig(
         showBatteryScreenUsage || showBatteryHiddenAndSystem ||
         removeChainLaunchDialog || unlockBubbleWhitelist || unlockSystemAppNetworkAndBattery ||
         enhanceAppInfoGeekDetails || hideLowBattery20Dialog || cleanSidebarGameVideoToolbox ||
-        appLockShufflePin || bypassUsbInstallAndA11yGuard
+        appLockShufflePin || bypassUsbInstallAndA11yGuard ||
+        networkAssistantBypassOffline || networkAssistantBlockAds
 }
 
 data class FrameworkCoreConfig(
@@ -980,6 +985,8 @@ data class SystemModulesConfig(
         editor.putBoolean(SystemPrefKeys.SEC_APPLOCK_SHUFFLE_PIN, security.appLockShufflePin)
         editor.putBoolean(SystemPrefKeys.SEC_BYPASS_USB_INSTALL_A11Y, security.bypassUsbInstallAndA11yGuard)
         editor.putBoolean(SystemPrefKeys.SEC_HIDE_SCREEN_SHARE_ISLAND, security.hideScreenShareIsland)
+        editor.putBoolean(SystemPrefKeys.SEC_NA_BYPASS_OFFLINE, security.networkAssistantBypassOffline)
+        editor.putBoolean(SystemPrefKeys.SEC_NA_BLOCK_ADS, security.networkAssistantBlockAds)
 
         // Framework
         editor.putBoolean(SystemPrefKeys.FW_COREPATCH_DIGEST, framework.corePatchDisableDigestVerify)
@@ -1246,7 +1253,9 @@ data class SystemModulesConfig(
                     cleanSidebarGameVideoToolbox = sp.getBoolean(SystemPrefKeys.SEC_CLEAN_SIDEBAR_GAME_VIDEO, false),
                     appLockShufflePin = sp.getBoolean(SystemPrefKeys.SEC_APPLOCK_SHUFFLE_PIN, false),
                     bypassUsbInstallAndA11yGuard = sp.getBoolean(SystemPrefKeys.SEC_BYPASS_USB_INSTALL_A11Y, false),
-                    hideScreenShareIsland = sp.getBoolean(SystemPrefKeys.SEC_HIDE_SCREEN_SHARE_ISLAND, false)
+                    hideScreenShareIsland = sp.getBoolean(SystemPrefKeys.SEC_HIDE_SCREEN_SHARE_ISLAND, false),
+                    networkAssistantBypassOffline = sp.getBoolean(SystemPrefKeys.SEC_NA_BYPASS_OFFLINE, false),
+                    networkAssistantBlockAds = sp.getBoolean(SystemPrefKeys.SEC_NA_BLOCK_ADS, false)
                 ),
                 framework = FrameworkCoreConfig(
                     corePatchDisableDigestVerify = sp.getBoolean(SystemPrefKeys.FW_COREPATCH_DIGEST, false),

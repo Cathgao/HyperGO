@@ -240,4 +240,6 @@
     <string name="search_kw_eng_dexkit_rebuild">dexkit 重建缓存 清理缓存 缓存代次 epoch 日志诊断</string>
     <string name="search_kw_eng_native_home_probe">零dex桌面 native探针 hypergo_native_probe 熔断哨兵 完整探针日志 日志诊断</string>
     <string name="search_kw_eng_native_home_fuse_clear">桌面熔断 hypergo_native_fuse 重置桌面补丁 清理桌面 熔断哨兵 日志诊断</string>
+    <string name="search_kw_sec_na_ads">网络助手 流量助手 广告 去广告 弹窗 推荐卡片 横幅 境外流量 安全中心 networkassistant</string>
+    <string name="search_kw_sec_na_offline">网络助手 流量助手 离线配置 离线 流量查询 话费 自动校正 快速控制 安全中心 解除限制 networkassistant offline</string>
 </resources>

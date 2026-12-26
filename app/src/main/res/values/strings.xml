@@ -1893,4 +1893,11 @@
     <string name="five_ga_width">A width</string>
     <string name="five_ga_lift">A position from baseline to top</string>
     <string name="five_ga_spacing">Space before A</string>
+
+
+    <!-- HyperFlow5G merged features -->
+    <string name="block_network_assistant_ads">Hide Network Assistant ads</string>
+    <string name="block_network_assistant_ads_summary">Includes pop-ups, promo cards, banners, and roaming offers</string>
+    <string name="bypass_network_assistant_offline">Restore online data usage queries</string>
+    <string name="bypass_network_assistant_offline_summary">Bypasses Network Assistant offline mode so plan usage, billing, and auto-correction keep working</string>
 </resources>

@@ -1893,4 +1893,11 @@
     <string name="five_ga_width">Largeur du A</string>
     <string name="five_ga_lift">Décalage du A vers le haut</string>
     <string name="five_ga_spacing">Espacement avant le A</string>
+
+
+    <!-- HyperFlow5G merged features -->
+    <string name="block_network_assistant_ads">Masquer les pubs de l’assistant réseau</string>
+    <string name="block_network_assistant_ads_summary">Inclut les pop-ups, cartes promotionnelles, bannières et offres d’itinérance</string>
+    <string name="bypass_network_assistant_offline">Rétablir le suivi des données en ligne</string>
+    <string name="bypass_network_assistant_offline_summary">Contourne le mode hors ligne de l’assistant réseau pour garder le suivi du forfait, de la facture et la correction automatique</string>
 </resources>

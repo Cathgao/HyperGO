@@ -1893,4 +1893,11 @@
     <string name="five_ga_width">A 너비</string>
     <string name="five_ga_lift">A 위쪽 이동</string>
     <string name="five_ga_spacing">A 앞 간격</string>
+
+
+    <!-- HyperFlow5G merged features -->
+    <string name="block_network_assistant_ads">네트워크 도우미 광고 숨기기</string>
+    <string name="block_network_assistant_ads_summary">팝업, 프로모션 카드, 배너, 로밍 홍보를 포함합니다</string>
+    <string name="bypass_network_assistant_offline">온라인 데이터 사용량 조회 복원</string>
+    <string name="bypass_network_assistant_offline_summary">네트워크 도우미의 오프라인 제한을 우회하여 요금제 잔여량, 요금 조회, 자동 보정을 다시 사용합니다</string>
 </resources>

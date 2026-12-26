@@ -240,4 +240,6 @@
     <string name="search_kw_eng_dexkit_rebuild">dexkit إعادة بناء محو مسح ذاكرة مؤقتة كاش جيل epoch اعادة واعادة والتشخيص</string>
     <string name="search_kw_eng_native_home_probe">zero dex المشغل launcher native فحص سجل hypergo_native_probe قاطع الحماية الاصلي للمشغل الكامل والتشخيص</string>
     <string name="search_kw_eng_native_home_fuse_clear">المشغل launcher قاطع الحماية hypergo_native_fuse إعادة ضبط تصحيح اعادة الاصلي للمشغل محو والتشخيص</string>
+    <string name="search_kw_sec_na_ads">مساعد الشبكة مساعد البيانات إعلانات نوافذ منبثقة لافتة تجوال الأمان network assistant</string>
+    <string name="search_kw_sec_na_offline">مساعد الشبكة مساعد البيانات وضع غير متصل استهلاك البيانات الفاتورة تصحيح تلقائي التحكم السريع offline</string>
 </resources>

@@ -244,6 +244,13 @@ fun PermissionsAndSecurityAppPage(
                     checked = config.security.unlockSystemAppNetworkAndBattery,
                     onCheckedChange = { v -> onUpdate.security { it.copy(unlockSystemAppNetworkAndBattery = v) } }
                 )
+                HyperGoDivider()
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.bypass_network_assistant_offline),
+                    summary = stringResource(R.string.bypass_network_assistant_offline_summary),
+                    checked = config.security.networkAssistantBypassOffline,
+                    onCheckedChange = { v -> onUpdate.security { it.copy(networkAssistantBypassOffline = v) } }
+                )
             }
         }
     }

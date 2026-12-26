@@ -240,4 +240,6 @@
     <string name="search_kw_eng_dexkit_rebuild">dexkit cache neu aufbauen leeren löschen generation epoch Diagnose</string>
     <string name="search_kw_eng_native_home_probe">zero dex launcher native sonde probe hypergo_native_probe schutzschalter Vollständiges Launcher-Sondenprotokoll Diagnose</string>
     <string name="search_kw_eng_native_home_fuse_clear">launcher schutzschalter hypergo_native_fuse zurücksetzen patch Nativen Launcher-Schutzschalter Diagnose</string>
+    <string name="search_kw_sec_na_ads">netzwerkassistent datenassistent werbung banner pop-up roaming sicherheit network assistant</string>
+    <string name="search_kw_sec_na_offline">netzwerkassistent offline datenvolumen rechnung automatische korrektur schnellsteuerung security center</string>
 </resources>
