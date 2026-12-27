@@ -21,6 +21,7 @@ object OriginalFiles {
 
     /** A flower film is about 55 MB. Anything far beyond that is not one. */
     private const val LIMIT = 160L * 1024 * 1024
+    private const val ALL_STROKES = 1024L * 1024
 
     fun flower(context: Context, variant: Int): File = File(AliveSettings.folder(context), "flower_$variant.mp4")
     internal fun clip(context: Context, style: Int): File = File(AliveSettings.folder(context), "clip_$style.mp4")
@@ -31,7 +32,9 @@ object OriginalFiles {
     fun hasFlowers(context: Context): Boolean = (1..FLOWERS).all { hasFlower(context, it) }
     fun hasClips(context: Context): Boolean =
         (1..CLIPS).all { clip(context, it).length() > 0L && clipStart(context, it).length() > 0L }
-    fun hasStrokes(context: Context): Boolean = strokes(context).length() > 0L
+
+    /** The wallpaper package brings the strokes of five characters along, the word package those of thousands. */
+    fun hasStrokes(context: Context): Boolean = strokes(context).length() > ALL_STROKES
 
     /** Looks through a package or archive, also in packages inside an archive. Returns whether anything was found. */
     fun import(context: Context, source: Uri): Boolean {
@@ -54,7 +57,9 @@ object OriginalFiles {
             strokes?.let {
                 it.close()
                 strokes = null
-                check(part.renameTo(strokes(context))) { "rename" }
+                // Five characters never replace the full set.
+                val known = strokes(context)
+                if (part.length() >= known.length()) check(part.renameTo(known)) { "rename" }
             }
             if (found) AliveSettings.of(context).change { }
             return found

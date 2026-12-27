@@ -1,6 +1,7 @@
 package com.eggfine.hypergo.data
 
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -20,11 +21,16 @@ object InstalledApps {
         context.checkSelfPermission(LIST_PERMISSION) != PackageManager.PERMISSION_GRANTED &&
             runCatching { context.packageManager.getPermissionInfo(LIST_PERMISSION, 0) }.isSuccess
 
-    suspend fun load(context: Context): List<InstalledApp> = withContext(Dispatchers.IO) {
+    /** With [launchable] only the apps that can be opened from the home screen. */
+    suspend fun load(context: Context, launchable: Boolean = false): List<InstalledApp> = withContext(Dispatchers.IO) {
         val packageManager = context.packageManager
+        val launchers = if (!launchable) null else runCatching {
+            packageManager.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
+                .mapTo(hashSetOf()) { it.activityInfo.packageName }
+        }.getOrNull()
         val collator = Collator.getInstance(context.resources.configuration.locales[0])
         runCatching { packageManager.getInstalledApplications(0) }.getOrDefault(emptyList())
-            .filter { it.packageName != context.packageName }
+            .filter { it.packageName != context.packageName && (launchers == null || it.packageName in launchers) }
             .map { InstalledApp(it.packageName, it.loadLabel(packageManager).toString()) }
             .sortedWith(compareBy(collator) { it.label })
     }

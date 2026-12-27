@@ -5,13 +5,14 @@ import android.media.MediaPlayer
 import android.opengl.Matrix
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import android.view.Surface
 import com.eggfine.hypergo.alive.gl.GlTexture
 import java.io.File
 
 /** A silent film whose frames arrive in [picture]. Needs a thread with a looper. */
-internal class Film(file: File, private val fresh: () -> Unit) {
+internal class Film(private val file: File, private val fresh: () -> Unit) {
     val picture = GlTexture.film()
     val matrix = FloatArray(16).also { Matrix.setIdentityM(it, 0) }
     var aspect = 1200f / 2670f
@@ -26,7 +27,11 @@ internal class Film(file: File, private val fresh: () -> Unit) {
     private var player: MediaPlayer? = null
     var ready = false
         private set
+    private var closed = false
     private var waiting = false
+    private var arrived = 0L
+    /** The decoder cannot keep up, so the picture is behind the clock of the film. */
+    val late: Boolean get() = SystemClock.uptimeMillis() - arrived > 150L
     /** What to do once the film is ready. */
     private var pending: (() -> Unit)? = null
 
@@ -34,7 +39,11 @@ internal class Film(file: File, private val fresh: () -> Unit) {
     val position: Long get() = if (ready) runCatching { player?.currentPosition?.toLong() }.getOrNull() ?: 0L else 0L
 
     init {
-        feed.setOnFrameAvailableListener({ waiting = true; fresh() }, Handler(Looper.myLooper()!!))
+        feed.setOnFrameAvailableListener({ waiting = true; arrived = SystemClock.uptimeMillis(); fresh() }, Handler(Looper.myLooper()!!))
+        open()
+    }
+
+    private fun open() {
         player = runCatching {
             MediaPlayer().apply {
                 setDataSource(file.path)
@@ -42,17 +51,27 @@ internal class Film(file: File, private val fresh: () -> Unit) {
                 setVolume(0f, 0f)
                 setOnVideoSizeChangedListener { _, w, h -> if (w > 0 && h > 0) aspect = w.toFloat() / h }
                 setOnPreparedListener { ready = true; pending?.invoke(); pending = null }
-                setOnCompletionListener { finished = true; fresh() }
-                setOnErrorListener { _, what, extra -> Log.w(TAG, "film error $what $extra"); ready = false; true }
+                setOnCompletionListener {
+                    finished = true
+                    if (late) runCatching { it.seekTo(it.duration - 1L, MediaPlayer.SEEK_CLOSEST) }
+                    fresh()
+                }
+                setOnErrorListener { failed, what, extra ->
+                    Log.w(TAG, "film error $what $extra")
+                    // The next scene opens the film again, for example after the media service came back.
+                    if (player === failed) { ready = false; player = null; failed.release() }
+                    true
+                }
                 prepareAsync()
             }
         }.onFailure { Log.w(TAG, "film", it) }.getOrNull()
     }
 
     fun run(action: (MediaPlayer) -> Unit) {
-        val player = player ?: return
+        if (closed) return
+        if (player == null) open()
         finished = false
-        val safe = { runCatching { action(player) }.onFailure { Log.w(TAG, "film", it) }; Unit }
+        val safe = { runCatching { player?.let(action) }.onFailure { Log.w(TAG, "film", it) }; Unit }
         if (ready) safe() else pending = safe
     }
 
@@ -74,6 +93,7 @@ internal class Film(file: File, private val fresh: () -> Unit) {
     }
 
     fun release() {
+        closed = true
         pending = null
         ready = false
         player?.release()
