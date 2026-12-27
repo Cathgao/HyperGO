@@ -105,4 +105,16 @@ class MBackGestureTest {
         assertFalse(MBackAction.NOTIFICATIONS.allowed(0, 4))
         assertFalse(MBackAction.CONTROL_CENTER.allowed(0x00010000, 0))
     }
+
+    @Test fun thePillIsPlainWhiteOrBlack() {
+        assertEquals(0xffffffff.toInt(), mBackInk(0xccffffff.toInt()))
+        assertEquals(0xffffffff.toInt(), mBackInk(0xfff2f2f2.toInt()))
+        assertEquals(0xff000000.toInt(), mBackInk(0x99000000.toInt()))
+        assertEquals(0xff000000.toInt(), mBackInk(0xff333333.toInt()))
+        // On the way from one to the other it passes through grey, and a hidden bar stays hidden.
+        val grey = mBackInk(0xff7f7f7f.toInt())
+        assertEquals(255, grey ushr 24)
+        assertTrue((grey and 255) in 100..155)
+        assertEquals(0, mBackInk(0) ushr 24)
+    }
 }

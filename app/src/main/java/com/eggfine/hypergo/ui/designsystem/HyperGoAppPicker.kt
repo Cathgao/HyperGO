@@ -70,6 +70,7 @@ fun HyperGoAppPickerItem(
     summary: String,
     value: String,
     multiple: Boolean,
+    launchable: Boolean = false,
     onValueConfirm: (String) -> Unit
 ) {
     val context = LocalContext.current
@@ -102,6 +103,7 @@ fun HyperGoAppPickerItem(
             onCancel = { showPicker = false },
             initial = packages,
             multiple = multiple,
+            launchable = launchable,
             onEnterManually = { selected ->
                 manualStart = InstalledApps.formatPackages(selected)
                 showPicker = false
@@ -139,6 +141,7 @@ private fun ColumnScope.AppPickerContent(
     onCancel: () -> Unit,
     initial: List<String>,
     multiple: Boolean,
+    launchable: Boolean,
     onEnterManually: (List<String>) -> Unit,
     onConfirm: (List<String>) -> Unit
 ) {
@@ -152,14 +155,17 @@ private fun ColumnScope.AppPickerContent(
     LaunchedEffect(Unit) {
         if (InstalledApps.needsPermission(context)) permissionRequest.launch(InstalledApps.LIST_PERMISSION)
     }
-    val installed by produceState<List<InstalledApp>?>(null, loadCount) { value = InstalledApps.load(context) }
+    val installed by produceState<List<InstalledApp>?>(null, loadCount) { value = InstalledApps.load(context, launchable) }
 
     val notFound = stringResource(R.string.app_not_found_on_phone)
     // What was already chosen comes first, also when the app is not on this phone.
     val apps = remember(installed, notFound) {
         val list = installed ?: return@remember emptyList()
         val byName = list.associateBy { it.packageName }
-        initial.map { byName[it] ?: InstalledApp(it, notFound) } + list.filter { it.packageName !in initial }
+        initial.map { pkg ->
+            // A chosen app may be on the phone without being on the list.
+            byName[pkg] ?: InstalledApp(pkg, InstalledApps.label(context, pkg).takeIf { it != pkg } ?: notFound)
+        } + list.filter { it.packageName !in initial }
     }
     val search = query.text.trim()
     val matches = remember(apps, search) {

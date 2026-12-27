@@ -172,11 +172,11 @@ private fun WordStyles(selected: Int, select: (Int) -> Unit) {
     val accent = LocalHyperGoColors.current.accent
     val name = stringResource(R.string.alive_word_style)
     LazyRow(Modifier.fillMaxWidth().padding(bottom = 16.dp).selectableGroup(), rememberLazyListState((selected - 2).coerceAtLeast(0)),
-        contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         itemsIndexed(styles) { i, style ->
             val ring by animateColorAsState(if (i == selected) accent else Color.Transparent, label = "style")
-            Box(Modifier.size(48.dp).selectable(i == selected, role = Role.RadioButton) { select(i) }
-                .semantics { contentDescription = "$name ${i + 1}" }.border(2.dp, ring, CircleShape).padding(5.dp)
+            Box(Modifier.size(44.dp).selectable(i == selected, role = Role.RadioButton) { select(i) }
+                .semantics { contentDescription = "$name ${i + 1}" }.border(2.dp, ring, CircleShape).padding(4.dp)
                 .background(Brush.verticalGradient(style.back.map { Color(0xff000000.toInt() or it) }), CircleShape))
         }
     }

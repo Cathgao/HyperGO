@@ -236,7 +236,7 @@ private fun Apps(@StringRes title: Int, @StringRes summary: Int, value: String, 
     val ctx = LocalContext.current
     val toast = flymeToast()
     HyperGoAppPickerItem(title = stringResource(title), summary = stringResource(summary),
-        value = value, multiple = true, onValueConfirm = {
+        value = value, multiple = true, launchable = true, onValueConfirm = {
             if (InstalledApps.parsePackages(it).size > FlymeConfig.MAX_APPS) {
                 toast(R.string.fly_apps_hint, false)
             } else update(it)
@@ -272,22 +272,21 @@ private fun Rules(f: FlymeConfig, edit: Edit) {
     var to by rememberSaveable { mutableStateOf("") }
     var scene by rememberSaveable { mutableIntStateOf(WindowScene.ANY.ordinal) }
     var choice by rememberSaveable { mutableIntStateOf(0) }
-    var selected by remember { mutableStateOf<WindowRule?>(null) }
+    // The dialog still needs its rule while it leaves.
+    var chosen by remember { mutableStateOf<WindowRule?>(null) }
+    var asking by remember { mutableStateOf(false) }
     val toast = flymeToast()
     @Composable fun name(rule: WindowRule) = remember(rule, any) {
         listOf(rule.source, rule.target).joinToString(" → ") { if (it.isEmpty()) any else InstalledApps.label(ctx, it) }
     }
     @Composable fun effect(rule: WindowRule) = stringResource(rule.scene.label()) + " → " + modes[rule.choice.ordinal]
-    for (rule in f.rules) FlymeAction(name(rule), effect(rule), onClick = { selected = rule })
-    // The dialog still needs its text while it leaves.
-    var shown by remember { mutableStateOf<WindowRule?>(null) }
-    SideEffect { if (selected != null) shown = selected }
-    shown?.let { rule ->
-        HyperGoModalDialog(show = selected != null, title = name(rule), summary = effect(rule), onDismissRequest = { selected = null }, actions = {
-            HyperGoDialogButton(stringResource(R.string.cancel), { selected = null }, Modifier.weight(1f))
+    for (rule in f.rules) FlymeAction(name(rule), effect(rule), onClick = { chosen = rule; asking = true })
+    chosen?.let { rule ->
+        HyperGoModalDialog(show = asking, title = name(rule), summary = effect(rule), onDismissRequest = { asking = false }, actions = {
+            HyperGoDialogButton(stringResource(R.string.cancel), { asking = false }, Modifier.weight(1f))
             HyperGoDialogButton(stringResource(R.string.fly_delete), {
                 edit { it.copy(rules = it.rules - rule) }
-                selected = null
+                asking = false
             }, Modifier.weight(1f), isDestructive = true)
         })
     }
@@ -309,7 +308,6 @@ private fun Rules(f: FlymeConfig, edit: Edit) {
             edit { it.copy(rules = it.rules.filterNot { old -> old.sameRoute(rule) } + rule) }
             from = ""
             to = ""
-            selected = null
         }
     }
 }

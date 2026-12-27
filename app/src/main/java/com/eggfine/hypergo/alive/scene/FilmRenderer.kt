@@ -49,7 +49,7 @@ internal class FilmRenderer(file: File) : AliveRenderer() {
     }
 
     override fun advance(seconds: Float, speed: Float): Boolean {
-        if (film.playing && film.position >= stopAt) film.pause()
+        if (film.playing && film.position >= stopAt) if (film.late) film.rest(stopAt) else film.pause()
         return film.playing
     }
 
