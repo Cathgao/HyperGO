@@ -42,7 +42,8 @@ import kotlin.math.abs
  * the status bar, but always in the size and at the height that one has by default
  * (`NotificationHeaderExpandController.notificationCallback`). It is matched to what is really there.
  *
- * The keyguard status bar is a separate view tree and stays as it is.
+ * The lock screen has a status bar of its own (`MiuiKeyguardStatusBarView`). Unlocking hides it and shows
+ * the other one in the same frame, without any animation of the size, so it gets the row's transform too.
  */
 class StatusBarRowLayoutStrategy : HookStrategy {
     override val id: String = "statusbar_row_layout"
@@ -50,6 +51,7 @@ class StatusBarRowLayoutStrategy : HookStrategy {
 
     private val mainHandler = Handler(Looper.getMainLooper())
     private val statusBarViews = ConcurrentHashMap<Int, WeakReference<ViewGroup>>()
+    private val lockScreenBars = ConcurrentHashMap<Int, WeakReference<ViewGroup>>()
 
     private var lastShade = WeakReference<Any>(null)
     private var lastExpansion = 0f
@@ -82,6 +84,7 @@ class StatusBarRowLayoutStrategy : HookStrategy {
             }
         }
 
+        handles += installLockScreenHooks(module, classLoader, config)
         installControlCenterHook(module, classLoader)?.let { handles.add(it) }
         val shadeHook = installNotificationShadeHook(module, classLoader, config)
         if (shadeHook != null) {
@@ -121,6 +124,62 @@ class StatusBarRowLayoutStrategy : HookStrategy {
             }
         }
         return handles
+    }
+
+    private fun installLockScreenHooks(
+        module: XposedModule,
+        classLoader: ClassLoader,
+        config: HookConfigStore
+    ): List<XposedInterface.HookHandle> {
+        val cls = ReflectHelper.loadClassOrNull(
+            classLoader,
+            "com.android.systemui.statusbar.phone.MiuiKeyguardStatusBarView",
+            module
+        ) ?: return emptyList()
+        return listOf("onFinishInflate", "onAttachedToWindow").mapNotNull { name ->
+            if (cls.declaredMethods.none { it.name == name && it.parameterCount == 0 }) return@mapNotNull null
+            val method = ReflectHelper.findMethodExactOrR8(cls, name) ?: return@mapNotNull null
+            ReflectHelper.hookAfter(module, "${id}_lock_$name", method) { chain, _ ->
+                val bar = chain.thisObject as? ViewGroup ?: return@hookAfter
+                lockScreenBars[System.identityHashCode(bar)] = WeakReference(bar)
+                mainHandler.post { followLockScreenBar(bar, config) }
+            }
+        }
+    }
+
+    /** The room beside the camera is only known after a layout, so the row is checked after each one. */
+    private fun followLockScreenBar(bar: ViewGroup, config: HookConfigStore) {
+        if (bar.getTag(TAG_LOCK_ROW) == null) {
+            val content = findChild(bar, "keyguard_status_bar_content") ?: return
+            val start = findChild(bar, "keyguard_status_bar_left_side") ?: return
+            val end = findChild(bar, "status_icon_area") ?: return
+            bar.setTag(TAG_LOCK_ROW, LockScreenRow(start, end, findChild(bar, "cutout_space_view")))
+            content.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> applyLockScreenRow(bar, rowConfig(config)) }
+        }
+        applyLockScreenRow(bar, rowConfig(config))
+    }
+
+    private class LockScreenRow(val start: View, val end: View, val camera: View?)
+
+    /** There is only one row on the lock screen, so the settings for two rows do not count here. */
+    private fun applyLockScreenRow(bar: ViewGroup, sb: StatusBarConfig) {
+        val row = bar.getTag(TAG_LOCK_ROW) as? LockScreenRow ?: return
+        val scale = effectiveScale(sb.rowScale)
+        val dyPx = offsetPx(bar, sb.rowOffsetYDp)
+        // The name of the carrier can fill all the space up to the camera.
+        val camera = row.camera?.takeIf { it.visibility == View.VISIBLE && it.width > 0 }
+        val room = when {
+            camera == null -> null
+            row.start.layoutDirection == View.LAYOUT_DIRECTION_RTL -> row.start.right - camera.right
+            else -> camera.left - row.start.left
+        }
+        val startScale = scaleWithin(scale, row.start.width, room)
+        for ((view, wanted) in listOf(
+            row.start to RowTransform(anchorStart = true, startScale, dyPx),
+            row.end to RowTransform(anchorStart = false, scale, dyPx)
+        )) {
+            if (RowTransforms.of(view) != wanted) RowTransforms.attach(view, wanted)
+        }
     }
 
     private fun installControlCenterHook(
@@ -183,7 +242,7 @@ class StatusBarRowLayoutStrategy : HookStrategy {
 
     /** @param collapsed 1 when the icons sit in the status bar, 0 when Control Center is open */
     private fun syncHeaderIcons(icons: HeaderIcons, collapsed: Float) {
-        // On the lock screen these are the keyguard's icons, which have no row transform.
+        // On the lock screen these are the icons of the status bar there.
         val real = ReflectHelper.getFieldValue<View>(icons.realIconsHolder, "realSystemIcons")
         var block: View? = real
         var left = 0
@@ -350,25 +409,31 @@ class StatusBarRowLayoutStrategy : HookStrategy {
             }
             applyRow(v, sb)
         }
+        for ((key, ref) in lockScreenBars.entries) {
+            val bar = ref.get()
+            if (bar == null) lockScreenBars.remove(key) else applyLockScreenRow(bar, sb)
+        }
     }
 
     private fun applyRow(sbView: ViewGroup, sb: StatusBarConfig) {
         val twoRows = DualRowHosts.secondRowShown
-        val rowScale = sb.rowScale.coerceIn(MIN_SCALE, MAX_SCALE) * if (twoRows) sb.dualRowTopScale else 1f
-        val scale = if (abs(rowScale - 1f) < 0.005f) 1f else rowScale
-        val offsetDp = sb.rowOffsetYDp.coerceIn(-MAX_OFFSET_DP, MAX_OFFSET_DP) -
-            if (twoRows) sb.dualRowDistanceDp / 2f else 0f
-        val dyPx = TypedValue.applyDimension(
-            TypedValue.COMPLEX_UNIT_DIP,
-            offsetDp,
-            sbView.resources.displayMetrics
-        ).let { if (abs(it) < 0.5f) 0f else it }
+        val scale = effectiveScale(sb.rowScale, if (twoRows) sb.dualRowTopScale else 1f)
+        val dyPx = offsetPx(sbView, sb.rowOffsetYDp, if (twoRows) sb.dualRowDistanceDp / 2f else 0f)
 
         val left = findChild(sbView, "phone_status_bar_left_container")
         val right = findChild(sbView, "system_icon_area")
         left?.let { RowTransforms.attach(it, RowTransform(anchorStart = true, scale, dyPx)) }
         right?.let { RowTransforms.attach(it, RowTransform(anchorStart = false, scale, dyPx)) }
     }
+
+    private fun effectiveScale(rowScale: Float, extra: Float = 1f): Float =
+        (rowScale.coerceIn(MIN_SCALE, MAX_SCALE) * extra).let { if (abs(it - 1f) < 0.005f) 1f else it }
+
+    private fun offsetPx(view: View, offsetDp: Float, upDp: Float = 0f): Float = TypedValue.applyDimension(
+        TypedValue.COMPLEX_UNIT_DIP,
+        offsetDp.coerceIn(-MAX_OFFSET_DP, MAX_OFFSET_DP) - upDp,
+        view.resources.displayMetrics
+    ).let { if (abs(it) < 0.5f) 0f else it }
 
     private fun findChild(root: ViewGroup, idName: String): View? {
         val id = root.resources.getIdentifier(idName, "id", root.context.packageName)
@@ -380,6 +445,13 @@ class StatusBarRowLayoutStrategy : HookStrategy {
         const val MIN_SCALE = 0.6f
         const val MAX_SCALE = 1.4f
         const val MAX_OFFSET_DP = 8f
+        private const val TAG_LOCK_ROW = 0x7A060004
+
+        /** [scale], or as much of it as fits when something [width] wide has only [room] to grow into. */
+        fun scaleWithin(scale: Float, width: Int, room: Int?): Float {
+            if (scale <= 1f || room == null || width <= 0) return scale
+            return scale.coerceAtMost((room.toFloat() / width).coerceAtLeast(1f))
+        }
 
         /** A token with the hour, such as `{HH:mm}`. */
         private val TIME_TOKEN = Regex("""\{[^}]*[HhKk]{1,2}[^a-zA-Z}]{0,3}(?:m|\})""")

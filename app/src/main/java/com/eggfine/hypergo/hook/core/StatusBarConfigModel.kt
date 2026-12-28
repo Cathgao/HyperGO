@@ -81,6 +81,7 @@ object PrefKeys {
     const val MOBILE_SWAP_TYPE_SIGNAL = "sb_mobile_swap_type_sig"
     const val MOBILE_HIDE_TYPE = "sb_mobile_hide_type"
     const val MOBILE_HIDE_TYPE_ON_WIFI = "sb_mobile_hide_type_wifi"
+    const val MOBILE_HIDE_ON_WIFI = "sb_mobile_hide_wifi"
     const val MOBILE_HIDE_ACTIVITY = "sb_mobile_hide_activity"
     const val MOBILE_HIDE_ROAM = "sb_mobile_hide_roam"
     const val MOBILE_HIDE_SMALL_ROAM = "sb_mobile_hide_small_roam"
@@ -484,6 +485,7 @@ data class StatusBarConfig(
     // 1.2 Mobile & 5G
     val mobileHideSim1: Boolean = false,
     val mobileHideSim2: Boolean = false,
+    val mobileHideOnWifi: Boolean = false,
     val mobileOnlyDataSim: Boolean = false,
     val mobileHideNoSim: Boolean = false,
     val mobileCustomTypeEnabled: Boolean = false,
@@ -737,7 +739,7 @@ data class StatusBarConfig(
         if (dualRowEnabled) count++
         if (fusedIconEnabled) count++
         if (centerShadeClock || clockEnabled || fontEnabled) count++
-        if (mobileHideSim1 || mobileHideSim2 || mobileOnlyDataSim || mobileHideNoSim ||
+        if (mobileHideSim1 || mobileHideSim2 || mobileHideOnWifi || mobileOnlyDataSim || mobileHideNoSim ||
             mobileCustomTypeEnabled || fiveGa.enabled || mobileStandaloneType != 0 || mobileSwapTypeSignal ||
             mobileTypeFontMode != 0 || mobileTypeFontWeight >= 100 || mobileTypeSizeSp >= 1f ||
             mobileHideType || mobileHideTypeOnWifi || mobileHideActivity || mobileHideRoam || mobileHideSmallRoam ||
@@ -806,6 +808,7 @@ data class StatusBarConfig(
 
         editor.putBoolean(PrefKeys.MOBILE_HIDE_SIM1, mobileHideSim1)
         editor.putBoolean(PrefKeys.MOBILE_HIDE_SIM2, mobileHideSim2)
+        editor.putBoolean(PrefKeys.MOBILE_HIDE_ON_WIFI, mobileHideOnWifi)
         editor.putBoolean(PrefKeys.MOBILE_ONLY_DATA_SIM, mobileOnlyDataSim)
         editor.putBoolean(PrefKeys.MOBILE_HIDE_NO_SIM, mobileHideNoSim)
         editor.putBoolean(PrefKeys.MOBILE_CUSTOM_TYPE_ENABLED, mobileCustomTypeEnabled)
@@ -1014,6 +1017,7 @@ data class StatusBarConfig(
 
                 mobileHideSim1 = sp.getBoolean(PrefKeys.MOBILE_HIDE_SIM1, false),
                 mobileHideSim2 = sp.getBoolean(PrefKeys.MOBILE_HIDE_SIM2, false),
+                mobileHideOnWifi = sp.getBoolean(PrefKeys.MOBILE_HIDE_ON_WIFI, false),
                 mobileOnlyDataSim = sp.getBoolean(PrefKeys.MOBILE_ONLY_DATA_SIM, false),
                 mobileHideNoSim = sp.getBoolean(PrefKeys.MOBILE_HIDE_NO_SIM, false),
                 mobileCustomTypeEnabled = sp.getBoolean(PrefKeys.MOBILE_CUSTOM_TYPE_ENABLED, false),

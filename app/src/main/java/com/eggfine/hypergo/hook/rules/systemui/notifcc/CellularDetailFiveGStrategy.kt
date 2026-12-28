@@ -79,8 +79,12 @@ class CellularDetailFiveGStrategy : HookStrategy {
             detailCls, "setItems", ReflectArray.newInstance(itemCls, 0).javaClass
         ) ?: return handles
         val update = ReflectHelper.findMethodExactOrR8(adapterCls, "updateItems")
+        val feature = HookReport.current
         val radio = runCatching {
-            FiveGAccess.resolve(Class.forName("miui.telephony.TelephonyManager", false, classLoader))
+            FiveGAccess.resolve(Class.forName("miui.telephony.TelephonyManager", false, classLoader)) {
+                HookReport.failed(feature, "${id}_read", it)
+                HookLogger.warn(module, "${id}_read_failed", "reason=${it.javaClass.simpleName}", it)
+            }
         }.getOrElse {
             HookReport.missing("5G controls: ${it.javaClass.simpleName}")
             HookLogger.warn(module, "${id}_telephony_unavailable", "reason=${it.javaClass.simpleName}", it)

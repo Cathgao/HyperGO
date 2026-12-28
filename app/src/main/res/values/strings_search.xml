@@ -247,4 +247,8 @@
     <string name="search_kw_mback">mback flyme meizu navigation handle tap back home long press gesture bar</string>
     <string name="search_kw_flyme">Flyme Meizu mBack shortcuts edge alphabet home reachability light window</string>
     <string name="search_kw_alive">flyme meizu live wallpaper planet cosmic nebula face phoenix bubble soda music flower photo word lock screen</string>
+    <string name="search_kw_flyme_icons">icon theme launcher classic retro Flyme pack</string>
+    <string name="search_kw_bar_shortcuts">gesture bar pill action flashlight camera xiaoai app command shell tap</string>
+    <string name="search_kw_ai_key">ai key button side action flashlight camera xiaoai memory app command shell</string>
+    <string name="search_kw_mobile_hide_on_wifi">wifi auto hide cellular signal sim icon</string>
 </resources>

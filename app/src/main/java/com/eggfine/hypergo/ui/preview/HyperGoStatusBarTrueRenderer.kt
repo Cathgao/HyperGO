@@ -1493,6 +1493,7 @@ private class StatusBarNow(
     val millis: Long,
     val battery: RealBatterySnapshot,
     val showWifi: Boolean,
+    val showMobile: Boolean,
     val allowMobileType: Boolean,
     val remoteVer: Int
 )
@@ -1524,6 +1525,7 @@ private fun rememberStatusBarNow(config: StatusBarConfig): StatusBarNow {
             }
         ),
         showWifi = isWifiConnected || config.wifiCustomIconStyle != WifiIconStyle.DEFAULT.code,
+        showMobile = !(config.mobileHideSim1 && config.mobileHideSim2) && !(config.mobileHideOnWifi && isWifiConnected),
         allowMobileType = !config.mobileHideType && (!isWifiConnected || mobileAlwaysShowType),
         remoteVer = remoteVer
     )
@@ -1570,7 +1572,7 @@ private fun StartIcons(config: StatusBarConfig, now: StatusBarNow, color: Color,
                 }
 
                 "mobile" -> {
-                    if (!(config.mobileHideSim1 && config.mobileHideSim2)) {
+                    if (now.showMobile) {
                         TrueStatusBarMobileCluster(
                             config = config,
                             color = color,
@@ -1663,7 +1665,7 @@ private fun EndIcons(config: StatusBarConfig, now: StatusBarNow, color: Color, s
             }
 
             "mobile" -> {
-                if (!(config.mobileHideSim1 && config.mobileHideSim2)) {
+                if (now.showMobile) {
                     TrueStatusBarMobileCluster(
                         config = config,
                         color = color,
@@ -1754,6 +1756,7 @@ fun CompactStatusBar(config: StatusBarConfig, color: Color, modifier: Modifier =
                             remoteVer = now.remoteVer,
                             snapshot = now.battery,
                             showWifi = now.showWifi,
+                            showMobile = now.showMobile,
                             allowMobileType = now.allowMobileType,
                             modifier = Modifier
                         )
@@ -2096,6 +2099,7 @@ fun TrueHyperOsStatusBarPreview(
                                 remoteVer = now.remoteVer,
                                 snapshot = now.battery,
                                 showWifi = now.showWifi,
+                                showMobile = now.showMobile,
                                 allowMobileType = now.allowMobileType,
                                 modifier = Modifier
                                     .align(if (zone.isLeft) Alignment.CenterStart else Alignment.CenterEnd)
@@ -2221,6 +2225,7 @@ private fun DualRowZone(
     remoteVer: Int,
     snapshot: RealBatterySnapshot,
     showWifi: Boolean,
+    showMobile: Boolean,
     allowMobileType: Boolean,
     modifier: Modifier
 ) {
@@ -2283,7 +2288,7 @@ private fun DualRowZone(
                         }
                     }
                     "wifi" -> if (showWifi) TrueStatusBarWifiCluster(config = config, color = color, scale = scale)
-                    "mobile" -> if (!(config.mobileHideSim1 && config.mobileHideSim2)) {
+                    "mobile" -> if (showMobile) {
                         TrueStatusBarMobileCluster(
                             config = config, color = color, scale = scale,
                             remoteVer = remoteVer, allowMobileType = allowMobileType

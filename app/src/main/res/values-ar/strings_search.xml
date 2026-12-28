@@ -247,4 +247,8 @@
     <string name="search_kw_mback">mBack Flyme Meizu شريط الإيماءات لمس رجوع ضغط مطول الرئيسية</string>
     <string name="search_kw_flyme">Flyme Meizu نوافذ فهرس</string>
     <string name="search_kw_alive">flyme خلفية متحركة كوكب وجه فقاعات موسيقى زهرة صورة نص شاشة القفل</string>
+    <string name="search_kw_flyme_icons">أيقونة سمة الشاشة الرئيسية كلاسيكي icon</string>
+    <string name="search_kw_bar_shortcuts">شريط الإيماءات إجراء مصباح كاميرا تطبيق أمر نقر</string>
+    <string name="search_kw_ai_key">زر الذكاء الاصطناعي إجراء مصباح كاميرا تطبيق أمر</string>
+    <string name="search_kw_mobile_hide_on_wifi">واي فاي إخفاء تلقائي إشارة شريحة رمز</string>
 </resources>

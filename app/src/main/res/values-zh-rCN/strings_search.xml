@@ -247,4 +247,8 @@
     <string name="search_kw_mback">魅族 Flyme mBack 非压感 手势提示线 小白条 小横条 轻触返回 长按回桌面 导航条 动作 触感反馈</string>
     <string name="search_kw_flyme">Flyme 复刻 专项 魅族 手势与小窗 mBack 侧边索引 拼音 桌面 下拉悬停 快捷小窗 边角 轻量打开</string>
     <string name="search_kw_alive">Flyme Alive 动态壁纸 星球 星云 侧脸 凤凰 气泡 波子汽水 音乐壁纸 花 木槿 照片 文字 息屏 锁屏</string>
+    <string name="search_kw_flyme_icons">图标 主题 桌面 历代 经典 怀旧 换肤 icon</string>
+    <string name="search_kw_bar_shortcuts">小白条 手势 自定义 动作 手电筒 相机 小爱识屏 小爱记忆 打开应用 执行命令 shell 单击 点击</string>
+    <string name="search_kw_ai_key">AI键 智能键 侧键 自定义 按键 手电筒 相机 小爱 记忆 打开应用 执行命令 shell</string>
+    <string name="search_kw_mobile_hide_on_wifi">WiFi 无线 自动隐藏 信号 手机信号 SIM 移动网络图标</string>
 </resources>

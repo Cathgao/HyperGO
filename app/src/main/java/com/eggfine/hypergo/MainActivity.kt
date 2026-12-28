@@ -139,6 +139,7 @@ import com.eggfine.hypergo.ui.screens.modules.SmallScreenPage
 import com.eggfine.hypergo.ui.screens.modules.AdsPage
 import com.eggfine.hypergo.ui.screens.modules.AntiFraudPage
 import com.eggfine.hypergo.ui.screens.modules.AppStorePage
+import com.eggfine.hypergo.ui.screens.modules.AiKeyPage
 import com.eggfine.hypergo.ui.screens.modules.BackGesturePage
 import com.eggfine.hypergo.ui.screens.modules.BackgroundAndPerformancePage
 import com.eggfine.hypergo.ui.screens.modules.BluetoothHeadsetsPage
@@ -1116,7 +1117,8 @@ private fun SubPageBody(
 
         HyperGoSubPage.FLYME, HyperGoSubPage.FLYME_MBACK, HyperGoSubPage.FLYME_HOVER,
         HyperGoSubPage.FLYME_INDEX, HyperGoSubPage.FLYME_CORNER, HyperGoSubPage.FLYME_LIGHT,
-        HyperGoSubPage.FLYME_WINDOWS, HyperGoSubPage.FLYME_STYLE, HyperGoSubPage.FLYME_ALIVE -> FlymePage(
+        HyperGoSubPage.FLYME_WINDOWS, HyperGoSubPage.FLYME_STYLE, HyperGoSubPage.FLYME_ALIVE,
+        HyperGoSubPage.FLYME_ALIVE_ALL, HyperGoSubPage.FLYME_ICONS -> FlymePage(
             page = subPage,
             onOpen = viewModel::openSubPage,
             config = state.system,
@@ -1133,6 +1135,13 @@ private fun SubPageBody(
         )
 
         HyperGoSubPage.SMALL_SCREEN -> SmallScreenPage(
+            config = state.system,
+            contentPadding = innerPadding,
+            modifier = contentModifier,
+            onUpdate = viewModel::updateSystem
+        )
+
+        HyperGoSubPage.AI_KEY -> AiKeyPage(
             config = state.system,
             contentPadding = innerPadding,
             modifier = contentModifier,

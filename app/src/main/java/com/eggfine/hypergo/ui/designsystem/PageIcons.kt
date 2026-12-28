@@ -37,6 +37,7 @@ import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.SignalCellularAlt
 import androidx.compose.material.icons.rounded.SimCard
+import androidx.compose.material.icons.rounded.SmartButton
 import androidx.compose.material.icons.rounded.SmartToy
 import androidx.compose.material.icons.rounded.Smartphone
 import androidx.compose.material.icons.rounded.Speed
@@ -150,12 +151,14 @@ private val HyperGoSubPage.symbol: VariableSymbol
         HyperGoSubPage.GESTURE_BAR -> MiuixIcons.Symbol.PhoneBackupRestore
         HyperGoSubPage.FLYME, HyperGoSubPage.FLYME_MBACK, HyperGoSubPage.FLYME_HOVER,
         HyperGoSubPage.FLYME_INDEX, HyperGoSubPage.FLYME_CORNER, HyperGoSubPage.FLYME_LIGHT,
-        HyperGoSubPage.FLYME_WINDOWS, HyperGoSubPage.FLYME_STYLE, HyperGoSubPage.FLYME_ALIVE -> MiuixIcons.Symbol.Compass
+        HyperGoSubPage.FLYME_WINDOWS, HyperGoSubPage.FLYME_STYLE, HyperGoSubPage.FLYME_ALIVE,
+        HyperGoSubPage.FLYME_ALIVE_ALL, HyperGoSubPage.FLYME_ICONS -> MiuixIcons.Symbol.Compass
         HyperGoSubPage.BACK_GESTURE -> MiuixIcons.Symbol.Reset
         HyperGoSubPage.SMALL_SCREEN -> MiuixIcons.Symbol.SmallWindowFold
         HyperGoSubPage.RECENTS -> MiuixIcons.Symbol.RecentTasks
         HyperGoSubPage.FLOATING_WINDOWS -> MiuixIcons.Symbol.SmallWindow
         HyperGoSubPage.AI_DEVICES,
+        HyperGoSubPage.AI_KEY,
         HyperGoSubPage.HYPER_AI -> MiuixIcons.Symbol.SuperXiaoai
         HyperGoSubPage.BLUETOOTH_AUDIO -> MiuixIcons.Symbol.BluetoothHeadphones
         HyperGoSubPage.HYPER_CONNECT -> MiuixIcons.Symbol.Device
@@ -216,8 +219,10 @@ private val HyperGoSubPage.materialIcon: ImageVector
         HyperGoSubPage.GESTURE_BAR -> Icons.Rounded.Smartphone
         HyperGoSubPage.FLYME, HyperGoSubPage.FLYME_MBACK, HyperGoSubPage.FLYME_HOVER,
         HyperGoSubPage.FLYME_INDEX, HyperGoSubPage.FLYME_CORNER, HyperGoSubPage.FLYME_LIGHT,
-        HyperGoSubPage.FLYME_WINDOWS, HyperGoSubPage.FLYME_STYLE, HyperGoSubPage.FLYME_ALIVE -> Icons.Rounded.TouchApp
+        HyperGoSubPage.FLYME_WINDOWS, HyperGoSubPage.FLYME_STYLE, HyperGoSubPage.FLYME_ALIVE,
+        HyperGoSubPage.FLYME_ALIVE_ALL, HyperGoSubPage.FLYME_ICONS -> Icons.Rounded.TouchApp
         HyperGoSubPage.BACK_GESTURE -> Icons.Rounded.SwipeLeft
+        HyperGoSubPage.AI_KEY -> Icons.Rounded.SmartButton
         HyperGoSubPage.SMALL_SCREEN -> Icons.Rounded.PictureInPicture
         HyperGoSubPage.RECENTS -> Icons.Rounded.ViewCarousel
         HyperGoSubPage.FLOATING_WINDOWS -> Icons.Rounded.PictureInPicture

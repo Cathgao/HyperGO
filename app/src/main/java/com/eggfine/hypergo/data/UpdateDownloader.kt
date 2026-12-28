@@ -8,14 +8,8 @@ import androidx.annotation.StringRes
 import androidx.core.content.FileProvider
 import com.eggfine.hypergo.R
 import java.io.File
-import java.io.FileOutputStream
 import java.io.IOException
-import java.net.HttpURLConnection
-import java.net.URL
-import java.security.MessageDigest
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import org.json.JSONException
 import org.json.JSONObject
@@ -42,10 +36,7 @@ object UpdateDownloader {
     private const val RELEASE = "https://api.github.com/repos/EggFine/HyperGO/releases/tags/"
     private const val FILES = "https://github.com/EggFine/HyperGO/releases/download/"
     private const val APK_TYPE = "application/vnd.android.package-archive"
-    private const val TIMEOUT_MS = 20_000
     private const val MAX_BYTES = 200L * 1024 * 1024
-
-    private class Asset(val url: String, val size: Long, val sha256: String)
 
     private fun folder(context: Context) = File(context.cacheDir, "updates")
 
@@ -69,8 +60,8 @@ object UpdateDownloader {
             val part = File(target.path + ".part")
             try {
                 val asset = findAsset(version)
-                fetch(asset, part) { done -> withContext(Dispatchers.Main) { onProgress(done, asset.size) } }
-                if (sha256(part) != asset.sha256) {
+                Download.fetch(asset, part) { done -> withContext(Dispatchers.Main) { onProgress(done, asset.size) } }
+                if (Download.sha256(part) != asset.sha256) {
                     part.delete()
                     throw UpdateException(R.string.update_failed_damaged)
                 }
@@ -98,15 +89,8 @@ object UpdateDownloader {
         )
     }.isSuccess
 
-    private fun open(url: String): HttpURLConnection = (URL(url).openConnection() as HttpURLConnection).apply {
-        connectTimeout = TIMEOUT_MS
-        readTimeout = TIMEOUT_MS
-        // The default names the model and the build of the phone.
-        setRequestProperty("User-Agent", "HyperGO")
-    }
-
-    private fun findAsset(version: AppVersion): Asset {
-        val connection = open(RELEASE + version.tag)
+    private fun findAsset(version: AppVersion): RemoteFile {
+        val connection = Download.open(RELEASE + version.tag)
         val release = try {
             connection.setRequestProperty("Accept", "application/vnd.github+json")
             JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
@@ -116,58 +100,9 @@ object UpdateDownloader {
         val assets = release.getJSONArray("assets")
         return (0 until assets.length()).map { assets.getJSONObject(it) }
             .filter { it.getString("name").endsWith(".apk") }
-            .map { Asset(it.getString("browser_download_url"), it.getLong("size"), it.optString("digest").removePrefix("sha256:")) }
+            .map { RemoteFile(it.getString("browser_download_url"), it.getLong("size"), it.optString("digest").removePrefix("sha256:")) }
             .firstOrNull { it.url.startsWith(FILES) && it.size in 1..MAX_BYTES && it.sha256.length == 64 }
             ?: throw UpdateException(R.string.update_failed_missing)
-    }
-
-    private suspend fun fetch(asset: Asset, part: File, onProgress: suspend (Long) -> Unit) {
-        if (part.length() > asset.size) part.delete()
-        var done = part.length()
-        onProgress(done)
-        if (done == asset.size) return
-        val connection = open(asset.url)
-        try {
-            if (done > 0) connection.setRequestProperty("Range", "bytes=$done-")
-            val code = connection.responseCode
-            if (code != HttpURLConnection.HTTP_OK && code != HttpURLConnection.HTTP_PARTIAL) throw IOException("HTTP $code")
-            val goesOn = code == HttpURLConnection.HTTP_PARTIAL
-            if (!goesOn) done = 0
-            var reported = done
-            connection.inputStream.use { input ->
-                FileOutputStream(part, goesOn).use { output ->
-                    val buffer = ByteArray(64 * 1024)
-                    while (true) {
-                        currentCoroutineContext().ensureActive()
-                        val count = input.read(buffer)
-                        if (count < 0) break
-                        done += count
-                        if (done > asset.size) throw IOException("longer than announced")
-                        output.write(buffer, 0, count)
-                        if (done - reported >= asset.size / 100 || done == asset.size) {
-                            reported = done
-                            onProgress(done)
-                        }
-                    }
-                }
-            }
-            if (done < asset.size) throw IOException("ended early")
-        } finally {
-            connection.disconnect()
-        }
-    }
-
-    private fun sha256(file: File): String {
-        val digest = MessageDigest.getInstance("SHA-256")
-        file.inputStream().use { input ->
-            val buffer = ByteArray(64 * 1024)
-            while (true) {
-                val count = input.read(buffer)
-                if (count < 0) break
-                digest.update(buffer, 0, count)
-            }
-        }
-        return digest.digest().joinToString("") { "%02x".format(it) }
     }
 
     /** The installer would refuse these too, but without saying what to do about it. */

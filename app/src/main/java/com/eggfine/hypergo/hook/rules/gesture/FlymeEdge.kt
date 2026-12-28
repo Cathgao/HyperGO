@@ -76,39 +76,58 @@ internal class FlymeEdge {
 internal data class PanelPoint(val x: Float, val y: Float)
 
 /**
- * ASAppGroupLayout of the Flyme launcher, in dp. The letter stands over a list of up to three lines that
- * follows the finger. Its five columns run away from the letters.
+ * ASAppGroupLayout of the Flyme launcher, in dp: a list of up to three lines whose five columns run away from the
+ * letters, under the chosen letter in large. The icons of the first line stay level with the [level] of the letter
+ * at the edge, so a finger only has to go sideways to reach them. Where the lines do not fit below, they go up.
  */
 internal class IndexGrid(
-    private val width: Float, height: Float, icon: Float, private val right: Boolean, private val apps: Int, finger: Float
+    private val width: Float, height: Float, private val icon: Float, private val right: Boolean, private val apps: Int, level: Float
 ) {
     val column = min(icon + 16f, (width - SIDE - 4f) / 5f)
     val row = icon + 58f
     val lines = ((apps + 4) / 5).coerceAtLeast(1)
-    val shown = min(min(lines, 3), ((height - HEAD - FOOT) / row).toInt()).coerceAtLeast(1)
-    val top = (finger - 70f).coerceAtMost(height - HEAD - shown * row - FOOT).coerceAtLeast(0f)
-    val listTop = top + HEAD
+    /** Where the icons of the first line have their middle. */
+    val first = min(height / 2f, inset(icon)).let { level.coerceIn(it, height - it) }
+    private val above = ((first - inset(icon)) / row).toInt().coerceAtLeast(0)
+    private val below = ((height - inset(icon) - first) / row).toInt().coerceAtLeast(0)
+    val up = below < min(lines, 3) - 1 && above > below
+    val shown = min(min(lines, 3), 1 + if (up) above else below)
+    val listTop = first - icon / 2 - 38f - if (up) (shown - 1) * row else 0f
     val listBottom = listTop + shown * row
     /** How far the list can move. */
     val hidden = (lines - shown) * row
-    val letter = PanelPoint(if (right) width - SIDE - 29f else SIDE + 29f, top + 25f)
+    /** Over the list, or under it where the screen ends. A low screen may have no place for it. */
+    val letter: PanelPoint? = when {
+        listTop >= HEAD -> listTop - 33f
+        listBottom + HEAD <= height -> listBottom + 33f
+        else -> null
+    }?.let { PanelPoint(if (right) width - SIDE - 29f else SIDE + 29f, it) }
 
     private fun x(i: Int) = (SIDE + (i % 5 + .5f) * column).let { if (right) width - it else it }
-    /** The icon and its name rest at the foot of a cell. */
-    fun icon(i: Int, icon: Float) = PanelPoint(x(i), listTop + (i / 5 + 1) * row - 20f - icon / 2)
-    fun name(i: Int) = PanelPoint(x(i), listTop + (i / 5 + 1) * row - 8f)
+    fun icon(i: Int) = PanelPoint(x(i), first + (if (up) -(i / 5) else i / 5) * row)
+    /** The middle of the name below the middle of its icon. */
+    val name = icon / 2 + 12f
+
+    /** How far the list stands from its place when it has been scrolled that much. */
+    fun drift(scroll: Float) = if (up) scroll else -scroll
+
+    /** Which way to scroll for a finger at this height: 1 on, -1 back. */
+    fun way(py: Float) = (if (py < listTop) -1 else if (py >= listBottom) 1 else 0) * if (up) -1 else 1
 
     fun at(px: Float, py: Float, scroll: Float): Int {
         val along = (if (right) width - px else px) - SIDE
         if (along < 0f || along >= 5 * column || py < listTop || py >= listBottom) return -1
-        val i = ((py - listTop + scroll) / row).toInt() * 5 + (along / column).toInt()
+        val line = ((if (up) listBottom - py else py - listTop) + scroll) / row
+        val i = line.toInt() * 5 + (along / column).toInt()
         return if (i < apps) i else -1
     }
 
     companion object {
         const val SIDE = 32f
         const val HEAD = 58f
-        const val FOOT = 30f
+
+        /** How far the middle of an icon has to stay from the top and the bottom of the screen. */
+        fun inset(icon: Float) = icon / 2 + 50f
     }
 }
 

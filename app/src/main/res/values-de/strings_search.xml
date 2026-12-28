@@ -247,4 +247,8 @@
     <string name="search_kw_mback">mBack Flyme Meizu Gestenleiste Antippen Zurück Startbildschirm gedrückt halten</string>
     <string name="search_kw_flyme">Flyme Meizu Index Fenster Ecke</string>
     <string name="search_kw_alive">flyme live hintergrund planet gesicht blasen musik blume foto text sperrbildschirm</string>
+    <string name="search_kw_flyme_icons">Symbol Icon Design Startbildschirm klassisch</string>
+    <string name="search_kw_bar_shortcuts">gestenleiste aktion taschenlampe kamera app befehl shell tippen</string>
+    <string name="search_kw_ai_key">ki taste knopf aktion taschenlampe kamera app befehl</string>
+    <string name="search_kw_mobile_hide_on_wifi">wlan automatisch ausblenden signal sim symbol</string>
 </resources>

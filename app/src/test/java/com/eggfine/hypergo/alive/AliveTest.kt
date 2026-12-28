@@ -2,6 +2,8 @@ package com.eggfine.hypergo.alive
 
 import com.eggfine.hypergo.alive.gl.Shapes
 import com.eggfine.hypergo.alive.scene.Rough
+import com.eggfine.hypergo.hook.rules.framework.AliveAodStrategy
+import com.eggfine.hypergo.hook.rules.theme.AliveHomeColorsStrategy
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -78,6 +80,69 @@ class AliveTest {
         }
     }
 
+    // Scenes
+
+    @Test fun unlockingShowsTheHomeSceneEvenWhenNobodyTellsOfIt() {
+        var locked = true
+        val guide = SceneGuide({ 0L }) { locked }
+        assertEquals(AliveScene.AOD, guide.sleep())
+        assertFalse(guide.watching)
+        assertEquals(AliveScene.KEYGUARD, guide.wake())
+        assertTrue(guide.watching)
+        assertEquals(AliveScene.KEYGUARD, guide.check())
+        locked = false
+        assertEquals(AliveScene.UNLOCKED, guide.check())
+        assertFalse(guide.watching)
+    }
+
+    @Test fun aLeavingLockScreenDoesNotComeBackThroughALateSignal() {
+        var now = 10_000L
+        var locked = true
+        val guide = SceneGuide({ now }) { locked }
+        guide.wake()
+        assertEquals(AliveScene.UNLOCKED, guide.leave())
+        now += 200
+        assertEquals(AliveScene.UNLOCKED, guide.wake())
+        assertEquals(AliveScene.UNLOCKED, guide.check())
+        // Locked again right after: the old signal no longer counts.
+        assertEquals(AliveScene.AOD, guide.sleep())
+        now += 200
+        assertEquals(AliveScene.KEYGUARD, guide.wake())
+        guide.leave()
+        now += 5_000
+        assertEquals(AliveScene.KEYGUARD, guide.wake())
+        locked = false
+        assertEquals(AliveScene.UNLOCKED, guide.wake())
+    }
+
+    @Test fun aSleepingPhoneIsNotWokenByACheck() {
+        val guide = SceneGuide({ 0L }) { false }
+        guide.sleep()
+        assertEquals(AliveScene.AOD, guide.check())
+        assertEquals(AliveScene.UNLOCKED, guide.wake())
+    }
+
+    @Test fun theAlwaysOnChoiceOutlivesARestartButNotAnotherWallpaper() {
+        val alive = "com.eggfine.hypergo"
+        assertTrue(AliveAodStrategy.allows(alive, settled = false, before = false))
+        assertTrue(AliveAodStrategy.allows(alive, settled = true, before = false))
+        // Before the first unlock a stand-in is shown.
+        assertTrue(AliveAodStrategy.allows(null, settled = false, before = true))
+        assertFalse(AliveAodStrategy.allows(null, settled = false, before = false))
+        assertFalse(AliveAodStrategy.allows(null, settled = true, before = true))
+        assertTrue(AliveAodStrategy.allows("com.miui.miwallpaper", settled = false, before = true))
+        assertFalse(AliveAodStrategy.allows("com.example.wallpaper", settled = true, before = true))
+    }
+
+    @Test fun theHomeScreenHearsWhetherTheStatusBarLiesOnADarkWallpaper() {
+        val sent = mapOf("status_bar_rect" to 0, "status_bar_rect_landscape" to 0, "clock_style_rect" to 0)
+        assertEquals(
+            mapOf<Any?, Any?>("status_bar_rect" to 1, "status_bar_rect_landscape" to 1, "clock_style_rect" to 0),
+            AliveHomeColorsStrategy.withStatusBar(sent, isLight = false)
+        )
+        assertEquals(mapOf<Any?, Any?>("status_bar_rect" to 0), AliveHomeColorsStrategy.withStatusBar(emptyMap<String, Int>(), isLight = true))
+    }
+
     // Catalogue and data
 
     @Test fun everyDrawnDesignHasItsScenesByDayAndNight() {
@@ -95,7 +160,7 @@ class AliveTest {
         for (wallpaper in AliveCatalog.all) assertEquals(wallpaper, AliveCatalog.find(wallpaper.id))
         assertEquals(AliveCatalog.default, AliveCatalog.find("cosmic_2"))
         assertEquals(AliveCatalog.default, AliveCatalog.find(null))
-        assertFalse(AliveCatalog.default.needsOriginal)
+        assertNull(AliveCatalog.default.pack)
         assertTrue(AliveSeries.entries.all { AliveCatalog.of(it).isNotEmpty() })
     }
 

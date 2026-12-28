@@ -136,6 +136,12 @@
                 android:resource="@xml/alive_wallpaper" />
         </service>
 
+        <!-- Runs what the user has entered for a gesture; apps cannot get this permission, only the system and adb have it -->
+        <receiver
+            android:name=".data.CommandReceiver"
+            android:exported="true"
+            android:permission="android.permission.STATUS_BAR_SERVICE" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.updates"

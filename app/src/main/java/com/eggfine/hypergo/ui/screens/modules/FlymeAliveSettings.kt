@@ -1,28 +1,28 @@
 package com.eggfine.hypergo.ui.screens.modules
 
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.animateColorAsState
+import android.graphics.Bitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -30,6 +30,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.eggfine.hypergo.R
@@ -41,7 +43,6 @@ import com.eggfine.hypergo.ui.designsystem.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlin.math.roundToInt
 
 private val AOD_CHOICES = listOf(
     PhotoSetup.AOD_LENS to R.string.alive_aod_lens, 1 to R.string.alive_aod_card, 2 to R.string.alive_aod_arc,
@@ -60,125 +61,163 @@ private val HOME_CHOICES = listOf(
 )
 private val COLOR_CHOICES = listOf(R.string.alive_black, R.string.alive_white, R.string.alive_color_1, R.string.alive_color_2, R.string.alive_color_3)
 
-/** [changed] tells which screen shows the effect of the last change. */
+/** One tile of the strip over the preview. [draw] fills it. */
+private class Look(val name: String, val chosen: Boolean?, val click: () -> Unit, val draw: @Composable BoxScope.() -> Unit)
+
+/** The strip of the preview: what the shown screen can look like. */
 @Composable
-internal fun AlivePhotoSettings(settings: AliveSettings, version: Int, changed: (AliveScene?) -> Unit) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var home by remember { mutableStateOf(false) }
-    val toast = flymeToast()
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        val second = home
-        scope.launch {
-            val done = withContext(Dispatchers.IO) { runCatching { AlivePhotos.import(context, uri, second) }.isSuccess }
-            if (done) changed(if (second) AliveScene.UNLOCKED else AliveScene.KEYGUARD)
-            else toast(R.string.alive_photo_failed, false)
-        }
-    }
-    fun choose(second: Boolean) {
-        home = second
-        picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-    }
-    fun put(key: String, value: Int, scene: AliveScene) {
-        settings.change { putInt(key, value) }
-        changed(scene)
-    }
-    val setup = remember(version) { PhotoSetup.of(context) }
-    val clips = remember(version) { OriginalFiles.hasClips(context) }
-    val own = remember(version) { AlivePhotos.has(context, false) }
-    val ownHome = remember(version) { AlivePhotos.has(context, true) }
-    FlymeGroup {
-        FlymeAction(stringResource(R.string.alive_photo_choose),
-            stringResource(if (own) R.string.alive_photo_choose_hint else R.string.alive_photo_none), onClick = { choose(false) })
-        if (own) Position(stringResource(R.string.alive_photo_position), settings.int(PhotoSetup.SHIFT, 50), version) {
-            put(PhotoSetup.SHIFT, it, AliveScene.KEYGUARD)
-        }
-        Pick(stringResource(R.string.alive_photo_home), listOf(0 to R.string.alive_photo_same, 1 to R.string.alive_photo_other), if (ownHome) 1 else 0) {
-            if (it == 1) choose(true) else scope.launch {
-                withContext(Dispatchers.IO) { AlivePhotos.forgetHome(context) }
-                changed(AliveScene.UNLOCKED)
+private fun Looks(scene: AliveScene, looks: List<Look>) {
+    val state = remember(scene) { androidx.compose.foundation.lazy.LazyListState() }
+    val chosen = looks.indexOfFirst { it.chosen == true }
+    val middle = with(LocalDensity.current) { (LocalWindowInfo.current.containerSize.width - LOOK.roundToPx()) / 2 - 18.dp.roundToPx() }
+    LaunchedEffect(scene, chosen) { if (chosen >= 0) state.animateScrollToItem(chosen, -middle) }
+    LazyRow(Modifier.fillMaxWidth().height(LOOK), state, contentPadding = PaddingValues(horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        items(looks.size) { i ->
+            val look = looks[i]
+            val shape = RoundedCornerShape(10.dp)
+            Box(Modifier.size(LOOK).clip(shape)
+                .then(if (look.chosen == null) Modifier.clickable(role = Role.Button, onClick = look.click)
+                    else Modifier.selectable(look.chosen, role = Role.RadioButton, onClick = look.click))
+                .semantics { contentDescription = look.name }.background(Color(0x52464646)), contentAlignment = Alignment.Center) {
+                look.draw(this)
+                Spacer(Modifier.matchParentSize().border(if (look.chosen == true) 2.dp else 1.dp, Color.White.copy(if (look.chosen == true) 1f else .4f), shape))
             }
         }
-        if (ownHome) Position(stringResource(R.string.alive_photo_home_position), settings.int(PhotoSetup.HOME_SHIFT, 50), version) {
-            put(PhotoSetup.HOME_SHIFT, it, AliveScene.UNLOCKED)
-        }
     }
-    FlymeGroup {
-        Pick(stringResource(R.string.alive_effect_aod), if (clips) AOD_CHOICES else AOD_CHOICES.filter { it.first !in PhotoSetup.AOD_CLIPS }, setup.aod) {
-            put(PhotoSetup.AOD, it, AliveScene.AOD)
-        }
-        Pick(stringResource(R.string.alive_effect_lock), LOCK_CHOICES, setup.lock) { put(PhotoSetup.LOCK, it, AliveScene.KEYGUARD) }
-        if (setup.lock == PhotoSetup.LOCK_FLAT) Pick(stringResource(R.string.alive_lock_color), COLOR_CHOICES.withIndex().map { it.index to it.value }, setup.lockColor) {
-            put(PhotoSetup.LOCK_COLOR, it, AliveScene.KEYGUARD)
-        }
-        Pick(stringResource(R.string.alive_effect_home), HOME_CHOICES, setup.home) { put(PhotoSetup.HOME, it, AliveScene.UNLOCKED) }
-        if (setup.home == PhotoSetup.HOME_FLAT) Pick(stringResource(R.string.alive_home_color), COLOR_CHOICES.withIndex().map { it.index to it.value }, setup.homeColor) {
-            put(PhotoSetup.HOME_COLOR, it, AliveScene.UNLOCKED)
-        }
+}
+
+/** A tile that does something instead of being a look. */
+@Composable
+private fun LookLabel(text: String, sign: @Composable () -> Unit) {
+    Column(Modifier.padding(horizontal = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        sign()
+        Text(text, Modifier.padding(top = 6.dp), color = Color.White.copy(.9f), fontSize = 12.sp, lineHeight = 15.sp,
+            fontWeight = FontWeight.Medium, textAlign = TextAlign.Center, maxLines = 4, overflow = TextOverflow.Ellipsis)
     }
 }
 
 @Composable
-private fun Pick(title: String, choices: List<Pair<Int, Int>>, value: Int, select: (Int) -> Unit) {
-    FlymeChoice(title, choices.map { stringResource(it.second) }, choices.indexOfFirst { it.first == value }.coerceAtLeast(0)) {
-        select(choices[it].first)
+internal fun AlivePhotoLooks(
+    settings: AliveSettings, version: Int, scene: AliveScene, dark: Boolean, pickPhoto: (Boolean) -> Unit, changed: () -> Unit
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val setup = remember(version) { PhotoSetup.of(context) }
+    val clips = remember(version) { OriginalFiles.hasClips(context) }
+    val packs by AlivePacks.states.collectAsState()
+    val fetch = packs[AlivePack.CLIPS]
+    LaunchedEffect(fetch == null) { if (fetch == null && !clips && OriginalFiles.hasClips(context)) changed() }
+    val ownHome = remember(version) { AlivePhotos.has(context, true) }
+    fun put(vararg values: Pair<String, Int>) {
+        settings.change { values.forEach { (key, value) -> putInt(key, value) } }
+        changed()
     }
+    val pick = stringResource(R.string.alive_photo_pick)
+    val same = stringResource(R.string.alive_photo_same)
+    val more = stringResource(R.string.alive_pack_clips)
+    val names = (AOD_CHOICES + LOCK_CHOICES + HOME_CHOICES).associate { it.second to stringResource(it.second) } +
+        COLOR_CHOICES.associateWith { stringResource(it) }
+    fun plus(home: Boolean) = Look(pick, null, { pickPhoto(home) }) { LookLabel(pick) { PlusSign(Color.White.copy(.9f)) } }
+    fun look(name: Int, chosen: Boolean, with: PhotoSetup, vararg values: Pair<String, Int>) =
+        Look(names.getValue(name), chosen, { if (!chosen) put(*values) }) { EffectStill(with, scene, dark, version) }
+
+    Looks(scene, when (scene) {
+        AliveScene.AOD -> AOD_CHOICES.filter { clips || it.first !in PhotoSetup.AOD_CLIPS }.map { (value, name) ->
+            look(name, setup.aod == value, setup.with(aod = value), PhotoSetup.AOD to value)
+        } + if (clips) emptyList() else listOf(Look(more, null, {
+            if (fetch is AlivePacks.State.Running) AlivePacks.stop(AlivePack.CLIPS) else AlivePacks.start(context, AlivePack.CLIPS)
+        }) { LookLabel(more + "\n" + fetchText(AlivePack.CLIPS, fetch)) { FetchMark(AlivePack.CLIPS, fetch, Modifier) } })
+        AliveScene.KEYGUARD -> listOf(plus(false)) + LOCK_CHOICES.filter { it.first != PhotoSetup.LOCK_FLAT }.map { (value, name) ->
+            look(name, setup.lock == value, setup.with(lock = value), PhotoSetup.LOCK to value)
+        } + COLOR_CHOICES.mapIndexed { i, name ->
+            look(name, setup.lock == PhotoSetup.LOCK_FLAT && setup.lockColor == i, setup.with(lock = PhotoSetup.LOCK_FLAT, lockColor = i),
+                PhotoSetup.LOCK to PhotoSetup.LOCK_FLAT, PhotoSetup.LOCK_COLOR to i)
+        }
+        AliveScene.UNLOCKED -> listOfNotNull(plus(true), if (!ownHome) null else Look(same, null, {
+            scope.launch {
+                withContext(Dispatchers.IO) { AlivePhotos.forgetHome(context) }
+                changed()
+            }
+        }) { LookLabel(same) { EqualSign() } }) + HOME_CHOICES.filter { it.first != PhotoSetup.HOME_FLAT }.map { (value, name) ->
+            look(name, setup.home == value, setup.with(home = value), PhotoSetup.HOME to value)
+        } + COLOR_CHOICES.mapIndexed { i, name ->
+            look(name, setup.home == PhotoSetup.HOME_FLAT && setup.homeColor == i, setup.with(home = PhotoSetup.HOME_FLAT, homeColor = i),
+                PhotoSetup.HOME to PhotoSetup.HOME_FLAT, PhotoSetup.HOME_COLOR to i)
+        }
+    })
 }
 
 @Composable
-private fun Position(title: String, value: Int, version: Int, set: (Int) -> Unit) {
-    var now by remember(version) { mutableFloatStateOf(value.toFloat()) }
-    FlymeSeekBar(title, now, 0f..100f, "${now.roundToInt()}%", enabled = true, highlighted = false,
-        change = { now = it }, finish = { if (now.roundToInt() != value) set(now.roundToInt()) }, exact = {},
-        reset = if (value == 50) null else ({ set(50) }))
+private fun EqualSign() = Column(Modifier.size(24.dp), Arrangement.spacedBy(5.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
+    repeat(2) { Spacer(Modifier.size(17.dp, 2.dp).background(Color.White.copy(.9f))) }
+}
+
+/** What an effect makes of the user's photo. */
+@Composable
+private fun EffectStill(setup: PhotoSetup, scene: AliveScene, dark: Boolean, version: Int) {
+    val context = LocalContext.current
+    val window = LocalWindowInfo.current.containerSize
+    val width = with(LocalDensity.current) { LOOK.roundToPx() }
+    val height = (width * (window.height.toFloat() / window.width.coerceAtLeast(1)).coerceIn(1f, 2.4f)).toInt()
+    val picture by produceState<Bitmap?>(null, setup.aod, setup.lock, setup.home, setup.lockColor, setup.homeColor, scene, dark, version, width) {
+        value = AliveSnapshots.effect(context, setup, scene, dark, width, height)
+    }
+    // The shapes of the always-on display lie in the upper part of the screen.
+    val place = if (scene != AliveScene.AOD) Alignment.Center else BiasAlignment(0f, if (setup.aod in PhotoSetup.AOD_CLIPS) -.68f else -1f)
+    StillImage(picture, LOOK, LOOK, 10.dp, place)
 }
 
 @Composable
-internal fun AliveWordSettings(settings: AliveSettings, version: Int, changed: (AliveScene?) -> Unit) {
+internal fun AliveWordLooks(settings: AliveSettings, version: Int, scene: AliveScene, changed: () -> Unit) {
     val context = LocalContext.current
     var editing by rememberSaveable { mutableStateOf(false) }
     val text = remember(version) { settings.text(WordSetup.TEXT, WordSetup.DEFAULT_TEXT) }
-    FlymeGroup {
-        FlymeAction(stringResource(R.string.alive_word_text), text.replace('\n', ' '), onClick = { editing = true })
-        Pick(stringResource(R.string.alive_word_direction),
-            listOf(1 to R.string.alive_word_vertical, 0 to R.string.alive_word_horizontal), settings.int(WordSetup.VERTICAL, 1)) {
-            settings.change { putInt(WordSetup.VERTICAL, it) }
-            changed(AliveScene.AOD)
-        }
-        FlymeCommand(stringResource(R.string.alive_word_shuffle), stringResource(R.string.alive_word_shuffle_hint)) {
-            settings.change { putInt(WordSetup.LAYOUT, settings.int(WordSetup.LAYOUT) + 1) }
-            changed(AliveScene.KEYGUARD)
-        }
-        val c = LocalHyperGoColors.current
-        Text(stringResource(R.string.alive_word_style), Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 10.dp),
-            color = c.primaryText, fontSize = 17.sp, fontWeight = FontWeight.Medium)
-        WordStyles(settings.int(WordSetup.STYLE)) {
-            settings.change { putInt(WordSetup.STYLE, it) }
-            changed(null)
+    val styles = remember { WordBook.of(context).styles }
+    fun put(key: String, value: Int) {
+        settings.change { putInt(key, value) }
+        changed()
+    }
+    val edit = stringResource(R.string.alive_word_edit)
+    val shuffle = stringResource(R.string.alive_word_shuffle)
+    val style = stringResource(R.string.alive_word_style)
+    val directions = listOf(1 to stringResource(R.string.alive_word_vertical), 0 to stringResource(R.string.alive_word_horizontal))
+    val colors = styles.mapIndexed { i, one ->
+        val now = settings.int(WordSetup.STYLE)
+        Look("$style ${i + 1}", i == now, { put(WordSetup.STYLE, i) }) {
+            Spacer(Modifier.fillMaxSize().background(Brush.verticalGradient(one.back.map { Color(0xff000000.toInt() or it) })))
         }
     }
+    Looks(scene, when (scene) {
+        AliveScene.AOD -> {
+            val first = WordGlyphs.characters(text).filter { it.isNotBlank() }.take(2)
+            listOf(Look(edit, null, { editing = true }) { LookLabel(edit) { PlusSign(Color.White.copy(.9f)) } }) + directions.map { (value, name) ->
+                Look(name, settings.int(WordSetup.VERTICAL, 1) == value, { put(WordSetup.VERTICAL, value) }) {
+                    LookLabel(name) {
+                        val part: @Composable (String) -> Unit = { Text(it, color = Color.White, fontSize = 18.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium) }
+                        if (value == 1) Column { first.forEach { part(it) } } else Row { first.forEach { part(it) } }
+                    }
+                }
+            }
+        }
+        AliveScene.KEYGUARD -> listOf(Look(shuffle, null, { put(WordSetup.LAYOUT, settings.int(WordSetup.LAYOUT) + 1) }) {
+            LookLabel(shuffle) { ShuffleSign() }
+        }) + colors
+        AliveScene.UNLOCKED -> colors
+    })
     WordEditor(editing, text, { editing = false }) {
         editing = false
         settings.change { putString(WordSetup.TEXT, it) }
-        changed(AliveScene.AOD)
+        changed()
     }
 }
 
+/** Four pieces in disorder. */
 @Composable
-private fun WordStyles(selected: Int, select: (Int) -> Unit) {
-    val context = LocalContext.current
-    val styles = remember { WordBook.of(context).styles }
-    val accent = LocalHyperGoColors.current.accent
-    val name = stringResource(R.string.alive_word_style)
-    LazyRow(Modifier.fillMaxWidth().padding(bottom = 16.dp).selectableGroup(), rememberLazyListState((selected - 2).coerceAtLeast(0)),
-        contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        itemsIndexed(styles) { i, style ->
-            val ring by animateColorAsState(if (i == selected) accent else Color.Transparent, label = "style")
-            Box(Modifier.size(44.dp).selectable(i == selected, role = Role.RadioButton) { select(i) }
-                .semantics { contentDescription = "$name ${i + 1}" }.border(2.dp, ring, CircleShape).padding(4.dp)
-                .background(Brush.verticalGradient(style.back.map { Color(0xff000000.toInt() or it) }), CircleShape))
-        }
+private fun ShuffleSign() = androidx.compose.foundation.Canvas(Modifier.size(24.dp)) {
+    val s = size.width / 24
+    val piece = androidx.compose.ui.geometry.Size(8 * s, 8 * s)
+    listOf(3f to 5f, 13f to 3f, 5f to 14f, 14f to 13f).forEachIndexed { i, (x, y) ->
+        drawRoundRect(Color.White.copy(.9f), androidx.compose.ui.geometry.Offset(x * s, y * s), piece, androidx.compose.ui.geometry.CornerRadius(if (i % 2 == 0) 2 * s else 4 * s))
     }
 }
 
@@ -198,3 +237,5 @@ private fun WordEditor(show: Boolean, text: String, dismiss: () -> Unit, save: (
         }
     }
 }
+
+private val LOOK = 97.dp

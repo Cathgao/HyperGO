@@ -19,6 +19,7 @@ import android.view.InputDevice
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
+import android.view.inputmethod.InputMethodManager
 import com.eggfine.hypergo.hook.core.*
 import com.eggfine.hypergo.hook.rules.framework.LIGHT_LAUNCH_ACTION
 import io.github.libxposed.api.XposedInterface
@@ -269,9 +270,30 @@ class FlymeGestureStrategy : HookStrategy {
 
     private val dismiss = Runnable { hide(false) }
 
+    /** A context for windows between the apps and the status bar. Null where the system does not allow one. */
+    private var lowContext: Context? = null
+
+    /**
+     * The index of Flyme belongs to its home screen, so its blur ends below the status bar. In front of it, the time
+     * and an island that is always there would be blurred like the wallpaper. Only a keyboard would cover the lower one.
+     */
+    private fun lowContext(ctx: Context): Context? {
+        val input = ctx.getSystemService(InputMethodManager::class.java)
+        if ((ReflectHelper.invokeMethod(input, "getInputMethodWindowVisibleHeight") as? Int ?: 0) > 0) return null
+        lowContext?.let { return it }
+        val display = ctx.display ?: return null
+        return runCatching { ctx.applicationContext.createWindowContext(display, LOW_PANEL_TYPE, null) }.getOrNull()?.also { lowContext = it }
+    }
+
     private fun show(ctx: Context, kind: FlymeEdge.Kind, right: Boolean, y: Float) {
+        val low = if (kind == FlymeEdge.Kind.INDEX) lowContext(ctx) else null
+        if (low != null && attach(low, LOW_PANEL_TYPE, kind, right, y)) return
+        attach(ctx, PANEL_TYPE, kind, right, y)
+    }
+
+    private fun attach(ctx: Context, type: Int, kind: FlymeEdge.Kind, right: Boolean, y: Float): Boolean {
         val view = FlymePalette(ctx)
-        val params = WindowManager.LayoutParams(-1, -1, PANEL_TYPE,
+        val params = WindowManager.LayoutParams(-1, -1, type,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT).apply {
             gravity = Gravity.TOP or Gravity.START
@@ -286,7 +308,7 @@ class FlymeGestureStrategy : HookStrategy {
             }
         }
         view.onDismiss = { if (panel === view) hide(false) }
-        runCatching {
+        return runCatching {
             val wm = ctx.getSystemService(WindowManager::class.java)!!
             // Blur the window underneath, never the icons or the alphabet drawn by this view.
             if (wm.isCrossWindowBlurEnabled) {
@@ -309,9 +331,9 @@ class FlymeGestureStrategy : HookStrategy {
             main.postDelayed(dismiss, 12000L)
         }.onFailure {
             hide(true)
-            Log.w(TAG, "Cannot attach $kind panel", it)
-            HookLogger.warn(module, "flyme_panel_failed", "id=$id", it)
-        }
+            Log.w(TAG, "Cannot attach $kind panel to $type", it)
+            HookLogger.warn(module, "flyme_panel_failed", "id=$id type=$type", it)
+        }.isSuccess
     }
 
     private fun hide(now: Boolean) {
@@ -387,5 +409,7 @@ class FlymeGestureStrategy : HookStrategy {
         private const val CLOSE_DIALOGS = "android.intent.action.CLOSE_SYSTEM_DIALOGS"
         // TYPE_NAVIGATION_BAR_PANEL, provided by the system navigation process.
         const val PANEL_TYPE = 2024
+        // TYPE_SYSTEM_DIALOG: over the apps, under the status bar, the island and the shade.
+        const val LOW_PANEL_TYPE = 2008
     }
 }

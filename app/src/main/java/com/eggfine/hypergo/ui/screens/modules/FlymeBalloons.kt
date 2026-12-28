@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.eggfine.hypergo.ui.designsystem.LocalIsDarkTheme
 import kotlin.math.PI
@@ -114,9 +115,15 @@ internal class FlymeSky {
 @Composable
 internal fun rememberFlymeSky() = remember { FlymeSky() }
 
-/** A short, non-interactive overlay. No input handlers and no frame loop once the sky clears. */
+/**
+ * A short, non-interactive overlay. No input handlers and no frame loop once the sky clears. The very first visit goes
+ * straight into the generations of Flyme, and the balloons wait until those are closed and the page is really there.
+ */
 @Composable
 internal fun FlymeArrival() {
+    val context = LocalContext.current
+    var first by rememberSaveable { mutableStateOf(!AgesSeen(context).seen) }
+    if (first) return FirstAges { first = false }
     var finished by rememberSaveable { mutableStateOf(!ValueAnimator.areAnimatorsEnabled()) }
     if (finished) return
     val sky = rememberFlymeSky()

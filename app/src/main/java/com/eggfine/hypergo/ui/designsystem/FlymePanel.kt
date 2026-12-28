@@ -114,7 +114,8 @@ internal fun FlymePanelInput(
 /** Keeps the window for as long as [leave] takes after [show] turned false, and brings no dim or motion of its own. */
 @Composable
 internal fun FlymeWindow(
-    show: Boolean, dismiss: () -> Unit, enter: suspend () -> Unit, leave: suspend () -> Unit, content: @Composable () -> Unit
+    show: Boolean, dismiss: () -> Unit, enter: suspend () -> Unit, leave: suspend () -> Unit, onDark: Boolean = LocalIsDarkTheme.current,
+    content: @Composable () -> Unit
 ) {
     var open by remember { mutableStateOf(false) }
     SideEffect { if (show) open = true }
@@ -126,7 +127,7 @@ internal fun FlymeWindow(
             window?.setDimAmount(0f)
             onDispose { }
         }
-        val light = !LocalIsDarkTheme.current
+        val light = !onDark
         LaunchedEffect(window, light) {
             if (window != null) WindowCompat.getInsetsController(window, window.decorView).run {
                 isAppearanceLightStatusBars = light

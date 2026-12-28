@@ -1,7 +1,6 @@
 package com.eggfine.hypergo.alive
 
 import android.content.Context
-import android.net.Uri
 import java.io.File
 import java.io.FilterInputStream
 import java.io.InputStream
@@ -10,11 +9,10 @@ import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 
 /**
- * Films and character strokes that only exist inside the original packages. They are not part of
- * HyperGO; the user takes them from the firmware.
+ * Films and character strokes that only exist inside the original packages. They are not part of HyperGO: they come
+ * as [AlivePack], or the user takes them from the firmware.
  */
 object OriginalFiles {
-    private const val FLOWERS = 4
     private const val CLIPS = 5
     private val flower = Regex("assets/video/mz_video_wallpaper_m2582_v([1-4])\\.mp4")
     private val clip = Regex("assets/video/aod_style_(?:[a-z]+_)?([1-5])(\\.mp4|_start\\.png)")
@@ -29,7 +27,6 @@ object OriginalFiles {
     internal fun strokes(context: Context): File = File(AliveSettings.folder(context), "strokes.zip")
 
     fun hasFlower(context: Context, variant: Int): Boolean = flower(context, variant).length() > 0L
-    fun hasFlowers(context: Context): Boolean = (1..FLOWERS).all { hasFlower(context, it) }
     fun hasClips(context: Context): Boolean =
         (1..CLIPS).all { clip(context, it).length() > 0L && clipStart(context, it).length() > 0L }
 
@@ -37,8 +34,7 @@ object OriginalFiles {
     fun hasStrokes(context: Context): Boolean = strokes(context).length() > ALL_STROKES
 
     /** Looks through a package or archive, also in packages inside an archive. Returns whether anything was found. */
-    fun import(context: Context, source: Uri): Boolean {
-        val input = context.contentResolver.openInputStream(source) ?: return false
+    fun import(context: Context, input: InputStream): Boolean {
         val folder = AliveSettings.folder(context)
         val part = File(folder, "strokes.zip.part")
         var strokes: ZipOutputStream? = null

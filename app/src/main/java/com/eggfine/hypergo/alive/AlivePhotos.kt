@@ -25,6 +25,16 @@ object AlivePhotos {
 
     fun has(context: Context, home: Boolean): Boolean = file(context, home).length() > 0L
 
+    /** Changes with the photos themselves, not with how they are shown. */
+    internal fun stamp(context: Context): Long = file(context, false).lastModified() * 31 + file(context, true).lastModified()
+
+    /** Width by height of the photo, or `null` while there is only the sample. */
+    fun aspect(context: Context, home: Boolean): Float? {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(file(context, home).path, bounds)
+        return if (bounds.outWidth > 0 && bounds.outHeight > 0) bounds.outWidth.toFloat() / bounds.outHeight else null
+    }
+
     /** Copies a photo, so it stays when the original is moved or deleted. */
     fun import(context: Context, source: Uri, home: Boolean) {
         val picture = ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver, source)) { decoder, info, _ ->

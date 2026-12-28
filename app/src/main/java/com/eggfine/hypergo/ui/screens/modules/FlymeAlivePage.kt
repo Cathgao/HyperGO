@@ -5,37 +5,41 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.text.format.Formatter
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.Crossfade
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.AndroidEmbeddedExternalSurface
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -47,76 +51,89 @@ import com.eggfine.hypergo.R
 import com.eggfine.hypergo.alive.*
 import com.eggfine.hypergo.ui.designsystem.*
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.time.LocalTime
-import java.time.format.DateTimeFormatter
 
-/** The Alive wallpapers: one moving preview at the top and every design below it. */
+/** What works at once comes first. The flowers need a file of the user. */
+private val ORDER = listOf(AliveSeries.PHOTO, AliveSeries.COSMIC, AliveSeries.PHOENIX, AliveSeries.BUBBLE,
+    AliveSeries.MUSIC, AliveSeries.WORD, AliveSeries.FLOWER)
+
+/** A row shows this many before "All" leads on, as in the wallpaper library of Flyme. */
+private const val ROW = 5
+
+/** The wallpaper library of Flyme with the Alive wallpapers, one row a series. The [whole] library shows all of them. */
 @Composable
-internal fun FlymeAlivePage(contentPadding: PaddingValues, modifier: Modifier) {
+internal fun FlymeAlivePage(contentPadding: PaddingValues, modifier: Modifier, whole: Boolean, openAll: () -> Unit) {
     val context = LocalContext.current
     val settings = remember { AliveSettings.of(context) }
     val toast = flymeToast()
-    var chosen by rememberSaveable { mutableStateOf(settings.wallpaper.id) }
-    val wallpaper = AliveCatalog.find(chosen)
-    var scene by rememberSaveable { mutableStateOf(AliveScene.KEYGUARD) }
     var version by remember { mutableIntStateOf(settings.version) }
     var active by remember { mutableStateOf<String?>(null) }
+    var open by rememberSaveable { mutableStateOf<String?>(null) }
+    // Set while the user is away to allow the wallpaper. Coming back then goes on with it.
+    var waiting by rememberSaveable { mutableStateOf<String?>(null) }
+    var asking by remember { mutableStateOf(false) }
+    fun use(wallpaper: AliveWallpaper) {
+        if (!inUse(context) && WallpaperAccess.missing(context)) asking = true
+        else apply(context, settings, wallpaper, toast) { active = wallpaper.id }
+    }
     LifecycleResumeEffect(Unit) {
+        version = settings.version
         active = settings.wallpaper.id.takeIf { inUse(context) }
+        val id = waiting
+        waiting = null
+        if (id != null && !WallpaperAccess.missing(context)) use(AliveCatalog.find(id))
         onPauseOrDispose { }
     }
-    val pick: (AliveWallpaper) -> Unit = {
-        chosen = it.id
-        // Shows the change that the wallpaper is about.
-        if (scene == AliveScene.AOD) scene = AliveScene.KEYGUARD
-    }
-    val originals = rememberOriginals { version = settings.version }
-    // A setting of the photo or the words shows its effect at once.
-    fun changed(series: AliveSeries, on: AliveScene?) {
+    val importer = rememberImporter { version = settings.version }
+    val packs by AlivePacks.states.collectAsState()
+    // What has arrived is there at once.
+    LaunchedEffect(packs.keys) { version = settings.version }
+    var removing by remember { mutableStateOf(false) }
+    val pickPhoto = rememberPhotoPicker {
         version = settings.version
-        chosen = AliveCatalog.of(series).first().id
-        if (on != null) scene = on
+        open = AliveCatalog.of(AliveSeries.PHOTO).first().id
     }
+    val missing = remember(version) { AlivePack.entries.filterTo(hashSetOf()) { !it.isHere(context) } }
+    val shelf = Shelf(version, active, missing, packs, { pickPhoto(false) }) { open = it.id }
+    val removable = remember(version, active, packs.keys) { AlivePacks.removable(context, active?.let(AliveCatalog::find)) }
+
     HyperGoPageList(contentPadding, modifier) {
-        item("alive_preview") {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 12.dp),
-                horizontalAlignment = Alignment.CenterHorizontally) {
-                PhonePreview(wallpaper, scene, version)
-                SceneTabs(scene) { scene = it }
-                Text(stringResource(wallpaper.series.hint()), Modifier.padding(top = 4.dp, bottom = 16.dp).widthIn(max = 420.dp),
-                    color = LocalHyperGoColors.current.secondaryText, fontSize = 14.sp, lineHeight = 20.sp, textAlign = TextAlign.Center)
-                val ready = !wallpaper.needsOriginal || remember(version, chosen) { OriginalFiles.hasFlower(context, wallpaper.variant) }
-                val used = active == wallpaper.id
-                FlymeFootButton(
-                    stringResource(if (!ready) R.string.alive_import_first else if (used) R.string.alive_in_use else R.string.alive_apply),
-                    if (ready) !used else !originals.busy, Modifier.padding(horizontal = 36.dp).padding(bottom = 16.dp)
-                ) { if (ready) apply(context, settings, wallpaper, toast) { active = wallpaper.id } else originals.open() }
-            }
-        }
-        AliveSeries.entries.forEach { series ->
-            item(series.name) {
-                FlymeSection(stringResource(series.title))
-                when (series) {
-                    AliveSeries.PHOTO -> AlivePhotoSettings(settings, version) { changed(series, it) }
-                    AliveSeries.WORD -> AliveWordSettings(settings, version) { changed(series, it) }
-                    else -> Designs(AliveCatalog.of(series), chosen, version, pick)
-                }
-            }
+        ORDER.forEach { series ->
+            item(series.name) { Column(Modifier.fillMaxWidth().padding(bottom = 15.dp)) { Series(series, shelf, if (whole) null else openAll) } }
         }
         item("originals") {
-            if (!originals.complete(version)) {
+            if (missing.isNotEmpty() || removable.isNotEmpty()) {
                 FlymeSection(stringResource(R.string.alive_originals))
                 FlymeGroup {
-                    FlymeCommand(stringResource(R.string.alive_import),
-                        stringResource(if (originals.busy) R.string.alive_importing else R.string.alive_import_hint),
-                        enabled = !originals.busy, click = originals::open)
+                    if (missing.isNotEmpty()) FlymeCommand(stringResource(R.string.alive_import),
+                        stringResource(if (importer.busy) R.string.alive_importing else R.string.alive_import_hint),
+                        enabled = !importer.busy, click = importer::open)
+                    if (removable.isNotEmpty()) FlymeCommand(stringResource(R.string.alive_pack_remove),
+                        remember(removable, version) { Formatter.formatShortFileSize(context, AlivePacks.sizeOf(context, removable)) }) { removing = true }
                 }
             }
         }
     }
+    AlivePreview(open?.let(AliveCatalog::find), settings, version, active, { open = null }, ::use, pickPhoto) { version = settings.version }
+    HyperGoModalDialog(show = removing, title = stringResource(R.string.alive_pack_remove), summary = stringResource(R.string.alive_pack_remove_hint),
+        onDismissRequest = { removing = false }, actions = {
+            HyperGoDialogButton(stringResource(R.string.cancel), { removing = false }, Modifier.weight(1f))
+            HyperGoDialogButton(stringResource(R.string.light_delete), {
+                removing = false
+                AlivePacks.remove(context, removable)
+                version = settings.version
+            }, Modifier.weight(1f), isPrimary = true)
+        })
+    HyperGoModalDialog(show = asking, title = stringResource(R.string.alive_allow_title), summary = stringResource(R.string.alive_allow_hint),
+        onDismissRequest = { asking = false }, actions = {
+            HyperGoDialogButton(stringResource(R.string.cancel), { asking = false }, Modifier.weight(1f))
+            HyperGoDialogButton(stringResource(R.string.alive_allow_open), {
+                asking = false
+                waiting = open
+                if (!WallpaperAccess.openSettings(context)) waiting = null
+            }, Modifier.weight(1f), isPrimary = true)
+        })
 }
 
 private fun AliveSeries.hint() = when (this) {
@@ -149,138 +166,220 @@ private fun apply(context: Context, settings: AliveSettings, wallpaper: AliveWal
     }.onFailure { toast(R.string.alive_no_picker, false) }
 }
 
+/** What the rows of the library need to know and can do. */
+private class Shelf(
+    val version: Int, val active: String?, val missing: Set<AlivePack>, val packs: Map<AlivePack, AlivePacks.State>,
+    val pickPhoto: () -> Unit, val open: (AliveWallpaper) -> Unit
+)
+
+/** One series: a row to push aside, or without [openAll] a grid of everything. */
 @Composable
-private fun PhonePreview(wallpaper: AliveWallpaper, scene: AliveScene, version: Int) {
+private fun Series(series: AliveSeries, shelf: Shelf, openAll: (() -> Unit)?) {
     val context = LocalContext.current
-    val dark = LocalIsDarkTheme.current
-    val window = LocalWindowInfo.current.containerSize
-    val shape = RoundedCornerShape(26.dp)
-    val stage = remember { AliveStage(context, endless = true) }
-    DisposableEffect(stage) { onDispose { stage.release() } }
-    LifecycleResumeEffect(stage) {
-        stage.visible(true)
-        onPauseOrDispose { stage.visible(false) }
-    }
-    val leaning = wallpaper.series == AliveSeries.BUBBLE || wallpaper.series == AliveSeries.WORD
-    LifecycleResumeEffect(stage, leaning) {
-        val tilt = AliveTilt(context, stage)
-        if (leaning) tilt.start()
-        onPauseOrDispose { tilt.stop() }
-    }
-    LaunchedEffect(stage, wallpaper) { stage.select(wallpaper) }
-    LaunchedEffect(stage, scene) { stage.show(scene) }
-    LaunchedEffect(stage, dark) { stage.dark(dark) }
-    var seen by remember { mutableIntStateOf(version) }
-    LaunchedEffect(stage, version) {
-        if (seen != version) stage.refresh()
-        seen = version
-    }
-    val ratio = window.width.toFloat() / window.height.coerceAtLeast(1)
-    Box(
-        Modifier.height(384.dp).aspectRatio(ratio.coerceIn(.42f, .62f), matchHeightConstraintsFirst = true)
-            .clip(shape).background(Color.Black).border(.5.dp, LocalHyperGoColors.current.primaryText.copy(.12f), shape),
-        contentAlignment = Alignment.TopCenter
-    ) {
-        AndroidEmbeddedExternalSurface(Modifier.fillMaxSize(), isOpaque = true) {
-            onSurface { surface, width, height ->
-                stage.attach(surface, width, height)
-                surface.onChanged { w, h -> stage.resize(w, h) }
-                surface.onDestroyed { stage.detach() }
+    val designs = remember(series) { AliveCatalog.of(series) }
+    val first: (@Composable () -> Unit)? =
+        if (series == AliveSeries.PHOTO) ({ PlusTile(stringResource(R.string.alive_photo_pick), true, shelf.pickPhoto) }) else null
+    val item: @Composable (AliveWallpaper) -> Unit = { design ->
+        val pack = design.pack?.takeIf(shelf.missing::contains)
+        val state = pack?.let(shelf.packs::get)
+        LibraryItem(design, design.id == shelf.active, shelf.version, pack, state) {
+            when {
+                pack == null -> shelf.open(design)
+                state is AlivePacks.State.Running -> AlivePacks.stop(pack)
+                else -> AlivePacks.start(context, pack)
             }
         }
-        val clock by animateFloatAsState(if (scene == AliveScene.KEYGUARD) 1f else 0f, label = "clock")
-        PreviewClock(Modifier.padding(top = 44.dp).alpha(clock))
+    }
+    SeriesTitle(stringResource(series.title), openAll.takeIf { designs.size > ROW })
+    val note = if (designs.any { it.pack in shelf.missing }) R.string.alive_pack_hint else if (openAll == null) series.hint() else null
+    if (note != null) Text(stringResource(note), Modifier.padding(horizontal = 15.dp).padding(top = 6.dp),
+        color = LocalHyperGoColors.current.secondaryText, fontSize = 14.sp, lineHeight = 20.sp)
+    if (openAll == null) return Shelves(designs, first, item)
+    // The wallpaper in use is always among the shown ones.
+    val used = designs.firstOrNull { it.id == shelf.active }
+    val shown = designs.take(ROW).let { if (used == null || used in it) it else listOf(used) + it.dropLast(1) }
+    LazyRow(Modifier.fillMaxWidth().padding(top = 12.dp), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (first != null) item("first") { first() }
+        items(shown, key = { it.id }) { item(it) }
     }
 }
 
+/** Asks for the photo of the lock screen, or for one of its own for the home screen. */
 @Composable
-private fun PreviewClock(modifier: Modifier) {
-    val now by produceState(LocalTime.now()) {
-        while (true) {
-            value = LocalTime.now()
-            delay(1000L * (60 - value.second))
+private fun rememberPhotoPicker(done: () -> Unit): (Boolean) -> Unit {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val toast = flymeToast()
+    val finish by rememberUpdatedState(done)
+    var home by rememberSaveable { mutableStateOf(false) }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        val second = home
+        scope.launch {
+            val good = withContext(Dispatchers.IO) { runCatching { AlivePhotos.import(context, uri, second) }.isSuccess }
+            if (good) finish() else toast(R.string.alive_photo_failed, false)
         }
     }
-    Text(remember(now) { DateTimeFormatter.ofPattern("HH:mm").format(now) }, modifier,
-        color = Color.White.copy(.92f), fontSize = 40.sp, lineHeight = 44.sp, fontWeight = FontWeight.Medium)
-}
-
-@Composable
-private fun SceneTabs(scene: AliveScene, select: (AliveScene) -> Unit) = FlymeTabs(
-    listOf(R.string.alive_scene_aod, R.string.alive_scene_lock, R.string.alive_scene_home).map { stringResource(it) },
-    scene.ordinal, Modifier.padding(top = 12.dp)) { select(AliveScene.entries[it]) }
-
-@Composable
-private fun Designs(designs: List<AliveWallpaper>, chosen: String, version: Int, pick: (AliveWallpaper) -> Unit) {
-    val first = remember(designs) { designs.indexOfFirst { it.id == chosen }.coerceAtLeast(0) }
-    LazyRow(
-        state = rememberLazyListState(first), contentPadding = PaddingValues(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp).selectableGroup()
-    ) {
-        items(designs, key = { it.id }) { design -> Design(design, design.id == chosen, version) { pick(design) } }
+    return {
+        home = it
+        picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
     }
 }
 
 @Composable
-private fun Design(design: AliveWallpaper, selected: Boolean, version: Int, click: () -> Unit) {
+private fun SeriesTitle(title: String, all: (() -> Unit)?) {
     val c = LocalHyperGoColors.current
-    val ring by animateColorAsState(if (selected) c.accent else Color.Transparent, label = "design")
-    Column(Modifier.width(THUMB_WIDTH + 8.dp).selectable(selected, role = Role.RadioButton, onClick = click),
-        horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.border(2.dp, ring, RoundedCornerShape(15.dp)).padding(4.dp)) { AliveStill(design, THUMB_WIDTH, version) }
-        Text(stringResource(design.name), Modifier.padding(top = 6.dp, bottom = 4.dp),
-            color = if (selected) c.accent else c.primaryText, fontSize = 13.sp, lineHeight = 17.sp,
-            fontWeight = FontWeight.Medium, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    Row(Modifier.fillMaxWidth().padding(start = 15.dp, end = 11.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(title, Modifier.weight(1f), color = c.primaryText, fontSize = 16.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium)
+        if (all != null) Text(stringResource(R.string.alive_all),
+            Modifier.clip(RoundedCornerShape(6.dp)).clickable(role = Role.Button, onClick = all).padding(horizontal = 4.dp, vertical = 1.dp),
+            color = c.accent, fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.Medium)
     }
+}
+
+/** As many columns as fit, filled to both edges. */
+@Composable
+private fun Shelves(designs: List<AliveWallpaper>, first: (@Composable () -> Unit)?, item: @Composable (AliveWallpaper) -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 12.dp)) {
+        val columns = ((maxWidth + 8.dp) / (ITEM_WIDTH + 8.dp)).toInt().coerceAtLeast(2)
+        val gap = ((maxWidth - ITEM_WIDTH * columns) / (columns - 1)).coerceIn(8.dp, 24.dp)
+        val tiles = listOfNotNull(first) + designs.map { design -> @Composable { item(design) } }
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            tiles.chunked(columns).forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(gap)) { row.forEach { it() } } }
+        }
+    }
+}
+
+@Composable
+private fun LibraryItem(design: AliveWallpaper, used: Boolean, version: Int, pack: AlivePack?, state: AlivePacks.State?, click: () -> Unit) {
+    val c = LocalHyperGoColors.current
+    Column(Modifier.width(ITEM_WIDTH).clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button, onClick = click).semantics { selected = used }) {
+        Box {
+            AliveStill(design, ITEM_WIDTH, version)
+            val corner = Modifier.align(Alignment.BottomEnd).padding(end = 8.dp, bottom = 8.dp)
+            if (pack != null) FetchMark(pack, state, corner) else if (used) UsedMark(corner)
+        }
+        Text(stringResource(design.name), Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 9.dp),
+            color = if (used) c.accent else c.primaryText, fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.Medium,
+            maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (pack != null) Text(fetchText(pack, state), Modifier.fillMaxWidth().offset(y = (-7).dp),
+            color = if (state is AlivePacks.State.Failed) LocalFlymeTones.current.error else c.secondaryText, fontSize = 12.sp, lineHeight = 16.sp)
+    }
+}
+
+/** How large it is, how far it has come, or why it did not. */
+@Composable
+internal fun fetchText(pack: AlivePack, state: AlivePacks.State?): String = when (state) {
+    is AlivePacks.State.Running -> if (state.waiting) stringResource(R.string.alive_pack_waiting) else stringResource(R.string.alive_pack_running, (state.done * 100 / pack.size).toInt())
+    is AlivePacks.State.Failed -> stringResource(state.reason)
+    null -> Formatter.formatShortFileSize(LocalContext.current, pack.size)
+}
+
+/** An arrow to fetch it, and while it is coming a ring that fills, with a square to stop it. */
+@Composable
+internal fun FetchMark(pack: AlivePack, state: AlivePacks.State?, modifier: Modifier) {
+    val accent = LocalHyperGoColors.current.accent
+    val far by animateFloatAsState(if (state is AlivePacks.State.Running) state.done.toFloat() / pack.size else 0f, label = "far")
+    Canvas(modifier.size(24.dp).background(Color.Black.copy(.45f), CircleShape)) {
+        val line = 1.8.dp.toPx()
+        if (state is AlivePacks.State.Running) {
+            val at = Offset(line, line) * 1.4f
+            val ring = Size(size.width - 2 * at.x, size.height - 2 * at.y)
+            drawArc(Color.White.copy(.3f), 0f, 360f, false, at, ring, style = Stroke(line))
+            drawArc(accent, -90f, 360f * far, false, at, ring, style = Stroke(line, cap = StrokeCap.Round))
+            drawRect(Color.White, center - Offset(size.width, size.width) * .12f, size * .24f)
+        } else {
+            val s = size.width
+            drawLine(Color.White, Offset(s * .5f, s * .27f), Offset(s * .5f, s * .6f), line, StrokeCap.Round)
+            drawLine(Color.White, Offset(s * .36f, s * .47f), Offset(s * .5f, s * .61f), line, StrokeCap.Round)
+            drawLine(Color.White, Offset(s * .64f, s * .47f), Offset(s * .5f, s * .61f), line, StrokeCap.Round)
+            drawLine(Color.White, Offset(s * .34f, s * .73f), Offset(s * .66f, s * .73f), line, StrokeCap.Round)
+        }
+    }
+}
+
+@Composable
+internal fun UsedMark(modifier: Modifier) {
+    val accent = LocalHyperGoColors.current.accent
+    Canvas(modifier.size(20.dp).background(accent, CircleShape)) {
+        val s = size.width
+        val line = 1.8.dp.toPx()
+        drawLine(Color.White, Offset(s * .29f, s * .52f), Offset(s * .44f, s * .66f), line, StrokeCap.Round)
+        drawLine(Color.White, Offset(s * .44f, s * .66f), Offset(s * .72f, s * .36f), line, StrokeCap.Round)
+    }
+}
+
+/** The tile in front of a row that brings something in. */
+@Composable
+private fun PlusTile(label: String, enabled: Boolean, click: () -> Unit) {
+    val ink = LocalHyperGoColors.current.secondaryText
+    Column(Modifier.size(ITEM_WIDTH, ITEM_HEIGHT).clip(RoundedCornerShape(12.dp)).background(LocalFlymeTones.current.track)
+        .clickable(enabled, role = Role.Button, onClick = click).padding(horizontal = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        PlusSign(ink)
+        Text(label, Modifier.padding(top = 8.dp), color = ink, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
+    }
+}
+
+@Composable
+internal fun PlusSign(color: Color) = Canvas(Modifier.size(24.dp)) {
+    val line = 2.dp.toPx()
+    val edge = size.width / 8
+    drawLine(color, Offset(center.x, edge), Offset(center.x, size.height - edge), line)
+    drawLine(color, Offset(edge, center.y), Offset(size.width - edge, center.y), line)
 }
 
 /** A still of the lock screen, drawn by the wallpaper itself. */
 @Composable
 internal fun AliveStill(design: AliveWallpaper, width: Dp, version: Int = 0) {
-    val context = LocalContext.current
     val dark = LocalIsDarkTheme.current
-    val pixels = with(LocalDensity.current) { width.roundToPx() }
-    val picture by produceState<Bitmap?>(null, design, dark, version, pixels) {
-        value = AliveSnapshots.take(context, design, AliveScene.KEYGUARD, dark, pixels, (pixels / THUMB_RATIO).toInt())
+    val context = LocalContext.current
+    val height = width * (ITEM_HEIGHT / ITEM_WIDTH)
+    val (w, h) = with(LocalDensity.current) { width.roundToPx() to height.roundToPx() }
+    val picture by produceState<Bitmap?>(null, design, dark, version, w) {
+        // A flower that is not here yet shows a picture out of its film.
+        val still = if (design.series == AliveSeries.FLOWER && !OriginalFiles.hasFlower(context, design.variant)) STILLS[design.variant - 1] else null
+        value = if (still == null) AliveSnapshots.take(context, design, AliveScene.KEYGUARD, dark, w, h)
+            else withContext(Dispatchers.IO) { BitmapFactory.decodeResource(context.resources, still) }
     }
-    Box(Modifier.size(width, width / THUMB_RATIO).clip(RoundedCornerShape(width * .16f))
-        .background(LocalHyperGoColors.current.primaryText.copy(.06f))) {
+    StillImage(picture, width, height, if (width < 80.dp) width * .16f else 12.dp)
+}
+
+@Composable
+internal fun StillImage(picture: Bitmap?, width: Dp, height: Dp, corner: Dp, alignment: Alignment = Alignment.Center) {
+    Box(Modifier.size(width, height).clip(RoundedCornerShape(corner)).background(LocalFlymeTones.current.track)) {
         Crossfade(picture, label = "still") { still ->
-            if (still != null) Image(remember(still) { still.asImageBitmap() }, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            if (still != null) Image(remember(still) { still.asImageBitmap() }, null, Modifier.fillMaxSize(), alignment, ContentScale.Crop)
         }
     }
 }
 
-/** Takes films and strokes out of the original packages. */
-private class Originals(private val context: Context, private val choose: () -> Unit) {
+/** Takes the material from files, for those who cannot reach GitHub. */
+private class Importer(private val choose: () -> Unit) {
     var busy by mutableStateOf(false)
 
     fun open() = choose()
-
-    @Composable
-    fun complete(version: Int): Boolean = remember(version) {
-        OriginalFiles.hasFlowers(context) && OriginalFiles.hasClips(context) && OriginalFiles.hasStrokes(context)
-    }
 }
 
 @Composable
-private fun rememberOriginals(imported: () -> Unit): Originals {
+private fun rememberImporter(imported: () -> Unit): Importer {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val holder = remember { arrayOfNulls<Originals>(1) }
+    val holder = remember { arrayOfNulls<Importer>(1) }
     val toast = flymeToast()
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         holder[0]?.busy = true
         scope.launch {
-            val found = withContext(Dispatchers.IO) { runCatching { OriginalFiles.import(context, uri) }.getOrDefault(false) }
+            val found = withContext(Dispatchers.IO) { runCatching { AlivePacks.import(context, uri) }.getOrDefault(false) }
             holder[0]?.busy = false
             toast(if (found) R.string.alive_import_done else R.string.alive_import_none, found)
             imported()
         }
     }
-    return remember { Originals(context) { picker.launch(arrayOf("*/*")) }.also { holder[0] = it } }
+    return remember { Importer { picker.launch(arrayOf("*/*")) }.also { holder[0] = it } }
 }
 
-private val THUMB_WIDTH = 76.dp
-private const val THUMB_RATIO = 1220f / 2656f
+private val STILLS = listOf(R.drawable.alive_flower_still_1, R.drawable.alive_flower_still_2, R.drawable.alive_flower_still_3, R.drawable.alive_flower_still_4)
+private val ITEM_WIDTH = 103.dp
+private val ITEM_HEIGHT = 229.dp

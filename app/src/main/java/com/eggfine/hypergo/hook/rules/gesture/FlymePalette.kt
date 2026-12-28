@@ -177,20 +177,21 @@ internal class FlymePalette(context: Context) : View(context) {
             return
         }
         if (alphabet.isEmpty()) return
-        val railHeight = min(h - 8f, alphabet.size * (16f + 1f / dp) + 16f).coerceAtLeast(18f)
+        // Every letter needs room for a line of icons beside it.
+        val railHeight = min(h - 2 * IndexGrid.inset(size) + 16f, alphabet.size * (16f + 1f / dp) + 16f).coerceAtLeast(18f)
         val railTop = ((h - railHeight) / 2).coerceAtLeast(0f)
         rail.set(if (right) w - 28f else 0f, railTop, if (right) w else 28f, railTop + railHeight)
         if (initial && startY > 0) group = groupAt(startY / dp)
-        arrange(if (initial && startY > 0) startY / dp else letterY(group))
+        arrange()
     }
 
-    /** Puts the apps of the letter next to the finger. */
-    private fun arrange(finger: Float) {
+    /** Puts the apps next to their letter. */
+    private fun arrange() {
         entries = groups.getValue(alphabet[group])
         more = false
-        val next = IndexGrid(width / dp, height / dp, size, right, entries.size, finger)
+        val next = IndexGrid(width / dp, height / dp, size, right, entries.size, letterY(group))
         grid = next
-        points = List(entries.size) { next.icon(it, size) }
+        points = List(entries.size, next::icon)
         scroll = scroll.coerceIn(0f, next.hidden)
         invalidate()
     }
@@ -279,12 +280,12 @@ internal class FlymePalette(context: Context) : View(context) {
                 if (group != next) {
                     group = next
                     scroll = 0f
+                    arrange()
                     tick()
                 }
                 lastX = x
                 lastY = y
             }
-            arrange(y)
             if (up) { lastX = -1f; lastY = -1f }
             // An opening edge swipe ends here if it never entered an app. A separate
             // tap on a letter in the button-opened picker still lets the user browse.
@@ -295,7 +296,7 @@ internal class FlymePalette(context: Context) : View(context) {
             cornerSelection(width / dp, height / dp, x, y, right, points, size, ViewConfiguration.get(context).scaledTouchSlop / dp)
         } else {
             val g = grid ?: return
-            move(if (up) 0 else if (y < g.listTop) -1 else if (y >= g.listBottom) 1 else 0)
+            move(if (up) 0 else g.way(y))
             g.at(x, y, scroll)
         }
         if (up) { lastX = -1f; lastY = -1f }
@@ -306,7 +307,7 @@ internal class FlymePalette(context: Context) : View(context) {
             val pt = points[i]
             val small = corner || held || config.holdForWindow && SystemClock.uptimeMillis() - selectedAt >= ViewConfiguration.getLongPressTimeout()
             select(-1)
-            onPick(app, small, (pt.x * dp).roundToInt(), ((pt.y - if (corner) 0f else scroll) * dp).roundToInt())
+            onPick(app, small, (pt.x * dp).roundToInt(), ((pt.y + (grid?.takeIf { !corner }?.drift(scroll) ?: 0f)) * dp).roundToInt())
         } else if (more && i == entries.size) {
             select(-1)
             present(apps, config, FlymeEdge.Kind.INDEX, right, 0f)
@@ -381,31 +382,35 @@ internal class FlymePalette(context: Context) : View(context) {
         // The chosen letter only turns fully white.
         for (i in alphabet.indices) label(canvas, alphabet[i], if (right) w - 10f else 10f, letterY(i),
             min(12f, (rail.height() - 16f) / alphabet.size), if (i == group) Color.WHITE else Color.argb(120, 255, 255, 255))
-        paint.color = 0x7f000000
-        canvas.drawCircle(g.letter.x, g.letter.y, 25f, paint)
-        label(canvas, alphabet[group], g.letter.x, g.letter.y, 32f, Color.WHITE)
+        g.letter?.let {
+            paint.color = 0x7f000000
+            canvas.drawCircle(it.x, it.y, 25f, paint)
+            label(canvas, alphabet[group], it.x, it.y, 32f, Color.WHITE)
+        }
+        val drift = g.drift(scroll)
         val faded = g.hidden > 0f
         val before = if (faded) canvas.saveLayer(0f, g.listTop, w, g.listBottom, null) else canvas.save()
         canvas.clipRect(0f, g.listTop, w, g.listBottom)
         for (i in entries.indices) {
             val lift = 18f * when (i) { selected -> highlight; previous -> sink; else -> 0f }
             val pt = points[i]
-            val cy = pt.y - scroll - lift
+            val cy = pt.y + drift - lift
             if (cy < g.listTop - g.row || cy > g.listBottom + g.row) continue
             val r = size / 2f * if (i == selected && held) 1.1f else 1f
             paint.color = Color.WHITE
             dst.set(pt.x - r, cy - r, pt.x + r, cy + r)
             canvas.drawBitmap(entries[i].icon, null, dst, paint)
-            label(canvas, entries[i].label, pt.x, g.name(i).y - scroll - lift, 12f, Color.WHITE, g.column - 6f)
+            label(canvas, entries[i].label, pt.x, cy + g.name, 12f, Color.WHITE, g.column - 6f)
         }
         if (faded) {
-            if (scroll > 0f) edge(canvas, g.listTop, g.listTop + EDGE, w)
-            if (scroll < g.hidden) edge(canvas, g.listBottom, g.listBottom - EDGE, w)
+            if (if (g.up) scroll < g.hidden else scroll > 0f) edge(canvas, g.listTop, g.listTop + EDGE, w)
+            if (if (g.up) scroll > 0f else scroll < g.hidden) edge(canvas, g.listBottom, g.listBottom - EDGE, w)
         }
         canvas.restoreToCount(before)
         if (faded) {
             val length = min(184f, g.listBottom - g.listTop - 18f)
-            val y = g.listTop + 18f + (g.listBottom - g.listTop - 18f - length) * scroll / g.hidden
+            val part = if (g.up) 1f - scroll / g.hidden else scroll / g.hidden
+            val y = g.listTop + 18f + (g.listBottom - g.listTop - 18f - length) * part
             val x = if (right) w - IndexGrid.SIDE - 4f else IndexGrid.SIDE
             paint.color = 0x0dffffff
             canvas.drawRoundRect(x, y, x + 4f, y + length, 2f, 2f, paint)

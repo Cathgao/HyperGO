@@ -39,11 +39,15 @@ fun FlymePage(
     modifier: Modifier = Modifier, onOpen: (HyperGoSubPage) -> Unit, onUpdate: UpdateSystem
 ) {
     if (page == HyperGoSubPage.FLYME) {
-        FlymeDirectory(config, contentPadding, modifier, onOpen, onUpdate)
+        FlymeDirectory(config, contentPadding, modifier, onOpen)
         return
     }
-    if (page == HyperGoSubPage.FLYME_ALIVE) {
-        FlymeAlivePage(contentPadding, modifier)
+    if (page == HyperGoSubPage.FLYME_ALIVE || page == HyperGoSubPage.FLYME_ALIVE_ALL) {
+        FlymeAlivePage(contentPadding, modifier, whole = page == HyperGoSubPage.FLYME_ALIVE_ALL) { onOpen(HyperGoSubPage.FLYME_ALIVE_ALL) }
+        return
+    }
+    if (page == HyperGoSubPage.FLYME_ICONS) {
+        FlymeIconsPage(contentPadding, modifier)
         return
     }
     val f = config.flyme

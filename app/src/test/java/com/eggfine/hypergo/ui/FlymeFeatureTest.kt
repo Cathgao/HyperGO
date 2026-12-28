@@ -1,7 +1,8 @@
 package com.eggfine.hypergo.ui
 
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
-import com.eggfine.hypergo.hook.core.withFlymeSet
+import com.eggfine.hypergo.hook.core.FlymeConfig
+import com.eggfine.hypergo.hook.core.GestureNavConfig
 import com.eggfine.hypergo.ui.screens.modules.ramp
 import com.eggfine.hypergo.ui.catalog.SettingCatalog
 import org.junit.Assert.*
@@ -10,8 +11,8 @@ import org.junit.Test
 class FlymeFeatureTest {
     @Test fun everyCatalogEntryCanBeOpenedInItsOwnSection() {
         val pages = SettingCatalog.onPage(HyperGoSubPage.FLYME).map(::flymeDestination).toSet()
-        // The wallpapers keep their choices themselves and have no entry among the module settings.
-        assertEquals(HyperGoSubPage.entries.filter { it.flymeDetail }.toSet() - HyperGoSubPage.FLYME_ALIVE, pages)
+        // The wallpapers and icons keep their choices themselves and have no entry among the module settings.
+        assertEquals(HyperGoSubPage.entries.filter { it.flymeDetail }.toSet() - setOf(HyperGoSubPage.FLYME_ALIVE, HyperGoSubPage.FLYME_ALIVE_ALL, HyperGoSubPage.FLYME_ICONS), pages)
         assertEquals(7, pages.size)
     }
 
@@ -26,7 +27,9 @@ class FlymeFeatureTest {
     }
 
     @Test fun sharedMbackCountsOnceInTheFeatureGrid() {
-        val state = HyperGoUiState(system = SystemModulesConfig().withFlymeSet(true))
+        val state = HyperGoUiState(system = SystemModulesConfig(
+            gestureNav = GestureNavConfig(mBackEnabled = true),
+            flyme = FlymeConfig(corners = true, hover = true, light = true, index = true)))
         assertEquals(5, state.activeCount(HomeCategory.FLYME))
         assertEquals(0, state.activeCount(HomeCategory.HOME_GESTURES))
         assertEquals(1, state.activeCounts[HyperGoSubPage.GESTURE_BAR])

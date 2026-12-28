@@ -70,6 +70,25 @@ class FiveGAccessTest {
         assertEquals(3, LazyPhone.defaultCalls)
     }
 
+    @Test fun aFailedReadIsReportedWithItsRealCause() {
+        val failures = mutableListOf<Throwable>()
+        LazyPhone.ready = false
+        val lazy = FiveGAccess.resolve(LazyPhone::class.java) { failures += it }
+        assertTrue(failures.isEmpty())
+        assertNull(lazy.read())
+        assertEquals("Context not ready", failures.single().message)
+        LazyPhone.ready = true
+        assertNotNull(lazy.read())
+        assertEquals(1, failures.size)
+
+        // A phone without 5G is not a failure.
+        val phone = Phone.phone
+        phone.available = false
+        assertNull(FiveGAccess.resolve(Phone::class.java) { failures += it }.read())
+        phone.available = true
+        assertEquals(1, failures.size)
+    }
+
     @Test fun noWritesAfterFailedReadOrLossOfCapability() {
         val radio = FiveGAccess.resolve(Phone::class.java)
         val phone = Phone.phone

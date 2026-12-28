@@ -165,6 +165,11 @@ fun GestureBarPage(
             Spacer(Modifier.height(6.dp))
         }
 
+        if (!config.gestureNav.gestureBarHidden) item(key = "nav_shortcuts") {
+            BarShortcutsCard(config, onUpdate)
+            Spacer(Modifier.height(6.dp))
+        }
+
         item {
             HyperGoCard {
                 if (!config.gestureNav.mBackEnabled) {

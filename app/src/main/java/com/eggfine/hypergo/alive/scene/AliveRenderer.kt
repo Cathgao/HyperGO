@@ -50,6 +50,9 @@ internal abstract class AliveRenderer {
     /** Whether music is playing. */
     open fun playing(playing: Boolean) = Unit
 
+    /** Moves the photo of the lock screen and the one of the home screen while a finger drags it, each 0 to 1. */
+    open fun place(lock: Float, home: Float) = Unit
+
     /** Called when the wallpaper becomes visible or hidden. */
     open fun visible(visible: Boolean) = Unit
 

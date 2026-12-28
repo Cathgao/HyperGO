@@ -26,8 +26,8 @@ internal class WordOutline(val path: Path, val bounds: RectF, val ink: Float) {
 internal class WordGlyph(val advance: Float, val outlines: List<WordOutline>)
 
 /**
- * Takes characters apart. The strokes of the original are used when they were imported; otherwise the
- * outline of the system font is cut where its parts do not touch.
+ * Takes characters apart. Chinese ones come with the strokes of the original. Letters and numerals are not among them,
+ * so the outline of the system font is cut where its parts do not touch.
  */
 internal class WordGlyphs(context: Context) {
     private val strokes = OriginalFiles.strokes(context)
