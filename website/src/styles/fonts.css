@@ -1,0 +1,32 @@
+@font-face {
+  font-family: "Mona Sans Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+  src: url("@fontsource-variable/mona-sans/files/mona-sans-latin-wdth-normal.woff2")
+    format("woff2");
+  /* Without the quotation marks and dashes that Chinese text sets at full width. */
+  unicode-range:
+    U+0020-00B6, U+00B8-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC,
+    U+20AC, U+2122, U+2191-2193, U+2212;
+}
+/* The marks left out above, for languages that set them narrow. The same file, so it is not loaded twice. */
+@font-face {
+  font-family: "Mona Sans Marks";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+  src: url("@fontsource-variable/mona-sans/files/mona-sans-latin-wdth-normal.woff2")
+    format("woff2");
+  unicode-range: U+00B7, U+2000-206F;
+}
+/* Noto Sans SC, cut down by scripts/subset-font.ts */
+@font-face {
+  font-family: "HyperGO Display";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500 900;
+  src: url("../fonts/hypergo-display.woff2") format("woff2");
+}

@@ -1,0 +1,108 @@
+{
+  "ref": "v1.6.0-canary",
+  "settings": 431,
+  "pages": 49,
+  "separator": ", ",
+  "categories": [
+    {
+      "id": "status-bar",
+      "title": "Barre d’état",
+      "summary": "Disposition, horloge, signal, Wi-Fi, batterie, débit"
+    },
+    {
+      "id": "hyperisland",
+      "title": "HyperIsland",
+      "summary": "Affichage permanent, notifications d’applis, fenêtres flottantes"
+    },
+    {
+      "id": "home-gestures",
+      "title": "Écran d’accueil et gestes",
+      "summary": "Barre de gestes, geste Retour, applis récentes, App Vault, fenêtres flottantes"
+    },
+    {
+      "id": "notif-control-center",
+      "title": "Notifications et centre de contrôle",
+      "summary": "Notifications, bulles, défilement, tuiles"
+    },
+    {
+      "id": "flyme",
+      "title": "Fonctions Flyme",
+      "summary": "mBack, index des applis et fenêtres flottantes"
+    },
+    {
+      "id": "ai-devices",
+      "title": "IA et appareils connectés",
+      "summary": "XiaoAi, casques Bluetooth, autres appareils, voiture, écran arrière"
+    },
+    {
+      "id": "apps",
+      "title": "Applis et installation",
+      "summary": "Restrictions d’installation, pubs, boutique, mises à jour"
+    },
+    {
+      "id": "privacy",
+      "title": "Confidentialité et sécurité",
+      "summary": "Antifraude, autorisations, verrouillage, captures, presse-papiers"
+    },
+    {
+      "id": "system",
+      "title": "Système",
+      "summary": "Affichage, performances, appels, fichiers, débogage sans fil"
+    }
+  ],
+  "texts": {
+    "active": "Activé",
+    "paused": "En pause",
+    "fusedIcon": "Icône combinée",
+    "pill": "Gélule",
+    "ring": "Anneau",
+    "double": "Double anneau",
+    "square": "Carré arrondi",
+    "color": "Anneau coloré",
+    "minimal": "Minimal",
+    "charging": "En charge",
+    "low": "Batterie faible",
+    "previewState": "Aperçu",
+    "topStart": "En haut à gauche",
+    "topEnd": "En haut à droite",
+    "bottomStart": "En bas à gauche",
+    "bottomEnd": "En bas à droite",
+    "clock": "Horloge",
+    "date": "Date",
+    "lunar": "Date lunaire",
+    "notifications": "Notifications",
+    "speed": "Débit réseau",
+    "bluetooth": "Bluetooth",
+    "alarm": "Alarme",
+    "timeAboveNotifications": "Heure au-dessus des notifications",
+    "dateBelowTime": "Date sous l’heure",
+    "iconsInTwoRows": "Icônes sur deux lignes",
+    "notificationsHint": "Les icônes de notification ne peuvent être qu’à gauche, en fin de ligne",
+    "alwaysIsland": "Toujours afficher HyperIsland",
+    "alwaysIslandNote": "Reste visible sur l’écran d’accueil, dans les applis, sur l’écran de verrouillage et par-dessus les notifications et le centre de contrôle",
+    "islandWidth": "Largeur en mode permanent",
+    "islandProgress": "Afficher la progression des applis dans HyperIsland",
+    "islandProgressNote": "Les notifications de progression d’applis tierces (téléchargements, repas, VTC, etc.) apparaissent sous forme de capsules",
+    "islandMedia": "Autoriser les applis multimédias en fenêtre depuis HyperIsland",
+    "islandMediaNote": "Balayez vers le bas sur une capsule de musique ou de vidéo pour l’ouvrir",
+    "tabHome": "Accueil",
+    "tabFeatures": "Fonctions",
+    "dualRow": "Deux lignes",
+    "myDevice": "Page « Mon appareil »",
+    "smallScreen": "Petit écran à une main",
+    "appearance": "Apparence"
+  },
+  "releases": {
+    "1.0.0": "Première version publique",
+    "1.1.0": "Taille et position de la ligne, moins d’énergie écran éteint",
+    "1.2.0": "Sept langues, fonctions épinglées",
+    "1.3.0": "Atelier de polices, barre d’état sur deux lignes",
+    "1.4.0": "Nouvel accueil, icône combinée, petit écran à une main",
+    "1.5.0": "Journal de fonctionnement, protection contre les plantages, style de l’horloge",
+    "1.5.1": "Corrections : infos de l’app, captures, rappel de redémarrage",
+    "1.5.2": "Effets de fêtes, partage des réglages et températures des composants",
+    "1.5.3": "Corrections de l’import des réglages, de l’annulation des imports d’effets lumineux et du moulin à vent de la fête des enfants",
+    "1.5.4": "Correction du plantage de l’interface système quand VoLTE est masqué, date lunaire dans les notifications et personnalisation du A de 5GA et de la couleur du mode performance",
+    "1.6.0": "Dossier Flyme avec mBack, fenêtres de coin et index latéral, sept séries de fonds Alive, horloge des notifications et classement de la batterie corrigés"
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "ref": "v1.6.0-canary",
+  "settings": 431,
+  "pages": 49,
+  "separator": ", ",
+  "categories": [
+    {
+      "id": "status-bar",
+      "title": "Status bar",
+      "summary": "Layout, clock, signal, Wi-Fi, battery, network speed"
+    },
+    {
+      "id": "hyperisland",
+      "title": "HyperIsland",
+      "summary": "Always-on display, app notifications, floating windows"
+    },
+    {
+      "id": "home-gestures",
+      "title": "Home screen and gestures",
+      "summary": "Gesture bar, back gesture, recents, App Vault, floating windows"
+    },
+    {
+      "id": "notif-control-center",
+      "title": "Notifications and Control Center",
+      "summary": "Notifications, bubbles, barrage, Control Center tiles"
+    },
+    {
+      "id": "flyme",
+      "title": "Flyme features",
+      "summary": "mBack, app index and floating windows"
+    },
+    {
+      "id": "ai-devices",
+      "title": "AI and connected devices",
+      "summary": "XiaoAi, Bluetooth headsets, other devices, car, rear display"
+    },
+    {
+      "id": "apps",
+      "title": "Apps and installation",
+      "summary": "Install restrictions, ads, App Store, system updates"
+    },
+    {
+      "id": "privacy",
+      "title": "Privacy and security",
+      "summary": "Anti-fraud, permissions, lock screen, screenshots, clipboard"
+    },
+    {
+      "id": "system",
+      "title": "System",
+      "summary": "Display, performance, calls, files, wireless debugging"
+    }
+  ],
+  "texts": {
+    "active": "Active",
+    "paused": "Paused",
+    "fusedIcon": "Combined icon",
+    "pill": "Pill",
+    "ring": "Ring",
+    "double": "Double ring",
+    "square": "Rounded square",
+    "color": "Colored ring",
+    "minimal": "Minimal",
+    "charging": "Charging",
+    "low": "Low battery",
+    "previewState": "Preview",
+    "topStart": "Top left",
+    "topEnd": "Top right",
+    "bottomStart": "Bottom left",
+    "bottomEnd": "Bottom right",
+    "clock": "Clock",
+    "date": "Date",
+    "lunar": "Lunar date",
+    "notifications": "Notifications",
+    "speed": "Network speed",
+    "bluetooth": "Bluetooth",
+    "alarm": "Alarm",
+    "timeAboveNotifications": "Time above notifications",
+    "dateBelowTime": "Date below the time",
+    "iconsInTwoRows": "Icons in two rows",
+    "notificationsHint": "Notification icons can only be on the left, at the end of a row",
+    "alwaysIsland": "Always show HyperIsland",
+    "alwaysIslandNote": "Stays visible on the home screen, in apps, on the lock screen and over notifications and Control Center",
+    "islandWidth": "Always-on width",
+    "islandProgress": "Show third-party progress on HyperIsland",
+    "islandProgressNote": "Download, food delivery, ride and similar progress notifications appear as capsules",
+    "islandMedia": "Allow floating windows from the island for all media apps",
+    "islandMediaNote": "Swipe down on a music or video capsule to open it",
+    "tabHome": "Home",
+    "tabFeatures": "Features",
+    "dualRow": "Two rows",
+    "myDevice": "“My device” page",
+    "smallScreen": "One-handed small screen",
+    "appearance": "Appearance"
+  },
+  "releases": {
+    "1.0.0": "First public release",
+    "1.1.0": "Row size and position, less power with the screen off",
+    "1.2.0": "Seven languages, pinned features",
+    "1.3.0": "Font workshop, two-row status bar",
+    "1.4.0": "New home page, combined icon, one-handed small screen",
+    "1.5.0": "Run record, crash protection, clock style in two rows",
+    "1.5.1": "Fixes for app info, screenshots and the restart reminder",
+    "1.5.2": "Holiday effects, configuration sharing and hardware temperatures",
+    "1.5.3": "Fixes for settings imports, undoing light imports and the Children’s Day pinwheel",
+    "1.5.4": "Fix for a System UI crash when hiding VoLTE, lunar dates in the notification shade, custom 5GA lettering and performance mode colors",
+    "1.6.0": "Flyme topic with mBack, corner windows, side index and pull-down hover, seven sets of Alive wallpapers, and fixes for the shade clock and the battery ranking"
+  }
+}

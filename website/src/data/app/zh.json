@@ -1,0 +1,108 @@
+{
+  "ref": "v1.6.0-canary",
+  "settings": 431,
+  "pages": 49,
+  "separator": "、",
+  "categories": [
+    {
+      "id": "status-bar",
+      "title": "状态栏",
+      "summary": "布局、时间、信号、Wi-Fi、电池、网速"
+    },
+    {
+      "id": "hyperisland",
+      "title": "超级岛",
+      "summary": "常驻显示、应用通知、小窗与手势"
+    },
+    {
+      "id": "home-gestures",
+      "title": "桌面与手势",
+      "summary": "提示线、返回手势、最近任务、负一屏、小窗"
+    },
+    {
+      "id": "notif-control-center",
+      "title": "通知与控制中心",
+      "summary": "通知、气泡、弹幕、控制中心磁贴"
+    },
+    {
+      "id": "flyme",
+      "title": "Flyme 专项复刻专题",
+      "summary": "mBack、侧边索引与小窗"
+    },
+    {
+      "id": "ai-devices",
+      "title": "AI 与互联",
+      "summary": "小爱、蓝牙耳机、跨设备、车载、背屏"
+    },
+    {
+      "id": "apps",
+      "title": "应用与安装",
+      "summary": "安装限制、广告、应用商店、系统更新"
+    },
+    {
+      "id": "privacy",
+      "title": "隐私与安全",
+      "summary": "反诈、权限、锁屏密码、截屏、剪贴板"
+    },
+    {
+      "id": "system",
+      "title": "系统",
+      "summary": "显示、性能、通话短信、文件、无线调试"
+    }
+  ],
+  "texts": {
+    "active": "已激活",
+    "paused": "已暂停",
+    "fusedIcon": "融合图标",
+    "pill": "胶囊",
+    "ring": "圆环",
+    "double": "双环",
+    "square": "方圆",
+    "color": "彩环",
+    "minimal": "极简",
+    "charging": "充电中",
+    "low": "低电量",
+    "previewState": "预览状态",
+    "topStart": "左上",
+    "topEnd": "右上",
+    "bottomStart": "左下",
+    "bottomEnd": "右下",
+    "clock": "时钟",
+    "date": "日期",
+    "lunar": "农历",
+    "notifications": "通知图标",
+    "speed": "网速",
+    "bluetooth": "蓝牙",
+    "alarm": "闹钟",
+    "timeAboveNotifications": "时间在上，通知在下",
+    "dateBelowTime": "日期在时间下方",
+    "iconsInTwoRows": "图标分两排",
+    "notificationsHint": "通知图标只能放在左侧，并排在这一排的最后",
+    "alwaysIsland": "始终显示超级岛",
+    "alwaysIslandNote": "在桌面、应用、锁屏、通知中心和控制中心都保持显示",
+    "islandWidth": "常驻宽度",
+    "islandProgress": "在超级岛显示第三方应用进度",
+    "islandProgressNote": "下载、外卖、打车等进度通知会显示为胶囊",
+    "islandMedia": "允许所有媒体应用从超级岛打开小窗",
+    "islandMediaNote": "在音乐或视频胶囊上下滑即可打开",
+    "tabHome": "首页",
+    "tabFeatures": "功能",
+    "dualRow": "双排状态栏",
+    "myDevice": "「我的设备」页",
+    "smallScreen": "单手小屏",
+    "appearance": "外观"
+  },
+  "releases": {
+    "1.0.0": "首次开源",
+    "1.1.0": "整行大小与垂直位置，息屏更省电",
+    "1.2.0": "7 种语言，常用功能可以固定",
+    "1.3.0": "字体工坊，双排状态栏",
+    "1.4.0": "新首页，融合图标，单手小屏",
+    "1.5.0": "运行记录，崩溃保护，双排里改时钟样式",
+    "1.5.1": "修复应用信息页、截屏和重开提示",
+    "1.5.2": "节日特效、配置分享和硬件温度显示",
+    "1.5.3": "修复配置导入、光效撤销和儿童节风车动画",
+    "1.5.4": "修复隐藏 VoLTE 导致的系统界面崩溃，优化大时钟居中，新增农历日期、5GA 样式和狂暴模式配色",
+    "1.6.0": "新增 Flyme 专题和七套 Alive 壁纸，修复通知中心时钟居中与耗电排行，截屏可隐藏状态栏"
+  }
+}
