@@ -318,24 +318,25 @@ function text(c, words, x, y, size, weight, color, align = 'left') {
   c.fillText(words, x, y);
 }
 
-async function banner(theme) {
+async function banner(theme, line) {
   // Two arrows as large as on the home page, measured from the height of the banner.
   const [out, c] = board(theme, 420, { unit: 1040, shift: [-1.42, 0], at: [0.62, 0.404, 0.94], tip: [0.72, 0.38, 0.92, 0], quiet: [-0.5, 0.35, 9, 10] });
   c.drawImage(app(400), 84, 88, 112, 112);
   text(c, 'HyperGO', 84, 288, 76, 800, theme.ink);
-  text(c, 'HyperOS 4 系统增强与定制', 88, 340, 27, 500, theme.soft);
+  text(c, line, 88, 340, 27, 500, theme.soft);
   return out;
 }
 
-async function phones(theme, name, shots) {
+/** Every shot is there in both languages and looks, except for those that look the [same] in all of them. */
+async function phones(theme, name, language, shots) {
   const height = 700;
   const [out, c] = board(theme, height, { at: [4, 4, 0.9], tip: [0.94, 0.2, 0.92, 0], quiet: [0.1, 0.8, 9, 10], layer: 1 });
   const width = 252;
   const tall = width * 1616 / 720;
   const space = (1280 - width * shots.length) / (shots.length + 1);
-  for (const [i, [file, label]] of shots.entries()) {
+  for (const [i, [file, label, same]] of shots.entries()) {
     const picture = new Image();
-    picture.src = `screens/${file}-${name}.webp`;
+    picture.src = same ? `screens/${file}.webp` : `screens/${file}${language}-${name}.webp`;
     await picture.decode();
     const x = space + i * (width + space);
     const y = 40;
@@ -369,12 +370,34 @@ window.draw = {
   'app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.webp': () => scaled(foreground(), 432),
   'app/src/main/res/drawable-nodpi/ic_hypergo_brand.webp': () => app(512)
 };
-for (const name in THEMES) {
-  window.draw[`docs/images/banner-${name}.webp`] = () => banner(THEMES[name]);
-  window.draw[`docs/images/app-${name}.webp`] = () =>
-    phones(THEMES[name], name, [['home', '首页'], ['features', '功能'], ['fused', '融合图标'], ['dual', '双排状态栏']]);
-  window.draw[`docs/images/more-${name}.webp`] = () =>
-    phones(THEMES[name], name, [['device', '「我的设备」页'], ['small', '单手小屏'], ['look', '界面风格与光效']]);
+
+// The README has pictures in Chinese and, for all other languages, in English.
+const WORDS = {
+  '': {
+    line: 'HyperOS 4 系统增强与定制',
+    app: ['首页', '功能', '融合图标', '双排状态栏'],
+    flyme: ['Flyme 专题', '历代 Flyme', '动手试特性', 'Alive 壁纸'],
+    more: ['「我的设备」页', '单手小屏', '界面风格与光效']
+  },
+  '-en': {
+    line: 'More options for HyperOS 4',
+    app: ['Home', 'Features', 'Combined icon', 'Two-row status bar'],
+    flyme: ['Flyme features', 'Every Flyme', 'Try each feature', 'Alive wallpapers'],
+    more: ['My device page', 'One-handed small screen', 'Styles and light effects']
+  }
+};
+const SHOTS = {
+  app: [['home'], ['features'], ['fused'], ['dual']],
+  flyme: [['topic'], ['age', true], ['try'], ['alive']],
+  more: [['device'], ['small'], ['look']]
+};
+for (const name in THEMES) for (const language in WORDS) {
+  const words = WORDS[language];
+  window.draw[`docs/images/banner${language}-${name}.webp`] = () => banner(THEMES[name], words.line);
+  for (const part in SHOTS) {
+    const shots = SHOTS[part].map(([file, same], i) => [file, words[part][i], same]);
+    window.draw[`docs/images/${part}${language}-${name}.webp`] = () => phones(THEMES[name], name, language, shots);
+  }
 }
 if (!location.search) for (const px of [320, 120, 60, 36]) document.getElementById('show').append(app(px));
 </script>
