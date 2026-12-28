@@ -468,11 +468,11 @@
     <string name="row_vertical_position_summary">Positive Werte verschieben nach unten, negative nach oben. Die Statusleiste auf dem Sperrbildschirm bewegt sich mit, das Kontrollzentrum bleibt gleich</string>
     <string name="page_dual_row">Zwei Zeilen</string>
     <string name="fused_icon">Kombiniertes Symbol</string>
-    <string name="fused_icon_summary">Akku, WLAN und Signal beider SIMs in einem Symbol, anstelle des Akkus</string>
+    <string name="fused_icon_summary">Akku, Wi-Fi und Signal beider SIMs in einem Symbol, anstelle des Akkus</string>
     <string name="row_item_in_fused_icon">%1$s (kombiniert)</string>
     <string name="dual_row_fused_hint">Das kombinierte Symbol ist so hoch wie beide Zeilen und immer am Rand. Auf seiner Seite lässt es sich auf eine Zeile setzen</string>
     <string name="fused_sample">Vorschau</string>
-    <string name="fused_sample_wifi">Mit WLAN</string>
+    <string name="fused_sample_wifi">Mit Wi-Fi</string>
     <string name="fused_sample_mobile">Mobile Daten</string>
     <string name="fused_sample_one_sim">Eine SIM</string>
     <string name="fused_sample_charging">Wird geladen</string>
@@ -487,7 +487,7 @@
     <string name="fused_look">Aussehen</string>
     <string name="fused_shape">Form</string>
     <string name="fused_size">Symbolgröße</string>
-    <string name="fused_wifi_size">Größe des WLAN-Zeichens</string>
+    <string name="fused_wifi_size">Größe des Wi-Fi-Zeichens</string>
     <string name="fused_stroke">Linienstärke</string>
     <string name="fused_length">Länge der Pille</string>
     <string name="fused_marks">Signalzeichen</string>
@@ -503,11 +503,11 @@
     <string name="fused_bottom">Unten</string>
     <string name="fused_level">Akkustand</string>
     <string name="fused_data_signal">Signal der Daten-SIM</string>
-    <string name="fused_wifi_strength">WLAN-Stärke</string>
+    <string name="fused_wifi_strength">Wi-Fi-Stärke</string>
     <string name="fused_sim1">Signal von SIM 1</string>
     <string name="fused_sim2">Signal von SIM 2</string>
     <string name="fused_both_sims">Signal beider SIMs</string>
-    <string name="fused_wifi_and_level">WLAN und Akkustand</string>
+    <string name="fused_wifi_and_level">Wi-Fi und Akkustand</string>
     <string name="fused_bolt">Ladesymbol</string>
     <string name="fused_nothing">Nichts</string>
     <string name="fused_colors">Farben</string>
@@ -522,7 +522,7 @@
     <string name="fused_dim">Deckkraft leerer Teile</string>
     <string name="fused_place">Position</string>
     <string name="fused_hide_originals">Ersetzte Symbole ausblenden</string>
-    <string name="fused_hide_originals_summary">WLAN oder Mobilfunksignal des Systems verschwinden, wenn das kombinierte Symbol sie zeigt</string>
+    <string name="fused_hide_originals_summary">Wi-Fi oder Mobilfunksignal des Systems verschwinden, wenn das kombinierte Symbol sie zeigt</string>
     <string name="fused_two_rows">So hoch wie beide Zeilen</string>
     <string name="fused_two_rows_summary">Bei zweizeiliger Statusleiste. Aus: in einer Zeile wie der Akku</string>
     <string name="fused_share_section">Teilen</string>
@@ -1891,6 +1891,7 @@
     <string name="release_1_5_3">Korrekturen beim Einstellungsimport, beim Rückgängigmachen von Lichtimporten und beim Windrad zum Kindertag</string>
     <string name="release_1_5_4">Absturz der Systemoberfläche beim Ausblenden von VoLTE behoben, Monddatum im Benachrichtigungsbereich sowie eigene 5GA-Schrift und Farben im Leistungsmodus</string>
     <string name="release_1_6_0">Flyme-Bereich mit mBack, Eckfenstern und Seitenindex, sieben Reihen Alive-Hintergründe sowie Korrekturen an der Uhr der Benachrichtigungen und der Akku-Rangliste</string>
+    <string name="release_1_6_1">Alle Flyme, Symbole für System-Apps, Aktionen für Gestenleiste und KI-Taste sowie Korrekturen an abstürzenden Alive-Hintergründen und zurückgesetzten Designs</string>
     <string name="channel_enable_first">Aktiviere zuerst diese Benachrichtigungskategorie</string>
     <string name="channel_save_failed">Speichern fehlgeschlagen. Öffne die Seite erneut.</string>
     <string name="screen_duration_value">Bildschirmzeit · %1$s</string>
@@ -2087,7 +2088,7 @@
     <string name="ai_key_missing_summary">Diese Einstellungen wirken nur auf Geräten mit KI-Taste</string>
     <string name="ai_key_locked">Bei gesperrtem Gerät</string>
     <string name="ai_key_locked_summary">Nur Taschenlampe, Kamera und Sperren funktionieren. Alles andere verlangt zuerst das Entsperren</string>
-    <string name="mobile_hide_on_wifi">Mobilfunksignal bei WLAN ausblenden</string>
+    <string name="mobile_hide_on_wifi">Mobilfunksignal bei Wi-Fi ausblenden</string>
     <string name="fly_corner_distance">Wischstrecke</string>
     <string name="fly_index_size">Symbolgröße im Index</string>
     <string name="fly_panel_speed">Animationstempo</string>
@@ -2109,6 +2110,14 @@
     <string name="fly_icons_back_done">HyperOS-Symbole wiederhergestellt</string>
     <string name="fly_icons_reboot">Nach einem Neustart verfügbar</string>
     <string name="fly_icons_failed">Die Symbole wurden nicht geändert. Bitte erneut versuchen.</string>
+    <string name="fly_fetch_title">Material herunterladen</string>
+    <string name="fly_fetch_text">Die Flyme-Generationen brauchen ihre Klingeltöne und Symbole. Der Download ist nur einmal nötig</string>
+    <string name="fly_fetch_icons_title">Symbole herunterladen</string>
+    <string name="fly_fetch_icons_text">Die Flyme-Symbole sind nicht in der App enthalten. Der Download ist nur einmal nötig</string>
+    <string name="fly_fetch">%1$s herunterladen</string>
+    <string name="fly_fetch_on">Fortsetzen</string>
+    <string name="fly_fetch_stop">Anhalten</string>
+    <string name="fly_fetch_later">Später</string>
     <string name="alive_scene_aod">Bildschirm aus</string>
     <string name="alive_scene_lock">Sperrbildschirm</string>
     <string name="alive_scene_home">Startbildschirm</string>

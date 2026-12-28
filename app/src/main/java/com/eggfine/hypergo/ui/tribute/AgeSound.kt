@@ -9,33 +9,33 @@ import android.media.SoundPool
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
-import androidx.annotation.RawRes
-import com.eggfine.hypergo.R
+import com.eggfine.hypergo.data.FlymePack
+import java.io.File
 
 /**
- * The sounds of Flyme itself, out of its firmware. A [ring] is the ringtone that a phone came with at that time, and
+ * The sounds of Flyme itself, out of its firmware, from [FlymePack.SOUNDS]. A [ring] is the ringtone that a phone came with at that time, and
  * it plays on as long as its generations are shown. They were not mixed equally loud, so each has a [level].
  */
-internal enum class Tone(@RawRes val file: Int, val level: Float, val ring: Boolean = true) {
+internal enum class Tone(val file: String, val level: Float, val ring: Boolean = true) {
     /** The default of Flyme 1. */
-    CRYSTAL(R.raw.flyme_ring_crystal, .42f),
+    CRYSTAL("ring_crystal.ogg", .42f),
     /** Flyme Tune Dream, the default from Flyme 2 to 4. The system files of Flyme 4.5 call it Technology. */
-    DREAM(R.raw.flyme_ring_dream, .39f),
+    DREAM("ring_dream.ogg", .39f),
     /** The default from Flyme 5.1 to 7, named after the system. */
-    FLYME(R.raw.flyme_ring_flyme, .39f),
+    FLYME("ring_flyme.ogg", .39f),
     /** Awaited, the default since Flyme 8. */
-    AWAITED(R.raw.flyme_ring_awaited, .59f),
+    AWAITED("ring_awaited.ogg", .59f),
     /** Lang Lang played the tune of Flyme for Flyme 10. */
-    PIANO(R.raw.flyme_ring_piano, .66f),
+    PIANO("ring_piano.ogg", .66f),
     /** Infinite Passion, the default of Flyme AIOS 2. */
-    PASSION(R.raw.flyme_ring_passion, .54f),
-    UNLOCK(R.raw.flyme_sound_unlock, 1f, false),
+    PASSION("ring_passion.ogg", .54f),
+    UNLOCK("sound_unlock.ogg", 1f, false),
     /** The system's sound of a touch. */
-    TOUCH(R.raw.flyme_sound_touch, .7f, false),
+    TOUCH("sound_touch.ogg", .7f, false),
     /** Something is lifted out of a list. */
-    HOLD(R.raw.flyme_sound_hold, 1f, false),
+    HOLD("sound_hold.ogg", 1f, false),
     /** One step of the wheel that numbers are picked with. */
-    WHEEL(R.raw.flyme_sound_wheel, .8f, false)
+    WHEEL("sound_wheel.ogg", .8f, false)
 }
 
 /** One ringtone that starts over at its end. */
@@ -79,7 +79,8 @@ internal class Rings(private val open: (Tone) -> Ring?) {
 }
 
 /** Plays them. Stays silent when the phone is silent or plays music. Main thread only. */
-internal class AgeSound(private val context: Context) {
+internal class AgeSound(context: Context) {
+    private val home = FlymePack.SOUNDS.home(context)
     private val audio = context.getSystemService(AudioManager::class.java)
     // Asked once: later it would hear itself, and so it would right after it was closed.
     private val quiet = audio.ringerMode != AudioManager.RINGER_MODE_NORMAL ||
@@ -99,7 +100,7 @@ internal class AgeSound(private val context: Context) {
     init {
         // All of them at once, as a number can be picked at any time. They are small.
         pool?.setOnLoadCompleteListener { _, id, status -> if (status == 0) ready += id }
-        pool?.let { pool -> Tone.entries.filter { !it.ring }.forEach { ids[it] = pool.load(context, it.file, 1) } }
+        pool?.let { pool -> Tone.entries.filter { !it.ring }.forEach { ids[it] = pool.load(File(home, it.file).path, 1) } }
         if (!quiet) audio.requestAudioFocus(focus)
     }
 
@@ -134,7 +135,7 @@ internal class AgeSound(private val context: Context) {
         private var wanted = false
         private val player = MediaPlayer().apply {
             setAudioAttributes(usage)
-            context.resources.openRawResourceFd(tone.file).use { setDataSource(it.fileDescriptor, it.startOffset, it.length) }
+            setDataSource(File(home, tone.file).path)
             isLooping = true
             setVolume(0f, 0f)
             setOnPreparedListener { isReady = true; if (wanted) play() }

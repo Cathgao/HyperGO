@@ -1891,6 +1891,7 @@
     <string name="release_1_5_3">設定の読み込み、光の効果の読み込み取り消し、こどもの日の風車を修正</string>
     <string name="release_1_5_4">VoLTE 非表示時にシステム UI が停止する問題を修正。通知パネルの旧暦表示、5GA の書式とパフォーマンスモードの色のカスタマイズに対応</string>
     <string name="release_1_6_0">mBack や側面インデックスを含む Flyme 特集と 7 種類の Alive 壁紙を追加。通知パネルの時計の中央揃えと電池使用量の順位を修正</string>
+    <string name="release_1_6_1">歴代の Flyme、システムアプリのアイコン、ジェスチャーバーと AI キーの動作を追加。Alive 壁紙の停止とテーマが元に戻る問題を修正</string>
     <string name="channel_enable_first">先にこの通知カテゴリをオンにしてください</string>
     <string name="channel_save_failed">通知設定を保存できませんでした。ページを開き直してください。</string>
     <string name="screen_duration_value">画面点灯時間 · %1$s</string>
@@ -2109,6 +2110,14 @@
     <string name="fly_icons_back_done">HyperOS のアイコンに戻しました</string>
     <string name="fly_icons_reboot">端末の再起動後に使えます</string>
     <string name="fly_icons_failed">アイコンを変更できませんでした。もう一度お試しください。</string>
+    <string name="fly_fetch_title">素材をダウンロード</string>
+    <string name="fly_fetch_text">歴代 Flyme には各世代の着信音とアイコンが必要です。ダウンロードは 1 回だけです</string>
+    <string name="fly_fetch_icons_title">アイコンをダウンロード</string>
+    <string name="fly_fetch_icons_text">Flyme のアイコンはアプリに含まれていません。ダウンロードは 1 回だけです</string>
+    <string name="fly_fetch">ダウンロード（%1$s）</string>
+    <string name="fly_fetch_on">ダウンロードを再開</string>
+    <string name="fly_fetch_stop">ダウンロードを停止</string>
+    <string name="fly_fetch_later">あとで</string>
     <string name="alive_scene_aod">画面オフ</string>
     <string name="alive_scene_lock">ロック画面</string>
     <string name="alive_scene_home">ホーム画面</string>

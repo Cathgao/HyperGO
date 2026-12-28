@@ -21,7 +21,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
 import java.util.PriorityQueue
 import kotlin.coroutines.CoroutineContext
 import kotlin.math.PI
@@ -187,7 +186,7 @@ class AgesTest {
         assertEquals("every generation has its own look", before.size, before.toSet().size)
         assertEquals(before.size, before.map { it.lock }.toSet().size)
         // What lies on a home screen can be drawn.
-        File("src/main/res/raw/flyme_age_icons.zip").inputStream().use(AgeIcons::load)
+        loadIconNames()
         for (era in AGES.map { it.era }.toSet()) if (era.number > 0) for (name in era.desk.values)
             assertTrue("${era.number}/$name", AgeIcons.has("${era.number}/$name") || name == "calendar" && AgeIcons.has("${era.number}/page"))
         for (era in AGES.map { it.era }.toSet()) assertTrue("room for the icons", era.desk.keys.all { it >= 20 || it < era.rows * 4 })

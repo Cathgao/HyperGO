@@ -6,6 +6,7 @@ import com.eggfine.hypergo.ui.tribute.IconAge
 import com.eggfine.hypergo.ui.tribute.IconPack
 import com.eggfine.hypergo.ui.tribute.SystemApp
 import com.eggfine.hypergo.ui.tribute.SystemIcons
+import com.eggfine.hypergo.ui.tribute.loadIconNames
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -112,7 +113,8 @@ class IconShelfTest {
 
     /** Only what Flyme never had is drawn, and nobody has to look at an empty place. */
     @Test fun nearlyAllIconsAreOriginals() {
-        File("src/main/res/raw/flyme_age_icons.zip").inputStream().use(AgeIcons::load)
+        loadIconNames()
+        assertFalse("icons for other apps are read when they are needed", AgeIcons.has("com.example.other"))
         fun drawn(age: IconAge) = SystemApp.entries.filter { it != SystemApp.CALENDAR && AgeIcons.find(age.number, it.key) == null }.toSet()
         val never = setOf(SystemApp.COMPASS, SystemApp.SCANNER, SystemApp.REMOTE, SystemApp.SCREEN, SystemApp.SMART, SystemApp.CLOUD, SystemApp.RADIO, SystemApp.CARE, SystemApp.SIM)
         for (age in IconAge.entries) when {

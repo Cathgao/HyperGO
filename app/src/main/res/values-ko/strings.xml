@@ -1891,6 +1891,7 @@
     <string name="release_1_5_3">설정 가져오기, 조명 효과 가져오기 취소 및 어린이날 바람개비 애니메이션 수정</string>
     <string name="release_1_5_4">VoLTE 숨김 시 시스템 UI가 종료되는 문제 수정, 알림창 음력 날짜 표시 및 5GA 글자와 성능 모드 색상 맞춤 설정 추가</string>
     <string name="release_1_6_0">mBack과 측면 색인을 담은 Flyme 특집과 Alive 배경화면 7종 추가, 알림창 시계 가운데 정렬 및 배터리 사용 순위 수정</string>
+    <string name="release_1_6_1">역대 Flyme, 시스템 앱 아이콘, 제스처 바와 AI 키 동작 추가, Alive 배경화면 중단과 테마 초기화 문제 수정</string>
     <string name="channel_enable_first">먼저 이 알림 카테고리를 켜세요</string>
     <string name="channel_save_failed">알림 설정을 저장할 수 없습니다. 페이지를 다시 열어 주세요.</string>
     <string name="screen_duration_value">화면 켜짐 시간 · %1$s</string>
@@ -2109,6 +2110,14 @@
     <string name="fly_icons_back_done">HyperOS 아이콘으로 되돌렸습니다</string>
     <string name="fly_icons_reboot">휴대전화를 다시 시작한 후 사용 가능</string>
     <string name="fly_icons_failed">아이콘을 바꾸지 못했습니다. 다시 시도하세요.</string>
+    <string name="fly_fetch_title">자료 다운로드</string>
+    <string name="fly_fetch_text">역대 Flyme에는 각 세대의 벨소리와 아이콘이 필요합니다. 한 번만 다운로드하면 됩니다</string>
+    <string name="fly_fetch_icons_title">아이콘 다운로드</string>
+    <string name="fly_fetch_icons_text">Flyme 아이콘은 앱에 포함되어 있지 않습니다. 한 번만 다운로드하면 됩니다</string>
+    <string name="fly_fetch">다운로드 %1$s</string>
+    <string name="fly_fetch_on">다운로드 계속</string>
+    <string name="fly_fetch_stop">다운로드 중지</string>
+    <string name="fly_fetch_later">나중에</string>
     <string name="alive_scene_aod">화면 꺼짐</string>
     <string name="alive_scene_lock">잠금 화면</string>
     <string name="alive_scene_home">홈 화면</string>

@@ -41,6 +41,7 @@ import com.eggfine.hypergo.R
 import com.eggfine.hypergo.alive.AliveCatalog
 import com.eggfine.hypergo.alive.AliveScene
 import com.eggfine.hypergo.alive.AliveSnapshots
+import com.eggfine.hypergo.data.FlymePack
 import com.eggfine.hypergo.hook.rules.theme.IconBridge
 import com.eggfine.hypergo.ui.designsystem.*
 import com.eggfine.hypergo.ui.tribute.AgeIcons
@@ -97,6 +98,17 @@ internal fun FlymeIconsPage(contentPadding: PaddingValues, modifier: Modifier) {
             busy = false
             if (good) news = done else toast(R.string.fly_icons_failed, false)
         }
+    }
+
+    val missing = missingPacks(FlymePack.ICONS)
+    if (missing.isNotEmpty()) {
+        Box(modifier.fillMaxSize().padding(contentPadding), contentAlignment = Alignment.TopCenter) {
+            FlymeFetch(missing, stringResource(R.string.fly_fetch_icons_title), stringResource(R.string.fly_fetch_icons_text), Modifier.widthIn(max = 480.dp)) {
+                // Those in use can go back without the others.
+                if (active != null) FlymeTextButton(stringResource(R.string.fly_icons_back)) { change(R.string.fly_icons_back_done) { IconBridge.clear() } }
+            }
+        }
+        return
     }
 
     Box(modifier) {
@@ -235,26 +247,28 @@ private fun Wallpaper(age: IconAge, wide: Dp, high: Dp, modifier: Modifier = Mod
 internal fun DeskIcon(age: IconAge, app: SystemApp, size: Dp, all: Boolean = true) {
     val context = LocalContext.current
     val px = with(LocalDensity.current) { size.roundToPx() }
-    val picture by produceState(DeskPictures.ready(age, app, px, all), age, app, px, all) { value = DeskPictures.icon(context, age, app, px, all) }
+    val originals = missingPacks(FlymePack.ICONS).isEmpty()
+    val picture by produceState(DeskPictures.ready(age, app, px, all, originals), age, app, px, all, originals) { value = DeskPictures.icon(context, age, app, px, all, originals) }
     Box(Modifier.size(size)) { picture?.let { Image(it, null, Modifier.fillMaxSize()) } }
 }
 
 /** Pictures for this page only. The package has its own, larger ones. */
 private object DeskPictures {
-    private data class Key(val age: IconAge, val app: SystemApp?, val width: Int, val height: Int, val all: Boolean = true)
+    /** Before the [originals] are there, every icon is a drawn one. */
+    private data class Key(val age: IconAge, val app: SystemApp?, val width: Int, val height: Int, val all: Boolean = true, val originals: Boolean = true)
 
     private val cache = object : LruCache<Key, ImageBitmap>(20 * 1024 * 1024) {
         override fun sizeOf(key: Key, value: ImageBitmap) = value.asAndroidBitmap().allocationByteCount
     }
     private var firmware: SystemIcons.Firmware? = null
 
-    fun ready(age: IconAge, app: SystemApp, size: Int, all: Boolean): ImageBitmap? = cache[Key(age, app, size, size, all)]
+    fun ready(age: IconAge, app: SystemApp, size: Int, all: Boolean, originals: Boolean): ImageBitmap? = cache[Key(age, app, size, size, all, originals)]
 
-    suspend fun icon(context: Context, age: IconAge, app: SystemApp, size: Int, all: Boolean): ImageBitmap? = ready(age, app, size, all) ?: withContext(IconPack.drawing) {
-        ready(age, app, size, all) ?: runCatching {
+    suspend fun icon(context: Context, age: IconAge, app: SystemApp, size: Int, all: Boolean, originals: Boolean): ImageBitmap? = ready(age, app, size, all, originals) ?: withContext(IconPack.drawing) {
+        ready(age, app, size, all, originals) ?: runCatching {
             AgeIcons.load(context)
-            if (age == IconAge.TWELVE && firmware == null) firmware = SystemIcons.Firmware.load(context)
-            IconPack.picture(IconPack.shaped(age, app, firmware, all), size, fine = 2).asImageBitmap().also { cache.put(Key(age, app, size, size, all), it) }
+            if (age == IconAge.TWELVE && firmware == null && originals) firmware = SystemIcons.Firmware.load(context)
+            IconPack.picture(IconPack.shaped(age, app, firmware, all), size, fine = 2).asImageBitmap().also { cache.put(Key(age, app, size, size, all, originals), it) }
         }.getOrNull()
     }
 

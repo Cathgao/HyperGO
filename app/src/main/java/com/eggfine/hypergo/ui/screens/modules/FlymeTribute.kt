@@ -42,12 +42,15 @@ import kotlin.math.min
 
 private enum class Show { AGES, COIN }
 
-/** Remembers on this phone that the generations have been opened. */
+/** Remembers on this phone that the generations have been opened, and that their material should not be offered again. */
 internal class AgesSeen(context: Context) {
     private val prefs = context.applicationContext.getSharedPreferences("flyme_topic", Context.MODE_PRIVATE)
     var seen: Boolean
         get() = prefs.getBoolean("ages_seen", false)
         set(value) = prefs.edit().putBoolean("ages_seen", value).apply()
+    var later: Boolean
+        get() = prefs.getBoolean("fetch_later", false)
+        set(value) = prefs.edit().putBoolean("fetch_later", value).apply()
 }
 
 /** The generations in front of a page that nobody has seen yet. */
@@ -70,10 +73,13 @@ internal fun FlymeTributeCard() {
     val ages = stringResource(R.string.fly_ages)
     val coin = stringResource(R.string.fly_coin)
     val context = LocalContext.current
-    val launch = {
+    val missing = missingPacks()
+    var fetching by remember { mutableStateOf(false) }
+    val open = {
         AgesSeen(context).seen = true
         show = Show.AGES
     }
+    val launch = { if (missing.isEmpty()) open() else fetching = true }
     val backdrop = if (dark) listOf(Color(0xFF101D40), Color(0xFF18457F), Color(0xFF0B78BE))
         else listOf(Color(0xFFF0FAFF), Color(0xFFCDEEFF), Color(0xFF79C4FF))
     Box(
@@ -121,6 +127,12 @@ internal fun FlymeTributeCard() {
                 Image(painterResource(R.drawable.flyme_coin_icon), null, Modifier.size(18.dp).clip(CircleShape))
             }
         }
+    }
+    if (fetching) FlymeFetchWindow(missing, stringResource(R.string.fly_fetch_title), stringResource(R.string.fly_fetch_text), back = { fetching = false })
+    LaunchedEffect(missing.isEmpty()) {
+        if (!fetching || missing.isNotEmpty()) return@LaunchedEffect
+        fetching = false
+        open()
     }
     show?.let { TributeShow(it, darken = if (it == Show.AGES) 420 else 160, dark = {}) { show = null } }
 }

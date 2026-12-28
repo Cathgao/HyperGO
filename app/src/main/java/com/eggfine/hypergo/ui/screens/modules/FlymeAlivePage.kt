@@ -49,6 +49,8 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.alive.*
+import com.eggfine.hypergo.data.Pack
+import com.eggfine.hypergo.data.Packs
 import com.eggfine.hypergo.ui.designsystem.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -86,7 +88,7 @@ internal fun FlymeAlivePage(contentPadding: PaddingValues, modifier: Modifier, w
         onPauseOrDispose { }
     }
     val importer = rememberImporter { version = settings.version }
-    val packs by AlivePacks.states.collectAsState()
+    val packs by Packs.states.collectAsState()
     // What has arrived is there at once.
     LaunchedEffect(packs.keys) { version = settings.version }
     var removing by remember { mutableStateOf(false) }
@@ -110,7 +112,7 @@ internal fun FlymeAlivePage(contentPadding: PaddingValues, modifier: Modifier, w
                         stringResource(if (importer.busy) R.string.alive_importing else R.string.alive_import_hint),
                         enabled = !importer.busy, click = importer::open)
                     if (removable.isNotEmpty()) FlymeCommand(stringResource(R.string.alive_pack_remove),
-                        remember(removable, version) { Formatter.formatShortFileSize(context, AlivePacks.sizeOf(context, removable)) }) { removing = true }
+                        remember(removable, version) { Formatter.formatShortFileSize(context, Packs.sizeOf(context, removable)) }) { removing = true }
                 }
             }
         }
@@ -168,7 +170,7 @@ private fun apply(context: Context, settings: AliveSettings, wallpaper: AliveWal
 
 /** What the rows of the library need to know and can do. */
 private class Shelf(
-    val version: Int, val active: String?, val missing: Set<AlivePack>, val packs: Map<AlivePack, AlivePacks.State>,
+    val version: Int, val active: String?, val missing: Set<AlivePack>, val packs: Map<Pack, Packs.State>,
     val pickPhoto: () -> Unit, val open: (AliveWallpaper) -> Unit
 )
 
@@ -185,8 +187,8 @@ private fun Series(series: AliveSeries, shelf: Shelf, openAll: (() -> Unit)?) {
         LibraryItem(design, design.id == shelf.active, shelf.version, pack, state) {
             when {
                 pack == null -> shelf.open(design)
-                state is AlivePacks.State.Running -> AlivePacks.stop(pack)
-                else -> AlivePacks.start(context, pack)
+                state is Packs.State.Running -> Packs.stop(pack)
+                else -> Packs.start(context, pack)
             }
         }
     }
@@ -251,7 +253,7 @@ private fun Shelves(designs: List<AliveWallpaper>, first: (@Composable () -> Uni
 }
 
 @Composable
-private fun LibraryItem(design: AliveWallpaper, used: Boolean, version: Int, pack: AlivePack?, state: AlivePacks.State?, click: () -> Unit) {
+private fun LibraryItem(design: AliveWallpaper, used: Boolean, version: Int, pack: AlivePack?, state: Packs.State?, click: () -> Unit) {
     val c = LocalHyperGoColors.current
     Column(Modifier.width(ITEM_WIDTH).clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button, onClick = click).semantics { selected = used }) {
         Box {
@@ -263,26 +265,26 @@ private fun LibraryItem(design: AliveWallpaper, used: Boolean, version: Int, pac
             color = if (used) c.accent else c.primaryText, fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.Medium,
             maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (pack != null) Text(fetchText(pack, state), Modifier.fillMaxWidth().offset(y = (-7).dp),
-            color = if (state is AlivePacks.State.Failed) LocalFlymeTones.current.error else c.secondaryText, fontSize = 12.sp, lineHeight = 16.sp)
+            color = if (state is Packs.State.Failed) LocalFlymeTones.current.error else c.secondaryText, fontSize = 12.sp, lineHeight = 16.sp)
     }
 }
 
 /** How large it is, how far it has come, or why it did not. */
 @Composable
-internal fun fetchText(pack: AlivePack, state: AlivePacks.State?): String = when (state) {
-    is AlivePacks.State.Running -> if (state.waiting) stringResource(R.string.alive_pack_waiting) else stringResource(R.string.alive_pack_running, (state.done * 100 / pack.size).toInt())
-    is AlivePacks.State.Failed -> stringResource(state.reason)
+internal fun fetchText(pack: Pack, state: Packs.State?): String = when (state) {
+    is Packs.State.Running -> if (state.waiting) stringResource(R.string.alive_pack_waiting) else stringResource(R.string.alive_pack_running, (state.done * 100 / pack.size).toInt())
+    is Packs.State.Failed -> stringResource(state.reason)
     null -> Formatter.formatShortFileSize(LocalContext.current, pack.size)
 }
 
 /** An arrow to fetch it, and while it is coming a ring that fills, with a square to stop it. */
 @Composable
-internal fun FetchMark(pack: AlivePack, state: AlivePacks.State?, modifier: Modifier) {
+internal fun FetchMark(pack: Pack, state: Packs.State?, modifier: Modifier) {
     val accent = LocalHyperGoColors.current.accent
-    val far by animateFloatAsState(if (state is AlivePacks.State.Running) state.done.toFloat() / pack.size else 0f, label = "far")
+    val far by animateFloatAsState(if (state is Packs.State.Running) state.done.toFloat() / pack.size else 0f, label = "far")
     Canvas(modifier.size(24.dp).background(Color.Black.copy(.45f), CircleShape)) {
         val line = 1.8.dp.toPx()
-        if (state is AlivePacks.State.Running) {
+        if (state is Packs.State.Running) {
             val at = Offset(line, line) * 1.4f
             val ring = Size(size.width - 2 * at.x, size.height - 2 * at.y)
             drawArc(Color.White.copy(.3f), 0f, 360f, false, at, ring, style = Stroke(line))
