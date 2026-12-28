@@ -22,9 +22,22 @@ bun run lint
 
 ## 部署
 
-网站的地址是 `https://hypergo.eggfine.com`，写在 `src/lib/address.ts` 和 `public/robots.txt` 里，换域名时两处一起改。
+网站由 Cloudflare Workers 托管，地址是 `https://hypergo.eggfine.com`。`main` 上的官网改动会自动构建并上线，配置在 `wrangler.jsonc`，缓存规则在 `public/_headers`。
 
-`dist/client` 是全部的静态文件，要放在域名根目录。主机需要做到两点：`/features` 返回 `features.html`，没有对应页面的地址返回最近一层的 `404.html`（每种语言各有一个）和 404 状态码。
+Cloudflare 后台的构建设置：
+
+| 设置 | 值 |
+| :-- | :-- |
+| 名称 | `hypergo`，与 `wrangler.jsonc` 里的 `name` 一致 |
+| Git branch | `main` |
+| Root directory | `website` |
+| Build command | `bun run build` |
+| Deploy command | `npx wrangler deploy` |
+| Build watch paths | 只包含 `website/*` |
+
+换域名时，`src/lib/address.ts`、`public/robots.txt` 和 `wrangler.jsonc` 三处一起改。
+
+换到别的主机也可以：`dist/client` 是全部的静态文件，要放在域名根目录。主机需要做到两点：`/features` 返回 `features.html`，没有对应页面的地址返回最近一层的 `404.html`（每种语言各有一个）和 404 状态码。
 
 ## 发布新版本之后
 
