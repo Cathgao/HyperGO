@@ -1,0 +1,10 @@
+{
+  "name": "HyperGO",
+  "short_name": "HyperGO",
+  "lang": "zh-CN",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#eff5f7",
+  "theme_color": "#1f86ae",
+  "icons": [{ "src": "/logo.webp", "sizes": "512x512", "type": "image/webp" }]
+}

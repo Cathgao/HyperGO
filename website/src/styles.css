@@ -1,0 +1,365 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "./styles/fonts.css";
+
+/* Follows the system until the visitor picks a side, also without JavaScript. */
+@custom-variant dark {
+  &:is(.dark, .dark *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:is(html:not(.light, .dark), html:not(.light, .dark) *) {
+      @slot;
+    }
+  }
+}
+@custom-variant coarse (@media (pointer: coarse));
+@custom-variant short (@media (max-height: 30rem));
+
+@theme inline {
+  --font-sans: "Mona Sans Variable", var(--local-font), system-ui, sans-serif;
+  --font-heading:
+    "Mona Sans Variable", var(--local-heading, var(--local-font)), system-ui,
+    sans-serif;
+  --font-mono:
+    ui-monospace, "Cascadia Code", "SF Mono", "Roboto Mono", Consolas, monospace;
+
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-destructive: var(--destructive);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+
+  /* The blue HyperOS uses for whatever is switched on, and the black of the island. */
+  --color-system: var(--system);
+  --color-island: var(--island);
+  --color-near: var(--near);
+  --color-far: var(--far);
+
+  --radius-sm: calc(var(--radius) * 0.4);
+  --radius-md: calc(var(--radius) * 0.6);
+  --radius-lg: calc(var(--radius) * 0.8);
+  --radius-xl: var(--radius);
+  --radius-2xl: calc(var(--radius) * 1.2);
+  --radius-3xl: calc(var(--radius) * 1.5);
+  --radius-4xl: calc(var(--radius) * 2);
+
+  --ease-glass: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --text-display: clamp(2.75rem, 1.35rem + 5.6vw, 6.25rem);
+  --text-display--line-height: 1.08;
+  --text-title: clamp(2rem, 1.3rem + 2.9vw, 4rem);
+  --text-title--line-height: 1.14;
+  --text-heading: clamp(1.375rem, 1.2rem + 0.75vw, 1.875rem);
+  --text-heading--line-height: 1.3;
+  --text-lead: clamp(1.0625rem, 1rem + 0.35vw, 1.3125rem);
+  --text-lead--line-height: 1.7;
+}
+
+:root {
+  color-scheme: light dark;
+
+  /* Next to Mona Sans, each script has the font its readers know. */
+  --local-font:
+    "MiSans", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei UI",
+    "Microsoft YaHei";
+  --local-heading: "HyperGO Display", var(--local-font);
+  &:lang(en),
+  &:lang(de),
+  &:lang(fr) {
+    --local-font: "Mona Sans Marks";
+    --local-heading: var(--local-font);
+  }
+  &:lang(ja) {
+    --local-font:
+      "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", "Yu Gothic", "Meiryo";
+    --local-heading: var(--local-font);
+  }
+  &:lang(ko) {
+    --local-font:
+      "Mona Sans Marks", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic";
+    --local-heading: var(--local-font);
+  }
+  &:lang(ar) {
+    --local-font: "SF Arabic", "Noto Sans Arabic", "Segoe UI", "Tahoma";
+    --local-heading: var(--local-font);
+  }
+
+  --background: light-dark(#eff5f7, #03090c);
+  --foreground: light-dark(#0d2430, #e9f5f8);
+  --card: light-dark(#ffffff, #0c171b);
+  --card-foreground: var(--foreground);
+  --popover: light-dark(#ffffff, #101d22);
+  --popover-foreground: var(--foreground);
+  --primary: light-dark(#0d6d93, #a5ecf6);
+  --primary-foreground: light-dark(#ffffff, #03222b);
+  --secondary: light-dark(#dbe8ed, #14262c);
+  --secondary-foreground: var(--foreground);
+  --muted: light-dark(#e2ecf0, #111f24);
+  --muted-foreground: light-dark(#466070, #9cb4be);
+  --accent: light-dark(#d3ebeb, #16323a);
+  --accent-foreground: var(--foreground);
+  --destructive: light-dark(#c4313a, #ff8b92);
+  --border: light-dark(rgb(13 36 48 / 0.12), rgb(191 246 255 / 0.13));
+  --input: light-dark(rgb(13 36 48 / 0.2), rgb(191 246 255 / 0.22));
+  --ring: light-dark(#1f86ae, #5fd0e4);
+
+  --near: light-dark(#1f86ae, #0f86ba);
+  --far: light-dark(#3db39c, #1fae8c);
+  --system: #3482ff;
+  --island: #060b0e;
+  --radius: 1.25rem;
+
+  --bar-height: 3.75rem;
+  --bar-space: calc(var(--bar-height) + env(safe-area-inset-top, 0px));
+  --gutter: clamp(1.25rem, 0.6rem + 3vw, 4rem);
+  --gutter-start: max(var(--gutter), env(safe-area-inset-left, 0px));
+  --gutter-end: max(var(--gutter), env(safe-area-inset-right, 0px));
+}
+html.light {
+  color-scheme: light;
+}
+html.dark {
+  color-scheme: dark;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/60;
+  }
+  html {
+    @apply font-sans;
+    scroll-padding-top: calc(var(--bar-space) + 1rem);
+    -webkit-tap-highlight-color: transparent;
+    text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    overflow-wrap: break-word;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-heading;
+    text-wrap: balance;
+    word-break: auto-phrase;
+  }
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
+  /* German joins its words, which can get wider than a phone. */
+  body:lang(de) {
+    hyphens: auto;
+    hyphenate-limit-chars: 12 5 5;
+  }
+  :where(button, [role="button"], a, label, summary) {
+    touch-action: manipulation;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--near) 30%, transparent);
+  }
+}
+
+@utility wrap {
+  width: 100%;
+  max-width: calc(80rem + var(--gutter-start) + var(--gutter-end));
+  margin-inline: auto;
+  padding-inline: var(--gutter-start) var(--gutter-end);
+}
+
+@utility display-type {
+  @apply font-heading;
+  font-weight: 780;
+  letter-spacing: -0.025em;
+  font-stretch: 112%;
+  /* Long words find room by themselves, and Korean breaks between words. */
+  &:lang(de),
+  &:lang(fr) {
+    font-stretch: 100%;
+    hyphens: auto;
+    hyphenate-limit-chars: 12 5 5;
+  }
+  &:lang(ko) {
+    word-break: keep-all;
+  }
+  /* The letters are joined and must not be pushed together. */
+  &:lang(ar) {
+    letter-spacing: 0;
+    line-height: 1.3;
+  }
+}
+
+/*
+ * The island is black in both themes. For older browsers the build replaces light-dark() with something that only knows
+ * the theme of the whole page, so the colours in here are given outright.
+ */
+@utility on-island {
+  color-scheme: dark;
+  color: #ffffff;
+  background-color: var(--island);
+  --foreground: #e9f5f8;
+  --primary: #a5ecf6;
+  --primary-foreground: #03222b;
+  --muted: #1b2a30;
+  --ring: #5fd0e4;
+}
+
+/* Corners as HyperOS draws them, where the browser can. */
+@utility squircle {
+  corner-shape: superellipse(1.35);
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/*
+ * For the theme of the page, also inside the island, which is always dark.
+ * Both pictures are in the page; the hidden one is never loaded because it is lazy.
+ */
+.only-dark {
+  display: none;
+}
+html.dark {
+  & .only-dark {
+    display: block;
+  }
+  & .only-light {
+    display: none;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  html:not(.light, .dark) {
+    & .only-dark {
+      display: block;
+    }
+    & .only-light {
+      display: none;
+    }
+  }
+}
+
+/* What the light looks like before Three.js has arrived, or without WebGL. */
+.still-light {
+  background:
+    radial-gradient(
+      60% 70% at 88% 34%,
+      color-mix(in oklab, var(--far) 34%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      50% 60% at 70% 12%,
+      color-mix(in oklab, var(--near) 30%, transparent),
+      transparent 72%
+    ),
+    var(--background);
+}
+
+.prose-notes {
+  @apply text-[0.9375rem] leading-7;
+  & h2,
+  & h3 {
+    @apply mt-7 mb-2 text-base font-semibold;
+  }
+  & > :first-child {
+    @apply mt-0;
+  }
+  & p {
+    @apply my-3;
+  }
+  & ul {
+    @apply my-3 flex list-disc flex-col gap-2 pl-5;
+  }
+  & li::marker {
+    color: var(--far);
+  }
+  & a {
+    @apply underline decoration-ring/50 underline-offset-4 hover:decoration-ring;
+  }
+  & strong {
+    @apply font-semibold;
+  }
+  & code {
+    @apply rounded-md bg-muted px-1.5 py-0.5 font-mono text-[0.85em];
+    overflow-wrap: anywhere;
+  }
+  & table {
+    @apply block max-w-full overflow-x-auto;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .music-bar {
+    animation: music 0.9s ease-in-out infinite alternate;
+  }
+  .charging-flow {
+    animation: charging 0.9s ease-in-out infinite alternate;
+  }
+}
+@keyframes music {
+  from {
+    transform: scaleY(0.35);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@keyframes charging {
+  from {
+    opacity: 0.6;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.fused-in {
+  animation: fused-in 0.45s var(--ease-glass);
+}
+@keyframes fused-in {
+  from {
+    transform: scale(0.94);
+  }
+}
+
+/* Release notes unfold where the browser can animate to the height of their content. */
+@supports (interpolate-size: allow-keywords) {
+  .notes {
+    interpolate-size: allow-keywords;
+    @media (prefers-reduced-motion: no-preference) {
+      &::details-content {
+        block-size: 0;
+        overflow-y: clip;
+        transition:
+          block-size 0.45s var(--ease-glass),
+          content-visibility 0.45s allow-discrete;
+      }
+      &[open]::details-content {
+        block-size: auto;
+      }
+    }
+  }
+}
