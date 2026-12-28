@@ -755,8 +755,16 @@ data class GestureNavConfig(
     val backGestureHapticMode: Int = 0,
     val fixPredictiveBackTravel: Boolean = false,
     val hiddenRecentsPackages: String = "",
-    val enableZeroDexNativeHomePatch: Boolean = true
+    val enableZeroDexNativeHomePatch: Boolean = true,
+    /** Only those that are not left to the system. */
+    val shortcuts: Map<KeyTrigger, KeyShortcut> = emptyMap()
 ) {
+    fun shortcut(trigger: KeyTrigger): KeyShortcut = shortcuts[trigger] ?: KeyShortcut()
+
+    fun with(trigger: KeyTrigger, shortcut: KeyShortcut): GestureNavConfig = copy(
+        shortcuts = if (shortcut == KeyShortcut()) shortcuts - trigger else shortcuts + (trigger to shortcut)
+    )
+
     /** Keep the user's original bar settings for when mBack is turned off. */
     val gestureBarHidden: Boolean get() = hideGestureBar && !mBackEnabled
     fun invokes(action: MBackAction) = mBackEnabled && (mBackTap == action || mBackHold == action)
@@ -770,7 +778,7 @@ data class GestureNavConfig(
         disableEdgeBackInLandscape || disableTaskSnapshotMask || hideRecentsClearButton ||
         hideFreeformGestureBar || gestureBarLift || gestureBarBounce || customNavBarHeightDp > 0 || customGestureBarColorEnabled ||
         customBackGestureZone || backGestureHapticMode != 0 || fixPredictiveBackTravel ||
-        hiddenRecentsPackages.isNotBlank()
+        hiddenRecentsPackages.isNotBlank() || shortcuts.isNotEmpty()
 
     fun writeTo(editor: SharedPreferences.Editor) {
         editor.putBoolean(SystemPrefKeys.NAV_HIDE_GESTURE_BAR, hideGestureBar)
@@ -802,6 +810,7 @@ data class GestureNavConfig(
         editor.putBoolean(SystemPrefKeys.NAV_FIX_PREDICTIVE_BACK_TRAVEL, fixPredictiveBackTravel)
         editor.putString(SystemPrefKeys.NAV_HIDDEN_RECENTS_PACKAGES, hiddenRecentsPackages)
         editor.putBoolean(SystemPrefKeys.NAV_ENABLE_ZERO_DEX_NATIVE_PATCH, enableZeroDexNativeHomePatch)
+        for (trigger in KeyTrigger.entries) editor.putString(trigger.key, shortcut(trigger).encode())
     }
 
     companion object {
@@ -838,7 +847,9 @@ data class GestureNavConfig(
             backGestureHapticMode = sp.getInt(SystemPrefKeys.NAV_BACK_HAPTIC_MODE, 0).coerceIn(0, 2),
             fixPredictiveBackTravel = sp.getBoolean(SystemPrefKeys.NAV_FIX_PREDICTIVE_BACK_TRAVEL, false),
             hiddenRecentsPackages = sp.getString(SystemPrefKeys.NAV_HIDDEN_RECENTS_PACKAGES, "") ?: "",
-            enableZeroDexNativeHomePatch = sp.getBoolean(SystemPrefKeys.NAV_ENABLE_ZERO_DEX_NATIVE_PATCH, true)
+            enableZeroDexNativeHomePatch = sp.getBoolean(SystemPrefKeys.NAV_ENABLE_ZERO_DEX_NATIVE_PATCH, true),
+            shortcuts = KeyTrigger.entries.associateWith { KeyShortcut.decode(sp.getString(it.key, "")) }
+                .filterValues { it != KeyShortcut() }
         )
     }
 }

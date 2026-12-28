@@ -1,6 +1,7 @@
 package com.eggfine.hypergo.ui.screens.modules
 
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -22,27 +23,19 @@ import androidx.compose.ui.unit.sp
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.alive.AliveCatalog
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
-import com.eggfine.hypergo.hook.core.flymeSetEnabled
-import com.eggfine.hypergo.hook.core.withFlymeSet
 import com.eggfine.hypergo.ui.HyperGoSubPage
 import com.eggfine.hypergo.ui.designsystem.*
+import com.eggfine.hypergo.ui.tribute.IconAge
+import com.eggfine.hypergo.ui.tribute.SystemApp
 
 @Composable
 internal fun FlymeDirectory(
-    config: SystemModulesConfig, contentPadding: PaddingValues, modifier: Modifier,
-    onOpen: (HyperGoSubPage) -> Unit, onUpdate: UpdateSystem
+    config: SystemModulesConfig, contentPadding: PaddingValues, modifier: Modifier, onOpen: (HyperGoSubPage) -> Unit
 ) {
     val f = config.flyme
     val mBack = config.gestureNav.mBackEnabled
-    val count = listOf(mBack, f.hover, f.index, f.corners, f.light).count { it }
     HyperGoPageList(contentPadding, modifier) {
         item("fly_tribute") { FlymeTributeCard() }
-        item("fly_all") {
-            FlymeGroup {
-                FlymeToggle(stringResource(R.string.fly_all), stringResource(R.string.fly_enabled_count, count),
-                    checked = config.flymeSetEnabled) { enabled -> onUpdate { it.withFlymeSet(enabled) } }
-            }
-        }
         item("navigation") {
             FlymeSection(stringResource(R.string.fly_group_nav))
             Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -62,7 +55,10 @@ internal fun FlymeDirectory(
             }
         }
         item("alive") {
-            FlymeGroup { AliveEntry(onOpen) }
+            FlymeGroup {
+                AliveEntry(onOpen)
+                IconsEntry(onOpen)
+            }
         }
         item("appearance") {
             FlymeGroup {
@@ -111,19 +107,28 @@ private fun MainTile(page: HyperGoSubPage, enabled: Boolean, modifier: Modifier,
 
 /** Three wallpapers drawn by their own code next to the name. */
 @Composable
-private fun AliveEntry(open: (HyperGoSubPage) -> Unit) {
+private fun AliveEntry(open: (HyperGoSubPage) -> Unit) = Entry(HyperGoSubPage.FLYME_ALIVE, R.string.alive_summary, open) {
+    for (id in listOf("cosmic_1", "phoenix_3", "bubble_4")) AliveStill(AliveCatalog.find(id), 42.dp)
+}
+
+/** The same app, three times. */
+@Composable
+private fun IconsEntry(open: (HyperGoSubPage) -> Unit) = Entry(HyperGoSubPage.FLYME_ICONS, R.string.fly_icons_summary, open) {
+    for (age in listOf(IconAge.TWO, IconAge.FIVE, IconAge.TWELVE)) DeskIcon(age, SystemApp.SETTINGS, 42.dp)
+}
+
+@Composable
+private fun Entry(page: HyperGoSubPage, @StringRes summary: Int, open: (HyperGoSubPage) -> Unit, pictures: @Composable RowScope.() -> Unit) {
     val colors = LocalHyperGoColors.current
-    val name = stringResource(HyperGoSubPage.FLYME_ALIVE.titleRes)
+    val name = stringResource(page.titleRes)
     Row(Modifier.fillMaxWidth().hyperGoSearchHighlight(LocalHighlightedItemTitle.current == name)
-        .clickable(role = Role.Button) { open(HyperGoSubPage.FLYME_ALIVE) }.padding(16.dp),
+        .clickable(role = Role.Button) { open(page) }.padding(16.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f).padding(end = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(name, color = colors.primaryText, fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.Medium)
-            Text(stringResource(R.string.alive_summary), color = colors.secondaryText, fontSize = 14.sp, lineHeight = 20.sp)
+            Text(stringResource(summary), color = colors.secondaryText, fontSize = 14.sp, lineHeight = 20.sp)
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            for (id in listOf("cosmic_1", "phoenix_3", "bubble_4")) AliveStill(AliveCatalog.find(id), 42.dp)
-        }
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), content = pictures)
     }
 }
 

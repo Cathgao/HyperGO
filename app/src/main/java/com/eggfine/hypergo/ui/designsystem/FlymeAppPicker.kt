@@ -175,9 +175,8 @@ private fun groupApps(apps: List<InstalledApp>, current: List<String>): List<App
     }.map { AppGroup(it.key, it.value) }.sortedBy { when (it.name) { "★" -> 0; "#" -> 99; else -> it.name[0].code } }
 }
 
-/** Only retain compressed thumbnails of installed apps for the lifetime of this picker. */
-private fun themeIcons(context: Context, apps: List<InstalledApp>): Map<String, ByteArray> {
-    val wanted = apps.mapTo(hashSetOf()) { it.packageName }
+/** The icons that Flyme drew for these packages, still compressed. */
+internal fun themeIcons(context: Context, wanted: Set<String>): Map<String, ByteArray> {
     return buildMap {
         ZipInputStream(context.resources.openRawResource(R.raw.flyme_picker_icons).buffered()).use { zip ->
             while (true) {
@@ -204,7 +203,7 @@ internal fun ColumnScope.FlymePickerContent(
     }
     val icons by produceState(emptyMap<String, ByteArray>(), apps) {
         if (apps.isNotEmpty()) value = withContext(Dispatchers.IO) {
-            runCatching { themeIcons(ctx, apps) }.getOrDefault(emptyMap())
+            runCatching { themeIcons(ctx, apps.mapTo(hashSetOf()) { it.packageName }) }.getOrDefault(emptyMap())
         }
     }
     val filtered = remember(grouped, query) {

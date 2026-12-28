@@ -1,11 +1,9 @@
 package com.eggfine.hypergo.hook.rules.gesture
 
-import android.app.KeyguardManager
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
-import android.os.PowerManager
 import android.view.Display
 import android.view.HapticFeedbackConstants
 import android.view.InputDevice
@@ -37,7 +35,6 @@ internal class MBackController(
     }
     private val hit = Rect()
     private val location = IntArray(2)
-    private var navigation = WeakReference<Any>(null)
     private var stream = WeakReference<View>(null)
     private var listening = false
     private lateinit var loader: ClassLoader
@@ -53,7 +50,8 @@ internal class MBackController(
                 val controller = chain.thisObject ?: return@hookAfter
                 val root = ReflectHelper.getFieldValue<View>(controller, "mFrame") ?: return@hookAfter
                 if (root.display?.displayId != Display.DEFAULT_DISPLAY) return@hookAfter
-                if (navigation.get() !== controller) navigation = WeakReference(controller)
+                if (GestureBars.navigation.get() !== controller) GestureBars.navigation = WeakReference(controller)
+                GestureBars.onNavigation?.invoke()
                 if (!listening && config.moduleEnabled && config.system.gestureNav.mBackEnabled) sync()
             }?.let(handles::add)
         }
@@ -71,17 +69,9 @@ internal class MBackController(
     }
 
     private fun handle(controller: Any, root: View): View? {
-        if (ReflectHelper.getFieldValue<Int>(controller, "mNavBarMode") != 2 ||
-            ReflectHelper.getFieldValue<Boolean>(controller, "mScreenPinningActive") == true
-        ) return null
         val nav = config.system.gestureNav
         if (!allowed(controller, nav.mBackTap) && !allowed(controller, nav.mBackHold)) return null
-        val navView = ReflectHelper.getFieldValue<View>(controller, "mView") ?: return null
-        val dispatcher = ReflectHelper.invokeMethod(navView, "getHomeHandle")
-        val bar = ReflectHelper.getFieldValue<View>(dispatcher, "mCurrentView")
-            ?: GestureBars.views.firstOrNull { it.rootView === root && it.isShown } ?: return null
-        return bar.takeIf { it.rootView === root && it.isAttachedToWindow && it.isShown &&
-            it.windowVisibility == View.VISIBLE && it.alpha > .1f && it.width > 0 && it.height > 0 }
+        return GestureBars.handleOf(controller, root)
     }
 
     private fun hitTest(bar: View, event: MotionEvent): Boolean {
@@ -100,12 +90,6 @@ internal class MBackController(
         ReflectHelper.getFieldValue<Int>(controller, "mDisabledFlags2") ?: 0
     )
 
-    private fun canAct(bar: View): Boolean {
-        val ctx = bar.context
-        return ctx.getSystemService(PowerManager::class.java)?.isInteractive == true &&
-            ctx.getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == false
-    }
-
     private fun touch(event: MotionEvent) {
         if (!enabled || GestureBars.panelVisible) {
             if (stream.get() != null) reset()
@@ -114,10 +98,10 @@ internal class MBackController(
         if (event.actionMasked == MotionEvent.ACTION_DOWN) {
             if (stream.get() != null) reset()
             if (event.pointerCount != 1 || !event.isFromSource(InputDevice.SOURCE_TOUCHSCREEN)) return
-            val controller = navigation.get() ?: return
+            val controller = GestureBars.navigation.get() ?: return
             val root = ReflectHelper.getFieldValue<View>(controller, "mFrame") ?: return
             val bar = handle(controller, root) ?: return
-            if (!hitTest(bar, event) || !canAct(bar)) return
+            if (!hitTest(bar, event) || !GestureBars.canAct(bar)) return
             stream = WeakReference(root)
             downTime = event.downTime
             button.down(bar, event, config.system.gestureNav.mBackTimeout)
@@ -133,9 +117,9 @@ internal class MBackController(
     }
 
     private fun dispatch(bar: View, trigger: MBackGesture.Trigger) {
-        val controller = navigation.get() ?: return
+        val controller = GestureBars.navigation.get() ?: return
         val root = stream.get() ?: return
-        if (!enabled || GestureBars.panelVisible || handle(controller, root) !== bar || !canAct(bar)) return
+        if (!enabled || GestureBars.panelVisible || handle(controller, root) !== bar || !GestureBars.canAct(bar)) return
         val nav = config.system.gestureNav
         val hold = trigger == MBackGesture.Trigger.HOLD
         if (hold) GestureBars.heldSince = downTime

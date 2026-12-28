@@ -25,6 +25,7 @@ import android.view.WindowInsets
 import android.view.WindowManager
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookStrategy
+import com.eggfine.hypergo.hook.core.KeyTrigger
 import com.eggfine.hypergo.hook.core.MBackAction
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import io.github.libxposed.api.XposedInterface
@@ -89,6 +90,8 @@ class GestureAndNavHookStrategy(
         )
 
         val mBack = MBackController(module, config, performMBack)
+        val shortcuts = BarShortcuts(module, config) { performMBack(module, it, MBackAction.BACK) }
+        shortcuts.install(classLoader)
         mBack.install(classLoader, handles)
         installNavigationHandleHooks(module, classLoader, config, handles, mBack)
         installHomeHandleVisibilityHooks(module, homeHandleVisCtrlCls, config, handles)
@@ -100,6 +103,7 @@ class GestureAndNavHookStrategy(
         fun refresh() {
             mainHandler.post {
                 mBack.sync()
+                shortcuts.sync()
                 applyLiveGestureNavChanges(homeHandleVisCtrlCls, config)
             }
         }
@@ -237,7 +241,8 @@ class GestureAndNavHookStrategy(
             Long::class.javaPrimitiveType!!
         )?.let { m ->
             ReflectHelper.hookSafe(module, "${id}_pill_long_press", m) { chain ->
-                if (config.moduleEnabled && (config.system.gestureNav.hideGestureBar || config.system.gestureNav.mBackEnabled)) {
+                val nav = config.system.gestureNav
+                if (config.moduleEnabled && (nav.hideGestureBar || nav.mBackEnabled || nav.shortcut(KeyTrigger.BAR_HOLD).isSet)) {
                     null
                 } else {
                     chain.proceed()

@@ -15,15 +15,43 @@ class FlymeSuiteTest {
 
     @Test fun launcherMayRedirectCancelledDownButNotReplayAnAlreadyFinishedTap() {
         val input = CompletedTouch()
-        assertTrue(input.accept(-1, 500, false))
-        assertTrue(input.accept(-1, 500, false)) // CANCEL, followed by the replacement DOWN
-        assertTrue(input.accept(-1, 500, false))
-        assertTrue(input.accept(-1, 500, true))
-        assertFalse(input.accept(-1, 500, false))
-        assertFalse(input.accept(-1, 500, true))
-        assertTrue(input.accept(2, 500, false))
-        assertTrue(input.accept(-1, 501, true))
+        assertTrue(input.accept(-1, 500, DOWN, 600f, 2600f, 500))
+        assertTrue(input.accept(-1, 500, CANCEL, 600f, 2600f, 520)) // Followed by the replacement DOWN
+        assertTrue(input.accept(-1, 500, DOWN, 600f, 2600f, 521))
+        assertTrue(input.accept(-1, 500, UP, 600f, 2600f, 560))
+        assertFalse(input.accept(-1, 500, DOWN, 600f, 2600f, 570))
+        assertFalse(input.accept(-1, 500, UP, 600f, 2600f, 571))
+        assertTrue(input.accept(-1, 501, UP, 600f, 2600f, 580))
     }
+
+    /** A finger comes from a device with a number, and what the launcher sends after it from -1. */
+    @Test fun oneTapOfAFingerIsOneTapHoweverItIsSentAgain() {
+        for (again in listOf(1000L, 1093L)) {
+            val input = CompletedTouch()
+            assertTrue(input.accept(4, 1000, DOWN, 612f, 2630f, 1001))
+            assertTrue(input.accept(4, 1000, UP, 613f, 2631f, 1090))
+            assertFalse("down time $again", input.accept(-1, again, DOWN, 612f, 2630f, 1093))
+            assertFalse(input.accept(-1, again, MOVE, 613f, 2631f, 1094))
+            assertFalse(input.accept(-1, again, UP, 613f, 2631f, 1094))
+            // The next tap of the finger counts, however fast it comes.
+            assertTrue(input.accept(4, 1180, DOWN, 612f, 2630f, 1180))
+            assertTrue(input.accept(4, 1180, UP, 612f, 2630f, 1230))
+        }
+    }
+
+    @Test fun touchesThatNoFingerMadeStillCount() {
+        val input = CompletedTouch()
+        assertTrue(input.accept(4, 1000, DOWN, 612f, 2630f, 1001))
+        assertTrue(input.accept(4, 1000, UP, 612f, 2630f, 1090))
+        // Somewhere else, or later: an accessibility service or a script.
+        assertTrue(input.accept(-1, 1200, DOWN, 300f, 900f, 1200))
+        assertTrue(input.accept(-1, 1200, UP, 300f, 900f, 1240))
+        assertTrue(input.accept(-1, 2000, DOWN, 612f, 2630f, 2000))
+        assertTrue(input.accept(-1, 2000, UP, 612f, 2630f, 2050))
+        assertTrue(input.accept(-1, 2100, DOWN, 612f, 2630f, 2100))
+    }
+
+    private companion object { const val DOWN = 0; const val UP = 1; const val MOVE = 2; const val CANCEL = 3 }
 
     @Test fun cornerIgnoresOnlyTheImmediateLauncherCancel() {
         val claim = CornerClaim()
@@ -48,21 +76,7 @@ class FlymeSuiteTest {
         assertFalse(cfg.flyme.panels)
         assertTrue(cfg.flymeForButtons.corners && cfg.flymeForButtons.index)
         assertFalse(cfg.flymeForButtons.hover)
-        assertFalse(cfg.withFlymeSet(false).flymeForButtons.any)
-    }
-
-    @Test fun masterTogglePreservesPersonalSettingsAndPreviousOneHandedMode() {
-        val base = SystemModulesConfig(
-            flyme = FlymeConfig(leftApps = "com.chat,com.maps", indexSide = 2, drop = 53),
-            gestureNav = GestureNavConfig(mBackTap = MBackAction.SCREENSHOT),
-            oneHanded = OneHandedConfig(enabled = true, scale = 60)
-        )
-        assertFalse(base.flymeSetEnabled)
-        val enabled = base.withFlymeSet(true)
-        assertTrue(enabled.flymeSetEnabled)
-        assertEquals(MBackAction.SCREENSHOT, enabled.gestureNav.mBackTap)
-        assertEquals(53, enabled.flyme.drop)
-        assertEquals(base, enabled.withFlymeSet(false))
+        assertFalse(cfg.copy(gestureNav = cfg.gestureNav.copy(mBackEnabled = false)).flymeForButtons.any)
     }
 
     @Test fun onlyInwardDiagonalStrokeClaimsBottomCorners() {
@@ -98,31 +112,52 @@ class FlymeSuiteTest {
         assertNull(e.move(8f, 289f))
     }
 
-    @Test fun indexListFollowsTheFingerAndStaysOnTheScreen() {
-        val phone = IndexGrid(400f, 890f, 50f, true, 12, 400f)
-        assertEquals(330f, phone.top, 0f)
-        assertEquals(66f, phone.column, 0f)
-        assertEquals(108f, phone.row, 0f)
-        assertEquals(3, phone.shown)
-        assertEquals(0f, phone.hidden, 0f)
-        for (height in listOf(320f, 414f, 602f, 890f)) for (size in listOf(32f, 50f, 60f)) for (count in listOf(1, 5, 6, 27)) for (right in listOf(true, false)) {
-            for (step in 0..20) {
-                val g = IndexGrid(360f, height, size, right, count, height * step / 20)
-                assertTrue(g.top >= 0f)
-                assertTrue(g.listBottom <= height - IndexGrid.FOOT + .01f || g.top == 0f)
+    @Test fun theFirstLineOfTheIndexIsLevelWithItsLetter() {
+        for (height in listOf(320f, 414f, 602f, 817f, 890f)) for (size in listOf(32f, 50f, 60f)) for (count in listOf(1, 5, 6, 12, 27)) for (right in listOf(true, false)) {
+            val inset = IndexGrid.inset(size)
+            for (step in 0..26) {
+                // Where the letters stand, from the first to the last.
+                val level = inset + (height - 2 * inset) * step / 26
+                val g = IndexGrid(360f, height, size, right, count, level)
+                assertEquals(level, g.icon(0).y, .01f)
+                assertTrue(g.listTop >= 0f && g.listBottom <= height - 29f)
+                assertTrue(g.shown in 1..3 && g.shown <= g.lines)
                 assertEquals((count + 4) / 5, g.lines)
+                g.letter?.let { assertTrue(it.y - 25f >= 0f && it.y + 25f <= height && (it.y + 25f <= g.listTop || it.y - 25f >= g.listBottom)) }
+                // Sideways from the letter lies the first app.
+                assertEquals(0, g.at(g.icon(0).x, level, 0f))
                 for (i in 0 until count) {
-                    val p = g.icon(i, size)
-                    val scroll = (p.y - g.listBottom + g.row / 2).coerceIn(0f, g.hidden)
-                    assertEquals(i, g.at(p.x, p.y - scroll, scroll))
+                    val p = g.icon(i)
+                    val line = i / 5
+                    val scroll = ((line - g.shown + 1) * g.row).coerceIn(0f, g.hidden)
+                    assertEquals(i, g.at(p.x, p.y + g.drift(scroll), scroll))
                     assertTrue(p.x in 4f..356f)
                 }
             }
         }
         // The first column lies next to the letters.
-        assertTrue(phone.icon(0, 50f).x > phone.icon(4, 50f).x)
+        val phone = IndexGrid(400f, 890f, 50f, true, 12, 400f)
+        assertTrue(phone.icon(0).x > phone.icon(4).x)
         assertEquals(-1, phone.at(399f, phone.listTop + 5f, 0f))
         assertEquals(-1, phone.at(300f, phone.listTop - 5f, 0f))
+    }
+
+    @Test fun theIndexGrowsUpOnlyWhereItDoesNotFitBelow() {
+        val high = IndexGrid(375f, 817f, 50f, true, 27, 195f)
+        assertFalse(high.up)
+        assertEquals(3, high.shown)
+        assertTrue(high.icon(5).y > high.icon(0).y)
+        assertEquals(1, high.way(high.listBottom + 5f))
+        assertEquals(-1, high.way(high.listTop - 5f))
+        val low = IndexGrid(375f, 817f, 50f, true, 27, 620f)
+        assertTrue(low.up)
+        assertEquals(3, low.shown)
+        assertTrue(low.icon(5).y < low.icon(0).y)
+        // What is still hidden lies above the list.
+        assertEquals(1, low.way(low.listTop - 5f))
+        assertEquals(-1, low.way(low.listBottom + 5f))
+        // Two lines still fit below here.
+        assertFalse(IndexGrid(375f, 817f, 50f, true, 10, 620f).up)
     }
 
     @Test fun flymeReachabilityNeedsAStrokeIntoTheBarAndNeverTakesAnMBackTap() {

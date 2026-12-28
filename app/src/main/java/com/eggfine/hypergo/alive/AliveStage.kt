@@ -36,6 +36,16 @@ class AliveStage(context: Context, private val endless: Boolean = false) {
     private var moving = false
     private var last = 0L
     private var waiting = false
+
+    /** On the way into the always-on scene. The system already calls the wallpaper hidden, but it may be seen. */
+    private var resting = false
+    private val rested = Runnable {
+        if (!resting) return@Runnable
+        // The screen may have given no more frames. What stays must be the last picture of the way.
+        if (moving) renderer?.show(scene, dark, false)
+        paint()
+        rest()
+    }
     private var failures = 0
     private val frame = Choreographer.FrameCallback(::onFrame)
 
@@ -76,6 +86,9 @@ class AliveStage(context: Context, private val endless: Boolean = false) {
         reload()
     }
 
+    /** Calls back, from the drawing thread, once everything that was asked for before is done. */
+    fun ready(done: () -> Unit) = post(done)
+
     /** Builds the picture again, for example after its photo or text changed. */
     fun refresh() = post(::reload)
 
@@ -83,8 +96,11 @@ class AliveStage(context: Context, private val endless: Boolean = false) {
         val changed = this.scene != scene
         this.scene = scene
         if (changed || !animate) renderer?.show(scene, dark, animate)
-        // Nobody sees the way into the dark, so it needs no frames.
-        if (scene == AliveScene.AOD && !visible) renderer?.show(scene, dark, false)
+        if (changed) {
+            handler.removeCallbacks(rested)
+            resting = scene == AliveScene.AOD && !endless
+            if (resting) handler.postDelayed(rested, REST_MS)
+        }
         wake()
     }
 
@@ -99,13 +115,22 @@ class AliveStage(context: Context, private val endless: Boolean = false) {
         if (this.visible == visible) return@post
         this.visible = visible
         renderer?.visible(visible)
-        if (visible) wake() else stop()
+        if (visible) wake() else if (!resting) stop()
     }
 
     fun playing(playing: Boolean) = post {
         if (this.playing == playing) return@post
         this.playing = playing
         renderer?.playing(playing)
+        wake()
+    }
+
+    /** Shows the photos of the photo wallpaper at another place, without storing it. */
+    fun place(lock: Float, home: Float) = post {
+        val renderer = renderer ?: return@post
+        if (gl?.ready != true) return@post
+        renderer.place(lock, home)
+        paint()
         wake()
     }
 
@@ -173,9 +198,15 @@ class AliveStage(context: Context, private val endless: Boolean = false) {
     }
 
     private fun schedule() {
-        if (waiting || !visible || gl?.ready != true) return
+        if (waiting || !visible && !resting || gl?.ready != true) return
         waiting = true
         Choreographer.getInstance().postFrameCallback(frame)
+    }
+
+    private fun rest() {
+        handler.removeCallbacks(rested)
+        resting = false
+        if (!visible) stop()
     }
 
     private fun stop() {
@@ -187,7 +218,7 @@ class AliveStage(context: Context, private val endless: Boolean = false) {
     private fun onFrame(now: Long) {
         waiting = false
         val renderer = renderer ?: return
-        if (!visible || gl?.ready != true) return
+        if (!visible && !resting || gl?.ready != true) return
         try {
             val speed = awake.speed
             val pause = 1_000_000_000L / renderer.framesPerSecond(speed, moving).coerceAtLeast(1)
@@ -198,6 +229,7 @@ class AliveStage(context: Context, private val endless: Boolean = false) {
             moving = renderer.advance(seconds, speed)
             paint()
             if (moving || awake.speed > 0f) schedule() else last = 0L
+            if (!moving && resting && !visible) rest()
             failures = 0
         } catch (error: Throwable) {
             Log.w(TAG, "frame", error)
@@ -217,5 +249,6 @@ class AliveStage(context: Context, private val endless: Boolean = false) {
 
     private companion object {
         const val TAG = "HyperGoAlive"
+        const val REST_MS = 3000L
     }
 }

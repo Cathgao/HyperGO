@@ -19,8 +19,12 @@ enum class AliveSeries(@StringRes val title: Int) {
 data class AliveWallpaper(val series: AliveSeries, val variant: Int, @StringRes val name: Int) {
     val id: String = series.name.lowercase() + "_" + variant
 
-    /** The four flower films only exist inside the original package. */
-    val needsOriginal: Boolean get() = series == AliveSeries.FLOWER
+    /** What has to be fetched first: a flower is a film, and the words take their characters apart by strokes. */
+    val pack: AlivePack? get() = when (series) {
+        AliveSeries.FLOWER -> AlivePack.flower(variant)
+        AliveSeries.WORD -> AlivePack.STROKES
+        else -> null
+    }
 }
 
 object AliveCatalog {

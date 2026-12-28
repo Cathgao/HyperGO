@@ -1,15 +1,20 @@
 package com.eggfine.hypergo.hook.rules.gesture
 
+import android.app.KeyguardManager
 import android.content.Context
 import android.os.Looper
+import android.os.PowerManager
+import android.os.SystemClock
 import android.view.Choreographer
 import android.view.Display
 import android.view.MotionEvent
 import android.view.View
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import java.lang.reflect.Proxy
+import java.lang.ref.WeakReference
 import java.util.Collections
 import java.util.WeakHashMap
+import kotlin.math.abs
 
 /** The gesture bars (`NavigationHandle`) of the main display. Main thread only. */
 internal object GestureBars {
@@ -26,23 +31,69 @@ internal object GestureBars {
     var panelVisible = false
     var openPanel: ((FlymeEdge.Kind) -> Unit)? = null
     var toggleHover: (() -> Unit)? = null
+
+    /** The `NavigationBar` of the main display, once there is one. */
+    var navigation = WeakReference<Any>(null)
+    var onNavigation: (() -> Unit)? = null
+
+    /** The bar in [root] as long as it can be seen and the phone is used with gestures. */
+    fun handleOf(controller: Any, root: View): View? {
+        if (ReflectHelper.getFieldValue<Int>(controller, "mNavBarMode") != 2 ||
+            ReflectHelper.getFieldValue<Boolean>(controller, "mScreenPinningActive") == true
+        ) return null
+        val navView = ReflectHelper.getFieldValue<View>(controller, "mView") ?: return null
+        val dispatcher = ReflectHelper.invokeMethod(navView, "getHomeHandle")
+        val bar = ReflectHelper.getFieldValue<View>(dispatcher, "mCurrentView")
+            ?: views.firstOrNull { it.rootView === root && it.isShown } ?: return null
+        return bar.takeIf { it.rootView === root && it.isAttachedToWindow && it.isShown &&
+            it.windowVisibility == View.VISIBLE && it.alpha > .1f && it.width > 0 && it.height > 0 }
+    }
+
+    fun canAct(bar: View): Boolean {
+        val context = bar.context
+        return context.getSystemService(PowerManager::class.java)?.isInteractive == true &&
+            context.getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == false
+    }
 }
 
-/** HyperOS can replay DOWN/UP with the same down time when the launcher redirects a tap.
- * A cancelled stream has no completed UP, so its replacement DOWN must still get through.
+/**
+ * After a tap at the lower edge the launcher of HyperOS sends it once more, for the app below. Everybody who watches
+ * sees both. The second one is injected, so it no longer comes from the touchscreen but from device -1, and its down
+ * time may be the old one or a new one. A cancelled stream has no completed UP, so its replacement DOWN must still get
+ * through.
  */
 internal class CompletedTouch {
-    private var device = 0
+    private var device = -1
     private var time = -1L
+    private var ended = 0L
+    private var x = 0f
+    private var y = 0f
+    private var replay = -1L
 
-    fun accept(deviceId: Int, downTime: Long, up: Boolean): Boolean {
+    /** [now] is when the event arrived. */
+    fun accept(deviceId: Int, downTime: Long, action: Int, px: Float, py: Float, now: Long): Boolean {
         if (downTime <= 0L) return true
-        if (time == downTime && device == deviceId) return false
-        if (up) {
+        if (downTime == time || downTime == replay) return false
+        if (action == MotionEvent.ACTION_DOWN && deviceId < 0 && device >= 0 && now - ended in 0L..REPLAY_MS &&
+            abs(px - x) <= SAME_PLACE && abs(py - y) <= SAME_PLACE
+        ) {
+            replay = downTime
+            return false
+        }
+        if (action == MotionEvent.ACTION_UP) {
             device = deviceId
             time = downTime
+            ended = now
+            x = px
+            y = py
         }
         return true
+    }
+
+    private companion object {
+        /** Faster than anybody taps again, and only looked at for touches that no finger made. */
+        const val REPLAY_MS = 400L
+        const val SAME_PLACE = 24f
     }
 }
 
@@ -93,7 +144,11 @@ internal object GestureTouches {
             when (method.name) {
                 "onInputEvent" -> {
                     (args?.getOrNull(0) as? MotionEvent)?.let { event ->
-                        if (!completed.accept(event.deviceId, event.downTime, event.actionMasked == MotionEvent.ACTION_UP)) return@let
+                        if (!completed.accept(event.deviceId, event.downTime, event.actionMasked, event.rawX, event.rawY, SystemClock.uptimeMillis())) {
+                            // Once is enough to tell from a log that this phone does it.
+                            if (failed.add("replay")) android.util.Log.i("HyperGO-Gesture", "Ignored a tap sent again by device ${event.deviceId}")
+                            return@let
+                        }
                         for ((name, each) in listeners.entries.toList()) runCatching { each(event) }.onFailure {
                             if (failed.add(name)) android.util.Log.w("HyperGO-Gesture", "Touch callback failed: $name", it)
                         }

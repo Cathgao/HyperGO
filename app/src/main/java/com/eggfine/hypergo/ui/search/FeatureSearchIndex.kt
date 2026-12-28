@@ -114,6 +114,12 @@ object FeatureSearchIndex {
             targetPage = HyperGoSubPage.FLYME_ALIVE
         ),
         SearchableFeature(
+            id = "flyme_icons",
+            titleRes = R.string.fly_icons,
+            keywordsRes = R.string.search_kw_flyme_icons,
+            targetPage = HyperGoSubPage.FLYME_ICONS
+        ),
+        SearchableFeature(
             id = "fly_corner",
             titleRes = R.string.fly_corner,
             targetPage = HyperGoSubPage.FLYME,
@@ -518,6 +524,14 @@ object FeatureSearchIndex {
             targetPage = HyperGoSubPage.MOBILE,
             getStatusBarBool = { it.mobileHideSim2 },
             setStatusBarBool = { c, v -> c.copy(mobileHideSim2 = v) }
+        ),
+        SearchableFeature(
+            id = "mobile_hide_on_wifi",
+            titleRes = R.string.mobile_hide_on_wifi,
+            keywordsRes = R.string.search_kw_mobile_hide_on_wifi,
+            targetPage = HyperGoSubPage.MOBILE,
+            getStatusBarBool = { it.mobileHideOnWifi },
+            setStatusBarBool = { c, v -> c.copy(mobileHideOnWifi = v) }
         ),
         SearchableFeature(
             id = "mobile_hide_no_sim_icon",
@@ -1307,6 +1321,55 @@ object FeatureSearchIndex {
             id = "gesture_bar_gesture_bar_color_on_light_backgrounds",
             titleRes = R.string.gesture_bar_color_on_light_backgrounds,
             targetPage = HyperGoSubPage.GESTURE_BAR
+        ),
+
+        SearchableFeature(
+            id = "gesture_bar_tap",
+            titleRes = R.string.mback_tap,
+            keywordsRes = R.string.search_kw_bar_shortcuts,
+            sectionRes = R.string.key_section,
+            targetPage = HyperGoSubPage.GESTURE_BAR
+        ),
+        SearchableFeature(
+            id = "gesture_bar_double_tap",
+            titleRes = R.string.key_double_tap,
+            keywordsRes = R.string.search_kw_bar_shortcuts,
+            sectionRes = R.string.key_section,
+            targetPage = HyperGoSubPage.GESTURE_BAR
+        ),
+        SearchableFeature(
+            id = "gesture_bar_hold",
+            titleRes = R.string.mback_hold,
+            keywordsRes = R.string.search_kw_bar_shortcuts,
+            sectionRes = R.string.key_section,
+            targetPage = HyperGoSubPage.GESTURE_BAR
+        ),
+        SearchableFeature(
+            id = "gesture_bar_swipe_down",
+            titleRes = R.string.key_swipe_down,
+            keywordsRes = R.string.search_kw_bar_shortcuts,
+            sectionRes = R.string.key_section,
+            targetPage = HyperGoSubPage.GESTURE_BAR
+        ),
+
+        // AI_KEY
+        SearchableFeature(
+            id = "ai_key_press",
+            titleRes = R.string.key_press,
+            keywordsRes = R.string.search_kw_ai_key,
+            targetPage = HyperGoSubPage.AI_KEY
+        ),
+        SearchableFeature(
+            id = "ai_key_double_press",
+            titleRes = R.string.key_double_tap,
+            keywordsRes = R.string.search_kw_ai_key,
+            targetPage = HyperGoSubPage.AI_KEY
+        ),
+        SearchableFeature(
+            id = "ai_key_hold",
+            titleRes = R.string.mback_hold,
+            keywordsRes = R.string.search_kw_ai_key,
+            targetPage = HyperGoSubPage.AI_KEY
         ),
 
         // BACK_GESTURE

@@ -7,6 +7,9 @@ import com.eggfine.hypergo.data.RestartScope
 import com.eggfine.hypergo.hook.core.BatteryTempSource
 import com.eggfine.hypergo.hook.core.BatteryVisualStyle
 import com.eggfine.hypergo.hook.core.ConnectAndAudioConfig
+import com.eggfine.hypergo.hook.core.GestureNavConfig
+import com.eggfine.hypergo.hook.core.KeyAction
+import com.eggfine.hypergo.hook.core.KeyTrigger
 import com.eggfine.hypergo.hook.core.MobileTypeFontStyle
 import com.eggfine.hypergo.hook.core.NetworkSpeedStyle
 import com.eggfine.hypergo.hook.core.SignalIconStyle
@@ -366,6 +369,7 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
         switch(R.string.show_only_data_sim, { mobileOnlyDataSim }, { copy(mobileOnlyDataSim = it) })
         switch(R.string.hide_sim_1, { mobileHideSim1 }, { copy(mobileHideSim1 = it) })
         switch(R.string.hide_sim_2, { mobileHideSim2 }, { copy(mobileHideSim2 = it) })
+        switch(R.string.mobile_hide_on_wifi, { mobileHideOnWifi }, { copy(mobileHideOnWifi = it) })
         switch(R.string.hide_no_sim_icon, { mobileHideNoSim }, { copy(mobileHideNoSim = it) })
         switch(R.string.hide_data_activity_arrows, { mobileHideActivity }, { copy(mobileHideActivity = it) })
         switch(R.string.hide_roaming_icon, { mobileHideRoam }, { copy(mobileHideRoam = it) })
@@ -636,6 +640,15 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
             entry(R.string.gesture_bar_lift_distance, { gestureBarLiftDp }, { copy(gestureBarLiftDp = it) }) { "$it dp" }
         }
         switch(R.string.gesture_bar_bounce, { gestureBarBounce }, { copy(gestureBarBounce = it) })
+        shortcut(KeyTrigger.BAR_SWIPE_DOWN)
+        within(R.string.mback_title, { !mBackEnabled }) {
+            for (trigger in listOf(KeyTrigger.BAR_TAP, KeyTrigger.BAR_DOUBLE_TAP, KeyTrigger.BAR_HOLD)) shortcut(trigger)
+        }
+    }
+
+    // Read by the system each time the key is pressed.
+    system(HyperGoSubPage.AI_KEY, null, { gestureNav }, { copy(gestureNav = it) }) {
+        for (trigger in listOf(KeyTrigger.AI_PRESS, KeyTrigger.AI_DOUBLE_PRESS, KeyTrigger.AI_HOLD)) shortcut(trigger)
     }
 
     system(HyperGoSubPage.GESTURE_BAR, RestartScope.LAUNCHER, { gestureNav }, { copy(gestureNav = it) }) {
@@ -1165,3 +1178,10 @@ private fun MutableList<SettingEntry>.engineeringEntries() {
         switch(R.string.enable_cross_process_dexkit_disk_cache, { dexKitCacheEnabled }, { copy(dexKitCacheEnabled = it) })
     }
 }
+
+private fun SettingSection<GestureNavConfig>.shortcut(trigger: KeyTrigger) =
+    // mBack has rows with the same names on the page of the gesture bar.
+    entry(trigger.labelRes, { shortcut(trigger) }, { with(trigger, it) }, group = R.string.key_section.takeUnless { trigger.isAiKey }) { shortcut ->
+        val action = getString(shortcut.action.labelRes)
+        if (shortcut.action == KeyAction.APP && shortcut.app.isNotEmpty()) "$action ${shortcut.app}" else action
+    }

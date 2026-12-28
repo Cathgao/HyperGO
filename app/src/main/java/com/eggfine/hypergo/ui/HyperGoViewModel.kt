@@ -143,6 +143,7 @@ enum class HyperGoSubPage(@StringRes val titleRes: Int, val flymeDetail: Boolean
     GESTURE_BAR(R.string.gesture_bar_full_screen_and_floating),
     FLYME(R.string.fly_title),
     BACK_GESTURE(R.string.back_gesture_area_and_haptics),
+    AI_KEY(R.string.ai_key),
     SMALL_SCREEN(R.string.small_screen),
     RECENTS(R.string.page_recents),
     FLOATING_WINDOWS(R.string.page_floating_windows),
@@ -202,7 +203,9 @@ enum class HyperGoSubPage(@StringRes val titleRes: Int, val flymeDetail: Boolean
     FLYME_LIGHT(R.string.fly_light, true),
     FLYME_WINDOWS(R.string.fly_window, true),
     FLYME_STYLE(R.string.fly_style, true),
-    FLYME_ALIVE(R.string.alive_title, true)
+    FLYME_ALIVE(R.string.alive_title, true),
+    FLYME_ALIVE_ALL(R.string.alive_title, true),
+    FLYME_ICONS(R.string.fly_icons, true)
 }
 
 /** The module log as far as it can be read. */

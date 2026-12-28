@@ -417,6 +417,12 @@ fun MobileSignalPage(
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
+                    title = stringResource(R.string.mobile_hide_on_wifi),
+                    checked = config.mobileHideOnWifi,
+                    onCheckedChange = { v -> onUpdate { it.copy(mobileHideOnWifi = v) } }
+                )
+                HyperGoDivider()
+                HyperGoSwitchItem(
                     title = stringResource(R.string.hide_no_sim_icon),
                     checked = config.mobileHideNoSim,
                     onCheckedChange = { v -> onUpdate { it.copy(mobileHideNoSim = v) } }

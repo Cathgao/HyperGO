@@ -247,4 +247,8 @@
     <string name="search_kw_mback">mBack Flyme Meizu 탐색 바 탭 뒤로 홈 길게 누르기</string>
     <string name="search_kw_flyme">Flyme Meizu 색인 한 손 창</string>
     <string name="search_kw_alive">flyme 라이브 배경화면 행성 얼굴 버블 음악 꽃 사진 글자 잠금 화면</string>
+    <string name="search_kw_flyme_icons">아이콘 테마 홈 화면 클래식 icon</string>
+    <string name="search_kw_bar_shortcuts">제스처 바 동작 손전등 카메라 앱 명령 셸 탭</string>
+    <string name="search_kw_ai_key">AI 키 버튼 동작 손전등 카메라 앱 명령</string>
+    <string name="search_kw_mobile_hide_on_wifi">와이파이 자동 숨김 신호 SIM 아이콘</string>
 </resources>

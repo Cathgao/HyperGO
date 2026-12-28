@@ -171,11 +171,3 @@ data class FlymeConfig(
         }
     }
 }
-
-internal val SystemModulesConfig.flymeSetEnabled get() =
-    gestureNav.mBackEnabled && flyme.corners && flyme.hover && flyme.light && flyme.index
-
-internal fun SystemModulesConfig.withFlymeSet(enabled: Boolean) = copy(
-    gestureNav = gestureNav.copy(mBackEnabled = enabled),
-    flyme = flyme.copy(corners = enabled, hover = enabled, light = enabled, index = enabled)
-)

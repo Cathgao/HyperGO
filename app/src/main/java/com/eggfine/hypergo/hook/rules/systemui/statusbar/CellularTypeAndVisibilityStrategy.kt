@@ -58,6 +58,7 @@ internal val mobileBooleanVisibility: Map<String, (StatusBarConfig) -> Boolean> 
  * - `MobileSignalAnimatorContainer.setChildVisible(View, Boolean)`
  * - `MiuiCellularIconVM` & `MiuiMobileIconVMImpl` (`getMobileTypeVisible`, `getInOutVisible`, `getMobileRoamVisible`, etc.)
  * - `MobileIconViewModel.isVisible()` & `getSubscriptionId()`
+ * - `ModernStatusBarView.isIconVisible()`, which `MiuiStatusIconContainer` asks when it measures and places icons
  * - `StatusBarIconObserver.roamSettingBlock`
  */
 class CellularTypeAndVisibilityStrategy : HookStrategy {
@@ -89,6 +90,7 @@ class CellularTypeAndVisibilityStrategy : HookStrategy {
             sb.mobileSwapTypeSignal ||
             sb.mobileHideSim1 ||
             sb.mobileHideSim2 ||
+            sb.mobileHideOnWifi ||
             sb.mobileOnlyDataSim ||
             sb.mobileHideType ||
             sb.mobileHideTypeOnWifi ||
@@ -407,6 +409,27 @@ class CellularTypeAndVisibilityStrategy : HookStrategy {
             }
         }
 
+        // 6b. Hide mobile signals while Wi-Fi is connected. The flow above is only read when an icon is made, so this
+        //     answers where the icon container asks: it takes the icon out of the row and brings it back by itself.
+        val iconViewCls = ReflectHelper.loadClassOrNull(
+            classLoader,
+            "com.android.systemui.statusbar.pipeline.shared.ui.view.ModernStatusBarView"
+        )
+        val mobileViewCls = ReflectHelper.loadClassOrNull(
+            classLoader,
+            "com.android.systemui.statusbar.pipeline.mobile.ui.view.ModernStatusBarMobileView"
+        )
+        if (iconViewCls != null && mobileViewCls != null) {
+            ReflectHelper.findMethodExactOrR8(iconViewCls, "isIconVisible")?.let { m ->
+                ReflectHelper.hookSafe(module, "${id}_hide_on_wifi", m) { chain ->
+                    val view = chain.thisObject
+                    if (config.moduleEnabled && config.statusBar.mobileHideOnWifi && mobileViewCls.isInstance(view) &&
+                        StatusBarWifiStateTracker.isWifiConnected((view as View).context)
+                    ) false else chain.proceed()
+                }?.let { handles.add(it) }
+            }
+        }
+
         // 7. Global roam setting block via StatusBarIconObserver constructor
         if (trueFlow != null) {
             val observerCls = ReflectHelper.loadClassOrNull(
@@ -664,6 +687,12 @@ class CellularTypeAndVisibilityStrategy : HookStrategy {
             }
             root.post {
                 val ctx = root.context
+                // Makes the icon container ask for every icon again.
+                if (root.getTag(TAG_HIDES_ON_WIFI) == true || sb.mobileHideOnWifi) {
+                    root.setTag(TAG_HIDES_ON_WIFI, sb.mobileHideOnWifi)
+                    root.requestLayout()
+                    (root.parent as? View)?.requestLayout()
+                }
                 val image = tagManagedMobileViews(root)
                 val singleId = ctx.resources.getIdentifier("mobile_type_single", "id", ctx.packageName)
                 val singleTv = if (singleId != 0) root.findViewById<TextView>(singleId) else null
@@ -702,6 +731,7 @@ class CellularTypeAndVisibilityStrategy : HookStrategy {
         internal const val TAG_INTERNAL_VIS_GUARD = 0x7A020108
         private const val TAG_ORIG_SINGLE_TEXT_SIZE_PX = 0x7A020109
         private const val TAG_CONSTRAINT_SWAPPED = 0x7A02010A
+        private const val TAG_HIDES_ON_WIFI = 0x7A02010B
 
         internal val SMALL_NATIVE_TYPE_IDS = listOf(
             "mobile_type",

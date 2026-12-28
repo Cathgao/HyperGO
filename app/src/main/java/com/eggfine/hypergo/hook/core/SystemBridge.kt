@@ -97,7 +97,7 @@ object SystemBridge {
     private fun <T> call(op: Int, write: Parcel.() -> Unit, read: Parcel.() -> T): T? =
         callTx(TX_REPORTS, TOKEN, op, write, read)
 
-    private fun <T> callTx(
+    internal fun <T> callTx(
         txCode: Int,
         token: String,
         op: Int,

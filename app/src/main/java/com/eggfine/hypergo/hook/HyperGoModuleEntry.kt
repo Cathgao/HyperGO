@@ -32,12 +32,17 @@ import com.eggfine.hypergo.hook.rules.ecosystem.VoiceTriggerHookStrategy
 import com.eggfine.hypergo.hook.rules.framework.CorePatchAndInstallStrategy
 import com.eggfine.hypergo.hook.rules.framework.DisplaySecurityAndPerfStrategy
 import com.eggfine.hypergo.hook.rules.framework.FreeformWindowStrategy
+import com.eggfine.hypergo.hook.rules.framework.AliveAodStrategy
+import com.eggfine.hypergo.hook.rules.framework.AliveFreezeStrategy
+import com.eggfine.hypergo.hook.rules.framework.AliveKeyguardStrategy
 import com.eggfine.hypergo.hook.rules.framework.LightLaunchStrategy
 import com.eggfine.hypergo.hook.rules.framework.PowerKeeperHookStrategy
 import com.eggfine.hypergo.hook.rules.framework.SettingsWirelessAdbHookStrategy
 import com.eggfine.hypergo.hook.rules.framework.WirelessAdbKeepAliveStrategy
+import com.eggfine.hypergo.hook.rules.gesture.AiKeyStrategy
 import com.eggfine.hypergo.hook.rules.gesture.GestureAndNavHookStrategy
 import com.eggfine.hypergo.hook.rules.gesture.GestureBarLiftStrategy
+import com.eggfine.hypergo.hook.rules.gesture.KeyActionsStrategy
 import com.eggfine.hypergo.hook.rules.gesture.SmallScreenStrategy
 import com.eggfine.hypergo.hook.rules.gesture.FlymeGestureStrategy
 import com.eggfine.hypergo.hook.rules.home.HomeNativeConfigBridgeStrategy
@@ -98,7 +103,10 @@ import com.eggfine.hypergo.hook.rules.systemui.statusbar.SystemIconExtras
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.WifiIconHookStrategy
 import com.eggfine.hypergo.hook.rules.telecom.InCallUiHookStrategy
 import com.eggfine.hypergo.hook.rules.telecom.TelecomHookStrategy
+import com.eggfine.hypergo.hook.rules.theme.ThemeKeepStrategy
 import com.eggfine.hypergo.hook.rules.theme.ThemeManagerHookStrategy
+import com.eggfine.hypergo.hook.rules.theme.AliveHomeColorsStrategy
+import com.eggfine.hypergo.hook.rules.theme.FlymeIconsStrategy
 import com.eggfine.hypergo.hook.rules.theme.VideoWallpaperLoopStrategy
 import com.eggfine.hypergo.hook.rules.updater.UpdaterHookStrategy
 import io.github.libxposed.api.XposedModule
@@ -163,6 +171,8 @@ class HyperGoModuleEntry : XposedModule() {
             // SystemUI Gesture, Navigation & Home Recents (+ Zero-DEX Native Bridge)
             GestureAndNavHookStrategy(statusBarGestures::performMBack),
             GestureBarLiftStrategy(),
+            KeyActionsStrategy(),
+            AiKeyStrategy(),
             SmallScreenStrategy(),
             FlymeGestureStrategy(),
             HomeRecentsHookStrategy(),
@@ -182,6 +192,7 @@ class HyperGoModuleEntry : XposedModule() {
             DownloadUiHookStrategy(),
             BrowserHookStrategy(),
             ThemeManagerHookStrategy(),
+            ThemeKeepStrategy(),
             VideoWallpaperLoopStrategy(),
             // Telecom, InCallUI, Messaging, Contacts, Modem & NFC/SIM
             InCallUiHookStrategy(),
@@ -207,6 +218,11 @@ class HyperGoModuleEntry : XposedModule() {
             DisplaySecurityAndPerfStrategy(),
             FreeformWindowStrategy(),
             LightLaunchStrategy(),
+            AliveKeyguardStrategy(),
+            AliveFreezeStrategy(),
+            AliveAodStrategy(),
+            AliveHomeColorsStrategy(),
+            FlymeIconsStrategy(),
             WirelessAdbKeepAliveStrategy(),
             PowerKeeperHookStrategy(),
             SystemImeOptimizationStrategy(),

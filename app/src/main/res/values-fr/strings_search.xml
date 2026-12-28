@@ -247,4 +247,8 @@
     <string name="search_kw_mback">mBack Flyme Meizu barre de navigation retour appui long accueil</string>
     <string name="search_kw_flyme">Flyme Meizu fenêtres index coins</string>
     <string name="search_kw_alive">flyme fond animé planète visage bulles musique fleur photo texte écran verrouillé</string>
+    <string name="search_kw_flyme_icons">icône thème écran d’accueil classique icon</string>
+    <string name="search_kw_bar_shortcuts">barre de gestes action lampe appareil photo application commande shell appui</string>
+    <string name="search_kw_ai_key">touche ia bouton action lampe appareil photo application commande</string>
+    <string name="search_kw_mobile_hide_on_wifi">wifi masquer automatiquement signal sim icône</string>
 </resources>

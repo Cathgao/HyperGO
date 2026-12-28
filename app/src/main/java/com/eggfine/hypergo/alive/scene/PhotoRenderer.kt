@@ -19,6 +19,9 @@ import kotlin.random.Random
 internal class PhotoSetup(
     val aod: Int, val lock: Int, val home: Int, val lockColor: Int, val homeColor: Int, val shift: Float, val homeShift: Float
 ) {
+    fun with(aod: Int = this.aod, lock: Int = this.lock, home: Int = this.home, lockColor: Int = this.lockColor, homeColor: Int = this.homeColor) =
+        PhotoSetup(aod, lock, home, lockColor, homeColor, shift, homeShift)
+
     companion object {
         const val AOD = "photo_aod"
         const val LOCK = "photo_lock"
@@ -137,6 +140,7 @@ internal class PhotoRenderer(private val context: Context, private val setup: Ph
         lockPicture = null
         homePicture = null
         blurred = null
+        dropSources()
         val own = AlivePhotos.has(context, true)
         val photo = AlivePhotos.load(context, false, width, height)
         colors = AlivePhotos.colors(photo)
@@ -154,22 +158,44 @@ internal class PhotoRenderer(private val context: Context, private val setup: Ph
         if (scene == AliveScene.AOD) { lens.jump(lensScene(scene)); shape.jump(clipScene(scene)) }
     }
 
+    private class Source(val picture: GlTexture, val aspect: Float)
+
+    /** The whole photos, only kept while a finger moves them. */
+    private var lockSource: Source? = null
+    private var homeSource: Source? = null
+
+    private fun whole(photo: Bitmap) = Source(GlTexture.of(photo).also { it.shrinkable() }, photo.width.toFloat() / photo.height)
+
     /** The part of the photo that fills the screen. */
     private fun cut(photo: Bitmap, shift: Float): GlTarget {
-        val source = GlTexture.of(photo).also { it.shrinkable() }
+        val source = whole(photo)
+        return GlTarget(width, height).also { cut(source, shift, it) }.also { source.picture.delete() }
+    }
+
+    private fun cut(source: Source, shift: Float, target: GlTarget) {
         val here = width.toFloat() / height
-        val aspect = photo.width.toFloat() / photo.height
-        val w = min(1f, here / aspect)
-        val h = min(1f, aspect / here)
-        val target = GlTarget(width, height)
+        val w = min(1f, here / source.aspect)
+        val h = min(1f, source.aspect / here)
         target.draw {
             crop.use()
-            crop.texture("uPicture", source)
+            crop.texture("uPicture", source.picture)
             crop.set("uPart", (1f - w) * shift, (1f - h) * shift, w, h)
             screen.draw()
         }
-        source.delete()
-        return target
+    }
+
+    override fun place(lock: Float, home: Float) {
+        fun of(home: Boolean) = AlivePhotos.load(context, home, width, height).let { photo -> whole(photo).also { photo.recycle() } }
+        lockPhoto?.let { cut(lockSource ?: of(false).also { new -> lockSource = new }, lock, it) }
+        homePhoto?.let { cut(homeSource ?: of(true).also { new -> homeSource = new }, home, it) }
+        blurred = null
+    }
+
+    private fun dropSources() {
+        lockSource?.picture?.delete()
+        homeSource?.picture?.delete()
+        lockSource = null
+        homeSource = null
     }
 
     override fun show(scene: AliveScene, dark: Boolean, animate: Boolean) {
@@ -426,6 +452,7 @@ internal class PhotoRenderer(private val context: Context, private val setup: Ph
     }
 
     override fun delete() {
+        dropSources()
         listOf(lockPhoto, homePhoto, lockPicture, homePicture).forEach { it?.delete() }
         listOf(grain, cloud, clipStart, film?.picture).forEach { it?.delete() }
         listOf(crop, shown, fill, glass, cover, play).forEach { it?.delete() }

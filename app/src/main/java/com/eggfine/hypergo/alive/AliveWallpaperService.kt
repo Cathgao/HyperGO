@@ -14,14 +14,15 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
+import android.os.SystemClock
 import android.service.wallpaper.WallpaperService
+import android.util.Log
 import android.view.SurfaceHolder
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
-import kotlin.math.min
 
 /** Puts an Alive wallpaper behind the lock screen and the home screen. */
 class AliveWallpaperService : WallpaperService() {
@@ -43,6 +44,8 @@ class AliveWallpaperService : WallpaperService() {
         private val power = getSystemService(PowerManager::class.java)
         private val audio = getSystemService(AudioManager::class.java)
         private var attached = false
+        private val guide = SceneGuide(SystemClock::elapsedRealtime) { keyguard.isKeyguardLocked }
+        private val check = Runnable { go(guide.check(), "check") }
         private var colors: WallpaperColors? = null
 
         private val changes = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
@@ -55,9 +58,9 @@ class AliveWallpaperService : WallpaperService() {
         private val screen = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
                 when (intent.action) {
-                    Intent.ACTION_SCREEN_OFF -> stage.show(AliveScene.AOD)
-                    Intent.ACTION_SCREEN_ON -> stage.show(awakeScene())
-                    Intent.ACTION_USER_PRESENT -> stage.show(AliveScene.UNLOCKED)
+                    // By the time a broadcast arrives the phone may have changed its mind.
+                    Intent.ACTION_SCREEN_OFF -> if (!power.isInteractive) go(guide.sleep(), "off")
+                    Intent.ACTION_SCREEN_ON, Intent.ACTION_USER_PRESENT -> if (power.isInteractive) go(guide.wake(), "on")
                 }
             }
         }
@@ -78,7 +81,7 @@ class AliveWallpaperService : WallpaperService() {
             engines += this
             onNight(resources.configuration)
             stage.select(settings.wallpaper)
-            stage.show(if (isPreview) AliveScene.UNLOCKED else awakeScene(), animate = false)
+            stage.show(if (isPreview) AliveScene.UNLOCKED else if (power.isInteractive) guide.wake() else guide.sleep(), animate = false)
             settings.listen(changes)
             if (!isPreview) {
                 registerReceiver(screen, IntentFilter().apply {
@@ -104,13 +107,8 @@ class AliveWallpaperService : WallpaperService() {
 
         override fun onSurfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
             super.onSurfaceChanged(holder, format, width, height)
-            // The original draws at most this wide and lets the display scale it up.
-            val short = min(width, height)
-            if (short > RENDER_WIDTH) {
-                val scale = RENDER_WIDTH.toFloat() / short
-                holder.setFixedSize((width * scale).toInt(), (height * scale).toInt())
-                return
-            }
+            // The original draws at 1080 pixels and lets the display scale it up. Only system apps may do that:
+            // setFixedSize throws here, so the picture has the size of the screen.
             if (attached) stage.detach()
             stage.attach(holder.surface, width, height)
             attached = true
@@ -125,15 +123,15 @@ class AliveWallpaperService : WallpaperService() {
         override fun onVisibilityChanged(visible: Boolean) {
             super.onVisibilityChanged(visible)
             stage.visible(visible)
-            if (visible && !isPreview && power.isInteractive) stage.show(awakeScene())
+            if (visible && !isPreview && power.isInteractive) go(guide.wake(), "visible")
             follow(visible)
         }
 
         override fun onCommand(action: String?, x: Int, y: Int, z: Int, extras: Bundle?, resultRequested: Boolean): Bundle? {
-            when (action) {
-                "android.wallpaper.goingtosleep" -> stage.show(AliveScene.AOD)
-                "android.wallpaper.wakingup" -> stage.show(awakeScene())
-                "android.wallpaper.keyguardgoingaway" -> stage.show(AliveScene.UNLOCKED)
+            if (!isPreview) when (action) {
+                "android.wallpaper.goingtosleep" -> go(guide.sleep(), action)
+                "android.wallpaper.wakingup" -> go(guide.wake(), action)
+                "android.wallpaper.keyguardgoingaway" -> go(guide.leave(), action)
             }
             return super.onCommand(action, x, y, z, extras, resultRequested)
         }
@@ -143,7 +141,15 @@ class AliveWallpaperService : WallpaperService() {
         fun onNight(configuration: Configuration) =
             stage.dark(configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES)
 
-        private fun awakeScene() = if (keyguard.isKeyguardLocked) AliveScene.KEYGUARD else AliveScene.UNLOCKED
+        private var shown: AliveScene? = null
+
+        private fun go(scene: AliveScene, reason: String) {
+            if (scene != shown) Log.i("HyperGoAlive", "scene $scene by ${reason.substringAfterLast('.')}")
+            shown = scene
+            stage.show(scene)
+            main.removeCallbacks(check)
+            if (guide.watching && isVisible) main.postDelayed(check, CHECK_MS)
+        }
 
         /** Listens only to what the chosen wallpaper needs, and only while it is on the screen. */
         private fun follow(visible: Boolean = isVisible) {
@@ -172,7 +178,8 @@ class AliveWallpaperService : WallpaperService() {
         }
     }
 
-    companion object {
-        private const val RENDER_WIDTH = 1080
+    private companion object {
+        /** How often a visible lock screen is asked whether it is still there. */
+        const val CHECK_MS = 150L
     }
 }
