@@ -1037,6 +1037,10 @@
           },
           {
             "title": "Vitesse des animations"
+          },
+          {
+            "title": "Autoriser la vibration Flyme pour les autres sonneries",
+            "note": "Les sonneries qui ne viennent pas de Flyme vibrent à son rythme toutes les trois secondes"
           }
         ]
       }
@@ -1366,6 +1370,10 @@
           {
             "title": "Autoriser tout package de mise à jour local",
             "note": "Ne vérifie plus si le package convient à ce téléphone. Un mauvais package peut l’empêcher de démarrer"
+          },
+          {
+            "title": "Autoriser les mises à jour au correctif de sécurité plus ancien",
+            "note": "Si la date du correctif a été modifiée, la mise à jour échoue avec une erreur d’horodatage. La signature du package reste vérifiée"
           },
           {
             "title": "Bloquer pop-ups et téléchargement auto des mises à jour"

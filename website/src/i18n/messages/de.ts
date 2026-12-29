@@ -81,7 +81,8 @@ export const de: Messages = {
     topic: "mBack, Seitenindex und Eckfenster, auf Wunsch alles auf einmal",
     age: "Von Flyme 1 bis Flyme AIOS 2, jede Generation mit eigenem Auftakt",
     try: "Die Besonderheiten jeder Generation selbst ausprobieren, mit dem passenden Klingelton",
-    alive: "Das Bild verändert sich beim Sperren und Entsperren",
+    alive:
+      "Das Bild verändert sich beim Sperren und Entsperren, auch in deinem eigenen Entwurf",
   },
   more: {
     title: "Noch über {count} Einstellungen",
@@ -144,7 +145,7 @@ export const de: Messages = {
       AI_KEY:
         "Belege sie mit Taschenlampe, Kamera, XiaoAi-Bildschirmerkennung, einer App oder einem Befehl. Nur auf Handys mit KI-Taste",
       FLYME:
-        "mBack, Startbildschirm-Index, Einhandansicht, Eckmenü, Im kleinen Fenster öffnen, Fenstersteuerung, Design und Bewegung, Alle Flyme, Alive-Hintergründe, Symbole der System-Apps, Münzwurf",
+        "mBack, Startbildschirm-Index, Einhandansicht, Eckmenü, Im kleinen Fenster öffnen, Fenstersteuerung, Design und Bewegung, Alle Flyme, Alive-Hintergründe, Flyme-Klingeltöne, Symbole der System-Apps, Münzwurf",
       ICON_VISIBILITY:
         "Lege einzeln fest, welche Symbole in der Statusleiste und im Kontrollzentrum erscheinen",
       FONT_WORKSHOP:
@@ -248,7 +249,7 @@ export const de: Messages = {
     networkAnswer: [
       "HyperGO geht nur in diesen Fällen online, und nur zu GitHub.",
       "Updates: höchstens eine Prüfung am Tag. Ob heruntergeladen und installiert wird, entscheidest du. Beim Öffnen der Seite „Info“ wird auch die Zahl der Sterne abgefragt. Schaltest du die Update-Prüfung in den Einstellungen aus, entfällt beides.",
-      "Dateien für die Flyme-Seiten: Klingeltöne und Symbole aller Flyme-Generationen sind zusammen 9,3 MB groß. Beim ersten Besuch wirst du gefragt, bevor sie geladen werden. Auch einige Alive-Hintergründe brauchen Dateien, die beim Antippen geladen werden. Alles liegt in <a>HyperGO-Extras</a>, du kannst es also auch auf einem anderen Gerät laden und die Datei importieren.",
+      "Dateien für die Flyme-Seiten: Klingeltöne und Symbole aller Flyme-Generationen sind zusammen 9,3 MB groß. Beim ersten Besuch wirst du gefragt, bevor sie geladen werden. Auch die Klingeltöne für Anrufe (11,9 MB) und einige Alive-Hintergründe brauchen Dateien, die nur geladen werden, wenn du es willst. Alles liegt in <a>HyperGO-Extras</a>, du kannst es also auch auf einem anderen Gerät laden und die Datei importieren.",
     ],
     uninstall: "Was sollte ich vor der Deinstallation tun?",
     uninstallAnswer: [

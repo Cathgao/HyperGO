@@ -1037,6 +1037,10 @@
           },
           {
             "title": "Animation speed"
+          },
+          {
+            "title": "Allow Flyme vibration for other ringtones",
+            "note": "Ringtones that are not from Flyme vibrate in its rhythm every three seconds"
           }
         ]
       }
@@ -1366,6 +1370,10 @@
           {
             "title": "Allow any local update package",
             "note": "No longer checks whether the package fits this phone. The wrong one can keep it from starting"
+          },
+          {
+            "title": "Allow updates with an older security patch",
+            "note": "With a changed patch date, updates fail with a timestamp error. The signature of the package is still checked"
           },
           {
             "title": "Block new-version pop-ups and auto-download"

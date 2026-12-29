@@ -16,6 +16,7 @@ const git = (...args: string[]) => {
 const ref = process.argv[2] ?? git("describe", "--tags", "--abbrev=0").trim()
 const KOTLIN = "app/src/main/java/com/eggfine/hypergo"
 const show = (path: string) => git("show", `${ref}:${path}`)
+const has = (path: string) => git("ls-tree", "--name-only", ref, path) !== ""
 
 /** Texts of the app that the site shows as they are. */
 const SHARED = {
@@ -91,7 +92,13 @@ const readTexts = (xml: string) =>
 
 const catalog = show(`${KOTLIN}/ui/catalog/SettingCatalog.kt`)
 const categories = show(`${KOTLIN}/ui/HomeCategory.kt`)
-const model = show(`${KOTLIN}/ui/HyperGoViewModel.kt`)
+// The pages have a file of their own since 1.6.2.
+const pageList = [
+  `${KOTLIN}/ui/HyperGoSubPage.kt`,
+  `${KOTLIN}/ui/HyperGoViewModel.kt`,
+].find(has)
+if (!pageList) throw Error(`${ref} has no list of pages`)
+const model = show(pageList)
 const scopes = show(`${KOTLIN}/data/RestartScope.kt`)
 const texts = Object.fromEntries(
   LOCALE_IDS.map((locale) => [

@@ -76,7 +76,7 @@ export const zh = {
     topic: "mBack、侧边索引、边角小窗，可以一次全开",
     age: "从 Flyme 1 到 Flyme AIOS 2，每一代都有自己的开场",
     try: "当年的特性都能亲手试，配上那一代的铃声",
-    alive: "画面随息屏、锁屏和解锁变化",
+    alive: "画面随息屏、锁屏和解锁变化，也能做一款自己的",
   },
   more: {
     title: "还能改 {count} 多处",
@@ -137,7 +137,7 @@ export const zh = {
       AI_KEY:
         "可以设成手电筒、相机、小爱识屏、打开应用，或执行一条命令。只在带有 AI 键的手机上生效",
       FLYME:
-        "mBack、桌面侧边索引、下拉悬停、边角快捷小窗、轻量打开、小窗操作、外观与动效、历代 Flyme、Alive 壁纸、系统应用图标、抛硬币",
+        "mBack、桌面侧边索引、下拉悬停、边角快捷小窗、轻量打开、小窗操作、外观与动效、历代 Flyme、Alive 壁纸、Flyme 铃声、系统应用图标、抛硬币",
       ICON_VISIBILITY: "逐个选择状态栏和控制中心里显示哪些图标",
       FONT_WORKSHOP:
         "调整字体的大小、粗细和位置，再用作状态栏字体或导出。支持 TTF、OTF、TTC",
@@ -231,7 +231,7 @@ export const zh = {
     networkAnswer: [
       "HyperGO 只在下面这些时候联网，连接的都是 GitHub。",
       "检查更新：每天最多一次，由你决定要不要下载和安装。打开「关于」页时还会查一下 Star 数。在设置里关掉检查更新后，两者都不再查。",
-      "Flyme 专题的素材：历代 Flyme 的铃声和图标共 9.3 MB，第一次进入专题时会问你要不要下载。部分 Alive 壁纸也需要素材，点一下才会下载。文件都在 <a>HyperGO-Extras</a>，也可以用其他设备下载，再从文件导入。",
+      "Flyme 专题的素材：历代 Flyme 的铃声和图标共 9.3 MB，第一次进入专题时会问你要不要下载。来电铃声（11.9 MB）和部分 Alive 壁纸也需要素材，由你点下载才会开始。文件都在 <a>HyperGO-Extras</a>，也可以用其他设备下载，再从文件导入。",
     ],
     uninstall: "卸载前要做什么",
     uninstallAnswer: [
