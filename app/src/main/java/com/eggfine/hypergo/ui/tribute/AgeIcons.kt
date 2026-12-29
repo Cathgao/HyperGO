@@ -17,12 +17,12 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
-import com.eggfine.hypergo.R
-import java.io.InputStream
+import com.eggfine.hypergo.data.FlymePack
+import java.io.File
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
-import java.util.zip.ZipInputStream
+import java.util.zip.ZipFile
 
 /** An icon, drawn into a box of 100 by 100. */
 internal typealias Art = DrawScope.() -> Unit
@@ -68,16 +68,16 @@ internal object AgeIcons {
     }
     private val filling = HashMap<String, Boolean>()
 
+    /** Does nothing while the icons have not been downloaded. */
     @Synchronized
     fun load(context: Context) {
-        if (files.isEmpty()) load(context.resources.openRawResource(R.raw.flyme_age_icons))
+        if (files.isEmpty() && FlymePack.ICONS.isHere(context)) load(FlymePack.ICONS.home(context))
     }
 
-    fun load(stream: InputStream) {
-        files = buildMap {
-            ZipInputStream(stream.buffered()).use { zip ->
-                while (true) { val entry = zip.nextEntry ?: break; put(entry.name, zip.readBytes()) }
-            }
+    /** Those of the generations lie in folders, unlike the ones for other apps. */
+    fun load(pack: File) {
+        files = ZipFile(pack).use { zip ->
+            zip.entries().asSequence().filter { '/' in it.name }.associate { entry -> entry.name to zip.getInputStream(entry).use { it.readBytes() } }
         }
     }
 
@@ -90,7 +90,8 @@ internal object AgeIcons {
     /** Whether the icon is a square one. */
     fun fills(name: String): Boolean = synchronized(filling) {
         filling.getOrPut(name) {
-            val picture = picture(name)?.asAndroidBitmap() ?: return@getOrPut false
+            // Not worth remembering, as it can still arrive.
+            val picture = picture(name)?.asAndroidBitmap() ?: return false
             val end = picture.width - 1
             listOf(0 to 0, end to 0, 0 to end, end to end).all { (x, y) -> Argb.alpha(picture.getPixel(x, y)) > 250 }
         }

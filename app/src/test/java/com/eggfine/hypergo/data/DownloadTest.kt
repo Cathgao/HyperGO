@@ -112,4 +112,20 @@ class DownloadTest {
         // An imported file is recognised by its size.
         assertEquals(files.size, files.map { it.size }.toSet().size)
     }
+
+    @Test
+    fun iconsAndRingtonesComeFromTheirOwnRelease() {
+        val files = FlymePack.entries.map { it.remote }
+        assertEquals(listOf("flyme_sounds.zip", "flyme_icons.zip"), files.map { it.url.substringAfterLast('/') })
+        assertTrue(files.all { it.url.startsWith("https://github.com/EggFine/HyperGO-Extras/releases/download/flyme-1/") })
+        assertTrue(files.all { it.sha256.matches(Regex("[0-9a-f]{64}")) })
+    }
+
+    /** Nothing of Flyme's icons and ringtones may come back into the app by accident. */
+    @Test
+    fun theAppBringsNeitherIconsNorRingtones() {
+        val names = File("src/main/res/raw").list().orEmpty()
+        assertTrue(names.isNotEmpty())
+        assertEquals(emptyList<String>(), names.filter { it.endsWith(".ogg") || it.endsWith(".zip") })
+    }
 }

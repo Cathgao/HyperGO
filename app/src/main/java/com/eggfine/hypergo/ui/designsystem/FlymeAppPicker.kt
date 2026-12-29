@@ -61,6 +61,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
 import androidx.core.graphics.drawable.toBitmap
 import com.eggfine.hypergo.R
+import com.eggfine.hypergo.data.FlymePack
 import com.eggfine.hypergo.data.InstalledApp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
@@ -68,7 +69,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Locale
-import java.util.zip.ZipInputStream
+import java.util.zip.ZipFile
 import kotlin.math.min
 
 /**
@@ -175,15 +176,11 @@ private fun groupApps(apps: List<InstalledApp>, current: List<String>): List<App
     }.map { AppGroup(it.key, it.value) }.sortedBy { when (it.name) { "★" -> 0; "#" -> 99; else -> it.name[0].code } }
 }
 
-/** The icons that Flyme drew for these packages, still compressed. */
+/** The icons that Flyme drew for these packages, still compressed. There are none before they have been downloaded. */
 internal fun themeIcons(context: Context, wanted: Set<String>): Map<String, ByteArray> {
-    return buildMap {
-        ZipInputStream(context.resources.openRawResource(R.raw.flyme_picker_icons).buffered()).use { zip ->
-            while (true) {
-                val entry = zip.nextEntry ?: break
-                if (entry.name in wanted) put(entry.name, zip.readBytes())
-            }
-        }
+    if (!FlymePack.ICONS.isHere(context)) return emptyMap()
+    return ZipFile(FlymePack.ICONS.home(context)).use { zip ->
+        wanted.mapNotNull(zip::getEntry).associate { entry -> entry.name to zip.getInputStream(entry).use { it.readBytes() } }
     }
 }
 

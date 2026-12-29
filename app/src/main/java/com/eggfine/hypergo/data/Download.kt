@@ -10,7 +10,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 
 /** A file on the net whose length and checksum are known before it is fetched. */
-internal class RemoteFile(val url: String, val size: Long, val sha256: String)
+class RemoteFile(val url: String, val size: Long, val sha256: String)
 
 internal object Download {
     private const val TIMEOUT_MS = 20_000

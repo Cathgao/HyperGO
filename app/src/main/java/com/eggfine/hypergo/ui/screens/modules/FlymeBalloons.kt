@@ -1,10 +1,13 @@
 package com.eggfine.hypergo.ui.screens.modules
 
 import android.animation.ValueAnimator
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -22,7 +25,10 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.eggfine.hypergo.R
+import com.eggfine.hypergo.ui.designsystem.LocalHyperGoColors
 import com.eggfine.hypergo.ui.designsystem.LocalIsDarkTheme
 import kotlin.math.PI
 import kotlin.math.min
@@ -116,13 +122,25 @@ internal class FlymeSky {
 internal fun rememberFlymeSky() = remember { FlymeSky() }
 
 /**
- * A short, non-interactive overlay. No input handlers and no frame loop once the sky clears. The very first visit goes
- * straight into the generations of Flyme, and the balloons wait until those are closed and the page is really there.
+ * A short, non-interactive overlay. No input handlers and no frame loop once the sky clears. The very first visit
+ * fetches the ringtones and icons and goes straight into the generations of Flyme, and the balloons wait until those are
+ * closed and the page is really there.
  */
 @Composable
 internal fun FlymeArrival() {
     val context = LocalContext.current
-    var first by rememberSaveable { mutableStateOf(!AgesSeen(context).seen) }
+    val missing = missingPacks()
+    var later by rememberSaveable { mutableStateOf(AgesSeen(context).later) }
+    if (missing.isNotEmpty() && !later) {
+        val leave = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
+        // So that nothing of the page is seen before the window is there.
+        Box(Modifier.fillMaxSize().background(LocalHyperGoColors.current.pageBackground))
+        return FlymeFetchWindow(missing, stringResource(R.string.fly_fetch_title), stringResource(R.string.fly_fetch_text), back = { leave?.onBackPressed() }) {
+            AgesSeen(context).later = true
+            later = true
+        }
+    }
+    var first by rememberSaveable { mutableStateOf(missing.isEmpty() && !AgesSeen(context).seen) }
     if (first) return FirstAges { first = false }
     var finished by rememberSaveable { mutableStateOf(!ValueAnimator.areAnimatorsEnabled()) }
     if (finished) return

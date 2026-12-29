@@ -1891,6 +1891,7 @@
     <string name="release_1_5_3">Corrections de l’import des réglages, de l’annulation des imports d’effets lumineux et du moulin à vent de la fête des enfants</string>
     <string name="release_1_5_4">Correction du plantage de l’interface système quand VoLTE est masqué, date lunaire dans les notifications et personnalisation du A de 5GA et de la couleur du mode performance</string>
     <string name="release_1_6_0">Dossier Flyme avec mBack, fenêtres de coin et index latéral, sept séries de fonds Alive, horloge des notifications et classement de la batterie corrigés</string>
+    <string name="release_1_6_1">Tous les Flyme, icônes des applis système, actions de la barre de gestes et de la touche IA, corrections des plantages d’Alive et des thèmes réinitialisés</string>
     <string name="channel_enable_first">Activez d’abord cette catégorie de notifications</string>
     <string name="channel_save_failed">Enregistrement impossible. Rouvrez cette page.</string>
     <string name="screen_duration_value">Écran allumé · %1$s</string>
@@ -2109,6 +2110,14 @@
     <string name="fly_icons_back_done">Icônes de HyperOS rétablies</string>
     <string name="fly_icons_reboot">Disponible après un redémarrage</string>
     <string name="fly_icons_failed">Les icônes n’ont pas été modifiées. Réessayez.</string>
+    <string name="fly_fetch_title">Télécharger les ressources</string>
+    <string name="fly_fetch_text">Les générations de Flyme ont besoin de leurs sonneries et de leurs icônes. Un seul téléchargement suffit</string>
+    <string name="fly_fetch_icons_title">Télécharger les icônes</string>
+    <string name="fly_fetch_icons_text">Les icônes de Flyme ne sont pas incluses dans l’application. Un seul téléchargement suffit</string>
+    <string name="fly_fetch">Télécharger %1$s</string>
+    <string name="fly_fetch_on">Reprendre</string>
+    <string name="fly_fetch_stop">Arrêter</string>
+    <string name="fly_fetch_later">Plus tard</string>
     <string name="alive_scene_aod">Écran éteint</string>
     <string name="alive_scene_lock">Écran verrouillé</string>
     <string name="alive_scene_home">Écran d’accueil</string>

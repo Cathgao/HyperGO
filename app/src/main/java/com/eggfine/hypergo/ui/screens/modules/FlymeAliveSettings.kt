@@ -39,6 +39,7 @@ import com.eggfine.hypergo.alive.*
 import com.eggfine.hypergo.alive.scene.PhotoSetup
 import com.eggfine.hypergo.alive.scene.WordBook
 import com.eggfine.hypergo.alive.scene.WordSetup
+import com.eggfine.hypergo.data.Packs
 import com.eggfine.hypergo.ui.designsystem.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -104,7 +105,7 @@ internal fun AlivePhotoLooks(
     val scope = rememberCoroutineScope()
     val setup = remember(version) { PhotoSetup.of(context) }
     val clips = remember(version) { OriginalFiles.hasClips(context) }
-    val packs by AlivePacks.states.collectAsState()
+    val packs by Packs.states.collectAsState()
     val fetch = packs[AlivePack.CLIPS]
     LaunchedEffect(fetch == null) { if (fetch == null && !clips && OriginalFiles.hasClips(context)) changed() }
     val ownHome = remember(version) { AlivePhotos.has(context, true) }
@@ -125,7 +126,7 @@ internal fun AlivePhotoLooks(
         AliveScene.AOD -> AOD_CHOICES.filter { clips || it.first !in PhotoSetup.AOD_CLIPS }.map { (value, name) ->
             look(name, setup.aod == value, setup.with(aod = value), PhotoSetup.AOD to value)
         } + if (clips) emptyList() else listOf(Look(more, null, {
-            if (fetch is AlivePacks.State.Running) AlivePacks.stop(AlivePack.CLIPS) else AlivePacks.start(context, AlivePack.CLIPS)
+            if (fetch is Packs.State.Running) Packs.stop(AlivePack.CLIPS) else Packs.start(context, AlivePack.CLIPS)
         }) { LookLabel(more + "\n" + fetchText(AlivePack.CLIPS, fetch)) { FetchMark(AlivePack.CLIPS, fetch, Modifier) } })
         AliveScene.KEYGUARD -> listOf(plus(false)) + LOCK_CHOICES.filter { it.first != PhotoSetup.LOCK_FLAT }.map { (value, name) ->
             look(name, setup.lock == value, setup.with(lock = value), PhotoSetup.LOCK to value)
