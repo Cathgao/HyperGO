@@ -35,6 +35,7 @@ import com.eggfine.hypergo.hook.rules.framework.PowerKeeperHookStrategy
 import com.eggfine.hypergo.hook.rules.framework.SettingsWirelessAdbHookStrategy
 import com.eggfine.hypergo.hook.rules.framework.WirelessAdbKeepAliveStrategy
 import com.eggfine.hypergo.hook.rules.gesture.AiKeyStrategy
+import com.eggfine.hypergo.hook.rules.gesture.BarTouches
 import com.eggfine.hypergo.hook.rules.gesture.FlymeGestureStrategy
 import com.eggfine.hypergo.hook.rules.gesture.GestureAndNavHookStrategy
 import com.eggfine.hypergo.hook.rules.gesture.GestureBarLiftStrategy
@@ -111,6 +112,7 @@ internal object HookRegistry {
     fun system(): List<HookStrategy> = listOf(
         SystemBridge.Strategy(),
         KeyActionsStrategy(),
+        BarTouches.Strategy(),
         AiKeyStrategy(),
         HomeNativeConfigBridgeStrategy(),
         ThemeKeepStrategy(),

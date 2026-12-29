@@ -85,7 +85,9 @@ internal class BarShortcuts(
             ).also { gesture = it }
             bar = WeakReference(view)
             downTime = event.downTime
-            gesture.down(event.rawX, event.rawY, event.eventTime, wanted())?.let(::perform)
+            val wanted = wanted()
+            gesture.down(event.rawX, event.rawY, event.eventTime, wanted)?.let(::perform)
+            if (KeyTrigger.BAR_TAP in wanted || KeyTrigger.BAR_DOUBLE_TAP in wanted) BarTouches.keep()
             schedule(gesture)
             return
         }
