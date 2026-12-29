@@ -157,6 +157,7 @@ export const ar: Messages = {
   },
   changelog: {
     title: "سجل التحديثات",
+    timeline: "الخط الزمني للإصدارات",
     more: "عرض الملاحظات كاملة",
     less: "إخفاء",
     download: "تنزيل",

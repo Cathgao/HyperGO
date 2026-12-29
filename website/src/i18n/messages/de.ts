@@ -161,6 +161,7 @@ export const de: Messages = {
   },
   changelog: {
     title: "Neuerungen",
+    timeline: "Zeitleiste der Versionen",
     more: "Alle Hinweise anzeigen",
     less: "Ausblenden",
     download: "Download",

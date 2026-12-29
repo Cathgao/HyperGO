@@ -160,6 +160,7 @@ export const en: Messages = {
   },
   changelog: {
     title: "Changelog",
+    timeline: "Version timeline",
     more: "Show full notes",
     less: "Hide",
     download: "Download",

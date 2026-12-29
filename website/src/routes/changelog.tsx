@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useMemo } from "react"
 import { createFileRoute, Link } from "@tanstack/react-router"
 import { cn } from "cn"
 import { ArrowDownToLineIcon, ChevronDownIcon } from "lucide-react"
+import { Timeline } from "@/components/changelog/timeline"
 import { LightRegion } from "@/components/site/light"
 import { buttonVariants } from "@/components/ui/button"
+import { useReading } from "@/hooks/use-reading"
 import { useReleases } from "@/hooks/use-releases"
 import { notesToHtml } from "@/lib/markdown"
 import type { Release } from "@/lib/releases"
@@ -23,22 +25,11 @@ export const Route = createFileRoute("/changelog")({
 function Changelog() {
   const { data: releases } = useReleases()
   const { t } = useLanguage()
-  const [current, setCurrent] = useState(releases[0].version)
-  const list = useRef<HTMLOListElement>(null)
-
-  useEffect(() => {
-    const items = [...list.current!.children] as HTMLElement[]
-    const read = () => {
-      const line = innerHeight * 0.42
-      const item =
-        items.findLast((one) => one.getBoundingClientRect().top < line) ??
-        items[0]
-      setCurrent(item.dataset.version!)
-    }
-    read()
-    addEventListener("scroll", read, { passive: true })
-    return () => removeEventListener("scroll", read)
-  }, [releases])
+  const versions = useMemo(
+    () => releases.map((release) => release.version),
+    [releases]
+  )
+  const [current, jumpTo] = useReading(versions)
 
   const pose = useCallback(
     (width: number, height: number): Pose => ({
@@ -56,18 +47,16 @@ function Changelog() {
   )
 
   return (
-    <div className="lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+    <div className="lg:grid lg:grid-cols-[minmax(0,4fr)_minmax(0,6fr)]">
       <h1 className="sr-only">{t.changelog.title}</h1>
       <LightRegion
         pose={pose}
         aria-hidden
         className="h-[46svh] min-h-64 lg:sticky lg:top-0 lg:h-svh"
       />
-      <div className="relative z-10 min-h-svh rounded-t-[2rem] bg-background shadow-[0_0_0_1px_var(--border)] squircle lg:rounded-s-[3rem] lg:rounded-t-none">
-        <ol
-          ref={list}
-          className="mx-auto flex max-w-[46rem] flex-col px-(--gutter) pt-10 pb-24 lg:pt-[calc(var(--bar-space)+3rem)]"
-        >
+      <div className="relative z-10 min-h-svh rounded-t-[2rem] bg-background shadow-[0_0_0_1px_var(--border)] squircle lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-x-[clamp(1rem,3vw,3.5rem)] lg:rounded-s-[3rem] lg:rounded-t-none lg:ps-(--gutter)">
+        <Timeline releases={releases} current={current} onJump={jumpTo} />
+        <ol className="mx-auto flex w-full max-w-[46rem] flex-col px-(--gutter) pt-6 pb-24 lg:ms-0 lg:ps-0 lg:pt-[calc(var(--bar-space)+3rem)]">
           {releases.map((release, i) => (
             <ReleaseItem
               key={release.tag}
@@ -99,12 +88,13 @@ function ReleaseItem({
   }, [release.notes, summary])
   const chinese = locale === "zh" ? {} : { lang: "zh-CN", dir: "ltr" }
   return (
-    <li
-      data-version={release.version}
-      className="flex flex-col gap-4 border-b py-12 first:pt-0 last:border-b-0"
-    >
+    <li className="flex flex-col gap-4 border-b py-12 first:pt-0 last:border-b-0">
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-        <h2 className="text-[clamp(1.625rem,1.3rem+1.4vw,2.25rem)] leading-tight font-bold">
+        <h2
+          id={release.version}
+          tabIndex={-1}
+          className="scroll-mt-20 rounded-lg text-[clamp(1.625rem,1.3rem+1.4vw,2.25rem)] leading-tight font-bold outline-none focus-visible:ring-3 focus-visible:ring-ring/50 lg:scroll-mt-8"
+        >
           {release.name}
         </h2>
         <time dateTime={release.date} className="text-sm text-muted-foreground">
