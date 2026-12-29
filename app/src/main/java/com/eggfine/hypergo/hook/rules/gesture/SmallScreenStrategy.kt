@@ -30,6 +30,7 @@ import com.eggfine.hypergo.hook.core.HookLogger
 import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.OneHandedConfig
 import com.eggfine.hypergo.hook.core.ReflectHelper
+import com.eggfine.hypergo.hook.core.replaceMethod
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
 import java.lang.reflect.Method
@@ -109,12 +110,7 @@ class SmallScreenStrategy : HookStrategy {
         }
 
         fun replace(owner: Class<*>, name: String, count: Int, action: (XposedInterface.Chain) -> Any?) {
-            val method = ReflectHelper.findMethodByNameOrR8(owner, name, count)
-            if (method == null) {
-                HookLogger.warn(module, "method_missing", "id=$id method=$name")
-                return
-            }
-            ReflectHelper.hookSafe(module, "${id}_$name", method, onIntercept = action)?.let { handles.add(it) }
+            replaceMethod(module, owner, name, count, action)?.let(handles::add)
         }
 
         ReflectHelper.findConstructors(controllerCls).forEachIndexed { index, constructor ->
@@ -199,14 +195,7 @@ class SmallScreenStrategy : HookStrategy {
                 }?.let { handles.add(it) }
             }
         }
-        config.addOnSystemChangeListener { mainHandler.post { sync() } }
-        var active = config.moduleEnabled
-        config.addOnChangeListener {
-            if (active != config.moduleEnabled) {
-                active = config.moduleEnabled
-                mainHandler.post { sync() }
-            }
-        }
+        config.observe({ Triple(it.oneHanded, it.flyme, it.flymeForButtons) }) { mainHandler.post { sync() } }
         return handles
     }
 

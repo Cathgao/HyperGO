@@ -157,7 +157,7 @@ class HomeRecentsHookStrategy : HookStrategy {
         )?.let { m ->
             ReflectHelper.hookSafe(module, "${id}_clear_view_vis_guard", m) { chain ->
                 val view = chain.thisObject as? View
-                if (view != null && isTrackedClearView(view) && isHideClearActive(config)) {
+                if (isHideClearActive(config) && view != null && isTrackedClearView(view)) {
                     val requested = chain.args.getOrNull(0) as? Int ?: View.VISIBLE
                     if (requested != View.GONE) {
                         view.isClickable = false
@@ -177,7 +177,7 @@ class HomeRecentsHookStrategy : HookStrategy {
         )?.let { m ->
             ReflectHelper.hookSafe(module, "${id}_clear_view_alpha_guard", m) { chain ->
                 val view = chain.thisObject as? View
-                if (view != null && isTrackedClearView(view) && isHideClearActive(config)) {
+                if (isHideClearActive(config) && view != null && isTrackedClearView(view)) {
                     val requested = chain.args.getOrNull(0) as? Float ?: 1f
                     if (requested > 0f) {
                         return@hookSafe chain.proceed(arrayOf(0f))

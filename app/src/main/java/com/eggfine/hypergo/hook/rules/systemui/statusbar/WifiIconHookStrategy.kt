@@ -1,10 +1,10 @@
 package com.eggfine.hypergo.hook.rules.systemui.statusbar
 
 import android.content.Context
-import android.content.res.ColorStateList
 import android.graphics.Color
 import android.net.wifi.ScanResult
 import android.net.wifi.WifiManager
+import android.os.SystemClock
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -17,6 +17,7 @@ import com.eggfine.hypergo.hook.core.PrefKeys
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.WifiIconStyle
+import com.eggfine.hypergo.hook.rules.systemui.HostIds
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
 import java.lang.ref.WeakReference
@@ -163,7 +164,7 @@ class WifiIconHookStrategy : HookStrategy {
 
                     if (result != null) {
                         root.setTag(TAG_BINDING_REF, WeakReference(result))
-                        root.setTag(TAG_TINT_COLOR, readColorFromBinding(result))
+                        root.setTag(TAG_TINT_COLOR, IconTint.colorOfBinding(result))
                     }
                     val sigIv = findWifiSignalView(root)
                     if (sigIv != null) {
@@ -208,7 +209,7 @@ class WifiIconHookStrategy : HookStrategy {
                     if (sb.wifiCustomIconStyle != WifiIconStyle.DEFAULT.code && isWifiSignalImageView(iv, resId)) {
                         iv.tag = resId
                         val root = iv.getTag(TAG_OWNER_ROOT) as? ViewGroup
-                        val tintColor = extractHyperOsTintColor(tintTriple)
+                        val tintColor = IconTint.colorOf(tintTriple)
                         root?.setTag(TAG_TINT_COLOR, tintColor)
                         applyCustomWifiDrawable(iv, root, resId, tintColor, sb)
                         return@hookSafe null
@@ -299,13 +300,13 @@ class WifiIconHookStrategy : HookStrategy {
                     }
                     val stdObj = ReflectHelper.getFieldValue<Any>(chain.thisObject, "\$wifiStandard")
                     if (stdObj is TextView && sb.wifiStandardMode != 0) {
-                        applyWifiStandardView(stdObj, sb)
+                        applyWifiStandardView(stdObj, sb, isTintOnly = emittedName == "kotlin.Triple")
                     }
                     val iconIv = ReflectHelper.getFieldValue<ImageView>(chain.thisObject, "\$iconView")
                     if (iconIv != null && iconIv.getTag(TAG_IS_WIFI_SIGNAL) == true) {
                         val root = iconIv.getTag(TAG_OWNER_ROOT) as? ViewGroup
                         if (emittedName == "kotlin.Triple") {
-                            val resolved = extractHyperOsTintColor(emitted)
+                            val resolved = IconTint.colorOf(emitted)
                             root?.setTag(TAG_TINT_COLOR, resolved)
                             if (sb.wifiCustomIconStyle != WifiIconStyle.DEFAULT.code) {
                                 iconIv.imageTintList = null
@@ -429,7 +430,7 @@ class WifiIconHookStrategy : HookStrategy {
                 ReflectHelper.hookAfter(module, "${id}_icon_tint_changed", m) { chain, _ ->
                     if (config.statusBar.wifiCustomIconStyle == WifiIconStyle.DEFAULT.code) return@hookAfter
                     val binding = chain.thisObject ?: return@hookAfter
-                    val resolved = readColorFromBinding(binding)
+                    val resolved = IconTint.colorOfBinding(binding)
                     val iconView = ReflectHelper.getFieldValue<ImageView>(binding, "\$iconView")
                     val root = iconView?.getTag(TAG_OWNER_ROOT) as? ViewGroup
                     root?.setTag(TAG_TINT_COLOR, resolved)
@@ -472,8 +473,8 @@ class WifiIconHookStrategy : HookStrategy {
         val res = ctx.resources
         val pkg = ctx.packageName
 
-        val actId = res.getIdentifier("wifi_activity", "id", pkg).takeIf { it != 0 }
-            ?: res.getIdentifier("wifi_inout", "id", pkg)
+        val actId = HostIds.id(res, pkg, "wifi_activity").takeIf { it != 0 }
+            ?: HostIds.id(res, pkg, "wifi_inout")
         val actView = if (actId != 0) root.findViewById<View>(actId) else null
         if (actView != null) {
             val lp = actView.layoutParams
@@ -513,10 +514,26 @@ class WifiIconHookStrategy : HookStrategy {
         }
     }
 
-    private fun applyWifiStandardView(stdTv: TextView, sb: StatusBarConfig) {
+    private class KnownGeneration(val value: Int, val time: Long)
+
+    /** [isTintOnly] for one of the many steps of a colour change, during which the network stays the same. */
+    private fun applyWifiStandardView(stdTv: TextView, sb: StatusBarConfig, isTintOnly: Boolean = false) {
         captureOrigStdWidth(stdTv)
         val rawStd = (stdTv.getTag(TAG_RAW_WIFI_STD) as? Int) ?: 0
         val origWidth = (stdTv.getTag(TAG_ORIG_STD_WIDTH) as? Int) ?: ViewGroup.LayoutParams.WRAP_CONTENT
+
+        fun generation(): Int {
+            val now = SystemClock.uptimeMillis()
+            val known = stdTv.getTag(TAG_WIFI_GENERATION) as? KnownGeneration
+            if (isTintOnly && known != null && now - known.time < COLOR_CHANGE_MS) return known.value
+            return resolveConnectedWifiGeneration(stdTv.context, rawStd).also { stdTv.setTag(TAG_WIFI_GENERATION, KnownGeneration(it, now)) }
+        }
+
+        // The same text once more would still ask for a layout.
+        fun show(text: String) {
+            if (!android.text.TextUtils.equals(stdTv.text, text)) stdTv.text = text
+            stdTv.visibility = View.VISIBLE
+        }
 
         fun restoreStdWidth(multiChar: Boolean) {
             val lp = stdTv.layoutParams ?: return
@@ -531,19 +548,17 @@ class WifiIconHookStrategy : HookStrategy {
             0 -> {
                 restoreStdWidth(false)
                 if (rawStd > 0) {
-                    stdTv.text = rawStd.toString()
-                    stdTv.visibility = View.VISIBLE
+                    show(rawStd.toString())
                 } else if (stdTv.getTag(TAG_RAW_WIFI_STD) != null) {
                     stdTv.visibility = View.GONE
                 }
             }
 
             1 -> {
-                val gen = resolveConnectedWifiGeneration(stdTv.context, rawStd)
+                val gen = generation()
                 restoreStdWidth(false)
                 if (gen >= 4 && (rawStd > 0 || StatusBarWifiStateTracker.isWifiConnected(stdTv.context))) {
-                    stdTv.text = gen.toString()
-                    stdTv.visibility = View.VISIBLE
+                    show(gen.toString())
                 } else {
                     stdTv.visibility = View.GONE
                 }
@@ -554,7 +569,7 @@ class WifiIconHookStrategy : HookStrategy {
             }
 
             3 -> {
-                val gen = resolveConnectedWifiGeneration(stdTv.context, rawStd)
+                val gen = generation()
                 if (gen <= 0 || (rawStd <= 0 && !StatusBarWifiStateTracker.isWifiConnected(stdTv.context))) {
                     stdTv.visibility = View.GONE
                     return
@@ -572,8 +587,7 @@ class WifiIconHookStrategy : HookStrategy {
                     stdTv.visibility = View.GONE
                 } else {
                     restoreStdWidth(mapped.length > 1)
-                    stdTv.text = mapped
-                    stdTv.visibility = View.VISIBLE
+                    show(mapped)
                 }
             }
         }
@@ -602,12 +616,12 @@ class WifiIconHookStrategy : HookStrategy {
     }
 
     private fun findWifiSignalView(root: ViewGroup): ImageView? {
-        val id = root.context.resources.getIdentifier("wifi_signal", "id", root.context.packageName)
+        val id = HostIds.id(root.context.resources, root.context.packageName, "wifi_signal")
         return if (id != 0) root.findViewById(id) else null
     }
 
     private fun findWifiStandardView(root: ViewGroup): TextView? {
-        val id = root.context.resources.getIdentifier("wifi_standard", "id", root.context.packageName)
+        val id = HostIds.id(root.context.resources, root.context.packageName, "wifi_standard")
         return if (id != 0) root.findViewById(id) else null
     }
 
@@ -684,12 +698,9 @@ class WifiIconHookStrategy : HookStrategy {
             // If previously showing CustomWifiDrawable, restore transformed native resource + TintList!
             if (iv.drawable is SignalAndWifiDrawableRenderer.CustomWifiDrawable) {
                 val rawResId = (iv.tag as? Int) ?: 0
-                val (useTint, isLight, tintColor) = readTintTripleFromRoot(root)
-                if (rawResId != 0) {
-                    val transformed = transformIconResId(rawResId, useTint, isLight)
-                    iv.setImageResource(transformed)
-                }
-                iv.imageTintList = if (useTint) ColorStateList.valueOf(tintColor) else null
+                val tint = IconTint.ofBinding(bindingOf(root)) ?: IconTint.UNKNOWN
+                if (rawResId != 0) iv.setImageResource(tint.picture(iconHelperCls, rawResId))
+                tint.tint(iv)
             }
             applyNativeWifiScale(iv, sb)
         }
@@ -701,52 +712,20 @@ class WifiIconHookStrategy : HookStrategy {
             actIv.visibility = View.INVISIBLE
             return
         }
-        val (useTint, isLight, tintColor) = readTintTripleFromRoot(root)
+        val tint = IconTint.ofBinding(bindingOf(root)) ?: IconTint.UNKNOWN
         actIv.tag = lastRes
-        val transformed = transformIconResId(lastRes, useTint, isLight)
-        actIv.setImageResource(transformed)
-        actIv.imageTintList = if (useTint) ColorStateList.valueOf(tintColor) else null
+        actIv.setImageResource(tint.picture(iconHelperCls, lastRes))
+        tint.tint(actIv)
         actIv.visibility = View.VISIBLE
     }
 
-    private fun transformIconResId(rawResId: Int, useTint: Boolean, isLight: Boolean): Int {
-        if (rawResId == 0) return 0
-        val helper = iconHelperCls ?: return rawResId
-        return (ReflectHelper.invokeStaticMethod(helper, "transformResId", rawResId, useTint, isLight) as? Int)
-            ?.takeIf { it != 0 }
-            ?: rawResId
-    }
-
-    private fun readTintTripleFromRoot(root: ViewGroup?): Triple<Boolean, Boolean, Int> {
-        if (root != null) {
-            @Suppress("UNCHECKED_CAST")
-            val binding = (root.getTag(TAG_BINDING_REF) as? WeakReference<Any>)?.get()
-            if (binding != null) {
-                val flow = ReflectHelper.getFieldValue<Any>(binding, "\$tintLightColorFlow")
-                val triple = ReflectHelper.readStateFlowValue(flow)
-                if (triple != null) {
-                    val useTint = (ReflectHelper.invokeMethod(triple, "getFirst") as? Boolean) ?: false
-                    val isLight = (ReflectHelper.invokeMethod(triple, "getSecond") as? Boolean) ?: true
-                    val color = (ReflectHelper.invokeMethod(triple, "getThird") as? Int) ?: -1
-                    return Triple(useTint, isLight, color)
-                }
-            }
-        }
-        return Triple(false, true, Color.WHITE)
-    }
-
-    private fun readColorFromBinding(binding: Any): Int {
-        val flow = ReflectHelper.getFieldValue<Any>(binding, "\$tintLightColorFlow") ?: return Color.WHITE
-        val triple = ReflectHelper.readStateFlowValue(flow) ?: return Color.WHITE
-        return extractHyperOsTintColor(triple)
-    }
+    private fun bindingOf(root: ViewGroup): Any? = (root.getTag(TAG_BINDING_REF) as? WeakReference<*>)?.get()
 
     private fun resolveRootTintColor(root: ViewGroup?): Int {
         if (root == null) return Color.WHITE
-        @Suppress("UNCHECKED_CAST")
-        val binding = (root.getTag(TAG_BINDING_REF) as? WeakReference<Any>)?.get()
+        val binding = bindingOf(root)
         if (binding != null) {
-            val color = readColorFromBinding(binding)
+            val color = IconTint.colorOfBinding(binding)
             root.setTag(TAG_TINT_COLOR, color)
             return color
         }
@@ -806,16 +785,8 @@ class WifiIconHookStrategy : HookStrategy {
     private fun parseWifiLevel(ctx: Context, resId: Int): Int {
         if (resId == 0) return 4
         val name = runCatching { ctx.resources.getResourceEntryName(resId) }.getOrDefault("")
-        val digits = Regex("""([0-4])(?:_|$)""").findAll(name).lastOrNull()?.groupValues?.getOrNull(1)?.toIntOrNull()
+        val digits = LEVEL.findAll(name).lastOrNull()?.groupValues?.getOrNull(1)?.toIntOrNull()
         return (digits ?: 4).coerceIn(0, 4)
-    }
-
-    private fun extractHyperOsTintColor(tintTriple: Any?): Int {
-        if (tintTriple == null) return Color.WHITE
-        val useTint = (ReflectHelper.invokeMethod(tintTriple, "getFirst") as? Boolean) ?: false
-        val isLight = (ReflectHelper.invokeMethod(tintTriple, "getSecond") as? Boolean) ?: true
-        val third = (ReflectHelper.invokeMethod(tintTriple, "getThird") as? Int) ?: -1
-        return SignalAndWifiDrawableRenderer.resolveHyperOsTintColor(useTint, isLight, third)
     }
 
     private fun loadCustomWifiSvg(config: HookConfigStore) {
@@ -840,5 +811,10 @@ class WifiIconHookStrategy : HookStrategy {
         private const val TAG_ORIG_ACT_GRAVITY = 0x7A030009
         private const val TAG_HIDDEN_WIFI_ACT = 0x7A03000A
         private const val TAG_WIFI_MODIFIED = 0x7A03000B
+        private const val TAG_WIFI_GENERATION = 0x7A03000C
+
+        /** Longer than a change of colour takes. After that the phone may have moved to another access point. */
+        private const val COLOR_CHANGE_MS = 1000L
+        private val LEVEL = Regex("""([0-4])(?:_|$)""")
     }
 }

@@ -21,7 +21,7 @@ import java.util.concurrent.TimeUnit
 class AliveStage(context: Context, private val endless: Boolean = false) {
     private val app = context.applicationContext
     private val thread = HandlerThread("HyperGoAlive", Process.THREAD_PRIORITY_DISPLAY).apply { start() }
-    private val handler = Handler(thread.looper)
+    internal val handler = Handler(thread.looper)
 
     private var gl: GlContext? = null
     private var renderer: AliveRenderer? = null
@@ -32,7 +32,7 @@ class AliveStage(context: Context, private val endless: Boolean = false) {
     private var playing = false
     private var width = 0
     private var height = 0
-    private val awake = Awake().also { it.endless = endless }
+    private val awake = Awake()
     private var moving = false
     private var last = 0L
     private var waiting = false
@@ -47,6 +47,10 @@ class AliveStage(context: Context, private val endless: Boolean = false) {
         rest()
     }
     private var failures = 0
+
+    /** Called on the drawing thread when an event brings the picture to life and when it has come to rest. */
+    @Volatile
+    var onAwake: (Boolean) -> Unit = {}
     private val frame = Choreographer.FrameCallback(::onFrame)
 
     fun attach(surface: Surface, width: Int, height: Int) = post {
@@ -101,7 +105,8 @@ class AliveStage(context: Context, private val endless: Boolean = false) {
             resting = scene == AliveScene.AOD && !endless
             if (resting) handler.postDelayed(rested, REST_MS)
         }
-        wake()
+        // A lock screen is asked again and again whether it is still there. That does not change a still picture.
+        if (changed || !animate || renderer?.still(scene) != true) wake()
     }
 
     fun dark(dark: Boolean) = post {
@@ -193,8 +198,10 @@ class AliveStage(context: Context, private val endless: Boolean = false) {
 
     private fun wake() {
         val renderer = renderer ?: return
+        awake.endless = endless && !renderer.still(scene)
         awake.wake(renderer.awakeSeconds(scene), renderer.slowDown)
         schedule()
+        if (waiting) onAwake(true)
     }
 
     private fun schedule() {
@@ -213,6 +220,7 @@ class AliveStage(context: Context, private val endless: Boolean = false) {
         waiting = false
         last = 0L
         Choreographer.getInstance().removeFrameCallback(frame)
+        onAwake(false)
     }
 
     private fun onFrame(now: Long) {
@@ -228,7 +236,7 @@ class AliveStage(context: Context, private val endless: Boolean = false) {
             awake.advance(seconds)
             moving = renderer.advance(seconds, speed)
             paint()
-            if (moving || awake.speed > 0f) schedule() else last = 0L
+            if (moving || awake.speed > 0f) schedule() else { last = 0L; onAwake(false) }
             if (!moving && resting && !visible) rest()
             failures = 0
         } catch (error: Throwable) {

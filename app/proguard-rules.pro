@@ -17,11 +17,5 @@
 # Preserve HookStrategy implementation names for diagnostics & verification while allowing R8 shrinking
 -keepnames class * implements com.eggfine.hypergo.hook.core.HookStrategy
 
-# Preserve config store & models accessed via ReflectHelper.getFieldValue in hook strategies
--keep class com.eggfine.hypergo.hook.core.HookConfigStore { *; }
--keep class com.eggfine.hypergo.hook.core.SystemModulesConfig { *; }
--keep class com.eggfine.hypergo.hook.core.FrameworkCoreConfig { *; }
--keep class com.eggfine.hypergo.hook.core.StatusBarConfig { *; }
-
 # Retain source file & line numbers for coded LSPosed diagnostic logs
 -keepattributes SourceFile,LineNumberTable

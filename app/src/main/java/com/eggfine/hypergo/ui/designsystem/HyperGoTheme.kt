@@ -17,7 +17,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.Hyphens
 import com.eggfine.hypergo.data.Appearance
 import com.eggfine.hypergo.data.ThemeMode
@@ -66,59 +65,20 @@ fun HighlightGroup(@StringRes group: Int, content: @Composable () -> Unit) {
  * and falls back to Android Toast only in `UiStyle.NATIVE`.
  */
 val LocalHyperGoFeedback = staticCompositionLocalOf<(String) -> Unit> { {} }
-val LocalShowFeedback = LocalHyperGoFeedback
-
-@Immutable
-data class HyperGoTypography(
-    val regularFamily: FontFamily = FontFamily.Default,
-    val mediumFamily: FontFamily = FontFamily.Default,
-    val semiBoldFamily: FontFamily = FontFamily.Default,
-    val tabularStyle: TextStyle = TabularNumStyle
-)
-
-val LocalHyperGoTypography = staticCompositionLocalOf { HyperGoTypography() }
-
-@Immutable
-data class HyperGoIconGradient(
-    val top: Color,
-    val bottom: Color
-)
-
-object HyperGoIconPalettes {
-    private val Neutral = HyperGoIconGradient(Color.Unspecified, Color.Unspecified)
-    val StatusBarBlue = Neutral
-    val StatusBarCyan = Neutral
-    val StatusBarTeal = Neutral
-    val StatusBarSky = Neutral
-    val AppsAmber = Neutral
-    val AppsOrange = Neutral
-    val AppsCoral = Neutral
-    val PrivacyViolet = Neutral
-    val PrivacyCrimson = Neutral
-    val PrivacyRose = Neutral
-    val SystemEmerald = Neutral
-    val SystemIndigo = Neutral
-
-    fun fromSeed(seed: Color): HyperGoIconGradient = HyperGoIconGradient(seed, seed)
-}
 
 @Immutable
 data class HyperGoSemanticColors(
     val pageBackground: Color = Color(0xFFF7F7F7),
     val primaryText: Color = Color(0xFF000000),
     val secondaryText: Color = Color(0x99000000),
-    val monochromeIcon: Color = Color(0xFF000000),
     val accent: Color = Color(0xFF3482FF),
     val onAccent: Color = Color.White,
     val cardSurface: Color = Color(0xFFFFFFFF),
     val cardBorder: Color = Color(0x14000000),
     val elevatedSurface: Color = Color(0xFFF0F0F0),
     val divider: Color = Color(0x14000000),
-    val pressOverlay: Color = Color(0x0F000000),
     val activeContainer: Color = Color(0x1A3482FF),
-    val onActiveContainer: Color = Color(0xFF3482FF),
-    val inactiveContainer: Color = Color(0x1AE53935),
-    val onInactiveContainer: Color = Color(0xFFE53935)
+    val onActiveContainer: Color = Color(0xFF3482FF)
 )
 
 val LocalHyperGoColors = staticCompositionLocalOf { HyperGoSemanticColors() }
@@ -134,7 +94,6 @@ fun HyperGoTheme(
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
     }
-    val defaultTypography = remember { HyperGoTypography() }
     val uiStyle = appearance.theme.uiStyle
 
     when (uiStyle) {
@@ -205,24 +164,19 @@ fun HyperGoTheme(
                         pageBackground = miuixColors.surface,
                         primaryText = miuixColors.onSurface,
                         secondaryText = miuixColors.onSurfaceVariantSummary,
-                        monochromeIcon = miuixColors.onSurface,
                         accent = miuixColors.primary,
                         onAccent = miuixColors.onPrimary,
                         cardSurface = miuixColors.surfaceContainer,
                         cardBorder = miuixColors.outline,
                         elevatedSurface = miuixColors.surfaceContainerHigh,
                         divider = miuixColors.dividerLine,
-                        pressOverlay = miuixColors.onSurface.copy(alpha = 0.06f),
                         activeContainer = miuixColors.secondaryContainer,
-                        onActiveContainer = miuixColors.primary,
-                        inactiveContainer = miuixColors.errorContainer,
-                        onInactiveContainer = miuixColors.error
+                        onActiveContainer = miuixColors.primary
                     )
                     CompositionLocalProvider(
                         LocalUiStyle provides uiStyle,
                         LocalAppearance provides appearance,
                         LocalIsDarkTheme provides isDark,
-                        LocalHyperGoTypography provides defaultTypography,
                         LocalHyperGoColors provides semantic,
                         content = content
                     )
@@ -241,25 +195,20 @@ fun HyperGoTheme(
                 pageBackground = nativeM3Scheme.background,
                 primaryText = nativeM3Scheme.onSurface,
                 secondaryText = nativeM3Scheme.onSurfaceVariant,
-                monochromeIcon = nativeM3Scheme.onSurface,
                 accent = nativeM3Scheme.primary,
                 onAccent = nativeM3Scheme.onPrimary,
                 cardSurface = nativeM3Scheme.surfaceContainer,
                 cardBorder = nativeM3Scheme.outlineVariant,
                 elevatedSurface = nativeM3Scheme.surfaceContainerHigh,
                 divider = nativeM3Scheme.outlineVariant,
-                pressOverlay = nativeM3Scheme.onSurface.copy(alpha = 0.06f),
                 activeContainer = nativeM3Scheme.secondaryContainer,
-                onActiveContainer = nativeM3Scheme.onSecondaryContainer,
-                inactiveContainer = nativeM3Scheme.errorContainer,
-                onInactiveContainer = nativeM3Scheme.error
+                onActiveContainer = nativeM3Scheme.onSecondaryContainer
             )
             MaterialTheme(colorScheme = nativeM3Scheme) {
                 CompositionLocalProvider(
                     LocalUiStyle provides uiStyle,
                     LocalAppearance provides appearance,
                     LocalIsDarkTheme provides isDark,
-                    LocalHyperGoTypography provides defaultTypography,
                     LocalHyperGoColors provides semantic,
                     content = content
                 )

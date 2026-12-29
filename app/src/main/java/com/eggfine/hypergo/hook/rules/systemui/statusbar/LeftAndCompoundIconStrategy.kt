@@ -1,6 +1,5 @@
 package com.eggfine.hypergo.hook.rules.systemui.statusbar
 
-import android.content.Context
 import android.graphics.Color
 import android.os.Handler
 import android.os.Looper

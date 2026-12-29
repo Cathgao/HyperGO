@@ -22,8 +22,14 @@ internal object GestureBars {
 
     val views: MutableSet<View> = Collections.newSetFromMap(WeakHashMap())
 
-    val current: View? get() = views.firstOrNull { it.isAttachedToWindow && it.isShown && it.alpha > .1f }
-        ?: views.firstOrNull { it.isAttachedToWindow }
+    /**
+     * The one that can be seen. SystemUI always has two, one for each orientation, and makes both of them anew with every
+     * rotation. The other one is attached as well, but hidden, and its context still knows the screen as it was when the
+     * navigation bar was made.
+     */
+    val shown: View? get() = views.firstOrNull { it.isAttachedToWindow && it.isShown && it.alpha > .1f }
+
+    val current: View? get() = shown ?: views.firstOrNull { it.isAttachedToWindow }
 
     /** An already committed hold must not turn into a second gesture. */
     var heldSince = -1L
@@ -110,6 +116,9 @@ internal object GestureTouches {
     private const val KEEPS_TOUCHES = "MultiTaskSwitch"
 
     private val listeners = LinkedHashMap<String, (MotionEvent) -> Unit>()
+
+    /** The same, for going through with every event while somebody may leave. */
+    private var receivers = emptyList<Pair<String, (MotionEvent) -> Unit>>()
     private val failed = mutableSetOf<String>()
     private var monitor: Any? = null
 
@@ -134,6 +143,7 @@ internal object GestureTouches {
             if (monitor == null) start(classLoader)
             listeners[owner] = listener
         }
+        receivers = listeners.map { it.key to it.value }
     }
 
     private fun start(classLoader: ClassLoader) {
@@ -149,7 +159,7 @@ internal object GestureTouches {
                             if (failed.add("replay")) android.util.Log.i("HyperGO-Gesture", "Ignored a tap sent again by device ${event.deviceId}")
                             return@let
                         }
-                        for ((name, each) in listeners.entries.toList()) runCatching { each(event) }.onFailure {
+                        for ((name, each) in receivers) runCatching { each(event) }.onFailure {
                             if (failed.add(name)) android.util.Log.w("HyperGO-Gesture", "Touch callback failed: $name", it)
                         }
                     }

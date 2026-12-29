@@ -1992,7 +1992,6 @@
     <string name="fly_coin_tails">裏</string>
     <string name="fly_coin_tap">コインをタップして投げる</string>
     <string name="fly_coin_tossing">回転中…</string>
-    <string name="fly_all_hint">mBack、小窓、軽量起動、片手操作、索引をまとめて切り替えます。設定は維持されます</string>
     <string name="fly_corner">コーナー小窓</string>
     <string name="fly_corner_hint">下隅から斜めにスワイプし、アプリの上で離すと小窓で開きます。… で全アプリを表示</string>
     <string name="fly_index">ホーム画面の索引</string>
@@ -2001,7 +2000,6 @@
     <string name="fly_light_hint">アプリ間の移動を小窓で開きます。例外を設定できます。導入後に端末を再起動してください</string>
     <string name="fly_hover">下にスワイプして片手操作</string>
     <string name="fly_hover_hint">バーを下にスワイプすると等倍で画面が下がります。有効中は縮小表示を一時停止</string>
-    <string name="fly_details">カスタマイズ</string>
     <string name="fly_side">起動する側</string>
     <string name="fly_both">両側</string>
     <string name="fly_left">左</string>
@@ -2045,7 +2043,6 @@
     <string name="fly_icon">アプリアイコンのサイズ</string>
     <string name="fly_dim">背景の暗さ</string>
     <string name="fly_accent">「その他」ボタンの色</string>
-    <string name="fly_duration">メニューと片手操作のアニメーション時間</string>
     <string name="fly_preview">スワイプして離すとアプリ名だけを表示します</string>
     <string name="fly_mute">消音</string>
     <string name="fly_unmute">消音解除</string>
@@ -2055,7 +2052,6 @@
     <string name="fly_full">全画面</string>
     <string name="fly_close">閉じる</string>
     <string name="fly_audio_error">この小窓の音量は調整できません</string>
-    <string name="fly_preview_side">プレビュー位置</string>
     <string name="fly_rule_limit">ルールは64件までです</string>
     <string name="mback_time">長押し時間</string>
     <string name="mback_width">バーの幅</string>

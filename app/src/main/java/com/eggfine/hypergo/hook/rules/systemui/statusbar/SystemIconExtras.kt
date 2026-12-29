@@ -34,8 +34,6 @@ class SystemIconExtras {
     /** The copy that SystemUI animates into Control Center reserves the space of the real container. */
     var mirrorOf: SystemIconExtras? = null
 
-    val views: List<View> get() = entries.values.map { it.view }
-
     fun put(container: ViewGroup, key: String, view: View, place: Place, order: Int = 0) {
         val current = entries[key]
         if (current?.view === view && current.place == place && current.order == order && view.parent === container) return

@@ -1,6 +1,5 @@
 package com.eggfine.hypergo.hook.rules.gesture
 
-import android.content.Context
 import android.graphics.Canvas
 import android.os.Handler
 import android.os.Looper
@@ -63,6 +62,7 @@ class GestureBarLiftStrategy : HookStrategy {
     private var startX = 0f
     private var startY = Float.NaN
     private var isPressed = false
+    private var density = 1f
 
     /** How far up the bar is, in pixels. */
     private val lift = Spring(restDistance = 0.1f)
@@ -86,13 +86,13 @@ class GestureBarLiftStrategy : HookStrategy {
             module
         ) ?: return handles
 
-        fun sync(context: Context) {
+        fun sync() {
             val nav = config.system.gestureNav
             val isShown = config.moduleEnabled && !nav.hideGestureBar && !nav.mBackEnabled
             maxLiftDp = if (isShown && nav.gestureBarLift) nav.gestureBarLiftDp else 0
             isBouncing = isShown && nav.gestureBarBounce
             val isOn = maxLiftDp > 0 || isBouncing
-            runCatching { GestureTouches.listen(id, classLoader, if (isOn) ({ onTouch(context, it) }) else null) }
+            runCatching { GestureTouches.listen(id, classLoader, if (isOn) ::onTouch else null) }
                 .onFailure { HookLogger.error(module, "gesture_monitor_failed", "id=$id", it) }
             if (!isOn) rest()
         }
@@ -102,7 +102,7 @@ class GestureBarLiftStrategy : HookStrategy {
                 val bar = chain.thisObject as? View ?: return@hookAfter
                 if (bar.display?.displayId != Display.DEFAULT_DISPLAY) return@hookAfter
                 bars += bar
-                sync(bar.context)
+                sync()
             }?.let { handles.add(it) }
         }
         ReflectHelper.findMethodExactOrR8(barCls, "onDraw", Canvas::class.java)?.let { m ->
@@ -129,17 +129,7 @@ class GestureBarLiftStrategy : HookStrategy {
                 }
             }?.let { handles.add(it) }
         }
-        fun refresh() {
-            mainHandler.post { bars.firstOrNull { it.isAttachedToWindow }?.let { sync(it.context) } }
-        }
-        config.addOnSystemChangeListener { refresh() }
-        var active = config.moduleEnabled
-        config.addOnChangeListener {
-            if (active != config.moduleEnabled) {
-                active = config.moduleEnabled
-                refresh()
-            }
-        }
+        config.observe({ it.gestureNav }) { mainHandler.post { if (GestureBars.current != null) sync() } }
         return handles
     }
 
@@ -156,14 +146,17 @@ class GestureBarLiftStrategy : HookStrategy {
         animate()
     }
 
-    private fun onTouch(context: Context, event: MotionEvent) {
-        val density = context.resources.displayMetrics.density
+    private fun onTouch(event: MotionEvent) {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                val bar = bars.firstOrNull { it.isAttachedToWindow }?.takeIf { it.isShown && it.alpha > 0f }
+                startY = Float.NaN
+                isPressed = false
+                val bar = GestureBars.shown ?: return
+                density = density(bar)
+                if (event.fromBottom(bar.context) > EDGE_DP * density) return
                 startX = event.rawX
-                startY = if (bar != null && event.fromBottom(context) <= EDGE_DP * density) event.rawY else Float.NaN
-                isPressed = isBouncing && !startY.isNaN() && bar != null && isOver(bar, event.rawX)
+                startY = event.rawY
+                isPressed = isBouncing && isOver(bar, event.rawX)
                 if (isPressed) {
                     squeeze.goal = 1f
                     animate()
@@ -205,7 +198,7 @@ class GestureBarLiftStrategy : HookStrategy {
 
     private fun animate() {
         if (isRunning || (lift.isResting && squeeze.isResting)) return
-        val bar = bars.firstOrNull { it.isAttachedToWindow } ?: return
+        val bar = GestureBars.current ?: return
         isRunning = true
         lastFrame = System.nanoTime()
         bar.postOnAnimation(step)
@@ -213,7 +206,7 @@ class GestureBarLiftStrategy : HookStrategy {
 
     private val step = object : Runnable {
         override fun run() {
-            val bar = bars.firstOrNull { it.isAttachedToWindow }
+            val bar = GestureBars.current
             if (bar == null) {
                 lift.reset()
                 squeeze.reset()

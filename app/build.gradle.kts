@@ -99,6 +99,9 @@ android {
         localeFilters += listOf("en", "zh-rCN", "b+zh+Hant", "zh-rTW", "zh-rHK", "ja", "ko", "de", "fr", "ar")
     }
 
+    // Settings that hold JSON are stored in tests as well, where Android itself is only a stub.
+    testOptions.unitTests.isReturnDefaultValues = true
+
     packaging {
         jniLibs {
             useLegacyPackaging = false
@@ -163,15 +166,12 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
-    implementation(libs.androidx.lifecycle.viewmodel.compose)
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
-    implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material.icons.extended)
-    debugImplementation(libs.androidx.compose.ui.tooling)
 
     // Miuix (HyperOS-style Compose UI)
     implementation(libs.miuix.ui)

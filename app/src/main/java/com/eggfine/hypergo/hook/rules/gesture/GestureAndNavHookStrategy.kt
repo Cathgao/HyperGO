@@ -14,7 +14,6 @@ import android.graphics.PointF
 import android.graphics.RectF
 import android.os.Handler
 import android.os.Looper
-import android.util.TypedValue
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
@@ -28,6 +27,7 @@ import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.KeyTrigger
 import com.eggfine.hypergo.hook.core.MBackAction
 import com.eggfine.hypergo.hook.core.ReflectHelper
+import com.eggfine.hypergo.hook.core.dpToPx
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
 import java.lang.reflect.Array as ReflectArray
@@ -107,14 +107,7 @@ class GestureAndNavHookStrategy(
                 applyLiveGestureNavChanges(homeHandleVisCtrlCls, config)
             }
         }
-        config.addOnSystemChangeListener { refresh() }
-        var active = config.moduleEnabled
-        config.addOnChangeListener {
-            if (active != config.moduleEnabled) {
-                active = config.moduleEnabled
-                refresh()
-            }
-        }
+        config.observe({ Triple(it.gestureNav, it.oneHanded, it.flyme) }) { refresh() }
 
         return handles
     }
@@ -147,11 +140,12 @@ class GestureAndNavHookStrategy(
                 if (config.moduleEnabled && nav.gestureBarHidden) {
                     return@hookSafe null
                 }
-                val paint = if (view != null) ReflectHelper.getFieldValue<Paint>(view, "mPaint") else null
-                if (config.moduleEnabled && view != null && paint != null) {
+                val useCustomColor = nav.customGestureBarColorEnabled
+                val useCustomAlpha = nav.customGestureBarSize && nav.gestureBarAlpha < 0.995f
+                val isOurs = config.moduleEnabled && (nav.mBackEnabled || useCustomColor || useCustomAlpha)
+                val paint = if (isOurs) ReflectHelper.getFieldValue<Paint>(view, "mPaint") else null
+                if (view != null && paint != null) {
                     if (nav.mBackEnabled && mBack.draw(view, chain.getArg(0) as Canvas, paint)) return@hookSafe null
-                    val useCustomColor = nav.customGestureBarColorEnabled
-                    val useCustomAlpha = nav.customGestureBarSize && nav.gestureBarAlpha < 0.995f
                     if (useCustomColor || useCustomAlpha) {
                         val origColor = paint.color
                         if (useCustomColor) {
@@ -853,13 +847,5 @@ class GestureAndNavHookStrategy(
         val g = (Color.green(c1) * inv + Color.green(c2) * t).roundToInt().coerceIn(0, 255)
         val b = (Color.blue(c1) * inv + Color.blue(c2) * t).roundToInt().coerceIn(0, 255)
         return Color.argb(a, r, g, b)
-    }
-
-    private fun dpToPx(ctx: Context, dp: Float): Int {
-        return TypedValue.applyDimension(
-            TypedValue.COMPLEX_UNIT_DIP,
-            dp,
-            ctx.resources.displayMetrics
-        ).roundToInt()
     }
 }

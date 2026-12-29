@@ -7,6 +7,7 @@ import android.telephony.SubscriptionManager
 import android.view.View
 import android.widget.ImageView
 import com.eggfine.hypergo.hook.core.ReflectHelper
+import com.eggfine.hypergo.hook.rules.systemui.HostIds
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
 
@@ -132,7 +133,7 @@ internal object StatusSignals {
 
     private fun signalViewIdOf(context: Context): Int {
         if (signalViewId == 0) {
-            signalViewId = context.resources.getIdentifier("mobile_signal", "id", "com.android.systemui").takeIf { it != 0 } ?: -2
+            signalViewId = HostIds.id(context.resources, "com.android.systemui", "mobile_signal").takeIf { it != 0 } ?: -2
         }
         return signalViewId
     }

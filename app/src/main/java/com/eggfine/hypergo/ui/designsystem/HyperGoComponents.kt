@@ -3,14 +3,11 @@ package com.eggfine.hypergo.ui.designsystem
 import android.os.SystemClock
 import android.text.BidiFormatter
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -38,8 +35,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.PushPin
-import androidx.compose.material.icons.rounded.ArrowDownward
-import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.PushPin
@@ -82,18 +77,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -158,7 +149,6 @@ import top.yukonga.miuix.kmp.preference.SwitchPreference
 import top.yukonga.miuix.kmp.squircle.SquircleDefaults
 import top.yukonga.miuix.kmp.squircle.addSquircleRect
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.utils.PressFeedbackType
 import top.yukonga.miuix.kmp.utils.overScrollVertical
 
 /**
@@ -192,59 +182,6 @@ class HyperGoSquircleShape(val cornerRadius: Dp) : Shape {
     override fun hashCode(): Int = cornerRadius.hashCode()
 }
 
-/**
- * Tactile press feedback modifier retained for Material fallback and custom canvases.
- */
-@Composable
-fun Modifier.hyperGoPressable(
-    enabled: Boolean = true,
-    pressedScale: Float = 0.988f,
-    cornerRadius: Dp = 14.dp,
-    onClick: (() -> Unit)? = null
-): Modifier {
-    val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (isPressed && enabled) pressedScale else 1f,
-        animationSpec = spring(dampingRatio = 0.85f, stiffness = 700f),
-        label = "hypergo_press_scale"
-    )
-    val highlightAlpha by animateFloatAsState(
-        targetValue = if (isPressed && enabled) 1f else 0f,
-        animationSpec = tween(durationMillis = if (isPressed) 65 else 160),
-        label = "hypergo_press_alpha"
-    )
-    val pressColor = LocalHyperGoColors.current.pressOverlay
-
-    val clickMod = if (onClick != null) {
-        Modifier.clickable(
-            interactionSource = interactionSource,
-            indication = null,
-            enabled = enabled,
-            onClick = onClick
-        )
-    } else {
-        Modifier
-    }
-
-    return this
-        .graphicsLayer {
-            scaleX = scale
-            scaleY = scale
-        }
-        .then(clickMod)
-        .drawWithContent {
-            drawContent()
-            if (highlightAlpha > 0.005f) {
-                val r = cornerRadius.toPx()
-                drawRoundRect(
-                    color = pressColor.copy(alpha = pressColor.alpha * highlightAlpha),
-                    cornerRadius = CornerRadius(r, r)
-                )
-            }
-        }
-}
-
 @Composable
 internal fun Modifier.hyperGoSearchHighlight(highlighted: Boolean): Modifier {
     val accent = if (LocalUiStyle.current == UiStyle.MIUIX) {
@@ -263,124 +200,6 @@ internal fun Modifier.hyperGoSearchHighlight(highlighted: Boolean): Modifier {
         tracked.background(highlightBg)
     } else {
         tracked
-    }
-}
-
-/**
- * Renders a clean frameless Miuix icon without colored background blocks.
- */
-@Composable
-@Suppress("UNUSED_PARAMETER")
-fun HyperGoIconBadge(
-    icon: ImageVector,
-    iconTint: Color = Color.Unspecified,
-    modifier: Modifier = Modifier,
-    size: Dp = 24.dp,
-    cornerRadius: Dp = 0.dp,
-    iconSize: Dp = 24.dp,
-    gradient: HyperGoIconGradient? = null
-) {
-    when (LocalUiStyle.current) {
-        UiStyle.MIUIX -> {
-            MiuixIcon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = MiuixTheme.colorScheme.onSurface,
-                modifier = modifier.size(iconSize)
-            )
-        }
-
-        UiStyle.NATIVE -> {
-            M3Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurface,
-                modifier = modifier.size(iconSize)
-            )
-        }
-    }
-}
-
-@Composable
-@Suppress("UNUSED_PARAMETER")
-fun HyperGoBentoTile(
-    icon: ImageVector,
-    iconTint: Color,
-    title: String,
-    subtitle: String? = null,
-    badgeText: String? = null,
-    isHighlighted: Boolean = false,
-    iconGradient: HyperGoIconGradient? = null,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit
-) {
-    when (LocalUiStyle.current) {
-        UiStyle.MIUIX -> {
-            MiuixCard(
-                modifier = modifier,
-                pressFeedbackType = PressFeedbackType.Sink,
-                showIndication = true,
-                onClick = onClick
-            ) {
-                ArrowPreference(
-                    title = title,
-                    summary = subtitle,
-                    startAction = {
-                        MiuixIcon(
-                            imageVector = icon,
-                            contentDescription = null,
-                            tint = MiuixTheme.colorScheme.onSurface
-                        )
-                    },
-                    endActions = {
-                        if (!badgeText.isNullOrBlank()) {
-                            MiuixText(
-                                text = badgeText,
-                                fontSize = MiuixTheme.textStyles.body2.fontSize,
-                                color = MiuixTheme.colorScheme.onSurfaceVariantActions
-                            )
-                        }
-                    },
-                    onClick = onClick
-                )
-            }
-        }
-
-        UiStyle.NATIVE -> {
-            Surface(
-                onClick = onClick,
-                modifier = modifier,
-                shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.surfaceContainer
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    M3Icon(imageVector = icon, contentDescription = null)
-                    Spacer(Modifier.width(12.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        M3Text(text = title, style = MaterialTheme.typography.titleSmall)
-                        if (!subtitle.isNullOrBlank()) {
-                            M3Text(
-                                text = subtitle,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-                    if (!badgeText.isNullOrBlank()) {
-                        M3Text(
-                            text = badgeText,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            }
-        }
     }
 }
 
@@ -498,7 +317,6 @@ fun HyperGoSubPageScaffold(
     title: String,
     onBack: () -> Unit,
     flymeStyle: Boolean = false,
-    onRestartClick: (() -> Unit)? = null,
     restartTargets: List<RestartTarget> = emptyList(),
     onSelectRestartTarget: ((RestartTarget) -> Unit)? = null,
     onResetPage: (() -> Unit)? = null,
@@ -515,7 +333,7 @@ fun HyperGoSubPageScaffold(
         FlymeScaffold(title, onBack, onPin, isPinned, onShare, onResetPage, restartTargets, onSelectRestartTarget, bottomFloatingBar, content)
         return
     }
-    val hasRestartAction = (restartTargets.isNotEmpty() && onSelectRestartTarget != null) || onRestartClick != null
+    val hasRestartAction = restartTargets.isNotEmpty() && onSelectRestartTarget != null
     when (LocalUiStyle.current) {
         UiStyle.MIUIX -> {
             val topAppBarState = key(title) { rememberTopAppBarState() }
@@ -596,17 +414,6 @@ fun HyperGoSubPageScaffold(
                                     restartTargets = restartTargets,
                                     onSelectRestartTarget = onSelectRestartTarget
                                 )
-                            } else if (onRestartClick != null) {
-                                MiuixIconButton(
-                                    onClick = onRestartClick,
-                                    modifier = Modifier.padding(end = 12.dp)
-                                ) {
-                                    MiuixIcon(
-                                        imageVector = HyperGoMiuixIcons.Refresh,
-                                        contentDescription = stringResource(R.string.quick_restart),
-                                        tint = MiuixTheme.colorScheme.onSurface
-                                    )
-                                }
                             }
                         }
                     )
@@ -671,10 +478,6 @@ fun HyperGoSubPageScaffold(
                                     restartTargets = restartTargets,
                                     onSelectRestartTarget = onSelectRestartTarget
                                 )
-                            } else if (onRestartClick != null) {
-                                M3IconButton(onClick = onRestartClick) {
-                                    M3Icon(imageVector = Icons.Rounded.Refresh, contentDescription = stringResource(R.string.quick_restart))
-                                }
                             }
                         }
                     )
@@ -796,35 +599,16 @@ fun HyperGoSearchBar(
 
 @Composable
 @Suppress("UNUSED_PARAMETER")
-fun HyperGoCompactStatusPill(
-    isActive: Boolean,
-    text: String,
-    trailingText: String? = null,
-    onClick: () -> Unit
-) {
-    HyperGoCard {
-        HyperGoActionItem(
-            title = text,
-            trailingText = trailingText,
-            onClick = onClick
-        )
-    }
-}
-
-@Composable
-@Suppress("UNUSED_PARAMETER")
 fun HyperGoCategoryRow(
     icon: ImageVector,
     title: String,
     trailingText: String? = null,
     accentTrailing: Boolean = false,
     summary: String? = null,
-    iconGradient: HyperGoIconGradient? = null,
-    highlighted: Boolean = false,
     onClick: () -> Unit
 ) {
     val currentHighlighted = LocalHighlightedItemTitle.current
-    val effectiveHighlight = highlighted || (currentHighlighted != null && currentHighlighted == title)
+    val effectiveHighlight = currentHighlighted == title
 
     when (LocalUiStyle.current) {
         UiStyle.MIUIX -> {
@@ -907,7 +691,6 @@ fun HyperGoNavEntryItem(
     trailingText: String? = null,
     accentTrailing: Boolean = false,
     summary: String? = null,
-    highlighted: Boolean = false,
     onClick: () -> Unit
 ) {
     HyperGoCategoryRow(
@@ -916,7 +699,6 @@ fun HyperGoNavEntryItem(
         trailingText = trailingText,
         accentTrailing = accentTrailing,
         summary = summary,
-        highlighted = highlighted,
         onClick = onClick
     )
 }
@@ -951,10 +733,8 @@ fun HyperGoSectionTitle(
 }
 
 @Composable
-@Suppress("UNUSED_PARAMETER")
 fun HyperGoCard(
     modifier: Modifier = Modifier,
-    cornerRadius: Dp = 16.dp,
     content: @Composable ColumnScope.() -> Unit
 ) {
     when (LocalUiStyle.current) {
@@ -976,7 +756,7 @@ fun HyperGoCard(
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp)
                     .padding(bottom = 8.dp),
-                shape = RoundedCornerShape(cornerRadius),
+                shape = RoundedCornerShape(16.dp),
                 color = MaterialTheme.colorScheme.surfaceContainer,
                 border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
@@ -1016,15 +796,10 @@ fun HyperGoNotice(title: String, summary: String) {
  * In Miuix, preference items inside a Card never draw horizontal divider lines.
  */
 @Composable
-@Suppress("UNUSED_PARAMETER")
-fun HyperGoDivider(
-    insetStart: Dp = 16.dp,
-    insetEnd: Dp = 16.dp,
-    forceInMiuix: Boolean = false
-) {
+fun HyperGoDivider() {
     if (LocalUiStyle.current == UiStyle.NATIVE) {
         HorizontalDivider(
-            modifier = Modifier.padding(start = insetStart, end = insetEnd),
+            modifier = Modifier.padding(horizontal = 16.dp),
             thickness = 0.5.dp,
             color = MaterialTheme.colorScheme.outlineVariant
         )
@@ -1037,11 +812,10 @@ fun HyperGoSwitchItem(
     summary: String? = null,
     checked: Boolean,
     enabled: Boolean = true,
-    highlighted: Boolean = false,
     onCheckedChange: (Boolean) -> Unit
 ) {
     val currentHighlighted = LocalHighlightedItemTitle.current
-    val effectiveHighlight = highlighted || (currentHighlighted != null && currentHighlighted == title)
+    val effectiveHighlight = currentHighlighted == title
 
     when (LocalUiStyle.current) {
         UiStyle.MIUIX -> {
@@ -1091,7 +865,6 @@ fun HyperGoActionItem(
     summary: String? = null,
     trailingText: String? = null,
     trailingContent: (@Composable RowScope.() -> Unit)? = null,
-    highlighted: Boolean = false,
     onClick: (() -> Unit)? = null
 ) {
     if (LocalFlymeControls.current) {
@@ -1099,7 +872,7 @@ fun HyperGoActionItem(
         return
     }
     val currentHighlighted = LocalHighlightedItemTitle.current
-    val effectiveHighlight = highlighted || (currentHighlighted != null && currentHighlighted == title)
+    val effectiveHighlight = currentHighlighted == title
 
     when (LocalUiStyle.current) {
         UiStyle.MIUIX -> {
@@ -1393,12 +1166,11 @@ fun HyperGoDropdownItem(
     summary: String? = null,
     options: List<String>,
     selectedIndex: Int,
-    highlighted: Boolean = false,
     onSelectedIndexChange: (Int) -> Unit
 ) {
     val safeIndex = selectedIndex.coerceIn(0, (options.size - 1).coerceAtLeast(0))
     val currentHighlighted = LocalHighlightedItemTitle.current
-    val effectiveHighlight = highlighted || (currentHighlighted != null && currentHighlighted == title)
+    val effectiveHighlight = currentHighlighted == title
 
     when (LocalUiStyle.current) {
         UiStyle.MIUIX -> {
@@ -1735,7 +1507,6 @@ fun HyperGoSliderItem(
     unitSuffix: String = "",
     isInteger: Boolean = false,
     liveUpdateWhileDragging: Boolean = true,
-    highlighted: Boolean = false,
     onLiveValueChange: ((Float) -> Unit)? = null,
     onValueChangeFinished: (Float) -> Unit
 ) {
@@ -1760,7 +1531,7 @@ fun HyperGoSliderItem(
     }
 
     val currentHighlighted = LocalHighlightedItemTitle.current
-    val effectiveHighlight = highlighted || (currentHighlighted != null && currentHighlighted == title)
+    val effectiveHighlight = currentHighlighted == title
 
     val resetTarget = defaultValue ?: valueRange.start.takeIf { it == 0f }
     val canReset = resetTarget != null && abs(sliderPos - resetTarget) > 0.005f
@@ -2004,7 +1775,6 @@ fun HyperGoTextInputItem(
     summary: String? = null,
     value: String,
     placeholder: String = "",
-    highlighted: Boolean = false,
     onValueConfirm: (String) -> Unit
 ) {
     var showDialog by remember { mutableStateOf(false) }
@@ -2024,7 +1794,6 @@ fun HyperGoTextInputItem(
         title = title,
         summary = summary,
         trailingText = value.ifBlank { placeholder.ifBlank { stringResource(R.string.default_value) } },
-        highlighted = highlighted,
         onClick = { showDialog = true }
     )
 
@@ -2066,72 +1835,3 @@ fun HyperGoTextInputItem(
     )
 }
 
-@Composable
-fun HyperGoReorderRow(
-    index: Int,
-    total: Int,
-    title: String,
-    onMoveUp: () -> Unit,
-    onMoveDown: () -> Unit
-) {
-    when (LocalUiStyle.current) {
-        UiStyle.MIUIX -> {
-            BasicComponent(
-                title = "${index + 1}. $title",
-                endActions = {
-                    MiuixIconButton(
-                        onClick = onMoveUp,
-                        enabled = index > 0
-                    ) {
-                        MiuixIcon(
-                            imageVector = HyperGoMiuixIcons.MoveUp,
-                            contentDescription = stringResource(R.string.move_up),
-                            tint = if (index > 0) {
-                                MiuixTheme.colorScheme.onSurface
-                            } else {
-                                MiuixTheme.colorScheme.disabledOnSurface
-                            },
-                            modifier = Modifier.rotate(HyperGoMiuixIcons.MOVE_ROTATION)
-                        )
-                    }
-                    MiuixIconButton(
-                        onClick = onMoveDown,
-                        enabled = index < total - 1
-                    ) {
-                        MiuixIcon(
-                            imageVector = HyperGoMiuixIcons.MoveDown,
-                            contentDescription = stringResource(R.string.move_down),
-                            tint = if (index < total - 1) {
-                                MiuixTheme.colorScheme.onSurface
-                            } else {
-                                MiuixTheme.colorScheme.disabledOnSurface
-                            },
-                            modifier = Modifier.rotate(HyperGoMiuixIcons.MOVE_ROTATION)
-                        )
-                    }
-                }
-            )
-        }
-
-        UiStyle.NATIVE -> {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                M3Text(
-                    text = "${index + 1}. $title",
-                    style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.weight(1f)
-                )
-                M3IconButton(onClick = onMoveUp, enabled = index > 0) {
-                    M3Icon(imageVector = Icons.Rounded.ArrowUpward, contentDescription = stringResource(R.string.move_up))
-                }
-                M3IconButton(onClick = onMoveDown, enabled = index < total - 1) {
-                    M3Icon(imageVector = Icons.Rounded.ArrowDownward, contentDescription = stringResource(R.string.move_down))
-                }
-            }
-        }
-    }
-}

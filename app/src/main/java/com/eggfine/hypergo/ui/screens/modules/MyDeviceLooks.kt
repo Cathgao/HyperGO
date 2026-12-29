@@ -32,7 +32,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,7 +44,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import com.eggfine.hypergo.R
@@ -60,6 +58,7 @@ import com.eggfine.hypergo.hook.core.SavedLook
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
 import com.eggfine.hypergo.ui.HyperGoSubPage
 import com.eggfine.hypergo.ui.catalog.ConfigSnapshot
+import com.eggfine.hypergo.ui.light.everyFrame
 import com.eggfine.hypergo.ui.share.SharedConfigCodec
 import com.eggfine.hypergo.ui.share.Sharing
 import com.eggfine.hypergo.ui.designsystem.HyperGoActionItem
@@ -368,14 +367,7 @@ private fun rememberSeconds(moves: Boolean, pauseMs: Long, key: Any? = null): ()
             seconds = STILL_SECONDS
             return@LaunchedEffect
         }
-        var last = withFrameNanos { it }
-        while (true) {
-            delay(pauseMs)
-            withFrameNanos { now ->
-                seconds += (now - last) / 1e9f
-                last = now
-            }
-        }
+        everyFrame(pauseMs) { seconds += it }
     }
     return { seconds }
 }

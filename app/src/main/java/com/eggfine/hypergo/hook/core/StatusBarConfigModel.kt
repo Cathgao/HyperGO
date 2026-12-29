@@ -955,15 +955,8 @@ data class StatusBarConfig(
         const val DEFAULT_DUAL_ROW_DISTANCE_DP = 19f
         const val MAX_NET_SPEED_THRESHOLD_KB = 2048
 
-        private fun parseCsvSet(raw: String?): Set<String> {
-            if (raw.isNullOrBlank()) return emptySet()
-            return raw.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toSet()
-        }
-
         private fun parseCsvList(raw: String?, fallback: List<String>): List<String> {
-            if (raw.isNullOrBlank()) return fallback
-            val parsed = raw.split(",").map { it.trim() }.filter { it.isNotEmpty() }
-            return if (parsed.isEmpty()) fallback else parsed
+            return csvList(raw).ifEmpty { fallback }
         }
 
         private fun parseMobileTypes(raw: String?): List<String> {
@@ -1117,8 +1110,8 @@ data class StatusBarConfig(
                 netSpeedAlignMode = sp.getInt(PrefKeys.NET_SPEED_ALIGN_MODE, 1).coerceIn(0, 2),
 
                 ignoreSysIconHide = sp.getBoolean(PrefKeys.IGNORE_SYS_ICON_HIDE, false),
-                hiddenStatusBarSlots = parseCsvSet(sp.getString(PrefKeys.ICON_HIDE_SB_SLOTS, "")),
-                hiddenControlCenterSlots = parseCsvSet(sp.getString(PrefKeys.ICON_HIDE_CC_SLOTS, "")),
+                hiddenStatusBarSlots = csvList(sp.getString(PrefKeys.ICON_HIDE_SB_SLOTS, "")).toSet(),
+                hiddenControlCenterSlots = csvList(sp.getString(PrefKeys.ICON_HIDE_CC_SLOTS, "")).toSet(),
                 alarmPreRingHours = sp.getInt(PrefKeys.ALARM_PRE_RING_HOURS, 0).coerceIn(0, 24),
                 iconCustomOrderEnabled = sp.getBoolean(PrefKeys.ICON_CUSTOM_ORDER_ENABLED, false),
                 iconCustomOrder = parseCsvList(sp.getString(PrefKeys.ICON_CUSTOM_ORDER_LIST, null), StatusBarCatalog.defaultIconOrder),
@@ -1126,8 +1119,8 @@ data class StatusBarConfig(
 
                 leftContainerEnabled = sp.getBoolean(PrefKeys.LEFT_CONTAINER_ENABLED, false),
                 leftContainerUnlockedOnly = sp.getBoolean(PrefKeys.LEFT_CONTAINER_UNLOCKED_ONLY, false),
-                leftContainerSlots = if (leftSlotsRaw == null) setOf("alarm_clock", "zen", "volume") else parseCsvSet(leftSlotsRaw),
-                leftContainerBlockSlots = parseCsvSet(sp.getString(PrefKeys.LEFT_CONTAINER_BLOCK_SLOTS, "")),
+                leftContainerSlots = if (leftSlotsRaw == null) setOf("alarm_clock", "zen", "volume") else csvList(leftSlotsRaw).toSet(),
+                leftContainerBlockSlots = csvList(sp.getString(PrefKeys.LEFT_CONTAINER_BLOCK_SLOTS, "")).toSet(),
 
                 compoundIconEnabled = sp.getBoolean(PrefKeys.COMPOUND_ICON_ENABLED, false),
                 compoundIconPriority = parseCsvList(sp.getString(PrefKeys.COMPOUND_ICON_PRIORITY, null), StatusBarCatalog.defaultCompoundPriority),

@@ -1,7 +1,6 @@
 package com.eggfine.hypergo.data
 
-import com.eggfine.hypergo.HyperGoApp
-import com.eggfine.hypergo.RunningTargetInfo
+import com.eggfine.hypergo.data.RunningTargetInfo
 import com.eggfine.hypergo.hook.core.HookReport
 import com.eggfine.hypergo.hook.core.SystemBridge
 import kotlinx.coroutines.Dispatchers
@@ -42,7 +41,7 @@ data class HookReports(
          */
         suspend fun read(): HookReports? = withContext(Dispatchers.IO) {
             val reports = SystemBridge.readReports() ?: return@withContext null
-            val targets = HyperGoApp.readRunningTargets()
+            val targets = Framework.readRunningTargets()
             val running = targets.mapTo(HashSet()) { it.pid }
             HookReports(
                 targets = targets,

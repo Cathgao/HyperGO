@@ -403,7 +403,6 @@ data class DownloadsConfig(
     val hideXunleiBrand: Boolean = false,
     val showFullDownloadUrl: Boolean = false
 ) {
-    fun isAnyActive(): Boolean = blockXlDownloadDir || hideXunleiBrand || showFullDownloadUrl
 }
 
 data class TelecomConfig(
@@ -531,10 +530,6 @@ data class HyperAiConfig(
     val voiceTriggerOfflineEnroll: Boolean = false,
     val portalOpenInAnyBrowser: Boolean = false
 ) {
-    fun isAnyActive(): Boolean = unlockRecognizeBlacklist || unlockGlobalAiWritingAndMemory ||
-        removeAllAiWatermarks || openAiLinksInAnyBrowser ||
-        xiaoaiCustomSearchEngineUrl.isNotBlank() || redirectAivsFolder ||
-        voiceTriggerOfflineEnroll || portalOpenInAnyBrowser
 }
 
 data class ConnectAndAudioConfig(
@@ -551,17 +546,8 @@ data class ConnectAndAudioConfig(
     val hcBlockLeboJunkFiles: Boolean = false,
     val hcEnhanceAppleRelayAndAiSummary: Boolean = false
 ) {
-    fun isBluetoothOrVoipActive(): Boolean = btUnlockIslandPopupWhitelist ||
-        btEnhanceAirPodsAndHeadset || btUnlockAuracast ||
-        voipUnlockAllAppsRecording || voipUnlockBtAndDistAudio
-
     fun isCarWithActive(): Boolean = carWithUnlockAllApps ||
         carWithBypassModelAndCloud || carWithUnlockResAndFps
-
-    fun isHyperConnectActive(): Boolean = hcUnlockAppleWatchNotifFilter ||
-        hcUnlockMirrorCastAndClipboard || hcBlockLeboJunkFiles || hcEnhanceAppleRelayAndAiSummary
-
-    fun isAnyActive(): Boolean = isBluetoothOrVoipActive() || isCarWithActive() || isHyperConnectActive()
 }
 
 data class ShareSearchNfcConfig(
@@ -578,14 +564,6 @@ data class ShareSearchNfcConfig(
     val tsmAutoToggleNfc: Boolean = false,
     val blockSim2RoamActivate: Boolean = false
 ) {
-    fun isShareOrSearchActive(): Boolean = shareBlockPinnedXiaoaiAndPin || shareUseAospStyle || shareHideMiShare ||
-        sharePinnedPackages.isNotBlank() || shareHiddenPackages.isNotBlank() ||
-        searchAddBingAndGoogle || searchCustomEngineName.isNotBlank() || searchCustomEngineUrl.isNotBlank()
-
-    fun isNfcOrSimActive(): Boolean = nfcScreenOffDetect || nfcDisableTapSound ||
-        tsmAutoToggleNfc || blockSim2RoamActivate
-
-    fun isAnyActive(): Boolean = isShareOrSearchActive() || isNfcOrSimActive()
 }
 
 data class CommAndModemConfig(
@@ -597,13 +575,8 @@ data class CommAndModemConfig(
     val phoneUnlockSmartDualSimAndWlan: Boolean = false,
     val phoneDualSimVolteDataSwitch: Boolean = false
 ) {
-    fun isMmsOrContactsActive(): Boolean = mmsBlockAdsAndButtons || mmsAutoCopyOtp ||
-        mmsDisableFraudTips || contactsBlockAds
-
     fun isPhoneActive(): Boolean = phoneUnlockNetworkMenus ||
         phoneUnlockSmartDualSimAndWlan || phoneDualSimVolteDataSwitch
-
-    fun isAnyActive(): Boolean = isMmsOrContactsActive() || isPhoneActive()
 }
 
 data class UtilitiesAndImeConfig(
@@ -618,11 +591,6 @@ data class UtilitiesAndImeConfig(
     val imeUnlockFullScreenBar: Boolean = false,
     val phraseUnlockClipboardLimits: Boolean = false
 ) {
-    fun isAnyActive(): Boolean = remoteControllerBlockAds || barrageUnlockAllApps ||
-        barrageNonClickable || barrageMaxLength > 0 || backupAndHuanjiUnlockAll ||
-        hideStatusBarInScreenshots ||
-        cloudAndPasswordsUnlockSync || miFidoUnlockPasskeys || imeUnlockFullScreenBar ||
-        phraseUnlockClipboardLimits
 }
 
 data class SecurityAndAntiFraudConfig(
@@ -655,19 +623,6 @@ data class SecurityAndAntiFraudConfig(
     val networkAssistantBypassOffline: Boolean = false,
     val networkAssistantBlockAds: Boolean = false
 ) {
-    fun isAntiFraudActive(): Boolean = blockXsofFraudDb || blockXsofSensorMonitor ||
-        denyXsofExternalQuery || blockPayAndAntiFraudMonitor || blockGuardApkUpload ||
-        blockGuardPushAndRootReport || blockJoyoseCloudControl || blockMiTrustDeviceStatus ||
-        blockMiuiAnalytics
-
-    fun isSecurityCenterUiActive(): Boolean = skipHighRiskCountdown ||
-        blockMalwareAppNotification || removeAppInfoReportButton ||
-        lockSecurityScore100 || cleanSecurityHomeCards || skipSecuritySplash ||
-        showBatteryScreenUsage || showBatteryHiddenAndSystem ||
-        removeChainLaunchDialog || unlockBubbleWhitelist || unlockSystemAppNetworkAndBattery ||
-        enhanceAppInfoGeekDetails || hideLowBattery20Dialog || cleanSidebarGameVideoToolbox ||
-        appLockShufflePin || bypassUsbInstallAndA11yGuard ||
-        networkAssistantBypassOffline || networkAssistantBlockAds
 }
 
 data class FrameworkCoreConfig(
@@ -899,8 +854,6 @@ data class SettingsAndStorageConfig(
     fun isSettingsActive(): Boolean = injectSettingsEntry || quickGrantHighRiskPerms ||
         directJumpHighRiskPerms || unlockNeverSleepOption || showWifiPlaintextPassword ||
         usbDefaultModeNoDialog || moreChannelOptions || restoreGoogleAndCellularDebugEntry
-
-    fun isStorageActive(): Boolean = unlockAndroidDataStorage || fileExplorerSingleLineFolder || bypassPhotoPicker
 }
 
 data class EngineeringConfig(
@@ -1181,11 +1134,6 @@ data class SystemModulesConfig(
     }
 
     companion object {
-        private fun parseCsvSet(raw: String?): Set<String> {
-            if (raw.isNullOrBlank()) return emptySet()
-            return raw.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toSet()
-        }
-
         fun fromPreferences(sp: SharedPreferences): SystemModulesConfig {
             return SystemModulesConfig(
                 packageInstaller = PackageInstallerConfig(
@@ -1205,7 +1153,7 @@ data class SystemModulesConfig(
                     hideAppSecurityCheck = sp.getBoolean(SystemPrefKeys.MKT_HIDE_APP_SECURITY, false),
                     disableCustomizeIcon = sp.getBoolean(SystemPrefKeys.MKT_DISABLE_CUSTOM_ICON, false),
                     forceBottomBarBlur = sp.getBoolean(SystemPrefKeys.MKT_FORCE_BOTTOM_BLUR, false),
-                    hiddenTabs = parseCsvSet(sp.getString(SystemPrefKeys.MKT_HIDDEN_TABS, "")),
+                    hiddenTabs = csvList(sp.getString(SystemPrefKeys.MKT_HIDDEN_TABS, "")).toSet(),
                     spoofMarketDevice = sp.getString(SystemPrefKeys.MKT_SPOOF_DEVICE, "") ?: "",
                     blockBgAppMonitor = sp.getBoolean(SystemPrefKeys.MKT_BLOCK_BG_APP_MONITOR, false)
                 ),

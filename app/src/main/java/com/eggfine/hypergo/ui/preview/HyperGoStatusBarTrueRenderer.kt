@@ -1,6 +1,9 @@
 package com.eggfine.hypergo.ui.preview
 
 import androidx.compose.ui.unit.Dp
+import com.eggfine.hypergo.data.RemoteFiles
+import com.eggfine.hypergo.hook.core.NetSpeedText
+import com.eggfine.hypergo.hook.core.typefaceOf
 import com.eggfine.hypergo.ui.designsystem.WhileVisible
 import com.eggfine.hypergo.data.TempSourceAvailability
 import com.eggfine.hypergo.hook.core.BatteryTempSource
@@ -98,7 +101,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.eggfine.hypergo.HyperGoApp
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.AppLanguage
 import com.eggfine.hypergo.data.UiStyle
@@ -276,13 +278,13 @@ private object PreviewAssetCache {
         typefaceCache[key]?.let { return it }
 
         val built = when (mode) {
-            2 -> buildFromFile(
-                HyperGoApp.getMirroredRemoteFile(PrefKeys.REMOTE_FILE_CUSTOM_FONT),
+            2 -> typefaceOf(
+                RemoteFiles.file(PrefKeys.REMOTE_FILE_CUSTOM_FONT),
                 effWeight,
                 "'wght' $effWeight"
-            ) ?: buildFromFile(firstReadable(miSansPaths), effWeight, "'wght' $effWeight")
-            1 -> buildFromFile(firstReadable(miSansPaths), effWeight, "'wght' $effWeight")
-            else -> buildFromFile(firstReadable(miSansPaths), effWeight, "'wght' $effWeight")
+            ) ?: typefaceOf(firstReadable(miSansPaths), effWeight, "'wght' $effWeight")
+            1 -> typefaceOf(firstReadable(miSansPaths), effWeight, "'wght' $effWeight")
+            else -> typefaceOf(firstReadable(miSansPaths), effWeight, "'wght' $effWeight")
                 ?: runCatching { Typeface.create(Typeface.DEFAULT, effWeight, false) }.getOrNull()
         } ?: runCatching { Typeface.create(Typeface.DEFAULT, effWeight, false) }.getOrDefault(Typeface.DEFAULT)
 
@@ -312,42 +314,42 @@ private object PreviewAssetCache {
                     if (cfg.fontEnabled) {
                         resolveGlobalTypeface(cfg, effWeight, 650, remoteVer)
                     } else {
-                        buildFromFile(firstReadable(miSansPaths), effWeight, "'wght' $effWeight")
+                        typefaceOf(firstReadable(miSansPaths), effWeight, "'wght' $effWeight")
                             ?: Typeface.create(Typeface.DEFAULT, effWeight, false)
                     }
                 }
                 MobileTypeFontStyle.MI_SANS -> {
-                    buildFromFile(firstReadable(miSansPaths), effWeight, "'wght' $effWeight")
+                    typefaceOf(firstReadable(miSansPaths), effWeight, "'wght' $effWeight")
                         ?: Typeface.create(Typeface.DEFAULT, effWeight, false)
                 }
                 MobileTypeFontStyle.MI_SANS_CONDENSED -> {
                     val condFile = firstReadable(miSansCondensedPaths)
                     if (condFile != null) {
-                        buildFromFile(condFile, effWeight, "'wght' $effWeight, 'wdth' ${wdthVal.coerceIn(50, 140)}")
-                            ?: buildFromFile(condFile, effWeight, "'wght' $effWeight")
+                        typefaceOf(condFile, effWeight, "'wght' $effWeight, 'wdth' ${wdthVal.coerceIn(50, 140)}")
+                            ?: typefaceOf(condFile, effWeight, "'wght' $effWeight")
                             ?: Typeface.create(Typeface.DEFAULT, effWeight, false)
                     } else {
-                        buildFromFile(firstReadable(miSansPaths), effWeight, "'wght' $effWeight")
+                        typefaceOf(firstReadable(miSansPaths), effWeight, "'wght' $effWeight")
                             ?: Typeface.create(Typeface.DEFAULT, effWeight, false)
                     }
                 }
                 MobileTypeFontStyle.ROBOTO_FLEX -> {
-                    buildFromFile(firstReadable(robotoFlexPaths), effWeight, "'wght' $effWeight, 'wdth' $wdthVal")
+                    typefaceOf(firstReadable(robotoFlexPaths), effWeight, "'wght' $effWeight, 'wdth' $wdthVal")
                         ?: Typeface.create(Typeface.SANS_SERIF, effWeight, false)
                 }
                 MobileTypeFontStyle.MI_SANS_ROUNDED -> {
                     val rnd = firstReadable(miSansRoundedPaths)
-                    buildFromFile(rnd, effWeight, "'wght' $effWeight, 'wdth' $wdthVal")
-                        ?: buildFromFile(rnd, effWeight, "'wght' $effWeight")
-                        ?: buildFromFile(firstReadable(miSansPaths), effWeight, "'wght' $effWeight")
+                    typefaceOf(rnd, effWeight, "'wght' $effWeight, 'wdth' $wdthVal")
+                        ?: typefaceOf(rnd, effWeight, "'wght' $effWeight")
+                        ?: typefaceOf(firstReadable(miSansPaths), effWeight, "'wght' $effWeight")
                         ?: Typeface.create(Typeface.DEFAULT, effWeight, false)
                 }
                 MobileTypeFontStyle.CUSTOM_FILE -> {
-                    buildFromFile(
-                        HyperGoApp.getMirroredRemoteFile(PrefKeys.REMOTE_FILE_MOBILE_TYPE_FONT),
+                    typefaceOf(
+                        RemoteFiles.file(PrefKeys.REMOTE_FILE_MOBILE_TYPE_FONT),
                         effWeight,
                         if (explicitWeight >= 100) "'wght' $explicitWeight" else null
-                    ) ?: buildFromFile(firstReadable(miSansPaths), effWeight, "'wght' $effWeight")
+                    ) ?: typefaceOf(firstReadable(miSansPaths), effWeight, "'wght' $effWeight")
                         ?: Typeface.create(Typeface.DEFAULT, effWeight, false)
                 }
             }
@@ -361,22 +363,6 @@ private object PreviewAssetCache {
             MobileTypeFontStyle.ROBOTO_FLEX, MobileTypeFontStyle.MI_SANS_ROUNDED -> 1.0f
         }
         return tf to scaleX
-    }
-
-    private fun buildFromFile(file: File?, weight: Int, axis: String?): Typeface? {
-        if (file == null || !file.exists() || !file.canRead()) return null
-        return runCatching {
-            val b = Typeface.Builder(file)
-            if (!axis.isNullOrBlank()) {
-                b.setFontVariationSettings(axis)
-            } else if (weight >= 100) {
-                b.setFontVariationSettings("'wght' $weight")
-            }
-            b.build()
-        }.getOrNull() ?: runCatching {
-            val base = Typeface.createFromFile(file)
-            if (weight >= 100) Typeface.create(base, weight, false) else base
-        }.getOrNull()
     }
 }
 
@@ -393,7 +379,7 @@ fun TrueSignalStyleIcon(
     modifier: Modifier = Modifier
 ) {
     val density = LocalDensity.current
-    val remoteVer by HyperGoApp.remoteFileVersion.collectAsState()
+    val remoteVer by RemoteFiles.version.collectAsState()
     val style = SignalIconStyle.fromCode(styleCode)
     val cfg = config ?: StatusBarConfig()
 
@@ -411,8 +397,8 @@ fun TrueSignalStyleIcon(
             } else {
                 PrefKeys.REMOTE_FILE_SIGNAL_STACKED_SVG
             }
-            val bytes = HyperGoApp.readRemoteFileBytes(primaryName)
-                ?: HyperGoApp.readRemoteFileBytes(fallbackName)
+            val bytes = RemoteFiles.read(primaryName)
+                ?: RemoteFiles.read(fallbackName)
             SignalAndWifiDrawableRenderer.parseSvg(bytes?.toString(Charsets.UTF_8))
         }
     }
@@ -533,7 +519,7 @@ fun TrueWifiStyleIcon(
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
-    val remoteVer by HyperGoApp.remoteFileVersion.collectAsState()
+    val remoteVer by RemoteFiles.version.collectAsState()
     val style = WifiIconStyle.fromCode(styleCode)
     val scale = config?.wifiCustomIconScale ?: 1.0f
 
@@ -541,7 +527,7 @@ fun TrueWifiStyleIcon(
         if (style != WifiIconStyle.CUSTOM_SVG) {
             null
         } else {
-            val bytes = HyperGoApp.readRemoteFileBytes(PrefKeys.REMOTE_FILE_WIFI_SVG)
+            val bytes = RemoteFiles.read(PrefKeys.REMOTE_FILE_WIFI_SVG)
             SignalAndWifiDrawableRenderer.parseSvg(bytes?.toString(Charsets.UTF_8))
         }
     }
@@ -648,6 +634,26 @@ private data class RealBatterySnapshot(
     val rawCurrentNow: Int = -320
 )
 
+private data class Charge(val level: Int, val isCharging: Boolean)
+
+/** All that an icon shows. The system tells when it changes, so there is no need to ask again and again. */
+@Composable
+private fun rememberCharge(): Charge {
+    val context = LocalContext.current
+    fun read(intent: Intent? = null) = readBatterySnapshotOnce(context, intent).let { Charge(it.level, it.isCharging) }
+    var charge by remember(context) { mutableStateOf(read()) }
+    DisposableEffect(context) {
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(ctx: Context?, intent: Intent?) {
+                charge = read(intent)
+            }
+        }
+        runCatching { context.registerReceiver(receiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED)) }
+        onDispose { runCatching { context.unregisterReceiver(receiver) } }
+    }
+    return charge
+}
+
 @Composable
 private fun rememberRealBatterySnapshot(
     refreshSec: Int = 2,
@@ -742,10 +748,10 @@ fun TrueBatteryStyleIcon(
     modifier: Modifier = Modifier
 ) {
     val density = LocalDensity.current
-    val remoteVer by HyperGoApp.remoteFileVersion.collectAsState()
+    val remoteVer by RemoteFiles.version.collectAsState()
     val cfg = config ?: StatusBarConfig()
     val style = BatteryVisualStyle.fromCode(styleCode)
-    val bat = rememberRealBatterySnapshot(cfg.batteryDetailRefreshSec)
+    val bat = rememberCharge()
 
     val batteryTf = remember(cfg.fontEnabled, cfg.fontMode, cfg.fontWeightBattery, remoteVer) {
         PreviewAssetCache.resolveGlobalTypeface(
@@ -1175,7 +1181,7 @@ fun TrueNetSpeedStylePreview(
     modifier: Modifier = Modifier
 ) {
     val density = LocalDensity.current
-    val remoteVer by HyperGoApp.remoteFileVersion.collectAsState()
+    val remoteVer by RemoteFiles.version.collectAsState()
     val cfg = config ?: StatusBarConfig()
     val style = NetworkSpeedStyle.fromCode(styleCode)
     val liveRates = rememberLiveTrafficRates(useLiveTraffic)
@@ -1204,15 +1210,15 @@ fun TrueNetSpeedStylePreview(
     val (topLine, bottomLine) = remember(style, upBps, downBps, totalBps, unitStyle, swapIcon) {
         when (style) {
             NetworkSpeedStyle.DEFAULT, NetworkSpeedStyle.DUAL_ROW -> {
-                val (numStr, unitStr) = formatTrueSpeed(totalBps, unitStyle)
+                val (numStr, unitStr) = NetSpeedText.of(totalBps, unitStyle)
                 numStr to unitStr.takeIf { it.isNotEmpty() }
             }
             NetworkSpeedStyle.SINGLE_LINE -> {
-                val (numStr, unitStr) = formatTrueSpeed(totalBps, unitStyle)
+                val (numStr, unitStr) = NetSpeedText.of(totalBps, unitStyle)
                 (if (unitStr.isEmpty()) numStr else "$numStr$unitStr") to null
             }
             NetworkSpeedStyle.SEPARATED -> {
-                formatTrueCompact(upBps, unitStyle) to formatTrueCompact(downBps, unitStyle)
+                NetSpeedText.compact(upBps, unitStyle) to NetSpeedText.compact(downBps, unitStyle)
             }
             NetworkSpeedStyle.ARROW -> {
                 formatDirectionalLine(upBps, "↑", unitStyle, swapIcon) to
@@ -1335,53 +1341,8 @@ private fun formatDirectionalLine(
     unitStyle: Int,
     swapIcon: Boolean
 ): String {
-    val v = formatTrueCompact(bytesPerSec, unitStyle)
+    val v = NetSpeedText.compact(bytesPerSec, unitStyle)
     return if (swapIcon) "$v$icon" else "$icon$v"
-}
-
-private fun formatTrueCompact(bytesPerSec: Long, unitStyle: Int): String {
-    val (num, unit) = formatTrueSpeed(bytesPerSec, unitStyle)
-    return if (unit.isEmpty()) num else "$num$unit"
-}
-
-private fun formatTrueSpeed(bytesPerSec: Long, unitStyle: Int): Pair<String, String> {
-    val kb = bytesPerSec / 1024.0
-    val mb = kb / 1024.0
-    val gb = mb / 1024.0
-
-    val (numStr, unitKind) = when {
-        gb >= 1.0 -> String.format(Locale.US, "%.1f", gb) to 3
-        mb >= 10.0 -> String.format(Locale.US, "%.1f", mb) to 2
-        mb >= 1.0 -> String.format(Locale.US, "%.2f", mb) to 2
-        kb >= 100.0 -> String.format(Locale.US, "%.0f", kb) to 1
-        kb >= 1.0 -> String.format(Locale.US, "%.1f", kb) to 1
-        else -> String.format(Locale.US, "%.1f", kb) to 1
-    }
-
-    val unit = when (unitStyle) {
-        1 -> when (unitKind) {
-            3 -> "G"
-            2 -> "M"
-            else -> "K"
-        }
-        2 -> when (unitKind) {
-            3 -> "GB"
-            2 -> "MB"
-            else -> "KB"
-        }
-        3 -> when (unitKind) {
-            3 -> "GB/s"
-            2 -> "MB/s"
-            else -> "KB/s"
-        }
-        4 -> ""
-        else -> when (unitKind) {
-            3 -> "G/s"
-            2 -> "M/s"
-            else -> "K/s"
-        }
-    }
-    return numStr to unit
 }
 
 // ============================================================================
@@ -1500,7 +1461,7 @@ private class StatusBarNow(
 
 @Composable
 private fun rememberStatusBarNow(config: StatusBarConfig): StatusBarNow {
-    val remoteVer by HyperGoApp.remoteFileVersion.collectAsState()
+    val remoteVer by RemoteFiles.version.collectAsState()
     val isWifiConnected = rememberWifiConnectedState()
     val mobileAlwaysShowType = config.mobileStandaloneType == 1 &&
         !config.mobileHideTypeOnWifi &&
@@ -2827,7 +2788,7 @@ private fun buildEffectiveRightOrder(config: StatusBarConfig, showWifiInStrip: B
 /** A stable sample, even on Wi-Fi or when a user's current mapping has no 5GA text. */
 @Composable
 internal fun FiveGaPreview(config: StatusBarConfig) {
-    val remoteVer by HyperGoApp.remoteFileVersion.collectAsState()
+    val remoteVer by RemoteFiles.version.collectAsState()
     val ink = LocalHyperGoColors.current.primaryText
     val paint = remember(config.mobileTypeFontMode, config.mobileTypeFontWeight, config.mobileTypeWidthScale,
         config.fontEnabled, config.fontWeightMobileType, config.fontMode, remoteVer) {

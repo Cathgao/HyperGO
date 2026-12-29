@@ -23,6 +23,9 @@ internal class FilmRenderer(file: File) : AliveRenderer() {
 
     override fun awakeSeconds(scene: AliveScene) = .5f
 
+    /** Every picture of the film announces itself. */
+    override fun still(scene: AliveScene) = true
+
     override fun show(scene: AliveScene, dark: Boolean, animate: Boolean) {
         val last = this.scene
         this.scene = scene
@@ -49,7 +52,9 @@ internal class FilmRenderer(file: File) : AliveRenderer() {
     }
 
     override fun advance(seconds: Float, speed: Float): Boolean {
-        if (film.playing && film.position >= stopAt) if (film.late) film.rest(stopAt) else film.pause()
+        if (!film.playing) return false
+        if (film.position < stopAt) return true
+        if (film.late) film.rest(stopAt) else film.pause()
         return film.playing
     }
 

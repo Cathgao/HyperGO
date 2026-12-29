@@ -1992,7 +1992,6 @@
     <string name="fly_coin_tails">뒷면</string>
     <string name="fly_coin_tap">동전을 눌러 던지세요</string>
     <string name="fly_coin_tossing">회전 중…</string>
-    <string name="fly_all_hint">mBack, 모서리 창, 간편 열기, 한 손 모드, 홈 색인을 함께 전환합니다. 설정은 유지됩니다</string>
     <string name="fly_corner">모서리 바로가기</string>
     <string name="fly_corner_hint">아래 모서리에서 대각선으로 밀고 앱에서 놓으면 작은 창으로 열립니다. 점을 누르면 전체 앱이 표시됩니다</string>
     <string name="fly_index">홈 화면 색인</string>
@@ -2001,7 +2000,6 @@
     <string name="fly_light_hint">앱 간 이동을 작은 창으로 엽니다. 예외 규칙을 지정할 수 있습니다. 설치 후 재부팅하세요</string>
     <string name="fly_hover">아래로 당겨 한 손 모드</string>
     <string name="fly_hover_hint">하단 바에서 아래로 밀면 크기를 유지한 채 화면이 내려옵니다. 축소 모드는 잠시 중지됩니다</string>
-    <string name="fly_details">맞춤 설정</string>
     <string name="fly_side">실행 위치</string>
     <string name="fly_both">양쪽</string>
     <string name="fly_left">왼쪽</string>
@@ -2045,7 +2043,6 @@
     <string name="fly_icon">앱 아이콘 크기</string>
     <string name="fly_dim">배경 어둡기</string>
     <string name="fly_accent">더보기 버튼 색상</string>
-    <string name="fly_duration">메뉴 및 한 손 모드 애니메이션 시간</string>
     <string name="fly_preview">밀어서 체험하세요. 놓으면 앱 이름만 표시됩니다</string>
     <string name="fly_mute">음소거</string>
     <string name="fly_unmute">음소거 해제</string>
@@ -2055,7 +2052,6 @@
     <string name="fly_full">전체</string>
     <string name="fly_close">닫기</string>
     <string name="fly_audio_error">개별 음량 조절 불가</string>
-    <string name="fly_preview_side">미리보기 위치</string>
     <string name="fly_rule_limit">규칙은 최대 64개입니다</string>
     <string name="mback_time">길게 누르기 시간</string>
     <string name="mback_width">막대 너비</string>

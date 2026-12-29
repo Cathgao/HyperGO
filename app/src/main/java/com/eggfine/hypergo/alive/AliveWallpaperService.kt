@@ -50,8 +50,12 @@ class AliveWallpaperService : WallpaperService() {
 
         private val changes = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
             when (key) {
-                "wallpaper" -> { stage.select(settings.wallpaper); follow(); loadColors() }
-                "version" -> { stage.refresh(); loadColors() }
+                "wallpaper" -> { series = settings.wallpaper.series; stage.select(settings.wallpaper); follow(); loadColors() }
+                // Only these are made of what the user can change or download.
+                "version" -> if (series == AliveSeries.PHOTO || series == AliveSeries.WORD || series == AliveSeries.FLOWER) {
+                    stage.refresh()
+                    loadColors()
+                }
             }
         }
 
@@ -75,11 +79,15 @@ class AliveWallpaperService : WallpaperService() {
         private val checkMusic = Runnable { stage.playing(audio.isMusicActive) }
 
         private val gravity = AliveTilt(this@AliveWallpaperService, stage)
+        @Volatile
+        private var series = settings.wallpaper.series
 
         override fun onCreate(holder: SurfaceHolder) {
             super.onCreate(holder)
             engines += this
             onNight(resources.configuration)
+            // Bubbles that lie still do not mind how the phone is held.
+            stage.onAwake = { if (series == AliveSeries.BUBBLE) if (it) gravity.start() else gravity.stop() }
             stage.select(settings.wallpaper)
             stage.show(if (isPreview) AliveScene.UNLOCKED else if (power.isInteractive) guide.wake() else guide.sleep(), animate = false)
             settings.listen(changes)
@@ -98,6 +106,7 @@ class AliveWallpaperService : WallpaperService() {
             settings.ignore(changes)
             if (!isPreview) runCatching { unregisterReceiver(screen) }
             runCatching { audio.unregisterAudioPlaybackCallback(music) }
+            stage.onAwake = {}
             gravity.stop()
             main.removeCallbacksAndMessages(null)
             scope.cancel()
@@ -144,20 +153,24 @@ class AliveWallpaperService : WallpaperService() {
         private var shown: AliveScene? = null
 
         private fun go(scene: AliveScene, reason: String) {
-            if (scene != shown) Log.i("HyperGoAlive", "scene $scene by ${reason.substringAfterLast('.')}")
+            val changed = scene != shown
+            if (changed) Log.i("HyperGoAlive", "scene $scene by ${reason.substringAfterLast('.')}")
             shown = scene
             stage.show(scene)
+            if (changed && series == AliveSeries.WORD) follow()
             main.removeCallbacks(check)
             if (guide.watching && isVisible) main.postDelayed(check, CHECK_MS)
         }
 
         /** Listens only to what the chosen wallpaper needs, and only while it is on the screen. */
         private fun follow(visible: Boolean = isVisible) {
-            gravity.stop()
+            // The stage tells when the bubbles need it.
+            if (!visible || series != AliveSeries.BUBBLE) gravity.stop()
             runCatching { audio.unregisterAudioPlaybackCallback(music) }
             if (!visible) return
-            when (settings.wallpaper.series) {
-                AliveSeries.BUBBLE, AliveSeries.WORD -> gravity.start()
+            when (series) {
+                // The words only follow the phone on the lock screen.
+                AliveSeries.WORD -> if (shown == AliveScene.KEYGUARD) gravity.start()
                 AliveSeries.MUSIC -> {
                     audio.registerAudioPlaybackCallback(music, main)
                     checkMusic.run()

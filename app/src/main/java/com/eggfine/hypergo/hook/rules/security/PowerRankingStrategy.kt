@@ -140,7 +140,6 @@ class PowerRankingStrategy : HookStrategy {
 
         syncMiscWhitelistAndCacheState()
         config.addOnSystemChangeListener { syncMiscWhitelistAndCacheState() }
-        config.addOnChangeListener { syncMiscWhitelistAndCacheState() }
 
         // Hook entry refreshStats() (`s()V` / `t()V`) so `l` and cache TTL stay synced right before computation
         val refreshStatsDesc = DexKitCacheManager.getOrFindMethod("sc_power_refresh_stats") { bridge ->

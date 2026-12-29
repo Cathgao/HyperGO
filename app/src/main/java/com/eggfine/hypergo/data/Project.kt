@@ -2,7 +2,7 @@ package com.eggfine.hypergo.data
 
 import android.net.Uri
 import com.eggfine.hypergo.BuildConfig
-import com.eggfine.hypergo.FrameworkStatus
+import com.eggfine.hypergo.data.FrameworkStatus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject

@@ -1,15 +1,14 @@
 package com.eggfine.hypergo
 
 import android.graphics.Color as AndroidColor
-import android.content.ClipData
 import android.content.ClipboardManager
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
 import android.os.Bundle
 import androidx.activity.BackEventCompat
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
-import androidx.activity.compose.BackHandler
-import androidx.activity.compose.PredictiveBackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -18,29 +17,22 @@ import androidx.activity.viewModels
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.VisibilityThreshold
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration as M3SnackbarDuration
 import androidx.compose.material3.SnackbarHost as M3SnackbarHost
@@ -61,14 +53,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
@@ -78,11 +67,9 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.eggfine.hypergo.data.ModuleScopes
 import com.eggfine.hypergo.data.AppTheme
 import com.eggfine.hypergo.data.Appearance
 import com.eggfine.hypergo.data.BackupAndRestoreHelper
-import com.eggfine.hypergo.data.RestartScope
 import com.eggfine.hypergo.data.RestartTarget
 import com.eggfine.hypergo.data.ThemeMode
 import com.eggfine.hypergo.data.UiStyle
@@ -93,15 +80,10 @@ import com.eggfine.hypergo.ui.HyperGoSubPage
 import com.eggfine.hypergo.ui.HyperGoTab
 import com.eggfine.hypergo.ui.HyperGoUiState
 import com.eggfine.hypergo.ui.HyperGoViewModel
-import com.eggfine.hypergo.ui.MainLight
 import com.eggfine.hypergo.ui.ModuleStatus
 import com.eggfine.hypergo.ui.catalog.RiskySetting
 import com.eggfine.hypergo.ui.catalog.SettingCatalog
-import com.eggfine.hypergo.ui.designsystem.HyperGoActionItem
-import com.eggfine.hypergo.ui.designsystem.HyperGoBottomSheet
-import com.eggfine.hypergo.ui.designsystem.HyperGoCard
 import com.eggfine.hypergo.ui.designsystem.HyperGoConfirmDialog
-import com.eggfine.hypergo.ui.designsystem.HyperGoScaffold
 import com.eggfine.hypergo.ui.designsystem.HyperGoSquircleShape
 import com.eggfine.hypergo.ui.designsystem.HyperGoSubPageScaffold
 import com.eggfine.hypergo.ui.designsystem.HyperGoTheme
@@ -109,91 +91,25 @@ import com.eggfine.hypergo.ui.designsystem.LocalHighlightedItemTitle
 import com.eggfine.hypergo.ui.designsystem.LocalHighlightedRow
 import com.eggfine.hypergo.ui.designsystem.LocalHyperGoFeedback
 import com.eggfine.hypergo.ui.designsystem.LocalOnHighlightShown
-import com.eggfine.hypergo.ui.designsystem.LocalUiStyle
-import com.eggfine.hypergo.ui.designsystem.MainTopBar
+import com.eggfine.hypergo.ui.designsystem.LocalPageCovered
+import com.eggfine.hypergo.ui.designsystem.PageBackHandler
+import com.eggfine.hypergo.ui.designsystem.pushedBack
 import com.eggfine.hypergo.ui.festive.rememberFestivity
 import com.eggfine.hypergo.ui.festive.LocalFestivity
 import com.eggfine.hypergo.ui.light.LocalLightCovered
 import com.eggfine.hypergo.ui.light.VersionLight
-import com.eggfine.hypergo.ui.screens.AboutScreen
-import com.eggfine.hypergo.ui.screens.AppearancePage
-import com.eggfine.hypergo.ui.screens.LightActions
-import com.eggfine.hypergo.ui.screens.LightWorkshopDialogs
-import com.eggfine.hypergo.ui.screens.LightWorkshopPage
-import com.eggfine.hypergo.ui.screens.CategoryPage
-import com.eggfine.hypergo.ui.screens.FeaturesScreen
-import com.eggfine.hypergo.ui.screens.HomeScreen
-import com.eggfine.hypergo.ui.screens.ModifiedSettingsPage
+import com.eggfine.hypergo.ui.screens.MainPages
 import com.eggfine.hypergo.ui.screens.PendingChangesBar
 import com.eggfine.hypergo.ui.screens.PendingChangesSheet
 import com.eggfine.hypergo.ui.screens.PinSheet
-import com.eggfine.hypergo.ui.screens.SearchResults
-import com.eggfine.hypergo.ui.screens.SettingsScreen
-import com.eggfine.hypergo.ui.screens.StatusActions
-import com.eggfine.hypergo.ui.screens.UpdateActions
-import com.eggfine.hypergo.ui.screens.engineering.AdvancedToolsPage
-import com.eggfine.hypergo.ui.screens.engineering.FullLogPage
-import com.eggfine.hypergo.ui.screens.engineering.RunRecordPage
-import com.eggfine.hypergo.ui.screens.engineering.ScopeAndHotReloadPage
-import com.eggfine.hypergo.ui.screens.modules.SmallScreenPage
-import com.eggfine.hypergo.ui.screens.modules.AdsPage
-import com.eggfine.hypergo.ui.screens.modules.AntiFraudPage
-import com.eggfine.hypergo.ui.screens.modules.AppStorePage
-import com.eggfine.hypergo.ui.screens.modules.AiKeyPage
-import com.eggfine.hypergo.ui.screens.modules.BackGesturePage
-import com.eggfine.hypergo.ui.screens.modules.BackgroundAndPerformancePage
-import com.eggfine.hypergo.ui.screens.modules.BluetoothHeadsetsPage
-import com.eggfine.hypergo.ui.screens.modules.BrowserAndDownloadsPage
-import com.eggfine.hypergo.ui.screens.modules.CallsAndMessagesPage
-import com.eggfine.hypergo.ui.screens.modules.CarWithPage
-import com.eggfine.hypergo.ui.screens.modules.DisplayAndSoundPage
-import com.eggfine.hypergo.ui.screens.modules.FilesAndBackupPage
-import com.eggfine.hypergo.ui.screens.modules.FloatingWindowsPage
+import com.eggfine.hypergo.ui.screens.PresetsSelectionSheet
+import com.eggfine.hypergo.ui.screens.SubPageBody
 import com.eggfine.hypergo.ui.screens.modules.FlymeArrival
-import com.eggfine.hypergo.ui.screens.modules.FlymePage
-import com.eggfine.hypergo.ui.screens.modules.FontWorkshopPage
-import com.eggfine.hypergo.ui.screens.modules.MyDevicePage
-import com.eggfine.hypergo.ui.screens.modules.GestureBarPage
-import com.eggfine.hypergo.ui.screens.modules.HyperAiPage
-import com.eggfine.hypergo.ui.screens.modules.HyperConnectPage
-import com.eggfine.hypergo.ui.screens.modules.HyperIslandPage
-import com.eggfine.hypergo.ui.screens.modules.InstallRestrictionsPage
-import com.eggfine.hypergo.ui.screens.modules.KeyboardPage
-import com.eggfine.hypergo.ui.screens.modules.LockAndClipboardPage
-import com.eggfine.hypergo.ui.screens.modules.NotificationsAndControlCenterPage
-import com.eggfine.hypergo.ui.screens.modules.PackageInstallerPage
-import com.eggfine.hypergo.ui.screens.modules.PermissionsAndSecurityAppPage
-import com.eggfine.hypergo.ui.screens.modules.RearDisplayPage
-import com.eggfine.hypergo.ui.screens.modules.RecentsAndAppVaultPage
-import com.eggfine.hypergo.ui.screens.modules.ShareAndSearchPage
-import com.eggfine.hypergo.ui.screens.modules.SimAndNfcPage
-import com.eggfine.hypergo.ui.screens.modules.SystemSettingsPage
-import com.eggfine.hypergo.ui.screens.modules.SystemUpdatePage
-import com.eggfine.hypergo.ui.screens.modules.ThemesPage
-import com.eggfine.hypergo.ui.screens.modules.WirelessDebuggingPage
-import com.eggfine.hypergo.ui.screens.statusbar.BatteryInfoPage
-import com.eggfine.hypergo.ui.screens.statusbar.BatteryPage
-import com.eggfine.hypergo.ui.screens.statusbar.ClockPage
-import com.eggfine.hypergo.ui.screens.statusbar.DualRowPage
-import com.eggfine.hypergo.ui.screens.statusbar.FusedIconPage
-import com.eggfine.hypergo.ui.screens.statusbar.IconArrangementPage
-import com.eggfine.hypergo.ui.screens.statusbar.IconVisibilityPage
-import com.eggfine.hypergo.ui.screens.statusbar.MobileSignalPage
-import com.eggfine.hypergo.ui.screens.statusbar.NetworkSpeedPage
-import com.eggfine.hypergo.ui.screens.statusbar.NetworkTypePage
-import com.eggfine.hypergo.ui.screens.statusbar.StackedSignalPage
-import com.eggfine.hypergo.ui.screens.statusbar.StatusBarFontPage
-import com.eggfine.hypergo.ui.screens.statusbar.StatusBarLayoutPage
-import com.eggfine.hypergo.ui.screens.statusbar.TapGesturesPage
-import com.eggfine.hypergo.ui.screens.statusbar.WifiIconPage
 import com.eggfine.hypergo.ui.screens.titleRes
-import com.eggfine.hypergo.ui.share.ImportSettingsPage
 import com.eggfine.hypergo.ui.share.ImportSheet
-import com.eggfine.hypergo.ui.share.ShareSettingsPage
 import com.eggfine.hypergo.ui.share.Sharing
 import com.eggfine.hypergo.ui.status
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.anim.SinOutEasing
 import top.yukonga.miuix.kmp.anim.folmeSpring
@@ -202,8 +118,6 @@ import top.yukonga.miuix.kmp.basic.SnackbarDuration
 import top.yukonga.miuix.kmp.basic.SnackbarHost
 import top.yukonga.miuix.kmp.basic.SnackbarHostState
 import top.yukonga.miuix.kmp.basic.SnackbarResult
-import top.yukonga.miuix.kmp.glass.GlassSearchOverlay
-import top.yukonga.miuix.kmp.glass.GlassSearchOverlayDefaults
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 class MainActivity : ComponentActivity() {
@@ -337,6 +251,8 @@ private fun HyperGoAppContent(
     pageLayers = state.pageStack + pageLayers.filter { it !in state.pageStack }
 
     var predictiveBackProgress by remember { mutableFloatStateOf(0f) }
+    /** The page that has come in all the way. Until the gesture back starts, nobody sees what lies below it. */
+    var settledPage by remember { mutableStateOf<HyperGoSubPage?>(null) }
     var backSwipeEdge by remember { mutableIntStateOf(BackEventCompat.EDGE_LEFT) }
 
     LaunchedEffect(state.predictiveBackEnabled, state.activeSubPage) {
@@ -423,11 +339,18 @@ private fun HyperGoAppContent(
                 }
                 // Sub-pages come in from the end edge: right in LTR, left in RTL.
                 val pushDirection = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
-                val gestureProgress = if (state.predictiveBackEnabled) predictiveBackProgress else 0f
+                // Changes with every frame of the gesture, so it is only read where something is drawn.
+                val isGestureAllowed by rememberUpdatedState(state.predictiveBackEnabled)
+                val gestureProgress = remember { { if (isGestureAllowed) predictiveBackProgress else 0f } }
+                val isPeeking by remember { derivedStateOf { gestureProgress() > 0.001f } }
+                val topPage = state.activeSubPage
+                val isTopAlone = pageLayers.size == state.pageStack.size
+                val isHidden = { topPage != null && isTopAlone && settledPage == topPage && !isPeeking }
+                val pendingChanges by rememberUpdatedState(state.pendingChanges)
                 val pendingBar: @Composable () -> Unit = {
                     val density = LocalDensity.current
                     PendingChangesBar(
-                        pending = state.pendingChanges,
+                        pending = pendingChanges,
                         modifier = Modifier.onSizeChanged { pendingBarHeight = with(density) { it.height.toDp() } },
                         onReview = { showPendingSheet = true }
                     )
@@ -440,17 +363,23 @@ private fun HyperGoAppContent(
                             .fillMaxSize()
                             .pushedBack(
                                 covered = state.pageStack.isNotEmpty(),
-                                gestureProgress = if (state.pageStack.size == 1) gestureProgress else 0f,
-                                enabled = isMiuix || state.predictiveBackEnabled
+                                gestureProgress = if (state.pageStack.size == 1) gestureProgress else NO_GESTURE,
+                                enabled = isMiuix || state.predictiveBackEnabled,
+                                isHidden = isHidden
                             )
                     ) {
                         // The light rests while something lies on top of it.
                         val isCovered = state.pageStack.isNotEmpty() ||
                             (state.isSearching && appearance.theme == AppTheme.GLASS)
-                        CompositionLocalProvider(LocalLightCovered provides isCovered, LocalFestivity provides festivity) {
+                        val isBelowPage = state.pageStack.isNotEmpty() && !isPeeking
+                        CompositionLocalProvider(
+                            LocalLightCovered provides isCovered,
+                            LocalPageCovered provides isBelowPage,
+                            LocalFestivity provides festivity
+                        ) {
                             MainPages(
                                 viewModel = viewModel,
-                                state = state,
+                                state = rememberWhileCovered(state, isBelowPage),
                                 version = version,
                                 homeScrollState = homeScrollState,
                                 featuresListState = featuresListState,
@@ -528,17 +457,17 @@ private fun HyperGoAppContent(
                             // Pages that were open before, for example after rotating, are simply there.
                             val visibility = remember { MutableTransitionState(page in restoredPages && !layersStarted) }
                             visibility.targetState = depth >= 0
-                            LaunchedEffect(visibility.isIdle, visibility.currentState) {
+                            LaunchedEffect(visibility.isIdle, visibility.currentState, isTop) {
                                 if (visibility.isIdle && !visibility.currentState) pageLayers -= page
+                                if (visibility.isIdle && visibility.currentState && isTop) settledPage = page
+                                // It slides in again the next time, over a page that has to be there.
+                                if (!isTop && settledPage == page) settledPage = null
                             }
                             AnimatedVisibility(
                                 visibleState = visibility,
                                 enter = enterTransition,
                                 exit = exitTransition
                             ) {
-                                val useGesturePreview = isTop && gestureProgress > 0.001f
-                                val swipeCorner = if (useGesturePreview) (20f * gestureProgress).dp else 0.dp
-                                val swipeShape = remember(swipeCorner) { HyperGoSquircleShape(swipeCorner) }
                                 val subPageOpaqueBg = if (isMiuix) {
                                     MiuixTheme.colorScheme.surface
                                 } else {
@@ -551,29 +480,34 @@ private fun HyperGoAppContent(
                                         // Keeps touches away from the screens underneath.
                                         .pointerInput(Unit) {}
                                         .graphicsLayer {
-                                            if (useGesturePreview) {
+                                            val progress = if (isTop) gestureProgress() else 0f
+                                            if (progress > 0.001f) {
                                                 val dir = if (backSwipeEdge == BackEventCompat.EDGE_RIGHT) -1f else 1f
-                                                val s = 1f - 0.06f * gestureProgress
+                                                val s = 1f - 0.06f * progress
                                                 scaleX = s
                                                 scaleY = s
-                                                translationX = dir * size.width * 0.16f * gestureProgress
-                                                shadowElevation = 18f * (1f - gestureProgress * 0.3f)
+                                                translationX = dir * size.width * 0.16f * progress
+                                                shadowElevation = 18f * (1f - progress * 0.3f)
                                             } else {
                                                 shadowElevation = 16f
                                             }
                                         }
-                                        .let { base ->
-                                            if (useGesturePreview) base.clip(swipeShape) else base
+                                        .graphicsLayer {
+                                            val progress = if (isTop) gestureProgress() else 0f
+                                            clip = progress > 0.001f
+                                            if (clip) shape = HyperGoSquircleShape((20f * progress).dp)
                                         }
                                         .pushedBack(
                                             covered = depth >= 0 && !isTop,
-                                            gestureProgress = if (depth == state.pageStack.lastIndex - 1) gestureProgress else 0f,
-                                            enabled = isMiuix || state.predictiveBackEnabled
+                                            gestureProgress = if (depth == state.pageStack.lastIndex - 1) gestureProgress else NO_GESTURE,
+                                            enabled = isMiuix || state.predictiveBackEnabled,
+                                            isHidden = if (depth >= 0 && !isTop) isHidden else NEVER
                                         )
                                         .background(subPageOpaqueBg)
                                 ) {
                                     val highlighted = state.highlightedRow.takeIf { isTop }
                                     CompositionLocalProvider(
+                                        LocalPageCovered provides (depth >= 0 && !isTop && !isPeeking),
                                         LocalHighlightedRow provides highlighted,
                                         LocalHighlightedItemTitle provides highlighted?.takeIf { it.group == null }?.title
                                     ) {
@@ -769,774 +703,17 @@ private fun HyperGoAppContent(
 }
 
 private const val FESTIVE_DELAY_MS = 450L
+private val NO_GESTURE = { 0f }
+private val NEVER = { false }
 
-/** Closes the open page. With [showsPreview] the page follows the gesture before it closes. */
+/**
+ * What the main pages show. Below an open page they need not follow every step of a slider, only what they can animate.
+ * As soon as they come into view, they are up to date.
+ */
 @Composable
-private fun PageBackHandler(showsPreview: Boolean, onProgress: (Float, edge: Int?) -> Unit, onBack: () -> Unit) {
-    PredictiveBackHandler(enabled = showsPreview) { progressFlow ->
-        try {
-            progressFlow.collect { event -> onProgress(event.progress.coerceIn(0f, 1f), event.swipeEdge) }
-            onProgress(0f, null)
-            onBack()
-        } catch (_: CancellationException) {
-            onProgress(0f, null)
-        }
-    }
-    BackHandler(enabled = !showsPreview, onBack = onBack)
-}
-
-/** The four tabs, and what opens in their place: the search of the glass theme and the version menu. */
-@Composable
-private fun MainPages(
-    viewModel: HyperGoViewModel,
-    state: HyperGoUiState,
-    version: VersionLight,
-    homeScrollState: ScrollState,
-    featuresListState: LazyListState,
-    settingsListState: LazyListState,
-    aboutScrollState: ScrollState,
-    pendingBar: @Composable () -> Unit,
-    onOpenPresets: () -> Unit,
-    onRestart: (RestartTarget) -> Unit,
-    onExportBackup: () -> Unit,
-    onImportBackup: () -> Unit
-) {
-    val tab = state.selectedTab
-    val appearance = state.appearance
-    val showsVersions = tab == HyperGoTab.ABOUT && version.isOpen
-    val resources = LocalResources.current
-
-    BackHandler(enabled = showsVersions, onBack = version::close)
-    // The glass search closes itself.
-    BackHandler(
-        enabled = appearance.theme != AppTheme.GLASS && (state.isSearching || state.searchQuery.isNotEmpty()),
-        onBack = viewModel::closeSearch
-    )
-
-    val topBar = when (tab) {
-        HyperGoTab.HOME -> MainTopBar(
-            title = stringResource(R.string.app_name),
-            isCompact = appearance.hasPageLight,
-            onSearch = viewModel::openSearch,
-            restartTargets = RestartTarget.entries,
-            onRestart = onRestart
-        )
-
-        HyperGoTab.FEATURES -> MainTopBar(
-            title = stringResource(R.string.tab_features),
-            onPresets = onOpenPresets,
-            restartTargets = RestartTarget.entries,
-            onRestart = onRestart
-        )
-
-        HyperGoTab.SETTINGS -> MainTopBar(
-            title = stringResource(R.string.tab_settings),
-            restartTargets = RestartTarget.entries,
-            onRestart = onRestart
-        )
-
-        HyperGoTab.ABOUT -> when {
-            showsVersions -> MainTopBar(title = stringResource(version.titleRes), onBack = version::close)
-            appearance.theme == AppTheme.CLASSIC && !appearance.hasPageLight ->
-                MainTopBar(title = stringResource(R.string.tab_about))
-            // The logo reaches up to the top of the screen.
-            else -> null
-        }
-    }
-
-    HyperGoScaffold(
-        topBar = topBar,
-        selectedTab = tab,
-        onTabSelected = viewModel::selectTab,
-        onSearch = viewModel::openSearch,
-        showNavigation = !showsVersions,
-        background = if (appearance.hasPageLight) {
-            {
-                MainLight(
-                    tab = tab,
-                    status = state.status,
-                    version = version.takeIf { tab == HyperGoTab.ABOUT },
-                    scrolled = {
-                        when (tab) {
-                            HyperGoTab.HOME -> homeScrollState.value.toFloat()
-                            HyperGoTab.ABOUT -> aboutScrollState.value.toFloat()
-                            else -> 0f
-                        }
-                    }
-                )
-            }
-        } else {
-            null
-        },
-        bottomFloatingBar = pendingBar.takeIf { tab != HyperGoTab.ABOUT }
-    ) { innerPadding, contentModifier ->
-        when (tab) {
-            HyperGoTab.HOME -> HomeScreen(
-                state = state,
-                contentPadding = innerPadding,
-                modifier = contentModifier,
-                scrollState = homeScrollState,
-                statusActions = StatusActions(
-                    onShowReason = {
-                        viewModel.openSubPage(HyperGoSubPage.DIAGNOSTICS_LOGS)
-                    },
-                    onResume = { viewModel.setModuleEnabled(true) },
-                    onCheckAgain = viewModel::refreshFramework,
-                    onAddScopes = { viewModel.requestMissingScopes(ModuleScopes.missing(state.framework.scopes)) }
-                ),
-                updateActions = UpdateActions(
-                    onIgnore = viewModel::ignoreUpdate,
-                    onDownload = viewModel::downloadUpdate,
-                    onCancel = viewModel::cancelUpdateDownload,
-                    onInstall = viewModel::installUpdate
-                ),
-                onRebootPhone = { onRestart(RestartTarget.REBOOT) },
-                onOpenFeatures = { viewModel.selectTab(HyperGoTab.FEATURES) },
-                onOpenSubPage = viewModel::openSubPage,
-                onOpenSubPageAt = viewModel::openSubPageAt,
-                onUpdateStatusBar = viewModel::updateStatusBar,
-                onUpdateSystem = viewModel::updateSystem
-            )
-
-            HyperGoTab.FEATURES -> FeaturesScreen(
-                state = state,
-                contentPadding = innerPadding,
-                modifier = contentModifier,
-                listState = featuresListState,
-                onSearchQueryChange = viewModel::setSearchQuery,
-                onOpenSearch = viewModel::openSearch,
-                onCloseSearch = viewModel::closeSearch,
-                onOpenSubPage = viewModel::openSubPage,
-                onOpenSubPageAt = viewModel::openSubPageAt,
-                onUpdateStatusBar = viewModel::updateStatusBar,
-                onUpdateSystem = viewModel::updateSystem
-            )
-
-            HyperGoTab.SETTINGS -> SettingsScreen(
-                state = state,
-                contentPadding = innerPadding,
-                modifier = contentModifier,
-                listState = settingsListState,
-                onThemeModeSelected = viewModel::setThemeMode,
-                onPredictiveBackChange = viewModel::setPredictiveBackEnabled,
-                onModuleEnabledChange = viewModel::setModuleEnabled,
-                onUpdateCheckChange = viewModel::setUpdateCheckEnabled,
-                onHideLauncherIconChange = viewModel::setHideLauncherIcon,
-                onOpenSubPage = viewModel::openSubPage,
-                onExportBackup = onExportBackup,
-                onShareSettings = { viewModel.openShare(null) },
-                onImportBackup = onImportBackup,
-                onResetStatusBarConfig = viewModel::resetStatusBarConfig,
-                onResetAllConfig = viewModel::resetAllConfig
-            )
-
-            HyperGoTab.ABOUT -> AboutScreen(
-                state = state,
-                contentPadding = innerPadding,
-                modifier = contentModifier,
-                scrollState = aboutScrollState,
-                version = version,
-                onRefreshFramework = viewModel::refreshFramework,
-                onRefreshStars = viewModel::refreshStars,
-                onOpenSubPage = viewModel::openSubPage,
-                onOpenSubPageAt = viewModel::openSubPageAt
-            )
-        }
-    }
-
-    if (appearance.theme == AppTheme.GLASS) {
-        val scrollState = rememberScrollState()
-        GlassSearchOverlay(
-            expanded = state.isSearching,
-            onDismissRequest = viewModel::closeSearch,
-            label = stringResource(R.string.search_placeholder),
-            scrollOffset = { scrollState.value.toFloat() }
-        ) { query ->
-            Column(
-                Modifier
-                    .fillMaxSize()
-                    .verticalScroll(scrollState)
-                    .statusBarsPadding()
-                    // The search bar lies on top of the results.
-                    .padding(top = GlassSearchOverlayDefaults.BarHeight + 12.dp, bottom = 24.dp)
-                    .navigationBarsPadding()
-            ) {
-                SearchResults(
-                    query = query,
-                    state = state,
-                    onOpenPage = viewModel::openSubPage,
-                    onOpenPageAt = viewModel::openSubPageAt,
-                    onUpdateStatusBar = viewModel::updateStatusBar,
-                    onUpdateSystem = viewModel::updateSystem
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun SubPageBody(
-    subPage: HyperGoSubPage,
-    state: HyperGoUiState,
-    innerPadding: PaddingValues,
-    contentModifier: Modifier,
-    viewModel: HyperGoViewModel,
-    requestFileImport: (String, Array<String>) -> Unit
-) {
-    when (subPage) {
-        HyperGoSubPage.STATUS_BAR,
-        HyperGoSubPage.HOME_GESTURES,
-        HyperGoSubPage.AI_DEVICES,
-        HyperGoSubPage.APPS,
-        HyperGoSubPage.PRIVACY,
-        HyperGoSubPage.SYSTEM -> CategoryPage(
-            category = HomeCategory.entries.first { it.page == subPage },
-            state = state,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onOpen = viewModel::openSubPage
-        )
-
-        HyperGoSubPage.LAYOUT -> StatusBarLayoutPage(
-            config = state.statusBar,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = viewModel::updateStatusBar
-        )
-
-        HyperGoSubPage.DUAL_ROW -> DualRowPage(
-            config = state.statusBar,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = viewModel::updateStatusBar
-        )
-
-        HyperGoSubPage.FUSED_ICON -> FusedIconPage(
-            config = state.statusBar,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = viewModel::updateStatusBar
-        )
-
-        HyperGoSubPage.ICON_VISIBILITY -> IconVisibilityPage(
-            config = state.statusBar,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = viewModel::updateStatusBar
-        )
-
-        HyperGoSubPage.ICON_ARRANGEMENT -> IconArrangementPage(
-            config = state.statusBar,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = viewModel::updateStatusBar
-        )
-
-        HyperGoSubPage.CLOCK -> ClockPage(
-            config = state.statusBar,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = viewModel::updateStatusBar
-        )
-
-        HyperGoSubPage.FONT -> StatusBarFontPage(
-            config = state.statusBar,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = viewModel::updateStatusBar,
-            onImportFile = requestFileImport
-        )
-
-        HyperGoSubPage.MOBILE -> MobileSignalPage(
-            config = state.statusBar,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = viewModel::updateStatusBar
-        )
-
-        HyperGoSubPage.STACKED_SIGNAL -> StackedSignalPage(
-            config = state.statusBar,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = viewModel::updateStatusBar,
-            onImportFile = requestFileImport
-        )
-
-        HyperGoSubPage.NETWORK_TYPE -> NetworkTypePage(
-            config = state.statusBar,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = viewModel::updateStatusBar,
-            onImportFile = requestFileImport
-        )
-
-        HyperGoSubPage.WIFI -> WifiIconPage(
-            config = state.statusBar,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = viewModel::updateStatusBar,
-            onImportFile = requestFileImport
-        )
-
-        HyperGoSubPage.BATTERY -> BatteryPage(
-            config = state.statusBar,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = viewModel::updateStatusBar
-        )
-
-        HyperGoSubPage.BATTERY_INFO -> BatteryInfoPage(
-            config = state.statusBar,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = viewModel::updateStatusBar
-        )
-
-        HyperGoSubPage.NET_SPEED -> NetworkSpeedPage(
-            config = state.statusBar,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = viewModel::updateStatusBar
-        )
-
-        HyperGoSubPage.TAP_GESTURES -> TapGesturesPage(
-            config = state.statusBar,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = viewModel::updateStatusBar
-        )
-
-        HyperGoSubPage.HYPERISLAND -> HyperIslandPage(
-            statusBar = state.statusBar,
-            system = state.system,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdateStatusBar = viewModel::updateStatusBar,
-            onUpdateSystem = viewModel::updateSystem
-        )
-
-        HyperGoSubPage.FLYME, HyperGoSubPage.FLYME_MBACK, HyperGoSubPage.FLYME_HOVER,
-        HyperGoSubPage.FLYME_INDEX, HyperGoSubPage.FLYME_CORNER, HyperGoSubPage.FLYME_LIGHT,
-        HyperGoSubPage.FLYME_WINDOWS, HyperGoSubPage.FLYME_STYLE, HyperGoSubPage.FLYME_ALIVE,
-        HyperGoSubPage.FLYME_ALIVE_ALL, HyperGoSubPage.FLYME_ICONS -> FlymePage(
-            page = subPage,
-            onOpen = viewModel::openSubPage,
-            config = state.system,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = viewModel::updateSystem
-        )
-
-        HyperGoSubPage.GESTURE_BAR -> GestureBarPage(
-            config = state.system,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = viewModel::updateSystem
-        )
-
-        HyperGoSubPage.SMALL_SCREEN -> SmallScreenPage(
-            config = state.system,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = viewModel::updateSystem
-        )
-
-        HyperGoSubPage.AI_KEY -> AiKeyPage(
-            config = state.system,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = viewModel::updateSystem
-        )
-
-        HyperGoSubPage.BACK_GESTURE -> BackGesturePage(
-            config = state.system,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = viewModel::updateSystem
-        )
-
-        HyperGoSubPage.RECENTS -> RecentsAndAppVaultPage(
-            config = state.system,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = viewModel::updateSystem
-        )
-
-        HyperGoSubPage.FLOATING_WINDOWS -> FloatingWindowsPage(
-            config = state.system,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = viewModel::updateSystem
-        )
-
-        HyperGoSubPage.NOTIF_CONTROL_CENTER -> NotificationsAndControlCenterPage(
-            config = state.system,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = viewModel::updateSystem
-        )
-
-        HyperGoSubPage.HYPER_AI -> HyperAiPage(
-            config = state.system,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = viewModel::updateSystem
-        )
-
-        HyperGoSubPage.BLUETOOTH_AUDIO -> BluetoothHeadsetsPage(
-            config = state.system,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = viewModel::updateSystem
-        )
-
-        HyperGoSubPage.HYPER_CONNECT -> HyperConnectPage(
-            config = state.system,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = viewModel::updateSystem
-        )
-
-        HyperGoSubPage.CARWITH -> CarWithPage(
-            config = state.system,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = viewModel::updateSystem
-        )
-
-        HyperGoSubPage.REAR_DISPLAY -> RearDisplayPage(
-            isSupported = HyperGoSubPage.REAR_DISPLAY !in state.unsupportedPages,
-            config = state.system,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = viewModel::updateSystem,
-            onRestartRearDisplay = { viewModel.restartScopes(listOf(RestartScope.REAR_DISPLAY)) }
-        )
-
-        HyperGoSubPage.INSTALL -> InstallRestrictionsPage(
-            config = state.system,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = viewModel::updateSystem
-        )
-
-        HyperGoSubPage.PACKAGE_INSTALLER -> PackageInstallerPage(
-            config = state.system,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = viewModel::updateSystem
-        )
-
-        HyperGoSubPage.ADS -> AdsPage(
-            config = state.system,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = viewModel::updateSystem
-        )
-
-        HyperGoSubPage.APP_STORE -> AppStorePage(
-            config = state.system,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = viewModel::updateSystem
-        )
-
-        HyperGoSubPage.UPDATER -> SystemUpdatePage(
-            config = state.system,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = viewModel::updateSystem
-        )
-
-        HyperGoSubPage.BROWSER -> BrowserAndDownloadsPage(
-            config = state.system,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = viewModel::updateSystem
-        )
-
-        HyperGoSubPage.THEMES -> ThemesPage(
-            config = state.system,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = viewModel::updateSystem
-        )
-
-        HyperGoSubPage.FONT_WORKSHOP -> FontWorkshopPage(
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUseInStatusBar = viewModel::useStatusBarFont,
-            onMessage = viewModel::showMessage
-        )
-
-        HyperGoSubPage.ANTI_FRAUD -> AntiFraudPage(
-            config = state.system,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = viewModel::updateSystem
-        )
-
-        HyperGoSubPage.PERMISSIONS -> PermissionsAndSecurityAppPage(
-            config = state.system,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = viewModel::updateSystem
-        )
-
-        HyperGoSubPage.LOCK_PRIVACY -> LockAndClipboardPage(
-            config = state.system,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = viewModel::updateSystem
-        )
-
-        HyperGoSubPage.DISPLAY_SOUND -> DisplayAndSoundPage(
-            config = state.system,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = viewModel::updateSystem
-        )
-
-        HyperGoSubPage.BACKGROUND -> BackgroundAndPerformancePage(
-            config = state.system,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = viewModel::updateSystem
-        )
-
-        HyperGoSubPage.WIRELESS_DEBUGGING -> {
-            val wifiStaticIpState by viewModel.wifiStaticIpState.collectAsStateWithLifecycle()
-            val wirelessAdbBusy by viewModel.wirelessAdbBusy.collectAsStateWithLifecycle()
-            WirelessDebuggingPage(
-                config = state.system,
-                wifiStaticIpState = wifiStaticIpState,
-                wirelessAdbBusy = wirelessAdbBusy,
-                contentPadding = innerPadding,
-                modifier = contentModifier,
-                onUpdate = viewModel::updateSystem,
-                onRefreshWirelessAdb = viewModel::refreshWirelessAdbState,
-                onToggleFixedTcpPort = viewModel::setFixedTcpPortEnabled,
-                onUpdateFixedTcpPortNumber = viewModel::updateFixedTcpPortNumber,
-                onApplyWifiStaticIp = viewModel::applyCurrentWifiStaticIp,
-                onRestoreWifiDhcp = viewModel::restoreCurrentWifiDhcp
-            )
-        }
-
-        HyperGoSubPage.CALLS_MESSAGES -> CallsAndMessagesPage(
-            config = state.system,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = viewModel::updateSystem
-        )
-
-        HyperGoSubPage.SIM_NFC -> SimAndNfcPage(
-            config = state.system,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = viewModel::updateSystem
-        )
-
-        HyperGoSubPage.KEYBOARD -> KeyboardPage(
-            config = state.system,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = viewModel::updateSystem
-        )
-
-        HyperGoSubPage.FILES_BACKUP -> FilesAndBackupPage(
-            config = state.system,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = viewModel::updateSystem
-        )
-
-        HyperGoSubPage.SHARE_SEARCH -> ShareAndSearchPage(
-            config = state.system,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = viewModel::updateSystem
-        )
-
-        HyperGoSubPage.MY_DEVICE -> MyDevicePage(
-            config = state.system,
-            lights = state.lights,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = viewModel::updateSystem,
-            onImportImage = viewModel::importMyDeviceImage
-        )
-
-        HyperGoSubPage.SYSTEM_SETTINGS -> SystemSettingsPage(
-            config = state.system,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdate = viewModel::updateSystem
-        )
-
-        HyperGoSubPage.SCOPE_HOT_RELOAD -> ScopeAndHotReloadPage(
-            state = state,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdateEngineering = { fn ->
-                viewModel.updateSystem { it.copy(engineering = fn(it.engineering)) }
-            },
-            onRefreshFramework = viewModel::refreshFramework,
-            onRequestMissingScopes = viewModel::requestMissingScopes,
-            onTriggerHotReload = viewModel::triggerHotReload,
-            onRestartSingleScope = viewModel::restartSingleScope
-        )
-
-        HyperGoSubPage.DIAGNOSTICS_LOGS -> RunRecordPage(
-            state = state,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onOpenSubPage = viewModel::openSubPage,
-            onDebugLogEnabledChange = viewModel::setDebugLogEnabled,
-            onRestartApp = viewModel::restartSingleScope,
-            onResume = viewModel::resumeTarget,
-            onExport = viewModel::exportReport
-        )
-
-        HyperGoSubPage.FULL_LOG -> FullLogPage(
-            log = state.fullLog,
-            contentPadding = innerPadding,
-            modifier = contentModifier
-        )
-
-        HyperGoSubPage.SHARE_SETTINGS -> state.shareDraft?.let { draft ->
-            val context = LocalContext.current
-            ShareSettingsPage(
-                draft = draft,
-                contentPadding = innerPadding,
-                modifier = contentModifier,
-                onChange = viewModel::updateShare,
-                onCopy = {
-                    viewModel.shareCode()?.let { code ->
-                        context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("HyperGO", code))
-                        viewModel.showMessage(HyperGoApp.str(R.string.share_code_copied))
-                    }
-                },
-                onShareFile = viewModel::shareAsFile,
-                onSharePicture = viewModel::shareAsPicture
-            )
-        } ?: Unit
-
-        HyperGoSubPage.IMPORT_SETTINGS -> state.importDraft?.let { draft ->
-            ImportSettingsPage(
-                draft = draft,
-                storedLightCount = state.lights.size,
-                contentPadding = innerPadding,
-                modifier = contentModifier,
-                onChange = viewModel::updateImport,
-                onImport = viewModel::applyImport
-            )
-        } ?: Unit
-
-        HyperGoSubPage.ADVANCED_TOOLS -> AdvancedToolsPage(
-            state = state,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onUpdateEngineering = { fn ->
-                viewModel.updateSystem { it.copy(engineering = fn(it.engineering)) }
-            },
-            onRebuildDexKitCache = viewModel::rebuildDexKitCache,
-            onClearNativeHomeFuse = viewModel::clearNativeHomeFuse,
-            onRunTerminalCommand = viewModel::runDiagnosticTerminalCommand
-        )
-
-        HyperGoSubPage.APPEARANCE -> AppearancePage(
-            state = state,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onThemeSelected = viewModel::setTheme,
-            onAppearanceChange = viewModel::setAppearance,
-            onFestiveChange = viewModel::setFestiveEnabled,
-            onBirthdayChange = viewModel::setBirthday,
-            lightActions = LightActions(
-                onEdit = viewModel::openLightWorkshop,
-                onStore = viewModel::storeLight,
-                onDelete = viewModel::deleteLight
-            )
-        )
-
-        HyperGoSubPage.LIGHT_WORKSHOP -> {
-            // Still there while the page slides out after the light was saved.
-            state.lightDraft?.let { draft ->
-                LightWorkshopPage(
-                    draft = draft,
-                    contentPadding = innerPadding,
-                    modifier = contentModifier,
-                    onChange = viewModel::changeLightDraft
-                )
-            }
-            LightWorkshopDialogs(
-                draft = state.lightDraft,
-                onSave = viewModel::saveLightDraft,
-                onDiscard = viewModel::discardLightDraft,
-                onStay = viewModel::dismissLightPrompt
-            )
-        }
-
-        HyperGoSubPage.MODIFIED -> ModifiedSettingsPage(
-            state = state,
-            contentPadding = innerPadding,
-            modifier = contentModifier,
-            onOpen = { entry -> viewModel.openSetting(entry) },
-            onRestore = viewModel::restoreSetting
-        )
-    }
-}
-
-/** Moves a screen back a little while another one covers it. */
-@Composable
-private fun Modifier.pushedBack(covered: Boolean, gestureProgress: Float, enabled: Boolean): Modifier {
-    val coveredFraction by animateFloatAsState(
-        targetValue = if (covered && enabled) 1f else 0f,
-        animationSpec = folmeSpring(damping = 0.92f, response = 0.30f),
-        label = "parallax_depth"
-    )
-    val depth = (coveredFraction * (1f - gestureProgress)).coerceIn(0f, 1f)
-    val isMiuix = LocalUiStyle.current == UiStyle.MIUIX
-    val pushDirection = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
-    return this
-        .graphicsLayer {
-            if (depth > 0.001f) {
-                if (isMiuix) {
-                    // Pure HyperOS horizontal -25% parallax without shrinking scale
-                    translationX = -pushDirection * size.width * 0.25f * depth
-                } else {
-                    val s = 1f - 0.03f * depth
-                    scaleX = s
-                    scaleY = s
-                    translationX = -pushDirection * size.width * 0.06f * depth
-                }
-            }
-        }
-        .drawWithContent {
-            drawContent()
-            if (depth > 0.005f) drawRect(Color.Black.copy(alpha = 0.12f * depth))
-        }
-}
-
-@Composable
-private fun PresetsSelectionSheet(
-    show: Boolean,
-    onDismiss: () -> Unit,
-    onSelectPreset: (HyperGoPreset) -> Unit
-) {
-    HyperGoBottomSheet(
-        show = show,
-        title = stringResource(R.string.recommended_presets),
-        onDismiss = onDismiss
-    ) {
-        HyperGoPreset.entries.forEach { preset ->
-            HyperGoCard {
-                HyperGoActionItem(
-                    title = stringResource(preset.titleRes),
-                    summary = stringResource(preset.subtitleRes),
-                    onClick = { onSelectPreset(preset) }
-                )
-            }
-        }
-    }
+private fun rememberWhileCovered(state: HyperGoUiState, isCovered: Boolean): HyperGoUiState {
+    val last = remember { arrayOf(state) }
+    val shown = last[0]
+    if (!isCovered || state.copy(statusBar = shown.statusBar, system = shown.system) != shown) last[0] = state
+    return last[0]
 }

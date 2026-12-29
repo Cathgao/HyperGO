@@ -2,6 +2,7 @@ package com.eggfine.hypergo.hook.rules.misc
 
 import com.eggfine.hypergo.data.RestartScope
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
+import com.eggfine.hypergo.ui.catalog.ConfigSnapshot
 import com.eggfine.hypergo.ui.catalog.SettingCatalog
 import com.eggfine.hypergo.ui.search.FeatureSearchIndex
 import org.junit.Assert.*
@@ -20,8 +21,9 @@ class ScreenshotTest {
     @Test fun optInIsIndependentOfOtherCaptureSettings() {
         val defaults = SystemModulesConfig()
         val row = requireNotNull(FeatureSearchIndex.byId("screenshot_hide_status_bar"))
-        val read = requireNotNull(row.getSystemBool)
-        val write = requireNotNull(row.setSystemBool)
+        val switch = requireNotNull(row.switch)
+        val read = { config: SystemModulesConfig -> switch.isOn(ConfigSnapshot(system = config)) }
+        val write = { config: SystemModulesConfig, on: Boolean -> switch.turn(ConfigSnapshot(system = config), on).system }
         assertFalse(read(defaults))
         val enabled = write(defaults, true)
         assertTrue(read(enabled))

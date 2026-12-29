@@ -39,6 +39,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
+import com.eggfine.hypergo.ui.catalog.half
+import com.eggfine.hypergo.ui.catalog.tens
 import com.eggfine.hypergo.ui.designsystem.WhileVisible
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.AppLanguage
@@ -516,10 +518,6 @@ internal fun EditorText(text: String, color: Color, modifier: Modifier = Modifie
         M3Text(text = text, style = MaterialTheme.typography.labelMedium, color = color, maxLines = 1, modifier = modifier)
     }
 }
-
-private fun half(value: Float): Float = (value * 2f).roundToInt() / 2f
-
-private fun tens(value: Float): Int = (value / 10f).roundToInt() * 10
 
 private fun colorCode(color: Int): String =
     if (color ushr 24 == 0xFF) "#%06X".format(Locale.ROOT, color and 0xFFFFFF) else "#%08X".format(Locale.ROOT, color)

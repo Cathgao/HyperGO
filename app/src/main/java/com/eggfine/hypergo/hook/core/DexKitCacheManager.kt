@@ -1,7 +1,6 @@
 package com.eggfine.hypergo.hook.core
 
 import android.annotation.SuppressLint
-import android.content.Context
 import android.os.Build
 import android.os.Process
 import com.eggfine.hypergo.BuildConfig
@@ -200,28 +199,6 @@ object DexKitCacheManager {
     @Volatile
     private var nativeLoadFailed: Boolean = false
 
-    @Volatile
-    private var nativeLoadSource: String = "unloaded"
-
-    private val totalCacheHits = AtomicLong(0L)
-    private val totalNegativeHits = AtomicLong(0L)
-    private val totalCacheMisses = AtomicLong(0L)
-    private val totalLiveScans = AtomicLong(0L)
-    private val totalBridgeOpens = AtomicLong(0L)
-    private val totalDiskWrites = AtomicLong(0L)
-    private val totalDiskInvalidations = AtomicLong(0L)
-    private val totalScanNanos = AtomicLong(0L)
-    private val lastDiskLoadMicros = AtomicLong(0L)
-
-    @Volatile
-    private var lastSessionPackage: String = "none"
-
-    @Volatile
-    private var lastSessionEpoch: Int = 0
-
-    @Volatile
-    private var lastSessionApkSize: Long = -1L
-
     fun beginPackage(
         module: XposedModule,
         packageName: String,
@@ -277,7 +254,6 @@ object DexKitCacheManager {
 
         val elapsedNanos = (System.nanoTime() - session.startNanos).coerceAtLeast(0L)
         if (openedBridge) {
-            totalScanNanos.addAndGet(elapsedNanos)
         }
 
         if (openedBridge || flushedToDisk) {
@@ -305,15 +281,12 @@ object DexKitCacheManager {
         state.entries[storageKey]?.let { cached ->
             session.sessionHits++
             if (cached == MISS_SENTINEL) {
-                totalNegativeHits.incrementAndGet()
                 return null
             }
-            totalCacheHits.incrementAndGet()
             return cached
         }
 
         session.sessionMisses++
-        totalCacheMisses.incrementAndGet()
         val bridge = getOrOpenBridge(session) ?: return null
 
         val found = try {
@@ -331,7 +304,6 @@ object DexKitCacheManager {
         }
 
         session.sessionScans++
-        totalLiveScans.incrementAndGet()
         state.entries[storageKey] = found ?: MISS_SENTINEL
         session.dirty = true
         return found
@@ -350,13 +322,11 @@ object DexKitCacheManager {
         state.entries[storageKey]?.let { cached ->
             if (cached == MISS_SENTINEL) {
                 session.sessionHits++
-                totalNegativeHits.incrementAndGet()
                 return null
             }
             val parsed = decodeMethodDescriptor(cached)
             if (parsed != null) {
                 session.sessionHits++
-                totalCacheHits.incrementAndGet()
                 return parsed
             }
             // Corrupted entry: drop it and fall through to live scan
@@ -364,7 +334,6 @@ object DexKitCacheManager {
         }
 
         session.sessionMisses++
-        totalCacheMisses.incrementAndGet()
         val bridge = getOrOpenBridge(session) ?: return null
 
         val found = try {
@@ -382,7 +351,6 @@ object DexKitCacheManager {
         }
 
         session.sessionScans++
-        totalLiveScans.incrementAndGet()
         state.entries[storageKey] = if (found != null) encodeMethodDescriptor(found) else MISS_SENTINEL
         session.dirty = true
         return found
@@ -401,20 +369,17 @@ object DexKitCacheManager {
         state.entries[storageKey]?.let { cached ->
             if (cached == MISS_SENTINEL || cached == EMPTY_LIST_SENTINEL) {
                 session.sessionHits++
-                totalNegativeHits.incrementAndGet()
                 return emptyList()
             }
             val parsed = decodeStringList(cached)
             if (parsed != null) {
                 session.sessionHits++
-                totalCacheHits.incrementAndGet()
                 return parsed
             }
             state.entries.remove(storageKey)
         }
 
         session.sessionMisses++
-        totalCacheMisses.incrementAndGet()
         val bridge = getOrOpenBridge(session) ?: return emptyList()
 
         val found = try {
@@ -432,7 +397,6 @@ object DexKitCacheManager {
         }
 
         session.sessionScans++
-        totalLiveScans.incrementAndGet()
         state.entries[storageKey] = if (found.isEmpty()) EMPTY_LIST_SENTINEL else encodeStringList(found)
         session.dirty = true
         return found
@@ -443,31 +407,8 @@ object DexKitCacheManager {
         synchronized(nativeLoadLock) {
             if (!nativeLoaded) {
                 nativeLoadFailed = false
-                nativeLoadSource = "unloaded"
             }
         }
-        totalCacheHits.set(0L)
-        totalNegativeHits.set(0L)
-        totalCacheMisses.set(0L)
-        totalLiveScans.set(0L)
-        totalBridgeOpens.set(0L)
-        totalDiskWrites.set(0L)
-        totalDiskInvalidations.set(0L)
-        totalScanNanos.set(0L)
-        lastDiskLoadMicros.set(0L)
-        lastSessionPackage = "none"
-        lastSessionEpoch = 0
-        lastSessionApkSize = -1L
-    }
-
-    fun getRuntimeStats(): String {
-        return "schema=v$SCHEMA_VERSION, nativeLoaded=$nativeLoaded($nativeLoadSource), " +
-            "packages=${packageCaches.size}, hits=${totalCacheHits.get()}, " +
-            "negHits=${totalNegativeHits.get()}, misses=${totalCacheMisses.get()}, " +
-            "scans=${totalLiveScans.get()}, bridgeOpens=${totalBridgeOpens.get()}, " +
-            "scanMs=${totalScanNanos.get() / 1_000_000L}, diskLoadUs=${lastDiskLoadMicros.get()}, " +
-            "diskWrites=${totalDiskWrites.get()}, invalidations=${totalDiskInvalidations.get()}, " +
-            "lastPkg=$lastSessionPackage(epoch=$lastSessionEpoch, apkBytes=$lastSessionApkSize)"
     }
 
     private fun currentSession(): PackageSession? {
@@ -482,9 +423,6 @@ object DexKitCacheManager {
         session.cacheInitialized = true
 
         val fingerprint = buildFingerprint(session.module, session.packageName, session.apkPath, session.cacheEpoch)
-        lastSessionPackage = fingerprint.packageName
-        lastSessionEpoch = fingerprint.cacheEpoch
-        lastSessionApkSize = fingerprint.apkSize
         if (!session.cacheEnabled) {
             val ephemeral = PackageCacheState(fingerprint = fingerprint)
             session.cacheState = ephemeral
@@ -546,7 +484,6 @@ object DexKitCacheManager {
             runCatching {
                 val fileSize = cacheFile.length()
                 if (fileSize <= 0L || fileSize > MAX_CACHE_FILE_BYTES) {
-                    totalDiskInvalidations.incrementAndGet()
                     runCatching { cacheFile.delete() }
                     return
                 }
@@ -559,7 +496,6 @@ object DexKitCacheManager {
                 }
 
                 if (!matchesFingerprint(props, state.fingerprint)) {
-                    totalDiskInvalidations.incrementAndGet()
                     runCatching { cacheFile.delete() }
                     return
                 }
@@ -571,7 +507,6 @@ object DexKitCacheManager {
                         }
                     }
                 }
-                lastDiskLoadMicros.set(((System.nanoTime() - startNanos) / 1_000L).coerceAtLeast(0L))
             }.onFailure { t ->
                 HookLogger.codedWarn(
                     module = module,
@@ -653,7 +588,6 @@ object DexKitCacheManager {
                     renamed = tmpFile.renameTo(cacheFile)
                 }
                 if (renamed) {
-                    totalDiskWrites.incrementAndGet()
                     true
                 } else {
                     HookLogger.codedWarn(
@@ -702,7 +636,7 @@ object DexKitCacheManager {
         candidates.add(File("/data/user/$userId/$packageName/cache"))
 
         // 2. Host Application.cacheDir / codeCacheDir when ActivityThread is already bound
-        currentApplicationOrNull()?.let { app ->
+        ReflectHelper.currentApplication()?.let { app ->
             if (app.packageName == packageName) {
                 runCatching { app.cacheDir }.getOrNull()?.let { candidates.add(it) }
                 runCatching { app.codeCacheDir }.getOrNull()?.let { candidates.add(it) }
@@ -726,14 +660,6 @@ object DexKitCacheManager {
         }
         return null
     }
-
-    @SuppressLint("PrivateApi")
-    private fun currentApplicationOrNull(): Context? = runCatching {
-        val activityThreadClass = Class.forName("android.app.ActivityThread")
-        val method = activityThreadClass.getDeclaredMethod("currentApplication")
-        method.isAccessible = true
-        method.invoke(null) as? Context
-    }.getOrNull()
 
     private fun getOrOpenBridge(session: PackageSession): DexKitBridge? {
         session.bridge?.let { return it }
@@ -773,7 +699,6 @@ object DexKitCacheManager {
             bridge.setThreadNum(threads)
         }
         session.bridge = bridge
-        totalBridgeOpens.incrementAndGet()
         return bridge
     }
 
@@ -835,12 +760,10 @@ object DexKitCacheManager {
             }.getOrDefault(false)
             if (loadedByName) {
                 nativeLoaded = true
-                nativeLoadSource = "System.loadLibrary"
                 return true
             }
 
             nativeLoadFailed = true
-            nativeLoadSource = "failed"
             HookLogger.codedWarn(
                 module = module,
                 code = "LSM-DEXKIT-001",
@@ -858,7 +781,6 @@ object DexKitCacheManager {
         return runCatching {
             System.load(path)
             nativeLoaded = true
-            nativeLoadSource = sourceLabel
             true
         }.onFailure { t ->
             errors.add("$sourceLabel:${t.javaClass.simpleName}:${t.message}")

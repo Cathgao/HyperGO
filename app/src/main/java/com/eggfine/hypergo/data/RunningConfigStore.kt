@@ -74,7 +74,7 @@ class RunningConfigStore(private val context: Context) {
         Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, 0)
 
     companion object {
-        private const val FILE_NAME = "hypergo_running_state"
+        internal const val FILE_NAME = "hypergo_running_state"
         private const val KEY_BOOT_COUNT = "running_boot_count"
         private const val KEY_SYSTEM_UI_HOOKED = "running_system_ui_hooked"
         private const val KEY_UNCONFIRMED = "running_unconfirmed"

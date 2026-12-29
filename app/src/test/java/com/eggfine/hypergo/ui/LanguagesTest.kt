@@ -1,0 +1,51 @@
+package com.eggfine.hypergo.ui
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.w3c.dom.Element
+import java.io.File
+import javax.xml.parsers.DocumentBuilderFactory
+
+/** A text that is missing in a language appears in English, and one with another placeholder ends in a crash. */
+class LanguagesTest {
+    private val english = texts(File("src/main/res/values"))
+    private val others = File("src/main/res").listFiles { file -> File(file, "strings.xml").exists() && file.name != "values" }!!
+        .associate { it.name to texts(it) }
+
+    private fun texts(folder: File): Map<String, String> {
+        val nodes = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(File(folder, "strings.xml")).documentElement.childNodes
+        return (0 until nodes.length).mapNotNull { nodes.item(it) as? Element }.filter { it.getAttribute("translatable") != "false" }
+            .associate { it.getAttribute("name") to it.textContent }
+    }
+
+    /** Which value goes where: %1$s counts by its number, a plain %s by its position. */
+    private fun placeholders(text: String): List<String> {
+        var next = 0
+        return PLACEHOLDER.findAll(text).map { found ->
+            val (number, type) = found.destructured
+            number.ifEmpty { "${++next}" } + type
+        }.distinct().sorted().toList()
+    }
+
+    @Test
+    fun `every language has every text`() {
+        assertEquals(6, others.size)
+        for ((language, texts) in others) {
+            assertEquals("missing in $language", emptySet<String>(), english.keys - texts.keys)
+            assertEquals("only in $language", emptySet<String>(), texts.keys - english.keys)
+        }
+    }
+
+    @Test
+    fun `every text takes the same values`() {
+        assertTrue(english.values.any { placeholders(it).isNotEmpty() })
+        for ((language, texts) in others) for ((name, text) in texts) {
+            assertEquals("$name in $language", placeholders(english.getValue(name)), placeholders(text))
+        }
+    }
+
+    private companion object {
+        val PLACEHOLDER = Regex("""(?<!%)%(?:(\d+)\$)?\d*(?:\.\d+)?([sdf])""")
+    }
+}

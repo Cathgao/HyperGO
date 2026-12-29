@@ -38,7 +38,6 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
@@ -65,14 +64,15 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.eggfine.hypergo.HyperGoApp
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.CustomLight
 import com.eggfine.hypergo.data.LightEffect
+import com.eggfine.hypergo.data.RemoteFiles
 import com.eggfine.hypergo.hook.core.DeviceScene
 import com.eggfine.hypergo.hook.core.MyDeviceConfig
 import com.eggfine.hypergo.hook.core.MyDeviceRow
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
+import com.eggfine.hypergo.ui.catalog.tens
 import com.eggfine.hypergo.ui.designsystem.HyperGoActionItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoCard
 import com.eggfine.hypergo.ui.designsystem.HyperGoColorItem
@@ -90,10 +90,10 @@ import com.eggfine.hypergo.ui.designsystem.LocalIsDarkTheme
 import com.eggfine.hypergo.ui.designsystem.formatColorCode
 import com.eggfine.hypergo.ui.designsystem.parseColorCode
 import com.eggfine.hypergo.ui.light.canMove
+import com.eggfine.hypergo.ui.light.everyFrame
 import com.eggfine.hypergo.ui.screens.LightPalettes
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 private const val SETTINGS = "com.android.settings"
@@ -458,8 +458,6 @@ fun MyDevicePage(
     )
 }
 
-private fun tens(value: Float): Int = (value / 10f).roundToInt() * 10
-
 /** A text of the page; empty for what the system shows. */
 @Composable
 private fun TextRow(title: Int, value: String, placeholder: String = "", onChange: (String) -> Unit) = HyperGoTextInputItem(
@@ -552,7 +550,7 @@ private fun MyDevicePreview(style: MyDeviceConfig) {
     val context = LocalContext.current
     val shape = RoundedCornerShape(18.dp)
     val ink = if (isDark) Color.White else Color.Black
-    val files by HyperGoApp.remoteFileVersion.collectAsState()
+    val files by RemoteFiles.version.collectAsState()
     val background by rememberImage(MyDeviceConfig.REMOTE_FILE_BACKGROUND, files, style.imageRevision)
     val title by rememberImage(MyDeviceConfig.REMOTE_FILE_TITLE, files, style.imageRevision)
     val logo = remember(context, isDark) { systemDrawable(context, "xiaomi_os_logo_new_lite") }
@@ -725,7 +723,7 @@ private fun SystemLogo(logo: Drawable?, ink: Color) {
 @Composable
 private fun rememberImage(file: String, files: Int, revision: Int) = produceState<ImageBitmap?>(null, file, files, revision) {
     value = withContext(Dispatchers.IO) {
-        HyperGoApp.getMirroredRemoteFile(file)?.let { android.graphics.BitmapFactory.decodeFile(it.path) }?.asImageBitmap()
+        RemoteFiles.file(file)?.let { android.graphics.BitmapFactory.decodeFile(it.path) }?.asImageBitmap()
     }
 }
 
@@ -762,14 +760,7 @@ private fun MovingLights(style: MyDeviceConfig?, isDark: Boolean, modifier: Modi
     var time by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(speed) {
         if (speed == 0f || !canMove(context)) return@LaunchedEffect
-        var last = withFrameNanos { it }
-        while (true) {
-            delay(24)
-            withFrameNanos { now ->
-                time += (now - last) / 1e9f * speed
-                last = now
-            }
-        }
+        everyFrame(24) { time += it * speed }
     }
     val brush = remember(shader) { ShaderBrush(shader) }
     Canvas(modifier.graphicsLayer()) {

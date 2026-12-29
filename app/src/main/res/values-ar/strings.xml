@@ -1992,7 +1992,6 @@
     <string name="fly_coin_tails">الظهر</string>
     <string name="fly_coin_tap">انقر على العملة لرميها</string>
     <string name="fly_coin_tossing">تدور…</string>
-    <string name="fly_all_hint">تبديل mBack والزوايا والنوافذ والوصول والفهرس مع الاحتفاظ بتخصيصاتك</string>
     <string name="fly_corner">اختصارات الزوايا</string>
     <string name="fly_corner_hint">اسحب قطريًا من زاوية سفلية وأفلت فوق تطبيق. اضغط على النقاط لعرض كل التطبيقات</string>
     <string name="fly_index">فهرس الشاشة الرئيسية</string>
@@ -2001,7 +2000,6 @@
     <string name="fly_light_hint">افتح الروابط بين التطبيقات في نوافذ مع قواعد مخصصة. أعد التشغيل بعد التثبيت</string>
     <string name="fly_hover">الوصول بيد واحدة</string>
     <string name="fly_hover_hint">اسحب الشريط للأسفل لإنزال الشاشة دون تصغيرها. يتوقف وضع التصغير مؤقتًا</string>
-    <string name="fly_details">تخصيص</string>
     <string name="fly_side">جهة التفعيل</string>
     <string name="fly_both">الجانبان</string>
     <string name="fly_left">اليسار</string>
@@ -2045,7 +2043,6 @@
     <string name="fly_icon">حجم الأيقونات</string>
     <string name="fly_dim">تعتيم الخلفية</string>
     <string name="fly_accent">لون زر المزيد</string>
-    <string name="fly_duration">مدة حركة القائمة والوصول</string>
     <string name="fly_preview">اسحب للتجربة وأفلت لعرض اسم التطبيق فقط</string>
     <string name="fly_mute">كتم</string>
     <string name="fly_unmute">صوت</string>
@@ -2055,7 +2052,6 @@
     <string name="fly_full">كامل</string>
     <string name="fly_close">إغلاق</string>
     <string name="fly_audio_error">التحكم المنفصل بالصوت غير متاح</string>
-    <string name="fly_preview_side">جانب المعاينة</string>
     <string name="fly_rule_limit">الحد الأقصى 64 قاعدة</string>
     <string name="mback_time">مدة الضغط</string>
     <string name="mback_width">عرض الشريط</string>

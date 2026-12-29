@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.alive.AliveCatalog
+import com.eggfine.hypergo.data.FlymePack
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
 import com.eggfine.hypergo.ui.HyperGoSubPage
 import com.eggfine.hypergo.ui.designsystem.*
@@ -114,7 +115,8 @@ private fun AliveEntry(open: (HyperGoSubPage) -> Unit) = Entry(HyperGoSubPage.FL
 /** The same app, three times. */
 @Composable
 private fun IconsEntry(open: (HyperGoSubPage) -> Unit) = Entry(HyperGoSubPage.FLYME_ICONS, R.string.fly_icons_summary, open) {
-    for (age in listOf(IconAge.TWO, IconAge.FIVE, IconAge.TWELVE)) DeskIcon(age, SystemApp.SETTINGS, 42.dp)
+    val originals = missingPacks(FlymePack.ICONS).isEmpty()
+    for (age in listOf(IconAge.TWO, IconAge.FIVE, IconAge.TWELVE)) DeskIcon(age, SystemApp.SETTINGS, 42.dp, originals)
 }
 
 @Composable

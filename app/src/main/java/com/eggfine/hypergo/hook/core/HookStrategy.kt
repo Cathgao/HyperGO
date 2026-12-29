@@ -11,7 +11,6 @@ import io.github.libxposed.api.XposedModule
 interface HookStrategy {
     val id: String
     val targetPackage: String
-    val targetProcess: String get() = targetPackage
 
     /**
      * Set true for multi-process apps (e.g. securitycenter / guardprovider / trustservice)
@@ -32,7 +31,7 @@ interface HookStrategy {
         if (matchAllSubProcesses) {
             return processName == targetPackage || processName.startsWith("$targetPackage:")
         }
-        return targetProcess == processName
+        return targetPackage == processName
     }
 
     fun isEnabled(config: HookConfigStore): Boolean = config.moduleEnabled
@@ -42,4 +41,16 @@ interface HookStrategy {
         classLoader: ClassLoader,
         config: HookConfigStore
     ): List<XposedInterface.HookHandle>
+}
+
+/** Runs [action] in place of the method [name] of [owner]; the log says so when the system has no such method. */
+internal fun HookStrategy.replaceMethod(
+    module: XposedModule, owner: Class<*>, name: String, count: Int, action: (XposedInterface.Chain) -> Any?
+): XposedInterface.HookHandle? {
+    val method = ReflectHelper.findMethodByNameOrR8(owner, name, count)
+    if (method == null) {
+        HookLogger.warn(module, "method_missing", "id=$id method=$name")
+        return null
+    }
+    return ReflectHelper.hookSafe(module, "${id}_$name", method, onIntercept = action)
 }

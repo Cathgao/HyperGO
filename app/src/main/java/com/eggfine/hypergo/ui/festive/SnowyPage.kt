@@ -335,5 +335,3 @@ private suspend fun androidx.compose.ui.input.pointer.AwaitPointerEventScope.nex
     down: PointerInputChange,
     pass: PointerEventPass
 ): PointerInputChange? = awaitPointerEvent(pass).changes.firstOrNull { it.id == down.id }
-
-private operator fun Offset.div(density: Float) = Offset(x / density, y / density)

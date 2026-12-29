@@ -310,7 +310,7 @@ object RootRestartHelper {
         label: String,
         timeoutSec: Long = 12
     ): RestartResult {
-        val res = DiagnosticTools.executeShell(cmd, useRoot = true, timeoutSec = timeoutSec)
+        val res = DiagnosticTools.executeShell(cmd, timeoutSec = timeoutSec)
         val mgrText = detectInstalledRootManager(HyperGoApp.instance)?.displayName
             ?: "SukiSU Ultra / KernelSU / Magisk / APatch"
         return when (res.exitCode) {

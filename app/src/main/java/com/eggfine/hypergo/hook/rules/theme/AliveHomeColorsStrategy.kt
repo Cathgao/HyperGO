@@ -66,7 +66,7 @@ class AliveHomeColorsStrategy : HookStrategy {
             }
         }?.let(handles::add)
         ReflectHelper.hookSafe(module, "${id}_send", send) { chain ->
-            val context = if (config.moduleEnabled && chain.getArg(2) == WallpaperManager.FLAG_SYSTEM) application() else null
+            val context = if (config.moduleEnabled && chain.getArg(2) == WallpaperManager.FLAG_SYSTEM) ReflectHelper.currentApplication() else null
             val depths = chain.getArg(1) as? Map<*, *>
             if (context == null || depths == null || !isAliveAtHome(context)) return@hookSafe chain.proceed()
             val palettes = chain.getArg(0) as? Map<*, *> ?: emptyMap<String, Any>()
@@ -83,7 +83,7 @@ class AliveHomeColorsStrategy : HookStrategy {
     private fun homeAsksForAlive(chain: XposedInterface.Chain, config: HookConfigStore): Context? {
         if (!config.moduleEnabled || chain.getArg(0) != WallpaperManager.FLAG_SYSTEM) return null
         val uid = Binder.getCallingUid()
-        val context = application() ?: return null
+        val context = ReflectHelper.currentApplication() ?: return null
         val identity = Binder.clearCallingIdentity()
         try {
             return context.takeIf { HOME in it.packageManager.getPackagesForUid(uid).orEmpty() && isAliveAtHome(it) }
@@ -100,7 +100,7 @@ class AliveHomeColorsStrategy : HookStrategy {
     @SuppressLint("MissingPermission")
     private fun follow(config: HookConfigStore) {
         if (following) return
-        val context = application() ?: return
+        val context = ReflectHelper.currentApplication() ?: return
         following = true
         WallpaperManager.getInstance(context).addOnColorsChangedListener({ _, which ->
             if (which and WallpaperManager.FLAG_SYSTEM != 0) refresh(config)
@@ -117,7 +117,7 @@ class AliveHomeColorsStrategy : HookStrategy {
     }
 
     private fun sendAll(config: HookConfigStore) {
-        val context = application() ?: return
+        val context = ReflectHelper.currentApplication() ?: return
         if (!config.moduleEnabled || !isAliveAtHome(context)) return
         homes.removeAll { (ReflectHelper.invokeMethod(it, "asBinder") as? android.os.IBinder)?.isBinderAlive == false }
         // The hook above fits the values to the wallpaper.
@@ -131,10 +131,6 @@ class AliveHomeColorsStrategy : HookStrategy {
         val hints = WallpaperManager.getInstance(context).getWallpaperColors(WallpaperManager.FLAG_SYSTEM)?.colorHints ?: 0
         return hints and WallpaperColors.HINT_SUPPORTS_DARK_TEXT != 0
     }
-
-    private fun application(): Context? = runCatching {
-        Class.forName("android.app.ActivityThread").getMethod("currentApplication").invoke(null) as? Context
-    }.getOrNull()
 
     internal companion object {
         private const val HOME = "com.miui.home"

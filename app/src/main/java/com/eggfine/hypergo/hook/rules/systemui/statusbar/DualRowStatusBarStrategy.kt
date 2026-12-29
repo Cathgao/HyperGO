@@ -36,6 +36,7 @@ import com.eggfine.hypergo.hook.core.SegmentText
 import com.eggfine.hypergo.hook.core.SegmentTokens
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.clockText
+import com.eggfine.hypergo.hook.rules.systemui.HostIds
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
 import java.util.Collections
@@ -140,7 +141,10 @@ class DualRowStatusBarStrategy : HookStrategy {
                     if (v.display?.displayId == Display.DEFAULT_DISPLAY) attachedRoot = root
                 }
 
-                override fun onViewDetachedFromWindow(v: View) = Unit
+                /** The system may have made a new one. Attached again, it is set up anew. */
+                override fun onViewDetachedFromWindow(v: View) {
+                    bars[root]?.rest()
+                }
             })
         }
     }
@@ -161,7 +165,7 @@ class DualRowStatusBarStrategy : HookStrategy {
         val controllerOf = callbackCls.declaredFields.firstOrNull { it.type == controllerCls }
             ?.apply { isAccessible = true } ?: return null
         return ReflectHelper.hookAfter(module, "${id}_$callbackField", method) { chain, _ ->
-            val bar = bars.values.firstOrNull { it.isActive } ?: return@hookAfter
+            val bar = bars.values.firstOrNull { it.isActive && it.isAttached } ?: return@hookAfter
             val controller = controllerOf.get(chain.thisObject) ?: return@hookAfter
             val expansion = chain.getArg(0) as? Float ?: return@hookAfter
             // Both SystemUI controllers ignore spring overshoot. Do not end the snapshot early.
@@ -190,6 +194,7 @@ private class DualRowBar(
 
     var isActive = false
         private set
+    val isAttached: Boolean get() = root.isAttachedToWindow
 
     // Views of the system, looked up again whenever the layout is applied.
     private lateinit var frame: ViewGroup
@@ -215,7 +220,7 @@ private class DualRowBar(
     private var notificationParams: ViewGroup.LayoutParams? = null
 
     private fun <T : View> find(name: String): T? {
-        val id = context.resources.getIdentifier(name, "id", "com.android.systemui")
+        val id = HostIds.id(context.resources, "com.android.systemui", name)
         @Suppress("UNCHECKED_CAST")
         return if (id != 0) root.findViewById<View>(id) as? T else null
     }
@@ -269,11 +274,16 @@ private class DualRowBar(
         schedule()
     }
 
+    /** Nobody sees it any more, so it need not follow the time and the system. */
+    fun rest() {
+        watch(false)
+        handler.removeCallbacks(tick)
+    }
+
     private fun restore() {
         if (!isActive) return
         isActive = false
-        watch(false)
-        handler.removeCallbacks(tick)
+        rest()
         handler.removeCallbacks(hideSecondRow)
         dropSnapshot()
         DualRowHosts.setIconHosts(emptyMap())
@@ -486,11 +496,12 @@ private class DualRowBar(
         row.alpha = contents.alpha
         row.visibility = if (contents.visibility == View.VISIBLE) View.VISIBLE else View.INVISIBLE
 
-        row.bounds = measureBounds()
         val island = islandRect()
+        val batteryColor = BatteryHookStrategy.tintOf(battery)
+        row.bounds = measureBounds(island)
         for ((item, view) in textViews) {
             val content = contentOf[item] ?: continue
-            val color = if (content.onStartSide) clock.currentTextColor else BatteryHookStrategy.tintOf(battery)
+            val color = if (content.onStartSide) clock.currentTextColor else batteryColor
             if (view.currentTextColor != color) view.setTextColor(color)
             if (content.inFirstRow) {
                 val visible = island == null || !overlaps(view, island)
@@ -529,7 +540,7 @@ private class DualRowBar(
         return rect
     }
 
-    private fun measureBounds(): SecondRowView.Bounds {
+    private fun measureBounds(island: Rect?): SecondRowView.Bounds {
         val rtl = root.layoutDirection == View.LAYOUT_DIRECTION_RTL
         val start = positionInFrame(startBlock)
         val icons = positionInFrame(systemIcons)
@@ -547,7 +558,7 @@ private class DualRowBar(
         val camera = cameraSpace?.takeIf { it.visibility == View.VISIBLE && it.width > 0 }?.let(::positionInFrame)
         var innerLeft = camera?.left ?: (frame.width / 2)
         var innerRight = camera?.right ?: (frame.width / 2)
-        islandRect()?.let { island ->
+        if (island != null) {
             innerLeft = minOf(innerLeft, island.left)
             innerRight = maxOf(innerRight, island.right)
         }

@@ -22,7 +22,7 @@ fun clockText(sb: StatusBarConfig, is24Hour: Boolean): SegmentText {
     )
 }
 
-private fun quickClockPattern(sb: StatusBarConfig, is24Hour: Boolean): String {
+internal fun quickClockPattern(sb: StatusBarConfig, is24Hour: Boolean): String {
     val hour = when {
         is24Hour && sb.clockLeadingZero -> "HH"
         is24Hour -> "H"

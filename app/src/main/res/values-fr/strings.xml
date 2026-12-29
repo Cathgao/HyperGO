@@ -1992,7 +1992,6 @@
     <string name="fly_coin_tails">Face</string>
     <string name="fly_coin_tap">Touchez la pièce pour la lancer</string>
     <string name="fly_coin_tossing">En vol…</string>
-    <string name="fly_all_hint">Active mBack, les coins, les fenêtres, le mode à une main et l’index sans effacer vos réglages.</string>
     <string name="fly_corner">Raccourcis des coins</string>
     <string name="fly_corner_hint">Glissez en diagonale depuis un coin inférieur et relâchez sur l’appli. Les points affichent toutes les applis.</string>
     <string name="fly_index">Index de l’accueil</string>
@@ -2001,7 +2000,6 @@
     <string name="fly_light_hint">Ouvrez les liens entre applis en fenêtre. Ajoutez des exceptions. Redémarrez après installation.</string>
     <string name="fly_hover">Accès à une main</string>
     <string name="fly_hover_hint">Glissez vers le bas sur la barre pour abaisser l’écran sans réduire sa taille.</string>
-    <string name="fly_details">Personnaliser</string>
     <string name="fly_side">Bord actif</string>
     <string name="fly_both">Les deux côtés</string>
     <string name="fly_left">Gauche</string>
@@ -2045,7 +2043,6 @@
     <string name="fly_icon">Taille des icônes</string>
     <string name="fly_dim">Assombrissement du fond</string>
     <string name="fly_accent">Couleur du bouton Plus</string>
-    <string name="fly_duration">Durée du menu et du mode à une main</string>
     <string name="fly_preview">Glissez pour essayer. Relâchez pour afficher le nom.</string>
     <string name="fly_mute">Muet</string>
     <string name="fly_unmute">Son</string>
@@ -2055,7 +2052,6 @@
     <string name="fly_full">Plein</string>
     <string name="fly_close">Fermer</string>
     <string name="fly_audio_error">Volume individuel indisponible</string>
-    <string name="fly_preview_side">Côté de l’aperçu</string>
     <string name="fly_rule_limit">Limite de 64 règles atteinte</string>
     <string name="mback_time">Durée de l’appui</string>
     <string name="mback_width">Largeur de la barre</string>

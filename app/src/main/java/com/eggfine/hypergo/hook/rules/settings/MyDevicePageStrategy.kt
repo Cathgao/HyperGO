@@ -128,6 +128,18 @@ class MyDevicePageStrategy : HookStrategy {
         return cls.declaredMethods.firstOrNull { it.name == name && !it.isBridge && !it.isSynthetic }?.apply { isAccessible = true }
     }
 
+    private val whileAttached = object : View.OnAttachStateChangeListener {
+        override fun onViewAttachedToWindow(v: View) {
+            val refresh = v.getTag(TAG_LIVE) as? Runnable ?: return
+            v.removeCallbacks(refresh)
+            v.postDelayed(refresh, LIVE_INTERVAL_MS)
+        }
+
+        override fun onViewDetachedFromWindow(v: View) {
+            (v.getTag(TAG_LIVE) as? Runnable)?.let(v::removeCallbacks)
+        }
+    }
+
     /** Texts with live values are kept up to date while they can be seen. */
     private fun setText(view: TextView?, text: String) {
         if (view == null || text.isEmpty()) return
@@ -143,16 +155,10 @@ class MyDevicePageStrategy : HookStrategy {
             }
         }
         view.setTag(TAG_LIVE, refresh)
-        view.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
-            override fun onViewAttachedToWindow(v: View) {
-                view.removeCallbacks(refresh)
-                view.postDelayed(refresh, LIVE_INTERVAL_MS)
-            }
-
-            override fun onViewDetachedFromWindow(v: View) {
-                view.removeCallbacks(refresh)
-            }
-        })
+        if (view.getTag(TAG_WATCHED) != true) {
+            view.setTag(TAG_WATCHED, true)
+            view.addOnAttachStateChangeListener(whileAttached)
+        }
         if (view.isAttachedToWindow) view.postDelayed(refresh, LIVE_INTERVAL_MS)
     }
 
@@ -506,6 +512,7 @@ class MyDevicePageStrategy : HookStrategy {
         const val TAG_ROW = "hypergo_my_device_row"
         const val TAG_BLENDED = 0x7A060011
         const val TAG_LIVE = 0x7A060012
+        const val TAG_WATCHED = 0x7A060013
         const val LIVE_INTERVAL_MS = 3000L
         const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
         const val START_MARGIN_DP = 26f

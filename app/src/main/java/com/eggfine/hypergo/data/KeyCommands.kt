@@ -39,7 +39,7 @@ class CommandReceiver : BroadcastReceiver() {
         val pending = goAsync()
         thread(name = "HyperGO-Command") {
             try {
-                val result = DiagnosticTools.executeShell(command, useRoot = true, timeoutSec = TIMEOUT_SEC)
+                val result = DiagnosticTools.executeShell(command, timeoutSec = TIMEOUT_SEC)
                 Log.i("HyperGO-Command", "$trigger exit=${result.exitCode}")
                 if (result.exitCode == DiagnosticTools.EXIT_SU_UNAVAILABLE) context.mainExecutor.execute {
                     Toast.makeText(context, R.string.key_command_no_root, Toast.LENGTH_LONG).show()

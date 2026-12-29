@@ -268,7 +268,14 @@ internal object Heads {
 internal object Faces {
     private val TIME = DateTimeFormatter.ofPattern("HH:mm")
     fun time(): String = LocalDateTime.now().format(TIME)
-    fun date(): String = LocalDateTime.now().format(DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(Locale.getDefault(), "MMMdEEE"), Locale.getDefault()))
+    /** Some lock screens are drawn anew with every frame. */
+    private var dates: Pair<Locale, DateTimeFormatter>? = null
+    fun date(): String {
+        val locale = Locale.getDefault()
+        val format = dates?.takeIf { it.first == locale }?.second
+            ?: DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(locale, "MMMdEEE"), locale).also { dates = locale to it }
+        return LocalDateTime.now().format(format)
+    }
 
     private fun DrawScope.foot(w: Float, y: Float, middle: DrawScope.(Offset) -> Unit) {
         drawGlyph(Glyph.PHONE, Offset(w * .21f, y), Color.White, 27f); middle(Offset(w * .5f, y)); drawGlyph(Glyph.MESSAGE, Offset(w * .78f, y), Color.White, 27f)

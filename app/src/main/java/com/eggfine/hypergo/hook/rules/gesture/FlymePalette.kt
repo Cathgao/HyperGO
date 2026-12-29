@@ -108,7 +108,7 @@ internal class FlymePalette(context: Context) : View(context) {
         lastX = -1f
         lastY = -1f
         select(-1)
-        updateLayout(true)
+        updateLayout()
         animatePanel(false)
     }
 
@@ -161,9 +161,9 @@ internal class FlymePalette(context: Context) : View(context) {
         }
     }
 
-    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) = updateLayout(true)
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) = updateLayout()
 
-    private fun updateLayout(initial: Boolean) {
+    private fun updateLayout() {
         if (width <= 0 || height <= 0) return
         val w = width / dp
         val h = height / dp
@@ -181,7 +181,7 @@ internal class FlymePalette(context: Context) : View(context) {
         val railHeight = min(h - 2 * IndexGrid.inset(size) + 16f, alphabet.size * (16f + 1f / dp) + 16f).coerceAtLeast(18f)
         val railTop = ((h - railHeight) / 2).coerceAtLeast(0f)
         rail.set(if (right) w - 28f else 0f, railTop, if (right) w else 28f, railTop + railHeight)
-        if (initial && startY > 0) group = groupAt(startY / dp)
+        if (startY > 0) group = groupAt(startY / dp)
         arrange()
     }
 
@@ -327,10 +327,22 @@ internal class FlymePalette(context: Context) : View(context) {
         return true
     }
 
+    /** The names as far as there is room for them, and for how much room that was. */
+    private val shortNames = HashMap<String, String>()
+    private var nameRoom = 0f
+
+    private fun shortened(name: String, room: Float): String {
+        if (room != nameRoom) {
+            nameRoom = room
+            shortNames.clear()
+        }
+        return shortNames.getOrPut(name) { TextUtils.ellipsize(name, text, room, TextUtils.TruncateAt.END).toString() }
+    }
+
     private fun label(c: Canvas, s: String, x: Float, y: Float, sp: Float, color: Int, space: Float = 0f) {
         text.textSize = sp
         text.color = color
-        val value = if (space > 0) TextUtils.ellipsize(s, text, space, TextUtils.TruncateAt.END).toString() else s
+        val value = if (space > 0) shortened(s, space) else s
         c.drawText(value, x, y - (text.ascent() + text.descent()) / 2f, text)
     }
 
@@ -417,9 +429,11 @@ internal class FlymePalette(context: Context) : View(context) {
         }
     }
 
+    private val edges = HashMap<Pair<Float, Float>, Shader>(4)
+
     /** Names dissolve where the list goes on. */
     private fun edge(canvas: Canvas, from: Float, to: Float, w: Float) {
-        fade.shader = LinearGradient(0f, from, 0f, to, Color.TRANSPARENT, Color.BLACK, Shader.TileMode.CLAMP)
+        fade.shader = edges.getOrPut(from to to) { LinearGradient(0f, from, 0f, to, Color.TRANSPARENT, Color.BLACK, Shader.TileMode.CLAMP) }
         canvas.drawRect(0f, min(from, to), w, maxOf(from, to), fade)
     }
 

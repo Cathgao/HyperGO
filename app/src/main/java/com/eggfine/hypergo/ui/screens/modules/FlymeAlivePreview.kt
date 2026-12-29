@@ -9,7 +9,6 @@ import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.AndroidEmbeddedExternalSurface
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -31,7 +30,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.LinearGradientShader
@@ -60,7 +58,6 @@ import androidx.compose.ui.text.font.DeviceFontFamilyName
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -205,7 +202,13 @@ private suspend fun PointerInputScope.detectSwipes(turn: (Int) -> Unit) {
 }
 
 @Composable
-private fun alphaOf(shown: Boolean): Float = animateFloatAsState(if (shown) 1f else 0f, tween(220), label = "overlay").value
+private fun alphaOf(shown: Boolean): State<Float> = animateFloatAsState(if (shown) 1f else 0f, tween(220), label = "overlay")
+
+/** Like `alpha`, without composing the page again for every step on the way. */
+private fun Modifier.fade(alpha: State<Float>) = graphicsLayer {
+    this.alpha = alpha.value
+    clip = alpha.value < 1f
+}
 
 @Composable
 private fun Stage(stage: AliveStage, wallpaper: AliveWallpaper, scene: AliveScene, dark: Boolean) {
@@ -215,7 +218,7 @@ private fun Stage(stage: AliveStage, wallpaper: AliveWallpaper, scene: AliveScen
         stage.visible(true)
         onPauseOrDispose { stage.visible(false) }
     }
-    val leaning = wallpaper.series == AliveSeries.BUBBLE || wallpaper.series == AliveSeries.WORD
+    val leaning = wallpaper.series == AliveSeries.BUBBLE || wallpaper.series == AliveSeries.WORD && scene == AliveScene.KEYGUARD
     LifecycleResumeEffect(stage, leaning) {
         val tilt = AliveTilt(context, stage)
         if (leaning) tilt.start()
@@ -224,13 +227,7 @@ private fun Stage(stage: AliveStage, wallpaper: AliveWallpaper, scene: AliveScen
     LaunchedEffect(stage, wallpaper) { stage.select(wallpaper) }
     LaunchedEffect(stage, scene) { stage.show(scene) }
     LaunchedEffect(stage, dark) { stage.dark(dark) }
-    AndroidEmbeddedExternalSurface(Modifier.fillMaxSize(), isOpaque = true) {
-        onSurface { surface, width, height ->
-            stage.attach(surface, width, height)
-            surface.onChanged { w, h -> stage.resize(w, h) }
-            surface.onDestroyed { stage.detach() }
-        }
-    }
+    AliveSurface(stage, Modifier.fillMaxSize())
 }
 
 /**
@@ -314,9 +311,9 @@ private fun rememberDate(now: LocalDateTime): String {
 }
 
 @Composable
-private fun BoxScope.LockClock(alpha: Float) {
+private fun BoxScope.LockClock(alpha: State<Float>) {
     val now = rememberNow()
-    Column(Modifier.align(Alignment.TopCenter).padding(top = 96.dp).alpha(alpha).clearAndSetSemantics {}, horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.align(Alignment.TopCenter).padding(top = 96.dp).fade(alpha).clearAndSetSemantics {}, horizontalAlignment = Alignment.CenterHorizontally) {
         Text(DateTimeFormatter.ofPattern("HH:mm").format(now), style = OVERLAY, color = Color.White, fontFamily = NARROW, fontWeight = FontWeight.Medium, fontSize = 80.sp, lineHeight = 84.sp)
         Text(rememberDate(now), style = OVERLAY, color = Color.White, fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.Medium)
     }
@@ -324,7 +321,7 @@ private fun BoxScope.LockClock(alpha: Float) {
 
 /** Hours over minutes inside the ball, the date below it. The photo effects lie elsewhere and move both. */
 @Composable
-private fun BoxScope.AodClock(alpha: Float, wallpaper: AliveWallpaper, photo: Int?) {
+private fun BoxScope.AodClock(alpha: State<Float>, wallpaper: AliveWallpaper, photo: Int?) {
     val now = rememberNow()
     val screen = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
     // Where the clock has its middle, and how far down the date is from there.
@@ -337,7 +334,7 @@ private fun BoxScope.AodClock(alpha: Float, wallpaper: AliveWallpaper, photo: In
         else -> 239.dp to 74.dp
     }
     val ink = Color.White.copy(.9f)
-    Box(Modifier.align(Alignment.TopCenter).padding(top = middle - 50.dp).alpha(alpha).clearAndSetSemantics {}, contentAlignment = Alignment.TopCenter) {
+    Box(Modifier.align(Alignment.TopCenter).padding(top = middle - 50.dp).fade(alpha).clearAndSetSemantics {}, contentAlignment = Alignment.TopCenter) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             for (part in listOf("HH", "mm")) Text(DateTimeFormatter.ofPattern(part).format(now), color = ink, fontFamily = NARROW,
                 fontWeight = FontWeight.Medium, fontSize = 50.sp, lineHeight = 50.sp)
@@ -350,12 +347,12 @@ private class HomeIcon(val name: String, val picture: ImageBitmap)
 
 /** Three rows of apps from this phone, where the home screen of Flyme has them. */
 @Composable
-private fun BoxScope.HomeIcons(alpha: Float, light: Boolean) {
+private fun BoxScope.HomeIcons(alpha: State<Float>, light: Boolean) {
     val context = LocalContext.current
     val pixels = with(LocalDensity.current) { 54.dp.roundToPx() }
     val icons by produceState(emptyList<HomeIcon>()) { value = withContext(Dispatchers.IO) { runCatching { homeIcons(context, pixels) }.getOrDefault(emptyList()) } }
     val ink = if (light) Color.Black.copy(.8f) else Color.White
-    Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 250.dp).padding(horizontal = 14.dp).alpha(alpha).clearAndSetSemantics {},
+    Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 250.dp).padding(horizontal = 14.dp).fade(alpha).clearAndSetSemantics {},
         verticalArrangement = Arrangement.spacedBy(26.dp)) {
         icons.chunked(4).filter { it.size == 4 }.forEach { row ->
             Row(Modifier.fillMaxWidth()) {

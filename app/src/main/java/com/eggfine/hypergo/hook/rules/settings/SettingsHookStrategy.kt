@@ -33,6 +33,7 @@ import com.eggfine.hypergo.hook.core.HookStrings
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
+import java.util.WeakHashMap
 
 /**
  * System Settings integration & high-risk permission unlock for HyperOS 4 (`com.android.settings`).
@@ -723,6 +724,7 @@ class SettingsHookStrategy : HookStrategy {
         // 1. Show plaintext Wi-Fi password in Saved Networks list summary & copy on tap
         if (savedPrefCls != null && wifiDppUtilsCls != null) {
             val wifiEntryField = ReflectHelper.findFieldOrNull(savedPrefCls, "mWifiEntry")
+            val knownPasswords = WeakHashMap<Any, String>()
             savedPrefCls.declaredMethods.firstOrNull {
                 it.name == "onBindViewHolder" && it.parameterCount == 1
             }?.apply { isAccessible = true }?.let { bindMethod ->
@@ -733,7 +735,10 @@ class SettingsHookStrategy : HookStrategy {
                     val pref = chain.thisObject ?: return@hookBefore
                     val ctx = ReflectHelper.invokeMethod(pref, "getContext") as? Context ?: return@hookBefore
                     val wifiEntry = runCatching { wifiEntryField?.get(pref) }.getOrNull() ?: return@hookBefore
-                    val plainPwd = extractPlainWifiPassword(ctx, wifiDppUtilsCls, wifiEntry)
+                    // The system is asked for all networks each time, and it hands out a new configuration after a change.
+                    val network = ReflectHelper.invokeMethod(wifiEntry, "getWifiConfiguration") ?: return@hookBefore
+                    val plainPwd = knownPasswords[network]
+                        ?: extractPlainWifiPassword(ctx, wifiDppUtilsCls, wifiEntry)?.also { if (it.isNotBlank()) knownPasswords[network] = it }
                     if (!plainPwd.isNullOrBlank()) {
                         ReflectHelper.invokeMethod(
                             pref,

@@ -72,7 +72,7 @@ class HookConfigStore(private val module: XposedModule) {
             for (cb in changeListeners) runCatching { cb(effective) }.onFailure(::noteFailure)
         }
         val sysSnapshot = system
-        if (sysSnapshot != oldSystem) {
+        if (wasEnabled != moduleEnabled || sysSnapshot != oldSystem) {
             for (cb in systemChangeListeners) runCatching { cb(sysSnapshot) }.onFailure(::noteFailure)
         }
     }
@@ -107,8 +107,21 @@ class HookConfigStore(private val module: XposedModule) {
         changeListeners.add(callback)
     }
 
+    /** Also called when HyperGO is paused or goes on: [moduleEnabled] tells which. */
     fun addOnSystemChangeListener(callback: (SystemModulesConfig) -> Unit) {
         systemChangeListeners.add(callback)
+    }
+
+    /** Like [addOnSystemChangeListener], but settings that [select] leaves out do not matter. */
+    fun <T> observe(select: (SystemModulesConfig) -> T, action: () -> Unit) {
+        var last = moduleEnabled to select(system)
+        addOnSystemChangeListener {
+            val now = moduleEnabled to select(it)
+            if (now != last) {
+                last = now
+                action()
+            }
+        }
     }
 
     /**
@@ -117,10 +130,23 @@ class HookConfigStore(private val module: XposedModule) {
      */
     fun whenNeeded(isNeeded: (StatusBarConfig) -> Boolean, install: () -> Unit) {
         if (isNeeded(statusBar)) return install()
+        val late = installLater(install)
+        addOnChangeListener { if (moduleEnabled && isNeeded(it)) late() }
+    }
+
+    /** The same for the settings outside of the status bar. */
+    fun whenSystemNeeds(isNeeded: (SystemModulesConfig) -> Boolean, install: () -> Unit) {
+        if (isNeeded(system)) return install()
+        val late = installLater(install)
+        addOnSystemChangeListener { if (moduleEnabled && isNeeded(it)) late() }
+    }
+
+    /** Installs once, for the feature that is being installed now. */
+    private fun installLater(install: () -> Unit): () -> Unit {
         val feature = HookReport.current?.id
         var isInstalled = false
-        addOnChangeListener { statusBar ->
-            if (!isInstalled && moduleEnabled && isNeeded(statusBar)) {
+        return {
+            if (!isInstalled) {
                 isInstalled = true
                 if (feature != null) HookReport.record(feature) { install() } else install()
             }

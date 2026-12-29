@@ -1992,7 +1992,6 @@
     <string name="fly_coin_tails">反面</string>
     <string name="fly_coin_tap">点击硬币翻转</string>
     <string name="fly_coin_tossing">翻转中…</string>
-    <string name="fly_all_hint">同时切换 mBack、边角小窗、轻量打开、下拉悬停和桌面索引，保留各项自定义设置</string>
     <string name="fly_corner">边角快捷小窗</string>
     <string name="fly_corner_hint">从底部两角斜向内滑，滑到应用松手打开小窗。点省略号查看全部应用</string>
     <string name="fly_index">桌面侧边索引</string>
@@ -2001,7 +2000,6 @@
     <string name="fly_light_hint">跨应用跳转优先用小窗，可为特定应用单独设规则。安装模块后首次使用需重启手机</string>
     <string name="fly_hover">下拉悬停</string>
     <string name="fly_hover_hint">在底部横条向下滑，整屏下移且保持原尺寸。启用时暂停单手小屏</string>
-    <string name="fly_details">调整设置</string>
     <string name="fly_side">触发位置</string>
     <string name="fly_both">左右两侧</string>
     <string name="fly_left">左侧</string>
@@ -2045,7 +2043,6 @@
     <string name="fly_icon">应用图标大小</string>
     <string name="fly_dim">背景变暗程度</string>
     <string name="fly_accent">更多按钮颜色</string>
-    <string name="fly_duration">菜单与悬停动画时长</string>
     <string name="fly_preview">滑动试用，松手仅显示应用名称</string>
     <string name="fly_mute">静音</string>
     <string name="fly_unmute">恢复声音</string>
@@ -2055,7 +2052,6 @@
     <string name="fly_full">全屏</string>
     <string name="fly_close">关闭</string>
     <string name="fly_audio_error">当前小窗无法单独调节声音</string>
-    <string name="fly_preview_side">预览位置</string>
     <string name="fly_rule_limit">已达 64 条规则上限</string>
     <string name="mback_time">长按触发时长</string>
     <string name="mback_width">横条宽度</string>

@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.net.Uri
 import com.eggfine.hypergo.BuildConfig
-import com.eggfine.hypergo.HyperGoApp
 import com.eggfine.hypergo.R
 import org.json.JSONException
 import org.json.JSONObject
@@ -113,7 +112,7 @@ object BackupAndRestoreHelper {
             local.remove(HyperGoPreferences.KEY_APP_THEME)
         }
         local.apply()
-        val remote = HyperGoApp.getRemotePrefsOrNull()
+        val remote = Framework.remotePrefs
         if (remote != null) {
             remote.editChanged { it.putAll(backup.values) }
             prefs.clearNeedsRemoteSync()

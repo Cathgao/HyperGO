@@ -161,7 +161,8 @@ object SegmentTokens {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, SimpleDateFormat>?) = size > 24
     }
 
-    private fun format(pattern: String, now: Date, locale: Locale): String? = synchronized(formats) {
+    /** Keeps the formatter, but follows the time zone of the phone. */
+    internal fun format(pattern: String, now: Date, locale: Locale): String? = synchronized(formats) {
         val zone = TimeZone.getDefault()
         runCatching {
             formats.getOrPut("${locale.toLanguageTag()}|$pattern") { SimpleDateFormat(pattern, locale) }

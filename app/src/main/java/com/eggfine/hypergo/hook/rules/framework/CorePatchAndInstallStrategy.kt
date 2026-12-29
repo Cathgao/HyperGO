@@ -57,13 +57,14 @@ class CorePatchAndInstallStrategy : HookStrategy {
         classLoader: ClassLoader,
         handles: MutableList<XposedInterface.HookHandle>
     ) {
-        var installed = 0
+        var isMissing = false
         for ((className, methodName) in listOf(
             "com.android.server.pm.InstallPackageHelper" to "adjustScanFlags",
             "com.android.server.pm.ScanPackageUtils" to "applyPolicy"
         )) {
-            val cls = ReflectHelper.loadClassOrNull(classLoader, className, module) ?: continue
-            ReflectHelper.findAllMethodsByNameOrR8(cls, methodName).forEach { m ->
+            val methods = ReflectHelper.loadClassOrNull(classLoader, className, module)
+                ?.let { ReflectHelper.findAllMethodsByNameOrR8(it, methodName) }.orEmpty()
+            val guards = methods.mapNotNull { m ->
                 ReflectHelper.hookSafe(module, "${id}_scan_guard_${methodName}_${m.parameterCount}", m) { chain ->
                     val depth = scanPolicyDepth.get() ?: 0
                     scanPolicyDepth.set(depth + 1)
@@ -72,14 +73,13 @@ class CorePatchAndInstallStrategy : HookStrategy {
                     } finally {
                         scanPolicyDepth.set(depth)
                     }
-                }?.let {
-                    handles.add(it)
-                    installed++
                 }
             }
+            handles += guards
+            if (guards.isEmpty()) isMissing = true
         }
         // Without both guards, fall back to inspecting the stack on every relaxed comparison.
-        scanPolicyGuardMissing = installed < 2
+        scanPolicyGuardMissing = isMissing
     }
 
     override fun isEnabled(config: HookConfigStore): Boolean {

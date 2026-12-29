@@ -97,8 +97,4 @@ class TempSourceCoordinator(
         return true
     }
 
-    /** Number of currently active subscribers across all sources (for diagnostics/tests). */
-    fun activeSubscriberCount(): Int = synchronized(lock) {
-        subscribersBySource.values.sumOf { it.size }
-    }
 }

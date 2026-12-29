@@ -11,6 +11,7 @@ import com.eggfine.hypergo.hook.core.KeyAction
 import com.eggfine.hypergo.hook.core.KeyShortcut
 import com.eggfine.hypergo.hook.core.KeyTrigger
 import com.eggfine.hypergo.hook.core.ReflectHelper
+import com.eggfine.hypergo.hook.core.replaceMethod
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
 import java.util.concurrent.atomic.AtomicBoolean
@@ -52,12 +53,7 @@ class AiKeyStrategy : HookStrategy {
             if (config.moduleEnabled) config.system.gestureNav.shortcut(trigger).takeIf { it.isSet } else null
 
         fun replace(owner: Class<*>, name: String, count: Int, action: (XposedInterface.Chain) -> Any?) {
-            val method = ReflectHelper.findMethodByNameOrR8(owner, name, count)
-            if (method == null) {
-                HookLogger.warn(module, "method_missing", "id=$id method=$name")
-                return
-            }
-            ReflectHelper.hookSafe(module, "${id}_$name", method, onIntercept = action)?.let(handles::add)
+            replaceMethod(module, owner, name, count, action)?.let(handles::add)
         }
 
         // The reasons not to react and the hint to unlock the phone stay those of the system.

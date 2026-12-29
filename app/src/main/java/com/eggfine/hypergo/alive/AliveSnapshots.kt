@@ -11,6 +11,7 @@ import com.eggfine.hypergo.alive.scene.AliveRenderer
 import com.eggfine.hypergo.alive.scene.PhotoRenderer
 import com.eggfine.hypergo.alive.scene.PhotoSetup
 import com.eggfine.hypergo.alive.scene.Renderers
+import com.eggfine.hypergo.utils.IdleMemory
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.withContext
 import java.util.concurrent.Executors
@@ -22,6 +23,10 @@ object AliveSnapshots {
     private val worker = Executors.newSingleThreadExecutor { Thread(it, "HyperGoAliveStill") }.asCoroutineDispatcher()
     private val cache = object : LruCache<Key, Bitmap>(24 * 1024 * 1024) {
         override fun sizeOf(key: Key, value: Bitmap) = value.byteCount
+    }
+
+    init {
+        IdleMemory.whenHidden(cache::evictAll)
     }
 
     suspend fun take(

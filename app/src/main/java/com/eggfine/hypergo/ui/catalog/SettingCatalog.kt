@@ -55,6 +55,10 @@ object SettingCatalog {
     fun find(page: HyperGoSubPage, title: String, @StringRes group: Int?, resources: Resources): SettingEntry? =
         onPage(page).firstOrNull { it.groupRes == group && it.title(resources) == title }
 
+    /** The same without the words, for a row that names its texts. */
+    fun find(page: HyperGoSubPage, @StringRes title: Int, @StringRes titleArg: Int?, @StringRes group: Int?): SettingEntry? =
+        onPage(page).firstOrNull { it.titleRes == title && it.titleArgRes == titleArg && it.groupRes == group }
+
     fun modified(config: ConfigSnapshot): List<SettingEntry> = entries.filter { it.isModified(config) }
 
     fun activeCounts(config: ConfigSnapshot): Map<HyperGoSubPage, Int> =
@@ -192,8 +196,6 @@ private fun MutableList<SettingEntry>.connectAudio(
 // Value labels, matching what the sliders on the pages show.
 
 private fun rgb(color: Int) = "#%06X".format(Locale.ROOT, color and 0xFFFFFF)
-
-private fun half(value: Float): Float = (value * 2f).roundToInt() / 2f
 
 private fun percent(value: Float): String = "${(value * 100f).roundToInt()}%"
 

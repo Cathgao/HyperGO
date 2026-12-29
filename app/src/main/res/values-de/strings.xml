@@ -1992,7 +1992,6 @@
     <string name="fly_coin_tails">Zahl</string>
     <string name="fly_coin_tap">Zum Werfen auf die Münze tippen</string>
     <string name="fly_coin_tossing">In der Luft…</string>
-    <string name="fly_all_hint">Schaltet mBack, Eckmenü, Minifenster, Einhandmodus und Index zusammen um. Einstellungen bleiben erhalten.</string>
     <string name="fly_corner">Eckmenü</string>
     <string name="fly_corner_hint">Von unten diagonal zur App wischen und loslassen. Die Punkte zeigen alle Apps.</string>
     <string name="fly_index">Startbildschirm-Index</string>
@@ -2001,7 +2000,6 @@
     <string name="fly_light_hint">App-Wechsel im Fenster öffnen. Ausnahmen sind möglich. Nach Installation neu starten.</string>
     <string name="fly_hover">Einhandansicht</string>
     <string name="fly_hover_hint">An der Leiste nach unten wischen, um den Bildschirm ohne Verkleinerung abzusenken.</string>
-    <string name="fly_details">Anpassen</string>
     <string name="fly_side">Seite</string>
     <string name="fly_both">Beide Seiten</string>
     <string name="fly_left">Links</string>
@@ -2045,7 +2043,6 @@
     <string name="fly_icon">Symbolgröße</string>
     <string name="fly_dim">Abdunkelung des Hintergrunds</string>
     <string name="fly_accent">Farbe der Mehr-Taste</string>
-    <string name="fly_duration">Dauer für Menü und Einhandansicht</string>
     <string name="fly_preview">Wischen zum Testen. Beim Loslassen erscheint nur der Name.</string>
     <string name="fly_mute">Stumm</string>
     <string name="fly_unmute">Ton ein</string>
@@ -2055,7 +2052,6 @@
     <string name="fly_full">Vollbild</string>
     <string name="fly_close">Zu</string>
     <string name="fly_audio_error">App-Lautstärke nicht verfügbar</string>
-    <string name="fly_preview_side">Vorschauseite</string>
     <string name="fly_rule_limit">Maximal 64 Regeln</string>
     <string name="mback_time">Haltedauer</string>
     <string name="mback_width">Leistenbreite</string>
