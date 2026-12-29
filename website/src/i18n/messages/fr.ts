@@ -164,6 +164,7 @@ export const fr: Messages = {
   },
   changelog: {
     title: "Nouveautés",
+    timeline: "Chronologie des versions",
     more: "Afficher toutes les notes",
     less: "Masquer",
     download: "Télécharger",

@@ -158,6 +158,7 @@ export const ko: Messages = {
   },
   changelog: {
     title: "업데이트 기록",
+    timeline: "버전 타임라인",
     more: "전체 설명 보기",
     less: "접기",
     download: "다운로드",

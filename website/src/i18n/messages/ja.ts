@@ -158,6 +158,7 @@ export const ja: Messages = {
   },
   changelog: {
     title: "更新履歴",
+    timeline: "バージョンのタイムライン",
     more: "詳しい説明を見る",
     less: "閉じる",
     download: "ダウンロード",

@@ -151,6 +151,7 @@ export const zh = {
   },
   changelog: {
     title: "更新记录",
+    timeline: "版本时间线",
     more: "查看完整说明",
     less: "收起",
     download: "下载",

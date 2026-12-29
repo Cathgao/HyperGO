@@ -58,7 +58,8 @@ function Features() {
   const { t, app } = useLanguage()
   const all = withNotes(Route.useLoaderData(), t.features.notes)
   // The page arrives as a file that knows nothing of the address, so the search begins once it has come to life.
-  const { q = "", c } = useHydrated() ? search : {}
+  const hydrated = useHydrated()
+  const { q = "", c } = hydrated ? search : {}
   const navigate = Route.useNavigate()
   const [text, setText] = useState(q)
   const input = useRef<HTMLInputElement>(null)
@@ -134,7 +135,7 @@ function Features() {
 
       <div className="relative z-10 bg-background">
         <div className="wrap grid grid-cols-[minmax(0,1fr)] pb-28 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-14">
-          <Categories current={c} />
+          <Categories key={`${hydrated}`} current={c} />
           <div className="flex min-w-0 flex-col gap-12 pt-6 lg:pt-2">
             {found.map((category) => (
               <CategoryList
@@ -218,6 +219,8 @@ function Categories({ current }: { current?: string }) {
         to="/features"
         search={(old) => ({ ...old, c: id })}
         resetScroll={false}
+        // Otherwise "all" counts as current beside every category.
+        activeOptions={{ exact: true, explicitUndefined: true }}
         aria-current={current === id ? "true" : undefined}
         className={cn(
           "flex min-h-11 items-center rounded-full px-4 text-[0.9375rem] whitespace-nowrap transition-colors lg:rounded-2xl lg:py-2 lg:whitespace-normal",

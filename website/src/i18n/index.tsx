@@ -89,6 +89,14 @@ export const formatDate = (date: string, locale: Locale) =>
     timeZone: "Asia/Shanghai",
   }).format(new Date(date))
 
+/** Without the year, for where there is little room. */
+export const formatDay = (date: string, locale: Locale) =>
+  new Intl.DateTimeFormat(LOCALES[locale].tag, {
+    month: "short",
+    day: "numeric",
+    timeZone: "Asia/Shanghai",
+  }).format(new Date(date))
+
 export function formatSize(bytes: number, locale: Locale) {
   const size = new Intl.NumberFormat(LOCALES[locale].tag, {
     minimumFractionDigits: 1,
