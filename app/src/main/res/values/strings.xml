@@ -861,6 +861,8 @@
     <string name="update_control">Updates</string>
     <string name="disable_ota_validation_local_packages">Allow any local update package</string>
     <string name="disable_ota_validation_local_packages_summary">No longer checks whether the package fits this phone. The wrong one can keep it from starting</string>
+    <string name="allow_older_security_patch">Allow updates with an older security patch</string>
+    <string name="allow_older_security_patch_summary">With a changed patch date, updates fail with a timestamp error. The signature of the package is still checked</string>
     <string name="block_new_version_pop_ups">Block new-version pop-ups and auto-download</string>
     <string name="block_silent_sota_component_updates">Block silent system component updates</string>
     <string name="block_silent_sota_component_updates_summary">System apps no longer update in the background, and miss the fixes that come with it</string>
@@ -1700,6 +1702,7 @@
     <string name="risk_signature_checks">Android will accept modified or re-signed packages. A malicious package could replace an installed app and read its data. Only install packages from sources you trust, and turn this off when you no longer need it.</string>
     <string name="risk_protected_apps">This also lets you remove apps the system needs. Removing the wrong one can keep the phone from starting. Back up your data first.</string>
     <string name="risk_ota_validation">The updater no longer checks the package you choose. A package for another model or a damaged one can keep the phone from starting. Check the model and version yourself before installing.</string>
+    <string name="risk_older_patch">Only for phones on which another module changed the patch date. If the update really has an older security patch than the phone, your data may no longer unlock afterwards and would have to be erased. Back up first.</string>
     <string name="risk_thermal_limits">The system no longer slows down or closes apps when the phone gets hot. The phone can become very hot and the battery can age faster. Keep an eye on the temperature.</string>
     <string name="risk_fixed_debug_port">Any device on the same network can then try to connect to the debugging port. Only use this on networks you trust, and turn it off afterwards.</string>
 

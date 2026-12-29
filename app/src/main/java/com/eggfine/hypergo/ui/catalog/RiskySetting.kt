@@ -25,6 +25,10 @@ enum class RiskySetting(
         messageRes = R.string.risk_ota_validation,
         isOn = { it.updater.disableOtaValidate }
     ),
+    OLDER_PATCH(
+        messageRes = R.string.risk_older_patch,
+        isOn = { it.updater.allowOlderPatch }
+    ),
     THERMAL_LIMITS(
         messageRes = R.string.risk_thermal_limits,
         isOn = { it.framework.disableThermalKillAndLimit }

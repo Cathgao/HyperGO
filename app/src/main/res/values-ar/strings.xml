@@ -861,6 +861,8 @@
     <string name="update_control">التحديثات</string>
     <string name="disable_ota_validation_local_packages">السماح بأي حزمة تحديث محلية</string>
     <string name="disable_ota_validation_local_packages_summary">لا يتم التحقق من ملاءمة الحزمة لهذا الهاتف. قد تمنع الحزمة الخاطئة الهاتف من بدء التشغيل</string>
+    <string name="allow_older_security_patch">السماح بتحديثات ذات تصحيح أمان أقدم</string>
+    <string name="allow_older_security_patch_summary">إذا تم تغيير تاريخ التصحيح، يفشل التحديث بخطأ في الطابع الزمني. يستمر التحقق من توقيع الحزمة</string>
     <string name="block_new_version_pop_ups">منع نوافذ الإصدار الجديد والتنزيل التلقائي</string>
     <string name="block_silent_sota_component_updates">منع التحديث الصامت لمكوّنات النظام</string>
     <string name="block_silent_sota_component_updates_summary">لا تُحدَّث تطبيقات النظام في الخلفية، ولا تحصل على الإصلاحات المرفقة</string>
@@ -1700,6 +1702,7 @@
     <string name="risk_signature_checks">سيقبل Android الحزم المعدّلة أو المعاد توقيعها. قد تستبدل حزمة ضارة تطبيقًا مثبّتًا وتقرأ بياناته. ثبّت الحزم من مصادر موثوقة فقط، وأوقف هذا الخيار عند انتهاء الحاجة إليه.</string>
     <string name="risk_protected_apps">يتيح هذا أيضًا إزالة تطبيقات يحتاجها النظام. قد تمنع إزالة التطبيق الخطأ الهاتف من الإقلاع. انسخ بياناتك احتياطيًا أولاً.</string>
     <string name="risk_ota_validation">لن يتحقق النظام من الحزمة التي تختارها. قد تمنع حزمة تالفة أو مخصصة لطراز آخر الهاتف من الإقلاع. تحقق من الطراز والإصدار بنفسك قبل التثبيت.</string>
+    <string name="risk_older_patch">استخدمه فقط إذا غيّرت وحدة أخرى تاريخ التصحيح. إذا كان تصحيح الأمان في التحديث أقدم فعلاً من تصحيح الهاتف، فقد يتعذر فتح بياناتك بعد التحديث ويلزم مسحها. انسخ بياناتك احتياطيًا أولاً.</string>
     <string name="risk_thermal_limits">لن يبطئ النظام التطبيقات أو يغلقها عند ارتفاع حرارة الهاتف. قد يسخن الهاتف كثيرًا وتتقادم البطارية أسرع. راقب درجة الحرارة.</string>
     <string name="risk_fixed_debug_port">يمكن لأي جهاز على الشبكة نفسها محاولة الاتصال بمنفذ تصحيح الأخطاء. استخدم هذا الخيار على الشبكات الموثوقة فقط، وأوقفه بعد الانتهاء.</string>
 

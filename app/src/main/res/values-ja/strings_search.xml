@@ -122,6 +122,7 @@
     <string name="search_kw_mkt_tab_game">ゲーム ランキング チャート ai エージェント 特典 見つける カテゴリ マイページ アプリストア 下部 タブ 非表示</string>
     <string name="search_kw_mkt_tab_agent">ai エージェント agent アプリストア 下部 タブ</string>
     <string name="search_kw_upd_ota">システムアップデート 更新 ota 検証 パッケージ 手動 選択 リカバリー 書き込み support_ota_validate ローカルパッケージ OTA検証 無効化</string>
+    <string name="search_kw_upd_patch">タイムスタンプ エラー セキュリティパッチ 日付 ダウングレード 更新 失敗 ota spl</string>
     <string name="search_kw_upd_block">システムアップデート 更新 ポップアップ 自動 ダウンロード ブロック 停止</string>
     <string name="search_kw_upd_sota">sota xms サイレント 更新 アップデート システムコンポーネント SOTAコンポーネント</string>
     <string name="search_kw_upd_sota_filter">sota 除外 フィルタ パッケージ名 指定 サイレント 更新 ブロック みブロック</string>

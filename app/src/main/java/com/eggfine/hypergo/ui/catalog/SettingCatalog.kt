@@ -903,6 +903,7 @@ private fun MutableList<SettingEntry>.appEntries() {
 
     system(HyperGoSubPage.UPDATER, RestartScope.UPDATER, { updater }, { copy(updater = it) }) {
         switch(R.string.disable_ota_validation_local_packages, { disableOtaValidate }, { copy(disableOtaValidate = it) })
+        switch(R.string.allow_older_security_patch, { allowOlderPatch }, { copy(allowOlderPatch = it) })
         switch(R.string.block_new_version_pop_ups, { blockAutoUpdateDialog }, { copy(blockAutoUpdateDialog = it) })
         switch(R.string.block_silent_sota_component_updates, { blockSotaUpdates }, { copy(blockSotaUpdates = it) })
         text(R.string.filter_sota_by_package_name, { sotaFilterPackages }, { copy(sotaFilterPackages = it) })

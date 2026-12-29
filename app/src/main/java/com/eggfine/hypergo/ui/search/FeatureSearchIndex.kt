@@ -1868,6 +1868,13 @@ object FeatureSearchIndex {
             isSwitch = true
         ),
         SearchableFeature(
+            id = "upd_older_patch",
+            titleRes = R.string.allow_older_security_patch,
+            keywordsRes = R.string.search_kw_upd_patch,
+            targetPage = HyperGoSubPage.UPDATER,
+            isSwitch = true
+        ),
+        SearchableFeature(
             id = "upd_block",
             titleRes = R.string.block_new_version_pop_ups,
             keywordsRes = R.string.search_kw_upd_block,

@@ -861,6 +861,8 @@
     <string name="update_control">Updates</string>
     <string name="disable_ota_validation_local_packages">Beliebige lokale Update-Pakete erlauben</string>
     <string name="disable_ota_validation_local_packages_summary">Prüft nicht mehr, ob das Paket zum Gerät passt. Mit einem falschen Paket startet das Gerät eventuell nicht mehr</string>
+    <string name="allow_older_security_patch">Updates mit älterem Sicherheitspatch erlauben</string>
+    <string name="allow_older_security_patch_summary">Bei geändertem Patch-Datum brechen Updates mit einem Zeitstempelfehler ab. Die Signatur des Pakets wird weiterhin geprüft</string>
     <string name="block_new_version_pop_ups">Pop-ups und Auto-Download neuer Versionen blockieren</string>
     <string name="block_silent_sota_component_updates">Stille Updates von Systemkomponenten blockieren</string>
     <string name="block_silent_sota_component_updates_summary">System-Apps werden nicht mehr im Hintergrund aktualisiert und erhalten auch die enthaltenen Fehlerbehebungen nicht</string>
@@ -1700,6 +1702,7 @@
     <string name="risk_signature_checks">Android akzeptiert dann veränderte oder neu signierte Pakete. Ein schädliches Paket könnte eine installierte App ersetzen und ihre Daten lesen. Nur Pakete aus vertrauenswürdigen Quellen installieren und die Option wieder ausschalten, wenn sie nicht mehr gebraucht wird.</string>
     <string name="risk_protected_apps">Damit lassen sich auch Apps entfernen, die das System braucht. Wird die falsche entfernt, startet das Gerät unter Umständen nicht mehr. Vorher die Daten sichern.</string>
     <string name="risk_ota_validation">Das ausgewählte Paket wird nicht mehr geprüft. Ein beschädigtes oder für ein anderes Modell bestimmtes Paket kann verhindern, dass das Gerät startet. Modell und Version vor der Installation selbst prüfen.</string>
+    <string name="risk_older_patch">Nur verwenden, wenn ein anderes Modul das Patch-Datum geändert hat. Ist der Sicherheitspatch des Updates wirklich älter als der des Geräts, lassen sich die Daten danach eventuell nicht mehr entsperren und müssen gelöscht werden. Vorher die Daten sichern.</string>
     <string name="risk_thermal_limits">Bei Hitze drosselt oder beendet das System keine Apps mehr. Das Gerät kann sehr heiß werden und der Akku schneller altern. Die Temperatur im Blick behalten.</string>
     <string name="risk_fixed_debug_port">Jedes Gerät im selben Netzwerk kann dann versuchen, sich mit dem Debugging-Port zu verbinden. Nur in vertrauenswürdigen Netzwerken verwenden und danach ausschalten.</string>
 

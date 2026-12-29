@@ -861,6 +861,8 @@
     <string name="update_control">アップデート</string>
     <string name="disable_ota_validation_local_packages">任意のローカル更新パッケージを許可</string>
     <string name="disable_ota_validation_local_packages_summary">パッケージがこの端末に合うかどうかを確認しなくなります。間違ったものを選ぶと、端末が起動しなくなることがあります</string>
+    <string name="allow_older_security_patch">セキュリティパッチが古い更新を許可</string>
+    <string name="allow_older_security_patch_summary">パッチの日付が変更されていると、更新がタイムスタンプのエラーで失敗します。パッケージの署名は引き続き確認されます</string>
     <string name="block_new_version_pop_ups">新バージョンのポップアップと自動ダウンロードをブロック</string>
     <string name="block_silent_sota_component_updates">システムコンポーネントのサイレント更新をブロック</string>
     <string name="block_silent_sota_component_updates_summary">システムアプリがバックグラウンドで更新されなくなり、更新に含まれる修正も届きません</string>
@@ -1700,6 +1702,7 @@
     <string name="risk_signature_checks">改変または再署名されたパッケージもインストールできるようになります。悪意のあるパッケージがインストール済みのアプリを置き換え、データを読み取るおそれがあります。信頼できる提供元のパッケージだけをインストールし、不要になったらオフにしてください。</string>
     <string name="risk_protected_apps">システムに必要なアプリも削除できるようになります。誤って削除すると端末が起動しなくなることがあります。先にデータをバックアップしてください。</string>
     <string name="risk_ota_validation">選択したパッケージの検証が行われなくなります。別の機種用や破損したパッケージをインストールすると、端末が起動しなくなることがあります。インストール前に機種とバージョンを確認してください。</string>
+    <string name="risk_older_patch">他のモジュールがパッチの日付を変更している場合にのみ使用してください。更新のセキュリティパッチが端末より本当に古い場合、更新後にデータのロックを解除できなくなり、消去が必要になることがあります。先にデータをバックアップしてください。</string>
     <string name="risk_thermal_limits">端末が熱くなっても、速度の抑制やアプリの終了が行われなくなります。本体がかなり熱くなり、バッテリーの劣化が早まることがあります。温度に注意してください。</string>
     <string name="risk_fixed_debug_port">同じネットワーク上のどのデバイスからもデバッグポートへの接続を試せるようになります。信頼できるネットワークでのみ使用し、使い終わったらオフにしてください。</string>
 
