@@ -111,10 +111,14 @@ internal fun FlymePanelInput(
     }
 }
 
-/** Keeps the window for as long as [leave] takes after [show] turned false, and brings no dim or motion of its own. */
+/**
+ * Keeps the window for as long as [leave] takes after [show] turned false, and brings no dim or motion of its own.
+ * One that covers the page has to show the messages of the page itself: [toasts].
+ */
 @Composable
 internal fun FlymeWindow(
     show: Boolean, dismiss: () -> Unit, enter: suspend () -> Unit, leave: suspend () -> Unit, onDark: Boolean = LocalIsDarkTheme.current,
+    toasts: Boolean = false,
     content: @Composable () -> Unit
 ) {
     var open by remember { mutableStateOf(false) }
@@ -140,7 +144,11 @@ internal fun FlymeWindow(
                 open = false
             }
         }
-        content()
+        val messages = LocalFlymeToasts.current
+        if (toasts && messages != null) Box(Modifier.fillMaxSize()) {
+            content()
+            FlymeToastHost(messages)
+        } else content()
     }
 }
 
@@ -164,11 +172,11 @@ internal fun FlymeDialogText(text: String, modifier: Modifier, color: Color, siz
 
 /**
  * The alert of Flyme: a floating panel at the foot of the screen. Tall panels take a little longer to arrive.
- * [gap] lies between the title and the content, [foot] below the content.
+ * [gap] lies between the title and the content, [foot] below the content. With [toasts], messages of the page show above it.
  */
 @Composable
 internal fun FlymeSheet(
-    show: Boolean, title: String, dismiss: () -> Unit, gap: Dp = 24.dp, foot: Dp = 24.dp, content: @Composable ColumnScope.() -> Unit
+    show: Boolean, title: String, dismiss: () -> Unit, gap: Dp = 24.dp, foot: Dp = 24.dp, toasts: Boolean = false, content: @Composable ColumnScope.() -> Unit
 ) {
     val c = LocalHyperGoColors.current
     val dim = LocalFlymeTones.current.dim
@@ -181,7 +189,7 @@ internal fun FlymeSheet(
             snapshotFlow { height }.first { it > 0 }
             away.animateTo(0f, tween(time(250), easing = SheetIn))
         },
-        leave = { away.animateTo(1.5f, tween(time(200), easing = SheetOut)) }
+        leave = { away.animateTo(1.5f, tween(time(200), easing = SheetOut)) }, toasts = toasts
     ) {
         FlymeScrim(dim, { 1f - away.value }, dismiss)
         BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding().imePadding(), contentAlignment = Alignment.BottomCenter) {
@@ -204,7 +212,7 @@ internal fun FlymeSheet(
 /** MzListPreferenceDialogFragmentCompat: a touch on a line settles the choice, the foot of the panel leaves it as it was. */
 @Composable
 internal fun FlymeChoiceSheet(
-    show: Boolean, title: String, options: List<String>, selected: Int, dismiss: () -> Unit, select: (Int) -> Unit
+    show: Boolean, title: String, options: List<String>, selected: Int, dismiss: () -> Unit, again: Boolean = false, select: (Int) -> Unit
 ) = FlymeSheet(show, title, dismiss, gap = 22.dp, foot = 0.dp) {
     val c = LocalHyperGoColors.current
     LazyColumn(Modifier.weight(1f, fill = false).selectableGroup(), rememberLazyListState((selected - 3).coerceAtLeast(0))) {
@@ -214,7 +222,7 @@ internal fun FlymeChoiceSheet(
             Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).clip(RoundedCornerShape(6.dp))
                 .background(if (checked) Color(0x0D1368FB) else Color.Transparent)
                 .selectable(checked, role = Role.RadioButton) {
-                    if (!checked) select(i)
+                    if (!checked || again) select(i)
                     dismiss()
                 }.padding(horizontal = 21.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically) {

@@ -1,0 +1,48 @@
+hook	18.30.00.73	contacts_bh_adapter_item_count	t4.b.o()int
+hook	18.30.00.73	contacts_bh_dialog_on_create	s4.w.onCreate(android.os.Bundle)void
+hook	18.30.00.73	contacts_bh_dialog_on_start	s4.w.onStart()void
+hook	18.30.00.73	contacts_bh_popup_activity_create	com.mobile.businesshall.ui.common.RecommendPopupActivity.onCreate(android.os.Bundle)void
+hook	18.30.00.73	contacts_common_product_activity_data	com.mobile.businesshall.bean.CommonProduct.getActivityData()java.util.List
+hook	18.30.00.73	contacts_offline_data_is_offline	com.mobile.businesshall.bean.OffLineData$BaseData.isOffline()boolean
+hook	18.30.00.73	contacts_rec_getContactDualCard	com.mobile.businesshall.bean.RecommendResponse$Data.getContactDualCard()com.mobile.businesshall.bean.RecommendResponse$Data$ContactDualCard
+hook	18.30.00.73	contacts_rec_getContactIndexTrafficQuery	com.mobile.businesshall.bean.RecommendResponse$Data.getContactIndexTrafficQuery()java.util.List
+hook	18.30.00.73	contacts_rec_getContactIndexVirtualCard	com.mobile.businesshall.bean.RecommendResponse$Data.getContactIndexVirtualCard()java.util.List
+hook	18.30.00.73	contacts_rec_getContactNoCard	com.mobile.businesshall.bean.RecommendResponse$Data.getContactNoCard()com.mobile.businesshall.bean.RecommendResponse$Data$ContactNoCard
+hook	18.30.00.73	contacts_rec_getContactOneCard	com.mobile.businesshall.bean.RecommendResponse$Data.getContactOneCard()com.mobile.businesshall.bean.RecommendResponse$Data$ContactNoCard
+hook	18.30.00.73	contacts_rec_getContactRec	com.mobile.businesshall.bean.RecommendResponse$Data.getContactRec()com.mobile.businesshall.bean.RecommendResponse$Data$ContactRec
+hook	18.30.00.73	contacts_rec_getPayResultRec	com.mobile.businesshall.bean.RecommendResponse$Data.getPayResultRec()com.mobile.businesshall.bean.RecommendResponse$Data$PayResultRec
+hook	18.30.00.73	contacts_rec_getPopUpWindowRec	com.mobile.businesshall.bean.RecommendResponse$Data.getPopUpWindowRec()com.mobile.businesshall.bean.RecommendResponse$Data$PopUpWindowRec
+hook	18.30.00.73	contacts_sim_container_O0	com.mobile.businesshall.widget.SimContainerView.O0()void
+hook	18.30.00.73	contacts_sim_container_setItems	com.mobile.businesshall.widget.SimContainerView.setItems(java.util.ArrayList)void
+hook	18.30.00.73	contacts_tip_popup_dropdown	com.android.contacts.businesshall.widget.pop.TipBusinessPopupWindow.showAsDropDown(android.view.View)void
+hook	18.30.00.73	contacts_tip_popup_location	com.android.contacts.businesshall.widget.pop.TipBusinessPopupWindow.showAtLocation(android.view.View,int,int,int)void
+hook	18.30.00.77	contacts_bh_adapter_item_count	t4.b.o()int
+hook	18.30.00.77	contacts_bh_dialog_on_create	s4.w.onCreate(android.os.Bundle)void
+hook	18.30.00.77	contacts_bh_dialog_on_start	s4.w.onStart()void
+hook	18.30.00.77	contacts_bh_popup_activity_create	com.mobile.businesshall.ui.common.RecommendPopupActivity.onCreate(android.os.Bundle)void
+hook	18.30.00.77	contacts_common_product_activity_data	com.mobile.businesshall.bean.CommonProduct.getActivityData()java.util.List
+hook	18.30.00.77	contacts_offline_data_is_offline	com.mobile.businesshall.bean.OffLineData$BaseData.isOffline()boolean
+hook	18.30.00.77	contacts_rec_getContactDualCard	com.mobile.businesshall.bean.RecommendResponse$Data.getContactDualCard()com.mobile.businesshall.bean.RecommendResponse$Data$ContactDualCard
+hook	18.30.00.77	contacts_rec_getContactIndexTrafficQuery	com.mobile.businesshall.bean.RecommendResponse$Data.getContactIndexTrafficQuery()java.util.List
+hook	18.30.00.77	contacts_rec_getContactIndexVirtualCard	com.mobile.businesshall.bean.RecommendResponse$Data.getContactIndexVirtualCard()java.util.List
+hook	18.30.00.77	contacts_rec_getContactNoCard	com.mobile.businesshall.bean.RecommendResponse$Data.getContactNoCard()com.mobile.businesshall.bean.RecommendResponse$Data$ContactNoCard
+hook	18.30.00.77	contacts_rec_getContactOneCard	com.mobile.businesshall.bean.RecommendResponse$Data.getContactOneCard()com.mobile.businesshall.bean.RecommendResponse$Data$ContactNoCard
+hook	18.30.00.77	contacts_rec_getContactRec	com.mobile.businesshall.bean.RecommendResponse$Data.getContactRec()com.mobile.businesshall.bean.RecommendResponse$Data$ContactRec
+hook	18.30.00.77	contacts_rec_getPayResultRec	com.mobile.businesshall.bean.RecommendResponse$Data.getPayResultRec()com.mobile.businesshall.bean.RecommendResponse$Data$PayResultRec
+hook	18.30.00.77	contacts_rec_getPopUpWindowRec	com.mobile.businesshall.bean.RecommendResponse$Data.getPopUpWindowRec()com.mobile.businesshall.bean.RecommendResponse$Data$PopUpWindowRec
+hook	18.30.00.77	contacts_sim_container_X0	com.mobile.businesshall.widget.SimContainerView.X0()void
+hook	18.30.00.77	contacts_sim_container_setItems	com.mobile.businesshall.widget.SimContainerView.setItems(java.util.ArrayList)void
+hook	18.30.00.77	contacts_tip_popup_dropdown	com.android.contacts.businesshall.widget.pop.TipBusinessPopupWindow.showAsDropDown(android.view.View)void
+hook	18.30.00.77	contacts_tip_popup_location	com.android.contacts.businesshall.widget.pop.TipBusinessPopupWindow.showAtLocation(android.view.View,int,int,int)void
+way	18.30.00.73	contacts_bh_adapter_item_count	build t4.b.o	t4.b.o()int
+way	18.30.00.73	contacts_bh_adapter_item_count	in #contacts_bh_container_adapter; numbers 10, 8	t4.b.o()int
+way	18.30.00.73	contacts_bh_container_adapter	build t4.b	t4.b
+way	18.30.00.73	contacts_bh_container_adapter	using "_siminfo", "onPackageWidgetClickListener"	t4.b
+way	18.30.00.73	contacts_bh_recommend_dialog	build s4.w	s4.w
+way	18.30.00.73	contacts_bh_recommend_dialog	using "RecommendDialogFragment", "Failed to parse BusinessChannelContext"	s4.w
+way	18.30.00.73	contacts_sim_tabs_refresh	build com.mobile.businesshall.widget.SimContainerView.O0	com.mobile.businesshall.widget.SimContainerView.O0()void
+way	18.30.00.73	contacts_sim_tabs_refresh	in com.mobile.businesshall.widget.SimContainerView; using "VS"	com.mobile.businesshall.widget.SimContainerView.O0()void
+way	18.30.00.77	contacts_bh_adapter_item_count	in #contacts_bh_container_adapter; numbers 10, 8	t4.b.o()int
+way	18.30.00.77	contacts_bh_container_adapter	using "_siminfo", "onPackageWidgetClickListener"	t4.b
+way	18.30.00.77	contacts_bh_recommend_dialog	using "RecommendDialogFragment", "Failed to parse BusinessChannelContext"	s4.w
+way	18.30.00.77	contacts_sim_tabs_refresh	in com.mobile.businesshall.widget.SimContainerView; using "VS"	com.mobile.businesshall.widget.SimContainerView.X0()void

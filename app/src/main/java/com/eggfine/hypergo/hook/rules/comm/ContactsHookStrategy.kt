@@ -5,17 +5,12 @@ import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
-import com.eggfine.hypergo.hook.core.DexKitCacheManager
-import com.eggfine.hypergo.hook.core.DexMethodDescriptor
+import com.eggfine.hypergo.hook.compat.ContactsTargets
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
-import org.luckypray.dexkit.query.FindClass
-import org.luckypray.dexkit.query.FindMethod
-import org.luckypray.dexkit.query.matchers.ClassMatcher
-import org.luckypray.dexkit.query.matchers.MethodMatcher
 import java.util.ArrayList
 
 /**
@@ -128,43 +123,9 @@ class ContactsHookStrategy : HookStrategy {
         config: HookConfigStore,
         handles: MutableList<XposedInterface.HookHandle>
     ) {
-        val adapterName = DexKitCacheManager.getOrFindClass("contacts_bh_container_adapter") { bridge ->
-            bridge.findClass(
-                FindClass.create().matcher(
-                    ClassMatcher.create()
-                        .usingStrings("_siminfo", "onPackageWidgetClickListener")
-                )
-            ).singleOrNull()?.name
-        } ?: "t4.b"
+        val adapterCls = ContactsTargets.shopAdapter.find(classLoader) ?: return
 
-        val adapterCls = ReflectHelper.loadClassOrNull(classLoader, adapterName)
-            ?: ReflectHelper.loadClassOrNull(classLoader, "t4.b")
-            ?: ReflectHelper.loadClassOrNull(
-                classLoader,
-                "com.mobile.businesshall.ui.main.home.homeDecompose.ContainerAdapter"
-            )
-            ?: return
-
-        val itemCountDesc = DexKitCacheManager.getOrFindMethod("contacts_bh_adapter_item_count") { bridge ->
-            bridge.findMethod(
-                FindMethod.create().matcher(
-                    MethodMatcher.create()
-                        .declaredClass(adapterCls.name)
-                        .returnType(Int::class.javaPrimitiveType!!)
-                        .paramCount(0)
-                        .usingNumbers(10, 8)
-                )
-            ).singleOrNull()?.let { md ->
-                DexMethodDescriptor(md.className, md.methodName, md.paramTypeNames)
-            }
-        }
-
-        val itemCountMethod = itemCountDesc?.resolve(classLoader)
-            ?: ReflectHelper.findMethodExactOrR8(adapterCls, "o")
-                ?.takeIf { it.returnType == Int::class.javaPrimitiveType }
-            ?: ReflectHelper.findMethodExactOrR8(adapterCls, "getItemCount")
-                ?.takeIf { it.returnType == Int::class.javaPrimitiveType }
-
+        val itemCountMethod = ContactsTargets.shopItemCount.find(classLoader)
         val typeListFields = adapterCls.declaredFields
             .filter { ArrayList::class.java.isAssignableFrom(it.type) }
             .onEach { it.isAccessible = true }
@@ -197,25 +158,8 @@ class ContactsHookStrategy : HookStrategy {
         config: HookConfigStore,
         handles: MutableList<XposedInterface.HookHandle>
     ) {
-        // 1. RecommendDialogFragment (R8: s4.w in HyperOS 4.0.6.0)
-        // Clearing "redirectURL" in arguments causes s4.w.onCreateView() to invoke its own
-        // obfuscated dismissAllowingStateLoss() (W1()) immediately without displaying the dialog.
-        val dialogName = DexKitCacheManager.getOrFindClass("contacts_bh_recommend_dialog") { bridge ->
-            bridge.findClass(
-                FindClass.create().matcher(
-                    ClassMatcher.create()
-                        .usingStrings("RecommendDialogFragment", "Failed to parse BusinessChannelContext")
-                )
-            ).singleOrNull()?.name
-        } ?: "s4.w"
-
-        val dialogCls = ReflectHelper.loadClassOrNull(classLoader, dialogName)
-            ?: ReflectHelper.loadClassOrNull(classLoader, "s4.w")
-            ?: ReflectHelper.loadClassOrNull(
-                classLoader,
-                "com.mobile.businesshall.ui.main.home.RecommendDialogFragment"
-            )
-
+        // 1. Without "redirectURL" in its arguments onCreateView() closes the dialog before it is shown.
+        val dialogCls = ContactsTargets.shopDialog.find(classLoader)
         if (dialogCls != null) {
             ReflectHelper.findMethodExactOrR8(dialogCls, "onCreate", Bundle::class.java)?.let { m ->
                 ReflectHelper.hookBefore(module, "contacts_bh_dialog_on_create", m) { chain ->
@@ -289,9 +233,7 @@ class ContactsHookStrategy : HookStrategy {
         ) ?: return
 
         val refreshTargets = buildList {
-            ReflectHelper.findMethodExactOrR8(simContainerCls, "O0")
-                ?.takeIf { it.returnType == Void.TYPE }
-                ?.let(::add)
+            ContactsTargets.refreshSimTabs.find(classLoader)?.let(::add)
             ReflectHelper.findMethodExactOrR8(simContainerCls, "setItems", ArrayList::class.java)
                 ?.takeIf { it.returnType == Void.TYPE }
                 ?.let(::add)

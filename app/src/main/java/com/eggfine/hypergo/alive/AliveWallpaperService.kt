@@ -1,5 +1,6 @@
 package com.eggfine.hypergo.alive
 
+import android.app.AlarmManager
 import android.app.KeyguardManager
 import android.app.WallpaperColors
 import android.content.BroadcastReceiver
@@ -18,6 +19,8 @@ import android.os.SystemClock
 import android.service.wallpaper.WallpaperService
 import android.util.Log
 import android.view.SurfaceHolder
+import java.time.LocalDateTime
+import java.time.ZoneId
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -50,7 +53,12 @@ class AliveWallpaperService : WallpaperService() {
 
         private val changes = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
             when (key) {
+                AliveSchedule.MODE, AliveSchedule.TIMES, AliveSchedule.LIST, AliveSchedule.AT -> followSchedule()
                 "wallpaper" -> { series = settings.wallpaper.series; stage.select(settings.wallpaper); follow(); loadColors() }
+                AliveSettings.DESIGNS -> settings.wallpaper.takeIf { it.own != null }?.let {
+                    stage.select(it)
+                    loadColors()
+                }
                 // Only these are made of what the user can change or download.
                 "version" -> if (series == AliveSeries.PHOTO || series == AliveSeries.WORD || series == AliveSeries.FLOWER) {
                     stage.refresh()
@@ -63,7 +71,10 @@ class AliveWallpaperService : WallpaperService() {
             override fun onReceive(context: Context, intent: Intent) {
                 when (intent.action) {
                     // By the time a broadcast arrives the phone may have changed its mind.
-                    Intent.ACTION_SCREEN_OFF -> if (!power.isInteractive) go(guide.sleep(), "off")
+                    Intent.ACTION_SCREEN_OFF -> if (!power.isInteractive) {
+                        go(guide.sleep(), "off")
+                        followSchedule(watched = false)
+                    }
                     Intent.ACTION_SCREEN_ON, Intent.ACTION_USER_PRESENT -> if (power.isInteractive) go(guide.wake(), "on")
                 }
             }
@@ -82,10 +93,27 @@ class AliveWallpaperService : WallpaperService() {
         @Volatile
         private var series = settings.wallpaper.series
 
+        private val alarms = getSystemService(AlarmManager::class.java)
+        private val alarm = AlarmManager.OnAlarmListener { followSchedule() }
+
+        /**
+         * Another wallpaper never comes while the user looks at this one. That is why it is asked for when the wallpaper
+         * comes and goes, and at the time itself only if the phone happens to be awake with the screen off.
+         */
+        private fun followSchedule(watched: Boolean = power.isInteractive && engines.any { it.isVisible }) {
+            if (isPreview) return
+            if (!watched) settings.follow()
+            alarms.cancel(alarm)
+            val next = settings.schedule.next(LocalDateTime.now()) ?: return
+            alarms.set(AlarmManager.RTC, next.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli() + 1000L, "HyperGoAlive", alarm, main)
+        }
+
         override fun onCreate(holder: SurfaceHolder) {
             super.onCreate(holder)
             engines += this
             onNight(resources.configuration)
+            followSchedule(watched = false)
+            series = settings.wallpaper.series
             // Bubbles that lie still do not mind how the phone is held.
             stage.onAwake = { if (series == AliveSeries.BUBBLE) if (it) gravity.start() else gravity.stop() }
             stage.select(settings.wallpaper)
@@ -106,6 +134,7 @@ class AliveWallpaperService : WallpaperService() {
             settings.ignore(changes)
             if (!isPreview) runCatching { unregisterReceiver(screen) }
             runCatching { audio.unregisterAudioPlaybackCallback(music) }
+            alarms.cancel(alarm)
             stage.onAwake = {}
             gravity.stop()
             main.removeCallbacksAndMessages(null)
@@ -131,6 +160,8 @@ class AliveWallpaperService : WallpaperService() {
 
         override fun onVisibilityChanged(visible: Boolean) {
             super.onVisibilityChanged(visible)
+            // Another engine may still show the wallpaper, as that of the lock screen.
+            followSchedule(watched = !visible && power.isInteractive && engines.any { it !== this && it.isVisible })
             stage.visible(visible)
             if (visible && !isPreview && power.isInteractive) go(guide.wake(), "visible")
             follow(visible)

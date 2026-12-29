@@ -3,15 +3,12 @@ package com.eggfine.hypergo.hook.rules.telecom
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import com.eggfine.hypergo.hook.core.DexKitCacheManager
-import com.eggfine.hypergo.hook.core.DexMethodDescriptor
+import com.eggfine.hypergo.hook.compat.TelecomTargets
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
-import org.luckypray.dexkit.query.FindMethod
-import org.luckypray.dexkit.query.matchers.MethodMatcher
 
 /**
  * Telecom service MMI enhancement for HyperOS 4 (`com.android.server.telecom`).
@@ -37,6 +34,8 @@ class TelecomHookStrategy : HookStrategy {
     override val id: String = "telecom_mmi_and_clean"
     override val targetPackage: String = "com.android.server.telecom"
 
+    override fun matchesProcess(processName: String?): Boolean = matchesSystemOr(processName)
+
     override fun isEnabled(config: HookConfigStore): Boolean {
         return config.moduleEnabled
     }
@@ -54,23 +53,7 @@ class TelecomHookStrategy : HookStrategy {
             "com.android.server.telecom.MiuiScamReminder"
         )
 
-        val cfummiMethod = if (scamReminderCls != null) {
-            ReflectHelper.findMethodExactOrR8(scamReminderCls, "isPotentialInCfummi", String::class.java)
-        } else {
-            null
-        } ?: DexKitCacheManager.getOrFindMethod("telecom_is_potential_cfummi") { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().matcher(
-                    MethodMatcher.create()
-                        .returnType("java.lang.String")
-                        .paramTypes("java.lang.String")
-                        .usingStrings("(21|67|62|61)")
-                )
-            ).singleOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        }?.resolve(classLoader)
-
-        cfummiMethod?.let { m ->
+        TelecomTargets.forwardingCode.find(classLoader)?.let { m ->
             ReflectHelper.hookSafe(module, "${id}_cfummi_extract", m) { chain ->
                 if (config.moduleEnabled && config.system.telecom.allowCallForwardMmi) {
                     ""
@@ -125,23 +108,7 @@ class TelecomHookStrategy : HookStrategy {
             classLoader,
             "com.android.server.telecom.MmiUtils"
         )
-        val cfMmiMethod = if (mmiUtilsCls != null) {
-            ReflectHelper.findMethodExactOrR8(mmiUtilsCls, "isCallForwardingMmiCode", Uri::class.java)
-        } else {
-            null
-        } ?: DexKitCacheManager.getOrFindMethod("telecom_is_call_forwarding_mmi") { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().matcher(
-                    MethodMatcher.create()
-                        .returnType("boolean")
-                        .paramTypes("android.net.Uri")
-                        .usingStrings("21", "67", "61", "62", "002", "004")
-                )
-            ).singleOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        }?.resolve(classLoader)
-
-        cfMmiMethod?.let { m ->
+        TelecomTargets.isForwardingCode.find(classLoader)?.let { m ->
             ReflectHelper.hookSafe(module, "${id}_mmi_call_forwarding_uri", m) { chain ->
                 if (config.moduleEnabled && config.system.telecom.allowCallForwardMmi) {
                     false

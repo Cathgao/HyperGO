@@ -4,6 +4,7 @@ import android.app.WallpaperManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.text.format.Formatter
@@ -40,6 +41,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -58,37 +60,84 @@ import kotlinx.coroutines.withContext
 
 /** What works at once comes first. The flowers need a file of the user. */
 private val ORDER = listOf(AliveSeries.PHOTO, AliveSeries.COSMIC, AliveSeries.PHOENIX, AliveSeries.BUBBLE,
-    AliveSeries.MUSIC, AliveSeries.WORD, AliveSeries.FLOWER)
+    AliveSeries.MUSIC, AliveSeries.WORD, AliveSeries.FLOWER, AliveSeries.FLOW, AliveSeries.RIBBON)
 
 /** A row shows this many before "All" leads on, as in the wallpaper library of Flyme. */
 private const val ROW = 5
 
-/** The wallpaper library of Flyme with the Alive wallpapers, one row a series. The [whole] library shows all of them. */
+/**
+ * The wallpaper library of Flyme with the Alive wallpapers. A series is one tile there, and its preview goes on to the
+ * others of it. The [whole] library shows every single one.
+ */
 @Composable
-internal fun FlymeAlivePage(contentPadding: PaddingValues, modifier: Modifier, whole: Boolean, openAll: () -> Unit) {
+internal fun FlymeAlivePage(contentPadding: PaddingValues, modifier: Modifier, whole: Boolean, openAll: () -> Unit, openAuto: () -> Unit) {
     val context = LocalContext.current
     val settings = remember { AliveSettings.of(context) }
     val toast = flymeToast()
     var version by remember { mutableIntStateOf(settings.version) }
+    var auto by remember { mutableIntStateOf(autoState(settings)) }
     var active by remember { mutableStateOf<String?>(null) }
     var open by rememberSaveable { mutableStateOf<String?>(null) }
     // Set while the user is away to allow the wallpaper. Coming back then goes on with it.
     var waiting by rememberSaveable { mutableStateOf<String?>(null) }
     var asking by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    var mine by remember { mutableStateOf(settings.designs) }
+    var choosing by rememberSaveable { mutableStateOf(false) }
+    var importing by rememberSaveable { mutableStateOf(false) }
+    var sharing by remember { mutableStateOf<AliveDesign?>(null) }
+    var making by rememberSaveable(stateSaver = AliveDesignSaver) { mutableStateOf<AliveDesign?>(null) }
+    var managing by remember { mutableStateOf<AliveDesign?>(null) }
+    var naming by remember { mutableStateOf<AliveDesign?>(null) }
+    var deleting by remember { mutableStateOf<AliveDesign?>(null) }
+    fun store(design: AliveDesign) {
+        settings.store(design)
+        mine = settings.designs
+    }
+    /** Runs [then] if there is room for one more. */
+    fun oneMore(then: () -> Unit) = if (settings.designs.size < AliveDesign.MAX_COUNT) then() else toast(R.string.alive_make_full, false)
+    fun make(wallpaper: AliveWallpaper) {
+        if (wallpaper.own != null) making = wallpaper.own
+        else oneMore {
+            scope.launch {
+                val name = AliveDesign.freeName(context.getString(wallpaper.name), mine.map { it.name })
+                // The photo is copied, for which there may be no room.
+                making = runCatching { AliveIdeas.start(context, wallpaper, name) }.getOrNull() ?: return@launch toast(R.string.alive_photo_failed, false)
+            }
+        }
+    }
     fun use(wallpaper: AliveWallpaper) {
+        wallpaper.pack?.takeIf { !it.isHere(context) }?.let { pack ->
+            Packs.start(context, pack)
+            return toast(R.string.alive_make_needs_strokes, false)
+        }
         if (!inUse(context) && WallpaperAccess.missing(context)) asking = true
         else apply(context, settings, wallpaper, toast) { active = wallpaper.id }
     }
     LifecycleResumeEffect(Unit) {
         version = settings.version
+        mine = settings.designs
         active = settings.wallpaper.id.takeIf { inUse(context) }
         val id = waiting
         waiting = null
-        if (id != null && !WallpaperAccess.missing(context)) use(AliveCatalog.find(id))
+        if (id != null && !WallpaperAccess.missing(context)) use(settings.find(id))
         onPauseOrDispose { }
+    }
+    // The page may lie under another one that changes things, and the schedule changes the wallpaper behind it.
+    DisposableEffect(settings) {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+            version = settings.version
+            auto = autoState(settings)
+            mine = settings.designs
+            active = settings.wallpaper.id.takeIf { inUse(context) }
+        }
+        settings.listen(listener)
+        onDispose { settings.ignore(listener) }
     }
     val importer = rememberImporter { version = settings.version }
     val packs by Packs.states.collectAsState()
+    // Photos and fonts of edits that were given up.
+    LaunchedEffect(making == null, mine) { if (making == null) withContext(Dispatchers.IO) { AliveFiles.sweep(context) } }
     // What has arrived is there at once.
     LaunchedEffect(packs.keys) { version = settings.version }
     var removing by remember { mutableStateOf(false) }
@@ -98,12 +147,30 @@ internal fun FlymeAlivePage(contentPadding: PaddingValues, modifier: Modifier, w
     }
     val missing = remember(version) { AlivePack.entries.filterTo(hashSetOf()) { !it.isHere(context) } }
     val shelf = Shelf(version, active, missing, packs, { pickPhoto(false) }) { open = it.id }
-    val scope = rememberCoroutineScope()
-    val removable = remember(version, active, packs.keys) { AlivePacks.removable(context, active?.let(AliveCatalog::find)) }
+    val designs = remember(mine) { mine.map(AliveDesign::wallpaper) }
+    val removable = remember(version, active, packs.keys) { AlivePacks.removable(context, active?.let(settings::find)) }
 
     HyperGoPageList(contentPadding, modifier) {
-        ORDER.forEach { series ->
-            item(series.name) { Column(Modifier.fillMaxWidth().padding(bottom = 15.dp)) { Series(series, shelf, if (whole) null else openAll) } }
+        if (whole || designs.isNotEmpty()) item("mine") {
+            Column(Modifier.fillMaxWidth().padding(bottom = 15.dp)) {
+                Shelfful(stringResource(R.string.alive_mine), designs, null, shelf, if (whole) null else openAll) {
+                    PlusTile(stringResource(R.string.light_new), true) { oneMore { choosing = true } }
+                }
+            }
+        }
+        if (whole) ORDER.forEach { series ->
+            item(series.name) { Column(Modifier.fillMaxWidth().padding(bottom = 15.dp)) { Series(series, shelf) } }
+        } else {
+            item("flyme") { SeriesRow(stringResource(R.string.alive_from_flyme), ORDER.filter { !it.isOriginal }, shelf, openAll) }
+            item("original") { SeriesRow(stringResource(R.string.alive_original), ORDER.filter { it.isOriginal }, shelf, null) }
+            item("more") {
+                Column(Modifier.padding(top = 4.dp)) {
+                    FlymeGroup {
+                        if (designs.isEmpty()) FlymeAction(stringResource(R.string.alive_make_new), stringResource(R.string.alive_make_new_hint)) { oneMore { choosing = true } }
+                        FlymeAction(stringResource(R.string.alive_auto_page), stringResource(auto), onClick = openAuto)
+                    }
+                }
+            }
         }
         item("originals") {
             if (missing.isNotEmpty() || removable.isNotEmpty()) {
@@ -118,7 +185,40 @@ internal fun FlymeAlivePage(contentPadding: PaddingValues, modifier: Modifier, w
             }
         }
     }
-    AlivePreview(open?.let(AliveCatalog::find), settings, version, active, { open = null }, ::use, pickPhoto) { version = settings.version }
+    AlivePreview(remember(open, mine) { open?.let(settings::find) }, settings, version, active, missing, { open = null }, { open = it.id }, ::use, pickPhoto, ::make, { managing = it }) { version = settings.version }
+    AliveBaseSheet(choosing, { choosing = false }, { importing = true }, ::make)
+    AliveImportSheet(importing, { importing = false }) { found ->
+        val added = settings.add(found)
+        mine = settings.designs
+        when {
+            found.isEmpty() -> toast(R.string.alive_import_nothing, false)
+            added.isEmpty() -> toast(R.string.alive_make_full, false)
+            else -> {
+                open = added.first().id
+                if (added.size < found.size) toast(R.string.alive_make_full, false)
+            }
+        }
+    }
+    AliveShareSheet(sharing) { sharing = null }
+    AliveWorkshop(making, stored = mine.any { it.id == making?.id }, { making = null }) {
+        making = null
+        store(it)
+        open = it.id
+        toast(R.string.alive_make_saved, true)
+    }
+    ManageSheets(managing, { managing = it }, naming, { naming = it }, deleting, { deleting = it }, ::store, { sharing = it },
+        copy = { old ->
+            oneMore {
+                val copy = old.copy(id = AliveDesign.newId(), name = AliveDesign.freeName(old.name, mine.map { it.name }))
+                store(copy)
+                open = copy.id
+            }
+        }) { old ->
+        open = null
+        if (active == old.id) active = old.base
+        settings.delete(old)
+        mine = settings.designs
+    }
     HyperGoModalDialog(show = removing, title = stringResource(R.string.alive_pack_remove), summary = stringResource(R.string.alive_pack_remove_hint),
         onDismissRequest = { removing = false }, actions = {
             HyperGoDialogButton(stringResource(R.string.cancel), { removing = false }, Modifier.weight(1f))
@@ -142,6 +242,36 @@ internal fun FlymeAlivePage(contentPadding: PaddingValues, modifier: Modifier, w
         })
 }
 
+/** What can be done with a wallpaper of the user's own. */
+@Composable
+private fun ManageSheets(
+    managing: AliveDesign?, manage: (AliveDesign?) -> Unit, naming: AliveDesign?, rename: (AliveDesign?) -> Unit, deleting: AliveDesign?, remove: (AliveDesign?) -> Unit,
+    store: (AliveDesign) -> Unit, share: (AliveDesign) -> Unit, copy: (AliveDesign) -> Unit, delete: (AliveDesign) -> Unit
+) {
+    // Keeps its words while it goes away.
+    var last by remember { mutableStateOf(managing) }
+    SideEffect { if (managing != null) last = managing }
+    val shown = managing ?: last
+    FlymeActionSheet(managing != null, shown?.name.orEmpty(), if (shown == null) emptyList() else listOf(
+        Triple(stringResource(R.string.run_share), false) { share(shown) },
+        Triple(stringResource(R.string.light_rename), false) { rename(shown) },
+        Triple(stringResource(R.string.light_duplicate), false) { copy(shown) },
+        Triple(stringResource(R.string.light_delete), true) { remove(shown) }
+    )) { manage(null) }
+    AliveNameSheet(naming, { rename(null) }) { name ->
+        naming?.let { store(it.copy(name = name)) }
+        rename(null)
+    }
+    HyperGoModalDialog(show = deleting != null, title = stringResource(R.string.light_delete_title, shown?.name.orEmpty()), summary = stringResource(R.string.alive_make_delete_hint),
+        onDismissRequest = { remove(null) }, actions = {
+            HyperGoDialogButton(stringResource(R.string.cancel), { remove(null) }, Modifier.weight(1f))
+            HyperGoDialogButton(stringResource(R.string.light_delete), {
+                deleting?.let(delete)
+                remove(null)
+            }, Modifier.weight(1f), isPrimary = true)
+        })
+}
+
 private fun AliveSeries.hint() = when (this) {
     AliveSeries.FLOWER -> R.string.alive_flower_hint
     AliveSeries.PHOENIX -> R.string.alive_phoenix_hint
@@ -150,6 +280,8 @@ private fun AliveSeries.hint() = when (this) {
     AliveSeries.MUSIC -> R.string.alive_music_hint
     AliveSeries.PHOTO -> R.string.alive_photo_hint
     AliveSeries.WORD -> R.string.alive_word_hint
+    AliveSeries.FLOW -> R.string.alive_flow_hint
+    AliveSeries.RIBBON -> R.string.alive_ribbon_hint
 }
 
 private fun inUse(context: Context): Boolean = runCatching {
@@ -159,7 +291,7 @@ private fun inUse(context: Context): Boolean = runCatching {
 /** An active Alive wallpaper changes on the spot. Otherwise the system asks once. */
 private fun apply(context: Context, settings: AliveSettings, wallpaper: AliveWallpaper, toast: (Int, Boolean) -> Unit, changed: () -> Unit) {
     val active = inUse(context)
-    settings.wallpaper = wallpaper
+    settings.choose(wallpaper)
     if (active) {
         changed()
         toast(R.string.alive_applied, true)
@@ -178,26 +310,44 @@ private class Shelf(
     val pickPhoto: () -> Unit, val open: (AliveWallpaper) -> Unit
 )
 
-/** One series: a row to push aside, or without [openAll] a grid of everything. */
+/** The name of a series, and that it is an own one of HyperGO. */
 @Composable
-private fun Series(series: AliveSeries, shelf: Shelf, openAll: (() -> Unit)?) {
-    val context = LocalContext.current
+internal fun AliveSeries.heading(): String = if (isOriginal) stringResource(R.string.alive_original_series, stringResource(title)) else stringResource(title)
+
+@Composable
+private fun Series(series: AliveSeries, shelf: Shelf) {
     val designs = remember(series) { AliveCatalog.of(series) }
-    val first: (@Composable () -> Unit)? =
-        if (series == AliveSeries.PHOTO) ({ PlusTile(stringResource(R.string.alive_photo_pick), true, shelf.pickPhoto) }) else null
-    val item: @Composable (AliveWallpaper) -> Unit = { design ->
-        val pack = design.pack?.takeIf(shelf.missing::contains)
-        val state = pack?.let(shelf.packs::get)
-        LibraryItem(design, design.id == shelf.active, shelf.version, pack, state) {
-            when {
-                pack == null -> shelf.open(design)
-                state is Packs.State.Running -> Packs.stop(pack)
-                else -> Packs.start(context, pack)
-            }
+    val note = if (designs.any { it.pack in shelf.missing }) R.string.alive_pack_hint else series.hint()
+    Shelfful(series.heading(), designs, note, shelf, null,
+        if (series == AliveSeries.PHOTO) ({ PlusTile(stringResource(R.string.alive_photo_pick), true, shelf.pickPhoto) }) else null)
+}
+
+/** Every series is one tile, with the picture of the one in use or else of its first. */
+@Composable
+private fun SeriesRow(title: String, series: List<AliveSeries>, shelf: Shelf, openAll: (() -> Unit)?) = Column(Modifier.fillMaxWidth().padding(bottom = 15.dp)) {
+    SeriesTitle(title, openAll)
+    LazyRow(Modifier.fillMaxWidth().padding(top = 12.dp), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        items(series, key = { it.name }) { one ->
+            val designs = remember(one) { AliveCatalog.of(one) }
+            val used = designs.firstOrNull { it.id == shelf.active }
+            val design = used ?: designs.first()
+            LibraryItem(design, used != null, shelf, stringResource(one.title), if (designs.size > 1) stringResource(R.string.alive_count, designs.size) else "")
         }
     }
-    SeriesTitle(stringResource(series.title), openAll.takeIf { designs.size > ROW })
-    val note = if (designs.any { it.pack in shelf.missing }) R.string.alive_pack_hint else if (openAll == null) series.hint() else null
+}
+
+/** What the row for the schedule says about it. */
+private fun autoState(settings: AliveSettings): Int = when (settings.schedule.mode) {
+    AliveSchedule.Mode.OFF -> R.string.state_off
+    AliveSchedule.Mode.DAILY -> R.string.alive_auto_daily
+    AliveSchedule.Mode.TIMES -> R.string.alive_auto_times
+}
+
+/** Wallpapers in a row to push aside, or without [openAll] in a grid of everything. */
+@Composable
+private fun Shelfful(title: String, designs: List<AliveWallpaper>, note: Int?, shelf: Shelf, openAll: (() -> Unit)?, first: (@Composable () -> Unit)?) {
+    val item: @Composable (AliveWallpaper) -> Unit = { LibraryItem(it, it.id == shelf.active, shelf, it.title()) }
+    SeriesTitle(title, openAll.takeIf { designs.size > ROW })
     if (note != null) Text(stringResource(note), Modifier.padding(horizontal = 15.dp).padding(top = 6.dp),
         color = LocalHyperGoColors.current.secondaryText, fontSize = 14.sp, lineHeight = 20.sp)
     if (openAll == null) return Shelves(designs, first, item)
@@ -256,19 +406,27 @@ private fun Shelves(designs: List<AliveWallpaper>, first: (@Composable () -> Uni
     }
 }
 
+/** [note] stands below the [name], unless there is something to say about a download. */
 @Composable
-private fun LibraryItem(design: AliveWallpaper, used: Boolean, version: Int, pack: AlivePack?, state: Packs.State?, click: () -> Unit) {
+private fun LibraryItem(design: AliveWallpaper, used: Boolean, shelf: Shelf, name: String, note: String? = null) {
     val c = LocalHyperGoColors.current
-    Column(Modifier.width(ITEM_WIDTH).clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button, onClick = click).semantics { selected = used }) {
+    val pack = design.pack?.takeIf(shelf.missing::contains)
+    val state = pack?.let(shelf.packs::get)
+    val load = pack?.let { loadText(it, state) }
+    Column(Modifier.width(ITEM_WIDTH).clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button) { shelf.open(design) }.semantics {
+        selected = used
+        if (load != null) stateDescription = load
+    }) {
         Box {
-            AliveStill(design, ITEM_WIDTH, version)
+            AliveStill(design, ITEM_WIDTH, shelf.version)
             val corner = Modifier.align(Alignment.BottomEnd).padding(end = 8.dp, bottom = 8.dp)
             if (pack != null) FetchMark(pack, state, corner) else if (used) UsedMark(corner)
         }
-        Text(stringResource(design.name), Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 9.dp),
+        Text(name, Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 9.dp),
             color = if (used) c.accent else c.primaryText, fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.Medium,
             maxLines = 1, overflow = TextOverflow.Ellipsis)
-        if (pack != null) Text(fetchText(pack, state), Modifier.fillMaxWidth().offset(y = (-7).dp),
+        val below = if (state != null || pack != null && note == null) fetchText(pack, state) else note
+        if (below != null) Text(below, Modifier.fillMaxWidth().offset(y = (-7).dp),
             color = if (state is Packs.State.Failed) LocalFlymeTones.current.error else c.secondaryText, fontSize = 12.sp, lineHeight = 16.sp)
     }
 }
@@ -280,6 +438,10 @@ internal fun fetchText(pack: Pack, state: Packs.State?): String = when (state) {
     is Packs.State.Failed -> stringResource(state.reason)
     null -> Formatter.formatShortFileSize(LocalContext.current, pack.size)
 }
+
+/** What [FetchMark] says to those who cannot see it. */
+@Composable
+internal fun loadText(pack: Pack, state: Packs.State?): String = fetchText(pack, state).let { if (state == null) stringResource(R.string.fly_fetch, it) else it }
 
 /** An arrow to fetch it, and while it is coming a ring that fills, with a square to stop it. */
 @Composable
@@ -315,7 +477,7 @@ internal fun UsedMark(modifier: Modifier) {
     }
 }
 
-/** The tile in front of a row that brings something in. */
+/** The tile in front of others that brings something in. */
 @Composable
 private fun PlusTile(label: String, enabled: Boolean, click: () -> Unit) {
     val ink = LocalHyperGoColors.current.secondaryText
@@ -337,18 +499,18 @@ internal fun PlusSign(color: Color) = Canvas(Modifier.size(24.dp)) {
 
 /** A still of the lock screen, drawn by the wallpaper itself. */
 @Composable
-internal fun AliveStill(design: AliveWallpaper, width: Dp, version: Int = 0) {
+internal fun AliveStill(design: AliveWallpaper, width: Dp, version: Int = 0, height: Dp = width * (ITEM_HEIGHT / ITEM_WIDTH), corner: Dp = if (width < 80.dp) width * .16f else 12.dp) {
     val dark = LocalIsDarkTheme.current
     val context = LocalContext.current
-    val height = width * (ITEM_HEIGHT / ITEM_WIDTH)
-    val (w, h) = with(LocalDensity.current) { width.roundToPx() to height.roundToPx() }
+    // Always the whole screen, of which a lower place shows the middle.
+    val (w, h) = with(LocalDensity.current) { width.roundToPx() to (width * (ITEM_HEIGHT / ITEM_WIDTH)).roundToPx() }
     val picture by produceState<Bitmap?>(null, design, dark, version, w) {
         // A flower that is not here yet shows a picture out of its film.
         val still = if (design.series == AliveSeries.FLOWER && !OriginalFiles.hasFlower(context, design.variant)) STILLS[design.variant - 1] else null
         value = if (still == null) AliveSnapshots.take(context, design, AliveScene.KEYGUARD, dark, w, h)
             else withContext(Dispatchers.IO) { BitmapFactory.decodeResource(context.resources, still) }
     }
-    StillImage(picture, width, height, if (width < 80.dp) width * .16f else 12.dp)
+    StillImage(picture, width, height, corner)
 }
 
 @Composable

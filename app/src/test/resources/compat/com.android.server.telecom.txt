@@ -1,0 +1,20 @@
+hook	17 OS4.0.10	flyme_ring_start	com.android.server.telecom.MiuiAsyncRingtonePlayer.startVibrator(android.os.Vibrator,android.os.VibrationEffect,int,android.os.VibrationAttributes)boolean
+hook	17 OS4.0.10	flyme_ring_stop	com.android.server.telecom.MiuiAsyncRingtonePlayer.stopVibrator()boolean
+hook	17 OS4.0.10	telecom_mmi_and_clean_cfummi_extract	com.android.server.telecom.MiuiScamReminder.isPotentialInCfummi(java.lang.String)java.lang.String
+hook	17 OS4.0.10	telecom_mmi_and_clean_mmi_call_forwarding_uri	com.android.server.telecom.MmiUtils.isCallForwardingMmiCode(android.net.Uri)boolean
+hook	17 OS4.0.10	telecom_mmi_and_clean_scam_reminder_entry	com.android.server.telecom.MiuiScamReminder.scamReminder(android.content.Intent,java.lang.String,android.content.Context)boolean
+hook	17 OS4.0.10	telecom_mmi_and_clean_should_show_scam_dialog	com.android.server.telecom.SimpleFeatures.shouldShowscamReminderDialog(android.content.Intent,java.lang.String,android.content.Context)boolean
+hook	17 OS4.0.6	flyme_ring_start	com.android.server.telecom.MiuiAsyncRingtonePlayer.startVibrator(android.os.Vibrator,android.os.VibrationEffect,int,android.os.VibrationAttributes)boolean
+hook	17 OS4.0.6	flyme_ring_stop	com.android.server.telecom.MiuiAsyncRingtonePlayer.stopVibrator()boolean
+hook	17 OS4.0.6	telecom_mmi_and_clean_cfummi_extract	com.android.server.telecom.MiuiScamReminder.isPotentialInCfummi(java.lang.String)java.lang.String
+hook	17 OS4.0.6	telecom_mmi_and_clean_mmi_call_forwarding_uri	com.android.server.telecom.MmiUtils.isCallForwardingMmiCode(android.net.Uri)boolean
+hook	17 OS4.0.6	telecom_mmi_and_clean_scam_reminder_entry	com.android.server.telecom.MiuiScamReminder.scamReminder(android.content.Intent,java.lang.String,android.content.Context)boolean
+hook	17 OS4.0.6	telecom_mmi_and_clean_should_show_scam_dialog	com.android.server.telecom.SimpleFeatures.shouldShowscamReminderDialog(android.content.Intent,java.lang.String,android.content.Context)boolean
+way	17 OS4.0.10	telecom_is_call_forwarding_mmi	name com.android.server.telecom.MmiUtils.isCallForwardingMmiCode	com.android.server.telecom.MmiUtils.isCallForwardingMmiCode(android.net.Uri)boolean
+way	17 OS4.0.10	telecom_is_call_forwarding_mmi	using "21", "67", "61", "62", "002", "004"	com.android.server.telecom.MmiUtils.isCallForwardingMmiCode(android.net.Uri)boolean
+way	17 OS4.0.10	telecom_is_potential_cfummi	name com.android.server.telecom.MiuiScamReminder.isPotentialInCfummi	com.android.server.telecom.MiuiScamReminder.isPotentialInCfummi(java.lang.String)java.lang.String
+way	17 OS4.0.10	telecom_is_potential_cfummi	using "(21|67|62|61)"	com.android.server.telecom.MiuiScamReminder.isPotentialInCfummi(java.lang.String)java.lang.String
+way	17 OS4.0.6	telecom_is_call_forwarding_mmi	name com.android.server.telecom.MmiUtils.isCallForwardingMmiCode	com.android.server.telecom.MmiUtils.isCallForwardingMmiCode(android.net.Uri)boolean
+way	17 OS4.0.6	telecom_is_call_forwarding_mmi	using "21", "67", "61", "62", "002", "004"	com.android.server.telecom.MmiUtils.isCallForwardingMmiCode(android.net.Uri)boolean
+way	17 OS4.0.6	telecom_is_potential_cfummi	name com.android.server.telecom.MiuiScamReminder.isPotentialInCfummi	com.android.server.telecom.MiuiScamReminder.isPotentialInCfummi(java.lang.String)java.lang.String
+way	17 OS4.0.6	telecom_is_potential_cfummi	using "(21|67|62|61)"	com.android.server.telecom.MiuiScamReminder.isPotentialInCfummi(java.lang.String)java.lang.String

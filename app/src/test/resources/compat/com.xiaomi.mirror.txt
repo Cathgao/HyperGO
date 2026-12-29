@@ -1,0 +1,73 @@
+hook	18.03.01-26.10.27	mirror_connect_os4_unlock_call_provider_sidecar	com.xiaomi.mirror.provider.CallProvider.call(java.lang.String,java.lang.String,android.os.Bundle)android.os.Bundle
+hook	18.03.01-26.10.27	mirror_connect_os4_unlock_car_cloud_c	B2.a.c(java.lang.String)boolean
+hook	18.03.01-26.10.27	mirror_connect_os4_unlock_car_cloud_d	B2.a.d(java.lang.String)boolean
+hook	18.03.01-26.10.27	mirror_connect_os4_unlock_car_cloud_e	B2.a.e(java.lang.String)boolean
+hook	18.03.01-26.10.27	mirror_connect_os4_unlock_generateCustomRelayAppMsg_0	com.xiaomi.mirror.message.RelayAppMessageGenerator.generateCustomRelayAppMsg(java.lang.String,boolean,int,java.lang.String)com.xiaomi.mirror.message.RelayAppMessage
+hook	18.03.01-26.10.27	mirror_connect_os4_unlock_generateNormalRelayAppMsg_0	com.xiaomi.mirror.message.RelayAppMessageGenerator.generateNormalRelayAppMsg(java.lang.String,boolean)com.xiaomi.mirror.message.RelayAppMessage
+hook	18.03.01-26.10.27	mirror_connect_os4_unlock_lyra_same_region_H	p2.L.H(java.lang.String)boolean
+hook	18.03.01-26.10.27	mirror_connect_os4_unlock_lyra_same_region_I	p2.L.I(java.lang.String,boolean)boolean
+hook	18.03.01-26.10.27	mirror_connect_os4_unlock_lyra_same_region_J	p2.L.J(java.lang.String)boolean
+hook	18.03.01-26.10.27	mirror_connect_os4_unlock_lyra_same_region_g	p2.L.G(com.xiaomi.continuity.networking.BusinessServiceInfo,java.lang.String)boolean
+hook	18.03.01-26.10.27	mirror_connect_os4_unlock_lyra_same_region_v	p2.L.v(java.lang.String,boolean)p2.L$h
+hook	18.03.01-26.10.27	mirror_connect_os4_unlock_micloud_blacklist	b4.d.h(java.lang.String)boolean
+hook	18.03.01-26.10.27	mirror_connect_os4_unlock_micloud_subscreen	b4.d.i(java.lang.String)boolean
+hook	18.03.01-26.10.27	mirror_connect_os4_unlock_micloud_subscreen_old	b4.d.j(java.lang.String)boolean
+hook	18.03.01-26.10.27	mirror_connect_os4_unlock_micloud_subscreen_ver	b4.d.g(java.lang.String)boolean
+hook	18.03.01-26.10.27	mirror_connect_os4_unlock_synergy_send_app	com.xiaomi.mirror.k0.D(java.lang.String,java.lang.String)boolean
+hook	18.03.01-26.10.27	mirror_connect_os4_unlock_synergy_send_app_phone	com.xiaomi.mirror.k0.E(java.lang.String)boolean
+hook	18.06.01-26.11.24	mirror_connect_os4_unlock_call_provider_sidecar	com.xiaomi.mirror.provider.CallProvider.call(java.lang.String,java.lang.String,android.os.Bundle)android.os.Bundle
+hook	18.06.01-26.11.24	mirror_connect_os4_unlock_car_cloud_c	D2.a.c(java.lang.String)boolean
+hook	18.06.01-26.11.24	mirror_connect_os4_unlock_car_cloud_d	D2.a.d(java.lang.String)boolean
+hook	18.06.01-26.11.24	mirror_connect_os4_unlock_car_cloud_e	D2.a.e(java.lang.String)boolean
+hook	18.06.01-26.11.24	mirror_connect_os4_unlock_generateCustomRelayAppMsg_0	com.xiaomi.mirror.message.RelayAppMessageGenerator.generateCustomRelayAppMsg(java.lang.String,boolean,int,java.lang.String)com.xiaomi.mirror.message.RelayAppMessage
+hook	18.06.01-26.11.24	mirror_connect_os4_unlock_generateNormalRelayAppMsg_0	com.xiaomi.mirror.message.RelayAppMessageGenerator.generateNormalRelayAppMsg(java.lang.String,boolean)com.xiaomi.mirror.message.RelayAppMessage
+hook	18.06.01-26.11.24	mirror_connect_os4_unlock_lyra_same_region_H	r2.L.H(java.lang.String)boolean
+hook	18.06.01-26.11.24	mirror_connect_os4_unlock_lyra_same_region_I	r2.L.I(java.lang.String,boolean)boolean
+hook	18.06.01-26.11.24	mirror_connect_os4_unlock_lyra_same_region_J	r2.L.J(java.lang.String)boolean
+hook	18.06.01-26.11.24	mirror_connect_os4_unlock_lyra_same_region_g	r2.L.G(com.xiaomi.continuity.networking.BusinessServiceInfo,java.lang.String)boolean
+hook	18.06.01-26.11.24	mirror_connect_os4_unlock_lyra_same_region_v	r2.L.v(java.lang.String,boolean)r2.L$h
+hook	18.06.01-26.11.24	mirror_connect_os4_unlock_micloud_blacklist	p4.d.h(java.lang.String)boolean
+hook	18.06.01-26.11.24	mirror_connect_os4_unlock_micloud_subscreen	p4.d.i(java.lang.String)boolean
+hook	18.06.01-26.11.24	mirror_connect_os4_unlock_micloud_subscreen_old	p4.d.j(java.lang.String)boolean
+hook	18.06.01-26.11.24	mirror_connect_os4_unlock_micloud_subscreen_ver	p4.d.g(java.lang.String)boolean
+hook	18.06.01-26.11.24	mirror_connect_os4_unlock_synergy_send_app	com.xiaomi.mirror.q0.D(java.lang.String,java.lang.String)boolean
+hook	18.06.01-26.11.24	mirror_connect_os4_unlock_synergy_send_app_phone	com.xiaomi.mirror.q0.E(java.lang.String)boolean
+way	18.03.01-26.10.27	mirror_car_icon_m	build B2.a.e	B2.a.e(java.lang.String)boolean
+way	18.03.01-26.10.27	mirror_car_icon_m	in next to #mirror_car_screen_m; using "needAppIcon: all app support"	B2.a.e(java.lang.String)boolean
+way	18.03.01-26.10.27	mirror_car_pin_m	build B2.a.d	B2.a.d(java.lang.String)boolean
+way	18.03.01-26.10.27	mirror_car_pin_m	search the first of the class of #mirror_car_screen_m without text	B2.a.d(java.lang.String)boolean
+way	18.03.01-26.10.27	mirror_car_screen_m	build B2.a.c	B2.a.c(java.lang.String)boolean
+way	18.03.01-26.10.27	mirror_car_screen_m	using "CarCloudConfig", "isSupportCarSubScreen: all app support"	B2.a.c(java.lang.String)boolean
+way	18.03.01-26.10.27	mirror_is_support_subscreen_m	build b4.d.i	b4.d.i(java.lang.String)boolean
+way	18.03.01-26.10.27	mirror_is_support_subscreen_m	using "MiCloudUtils", "isSupportSubScreen: all app support"	b4.d.i(java.lang.String)boolean
+way	18.03.01-26.10.27	mirror_is_support_subscreen_old_m	build b4.d.j	b4.d.j(java.lang.String)boolean
+way	18.03.01-26.10.27	mirror_is_support_subscreen_old_m	in next to #mirror_is_support_subscreen_m; using "isSupportSubScreenOld: all app support"	b4.d.j(java.lang.String)boolean
+way	18.03.01-26.10.27	mirror_lyra_is_same_region_m	build p2.L.v	p2.L.v(java.lang.String,boolean)p2.L$h
+way	18.03.01-26.10.27	mirror_lyra_is_same_region_m	using "LyraServiceManager", "isSameRegion deviceId:"	p2.L.v(java.lang.String,boolean)p2.L$h
+way	18.03.01-26.10.27	mirror_lyra_region_m	build p2.L.I	p2.L.I(java.lang.String,boolean)boolean
+way	18.03.01-26.10.27	mirror_lyra_region_m	in next to #mirror_lyra_is_same_region_m; calling #mirror_lyra_is_same_region_m	p2.L.I(java.lang.String,boolean)boolean
+way	18.03.01-26.10.27	mirror_lyra_region_service_m	build p2.L.G	p2.L.G(com.xiaomi.continuity.networking.BusinessServiceInfo,java.lang.String)boolean
+way	18.03.01-26.10.27	mirror_lyra_region_service_m	in next to #mirror_lyra_is_same_region_m; calling #mirror_lyra_is_same_region_m	p2.L.G(com.xiaomi.continuity.networking.BusinessServiceInfo,java.lang.String)boolean
+way	18.03.01-26.10.27	mirror_lyra_region_short_m	build p2.L.H, p2.L.J	p2.L.H(java.lang.String)boolean p2.L.J(java.lang.String)boolean
+way	18.03.01-26.10.27	mirror_lyra_region_short_m	in next to #mirror_lyra_is_same_region_m; calling #mirror_lyra_region_m	p2.L.H(java.lang.String)boolean p2.L.J(java.lang.String)boolean
+way	18.03.01-26.10.27	mirror_send_app_m	build com.xiaomi.mirror.k0.D	com.xiaomi.mirror.k0.D(java.lang.String,java.lang.String)boolean
+way	18.03.01-26.10.27	mirror_send_app_m	in next to #mirror_send_app_to_phone_m; using "AndroidPadCar"	com.xiaomi.mirror.k0.D(java.lang.String,java.lang.String)boolean
+way	18.03.01-26.10.27	mirror_send_app_to_phone_m	build com.xiaomi.mirror.k0.E	com.xiaomi.mirror.k0.E(java.lang.String)boolean
+way	18.03.01-26.10.27	mirror_send_app_to_phone_m	using "SynergySdkHelper", "isSupportSendAppToPhone "	com.xiaomi.mirror.k0.E(java.lang.String)boolean
+way	18.03.01-26.10.27	mirror_subscreen_blocked_m	build b4.d.h	b4.d.h(java.lang.String)boolean
+way	18.03.01-26.10.27	mirror_subscreen_blocked_m	search the one of the class of #mirror_is_support_subscreen_m that asks for a switch and a list and has no text	b4.d.h(java.lang.String)boolean
+way	18.03.01-26.10.27	mirror_subscreen_version_m	build b4.d.g	b4.d.g(java.lang.String)boolean
+way	18.03.01-26.10.27	mirror_subscreen_version_m	in next to #mirror_is_support_subscreen_m; calling Ljava/lang/Long;->longValue()J; calling #mirror_is_support_subscreen_m	b4.d.g(java.lang.String)boolean
+way	18.06.01-26.11.24	mirror_car_icon_m	in next to #mirror_car_screen_m; using "needAppIcon: all app support"	D2.a.e(java.lang.String)boolean
+way	18.06.01-26.11.24	mirror_car_pin_m	search the first of the class of #mirror_car_screen_m without text	D2.a.d(java.lang.String)boolean
+way	18.06.01-26.11.24	mirror_car_screen_m	using "CarCloudConfig", "isSupportCarSubScreen: all app support"	D2.a.c(java.lang.String)boolean
+way	18.06.01-26.11.24	mirror_is_support_subscreen_m	using "MiCloudUtils", "isSupportSubScreen: all app support"	p4.d.i(java.lang.String)boolean
+way	18.06.01-26.11.24	mirror_is_support_subscreen_old_m	in next to #mirror_is_support_subscreen_m; using "isSupportSubScreenOld: all app support"	p4.d.j(java.lang.String)boolean
+way	18.06.01-26.11.24	mirror_lyra_is_same_region_m	using "LyraServiceManager", "isSameRegion deviceId:"	r2.L.v(java.lang.String,boolean)r2.L$h
+way	18.06.01-26.11.24	mirror_lyra_region_m	in next to #mirror_lyra_is_same_region_m; calling #mirror_lyra_is_same_region_m	r2.L.I(java.lang.String,boolean)boolean
+way	18.06.01-26.11.24	mirror_lyra_region_service_m	in next to #mirror_lyra_is_same_region_m; calling #mirror_lyra_is_same_region_m	r2.L.G(com.xiaomi.continuity.networking.BusinessServiceInfo,java.lang.String)boolean
+way	18.06.01-26.11.24	mirror_lyra_region_short_m	in next to #mirror_lyra_is_same_region_m; calling #mirror_lyra_region_m	r2.L.H(java.lang.String)boolean r2.L.J(java.lang.String)boolean
+way	18.06.01-26.11.24	mirror_send_app_m	in next to #mirror_send_app_to_phone_m; using "AndroidPadCar"	com.xiaomi.mirror.q0.D(java.lang.String,java.lang.String)boolean
+way	18.06.01-26.11.24	mirror_send_app_to_phone_m	using "SynergySdkHelper", "isSupportSendAppToPhone "	com.xiaomi.mirror.q0.E(java.lang.String)boolean
+way	18.06.01-26.11.24	mirror_subscreen_blocked_m	search the one of the class of #mirror_is_support_subscreen_m that asks for a switch and a list and has no text	p4.d.h(java.lang.String)boolean
+way	18.06.01-26.11.24	mirror_subscreen_version_m	in next to #mirror_is_support_subscreen_m; calling Ljava/lang/Long;->longValue()J; calling #mirror_is_support_subscreen_m	p4.d.g(java.lang.String)boolean

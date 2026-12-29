@@ -1,0 +1,24 @@
+absent	3.1.11-20261127.0	guard_upload_work	is no longer a class of its own, and only #guard_collect_package starts it
+hook	3.1.11-20261127.0	guard_provider_privacy_collect_pkgs	com.miui.guardprovider.action.impl.CollectPackagesAction.a(android.content.Context,java.lang.Object)r5
+hook	3.1.11-20261127.0	guard_provider_privacy_device_reporter	j3.run()void
+hook	3.1.11-20261127.0	guard_provider_privacy_env_state	v72.p(com.miui.guardprovider.GuardApplication)boolean
+hook	3.1.11-20261127.0	guard_provider_privacy_push_msg	com.miui.guardprovider.push.GuardPushMessageReceiver.onReceivePassThroughMessage(android.content.Context,com.xiaomi.mipush.sdk.MiPushMessage)void
+hook	3.1.11-20261127.0	guard_provider_privacy_remote_check	vq.l(com.miui.guardprovider.GuardApplication,n72)aw2
+hook	3.1.9-20261023.0	guard_provider_privacy_collect_pkgs	com.miui.guardprovider.action.impl.CollectPackagesAction.a(android.content.Context,java.lang.Object)k5
+hook	3.1.9-20261023.0	guard_provider_privacy_device_reporter	a3.run()void
+hook	3.1.9-20261023.0	guard_provider_privacy_env_state	af2.n(com.miui.guardprovider.GuardApplication)boolean
+hook	3.1.9-20261023.0	guard_provider_privacy_pkg_upload_worker	com.miui.guardprovider.action.impl.PackageUploadWorker.a()lj1
+hook	3.1.9-20261023.0	guard_provider_privacy_push_msg	com.miui.guardprovider.push.GuardPushMessageReceiver.onReceivePassThroughMessage(android.content.Context,com.xiaomi.mipush.sdk.MiPushMessage)void
+hook	3.1.9-20261023.0	guard_provider_privacy_remote_check	ar3.g(com.miui.guardprovider.GuardApplication,re2)h63
+way	3.1.11-20261127.0	guard_ask_cloud	using "MiEngineUtils", "getAntiDefraudInfo packageName : "	vq.l(com.miui.guardprovider.GuardApplication,n72)aw2
+way	3.1.11-20261127.0	guard_collect_package	in com.miui.guardprovider.action.impl.CollectPackagesAction; using "check API error: "	com.miui.guardprovider.action.impl.CollectPackagesAction.a(android.content.Context,java.lang.Object)r5
+way	3.1.11-20261127.0	guard_has_root_manager	using "DeviceStateReporter", "root manager found: "	v72.p(com.miui.guardprovider.GuardApplication)boolean
+way	3.1.11-20261127.0	guard_report_state	named run; using "DeviceStateReporter", "Reported device_state anomaly"	j3.run()void
+way	3.1.9-20261023.0	guard_ask_cloud	build ar3.g	ar3.g(com.miui.guardprovider.GuardApplication,re2)h63
+way	3.1.9-20261023.0	guard_ask_cloud	using "MiEngineUtils", "getAntiDefraudInfo packageName : "	ar3.g(com.miui.guardprovider.GuardApplication,re2)h63
+way	3.1.9-20261023.0	guard_collect_package	in com.miui.guardprovider.action.impl.CollectPackagesAction; using "check API error: "	com.miui.guardprovider.action.impl.CollectPackagesAction.a(android.content.Context,java.lang.Object)k5
+way	3.1.9-20261023.0	guard_has_root_manager	build af2.n	af2.n(com.miui.guardprovider.GuardApplication)boolean
+way	3.1.9-20261023.0	guard_has_root_manager	using "DeviceStateReporter", "root manager found: "	af2.n(com.miui.guardprovider.GuardApplication)boolean
+way	3.1.9-20261023.0	guard_report_state	build a3.run	a3.run()void
+way	3.1.9-20261023.0	guard_report_state	named run; using "DeviceStateReporter", "Reported device_state anomaly"	a3.run()void
+way	3.1.9-20261023.0	guard_upload_work	in com.miui.guardprovider.action.impl.PackageUploadWorker; using "PackageUploadWorker", "apkHash"	com.miui.guardprovider.action.impl.PackageUploadWorker.a()lj1

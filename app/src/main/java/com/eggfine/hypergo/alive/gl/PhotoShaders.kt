@@ -11,8 +11,8 @@ vec3 night(vec3 c) { return (c * (1. - .3 * uNight) - .5) * (1. - .1 * uNight) +
     /** Cuts the visible part out of the photo, whose first row is the top one. */
     const val CROP = Shaders.HEAD + """
 in vec2 vCoord; out vec4 color;
-uniform sampler2D uPicture; uniform vec4 uPart;
-void main() { color = vec4(texture(uPicture, uPart.xy + vec2(vCoord.x, 1. - vCoord.y) * uPart.zw).rgb, 1.); }
+uniform sampler2D uPicture; uniform vec4 uPart; uniform float uLight;
+void main() { color = vec4(texture(uPicture, uPart.xy + vec2(vCoord.x, 1. - vCoord.y) * uPart.zw).rgb * uLight, 1.); }
 """
 
     const val FILL = Shaders.HEAD + "out vec4 color; uniform vec3 uColor; void main() { color = vec4(uColor, 1.); }"
@@ -57,14 +57,14 @@ void main() {
     /** Rough glass that spreads over the photo in the shape of clouds. */
     const val FROST = Shaders.HEAD + """
 in vec2 vCoord; out vec4 color;
-uniform sampler2D uPicture, uGrain, uCloud; uniform vec2 uTile, uOffset; uniform float uFlat, uFront;
+uniform sampler2D uPicture, uGrain, uCloud; uniform vec2 uTile, uOffset; uniform float uFlat, uFront, uPush;
 float rough(vec2 at) { return max(texture(uGrain, at).r, uFlat); }
 void main() {
     vec2 down = vec2(vCoord.x, 1. - vCoord.y), at = vCoord;
     if (texture(uCloud, down * vec2(.5, .88) + uOffset).r > uFront + .05) {
         vec2 grain = down * uTile;
         float here = rough(grain), next = .571 / 512.;
-        vec2 push = vec2(rough(grain - vec2(next, 0.)) - here, rough(grain - vec2(0., next)) - here) * .1;
+        vec2 push = vec2(rough(grain - vec2(next, 0.)) - here, rough(grain - vec2(0., next)) - here) * uPush;
         at = clamp(vCoord + vec2(push.x, -push.y), 0., 1.);
     }
     color = vec4(texture(uPicture, at).rgb, 1.);

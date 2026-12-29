@@ -1,0 +1,50 @@
+hook	3.0.10-2026073010	xiaomi_mis_connect_unlock_device_is_phone_relay	com.xiaomi.mis.device.c.i()boolean
+hook	3.0.10-2026073010	xiaomi_mis_connect_unlock_osutil_intl_r	v2.w.r()boolean
+hook	3.0.10-2026073010	xiaomi_mis_connect_unlock_osutil_intl_s	v2.w.s()boolean
+hook	3.0.10-2026073010	xiaomi_mis_connect_unlock_osutil_region_t	v2.w.t()java.lang.String
+hook	3.0.10-2026073010	xiaomi_mis_connect_unlock_osutil_region_u	v2.w.u()java.lang.String
+hook	3.0.10-2026073010	xiaomi_mis_connect_unlock_osutil_region_v	v2.w.v()java.lang.String
+hook	3.0.10-2026073010	xiaomi_mis_connect_unlock_tdm_build_region	O0.s.B(java.lang.String,int,O0.a)java.lang.String
+hook	3.0.10-2026073010	xiaomi_mis_connect_unlock_team_upgrade_check	r1.G.g(int)boolean
+hook	3.0.10-2026073010	xiaomi_mis_connect_unlock_team_upgrade_min_lyra	r1.G.e()boolean
+hook	3.0.10-2026073010	xiaomi_mis_connect_unlock_team_upgrade_ver_low	r1.G.f(java.lang.String,long)boolean
+hook	3.0.13-2026111319	xiaomi_mis_connect_unlock_device_is_phone_relay	com.xiaomi.mis.device.c.i()boolean
+hook	3.0.13-2026111319	xiaomi_mis_connect_unlock_osutil_intl_r	w2.w.r()boolean
+hook	3.0.13-2026111319	xiaomi_mis_connect_unlock_osutil_intl_s	w2.w.s()boolean
+hook	3.0.13-2026111319	xiaomi_mis_connect_unlock_osutil_region_t	w2.w.t()java.lang.String
+hook	3.0.13-2026111319	xiaomi_mis_connect_unlock_osutil_region_u	w2.w.u()java.lang.String
+hook	3.0.13-2026111319	xiaomi_mis_connect_unlock_osutil_region_v	w2.w.v()java.lang.String
+hook	3.0.13-2026111319	xiaomi_mis_connect_unlock_tdm_build_region	P0.s.B(java.lang.String,int,P0.a)java.lang.String
+hook	3.0.13-2026111319	xiaomi_mis_connect_unlock_team_upgrade_check	s1.G.g(int)boolean
+hook	3.0.13-2026111319	xiaomi_mis_connect_unlock_team_upgrade_min_lyra	s1.G.e()boolean
+hook	3.0.13-2026111319	xiaomi_mis_connect_unlock_team_upgrade_ver_low	s1.G.f(java.lang.String,long)boolean
+way	3.0.10-2026073010	mis_device_is_phone_m	build com.xiaomi.mis.device.c.i	com.xiaomi.mis.device.c.i()boolean
+way	3.0.10-2026073010	mis_device_is_phone_m	in a class using "ro.build.characteristics"; inside com.xiaomi.mis; using "ro.miui.ui.version.code"	com.xiaomi.mis.device.c.i()boolean
+way	3.0.10-2026073010	mis_os_global_m	build v2.w.r	v2.w.r()boolean
+way	3.0.10-2026073010	mis_os_global_m	in next to #mis_os_region_m; using "IS_INTERNATIONAL_BUILD"	v2.w.r()boolean
+way	3.0.10-2026073010	mis_os_global_too_m	build v2.w.s	v2.w.s()boolean
+way	3.0.10-2026073010	mis_os_global_too_m	in next to #mis_os_region_m; calling #mis_os_global_m	v2.w.s()boolean
+way	3.0.10-2026073010	mis_os_region_m	build v2.w.v	v2.w.v()java.lang.String
+way	3.0.10-2026073010	mis_os_region_m	using "OsUtil", "getRegion Exception: "	v2.w.v()java.lang.String
+way	3.0.10-2026073010	mis_os_regions_m	build v2.w.t, v2.w.u	v2.w.t()java.lang.String v2.w.u()java.lang.String
+way	3.0.10-2026073010	mis_os_regions_m	in next to #mis_os_region_m; calling #mis_os_region_m	v2.w.t()java.lang.String v2.w.u()java.lang.String
+way	3.0.10-2026073010	mis_properties_cls	build O0.t	O0.t
+way	3.0.10-2026073010	mis_properties_cls	using "PropBuildRegion"	O0.t
+way	3.0.10-2026073010	mis_team_has_old_m	build r1.G.g	r1.G.g(int)boolean
+way	3.0.10-2026073010	mis_team_has_old_m	using "TeamUpgradeUtils", "the mis team upgrade service is disabled"	r1.G.g(int)boolean
+way	3.0.10-2026073010	mis_team_has_small_m	build r1.G.e	r1.G.e()boolean
+way	3.0.10-2026073010	mis_team_has_small_m	in next to #mis_team_has_old_m; using "the min lyra package is installed"	r1.G.e()boolean
+way	3.0.10-2026073010	mis_team_is_older_m	build r1.G.f	r1.G.f(java.lang.String,long)boolean
+way	3.0.10-2026073010	mis_team_is_older_m	in next to #mis_team_has_old_m; using " is not installed!"	r1.G.f(java.lang.String,long)boolean
+way	3.0.10-2026073010	mis_trusted_device_mgr_cls	build O0.s	O0.s
+way	3.0.10-2026073010	mis_trusted_device_mgr_cls	using "TrustedDeviceManager", "setNetworkingType networkingTypes:"	O0.s
+way	3.0.13-2026111319	mis_device_is_phone_m	in a class using "ro.build.characteristics"; inside com.xiaomi.mis; using "ro.miui.ui.version.code"	com.xiaomi.mis.device.c.i()boolean
+way	3.0.13-2026111319	mis_os_global_m	in next to #mis_os_region_m; using "IS_INTERNATIONAL_BUILD"	w2.w.r()boolean
+way	3.0.13-2026111319	mis_os_global_too_m	in next to #mis_os_region_m; calling #mis_os_global_m	w2.w.s()boolean
+way	3.0.13-2026111319	mis_os_region_m	using "OsUtil", "getRegion Exception: "	w2.w.v()java.lang.String
+way	3.0.13-2026111319	mis_os_regions_m	in next to #mis_os_region_m; calling #mis_os_region_m	w2.w.t()java.lang.String w2.w.u()java.lang.String
+way	3.0.13-2026111319	mis_properties_cls	using "PropBuildRegion"	P0.t
+way	3.0.13-2026111319	mis_team_has_old_m	using "TeamUpgradeUtils", "the mis team upgrade service is disabled"	s1.G.g(int)boolean
+way	3.0.13-2026111319	mis_team_has_small_m	in next to #mis_team_has_old_m; using "the min lyra package is installed"	s1.G.e()boolean
+way	3.0.13-2026111319	mis_team_is_older_m	in next to #mis_team_has_old_m; using " is not installed!"	s1.G.f(java.lang.String,long)boolean
+way	3.0.13-2026111319	mis_trusted_device_mgr_cls	using "TrustedDeviceManager", "setNetworkingType networkingTypes:"	P0.s

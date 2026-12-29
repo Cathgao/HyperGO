@@ -1,5 +1,6 @@
 package com.eggfine.hypergo.hook.rules.security
 
+import com.eggfine.hypergo.hook.compat.TrustServiceTargets
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.ReflectHelper
@@ -28,27 +29,23 @@ class MiTrustServiceHookStrategy : HookStrategy {
     ): List<XposedInterface.HookHandle> {
         val handles = mutableListOf<XposedInterface.HookHandle>()
 
-        ReflectHelper.loadClassOrNull(classLoader, "X0.b")?.let { cls ->
-            ReflectHelper.findAllMethodsByNameOrR8(cls, "getDeviceStatus")
-                .filter { it.parameterCount == 4 && it.returnType == Void.TYPE }
-                .forEach { m ->
-                    ReflectHelper.hookSafe(module, "${id}_device_status", m) { chain ->
-                        if (!config.moduleEnabled || !config.system.security.blockMiTrustDeviceStatus) {
-                            return@hookSafe chain.proceed()
-                        }
-                        val deviceId = chain.getArg(0) as? String ?: ""
-                        val callback = chain.getArg(1)
-                        if (callback != null) {
-                            runCatching {
-                                val onResult = callback.javaClass.methods.firstOrNull {
-                                    it.name == "onResult" && it.parameterCount == 3
-                                }
-                                onResult?.invoke(callback, deviceId, 4, "disabled by user")
-                            }
-                        }
-                        null
-                    }?.let { handles.add(it) }
+        TrustServiceTargets.deviceStatus.find(classLoader)?.let { m ->
+            ReflectHelper.hookSafe(module, "${id}_device_status", m) { chain ->
+                if (!config.moduleEnabled || !config.system.security.blockMiTrustDeviceStatus) {
+                    return@hookSafe chain.proceed()
                 }
+                val deviceId = chain.getArg(0) as? String ?: ""
+                val callback = chain.getArg(1)
+                if (callback != null) {
+                    runCatching {
+                        val onResult = callback.javaClass.methods.firstOrNull {
+                            it.name == "onResult" && it.parameterCount == 3
+                        }
+                        onResult?.invoke(callback, deviceId, 4, "disabled by user")
+                    }
+                }
+                null
+            }?.let { handles.add(it) }
         }
 
         return handles

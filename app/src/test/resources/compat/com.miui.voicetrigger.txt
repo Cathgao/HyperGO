@@ -1,0 +1,10 @@
+hook	10.0.19.0-xiaomi	ecosystem_voicetrigger_net_check_true	v0.z.c(android.content.Context)boolean
+hook	10.0.19.0-xiaomi	ecosystem_voicetrigger_wake_word_offline_ok	v0.X.b(java.lang.String,android.content.Context)v0.X$b
+hook	10.0.23.0-xiaomi	ecosystem_voicetrigger_net_check_true	v0.z.c(android.content.Context)boolean
+hook	10.0.23.0-xiaomi	ecosystem_voicetrigger_wake_word_offline_ok	v0.X.b(java.lang.String,android.content.Context)v0.X$b
+way	10.0.19.0-xiaomi	vt_offline_net_check	build v0.z.c	v0.z.c(android.content.Context)boolean
+way	10.0.19.0-xiaomi	vt_offline_net_check	using "connectivity"	v0.z.c(android.content.Context)boolean
+way	10.0.19.0-xiaomi	vt_offline_word_checker	build v0.X.b	v0.X.b(java.lang.String,android.content.Context)v0.X$b
+way	10.0.19.0-xiaomi	vt_offline_word_checker	using "WakeWordChecker", "check, word=", "accuracy"	v0.X.b(java.lang.String,android.content.Context)v0.X$b
+way	10.0.23.0-xiaomi	vt_offline_net_check	using "connectivity"	v0.z.c(android.content.Context)boolean
+way	10.0.23.0-xiaomi	vt_offline_word_checker	using "WakeWordChecker", "check, word=", "accuracy"	v0.X.b(java.lang.String,android.content.Context)v0.X$b

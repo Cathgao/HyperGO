@@ -36,8 +36,10 @@ class HookRouter {
         }
         HookReport.begin(CrashGuard.SYSTEM, SYSTEM_SERVER)
         val boot = CrashGuard.onBoot(module, config.system.engineering.safeModeFuseEnabled)
+        // Apps that live in this process, like Telecom, follow what was decided for the system.
+        isAsked = true
+        HookReport.isPaused = boot != CrashGuard.Boot.NORMAL
         if (boot == CrashGuard.Boot.NOTHING) return
-        HookReport.isPaused = boot == CrashGuard.Boot.ONLY_BRIDGE
         installStrategies(
             module = module,
             matched = HookRegistry.system().filter { !HookReport.isPaused || it is SystemBridge.Strategy },
@@ -178,7 +180,7 @@ class HookRouter {
         strategies.clear()
     }
 
-    private companion object {
+    companion object {
         const val SYSTEM_SERVER = "system_server"
     }
 }

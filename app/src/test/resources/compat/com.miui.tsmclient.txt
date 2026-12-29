@@ -1,0 +1,3 @@
+hook	26.10.09.4.f	ecosystem_tsmclient_swipe_on_destroy	com.miui.tsmclient.ui.quick.DoubleClickActivity.onDestroy()void
+hook	26.10.09.4.f	ecosystem_tsmclient_swipe_on_resume	com.miui.tsmclient.ui.quick.DoubleClickActivity.onResume()void
+hook	26.10.09.4.f	ecosystem_tsmclient_swipe_on_stop	com.miui.tsmclient.ui.BaseActivity.onStop()void

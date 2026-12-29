@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import android.net.Uri
 import com.eggfine.hypergo.BuildConfig
 import com.eggfine.hypergo.R
+import com.eggfine.hypergo.alive.AliveSettings
 import org.json.JSONException
 import org.json.JSONObject
 import java.text.SimpleDateFormat
@@ -25,19 +26,31 @@ object BackupAndRestoreHelper {
     }
 
     fun exportToUri(context: Context, prefs: HyperGoPreferences, uri: Uri): Result<Int> = runCatching {
-        val root = toJson(prefs)
+        val alive = AliveSettings.of(context).saved()
+        val root = toJson(prefs, alive)
         context.contentResolver.openOutputStream(uri)?.use { out ->
             out.write(root.toString(2).toByteArray(Charsets.UTF_8))
             out.flush()
         } ?: error(context.getString(R.string.backup_open_output_failed))
-        root.getJSONObject("entries").length()
+        root.getJSONObject("entries").length() + alive.size
     }
 
     /** All settings in the form of a backup. */
-    fun toJson(prefs: HyperGoPreferences): JSONObject {
-        val allMap = prefs.readAllLocalPrefsSnapshot()
+    fun toJson(prefs: HyperGoPreferences, alive: Map<String, Any> = emptyMap()): JSONObject = JSONObject().apply {
+        put("schema", 1)
+        put("app", "HyperGO")
+        put("versionName", BuildConfig.VERSION_NAME)
+        put("versionCode", BuildConfig.VERSION_CODE)
+        put("exportedAt", System.currentTimeMillis())
+        put("entries", typed(prefs.readAllLocalPrefsSnapshot()))
+        // The wallpaper keeps its choices to itself. Older versions pass over them.
+        if (alive.isNotEmpty()) put("alive", typed(alive))
+    }
+
+    /** Each value with its type, as JSON does not tell all of them apart. */
+    private fun typed(values: Map<String, Any?>): JSONObject {
         val entriesObj = JSONObject()
-        for ((key, value) in allMap) {
+        for ((key, value) in values) {
             if (key.startsWith("_hypergo_")) continue
             val entry = JSONObject()
             when (value) {
@@ -65,27 +78,10 @@ object BackupAndRestoreHelper {
             }
             entriesObj.put(key, entry)
         }
-
-        return JSONObject().apply {
-            put("schema", 1)
-            put("app", "HyperGO")
-            put("versionName", BuildConfig.VERSION_NAME)
-            put("versionCode", BuildConfig.VERSION_CODE)
-            put("exportedAt", System.currentTimeMillis())
-            put("entries", entriesObj)
-        }
+        return entriesObj
     }
 
-    /** A file that may hold settings; larger ones do not. */
-    fun readText(context: Context, uri: Uri): String? = context.contentResolver.openInputStream(uri)?.use { input ->
-        val bytes = input.readNBytes(MAX_FILE_BYTES + 1)
-        if (bytes.size > MAX_FILE_BYTES) null else String(bytes, Charsets.UTF_8)
-    }
-
-    /** The backup in [text], without changing anything; `null` when it is something else. */
-    fun parse(text: String): BackupContent? = try {
-        val root = JSONObject(text)
-        val entries = root.getJSONObject("entries")
+    private fun untyped(entries: JSONObject): Map<String, Any> {
         val values = LinkedHashMap<String, Any>()
         for (key in entries.keys()) {
             if (key.startsWith("_hypergo_")) continue
@@ -99,7 +95,21 @@ object BackupAndRestoreHelper {
                 else -> continue
             }
         }
-        BackupContent(values = values, exportedAt = root.optLong("exportedAt")).takeIf { values.isNotEmpty() }
+        return values
+    }
+
+    /** A file that may hold settings; larger ones do not. */
+    fun readText(context: Context, uri: Uri): String? = context.contentResolver.openInputStream(uri)?.use { input ->
+        val bytes = input.readNBytes(MAX_FILE_BYTES + 1)
+        if (bytes.size > MAX_FILE_BYTES) null else String(bytes, Charsets.UTF_8)
+    }
+
+    /** The backup in [text], without changing anything; `null` when it is something else. */
+    fun parse(text: String): BackupContent? = try {
+        val root = JSONObject(text)
+        val values = untyped(root.getJSONObject("entries"))
+        val alive = root.optJSONObject("alive")?.let(::untyped).orEmpty()
+        BackupContent(values, root.optLong("exportedAt"), alive).takeIf { values.isNotEmpty() || alive.isNotEmpty() }
     } catch (_: JSONException) {
         null
     }
@@ -139,7 +149,9 @@ object BackupAndRestoreHelper {
 class BackupContent(
     val values: Map<String, Any>,
     /** When it was exported, or 0 when the file does not say. */
-    val exportedAt: Long
+    val exportedAt: Long,
+    /** The choices for the Alive wallpapers. A backup from before does not have them. */
+    val alive: Map<String, Any> = emptyMap()
 )
 
 /** Read-only preferences over a map, so a backup can be compared before it is applied. */

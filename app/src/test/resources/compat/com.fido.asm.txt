@@ -1,0 +1,36 @@
+hook	220260918	util_mifido_unlock_passkeys_app_auth_b_0	d5.b.b(java.lang.String,java.lang.String,java.lang.String,java.lang.String,boolean,java.lang.String[])n2.d
+hook	220260918	util_mifido_unlock_passkeys_app_auth_c_1	d5.b.c(java.lang.String,java.lang.String,java.lang.String,java.lang.String)n2.d
+hook	220260918	util_mifido_unlock_passkeys_app_auth_d_2	d5.b.d(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String[])n2.d
+hook	220260918	util_mifido_unlock_passkeys_app_client_q	n2.a.q()boolean
+hook	220260918	util_mifido_unlock_passkeys_browser_client_q	n2.b.q()boolean
+hook	220260918	util_mifido_unlock_passkeys_browser_client_r	n2.b.r()boolean
+hook	220260918	util_mifido_unlock_passkeys_facet_validator_a	n2.c.a(android.content.Context,java.lang.String,java.lang.String,java.lang.String,f2.l)void
+hook	220260918	util_mifido_unlock_passkeys_facet_validator_f	n2.c.f(android.content.Context,t2.c,com.fido.fido2.client.logical.transport.b)void
+hook	220260918	util_mifido_unlock_passkeys_transport_validate_facet	z1.a.isValidateFacet()boolean
+hook	220261023	util_mifido_unlock_passkeys_app_auth_b_0	d5.b.b(java.lang.String,java.lang.String,java.lang.String,java.lang.String,boolean,java.lang.String[])n2.d
+hook	220261023	util_mifido_unlock_passkeys_app_auth_c_1	d5.b.c(java.lang.String,java.lang.String,java.lang.String,java.lang.String)n2.d
+hook	220261023	util_mifido_unlock_passkeys_app_auth_d_2	d5.b.d(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String[])n2.d
+hook	220261023	util_mifido_unlock_passkeys_app_client_q	n2.a.q()boolean
+hook	220261023	util_mifido_unlock_passkeys_browser_client_q	n2.b.q()boolean
+hook	220261023	util_mifido_unlock_passkeys_browser_client_r	n2.b.r()boolean
+hook	220261023	util_mifido_unlock_passkeys_facet_validator_a	n2.c.a(android.content.Context,java.lang.String,java.lang.String,java.lang.String,f2.l)void
+hook	220261023	util_mifido_unlock_passkeys_facet_validator_f	n2.c.f(android.content.Context,t2.c,com.fido.fido2.client.logical.transport.b)void
+hook	220261023	util_mifido_unlock_passkeys_transport_validate_facet	z1.a.isValidateFacet()boolean
+way	220260918	mifido_app_auth_mgr_cls	build d5.b	d5.b
+way	220260918	mifido_app_auth_mgr_cls	using "https://api.account.xiaomi.com/pass/verify/assetlink", "checkBrowserAppAuthenticationSync>>>"	d5.b
+way	220260918	mifido_app_client_validate	build n2.a.q	n2.a.q()boolean
+way	220260918	mifido_app_client_validate	using "AppClient", "validateFacetId:", "validateFacetId failed"	n2.a.q()boolean
+way	220260918	mifido_browser_client_app	build n2.b.q	n2.b.q()boolean
+way	220260918	mifido_browser_client_app	using "BrowserClient", "validateFacetIdApp:"	n2.b.q()boolean
+way	220260918	mifido_browser_client_web	build n2.b.r	n2.b.r()boolean
+way	220260918	mifido_browser_client_web	using "BrowserClient", "validateFacetIdBrowser:"	n2.b.r()boolean
+way	220260918	mifido_facet_validator_cls	build n2.c	n2.c
+way	220260918	mifido_facet_validator_cls	using "FacetIDsValidator must run work thread", "VendorValidateListener execute"	n2.c
+way	220260918	mifido_is_validate_facet	build z1.a.isValidateFacet	z1.a.isValidateFacet()boolean
+way	220260918	mifido_is_validate_facet	named isValidateFacet	z1.a.isValidateFacet()boolean
+way	220261023	mifido_app_auth_mgr_cls	using "https://api.account.xiaomi.com/pass/verify/assetlink", "checkBrowserAppAuthenticationSync>>>"	d5.b
+way	220261023	mifido_app_client_validate	using "AppClient", "validateFacetId:", "validateFacetId failed"	n2.a.q()boolean
+way	220261023	mifido_browser_client_app	using "BrowserClient", "validateFacetIdApp:"	n2.b.q()boolean
+way	220261023	mifido_browser_client_web	using "BrowserClient", "validateFacetIdBrowser:"	n2.b.r()boolean
+way	220261023	mifido_facet_validator_cls	using "FacetIDsValidator must run work thread", "VendorValidateListener execute"	n2.c
+way	220261023	mifido_is_validate_facet	named isValidateFacet	z1.a.isValidateFacet()boolean

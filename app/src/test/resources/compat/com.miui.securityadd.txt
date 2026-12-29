@@ -1,0 +1,9 @@
+hook	9.52.56-261030.0.1	security_add_toolbox_clean_desktop_rec_4	com.market.internal.DesktopRecommendManager.loadDesktopRecommendInfo(long,java.lang.String,java.util.List,com.market.sdk.DesktopRecommendCallback)void
+hook	9.52.56-261030.0.1	security_add_toolbox_clean_gb_config_json	com.miui.gamebooster.SysInfoUtil.getConfigrationJson(android.content.Context)java.lang.String
+hook	9.52.56-261030.0.1	security_add_toolbox_clean_xunyou_showPrivacyConfirmDialog	com.miui.gamebooster.xunyou.XunyouNewUserDialogHelper.showPrivacyConfirmDialog(android.app.Activity)void
+hook	9.52.56-261030.0.1	security_add_toolbox_clean_xunyou_showXunyouNewUserDialog	com.miui.gamebooster.xunyou.XunyouNewUserDialogHelper.showXunyouNewUserDialog(android.app.Activity)void
+way	9.52.56-261030.0.1	secadd_gb_config_json	name com.miui.gamebooster.SysInfoUtil.getConfigrationJson	com.miui.gamebooster.SysInfoUtil.getConfigrationJson(android.content.Context)java.lang.String
+way	9.52.56-261030.0.1	secadd_gb_config_json	using "is_international", "gpu_enable"	com.miui.gamebooster.SysInfoUtil.getConfigrationJson(android.content.Context)java.lang.String
+way	9.52.56-261030.0.1	secadd_xunyou_new_user_dlg	name com.miui.gamebooster.xunyou.XunyouNewUserDialogHelper.showXunyouNewUserDialog	com.miui.gamebooster.xunyou.XunyouNewUserDialogHelper.showXunyouNewUserDialog(android.app.Activity)void
+way	9.52.56-261030.0.1	secadd_xunyou_new_user_dlg	using "gt_xunyou_net_privacy_alter_not_show"	com.miui.gamebooster.xunyou.XunyouNewUserDialogHelper.showXunyouNewUserDialog(android.app.Activity)void
+way	9.52.56-261030.0.1	secadd_xunyou_privacy	name com.miui.gamebooster.xunyou.XunyouNewUserDialogHelper.showPrivacyConfirmDialog	com.miui.gamebooster.xunyou.XunyouNewUserDialogHelper.showPrivacyConfirmDialog(android.app.Activity)void

@@ -1,0 +1,5 @@
+hook	1.12.0.10.25	util_cloudservice_unlock_sync_sync_list_keep_all	Y4.a$c.a(android.content.Context,java.util.List)void
+hook	1.12.0.10.60	util_cloudservice_unlock_sync_sync_list_keep_all	a5.a$c.a(android.content.Context,java.util.List)void
+way	1.12.0.10.25	cloudservice_sync_filter	build Y4.a$c.a	Y4.a$c.a(android.content.Context,java.util.List)void
+way	1.12.0.10.25	cloudservice_sync_filter	using "support_google_csp_sync"	Y4.a$c.a(android.content.Context,java.util.List)void
+way	1.12.0.10.60	cloudservice_sync_filter	using "support_google_csp_sync"	a5.a$c.a(android.content.Context,java.util.List)void

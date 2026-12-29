@@ -18,23 +18,59 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.random.Random
 
-/** What the words say and how they look. */
-internal class WordSetup(val text: String, val vertical: Boolean, val style: WordStyle, val set: WordSet, val seed: Int) {
+/** How the words differ from the original, mostly as shares of it. [y] is where they stand on the always-on display. */
+internal data class WordTune(
+    val size: Float = 1f, val spacing: Float = 0f, val y: Float = .322f, val pieces: Float = 1f, val blur: Float = 1f, val lean: Float = 1f
+)
+
+/** What the words say and how they look. [late] has the colours of the night, unless they follow those of the day. */
+internal class WordSetup(
+    val text: String, val vertical: Boolean, val style: WordStyle, val set: WordSet, val seed: Int,
+    val font: WordFont, val late: WordStyle? = null, val tune: WordTune = WordTune()
+) {
+    /** Whether a picture that is already there can turn into [other], as only colours differ. */
+    fun fits(other: WordSetup) = text == other.text && vertical == other.vertical && set === other.set && seed == other.seed &&
+        font.family == other.font.family && font.file == other.font.file && font.weight == other.font.weight &&
+        style.blur.contentEquals(other.style.blur) && tune.copy(lean = 1f) == other.tune.copy(lean = 1f)
+
     companion object {
         const val TEXT = "word_text"
+        const val FONT = "word_font"
+        const val FONT_NAME = "word_font_name"
+        const val WEIGHT = "word_weight"
         const val VERTICAL = "word_vertical"
         const val STYLE = "word_style"
         const val LAYOUT = "word_layout"
         const val DEFAULT_TEXT = "热爱无界"
         const val MAX_LENGTH = 16
 
-        fun of(context: Context): WordSetup {
-            val settings = AliveSettings.of(context)
+        fun of(context: Context, design: AliveDesign? = null): WordSetup {
             val book = WordBook.of(context)
+            if (design == null) return shared(context, book)
+            fun number(key: String) = design.numbers[key] ?: AliveKnobs.number(AliveSeries.WORD, key).usual
+            val style = book.styles[number(STYLE).toInt().coerceIn(book.styles.indices)]
+            val seed = number(LAYOUT).toInt()
+            return WordSetup(
+                design.texts[TEXT] ?: DEFAULT_TEXT, number(VERTICAL) >= .5f, style.with(design, false), book.sets[seed.mod(book.sets.size)], seed,
+                fontOf(context, design), if (design.ownNight) style.with(design, true) else null,
+                WordTune(number(AliveKnobs.TEXT_SIZE), number(AliveKnobs.SPACING), number(AliveKnobs.TEXT_Y), number(AliveKnobs.PIECES), number(AliveKnobs.BLUR), number(AliveKnobs.LEAN))
+            )
+        }
+
+        /** Without a choice, or without the file, the words are written with the font of the system. */
+        fun fontOf(context: Context, design: AliveDesign): WordFont {
+            val name = design.texts[FONT] ?: WordFont.SANS
+            val weight = (design.numbers[WEIGHT] ?: 600f).toInt()
+            return if (WordFont.isKnown(name)) WordFont(name, null, weight) else WordFont(WordFont.SANS, AliveFiles.font(context, name), weight)
+        }
+
+        private fun shared(context: Context, book: WordBook): WordSetup {
+            val settings = AliveSettings.of(context)
             val layout = settings.int(LAYOUT)
             return WordSetup(
                 settings.text(TEXT, DEFAULT_TEXT).ifBlank { DEFAULT_TEXT }, settings.int(VERTICAL, 1) == 1,
-                book.styles[settings.int(STYLE).coerceIn(book.styles.indices)], book.sets[layout.mod(book.sets.size)], layout
+                book.styles[settings.int(STYLE).coerceIn(book.styles.indices)], book.sets[layout.mod(book.sets.size)], layout,
+                WordFont(WordFont.ORIGINAL, null, 600)
             )
         }
     }
@@ -44,7 +80,62 @@ internal class WordSetup(val text: String, val vertical: Boolean, val style: Wor
 internal class WordStyle(
     val back: List<Int>, val text: List<Int>, val stops: FloatArray, val center: FloatArray?,
     val night: FloatArray, val from: IntArray, val to: IntArray, val blur: FloatArray
-)
+) {
+    /** The colour that a knob of the workshop changes, as it is here. */
+    fun colorOf(knob: String): Int = 0xffffff and when (knob) {
+        "back1" -> back.first()
+        "back2" -> back[back.size / 2]
+        "back3" -> back.last()
+        "ink1" -> text.first()
+        "ink2" -> text.last()
+        else -> from[LEADERS[knob.last().digitToInt() - 1]]
+    }
+
+    /**
+     * With the colours of [design], which are three for the background, two for the text and three for the strokes. At
+     * night they are darker, except for those that were picked for the night.
+     */
+    fun with(design: AliveDesign, night: Boolean): WordStyle {
+        fun own(knob: String, late: Boolean) = design.colors[AliveDesign.slot(knob, null, late)]
+        // Day and night turn into each other, so both have three colours as soon as one of them has a picked one.
+        val ground = GROUND.any { own(it, false) != null || design.ownNight && own(it, true) != null }
+        val day = painted(ground) { own(it, false) }
+        return if (night) day.late().painted(ground) { own(it, true) } else day
+    }
+
+    private fun late(): WordStyle {
+        fun strokes(colors: IntArray) = IntArray(colors.size) { colors[it] and 0xff000000.toInt() or nightOf(colors[it] and 0xffffff, 1) }
+        return WordStyle(back.map { nightOf(it and 0xffffff, 0) }, text, stops, center, night, strokes(from), strokes(to), blur)
+    }
+
+    private fun painted(ground: Boolean, own: (String) -> Int?): WordStyle {
+        fun now(knob: String) = own(knob) ?: colorOf(knob)
+        fun strokes(colors: IntArray) = IntArray(colors.size) { cell ->
+            val knob = "stroke${cell % 3 + 1}"
+            val picked = own(knob)
+            // How strong a colour is stays as it was, and so does how much lighter one end is.
+            if (picked == null) colors[cell] else colors[cell] and 0xff000000.toInt() or AliveKnobs.adapt(picked, colorOf(knob), colors[cell] and 0xffffff)
+        }
+        return WordStyle(
+            if (ground) GROUND.map(::now) else back,
+            if (own("ink1") != null || own("ink2") != null) listOf(now("ink1"), now("ink2")) else text,
+            if (ground) floatArrayOf(0f, if (back.size > 2) stops[back.size / 2] else .5f, 1f) else stops,
+            center, night, strokes(from), strokes(to), blur
+        )
+    }
+
+    /** How [color] looks at night. [kind] 0 is the background and 1 the strokes. */
+    fun nightOf(color: Int, kind: Int): Int {
+        val (h, s, l) = MusicColors.hsl(color)
+        return MusicColors.rgb(h, (s * night[2 * kind]).coerceIn(0f, 1f), (l * night[2 * kind + 1]).coerceIn(0f, 1f))
+    }
+
+    private companion object {
+        /** The strongest cell of each group of strokes. */
+        val LEADERS = intArrayOf(6, 1, 2)
+        val GROUND = listOf("back1", "back2", "back3")
+    }
+}
 
 /** Where the parts go. In mirrored sets the colours of the left and right cells change places. */
 internal class WordSet(val cells: List<WordCell>, val mirrored: Boolean)
@@ -97,7 +188,7 @@ internal class WordBook(text: String) {
  * A short text on black. When the screen lights up, its strokes fly apart and settle as a picture;
  * unlocking brings the picture closer and softens it.
  */
-internal class WordRenderer(context: Context, private val setup: WordSetup) : AliveRenderer() {
+internal class WordRenderer(context: Context, private var setup: WordSetup) : AliveRenderer() {
     private class Piece(val outline: WordOutline, val glyph: Int) {
         lateinit var spot: WordSpot
         var mask: GlTexture? = null
@@ -113,7 +204,7 @@ internal class WordRenderer(context: Context, private val setup: WordSetup) : Al
         var color = 9
     }
 
-    private val style = setup.style
+    private val style get() = setup.style
     private val back = GlProgram(Shaders.SCREEN_VERTEX, WordShaders.BACK)
     private val program = GlProgram(WordShaders.PIECE_VERTEX, WordShaders.PIECE_FRAGMENT)
     private val layer = GlProgram(Shaders.SCREEN_VERTEX, Shaders.LAYER)
@@ -153,7 +244,7 @@ internal class WordRenderer(context: Context, private val setup: WordSetup) : Al
                 else -> { characters += character; rules += if (WordGlyphs.breaksAnywhere(character)) 1 else 0 }
             }
         }
-        val glyphs = WordGlyphs(context).of(characters.take(WordSetup.MAX_LENGTH))
+        val glyphs = WordGlyphs(context, setup.font).of(characters.take(WordSetup.MAX_LENGTH))
         val known = glyphs.indices.filter { glyphs[it].outlines.isNotEmpty() }
         advance = FloatArray(known.size) { glyphs[known[it]].advance }
         space = FloatArray(known.size) { if (known[it] in gaps) .3f else 0f }
@@ -163,6 +254,13 @@ internal class WordRenderer(context: Context, private val setup: WordSetup) : Al
             if (rules[i] > 0 || i + 1 < characters.size && WordGlyphs.breaksAnywhere(characters[i + 1])) max(1, rules[i]) else 0
         }
         pieces = known.flatMapIndexed { n, i -> glyphs[i].outlines.map { Piece(it, n) } }
+    }
+
+    /** The same words in other colours, at once. */
+    fun take(next: WordSetup): Boolean {
+        if (!setup.fits(next)) return false
+        setup = next
+        return true
     }
 
     override fun awakeSeconds(scene: AliveScene) = .1f
@@ -178,13 +276,16 @@ internal class WordRenderer(context: Context, private val setup: WordSetup) : Al
         veil?.delete()
         veil = null
         dp = min(width, height) / 360f
-        block = WordText.arrange(advance, space, breaks, setup.vertical, dp)
+        val tune = setup.tune
+        block = WordText.arrange(advance, space, breaks, setup.vertical, dp, tune.size, tune.spacing)
         blockLeft = (width - block.width) / 2f
-        blockTop = height * .322f - block.height / 2f
+        blockTop = height * tune.y - block.height / 2f
+        // Large ones move away from the edge.
+        if (tune != WordTune()) blockTop = blockTop.coerceIn(48f * dp, max(48f * dp, height - 48f * dp - block.height))
         val spots = WordScatter(width.toFloat(), height.toFloat(), dp, setup.set.cells, Random(setup.seed * 7919 + setup.text.hashCode()))
             .place(pieces.map { it.outline.part })
         pieces.forEachIndexed { i, piece ->
-            piece.spot = spots[i]
+            piece.spot = spots[i].let { if (it.cell < 0) it else WordSpot(it.x, it.y, it.size * tune.pieces, it.cell) }
             piece.color = if (piece.spot.cell < 0) 9 else if (setup.set.mirrored) MIRROR[piece.spot.cell] else piece.spot.cell
             val glyph = piece.glyph
             // A narrow letter stands in the middle of its place in a column.
@@ -200,7 +301,7 @@ internal class WordRenderer(context: Context, private val setup: WordSetup) : Al
     private fun paint(piece: Piece) {
         piece.mask?.delete()
         val seen = piece.spot.cell >= 0
-        val soft = if (seen) style.blur[piece.color] * width / 1080f else 0f
+        val soft = if (seen) style.blur[piece.color] * setup.tune.blur * width / 1080f else 0f
         val size = max(block.size, if (seen) piece.spot.size * 1.1f else min(piece.spot.size, block.size * 1.5f))
         val bounds = piece.outline.bounds
         val pad = 2f + soft * 2.2f
@@ -296,7 +397,7 @@ internal class WordRenderer(context: Context, private val setup: WordSetup) : Al
         for (piece in pieces) {
             if (piece.spot.cell < 0) continue
             // Sharp parts seem nearer, so they move more.
-            val reach = 35f * dp * (1f - style.blur[piece.color] / 20f)
+            val reach = 35f * dp * (1f - style.blur[piece.color] / 20f) * setup.tune.lean
             val toX = (reach * (turn - zero[0]) / 80f).coerceIn(-reach, reach)
             val toY = (-reach * (lean - zero[1]) / 80f).coerceIn(-reach, reach)
             if (abs(toX - piece.tiltX.goal) + abs(toY - piece.tiltY.goal) < .5f) continue
@@ -349,7 +450,7 @@ internal class WordRenderer(context: Context, private val setup: WordSetup) : Al
         val stop = FloatArray(5)
         for (i in 0..4) {
             val k = min(i, count - 1)
-            tone(style.back[k], 0).copyInto(color, i * 3)
+            tone(style.back[k], 0, setup.late?.back?.get(k)).copyInto(color, i * 3)
             stop[i] = if (i < count) style.stops[k] else 1f + i
         }
         back.set3("uColor", color, 0, 5)
@@ -360,13 +461,12 @@ internal class WordRenderer(context: Context, private val setup: WordSetup) : Al
         screen.draw()
     }
 
-    /** A colour between day and night. [kind] 0 is the background and 1 the strokes. */
-    private fun tone(color: Int, kind: Int): FloatArray {
+    /** A colour between day and night. [kind] 0 is the background and 1 the strokes. [own] is that of the night if it does not follow. */
+    private fun tone(color: Int, kind: Int, own: Int?): FloatArray {
         val day = (color and 0xffffff).rgb()
         val n = night.value.coerceIn(0f, 1f)
         if (n == 0f) return day
-        val (h, s, l) = MusicColors.hsl(color and 0xffffff)
-        val late = MusicColors.rgb(h, (s * style.night[2 * kind]).coerceIn(0f, 1f), (l * style.night[2 * kind + 1]).coerceIn(0f, 1f)).rgb()
+        val late = (own?.and(0xffffff) ?: style.nightOf(color and 0xffffff, kind)).rgb()
         return FloatArray(3) { day[it] + (late[it] - day[it]) * n }
     }
 
@@ -402,8 +502,8 @@ internal class WordRenderer(context: Context, private val setup: WordSetup) : Al
             (part.width + 2f * piece.margin) * home / block.width, (part.height + 2f * piece.margin) * home / block.height)
         program.set("uInset", piece.margin * size / h, part.height * size / h)
         program.set("uText", text)
-        val from = tone(style.from[piece.color], 1)
-        val to = tone(style.to[piece.color], 1)
+        val from = tone(style.from[piece.color], 1, setup.late?.from?.get(piece.color))
+        val to = tone(style.to[piece.color], 1, setup.late?.to?.get(piece.color))
         program.set("uFrom", from[0], from[1], from[2], (style.from[piece.color] ushr 24) / 255f)
         program.set("uTo", to[0], to[1], to[2], (style.to[piece.color] ushr 24) / 255f)
         program.texture("uMask", mask)

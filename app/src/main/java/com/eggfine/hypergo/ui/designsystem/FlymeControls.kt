@@ -249,10 +249,13 @@ internal fun FlymeArrow() = Icon(
 
 /** The current value stands below the title, as on every list preference. */
 @Composable
-internal fun FlymeChoice(title: String, options: List<String>, selectedIndex: Int, onSelectedIndexChange: (Int) -> Unit) {
+internal fun FlymeChoice(
+    title: String, options: List<String>, selectedIndex: Int, shown: String? = options.getOrNull(selectedIndex), again: Boolean = false,
+    onSelectedIndexChange: (Int) -> Unit
+) {
     var open by remember { mutableStateOf(false) }
-    FlymeRow(title, options.getOrNull(selectedIndex), Modifier.clickable { open = true }) {
+    FlymeRow(title, shown, Modifier.clickable { open = true }) {
         Icon(painterResource(R.drawable.flyme_choice), null, Modifier.size(24.dp), LocalFlymeTones.current.strong)
     }
-    FlymeChoiceSheet(open, title, options, selectedIndex, { open = false }, onSelectedIndexChange)
+    FlymeChoiceSheet(open, title, options, selectedIndex, { open = false }, again, onSelectedIndexChange)
 }

@@ -105,5 +105,7 @@ enum class HyperGoSubPage(@StringRes val titleRes: Int, val flymeDetail: Boolean
     FLYME_STYLE(R.string.fly_style, true),
     FLYME_ALIVE(R.string.alive_title, true),
     FLYME_ALIVE_ALL(R.string.alive_title, true),
-    FLYME_ICONS(R.string.fly_icons, true)
+    FLYME_ALIVE_AUTO(R.string.alive_auto_page, true),
+    FLYME_ICONS(R.string.fly_icons, true),
+    FLYME_RINGS(R.string.fly_rings, true)
 }

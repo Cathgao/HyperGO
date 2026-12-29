@@ -1,14 +1,11 @@
 package com.eggfine.hypergo.hook.rules.subscreen
 
-import com.eggfine.hypergo.hook.core.DexKitCacheManager
-import com.eggfine.hypergo.hook.core.DexMethodDescriptor
+import com.eggfine.hypergo.hook.compat.PersonalAssistantTargets
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
-import org.luckypray.dexkit.query.FindClass
-import org.luckypray.dexkit.query.matchers.ClassMatcher
 import java.lang.reflect.Modifier
 import java.util.ArrayList
 
@@ -177,31 +174,8 @@ class PersonalAssistantSubScreenStrategy : HookStrategy {
             }
         }
 
-        // 3e. WidgetBackgroundBlurManager (`com.miui.personalassistant.core.blur.b`).e(): boolean -> true
-        val blurEnableMethod = ReflectHelper.loadClassOrNull(
-            classLoader,
-            "com.miui.personalassistant.core.blur.b"
-        )?.let { cls ->
-            ReflectHelper.findMethodExactOrR8(cls, "e")
-                ?.takeIf { Modifier.isStatic(it.modifiers) && it.returnType == Boolean::class.javaPrimitiveType }
-        } ?: DexKitCacheManager.getOrFindMethod("pa_widget_blur_enabled") { bridge ->
-            val clsData = bridge.findClass(
-                FindClass.create().matcher(
-                    ClassMatcher.create().usingStrings(
-                        "WidgetBackgroundBlurManager",
-                        "clearContainerBlur: blur switch off"
-                    )
-                )
-            ).firstOrNull() ?: return@getOrFindMethod null
-            val md = clsData.methods.firstOrNull {
-                Modifier.isStatic(it.modifiers) &&
-                    it.returnTypeName == "boolean" &&
-                    it.paramTypeNames.isEmpty()
-            } ?: return@getOrFindMethod null
-            DexMethodDescriptor(md.className, md.methodName, md.paramTypeNames)
-        }?.resolve(classLoader)
-
-        blurEnableMethod?.let { m ->
+        // 3e. WidgetBackgroundBlurManager -> true
+        PersonalAssistantTargets.isBlurOn.find(classLoader)?.let { m ->
             ReflectHelper.hookSafe(module, "${id}_pa_widget_blur_enable", m) { chain ->
                 if (config.moduleEnabled && config.system.subScreen.paUnlockUnlimitedWidgets) {
                     true

@@ -1,0 +1,6 @@
+hook	2.5.32	joyose_cloud_control_cloud_update	com.xiaomi.teg.config.CloudConfig.updateData()void
+hook	2.5.32	joyose_cloud_control_job	com.xiaomi.joyose.JoyoseJobScheduleService.onStartJob(android.app.job.JobParameters)boolean
+hook	2.5.32	joyose_cloud_control_receiver	com.xiaomi.joyose.cloud.CloudServerReceiver.onReceive(android.content.Context,android.content.Intent)void
+hook	2.5.46	joyose_cloud_control_cloud_update	com.xiaomi.teg.config.CloudConfig.updateData()void
+hook	2.5.46	joyose_cloud_control_job	com.xiaomi.joyose.JoyoseJobScheduleService.onStartJob(android.app.job.JobParameters)boolean
+hook	2.5.46	joyose_cloud_control_receiver	com.xiaomi.joyose.cloud.CloudServerReceiver.onReceive(android.content.Context,android.content.Intent)void

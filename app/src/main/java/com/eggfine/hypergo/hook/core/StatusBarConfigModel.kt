@@ -21,6 +21,9 @@ object PrefKeys {
     const val REMOTE_FILE_SIGNAL_STACKED_SVG = "sb_signal_stacked.svg"
     const val REMOTE_FILE_WIFI_SVG = "sb_wifi_custom.svg"
 
+    /** How the motor goes along with the ringtones of Flyme. */
+    const val REMOTE_FILE_RINGS = "flyme_rings.txt"
+
     // === 1.1 Clock & Variable Font ===
     const val CENTER_SHADE_CLOCK = "sb_center_shade_clock"
     const val CENTER_SHADE_CLOCK_SCALE = "sb_center_shade_clock_scale"

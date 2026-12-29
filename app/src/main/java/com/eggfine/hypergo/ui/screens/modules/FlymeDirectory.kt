@@ -5,6 +5,7 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -59,6 +60,7 @@ internal fun FlymeDirectory(
             FlymeGroup {
                 AliveEntry(onOpen)
                 IconsEntry(onOpen)
+                RingsEntry(onOpen)
             }
         }
         item("appearance") {
@@ -117,6 +119,15 @@ private fun AliveEntry(open: (HyperGoSubPage) -> Unit) = Entry(HyperGoSubPage.FL
 private fun IconsEntry(open: (HyperGoSubPage) -> Unit) = Entry(HyperGoSubPage.FLYME_ICONS, R.string.fly_icons_summary, open) {
     val originals = missingPacks(FlymePack.ICONS).isEmpty()
     for (age in listOf(IconAge.TWO, IconAge.FIVE, IconAge.TWELVE)) DeskIcon(age, SystemApp.SETTINGS, 42.dp, originals)
+}
+
+/** The bell that Flyme shows with its ringtones. */
+@Composable
+private fun RingsEntry(open: (HyperGoSubPage) -> Unit) = Entry(HyperGoSubPage.FLYME_RINGS, R.string.fly_rings_summary, open) {
+    val accent = LocalHyperGoColors.current.accent
+    Box(Modifier.size(42.dp).background(accent.copy(.1f), CircleShape), contentAlignment = Alignment.Center) {
+        Icon(painterResource(R.drawable.flyme_bell), null, Modifier.size(22.dp), tint = accent)
+    }
 }
 
 @Composable

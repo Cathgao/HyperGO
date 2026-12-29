@@ -14,6 +14,7 @@ import com.eggfine.hypergo.hook.core.RowItem
 import com.eggfine.hypergo.hook.core.RowZone
 import com.eggfine.hypergo.hook.core.StatusBarCatalog
 import com.eggfine.hypergo.hook.core.StatusBarConfig
+import com.eggfine.hypergo.hook.rules.systemui.HostIds
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
 import java.lang.ref.WeakReference
@@ -538,6 +539,8 @@ class LeftAndCompoundIconStrategy : HookStrategy {
         }
         return runCatching {
             leftContainer.addView(host, insertIdx, lp)
+            // On the right side these icons would be a part of it.
+            statusBarView.findViewById<View>(HostIds.id(ctx.resources, "com.android.systemui", "system_icons"))?.let { AlphaFollower(host, it) }
             host
         }.getOrNull()
     }

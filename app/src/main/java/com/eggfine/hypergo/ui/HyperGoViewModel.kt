@@ -22,6 +22,8 @@ import com.eggfine.hypergo.data.AppVersion
 import com.eggfine.hypergo.data.CustomLight
 import com.eggfine.hypergo.data.Festival
 import com.eggfine.hypergo.data.Appearance
+import com.eggfine.hypergo.alive.AliveDesign
+import com.eggfine.hypergo.alive.AliveSettings
 import com.eggfine.hypergo.data.BackupAndRestoreHelper
 import com.eggfine.hypergo.data.BackupContent
 import com.eggfine.hypergo.data.DiagnosticTools
@@ -597,13 +599,16 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     }
 
     /** The state around the last reset, preset or import. */
-    private class UndoPoint(val before: HyperGoUiState, val after: HyperGoUiState)
+    private class UndoPoint(val before: HyperGoUiState, val after: HyperGoUiState, val aliveBefore: Map<String, Any>, val aliveAfter: Map<String, Any>)
+
+    private val alive get() = AliveSettings.of(getApplication())
 
     /** Runs [change] and offers to undo it. */
     private fun undoable(message: String, change: () -> Unit) {
         val before = localState.value
+        val aliveBefore = alive.saved()
         change()
-        undoPoint = UndoPoint(before, localState.value)
+        undoPoint = UndoPoint(before, localState.value, aliveBefore, alive.saved())
         showMessage(message, canUndo = true)
     }
 
@@ -620,6 +625,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         }
         undoPoint = null
         if (lights != current.lights) storeLights(lights)
+        alive.undo(point.aliveBefore, point.aliveAfter)
 
         // Restore a field only if the operation changed it and nobody changed it again.
         fun <T> revert(get: HyperGoUiState.() -> T, set: (T) -> Unit) {
@@ -735,7 +741,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     /** Opens the page to share settings from; [page] is where they belong, `null` offers all of them. */
     fun openShare(page: HyperGoSubPage?) {
         val state = localState.value
-        localState.value = state.copy(shareDraft = Sharing.draft(state.config, page, state.lights))
+        localState.value = state.copy(shareDraft = Sharing.draft(state.config, page, state.lights, alive.designs))
         openSubPage(HyperGoSubPage.SHARE_SETTINGS)
     }
 
@@ -791,7 +797,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
             }
             val backup = text?.takeIf { it.trimStart().startsWith("{") }?.let(BackupAndRestoreHelper::parse)
             if (backup != null) {
-                openImport(Sharing.preview(backup, localState.value.config, prefs.readAllLocalPrefsSnapshot()))
+                openImport(Sharing.preview(backup, localState.value.config, prefs.readAllLocalPrefsSnapshot(), alive.differs(backup.alive)))
             } else {
                 readShared(text)
             }
@@ -817,11 +823,17 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
             showMessage(HyperGoApp.str(R.string.import_light_room, room, lights.size))
             return
         }
+        val wallpapers = draft.wallpapers.filter { it.id in draft.selectedWallpapers }
+        val space = (AliveDesign.MAX_COUNT - alive.designs.size).coerceAtLeast(0)
+        if (wallpapers.size > space) {
+            showMessage(HyperGoApp.str(R.string.import_wallpaper_room, space, wallpapers.size))
+            return
+        }
         val base = current.config
         val result = draft.applyTo(base)
         val others = draft.selectedOthers
         val count = draft.selected.count { it.differs(base, result) } +
-            lights.size + if (others != null) 1 else 0
+            lights.size + wallpapers.size + (if (others != null) 1 else 0) + if (draft.selectedAlive.isNotEmpty()) 1 else 0
         if (count == 0) {
             showMessage(HyperGoApp.str(R.string.import_same))
             return
@@ -833,6 +845,8 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
             if (others != null) restoreOthers(others)
             store(result.statusBar, result.system)
             if (lights.isNotEmpty()) storeLights(current.lights + lights)
+            if (draft.selectedAlive.isNotEmpty()) alive.restore(draft.selectedAlive)
+            alive.add(wallpapers)
             syncLauncherIcon()
             syncFixedPort(before)
         }

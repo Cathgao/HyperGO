@@ -116,8 +116,9 @@ class DownloadTest {
     @Test
     fun iconsAndRingtonesComeFromTheirOwnRelease() {
         val files = FlymePack.entries.map { it.remote }
-        assertEquals(listOf("flyme_sounds.zip", "flyme_icons.zip"), files.map { it.url.substringAfterLast('/') })
-        assertTrue(files.all { it.url.startsWith("https://github.com/EggFine/HyperGO-Extras/releases/download/flyme-1/") })
+        assertEquals(listOf("flyme-1/flyme_sounds.zip", "flyme-1/flyme_icons.zip", "rings-1/flyme_rings.zip"),
+            files.map { it.url.removePrefix("https://github.com/EggFine/HyperGO-Extras/releases/download/") })
+        assertEquals(files.size, files.map { it.size }.toSet().size)
         assertTrue(files.all { it.sha256.matches(Regex("[0-9a-f]{64}")) })
     }
 

@@ -1,24 +1,18 @@
 package com.eggfine.hypergo.hook.rules.ai
 
 import android.app.Application
-import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.provider.Settings
-import com.eggfine.hypergo.hook.core.DexKitCacheManager
-import com.eggfine.hypergo.hook.core.DexMethodDescriptor
+import com.eggfine.hypergo.hook.compat.VoiceAssistTargets
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookLogger
 import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
-import org.luckypray.dexkit.query.FindMethod
-import org.luckypray.dexkit.query.matchers.MethodMatcher
 import java.io.File
-import java.io.InputStream
 import java.lang.reflect.Field
-import java.lang.reflect.Method
 import java.util.concurrent.atomic.AtomicBoolean
 
 private const val PKG_VOICEASSIST = "com.miui.voiceassist"
@@ -26,14 +20,12 @@ private const val GLOBAL_KEY_RECOGNIZE_BLACKLIST = "xiaoai_recognize_appblacklis
 private const val EMPTY_RECOGNIZE_BLACKLIST_JSON = "{\"xiaoai_recognize_appblacklist\":[]}"
 
 /**
- * HyperOS 4 Super XiaoAi (`com.miui.voiceassist`) openness strategy:
- * 1. Recognize blacklist unlock (`xiaoai_recognize_appblacklist`, 24 blocked apps on device)
- * 2. AI watermark removal (screen translation, photo translation, AI image preview/save, Glide transform)
- * 3. Any-browser link opening (removes `com.android.browser` & `mibrowser://` hardcoding)
+ * Mi AI (`com.miui.voiceassist`):
+ * 1. Reads the screen of every app, whatever `xiaoai_recognize_appblacklist` says.
+ * 2. No watermarks on translated and generated pictures.
+ * 3. Links open in any browser instead of `com.android.browser` and `mibrowser://`.
  *
- * Bytecode-verified against real Xiaomi 17 Pro (`OS4.0.6.0.XBLCNXM`, 254 MB, 32 DEXes).
- * Uses Tier-1 verified plaintext/marker reflection first (<1 ms, 0 native RAM) and falls back
- * to scoped/excluded-package `DexKitCacheManager` queries only if a future OTA shifts R8 names.
+ * What goes by another name in every version stands in [VoiceAssistTargets].
  */
 class VoiceAssistHookStrategy : HookStrategy {
     override val id: String = "hyper_ai_voiceassist"
@@ -101,32 +93,8 @@ class VoiceAssistHookStrategy : HookStrategy {
             }
         }
 
-        // 2. g02.d0 (ScreenRecognitionTwoFingersLongPressConfig).checkPackageNameInAppBlackList()
-        val checkInBlackMethod = resolveVoiceAssistMethod(
-            classLoader = classLoader,
-            knownClass = "g02.d0",
-            knownMethod = "checkPackageNameInAppBlackList",
-            paramTypes = emptyArray(),
-            expectedReturn = Boolean::class.javaPrimitiveType,
-            cacheKey = "va_recognize_check_pkg_blacklist"
-        ) { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().apply {
-                    findFirst = true
-                    excludePackages(THIRD_PARTY_EXCLUDE_PACKAGES)
-                    matcher(
-                        MethodMatcher.create()
-                            .name("checkPackageNameInAppBlackList")
-                            .returnType("boolean")
-                            .paramCount(0)
-                            .usingStrings("checkPackageNameInAppBlackList start")
-                    )
-                }
-            ).firstOrNull() ?: return@resolveVoiceAssistMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        }
-
-        checkInBlackMethod?.let { m ->
+        // 2. ScreenRecognitionTwoFingersLongPressConfig
+        VoiceAssistTargets.isAppUnreadable.find(classLoader)?.let { m ->
             ReflectHelper.hookSafe(module, "${id}_check_pkg_blacklist", m) { chain ->
                 if (config.moduleEnabled && config.system.hyperAi.unlockRecognizeBlacklist) {
                     false
@@ -136,32 +104,8 @@ class VoiceAssistHookStrategy : HookStrategy {
             }?.let { handles.add(it) }
         }
 
-        // 3. g02.y (RecognizeAppBlackListStreamReader): containsPackage & intersectInstalled
-        val streamContainsMethod = resolveVoiceAssistMethod(
-            classLoader = classLoader,
-            knownClass = "g02.y",
-            knownMethod = "containsPackage",
-            paramTypes = arrayOf(InputStream::class.java, String::class.java),
-            expectedReturn = Boolean::class.javaPrimitiveType,
-            cacheKey = "va_blacklist_stream_contains"
-        ) { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().apply {
-                    findFirst = true
-                    excludePackages(THIRD_PARTY_EXCLUDE_PACKAGES)
-                    matcher(
-                        MethodMatcher.create()
-                            .name("containsPackage")
-                            .returnType("boolean")
-                            .paramTypes("java.io.InputStream", "java.lang.String")
-                            .usingStrings("containsPackage io error")
-                    )
-                }
-            ).firstOrNull() ?: return@resolveVoiceAssistMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        }
-
-        streamContainsMethod?.let { m ->
+        // 3. The file with the list
+        VoiceAssistTargets.streamContains.find(classLoader)?.let { m ->
             ReflectHelper.hookSafe(module, "${id}_stream_contains_pkg", m) { chain ->
                 if (config.moduleEnabled && config.system.hyperAi.unlockRecognizeBlacklist) {
                     false
@@ -171,31 +115,7 @@ class VoiceAssistHookStrategy : HookStrategy {
             }?.let { handles.add(it) }
         }
 
-        val streamIntersectMethod = resolveVoiceAssistMethod(
-            classLoader = classLoader,
-            knownClass = "g02.y",
-            knownMethod = "intersectInstalled",
-            paramTypes = arrayOf(InputStream::class.java, Set::class.java),
-            expectedReturn = List::class.java,
-            cacheKey = "va_blacklist_stream_intersect"
-        ) { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().apply {
-                    findFirst = true
-                    excludePackages(THIRD_PARTY_EXCLUDE_PACKAGES)
-                    matcher(
-                        MethodMatcher.create()
-                            .name("intersectInstalled")
-                            .returnType("java.util.List")
-                            .paramTypes("java.io.InputStream", "java.util.Set")
-                            .usingStrings("intersectInstalled io error")
-                    )
-                }
-            ).firstOrNull() ?: return@resolveVoiceAssistMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        }
-
-        streamIntersectMethod?.let { m ->
+        VoiceAssistTargets.streamIntersect.find(classLoader)?.let { m ->
             ReflectHelper.hookSafe(module, "${id}_stream_intersect", m) { chain ->
                 if (config.moduleEnabled && config.system.hyperAi.unlockRecognizeBlacklist) {
                     ArrayList<String>()
@@ -205,33 +125,8 @@ class VoiceAssistHookStrategy : HookStrategy {
             }?.let { handles.add(it) }
         }
 
-        // 4. g02.e$a (BlackListWriter settings writer).putGlobal(String, String)
-        // Ensures Settings.Global["xiaoai_recognize_appblacklist"] (read by miui-services.jar) receives empty JSON.
-        val putGlobalMethod = resolveVoiceAssistMethod(
-            classLoader = classLoader,
-            knownClass = "g02.e\$a",
-            knownMethod = "putGlobal",
-            paramTypes = arrayOf(String::class.java, String::class.java),
-            expectedReturn = Void.TYPE,
-            cacheKey = "va_blacklist_writer_put_global"
-        ) { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().apply {
-                    findFirst = true
-                    excludePackages(THIRD_PARTY_EXCLUDE_PACKAGES)
-                    matcher(
-                        MethodMatcher.create()
-                            .name("putGlobal")
-                            .returnType("void")
-                            .paramTypes("java.lang.String", "java.lang.String")
-                            .usingStrings("putGlobal skipped: BaseLibrary not initialized")
-                    )
-                }
-            ).firstOrNull() ?: return@resolveVoiceAssistMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        }
-
-        putGlobalMethod?.let { m ->
+        // 4. Settings.Global["xiaoai_recognize_appblacklist"] (read by miui-services.jar) receives empty JSON.
+        VoiceAssistTargets.writeSetting.find(classLoader)?.let { m ->
             ReflectHelper.hookSafe(module, "${id}_writer_put_global", m) { chain ->
                 if (config.moduleEnabled && config.system.hyperAi.unlockRecognizeBlacklist) {
                     val key = chain.args.getOrNull(0) as? String
@@ -245,28 +140,8 @@ class VoiceAssistHookStrategy : HookStrategy {
             }?.let { handles.add(it) }
         }
 
-        // 5. g02.e (BlackListWriter).writePreComputedToSettings(List, b)
-        val writePreComputedMethod = ReflectHelper.loadClassOrNull(classLoader, "g02.e")?.let { cls ->
-            cls.declaredMethods.firstOrNull {
-                it.name == "writePreComputedToSettings" && it.parameterCount == 2
-            }?.apply { isAccessible = true }
-        } ?: DexKitCacheManager.getOrFindMethod("va_blacklist_write_precomputed") { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().apply {
-                    findFirst = true
-                    excludePackages(THIRD_PARTY_EXCLUDE_PACKAGES)
-                    matcher(
-                        MethodMatcher.create()
-                            .name("writePreComputedToSettings")
-                            .paramCount(2)
-                            .usingStrings(GLOBAL_KEY_RECOGNIZE_BLACKLIST)
-                    )
-                }
-            ).firstOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        }?.resolve(classLoader)
-
-        writePreComputedMethod?.let { m ->
+        // 5. The list from the cloud
+        VoiceAssistTargets.writeUnreadable.find(classLoader)?.let { m ->
             ReflectHelper.hookSafe(module, "${id}_write_precomputed", m) { chain ->
                 if (config.moduleEnabled && config.system.hyperAi.unlockRecognizeBlacklist) {
                     val writer = chain.args.getOrNull(1)
@@ -318,37 +193,8 @@ class VoiceAssistHookStrategy : HookStrategy {
         config: HookConfigStore,
         handles: MutableList<XposedInterface.HookHandle>
     ) {
-        // 1. b61.e (TranslationBitmapUtil).drawTextOnBitmap(Bitmap, b61.e$a) -> return original Bitmap
-        val drawTextOnBitmapMethod = findTaggedClassMethod(
-            classLoader = classLoader,
-            knownClass = "b61.e",
-            tagField = "b",
-            expectedTag = "TranslationBitmapUtil"
-        ) { cls ->
-            cls.declaredMethods.firstOrNull { m ->
-                m.name == "drawTextOnBitmap" &&
-                    m.parameterCount == 2 &&
-                    m.parameterTypes[0] == Bitmap::class.java &&
-                    m.returnType == Bitmap::class.java
-            }
-        } ?: DexKitCacheManager.getOrFindMethod("va_wm_translation_draw_text") { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().apply {
-                    findFirst = true
-                    excludePackages(THIRD_PARTY_EXCLUDE_PACKAGES)
-                    matcher(
-                        MethodMatcher.create()
-                            .name("drawTextOnBitmap")
-                            .returnType("android.graphics.Bitmap")
-                            .paramCount(2)
-                            .usingStrings("drawTextOnBitmap, width = ")
-                    )
-                }
-            ).firstOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        }?.resolve(classLoader)
-
-        drawTextOnBitmapMethod?.let { m ->
+        // 1. Translated pictures: return the original bitmap
+        VoiceAssistTargets.drawTranslation.find(classLoader)?.let { m ->
             ReflectHelper.hookSafe(module, "${id}_wm_translation_draw_text", m) { chain ->
                 if (config.moduleEnabled && config.system.hyperAi.removeAllAiWatermarks) {
                     val original = chain.args.getOrNull(0) as? Bitmap
@@ -377,38 +223,8 @@ class VoiceAssistHookStrategy : HookStrategy {
                 }
             }
 
-        // 3. gs1.c0 (TranslateWaterMark).addTextWatermark(Bitmap, Context, String) -> return original Bitmap
-        val translateAddTextWmMethod = findTaggedClassMethod(
-            classLoader = classLoader,
-            knownClass = "gs1.c0",
-            tagField = "a",
-            expectedTag = "TranslateWaterMark"
-        ) { cls ->
-            ReflectHelper.findMethodExactOrR8(
-                cls,
-                "addTextWatermark",
-                Bitmap::class.java,
-                Context::class.java,
-                String::class.java
-            )
-        } ?: DexKitCacheManager.getOrFindMethod("va_wm_translate_add_text") { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().apply {
-                    findFirst = true
-                    excludePackages(THIRD_PARTY_EXCLUDE_PACKAGES)
-                    matcher(
-                        MethodMatcher.create()
-                            .name("addTextWatermark")
-                            .returnType("android.graphics.Bitmap")
-                            .paramTypes("android.graphics.Bitmap", "android.content.Context", "java.lang.String")
-                            .usingStrings("MiSans-medium")
-                    )
-                }
-            ).firstOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        }?.resolve(classLoader)
-
-        translateAddTextWmMethod?.let { m ->
+        // 3. TranslateWaterMark: return the original bitmap
+        VoiceAssistTargets.markTranslation.find(classLoader)?.let { m ->
             ReflectHelper.hookSafe(module, "${id}_wm_translate_add_text", m) { chain ->
                 if (config.moduleEnabled && config.system.hyperAi.removeAllAiWatermarks) {
                     val original = chain.args.getOrNull(0) as? Bitmap
@@ -441,34 +257,10 @@ class VoiceAssistHookStrategy : HookStrategy {
             }
         }
 
-        // 5. kf1.z (AiImageTools).composeAiImageWatermark(Context, Bitmap) -> return fresh clean Bitmap copy
+        // 5. AiImageTools: return a fresh clean copy
         // Returning a fresh copy prevents recycled-bitmap crashes in `composeAiImageWatermarkFromUri`
         // (whose finally block recycles `oriBitmap`) and in `ImagePreviewActivity`.
-        val composeAiImgWmMethod = resolveVoiceAssistMethod(
-            classLoader = classLoader,
-            knownClass = "kf1.z",
-            knownMethod = "composeAiImageWatermark",
-            paramTypes = arrayOf(Context::class.java, Bitmap::class.java),
-            expectedReturn = Bitmap::class.java,
-            cacheKey = "va_wm_ai_image_compose"
-        ) { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().apply {
-                    findFirst = true
-                    excludePackages(THIRD_PARTY_EXCLUDE_PACKAGES)
-                    matcher(
-                        MethodMatcher.create()
-                            .name("composeAiImageWatermark")
-                            .returnType("android.graphics.Bitmap")
-                            .paramTypes("android.content.Context", "android.graphics.Bitmap")
-                            .usingStrings("composeAiImageWatermark watermark size")
-                    )
-                }
-            ).firstOrNull() ?: return@resolveVoiceAssistMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        }
-
-        composeAiImgWmMethod?.let { m ->
+        VoiceAssistTargets.markImage.find(classLoader)?.let { m ->
             ReflectHelper.hookSafe(module, "${id}_wm_ai_image_compose", m) { chain ->
                 if (config.moduleEnabled && config.system.hyperAi.removeAllAiWatermarks) {
                     val ori = chain.args.getOrNull(1) as? Bitmap
@@ -493,37 +285,8 @@ class VoiceAssistHookStrategy : HookStrategy {
             }?.let { handles.add(it) }
         }
 
-        // 6. bw1.b (WatermarkTransformation) Glide BitmapTransformation -> return toTransform unmodified
-        val glideWmTransformMethod = findTaggedClassMethod(
-            classLoader = classLoader,
-            knownClass = "bw1.b",
-            tagField = "g",
-            expectedTag = "WatermarkTransformation"
-        ) { cls ->
-            cls.declaredMethods.firstOrNull { m ->
-                m.parameterCount == 4 &&
-                    m.parameterTypes[1] == Bitmap::class.java &&
-                    m.parameterTypes[2] == Int::class.javaPrimitiveType &&
-                    m.parameterTypes[3] == Int::class.javaPrimitiveType &&
-                    m.returnType == Bitmap::class.java
-            }
-        } ?: DexKitCacheManager.getOrFindMethod("va_wm_glide_transform") { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().apply {
-                    findFirst = true
-                    excludePackages(THIRD_PARTY_EXCLUDE_PACKAGES)
-                    matcher(
-                        MethodMatcher.create()
-                            .returnType("android.graphics.Bitmap")
-                            .paramCount(4)
-                            .usingStrings("WatermarkTransformation", "transform distRect = ")
-                    )
-                }
-            ).firstOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        }?.resolve(classLoader)
-
-        glideWmTransformMethod?.let { m ->
+        // 6. WatermarkTransformation of Glide: return toTransform unmodified
+        VoiceAssistTargets.markPreview.find(classLoader)?.let { m ->
             ReflectHelper.hookSafe(module, "${id}_wm_glide_transform", m) { chain ->
                 if (config.moduleEnabled && config.system.hyperAi.removeAllAiWatermarks) {
                     val toTransform = chain.args.getOrNull(1) as? Bitmap
@@ -585,32 +348,8 @@ class VoiceAssistHookStrategy : HookStrategy {
             }
         }
 
-        // 2. com.xiaomi.voiceassistant.utils.o8 (ThirdAppUtils).getBrowserIntent(String)
-        val thirdAppBrowserMethod = findTaggedClassMethod(
-            classLoader = classLoader,
-            knownClass = "com.xiaomi.voiceassistant.utils.o8",
-            tagField = "b",
-            expectedTag = "ThirdAppUtils"
-        ) { cls ->
-            ReflectHelper.findMethodExactOrR8(cls, "getBrowserIntent", String::class.java)
-        } ?: DexKitCacheManager.getOrFindMethod("va_browser_third_app_intent") { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().apply {
-                    findFirst = true
-                    searchPackages("com.xiaomi.voiceassistant.utils")
-                    matcher(
-                        MethodMatcher.create()
-                            .name("getBrowserIntent")
-                            .returnType("android.content.Intent")
-                            .paramTypes("java.lang.String")
-                            .usingStrings("mibrowser://home?origin=contentextension&web_url=")
-                    )
-                }
-            ).firstOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        }?.resolve(classLoader)
-
-        thirdAppBrowserMethod?.let { m ->
+        // 2. ThirdAppUtils
+        VoiceAssistTargets.browserIntent.find(classLoader)?.let { m ->
             ReflectHelper.hookSafe(module, "${id}_browser_third_app_intent", m) { chain ->
                 if (config.moduleEnabled) {
                     val ai = config.system.hyperAi
@@ -634,31 +373,8 @@ class VoiceAssistHookStrategy : HookStrategy {
             }?.let { handles.add(it) }
         }
 
-        // 3. com.xiaomi.voiceassistant.utils.t2 (IntentUtils): openInBrowser(String) & sendIntentInner(h)
-        val intentUtilsOpenInBrowser = findTaggedClassMethod(
-            classLoader = classLoader,
-            knownClass = "com.xiaomi.voiceassistant.utils.t2",
-            tagField = "a",
-            expectedTag = "IntentUtils"
-        ) { cls ->
-            ReflectHelper.findMethodExactOrR8(cls, "openInBrowser", String::class.java)
-        } ?: DexKitCacheManager.getOrFindMethod("va_browser_intent_utils_open") { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().apply {
-                    findFirst = true
-                    searchPackages("com.xiaomi.voiceassistant.utils")
-                    matcher(
-                        MethodMatcher.create()
-                            .name("openInBrowser")
-                            .returnType("android.content.Intent")
-                            .paramTypes("java.lang.String")
-                    )
-                }
-            ).firstOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        }?.resolve(classLoader)
-
-        intentUtilsOpenInBrowser?.let { m ->
+        // 3. IntentUtils
+        VoiceAssistTargets.openInBrowser.find(classLoader)?.let { m ->
             ReflectHelper.hookSafe(module, "${id}_browser_open_in_browser", m) { chain ->
                 if (config.moduleEnabled) {
                     val ai = config.system.hyperAi
@@ -679,44 +395,7 @@ class VoiceAssistHookStrategy : HookStrategy {
             }?.let { handles.add(it) }
         }
 
-        val intentUtilsCls = intentUtilsOpenInBrowser?.declaringClass
-            ?: ReflectHelper.loadClassOrNull(classLoader, "com.xiaomi.voiceassistant.utils.t2")
-
-        val sendIntentInnerMethod = intentUtilsCls?.let { cls ->
-            cls.declaredMethods.firstOrNull { m ->
-                m.returnType == Int::class.javaPrimitiveType &&
-                    m.parameterCount == 6 &&
-                    m.parameterTypes[0] == Intent::class.java &&
-                    m.parameterTypes[1] == String::class.java &&
-                    m.parameterTypes[2] == String::class.java &&
-                    m.parameterTypes[3] == String::class.java &&
-                    m.parameterTypes[4] == Int::class.javaPrimitiveType &&
-                    m.parameterTypes[5] == String::class.java
-            }
-        } ?: DexKitCacheManager.getOrFindMethod("va_browser_send_intent_inner") { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().apply {
-                    findFirst = true
-                    searchPackages("com.xiaomi.voiceassistant.utils")
-                    matcher(
-                        MethodMatcher.create()
-                            .returnType("int")
-                            .paramTypes(
-                                "android.content.Intent",
-                                "java.lang.String",
-                                "java.lang.String",
-                                "java.lang.String",
-                                "int",
-                                "java.lang.String"
-                            )
-                            .usingStrings("sendIntentInner fail because empty type")
-                    )
-                }
-            ).firstOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        }?.resolve(classLoader)
-
-        sendIntentInnerMethod?.let { m ->
+        VoiceAssistTargets.sendIntent.find(classLoader)?.let { m ->
             val startActivitySafelyMethod = ReflectHelper.findMethodExactOrR8(
                 m.declaringClass,
                 "startActivitySafely",
@@ -881,22 +560,4 @@ class VoiceAssistHookStrategy : HookStrategy {
         return resolved
     }
 
-    private fun resolveVoiceAssistMethod(
-        classLoader: ClassLoader,
-        knownClass: String,
-        knownMethod: String,
-        paramTypes: Array<Class<*>>,
-        expectedReturn: Class<*>?,
-        cacheKey: String,
-        dexKitFinder: (org.luckypray.dexkit.DexKitBridge) -> DexMethodDescriptor?
-    ): Method? {
-        ReflectHelper.loadClassOrNull(classLoader, knownClass)?.let { cls ->
-            ReflectHelper.findMethodExactOrR8(cls, knownMethod, *paramTypes)?.let { m ->
-                if (expectedReturn == null || m.returnType == expectedReturn) {
-                    return m
-                }
-            }
-        }
-        return DexKitCacheManager.getOrFindMethod(cacheKey, dexKitFinder)?.resolve(classLoader)
-    }
 }

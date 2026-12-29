@@ -5,18 +5,12 @@ import android.content.Context
 import android.os.Bundle
 import android.telephony.SubscriptionManager
 import android.telephony.TelephonyManager
-import com.eggfine.hypergo.hook.core.DexKitCacheManager
-import com.eggfine.hypergo.hook.core.DexMethodDescriptor
+import com.eggfine.hypergo.hook.compat.SimActivateTargets
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
-import org.luckypray.dexkit.query.FindClass
-import org.luckypray.dexkit.query.FindMethod
-import org.luckypray.dexkit.query.matchers.ClassMatcher
-import org.luckypray.dexkit.query.matchers.MethodMatcher
-import java.lang.reflect.Modifier
 
 private const val PKG_SIMACTIVATE = "com.xiaomi.simactivate.service"
 
@@ -51,29 +45,8 @@ class SimActivateBlockStrategy : HookStrategy {
             return handles
         }
 
-        // 1. ActivateServiceBinder (`com.xiaomi.activate.f`).startActivateSim(...)
-        val startActivateMethod = ReflectHelper.loadClassOrNull(
-            classLoader,
-            "com.xiaomi.activate.f"
-        )?.let { cls ->
-            ReflectHelper.findMethodByNameOrR8(cls, "startActivateSim", 7)
-        } ?: DexKitCacheManager.getOrFindMethod("simact_start_activate_sim") { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().apply {
-                    findFirst = true
-                    excludePackages(ECOSYSTEM_THIRD_PARTY_EXCLUDES)
-                    matcher(
-                        MethodMatcher.create()
-                            .name("startActivateSim")
-                            .returnType("void")
-                            .paramCount(7)
-                    )
-                }
-            ).firstOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        }?.resolve(classLoader)
-
-        startActivateMethod?.let { m ->
+        // 1. ActivateServiceBinder
+        SimActivateTargets.start.find(classLoader)?.let { m ->
             ReflectHelper.hookSafe(module, "${id}_start_activate_sim", m) { chain ->
                 if (config.moduleEnabled && config.system.shareSearchNfc.blockSim2RoamActivate) {
                     val simIndex = chain.getArg(0) as? Int ?: -1
@@ -95,32 +68,8 @@ class SimActivateBlockStrategy : HookStrategy {
             }?.let { handles.add(it) }
         }
 
-        // 2. SimActivateExecutor (`com.xiaomi.activate.simactivate.r`).d(...)
-        val execStartMethod = ReflectHelper.loadClassOrNull(
-            classLoader,
-            "com.xiaomi.activate.simactivate.r"
-        )?.declaredMethods?.firstOrNull { m ->
-            Modifier.isStatic(m.modifiers) &&
-                m.returnType == Void.TYPE &&
-                m.parameterCount == 8 &&
-                m.parameterTypes[0] == Int::class.javaPrimitiveType
-        } ?: DexKitCacheManager.getOrFindMethod("simact_executor_submit") { bridge ->
-            val clsData = bridge.findClass(
-                FindClass.create().apply {
-                    excludePackages(ECOSYSTEM_THIRD_PARTY_EXCLUDES)
-                    matcher(ClassMatcher.create().usingStrings("SimActivateExecutorThread", "SimActivateExecutor"))
-                }
-            ).firstOrNull() ?: return@getOrFindMethod null
-            val md = clsData.methods.firstOrNull {
-                Modifier.isStatic(it.modifiers) &&
-                    it.returnTypeName == "void" &&
-                    it.paramTypeNames.size == 8 &&
-                    it.paramTypeNames[0] == "int"
-            } ?: return@getOrFindMethod null
-            DexMethodDescriptor(md.className, md.methodName, md.paramTypeNames)
-        }?.resolve(classLoader)
-
-        execStartMethod?.let { m ->
+        // 2. SimActivateExecutor
+        SimActivateTargets.submit.find(classLoader)?.let { m ->
             ReflectHelper.hookSafe(module, "${id}_executor_submit", m) { chain ->
                 if (config.moduleEnabled && config.system.shareSearchNfc.blockSim2RoamActivate) {
                     val simIndex = chain.getArg(0) as? Int ?: -1
@@ -142,32 +91,8 @@ class SimActivateBlockStrategy : HookStrategy {
             }?.let { handles.add(it) }
         }
 
-        // 3. MiuiSysImpl (`i1.b`).L(int subId, ...): hard firewall blocking outgoing activation SMS on SIM 2 roaming
-        val sendSmsMethod = ReflectHelper.loadClassOrNull(classLoader, "i1.b")?.let { cls ->
-            cls.declaredMethods.firstOrNull { m ->
-                !Modifier.isStatic(m.modifiers) &&
-                    m.name == "L" &&
-                    m.returnType == Boolean::class.javaPrimitiveType &&
-                    m.parameterCount == 6 &&
-                    m.parameterTypes[0] == Int::class.javaPrimitiveType
-            }
-        } ?: DexKitCacheManager.getOrFindMethod("simact_sys_send_sms") { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().apply {
-                    findFirst = true
-                    excludePackages(ECOSYSTEM_THIRD_PARTY_EXCLUDES)
-                    matcher(
-                        MethodMatcher.create()
-                            .returnType("boolean")
-                            .paramCount(6)
-                            .usingStrings("MiuiSysImpl", "SMS sent via SmsManager for subId: ")
-                    )
-                }
-            ).firstOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        }?.resolve(classLoader)
-
-        sendSmsMethod?.let { m ->
+        // 3. MiuiSysImpl: hard firewall blocking outgoing activation SMS on SIM 2 roaming
+        SimActivateTargets.sendSms.find(classLoader)?.let { m ->
             ReflectHelper.hookSafe(module, "${id}_block_roam_sms", m) { chain ->
                 if (config.moduleEnabled && config.system.shareSearchNfc.blockSim2RoamActivate) {
                     val subId = chain.getArg(0) as? Int ?: SubscriptionManager.INVALID_SUBSCRIPTION_ID
@@ -200,60 +125,30 @@ class SimActivateBlockStrategy : HookStrategy {
             }
         }
 
-        // 5. ActivateNotification (`com.xiaomi.activate.ui.e`): suppress SIM 2 roaming notifications
-        val notifCls = ReflectHelper.loadClassOrNull(classLoader, "com.xiaomi.activate.ui.e")
-            ?: DexKitCacheManager.getOrFindClass("simact_activate_notification") { bridge ->
-                bridge.findClass(
-                    FindClass.create().apply {
-                        excludePackages(ECOSYSTEM_THIRD_PARTY_EXCLUDES)
-                        matcher(
-                            ClassMatcher.create().usingStrings(
-                                "ActivateNotification",
-                                "com.xiaomi.simactivate.service.NOTIFY_CHANNEL_ID"
-                            )
-                        )
+        // 5. ActivateNotification: suppress SIM 2 roaming notifications
+        SimActivateTargets.showForCard.find(classLoader)?.let { m ->
+            ReflectHelper.hookSafe(module, "${id}_block_roam_notif_sub", m) { chain ->
+                if (config.moduleEnabled && config.system.shareSearchNfc.blockSim2RoamActivate) {
+                    val ctx = chain.getArg(0) as? Context
+                    val subId = chain.getArg(1) as? Int ?: SubscriptionManager.INVALID_SUBSCRIPTION_ID
+                    if (ctx != null && isSubIdSim2AndRoaming(ctx, subId)) {
+                        return@hookSafe null
                     }
-                ).firstOrNull()?.name
-            }?.let { ReflectHelper.loadClassOrNull(classLoader, it) }
+                }
+                chain.proceed()
+            }?.let { handles.add(it) }
+        }
 
-        if (notifCls != null) {
-            // k(Context, int subId, PendingIntent, String, String, String)
-            notifCls.declaredMethods.firstOrNull { m ->
-                m.returnType == Void.TYPE &&
-                    m.parameterCount == 6 &&
-                    m.parameterTypes[0] == Context::class.java &&
-                    m.parameterTypes[1] == Int::class.javaPrimitiveType
-            }?.let { m ->
-                ReflectHelper.hookSafe(module, "${id}_block_roam_notif_sub", m) { chain ->
-                    if (config.moduleEnabled && config.system.shareSearchNfc.blockSim2RoamActivate) {
-                        val ctx = chain.getArg(0) as? Context
-                        val subId = chain.getArg(1) as? Int ?: SubscriptionManager.INVALID_SUBSCRIPTION_ID
-                        if (ctx != null && isSubIdSim2AndRoaming(ctx, subId)) {
-                            return@hookSafe null
-                        }
+        SimActivateTargets.showForAll.find(classLoader)?.let { m ->
+            ReflectHelper.hookSafe(module, "${id}_block_roam_notif_general", m) { chain ->
+                if (config.moduleEnabled && config.system.shareSearchNfc.blockSim2RoamActivate) {
+                    val ctx = chain.getArg(0) as? Context
+                    if (ctx != null && isSim2Roaming(ctx)) {
+                        return@hookSafe null
                     }
-                    chain.proceed()
-                }?.let { handles.add(it) }
-            }
-
-            // l(Context, int features) (general unactivated notification)
-            notifCls.declaredMethods.firstOrNull { m ->
-                m.returnType == Void.TYPE &&
-                    m.parameterCount == 2 &&
-                    m.parameterTypes[0] == Context::class.java &&
-                    m.parameterTypes[1] == Int::class.javaPrimitiveType &&
-                    m.name == "l"
-            }?.let { m ->
-                ReflectHelper.hookSafe(module, "${id}_block_roam_notif_general", m) { chain ->
-                    if (config.moduleEnabled && config.system.shareSearchNfc.blockSim2RoamActivate) {
-                        val ctx = chain.getArg(0) as? Context
-                        if (ctx != null && isSim2Roaming(ctx)) {
-                            return@hookSafe null
-                        }
-                    }
-                    chain.proceed()
-                }?.let { handles.add(it) }
-            }
+                }
+                chain.proceed()
+            }?.let { handles.add(it) }
         }
 
         return handles

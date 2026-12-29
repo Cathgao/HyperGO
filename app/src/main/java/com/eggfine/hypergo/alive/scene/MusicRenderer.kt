@@ -8,8 +8,7 @@ import kotlin.math.abs
 import kotlin.math.sign
 
 /** Coloured bands that fold over each other. They only move while music is playing. */
-internal class MusicRenderer(variant: Int, private val colors: () -> FloatArray) : AliveRenderer() {
-    private val look = if (variant == 2) MusicLook.FLAT else MusicLook.SHADED
+internal class MusicRenderer(private var look: MusicLook, private var tempo: Float = 1f, private var colors: () -> FloatArray) : AliveRenderer() {
     private val program = GlProgram(Shaders.SCREEN_VERTEX, Shaders.music(look.bands, look.shades))
     private var palette = colors()
     private var before = palette
@@ -31,6 +30,20 @@ internal class MusicRenderer(variant: Int, private val colors: () -> FloatArray)
     /** Time since the last push in ms, or negative when the bands flow evenly. */
     private var push = -1f
     private var pushLong = false
+
+    /** The same wallpaper with other numbers, at once. Another number of bands needs another program. */
+    fun take(look: MusicLook, tempo: Float, colors: () -> FloatArray, isNew: Boolean): Boolean {
+        if (look.bands != this.look.bands || look.shades != this.look.shades) return false
+        this.look = look
+        this.tempo = tempo
+        this.colors = colors
+        if (isNew) {
+            palette = colors()
+            before = palette
+            blend = 1f
+        }
+        return true
+    }
 
     override val slowDown get() = if (scene == AliveScene.AOD) .5f else if (scene == AliveScene.UNLOCKED) 2f else 3f
 
@@ -86,7 +99,7 @@ internal class MusicRenderer(variant: Int, private val colors: () -> FloatArray)
             } else -(look.lively[2] + (look.calm[2] - look.lively[2]) * t)
             if (t >= 1f) push = -1f
         }
-        val step = seconds * speed * .05f
+        val step = seconds * speed * .05f * tempo
         fun pace(i: Int) = look.calm[i] + (look.lively[i] - look.calm[i]) * lively
         hue = (hue + pace(0) * step).mod(1f)
         zoom = (zoom + pace(1) * step).mod(2f)
@@ -136,7 +149,26 @@ internal class MusicLook private constructor(
     val bands: Int, val shades: Int, val near: FloatArray, val far: FloatArray,
     val nearWidth: FloatArray, val farWidth: FloatArray, val calm: FloatArray, val lively: FloatArray
 ) {
+    /** With another number of bands, and bent more or less. They always fill the screen. */
+    fun with(count: Int?, curve: Float): MusicLook {
+        val n = count ?: bands
+        if (n == bands && curve == 1f) return this
+        val share = bands.toFloat() / n
+        fun points(from: FloatArray) = FloatArray(n * 4) { from[it / 4 % bands * 4 + it % 4] * share * curve }
+        fun widths(from: FloatArray) = FloatArray(n) { from[it % bands] * share }
+        fun paces(from: FloatArray) = FloatArray(3 + 2 * n) {
+            when {
+                it < 3 -> from[it]
+                it < 3 + n -> from[3 + (it - 3) % bands]
+                else -> from[3 + bands + (it - 3 - n) % bands]
+            }
+        }
+        return MusicLook(n, shades, points(near), points(far), widths(nearWidth), widths(farWidth), paces(calm), paces(lively))
+    }
+
     companion object {
+        fun of(variant: Int) = if (variant == 2) FLAT else SHADED
+
         val SHADED = MusicLook(
             4, 2,
             floatArrayOf(.09f, -.07f, .25f, .24f, -.08f, -.02f, -.05f, .11f, -.04f, .16f, .24f, .22f, .15f, .18f, .03f, .24f),

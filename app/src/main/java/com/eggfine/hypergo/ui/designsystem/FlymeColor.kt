@@ -1,9 +1,10 @@
 package com.eggfine.hypergo.ui.designsystem
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellation
+import androidx.compose.foundation.gestures.horizontalDrag
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
@@ -23,6 +24,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.PointerInputScope
+import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
@@ -32,6 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.eggfine.hypergo.R
@@ -46,7 +49,7 @@ import kotlin.math.sin
 private val SWATCHES = listOf(
     0xFFFFFFFF, 0xFFFF5757, 0xFFFF833E, 0xFFFFF066, 0xFFF051E0, 0xFFABF137, 0xFF59E742, 0xFF50F0F2, 0xFF26CBFF, 0xFFC13DFF
 ).map { Color(it) }
-private val HUES = List(25) { Color.hsv(it * 15f % 360f, 1f, 1f) }
+internal val HUES = List(25) { Color.hsv(it * 15f % 360f, 1f, 1f) }
 
 /** The swatches lie on the card itself and work at a touch. The last one opens the wheel for any other colour. */
 @Composable
@@ -67,13 +70,18 @@ internal fun FlymeColorItem(title: String, value: String, defaultValue: String, 
             }
         }
     }
-    FlymePickerWindow(custom, { custom = false }) {
-        ColorWheel(title, now ?: Color.White, { custom = false }) {
-            custom = false
+    FlymeColorWindow(custom, title, now ?: Color.White, { custom = false }, confirm)
+}
+
+/** The wheel with the code of the colour below it. */
+@Composable
+internal fun FlymeColorWindow(show: Boolean, title: String, start: Color, dismiss: () -> Unit, confirm: (String) -> Unit) =
+    FlymePickerWindow(show, dismiss) {
+        ColorWheel(title, start, dismiss) {
+            dismiss()
             confirm(it)
         }
     }
-}
 
 @Composable
 private fun Swatch(color: Color?, selected: Boolean, name: String, click: () -> Unit) {
@@ -125,7 +133,7 @@ private fun ColumnScope.ColorWheel(title: String, start: Color, cancel: () -> Un
         Spacer(Modifier.height(24.dp))
         ColorBar(stringResource(R.string.color_saturation), saturation, listOf(Color.White, Color.hsv(hue, 1f, 1f))) { saturation = it; moved() }
         Spacer(Modifier.height(20.dp))
-        ColorBar(stringResource(R.string.color_brightness), 1f - light, listOf(Color.White, Color.Black)) { light = 1f - it; moved() }
+        ColorBar(stringResource(R.string.color_brightness), 1f - light, listOf(Color.White, Color.Black), fallsOff = true) { light = 1f - it; moved() }
         Spacer(Modifier.height(32.dp))
         FlymePanelInput(text, { next ->
             text = next
@@ -142,18 +150,24 @@ private fun ColumnScope.ColorWheel(title: String, start: Color, cancel: () -> Un
     }
 }
 
+/** [finish] follows when the finger leaves. A bar that [fallsOff] starts with the most of what its [name] says. */
 @Composable
-private fun ColorBar(name: String, value: Float, colors: List<Color>, change: (Float) -> Unit) {
+internal fun ColorBar(
+    name: String, value: Float, colors: List<Color>, height: Dp = 40.dp, finish: () -> Unit = {}, fallsOff: Boolean = false, change: (Float) -> Unit
+) {
+    val amount = if (fallsOff) 1f - value else value
     val outline = LocalHyperGoColors.current.divider
-    Canvas(Modifier.fillMaxWidth().height(40.dp).pointerInput(change) {
-        follow({ true }) { change(((it.x / size.width - CAP) / (1f - 2 * CAP)).coerceIn(0f, 1f)) }
+    val move by rememberUpdatedState(change)
+    val done by rememberUpdatedState(finish)
+    Canvas(Modifier.fillMaxWidth().height(height).pointerInput(Unit) {
+        slide({ done() }) { move(((it.x / size.width - CAP) / (1f - 2 * CAP)).coerceIn(0f, 1f)) }
     }.semantics {
         contentDescription = name
-        stateDescription = "${(value * 100).roundToInt()}%"
-        progressBarRangeInfo = ProgressBarRangeInfo(value, 0f..1f)
-        setProgress { change(it.coerceIn(0f, 1f)); true }
+        stateDescription = "${(amount * 100).roundToInt()}%"
+        progressBarRangeInfo = ProgressBarRangeInfo(amount, 0f..1f)
+        setProgress { target -> target.coerceIn(0f, 1f).let { change(if (fallsOff) 1f - it else it) }; finish(); true }
     }) {
-        val round = CornerRadius(20.dp.toPx())
+        val round = CornerRadius(size.height / 2)
         drawRoundRect(Brush.horizontalGradient(colors, size.width * CAP, size.width * (1f - CAP)), cornerRadius = round)
         drawRoundRect(outline, cornerRadius = round, style = Stroke(1.dp.toPx()))
         thumb(Offset(size.width * (CAP + (1f - 2 * CAP) * value.coerceIn(0f, 1f)), center.y), outline)
@@ -181,5 +195,27 @@ private suspend fun PointerInputScope.follow(starts: (Offset) -> Boolean, move: 
         change.consume()
         if (!change.pressed) break
         move(change.position)
+    }
+}
+
+/** Follows a finger that goes sideways, or goes to where it taps. One that goes up or down scrolls the page. */
+private suspend fun PointerInputScope.slide(done: () -> Unit, move: (Offset) -> Unit) = awaitEachGesture {
+    val down = awaitFirstDown()
+    val start = awaitHorizontalTouchSlopOrCancellation(down.id) { change, _ ->
+        change.consume()
+        move(change.position)
+    }
+    if (start != null) {
+        horizontalDrag(start.id) {
+            it.consume()
+            move(it.position)
+        }
+        done()
+    } else currentEvent.changes.firstOrNull { it.id == down.id }?.let {
+        if (it.changedToUp() && (it.position - down.position).getDistance() < viewConfiguration.touchSlop) {
+            it.consume()
+            move(it.position)
+            done()
+        }
     }
 }

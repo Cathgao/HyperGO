@@ -43,7 +43,12 @@ fun FlymePage(
         return
     }
     if (page == HyperGoSubPage.FLYME_ALIVE || page == HyperGoSubPage.FLYME_ALIVE_ALL) {
-        FlymeAlivePage(contentPadding, modifier, whole = page == HyperGoSubPage.FLYME_ALIVE_ALL) { onOpen(HyperGoSubPage.FLYME_ALIVE_ALL) }
+        FlymeAlivePage(contentPadding, modifier, whole = page == HyperGoSubPage.FLYME_ALIVE_ALL,
+            { onOpen(HyperGoSubPage.FLYME_ALIVE_ALL) }, { onOpen(HyperGoSubPage.FLYME_ALIVE_AUTO) })
+        return
+    }
+    if (page == HyperGoSubPage.FLYME_ALIVE_AUTO) {
+        FlymeAliveAutoPage(contentPadding, modifier)
         return
     }
     if (page == HyperGoSubPage.FLYME_ICONS) {
@@ -52,6 +57,10 @@ fun FlymePage(
     }
     val f = config.flyme
     val edit: Edit = { change -> onUpdate { it.copy(flyme = change(it.flyme)) } }
+    if (page == HyperGoSubPage.FLYME_RINGS) {
+        FlymeRingsPage(contentPadding, modifier, f.ringOthers) { v -> edit { it.copy(ringOthers = v) } }
+        return
+    }
     val context = LocalContext.current
     val showApps = (page == HyperGoSubPage.FLYME_CORNER && f.corners) ||
         (page == HyperGoSubPage.FLYME_INDEX && f.index)

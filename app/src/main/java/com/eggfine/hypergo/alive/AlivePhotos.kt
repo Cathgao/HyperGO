@@ -23,20 +23,29 @@ object AlivePhotos {
 
     private fun file(context: Context, home: Boolean) = File(AliveSettings.folder(context), if (home) "photo_home.jpg" else "photo.jpg")
 
-    fun has(context: Context, home: Boolean): Boolean = file(context, home).length() > 0L
+    /** The photo of the wallpaper that is not a design of the user. */
+    internal fun shared(context: Context, home: Boolean): File? = file(context, home).takeIf { it.length() > 0L }
+
+    fun has(context: Context, home: Boolean): Boolean = shared(context, home) != null
 
     /** Changes with the photos themselves, not with how they are shown. */
     internal fun stamp(context: Context): Long = file(context, false).lastModified() * 31 + file(context, true).lastModified()
 
     /** Width by height of the photo, or `null` while there is only the sample. */
-    fun aspect(context: Context, home: Boolean): Float? {
+    fun aspect(file: File?): Float? {
+        if (file == null) return null
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        BitmapFactory.decodeFile(file(context, home).path, bounds)
+        BitmapFactory.decodeFile(file.path, bounds)
         return if (bounds.outWidth > 0 && bounds.outHeight > 0) bounds.outWidth.toFloat() / bounds.outHeight else null
     }
 
     /** Copies a photo, so it stays when the original is moved or deleted. */
     fun import(context: Context, source: Uri, home: Boolean) {
+        import(context, source, file(context, home))
+        AliveSettings.of(context).change { }
+    }
+
+    internal fun import(context: Context, source: Uri, target: File) {
         val picture = ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver, source)) { decoder, info, _ ->
             decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
             val longest = max(info.size.width, info.size.height)
@@ -45,7 +54,6 @@ object AlivePhotos {
                 decoder.setTargetSize((info.size.width * part).toInt().coerceAtLeast(1), (info.size.height * part).toInt().coerceAtLeast(1))
             }
         }
-        val target = file(context, home)
         val part = File(target.path + ".part")
         try {
             part.outputStream().use { check(picture.compress(Bitmap.CompressFormat.JPEG, 95, it)) { "compress" } }
@@ -53,7 +61,6 @@ object AlivePhotos {
         } finally {
             part.delete()
         }
-        AliveSettings.of(context).change { }
     }
 
     fun forgetHome(context: Context) {
@@ -62,8 +69,8 @@ object AlivePhotos {
     }
 
     /** The photo, made just large enough for a screen of this size. */
-    internal fun load(context: Context, home: Boolean, width: Int, height: Int): Bitmap {
-        val file = file(context, home).takeIf { it.length() > 0L } ?: file(context, false)
+    internal fun load(file: File?, width: Int, height: Int): Bitmap {
+        if (file == null) return sample(width, height)
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(file.path, bounds)
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return sample(width, height)
@@ -71,6 +78,14 @@ object AlivePhotos {
         while (min(bounds.outWidth / (step * 2) / width.toFloat(), bounds.outHeight / (step * 2) / height.toFloat()) >= 1f) step *= 2
         return BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = step }) ?: sample(width, height)
     }
+
+    /** Three colours of a photo that is not kept. */
+    internal fun colors(context: Context, source: Uri): IntArray =
+        colors(ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver, source)) { decoder, info, _ ->
+            decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+            val part = min(1f, 224f / max(info.size.width, info.size.height))
+            decoder.setTargetSize((info.size.width * part).toInt().coerceAtLeast(1), (info.size.height * part).toInt().coerceAtLeast(1))
+        })
 
     internal fun colors(photo: Bitmap): IntArray {
         val part = min(1f, 112f / max(photo.width, photo.height))

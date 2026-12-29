@@ -479,9 +479,15 @@ class MarketHookStrategy : HookStrategy {
                     if (config.moduleEnabled && config.system.market.blockPageAndSearchAds) true else chain.proceed()
                 }?.let { handles.add(it) }
             }
-            ReflectHelper.findAllMethodsByNameOrR8(cls, "parseResponseData").forEachIndexed { idx, m ->
-                ReflectHelper.hookSafe(module, "${id}_guide_resp_${m.parameterCount}_$idx", m) { chain ->
-                    if (!config.moduleEnabled || !config.system.market.blockPageAndSearchAds) {
+            // Since 4.133 this page leaves it to what it extends, which others extend, too.
+            ReflectHelper.findMethodExactOrR8(
+                cls,
+                "parseResponseData",
+                JSONObject::class.java,
+                Boolean::class.javaPrimitiveType!!
+            )?.let { m ->
+                ReflectHelper.hookSafe(module, "${id}_guide_resp", m) { chain ->
+                    if (!cls.isInstance(chain.thisObject) || !config.moduleEnabled || !config.system.market.blockPageAndSearchAds) {
                         return@hookSafe chain.proceed()
                     }
                     scrubAdKeys(chain.getArg(0) as? JSONObject)

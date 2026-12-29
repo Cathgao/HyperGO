@@ -4,19 +4,12 @@ import android.app.Activity
 import android.content.Context
 import android.os.Bundle
 import android.view.View
-import com.eggfine.hypergo.hook.core.DexKitCacheManager
-import com.eggfine.hypergo.hook.core.DexMethodDescriptor
+import com.eggfine.hypergo.hook.compat.BrowserTargets
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
-import org.luckypray.dexkit.query.FindClass
-import org.luckypray.dexkit.query.FindMethod
-import org.luckypray.dexkit.query.enums.StringMatchType
-import org.luckypray.dexkit.query.matchers.ClassMatcher
-import org.luckypray.dexkit.query.matchers.MethodMatcher
-import java.lang.reflect.Method
 import java.util.Collections
 import java.util.HashMap
 import java.util.concurrent.ConcurrentHashMap
@@ -25,8 +18,7 @@ import java.util.concurrent.ConcurrentHashMap
  * Purification, UA Client-Hints synchronization, blacklist bypass, and debug/pre-release panel unlock
  * for HyperOS 4 Xiaomi Browser (`com.android.browser`).
  *
- * Bytecode-verified against Xiaomi 17 Pro (`OS4.0.6.0.XBLCNXM`, Android 17 / SDK 37)
- * `com.android.browser.apk` (`versionName=20.32.1021111`, `versionCode=203210200`):
+ * What goes by another name in every version stands in [BrowserTargets].
  * 1. `skipSplashAndAds`:
  *    - `com.android.browser.splash.SplashAdManager`:
  *      `inWhiteList(String)Z` -> `true`, `canShowSplashAd(...)Z` -> `false`,
@@ -37,8 +29,7 @@ import java.util.concurrent.ConcurrentHashMap
  *      `getIsSupportPassiveSplashAd(Context, String)Z` -> `false`, `requestAd(...)V` -> no-op.
  *    - `com.android.browser.Controller` widget/guide/ad marketing dialogs, `AiSearchScanUtil`,
  *      `FloatingDialogManager.showFloatingDialog(int)V`, `OpenPuhDialogManager.checkShow(...)V` -> no-op.
- *    - `miui.browser.util.prefs.KvPrefs` R8-obfuscated boolean getters (`p0`, `o0`, `i5`, `h5`, `g5`, `j6`
- *      on `203210200`, resolved via `DexKitCacheManager` scoped to `KvPrefs`) -> `false`.
+ *    - `miui.browser.util.prefs.KvPrefs`: the switches for advertising and recommendations -> `false`.
  * 2. `blockUpdateCheck`:
  *    - `com.android.browser.data.pref.KVPrefs.isShowUpdateDialogToday()Z` -> `false`.
  *    - `com.android.browser.data.VersionUpdateInfoManager`:
@@ -50,7 +41,7 @@ import java.util.concurrent.ConcurrentHashMap
  *      `isSimpleSettingsEnable()Z` -> `false`, collapses top header icons while keeping
  *      `mRlSimplePageTopView` `View.INVISIBLE` so search-box top spacing does not collide with status bar.
  * 4. `restoreSearchSelection`:
- *    - `miui.browser.util.prefs.KvPrefs` getter using `"pref_show_sug_switch_view"` (`y6()Z`) -> `true`.
+ *    - `miui.browser.util.prefs.KvPrefs` getter using `"pref_show_sug_switch_view"` -> `true`.
  * 5. `syncClientHintsUa`:
  *    - `org.chromium.android_webview.AwSettings.setUserAgentString(String)V` (both bundled Browser
  *      Chromium `AwSettings` and system WebView provider `AwSettings` if loaded): syncs
@@ -95,12 +86,10 @@ class BrowserHookStrategy : HookStrategy {
         val handles = mutableListOf<XposedInterface.HookHandle>()
         hookedAwSettingsClasses.clear()
 
-        val kvPrefsClassName = resolveKvPrefsClassName(classLoader)
-
-        installSkipSplashAndAdsHooks(module, classLoader, config, kvPrefsClassName, handles)
+        installSkipSplashAndAdsHooks(module, classLoader, config, handles)
         installBlockUpdateHooks(module, classLoader, config, handles)
         installHideSimpleHomeHeaderHooks(module, classLoader, config, handles)
-        installRestoreSearchSelectionHooks(module, classLoader, config, kvPrefsClassName, handles)
+        installRestoreSearchSelectionHooks(module, classLoader, config, handles)
         installSyncClientHintsUaHooks(module, classLoader, config, handles)
         installFixBackAndBlacklistHooks(module, classLoader, config, handles)
         installDebugAndPreReleaseHooks(module, classLoader, config, handles)
@@ -108,49 +97,10 @@ class BrowserHookStrategy : HookStrategy {
         return handles
     }
 
-    private fun resolveKvPrefsClassName(classLoader: ClassLoader): String? {
-        ReflectHelper.loadClassOrNull(classLoader, KV_PREFS_CLASS)?.let { return it.name }
-        return DexKitCacheManager.getOrFindClass("brw_kvprefs_cls") { bridge ->
-            bridge.findClass(
-                FindClass.create().matcher(
-                    ClassMatcher.create()
-                        .usingStrings("pref_ad_open_ad_more", "ad_app_download_exit_switch")
-                )
-            ).firstOrNull()?.name
-        }
-    }
-
-    private fun resolveKvPrefsBoolGetter(
-        classLoader: ClassLoader,
-        kvPrefsClassName: String?,
-        cacheKey: String,
-        prefKey: String,
-        fallbackMethodName: String
-    ): Method? {
-        val targetClsName = kvPrefsClassName ?: return null
-        val desc = DexKitCacheManager.getOrFindMethod(cacheKey) { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().matcher(
-                    MethodMatcher.create()
-                        .declaredClass(targetClsName)
-                        .returnType("boolean")
-                        .paramCount(0)
-                        .usingStrings(prefKey)
-                )
-            ).firstOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        } ?: DexMethodDescriptor(targetClsName, fallbackMethodName)
-
-        return desc.resolve(classLoader)?.takeIf {
-            it.parameterCount == 0 && it.returnType == Boolean::class.javaPrimitiveType
-        }
-    }
-
     private fun installSkipSplashAndAdsHooks(
         module: XposedModule,
         classLoader: ClassLoader,
         config: HookConfigStore,
-        kvPrefsClassName: String?,
         handles: MutableList<XposedInterface.HookHandle>
     ) {
         // 1. SplashAdManager
@@ -194,23 +144,7 @@ class BrowserHookStrategy : HookStrategy {
                 }
             }
 
-            val thirdOpenMethod = ReflectHelper.findMethodExactOrR8(
-                splashCls,
-                "onTrackAppOpenThird",
-                Context::class.java
-            ) ?: DexKitCacheManager.getOrFindMethod("brw_splash_third_open") { bridge ->
-                val found = bridge.findMethod(
-                    FindMethod.create().matcher(
-                        MethodMatcher.create()
-                            .declaredClass(splashCls.name)
-                            .returnType("void")
-                            .usingStrings("onTrackAppOpenThird appLaunchWay:")
-                    )
-                ).firstOrNull() ?: return@getOrFindMethod null
-                DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-            }?.resolve(classLoader)
-
-            if (thirdOpenMethod != null && thirdOpenMethod.returnType == Void.TYPE) {
+            BrowserTargets.openThirdApp.find(classLoader)?.let { thirdOpenMethod ->
                 ReflectHelper.hookSafe(module, "${id}_splash_third_open", thirdOpenMethod) { chain ->
                     if (config.moduleEnabled && config.system.browser.skipSplashAndAds) {
                         null
@@ -252,47 +186,26 @@ class BrowserHookStrategy : HookStrategy {
         }
 
         // 3. MSA SystemSplashAd
-        ReflectHelper.loadClassOrNull(
-            classLoader,
-            "com.msa.sdk.core.splash.SystemSplashAd"
-        )?.let { msaSplashCls ->
-            val passiveSupport = ReflectHelper.findMethodExactOrR8(
-                msaSplashCls,
-                "getIsSupportPassiveSplashAd",
-                Context::class.java,
-                String::class.java
-            ) ?: DexKitCacheManager.getOrFindMethod("brw_msa_passive_splash") { bridge ->
-                val found = bridge.findMethod(
-                    FindMethod.create().matcher(
-                        MethodMatcher.create()
-                            .declaredClass(msaSplashCls.name)
-                            .returnType("boolean")
-                            .usingStrings("SystemSplashAd", "support_passive")
-                    )
-                ).firstOrNull() ?: return@getOrFindMethod null
-                DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-            }?.resolve(classLoader)
+        BrowserTargets.hasSystemSplash.find(classLoader)?.let { passiveSupport ->
+            ReflectHelper.hookSafe(module, "${id}_msa_passive_splash", passiveSupport) { chain ->
+                if (config.moduleEnabled && config.system.browser.skipSplashAndAds) {
+                    false
+                } else {
+                    chain.proceed()
+                }
+            }?.let { handles.add(it) }
+        }
 
-            if (passiveSupport != null && passiveSupport.returnType == Boolean::class.javaPrimitiveType) {
-                ReflectHelper.hookSafe(module, "${id}_msa_passive_splash", passiveSupport) { chain ->
+        val systemSplash = ReflectHelper.loadClassOrNull(classLoader, "com.msa.sdk.core.splash.SystemSplashAd")
+        for (m in systemSplash?.let { ReflectHelper.findAllMethodsByNameOrR8(it, "requestAd") }.orEmpty()) {
+            if (m.returnType == Void.TYPE) {
+                ReflectHelper.hookSafe(module, "${id}_msa_req_ad_${m.parameterCount}", m) { chain ->
                     if (config.moduleEnabled && config.system.browser.skipSplashAndAds) {
-                        false
+                        null
                     } else {
                         chain.proceed()
                     }
                 }?.let { handles.add(it) }
-            }
-
-            for (m in ReflectHelper.findAllMethodsByNameOrR8(msaSplashCls, "requestAd")) {
-                if (m.returnType == Void.TYPE) {
-                    ReflectHelper.hookSafe(module, "${id}_msa_req_ad_${m.parameterCount}", m) { chain ->
-                        if (config.moduleEnabled && config.system.browser.skipSplashAndAds) {
-                            null
-                        } else {
-                            chain.proceed()
-                        }
-                    }?.let { handles.add(it) }
-                }
             }
         }
 
@@ -347,38 +260,16 @@ class BrowserHookStrategy : HookStrategy {
             }
         }
 
-        ReflectHelper.loadClassOrNull(
-            classLoader,
-            "com.android.browser.push.OpenPuhDialogManager"
-        )?.let { pushDlgCls ->
-            val checkShowMethods = ReflectHelper.findAllMethodsByNameOrR8(pushDlgCls, "checkShow")
-                .filter { it.returnType == Void.TYPE }
-                .ifEmpty {
-                    listOfNotNull(
-                        DexKitCacheManager.getOrFindMethod("brw_open_push_dlg") { bridge ->
-                            val found = bridge.findMethod(
-                                FindMethod.create().matcher(
-                                    MethodMatcher.create()
-                                        .declaredClass(pushDlgCls.name)
-                                        .returnType("void")
-                                        .usingStrings("pref_push_pop_dialog")
-                                )
-                            ).firstOrNull() ?: return@getOrFindMethod null
-                            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-                        }?.resolve(classLoader)
-                    )
-                }
-            for (m in checkShowMethods) {
-                ReflectHelper.hookSafe(module, "${id}_open_push_dlg_${m.parameterCount}", m) { chain ->
-                    if (config.moduleEnabled && config.system.browser.skipSplashAndAds) null else chain.proceed()
-                }?.let { handles.add(it) }
-            }
+        BrowserTargets.askForPush.find(classLoader)?.let { m ->
+            ReflectHelper.hookSafe(module, "${id}_open_push_dlg_${m.parameterCount}", m) { chain ->
+                if (config.moduleEnabled && config.system.browser.skipSplashAndAds) null else chain.proceed()
+            }?.let { handles.add(it) }
         }
 
         // 6. KvPrefs R8-obfuscated ad & recommendation feed switches -> false
-        for ((cacheKey, prefKey, fallbackName) in KV_PREFS_AD_SWITCHES) {
-            resolveKvPrefsBoolGetter(classLoader, kvPrefsClassName, cacheKey, prefKey, fallbackName)?.let { getter ->
-                ReflectHelper.hookSafe(module, "${id}_$cacheKey", getter) { chain ->
+        for (switch in BrowserTargets.adSwitches) {
+            switch.find(classLoader)?.let { getter ->
+                ReflectHelper.hookSafe(module, "${id}_${switch.key}", getter) { chain ->
                     if (config.moduleEnabled && config.system.browser.skipSplashAndAds) {
                         false
                     } else {
@@ -430,19 +321,7 @@ class BrowserHookStrategy : HookStrategy {
         }
 
         // 2. Xiaomi Market SDK CheckUpdateTask
-        val checkTaskCls = ReflectHelper.loadClassOrNull(
-            classLoader,
-            "com.market.sdk.XiaomiUpdateAgent\$CheckUpdateTask"
-        ) ?: DexKitCacheManager.getOrFindClass("brw_market_check_update_task") { bridge ->
-            bridge.findClass(
-                FindClass.create().matcher(
-                    ClassMatcher.create()
-                        .usingStrings("MarketUpdateAgent", "packageName")
-                )
-            ).firstOrNull()?.name
-        }?.let { ReflectHelper.loadClassOrNull(classLoader, it) }
-
-        checkTaskCls?.declaredMethods?.forEach { m ->
+        BrowserTargets.checkUpdate.find(classLoader)?.declaredMethods?.forEach { m ->
             if (m.isBridge || m.isSynthetic) return@forEach
             when (m.name) {
                 "doInBackground" -> {
@@ -479,16 +358,7 @@ class BrowserHookStrategy : HookStrategy {
         config: HookConfigStore,
         handles: MutableList<XposedInterface.HookHandle>
     ) {
-        val simpleHomeCls = ReflectHelper.loadClassOrNull(
-            classLoader,
-            "com.android.browser.homepage.SimpleVersionHomeLayout"
-        ) ?: DexKitCacheManager.getOrFindClass("brw_simple_home_layout") { bridge ->
-            bridge.findClass(
-                FindClass.create().matcher(
-                    ClassMatcher.create().usingStrings("hot_card_tag_click")
-                )
-            ).firstOrNull()?.name
-        }?.let { ReflectHelper.loadClassOrNull(classLoader, it) } ?: return
+        val simpleHomeCls = BrowserTargets.simpleHome.find(classLoader) ?: return
 
         ReflectHelper.findMethodExactOrR8(simpleHomeCls, "isSimpleSettingsEnable")?.let { m ->
             if (m.returnType == Boolean::class.javaPrimitiveType) {
@@ -543,16 +413,9 @@ class BrowserHookStrategy : HookStrategy {
         module: XposedModule,
         classLoader: ClassLoader,
         config: HookConfigStore,
-        kvPrefsClassName: String?,
         handles: MutableList<XposedInterface.HookHandle>
     ) {
-        resolveKvPrefsBoolGetter(
-            classLoader = classLoader,
-            kvPrefsClassName = kvPrefsClassName,
-            cacheKey = "brw_kv_show_sug_switch",
-            prefKey = "pref_show_sug_switch_view",
-            fallbackMethodName = "y6"
-        )?.let { getter ->
+        BrowserTargets.canChooseEngine.find(classLoader)?.let { getter ->
             ReflectHelper.hookSafe(module, "${id}_restore_search_selection", getter) { chain ->
                 if (config.moduleEnabled && config.system.browser.restoreSearchSelection) {
                     true
@@ -748,41 +611,26 @@ class BrowserHookStrategy : HookStrategy {
         config: HookConfigStore,
         handles: MutableList<XposedInterface.HookHandle>
     ) {
-        ReflectHelper.loadClassOrNull(classLoader, "com.android.browser.BrowserSettings")?.let { settingsCls ->
-            val getDebugMethod = ReflectHelper.findMethodExactOrR8(settingsCls, "getDebugMode")
-                ?: DexKitCacheManager.getOrFindMethod("brw_settings_get_debug") { bridge ->
-                    val found = bridge.findMethod(
-                        FindMethod.create().matcher(
-                            MethodMatcher.create()
-                                .declaredClass(settingsCls.name)
-                                .returnType("boolean")
-                                .paramCount(0)
-                                .addUsingString("pref_key_debug_mode", StringMatchType.Contains)
-                        )
-                    ).firstOrNull() ?: return@getOrFindMethod null
-                    DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-                }?.resolve(classLoader)
+        BrowserTargets.isDebug.find(classLoader)?.let { getDebugMethod ->
+            ReflectHelper.hookSafe(module, "${id}_debug_mode", getDebugMethod) { chain ->
+                if (config.moduleEnabled && config.system.browser.enableDebugAndPreRelease) {
+                    true
+                } else {
+                    chain.proceed()
+                }
+            }?.let { handles.add(it) }
+        }
 
-            if (getDebugMethod != null && getDebugMethod.returnType == Boolean::class.javaPrimitiveType) {
-                ReflectHelper.hookSafe(module, "${id}_debug_mode", getDebugMethod) { chain ->
+        val settings = ReflectHelper.loadClassOrNull(classLoader, "com.android.browser.BrowserSettings")
+        settings?.let { ReflectHelper.findMethodExactOrR8(it, "getFormalDebugMode") }?.let { formalMethod ->
+            if (formalMethod.returnType == Boolean::class.javaPrimitiveType) {
+                ReflectHelper.hookSafe(module, "${id}_formal_debug_mode", formalMethod) { chain ->
                     if (config.moduleEnabled && config.system.browser.enableDebugAndPreRelease) {
                         true
                     } else {
                         chain.proceed()
                     }
                 }?.let { handles.add(it) }
-            }
-
-            ReflectHelper.findMethodExactOrR8(settingsCls, "getFormalDebugMode")?.let { formalMethod ->
-                if (formalMethod.returnType == Boolean::class.javaPrimitiveType) {
-                    ReflectHelper.hookSafe(module, "${id}_formal_debug_mode", formalMethod) { chain ->
-                        if (config.moduleEnabled && config.system.browser.enableDebugAndPreRelease) {
-                            true
-                        } else {
-                            chain.proceed()
-                        }
-                    }?.let { handles.add(it) }
-                }
             }
         }
 
@@ -802,7 +650,6 @@ class BrowserHookStrategy : HookStrategy {
     }
 
     companion object {
-        private const val KV_PREFS_CLASS = "miui.browser.util.prefs.KvPrefs"
         private const val AW_SETTINGS_CLASS = "org.chromium.android_webview.AwSettings"
 
         private val CONTROLLER_PROMO_DIALOG_METHODS = listOf(
@@ -813,15 +660,6 @@ class BrowserHookStrategy : HookStrategy {
             "showContinuationReadWidgetAddDialog",
             "showHotSearchWidgetAddDialog",
             "showAdMarkGuideDialog"
-        )
-
-        private val KV_PREFS_AD_SWITCHES = listOf(
-            Triple("brw_kv_hot_spot", "default_page_real_time_hot_spot_switch", "p0"),
-            Triple("brw_kv_guess_want", "default_page_guess_you_want_switch", "o0"),
-            Triple("brw_kv_ad_dl_exit", "ad_app_download_exit_switch", "i5"),
-            Triple("brw_kv_ad_dl_push", "ad_app_download_push_switch", "h5"),
-            Triple("brw_kv_ad_dl_home", "ad_app_download_home_switch", "g5"),
-            Triple("brw_kv_rec_popup", "rec_popup_card_switch", "j6")
         )
 
         private val BLACKLIST_CHECK_TARGETS = listOf(

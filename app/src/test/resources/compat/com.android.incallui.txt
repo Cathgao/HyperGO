@@ -1,0 +1,28 @@
+hook	40.01.58	incallui_clean_and_enhance_call_get_crbt_mode	com.android.incallui.Call.getVideoCrbtMode()int
+hook	40.01.58	incallui_clean_and_enhance_call_is_crs	com.android.incallui.Call.isVideoCrs()boolean
+hook	40.01.58	incallui_clean_and_enhance_call_is_playing_crbt	com.android.incallui.Call.isPlayingVideoCrbt()boolean
+hook	40.01.58	incallui_clean_and_enhance_call_set_is_crs	com.android.incallui.Call.setIsVideoCrs(boolean)void
+hook	40.01.58	incallui_clean_and_enhance_call_set_playing_crbt	com.android.incallui.Call.setPlayingVideoCrbt(int,boolean)void
+hook	40.01.58	incallui_clean_and_enhance_card_crbt_title_vis	com.android.incallui.CallCardFragment.setCrbtTitleViewVisibility(boolean)void
+hook	40.01.58	incallui_clean_and_enhance_card_show_crbt_prompt	com.android.incallui.CallCardFragment.showCrbtPrompt(boolean,java.lang.String)void
+hook	40.01.58	incallui_clean_and_enhance_crs_compat_has_crbt	com.android.incallui.VideoCrsAdapterCompat.hasVideoCrbt(com.android.incallui.Call)boolean
+hook	40.01.58	incallui_clean_and_enhance_crs_compat_has_crs	com.android.incallui.VideoCrsAdapterCompat.hasVideoCrs(com.android.incallui.Call)boolean
+hook	40.01.58	incallui_clean_and_enhance_floating_answer_no_fullscreen	com.android.incallui.InCallPresenter.answerIncomingCall(android.content.Context,java.lang.String,int,boolean)void
+hook	40.01.64	incallui_clean_and_enhance_call_get_crbt_mode	com.android.incallui.Call.getVideoCrbtMode()int
+hook	40.01.64	incallui_clean_and_enhance_call_is_crs	com.android.incallui.Call.isVideoCrs()boolean
+hook	40.01.64	incallui_clean_and_enhance_call_is_playing_crbt	com.android.incallui.Call.isPlayingVideoCrbt()boolean
+hook	40.01.64	incallui_clean_and_enhance_call_set_is_crs	com.android.incallui.Call.setIsVideoCrs(boolean)void
+hook	40.01.64	incallui_clean_and_enhance_call_set_playing_crbt	com.android.incallui.Call.setPlayingVideoCrbt(int,boolean)void
+hook	40.01.64	incallui_clean_and_enhance_card_crbt_title_vis	com.android.incallui.CallCardFragment.setCrbtTitleViewVisibility(boolean)void
+hook	40.01.64	incallui_clean_and_enhance_card_show_crbt_prompt	com.android.incallui.CallCardFragment.showCrbtPrompt(boolean,java.lang.String)void
+hook	40.01.64	incallui_clean_and_enhance_crs_compat_has_crbt	com.android.incallui.VideoCrsAdapterCompat.hasVideoCrbt(com.android.incallui.Call)boolean
+hook	40.01.64	incallui_clean_and_enhance_crs_compat_has_crs	com.android.incallui.VideoCrsAdapterCompat.hasVideoCrs(com.android.incallui.Call)boolean
+hook	40.01.64	incallui_clean_and_enhance_floating_answer_no_fullscreen	com.android.incallui.InCallPresenter.answerIncomingCall(android.content.Context,java.lang.String,int,boolean)void
+way	40.01.58	incallui_answer_incoming_call_4	name com.android.incallui.InCallPresenter.answerIncomingCall	com.android.incallui.InCallPresenter.answerIncomingCall(android.content.Context,java.lang.String,int,boolean)void
+way	40.01.58	incallui_answer_incoming_call_4	using "Skip start activity in game mode."	com.android.incallui.InCallPresenter.answerIncomingCall(android.content.Context,java.lang.String,int,boolean)void
+way	40.01.58	incallui_set_playing_video_crbt	name com.android.incallui.Call.setPlayingVideoCrbt	com.android.incallui.Call.setPlayingVideoCrbt(int,boolean)void
+way	40.01.58	incallui_set_playing_video_crbt	using "setPlayingVideoCrbt, mVideoCrbtMode:"	com.android.incallui.Call.setPlayingVideoCrbt(int,boolean)void
+way	40.01.64	incallui_answer_incoming_call_4	name com.android.incallui.InCallPresenter.answerIncomingCall	com.android.incallui.InCallPresenter.answerIncomingCall(android.content.Context,java.lang.String,int,boolean)void
+way	40.01.64	incallui_answer_incoming_call_4	using "Skip start activity in game mode."	com.android.incallui.InCallPresenter.answerIncomingCall(android.content.Context,java.lang.String,int,boolean)void
+way	40.01.64	incallui_set_playing_video_crbt	name com.android.incallui.Call.setPlayingVideoCrbt	com.android.incallui.Call.setPlayingVideoCrbt(int,boolean)void
+way	40.01.64	incallui_set_playing_video_crbt	using "setPlayingVideoCrbt, mVideoCrbtMode:"	com.android.incallui.Call.setPlayingVideoCrbt(int,boolean)void

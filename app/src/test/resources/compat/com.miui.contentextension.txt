@@ -1,0 +1,6 @@
+hook	5.1.5	ecosystem_contentextension_get_intent_with_browser	com.miui.contentextension.utils.AppsUtils.getIntentWithBrowser(java.lang.String)android.content.Intent
+hook	5.1.5	ecosystem_contentextension_open_global_search	com.miui.contentextension.utils.AppsUtils.openGlobalSearch(android.content.Context,java.lang.String,java.lang.String)void
+hook	5.1.5	ecosystem_contentextension_start_activity_unwrap	com.miui.contentextension.utils.AppsUtils.startActivity(android.content.Context,android.content.Intent)void
+hook	5.2.2	ecosystem_contentextension_get_intent_with_browser	com.miui.contentextension.utils.AppsUtils.getIntentWithBrowser(java.lang.String)android.content.Intent
+hook	5.2.2	ecosystem_contentextension_open_global_search	com.miui.contentextension.utils.AppsUtils.openGlobalSearch(android.content.Context,java.lang.String,java.lang.String)void
+hook	5.2.2	ecosystem_contentextension_start_activity_unwrap	com.miui.contentextension.utils.AppsUtils.startActivity(android.content.Context,android.content.Intent)void

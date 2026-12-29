@@ -3,17 +3,12 @@ package com.eggfine.hypergo.hook.rules.theme
 import android.app.Activity
 import android.view.View
 import android.widget.FrameLayout
-import com.eggfine.hypergo.hook.core.DexKitCacheManager
-import com.eggfine.hypergo.hook.core.DexMethodDescriptor
+import com.eggfine.hypergo.hook.compat.ThemeManagerTargets
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
-import org.luckypray.dexkit.query.FindClass
-import org.luckypray.dexkit.query.FindMethod
-import org.luckypray.dexkit.query.matchers.ClassMatcher
-import org.luckypray.dexkit.query.matchers.MethodMatcher
 import java.lang.reflect.Modifier
 import java.util.Collections
 
@@ -22,38 +17,34 @@ import java.util.Collections
  * AI wallpaper device-whitelist unlock, and legacy theme compatibility bypass for HyperOS 4
  * ThemeManager (`com.android.thememanager`).
  *
- * Bytecode-verified against Xiaomi 17 Pro (`OS4.0.6.0.XBLCNXM`, Android 17 / SDK 37)
- * `com.android.thememanager.apk` (`versionName=11.5.6.0`, `versionCode=11560`):
+ * What goes by another name in every version stands in [ThemeManagerTargets].
  * 1. `skipSplashAndAds`:
- *    - `com.android.thememanager.ThemeResourceTabActivity->uj2j()V` (R8-obfuscated `trySplash`,
- *      resolved via `DexKitCacheManager` using `"trySplash: calling package = "`, `"tryAdSplash : start"`) -> no-op.
+ *    - `ThemeResourceTabActivity.trySplash()` -> no-op.
  *    - `miui.drm.DrmManager`: `isSupportAd(...)Z` -> `false`, `setSupportAd(...)V` -> forces `false`.
  *    - `com.android.thememanager.basemodule.ad.model.AdInfoResponse`:
  *      `isAdValid(...)Z` -> `false`, `getAdInfo` -> `null`, `getAdInfos` -> `emptyList()`.
  *    - `SelfFontItemAdViewHolder` & `SelfRingtoneItemAdViewHolder` constructors: collapses ad `itemView` to `0x0` `GONE`.
  * 2. `unlockFreeAndGuestLimit`:
  *    - `com.android.thememanager.detail.theme.util.AnonymousUseManager` (`"anonymous_use_resources"`):
- *      `x2()I` (checked against `< 10` in `OnlineResourceDetailFragment.brv(Z)V`) and `s()I` -> `0`.
+ *      what it counts, which is checked against `< 10`, -> `0`.
  * 3. `restoreLocalThemeImport`:
- *    - `com.android.thememanager.activity.LocalResourceListFragment->nyj()Landroid/view/View;`
+ *    - `com.android.thememanager.activity.LocalResourceListFragment`
  *      (classic local theme list): temporarily clears `category_type == 0` / `x == true` gate so native
  *      `theme_import_from_sdcard_btn_layout` (`0x7f0e0475`, `id/import_btn`) inflates with full click & Folme handlers.
- *    - `com.android.thememanager.mine.local.view.fragment.LocalThemeFragment->mbx(Ljava/util/List;)V`
- *      (HyperOS 4 Mine-tab local theme grid): ensures `kt06()V` attaches and reveals the native HyperMaterial
+ *    - `com.android.thememanager.mine.local.view.fragment.LocalThemeFragment`
+ *      (HyperOS 4 Mine-tab local theme grid): attaches and reveals the native HyperMaterial
  *      floating `me_theme_import_btn_layout` (`0x7f0e0230`) whenever not in batch-selection mode (`!f.vq()`).
- *    - `com.android.thememanager.controller.online.DrmService->q(Resource)Lmiui/drm/DrmManager$DrmResult;`:
+ *    - `com.android.thememanager.controller.online.DrmService`:
  *      returns `DrmResult.DRM_SUCCESS` when `restoreLocalThemeImport` or `unlockFreeAndGuestLimit` is active so
  *      locally imported `.mtz` packages pass offline DRM verification during apply.
  * 4. `unlockAiWallpaperEntry`:
  *    - `com.android.thememanager.basemodule.utils.MiuiUtils` (`"enable_video_depth"`):
- *      `t()Z` & `wvg()Z` (`AiWallpaperConstants` `Set.contains(DeviceUtils.y())` gates) -> `true`.
+ *      the lists of phones in `AiWallpaperConstants` -> `true`.
  * 5. `bypassOldThemeVersionCheck`:
- *    - `com.android.thememanager.basemodule.resource.ResourceHelper->yz(ILjava/lang/String;)Z`
+ *    - `com.android.thememanager.basemodule.resource.ResourceHelper`
  *      (platform version filter used by `OnlineResourceDetail` & `RemoveUnsupportPreviewTask`) -> `true`.
  *    - `com.android.thememanager.miuixcompat.MIUIXCompatUtil`:
- *      `toq(String, Resource)Z` (`"checkComponentCompatible not compatible for :"`),
- *      `fu4(String, float)Z` (minimum Miuix float version check), and
- *      `i(String, Resource)Z` (`"_v12"` sub-resource check) -> `true`.
+ *      components, the least version of Miuix, and the parts for V12 -> `true`.
  */
 class ThemeManagerHookStrategy : HookStrategy {
     override val id: String = "theme_manager_enhance"
@@ -93,33 +84,15 @@ class ThemeManagerHookStrategy : HookStrategy {
         config: HookConfigStore,
         handles: MutableList<XposedInterface.HookHandle>
     ) {
-        // 1. ThemeResourceTabActivity R8-obfuscated trySplash() (`uj2j()V` on v11.5.6.0)
-        val tabActivityName = "com.android.thememanager.ThemeResourceTabActivity"
-        if (ReflectHelper.loadClassOrNull(classLoader, tabActivityName) != null) {
-            val trySplashDesc = DexKitCacheManager.getOrFindMethod("thm_tab_try_splash") { bridge ->
-                val found = bridge.findMethod(
-                    FindMethod.create().matcher(
-                        MethodMatcher.create()
-                            .declaredClass(tabActivityName)
-                            .returnType("void")
-                            .paramCount(0)
-                            .usingStrings("trySplash: calling package = ", "tryAdSplash : start")
-                    )
-                ).firstOrNull() ?: return@getOrFindMethod null
-                DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-            } ?: DexMethodDescriptor(tabActivityName, "uj2j")
-
-            trySplashDesc.resolve(classLoader)?.let { m ->
-                if (m.returnType == Void.TYPE) {
-                    ReflectHelper.hookSafe(module, "${id}_skip_tab_splash", m) { chain ->
-                        if (config.moduleEnabled && config.system.themeManager.skipSplashAndAds) {
-                            null
-                        } else {
-                            chain.proceed()
-                        }
-                    }?.let { handles.add(it) }
+        // 1. ThemeResourceTabActivity
+        ThemeManagerTargets.showSplash.find(classLoader)?.let { m ->
+            ReflectHelper.hookSafe(module, "${id}_skip_tab_splash", m) { chain ->
+                if (config.moduleEnabled && config.system.themeManager.skipSplashAndAds) {
+                    null
+                } else {
+                    chain.proceed()
                 }
-            }
+            }?.let { handles.add(it) }
         }
 
         // 2. miui.drm.DrmManager ad support flags
@@ -224,19 +197,10 @@ class ThemeManagerHookStrategy : HookStrategy {
         config: HookConfigStore,
         handles: MutableList<XposedInterface.HookHandle>
     ) {
-        val anonMgrCls = ReflectHelper.loadClassOrNull(
-            classLoader,
-            "com.android.thememanager.detail.theme.util.AnonymousUseManager"
-        ) ?: DexKitCacheManager.getOrFindClass("thm_anon_use_mgr") { bridge ->
-            bridge.findClass(
-                FindClass.create().matcher(
-                    ClassMatcher.create().usingStrings("anonymous_use_resources")
-                )
-            ).firstOrNull()?.name
-        }?.let { ReflectHelper.loadClassOrNull(classLoader, it) } ?: return
+        val anonMgrCls = ThemeManagerTargets.guests.find(classLoader) ?: return
 
-        // Hook non-static () -> int count getters (`x2()I` total count checked against `< 10` in
-        // OnlineResourceDetailFragment, and `s()I` unreplenished count checked in AccountFragment).
+        // Hook non-static () -> int count getters: the total, checked against `< 10` in
+        // OnlineResourceDetailFragment, and what is not made up for, checked in AccountFragment.
         for (m in anonMgrCls.declaredMethods) {
             if (!Modifier.isStatic(m.modifiers) &&
                 m.parameterCount == 0 &&
@@ -260,7 +224,7 @@ class ThemeManagerHookStrategy : HookStrategy {
         config: HookConfigStore,
         handles: MutableList<XposedInterface.HookHandle>
     ) {
-        // 1. Classic LocalResourceListFragment footer import button (`nyj()Landroid/view/View;` on v11.5.6.0)
+        // 1. Classic LocalResourceListFragment footer import button
         val classicLocalFragName = "com.android.thememanager.activity.LocalResourceListFragment"
         ReflectHelper.loadClassOrNull(classLoader, classicLocalFragName)?.let { classicFragCls ->
             val getActivityMethod = ReflectHelper.findMethodExactOrR8(classicFragCls, "getActivity")
@@ -268,20 +232,7 @@ class ThemeManagerHookStrategy : HookStrategy {
                 !Modifier.isStatic(it.modifiers) && it.type == Boolean::class.javaPrimitiveType && it.name == "x"
             }?.apply { isAccessible = true }
 
-            val getFooterDesc = DexKitCacheManager.getOrFindMethod("thm_classic_local_footer") { bridge ->
-                val found = bridge.findMethod(
-                    FindMethod.create().matcher(
-                        MethodMatcher.create()
-                            .declaredClass(classicFragCls.name)
-                            .returnType("android.view.View")
-                            .paramCount(0)
-                            .usingStrings("getFooterView mActivityRef.get() is recycle", "category_type")
-                    )
-                ).firstOrNull() ?: return@getOrFindMethod null
-                DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-            } ?: DexMethodDescriptor(classicFragCls.name, "nyj")
-
-            getFooterDesc.resolve(classLoader)?.let { footerMethod ->
+            ThemeManagerTargets.classicFooter.find(classLoader)?.let { footerMethod ->
                 ReflectHelper.hookSafe(module, "${id}_classic_local_import_footer", footerMethod) { chain ->
                     if (!config.moduleEnabled || !config.system.themeManager.restoreLocalThemeImport) {
                         return@hookSafe chain.proceed()
@@ -323,22 +274,10 @@ class ThemeManagerHookStrategy : HookStrategy {
             }
         }
 
-        // 2. HyperOS 4 Mine-tab LocalThemeFragment floating import button (`mbx(List)V` -> `kt06()V`)
+        // 2. HyperOS 4 Mine-tab LocalThemeFragment floating import button
         val mineLocalFragName = "com.android.thememanager.mine.local.view.fragment.LocalThemeFragment"
         ReflectHelper.loadClassOrNull(classLoader, mineLocalFragName)?.let { mineFragCls ->
-            val attachImportBtnMethod = DexKitCacheManager.getOrFindMethod("thm_mine_local_attach_import") { bridge ->
-                val found = bridge.findMethod(
-                    FindMethod.create().matcher(
-                        MethodMatcher.create()
-                            .declaredClass(mineFragCls.name)
-                            .modifiers(Modifier.PRIVATE)
-                            .returnType("void")
-                            .paramCount(0)
-                            .addInvoke("Landroidx/fragment/app/Fragment;->getView()Landroid/view/View;")
-                    )
-                ).firstOrNull() ?: return@getOrFindMethod null
-                DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-            }?.resolve(classLoader) ?: ReflectHelper.findMethodExactOrR8(mineFragCls, "kt06")
+            val attachImportBtnMethod = ThemeManagerTargets.addImport.find(classLoader)
 
             val updateListMethod = mineFragCls.declaredMethods.firstOrNull { m ->
                 Modifier.isPublic(m.modifiers) &&
@@ -372,31 +311,12 @@ class ThemeManagerHookStrategy : HookStrategy {
             }
         }
 
-        // 3. Offline DRM authorization pass for imported local `.mtz` themes (`DrmService.q(Resource)DrmResult`)
-        val drmServiceName = "com.android.thememanager.controller.online.DrmService"
+        // 3. Offline DRM authorization pass for imported local `.mtz` themes
         val drmResultCls = ReflectHelper.loadClassOrNull(classLoader, "miui.drm.DrmManager\$DrmResult")
         val drmSuccessConst = drmResultCls?.let { ReflectHelper.getStaticFieldValue<Any>(it, "DRM_SUCCESS") }
 
-        if (drmResultCls != null && drmSuccessConst != null &&
-            ReflectHelper.loadClassOrNull(classLoader, drmServiceName) != null
-        ) {
-            val checkRightsDesc = DexKitCacheManager.getOrFindMethod("thm_drm_service_check_rights") { bridge ->
-                val found = bridge.findMethod(
-                    FindMethod.create().matcher(
-                        MethodMatcher.create()
-                            .declaredClass(drmServiceName)
-                            .returnType("miui.drm.DrmManager\$DrmResult")
-                            .paramCount(1)
-                    )
-                ).firstOrNull() ?: return@getOrFindMethod null
-                DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-            } ?: DexMethodDescriptor(
-                drmServiceName,
-                "q",
-                listOf("com.android.thememanager.basemodule.resource.model.Resource")
-            )
-
-            checkRightsDesc.resolve(classLoader)?.let { checkRightsMethod ->
+        if (drmSuccessConst != null) {
+            ThemeManagerTargets.checkRights.find(classLoader)?.let { checkRightsMethod ->
                 ReflectHelper.hookSafe(module, "${id}_drm_service_rights", checkRightsMethod) { chain ->
                     val thm = config.system.themeManager
                     if (config.moduleEnabled && (thm.restoreLocalThemeImport || thm.unlockFreeAndGuestLimit)) {
@@ -415,47 +335,14 @@ class ThemeManagerHookStrategy : HookStrategy {
         config: HookConfigStore,
         handles: MutableList<XposedInterface.HookHandle>
     ) {
-        val miuiUtilsName = DexKitCacheManager.getOrFindClass("thm_miui_utils_cls") { bridge ->
-            bridge.findClass(
-                FindClass.create().matcher(
-                    ClassMatcher.create().usingStrings(
-                        "product/media/wallpaper/sysui_editor_wallpaper_group/enable_video_depth"
-                    )
-                )
-            ).firstOrNull()?.name
-        } ?: "com.android.thememanager.basemodule.utils.MiuiUtils"
-
-        val miuiUtilsCls = ReflectHelper.loadClassOrNull(classLoader, miuiUtilsName)
-            ?: ReflectHelper.loadClassOrNull(classLoader, "com.android.thememanager.basemodule.utils.MiuiUtils")
-            ?: return
-
-        val aiGateMethodNames = DexKitCacheManager.getOrFindStrings("thm_ai_wallpaper_gates") { bridge ->
-            bridge.findMethod(
-                FindMethod.create().matcher(
-                    MethodMatcher.create()
-                        .declaredClass(miuiUtilsCls.name)
-                        .modifiers(Modifier.STATIC)
-                        .returnType("boolean")
-                        .paramCount(0)
-                        .addInvoke("Ljava/util/Set;->contains(Ljava/lang/Object;)Z")
-                )
-            ).map { it.methodName }.distinct()
-        }.ifEmpty { listOf("t", "wvg") }
-
-        for (methodName in aiGateMethodNames) {
-            val m = ReflectHelper.findMethodExactOrR8(miuiUtilsCls, methodName) ?: continue
-            if (Modifier.isStatic(m.modifiers) &&
-                m.parameterCount == 0 &&
-                m.returnType == Boolean::class.javaPrimitiveType
-            ) {
-                ReflectHelper.hookSafe(module, "${id}_ai_wallpaper_$methodName", m) { chain ->
-                    if (config.moduleEnabled && config.system.themeManager.unlockAiWallpaperEntry) {
-                        true
-                    } else {
-                        chain.proceed()
-                    }
-                }?.let { handles.add(it) }
-            }
+        for (m in ThemeManagerTargets.hasAiWallpaper.find(classLoader).orEmpty()) {
+            ReflectHelper.hookSafe(module, "${id}_ai_wallpaper_${m.name}", m) { chain ->
+                if (config.moduleEnabled && config.system.themeManager.unlockAiWallpaperEntry) {
+                    true
+                } else {
+                    chain.proceed()
+                }
+            }?.let { handles.add(it) }
         }
     }
 
@@ -465,77 +352,29 @@ class ThemeManagerHookStrategy : HookStrategy {
         config: HookConfigStore,
         handles: MutableList<XposedInterface.HookHandle>
     ) {
-        // 1. ResourceHelper.yz(int platformVersion, String resourceCode) -> boolean
-        val resHelperName = "com.android.thememanager.basemodule.resource.ResourceHelper"
-        if (ReflectHelper.loadClassOrNull(classLoader, resHelperName) != null) {
-            val platformCheckDesc = DexKitCacheManager.getOrFindMethod("thm_res_helper_platform_ver") { bridge ->
-                val found = bridge.findMethod(
-                    FindMethod.create().matcher(
-                        MethodMatcher.create()
-                            .declaredClass(resHelperName)
-                            .modifiers(Modifier.STATIC)
-                            .returnType("boolean")
-                            .paramTypes("int", "java.lang.String")
-                    )
-                ).firstOrNull() ?: return@getOrFindMethod null
-                DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-            } ?: DexMethodDescriptor(resHelperName, "yz", listOf("int", "java.lang.String"))
-
-            platformCheckDesc.resolve(classLoader)?.let { m ->
-                if (m.returnType == Boolean::class.javaPrimitiveType) {
-                    ReflectHelper.hookSafe(module, "${id}_res_platform_compat", m) { chain ->
-                        if (config.moduleEnabled && config.system.themeManager.bypassOldThemeVersionCheck) {
-                            true
-                        } else {
-                            chain.proceed()
-                        }
-                    }?.let { handles.add(it) }
+        // 1. ResourceHelper: the version of the platform
+        ThemeManagerTargets.fitsPlatform.find(classLoader)?.let { m ->
+            ReflectHelper.hookSafe(module, "${id}_res_platform_compat", m) { chain ->
+                if (config.moduleEnabled && config.system.themeManager.bypassOldThemeVersionCheck) {
+                    true
+                } else {
+                    chain.proceed()
                 }
-            }
+            }?.let { handles.add(it) }
         }
 
-        // 2. MIUIXCompatUtil component & themeVersion compatibility checks (`toq`, `fu4`, `i`)
-        val miuixCompatName = "com.android.thememanager.miuixcompat.MIUIXCompatUtil"
-        val miuixCompatCls = ReflectHelper.loadClassOrNull(classLoader, miuixCompatName) ?: return
-
-        val compCompatDesc = DexKitCacheManager.getOrFindMethod("thm_miuix_comp_compat") { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().matcher(
-                    MethodMatcher.create()
-                        .declaredClass(miuixCompatName)
-                        .modifiers(Modifier.STATIC)
-                        .returnType("boolean")
-                        .usingStrings("checkComponentCompatible not compatible for :")
-                )
-            ).firstOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        } ?: DexMethodDescriptor(
-            miuixCompatName,
-            "toq",
-            listOf("java.lang.String", "com.android.thememanager.basemodule.resource.model.Resource")
-        )
-
-        compCompatDesc.resolve(classLoader)?.let { m ->
-            if (m.returnType == Boolean::class.javaPrimitiveType) {
-                ReflectHelper.hookSafe(module, "${id}_miuix_comp_compat", m) { chain ->
-                    if (config.moduleEnabled && config.system.themeManager.bypassOldThemeVersionCheck) {
-                        true
-                    } else {
-                        chain.proceed()
-                    }
-                }?.let { handles.add(it) }
-            }
+        // 2. MIUIXCompatUtil: components and the version of the theme
+        ThemeManagerTargets.fitsComponent.find(classLoader)?.let { m ->
+            ReflectHelper.hookSafe(module, "${id}_miuix_comp_compat", m) { chain ->
+                if (config.moduleEnabled && config.system.themeManager.bypassOldThemeVersionCheck) {
+                    true
+                } else {
+                    chain.proceed()
+                }
+            }?.let { handles.add(it) }
         }
 
-        val floatVerMethod = miuixCompatCls.declaredMethods.firstOrNull { m ->
-            Modifier.isStatic(m.modifiers) &&
-                m.returnType == Boolean::class.javaPrimitiveType &&
-                m.parameterTypes.size == 2 &&
-                m.parameterTypes[0] == String::class.java &&
-                m.parameterTypes[1] == Float::class.javaPrimitiveType
-        }?.apply { isAccessible = true }
-
-        floatVerMethod?.let { m ->
+        ThemeManagerTargets.fitsVersion.find(classLoader)?.let { m ->
             ReflectHelper.hookSafe(module, "${id}_miuix_float_ver", m) { chain ->
                 if (config.moduleEnabled &&
                     config.system.themeManager.bypassOldThemeVersionCheck &&
@@ -548,33 +387,14 @@ class ThemeManagerHookStrategy : HookStrategy {
             }?.let { handles.add(it) }
         }
 
-        val v12SubResDesc = DexKitCacheManager.getOrFindMethod("thm_miuix_v12_subres") { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().matcher(
-                    MethodMatcher.create()
-                        .declaredClass(miuixCompatName)
-                        .modifiers(Modifier.STATIC)
-                        .returnType("boolean")
-                        .usingStrings("_v12")
-                )
-            ).firstOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        } ?: DexMethodDescriptor(
-            miuixCompatName,
-            "i",
-            listOf("java.lang.String", "com.android.thememanager.basemodule.resource.model.Resource")
-        )
-
-        v12SubResDesc.resolve(classLoader)?.let { m ->
-            if (m.returnType == Boolean::class.javaPrimitiveType) {
-                ReflectHelper.hookSafe(module, "${id}_miuix_v12_subres", m) { chain ->
-                    if (config.moduleEnabled && config.system.themeManager.bypassOldThemeVersionCheck) {
-                        true
-                    } else {
-                        chain.proceed()
-                    }
-                }?.let { handles.add(it) }
-            }
+        ThemeManagerTargets.hasV12.find(classLoader)?.let { m ->
+            ReflectHelper.hookSafe(module, "${id}_miuix_v12_subres", m) { chain ->
+                if (config.moduleEnabled && config.system.themeManager.bypassOldThemeVersionCheck) {
+                    true
+                } else {
+                    chain.proceed()
+                }
+            }?.let { handles.add(it) }
         }
     }
 

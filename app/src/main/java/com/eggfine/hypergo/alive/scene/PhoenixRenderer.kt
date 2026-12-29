@@ -18,10 +18,15 @@ import kotlin.math.sin
  * Further scene values: 49 drift x and y, 51 twist, 52 depth, 53 twist drift x and y, 55 mask,
  * 56 four veil colours, 68 veil spread, width and two speeds, 72 camera, 75 camera size.
  */
-internal class PhoenixRenderer(scenes: List<FloatArray>) : TurningRenderer(scenes) {
+internal class PhoenixRenderer(scenes: List<FloatArray>, override var pace: Float = 1f) : TurningRenderer(scenes) {
     private val face = GlProgram(Shaders.PHOENIX_VERTEX, Shaders.PHOENIX_FRAGMENT)
     private val ball = Shapes.ball(150, 300, 1.955f, Relief::coordinate).mesh()
     private val relief = GlTexture.of(Relief.picture(SIZE), SIZE, SIZE)
+
+    fun take(scenes: List<FloatArray>, pace: Float) {
+        this.pace = pace
+        take(scenes)
+    }
 
     override fun framesPerSecond(speed: Float, moving: Boolean) = if (moving) 120 else 55
 

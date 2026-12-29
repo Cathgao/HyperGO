@@ -16,6 +16,7 @@ import android.view.MenuItem
 import android.view.View
 import android.widget.Button
 import android.widget.CheckBox
+import com.eggfine.hypergo.hook.compat.SecurityCenterTargets
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.ReflectHelper
@@ -231,32 +232,23 @@ class SecurityCenterHookStrategy : HookStrategy {
 
         // 5. Skip confirmation dialog wait timer (5s/10s)
         if (cfg.skipHighRiskCountdown) {
-            for (clsName in listOf(
-                "com.miui.permcenter.privacymanager.InterceptBaseFragment",
-                "com.miui.permcenter.privacymanager.InterceptPermissionFragment"
-            )) {
-                ReflectHelper.loadClassOrNull(classLoader, clsName)?.let { cls ->
-                    // Returning -1 satisfies both `initData()` (<= 0) and `InterceptBaseFragment$b.c()` (< 0)
-                    // so no 1000ms delayed Handler message is posted.
-                    ReflectHelper.findMethodExactOrR8(cls, "g0")?.let { m ->
-                        if (m.returnType == Int::class.javaPrimitiveType) {
-                            ReflectHelper.hookSafe(module, "${id}_countdown_${cls.simpleName}", m) { chain ->
-                                if (config.moduleEnabled && config.system.security.skipHighRiskCountdown) {
-                                    -1
-                                } else {
-                                    chain.proceed()
-                                }
-                            }?.let { handles.add(it) }
-                        }
+            // Returning -1 satisfies both `initData()` (<= 0) and `InterceptBaseFragment$b.c()` (< 0)
+            // so no 1000ms delayed Handler message is posted.
+            for (m in SecurityCenterTargets.waitForPermission.mapNotNull { it.find(classLoader) }) {
+                ReflectHelper.hookSafe(module, "${id}_countdown_${m.declaringClass.simpleName}", m) { chain ->
+                    if (config.moduleEnabled && config.system.security.skipHighRiskCountdown) {
+                        -1
+                    } else {
+                        chain.proceed()
                     }
-                }
+                }?.let { handles.add(it) }
             }
 
             ReflectHelper.loadClassOrNull(
                 classLoader,
                 "com.miui.permcenter.privacymanager.InterceptPermissionFragment"
             )?.let { cls ->
-                ReflectHelper.findMethodExactOrR8(cls, "i0", View::class.java)?.let { m ->
+                SecurityCenterTargets.setUpPermission.find(classLoader)?.let { m ->
                     ReflectHelper.hookAfter(module, "${id}_intercept_perm_view", m) { chain, _ ->
                         if (!config.moduleEnabled || !config.system.security.skipHighRiskCountdown) return@hookAfter
                         enableInterceptFragmentControls(chain.thisObject)
@@ -294,18 +286,14 @@ class SecurityCenterHookStrategy : HookStrategy {
 
         // 6. Suppress warning banner notification & network blocklist sync
         if (cfg.blockMalwareAppNotification) {
-            ReflectHelper.loadClassOrNull(classLoader, "zi.z")?.let { cls ->
-                ReflectHelper.findMethodExactOrR8(cls, "j")?.let { m ->
-                    if (m.returnType == Boolean::class.javaPrimitiveType) {
-                        ReflectHelper.hookSafe(module, "${id}_risk_warn_pref", m) { chain ->
-                            if (config.moduleEnabled && config.system.security.blockMalwareAppNotification) {
-                                false
-                            } else {
-                                chain.proceed()
-                            }
-                        }?.let { handles.add(it) }
+            SecurityCenterTargets.warnsOfApps.find(classLoader)?.let { m ->
+                ReflectHelper.hookSafe(module, "${id}_risk_warn_pref", m) { chain ->
+                    if (config.moduleEnabled && config.system.security.blockMalwareAppNotification) {
+                        false
+                    } else {
+                        chain.proceed()
                     }
-                }
+                }?.let { handles.add(it) }
             }
             ReflectHelper.loadClassOrNull(
                 classLoader,

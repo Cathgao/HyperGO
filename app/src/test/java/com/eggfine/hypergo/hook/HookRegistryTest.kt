@@ -1,6 +1,7 @@
 package com.eggfine.hypergo.hook
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -51,6 +52,13 @@ class HookRegistryTest {
             }
             assertEquals(packageName, group.map { it.name }.sorted(), listed(start).sorted())
         }
+    }
+
+    /** HyperOS 4 runs Telecom within the system, and older versions in a process of its own. */
+    @Test
+    fun `Telecom is found in both places`() = HookRegistry.of("com.android.server.telecom").forEach {
+        assertTrue(it.id, it.matchesProcess("system_server") && it.matchesProcess("com.android.server.telecom"))
+        assertFalse(it.id, it.matchesProcess("com.android.phone"))
     }
 
     @Test

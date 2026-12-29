@@ -1,0 +1,8 @@
+hook	4.6.2.4	util_miui_huanji_unlock_app_filter_d	com.miui.huanji.micloud.AppFilter.d(java.lang.String)boolean
+hook	4.6.2.4	util_miui_huanji_unlock_app_filter_e	com.miui.huanji.micloud.AppFilter.e(java.lang.String)boolean
+hook	4.6.2.4	util_miui_huanji_unlock_app_filter_i	com.miui.huanji.micloud.AppFilter.i(java.lang.String)boolean
+hook	4.6.2.4	util_miui_huanji_unlock_app_filter_l	com.miui.huanji.micloud.AppFilter.l(java.lang.String)boolean
+hook	4.6.2.4	util_miui_huanji_unlock_skip_path	com.miui.huanji.micloud.AppFilter.m(java.lang.String)boolean
+way	4.6.2.4	huanji_skip_app	build com.miui.huanji.micloud.AppFilter.d, com.miui.huanji.micloud.AppFilter.e, com.miui.huanji.micloud.AppFilter.i, com.miui.huanji.micloud.AppFilter.l	com.miui.huanji.micloud.AppFilter.d(java.lang.String)boolean com.miui.huanji.micloud.AppFilter.e(java.lang.String)boolean com.miui.huanji.micloud.AppFilter.i(java.lang.String)boolean com.miui.huanji.micloud.AppFilter.l(java.lang.String)boolean
+way	4.6.2.4	huanji_skip_file_path	build com.miui.huanji.micloud.AppFilter.m	com.miui.huanji.micloud.AppFilter.m(java.lang.String)boolean
+way	4.6.2.4	huanji_skip_file_path	using " skip file path "	com.miui.huanji.micloud.AppFilter.m(java.lang.String)boolean

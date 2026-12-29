@@ -3,16 +3,13 @@ package com.eggfine.hypergo.hook.rules.theme
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
-import com.eggfine.hypergo.hook.core.DexKitCacheManager
-import com.eggfine.hypergo.hook.core.DexMethodDescriptor
+import com.eggfine.hypergo.hook.compat.WallpaperTargets
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookLogger
 import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
-import org.luckypray.dexkit.query.FindMethod
-import org.luckypray.dexkit.query.matchers.MethodMatcher
 import java.lang.ref.WeakReference
 import java.lang.reflect.Method
 import java.lang.reflect.Modifier
@@ -82,16 +79,14 @@ class VideoWallpaperLoopStrategy : HookStrategy {
     ): List<XposedInterface.HookHandle> {
         val handles = mutableListOf<XposedInterface.HookHandle>()
 
-        val setLocked = findKeyguardLockedSetters(classLoader)
-        sameVideoMethod = find(classLoader, "vwp_same_video", emptyList(), "boolean", "isSameVideoWallpaper = ", ", sameEffect = ")
-        canPlayMethod = find(classLoader, "vwp_can_play", emptyList(), "boolean", VIDEO_ENGINE, "canPlay: !mSurfaceHasCreated")
-        val fastSetLoop = find(classLoader, "vwp_fast_set_loop", listOf("boolean"), "void", FAST_PLAYER, "setLoop ")
-        val fastSetState = find(classLoader, "vwp_fast_set_state", listOf("int"), "void", "FastPlayerImp##setState state=")
-        val fastRestart = find(classLoader, "vwp_fast_restart", emptyList(), "void", "FastPlayerImp##startInternal ignore mState=")
-        val fastStart = find(classLoader, "vwp_fast_start", emptyList(), "void", "start: speed before=")
-        val mediaCompletion = find(
-            classLoader, "vwp_media_completion", listOf("android.media.MediaPlayer"), "void", "onCompletion, "
-        )
+        val setLocked = WallpaperTargets.setLocked.find(classLoader).orEmpty()
+        sameVideoMethod = WallpaperTargets.isSameVideo.find(classLoader)
+        canPlayMethod = WallpaperTargets.canPlay.find(classLoader)
+        val fastSetLoop = WallpaperTargets.setLoop.find(classLoader)
+        val fastSetState = WallpaperTargets.setState.find(classLoader)
+        val fastRestart = WallpaperTargets.restart.find(classLoader)
+        val fastStart = WallpaperTargets.start.find(classLoader)
+        val mediaCompletion = WallpaperTargets.complete.find(classLoader)
 
         val missing = buildList {
             if (setLocked.isEmpty()) add("setKeyguardLocked")
@@ -278,51 +273,10 @@ class VideoWallpaperLoopStrategy : HookStrategy {
         }.getOrNull()
     }
 
-    /** Two setters log the same text: one before the engines are told about the change, one after. */
-    private fun findKeyguardLockedSetters(classLoader: ClassLoader): List<Method> {
-        val cls = ReflectHelper.loadClassOrNull(classLoader, CONTROLLER) ?: return emptyList()
-        return DexKitCacheManager.getOrFindStrings("vwp_keyguard_locked_setters") { bridge ->
-            bridge.findMethod(
-                FindMethod.create().matcher(
-                    MethodMatcher.create()
-                        .declaredClass(CONTROLLER)
-                        .returnType("void")
-                        .paramTypes("boolean")
-                        .usingStrings("setKeyguardLocked = ")
-                )
-            ).map { it.methodName }.distinct()
-        }.mapNotNull { ReflectHelper.findMethodExactOrR8(cls, it, Boolean::class.javaPrimitiveType!!) }
-    }
-
     private fun Method.sameSignatureAs(other: Method): Boolean =
         name == other.name && returnType == other.returnType && parameterTypes.contentEquals(other.parameterTypes)
 
-    private fun find(
-        classLoader: ClassLoader,
-        cacheKey: String,
-        params: List<String>,
-        returns: String,
-        vararg strings: String
-    ): Method? {
-        // A leading class name narrows down strings that are too common on their own.
-        val owner = strings.first().takeIf { it.startsWith("com.miui.") }
-        val texts = if (owner != null) strings.drop(1) else strings.toList()
-        return DexKitCacheManager.getOrFindMethod(cacheKey) { bridge ->
-            val matcher = MethodMatcher.create()
-                .returnType(returns)
-                .usingStrings(*texts.toTypedArray())
-            if (params.isEmpty()) matcher.paramCount(0) else matcher.paramTypes(*params.toTypedArray())
-            if (owner != null) matcher.declaredClass(owner)
-            bridge.findMethod(FindMethod.create().matcher(matcher)).firstOrNull()?.let {
-                DexMethodDescriptor(it.className, it.methodName, it.paramTypeNames)
-            }
-        }?.resolve(classLoader)?.apply { isAccessible = true }
-    }
-
     private companion object {
-        const val CONTROLLER = "com.miui.miwallpaper.manager.WallpaperServiceController"
-        const val VIDEO_ENGINE = "com.miui.miwallpaper.wallpaperservice.impl.VideoEngineImpl"
-        const val FAST_PLAYER = "com.miui.miwallpaper.container.video.FastPlayerImpl"
         const val MEDIA_PLAYER_IMPL = "com.miui.miwallpaper.container.video.MediaPlayerImpl"
 
         /** `PlayerState` of `FastPlayerImpl`, logged as "COMPETED". */

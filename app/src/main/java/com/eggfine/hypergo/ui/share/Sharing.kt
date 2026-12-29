@@ -1,6 +1,7 @@
 package com.eggfine.hypergo.ui.share
 
 import com.eggfine.hypergo.R
+import com.eggfine.hypergo.alive.AliveDesign
 import com.eggfine.hypergo.data.BackupContent
 import com.eggfine.hypergo.data.CustomLight
 import com.eggfine.hypergo.hook.core.FusedIconStyle
@@ -62,7 +63,7 @@ object Sharing {
     fun isPlain(entry: SettingEntry, config: ConfigSnapshot) = !isPersonal(entry) && riskOf(entry, config) == null
 
     /** What can be shared of [page], or of everything. */
-    fun draft(config: ConfigSnapshot, page: HyperGoSubPage?, lights: List<CustomLight>): ShareDraft {
+    fun draft(config: ConfigSnapshot, page: HyperGoSubPage?, lights: List<CustomLight>, wallpapers: List<AliveDesign> = emptyList()): ShareDraft {
         val pages = page?.let { RELATED[it].orEmpty() + it }
         val entries = SettingCatalog.shareEntries.filter { entry ->
             entry.page !in OWN_PAGES && (pages == null || pages.any(entry::isOnPage)) && entry.isModified(config)
@@ -71,6 +72,7 @@ object Sharing {
             config = config,
             entries = entries,
             lights = if (page == null) lights else emptyList(),
+            wallpapers = if (page == null) wallpapers else emptyList(),
             selected = if (page == null) emptySet() else entries.filterTo(LinkedHashSet()) { isPlain(it, config) },
             page = page,
             wholePages = pages.orEmpty()
@@ -91,7 +93,8 @@ object Sharing {
             name = draft.name,
             pages = complete.mapTo(LinkedHashSet()) { it.name },
             values = draft.shown.changedValues(),
-            lights = draft.lights.filter { it.id in draft.selectedLights }
+            lights = draft.lights.filter { it.id in draft.selectedLights },
+            wallpapers = draft.wallpapers.filter { it.id in draft.selectedWallpapers }
         )
     }
 
@@ -138,12 +141,14 @@ object Sharing {
             },
             lights = shared.lights,
             selectedLights = shared.lights.mapTo(HashSet()) { it.id },
+            wallpapers = shared.wallpapers,
+            selectedWallpapers = shared.wallpapers.mapTo(HashSet()) { it.id },
             unknownCount = shared.unknownCount
         )
     }
 
     /** Include the other app preferences only when they would actually change local storage. */
-    fun preview(backup: BackupContent, current: ConfigSnapshot, local: Map<String, Any?> = emptyMap()): ImportDraft {
+    fun preview(backup: BackupContent, current: ConfigSnapshot, local: Map<String, Any?> = emptyMap(), aliveDiffers: Boolean = false): ImportDraft {
         val own = current.toValues()
         val imported = configOf(own + backup.values.filterKeys { it in own }).keepFilesOf(current)
         val changes = SettingCatalog.backupEntries.filter { it.differs(current, imported) }
@@ -157,7 +162,10 @@ object Sharing {
                 it !== SettingCatalog.savedLooksEntry || current.system.myDevice.savedLooks.isEmpty()
             },
             backup = if (others.isEmpty()) null else BackupContent(others, backup.exportedAt),
-            withOthers = others.isNotEmpty()
+            isBackup = true,
+            withOthers = others.isNotEmpty(),
+            alive = if (aliveDiffers) backup.alive else emptyMap(),
+            withAlive = aliveDiffers
         )
     }
 
@@ -175,12 +183,14 @@ data class ShareDraft(
     val lights: List<CustomLight> = emptyList(),
     val selected: Set<SettingEntry> = emptySet(),
     val selectedLights: Set<String> = emptySet(),
+    val wallpapers: List<AliveDesign> = emptyList(),
+    val selectedWallpapers: Set<String> = emptySet(),
     /** The page they were opened from; `null` to choose from everything. */
     val page: HyperGoSubPage? = null,
     val name: String = "",
     val wholePages: Set<HyperGoSubPage> = emptySet()
 ) {
-    val count: Int get() = selected.size + selectedLights.size
+    val count: Int get() = selected.size + selectedLights.size + selectedWallpapers.size
 
     /** Only what is selected, everything else at its default. */
     val shown: ConfigSnapshot get() = selected.fold(SettingEntry.DEFAULTS) { acc, entry -> entry.copyInto(acc, config) }
@@ -195,16 +205,23 @@ data class ImportDraft(
     val selected: Set<SettingEntry>,
     val lights: List<CustomLight> = emptyList(),
     val selectedLights: Set<String> = emptySet(),
+    val wallpapers: List<AliveDesign> = emptyList(),
+    val selectedWallpapers: Set<String> = emptySet(),
     val unknownCount: Int = 0,
     /** Only for a backup: what is not a setting of a page, like the appearance of HyperGO. */
     val backup: BackupContent? = null,
-    val withOthers: Boolean = false
+    val withOthers: Boolean = false,
+    /** Only for a backup: what was chosen for the Alive wallpapers. */
+    val alive: Map<String, Any> = emptyMap(),
+    val withAlive: Boolean = false,
+    val isBackup: Boolean = false
 ) {
     fun lightRoom(storedCount: Int): Int = (CustomLight.MAX_COUNT - storedCount).coerceAtLeast(0)
 
     val selectedOthers: BackupContent? get() = backup?.takeIf { withOthers }
-    val count: Int get() = selected.size + selectedLights.size + if (selectedOthers != null) 1 else 0
-    val availableCount: Int get() = changes.size + lights.size + if (backup != null) 1 else 0
+    val selectedAlive: Map<String, Any> get() = if (withAlive) alive else emptyMap()
+    val count: Int get() = selected.size + selectedLights.size + selectedWallpapers.size + (if (selectedOthers != null) 1 else 0) + if (selectedAlive.isNotEmpty()) 1 else 0
+    val availableCount: Int get() = changes.size + lights.size + wallpapers.size + (if (backup != null) 1 else 0) + if (alive.isNotEmpty()) 1 else 0
 
     val risks: List<RiskySetting> get() = selected.mapNotNull { Sharing.riskOf(it, imported) }.distinct()
 

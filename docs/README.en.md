@@ -22,7 +22,7 @@
 
 An LSPosed module for HyperOS 4 that changes the status bar, HyperIsland, gestures and system apps. Every feature has its own switch
 
-**[Download](https://github.com/EggFine/HyperGO/releases)** &emsp; [Features](#features) &emsp; [Installation](#installation) &emsp; [Questions](#questions) &emsp; [Feedback](https://github.com/EggFine/HyperGO/issues/new/choose)
+**[Download](https://github.com/EggFine/HyperGO/releases)** &emsp; [Website](https://hypergo.eggfine.com/en) &emsp; [Features](#features) &emsp; [Installation](#installation) &emsp; [Questions](#questions) &emsp; [Feedback](https://github.com/EggFine/HyperGO/issues/new/choose)
 
 </div>
 
@@ -57,7 +57,8 @@ An LSPosed module for HyperOS 4 that changes the status bar, HyperIsland, gestur
 - **Corner shortcuts, Pull down for reachability, Open in a light window**: swipe apps out of the bottom corners, lower the whole screen to reach the top, and let links between apps open in a window
 - **Every Flyme**: from Flyme 1 to Flyme AIOS 2, try what each generation was known for, with its own ringtone
 - **System app icons**: in the look of Flyme 1 to Flyme 12
-- **Alive wallpapers**: the picture changes as you lock and unlock
+- **Alive wallpapers**: the picture changes as you lock and unlock. Change colors, photos, text and motion to make your own, share them, or have them change every day or at set times
+- **Flyme ringtones**: 43 original ringtones, each with its own vibration for incoming calls
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/flyme-en-dark.webp">
@@ -87,7 +88,7 @@ An LSPosed module for HyperOS 4 that changes the status bar, HyperIsland, gestur
 | **HyperIsland** | Always-on HyperIsland, Island notifications, Floating windows and gestures |
 | **Home screen and gestures** | Gesture bar, Back gesture, AI key, One-handed small screen, Recents and App Vault, Floating windows |
 | **Notifications and Control Center** | Notification shade, Control Center, Lock screen flashlight |
-| **Flyme features** | mBack, Home screen index, Pull down for reachability, Corner shortcuts, Open in a light window, Window controls, Appearance and motion, Every Flyme, Alive wallpapers, System app icons, Flip a coin |
+| **Flyme features** | mBack, Home screen index, Pull down for reachability, Corner shortcuts, Open in a light window, Window controls, Appearance and motion, Every Flyme, Alive wallpapers, Flyme ringtones, System app icons, Flip a coin |
 | **AI and connected devices** | XiaoAi and Taplus, Bluetooth headsets, HyperConnect, CarWith, Rear display |
 | **Apps and installation** | Install restrictions, Package Installer, Hide ads, Xiaomi App Store, System updates, Browser and downloads, Themes, Font workshop |
 | **Privacy and security** | Anti-fraud and data uploads, Permissions and Security app, Lock screen, screenshots and clipboard |
@@ -115,7 +116,7 @@ Canary versions are previews: they come often, but are not guaranteed to be stab
 HyperGO goes online only in these cases, and only to GitHub:
 
 - **Updates**: checked at most once a day. You decide whether to download and install. Opening the “About” page also looks up the number of stars. Turn off update checks in the settings to stop both
-- **Files for the Flyme pages**: the ringtones and icons of every Flyme are 9.3 MB, and the first visit asks before it downloads them. Some Alive wallpapers need files too, which are downloaded when you tap them. Everything is in [HyperGO-Extras](https://github.com/EggFine/HyperGO-Extras), so you can also download it on another device and import the file
+- **Files for the Flyme pages**: the ringtones and icons of every Flyme are 9.3 MB, and the first visit asks before it downloads them. Ringtones for calls (11.9 MB) and some Alive wallpapers need files too, which are only downloaded when you ask for them. Everything is in [HyperGO-Extras](https://github.com/EggFine/HyperGO-Extras), so you can also download it on another device and import the file
 
 ## Questions
 
@@ -183,6 +184,8 @@ You need JDK 17, Android SDK Platform 37, NDK 28.2.13676358 and CMake 3.22.1:
 ```
 
 Your own builds are signed differently from the releases, so one cannot be installed over the other.
+
+How to support a new version of a system app without losing the old ones is explained in [compat.md](compat.md) (Chinese).
 
 ## Credits
 

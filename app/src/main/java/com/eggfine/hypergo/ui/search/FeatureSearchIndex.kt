@@ -130,6 +130,12 @@ object FeatureSearchIndex {
             targetPage = HyperGoSubPage.FLYME_ICONS
         ),
         SearchableFeature(
+            id = "flyme_rings",
+            titleRes = R.string.fly_rings,
+            keywordsRes = R.string.search_kw_flyme_rings,
+            targetPage = HyperGoSubPage.FLYME_RINGS
+        ),
+        SearchableFeature(
             id = "fly_corner",
             titleRes = R.string.fly_corner,
             targetPage = HyperGoSubPage.FLYME,

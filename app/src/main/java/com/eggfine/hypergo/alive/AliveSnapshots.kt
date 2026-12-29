@@ -32,8 +32,9 @@ object AliveSnapshots {
     suspend fun take(
         context: Context, wallpaper: AliveWallpaper, scene: AliveScene, dark: Boolean, width: Int, height: Int
     ): Bitmap? {
-        // Only these two change with the settings.
-        val version = if (wallpaper.series == AliveSeries.PHOTO || wallpaper.series == AliveSeries.WORD) AliveSettings.of(context).version else 0
+        // Only these change with the settings.
+        val shared = if (wallpaper.series == AliveSeries.PHOTO || wallpaper.series == AliveSeries.WORD) AliveSettings.of(context).version else 0
+        val version = 31 * wallpaper.own.hashCode() + shared
         return keep(Key(wallpaper.id, scene, dark, width, height, version.toLong())) {
             if (wallpaper.series == AliveSeries.FLOWER) film(context, wallpaper, scene, width, height)
             else draw(scene, dark, width, height) { Renderers.create(context.applicationContext, wallpaper) }
@@ -42,7 +43,7 @@ object AliveSnapshots {
 
     /** The photo wallpaper with other effects than the chosen ones. */
     internal suspend fun effect(context: Context, setup: PhotoSetup, scene: AliveScene, dark: Boolean, width: Int, height: Int): Bitmap? {
-        val id = with(setup) { "photo:$aod:$lock:$home:$lockColor:$homeColor:$shift:$homeShift" }
+        val id = "photo:$setup"
         return keep(Key(id, scene, dark, width, height, AlivePhotos.stamp(context))) {
             draw(scene, dark, width, height) { PhotoRenderer(context.applicationContext, setup) }
         }

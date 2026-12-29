@@ -7,17 +7,12 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Handler
 import android.os.Looper
-import com.eggfine.hypergo.hook.core.DexKitCacheManager
-import com.eggfine.hypergo.hook.core.DexMethodDescriptor
+import com.eggfine.hypergo.hook.compat.SubScreenTargets
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
-import org.luckypray.dexkit.query.FindClass
-import org.luckypray.dexkit.query.FindMethod
-import org.luckypray.dexkit.query.matchers.ClassMatcher
-import org.luckypray.dexkit.query.matchers.MethodMatcher
 import java.lang.ref.WeakReference
 import java.lang.reflect.Field
 import java.lang.reflect.Modifier
@@ -114,49 +109,11 @@ class SubScreenCenterHookStrategy : HookStrategy {
             }
         }
 
-        // 2. PersistenceManager (k2.M) & holder (k2.L) for persisting >9 Pin items cleanly
-        val persistSaveDesc = DexKitCacheManager.getOrFindMethod("subscreen_persist_save_pins") { bridge ->
-            val clsData = bridge.findClass(
-                FindClass.create().matcher(
-                    ClassMatcher.create().usingStrings(
-                        "PersistenceManager",
-                        "/data/system/theme_magic/users/\$user_id/subscreencenter/pin/pin_info.json"
-                    )
-                )
-            ).firstOrNull() ?: return@getOrFindMethod null
-            val saveMethod = clsData.methods.firstOrNull { md ->
-                md.returnTypeName == "void" &&
-                    md.paramTypeNames.size == 1 &&
-                    md.paramTypeNames[0] == "java.util.ArrayList"
-            } ?: return@getOrFindMethod null
-            DexMethodDescriptor(
-                className = saveMethod.className,
-                methodName = saveMethod.methodName,
-                paramTypeNames = saveMethod.paramTypeNames
-            )
-        }
-        val persistSaveMethod = persistSaveDesc?.resolve(classLoader)
-        val persistHolderClsName = if (persistSaveMethod != null) {
-            DexKitCacheManager.getOrFindClass("subscreen_persist_holder_cls") { bridge ->
-                bridge.findClass(
-                    FindClass.create().matcher(
-                        ClassMatcher.create().fieldCount(1).addFieldForType(persistSaveMethod.declaringClass.name)
-                    )
-                ).firstOrNull()?.name
-            }
-        } else {
-            null
-        }
-        val persistHolderField: Field? = persistHolderClsName
-            ?.let { ReflectHelper.loadClassOrNull(classLoader, it) }
-            ?.declaredFields
-            ?.firstOrNull { f ->
-                Modifier.isStatic(f.modifiers) &&
-                    persistSaveMethod != null &&
-                    f.type == persistSaveMethod.declaringClass
-            }
-            ?.apply { isAccessible = true }
-
+        // 2. PersistenceManager & its holder for persisting >9 Pin items cleanly
+        val persistSaveMethod = SubScreenTargets.savePins.find(classLoader)
+        val persistHolderField: Field? = persistSaveMethod?.let { save ->
+            SubScreenTargets.pinStore.find(classLoader)?.declaredFields?.firstOrNull { Modifier.isStatic(it.modifiers) && it.type == save.declaringClass }
+        }?.apply { isAccessible = true }
         val savePinsToDisk: (ArrayList<*>) -> Unit = { list ->
             if (persistSaveMethod != null && persistHolderField != null) {
                 runCatching {
@@ -168,34 +125,15 @@ class SubScreenCenterHookStrategy : HookStrategy {
             }
         }
 
-        // 3. PinManager (w2.D) -> lift 9-item cap in f(x2.a, String), g(x2.a, int, Bitmap), h(...)
-        val pinMgrClsName = DexKitCacheManager.getOrFindClass("subscreen_pin_mgr_cls") { bridge ->
-            bridge.findClass(
-                FindClass.create().matcher(
-                    ClassMatcher.create().usingStrings(
-                        "PinManager",
-                        "Too many pin messages",
-                        "Too many pin messages in main thread"
-                    )
-                )
-            ).firstOrNull()?.name
-        }
-        val pinMgrCls = pinMgrClsName?.let { ReflectHelper.loadClassOrNull(classLoader, it) }
+        // 3. PinManager -> lift the cap of 9 items
+        val pinMgrCls = SubScreenTargets.pins.find(classLoader)
         val pinListField: Field? = pinMgrCls?.declaredFields?.firstOrNull { f ->
             !Modifier.isStatic(f.modifiers) && f.type == ArrayList::class.java
         }?.apply { isAccessible = true }
 
         var pinMgrHolderField: Field? = null
         if (pinMgrCls != null && pinListField != null) {
-            val pinHolderClsName = DexKitCacheManager.getOrFindClass("subscreen_pin_mgr_holder_cls") { bridge ->
-                bridge.findClass(
-                    FindClass.create().matcher(
-                        ClassMatcher.create().fieldCount(1).addFieldForType(pinMgrCls.name)
-                    )
-                ).firstOrNull()?.name
-            }
-            pinMgrHolderField = pinHolderClsName
-                ?.let { ReflectHelper.loadClassOrNull(classLoader, it) }
+            pinMgrHolderField = SubScreenTargets.pinsHolder.find(classLoader)
                 ?.declaredFields
                 ?.firstOrNull { Modifier.isStatic(it.modifiers) && it.type == pinMgrCls }
                 ?.apply { isAccessible = true }
@@ -203,7 +141,7 @@ class SubScreenCenterHookStrategy : HookStrategy {
             for (m in pinMgrCls.declaredMethods) {
                 if (Modifier.isStatic(m.modifiers)) continue
                 val pCount = m.parameterCount
-                // f(x2.a, String): boolean | g(x2.a, int, Bitmap): void | h(x2.a, int, Bitmap, AtomicBoolean, int, w2.A): void
+                // One takes a note and a text, and two write it down with its number and picture
                 val isSubmitEntry = pCount == 2 && m.returnType == Boolean::class.javaPrimitiveType
                 val isCommitMain = (pCount == 3 || pCount == 6) && m.returnType == Void.TYPE &&
                     m.parameterTypes.getOrNull(1) == Int::class.javaPrimitiveType
@@ -263,23 +201,8 @@ class SubScreenCenterHookStrategy : HookStrategy {
             }
         }
 
-        // 5. SmartAssistantUtils (A2.g.k(String, Set, Map): boolean) -> unlock SubScreen app allowlist
-        val appAllowedDesc = DexKitCacheManager.getOrFindMethod("subscreen_smart_assistant_app_allowed") { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().matcher(
-                    MethodMatcher.create()
-                        .modifiers(Modifier.STATIC)
-                        .returnType("boolean")
-                        .paramTypes("java.lang.String", "java.util.Set", "java.util.Map")
-                        .usingStrings(
-                            "SmartAssistantUtils",
-                            "App %s allowed: %s (app switch: %s)"
-                        )
-                )
-            ).firstOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        }
-        appAllowedDesc?.resolve(classLoader)?.let { m ->
+        // 5. SmartAssistantUtils -> unlock SubScreen app allowlist
+        SubScreenTargets.isAppAllowed.find(classLoader)?.let { m ->
             ReflectHelper.hookSafe(module, "${id}_smart_assistant_app_allowed", m) { chain ->
                 val orig = chain.proceed() as? Boolean ?: false
                 if (orig) return@hookSafe true
@@ -296,20 +219,8 @@ class SubScreenCenterHookStrategy : HookStrategy {
             }?.let { handles.add(it) }
         }
 
-        // 6. SettingsAppController (y2.u.h(Context): boolean) -> unlock MiHome BackScreen camera check
-        val miHomeCamSupportDesc = DexKitCacheManager.getOrFindMethod("subscreen_mihome_cam_support") { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().matcher(
-                    MethodMatcher.create()
-                        .modifiers(Modifier.STATIC)
-                        .returnType("boolean")
-                        .paramTypes("android.content.Context")
-                        .usingStrings("SettingsAppController", "isMiHomeAppSupportBackScreenCamera support = ")
-                )
-            ).firstOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        }
-        miHomeCamSupportDesc?.resolve(classLoader)?.let { m ->
+        // 6. SettingsAppController -> unlock MiHome BackScreen camera check
+        SubScreenTargets.hasHomeCamera.find(classLoader)?.let { m ->
             ReflectHelper.hookSafe(module, "${id}_mihome_cam_support", m) { chain ->
                 if (config.moduleEnabled && config.system.subScreen.unlockAllAppsAndPin) {
                     true
@@ -377,19 +288,8 @@ class SubScreenCenterHookStrategy : HookStrategy {
             }
         }
 
-        // 2. SubScreenAlarmTimeout (C2.C0013a.b(long, int)) -> override SubScreenAutoOffAlarmTimeout / SubScreenOffAlarmTimeout
-        val alarmScheduleDesc = DexKitCacheManager.getOrFindMethod("subscreen_alarm_timeout_schedule") { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().matcher(
-                    MethodMatcher.create()
-                        .returnType("void")
-                        .paramTypes("long", "int")
-                        .usingStrings("SubScreenAlarmTimeout", "setExactAndAllowWhileIdle")
-                )
-            ).firstOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        }
-        val alarmScheduleMethod = alarmScheduleDesc?.resolve(classLoader)
+        // 2. SubScreenAlarmTimeout -> override SubScreenAutoOffAlarmTimeout / SubScreenOffAlarmTimeout
+        val alarmScheduleMethod = SubScreenTargets.startTimeout.find(classLoader)
         if (alarmScheduleMethod != null) {
             val tagField = alarmScheduleMethod.declaringClass.declaredFields
                 .firstOrNull { !Modifier.isStatic(it.modifiers) && it.type == String::class.java }
@@ -417,29 +317,8 @@ class SubScreenCenterHookStrategy : HookStrategy {
         // 1. com.miui.maml.elements.MusicController -> unlock MAML media session & lyric package whitelist
         installMamlMusicUnlockHooks(module, classLoader, config, id, handles)
 
-        // 2. A2.a.c(String): boolean -> unlock SmartAssistantManager music widget support for all players
-        val musicSupportDesc = DexKitCacheManager.getOrFindMethod("subscreen_music_pkg_supported") { bridge ->
-            val clsData = bridge.findClass(
-                FindClass.create().matcher(
-                    ClassMatcher.create().usingStrings(
-                        "unified.music",
-                        "com.spotify.music",
-                        "sports_schedule"
-                    )
-                )
-            ).firstOrNull() ?: return@getOrFindMethod null
-            val m = clsData.findMethod(
-                FindMethod.create().matcher(
-                    MethodMatcher.create()
-                        .modifiers(Modifier.STATIC)
-                        .returnType("boolean")
-                        .paramTypes("java.lang.String")
-                        .usingStrings("unified.music", "music")
-                )
-            ).firstOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(m.className, m.methodName, m.paramTypeNames)
-        }
-        musicSupportDesc?.resolve(classLoader)?.let { m ->
+        // 2. SmartAssistantManager -> music widget support for all players
+        SubScreenTargets.isPlayerKnown.find(classLoader)?.let { m ->
             ReflectHelper.hookSafe(module, "${id}_music_pkg_supported", m) { chain ->
                 if (config.moduleEnabled && config.system.subScreen.enableLiveBoardAndLyric) {
                     val pkg = chain.getArg(0) as? String
@@ -451,27 +330,13 @@ class SubScreenCenterHookStrategy : HookStrategy {
             }?.let { handles.add(it) }
         }
 
-        // 3. k2.L0.a(Context): boolean -> unlock SubScreenNotificationSetting availability check
-        val notifGateDesc = DexKitCacheManager.getOrFindMethod("subscreen_notif_setting_gate") { bridge ->
-            val clsData = bridge.findClass(
-                FindClass.create().matcher(
-                    ClassMatcher.create().usingStrings(
-                        "SubScreenNotificationManager",
-                        "notification detail enable changed : "
-                    )
-                )
-            ).firstOrNull() ?: return@getOrFindMethod null
-            val m = clsData.methods.firstOrNull { md ->
-                Modifier.isStatic(md.modifiers) &&
-                    md.returnTypeName == "boolean" &&
-                    md.paramTypeNames.size == 1 &&
-                    md.paramTypeNames[0] == "android.content.Context"
-            } ?: return@getOrFindMethod null
-            DexMethodDescriptor(m.className, m.methodName, m.paramTypeNames)
-        }
-        notifGateDesc?.resolve(classLoader)?.let { m ->
+        // 3. SubScreenNotificationSetting -> availability check
+        SubScreenTargets.hasNotifications.find(classLoader)?.let { m ->
             ReflectHelper.hookSafe(module, "${id}_notif_setting_gate", m) { chain ->
-                if (config.moduleEnabled && config.system.subScreen.enableLiveBoardAndLyric) {
+                // Without this permission what follows would end the app.
+                val mayWatchLock = (chain.getArg(0) as? Context)
+                    ?.checkSelfPermission("android.permission.SUBSCRIBE_TO_KEYGUARD_LOCKED_STATE") == PackageManager.PERMISSION_GRANTED
+                if (mayWatchLock && config.moduleEnabled && config.system.subScreen.enableLiveBoardAndLyric) {
                     true
                 } else {
                     chain.proceed()

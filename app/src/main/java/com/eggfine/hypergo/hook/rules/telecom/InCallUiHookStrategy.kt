@@ -3,15 +3,12 @@ package com.eggfine.hypergo.hook.rules.telecom
 import android.app.KeyguardManager
 import android.content.Context
 import android.os.PowerManager
-import com.eggfine.hypergo.hook.core.DexKitCacheManager
-import com.eggfine.hypergo.hook.core.DexMethodDescriptor
+import com.eggfine.hypergo.hook.compat.InCallTargets
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
-import org.luckypray.dexkit.query.FindMethod
-import org.luckypray.dexkit.query.matchers.MethodMatcher
 
 /**
  * Call UI purification & floating incoming-call enhancement for HyperOS 4 (`com.android.incallui`).
@@ -99,29 +96,8 @@ class InCallUiHookStrategy : HookStrategy {
             }
         }
 
-        // 2. Call CRBT & CRS state methods (+ DexKit fallback if obfuscated in future builds)
-        val setCrbtMethod = if (callCls != null) {
-            ReflectHelper.findMethodExactOrR8(
-                callCls,
-                "setPlayingVideoCrbt",
-                Int::class.javaPrimitiveType!!,
-                Boolean::class.javaPrimitiveType!!
-            )
-        } else {
-            null
-        } ?: DexKitCacheManager.getOrFindMethod("incallui_set_playing_video_crbt") { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().matcher(
-                    MethodMatcher.create()
-                        .returnType("void")
-                        .paramTypes("int", "boolean")
-                        .usingStrings("setPlayingVideoCrbt, mVideoCrbtMode:")
-                )
-            ).singleOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        }?.resolve(classLoader)
-
-        setCrbtMethod?.let { m ->
+        // 2. Call CRBT & CRS state methods
+        InCallTargets.playVideoTone.find(classLoader)?.let { m ->
             ReflectHelper.hookSafe(module, "${id}_call_set_playing_crbt", m) { chain ->
                 if (config.moduleEnabled && config.system.telecom.hideVideoCrbt) {
                     val mode = chain.args.getOrNull(0) as? Int ?: 0
@@ -245,35 +221,7 @@ class InCallUiHookStrategy : HookStrategy {
             "com.android.incallui.InCallPresenter"
         )
 
-        val answer4ArgMethod = if (presenterCls != null) {
-            ReflectHelper.findMethodExactOrR8(
-                presenterCls,
-                "answerIncomingCall",
-                Context::class.java,
-                String::class.java,
-                Int::class.javaPrimitiveType!!,
-                Boolean::class.javaPrimitiveType!!
-            )
-        } else {
-            null
-        } ?: DexKitCacheManager.getOrFindMethod("incallui_answer_incoming_call_4") { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().matcher(
-                    MethodMatcher.create()
-                        .returnType("void")
-                        .paramTypes(
-                            "android.content.Context",
-                            "java.lang.String",
-                            "int",
-                            "boolean"
-                        )
-                        .usingStrings("Skip start activity in game mode.")
-                )
-            ).singleOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        }?.resolve(classLoader)
-
-        answer4ArgMethod?.let { m ->
+        InCallTargets.answer.find(classLoader)?.let { m ->
             ReflectHelper.hookSafe(module, "${id}_floating_answer_no_fullscreen", m) { chain ->
                 if (config.moduleEnabled && config.system.telecom.floatingAnswerNoFullScreen) {
                     val showUi = chain.args.getOrNull(3) as? Boolean ?: false

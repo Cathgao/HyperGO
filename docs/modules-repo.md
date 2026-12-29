@@ -2,6 +2,8 @@
 
 为 HyperOS 4 制作的 LSPosed 模块：改状态栏、超级岛、桌面手势和系统应用，每一项都能单独开关。
 
+官网：[hypergo.eggfine.com](https://hypergo.eggfine.com)
+
 源码、常见问题与反馈：[github.com/EggFine/HyperGO](https://github.com/EggFine/HyperGO)
 
 **简体中文** &emsp; [English](https://github.com/EggFine/HyperGO/blob/main/docs/README.en.md) &emsp; [日本語](https://github.com/EggFine/HyperGO/blob/main/docs/README.ja.md) &emsp; [한국어](https://github.com/EggFine/HyperGO/blob/main/docs/README.ko.md) &emsp; [Deutsch](https://github.com/EggFine/HyperGO/blob/main/docs/README.de.md) &emsp; [Français](https://github.com/EggFine/HyperGO/blob/main/docs/README.fr.md) &emsp; [العربية](https://github.com/EggFine/HyperGO/blob/main/docs/README.ar.md)
@@ -32,7 +34,8 @@
 - **边角快捷小窗、下拉悬停、轻量打开**：从底部两角滑出常用应用，整屏下移方便单手点按，跨应用跳转优先用小窗
 - **历代 Flyme**：从 Flyme 1 到 Flyme AIOS 2，每一代的特性都能亲手试，配上那一代的铃声
 - **系统应用图标**：换成 Flyme 1 到 Flyme 12 的样子
-- **Alive 壁纸**：画面随息屏、锁屏和解锁变化
+- **Alive 壁纸**：画面随息屏、锁屏和解锁变化。可以改颜色、照片、文字和动作，做出自己的壁纸，分享给别人，也能每天或按时段自动更换
+- **Flyme 铃声**：43 首原版铃声，来电时各按自己的节奏振动
 
 <p align="center"><img src="https://raw.githubusercontent.com/EggFine/HyperGO/main/docs/images/flyme-light.webp" alt="Flyme 专题的四个页面：专题首页、历代 Flyme、动手试特性、Alive 壁纸" width="100%"></p>
 
@@ -53,7 +56,7 @@
 | **超级岛** | 常驻显示、超级岛通知、小窗与手势 |
 | **桌面与手势** | 手势提示线、侧滑返回、AI 键、单手小屏、最近任务与负一屏、小窗 |
 | **通知与控制中心** | 通知中心、控制中心、锁屏手电筒 |
-| **Flyme 专项复刻专题** | mBack、桌面侧边索引、下拉悬停、边角快捷小窗、轻量打开、小窗操作、外观与动效、历代 Flyme、Alive 壁纸、系统应用图标、抛硬币 |
+| **Flyme 专项复刻专题** | mBack、桌面侧边索引、下拉悬停、边角快捷小窗、轻量打开、小窗操作、外观与动效、历代 Flyme、Alive 壁纸、Flyme 铃声、系统应用图标、抛硬币 |
 | **AI 与互联** | 小爱与传送门、蓝牙耳机、跨设备互联、CarWith 车载互联、背屏 |
 | **应用与安装** | 安装限制、应用安装器、隐藏广告、应用商店、系统更新、浏览器与下载、主题壁纸、字体工坊 |
 | **隐私与安全** | 反诈与数据上传、权限与手机管家、锁屏、截屏与剪贴板 |

@@ -1,0 +1,16 @@
+hook	2021-11 OS4.0.10	share_aosp_postListReadyRunnable_2	com.android.intentresolver.ResolverListAdapter.postListReadyRunnable(boolean,boolean)void
+hook	2021-11 OS4.0.10	share_block_forced_pin_check	com.android.intentresolver.core.AppLocationSortUtil.checkAppInstalled(android.content.Context,java.lang.String)boolean
+hook	2021-11 OS4.0.10	share_disable_mi_priority_compare	com.android.intentresolver.ApplicationStubImpl.compare(android.content.pm.ResolveInfo,android.content.pm.ResolveInfo)int
+hook	2021-11 OS4.0.10	share_hide_mi_share_0	com.miui.mishare.app.view.MiShareTransmissionView.<init>(android.content.Context)
+hook	2021-11 OS4.0.10	share_hide_mi_share_1	com.miui.mishare.app.view.MiShareTransmissionView.<init>(android.content.Context,android.util.AttributeSet)
+hook	2021-11 OS4.0.10	share_miui_post_execute_pin	com.android.intentresolver.adapter.MiuiChooserGridAdapter$UpdateListTask.onPostExecute(java.lang.Object)void
+hook	2021-11 OS4.0.10	share_miui_update_list	com.android.intentresolver.adapter.MiuiChooserGridAdapter$UpdateListTask.updateList()java.util.List
+hook	2021-11 OS4.0.10	share_use_aosp_version	com.android.intentresolver.ApplicationStubImpl.useAospVersion()boolean
+hook	2021-11 OS4.0.6	share_aosp_postListReadyRunnable_2	com.android.intentresolver.ResolverListAdapter.postListReadyRunnable(boolean,boolean)void
+hook	2021-11 OS4.0.6	share_block_forced_pin_check	com.android.intentresolver.core.AppLocationSortUtil.checkAppInstalled(android.content.Context,java.lang.String)boolean
+hook	2021-11 OS4.0.6	share_disable_mi_priority_compare	com.android.intentresolver.ApplicationStubImpl.compare(android.content.pm.ResolveInfo,android.content.pm.ResolveInfo)int
+hook	2021-11 OS4.0.6	share_hide_mi_share_0	com.miui.mishare.app.view.MiShareTransmissionView.<init>(android.content.Context)
+hook	2021-11 OS4.0.6	share_hide_mi_share_1	com.miui.mishare.app.view.MiShareTransmissionView.<init>(android.content.Context,android.util.AttributeSet)
+hook	2021-11 OS4.0.6	share_miui_post_execute_pin	com.android.intentresolver.adapter.MiuiChooserGridAdapter$UpdateListTask.onPostExecute(java.lang.Object)void
+hook	2021-11 OS4.0.6	share_miui_update_list	com.android.intentresolver.adapter.MiuiChooserGridAdapter$UpdateListTask.updateList()java.util.List
+hook	2021-11 OS4.0.6	share_use_aosp_version	com.android.intentresolver.ApplicationStubImpl.useAospVersion()boolean

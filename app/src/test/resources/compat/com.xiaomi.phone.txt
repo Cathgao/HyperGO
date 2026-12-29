@@ -1,0 +1,25 @@
+hook	15.0.3 OS4.0.10	hyperphone_apple_relay_ai_summary_aicall_check_condition	com.xiaomi.phone.settings.AiCallSetting.l(com.xiaomi.phone.settings.AiCallSetting)boolean
+hook	15.0.3 OS4.0.10	hyperphone_apple_relay_ai_summary_aicall_check_prereq	com.xiaomi.phone.settings.AiCallSetting.m(com.xiaomi.phone.settings.AiCallSetting,java.lang.Runnable,java.lang.Runnable)boolean
+hook	15.0.3 OS4.0.10	hyperphone_apple_relay_ai_summary_aicall_cta_agreed	k3.a.b(android.content.Context)boolean
+hook	15.0.3 OS4.0.10	hyperphone_apple_relay_ai_summary_aicall_detail_header	com.xiaomi.phone.settings.AiCallDetailActivity$AiCallDetailFragment.w(android.view.View)void
+hook	15.0.3 OS4.0.10	hyperphone_apple_relay_ai_summary_aicall_status_query	com.xiaomi.phone.settings.AiCallStatusProvider.query(android.net.Uri,java.lang.String[],java.lang.String,java.lang.String[],java.lang.String)android.database.Cursor
+hook	15.0.3 OS4.0.6	hyperphone_apple_relay_ai_summary_aicall_check_condition	com.xiaomi.phone.settings.AiCallSetting.l(com.xiaomi.phone.settings.AiCallSetting)boolean
+hook	15.0.3 OS4.0.6	hyperphone_apple_relay_ai_summary_aicall_check_prereq	com.xiaomi.phone.settings.AiCallSetting.m(com.xiaomi.phone.settings.AiCallSetting,java.lang.Runnable)boolean
+hook	15.0.3 OS4.0.6	hyperphone_apple_relay_ai_summary_aicall_cta_agreed	k3.a.a(android.content.Context)boolean
+hook	15.0.3 OS4.0.6	hyperphone_apple_relay_ai_summary_aicall_detail_header	com.xiaomi.phone.settings.AiCallDetailActivity$AiCallDetailFragment.w(android.view.View)void
+hook	15.0.3 OS4.0.6	hyperphone_apple_relay_ai_summary_aicall_status_query	com.xiaomi.phone.settings.AiCallStatusProvider.query(android.net.Uri,java.lang.String[],java.lang.String,java.lang.String[],java.lang.String)android.database.Cursor
+way	15.0.3 OS4.0.10	phone_aicall_check_condition_m	in com.xiaomi.phone.settings.AiCallSetting; using "checkCondition failed"	com.xiaomi.phone.settings.AiCallSetting.l(com.xiaomi.phone.settings.AiCallSetting)boolean
+way	15.0.3 OS4.0.10	phone_aicall_check_prereq_m	in com.xiaomi.phone.settings.AiCallSetting; using "checkPrerequisites: all conditions met"	com.xiaomi.phone.settings.AiCallSetting.m(com.xiaomi.phone.settings.AiCallSetting,java.lang.Runnable,java.lang.Runnable)boolean
+way	15.0.3 OS4.0.10	phone_aicall_cta_agreed_m	using "check_cta", "is_agreed"	k3.a.b(android.content.Context)boolean
+way	15.0.3 OS4.0.10	phone_aicall_detail_header_m	in com.xiaomi.phone.settings.AiCallDetailActivity$AiCallDetailFragment; using "button_call_auto_summary"	com.xiaomi.phone.settings.AiCallDetailActivity$AiCallDetailFragment.w(android.view.View)void
+way	15.0.3 OS4.0.10	phone_aicall_summary_field	search the only text field that #phone_aicall_detail_header_m reads	y
+way	15.0.3 OS4.0.6	phone_aicall_check_condition_m	build com.xiaomi.phone.settings.AiCallSetting.l	com.xiaomi.phone.settings.AiCallSetting.l(com.xiaomi.phone.settings.AiCallSetting)boolean
+way	15.0.3 OS4.0.6	phone_aicall_check_condition_m	in com.xiaomi.phone.settings.AiCallSetting; using "checkCondition failed"	com.xiaomi.phone.settings.AiCallSetting.l(com.xiaomi.phone.settings.AiCallSetting)boolean
+way	15.0.3 OS4.0.6	phone_aicall_check_prereq_m	build com.xiaomi.phone.settings.AiCallSetting.m	com.xiaomi.phone.settings.AiCallSetting.m(com.xiaomi.phone.settings.AiCallSetting,java.lang.Runnable)boolean
+way	15.0.3 OS4.0.6	phone_aicall_check_prereq_m	in com.xiaomi.phone.settings.AiCallSetting; using "checkPrerequisites: all conditions met"	com.xiaomi.phone.settings.AiCallSetting.m(com.xiaomi.phone.settings.AiCallSetting,java.lang.Runnable)boolean
+way	15.0.3 OS4.0.6	phone_aicall_cta_agreed_m	build k3.a.a	k3.a.a(android.content.Context)boolean
+way	15.0.3 OS4.0.6	phone_aicall_cta_agreed_m	using "check_cta", "is_agreed"	k3.a.a(android.content.Context)boolean
+way	15.0.3 OS4.0.6	phone_aicall_detail_header_m	build com.xiaomi.phone.settings.AiCallDetailActivity$AiCallDetailFragment.w	com.xiaomi.phone.settings.AiCallDetailActivity$AiCallDetailFragment.w(android.view.View)void
+way	15.0.3 OS4.0.6	phone_aicall_detail_header_m	in com.xiaomi.phone.settings.AiCallDetailActivity$AiCallDetailFragment; using "button_call_auto_summary"	com.xiaomi.phone.settings.AiCallDetailActivity$AiCallDetailFragment.w(android.view.View)void
+way	15.0.3 OS4.0.6	phone_aicall_summary_field	build x	x
+way	15.0.3 OS4.0.6	phone_aicall_summary_field	search the only text field that #phone_aicall_detail_header_m reads	x

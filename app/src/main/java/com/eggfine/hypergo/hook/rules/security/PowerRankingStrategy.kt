@@ -1,18 +1,13 @@
 package com.eggfine.hypergo.hook.rules.security
 
 import android.content.Context
-import com.eggfine.hypergo.hook.core.DexKitCacheManager
-import com.eggfine.hypergo.hook.core.DexMethodDescriptor
+import com.eggfine.hypergo.hook.compat.SecurityCenterTargets
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookLogger
 import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
-import org.luckypray.dexkit.query.FindClass
-import org.luckypray.dexkit.query.FindMethod
-import org.luckypray.dexkit.query.matchers.ClassMatcher
-import org.luckypray.dexkit.query.matchers.MethodMatcher
 import java.lang.reflect.Modifier
 
 /** PowerCacheService builds the list in .power before the main process ever sees it. */
@@ -47,12 +42,7 @@ class PowerRankingStrategy : HookStrategy {
             HookLogger.warn(module, "power_row_unsupported", "reason=${it.javaClass.simpleName}")
             return
         }
-        val name = DexKitCacheManager.getOrFindClass("sc_power_history_rows") { bridge ->
-            bridge.findClass(
-                FindClass.create().matcher(ClassMatcher.create().usingStrings("other-displayName empty"))
-            ).singleOrNull()?.name
-        } ?: "com.miui.powercenter.batteryhistory.u"
-        val owner = ReflectHelper.loadClassOrNull(loader, name) ?: return
+        val owner = SecurityCenterTargets.powerRows.find(loader) ?: return
         val group = owner.declaredMethods.singleOrNull {
             Modifier.isStatic(it.modifiers) && it.returnType == List::class.java &&
                 it.parameterTypes.contentEquals(arrayOf(List::class.java, Context::class.java))
@@ -73,33 +63,8 @@ class PowerRankingStrategy : HookStrategy {
         config: HookConfigStore,
         handles: MutableList<XposedInterface.HookHandle>
     ) {
-        val powerHolderName = DexKitCacheManager.getOrFindClass("sc_power_rank_holder") { bridge ->
-            bridge.findClass(
-                FindClass.create().matcher(
-                    ClassMatcher.create()
-                        .usingStrings("not support screenPowerSplit", "PowerRankHelperHolder")
-                )
-            ).singleOrNull()?.name
-        } ?: "com.miui.powercenter.legacypowerrank.f"
-
-        val powerHolderCls = ReflectHelper.loadClassOrNull(classLoader, powerHolderName)
-            ?: ReflectHelper.loadClassOrNull(classLoader, "com.miui.powercenter.legacypowerrank.f")
-            ?: return
-
-        val hideAndroidSysDesc = DexKitCacheManager.getOrFindMethod("sc_power_hide_android_sys") { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().matcher(
-                    MethodMatcher.create()
-                        .declaredClass(powerHolderCls.name)
-                        .returnType("boolean")
-                        .paramCount(0)
-                        .usingStrings("ishtar", "nuwa", "fuxi")
-                )
-            ).singleOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        } ?: DexMethodDescriptor(powerHolderCls.name, "o")
-
-        val hideAndroidSysMethodName = hideAndroidSysDesc.methodName
+        val powerHolderCls = SecurityCenterTargets.power.find(classLoader) ?: return
+        val hideAndroidSysMethodName = SecurityCenterTargets.hidesSystemPower.find(classLoader)?.name
 
         // Locate static misc drainType whitelist HashSet<Integer> (`l` on OS4.0.6.0, initialized with `2` = PHONE)
         // and throttle timestamp (`g` on OS4.0.6.0, `private static volatile long`).
@@ -142,20 +107,7 @@ class PowerRankingStrategy : HookStrategy {
         config.addOnSystemChangeListener { syncMiscWhitelistAndCacheState() }
 
         // Hook entry refreshStats() (`s()V` / `t()V`) so `l` and cache TTL stay synced right before computation
-        val refreshStatsDesc = DexKitCacheManager.getOrFindMethod("sc_power_refresh_stats") { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().matcher(
-                    MethodMatcher.create()
-                        .declaredClass(powerHolderCls.name)
-                        .returnType("void")
-                        .paramCount(0)
-                        .usingStrings("refreshStats throttled, age=")
-                )
-            ).singleOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        } ?: DexMethodDescriptor(powerHolderCls.name, "s")
-
-        refreshStatsDesc.resolve(classLoader)?.let { refreshMethod ->
+        SecurityCenterTargets.refreshPower.find(classLoader)?.let { refreshMethod ->
             ReflectHelper.hookSafe(module, "${id}_power_refresh_sync", refreshMethod) { chain ->
                 syncMiscWhitelistAndCacheState()
                 chain.proceed()
@@ -163,17 +115,7 @@ class PowerRankingStrategy : HookStrategy {
         }
 
         // n() and p() are one-field readers. ART can inline them in the actual producer.
-        val producer = DexKitCacheManager.getOrFindMethod("sc_power_compute_stats") { bridge ->
-            val method = bridge.findMethod(
-                FindMethod.create().matcher(
-                    MethodMatcher.create().declaredClass(powerHolderCls.name).returnType("void")
-                        .paramCount(0).usingStrings("refreshStats begin", "getMiscUsageList")
-                )
-            ).singleOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(method.className, method.methodName, method.paramTypeNames)
-        } ?: DexMethodDescriptor(powerHolderCls.name, "t")
-        producer.resolve(classLoader)?.takeIf { Modifier.isStatic(it.modifiers) && it.returnType == Void.TYPE }
-            ?.let { runCatching { module.deoptimize(it) } }
+        SecurityCenterTargets.computePower.find(classLoader)?.let { runCatching { module.deoptimize(it) } }
 
         // Hook the 3 static () -> boolean gate methods on PowerRankHelperHolder:
         // - `o()` (`hideAndroidSysMethodName`): hides Android System (`uid == 1000`) -> controlled by `showBatteryHiddenAndSystem`

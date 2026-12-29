@@ -84,10 +84,27 @@ class AliveStage(context: Context, private val endless: Boolean = false) {
         done.await(2, TimeUnit.SECONDS)
     }
 
-    fun select(wallpaper: AliveWallpaper) = post {
-        if (this.wallpaper == wallpaper && renderer != null) return@post
-        this.wallpaper = wallpaper
-        reload()
+    /** Only the last one of several in a row is drawn, as while a finger moves a slider. */
+    fun select(wallpaper: AliveWallpaper) {
+        wanted = wallpaper
+        handler.removeCallbacks(choose)
+        handler.post(choose)
+    }
+
+    @Volatile
+    private var wanted = wallpaper
+    private val choose = Runnable { safely(::take) }
+
+    private fun take() {
+        val next = wanted
+        val old = wallpaper
+        val renderer = renderer
+        if (old == next && renderer != null) return
+        wallpaper = next
+        if (renderer != null && gl?.ready == true && Renderers.adopt(app, renderer, old, next)) {
+            paint()
+            wake()
+        } else reload()
     }
 
     /** Calls back, from the drawing thread, once everything that was asked for before is done. */
@@ -106,7 +123,7 @@ class AliveStage(context: Context, private val endless: Boolean = false) {
             if (resting) handler.postDelayed(rested, REST_MS)
         }
         // A lock screen is asked again and again whether it is still there. That does not change a still picture.
-        if (changed || !animate || renderer?.still(scene) != true) wake()
+        if (changed || !animate || renderer?.let { it.still(scene) || !it.neverRestsOnLock } != true) wake()
     }
 
     fun dark(dark: Boolean) = post {
@@ -153,12 +170,14 @@ class AliveStage(context: Context, private val endless: Boolean = false) {
     }
 
     private fun post(action: () -> Unit) {
-        handler.post {
-            try {
-                action()
-            } catch (error: Throwable) {
-                Log.w(TAG, "stage", error)
-            }
+        handler.post { safely(action) }
+    }
+
+    private fun safely(action: () -> Unit) {
+        try {
+            action()
+        } catch (error: Throwable) {
+            Log.w(TAG, "stage", error)
         }
     }
 

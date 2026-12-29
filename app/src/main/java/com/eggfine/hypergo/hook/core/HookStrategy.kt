@@ -1,5 +1,6 @@
 package com.eggfine.hypergo.hook.core
 
+import com.eggfine.hypergo.hook.HookRouter
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
 
@@ -33,6 +34,9 @@ interface HookStrategy {
         }
         return targetPackage == processName
     }
+
+    /** For an app that HyperOS runs within the system. It had a process of its own before. */
+    fun matchesSystemOr(processName: String?): Boolean = processName == null || processName == targetPackage || processName == HookRouter.SYSTEM_SERVER
 
     fun isEnabled(config: HookConfigStore): Boolean = config.moduleEnabled
 

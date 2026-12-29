@@ -1,0 +1,33 @@
+hook	5.7.4	util_miui_phrase_clipboard_limits_add_phrase_length	com.miui.phrase.AddPhraseActivity.onCreate(android.os.Bundle)void
+hook	5.7.4	util_miui_phrase_clipboard_limits_clip_max_content_size	com.miui.inputmethod.MiuiClipboardManager.init()void
+hook	5.7.4	util_miui_phrase_clipboard_limits_clip_merge_list	com.miui.inputmethod.MiuiClipboardManager.addContentListToJsonArray(java.lang.String,boolean,java.util.List,java.lang.String)java.lang.String
+hook	5.7.4	util_miui_phrase_clipboard_limits_clip_read_no_expire	com.miui.inputmethod.MiuiClipboardManager.getNoExpiredClipboardData(android.content.Context,java.lang.String,long)java.util.ArrayList
+hook	5.7.4	util_miui_phrase_clipboard_limits_clip_save_no_expire	N1.c.e(android.content.Context,android.database.sqlite.SQLiteDatabase,com.miui.inputmethod.ClipboardContentModel,java.lang.String)java.lang.String
+hook	5.7.4	util_miui_phrase_clipboard_limits_input_provider_active_ime	com.miui.provider.InputProvider.f()boolean
+hook	5.7.4	util_miui_phrase_clipboard_limits_phrase_dialog_add	com.miui.phrase.l.onClick(android.view.View)void
+hook	5.7.4	util_miui_phrase_clipboard_limits_phrase_edit_fab	com.miui.phrase.PhraseEditActivity.onClick(android.view.View)void
+hook	5.7.4	util_miui_phrase_clipboard_limits_popup_live_cap	com.miui.inputmethod.InputMethodClipboardPhrasePopupView.lambda$updateClipboardData$12(com.miui.inputmethod.ClipboardContentModel)void
+hook	5.7.4	util_miui_phrase_clipboard_limits_skip_clearOldClipboard	com.miui.inputmethod.MiuiClipboardManager.clearOldClipboard(android.content.Context)void
+hook	5.7.4	util_miui_phrase_clipboard_limits_skip_clearOldClipboardContent	com.miui.inputmethod.MiuiClipboardManager.clearOldClipboardContent(android.content.Context)void
+hook	5.7.4	util_miui_phrase_clipboard_limits_skip_clearOldClipboardNew	com.miui.inputmethod.MiuiClipboardManager.clearOldClipboardNew(android.content.Context)void
+hook	5.7.8	util_miui_phrase_clipboard_limits_add_phrase_length	com.miui.phrase.AddPhraseActivity.onCreate(android.os.Bundle)void
+hook	5.7.8	util_miui_phrase_clipboard_limits_clip_max_content_size	com.miui.inputmethod.MiuiClipboardManager.init()void
+hook	5.7.8	util_miui_phrase_clipboard_limits_clip_merge_list	com.miui.inputmethod.MiuiClipboardManager.addContentListToJsonArray(java.lang.String,boolean,java.util.List,java.lang.String)java.lang.String
+hook	5.7.8	util_miui_phrase_clipboard_limits_clip_read_no_expire	com.miui.inputmethod.MiuiClipboardManager.getNoExpiredClipboardData(android.content.Context,java.lang.String,long)java.util.ArrayList
+hook	5.7.8	util_miui_phrase_clipboard_limits_clip_save_no_expire	N1.c.e(android.content.Context,android.database.sqlite.SQLiteDatabase,com.miui.inputmethod.ClipboardContentModel,java.lang.String)java.lang.String
+hook	5.7.8	util_miui_phrase_clipboard_limits_input_provider_active_ime	com.miui.provider.InputProvider.f()boolean
+hook	5.7.8	util_miui_phrase_clipboard_limits_phrase_dialog_add	com.miui.phrase.l.onClick(android.view.View)void
+hook	5.7.8	util_miui_phrase_clipboard_limits_phrase_edit_fab	com.miui.phrase.PhraseEditActivity.onClick(android.view.View)void
+hook	5.7.8	util_miui_phrase_clipboard_limits_popup_live_cap	com.miui.inputmethod.InputMethodClipboardPhrasePopupView.lambda$updateClipboardData$12(com.miui.inputmethod.ClipboardContentModel)void
+hook	5.7.8	util_miui_phrase_clipboard_limits_skip_clearOldClipboard	com.miui.inputmethod.MiuiClipboardManager.clearOldClipboard(android.content.Context)void
+hook	5.7.8	util_miui_phrase_clipboard_limits_skip_clearOldClipboardContent	com.miui.inputmethod.MiuiClipboardManager.clearOldClipboardContent(android.content.Context)void
+hook	5.7.8	util_miui_phrase_clipboard_limits_skip_clearOldClipboardNew	com.miui.inputmethod.MiuiClipboardManager.clearOldClipboardNew(android.content.Context)void
+way	5.7.4	phrase_clip_save_append	build N1.c.e	N1.c.e(android.content.Context,android.database.sqlite.SQLiteDatabase,com.miui.inputmethod.ClipboardContentModel,java.lang.String)java.lang.String
+way	5.7.4	phrase_clip_save_append	using "InputPhraseUtils", "addContentToJsonArray newList size = "	N1.c.e(android.content.Context,android.database.sqlite.SQLiteDatabase,com.miui.inputmethod.ClipboardContentModel,java.lang.String)java.lang.String
+way	5.7.4	phrase_input_provider_whitelist	build com.miui.provider.InputProvider.f	com.miui.provider.InputProvider.f()boolean
+way	5.7.4	phrase_input_provider_whitelist	using "InputProvider", "Invalid caller UID: "	com.miui.provider.InputProvider.f()boolean
+way	5.7.4	phrase_quick_dialog_cls	build com.miui.phrase.l	com.miui.phrase.l
+way	5.7.4	phrase_quick_dialog_cls	extends android.app.Dialog; implements android.view.View$OnClickListener; using "status_bar_height", "dimen", "android"	com.miui.phrase.l
+way	5.7.8	phrase_clip_save_append	using "InputPhraseUtils", "addContentToJsonArray newList size = "	N1.c.e(android.content.Context,android.database.sqlite.SQLiteDatabase,com.miui.inputmethod.ClipboardContentModel,java.lang.String)java.lang.String
+way	5.7.8	phrase_input_provider_whitelist	using "InputProvider", "Invalid caller UID: "	com.miui.provider.InputProvider.f()boolean
+way	5.7.8	phrase_quick_dialog_cls	extends android.app.Dialog; implements android.view.View$OnClickListener; using "status_bar_height", "dimen", "android"	com.miui.phrase.l

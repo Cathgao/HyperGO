@@ -1,7 +1,6 @@
 package com.eggfine.hypergo.hook.rules.misc
 
-import com.eggfine.hypergo.hook.core.DexKitCacheManager
-import com.eggfine.hypergo.hook.core.DexMethodDescriptor
+import com.eggfine.hypergo.hook.compat.FidoTargets
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.ReflectHelper
@@ -47,23 +46,8 @@ class MiFidoPasskeyHookStrategy : HookStrategy {
             ReflectHelper.hookSafe(module, "${id}_$suffix", method, onIntercept = interceptor)?.let { handles.add(it) }
         }
 
-        // 1. Short-circuit `isValidateFacet()` in `z1.a` (superclass of `com.xiaomi.fido2.TeeTransport`)
-        val isValidateFacetMethod = ReflectHelper.loadClassOrNull(classLoader, "com.xiaomi.fido2.TeeTransport")
-            ?.let { ReflectHelper.findMethodExactOrR8(it, "isValidateFacet") }
-            ?: ReflectHelper.loadClassOrNull(classLoader, "z1.a")
-                ?.let { ReflectHelper.findMethodExactOrR8(it, "isValidateFacet") }
-            ?: DexKitCacheManager.getOrFindMethod("mifido_is_validate_facet") { bridge ->
-                val match = bridge.findMethod {
-                    matcher {
-                        name = "isValidateFacet"
-                        paramCount = 0
-                        returnType = "boolean"
-                    }
-                }.firstOrNull { !Modifier.isAbstract(it.modifiers) } ?: return@getOrFindMethod null
-                DexMethodDescriptor(match.className, match.methodName, emptyList())
-            }?.resolve(classLoader)
-
-        hookOnce("transport_validate_facet", isValidateFacetMethod) { chain ->
+        // 1. Short-circuit `isValidateFacet()` of what `com.xiaomi.fido2.TeeTransport` extends
+        hookOnce("transport_validate_facet", FidoTargets.checksCaller.find(classLoader)) { chain ->
             if (config.moduleEnabled && config.system.utilitiesIme.miFidoUnlockPasskeys) {
                 false
             } else {
@@ -71,19 +55,11 @@ class MiFidoPasskeyHookStrategy : HookStrategy {
             }
         }
 
-        // 2. Bypass `FacetIDsValidator` (`n2.c`) top-level validate methods (`f` and `a`)
-        val validatorClsName = DexKitCacheManager.getOrFindClass("mifido_facet_validator_cls") { bridge ->
-            bridge.findClass {
-                matcher {
-                    usingStrings("FacetIDsValidator must run work thread", "VendorValidateListener execute")
-                }
-            }.firstOrNull()?.name
-        } ?: "n2.c"
-
-        ReflectHelper.loadClassOrNull(classLoader, validatorClsName)?.let { cls ->
+        // 2. Bypass the two top-level validate methods of `FacetIDsValidator`
+        FidoTargets.validator.find(classLoader)?.let { cls ->
             val validateEntry = cls.declaredMethods.firstOrNull { m ->
                 m.returnType == Void.TYPE && m.parameterCount == 3 && !Modifier.isStatic(m.modifiers)
-            } ?: ReflectHelper.findMethodByNameOrR8(cls, "f", 3)
+            }
             hookOnce("facet_validator_f", validateEntry) { chain ->
                 if (config.moduleEnabled && config.system.utilitiesIme.miFidoUnlockPasskeys) {
                     null
@@ -94,7 +70,7 @@ class MiFidoPasskeyHookStrategy : HookStrategy {
 
             val executeValidate = cls.declaredMethods.firstOrNull { m ->
                 m.returnType == Void.TYPE && m.parameterCount == 5 && !Modifier.isStatic(m.modifiers)
-            } ?: ReflectHelper.findMethodByNameOrR8(cls, "a", 5)
+            }
             hookOnce("facet_validator_a", executeValidate) { chain ->
                 if (config.moduleEnabled && config.system.utilitiesIme.miFidoUnlockPasskeys) {
                     null
@@ -104,19 +80,8 @@ class MiFidoPasskeyHookStrategy : HookStrategy {
             }
         }
 
-        // 3. Bypass Xiaomi remote `AppAuthenticationManager` (`d5.b`, https://api.account.xiaomi.com/pass/verify/assetlink)
-        val appAuthClsName = DexKitCacheManager.getOrFindClass("mifido_app_auth_mgr_cls") { bridge ->
-            bridge.findClass {
-                matcher {
-                    usingStrings(
-                        "https://api.account.xiaomi.com/pass/verify/assetlink",
-                        "checkBrowserAppAuthenticationSync>>>"
-                    )
-                }
-            }.firstOrNull()?.name
-        } ?: "d5.b"
-
-        ReflectHelper.loadClassOrNull(classLoader, appAuthClsName)?.let { cls ->
+        // 3. Bypass Xiaomi remote `AppAuthenticationManager` (https://api.account.xiaomi.com/pass/verify/assetlink)
+        FidoTargets.authentication.find(classLoader)?.let { cls ->
             val targetMethods = cls.declaredMethods.filter { m ->
                 !Modifier.isStatic(m.modifiers) &&
                     m.returnType != Void.TYPE &&
@@ -134,52 +99,16 @@ class MiFidoPasskeyHookStrategy : HookStrategy {
             }
         }
 
-        // 4. Belt-and-suspenders: bypass `AppClient` (`n2.a#q`) & `BrowserClient` (`n2.b#q`, `n2.b#r`)
-        val appClientMethod = DexKitCacheManager.getOrFindMethod("mifido_app_client_validate") { bridge ->
-            val match = bridge.findMethod {
-                matcher {
-                    usingStrings("AppClient", "validateFacetId:", "validateFacetId failed")
-                    paramCount = 0
-                    returnType = "boolean"
-                }
-            }.firstOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(match.className, match.methodName, emptyList())
-        }?.resolve(classLoader) ?: ReflectHelper.loadClassOrNull(classLoader, "n2.a")?.let {
-            ReflectHelper.findMethodExactOrR8(it, "q")
-        }
-        hookOnce("app_client_q", appClientMethod) { chain ->
+        // 4. Belt-and-suspenders: bypass `AppClient` & `BrowserClient`
+        hookOnce("app_client_q", FidoTargets.isAppTrusted.find(classLoader)) { chain ->
             if (config.moduleEnabled && config.system.utilitiesIme.miFidoUnlockPasskeys) true else chain.proceed()
         }
 
-        val browserClientAppMethod = DexKitCacheManager.getOrFindMethod("mifido_browser_client_app") { bridge ->
-            val match = bridge.findMethod {
-                matcher {
-                    usingStrings("BrowserClient", "validateFacetIdApp:")
-                    paramCount = 0
-                    returnType = "boolean"
-                }
-            }.firstOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(match.className, match.methodName, emptyList())
-        }?.resolve(classLoader) ?: ReflectHelper.loadClassOrNull(classLoader, "n2.b")?.let {
-            ReflectHelper.findMethodExactOrR8(it, "q")
-        }
-        hookOnce("browser_client_q", browserClientAppMethod) { chain ->
+        hookOnce("browser_client_q", FidoTargets.isBrowserTrusted.find(classLoader)) { chain ->
             if (config.moduleEnabled && config.system.utilitiesIme.miFidoUnlockPasskeys) true else chain.proceed()
         }
 
-        val browserClientMethod = DexKitCacheManager.getOrFindMethod("mifido_browser_client_web") { bridge ->
-            val match = bridge.findMethod {
-                matcher {
-                    usingStrings("BrowserClient", "validateFacetIdBrowser:")
-                    paramCount = 0
-                    returnType = "boolean"
-                }
-            }.firstOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(match.className, match.methodName, emptyList())
-        }?.resolve(classLoader) ?: ReflectHelper.loadClassOrNull(classLoader, "n2.b")?.let {
-            ReflectHelper.findMethodExactOrR8(it, "r")
-        }
-        hookOnce("browser_client_r", browserClientMethod) { chain ->
+        hookOnce("browser_client_r", FidoTargets.isSiteTrusted.find(classLoader)) { chain ->
             if (config.moduleEnabled && config.system.utilitiesIme.miFidoUnlockPasskeys) true else chain.proceed()
         }
 

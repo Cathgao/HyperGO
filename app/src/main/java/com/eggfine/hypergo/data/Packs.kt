@@ -4,6 +4,8 @@ import android.content.Context
 import android.net.Uri
 import androidx.annotation.StringRes
 import com.eggfine.hypergo.R
+import com.eggfine.hypergo.hook.core.PrefKeys
+import com.eggfine.hypergo.ring.RingScore
 import java.io.File
 import java.io.IOException
 import java.util.zip.ZipFile
@@ -127,18 +129,24 @@ object Packs {
 }
 
 /** What the Flyme topic shows of Flyme itself. */
-enum class FlymePack(private val file: String, size: Long, sha256: String) : Pack {
+enum class FlymePack(private val file: String, size: Long, sha256: String, release: String = "flyme-1") : Pack {
     /** Ringtones and touch sounds, for the generations of Flyme. */
     SOUNDS("flyme_sounds.zip", 2160077, "570cc79a87af7e6ae43e305e54c02ba8404f94f7dce5f02f7c4e52c92ff1b484"),
     /** The icons of all generations, by number and name, and those of Flyme 12 for other apps, by package. */
-    ICONS("flyme_icons.zip", 7107997, "3bb53d4d7ed2c7fc397b9cbc272690c2b939fe3ae8869e154354fe40257a7293");
+    ICONS("flyme_icons.zip", 7107997, "3bb53d4d7ed2c7fc397b9cbc272690c2b939fe3ae8869e154354fe40257a7293"),
+    /** The ringtones of Flyme 12, and how the motor goes along with each. */
+    RINGS("flyme_rings.zip", 11862490, "a12740722e3d1a58cefeb6f4c06868bd8ccc94735e27db5bc8f33fa87b443398", "rings-1");
 
-    override val remote = RemoteFile("${Packs.PLACE}/flyme-1/$file", size, sha256)
+    override val remote = RemoteFile("${Packs.PLACE}/$release/$file", size, sha256)
 
     private fun folder(context: Context) = File(context.noBackupFilesDir, "flyme").apply { mkdirs() }
 
-    /** The icons stay in their archive, and the sounds are a folder. */
-    fun home(context: Context): File = File(folder(context), if (this == SOUNDS) "sounds" else file)
+    /** The icons stay in their archive, and the others are folders. */
+    fun home(context: Context): File = File(folder(context), when (this) {
+        SOUNDS -> "sounds"
+        ICONS -> file
+        RINGS -> "rings"
+    })
 
     override fun isHere(context: Context): Boolean = home(context).exists()
     override fun part(context: Context) = File(folder(context), "$file.load")
@@ -148,7 +156,7 @@ enum class FlymePack(private val file: String, size: Long, sha256: String) : Pac
         val home = home(context)
         if (this == ICONS) return file.renameTo(home)
         // A folder that is there is a complete one.
-        val next = File(folder(context), "sounds.new")
+        val next = File(home.path + ".new")
         next.deleteRecursively()
         next.mkdirs()
         ZipFile(file).use { zip ->
@@ -157,11 +165,20 @@ enum class FlymePack(private val file: String, size: Long, sha256: String) : Pac
                 zip.getInputStream(entry).use { from -> File(next, entry.name).outputStream().use(from::copyTo) }
             }
         }
+        // The hook in Telecom needs them, and cannot reach the files of this app.
+        if (this == RINGS && RingScore.parse(File(next, SCORES).readText()).isEmpty()) return false
         home.deleteRecursively()
-        return next.renameTo(home)
+        if (!next.renameTo(home)) return false
+        if (this == RINGS) RemoteFiles.write(PrefKeys.REMOTE_FILE_RINGS, File(home, SCORES).readBytes())
+        return true
     }
 
-    private companion object {
-        val NAME = Regex("""[a-z_]+\.ogg""")
+    companion object {
+        /** What the topic needs from the start. */
+        val BASICS = arrayOf(SOUNDS, ICONS)
+
+        /** Among the [RINGS]. */
+        const val SCORES = "scores.txt"
+        private val NAME = Regex("""[0-9A-Za-z_]+\.(ogg|txt)""")
     }
 }

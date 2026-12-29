@@ -7,7 +7,6 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PathIterator
 import android.graphics.RectF
-import android.graphics.Typeface
 import android.icu.lang.UCharacter
 import android.util.Log
 import androidx.core.graphics.PathParser
@@ -29,19 +28,20 @@ internal class WordGlyph(val advance: Float, val outlines: List<WordOutline>)
  * Takes characters apart. Chinese ones come with the strokes of the original. Letters and numerals are not among them,
  * so the outline of the system font is cut where its parts do not touch.
  */
-internal class WordGlyphs(context: Context) {
-    private val strokes = OriginalFiles.strokes(context)
+internal class WordGlyphs(context: Context, font: WordFont) {
+    /** Only the original comes with strokes. */
+    private val strokes = if (font.isOriginal) OriginalFiles.strokes(context) else null
     private val small = createBitmap(SMALL_WIDTH, SMALL_HEIGHT, Bitmap.Config.ALPHA_8)
     private val canvas = Canvas(small)
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val pixels = ByteBuffer.allocate(small.rowBytes * SMALL_HEIGHT)
     private val pen = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textSize = 300f
-        typeface = Typeface.create(Typeface.DEFAULT, 600, false)
+        typeface = font.typeface()
     }
 
     fun of(characters: List<String>): List<WordGlyph> {
-        val book = if (strokes.isFile) runCatching { ZipFile(strokes) }.getOrNull() else null
+        val book = if (strokes?.isFile == true) runCatching { ZipFile(strokes) }.getOrNull() else null
         return try {
             characters.map { text -> book?.let { original(it, text) } ?: font(text) }
         } finally {

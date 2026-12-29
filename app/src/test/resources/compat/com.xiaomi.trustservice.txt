@@ -1,0 +1,5 @@
+hook	1.2.260901	mi_trust_service_privacy_device_status	X0.b.getDeviceStatus(java.lang.String,com.xiaomi.trustservice.IMiDeviceStatusCallback,int,boolean)void
+hook	1.2.260914	mi_trust_service_privacy_device_status	X0.b.getDeviceStatus(java.lang.String,com.xiaomi.trustservice.IMiDeviceStatusCallback,int,boolean)void
+way	1.2.260901	trust_device_status	build X0.b.getDeviceStatus	X0.b.getDeviceStatus(java.lang.String,com.xiaomi.trustservice.IMiDeviceStatusCallback,int,boolean)void
+way	1.2.260901	trust_device_status	named getDeviceStatus	X0.b.getDeviceStatus(java.lang.String,com.xiaomi.trustservice.IMiDeviceStatusCallback,int,boolean)void
+way	1.2.260914	trust_device_status	named getDeviceStatus	X0.b.getDeviceStatus(java.lang.String,com.xiaomi.trustservice.IMiDeviceStatusCallback,int,boolean)void

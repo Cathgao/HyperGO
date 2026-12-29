@@ -1,0 +1,51 @@
+hook	18.0.0.48	mms_auto_copy_otp_intent	com.android.mms.transaction.VerificationCodeCopyReceiver.a(int,android.content.Context,android.net.Uri,java.lang.String,java.lang.String)android.content.Intent
+hook	18.0.0.48	mms_b2c_fill_contact_risk	x3.a.b(com.miui.smsextra.sdk.SmartContact,com.miui.smsextra.sdk.SmartContact)void
+hook	18.0.0.48	mms_bottom_menu_allow	com.miui.smsextra.ui.BottomMenu.allowMenuMode(android.content.Context)boolean
+hook	18.0.0.48	mms_bottom_menu_get_3	com.miui.smsextra.ui.BottomMenu.getBottomMenu(android.content.Context,com.miui.smsextra.sdk.SmartContact,com.miui.smsextra.internal.sdk.MenuAdapter)com.miui.smsextra.ui.BottomMenu
+hook	18.0.0.48	mms_bottom_menu_get_3	com.miui.smsextra.ui.BottomMenu.getBottomMenu(androidx.fragment.app.Fragment,com.miui.smsextra.sdk.SmartContact,com.miui.smsextra.internal.sdk.MenuAdapter)com.miui.smsextra.ui.BottomMenu
+hook	18.0.0.48	mms_devices_util_is_old	com.android.mms.storage.DevicesUtil.isOldDevice()boolean
+hook	18.0.0.48	mms_item_extra_get_ad_actions	com.miui.smsextra.internal.sdk.MessageItemExtra.getADActions()java.util.List
+hook	18.0.0.48	mms_item_extra_get_risk_type	com.miui.smsextra.internal.sdk.MessageItemExtra.getRiskType()java.lang.String
+hook	18.0.0.48	mms_item_extra_need_req_ad	com.miui.smsextra.internal.sdk.MessageItemExtra.needRequestAD()boolean
+hook	18.0.0.48	mms_item_extra_set_hide_btn	com.miui.smsextra.internal.sdk.MessageItemExtra.setHideButton(boolean)void
+hook	18.0.0.48	mms_item_extra_should_hide_btn	com.miui.smsextra.internal.sdk.MessageItemExtra.shouldHideButton()boolean
+hook	18.0.0.48	mms_msg_item_is_ad_type11	com.android.mms.ui.j1.s()boolean
+hook	18.0.0.48	mms_risk_SmartContact_isDefraudNumber	com.miui.smsextra.sdk.SmartContact.isDefraudNumber()boolean
+hook	18.0.0.48	mms_risk_SmartContact_isRiskyNumber	com.miui.smsextra.sdk.SmartContact.isRiskyNumber()boolean
+hook	18.0.0.48	mms_risk_YellowPagePhone_isDefraudNumber	com.miui.smsextra.internal.sdk.xiaomi.YellowPagePhone.isDefraudNumber()boolean
+hook	18.0.0.48	mms_risk_YellowPagePhone_isRiskyNumber	com.miui.smsextra.internal.sdk.xiaomi.YellowPagePhone.isRiskyNumber()boolean
+hook	18.0.0.48	mms_understand_need_req_ad	com.miui.smsextra.ui.UnderstandButton.needRequestAD(java.lang.Object,com.miui.smsextra.sdk.ItemExtra,com.miui.smsextra.ui.UnderstandButton$ADCallback)boolean
+hook	18.0.0.48	mms_understand_req_ad_advance	com.miui.smsextra.ui.UnderstandButton.requestADInAdvance(long,java.lang.String,java.lang.String,java.lang.String)void
+hook	18.0.0.48	mms_yp_fill_contact_risk	com.miui.smsextra.internal.sdk.xiaomi.YellowpageContactFetcher.fillYellowPageContact(com.miui.smsextra.sdk.SmartContact,com.miui.smsextra.internal.sdk.xiaomi.YellowPagePhone)void
+hook	18.0.0.54	mms_auto_copy_otp_intent	com.android.mms.transaction.VerificationCodeCopyReceiver.a(int,android.content.Context,android.net.Uri,java.lang.String,java.lang.String)android.content.Intent
+hook	18.0.0.54	mms_b2c_fill_contact_risk	x3.a.b(com.miui.smsextra.sdk.SmartContact,com.miui.smsextra.sdk.SmartContact)void
+hook	18.0.0.54	mms_bottom_menu_allow	com.miui.smsextra.ui.BottomMenu.allowMenuMode(android.content.Context)boolean
+hook	18.0.0.54	mms_bottom_menu_get_3	com.miui.smsextra.ui.BottomMenu.getBottomMenu(android.content.Context,com.miui.smsextra.sdk.SmartContact,com.miui.smsextra.internal.sdk.MenuAdapter)com.miui.smsextra.ui.BottomMenu
+hook	18.0.0.54	mms_bottom_menu_get_3	com.miui.smsextra.ui.BottomMenu.getBottomMenu(androidx.fragment.app.Fragment,com.miui.smsextra.sdk.SmartContact,com.miui.smsextra.internal.sdk.MenuAdapter)com.miui.smsextra.ui.BottomMenu
+hook	18.0.0.54	mms_devices_util_is_old	com.android.mms.storage.DevicesUtil.isOldDevice()boolean
+hook	18.0.0.54	mms_item_extra_get_ad_actions	com.miui.smsextra.internal.sdk.MessageItemExtra.getADActions()java.util.List
+hook	18.0.0.54	mms_item_extra_get_risk_type	com.miui.smsextra.internal.sdk.MessageItemExtra.getRiskType()java.lang.String
+hook	18.0.0.54	mms_item_extra_need_req_ad	com.miui.smsextra.internal.sdk.MessageItemExtra.needRequestAD()boolean
+hook	18.0.0.54	mms_item_extra_set_hide_btn	com.miui.smsextra.internal.sdk.MessageItemExtra.setHideButton(boolean)void
+hook	18.0.0.54	mms_item_extra_should_hide_btn	com.miui.smsextra.internal.sdk.MessageItemExtra.shouldHideButton()boolean
+hook	18.0.0.54	mms_msg_item_is_ad_type11	com.android.mms.ui.j1.s()boolean
+hook	18.0.0.54	mms_risk_SmartContact_isDefraudNumber	com.miui.smsextra.sdk.SmartContact.isDefraudNumber()boolean
+hook	18.0.0.54	mms_risk_SmartContact_isRiskyNumber	com.miui.smsextra.sdk.SmartContact.isRiskyNumber()boolean
+hook	18.0.0.54	mms_risk_YellowPagePhone_isDefraudNumber	com.miui.smsextra.internal.sdk.xiaomi.YellowPagePhone.isDefraudNumber()boolean
+hook	18.0.0.54	mms_risk_YellowPagePhone_isRiskyNumber	com.miui.smsextra.internal.sdk.xiaomi.YellowPagePhone.isRiskyNumber()boolean
+hook	18.0.0.54	mms_understand_need_req_ad	com.miui.smsextra.ui.UnderstandButton.needRequestAD(java.lang.Object,com.miui.smsextra.sdk.ItemExtra,com.miui.smsextra.ui.UnderstandButton$ADCallback)boolean
+hook	18.0.0.54	mms_understand_req_ad_advance	com.miui.smsextra.ui.UnderstandButton.requestADInAdvance(long,java.lang.String,java.lang.String,java.lang.String)void
+hook	18.0.0.54	mms_yp_fill_contact_risk	com.miui.smsextra.internal.sdk.xiaomi.YellowpageContactFetcher.fillYellowPageContact(com.miui.smsextra.sdk.SmartContact,com.miui.smsextra.internal.sdk.xiaomi.YellowPagePhone)void
+way	18.0.0.48	mms_devices_util_is_old	name com.android.mms.storage.DevicesUtil.isOldDevice	com.android.mms.storage.DevicesUtil.isOldDevice()boolean
+way	18.0.0.48	mms_devices_util_is_old	using "current device is old device:", "isOld"	com.android.mms.storage.DevicesUtil.isOldDevice()boolean
+way	18.0.0.48	mms_fill_smart_contact_b2c	build x3.a.b	x3.a.b(com.miui.smsextra.sdk.SmartContact,com.miui.smsextra.sdk.SmartContact)void
+way	18.0.0.48	mms_fill_smart_contact_b2c	using "fillSmartContactByB2c: old smart contact is not null"	x3.a.b(com.miui.smsextra.sdk.SmartContact,com.miui.smsextra.sdk.SmartContact)void
+way	18.0.0.48	mms_msg_item_is_ad_type11	build com.android.mms.ui.j1.s	com.android.mms.ui.j1.s()boolean
+way	18.0.0.48	mms_msg_item_is_ad_type11	in a class using "understandMessageSync find cache success", "copyFileForCopy: copyToFile failed"; numbers 11	com.android.mms.ui.j1.s()boolean
+way	18.0.0.48	mms_vc_copy_build_intent	build com.android.mms.transaction.VerificationCodeCopyReceiver.a	com.android.mms.transaction.VerificationCodeCopyReceiver.a(int,android.content.Context,android.net.Uri,java.lang.String,java.lang.String)android.content.Intent
+way	18.0.0.48	mms_vc_copy_build_intent	using "extra_text", "is_verification_code", "function_copy"	com.android.mms.transaction.VerificationCodeCopyReceiver.a(int,android.content.Context,android.net.Uri,java.lang.String,java.lang.String)android.content.Intent
+way	18.0.0.54	mms_devices_util_is_old	name com.android.mms.storage.DevicesUtil.isOldDevice	com.android.mms.storage.DevicesUtil.isOldDevice()boolean
+way	18.0.0.54	mms_devices_util_is_old	using "current device is old device:", "isOld"	com.android.mms.storage.DevicesUtil.isOldDevice()boolean
+way	18.0.0.54	mms_fill_smart_contact_b2c	using "fillSmartContactByB2c: old smart contact is not null"	x3.a.b(com.miui.smsextra.sdk.SmartContact,com.miui.smsextra.sdk.SmartContact)void
+way	18.0.0.54	mms_msg_item_is_ad_type11	in a class using "understandMessageSync find cache success", "copyFileForCopy: copyToFile failed"; numbers 11	com.android.mms.ui.j1.s()boolean
+way	18.0.0.54	mms_vc_copy_build_intent	using "extra_text", "is_verification_code", "function_copy"	com.android.mms.transaction.VerificationCodeCopyReceiver.a(int,android.content.Context,android.net.Uri,java.lang.String,java.lang.String)android.content.Intent

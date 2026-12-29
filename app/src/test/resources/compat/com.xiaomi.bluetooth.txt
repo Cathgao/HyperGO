@@ -1,0 +1,51 @@
+hook	17 OS4.0.10	bt_extension_island_airpods_auracast_air_cfg_isSupportBasicNoise	com.xiaomi.bluetooth.modules.airlibrary.utils.Config.isSupportBasicNoise(java.lang.String)boolean
+hook	17 OS4.0.10	bt_extension_island_airpods_auracast_air_cfg_isSupportConnectL2cap	com.xiaomi.bluetooth.modules.airlibrary.utils.Config.isSupportConnectL2cap(java.lang.String)boolean
+hook	17 OS4.0.10	bt_extension_island_airpods_auracast_air_cfg_isSupportEarDetection	com.xiaomi.bluetooth.modules.airlibrary.utils.Config.isSupportEarDetection(java.lang.String)boolean
+hook	17 OS4.0.10	bt_extension_island_airpods_auracast_air_local_feature_support	com.xiaomi.bluetooth.modules.airlibrary.db.AirLocalStorage.isFeatureSupport(android.content.Context,android.bluetooth.BluetoothDevice,java.lang.String)boolean
+hook	17 OS4.0.10	bt_extension_island_airpods_auracast_app_init_adapter_settings	com.android.bluetooth.ble.MiuiApplication.initAdapterSettings()void
+hook	17 OS4.0.10	bt_extension_island_airpods_auracast_app_update_third_party_headset	com.android.bluetooth.ble.MiuiApplication.updateThirdPartyHeadsetEnable()void
+hook	17 OS4.0.10	bt_extension_island_airpods_auracast_cert_whitelist_app	com.android.bluetooth.ble.app.MiuiAppCertUtil.isWhiteListApp(java.lang.String)boolean
+hook	17 OS4.0.10	bt_extension_island_airpods_auracast_easytether_support	com.android.bluetooth.ble.app.easytether.EasyTetherCoreManager.isSupportEasyTether()boolean
+hook	17 OS4.0.10	bt_extension_island_airpods_auracast_focus_protocol_v3	com.android.bluetooth.ble.app.MiuiBluetoothNotification.getFocusProtocolVersion()int
+hook	17 OS4.0.10	bt_extension_island_airpods_auracast_le_audio_device_support	com.android.bluetooth.ble.app.headset.MiuiLeAudioStateManager.checkDeviceSupportLEAudio(android.bluetooth.BluetoothDevice)boolean
+hook	17 OS4.0.10	bt_extension_island_airpods_auracast_le_audio_supported	com.android.bluetooth.ble.app.headset.MiuiLeAudioManager.isLeAudioSupported(android.content.Context)boolean
+hook	17 OS4.0.10	bt_extension_island_airpods_auracast_nearby_parse_halfon	com.android.bluetooth.ble.app.MiuiNearbyService.parseBtHalfOnJsonData(org.json.JSONArray,org.json.JSONObject)void
+hook	17 OS4.0.10	bt_extension_island_airpods_auracast_notif_talk_applist	com.android.bluetooth.ble.app.headset.notificationtalk.MiHeadsetNotificationListener.h(java.lang.String,java.lang.String)java.lang.String
+hook	17 OS4.0.10	bt_extension_island_airpods_auracast_notif_talk_dispatch	com.android.bluetooth.ble.app.headset.notificationtalk.MiHeadsetNotificationListener.j(java.lang.String,java.lang.String,java.lang.String)void
+hook	17 OS4.0.10	bt_extension_island_airpods_auracast_notif_talk_screen_on	com.android.bluetooth.ble.app.headset.notificationtalk.MiHeadsetNotificationListener.m()boolean
+hook	17 OS4.0.10	bt_extension_island_airpods_auracast_provision_fast_connect	o1.f.f(android.content.Context)boolean
+hook	17 OS4.0.10	bt_extension_island_airpods_auracast_provision_is_root	o1.f.h()boolean
+hook	17 OS4.0.10	bt_extension_island_airpods_auracast_tbs_profile_enabled	com.android.settingslib.bluetooth.LocalBluetoothProfileManager.isTbsProfileEnabled()boolean
+hook	17 OS4.0.6	bt_extension_island_airpods_auracast_air_cfg_isSupportBasicNoise	com.xiaomi.bluetooth.modules.airlibrary.utils.Config.isSupportBasicNoise(java.lang.String)boolean
+hook	17 OS4.0.6	bt_extension_island_airpods_auracast_air_cfg_isSupportConnectL2cap	com.xiaomi.bluetooth.modules.airlibrary.utils.Config.isSupportConnectL2cap(java.lang.String)boolean
+hook	17 OS4.0.6	bt_extension_island_airpods_auracast_air_cfg_isSupportEarDetection	com.xiaomi.bluetooth.modules.airlibrary.utils.Config.isSupportEarDetection(java.lang.String)boolean
+hook	17 OS4.0.6	bt_extension_island_airpods_auracast_air_local_feature_support	com.xiaomi.bluetooth.modules.airlibrary.db.AirLocalStorage.isFeatureSupport(android.content.Context,android.bluetooth.BluetoothDevice,java.lang.String)boolean
+hook	17 OS4.0.6	bt_extension_island_airpods_auracast_app_init_adapter_settings	com.android.bluetooth.ble.MiuiApplication.initAdapterSettings()void
+hook	17 OS4.0.6	bt_extension_island_airpods_auracast_app_update_third_party_headset	com.android.bluetooth.ble.MiuiApplication.updateThirdPartyHeadsetEnable()void
+hook	17 OS4.0.6	bt_extension_island_airpods_auracast_cert_whitelist_app	com.android.bluetooth.ble.app.MiuiAppCertUtil.isWhiteListApp(java.lang.String)boolean
+hook	17 OS4.0.6	bt_extension_island_airpods_auracast_easytether_support	com.android.bluetooth.ble.app.easytether.EasyTetherCoreManager.isSupportEasyTether()boolean
+hook	17 OS4.0.6	bt_extension_island_airpods_auracast_focus_protocol_v3	com.android.bluetooth.ble.app.MiuiBluetoothNotification.getFocusProtocolVersion()int
+hook	17 OS4.0.6	bt_extension_island_airpods_auracast_le_audio_device_support	com.android.bluetooth.ble.app.headset.MiuiLeAudioStateManager.checkDeviceSupportLEAudio(android.bluetooth.BluetoothDevice)boolean
+hook	17 OS4.0.6	bt_extension_island_airpods_auracast_le_audio_supported	com.android.bluetooth.ble.app.headset.MiuiLeAudioManager.isLeAudioSupported(android.content.Context)boolean
+hook	17 OS4.0.6	bt_extension_island_airpods_auracast_nearby_parse_halfon	com.android.bluetooth.ble.app.MiuiNearbyService.parseBtHalfOnJsonData(org.json.JSONArray,org.json.JSONObject)void
+hook	17 OS4.0.6	bt_extension_island_airpods_auracast_notif_talk_applist	com.android.bluetooth.ble.app.headset.notificationtalk.MiHeadsetNotificationListener.h(java.lang.String,java.lang.String)java.lang.String
+hook	17 OS4.0.6	bt_extension_island_airpods_auracast_notif_talk_dispatch	com.android.bluetooth.ble.app.headset.notificationtalk.MiHeadsetNotificationListener.j(java.lang.String,java.lang.String,java.lang.String)void
+hook	17 OS4.0.6	bt_extension_island_airpods_auracast_notif_talk_screen_on	com.android.bluetooth.ble.app.headset.notificationtalk.MiHeadsetNotificationListener.m()boolean
+hook	17 OS4.0.6	bt_extension_island_airpods_auracast_provision_fast_connect	o1.f.f(android.content.Context)boolean
+hook	17 OS4.0.6	bt_extension_island_airpods_auracast_provision_is_root	o1.f.h()boolean
+hook	17 OS4.0.6	bt_extension_island_airpods_auracast_tbs_profile_enabled	com.android.settingslib.bluetooth.LocalBluetoothProfileManager.isTbsProfileEnabled()boolean
+way	17 OS4.0.10	bt_notif_talk_dispatch_m	in com.android.bluetooth.ble.app.headset.notificationtalk.MiHeadsetNotificationListener; using "notificationTalkAppList", "notificationTalkSwitch"	com.android.bluetooth.ble.app.headset.notificationtalk.MiHeadsetNotificationListener.j(java.lang.String,java.lang.String,java.lang.String)void
+way	17 OS4.0.10	bt_notif_talk_read_pref_m	in com.android.bluetooth.ble.app.headset.notificationtalk.MiHeadsetNotificationListener	com.android.bluetooth.ble.app.headset.notificationtalk.MiHeadsetNotificationListener.h(java.lang.String,java.lang.String)java.lang.String
+way	17 OS4.0.10	bt_notif_talk_screen_on_m	in com.android.bluetooth.ble.app.headset.notificationtalk.MiHeadsetNotificationListener; using "power"	com.android.bluetooth.ble.app.headset.notificationtalk.MiHeadsetNotificationListener.m()boolean
+way	17 OS4.0.10	bt_provision_fast_connect_m	using "ProvisionUtil", "persist.bluetooth.disablemifastconnect"	o1.f.f(android.content.Context)boolean
+way	17 OS4.0.10	bt_provision_is_root_m	using "ProvisionUtil", "isRootBuild true"	o1.f.h()boolean
+way	17 OS4.0.6	bt_notif_talk_dispatch_m	build com.android.bluetooth.ble.app.headset.notificationtalk.MiHeadsetNotificationListener.j	com.android.bluetooth.ble.app.headset.notificationtalk.MiHeadsetNotificationListener.j(java.lang.String,java.lang.String,java.lang.String)void
+way	17 OS4.0.6	bt_notif_talk_dispatch_m	in com.android.bluetooth.ble.app.headset.notificationtalk.MiHeadsetNotificationListener; using "notificationTalkAppList", "notificationTalkSwitch"	com.android.bluetooth.ble.app.headset.notificationtalk.MiHeadsetNotificationListener.j(java.lang.String,java.lang.String,java.lang.String)void
+way	17 OS4.0.6	bt_notif_talk_read_pref_m	build com.android.bluetooth.ble.app.headset.notificationtalk.MiHeadsetNotificationListener.h	com.android.bluetooth.ble.app.headset.notificationtalk.MiHeadsetNotificationListener.h(java.lang.String,java.lang.String)java.lang.String
+way	17 OS4.0.6	bt_notif_talk_read_pref_m	in com.android.bluetooth.ble.app.headset.notificationtalk.MiHeadsetNotificationListener	com.android.bluetooth.ble.app.headset.notificationtalk.MiHeadsetNotificationListener.h(java.lang.String,java.lang.String)java.lang.String
+way	17 OS4.0.6	bt_notif_talk_screen_on_m	build com.android.bluetooth.ble.app.headset.notificationtalk.MiHeadsetNotificationListener.m	com.android.bluetooth.ble.app.headset.notificationtalk.MiHeadsetNotificationListener.m()boolean
+way	17 OS4.0.6	bt_notif_talk_screen_on_m	in com.android.bluetooth.ble.app.headset.notificationtalk.MiHeadsetNotificationListener; using "power"	com.android.bluetooth.ble.app.headset.notificationtalk.MiHeadsetNotificationListener.m()boolean
+way	17 OS4.0.6	bt_provision_fast_connect_m	build o1.f.f	o1.f.f(android.content.Context)boolean
+way	17 OS4.0.6	bt_provision_fast_connect_m	using "ProvisionUtil", "persist.bluetooth.disablemifastconnect"	o1.f.f(android.content.Context)boolean
+way	17 OS4.0.6	bt_provision_is_root_m	build o1.f.h	o1.f.h()boolean
+way	17 OS4.0.6	bt_provision_is_root_m	using "ProvisionUtil", "isRootBuild true"	o1.f.h()boolean

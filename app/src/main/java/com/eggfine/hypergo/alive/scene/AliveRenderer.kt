@@ -24,6 +24,9 @@ internal abstract class AliveRenderer {
     /** Whether nothing moves in [scene] once the way there is over. What still changes it asks for with [redraw]. */
     open fun still(scene: AliveScene): Boolean = false
 
+    /** Whether it keeps moving for as long as the lock screen is asked if it is still there, which is all the time. */
+    open val neverRestsOnLock: Boolean get() = true
+
     /** How long the picture takes to come to rest. */
     open val slowDown: Float get() = 3f
 
@@ -66,17 +69,25 @@ internal abstract class AliveRenderer {
 }
 
 /** A wallpaper whose scenes are plain lists of numbers: three for the day and three for the night. */
-internal abstract class SceneRenderer(private val scenes: List<FloatArray>) : AliveRenderer() {
+internal abstract class SceneRenderer(private var scenes: List<FloatArray>) : AliveRenderer() {
     protected val motion = Motion(scenes[0])
     protected val v: FloatArray get() = motion.now
     private var scene: AliveScene? = null
+    private var dark = false
 
     final override fun show(scene: AliveScene, dark: Boolean, animate: Boolean) {
         val target = scenes[scene.ordinal + if (dark) 3 else 0]
         val before = this.scene
         this.scene = scene
+        this.dark = dark
         if (!animate || before == null) motion.jump(target)
         else motion.animate(target, tracks(before, scene))
+    }
+
+    /** The same wallpaper with other numbers, at once. */
+    fun take(scenes: List<FloatArray>) {
+        this.scenes = scenes
+        scene?.let { motion.jump(scenes[it.ordinal + if (dark) 3 else 0]) }
     }
 
     protected abstract fun tracks(from: AliveScene, to: AliveScene): List<Track>

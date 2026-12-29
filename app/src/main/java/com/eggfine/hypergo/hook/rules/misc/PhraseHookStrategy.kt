@@ -12,8 +12,7 @@ import android.text.InputFilter
 import android.text.TextUtils
 import android.view.View
 import android.widget.EditText
-import com.eggfine.hypergo.hook.core.DexKitCacheManager
-import com.eggfine.hypergo.hook.core.DexMethodDescriptor
+import com.eggfine.hypergo.hook.compat.PhraseTargets
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.ReflectHelper
@@ -85,18 +84,8 @@ class PhraseHookStrategy : HookStrategy {
             }
         }
 
-        // 2. Lift 20-phrase cap in quick-phrase Dialog (`com.miui.phrase.l#onClick`)
-        val phraseDialogClsName = DexKitCacheManager.getOrFindClass("phrase_quick_dialog_cls") { bridge ->
-            bridge.findClass {
-                matcher {
-                    superClass = "android.app.Dialog"
-                    interfaces { add("android.view.View\$OnClickListener") }
-                    usingStrings("status_bar_height", "dimen", "android")
-                }
-            }.firstOrNull()?.name
-        } ?: "com.miui.phrase.l"
-
-        ReflectHelper.loadClassOrNull(classLoader, phraseDialogClsName)?.let { dlgCls ->
+        // 2. Lift 20-phrase cap in the dialog for quick phrases
+        PhraseTargets.dialog.find(classLoader)?.let { dlgCls ->
             ReflectHelper.findMethodExactOrR8(dlgCls, "onClick", View::class.java)?.let { m ->
                 ReflectHelper.hookSafe(module, "${id}_phrase_dialog_add", m) { chain ->
                     if (!config.moduleEnabled || !config.system.utilitiesIme.phraseUnlockClipboardLimits) {
@@ -135,22 +124,8 @@ class PhraseHookStrategy : HookStrategy {
             }
         }
 
-        // 4. Primary clipboard save pipeline (`N1.c#e`): skip 72h expiration deletion & raise 20-item cap
-        val saveAppendMethod = DexKitCacheManager.getOrFindMethod("phrase_clip_save_append") { bridge ->
-            val match = bridge.findMethod {
-                matcher {
-                    usingStrings("InputPhraseUtils", "addContentToJsonArray newList size = ")
-                    paramCount = 4
-                    returnType = "java.lang.String"
-                }
-            }.firstOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(match.className, match.methodName, match.paramTypeNames)
-        }?.resolve(classLoader) ?: ReflectHelper.loadClassOrNull(classLoader, "N1.c")?.let { utilCls ->
-            utilCls.declaredMethods.firstOrNull { m ->
-                m.name == "e" && m.parameterCount == 4 && m.returnType == String::class.java
-            }?.apply { isAccessible = true }
-        }
-
+        // 4. Primary clipboard save pipeline: skip 72h expiration deletion & raise 20-item cap
+        val saveAppendMethod = PhraseTargets.addCopied.find(classLoader)
         if (saveAppendMethod != null && clipboardMgrCls != null) {
             ReflectHelper.hookSafe(module, "${id}_clip_save_no_expire", saveAppendMethod) { chain ->
                 if (!config.moduleEnabled || !config.system.utilitiesIme.phraseUnlockClipboardLimits) {
@@ -327,20 +302,7 @@ class PhraseHookStrategy : HookStrategy {
         }
 
         // 7. Synergy for `imeUnlockFullScreenBar`: allow active default 3rd-party IME to access InputProvider
-        val inputProviderCheck = DexKitCacheManager.getOrFindMethod("phrase_input_provider_whitelist") { bridge ->
-            val match = bridge.findMethod {
-                matcher {
-                    usingStrings("InputProvider", "Invalid caller UID: ")
-                    paramCount = 0
-                    returnType = "boolean"
-                }
-            }.firstOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(match.className, match.methodName, emptyList())
-        }?.resolve(classLoader) ?: ReflectHelper.loadClassOrNull(
-            classLoader,
-            "com.miui.provider.InputProvider"
-        )?.let { ReflectHelper.findMethodExactOrR8(it, "f") }
-
+        val inputProviderCheck = PhraseTargets.isCallerAllowed.find(classLoader)
         if (inputProviderCheck != null) {
             ReflectHelper.hookSafe(module, "${id}_input_provider_active_ime", inputProviderCheck) { chain ->
                 val allowed = chain.proceed() as? Boolean ?: false

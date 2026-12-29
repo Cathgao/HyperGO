@@ -152,7 +152,7 @@ private val HyperGoSubPage.symbol: VariableSymbol
         HyperGoSubPage.FLYME, HyperGoSubPage.FLYME_MBACK, HyperGoSubPage.FLYME_HOVER,
         HyperGoSubPage.FLYME_INDEX, HyperGoSubPage.FLYME_CORNER, HyperGoSubPage.FLYME_LIGHT,
         HyperGoSubPage.FLYME_WINDOWS, HyperGoSubPage.FLYME_STYLE, HyperGoSubPage.FLYME_ALIVE,
-        HyperGoSubPage.FLYME_ALIVE_ALL, HyperGoSubPage.FLYME_ICONS -> MiuixIcons.Symbol.Compass
+        HyperGoSubPage.FLYME_ALIVE_ALL, HyperGoSubPage.FLYME_ALIVE_AUTO, HyperGoSubPage.FLYME_ICONS, HyperGoSubPage.FLYME_RINGS -> MiuixIcons.Symbol.Compass
         HyperGoSubPage.BACK_GESTURE -> MiuixIcons.Symbol.Reset
         HyperGoSubPage.SMALL_SCREEN -> MiuixIcons.Symbol.SmallWindowFold
         HyperGoSubPage.RECENTS -> MiuixIcons.Symbol.RecentTasks
@@ -220,7 +220,7 @@ private val HyperGoSubPage.materialIcon: ImageVector
         HyperGoSubPage.FLYME, HyperGoSubPage.FLYME_MBACK, HyperGoSubPage.FLYME_HOVER,
         HyperGoSubPage.FLYME_INDEX, HyperGoSubPage.FLYME_CORNER, HyperGoSubPage.FLYME_LIGHT,
         HyperGoSubPage.FLYME_WINDOWS, HyperGoSubPage.FLYME_STYLE, HyperGoSubPage.FLYME_ALIVE,
-        HyperGoSubPage.FLYME_ALIVE_ALL, HyperGoSubPage.FLYME_ICONS -> Icons.Rounded.TouchApp
+        HyperGoSubPage.FLYME_ALIVE_ALL, HyperGoSubPage.FLYME_ALIVE_AUTO, HyperGoSubPage.FLYME_ICONS, HyperGoSubPage.FLYME_RINGS -> Icons.Rounded.TouchApp
         HyperGoSubPage.BACK_GESTURE -> Icons.Rounded.SwipeLeft
         HyperGoSubPage.AI_KEY -> Icons.Rounded.SmartButton
         HyperGoSubPage.SMALL_SCREEN -> Icons.Rounded.PictureInPicture
