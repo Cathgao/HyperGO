@@ -59,6 +59,11 @@ internal class FlymeApps private constructor(
     companion object {
         val EMPTY = FlymeApps(emptyList(), null)
 
+        /** The app that is the home screen at the moment. */
+        fun homeOf(context: Context): ComponentName? = context.packageManager.resolveActivity(
+            Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY
+        )?.activityInfo?.let { ComponentName(it.packageName, it.name) }
+
         @Suppress("DEPRECATION")
         fun load(context: Context): FlymeApps {
             val pm = context.packageManager
@@ -66,8 +71,7 @@ internal class FlymeApps private constructor(
             val collator = Collator.getInstance(locale)
             val pinyin = runCatching { Transliterator.getInstance("Han-Latin; Latin-ASCII") }.getOrNull()
             val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-            val home = pm.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),
-                PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.let { ComponentName(it.packageName, it.name) }
+            val home = homeOf(context)
             val launchers = pm.queryIntentActivities(launcher, 0)
             // Bound the process-wide icon cache on devices with large workspaces.
             val maxEdge = kotlin.math.sqrt(6_000_000.0 / launchers.size.coerceAtLeast(1)).toInt().coerceIn(32, 144)

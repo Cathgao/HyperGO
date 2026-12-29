@@ -122,6 +122,7 @@
     <string name="search_kw_mkt_tab_game">jeux jeu classement top ia ai agent récompenses découvrir catégories moi boutique onglet bas masquer recompenses decouvrir categories</string>
     <string name="search_kw_mkt_tab_agent">ia ai agent boutique onglet bas</string>
     <string name="search_kw_upd_ota">mise à jour système ota validation choisir package manuellement recovery flash support_ota_validate systeme Désactiver packages locaux</string>
+    <string name="search_kw_upd_patch">horodatage erreur correctif sécurité securite date rétrogradation mise à jour échec ota spl</string>
     <string name="search_kw_upd_block">mise à jour système popup pop-up téléchargement automatique bloquer systeme telechargement</string>
     <string name="search_kw_upd_sota">sota xms mise à jour silencieuse composant système systeme</string>
     <string name="search_kw_upd_sota_filter">sota filtre nom package paquet spécifique mise à jour silencieuse bloquer specifique certaines applis</string>

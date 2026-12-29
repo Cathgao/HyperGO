@@ -132,7 +132,7 @@ data class FlymeConfig(
             "com.android.permissioncontroller", "com.google.android.permissioncontroller", "com.miui.packageinstaller",
             "com.android.packageinstaller", "com.miui.securitycenter", "com.android.incallui", "com.android.phone")
 
-        fun packages(csv: String) = csv.split(',').map { it.trim() }.filter { it.isNotEmpty() }.distinct().take(MAX_APPS)
+        fun packages(csv: String) = csvList(csv).distinct().take(MAX_APPS)
         fun fromPreferences(sp: SharedPreferences): FlymeConfig {
             fun apps(key: String) = packages(sp.getString(key, "").orEmpty()).joinToString(",")
             val saved = sp.getString("fly_scenes", null)?.split(',')

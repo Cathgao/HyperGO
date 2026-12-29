@@ -1,6 +1,7 @@
 package com.eggfine.hypergo.ui.screens
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalResources
@@ -31,6 +32,8 @@ internal fun SearchResults(
     onUpdateSystem: ((SystemModulesConfig) -> SystemModulesConfig) -> Unit
 ) {
     val focusManager = LocalFocusManager.current
+    val resources = LocalResources.current
+    LaunchedEffect(resources) { FeatureSearchIndex.prepare(resources) }
     if (query.isBlank()) {
         if (state.recentOnHome.isNotEmpty()) {
             PageTiles(R.string.recent_pages, state.recentOnHome) { page ->
@@ -41,7 +44,6 @@ internal fun SearchResults(
         return
     }
 
-    val resources = LocalResources.current
     val results = remember(query, resources) {
         FeatureSearchIndex.search(query, resources)
     }

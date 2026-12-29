@@ -146,6 +146,7 @@ internal class GlTarget(width: Int, height: Int) {
     val texture = GlTexture.empty(width, height)
     private val id = IntArray(1).also { glGenFramebuffers(1, it, 0) }[0]
 
+    /** [block] covers all of it. */
     inline fun draw(block: () -> Unit) {
         val before = IntArray(5)
         glGetIntegerv(GL_FRAMEBUFFER_BINDING, before, 4)
@@ -160,11 +161,17 @@ internal class GlTarget(width: Int, height: Int) {
         glBindFramebuffer(GL_FRAMEBUFFER, id)
         glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, texture.id, 0)
         glViewport(0, 0, texture.width, texture.height)
+        // Otherwise the graphics chip fetches the old picture first, only to have it painted over.
+        glInvalidateFramebuffer(GL_FRAMEBUFFER, 1, COLOR, 0)
     }
 
     fun delete() {
         glDeleteFramebuffers(1, intArrayOf(id), 0)
         texture.delete()
+    }
+
+    private companion object {
+        val COLOR = intArrayOf(GL_COLOR_ATTACHMENT0)
     }
 }
 

@@ -3,7 +3,6 @@ package com.eggfine.hypergo.data
 import android.content.Context
 import java.time.MonthDay
 import android.content.SharedPreferences
-import com.eggfine.hypergo.HyperGoApp
 import com.eggfine.hypergo.hook.core.PrefKeys
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
@@ -84,7 +83,7 @@ class HyperGoPreferences(context: Context) {
 
     // Separate from both shared configurations and Android cloud / device transfer backups.
     private val birthdayPrefs by lazy {
-        context.applicationContext.getSharedPreferences("birthday", Context.MODE_PRIVATE)
+        context.applicationContext.getSharedPreferences(BIRTHDAY_PREFS_NAME, Context.MODE_PRIVATE)
     }
     var birthday: MonthDay?
         get() = birthdayPrefs.getString("month_day", null)?.let { runCatching { MonthDay.parse(it) }.getOrNull() }
@@ -100,27 +99,27 @@ class HyperGoPreferences(context: Context) {
         }
 
     var moduleEnabled: Boolean
-        get() = HyperGoApp.readRemoteBoolean(PrefKeys.MODULE_ENABLED, true)
+        get() = Framework.readBoolean(PrefKeys.MODULE_ENABLED, true)
             ?: localPrefs.getBoolean(PrefKeys.MODULE_ENABLED, true)
         set(value) {
             localPrefs.edit().putBoolean(PrefKeys.MODULE_ENABLED, value).apply()
-            if (!HyperGoApp.writeRemoteBoolean(PrefKeys.MODULE_ENABLED, value)) {
+            if (!Framework.writeBoolean(PrefKeys.MODULE_ENABLED, value)) {
                 markNeedsRemoteSync()
             }
         }
 
     var debugLogEnabled: Boolean
-        get() = HyperGoApp.readRemoteBoolean(PrefKeys.DEBUG_LOG_ENABLED, false)
+        get() = Framework.readBoolean(PrefKeys.DEBUG_LOG_ENABLED, false)
             ?: localPrefs.getBoolean(PrefKeys.DEBUG_LOG_ENABLED, false)
         set(value) {
             localPrefs.edit().putBoolean(PrefKeys.DEBUG_LOG_ENABLED, value).apply()
-            if (!HyperGoApp.writeRemoteBoolean(PrefKeys.DEBUG_LOG_ENABLED, value)) {
+            if (!Framework.writeBoolean(PrefKeys.DEBUG_LOG_ENABLED, value)) {
                 markNeedsRemoteSync()
             }
         }
 
     fun readStatusBarConfig(): StatusBarConfig {
-        val remote = HyperGoApp.readRemoteStatusBarConfig()
+        val remote = Framework.readStatusBarConfig()
         if (remote != null && !needsRemoteSync()) {
             localPrefs.editChanged(remote::writeTo)
             return remote
@@ -130,13 +129,13 @@ class HyperGoPreferences(context: Context) {
 
     fun saveStatusBarConfig(config: StatusBarConfig) {
         localPrefs.editChanged(config::writeTo)
-        if (!HyperGoApp.writeRemoteStatusBarConfig(config)) {
+        if (!Framework.writeStatusBarConfig(config)) {
             markNeedsRemoteSync()
         }
     }
 
     fun readSystemConfig(): SystemModulesConfig {
-        val remote = HyperGoApp.readRemoteSystemConfig()
+        val remote = Framework.readSystemConfig()
         if (remote != null && !needsRemoteSync()) {
             localPrefs.editChanged(remote::writeTo)
             return remote
@@ -146,7 +145,7 @@ class HyperGoPreferences(context: Context) {
 
     fun saveSystemConfig(config: SystemModulesConfig) {
         localPrefs.editChanged(config::writeTo)
-        if (!HyperGoApp.writeRemoteSystemConfig(config)) {
+        if (!Framework.writeSystemConfig(config)) {
             markNeedsRemoteSync()
         }
     }
@@ -232,7 +231,7 @@ class HyperGoPreferences(context: Context) {
 
     /** Returns true when the framework's settings replaced the local ones. */
     fun syncOnServiceBind(): Boolean {
-        val remote = HyperGoApp.getRemotePrefsOrNull() ?: return false
+        val remote = Framework.remotePrefs ?: return false
         val hasLocalData = localPrefs.contains("sb_island_always_on") ||
             localPrefs.contains("sb_stacked_enabled") ||
             localPrefs.contains(PrefKeys.MODULE_ENABLED)
@@ -258,15 +257,22 @@ class HyperGoPreferences(context: Context) {
     }
 
     fun syncLocalToRemoteIfBound() {
-        if (HyperGoApp.xposedService == null) return
-        HyperGoApp.writeRemoteBoolean(PrefKeys.MODULE_ENABLED, localPrefs.getBoolean(PrefKeys.MODULE_ENABLED, true))
-        HyperGoApp.writeRemoteBoolean(PrefKeys.DEBUG_LOG_ENABLED, localPrefs.getBoolean(PrefKeys.DEBUG_LOG_ENABLED, false))
-        HyperGoApp.writeRemoteStatusBarConfig(StatusBarConfig.fromPreferences(localPrefs))
-        HyperGoApp.writeRemoteSystemConfig(SystemModulesConfig.fromPreferences(localPrefs))
+        if (Framework.service == null) return
+        Framework.writeBoolean(PrefKeys.MODULE_ENABLED, localPrefs.getBoolean(PrefKeys.MODULE_ENABLED, true))
+        Framework.writeBoolean(PrefKeys.DEBUG_LOG_ENABLED, localPrefs.getBoolean(PrefKeys.DEBUG_LOG_ENABLED, false))
+        Framework.writeStatusBarConfig(StatusBarConfig.fromPreferences(localPrefs))
+        Framework.writeSystemConfig(SystemModulesConfig.fromPreferences(localPrefs))
     }
 
     companion object {
         private const val LOCAL_PREFS_NAME = "hypergo_ui_prefs"
+        private const val BIRTHDAY_PREFS_NAME = "birthday"
+
+        /** Starts to read the files that the first page needs. */
+        fun preload(context: Context) {
+            for (name in listOf(LOCAL_PREFS_NAME, BIRTHDAY_PREFS_NAME, RunningConfigStore.FILE_NAME)) context.getSharedPreferences(name, Context.MODE_PRIVATE)
+        }
+
         internal const val KEY_UI_STYLE = "ui_style"
         internal const val KEY_APP_THEME = "app_theme"
         private const val KEY_GLASS_EFFECT = "glass_light_effect"

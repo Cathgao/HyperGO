@@ -20,11 +20,17 @@ class SettingGate internal constructor(
     val isOpen: (ConfigSnapshot) -> Boolean
 )
 
+/** A switch that can be read and turned wherever the setting is shown. */
+class SettingSwitch internal constructor(
+    val isOn: (ConfigSnapshot) -> Boolean,
+    val turn: (ConfigSnapshot, Boolean) -> ConfigSnapshot
+)
+
 /** One user-facing setting: where it lives, what it needs, and how to read, compare and restore it. */
 class SettingEntry internal constructor(
     val page: HyperGoSubPage,
     @StringRes val titleRes: Int,
-    @StringRes private val titleArgRes: Int?,
+    @StringRes val titleArgRes: Int?,
     /** Names the part of the page when the title alone does not say which one it is. */
     @StringRes val groupRes: Int?,
     /** What has to restart after a change; `null` when it applies right away. */
@@ -37,7 +43,9 @@ class SettingEntry internal constructor(
     private val same: (ConfigSnapshot, ConfigSnapshot) -> Boolean,
     private val copy: (into: ConfigSnapshot, from: ConfigSnapshot) -> ConfigSnapshot,
     private val label: (Resources, ConfigSnapshot) -> String,
-    private val switchState: ((ConfigSnapshot) -> Boolean)?
+    private val switchState: ((ConfigSnapshot) -> Boolean)?,
+    /** For a plain switch, to turn it from another place than its page. */
+    val switch: SettingSwitch?
 ) {
     /** The row title on the page, which search and highlighting match on. */
     fun title(resources: Resources): String =
@@ -101,6 +109,7 @@ internal class SettingSection<C>(
         scope: RestartScope? = this.scope,
         alsoOn: Map<HyperGoSubPage, (ConfigSnapshot) -> Boolean> = emptyMap(),
         isOn: ((V) -> Boolean)? = null,
+        switch: SettingSwitch? = null,
         label: Resources.(V) -> String
     ) {
         out += SettingEntry(
@@ -115,7 +124,8 @@ internal class SettingSection<C>(
             same = { a, b -> read(a).get() == read(b).get() },
             copy = { into, from -> write(into, read(into).set(read(from).get())) },
             label = { resources, config -> resources.label(read(config).get()) },
-            switchState = isOn?.let { on -> { config -> on(read(config).get()) } }
+            switchState = isOn?.let { on -> { config -> on(read(config).get()) } },
+            switch = switch
         )
     }
 
@@ -127,7 +137,10 @@ internal class SettingSection<C>(
         @StringRes group: Int? = this.group,
         scope: RestartScope? = this.scope,
         alsoOn: Map<HyperGoSubPage, (ConfigSnapshot) -> Boolean> = emptyMap()
-    ) = entry(title, get, set, titleArg, group, scope, alsoOn, isOn = { it }) { on ->
+    ) = entry(
+        title, get, set, titleArg, group, scope, alsoOn, isOn = { it },
+        switch = SettingSwitch({ read(it).get() }, { config, on -> write(config, read(config).set(on)) })
+    ) { on ->
         getString(if (on) R.string.state_on else R.string.state_off)
     }
 

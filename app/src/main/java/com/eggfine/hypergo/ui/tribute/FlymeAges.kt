@@ -3,7 +3,6 @@ package com.eggfine.hypergo.ui.tribute
 import android.animation.ValueAnimator
 import android.graphics.BitmapFactory
 import android.view.HapticFeedbackConstants
-import android.view.View
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -11,7 +10,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.AndroidEmbeddedExternalSurface
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -74,6 +72,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.alive.AliveStage
+import com.eggfine.hypergo.alive.AliveSurface
 import com.eggfine.hypergo.ui.designsystem.LocalIsDarkTheme
 import com.eggfine.hypergo.ui.designsystem.themeIcons
 import kotlinx.coroutines.Dispatchers
@@ -263,7 +262,10 @@ private fun Phone(show: AgeShow, place: Place, stage: AliveStage, backdrop: Aliv
                     if (apart == 0f) apart = now.coerceAtLeast(1f)
                     if (held.size >= 2) { if (played) show.pinch(now / apart); continue }
                     if (played) show.release()
-                    while (awaitPointerEvent().changes.also { all -> all.forEach { it.consume() } }.any { it.pressed }) Unit
+                    do {
+                        val rest = awaitPointerEvent().changes
+                        rest.forEach { it.consume() }
+                    } while (rest.any { it.pressed })
                     break
                 }
                 val change = changes.firstOrNull { it.id == first.id }
@@ -280,13 +282,7 @@ private fun Phone(show: AgeShow, place: Place, stage: AliveStage, backdrop: Aliv
         contentDescription = about
         onClick { show.next(); true }
     }) {
-        AndroidEmbeddedExternalSurface(Modifier.fillMaxSize(), isOpaque = true) {
-            onSurface { surface, width, height ->
-                stage.attach(surface, width, height)
-                surface.onChanged { w, h -> stage.resize(w, h) }
-                surface.onDestroyed { stage.detach() }
-            }
-        }
+        AliveSurface(stage, Modifier.fillMaxSize())
         backdrop.stills?.let { stills ->
             Canvas(Modifier.fillMaxSize()) { drawRect(Color.Black) }
             Canvas(Modifier.fillMaxSize().graphicsLayer {

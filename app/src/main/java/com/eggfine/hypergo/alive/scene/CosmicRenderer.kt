@@ -29,7 +29,6 @@ internal abstract class TurningRenderer(scenes: List<FloatArray>) : SceneRendere
     /** Runs back and forth so that the numbers stay small enough for the shader. */
     protected val time: Float get() = if (clock < 3600f) clock else 7200f - clock
 
-    override val solid get() = true
 
     override fun awakeSeconds(scene: AliveScene) = 5f
 

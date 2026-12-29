@@ -861,6 +861,8 @@
     <string name="update_control">التحديثات</string>
     <string name="disable_ota_validation_local_packages">السماح بأي حزمة تحديث محلية</string>
     <string name="disable_ota_validation_local_packages_summary">لا يتم التحقق من ملاءمة الحزمة لهذا الهاتف. قد تمنع الحزمة الخاطئة الهاتف من بدء التشغيل</string>
+    <string name="allow_older_security_patch">السماح بتحديثات ذات تصحيح أمان أقدم</string>
+    <string name="allow_older_security_patch_summary">إذا تم تغيير تاريخ التصحيح، يفشل التحديث بخطأ في الطابع الزمني. يستمر التحقق من توقيع الحزمة</string>
     <string name="block_new_version_pop_ups">منع نوافذ الإصدار الجديد والتنزيل التلقائي</string>
     <string name="block_silent_sota_component_updates">منع التحديث الصامت لمكوّنات النظام</string>
     <string name="block_silent_sota_component_updates_summary">لا تُحدَّث تطبيقات النظام في الخلفية، ولا تحصل على الإصلاحات المرفقة</string>
@@ -1700,6 +1702,7 @@
     <string name="risk_signature_checks">سيقبل Android الحزم المعدّلة أو المعاد توقيعها. قد تستبدل حزمة ضارة تطبيقًا مثبّتًا وتقرأ بياناته. ثبّت الحزم من مصادر موثوقة فقط، وأوقف هذا الخيار عند انتهاء الحاجة إليه.</string>
     <string name="risk_protected_apps">يتيح هذا أيضًا إزالة تطبيقات يحتاجها النظام. قد تمنع إزالة التطبيق الخطأ الهاتف من الإقلاع. انسخ بياناتك احتياطيًا أولاً.</string>
     <string name="risk_ota_validation">لن يتحقق النظام من الحزمة التي تختارها. قد تمنع حزمة تالفة أو مخصصة لطراز آخر الهاتف من الإقلاع. تحقق من الطراز والإصدار بنفسك قبل التثبيت.</string>
+    <string name="risk_older_patch">استخدمه فقط إذا غيّرت وحدة أخرى تاريخ التصحيح. إذا كان تصحيح الأمان في التحديث أقدم فعلاً من تصحيح الهاتف، فقد يتعذر فتح بياناتك بعد التحديث ويلزم مسحها. انسخ بياناتك احتياطيًا أولاً.</string>
     <string name="risk_thermal_limits">لن يبطئ النظام التطبيقات أو يغلقها عند ارتفاع حرارة الهاتف. قد يسخن الهاتف كثيرًا وتتقادم البطارية أسرع. راقب درجة الحرارة.</string>
     <string name="risk_fixed_debug_port">يمكن لأي جهاز على الشبكة نفسها محاولة الاتصال بمنفذ تصحيح الأخطاء. استخدم هذا الخيار على الشبكات الموثوقة فقط، وأوقفه بعد الانتهاء.</string>
 
@@ -1992,7 +1995,6 @@
     <string name="fly_coin_tails">الظهر</string>
     <string name="fly_coin_tap">انقر على العملة لرميها</string>
     <string name="fly_coin_tossing">تدور…</string>
-    <string name="fly_all_hint">تبديل mBack والزوايا والنوافذ والوصول والفهرس مع الاحتفاظ بتخصيصاتك</string>
     <string name="fly_corner">اختصارات الزوايا</string>
     <string name="fly_corner_hint">اسحب قطريًا من زاوية سفلية وأفلت فوق تطبيق. اضغط على النقاط لعرض كل التطبيقات</string>
     <string name="fly_index">فهرس الشاشة الرئيسية</string>
@@ -2001,7 +2003,6 @@
     <string name="fly_light_hint">افتح الروابط بين التطبيقات في نوافذ مع قواعد مخصصة. أعد التشغيل بعد التثبيت</string>
     <string name="fly_hover">الوصول بيد واحدة</string>
     <string name="fly_hover_hint">اسحب الشريط للأسفل لإنزال الشاشة دون تصغيرها. يتوقف وضع التصغير مؤقتًا</string>
-    <string name="fly_details">تخصيص</string>
     <string name="fly_side">جهة التفعيل</string>
     <string name="fly_both">الجانبان</string>
     <string name="fly_left">اليسار</string>
@@ -2045,7 +2046,6 @@
     <string name="fly_icon">حجم الأيقونات</string>
     <string name="fly_dim">تعتيم الخلفية</string>
     <string name="fly_accent">لون زر المزيد</string>
-    <string name="fly_duration">مدة حركة القائمة والوصول</string>
     <string name="fly_preview">اسحب للتجربة وأفلت لعرض اسم التطبيق فقط</string>
     <string name="fly_mute">كتم</string>
     <string name="fly_unmute">صوت</string>
@@ -2055,7 +2055,6 @@
     <string name="fly_full">كامل</string>
     <string name="fly_close">إغلاق</string>
     <string name="fly_audio_error">التحكم المنفصل بالصوت غير متاح</string>
-    <string name="fly_preview_side">جانب المعاينة</string>
     <string name="fly_rule_limit">الحد الأقصى 64 قاعدة</string>
     <string name="mback_time">مدة الضغط</string>
     <string name="mback_width">عرض الشريط</string>

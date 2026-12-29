@@ -7,6 +7,7 @@ import android.content.res.Configuration
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Point
 import android.graphics.RectF
 import android.hardware.display.DisplayManager
 import android.os.Bundle
@@ -475,16 +476,22 @@ class DynamicIslandAndToastStrategy : HookStrategy {
                 val dm = wv.context?.getSystemService(Context.DISPLAY_SERVICE) as? DisplayManager
                 dm?.registerDisplayListener(
                     object : DisplayManager.DisplayListener {
+                        private var last: List<Any?>? = null
+
                         override fun onDisplayAdded(displayId: Int) = Unit
                         override fun onDisplayRemoved(displayId: Int) = Unit
                         override fun onDisplayChanged(displayId: Int) {
                             // Refresh rate and brightness changes land here too; only act while the
                             // always-on island is on, or still needs to be undone.
-                            if (displayId == Display.DEFAULT_DISPLAY &&
-                                ((config.moduleEnabled && config.statusBar.islandAlwaysOn) || alwaysOnApplied)
-                            ) {
-                                refreshNativeIslandWindow(config)
-                            }
+                            if (displayId != Display.DEFAULT_DISPLAY) return
+                            val isWanted = config.moduleEnabled && config.statusBar.islandAlwaysOn
+                            if (!isWanted && !alwaysOnApplied) return
+                            val display = dm.getDisplay(displayId) ?: return
+                            // Only these decide where the island is and whether it can be seen.
+                            val now = listOf(display.rotation, display.state, Point().also(display::getRealSize), isWanted)
+                            if (now == last && isWanted == alwaysOnApplied) return
+                            last = now
+                            refreshNativeIslandWindow(config)
                         }
                     },
                     mainHandler

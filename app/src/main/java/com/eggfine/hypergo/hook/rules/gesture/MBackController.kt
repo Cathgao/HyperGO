@@ -105,6 +105,7 @@ internal class MBackController(
             stream = WeakReference(root)
             downTime = event.downTime
             button.down(bar, event, config.system.gestureNav.mBackTimeout)
+            BarTouches.keep()
             return
         }
         if (stream.get() == null || event.actionMasked == MotionEvent.ACTION_OUTSIDE) return

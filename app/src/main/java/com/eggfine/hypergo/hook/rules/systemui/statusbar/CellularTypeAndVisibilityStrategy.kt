@@ -19,6 +19,7 @@ import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.MobileTypeFontStyle
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import com.eggfine.hypergo.hook.core.StatusBarConfig
+import com.eggfine.hypergo.hook.rules.systemui.HostIds
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
 import java.lang.ref.WeakReference
@@ -244,7 +245,7 @@ class CellularTypeAndVisibilityStrategy : HookStrategy {
                     if (!hasAnyMobileTweak(sb) && root.getTag(TAG_MOBILE_MODIFIED) != true) return@hookAfter
                     root.setTag(TAG_MOBILE_MODIFIED, hasAnyMobileTweak(sb))
 
-                    val singleId = ctx.resources.getIdentifier("mobile_type_single", "id", ctx.packageName)
+                    val singleId = HostIds.id(ctx.resources, ctx.packageName, "mobile_type_single")
                     val singleTv = if (singleId != 0) root.findViewById<TextView>(singleId) else null
                     if (singleTv != null) {
                         applySingleTypeViewStyle(module, singleTv, sb)
@@ -421,6 +422,7 @@ class CellularTypeAndVisibilityStrategy : HookStrategy {
         )
         if (iconViewCls != null && mobileViewCls != null) {
             ReflectHelper.findMethodExactOrR8(iconViewCls, "isIconVisible")?.let { m ->
+                // From the start: a method this small is soon compiled into its callers, where a later hook has no effect.
                 ReflectHelper.hookSafe(module, "${id}_hide_on_wifi", m) { chain ->
                     val view = chain.thisObject
                     if (config.moduleEnabled && config.statusBar.mobileHideOnWifi && mobileViewCls.isInstance(view) &&
@@ -598,7 +600,7 @@ class CellularTypeAndVisibilityStrategy : HookStrategy {
             0f
         }
         for (name in SMALL_NATIVE_TYPE_IDS) {
-            val vid = res.getIdentifier(name, "id", pkg)
+            val vid = HostIds.id(res, pkg, name)
             if (vid != 0) {
                 root.findViewById<View>(vid)?.translationY = smallOffsetPx
             }
@@ -610,7 +612,7 @@ class CellularTypeAndVisibilityStrategy : HookStrategy {
         } else {
             0f
         }
-        val singleId = res.getIdentifier("mobile_type_single", "id", pkg)
+        val singleId = HostIds.id(res, pkg, "mobile_type_single")
         if (singleId != 0) {
             root.findViewById<View>(singleId)?.translationY = singleOffsetPx
         }
@@ -621,8 +623,8 @@ class CellularTypeAndVisibilityStrategy : HookStrategy {
         // 2. Reposition native mobile_type inside mobile_signal_container (ConstraintLayout) only when small native type is active
         val effectiveConstraintSwap = sb.mobileSwapTypeSignal && !sb.stackedSignalEnabled && sb.mobileStandaloneType != 1
         if (effectiveConstraintSwap || root.getTag(TAG_CONSTRAINT_SWAPPED) == true) {
-            val mobileTypeId = res.getIdentifier("mobile_type", "id", pkg)
-            val mobileSignalId = res.getIdentifier("mobile_signal", "id", pkg)
+            val mobileTypeId = HostIds.id(res, pkg, "mobile_type")
+            val mobileSignalId = HostIds.id(res, pkg, "mobile_signal")
             val mobileTypeView = if (mobileTypeId != 0) root.findViewById<View>(mobileTypeId) else null
             val mobileSignalView = if (mobileSignalId != 0) root.findViewById<View>(mobileSignalId) else null
             if (mobileTypeView != null && mobileSignalView != null &&
@@ -694,7 +696,7 @@ class CellularTypeAndVisibilityStrategy : HookStrategy {
                     (root.parent as? View)?.requestLayout()
                 }
                 val image = tagManagedMobileViews(root)
-                val singleId = ctx.resources.getIdentifier("mobile_type_single", "id", ctx.packageName)
+                val singleId = HostIds.id(ctx.resources, ctx.packageName, "mobile_type_single")
                 val singleTv = if (singleId != 0) root.findViewById<TextView>(singleId) else null
                 if (singleTv != null) {
                     applySingleTypeViewStyle(module, singleTv, sb)
@@ -784,7 +786,7 @@ class CellularTypeAndVisibilityStrategy : HookStrategy {
             val ownerRef = WeakReference(root)
             var typeImage: ImageView? = null
             for (name in SMALL_NATIVE_TYPE_IDS) {
-                val vid = res.getIdentifier(name, "id", pkg)
+                val vid = HostIds.id(res, pkg, name)
                 if (vid != 0) {
                     root.findViewById<View>(vid)?.let { v ->
                         v.setTag(TAG_NATIVE_SMALL_TYPE_VIEW, true)
@@ -793,7 +795,7 @@ class CellularTypeAndVisibilityStrategy : HookStrategy {
                     }
                 }
             }
-            val singleId = res.getIdentifier("mobile_type_single", "id", pkg)
+            val singleId = HostIds.id(res, pkg, "mobile_type_single")
             if (singleId != 0) {
                 root.findViewById<TextView>(singleId)?.let { tv ->
                     tv.setTag(TAG_VIEW_OWNER_ROOT, ownerRef)
@@ -803,7 +805,7 @@ class CellularTypeAndVisibilityStrategy : HookStrategy {
                 }
             }
             for (name in AFFILIATE_CHILD_IDS) {
-                val vid = res.getIdentifier(name, "id", pkg)
+                val vid = HostIds.id(res, pkg, name)
                 if (vid != 0) {
                     root.findViewById<View>(vid)?.setTag(TAG_VIEW_OWNER_ROOT, ownerRef)
                 }
@@ -826,7 +828,7 @@ class CellularTypeAndVisibilityStrategy : HookStrategy {
             if (sb.stackedSignalEnabled) return true
             if (sb.mobileStandaloneType == 1) return true
             if (ownerRoot != null && sb.mobileStandaloneType == 0) {
-                val singleId = ctx.resources.getIdentifier("mobile_type_single", "id", ctx.packageName)
+                val singleId = HostIds.id(ctx.resources, ctx.packageName, "mobile_type_single")
                 val singleView = if (singleId != 0) ownerRoot.findViewById<View>(singleId) else null
                 if (singleView != null &&
                     (singleView.visibility == View.VISIBLE || singleView.getTag(TAG_SYSTEM_WANTED_VISIBLE) == true)
@@ -903,9 +905,9 @@ class CellularTypeAndVisibilityStrategy : HookStrategy {
                 val isAnimContainer = parent != null &&
                     parent.javaClass.simpleName.contains("MobileSignalAnimatorContainer")
                 if (!visible) {
-                    if (child.visibility != View.GONE) {
-                        child.visibility = View.GONE
-                    }
+                    // As in suppressContainerChild.
+                    if (child.visibility == View.GONE) return
+                    child.visibility = View.GONE
                     if (isAnimContainer) {
                         ReflectHelper.invokeMethod(parent, "setChildVisible", child, false)
                     }
@@ -930,7 +932,7 @@ class CellularTypeAndVisibilityStrategy : HookStrategy {
             val res = root.context.resources
             val pkg = root.context.packageName
             for (name in SMALL_NATIVE_TYPE_IDS) {
-                val vid = res.getIdentifier(name, "id", pkg)
+                val vid = HostIds.id(res, pkg, name)
                 if (vid != 0) {
                     root.findViewById<View>(vid)?.let { v ->
                         setViewVisibilityInternal(v, View.GONE)
@@ -999,10 +1001,10 @@ class CellularTypeAndVisibilityStrategy : HookStrategy {
         ) {
             val res = ctx.resources
             val pkg = ctx.packageName
-            val mobileGroupId = res.getIdentifier("mobile_group", "id", pkg)
+            val mobileGroupId = HostIds.id(res, pkg, "mobile_group")
             val group = (if (mobileGroupId != 0) root.findViewById<ViewGroup>(mobileGroupId) else null) ?: root
-            val singleId = res.getIdentifier("mobile_type_single", "id", pkg)
-            val sigContainerId = res.getIdentifier("mobile_signal_container", "id", pkg)
+            val singleId = HostIds.id(res, pkg, "mobile_type_single")
+            val sigContainerId = HostIds.id(res, pkg, "mobile_signal_container")
             val singleView = if (singleId != 0) group.findViewById<View>(singleId) else null
             val sigContainer = if (sigContainerId != 0) group.findViewById<View>(sigContainerId) else null
             if (singleView != null && sigContainer != null &&
@@ -1037,7 +1039,7 @@ class CellularTypeAndVisibilityStrategy : HookStrategy {
             val res = ctx.resources
             val pkg = ctx.packageName
 
-            val singleId = res.getIdentifier("mobile_type_single", "id", pkg)
+            val singleId = HostIds.id(res, pkg, "mobile_type_single")
             val singleView = if (singleId != 0) root.findViewById<View>(singleId) else null
             val singleHasText = (singleView as? TextView)?.text?.isNotBlank() == true
 
@@ -1071,7 +1073,7 @@ class CellularTypeAndVisibilityStrategy : HookStrategy {
             // 2. Small / overlay type views (mobile_type, mobile_type_image, mobile_special_5G)
             val suppressSmall = singleNowActive || shouldSuppressSmallNativeType(ctx, sb, root)
             for (name in SMALL_NATIVE_TYPE_IDS) {
-                val vid = res.getIdentifier(name, "id", pkg)
+                val vid = HostIds.id(res, pkg, name)
                 if (vid == 0) continue
                 val view = root.findViewById<View>(vid) ?: continue
                 if (suppressSmall) {
@@ -1083,7 +1085,7 @@ class CellularTypeAndVisibilityStrategy : HookStrategy {
 
             // 3. Affiliate views (activity arrows, roam, VoLTE, VoWiFi, HD)
             for (name in AFFILIATE_CHILD_IDS) {
-                val vid = res.getIdentifier(name, "id", pkg)
+                val vid = HostIds.id(res, pkg, name)
                 if (vid == 0) continue
                 val view = root.findViewById<View>(vid) ?: continue
                 if (shouldSuppressAffiliateChildView(view, sb)) {

@@ -55,7 +55,7 @@ object AlivePacks {
         return AlivePack.entries.filter { it != needed && (it.isHere(context) || it.part(context).exists()) }
     }
 
-    fun remove(context: Context, packs: List<AlivePack>) {
+    suspend fun remove(context: Context, packs: List<AlivePack>) {
         Packs.remove(context, packs)
         AliveSettings.of(context).change { }
     }

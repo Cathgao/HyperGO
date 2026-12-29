@@ -1,7 +1,6 @@
 package com.eggfine.hypergo.hook.rules.systemui.statusbar
 
 import android.content.Context
-import android.content.res.ColorStateList
 import android.graphics.Color
 import android.util.TypedValue
 import android.view.View
@@ -15,6 +14,7 @@ import com.eggfine.hypergo.hook.core.PrefKeys
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import com.eggfine.hypergo.hook.core.SignalIconStyle
 import com.eggfine.hypergo.hook.core.StatusBarConfig
+import com.eggfine.hypergo.hook.rules.systemui.HostIds
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
 import java.lang.ref.WeakReference
@@ -151,13 +151,12 @@ class StackedMobileIconStrategy : HookStrategy {
 
                     boundRoots[System.identityHashCode(root)] = WeakReference(root)
                     root.setTag(TAG_SUB_ID, subId)
-                    root.setTag(TAG_LOC_VM, WeakReference(locVm))
                     root.setTag(TAG_MIUI_VM, WeakReference(miuiVm))
 
                     if (result != null) {
                         bindingToRoot[System.identityHashCode(result)] = WeakReference(root)
                         root.setTag(TAG_BINDING_REF, WeakReference(result))
-                        root.setTag(TAG_TINT_COLOR, readColorFromBinding(result))
+                        root.setTag(TAG_TINT_COLOR, IconTint.colorOfBinding(result))
                     }
 
                     setupMobileSignalView(module, root, subId, miuiVm, config)
@@ -236,7 +235,7 @@ class StackedMobileIconStrategy : HookStrategy {
                 ReflectHelper.hookAfter(module, "${id}_icon_tint_changed", m) { chain, _ ->
                     if (!config.statusBar.stackedSignalEnabled) return@hookAfter
                     val binding = chain.thisObject ?: return@hookAfter
-                    applyTintToBinding(binding, readColorFromBinding(binding))
+                    applyTintToBinding(binding, IconTint.colorOfBinding(binding))
                 }?.let { handles.add(it) }
             }
         }
@@ -250,6 +249,7 @@ class StackedMobileIconStrategy : HookStrategy {
         )
         if (modernViewCls != null) {
             ReflectHelper.findMethodExactOrR8(modernViewCls, "isIconVisible")?.let { m ->
+                // From the start: a method this small is soon compiled into its callers, where a later hook has no effect.
                 ReflectHelper.hookSafe(module, "${id}_modern_icon_visible", m) { chain ->
                     if (config.statusBar.stackedSignalEnabled) {
                         val view = chain.thisObject as? View
@@ -325,10 +325,7 @@ class StackedMobileIconStrategy : HookStrategy {
                     val triple = ReflectHelper.getFieldValue<Any>(chain.thisObject, "L\$0") ?: return@hookAfter
                     val viewList = ReflectHelper.getFieldValue<Iterable<*>>(chain.thisObject, "\$tintViewList")
                         ?: return@hookAfter
-                    val useTint = (ReflectHelper.invokeMethod(triple, "getFirst") as? Boolean) ?: false
-                    val isLight = (ReflectHelper.invokeMethod(triple, "getSecond") as? Boolean) ?: true
-                    val color = (ReflectHelper.invokeMethod(triple, "getThird") as? Int) ?: -1
-                    val resolved = SignalAndWifiDrawableRenderer.resolveHyperOsTintColor(useTint, isLight, color)
+                    val resolved = IconTint.colorOf(triple)
 
                     for (item in viewList) {
                         val iv = item as? ImageView ?: continue
@@ -354,50 +351,7 @@ class StackedMobileIconStrategy : HookStrategy {
             }
         }
 
-        // 6. Suppress duplicate native 5G in MobileSignalAnimatorContainer.setChildVisible(View, Boolean)
-        //    - Small/overlay type views (mobile_type, mobile_type_image, mobile_special_5G) are ALWAYS hidden in stacked mode.
-        //    - Standalone/large type view (mobile_type_single) is hidden whenever !stackedSignalShowLargeType,
-        //      on Wi-Fi (when hide-on-Wi-Fi is active), on secondary SIM root, or when disconnected-hide applies.
-        val animContainerCls = ReflectHelper.loadClassOrNull(
-            classLoader,
-            "com.android.systemui.statusbar.views.MobileSignalAnimatorContainer"
-        )
-        if (animContainerCls != null) {
-            ReflectHelper.findMethodExactOrR8(
-                animContainerCls,
-                "setChildVisible",
-                View::class.java,
-                Boolean::class.javaPrimitiveType!!
-            )?.let { m ->
-                ReflectHelper.hookSafe(module, "${id}_suppress_dup_type", m) { chain ->
-                    val sb = config.statusBar
-                    if (config.moduleEnabled && sb.stackedSignalEnabled) {
-                        val child = chain.getArg(0) as? View
-                        val visible = (chain.getArg(1) as? Boolean) ?: false
-                        if (child != null && visible) {
-                            if (child.getTag(CellularTypeAndVisibilityStrategy.TAG_INTERNAL_VIS_GUARD) != true) {
-                                child.setTag(CellularTypeAndVisibilityStrategy.TAG_SYSTEM_WANTED_VISIBLE, true)
-                            }
-                            val entryName = CellularTypeAndVisibilityStrategy.resolveEntryName(child)
-                            val ownerRoot = (child.getTag(TAG_OWNER_ROOT) as? ViewGroup)
-                                ?: ((child.getTag(CellularTypeAndVisibilityStrategy.TAG_VIEW_OWNER_ROOT) as? WeakReference<*>)?.get() as? ViewGroup)
-                            val suppress = when (entryName) {
-                                "mobile_type", "mobile_type_image", "mobile_special_5G" -> true
-                                "mobile_type_single" ->
-                                    CellularTypeAndVisibilityStrategy.shouldSuppressSingleNativeType(child.context, sb, ownerRoot)
-                                else -> false
-                            }
-                            if (suppress) {
-                                return@hookSafe CellularTypeAndVisibilityStrategy.suppressContainerChild(chain, child)
-                            }
-                        }
-                    }
-                    chain.proceed()
-                }?.let { handles.add(it) }
-            }
-        }
-
-        // 6b. Hook MiuiMobileIconBinder$bind$1$1$22$1.invokeSuspend (showName text updates!)
+        // 6. Hook MiuiMobileIconBinder$bind$1$1$22$1.invokeSuspend (showName text updates!)
         //     Ensures stacked signal immediately refreshes 5G/4G/5GA text when mobile data reconnects after Wi-Fi disconnect!
         val showNameCoroCls = ReflectHelper.loadClassOrNull(
             classLoader,
@@ -472,12 +426,12 @@ class StackedMobileIconStrategy : HookStrategy {
         CellularTypeAndVisibilityStrategy.tagManagedMobileViews(root)
         val res = ctx.resources
         val pkg = ctx.packageName
-        val sigId = res.getIdentifier("mobile_signal", "id", pkg)
+        val sigId = HostIds.id(res, pkg, "mobile_signal")
         val signalIv = (if (sigId != 0) root.findViewById<ImageView>(sigId) else null) ?: return
 
         signalIv.setTag(TAG_IS_MOBILE_SIGNAL, true)
         signalIv.setTag(TAG_OWNER_ROOT, root)
-        val singleId = res.getIdentifier("mobile_type_single", "id", pkg)
+        val singleId = HostIds.id(res, pkg, "mobile_type_single")
         if (singleId != 0) {
             root.findViewById<View>(singleId)?.setTag(TAG_OWNER_ROOT, root)
         }
@@ -527,7 +481,7 @@ class StackedMobileIconStrategy : HookStrategy {
         root.setTag(TAG_STACKED_APPLIED, true)
         root.setTag(CellularTypeAndVisibilityStrategy.TAG_IS_SECONDARY_SIM_ROOT, true)
         CellularTypeAndVisibilityStrategy.hideSmallNativeTypeViews(root)
-        val singleId = root.context.resources.getIdentifier("mobile_type_single", "id", root.context.packageName)
+        val singleId = HostIds.id(root.context.resources, root.context.packageName, "mobile_type_single")
         if (singleId != 0) {
             root.findViewById<View>(singleId)?.let { singleView ->
                 CellularTypeAndVisibilityStrategy.setMobileGroupChildVisibleInternal(singleView, false)
@@ -573,19 +527,21 @@ class StackedMobileIconStrategy : HookStrategy {
         val typeName = if (miuiVm != null) readShowName(miuiVm) else simStates[subId]?.typeName.orEmpty()
         val wifiAvail = readWifiAvailable(root)
 
-        simStates[subId] = SimSnapshot(
+        val snapshot = SimSnapshot(
             subId = subId,
             level = level.coerceIn(0, 4),
             error = isError,
             typeName = typeName,
             wifiConnected = wifiAvail
         )
+        val hasChanged = simStates.put(subId, snapshot) != snapshot
 
         val hasDualSim = activeSubIds.size >= 2
 
         if (isSecondarySubId(subId)) {
             collapseSecondaryView(root)
-            refreshPrimarySlotViews(module, sb)
+            // The system sets the picture of this SIM for every step of a colour change, too.
+            if (hasChanged) refreshPrimarySlotViews(module, sb)
             return
         }
 
@@ -626,8 +582,79 @@ class StackedMobileIconStrategy : HookStrategy {
         val tintColor = resolveRootTintColor(root)
         val nativeH = (signalIv.getTag(TAG_NATIVE_HEIGHT) as? Int)?.takeIf { it > 0 }
             ?: ReflectHelper.dpToPx(ctx, 20f)
-        val style = SignalIconStyle.fromCode(sb.stackedSignalStyle)
         val customSvg = if (isDualSim) cachedStackedSvg else cachedSingleSvg
+        val smallType = if (showSmallType) rawType else null
+        val look = listOf(snap1, snap2, smallType, isDualSim, nativeH, ctx.resources.displayMetrics.density, ctx.resources.configuration.fontScale)
+        val current = signalIv.drawable as? SignalAndWifiDrawableRenderer.StackedSignalDrawable
+        val last = root.getTag(TAG_LOOK) as? Look
+        val drawable = if (current != null && last != null && last.config === sb && last.svg === customSvg && last.parts == look) {
+            // Nothing but the colour has changed, as it does in many small steps.
+            current.apply { setTint(tintColor) }
+        } else {
+            root.setTag(TAG_LOOK, Look(sb, customSvg, look))
+            createDrawable(module, ctx, sb, snap1, snap2, isDualSim, smallType, nativeH, customSvg, tintColor)
+        }
+
+        signalIv.imageTintList = null
+        signalIv.scaleType = ImageView.ScaleType.FIT_CENTER
+        signalIv.adjustViewBounds = false
+        signalIv.visibility = View.VISIBLE
+        if (signalIv.alpha == 0f) signalIv.alpha = 1f
+        if (drawable !== current) signalIv.setImageDrawable(drawable) else signalIv.invalidate()
+        root.setTag(TAG_STACKED_APPLIED, true)
+        applyExactImageViewSize(signalIv, drawable)
+
+        // Synchronize native mobile_type*, mobile_type_single order, and optional activity arrow views
+        val res = ctx.resources
+        val pkg = ctx.packageName
+        CellularTypeAndVisibilityStrategy.tagManagedMobileViews(root)
+        // Small/overlay native type views inside mobile_signal_container MUST NEVER be visible in stacked mode!
+        CellularTypeAndVisibilityStrategy.hideSmallNativeTypeViews(root)
+        CellularTypeAndVisibilityStrategy.syncMobileTypeSingleOrder(root, ctx, sb.mobileSwapTypeSignal)
+
+        if (sb.mobileHideActivity) {
+            val leftInOutId = HostIds.id(res, pkg, "mobile_left_mobile_inout")
+            if (leftInOutId != 0) {
+                root.findViewById<View>(leftInOutId)?.let { v ->
+                    CellularTypeAndVisibilityStrategy.setViewVisibilityInternal(v, View.GONE)
+                }
+            }
+        }
+
+        val singleId = HostIds.id(res, pkg, "mobile_type_single")
+        val singleView = if (singleId != 0) root.findViewById<View>(singleId) else null
+        if (singleView != null) {
+            if (!sb.stackedSignalShowLargeType || rawType.isBlank()) {
+                CellularTypeAndVisibilityStrategy.setMobileGroupChildVisibleInternal(singleView, false)
+            } else {
+                if (singleView is TextView) {
+                    singleView.text = rawType
+                    CellularTypeAndVisibilityStrategy.applySingleTypeViewStyle(module, singleView, sb)
+                } else {
+                    val totalOffsetDp = CellularTypeAndVisibilityStrategy.effectiveSingleTypeOffsetYDp(sb)
+                    singleView.translationY = ReflectHelper.dpToPx(ctx, totalOffsetDp).toFloat()
+                }
+                CellularTypeAndVisibilityStrategy.setMobileGroupChildVisibleInternal(singleView, true)
+            }
+        }
+    }
+
+    /** Everything but the colour that decides about a picture. */
+    private class Look(val config: StatusBarConfig, val svg: SignalAndWifiDrawableRenderer.ParsedSvg?, val parts: List<Any?>)
+
+    private fun createDrawable(
+        module: XposedModule,
+        ctx: Context,
+        sb: StatusBarConfig,
+        snap1: SimSnapshot,
+        snap2: SimSnapshot?,
+        isDualSim: Boolean,
+        smallType: String?,
+        nativeH: Int,
+        customSvg: SignalAndWifiDrawableRenderer.ParsedSvg?,
+        tintColor: Int
+    ): SignalAndWifiDrawableRenderer.StackedSignalDrawable {
+        val style = SignalIconStyle.fromCode(sb.stackedSignalStyle)
         val effectiveTypeCfg = if (sb.mobileTypeFontMode == MobileTypeFontStyle.DEFAULT.code) {
             val condensedCode = if (sb.stackedSignalCondensedFont == 1) {
                 MobileTypeFontStyle.ROBOTO_FLEX.code
@@ -658,7 +685,7 @@ class StackedMobileIconStrategy : HookStrategy {
             0f
         }
 
-        val drawable = SignalAndWifiDrawableRenderer.StackedSignalDrawable(
+        return SignalAndWifiDrawableRenderer.StackedSignalDrawable(
             iconHeightPx = nativeH,
             style = style,
             isDualSim = isDualSim,
@@ -670,7 +697,7 @@ class StackedMobileIconStrategy : HookStrategy {
             fgAlpha = sb.stackedSignalFgAlpha,
             bgAlpha = sb.stackedSignalBgAlpha,
             errAlpha = sb.stackedSignalErrAlpha,
-            smallTypeText = if (showSmallType) rawType else null,
+            smallTypeText = smallType,
             fiveGa = sb.fiveGa,
             typeSizePx = typeSizePx,
             typeOffsetYPx = typeOffsetYPx,
@@ -680,49 +707,6 @@ class StackedMobileIconStrategy : HookStrategy {
             customSvg = customSvg,
             tintColor = tintColor
         )
-
-        signalIv.imageTintList = null
-        signalIv.scaleType = ImageView.ScaleType.FIT_CENTER
-        signalIv.adjustViewBounds = false
-        signalIv.visibility = View.VISIBLE
-        if (signalIv.alpha == 0f) signalIv.alpha = 1f
-        signalIv.setImageDrawable(drawable)
-        root.setTag(TAG_STACKED_APPLIED, true)
-        applyExactImageViewSize(signalIv, drawable)
-
-        // Synchronize native mobile_type*, mobile_type_single order, and optional activity arrow views
-        val res = ctx.resources
-        val pkg = ctx.packageName
-        CellularTypeAndVisibilityStrategy.tagManagedMobileViews(root)
-        // Small/overlay native type views inside mobile_signal_container MUST NEVER be visible in stacked mode!
-        CellularTypeAndVisibilityStrategy.hideSmallNativeTypeViews(root)
-        CellularTypeAndVisibilityStrategy.syncMobileTypeSingleOrder(root, ctx, sb.mobileSwapTypeSignal)
-
-        if (sb.mobileHideActivity) {
-            val leftInOutId = res.getIdentifier("mobile_left_mobile_inout", "id", pkg)
-            if (leftInOutId != 0) {
-                root.findViewById<View>(leftInOutId)?.let { v ->
-                    CellularTypeAndVisibilityStrategy.setViewVisibilityInternal(v, View.GONE)
-                }
-            }
-        }
-
-        val singleId = res.getIdentifier("mobile_type_single", "id", pkg)
-        val singleView = if (singleId != 0) root.findViewById<View>(singleId) else null
-        if (singleView != null) {
-            if (!sb.stackedSignalShowLargeType || rawType.isBlank()) {
-                CellularTypeAndVisibilityStrategy.setMobileGroupChildVisibleInternal(singleView, false)
-            } else {
-                if (singleView is TextView) {
-                    singleView.text = rawType
-                    CellularTypeAndVisibilityStrategy.applySingleTypeViewStyle(module, singleView, sb)
-                } else {
-                    val totalOffsetDp = CellularTypeAndVisibilityStrategy.effectiveSingleTypeOffsetYDp(sb)
-                    singleView.translationY = ReflectHelper.dpToPx(ctx, totalOffsetDp).toFloat()
-                }
-                CellularTypeAndVisibilityStrategy.setMobileGroupChildVisibleInternal(singleView, true)
-            }
-        }
     }
 
     private fun applyExactImageViewSize(
@@ -742,7 +726,7 @@ class StackedMobileIconStrategy : HookStrategy {
     private fun applyTintToBinding(binding: Any, resolvedColor: Int) {
         val root = bindingToRoot[System.identityHashCode(binding)]?.get() ?: return
         root.setTag(TAG_TINT_COLOR, resolvedColor)
-        val sigId = root.context.resources.getIdentifier("mobile_signal", "id", root.context.packageName)
+        val sigId = HostIds.id(root.context.resources, root.context.packageName, "mobile_signal")
         val signalIv = if (sigId != 0) root.findViewById<ImageView>(sigId) else null
         val drawable = signalIv?.drawable
         if (drawable is SignalAndWifiDrawableRenderer.StackedSignalDrawable) {
@@ -753,20 +737,12 @@ class StackedMobileIconStrategy : HookStrategy {
         }
     }
 
-    private fun readColorFromBinding(binding: Any): Int {
-        val flow = ReflectHelper.getFieldValue<Any>(binding, "\$tintLightColorFlow") ?: return Color.WHITE
-        val triple = ReflectHelper.readStateFlowValue(flow) ?: return Color.WHITE
-        val useTint = (ReflectHelper.invokeMethod(triple, "getFirst") as? Boolean) ?: false
-        val isLight = (ReflectHelper.invokeMethod(triple, "getSecond") as? Boolean) ?: true
-        val color = (ReflectHelper.invokeMethod(triple, "getThird") as? Int) ?: -1
-        return SignalAndWifiDrawableRenderer.resolveHyperOsTintColor(useTint, isLight, color)
-    }
+    private fun bindingOf(root: ViewGroup): Any? = (root.getTag(TAG_BINDING_REF) as? WeakReference<*>)?.get()
 
     private fun resolveRootTintColor(root: ViewGroup): Int {
-        @Suppress("UNCHECKED_CAST")
-        val binding = (root.getTag(TAG_BINDING_REF) as? WeakReference<Any>)?.get()
+        val binding = bindingOf(root)
         if (binding != null) {
-            val fromFlow = readColorFromBinding(binding)
+            val fromFlow = IconTint.colorOfBinding(binding)
             root.setTag(TAG_TINT_COLOR, fromFlow)
             return fromFlow
         }
@@ -774,7 +750,6 @@ class StackedMobileIconStrategy : HookStrategy {
     }
 
     private fun refreshPrimarySlotViews(module: XposedModule, sb: StatusBarConfig) {
-        val hasDual = activeSubIds.size >= 2
         for ((key, ref) in boundRoots.entries) {
             val root = ref.get()
             if (root == null) {
@@ -783,13 +758,16 @@ class StackedMobileIconStrategy : HookStrategy {
             }
             val subId = (root.getTag(TAG_SUB_ID) as? Int) ?: continue
             if (!isSecondarySubId(subId)) {
-                val sigId = root.context.resources.getIdentifier("mobile_signal", "id", root.context.packageName)
+                val sigId = HostIds.id(root.context.resources, root.context.packageName, "mobile_signal")
                 val iv = if (sigId != 0) root.findViewById<ImageView>(sigId) else null
-                if (iv != null) {
-                    root.post {
-                        ensurePrimaryViewVisible(root)
-                        renderStackedDrawable(module, root, iv, hasDual, sb)
-                    }
+                if (iv == null) continue
+                val isWaiting = root.getTag(TAG_REFRESH) != null
+                root.setTag(TAG_REFRESH, sb)
+                if (!isWaiting) root.post {
+                    val latest = root.getTag(TAG_REFRESH) as? StatusBarConfig ?: sb
+                    root.setTag(TAG_REFRESH, null)
+                    ensurePrimaryViewVisible(root)
+                    renderStackedDrawable(module, root, iv, activeSubIds.size >= 2, latest)
                 }
             }
         }
@@ -804,7 +782,7 @@ class StackedMobileIconStrategy : HookStrategy {
                 continue
             }
             val subId = (root.getTag(TAG_SUB_ID) as? Int) ?: continue
-            val sigId = root.context.resources.getIdentifier("mobile_signal", "id", root.context.packageName)
+            val sigId = HostIds.id(root.context.resources, root.context.packageName, "mobile_signal")
             val iv = if (sigId != 0) root.findViewById<ImageView>(sigId) else null
             if (iv != null) {
                 root.post {
@@ -850,18 +828,10 @@ class StackedMobileIconStrategy : HookStrategy {
         }
         signalIv.adjustViewBounds = true
 
-        val (useTint, isLight, tintColor) = readTintTripleFromRoot(root)
+        val tint = IconTint.ofBinding(bindingOf(root)) ?: IconTint.UNKNOWN
         val rawResId = (signalIv.tag as? Int) ?: 0
-        if (rawResId != 0) {
-            val helper = iconHelperCls
-            val transformed = (if (helper != null) {
-                ReflectHelper.invokeStaticMethod(helper, "transformResId", rawResId, useTint, isLight) as? Int
-            } else {
-                null
-            })?.takeIf { it != 0 } ?: rawResId
-            signalIv.setImageResource(transformed)
-        }
-        signalIv.imageTintList = if (useTint) ColorStateList.valueOf(tintColor) else null
+        if (rawResId != 0) signalIv.setImageResource(tint.picture(iconHelperCls, rawResId))
+        tint.tint(signalIv)
 
         val ctx = root.context
         val res = ctx.resources
@@ -869,7 +839,7 @@ class StackedMobileIconStrategy : HookStrategy {
         @Suppress("UNCHECKED_CAST")
         val miuiVm = (root.getTag(TAG_MIUI_VM) as? WeakReference<Any>)?.get()
         val liveType = if (miuiVm != null) readShowName(miuiVm) else ""
-        val singleId = res.getIdentifier("mobile_type_single", "id", pkg)
+        val singleId = HostIds.id(res, pkg, "mobile_type_single")
         val singleView = if (singleId != 0) root.findViewById<View>(singleId) else null
         if (singleView is TextView) {
             if (liveType.isNotBlank()) {
@@ -882,22 +852,6 @@ class StackedMobileIconStrategy : HookStrategy {
         CellularTypeAndVisibilityStrategy.syncMobileTypeSingleOrder(root, ctx, sb.mobileSwapTypeSignal)
         CellularTypeAndVisibilityStrategy.syncMobileViewsVisibility(root, sb)
         root.requestLayout()
-    }
-
-    private fun readTintTripleFromRoot(root: ViewGroup): Triple<Boolean, Boolean, Int> {
-        @Suppress("UNCHECKED_CAST")
-        val binding = (root.getTag(TAG_BINDING_REF) as? WeakReference<Any>)?.get()
-        if (binding != null) {
-            val flow = ReflectHelper.getFieldValue<Any>(binding, "\$tintLightColorFlow")
-            val triple = ReflectHelper.readStateFlowValue(flow)
-            if (triple != null) {
-                val useTint = (ReflectHelper.invokeMethod(triple, "getFirst") as? Boolean) ?: false
-                val isLight = (ReflectHelper.invokeMethod(triple, "getSecond") as? Boolean) ?: true
-                val color = (ReflectHelper.invokeMethod(triple, "getThird") as? Int) ?: -1
-                return Triple(useTint, isLight, color)
-            }
-        }
-        return Triple(false, true, Color.WHITE)
     }
 
     private fun loadCustomSvgs(config: HookConfigStore) {
@@ -925,7 +879,7 @@ class StackedMobileIconStrategy : HookStrategy {
     private fun parseSignalLevelFromResId(ctx: Context, resId: Int): Int {
         if (resId == 0) return 0
         val name = runCatching { ctx.resources.getResourceEntryName(resId) }.getOrDefault("")
-        val digits = Regex("""([0-5])(?:_|$)""").findAll(name).lastOrNull()?.groupValues?.getOrNull(1)?.toIntOrNull()
+        val digits = LEVEL.findAll(name).lastOrNull()?.groupValues?.getOrNull(1)?.toIntOrNull()
         return (digits ?: 4).coerceIn(0, 4)
     }
 
@@ -937,7 +891,6 @@ class StackedMobileIconStrategy : HookStrategy {
 
     companion object {
         private const val TAG_SUB_ID = 0x7A010001
-        private const val TAG_LOC_VM = 0x7A010002
         private const val TAG_MIUI_VM = 0x7A010003
         private const val TAG_IS_MOBILE_SIGNAL = 0x7A010004
         private const val TAG_OWNER_ROOT = 0x7A010005
@@ -945,5 +898,8 @@ class StackedMobileIconStrategy : HookStrategy {
         private const val TAG_TINT_COLOR = 0x7A010007
         private const val TAG_NATIVE_HEIGHT = 0x7A010008
         private const val TAG_STACKED_APPLIED = 0x7A010009
+        private const val TAG_REFRESH = 0x7A01000A
+        private const val TAG_LOOK = 0x7A01000B
+        private val LEVEL = Regex("""([0-5])(?:_|$)""")
     }
 }

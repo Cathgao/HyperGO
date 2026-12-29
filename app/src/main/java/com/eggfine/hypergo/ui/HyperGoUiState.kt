@@ -1,0 +1,177 @@
+package com.eggfine.hypergo.ui
+
+import java.time.MonthDay
+import com.eggfine.hypergo.data.FrameworkStatus
+import com.eggfine.hypergo.data.AppVersion
+import com.eggfine.hypergo.data.CustomLight
+import com.eggfine.hypergo.data.Festival
+import com.eggfine.hypergo.data.Appearance
+import com.eggfine.hypergo.data.HookReports
+import com.eggfine.hypergo.data.LogEntry
+import com.eggfine.hypergo.data.InstalledRootManager
+import com.eggfine.hypergo.data.RunningConfig
+import com.eggfine.hypergo.data.ThemeMode
+import com.eggfine.hypergo.data.UiStyle
+import com.eggfine.hypergo.data.UpdateDownload
+import com.eggfine.hypergo.hook.core.StatusBarConfig
+import com.eggfine.hypergo.hook.core.SystemModulesConfig
+import com.eggfine.hypergo.ui.catalog.ConfigSnapshot
+import com.eggfine.hypergo.ui.catalog.PendingChanges
+import com.eggfine.hypergo.ui.catalog.RiskySetting
+import com.eggfine.hypergo.ui.catalog.SettingCatalog
+import com.eggfine.hypergo.ui.catalog.SettingEntry
+import com.eggfine.hypergo.ui.designsystem.HighlightedRow
+import com.eggfine.hypergo.ui.share.ImportDraft
+import com.eggfine.hypergo.ui.share.ShareDraft
+import kotlinx.coroutines.launch
+
+/** The module log as far as it can be read. */
+sealed interface FullLog {
+    data object Loading : FullLog
+    data object NeedsRoot : FullLog
+    data class Entries(val list: List<LogEntry>) : FullLog
+}
+
+/** A short message at the bottom of the screen, optionally with an undo button. */
+data class HyperGoMessage(val text: String, val canUndo: Boolean = false)
+
+/** A switch that was turned on for the first time and waits for the user to accept its risk. */
+data class RiskPrompt(val setting: RiskySetting)
+
+/** A light while it is in the light workshop. Nothing is stored before the user saves it. */
+data class LightDraft(
+    val light: CustomLight,
+    /** How it was when the workshop was opened. */
+    val start: CustomLight,
+    val isNew: Boolean,
+    val prompt: Prompt? = null
+) {
+    enum class Prompt { NAME, DISCARD }
+
+    val isChanged: Boolean get() = light != start
+}
+
+/** The home page has room for this many recent pages. */
+internal const val RECENT_PAGES_ON_HOME = 4
+
+/** Pages that most people come for, the most popular first. More than fit, as opened ones are left out. */
+private val SUGGESTED_PAGES = listOf(
+    HyperGoSubPage.CLOCK,
+    HyperGoSubPage.GESTURE_BAR,
+    HyperGoSubPage.BATTERY,
+    HyperGoSubPage.ADS,
+    HyperGoSubPage.DUAL_ROW,
+    HyperGoSubPage.FUSED_ICON,
+    HyperGoSubPage.INSTALL,
+    HyperGoSubPage.FLOATING_WINDOWS,
+    HyperGoSubPage.NET_SPEED
+)
+
+data class HyperGoUiState(
+    val appearance: Appearance = Appearance(),
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    /** What today is, whether or not the app shows it. */
+    val today: Festival? = null,
+    val birthday: MonthDay? = null,
+    val holidayNumber: Int = 0,
+    val yearEnd: Boolean = false,
+    val festiveEnabled: Boolean = true,
+    val predictiveBackEnabled: Boolean = false,
+    val selectedTab: HyperGoTab = HyperGoTab.HOME,
+    /** Opened pages, the visible one last. */
+    val pageStack: List<HyperGoSubPage> = emptyList(),
+    val isSearching: Boolean = false,
+    val searchQuery: String = "",
+    val moduleEnabled: Boolean = true,
+    val debugLogEnabled: Boolean = false,
+    val statusBar: StatusBarConfig = StatusBarConfig(),
+    val system: SystemModulesConfig = SystemModulesConfig(),
+    val framework: FrameworkStatus = FrameworkStatus(),
+    /** False for a moment after launch, while LSPosed may still be connecting. */
+    val frameworkChecked: Boolean = false,
+    /** What the hooked apps were started with; the difference to [system] waits for a restart. */
+    val running: RunningConfig = RunningConfig(),
+    val feedback: HyperGoMessage? = null,
+    val fullLog: FullLog = FullLog.Loading,
+    val isExporting: Boolean = false,
+    /** `null` until GitHub has answered once. */
+    val stars: Int? = null,
+    /** What the hooked apps report; `null` while the system does not answer. */
+    val hookReports: HookReports? = null,
+    val nativeHomeFuseTripped: Boolean = false,
+    val terminalOutput: String = "",
+    val prefsSnapshot: Map<String, Any?> = emptyMap(),
+    val restartInProgress: Boolean = false,
+    val riskPrompt: RiskPrompt? = null,
+    /** Settings on their way out, and in. */
+    val shareDraft: ShareDraft? = null,
+    val importDraft: ImportDraft? = null,
+    val needsRootAuthPrompt: Boolean = false,
+    val installedRootManager: InstalledRootManager? = null,
+    val highlightedRow: HighlightedRow? = null,
+    /** Pages for hardware this phone does not have. They say so, and are not suggested anywhere. */
+    val unsupportedPages: Set<HyperGoSubPage> = emptySet(),
+    val pinned: List<PinnedItem> = emptyList(),
+    /** Pages opened last, newest first. */
+    val recentPages: List<HyperGoSubPage> = emptyList(),
+    val updateCheckEnabled: Boolean = true,
+    /** A newer version, unless the user ignores it. */
+    val update: AppVersion? = null,
+    val lights: List<CustomLight> = emptyList(),
+    val lightDraft: LightDraft? = null,
+    val updateDownload: UpdateDownload = UpdateDownload.None
+) {
+    val uiStyle: UiStyle get() = appearance.theme.uiStyle
+
+    val festival: Festival? get() = today.takeIf { festiveEnabled }
+
+    /** Features that kept failing, and apps that kept crashing, until HyperGO turned itself off there. */
+    val trippedCount: Int
+        get() = (hookReports?.let { it.stopped.size + it.paused.size } ?: 0) + if (nativeHomeFuseTripped) 1 else 0
+
+    val activeSubPage: HyperGoSubPage? get() = pageStack.lastOrNull()
+
+    val config: ConfigSnapshot get() = ConfigSnapshot(statusBar, system)
+
+    /** Changes that wait for a restart; empty while nothing is hooked or HyperGO is paused. */
+    val pendingChanges: List<PendingChanges> by lazy(LazyThreadSafetyMode.NONE) {
+        if (framework.isBound && moduleEnabled) {
+            SettingCatalog.pending(running.system, running.systemUiHooked, config)
+        } else {
+            emptyList()
+        }
+    }
+
+    val modifiedSettings: List<SettingEntry> by lazy(LazyThreadSafetyMode.NONE) {
+        SettingCatalog.modified(config)
+    }
+
+    /** Number of settings in use per page, as shown on the home page. */
+    val activeCounts: Map<HyperGoSubPage, Int> by lazy(LazyThreadSafetyMode.NONE) {
+        SettingCatalog.activeCounts(config)
+    }
+
+    /** What the home page shows of [pinned] and [recentPages]. */
+    val pinnedOnHome: List<PinnedItem> get() = pinned.filter { it.page !in unsupportedPages }
+
+    val recentOnHome: List<HyperGoSubPage>
+        get() = (recentPages - unsupportedPages - pinned.filterIsInstance<PinnedItem.Page>().map { it.page }.toSet())
+            .take(RECENT_PAGES_ON_HOME)
+
+    /** What to look at first, until the user has pages of their own to come back to. */
+    val suggestedOnHome: List<HyperGoSubPage>
+        get() = if (recentPages.size >= RECENT_PAGES_ON_HOME) {
+            emptyList()
+        } else {
+            (SUGGESTED_PAGES - unsupportedPages - recentPages.toSet() - pinned.map { it.page }.toSet()).take(RECENT_PAGES_ON_HOME)
+        }
+
+    /** A shared control (e.g. mBack) appears on both pages, but belongs to one category. */
+    fun activeCount(category: HomeCategory): Int {
+        val pages = category.subPages.ifEmpty { listOf(category.page) }
+        val snapshot = config
+        return modifiedSettings.count {
+            it.page in pages && it.page !in unsupportedPages && it.isActiveOn(it.page, snapshot)
+        }
+    }
+}

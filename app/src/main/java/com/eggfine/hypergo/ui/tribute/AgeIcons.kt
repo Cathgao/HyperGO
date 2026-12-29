@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import com.eggfine.hypergo.data.FlymePack
+import com.eggfine.hypergo.utils.IdleMemory
 import java.io.File
 import java.time.LocalDate
 import java.time.format.TextStyle
@@ -67,6 +68,10 @@ internal object AgeIcons {
         override fun create(key: String) = files[key]?.let { BitmapFactory.decodeByteArray(it, 0, it.size) }?.asImageBitmap()
     }
     private val filling = HashMap<String, Boolean>()
+
+    init {
+        IdleMemory.whenClosed { files = emptyMap(); pictures.evictAll() }
+    }
 
     /** Does nothing while the icons have not been downloaded. */
     @Synchronized

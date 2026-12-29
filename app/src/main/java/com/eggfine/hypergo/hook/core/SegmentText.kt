@@ -45,7 +45,6 @@ data class SegmentText(
 
     companion object {
         val LINE_SPACING_RANGE = 0.5f..2f
-        val EMPTY = SegmentText(emptyList())
     }
 }
 

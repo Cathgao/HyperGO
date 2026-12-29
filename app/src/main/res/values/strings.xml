@@ -861,6 +861,8 @@
     <string name="update_control">Updates</string>
     <string name="disable_ota_validation_local_packages">Allow any local update package</string>
     <string name="disable_ota_validation_local_packages_summary">No longer checks whether the package fits this phone. The wrong one can keep it from starting</string>
+    <string name="allow_older_security_patch">Allow updates with an older security patch</string>
+    <string name="allow_older_security_patch_summary">With a changed patch date, updates fail with a timestamp error. The signature of the package is still checked</string>
     <string name="block_new_version_pop_ups">Block new-version pop-ups and auto-download</string>
     <string name="block_silent_sota_component_updates">Block silent system component updates</string>
     <string name="block_silent_sota_component_updates_summary">System apps no longer update in the background, and miss the fixes that come with it</string>
@@ -1700,6 +1702,7 @@
     <string name="risk_signature_checks">Android will accept modified or re-signed packages. A malicious package could replace an installed app and read its data. Only install packages from sources you trust, and turn this off when you no longer need it.</string>
     <string name="risk_protected_apps">This also lets you remove apps the system needs. Removing the wrong one can keep the phone from starting. Back up your data first.</string>
     <string name="risk_ota_validation">The updater no longer checks the package you choose. A package for another model or a damaged one can keep the phone from starting. Check the model and version yourself before installing.</string>
+    <string name="risk_older_patch">Only for phones on which another module changed the patch date. If the update really has an older security patch than the phone, your data may no longer unlock afterwards and would have to be erased. Back up first.</string>
     <string name="risk_thermal_limits">The system no longer slows down or closes apps when the phone gets hot. The phone can become very hot and the battery can age faster. Keep an eye on the temperature.</string>
     <string name="risk_fixed_debug_port">Any device on the same network can then try to connect to the debugging port. Only use this on networks you trust, and turn it off afterwards.</string>
 
@@ -1992,7 +1995,6 @@
     <string name="fly_coin_tails">Tails</string>
     <string name="fly_coin_tap">Tap the coin to flip it</string>
     <string name="fly_coin_tossing">Flipping…</string>
-    <string name="fly_all_hint">Toggle mBack, corner shortcuts, light windows, reachability and the home index together. Keeps your settings.</string>
     <string name="fly_corner">Corner shortcuts</string>
     <string name="fly_corner_hint">Swipe diagonally in from a bottom corner and release on an app. Tap the dots for all apps.</string>
     <string name="fly_index">Home screen index</string>
@@ -2001,7 +2003,6 @@
     <string name="fly_light_hint">Open selected cross-app links in windows. Set exceptions below. Reboot after installing the module.</string>
     <string name="fly_hover">Pull down for reachability</string>
     <string name="fly_hover_hint">Swipe down at the bar to lower the screen at full size. Replaces corner scaling while enabled.</string>
-    <string name="fly_details">Customize</string>
     <string name="fly_side">Trigger side</string>
     <string name="fly_both">Both sides</string>
     <string name="fly_left">Left</string>
@@ -2045,7 +2046,6 @@
     <string name="fly_icon">App icon size</string>
     <string name="fly_dim">Background dimming</string>
     <string name="fly_accent">Color of the More button</string>
-    <string name="fly_duration">Menu and reachability duration</string>
     <string name="fly_preview">Slide to try. Release to preview the app name.</string>
     <string name="fly_mute">Mute</string>
     <string name="fly_unmute">Unmute</string>
@@ -2055,7 +2055,6 @@
     <string name="fly_full">Full</string>
     <string name="fly_close">Close</string>
     <string name="fly_audio_error">Individual audio control unavailable</string>
-    <string name="fly_preview_side">Preview side</string>
     <string name="fly_rule_limit">Limit of 64 rules reached</string>
     <string name="mback_time">Hold duration</string>
     <string name="mback_width">Bar width</string>

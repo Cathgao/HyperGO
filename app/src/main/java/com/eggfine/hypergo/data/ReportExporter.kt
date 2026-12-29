@@ -3,7 +3,7 @@ package com.eggfine.hypergo.data
 import android.content.Context
 import android.os.Build
 import com.eggfine.hypergo.BuildConfig
-import com.eggfine.hypergo.FrameworkStatus
+import com.eggfine.hypergo.data.FrameworkStatus
 import com.eggfine.hypergo.hook.core.SystemBridge
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

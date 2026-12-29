@@ -122,6 +122,7 @@
     <string name="search_kw_mkt_tab_game">spiele rangliste ranglisten charts ki ai agent prämien entdecken kategorien ich app store untere tabs ausblenden</string>
     <string name="search_kw_mkt_tab_agent">ki ai agent agenten app store untere tabs</string>
     <string name="search_kw_upd_ota">systemupdate update ota prüfung paket manuell auswählen recovery flashen support_ota_validate OTA-Prüfung lokaler deaktivieren</string>
+    <string name="search_kw_upd_patch">zeitstempel fehler sicherheitspatch datum downgrade systemupdate fehlgeschlagen ota spl</string>
     <string name="search_kw_upd_block">systemupdate update popup pop-up automatisch download blockieren aktualisierung</string>
     <string name="search_kw_upd_sota">sota xms stilles update systemkomponente komponenten aktualisierung SOTA-Komponentenupdates</string>
     <string name="search_kw_upd_sota_filter">sota filter paketname bestimmtes paket stilles update blockieren</string>

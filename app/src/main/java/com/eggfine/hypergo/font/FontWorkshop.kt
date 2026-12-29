@@ -113,7 +113,7 @@ object FontWorkshop {
             echo "$FONT_MARK${'$'}id ${'$'}(stat -c %s "../content/fonts/${'$'}id.mrc")"; cat "${'$'}f"; echo
             done
         """.trimIndent()
-        val result = DiagnosticTools.executeShell(command, useRoot = true, timeoutSec = 15)
+        val result = DiagnosticTools.executeShell(command, timeoutSec = 15)
         if (result.exitCode != 0) return@withContext null
         val storeThemes = Regex("$STORE_MARK\\S*?([A-Za-z0-9_-]+)\\.mrm").findAll(result.output).map { it.groupValues[1] }.toSet()
         result.output.split(FONT_MARK).drop(1).mapNotNull { block ->
@@ -134,7 +134,6 @@ object FontWorkshop {
         val uid = Process.myUid()
         val result = DiagnosticTools.executeShell(
             "cat '$THEME_DATA/content/fonts/${font.id}.mrc' > '${next.path}' && chown $uid:$uid '${next.path}' && restorecon '${next.path}'",
-            useRoot = true,
             timeoutSec = 30
         )
         if (result.exitCode != 0 || !next.exists()) {

@@ -861,6 +861,8 @@
     <string name="update_control">Mises à jour</string>
     <string name="disable_ota_validation_local_packages">Autoriser tout package de mise à jour local</string>
     <string name="disable_ota_validation_local_packages_summary">Ne vérifie plus si le package convient à ce téléphone. Un mauvais package peut l’empêcher de démarrer</string>
+    <string name="allow_older_security_patch">Autoriser les mises à jour au correctif de sécurité plus ancien</string>
+    <string name="allow_older_security_patch_summary">Si la date du correctif a été modifiée, la mise à jour échoue avec une erreur d’horodatage. La signature du package reste vérifiée</string>
     <string name="block_new_version_pop_ups">Bloquer pop-ups et téléchargement auto des mises à jour</string>
     <string name="block_silent_sota_component_updates">Bloquer les mises à jour système silencieuses</string>
     <string name="block_silent_sota_component_updates_summary">Les applis système ne se mettent plus à jour en arrière-plan et ne reçoivent plus les correctifs associés</string>
@@ -1700,6 +1702,7 @@
     <string name="risk_signature_checks">Android acceptera des packages modifiés ou resignés. Un package malveillant pourrait remplacer une appli installée et lire ses données. N’installez que des packages de sources fiables et désactivez cette option dès qu’elle n’est plus utile.</string>
     <string name="risk_protected_apps">Vous pourrez aussi supprimer des applis nécessaires au système. Une erreur peut empêcher le téléphone de démarrer. Sauvegardez d’abord vos données.</string>
     <string name="risk_ota_validation">Le package choisi n’est plus vérifié. Un package endommagé ou destiné à un autre modèle peut empêcher le téléphone de démarrer. Vérifiez vous-même le modèle et la version avant l’installation.</string>
+    <string name="risk_older_patch">À n’utiliser que si un autre module a modifié la date du correctif. Si le correctif de la mise à jour est réellement plus ancien que celui du téléphone, vos données risquent de ne plus pouvoir être déverrouillées et devront être effacées. Sauvegardez-les d’abord.</string>
     <string name="risk_thermal_limits">Le système ne ralentit ni ne ferme plus les applis en cas de surchauffe. Le téléphone peut devenir très chaud et la batterie vieillir plus vite. Surveillez la température.</string>
     <string name="risk_fixed_debug_port">Tout appareil du même réseau pourra tenter de se connecter au port de débogage. Utilisez cette option uniquement sur des réseaux fiables et désactivez-la ensuite.</string>
 
@@ -1992,7 +1995,6 @@
     <string name="fly_coin_tails">Face</string>
     <string name="fly_coin_tap">Touchez la pièce pour la lancer</string>
     <string name="fly_coin_tossing">En vol…</string>
-    <string name="fly_all_hint">Active mBack, les coins, les fenêtres, le mode à une main et l’index sans effacer vos réglages.</string>
     <string name="fly_corner">Raccourcis des coins</string>
     <string name="fly_corner_hint">Glissez en diagonale depuis un coin inférieur et relâchez sur l’appli. Les points affichent toutes les applis.</string>
     <string name="fly_index">Index de l’accueil</string>
@@ -2001,7 +2003,6 @@
     <string name="fly_light_hint">Ouvrez les liens entre applis en fenêtre. Ajoutez des exceptions. Redémarrez après installation.</string>
     <string name="fly_hover">Accès à une main</string>
     <string name="fly_hover_hint">Glissez vers le bas sur la barre pour abaisser l’écran sans réduire sa taille.</string>
-    <string name="fly_details">Personnaliser</string>
     <string name="fly_side">Bord actif</string>
     <string name="fly_both">Les deux côtés</string>
     <string name="fly_left">Gauche</string>
@@ -2045,7 +2046,6 @@
     <string name="fly_icon">Taille des icônes</string>
     <string name="fly_dim">Assombrissement du fond</string>
     <string name="fly_accent">Couleur du bouton Plus</string>
-    <string name="fly_duration">Durée du menu et du mode à une main</string>
     <string name="fly_preview">Glissez pour essayer. Relâchez pour afficher le nom.</string>
     <string name="fly_mute">Muet</string>
     <string name="fly_unmute">Son</string>
@@ -2055,7 +2055,6 @@
     <string name="fly_full">Plein</string>
     <string name="fly_close">Fermer</string>
     <string name="fly_audio_error">Volume individuel indisponible</string>
-    <string name="fly_preview_side">Côté de l’aperçu</string>
     <string name="fly_rule_limit">Limite de 64 règles atteinte</string>
     <string name="mback_time">Durée de l’appui</string>
     <string name="mback_width">Largeur de la barre</string>

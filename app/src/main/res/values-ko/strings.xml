@@ -861,6 +861,8 @@
     <string name="update_control">업데이트</string>
     <string name="disable_ota_validation_local_packages">모든 로컬 업데이트 패키지 허용</string>
     <string name="disable_ota_validation_local_packages_summary">패키지가 이 휴대전화에 맞는지 더 이상 확인하지 않습니다. 잘못된 패키지를 설치하면 휴대전화가 켜지지 않을 수 있습니다</string>
+    <string name="allow_older_security_patch">보안 패치가 더 오래된 업데이트 허용</string>
+    <string name="allow_older_security_patch_summary">패치 날짜가 변경되어 있으면 업데이트가 타임스탬프 오류로 실패합니다. 패키지 서명은 계속 확인합니다</string>
     <string name="block_new_version_pop_ups">새 버전 팝업 및 자동 다운로드 차단</string>
     <string name="block_silent_sota_component_updates">시스템 구성요소 백그라운드 업데이트 차단</string>
     <string name="block_silent_sota_component_updates_summary">시스템 앱이 더 이상 백그라운드에서 업데이트되지 않으며, 업데이트에 포함된 오류 수정도 받지 못합니다</string>
@@ -1700,6 +1702,7 @@
     <string name="risk_signature_checks">수정되거나 다시 서명된 패키지도 설치됩니다. 악성 패키지가 설치된 앱을 대체하고 데이터를 읽을 수 있습니다. 신뢰할 수 있는 출처의 패키지만 설치하고, 필요 없으면 끄세요.</string>
     <string name="risk_protected_apps">시스템에 필요한 앱도 삭제할 수 있게 됩니다. 잘못 삭제하면 휴대전화가 켜지지 않을 수 있습니다. 먼저 데이터를 백업하세요.</string>
     <string name="risk_ota_validation">선택한 패키지를 더 이상 검사하지 않습니다. 다른 기종용이거나 손상된 패키지를 설치하면 휴대전화가 켜지지 않을 수 있습니다. 설치하기 전에 기종과 버전을 직접 확인하세요.</string>
+    <string name="risk_older_patch">다른 모듈이 패치 날짜를 변경한 경우에만 사용하세요. 업데이트의 보안 패치가 휴대전화보다 실제로 오래된 경우, 설치 후 데이터의 잠금을 해제하지 못해 초기화해야 할 수 있습니다. 먼저 데이터를 백업하세요.</string>
     <string name="risk_thermal_limits">휴대전화가 뜨거워져도 속도를 낮추거나 앱을 종료하지 않습니다. 기기가 매우 뜨거워지고 배터리 노화가 빨라질 수 있습니다. 온도에 주의하세요.</string>
     <string name="risk_fixed_debug_port">같은 네트워크에 있는 모든 기기가 디버깅 포트에 연결을 시도할 수 있습니다. 신뢰할 수 있는 네트워크에서만 사용하고, 사용 후에는 끄세요.</string>
 
@@ -1992,7 +1995,6 @@
     <string name="fly_coin_tails">뒷면</string>
     <string name="fly_coin_tap">동전을 눌러 던지세요</string>
     <string name="fly_coin_tossing">회전 중…</string>
-    <string name="fly_all_hint">mBack, 모서리 창, 간편 열기, 한 손 모드, 홈 색인을 함께 전환합니다. 설정은 유지됩니다</string>
     <string name="fly_corner">모서리 바로가기</string>
     <string name="fly_corner_hint">아래 모서리에서 대각선으로 밀고 앱에서 놓으면 작은 창으로 열립니다. 점을 누르면 전체 앱이 표시됩니다</string>
     <string name="fly_index">홈 화면 색인</string>
@@ -2001,7 +2003,6 @@
     <string name="fly_light_hint">앱 간 이동을 작은 창으로 엽니다. 예외 규칙을 지정할 수 있습니다. 설치 후 재부팅하세요</string>
     <string name="fly_hover">아래로 당겨 한 손 모드</string>
     <string name="fly_hover_hint">하단 바에서 아래로 밀면 크기를 유지한 채 화면이 내려옵니다. 축소 모드는 잠시 중지됩니다</string>
-    <string name="fly_details">맞춤 설정</string>
     <string name="fly_side">실행 위치</string>
     <string name="fly_both">양쪽</string>
     <string name="fly_left">왼쪽</string>
@@ -2045,7 +2046,6 @@
     <string name="fly_icon">앱 아이콘 크기</string>
     <string name="fly_dim">배경 어둡기</string>
     <string name="fly_accent">더보기 버튼 색상</string>
-    <string name="fly_duration">메뉴 및 한 손 모드 애니메이션 시간</string>
     <string name="fly_preview">밀어서 체험하세요. 놓으면 앱 이름만 표시됩니다</string>
     <string name="fly_mute">음소거</string>
     <string name="fly_unmute">음소거 해제</string>
@@ -2055,7 +2055,6 @@
     <string name="fly_full">전체</string>
     <string name="fly_close">닫기</string>
     <string name="fly_audio_error">개별 음량 조절 불가</string>
-    <string name="fly_preview_side">미리보기 위치</string>
     <string name="fly_rule_limit">규칙은 최대 64개입니다</string>
     <string name="mback_time">길게 누르기 시간</string>
     <string name="mback_width">막대 너비</string>

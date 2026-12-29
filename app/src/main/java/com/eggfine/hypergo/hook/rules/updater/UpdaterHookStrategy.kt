@@ -8,6 +8,7 @@ import com.eggfine.hypergo.hook.core.DexMethodDescriptor
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.ReflectHelper
+import com.eggfine.hypergo.hook.core.packageList
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
 import java.lang.reflect.Method
@@ -25,6 +26,7 @@ import java.lang.reflect.Method
  * - `com.android.updater.AutoDownloadManager`: `k/l/m/n/o/p(...)Z`
  * - `q0.v.b(Context)Z` (`auto_download`)
  * - `com.android.updater.xms.bean.XmsUpdateInfo`: `<init>`, `readFromParcel`, `getHasXmsUpdate()I`, `getPkgCnt()I`, `getPkgs()List`, `getPkgsFromJson(JSONObject)List`
+ * - `android.os.UpdateEngine`: `applyPayload(String, long, long, String[])` & `applyPayload(AssetFileDescriptor, String[])`
  * - `android.os.SystemProperties` & `miuix.core.util.SystemProperties`: `mod_device`, Android & HyperOS/XMS version spoofing
  */
 class UpdaterHookStrategy : HookStrategy {
@@ -80,6 +82,7 @@ class UpdaterHookStrategy : HookStrategy {
                 }?.let { handles.add(it) }
             }
         }
+        installOlderPatch(module, classLoader, config, handles)
         ReflectHelper.loadClassOrNull(classLoader, "f0.l")?.let { cls ->
             ReflectHelper.findMethodExactOrR8(cls, "o1")?.let { m ->
                 if (m.returnType == Boolean::class.javaPrimitiveType) {
@@ -174,7 +177,7 @@ class UpdaterHookStrategy : HookStrategy {
                     ReflectHelper.hookAfter(module, "${id}_sota_ctor_$idx", ctor) { chain, _ ->
                         if (!config.moduleEnabled) return@hookAfter
                         val upd = config.system.updater
-                        val filterSet = parseSotaFilterSet(upd.sotaFilterPackages)
+                        val filterSet = packageList(upd.sotaFilterPackages).toSet()
                         if (upd.blockSotaUpdates || filterSet.isNotEmpty()) {
                             sanitizeXmsUpdateInfo(chain.thisObject, upd.blockSotaUpdates, filterSet)
                         }
@@ -184,7 +187,7 @@ class UpdaterHookStrategy : HookStrategy {
                     ReflectHelper.hookAfter(module, "${id}_sota_parcel", m) { chain, _ ->
                         if (!config.moduleEnabled) return@hookAfter
                         val upd = config.system.updater
-                        val filterSet = parseSotaFilterSet(upd.sotaFilterPackages)
+                        val filterSet = packageList(upd.sotaFilterPackages).toSet()
                         if (upd.blockSotaUpdates || filterSet.isNotEmpty()) {
                             sanitizeXmsUpdateInfo(chain.thisObject, upd.blockSotaUpdates, filterSet)
                         }
@@ -195,7 +198,7 @@ class UpdaterHookStrategy : HookStrategy {
                         if (!config.moduleEnabled) return@hookSafe chain.proceed()
                         val upd = config.system.updater
                         if (upd.blockSotaUpdates) return@hookSafe 0
-                        val filterSet = parseSotaFilterSet(upd.sotaFilterPackages)
+                        val filterSet = packageList(upd.sotaFilterPackages).toSet()
                         if (filterSet.isNotEmpty()) {
                             sanitizeXmsUpdateInfo(chain.thisObject, false, filterSet)
                             val pkgs = ReflectHelper.getFieldValue<List<*>>(chain.thisObject, "pkgs")
@@ -209,7 +212,7 @@ class UpdaterHookStrategy : HookStrategy {
                         if (!config.moduleEnabled) return@hookSafe chain.proceed()
                         val upd = config.system.updater
                         if (upd.blockSotaUpdates) return@hookSafe 0
-                        val filterSet = parseSotaFilterSet(upd.sotaFilterPackages)
+                        val filterSet = packageList(upd.sotaFilterPackages).toSet()
                         if (filterSet.isNotEmpty()) {
                             sanitizeXmsUpdateInfo(chain.thisObject, false, filterSet)
                             val pkgs = ReflectHelper.getFieldValue<List<*>>(chain.thisObject, "pkgs")
@@ -224,7 +227,7 @@ class UpdaterHookStrategy : HookStrategy {
                             if (!config.moduleEnabled) return@hookSafe chain.proceed()
                             val upd = config.system.updater
                             if (upd.blockSotaUpdates) return@hookSafe ArrayList<String>()
-                            val filterSet = parseSotaFilterSet(upd.sotaFilterPackages)
+                            val filterSet = packageList(upd.sotaFilterPackages).toSet()
                             val rawList = chain.proceed()
                             if (filterSet.isNotEmpty() && rawList is List<*>) {
                                 val filtered = ArrayList<String>(rawList.size)
@@ -332,8 +335,9 @@ class UpdaterHookStrategy : HookStrategy {
         }
 
         // 5. SystemProperties spoofing (mod_device, Android version & HyperOS/XMS version)
-        for (propClsName in listOf("android.os.SystemProperties", "miuix.core.util.SystemProperties")) {
-            ReflectHelper.loadClassOrNull(classLoader, propClsName)?.let { spCls ->
+        //    The whole app reads properties through these.
+        config.whenSystemNeeds({ with(it.updater) { spoofModDevice + spoofAndroidVersion + spoofOsVersion }.isNotBlank() }) {
+            for (propClsName in listOf("android.os.SystemProperties", "miuix.core.util.SystemProperties")) ReflectHelper.loadClassOrNull(classLoader, propClsName)?.let { spCls ->
                 ReflectHelper.findAllMethodsByNameOrR8(spCls, "get")
                     .filter { it.parameterCount in 1..2 && it.parameterTypes[0] == String::class.java }
                     .forEachIndexed { idx, m ->
@@ -378,12 +382,29 @@ class UpdaterHookStrategy : HookStrategy {
         return handles
     }
 
-    private fun parseSotaFilterSet(raw: String): Set<String> {
-        if (raw.isBlank()) return emptySet()
-        return raw.split(',', ';', '\n', '\r', ' ', '\t')
-            .map { it.trim() }
-            .filter { it.isNotEmpty() }
-            .toSet()
+    /**
+     * `update_engine` refuses an update whose security patch is older than what `ro.build.version.security_patch` says,
+     * with the same error as for an older build (51). Other modules change that property. The signature, the hashes and the
+     * age of the build are still checked.
+     */
+    private fun installOlderPatch(
+        module: XposedModule,
+        classLoader: ClassLoader,
+        config: HookConfigStore,
+        handles: MutableList<XposedInterface.HookHandle>
+    ) {
+        val engine = ReflectHelper.loadClassOrNull(classLoader, "android.os.UpdateEngine", module) ?: return
+        for (method in ReflectHelper.findAllMethodsByNameOrR8(engine, "applyPayload")) {
+            val last = method.parameterCount - 1
+            if (method.parameterTypes.lastOrNull() != Array<String>::class.java) continue
+            ReflectHelper.hookSafe(module, "${id}_older_patch_${method.parameterCount}", method) { chain ->
+                @Suppress("UNCHECKED_CAST")
+                val headers = chain.getArg(last) as? Array<String>
+                if (headers == null || !config.moduleEnabled || !config.system.updater.allowOlderPatch) return@hookSafe chain.proceed()
+                val args = Array(method.parameterCount) { if (it == last) allowingOlderPatch(headers) else chain.getArg(it) }
+                chain.proceed(args)
+            }?.let(handles::add)
+        }
     }
 
     private fun sanitizeXmsUpdateInfo(info: Any?, blockAll: Boolean, filterSet: Set<String>) {
@@ -484,3 +505,9 @@ class UpdaterHookStrategy : HookStrategy {
         return "OS$major.$minor"
     }
 }
+
+private const val OLDER_PATCH = "SPL_DOWNGRADE"
+
+/** What the updater passes on to `update_engine` together with a package, which takes no name twice. */
+internal fun allowingOlderPatch(headers: Array<String>): Array<String> =
+    headers.filterNot { it.substringBefore('=') == OLDER_PATCH }.toTypedArray() + "$OLDER_PATCH=1"

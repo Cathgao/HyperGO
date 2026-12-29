@@ -122,6 +122,7 @@
     <string name="search_kw_mkt_tab_game">game rankings charts ai agent rewards discover categories me app store bottom tab hide</string>
     <string name="search_kw_mkt_tab_agent">ai agent app store bottom tab</string>
     <string name="search_kw_upd_ota">system update ota validation choose package manually recovery flash support_ota_validate Disable packages</string>
+    <string name="search_kw_upd_patch">timestamp error security patch level date downgrade system update failed ota spl</string>
     <string name="search_kw_upd_block">system update popup auto download block update</string>
     <string name="search_kw_upd_sota">sota xms silent update system component update</string>
     <string name="search_kw_upd_sota_filter">sota filter package name specific package silent update block</string>

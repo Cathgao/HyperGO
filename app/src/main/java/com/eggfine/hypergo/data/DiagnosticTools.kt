@@ -76,13 +76,10 @@ object DiagnosticTools {
         if (trimmed.isEmpty()) {
             return@withContext ShellCommandOutput(0, "")
         }
-        executeShell(trimmed, useRoot = true, timeoutSec = 12)
+        executeShell(trimmed, timeoutSec = 12)
     }
 
-    internal fun executeShell(command: String, useRoot: Boolean, timeoutSec: Long = 10): ShellCommandOutput {
-        if (!useRoot) {
-            return runProcessWithDrain(listOf("sh", "-c", command), timeoutSec)
-        }
+    internal fun executeShell(command: String, timeoutSec: Long = 10): ShellCommandOutput {
         var lastError: String? = null
         for (suBin in SU_CANDIDATES) {
             if (suBin.startsWith("/") && suBin != "/system/bin/su") {

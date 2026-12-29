@@ -17,7 +17,13 @@ object ModuleScopes {
         SystemModuleCatalog.declaredScopes.map { it.first }.filterTo(HashSet()) { it == SYSTEM || context.isInstalled(it) }
     }
 
-    val hasRearDisplay: Boolean get() = REAR_DISPLAY in installed
+    /** Looks for all of them, which takes a moment. */
+    fun prepare() {
+        installed
+    }
+
+    /** Asked for before the first page is there, so it does not look for the others. */
+    val hasRearDisplay: Boolean by lazy { HyperGoApp.instance.isInstalled(REAR_DISPLAY) }
 
     /** Packages and their labels; a scope that is [selected] is there in any case. */
     fun available(selected: Collection<String>): List<Pair<String, Int>> =

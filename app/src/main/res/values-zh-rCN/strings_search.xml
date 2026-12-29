@@ -122,6 +122,7 @@
     <string name="search_kw_mkt_tab_game">游戏 game 榜单 排行 ai 智能体 福利 发现 分类 我的 应用商店底栏 隐藏标签 小米应用商店</string>
     <string name="search_kw_mkt_tab_agent">ai 智能体 agent 应用商店底栏 底部标签页 小米应用商店</string>
     <string name="search_kw_upd_ota">系统更新 ota 校验 手动选择安装包 卡刷 support_ota_validate 禁用本地包</string>
+    <string name="search_kw_upd_patch">时间戳校验失败 安全补丁日期 降级 系统更新失败 ota spl</string>
     <string name="search_kw_upd_block">系统更新 更新弹窗 自动下载 防更新 屏蔽新版本弹窗</string>
     <string name="search_kw_upd_sota">sota xms 静默更新 系统组件更新 拦截 静默组件更新</string>
     <string name="search_kw_upd_sota_filter">sota 细粒度 包名过滤 指定包 静默更新屏蔽 仅屏蔽指定应用的</string>

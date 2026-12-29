@@ -95,60 +95,9 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import kotlin.math.roundToInt
 
-enum class EffectMode(@StringRes val defaultLabelRes: Int) {
-    LIVE(R.string.effect_live),
-    RESTART_APP(R.string.effect_restart_app),
-    RESTART_SYSTEMUI(R.string.restart_system_ui),
-    REBOOT(R.string.effect_reboot)
-}
-
-@Composable
-fun HyperGoEffectBadge(
-    mode: EffectMode,
-    appName: String? = null,
-    modifier: Modifier = Modifier
-) {
-    val text = if (mode == EffectMode.RESTART_APP && !appName.isNullOrBlank()) {
-        stringResource(R.string.effect_restart_named, appName)
-    } else {
-        stringResource(mode.defaultLabelRes)
-    }
-    when (LocalUiStyle.current) {
-        UiStyle.MIUIX -> {
-            MiuixText(
-                text = text,
-                fontSize = MiuixTheme.textStyles.footnote1.fontSize,
-                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                maxLines = 1,
-                modifier = modifier
-            )
-        }
-
-        UiStyle.NATIVE -> {
-            M3Text(
-                text = text,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                modifier = modifier
-            )
-        }
-    }
-}
-
-@Composable
-@Suppress("UNUSED_PARAMETER")
-fun HyperGoPageEffectHeader(
-    mode: EffectMode,
-    description: String,
-    appName: String? = null,
-    modifier: Modifier = Modifier
-) = Unit
-
 data class VisualStyleOption(
     val index: Int,
     val label: String,
-    val subtitle: String? = null,
     val preview: @Composable (isSelected: Boolean, fgColor: Color, accentColor: Color) -> Unit
 )
 
@@ -367,70 +316,6 @@ fun HyperGoVisualStyleSelector(
 // ============================================================================
 // 100% True Device Renderer Delegations (`HyperGoStatusBarTrueRenderer`)
 // ============================================================================
-
-@Composable
-fun SignalStyleMiniCanvas(
-    styleCode: Int,
-    color: Color,
-    stacked: Boolean = true,
-    config: StatusBarConfig? = null,
-    modifier: Modifier = Modifier
-) {
-    TrueSignalStyleIcon(
-        styleCode = styleCode,
-        color = color,
-        stacked = stacked,
-        config = config,
-        modifier = modifier
-    )
-}
-
-@Composable
-fun WifiStyleMiniCanvas(
-    styleCode: Int,
-    color: Color,
-    config: StatusBarConfig? = null,
-    modifier: Modifier = Modifier
-) {
-    TrueWifiStyleIcon(
-        styleCode = styleCode,
-        color = color,
-        config = config,
-        modifier = modifier
-    )
-}
-
-@Composable
-fun BatteryStyleMiniCanvas(
-    styleCode: Int,
-    color: Color,
-    config: StatusBarConfig? = null,
-    modifier: Modifier = Modifier
-) {
-    TrueBatteryStyleIcon(
-        styleCode = styleCode,
-        color = color,
-        config = config,
-        modifier = modifier
-    )
-}
-
-@Composable
-fun NetSpeedStyleMiniPreview(
-    styleCode: Int,
-    color: Color,
-    config: StatusBarConfig? = null,
-    useLiveTraffic: Boolean = false,
-    modifier: Modifier = Modifier
-) {
-    TrueNetSpeedStylePreview(
-        styleCode = styleCode,
-        color = color,
-        config = config,
-        useLiveTraffic = useLiveTraffic,
-        modifier = modifier
-    )
-}
 
 @Composable
 fun rememberSignalStyleOptions(

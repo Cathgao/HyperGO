@@ -116,10 +116,11 @@ object Packs {
         (pack.files(context) + pack.part(context)).sumOf { file -> file.walkTopDown().sumOf { if (it.isFile) it.length() else 0L } }
     }
 
-    fun remove(context: Context, packs: List<Pack>) {
-        for (pack in packs) {
-            stop(pack)
-            (pack.files(context) + pack.part(context)).forEach { it.deleteRecursively() }
+    /** From the main thread. */
+    suspend fun remove(context: Context, packs: List<Pack>) {
+        packs.forEach(::stop)
+        withContext(Dispatchers.IO) {
+            for (pack in packs) (pack.files(context) + pack.part(context)).forEach { it.deleteRecursively() }
         }
         changes.update { it + 1 }
     }

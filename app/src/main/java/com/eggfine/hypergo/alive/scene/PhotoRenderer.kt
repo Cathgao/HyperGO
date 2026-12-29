@@ -130,6 +130,8 @@ internal class PhotoRenderer(private val context: Context, private val setup: Ph
 
     override fun awakeSeconds(scene: AliveScene) = if (!lively) .1f else if (scene == AliveScene.AOD) 3f else 10f
 
+    override fun still(scene: AliveScene) = !lively
+
     override fun framesPerSecond(speed: Float, moving: Boolean) = if (moving) 120 else 60
 
     override fun resize(width: Int, height: Int) {
@@ -378,7 +380,9 @@ internal class PhotoRenderer(private val context: Context, private val setup: Ph
             PhotoSetup.LOCK_FLAT -> Unit
             else -> return photo
         }
-        val target = lockPicture ?: GlTarget(width, height).also { lockPicture = it }
+        // One colour needs no pixels of its own.
+        val part = if (setup.lock == PhotoSetup.LOCK_FLAT) .02f else 1f
+        val target = lockPicture ?: target(part).also { lockPicture = it }
         target.draw {
             if (setup.lock == PhotoSetup.LOCK_FLAT) fill(PhotoSetup.flat(setup.lockColor, colors)) else {
                 val glass = glass!!
@@ -416,7 +420,7 @@ internal class PhotoRenderer(private val context: Context, private val setup: Ph
             else -> return photo
         }
         val part = when (setup.home) { 0, 1 -> 1f; 3 -> .4f; PhotoSetup.HOME_FLAT -> .02f; else -> .5f }
-        val target = homePicture ?: GlTarget(max(1, (width * part).toInt()), max(1, (height * part).toInt())).also { homePicture = it }
+        val target = homePicture ?: target(part).also { homePicture = it }
         target.draw {
             val play = play
             if (play == null) fill(PhotoSetup.flat(setup.homeColor, homeColors)) else {
@@ -433,6 +437,8 @@ internal class PhotoRenderer(private val context: Context, private val setup: Ph
         }
         return target.texture
     }
+
+    private fun target(part: Float) = GlTarget(max(1, (width * part).toInt()), max(1, (height * part).toInt()))
 
     /** Each of the four colours wanders inside its own quarter. */
     private fun points() = FloatArray(8) { i ->

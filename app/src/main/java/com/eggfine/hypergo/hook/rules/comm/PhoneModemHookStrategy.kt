@@ -1,6 +1,5 @@
 package com.eggfine.hypergo.hook.rules.comm
 
-import android.app.Application
 import android.content.Context
 import android.os.PersistableBundle
 import android.provider.Settings
@@ -531,10 +530,7 @@ class PhoneModemHookStrategy : HookStrategy {
         ReflectHelper.loadClassOrNull(classLoader, "com.android.phone.PhoneGlobals")?.let { cls ->
             (ReflectHelper.invokeStaticMethod(cls, "getInstance") as? Context)?.let { return it }
         }
-        ReflectHelper.loadClassOrNull(classLoader, "android.app.ActivityThread")?.let { cls ->
-            (ReflectHelper.invokeStaticMethod(cls, "currentApplication") as? Application)?.let { return it }
-        }
-        return null
+        return ReflectHelper.currentApplication()
     }
 
     private inline fun hookBooleanOnce(

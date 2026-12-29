@@ -122,6 +122,20 @@ object SystemBridge {
         }
     }
 
+    /** The same without waiting for an answer, for the middle of a touch. */
+    internal fun send(txCode: Int, token: String, op: Int, write: Parcel.() -> Unit) {
+        val data = Parcel.obtain()
+        try {
+            data.writeInterfaceToken(token)
+            data.writeInt(op)
+            data.write()
+            windowBinder()?.transact(txCode, data, null, IBinder.FLAG_ONEWAY)
+        } catch (_: Throwable) {
+        } finally {
+            data.recycle()
+        }
+    }
+
     private fun windowBinder(): IBinder? = runCatching {
         Class.forName("android.os.ServiceManager").getDeclaredMethod("getService", String::class.java)
             .apply { isAccessible = true }

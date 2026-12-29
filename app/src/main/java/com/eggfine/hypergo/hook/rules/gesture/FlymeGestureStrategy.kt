@@ -7,6 +7,8 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.ActivityInfo
+import android.content.res.Configuration
 import android.graphics.PixelFormat
 import android.os.Handler
 import android.os.Looper
@@ -44,7 +46,10 @@ class FlymeGestureStrategy : HookStrategy {
     private var registered = false
     private var listening = false
     private var apps = FlymeApps.EMPTY
+    @Volatile
     private var generation = 0
+    private var configuration: Configuration? = null
+    private val reloadLater = Runnable(::reload)
     private var panel: FlymePalette? = null
     private var tracking = false
     private var allowSelection = false
@@ -102,20 +107,7 @@ class FlymeGestureStrategy : HookStrategy {
                 }
             }?.let(handles::add)
         }
-        var last = cfg
-        config.addOnSystemChangeListener {
-            if (it.flymeForButtons != last) {
-                last = it.flymeForButtons
-                main.post { sync() }
-            }
-        }
-        var active = config.moduleEnabled
-        config.addOnChangeListener {
-            if (active != config.moduleEnabled) {
-                active = config.moduleEnabled
-                main.post { sync() }
-            }
-        }
+        config.observe({ it.flymeForButtons }) { main.post { sync() } }
         return handles
     }
 
@@ -134,7 +126,24 @@ class FlymeGestureStrategy : HookStrategy {
                     windows.cancelTouch()
                 }
                 USER_SWITCHED -> { hide(true); windows.clear(); apps = FlymeApps.EMPTY; sync() }
-                else -> { hide(true); reload() }
+                Intent.ACTION_CONFIGURATION_CHANGED -> {
+                    hide(true)
+                    val now = Configuration(context.resources.configuration)
+                    val difference = configuration?.diff(now) ?: 0
+                    configuration = now
+                    // Turning the phone changes no app. A theme of HyperOS may not show up here at all, so nothing counts as one.
+                    if (difference != 0 && difference and TURNED.inv() == 0) {
+                        this@FlymeGestureStrategy.context?.let(::updateMetrics)
+                        followHome(context)
+                    } else reload()
+                }
+                Intent.ACTION_LOCALE_CHANGED -> { hide(true); reload() }
+                // An update of an app sends several of them.
+                else -> {
+                    hide(true)
+                    main.removeCallbacks(reloadLater)
+                    main.postDelayed(reloadLater, PACKAGE_PAUSE_MS)
+                }
             }
         }
     }
@@ -186,6 +195,15 @@ class FlymeGestureStrategy : HookStrategy {
         displayHeight = (bounds?.height() ?: metrics.heightPixels) / density
     }
 
+    /** Nobody says so when another app becomes the home screen. */
+    private fun followHome(context: Context) {
+        if (!enabled || !cfg.panels || apps.all.isEmpty()) return
+        val known = apps.home
+        worker.execute {
+            if (runCatching { FlymeApps.homeOf(context) }.getOrDefault(known) != known) main.post { reload() }
+        }
+    }
+
     private fun reload() {
         val window = context ?: return
         updateMetrics(window)
@@ -193,6 +211,8 @@ class FlymeGestureStrategy : HookStrategy {
         if (!enabled || !cfg.panels) return
         val ticket = ++generation
         worker.execute {
+            // Meanwhile somebody may have asked again.
+            if (ticket != generation) return@execute
             val catalog = runCatching { FlymeApps.load(ctx) }.getOrElse {
                 Log.w(TAG, "Launcher catalog load failed", it)
                 HookLogger.warn(module, "flyme_apps_unavailable", "id=$id", it)
@@ -208,6 +228,7 @@ class FlymeGestureStrategy : HookStrategy {
 
     private fun shutdown() {
         generation++
+        main.removeCallbacks(reloadLater)
         hide(true)
         apps = FlymeApps.EMPTY
         windows.clear()
@@ -281,8 +302,7 @@ class FlymeGestureStrategy : HookStrategy {
         val input = ctx.getSystemService(InputMethodManager::class.java)
         if ((ReflectHelper.invokeMethod(input, "getInputMethodWindowVisibleHeight") as? Int ?: 0) > 0) return null
         lowContext?.let { return it }
-        val display = ctx.display ?: return null
-        return runCatching { ctx.applicationContext.createWindowContext(display, LOW_PANEL_TYPE, null) }.getOrNull()?.also { lowContext = it }
+        return runCatching { ctx.applicationContext.createWindowContext(ctx.display, LOW_PANEL_TYPE, null) }.getOrNull()?.also { lowContext = it }
     }
 
     private fun show(ctx: Context, kind: FlymeEdge.Kind, right: Boolean, y: Float) {
@@ -411,5 +431,10 @@ class FlymeGestureStrategy : HookStrategy {
         const val PANEL_TYPE = 2024
         // TYPE_SYSTEM_DIALOG: over the apps, under the status bar, the island and the shade.
         const val LOW_PANEL_TYPE = 2008
+        private const val PACKAGE_PAUSE_MS = 1000L
+
+        /** What a rotation changes. The last one is ActivityInfo.CONFIG_WINDOW_CONFIGURATION. */
+        private const val TURNED = ActivityInfo.CONFIG_ORIENTATION or ActivityInfo.CONFIG_SCREEN_SIZE or
+            ActivityInfo.CONFIG_SMALLEST_SCREEN_SIZE or ActivityInfo.CONFIG_SCREEN_LAYOUT or 0x20000000
     }
 }

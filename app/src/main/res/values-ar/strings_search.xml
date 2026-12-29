@@ -122,6 +122,7 @@
     <string name="search_kw_mkt_tab_game">لعبة ألعاب game القوائم التصنيفات ai الذكاء الاصطناعي وكيل مكافآت استكشاف الفئات حسابي متجر التطبيقات تبويب سفلي إخفاء العاب مكافات اخفاء ⁨الألعاب⁩</string>
     <string name="search_kw_mkt_tab_agent">ai الذكاء الاصطناعي وكيل agent متجر التطبيقات تبويب سفلي اخفاء ⁨الذكاء الوكلاء⁩</string>
     <string name="search_kw_upd_ota">تحديث النظام ota التحقق اختيار حزمة يدويا recovery استرداد تفليش support_ota_validate ايقاف الحزم المحلية</string>
+    <string name="search_kw_upd_patch">الطابع الزمني خطأ تصحيح الأمان تاريخ الرجوع لإصدار أقدم فشل تحديث النظام ota spl</string>
     <string name="search_kw_upd_block">تحديث النظام نافذة منبثقة تنزيل تلقائي حظر منع الاصدار</string>
     <string name="search_kw_upd_sota">sota xms تحديث صامت مكونات النظام حظر الصامتة</string>
     <string name="search_kw_upd_sota_filter">sota تصفية فلتر اسم الحزمة حزمة محددة تحديث صامت حظر</string>

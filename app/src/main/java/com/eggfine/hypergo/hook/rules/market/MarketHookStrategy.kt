@@ -271,8 +271,9 @@ class MarketHookStrategy : HookStrategy {
                 }?.let { handles.add(it) }
             }
         }
-        for (propClsName in listOf("android.os.SystemProperties", "miuix.core.util.SystemProperties")) {
-            ReflectHelper.loadClassOrNull(classLoader, propClsName)?.let { spCls ->
+        // The whole app reads properties through these.
+        config.whenSystemNeeds({ it.market.spoofMarketDevice.isNotBlank() }) {
+            for (propClsName in listOf("android.os.SystemProperties", "miuix.core.util.SystemProperties")) ReflectHelper.loadClassOrNull(classLoader, propClsName)?.let { spCls ->
                 ReflectHelper.findAllMethodsByNameOrR8(spCls, "get")
                     .filter { it.parameterCount in 1..2 && it.parameterTypes[0] == String::class.java }
                     .forEachIndexed { idx, m ->

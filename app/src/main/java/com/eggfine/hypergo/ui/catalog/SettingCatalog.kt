@@ -55,6 +55,10 @@ object SettingCatalog {
     fun find(page: HyperGoSubPage, title: String, @StringRes group: Int?, resources: Resources): SettingEntry? =
         onPage(page).firstOrNull { it.groupRes == group && it.title(resources) == title }
 
+    /** The same without the words, for a row that names its texts. */
+    fun find(page: HyperGoSubPage, @StringRes title: Int, @StringRes titleArg: Int?, @StringRes group: Int?): SettingEntry? =
+        onPage(page).firstOrNull { it.titleRes == title && it.titleArgRes == titleArg && it.groupRes == group }
+
     fun modified(config: ConfigSnapshot): List<SettingEntry> = entries.filter { it.isModified(config) }
 
     fun activeCounts(config: ConfigSnapshot): Map<HyperGoSubPage, Int> =
@@ -192,8 +196,6 @@ private fun MutableList<SettingEntry>.connectAudio(
 // Value labels, matching what the sliders on the pages show.
 
 private fun rgb(color: Int) = "#%06X".format(Locale.ROOT, color and 0xFFFFFF)
-
-private fun half(value: Float): Float = (value * 2f).roundToInt() / 2f
 
 private fun percent(value: Float): String = "${(value * 100f).roundToInt()}%"
 
@@ -901,6 +903,7 @@ private fun MutableList<SettingEntry>.appEntries() {
 
     system(HyperGoSubPage.UPDATER, RestartScope.UPDATER, { updater }, { copy(updater = it) }) {
         switch(R.string.disable_ota_validation_local_packages, { disableOtaValidate }, { copy(disableOtaValidate = it) })
+        switch(R.string.allow_older_security_patch, { allowOlderPatch }, { copy(allowOlderPatch = it) })
         switch(R.string.block_new_version_pop_ups, { blockAutoUpdateDialog }, { copy(blockAutoUpdateDialog = it) })
         switch(R.string.block_silent_sota_component_updates, { blockSotaUpdates }, { copy(blockSotaUpdates = it) })
         text(R.string.filter_sota_by_package_name, { sotaFilterPackages }, { copy(sotaFilterPackages = it) })

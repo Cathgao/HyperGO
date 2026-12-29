@@ -18,12 +18,12 @@ import com.eggfine.hypergo.hook.core.SegmentScale
 import com.eggfine.hypergo.hook.core.SegmentText
 import com.eggfine.hypergo.hook.core.SegmentTokens
 import com.eggfine.hypergo.hook.core.StatusBarConfig
+import com.eggfine.hypergo.hook.core.quickClockPattern
 import com.eggfine.hypergo.hook.core.shadeDatePattern
 import com.eggfine.hypergo.hook.core.shadeTimePattern
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
 import java.lang.ref.WeakReference
-import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
@@ -54,11 +54,6 @@ class ClockHookStrategy : HookStrategy {
 
     @Volatile
     private var powerManager: PowerManager? = null
-
-    /** Formatters keyed by pattern + locale; only used on the main thread. */
-    private val formatterCache = object : LinkedHashMap<String, SimpleDateFormat>(8, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, SimpleDateFormat>?): Boolean = size > 8
-    }
 
     @Volatile
     private var latestConfig: StatusBarConfig = StatusBarConfig()
@@ -117,7 +112,8 @@ class ClockHookStrategy : HookStrategy {
                         }
                     }
 
-                    val res = chain.proceed()
+                    // The system writes its own time again with every minute. In between it would only undo ours.
+                    val res = if (inSecondTick) null else chain.proceed()
                     applyClockAndFont(module, clockView, mode, sb)
                     res
                 }?.let { handles.add(it) }
@@ -184,7 +180,7 @@ class ClockHookStrategy : HookStrategy {
             // Density & theme reloads reset MiuiClock fontSize and typeface without calling updateTime()!
             ReflectHelper.findMethodExactOrR8(clockCtrlCls, "onDensityOrFontScaleChanged")?.let { m ->
                 ReflectHelper.hookAfter(module, "${id}_ctrl_density", m) { chain, _ ->
-                    refreshControllerClocks(module, chain.thisObject, config.statusBar, updateOrigSize = true)
+                    refreshControllerClocks(module, chain.thisObject, config.statusBar)
                 }?.let { handles.add(it) }
             }
 
@@ -194,7 +190,7 @@ class ClockHookStrategy : HookStrategy {
                 Boolean::class.javaPrimitiveType!!
             )?.let { m ->
                 ReflectHelper.hookAfter(module, "${id}_ctrl_theme", m) { chain, _ ->
-                    refreshControllerClocks(module, chain.thisObject, config.statusBar, updateOrigSize = true)
+                    refreshControllerClocks(module, chain.thisObject, config.statusBar)
                 }?.let { handles.add(it) }
             }
         }
@@ -379,15 +375,14 @@ class ClockHookStrategy : HookStrategy {
     private fun refreshControllerClocks(
         module: XposedModule,
         ctrl: Any?,
-        sb: StatusBarConfig,
-        updateOrigSize: Boolean
+        sb: StatusBarConfig
     ) {
         if (ctrl == null) return
         val listeners = ReflectHelper.getFieldValue<Iterable<*>>(ctrl, "mClockListeners") ?: return
         for (item in listeners) {
             val clockView = item as? TextView ?: continue
             trackedClocks[System.identityHashCode(clockView)] = WeakReference(clockView)
-            if (updateOrigSize && clockView.textSize > 0f) {
+            if (clockView.textSize > 0f) {
                 clockView.setTag(TAG_ORIG_TEXT_SIZE_PX, clockView.textSize)
             }
             val mode = clockRole(clockView)
@@ -588,12 +583,6 @@ class ClockHookStrategy : HookStrategy {
         return pm?.isInteractive ?: true
     }
 
-    private fun formatterFor(pattern: String): SimpleDateFormat {
-        val locale = Locale.getDefault()
-        val key = locale.toLanguageTag() + "|" + pattern
-        return formatterCache.getOrPut(key) { SimpleDateFormat(pattern, locale) }
-    }
-
     private fun setLineModeIfChanged(clockView: TextView, multiline: Boolean) {
         // setSingleLine / setMaxLines request a layout even when the value is unchanged.
         if (clockView.isSingleLine == multiline) {
@@ -652,7 +641,7 @@ class ClockHookStrategy : HookStrategy {
                 else -> ""
             }
         } else if (mode == 0) {
-            buildQuickPattern(is24, sb)
+            if (sb.clockShowSeconds || sb.clockLeadingZero || sb.clockShowAmPm) quickClockPattern(sb, is24) else ""
         } else {
             ""
         }
@@ -662,7 +651,7 @@ class ClockHookStrategy : HookStrategy {
                 if (mode == SHADE_DATE || mode == 2) {
                     SegmentTokens.dateText(customPattern, now, Locale.getDefault())
                 } else {
-                    formatterFor(customPattern.replace("\\n", "\n")).format(now)
+                    SegmentTokens.format(customPattern.replace("\\n", "\n"), now, Locale.getDefault())
                 }
             }.getOrNull()
             if (formatted != null) {
@@ -756,19 +745,6 @@ class ClockHookStrategy : HookStrategy {
             clockView.setTag(TAG_SEGMENTS_KEY, key)
             clockView.text = content
         }
-    }
-
-    private fun buildQuickPattern(is24: Boolean, sb: StatusBarConfig): String {
-        if (!sb.clockShowSeconds && !sb.clockLeadingZero && !sb.clockShowAmPm) return ""
-        val hour = when {
-            is24 && sb.clockLeadingZero -> "HH"
-            is24 -> "H"
-            sb.clockLeadingZero -> "hh"
-            else -> "h"
-        }
-        val sec = if (sb.clockShowSeconds) ":ss" else ""
-        val ampm = if (!is24 && sb.clockShowAmPm) " a" else ""
-        return "$hour:mm$sec$ampm"
     }
 
     companion object {

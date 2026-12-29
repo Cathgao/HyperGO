@@ -32,6 +32,7 @@ import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.SystemBridge
 import com.eggfine.hypergo.hook.core.TempIoExecutor
 import com.eggfine.hypergo.hook.core.TempSourceCoordinator
+import com.eggfine.hypergo.hook.rules.systemui.HostIds
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
 import java.lang.ref.WeakReference
@@ -1042,13 +1043,13 @@ class BatteryHookStrategy : HookStrategy {
     }
 
     private fun resolveDimenPx(res: Resources, name: String, fallback: Int): Int {
-        val id = res.getIdentifier(name, "dimen", "com.android.systemui")
+        val id = HostIds.dimen(res, "com.android.systemui", name)
         if (id == 0) return fallback
         return runCatching { res.getDimensionPixelSize(id) }.getOrDefault(fallback)
     }
 
     private fun resolveDimenFloat(res: Resources, name: String, fallback: Float): Float {
-        val id = res.getIdentifier(name, "dimen", "com.android.systemui")
+        val id = HostIds.dimen(res, "com.android.systemui", name)
         if (id == 0) return fallback
         return runCatching { res.getDimension(id) }.getOrDefault(fallback)
     }
@@ -1113,6 +1114,9 @@ class BatteryHookStrategy : HookStrategy {
         val existingRunner = detailTv.getTag(DETAIL_RUNNER_TAG) as? Runnable
         if (existingRunner == null) {
             val runner = object : Runnable {
+                /** What the battery said at the last tick. */
+                private var reading: BatteryReading? = null
+
                 override fun run() {
                     if (!detailTv.isAttachedToWindow) {
                         detachTempSubscription(detailTv)
@@ -1135,6 +1139,7 @@ class BatteryHookStrategy : HookStrategy {
                         mainHandler.postDelayed(this, maxOf(intervalMs, DETAIL_IDLE_RECHECK_MS))
                         return
                     }
+                    val battery = readBattery(detailTv.context, batteryView).also { reading = it }
                     val needHwTemp = curCfg.batteryDetailShowTemp &&
                         curCfg.batteryDetailTempSource != BatteryTempSource.BATTERY.code
                     if (needHwTemp) {
@@ -1153,9 +1158,15 @@ class BatteryHookStrategy : HookStrategy {
                                 ) {
                                     return@subscribe
                                 }
+                                val value = hwTemp ?: Float.NaN
+                                // The tick has shown everything else already.
+                                if (detailTv.getTag(DETAIL_HW_TEMP_SRC_TAG) == srcCode && detailTv.getTag(DETAIL_HW_TEMP_TAG) == value) {
+                                    return@subscribe
+                                }
                                 detailTv.setTag(DETAIL_HW_TEMP_SRC_TAG, srcCode)
-                                detailTv.setTag(DETAIL_HW_TEMP_TAG, hwTemp ?: Float.NaN)
-                                updateBatteryDetailText(module, detailTv, batteryView, latestCfg, hwTemp)
+                                detailTv.setTag(DETAIL_HW_TEMP_TAG, value)
+                                val battery = reading ?: readBattery(detailTv.context, batteryView)
+                                updateBatteryDetailText(module, detailTv, batteryView, latestCfg, battery, hwTemp)
                             }
                             detailTv.setTag(DETAIL_TEMP_SUB_TAG, sub)
                         }
@@ -1166,13 +1177,13 @@ class BatteryHookStrategy : HookStrategy {
                         } else {
                             null
                         }
-                        updateBatteryDetailText(module, detailTv, batteryView, curCfg, cachedTemp)
+                        updateBatteryDetailText(module, detailTv, batteryView, curCfg, battery, cachedTemp)
                         tempCoordinator.requestRead(srcCode)
                     } else {
                         detachTempSubscription(detailTv)
                         detailTv.setTag(DETAIL_HW_TEMP_SRC_TAG, null)
                         detailTv.setTag(DETAIL_HW_TEMP_TAG, null)
-                        updateBatteryDetailText(module, detailTv, batteryView, curCfg, hwTempOverride = null)
+                        updateBatteryDetailText(module, detailTv, batteryView, curCfg, battery, hwTempOverride = null)
                     }
                     mainHandler.postDelayed(this, intervalMs)
                 }
@@ -1204,47 +1215,53 @@ class BatteryHookStrategy : HookStrategy {
         detailTv.setTextColor(tintOf(batteryView))
     }
 
+    private class BatteryReading(val isCharging: Boolean, val temperatureC: Float, val voltageV: Float, val currentNow: Int)
+
+    private fun readBattery(ctx: Context, batteryView: ViewGroup): BatteryReading {
+        val sticky: Intent? = runCatching {
+            ctx.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        }.getOrNull()
+        val status = sticky?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
+        val voltageMv = sticky?.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0) ?: 0
+        val bm = ctx.getSystemService(Context.BATTERY_SERVICE) as? BatteryManager
+        return BatteryReading(
+            isCharging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
+                status == BatteryManager.BATTERY_STATUS_FULL ||
+                (ReflectHelper.getFieldValue<Boolean>(batteryView, "mCharging") == true),
+            temperatureC = (sticky?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) ?: 0) / 10.0f,
+            voltageV = if (voltageMv > 100) voltageMv / 1000.0f else voltageMv.toFloat(),
+            currentNow = runCatching { bm?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW) ?: 0 }.getOrDefault(0)
+        )
+    }
+
     private fun updateBatteryDetailText(
         module: XposedModule,
         detailTv: TextView,
         batteryView: ViewGroup,
         sb: StatusBarConfig,
-        hwTempOverride: Float? = null
+        battery: BatteryReading,
+        hwTempOverride: Float?
     ) {
-        val ctx = detailTv.context
-        val sticky: Intent? = runCatching {
-            ctx.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
-        }.getOrNull()
-
-        val status = sticky?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
-        val isCharging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
-            status == BatteryManager.BATTERY_STATUS_FULL ||
-            (ReflectHelper.getFieldValue<Boolean>(batteryView, "mCharging") == true)
-
-        if (sb.batteryDetailChargingOnly && !isCharging) {
+        if (sb.batteryDetailChargingOnly && !battery.isCharging) {
             detailTv.visibility = View.GONE
             return
         }
 
         val useBatteryTemp = sb.batteryDetailTempSource == BatteryTempSource.BATTERY.code
         val tempC: Float? = if (useBatteryTemp) {
-            (sticky?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) ?: 0) / 10.0f
+            battery.temperatureC
         } else {
             // Never silently fall back to battery temperature when a hardware source is selected.
             hwTempOverride?.takeIf { it.isFinite() }
         }
-        val voltageMv = sticky?.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0) ?: 0
-        val voltageV = if (voltageMv > 100) voltageMv / 1000.0f else voltageMv.toFloat()
-
-        val bm = ctx.getSystemService(Context.BATTERY_SERVICE) as? BatteryManager
-        val rawNow = runCatching { bm?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW) ?: 0 }.getOrDefault(0)
+        val rawNow = battery.currentNow
         val currentMa = when (sb.batteryDetailCurrentRatio) {
             1 -> rawNow.toFloat()
             2 -> rawNow / 1000.0f
             else -> if (abs(rawNow) > 20_000) rawNow / 1000.0f else rawNow.toFloat()
         }
         val displayMa = if (sb.batteryDetailPositiveCurrent) abs(currentMa) else currentMa
-        val watts = abs(currentMa) * voltageV / 1000.0f
+        val watts = abs(currentMa) * battery.voltageV / 1000.0f
 
         val parts = mutableListOf<String>()
         if (sb.batteryDetailShowCurrent) {

@@ -50,6 +50,7 @@ import com.eggfine.hypergo.ui.tribute.IconPack
 import com.eggfine.hypergo.ui.tribute.Stills
 import com.eggfine.hypergo.ui.tribute.SystemApp
 import com.eggfine.hypergo.ui.tribute.SystemIcons
+import com.eggfine.hypergo.utils.IdleMemory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -190,7 +191,7 @@ private fun AgeCard(age: IconAge, chosen: Boolean, used: Boolean, all: Boolean, 
         Box(Modifier.size(CARD, CARD * 1.34f).clip(shape).background(LocalFlymeTones.current.track)) {
             Wallpaper(age, CARD, CARD * 1.34f)
             Column(Modifier.align(Alignment.Center), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                SAMPLE.chunked(2).forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { row.forEach { DeskIcon(age, it, 26.dp, all) } } }
+                SAMPLE.chunked(2).forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { row.forEach { DeskIcon(age, it, 26.dp, true, all) } } }
             }
             if (chosen) Box(Modifier.matchParentSize().border(2.dp, c.accent, shape))
             if (used) UsedMark(Modifier.align(Alignment.BottomEnd).padding(end = 6.dp, bottom = 6.dp))
@@ -216,7 +217,7 @@ private fun IconWall(age: IconAge, all: Boolean, apps: List<Shown>?) {
                 Row(Modifier.fillMaxWidth()) {
                     row.forEach { shown ->
                         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                            if (apps == null) Spacer(Modifier.size(ICON)) else DeskIcon(age, shown.app, ICON, all)
+                            if (apps == null) Spacer(Modifier.size(ICON)) else DeskIcon(age, shown.app, ICON, true, all)
                             Text(shown.label, Modifier.padding(horizontal = 2.dp).padding(top = 6.dp),
                                 color = if (age.era.dark) Color(0xFF3C4048) else Color.White, fontSize = 12.sp, lineHeight = 16.sp,
                                 maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -243,11 +244,11 @@ private fun Wallpaper(age: IconAge, wide: Dp, high: Dp, modifier: Modifier = Mod
     }
 }
 
+/** Without the [originals] it is a drawn one. */
 @Composable
-internal fun DeskIcon(age: IconAge, app: SystemApp, size: Dp, all: Boolean = true) {
+internal fun DeskIcon(age: IconAge, app: SystemApp, size: Dp, originals: Boolean, all: Boolean = true) {
     val context = LocalContext.current
     val px = with(LocalDensity.current) { size.roundToPx() }
-    val originals = missingPacks(FlymePack.ICONS).isEmpty()
     val picture by produceState(DeskPictures.ready(age, app, px, all, originals), age, app, px, all, originals) { value = DeskPictures.icon(context, age, app, px, all, originals) }
     Box(Modifier.size(size)) { picture?.let { Image(it, null, Modifier.fillMaxSize()) } }
 }
@@ -261,6 +262,10 @@ private object DeskPictures {
         override fun sizeOf(key: Key, value: ImageBitmap) = value.asAndroidBitmap().allocationByteCount
     }
     private var firmware: SystemIcons.Firmware? = null
+
+    init {
+        IdleMemory.whenHidden { cache.evictAll(); firmware = null }
+    }
 
     fun ready(age: IconAge, app: SystemApp, size: Int, all: Boolean, originals: Boolean): ImageBitmap? = cache[Key(age, app, size, size, all, originals)]
 

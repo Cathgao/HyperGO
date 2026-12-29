@@ -5,7 +5,6 @@ import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.All
 import top.yukonga.miuix.kmp.icon.symbol.AppSettings
 import top.yukonga.miuix.kmp.icon.symbol.Back
-import top.yukonga.miuix.kmp.icon.symbol.Battery
 import top.yukonga.miuix.kmp.icon.symbol.Bluetooth
 import top.yukonga.miuix.kmp.icon.symbol.Camera2
 import top.yukonga.miuix.kmp.icon.symbol.ChevronBackward
@@ -26,7 +25,6 @@ import top.yukonga.miuix.kmp.icon.symbol.Reset
 import top.yukonga.miuix.kmp.icon.symbol.Search
 import top.yukonga.miuix.kmp.icon.symbol.Settings
 import top.yukonga.miuix.kmp.icon.symbol.Share
-import top.yukonga.miuix.kmp.icon.symbol.SignalStrength
 import top.yukonga.miuix.kmp.icon.symbol.Sort1
 import top.yukonga.miuix.kmp.icon.symbol.Tune
 import top.yukonga.miuix.kmp.icon.symbol.Wlan
@@ -37,7 +35,6 @@ internal object HyperGoMiuixIcons {
     val All: ImageVector by lazy { MiuixIcons.Symbol.All.toImageVector() }
     val Back: ImageVector by lazy { MiuixIcons.Symbol.Back.toImageVector() }
     val Backward: ImageVector by lazy { MiuixIcons.Symbol.ChevronBackward.toImageVector() }
-    val Battery: ImageVector by lazy { MiuixIcons.Symbol.Battery.toImageVector() }
     val Bluetooth: ImageVector by lazy { MiuixIcons.Symbol.Bluetooth.toImageVector() }
     val Brightness: ImageVector by lazy { MiuixIcons.Symbol.DisplayBrightness.toImageVector() }
     val Camera: ImageVector by lazy { MiuixIcons.Symbol.Camera2.toImageVector() }
@@ -58,7 +55,6 @@ internal object HyperGoMiuixIcons {
     val Search: ImageVector by lazy { MiuixIcons.Symbol.Search.toImageVector() }
     val Settings: ImageVector by lazy { MiuixIcons.Symbol.Settings.toImageVector() }
     val SettingsFilled: ImageVector by lazy { MiuixIcons.Symbol.AppSettings.toImageVector() }
-    val SignalStrength: ImageVector by lazy { MiuixIcons.Symbol.SignalStrength.toImageVector() }
     val Sort: ImageVector by lazy { MiuixIcons.Symbol.Sort1.toImageVector() }
     val Tune: ImageVector by lazy { MiuixIcons.Symbol.Tune.toImageVector() }
     val Wlan: ImageVector by lazy { MiuixIcons.Symbol.Wlan.toImageVector() }

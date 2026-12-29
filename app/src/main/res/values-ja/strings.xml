@@ -861,6 +861,8 @@
     <string name="update_control">アップデート</string>
     <string name="disable_ota_validation_local_packages">任意のローカル更新パッケージを許可</string>
     <string name="disable_ota_validation_local_packages_summary">パッケージがこの端末に合うかどうかを確認しなくなります。間違ったものを選ぶと、端末が起動しなくなることがあります</string>
+    <string name="allow_older_security_patch">セキュリティパッチが古い更新を許可</string>
+    <string name="allow_older_security_patch_summary">パッチの日付が変更されていると、更新がタイムスタンプのエラーで失敗します。パッケージの署名は引き続き確認されます</string>
     <string name="block_new_version_pop_ups">新バージョンのポップアップと自動ダウンロードをブロック</string>
     <string name="block_silent_sota_component_updates">システムコンポーネントのサイレント更新をブロック</string>
     <string name="block_silent_sota_component_updates_summary">システムアプリがバックグラウンドで更新されなくなり、更新に含まれる修正も届きません</string>
@@ -1700,6 +1702,7 @@
     <string name="risk_signature_checks">改変または再署名されたパッケージもインストールできるようになります。悪意のあるパッケージがインストール済みのアプリを置き換え、データを読み取るおそれがあります。信頼できる提供元のパッケージだけをインストールし、不要になったらオフにしてください。</string>
     <string name="risk_protected_apps">システムに必要なアプリも削除できるようになります。誤って削除すると端末が起動しなくなることがあります。先にデータをバックアップしてください。</string>
     <string name="risk_ota_validation">選択したパッケージの検証が行われなくなります。別の機種用や破損したパッケージをインストールすると、端末が起動しなくなることがあります。インストール前に機種とバージョンを確認してください。</string>
+    <string name="risk_older_patch">他のモジュールがパッチの日付を変更している場合にのみ使用してください。更新のセキュリティパッチが端末より本当に古い場合、更新後にデータのロックを解除できなくなり、消去が必要になることがあります。先にデータをバックアップしてください。</string>
     <string name="risk_thermal_limits">端末が熱くなっても、速度の抑制やアプリの終了が行われなくなります。本体がかなり熱くなり、バッテリーの劣化が早まることがあります。温度に注意してください。</string>
     <string name="risk_fixed_debug_port">同じネットワーク上のどのデバイスからもデバッグポートへの接続を試せるようになります。信頼できるネットワークでのみ使用し、使い終わったらオフにしてください。</string>
 
@@ -1992,7 +1995,6 @@
     <string name="fly_coin_tails">裏</string>
     <string name="fly_coin_tap">コインをタップして投げる</string>
     <string name="fly_coin_tossing">回転中…</string>
-    <string name="fly_all_hint">mBack、小窓、軽量起動、片手操作、索引をまとめて切り替えます。設定は維持されます</string>
     <string name="fly_corner">コーナー小窓</string>
     <string name="fly_corner_hint">下隅から斜めにスワイプし、アプリの上で離すと小窓で開きます。… で全アプリを表示</string>
     <string name="fly_index">ホーム画面の索引</string>
@@ -2001,7 +2003,6 @@
     <string name="fly_light_hint">アプリ間の移動を小窓で開きます。例外を設定できます。導入後に端末を再起動してください</string>
     <string name="fly_hover">下にスワイプして片手操作</string>
     <string name="fly_hover_hint">バーを下にスワイプすると等倍で画面が下がります。有効中は縮小表示を一時停止</string>
-    <string name="fly_details">カスタマイズ</string>
     <string name="fly_side">起動する側</string>
     <string name="fly_both">両側</string>
     <string name="fly_left">左</string>
@@ -2045,7 +2046,6 @@
     <string name="fly_icon">アプリアイコンのサイズ</string>
     <string name="fly_dim">背景の暗さ</string>
     <string name="fly_accent">「その他」ボタンの色</string>
-    <string name="fly_duration">メニューと片手操作のアニメーション時間</string>
     <string name="fly_preview">スワイプして離すとアプリ名だけを表示します</string>
     <string name="fly_mute">消音</string>
     <string name="fly_unmute">消音解除</string>
@@ -2055,7 +2055,6 @@
     <string name="fly_full">全画面</string>
     <string name="fly_close">閉じる</string>
     <string name="fly_audio_error">この小窓の音量は調整できません</string>
-    <string name="fly_preview_side">プレビュー位置</string>
     <string name="fly_rule_limit">ルールは64件までです</string>
     <string name="mback_time">長押し時間</string>
     <string name="mback_width">バーの幅</string>

@@ -101,7 +101,15 @@ object HookReport {
     }
 
     /** A class, field or method the system does not have. Only counts while a feature is installed. */
-    fun missing(what: String) {
+    fun missing(what: String) = missing { what }
+
+    /** Without the text where nobody reads it. */
+    inline fun missing(what: () -> String) {
+        if (current != null) note(what())
+    }
+
+    @PublishedApi
+    internal fun note(what: String) {
         val feature = installing.get() ?: return
         synchronized(features) {
             if (feature.missing.size < MAX_MISSING) feature.missing += what.take(MAX_TEXT)

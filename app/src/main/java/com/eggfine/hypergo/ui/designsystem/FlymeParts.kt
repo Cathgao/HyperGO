@@ -104,9 +104,9 @@ internal fun FlymeLoading(modifier: Modifier = Modifier) {
 
 /** A row that acts at once instead of leading on. It has no arrow and speaks in the accent. */
 @Composable
-internal fun FlymeCommand(title: String, summary: String? = null, destructive: Boolean = false, enabled: Boolean = true, click: () -> Unit) {
+internal fun FlymeCommand(title: String, summary: String? = null, enabled: Boolean = true, click: () -> Unit) {
     val c = LocalHyperGoColors.current
-    val ink = if (destructive) LocalFlymeTones.current.error else c.accent
+    val ink = c.accent
     Column(Modifier.fillMaxWidth().hyperGoSearchHighlight(LocalHighlightedItemTitle.current == title)
         .clickable(enabled, role = Role.Button, onClick = click).padding(16.dp)) {
         Text(title, color = if (enabled) ink else ink.copy(.2f), fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.Medium)

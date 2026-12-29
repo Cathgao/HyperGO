@@ -32,7 +32,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -84,9 +83,9 @@ import com.eggfine.hypergo.ui.light.LightScene
 import com.eggfine.hypergo.ui.light.LocalLightCovered
 import com.eggfine.hypergo.ui.light.canMove
 import com.eggfine.hypergo.ui.light.customInk
+import com.eggfine.hypergo.ui.light.everyFrame
 import com.eggfine.hypergo.ui.light.statusInk
 import com.eggfine.hypergo.ui.status
-import kotlinx.coroutines.delay
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.Text
@@ -467,15 +466,10 @@ internal fun StatusShape(
                 motion.floatValue = 1f
                 return@repeatOnLifecycle
             }
-            var last = withFrameNanos { it }
-            while (true) {
-                delay(24L)
-                withFrameNanos { now ->
-                    val dt = ((now - last) / 1e9f).coerceAtMost(.1f)
-                    festivity.scenery.advance(dt, null, winter = false)
-                    motion.floatValue += dt
-                    last = now
-                }
+            everyFrame(24) {
+                val dt = it.coerceAtMost(.1f)
+                festivity.scenery.advance(dt, null, winter = false)
+                motion.floatValue += dt
             }
         }
     }
@@ -569,14 +563,7 @@ private fun slowTurn(isRunning: Boolean): State<Float> {
         if (!isRunning || isCovered) return@LaunchedEffect
         lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             if (!canMove(context)) return@repeatOnLifecycle
-            var last = withFrameNanos { it }
-            while (true) {
-                delay(24L)
-                withFrameNanos { now ->
-                    angle.floatValue = (angle.floatValue + (now - last) / 1e9f * 9f) % 360f
-                    last = now
-                }
-            }
+            everyFrame(24) { angle.floatValue = (angle.floatValue + it * 9f) % 360f }
         }
     }
     return angle

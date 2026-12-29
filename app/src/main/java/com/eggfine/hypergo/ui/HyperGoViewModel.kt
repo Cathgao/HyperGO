@@ -1,5 +1,7 @@
 package com.eggfine.hypergo.ui
 
+import com.eggfine.hypergo.data.Framework
+import com.eggfine.hypergo.data.RemoteFiles
 import java.time.LocalDateTime
 import java.time.MonthDay
 import java.io.ByteArrayOutputStream
@@ -10,10 +12,8 @@ import android.app.Application
 import android.content.Context
 import android.net.Uri
 import android.os.SystemClock
-import androidx.annotation.StringRes
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.eggfine.hypergo.FrameworkStatus
 import com.eggfine.hypergo.HyperGoApp
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.ModuleScopes
@@ -31,7 +31,6 @@ import com.eggfine.hypergo.data.ModuleLog
 import com.eggfine.hypergo.data.Project
 import com.eggfine.hypergo.data.ReportExporter
 import com.eggfine.hypergo.data.HyperGoPreferences
-import com.eggfine.hypergo.data.InstalledRootManager
 import com.eggfine.hypergo.data.LauncherIconHelper
 import com.eggfine.hypergo.data.RestartResult
 import com.eggfine.hypergo.data.RestartScope
@@ -40,23 +39,17 @@ import com.eggfine.hypergo.data.RootRestartHelper
 import com.eggfine.hypergo.data.RunningConfig
 import com.eggfine.hypergo.data.RunningConfigStore
 import com.eggfine.hypergo.data.ThemeMode
-import com.eggfine.hypergo.data.UiStyle
 import com.eggfine.hypergo.data.UpdateChecker
 import com.eggfine.hypergo.data.UpdateDownload
 import com.eggfine.hypergo.data.UpdateDownloader
 import com.eggfine.hypergo.data.UpdateException
 import com.eggfine.hypergo.hook.core.FrameworkCoreConfig
-import com.eggfine.hypergo.hook.core.NetworkSpeedStyle
 import com.eggfine.hypergo.hook.core.PrefKeys
-import com.eggfine.hypergo.hook.core.ReflectHelper
 import com.eggfine.hypergo.hook.core.SafeModeFuse
-import com.eggfine.hypergo.hook.core.SignalIconStyle
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.SystemBridge
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
-import com.eggfine.hypergo.hook.core.WifiIconStyle
 import com.eggfine.hypergo.ui.catalog.ConfigSnapshot
-import com.eggfine.hypergo.ui.catalog.PendingChanges
 import com.eggfine.hypergo.ui.catalog.RiskySetting
 import com.eggfine.hypergo.ui.catalog.SettingCatalog
 import com.eggfine.hypergo.ui.catalog.SettingEntry
@@ -84,285 +77,10 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-enum class HyperGoTab(@StringRes val labelRes: Int) {
-    HOME(R.string.tab_home),
-    FEATURES(R.string.tab_features),
-    SETTINGS(R.string.tab_settings),
-    ABOUT(R.string.tab_about)
-}
-
-enum class HyperGoPreset(@StringRes val titleRes: Int, @StringRes val subtitleRes: Int) {
-    IPHONE_ISLAND(
-        titleRes = R.string.dynamic_island_preset,
-        subtitleRes = R.string.dynamic_island_preset_summary
-    ),
-    HYPEROS4_CONNECT(
-        titleRes = R.string.hyperos_4_flagship_connectivity_preset,
-        subtitleRes = R.string.hyperos_4_flagship_connectivity_preset_summary
-    ),
-    HYPER_PURE(
-        titleRes = R.string.clean_and_quiet_preset,
-        subtitleRes = R.string.clean_and_quiet_preset_summary
-    ),
-    GEEK_STATUSBAR(
-        titleRes = R.string.power_user_status_bar_preset,
-        subtitleRes = R.string.power_user_status_bar_preset_summary
-    )
-}
-
-enum class HyperGoSubPage(@StringRes val titleRes: Int, val flymeDetail: Boolean = false) {
-    // Lists of pages, see HomeCategory
-    STATUS_BAR(R.string.page_status_bar),
-    HOME_GESTURES(R.string.page_home_gestures),
-    AI_DEVICES(R.string.page_ai_devices),
-    APPS(R.string.page_apps),
-    PRIVACY(R.string.page_privacy),
-    SYSTEM(R.string.page_system),
-
-    // Status bar
-    LAYOUT(R.string.page_layout),
-    DUAL_ROW(R.string.page_dual_row),
-    FUSED_ICON(R.string.fused_icon),
-    ICON_VISIBILITY(R.string.show_icons),
-    ICON_ARRANGEMENT(R.string.page_icon_arrangement),
-    TAP_GESTURES(R.string.page_tap_gestures),
-    CLOCK(R.string.clock),
-    FONT(R.string.section_variable_font),
-    MOBILE(R.string.page_mobile_signal),
-    STACKED_SIGNAL(R.string.two_row_stacked_signal),
-    NETWORK_TYPE(R.string.page_network_type),
-    WIFI(R.string.page_wifi),
-    NET_SPEED(R.string.network_speed),
-    BATTERY(R.string.battery),
-    BATTERY_INFO(R.string.live_battery_info_temperature_current_power),
-
-    HYPERISLAND(R.string.page_hyperisland),
-    NOTIF_CONTROL_CENTER(R.string.notifications_and_control_center),
-
-    // Home screen and gestures
-    GESTURE_BAR(R.string.gesture_bar_full_screen_and_floating),
-    FLYME(R.string.fly_title),
-    BACK_GESTURE(R.string.back_gesture_area_and_haptics),
-    AI_KEY(R.string.ai_key),
-    SMALL_SCREEN(R.string.small_screen),
-    RECENTS(R.string.page_recents),
-    FLOATING_WINDOWS(R.string.page_floating_windows),
-
-    // AI and connected devices
-    HYPER_AI(R.string.page_hyperai_taplus),
-    BLUETOOTH_AUDIO(R.string.page_bluetooth_headsets),
-    HYPER_CONNECT(R.string.hyperconnect),
-    CARWITH(R.string.carwith),
-    REAR_DISPLAY(R.string.page_rear_display),
-
-    // Apps and installation
-    INSTALL(R.string.page_install_restrictions),
-    PACKAGE_INSTALLER(R.string.package_installer),
-    ADS(R.string.page_ads),
-    APP_STORE(R.string.page_app_store),
-    UPDATER(R.string.app_system_updates),
-    BROWSER(R.string.page_browser_downloads),
-    THEMES(R.string.themes),
-    FONT_WORKSHOP(R.string.page_font_workshop),
-
-    // Privacy and security
-    ANTI_FRAUD(R.string.page_anti_fraud),
-    PERMISSIONS(R.string.page_permissions),
-    LOCK_PRIVACY(R.string.page_lock_privacy),
-
-    // System
-    DISPLAY_SOUND(R.string.page_display_sound),
-    BACKGROUND(R.string.page_background),
-    WIRELESS_DEBUGGING(R.string.page_wireless_debugging),
-    CALLS_MESSAGES(R.string.page_calls_messages),
-    SIM_NFC(R.string.page_sim_nfc),
-    KEYBOARD(R.string.page_keyboards),
-    FILES_BACKUP(R.string.page_files_backup),
-    SHARE_SEARCH(R.string.page_share_search),
-    SYSTEM_SETTINGS(R.string.page_settings_app),
-    MY_DEVICE(R.string.page_my_device),
-
-    // Opened from the settings tab
-    APPEARANCE(R.string.appearance),
-    LIGHT_WORKSHOP(R.string.page_light_workshop),
-    SCOPE_HOT_RELOAD(R.string.scopes_and_hot_reload),
-    DIAGNOSTICS_LOGS(R.string.page_run_record),
-    FULL_LOG(R.string.run_export_log),
-    ADVANCED_TOOLS(R.string.page_advanced_tools),
-    SHARE_SETTINGS(R.string.page_share_settings),
-    IMPORT_SETTINGS(R.string.page_import_settings),
-
-    /** Everything that differs from the defaults, across all pages. */
-    MODIFIED(R.string.page_modified_settings),
-
-    // Separate back-stack destinations. The existing FLYME entry still owns sharing and reset.
-    FLYME_MBACK(R.string.mback_title, true),
-    FLYME_INDEX(R.string.fly_index, true),
-    FLYME_HOVER(R.string.fly_hover, true),
-    FLYME_CORNER(R.string.fly_corner, true),
-    FLYME_LIGHT(R.string.fly_light, true),
-    FLYME_WINDOWS(R.string.fly_window, true),
-    FLYME_STYLE(R.string.fly_style, true),
-    FLYME_ALIVE(R.string.alive_title, true),
-    FLYME_ALIVE_ALL(R.string.alive_title, true),
-    FLYME_ICONS(R.string.fly_icons, true)
-}
-
-/** The module log as far as it can be read. */
-sealed interface FullLog {
-    data object Loading : FullLog
-    data object NeedsRoot : FullLog
-    data class Entries(val list: List<LogEntry>) : FullLog
-}
-
 /** The name the phone shows for an app. */
 internal fun Context.nameOf(packageName: String): String = runCatching {
     packageManager.getApplicationLabel(packageManager.getApplicationInfo(packageName, 0)).toString()
 }.getOrDefault(packageName)
-
-/** A short message at the bottom of the screen, optionally with an undo button. */
-data class HyperGoMessage(val text: String, val canUndo: Boolean = false)
-
-/** A switch that was turned on for the first time and waits for the user to accept its risk. */
-data class RiskPrompt(val setting: RiskySetting)
-
-/** A light while it is in the light workshop. Nothing is stored before the user saves it. */
-data class LightDraft(
-    val light: CustomLight,
-    /** How it was when the workshop was opened. */
-    val start: CustomLight,
-    val isNew: Boolean,
-    val prompt: Prompt? = null
-) {
-    enum class Prompt { NAME, DISCARD }
-
-    val isChanged: Boolean get() = light != start
-}
-
-/** The home page has room for this many recent pages. */
-internal const val RECENT_PAGES_ON_HOME = 4
-
-/** Pages that most people come for, the most popular first. More than fit, as opened ones are left out. */
-private val SUGGESTED_PAGES = listOf(
-    HyperGoSubPage.CLOCK,
-    HyperGoSubPage.GESTURE_BAR,
-    HyperGoSubPage.BATTERY,
-    HyperGoSubPage.ADS,
-    HyperGoSubPage.DUAL_ROW,
-    HyperGoSubPage.FUSED_ICON,
-    HyperGoSubPage.INSTALL,
-    HyperGoSubPage.FLOATING_WINDOWS,
-    HyperGoSubPage.NET_SPEED
-)
-
-data class HyperGoUiState(
-    val appearance: Appearance = Appearance(),
-    val themeMode: ThemeMode = ThemeMode.SYSTEM,
-    /** What today is, whether or not the app shows it. */
-    val today: Festival? = null,
-    val birthday: MonthDay? = null,
-    val holidayNumber: Int = 0,
-    val yearEnd: Boolean = false,
-    val festiveEnabled: Boolean = true,
-    val predictiveBackEnabled: Boolean = false,
-    val selectedTab: HyperGoTab = HyperGoTab.HOME,
-    /** Opened pages, the visible one last. */
-    val pageStack: List<HyperGoSubPage> = emptyList(),
-    val isSearching: Boolean = false,
-    val searchQuery: String = "",
-    val moduleEnabled: Boolean = true,
-    val debugLogEnabled: Boolean = false,
-    val statusBar: StatusBarConfig = StatusBarConfig(),
-    val system: SystemModulesConfig = SystemModulesConfig(),
-    val framework: FrameworkStatus = FrameworkStatus(),
-    /** False for a moment after launch, while LSPosed may still be connecting. */
-    val frameworkChecked: Boolean = false,
-    /** What the hooked apps were started with; the difference to [system] waits for a restart. */
-    val running: RunningConfig = RunningConfig(),
-    val feedback: HyperGoMessage? = null,
-    val fullLog: FullLog = FullLog.Loading,
-    val isExporting: Boolean = false,
-    /** `null` until GitHub has answered once. */
-    val stars: Int? = null,
-    /** What the hooked apps report; `null` while the system does not answer. */
-    val hookReports: HookReports? = null,
-    val nativeHomeFuseTripped: Boolean = false,
-    val terminalOutput: String = "",
-    val prefsSnapshot: Map<String, Any?> = emptyMap(),
-    val restartInProgress: Boolean = false,
-    val riskPrompt: RiskPrompt? = null,
-    /** Settings on their way out, and in. */
-    val shareDraft: ShareDraft? = null,
-    val importDraft: ImportDraft? = null,
-    val needsRootAuthPrompt: Boolean = false,
-    val installedRootManager: InstalledRootManager? = null,
-    val highlightedRow: HighlightedRow? = null,
-    /** Pages for hardware this phone does not have. They say so, and are not suggested anywhere. */
-    val unsupportedPages: Set<HyperGoSubPage> = emptySet(),
-    val pinned: List<PinnedItem> = emptyList(),
-    /** Pages opened last, newest first. */
-    val recentPages: List<HyperGoSubPage> = emptyList(),
-    val updateCheckEnabled: Boolean = true,
-    /** A newer version, unless the user ignores it. */
-    val update: AppVersion? = null,
-    val lights: List<CustomLight> = emptyList(),
-    val lightDraft: LightDraft? = null,
-    val updateDownload: UpdateDownload = UpdateDownload.None
-) {
-    val uiStyle: UiStyle get() = appearance.theme.uiStyle
-
-    val festival: Festival? get() = today.takeIf { festiveEnabled }
-
-    /** Features that kept failing, and apps that kept crashing, until HyperGO turned itself off there. */
-    val trippedCount: Int
-        get() = (hookReports?.let { it.stopped.size + it.paused.size } ?: 0) + if (nativeHomeFuseTripped) 1 else 0
-
-    val activeSubPage: HyperGoSubPage? get() = pageStack.lastOrNull()
-
-    val config: ConfigSnapshot get() = ConfigSnapshot(statusBar, system)
-
-    /** Changes that wait for a restart; empty while nothing is hooked or HyperGO is paused. */
-    val pendingChanges: List<PendingChanges> by lazy(LazyThreadSafetyMode.NONE) {
-        if (framework.isBound && moduleEnabled) {
-            SettingCatalog.pending(running.system, running.systemUiHooked, config)
-        } else {
-            emptyList()
-        }
-    }
-
-    val modifiedSettings: List<SettingEntry> by lazy(LazyThreadSafetyMode.NONE) {
-        SettingCatalog.modified(config)
-    }
-
-    /** Number of settings in use per page, as shown on the home page. */
-    val activeCounts: Map<HyperGoSubPage, Int> by lazy(LazyThreadSafetyMode.NONE) {
-        SettingCatalog.activeCounts(config)
-    }
-
-    /** What the home page shows of [pinned] and [recentPages]. */
-    val pinnedOnHome: List<PinnedItem> get() = pinned.filter { it.page !in unsupportedPages }
-
-    val recentOnHome: List<HyperGoSubPage>
-        get() = (recentPages - unsupportedPages - pinned.filterIsInstance<PinnedItem.Page>().map { it.page }.toSet())
-            .take(RECENT_PAGES_ON_HOME)
-
-    /** What to look at first, until the user has pages of their own to come back to. */
-    val suggestedOnHome: List<HyperGoSubPage>
-        get() = if (recentPages.size >= RECENT_PAGES_ON_HOME) {
-            emptyList()
-        } else {
-            (SUGGESTED_PAGES - unsupportedPages - recentPages.toSet() - pinned.map { it.page }.toSet()).take(RECENT_PAGES_ON_HOME)
-        }
-
-    /** A shared control (e.g. mBack) appears on both pages, but belongs to one category. */
-    fun activeCount(category: HomeCategory): Int {
-        val pages = category.subPages.ifEmpty { listOf(category.page) }
-        val snapshot = config
-        return modifiedSettings.count {
-            it.page in pages && it.page !in unsupportedPages && it.isActiveOn(it.page, snapshot)
-        }
-    }
-}
 
 class HyperGoViewModel(application: Application) : AndroidViewModel(application) {
     private val prefs = HyperGoPreferences(application)
@@ -389,7 +107,6 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                     )
                 )
             },
-            installedRootManager = RootRestartHelper.detectInstalledRootManager(application),
             unsupportedPages = if (ModuleScopes.hasRearDisplay) emptySet() else setOf(HyperGoSubPage.REAR_DISPLAY),
             pinned = prefs.pinnedKeys.mapNotNull(PinnedItem::fromKey),
             recentPages = prefs.recentPageNames.mapNotNull { name -> HomeCategory.shortcutPages.firstOrNull { it.name == name } }
@@ -408,8 +125,11 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
             localState.value = localState.value.copy(frameworkChecked = true)
         }
         viewModelScope.launch {
-            HyperGoApp.frameworkStatus.collect { fw ->
-                if (fw.isBound) {
+            var isKnown = false
+            Framework.status.collect { fw ->
+                if (fw.isBound && isKnown) {
+                    refreshHookReports()
+                } else if (fw.isBound) {
                     finishSaving()
                     val syncedStatusBar = prefs.readStatusBarConfig()
                     val syncedSystem = prefs.readSystemConfig().let { loaded ->
@@ -433,13 +153,14 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                         refreshLauncherFuse()
                     }
                 }
+                isKnown = fw.isBound
             }
         }
     }
 
     val uiState: StateFlow<HyperGoUiState> = combine(
         localState,
-        HyperGoApp.frameworkStatus
+        Framework.status
     ) { local, fw ->
         local.copy(framework = fw)
     }.stateIn(
@@ -951,129 +672,9 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun applyPreset(preset: HyperGoPreset) {
-        val current = localState.value
         undoable(HyperGoApp.str(R.string.preset_applied, HyperGoApp.str(preset.titleRes))) {
-            when (preset) {
-                HyperGoPreset.IPHONE_ISLAND -> store(
-                    statusBar = current.statusBar.copy(
-                        islandAlwaysOn = true,
-                        islandUnlockWhitelist = true,
-                        islandUnlockMediaMiniWindow = true,
-                        stackedSignalEnabled = true,
-                        stackedSignalStyle = SignalIconStyle.IOS26.code,
-                        wifiCustomIconStyle = WifiIconStyle.IOS26.code,
-                        wifiHideActivity = true,
-                        mobileHideActivity = true
-                    )
-                )
-
-                HyperGoPreset.HYPEROS4_CONNECT -> store(
-                    system = current.system.copy(
-                        subScreen = current.system.subScreen.copy(
-                            unlockAllAppsAndPin = true,
-                            enableLiveBoardAndLyric = true,
-                            paUnlockUnlimitedWidgets = true
-                        ),
-                        island4 = current.system.island4.copy(
-                            bridgeProgressToIsland = true,
-                            unlockAiNotifSummaryAndFocus = true,
-                            enhanceIslandGestures = true,
-                            lockscreenFlashlightAutoOn = true
-                        ),
-                        hyperAi = current.system.hyperAi.copy(
-                            unlockRecognizeBlacklist = true,
-                            unlockGlobalAiWritingAndMemory = true,
-                            removeAllAiWatermarks = true,
-                            openAiLinksInAnyBrowser = true,
-                            portalOpenInAnyBrowser = true
-                        ),
-                        connectAudio = current.system.connectAudio.copy(
-                            btUnlockIslandPopupWhitelist = true,
-                            btEnhanceAirPodsAndHeadset = true,
-                            voipUnlockAllAppsRecording = true,
-                            carWithUnlockAllApps = true,
-                            hcUnlockAppleWatchNotifFilter = true,
-                            hcUnlockMirrorCastAndClipboard = true
-                        )
-                    )
-                )
-
-                HyperGoPreset.HYPER_PURE -> store(
-                    system = current.system.copy(
-                        market = current.system.market.copy(
-                            skipSplashAd = true,
-                            blockPageAndSearchAds = true,
-                            blockUpdateDialog = true,
-                            hideAppSecurityCheck = true,
-                            disableCustomizeIcon = true,
-                            blockBgAppMonitor = true
-                        ),
-                        packageInstaller = current.system.packageInstaller.copy(
-                            disableAdsAndRecommend = true,
-                            disableRiskAndSafeMode = true,
-                            disableInstallCountLimit = true,
-                            disableCloudVirusScan = true,
-                            showExtendedApkInfo = true
-                        ),
-                        security = current.system.security.copy(
-                            skipHighRiskCountdown = true,
-                            bypassUsbInstallAndA11yGuard = true,
-                            removeChainLaunchDialog = true,
-                            blockMalwareAppNotification = true,
-                            removeAppInfoReportButton = true,
-                            cleanSecurityHomeCards = true,
-                            skipSecuritySplash = true,
-                            cleanSidebarGameVideoToolbox = true,
-                            networkAssistantBlockAds = true,
-                            blockMiuiAnalytics = true
-                        ),
-                        updater = current.system.updater.copy(
-                            blockAutoUpdateDialog = true,
-                            blockSotaUpdates = true
-                        ),
-                        downloads = current.system.downloads.copy(
-                            blockXlDownloadDir = true,
-                            hideXunleiBrand = true,
-                            showFullDownloadUrl = true
-                        ),
-                        browser = current.system.browser.copy(
-                            skipSplashAndAds = true,
-                            blockUpdateCheck = true
-                        ),
-                        themeManager = current.system.themeManager.copy(
-                            skipSplashAndAds = true
-                        ),
-                        commModem = current.system.commModem.copy(
-                            mmsBlockAdsAndButtons = true,
-                            contactsBlockAds = true
-                        ),
-                        utilitiesIme = current.system.utilitiesIme.copy(
-                            remoteControllerBlockAds = true
-                        ),
-                        shareSearchNfc = current.system.shareSearchNfc.copy(
-                            shareBlockPinnedXiaoaiAndPin = true
-                        )
-                    )
-                )
-
-                HyperGoPreset.GEEK_STATUSBAR -> store(
-                    statusBar = current.statusBar.copy(
-                        clockEnabled = true,
-                        clockGeekMode = false,
-                        clockShowSeconds = true,
-                        clockFixedWidth = true,
-                        netSpeedEnabled = true,
-                        netSpeedStyle = NetworkSpeedStyle.SINGLE_LINE.code,
-                        netSpeedUnitStyle = 1,
-                        netSpeedRefreshSec = 1,
-                        batteryDetailEnabled = true,
-                        batteryDetailShowTemp = true,
-                        batteryDetailShowCurrent = true,
-                        batteryDetailShowPower = true,
-                        batteryDetailDualRow = true
-                    )
-                )
-            }
+            val changed = preset.applyTo(localState.value.config)
+            store(changed.statusBar, changed.system)
         }
     }
 
@@ -1120,12 +721,15 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
 
     fun exportBackupToUri(uri: Uri) {
         val ctx = getApplication<Application>()
-        val res = BackupAndRestoreHelper.exportToUri(ctx, prefs, uri)
-        val msg = res.fold(
-            onSuccess = { count -> HyperGoApp.str(R.string.settings_exported_items, count) },
-            onFailure = { e -> HyperGoApp.str(R.string.export_failed, e.message ?: e.javaClass.simpleName) }
-        )
-        showMessage(msg)
+        viewModelScope.launch {
+            // A provider may well be a cloud.
+            val res = withContext(Dispatchers.IO) { BackupAndRestoreHelper.exportToUri(ctx, prefs, uri) }
+            val msg = res.fold(
+                onSuccess = { count -> HyperGoApp.str(R.string.settings_exported_items, count) },
+                onFailure = { e -> HyperGoApp.str(R.string.export_failed, e.message ?: e.javaClass.simpleName) }
+            )
+            showMessage(msg)
+        }
     }
 
     /** Opens the page to share settings from; [page] is where they belong, `null` offers all of them. */
@@ -1263,7 +867,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                         ?: return@runCatching HyperGoApp.str(R.string.couldnt_read_file)
                     if (bytes.isEmpty()) return@runCatching HyperGoApp.str(R.string.file_is_empty)
                     if (bytes.size > maxBytes) return@runCatching HyperGoApp.str(R.string.file_is_too_large)
-                    isImported = HyperGoApp.writeRemoteFile(targetFileName, bytes)
+                    isImported = RemoteFiles.write(targetFileName, bytes)
                     if (isImported) HyperGoApp.str(R.string.imported_kb, bytes.size / 1024) else HyperGoApp.str(R.string.framework_not_connected_nothing_was_written)
                 }.getOrElse { HyperGoApp.str(R.string.import_failed) }
             }
@@ -1290,7 +894,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                     val bytes = ByteArrayOutputStream().also {
                         picture.compress(Bitmap.CompressFormat.WEBP_LOSSY, 92, it)
                     }.toByteArray()
-                    HyperGoApp.writeRemoteFile(file, bytes)
+                    RemoteFiles.write(file, bytes)
                 }.getOrNull()
             }
             when (stored) {
@@ -1303,23 +907,18 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
 
     /** Makes a font from the workshop the status bar font. */
     fun useStatusBarFont(bytes: ByteArray) {
-        if (HyperGoApp.writeRemoteFile(PrefKeys.REMOTE_FILE_CUSTOM_FONT, bytes)) {
-            updateStatusBar { it.copy(fontEnabled = true, fontMode = 2, fileRevision = it.fileRevision + 1) }
-            showMessage(HyperGoApp.str(R.string.workshop_status_bar_font_set))
-        } else {
-            showMessage(HyperGoApp.str(R.string.framework_not_connected_nothing_was_written))
+        viewModelScope.launch {
+            if (withContext(Dispatchers.IO) { RemoteFiles.write(PrefKeys.REMOTE_FILE_CUSTOM_FONT, bytes) }) {
+                updateStatusBar { it.copy(fontEnabled = true, fontMode = 2, fileRevision = it.fileRevision + 1) }
+                showMessage(HyperGoApp.str(R.string.workshop_status_bar_font_set))
+            } else {
+                showMessage(HyperGoApp.str(R.string.framework_not_connected_nothing_was_written))
+            }
         }
     }
 
     fun refreshFramework() {
-        HyperGoApp.refreshFrameworkStatus()
-    }
-
-    fun refreshRootManagerStatus() {
-        val ctx = getApplication<Application>()
-        localState.value = localState.value.copy(
-            installedRootManager = RootRestartHelper.detectInstalledRootManager(ctx)
-        )
+        viewModelScope.launch(Dispatchers.IO) { Framework.refresh() }
     }
 
     fun dismissRootAuthPrompt() {
@@ -1409,13 +1008,13 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun requestMissingScopes(missing: List<String>) {
-        HyperGoApp.requestMissingScopes(missing) { _, msg ->
+        Framework.requestMissingScopes(missing) { _, msg ->
             showMessage(msg)
         }
     }
 
     fun triggerHotReload() {
-        HyperGoApp.triggerHotReloadTargets { msg ->
+        Framework.triggerHotReloadTargets { msg ->
             showMessage(msg)
             refreshReportsSoon()
         }
@@ -1581,7 +1180,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun refreshHookReports() {
-        if (!HyperGoApp.frameworkStatus.value.isBound) return
+        if (!Framework.status.value.isBound) return
         viewModelScope.launch {
             val reports = HookReports.read()
             localState.value = localState.value.copy(hookReports = reports)
@@ -1646,7 +1245,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         localState.value = localState.value.copy(isExporting = true)
         viewModelScope.launch {
             val app = getApplication<Application>()
-            val framework = HyperGoApp.frameworkStatus.value
+            val framework = Framework.status.value
             val reports = HookReports.read()
             val problems = reports?.let { RunRecord.of(it, localState.value.config).problems }.orEmpty().map {
                 "${it.packageName}：${app.getString(it.page.titleRes)}，${it.details.replace("\n", " | ")}"

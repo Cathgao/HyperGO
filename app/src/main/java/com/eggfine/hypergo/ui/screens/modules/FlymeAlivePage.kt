@@ -98,6 +98,7 @@ internal fun FlymeAlivePage(contentPadding: PaddingValues, modifier: Modifier, w
     }
     val missing = remember(version) { AlivePack.entries.filterTo(hashSetOf()) { !it.isHere(context) } }
     val shelf = Shelf(version, active, missing, packs, { pickPhoto(false) }) { open = it.id }
+    val scope = rememberCoroutineScope()
     val removable = remember(version, active, packs.keys) { AlivePacks.removable(context, active?.let(AliveCatalog::find)) }
 
     HyperGoPageList(contentPadding, modifier) {
@@ -123,8 +124,11 @@ internal fun FlymeAlivePage(contentPadding: PaddingValues, modifier: Modifier, w
             HyperGoDialogButton(stringResource(R.string.cancel), { removing = false }, Modifier.weight(1f))
             HyperGoDialogButton(stringResource(R.string.light_delete), {
                 removing = false
-                AlivePacks.remove(context, removable)
-                version = settings.version
+                val gone = removable
+                scope.launch {
+                    AlivePacks.remove(context, gone)
+                    version = settings.version
+                }
             }, Modifier.weight(1f), isPrimary = true)
         })
     HyperGoModalDialog(show = asking, title = stringResource(R.string.alive_allow_title), summary = stringResource(R.string.alive_allow_hint),

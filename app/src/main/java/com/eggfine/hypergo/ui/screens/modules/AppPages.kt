@@ -423,6 +423,13 @@ fun SystemUpdatePage(
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
+                    title = stringResource(R.string.allow_older_security_patch),
+                    summary = stringResource(R.string.allow_older_security_patch_summary),
+                    checked = config.updater.allowOlderPatch,
+                    onCheckedChange = { v -> onUpdate.updater { it.copy(allowOlderPatch = v) } }
+                )
+                HyperGoDivider()
+                HyperGoSwitchItem(
                     title = stringResource(R.string.block_new_version_pop_ups),
                     checked = config.updater.blockAutoUpdateDialog,
                     onCheckedChange = { v -> onUpdate.updater { it.copy(blockAutoUpdateDialog = v) } }

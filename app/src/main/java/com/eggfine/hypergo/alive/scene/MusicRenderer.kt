@@ -40,6 +40,8 @@ internal class MusicRenderer(variant: Int, private val colors: () -> FloatArray)
         AliveScene.UNLOCKED -> 7.5f
     }
 
+    override fun still(scene: AliveScene) = !playing
+
     override fun framesPerSecond(speed: Float, moving: Boolean) = 90
 
     override fun playing(playing: Boolean) {

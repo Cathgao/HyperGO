@@ -2,7 +2,7 @@ package com.eggfine.hypergo.data
 
 import android.annotation.SuppressLint
 import android.os.Build
-import com.eggfine.hypergo.FrameworkStatus
+import com.eggfine.hypergo.data.FrameworkStatus
 
 /** What a report has to name about the phone. */
 object DeviceInfo {

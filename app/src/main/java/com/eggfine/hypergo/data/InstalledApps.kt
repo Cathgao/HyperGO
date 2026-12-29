@@ -3,6 +3,7 @@ package com.eggfine.hypergo.data
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import com.eggfine.hypergo.hook.core.packageList
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.text.Collator
@@ -11,8 +12,6 @@ data class InstalledApp(val packageName: String, val label: String)
 
 /** The apps on this phone that HyperGO can see. */
 object InstalledApps {
-
-    private val SEPARATORS = charArrayOf(',', ';', '\n', '\r', ' ', '\t')
 
     /** HyperOS asks the user before an app may read the list of installed apps. */
     const val LIST_PERMISSION = "com.android.permission.GET_INSTALLED_APPS"
@@ -42,8 +41,7 @@ object InstalledApps {
     }.getOrDefault(packageName)
 
     /** Splits a stored list the same way the hooks do. */
-    fun parsePackages(value: String): List<String> =
-        value.split(*SEPARATORS).filter { it.isNotEmpty() }.distinct()
+    fun parsePackages(value: String): List<String> = packageList(value)
 
     fun formatPackages(packages: List<String>): String = packages.joinToString(",")
 }

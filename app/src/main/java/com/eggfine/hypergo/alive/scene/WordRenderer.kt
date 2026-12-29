@@ -167,6 +167,8 @@ internal class WordRenderer(context: Context, private val setup: WordSetup) : Al
 
     override fun awakeSeconds(scene: AliveScene) = .1f
 
+    override fun still(scene: AliveScene) = true
+
     override fun framesPerSecond(speed: Float, moving: Boolean) = 120
 
     override fun resize(width: Int, height: Int) {

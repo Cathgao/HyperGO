@@ -18,11 +18,11 @@ internal abstract class AliveRenderer {
         private set
     protected val screen: GlMesh by lazy { Shapes.screen().mesh() }
 
-    /** Whether the wallpaper wants the depth of the surface cleared and tested. */
-    open val solid: Boolean get() = false
-
     /** How long the picture keeps moving after the phone changes its state. */
     open fun awakeSeconds(scene: AliveScene): Float = 10f
+
+    /** Whether nothing moves in [scene] once the way there is over. What still changes it asks for with [redraw]. */
+    open fun still(scene: AliveScene): Boolean = false
 
     /** How long the picture takes to come to rest. */
     open val slowDown: Float get() = 3f

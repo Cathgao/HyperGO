@@ -138,8 +138,8 @@ class FontFile private constructor(private val sfntVersion: Int, private val tab
         val os2 = tables["OS/2"]
         val old = Slice(hhea)
         val typo = os2 != null && os2.size >= 78 && os2.u16(62) and USE_TYPO_METRICS != 0
-        val ascent = if (typo) os2!!.i16(68) else old.i16(4)
-        val descent = if (typo) os2!!.i16(70) else old.i16(6)
+        val ascent = if (typo) os2.i16(68) else old.i16(4)
+        val descent = if (typo) os2.i16(70) else old.i16(6)
         val up = if (adjust.systemLineHeight) SYSTEM_ASCENT else ascent / unitsPerEm.toFloat()
         val down = if (adjust.systemLineHeight) SYSTEM_DESCENT else -descent / unitsPerEm.toFloat()
         val newAscent = ((up + adjust.offset) * em).roundToInt()

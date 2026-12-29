@@ -13,6 +13,7 @@ import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.HookLogger
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import com.eggfine.hypergo.hook.core.StatusBarConfig
+import com.eggfine.hypergo.hook.rules.systemui.HostIds
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
 import java.lang.ref.WeakReference
@@ -436,7 +437,7 @@ class StatusBarRowLayoutStrategy : HookStrategy {
     ).let { if (abs(it) < 0.5f) 0f else it }
 
     private fun findChild(root: ViewGroup, idName: String): View? {
-        val id = root.resources.getIdentifier(idName, "id", root.context.packageName)
+        val id = HostIds.id(root.resources, root.context.packageName, idName)
         return if (id != 0) root.findViewById(id) else null
     }
 

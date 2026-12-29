@@ -105,16 +105,17 @@ internal fun FeatureRow(
     val isSupported = feature.targetPage !in state.unsupportedPages
     val works = isSupported && entry?.closedGate(state.config) == null
 
-    val isOn = feature.getStatusBarBool?.invoke(state.statusBar) ?: feature.getSystemBool?.invoke(state.system)
-    if (isOn != null && works) {
+    val switch = feature.switch
+    if (switch != null && works) {
         HyperGoLinkedSwitchItem(
             icon = feature.targetPage.icon,
             title = title,
             summary = place,
-            checked = isOn,
+            checked = switch.isOn(state.config),
             onCheckedChange = { checked ->
-                feature.setStatusBarBool?.let { set -> onUpdateStatusBar { set(it, checked) } }
-                feature.setSystemBool?.let { set -> onUpdateSystem { set(it, checked) } }
+                val next = switch.turn(state.config, checked)
+                if (next.statusBar != state.statusBar) onUpdateStatusBar { switch.turn(state.config.copy(statusBar = it), checked).statusBar }
+                if (next.system != state.system) onUpdateSystem { switch.turn(state.config.copy(system = it), checked).system }
             },
             onOpen = { onOpen(feature) }
         )

@@ -122,6 +122,7 @@
     <string name="search_kw_mkt_tab_game">게임 순위 랭킹 차트 ai 에이전트 혜택 리워드 탐색 발견 카테고리 마이 앱 스토어 하단 탭 숨기기 game</string>
     <string name="search_kw_mkt_tab_agent">ai 에이전트 agent 앱 스토어 하단 탭</string>
     <string name="search_kw_upd_ota">시스템 업데이트 ota 검증 패키지 직접 수동 선택 리커버리 플래시 support_ota_validate 끄기</string>
+    <string name="search_kw_upd_patch">타임스탬프 오류 보안 패치 날짜 다운그레이드 업데이트 실패 ota spl</string>
     <string name="search_kw_upd_block">시스템 업데이트 팝업 자동 다운로드 업데이트 차단</string>
     <string name="search_kw_upd_sota">sota xms 자동 업데이트 백그라운드 업데이트 시스템 구성요소 업데이트 알림 없는</string>
     <string name="search_kw_upd_sota_filter">sota 필터 패키지 이름 특정 패키지 자동 업데이트 차단 앱의 SOTA만</string>

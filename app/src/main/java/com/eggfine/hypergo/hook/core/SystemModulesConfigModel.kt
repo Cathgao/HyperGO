@@ -32,6 +32,7 @@ object SystemPrefKeys {
 
     // === System Updater (com.android.updater) ===
     const val UPD_DISABLE_OTA_VALIDATE = "upd_disable_ota_validate"
+    const val UPD_ALLOW_OLDER_PATCH = "upd_allow_older_patch"
     const val UPD_BLOCK_AUTO_UPDATE = "upd_block_auto_update"
     const val UPD_BLOCK_SOTA = "upd_block_sota"
     const val UPD_SPOOF_MOD_DEVICE = "upd_spoof_mod_device"
@@ -386,6 +387,7 @@ data class MarketConfig(
 
 data class UpdaterConfig(
     val disableOtaValidate: Boolean = false,
+    val allowOlderPatch: Boolean = false,
     val blockAutoUpdateDialog: Boolean = false,
     val blockSotaUpdates: Boolean = false,
     val spoofModDevice: String = "",
@@ -393,7 +395,7 @@ data class UpdaterConfig(
     val spoofAndroidVersion: String = "",
     val spoofOsVersion: String = ""
 ) {
-    fun isAnyActive(): Boolean = disableOtaValidate || blockAutoUpdateDialog ||
+    fun isAnyActive(): Boolean = disableOtaValidate || allowOlderPatch || blockAutoUpdateDialog ||
         blockSotaUpdates || spoofModDevice.isNotBlank() ||
         sotaFilterPackages.isNotBlank() || spoofAndroidVersion.isNotBlank() || spoofOsVersion.isNotBlank()
 }
@@ -403,7 +405,6 @@ data class DownloadsConfig(
     val hideXunleiBrand: Boolean = false,
     val showFullDownloadUrl: Boolean = false
 ) {
-    fun isAnyActive(): Boolean = blockXlDownloadDir || hideXunleiBrand || showFullDownloadUrl
 }
 
 data class TelecomConfig(
@@ -531,10 +532,6 @@ data class HyperAiConfig(
     val voiceTriggerOfflineEnroll: Boolean = false,
     val portalOpenInAnyBrowser: Boolean = false
 ) {
-    fun isAnyActive(): Boolean = unlockRecognizeBlacklist || unlockGlobalAiWritingAndMemory ||
-        removeAllAiWatermarks || openAiLinksInAnyBrowser ||
-        xiaoaiCustomSearchEngineUrl.isNotBlank() || redirectAivsFolder ||
-        voiceTriggerOfflineEnroll || portalOpenInAnyBrowser
 }
 
 data class ConnectAndAudioConfig(
@@ -551,17 +548,8 @@ data class ConnectAndAudioConfig(
     val hcBlockLeboJunkFiles: Boolean = false,
     val hcEnhanceAppleRelayAndAiSummary: Boolean = false
 ) {
-    fun isBluetoothOrVoipActive(): Boolean = btUnlockIslandPopupWhitelist ||
-        btEnhanceAirPodsAndHeadset || btUnlockAuracast ||
-        voipUnlockAllAppsRecording || voipUnlockBtAndDistAudio
-
     fun isCarWithActive(): Boolean = carWithUnlockAllApps ||
         carWithBypassModelAndCloud || carWithUnlockResAndFps
-
-    fun isHyperConnectActive(): Boolean = hcUnlockAppleWatchNotifFilter ||
-        hcUnlockMirrorCastAndClipboard || hcBlockLeboJunkFiles || hcEnhanceAppleRelayAndAiSummary
-
-    fun isAnyActive(): Boolean = isBluetoothOrVoipActive() || isCarWithActive() || isHyperConnectActive()
 }
 
 data class ShareSearchNfcConfig(
@@ -578,14 +566,6 @@ data class ShareSearchNfcConfig(
     val tsmAutoToggleNfc: Boolean = false,
     val blockSim2RoamActivate: Boolean = false
 ) {
-    fun isShareOrSearchActive(): Boolean = shareBlockPinnedXiaoaiAndPin || shareUseAospStyle || shareHideMiShare ||
-        sharePinnedPackages.isNotBlank() || shareHiddenPackages.isNotBlank() ||
-        searchAddBingAndGoogle || searchCustomEngineName.isNotBlank() || searchCustomEngineUrl.isNotBlank()
-
-    fun isNfcOrSimActive(): Boolean = nfcScreenOffDetect || nfcDisableTapSound ||
-        tsmAutoToggleNfc || blockSim2RoamActivate
-
-    fun isAnyActive(): Boolean = isShareOrSearchActive() || isNfcOrSimActive()
 }
 
 data class CommAndModemConfig(
@@ -597,13 +577,8 @@ data class CommAndModemConfig(
     val phoneUnlockSmartDualSimAndWlan: Boolean = false,
     val phoneDualSimVolteDataSwitch: Boolean = false
 ) {
-    fun isMmsOrContactsActive(): Boolean = mmsBlockAdsAndButtons || mmsAutoCopyOtp ||
-        mmsDisableFraudTips || contactsBlockAds
-
     fun isPhoneActive(): Boolean = phoneUnlockNetworkMenus ||
         phoneUnlockSmartDualSimAndWlan || phoneDualSimVolteDataSwitch
-
-    fun isAnyActive(): Boolean = isMmsOrContactsActive() || isPhoneActive()
 }
 
 data class UtilitiesAndImeConfig(
@@ -618,11 +593,6 @@ data class UtilitiesAndImeConfig(
     val imeUnlockFullScreenBar: Boolean = false,
     val phraseUnlockClipboardLimits: Boolean = false
 ) {
-    fun isAnyActive(): Boolean = remoteControllerBlockAds || barrageUnlockAllApps ||
-        barrageNonClickable || barrageMaxLength > 0 || backupAndHuanjiUnlockAll ||
-        hideStatusBarInScreenshots ||
-        cloudAndPasswordsUnlockSync || miFidoUnlockPasskeys || imeUnlockFullScreenBar ||
-        phraseUnlockClipboardLimits
 }
 
 data class SecurityAndAntiFraudConfig(
@@ -655,19 +625,6 @@ data class SecurityAndAntiFraudConfig(
     val networkAssistantBypassOffline: Boolean = false,
     val networkAssistantBlockAds: Boolean = false
 ) {
-    fun isAntiFraudActive(): Boolean = blockXsofFraudDb || blockXsofSensorMonitor ||
-        denyXsofExternalQuery || blockPayAndAntiFraudMonitor || blockGuardApkUpload ||
-        blockGuardPushAndRootReport || blockJoyoseCloudControl || blockMiTrustDeviceStatus ||
-        blockMiuiAnalytics
-
-    fun isSecurityCenterUiActive(): Boolean = skipHighRiskCountdown ||
-        blockMalwareAppNotification || removeAppInfoReportButton ||
-        lockSecurityScore100 || cleanSecurityHomeCards || skipSecuritySplash ||
-        showBatteryScreenUsage || showBatteryHiddenAndSystem ||
-        removeChainLaunchDialog || unlockBubbleWhitelist || unlockSystemAppNetworkAndBattery ||
-        enhanceAppInfoGeekDetails || hideLowBattery20Dialog || cleanSidebarGameVideoToolbox ||
-        appLockShufflePin || bypassUsbInstallAndA11yGuard ||
-        networkAssistantBypassOffline || networkAssistantBlockAds
 }
 
 data class FrameworkCoreConfig(
@@ -899,8 +856,6 @@ data class SettingsAndStorageConfig(
     fun isSettingsActive(): Boolean = injectSettingsEntry || quickGrantHighRiskPerms ||
         directJumpHighRiskPerms || unlockNeverSleepOption || showWifiPlaintextPassword ||
         usbDefaultModeNoDialog || moreChannelOptions || restoreGoogleAndCellularDebugEntry
-
-    fun isStorageActive(): Boolean = unlockAndroidDataStorage || fileExplorerSingleLineFolder || bypassPhotoPicker
 }
 
 data class EngineeringConfig(
@@ -968,6 +923,7 @@ data class SystemModulesConfig(
 
         // Updater
         editor.putBoolean(SystemPrefKeys.UPD_DISABLE_OTA_VALIDATE, updater.disableOtaValidate)
+        editor.putBoolean(SystemPrefKeys.UPD_ALLOW_OLDER_PATCH, updater.allowOlderPatch)
         editor.putBoolean(SystemPrefKeys.UPD_BLOCK_AUTO_UPDATE, updater.blockAutoUpdateDialog)
         editor.putBoolean(SystemPrefKeys.UPD_BLOCK_SOTA, updater.blockSotaUpdates)
         editor.putString(SystemPrefKeys.UPD_SPOOF_MOD_DEVICE, updater.spoofModDevice)
@@ -1181,11 +1137,6 @@ data class SystemModulesConfig(
     }
 
     companion object {
-        private fun parseCsvSet(raw: String?): Set<String> {
-            if (raw.isNullOrBlank()) return emptySet()
-            return raw.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toSet()
-        }
-
         fun fromPreferences(sp: SharedPreferences): SystemModulesConfig {
             return SystemModulesConfig(
                 packageInstaller = PackageInstallerConfig(
@@ -1205,12 +1156,13 @@ data class SystemModulesConfig(
                     hideAppSecurityCheck = sp.getBoolean(SystemPrefKeys.MKT_HIDE_APP_SECURITY, false),
                     disableCustomizeIcon = sp.getBoolean(SystemPrefKeys.MKT_DISABLE_CUSTOM_ICON, false),
                     forceBottomBarBlur = sp.getBoolean(SystemPrefKeys.MKT_FORCE_BOTTOM_BLUR, false),
-                    hiddenTabs = parseCsvSet(sp.getString(SystemPrefKeys.MKT_HIDDEN_TABS, "")),
+                    hiddenTabs = csvList(sp.getString(SystemPrefKeys.MKT_HIDDEN_TABS, "")).toSet(),
                     spoofMarketDevice = sp.getString(SystemPrefKeys.MKT_SPOOF_DEVICE, "") ?: "",
                     blockBgAppMonitor = sp.getBoolean(SystemPrefKeys.MKT_BLOCK_BG_APP_MONITOR, false)
                 ),
                 updater = UpdaterConfig(
                     disableOtaValidate = sp.getBoolean(SystemPrefKeys.UPD_DISABLE_OTA_VALIDATE, false),
+                    allowOlderPatch = sp.getBoolean(SystemPrefKeys.UPD_ALLOW_OLDER_PATCH, false),
                     blockAutoUpdateDialog = sp.getBoolean(SystemPrefKeys.UPD_BLOCK_AUTO_UPDATE, false),
                     blockSotaUpdates = sp.getBoolean(SystemPrefKeys.UPD_BLOCK_SOTA, false),
                     spoofModDevice = sp.getString(SystemPrefKeys.UPD_SPOOF_MOD_DEVICE, "") ?: "",

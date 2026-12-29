@@ -157,18 +157,6 @@ class HardwareTempReader(
         }
     }
 
-    /** Resets cached failure/plan state so the next read or probe re-evaluates immediately. */
-    fun resetCacheAsync() {
-        ioExecutor.execute {
-            synchronized(ioLock) {
-                zoneMap = null
-                thermalRetryAtMs = Long.MIN_VALUE
-                plans.clear()
-                closeChannelsLocked()
-            }
-        }
-    }
-
     private fun closeChannelsLocked() {
         for (i in activeChannels.indices) {
             val ch = activeChannels[i]

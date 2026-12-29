@@ -12,13 +12,13 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookStrategy
+import com.eggfine.hypergo.hook.core.NetSpeedText
 import com.eggfine.hypergo.hook.core.NetworkSpeedStyle
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
 import java.lang.ref.WeakReference
-import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.roundToInt
 
@@ -75,28 +75,20 @@ class NetworkSpeedHookStrategy : HookStrategy {
             classLoader,
             "com.android.systemui.statusbar.policy.NetworkSpeedController\$5"
         )
+        var samplesInBackground = false
         if (bgHandlerCls != null) {
             ReflectHelper.findMethodExactOrR8(bgHandlerCls, "handleMessage", Message::class.java)?.let { m ->
-                ReflectHelper.hookAfter(module, "${id}_bg_tick", m) { chain, _ ->
-                    val msg = chain.getArg(0) as? Message ?: return@hookAfter
-                    if (msg.what != MSG_UPDATE_NET_SPEED) return@hookAfter
-                    val ctrl = ReflectHelper.getFieldValue<Any>(chain.thisObject, "this\$0") ?: return@hookAfter
-                    controllerRef = WeakReference(ctrl)
-
-                    val sb = config.statusBar
-                    if (!sb.netSpeedEnabled) return@hookAfter
-                    val isHidden = ReflectHelper.getFieldValue<Boolean>(ctrl, "mIsStatusBarHidden") ?: false
-                    if (!isHidden) {
-                        val bgHandler = (ReflectHelper.getFieldValue<Handler>(ctrl, "mBgHandler"))
-                            ?: (chain.thisObject as? Handler)
-                            ?: return@hookAfter
-                        val customDelay = sb.netSpeedRefreshSec.coerceIn(1, 6) * 1000L
-                        if (customDelay != 4000L) {
-                            bgHandler.removeMessages(MSG_UPDATE_NET_SPEED)
-                            bgHandler.sendEmptyMessageDelayed(MSG_UPDATE_NET_SPEED, customDelay)
-                        }
-                    }
-                }?.let { handles.add(it) }
+                ReflectHelper.hookSafe(module, "${id}_bg_tick", m) { chain ->
+                    val isTick = (chain.getArg(0) as? Message)?.what == MSG_UPDATE_NET_SPEED
+                    // Before the system passes its own numbers on to the main thread, which is spared the reading.
+                    if (isTick && config.statusBar.netSpeedEnabled) sampleUpDownRates()
+                    val result = chain.proceed()
+                    if (isTick) scheduleNextTick(chain.thisObject, config.statusBar)
+                    result
+                }?.let {
+                    handles.add(it)
+                    samplesInBackground = true
+                }
             }
         }
 
@@ -113,7 +105,7 @@ class NetworkSpeedHookStrategy : HookStrategy {
                     if (ctrl != null) {
                         controllerRef = WeakReference(ctrl)
                     }
-                    if (config.statusBar.netSpeedEnabled) {
+                    if (!samplesInBackground && config.statusBar.netSpeedEnabled) {
                         sampleUpDownRates()
                     }
                 }?.let { handles.add(it) }
@@ -191,6 +183,19 @@ class NetworkSpeedHookStrategy : HookStrategy {
         }
 
         return handles
+    }
+
+    /** The system counts again after four seconds, and here after as long as the user wants. */
+    private fun scheduleNextTick(handler: Any?, sb: StatusBarConfig) {
+        val ctrl = ReflectHelper.getFieldValue<Any>(handler, "this\$0") ?: return
+        controllerRef = WeakReference(ctrl)
+        if (!sb.netSpeedEnabled || ReflectHelper.getFieldValue<Boolean>(ctrl, "mIsStatusBarHidden") == true) return
+        val bgHandler = ReflectHelper.getFieldValue<Handler>(ctrl, "mBgHandler") ?: handler as? Handler ?: return
+        val customDelay = sb.netSpeedRefreshSec.coerceIn(1, 6) * 1000L
+        if (customDelay != 4000L) {
+            bgHandler.removeMessages(MSG_UPDATE_NET_SPEED)
+            bgHandler.sendEmptyMessageDelayed(MSG_UPDATE_NET_SPEED, customDelay)
+        }
     }
 
     private fun captureNativeSpeedMetrics(view: View, overwrite: Boolean) {
@@ -300,7 +305,7 @@ class NetworkSpeedHookStrategy : HookStrategy {
             NetworkSpeedStyle.DEFAULT, NetworkSpeedStyle.DUAL_ROW -> {
                 restoreDualRowTranslations(numTv, unitTv)
                 restoreContainerEndPadding(view, numTv)
-                val (numStr, unitStr) = formatSpeed(totalBps, sb.netSpeedUnitStyle)
+                val (numStr, unitStr) = NetSpeedText.of(totalBps, sb.netSpeedUnitStyle)
                 numTv?.text = "$numStr "
                 unitTv?.text = "$unitStr "
                 unitTv?.visibility = if (unitStr.isEmpty()) View.GONE else View.VISIBLE
@@ -313,7 +318,7 @@ class NetworkSpeedHookStrategy : HookStrategy {
                 // Clear stock negative dual-row translationY so single-line speed sits vertically centered!
                 numTv?.translationY = 0f
                 restoreContainerEndPadding(view, numTv)
-                val (numStr, unitStr) = formatSpeed(totalBps, sb.netSpeedUnitStyle)
+                val (numStr, unitStr) = NetSpeedText.of(totalBps, sb.netSpeedUnitStyle)
                 numTv?.text = if (unitStr.isEmpty()) "$numStr " else "$numStr$unitStr "
                 unitTv?.visibility = View.GONE
             }
@@ -321,8 +326,8 @@ class NetworkSpeedHookStrategy : HookStrategy {
             NetworkSpeedStyle.SEPARATED -> {
                 restoreDualRowTranslations(numTv, unitTv)
                 restoreContainerEndPadding(view, numTv)
-                val upText = formatCompact(currentUpBytesPerSec, sb.netSpeedUnitStyle)
-                val downText = formatCompact(currentDownBytesPerSec, sb.netSpeedUnitStyle)
+                val upText = NetSpeedText.compact(currentUpBytesPerSec, sb.netSpeedUnitStyle)
+                val downText = NetSpeedText.compact(currentDownBytesPerSec, sb.netSpeedUnitStyle)
                 numTv?.text = "$upText "
                 unitTv?.text = "$downText "
                 unitTv?.visibility = View.VISIBLE
@@ -401,8 +406,8 @@ class NetworkSpeedHookStrategy : HookStrategy {
         downIcon: String,
         sb: StatusBarConfig
     ) {
-        val upVal = formatCompact(currentUpBytesPerSec, sb.netSpeedUnitStyle)
-        val downVal = formatCompact(currentDownBytesPerSec, sb.netSpeedUnitStyle)
+        val upVal = NetSpeedText.compact(currentUpBytesPerSec, sb.netSpeedUnitStyle)
+        val downVal = NetSpeedText.compact(currentDownBytesPerSec, sb.netSpeedUnitStyle)
         val topLine = if (sb.netSpeedSwapIcon) "$upVal$upIcon" else "$upIcon$upVal"
         val botLine = if (sb.netSpeedSwapIcon) "$downVal$downIcon" else "$downIcon$downVal"
         numTv?.text = topLine
@@ -480,55 +485,6 @@ class NetworkSpeedHookStrategy : HookStrategy {
             // Force NetworkSpeedView.getNetworkSpeedWidth() to re-measure instead of returning stale mEmptyWidth
             ReflectHelper.setFieldValue(view, "mEmptyWidth", -1)
         }
-    }
-
-    private fun formatCompact(bytesPerSec: Long, unitStyle: Int): String {
-        val (num, unit) = formatSpeed(bytesPerSec, unitStyle)
-        return if (unit.isEmpty()) num else "$num$unit"
-    }
-
-    private fun formatSpeed(bytesPerSec: Long, unitStyle: Int): Pair<String, String> {
-        val kb = bytesPerSec / 1024.0
-        val mb = kb / 1024.0
-        val gb = mb / 1024.0
-
-        val (numStr, unitKind) = when {
-            gb >= 1.0 -> String.format(Locale.US, "%.1f", gb) to 3
-            mb >= 10.0 -> String.format(Locale.US, "%.1f", mb) to 2
-            mb >= 1.0 -> String.format(Locale.US, "%.2f", mb) to 2
-            kb >= 100.0 -> String.format(Locale.US, "%.0f", kb) to 1
-            kb >= 1.0 -> String.format(Locale.US, "%.1f", kb) to 1
-            else -> String.format(Locale.US, "%.1f", kb) to 1
-        }
-
-        val unit = when (unitStyle) {
-            1 -> when (unitKind) { // K / M / G
-                3 -> "G"
-                2 -> "M"
-                else -> "K"
-            }
-
-            2 -> when (unitKind) { // KB / MB / GB
-                3 -> "GB"
-                2 -> "MB"
-                else -> "KB"
-            }
-
-            3 -> when (unitKind) { // KB/s / MB/s / GB/s
-                3 -> "GB/s"
-                2 -> "MB/s"
-                else -> "KB/s"
-            }
-
-            4 -> "" // hide unit
-
-            else -> when (unitKind) { // default K/s / M/s / G/s
-                3 -> "G/s"
-                2 -> "M/s"
-                else -> "K/s"
-            }
-        }
-        return numStr to unit
     }
 
     companion object {

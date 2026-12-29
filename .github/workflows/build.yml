@@ -6,14 +6,14 @@ on:
     paths-ignore:
       - '**.md'
       - 'docs/**'
-      - 'in/**'
+      - 'website/**'
       - 'LICENSE'
       - 'LICENSES/**'
   pull_request:
     paths-ignore:
       - '**.md'
       - 'docs/**'
-      - 'in/**'
+      - 'website/**'
       - 'LICENSE'
       - 'LICENSES/**'
   workflow_dispatch:
@@ -59,9 +59,9 @@ jobs:
           printf 'storeFile=keystore/release.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
             "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > keystore/keystore.properties
 
-      # Compiles both variants. Release stays unsigned here unless a signed test build was asked for.
-      - name: Build debug and release
-        run: ./gradlew assembleDebug assembleRelease --stacktrace
+      # Runs the tests and compiles both variants. Release stays unsigned here unless a signed test build was asked for.
+      - name: Test and build debug and release
+        run: ./gradlew testDebugUnitTest assembleDebug assembleRelease --stacktrace
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v7

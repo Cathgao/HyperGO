@@ -12,8 +12,8 @@ import android.view.WindowManager
 import com.eggfine.hypergo.HyperGoApp
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.DiagnosticTools
-import com.eggfine.hypergo.hook.rules.framework.WirelessAdbBridgeContract
-import com.eggfine.hypergo.hook.rules.framework.WirelessAdbBridgeResult
+import com.eggfine.hypergo.hook.core.WirelessAdbBridgeContract
+import com.eggfine.hypergo.hook.core.WirelessAdbBridgeResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.net.Inet4Address
@@ -57,7 +57,6 @@ data class WirelessAdbActionResult(
  */
 object WirelessAdbManager {
 
-    private const val UNKNOWN_SSID = "<unknown ssid>"
 
     suspend fun queryState(context: Context): WifiStaticIpState = withContext(Dispatchers.IO) {
         val bridgeState = queryStateViaBridge(context)
@@ -191,18 +190,18 @@ object WirelessAdbManager {
     }
 
     fun isValidIpv4(ip: String): Boolean {
-        val intVal = parseStrictIpv4ToInt(ip) ?: return false
+        val intVal = parseIpv4(ip) ?: return false
         val firstOctet = (intVal ushr 24) and 0xFF
         return firstOctet in 1..223 && firstOctet != 127
     }
 
     fun computeSuggestedHighIp(ip: String, gateway: String, prefixLength: Int): String {
-        val baseInt = parseStrictIpv4ToInt(gateway) ?: parseStrictIpv4ToInt(ip) ?: return ""
+        val baseInt = parseIpv4(gateway) ?: parseIpv4(ip) ?: return ""
         val prefix = prefixLength.coerceIn(8, 30)
         val mask = -1 shl (32 - prefix)
         val network = baseInt and mask
         val broadcast = network or mask.inv()
-        val gatewayInt = parseStrictIpv4ToInt(gateway)
+        val gatewayInt = parseIpv4(gateway)
 
         // Prefer .250 inside /24 or larger subnets; otherwise pick broadcast - 2 inside the subnet
         val preferred = if (prefix <= 24) {
@@ -218,7 +217,7 @@ object WirelessAdbManager {
             network + 2 < broadcast && network + 2 != gatewayInt -> network + 2
             else -> return ""
         }
-        return formatIpv4FromInt(candidate)
+        return formatIpv4(candidate)
     }
 
     private fun queryStateViaBridge(context: Context): WifiStaticIpState? {
@@ -568,37 +567,5 @@ object WirelessAdbManager {
             ?.removePrefix(prefix)
             ?.trim()
             .orEmpty()
-    }
-
-    private fun parseStrictIpv4ToInt(ip: String): Int? {
-        val parts = ip.trim().split('.')
-        if (parts.size != 4) return null
-        var result = 0
-        for (part in parts) {
-            if (part.isEmpty() || part.length > 3 || !part.all { it in '0'..'9' }) return null
-            if (part.length > 1 && part[0] == '0') return null
-            val v = part.toIntOrNull() ?: return null
-            if (v !in 0..255) return null
-            result = (result shl 8) or v
-        }
-        return result
-    }
-
-    private fun formatIpv4FromInt(value: Int): String {
-        val a = (value ushr 24) and 0xFF
-        val b = (value ushr 16) and 0xFF
-        val c = (value ushr 8) and 0xFF
-        val d = value and 0xFF
-        return "$a.$b.$c.$d"
-    }
-
-    private fun unquoteSsid(raw: String): String {
-        val trimmed = raw.trim()
-        if (trimmed == UNKNOWN_SSID) return ""
-        return if (trimmed.length >= 2 && trimmed.startsWith("\"") && trimmed.endsWith("\"")) {
-            trimmed.substring(1, trimmed.length - 1)
-        } else {
-            trimmed
-        }
     }
 }

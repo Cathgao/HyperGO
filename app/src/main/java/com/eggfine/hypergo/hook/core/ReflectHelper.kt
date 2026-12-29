@@ -20,32 +20,41 @@ import java.util.concurrent.ConcurrentHashMap
 object ReflectHelper {
 
     private val classCache = ConcurrentHashMap<String, Class<*>>()
-    private val fieldCache = ConcurrentHashMap<String, Field>()
-    private val methodCache = ConcurrentHashMap<String, Method>()
 
-    /** Fields and methods that a class does not have, which takes the longest to find out. */
-    private val missingMembers = ConcurrentHashMap.newKeySet<String>()
+    /** What is known about the members of a class. Many hooks ask for the same few with every frame. */
+    private class Known {
+        /** A [Field], or [MISSING] where the class has none, which takes the longest to find out. */
+        val fields = ConcurrentHashMap<String, Any>()
+
+        /** A [Found] or [MISSING], by [Exact], [Named] or [Called]. */
+        val methods = ConcurrentHashMap<Any, Any>()
+    }
+
+    private class Found(val method: Method) {
+        /** The types of the parameters as objects. Asking the method copies them each time. */
+        val types: Array<Class<*>> = method.parameterTypes
+        val boxed: Array<Class<*>> = Array(types.size) { types[it].kotlin.javaObjectType }
+    }
+
+    private class Exact(val name: String, val types: Array<out Class<*>>) {
+        override fun equals(other: Any?) = other is Exact && other.name == name && other.types.contentEquals(types)
+        override fun hashCode() = 31 * name.hashCode() + types.contentHashCode()
+    }
+
+    private data class Named(val name: String, val count: Int)
+
+    private data class Called(val name: String, val types: List<Class<*>?>)
+
+    private val MISSING = Any()
+    private val known = ConcurrentHashMap<Class<*>, Known>()
     private val r8SuffixRegex = Regex("""^\$[0-9]+(?:\$[0-9]+)*$""")
 
-    data class CacheStats(val classes: Int, val fields: Int, val methods: Int)
-
-    fun cacheStats(): CacheStats = CacheStats(
-        classes = classCache.size,
-        fields = fieldCache.size,
-        methods = methodCache.size
-    )
+    private fun of(clazz: Class<*>): Known = known[clazz] ?: known.getOrPut(clazz) { Known() }
 
     fun clearCaches() {
         classCache.clear()
-        fieldCache.clear()
-        methodCache.clear()
-        missingMembers.clear()
-    }
-
-    private fun isMissing(key: String): Boolean = key in missingMembers
-
-    private fun noteMissing(key: String, what: () -> String) {
-        if (missingMembers.add(key)) HookLogger.debug { "event=member_missing ${what()}" }
+        known.clear()
+        flowValues.clear()
     }
 
     fun loadClassOrNull(
@@ -76,21 +85,21 @@ object ReflectHelper {
     }
 
     fun findFieldOrNull(clazz: Class<*>, fieldName: String): Field? {
-        val key = "${System.identityHashCode(clazz)}:$fieldName"
-        fieldCache[key]?.let { return it }
-        if (isMissing(key)) return null
+        val fields = of(clazz).fields
+        fields[fieldName]?.let { return it as? Field }
         var cur: Class<*>? = clazz
         while (cur != null && cur != Any::class.java) {
             try {
                 val f = cur.getDeclaredField(fieldName)
                 f.isAccessible = true
-                fieldCache[key] = f
+                fields[fieldName] = f
                 return f
             } catch (_: NoSuchFieldException) {
                 cur = cur.superclass
             }
         }
-        noteMissing(key) { "field=${clazz.name}.$fieldName" }
+        fields[fieldName] = MISSING
+        HookLogger.debug { "event=member_missing field=${clazz.name}.$fieldName" }
         return null
     }
 
@@ -132,11 +141,12 @@ object ReflectHelper {
         baseName: String,
         vararg paramTypes: Class<*>
     ): Method? {
-        val sigKey = "${System.identityHashCode(clazz)}:$baseName(${paramTypes.joinToString(",") { it.name }})"
-        methodCache[sigKey]?.let { return it }
+        val methods = of(clazz).methods
+        val key = Exact(baseName, paramTypes)
         val name = { "${clazz.name}.$baseName(${paramTypes.joinToString(",") { it.simpleName }})" }
-        if (isMissing(sigKey)) {
-            HookReport.missing("method ${name()}")
+        methods[key]?.let {
+            if (it is Found) return it.method
+            HookReport.missing { "method ${name()}" }
             return null
         }
 
@@ -146,7 +156,7 @@ object ReflectHelper {
             try {
                 val m = cur.getDeclaredMethod(baseName, *paramTypes)
                 m.isAccessible = true
-                methodCache[sigKey] = m
+                methods[key] = Found(m)
                 return m
             } catch (_: NoSuchMethodException) {
             }
@@ -160,13 +170,14 @@ object ReflectHelper {
             }
             if (candidate != null) {
                 candidate.isAccessible = true
-                methodCache[sigKey] = candidate
+                methods[key] = Found(candidate)
                 return candidate
             }
             cur = cur.superclass
         }
-        noteMissing(sigKey) { "method=${name()}" }
-        HookReport.missing("method ${name()}")
+        methods[key] = MISSING
+        HookLogger.debug { "event=member_missing method=${name()}" }
+        HookReport.missing { "method ${name()}" }
         return null
     }
 
@@ -177,10 +188,12 @@ object ReflectHelper {
         clazz: Class<*>,
         baseName: String,
         paramCount: Int = -1
-    ): Method? {
-        val key = "${System.identityHashCode(clazz)}:$baseName#$paramCount"
-        methodCache[key]?.let { return it }
-        if (isMissing(key)) return null
+    ): Method? = findNamed(clazz, baseName, paramCount)?.method
+
+    private fun findNamed(clazz: Class<*>, baseName: String, paramCount: Int): Found? {
+        val methods = of(clazz).methods
+        val key = Named(baseName, paramCount)
+        methods[key]?.let { return it as? Found }
 
         var cur: Class<*>? = clazz
         while (cur != null && cur != Any::class.java) {
@@ -189,8 +202,7 @@ object ReflectHelper {
             }
             if (exact != null) {
                 exact.isAccessible = true
-                methodCache[key] = exact
-                return exact
+                return Found(exact).also { methods[key] = it }
             }
             val r8 = cur.declaredMethods.firstOrNull { m ->
                 val n = m.name
@@ -200,14 +212,14 @@ object ReflectHelper {
             }
             if (r8 != null) {
                 r8.isAccessible = true
-                methodCache[key] = r8
-                return r8
+                return Found(r8).also { methods[key] = it }
             }
             cur = cur.superclass
         }
+        methods[key] = MISSING
         val name = "${clazz.name}.$baseName" + if (paramCount < 0) "" else " with $paramCount parameters"
-        noteMissing(key) { "method=$name" }
-        HookReport.missing("method $name")
+        HookLogger.debug { "event=member_missing method=$name" }
+        HookReport.missing { "method $name" }
         return null
     }
 
@@ -235,31 +247,39 @@ object ReflectHelper {
      * to the first one with as many parameters, so that the failed call is noted.
      */
     private fun findMethodFor(clazz: Class<*>, name: String, args: Array<out Any?>): Method? {
-        val first = findMethodByNameOrR8(clazz, name, args.size) ?: return null
-        if (first.accepts(args)) return first
-        val key = "${System.identityHashCode(clazz)}:$name(${args.joinToString(",") { it?.javaClass?.name ?: "null" }})?"
-        methodCache[key]?.let { return it }
+        val first = findNamed(clazz, name, args.size) ?: return null
+        if (first.accepts(args)) return first.method
+        val methods = of(clazz).methods
+        val key = Called(name, args.map { it?.javaClass })
+        (methods[key] as? Found)?.let { return it.method }
         return generateSequence<Class<*>>(clazz) { it.superclass }
             .flatMap { it.declaredMethods.asSequence() }
-            .firstOrNull { it.name == name && it.parameterCount == args.size && it.accepts(args) }
+            .filter { it.name == name && it.parameterCount == args.size }
+            .map(::Found)
+            .firstOrNull { it.accepts(args) }
             ?.also {
-                it.isAccessible = true
-                methodCache[key] = it
-            } ?: first
+                it.method.isAccessible = true
+                methods[key] = it
+            }?.method ?: first.method
     }
 
-    private fun Method.accepts(args: Array<out Any?>): Boolean = parameterTypes.withIndex().all { (index, type) ->
-        val arg = args[index]
-        when {
-            !type.isPrimitive -> arg == null || type.isInstance(arg)
-            type.kotlin.javaObjectType.isInstance(arg) -> true
-            // Method.invoke widens these by itself.
-            type == Long::class.javaPrimitiveType -> arg is Int || arg is Short || arg is Byte
-            type == Float::class.javaPrimitiveType -> arg is Int || arg is Long || arg is Short || arg is Byte
-            type == Double::class.javaPrimitiveType -> arg is Float || arg is Int || arg is Long || arg is Short || arg is Byte
-            type == Int::class.javaPrimitiveType -> arg is Short || arg is Byte || arg is Char
-            else -> false
+    private fun Found.accepts(args: Array<out Any?>): Boolean {
+        for (index in types.indices) {
+            val type = types[index]
+            val arg = args[index]
+            val fits = when {
+                !type.isPrimitive -> arg == null || type.isInstance(arg)
+                boxed[index].isInstance(arg) -> true
+                // Method.invoke widens these by itself.
+                type == Long::class.javaPrimitiveType -> arg is Int || arg is Short || arg is Byte
+                type == Float::class.javaPrimitiveType -> arg is Int || arg is Long || arg is Short || arg is Byte
+                type == Double::class.javaPrimitiveType -> arg is Float || arg is Int || arg is Long || arg is Short || arg is Byte
+                type == Int::class.javaPrimitiveType -> arg is Short || arg is Byte || arg is Char
+                else -> false
+            }
+            if (!fits) return false
         }
+        return true
     }
 
     fun invokeMethod(target: Any?, methodName: String, vararg args: Any?): Any? {
@@ -413,11 +433,17 @@ object ReflectHelper {
      */
     fun readStateFlowValue(stateFlow: Any?): Any? {
         if (stateFlow == null) return null
-        return runCatching {
-            val m = stateFlow.javaClass.methods.firstOrNull { it.name == "getValue" && it.parameterCount == 0 }
-            m?.invoke(stateFlow)
-        }.getOrNull()
+        val getter = flowValues.getOrPut(stateFlow.javaClass) {
+            stateFlow.javaClass.methods.firstOrNull { it.name == "getValue" && it.parameterCount == 0 } ?: MISSING
+        }
+        return runCatching { (getter as? Method)?.invoke(stateFlow) }.getOrNull()
     }
+
+    private val flowValues = ConcurrentHashMap<Class<*>, Any>()
+
+    /** The app of this process, or null before it exists. */
+    fun currentApplication(): android.content.Context? =
+        invokeStaticMethod(Class.forName("android.app.ActivityThread"), "currentApplication") as? android.content.Context
 
     /**
      * Converts dp to px using View/Context DisplayMetrics.

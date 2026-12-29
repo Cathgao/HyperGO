@@ -861,6 +861,8 @@
     <string name="update_control">更新</string>
     <string name="disable_ota_validation_local_packages">允许选择任意本地更新包</string>
     <string name="disable_ota_validation_local_packages_summary">不再检查更新包是否适合本机，选错可能无法开机</string>
+    <string name="allow_older_security_patch">允许安装安全补丁较旧的更新</string>
+    <string name="allow_older_security_patch_summary">补丁日期被改过时，系统更新会提示「时间戳校验失败」。安装包的签名仍会检查</string>
     <string name="block_new_version_pop_ups">阻止更新弹窗和自动下载</string>
     <string name="block_silent_sota_component_updates">阻止系统组件静默更新</string>
     <string name="block_silent_sota_component_updates_summary">系统应用不再在后台自动更新，也收不到其中的修复</string>
@@ -1700,6 +1702,7 @@
     <string name="risk_signature_checks">系统会接受被修改或重新签名的安装包。恶意安装包可能顶替已安装的应用并读取其数据。请只安装来源可信的安装包，不需要时及时关闭。</string>
     <string name="risk_protected_apps">系统必需的应用也会变得可以卸载，删错可能导致手机无法开机。操作前请先备份数据。</string>
     <string name="risk_ota_validation">系统更新将不再检查所选安装包。机型不符或已损坏的包可能导致手机无法开机，刷入前请自行核对机型和版本。</string>
+    <string name="risk_older_patch">仅在手机显示的补丁日期被其他模块改过时使用。如果更新的安全补丁确实比手机现有的旧，安装后可能无法解锁手机里的数据，只能清除数据。更新前请先备份。</string>
     <string name="risk_thermal_limits">手机发热时系统不再降频或关闭应用，机身可能明显变烫，电池老化也会加快。使用时请留意温度。</string>
     <string name="risk_fixed_debug_port">同一网络中的任何设备都可以尝试连接调试端口。请只在可信网络中使用，用完后关闭。</string>
 
@@ -1992,7 +1995,6 @@
     <string name="fly_coin_tails">反面</string>
     <string name="fly_coin_tap">点击硬币翻转</string>
     <string name="fly_coin_tossing">翻转中…</string>
-    <string name="fly_all_hint">同时切换 mBack、边角小窗、轻量打开、下拉悬停和桌面索引，保留各项自定义设置</string>
     <string name="fly_corner">边角快捷小窗</string>
     <string name="fly_corner_hint">从底部两角斜向内滑，滑到应用松手打开小窗。点省略号查看全部应用</string>
     <string name="fly_index">桌面侧边索引</string>
@@ -2001,7 +2003,6 @@
     <string name="fly_light_hint">跨应用跳转优先用小窗，可为特定应用单独设规则。安装模块后首次使用需重启手机</string>
     <string name="fly_hover">下拉悬停</string>
     <string name="fly_hover_hint">在底部横条向下滑，整屏下移且保持原尺寸。启用时暂停单手小屏</string>
-    <string name="fly_details">调整设置</string>
     <string name="fly_side">触发位置</string>
     <string name="fly_both">左右两侧</string>
     <string name="fly_left">左侧</string>
@@ -2045,7 +2046,6 @@
     <string name="fly_icon">应用图标大小</string>
     <string name="fly_dim">背景变暗程度</string>
     <string name="fly_accent">更多按钮颜色</string>
-    <string name="fly_duration">菜单与悬停动画时长</string>
     <string name="fly_preview">滑动试用，松手仅显示应用名称</string>
     <string name="fly_mute">静音</string>
     <string name="fly_unmute">恢复声音</string>
@@ -2055,7 +2055,6 @@
     <string name="fly_full">全屏</string>
     <string name="fly_close">关闭</string>
     <string name="fly_audio_error">当前小窗无法单独调节声音</string>
-    <string name="fly_preview_side">预览位置</string>
     <string name="fly_rule_limit">已达 64 条规则上限</string>
     <string name="mback_time">长按触发时长</string>
     <string name="mback_width">横条宽度</string>
