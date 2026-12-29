@@ -159,6 +159,7 @@
     <string name="search_kw_com_phone_menus">5g نطاقات تردد nr sa n1 n5 n8 n28 نوع الشبكة مخفي قفل النطاق المودم الهاتف اتاحة انواع phone وقائمة</string>
     <string name="search_kw_com_phone_vowifi">wifi wlan واي فاي الاتصال عبر vowifi شريحتين ذكية إعدادات الهاتف اعدادات اتاحة</string>
     <string name="search_kw_com_phone_dual_volte_data">الشريحة الثانية مكالمة البقاء متصلا volte بيانات مؤقتة تبديل شريحتين تلقائيا اثناء البيانات</string>
+    <string name="search_kw_com_phone_disable_non_data_5g">5g الشريحة الثانية غير مخصصة للبيانات تعطيل ايقاف 4g بطارية وضع الاستعداد dual nr</string>
     <string name="search_kw_sec_xsof_db">مكافحة الاحتيال xsof قاعدة بيانات الخصوصية frauddetection سجل التثبيت url التحكم السحابي القياس عن بُعد حظر الكتابة</string>
     <string name="search_kw_sec_xsof_monitor">مكافحة الاحتيال xsof مراقبة لقطة شاشة تسجيل الشاشة بث مكالمة mifraud ايقاف التحكم السحابي القياس عن بُعد وتسجيل</string>
     <string name="search_kw_sec_xsof_query">xsof استعلام خارجي misafetydetect صفحة الدفع مراقبة مكافحة الاحتيال التحكم السحابي القياس عن بُعد رفض استعلامات الخارجية</string>

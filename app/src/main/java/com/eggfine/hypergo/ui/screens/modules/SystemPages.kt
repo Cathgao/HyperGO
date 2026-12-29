@@ -293,6 +293,13 @@ fun SimAndNfcPage(
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
+                    title = stringResource(R.string.disable_non_data_sim_5g),
+                    summary = stringResource(R.string.disable_non_data_sim_5g_summary),
+                    checked = config.commModem.phoneDisableNonDataSimFiveG,
+                    onCheckedChange = { v -> onUpdate.commModem { it.copy(phoneDisableNonDataSimFiveG = v) } }
+                )
+                HyperGoDivider()
+                HyperGoSwitchItem(
                     title = stringResource(R.string.stop_sim_2_roaming_from_triggering),
                     summary = stringResource(R.string.stop_sim_2_roaming_from_triggering_summary),
                     checked = config.shareSearchNfc.blockSim2RoamActivate,

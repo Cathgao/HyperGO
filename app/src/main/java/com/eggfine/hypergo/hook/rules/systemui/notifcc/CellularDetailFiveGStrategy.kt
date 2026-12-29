@@ -1,8 +1,13 @@
 package com.eggfine.hypergo.hook.rules.systemui.notifcc
 
+import android.content.ContentResolver
 import android.content.Context
 import android.content.res.Configuration
 import android.content.res.Resources
+import android.database.ContentObserver
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
 import android.util.TypedValue
 import android.view.View
 import android.view.ViewGroup
@@ -97,7 +102,12 @@ class CellularDetailFiveGStrategy : HookStrategy {
             val item = chain.getArg(0)
             if (item == null || !isCustomToggle(item)) return@hookSafe chain.proceed()
             runCatching {
-                if (isEnabled(config)) radio.change(factory.checkedField?.getBoolean(item))
+                if (isEnabled(config)) {
+                    radio.change(
+                        factory.checkedField?.getBoolean(item),
+                        disableNonDataSimFiveG = config.system.commModem.phoneDisableNonDataSimFiveG
+                    )
+                }
             }.onFailure { HookLogger.warn(module, "${id}_click_failed", "reason=${it.javaClass.simpleName}", it) }
             runCatching { update?.invoke(chain.thisObject) }
                 .onFailure { HookLogger.warn(module, "${id}_refresh_failed", "reason=${it.javaClass.simpleName}", it) }
@@ -132,13 +142,23 @@ class CellularDetailFiveGStrategy : HookStrategy {
         ReflectHelper.findMethodExactOrR8(
             adapterCls, "createDetailView", Context::class.java, View::class.java, ViewGroup::class.java
         )?.let { create ->
-            ReflectHelper.hookAfter(module, "${id}_create_detail_view", create) { _, res ->
+            ReflectHelper.hookAfter(module, "${id}_create_detail_view", create) { chain, res ->
                 if (!isEnabled(config) || radio.read() == null) return@hookAfter
                 val view = res as? View ?: return@hookAfter
                 if (trackedDetailViews.add(view)) {
                     val adjustment = DetailHeightAdjustment { isEnabled(config) }
                     view.addOnAttachStateChangeListener(adjustment)
                     if (view.isAttachedToWindow) adjustment.onViewAttachedToWindow(view)
+                    if (update != null && chain.thisObject != null) {
+                        val stateObserver = FiveGStateObserver(
+                            active = { isEnabled(config) },
+                            adapter = WeakReference(chain.thisObject),
+                            update = update,
+                            onError = { HookLogger.warn(module, "${id}_observe_failed", "reason=${it.javaClass.simpleName}", it) }
+                        )
+                        view.addOnAttachStateChangeListener(stateObserver)
+                        if (view.isAttachedToWindow) stateObserver.onViewAttachedToWindow(view)
+                    }
                 }
             }?.let(handles::add)
         }
@@ -222,6 +242,56 @@ class CellularDetailFiveGStrategy : HookStrategy {
                 }
             }
             return false
+        }
+    }
+
+    private class FiveGStateObserver(
+        private val active: () -> Boolean,
+        private val adapter: WeakReference<Any>,
+        private val update: Method,
+        private val onError: (Throwable) -> Unit
+    ) : View.OnAttachStateChangeListener {
+        private var contentResolver: ContentResolver? = null
+        private val refresh = Runnable {
+            if (!active()) return@Runnable
+            val target = adapter.get() ?: return@Runnable
+            runCatching { update.invoke(target) }.onFailure(onError)
+        }
+        private val observer = object : ContentObserver(mainHandler) {
+            override fun onChange(selfChange: Boolean) {
+                mainHandler.removeCallbacks(refresh)
+                mainHandler.post(refresh)
+            }
+        }
+
+        override fun onViewAttachedToWindow(view: View) {
+            if (!active() || contentResolver != null) return
+            val cr = view.context?.contentResolver ?: return
+            var registered = false
+            runCatching {
+                for (key in OBSERVED_SETTINGS) {
+                    val uri = Settings.Global.getUriFor(key) ?: continue
+                    cr.registerContentObserver(uri, false, observer)
+                    registered = true
+                }
+                if (registered) contentResolver = cr
+            }.onFailure { t ->
+                if (registered) runCatching { cr.unregisterContentObserver(observer) }
+                onError(t)
+            }
+        }
+
+        override fun onViewDetachedFromWindow(view: View) {
+            mainHandler.removeCallbacks(refresh)
+            contentResolver?.let { cr ->
+                contentResolver = null
+                runCatching { cr.unregisterContentObserver(observer) }.onFailure(onError)
+            }
+        }
+
+        companion object {
+            private val OBSERVED_SETTINGS = arrayOf("fiveg_user_enable", "multi_sim_data_call")
+            private val mainHandler = Handler(Looper.getMainLooper())
         }
     }
 

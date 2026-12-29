@@ -1064,6 +1064,8 @@ private fun MutableList<SettingEntry>.systemEntries() {
         switch(R.string.unlock_hidden_network_types_and_nr, { phoneUnlockNetworkMenus }, { copy(phoneUnlockNetworkMenus = it) })
         switch(R.string.unlock_smart_dual_sim_and_wifi, { phoneUnlockSmartDualSimAndWlan }, { copy(phoneUnlockSmartDualSimAndWlan = it) })
         switch(R.string.switch_data_automatically_during_volte_calls, { phoneDualSimVolteDataSwitch }, { copy(phoneDualSimVolteDataSwitch = it) })
+        // The phone hook stays installed and enforces this live, and Control Center reads it on every tap.
+        switch(R.string.disable_non_data_sim_5g, { phoneDisableNonDataSimFiveG }, { copy(phoneDisableNonDataSimFiveG = it) }, scope = null)
     }
 
     system(HyperGoSubPage.SIM_NFC, RestartScope.NFC_CARDS, { shareSearchNfc }, { copy(shareSearchNfc = it) }) {

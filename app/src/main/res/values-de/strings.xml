@@ -918,7 +918,7 @@
     <string name="bypass_network_assistant_offline">Online-Datenabfrage wiederherstellen</string>
     <string name="bypass_network_assistant_offline_summary">Umgeht den Offline-Modus des Netzwerkassistenten, damit Datenvolumen, Rechnung und automatische Korrektur funktionieren</string>
     <string name="show_5g_toggle_in_mobile_data_detail">5G-Schalter im Mobilfunk-Detailpanel anzeigen</string>
-    <string name="show_5g_toggle_in_mobile_data_detail_summary">Kachel „Mobile Daten“ im Kontrollzentrum gedrückt halten, um 5G umzuschalten</string>
+    <string name="show_5g_toggle_in_mobile_data_detail_summary">Kachel „Mobile Daten“ im Kontrollzentrum gedrückt halten, um 5G für beide SIMs umzuschalten</string>
     <string name="dashboard_5g">5G verwenden</string>
     <string name="clean_up_sidebar_game_and_video">Werbung in Seitenleiste und Spiele-Toolbox ausblenden</string>
     <string name="clean_up_sidebar_game_and_video_summary">Umfasst App-Empfehlungen und Werbung des Spielecenters. Hebt auch das Temperaturlimit der Video-Toolbox auf</string>
@@ -1364,6 +1364,8 @@
     <string name="unlock_smart_dual_sim_and_wifi_summary">Umfasst vom Anbieter ausgeblendete Optionen. Ob sie funktionieren, hängt vom Anbieter ab</string>
     <string name="switch_data_automatically_during_volte_calls">Mobile Daten der Zweit-SIM bei deren Anrufen erlauben</string>
     <string name="switch_data_automatically_during_volte_calls_summary">Die Zweit-SIM stellt während ihrer Anrufe die mobilen Daten bereit, danach wird zurückgewechselt</string>
+    <string name="disable_non_data_sim_5g">5G auf der Nicht-Daten-SIM deaktivieren</string>
+    <string name="disable_non_data_sim_5g_summary">Ist diese Option aktiv, bleibt 5G auf der Nicht-Daten-SIM unabhängig vom 5G-Schalter im Kontrollzentrum aus</string>
     <string name="section_share_sheet">Teilen-Menü</string>
     <string name="block_pinned_ask_xiaoai_rear_display">Anheften von „XiaoAi fragen“ und „Rückdisplay“ blockieren</string>
     <string name="block_pinned_ask_xiaoai_rear_display_summary">Beide bleiben in der Liste, stehen aber nicht mehr fest an erster Stelle</string>

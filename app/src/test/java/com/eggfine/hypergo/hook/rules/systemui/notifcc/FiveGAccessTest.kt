@@ -106,4 +106,154 @@ class FiveGAccessTest {
         radio.change(false)
         assertEquals(1, phone.writes)
     }
+
+    class DualSimPhone {
+        var available = true
+        var dataSlot = 1
+        var simCount = 2
+        val slots = mutableListOf(true, false)
+        val brokenSlots = mutableSetOf<Int>()
+        val writes = mutableListOf<Pair<Int, Boolean>>()
+        var singleWrites = 0
+
+        fun isFiveGCapable() = available
+        fun getPhoneCount() = simCount
+        fun isUserFiveGEnabled(): Boolean = slots[dataSlot]
+        fun isUserFiveGEnabled(slotId: Int): Boolean {
+            check(slotId !in brokenSlots) { "slot $slotId read failed" }
+            return slots[slotId]
+        }
+        fun setUserFiveGEnabled(value: Boolean) {
+            singleWrites++
+            slots[dataSlot] = value
+        }
+        fun setUserFiveGEnabled(value: Boolean, slotId: Int) {
+            writes += slotId to value
+            slots[slotId] = value
+        }
+
+        companion object {
+            var phone = DualSimPhone()
+            @JvmStatic fun getDefault() = phone
+        }
+    }
+
+    @Test fun dualSimToggleAffectsBothSlotsWhenNonDataAllowed() {
+        DualSimPhone.phone = DualSimPhone().apply {
+            dataSlot = 1
+            slots[0] = true
+            slots[1] = false
+        }
+        val radio = FiveGAccess.resolve(
+            DualSimPhone::class.java,
+            dataSlotProvider = { DualSimPhone.phone.dataSlot }
+        )
+
+        // Turning ON enables the data slot; non-data slot is already ON.
+        radio.change(true, disableNonDataSimFiveG = false)
+        assertEquals(listOf(true, true), DualSimPhone.phone.slots)
+        assertEquals(listOf(1 to true), DualSimPhone.phone.writes)
+        assertEquals(0, DualSimPhone.phone.singleWrites)
+
+        // Turning OFF disables BOTH slots.
+        DualSimPhone.phone.writes.clear()
+        radio.change(false, disableNonDataSimFiveG = false)
+        assertEquals(listOf(false, false), DualSimPhone.phone.slots)
+        assertEquals(listOf(1 to false, 0 to false), DualSimPhone.phone.writes)
+
+        // Turning ON again enables BOTH slots.
+        DualSimPhone.phone.writes.clear()
+        radio.change(true, disableNonDataSimFiveG = false)
+        assertEquals(listOf(true, true), DualSimPhone.phone.slots)
+        assertEquals(listOf(1 to true, 0 to true), DualSimPhone.phone.writes)
+    }
+
+    @Test fun disableNonDataSimFiveGKeepsSecondaryOffRegardlessOfToggle() {
+        DualSimPhone.phone = DualSimPhone().apply {
+            dataSlot = 1
+            slots[0] = true
+            slots[1] = false
+        }
+        val radio = FiveGAccess.resolve(
+            DualSimPhone::class.java,
+            dataSlotProvider = { DualSimPhone.phone.dataSlot }
+        )
+
+        // Toggle ON while non-data 5G is disabled: data turns ON, non-data turns OFF.
+        radio.change(true, disableNonDataSimFiveG = true)
+        assertEquals(listOf(false, true), DualSimPhone.phone.slots)
+        assertEquals(listOf(1 to true, 0 to false), DualSimPhone.phone.writes)
+
+        // Toggle OFF while non-data 5G is disabled: data turns OFF, non-data stays OFF.
+        DualSimPhone.phone.writes.clear()
+        radio.change(false, disableNonDataSimFiveG = true)
+        assertEquals(listOf(false, false), DualSimPhone.phone.slots)
+        assertEquals(listOf(1 to false), DualSimPhone.phone.writes)
+
+        // Even if data is already OFF and non-data somehow became ON, clicking OFF clears non-data.
+        DualSimPhone.phone.writes.clear()
+        DualSimPhone.phone.slots[0] = true
+        radio.change(false, disableNonDataSimFiveG = true)
+        assertEquals(listOf(false, false), DualSimPhone.phone.slots)
+        assertEquals(listOf(0 to false), DualSimPhone.phone.writes)
+    }
+
+    @Test fun invalidDataSlotFallsBackToSingleArgSetter() {
+        DualSimPhone.phone = DualSimPhone().apply {
+            dataSlot = 1
+            slots[0] = true
+            slots[1] = false
+        }
+        val radio = FiveGAccess.resolve(
+            DualSimPhone::class.java,
+            dataSlotProvider = { -1 }
+        )
+        radio.change(true, disableNonDataSimFiveG = true)
+        assertEquals(listOf(true, true), DualSimPhone.phone.slots)
+        assertEquals(1, DualSimPhone.phone.singleWrites)
+        assertTrue(DualSimPhone.phone.writes.isEmpty())
+    }
+
+    @Test fun failedNonDataSlotReadDoesNotWriteThatSlot() {
+        DualSimPhone.phone = DualSimPhone().apply {
+            dataSlot = 1
+            slots[0] = true
+            slots[1] = false
+            brokenSlots += 0
+        }
+        val failures = mutableListOf<Throwable>()
+        val radio = FiveGAccess.resolve(
+            DualSimPhone::class.java,
+            dataSlotProvider = { DualSimPhone.phone.dataSlot },
+            onFailure = { failures += it }
+        )
+        radio.change(true, disableNonDataSimFiveG = true)
+        assertEquals(listOf(1 to true), DualSimPhone.phone.writes)
+        assertEquals(1, failures.size)
+        assertEquals("slot 0 read failed", failures.single().message)
+    }
+
+    @Test fun emptySecondarySlotIsSkippedCompletely() {
+        DualSimPhone.phone = DualSimPhone().apply {
+            dataSlot = 1
+            slots[0] = true
+            slots[1] = false
+        }
+        val radio = FiveGAccess.resolve(
+            DualSimPhone::class.java,
+            dataSlotProvider = { DualSimPhone.phone.dataSlot },
+            hasIccCardProvider = { slot -> slot == 1 }
+        )
+
+        radio.change(true, disableNonDataSimFiveG = true)
+        assertEquals(listOf(true, true), DualSimPhone.phone.slots)
+        assertEquals(listOf(1 to true), DualSimPhone.phone.writes)
+
+        DualSimPhone.phone.writes.clear()
+        DualSimPhone.phone.slots[0] = false
+        radio.change(true, disableNonDataSimFiveG = false)
+        // Data slot already true; empty slot 0 must not be touched even when non-data 5G is allowed.
+        assertEquals(listOf(false, true), DualSimPhone.phone.slots)
+        assertTrue(DualSimPhone.phone.writes.isEmpty())
+    }
 }

@@ -918,7 +918,7 @@
     <string name="bypass_network_assistant_offline">Restore online data usage queries</string>
     <string name="bypass_network_assistant_offline_summary">Bypasses Network Assistant offline mode so plan usage, billing, and auto-correction keep working</string>
     <string name="show_5g_toggle_in_mobile_data_detail">Show 5G toggle in Mobile Data panel</string>
-    <string name="show_5g_toggle_in_mobile_data_detail_summary">Press and hold the Mobile Data tile in Control Center to switch 5G</string>
+    <string name="show_5g_toggle_in_mobile_data_detail_summary">Press and hold the Mobile Data tile in Control Center to switch 5G for both SIMs</string>
     <string name="dashboard_5g">Use 5G</string>
     <string name="clean_up_sidebar_game_and_video">Hide sidebar and game toolbox ads</string>
     <string name="clean_up_sidebar_game_and_video_summary">Includes recommended apps and Game Center promos. Also lifts the video toolbox temperature limit</string>
@@ -1364,6 +1364,8 @@
     <string name="unlock_smart_dual_sim_and_wifi_summary">Includes options hidden by the carrier. Whether they work depends on the carrier</string>
     <string name="switch_data_automatically_during_volte_calls">Allow mobile data on the second SIM during its calls</string>
     <string name="switch_data_automatically_during_volte_calls_summary">The second SIM provides data during its calls, then your phone switches back</string>
+    <string name="disable_non_data_sim_5g">Disable 5G on the non-data SIM</string>
+    <string name="disable_non_data_sim_5g_summary">When enabled, the non-data SIM keeps 5G off regardless of the Control Center 5G toggle</string>
     <string name="section_share_sheet">Share sheet</string>
     <string name="block_pinned_ask_xiaoai_rear_display">Block pinned “Ask XiaoAi” and “Rear display”</string>
     <string name="block_pinned_ask_xiaoai_rear_display_summary">They stay in the list but are no longer fixed at the front</string>

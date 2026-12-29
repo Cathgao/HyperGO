@@ -159,6 +159,7 @@
     <string name="search_kw_com_phone_menus">5g bänder band frequenz nr sa n1 n5 n8 n28 versteckt netztyp netzwerktyp sperren modem telefon phone Versteckte NR-Band-Menü freischalten</string>
     <string name="search_kw_com_phone_vowifi">wifi calling wlan anrufe über wlan telefonie vowifi smart dual sim telefon einstellungen freischalten</string>
     <string name="search_kw_com_phone_dual_volte_data">zweite sim zweit-sim anruf online bleiben volte vorübergehend daten wechseln dual sim Daten-SIM VoLTE-Anrufen automatisch</string>
+    <string name="search_kw_com_phone_disable_non_data_5g">5g zweit-sim nicht-daten-sim dual sim deaktivieren ausschalten 4g lte akku standby dual nr</string>
     <string name="search_kw_sec_xsof_db">betrugsschutz xsof datenbank datenschutz frauddetection installation verlauf url Cloud-Steuerung Telemetrie Schreiben Betrugsschutz-Datenbank</string>
     <string name="search_kw_sec_xsof_monitor">betrugsschutz xsof überwachung screenshot bildschirmaufnahme übertragung cast anruf mifraud Cloud-Steuerung Telemetrie Screenshots Anrufen Bildschirmaufnahmen deaktivieren</string>
     <string name="search_kw_sec_xsof_query">xsof externe abfrage misafetydetect zahlungsseite zahlung überwachung betrugsschutz broadcast Cloud-Steuerung Telemetrie XSOF-Risikoabfragen ablehnen</string>

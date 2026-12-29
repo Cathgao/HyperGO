@@ -159,6 +159,7 @@
     <string name="search_kw_com_phone_menus">bandes 5g nr sa n1 n5 n8 n28 masqué type réseau verrouiller bande modem téléphone phone masque reseau telephone Débloquer menu</string>
     <string name="search_kw_com_phone_vowifi">appels wifi wi-fi wlan vowifi double sim intelligente paramètres téléphone parametres telephone Débloquer</string>
     <string name="search_kw_com_phone_dual_volte_data">sim secondaire appel rester connecté volte données temporaire basculer changer double connecte donnees</string>
+    <string name="search_kw_com_phone_disable_non_data_5g">5g sim secondaire sans données desactiver couper 4g lte batterie veille dual nr</string>
     <string name="search_kw_sec_xsof_db">antifraude xsof base données confidentialité frauddetection historique installation url donnees confidentialite Contrôle cloud télémétrie l’écriture</string>
     <string name="search_kw_sec_xsof_monitor">antifraude xsof surveillance capture écran enregistrement diffusion appel mifraud ecran Contrôle cloud télémétrie plus surveiller enregistrements d’écran</string>
     <string name="search_kw_sec_xsof_query">xsof requête externe misafetydetect page paiement surveillance antifraude broadcast requete Contrôle cloud télémétrie Refuser externes</string>
