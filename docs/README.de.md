@@ -22,7 +22,7 @@
 
 Ein LSPosed-Modul für HyperOS 4, das Statusleiste, HyperIsland, Gesten und System-Apps verändert. Jede Funktion hat ihren eigenen Schalter
 
-**[Download](https://github.com/EggFine/HyperGO/releases)** &emsp; [Funktionen](#funktionen) &emsp; [Installation](#installation) &emsp; [Häufige Fragen](#häufige-fragen) &emsp; [Feedback](https://github.com/EggFine/HyperGO/issues/new/choose)
+**[Download](https://github.com/EggFine/HyperGO/releases)** &emsp; [Website](https://hypergo.eggfine.com/de) &emsp; [Funktionen](#funktionen) &emsp; [Installation](#installation) &emsp; [Häufige Fragen](#häufige-fragen) &emsp; [Feedback](https://github.com/EggFine/HyperGO/issues/new/choose)
 
 </div>
 
@@ -57,7 +57,8 @@ Ein LSPosed-Modul für HyperOS 4, das Statusleiste, HyperIsland, Gesten und Syst
 - **Eckmenü, Einhandansicht, Im kleinen Fenster öffnen**: Apps aus den unteren Ecken herauswischen, den ganzen Bildschirm nach unten holen und Links zwischen Apps im Fenster öffnen
 - **Alle Flyme**: von Flyme 1 bis Flyme AIOS 2 die Besonderheiten jeder Generation selbst ausprobieren, mit dem passenden Klingelton
 - **Symbole der System-Apps**: im Stil von Flyme 1 bis Flyme 12
-- **Alive-Hintergründe**: Das Bild verändert sich beim Sperren und Entsperren
+- **Alive-Hintergründe**: Das Bild verändert sich beim Sperren und Entsperren. Mit anderen Farben, Fotos, Texten und Bewegungen entstehen eigene, die sich teilen lassen oder täglich oder zu festen Zeiten wechseln
+- **Flyme-Klingeltöne**: 43 originale Klingeltöne, jeder mit eigener Vibration bei Anrufen
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/flyme-en-dark.webp">
@@ -87,7 +88,7 @@ Ein LSPosed-Modul für HyperOS 4, das Statusleiste, HyperIsland, Gesten und Syst
 | **HyperIsland** | Dauerhaftes HyperIsland, HyperIsland-Benachrichtigungen, Schwebende Fenster und Gesten |
 | **Startbildschirm und Gesten** | Gestenleiste, Zurück-Geste, KI-Taste, Kleiner Bildschirm für eine Hand, Letzte Apps und App Vault, Schwebende Fenster |
 | **Benachrichtigungen und Kontrollzentrum** | Benachrichtigungsleiste, Kontrollzentrum, Sperrbildschirm-Taschenlampe |
-| **Flyme-Funktionen** | mBack, Startbildschirm-Index, Einhandansicht, Eckmenü, Im kleinen Fenster öffnen, Fenstersteuerung, Design und Bewegung, Alle Flyme, Alive-Hintergründe, Symbole der System-Apps, Münzwurf |
+| **Flyme-Funktionen** | mBack, Startbildschirm-Index, Einhandansicht, Eckmenü, Im kleinen Fenster öffnen, Fenstersteuerung, Design und Bewegung, Alle Flyme, Alive-Hintergründe, Flyme-Klingeltöne, Symbole der System-Apps, Münzwurf |
 | **KI und verbundene Geräte** | XiaoAi und Taplus, Bluetooth-Kopfhörer, HyperConnect, CarWith, Rückdisplay |
 | **Apps und Installation** | Installationsbeschränkungen, Paket-Installer, Werbung ausblenden, Xiaomi App Store, Systemupdates, Browser und Downloads, Designs, Schriftwerkstatt |
 | **Datenschutz und Sicherheit** | Betrugsschutz und Daten-Uploads, Berechtigungen und Sicherheits-App, Sperre, Screenshots und Zwischenablage |
@@ -115,7 +116,7 @@ Canary-Versionen sind Vorschauen: Sie erscheinen häufig, laufen aber nicht gara
 HyperGO geht nur in diesen Fällen online, und nur zu GitHub:
 
 - **Updates**: höchstens eine Prüfung am Tag. Ob heruntergeladen und installiert wird, entscheidest du. Beim Öffnen der Seite „Info“ wird auch die Zahl der Sterne abgefragt. Schaltest du die Update-Prüfung in den Einstellungen aus, entfällt beides
-- **Dateien für die Flyme-Seiten**: Klingeltöne und Symbole aller Flyme-Generationen sind zusammen 9,3 MB groß. Beim ersten Besuch wirst du gefragt, bevor sie geladen werden. Auch einige Alive-Hintergründe brauchen Dateien, die beim Antippen geladen werden. Alles liegt in [HyperGO-Extras](https://github.com/EggFine/HyperGO-Extras), du kannst es also auch auf einem anderen Gerät laden und die Datei importieren
+- **Dateien für die Flyme-Seiten**: Klingeltöne und Symbole aller Flyme-Generationen sind zusammen 9,3 MB groß. Beim ersten Besuch wirst du gefragt, bevor sie geladen werden. Auch die Klingeltöne für Anrufe (11,9 MB) und einige Alive-Hintergründe brauchen Dateien, die nur geladen werden, wenn du es willst. Alles liegt in [HyperGO-Extras](https://github.com/EggFine/HyperGO-Extras), du kannst es also auch auf einem anderen Gerät laden und die Datei importieren
 
 ## Häufige Fragen
 
@@ -183,6 +184,8 @@ Du brauchst JDK 17, Android SDK Platform 37, NDK 28.2.13676358 und CMake 3.22.1:
 ```
 
 Eigene Builds sind anders signiert als die Releases und lassen sich deshalb nicht darüber installieren, und umgekehrt.
+
+Wie man eine neue Version einer System-App unterstützt, ohne die alten zu verlieren, steht in [compat.md](compat.md) (auf Chinesisch).
 
 ## Danksagung
 

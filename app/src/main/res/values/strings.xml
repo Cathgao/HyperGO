@@ -1895,6 +1895,7 @@
     <string name="release_1_5_4">Fix for a System UI crash when hiding VoLTE, lunar dates in the notification shade, custom 5GA lettering and performance mode colors</string>
     <string name="release_1_6_0">Flyme topic with mBack, corner windows, side index and pull-down hover, seven sets of Alive wallpapers, and fixes for the shade clock and the battery ranking</string>
     <string name="release_1_6_1">Every Flyme, system app icons, actions for the gesture bar and AI key, and fixes for crashing Alive wallpapers and themes that were reset</string>
+    <string name="release_1_6_2">Make your own Alive wallpapers, Flyme ringtones, support for newer system apps, and a fix for System UI crashing with 5 tiles per row</string>
     <string name="channel_enable_first">Turn on this notification category first</string>
     <string name="channel_save_failed">Couldn’t save the notification setting. Reopen this page and try again.</string>
     <string name="screen_duration_value">Screen on · %1$s</string>

@@ -1895,6 +1895,7 @@
     <string name="release_1_5_4">Correction du plantage de l’interface système quand VoLTE est masqué, date lunaire dans les notifications et personnalisation du A de 5GA et de la couleur du mode performance</string>
     <string name="release_1_6_0">Dossier Flyme avec mBack, fenêtres de coin et index latéral, sept séries de fonds Alive, horloge des notifications et classement de la batterie corrigés</string>
     <string name="release_1_6_1">Tous les Flyme, icônes des applis système, actions de la barre de gestes et de la touche IA, corrections des plantages d’Alive et des thèmes réinitialisés</string>
+    <string name="release_1_6_2">Fonds d’écran Alive à créer soi-même, sonneries Flyme, prise en charge des nouvelles applis système et correction du plantage de l’interface système avec 5 tuiles par ligne</string>
     <string name="channel_enable_first">Activez d’abord cette catégorie de notifications</string>
     <string name="channel_save_failed">Enregistrement impossible. Rouvrez cette page.</string>
     <string name="screen_duration_value">Écran allumé · %1$s</string>

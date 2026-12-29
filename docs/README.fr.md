@@ -22,7 +22,7 @@
 
 Un module LSPosed pour HyperOS 4 qui modifie la barre d’état, HyperIsland, les gestes et les applis système. Chaque fonction a son propre interrupteur
 
-**[Télécharger](https://github.com/EggFine/HyperGO/releases)** &emsp; [Fonctions](#fonctions) &emsp; [Installation](#installation) &emsp; [Questions fréquentes](#questions-fréquentes) &emsp; [Commentaires](https://github.com/EggFine/HyperGO/issues/new/choose)
+**[Télécharger](https://github.com/EggFine/HyperGO/releases)** &emsp; [Site officiel](https://hypergo.eggfine.com/fr) &emsp; [Fonctions](#fonctions) &emsp; [Installation](#installation) &emsp; [Questions fréquentes](#questions-fréquentes) &emsp; [Commentaires](https://github.com/EggFine/HyperGO/issues/new/choose)
 
 </div>
 
@@ -57,7 +57,8 @@ Un module LSPosed pour HyperOS 4 qui modifie la barre d’état, HyperIsland, le
 - **Raccourcis des coins, Accès à une main, Ouvrir en petite fenêtre** : faites sortir des applis des coins inférieurs, abaissez tout l’écran pour atteindre le haut et ouvrez les liens entre applis dans une fenêtre
 - **Tous les Flyme** : de Flyme 1 à Flyme AIOS 2, essayez ce qui faisait la particularité de chaque génération, avec sa sonnerie
 - **Icônes des applis système** : dans le style de Flyme 1 à Flyme 12
-- **Fonds d’écran Alive** : l’image évolue quand vous verrouillez et déverrouillez
+- **Fonds d’écran Alive** : l’image évolue quand vous verrouillez et déverrouillez. Changez les couleurs, les photos, le texte et les mouvements pour créer les vôtres, partagez-les, ou faites-les changer chaque jour ou à heures fixes
+- **Sonneries Flyme** : 43 sonneries d’origine, chacune avec sa vibration pour les appels
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/flyme-en-dark.webp">
@@ -87,7 +88,7 @@ Un module LSPosed pour HyperOS 4 qui modifie la barre d’état, HyperIsland, le
 | **HyperIsland** | HyperIsland en permanence, Notifications HyperIsland, Fenêtres flottantes et gestes |
 | **Écran d’accueil et gestes** | Barre de gestes, Geste Retour, Touche IA, Petit écran à une main, Applis récentes et App Vault, Fenêtres flottantes |
 | **Notifications et centre de contrôle** | Volet des notifications, Centre de contrôle, Lampe de poche de l’écran de verrouillage |
-| **Fonctions Flyme** | mBack, Index de l’accueil, Accès à une main, Raccourcis des coins, Ouvrir en petite fenêtre, Commandes de fenêtre, Style et animations, Tous les Flyme, Fonds d’écran Alive, Icônes des applis système, Pile ou face |
+| **Fonctions Flyme** | mBack, Index de l’accueil, Accès à une main, Raccourcis des coins, Ouvrir en petite fenêtre, Commandes de fenêtre, Style et animations, Tous les Flyme, Fonds d’écran Alive, Sonneries Flyme, Icônes des applis système, Pile ou face |
 | **IA et appareils connectés** | XiaoAi et Taplus, Casques Bluetooth, HyperConnect, CarWith, Écran arrière |
 | **Applis et installation** | Restrictions d’installation, Installateur d’applis, Masquer les publicités, Boutique d’applis Xiaomi, Mises à jour système, Navigateur et téléchargements, Thèmes, Atelier de polices |
 | **Confidentialité et sécurité** | Antifraude et envoi de données, Autorisations et appli Sécurité, Verrouillage, captures et presse-papiers |
@@ -115,7 +116,7 @@ Les versions Canary sont des préversions : elles sortent souvent, sans garantie
 HyperGO ne se connecte que dans les cas suivants, et uniquement à GitHub :
 
 - **Mises à jour** : une vérification par jour au maximum. C’est vous qui décidez de télécharger et d’installer. L’ouverture de la page « À propos » consulte aussi le nombre d’étoiles. Désactivez la recherche de mises à jour dans les paramètres pour arrêter les deux
-- **Fichiers des pages Flyme** : les sonneries et les icônes de tous les Flyme pèsent 9,3 Mo, et la première visite vous demande avant de les télécharger. Certains fonds d’écran Alive ont aussi besoin de fichiers, téléchargés quand vous les touchez. Tout se trouve dans [HyperGO-Extras](https://github.com/EggFine/HyperGO-Extras) : vous pouvez aussi télécharger sur un autre appareil et importer le fichier
+- **Fichiers des pages Flyme** : les sonneries et les icônes de tous les Flyme pèsent 9,3 Mo, et la première visite vous demande avant de les télécharger. Les sonneries d’appel (11,9 Mo) et certains fonds d’écran Alive ont aussi besoin de fichiers, téléchargés seulement si vous le demandez. Tout se trouve dans [HyperGO-Extras](https://github.com/EggFine/HyperGO-Extras) : vous pouvez aussi télécharger sur un autre appareil et importer le fichier
 
 ## Questions fréquentes
 
@@ -183,6 +184,8 @@ Il vous faut JDK 17, Android SDK Platform 37, NDK 28.2.13676358 et CMake 3.22.1 
 ```
 
 Vos propres versions n’ont pas la même signature que les versions publiées : l’une ne peut pas s’installer par-dessus l’autre.
+
+Pour prendre en charge une nouvelle version d’une appli système sans perdre les anciennes, voir [compat.md](compat.md) (en chinois).
 
 ## Remerciements
 

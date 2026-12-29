@@ -1895,6 +1895,7 @@
     <string name="release_1_5_4">Absturz der Systemoberfläche beim Ausblenden von VoLTE behoben, Monddatum im Benachrichtigungsbereich sowie eigene 5GA-Schrift und Farben im Leistungsmodus</string>
     <string name="release_1_6_0">Flyme-Bereich mit mBack, Eckfenstern und Seitenindex, sieben Reihen Alive-Hintergründe sowie Korrekturen an der Uhr der Benachrichtigungen und der Akku-Rangliste</string>
     <string name="release_1_6_1">Alle Flyme, Symbole für System-Apps, Aktionen für Gestenleiste und KI-Taste sowie Korrekturen an abstürzenden Alive-Hintergründen und zurückgesetzten Designs</string>
+    <string name="release_1_6_2">Eigene Alive-Hintergründe, Flyme-Klingeltöne, Unterstützung neuerer System-Apps und eine Korrektur für den Absturz der System-UI bei 5 Kacheln pro Zeile</string>
     <string name="channel_enable_first">Aktiviere zuerst diese Benachrichtigungskategorie</string>
     <string name="channel_save_failed">Speichern fehlgeschlagen. Öffne die Seite erneut.</string>
     <string name="screen_duration_value">Bildschirmzeit · %1$s</string>

@@ -22,7 +22,7 @@
 
 HyperOS 4용 LSPosed 모듈입니다. 상태 표시줄, HyperIsland, 제스처, 시스템 앱을 바꾸며, 기능마다 따로 켜고 끌 수 있습니다
 
-**[다운로드](https://github.com/EggFine/HyperGO/releases)** &emsp; [기능](#기능) &emsp; [설치](#설치) &emsp; [자주 묻는 질문](#자주-묻는-질문) &emsp; [피드백](https://github.com/EggFine/HyperGO/issues/new/choose)
+**[다운로드](https://github.com/EggFine/HyperGO/releases)** &emsp; [공식 사이트](https://hypergo.eggfine.com/ko) &emsp; [기능](#기능) &emsp; [설치](#설치) &emsp; [자주 묻는 질문](#자주-묻는-질문) &emsp; [피드백](https://github.com/EggFine/HyperGO/issues/new/choose)
 
 </div>
 
@@ -57,7 +57,8 @@ HyperOS 4용 LSPosed 모듈입니다. 상태 표시줄, HyperIsland, 제스처, 
 - **모서리 바로가기, 아래로 당겨 한 손 모드, 작은 창으로 열기**: 아래쪽 두 모서리에서 앱을 꺼내고, 화면 전체를 내려 위쪽까지 손이 닿게 하고, 앱 사이의 링크를 작은 창으로 엽니다
 - **역대 Flyme**: Flyme 1부터 Flyme AIOS 2까지 세대별 특징을 그 세대의 벨소리와 함께 직접 체험합니다
 - **시스템 앱 아이콘**: Flyme 1부터 Flyme 12까지의 모습으로 바꿉니다
-- **Alive 배경화면**: 잠그고 풀 때마다 그림이 달라집니다
+- **Alive 배경화면**: 잠그고 풀 때마다 그림이 달라집니다. 색, 사진, 글자, 움직임을 바꿔 나만의 배경화면을 만들어 공유하거나, 매일 또는 시간대별로 자동으로 바꿀 수 있습니다
+- **Flyme 벨소리**: 원본 벨소리 43곡. 전화가 오면 곡마다 고유한 리듬으로 진동합니다
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/flyme-en-dark.webp">
@@ -87,7 +88,7 @@ HyperOS 4용 LSPosed 모듈입니다. 상태 표시줄, HyperIsland, 제스처, 
 | **HyperIsland** | HyperIsland 상시 표시, HyperIsland 알림, 플로팅 창 및 제스처 |
 | **홈 화면 및 제스처** | 제스처 바, 뒤로 가기 제스처, AI 키, 한 손 작은 화면, 최근 앱 및 앱 볼트, 플로팅 창 |
 | **알림 및 제어 센터** | 알림창, 제어 센터, 잠금 화면 손전등 |
-| **Flyme 기능** | mBack, 홈 화면 색인, 아래로 당겨 한 손 모드, 모서리 바로가기, 작은 창으로 열기, 창 제어, 모양과 동작, 역대 Flyme, Alive 배경화면, 시스템 앱 아이콘, 동전 던지기 |
+| **Flyme 기능** | mBack, 홈 화면 색인, 아래로 당겨 한 손 모드, 모서리 바로가기, 작은 창으로 열기, 창 제어, 모양과 동작, 역대 Flyme, Alive 배경화면, Flyme 벨소리, 시스템 앱 아이콘, 동전 던지기 |
 | **AI 및 기기 연결** | XiaoAi 및 Taplus, 블루투스 이어폰, HyperConnect, CarWith, 후면 디스플레이 |
 | **앱 및 설치** | 설치 제한, 패키지 설치 프로그램, 광고 숨기기, Xiaomi 앱 스토어, 시스템 업데이트, 브라우저 및 다운로드, 테마, 글꼴 공방 |
 | **개인정보 보호 및 보안** | 사기 방지 및 데이터 업로드, 권한 및 보안 앱, 잠금, 스크린샷 및 클립보드 |
@@ -115,7 +116,7 @@ Canary가 붙은 것은 미리보기 버전입니다. 업데이트가 빠르지�
 HyperGO는 다음 경우에만, 그리고 GitHub에만 연결합니다.
 
 - **업데이트 확인**: 하루에 한 번까지만 확인하며, 다운로드와 설치 여부는 직접 정합니다. ‘정보’ 페이지를 열면 스타 수도 확인합니다. 설정에서 업데이트 확인을 끄면 둘 다 하지 않습니다
-- **Flyme 페이지의 자료**: 역대 Flyme의 벨소리와 아이콘은 모두 9.3 MB이며, 처음 들어갈 때 다운로드할지 묻습니다. 일부 Alive 배경화면에도 자료가 필요하며, 탭하면 다운로드합니다. 파일은 모두 [HyperGO-Extras](https://github.com/EggFine/HyperGO-Extras)에 있어 다른 기기에서 받아 가져올 수도 있습니다
+- **Flyme 페이지의 자료**: 역대 Flyme의 벨소리와 아이콘은 모두 9.3 MB이며, 처음 들어갈 때 다운로드할지 묻습니다. 전화 벨소리(11.9 MB)와 일부 Alive 배경화면에도 자료가 필요하며, 직접 다운로드를 선택할 때만 받습니다. 파일은 모두 [HyperGO-Extras](https://github.com/EggFine/HyperGO-Extras)에 있어 다른 기기에서 받아 가져올 수도 있습니다
 
 ## 자주 묻는 질문
 
@@ -183,6 +184,8 @@ JDK 17, Android SDK Platform 37, NDK 28.2.13676358, CMake 3.22.1이 필요합니
 ```
 
 직접 빌드한 버전은 릴리스와 서명이 달라 서로 덮어써서 설치할 수 없습니다.
+
+이전 버전 지원을 유지하면서 시스템 앱의 새 버전에 맞추는 방법은 [compat.md](compat.md)(중국어)에 있습니다.
 
 ## 감사의 말
 
