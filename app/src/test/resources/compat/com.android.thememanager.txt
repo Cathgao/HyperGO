@@ -1,0 +1,66 @@
+absent	11.5.6.0	thm_classic_local_footer	the old list has no such button any more
+absent	11.6.0.0	thm_classic_local_footer	the old list has no such button any more
+hook	11.5.6.0	theme_manager_enhance_ad_get_info	com.android.thememanager.basemodule.ad.model.AdInfoResponse.getAdInfo()com.android.thememanager.basemodule.ad.model.AdInfo
+hook	11.5.6.0	theme_manager_enhance_ad_is_valid_1	com.android.thememanager.basemodule.ad.model.AdInfoResponse.isAdValid(com.android.thememanager.basemodule.ad.model.AdInfo)boolean
+hook	11.5.6.0	theme_manager_enhance_ai_wallpaper_t	com.android.thememanager.basemodule.utils.MiuiUtils.t()boolean
+hook	11.5.6.0	theme_manager_enhance_ai_wallpaper_wvg	com.android.thememanager.basemodule.utils.MiuiUtils.wvg()boolean
+hook	11.5.6.0	theme_manager_enhance_anon_count_s	com.android.thememanager.detail.theme.util.AnonymousUseManager.s()int
+hook	11.5.6.0	theme_manager_enhance_anon_count_x2	com.android.thememanager.detail.theme.util.AnonymousUseManager.x2()int
+hook	11.5.6.0	theme_manager_enhance_collapse_SelfFontItemAdViewHolder_2	com.android.thememanager.recommend.view.listview.viewholder.SelfFontItemAdViewHolder.<init>(android.view.View,com.android.thememanager.recommend.view.listview.RecommendListViewAdapter)
+hook	11.5.6.0	theme_manager_enhance_collapse_SelfRingtoneItemAdViewHolder_2	com.android.thememanager.recommend.view.listview.viewholder.SelfRingtoneItemAdViewHolder.<init>(android.view.View,com.android.thememanager.recommend.view.listview.RecommendListViewAdapter)
+hook	11.5.6.0	theme_manager_enhance_drm_service_rights	com.android.thememanager.controller.online.DrmService.q(com.android.thememanager.basemodule.resource.model.Resource)miui.drm.DrmManager$DrmResult
+hook	11.5.6.0	theme_manager_enhance_drm_set_support_ad_2	miui.drm.DrmManager.setSupportAd(android.content.Context,boolean)void
+hook	11.5.6.0	theme_manager_enhance_drm_support_ad_1	miui.drm.DrmManager.isSupportAd(android.content.Context)boolean
+hook	11.5.6.0	theme_manager_enhance_drm_support_ad_1	miui.drm.DrmManager.isSupportAd(java.io.File)boolean
+hook	11.5.6.0	theme_manager_enhance_mine_local_import_btn	com.android.thememanager.mine.local.view.fragment.LocalThemeFragment.mbx(java.util.List)void
+hook	11.5.6.0	theme_manager_enhance_miuix_comp_compat	com.android.thememanager.miuixcompat.MIUIXCompatUtil.toq(java.lang.String,com.android.thememanager.basemodule.resource.model.Resource)boolean
+hook	11.5.6.0	theme_manager_enhance_miuix_float_ver	com.android.thememanager.miuixcompat.MIUIXCompatUtil.fu4(java.lang.String,float)boolean
+hook	11.5.6.0	theme_manager_enhance_miuix_v12_subres	com.android.thememanager.miuixcompat.MIUIXCompatUtil.i(java.lang.String,com.android.thememanager.basemodule.resource.model.Resource)boolean
+hook	11.5.6.0	theme_manager_enhance_res_platform_compat	com.android.thememanager.basemodule.resource.ResourceHelper.yz(int,java.lang.String)boolean
+hook	11.5.6.0	theme_manager_enhance_skip_tab_splash	com.android.thememanager.ThemeResourceTabActivity.uj2j()void
+hook	11.6.0.0	theme_manager_enhance_ad_get_info	com.android.thememanager.basemodule.ad.model.AdInfoResponse.getAdInfo()com.android.thememanager.basemodule.ad.model.AdInfo
+hook	11.6.0.0	theme_manager_enhance_ad_is_valid_1	com.android.thememanager.basemodule.ad.model.AdInfoResponse.isAdValid(com.android.thememanager.basemodule.ad.model.AdInfo)boolean
+hook	11.6.0.0	theme_manager_enhance_ai_wallpaper_t	com.android.thememanager.basemodule.utils.MiuiUtils.t()boolean
+hook	11.6.0.0	theme_manager_enhance_ai_wallpaper_wvg	com.android.thememanager.basemodule.utils.MiuiUtils.wvg()boolean
+hook	11.6.0.0	theme_manager_enhance_anon_count_s	com.android.thememanager.detail.theme.util.AnonymousUseManager.s()int
+hook	11.6.0.0	theme_manager_enhance_anon_count_x2	com.android.thememanager.detail.theme.util.AnonymousUseManager.x2()int
+hook	11.6.0.0	theme_manager_enhance_collapse_SelfFontItemAdViewHolder_2	com.android.thememanager.recommend.view.listview.viewholder.SelfFontItemAdViewHolder.<init>(android.view.View,com.android.thememanager.recommend.view.listview.RecommendListViewAdapter)
+hook	11.6.0.0	theme_manager_enhance_collapse_SelfRingtoneItemAdViewHolder_2	com.android.thememanager.recommend.view.listview.viewholder.SelfRingtoneItemAdViewHolder.<init>(android.view.View,com.android.thememanager.recommend.view.listview.RecommendListViewAdapter)
+hook	11.6.0.0	theme_manager_enhance_drm_service_rights	com.android.thememanager.controller.online.DrmService.q(com.android.thememanager.basemodule.resource.model.Resource)miui.drm.DrmManager$DrmResult
+hook	11.6.0.0	theme_manager_enhance_drm_set_support_ad_2	miui.drm.DrmManager.setSupportAd(android.content.Context,boolean)void
+hook	11.6.0.0	theme_manager_enhance_drm_support_ad_1	miui.drm.DrmManager.isSupportAd(android.content.Context)boolean
+hook	11.6.0.0	theme_manager_enhance_drm_support_ad_1	miui.drm.DrmManager.isSupportAd(java.io.File)boolean
+hook	11.6.0.0	theme_manager_enhance_mine_local_import_btn	com.android.thememanager.mine.local.view.fragment.LocalThemeFragment.mbx(java.util.List)void
+hook	11.6.0.0	theme_manager_enhance_miuix_comp_compat	com.android.thememanager.miuixcompat.MIUIXCompatUtil.toq(java.lang.String,com.android.thememanager.basemodule.resource.model.Resource)boolean
+hook	11.6.0.0	theme_manager_enhance_miuix_float_ver	com.android.thememanager.miuixcompat.MIUIXCompatUtil.fu4(java.lang.String,float)boolean
+hook	11.6.0.0	theme_manager_enhance_miuix_v12_subres	com.android.thememanager.miuixcompat.MIUIXCompatUtil.i(java.lang.String,com.android.thememanager.basemodule.resource.model.Resource)boolean
+hook	11.6.0.0	theme_manager_enhance_res_platform_compat	com.android.thememanager.basemodule.resource.ResourceHelper.yz(int,java.lang.String)boolean
+hook	11.6.0.0	theme_manager_enhance_skip_tab_splash	com.android.thememanager.ThemeResourceTabActivity.uj2j()void
+way	11.5.6.0	thm_ai_wallpaper_gates	build com.android.thememanager.basemodule.utils.MiuiUtils.t, com.android.thememanager.basemodule.utils.MiuiUtils.wvg	com.android.thememanager.basemodule.utils.MiuiUtils.t()boolean com.android.thememanager.basemodule.utils.MiuiUtils.wvg()boolean
+way	11.5.6.0	thm_ai_wallpaper_gates	in com.android.thememanager.basemodule.utils.MiuiUtils; calling Ljava/util/Set;->contains(Ljava/lang/Object;)Z	com.android.thememanager.basemodule.utils.MiuiUtils.t()boolean com.android.thememanager.basemodule.utils.MiuiUtils.wvg()boolean
+way	11.5.6.0	thm_anon_use_mgr	name com.android.thememanager.detail.theme.util.AnonymousUseManager	com.android.thememanager.detail.theme.util.AnonymousUseManager
+way	11.5.6.0	thm_anon_use_mgr	using "anonymous_use_resources"	com.android.thememanager.detail.theme.util.AnonymousUseManager
+way	11.5.6.0	thm_drm_service_check_rights	build com.android.thememanager.controller.online.DrmService.q	com.android.thememanager.controller.online.DrmService.q(com.android.thememanager.basemodule.resource.model.Resource)miui.drm.DrmManager$DrmResult
+way	11.5.6.0	thm_drm_service_check_rights	in com.android.thememanager.controller.online.DrmService	com.android.thememanager.controller.online.DrmService.q(com.android.thememanager.basemodule.resource.model.Resource)miui.drm.DrmManager$DrmResult
+way	11.5.6.0	thm_mine_local_attach_import	build com.android.thememanager.mine.local.view.fragment.LocalThemeFragment.kt06	com.android.thememanager.mine.local.view.fragment.LocalThemeFragment.kt06()void
+way	11.5.6.0	thm_mine_local_attach_import	in com.android.thememanager.mine.local.view.fragment.LocalThemeFragment; calling Landroidx/fragment/app/Fragment;->getView()Landroid/view/View;	com.android.thememanager.mine.local.view.fragment.LocalThemeFragment.kt06()void
+way	11.5.6.0	thm_miuix_comp_compat	build com.android.thememanager.miuixcompat.MIUIXCompatUtil.toq	com.android.thememanager.miuixcompat.MIUIXCompatUtil.toq(java.lang.String,com.android.thememanager.basemodule.resource.model.Resource)boolean
+way	11.5.6.0	thm_miuix_comp_compat	in com.android.thememanager.miuixcompat.MIUIXCompatUtil; using "checkComponentCompatible not compatible for :"	com.android.thememanager.miuixcompat.MIUIXCompatUtil.toq(java.lang.String,com.android.thememanager.basemodule.resource.model.Resource)boolean
+way	11.5.6.0	thm_miuix_float_version	build com.android.thememanager.miuixcompat.MIUIXCompatUtil.fu4	com.android.thememanager.miuixcompat.MIUIXCompatUtil.fu4(java.lang.String,float)boolean
+way	11.5.6.0	thm_miuix_float_version	in com.android.thememanager.miuixcompat.MIUIXCompatUtil	com.android.thememanager.miuixcompat.MIUIXCompatUtil.fu4(java.lang.String,float)boolean
+way	11.5.6.0	thm_miuix_v12_subres	build com.android.thememanager.miuixcompat.MIUIXCompatUtil.i	com.android.thememanager.miuixcompat.MIUIXCompatUtil.i(java.lang.String,com.android.thememanager.basemodule.resource.model.Resource)boolean
+way	11.5.6.0	thm_miuix_v12_subres	in com.android.thememanager.miuixcompat.MIUIXCompatUtil; using "_v12"	com.android.thememanager.miuixcompat.MIUIXCompatUtil.i(java.lang.String,com.android.thememanager.basemodule.resource.model.Resource)boolean
+way	11.5.6.0	thm_res_helper_platform_ver	build com.android.thememanager.basemodule.resource.ResourceHelper.yz	com.android.thememanager.basemodule.resource.ResourceHelper.yz(int,java.lang.String)boolean
+way	11.5.6.0	thm_res_helper_platform_ver	in com.android.thememanager.basemodule.resource.ResourceHelper	com.android.thememanager.basemodule.resource.ResourceHelper.yz(int,java.lang.String)boolean
+way	11.5.6.0	thm_tab_try_splash	build com.android.thememanager.ThemeResourceTabActivity.uj2j	com.android.thememanager.ThemeResourceTabActivity.uj2j()void
+way	11.5.6.0	thm_tab_try_splash	in com.android.thememanager.ThemeResourceTabActivity; using "trySplash: calling package = ", "tryAdSplash : start"	com.android.thememanager.ThemeResourceTabActivity.uj2j()void
+way	11.6.0.0	thm_ai_wallpaper_gates	in com.android.thememanager.basemodule.utils.MiuiUtils; calling Ljava/util/Set;->contains(Ljava/lang/Object;)Z	com.android.thememanager.basemodule.utils.MiuiUtils.t()boolean com.android.thememanager.basemodule.utils.MiuiUtils.wvg()boolean
+way	11.6.0.0	thm_anon_use_mgr	name com.android.thememanager.detail.theme.util.AnonymousUseManager	com.android.thememanager.detail.theme.util.AnonymousUseManager
+way	11.6.0.0	thm_anon_use_mgr	using "anonymous_use_resources"	com.android.thememanager.detail.theme.util.AnonymousUseManager
+way	11.6.0.0	thm_drm_service_check_rights	in com.android.thememanager.controller.online.DrmService	com.android.thememanager.controller.online.DrmService.q(com.android.thememanager.basemodule.resource.model.Resource)miui.drm.DrmManager$DrmResult
+way	11.6.0.0	thm_mine_local_attach_import	in com.android.thememanager.mine.local.view.fragment.LocalThemeFragment; calling Landroidx/fragment/app/Fragment;->getView()Landroid/view/View;	com.android.thememanager.mine.local.view.fragment.LocalThemeFragment.kt06()void
+way	11.6.0.0	thm_miuix_comp_compat	in com.android.thememanager.miuixcompat.MIUIXCompatUtil; using "checkComponentCompatible not compatible for :"	com.android.thememanager.miuixcompat.MIUIXCompatUtil.toq(java.lang.String,com.android.thememanager.basemodule.resource.model.Resource)boolean
+way	11.6.0.0	thm_miuix_float_version	in com.android.thememanager.miuixcompat.MIUIXCompatUtil	com.android.thememanager.miuixcompat.MIUIXCompatUtil.fu4(java.lang.String,float)boolean
+way	11.6.0.0	thm_miuix_v12_subres	in com.android.thememanager.miuixcompat.MIUIXCompatUtil; using "_v12"	com.android.thememanager.miuixcompat.MIUIXCompatUtil.i(java.lang.String,com.android.thememanager.basemodule.resource.model.Resource)boolean
+way	11.6.0.0	thm_res_helper_platform_ver	in com.android.thememanager.basemodule.resource.ResourceHelper	com.android.thememanager.basemodule.resource.ResourceHelper.yz(int,java.lang.String)boolean
+way	11.6.0.0	thm_tab_try_splash	in com.android.thememanager.ThemeResourceTabActivity; using "trySplash: calling package = ", "tryAdSplash : start"	com.android.thememanager.ThemeResourceTabActivity.uj2j()void

@@ -12,18 +12,14 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.eggfine.hypergo.R
-import com.eggfine.hypergo.hook.core.DexKitCacheManager
-import com.eggfine.hypergo.hook.core.DexMethodDescriptor
+import com.eggfine.hypergo.hook.compat.InstallerTargets
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.HookStrings
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
-import java.lang.reflect.Method
 import java.lang.reflect.Modifier
-import org.luckypray.dexkit.query.FindMethod
-import org.luckypray.dexkit.query.matchers.MethodMatcher
 
 /**
  * Package Installer purification & restriction unlock for HyperOS 4 (`com.miui.packageinstaller`).
@@ -74,47 +70,33 @@ class PackageInstallerHookStrategy : HookStrategy {
                 }
             }
 
-        // 2. Disable ads / recommendations & safe mode flags in B0.c
-        ReflectHelper.loadClassOrNull(classLoader, "B0.c")?.let { cls ->
-            for (adMethod in listOf("o", "p")) {
-                ReflectHelper.findMethodExactOrR8(cls, adMethod)?.let { m ->
-                    if (m.returnType == Boolean::class.javaPrimitiveType) {
-                        ReflectHelper.hookSafe(module, "${id}_b0_ads_$adMethod", m) { chain ->
-                            if (config.moduleEnabled && config.system.packageInstaller.disableAdsAndRecommend) {
-                                false
-                            } else {
-                                chain.proceed()
-                            }
-                        }?.let { handles.add(it) }
-                    }
+        // 2. Disable ads / recommendations & safe mode flags
+        for (m in InstallerTargets.showsAds.mapNotNull { it.find(classLoader) }) {
+            ReflectHelper.hookSafe(module, "${id}_b0_ads_${m.name}", m) { chain ->
+                if (config.moduleEnabled && config.system.packageInstaller.disableAdsAndRecommend) {
+                    false
+                } else {
+                    chain.proceed()
                 }
-            }
-            for (closeSafeMethod in listOf("l", "a")) {
-                ReflectHelper.findMethodExactOrR8(cls, closeSafeMethod)?.let { m ->
-                    if (m.returnType == Boolean::class.javaPrimitiveType) {
-                        ReflectHelper.hookSafe(module, "${id}_b0_close_safe_$closeSafeMethod", m) { chain ->
-                            if (config.moduleEnabled && config.system.packageInstaller.disableRiskAndSafeMode) {
-                                true
-                            } else {
-                                chain.proceed()
-                            }
-                        }?.let { handles.add(it) }
-                    }
+            }?.let { handles.add(it) }
+        }
+        for (m in InstallerTargets.isSafeModeOff.mapNotNull { it.find(classLoader) }) {
+            ReflectHelper.hookSafe(module, "${id}_b0_close_safe_${m.name}", m) { chain ->
+                if (config.moduleEnabled && config.system.packageInstaller.disableRiskAndSafeMode) {
+                    true
+                } else {
+                    chain.proceed()
                 }
-            }
-            for (openSafeMethod in listOf("i", "q", "r")) {
-                ReflectHelper.findMethodExactOrR8(cls, openSafeMethod)?.let { m ->
-                    if (m.returnType == Boolean::class.javaPrimitiveType) {
-                        ReflectHelper.hookSafe(module, "${id}_b0_open_safe_$openSafeMethod", m) { chain ->
-                            if (config.moduleEnabled && config.system.packageInstaller.disableRiskAndSafeMode) {
-                                false
-                            } else {
-                                chain.proceed()
-                            }
-                        }?.let { handles.add(it) }
-                    }
+            }?.let { handles.add(it) }
+        }
+        for (m in InstallerTargets.isSafeModeOn.mapNotNull { it.find(classLoader) }) {
+            ReflectHelper.hookSafe(module, "${id}_b0_open_safe_${m.name}", m) { chain ->
+                if (config.moduleEnabled && config.system.packageInstaller.disableRiskAndSafeMode) {
+                    false
+                } else {
+                    chain.proceed()
                 }
-            }
+            }?.let { handles.add(it) }
         }
 
         // Sanitize CloudParams ad & risk fields / getters
@@ -174,28 +156,21 @@ class PackageInstallerHookStrategy : HookStrategy {
             handles
         )
 
-        // 3. Disable FullSafeHelper (h2.b) pure mode / risk gates
-        ReflectHelper.loadClassOrNull(classLoader, "h2.b")?.let { cls ->
-            val gateNames = setOf("i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s")
-            for (m in cls.declaredMethods) {
-                if (m.name in gateNames &&
-                    (m.returnType == Boolean::class.javaPrimitiveType || m.returnType == Boolean::class.javaObjectType)
-                ) {
-                    ReflectHelper.hookSafe(module, "${id}_fullsafe_${m.name}_${m.parameterCount}", m) { chain ->
-                        if (config.moduleEnabled && config.system.packageInstaller.disableRiskAndSafeMode) {
-                            false
-                        } else {
-                            chain.proceed()
-                        }
-                    }?.let { handles.add(it) }
+        // 3. Disable FullSafeHelper pure mode / risk gates
+        for (m in InstallerTargets.isRisk.find(classLoader).orEmpty()) {
+            ReflectHelper.hookSafe(module, "${id}_fullsafe_${m.name}_${m.parameterCount}", m) { chain ->
+                if (config.moduleEnabled && config.system.packageInstaller.disableRiskAndSafeMode) {
+                    false
+                } else {
+                    chain.proceed()
                 }
-            }
+            }?.let { handles.add(it) }
         }
 
         // 3b. No cloud result, for example because of "pretend offline": install like a trusted app
         // instead of warning about the network every time. An app that the scan on the phone forbids stays
         // blocked; for any other finding the page has its own card, and the warning is only about the network.
-        findStrategyMethod(classLoader)
+        InstallerTargets.strategy.find(classLoader)?.takeIf { it.returnType.isEnum }
             ?.let { m ->
                 val trusted = m.returnType.enumConstants?.firstOrNull { (it as? Enum<*>)?.name == "WHITELIST" }
                     ?: return@let
@@ -235,22 +210,14 @@ class PackageInstallerHookStrategy : HookStrategy {
                 }?.let { handles.add(it) }
             }
         }
-        ReflectHelper.loadClassOrNull(classLoader, "com.miui.packageInstaller.c0")?.let { cls ->
-            for (m in cls.declaredMethods) {
-                val match = (m.name == "c" && m.parameterCount == 5) ||
-                    (m.name == "d" && m.parameterCount == 1) ||
-                    (m.name == "e" && m.parameterCount == 3) ||
-                    (m.name == "f" && m.parameterCount == 4)
-                if (match) {
-                    ReflectHelper.hookSafe(module, "${id}_skip_scan_${m.name}_${m.parameterCount}", m) { chain ->
-                        if (config.moduleEnabled && config.system.packageInstaller.disableCloudVirusScan) {
-                            null
-                        } else {
-                            chain.proceed()
-                        }
-                    }?.let { handles.add(it) }
+        for (m in InstallerTargets.scans.mapNotNull { it.find(classLoader) }) {
+            ReflectHelper.hookSafe(module, "${id}_skip_scan_${m.name}_${m.parameterCount}", m) { chain ->
+                if (config.moduleEnabled && config.system.packageInstaller.disableCloudVirusScan) {
+                    null
+                } else {
+                    chain.proceed()
                 }
-            }
+            }?.let { handles.add(it) }
         }
 
         // 5. Pretend offline inside PackageInstaller for instant local install without cloud ads/checks
@@ -387,21 +354,6 @@ class PackageInstallerHookStrategy : HookStrategy {
         }
 
         return handles
-    }
-
-    /** `(CloudParams, Virus) -> strategy`. The models keep their names in every version, the helper does not. */
-    private fun findStrategyMethod(classLoader: ClassLoader): Method? {
-        fun isStrategy(m: Method) = m.parameterTypes.map { it.name } == listOf(CLOUD_PARAMS, VIRUS) && m.returnType.isEnum
-        ReflectHelper.loadClassOrNull(classLoader, "h2.b")?.declaredMethods?.firstOrNull(::isStrategy)?.let {
-            it.isAccessible = true
-            return it
-        }
-        return DexKitCacheManager.getOrFindMethod("pi_install_strategy") { bridge ->
-            bridge.findMethod(
-                FindMethod.create().matcher(MethodMatcher.create().paramTypes(CLOUD_PARAMS, VIRUS))
-            ).firstOrNull { it.returnTypeName != "boolean" && it.returnTypeName != "void" }
-                ?.let { DexMethodDescriptor(it.className, it.methodName, it.paramTypeNames) }
-        }?.resolve(classLoader)?.takeIf(::isStrategy)
     }
 
     private fun isForbidden(virus: Any?): Boolean =

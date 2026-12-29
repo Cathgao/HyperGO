@@ -1,0 +1,12 @@
+hook	17 OS4.0.10	ecosystem_nfc_apply_screen_state	com.android.nfc.NfcService.applyScreenState(int)void
+hook	17 OS4.0.10	ecosystem_nfc_check_screen_state	com.android.nfc.ScreenStateHelper.checkScreenState(boolean)int
+hook	17 OS4.0.10	ecosystem_nfc_check_screen_state_prov	com.android.nfc.ScreenStateHelper.checkScreenStateProvisionMode()int
+hook	17 OS4.0.10	ecosystem_nfc_disable_tap_sound	com.android.nfc.NfcService.playSound(int)void
+hook	17 OS4.0.10	ecosystem_nfc_injector_device_locked	com.android.nfc.NfcInjector.isDeviceLocked()boolean
+hook	17 OS4.0.10	ecosystem_nfc_is_screen_unlocked	com.android.nfc.NfcService.isScreenUnLocked()boolean
+hook	17 OS4.0.6	ecosystem_nfc_apply_screen_state	com.android.nfc.NfcService.applyScreenState(int)void
+hook	17 OS4.0.6	ecosystem_nfc_check_screen_state	com.android.nfc.ScreenStateHelper.checkScreenState(boolean)int
+hook	17 OS4.0.6	ecosystem_nfc_check_screen_state_prov	com.android.nfc.ScreenStateHelper.checkScreenStateProvisionMode()int
+hook	17 OS4.0.6	ecosystem_nfc_disable_tap_sound	com.android.nfc.NfcService.playSound(int)void
+hook	17 OS4.0.6	ecosystem_nfc_injector_device_locked	com.android.nfc.NfcInjector.isDeviceLocked()boolean
+hook	17 OS4.0.6	ecosystem_nfc_is_screen_unlocked	com.android.nfc.NfcService.isScreenUnLocked()boolean

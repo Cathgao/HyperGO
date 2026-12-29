@@ -1,0 +1,5 @@
+hook	13.1.0.110324	qsb_inject_search_engines	E2.a.<init>(com.android.quicksearchbox.xiaomi.searchengine.j,com.android.quicksearchbox.xiaomi.searchengine.j,java.util.LinkedHashMap,java.util.LinkedHashMap,java.util.LinkedHashMap)
+way	13.1.0.110324	qsb_search_engine_item	build com.android.quicksearchbox.xiaomi.searchengine.h	com.android.quicksearchbox.xiaomi.searchengine.h
+way	13.1.0.110324	qsb_search_engine_item	using "SearchEngineItem{searchEngineName='", "title_zh_CN"	com.android.quicksearchbox.xiaomi.searchengine.h
+way	13.1.0.110324	qsb_search_engine_set	build E2.a	E2.a
+way	13.1.0.110324	qsb_search_engine_set	using "SearchEngineSet{searchBox="	E2.a

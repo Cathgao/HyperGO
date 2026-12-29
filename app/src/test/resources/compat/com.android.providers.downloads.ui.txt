@@ -1,0 +1,23 @@
+absent	126.07.02.806006	dlui_legacy_actionbar_xl	J0.h does it by itself
+hook	126.07.02.806006	download_ui_purify_content_actionbar_xl	J0.h.e0(miuix.appcompat.app.ActionBar)void
+hook	126.07.02.806006	download_ui_purify_content_resume_xl	J0.h.onResume()void
+hook	126.07.02.806006	download_ui_purify_detail_bind_task	J0.k.o0(K0.b)void
+hook	126.07.02.806006	download_ui_purify_detail_view_created	miuix.appcompat.app.Fragment.onViewCreated(android.view.View,android.os.Bundle)void
+hook	126.10.08.806007	download_ui_purify_content_actionbar_xl	N0.h.e0(miuix.appcompat.app.ActionBar)void
+hook	126.10.08.806007	download_ui_purify_content_resume_xl	N0.h.onResume()void
+hook	126.10.08.806007	download_ui_purify_detail_bind_task	N0.k.o0(O0.b)void
+hook	126.10.08.806007	download_ui_purify_detail_view_created	miuix.appcompat.app.Fragment.onViewCreated(android.view.View,android.os.Bundle)void
+hook	126.10.08.806007	download_ui_purify_legacy_actionbar_xl	com.android.providers.downloads.ui.DownloadListDelegate.a(android.app.Activity,android.view.Window,miuix.appcompat.app.ActionBar,android.widget.ImageView)void
+way	126.07.02.806006	dlui_content_actionbar	build J0.h.e0	J0.h.e0(miuix.appcompat.app.ActionBar)void
+way	126.07.02.806006	dlui_content_actionbar	in #dlui_content_fragment	J0.h.e0(miuix.appcompat.app.ActionBar)void
+way	126.07.02.806006	dlui_content_fragment	build J0.h	J0.h
+way	126.07.02.806006	dlui_content_fragment	extends miuix.appcompat.app.Fragment; using "tab_index", "Alt+Enter"	J0.h
+way	126.07.02.806006	dlui_detail_bind_task	build J0.k.o0	J0.k.o0(K0.b)void
+way	126.07.02.806006	dlui_detail_bind_task	in a class using "[[DetailFragment recommendview::statisticsExpo]] entry"; using "from_browser"	J0.k.o0(K0.b)void
+way	126.07.02.806006	dlui_task_info_url_desc_fields	build o, y	o y
+way	126.07.02.806006	dlui_task_info_url_desc_fields	search what #dlui_detail_bind_task and its onClick read	o y
+way	126.10.08.806007	dlui_content_actionbar	in #dlui_content_fragment	N0.h.e0(miuix.appcompat.app.ActionBar)void
+way	126.10.08.806007	dlui_content_fragment	extends miuix.appcompat.app.Fragment; using "tab_index", "Alt+Enter"	N0.h
+way	126.10.08.806007	dlui_detail_bind_task	in a class using "[[DetailFragment recommendview::statisticsExpo]] entry"; using "from_browser"	N0.k.o0(O0.b)void
+way	126.10.08.806007	dlui_legacy_actionbar_xl	using "not found ACTION_BAR_MOVABLE_CONTAINER "	com.android.providers.downloads.ui.DownloadListDelegate.a(android.app.Activity,android.view.Window,miuix.appcompat.app.ActionBar,android.widget.ImageView)void
+way	126.10.08.806007	dlui_task_info_url_desc_fields	search what #dlui_detail_bind_task and its onClick read	o z

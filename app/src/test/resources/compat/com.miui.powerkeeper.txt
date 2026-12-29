@@ -1,0 +1,16 @@
+hook	4.2.00 OS4.0.10	powerkeeper_thermal_and_bg_kill_ctrl_addKillUidLocked	com.miui.powerkeeper.controller.KillProcessController.addKillUidLocked(int)boolean
+hook	4.2.00 OS4.0.10	powerkeeper_thermal_and_bg_kill_ctrl_shouldKillByCheckerPolicy	com.miui.powerkeeper.controller.KillProcessController.shouldKillByCheckerPolicy(int)boolean
+hook	4.2.00 OS4.0.10	powerkeeper_thermal_and_bg_thermal_ThermalPerfLimitsArraySend_1	com.miui.powerkeeper.feedbackcontrol.ThermalManager.ThermalPerfLimitsArraySend(android.content.Context)void
+hook	4.2.00 OS4.0.10	powerkeeper_thermal_and_bg_thermal_checkAndKillAbnormalProcesses_0	com.miui.powerkeeper.feedbackcontrol.ThermalManager.checkAndKillAbnormalProcesses()void
+hook	4.2.00 OS4.0.10	powerkeeper_thermal_and_bg_thermal_checkThermalStateChange_1	com.miui.powerkeeper.feedbackcontrol.ThermalManager.checkThermalStateChange(com.miui.powerkeeper.feedbackcontrol.ThermalManager$MyThermalStatus)void
+hook	4.2.00 OS4.0.10	powerkeeper_thermal_and_bg_thermal_getNinetyFpsThermalLimit	com.miui.powerkeeper.feedbackcontrol.ThermalManager.getNinetyFpsThermalLimit()boolean
+hook	4.2.00 OS4.0.10	powerkeeper_thermal_and_bg_thermal_isAllowedKillPkg	com.miui.powerkeeper.feedbackcontrol.ThermalManager.isAllowedKillPkg(java.lang.String)boolean
+hook	4.2.00 OS4.0.10	powerkeeper_thermal_and_bg_thermal_isThermalKillAllowed	com.miui.powerkeeper.feedbackcontrol.ThermalManager.isThermalKillAllowed()boolean
+hook	4.2.00 OS4.0.6	powerkeeper_thermal_and_bg_kill_ctrl_addKillUidLocked	com.miui.powerkeeper.controller.KillProcessController.addKillUidLocked(int)boolean
+hook	4.2.00 OS4.0.6	powerkeeper_thermal_and_bg_kill_ctrl_shouldKillByCheckerPolicy	com.miui.powerkeeper.controller.KillProcessController.shouldKillByCheckerPolicy(int)boolean
+hook	4.2.00 OS4.0.6	powerkeeper_thermal_and_bg_thermal_ThermalPerfLimitsArraySend_1	com.miui.powerkeeper.feedbackcontrol.ThermalManager.ThermalPerfLimitsArraySend(android.content.Context)void
+hook	4.2.00 OS4.0.6	powerkeeper_thermal_and_bg_thermal_checkAndKillAbnormalProcesses_0	com.miui.powerkeeper.feedbackcontrol.ThermalManager.checkAndKillAbnormalProcesses()void
+hook	4.2.00 OS4.0.6	powerkeeper_thermal_and_bg_thermal_checkThermalStateChange_1	com.miui.powerkeeper.feedbackcontrol.ThermalManager.checkThermalStateChange(com.miui.powerkeeper.feedbackcontrol.ThermalManager$MyThermalStatus)void
+hook	4.2.00 OS4.0.6	powerkeeper_thermal_and_bg_thermal_getNinetyFpsThermalLimit	com.miui.powerkeeper.feedbackcontrol.ThermalManager.getNinetyFpsThermalLimit()boolean
+hook	4.2.00 OS4.0.6	powerkeeper_thermal_and_bg_thermal_isAllowedKillPkg	com.miui.powerkeeper.feedbackcontrol.ThermalManager.isAllowedKillPkg(java.lang.String)boolean
+hook	4.2.00 OS4.0.6	powerkeeper_thermal_and_bg_thermal_isThermalKillAllowed	com.miui.powerkeeper.feedbackcontrol.ThermalManager.isThermalKillAllowed()boolean

@@ -1,0 +1,6 @@
+hook	17 OS4.0.10	external_storage_unlock_isRestrictedPath	com.android.externalstorage.ExternalStorageProvider.isRestrictedPath(java.lang.String,java.lang.String)boolean
+hook	17 OS4.0.10	external_storage_unlock_shouldBlockDirectoryFromTree	com.android.externalstorage.ExternalStorageProvider.shouldBlockDirectoryFromTree(java.lang.String)boolean
+hook	17 OS4.0.10	external_storage_unlock_shouldHideDocument	com.android.externalstorage.ExternalStorageProvider.shouldHideDocument(java.lang.String)boolean
+hook	17 OS4.0.6	external_storage_unlock_isRestrictedPath	com.android.externalstorage.ExternalStorageProvider.isRestrictedPath(java.lang.String,java.lang.String)boolean
+hook	17 OS4.0.6	external_storage_unlock_shouldBlockDirectoryFromTree	com.android.externalstorage.ExternalStorageProvider.shouldBlockDirectoryFromTree(java.lang.String)boolean
+hook	17 OS4.0.6	external_storage_unlock_shouldHideDocument	com.android.externalstorage.ExternalStorageProvider.shouldHideDocument(java.lang.String)boolean

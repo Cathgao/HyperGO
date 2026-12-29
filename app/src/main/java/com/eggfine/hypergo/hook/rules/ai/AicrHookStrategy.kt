@@ -5,36 +5,23 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.os.Bundle
-import com.eggfine.hypergo.hook.core.DexKitCacheManager
-import com.eggfine.hypergo.hook.core.DexMethodDescriptor
+import com.eggfine.hypergo.hook.compat.AicrTargets
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
-import org.luckypray.dexkit.query.FindMethod
-import org.luckypray.dexkit.query.matchers.MethodMatcher
-import java.lang.reflect.Method
 
 private const val PKG_AICR = "com.xiaomi.aicr"
 
 /**
- * HyperOS 4 AI Engine (`com.xiaomi.aicr`) openness strategy:
- * 1. Screen perception blacklist unlock (`fk8` `ScreenContentService.k(String)` -> `perceptionDisablePackages`)
- * 2. Global AI Writing & Device Memory unlock:
- *    - `com.hyperos.agent.runtime.AgentProvider.call("allowAiEnhancedDisplay", ...)`
- *    - `com.xiaomi.aicr.decisionframework.settings.SettingsProvider.call("allowAiEnhancedDisplay", ...)`
- *    - `g40.a(GlobalAiWritingActivity, String)` (`support_app_list.json` -> merge all installed user/launchable apps)
- *    - `wt1.e(boolean)` (`CreationAgentPlugin`: lift locale/Note-metadata/screen-ratio gates while respecting user switch)
- *    - `kn.f()` & `kn.l()` (`AicrDeviceMemoryManagerViewModel`: lift device-model whitelist & cloud kill switch)
- *    - `hq0.f(Context)` (`BuildSwitches`: lift `memory_cloud` cloud-control disable gate)
- * 3. Copy-Link / Copy-Website any-browser support:
- *    - `l69.g0(IntentActivity, String)` (`SmartPasswordUtils` `jumpToMiBrowser`)
- *    - `k69.j(String)` (`SmartPasswordUtils` website Intent builder)
- *    - `l69.J(Context, int)` & `l69.K(Context, String)` & `k69.k(Context, String)` (install/version gate when MiBrowser absent)
- *    - `l69.n(Context, int)` (`getStartAppPackage` for website type `11`)
+ * AI Engine (`com.xiaomi.aicr`):
+ * 1. Lets it read the screen of every app.
+ * 2. Global AI writing and the memory of the device: in every app, whatever the model, the language, or the cloud says. The
+ *    switch of the user still counts.
+ * 3. Links that were copied or came from NFC open in the preferred browser, also without Mi Browser.
  *
- * Bytecode-verified against real Xiaomi 17 Pro (`OS4.0.6.0.XBLCNXM`, 73 MB, 5 DEXes).
+ * What goes by another name in every version stands in [AicrTargets].
  */
 class AicrHookStrategy : HookStrategy {
     override val id: String = "hyper_ai_aicr"
@@ -74,43 +61,7 @@ class AicrHookStrategy : HookStrategy {
         config: HookConfigStore,
         handles: MutableList<XposedInterface.HookHandle>
     ) {
-        // fk8 (ScreenContentService).k(String packageName): boolean (event_watcher_config perception_disable blacklist)
-        val disableCheckMethod = findTaggedClassMethod(
-            classLoader = classLoader,
-            knownClass = "fk8",
-            expectedTag = "ScreenContentService"
-        ) { cls ->
-            cls.declaredMethods.firstOrNull { m ->
-                m.parameterCount == 1 &&
-                    m.parameterTypes[0] == String::class.java &&
-                    m.returnType == Boolean::class.javaPrimitiveType
-            }
-        } ?: DexKitCacheManager.getOrFindMethod("aicr_screen_perception_disable_pkg") { bridge ->
-            val screenCls = bridge.findMethod(
-                FindMethod.create().apply {
-                    findFirst = true
-                    excludePackages(THIRD_PARTY_EXCLUDE_PACKAGES)
-                    matcher(
-                        MethodMatcher.create()
-                            .usingStrings("ScreenContentService", "[CatchWay] captureScreenContent pkg=")
-                    )
-                }
-            ).firstOrNull()?.className ?: return@getOrFindMethod null
-            val found = bridge.findMethod(
-                FindMethod.create().apply {
-                    findFirst = true
-                    matcher(
-                        MethodMatcher.create()
-                            .declaredClass(screenCls)
-                            .returnType("boolean")
-                            .paramTypes("java.lang.String")
-                    )
-                }
-            ).firstOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        }?.resolve(classLoader)
-
-        disableCheckMethod?.let { m ->
+        AicrTargets.isAppUnreadable.find(classLoader)?.let { m ->
             ReflectHelper.hookSafe(module, "${id}_perception_disable_pkg", m) { chain ->
                 if (config.moduleEnabled && config.system.hyperAi.unlockRecognizeBlacklist) {
                     false
@@ -176,38 +127,8 @@ class AicrHookStrategy : HookStrategy {
             }
         }
 
-        // 3. g40.a(GlobalAiWritingActivity, String): ArrayList<String> -> expand support_app_list.json to all installed user/launchable apps
-        val writingActivityCls = ReflectHelper.loadClassOrNull(
-            classLoader,
-            "com.hyperos.agent.creation.activity.GlobalAiWritingActivity"
-        )
-        val loadSupportAppsMethod = if (writingActivityCls != null) {
-            ReflectHelper.loadClassOrNull(classLoader, "g40")?.let { cls ->
-                ReflectHelper.findMethodExactOrR8(cls, "a", writingActivityCls, String::class.java)
-                    ?.takeIf { it.returnType == ArrayList::class.java }
-            }
-        } else {
-            null
-        } ?: DexKitCacheManager.getOrFindMethod("aicr_writing_load_support_apps") { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().apply {
-                    findFirst = true
-                    excludePackages(THIRD_PARTY_EXCLUDE_PACKAGES)
-                    matcher(
-                        MethodMatcher.create()
-                            .returnType("java.util.ArrayList")
-                            .paramTypes(
-                                "com.hyperos.agent.creation.activity.GlobalAiWritingActivity",
-                                "java.lang.String"
-                            )
-                            .usingStrings("fail to load json ")
-                    )
-                }
-            ).firstOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        }?.resolve(classLoader)
-
-        loadSupportAppsMethod?.let { m ->
+        // 3. Add all installed user and launchable apps to support_app_list.json
+        AicrTargets.writingApps.find(classLoader)?.let { m ->
             ReflectHelper.hookSafe(module, "${id}_writing_expand_app_list", m) { chain ->
                 val orig = chain.proceed()
                 if (!config.moduleEnabled || !config.system.hyperAi.unlockGlobalAiWritingAndMemory) {
@@ -244,38 +165,9 @@ class AicrHookStrategy : HookStrategy {
             }?.let { handles.add(it) }
         }
 
-        // 4. wt1 (CreationAgentPlugin).e(boolean): boolean
-        // Lifts zh-CN locale, Notes metadata, and compact/aspect-ratio screen gates while still honoring
+        // 4. Lifts zh-CN locale, Notes metadata, and compact/aspect-ratio screen gates while still honoring
         // the user's own global writing switch (`B`) and avoiding overlap when Note is already open (`w`).
-        val creationCanShowMethod = ReflectHelper.loadClassOrNull(classLoader, "wt1")?.let { cls ->
-            val hasBField = ReflectHelper.findFieldOrNull(cls, "B")?.type == Boolean::class.javaPrimitiveType
-            val hasWField = ReflectHelper.findFieldOrNull(cls, "w")?.type == Boolean::class.javaPrimitiveType
-            if (hasBField && hasWField) {
-                ReflectHelper.findMethodExactOrR8(cls, "e", Boolean::class.javaPrimitiveType!!)
-                    ?.takeIf { it.returnType == Boolean::class.javaPrimitiveType }
-            } else {
-                null
-            }
-        } ?: DexKitCacheManager.getOrFindMethod("aicr_creation_plugin_can_show") { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().apply {
-                    findFirst = true
-                    excludePackages(THIRD_PARTY_EXCLUDE_PACKAGES)
-                    matcher(
-                        MethodMatcher.create()
-                            .returnType("boolean")
-                            .paramTypes("boolean")
-                            .usingStrings(
-                                "CreationAgentPlugin",
-                                "Cannot show creation button: Note not support"
-                            )
-                    )
-                }
-            ).firstOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        }?.resolve(classLoader)
-
-        creationCanShowMethod?.let { m ->
+        AicrTargets.canShowWriting.find(classLoader)?.let { m ->
             val pluginCls = m.declaringClass
             ReflectHelper.hookSafe(module, "${id}_creation_plugin_can_show", m) { chain ->
                 if (config.moduleEnabled && config.system.hyperAi.unlockGlobalAiWritingAndMemory) {
@@ -290,31 +182,8 @@ class AicrHookStrategy : HookStrategy {
             }?.let { handles.add(it) }
         }
 
-        // 5. kn (AicrDeviceMemoryManagerViewModel): f() (checkSupportDeviceModel) & l() (cloud switch)
-        val memoryDeviceSupportMethod = findTaggedClassMethod(
-            classLoader = classLoader,
-            knownClass = "kn",
-            expectedTag = "AicrDeviceMemoryManagerViewModel"
-        ) { cls ->
-            ReflectHelper.findMethodExactOrR8(cls, "f")
-                ?.takeIf { it.returnType == Boolean::class.javaPrimitiveType }
-        } ?: DexKitCacheManager.getOrFindMethod("aicr_memory_check_device_model") { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().apply {
-                    findFirst = true
-                    excludePackages(THIRD_PARTY_EXCLUDE_PACKAGES)
-                    matcher(
-                        MethodMatcher.create()
-                            .returnType("boolean")
-                            .paramCount(0)
-                            .usingStrings("AicrDeviceMemoryManagerViewModel", "checkSupportDeviceModel :")
-                    )
-                }
-            ).firstOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        }?.resolve(classLoader)
-
-        memoryDeviceSupportMethod?.let { m ->
+        // 5. Memory: the model of the phone and the switch in the cloud
+        AicrTargets.hasMemoryDevice.find(classLoader)?.let { m ->
             ReflectHelper.hookSafe(module, "${id}_memory_support_device", m) { chain ->
                 if (config.moduleEnabled && config.system.hyperAi.unlockGlobalAiWritingAndMemory) {
                     true
@@ -324,33 +193,8 @@ class AicrHookStrategy : HookStrategy {
             }?.let { handles.add(it) }
         }
 
-        val memoryCloudSwitchVmMethod = findTaggedClassMethod(
-            classLoader = classLoader,
-            knownClass = "kn",
-            expectedTag = "AicrDeviceMemoryManagerViewModel"
-        ) { cls ->
-            ReflectHelper.findMethodExactOrR8(cls, "l")
-                ?.takeIf { it.returnType == Boolean::class.javaPrimitiveType }
-        } ?: DexKitCacheManager.getOrFindMethod("aicr_memory_vm_cloud_switch") { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().apply {
-                    findFirst = true
-                    excludePackages(THIRD_PARTY_EXCLUDE_PACKAGES)
-                    matcher(
-                        MethodMatcher.create()
-                            .returnType("boolean")
-                            .paramCount(0)
-                            .usingStrings(
-                                "AicrDeviceMemoryManagerViewModel",
-                                "read memory cloud switch enabled="
-                            )
-                    )
-                }
-            ).firstOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        }?.resolve(classLoader)
+        AicrTargets.isMemoryAllowed.find(classLoader)?.let { m ->
 
-        memoryCloudSwitchVmMethod?.let { m ->
             ReflectHelper.hookSafe(module, "${id}_memory_vm_cloud_switch", m) { chain ->
                 if (config.moduleEnabled && config.system.hyperAi.unlockGlobalAiWritingAndMemory) {
                     true
@@ -360,31 +204,8 @@ class AicrHookStrategy : HookStrategy {
             }?.let { handles.add(it) }
         }
 
-        // 6. hq0 (BuildSwitches).f(Context): boolean -> bypass memory_cloud cloud-control kill switch
-        val buildSwitchesCloudMethod = findTaggedClassMethod(
-            classLoader = classLoader,
-            knownClass = "hq0",
-            expectedTag = "BuildSwitches"
-        ) { cls ->
-            ReflectHelper.findMethodExactOrR8(cls, "f", Context::class.java)
-                ?.takeIf { it.returnType == Boolean::class.javaPrimitiveType }
-        } ?: DexKitCacheManager.getOrFindMethod("aicr_build_switches_memory_cloud") { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().apply {
-                    findFirst = true
-                    excludePackages(THIRD_PARTY_EXCLUDE_PACKAGES)
-                    matcher(
-                        MethodMatcher.create()
-                            .returnType("boolean")
-                            .paramTypes("android.content.Context")
-                            .usingStrings("memory_cloud", "memory_cloud_last_fetched_at")
-                    )
-                }
-            ).firstOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        }?.resolve(classLoader)
-
-        buildSwitchesCloudMethod?.let { m ->
+        // 6. The switch the build comes with
+        AicrTargets.isMemoryBuiltIn.find(classLoader)?.let { m ->
             ReflectHelper.hookSafe(module, "${id}_build_switches_memory_cloud", m) { chain ->
                 if (config.moduleEnabled && config.system.hyperAi.unlockGlobalAiWritingAndMemory) {
                     true
@@ -401,39 +222,8 @@ class AicrHookStrategy : HookStrategy {
         config: HookConfigStore,
         handles: MutableList<XposedInterface.HookHandle>
     ) {
-        val intentActivityCls = ReflectHelper.loadClassOrNull(
-            classLoader,
-            "com.xiaomi.aicr.copydirect.IntentActivity"
-        )
-
-        // 1. l69 (SmartPasswordUtils).g0(IntentActivity, String) ("jumpToMiBrowser: ///////////////////")
-        val jumpToMiBrowserMethod = if (intentActivityCls != null) {
-            findTaggedClassMethod(
-                classLoader = classLoader,
-                knownClass = "l69",
-                expectedTag = "SmartPasswordUtils"
-            ) { cls ->
-                ReflectHelper.findMethodExactOrR8(cls, "g0", intentActivityCls, String::class.java)
-            }
-        } else {
-            null
-        } ?: DexKitCacheManager.getOrFindMethod("aicr_copy_jump_mi_browser") { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().apply {
-                    findFirst = true
-                    excludePackages(THIRD_PARTY_EXCLUDE_PACKAGES)
-                    matcher(
-                        MethodMatcher.create()
-                            .returnType("void")
-                            .paramTypes("com.xiaomi.aicr.copydirect.IntentActivity", "java.lang.String")
-                            .usingStrings("jumpToMiBrowser: ///////////////////", "clipboard_open")
-                    )
-                }
-            ).firstOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        }?.resolve(classLoader)
-
-        jumpToMiBrowserMethod?.let { m ->
+        // 1. A copied link
+        AicrTargets.openCopiedLink.find(classLoader)?.let { m ->
             ReflectHelper.hookSafe(module, "${id}_copy_jump_mi_browser", m) { chain ->
                 if (config.moduleEnabled && config.system.hyperAi.openAiLinksInAnyBrowser) {
                     val activity = chain.args.getOrNull(0) as? Activity
@@ -451,31 +241,8 @@ class AicrHookStrategy : HookStrategy {
             }?.let { handles.add(it) }
         }
 
-        // 2. k69 (SmartPasswordUtils HCE).j(String): Intent -> clear hardcoded com.android.browser package
-        val buildWebsiteIntentMethod = findTaggedClassMethod(
-            classLoader = classLoader,
-            knownClass = "k69",
-            expectedTag = "SmartPasswordUtils"
-        ) { cls ->
-            ReflectHelper.findMethodExactOrR8(cls, "j", String::class.java)
-                ?.takeIf { it.returnType == Intent::class.java }
-        } ?: DexKitCacheManager.getOrFindMethod("aicr_hce_build_browser_intent") { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().apply {
-                    findFirst = true
-                    excludePackages(THIRD_PARTY_EXCLUDE_PACKAGES)
-                    matcher(
-                        MethodMatcher.create()
-                            .returnType("android.content.Intent")
-                            .paramTypes("java.lang.String")
-                            .usingStrings("open_source", "clipboard_open", PKG_XIAOMI_BROWSER)
-                    )
-                }
-            ).firstOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        }?.resolve(classLoader)
-
-        buildWebsiteIntentMethod?.let { m ->
+        // 2. A link from NFC: clear the hardcoded com.android.browser package
+        AicrTargets.linkIntent.find(classLoader)?.let { m ->
             ReflectHelper.hookSafe(module, "${id}_hce_build_browser_intent", m) { chain ->
                 val res = chain.proceed()
                 if (config.moduleEnabled && config.system.hyperAi.openAiLinksInAnyBrowser && res is Intent) {
@@ -485,39 +252,8 @@ class AicrHookStrategy : HookStrategy {
             }?.let { handles.add(it) }
         }
 
-        val smartPwCls = jumpToMiBrowserMethod?.declaringClass
-            ?: ReflectHelper.loadClassOrNull(classLoader, "l69")
-
-        // 3. l69.J(Context, int): boolean -> website type 11 succeeds whenever ANY browser is installed
-        val verifiedL69Cls = smartPwCls?.takeIf {
-            it.name == "l69" && ReflectHelper.getStaticFieldValue<String>(it, "TAG") == "SmartPasswordUtils"
-        }
-
-        val isTypeReadyMethod = verifiedL69Cls?.let { cls ->
-            ReflectHelper.findMethodExactOrR8(
-                cls,
-                "J",
-                Context::class.java,
-                Int::class.javaPrimitiveType!!
-            )?.takeIf { it.returnType == Boolean::class.javaPrimitiveType }
-        } ?: DexKitCacheManager.getOrFindMethod("aicr_copy_type_ready") { bridge ->
-            val targetCls = smartPwCls?.name ?: return@getOrFindMethod null
-            val found = bridge.findMethod(
-                FindMethod.create().apply {
-                    findFirst = true
-                    matcher(
-                        MethodMatcher.create()
-                            .declaredClass(targetCls)
-                            .returnType("boolean")
-                            .paramTypes("android.content.Context", "int")
-                            .usingStrings(PKG_XIAOMI_BROWSER, "com.taobao.taobao", "com.dragon.read")
-                    )
-                }
-            ).firstOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        }?.resolve(classLoader)
-
-        isTypeReadyMethod?.let { m ->
+        // 3. Type 11 are websites, which any browser can open
+        AicrTargets.hasAppForKind.find(classLoader)?.let { m ->
             ReflectHelper.hookSafe(module, "${id}_copy_type_ready", m) { chain ->
                 if (config.moduleEnabled && config.system.hyperAi.openAiLinksInAnyBrowser) {
                     val ctx = chain.args.getOrNull(0) as? Context
@@ -530,32 +266,8 @@ class AicrHookStrategy : HookStrategy {
             }?.let { handles.add(it) }
         }
 
-        // 4. l69.n(Context, int): String (getStartAppPackage) -> return preferred browser pkg for type 11
-        val getStartPkgMethod = verifiedL69Cls?.let { cls ->
-            ReflectHelper.findMethodExactOrR8(
-                cls,
-                "n",
-                Context::class.java,
-                Int::class.javaPrimitiveType!!
-            )?.takeIf { it.returnType == String::class.java }
-        } ?: DexKitCacheManager.getOrFindMethod("aicr_copy_start_app_pkg") { bridge ->
-            val targetCls = smartPwCls?.name ?: return@getOrFindMethod null
-            val found = bridge.findMethod(
-                FindMethod.create().apply {
-                    findFirst = true
-                    matcher(
-                        MethodMatcher.create()
-                            .declaredClass(targetCls)
-                            .returnType("java.lang.String")
-                            .paramTypes("android.content.Context", "int")
-                            .usingStrings(PKG_XIAOMI_BROWSER, "com.taobao.taobao", "com.dragon.read")
-                    )
-                }
-            ).firstOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        }?.resolve(classLoader)
-
-        getStartPkgMethod?.let { m ->
+        // 4. The preferred browser for type 11
+        AicrTargets.appForKind.find(classLoader)?.let { m ->
             ReflectHelper.hookSafe(module, "${id}_copy_start_app_pkg", m) { chain ->
                 if (config.moduleEnabled && config.system.hyperAi.openAiLinksInAnyBrowser) {
                     val ctx = chain.args.getOrNull(0) as? Context
@@ -570,40 +282,9 @@ class AicrHookStrategy : HookStrategy {
             }?.let { handles.add(it) }
         }
 
-        // 5. l69.K(Context, String) & k69.k(Context, String) ("isInstallForApp: ///////////////////")
-        val installCheckCandidates = linkedSetOf<Method>()
-        verifiedL69Cls?.let { cls ->
-            ReflectHelper.findMethodExactOrR8(cls, "K", Context::class.java, String::class.java)
-                ?.takeIf { it.returnType == Boolean::class.javaPrimitiveType }
-                ?.let { installCheckCandidates.add(it) }
-        }
-        val hceCls = buildWebsiteIntentMethod?.declaringClass
-        if (hceCls?.name == "k69" &&
-            ReflectHelper.getStaticFieldValue<String>(hceCls, "TAG") == "SmartPasswordUtils"
-        ) {
-            ReflectHelper.findMethodExactOrR8(hceCls, "k", Context::class.java, String::class.java)
-                ?.takeIf { it.returnType == Boolean::class.javaPrimitiveType }
-                ?.let { installCheckCandidates.add(it) }
-        }
-        if (installCheckCandidates.isEmpty()) {
-            DexKitCacheManager.getOrFindMethod("aicr_copy_is_install_app") { bridge ->
-                val found = bridge.findMethod(
-                    FindMethod.create().apply {
-                        findFirst = true
-                        excludePackages(THIRD_PARTY_EXCLUDE_PACKAGES)
-                        matcher(
-                            MethodMatcher.create()
-                                .returnType("boolean")
-                                .paramTypes("android.content.Context", "java.lang.String")
-                                .usingStrings("isInstallForApp: ///////////////////")
-                        )
-                    }
-                ).firstOrNull() ?: return@getOrFindMethod null
-                DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-            }?.resolve(classLoader)?.let { installCheckCandidates.add(it) }
-        }
-
-        installCheckCandidates.forEachIndexed { index, m ->
+        // 5. Whether it is installed
+        val installChecks = listOf(AicrTargets.isInstalledForCopied, AicrTargets.isInstalledForLink).mapNotNull { it.find(classLoader) }
+        installChecks.forEachIndexed { index, m ->
             ReflectHelper.hookSafe(module, "${id}_copy_is_install_$index", m) { chain ->
                 if (config.moduleEnabled && config.system.hyperAi.openAiLinksInAnyBrowser) {
                     val ctx = chain.args.getOrNull(0) as? Context
@@ -616,4 +297,5 @@ class AicrHookStrategy : HookStrategy {
             }?.let { handles.add(it) }
         }
     }
+
 }

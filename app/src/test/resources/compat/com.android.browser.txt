@@ -1,0 +1,85 @@
+hook	20.32.1021111	mi_browser_purify_active_splash_can_show_0	com.android.browser.splash.SplashActiveAdManager.canShowSplashAd()boolean
+hook	20.32.1021111	mi_browser_purify_active_splash_req_1	com.android.browser.splash.SplashActiveAdManager.requestAd(int)void
+hook	20.32.1021111	mi_browser_purify_ai_scan_guide_can_show	com.android.browser.util.AiSearchScanUtil.isCanShowAiScanGuideDialog()boolean
+hook	20.32.1021111	mi_browser_purify_ai_scan_guide_show	com.android.browser.util.AiSearchScanUtil.showScanScanGuideDialog(android.app.Activity)void
+hook	20.32.1021111	mi_browser_purify_aw_ua_ch	org.chromium.android_webview.AwSettings.setUserAgentString(java.lang.String)void
+hook	20.32.1021111	mi_browser_purify_bl_BlackListUtil_isHostInBlacklist_2	com.android.browser.util.BlackListUtil.isHostInBlacklist(java.lang.String,java.util.Set)boolean
+hook	20.32.1021111	mi_browser_purify_bl_OpenAppServiceImpl_isInBlackList_2	com.android.browser.serviceImpl.OpenAppServiceImpl.isInBlackList(java.lang.String,java.lang.String)boolean
+hook	20.32.1021111	mi_browser_purify_bl_OpenAppUtil_isInBlackList_1	com.android.browser.util.OpenAppUtil.isInBlackList(java.lang.String)boolean
+hook	20.32.1021111	mi_browser_purify_bl_OpenAppUtil_isInBlackList_2	com.android.browser.util.OpenAppUtil.isInBlackList(java.lang.String,java.lang.String)boolean
+hook	20.32.1021111	mi_browser_purify_bl_OpenAppUtil_isInHostBlackList_1	com.android.browser.util.OpenAppUtil.isInHostBlackList(java.lang.String)boolean
+hook	20.32.1021111	mi_browser_purify_bl_OpenAppUtil_isInPackageNameBlackList_1	com.android.browser.util.OpenAppUtil.isInPackageNameBlackList(java.lang.String)boolean
+hook	20.32.1021111	mi_browser_purify_brw_kv_ad_dl_exit	miui.browser.util.prefs.KvPrefs.i5()boolean
+hook	20.32.1021111	mi_browser_purify_brw_kv_ad_dl_home	miui.browser.util.prefs.KvPrefs.g5()boolean
+hook	20.32.1021111	mi_browser_purify_brw_kv_ad_dl_push	miui.browser.util.prefs.KvPrefs.h5()boolean
+hook	20.32.1021111	mi_browser_purify_brw_kv_guess_want	miui.browser.util.prefs.KvPrefs.o0()boolean
+hook	20.32.1021111	mi_browser_purify_brw_kv_hot_spot	miui.browser.util.prefs.KvPrefs.p0()boolean
+hook	20.32.1021111	mi_browser_purify_brw_kv_rec_popup	miui.browser.util.prefs.KvPrefs.j6()boolean
+hook	20.32.1021111	mi_browser_purify_ctrl_showAdMarkGuideDialog_0	com.android.browser.Controller.showAdMarkGuideDialog()void
+hook	20.32.1021111	mi_browser_purify_ctrl_showChildProtectDialog_0	com.android.browser.Controller.showChildProtectDialog()void
+hook	20.32.1021111	mi_browser_purify_ctrl_showCommonWidgetAddDialog_1	com.android.browser.Controller.showCommonWidgetAddDialog(miui.browser.rxbus.event.y)void
+hook	20.32.1021111	mi_browser_purify_ctrl_showContinuationReadWidgetAddDialog_1	com.android.browser.Controller.showContinuationReadWidgetAddDialog(miui.browser.rxbus.event.b0)void
+hook	20.32.1021111	mi_browser_purify_ctrl_showHotListWidgetAddDialog_1	com.android.browser.Controller.showHotListWidgetAddDialog(miui.browser.rxbus.event.q0)void
+hook	20.32.1021111	mi_browser_purify_ctrl_showHotSearchWidgetAddDialog_1	com.android.browser.Controller.showHotSearchWidgetAddDialog(miui.browser.rxbus.event.r0)void
+hook	20.32.1021111	mi_browser_purify_ctrl_showShortcutDialog_6	com.android.browser.Controller.showShortcutDialog(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,int)void
+hook	20.32.1021111	mi_browser_purify_customtabs_ignore_sec_url	com.android.browser.customtabs.CustomTabsIntentData.getIgnoreSecurityUrl()boolean
+hook	20.32.1021111	mi_browser_purify_debug_mode	com.android.browser.BrowserSettings.getDebugMode()boolean
+hook	20.32.1021111	mi_browser_purify_duokan_dev_mode	com.duokan.reader.BaseEnv.isInDeveloperMode()boolean
+hook	20.32.1021111	mi_browser_purify_floating_dlg_1	com.android.browser.operation.floatingdialog.FloatingDialogManager.showFloatingDialog(int)void
+hook	20.32.1021111	mi_browser_purify_formal_debug_mode	com.android.browser.BrowserSettings.getFormalDebugMode()boolean
+hook	20.32.1021111	mi_browser_purify_market_upd_do_in_bg	com.market.sdk.XiaomiUpdateAgent$CheckUpdateTask.doInBackground(java.lang.String[])java.lang.Integer
+hook	20.32.1021111	mi_browser_purify_market_upd_onPostExecute	com.market.sdk.XiaomiUpdateAgent$CheckUpdateTask.onPostExecute(java.lang.Integer)void
+hook	20.32.1021111	mi_browser_purify_market_upd_showUpdateDialog	com.market.sdk.XiaomiUpdateAgent$CheckUpdateTask.showUpdateDialog()void
+hook	20.32.1021111	mi_browser_purify_msa_passive_splash	com.msa.sdk.core.splash.SystemSplashAd.getIsSupportPassiveSplashAd(android.content.Context,java.lang.String)boolean
+hook	20.32.1021111	mi_browser_purify_msa_req_ad_2	com.msa.sdk.core.splash.SystemSplashAd.requestAd(android.content.Context,com.miui.systemAdSolution.splashAd.IAdListener)void
+hook	20.32.1021111	mi_browser_purify_msa_req_ad_3	com.msa.sdk.core.splash.SystemSplashAd.requestAd(android.content.Context,com.miui.systemAdSolution.splashAd.IAdListener,com.msa.sdk.core.splash.SplashSdkConfig)void
+hook	20.32.1021111	mi_browser_purify_open_push_dlg_2	com.android.browser.push.OpenPuhDialogManager.checkShow(miuix.appcompat.app.AppCompatActivity,int)void
+hook	20.32.1021111	mi_browser_purify_phish_doPhish_5	com.android.browser.customtabs.phish.SecurityUrlManager.doPhish(android.content.Context,hyper.webkit.WebView,java.lang.String,java.util.Map,u7.k)void
+hook	20.32.1021111	mi_browser_purify_phish_loadSecurityWarningUrl_4	com.android.browser.customtabs.phish.SecurityUrlManager.loadSecurityWarningUrl(android.content.Context,hyper.webkit.WebView,java.lang.String,u7.k)void
+hook	20.32.1021111	mi_browser_purify_phish_phish_4	com.android.browser.customtabs.phish.SecurityUrlManager.phish(android.content.Context,hyper.webkit.WebView,java.lang.String,u7.k)void
+hook	20.32.1021111	mi_browser_purify_phish_showSecurityWarningDialog_4	com.android.browser.customtabs.phish.SecurityUrlManager.showSecurityWarningDialog(android.content.Context,hyper.webkit.WebView,java.lang.String,u7.k)void
+hook	20.32.1021111	mi_browser_purify_portrait_menu_back_fix	com.android.browser.menu.PortraitMenuDialog.onViewCreated(android.view.View,android.os.Bundle)void
+hook	20.32.1021111	mi_browser_purify_restore_search_selection	miui.browser.util.prefs.KvPrefs.y6()boolean
+hook	20.32.1021111	mi_browser_purify_sec_url_BrowserSettings	com.android.browser.BrowserSettings.checkSecurityUrlEnable()boolean
+hook	20.32.1021111	mi_browser_purify_sec_url_SearchModuleSettings	com.android.browser.search.interaction.settings.SearchModuleSettings.checkSecurityUrlEnable()boolean
+hook	20.32.1021111	mi_browser_purify_simple_home_init_5	com.android.browser.homepage.SimpleVersionHomeLayout.<init>(android.content.Context,com.android.browser.UI,android.view.View,com.android.browser.homepage.QuickLinkScrollView,miui.browser.common.WeakHandler)
+hook	20.32.1021111	mi_browser_purify_simple_home_night_sync	com.android.browser.homepage.SimpleVersionHomeLayout.updateNightMode(boolean)void
+hook	20.32.1021111	mi_browser_purify_simple_home_settings_enable	com.android.browser.homepage.SimpleVersionHomeLayout.isSimpleSettingsEnable()boolean
+hook	20.32.1021111	mi_browser_purify_splash_can_show_0	com.android.browser.splash.SplashAdManager.canShowSplashAd()boolean
+hook	20.32.1021111	mi_browser_purify_splash_can_show_1	com.android.browser.splash.SplashAdManager.canShowSplashAd(java.lang.String)boolean
+hook	20.32.1021111	mi_browser_purify_splash_req_ad_1	com.android.browser.splash.SplashAdManager.requestAd(android.content.Context)void
+hook	20.32.1021111	mi_browser_purify_splash_third_open	com.android.browser.splash.SplashAdManager.onTrackAppOpenThird(android.content.Context)void
+hook	20.32.1021111	mi_browser_purify_splash_whitelist	com.android.browser.splash.SplashAdManager.inWhiteList(java.lang.String)boolean
+hook	20.32.1021111	mi_browser_purify_upd_dialog_today	com.android.browser.data.pref.KVPrefs.isShowUpdateDialogToday()boolean
+hook	20.32.1021111	mi_browser_purify_upd_mgr_beginDownload_2	com.android.browser.data.VersionUpdateInfoManager.beginDownload(android.content.Context,boolean)void
+hook	20.32.1021111	mi_browser_purify_upd_mgr_showUpdateDialog_6	com.android.browser.data.VersionUpdateInfoManager.showUpdateDialog(android.app.Activity,int,boolean,boolean,boolean,com.android.browser.data.VersionUpdateInfoManager$HandleDialogInterface)void
+hook	20.32.1021111	mi_browser_purify_upd_new_in_local	com.android.browser.data.VersionUpdateInfoManager.isNewVersionInLocal(android.content.Context)boolean
+hook	20.32.1021111	mi_browser_purify_webview_factory_provider	android.webkit.WebViewFactory.getProvider()android.webkit.WebViewFactoryProvider
+way	20.32.1021111	brw_kv_ad_dl_exit	build miui.browser.util.prefs.KvPrefs.i5	miui.browser.util.prefs.KvPrefs.i5()boolean
+way	20.32.1021111	brw_kv_ad_dl_exit	in #brw_kvprefs_cls; using "ad_app_download_exit_switch"	miui.browser.util.prefs.KvPrefs.i5()boolean
+way	20.32.1021111	brw_kv_ad_dl_home	build miui.browser.util.prefs.KvPrefs.g5	miui.browser.util.prefs.KvPrefs.g5()boolean
+way	20.32.1021111	brw_kv_ad_dl_home	in #brw_kvprefs_cls; using "ad_app_download_home_switch"	miui.browser.util.prefs.KvPrefs.g5()boolean
+way	20.32.1021111	brw_kv_ad_dl_push	build miui.browser.util.prefs.KvPrefs.h5	miui.browser.util.prefs.KvPrefs.h5()boolean
+way	20.32.1021111	brw_kv_ad_dl_push	in #brw_kvprefs_cls; using "ad_app_download_push_switch"	miui.browser.util.prefs.KvPrefs.h5()boolean
+way	20.32.1021111	brw_kv_guess_want	build miui.browser.util.prefs.KvPrefs.o0	miui.browser.util.prefs.KvPrefs.o0()boolean
+way	20.32.1021111	brw_kv_guess_want	in #brw_kvprefs_cls; using "default_page_guess_you_want_switch"	miui.browser.util.prefs.KvPrefs.o0()boolean
+way	20.32.1021111	brw_kv_hot_spot	build miui.browser.util.prefs.KvPrefs.p0	miui.browser.util.prefs.KvPrefs.p0()boolean
+way	20.32.1021111	brw_kv_hot_spot	in #brw_kvprefs_cls; using "default_page_real_time_hot_spot_switch"	miui.browser.util.prefs.KvPrefs.p0()boolean
+way	20.32.1021111	brw_kv_rec_popup	build miui.browser.util.prefs.KvPrefs.j6	miui.browser.util.prefs.KvPrefs.j6()boolean
+way	20.32.1021111	brw_kv_rec_popup	in #brw_kvprefs_cls; using "rec_popup_card_switch"	miui.browser.util.prefs.KvPrefs.j6()boolean
+way	20.32.1021111	brw_kv_show_sug_switch	build miui.browser.util.prefs.KvPrefs.y6	miui.browser.util.prefs.KvPrefs.y6()boolean
+way	20.32.1021111	brw_kv_show_sug_switch	in #brw_kvprefs_cls; using "pref_show_sug_switch_view"	miui.browser.util.prefs.KvPrefs.y6()boolean
+way	20.32.1021111	brw_kvprefs_cls	name miui.browser.util.prefs.KvPrefs	miui.browser.util.prefs.KvPrefs
+way	20.32.1021111	brw_kvprefs_cls	using "pref_ad_open_ad_more", "ad_app_download_exit_switch"	miui.browser.util.prefs.KvPrefs
+way	20.32.1021111	brw_market_check_update_task	name com.market.sdk.XiaomiUpdateAgent$CheckUpdateTask	com.market.sdk.XiaomiUpdateAgent$CheckUpdateTask
+way	20.32.1021111	brw_market_check_update_task	using "MarketUpdateAgent", "packageName"	com.market.sdk.XiaomiUpdateAgent$CheckUpdateTask
+way	20.32.1021111	brw_msa_passive_splash	in com.msa.sdk.core.splash.SystemSplashAd; using "SystemSplashAd", "support_passive"	com.msa.sdk.core.splash.SystemSplashAd.getIsSupportPassiveSplashAd(android.content.Context,java.lang.String)boolean
+way	20.32.1021111	brw_msa_passive_splash	name com.msa.sdk.core.splash.SystemSplashAd.getIsSupportPassiveSplashAd	com.msa.sdk.core.splash.SystemSplashAd.getIsSupportPassiveSplashAd(android.content.Context,java.lang.String)boolean
+way	20.32.1021111	brw_open_push_dlg	in com.android.browser.push.OpenPuhDialogManager; using "pref_push_pop_dialog"	com.android.browser.push.OpenPuhDialogManager.checkShow(miuix.appcompat.app.AppCompatActivity,int)void
+way	20.32.1021111	brw_open_push_dlg	name com.android.browser.push.OpenPuhDialogManager.checkShow	com.android.browser.push.OpenPuhDialogManager.checkShow(miuix.appcompat.app.AppCompatActivity,int)void
+way	20.32.1021111	brw_settings_get_debug	in com.android.browser.BrowserSettings; using "pref_key_debug_mode"	com.android.browser.BrowserSettings.getDebugMode()boolean
+way	20.32.1021111	brw_settings_get_debug	name com.android.browser.BrowserSettings.getDebugMode	com.android.browser.BrowserSettings.getDebugMode()boolean
+way	20.32.1021111	brw_simple_home_layout	name com.android.browser.homepage.SimpleVersionHomeLayout	com.android.browser.homepage.SimpleVersionHomeLayout
+way	20.32.1021111	brw_simple_home_layout	using "hot_card_tag_click"	com.android.browser.homepage.SimpleVersionHomeLayout
+way	20.32.1021111	brw_splash_third_open	in com.android.browser.splash.SplashAdManager; using "onTrackAppOpenThird appLaunchWay:"	com.android.browser.splash.SplashAdManager.onTrackAppOpenThird(android.content.Context)void
+way	20.32.1021111	brw_splash_third_open	name com.android.browser.splash.SplashAdManager.onTrackAppOpenThird	com.android.browser.splash.SplashAdManager.onTrackAppOpenThird(android.content.Context)void

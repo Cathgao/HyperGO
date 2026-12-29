@@ -1,0 +1,44 @@
+hook	7.1.3-ALPHA-09201915	alive_wallpaper_home_colors_colors	com.miui.miwallpaper.server.MiuiWallPaperControllerService$MiuiWallpaperRemoteService.getMiuiWallpaperColors(int)android.app.WallpaperColors
+hook	7.1.3-ALPHA-09201915	alive_wallpaper_home_colors_listener	com.miui.miwallpaper.server.WallpaperRemoteCallback.<init>(int,int,java.lang.String,com.miui.miwallpaper.IMiuiWallpaperManagerCallback)
+hook	7.1.3-ALPHA-09201915	alive_wallpaper_home_colors_own	com.miui.miwallpaper.server.MiuiWallPaperControllerService$MiuiWallpaperRemoteService.isMiuiWallpaperComponentUsing(int)boolean
+hook	7.1.3-ALPHA-09201915	alive_wallpaper_home_colors_send	com.miui.miwallpaper.IMiuiWallpaperManagerCallback$Stub$Proxy.onPartColorComputeComplete(java.util.Map,java.util.Map,int)void
+hook	7.1.3-ALPHA-09201915	video_wallpaper_loop_engine_1	com.miui.miwallpaper.wallpaperservice.impl.VideoEngineImpl.<init>(com.miui.miwallpaper.wallpaperservice.UniversalWallpaper)
+hook	7.1.3-ALPHA-09201915	video_wallpaper_loop_fast_player_6	com.miui.miwallpaper.container.video.FastPlayerImpl.<init>(com.miui.miwallpaper.wallpaperservice.UniversalWallpaper,int,int,int,java.lang.String,boolean)
+hook	7.1.3-ALPHA-09201915	video_wallpaper_loop_fast_set_loop	com.miui.miwallpaper.container.video.FastPlayerImpl.i(boolean)void
+hook	7.1.3-ALPHA-09201915	video_wallpaper_loop_fast_start	com.miui.miwallpaper.container.video.FastPlayerImpl.start()void
+hook	7.1.3-ALPHA-09201915	video_wallpaper_loop_fast_state	com.miui.miwallpaper.container.video.FastPlayerImpl.G(int)void
+hook	7.1.3-ALPHA-09201915	video_wallpaper_loop_keyguard_locked_M	com.miui.miwallpaper.manager.WallpaperServiceController.M(boolean)void
+hook	7.1.3-ALPHA-09201915	video_wallpaper_loop_keyguard_locked_O	com.miui.miwallpaper.manager.WallpaperServiceController.O(boolean)void
+hook	7.1.3-ALPHA-09201915	video_wallpaper_loop_media_completion	com.miui.miwallpaper.container.video.c.onCompletion(android.media.MediaPlayer)void
+hook	7.1.3-ALPHA-09201915	video_wallpaper_loop_media_player_2	com.miui.miwallpaper.container.video.MediaPlayerImpl.<init>(com.miui.miwallpaper.wallpaperservice.UniversalWallpaper,java.lang.String)
+hook	7.1.3-ALPHA-09201915	video_wallpaper_loop_media_set_loop	com.miui.miwallpaper.container.video.MediaPlayerImpl.i(boolean)void
+hook	7.2.3-ALPHA-11201538	alive_wallpaper_home_colors_colors	com.miui.miwallpaper.server.MiuiWallPaperControllerService$MiuiWallpaperRemoteService.getMiuiWallpaperColors(int)android.app.WallpaperColors
+hook	7.2.3-ALPHA-11201538	alive_wallpaper_home_colors_listener	com.miui.miwallpaper.server.WallpaperRemoteCallback.<init>(int,int,java.lang.String,com.miui.miwallpaper.IMiuiWallpaperManagerCallback)
+hook	7.2.3-ALPHA-11201538	alive_wallpaper_home_colors_own	com.miui.miwallpaper.server.MiuiWallPaperControllerService$MiuiWallpaperRemoteService.isMiuiWallpaperComponentUsing(int)boolean
+hook	7.2.3-ALPHA-11201538	alive_wallpaper_home_colors_send	com.miui.miwallpaper.IMiuiWallpaperManagerCallback$Stub$Proxy.onPartColorComputeComplete(java.util.Map,java.util.Map,int)void
+hook	7.2.3-ALPHA-11201538	video_wallpaper_loop_engine_1	com.miui.miwallpaper.wallpaperservice.impl.VideoEngineImpl.<init>(com.miui.miwallpaper.wallpaperservice.UniversalWallpaper)
+hook	7.2.3-ALPHA-11201538	video_wallpaper_loop_fast_player_6	com.miui.miwallpaper.container.video.FastPlayerImpl.<init>(com.miui.miwallpaper.wallpaperservice.UniversalWallpaper,int,int,int,java.lang.String,boolean)
+hook	7.2.3-ALPHA-11201538	video_wallpaper_loop_fast_set_loop	com.miui.miwallpaper.container.video.FastPlayerImpl.i(boolean)void
+hook	7.2.3-ALPHA-11201538	video_wallpaper_loop_fast_start	com.miui.miwallpaper.container.video.FastPlayerImpl.start()void
+hook	7.2.3-ALPHA-11201538	video_wallpaper_loop_fast_state	com.miui.miwallpaper.container.video.FastPlayerImpl.G(int)void
+hook	7.2.3-ALPHA-11201538	video_wallpaper_loop_keyguard_locked_P	com.miui.miwallpaper.manager.WallpaperServiceController.P(boolean)void
+hook	7.2.3-ALPHA-11201538	video_wallpaper_loop_keyguard_locked_R	com.miui.miwallpaper.manager.WallpaperServiceController.R(boolean)void
+hook	7.2.3-ALPHA-11201538	video_wallpaper_loop_media_completion	com.miui.miwallpaper.container.video.c.onCompletion(android.media.MediaPlayer)void
+hook	7.2.3-ALPHA-11201538	video_wallpaper_loop_media_player_2	com.miui.miwallpaper.container.video.MediaPlayerImpl.<init>(com.miui.miwallpaper.wallpaperservice.UniversalWallpaper,java.lang.String)
+hook	7.2.3-ALPHA-11201538	video_wallpaper_loop_media_set_loop	com.miui.miwallpaper.container.video.MediaPlayerImpl.i(boolean)void
+way	7.1.3-ALPHA-09201915	vwp_can_play	in com.miui.miwallpaper.wallpaperservice.impl.VideoEngineImpl; using "canPlay: !mSurfaceHasCreated"	com.miui.miwallpaper.wallpaperservice.impl.VideoEngineImpl.M()boolean
+way	7.1.3-ALPHA-09201915	vwp_fast_restart	using "FastPlayerImp##startInternal ignore mState="	com.miui.miwallpaper.container.video.FastPlayerImpl.H()void
+way	7.1.3-ALPHA-09201915	vwp_fast_set_loop	in com.miui.miwallpaper.container.video.FastPlayerImpl; using "setLoop "	com.miui.miwallpaper.container.video.FastPlayerImpl.i(boolean)void
+way	7.1.3-ALPHA-09201915	vwp_fast_set_state	using "FastPlayerImp##setState state="	com.miui.miwallpaper.container.video.FastPlayerImpl.G(int)void
+way	7.1.3-ALPHA-09201915	vwp_fast_start	using "start: speed before="	com.miui.miwallpaper.container.video.FastPlayerImpl.start()void
+way	7.1.3-ALPHA-09201915	vwp_keyguard_locked_setters	in com.miui.miwallpaper.manager.WallpaperServiceController; using "setKeyguardLocked = "	com.miui.miwallpaper.manager.WallpaperServiceController.M(boolean)void com.miui.miwallpaper.manager.WallpaperServiceController.O(boolean)void
+way	7.1.3-ALPHA-09201915	vwp_media_completion	using "onCompletion, "	com.miui.miwallpaper.container.video.c.onCompletion(android.media.MediaPlayer)void
+way	7.1.3-ALPHA-09201915	vwp_same_video	using "isSameVideoWallpaper = ", ", sameEffect = "	com.miui.miwallpaper.manager.WallpaperServiceController.D()boolean
+way	7.2.3-ALPHA-11201538	vwp_can_play	in com.miui.miwallpaper.wallpaperservice.impl.VideoEngineImpl; using "canPlay: !mSurfaceHasCreated"	com.miui.miwallpaper.wallpaperservice.impl.VideoEngineImpl.N()boolean
+way	7.2.3-ALPHA-11201538	vwp_fast_restart	using "FastPlayerImp##startInternal ignore mState="	com.miui.miwallpaper.container.video.FastPlayerImpl.H()void
+way	7.2.3-ALPHA-11201538	vwp_fast_set_loop	in com.miui.miwallpaper.container.video.FastPlayerImpl; using "setLoop "	com.miui.miwallpaper.container.video.FastPlayerImpl.i(boolean)void
+way	7.2.3-ALPHA-11201538	vwp_fast_set_state	using "FastPlayerImp##setState state="	com.miui.miwallpaper.container.video.FastPlayerImpl.G(int)void
+way	7.2.3-ALPHA-11201538	vwp_fast_start	using "start: speed before="	com.miui.miwallpaper.container.video.FastPlayerImpl.start()void
+way	7.2.3-ALPHA-11201538	vwp_keyguard_locked_setters	in com.miui.miwallpaper.manager.WallpaperServiceController; using "setKeyguardLocked = "	com.miui.miwallpaper.manager.WallpaperServiceController.P(boolean)void com.miui.miwallpaper.manager.WallpaperServiceController.R(boolean)void
+way	7.2.3-ALPHA-11201538	vwp_media_completion	using "onCompletion, "	com.miui.miwallpaper.container.video.c.onCompletion(android.media.MediaPlayer)void
+way	7.2.3-ALPHA-11201538	vwp_same_video	using "isSameVideoWallpaper = ", ", sameEffect = "	com.miui.miwallpaper.manager.WallpaperServiceController.F()boolean

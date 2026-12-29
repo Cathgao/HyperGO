@@ -1,0 +1,64 @@
+hook	4.13.12	hyper_ai_aicr_agent_provider_allow_display	com.hyperos.agent.runtime.AgentProvider.call(java.lang.String,java.lang.String,android.os.Bundle)android.os.Bundle
+hook	4.13.12	hyper_ai_aicr_build_switches_memory_cloud	qr0.f(android.content.Context)boolean
+hook	4.13.12	hyper_ai_aicr_copy_is_install_0	sa9.K(android.content.Context,java.lang.String)boolean
+hook	4.13.12	hyper_ai_aicr_copy_is_install_1	ra9.m(android.content.Context,java.lang.String)boolean
+hook	4.13.12	hyper_ai_aicr_copy_jump_mi_browser	sa9.g0(com.xiaomi.aicr.copydirect.IntentActivity,java.lang.String)void
+hook	4.13.12	hyper_ai_aicr_copy_start_app_pkg	sa9.n(android.content.Context,int)java.lang.String
+hook	4.13.12	hyper_ai_aicr_copy_type_ready	sa9.J(android.content.Context,int)boolean
+hook	4.13.12	hyper_ai_aicr_creation_plugin_can_show	mv1.e(boolean)boolean
+hook	4.13.12	hyper_ai_aicr_hce_build_browser_intent	ra9.l(java.lang.String)android.content.Intent
+hook	4.13.12	hyper_ai_aicr_memory_support_device	lo.e()boolean
+hook	4.13.12	hyper_ai_aicr_memory_vm_cloud_switch	lo.k()boolean
+hook	4.13.12	hyper_ai_aicr_perception_disable_pkg	yo8.k(java.lang.String)boolean
+hook	4.13.12	hyper_ai_aicr_settings_provider_allow_display	com.xiaomi.aicr.decisionframework.settings.SettingsProvider.call(java.lang.String,java.lang.String,android.os.Bundle)android.os.Bundle
+hook	4.13.12	hyper_ai_aicr_writing_expand_app_list	o50.a(com.hyperos.agent.creation.activity.GlobalAiWritingActivity,java.lang.String)java.util.ArrayList
+hook	4.13.8	hyper_ai_aicr_agent_provider_allow_display	com.hyperos.agent.runtime.AgentProvider.call(java.lang.String,java.lang.String,android.os.Bundle)android.os.Bundle
+hook	4.13.8	hyper_ai_aicr_build_switches_memory_cloud	hq0.f(android.content.Context)boolean
+hook	4.13.8	hyper_ai_aicr_copy_is_install_0	l69.K(android.content.Context,java.lang.String)boolean
+hook	4.13.8	hyper_ai_aicr_copy_is_install_1	k69.k(android.content.Context,java.lang.String)boolean
+hook	4.13.8	hyper_ai_aicr_copy_jump_mi_browser	l69.g0(com.xiaomi.aicr.copydirect.IntentActivity,java.lang.String)void
+hook	4.13.8	hyper_ai_aicr_copy_start_app_pkg	l69.n(android.content.Context,int)java.lang.String
+hook	4.13.8	hyper_ai_aicr_copy_type_ready	l69.J(android.content.Context,int)boolean
+hook	4.13.8	hyper_ai_aicr_creation_plugin_can_show	wt1.e(boolean)boolean
+hook	4.13.8	hyper_ai_aicr_hce_build_browser_intent	k69.j(java.lang.String)android.content.Intent
+hook	4.13.8	hyper_ai_aicr_memory_support_device	kn.f()boolean
+hook	4.13.8	hyper_ai_aicr_memory_vm_cloud_switch	kn.l()boolean
+hook	4.13.8	hyper_ai_aicr_perception_disable_pkg	fk8.k(java.lang.String)boolean
+hook	4.13.8	hyper_ai_aicr_settings_provider_allow_display	com.xiaomi.aicr.decisionframework.settings.SettingsProvider.call(java.lang.String,java.lang.String,android.os.Bundle)android.os.Bundle
+hook	4.13.8	hyper_ai_aicr_writing_expand_app_list	g40.a(com.hyperos.agent.creation.activity.GlobalAiWritingActivity,java.lang.String)java.util.ArrayList
+way	4.13.12	aicr_build_switches_memory_cloud	using "memory_cloud", "memory_cloud_last_fetched_at"	qr0.f(android.content.Context)boolean
+way	4.13.12	aicr_copy_is_install_app	in next to #aicr_copy_jump_mi_browser; using "isInstallForApp: ///////////////////"	sa9.K(android.content.Context,java.lang.String)boolean
+way	4.13.12	aicr_copy_jump_mi_browser	using "jumpToMiBrowser: ///////////////////", "clipboard_open"	sa9.g0(com.xiaomi.aicr.copydirect.IntentActivity,java.lang.String)void
+way	4.13.12	aicr_copy_start_app_pkg	in next to #aicr_copy_jump_mi_browser; fields PACKAGE_NAME_XIAOMI_BROWSER, PACKAGE_NAME_TAOBAO	sa9.n(android.content.Context,int)java.lang.String
+way	4.13.12	aicr_copy_type_ready	in next to #aicr_copy_jump_mi_browser; fields PACKAGE_NAME_XIAOMI_BROWSER, PACKAGE_NAME_TAOBAO	sa9.J(android.content.Context,int)boolean
+way	4.13.12	aicr_creation_plugin_can_show	using "CreationAgentPlugin", "Cannot show creation button: Note not support"	mv1.e(boolean)boolean
+way	4.13.12	aicr_hce_build_browser_intent	using "open_source", "clipboard_open"	ra9.l(java.lang.String)android.content.Intent
+way	4.13.12	aicr_hce_is_install_app	in next to #aicr_hce_build_browser_intent; using "isInstallForApp: ///////////////////"	ra9.m(android.content.Context,java.lang.String)boolean
+way	4.13.12	aicr_memory_check_device_model	using "AicrDeviceMemoryManagerViewModel", "checkSupportDeviceModel :"	lo.e()boolean
+way	4.13.12	aicr_memory_vm_cloud_switch	using "AicrDeviceMemoryManagerViewModel", "read memory cloud switch enabled="	lo.k()boolean
+way	4.13.12	aicr_screen_perception_disable_pkg	in a class using "ScreenContentService", "[CatchWay] captureScreenContent pkg="	yo8.k(java.lang.String)boolean
+way	4.13.12	aicr_writing_load_support_apps	using "fail to load json "	o50.a(com.hyperos.agent.creation.activity.GlobalAiWritingActivity,java.lang.String)java.util.ArrayList
+way	4.13.8	aicr_build_switches_memory_cloud	build hq0.f	hq0.f(android.content.Context)boolean
+way	4.13.8	aicr_build_switches_memory_cloud	using "memory_cloud", "memory_cloud_last_fetched_at"	hq0.f(android.content.Context)boolean
+way	4.13.8	aicr_copy_is_install_app	build l69.K	l69.K(android.content.Context,java.lang.String)boolean
+way	4.13.8	aicr_copy_is_install_app	in next to #aicr_copy_jump_mi_browser; using "isInstallForApp: ///////////////////"	l69.K(android.content.Context,java.lang.String)boolean
+way	4.13.8	aicr_copy_jump_mi_browser	build l69.g0	l69.g0(com.xiaomi.aicr.copydirect.IntentActivity,java.lang.String)void
+way	4.13.8	aicr_copy_jump_mi_browser	using "jumpToMiBrowser: ///////////////////", "clipboard_open"	l69.g0(com.xiaomi.aicr.copydirect.IntentActivity,java.lang.String)void
+way	4.13.8	aicr_copy_start_app_pkg	build l69.n	l69.n(android.content.Context,int)java.lang.String
+way	4.13.8	aicr_copy_start_app_pkg	in next to #aicr_copy_jump_mi_browser; using "com.android.browser", "com.taobao.taobao", "com.dragon.read"	l69.n(android.content.Context,int)java.lang.String
+way	4.13.8	aicr_copy_type_ready	build l69.J	l69.J(android.content.Context,int)boolean
+way	4.13.8	aicr_copy_type_ready	in next to #aicr_copy_jump_mi_browser; using "com.android.browser", "com.taobao.taobao", "com.dragon.read"	l69.J(android.content.Context,int)boolean
+way	4.13.8	aicr_creation_plugin_can_show	build wt1.e	wt1.e(boolean)boolean
+way	4.13.8	aicr_creation_plugin_can_show	using "CreationAgentPlugin", "Cannot show creation button: Note not support"	wt1.e(boolean)boolean
+way	4.13.8	aicr_hce_build_browser_intent	build k69.j	k69.j(java.lang.String)android.content.Intent
+way	4.13.8	aicr_hce_build_browser_intent	using "open_source", "clipboard_open"	k69.j(java.lang.String)android.content.Intent
+way	4.13.8	aicr_hce_is_install_app	build k69.k	k69.k(android.content.Context,java.lang.String)boolean
+way	4.13.8	aicr_hce_is_install_app	in next to #aicr_hce_build_browser_intent; using "isInstallForApp: ///////////////////"	k69.k(android.content.Context,java.lang.String)boolean
+way	4.13.8	aicr_memory_check_device_model	build kn.f	kn.f()boolean
+way	4.13.8	aicr_memory_check_device_model	using "AicrDeviceMemoryManagerViewModel", "checkSupportDeviceModel :"	kn.f()boolean
+way	4.13.8	aicr_memory_vm_cloud_switch	build kn.l	kn.l()boolean
+way	4.13.8	aicr_memory_vm_cloud_switch	using "AicrDeviceMemoryManagerViewModel", "read memory cloud switch enabled="	kn.l()boolean
+way	4.13.8	aicr_screen_perception_disable_pkg	build fk8.k	fk8.k(java.lang.String)boolean
+way	4.13.8	aicr_screen_perception_disable_pkg	in a class using "ScreenContentService", "[CatchWay] captureScreenContent pkg="	fk8.k(java.lang.String)boolean
+way	4.13.8	aicr_writing_load_support_apps	build g40.a	g40.a(com.hyperos.agent.creation.activity.GlobalAiWritingActivity,java.lang.String)java.util.ArrayList
+way	4.13.8	aicr_writing_load_support_apps	using "fail to load json "	g40.a(com.hyperos.agent.creation.activity.GlobalAiWritingActivity,java.lang.String)java.util.ArrayList

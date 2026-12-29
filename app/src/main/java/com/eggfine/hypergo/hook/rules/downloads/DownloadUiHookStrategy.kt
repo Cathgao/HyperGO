@@ -6,20 +6,13 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
-import com.eggfine.hypergo.hook.core.DexKitCacheManager
-import com.eggfine.hypergo.hook.core.DexMethodDescriptor
+import com.eggfine.hypergo.hook.compat.DownloadUiTargets
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookLogger
 import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
-import org.luckypray.dexkit.query.FindClass
-import org.luckypray.dexkit.query.FindField
-import org.luckypray.dexkit.query.FindMethod
-import org.luckypray.dexkit.query.matchers.ClassMatcher
-import org.luckypray.dexkit.query.matchers.FieldMatcher
-import org.luckypray.dexkit.query.matchers.MethodMatcher
 import java.io.File
 import java.lang.reflect.Field
 
@@ -70,31 +63,14 @@ class DownloadUiHookStrategy : HookStrategy {
         config: HookConfigStore,
         handles: MutableList<XposedInterface.HookHandle>
     ) {
-        // 1. Resolve R8-obfuscated ContentFragment (J0.h on OS4.0.6.0) via DexKitCacheManager + fallback
-        val contentFragmentName = DexKitCacheManager.getOrFindClass("dlui_content_fragment") { bridge ->
-            bridge.findClass(
-                FindClass.create().matcher(
-                    ClassMatcher.create()
-                        .superClass("miuix.appcompat.app.Fragment")
-                        .usingStrings("tab_index", "Alt+Enter")
-                )
-            ).singleOrNull()?.name
-        } ?: "J0.h"
-
-        val contentFragmentCls = ReflectHelper.loadClassOrNull(classLoader, contentFragmentName)
-            ?: ReflectHelper.loadClassOrNull(classLoader, "J0.h")
-
-        val miuixActionBarCls = ReflectHelper.loadClassOrNull(classLoader, "miuix.appcompat.app.ActionBar")
-        if (contentFragmentCls != null && miuixActionBarCls != null) {
+        // 1. ContentFragment
+        val contentFragmentCls = DownloadUiTargets.list.find(classLoader)
+        if (contentFragmentCls != null) {
             val xlIconFields = contentFragmentCls.declaredFields
                 .filter { ImageView::class.java.isAssignableFrom(it.type) }
                 .onEach { runCatching { it.isAccessible = true } }
 
-            val initActionBarMethod = contentFragmentCls.declaredMethods.firstOrNull { m ->
-                m.returnType == Void.TYPE &&
-                    m.parameterCount == 1 &&
-                    m.parameterTypes[0] == miuixActionBarCls
-            }?.apply { isAccessible = true }
+            val initActionBarMethod = DownloadUiTargets.setUpBar.find(classLoader)
 
             if (initActionBarMethod != null) {
                 ReflectHelper.hookAfter(
@@ -118,18 +94,7 @@ class DownloadUiHookStrategy : HookStrategy {
         }
 
         // 2. Optional legacy/helper ActionBar movable container initializer if present in DEX
-        val legacyActionBarDesc = DexKitCacheManager.getOrFindMethod("dlui_legacy_actionbar_xl") { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().matcher(
-                    MethodMatcher.create()
-                        .returnType("void")
-                        .paramCount(4)
-                        .usingStrings("not found ACTION_BAR_MOVABLE_CONTAINER ")
-                )
-            ).singleOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        }
-        legacyActionBarDesc?.resolve(classLoader)?.let { method ->
+        DownloadUiTargets.setUpMovableBar.find(classLoader)?.let { method ->
             if (method.parameterCount >= 4 && ImageView::class.java.isAssignableFrom(method.parameterTypes[3])) {
                 ReflectHelper.hookSafe(module, "${id}_legacy_actionbar_xl", method) { chain ->
                     if (config.moduleEnabled && config.system.downloads.hideXunleiBrand) {
@@ -171,88 +136,16 @@ class DownloadUiHookStrategy : HookStrategy {
         config: HookConfigStore,
         handles: MutableList<XposedInterface.HookHandle>
     ) {
-        // Resolve DetailFragment.o0(K0.b) (binds task detail UI)
-        val detailBindDesc = DexKitCacheManager.getOrFindMethod("dlui_detail_bind_task") { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().matcher(
-                    MethodMatcher.create()
-                        .declaredClass(
-                            ClassMatcher.create()
-                                .usingStrings("[[DetailFragment recommendview::statisticsExpo]] entry")
-                        )
-                        .returnType("void")
-                        .paramCount(1)
-                        .usingStrings("from_browser")
-                )
-            ).singleOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        } ?: DexMethodDescriptor("J0.k", "o0", listOf("K0.b"))
-
-        val bindMethod = detailBindDesc.resolve(classLoader)
-            ?: DexMethodDescriptor("J0.k", "o0", listOf("K0.b")).resolve(classLoader)
+        val bindMethod = DownloadUiTargets.showDetails.find(classLoader)
         if (bindMethod == null) {
-            HookLogger.warn(module, "${id}_detail_bind_missing", "target=${detailBindDesc.className}#${detailBindDesc.methodName}")
+            HookLogger.warn(module, "${id}_detail_bind_missing", "key=${DownloadUiTargets.showDetails.key}")
             return
         }
-
-        val detailFragmentCls = bindMethod.declaringClass
         val taskInfoCls = bindMethod.parameterTypes.firstOrNull() ?: return
 
-        // Resolve [urlFieldName, descFieldName] on DownloadInfo (K0.b -> ["o", "y"] on OS4.0.6.0)
-        val infoFieldNames = DexKitCacheManager.getOrFindStrings("dlui_task_info_url_desc_fields") { bridge ->
-            val urlField = bridge.findField(
-                FindField.create().matcher(
-                    FieldMatcher.create()
-                        .declaredClass(taskInfoCls.name)
-                        .type("java.lang.String")
-                        .addReadMethod(
-                            MethodMatcher.create()
-                                .declaredClass(detailFragmentCls.name)
-                                .name("onClick")
-                        )
-                )
-            ).firstOrNull()?.fieldName
-
-            val readStringFields = bridge.findField(
-                FindField.create().matcher(
-                    FieldMatcher.create()
-                        .declaredClass(taskInfoCls.name)
-                        .type("java.lang.String")
-                        .addReadMethod(
-                            MethodMatcher.create()
-                                .declaredClass(detailFragmentCls.name)
-                                .name(bindMethod.name)
-                                .paramCount(1)
-                        )
-                )
-            ).map { it.fieldName }.distinct()
-
-            // In DetailFragment.o0(b), b.y (desc), b.r (referer pkg), and b.o (url) are read;
-            // b.y is passed to DetailFragment.T(String) ("从.+下载") whereas b.r is only used for K0.a sub-items.
-            val descCandidates = bridge.findField(
-                FindField.create().matcher(
-                    FieldMatcher.create()
-                        .declaredClass(taskInfoCls.name)
-                        .type("java.lang.String")
-                        .addWriteMethod(
-                            MethodMatcher.create()
-                                .usingStrings("column_app_name", "title")
-                        )
-                )
-            ).map { it.fieldName }
-
-            val resolvedUrl = urlField ?: "o"
-            val resolvedDesc = descCandidates.firstOrNull { it in readStringFields && it != resolvedUrl }
-                ?: if ("y" in readStringFields) "y" else readStringFields.lastOrNull { it != resolvedUrl } ?: "y"
-            listOf(resolvedUrl, resolvedDesc)
-        }
-
-        val urlFieldName = infoFieldNames.getOrNull(0)?.takeIf { it.isNotBlank() } ?: "o"
-        val descFieldName = infoFieldNames.getOrNull(1)?.takeIf { it.isNotBlank() } ?: "y"
-        val urlField = ReflectHelper.findFieldOrNull(taskInfoCls, urlFieldName)
-            ?: ReflectHelper.findFieldOrNull(taskInfoCls, "o")
-        val descField = ReflectHelper.findFieldOrNull(taskInfoCls, descFieldName)
-            ?: ReflectHelper.findFieldOrNull(taskInfoCls, "y")
+        val names = DownloadUiTargets.addressAndOrigin.find(classLoader).orEmpty()
+        val urlField = names.getOrNull(0)?.let { ReflectHelper.findFieldOrNull(taskInfoCls, it) }
+        val descField = names.getOrNull(1)?.let { ReflectHelper.findFieldOrNull(taskInfoCls, it) }
 
         ReflectHelper.hookSafe(module, "${id}_detail_bind_task", bindMethod) { chain ->
             val dlCfg = config.system.downloads
@@ -302,7 +195,7 @@ class DownloadUiHookStrategy : HookStrategy {
 
         // Also hide Xunlei speedup/engine views right after view inflation on DetailFragment
         ReflectHelper.findMethodExactOrR8(
-            detailFragmentCls,
+            bindMethod.declaringClass,
             "onViewCreated",
             View::class.java,
             Bundle::class.java

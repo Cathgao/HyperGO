@@ -4,44 +4,9 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
-import com.eggfine.hypergo.hook.core.ReflectHelper
-import java.lang.reflect.Method
 import java.net.URLEncoder
 
 internal const val PKG_XIAOMI_BROWSER = "com.android.browser"
-
-internal val THIRD_PARTY_EXCLUDE_PACKAGES = listOf(
-    "android",
-    "androidx",
-    "com.airbnb",
-    "com.alibaba",
-    "com.bumptech",
-    "com.bytedance",
-    "com.facebook",
-    "com.google",
-    "com.tencent",
-    "io.reactivex",
-    "kotlin",
-    "kotlinx",
-    "miuix",
-    "okhttp3",
-    "okio",
-    "org.apache"
-)
-
-/** The method of a class known by name, provided that its tag says that it still is the same class. */
-internal fun findTaggedClassMethod(
-    classLoader: ClassLoader,
-    knownClass: String,
-    expectedTag: String,
-    tagField: String = "TAG",
-    selector: (Class<*>) -> Method?
-): Method? {
-    val cls = ReflectHelper.loadClassOrNull(classLoader, knownClass) ?: return null
-    val tagValue = ReflectHelper.getStaticFieldValue<String>(cls, tagField)
-    if (tagValue != expectedTag) return null
-    return selector(cls)?.apply { isAccessible = true }
-}
 
 /**
  * Shared browser-resolution & URL-unwrapping utilities for HyperOS 4 AI link opening.

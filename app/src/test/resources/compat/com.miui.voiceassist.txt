@@ -1,0 +1,77 @@
+hook	8.2.100.12415	hyper_ai_voiceassist_aivs_file_ctor_0	java.io.File.<init>(java.lang.String)
+hook	8.2.100.12415	hyper_ai_voiceassist_aivs_file_ctor_1	java.io.File.<init>(java.lang.String,java.lang.String)
+hook	8.2.100.12415	hyper_ai_voiceassist_aivs_file_ctor_2	java.io.File.<init>(java.io.File,java.lang.String)
+hook	8.2.100.12415	hyper_ai_voiceassist_app_oncreate_sync_blacklist	android.app.Application.onCreate()void
+hook	8.2.100.12415	hyper_ai_voiceassist_black_config_get	com.xiaomi.xiaoaiupdate.cloudconfig.ScreenRecognitionPackageBlackConfig.getXiaoai_recognize_appblacklist()java.util.List
+hook	8.2.100.12415	hyper_ai_voiceassist_browser_open_app_parse_uri	com.xiaomi.voiceassistant.screenrecognition.bubble.OpenAppAction.parseUri(java.lang.String)android.content.Intent
+hook	8.2.100.12415	hyper_ai_voiceassist_browser_open_in_browser	com.xiaomi.voiceassistant.utils.t2.openInBrowser(java.lang.String)android.content.Intent
+hook	8.2.100.12415	hyper_ai_voiceassist_browser_send_intent_inner	com.xiaomi.voiceassistant.utils.t2.h(android.content.Intent,java.lang.String,java.lang.String,java.lang.String,int,java.lang.String)int
+hook	8.2.100.12415	hyper_ai_voiceassist_browser_third_app_intent	com.xiaomi.voiceassistant.utils.o8.getBrowserIntent(java.lang.String)android.content.Intent
+hook	8.2.100.12415	hyper_ai_voiceassist_browser_wrapper_start	com.xiaomi.voiceassistant.instruction.utils.IntentUtilsWrapper.startBrowserNotHandleBoard(java.lang.String,boolean)void
+hook	8.2.100.12415	hyper_ai_voiceassist_check_pkg_blacklist	h02.d0.checkPackageNameInAppBlackList()boolean
+hook	8.2.100.12415	hyper_ai_voiceassist_stream_contains_pkg	h02.y.containsPackage(java.io.InputStream,java.lang.String)boolean
+hook	8.2.100.12415	hyper_ai_voiceassist_stream_intersect	h02.y.intersectInstalled(java.io.InputStream,java.util.Set)java.util.List
+hook	8.2.100.12415	hyper_ai_voiceassist_wm_ai_image_compose	lf1.z.composeAiImageWatermark(android.content.Context,android.graphics.Bitmap)android.graphics.Bitmap
+hook	8.2.100.12415	hyper_ai_voiceassist_wm_glide_transform	cw1.b.a(com.bumptech.glide.load.engine.bitmap_recycle.BitmapPool,android.graphics.Bitmap,int,int)android.graphics.Bitmap
+hook	8.2.100.12415	hyper_ai_voiceassist_wm_image_preview	com.xiaomi.voiceassistant.markdown.spans.image.ImagePreviewActivity.composeWatermarkIfNeeded$business_release(android.graphics.Bitmap,int)android.graphics.Bitmap
+hook	8.2.100.12415	hyper_ai_voiceassist_wm_translate_add_text	hs1.c0.addTextWatermark(android.graphics.Bitmap,android.content.Context,java.lang.String)android.graphics.Bitmap
+hook	8.2.100.12415	hyper_ai_voiceassist_wm_translation_draw_text	b61.e.drawTextOnBitmap(android.graphics.Bitmap,b61.e$a)android.graphics.Bitmap
+hook	8.2.100.12415	hyper_ai_voiceassist_wm_translation_root_view	com.xiaomi.voiceassist.view.TranslationRootView.r(android.graphics.Bitmap)android.graphics.Bitmap
+hook	8.2.100.12415	hyper_ai_voiceassist_write_precomputed	h02.e.writePreComputedToSettings(java.util.List,h02.e$b)void
+hook	8.2.100.12415	hyper_ai_voiceassist_writer_put_global	h02.e$a.putGlobal(java.lang.String,java.lang.String)void
+hook	8.2.70.8421	hyper_ai_voiceassist_aivs_file_ctor_0	java.io.File.<init>(java.lang.String)
+hook	8.2.70.8421	hyper_ai_voiceassist_aivs_file_ctor_1	java.io.File.<init>(java.lang.String,java.lang.String)
+hook	8.2.70.8421	hyper_ai_voiceassist_aivs_file_ctor_2	java.io.File.<init>(java.io.File,java.lang.String)
+hook	8.2.70.8421	hyper_ai_voiceassist_app_oncreate_sync_blacklist	android.app.Application.onCreate()void
+hook	8.2.70.8421	hyper_ai_voiceassist_black_config_get	com.xiaomi.xiaoaiupdate.cloudconfig.ScreenRecognitionPackageBlackConfig.getXiaoai_recognize_appblacklist()java.util.List
+hook	8.2.70.8421	hyper_ai_voiceassist_browser_open_app_parse_uri	com.xiaomi.voiceassistant.screenrecognition.bubble.OpenAppAction.parseUri(java.lang.String)android.content.Intent
+hook	8.2.70.8421	hyper_ai_voiceassist_browser_open_in_browser	com.xiaomi.voiceassistant.utils.t2.openInBrowser(java.lang.String)android.content.Intent
+hook	8.2.70.8421	hyper_ai_voiceassist_browser_send_intent_inner	com.xiaomi.voiceassistant.utils.t2.h(android.content.Intent,java.lang.String,java.lang.String,java.lang.String,int,java.lang.String)int
+hook	8.2.70.8421	hyper_ai_voiceassist_browser_third_app_intent	com.xiaomi.voiceassistant.utils.o8.getBrowserIntent(java.lang.String)android.content.Intent
+hook	8.2.70.8421	hyper_ai_voiceassist_browser_wrapper_start	com.xiaomi.voiceassistant.instruction.utils.IntentUtilsWrapper.startBrowserNotHandleBoard(java.lang.String,boolean)void
+hook	8.2.70.8421	hyper_ai_voiceassist_check_pkg_blacklist	g02.d0.checkPackageNameInAppBlackList()boolean
+hook	8.2.70.8421	hyper_ai_voiceassist_stream_contains_pkg	g02.y.containsPackage(java.io.InputStream,java.lang.String)boolean
+hook	8.2.70.8421	hyper_ai_voiceassist_stream_intersect	g02.y.intersectInstalled(java.io.InputStream,java.util.Set)java.util.List
+hook	8.2.70.8421	hyper_ai_voiceassist_wm_ai_image_compose	kf1.z.composeAiImageWatermark(android.content.Context,android.graphics.Bitmap)android.graphics.Bitmap
+hook	8.2.70.8421	hyper_ai_voiceassist_wm_glide_transform	bw1.b.a(com.bumptech.glide.load.engine.bitmap_recycle.BitmapPool,android.graphics.Bitmap,int,int)android.graphics.Bitmap
+hook	8.2.70.8421	hyper_ai_voiceassist_wm_image_preview	com.xiaomi.voiceassistant.markdown.spans.image.ImagePreviewActivity.composeWatermarkIfNeeded$business_release(android.graphics.Bitmap,int)android.graphics.Bitmap
+hook	8.2.70.8421	hyper_ai_voiceassist_wm_translate_add_text	gs1.c0.addTextWatermark(android.graphics.Bitmap,android.content.Context,java.lang.String)android.graphics.Bitmap
+hook	8.2.70.8421	hyper_ai_voiceassist_wm_translation_draw_text	b61.e.drawTextOnBitmap(android.graphics.Bitmap,b61.e$a)android.graphics.Bitmap
+hook	8.2.70.8421	hyper_ai_voiceassist_wm_translation_root_view	com.xiaomi.voiceassist.view.TranslationRootView.r(android.graphics.Bitmap)android.graphics.Bitmap
+hook	8.2.70.8421	hyper_ai_voiceassist_write_precomputed	g02.e.writePreComputedToSettings(java.util.List,g02.e$b)void
+hook	8.2.70.8421	hyper_ai_voiceassist_writer_put_global	g02.e$a.putGlobal(java.lang.String,java.lang.String)void
+way	8.2.100.12415	va_blacklist_stream_contains	named containsPackage; using "BlackListStream", "containsPackage"	h02.y.containsPackage(java.io.InputStream,java.lang.String)boolean
+way	8.2.100.12415	va_blacklist_stream_intersect	named intersectInstalled; using "BlackListStream", "intersectInstalled"	h02.y.intersectInstalled(java.io.InputStream,java.util.Set)java.util.List
+way	8.2.100.12415	va_blacklist_write_precomputed	named writePreComputedToSettings; using "xiaoai_recognize_appblacklist"	h02.e.writePreComputedToSettings(java.util.List,h02.e$b)void
+way	8.2.100.12415	va_blacklist_writer_put_global	named putGlobal; using "putGlobal skipped: BaseLibrary not initialized"	h02.e$a.putGlobal(java.lang.String,java.lang.String)void
+way	8.2.100.12415	va_browser_intent_utils_open	inside com.xiaomi.voiceassistant.utils; named openInBrowser	com.xiaomi.voiceassistant.utils.t2.openInBrowser(java.lang.String)android.content.Intent
+way	8.2.100.12415	va_browser_send_intent_inner	inside com.xiaomi.voiceassistant.utils; using "sendIntentInner fail because empty type"	com.xiaomi.voiceassistant.utils.t2.h(android.content.Intent,java.lang.String,java.lang.String,java.lang.String,int,java.lang.String)int
+way	8.2.100.12415	va_browser_third_app_intent	inside com.xiaomi.voiceassistant.utils; named getBrowserIntent; using "mibrowser://home?origin=contentextension&web_url="	com.xiaomi.voiceassistant.utils.o8.getBrowserIntent(java.lang.String)android.content.Intent
+way	8.2.100.12415	va_recognize_check_pkg_blacklist	named checkPackageNameInAppBlackList; using "checkPackageNameInAppBlackList start"	h02.d0.checkPackageNameInAppBlackList()boolean
+way	8.2.100.12415	va_wm_ai_image_compose	named composeAiImageWatermark; using "composeAiImageWatermark watermark size"	lf1.z.composeAiImageWatermark(android.content.Context,android.graphics.Bitmap)android.graphics.Bitmap
+way	8.2.100.12415	va_wm_glide_transform	using "WatermarkTransformation", "transform distRect = "	cw1.b.a(com.bumptech.glide.load.engine.bitmap_recycle.BitmapPool,android.graphics.Bitmap,int,int)android.graphics.Bitmap
+way	8.2.100.12415	va_wm_translate_add_text	named addTextWatermark; using "MiSans-medium"	hs1.c0.addTextWatermark(android.graphics.Bitmap,android.content.Context,java.lang.String)android.graphics.Bitmap
+way	8.2.100.12415	va_wm_translation_draw_text	named drawTextOnBitmap; using "drawTextOnBitmap, width = "	b61.e.drawTextOnBitmap(android.graphics.Bitmap,b61.e$a)android.graphics.Bitmap
+way	8.2.70.8421	va_blacklist_stream_contains	build g02.y.containsPackage	g02.y.containsPackage(java.io.InputStream,java.lang.String)boolean
+way	8.2.70.8421	va_blacklist_stream_contains	named containsPackage; using "BlackListStream", "containsPackage"	g02.y.containsPackage(java.io.InputStream,java.lang.String)boolean
+way	8.2.70.8421	va_blacklist_stream_intersect	build g02.y.intersectInstalled	g02.y.intersectInstalled(java.io.InputStream,java.util.Set)java.util.List
+way	8.2.70.8421	va_blacklist_stream_intersect	named intersectInstalled; using "BlackListStream", "intersectInstalled"	g02.y.intersectInstalled(java.io.InputStream,java.util.Set)java.util.List
+way	8.2.70.8421	va_blacklist_write_precomputed	build g02.e.writePreComputedToSettings	g02.e.writePreComputedToSettings(java.util.List,g02.e$b)void
+way	8.2.70.8421	va_blacklist_write_precomputed	named writePreComputedToSettings; using "xiaoai_recognize_appblacklist"	g02.e.writePreComputedToSettings(java.util.List,g02.e$b)void
+way	8.2.70.8421	va_blacklist_writer_put_global	build g02.e$a.putGlobal	g02.e$a.putGlobal(java.lang.String,java.lang.String)void
+way	8.2.70.8421	va_blacklist_writer_put_global	named putGlobal; using "putGlobal skipped: BaseLibrary not initialized"	g02.e$a.putGlobal(java.lang.String,java.lang.String)void
+way	8.2.70.8421	va_browser_intent_utils_open	build com.xiaomi.voiceassistant.utils.t2.openInBrowser	com.xiaomi.voiceassistant.utils.t2.openInBrowser(java.lang.String)android.content.Intent
+way	8.2.70.8421	va_browser_intent_utils_open	inside com.xiaomi.voiceassistant.utils; named openInBrowser	com.xiaomi.voiceassistant.utils.t2.openInBrowser(java.lang.String)android.content.Intent
+way	8.2.70.8421	va_browser_send_intent_inner	inside com.xiaomi.voiceassistant.utils; using "sendIntentInner fail because empty type"	com.xiaomi.voiceassistant.utils.t2.h(android.content.Intent,java.lang.String,java.lang.String,java.lang.String,int,java.lang.String)int
+way	8.2.70.8421	va_browser_third_app_intent	build com.xiaomi.voiceassistant.utils.o8.getBrowserIntent	com.xiaomi.voiceassistant.utils.o8.getBrowserIntent(java.lang.String)android.content.Intent
+way	8.2.70.8421	va_browser_third_app_intent	inside com.xiaomi.voiceassistant.utils; named getBrowserIntent; using "mibrowser://home?origin=contentextension&web_url="	com.xiaomi.voiceassistant.utils.o8.getBrowserIntent(java.lang.String)android.content.Intent
+way	8.2.70.8421	va_recognize_check_pkg_blacklist	build g02.d0.checkPackageNameInAppBlackList	g02.d0.checkPackageNameInAppBlackList()boolean
+way	8.2.70.8421	va_recognize_check_pkg_blacklist	named checkPackageNameInAppBlackList; using "checkPackageNameInAppBlackList start"	g02.d0.checkPackageNameInAppBlackList()boolean
+way	8.2.70.8421	va_wm_ai_image_compose	build kf1.z.composeAiImageWatermark	kf1.z.composeAiImageWatermark(android.content.Context,android.graphics.Bitmap)android.graphics.Bitmap
+way	8.2.70.8421	va_wm_ai_image_compose	named composeAiImageWatermark; using "composeAiImageWatermark watermark size"	kf1.z.composeAiImageWatermark(android.content.Context,android.graphics.Bitmap)android.graphics.Bitmap
+way	8.2.70.8421	va_wm_glide_transform	build bw1.b.a	bw1.b.a(com.bumptech.glide.load.engine.bitmap_recycle.BitmapPool,android.graphics.Bitmap,int,int)android.graphics.Bitmap
+way	8.2.70.8421	va_wm_glide_transform	using "WatermarkTransformation", "transform distRect = "	bw1.b.a(com.bumptech.glide.load.engine.bitmap_recycle.BitmapPool,android.graphics.Bitmap,int,int)android.graphics.Bitmap
+way	8.2.70.8421	va_wm_translate_add_text	build gs1.c0.addTextWatermark	gs1.c0.addTextWatermark(android.graphics.Bitmap,android.content.Context,java.lang.String)android.graphics.Bitmap
+way	8.2.70.8421	va_wm_translate_add_text	named addTextWatermark; using "MiSans-medium"	gs1.c0.addTextWatermark(android.graphics.Bitmap,android.content.Context,java.lang.String)android.graphics.Bitmap
+way	8.2.70.8421	va_wm_translation_draw_text	build b61.e.drawTextOnBitmap	b61.e.drawTextOnBitmap(android.graphics.Bitmap,b61.e$a)android.graphics.Bitmap
+way	8.2.70.8421	va_wm_translation_draw_text	named drawTextOnBitmap; using "drawTextOnBitmap, width = "	b61.e.drawTextOnBitmap(android.graphics.Bitmap,b61.e$a)android.graphics.Bitmap

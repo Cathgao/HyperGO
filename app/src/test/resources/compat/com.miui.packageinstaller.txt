@@ -1,0 +1,75 @@
+hook	5.5.7.0.0-20261012	package_installer_purify_apk_get_cloud	com.miui.packageInstaller.model.ApkInfo.getCloudParams()com.miui.packageInstaller.model.CloudParams
+hook	5.5.7.0.0-20261012	package_installer_purify_apk_set_cloud	com.miui.packageInstaller.model.ApkInfo.setCloudParams(com.miui.packageInstaller.model.CloudParams)void
+hook	5.5.7.0.0-20261012	package_installer_purify_b0_ads_o	B0.c.o()boolean
+hook	5.5.7.0.0-20261012	package_installer_purify_b0_ads_p	B0.c.p()boolean
+hook	5.5.7.0.0-20261012	package_installer_purify_b0_close_safe_a	B0.c.a()boolean
+hook	5.5.7.0.0-20261012	package_installer_purify_b0_close_safe_l	B0.c.l()boolean
+hook	5.5.7.0.0-20261012	package_installer_purify_b0_open_safe_i	B0.c.i()boolean
+hook	5.5.7.0.0-20261012	package_installer_purify_b0_open_safe_q	B0.c.q()boolean
+hook	5.5.7.0.0-20261012	package_installer_purify_b0_open_safe_r	B0.c.r()boolean
+hook	5.5.7.0.0-20261012	package_installer_purify_cloud_isAreaForbidden	com.miui.packageInstaller.model.CloudParams.isAreaForbidden()boolean
+hook	5.5.7.0.0-20261012	package_installer_purify_cloud_isBundleDetected	com.miui.packageInstaller.model.CloudParams.isBundleDetected()boolean
+hook	5.5.7.0.0-20261012	package_installer_purify_cloud_isMarketApp	com.miui.packageInstaller.model.CloudParams.isMarketApp()boolean
+hook	5.5.7.0.0-20261012	package_installer_purify_cloud_isMarketApp64NotInstallAllow	com.miui.packageInstaller.model.CloudParams.isMarketApp64NotInstallAllow()boolean
+hook	5.5.7.0.0-20261012	package_installer_purify_cloud_isNewUnregistered	com.miui.packageInstaller.model.CloudParams.isNewUnregistered()boolean
+hook	5.5.7.0.0-20261012	package_installer_purify_cloud_isProhibitInstalling	com.miui.packageInstaller.model.CloudParams.isProhibitInstalling()boolean
+hook	5.5.7.0.0-20261012	package_installer_purify_cloud_isUnrecorded	com.miui.packageInstaller.model.CloudParams.isUnrecorded()boolean
+hook	5.5.7.0.0-20261012	package_installer_purify_extended_info	com.miui.packageInstaller.ui.listcomponets.AppInfoViewObject.D(com.miui.packageInstaller.ui.listcomponets.AppInfoViewObject$ViewHolder)void
+hook	5.5.7.0.0-20261012	package_installer_purify_fullsafe_i_2	h2.b.i(com.miui.packageInstaller.model.CloudParams,com.miui.packageInstaller.model.Virus)boolean
+hook	5.5.7.0.0-20261012	package_installer_purify_fullsafe_j_2	h2.b.j(com.miui.packageInstaller.model.CloudParams,com.miui.packageInstaller.model.Virus)boolean
+hook	5.5.7.0.0-20261012	package_installer_purify_fullsafe_k_2	h2.b.k(com.miui.packageInstaller.model.CloudParams,com.miui.packageInstaller.model.Virus)boolean
+hook	5.5.7.0.0-20261012	package_installer_purify_fullsafe_l_0	h2.b.l()boolean
+hook	5.5.7.0.0-20261012	package_installer_purify_fullsafe_m_0	h2.b.m()boolean
+hook	5.5.7.0.0-20261012	package_installer_purify_fullsafe_n_0	h2.b.n()boolean
+hook	5.5.7.0.0-20261012	package_installer_purify_fullsafe_o_1	h2.b.o(android.content.Context)boolean
+hook	5.5.7.0.0-20261012	package_installer_purify_fullsafe_p_0	h2.b.p()boolean
+hook	5.5.7.0.0-20261012	package_installer_purify_fullsafe_q_0	h2.b.q()boolean
+hook	5.5.7.0.0-20261012	package_installer_purify_fullsafe_r_0	h2.b.r()boolean
+hook	5.5.7.0.0-20261012	package_installer_purify_fullsafe_s_1	h2.b.s(com.miui.packageInstaller.model.CloudParams)boolean
+hook	5.5.7.0.0-20261012	package_installer_purify_hide_fullsafe_hint_0	com.miui.packageInstaller.ui.listcomponets.FullSafeInstallHintViewObject.r(androidx.recyclerview.widget.RecyclerView$D)void
+hook	5.5.7.0.0-20261012	package_installer_purify_hide_network_error_0	com.miui.packageInstaller.ui.listcomponets.NetworkErrorObject.r(androidx.recyclerview.widget.RecyclerView$D)void
+hook	5.5.7.0.0-20261012	package_installer_purify_hide_recommend_0	com.miui.packageInstaller.ui.listcomponets.RecommendAppViewObject.r(androidx.recyclerview.widget.RecyclerView$D)void
+hook	5.5.7.0.0-20261012	package_installer_purify_hide_safemode_tip_0	com.miui.packageInstaller.ui.listcomponets.SafeModeTipViewObject.D(com.miui.packageInstaller.ui.listcomponets.SafeModeTipViewObject$ViewHolder)void
+hook	5.5.7.0.0-20261012	package_installer_purify_hide_safemode_tip_1	com.miui.packageInstaller.ui.listcomponets.SafeModeTipViewObject.r(androidx.recyclerview.widget.RecyclerView$D)void
+hook	5.5.7.0.0-20261012	package_installer_purify_no_network_strategy	h2.b.g(com.miui.packageInstaller.model.CloudParams,com.miui.packageInstaller.model.Virus)h2.b$a
+hook	5.5.7.0.0-20261012	package_installer_purify_offline_active_net	android.net.ConnectivityManager.getActiveNetwork()android.net.Network
+hook	5.5.7.0.0-20261012	package_installer_purify_offline_active_netinfo	android.net.ConnectivityManager.getActiveNetworkInfo()android.net.NetworkInfo
+hook	5.5.7.0.0-20261012	package_installer_purify_offline_connected	android.net.NetworkInfo.isConnected()boolean
+hook	5.5.7.0.0-20261012	package_installer_purify_offline_connecting	android.net.NetworkInfo.isConnectedOrConnecting()boolean
+hook	5.5.7.0.0-20261012	package_installer_purify_risk_level	com.miui.packageInstaller.model.RiskControlRules.getCurrentLevel()int
+hook	5.5.7.0.0-20261012	package_installer_purify_scan_coro_supported	com.miui.guardprovider.sdk.CoroutineVirusScanManager.checkSupported()boolean
+hook	5.5.7.0.0-20261012	package_installer_purify_skip_scan_c_5	com.miui.packageInstaller.c0.c(android.content.Context,android.net.Uri,boolean,boolean,java.lang.String)com.miui.packageInstaller.model.ExtraGuardVirusInfoEntity
+hook	5.5.7.0.0-20261012	package_installer_purify_skip_scan_d_1	com.miui.packageInstaller.c0.d(java.util.List)com.miui.packageInstaller.model.Virus
+hook	5.5.7.0.0-20261012	package_installer_purify_skip_scan_e_3	com.miui.packageInstaller.c0.e(java.lang.String,com.miui.packageInstaller.model.ApkInfo,x3.d)java.lang.Object
+hook	5.5.7.0.0-20261012	package_installer_purify_skip_scan_f_4	com.miui.packageInstaller.c0.f(java.lang.String,com.miui.packageInstaller.model.ApkInfo,android.content.Context,x3.d)java.lang.Object
+hook	5.5.7.0.0-20261012	package_installer_purify_spoof_getCallingPackage	android.app.Activity.getCallingPackage()java.lang.String
+hook	5.5.7.0.0-20261012	package_installer_purify_spoof_getLaunchedFromPackage	android.app.Activity.getLaunchedFromPackage()java.lang.String
+hook	5.5.7.0.0-20261012	package_installer_purify_spoof_intent	com.miui.packageInstaller.InstallStart.onCreate(android.os.Bundle)void
+hook	5.5.7.0.0-20261012	package_installer_purify_spoof_launched_uid	android.app.Activity.getLaunchedFromUid()int
+hook	5.5.7.0.0-20261012	package_installer_purify_system_app	com.miui.packageInstaller.model.ApkInfo.getSystemApp()boolean
+way	5.5.7.0.0-20261012	pi_ads	build B0.c.o	B0.c.o()boolean
+way	5.5.7.0.0-20261012	pi_ads	using "ads_enable"	B0.c.o()boolean
+way	5.5.7.0.0-20261012	pi_full_safe	build h2.b.i, h2.b.j, h2.b.k, h2.b.l, h2.b.m, h2.b.n, h2.b.o, h2.b.p, h2.b.q, h2.b.r, h2.b.s	h2.b.i(com.miui.packageInstaller.model.CloudParams,com.miui.packageInstaller.model.Virus)boolean h2.b.j(com.miui.packageInstaller.model.CloudParams,com.miui.packageInstaller.model.Virus)boolean h2.b.k(com.miui.packageInstaller.model.CloudParams,com.miui.packageInstaller.model.Virus)boolean h2.b.l()boolean h2.b.m()boolean h2.b.n()boolean h2.b.o(android.content.Context)boolean h2.b.p()boolean h2.b.q()boolean h2.b.r()boolean h2.b.s(com.miui.packageInstaller.model.CloudParams)boolean
+way	5.5.7.0.0-20261012	pi_full_safe	in next to #pi_install_strategy	h2.b.i(com.miui.packageInstaller.model.CloudParams,com.miui.packageInstaller.model.Virus)boolean h2.b.j(com.miui.packageInstaller.model.CloudParams,com.miui.packageInstaller.model.Virus)boolean h2.b.k(com.miui.packageInstaller.model.CloudParams,com.miui.packageInstaller.model.Virus)boolean h2.b.l()boolean h2.b.m()boolean h2.b.n()boolean h2.b.o(android.content.Context)boolean h2.b.p()boolean h2.b.q()boolean h2.b.r()boolean h2.b.s(com.miui.packageInstaller.model.CloudParams)boolean
+way	5.5.7.0.0-20261012	pi_install_strategy	build h2.b.g	h2.b.g(com.miui.packageInstaller.model.CloudParams,com.miui.packageInstaller.model.Virus)h2.b$a
+way	5.5.7.0.0-20261012	pi_install_strategy	search the one that returns neither boolean nor void	h2.b.g(com.miui.packageInstaller.model.CloudParams,com.miui.packageInstaller.model.Virus)h2.b$a
+way	5.5.7.0.0-20261012	pi_recommend	build B0.c.p	B0.c.p()boolean
+way	5.5.7.0.0-20261012	pi_recommend	using "app_store_recommend"	B0.c.p()boolean
+way	5.5.7.0.0-20261012	pi_safe_mode_error	build B0.c.i	B0.c.i()boolean
+way	5.5.7.0.0-20261012	pi_safe_mode_error	using "security_mode_app_error_install"	B0.c.i()boolean
+way	5.5.7.0.0-20261012	pi_safe_mode_model	build B0.c.r	B0.c.r()boolean
+way	5.5.7.0.0-20261012	pi_safe_mode_model	using "installerOpenSafetyModel"	B0.c.r()boolean
+way	5.5.7.0.0-20261012	pi_safe_mode_off	build B0.c.l	B0.c.l()boolean
+way	5.5.7.0.0-20261012	pi_safe_mode_off	using "user_close_security_mode_flag"	B0.c.l()boolean
+way	5.5.7.0.0-20261012	pi_safe_mode_off_model	build B0.c.a	B0.c.a()boolean
+way	5.5.7.0.0-20261012	pi_safe_mode_off_model	using "installerCloseSafetyModel"	B0.c.a()boolean
+way	5.5.7.0.0-20261012	pi_safe_mode_verify	build B0.c.q	B0.c.q()boolean
+way	5.5.7.0.0-20261012	pi_safe_mode_verify	using "secure_verify_enable"	B0.c.q()boolean
+way	5.5.7.0.0-20261012	pi_scan_guard	build com.miui.packageInstaller.c0.c	com.miui.packageInstaller.c0.c(android.content.Context,android.net.Uri,boolean,boolean,java.lang.String)com.miui.packageInstaller.model.ExtraGuardVirusInfoEntity
+way	5.5.7.0.0-20261012	pi_scan_guard	in a class using "NewVirusScanner"; using "content://guard/install_scan"	com.miui.packageInstaller.c0.c(android.content.Context,android.net.Uri,boolean,boolean,java.lang.String)com.miui.packageInstaller.model.ExtraGuardVirusInfoEntity
+way	5.5.7.0.0-20261012	pi_scan_new	build com.miui.packageInstaller.c0.e	com.miui.packageInstaller.c0.e(java.lang.String,com.miui.packageInstaller.model.ApkInfo,x3.d)java.lang.Object
+way	5.5.7.0.0-20261012	pi_scan_new	using "NewVirusScanner", "install_before"	com.miui.packageInstaller.c0.e(java.lang.String,com.miui.packageInstaller.model.ApkInfo,x3.d)java.lang.Object
+way	5.5.7.0.0-20261012	pi_scan_old	build com.miui.packageInstaller.c0.f	com.miui.packageInstaller.c0.f(java.lang.String,com.miui.packageInstaller.model.ApkInfo,android.content.Context,x3.d)java.lang.Object
+way	5.5.7.0.0-20261012	pi_scan_old	using "NewVirusScanner", "com.miui.packageinstaller.provider"	com.miui.packageInstaller.c0.f(java.lang.String,com.miui.packageInstaller.model.ApkInfo,android.content.Context,x3.d)java.lang.Object
+way	5.5.7.0.0-20261012	pi_scan_result	build com.miui.packageInstaller.c0.d	com.miui.packageInstaller.c0.d(java.util.List)com.miui.packageInstaller.model.Virus
+way	5.5.7.0.0-20261012	pi_scan_result	in a class using "NewVirusScanner"; using "doVirusCheckNew: threat detected - level="	com.miui.packageInstaller.c0.d(java.util.List)com.miui.packageInstaller.model.Virus

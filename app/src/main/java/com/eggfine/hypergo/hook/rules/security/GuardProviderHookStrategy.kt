@@ -1,19 +1,18 @@
 package com.eggfine.hypergo.hook.rules.security
 
+import com.eggfine.hypergo.hook.compat.GuardProviderTargets
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
+import java.lang.reflect.Modifier
 
 /**
- * Local privacy & background upload controls for HyperOS 4 GuardProvider (`com.miui.guardprovider`).
+ * Privacy of GuardProvider (`com.miui.guardprovider`): no apps are collected or uploaded for the cloud, no commands are taken from
+ * pushed messages, and neither the state of the device nor root managers are reported.
  *
- * Verified against HyperOS 4.0.6.0 `com.miui.guardprovider.apk`:
- * - `com.miui.guardprovider.action.impl.PackageUploadWorker.a()`
- * - `com.miui.guardprovider.action.impl.CollectPackagesAction.a(Context, Object)`
- * - `com.miui.guardprovider.push.GuardPushMessageReceiver.onReceivePassThroughMessage(Context, MiPushMessage)`
- * - `af2.n(GuardApplication)Z`, `a3.run()V`, `ar3.g(GuardApplication, re2)`
+ * What goes by another name in every version stands in [GuardProviderTargets].
  */
 class GuardProviderHookStrategy : HookStrategy {
     override val id: String = "guard_provider_privacy"
@@ -33,38 +32,29 @@ class GuardProviderHookStrategy : HookStrategy {
         val handles = mutableListOf<XposedInterface.HookHandle>()
         val cfg = config.system.security
 
-        // 1. Pause background package inventory / APK upload workers
+        // 1. Do not collect apps for the cloud, nor upload them
         if (cfg.blockGuardApkUpload) {
-            ReflectHelper.loadClassOrNull(
-                classLoader,
-                "com.miui.guardprovider.action.impl.PackageUploadWorker"
-            )?.let { cls ->
-                ReflectHelper.findMethodExactOrR8(cls, "a")?.let { m ->
-                    ReflectHelper.hookSafe(module, "${id}_pkg_upload_worker", m) { chain ->
-                        if (config.moduleEnabled && config.system.security.blockGuardApkUpload) {
-                            createWorkerBailoutResult(classLoader, m.returnType) ?: chain.proceed()
-                        } else {
-                            chain.proceed()
-                        }
-                    }?.let { handles.add(it) }
-                }
-            }
-
-            ReflectHelper.loadClassOrNull(
-                classLoader,
-                "com.miui.guardprovider.action.impl.CollectPackagesAction"
-            )?.let { cls ->
-                ReflectHelper.findAllMethodsByNameOrR8(cls, "a")
-                    .filter { it.parameterCount == 2 && it.returnType == Void.TYPE }
-                    .forEach { m ->
-                        ReflectHelper.hookSafe(module, "${id}_collect_pkgs", m) { chain ->
-                            if (config.moduleEnabled && config.system.security.blockGuardApkUpload) {
-                                null
-                            } else {
-                                chain.proceed()
-                            }
-                        }?.let { handles.add(it) }
+            GuardProviderTargets.collect.find(classLoader)?.let { m ->
+                val refuse = m.returnType.declaredMethods.firstOrNull {
+                    Modifier.isStatic(it.modifiers) && it.returnType == m.returnType && it.parameterTypes.contentEquals(arrayOf(String::class.java))
+                }?.apply { isAccessible = true }
+                ReflectHelper.hookSafe(module, "${id}_collect_pkgs", m) { chain ->
+                    if (refuse != null && config.moduleEnabled && config.system.security.blockGuardApkUpload) {
+                        refuse.invoke(null, "disabled by user")
+                    } else {
+                        chain.proceed()
                     }
+                }?.let { handles.add(it) }
+            }
+            // What was waiting to be uploaded before.
+            GuardProviderTargets.upload.find(classLoader)?.let { m ->
+                ReflectHelper.hookSafe(module, "${id}_pkg_upload_worker", m) { chain ->
+                    if (config.moduleEnabled && config.system.security.blockGuardApkUpload) {
+                        createWorkerBailoutResult(classLoader, m.returnType) ?: chain.proceed()
+                    } else {
+                        chain.proceed()
+                    }
+                }?.let { handles.add(it) }
             }
         }
 
@@ -87,55 +77,37 @@ class GuardProviderHookStrategy : HookStrategy {
                     }
             }
 
-            ReflectHelper.loadClassOrNull(classLoader, "af2")?.let { cls ->
-                ReflectHelper.findAllMethodsByNameOrR8(cls, "n")
-                    .filter { it.returnType == Boolean::class.javaPrimitiveType }
-                    .forEach { m ->
-                        ReflectHelper.hookSafe(module, "${id}_env_state", m) { chain ->
-                            if (config.moduleEnabled && config.system.security.blockGuardPushAndRootReport) {
-                                false
-                            } else {
-                                chain.proceed()
-                            }
-                        }?.let { handles.add(it) }
+            GuardProviderTargets.hasRootManager.find(classLoader)?.let { m ->
+                ReflectHelper.hookSafe(module, "${id}_env_state", m) { chain ->
+                    if (config.moduleEnabled && config.system.security.blockGuardPushAndRootReport) {
+                        false
+                    } else {
+                        chain.proceed()
                     }
+                }?.let { handles.add(it) }
             }
 
-            // `a3` is an R8-merged synthetic Runnable with 16 branches (CountDownLatch, EmojiCompat, Toolbar, etc.);
-            // ONLY skip when `this.c` is `com.miui.guardprovider.GuardApplication` (branch b == 6: DeviceStateReporter).
-            ReflectHelper.loadClassOrNull(classLoader, "a3")?.let { cls ->
-                ReflectHelper.findMethodExactOrR8(cls, "run")?.let { m ->
-                    if (m.returnType == Void.TYPE) {
-                        ReflectHelper.hookSafe(module, "${id}_device_reporter", m) { chain ->
-                            if (config.moduleEnabled && config.system.security.blockGuardPushAndRootReport) {
-                                val targetObj = ReflectHelper.getFieldValue<Any>(chain.thisObject, "c")
-                                if (targetObj?.javaClass?.name == "com.miui.guardprovider.GuardApplication") {
-                                    return@hookSafe null
-                                }
-                            }
-                            chain.proceed()
-                        }?.let { handles.add(it) }
-                    }
-                }
+            // This runnable does many things that have nothing to do with each other, each with another object.
+            // Only what it does with the app itself is the report.
+            GuardProviderTargets.report.find(classLoader)?.let { m ->
+                val given = m.declaringClass.declaredFields.filter { !Modifier.isStatic(it.modifiers) && !it.type.isPrimitive }
+                    .onEach { it.isAccessible = true }
+                ReflectHelper.hookSafe(module, "${id}_device_reporter", m) { chain ->
+                    val isReport = config.moduleEnabled && config.system.security.blockGuardPushAndRootReport &&
+                        given.any { it.get(chain.thisObject)?.javaClass?.name == "com.miui.guardprovider.GuardApplication" }
+                    if (isReport) null else chain.proceed()
+                }?.let { handles.add(it) }
             }
 
-            // `ar3.g(GuardApplication, re2)` returns non-null `h63`; instantiate empty result instead of null.
-            ReflectHelper.loadClassOrNull(classLoader, "ar3")?.let { cls ->
-                ReflectHelper.findAllMethodsByNameOrR8(cls, "g")
-                    .filter { it.parameterCount == 2 }
-                    .forEach { m ->
-                        ReflectHelper.hookSafe(module, "${id}_remote_check", m) { chain ->
-                            if (config.moduleEnabled && config.system.security.blockGuardPushAndRootReport) {
-                                if (m.returnType == Void.TYPE) {
-                                    null
-                                } else {
-                                    instantiateEmptyResult(m.returnType) ?: chain.proceed()
-                                }
-                            } else {
-                                chain.proceed()
-                            }
-                        }?.let { handles.add(it) }
+            // It never returns null, so an empty result takes its place.
+            GuardProviderTargets.askCloud.find(classLoader)?.let { m ->
+                ReflectHelper.hookSafe(module, "${id}_remote_check", m) { chain ->
+                    if (config.moduleEnabled && config.system.security.blockGuardPushAndRootReport) {
+                        if (m.returnType == Void.TYPE) null else instantiateEmptyResult(m.returnType) ?: chain.proceed()
+                    } else {
+                        chain.proceed()
                     }
+                }?.let { handles.add(it) }
             }
         }
 

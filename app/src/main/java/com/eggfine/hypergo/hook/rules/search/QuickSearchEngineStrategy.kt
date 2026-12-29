@@ -6,14 +6,12 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.util.Base64
-import com.eggfine.hypergo.hook.core.DexKitCacheManager
+import com.eggfine.hypergo.hook.compat.SearchTargets
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
-import org.luckypray.dexkit.query.FindClass
-import org.luckypray.dexkit.query.matchers.ClassMatcher
 import java.io.ByteArrayOutputStream
 import java.lang.reflect.Constructor
 import java.util.ArrayList
@@ -54,35 +52,8 @@ class QuickSearchEngineStrategy : HookStrategy {
     ): List<XposedInterface.HookHandle> {
         val handles = mutableListOf<XposedInterface.HookHandle>()
 
-        val itemClassName = DexKitCacheManager.getOrFindClass("qsb_search_engine_item") { bridge ->
-            bridge.findClass(
-                FindClass.create().matcher(
-                    ClassMatcher.create()
-                        .usingStrings("SearchEngineItem{searchEngineName='", "title_zh_CN")
-                )
-            ).singleOrNull()?.name
-        } ?: "com.android.quicksearchbox.xiaomi.searchengine.h"
-
-        val setClassName = DexKitCacheManager.getOrFindClass("qsb_search_engine_set") { bridge ->
-            bridge.findClass(
-                FindClass.create().matcher(
-                    ClassMatcher.create()
-                        .usingStrings("SearchEngineSet{searchBox=")
-                )
-            ).singleOrNull()?.name
-        } ?: "E2.a"
-
-        val itemCls = ReflectHelper.loadClassOrNull(classLoader, itemClassName)
-            ?: ReflectHelper.loadClassOrNull(
-                classLoader,
-                "com.android.quicksearchbox.xiaomi.searchengine.h"
-            )
-            ?: return handles
-
-        val setCls = ReflectHelper.loadClassOrNull(classLoader, setClassName)
-            ?: ReflectHelper.loadClassOrNull(classLoader, "E2.a")
-            ?: return handles
-
+        val itemCls = SearchTargets.engine.find(classLoader) ?: return handles
+        val setCls = SearchTargets.engines.find(classLoader) ?: return handles
         val itemCtor: Constructor<*> = itemCls.declaredConstructors.firstOrNull { ctor ->
             ctor.parameterCount == 10 &&
                 ctor.parameterTypes[0] == String::class.java &&

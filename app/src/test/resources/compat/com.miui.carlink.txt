@@ -1,0 +1,104 @@
+hook	4.0.20-20260923	carwith_4_unlock_cast_isUsingCodecLimitedFPS	com.miui.carlink.castfwk.CastController.isUsingCodecLimitedFPS()boolean
+hook	4.0.20-20260923	carwith_4_unlock_cast_isUsingLimitedFPSMonitor	com.miui.carlink.castfwk.CastController.isUsingLimitedFPSMonitor()boolean
+hook	4.0.20-20260923	carwith_4_unlock_cast_relay_fps	com.miui.carlink.castfwk.CastController.relayUserSetLimitedFPS(int)void
+hook	4.0.20-20260923	carwith_4_unlock_cast_user_fps	com.miui.carlink.castfwk.CastController.getUserLimitedFPSForCodec()long
+hook	4.0.20-20260923	carwith_4_unlock_cloud_app_blacklist	com.carwith.common.bean.CloudControlBean.getAppBlackList()java.util.List
+hook	4.0.20-20260923	carwith_4_unlock_cloud_model_blacklist	com.carwith.common.bean.CloudControlBean.getCarModelBlackList()java.util.List
+hook	4.0.20-20260923	carwith_4_unlock_custom_res_range	com.carwith.launcher.settings.phone.preference.CustomResolutionFormPreference.z(java.lang.String,android.widget.TextView)int
+hook	4.0.20-20260923	carwith_4_unlock_ec_fps_value	net.easyconn.carman.utils.EcFps.value()int
+hook	4.0.20-20260923	carwith_4_unlock_fps_limiter_d	com.carwith.common.utils.f0.d()long
+hook	4.0.20-20260923	carwith_4_unlock_fps_limiter_e	com.carwith.common.utils.f0.e()int
+hook	4.0.20-20260923	carwith_4_unlock_fps_limiter_f	com.carwith.common.utils.f0.f()boolean
+hook	4.0.20-20260923	carwith_4_unlock_fps_limiter_sf	com.carwith.common.utils.f0.h(int)int
+hook	4.0.20-20260923	carwith_4_unlock_fps_limiter_vd	com.carwith.common.utils.f0.x(int,android.hardware.display.VirtualDisplay)boolean
+hook	4.0.20-20260923	carwith_4_unlock_skip_hardcoded_filter_u0	com.carwith.common.utils.d0.u0(java.util.List)void
+hook	4.0.20-20260923	carwith_4_unlock_skip_micar_filter_l	com.carwith.common.utils.d0.l()void
+hook	4.0.20-20260923	carwith_4_unlock_skip_model_filter_f	com.carwith.common.utils.d0.f(java.util.List,java.lang.String)void
+hook	4.0.20-20260923	carwith_4_unlock_third_apps_all_white_p	com.carwith.common.utils.d0.P()java.util.List
+hook	4.0.20-20260923	carwith_4_unlock_third_apps_all_white_q	com.carwith.common.utils.d0.Q(int)java.util.List
+hook	4.0.20-20260923	carwith_4_unlock_third_apps_available	com.carwith.common.utils.d0.e0(java.lang.String,boolean)boolean
+hook	4.0.20-20260923	carwith_4_unlock_third_apps_blacklist	com.carwith.common.utils.d0.i0(java.lang.String,long)boolean
+hook	4.0.20-20260923	carwith_4_unlock_third_apps_q	com.carwith.common.utils.d0.q(java.lang.String)boolean
+hook	4.0.20-20260923	carwith_4_unlock_third_apps_s	com.carwith.common.utils.d0.s(java.lang.String,java.lang.String)boolean
+hook	4.0.20-20260923	carwith_4_unlock_third_apps_support	com.carwith.common.utils.d0.k0(java.lang.String)boolean
+hook	4.0.20-20260923	carwith_4_unlock_third_apps_version	com.carwith.common.utils.d0.n(java.lang.String,long)boolean
+hook	4.0.20-20260923	carwith_4_unlock_window_cast_whitelist	com.carwith.common.utils.a2.c0(android.os.Bundle)void
+hook	4.0.23-20261016	carwith_4_unlock_cast_isUsingCodecLimitedFPS	com.miui.carlink.castfwk.CastController.isUsingCodecLimitedFPS()boolean
+hook	4.0.23-20261016	carwith_4_unlock_cast_isUsingLimitedFPSMonitor	com.miui.carlink.castfwk.CastController.isUsingLimitedFPSMonitor()boolean
+hook	4.0.23-20261016	carwith_4_unlock_cast_relay_fps	com.miui.carlink.castfwk.CastController.relayUserSetLimitedFPS(int)void
+hook	4.0.23-20261016	carwith_4_unlock_cast_user_fps	com.miui.carlink.castfwk.CastController.getUserLimitedFPSForCodec()long
+hook	4.0.23-20261016	carwith_4_unlock_cloud_app_blacklist	com.carwith.common.bean.CloudControlBean.getAppBlackList()java.util.List
+hook	4.0.23-20261016	carwith_4_unlock_cloud_model_blacklist	com.carwith.common.bean.CloudControlBean.getCarModelBlackList()java.util.List
+hook	4.0.23-20261016	carwith_4_unlock_custom_res_range	com.carwith.launcher.settings.phone.preference.CustomResolutionFormPreference.z(java.lang.String,android.widget.TextView)int
+hook	4.0.23-20261016	carwith_4_unlock_ec_fps_value	net.easyconn.carman.utils.EcFps.value()int
+hook	4.0.23-20261016	carwith_4_unlock_fps_limiter_d	com.carwith.common.utils.f0.d()long
+hook	4.0.23-20261016	carwith_4_unlock_fps_limiter_e	com.carwith.common.utils.f0.e()int
+hook	4.0.23-20261016	carwith_4_unlock_fps_limiter_f	com.carwith.common.utils.f0.f()boolean
+hook	4.0.23-20261016	carwith_4_unlock_fps_limiter_sf	com.carwith.common.utils.f0.h(int)int
+hook	4.0.23-20261016	carwith_4_unlock_fps_limiter_vd	com.carwith.common.utils.f0.x(int,android.hardware.display.VirtualDisplay)boolean
+hook	4.0.23-20261016	carwith_4_unlock_skip_hardcoded_filter_u0	com.carwith.common.utils.d0.u0(java.util.List)void
+hook	4.0.23-20261016	carwith_4_unlock_skip_micar_filter_l	com.carwith.common.utils.d0.l()void
+hook	4.0.23-20261016	carwith_4_unlock_skip_model_filter_f	com.carwith.common.utils.d0.f(java.util.List,java.lang.String)void
+hook	4.0.23-20261016	carwith_4_unlock_third_apps_all_white_p	com.carwith.common.utils.d0.P()java.util.List
+hook	4.0.23-20261016	carwith_4_unlock_third_apps_all_white_q	com.carwith.common.utils.d0.Q(int)java.util.List
+hook	4.0.23-20261016	carwith_4_unlock_third_apps_available	com.carwith.common.utils.d0.e0(java.lang.String,boolean)boolean
+hook	4.0.23-20261016	carwith_4_unlock_third_apps_blacklist	com.carwith.common.utils.d0.i0(java.lang.String,long)boolean
+hook	4.0.23-20261016	carwith_4_unlock_third_apps_q	com.carwith.common.utils.d0.q(java.lang.String)boolean
+hook	4.0.23-20261016	carwith_4_unlock_third_apps_s	com.carwith.common.utils.d0.s(java.lang.String,java.lang.String)boolean
+hook	4.0.23-20261016	carwith_4_unlock_third_apps_support	com.carwith.common.utils.d0.k0(java.lang.String)boolean
+hook	4.0.23-20261016	carwith_4_unlock_third_apps_version	com.carwith.common.utils.d0.n(java.lang.String,long)boolean
+hook	4.0.23-20261016	carwith_4_unlock_window_cast_whitelist	com.carwith.common.utils.a2.c0(android.os.Bundle)void
+way	4.0.20-20260923	carwith_allowed_apps_for_m	build com.carwith.common.utils.d0.Q	com.carwith.common.utils.d0.Q(int)java.util.List
+way	4.0.20-20260923	carwith_allowed_apps_for_m	in #carwith_third_apps_mgr_cls	com.carwith.common.utils.d0.Q(int)java.util.List
+way	4.0.20-20260923	carwith_allowed_apps_m	build com.carwith.common.utils.d0.P	com.carwith.common.utils.d0.P()java.util.List
+way	4.0.20-20260923	carwith_allowed_apps_m	in #carwith_third_apps_mgr_cls; calling Lcom/carwith/common/bean/CloudControlBean;->getAppWhiteList()Ljava/util/List;	com.carwith.common.utils.d0.P()java.util.List
+way	4.0.20-20260923	carwith_check_version_m	build com.carwith.common.utils.d0.n	com.carwith.common.utils.d0.n(java.lang.String,long)boolean
+way	4.0.20-20260923	carwith_check_version_m	in #carwith_third_apps_mgr_cls; using " is an unsupported app"	com.carwith.common.utils.d0.n(java.lang.String,long)boolean
+way	4.0.20-20260923	carwith_drop_always_m	build com.carwith.common.utils.d0.u0	com.carwith.common.utils.d0.u0(java.util.List)void
+way	4.0.20-20260923	carwith_drop_always_m	in #carwith_third_apps_mgr_cls; calling Ljava/util/Collection;->removeIf(Ljava/util/function/Predicate;)Z	com.carwith.common.utils.d0.u0(java.util.List)void
+way	4.0.20-20260923	carwith_drop_for_model_m	build com.carwith.common.utils.d0.f	com.carwith.common.utils.d0.f(java.util.List,java.lang.String)void
+way	4.0.20-20260923	carwith_drop_for_model_m	in #carwith_third_apps_mgr_cls	com.carwith.common.utils.d0.f(java.util.List,java.lang.String)void
+way	4.0.20-20260923	carwith_drop_for_own_cars_m	build com.carwith.common.utils.d0.l	com.carwith.common.utils.d0.l()void
+way	4.0.20-20260923	carwith_drop_for_own_cars_m	in #carwith_third_apps_mgr_cls; calling Ljava/util/Collection;->removeIf(Ljava/util/function/Predicate;)Z	com.carwith.common.utils.d0.l()void
+way	4.0.20-20260923	carwith_fps_chosen_m	build com.carwith.common.utils.f0.e	com.carwith.common.utils.f0.e()int
+way	4.0.20-20260923	carwith_fps_chosen_m	in next to #carwith_fps_encoder_m; using "user_setting_framerate"; without "in parseTargetFrameRateFromUser"	com.carwith.common.utils.f0.e()int
+way	4.0.20-20260923	carwith_fps_display_m	build com.carwith.common.utils.f0.x	com.carwith.common.utils.f0.x(int,android.hardware.display.VirtualDisplay)boolean
+way	4.0.20-20260923	carwith_fps_display_m	in next to #carwith_fps_encoder_m; using "setVirtualDisplayFrameLimit display is null"	com.carwith.common.utils.f0.x(int,android.hardware.display.VirtualDisplay)boolean
+way	4.0.20-20260923	carwith_fps_encoder_m	build com.carwith.common.utils.f0.d	com.carwith.common.utils.f0.d()long
+way	4.0.20-20260923	carwith_fps_encoder_m	using "CastFrameRateLimiter", "Get the frame rate limit value set by the encoder. enter"	com.carwith.common.utils.f0.d()long
+way	4.0.20-20260923	carwith_fps_is_limited_m	build com.carwith.common.utils.f0.f	com.carwith.common.utils.f0.f()boolean
+way	4.0.20-20260923	carwith_fps_is_limited_m	in next to #carwith_fps_encoder_m; using "Don't use codec limited fps on Android W."	com.carwith.common.utils.f0.f()boolean
+way	4.0.20-20260923	carwith_fps_layer_m	build com.carwith.common.utils.f0.h	com.carwith.common.utils.f0.h(int)int
+way	4.0.20-20260923	carwith_fps_layer_m	in next to #carwith_fps_encoder_m; using "Unexpected exception in limitFrameBySF: "	com.carwith.common.utils.f0.h(int)int
+way	4.0.20-20260923	carwith_is_available_app_m	build com.carwith.common.utils.d0.e0	com.carwith.common.utils.d0.e0(java.lang.String,boolean)boolean
+way	4.0.20-20260923	carwith_is_available_app_m	in #carwith_third_apps_mgr_cls; using "isAvailableTheApp: context or pkgName is empty"	com.carwith.common.utils.d0.e0(java.lang.String,boolean)boolean
+way	4.0.20-20260923	carwith_is_listed_as_m	build com.carwith.common.utils.d0.s	com.carwith.common.utils.d0.s(java.lang.String,java.lang.String)boolean
+way	4.0.20-20260923	carwith_is_listed_as_m	search what #carwith_is_listed_m passes on to	com.carwith.common.utils.d0.s(java.lang.String,java.lang.String)boolean
+way	4.0.20-20260923	carwith_is_listed_m	build com.carwith.common.utils.d0.q	com.carwith.common.utils.d0.q(java.lang.String)boolean
+way	4.0.20-20260923	carwith_is_listed_m	search the one of #carwith_third_apps_mgr_cls that only passes on to one with two texts	com.carwith.common.utils.d0.q(java.lang.String)boolean
+way	4.0.20-20260923	carwith_is_on_blacklist_m	build com.carwith.common.utils.d0.i0	com.carwith.common.utils.d0.i0(java.lang.String,long)boolean
+way	4.0.20-20260923	carwith_is_on_blacklist_m	in #carwith_third_apps_mgr_cls; using "isOnTheBlacklist: Parameters of the abnormal"	com.carwith.common.utils.d0.i0(java.lang.String,long)boolean
+way	4.0.20-20260923	carwith_is_supported_m	build com.carwith.common.utils.d0.k0	com.carwith.common.utils.d0.k0(java.lang.String)boolean
+way	4.0.20-20260923	carwith_is_supported_m	in #carwith_third_apps_mgr_cls; using "isSupportTheApp: context or pkgName is empty"	com.carwith.common.utils.d0.k0(java.lang.String)boolean
+way	4.0.20-20260923	carwith_set_cast_apps_m	build com.carwith.common.utils.a2.c0	com.carwith.common.utils.a2.c0(android.os.Bundle)void
+way	4.0.20-20260923	carwith_set_cast_apps_m	using "Reflector", "setAppWindowCastWhiteList failed="	com.carwith.common.utils.a2.c0(android.os.Bundle)void
+way	4.0.20-20260923	carwith_third_apps_mgr_cls	build com.carwith.common.utils.d0	com.carwith.common.utils.d0
+way	4.0.20-20260923	carwith_third_apps_mgr_cls	using "CarThirdAppsMgr", "isAvailableTheApp: context or pkgName is empty", "isOnTheBlacklist: Parameters of the abnormal"	com.carwith.common.utils.d0
+way	4.0.23-20261016	carwith_allowed_apps_for_m	in #carwith_third_apps_mgr_cls	com.carwith.common.utils.d0.Q(int)java.util.List
+way	4.0.23-20261016	carwith_allowed_apps_m	in #carwith_third_apps_mgr_cls; calling Lcom/carwith/common/bean/CloudControlBean;->getAppWhiteList()Ljava/util/List;	com.carwith.common.utils.d0.P()java.util.List
+way	4.0.23-20261016	carwith_check_version_m	in #carwith_third_apps_mgr_cls; using " is an unsupported app"	com.carwith.common.utils.d0.n(java.lang.String,long)boolean
+way	4.0.23-20261016	carwith_drop_always_m	in #carwith_third_apps_mgr_cls; calling Ljava/util/Collection;->removeIf(Ljava/util/function/Predicate;)Z	com.carwith.common.utils.d0.u0(java.util.List)void
+way	4.0.23-20261016	carwith_drop_for_model_m	in #carwith_third_apps_mgr_cls	com.carwith.common.utils.d0.f(java.util.List,java.lang.String)void
+way	4.0.23-20261016	carwith_drop_for_own_cars_m	in #carwith_third_apps_mgr_cls; calling Ljava/util/Collection;->removeIf(Ljava/util/function/Predicate;)Z	com.carwith.common.utils.d0.l()void
+way	4.0.23-20261016	carwith_fps_chosen_m	in next to #carwith_fps_encoder_m; using "user_setting_framerate"; without "in parseTargetFrameRateFromUser"	com.carwith.common.utils.f0.e()int
+way	4.0.23-20261016	carwith_fps_display_m	in next to #carwith_fps_encoder_m; using "setVirtualDisplayFrameLimit display is null"	com.carwith.common.utils.f0.x(int,android.hardware.display.VirtualDisplay)boolean
+way	4.0.23-20261016	carwith_fps_encoder_m	using "CastFrameRateLimiter", "Get the frame rate limit value set by the encoder. enter"	com.carwith.common.utils.f0.d()long
+way	4.0.23-20261016	carwith_fps_is_limited_m	in next to #carwith_fps_encoder_m; using "Don't use codec limited fps on Android W."	com.carwith.common.utils.f0.f()boolean
+way	4.0.23-20261016	carwith_fps_layer_m	in next to #carwith_fps_encoder_m; using "Unexpected exception in limitFrameBySF: "	com.carwith.common.utils.f0.h(int)int
+way	4.0.23-20261016	carwith_is_available_app_m	in #carwith_third_apps_mgr_cls; using "isAvailableTheApp: context or pkgName is empty"	com.carwith.common.utils.d0.e0(java.lang.String,boolean)boolean
+way	4.0.23-20261016	carwith_is_listed_as_m	search what #carwith_is_listed_m passes on to	com.carwith.common.utils.d0.s(java.lang.String,java.lang.String)boolean
+way	4.0.23-20261016	carwith_is_listed_m	search the one of #carwith_third_apps_mgr_cls that only passes on to one with two texts	com.carwith.common.utils.d0.q(java.lang.String)boolean
+way	4.0.23-20261016	carwith_is_on_blacklist_m	in #carwith_third_apps_mgr_cls; using "isOnTheBlacklist: Parameters of the abnormal"	com.carwith.common.utils.d0.i0(java.lang.String,long)boolean
+way	4.0.23-20261016	carwith_is_supported_m	in #carwith_third_apps_mgr_cls; using "isSupportTheApp: context or pkgName is empty"	com.carwith.common.utils.d0.k0(java.lang.String)boolean
+way	4.0.23-20261016	carwith_set_cast_apps_m	using "Reflector", "setAppWindowCastWhiteList failed="	com.carwith.common.utils.a2.c0(android.os.Bundle)void
+way	4.0.23-20261016	carwith_third_apps_mgr_cls	using "CarThirdAppsMgr", "isAvailableTheApp: context or pkgName is empty", "isOnTheBlacklist: Parameters of the abnormal"	com.carwith.common.utils.d0

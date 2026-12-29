@@ -3,15 +3,12 @@ package com.eggfine.hypergo.hook.rules.ecosystem
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
-import com.eggfine.hypergo.hook.core.DexKitCacheManager
-import com.eggfine.hypergo.hook.core.DexMethodDescriptor
+import com.eggfine.hypergo.hook.compat.VoiceTriggerTargets
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
-import org.luckypray.dexkit.query.FindMethod
-import org.luckypray.dexkit.query.matchers.MethodMatcher
 import java.lang.reflect.Modifier
 
 private const val PKG_VOICETRIGGER = "com.miui.voicetrigger"
@@ -45,27 +42,8 @@ class VoiceTriggerHookStrategy : HookStrategy {
             return handles
         }
 
-        // 1. v0.z.c(Context): boolean (network check in UdkDefineActivity & WakeWordExternalService)
-        val netCheckMethod = ReflectHelper.loadClassOrNull(classLoader, "v0.z")?.let { cls ->
-            ReflectHelper.findMethodExactOrR8(cls, "c", Context::class.java)
-                ?.takeIf { Modifier.isStatic(it.modifiers) && it.returnType == Boolean::class.javaPrimitiveType }
-        } ?: DexKitCacheManager.getOrFindMethod("vt_offline_net_check") { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().apply {
-                    findFirst = true
-                    excludePackages(ECOSYSTEM_THIRD_PARTY_EXCLUDES)
-                    matcher(
-                        MethodMatcher.create()
-                            .returnType("boolean")
-                            .paramTypes("android.content.Context")
-                            .usingStrings("connectivity")
-                    )
-                }
-            ).firstOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        }?.resolve(classLoader)
-
-        netCheckMethod?.let { m ->
+        // 1. The network check in UdkDefineActivity & WakeWordExternalService
+        VoiceTriggerTargets.isOnline.find(classLoader)?.let { m ->
             ReflectHelper.hookSafe(module, "${id}_net_check_true", m) { chain ->
                 if (config.moduleEnabled && config.system.hyperAi.voiceTriggerOfflineEnroll) {
                     true
@@ -75,26 +53,8 @@ class VoiceTriggerHookStrategy : HookStrategy {
             }?.let { handles.add(it) }
         }
 
-        // 2. v0.X.b(String, Context): v0.X$b (WakeWordChecker cloud check)
-        val wordCheckMethod = ReflectHelper.loadClassOrNull(classLoader, "v0.X")?.let { cls ->
-            ReflectHelper.findMethodExactOrR8(cls, "b", String::class.java, Context::class.java)
-                ?.takeIf { Modifier.isStatic(it.modifiers) }
-        } ?: DexKitCacheManager.getOrFindMethod("vt_offline_word_checker") { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().apply {
-                    findFirst = true
-                    excludePackages(ECOSYSTEM_THIRD_PARTY_EXCLUDES)
-                    matcher(
-                        MethodMatcher.create()
-                            .paramTypes("java.lang.String", "android.content.Context")
-                            .usingStrings("WakeWordChecker", "check, word=", "accuracy")
-                    )
-                }
-            ).firstOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        }?.resolve(classLoader)
-
-        wordCheckMethod?.let { m ->
+        // 2. The check of the word in the cloud
+        VoiceTriggerTargets.checkWord.find(classLoader)?.let { m ->
             val resultCls = m.returnType
             val okFactoryMethod = ReflectHelper.findMethodExactOrR8(resultCls, "b", String::class.java)
                 ?.takeIf { Modifier.isStatic(it.modifiers) && it.returnType == resultCls }

@@ -1,0 +1,4 @@
+hook	5.1.7	hyper_ai_contentcatcher_feature_info_blacklist	miui.contentcatcher.sdk.data.FeatureInfo.getBlackList()java.util.Set
+hook	5.1.7	hyper_ai_contentcatcher_interceptor_resume	com.miui.contentcatcher.Interceptor.notifyActivityResume()void
+hook	5.1.9	hyper_ai_contentcatcher_feature_info_blacklist	miui.contentcatcher.sdk.data.FeatureInfo.getBlackList()java.util.Set
+hook	5.1.9	hyper_ai_contentcatcher_interceptor_resume	com.miui.contentcatcher.Interceptor.notifyActivityResume()void

@@ -1,0 +1,63 @@
+hook	RELEASE-1.0.2609141923	subscreen_center_enhance_alarm_timeout_schedule	C2.a.b(long,int)void
+hook	RELEASE-1.0.2609141923	subscreen_center_enhance_app_on_create	com.xiaomi.subscreencenter.SubScreenCenterApp.onCreate()void
+hook	RELEASE-1.0.2609141923	subscreen_center_enhance_launcher_start_activity	com.xiaomi.subscreencenter.SubScreenLauncher.startActivity(android.content.Intent)void
+hook	RELEASE-1.0.2609141923	subscreen_center_enhance_launcher_timeout_focus	com.xiaomi.subscreencenter.SubScreenLauncher.onWindowFocusChanged(boolean)void
+hook	RELEASE-1.0.2609141923	subscreen_center_enhance_launcher_timeout_onAttachedToWindow	com.xiaomi.subscreencenter.SubScreenLauncher.onAttachedToWindow()void
+hook	RELEASE-1.0.2609141923	subscreen_center_enhance_launcher_timeout_onCreate	com.xiaomi.subscreencenter.SubScreenLauncher.onCreate(android.os.Bundle)void
+hook	RELEASE-1.0.2609141923	subscreen_center_enhance_launcher_timeout_onResume	com.xiaomi.subscreencenter.SubScreenLauncher.onResume()void
+hook	RELEASE-1.0.2609141923	subscreen_center_enhance_maml_add_music_pkg_list	com.miui.maml.elements.MusicController.addMusicPackageList(java.util.List)void
+hook	RELEASE-1.0.2609141923	subscreen_center_enhance_maml_music_pkg_list	com.miui.maml.elements.MusicController.getMusicPackageList()java.util.List
+hook	RELEASE-1.0.2609141923	subscreen_center_enhance_mihome_cam_support	y2.u.h(android.content.Context)boolean
+hook	RELEASE-1.0.2609141923	subscreen_center_enhance_music_pkg_supported	A2.a.c(java.lang.String)boolean
+hook	RELEASE-1.0.2609141923	subscreen_center_enhance_notif_setting_gate	k2.L0.a(android.content.Context)boolean
+hook	RELEASE-1.0.2609141923	subscreen_center_enhance_pin_appfn_exec_add	com.xiaomi.subscreencenter.appfunction.PinAppFunctionHelper.executeAddPin(x2.a,K2.d)java.lang.Object
+hook	RELEASE-1.0.2609141923	subscreen_center_enhance_pin_appfn_require_os4	com.xiaomi.subscreencenter.appfunction.PinAppFunctionHelper.requireOS4()void
+hook	RELEASE-1.0.2609141923	subscreen_center_enhance_pin_cap_f_2	w2.D.f(x2.a,java.lang.String)boolean
+hook	RELEASE-1.0.2609141923	subscreen_center_enhance_pin_cap_g_3	w2.D.g(x2.a,int,android.graphics.Bitmap)void
+hook	RELEASE-1.0.2609141923	subscreen_center_enhance_pin_cap_h_6	w2.D.h(x2.a,int,android.graphics.Bitmap,java.util.concurrent.atomic.AtomicBoolean,int,w2.A)void
+hook	RELEASE-1.0.2609141923	subscreen_center_enhance_smart_assistant_app_allowed	A2.g.k(java.lang.String,java.util.Set,java.util.Map)boolean
+hook	RELEASE-1.0.2611061453	subscreen_center_enhance_alarm_timeout_schedule	p2.a.b(long,int)void
+hook	RELEASE-1.0.2611061453	subscreen_center_enhance_app_on_create	com.xiaomi.subscreencenter.SubScreenCenterApp.onCreate()void
+hook	RELEASE-1.0.2611061453	subscreen_center_enhance_launcher_start_activity	android.app.Activity.startActivity(android.content.Intent)void
+hook	RELEASE-1.0.2611061453	subscreen_center_enhance_launcher_timeout_focus	com.xiaomi.subscreencenter.SubScreenLauncher.onWindowFocusChanged(boolean)void
+hook	RELEASE-1.0.2611061453	subscreen_center_enhance_launcher_timeout_onAttachedToWindow	com.xiaomi.subscreencenter.SubScreenLauncher.onAttachedToWindow()void
+hook	RELEASE-1.0.2611061453	subscreen_center_enhance_launcher_timeout_onCreate	com.xiaomi.subscreencenter.SubScreenLauncher.onCreate(android.os.Bundle)void
+hook	RELEASE-1.0.2611061453	subscreen_center_enhance_launcher_timeout_onResume	com.xiaomi.subscreencenter.SubScreenLauncher.onResume()void
+hook	RELEASE-1.0.2611061453	subscreen_center_enhance_maml_add_music_pkg_list	com.miui.maml.elements.MusicController.addMusicPackageList(java.util.List)void
+hook	RELEASE-1.0.2611061453	subscreen_center_enhance_maml_music_pkg_list	com.miui.maml.elements.MusicController.getMusicPackageList()java.util.List
+hook	RELEASE-1.0.2611061453	subscreen_center_enhance_mihome_cam_support	l2.I.j(android.content.Context)boolean
+hook	RELEASE-1.0.2611061453	subscreen_center_enhance_music_pkg_supported	n2.a.c(java.lang.String)boolean
+hook	RELEASE-1.0.2611061453	subscreen_center_enhance_notif_setting_gate	V1.k1.a(android.content.Context)boolean
+hook	RELEASE-1.0.2611061453	subscreen_center_enhance_pin_appfn_exec_add	com.xiaomi.subscreencenter.appfunction.PinAppFunctionHelper.executeAddPin(k2.a,x2.c)java.lang.Object
+hook	RELEASE-1.0.2611061453	subscreen_center_enhance_pin_appfn_require_os4	com.xiaomi.subscreencenter.appfunction.PinAppFunctionHelper.requireOS4()void
+hook	RELEASE-1.0.2611061453	subscreen_center_enhance_pin_cap_f_2	j2.E.f(k2.a,java.lang.String)boolean
+hook	RELEASE-1.0.2611061453	subscreen_center_enhance_pin_cap_g_3	j2.E.g(k2.a,int,android.graphics.Bitmap)void
+hook	RELEASE-1.0.2611061453	subscreen_center_enhance_pin_cap_h_6	j2.E.h(k2.a,int,android.graphics.Bitmap,java.util.concurrent.atomic.AtomicBoolean,int,j2.B)void
+hook	RELEASE-1.0.2611061453	subscreen_center_enhance_smart_assistant_app_allowed	n2.d.m(java.lang.String,java.util.Set,java.util.Map)boolean
+way	RELEASE-1.0.2609141923	subscreen_alarm_timeout_schedule	build C2.a.b	C2.a.b(long,int)void
+way	RELEASE-1.0.2609141923	subscreen_alarm_timeout_schedule	using "SubScreenAlarmTimeout", "setExactAndAllowWhileIdle"	C2.a.b(long,int)void
+way	RELEASE-1.0.2609141923	subscreen_mihome_cam_support	build y2.u.h	y2.u.h(android.content.Context)boolean
+way	RELEASE-1.0.2609141923	subscreen_mihome_cam_support	using "SettingsAppController", "isMiHomeAppSupportBackScreenCamera support = "	y2.u.h(android.content.Context)boolean
+way	RELEASE-1.0.2609141923	subscreen_music_pkg_supported	build A2.a.c	A2.a.c(java.lang.String)boolean
+way	RELEASE-1.0.2609141923	subscreen_music_pkg_supported	in a class using "unified.music", "com.spotify.music", "sports_schedule"; using "unified.music", "music"	A2.a.c(java.lang.String)boolean
+way	RELEASE-1.0.2609141923	subscreen_notif_setting_gate	build k2.L0.a	k2.L0.a(android.content.Context)boolean
+way	RELEASE-1.0.2609141923	subscreen_notif_setting_gate	in a class using "SubScreenNotificationManager"; using "notification keyguard fail no permission!"	k2.L0.a(android.content.Context)boolean
+way	RELEASE-1.0.2609141923	subscreen_persist_holder_cls	build k2.L	k2.L
+way	RELEASE-1.0.2609141923	subscreen_persist_holder_cls	holder of the class of #subscreen_persist_save_pins	k2.L
+way	RELEASE-1.0.2609141923	subscreen_persist_save_pins	build k2.M.i	k2.M.i(java.util.ArrayList)void
+way	RELEASE-1.0.2609141923	subscreen_persist_save_pins	in a class using "PersistenceManager", "/data/system/theme_magic/users/$user_id/subscreencenter/pin/pin_info.json"	k2.M.i(java.util.ArrayList)void
+way	RELEASE-1.0.2609141923	subscreen_pin_mgr_cls	build w2.D	w2.D
+way	RELEASE-1.0.2609141923	subscreen_pin_mgr_cls	using "PinManager", "Too many pin messages", "Too many pin messages in main thread"	w2.D
+way	RELEASE-1.0.2609141923	subscreen_pin_mgr_holder_cls	build w2.C	w2.C
+way	RELEASE-1.0.2609141923	subscreen_pin_mgr_holder_cls	holder of #subscreen_pin_mgr_cls	w2.C
+way	RELEASE-1.0.2609141923	subscreen_smart_assistant_app_allowed	build A2.g.k	A2.g.k(java.lang.String,java.util.Set,java.util.Map)boolean
+way	RELEASE-1.0.2609141923	subscreen_smart_assistant_app_allowed	using "SmartAssistantUtils", "App %s allowed: %s (app switch: %s)"	A2.g.k(java.lang.String,java.util.Set,java.util.Map)boolean
+way	RELEASE-1.0.2611061453	subscreen_alarm_timeout_schedule	using "SubScreenAlarmTimeout", "setExactAndAllowWhileIdle"	p2.a.b(long,int)void
+way	RELEASE-1.0.2611061453	subscreen_mihome_cam_support	using "SettingsAppController", "isMiHomeAppSupportBackScreenCamera support = "	l2.I.j(android.content.Context)boolean
+way	RELEASE-1.0.2611061453	subscreen_music_pkg_supported	in a class using "unified.music", "sports_schedule"; using "unified.music", "music"	n2.a.c(java.lang.String)boolean
+way	RELEASE-1.0.2611061453	subscreen_notif_setting_gate	in a class using "SubScreenNotificationManager"; using "notification keyguard fail no permission!"	V1.k1.a(android.content.Context)boolean
+way	RELEASE-1.0.2611061453	subscreen_persist_holder_cls	holder of the class of #subscreen_persist_save_pins	V1.b0
+way	RELEASE-1.0.2611061453	subscreen_persist_save_pins	in a class using "PersistenceManager", "/data/system/theme_magic/users/$user_id/subscreencenter/pin/pin_info.json"	V1.c0.j(java.util.ArrayList)void
+way	RELEASE-1.0.2611061453	subscreen_pin_mgr_cls	using "PinManager", "Too many pin messages", "Too many pin messages in main thread"	j2.E
+way	RELEASE-1.0.2611061453	subscreen_pin_mgr_holder_cls	holder of #subscreen_pin_mgr_cls	j2.D
+way	RELEASE-1.0.2611061453	subscreen_smart_assistant_app_allowed	using "SmartAssistantUtils", "App %s allowed: %s (app switch: %s)"	n2.d.m(java.lang.String,java.util.Set,java.util.Map)boolean

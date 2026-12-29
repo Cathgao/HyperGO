@@ -1,0 +1,18 @@
+hook	26.09.08-R	ecosystem_simactivate_block_roam_notif_general	com.xiaomi.activate.ui.e.l(android.content.Context,int)void
+hook	26.09.08-R	ecosystem_simactivate_block_roam_notif_sub	com.xiaomi.activate.ui.e.k(android.content.Context,int,android.app.PendingIntent,java.lang.String,java.lang.String,java.lang.String)void
+hook	26.09.08-R	ecosystem_simactivate_block_roam_popup	com.xiaomi.activate.ui.ActivatePopupActivity.onCreate(android.os.Bundle)void
+hook	26.09.08-R	ecosystem_simactivate_block_roam_sms	i1.b.L(int,java.lang.String,java.lang.String,java.lang.String,android.app.PendingIntent,android.app.PendingIntent)boolean
+hook	26.09.08-R	ecosystem_simactivate_executor_submit	com.xiaomi.activate.simactivate.r.d(int,int,java.lang.String,int,boolean,com.xiaomi.activate.simactivate.j,int,java.lang.String)void
+hook	26.09.08-R	ecosystem_simactivate_start_activate_sim	com.xiaomi.activate.f.startActivateSim(int,int,java.lang.String,java.lang.String,com.xiaomi.accountsdk.activate.IActivateServiceResponse,int,boolean)void
+way	26.09.08-R	simact_activate_notification	build com.xiaomi.activate.ui.e	com.xiaomi.activate.ui.e
+way	26.09.08-R	simact_activate_notification	using "ActivateNotification", "com.xiaomi.simactivate.service.NOTIFY_CHANNEL_ID"	com.xiaomi.activate.ui.e
+way	26.09.08-R	simact_executor_submit	build com.xiaomi.activate.simactivate.r.d	com.xiaomi.activate.simactivate.r.d(int,int,java.lang.String,int,boolean,com.xiaomi.activate.simactivate.j,int,java.lang.String)void
+way	26.09.08-R	simact_executor_submit	in a class using "SimActivateExecutorThread", "SimActivateExecutor"	com.xiaomi.activate.simactivate.r.d(int,int,java.lang.String,int,boolean,com.xiaomi.activate.simactivate.j,int,java.lang.String)void
+way	26.09.08-R	simact_notify_all	build com.xiaomi.activate.ui.e.l	com.xiaomi.activate.ui.e.l(android.content.Context,int)void
+way	26.09.08-R	simact_notify_all	in #simact_activate_notification; using "com.xiaomi.simactivate.service.NOTIFY_CHANNEL_ID"	com.xiaomi.activate.ui.e.l(android.content.Context,int)void
+way	26.09.08-R	simact_notify_card	build com.xiaomi.activate.ui.e.k	com.xiaomi.activate.ui.e.k(android.content.Context,int,android.app.PendingIntent,java.lang.String,java.lang.String,java.lang.String)void
+way	26.09.08-R	simact_notify_card	in #simact_activate_notification	com.xiaomi.activate.ui.e.k(android.content.Context,int,android.app.PendingIntent,java.lang.String,java.lang.String,java.lang.String)void
+way	26.09.08-R	simact_start_activate_sim	build com.xiaomi.activate.f.startActivateSim	com.xiaomi.activate.f.startActivateSim(int,int,java.lang.String,java.lang.String,com.xiaomi.accountsdk.activate.IActivateServiceResponse,int,boolean)void
+way	26.09.08-R	simact_start_activate_sim	inside com.xiaomi.activate; named startActivateSim	com.xiaomi.activate.f.startActivateSim(int,int,java.lang.String,java.lang.String,com.xiaomi.accountsdk.activate.IActivateServiceResponse,int,boolean)void
+way	26.09.08-R	simact_sys_send_sms	build i1.b.L	i1.b.L(int,java.lang.String,java.lang.String,java.lang.String,android.app.PendingIntent,android.app.PendingIntent)boolean
+way	26.09.08-R	simact_sys_send_sms	using "MiuiSysImpl", "SMS sent via SmsManager for subId: "	i1.b.L(int,java.lang.String,java.lang.String,java.lang.String,android.app.PendingIntent,android.app.PendingIntent)boolean

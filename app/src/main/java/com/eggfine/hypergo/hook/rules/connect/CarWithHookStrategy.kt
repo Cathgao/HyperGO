@@ -8,51 +8,26 @@ import android.os.Bundle
 import android.os.SystemClock
 import android.view.View
 import android.widget.TextView
-import com.eggfine.hypergo.hook.core.DexKitCacheManager
-import com.eggfine.hypergo.hook.core.DexMethodDescriptor
+import com.eggfine.hypergo.hook.compat.CarWithTargets
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
-import java.util.Locale
-import org.luckypray.dexkit.query.FindClass
-import org.luckypray.dexkit.query.FindMethod
-import org.luckypray.dexkit.query.matchers.ClassMatcher
-import org.luckypray.dexkit.query.matchers.MethodMatcher
-import java.lang.reflect.Method
 import java.lang.reflect.Modifier
+import java.util.Locale
 
 private const val APPS_HOLD_MS = 3000L
 
 /**
- * Pure HyperOS 4 (OS4.0.6.0.XBLCNXM, Android 17 / SDK 37) CarWith 4.0 full-app projection,
- * car model blacklist / cloud control bypass, and custom resolution + 60 FPS unlock
- * for `com.miui.carlink`.
+ * CarWith (`com.miui.carlink`):
+ * 1. `connectAudio.carWithUnlockAllApps`: `CarThirdAppsMgr` accepts every app that can be started and lists it, the cloud
+ *    blocks none, and `Reflector` lets all of them cast a window.
+ * 2. `connectAudio.carWithBypassModelAndCloud`: no apps are taken out for the model of the car, for cars of Xiaomi, or always.
+ * 3. `connectAudio.carWithUnlockResAndFps`: even resolutions from 320 to 4096 instead of 480 to 2560, and at least 60 FPS from
+ *    `CastFrameRateLimiter`, `CastController` and `EcFps`.
  *
- * Bytecode-verified against `_refs/com.miui.carlink.apk`:
- * 1. `connectAudio.carWithUnlockAllApps`:
- *    - `com.carwith.common.utils.d0` (`CarThirdAppsMgr`, DexKit fallback):
- *      `q(String) -> true`, `s(String, String) -> true`, `i0(String, long) -> false`,
- *      `n(String, long) -> true`, `k0(String) -> true`, `e0(String, boolean) -> true`, and
- *      `P()` / `Q(int)` dynamically append launchable installed apps as `AppWhiteItem`.
- *    - `com.carwith.common.bean.CloudControlBean.getAppBlackList() -> emptyList()`.
- *    - `com.carwith.common.utils.a2` (`MiuiCarServiceReflector`, DexKit fallback):
- *      `c0(Bundle)` augments window-cast whitelist bundles with launchable packages.
- * 2. `connectAudio.carWithBypassModelAndCloud`:
- *    - `com.carwith.common.bean.CloudControlBean.getCarModelBlackList() -> emptyList()` &
- *      `getAppBlackList() -> emptyList()`.
- *    - `com.carwith.common.utils.d0`: skips `f(List, String)` (car model blacklist filter),
- *      `l()` (MiCar model removal filter), and `u0(List)` (`com.xtc.watch` removal).
- * 3. `connectAudio.carWithUnlockResAndFps`:
- *    - `com.carwith.launcher.settings.phone.preference.CustomResolutionFormPreference.z(String, TextView)`:
- *      widens accepted even resolution range from `480..2560` to `320..4096`.
- *    - `com.carwith.common.utils.f0` (`CastFrameRateLimiter`, DexKit fallback): lifts `d() >= 60L`,
- *      `e() >= 60`, `f() -> false`, `h(int) >= 60`, and `x(int, VirtualDisplay)` >= 60.
- *    - `com.miui.carlink.castfwk.CastController`: `getUserLimitedFPSForCodec() >= 60L`,
- *      `isUsingCodecLimitedFPS() -> false`, `isUsingLimitedFPSMonitor() -> false`, and
- *      `relayUserSetLimitedFPS(int)` lifts `< 60` caps to `60`.
- *    - `net.easyconn.carman.utils.EcFps.value() >= 60`.
+ * What goes by another name in every version stands in [CarWithTargets].
  */
 class CarWithHookStrategy : HookStrategy {
     override val id: String = "carwith_4_unlock"
@@ -71,7 +46,7 @@ class CarWithHookStrategy : HookStrategy {
         val ca = config.system.connectAudio
 
         val thirdAppsMgrCls = if (ca.carWithUnlockAllApps || ca.carWithBypassModelAndCloud) {
-            resolveCarThirdAppsMgrClass(classLoader)
+            CarWithTargets.apps.find(classLoader)
         } else {
             null
         }
@@ -85,7 +60,7 @@ class CarWithHookStrategy : HookStrategy {
             installAllAppsUnlockHooks(module, classLoader, config, thirdAppsMgrCls, cloudBeanCls, handles)
         }
         if (ca.carWithBypassModelAndCloud) {
-            installModelAndCloudBypassHooks(module, config, thirdAppsMgrCls, cloudBeanCls, handles)
+            installModelAndCloudBypassHooks(module, classLoader, config, thirdAppsMgrCls, cloudBeanCls, handles)
         }
         if (ca.carWithUnlockResAndFps) {
             installResAndFpsUnlockHooks(module, classLoader, config, handles)
@@ -103,45 +78,28 @@ class CarWithHookStrategy : HookStrategy {
         handles: MutableList<XposedInterface.HookHandle>
     ) {
         if (thirdAppsMgrCls != null) {
-            // Whitelist checks: q(String) & s(String, String) -> true
-            ReflectHelper.findMethodExactOrR8(thirdAppsMgrCls, "q", String::class.java)?.let { m ->
-                if (m.returnType == Boolean::class.javaPrimitiveType) {
-                    ReflectHelper.hookSafe(module, "${id}_third_apps_q", m) { chain ->
-                        if (!config.moduleEnabled || !config.system.connectAudio.carWithUnlockAllApps) {
-                            return@hookSafe chain.proceed()
-                        }
-                        val pkg = chain.args.getOrNull(0) as? String
-                        if (!pkg.isNullOrBlank()) true else chain.proceed()
-                    }?.let { handles.add(it) }
-                }
+            // Whitelist checks
+            CarWithTargets.isAppListed.find(classLoader)?.let { m ->
+                ReflectHelper.hookSafe(module, "${id}_third_apps_q", m) { chain ->
+                    if (!config.moduleEnabled || !config.system.connectAudio.carWithUnlockAllApps) {
+                        return@hookSafe chain.proceed()
+                    }
+                    val pkg = chain.args.getOrNull(0) as? String
+                    if (!pkg.isNullOrBlank()) true else chain.proceed()
+                }?.let { handles.add(it) }
             }
-            ReflectHelper.findMethodExactOrR8(
-                thirdAppsMgrCls,
-                "s",
-                String::class.java,
-                String::class.java
-            )?.let { m ->
-                if (m.returnType == Boolean::class.javaPrimitiveType) {
-                    ReflectHelper.hookSafe(module, "${id}_third_apps_s", m) { chain ->
-                        if (!config.moduleEnabled || !config.system.connectAudio.carWithUnlockAllApps) {
-                            return@hookSafe chain.proceed()
-                        }
-                        val pkg = chain.args.getOrNull(0) as? String
-                        if (!pkg.isNullOrBlank()) true else chain.proceed()
-                    }?.let { handles.add(it) }
-                }
+            CarWithTargets.isAppListedAs.find(classLoader)?.let { m ->
+                ReflectHelper.hookSafe(module, "${id}_third_apps_s", m) { chain ->
+                    if (!config.moduleEnabled || !config.system.connectAudio.carWithUnlockAllApps) {
+                        return@hookSafe chain.proceed()
+                    }
+                    val pkg = chain.args.getOrNull(0) as? String
+                    if (!pkg.isNullOrBlank()) true else chain.proceed()
+                }?.let { handles.add(it) }
             }
 
-            // Blacklist check: i0(String, long) -> false
-            resolveCarThirdAppsMethod(
-                classLoader,
-                thirdAppsMgrCls,
-                tier1Name = "i0",
-                cacheKey = "carwith_is_on_blacklist_m",
-                paramTypes = arrayOf(String::class.java, Long::class.javaPrimitiveType!!),
-                paramNames = listOf("java.lang.String", "long"),
-                anchorString = "isOnTheBlacklist: Parameters of the abnormal"
-            )?.let { m ->
+            // Blacklist check
+            CarWithTargets.isAppBlocked.find(classLoader)?.let { m ->
                 ReflectHelper.hookSafe(module, "${id}_third_apps_blacklist", m) { chain ->
                     if (!config.moduleEnabled || !config.system.connectAudio.carWithUnlockAllApps) {
                         return@hookSafe chain.proceed()
@@ -150,16 +108,8 @@ class CarWithHookStrategy : HookStrategy {
                 }?.let { handles.add(it) }
             }
 
-            // Version check: n(String, long) -> true
-            resolveCarThirdAppsMethod(
-                classLoader,
-                thirdAppsMgrCls,
-                tier1Name = "n",
-                cacheKey = "carwith_check_version_m",
-                paramTypes = arrayOf(String::class.java, Long::class.javaPrimitiveType!!),
-                paramNames = listOf("java.lang.String", "long"),
-                anchorString = " is an unsupported app"
-            )?.let { m ->
+            // Version check
+            CarWithTargets.isAppNewEnough.find(classLoader)?.let { m ->
                 ReflectHelper.hookSafe(module, "${id}_third_apps_version", m) { chain ->
                     if (!config.moduleEnabled || !config.system.connectAudio.carWithUnlockAllApps) {
                         return@hookSafe chain.proceed()
@@ -169,27 +119,17 @@ class CarWithHookStrategy : HookStrategy {
                 }?.let { handles.add(it) }
             }
 
-            // Support & availability checks: k0(String) & e0(String, boolean)
-            ReflectHelper.findMethodExactOrR8(thirdAppsMgrCls, "k0", String::class.java)?.let { m ->
-                if (m.returnType == Boolean::class.javaPrimitiveType) {
-                    ReflectHelper.hookSafe(module, "${id}_third_apps_support", m) { chain ->
-                        if (!config.moduleEnabled || !config.system.connectAudio.carWithUnlockAllApps) {
-                            return@hookSafe chain.proceed()
-                        }
-                        val pkg = chain.args.getOrNull(0) as? String
-                        if (!pkg.isNullOrBlank()) true else chain.proceed()
-                    }?.let { handles.add(it) }
-                }
+            // Support & availability checks
+            CarWithTargets.isAppSupported.find(classLoader)?.let { m ->
+                ReflectHelper.hookSafe(module, "${id}_third_apps_support", m) { chain ->
+                    if (!config.moduleEnabled || !config.system.connectAudio.carWithUnlockAllApps) {
+                        return@hookSafe chain.proceed()
+                    }
+                    val pkg = chain.args.getOrNull(0) as? String
+                    if (!pkg.isNullOrBlank()) true else chain.proceed()
+                }?.let { handles.add(it) }
             }
-            resolveCarThirdAppsMethod(
-                classLoader,
-                thirdAppsMgrCls,
-                tier1Name = "e0",
-                cacheKey = "carwith_is_available_app_m",
-                paramTypes = arrayOf(String::class.java, Boolean::class.javaPrimitiveType!!),
-                paramNames = listOf("java.lang.String", "boolean"),
-                anchorString = "isAvailableTheApp: context or pkgName is empty"
-            )?.let { m ->
+            CarWithTargets.isAppAvailable.find(classLoader)?.let { m ->
                 ReflectHelper.hookSafe(module, "${id}_third_apps_available", m) { chain ->
                     if (!config.moduleEnabled || !config.system.connectAudio.carWithUnlockAllApps) {
                         return@hookSafe chain.proceed()
@@ -205,13 +145,13 @@ class CarWithHookStrategy : HookStrategy {
                 }?.let { handles.add(it) }
             }
 
-            // Augment P() & Q(int) returned List<AppWhiteItem> with all installed launchable apps
+            // Add all installed launchable apps to the lists
             val appWhiteItemCls = ReflectHelper.loadClassOrNull(
                 classLoader,
                 "com.carwith.common.bean.AppWhiteItem"
             )
             if (appWhiteItemCls != null) {
-                ReflectHelper.findMethodExactOrR8(thirdAppsMgrCls, "P")?.let { m ->
+                CarWithTargets.allowedApps.find(classLoader)?.let { m ->
                     if (List::class.java.isAssignableFrom(m.returnType)) {
                         ReflectHelper.hookSafe(module, "${id}_third_apps_all_white_p", m) { chain ->
                             val orig = chain.proceed()
@@ -222,11 +162,7 @@ class CarWithHookStrategy : HookStrategy {
                         }?.let { handles.add(it) }
                     }
                 }
-                ReflectHelper.findMethodExactOrR8(
-                    thirdAppsMgrCls,
-                    "Q",
-                    Int::class.javaPrimitiveType!!
-                )?.let { m ->
+                CarWithTargets.allowedAppsFor.find(classLoader)?.let { m ->
                     if (List::class.java.isAssignableFrom(m.returnType)) {
                         ReflectHelper.hookSafe(module, "${id}_third_apps_all_white_q", m) { chain ->
                             val orig = chain.proceed()
@@ -255,34 +191,33 @@ class CarWithHookStrategy : HookStrategy {
             }
         }
 
-        // MiuiCarServiceReflector (Tier-1: com.carwith.common.utils.a2, DexKit fallback)
-        resolveCarServiceReflectorClass(classLoader)?.let { reflectorCls ->
-            ReflectHelper.findMethodExactOrR8(reflectorCls, "c0", Bundle::class.java)?.let { m ->
-                ReflectHelper.hookBefore(module, "${id}_window_cast_whitelist", m) { chain ->
-                    if (!config.moduleEnabled || !config.system.connectAudio.carWithUnlockAllApps) {
-                        return@hookBefore
+        // MiuiCarServiceReflector
+        CarWithTargets.setCastApps.find(classLoader)?.let { m ->
+            ReflectHelper.hookBefore(module, "${id}_window_cast_whitelist", m) { chain ->
+                if (!config.moduleEnabled || !config.system.connectAudio.carWithUnlockAllApps) {
+                    return@hookBefore
+                }
+                val bundle = chain.args.getOrNull(0) as? Bundle ?: return@hookBefore
+                val ctx = findContextFromObject(chain.thisObject, m.declaringClass) ?: return@hookBefore
+                val launchablePkgs = queryLaunchablePackages(ctx.packageManager)
+                if (launchablePkgs.isEmpty()) return@hookBefore
+                for (key in bundle.keySet().toList()) {
+                    @Suppress("DEPRECATION")
+                    val value = bundle.get(key)
+                    if (value is ArrayList<*> && value.all { it is String }) {
+                        val merged = LinkedHashSet<String>()
+                        value.forEach { item -> (item as? String)?.let { merged.add(it) } }
+                        merged.addAll(launchablePkgs)
+                        bundle.putStringArrayList(key, ArrayList(merged))
                     }
-                    val bundle = chain.args.getOrNull(0) as? Bundle ?: return@hookBefore
-                    val ctx = findContextFromObject(chain.thisObject, reflectorCls) ?: return@hookBefore
-                    val launchablePkgs = queryLaunchablePackages(ctx.packageManager)
-                    if (launchablePkgs.isEmpty()) return@hookBefore
-                    for (key in bundle.keySet().toList()) {
-                        @Suppress("DEPRECATION")
-                        val value = bundle.get(key)
-                        if (value is ArrayList<*> && value.all { it is String }) {
-                            val merged = LinkedHashSet<String>()
-                            value.forEach { item -> (item as? String)?.let { merged.add(it) } }
-                            merged.addAll(launchablePkgs)
-                            bundle.putStringArrayList(key, ArrayList(merged))
-                        }
-                    }
-                }?.let { handles.add(it) }
-            }
+                }
+            }?.let { handles.add(it) }
         }
     }
 
     private fun installModelAndCloudBypassHooks(
         module: XposedModule,
+        classLoader: ClassLoader,
         config: HookConfigStore,
         thirdAppsMgrCls: Class<*>?,
         cloudBeanCls: Class<*>?,
@@ -310,45 +245,34 @@ class CarWithHookStrategy : HookStrategy {
         }
 
         if (thirdAppsMgrCls != null) {
-            // Skip car model blacklist app filter f(List, String)
-            ReflectHelper.findMethodExactOrR8(
-                thirdAppsMgrCls,
-                "f",
-                List::class.java,
-                String::class.java
-            )?.let { m ->
-                if (m.returnType == Void.TYPE) {
-                    ReflectHelper.hookSafe(module, "${id}_skip_model_filter_f", m) { chain ->
-                        if (!config.moduleEnabled || !config.system.connectAudio.carWithBypassModelAndCloud) {
-                            return@hookSafe chain.proceed()
-                        }
-                        null
-                    }?.let { handles.add(it) }
-                }
+            // Skip car model blacklist app filter
+            CarWithTargets.dropForModel.find(classLoader)?.let { m ->
+                ReflectHelper.hookSafe(module, "${id}_skip_model_filter_f", m) { chain ->
+                    if (!config.moduleEnabled || !config.system.connectAudio.carWithBypassModelAndCloud) {
+                        return@hookSafe chain.proceed()
+                    }
+                    null
+                }?.let { handles.add(it) }
             }
 
-            // Skip MiCar model removal filter l()
-            ReflectHelper.findMethodExactOrR8(thirdAppsMgrCls, "l")?.let { m ->
-                if (m.returnType == Void.TYPE) {
-                    ReflectHelper.hookSafe(module, "${id}_skip_micar_filter_l", m) { chain ->
-                        if (!config.moduleEnabled || !config.system.connectAudio.carWithBypassModelAndCloud) {
-                            return@hookSafe chain.proceed()
-                        }
-                        null
-                    }?.let { handles.add(it) }
-                }
+            // Skip MiCar model removal filter
+            CarWithTargets.dropForOwnCars.find(classLoader)?.let { m ->
+                ReflectHelper.hookSafe(module, "${id}_skip_micar_filter_l", m) { chain ->
+                    if (!config.moduleEnabled || !config.system.connectAudio.carWithBypassModelAndCloud) {
+                        return@hookSafe chain.proceed()
+                    }
+                    null
+                }?.let { handles.add(it) }
             }
 
-            // Skip hardcoded package removal u0(List)
-            ReflectHelper.findMethodExactOrR8(thirdAppsMgrCls, "u0", List::class.java)?.let { m ->
-                if (m.returnType == Void.TYPE) {
-                    ReflectHelper.hookSafe(module, "${id}_skip_hardcoded_filter_u0", m) { chain ->
-                        if (!config.moduleEnabled || !config.system.connectAudio.carWithBypassModelAndCloud) {
-                            return@hookSafe chain.proceed()
-                        }
-                        null
-                    }?.let { handles.add(it) }
-                }
+            // Skip hardcoded package removal
+            CarWithTargets.dropAlways.find(classLoader)?.let { m ->
+                ReflectHelper.hookSafe(module, "${id}_skip_hardcoded_filter_u0", m) { chain ->
+                    if (!config.moduleEnabled || !config.system.connectAudio.carWithBypassModelAndCloud) {
+                        return@hookSafe chain.proceed()
+                    }
+                    null
+                }?.let { handles.add(it) }
             }
         }
     }
@@ -395,79 +319,60 @@ class CarWithHookStrategy : HookStrategy {
             }
         }
 
-        // 2. CastFrameRateLimiter (Tier-1: com.carwith.common.utils.f0, DexKit fallback)
-        resolveFrameRateLimiterClass(classLoader)?.let { fpsCls ->
-            ReflectHelper.findMethodExactOrR8(fpsCls, "d")?.let { m ->
-                if (m.returnType == Long::class.javaPrimitiveType) {
-                    ReflectHelper.hookSafe(module, "${id}_fps_limiter_d", m) { chain ->
-                        val orig = chain.proceed()
-                        if (!config.moduleEnabled || !config.system.connectAudio.carWithUnlockResAndFps) {
-                            return@hookSafe orig
-                        }
-                        val v = (orig as? Number)?.toLong() ?: 0L
-                        if (v < 60L) 60L else orig
-                    }?.let { handles.add(it) }
+        // 2. CastFrameRateLimiter
+        CarWithTargets.encoderFps.find(classLoader)?.let { m ->
+            ReflectHelper.hookSafe(module, "${id}_fps_limiter_d", m) { chain ->
+                val orig = chain.proceed()
+                if (!config.moduleEnabled || !config.system.connectAudio.carWithUnlockResAndFps) {
+                    return@hookSafe orig
                 }
-            }
-            ReflectHelper.findMethodExactOrR8(fpsCls, "e")?.let { m ->
-                if (m.returnType == Int::class.javaPrimitiveType) {
-                    ReflectHelper.hookSafe(module, "${id}_fps_limiter_e", m) { chain ->
-                        val orig = chain.proceed()
-                        if (!config.moduleEnabled || !config.system.connectAudio.carWithUnlockResAndFps) {
-                            return@hookSafe orig
-                        }
-                        val v = (orig as? Number)?.toInt() ?: 0
-                        if (v < 60) 60 else orig
-                    }?.let { handles.add(it) }
+                val v = (orig as? Number)?.toLong() ?: 0L
+                if (v < 60L) 60L else orig
+            }?.let { handles.add(it) }
+        }
+        CarWithTargets.chosenFps.find(classLoader)?.let { m ->
+            ReflectHelper.hookSafe(module, "${id}_fps_limiter_e", m) { chain ->
+                val orig = chain.proceed()
+                if (!config.moduleEnabled || !config.system.connectAudio.carWithUnlockResAndFps) {
+                    return@hookSafe orig
                 }
-            }
-            ReflectHelper.findMethodExactOrR8(fpsCls, "f")?.let { m ->
-                if (m.returnType == Boolean::class.javaPrimitiveType) {
-                    ReflectHelper.hookSafe(module, "${id}_fps_limiter_f", m) { chain ->
-                        if (!config.moduleEnabled || !config.system.connectAudio.carWithUnlockResAndFps) {
-                            return@hookSafe chain.proceed()
-                        }
-                        false
-                    }?.let { handles.add(it) }
+                val v = (orig as? Number)?.toInt() ?: 0
+                if (v < 60) 60 else orig
+            }?.let { handles.add(it) }
+        }
+        CarWithTargets.isEncoderLimited.find(classLoader)?.let { m ->
+            ReflectHelper.hookSafe(module, "${id}_fps_limiter_f", m) { chain ->
+                if (!config.moduleEnabled || !config.system.connectAudio.carWithUnlockResAndFps) {
+                    return@hookSafe chain.proceed()
                 }
-            }
-            ReflectHelper.findMethodExactOrR8(
-                fpsCls,
-                "h",
-                Int::class.javaPrimitiveType!!
-            )?.let { m ->
-                if (m.returnType == Int::class.javaPrimitiveType) {
-                    ReflectHelper.hookSafe(module, "${id}_fps_limiter_sf", m) { chain ->
-                        if (!config.moduleEnabled || !config.system.connectAudio.carWithUnlockResAndFps) {
-                            return@hookSafe chain.proceed()
-                        }
-                        val req = (chain.args.getOrNull(0) as? Number)?.toInt() ?: 0
-                        if (req in 1..59) {
-                            chain.proceed(arrayOf(60))
-                        } else {
-                            chain.proceed()
-                        }
-                    }?.let { handles.add(it) }
+                false
+            }?.let { handles.add(it) }
+        }
+        CarWithTargets.limitLayer.find(classLoader)?.let { m ->
+            ReflectHelper.hookSafe(module, "${id}_fps_limiter_sf", m) { chain ->
+                if (!config.moduleEnabled || !config.system.connectAudio.carWithUnlockResAndFps) {
+                    return@hookSafe chain.proceed()
                 }
-            }
-            ReflectHelper.findMethodExactOrR8(
-                fpsCls,
-                "x",
-                Int::class.javaPrimitiveType!!,
-                VirtualDisplay::class.java
-            )?.let { m ->
-                ReflectHelper.hookSafe(module, "${id}_fps_limiter_vd", m) { chain ->
-                    if (!config.moduleEnabled || !config.system.connectAudio.carWithUnlockResAndFps) {
-                        return@hookSafe chain.proceed()
-                    }
-                    val req = (chain.args.getOrNull(0) as? Number)?.toInt() ?: 0
-                    if (req in 1..59) {
-                        chain.proceed(arrayOf(60, chain.args.getOrNull(1)))
-                    } else {
-                        chain.proceed()
-                    }
-                }?.let { handles.add(it) }
-            }
+                val req = (chain.args.getOrNull(0) as? Number)?.toInt() ?: 0
+                if (req in 1..59) {
+                    chain.proceed(arrayOf(60))
+                } else {
+                    chain.proceed()
+                }
+            }?.let { handles.add(it) }
+        }
+        CarWithTargets.limitDisplay.find(classLoader)?.let { m ->
+            ReflectHelper.hookSafe(module, "${id}_fps_limiter_vd", m) { chain ->
+                if (!config.moduleEnabled || !config.system.connectAudio.carWithUnlockResAndFps) {
+                    return@hookSafe chain.proceed()
+                }
+                val req = (chain.args.getOrNull(0) as? Number)?.toInt() ?: 0
+                if (req in 1..59) {
+                    chain.proceed(arrayOf(60, chain.args.getOrNull(1)))
+                } else {
+                    chain.proceed()
+                }
+            }?.let { handles.add(it) }
         }
 
         // 3. CastController FPS cap hooks
@@ -527,105 +432,6 @@ class CarWithHookStrategy : HookStrategy {
                 }?.let { handles.add(it) }
             }
         }
-    }
-
-    private fun resolveCarThirdAppsMgrClass(classLoader: ClassLoader): Class<*>? {
-        ReflectHelper.loadClassOrNull(classLoader, "com.carwith.common.utils.d0")?.let { cls ->
-            if (ReflectHelper.findMethodExactOrR8(
-                    cls,
-                    "i0",
-                    String::class.java,
-                    Long::class.javaPrimitiveType!!
-                ) != null && ReflectHelper.findMethodExactOrR8(cls, "P") != null
-            ) {
-                return cls
-            }
-        }
-        val clsName = DexKitCacheManager.getOrFindClass("carwith_third_apps_mgr_cls") { bridge ->
-            bridge.findClass(
-                FindClass.create()
-                    .excludePackages(CONNECT_DEXKIT_EXCLUDE_PACKAGES)
-                    .matcher(
-                        ClassMatcher.create().usingStrings(
-                            "CarThirdAppsMgr",
-                            "isAvailableTheApp: context or pkgName is empty",
-                            "isOnTheBlacklist: Parameters of the abnormal"
-                        )
-                    )
-            ).firstOrNull()?.name
-        } ?: return null
-        return ReflectHelper.loadClassOrNull(classLoader, clsName)
-    }
-
-    private fun resolveCarThirdAppsMethod(
-        classLoader: ClassLoader,
-        thirdAppsMgrCls: Class<*>,
-        tier1Name: String,
-        cacheKey: String,
-        paramTypes: Array<Class<*>>,
-        paramNames: List<String>,
-        anchorString: String
-    ): Method? {
-        if (thirdAppsMgrCls.name == "com.carwith.common.utils.d0") {
-            ReflectHelper.findMethodExactOrR8(thirdAppsMgrCls, tier1Name, *paramTypes)?.let { return it }
-        }
-        return DexKitCacheManager.getOrFindMethod(cacheKey) { bridge ->
-            val md = bridge.findMethod(
-                FindMethod.create()
-                    .matcher(
-                        MethodMatcher.create()
-                            .declaredClass(thirdAppsMgrCls.name)
-                            .paramTypes(paramNames)
-                            .returnType("boolean")
-                            .usingStrings(anchorString)
-                    )
-            ).firstOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(md.className, md.methodName, md.paramTypeNames)
-        }?.resolve(classLoader)
-    }
-
-    private fun resolveCarServiceReflectorClass(classLoader: ClassLoader): Class<*>? {
-        ReflectHelper.loadClassOrNull(classLoader, "com.carwith.common.utils.a2")?.let { cls ->
-            if (ReflectHelper.findMethodExactOrR8(cls, "c0", Bundle::class.java) != null) {
-                return cls
-            }
-        }
-        val clsName = DexKitCacheManager.getOrFindClass("carwith_service_reflector_cls") { bridge ->
-            bridge.findClass(
-                FindClass.create()
-                    .excludePackages(CONNECT_DEXKIT_EXCLUDE_PACKAGES)
-                    .matcher(
-                        ClassMatcher.create().usingStrings(
-                            "===mGetAppWindowCastWhiteList=",
-                            "===mSetAppWindowCastWhiteList="
-                        )
-                    )
-            ).firstOrNull()?.name
-        } ?: return null
-        return ReflectHelper.loadClassOrNull(classLoader, clsName)
-    }
-
-    private fun resolveFrameRateLimiterClass(classLoader: ClassLoader): Class<*>? {
-        ReflectHelper.loadClassOrNull(classLoader, "com.carwith.common.utils.f0")?.let { cls ->
-            if (ReflectHelper.findMethodExactOrR8(cls, "d")?.returnType == Long::class.javaPrimitiveType &&
-                ReflectHelper.findMethodExactOrR8(cls, "f")?.returnType == Boolean::class.javaPrimitiveType
-            ) {
-                return cls
-            }
-        }
-        val clsName = DexKitCacheManager.getOrFindClass("carwith_fps_limiter_cls") { bridge ->
-            bridge.findClass(
-                FindClass.create()
-                    .excludePackages(CONNECT_DEXKIT_EXCLUDE_PACKAGES)
-                    .matcher(
-                        ClassMatcher.create().usingStrings(
-                            "CastFrameRateLimiter",
-                            "Get the frame rate limit value set by the encoder. enter"
-                        )
-                    )
-            ).firstOrNull()?.name
-        } ?: return null
-        return ReflectHelper.loadClassOrNull(classLoader, clsName)
     }
 
     private class Apps(val list: List<Pair<String, String>>, val locale: Locale, val readAt: Long)

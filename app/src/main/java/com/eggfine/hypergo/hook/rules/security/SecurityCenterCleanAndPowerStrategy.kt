@@ -22,18 +22,13 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import com.eggfine.hypergo.R
-import com.eggfine.hypergo.hook.core.DexKitCacheManager
-import com.eggfine.hypergo.hook.core.DexMethodDescriptor
+import com.eggfine.hypergo.hook.compat.SecurityCenterTargets
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.HookStrings
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
-import org.luckypray.dexkit.query.FindClass
-import org.luckypray.dexkit.query.FindMethod
-import org.luckypray.dexkit.query.matchers.ClassMatcher
-import org.luckypray.dexkit.query.matchers.MethodMatcher
 import java.lang.reflect.Constructor
 import java.lang.reflect.Modifier
 import java.security.SecureRandom
@@ -46,32 +41,14 @@ import java.util.Collections
  *
  * Strictly independent from [SecurityCenterHookStrategy] (anti-fraud / countdown / privacy hooks).
  *
- * Bytecode-verified against HyperOS 4.0.6.0 (`OS4.0.6.0.XBLCNXM`, SDK 37) `com.miui.securitycenter.apk`:
- * 1. `skipSecuritySplash`:
- *    - `gk.u` (`"ScreenAdUtils"`, `"adSwitchOff"`):
- *      - `public static boolean a(Context, String)` -> returns `true` (`adSwitchOff = true`).
- *      - `public static synchronized void b(Context, String, boolean)` -> forces `args[2] = true`.
+ * What goes by another name in every version stands in [SecurityCenterTargets].
+ * 1. `skipSecuritySplash`: `ScreenAdUtils` says that advertising is switched off, and leaves it off.
  * 2. `cleanSecurityHomeCards`:
- *    - `com.miui.common.card.CardViewRvAdapter` (`private int pageIndex`, `0` = homepage):
- *      - `addAll(List)` & `setModelList(ArrayList)` -> strips banner/ad/recommendation/popular/news cards
- *        and orphaned `TitleCardModel` (`subCardModelTemplate == 1602`).
- *    - `com.miui.common.card.models.FuncGrid6CardModel$FuncGrid6ViewHolder` (`"FuncGrid6ViewHolder"`, `"appmanager_red"`):
- *      - `refreshAntiSpam`, `refreshAppManager`, `refreshCleanMaster`, `refreshDeepClean`,
- *        `refreshNetworkAssist`, `refreshOptimizemanage`, `refreshPowerCenter`, `refreshSecurityScan` ->
- *        forces `args[0] = true` and hides `DisplayViewHolder.redPointView`.
- * 3. `lockSecurityScore100`:
- *    - `com.miui.securityscan.job.ScanJobService.onStartJob(JobParameters)` -> `false`.
- *    - `com.miui.securityscan.scanner.ScoreManager`:
- *      - `j()I` (`usingNumbers(41, 100, 0)`) -> `100`
- *      - `q()I` (`usingStrings("getMinusPredictScore")`) -> `0` (so `s()I = 100 - q() = 100`)
- *      - `f()I` (`usingNumbers(259200000L, 172800000L, 86400000L, 43200000L, 21600000L)`) -> `0`
- *    - `zi.z` (`usingStrings("key_score_in_security")`):
- *      - `s(Context)I` -> `100`, `p0(Context, int)V` -> writes `100`.
- *    - `com.miui.securityscan.MainFragment`:
- *      - `f3()V` (`usingStrings("incremental_scan_fg", "scan")`) -> skips auto-scan animation
- *      - `A(Message)V` (`usingStrings("update score after incremental scan: ")`) -> blocks `what == 801`
- *      - `A2(int)V` (`usingStrings("optimize", "optimize_content")`) & `MainVideoView.onClick(View)` -> disables optimize trigger
- *      - `b2(boolean)V` -> finishes cleanly without exit nag dialogs.
+ *    - `CardViewRvAdapter` (`pageIndex` 0 is the homepage): takes out cards with banners, advertising, recommendations and
+ *      news, and `TitleCardModel` (`subCardModelTemplate == 1602`) without anything below it.
+ *    - `FuncGrid6ViewHolder`: `refresh…` gets `true`, and hides `DisplayViewHolder.redPointView`.
+ * 3. `lockSecurityScore100`: `ScoreManager` and the saved score say 100, nothing is taken off, and `MainFragment` neither
+ *    scans by itself, nor lowers the score (`what == 801`), nor asks to optimize before it closes.
  */
 class SecurityCenterCleanAndPowerStrategy : HookStrategy {
     override val id: String = "security_center_clean_and_power"
@@ -126,18 +103,7 @@ class SecurityCenterCleanAndPowerStrategy : HookStrategy {
         config: HookConfigStore,
         handles: MutableList<XposedInterface.HookHandle>
     ) {
-        val screenAdUtilsName = DexKitCacheManager.getOrFindClass("sc_screen_ad_utils") { bridge ->
-            bridge.findClass(
-                FindClass.create().matcher(
-                    ClassMatcher.create()
-                        .usingStrings("ScreenAdUtils", "adSwitchOff")
-                )
-            ).singleOrNull()?.name
-        } ?: "gk.u"
-
-        val screenAdCls = ReflectHelper.loadClassOrNull(classLoader, screenAdUtilsName)
-            ?: ReflectHelper.loadClassOrNull(classLoader, "gk.u")
-            ?: return
+        val screenAdCls = SecurityCenterTargets.splash.find(classLoader) ?: return
 
         for (method in screenAdCls.declaredMethods) {
             if (!Modifier.isStatic(method.modifiers)) continue
@@ -220,22 +186,7 @@ class SecurityCenterCleanAndPowerStrategy : HookStrategy {
         }
 
         // 2. Suppress red dots and warning tint on the 6-grid homepage tool cards
-        val grid6VhName = DexKitCacheManager.getOrFindClass("sc_func_grid6_vh") { bridge ->
-            bridge.findClass(
-                FindClass.create().matcher(
-                    ClassMatcher.create()
-                        .usingStrings("FuncGrid6ViewHolder", "appmanager_red")
-                )
-            ).singleOrNull()?.name
-        } ?: "com.miui.common.card.models.FuncGrid6CardModel\$FuncGrid6ViewHolder"
-
-        val grid6VhCls = ReflectHelper.loadClassOrNull(classLoader, grid6VhName)
-            ?: ReflectHelper.loadClassOrNull(
-                classLoader,
-                "com.miui.common.card.models.FuncGrid6CardModel\$FuncGrid6ViewHolder"
-            )
-
-        grid6VhCls?.declaredMethods?.forEach { method ->
+        SecurityCenterTargets.cards.find(classLoader)?.declaredMethods?.forEach { method ->
             val params = method.parameterTypes
             if (method.name.startsWith("refresh") &&
                 method.returnType == Void.TYPE &&
@@ -305,118 +256,48 @@ class SecurityCenterCleanAndPowerStrategy : HookStrategy {
         }
 
         // 2. Lock ScoreManager current score -> 100 and minus/predict/cache scores -> 0
-        val scoreMgrName = "com.miui.securityscan.scanner.ScoreManager"
-        val scoreCurrentDesc = DexKitCacheManager.getOrFindMethod("sc_score_get_current") { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().matcher(
-                    MethodMatcher.create()
-                        .declaredClass(scoreMgrName)
-                        .returnType("int")
-                        .paramCount(0)
-                        .usingNumbers(41, 100, 0)
-                )
-            ).singleOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        } ?: DexMethodDescriptor(scoreMgrName, "j")
-
-        scoreCurrentDesc.resolve(classLoader)?.let { method ->
-            if (method.returnType == Int::class.javaPrimitiveType) {
-                ReflectHelper.hookSafe(module, "${id}_score_mgr_current", method) { chain ->
-                    if (config.moduleEnabled && config.system.security.lockSecurityScore100) {
-                        100
-                    } else {
-                        chain.proceed()
-                    }
-                }?.let { handles.add(it) }
-            }
+        SecurityCenterTargets.score.find(classLoader)?.let { method ->
+            ReflectHelper.hookSafe(module, "${id}_score_mgr_current", method) { chain ->
+                if (config.moduleEnabled && config.system.security.lockSecurityScore100) {
+                    100
+                } else {
+                    chain.proceed()
+                }
+            }?.let { handles.add(it) }
         }
 
-        val scoreMinusDesc = DexKitCacheManager.getOrFindMethod("sc_score_minus_predict") { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().matcher(
-                    MethodMatcher.create()
-                        .declaredClass(scoreMgrName)
-                        .returnType("int")
-                        .paramCount(0)
-                        .usingStrings("getMinusPredictScore")
-                )
-            ).singleOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        } ?: DexMethodDescriptor(scoreMgrName, "q")
-
-        scoreMinusDesc.resolve(classLoader)?.let { method ->
-            if (method.returnType == Int::class.javaPrimitiveType) {
-                ReflectHelper.hookSafe(module, "${id}_score_mgr_minus", method) { chain ->
-                    if (config.moduleEnabled && config.system.security.lockSecurityScore100) {
-                        0
-                    } else {
-                        chain.proceed()
-                    }
-                }?.let { handles.add(it) }
-            }
+        SecurityCenterTargets.predictedLoss.find(classLoader)?.let { method ->
+            ReflectHelper.hookSafe(module, "${id}_score_mgr_minus", method) { chain ->
+                if (config.moduleEnabled && config.system.security.lockSecurityScore100) {
+                    0
+                } else {
+                    chain.proceed()
+                }
+            }?.let { handles.add(it) }
         }
 
-        val scoreCacheMinusDesc = DexKitCacheManager.getOrFindMethod("sc_score_cache_minus") { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().matcher(
-                    MethodMatcher.create()
-                        .declaredClass(scoreMgrName)
-                        .returnType("int")
-                        .paramCount(0)
-                        .usingNumbers(259200000L, 172800000L, 86400000L, 43200000L, 21600000L)
-                )
-            ).singleOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        } ?: DexMethodDescriptor(scoreMgrName, "f")
-
-        scoreCacheMinusDesc.resolve(classLoader)?.let { method ->
-            if (method.returnType == Int::class.javaPrimitiveType) {
-                ReflectHelper.hookSafe(module, "${id}_score_mgr_cache_minus", method) { chain ->
-                    if (config.moduleEnabled && config.system.security.lockSecurityScore100) {
-                        0
-                    } else {
-                        chain.proceed()
-                    }
-                }?.let { handles.add(it) }
-            }
+        SecurityCenterTargets.junkLoss.find(classLoader)?.let { method ->
+            ReflectHelper.hookSafe(module, "${id}_score_mgr_cache_minus", method) { chain ->
+                if (config.moduleEnabled && config.system.security.lockSecurityScore100) {
+                    0
+                } else {
+                    chain.proceed()
+                }
+            }?.let { handles.add(it) }
         }
 
-        // 3. Lock persisted security score preference (zi.z on OS4.0.6.0)
-        val prefGetScoreDesc = DexKitCacheManager.getOrFindMethod("sc_pref_score_get") { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().matcher(
-                    MethodMatcher.create()
-                        .returnType("int")
-                        .usingStrings("key_score_in_security")
-                )
-            ).singleOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        } ?: DexMethodDescriptor("zi.z", "s", listOf("android.content.Context"))
-
-        prefGetScoreDesc.resolve(classLoader)?.let { method ->
-            if (method.returnType == Int::class.javaPrimitiveType) {
-                ReflectHelper.hookSafe(module, "${id}_pref_score_get", method) { chain ->
-                    if (config.moduleEnabled && config.system.security.lockSecurityScore100) {
-                        100
-                    } else {
-                        chain.proceed()
-                    }
-                }?.let { handles.add(it) }
-            }
+        // 3. Lock persisted security score preference
+        SecurityCenterTargets.readScore.find(classLoader)?.let { method ->
+            ReflectHelper.hookSafe(module, "${id}_pref_score_get", method) { chain ->
+                if (config.moduleEnabled && config.system.security.lockSecurityScore100) {
+                    100
+                } else {
+                    chain.proceed()
+                }
+            }?.let { handles.add(it) }
         }
 
-        val prefSetScoreDesc = DexKitCacheManager.getOrFindMethod("sc_pref_score_set") { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().matcher(
-                    MethodMatcher.create()
-                        .returnType("void")
-                        .usingStrings("key_score_in_security")
-                )
-            ).singleOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        } ?: DexMethodDescriptor("zi.z", "p0", listOf("android.content.Context", "int"))
-
-        prefSetScoreDesc.resolve(classLoader)?.let { method ->
+        SecurityCenterTargets.writeScore.find(classLoader)?.let { method ->
             if (method.returnType == Void.TYPE && method.parameterCount == 2) {
                 ReflectHelper.hookSafe(module, "${id}_pref_score_set", method) { chain ->
                     if (config.moduleEnabled && config.system.security.lockSecurityScore100) {
@@ -431,82 +312,36 @@ class SecurityCenterCleanAndPowerStrategy : HookStrategy {
         }
 
         // 4. Suppress MainFragment auto-scan, incremental score drop (what=801), optimize button, and exit nag dialog
-        val mainFragName = "com.miui.securityscan.MainFragment"
 
-        val startScanDesc = DexKitCacheManager.getOrFindMethod("sc_main_start_scan") { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().matcher(
-                    MethodMatcher.create()
-                        .declaredClass(mainFragName)
-                        .returnType("void")
-                        .paramCount(0)
-                        .usingStrings("incremental_scan_fg", "scan")
-                )
-            ).singleOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        } ?: DexMethodDescriptor(mainFragName, "f3")
-
-        startScanDesc.resolve(classLoader)?.let { method ->
-            if (method.returnType == Void.TYPE) {
-                ReflectHelper.hookSafe(module, "${id}_main_skip_autoscan", method) { chain ->
-                    if (config.moduleEnabled && config.system.security.lockSecurityScore100) {
-                        null
-                    } else {
-                        chain.proceed()
-                    }
-                }?.let { handles.add(it) }
-            }
+        SecurityCenterTargets.startScan.find(classLoader)?.let { method ->
+            ReflectHelper.hookSafe(module, "${id}_main_skip_autoscan", method) { chain ->
+                if (config.moduleEnabled && config.system.security.lockSecurityScore100) {
+                    null
+                } else {
+                    chain.proceed()
+                }
+            }?.let { handles.add(it) }
         }
 
-        val handleMsgDesc = DexKitCacheManager.getOrFindMethod("sc_main_handle_msg") { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().matcher(
-                    MethodMatcher.create()
-                        .declaredClass(mainFragName)
-                        .returnType("void")
-                        .paramTypes("android.os.Message")
-                        .usingStrings("update score after incremental scan: ")
-                )
-            ).singleOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        } ?: DexMethodDescriptor(mainFragName, "A", listOf("android.os.Message"))
-
-        handleMsgDesc.resolve(classLoader)?.let { method ->
-            if (method.returnType == Void.TYPE) {
-                ReflectHelper.hookSafe(module, "${id}_main_block_msg_801", method) { chain ->
-                    val msg = chain.args.getOrNull(0) as? Message
-                    if (config.moduleEnabled && config.system.security.lockSecurityScore100 && msg?.what == 801) {
-                        null
-                    } else {
-                        chain.proceed()
-                    }
-                }?.let { handles.add(it) }
-            }
+        SecurityCenterTargets.handleMessage.find(classLoader)?.let { method ->
+            ReflectHelper.hookSafe(module, "${id}_main_block_msg_801", method) { chain ->
+                val msg = chain.args.getOrNull(0) as? Message
+                if (config.moduleEnabled && config.system.security.lockSecurityScore100 && msg?.what == 801) {
+                    null
+                } else {
+                    chain.proceed()
+                }
+            }?.let { handles.add(it) }
         }
 
-        val optimizeClickDesc = DexKitCacheManager.getOrFindMethod("sc_main_optimize_click") { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().matcher(
-                    MethodMatcher.create()
-                        .declaredClass(mainFragName)
-                        .returnType("void")
-                        .paramTypes("int")
-                        .usingStrings("optimize", "optimize_content")
-                )
-            ).singleOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        } ?: DexMethodDescriptor(mainFragName, "A2", listOf("int"))
-
-        optimizeClickDesc.resolve(classLoader)?.let { method ->
-            if (method.returnType == Void.TYPE) {
-                ReflectHelper.hookSafe(module, "${id}_main_disable_optimize_click", method) { chain ->
-                    if (config.moduleEnabled && config.system.security.lockSecurityScore100) {
-                        null
-                    } else {
-                        chain.proceed()
-                    }
-                }?.let { handles.add(it) }
-            }
+        SecurityCenterTargets.optimize.find(classLoader)?.let { method ->
+            ReflectHelper.hookSafe(module, "${id}_main_disable_optimize_click", method) { chain ->
+                if (config.moduleEnabled && config.system.security.lockSecurityScore100) {
+                    null
+                } else {
+                    chain.proceed()
+                }
+            }?.let { handles.add(it) }
         }
 
         ReflectHelper.loadClassOrNull(
@@ -526,20 +361,7 @@ class SecurityCenterCleanAndPowerStrategy : HookStrategy {
             }
         }
 
-        val exitDialogDesc = DexKitCacheManager.getOrFindMethod("sc_main_exit_dialog") { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().matcher(
-                    MethodMatcher.create()
-                        .declaredClass(mainFragName)
-                        .returnType("void")
-                        .paramTypes("boolean")
-                        .usingNumbers(3, 6, 9)
-                )
-            ).singleOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        } ?: DexMethodDescriptor(mainFragName, "b2", listOf("boolean"))
-
-        exitDialogDesc.resolve(classLoader)?.let { method ->
+        SecurityCenterTargets.askBeforeExit.find(classLoader)?.let { method ->
             val getActivityMethod = ReflectHelper.findMethodExactOrR8(method.declaringClass, "getActivity")
             ReflectHelper.hookSafe(module, "${id}_main_skip_exit_nag", method) { chain ->
                 if (config.moduleEnabled && config.system.security.lockSecurityScore100) {
@@ -571,22 +393,7 @@ class SecurityCenterCleanAndPowerStrategy : HookStrategy {
             "com.miui.wakepath.ui.ConfirmStartActivity"
         ) ?: return
 
-        val allowMethodDesc = DexKitCacheManager.getOrFindMethod("sc_wakepath_confirm_allow") { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().matcher(
-                    MethodMatcher.create()
-                        .declaredClass(confirmCls.name)
-                        .returnType("void")
-                        .paramTypes("boolean")
-                        .usingStrings("remountFileException!")
-                )
-            ).singleOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        } ?: DexMethodDescriptor(confirmCls.name, "J0", listOf("boolean"))
-
-        val allowMethod = allowMethodDesc.resolve(classLoader)
-            ?: ReflectHelper.findMethodExactOrR8(confirmCls, "J0", Boolean::class.javaPrimitiveType!!)
-            ?: return
+        val allowMethod = SecurityCenterTargets.answerStart.find(classLoader) ?: return
 
         val onActivityCreated = ReflectHelper.findMethodExactOrR8(confirmCls, "onActivityCreated")
             ?: return
@@ -759,22 +566,8 @@ class SecurityCenterCleanAndPowerStrategy : HookStrategy {
             }
         }
 
-        // 3. ApplicationsDetailsFragment: expose per-app Battery Saver strategy row (X2(boolean)) for system apps
-        val detailsFragName = "com.miui.appmanager.fragment.ApplicationsDetailsFragment"
-        val batteryRowDesc = DexKitCacheManager.getOrFindMethod("sc_app_detail_battery_row") { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().matcher(
-                    MethodMatcher.create()
-                        .declaredClass(detailsFragName)
-                        .returnType("void")
-                        .paramTypes("boolean")
-                        .usingStrings("app_management_pref")
-                )
-            ).singleOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        } ?: DexMethodDescriptor(detailsFragName, "X2", listOf("boolean"))
-
-        batteryRowDesc.resolve(classLoader)?.let { rowMethod ->
+        // 3. ApplicationsDetailsFragment: expose per-app Battery Saver strategy row for system apps
+        SecurityCenterTargets.showBatteryRow.find(classLoader)?.let { rowMethod ->
             ReflectHelper.hookSafe(module, "${id}_sysapp_battery_pref_row", rowMethod) { chain ->
                 if (config.moduleEnabled && config.system.security.unlockSystemAppNetworkAndBattery) {
                     chain.proceed(arrayOf(true))
@@ -941,9 +734,8 @@ class SecurityCenterCleanAndPowerStrategy : HookStrategy {
             val getScreenMethod = ReflectHelper.findMethodExactOrR8(fragCls, "getPreferenceScreen")
             val getContextMethod = ReflectHelper.findMethodExactOrR8(fragCls, "getContext")
 
-            fragCls.declaredMethods.filter {
-                (it.name == "onLoadFinished" || it.name == "z3") && it.parameterCount == 2
-            }.forEach { loadMethod ->
+            val loaded = fragCls.declaredMethods.filter { it.name == "onLoadFinished" && it.parameterCount == 2 }
+            (loaded + listOfNotNull(SecurityCenterTargets.showLoaded.find(classLoader))).forEach { loadMethod ->
                 loadMethod.isAccessible = true
                 ReflectHelper.hookAfter(module, "${id}_app_detail_geek_${loadMethod.name}", loadMethod) { chain, _ ->
                     val frag = chain.thisObject ?: return@hookAfter
@@ -1033,53 +825,25 @@ class SecurityCenterCleanAndPowerStrategy : HookStrategy {
         config: HookConfigStore,
         handles: MutableList<XposedInterface.HookHandle>
     ) {
-        // PowerNoticeUI (oh.v on OS4.0.6.0): R0() shows low battery dialog, D0() plays low battery sound
-        val showLowDialogDesc = DexKitCacheManager.getOrFindMethod("sc_power_low_battery_dialog") { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().matcher(
-                    MethodMatcher.create()
-                        .returnType("void")
-                        .paramCount(0)
-                        .usingStrings("low_battery_dialog_disabled", "PowerNoticeUI")
-                )
-            ).singleOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        } ?: DexMethodDescriptor("oh.v", "R0")
-
-        showLowDialogDesc.resolve(classLoader)?.let { method ->
-            if (method.returnType == Void.TYPE) {
-                ReflectHelper.hookSafe(module, "${id}_low_bat_dialog", method) { chain ->
-                    if (config.moduleEnabled && config.system.security.hideLowBattery20Dialog) {
-                        null
-                    } else {
-                        chain.proceed()
-                    }
-                }?.let(handles::add)
-            }
+        // PowerNoticeUI
+        SecurityCenterTargets.showLowBattery.find(classLoader)?.let { method ->
+            ReflectHelper.hookSafe(module, "${id}_low_bat_dialog", method) { chain ->
+                if (config.moduleEnabled && config.system.security.hideLowBattery20Dialog) {
+                    null
+                } else {
+                    chain.proceed()
+                }
+            }?.let(handles::add)
         }
 
-        val lowSoundDesc = DexKitCacheManager.getOrFindMethod("sc_power_low_battery_sound") { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().matcher(
-                    MethodMatcher.create()
-                        .returnType("void")
-                        .paramCount(0)
-                        .usingStrings("low_battery_sound", "playLowBatterySound")
-                )
-            ).singleOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        } ?: DexMethodDescriptor("oh.v", "D0")
-
-        lowSoundDesc.resolve(classLoader)?.let { method ->
-            if (method.returnType == Void.TYPE) {
-                ReflectHelper.hookSafe(module, "${id}_low_bat_sound", method) { chain ->
-                    if (config.moduleEnabled && config.system.security.hideLowBattery20Dialog) {
-                        null
-                    } else {
-                        chain.proceed()
-                    }
-                }?.let(handles::add)
-            }
+        SecurityCenterTargets.playLowBattery.find(classLoader)?.let { method ->
+            ReflectHelper.hookSafe(module, "${id}_low_bat_sound", method) { chain ->
+                if (config.moduleEnabled && config.system.security.hideLowBattery20Dialog) {
+                    null
+                } else {
+                    chain.proceed()
+                }
+            }?.let(handles::add)
         }
     }
 
@@ -1089,19 +853,8 @@ class SecurityCenterCleanAndPowerStrategy : HookStrategy {
         config: HookConfigStore,
         handles: MutableList<XposedInterface.HookHandle>
     ) {
-        // 1. Sidebar recommended apps loader (f4.l0.b() -> ArrayList on OS4.0.6.0)
-        val sidebarRecDesc = DexKitCacheManager.getOrFindMethod("sc_sidebar_recommend_loader") { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().matcher(
-                    MethodMatcher.create()
-                        .paramCount(0)
-                        .usingStrings("ANTI.V2RecommendLoader", " recommend apps (social=")
-                )
-            ).singleOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        } ?: DexMethodDescriptor("f4.l0", "b")
-
-        sidebarRecDesc.resolve(classLoader)?.let { method ->
+        // 1. Sidebar recommended apps loader
+        SecurityCenterTargets.sidebarApps.find(classLoader)?.let { method ->
             if (ArrayList::class.java.isAssignableFrom(method.returnType)) {
                 ReflectHelper.hookSafe(module, "${id}_sidebar_no_recommend", method) { chain ->
                     if (config.moduleEnabled && config.system.security.cleanSidebarGameVideoToolbox) {
@@ -1113,114 +866,28 @@ class SecurityCenterCleanAndPowerStrategy : HookStrategy {
             }
         }
 
-        // 2. Game Turbo floating startup & wild-mode toast suppression (ub.a1 on OS4.0.6.0)
-        val gameToastClsName = DexKitCacheManager.getOrFindClass("sc_game_toast_wm") { bridge ->
-            bridge.findClass(
-                FindClass.create().matcher(
-                    ClassMatcher.create()
-                        .usingStrings("GameToastWindowManager", "showWildModeToastView: ")
-                )
-            ).singleOrNull()?.name
-        } ?: "ub.a1"
-
-        val gameToastCls = ReflectHelper.loadClassOrNull(classLoader, gameToastClsName)
-            ?: ReflectHelper.loadClassOrNull(classLoader, "ub.a1")
-
-        if (gameToastCls != null) {
-            val wildToastDesc = DexKitCacheManager.getOrFindMethod("sc_game_wild_toast") { bridge ->
-                val found = bridge.findMethod(
-                    FindMethod.create().matcher(
-                        MethodMatcher.create()
-                            .declaredClass(gameToastCls.name)
-                            .returnType("void")
-                            .usingStrings("showWildModeToastView: ")
-                    )
-                ).singleOrNull() ?: return@getOrFindMethod null
-                DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-            } ?: DexMethodDescriptor(gameToastCls.name, "X")
-
-            val newWildDesc = DexKitCacheManager.getOrFindMethod("sc_game_new_wild_toast") { bridge ->
-                val found = bridge.findMethod(
-                    FindMethod.create().matcher(
-                        MethodMatcher.create()
-                            .declaredClass(gameToastCls.name)
-                            .returnType("void")
-                            .usingStrings("showNewWildModeToastView: ")
-                    )
-                ).singleOrNull() ?: return@getOrFindMethod null
-                DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-            } ?: DexMethodDescriptor(gameToastCls.name, "V", listOf("android.view.View"))
-
-            val winToastDesc = DexKitCacheManager.getOrFindMethod("sc_game_window_toast") { bridge ->
-                val found = bridge.findMethod(
-                    FindMethod.create().matcher(
-                        MethodMatcher.create()
-                            .declaredClass(gameToastCls.name)
-                            .returnType("void")
-                            .usingStrings("showWindowToastView: mHandler is null")
-                    )
-                ).singleOrNull() ?: return@getOrFindMethod null
-                DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-            }
-
-            val newWinToastDesc = DexKitCacheManager.getOrFindMethod("sc_game_new_win_toast") { bridge ->
-                val found = bridge.findMethod(
-                    FindMethod.create().matcher(
-                        MethodMatcher.create()
-                            .declaredClass(gameToastCls.name)
-                            .returnType("void")
-                            .usingStrings("showNewWindowToastView: ")
-                    )
-                ).singleOrNull() ?: return@getOrFindMethod null
-                DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-            } ?: DexMethodDescriptor(gameToastCls.name, "W", listOf("boolean"))
-
-            val candidates = listOfNotNull(
-                wildToastDesc.resolve(classLoader),
-                newWildDesc.resolve(classLoader),
-                winToastDesc?.resolve(classLoader),
-                newWinToastDesc.resolve(classLoader),
-                gameToastCls.declaredMethods.firstOrNull {
-                    it.name == "Z" && it.parameterCount == 4 && it.returnType == Void.TYPE
-                }?.apply { isAccessible = true }
-            ).distinct()
-
-            for (m in candidates) {
-                if (m.returnType == Void.TYPE) {
-                    ReflectHelper.hookSafe(module, "${id}_game_toast_${m.name}", m) { chain ->
-                        if (config.moduleEnabled && config.system.security.cleanSidebarGameVideoToolbox) {
-                            null
-                        } else {
-                            chain.proceed()
-                        }
-                    }?.let(handles::add)
-                }
-            }
-        }
-
-        // 3. Video Toolbox thermal threshold override (hb.m.q() -> float on OS4.0.6.0)
-        val videoTempDesc = DexKitCacheManager.getOrFindMethod("sc_video_toolbox_board_temp") { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().matcher(
-                    MethodMatcher.create()
-                        .returnType("float")
-                        .paramCount(0)
-                        .usingStrings("VideoToolboxTempMonitor", "read board temp fail, node=")
-                )
-            ).singleOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        } ?: DexMethodDescriptor("hb.m", "q")
-
-        videoTempDesc.resolve(classLoader)?.let { tempMethod ->
-            if (tempMethod.returnType == Float::class.javaPrimitiveType) {
-                ReflectHelper.hookSafe(module, "${id}_video_temp_normal", tempMethod) { chain ->
+        // 2. Game Turbo floating startup & wild-mode toast suppression
+        for (m in SecurityCenterTargets.showGameToast.mapNotNull { it.find(classLoader) }) {
+            if (m.returnType == Void.TYPE) {
+                ReflectHelper.hookSafe(module, "${id}_game_toast_${m.name}", m) { chain ->
                     if (config.moduleEnabled && config.system.security.cleanSidebarGameVideoToolbox) {
-                        25.0f
+                        null
                     } else {
                         chain.proceed()
                     }
                 }?.let(handles::add)
             }
+        }
+
+        // 3. Video Toolbox thermal threshold override
+        SecurityCenterTargets.boardTemperature.find(classLoader)?.let { tempMethod ->
+            ReflectHelper.hookSafe(module, "${id}_video_temp_normal", tempMethod) { chain ->
+                if (config.moduleEnabled && config.system.security.cleanSidebarGameVideoToolbox) {
+                    25.0f
+                } else {
+                    chain.proceed()
+                }
+            }?.let(handles::add)
         }
     }
 
@@ -1287,7 +954,7 @@ class SecurityCenterCleanAndPowerStrategy : HookStrategy {
             classLoader,
             "com.miui.permcenter.install.AdbInstallVerifyActivity"
         )?.let { verifyCls ->
-            val applyMethod = ReflectHelper.findMethodExactOrR8(verifyCls, "z0")
+            val applyMethod = SecurityCenterTargets.applyInstallSwitch.find(classLoader)
             val isInputField = ReflectHelper.findFieldOrNull(verifyCls, "b")
             ReflectHelper.findMethodExactOrR8(verifyCls, "onCreate", Bundle::class.java)?.let { onCreate ->
                 ReflectHelper.hookSafe(module, "${id}_usb_verify_autoconfirm", onCreate) { chain ->
@@ -1310,8 +977,8 @@ class SecurityCenterCleanAndPowerStrategy : HookStrategy {
                 }?.let(handles::add)
             }
 
-            // Suppress network dialog (C0) and account prompt (y0) when auto-confirm is active
-            ReflectHelper.findMethodExactOrR8(verifyCls, "C0")?.let { c0 ->
+            // Suppress network dialog and account prompt when auto-confirm is active
+            SecurityCenterTargets.askForNetwork.find(classLoader)?.let { c0 ->
                 if (c0.returnType == Void.TYPE) {
                     ReflectHelper.hookSafe(module, "${id}_usb_verify_skip_net_dlg", c0) { chain ->
                         if (config.moduleEnabled && config.system.security.bypassUsbInstallAndA11yGuard) {
@@ -1322,7 +989,7 @@ class SecurityCenterCleanAndPowerStrategy : HookStrategy {
                     }?.let(handles::add)
                 }
             }
-            ReflectHelper.findMethodExactOrR8(verifyCls, "y0", Bundle::class.java)?.let { y0 ->
+            SecurityCenterTargets.askForAccount.find(classLoader)?.let { y0 ->
                 if (y0.returnType == Void.TYPE) {
                     ReflectHelper.hookSafe(module, "${id}_usb_verify_skip_login", y0) { chain ->
                         if (config.moduleEnabled && config.system.security.bypassUsbInstallAndA11yGuard) {
@@ -1370,20 +1037,8 @@ class SecurityCenterCleanAndPowerStrategy : HookStrategy {
             }
         }
 
-        // 3. Preserve user-enabled Accessibility services against background auto-removal (v4.c.i(List) & n6.a.b)
-        val a11yBatchRemoveDesc = DexKitCacheManager.getOrFindMethod("sc_a11y_batch_remove") { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().matcher(
-                    MethodMatcher.create()
-                        .returnType("java.util.List")
-                        .paramTypes("java.util.List")
-                        .usingStrings("enabled_accessibility_services")
-                )
-            ).singleOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        } ?: DexMethodDescriptor("v4.c", "i", listOf("java.util.List"))
-
-        a11yBatchRemoveDesc.resolve(classLoader)?.let { removeMethod ->
+        // 3. Preserve user-enabled Accessibility services against background auto-removal
+        SecurityCenterTargets.dropServices.find(classLoader)?.let { removeMethod ->
             if (List::class.java.isAssignableFrom(removeMethod.returnType)) {
                 ReflectHelper.hookSafe(module, "${id}_keep_a11y_batch", removeMethod) { chain ->
                     if (config.moduleEnabled && config.system.security.bypassUsbInstallAndA11yGuard) {
@@ -1395,32 +1050,14 @@ class SecurityCenterCleanAndPowerStrategy : HookStrategy {
             }
         }
 
-        val a11ySingleCloseDesc = DexKitCacheManager.getOrFindMethod("sc_a11y_single_close") { bridge ->
-            val found = bridge.findMethod(
-                FindMethod.create().matcher(
-                    MethodMatcher.create()
-                        .returnType("void")
-                        .paramTypes("android.content.Context", "java.lang.String", "java.lang.String")
-                        .usingStrings("AccessibilityUtils", "failed to close accessibility")
-                )
-            ).singleOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(found.className, found.methodName, found.paramTypeNames)
-        } ?: DexMethodDescriptor(
-            "n6.a",
-            "b",
-            listOf("android.content.Context", "java.lang.String", "java.lang.String")
-        )
-
-        a11ySingleCloseDesc.resolve(classLoader)?.let { closeMethod ->
-            if (closeMethod.returnType == Void.TYPE) {
-                ReflectHelper.hookSafe(module, "${id}_keep_a11y_single", closeMethod) { chain ->
-                    if (config.moduleEnabled && config.system.security.bypassUsbInstallAndA11yGuard) {
-                        null
-                    } else {
-                        chain.proceed()
-                    }
-                }?.let(handles::add)
-            }
+        SecurityCenterTargets.dropService.find(classLoader)?.let { closeMethod ->
+            ReflectHelper.hookSafe(module, "${id}_keep_a11y_single", closeMethod) { chain ->
+                if (config.moduleEnabled && config.system.security.bypassUsbInstallAndA11yGuard) {
+                    null
+                } else {
+                    chain.proceed()
+                }
+            }?.let(handles::add)
         }
     }
 

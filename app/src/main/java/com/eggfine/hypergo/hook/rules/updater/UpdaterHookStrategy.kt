@@ -3,8 +3,7 @@ package com.eggfine.hypergo.hook.rules.updater
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
-import com.eggfine.hypergo.hook.core.DexKitCacheManager
-import com.eggfine.hypergo.hook.core.DexMethodDescriptor
+import com.eggfine.hypergo.hook.compat.UpdaterTargets
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.ReflectHelper
@@ -83,26 +82,20 @@ class UpdaterHookStrategy : HookStrategy {
             }
         }
         installOlderPatch(module, classLoader, config, handles)
-        ReflectHelper.loadClassOrNull(classLoader, "f0.l")?.let { cls ->
-            ReflectHelper.findMethodExactOrR8(cls, "o1")?.let { m ->
-                if (m.returnType == Boolean::class.javaPrimitiveType) {
-                    ReflectHelper.hookSafe(module, "${id}_ota_l_o1", m) { chain ->
-                        if (config.moduleEnabled && config.system.updater.disableOtaValidate) {
-                            false
-                        } else {
-                            chain.proceed()
-                        }
-                    }?.let { handles.add(it) }
+        UpdaterTargets.validatesTime.find(classLoader)?.let { m ->
+            ReflectHelper.hookSafe(module, "${id}_ota_l_o1", m) { chain ->
+                if (config.moduleEnabled && config.system.updater.disableOtaValidate) {
+                    false
+                } else {
+                    chain.proceed()
                 }
-            }
-            ReflectHelper.findMethodExactOrR8(cls, "H")?.let { m ->
-                if (m.returnType == String::class.java) {
-                    ReflectHelper.hookSafe(module, "${id}_mod_device_h", m) { chain ->
-                        val spoof = config.system.updater.spoofModDevice.trim()
-                        if (config.moduleEnabled && spoof.isNotBlank()) spoof else chain.proceed()
-                    }?.let { handles.add(it) }
-                }
-            }
+            }?.let { handles.add(it) }
+        }
+        UpdaterTargets.device.find(classLoader)?.let { m ->
+            ReflectHelper.hookSafe(module, "${id}_mod_device_h", m) { chain ->
+                val spoof = config.system.updater.spoofModDevice.trim()
+                if (config.moduleEnabled && spoof.isNotBlank()) spoof else chain.proceed()
+            }?.let { handles.add(it) }
         }
 
         // 2. Block auto-update dialog & background auto-download
@@ -129,7 +122,7 @@ class UpdaterHookStrategy : HookStrategy {
                         }
                     }?.let { handles.add(it) }
                 }
-                ReflectHelper.findMethodExactOrR8(cls, "U0", Int::class.javaPrimitiveType!!)?.let { m ->
+                UpdaterTargets.showDialog.find(classLoader)?.let { m ->
                     ReflectHelper.hookSafe(module, "${id}_block_dialog_u0", m) { chain ->
                         if (config.moduleEnabled && config.system.updater.blockAutoUpdateDialog) {
                             (chain.thisObject as? Activity)?.finish()
@@ -141,33 +134,24 @@ class UpdaterHookStrategy : HookStrategy {
                 }
             }
 
-        ReflectHelper.loadClassOrNull(classLoader, "com.android.updater.AutoDownloadManager")?.let { cls ->
-            val blockNames = setOf("k", "l", "m", "n", "o", "p")
-            for (m in cls.declaredMethods) {
-                if (m.name in blockNames && m.returnType == Boolean::class.javaPrimitiveType) {
-                    ReflectHelper.hookSafe(module, "${id}_autodl_${m.name}_${m.parameterCount}", m) { chain ->
-                        if (config.moduleEnabled && config.system.updater.blockAutoUpdateDialog) {
-                            false
-                        } else {
-                            chain.proceed()
-                        }
-                    }?.let { handles.add(it) }
+        for (m in UpdaterTargets.mayDownload.find(classLoader).orEmpty()) {
+            ReflectHelper.hookSafe(module, "${id}_autodl_${m.name}_${m.parameterCount}", m) { chain ->
+                if (config.moduleEnabled && config.system.updater.blockAutoUpdateDialog) {
+                    false
+                } else {
+                    chain.proceed()
                 }
-            }
+            }?.let { handles.add(it) }
         }
 
-        ReflectHelper.loadClassOrNull(classLoader, "q0.v")?.let { cls ->
-            ReflectHelper.findMethodByNameOrR8(cls, "b", 1)?.let { m ->
-                if (m.returnType == Boolean::class.javaPrimitiveType) {
-                    ReflectHelper.hookSafe(module, "${id}_q0_auto_dl", m) { chain ->
-                        if (config.moduleEnabled && config.system.updater.blockAutoUpdateDialog) {
-                            false
-                        } else {
-                            chain.proceed()
-                        }
-                    }?.let { handles.add(it) }
+        UpdaterTargets.downloadsAlone.find(classLoader)?.let { m ->
+            ReflectHelper.hookSafe(module, "${id}_q0_auto_dl", m) { chain ->
+                if (config.moduleEnabled && config.system.updater.blockAutoUpdateDialog) {
+                    false
+                } else {
+                    chain.proceed()
                 }
-            }
+            }?.let { handles.add(it) }
         }
 
         // 3. Block or fine-grained filter SOTA silent component updates across fields, Parcel & getters
@@ -254,84 +238,36 @@ class UpdaterHookStrategy : HookStrategy {
             }
 
         // 4. Android version & HyperOS / XMS version spoofing across helper classes
-        ReflectHelper.loadClassOrNull(classLoader, "f0.l")?.let { cls ->
-            ReflectHelper.findMethodExactOrR8(cls, "z")?.takeIf { it.returnType == String::class.java }?.let { m ->
-                ReflectHelper.hookSafe(module, "${id}_android_ver_z", m) { chain ->
-                    val spoof = config.system.updater.spoofAndroidVersion.trim()
-                    if (config.moduleEnabled && spoof.isNotBlank()) spoof else chain.proceed()
-                }?.let { handles.add(it) }
-            }
-            ReflectHelper.findMethodExactOrR8(cls, "A")?.takeIf { it.returnType == String::class.java }?.let { m ->
-                ReflectHelper.hookSafe(module, "${id}_android_ver_a", m) { chain ->
-                    val spoof = config.system.updater.spoofAndroidVersion.trim()
-                    if (config.moduleEnabled && spoof.isNotBlank()) {
-                        formatAndroidMajorMinor(spoof)
-                    } else {
-                        chain.proceed()
-                    }
-                }?.let { handles.add(it) }
-            }
+        val hooked = HashSet<Method>()
+        for (m in UpdaterTargets.android.find(classLoader).orEmpty() + UpdaterTargets.androidLong.find(classLoader).orEmpty()) {
+            ReflectHelper.hookSafe(module, "${id}_android_ver_${m.declaringClass.name}_${m.name}", m) { chain ->
+                val spoof = config.system.updater.spoofAndroidVersion.trim()
+                if (config.moduleEnabled && spoof.isNotBlank()) spoof else chain.proceed()
+            }?.let { handles.add(it) }
         }
-        for ((clsName, methodName) in listOf("x2.t" to "m", "B2.Z" to "a")) {
-            ReflectHelper.loadClassOrNull(classLoader, clsName)?.let { cls ->
-                ReflectHelper.findMethodExactOrR8(cls, methodName)?.takeIf { it.returnType == String::class.java }?.let { m ->
-                    ReflectHelper.hookSafe(module, "${id}_android_ver_${clsName.replace('.', '_')}_$methodName", m) { chain ->
-                        val spoof = config.system.updater.spoofAndroidVersion.trim()
-                        if (config.moduleEnabled && spoof.isNotBlank()) spoof else chain.proceed()
-                    }?.let { handles.add(it) }
-                }
-            }
+        UpdaterTargets.androidShort.find(classLoader)?.let { m ->
+            ReflectHelper.hookSafe(module, "${id}_android_ver_a", m) { chain ->
+                val spoof = config.system.updater.spoofAndroidVersion.trim()
+                if (config.moduleEnabled && spoof.isNotBlank()) formatAndroidMajorMinor(spoof) else chain.proceed()
+            }?.let { handles.add(it) }
         }
-
-        val hookedOsMethods = HashSet<String>()
-        resolveZeroArgStringMethods(
-            classLoader = classLoader,
-            cacheKey = "upd_os_incremental",
-            uniqueString = "ro.mi.os.version.incremental",
-            fallbacks = listOf("f0.l" to "R", "B2.m4" to "u", "x2.t" to "l")
-        ).forEachIndexed { idx, m ->
-            if (hookedOsMethods.add("${m.declaringClass.name}#${m.name}")) {
-                ReflectHelper.hookSafe(module, "${id}_os_inc_$idx", m) { chain ->
-                    val spoof = config.system.updater.spoofOsVersion.trim()
-                    if (config.moduleEnabled && spoof.isNotBlank()) {
-                        normalizeOsIncremental(spoof)
-                    } else {
-                        chain.proceed()
-                    }
-                }?.let { handles.add(it) }
-            }
+        for (m in UpdaterTargets.system.find(classLoader).orEmpty().filter(hooked::add)) {
+            ReflectHelper.hookSafe(module, "${id}_os_inc_${m.declaringClass.name}", m) { chain ->
+                val spoof = config.system.updater.spoofOsVersion.trim()
+                if (config.moduleEnabled && spoof.isNotBlank()) normalizeOsIncremental(spoof) else chain.proceed()
+            }?.let { handles.add(it) }
         }
-
-        resolveZeroArgStringMethods(
-            classLoader = classLoader,
-            cacheKey = "upd_os_short_name",
-            uniqueString = "ro.mi.os.version.name",
-            fallbacks = listOf("f0.l" to "Z", "B2.m4" to "s")
-        ).forEachIndexed { idx, m ->
-            if (hookedOsMethods.add("${m.declaringClass.name}#${m.name}")) {
-                ReflectHelper.hookSafe(module, "${id}_os_name_$idx", m) { chain ->
-                    val spoof = config.system.updater.spoofOsVersion.trim()
-                    if (config.moduleEnabled && spoof.isNotBlank()) {
-                        normalizeOsShortName(spoof)
-                    } else {
-                        chain.proceed()
-                    }
-                }?.let { handles.add(it) }
-            }
+        for (m in UpdaterTargets.systemName.find(classLoader).orEmpty().filter(hooked::add)) {
+            ReflectHelper.hookSafe(module, "${id}_os_name_${m.declaringClass.name}", m) { chain ->
+                val spoof = config.system.updater.spoofOsVersion.trim()
+                if (config.moduleEnabled && spoof.isNotBlank()) normalizeOsShortName(spoof) else chain.proceed()
+            }?.let { handles.add(it) }
         }
-
-        resolveZeroArgStringMethods(
-            classLoader = classLoader,
-            cacheKey = "upd_xms_version",
-            uniqueString = "persist.sys.xms.version",
-            fallbacks = listOf("q0.x" to "E")
-        ).forEachIndexed { idx, m ->
-            if (hookedOsMethods.add("${m.declaringClass.name}#${m.name}")) {
-                ReflectHelper.hookSafe(module, "${id}_xms_ver_$idx", m) { chain ->
-                    val spoof = config.system.updater.spoofOsVersion.trim()
-                    if (config.moduleEnabled && spoof.isNotBlank()) spoof else chain.proceed()
-                }?.let { handles.add(it) }
-            }
+        for (m in UpdaterTargets.components.find(classLoader).orEmpty().filter(hooked::add)) {
+            ReflectHelper.hookSafe(module, "${id}_xms_ver_${m.declaringClass.name}", m) { chain ->
+                val spoof = config.system.updater.spoofOsVersion.trim()
+                if (config.moduleEnabled && spoof.isNotBlank()) spoof else chain.proceed()
+            }?.let { handles.add(it) }
         }
 
         // 5. SystemProperties spoofing (mod_device, Android version & HyperOS/XMS version)
@@ -446,38 +382,6 @@ class UpdaterHookStrategy : HookStrategy {
                 }
             }
         }
-    }
-
-    private fun resolveZeroArgStringMethods(
-        classLoader: ClassLoader,
-        cacheKey: String,
-        uniqueString: String,
-        fallbacks: List<Pair<String, String>>
-    ): List<Method> {
-        val methods = ArrayList<Method>(fallbacks.size + 1)
-        DexKitCacheManager.getOrFindMethod(cacheKey) { bridge ->
-            val match = bridge.findMethod {
-                matcher {
-                    usingStrings(uniqueString)
-                    paramCount = 0
-                    returnType = "java.lang.String"
-                }
-            }.firstOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(
-                className = match.className,
-                methodName = match.methodName,
-                paramTypeNames = emptyList()
-            )
-        }?.resolve(classLoader)?.let { methods.add(it) }
-
-        for ((clsName, mName) in fallbacks) {
-            ReflectHelper.loadClassOrNull(classLoader, clsName)?.let { cls ->
-                ReflectHelper.findMethodExactOrR8(cls, mName)
-                    ?.takeIf { it.parameterCount == 0 && it.returnType == String::class.java }
-                    ?.let { methods.add(it) }
-            }
-        }
-        return methods
     }
 
     private fun formatAndroidMajorMinor(raw: String): String {

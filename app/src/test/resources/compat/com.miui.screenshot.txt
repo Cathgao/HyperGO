@@ -1,0 +1,1 @@
+hook	RELEASE-1.6.3.47-11051508	screenshot_status_bar	com.miui.screenshot.core.util.DisplayCapture.captureDisplay(android.content.Context,int,android.graphics.Rect,java.lang.String[])android.graphics.Bitmap

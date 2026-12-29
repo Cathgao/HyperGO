@@ -2,17 +2,16 @@ package com.eggfine.hypergo.hook.rules.misc
 
 import android.content.ContentValues
 import android.database.Cursor
-import com.eggfine.hypergo.hook.core.DexKitCacheManager
-import com.eggfine.hypergo.hook.core.DexMethodDescriptor
+import com.eggfine.hypergo.hook.compat.PasswordsTargets
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
-import org.json.JSONObject
 import java.lang.reflect.Constructor
 import java.lang.reflect.Method
 import java.lang.reflect.Modifier
+import org.json.JSONObject
 
 /**
  * 1. Xiaomi Passwords (`com.miui.passwords`) dynamic token (TOTP) E2EE cloud sync support.
@@ -47,79 +46,10 @@ class PasswordsHookStrategy : HookStrategy {
         val handles = mutableListOf<XposedInterface.HookHandle>()
         val crypto = resolveE2eeCrypto(classLoader)
 
-        val encryptMethod = DexKitCacheManager.getOrFindMethod("passwords_sync_e2ee_encrypt") { bridge ->
-            val match = bridge.findMethod {
-                matcher {
-                    usingStrings("decrypted password error by local key!", "encryptedPassword")
-                    paramCount = 2
-                    returnType = "boolean"
-                }
-            }.firstOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(
-                className = match.className,
-                methodName = match.methodName,
-                paramTypeNames = match.paramTypeNames
-            )
-        }?.resolve(classLoader) ?: ReflectHelper.loadClassOrNull(classLoader, "P2.c")?.let { syncCls ->
-            ReflectHelper.loadClassOrNull(classLoader, "u2.d")?.let { recordCls ->
-                ReflectHelper.findMethodExactOrR8(syncCls, "j", recordCls, Cursor::class.java)
-            }
-        }
-
-        val decryptMethod = DexKitCacheManager.getOrFindMethod("passwords_sync_e2ee_decrypt") { bridge ->
-            val match = bridge.findMethod {
-                matcher {
-                    usingStrings("start e2ee decrypted , json = ", "encryptedPassword")
-                    paramCount = 1
-                    returnType = "boolean"
-                }
-            }.firstOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(
-                className = match.className,
-                methodName = match.methodName,
-                paramTypeNames = match.paramTypeNames
-            )
-        }?.resolve(classLoader) ?: ReflectHelper.loadClassOrNull(classLoader, "P2.c")?.let { syncCls ->
-            ReflectHelper.loadClassOrNull(classLoader, "u2.d")?.let { recordCls ->
-                ReflectHelper.findMethodExactOrR8(syncCls, "g", recordCls)
-            }
-        }
-
-        val toServerJsonMethod = DexKitCacheManager.getOrFindMethod("passwords_record_to_server_json") { bridge ->
-            val match = bridge.findMethod {
-                matcher {
-                    usingStrings("parse to server content json error = ", "syncExtensionStr1")
-                    paramCount = 1
-                    returnType = "org.json.JSONObject"
-                }
-            }.firstOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(
-                className = match.className,
-                methodName = match.methodName,
-                paramTypeNames = match.paramTypeNames
-            )
-        }?.resolve(classLoader) ?: ReflectHelper.loadClassOrNull(classLoader, "u2.d")?.let { recordCls ->
-            ReflectHelper.findMethodExactOrR8(recordCls, "J", recordCls)
-        }
-
-        val fromServerRecordMethod = DexKitCacheManager.getOrFindMethod("passwords_record_from_server_json") { bridge ->
-            val match = bridge.findMethod {
-                matcher {
-                    usingStrings("start parse cloud content json = ", "syncExtensionStr1")
-                    paramCount = 2
-                }
-            }.firstOrNull() ?: return@getOrFindMethod null
-            DexMethodDescriptor(
-                className = match.className,
-                methodName = match.methodName,
-                paramTypeNames = match.paramTypeNames
-            )
-        }?.resolve(classLoader) ?: ReflectHelper.loadClassOrNull(classLoader, "P2.c")?.let { syncCls ->
-            syncCls.declaredMethods.firstOrNull { m ->
-                m.name == "G" && m.parameterCount == 2 && Modifier.isStatic(m.modifiers)
-            }?.apply { isAccessible = true }
-        }
-
+        val encryptMethod = PasswordsTargets.encrypt.find(classLoader)
+        val decryptMethod = PasswordsTargets.decrypt.find(classLoader)
+        val toServerJsonMethod = PasswordsTargets.toJson.find(classLoader)
+        val fromServerRecordMethod = PasswordsTargets.fromJson.find(classLoader)
         // 1. Upload path: E2EE-encrypt TOTP fields into syncExtensionStr1 right after password E2EE succeeds
         if (encryptMethod != null && crypto != null) {
             ReflectHelper.hookSafe(module, "${id}_e2ee_upload_totp", encryptMethod) { chain ->
@@ -229,33 +159,9 @@ class PasswordsHookStrategy : HookStrategy {
     )
 
     private fun resolveE2eeCrypto(classLoader: ClassLoader): E2eeCryptoHandles? {
-        val cipherClsName = DexKitCacheManager.getOrFindClass("passwords_e2ee_cipher_cls") { bridge ->
-            bridge.findClass {
-                matcher {
-                    usingStrings("encrypt data length too short", "need prefix")
-                }
-            }.firstOrNull()?.name
-        } ?: "H3.c"
-
-        val keyEntryClsName = DexKitCacheManager.getOrFindClass("passwords_e2ee_key_entry_cls") { bridge ->
-            bridge.findClass {
-                matcher {
-                    usingStrings("KeyEntry{nameSpace=", "encryptedRecordKey")
-                }
-            }.firstOrNull()?.name
-        } ?: "I3.h"
-
-        val keyMgrClsName = DexKitCacheManager.getOrFindClass("passwords_e2ee_key_mgr_cls") { bridge ->
-            bridge.findClass {
-                matcher {
-                    usingStrings("context is null or nameSpace is null", "DECRYPT_APPKEY")
-                }
-            }.firstOrNull()?.name
-        } ?: "I3.d"
-
-        val cipherCls = ReflectHelper.loadClassOrNull(classLoader, cipherClsName) ?: return null
-        val keyEntryCls = ReflectHelper.loadClassOrNull(classLoader, keyEntryClsName) ?: return null
-        val keyMgrCls = ReflectHelper.loadClassOrNull(classLoader, keyMgrClsName) ?: return null
+        val cipherCls = PasswordsTargets.cipher.find(classLoader) ?: return null
+        val keyEntryCls = PasswordsTargets.key.find(classLoader) ?: return null
+        val keyMgrCls = PasswordsTargets.keys.find(classLoader) ?: return null
 
         val cipherMethod = cipherCls.declaredMethods.firstOrNull { m ->
             m.parameterCount == 3 &&

@@ -4,16 +4,13 @@ import android.os.Handler
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
-import com.eggfine.hypergo.hook.core.DexKitCacheManager
+import com.eggfine.hypergo.hook.compat.HomeTargets
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookLogger
 import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
-import org.luckypray.dexkit.query.FindClass
-import org.luckypray.dexkit.query.matchers.ClassMatcher
-import org.luckypray.dexkit.query.matchers.FieldMatcher
 import java.util.Collections
 import java.util.WeakHashMap
 
@@ -84,18 +81,7 @@ class HomeRecentsHookStrategy : HookStrategy {
             return handles
         }
 
-        val recentsContainerCls = directRecentsCls ?: run {
-            val resolvedName = DexKitCacheManager.getOrFindClass("miuihome_recents_container") { bridge ->
-                bridge.findClass(
-                    FindClass.create().matcher(
-                        ClassMatcher.create()
-                            .addField(FieldMatcher.create().name("mClearAnimView"))
-                    )
-                ).singleOrNull()?.name
-            }
-            resolvedName?.let { ReflectHelper.loadClassOrNull(classLoader, it) }
-        }
-
+        val recentsContainerCls = directRecentsCls ?: HomeTargets.recents.find(classLoader)
         if (recentsContainerCls == null) {
             HookLogger.info(
                 module,

@@ -10,17 +10,13 @@ import android.os.Handler
 import android.os.Looper
 import android.os.PersistableBundle
 import android.os.SystemClock
-import com.eggfine.hypergo.hook.core.DexKitCacheManager
-import com.eggfine.hypergo.hook.core.DexMethodDescriptor
+import com.eggfine.hypergo.hook.compat.MmsTargets
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookLogger
 import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
-import org.luckypray.dexkit.query.FindMethod
-import org.luckypray.dexkit.query.matchers.ClassMatcher
-import org.luckypray.dexkit.query.matchers.MethodMatcher
 import java.lang.reflect.Modifier
 
 /**
@@ -172,28 +168,8 @@ class MmsHookStrategy : HookStrategy {
             }
         }
 
-        // 3. MessageItem (com.android.mms.ui.j1) B2C promo card type == 11 check
-        val isAdTypeDesc = DexKitCacheManager.getOrFindMethod("mms_msg_item_is_ad_type11") { bridge ->
-            bridge.findMethod(
-                FindMethod.create().matcher(
-                    MethodMatcher.create()
-                        .declaredClass(
-                            ClassMatcher.create()
-                                .usingStrings("understandMessageSync find cache success", "copyFileForCopy: copyToFile failed")
-                        )
-                        .returnType(Boolean::class.javaPrimitiveType!!)
-                        .paramCount(0)
-                        .usingNumbers(11)
-                )
-            ).singleOrNull()?.let { md ->
-                DexMethodDescriptor(md.className, md.methodName, md.paramTypeNames)
-            }
-        }
-        val isAdTypeMethod = isAdTypeDesc?.resolve(classLoader)
-            ?: ReflectHelper.loadClassOrNull(classLoader, "com.android.mms.ui.j1")
-                ?.let { ReflectHelper.findMethodExactOrR8(it, "s") }
-                ?.takeIf { it.returnType == Boolean::class.javaPrimitiveType }
-
+        // 3. Whether a message is an advertising card
+        val isAdTypeMethod = MmsTargets.isPromotion.find(classLoader)
         if (isAdTypeMethod != null) {
             ReflectHelper.hookSafe(module, "mms_msg_item_is_ad_type11", isAdTypeMethod) { chain ->
                 if (isBlockAdsActive(config)) false else chain.proceed()
@@ -207,30 +183,7 @@ class MmsHookStrategy : HookStrategy {
         config: HookConfigStore,
         handles: MutableList<XposedInterface.HookHandle>
     ) {
-        val buildCopyIntentDesc = DexKitCacheManager.getOrFindMethod("mms_vc_copy_build_intent") { bridge ->
-            bridge.findMethod(
-                FindMethod.create().matcher(
-                    MethodMatcher.create()
-                        .modifiers(Modifier.STATIC)
-                        .returnType(Intent::class.java)
-                        .usingStrings("extra_text", "is_verification_code", "function_copy")
-                )
-            ).singleOrNull()?.let { md ->
-                DexMethodDescriptor(md.className, md.methodName, md.paramTypeNames)
-            }
-        }
-
-        val buildCopyIntentMethod = buildCopyIntentDesc?.resolve(classLoader)
-            ?: ReflectHelper.loadClassOrNull(
-                classLoader,
-                "com.android.mms.transaction.VerificationCodeCopyReceiver"
-            )?.declaredMethods?.firstOrNull { m ->
-                Modifier.isStatic(m.modifiers) &&
-                    m.returnType == Intent::class.java &&
-                    m.parameterTypes.any { it == Context::class.java } &&
-                    m.parameterTypes.any { it == String::class.java }
-            }
-
+        val buildCopyIntentMethod = MmsTargets.copyCode.find(classLoader)
         if (buildCopyIntentMethod != null) {
             ReflectHelper.hookAfter(module, "mms_auto_copy_otp_intent", buildCopyIntentMethod) { chain, result ->
                 if (!isAutoCopyOtpActive(config)) return@hookAfter
@@ -367,27 +320,7 @@ class MmsHookStrategy : HookStrategy {
             }
         }
 
-        val fillB2cDesc = DexKitCacheManager.getOrFindMethod("mms_fill_smart_contact_b2c") { bridge ->
-            bridge.findMethod(
-                FindMethod.create().matcher(
-                    MethodMatcher.create()
-                        .modifiers(Modifier.STATIC)
-                        .returnType(Void.TYPE)
-                        .usingStrings("fillSmartContactByB2c: old smart contact is not null")
-                )
-            ).singleOrNull()?.let { md ->
-                DexMethodDescriptor(md.className, md.methodName, md.paramTypeNames)
-            }
-        }
-        val fillB2cMethod = fillB2cDesc?.resolve(classLoader)
-            ?: if (smartContactCls != null) {
-                ReflectHelper.loadClassOrNull(classLoader, "x3.a")?.let { cls ->
-                    ReflectHelper.findMethodExactOrR8(cls, "b", smartContactCls, smartContactCls)
-                }
-            } else {
-                null
-            }
-
+        val fillB2cMethod = MmsTargets.fillContact.find(classLoader)
         if (fillB2cMethod != null) {
             ReflectHelper.hookAfter(module, "mms_b2c_fill_contact_risk", fillB2cMethod) { chain, _ ->
                 if (isDisableFraudTipsActive(config)) {
@@ -413,24 +346,8 @@ class MmsHookStrategy : HookStrategy {
         }
 
         // 3. DevicesUtil.isOldDevice() -> false
-        val isOldDeviceDesc = DexKitCacheManager.getOrFindMethod("mms_devices_util_is_old") { bridge ->
-            bridge.findMethod(
-                FindMethod.create().matcher(
-                    MethodMatcher.create()
-                        .modifiers(Modifier.STATIC)
-                        .returnType(Boolean::class.javaPrimitiveType!!)
-                        .paramCount(0)
-                        .usingStrings("current device is old device:", "isOld")
-                )
-            ).singleOrNull()?.let { md ->
-                DexMethodDescriptor(md.className, md.methodName, md.paramTypeNames)
-            }
-        }
-        val isOldMethod = isOldDeviceDesc?.resolve(classLoader)
-            ?: ReflectHelper.loadClassOrNull(classLoader, "com.android.mms.storage.DevicesUtil")
-                ?.let { ReflectHelper.findMethodExactOrR8(it, "isOldDevice") }
-
-        if (isOldMethod != null && isOldMethod.returnType == Boolean::class.javaPrimitiveType) {
+        val isOldMethod = MmsTargets.isOldDevice.find(classLoader)
+        if (isOldMethod != null) {
             ReflectHelper.hookSafe(module, "mms_devices_util_is_old", isOldMethod) { chain ->
                 if (isDisableFraudTipsActive(config)) false else chain.proceed()
             }?.let(handles::add)

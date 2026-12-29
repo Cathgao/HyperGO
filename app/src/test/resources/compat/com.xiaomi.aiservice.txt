@@ -1,0 +1,9 @@
+hook	4.2.14_a4067c8_260917_cn	hyper_ai_aiservice_aidetail_allow_internal	com.xiaomi.taiyi.sdk.base.data.AIDetail.setAllowInternal(boolean)void
+hook	4.2.14_a4067c8_260917_cn	hyper_ai_aiservice_auth_manager_authorize	u1.a.a(com.xiaomi.taiyi.sdk.transfer.data.AIRequest)boolean
+hook	4.2.14_a4067c8_260917_cn	hyper_ai_aiservice_core_provider_llm_support	com.xiaomi.aiservice.core.AICoreProvider.call(java.lang.String,java.lang.String,android.os.Bundle)android.os.Bundle
+hook	4.2.17_7dc5946_261029_cn	hyper_ai_aiservice_aidetail_allow_internal	com.xiaomi.taiyi.sdk.base.data.AIDetail.setAllowInternal(boolean)void
+hook	4.2.17_7dc5946_261029_cn	hyper_ai_aiservice_auth_manager_authorize	u1.a.a(com.xiaomi.taiyi.sdk.transfer.data.AIRequest)boolean
+hook	4.2.17_7dc5946_261029_cn	hyper_ai_aiservice_core_provider_llm_support	com.xiaomi.aiservice.core.AICoreProvider.call(java.lang.String,java.lang.String,android.os.Bundle)android.os.Bundle
+way	4.2.14_a4067c8_260917_cn	aiservice_auth_manager_authorize	build u1.a.a	u1.a.a(com.xiaomi.taiyi.sdk.transfer.data.AIRequest)boolean
+way	4.2.14_a4067c8_260917_cn	aiservice_auth_manager_authorize	using "AuthManager", " skip by auth disable!"	u1.a.a(com.xiaomi.taiyi.sdk.transfer.data.AIRequest)boolean
+way	4.2.17_7dc5946_261029_cn	aiservice_auth_manager_authorize	using "AuthManager", " skip by auth disable!"	u1.a.a(com.xiaomi.taiyi.sdk.transfer.data.AIRequest)boolean

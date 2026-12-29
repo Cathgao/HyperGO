@@ -1,0 +1,4 @@
+hook	17 OS4.0.10	photopicker_reroute_HyperMainActivity	com.android.photopicker.hyper.HyperMainActivity.shouldRerouteGetContentRequest()boolean
+hook	17 OS4.0.10	photopicker_reroute_MainActivity	com.android.photopicker.MainActivity.shouldRerouteGetContentRequest()boolean
+hook	17 OS4.0.6	photopicker_reroute_HyperMainActivity	com.android.photopicker.hyper.HyperMainActivity.shouldRerouteGetContentRequest()boolean
+hook	17 OS4.0.6	photopicker_reroute_MainActivity	com.android.photopicker.MainActivity.shouldRerouteGetContentRequest()boolean

@@ -1,0 +1,272 @@
+hook	13.8.0-261020.0.1	security_center_clean_and_power_app_detail_geek_copy	com.miui.appmanager.fragment.ApplicationsDetailsFragment.onPreferenceClick(androidx.preference.Preference)boolean
+hook	13.8.0-261020.0.1	security_center_clean_and_power_app_detail_geek_onLoadFinished	com.miui.appmanager.fragment.ApplicationsDetailsFragment.onLoadFinished(androidx.loader.content.c,java.lang.Object)void
+hook	13.8.0-261020.0.1	security_center_clean_and_power_app_detail_geek_z3	com.miui.appmanager.fragment.ApplicationsDetailsFragment.z3(androidx.loader.content.c,com.miui.appmanager.fragment.b)void
+hook	13.8.0-261020.0.1	security_center_clean_and_power_app_detail_tag_title	com.miui.appmanager.fragment.ApplicationsDetailsFragment.initView()void
+hook	13.8.0-261020.0.1	security_center_clean_and_power_app_detail_title_bind	com.miui.appmanager.widget.AppDetailTitlePreference.onBindViewHolder(androidx.preference.i)void
+hook	13.8.0-261020.0.1	security_center_clean_and_power_applock_shuffle_ctor_2	com.miui.applicationlock.widget.MiuiNumericInputView.<init>(android.content.Context,android.util.AttributeSet)
+hook	13.8.0-261020.0.1	security_center_clean_and_power_bubble_default_apps	com.miui.bubbles.settings.BubblesSettings.getDefaultBubbles()android.util.ArrayMap
+hook	13.8.0-261020.0.1	security_center_clean_and_power_bubble_sync_toggle	com.miui.bubbles.settings.BubblesSettings.getSupportBubbleApps()java.util.List
+hook	13.8.0-261020.0.1	security_center_clean_and_power_game_toast_V	ub.a1.V(android.view.View)void
+hook	13.8.0-261020.0.1	security_center_clean_and_power_game_toast_W	ub.a1.W(boolean)void
+hook	13.8.0-261020.0.1	security_center_clean_and_power_game_toast_X	ub.a1.X()void
+hook	13.8.0-261020.0.1	security_center_clean_and_power_game_toast_Z	ub.a1.Z(java.lang.String,ub.m1,int,ub.l0)void
+hook	13.8.0-261020.0.1	security_center_clean_and_power_grid6_refreshAntiSpam	com.miui.common.card.models.FuncGrid6CardModel$FuncGrid6ViewHolder.refreshAntiSpam(boolean,com.miui.common.card.models.FuncGrid6CardModel$DisplayViewHolder)void
+hook	13.8.0-261020.0.1	security_center_clean_and_power_grid6_refreshAppManager	com.miui.common.card.models.FuncGrid6CardModel$FuncGrid6ViewHolder.refreshAppManager(boolean,com.miui.common.card.models.FuncGrid6CardModel$DisplayViewHolder)void
+hook	13.8.0-261020.0.1	security_center_clean_and_power_grid6_refreshCleanMaster	com.miui.common.card.models.FuncGrid6CardModel$FuncGrid6ViewHolder.refreshCleanMaster(boolean,long,com.miui.common.card.models.FuncGrid6CardModel$DisplayViewHolder)void
+hook	13.8.0-261020.0.1	security_center_clean_and_power_grid6_refreshDeepClean	com.miui.common.card.models.FuncGrid6CardModel$FuncGrid6ViewHolder.refreshDeepClean(boolean,com.miui.common.card.models.FuncGrid6CardModel$DisplayViewHolder)void
+hook	13.8.0-261020.0.1	security_center_clean_and_power_grid6_refreshNetworkAssist	com.miui.common.card.models.FuncGrid6CardModel$FuncGrid6ViewHolder.refreshNetworkAssist(boolean,boolean,long,boolean,com.miui.common.card.models.FuncGrid6CardModel$DisplayViewHolder)void
+hook	13.8.0-261020.0.1	security_center_clean_and_power_grid6_refreshOptimizemanage	com.miui.common.card.models.FuncGrid6CardModel$FuncGrid6ViewHolder.refreshOptimizemanage(boolean,com.miui.common.card.models.FuncGrid6CardModel$DisplayViewHolder,long)void
+hook	13.8.0-261020.0.1	security_center_clean_and_power_grid6_refreshPowerCenter	com.miui.common.card.models.FuncGrid6CardModel$FuncGrid6ViewHolder.refreshPowerCenter(boolean,int,boolean,java.lang.String,com.miui.common.card.models.FuncGrid6CardModel$DisplayViewHolder)void
+hook	13.8.0-261020.0.1	security_center_clean_and_power_grid6_refreshSecurityScan	com.miui.common.card.models.FuncGrid6CardModel$FuncGrid6ViewHolder.refreshSecurityScan(boolean,com.miui.common.card.models.FuncGrid6CardModel$DisplayViewHolder)void
+hook	13.8.0-261020.0.1	security_center_clean_and_power_home_cards_add_all	com.miui.common.card.CardViewRvAdapter.addAll(java.util.List)void
+hook	13.8.0-261020.0.1	security_center_clean_and_power_home_cards_set_list	com.miui.common.card.CardViewRvAdapter.setModelList(java.util.ArrayList)void
+hook	13.8.0-261020.0.1	security_center_clean_and_power_keep_a11y_batch	v4.c.i(java.util.List)java.util.List
+hook	13.8.0-261020.0.1	security_center_clean_and_power_keep_a11y_single	n6.a.b(android.content.Context,java.lang.String,java.lang.String)void
+hook	13.8.0-261020.0.1	security_center_clean_and_power_low_bat_dialog	oh.v.R0()void
+hook	13.8.0-261020.0.1	security_center_clean_and_power_low_bat_sound	oh.v.D0()void
+hook	13.8.0-261020.0.1	security_center_clean_and_power_main_block_msg_801	com.miui.securityscan.MainFragment.A(android.os.Message)void
+hook	13.8.0-261020.0.1	security_center_clean_and_power_main_disable_optimize_click	com.miui.securityscan.MainFragment.A2(int)void
+hook	13.8.0-261020.0.1	security_center_clean_and_power_main_skip_autoscan	com.miui.securityscan.MainFragment.f3()void
+hook	13.8.0-261020.0.1	security_center_clean_and_power_main_skip_exit_nag	com.miui.securityscan.MainFragment.b2(boolean)void
+hook	13.8.0-261020.0.1	security_center_clean_and_power_net_keep_sysapp_wifi_rule	com.miui.networkassistant.service.FirewallService.setSystemAppWifiRuleAllow(android.util.ArrayMap)void
+hook	13.8.0-261020.0.1	security_center_clean_and_power_net_sysapp_firewall_ui	com.miui.networkassistant.ui.fragment.ShowAppDetailFragment.initFirewallData()void
+hook	13.8.0-261020.0.1	security_center_clean_and_power_pref_score_get	zi.z.s(android.content.Context)int
+hook	13.8.0-261020.0.1	security_center_clean_and_power_pref_score_set	zi.z.p0(android.content.Context,int)void
+hook	13.8.0-261020.0.1	security_center_clean_and_power_scan_job_start	com.miui.securityscan.job.ScanJobService.onStartJob(android.app.job.JobParameters)boolean
+hook	13.8.0-261020.0.1	security_center_clean_and_power_score_mgr_cache_minus	com.miui.securityscan.scanner.ScoreManager.f()int
+hook	13.8.0-261020.0.1	security_center_clean_and_power_score_mgr_current	com.miui.securityscan.scanner.ScoreManager.j()int
+hook	13.8.0-261020.0.1	security_center_clean_and_power_score_mgr_minus	com.miui.securityscan.scanner.ScoreManager.q()int
+hook	13.8.0-261020.0.1	security_center_clean_and_power_sidebar_no_recommend	f4.l0.b()java.util.ArrayList
+hook	13.8.0-261020.0.1	security_center_clean_and_power_splash_ad_switch_get	gk.u.a(android.content.Context,java.lang.String)boolean
+hook	13.8.0-261020.0.1	security_center_clean_and_power_splash_ad_switch_set	gk.u.b(android.content.Context,java.lang.String,boolean)void
+hook	13.8.0-261020.0.1	security_center_clean_and_power_sysapp_battery_pref_row	com.miui.appmanager.fragment.ApplicationsDetailsFragment.X2(boolean)void
+hook	13.8.0-261020.0.1	security_center_clean_and_power_sysapp_power_mgmt_info	com.miui.appmanager.AppManageUtils.t(java.lang.Object,android.content.pm.PackageManager,java.lang.String,int,int)android.content.pm.ApplicationInfo
+hook	13.8.0-261020.0.1	security_center_clean_and_power_usb_install_auto_allow	com.miui.permcenter.install.AdbInstallActivity.onActivityCreated()void
+hook	13.8.0-261020.0.1	security_center_clean_and_power_usb_verify_autoconfirm	com.miui.permcenter.install.AdbInstallVerifyActivity.onCreate(android.os.Bundle)void
+hook	13.8.0-261020.0.1	security_center_clean_and_power_usb_verify_skip_login	com.miui.permcenter.install.AdbInstallVerifyActivity.y0(android.os.Bundle)void
+hook	13.8.0-261020.0.1	security_center_clean_and_power_usb_verify_skip_net_dlg	com.miui.permcenter.install.AdbInstallVerifyActivity.C0()void
+hook	13.8.0-261020.0.1	security_center_clean_and_power_video_temp_normal	hb.m.q()float
+hook	13.8.0-261020.0.1	security_center_clean_and_power_wakepath_auto_confirm	com.miui.wakepath.ui.ConfirmStartActivity.onActivityCreated()void
+hook	13.8.0-261020.0.1	security_center_network_assistant_offline_component2	com.miui.networkassistant.ui.bean.OffLineData$BaseData.component2()boolean
+hook	13.8.0-261020.0.1	security_center_network_assistant_offline_ctor_0	com.miui.networkassistant.ui.bean.OffLineData$BaseData.<init>(java.lang.String,boolean,java.lang.String,java.lang.String,java.lang.String,com.miui.networkassistant.ui.bean.ClickActionData,com.miui.networkassistant.ui.bean.OffLineData$NetworkAssistantHomeModule,com.miui.networkassistant.ui.bean.OffLineData$CardSlotModule,com.miui.networkassistant.ui.bean.OffLineData$SettingModule,com.miui.networkassistant.ui.bean.OffLineData$VoiceModule,com.miui.networkassistant.ui.bean.OffLineData$ReminderModule)
+hook	13.8.0-261020.0.1	security_center_network_assistant_offline_is_offline	com.miui.networkassistant.ui.bean.OffLineData$BaseData.isOffline()boolean
+hook	13.8.0-261020.0.1	security_center_power_ranking_power_gate_n	com.miui.powercenter.legacypowerrank.f.n()boolean
+hook	13.8.0-261020.0.1	security_center_power_ranking_power_gate_o	com.miui.powercenter.legacypowerrank.f.o()boolean
+hook	13.8.0-261020.0.1	security_center_power_ranking_power_gate_p	com.miui.powercenter.legacypowerrank.f.p()boolean
+hook	13.8.0-261020.0.1	security_center_power_ranking_power_refresh_sync	com.miui.powercenter.legacypowerrank.f.s()void
+hook	13.8.0-261020.0.1	security_center_privacy_and_ui_AdbInputApplyActivity_click	com.miui.permcenter.install.AdbInputApplyActivity.onClick(android.view.View)void
+hook	13.8.0-261020.0.1	security_center_privacy_and_ui_AdbInputApplyActivity_create	com.miui.permcenter.install.AdbInputApplyActivity.onCreate(android.os.Bundle)void
+hook	13.8.0-261020.0.1	security_center_privacy_and_ui_RootApplyActivity_click	com.miui.permcenter.root.RootApplyActivity.onClick(android.view.View)void
+hook	13.8.0-261020.0.1	security_center_privacy_and_ui_RootApplyActivity_create	com.miui.permcenter.root.RootApplyActivity.onCreate(android.os.Bundle)void
+hook	13.8.0-261020.0.1	security_center_privacy_and_ui_af_receiver	com.miui.antifraud.AntiFraudReceiver.onReceive(android.content.Context,android.content.Intent)void
+hook	13.8.0-261020.0.1	security_center_privacy_and_ui_countdown_InterceptBaseFragment	com.miui.permcenter.privacymanager.InterceptBaseFragment.g0()int
+hook	13.8.0-261020.0.1	security_center_privacy_and_ui_countdown_InterceptPermissionFragment	com.miui.permcenter.privacymanager.InterceptPermissionFragment.g0()int
+hook	13.8.0-261020.0.1	security_center_privacy_and_ui_hide_report_menu	com.miui.appmanager.fragment.ApplicationsDetailsFragment.onCreateOptionsMenu(android.view.Menu,android.view.MenuInflater)void
+hook	13.8.0-261020.0.1	security_center_privacy_and_ui_intercept_perm_init	com.miui.permcenter.privacymanager.InterceptPermissionFragment.initData()void
+hook	13.8.0-261020.0.1	security_center_privacy_and_ui_intercept_perm_view	com.miui.permcenter.privacymanager.InterceptPermissionFragment.i0(android.view.View)void
+hook	13.8.0-261020.0.1	security_center_privacy_and_ui_notif_filter_2	android.app.NotificationManager.notify(int,android.app.Notification)void
+hook	13.8.0-261020.0.1	security_center_privacy_and_ui_notif_filter_3	android.app.NotificationManager.notify(java.lang.String,int,android.app.Notification)void
+hook	13.8.0-261020.0.1	security_center_privacy_and_ui_pay_monitor	com.miui.antifraud.PayActivityMonitorService.onStartCommand(android.content.Intent,int,int)int
+hook	13.8.0-261020.0.1	security_center_privacy_and_ui_risk_net_handleCommand	com.miui.networkassistant.monitor.RiskAppNetworkMonitor.handleCommand(com.miui.networkassistant.config.RegulationCommand[])void
+hook	13.8.0-261020.0.1	security_center_privacy_and_ui_risk_net_handleCommand	com.miui.networkassistant.monitor.RiskAppNetworkMonitor.handleCommand(java.lang.String,java.lang.String)void
+hook	13.8.0-261020.0.1	security_center_privacy_and_ui_risk_net_in_block	com.miui.networkassistant.monitor.RiskAppNetworkMonitor.isInBlockList(java.lang.String)boolean
+hook	13.8.0-261020.0.1	security_center_privacy_and_ui_risk_net_requestBlockList	com.miui.networkassistant.monitor.RiskAppNetworkMonitor.requestBlockList()void
+hook	13.8.0-261020.0.1	security_center_privacy_and_ui_risk_warn_pref	zi.z.j()boolean
+hook	13.8.0-261020.0.1	security_center_privacy_and_ui_screen_share_island	android.app.NotificationManager.notify(java.lang.String,int,android.app.Notification)void
+hook	13.8.0-261020.0.1	security_center_privacy_and_ui_xsof_db_insert	com.xiaomi.security.xsof.frauddetection.provider.FraudDetectionProvider.insert(android.net.Uri,android.content.ContentValues)android.net.Uri
+hook	13.8.0-261020.0.1	security_center_privacy_and_ui_xsof_impl_p	com.xiaomi.security.xsof.MiSafetyDetectService$MiSafetyDetectImpl.p(int,java.lang.String)boolean
+hook	13.8.0-261020.0.1	security_center_privacy_and_ui_xsof_provider_call	com.xiaomi.security.xsof.XSOFProvider.call(java.lang.String,java.lang.String,android.os.Bundle)android.os.Bundle
+hook	13.8.0-261020.0.1	security_center_privacy_and_ui_xsof_service_create	com.xiaomi.security.xsof.frauddetection.service.MiFraudDetectionService.onCreate()void
+hook	13.8.0-261020.0.1	security_center_privacy_and_ui_xsof_svc_g	com.xiaomi.security.xsof.MiSafetyDetectService.g(java.lang.String,java.lang.String,java.lang.String)int
+hook	13.8.1-261023.0.1	security_center_clean_and_power_app_detail_geek_copy	com.miui.appmanager.fragment.ApplicationsDetailsFragment.onPreferenceClick(androidx.preference.Preference)boolean
+hook	13.8.1-261023.0.1	security_center_clean_and_power_app_detail_geek_onLoadFinished	com.miui.appmanager.fragment.ApplicationsDetailsFragment.onLoadFinished(androidx.loader.content.c,java.lang.Object)void
+hook	13.8.1-261023.0.1	security_center_clean_and_power_app_detail_geek_z3	com.miui.appmanager.fragment.ApplicationsDetailsFragment.z3(androidx.loader.content.c,com.miui.appmanager.fragment.b)void
+hook	13.8.1-261023.0.1	security_center_clean_and_power_app_detail_tag_title	com.miui.appmanager.fragment.ApplicationsDetailsFragment.initView()void
+hook	13.8.1-261023.0.1	security_center_clean_and_power_app_detail_title_bind	com.miui.appmanager.widget.AppDetailTitlePreference.onBindViewHolder(androidx.preference.i)void
+hook	13.8.1-261023.0.1	security_center_clean_and_power_applock_shuffle_ctor_2	com.miui.applicationlock.widget.MiuiNumericInputView.<init>(android.content.Context,android.util.AttributeSet)
+hook	13.8.1-261023.0.1	security_center_clean_and_power_bubble_default_apps	com.miui.bubbles.settings.BubblesSettings.getDefaultBubbles()android.util.ArrayMap
+hook	13.8.1-261023.0.1	security_center_clean_and_power_bubble_sync_toggle	com.miui.bubbles.settings.BubblesSettings.getSupportBubbleApps()java.util.List
+hook	13.8.1-261023.0.1	security_center_clean_and_power_game_toast_V	ub.a1.V(android.view.View)void
+hook	13.8.1-261023.0.1	security_center_clean_and_power_game_toast_W	ub.a1.W(boolean)void
+hook	13.8.1-261023.0.1	security_center_clean_and_power_game_toast_X	ub.a1.X()void
+hook	13.8.1-261023.0.1	security_center_clean_and_power_game_toast_Z	ub.a1.Z(java.lang.String,ub.m1,int,ub.l0)void
+hook	13.8.1-261023.0.1	security_center_clean_and_power_grid6_refreshAntiSpam	com.miui.common.card.models.FuncGrid6CardModel$FuncGrid6ViewHolder.refreshAntiSpam(boolean,com.miui.common.card.models.FuncGrid6CardModel$DisplayViewHolder)void
+hook	13.8.1-261023.0.1	security_center_clean_and_power_grid6_refreshAppManager	com.miui.common.card.models.FuncGrid6CardModel$FuncGrid6ViewHolder.refreshAppManager(boolean,com.miui.common.card.models.FuncGrid6CardModel$DisplayViewHolder)void
+hook	13.8.1-261023.0.1	security_center_clean_and_power_grid6_refreshCleanMaster	com.miui.common.card.models.FuncGrid6CardModel$FuncGrid6ViewHolder.refreshCleanMaster(boolean,long,com.miui.common.card.models.FuncGrid6CardModel$DisplayViewHolder)void
+hook	13.8.1-261023.0.1	security_center_clean_and_power_grid6_refreshDeepClean	com.miui.common.card.models.FuncGrid6CardModel$FuncGrid6ViewHolder.refreshDeepClean(boolean,com.miui.common.card.models.FuncGrid6CardModel$DisplayViewHolder)void
+hook	13.8.1-261023.0.1	security_center_clean_and_power_grid6_refreshNetworkAssist	com.miui.common.card.models.FuncGrid6CardModel$FuncGrid6ViewHolder.refreshNetworkAssist(boolean,boolean,long,boolean,com.miui.common.card.models.FuncGrid6CardModel$DisplayViewHolder)void
+hook	13.8.1-261023.0.1	security_center_clean_and_power_grid6_refreshOptimizemanage	com.miui.common.card.models.FuncGrid6CardModel$FuncGrid6ViewHolder.refreshOptimizemanage(boolean,com.miui.common.card.models.FuncGrid6CardModel$DisplayViewHolder,long)void
+hook	13.8.1-261023.0.1	security_center_clean_and_power_grid6_refreshPowerCenter	com.miui.common.card.models.FuncGrid6CardModel$FuncGrid6ViewHolder.refreshPowerCenter(boolean,int,boolean,java.lang.String,com.miui.common.card.models.FuncGrid6CardModel$DisplayViewHolder)void
+hook	13.8.1-261023.0.1	security_center_clean_and_power_grid6_refreshSecurityScan	com.miui.common.card.models.FuncGrid6CardModel$FuncGrid6ViewHolder.refreshSecurityScan(boolean,com.miui.common.card.models.FuncGrid6CardModel$DisplayViewHolder)void
+hook	13.8.1-261023.0.1	security_center_clean_and_power_home_cards_add_all	com.miui.common.card.CardViewRvAdapter.addAll(java.util.List)void
+hook	13.8.1-261023.0.1	security_center_clean_and_power_home_cards_set_list	com.miui.common.card.CardViewRvAdapter.setModelList(java.util.ArrayList)void
+hook	13.8.1-261023.0.1	security_center_clean_and_power_keep_a11y_batch	v4.c.i(java.util.List)java.util.List
+hook	13.8.1-261023.0.1	security_center_clean_and_power_keep_a11y_single	n6.a.b(android.content.Context,java.lang.String,java.lang.String)void
+hook	13.8.1-261023.0.1	security_center_clean_and_power_low_bat_dialog	oh.v.R0()void
+hook	13.8.1-261023.0.1	security_center_clean_and_power_low_bat_sound	oh.v.D0()void
+hook	13.8.1-261023.0.1	security_center_clean_and_power_main_block_msg_801	com.miui.securityscan.MainFragment.A(android.os.Message)void
+hook	13.8.1-261023.0.1	security_center_clean_and_power_main_disable_optimize_click	com.miui.securityscan.MainFragment.A2(int)void
+hook	13.8.1-261023.0.1	security_center_clean_and_power_main_skip_autoscan	com.miui.securityscan.MainFragment.f3()void
+hook	13.8.1-261023.0.1	security_center_clean_and_power_main_skip_exit_nag	com.miui.securityscan.MainFragment.b2(boolean)void
+hook	13.8.1-261023.0.1	security_center_clean_and_power_net_keep_sysapp_wifi_rule	com.miui.networkassistant.service.FirewallService.setSystemAppWifiRuleAllow(android.util.ArrayMap)void
+hook	13.8.1-261023.0.1	security_center_clean_and_power_net_sysapp_firewall_ui	com.miui.networkassistant.ui.fragment.ShowAppDetailFragment.initFirewallData()void
+hook	13.8.1-261023.0.1	security_center_clean_and_power_pref_score_get	zi.z.s(android.content.Context)int
+hook	13.8.1-261023.0.1	security_center_clean_and_power_pref_score_set	zi.z.p0(android.content.Context,int)void
+hook	13.8.1-261023.0.1	security_center_clean_and_power_scan_job_start	com.miui.securityscan.job.ScanJobService.onStartJob(android.app.job.JobParameters)boolean
+hook	13.8.1-261023.0.1	security_center_clean_and_power_score_mgr_cache_minus	com.miui.securityscan.scanner.ScoreManager.f()int
+hook	13.8.1-261023.0.1	security_center_clean_and_power_score_mgr_current	com.miui.securityscan.scanner.ScoreManager.j()int
+hook	13.8.1-261023.0.1	security_center_clean_and_power_score_mgr_minus	com.miui.securityscan.scanner.ScoreManager.q()int
+hook	13.8.1-261023.0.1	security_center_clean_and_power_sidebar_no_recommend	f4.l0.b()java.util.ArrayList
+hook	13.8.1-261023.0.1	security_center_clean_and_power_splash_ad_switch_get	gk.u.a(android.content.Context,java.lang.String)boolean
+hook	13.8.1-261023.0.1	security_center_clean_and_power_splash_ad_switch_set	gk.u.b(android.content.Context,java.lang.String,boolean)void
+hook	13.8.1-261023.0.1	security_center_clean_and_power_sysapp_battery_pref_row	com.miui.appmanager.fragment.ApplicationsDetailsFragment.X2(boolean)void
+hook	13.8.1-261023.0.1	security_center_clean_and_power_sysapp_power_mgmt_info	com.miui.appmanager.AppManageUtils.t(java.lang.Object,android.content.pm.PackageManager,java.lang.String,int,int)android.content.pm.ApplicationInfo
+hook	13.8.1-261023.0.1	security_center_clean_and_power_usb_install_auto_allow	com.miui.permcenter.install.AdbInstallActivity.onActivityCreated()void
+hook	13.8.1-261023.0.1	security_center_clean_and_power_usb_verify_autoconfirm	com.miui.permcenter.install.AdbInstallVerifyActivity.onCreate(android.os.Bundle)void
+hook	13.8.1-261023.0.1	security_center_clean_and_power_usb_verify_skip_login	com.miui.permcenter.install.AdbInstallVerifyActivity.y0(android.os.Bundle)void
+hook	13.8.1-261023.0.1	security_center_clean_and_power_usb_verify_skip_net_dlg	com.miui.permcenter.install.AdbInstallVerifyActivity.C0()void
+hook	13.8.1-261023.0.1	security_center_clean_and_power_video_temp_normal	hb.m.q()float
+hook	13.8.1-261023.0.1	security_center_clean_and_power_wakepath_auto_confirm	com.miui.wakepath.ui.ConfirmStartActivity.onActivityCreated()void
+hook	13.8.1-261023.0.1	security_center_network_assistant_offline_component2	com.miui.networkassistant.ui.bean.OffLineData$BaseData.component2()boolean
+hook	13.8.1-261023.0.1	security_center_network_assistant_offline_ctor_0	com.miui.networkassistant.ui.bean.OffLineData$BaseData.<init>(java.lang.String,boolean,java.lang.String,java.lang.String,java.lang.String,com.miui.networkassistant.ui.bean.ClickActionData,com.miui.networkassistant.ui.bean.OffLineData$NetworkAssistantHomeModule,com.miui.networkassistant.ui.bean.OffLineData$CardSlotModule,com.miui.networkassistant.ui.bean.OffLineData$SettingModule,com.miui.networkassistant.ui.bean.OffLineData$VoiceModule,com.miui.networkassistant.ui.bean.OffLineData$ReminderModule)
+hook	13.8.1-261023.0.1	security_center_network_assistant_offline_is_offline	com.miui.networkassistant.ui.bean.OffLineData$BaseData.isOffline()boolean
+hook	13.8.1-261023.0.1	security_center_power_ranking_power_gate_n	com.miui.powercenter.legacypowerrank.f.n()boolean
+hook	13.8.1-261023.0.1	security_center_power_ranking_power_gate_o	com.miui.powercenter.legacypowerrank.f.o()boolean
+hook	13.8.1-261023.0.1	security_center_power_ranking_power_gate_p	com.miui.powercenter.legacypowerrank.f.p()boolean
+hook	13.8.1-261023.0.1	security_center_power_ranking_power_refresh_sync	com.miui.powercenter.legacypowerrank.f.s()void
+hook	13.8.1-261023.0.1	security_center_privacy_and_ui_AdbInputApplyActivity_click	com.miui.permcenter.install.AdbInputApplyActivity.onClick(android.view.View)void
+hook	13.8.1-261023.0.1	security_center_privacy_and_ui_AdbInputApplyActivity_create	com.miui.permcenter.install.AdbInputApplyActivity.onCreate(android.os.Bundle)void
+hook	13.8.1-261023.0.1	security_center_privacy_and_ui_RootApplyActivity_click	com.miui.permcenter.root.RootApplyActivity.onClick(android.view.View)void
+hook	13.8.1-261023.0.1	security_center_privacy_and_ui_RootApplyActivity_create	com.miui.permcenter.root.RootApplyActivity.onCreate(android.os.Bundle)void
+hook	13.8.1-261023.0.1	security_center_privacy_and_ui_af_receiver	com.miui.antifraud.AntiFraudReceiver.onReceive(android.content.Context,android.content.Intent)void
+hook	13.8.1-261023.0.1	security_center_privacy_and_ui_countdown_InterceptBaseFragment	com.miui.permcenter.privacymanager.InterceptBaseFragment.g0()int
+hook	13.8.1-261023.0.1	security_center_privacy_and_ui_countdown_InterceptPermissionFragment	com.miui.permcenter.privacymanager.InterceptPermissionFragment.g0()int
+hook	13.8.1-261023.0.1	security_center_privacy_and_ui_hide_report_menu	com.miui.appmanager.fragment.ApplicationsDetailsFragment.onCreateOptionsMenu(android.view.Menu,android.view.MenuInflater)void
+hook	13.8.1-261023.0.1	security_center_privacy_and_ui_intercept_perm_init	com.miui.permcenter.privacymanager.InterceptPermissionFragment.initData()void
+hook	13.8.1-261023.0.1	security_center_privacy_and_ui_intercept_perm_view	com.miui.permcenter.privacymanager.InterceptPermissionFragment.i0(android.view.View)void
+hook	13.8.1-261023.0.1	security_center_privacy_and_ui_notif_filter_2	android.app.NotificationManager.notify(int,android.app.Notification)void
+hook	13.8.1-261023.0.1	security_center_privacy_and_ui_notif_filter_3	android.app.NotificationManager.notify(java.lang.String,int,android.app.Notification)void
+hook	13.8.1-261023.0.1	security_center_privacy_and_ui_pay_monitor	com.miui.antifraud.PayActivityMonitorService.onStartCommand(android.content.Intent,int,int)int
+hook	13.8.1-261023.0.1	security_center_privacy_and_ui_risk_net_handleCommand	com.miui.networkassistant.monitor.RiskAppNetworkMonitor.handleCommand(com.miui.networkassistant.config.RegulationCommand[])void
+hook	13.8.1-261023.0.1	security_center_privacy_and_ui_risk_net_handleCommand	com.miui.networkassistant.monitor.RiskAppNetworkMonitor.handleCommand(java.lang.String,java.lang.String)void
+hook	13.8.1-261023.0.1	security_center_privacy_and_ui_risk_net_in_block	com.miui.networkassistant.monitor.RiskAppNetworkMonitor.isInBlockList(java.lang.String)boolean
+hook	13.8.1-261023.0.1	security_center_privacy_and_ui_risk_net_requestBlockList	com.miui.networkassistant.monitor.RiskAppNetworkMonitor.requestBlockList()void
+hook	13.8.1-261023.0.1	security_center_privacy_and_ui_risk_warn_pref	zi.z.j()boolean
+hook	13.8.1-261023.0.1	security_center_privacy_and_ui_screen_share_island	android.app.NotificationManager.notify(java.lang.String,int,android.app.Notification)void
+hook	13.8.1-261023.0.1	security_center_privacy_and_ui_xsof_db_insert	com.xiaomi.security.xsof.frauddetection.provider.FraudDetectionProvider.insert(android.net.Uri,android.content.ContentValues)android.net.Uri
+hook	13.8.1-261023.0.1	security_center_privacy_and_ui_xsof_impl_p	com.xiaomi.security.xsof.MiSafetyDetectService$MiSafetyDetectImpl.p(int,java.lang.String)boolean
+hook	13.8.1-261023.0.1	security_center_privacy_and_ui_xsof_provider_call	com.xiaomi.security.xsof.XSOFProvider.call(java.lang.String,java.lang.String,android.os.Bundle)android.os.Bundle
+hook	13.8.1-261023.0.1	security_center_privacy_and_ui_xsof_service_create	com.xiaomi.security.xsof.frauddetection.service.MiFraudDetectionService.onCreate()void
+hook	13.8.1-261023.0.1	security_center_privacy_and_ui_xsof_svc_g	com.xiaomi.security.xsof.MiSafetyDetectService.g(java.lang.String,java.lang.String,java.lang.String)int
+way	13.8.0-261020.0.1	sc_a11y_batch_remove	build v4.c.i	v4.c.i(java.util.List)java.util.List
+way	13.8.0-261020.0.1	sc_a11y_batch_remove	using "enabled_accessibility_services"	v4.c.i(java.util.List)java.util.List
+way	13.8.0-261020.0.1	sc_a11y_single_close	build n6.a.b	n6.a.b(android.content.Context,java.lang.String,java.lang.String)void
+way	13.8.0-261020.0.1	sc_a11y_single_close	using "AccessibilityUtils", "failed to close accessibility"	n6.a.b(android.content.Context,java.lang.String,java.lang.String)void
+way	13.8.0-261020.0.1	sc_adb_verify_apply	build com.miui.permcenter.install.AdbInstallVerifyActivity.z0	com.miui.permcenter.install.AdbInstallVerifyActivity.z0()void
+way	13.8.0-261020.0.1	sc_adb_verify_apply	in com.miui.permcenter.install.AdbInstallVerifyActivity; calling com.miui.permcenter.install.AdbInputApplyActivity(boolean)	com.miui.permcenter.install.AdbInstallVerifyActivity.z0()void
+way	13.8.0-261020.0.1	sc_adb_verify_login	build com.miui.permcenter.install.AdbInstallVerifyActivity.y0	com.miui.permcenter.install.AdbInstallVerifyActivity.y0(android.os.Bundle)void
+way	13.8.0-261020.0.1	sc_adb_verify_login	in com.miui.permcenter.install.AdbInstallVerifyActivity; using "passportapi", "com.xiaomi"	com.miui.permcenter.install.AdbInstallVerifyActivity.y0(android.os.Bundle)void
+way	13.8.0-261020.0.1	sc_adb_verify_network	build com.miui.permcenter.install.AdbInstallVerifyActivity.C0	com.miui.permcenter.install.AdbInstallVerifyActivity.C0()void
+way	13.8.0-261020.0.1	sc_adb_verify_network	in com.miui.permcenter.install.AdbInstallVerifyActivity; calling Landroid/view/View;->inflate(Landroid/content/Context;ILandroid/view/ViewGroup;)Landroid/view/View;	com.miui.permcenter.install.AdbInstallVerifyActivity.C0()void
+way	13.8.0-261020.0.1	sc_app_detail_battery_row	build com.miui.appmanager.fragment.ApplicationsDetailsFragment.X2	com.miui.appmanager.fragment.ApplicationsDetailsFragment.X2(boolean)void
+way	13.8.0-261020.0.1	sc_app_detail_battery_row	in com.miui.appmanager.fragment.ApplicationsDetailsFragment; using "app_management_pref"	com.miui.appmanager.fragment.ApplicationsDetailsFragment.X2(boolean)void
+way	13.8.0-261020.0.1	sc_app_detail_loaded	build com.miui.appmanager.fragment.ApplicationsDetailsFragment.z3	com.miui.appmanager.fragment.ApplicationsDetailsFragment.z3(androidx.loader.content.c,com.miui.appmanager.fragment.b)void
+way	13.8.0-261020.0.1	sc_app_detail_loaded	in com.miui.appmanager.fragment.ApplicationsDetailsFragment; using "00004", "enter_way"	com.miui.appmanager.fragment.ApplicationsDetailsFragment.z3(androidx.loader.content.c,com.miui.appmanager.fragment.b)void
+way	13.8.0-261020.0.1	sc_func_grid6_vh	name com.miui.common.card.models.FuncGrid6CardModel$FuncGrid6ViewHolder	com.miui.common.card.models.FuncGrid6CardModel$FuncGrid6ViewHolder
+way	13.8.0-261020.0.1	sc_func_grid6_vh	using "FuncGrid6ViewHolder", "appmanager_red"	com.miui.common.card.models.FuncGrid6CardModel$FuncGrid6ViewHolder
+way	13.8.0-261020.0.1	sc_game_new_wild_toast	build ub.a1.V	ub.a1.V(android.view.View)void
+way	13.8.0-261020.0.1	sc_game_new_wild_toast	in #sc_game_toast_wm; using "showNewWildModeToastView: "	ub.a1.V(android.view.View)void
+way	13.8.0-261020.0.1	sc_game_new_win_toast	build ub.a1.W	ub.a1.W(boolean)void
+way	13.8.0-261020.0.1	sc_game_new_win_toast	in #sc_game_toast_wm; using "showNewWindowToastView: "	ub.a1.W(boolean)void
+way	13.8.0-261020.0.1	sc_game_toast_wm	build ub.a1	ub.a1
+way	13.8.0-261020.0.1	sc_game_toast_wm	using "GameToastWindowManager", "showWildModeToastView: "	ub.a1
+way	13.8.0-261020.0.1	sc_game_wild_toast	build ub.a1.X	ub.a1.X()void
+way	13.8.0-261020.0.1	sc_game_wild_toast	in #sc_game_toast_wm; using "showWildModeToastView: "	ub.a1.X()void
+way	13.8.0-261020.0.1	sc_game_window_toast	build ub.a1.Z	ub.a1.Z(java.lang.String,ub.m1,int,ub.l0)void
+way	13.8.0-261020.0.1	sc_game_window_toast	in #sc_game_toast_wm; using "showWindowToastView: mHandler is null"	ub.a1.Z(java.lang.String,ub.m1,int,ub.l0)void
+way	13.8.0-261020.0.1	sc_main_exit_dialog	build com.miui.securityscan.MainFragment.b2	com.miui.securityscan.MainFragment.b2(boolean)void
+way	13.8.0-261020.0.1	sc_main_exit_dialog	in com.miui.securityscan.MainFragment; numbers 3, 6, 9	com.miui.securityscan.MainFragment.b2(boolean)void
+way	13.8.0-261020.0.1	sc_main_handle_msg	build com.miui.securityscan.MainFragment.A	com.miui.securityscan.MainFragment.A(android.os.Message)void
+way	13.8.0-261020.0.1	sc_main_handle_msg	in com.miui.securityscan.MainFragment; using "update score after incremental scan: "	com.miui.securityscan.MainFragment.A(android.os.Message)void
+way	13.8.0-261020.0.1	sc_main_optimize_click	build com.miui.securityscan.MainFragment.A2	com.miui.securityscan.MainFragment.A2(int)void
+way	13.8.0-261020.0.1	sc_main_optimize_click	in com.miui.securityscan.MainFragment; using "optimize", "optimize_content"	com.miui.securityscan.MainFragment.A2(int)void
+way	13.8.0-261020.0.1	sc_main_start_scan	build com.miui.securityscan.MainFragment.f3	com.miui.securityscan.MainFragment.f3()void
+way	13.8.0-261020.0.1	sc_main_start_scan	in com.miui.securityscan.MainFragment; using "incremental_scan_fg", "scan"	com.miui.securityscan.MainFragment.f3()void
+way	13.8.0-261020.0.1	sc_permission_view	build com.miui.permcenter.privacymanager.InterceptPermissionFragment.i0	com.miui.permcenter.privacymanager.InterceptPermissionFragment.i0(android.view.View)void
+way	13.8.0-261020.0.1	sc_permission_view	in com.miui.permcenter.privacymanager.InterceptPermissionFragment; calling Landroid/app/Activity;->isInMultiWindowMode()Z	com.miui.permcenter.privacymanager.InterceptPermissionFragment.i0(android.view.View)void
+way	13.8.0-261020.0.1	sc_permission_wait_InterceptBaseFragment	build com.miui.permcenter.privacymanager.InterceptBaseFragment.g0	com.miui.permcenter.privacymanager.InterceptBaseFragment.g0()int
+way	13.8.0-261020.0.1	sc_permission_wait_InterceptBaseFragment	in com.miui.permcenter.privacymanager.InterceptBaseFragment; protected	com.miui.permcenter.privacymanager.InterceptBaseFragment.g0()int
+way	13.8.0-261020.0.1	sc_permission_wait_InterceptPermissionFragment	build com.miui.permcenter.privacymanager.InterceptPermissionFragment.g0	com.miui.permcenter.privacymanager.InterceptPermissionFragment.g0()int
+way	13.8.0-261020.0.1	sc_permission_wait_InterceptPermissionFragment	in com.miui.permcenter.privacymanager.InterceptPermissionFragment; protected	com.miui.permcenter.privacymanager.InterceptPermissionFragment.g0()int
+way	13.8.0-261020.0.1	sc_power_compute_stats	build com.miui.powercenter.legacypowerrank.f.t	com.miui.powercenter.legacypowerrank.f.t()void
+way	13.8.0-261020.0.1	sc_power_compute_stats	in #sc_power_rank_holder; using "refreshStats begin", "getMiscUsageList"	com.miui.powercenter.legacypowerrank.f.t()void
+way	13.8.0-261020.0.1	sc_power_hide_android_sys	build com.miui.powercenter.legacypowerrank.f.o	com.miui.powercenter.legacypowerrank.f.o()boolean
+way	13.8.0-261020.0.1	sc_power_hide_android_sys	in #sc_power_rank_holder; using "ishtar", "nuwa", "fuxi"	com.miui.powercenter.legacypowerrank.f.o()boolean
+way	13.8.0-261020.0.1	sc_power_history_rows	build com.miui.powercenter.batteryhistory.u	com.miui.powercenter.batteryhistory.u
+way	13.8.0-261020.0.1	sc_power_history_rows	using "other-displayName empty"	com.miui.powercenter.batteryhistory.u
+way	13.8.0-261020.0.1	sc_power_low_battery_dialog	build oh.v.R0	oh.v.R0()void
+way	13.8.0-261020.0.1	sc_power_low_battery_dialog	using "low_battery_dialog_disabled", "PowerNoticeUI"	oh.v.R0()void
+way	13.8.0-261020.0.1	sc_power_low_battery_sound	build oh.v.D0	oh.v.D0()void
+way	13.8.0-261020.0.1	sc_power_low_battery_sound	using "low_battery_sound", "playLowBatterySound"	oh.v.D0()void
+way	13.8.0-261020.0.1	sc_power_rank_holder	build com.miui.powercenter.legacypowerrank.f	com.miui.powercenter.legacypowerrank.f
+way	13.8.0-261020.0.1	sc_power_rank_holder	using "not support screenPowerSplit", "PowerRankHelperHolder"	com.miui.powercenter.legacypowerrank.f
+way	13.8.0-261020.0.1	sc_power_refresh_stats	build com.miui.powercenter.legacypowerrank.f.s	com.miui.powercenter.legacypowerrank.f.s()void
+way	13.8.0-261020.0.1	sc_power_refresh_stats	in #sc_power_rank_holder; using "refreshStats throttled, age="	com.miui.powercenter.legacypowerrank.f.s()void
+way	13.8.0-261020.0.1	sc_pref_risk_warning	build zi.z.j	zi.z.j()boolean
+way	13.8.0-261020.0.1	sc_pref_risk_warning	using "key_risk_application_warning_enable"	zi.z.j()boolean
+way	13.8.0-261020.0.1	sc_pref_score_get	build zi.z.s	zi.z.s(android.content.Context)int
+way	13.8.0-261020.0.1	sc_pref_score_get	using "key_score_in_security"	zi.z.s(android.content.Context)int
+way	13.8.0-261020.0.1	sc_pref_score_set	build zi.z.p0	zi.z.p0(android.content.Context,int)void
+way	13.8.0-261020.0.1	sc_pref_score_set	using "key_score_in_security"	zi.z.p0(android.content.Context,int)void
+way	13.8.0-261020.0.1	sc_score_cache_minus	build com.miui.securityscan.scanner.ScoreManager.f	com.miui.securityscan.scanner.ScoreManager.f()int
+way	13.8.0-261020.0.1	sc_score_cache_minus	in com.miui.securityscan.scanner.ScoreManager; numbers 259200000, 172800000, 86400000, 43200000, 21600000	com.miui.securityscan.scanner.ScoreManager.f()int
+way	13.8.0-261020.0.1	sc_score_get_current	build com.miui.securityscan.scanner.ScoreManager.j	com.miui.securityscan.scanner.ScoreManager.j()int
+way	13.8.0-261020.0.1	sc_score_get_current	in com.miui.securityscan.scanner.ScoreManager; numbers 41, 100, 0	com.miui.securityscan.scanner.ScoreManager.j()int
+way	13.8.0-261020.0.1	sc_score_minus_predict	build com.miui.securityscan.scanner.ScoreManager.q	com.miui.securityscan.scanner.ScoreManager.q()int
+way	13.8.0-261020.0.1	sc_score_minus_predict	in com.miui.securityscan.scanner.ScoreManager; using "getMinusPredictScore"	com.miui.securityscan.scanner.ScoreManager.q()int
+way	13.8.0-261020.0.1	sc_screen_ad_utils	build gk.u	gk.u
+way	13.8.0-261020.0.1	sc_screen_ad_utils	using "ScreenAdUtils", "adSwitchOff"	gk.u
+way	13.8.0-261020.0.1	sc_sidebar_recommend_loader	build f4.l0.b	f4.l0.b()java.util.ArrayList
+way	13.8.0-261020.0.1	sc_sidebar_recommend_loader	using "ANTI.V2RecommendLoader", " recommend apps (social="	f4.l0.b()java.util.ArrayList
+way	13.8.0-261020.0.1	sc_video_toolbox_board_temp	build hb.m.q	hb.m.q()float
+way	13.8.0-261020.0.1	sc_video_toolbox_board_temp	using "VideoToolboxTempMonitor", "read board temp fail, node="	hb.m.q()float
+way	13.8.0-261020.0.1	sc_wakepath_confirm_allow	build com.miui.wakepath.ui.ConfirmStartActivity.J0	com.miui.wakepath.ui.ConfirmStartActivity.J0(boolean)void
+way	13.8.0-261020.0.1	sc_wakepath_confirm_allow	in com.miui.wakepath.ui.ConfirmStartActivity; using "remountFileException!"	com.miui.wakepath.ui.ConfirmStartActivity.J0(boolean)void
+way	13.8.1-261023.0.1	sc_a11y_batch_remove	using "enabled_accessibility_services"	v4.c.i(java.util.List)java.util.List
+way	13.8.1-261023.0.1	sc_a11y_single_close	using "AccessibilityUtils", "failed to close accessibility"	n6.a.b(android.content.Context,java.lang.String,java.lang.String)void
+way	13.8.1-261023.0.1	sc_adb_verify_apply	in com.miui.permcenter.install.AdbInstallVerifyActivity; calling com.miui.permcenter.install.AdbInputApplyActivity(boolean)	com.miui.permcenter.install.AdbInstallVerifyActivity.z0()void
+way	13.8.1-261023.0.1	sc_adb_verify_login	in com.miui.permcenter.install.AdbInstallVerifyActivity; using "passportapi", "com.xiaomi"	com.miui.permcenter.install.AdbInstallVerifyActivity.y0(android.os.Bundle)void
+way	13.8.1-261023.0.1	sc_adb_verify_network	in com.miui.permcenter.install.AdbInstallVerifyActivity; calling Landroid/view/View;->inflate(Landroid/content/Context;ILandroid/view/ViewGroup;)Landroid/view/View;	com.miui.permcenter.install.AdbInstallVerifyActivity.C0()void
+way	13.8.1-261023.0.1	sc_app_detail_battery_row	in com.miui.appmanager.fragment.ApplicationsDetailsFragment; using "app_management_pref"	com.miui.appmanager.fragment.ApplicationsDetailsFragment.X2(boolean)void
+way	13.8.1-261023.0.1	sc_app_detail_loaded	in com.miui.appmanager.fragment.ApplicationsDetailsFragment; using "00004", "enter_way"	com.miui.appmanager.fragment.ApplicationsDetailsFragment.z3(androidx.loader.content.c,com.miui.appmanager.fragment.b)void
+way	13.8.1-261023.0.1	sc_func_grid6_vh	name com.miui.common.card.models.FuncGrid6CardModel$FuncGrid6ViewHolder	com.miui.common.card.models.FuncGrid6CardModel$FuncGrid6ViewHolder
+way	13.8.1-261023.0.1	sc_func_grid6_vh	using "FuncGrid6ViewHolder", "appmanager_red"	com.miui.common.card.models.FuncGrid6CardModel$FuncGrid6ViewHolder
+way	13.8.1-261023.0.1	sc_game_new_wild_toast	in #sc_game_toast_wm; using "showNewWildModeToastView: "	ub.a1.V(android.view.View)void
+way	13.8.1-261023.0.1	sc_game_new_win_toast	in #sc_game_toast_wm; using "showNewWindowToastView: "	ub.a1.W(boolean)void
+way	13.8.1-261023.0.1	sc_game_toast_wm	using "GameToastWindowManager", "showWildModeToastView: "	ub.a1
+way	13.8.1-261023.0.1	sc_game_wild_toast	in #sc_game_toast_wm; using "showWildModeToastView: "	ub.a1.X()void
+way	13.8.1-261023.0.1	sc_game_window_toast	in #sc_game_toast_wm; using "showWindowToastView: mHandler is null"	ub.a1.Z(java.lang.String,ub.m1,int,ub.l0)void
+way	13.8.1-261023.0.1	sc_main_exit_dialog	in com.miui.securityscan.MainFragment; numbers 3, 6, 9	com.miui.securityscan.MainFragment.b2(boolean)void
+way	13.8.1-261023.0.1	sc_main_handle_msg	in com.miui.securityscan.MainFragment; using "update score after incremental scan: "	com.miui.securityscan.MainFragment.A(android.os.Message)void
+way	13.8.1-261023.0.1	sc_main_optimize_click	in com.miui.securityscan.MainFragment; using "optimize", "optimize_content"	com.miui.securityscan.MainFragment.A2(int)void
+way	13.8.1-261023.0.1	sc_main_start_scan	in com.miui.securityscan.MainFragment; using "incremental_scan_fg", "scan"	com.miui.securityscan.MainFragment.f3()void
+way	13.8.1-261023.0.1	sc_permission_view	in com.miui.permcenter.privacymanager.InterceptPermissionFragment; calling Landroid/app/Activity;->isInMultiWindowMode()Z	com.miui.permcenter.privacymanager.InterceptPermissionFragment.i0(android.view.View)void
+way	13.8.1-261023.0.1	sc_permission_wait_InterceptBaseFragment	in com.miui.permcenter.privacymanager.InterceptBaseFragment; protected	com.miui.permcenter.privacymanager.InterceptBaseFragment.g0()int
+way	13.8.1-261023.0.1	sc_permission_wait_InterceptPermissionFragment	in com.miui.permcenter.privacymanager.InterceptPermissionFragment; protected	com.miui.permcenter.privacymanager.InterceptPermissionFragment.g0()int
+way	13.8.1-261023.0.1	sc_power_compute_stats	in #sc_power_rank_holder; using "refreshStats begin", "getMiscUsageList"	com.miui.powercenter.legacypowerrank.f.t()void
+way	13.8.1-261023.0.1	sc_power_hide_android_sys	in #sc_power_rank_holder; using "ishtar", "nuwa", "fuxi"	com.miui.powercenter.legacypowerrank.f.o()boolean
+way	13.8.1-261023.0.1	sc_power_history_rows	using "other-displayName empty"	com.miui.powercenter.batteryhistory.u
+way	13.8.1-261023.0.1	sc_power_low_battery_dialog	using "low_battery_dialog_disabled", "PowerNoticeUI"	oh.v.R0()void
+way	13.8.1-261023.0.1	sc_power_low_battery_sound	using "low_battery_sound", "playLowBatterySound"	oh.v.D0()void
+way	13.8.1-261023.0.1	sc_power_rank_holder	using "not support screenPowerSplit", "PowerRankHelperHolder"	com.miui.powercenter.legacypowerrank.f
+way	13.8.1-261023.0.1	sc_power_refresh_stats	in #sc_power_rank_holder; using "refreshStats throttled, age="	com.miui.powercenter.legacypowerrank.f.s()void
+way	13.8.1-261023.0.1	sc_pref_risk_warning	using "key_risk_application_warning_enable"	zi.z.j()boolean
+way	13.8.1-261023.0.1	sc_pref_score_get	using "key_score_in_security"	zi.z.s(android.content.Context)int
+way	13.8.1-261023.0.1	sc_pref_score_set	using "key_score_in_security"	zi.z.p0(android.content.Context,int)void
+way	13.8.1-261023.0.1	sc_score_cache_minus	in com.miui.securityscan.scanner.ScoreManager; numbers 259200000, 172800000, 86400000, 43200000, 21600000	com.miui.securityscan.scanner.ScoreManager.f()int
+way	13.8.1-261023.0.1	sc_score_get_current	in com.miui.securityscan.scanner.ScoreManager; numbers 41, 100, 0	com.miui.securityscan.scanner.ScoreManager.j()int
+way	13.8.1-261023.0.1	sc_score_minus_predict	in com.miui.securityscan.scanner.ScoreManager; using "getMinusPredictScore"	com.miui.securityscan.scanner.ScoreManager.q()int
+way	13.8.1-261023.0.1	sc_screen_ad_utils	using "ScreenAdUtils", "adSwitchOff"	gk.u
+way	13.8.1-261023.0.1	sc_sidebar_recommend_loader	using "ANTI.V2RecommendLoader", " recommend apps (social="	f4.l0.b()java.util.ArrayList
+way	13.8.1-261023.0.1	sc_video_toolbox_board_temp	using "VideoToolboxTempMonitor", "read board temp fail, node="	hb.m.q()float
+way	13.8.1-261023.0.1	sc_wakepath_confirm_allow	in com.miui.wakepath.ui.ConfirmStartActivity; using "remountFileException!"	com.miui.wakepath.ui.ConfirmStartActivity.J0(boolean)void

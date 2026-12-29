@@ -1,0 +1,101 @@
+hook	9.7.3	system_updater_control_android_ver_B2.Z_a	B2.Z.a()java.lang.String
+hook	9.7.3	system_updater_control_android_ver_a	f0.l.A()java.lang.String
+hook	9.7.3	system_updater_control_android_ver_f0.l_z	f0.l.z()java.lang.String
+hook	9.7.3	system_updater_control_android_ver_x2.t_m	x2.t.m()java.lang.String
+hook	9.7.3	system_updater_control_autodl_k_3	com.android.updater.AutoDownloadManager.k(android.content.Context,com.android.updater.UpdateInfo,com.android.updater.AutoDownloadManager$ServerPolicy)boolean
+hook	9.7.3	system_updater_control_autodl_l_3	com.android.updater.AutoDownloadManager.l(android.content.Context,com.android.updater.UpdateInfo,com.android.updater.AutoDownloadManager$ServerPolicy)boolean
+hook	9.7.3	system_updater_control_autodl_m_3	com.android.updater.AutoDownloadManager.m(android.content.Context,com.android.updater.UpdateInfo,com.android.updater.policy.Policy)boolean
+hook	9.7.3	system_updater_control_autodl_n_1	com.android.updater.AutoDownloadManager.n(com.android.updater.AutoDownloadManager$ServerPolicy)boolean
+hook	9.7.3	system_updater_control_autodl_o_2	com.android.updater.AutoDownloadManager.o(com.android.updater.UpdateInfo,com.android.updater.AutoDownloadManager$ServerPolicy)boolean
+hook	9.7.3	system_updater_control_autodl_p_2	com.android.updater.AutoDownloadManager.p(android.content.Context,com.android.updater.policy.Policy)boolean
+hook	9.7.3	system_updater_control_block_dialog_create	com.android.updater.NewVersionDialogActivity.onCreate(android.os.Bundle)void
+hook	9.7.3	system_updater_control_block_dialog_new_intent	com.android.updater.NewVersionDialogActivity.onNewIntent(android.content.Intent)void
+hook	9.7.3	system_updater_control_block_dialog_resume	com.android.updater.NewVersionDialogActivity.onResume()void
+hook	9.7.3	system_updater_control_block_dialog_u0	com.android.updater.NewVersionDialogActivity.U0(int)void
+hook	9.7.3	system_updater_control_mod_device_h	f0.l.H()java.lang.String
+hook	9.7.3	system_updater_control_older_patch_2	android.os.UpdateEngine.applyPayload(android.content.res.AssetFileDescriptor,java.lang.String[])void
+hook	9.7.3	system_updater_control_older_patch_4	android.os.UpdateEngine.applyPayload(java.lang.String,long,long,java.lang.String[])void
+hook	9.7.3	system_updater_control_os_inc_B2.m4	B2.m4.u()java.lang.String
+hook	9.7.3	system_updater_control_os_inc_f0.l	f0.l.R()java.lang.String
+hook	9.7.3	system_updater_control_os_inc_x2.t	x2.t.l()java.lang.String
+hook	9.7.3	system_updater_control_os_name_B2.m4	B2.m4.s()java.lang.String
+hook	9.7.3	system_updater_control_os_name_f0.l	f0.l.Z()java.lang.String
+hook	9.7.3	system_updater_control_ota_get_bool	miui.util.FeatureParser.getBoolean(java.lang.String,boolean)boolean
+hook	9.7.3	system_updater_control_ota_has_feature	miui.util.FeatureParser.hasFeature(java.lang.String,int)boolean
+hook	9.7.3	system_updater_control_ota_l_o1	f0.l.o1()boolean
+hook	9.7.3	system_updater_control_q0_auto_dl	q0.v.b(android.content.Context)boolean
+hook	9.7.3	system_updater_control_sota_ctor_0	com.android.updater.xms.bean.XmsUpdateInfo.<init>(android.os.Parcel)
+hook	9.7.3	system_updater_control_sota_ctor_1	com.android.updater.xms.bean.XmsUpdateInfo.<init>(org.json.JSONObject)
+hook	9.7.3	system_updater_control_sota_getHasXmsUpdate	com.android.updater.xms.bean.XmsUpdateInfo.getHasXmsUpdate()int
+hook	9.7.3	system_updater_control_sota_getPkgCnt	com.android.updater.xms.bean.XmsUpdateInfo.getPkgCnt()int
+hook	9.7.3	system_updater_control_sota_getPkgs	com.android.updater.xms.bean.XmsUpdateInfo.getPkgs()java.util.List
+hook	9.7.3	system_updater_control_sota_getPkgsFromJson	com.android.updater.xms.bean.XmsUpdateInfo.getPkgsFromJson(org.json.JSONObject)java.util.List
+hook	9.7.3	system_updater_control_sota_parcel	com.android.updater.xms.bean.XmsUpdateInfo.readFromParcel(android.os.Parcel)void
+hook	9.7.3	system_updater_control_xms_ver_q0.x	q0.x.E()java.lang.String
+hook	9.7.9	system_updater_control_android_ver_B2.Z_a	B2.Z.a()java.lang.String
+hook	9.7.9	system_updater_control_android_ver_a	f0.l.A()java.lang.String
+hook	9.7.9	system_updater_control_android_ver_f0.l_z	f0.l.z()java.lang.String
+hook	9.7.9	system_updater_control_android_ver_x2.t_m	x2.t.m()java.lang.String
+hook	9.7.9	system_updater_control_autodl_k_3	com.android.updater.AutoDownloadManager.k(android.content.Context,com.android.updater.UpdateInfo,com.android.updater.AutoDownloadManager$ServerPolicy)boolean
+hook	9.7.9	system_updater_control_autodl_l_3	com.android.updater.AutoDownloadManager.l(android.content.Context,com.android.updater.UpdateInfo,com.android.updater.AutoDownloadManager$ServerPolicy)boolean
+hook	9.7.9	system_updater_control_autodl_m_3	com.android.updater.AutoDownloadManager.m(android.content.Context,com.android.updater.UpdateInfo,com.android.updater.policy.Policy)boolean
+hook	9.7.9	system_updater_control_autodl_n_1	com.android.updater.AutoDownloadManager.n(com.android.updater.AutoDownloadManager$ServerPolicy)boolean
+hook	9.7.9	system_updater_control_autodl_o_2	com.android.updater.AutoDownloadManager.o(com.android.updater.UpdateInfo,com.android.updater.AutoDownloadManager$ServerPolicy)boolean
+hook	9.7.9	system_updater_control_autodl_p_2	com.android.updater.AutoDownloadManager.p(android.content.Context,com.android.updater.policy.Policy)boolean
+hook	9.7.9	system_updater_control_block_dialog_create	com.android.updater.NewVersionDialogActivity.onCreate(android.os.Bundle)void
+hook	9.7.9	system_updater_control_block_dialog_new_intent	com.android.updater.NewVersionDialogActivity.onNewIntent(android.content.Intent)void
+hook	9.7.9	system_updater_control_block_dialog_resume	com.android.updater.NewVersionDialogActivity.onResume()void
+hook	9.7.9	system_updater_control_block_dialog_u0	com.android.updater.NewVersionDialogActivity.U0(int)void
+hook	9.7.9	system_updater_control_mod_device_h	f0.l.H()java.lang.String
+hook	9.7.9	system_updater_control_older_patch_2	android.os.UpdateEngine.applyPayload(android.content.res.AssetFileDescriptor,java.lang.String[])void
+hook	9.7.9	system_updater_control_older_patch_4	android.os.UpdateEngine.applyPayload(java.lang.String,long,long,java.lang.String[])void
+hook	9.7.9	system_updater_control_os_inc_B2.l4	B2.l4.u()java.lang.String
+hook	9.7.9	system_updater_control_os_inc_f0.l	f0.l.R()java.lang.String
+hook	9.7.9	system_updater_control_os_inc_x2.t	x2.t.l()java.lang.String
+hook	9.7.9	system_updater_control_os_name_B2.l4	B2.l4.s()java.lang.String
+hook	9.7.9	system_updater_control_os_name_f0.l	f0.l.Z()java.lang.String
+hook	9.7.9	system_updater_control_ota_get_bool	miui.util.FeatureParser.getBoolean(java.lang.String,boolean)boolean
+hook	9.7.9	system_updater_control_ota_has_feature	miui.util.FeatureParser.hasFeature(java.lang.String,int)boolean
+hook	9.7.9	system_updater_control_ota_l_o1	f0.l.o1()boolean
+hook	9.7.9	system_updater_control_q0_auto_dl	q0.v.b(android.content.Context)boolean
+hook	9.7.9	system_updater_control_sota_ctor_0	com.android.updater.xms.bean.XmsUpdateInfo.<init>(android.os.Parcel)
+hook	9.7.9	system_updater_control_sota_ctor_1	com.android.updater.xms.bean.XmsUpdateInfo.<init>(org.json.JSONObject)
+hook	9.7.9	system_updater_control_sota_getHasXmsUpdate	com.android.updater.xms.bean.XmsUpdateInfo.getHasXmsUpdate()int
+hook	9.7.9	system_updater_control_sota_getPkgCnt	com.android.updater.xms.bean.XmsUpdateInfo.getPkgCnt()int
+hook	9.7.9	system_updater_control_sota_getPkgs	com.android.updater.xms.bean.XmsUpdateInfo.getPkgs()java.util.List
+hook	9.7.9	system_updater_control_sota_getPkgsFromJson	com.android.updater.xms.bean.XmsUpdateInfo.getPkgsFromJson(org.json.JSONObject)java.util.List
+hook	9.7.9	system_updater_control_sota_parcel	com.android.updater.xms.bean.XmsUpdateInfo.readFromParcel(android.os.Parcel)void
+hook	9.7.9	system_updater_control_xms_ver_q0.x	q0.x.G()java.lang.String
+way	9.7.3	upd_android	build f0.l.z, x2.t.m	f0.l.z()java.lang.String x2.t.m()java.lang.String
+way	9.7.3	upd_android	without ""; reading Landroid/os/Build$VERSION;->RELEASE:Ljava/lang/String;	f0.l.z()java.lang.String x2.t.m()java.lang.String
+way	9.7.3	upd_android_long	build B2.Z.a	B2.Z.a()java.lang.String
+way	9.7.3	upd_android_long	using "-"; reading Landroid/os/Build$VERSION;->RELEASE:Ljava/lang/String;	B2.Z.a()java.lang.String
+way	9.7.3	upd_android_short	build f0.l.A	f0.l.A()java.lang.String
+way	9.7.3	upd_android_short	using ".0"; calling Ljava/lang/String;->split(Ljava/lang/String;)[Ljava/lang/String;; reading Landroid/os/Build$VERSION;->RELEASE:Ljava/lang/String;	f0.l.A()java.lang.String
+way	9.7.3	upd_auto_download	build q0.v.b	q0.v.b(android.content.Context)boolean
+way	9.7.3	upd_auto_download	using "auto_download"; calling Landroid/provider/Settings$Secure;->putInt(Landroid/content/ContentResolver;Ljava/lang/String;I)Z	q0.v.b(android.content.Context)boolean
+way	9.7.3	upd_auto_download_rules	build com.android.updater.AutoDownloadManager.k, com.android.updater.AutoDownloadManager.l, com.android.updater.AutoDownloadManager.m, com.android.updater.AutoDownloadManager.n, com.android.updater.AutoDownloadManager.o, com.android.updater.AutoDownloadManager.p	com.android.updater.AutoDownloadManager.k(android.content.Context,com.android.updater.UpdateInfo,com.android.updater.AutoDownloadManager$ServerPolicy)boolean com.android.updater.AutoDownloadManager.l(android.content.Context,com.android.updater.UpdateInfo,com.android.updater.AutoDownloadManager$ServerPolicy)boolean com.android.updater.AutoDownloadManager.m(android.content.Context,com.android.updater.UpdateInfo,com.android.updater.policy.Policy)boolean com.android.updater.AutoDownloadManager.n(com.android.updater.AutoDownloadManager$ServerPolicy)boolean com.android.updater.AutoDownloadManager.o(com.android.updater.UpdateInfo,com.android.updater.AutoDownloadManager$ServerPolicy)boolean com.android.updater.AutoDownloadManager.p(android.content.Context,com.android.updater.policy.Policy)boolean
+way	9.7.3	upd_auto_download_rules	in com.android.updater.AutoDownloadManager	com.android.updater.AutoDownloadManager.k(android.content.Context,com.android.updater.UpdateInfo,com.android.updater.AutoDownloadManager$ServerPolicy)boolean com.android.updater.AutoDownloadManager.l(android.content.Context,com.android.updater.UpdateInfo,com.android.updater.AutoDownloadManager$ServerPolicy)boolean com.android.updater.AutoDownloadManager.m(android.content.Context,com.android.updater.UpdateInfo,com.android.updater.policy.Policy)boolean com.android.updater.AutoDownloadManager.n(com.android.updater.AutoDownloadManager$ServerPolicy)boolean com.android.updater.AutoDownloadManager.o(com.android.updater.UpdateInfo,com.android.updater.AutoDownloadManager$ServerPolicy)boolean com.android.updater.AutoDownloadManager.p(android.content.Context,com.android.updater.policy.Policy)boolean
+way	9.7.3	upd_mod_device	build f0.l.H	f0.l.H()java.lang.String
+way	9.7.3	upd_mod_device	using "ro.product.mod_device", "_pro"	f0.l.H()java.lang.String
+way	9.7.3	upd_new_version_dialog	build com.android.updater.NewVersionDialogActivity.U0	com.android.updater.NewVersionDialogActivity.U0(int)void
+way	9.7.3	upd_new_version_dialog	in com.android.updater.NewVersionDialogActivity; using "NEW_VER_DIALOG_COUNT = "	com.android.updater.NewVersionDialogActivity.U0(int)void
+way	9.7.3	upd_os_incremental_all	build f0.l.R, B2.m4.u, x2.t.l	B2.m4.u()java.lang.String f0.l.R()java.lang.String x2.t.l()java.lang.String
+way	9.7.3	upd_os_incremental_all	using "ro.mi.os.version.incremental"	B2.m4.u()java.lang.String f0.l.R()java.lang.String x2.t.l()java.lang.String
+way	9.7.3	upd_os_short_name_all	build f0.l.Z, B2.m4.s	B2.m4.s()java.lang.String f0.l.Z()java.lang.String
+way	9.7.3	upd_os_short_name_all	using "ro.mi.os.version.name"	B2.m4.s()java.lang.String f0.l.Z()java.lang.String
+way	9.7.3	upd_validates_time	build f0.l.o1	f0.l.o1()boolean
+way	9.7.3	upd_validates_time	using "support_ota_validate"	f0.l.o1()boolean
+way	9.7.3	upd_xms_version_all	build q0.x.E	q0.x.E()java.lang.String
+way	9.7.3	upd_xms_version_all	using "persist.sys.xms.version"	q0.x.E()java.lang.String
+way	9.7.9	upd_android	without ""; reading Landroid/os/Build$VERSION;->RELEASE:Ljava/lang/String;	f0.l.z()java.lang.String x2.t.m()java.lang.String
+way	9.7.9	upd_android_long	using "-"; reading Landroid/os/Build$VERSION;->RELEASE:Ljava/lang/String;	B2.Z.a()java.lang.String
+way	9.7.9	upd_android_short	using ".0"; calling Ljava/lang/String;->split(Ljava/lang/String;)[Ljava/lang/String;; reading Landroid/os/Build$VERSION;->RELEASE:Ljava/lang/String;	f0.l.A()java.lang.String
+way	9.7.9	upd_auto_download	using "auto_download"; calling Landroid/provider/Settings$Secure;->putInt(Landroid/content/ContentResolver;Ljava/lang/String;I)Z	q0.v.b(android.content.Context)boolean
+way	9.7.9	upd_auto_download_rules	in com.android.updater.AutoDownloadManager	com.android.updater.AutoDownloadManager.k(android.content.Context,com.android.updater.UpdateInfo,com.android.updater.AutoDownloadManager$ServerPolicy)boolean com.android.updater.AutoDownloadManager.l(android.content.Context,com.android.updater.UpdateInfo,com.android.updater.AutoDownloadManager$ServerPolicy)boolean com.android.updater.AutoDownloadManager.m(android.content.Context,com.android.updater.UpdateInfo,com.android.updater.policy.Policy)boolean com.android.updater.AutoDownloadManager.n(com.android.updater.AutoDownloadManager$ServerPolicy)boolean com.android.updater.AutoDownloadManager.o(com.android.updater.UpdateInfo,com.android.updater.AutoDownloadManager$ServerPolicy)boolean com.android.updater.AutoDownloadManager.p(android.content.Context,com.android.updater.policy.Policy)boolean
+way	9.7.9	upd_mod_device	using "ro.product.mod_device", "_pro"	f0.l.H()java.lang.String
+way	9.7.9	upd_new_version_dialog	in com.android.updater.NewVersionDialogActivity; using "NEW_VER_DIALOG_COUNT = "	com.android.updater.NewVersionDialogActivity.U0(int)void
+way	9.7.9	upd_os_incremental_all	using "ro.mi.os.version.incremental"	B2.l4.u()java.lang.String f0.l.R()java.lang.String x2.t.l()java.lang.String
+way	9.7.9	upd_os_short_name_all	using "ro.mi.os.version.name"	B2.l4.s()java.lang.String f0.l.Z()java.lang.String
+way	9.7.9	upd_validates_time	using "support_ota_validate"	f0.l.o1()boolean
+way	9.7.9	upd_xms_version_all	using "persist.sys.xms.version"	q0.x.G()java.lang.String
