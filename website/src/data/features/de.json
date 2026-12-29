@@ -1,2009 +1,1947 @@
 [
- {
-  "id": "status-bar",
-  "title": "Statusleiste",
-  "summary": "Layout, Uhr, Signal, Wi-Fi, Akku, Datenrate",
-  "pages": [
-   {
-    "id": "LAYOUT",
-    "title": "Layout",
-    "scopes": [],
-    "settings": [
-     {
-      "title": "Größe der Leiste",
-      "note": "Skaliert Uhr, Benachrichtigungs- und Systemsymbole gemeinsam. Die Größen einzelner Symbole gelten zusätzlich"
-     },
-     {
-      "title": "Vertikale Position der Leiste",
-      "note": "Positive Werte verschieben nach unten, negative nach oben. Ändert nur die obere Statusleiste, nicht Kontrollzentrum oder Sperrbildschirm"
-     },
-     {
-      "title": "Vom System ausgeblendete Symbole anzeigen"
-     },
-     {
-      "title": "Max. Benachrichtigungssymbole"
-     },
-     {
-      "title": "Benachrichtigungssymbole in zwei Zeilen",
-      "note": "Kleiner neben der Uhr und alle, für die Platz ist"
-     },
-     {
-      "title": "Größe der Symbole in zwei Zeilen"
-     },
-     {
-      "title": "Einfarbige Benachrichtigungssymbole",
-      "note": "Die Symbole der Apps für die Statusleiste statt der App-Symbole. Gilt für neue Benachrichtigungen"
-     },
-     {
-      "title": "Weckersymbol nur vor dem Klingeln anzeigen"
-     },
-     {
-      "title": "Symbolfarbe folgt dem Hintergrund"
-     }
+  {
+    "id": "status-bar",
+    "title": "Statusleiste",
+    "summary": "Layout, Uhr, Signal, Wi-Fi, Akku, Datenrate",
+    "pages": [
+      {
+        "id": "LAYOUT",
+        "title": "Layout",
+        "scopes": [],
+        "settings": [
+          {
+            "title": "Größe der Leiste",
+            "note": "Skaliert Uhr, Benachrichtigungs- und Systemsymbole gemeinsam. Die Größen einzelner Symbole gelten zusätzlich"
+          },
+          {
+            "title": "Vertikale Position der Leiste",
+            "note": "Positive Werte verschieben nach unten, negative nach oben. Ändert nur die obere Statusleiste, nicht Kontrollzentrum oder Sperrbildschirm"
+          },
+          {
+            "title": "Vom System ausgeblendete Symbole anzeigen"
+          },
+          {
+            "title": "Max. Benachrichtigungssymbole"
+          },
+          {
+            "title": "Benachrichtigungssymbole in zwei Zeilen",
+            "note": "Kleiner neben der Uhr und alle, für die Platz ist"
+          },
+          {
+            "title": "Größe der Symbole in zwei Zeilen"
+          },
+          {
+            "title": "Einfarbige Benachrichtigungssymbole",
+            "note": "Die Symbole der Apps für die Statusleiste statt der App-Symbole. Gilt für neue Benachrichtigungen"
+          },
+          {
+            "title": "Weckersymbol nur vor dem Klingeln anzeigen"
+          },
+          {
+            "title": "Symbolfarbe folgt dem Hintergrund"
+          }
+        ]
+      },
+      {
+        "id": "DUAL_ROW",
+        "title": "Zwei Zeilen",
+        "scopes": [],
+        "settings": [
+          {
+            "title": "Zweizeilige Statusleiste",
+            "note": "Die Höhe bleibt gleich. Im Querformat gibt es nur eine Zeile"
+          },
+          {
+            "title": "Inhalt"
+          },
+          {
+            "title": "Größe der oberen Zeile"
+          },
+          {
+            "title": "Größe der unteren Zeile"
+          },
+          {
+            "title": "Abstand der Zeilen"
+          },
+          {
+            "title": "Abstand zwischen Elementen"
+          },
+          {
+            "title": "Einzug der unteren Zeile"
+          }
+        ]
+      },
+      {
+        "id": "FUSED_ICON",
+        "title": "Kombiniertes Symbol",
+        "scopes": [],
+        "settings": [
+          {
+            "title": "Kombiniertes Symbol",
+            "note": "Akku, WLAN und Signal beider SIMs in einem Symbol, anstelle des Akkus"
+          },
+          {
+            "title": "Aussehen"
+          },
+          {
+            "title": "Ersetzte Symbole ausblenden",
+            "note": "WLAN oder Mobilfunksignal des Systems verschwinden, wenn das kombinierte Symbol sie zeigt"
+          },
+          {
+            "title": "So hoch wie beide Zeilen",
+            "note": "Bei zweizeiliger Statusleiste. Aus: in einer Zeile wie der Akku"
+          }
+        ]
+      },
+      {
+        "id": "ICON_VISIBILITY",
+        "title": "Sichtbare Symbole",
+        "scopes": [],
+        "settings": []
+      },
+      {
+        "id": "ICON_ARRANGEMENT",
+        "title": "Symbolanordnung",
+        "scopes": [],
+        "settings": [
+          {
+            "title": "Symbolreihenfolge anpassen"
+          },
+          {
+            "title": "Inaktive Symbole nach vorn verschieben"
+          },
+          {
+            "title": "Reihenfolge bearbeiten"
+          },
+          {
+            "title": "Einige Symbole links anzeigen",
+            "note": "Zwischen Uhr und Benachrichtigungssymbolen"
+          },
+          {
+            "title": "Nur wenn entsperrt"
+          },
+          {
+            "title": "Statussymbole kombinieren",
+            "note": "Von „Bitte nicht stören“, „Lautlos“, Wecker und Standort erscheint nur das Symbol mit der höchsten Priorität. Zum Ändern der Priorität halten und ziehen"
+          },
+          {
+            "title": "Priorität im kombinierten Symbol"
+          }
+        ]
+      },
+      {
+        "id": "TAP_GESTURES",
+        "title": "Tippgesten",
+        "scopes": [],
+        "settings": [
+          {
+            "title": "Tippen auf leere Fläche"
+          },
+          {
+            "title": "Doppeltippen auf leere Fläche"
+          }
+        ]
+      },
+      {
+        "id": "CLOCK",
+        "title": "Uhr",
+        "scopes": [],
+        "settings": [
+          {
+            "title": "Große Uhr in der Benachrichtigungsleiste zentrieren",
+            "note": "Im Hochformat stehen Datum und Uhrzeit mittig untereinander, das Datum oben"
+          },
+          {
+            "title": "Uhrgröße in der Benachrichtigungsleiste",
+            "note": "Bei Platzmangel wird die Uhr automatisch verkleinert"
+          },
+          {
+            "title": "Datumsformat im Benachrichtigungsbereich"
+          },
+          {
+            "title": "Statusleistenuhr anpassen"
+          },
+          {
+            "title": "Teile einzeln gestalten",
+            "note": "Jeder Teil hat eigene Größe, Stärke, Farbe, Position und Hintergrund"
+          },
+          {
+            "title": "Als Code bearbeiten",
+            "note": "Zum Teilen kopieren oder einen fremden Stil einfügen"
+          },
+          {
+            "title": "Zeitformat anpassen",
+            "note": "Formate für Uhrzeit und Datum selbst eingeben"
+          },
+          {
+            "title": "Sekunden anzeigen"
+          },
+          {
+            "title": "Führende Null bei Stunden (09:05)"
+          },
+          {
+            "title": "AM/PM anzeigen"
+          },
+          {
+            "title": "Breite bei Ziffernwechsel beibehalten"
+          },
+          {
+            "title": "Animation beim Ziffernwechsel ausblenden"
+          },
+          {
+            "title": "Uhrfarbe folgt dem Hintergrund"
+          },
+          {
+            "title": "Datumsuhr im Tablet-Stil ausblenden"
+          },
+          {
+            "title": "Uhrzeit in der Statusleiste"
+          },
+          {
+            "title": "Große Uhr der Benachrichtigungsleiste"
+          },
+          {
+            "title": "Datumsformat"
+          },
+          {
+            "title": "Uhrzeit im Querformat"
+          },
+          {
+            "title": "Datum im Kontrollzentrum"
+          },
+          {
+            "title": "Schriftgröße"
+          },
+          {
+            "title": "Abstand links"
+          },
+          {
+            "title": "Abstand rechts"
+          },
+          {
+            "title": "Zweizeilige Ausrichtung"
+          },
+          {
+            "title": "Zeilenabstand"
+          }
+        ]
+      },
+      {
+        "id": "FONT",
+        "title": "Schriftart und Schriftstärke",
+        "scopes": [],
+        "settings": [
+          {
+            "title": "Schrift der Statusleiste anpassen"
+          },
+          {
+            "title": "Schriftquelle"
+          },
+          {
+            "title": "Uhrzeit in der Statusleiste"
+          },
+          {
+            "title": "Datum in der Statusleiste"
+          },
+          {
+            "title": "Große Uhrzeit der Benachrichtigungsleiste"
+          },
+          {
+            "title": "Datum im Kontrollzentrum"
+          },
+          {
+            "title": "Anbieter auf dem Sperrbildschirm"
+          },
+          {
+            "title": "Mobilfunknetztyp"
+          },
+          {
+            "title": "Akkustand in Prozent"
+          },
+          {
+            "title": "Datenrate"
+          }
+        ]
+      },
+      {
+        "id": "MOBILE",
+        "title": "Mobilfunksignal",
+        "scopes": [],
+        "settings": [
+          {
+            "title": "Nur Daten-SIM anzeigen"
+          },
+          {
+            "title": "Signal von SIM 1 ausblenden"
+          },
+          {
+            "title": "Signal von SIM 2 ausblenden"
+          },
+          {
+            "title": "„Keine SIM“-Symbol ausblenden"
+          },
+          {
+            "title": "Datenaktivitätspfeile ausblenden"
+          },
+          {
+            "title": "Roaming-Symbol ausblenden"
+          },
+          {
+            "title": "Kleines Roaming-Zeichen ausblenden"
+          },
+          {
+            "title": "Alle Roaming-Anzeigen ausblenden"
+          },
+          {
+            "title": "VoLTE-Symbol ausblenden"
+          },
+          {
+            "title": "VoLTE-Symbol ohne Netz ausblenden"
+          },
+          {
+            "title": "VoWiFi-Symbol ausblenden"
+          },
+          {
+            "title": "HD-Anrufsymbol ausblenden"
+          }
+        ]
+      },
+      {
+        "id": "STACKED_SIGNAL",
+        "title": "Gestapeltes Signal",
+        "scopes": [],
+        "settings": [
+          {
+            "title": "Gestapeltes Signalsymbol anzeigen"
+          },
+          {
+            "title": "Symbolstil"
+          },
+          {
+            "title": "Symbolgröße"
+          },
+          {
+            "title": "Deckkraft aktiver Balken"
+          },
+          {
+            "title": "Deckkraft inaktiver Balken"
+          },
+          {
+            "title": "Deckkraft ohne Netz"
+          },
+          {
+            "title": "Kleinen Netztyp im Symbol anzeigen"
+          },
+          {
+            "title": "Großen Netztyp neben dem Symbol anzeigen"
+          },
+          {
+            "title": "Vertikale Position des großen Netztyps"
+          },
+          {
+            "title": "Netztyp ohne Datenverbindung ausblenden"
+          }
+        ]
+      },
+      {
+        "id": "NETWORK_TYPE",
+        "title": "Netztyp (5G / 4G)",
+        "scopes": [],
+        "settings": [
+          {
+            "title": "Netztyp separat anzeigen"
+          },
+          {
+            "title": "Netztyp rechts vom Signal anzeigen"
+          },
+          {
+            "title": "Netztyp (5G / 4G) ausblenden"
+          },
+          {
+            "title": "Netztyp bei Wi-Fi ausblenden"
+          },
+          {
+            "title": "Netztyp-Text anpassen"
+          },
+          {
+            "title": "Alle 15 Texte bearbeiten"
+          },
+          {
+            "title": "A in 5GA anpassen"
+          },
+          {
+            "title": "Größe des A"
+          },
+          {
+            "title": "Breite des A"
+          },
+          {
+            "title": "A nach oben verschieben"
+          },
+          {
+            "title": "Abstand vor dem A"
+          },
+          {
+            "title": "Netztyp-Schrift"
+          },
+          {
+            "title": "Netztyp-Schriftstärke"
+          },
+          {
+            "title": "Netztyp-Textbreite"
+          },
+          {
+            "title": "Netztyp-Schriftgröße"
+          },
+          {
+            "title": "Vertikale Position des Netztyps"
+          }
+        ]
+      },
+      {
+        "id": "WIFI",
+        "title": "Wi-Fi",
+        "scopes": [],
+        "settings": [
+          {
+            "title": "Stil des Wi-Fi-Symbols"
+          },
+          {
+            "title": "Symbolgröße"
+          },
+          {
+            "title": "Abstand links"
+          },
+          {
+            "title": "Abstand rechts"
+          },
+          {
+            "title": "Wi-Fi-Generation am Symbol (5/6/7)"
+          },
+          {
+            "title": "Text der Wi-Fi-Generation anpassen"
+          },
+          {
+            "title": "Wi-Fi-Aktivitätspfeile ausblenden"
+          },
+          {
+            "title": "Aktivitätspfeile rechts anzeigen"
+          },
+          {
+            "title": "Symbol bei Wi-Fi ohne Internet ausblenden",
+            "note": "Das Wi-Fi-Symbol wird nicht angezeigt, wenn die Verbindung keinen Internetzugriff hat"
+          },
+          {
+            "title": "Mobilfunk- und Wi-Fi-Symbol tauschen",
+            "note": "Zeigt das Wi-Fi-Symbol links neben dem Mobilfunksignal an"
+          }
+        ]
+      },
+      {
+        "id": "NET_SPEED",
+        "title": "Datenrate",
+        "scopes": [],
+        "settings": [
+          {
+            "title": "Anzeige der Datenrate anpassen"
+          },
+          {
+            "title": "Anzeigestil"
+          },
+          {
+            "title": "Einheitenformat"
+          },
+          {
+            "title": "Zweizeilige Ausrichtung"
+          },
+          {
+            "title": "Aktualisierungsintervall"
+          },
+          {
+            "title": "Textgröße"
+          },
+          {
+            "title": "Wert und Pfeil tauschen"
+          },
+          {
+            "title": "Bei niedriger Rate ausblenden"
+          },
+          {
+            "title": "Unterhalb dieser Rate ausblenden"
+          }
+        ]
+      },
+      {
+        "id": "BATTERY",
+        "title": "Akku",
+        "scopes": [],
+        "settings": [
+          {
+            "title": "Stil in der Statusleiste"
+          },
+          {
+            "title": "Stil im Kontrollzentrum"
+          },
+          {
+            "title": "Ladeblitz ausblenden"
+          },
+          {
+            "title": "Symbol und Prozent tauschen"
+          },
+          {
+            "title": "Größe des Akkusymbols"
+          },
+          {
+            "title": "Zahl im Symbol mitskalieren",
+            "note": "Wenn aus, ändert sich nur die Größe des Symbols"
+          },
+          {
+            "title": "Schriftgröße Prozent außen"
+          },
+          {
+            "title": "Schriftgröße Prozent innen"
+          },
+          {
+            "title": "Vertikale Position des Prozentzeichens"
+          },
+          {
+            "title": "Abstand links"
+          },
+          {
+            "title": "Abstand rechts"
+          }
+        ]
+      },
+      {
+        "id": "BATTERY_INFO",
+        "title": "Live-Hardwareinfos",
+        "scopes": [],
+        "settings": [
+          {
+            "title": "Live-Hardwareinfos in der Statusleiste anzeigen"
+          },
+          {
+            "title": "Temperatur (°C)"
+          },
+          {
+            "title": "Temperaturquelle"
+          },
+          {
+            "title": "Stromstärke (mA)"
+          },
+          {
+            "title": "Leistung (W)"
+          },
+          {
+            "title": "Nur beim Laden"
+          },
+          {
+            "title": "Zweizeilig anzeigen"
+          },
+          {
+            "title": "Links vom Akku anzeigen"
+          },
+          {
+            "title": "Umgekehrte Reihenfolge"
+          },
+          {
+            "title": "Stromstärke immer positiv anzeigen"
+          },
+          {
+            "title": "Umrechnung der Stromstärke"
+          },
+          {
+            "title": "Temperatur mit Nachkommastellen"
+          },
+          {
+            "title": "Einheiten ausblenden"
+          },
+          {
+            "title": "Fettschrift"
+          },
+          {
+            "title": "Feste Breite"
+          },
+          {
+            "title": "Aktualisierungsintervall"
+          },
+          {
+            "title": "Schriftgröße"
+          }
+        ]
+      }
     ]
-   },
-   {
-    "id": "DUAL_ROW",
-    "title": "Zwei Zeilen",
-    "scopes": [],
-    "settings": [
-     {
-      "title": "Zweizeilige Statusleiste",
-      "note": "Die Höhe bleibt gleich. Im Querformat gibt es nur eine Zeile"
-     },
-     {
-      "title": "Inhalt"
-     },
-     {
-      "title": "Größe der oberen Zeile"
-     },
-     {
-      "title": "Größe der unteren Zeile"
-     },
-     {
-      "title": "Abstand der Zeilen"
-     },
-     {
-      "title": "Abstand zwischen Elementen"
-     },
-     {
-      "title": "Einzug der unteren Zeile"
-     }
-    ]
-   },
-   {
-    "id": "FUSED_ICON",
-    "title": "Kombiniertes Symbol",
-    "scopes": [],
-    "settings": [
-     {
-      "title": "Kombiniertes Symbol",
-      "note": "Akku, WLAN und Signal beider SIMs in einem Symbol, anstelle des Akkus"
-     },
-     {
-      "title": "Aussehen"
-     },
-     {
-      "title": "Ersetzte Symbole ausblenden",
-      "note": "WLAN oder Mobilfunksignal des Systems verschwinden, wenn das kombinierte Symbol sie zeigt"
-     },
-     {
-      "title": "So hoch wie beide Zeilen",
-      "note": "Bei zweizeiliger Statusleiste. Aus: in einer Zeile wie der Akku"
-     }
-    ]
-   },
-   {
-    "id": "ICON_VISIBILITY",
-    "title": "Sichtbare Symbole",
-    "scopes": [],
-    "settings": []
-   },
-   {
-    "id": "ICON_ARRANGEMENT",
-    "title": "Symbolanordnung",
-    "scopes": [],
-    "settings": [
-     {
-      "title": "Symbolreihenfolge anpassen"
-     },
-     {
-      "title": "Inaktive Symbole nach vorn verschieben"
-     },
-     {
-      "title": "Reihenfolge bearbeiten"
-     },
-     {
-      "title": "Einige Symbole links anzeigen",
-      "note": "Zwischen Uhr und Benachrichtigungssymbolen"
-     },
-     {
-      "title": "Nur wenn entsperrt"
-     },
-     {
-      "title": "Statussymbole kombinieren",
-      "note": "Von „Bitte nicht stören“, „Lautlos“, Wecker und Standort erscheint nur das Symbol mit der höchsten Priorität. Zum Ändern der Priorität halten und ziehen"
-     },
-     {
-      "title": "Priorität im kombinierten Symbol"
-     }
-    ]
-   },
-   {
-    "id": "TAP_GESTURES",
-    "title": "Tippgesten",
-    "scopes": [],
-    "settings": [
-     {
-      "title": "Tippen auf leere Fläche"
-     },
-     {
-      "title": "Doppeltippen auf leere Fläche"
-     }
-    ]
-   },
-   {
-    "id": "CLOCK",
-    "title": "Uhr",
-    "scopes": [],
-    "settings": [
-     {
-      "title": "Große Uhr in der Benachrichtigungsleiste zentrieren",
-      "note": "Im Hochformat stehen Datum und Uhrzeit mittig untereinander, das Datum oben"
-     },
-     {
-      "title": "Uhrgröße in der Benachrichtigungsleiste",
-      "note": "Bei Platzmangel wird die Uhr automatisch verkleinert"
-     },
-     {
-      "title": "Datumsformat im Benachrichtigungsbereich"
-     },
-     {
-      "title": "Statusleistenuhr anpassen"
-     },
-     {
-      "title": "Teile einzeln gestalten",
-      "note": "Jeder Teil hat eigene Größe, Stärke, Farbe, Position und Hintergrund"
-     },
-     {
-      "title": "Als Code bearbeiten",
-      "note": "Zum Teilen kopieren oder einen fremden Stil einfügen"
-     },
-     {
-      "title": "Zeitformat anpassen",
-      "note": "Formate für Uhrzeit und Datum selbst eingeben"
-     },
-     {
-      "title": "Sekunden anzeigen"
-     },
-     {
-      "title": "Führende Null bei Stunden (09:05)"
-     },
-     {
-      "title": "AM/PM anzeigen"
-     },
-     {
-      "title": "Breite bei Ziffernwechsel beibehalten"
-     },
-     {
-      "title": "Animation beim Ziffernwechsel ausblenden"
-     },
-     {
-      "title": "Uhrfarbe folgt dem Hintergrund"
-     },
-     {
-      "title": "Datumsuhr im Tablet-Stil ausblenden"
-     },
-     {
-      "title": "Uhrzeit in der Statusleiste"
-     },
-     {
-      "title": "Große Uhr der Benachrichtigungsleiste"
-     },
-     {
-      "title": "Datumsformat"
-     },
-     {
-      "title": "Uhrzeit im Querformat"
-     },
-     {
-      "title": "Datum im Kontrollzentrum"
-     },
-     {
-      "title": "Schriftgröße"
-     },
-     {
-      "title": "Abstand links"
-     },
-     {
-      "title": "Abstand rechts"
-     },
-     {
-      "title": "Zweizeilige Ausrichtung"
-     },
-     {
-      "title": "Zeilenabstand"
-     }
-    ]
-   },
-   {
-    "id": "FONT",
-    "title": "Schriftart und Schriftstärke",
-    "scopes": [],
-    "settings": [
-     {
-      "title": "Schrift der Statusleiste anpassen"
-     },
-     {
-      "title": "Schriftquelle"
-     },
-     {
-      "title": "Uhrzeit in der Statusleiste"
-     },
-     {
-      "title": "Datum in der Statusleiste"
-     },
-     {
-      "title": "Große Uhrzeit der Benachrichtigungsleiste"
-     },
-     {
-      "title": "Datum im Kontrollzentrum"
-     },
-     {
-      "title": "Anbieter auf dem Sperrbildschirm"
-     },
-     {
-      "title": "Mobilfunknetztyp"
-     },
-     {
-      "title": "Akkustand in Prozent"
-     },
-     {
-      "title": "Datenrate"
-     }
-    ]
-   },
-   {
-    "id": "MOBILE",
-    "title": "Mobilfunksignal",
-    "scopes": [],
-    "settings": [
-     {
-      "title": "Nur Daten-SIM anzeigen"
-     },
-     {
-      "title": "Signal von SIM 1 ausblenden"
-     },
-     {
-      "title": "Signal von SIM 2 ausblenden"
-     },
-     {
-      "title": "„Keine SIM“-Symbol ausblenden"
-     },
-     {
-      "title": "Datenaktivitätspfeile ausblenden"
-     },
-     {
-      "title": "Roaming-Symbol ausblenden"
-     },
-     {
-      "title": "Kleines Roaming-Zeichen ausblenden"
-     },
-     {
-      "title": "Alle Roaming-Anzeigen ausblenden"
-     },
-     {
-      "title": "VoLTE-Symbol ausblenden"
-     },
-     {
-      "title": "VoLTE-Symbol ohne Netz ausblenden"
-     },
-     {
-      "title": "VoWiFi-Symbol ausblenden"
-     },
-     {
-      "title": "HD-Anrufsymbol ausblenden"
-     }
-    ]
-   },
-   {
-    "id": "STACKED_SIGNAL",
-    "title": "Gestapeltes Signal",
-    "scopes": [],
-    "settings": [
-     {
-      "title": "Gestapeltes Signalsymbol anzeigen"
-     },
-     {
-      "title": "Symbolstil"
-     },
-     {
-      "title": "Symbolgröße"
-     },
-     {
-      "title": "Deckkraft aktiver Balken"
-     },
-     {
-      "title": "Deckkraft inaktiver Balken"
-     },
-     {
-      "title": "Deckkraft ohne Netz"
-     },
-     {
-      "title": "Kleinen Netztyp im Symbol anzeigen"
-     },
-     {
-      "title": "Großen Netztyp neben dem Symbol anzeigen"
-     },
-     {
-      "title": "Vertikale Position des großen Netztyps"
-     },
-     {
-      "title": "Netztyp ohne Datenverbindung ausblenden"
-     }
-    ]
-   },
-   {
-    "id": "NETWORK_TYPE",
-    "title": "Netztyp (5G / 4G)",
-    "scopes": [],
-    "settings": [
-     {
-      "title": "Netztyp separat anzeigen"
-     },
-     {
-      "title": "Netztyp rechts vom Signal anzeigen"
-     },
-     {
-      "title": "Netztyp (5G / 4G) ausblenden"
-     },
-     {
-      "title": "Netztyp bei Wi-Fi ausblenden"
-     },
-     {
-      "title": "Netztyp-Text anpassen"
-     },
-     {
-      "title": "Alle 15 Texte bearbeiten"
-     },
-     {
-      "title": "A in 5GA anpassen"
-     },
-     {
-      "title": "Größe des A"
-     },
-     {
-      "title": "Breite des A"
-     },
-     {
-      "title": "A nach oben verschieben"
-     },
-     {
-      "title": "Abstand vor dem A"
-     },
-     {
-      "title": "Netztyp-Schrift"
-     },
-     {
-      "title": "Netztyp-Schriftstärke"
-     },
-     {
-      "title": "Netztyp-Textbreite"
-     },
-     {
-      "title": "Netztyp-Schriftgröße"
-     },
-     {
-      "title": "Vertikale Position des Netztyps"
-     }
-    ]
-   },
-   {
-    "id": "WIFI",
-    "title": "Wi-Fi",
-    "scopes": [],
-    "settings": [
-     {
-      "title": "Stil des Wi-Fi-Symbols"
-     },
-     {
-      "title": "Symbolgröße"
-     },
-     {
-      "title": "Abstand links"
-     },
-     {
-      "title": "Abstand rechts"
-     },
-     {
-      "title": "Wi-Fi-Generation am Symbol (5/6/7)"
-     },
-     {
-      "title": "Text der Wi-Fi-Generation anpassen"
-     },
-     {
-      "title": "Wi-Fi-Aktivitätspfeile ausblenden"
-     },
-     {
-      "title": "Aktivitätspfeile rechts anzeigen"
-     },
-     {
-      "title": "Symbol bei Wi-Fi ohne Internet ausblenden",
-      "note": "Das Wi-Fi-Symbol wird nicht angezeigt, wenn die Verbindung keinen Internetzugriff hat"
-     },
-     {
-      "title": "Mobilfunk- und Wi-Fi-Symbol tauschen",
-      "note": "Zeigt das Wi-Fi-Symbol links neben dem Mobilfunksignal an"
-     }
-    ]
-   },
-   {
-    "id": "NET_SPEED",
-    "title": "Datenrate",
-    "scopes": [],
-    "settings": [
-     {
-      "title": "Anzeige der Datenrate anpassen"
-     },
-     {
-      "title": "Anzeigestil"
-     },
-     {
-      "title": "Einheitenformat"
-     },
-     {
-      "title": "Zweizeilige Ausrichtung"
-     },
-     {
-      "title": "Aktualisierungsintervall"
-     },
-     {
-      "title": "Textgröße"
-     },
-     {
-      "title": "Wert und Pfeil tauschen"
-     },
-     {
-      "title": "Bei niedriger Rate ausblenden"
-     },
-     {
-      "title": "Unterhalb dieser Rate ausblenden"
-     }
-    ]
-   },
-   {
-    "id": "BATTERY",
-    "title": "Akku",
-    "scopes": [],
-    "settings": [
-     {
-      "title": "Stil in der Statusleiste"
-     },
-     {
-      "title": "Stil im Kontrollzentrum"
-     },
-     {
-      "title": "Ladeblitz ausblenden"
-     },
-     {
-      "title": "Symbol und Prozent tauschen"
-     },
-     {
-      "title": "Größe des Akkusymbols"
-     },
-     {
-      "title": "Zahl im Symbol mitskalieren",
-      "note": "Wenn aus, ändert sich nur die Größe des Symbols"
-     },
-     {
-      "title": "Schriftgröße Prozent außen"
-     },
-     {
-      "title": "Schriftgröße Prozent innen"
-     },
-     {
-      "title": "Vertikale Position des Prozentzeichens"
-     },
-     {
-      "title": "Abstand links"
-     },
-     {
-      "title": "Abstand rechts"
-     }
-    ]
-   },
-   {
-    "id": "BATTERY_INFO",
-    "title": "Live-Hardwareinfos",
-    "scopes": [],
-    "settings": [
-     {
-      "title": "Live-Hardwareinfos in der Statusleiste anzeigen"
-     },
-     {
-      "title": "Temperatur (°C)"
-     },
-     {
-      "title": "Temperaturquelle"
-     },
-     {
-      "title": "Stromstärke (mA)"
-     },
-     {
-      "title": "Leistung (W)"
-     },
-     {
-      "title": "Nur beim Laden"
-     },
-     {
-      "title": "Zweizeilig anzeigen"
-     },
-     {
-      "title": "Links vom Akku anzeigen"
-     },
-     {
-      "title": "Umgekehrte Reihenfolge"
-     },
-     {
-      "title": "Stromstärke immer positiv anzeigen"
-     },
-     {
-      "title": "Umrechnung der Stromstärke"
-     },
-     {
-      "title": "Temperatur mit Nachkommastellen"
-     },
-     {
-      "title": "Einheiten ausblenden"
-     },
-     {
-      "title": "Fettschrift"
-     },
-     {
-      "title": "Feste Breite"
-     },
-     {
-      "title": "Aktualisierungsintervall"
-     },
-     {
-      "title": "Schriftgröße"
-     }
-    ]
-   }
-  ]
- },
- {
-  "id": "hyperisland",
-  "title": "HyperIsland",
-  "summary": "Daueranzeige, App-Benachrichtigungen, schwebende Fenster",
-  "pages": [
-   {
-    "id": "HYPERISLAND",
+  },
+  {
+    "id": "hyperisland",
     "title": "HyperIsland",
-    "scopes": [
-     "System-UI und Kontrollzentrum",
-     "Sicherheits-App"
-    ],
-    "settings": [
-     {
-      "title": "HyperIsland immer anzeigen",
-      "note": "Bleibt auf dem Startbildschirm, in Apps, auf dem Sperrbildschirm sowie über Benachrichtigungen und Kontrollzentrum sichtbar"
-     },
-     {
-      "title": "Breite bei Daueranzeige"
-     },
-     {
-      "title": "Höhe bei Daueranzeige"
-     },
-     {
-      "title": "Vertikale Position"
-     },
-     {
-      "title": "Beim Antippen federn und vibrieren",
-      "note": "Von dort nach unten wischen und zum Anfang tippen geht weiterhin"
-     },
-     {
-      "title": "HyperIsland-Benachrichtigungen für alle Apps erlauben",
-      "note": "Nicht mehr auf die Liste des Systems beschränkt, die App selbst muss aber Fokus-Benachrichtigungen unterstützen"
-     },
-     {
-      "title": "Schwebende Fenster aus HyperIsland für Medien-Apps erlauben",
-      "note": "Zum Öffnen auf einer Musik- oder Videokapsel in HyperIsland nach unten wischen"
-     },
-     {
-      "title": "Status-Toasts ausblenden",
-      "note": "Keine Leiste mehr am oberen Rand, wenn sich Laden, Lautlos-Modus oder andere Systemzustände ändern"
-     },
-     {
-      "title": "Fortschritt anderer Apps in HyperIsland anzeigen",
-      "note": "Fortschrittsbenachrichtigungen zu Downloads, Essenslieferungen, Fahrten und Ähnlichem erscheinen als Kapseln"
-     },
-     {
-      "title": "KI-Zusammenfassungen von Benachrichtigungen erlauben",
-      "note": "Kein Xiaomi-Konto nötig. Führt außerdem alle Apps in den Einstellungen für Fokus-Benachrichtigungen auf"
-     },
-     {
-      "title": "Schwebende Fenster aus HyperIsland für alle Apps erlauben",
-      "note": "Funktioniert auch bei Apps, die schwebende Fenster nicht unterstützen. Einige davon werden eventuell nicht richtig dargestellt"
-     },
-     {
-      "title": "„Bildschirmfreigabe“ in HyperIsland ausblenden",
-      "note": "Die Benachrichtigung bleibt, sodass sich die Freigabe jederzeit beenden lässt"
-     }
+    "summary": "Daueranzeige, App-Benachrichtigungen, schwebende Fenster",
+    "pages": [
+      {
+        "id": "HYPERISLAND",
+        "title": "HyperIsland",
+        "scopes": ["System-UI und Kontrollzentrum", "Sicherheits-App"],
+        "settings": [
+          {
+            "title": "HyperIsland immer anzeigen",
+            "note": "Bleibt auf dem Startbildschirm, in Apps, auf dem Sperrbildschirm sowie über Benachrichtigungen und Kontrollzentrum sichtbar"
+          },
+          {
+            "title": "Breite bei Daueranzeige"
+          },
+          {
+            "title": "Höhe bei Daueranzeige"
+          },
+          {
+            "title": "Vertikale Position"
+          },
+          {
+            "title": "Beim Antippen federn und vibrieren",
+            "note": "Von dort nach unten wischen und zum Anfang tippen geht weiterhin"
+          },
+          {
+            "title": "HyperIsland-Benachrichtigungen für alle Apps erlauben",
+            "note": "Nicht mehr auf die Liste des Systems beschränkt, die App selbst muss aber Fokus-Benachrichtigungen unterstützen"
+          },
+          {
+            "title": "Schwebende Fenster aus HyperIsland für Medien-Apps erlauben",
+            "note": "Zum Öffnen auf einer Musik- oder Videokapsel in HyperIsland nach unten wischen"
+          },
+          {
+            "title": "Status-Toasts ausblenden",
+            "note": "Keine Leiste mehr am oberen Rand, wenn sich Laden, Lautlos-Modus oder andere Systemzustände ändern"
+          },
+          {
+            "title": "Fortschritt anderer Apps in HyperIsland anzeigen",
+            "note": "Fortschrittsbenachrichtigungen zu Downloads, Essenslieferungen, Fahrten und Ähnlichem erscheinen als Kapseln"
+          },
+          {
+            "title": "KI-Zusammenfassungen von Benachrichtigungen erlauben",
+            "note": "Kein Xiaomi-Konto nötig. Führt außerdem alle Apps in den Einstellungen für Fokus-Benachrichtigungen auf"
+          },
+          {
+            "title": "Schwebende Fenster aus HyperIsland für alle Apps erlauben",
+            "note": "Funktioniert auch bei Apps, die schwebende Fenster nicht unterstützen. Einige davon werden eventuell nicht richtig dargestellt"
+          },
+          {
+            "title": "„Bildschirmfreigabe“ in HyperIsland ausblenden",
+            "note": "Die Benachrichtigung bleibt, sodass sich die Freigabe jederzeit beenden lässt"
+          }
+        ]
+      }
     ]
-   }
-  ]
- },
- {
-  "id": "home-gestures",
-  "title": "Startbildschirm und Gesten",
-  "summary": "Gestenleiste, Zurück-Geste, letzte Apps, App Vault, schwebende Fenster",
-  "pages": [
-   {
-    "id": "GESTURE_BAR",
-    "title": "Gestenleiste",
-    "scopes": [
-     "System-Launcher und Navigation"
-    ],
-    "settings": [
-     {
-      "title": "Leiste folgt dem Wischen nach oben",
-      "note": "Sie hebt sich ein wenig und federt beim Loslassen zurück"
-     },
-     {
-      "title": "Wie weit sie sich bewegt"
-     },
-     {
-      "title": "Leiste federt beim Antippen",
-      "note": "Sie gibt unter dem Finger nach und schwingt zurück, ohne Vibration"
-     },
-     {
-      "title": "Untere Gestenleiste ausblenden",
-      "note": "Wischgesten funktionieren weiterhin"
-     },
-     {
-      "title": "Gestenleiste schwebender Fenster ausblenden",
-      "note": "Schafft mehr Platz für den Fensterinhalt"
-     },
-     {
-      "title": "Höhe des Gestenleistenbereichs anpassen"
-     },
-     {
-      "title": "Größe und Deckkraft der Gestenleiste anpassen"
-     },
-     {
-      "title": "Breite der Gestenleiste"
-     },
-     {
-      "title": "Dicke der Gestenleiste"
-     },
-     {
-      "title": "Deckkraft der Gestenleiste"
-     },
-     {
-      "title": "Farben der Gestenleiste anpassen",
-      "note": "Getrennte Farben für helle und dunkle Hintergründe festlegen"
-     },
-     {
-      "title": "Gestenleistenfarbe auf dunklem Hintergrund"
-     },
-     {
-      "title": "Gestenleistenfarbe auf hellem Hintergrund"
-     }
+  },
+  {
+    "id": "home-gestures",
+    "title": "Startbildschirm und Gesten",
+    "summary": "Gestenleiste, Zurück-Geste, letzte Apps, App Vault, schwebende Fenster",
+    "pages": [
+      {
+        "id": "GESTURE_BAR",
+        "title": "Gestenleiste",
+        "scopes": ["System-Launcher und Navigation"],
+        "settings": [
+          {
+            "title": "Leiste folgt dem Wischen nach oben",
+            "note": "Sie hebt sich ein wenig und federt beim Loslassen zurück"
+          },
+          {
+            "title": "Wie weit sie sich bewegt"
+          },
+          {
+            "title": "Leiste federt beim Antippen",
+            "note": "Sie gibt unter dem Finger nach und schwingt zurück, ohne Vibration"
+          },
+          {
+            "title": "Untere Gestenleiste ausblenden",
+            "note": "Wischgesten funktionieren weiterhin"
+          },
+          {
+            "title": "Gestenleiste schwebender Fenster ausblenden",
+            "note": "Schafft mehr Platz für den Fensterinhalt"
+          },
+          {
+            "title": "Höhe des Gestenleistenbereichs anpassen"
+          },
+          {
+            "title": "Größe und Deckkraft der Gestenleiste anpassen"
+          },
+          {
+            "title": "Breite der Gestenleiste"
+          },
+          {
+            "title": "Dicke der Gestenleiste"
+          },
+          {
+            "title": "Deckkraft der Gestenleiste"
+          },
+          {
+            "title": "Farben der Gestenleiste anpassen",
+            "note": "Getrennte Farben für helle und dunkle Hintergründe festlegen"
+          },
+          {
+            "title": "Gestenleistenfarbe auf dunklem Hintergrund"
+          },
+          {
+            "title": "Gestenleistenfarbe auf hellem Hintergrund"
+          }
+        ]
+      },
+      {
+        "id": "BACK_GESTURE",
+        "title": "Zurück-Geste",
+        "scopes": ["System-Launcher und Navigation"],
+        "settings": [
+          {
+            "title": "Zurück-Geste im Vollbild-Querformat blockieren",
+            "note": "Verhindert versehentliche Zurück-Gesten in Spielen und Videos"
+          },
+          {
+            "title": "Zurück erst nach längerem Wischen",
+            "note": "Weniger versehentliche Zurück-Gesten beim Scrollen in Listen"
+          },
+          {
+            "title": "Haptik der Zurück-Geste"
+          },
+          {
+            "title": "Bereich der Zurück-Geste anpassen",
+            "note": "Auslösebreite am linken und rechten Rand sowie inaktiven Bereich oben anpassen"
+          },
+          {
+            "title": "Auslösebreite am Rand"
+          },
+          {
+            "title": "Inaktiver Bereich oben"
+          }
+        ]
+      },
+      {
+        "id": "SMALL_SCREEN",
+        "title": "Kleiner Bildschirm für eine Hand",
+        "scopes": [],
+        "settings": [
+          {
+            "title": "Kleiner Bildschirm für eine Hand",
+            "note": "Auf der Gestenleiste nach unten wischen, um den Bildschirm in eine Ecke zu verkleinern. Daneben tippen, um zurückzukehren"
+          },
+          {
+            "title": "Ecke"
+          },
+          {
+            "title": "Größe"
+          },
+          {
+            "title": "Abstand zum Rand"
+          },
+          {
+            "title": "Hintergrund"
+          },
+          {
+            "title": "Hintergrundfarbe"
+          },
+          {
+            "title": "Beim App-Wechsel klein bleiben",
+            "note": "Auch auf dem Weg zum Startbildschirm und zu den letzten Apps. Aus: ein Wechsel beendet ihn"
+          }
+        ]
+      },
+      {
+        "id": "RECENTS",
+        "title": "Letzte Apps und App Vault",
+        "scopes": ["System-Launcher und Navigation", "App Vault"],
+        "settings": [
+          {
+            "title": "Geschützte App-Inhalte in „Letzte Apps“ anzeigen",
+            "note": "Karten von Banking- und ähnlichen Apps sind nicht mehr leer oder unscharf. Nach dem ersten Einschalten das Gerät neu starten"
+          },
+          {
+            "title": "Ausgewählte Apps in „Letzte Apps“ ausblenden",
+            "note": "Die ausgewählten Apps erscheinen nicht mehr in „Letzte Apps“"
+          },
+          {
+            "title": "„Alle schließen“ in „Letzte Apps“ ausblenden",
+            "note": "Wirkt nach dem Installieren oder Aktualisieren des Moduls erst nach einem Soft-Reboot"
+          },
+          {
+            "title": "Änderungen am neuen Launcher erlauben (experimentell)",
+            "note": "Nötig, um „Alle schließen“ auszublenden. Schaltet sich aus, wenn der Launcher innerhalb von 30 Sekunden zweimal abstürzt"
+          },
+          {
+            "title": "Mehr Widgets in App Vault erlauben",
+            "note": "Hebt das Limit auf und schaltet Hintergrundunschärfe für Widgets ein"
+          }
+        ]
+      },
+      {
+        "id": "FLOATING_WINDOWS",
+        "title": "Schwebende Fenster",
+        "scopes": ["System-Framework"],
+        "settings": [
+          {
+            "title": "Schwebende Fenster für alle Apps erlauben",
+            "note": "Ignoriert die Sperrliste des Systems und Apps, die es ablehnen. Manche passen evtl. nicht ins Fenster"
+          },
+          {
+            "title": "Anzahl schwebender Fenster nicht begrenzen",
+            "note": "Das System schließt eines, sobald ein drittes geöffnet wird. Mehr Fenster brauchen mehr Speicher"
+          },
+          {
+            "title": "Angedockte schwebende Fenster weiterlaufen lassen",
+            "note": "Sie pausieren am Bildschirmrand nicht mehr. Verbraucht mehr Akku"
+          }
+        ]
+      }
     ]
-   },
-   {
-    "id": "BACK_GESTURE",
-    "title": "Zurück-Geste",
-    "scopes": [
-     "System-Launcher und Navigation"
-    ],
-    "settings": [
-     {
-      "title": "Zurück-Geste im Vollbild-Querformat blockieren",
-      "note": "Verhindert versehentliche Zurück-Gesten in Spielen und Videos"
-     },
-     {
-      "title": "Zurück erst nach längerem Wischen",
-      "note": "Weniger versehentliche Zurück-Gesten beim Scrollen in Listen"
-     },
-     {
-      "title": "Haptik der Zurück-Geste"
-     },
-     {
-      "title": "Bereich der Zurück-Geste anpassen",
-      "note": "Auslösebreite am linken und rechten Rand sowie inaktiven Bereich oben anpassen"
-     },
-     {
-      "title": "Auslösebreite am Rand"
-     },
-     {
-      "title": "Inaktiver Bereich oben"
-     }
-    ]
-   },
-   {
-    "id": "SMALL_SCREEN",
-    "title": "Kleiner Bildschirm für eine Hand",
-    "scopes": [],
-    "settings": [
-     {
-      "title": "Kleiner Bildschirm für eine Hand",
-      "note": "Auf der Gestenleiste nach unten wischen, um den Bildschirm in eine Ecke zu verkleinern. Daneben tippen, um zurückzukehren"
-     },
-     {
-      "title": "Ecke"
-     },
-     {
-      "title": "Größe"
-     },
-     {
-      "title": "Abstand zum Rand"
-     },
-     {
-      "title": "Hintergrund"
-     },
-     {
-      "title": "Hintergrundfarbe"
-     },
-     {
-      "title": "Beim App-Wechsel klein bleiben",
-      "note": "Auch auf dem Weg zum Startbildschirm und zu den letzten Apps. Aus: ein Wechsel beendet ihn"
-     }
-    ]
-   },
-   {
-    "id": "RECENTS",
-    "title": "Letzte Apps und App Vault",
-    "scopes": [
-     "System-Launcher und Navigation",
-     "App Vault"
-    ],
-    "settings": [
-     {
-      "title": "Geschützte App-Inhalte in „Letzte Apps“ anzeigen",
-      "note": "Karten von Banking- und ähnlichen Apps sind nicht mehr leer oder unscharf. Nach dem ersten Einschalten das Gerät neu starten"
-     },
-     {
-      "title": "Ausgewählte Apps in „Letzte Apps“ ausblenden",
-      "note": "Die ausgewählten Apps erscheinen nicht mehr in „Letzte Apps“"
-     },
-     {
-      "title": "„Alle schließen“ in „Letzte Apps“ ausblenden",
-      "note": "Wirkt nach dem Installieren oder Aktualisieren des Moduls erst nach einem Soft-Reboot"
-     },
-     {
-      "title": "Änderungen am neuen Launcher erlauben (experimentell)",
-      "note": "Nötig, um „Alle schließen“ auszublenden. Schaltet sich aus, wenn der Launcher innerhalb von 30 Sekunden zweimal abstürzt"
-     },
-     {
-      "title": "Mehr Widgets in App Vault erlauben",
-      "note": "Hebt das Limit auf und schaltet Hintergrundunschärfe für Widgets ein"
-     }
-    ]
-   },
-   {
-    "id": "FLOATING_WINDOWS",
-    "title": "Schwebende Fenster",
-    "scopes": [
-     "System-Framework"
-    ],
-    "settings": [
-     {
-      "title": "Schwebende Fenster für alle Apps erlauben",
-      "note": "Ignoriert die Sperrliste des Systems und Apps, die es ablehnen. Manche passen evtl. nicht ins Fenster"
-     },
-     {
-      "title": "Anzahl schwebender Fenster nicht begrenzen",
-      "note": "Das System schließt eines, sobald ein drittes geöffnet wird. Mehr Fenster brauchen mehr Speicher"
-     },
-     {
-      "title": "Angedockte schwebende Fenster weiterlaufen lassen",
-      "note": "Sie pausieren am Bildschirmrand nicht mehr. Verbraucht mehr Akku"
-     }
-    ]
-   }
-  ]
- },
- {
-  "id": "notif-control-center",
-  "title": "Benachrichtigungen und Kontrollzentrum",
-  "summary": "Benachrichtigungen, Bubbles, Lauftext, Kacheln",
-  "pages": [
-   {
-    "id": "NOTIF_CONTROL_CENTER",
+  },
+  {
+    "id": "notif-control-center",
     "title": "Benachrichtigungen und Kontrollzentrum",
-    "scopes": [
-     "System-UI und Kontrollzentrum",
-     "Sicherheits-App",
-     "System-Framework",
-     "Systemtools"
-    ],
-    "settings": [
-     {
-      "title": "Benachrichtigungen automatisch ausklappen",
-      "note": "Zeigt beim Öffnen der Benachrichtigungsleiste den vollständigen Inhalt. Fokus-Benachrichtigungen bleiben unverändert"
-     },
-     {
-      "title": "Zusammenfassen von Benachrichtigungen blockieren",
-      "note": "Auch unwichtige und ältere Benachrichtigungen bleiben in der Hauptliste"
-     },
-     {
-      "title": "Schwebende Fenster aus allen Benachrichtigungen erlauben",
-      "note": "Zum Öffnen ein Banner oder eine Benachrichtigungskarte nach unten ziehen"
-     },
-     {
-      "title": "Mehr Benachrichtigungen erlauben",
-      "note": "Hebt die Anzahllimits auf dem Sperrbildschirm und in der Benachrichtigungsleiste auf"
-     },
-     {
-      "title": "Benachrichtigungen bei Nutzung stummschalten",
-      "note": "Kein Ton und keine Vibration, solange der Bildschirm an und entsperrt ist, außer bei Anrufen und Weckern"
-     },
-     {
-      "title": "Bearbeiten-Schaltfläche im Kontrollzentrum ausblenden",
-      "note": "Entfernt den Eintrag zum Bearbeiten oben in der Ecke des Kontrollzentrums"
-     },
-     {
-      "title": "Anbieternamen im Kontrollzentrum ausblenden",
-      "note": "Oben erscheinen keine Anbieternamen mehr"
-     },
-     {
-      "title": "Kachelbreite anpassen",
-      "note": "Ziehe oder tippe im Bearbeitungsmodus auf die untere rechte Ecke. Halte sie zum Zurücksetzen gedrückt."
-     },
-     {
-      "title": "Kacheln pro Zeile"
-     },
-     {
-      "title": "Helligkeit und Lautstärke in Prozent anzeigen",
-      "note": "Am Helligkeitsregler des Kontrollzentrums und an der Lautstärkeleiste des Systems"
-     },
-     {
-      "title": "5G-Schalter im Mobilfunk-Detailpanel anzeigen",
-      "note": "Kachel „Mobile Daten“ im Kontrollzentrum gedrückt halten, um 5G umzuschalten"
-     },
-     {
-      "title": "Mehr Optionen für Benachrichtigungskategorien",
-      "note": "Zeigt in den Systemeinstellungen auf der Seite jeder Kategorie Wichtigkeit und Sperrbildschirm-Hinweise"
-     },
-     {
-      "title": "Bubbles für alle Apps erlauben",
-      "note": "Nicht mehr auf die Liste des Systems beschränkt"
-     },
-     {
-      "title": "Hinweis „Wird über anderen Apps angezeigt“ ausblenden",
-      "note": "Kein dauerhafter Hinweis mehr, während eine App ein schwebendes Fenster anzeigt"
-     },
-     {
-      "title": "Lauftext-Benachrichtigungen für alle Apps erlauben",
-      "note": "Werden auch außerhalb von Spielen angezeigt"
-     },
-     {
-      "title": "Versehentliches Tippen auf Lauftexte blockieren",
-      "note": "Berührungen gehen hindurch, damit ein Spiel nicht versehentlich verlassen wird"
-     },
-     {
-      "title": "Maximale Lauftextlänge"
-     },
-     {
-      "title": "Taschenlampe beim Öffnen des Bedienfelds einschalten",
-      "note": "Beim Öffnen des Helligkeitsfelds auf dem Sperrbildschirm geht das Licht an, ohne zweites Tippen"
-     }
+    "summary": "Benachrichtigungen, Bubbles, Lauftext, Kacheln",
+    "pages": [
+      {
+        "id": "NOTIF_CONTROL_CENTER",
+        "title": "Benachrichtigungen und Kontrollzentrum",
+        "scopes": [
+          "System-UI und Kontrollzentrum",
+          "Sicherheits-App",
+          "System-Framework",
+          "Systemtools"
+        ],
+        "settings": [
+          {
+            "title": "Benachrichtigungen automatisch ausklappen",
+            "note": "Zeigt beim Öffnen der Benachrichtigungsleiste den vollständigen Inhalt. Fokus-Benachrichtigungen bleiben unverändert"
+          },
+          {
+            "title": "Zusammenfassen von Benachrichtigungen blockieren",
+            "note": "Auch unwichtige und ältere Benachrichtigungen bleiben in der Hauptliste"
+          },
+          {
+            "title": "Schwebende Fenster aus allen Benachrichtigungen erlauben",
+            "note": "Zum Öffnen ein Banner oder eine Benachrichtigungskarte nach unten ziehen"
+          },
+          {
+            "title": "Mehr Benachrichtigungen erlauben",
+            "note": "Hebt die Anzahllimits auf dem Sperrbildschirm und in der Benachrichtigungsleiste auf"
+          },
+          {
+            "title": "Benachrichtigungen bei Nutzung stummschalten",
+            "note": "Kein Ton und keine Vibration, solange der Bildschirm an und entsperrt ist, außer bei Anrufen und Weckern"
+          },
+          {
+            "title": "Bearbeiten-Schaltfläche im Kontrollzentrum ausblenden",
+            "note": "Entfernt den Eintrag zum Bearbeiten oben in der Ecke des Kontrollzentrums"
+          },
+          {
+            "title": "Anbieternamen im Kontrollzentrum ausblenden",
+            "note": "Oben erscheinen keine Anbieternamen mehr"
+          },
+          {
+            "title": "Kachelbreite anpassen",
+            "note": "Ziehe oder tippe im Bearbeitungsmodus auf die untere rechte Ecke. Halte sie zum Zurücksetzen gedrückt."
+          },
+          {
+            "title": "Kacheln pro Zeile"
+          },
+          {
+            "title": "Helligkeit und Lautstärke in Prozent anzeigen",
+            "note": "Am Helligkeitsregler des Kontrollzentrums und an der Lautstärkeleiste des Systems"
+          },
+          {
+            "title": "5G-Schalter im Mobilfunk-Detailpanel anzeigen",
+            "note": "Kachel „Mobile Daten“ im Kontrollzentrum gedrückt halten, um 5G umzuschalten"
+          },
+          {
+            "title": "Mehr Optionen für Benachrichtigungskategorien",
+            "note": "Zeigt in den Systemeinstellungen auf der Seite jeder Kategorie Wichtigkeit und Sperrbildschirm-Hinweise"
+          },
+          {
+            "title": "Bubbles für alle Apps erlauben",
+            "note": "Nicht mehr auf die Liste des Systems beschränkt"
+          },
+          {
+            "title": "Hinweis „Wird über anderen Apps angezeigt“ ausblenden",
+            "note": "Kein dauerhafter Hinweis mehr, während eine App ein schwebendes Fenster anzeigt"
+          },
+          {
+            "title": "Lauftext-Benachrichtigungen für alle Apps erlauben",
+            "note": "Werden auch außerhalb von Spielen angezeigt"
+          },
+          {
+            "title": "Versehentliches Tippen auf Lauftexte blockieren",
+            "note": "Berührungen gehen hindurch, damit ein Spiel nicht versehentlich verlassen wird"
+          },
+          {
+            "title": "Maximale Lauftextlänge"
+          },
+          {
+            "title": "Taschenlampe beim Öffnen des Bedienfelds einschalten",
+            "note": "Beim Öffnen des Helligkeitsfelds auf dem Sperrbildschirm geht das Licht an, ohne zweites Tippen"
+          }
+        ]
+      }
     ]
-   }
-  ]
- },
- {
-  "id": "flyme",
-  "title": "Flyme-Funktionen",
-  "summary": "mBack, App-Index und Fenster",
-  "pages": [
-   {
-    "id": "FLYME",
+  },
+  {
+    "id": "flyme",
     "title": "Flyme-Funktionen",
-    "scopes": [],
-    "settings": [
-     {
-      "title": "mBack"
-     },
-     {
-      "title": "Antippen"
-     },
-     {
-      "title": "Gedrückt halten"
-     },
-     {
-      "title": "Haptisches Feedback"
-     },
-     {
-      "title": "Leistenbreite"
-     },
-     {
-      "title": "Haltedauer"
-     },
-     {
-      "title": "Eckmenü",
-      "note": "Von unten diagonal zur App wischen und loslassen. Die Punkte zeigen alle Apps."
-     },
-     {
-      "title": "Seite"
-     },
-     {
-      "title": "Eckbereich"
-     },
-     {
-      "title": "Wischstrecke"
-     },
-     {
-      "title": "Schnellzugriff",
-      "note": "Bis zu sechs in Auswahlreihenfolge. Leer für automatische Auswahl."
-     },
-     {
-      "title": "Apps rechts"
-     },
-     {
-      "title": "Startbildschirm-Index",
-      "note": "Am Rand des Startbildschirms zum Buchstaben wischen und über dem Symbol loslassen."
-     },
-     {
-      "title": "Randbreite"
-     },
-     {
-      "title": "Angeheftete Apps",
-      "note": "Bis zu sechs vor dem Index"
-     },
-     {
-      "title": "Rechts angeheftet"
-     },
-     {
-      "title": "Über dem Symbol halten für Fensteransicht"
-     },
-     {
-      "title": "Einhandansicht",
-      "note": "An der Leiste nach unten wischen, um den Bildschirm ohne Verkleinerung abzusenken."
-     },
-     {
-      "title": "Absenkung"
-     },
-     {
-      "title": "Nach Antippen zurücksetzen"
-     },
-     {
-      "title": "Im kleinen Fenster öffnen",
-      "note": "App-Wechsel im Fenster öffnen. Ausnahmen sind möglich. Nach Installation neu starten."
-     },
-     {
-      "title": "Anwendungsfälle"
-     },
-     {
-      "title": "App-Regeln"
-     },
-     {
-      "title": "Außerhalb tippen zum Schließen"
-     },
-     {
-      "title": "Fensterleiste für Werkzeuge halten",
-      "note": "Leiste hochwischen zum Beibehalten und ziehen für die Größe. Halten für Ton und Modus."
-     },
-     {
-      "title": "Anfangsgröße"
-     },
-     {
-      "title": "Symbolgröße"
-     },
-     {
-      "title": "Symbolgröße im Index"
-     },
-     {
-      "title": "Abdunkelung des Hintergrunds"
-     },
-     {
-      "title": "Farbe der Mehr-Taste"
-     },
-     {
-      "title": "Menühintergrund"
-     },
-     {
-      "title": "Rundung der Symbole"
-     },
-     {
-      "title": "Dauer der Einhandanimation"
-     },
-     {
-      "title": "Animationstempo"
-     }
+    "summary": "mBack, App-Index und Fenster",
+    "pages": [
+      {
+        "id": "FLYME",
+        "title": "Flyme-Funktionen",
+        "scopes": [],
+        "settings": [
+          {
+            "title": "mBack"
+          },
+          {
+            "title": "Antippen"
+          },
+          {
+            "title": "Gedrückt halten"
+          },
+          {
+            "title": "Haptisches Feedback"
+          },
+          {
+            "title": "Leistenbreite"
+          },
+          {
+            "title": "Haltedauer"
+          },
+          {
+            "title": "Eckmenü",
+            "note": "Von unten diagonal zur App wischen und loslassen. Die Punkte zeigen alle Apps."
+          },
+          {
+            "title": "Seite"
+          },
+          {
+            "title": "Eckbereich"
+          },
+          {
+            "title": "Wischstrecke"
+          },
+          {
+            "title": "Schnellzugriff",
+            "note": "Bis zu sechs in Auswahlreihenfolge. Leer für automatische Auswahl."
+          },
+          {
+            "title": "Apps rechts"
+          },
+          {
+            "title": "Startbildschirm-Index",
+            "note": "Am Rand des Startbildschirms zum Buchstaben wischen und über dem Symbol loslassen."
+          },
+          {
+            "title": "Randbreite"
+          },
+          {
+            "title": "Angeheftete Apps",
+            "note": "Bis zu sechs vor dem Index"
+          },
+          {
+            "title": "Rechts angeheftet"
+          },
+          {
+            "title": "Über dem Symbol halten für Fensteransicht"
+          },
+          {
+            "title": "Einhandansicht",
+            "note": "An der Leiste nach unten wischen, um den Bildschirm ohne Verkleinerung abzusenken."
+          },
+          {
+            "title": "Absenkung"
+          },
+          {
+            "title": "Nach Antippen zurücksetzen"
+          },
+          {
+            "title": "Im kleinen Fenster öffnen",
+            "note": "App-Wechsel im Fenster öffnen. Ausnahmen sind möglich. Nach Installation neu starten."
+          },
+          {
+            "title": "Anwendungsfälle"
+          },
+          {
+            "title": "App-Regeln"
+          },
+          {
+            "title": "Außerhalb tippen zum Schließen"
+          },
+          {
+            "title": "Fensterleiste für Werkzeuge halten",
+            "note": "Leiste hochwischen zum Beibehalten und ziehen für die Größe. Halten für Ton und Modus."
+          },
+          {
+            "title": "Anfangsgröße"
+          },
+          {
+            "title": "Symbolgröße"
+          },
+          {
+            "title": "Symbolgröße im Index"
+          },
+          {
+            "title": "Abdunkelung des Hintergrunds"
+          },
+          {
+            "title": "Farbe der Mehr-Taste"
+          },
+          {
+            "title": "Menühintergrund"
+          },
+          {
+            "title": "Rundung der Symbole"
+          },
+          {
+            "title": "Dauer der Einhandanimation"
+          },
+          {
+            "title": "Animationstempo"
+          }
+        ]
+      }
     ]
-   }
-  ]
- },
- {
-  "id": "ai-devices",
-  "title": "KI und verbundene Geräte",
-  "summary": "XiaoAi, Bluetooth-Headsets, andere Geräte, Auto, Rückdisplay",
-  "pages": [
-   {
-    "id": "HYPER_AI",
-    "title": "XiaoAi und Taplus",
-    "scopes": [
-     "XiaoAi und Taplus"
-    ],
-    "settings": [
-     {
-      "title": "XiaoAi-Bildschirmerkennung in allen Apps erlauben",
-      "note": "Auch in standardmäßig blockierten Apps wie Bilibili, Douyin, RedNote und Galerie"
-     },
-     {
-      "title": "KI-Schreiben in allen Apps erlauben",
-      "note": "Hebt auch die Modellbeschränkung für das Gerätegedächtnis von XiaoAi auf"
-     },
-     {
-      "title": "Offline-Aufnahme des Aktivierungsworts erlauben",
-      "note": "Das Aktivierungswort für Super XiaoAi lässt sich ohne Internetverbindung aufnehmen"
-     },
-     {
-      "title": "KI-Wasserzeichen ausblenden",
-      "note": "Bildschirmübersetzungen und KI-generierte Bilder tragen kein Wasserzeichen mehr"
-     },
-     {
-      "title": "Öffnen der KI-Suche in jedem Browser erlauben",
-      "note": "Auch der Hinweis nach dem Kopieren eines Links öffnet den Standardbrowser"
-     },
-     {
-      "title": "Öffnen von Taplus in jedem Browser erlauben",
-      "note": "Suchanfragen und Links aus Taplus werden im Standardbrowser geöffnet"
-     },
-     {
-      "title": "AIVS-Ordner von XiaoAi blockieren",
-      "note": "Der Cache liegt im eigenen Ordner von XiaoAi und erscheint nicht mehr im Stammverzeichnis des Speichers"
-     },
-     {
-      "title": "Such-URL für XiaoAi anpassen"
-     }
+  },
+  {
+    "id": "ai-devices",
+    "title": "KI und verbundene Geräte",
+    "summary": "XiaoAi, Bluetooth-Headsets, andere Geräte, Auto, Rückdisplay",
+    "pages": [
+      {
+        "id": "HYPER_AI",
+        "title": "XiaoAi und Taplus",
+        "scopes": ["XiaoAi und Taplus"],
+        "settings": [
+          {
+            "title": "XiaoAi-Bildschirmerkennung in allen Apps erlauben",
+            "note": "Auch in standardmäßig blockierten Apps wie Bilibili, Douyin, RedNote und Galerie"
+          },
+          {
+            "title": "KI-Schreiben in allen Apps erlauben",
+            "note": "Hebt auch die Modellbeschränkung für das Gerätegedächtnis von XiaoAi auf"
+          },
+          {
+            "title": "Offline-Aufnahme des Aktivierungsworts erlauben",
+            "note": "Das Aktivierungswort für Super XiaoAi lässt sich ohne Internetverbindung aufnehmen"
+          },
+          {
+            "title": "KI-Wasserzeichen ausblenden",
+            "note": "Bildschirmübersetzungen und KI-generierte Bilder tragen kein Wasserzeichen mehr"
+          },
+          {
+            "title": "Öffnen der KI-Suche in jedem Browser erlauben",
+            "note": "Auch der Hinweis nach dem Kopieren eines Links öffnet den Standardbrowser"
+          },
+          {
+            "title": "Öffnen von Taplus in jedem Browser erlauben",
+            "note": "Suchanfragen und Links aus Taplus werden im Standardbrowser geöffnet"
+          },
+          {
+            "title": "AIVS-Ordner von XiaoAi blockieren",
+            "note": "Der Cache liegt im eigenen Ordner von XiaoAi und erscheint nicht mehr im Stammverzeichnis des Speichers"
+          },
+          {
+            "title": "Such-URL für XiaoAi anpassen"
+          }
+        ]
+      },
+      {
+        "id": "BLUETOOTH_AUDIO",
+        "title": "Bluetooth-Kopfhörer",
+        "scopes": ["Bluetooth- und Audiodienste"],
+        "settings": [
+          {
+            "title": "Verbindungs-Pop-ups für mehr Bluetooth-Geräte erlauben",
+            "note": "Zeigt beim Verbinden den Akkustand in HyperIsland und auf einer Karte in halber Bildschirmhöhe"
+          },
+          {
+            "title": "Alle AirPods-Funktionen erlauben",
+            "note": "Umfasst Geräuschkontrolle, Ohrerkennung und Akkustände. Lässt Headsets außerdem Benachrichtigungen aller Apps vorlesen"
+          },
+          {
+            "title": "Schalter für Auracast-Audioübertragung anzeigen",
+            "note": "Zum Senden und Empfangen von Bluetooth-Audioübertragungen. Das Headset muss dies ebenfalls unterstützen"
+          },
+          {
+            "title": "Aufnahme per Bluetooth-Headset in mehr Apps erlauben",
+            "note": "Auch Kamera- und Rekorder-Apps von Drittanbietern können das Headset-Mikrofon nutzen. Erlaubt außerdem geräteübergreifendes Audio"
+          }
+        ]
+      },
+      {
+        "id": "HYPER_CONNECT",
+        "title": "HyperConnect",
+        "scopes": ["Geräteübergreifende Dienste"],
+        "settings": [
+          {
+            "title": "Apple-Watch-Benachrichtigungen für alle Apps erlauben",
+            "note": "Umfasst Dual-Apps und synchronisiert auch, während das Smartphone benutzt wird"
+          },
+          {
+            "title": "KI-Zusammenfassung nach Anrufen anzeigen",
+            "note": "Erlaubt auch das Annehmen von Anrufen auf anderen eigenen Geräten"
+          },
+          {
+            "title": "Handoff an andere Geräte für alle Apps erlauben",
+            "note": "Erlaubt auch die gemeinsame Kameranutzung und eine gemeinsame Zwischenablage mit dem Computer"
+          },
+          {
+            "title": "Lebo-Ordner der Übertragung blockieren",
+            "note": "Keine Cache- und Protokolldateien mehr im Stammverzeichnis des Speichers"
+          }
+        ]
+      },
+      {
+        "id": "CARWITH",
+        "title": "CarWith",
+        "scopes": ["CarWith"],
+        "settings": [
+          {
+            "title": "Alle Apps auf dem Autodisplay erlauben",
+            "note": "Umfasst Video-Apps. Während der Fahrt nicht ansehen"
+          },
+          {
+            "title": "Alle Automodelle erlauben",
+            "note": "Ignoriert die Liste der Automodelle und Cloud-Limits. Einige Autosysteme funktionieren eventuell trotzdem nicht"
+          },
+          {
+            "title": "Höhere Auflösung und Bildrate bei Übertragung erlauben",
+            "note": "Eigene Auflösung bis 4096 und bis zu 60 fps"
+          }
+        ]
+      },
+      {
+        "id": "REAR_DISPLAY",
+        "title": "Rückdisplay",
+        "scopes": ["Rückdisplay"],
+        "settings": [
+          {
+            "title": "Alle Apps auf dem Rückdisplay erlauben",
+            "note": "Hebt auch das Limit von 9 angehefteten Elementen auf"
+          },
+          {
+            "title": "Songtexte aller Musik-Apps auf dem Rückdisplay anzeigen",
+            "note": "Nicht mehr auf Musik-Apps in der Liste des Systems beschränkt"
+          },
+          {
+            "title": "Timeout des Rückdisplays anpassen"
+          }
+        ]
+      }
     ]
-   },
-   {
-    "id": "BLUETOOTH_AUDIO",
-    "title": "Bluetooth-Kopfhörer",
-    "scopes": [
-     "Bluetooth- und Audiodienste"
-    ],
-    "settings": [
-     {
-      "title": "Verbindungs-Pop-ups für mehr Bluetooth-Geräte erlauben",
-      "note": "Zeigt beim Verbinden den Akkustand in HyperIsland und auf einer Karte in halber Bildschirmhöhe"
-     },
-     {
-      "title": "Alle AirPods-Funktionen erlauben",
-      "note": "Umfasst Geräuschkontrolle, Ohrerkennung und Akkustände. Lässt Headsets außerdem Benachrichtigungen aller Apps vorlesen"
-     },
-     {
-      "title": "Schalter für Auracast-Audioübertragung anzeigen",
-      "note": "Zum Senden und Empfangen von Bluetooth-Audioübertragungen. Das Headset muss dies ebenfalls unterstützen"
-     },
-     {
-      "title": "Aufnahme per Bluetooth-Headset in mehr Apps erlauben",
-      "note": "Auch Kamera- und Rekorder-Apps von Drittanbietern können das Headset-Mikrofon nutzen. Erlaubt außerdem geräteübergreifendes Audio"
-     }
+  },
+  {
+    "id": "apps",
+    "title": "Apps und Installation",
+    "summary": "Installationsbeschränkungen, Werbung, App Store, Systemupdates",
+    "pages": [
+      {
+        "id": "INSTALL",
+        "title": "Installationsbeschränkungen",
+        "scopes": ["System-Framework"],
+        "settings": [
+          {
+            "title": "Veränderte Pakete erlauben",
+            "note": "Prüft nicht mehr, ob der Paketinhalt verändert wurde. Nach dem ersten Einschalten das Gerät neu starten"
+          },
+          {
+            "title": "Downgrade-Installationen erlauben",
+            "note": "Installiert eine ältere Version über die aktuelle und behält die Daten"
+          },
+          {
+            "title": "Installation mit anderer Signatur erlauben",
+            "note": "Installiert über die aktuelle Version, auch wenn die Signaturen nicht übereinstimmen"
+          },
+          {
+            "title": "Gemeinsame Berechtigungen bei anderer Signatur erlauben",
+            "note": "Prüft bei app-eigenen Berechtigungen und gemeinsamen Nutzer-IDs die Signatur nicht mehr"
+          },
+          {
+            "title": "Sehr alte Apps erlauben",
+            "note": "Android lehnt Apps für frühe Android-Versionen nicht mehr ab"
+          },
+          {
+            "title": "Nativen Android-Installer verwenden",
+            "note": "Wirkt nach einem Geräteneustart"
+          },
+          {
+            "title": "Deinstallation geschützter System-Apps erlauben",
+            "note": "Erlaubt auch das Löschen ihrer Daten"
+          },
+          {
+            "title": "ADB-Installationen ohne Bestätigung erlauben",
+            "note": "Das Gerät fragt bei adb install nicht mehr nach"
+          },
+          {
+            "title": "Allen Apps das Öffnen von Weblinks erlauben",
+            "note": "Links sind nicht mehr an die offizielle App gebunden, Browser oder andere Apps sind frei wählbar"
+          }
+        ]
+      },
+      {
+        "id": "PACKAGE_INSTALLER",
+        "title": "Paket-Installer",
+        "scopes": ["Paket-Installer"],
+        "settings": [
+          {
+            "title": "App-Details beim Installieren anzeigen",
+            "note": "Umfasst Paketname, Version, Target-SDK und Größe"
+          },
+          {
+            "title": "Pure Mode beim Installieren blockieren",
+            "note": "Keine Hinweise des Sicherheitswächters mehr, und riskante Apps werden nicht mehr gestoppt"
+          },
+          {
+            "title": "Häufige Installationen erlauben",
+            "note": "Keine Passwortabfrage, wenn in kurzer Zeit mehrere Apps installiert werden"
+          },
+          {
+            "title": "Cloud-Scan vor der Installation blockieren",
+            "note": "Installiert schneller, Apps werden aber nicht mehr online auf Risiken geprüft"
+          },
+          {
+            "title": "Internetzugriff des Installers blockieren",
+            "note": "Keine Online-Prüfungen und keine Werbung"
+          },
+          {
+            "title": "Alles als System-App installieren"
+          },
+          {
+            "title": "Eigene Installationsquelle",
+            "note": "Ohne Auswahl gilt die ursprüngliche Quelle"
+          }
+        ]
+      },
+      {
+        "id": "ADS",
+        "title": "Werbung ausblenden",
+        "scopes": [
+          "App Store",
+          "Paket-Installer",
+          "Xiaomi Browser",
+          "Designs",
+          "Sicherheits-App",
+          "Nachrichten und Kontakte",
+          "Systemtools"
+        ],
+        "settings": [
+          {
+            "title": "Werbung beim App-Start ausblenden",
+            "group": "Xiaomi App Store"
+          },
+          {
+            "title": "Werbung in Suche und Empfehlungen ausblenden",
+            "note": "Blendet Suchtrends, Vorschläge, Profilbanner und App-Empfehlungen beim APK-Download im Browser aus",
+            "group": "Xiaomi App Store"
+          },
+          {
+            "title": "Werbung und Empfehlungen beim Installieren ausblenden",
+            "note": "Umfasst Karten mit App-Empfehlungen und Werbebanner",
+            "group": "Paket-Installer"
+          },
+          {
+            "title": "Werbung im Browser ausblenden",
+            "note": "Umfasst Werbung beim App-Start, Pop-ups auf der Startseite und Feed-Werbung",
+            "group": "Xiaomi Browser"
+          },
+          {
+            "title": "Werbung in „Designs“ ausblenden",
+            "note": "Umfasst Werbung beim App-Start, Empfehlungsbanner und Werbung auf Detailseiten",
+            "group": "Designs"
+          },
+          {
+            "title": "Karten und rote Punkte der Startseite ausblenden",
+            "note": "Umfasst Funktionswerbung, News-Karten und rote Punkte an den Funktionssymbolen",
+            "group": "Sicherheits-App"
+          },
+          {
+            "title": "Begrüßungsbildschirm der Sicherheits-App ausblenden",
+            "note": "Öffnet direkt die Startseite",
+            "group": "Sicherheits-App"
+          },
+          {
+            "title": "Werbung in Seitenleiste und Spiele-Toolbox ausblenden",
+            "note": "Umfasst App-Empfehlungen und Werbung des Spielecenters. Hebt auch das Temperaturlimit der Video-Toolbox auf",
+            "group": "Sicherheits-App"
+          },
+          {
+            "title": "Werbung im Netzwerkassistenten ausblenden",
+            "note": "Umfasst Pop-ups, Werbekarten, Banner und Roaming-Angebote",
+            "group": "Sicherheits-App"
+          },
+          {
+            "title": "Werbung in „Nachrichten“ ausblenden",
+            "note": "Umfasst Werbeschaltflächen, Anzeigenkarten und das untere Menü in Servicenachrichten. Bestätigungscodes und Lieferinfos bleiben erhalten",
+            "group": "Nachrichten und Kontakte"
+          },
+          {
+            "title": "Anbieterwerbung in „Kontakte“ ausblenden",
+            "note": "Umfasst Pop-ups, Produktkarten und Dual-SIM-Werbung",
+            "group": "Nachrichten und Kontakte"
+          },
+          {
+            "title": "Werbung in Mi Remote ausblenden",
+            "note": "Umfasst Werbung beim App-Start, Vollbildanzeigen und Werbung auf der Startseite",
+            "group": "Mi Remote"
+          }
+        ]
+      },
+      {
+        "id": "APP_STORE",
+        "title": "Xiaomi App Store",
+        "scopes": ["App Store", "System-Framework"],
+        "settings": [
+          {
+            "title": "Update-Pop-ups und Auto-Update-Karten ausblenden"
+          },
+          {
+            "title": "App-Sicherheitsprüfung ausblenden",
+            "note": "Entfernt sie von der Seite „Ich“ und aus den Einstellungen"
+          },
+          {
+            "title": "Erfassung installierter und entfernter Apps blockieren",
+            "note": "Der App Store überwacht und meldet App-Änderungen nicht mehr im Hintergrund"
+          },
+          {
+            "title": "Werbliche Symbolwechsel blockieren"
+          },
+          {
+            "title": "Unschärfe der unteren Leiste anzeigen"
+          },
+          {
+            "title": "Gerätemodell für den App Store anpassen",
+            "note": "Leer lassen für das eigene Modell, z. B. 2509FPN0BC oder pandora"
+          },
+          {
+            "title": "Andere App-Stores und Downloader erlauben",
+            "note": "Die App für Store-Links und Dateidownloads ist frei wählbar"
+          }
+        ]
+      },
+      {
+        "id": "UPDATER",
+        "title": "Systemupdates",
+        "scopes": ["Systemupdates"],
+        "settings": [
+          {
+            "title": "Beliebige lokale Update-Pakete erlauben",
+            "note": "Prüft nicht mehr, ob das Paket zum Gerät passt. Mit einem falschen Paket startet das Gerät eventuell nicht mehr"
+          },
+          {
+            "title": "Pop-ups und Auto-Download neuer Versionen blockieren"
+          },
+          {
+            "title": "Stille Updates von Systemkomponenten blockieren",
+            "note": "System-Apps werden nicht mehr im Hintergrund aktualisiert und erhalten auch die enthaltenen Fehlerbehebungen nicht"
+          },
+          {
+            "title": "Stille Updates nur für ausgewählte Apps blockieren",
+            "note": "Gilt, wenn der Schalter darüber aus ist"
+          },
+          {
+            "title": "Geräte-Codename anpassen",
+            "note": "Leer lassen für den eigenen Codenamen, z. B. pandora"
+          },
+          {
+            "title": "Android-Version anpassen",
+            "note": "Leer lassen für die eigene Version, z. B. 17"
+          },
+          {
+            "title": "HyperOS-Version anpassen",
+            "note": "Leer lassen für die eigene Version, z. B. OS4.0.6.0.XBLCNXM"
+          }
+        ]
+      },
+      {
+        "id": "BROWSER",
+        "title": "Browser und Downloads",
+        "scopes": ["Xiaomi Browser", "Downloads"],
+        "settings": [
+          {
+            "title": "Update-Suche des Browsers blockieren",
+            "note": "Keine Suche nach neuen Versionen und keine Upgrade-Hinweise mehr"
+          },
+          {
+            "title": "Kopfzeile der einfachen Startseite ausblenden",
+            "note": "Navigation und Wetter erscheinen oben nicht mehr"
+          },
+          {
+            "title": "Schalter „Suchempfehlungen“ anzeigen",
+            "note": "Erscheint wieder in den Browsereinstellungen"
+          },
+          {
+            "title": "Geräteinfos beim Wechsel zur Desktop-Ansicht angleichen",
+            "note": "Websites fallen nicht mehr auf die Mobilversion zurück, weil sie ein Smartphone erkennen"
+          },
+          {
+            "title": "Vom Browser blockierte Webadressen erlauben",
+            "note": "Der Browser warnt nicht mehr vor Phishing-Seiten, daher ist Vorsicht geboten. Behebt auch, dass die Zurück-Taste manchmal nicht reagiert"
+          },
+          {
+            "title": "Debug-Menü des Browsers anzeigen",
+            "note": "Für die Fehlersuche auf Webseiten. Umfasst den Wechsel zur Testumgebung"
+          },
+          {
+            "title": "Ordner .xlDownload blockieren",
+            "note": "Keine Xunlei-Protokolle mehr im Stammverzeichnis des Speichers"
+          },
+          {
+            "title": "Xunlei-Branding ausblenden",
+            "note": "Umfasst das Symbol oben und die Werbung für schnellere Downloads"
+          },
+          {
+            "title": "Vollständigen Download-Link immer anzeigen",
+            "note": "Der ursprüngliche Link lässt sich auf der Detailseite des Downloads ansehen und kopieren"
+          }
+        ]
+      },
+      {
+        "id": "THEMES",
+        "title": "Designs",
+        "scopes": ["Designs", "Hintergrundbilddienst"],
+        "settings": [
+          {
+            "title": "Unbegrenzte Gratis-Designs ohne Anmeldung erlauben",
+            "note": "Das System begrenzt Gäste auf 10 Downloads"
+          },
+          {
+            "title": "Schaltfläche für lokalen Design-Import anzeigen",
+            "note": ".mtz-Designpakete lassen sich auf der Seite „Ich“ importieren"
+          },
+          {
+            "title": "Erstellung von KI-Hintergrundbildern anzeigen",
+            "note": "Nicht mehr auf bestimmte Modelle beschränkt"
+          },
+          {
+            "title": "Ältere Designs erlauben",
+            "note": "Prüft nicht mehr, für welche Systemversion ein Design erstellt wurde. Einige Oberflächen werden eventuell nicht richtig dargestellt"
+          },
+          {
+            "title": "Video auf dem Sperrbildschirm wiederholen",
+            "note": "Beginnt von vorn, statt beim letzten Bild stehen zu bleiben"
+          },
+          {
+            "title": "Video auf dem Startbildschirm wiederholen",
+            "note": "Beginnt von vorn, statt beim letzten Bild stehen zu bleiben. Verbraucht mehr Akku"
+          }
+        ]
+      },
+      {
+        "id": "FONT_WORKSHOP",
+        "title": "Schriftwerkstatt",
+        "scopes": [],
+        "settings": []
+      }
     ]
-   },
-   {
-    "id": "HYPER_CONNECT",
-    "title": "HyperConnect",
-    "scopes": [
-     "Geräteübergreifende Dienste"
-    ],
-    "settings": [
-     {
-      "title": "Apple-Watch-Benachrichtigungen für alle Apps erlauben",
-      "note": "Umfasst Dual-Apps und synchronisiert auch, während das Smartphone benutzt wird"
-     },
-     {
-      "title": "KI-Zusammenfassung nach Anrufen anzeigen",
-      "note": "Erlaubt auch das Annehmen von Anrufen auf anderen eigenen Geräten"
-     },
-     {
-      "title": "Handoff an andere Geräte für alle Apps erlauben",
-      "note": "Erlaubt auch die gemeinsame Kameranutzung und eine gemeinsame Zwischenablage mit dem Computer"
-     },
-     {
-      "title": "Lebo-Ordner der Übertragung blockieren",
-      "note": "Keine Cache- und Protokolldateien mehr im Stammverzeichnis des Speichers"
-     }
+  },
+  {
+    "id": "privacy",
+    "title": "Datenschutz und Sicherheit",
+    "summary": "Betrugsschutz, Berechtigungen, Sperre, Screenshots, Zwischenablage",
+    "pages": [
+      {
+        "id": "ANTI_FRAUD",
+        "title": "Betrugsschutz und Daten-Uploads",
+        "scopes": ["Sicherheits-App und zugehörige Dienste"],
+        "settings": [
+          {
+            "title": "Aufzeichnungen des Betrugsschutzes blockieren",
+            "note": "Installierte Apps, Anrufe und Webadressen werden nicht mehr aufgezeichnet"
+          },
+          {
+            "title": "Screenshot-, Aufnahme- und Anrufüberwachung blockieren",
+            "note": "Die Hintergrundüberwachung des Betrugsschutzes läuft nicht mehr"
+          },
+          {
+            "title": "Risikoabfragen anderer Apps blockieren",
+            "note": "Apps erhalten bei einer Abfrage nur ein unauffälliges Ergebnis"
+          },
+          {
+            "title": "Überwachung von Zahlungsseiten blockieren",
+            "note": "Der Betrugsschutz prüft nicht mehr, wenn eine Zahlungs-App geöffnet wird"
+          },
+          {
+            "title": "Uploads von APKs und App-Listen blockieren",
+            "note": "Der Sicherheitswächter erfasst die installierten Apps nicht mehr im Hintergrund"
+          },
+          {
+            "title": "Fernbefehle und Gerätestatusberichte blockieren",
+            "note": "Umfasst auch die Angabe, ob das Gerät gerootet ist"
+          },
+          {
+            "title": "Cloud-Steuerung von Leistung und Temperatur blockieren",
+            "note": "Ruft keine neuen Leistungseinstellungen mehr vom Server ab"
+          },
+          {
+            "title": "Fernabfragen zur Gerätesicherheit blockieren",
+            "note": "Xiaomi-Dienste, die die Gerätesicherheit prüfen, funktionieren eventuell nicht mehr"
+          },
+          {
+            "title": "Upload von Nutzungsdaten blockieren",
+            "note": "Die integrierte Analysekomponente sammelt und überträgt keine Daten mehr"
+          }
+        ]
+      },
+      {
+        "id": "PERMISSIONS",
+        "title": "Berechtigungen und Sicherheits-App",
+        "scopes": ["Sicherheits-App", "Einstellungen"],
+        "settings": [
+          {
+            "title": "Countdown bei riskanten Aktionen ausblenden",
+            "note": "Keine Wartezeit von 5 bis 10 Sekunden beim Erlauben von Bedienungshilfen, USB-Debugging und Ähnlichem"
+          },
+          {
+            "title": "USB-Installationen ohne Bestätigung erlauben",
+            "note": "Auch kein Xiaomi-Konto nötig. Verhindert außerdem, dass das System eingeschaltete Bedienungshilfen wieder ausschaltet"
+          },
+          {
+            "title": "Rückfragen beim Öffnen anderer Apps ausblenden",
+            "note": "Keine Nachfrage mehr, wenn eine App eine andere öffnet"
+          },
+          {
+            "title": "Eingeschränkte Berechtigungen für Sideload-Apps erlauben",
+            "note": "Umfasst Bedienungshilfen, Benachrichtigungszugriff und Overlays. Nur vertrauenswürdigen Apps gewähren"
+          },
+          {
+            "title": "Berechtigungsseite der App direkt öffnen",
+            "note": "Kein Suchen in der Liste mehr beim Zugriff auf Overlays, unbekannte Apps oder Bedienungshilfen"
+          },
+          {
+            "title": "Hinweise „Schädliche App gefunden“ ausblenden",
+            "note": "Das System sperrt diesen Apps auch nicht mehr den Netzwerkzugriff"
+          },
+          {
+            "title": "„Melden“ in den App-Infos ausblenden",
+            "note": "Im Menü erscheint kein Eintrag zum Melden mehr"
+          },
+          {
+            "title": "Sicherheitswert immer auf 100 halten",
+            "note": "Keine automatischen Scans, Abzüge oder Optimierungshinweise mehr"
+          },
+          {
+            "title": "Mehr Details in den App-Infos anzeigen",
+            "note": "Umfasst APK-Pfad, UID und SDK-Versionen. Tippen auf das Symbol öffnet die App"
+          },
+          {
+            "title": "Netzwerk- und Akkulimits für System-Apps erlauben",
+            "note": "Mobile Daten, Wi-Fi und Energiesparen im Hintergrund lassen sich auch für System-Apps einstellen"
+          },
+          {
+            "title": "Online-Datenabfrage wiederherstellen",
+            "note": "Umgeht den Offline-Modus des Netzwerkassistenten, damit Datenvolumen, Rechnung und automatische Korrektur funktionieren"
+          }
+        ]
+      },
+      {
+        "id": "LOCK_PRIVACY",
+        "title": "Sperre, Screenshots und Zwischenablage",
+        "scopes": [
+          "System-Framework",
+          "Sicherheits-App",
+          "Systemtools",
+          "System-Screenshot"
+        ],
+        "settings": [
+          {
+            "title": "72-Stunden-Passwortabfrage blockieren",
+            "note": "Entsperren per Fingerabdruck oder Gesicht bleibt dauerhaft möglich. Das Passwort gut merken"
+          },
+          {
+            "title": "Tastenfeld der App-Sperre mischen",
+            "note": "Die Ziffern wechseln jedes Mal den Platz, damit niemand die PIN abschauen kann"
+          },
+          {
+            "title": "Passkeys für alle Apps erlauben",
+            "note": "Prüft die Identität von App oder Website nicht mehr, daher nur mit vertrauenswürdigen Apps verwenden"
+          },
+          {
+            "title": "Statusleiste in Screenshots ausblenden",
+            "note": "Blendet die Statusleiste bei Vollbildaufnahmen aus und behält die Bildgröße bei"
+          },
+          {
+            "title": "Screenshots und Aufnahmen geschützter Seiten erlauben",
+            "note": "Kein schwarzer Bildschirm mehr beim Übertragen oder Aufnehmen"
+          },
+          {
+            "title": "Hinweise auf Zwischenablagezugriff ausblenden",
+            "note": "Kein Toast mehr, wenn eine App die Zwischenablage liest"
+          },
+          {
+            "title": "Apps mit Hintergrundzugriff auf die Zwischenablage",
+            "note": "Zum Beispiel Wörterbuch- oder Eingabehilfe-Apps"
+          }
+        ]
+      }
     ]
-   },
-   {
-    "id": "CARWITH",
-    "title": "CarWith",
-    "scopes": [
-     "CarWith"
-    ],
-    "settings": [
-     {
-      "title": "Alle Apps auf dem Autodisplay erlauben",
-      "note": "Umfasst Video-Apps. Während der Fahrt nicht ansehen"
-     },
-     {
-      "title": "Alle Automodelle erlauben",
-      "note": "Ignoriert die Liste der Automodelle und Cloud-Limits. Einige Autosysteme funktionieren eventuell trotzdem nicht"
-     },
-     {
-      "title": "Höhere Auflösung und Bildrate bei Übertragung erlauben",
-      "note": "Eigene Auflösung bis 4096 und bis zu 60 fps"
-     }
+  },
+  {
+    "id": "system",
+    "title": "System",
+    "summary": "Display, Leistung, Anrufe, Dateien, Debugging über Wi-Fi",
+    "pages": [
+      {
+        "id": "DISPLAY_SOUND",
+        "title": "Display und Ton",
+        "scopes": ["System-Framework", "Einstellungen"],
+        "settings": [
+          {
+            "title": "Drehung auf den Kopf erlauben",
+            "note": "Der Bildschirm dreht sich auch, wenn das Gerät auf dem Kopf steht"
+          },
+          {
+            "title": "Schaltfläche für Drehvorschläge"
+          },
+          {
+            "title": "Erweiterte Unschärfeeffekte anzeigen",
+            "note": "Auch auf nicht unterstützten Modellen, was mehr Akku verbrauchen kann. Nach der ersten Änderung das Gerät neu starten"
+          },
+          {
+            "title": "Erzwungenen dunklen Modus für alle Apps erlauben",
+            "note": "In den Systemeinstellungen zum dunklen Modus für jede App einzeln einschalten"
+          },
+          {
+            "title": "Display-Timeout „Nie“ anzeigen",
+            "note": "Auswählbar in den Systemeinstellungen zum Display-Timeout"
+          },
+          {
+            "title": "Stufen der Medienlautstärke anpassen"
+          },
+          {
+            "title": "Warnung bei hoher Lautstärke ausblenden",
+            "note": "Keine Rückfrage mehr beim Erhöhen der Kopfhörerlautstärke. Bitte auf das Gehör achten"
+          }
+        ]
+      },
+      {
+        "id": "BACKGROUND",
+        "title": "Hintergrund und Leistung",
+        "scopes": ["System-Framework", "Sicherheits-App"],
+        "settings": [
+          {
+            "title": "Beenden von Apps und Bildratensenkung bei Hitze blockieren",
+            "note": "Das Gerät kann deutlich heißer werden und mehr Akku verbrauchen"
+          },
+          {
+            "title": "Automatisches Beenden von Hintergrund-Apps blockieren",
+            "note": "Sie bleiben auch bei wenig Arbeitsspeicher oder im Leerlauf geöffnet, was im Stand-by mehr Akku verbrauchen kann"
+          },
+          {
+            "title": "Automatisches Abdunkeln des Bildschirms blockieren",
+            "note": "Bei Hitze wird der Bildschirm weiterhin dunkler"
+          },
+          {
+            "title": "Normales Laden beim Navigieren erlauben",
+            "note": "Das System begrenzt das Laden nicht mehr, während eine Karten-App navigiert"
+          },
+          {
+            "title": "Erfassung gegenseitiger App-Weckrufe blockieren",
+            "note": "Das System erfasst im Hintergrund weniger"
+          },
+          {
+            "title": "Bildschirmverbrauch in den Akkudetails anzeigen",
+            "note": "Zeigt auch die Display-an-Zeit an"
+          },
+          {
+            "title": "System und versteckte Apps in den Akkudetails anzeigen",
+            "note": "Umfasst das Android-System und Hintergrund-Apps ohne Symbol"
+          }
+        ]
+      },
+      {
+        "id": "WIRELESS_DEBUGGING",
+        "title": "Debugging über Wi-Fi",
+        "scopes": ["System-Framework"],
+        "settings": [
+          {
+            "title": "Debugging über Wi-Fi eingeschaltet lassen",
+            "note": "Bleibt bei ausgeschaltetem oder gesperrtem Bildschirm und nach Netzwerkwechseln eingeschaltet. Autorisierte Computer verlieren den Zugriff nicht nach 7 Tagen"
+          },
+          {
+            "title": "Debugging über Wi-Fi beim Start aktivieren",
+            "note": "Nach einem Geräteneustart ist ADB bereit, sobald Wi-Fi verbunden ist"
+          },
+          {
+            "title": "Fester Port für Debugging über Wi-Fi (Root)"
+          },
+          {
+            "title": "Port anpassen",
+            "note": "1024 bis 65535. Vertrauenswürdige Computer können adb connect <IP>:Port direkt ausführen"
+          }
+        ]
+      },
+      {
+        "id": "CALLS_MESSAGES",
+        "title": "Anrufe und Nachrichten",
+        "scopes": [
+          "Anruf- und Aufzeichnungsdienste",
+          "Nachrichten und Kontakte"
+        ],
+        "settings": [
+          {
+            "title": "Aufzeichnung von Internetanrufen in allen Apps erlauben",
+            "note": "Umfasst WeChat, Feishu, Telegram und andere. Vorher die Zustimmung der anderen Person einholen"
+          },
+          {
+            "title": "Video-Freizeichentöne ausblenden",
+            "note": "Zeigt den normalen Anrufbildschirm statt des Videos des Anbieters"
+          },
+          {
+            "title": "Anrufe per Banner annehmen, ohne Vollbild",
+            "note": "Der Anruf bleibt in der Kapsel oben, ohne die aktuelle App zu unterbrechen"
+          },
+          {
+            "title": "Codes zur Anrufweiterleitung erlauben",
+            "note": "Der Betrugsschutz blockiert sie nicht mehr. Niemals auf Aufforderung von Fremden wählen"
+          },
+          {
+            "title": "Bestätigungscodes automatisch kopieren",
+            "note": "Werden sofort nach dem Eingang in die Zwischenablage kopiert"
+          },
+          {
+            "title": "Auslands- und Betrugswarnungen in „Nachrichten“ ausblenden",
+            "note": "Keine Warnungen mehr oben in Unterhaltungen, daher auf verdächtige Nachrichten achten"
+          }
+        ]
+      },
+      {
+        "id": "SIM_NFC",
+        "title": "Dual-SIM und NFC",
+        "scopes": ["System-Framework", "Smartcard- und Roaming-Dienste"],
+        "settings": [
+          {
+            "title": "Ausgeblendete Netztypen und 5G-Bänder anzeigen",
+            "note": "Auswählbar in den Mobilfunkeinstellungen des Systems. Einige Bänder werden eventuell nicht unterstützt"
+          },
+          {
+            "title": "Schalter für smartes Dual-SIM und Wi-Fi-Anrufe anzeigen",
+            "note": "Umfasst vom Anbieter ausgeblendete Optionen. Ob sie funktionieren, hängt vom Anbieter ab"
+          },
+          {
+            "title": "Mobile Daten der Zweit-SIM bei deren Anrufen erlauben",
+            "note": "Die Zweit-SIM stellt während ihrer Anrufe die mobilen Daten bereit, danach wird zurückgewechselt"
+          },
+          {
+            "title": "Aktivierungs-SMS beim Roaming mit SIM 2 blockieren",
+            "note": "Vermeidet Kosten für internationale Nachrichten"
+          },
+          {
+            "title": "NFC bei ausgeschaltetem oder gesperrtem Display erlauben",
+            "note": "Liest Karten und Tags, ohne das Gerät aufzuwecken oder zu entsperren"
+          },
+          {
+            "title": "NFC-Ton stummschalten",
+            "note": "Kein Ton beim Verwenden einer Zugangs- oder Fahrkarte"
+          },
+          {
+            "title": "NFC beim Öffnen von Smart Card einschalten",
+            "note": "Stellt beim Verlassen den vorherigen Zustand wieder her"
+          }
+        ]
+      },
+      {
+        "id": "KEYBOARD",
+        "title": "Tastaturen",
+        "scopes": ["Systemtools"],
+        "settings": [
+          {
+            "title": "Untere Leiste für Drittanbieter-Tastaturen erlauben",
+            "note": "Hebt die Tastatur an und zeigt die Systemschaltflächen zum Einklappen und für die Zwischenablage"
+          },
+          {
+            "title": "Mehr Textbausteine und Zwischenablageverlauf erlauben",
+            "note": "Hebt das Limit von 20 Einträgen auf, und der Zwischenablageverlauf läuft nicht mehr ab"
+          }
+        ]
+      },
+      {
+        "id": "FILES_BACKUP",
+        "title": "Dateien und Sicherung",
+        "scopes": ["Dateimanager und Speicher", "Systemtools"],
+        "settings": [
+          {
+            "title": "Zugriff auf Android/data und obb erlauben",
+            "note": "Zum Lesen und Schreiben im Dateimanager den Zugriff gewähren"
+          },
+          {
+            "title": "Dateinamen einzeilig anzeigen",
+            "note": "Lange Namen werden in der Mitte gekürzt. Gedrückt halten, um den vollständigen Namen zu kopieren"
+          },
+          {
+            "title": "Fotoauswahl aus beliebigen Ordnern erlauben",
+            "note": "Öffnet die Dateiauswahl statt der Fotoauswahl des Systems"
+          },
+          {
+            "title": "Sicherung und Übertragung aller Apps erlauben",
+            "note": "Xiaomi Backup und Mi Mover überspringen eingeschränkte Apps nicht mehr"
+          },
+          {
+            "title": "Alle Sync-Schalter der Xiaomi Cloud anzeigen",
+            "note": "Lässt den Passwortmanager außerdem Einmalcodes verschlüsselt synchronisieren"
+          }
+        ]
+      },
+      {
+        "id": "SHARE_SEARCH",
+        "title": "Teilen-Menü und globale Suche",
+        "scopes": ["Teilen-Menü und globale Suche"],
+        "settings": [
+          {
+            "title": "Anheften von „XiaoAi fragen“ und „Rückdisplay“ blockieren",
+            "note": "Beide bleiben in der Liste, stehen aber nicht mehr fest an erster Stelle"
+          },
+          {
+            "title": "Natives Android-Teilen-Menü verwenden",
+            "note": "Keine Werbung"
+          },
+          {
+            "title": "Mi Share ausblenden",
+            "note": "Entfernt diesen Teil der Freigabe, die dann nicht mehr nach Geräten in der Nähe sucht"
+          },
+          {
+            "title": "Im Teilen-Menü angeheftete Apps",
+            "note": "Erscheinen zuerst, in der Reihenfolge der Auswahl"
+          },
+          {
+            "title": "Im Teilen-Menü ausgeblendete Apps",
+            "note": "Werden aus dem Teilen-Menü entfernt"
+          },
+          {
+            "title": "Bing- und Google-Suche anzeigen",
+            "note": "Verfügbar in der globalen Suche des Systems"
+          },
+          {
+            "title": "Name der eigenen Suchmaschine",
+            "note": "Leer lassen zum Deaktivieren, z. B. DuckDuckGo"
+          },
+          {
+            "title": "URL der Suchmaschine anpassen"
+          }
+        ]
+      },
+      {
+        "id": "SYSTEM_SETTINGS",
+        "title": "Einstellungen-App",
+        "scopes": ["Einstellungen"],
+        "settings": [
+          {
+            "title": "HyperGO auf der Startseite der Einstellungen anzeigen",
+            "note": "Das Modul lässt sich über die Einstellungen öffnen, auch wenn das Launcher-Symbol ausgeblendet ist"
+          },
+          {
+            "title": "Name des Eintrags"
+          },
+          {
+            "title": "Position des Eintrags"
+          },
+          {
+            "title": "Gespeicherte Wi-Fi-Passwörter anzeigen",
+            "note": "In der Liste gespeicherter Netzwerke und auf der QR-Code-Seite. Zum Kopieren tippen"
+          },
+          {
+            "title": "USB-Modus-Dialog ausblenden",
+            "note": "Verwendet beim Verbinden mit einem Computer den Standardmodus"
+          },
+          {
+            "title": "Einträge für Google und Netzwerkdiagnose anzeigen",
+            "note": "Erscheinen wieder in den Einstellungen"
+          }
+        ]
+      },
+      {
+        "id": "MY_DEVICE",
+        "title": "Seite „Mein Gerät“",
+        "scopes": [],
+        "settings": [
+          {
+            "title": "Seite „Mein Gerät“ anpassen",
+            "note": "Die Seite mit dem HyperOS-Logo in den Systemeinstellungen. Änderungen erscheinen beim nächsten Öffnen"
+          },
+          {
+            "title": "Logo"
+          },
+          {
+            "title": "Logotext"
+          },
+          {
+            "title": "Größe"
+          },
+          {
+            "title": "Schriftstärke"
+          },
+          {
+            "title": "Texteffekt"
+          },
+          {
+            "title": "Anordnung"
+          },
+          {
+            "title": "In zwei Zeilen"
+          },
+          {
+            "title": "Text unter dem Logo"
+          },
+          {
+            "title": "Text unter dem Logo ausblenden"
+          },
+          {
+            "title": "Text der Update-Schaltfläche"
+          },
+          {
+            "title": "Update-Schaltfläche ausblenden"
+          },
+          {
+            "title": "Art des Hintergrunds"
+          },
+          {
+            "title": "Geschwindigkeit",
+            "note": "Ohne Systemanimationen und im Energiesparmodus steht das Licht immer still"
+          },
+          {
+            "title": "Bild abdunkeln"
+          },
+          {
+            "title": "Kartenstil"
+          },
+          {
+            "title": "Kacheln in zwei Spalten",
+            "note": "Gerätename, Speicher, OS-Version und eigene Zeilen"
+          },
+          {
+            "title": "Deckkraft der Karten"
+          },
+          {
+            "title": "Eckenradius"
+          },
+          {
+            "title": "Garantie ausblenden"
+          },
+          {
+            "title": "Technische Daten ausblenden"
+          },
+          {
+            "title": "Gerätename"
+          },
+          {
+            "title": "Speicher"
+          },
+          {
+            "title": "OS-Version"
+          },
+          {
+            "title": "Name über den technischen Daten"
+          },
+          {
+            "title": "Prozessor"
+          },
+          {
+            "title": "Weitere Zeilen"
+          }
+        ]
+      }
     ]
-   },
-   {
-    "id": "REAR_DISPLAY",
-    "title": "Rückdisplay",
-    "scopes": [
-     "Rückdisplay"
-    ],
-    "settings": [
-     {
-      "title": "Alle Apps auf dem Rückdisplay erlauben",
-      "note": "Hebt auch das Limit von 9 angehefteten Elementen auf"
-     },
-     {
-      "title": "Songtexte aller Musik-Apps auf dem Rückdisplay anzeigen",
-      "note": "Nicht mehr auf Musik-Apps in der Liste des Systems beschränkt"
-     },
-     {
-      "title": "Timeout des Rückdisplays anpassen"
-     }
-    ]
-   }
-  ]
- },
- {
-  "id": "apps",
-  "title": "Apps und Installation",
-  "summary": "Installationsbeschränkungen, Werbung, App Store, Systemupdates",
-  "pages": [
-   {
-    "id": "INSTALL",
-    "title": "Installationsbeschränkungen",
-    "scopes": [
-     "System-Framework"
-    ],
-    "settings": [
-     {
-      "title": "Veränderte Pakete erlauben",
-      "note": "Prüft nicht mehr, ob der Paketinhalt verändert wurde. Nach dem ersten Einschalten das Gerät neu starten"
-     },
-     {
-      "title": "Downgrade-Installationen erlauben",
-      "note": "Installiert eine ältere Version über die aktuelle und behält die Daten"
-     },
-     {
-      "title": "Installation mit anderer Signatur erlauben",
-      "note": "Installiert über die aktuelle Version, auch wenn die Signaturen nicht übereinstimmen"
-     },
-     {
-      "title": "Gemeinsame Berechtigungen bei anderer Signatur erlauben",
-      "note": "Prüft bei app-eigenen Berechtigungen und gemeinsamen Nutzer-IDs die Signatur nicht mehr"
-     },
-     {
-      "title": "Sehr alte Apps erlauben",
-      "note": "Android lehnt Apps für frühe Android-Versionen nicht mehr ab"
-     },
-     {
-      "title": "Nativen Android-Installer verwenden",
-      "note": "Wirkt nach einem Geräteneustart"
-     },
-     {
-      "title": "Deinstallation geschützter System-Apps erlauben",
-      "note": "Erlaubt auch das Löschen ihrer Daten"
-     },
-     {
-      "title": "ADB-Installationen ohne Bestätigung erlauben",
-      "note": "Das Gerät fragt bei adb install nicht mehr nach"
-     },
-     {
-      "title": "Allen Apps das Öffnen von Weblinks erlauben",
-      "note": "Links sind nicht mehr an die offizielle App gebunden, Browser oder andere Apps sind frei wählbar"
-     }
-    ]
-   },
-   {
-    "id": "PACKAGE_INSTALLER",
-    "title": "Paket-Installer",
-    "scopes": [
-     "Paket-Installer"
-    ],
-    "settings": [
-     {
-      "title": "App-Details beim Installieren anzeigen",
-      "note": "Umfasst Paketname, Version, Target-SDK und Größe"
-     },
-     {
-      "title": "Pure Mode beim Installieren blockieren",
-      "note": "Keine Hinweise des Sicherheitswächters mehr, und riskante Apps werden nicht mehr gestoppt"
-     },
-     {
-      "title": "Häufige Installationen erlauben",
-      "note": "Keine Passwortabfrage, wenn in kurzer Zeit mehrere Apps installiert werden"
-     },
-     {
-      "title": "Cloud-Scan vor der Installation blockieren",
-      "note": "Installiert schneller, Apps werden aber nicht mehr online auf Risiken geprüft"
-     },
-     {
-      "title": "Internetzugriff des Installers blockieren",
-      "note": "Keine Online-Prüfungen und keine Werbung"
-     },
-     {
-      "title": "Alles als System-App installieren"
-     },
-     {
-      "title": "Eigene Installationsquelle",
-      "note": "Ohne Auswahl gilt die ursprüngliche Quelle"
-     }
-    ]
-   },
-   {
-    "id": "ADS",
-    "title": "Werbung ausblenden",
-    "scopes": [
-     "App Store",
-     "Paket-Installer",
-     "Xiaomi Browser",
-     "Designs",
-     "Sicherheits-App",
-     "Nachrichten und Kontakte",
-     "Systemtools"
-    ],
-    "settings": [
-     {
-      "title": "Werbung beim App-Start ausblenden",
-      "group": "Xiaomi App Store"
-     },
-     {
-      "title": "Werbung in Suche und Empfehlungen ausblenden",
-      "note": "Blendet Suchtrends, Vorschläge, Profilbanner und App-Empfehlungen beim APK-Download im Browser aus",
-      "group": "Xiaomi App Store"
-     },
-     {
-      "title": "Werbung und Empfehlungen beim Installieren ausblenden",
-      "note": "Umfasst Karten mit App-Empfehlungen und Werbebanner",
-      "group": "Paket-Installer"
-     },
-     {
-      "title": "Werbung im Browser ausblenden",
-      "note": "Umfasst Werbung beim App-Start, Pop-ups auf der Startseite und Feed-Werbung",
-      "group": "Xiaomi Browser"
-     },
-     {
-      "title": "Werbung in „Designs“ ausblenden",
-      "note": "Umfasst Werbung beim App-Start, Empfehlungsbanner und Werbung auf Detailseiten",
-      "group": "Designs"
-     },
-     {
-      "title": "Karten und rote Punkte der Startseite ausblenden",
-      "note": "Umfasst Funktionswerbung, News-Karten und rote Punkte an den Funktionssymbolen",
-      "group": "Sicherheits-App"
-     },
-     {
-      "title": "Begrüßungsbildschirm der Sicherheits-App ausblenden",
-      "note": "Öffnet direkt die Startseite",
-      "group": "Sicherheits-App"
-     },
-     {
-      "title": "Werbung in Seitenleiste und Spiele-Toolbox ausblenden",
-      "note": "Umfasst App-Empfehlungen und Werbung des Spielecenters. Hebt auch das Temperaturlimit der Video-Toolbox auf",
-      "group": "Sicherheits-App"
-     },
-     {
-      "title": "Werbung im Netzwerkassistenten ausblenden",
-      "note": "Umfasst Pop-ups, Werbekarten, Banner und Roaming-Angebote",
-      "group": "Sicherheits-App"
-     },
-     {
-      "title": "Werbung in „Nachrichten“ ausblenden",
-      "note": "Umfasst Werbeschaltflächen, Anzeigenkarten und das untere Menü in Servicenachrichten. Bestätigungscodes und Lieferinfos bleiben erhalten",
-      "group": "Nachrichten und Kontakte"
-     },
-     {
-      "title": "Anbieterwerbung in „Kontakte“ ausblenden",
-      "note": "Umfasst Pop-ups, Produktkarten und Dual-SIM-Werbung",
-      "group": "Nachrichten und Kontakte"
-     },
-     {
-      "title": "Werbung in Mi Remote ausblenden",
-      "note": "Umfasst Werbung beim App-Start, Vollbildanzeigen und Werbung auf der Startseite",
-      "group": "Mi Remote"
-     }
-    ]
-   },
-   {
-    "id": "APP_STORE",
-    "title": "Xiaomi App Store",
-    "scopes": [
-     "App Store",
-     "System-Framework"
-    ],
-    "settings": [
-     {
-      "title": "Update-Pop-ups und Auto-Update-Karten ausblenden"
-     },
-     {
-      "title": "App-Sicherheitsprüfung ausblenden",
-      "note": "Entfernt sie von der Seite „Ich“ und aus den Einstellungen"
-     },
-     {
-      "title": "Erfassung installierter und entfernter Apps blockieren",
-      "note": "Der App Store überwacht und meldet App-Änderungen nicht mehr im Hintergrund"
-     },
-     {
-      "title": "Werbliche Symbolwechsel blockieren"
-     },
-     {
-      "title": "Unschärfe der unteren Leiste anzeigen"
-     },
-     {
-      "title": "Gerätemodell für den App Store anpassen",
-      "note": "Leer lassen für das eigene Modell, z. B. 2509FPN0BC oder pandora"
-     },
-     {
-      "title": "Andere App-Stores und Downloader erlauben",
-      "note": "Die App für Store-Links und Dateidownloads ist frei wählbar"
-     }
-    ]
-   },
-   {
-    "id": "UPDATER",
-    "title": "Systemupdates",
-    "scopes": [
-     "Systemupdates"
-    ],
-    "settings": [
-     {
-      "title": "Beliebige lokale Update-Pakete erlauben",
-      "note": "Prüft nicht mehr, ob das Paket zum Gerät passt. Mit einem falschen Paket startet das Gerät eventuell nicht mehr"
-     },
-     {
-      "title": "Pop-ups und Auto-Download neuer Versionen blockieren"
-     },
-     {
-      "title": "Stille Updates von Systemkomponenten blockieren",
-      "note": "System-Apps werden nicht mehr im Hintergrund aktualisiert und erhalten auch die enthaltenen Fehlerbehebungen nicht"
-     },
-     {
-      "title": "Stille Updates nur für ausgewählte Apps blockieren",
-      "note": "Gilt, wenn der Schalter darüber aus ist"
-     },
-     {
-      "title": "Geräte-Codename anpassen",
-      "note": "Leer lassen für den eigenen Codenamen, z. B. pandora"
-     },
-     {
-      "title": "Android-Version anpassen",
-      "note": "Leer lassen für die eigene Version, z. B. 17"
-     },
-     {
-      "title": "HyperOS-Version anpassen",
-      "note": "Leer lassen für die eigene Version, z. B. OS4.0.6.0.XBLCNXM"
-     }
-    ]
-   },
-   {
-    "id": "BROWSER",
-    "title": "Browser und Downloads",
-    "scopes": [
-     "Xiaomi Browser",
-     "Downloads"
-    ],
-    "settings": [
-     {
-      "title": "Update-Suche des Browsers blockieren",
-      "note": "Keine Suche nach neuen Versionen und keine Upgrade-Hinweise mehr"
-     },
-     {
-      "title": "Kopfzeile der einfachen Startseite ausblenden",
-      "note": "Navigation und Wetter erscheinen oben nicht mehr"
-     },
-     {
-      "title": "Schalter „Suchempfehlungen“ anzeigen",
-      "note": "Erscheint wieder in den Browsereinstellungen"
-     },
-     {
-      "title": "Geräteinfos beim Wechsel zur Desktop-Ansicht angleichen",
-      "note": "Websites fallen nicht mehr auf die Mobilversion zurück, weil sie ein Smartphone erkennen"
-     },
-     {
-      "title": "Vom Browser blockierte Webadressen erlauben",
-      "note": "Der Browser warnt nicht mehr vor Phishing-Seiten, daher ist Vorsicht geboten. Behebt auch, dass die Zurück-Taste manchmal nicht reagiert"
-     },
-     {
-      "title": "Debug-Menü des Browsers anzeigen",
-      "note": "Für die Fehlersuche auf Webseiten. Umfasst den Wechsel zur Testumgebung"
-     },
-     {
-      "title": "Ordner .xlDownload blockieren",
-      "note": "Keine Xunlei-Protokolle mehr im Stammverzeichnis des Speichers"
-     },
-     {
-      "title": "Xunlei-Branding ausblenden",
-      "note": "Umfasst das Symbol oben und die Werbung für schnellere Downloads"
-     },
-     {
-      "title": "Vollständigen Download-Link immer anzeigen",
-      "note": "Der ursprüngliche Link lässt sich auf der Detailseite des Downloads ansehen und kopieren"
-     }
-    ]
-   },
-   {
-    "id": "THEMES",
-    "title": "Designs",
-    "scopes": [
-     "Designs",
-     "Hintergrundbilddienst"
-    ],
-    "settings": [
-     {
-      "title": "Unbegrenzte Gratis-Designs ohne Anmeldung erlauben",
-      "note": "Das System begrenzt Gäste auf 10 Downloads"
-     },
-     {
-      "title": "Schaltfläche für lokalen Design-Import anzeigen",
-      "note": ".mtz-Designpakete lassen sich auf der Seite „Ich“ importieren"
-     },
-     {
-      "title": "Erstellung von KI-Hintergrundbildern anzeigen",
-      "note": "Nicht mehr auf bestimmte Modelle beschränkt"
-     },
-     {
-      "title": "Ältere Designs erlauben",
-      "note": "Prüft nicht mehr, für welche Systemversion ein Design erstellt wurde. Einige Oberflächen werden eventuell nicht richtig dargestellt"
-     },
-     {
-      "title": "Video auf dem Sperrbildschirm wiederholen",
-      "note": "Beginnt von vorn, statt beim letzten Bild stehen zu bleiben"
-     },
-     {
-      "title": "Video auf dem Startbildschirm wiederholen",
-      "note": "Beginnt von vorn, statt beim letzten Bild stehen zu bleiben. Verbraucht mehr Akku"
-     }
-    ]
-   },
-   {
-    "id": "FONT_WORKSHOP",
-    "title": "Schriftwerkstatt",
-    "scopes": [],
-    "settings": []
-   }
-  ]
- },
- {
-  "id": "privacy",
-  "title": "Datenschutz und Sicherheit",
-  "summary": "Betrugsschutz, Berechtigungen, Sperre, Screenshots, Zwischenablage",
-  "pages": [
-   {
-    "id": "ANTI_FRAUD",
-    "title": "Betrugsschutz und Daten-Uploads",
-    "scopes": [
-     "Sicherheits-App und zugehörige Dienste"
-    ],
-    "settings": [
-     {
-      "title": "Aufzeichnungen des Betrugsschutzes blockieren",
-      "note": "Installierte Apps, Anrufe und Webadressen werden nicht mehr aufgezeichnet"
-     },
-     {
-      "title": "Screenshot-, Aufnahme- und Anrufüberwachung blockieren",
-      "note": "Die Hintergrundüberwachung des Betrugsschutzes läuft nicht mehr"
-     },
-     {
-      "title": "Risikoabfragen anderer Apps blockieren",
-      "note": "Apps erhalten bei einer Abfrage nur ein unauffälliges Ergebnis"
-     },
-     {
-      "title": "Überwachung von Zahlungsseiten blockieren",
-      "note": "Der Betrugsschutz prüft nicht mehr, wenn eine Zahlungs-App geöffnet wird"
-     },
-     {
-      "title": "Uploads von APKs und App-Listen blockieren",
-      "note": "Der Sicherheitswächter erfasst die installierten Apps nicht mehr im Hintergrund"
-     },
-     {
-      "title": "Fernbefehle und Gerätestatusberichte blockieren",
-      "note": "Umfasst auch die Angabe, ob das Gerät gerootet ist"
-     },
-     {
-      "title": "Cloud-Steuerung von Leistung und Temperatur blockieren",
-      "note": "Ruft keine neuen Leistungseinstellungen mehr vom Server ab"
-     },
-     {
-      "title": "Fernabfragen zur Gerätesicherheit blockieren",
-      "note": "Xiaomi-Dienste, die die Gerätesicherheit prüfen, funktionieren eventuell nicht mehr"
-     },
-     {
-      "title": "Upload von Nutzungsdaten blockieren",
-      "note": "Die integrierte Analysekomponente sammelt und überträgt keine Daten mehr"
-     }
-    ]
-   },
-   {
-    "id": "PERMISSIONS",
-    "title": "Berechtigungen und Sicherheits-App",
-    "scopes": [
-     "Sicherheits-App",
-     "Einstellungen"
-    ],
-    "settings": [
-     {
-      "title": "Countdown bei riskanten Aktionen ausblenden",
-      "note": "Keine Wartezeit von 5 bis 10 Sekunden beim Erlauben von Bedienungshilfen, USB-Debugging und Ähnlichem"
-     },
-     {
-      "title": "USB-Installationen ohne Bestätigung erlauben",
-      "note": "Auch kein Xiaomi-Konto nötig. Verhindert außerdem, dass das System eingeschaltete Bedienungshilfen wieder ausschaltet"
-     },
-     {
-      "title": "Rückfragen beim Öffnen anderer Apps ausblenden",
-      "note": "Keine Nachfrage mehr, wenn eine App eine andere öffnet"
-     },
-     {
-      "title": "Eingeschränkte Berechtigungen für Sideload-Apps erlauben",
-      "note": "Umfasst Bedienungshilfen, Benachrichtigungszugriff und Overlays. Nur vertrauenswürdigen Apps gewähren"
-     },
-     {
-      "title": "Berechtigungsseite der App direkt öffnen",
-      "note": "Kein Suchen in der Liste mehr beim Zugriff auf Overlays, unbekannte Apps oder Bedienungshilfen"
-     },
-     {
-      "title": "Hinweise „Schädliche App gefunden“ ausblenden",
-      "note": "Das System sperrt diesen Apps auch nicht mehr den Netzwerkzugriff"
-     },
-     {
-      "title": "„Melden“ in den App-Infos ausblenden",
-      "note": "Im Menü erscheint kein Eintrag zum Melden mehr"
-     },
-     {
-      "title": "Sicherheitswert immer auf 100 halten",
-      "note": "Keine automatischen Scans, Abzüge oder Optimierungshinweise mehr"
-     },
-     {
-      "title": "Mehr Details in den App-Infos anzeigen",
-      "note": "Umfasst APK-Pfad, UID und SDK-Versionen. Tippen auf das Symbol öffnet die App"
-     },
-     {
-      "title": "Netzwerk- und Akkulimits für System-Apps erlauben",
-      "note": "Mobile Daten, Wi-Fi und Energiesparen im Hintergrund lassen sich auch für System-Apps einstellen"
-     },
-     {
-      "title": "Online-Datenabfrage wiederherstellen",
-      "note": "Umgeht den Offline-Modus des Netzwerkassistenten, damit Datenvolumen, Rechnung und automatische Korrektur funktionieren"
-     }
-    ]
-   },
-   {
-    "id": "LOCK_PRIVACY",
-    "title": "Sperre, Screenshots und Zwischenablage",
-    "scopes": [
-     "System-Framework",
-     "Sicherheits-App",
-     "Systemtools",
-     "System-Screenshot"
-    ],
-    "settings": [
-     {
-      "title": "72-Stunden-Passwortabfrage blockieren",
-      "note": "Entsperren per Fingerabdruck oder Gesicht bleibt dauerhaft möglich. Das Passwort gut merken"
-     },
-     {
-      "title": "Tastenfeld der App-Sperre mischen",
-      "note": "Die Ziffern wechseln jedes Mal den Platz, damit niemand die PIN abschauen kann"
-     },
-     {
-      "title": "Passkeys für alle Apps erlauben",
-      "note": "Prüft die Identität von App oder Website nicht mehr, daher nur mit vertrauenswürdigen Apps verwenden"
-     },
-     {
-      "title": "Statusleiste in Screenshots ausblenden",
-      "note": "Blendet die Statusleiste bei Vollbildaufnahmen aus und behält die Bildgröße bei"
-     },
-     {
-      "title": "Screenshots und Aufnahmen geschützter Seiten erlauben",
-      "note": "Kein schwarzer Bildschirm mehr beim Übertragen oder Aufnehmen"
-     },
-     {
-      "title": "Hinweise auf Zwischenablagezugriff ausblenden",
-      "note": "Kein Toast mehr, wenn eine App die Zwischenablage liest"
-     },
-     {
-      "title": "Apps mit Hintergrundzugriff auf die Zwischenablage",
-      "note": "Zum Beispiel Wörterbuch- oder Eingabehilfe-Apps"
-     }
-    ]
-   }
-  ]
- },
- {
-  "id": "system",
-  "title": "System",
-  "summary": "Display, Leistung, Anrufe, Dateien, Debugging über Wi-Fi",
-  "pages": [
-   {
-    "id": "DISPLAY_SOUND",
-    "title": "Display und Ton",
-    "scopes": [
-     "System-Framework",
-     "Einstellungen"
-    ],
-    "settings": [
-     {
-      "title": "Drehung auf den Kopf erlauben",
-      "note": "Der Bildschirm dreht sich auch, wenn das Gerät auf dem Kopf steht"
-     },
-     {
-      "title": "Schaltfläche für Drehvorschläge"
-     },
-     {
-      "title": "Erweiterte Unschärfeeffekte anzeigen",
-      "note": "Auch auf nicht unterstützten Modellen, was mehr Akku verbrauchen kann. Nach der ersten Änderung das Gerät neu starten"
-     },
-     {
-      "title": "Erzwungenen dunklen Modus für alle Apps erlauben",
-      "note": "In den Systemeinstellungen zum dunklen Modus für jede App einzeln einschalten"
-     },
-     {
-      "title": "Display-Timeout „Nie“ anzeigen",
-      "note": "Auswählbar in den Systemeinstellungen zum Display-Timeout"
-     },
-     {
-      "title": "Stufen der Medienlautstärke anpassen"
-     },
-     {
-      "title": "Warnung bei hoher Lautstärke ausblenden",
-      "note": "Keine Rückfrage mehr beim Erhöhen der Kopfhörerlautstärke. Bitte auf das Gehör achten"
-     }
-    ]
-   },
-   {
-    "id": "BACKGROUND",
-    "title": "Hintergrund und Leistung",
-    "scopes": [
-     "System-Framework",
-     "Sicherheits-App"
-    ],
-    "settings": [
-     {
-      "title": "Beenden von Apps und Bildratensenkung bei Hitze blockieren",
-      "note": "Das Gerät kann deutlich heißer werden und mehr Akku verbrauchen"
-     },
-     {
-      "title": "Automatisches Beenden von Hintergrund-Apps blockieren",
-      "note": "Sie bleiben auch bei wenig Arbeitsspeicher oder im Leerlauf geöffnet, was im Stand-by mehr Akku verbrauchen kann"
-     },
-     {
-      "title": "Automatisches Abdunkeln des Bildschirms blockieren",
-      "note": "Bei Hitze wird der Bildschirm weiterhin dunkler"
-     },
-     {
-      "title": "Normales Laden beim Navigieren erlauben",
-      "note": "Das System begrenzt das Laden nicht mehr, während eine Karten-App navigiert"
-     },
-     {
-      "title": "Erfassung gegenseitiger App-Weckrufe blockieren",
-      "note": "Das System erfasst im Hintergrund weniger"
-     },
-     {
-      "title": "Bildschirmverbrauch in den Akkudetails anzeigen",
-      "note": "Zeigt auch die Display-an-Zeit an"
-     },
-     {
-      "title": "System und versteckte Apps in den Akkudetails anzeigen",
-      "note": "Umfasst das Android-System und Hintergrund-Apps ohne Symbol"
-     }
-    ]
-   },
-   {
-    "id": "WIRELESS_DEBUGGING",
-    "title": "Debugging über Wi-Fi",
-    "scopes": [
-     "System-Framework"
-    ],
-    "settings": [
-     {
-      "title": "Debugging über Wi-Fi eingeschaltet lassen",
-      "note": "Bleibt bei ausgeschaltetem oder gesperrtem Bildschirm und nach Netzwerkwechseln eingeschaltet. Autorisierte Computer verlieren den Zugriff nicht nach 7 Tagen"
-     },
-     {
-      "title": "Debugging über Wi-Fi beim Start aktivieren",
-      "note": "Nach einem Geräteneustart ist ADB bereit, sobald Wi-Fi verbunden ist"
-     },
-     {
-      "title": "Fester Port für Debugging über Wi-Fi (Root)"
-     },
-     {
-      "title": "Port anpassen",
-      "note": "1024 bis 65535. Vertrauenswürdige Computer können adb connect <IP>:Port direkt ausführen"
-     }
-    ]
-   },
-   {
-    "id": "CALLS_MESSAGES",
-    "title": "Anrufe und Nachrichten",
-    "scopes": [
-     "Anruf- und Aufzeichnungsdienste",
-     "Nachrichten und Kontakte"
-    ],
-    "settings": [
-     {
-      "title": "Aufzeichnung von Internetanrufen in allen Apps erlauben",
-      "note": "Umfasst WeChat, Feishu, Telegram und andere. Vorher die Zustimmung der anderen Person einholen"
-     },
-     {
-      "title": "Video-Freizeichentöne ausblenden",
-      "note": "Zeigt den normalen Anrufbildschirm statt des Videos des Anbieters"
-     },
-     {
-      "title": "Anrufe per Banner annehmen, ohne Vollbild",
-      "note": "Der Anruf bleibt in der Kapsel oben, ohne die aktuelle App zu unterbrechen"
-     },
-     {
-      "title": "Codes zur Anrufweiterleitung erlauben",
-      "note": "Der Betrugsschutz blockiert sie nicht mehr. Niemals auf Aufforderung von Fremden wählen"
-     },
-     {
-      "title": "Bestätigungscodes automatisch kopieren",
-      "note": "Werden sofort nach dem Eingang in die Zwischenablage kopiert"
-     },
-     {
-      "title": "Auslands- und Betrugswarnungen in „Nachrichten“ ausblenden",
-      "note": "Keine Warnungen mehr oben in Unterhaltungen, daher auf verdächtige Nachrichten achten"
-     }
-    ]
-   },
-   {
-    "id": "SIM_NFC",
-    "title": "Dual-SIM und NFC",
-    "scopes": [
-     "System-Framework",
-     "Smartcard- und Roaming-Dienste"
-    ],
-    "settings": [
-     {
-      "title": "Ausgeblendete Netztypen und 5G-Bänder anzeigen",
-      "note": "Auswählbar in den Mobilfunkeinstellungen des Systems. Einige Bänder werden eventuell nicht unterstützt"
-     },
-     {
-      "title": "Schalter für smartes Dual-SIM und Wi-Fi-Anrufe anzeigen",
-      "note": "Umfasst vom Anbieter ausgeblendete Optionen. Ob sie funktionieren, hängt vom Anbieter ab"
-     },
-     {
-      "title": "Mobile Daten der Zweit-SIM bei deren Anrufen erlauben",
-      "note": "Die Zweit-SIM stellt während ihrer Anrufe die mobilen Daten bereit, danach wird zurückgewechselt"
-     },
-     {
-      "title": "Aktivierungs-SMS beim Roaming mit SIM 2 blockieren",
-      "note": "Vermeidet Kosten für internationale Nachrichten"
-     },
-     {
-      "title": "NFC bei ausgeschaltetem oder gesperrtem Display erlauben",
-      "note": "Liest Karten und Tags, ohne das Gerät aufzuwecken oder zu entsperren"
-     },
-     {
-      "title": "NFC-Ton stummschalten",
-      "note": "Kein Ton beim Verwenden einer Zugangs- oder Fahrkarte"
-     },
-     {
-      "title": "NFC beim Öffnen von Smart Card einschalten",
-      "note": "Stellt beim Verlassen den vorherigen Zustand wieder her"
-     }
-    ]
-   },
-   {
-    "id": "KEYBOARD",
-    "title": "Tastaturen",
-    "scopes": [
-     "Systemtools"
-    ],
-    "settings": [
-     {
-      "title": "Untere Leiste für Drittanbieter-Tastaturen erlauben",
-      "note": "Hebt die Tastatur an und zeigt die Systemschaltflächen zum Einklappen und für die Zwischenablage"
-     },
-     {
-      "title": "Mehr Textbausteine und Zwischenablageverlauf erlauben",
-      "note": "Hebt das Limit von 20 Einträgen auf, und der Zwischenablageverlauf läuft nicht mehr ab"
-     }
-    ]
-   },
-   {
-    "id": "FILES_BACKUP",
-    "title": "Dateien und Sicherung",
-    "scopes": [
-     "Dateimanager und Speicher",
-     "Systemtools"
-    ],
-    "settings": [
-     {
-      "title": "Zugriff auf Android/data und obb erlauben",
-      "note": "Zum Lesen und Schreiben im Dateimanager den Zugriff gewähren"
-     },
-     {
-      "title": "Dateinamen einzeilig anzeigen",
-      "note": "Lange Namen werden in der Mitte gekürzt. Gedrückt halten, um den vollständigen Namen zu kopieren"
-     },
-     {
-      "title": "Fotoauswahl aus beliebigen Ordnern erlauben",
-      "note": "Öffnet die Dateiauswahl statt der Fotoauswahl des Systems"
-     },
-     {
-      "title": "Sicherung und Übertragung aller Apps erlauben",
-      "note": "Xiaomi Backup und Mi Mover überspringen eingeschränkte Apps nicht mehr"
-     },
-     {
-      "title": "Alle Sync-Schalter der Xiaomi Cloud anzeigen",
-      "note": "Lässt den Passwortmanager außerdem Einmalcodes verschlüsselt synchronisieren"
-     }
-    ]
-   },
-   {
-    "id": "SHARE_SEARCH",
-    "title": "Teilen-Menü und globale Suche",
-    "scopes": [
-     "Teilen-Menü und globale Suche"
-    ],
-    "settings": [
-     {
-      "title": "Anheften von „XiaoAi fragen“ und „Rückdisplay“ blockieren",
-      "note": "Beide bleiben in der Liste, stehen aber nicht mehr fest an erster Stelle"
-     },
-     {
-      "title": "Natives Android-Teilen-Menü verwenden",
-      "note": "Keine Werbung"
-     },
-     {
-      "title": "Mi Share ausblenden",
-      "note": "Entfernt diesen Teil der Freigabe, die dann nicht mehr nach Geräten in der Nähe sucht"
-     },
-     {
-      "title": "Im Teilen-Menü angeheftete Apps",
-      "note": "Erscheinen zuerst, in der Reihenfolge der Auswahl"
-     },
-     {
-      "title": "Im Teilen-Menü ausgeblendete Apps",
-      "note": "Werden aus dem Teilen-Menü entfernt"
-     },
-     {
-      "title": "Bing- und Google-Suche anzeigen",
-      "note": "Verfügbar in der globalen Suche des Systems"
-     },
-     {
-      "title": "Name der eigenen Suchmaschine",
-      "note": "Leer lassen zum Deaktivieren, z. B. DuckDuckGo"
-     },
-     {
-      "title": "URL der Suchmaschine anpassen"
-     }
-    ]
-   },
-   {
-    "id": "SYSTEM_SETTINGS",
-    "title": "Einstellungen-App",
-    "scopes": [
-     "Einstellungen"
-    ],
-    "settings": [
-     {
-      "title": "HyperGO auf der Startseite der Einstellungen anzeigen",
-      "note": "Das Modul lässt sich über die Einstellungen öffnen, auch wenn das Launcher-Symbol ausgeblendet ist"
-     },
-     {
-      "title": "Name des Eintrags"
-     },
-     {
-      "title": "Position des Eintrags"
-     },
-     {
-      "title": "Gespeicherte Wi-Fi-Passwörter anzeigen",
-      "note": "In der Liste gespeicherter Netzwerke und auf der QR-Code-Seite. Zum Kopieren tippen"
-     },
-     {
-      "title": "USB-Modus-Dialog ausblenden",
-      "note": "Verwendet beim Verbinden mit einem Computer den Standardmodus"
-     },
-     {
-      "title": "Einträge für Google und Netzwerkdiagnose anzeigen",
-      "note": "Erscheinen wieder in den Einstellungen"
-     }
-    ]
-   },
-   {
-    "id": "MY_DEVICE",
-    "title": "Seite „Mein Gerät“",
-    "scopes": [],
-    "settings": [
-     {
-      "title": "Seite „Mein Gerät“ anpassen",
-      "note": "Die Seite mit dem HyperOS-Logo in den Systemeinstellungen. Änderungen erscheinen beim nächsten Öffnen"
-     },
-     {
-      "title": "Logo"
-     },
-     {
-      "title": "Logotext"
-     },
-     {
-      "title": "Größe"
-     },
-     {
-      "title": "Schriftstärke"
-     },
-     {
-      "title": "Texteffekt"
-     },
-     {
-      "title": "Anordnung"
-     },
-     {
-      "title": "In zwei Zeilen"
-     },
-     {
-      "title": "Text unter dem Logo"
-     },
-     {
-      "title": "Text unter dem Logo ausblenden"
-     },
-     {
-      "title": "Text der Update-Schaltfläche"
-     },
-     {
-      "title": "Update-Schaltfläche ausblenden"
-     },
-     {
-      "title": "Art des Hintergrunds"
-     },
-     {
-      "title": "Geschwindigkeit",
-      "note": "Ohne Systemanimationen und im Energiesparmodus steht das Licht immer still"
-     },
-     {
-      "title": "Bild abdunkeln"
-     },
-     {
-      "title": "Kartenstil"
-     },
-     {
-      "title": "Kacheln in zwei Spalten",
-      "note": "Gerätename, Speicher, OS-Version und eigene Zeilen"
-     },
-     {
-      "title": "Deckkraft der Karten"
-     },
-     {
-      "title": "Eckenradius"
-     },
-     {
-      "title": "Garantie ausblenden"
-     },
-     {
-      "title": "Technische Daten ausblenden"
-     },
-     {
-      "title": "Gerätename"
-     },
-     {
-      "title": "Speicher"
-     },
-     {
-      "title": "OS-Version"
-     },
-     {
-      "title": "Name über den technischen Daten"
-     },
-     {
-      "title": "Prozessor"
-     },
-     {
-      "title": "Weitere Zeilen"
-     }
-    ]
-   }
-  ]
- }
+  }
 ]

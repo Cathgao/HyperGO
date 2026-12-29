@@ -1,2009 +1,1947 @@
 [
- {
-  "id": "status-bar",
-  "title": "Barre d’état",
-  "summary": "Disposition, horloge, signal, Wi-Fi, batterie, débit",
-  "pages": [
-   {
-    "id": "LAYOUT",
-    "title": "Disposition",
-    "scopes": [],
-    "settings": [
-     {
-      "title": "Taille de la ligne",
-      "note": "Redimensionne ensemble l’horloge, les icônes de notification et les icônes système. La taille propre à chaque icône s’applique en plus"
-     },
-     {
-      "title": "Position verticale de la ligne",
-      "note": "Une valeur positive déplace vers le bas, une valeur négative vers le haut. Seule la barre d’état du haut change, pas le centre de contrôle ni l’écran de verrouillage"
-     },
-     {
-      "title": "Afficher les icônes masquées dans Paramètres"
-     },
-     {
-      "title": "Nombre max. d’icônes de notification"
-     },
-     {
-      "title": "Icônes de notification sur deux lignes",
-      "note": "Plus petites, à côté de l’heure, toutes tant qu’il y a de la place"
-     },
-     {
-      "title": "Taille des icônes sur deux lignes"
-     },
-     {
-      "title": "Icônes de notification monochromes",
-      "note": "Les symboles prévus par les applications au lieu de leurs icônes. Pour les nouvelles notifications"
-     },
-     {
-      "title": "Afficher l’alarme juste avant la sonnerie"
-     },
-     {
-      "title": "Adapter la couleur des icônes au fond"
-     }
+  {
+    "id": "status-bar",
+    "title": "Barre d’état",
+    "summary": "Disposition, horloge, signal, Wi-Fi, batterie, débit",
+    "pages": [
+      {
+        "id": "LAYOUT",
+        "title": "Disposition",
+        "scopes": [],
+        "settings": [
+          {
+            "title": "Taille de la ligne",
+            "note": "Redimensionne ensemble l’horloge, les icônes de notification et les icônes système. La taille propre à chaque icône s’applique en plus"
+          },
+          {
+            "title": "Position verticale de la ligne",
+            "note": "Une valeur positive déplace vers le bas, une valeur négative vers le haut. Seule la barre d’état du haut change, pas le centre de contrôle ni l’écran de verrouillage"
+          },
+          {
+            "title": "Afficher les icônes masquées dans Paramètres"
+          },
+          {
+            "title": "Nombre max. d’icônes de notification"
+          },
+          {
+            "title": "Icônes de notification sur deux lignes",
+            "note": "Plus petites, à côté de l’heure, toutes tant qu’il y a de la place"
+          },
+          {
+            "title": "Taille des icônes sur deux lignes"
+          },
+          {
+            "title": "Icônes de notification monochromes",
+            "note": "Les symboles prévus par les applications au lieu de leurs icônes. Pour les nouvelles notifications"
+          },
+          {
+            "title": "Afficher l’alarme juste avant la sonnerie"
+          },
+          {
+            "title": "Adapter la couleur des icônes au fond"
+          }
+        ]
+      },
+      {
+        "id": "DUAL_ROW",
+        "title": "Deux lignes",
+        "scopes": [],
+        "settings": [
+          {
+            "title": "Barre d’état sur deux lignes",
+            "note": "La hauteur ne change pas. Une seule ligne en mode paysage"
+          },
+          {
+            "title": "Contenu"
+          },
+          {
+            "title": "Taille de la ligne du haut"
+          },
+          {
+            "title": "Taille de la ligne du bas"
+          },
+          {
+            "title": "Espace entre les lignes"
+          },
+          {
+            "title": "Espace entre les éléments"
+          },
+          {
+            "title": "Retrait de la ligne du bas"
+          }
+        ]
+      },
+      {
+        "id": "FUSED_ICON",
+        "title": "Icône combinée",
+        "scopes": [],
+        "settings": [
+          {
+            "title": "Icône combinée",
+            "note": "Batterie, Wi-Fi et signal des deux SIM en une icône, à la place de la batterie"
+          },
+          {
+            "title": "Apparence"
+          },
+          {
+            "title": "Masquer les icônes remplacées",
+            "note": "Le Wi-Fi ou le signal du système disparaît si l’icône combinée l’affiche"
+          },
+          {
+            "title": "Sur la hauteur des deux lignes",
+            "note": "Avec la barre d’état sur deux lignes. Désactivé : sur une ligne comme la batterie"
+          }
+        ]
+      },
+      {
+        "id": "ICON_VISIBILITY",
+        "title": "Icônes affichées",
+        "scopes": [],
+        "settings": []
+      },
+      {
+        "id": "ICON_ARRANGEMENT",
+        "title": "Disposition des icônes",
+        "scopes": [],
+        "settings": [
+          {
+            "title": "Personnaliser l’ordre des icônes"
+          },
+          {
+            "title": "Placer les icônes inactives en premier"
+          },
+          {
+            "title": "Modifier l’ordre des icônes"
+          },
+          {
+            "title": "Afficher des icônes à gauche",
+            "note": "Entre l’horloge et les icônes de notification"
+          },
+          {
+            "title": "Seulement si déverrouillé"
+          },
+          {
+            "title": "Combiner les icônes d’état",
+            "note": "Parmi Ne pas déranger, silencieux, alarme et localisation, seule l’icône prioritaire est affichée. Maintenez et faites glisser pour modifier la priorité"
+          },
+          {
+            "title": "Priorité de l’icône combinée"
+          }
+        ]
+      },
+      {
+        "id": "TAP_GESTURES",
+        "title": "Gestes d’appui",
+        "scopes": [],
+        "settings": [
+          {
+            "title": "Appui sur une zone vide"
+          },
+          {
+            "title": "Double appui sur une zone vide"
+          }
+        ]
+      },
+      {
+        "id": "CLOCK",
+        "title": "Horloge",
+        "scopes": [],
+        "settings": [
+          {
+            "title": "Centrer la grande horloge du volet de notifications",
+            "note": "En mode portrait, la date est centrée au-dessus de l’heure"
+          },
+          {
+            "title": "Taille de l’horloge du volet de notifications",
+            "note": "L’horloge rétrécit automatiquement si l’espace est insuffisant"
+          },
+          {
+            "title": "Format de la date du volet de notifications"
+          },
+          {
+            "title": "Personnaliser l’horloge"
+          },
+          {
+            "title": "Personnaliser chaque partie",
+            "note": "Chaque partie a sa taille, sa graisse, sa couleur, sa position et son fond"
+          },
+          {
+            "title": "Modifier en code",
+            "note": "Copiez pour partager votre style, ou collez celui d’un autre"
+          },
+          {
+            "title": "Personnaliser le format de l’heure",
+            "note": "Saisissez vous-même les formats de l’heure et de la date"
+          },
+          {
+            "title": "Afficher les secondes"
+          },
+          {
+            "title": "Heures sur deux chiffres (09:05)"
+          },
+          {
+            "title": "Afficher AM/PM"
+          },
+          {
+            "title": "Largeur fixe quand les chiffres changent"
+          },
+          {
+            "title": "Masquer l’animation des chiffres"
+          },
+          {
+            "title": "Adapter la couleur de l’horloge au fond"
+          },
+          {
+            "title": "Masquer la date et l’heure façon tablette"
+          },
+          {
+            "title": "Heure de la barre d’état"
+          },
+          {
+            "title": "Grande horloge du volet"
+          },
+          {
+            "title": "Format de date"
+          },
+          {
+            "title": "Heure en mode paysage"
+          },
+          {
+            "title": "Date du centre de contrôle"
+          },
+          {
+            "title": "Taille de police"
+          },
+          {
+            "title": "Espacement à gauche"
+          },
+          {
+            "title": "Espacement à droite"
+          },
+          {
+            "title": "Alignement sur deux lignes"
+          },
+          {
+            "title": "Interligne"
+          }
+        ]
+      },
+      {
+        "id": "FONT",
+        "title": "Police et épaisseur",
+        "scopes": [],
+        "settings": [
+          {
+            "title": "Personnaliser la police de la barre d’état"
+          },
+          {
+            "title": "Source de la police"
+          },
+          {
+            "title": "Heure de la barre d’état"
+          },
+          {
+            "title": "Date de la barre d’état"
+          },
+          {
+            "title": "Grande heure du volet"
+          },
+          {
+            "title": "Date du centre de contrôle"
+          },
+          {
+            "title": "Opérateur (écran de verrouillage)"
+          },
+          {
+            "title": "Type de réseau mobile"
+          },
+          {
+            "title": "Pourcentage de batterie"
+          },
+          {
+            "title": "Débit réseau"
+          }
+        ]
+      },
+      {
+        "id": "MOBILE",
+        "title": "Signal mobile",
+        "scopes": [],
+        "settings": [
+          {
+            "title": "Afficher seulement la SIM de données"
+          },
+          {
+            "title": "Masquer le signal de la SIM 1"
+          },
+          {
+            "title": "Masquer le signal de la SIM 2"
+          },
+          {
+            "title": "Masquer l’icône « Aucune SIM »"
+          },
+          {
+            "title": "Masquer les flèches de données"
+          },
+          {
+            "title": "Masquer l’icône d’itinérance"
+          },
+          {
+            "title": "Masquer le petit badge d’itinérance"
+          },
+          {
+            "title": "Masquer tous les indicateurs d’itinérance"
+          },
+          {
+            "title": "Masquer l’icône VoLTE"
+          },
+          {
+            "title": "Masquer l’icône VoLTE sans service"
+          },
+          {
+            "title": "Masquer l’icône VoWiFi"
+          },
+          {
+            "title": "Masquer l’icône d’appel HD"
+          }
+        ]
+      },
+      {
+        "id": "STACKED_SIGNAL",
+        "title": "Signal empilé",
+        "scopes": [],
+        "settings": [
+          {
+            "title": "Afficher une icône de signal empilé"
+          },
+          {
+            "title": "Style d’icône"
+          },
+          {
+            "title": "Taille de l’icône"
+          },
+          {
+            "title": "Opacité des barres actives"
+          },
+          {
+            "title": "Opacité des barres inactives"
+          },
+          {
+            "title": "Opacité sans service"
+          },
+          {
+            "title": "Afficher un petit libellé dans l’icône"
+          },
+          {
+            "title": "Afficher un grand libellé à côté de l’icône"
+          },
+          {
+            "title": "Position verticale du grand libellé"
+          },
+          {
+            "title": "Masquer le libellé sans données mobiles"
+          }
+        ]
+      },
+      {
+        "id": "NETWORK_TYPE",
+        "title": "Libellé 5G / 4G",
+        "scopes": [],
+        "settings": [
+          {
+            "title": "Afficher le libellé séparément"
+          },
+          {
+            "title": "Afficher le libellé à droite du signal"
+          },
+          {
+            "title": "Masquer le libellé 5G / 4G"
+          },
+          {
+            "title": "Masquer le libellé 5G / 4G en Wi-Fi"
+          },
+          {
+            "title": "Personnaliser le texte du libellé"
+          },
+          {
+            "title": "Modifier les 15 libellés"
+          },
+          {
+            "title": "Personnaliser le A de 5GA"
+          },
+          {
+            "title": "Taille du A"
+          },
+          {
+            "title": "Largeur du A"
+          },
+          {
+            "title": "Décalage du A vers le haut"
+          },
+          {
+            "title": "Espacement avant le A"
+          },
+          {
+            "title": "Police du libellé"
+          },
+          {
+            "title": "Épaisseur du libellé"
+          },
+          {
+            "title": "Largeur du texte du libellé"
+          },
+          {
+            "title": "Taille de police du libellé"
+          },
+          {
+            "title": "Position verticale du libellé"
+          }
+        ]
+      },
+      {
+        "id": "WIFI",
+        "title": "Wi-Fi",
+        "scopes": [],
+        "settings": [
+          {
+            "title": "Style de l’icône Wi-Fi"
+          },
+          {
+            "title": "Taille de l’icône"
+          },
+          {
+            "title": "Espacement à gauche"
+          },
+          {
+            "title": "Espacement à droite"
+          },
+          {
+            "title": "Badge de génération Wi-Fi (5/6/7)"
+          },
+          {
+            "title": "Personnaliser le texte du badge"
+          },
+          {
+            "title": "Masquer les flèches d’activité Wi-Fi"
+          },
+          {
+            "title": "Afficher les flèches d’activité à droite"
+          },
+          {
+            "title": "Masquer l’icône Wi-Fi sans Internet",
+            "note": "L’icône Wi-Fi n’apparaît pas lorsque vous êtes connecté sans accès à Internet"
+          },
+          {
+            "title": "Inverser réseau mobile et Wi-Fi",
+            "note": "Place l’icône Wi-Fi à gauche du signal mobile"
+          }
+        ]
+      },
+      {
+        "id": "NET_SPEED",
+        "title": "Débit réseau",
+        "scopes": [],
+        "settings": [
+          {
+            "title": "Personnaliser l’affichage du débit"
+          },
+          {
+            "title": "Style d’affichage"
+          },
+          {
+            "title": "Format de l’unité"
+          },
+          {
+            "title": "Alignement sur deux lignes"
+          },
+          {
+            "title": "Intervalle d’actualisation"
+          },
+          {
+            "title": "Taille du texte"
+          },
+          {
+            "title": "Inverser la valeur et la flèche"
+          },
+          {
+            "title": "Masquer si le débit est faible"
+          },
+          {
+            "title": "Masquer en dessous de ce débit"
+          }
+        ]
+      },
+      {
+        "id": "BATTERY",
+        "title": "Batterie",
+        "scopes": [],
+        "settings": [
+          {
+            "title": "Style dans la barre d’état"
+          },
+          {
+            "title": "Style dans le centre de contrôle"
+          },
+          {
+            "title": "Masquer l’éclair de charge"
+          },
+          {
+            "title": "Inverser icône et pourcentage"
+          },
+          {
+            "title": "Taille de l’icône de batterie"
+          },
+          {
+            "title": "Redimensionner le nombre avec l’icône",
+            "note": "Si l’option est désactivée, seule la taille de l’icône change"
+          },
+          {
+            "title": "Taille du pourcentage extérieur"
+          },
+          {
+            "title": "Taille du pourcentage intérieur"
+          },
+          {
+            "title": "Position verticale du symbole %"
+          },
+          {
+            "title": "Espacement à gauche"
+          },
+          {
+            "title": "Espacement à droite"
+          }
+        ]
+      },
+      {
+        "id": "BATTERY_INFO",
+        "title": "Infos matériel en direct",
+        "scopes": [],
+        "settings": [
+          {
+            "title": "Afficher les infos matériel dans la barre d’état"
+          },
+          {
+            "title": "Température (°C)"
+          },
+          {
+            "title": "Source de température"
+          },
+          {
+            "title": "Courant (mA)"
+          },
+          {
+            "title": "Puissance (W)"
+          },
+          {
+            "title": "Seulement pendant la charge"
+          },
+          {
+            "title": "Afficher sur deux lignes"
+          },
+          {
+            "title": "Afficher à gauche de la batterie"
+          },
+          {
+            "title": "Inverser l’ordre"
+          },
+          {
+            "title": "Toujours afficher un courant positif"
+          },
+          {
+            "title": "Conversion de la valeur du courant"
+          },
+          {
+            "title": "Décimales de la température"
+          },
+          {
+            "title": "Masquer les unités"
+          },
+          {
+            "title": "Texte en gras"
+          },
+          {
+            "title": "Largeur fixe"
+          },
+          {
+            "title": "Intervalle d’actualisation"
+          },
+          {
+            "title": "Taille de police"
+          }
+        ]
+      }
     ]
-   },
-   {
-    "id": "DUAL_ROW",
-    "title": "Deux lignes",
-    "scopes": [],
-    "settings": [
-     {
-      "title": "Barre d’état sur deux lignes",
-      "note": "La hauteur ne change pas. Une seule ligne en mode paysage"
-     },
-     {
-      "title": "Contenu"
-     },
-     {
-      "title": "Taille de la ligne du haut"
-     },
-     {
-      "title": "Taille de la ligne du bas"
-     },
-     {
-      "title": "Espace entre les lignes"
-     },
-     {
-      "title": "Espace entre les éléments"
-     },
-     {
-      "title": "Retrait de la ligne du bas"
-     }
-    ]
-   },
-   {
-    "id": "FUSED_ICON",
-    "title": "Icône combinée",
-    "scopes": [],
-    "settings": [
-     {
-      "title": "Icône combinée",
-      "note": "Batterie, Wi-Fi et signal des deux SIM en une icône, à la place de la batterie"
-     },
-     {
-      "title": "Apparence"
-     },
-     {
-      "title": "Masquer les icônes remplacées",
-      "note": "Le Wi-Fi ou le signal du système disparaît si l’icône combinée l’affiche"
-     },
-     {
-      "title": "Sur la hauteur des deux lignes",
-      "note": "Avec la barre d’état sur deux lignes. Désactivé : sur une ligne comme la batterie"
-     }
-    ]
-   },
-   {
-    "id": "ICON_VISIBILITY",
-    "title": "Icônes affichées",
-    "scopes": [],
-    "settings": []
-   },
-   {
-    "id": "ICON_ARRANGEMENT",
-    "title": "Disposition des icônes",
-    "scopes": [],
-    "settings": [
-     {
-      "title": "Personnaliser l’ordre des icônes"
-     },
-     {
-      "title": "Placer les icônes inactives en premier"
-     },
-     {
-      "title": "Modifier l’ordre des icônes"
-     },
-     {
-      "title": "Afficher des icônes à gauche",
-      "note": "Entre l’horloge et les icônes de notification"
-     },
-     {
-      "title": "Seulement si déverrouillé"
-     },
-     {
-      "title": "Combiner les icônes d’état",
-      "note": "Parmi Ne pas déranger, silencieux, alarme et localisation, seule l’icône prioritaire est affichée. Maintenez et faites glisser pour modifier la priorité"
-     },
-     {
-      "title": "Priorité de l’icône combinée"
-     }
-    ]
-   },
-   {
-    "id": "TAP_GESTURES",
-    "title": "Gestes d’appui",
-    "scopes": [],
-    "settings": [
-     {
-      "title": "Appui sur une zone vide"
-     },
-     {
-      "title": "Double appui sur une zone vide"
-     }
-    ]
-   },
-   {
-    "id": "CLOCK",
-    "title": "Horloge",
-    "scopes": [],
-    "settings": [
-     {
-      "title": "Centrer la grande horloge du volet de notifications",
-      "note": "En mode portrait, la date est centrée au-dessus de l’heure"
-     },
-     {
-      "title": "Taille de l’horloge du volet de notifications",
-      "note": "L’horloge rétrécit automatiquement si l’espace est insuffisant"
-     },
-     {
-      "title": "Format de la date du volet de notifications"
-     },
-     {
-      "title": "Personnaliser l’horloge"
-     },
-     {
-      "title": "Personnaliser chaque partie",
-      "note": "Chaque partie a sa taille, sa graisse, sa couleur, sa position et son fond"
-     },
-     {
-      "title": "Modifier en code",
-      "note": "Copiez pour partager votre style, ou collez celui d’un autre"
-     },
-     {
-      "title": "Personnaliser le format de l’heure",
-      "note": "Saisissez vous-même les formats de l’heure et de la date"
-     },
-     {
-      "title": "Afficher les secondes"
-     },
-     {
-      "title": "Heures sur deux chiffres (09:05)"
-     },
-     {
-      "title": "Afficher AM/PM"
-     },
-     {
-      "title": "Largeur fixe quand les chiffres changent"
-     },
-     {
-      "title": "Masquer l’animation des chiffres"
-     },
-     {
-      "title": "Adapter la couleur de l’horloge au fond"
-     },
-     {
-      "title": "Masquer la date et l’heure façon tablette"
-     },
-     {
-      "title": "Heure de la barre d’état"
-     },
-     {
-      "title": "Grande horloge du volet"
-     },
-     {
-      "title": "Format de date"
-     },
-     {
-      "title": "Heure en mode paysage"
-     },
-     {
-      "title": "Date du centre de contrôle"
-     },
-     {
-      "title": "Taille de police"
-     },
-     {
-      "title": "Espacement à gauche"
-     },
-     {
-      "title": "Espacement à droite"
-     },
-     {
-      "title": "Alignement sur deux lignes"
-     },
-     {
-      "title": "Interligne"
-     }
-    ]
-   },
-   {
-    "id": "FONT",
-    "title": "Police et épaisseur",
-    "scopes": [],
-    "settings": [
-     {
-      "title": "Personnaliser la police de la barre d’état"
-     },
-     {
-      "title": "Source de la police"
-     },
-     {
-      "title": "Heure de la barre d’état"
-     },
-     {
-      "title": "Date de la barre d’état"
-     },
-     {
-      "title": "Grande heure du volet"
-     },
-     {
-      "title": "Date du centre de contrôle"
-     },
-     {
-      "title": "Opérateur (écran de verrouillage)"
-     },
-     {
-      "title": "Type de réseau mobile"
-     },
-     {
-      "title": "Pourcentage de batterie"
-     },
-     {
-      "title": "Débit réseau"
-     }
-    ]
-   },
-   {
-    "id": "MOBILE",
-    "title": "Signal mobile",
-    "scopes": [],
-    "settings": [
-     {
-      "title": "Afficher seulement la SIM de données"
-     },
-     {
-      "title": "Masquer le signal de la SIM 1"
-     },
-     {
-      "title": "Masquer le signal de la SIM 2"
-     },
-     {
-      "title": "Masquer l’icône « Aucune SIM »"
-     },
-     {
-      "title": "Masquer les flèches de données"
-     },
-     {
-      "title": "Masquer l’icône d’itinérance"
-     },
-     {
-      "title": "Masquer le petit badge d’itinérance"
-     },
-     {
-      "title": "Masquer tous les indicateurs d’itinérance"
-     },
-     {
-      "title": "Masquer l’icône VoLTE"
-     },
-     {
-      "title": "Masquer l’icône VoLTE sans service"
-     },
-     {
-      "title": "Masquer l’icône VoWiFi"
-     },
-     {
-      "title": "Masquer l’icône d’appel HD"
-     }
-    ]
-   },
-   {
-    "id": "STACKED_SIGNAL",
-    "title": "Signal empilé",
-    "scopes": [],
-    "settings": [
-     {
-      "title": "Afficher une icône de signal empilé"
-     },
-     {
-      "title": "Style d’icône"
-     },
-     {
-      "title": "Taille de l’icône"
-     },
-     {
-      "title": "Opacité des barres actives"
-     },
-     {
-      "title": "Opacité des barres inactives"
-     },
-     {
-      "title": "Opacité sans service"
-     },
-     {
-      "title": "Afficher un petit libellé dans l’icône"
-     },
-     {
-      "title": "Afficher un grand libellé à côté de l’icône"
-     },
-     {
-      "title": "Position verticale du grand libellé"
-     },
-     {
-      "title": "Masquer le libellé sans données mobiles"
-     }
-    ]
-   },
-   {
-    "id": "NETWORK_TYPE",
-    "title": "Libellé 5G / 4G",
-    "scopes": [],
-    "settings": [
-     {
-      "title": "Afficher le libellé séparément"
-     },
-     {
-      "title": "Afficher le libellé à droite du signal"
-     },
-     {
-      "title": "Masquer le libellé 5G / 4G"
-     },
-     {
-      "title": "Masquer le libellé 5G / 4G en Wi-Fi"
-     },
-     {
-      "title": "Personnaliser le texte du libellé"
-     },
-     {
-      "title": "Modifier les 15 libellés"
-     },
-     {
-      "title": "Personnaliser le A de 5GA"
-     },
-     {
-      "title": "Taille du A"
-     },
-     {
-      "title": "Largeur du A"
-     },
-     {
-      "title": "Décalage du A vers le haut"
-     },
-     {
-      "title": "Espacement avant le A"
-     },
-     {
-      "title": "Police du libellé"
-     },
-     {
-      "title": "Épaisseur du libellé"
-     },
-     {
-      "title": "Largeur du texte du libellé"
-     },
-     {
-      "title": "Taille de police du libellé"
-     },
-     {
-      "title": "Position verticale du libellé"
-     }
-    ]
-   },
-   {
-    "id": "WIFI",
-    "title": "Wi-Fi",
-    "scopes": [],
-    "settings": [
-     {
-      "title": "Style de l’icône Wi-Fi"
-     },
-     {
-      "title": "Taille de l’icône"
-     },
-     {
-      "title": "Espacement à gauche"
-     },
-     {
-      "title": "Espacement à droite"
-     },
-     {
-      "title": "Badge de génération Wi-Fi (5/6/7)"
-     },
-     {
-      "title": "Personnaliser le texte du badge"
-     },
-     {
-      "title": "Masquer les flèches d’activité Wi-Fi"
-     },
-     {
-      "title": "Afficher les flèches d’activité à droite"
-     },
-     {
-      "title": "Masquer l’icône Wi-Fi sans Internet",
-      "note": "L’icône Wi-Fi n’apparaît pas lorsque vous êtes connecté sans accès à Internet"
-     },
-     {
-      "title": "Inverser réseau mobile et Wi-Fi",
-      "note": "Place l’icône Wi-Fi à gauche du signal mobile"
-     }
-    ]
-   },
-   {
-    "id": "NET_SPEED",
-    "title": "Débit réseau",
-    "scopes": [],
-    "settings": [
-     {
-      "title": "Personnaliser l’affichage du débit"
-     },
-     {
-      "title": "Style d’affichage"
-     },
-     {
-      "title": "Format de l’unité"
-     },
-     {
-      "title": "Alignement sur deux lignes"
-     },
-     {
-      "title": "Intervalle d’actualisation"
-     },
-     {
-      "title": "Taille du texte"
-     },
-     {
-      "title": "Inverser la valeur et la flèche"
-     },
-     {
-      "title": "Masquer si le débit est faible"
-     },
-     {
-      "title": "Masquer en dessous de ce débit"
-     }
-    ]
-   },
-   {
-    "id": "BATTERY",
-    "title": "Batterie",
-    "scopes": [],
-    "settings": [
-     {
-      "title": "Style dans la barre d’état"
-     },
-     {
-      "title": "Style dans le centre de contrôle"
-     },
-     {
-      "title": "Masquer l’éclair de charge"
-     },
-     {
-      "title": "Inverser icône et pourcentage"
-     },
-     {
-      "title": "Taille de l’icône de batterie"
-     },
-     {
-      "title": "Redimensionner le nombre avec l’icône",
-      "note": "Si l’option est désactivée, seule la taille de l’icône change"
-     },
-     {
-      "title": "Taille du pourcentage extérieur"
-     },
-     {
-      "title": "Taille du pourcentage intérieur"
-     },
-     {
-      "title": "Position verticale du symbole %"
-     },
-     {
-      "title": "Espacement à gauche"
-     },
-     {
-      "title": "Espacement à droite"
-     }
-    ]
-   },
-   {
-    "id": "BATTERY_INFO",
-    "title": "Infos matériel en direct",
-    "scopes": [],
-    "settings": [
-     {
-      "title": "Afficher les infos matériel dans la barre d’état"
-     },
-     {
-      "title": "Température (°C)"
-     },
-     {
-      "title": "Source de température"
-     },
-     {
-      "title": "Courant (mA)"
-     },
-     {
-      "title": "Puissance (W)"
-     },
-     {
-      "title": "Seulement pendant la charge"
-     },
-     {
-      "title": "Afficher sur deux lignes"
-     },
-     {
-      "title": "Afficher à gauche de la batterie"
-     },
-     {
-      "title": "Inverser l’ordre"
-     },
-     {
-      "title": "Toujours afficher un courant positif"
-     },
-     {
-      "title": "Conversion de la valeur du courant"
-     },
-     {
-      "title": "Décimales de la température"
-     },
-     {
-      "title": "Masquer les unités"
-     },
-     {
-      "title": "Texte en gras"
-     },
-     {
-      "title": "Largeur fixe"
-     },
-     {
-      "title": "Intervalle d’actualisation"
-     },
-     {
-      "title": "Taille de police"
-     }
-    ]
-   }
-  ]
- },
- {
-  "id": "hyperisland",
-  "title": "HyperIsland",
-  "summary": "Affichage permanent, notifications d’applis, fenêtres flottantes",
-  "pages": [
-   {
-    "id": "HYPERISLAND",
+  },
+  {
+    "id": "hyperisland",
     "title": "HyperIsland",
-    "scopes": [
-     "Interface système et centre de contrôle",
-     "Sécurité"
-    ],
-    "settings": [
-     {
-      "title": "Toujours afficher HyperIsland",
-      "note": "Reste visible sur l’écran d’accueil, dans les applis, sur l’écran de verrouillage et par-dessus les notifications et le centre de contrôle"
-     },
-     {
-      "title": "Largeur en mode permanent"
-     },
-     {
-      "title": "Hauteur en mode permanent"
-     },
-     {
-      "title": "Position verticale"
-     },
-     {
-      "title": "Rebondir et vibrer au toucher",
-      "note": "Balayer vers le bas et toucher pour remonter fonctionnent toujours"
-     },
-     {
-      "title": "Autoriser HyperIsland pour toutes les applis",
-      "note": "Ne se limite plus à la liste du système, mais l’appli doit prendre en charge les notifications Focus"
-     },
-     {
-      "title": "Autoriser les applis multimédias en fenêtre depuis HyperIsland",
-      "note": "Balayez vers le bas sur une capsule de musique ou de vidéo pour l’ouvrir"
-     },
-     {
-      "title": "Masquer les bandeaux d’état",
-      "note": "Plus de bandeau en haut de l’écran lors de la charge, du passage en silencieux ou d’autres changements d’état"
-     },
-     {
-      "title": "Afficher la progression des applis dans HyperIsland",
-      "note": "Les notifications de progression d’applis tierces (téléchargements, repas, VTC, etc.) apparaissent sous forme de capsules"
-     },
-     {
-      "title": "Autoriser les résumés de notifications par IA",
-      "note": "Aucun compte Xiaomi requis. Affiche aussi toutes les applis dans les paramètres des notifications Focus"
-     },
-     {
-      "title": "Autoriser toutes les applis en fenêtre depuis HyperIsland",
-      "note": "Même celles qui ne prennent pas en charge les fenêtres flottantes. Certaines peuvent mal s’afficher"
-     },
-     {
-      "title": "Masquer « Partage d’écran » de HyperIsland",
-      "note": "La notification reste, pour pouvoir arrêter le partage à tout moment"
-     }
+    "summary": "Affichage permanent, notifications d’applis, fenêtres flottantes",
+    "pages": [
+      {
+        "id": "HYPERISLAND",
+        "title": "HyperIsland",
+        "scopes": ["Interface système et centre de contrôle", "Sécurité"],
+        "settings": [
+          {
+            "title": "Toujours afficher HyperIsland",
+            "note": "Reste visible sur l’écran d’accueil, dans les applis, sur l’écran de verrouillage et par-dessus les notifications et le centre de contrôle"
+          },
+          {
+            "title": "Largeur en mode permanent"
+          },
+          {
+            "title": "Hauteur en mode permanent"
+          },
+          {
+            "title": "Position verticale"
+          },
+          {
+            "title": "Rebondir et vibrer au toucher",
+            "note": "Balayer vers le bas et toucher pour remonter fonctionnent toujours"
+          },
+          {
+            "title": "Autoriser HyperIsland pour toutes les applis",
+            "note": "Ne se limite plus à la liste du système, mais l’appli doit prendre en charge les notifications Focus"
+          },
+          {
+            "title": "Autoriser les applis multimédias en fenêtre depuis HyperIsland",
+            "note": "Balayez vers le bas sur une capsule de musique ou de vidéo pour l’ouvrir"
+          },
+          {
+            "title": "Masquer les bandeaux d’état",
+            "note": "Plus de bandeau en haut de l’écran lors de la charge, du passage en silencieux ou d’autres changements d’état"
+          },
+          {
+            "title": "Afficher la progression des applis dans HyperIsland",
+            "note": "Les notifications de progression d’applis tierces (téléchargements, repas, VTC, etc.) apparaissent sous forme de capsules"
+          },
+          {
+            "title": "Autoriser les résumés de notifications par IA",
+            "note": "Aucun compte Xiaomi requis. Affiche aussi toutes les applis dans les paramètres des notifications Focus"
+          },
+          {
+            "title": "Autoriser toutes les applis en fenêtre depuis HyperIsland",
+            "note": "Même celles qui ne prennent pas en charge les fenêtres flottantes. Certaines peuvent mal s’afficher"
+          },
+          {
+            "title": "Masquer « Partage d’écran » de HyperIsland",
+            "note": "La notification reste, pour pouvoir arrêter le partage à tout moment"
+          }
+        ]
+      }
     ]
-   }
-  ]
- },
- {
-  "id": "home-gestures",
-  "title": "Écran d’accueil et gestes",
-  "summary": "Barre de gestes, geste Retour, applis récentes, App Vault, fenêtres flottantes",
-  "pages": [
-   {
-    "id": "GESTURE_BAR",
-    "title": "Barre de gestes",
-    "scopes": [
-     "Lanceur système et navigation"
-    ],
-    "settings": [
-     {
-      "title": "La barre suit le balayage vers le haut",
-      "note": "Elle monte légèrement et revient quand vous relâchez"
-     },
-     {
-      "title": "Distance du mouvement"
-     },
-     {
-      "title": "La barre rebondit au toucher",
-      "note": "Elle cède sous le doigt puis revient, sans vibration"
-     },
-     {
-      "title": "Masquer la barre de gestes du bas",
-      "note": "Les gestes de balayage continuent de fonctionner"
-     },
-     {
-      "title": "Masquer la barre de gestes des fenêtres flottantes",
-      "note": "Laisse plus de place au contenu de la fenêtre"
-     },
-     {
-      "title": "Personnaliser la hauteur de la zone de gestes"
-     },
-     {
-      "title": "Personnaliser taille et opacité de la barre de gestes"
-     },
-     {
-      "title": "Largeur de la barre de gestes"
-     },
-     {
-      "title": "Épaisseur de la barre de gestes"
-     },
-     {
-      "title": "Opacité de la barre de gestes"
-     },
-     {
-      "title": "Personnaliser les couleurs de la barre de gestes",
-      "note": "Définissez des couleurs distinctes pour les fonds clairs et sombres"
-     },
-     {
-      "title": "Couleur de la barre de gestes sur fond sombre"
-     },
-     {
-      "title": "Couleur de la barre de gestes sur fond clair"
-     }
+  },
+  {
+    "id": "home-gestures",
+    "title": "Écran d’accueil et gestes",
+    "summary": "Barre de gestes, geste Retour, applis récentes, App Vault, fenêtres flottantes",
+    "pages": [
+      {
+        "id": "GESTURE_BAR",
+        "title": "Barre de gestes",
+        "scopes": ["Lanceur système et navigation"],
+        "settings": [
+          {
+            "title": "La barre suit le balayage vers le haut",
+            "note": "Elle monte légèrement et revient quand vous relâchez"
+          },
+          {
+            "title": "Distance du mouvement"
+          },
+          {
+            "title": "La barre rebondit au toucher",
+            "note": "Elle cède sous le doigt puis revient, sans vibration"
+          },
+          {
+            "title": "Masquer la barre de gestes du bas",
+            "note": "Les gestes de balayage continuent de fonctionner"
+          },
+          {
+            "title": "Masquer la barre de gestes des fenêtres flottantes",
+            "note": "Laisse plus de place au contenu de la fenêtre"
+          },
+          {
+            "title": "Personnaliser la hauteur de la zone de gestes"
+          },
+          {
+            "title": "Personnaliser taille et opacité de la barre de gestes"
+          },
+          {
+            "title": "Largeur de la barre de gestes"
+          },
+          {
+            "title": "Épaisseur de la barre de gestes"
+          },
+          {
+            "title": "Opacité de la barre de gestes"
+          },
+          {
+            "title": "Personnaliser les couleurs de la barre de gestes",
+            "note": "Définissez des couleurs distinctes pour les fonds clairs et sombres"
+          },
+          {
+            "title": "Couleur de la barre de gestes sur fond sombre"
+          },
+          {
+            "title": "Couleur de la barre de gestes sur fond clair"
+          }
+        ]
+      },
+      {
+        "id": "BACK_GESTURE",
+        "title": "Geste Retour",
+        "scopes": ["Lanceur système et navigation"],
+        "settings": [
+          {
+            "title": "Bloquer le geste Retour en plein écran paysage",
+            "note": "Évite les retours accidentels dans les jeux et les vidéos"
+          },
+          {
+            "title": "Exiger un balayage plus long pour revenir",
+            "note": "Moins de retours accidentels lorsque vous faites défiler des listes"
+          },
+          {
+            "title": "Vibration du geste Retour"
+          },
+          {
+            "title": "Personnaliser la zone du geste Retour",
+            "note": "Régler la largeur de déclenchement sur les bords gauche et droit et la zone inactive en haut"
+          },
+          {
+            "title": "Largeur de déclenchement au bord"
+          },
+          {
+            "title": "Zone inactive en haut"
+          }
+        ]
+      },
+      {
+        "id": "SMALL_SCREEN",
+        "title": "Petit écran à une main",
+        "scopes": [],
+        "settings": [
+          {
+            "title": "Petit écran à une main",
+            "note": "Balayez la barre de gestes vers le bas pour réduire l’écran dans un coin. Touchez à côté pour revenir"
+          },
+          {
+            "title": "Coin"
+          },
+          {
+            "title": "Taille"
+          },
+          {
+            "title": "Distance des bords"
+          },
+          {
+            "title": "Arrière-plan"
+          },
+          {
+            "title": "Couleur d’arrière-plan"
+          },
+          {
+            "title": "Rester petit en changeant d’appli",
+            "note": "Aussi vers l’écran d’accueil et les applis récentes. Désactivé : changer d’appli y met fin"
+          }
+        ]
+      },
+      {
+        "id": "RECENTS",
+        "title": "Applis récentes et App Vault",
+        "scopes": ["Lanceur système et navigation", "App Vault"],
+        "settings": [
+          {
+            "title": "Afficher les applis protégées dans les applis récentes",
+            "note": "Les cartes des applis bancaires et similaires ne sont plus vides ni floues. Redémarrez le téléphone après la première activation"
+          },
+          {
+            "title": "Masquer certaines applis récentes",
+            "note": "Les applis choisies n’apparaissent plus dans les applis récentes"
+          },
+          {
+            "title": "Masquer « Tout effacer » dans les applis récentes",
+            "note": "Après l’installation ou la mise à jour du module, un redémarrage logiciel est nécessaire"
+          },
+          {
+            "title": "Autoriser à modifier le nouveau lanceur (expérimental)",
+            "note": "Nécessaire pour masquer le bouton « Tout effacer ». Se désactive si le lanceur plante deux fois en 30 secondes"
+          },
+          {
+            "title": "Autoriser plus de widgets dans App Vault",
+            "note": "Supprime la limite et active le flou d’arrière-plan des widgets"
+          }
+        ]
+      },
+      {
+        "id": "FLOATING_WINDOWS",
+        "title": "Fenêtres flottantes",
+        "scopes": ["Framework système"],
+        "settings": [
+          {
+            "title": "Autoriser les fenêtres flottantes pour toutes les applis",
+            "note": "Ignore la liste de blocage du système et le refus des applis. Certaines peuvent mal s’afficher"
+          },
+          {
+            "title": "Ne pas limiter le nombre de fenêtres flottantes",
+            "note": "Le système en ferme une à l’ouverture de la troisième. Plus de fenêtres utilisent plus de mémoire"
+          },
+          {
+            "title": "Garder actives les fenêtres flottantes ancrées",
+            "note": "Elles ne se mettent plus en pause au bord de l’écran. Consomme plus de batterie"
+          }
+        ]
+      }
     ]
-   },
-   {
-    "id": "BACK_GESTURE",
-    "title": "Geste Retour",
-    "scopes": [
-     "Lanceur système et navigation"
-    ],
-    "settings": [
-     {
-      "title": "Bloquer le geste Retour en plein écran paysage",
-      "note": "Évite les retours accidentels dans les jeux et les vidéos"
-     },
-     {
-      "title": "Exiger un balayage plus long pour revenir",
-      "note": "Moins de retours accidentels lorsque vous faites défiler des listes"
-     },
-     {
-      "title": "Vibration du geste Retour"
-     },
-     {
-      "title": "Personnaliser la zone du geste Retour",
-      "note": "Régler la largeur de déclenchement sur les bords gauche et droit et la zone inactive en haut"
-     },
-     {
-      "title": "Largeur de déclenchement au bord"
-     },
-     {
-      "title": "Zone inactive en haut"
-     }
-    ]
-   },
-   {
-    "id": "SMALL_SCREEN",
-    "title": "Petit écran à une main",
-    "scopes": [],
-    "settings": [
-     {
-      "title": "Petit écran à une main",
-      "note": "Balayez la barre de gestes vers le bas pour réduire l’écran dans un coin. Touchez à côté pour revenir"
-     },
-     {
-      "title": "Coin"
-     },
-     {
-      "title": "Taille"
-     },
-     {
-      "title": "Distance des bords"
-     },
-     {
-      "title": "Arrière-plan"
-     },
-     {
-      "title": "Couleur d’arrière-plan"
-     },
-     {
-      "title": "Rester petit en changeant d’appli",
-      "note": "Aussi vers l’écran d’accueil et les applis récentes. Désactivé : changer d’appli y met fin"
-     }
-    ]
-   },
-   {
-    "id": "RECENTS",
-    "title": "Applis récentes et App Vault",
-    "scopes": [
-     "Lanceur système et navigation",
-     "App Vault"
-    ],
-    "settings": [
-     {
-      "title": "Afficher les applis protégées dans les applis récentes",
-      "note": "Les cartes des applis bancaires et similaires ne sont plus vides ni floues. Redémarrez le téléphone après la première activation"
-     },
-     {
-      "title": "Masquer certaines applis récentes",
-      "note": "Les applis choisies n’apparaissent plus dans les applis récentes"
-     },
-     {
-      "title": "Masquer « Tout effacer » dans les applis récentes",
-      "note": "Après l’installation ou la mise à jour du module, un redémarrage logiciel est nécessaire"
-     },
-     {
-      "title": "Autoriser à modifier le nouveau lanceur (expérimental)",
-      "note": "Nécessaire pour masquer le bouton « Tout effacer ». Se désactive si le lanceur plante deux fois en 30 secondes"
-     },
-     {
-      "title": "Autoriser plus de widgets dans App Vault",
-      "note": "Supprime la limite et active le flou d’arrière-plan des widgets"
-     }
-    ]
-   },
-   {
-    "id": "FLOATING_WINDOWS",
-    "title": "Fenêtres flottantes",
-    "scopes": [
-     "Framework système"
-    ],
-    "settings": [
-     {
-      "title": "Autoriser les fenêtres flottantes pour toutes les applis",
-      "note": "Ignore la liste de blocage du système et le refus des applis. Certaines peuvent mal s’afficher"
-     },
-     {
-      "title": "Ne pas limiter le nombre de fenêtres flottantes",
-      "note": "Le système en ferme une à l’ouverture de la troisième. Plus de fenêtres utilisent plus de mémoire"
-     },
-     {
-      "title": "Garder actives les fenêtres flottantes ancrées",
-      "note": "Elles ne se mettent plus en pause au bord de l’écran. Consomme plus de batterie"
-     }
-    ]
-   }
-  ]
- },
- {
-  "id": "notif-control-center",
-  "title": "Notifications et centre de contrôle",
-  "summary": "Notifications, bulles, défilement, tuiles",
-  "pages": [
-   {
-    "id": "NOTIF_CONTROL_CENTER",
+  },
+  {
+    "id": "notif-control-center",
     "title": "Notifications et centre de contrôle",
-    "scopes": [
-     "Interface système et centre de contrôle",
-     "Sécurité",
-     "Framework système",
-     "Outils système"
-    ],
-    "settings": [
-     {
-      "title": "Développer automatiquement les notifications",
-      "note": "Affiche le contenu complet à l’ouverture du volet. Les notifications Focus restent inchangées"
-     },
-     {
-      "title": "Bloquer le repli des notifications",
-      "note": "Les notifications peu importantes et anciennes restent aussi dans la liste principale"
-     },
-     {
-      "title": "Autoriser la fenêtre flottante des notifications",
-      "note": "Tirez n’importe quelle bannière ou carte de notification vers le bas pour l’ouvrir"
-     },
-     {
-      "title": "Autoriser plus de notifications",
-      "note": "Supprime les limites de nombre sur l’écran de verrouillage et dans le volet"
-     },
-     {
-      "title": "Notifications silencieuses pendant l’utilisation",
-      "note": "Ni son ni vibration lorsque l’écran est allumé et déverrouillé, sauf pour les appels et les alarmes"
-     },
-     {
-      "title": "Masquer le bouton Modifier du centre de contrôle",
-      "note": "Retire l’entrée de modification dans l’angle supérieur du centre de contrôle"
-     },
-     {
-      "title": "Masquer l’opérateur dans le centre de contrôle",
-      "note": "Plus de noms d’opérateurs en haut"
-     },
-     {
-      "title": "Ajuster la largeur des tuiles",
-      "note": "En mode édition, faites glisser ou touchez le coin inférieur droit. Un appui long rétablit la largeur initiale."
-     },
-     {
-      "title": "Blocs par ligne"
-     },
-     {
-      "title": "Afficher luminosité et volume en pourcentage",
-      "note": "Sur le curseur de luminosité du centre de contrôle et la barre de volume du système"
-     },
-     {
-      "title": "Afficher le bouton 5G dans le panneau Données mobiles",
-      "note": "Appui long sur la tuile Données mobiles du centre de contrôle pour activer la 5G"
-     },
-     {
-      "title": "Plus d’options pour les catégories de notifications",
-      "note": "Affiche l’importance et les rappels sur l’écran verrouillé sur la page de chaque catégorie, dans les paramètres"
-     },
-     {
-      "title": "Autoriser les bulles pour toutes les applis",
-      "note": "Ne se limite plus à la liste du système"
-     },
-     {
-      "title": "Masquer les notifications de superposition d’applis",
-      "note": "Plus de notification permanente lorsqu’une appli affiche une fenêtre flottante"
-     },
-     {
-      "title": "Autoriser les notifications défilantes de toute appli",
-      "note": "Elles s’affichent aussi en dehors des jeux"
-     },
-     {
-      "title": "Bloquer les appuis accidentels sur le texte défilant",
-      "note": "Les appuis traversent les messages, pour ne pas quitter un jeu par accident"
-     },
-     {
-      "title": "Longueur max. du texte défilant"
-     },
-     {
-      "title": "Allumer la lampe à l’ouverture de son panneau",
-      "note": "Ouvrir le panneau de luminosité depuis l’écran de verrouillage allume la lampe sans second appui"
-     }
+    "summary": "Notifications, bulles, défilement, tuiles",
+    "pages": [
+      {
+        "id": "NOTIF_CONTROL_CENTER",
+        "title": "Notifications et centre de contrôle",
+        "scopes": [
+          "Interface système et centre de contrôle",
+          "Sécurité",
+          "Framework système",
+          "Outils système"
+        ],
+        "settings": [
+          {
+            "title": "Développer automatiquement les notifications",
+            "note": "Affiche le contenu complet à l’ouverture du volet. Les notifications Focus restent inchangées"
+          },
+          {
+            "title": "Bloquer le repli des notifications",
+            "note": "Les notifications peu importantes et anciennes restent aussi dans la liste principale"
+          },
+          {
+            "title": "Autoriser la fenêtre flottante des notifications",
+            "note": "Tirez n’importe quelle bannière ou carte de notification vers le bas pour l’ouvrir"
+          },
+          {
+            "title": "Autoriser plus de notifications",
+            "note": "Supprime les limites de nombre sur l’écran de verrouillage et dans le volet"
+          },
+          {
+            "title": "Notifications silencieuses pendant l’utilisation",
+            "note": "Ni son ni vibration lorsque l’écran est allumé et déverrouillé, sauf pour les appels et les alarmes"
+          },
+          {
+            "title": "Masquer le bouton Modifier du centre de contrôle",
+            "note": "Retire l’entrée de modification dans l’angle supérieur du centre de contrôle"
+          },
+          {
+            "title": "Masquer l’opérateur dans le centre de contrôle",
+            "note": "Plus de noms d’opérateurs en haut"
+          },
+          {
+            "title": "Ajuster la largeur des tuiles",
+            "note": "En mode édition, faites glisser ou touchez le coin inférieur droit. Un appui long rétablit la largeur initiale."
+          },
+          {
+            "title": "Blocs par ligne"
+          },
+          {
+            "title": "Afficher luminosité et volume en pourcentage",
+            "note": "Sur le curseur de luminosité du centre de contrôle et la barre de volume du système"
+          },
+          {
+            "title": "Afficher le bouton 5G dans le panneau Données mobiles",
+            "note": "Appui long sur la tuile Données mobiles du centre de contrôle pour activer la 5G"
+          },
+          {
+            "title": "Plus d’options pour les catégories de notifications",
+            "note": "Affiche l’importance et les rappels sur l’écran verrouillé sur la page de chaque catégorie, dans les paramètres"
+          },
+          {
+            "title": "Autoriser les bulles pour toutes les applis",
+            "note": "Ne se limite plus à la liste du système"
+          },
+          {
+            "title": "Masquer les notifications de superposition d’applis",
+            "note": "Plus de notification permanente lorsqu’une appli affiche une fenêtre flottante"
+          },
+          {
+            "title": "Autoriser les notifications défilantes de toute appli",
+            "note": "Elles s’affichent aussi en dehors des jeux"
+          },
+          {
+            "title": "Bloquer les appuis accidentels sur le texte défilant",
+            "note": "Les appuis traversent les messages, pour ne pas quitter un jeu par accident"
+          },
+          {
+            "title": "Longueur max. du texte défilant"
+          },
+          {
+            "title": "Allumer la lampe à l’ouverture de son panneau",
+            "note": "Ouvrir le panneau de luminosité depuis l’écran de verrouillage allume la lampe sans second appui"
+          }
+        ]
+      }
     ]
-   }
-  ]
- },
- {
-  "id": "flyme",
-  "title": "Fonctions Flyme",
-  "summary": "mBack, index des applis et fenêtres flottantes",
-  "pages": [
-   {
-    "id": "FLYME",
+  },
+  {
+    "id": "flyme",
     "title": "Fonctions Flyme",
-    "scopes": [],
-    "settings": [
-     {
-      "title": "mBack"
-     },
-     {
-      "title": "Appui bref"
-     },
-     {
-      "title": "Appui long"
-     },
-     {
-      "title": "Retour haptique"
-     },
-     {
-      "title": "Largeur de la barre"
-     },
-     {
-      "title": "Durée de l’appui"
-     },
-     {
-      "title": "Raccourcis des coins",
-      "note": "Glissez en diagonale depuis un coin inférieur et relâchez sur l’appli. Les points affichent toutes les applis."
-     },
-     {
-      "title": "Bord actif"
-     },
-     {
-      "title": "Zone du coin"
-     },
-     {
-      "title": "Distance de balayage"
-     },
-     {
-      "title": "Applis favorites",
-      "note": "Jusqu’à six par ordre de sélection. Laisser vide pour le choix automatique."
-     },
-     {
-      "title": "Applis du coin droit"
-     },
-     {
-      "title": "Index de l’accueil",
-      "note": "Glissez sur le bord de l’accueil vers une lettre et relâchez sur une icône."
-     },
-     {
-      "title": "Largeur du bord"
-     },
-     {
-      "title": "Applis épinglées",
-      "note": "Jusqu’à six avant l’index"
-     },
-     {
-      "title": "Épinglées à droite"
-     },
-     {
-      "title": "Maintenir sur l’icône pour ouvrir en fenêtre"
-     },
-     {
-      "title": "Accès à une main",
-      "note": "Glissez vers le bas sur la barre pour abaisser l’écran sans réduire sa taille."
-     },
-     {
-      "title": "Distance de descente"
-     },
-     {
-      "title": "Rétablir après un appui"
-     },
-     {
-      "title": "Ouvrir en petite fenêtre",
-      "note": "Ouvrez les liens entre applis en fenêtre. Ajoutez des exceptions. Redémarrez après installation."
-     },
-     {
-      "title": "Situations"
-     },
-     {
-      "title": "Règles des applis"
-     },
-     {
-      "title": "Toucher à côté pour fermer"
-     },
-     {
-      "title": "Maintenir la barre pour les outils",
-      "note": "Glissez la barre vers le haut pour garder la fenêtre, puis tirez pour la redimensionner. Maintenez pour le son et le mode."
-     },
-     {
-      "title": "Échelle initiale"
-     },
-     {
-      "title": "Taille des icônes"
-     },
-     {
-      "title": "Taille des icônes de l’index"
-     },
-     {
-      "title": "Assombrissement du fond"
-     },
-     {
-      "title": "Couleur du bouton Plus"
-     },
-     {
-      "title": "Fond du menu"
-     },
-     {
-      "title": "Arrondi des icônes"
-     },
-     {
-      "title": "Durée du mode à une main"
-     },
-     {
-      "title": "Vitesse des animations"
-     }
+    "summary": "mBack, index des applis et fenêtres flottantes",
+    "pages": [
+      {
+        "id": "FLYME",
+        "title": "Fonctions Flyme",
+        "scopes": [],
+        "settings": [
+          {
+            "title": "mBack"
+          },
+          {
+            "title": "Appui bref"
+          },
+          {
+            "title": "Appui long"
+          },
+          {
+            "title": "Retour haptique"
+          },
+          {
+            "title": "Largeur de la barre"
+          },
+          {
+            "title": "Durée de l’appui"
+          },
+          {
+            "title": "Raccourcis des coins",
+            "note": "Glissez en diagonale depuis un coin inférieur et relâchez sur l’appli. Les points affichent toutes les applis."
+          },
+          {
+            "title": "Bord actif"
+          },
+          {
+            "title": "Zone du coin"
+          },
+          {
+            "title": "Distance de balayage"
+          },
+          {
+            "title": "Applis favorites",
+            "note": "Jusqu’à six par ordre de sélection. Laisser vide pour le choix automatique."
+          },
+          {
+            "title": "Applis du coin droit"
+          },
+          {
+            "title": "Index de l’accueil",
+            "note": "Glissez sur le bord de l’accueil vers une lettre et relâchez sur une icône."
+          },
+          {
+            "title": "Largeur du bord"
+          },
+          {
+            "title": "Applis épinglées",
+            "note": "Jusqu’à six avant l’index"
+          },
+          {
+            "title": "Épinglées à droite"
+          },
+          {
+            "title": "Maintenir sur l’icône pour ouvrir en fenêtre"
+          },
+          {
+            "title": "Accès à une main",
+            "note": "Glissez vers le bas sur la barre pour abaisser l’écran sans réduire sa taille."
+          },
+          {
+            "title": "Distance de descente"
+          },
+          {
+            "title": "Rétablir après un appui"
+          },
+          {
+            "title": "Ouvrir en petite fenêtre",
+            "note": "Ouvrez les liens entre applis en fenêtre. Ajoutez des exceptions. Redémarrez après installation."
+          },
+          {
+            "title": "Situations"
+          },
+          {
+            "title": "Règles des applis"
+          },
+          {
+            "title": "Toucher à côté pour fermer"
+          },
+          {
+            "title": "Maintenir la barre pour les outils",
+            "note": "Glissez la barre vers le haut pour garder la fenêtre, puis tirez pour la redimensionner. Maintenez pour le son et le mode."
+          },
+          {
+            "title": "Échelle initiale"
+          },
+          {
+            "title": "Taille des icônes"
+          },
+          {
+            "title": "Taille des icônes de l’index"
+          },
+          {
+            "title": "Assombrissement du fond"
+          },
+          {
+            "title": "Couleur du bouton Plus"
+          },
+          {
+            "title": "Fond du menu"
+          },
+          {
+            "title": "Arrondi des icônes"
+          },
+          {
+            "title": "Durée du mode à une main"
+          },
+          {
+            "title": "Vitesse des animations"
+          }
+        ]
+      }
     ]
-   }
-  ]
- },
- {
-  "id": "ai-devices",
-  "title": "IA et appareils connectés",
-  "summary": "XiaoAi, casques Bluetooth, autres appareils, voiture, écran arrière",
-  "pages": [
-   {
-    "id": "HYPER_AI",
-    "title": "XiaoAi et Taplus",
-    "scopes": [
-     "XiaoAi et Taplus"
-    ],
-    "settings": [
-     {
-      "title": "Autoriser XiaoAi à reconnaître l’écran partout",
-      "note": "Y compris dans les applis bloquées par défaut, comme Bilibili, Douyin, RedNote et Galerie"
-     },
-     {
-      "title": "Autoriser l’écriture IA dans toutes les applis",
-      "note": "Lève aussi la limite de modèles pour la mémoire d’appareil XiaoAi"
-     },
-     {
-      "title": "Enregistrer le mot d’activation hors ligne",
-      "note": "Enregistrez un mot d’activation de Super XiaoAi sans connexion Internet"
-     },
-     {
-      "title": "Masquer les filigranes IA",
-      "note": "Les traductions d’écran et les images générées par IA n’ont plus de filigrane"
-     },
-     {
-      "title": "Autoriser la recherche IA dans tout navigateur",
-      "note": "Le message affiché après la copie d’un lien utilise aussi votre navigateur par défaut"
-     },
-     {
-      "title": "Autoriser Taplus dans tout navigateur",
-      "note": "Les recherches et liens Taplus s’ouvrent dans votre navigateur par défaut"
-     },
-     {
-      "title": "Bloquer le dossier AIVS créé par XiaoAi",
-      "note": "Le cache est déplacé dans le dossier de XiaoAi et n’apparaît plus à la racine du stockage"
-     },
-     {
-      "title": "Personnaliser l’URL de recherche XiaoAi"
-     }
+  },
+  {
+    "id": "ai-devices",
+    "title": "IA et appareils connectés",
+    "summary": "XiaoAi, casques Bluetooth, autres appareils, voiture, écran arrière",
+    "pages": [
+      {
+        "id": "HYPER_AI",
+        "title": "XiaoAi et Taplus",
+        "scopes": ["XiaoAi et Taplus"],
+        "settings": [
+          {
+            "title": "Autoriser XiaoAi à reconnaître l’écran partout",
+            "note": "Y compris dans les applis bloquées par défaut, comme Bilibili, Douyin, RedNote et Galerie"
+          },
+          {
+            "title": "Autoriser l’écriture IA dans toutes les applis",
+            "note": "Lève aussi la limite de modèles pour la mémoire d’appareil XiaoAi"
+          },
+          {
+            "title": "Enregistrer le mot d’activation hors ligne",
+            "note": "Enregistrez un mot d’activation de Super XiaoAi sans connexion Internet"
+          },
+          {
+            "title": "Masquer les filigranes IA",
+            "note": "Les traductions d’écran et les images générées par IA n’ont plus de filigrane"
+          },
+          {
+            "title": "Autoriser la recherche IA dans tout navigateur",
+            "note": "Le message affiché après la copie d’un lien utilise aussi votre navigateur par défaut"
+          },
+          {
+            "title": "Autoriser Taplus dans tout navigateur",
+            "note": "Les recherches et liens Taplus s’ouvrent dans votre navigateur par défaut"
+          },
+          {
+            "title": "Bloquer le dossier AIVS créé par XiaoAi",
+            "note": "Le cache est déplacé dans le dossier de XiaoAi et n’apparaît plus à la racine du stockage"
+          },
+          {
+            "title": "Personnaliser l’URL de recherche XiaoAi"
+          }
+        ]
+      },
+      {
+        "id": "BLUETOOTH_AUDIO",
+        "title": "Casques Bluetooth",
+        "scopes": ["Services Bluetooth et audio"],
+        "settings": [
+          {
+            "title": "Autoriser plus de pop-ups de connexion Bluetooth",
+            "note": "Affiche la batterie dans HyperIsland et dans une carte en demi-écran lorsque ces appareils se connectent"
+          },
+          {
+            "title": "Autoriser toutes les fonctions des AirPods",
+            "note": "Y compris le contrôle du bruit, la détection d’oreille et les niveaux de batterie. Permet aussi aux casques de lire les notifications de toutes les applis à voix haute"
+          },
+          {
+            "title": "Afficher les options de diffusion audio Auracast",
+            "note": "Pour émettre et recevoir des diffusions audio Bluetooth. Votre casque doit aussi les prendre en charge"
+          },
+          {
+            "title": "Autoriser le micro Bluetooth dans d’autres applis",
+            "note": "Les applis photo et d’enregistrement tierces peuvent aussi utiliser le micro du casque. Autorise également l’audio multi-appareils"
+          }
+        ]
+      },
+      {
+        "id": "HYPER_CONNECT",
+        "title": "HyperConnect",
+        "scopes": ["Services multi-appareils"],
+        "settings": [
+          {
+            "title": "Autoriser toutes les notifications sur Apple Watch",
+            "note": "Pour toutes les applis, y compris les applis clonées, même pendant que vous utilisez le téléphone"
+          },
+          {
+            "title": "Afficher un résumé IA après les appels",
+            "note": "Permet aussi de répondre aux appels du téléphone sur vos autres appareils"
+          },
+          {
+            "title": "Autoriser le transfert d’applis entre appareils",
+            "note": "Fonctionne avec toutes les applis. Permet aussi de partager la caméra et le presse-papiers avec votre ordinateur"
+          },
+          {
+            "title": "Bloquer le dossier Lebo créé par la diffusion",
+            "note": "Plus de fichiers de cache ni de journaux à la racine du stockage"
+          }
+        ]
+      },
+      {
+        "id": "CARWITH",
+        "title": "CarWith",
+        "scopes": ["CarWith"],
+        "settings": [
+          {
+            "title": "Autoriser toutes les applis en voiture",
+            "note": "Y compris les applis vidéo. Ne regardez pas de vidéos en conduisant"
+          },
+          {
+            "title": "Autoriser tous les modèles de voiture",
+            "note": "Ne tient plus compte de la liste de modèles ni des limites cloud. Certains systèmes embarqués peuvent rester incompatibles"
+          },
+          {
+            "title": "Autoriser une projection de meilleure qualité",
+            "note": "Résolution personnalisée jusqu’à 4096 et fréquence jusqu’à 60 images/s"
+          }
+        ]
+      },
+      {
+        "id": "REAR_DISPLAY",
+        "title": "Écran arrière",
+        "scopes": ["Écran arrière"],
+        "settings": [
+          {
+            "title": "Autoriser toutes les applis sur l’écran arrière",
+            "note": "Lève aussi la limite de 9 éléments épinglés"
+          },
+          {
+            "title": "Afficher les paroles de toutes les applis sur l’écran arrière",
+            "note": "Ne se limite plus aux applis musicales de la liste du système"
+          },
+          {
+            "title": "Personnaliser la mise en veille de l’écran arrière"
+          }
+        ]
+      }
     ]
-   },
-   {
-    "id": "BLUETOOTH_AUDIO",
-    "title": "Casques Bluetooth",
-    "scopes": [
-     "Services Bluetooth et audio"
-    ],
-    "settings": [
-     {
-      "title": "Autoriser plus de pop-ups de connexion Bluetooth",
-      "note": "Affiche la batterie dans HyperIsland et dans une carte en demi-écran lorsque ces appareils se connectent"
-     },
-     {
-      "title": "Autoriser toutes les fonctions des AirPods",
-      "note": "Y compris le contrôle du bruit, la détection d’oreille et les niveaux de batterie. Permet aussi aux casques de lire les notifications de toutes les applis à voix haute"
-     },
-     {
-      "title": "Afficher les options de diffusion audio Auracast",
-      "note": "Pour émettre et recevoir des diffusions audio Bluetooth. Votre casque doit aussi les prendre en charge"
-     },
-     {
-      "title": "Autoriser le micro Bluetooth dans d’autres applis",
-      "note": "Les applis photo et d’enregistrement tierces peuvent aussi utiliser le micro du casque. Autorise également l’audio multi-appareils"
-     }
+  },
+  {
+    "id": "apps",
+    "title": "Applis et installation",
+    "summary": "Restrictions d’installation, pubs, boutique, mises à jour",
+    "pages": [
+      {
+        "id": "INSTALL",
+        "title": "Restrictions d’installation",
+        "scopes": ["Framework système"],
+        "settings": [
+          {
+            "title": "Autoriser les packages modifiés",
+            "note": "Ne vérifie plus si le contenu du package a été altéré. Redémarrez le téléphone après la première activation"
+          },
+          {
+            "title": "Autoriser les versions antérieures",
+            "note": "Installe une ancienne version par-dessus l’actuelle en conservant ses données"
+          },
+          {
+            "title": "Autoriser l’installation avec une autre signature",
+            "note": "Remplace la version actuelle même si les signatures ne correspondent pas"
+          },
+          {
+            "title": "Autoriser le partage de droits sans signature commune",
+            "note": "Ne vérifie plus la signature pour les autorisations personnalisées et les ID utilisateur partagés"
+          },
+          {
+            "title": "Autoriser les applis très anciennes",
+            "note": "Le système ne refuse plus les applis conçues pour les premières versions d’Android"
+          },
+          {
+            "title": "Utiliser l’installateur Android natif",
+            "note": "Prend effet après un redémarrage du téléphone"
+          },
+          {
+            "title": "Autoriser la désinstallation d’applis protégées",
+            "note": "Permet aussi d’effacer les données de ces applis système"
+          },
+          {
+            "title": "Autoriser l’installation ADB sans confirmation",
+            "note": "Le téléphone ne demande plus rien lorsque vous exécutez adb install"
+          },
+          {
+            "title": "Autoriser toute appli à ouvrir les liens web",
+            "note": "Les liens ne sont plus réservés à l’appli officielle, vous pouvez choisir un navigateur ou une autre appli"
+          }
+        ]
+      },
+      {
+        "id": "PACKAGE_INSTALLER",
+        "title": "Installateur d’applis",
+        "scopes": ["Installateur d’applis"],
+        "settings": [
+          {
+            "title": "Afficher les détails de l’appli à l’installation",
+            "note": "Y compris le nom de package, la version, le SDK cible et la taille"
+          },
+          {
+            "title": "Bloquer le mode pur à l’installation",
+            "note": "Plus d’alertes de la protection de sécurité, et les applis à risque ne sont plus arrêtées"
+          },
+          {
+            "title": "Autoriser les installations fréquentes",
+            "note": "Plus de mot de passe demandé lorsque vous installez plusieurs applis en peu de temps"
+          },
+          {
+            "title": "Bloquer l’analyse cloud avant installation",
+            "note": "Installation plus rapide, mais les risques des applis ne sont plus vérifiés en ligne"
+          },
+          {
+            "title": "Bloquer l’accès Internet de l’installateur",
+            "note": "Aucune vérification en ligne et aucune publicité"
+          },
+          {
+            "title": "Traiter chaque installation comme appli système"
+          },
+          {
+            "title": "Source d’installation personnalisée",
+            "note": "Sans sélection, la source d’origine est utilisée"
+          }
+        ]
+      },
+      {
+        "id": "ADS",
+        "title": "Masquer les publicités",
+        "scopes": [
+          "Boutique d’applis",
+          "Installateur d’applis",
+          "Navigateur Xiaomi",
+          "Thèmes",
+          "Sécurité",
+          "Messages et Contacts",
+          "Outils système"
+        ],
+        "settings": [
+          {
+            "title": "Masquer les publicités à l’ouverture",
+            "group": "Boutique d’applis Xiaomi"
+          },
+          {
+            "title": "Masquer publicités de recherche et suggestions",
+            "note": "Masque les tendances, les suggestions, les bannières et les recommandations lors du téléchargement d’un APK depuis le navigateur",
+            "group": "Boutique d’applis Xiaomi"
+          },
+          {
+            "title": "Masquer publicités et suggestions à l’installation",
+            "note": "Y compris les cartes d’applis suggérées et les bannières promotionnelles",
+            "group": "Installateur d’applis"
+          },
+          {
+            "title": "Masquer les publicités du navigateur",
+            "note": "Y compris les publicités à l’ouverture, les pop-ups de l’accueil et les publicités du flux",
+            "group": "Navigateur Xiaomi"
+          },
+          {
+            "title": "Masquer les publicités de Thèmes",
+            "note": "Y compris les publicités à l’ouverture, les bannières de suggestions et les promotions des pages de détails",
+            "group": "Thèmes"
+          },
+          {
+            "title": "Masquer cartes et pastilles rouges de l’accueil",
+            "note": "Y compris les promotions de fonctions, les cartes d’actualités et les pastilles rouges des raccourcis",
+            "group": "Sécurité"
+          },
+          {
+            "title": "Masquer l’écran de démarrage de Sécurité",
+            "note": "Ouvre directement la page d’accueil",
+            "group": "Sécurité"
+          },
+          {
+            "title": "Masquer publicités de la barre latérale et des jeux",
+            "note": "Y compris les applis suggérées et les promotions du centre de jeux. Lève aussi la limite de température de la boîte à outils vidéo",
+            "group": "Sécurité"
+          },
+          {
+            "title": "Masquer les pubs de l’assistant réseau",
+            "note": "Inclut les pop-ups, cartes promotionnelles, bannières et offres d’itinérance",
+            "group": "Sécurité"
+          },
+          {
+            "title": "Masquer les promotions dans Messages",
+            "note": "Y compris les boutons promotionnels, les cartes publicitaires et le menu du bas des messages de service. Les codes de validation et le suivi des livraisons restent affichés",
+            "group": "Messages et Contacts"
+          },
+          {
+            "title": "Masquer les publicités d’opérateur dans Contacts",
+            "note": "Y compris les pop-ups, les cartes de produits et les promotions double SIM",
+            "group": "Messages et Contacts"
+          },
+          {
+            "title": "Masquer les publicités de Mi Remote",
+            "note": "Y compris les publicités à l’ouverture et en plein écran ainsi que les promotions de l’accueil",
+            "group": "Mi Remote"
+          }
+        ]
+      },
+      {
+        "id": "APP_STORE",
+        "title": "Boutique d’applis Xiaomi",
+        "scopes": ["Boutique d’applis", "Framework système"],
+        "settings": [
+          {
+            "title": "Masquer les pop-ups et cartes de mise à jour"
+          },
+          {
+            "title": "Masquer le contrôle de sécurité des applis",
+            "note": "N’apparaît plus sur la page Moi ni dans les paramètres"
+          },
+          {
+            "title": "Bloquer le suivi des applis installées",
+            "note": "La boutique ne surveille plus les installations et désinstallations d’applis et ne les signale plus"
+          },
+          {
+            "title": "Bloquer les icônes promotionnelles"
+          },
+          {
+            "title": "Afficher le flou de la barre inférieure"
+          },
+          {
+            "title": "Personnaliser le modèle vu par la boutique",
+            "note": "Laissez vide pour garder votre modèle, ex. : 2509FPN0BC ou pandora"
+          },
+          {
+            "title": "Autoriser d’autres boutiques et téléchargeurs",
+            "note": "Choisissez vous-même l’appli pour les liens de boutique et les téléchargements de fichiers"
+          }
+        ]
+      },
+      {
+        "id": "UPDATER",
+        "title": "Mises à jour système",
+        "scopes": ["Mises à jour système"],
+        "settings": [
+          {
+            "title": "Autoriser tout package de mise à jour local",
+            "note": "Ne vérifie plus si le package convient à ce téléphone. Un mauvais package peut l’empêcher de démarrer"
+          },
+          {
+            "title": "Bloquer pop-ups et téléchargement auto des mises à jour"
+          },
+          {
+            "title": "Bloquer les mises à jour système silencieuses",
+            "note": "Les applis système ne se mettent plus à jour en arrière-plan et ne reçoivent plus les correctifs associés"
+          },
+          {
+            "title": "Bloquer les mises à jour silencieuses par appli",
+            "note": "S’applique lorsque l’option ci-dessus est désactivée"
+          },
+          {
+            "title": "Personnaliser le nom de code de l’appareil",
+            "note": "Laissez vide pour garder le vôtre, ex. : pandora"
+          },
+          {
+            "title": "Personnaliser la version d’Android",
+            "note": "Laissez vide pour garder la vôtre, ex. : 17"
+          },
+          {
+            "title": "Personnaliser la version d’HyperOS",
+            "note": "Laissez vide pour garder la vôtre, ex. : OS4.0.6.0.XBLCNXM"
+          }
+        ]
+      },
+      {
+        "id": "BROWSER",
+        "title": "Navigateur et téléchargements",
+        "scopes": ["Navigateur Xiaomi", "Téléchargements"],
+        "settings": [
+          {
+            "title": "Bloquer la recherche de mises à jour du navigateur",
+            "note": "Plus de recherche de nouvelles versions ni d’invitations à mettre à niveau"
+          },
+          {
+            "title": "Masquer l’en-tête de l’accueil simplifié",
+            "note": "Plus de navigation ni de météo en haut de la page"
+          },
+          {
+            "title": "Afficher l’option « Sélection de recherche »",
+            "note": "La fait réapparaître dans les paramètres du navigateur"
+          },
+          {
+            "title": "Adapter les infos d’appareil aux sites ordinateur",
+            "note": "Les sites ne reviennent plus à la version mobile parce qu’ils détectent un téléphone"
+          },
+          {
+            "title": "Autoriser les adresses bloquées par le navigateur",
+            "note": "Le navigateur n’avertit plus des sites d’hameçonnage, soyez donc prudent. Corrige aussi le bouton Retour, qui ne répond parfois pas"
+          },
+          {
+            "title": "Afficher le menu de débogage du navigateur",
+            "note": "Pour résoudre les problèmes de pages. Permet aussi de passer à l’environnement de test"
+          },
+          {
+            "title": "Bloquer le dossier .xlDownload",
+            "note": "Plus de journaux Xunlei à la racine du stockage"
+          },
+          {
+            "title": "Masquer la marque Xunlei",
+            "note": "Y compris l’icône du haut et les promotions d’accélération"
+          },
+          {
+            "title": "Toujours afficher le lien complet",
+            "note": "Affichez et copiez le lien d’origine sur la page de détails du téléchargement"
+          }
+        ]
+      },
+      {
+        "id": "THEMES",
+        "title": "Thèmes",
+        "scopes": ["Thèmes", "Service de fond d’écran"],
+        "settings": [
+          {
+            "title": "Autoriser les thèmes gratuits illimités sans compte",
+            "note": "Le système limite les invités à 10 téléchargements"
+          },
+          {
+            "title": "Afficher le bouton d’importation de thèmes locaux",
+            "note": "Importez des packages de thème .mtz depuis la page Moi"
+          },
+          {
+            "title": "Afficher la création de fonds d’écran par IA",
+            "note": "Ne se limite plus à certains modèles"
+          },
+          {
+            "title": "Autoriser les anciens thèmes",
+            "note": "Ne vérifie plus la version du système prévue pour un thème. Certains écrans peuvent mal s’afficher"
+          },
+          {
+            "title": "Lire en boucle la vidéo de l’écran de verrouillage",
+            "note": "Reprend au début au lieu de s’arrêter à la dernière image"
+          },
+          {
+            "title": "Lire en boucle la vidéo de l’écran d’accueil",
+            "note": "Reprend au début au lieu de s’arrêter à la dernière image. Consomme plus de batterie"
+          }
+        ]
+      },
+      {
+        "id": "FONT_WORKSHOP",
+        "title": "Atelier de polices",
+        "scopes": [],
+        "settings": []
+      }
     ]
-   },
-   {
-    "id": "HYPER_CONNECT",
-    "title": "HyperConnect",
-    "scopes": [
-     "Services multi-appareils"
-    ],
-    "settings": [
-     {
-      "title": "Autoriser toutes les notifications sur Apple Watch",
-      "note": "Pour toutes les applis, y compris les applis clonées, même pendant que vous utilisez le téléphone"
-     },
-     {
-      "title": "Afficher un résumé IA après les appels",
-      "note": "Permet aussi de répondre aux appels du téléphone sur vos autres appareils"
-     },
-     {
-      "title": "Autoriser le transfert d’applis entre appareils",
-      "note": "Fonctionne avec toutes les applis. Permet aussi de partager la caméra et le presse-papiers avec votre ordinateur"
-     },
-     {
-      "title": "Bloquer le dossier Lebo créé par la diffusion",
-      "note": "Plus de fichiers de cache ni de journaux à la racine du stockage"
-     }
+  },
+  {
+    "id": "privacy",
+    "title": "Confidentialité et sécurité",
+    "summary": "Antifraude, autorisations, verrouillage, captures, presse-papiers",
+    "pages": [
+      {
+        "id": "ANTI_FRAUD",
+        "title": "Antifraude et envoi de données",
+        "scopes": ["Sécurité et services associés"],
+        "settings": [
+          {
+            "title": "Bloquer l’historique antifraude",
+            "note": "N’enregistre plus les applis installées, les appels ni les adresses web"
+          },
+          {
+            "title": "Bloquer la surveillance des captures et appels",
+            "note": "L’antifraude ne surveille plus les captures, les enregistrements d’écran ni les appels en arrière-plan"
+          },
+          {
+            "title": "Bloquer les requêtes de risque d’autres applis",
+            "note": "Les applis qui interrogent le système reçoivent toujours un résultat normal"
+          },
+          {
+            "title": "Bloquer la surveillance des pages de paiement",
+            "note": "L’antifraude n’effectue plus de contrôle à l’ouverture d’une appli de paiement"
+          },
+          {
+            "title": "Bloquer l’envoi des APK et listes d’applis",
+            "note": "La protection de sécurité ne collecte plus vos applis installées en arrière-plan"
+          },
+          {
+            "title": "Bloquer commandes à distance et rapports d’état",
+            "note": "Y compris l’information indiquant si l’appareil est rooté"
+          },
+          {
+            "title": "Bloquer le contrôle cloud des performances",
+            "note": "Ne reçoit plus de nouveaux réglages de performances et de température depuis le serveur"
+          },
+          {
+            "title": "Bloquer les vérifications de sécurité à distance",
+            "note": "Les services Xiaomi qui vérifient la sécurité de l’appareil peuvent ne plus fonctionner"
+          },
+          {
+            "title": "Bloquer l’envoi des données d’utilisation",
+            "note": "Le composant d’analyse intégré ne collecte et n’envoie plus de données"
+          }
+        ]
+      },
+      {
+        "id": "PERMISSIONS",
+        "title": "Autorisations et appli Sécurité",
+        "scopes": ["Sécurité", "Paramètres"],
+        "settings": [
+          {
+            "title": "Masquer le compte à rebours des actions risquées",
+            "note": "Plus d’attente de 5 à 10 secondes pour autoriser l’accessibilité, le débogage USB ou des accès similaires"
+          },
+          {
+            "title": "Autoriser l’installation USB sans confirmation",
+            "note": "Aucun compte Xiaomi requis non plus. Empêche aussi le système de désactiver les services d’accessibilité que vous avez activés"
+          },
+          {
+            "title": "Masquer la confirmation d’ouverture d’applis",
+            "note": "Plus de confirmation lorsqu’une appli en ouvre une autre"
+          },
+          {
+            "title": "Autoriser les paramètres restreints",
+            "note": "Les applis installées hors boutique peuvent obtenir l’accessibilité, l’accès aux notifications et la superposition. Accordez-les seulement aux applis fiables"
+          },
+          {
+            "title": "Ouvrir directement la page d’autorisation de l’appli",
+            "note": "Inutile de chercher dans la liste pour la superposition, l’installation d’applis inconnues ou l’accessibilité"
+          },
+          {
+            "title": "Masquer les alertes d’applis malveillantes",
+            "note": "Le système ne coupe plus non plus l’accès réseau de ces applis"
+          },
+          {
+            "title": "Masquer le bouton Signaler des infos d’appli",
+            "note": "L’entrée de signalement n’apparaît plus dans le menu"
+          },
+          {
+            "title": "Garder le score de sécurité à 100",
+            "note": "Plus d’analyses automatiques, de points retirés ni d’invitations à optimiser"
+          },
+          {
+            "title": "Afficher plus de détails dans les infos d’appli",
+            "note": "Y compris le chemin de l’APK, l’UID et les versions du SDK. Appuyez sur l’icône pour ouvrir l’appli"
+          },
+          {
+            "title": "Autoriser la limitation des applis système",
+            "note": "Réglez aussi les données mobiles, le Wi-Fi et l’économie d’énergie en arrière-plan des applis système"
+          },
+          {
+            "title": "Rétablir le suivi des données en ligne",
+            "note": "Contourne le mode hors ligne de l’assistant réseau pour garder le suivi du forfait, de la facture et la correction automatique"
+          }
+        ]
+      },
+      {
+        "id": "LOCK_PRIVACY",
+        "title": "Verrouillage, captures et presse-papiers",
+        "scopes": [
+          "Framework système",
+          "Sécurité",
+          "Outils système",
+          "Capture d’écran système"
+        ],
+        "settings": [
+          {
+            "title": "Bloquer la demande de mot de passe toutes les 72 h",
+            "note": "Continuez à déverrouiller avec votre empreinte ou votre visage. Veillez à ne pas oublier votre mot de passe"
+          },
+          {
+            "title": "Mélanger le clavier du verrouillage des applis",
+            "note": "Les chiffres changent de place à chaque saisie, pour que personne ne puisse lire votre code"
+          },
+          {
+            "title": "Autoriser les clés d’accès pour toutes les applis",
+            "note": "L’appli ou le site n’est plus vérifié, utilisez-les donc seulement avec des applis fiables"
+          },
+          {
+            "title": "Masquer la barre d’état sur les captures",
+            "note": "Masque la barre d’état en plein écran et conserve les dimensions de l’image"
+          },
+          {
+            "title": "Autoriser captures et enregistrement des pages protégées",
+            "note": "Plus d’écran noir lors de la diffusion ou de l’enregistrement"
+          },
+          {
+            "title": "Masquer les avis de lecture du presse-papiers",
+            "note": "Plus de message lorsqu’une appli lit le presse-papiers"
+          },
+          {
+            "title": "Applis pouvant lire le presse-papiers en arrière-plan",
+            "note": "Par exemple, dictionnaires ou outils d’aide à la saisie"
+          }
+        ]
+      }
     ]
-   },
-   {
-    "id": "CARWITH",
-    "title": "CarWith",
-    "scopes": [
-     "CarWith"
-    ],
-    "settings": [
-     {
-      "title": "Autoriser toutes les applis en voiture",
-      "note": "Y compris les applis vidéo. Ne regardez pas de vidéos en conduisant"
-     },
-     {
-      "title": "Autoriser tous les modèles de voiture",
-      "note": "Ne tient plus compte de la liste de modèles ni des limites cloud. Certains systèmes embarqués peuvent rester incompatibles"
-     },
-     {
-      "title": "Autoriser une projection de meilleure qualité",
-      "note": "Résolution personnalisée jusqu’à 4096 et fréquence jusqu’à 60 images/s"
-     }
+  },
+  {
+    "id": "system",
+    "title": "Système",
+    "summary": "Affichage, performances, appels, fichiers, débogage sans fil",
+    "pages": [
+      {
+        "id": "DISPLAY_SOUND",
+        "title": "Affichage et son",
+        "scopes": ["Framework système", "Paramètres"],
+        "settings": [
+          {
+            "title": "Autoriser la rotation à l’envers",
+            "note": "L’écran pivote aussi lorsque le téléphone est tenu à l’envers"
+          },
+          {
+            "title": "Bouton de suggestion de rotation"
+          },
+          {
+            "title": "Afficher les effets de flou avancés",
+            "note": "Même sur les modèles non compatibles, ce qui peut consommer plus de batterie. Redémarrez le téléphone après la première modification"
+          },
+          {
+            "title": "Autoriser le mode sombre forcé partout",
+            "note": "À activer appli par appli dans les paramètres du mode sombre du système"
+          },
+          {
+            "title": "Afficher l’option de mise en veille « Jamais »",
+            "note": "À choisir dans les paramètres de mise en veille du système"
+          },
+          {
+            "title": "Personnaliser les niveaux de volume multimédia"
+          },
+          {
+            "title": "Masquer l’alerte de volume élevé",
+            "note": "Plus de confirmation lorsque vous augmentez le volume du casque. Préservez votre audition"
+          }
+        ]
+      },
+      {
+        "id": "BACKGROUND",
+        "title": "Arrière-plan et performances",
+        "scopes": ["Framework système", "Sécurité"],
+        "settings": [
+          {
+            "title": "Bloquer les restrictions dues à la chaleur",
+            "note": "Les applis ne sont plus fermées et la fréquence d’images n’est plus réduite. Le téléphone peut chauffer nettement plus et consommer davantage de batterie"
+          },
+          {
+            "title": "Bloquer la fermeture des applis en arrière-plan",
+            "note": "Elles restent ouvertes même si la mémoire est faible ou le téléphone inactif, ce qui peut consommer plus de batterie en veille"
+          },
+          {
+            "title": "Bloquer la baisse automatique de luminosité",
+            "note": "L’écran continue de s’assombrir lorsque le téléphone chauffe"
+          },
+          {
+            "title": "Autoriser la charge normale en navigation",
+            "note": "Le système ne limite plus la charge lorsqu’une appli de cartes vous guide"
+          },
+          {
+            "title": "Bloquer le suivi des réveils entre applis",
+            "note": "Réduit le suivi effectué par le système en arrière-plan"
+          },
+          {
+            "title": "Afficher la consommation de l’écran",
+            "note": "Affiche aussi la durée d’allumage de l’écran dans les détails de la batterie"
+          },
+          {
+            "title": "Afficher la consommation du système et des applis masquées",
+            "note": "Y compris le système Android et les applis en arrière-plan sans icône"
+          }
+        ]
+      },
+      {
+        "id": "WIRELESS_DEBUGGING",
+        "title": "Débogage sans fil",
+        "scopes": ["Framework système"],
+        "settings": [
+          {
+            "title": "Garder le débogage sans fil activé",
+            "note": "Reste activé écran éteint ou verrouillé et après un changement de réseau. L’autorisation des ordinateurs n’expire plus au bout de 7 jours"
+          },
+          {
+            "title": "Débogage sans fil au démarrage",
+            "note": "Après un redémarrage du téléphone, ADB est prêt dès la connexion au Wi-Fi"
+          },
+          {
+            "title": "Port fixe de débogage sans fil (root)"
+          },
+          {
+            "title": "Personnaliser le port",
+            "note": "De 1024 à 65535. Les ordinateurs approuvés peuvent exécuter directement adb connect <IP>:port"
+          }
+        ]
+      },
+      {
+        "id": "CALLS_MESSAGES",
+        "title": "Appels et messages",
+        "scopes": [
+          "Services d’appel et d’enregistrement",
+          "Messages et Contacts"
+        ],
+        "settings": [
+          {
+            "title": "Autoriser l’enregistrement des appels Internet",
+            "note": "Dans toutes les applis, dont WeChat, Feishu et Telegram. Obtenez d’abord le consentement de votre interlocuteur"
+          },
+          {
+            "title": "Masquer les tonalités d’attente vidéo",
+            "note": "Affiche l’écran d’appel normal au lieu de la vidéo de l’opérateur"
+          },
+          {
+            "title": "Répondre depuis la bannière sans plein écran",
+            "note": "L’appel reste dans la capsule en haut sans interrompre l’appli en cours"
+          },
+          {
+            "title": "Autoriser les codes de transfert d’appel",
+            "note": "L’antifraude ne les bloque plus. N’en composez jamais un à la demande d’un inconnu"
+          },
+          {
+            "title": "Copier automatiquement les codes de validation",
+            "note": "Copiés dans le presse-papiers dès leur réception"
+          },
+          {
+            "title": "Masquer les alertes de SMS étrangers et de fraude",
+            "note": "Plus d’avertissements en haut des conversations, méfiez-vous donc des messages suspects"
+          }
+        ]
+      },
+      {
+        "id": "SIM_NFC",
+        "title": "Double SIM et NFC",
+        "scopes": ["Framework système", "Smart Card et services d’itinérance"],
+        "settings": [
+          {
+            "title": "Afficher types de réseau et bandes 5G masqués",
+            "note": "À choisir dans les paramètres du réseau mobile du système. Certaines bandes peuvent ne pas être prises en charge"
+          },
+          {
+            "title": "Afficher double SIM intelligente et appels Wi-Fi",
+            "note": "Y compris les options masquées par l’opérateur. Leur fonctionnement dépend de l’opérateur"
+          },
+          {
+            "title": "Autoriser les données de la SIM 2 pendant ses appels",
+            "note": "La SIM 2 fournit les données pendant ses appels, puis le téléphone revient à l’autre SIM"
+          },
+          {
+            "title": "Bloquer les SMS d’activation en itinérance (SIM 2)",
+            "note": "Évite les frais de SMS internationaux"
+          },
+          {
+            "title": "Autoriser le NFC écran éteint ou verrouillé",
+            "note": "Lisez les cartes et les tags sans allumer ni déverrouiller le téléphone"
+          },
+          {
+            "title": "Couper le son du NFC",
+            "note": "Aucun son lorsque vous utilisez une carte d’accès ou de transport"
+          },
+          {
+            "title": "Activer le NFC à l’ouverture de Smart Card",
+            "note": "Revient à l’état précédent lorsque vous quittez l’appli"
+          }
+        ]
+      },
+      {
+        "id": "KEYBOARD",
+        "title": "Claviers",
+        "scopes": ["Outils système"],
+        "settings": [
+          {
+            "title": "Autoriser la barre du bas pour les claviers tiers",
+            "note": "Relève le clavier et affiche les boutons du système pour le réduire et ouvrir le presse-papiers"
+          },
+          {
+            "title": "Autoriser plus de phrases et d’éléments copiés",
+            "note": "Supprime la limite de 20 éléments, et l’historique du presse-papiers n’expire plus"
+          }
+        ]
+      },
+      {
+        "id": "FILES_BACKUP",
+        "title": "Fichiers et sauvegarde",
+        "scopes": ["Gestionnaire de fichiers et stockage", "Outils système"],
+        "settings": [
+          {
+            "title": "Autoriser l’accès à Android/data et obb",
+            "note": "Accordez l’accès dans votre gestionnaire de fichiers pour les lire et les modifier"
+          },
+          {
+            "title": "Afficher les noms de fichiers sur une ligne",
+            "note": "Les noms longs sont abrégés au milieu. Appuyez longuement pour copier le nom complet"
+          },
+          {
+            "title": "Autoriser le choix de photos dans tout dossier",
+            "note": "Ouvre le sélecteur de fichiers au lieu du sélecteur de photos du système"
+          },
+          {
+            "title": "Autoriser sauvegarde et transfert de toute appli",
+            "note": "Sauvegarde Xiaomi et Mi Mover n’ignorent plus les applis restreintes"
+          },
+          {
+            "title": "Afficher toutes les options de synchro Xiaomi Cloud",
+            "note": "Permet aussi au gestionnaire de mots de passe de synchroniser les codes à usage unique, chiffrés"
+          }
+        ]
+      },
+      {
+        "id": "SHARE_SEARCH",
+        "title": "Partage et recherche globale",
+        "scopes": ["Partage et recherche globale"],
+        "settings": [
+          {
+            "title": "Bloquer l’épinglage de XiaoAi et de l’écran arrière",
+            "note": "« Demander à XiaoAi » et « Écran arrière » restent dans la liste, mais ne sont plus fixés en tête"
+          },
+          {
+            "title": "Utiliser le panneau de partage Android natif",
+            "note": "Aucune promotion"
+          },
+          {
+            "title": "Masquer Mi Share",
+            "note": "Retire cette partie du partage, qui ne cherche alors plus d’appareils à proximité"
+          },
+          {
+            "title": "Applis épinglées dans le panneau de partage",
+            "note": "Affichées en premier, dans l’ordre de sélection"
+          },
+          {
+            "title": "Applis masquées du panneau de partage",
+            "note": "Retirées du panneau de partage"
+          },
+          {
+            "title": "Afficher la recherche Bing et Google",
+            "note": "Disponible dans la recherche globale du système"
+          },
+          {
+            "title": "Nom du moteur de recherche personnalisé",
+            "note": "Laissez vide pour désactiver, ex. : DuckDuckGo"
+          },
+          {
+            "title": "Personnaliser l’URL du moteur de recherche"
+          }
+        ]
+      },
+      {
+        "id": "SYSTEM_SETTINGS",
+        "title": "Appli Paramètres",
+        "scopes": ["Paramètres"],
+        "settings": [
+          {
+            "title": "Afficher HyperGO sur l’accueil de Paramètres",
+            "note": "Permet d’ouvrir le module depuis Paramètres même si l’icône du lanceur est masquée"
+          },
+          {
+            "title": "Nom de l’entrée"
+          },
+          {
+            "title": "Position de l’entrée"
+          },
+          {
+            "title": "Afficher les mots de passe Wi-Fi enregistrés",
+            "note": "Dans la liste des réseaux enregistrés et sur la page du code QR. Appuyez pour copier"
+          },
+          {
+            "title": "Masquer le choix du mode USB",
+            "note": "Utilise le mode par défaut lors de la connexion à un ordinateur"
+          },
+          {
+            "title": "Afficher les entrées Google et diagnostic réseau",
+            "note": "Les fait réapparaître dans Paramètres"
+          }
+        ]
+      },
+      {
+        "id": "MY_DEVICE",
+        "title": "Page « Mon appareil »",
+        "scopes": [],
+        "settings": [
+          {
+            "title": "Personnaliser la page « Mon appareil »",
+            "note": "La page avec le logo HyperOS dans les réglages. Rouvrez-la pour voir les changements"
+          },
+          {
+            "title": "Logo"
+          },
+          {
+            "title": "Texte du logo"
+          },
+          {
+            "title": "Taille"
+          },
+          {
+            "title": "Graisse"
+          },
+          {
+            "title": "Effet du texte"
+          },
+          {
+            "title": "Disposition"
+          },
+          {
+            "title": "Sur deux lignes"
+          },
+          {
+            "title": "Texte sous le logo"
+          },
+          {
+            "title": "Masquer le texte sous le logo"
+          },
+          {
+            "title": "Texte du bouton de mise à jour"
+          },
+          {
+            "title": "Masquer le bouton de mise à jour"
+          },
+          {
+            "title": "Type de fond"
+          },
+          {
+            "title": "Vitesse",
+            "note": "Toujours immobile sans animations système ou en économie d’énergie"
+          },
+          {
+            "title": "Assombrir l’image"
+          },
+          {
+            "title": "Style des cartes"
+          },
+          {
+            "title": "Tuiles sur deux colonnes",
+            "note": "Nom, stockage, version de l’OS et vos lignes"
+          },
+          {
+            "title": "Opacité des cartes"
+          },
+          {
+            "title": "Rayon des angles"
+          },
+          {
+            "title": "Masquer la garantie"
+          },
+          {
+            "title": "Masquer les caractéristiques"
+          },
+          {
+            "title": "Nom de l’appareil"
+          },
+          {
+            "title": "Stockage"
+          },
+          {
+            "title": "Version de l’OS"
+          },
+          {
+            "title": "Nom au-dessus des caractéristiques"
+          },
+          {
+            "title": "Processeur"
+          },
+          {
+            "title": "Lignes supplémentaires"
+          }
+        ]
+      }
     ]
-   },
-   {
-    "id": "REAR_DISPLAY",
-    "title": "Écran arrière",
-    "scopes": [
-     "Écran arrière"
-    ],
-    "settings": [
-     {
-      "title": "Autoriser toutes les applis sur l’écran arrière",
-      "note": "Lève aussi la limite de 9 éléments épinglés"
-     },
-     {
-      "title": "Afficher les paroles de toutes les applis sur l’écran arrière",
-      "note": "Ne se limite plus aux applis musicales de la liste du système"
-     },
-     {
-      "title": "Personnaliser la mise en veille de l’écran arrière"
-     }
-    ]
-   }
-  ]
- },
- {
-  "id": "apps",
-  "title": "Applis et installation",
-  "summary": "Restrictions d’installation, pubs, boutique, mises à jour",
-  "pages": [
-   {
-    "id": "INSTALL",
-    "title": "Restrictions d’installation",
-    "scopes": [
-     "Framework système"
-    ],
-    "settings": [
-     {
-      "title": "Autoriser les packages modifiés",
-      "note": "Ne vérifie plus si le contenu du package a été altéré. Redémarrez le téléphone après la première activation"
-     },
-     {
-      "title": "Autoriser les versions antérieures",
-      "note": "Installe une ancienne version par-dessus l’actuelle en conservant ses données"
-     },
-     {
-      "title": "Autoriser l’installation avec une autre signature",
-      "note": "Remplace la version actuelle même si les signatures ne correspondent pas"
-     },
-     {
-      "title": "Autoriser le partage de droits sans signature commune",
-      "note": "Ne vérifie plus la signature pour les autorisations personnalisées et les ID utilisateur partagés"
-     },
-     {
-      "title": "Autoriser les applis très anciennes",
-      "note": "Le système ne refuse plus les applis conçues pour les premières versions d’Android"
-     },
-     {
-      "title": "Utiliser l’installateur Android natif",
-      "note": "Prend effet après un redémarrage du téléphone"
-     },
-     {
-      "title": "Autoriser la désinstallation d’applis protégées",
-      "note": "Permet aussi d’effacer les données de ces applis système"
-     },
-     {
-      "title": "Autoriser l’installation ADB sans confirmation",
-      "note": "Le téléphone ne demande plus rien lorsque vous exécutez adb install"
-     },
-     {
-      "title": "Autoriser toute appli à ouvrir les liens web",
-      "note": "Les liens ne sont plus réservés à l’appli officielle, vous pouvez choisir un navigateur ou une autre appli"
-     }
-    ]
-   },
-   {
-    "id": "PACKAGE_INSTALLER",
-    "title": "Installateur d’applis",
-    "scopes": [
-     "Installateur d’applis"
-    ],
-    "settings": [
-     {
-      "title": "Afficher les détails de l’appli à l’installation",
-      "note": "Y compris le nom de package, la version, le SDK cible et la taille"
-     },
-     {
-      "title": "Bloquer le mode pur à l’installation",
-      "note": "Plus d’alertes de la protection de sécurité, et les applis à risque ne sont plus arrêtées"
-     },
-     {
-      "title": "Autoriser les installations fréquentes",
-      "note": "Plus de mot de passe demandé lorsque vous installez plusieurs applis en peu de temps"
-     },
-     {
-      "title": "Bloquer l’analyse cloud avant installation",
-      "note": "Installation plus rapide, mais les risques des applis ne sont plus vérifiés en ligne"
-     },
-     {
-      "title": "Bloquer l’accès Internet de l’installateur",
-      "note": "Aucune vérification en ligne et aucune publicité"
-     },
-     {
-      "title": "Traiter chaque installation comme appli système"
-     },
-     {
-      "title": "Source d’installation personnalisée",
-      "note": "Sans sélection, la source d’origine est utilisée"
-     }
-    ]
-   },
-   {
-    "id": "ADS",
-    "title": "Masquer les publicités",
-    "scopes": [
-     "Boutique d’applis",
-     "Installateur d’applis",
-     "Navigateur Xiaomi",
-     "Thèmes",
-     "Sécurité",
-     "Messages et Contacts",
-     "Outils système"
-    ],
-    "settings": [
-     {
-      "title": "Masquer les publicités à l’ouverture",
-      "group": "Boutique d’applis Xiaomi"
-     },
-     {
-      "title": "Masquer publicités de recherche et suggestions",
-      "note": "Masque les tendances, les suggestions, les bannières et les recommandations lors du téléchargement d’un APK depuis le navigateur",
-      "group": "Boutique d’applis Xiaomi"
-     },
-     {
-      "title": "Masquer publicités et suggestions à l’installation",
-      "note": "Y compris les cartes d’applis suggérées et les bannières promotionnelles",
-      "group": "Installateur d’applis"
-     },
-     {
-      "title": "Masquer les publicités du navigateur",
-      "note": "Y compris les publicités à l’ouverture, les pop-ups de l’accueil et les publicités du flux",
-      "group": "Navigateur Xiaomi"
-     },
-     {
-      "title": "Masquer les publicités de Thèmes",
-      "note": "Y compris les publicités à l’ouverture, les bannières de suggestions et les promotions des pages de détails",
-      "group": "Thèmes"
-     },
-     {
-      "title": "Masquer cartes et pastilles rouges de l’accueil",
-      "note": "Y compris les promotions de fonctions, les cartes d’actualités et les pastilles rouges des raccourcis",
-      "group": "Sécurité"
-     },
-     {
-      "title": "Masquer l’écran de démarrage de Sécurité",
-      "note": "Ouvre directement la page d’accueil",
-      "group": "Sécurité"
-     },
-     {
-      "title": "Masquer publicités de la barre latérale et des jeux",
-      "note": "Y compris les applis suggérées et les promotions du centre de jeux. Lève aussi la limite de température de la boîte à outils vidéo",
-      "group": "Sécurité"
-     },
-     {
-      "title": "Masquer les pubs de l’assistant réseau",
-      "note": "Inclut les pop-ups, cartes promotionnelles, bannières et offres d’itinérance",
-      "group": "Sécurité"
-     },
-     {
-      "title": "Masquer les promotions dans Messages",
-      "note": "Y compris les boutons promotionnels, les cartes publicitaires et le menu du bas des messages de service. Les codes de validation et le suivi des livraisons restent affichés",
-      "group": "Messages et Contacts"
-     },
-     {
-      "title": "Masquer les publicités d’opérateur dans Contacts",
-      "note": "Y compris les pop-ups, les cartes de produits et les promotions double SIM",
-      "group": "Messages et Contacts"
-     },
-     {
-      "title": "Masquer les publicités de Mi Remote",
-      "note": "Y compris les publicités à l’ouverture et en plein écran ainsi que les promotions de l’accueil",
-      "group": "Mi Remote"
-     }
-    ]
-   },
-   {
-    "id": "APP_STORE",
-    "title": "Boutique d’applis Xiaomi",
-    "scopes": [
-     "Boutique d’applis",
-     "Framework système"
-    ],
-    "settings": [
-     {
-      "title": "Masquer les pop-ups et cartes de mise à jour"
-     },
-     {
-      "title": "Masquer le contrôle de sécurité des applis",
-      "note": "N’apparaît plus sur la page Moi ni dans les paramètres"
-     },
-     {
-      "title": "Bloquer le suivi des applis installées",
-      "note": "La boutique ne surveille plus les installations et désinstallations d’applis et ne les signale plus"
-     },
-     {
-      "title": "Bloquer les icônes promotionnelles"
-     },
-     {
-      "title": "Afficher le flou de la barre inférieure"
-     },
-     {
-      "title": "Personnaliser le modèle vu par la boutique",
-      "note": "Laissez vide pour garder votre modèle, ex. : 2509FPN0BC ou pandora"
-     },
-     {
-      "title": "Autoriser d’autres boutiques et téléchargeurs",
-      "note": "Choisissez vous-même l’appli pour les liens de boutique et les téléchargements de fichiers"
-     }
-    ]
-   },
-   {
-    "id": "UPDATER",
-    "title": "Mises à jour système",
-    "scopes": [
-     "Mises à jour système"
-    ],
-    "settings": [
-     {
-      "title": "Autoriser tout package de mise à jour local",
-      "note": "Ne vérifie plus si le package convient à ce téléphone. Un mauvais package peut l’empêcher de démarrer"
-     },
-     {
-      "title": "Bloquer pop-ups et téléchargement auto des mises à jour"
-     },
-     {
-      "title": "Bloquer les mises à jour système silencieuses",
-      "note": "Les applis système ne se mettent plus à jour en arrière-plan et ne reçoivent plus les correctifs associés"
-     },
-     {
-      "title": "Bloquer les mises à jour silencieuses par appli",
-      "note": "S’applique lorsque l’option ci-dessus est désactivée"
-     },
-     {
-      "title": "Personnaliser le nom de code de l’appareil",
-      "note": "Laissez vide pour garder le vôtre, ex. : pandora"
-     },
-     {
-      "title": "Personnaliser la version d’Android",
-      "note": "Laissez vide pour garder la vôtre, ex. : 17"
-     },
-     {
-      "title": "Personnaliser la version d’HyperOS",
-      "note": "Laissez vide pour garder la vôtre, ex. : OS4.0.6.0.XBLCNXM"
-     }
-    ]
-   },
-   {
-    "id": "BROWSER",
-    "title": "Navigateur et téléchargements",
-    "scopes": [
-     "Navigateur Xiaomi",
-     "Téléchargements"
-    ],
-    "settings": [
-     {
-      "title": "Bloquer la recherche de mises à jour du navigateur",
-      "note": "Plus de recherche de nouvelles versions ni d’invitations à mettre à niveau"
-     },
-     {
-      "title": "Masquer l’en-tête de l’accueil simplifié",
-      "note": "Plus de navigation ni de météo en haut de la page"
-     },
-     {
-      "title": "Afficher l’option « Sélection de recherche »",
-      "note": "La fait réapparaître dans les paramètres du navigateur"
-     },
-     {
-      "title": "Adapter les infos d’appareil aux sites ordinateur",
-      "note": "Les sites ne reviennent plus à la version mobile parce qu’ils détectent un téléphone"
-     },
-     {
-      "title": "Autoriser les adresses bloquées par le navigateur",
-      "note": "Le navigateur n’avertit plus des sites d’hameçonnage, soyez donc prudent. Corrige aussi le bouton Retour, qui ne répond parfois pas"
-     },
-     {
-      "title": "Afficher le menu de débogage du navigateur",
-      "note": "Pour résoudre les problèmes de pages. Permet aussi de passer à l’environnement de test"
-     },
-     {
-      "title": "Bloquer le dossier .xlDownload",
-      "note": "Plus de journaux Xunlei à la racine du stockage"
-     },
-     {
-      "title": "Masquer la marque Xunlei",
-      "note": "Y compris l’icône du haut et les promotions d’accélération"
-     },
-     {
-      "title": "Toujours afficher le lien complet",
-      "note": "Affichez et copiez le lien d’origine sur la page de détails du téléchargement"
-     }
-    ]
-   },
-   {
-    "id": "THEMES",
-    "title": "Thèmes",
-    "scopes": [
-     "Thèmes",
-     "Service de fond d’écran"
-    ],
-    "settings": [
-     {
-      "title": "Autoriser les thèmes gratuits illimités sans compte",
-      "note": "Le système limite les invités à 10 téléchargements"
-     },
-     {
-      "title": "Afficher le bouton d’importation de thèmes locaux",
-      "note": "Importez des packages de thème .mtz depuis la page Moi"
-     },
-     {
-      "title": "Afficher la création de fonds d’écran par IA",
-      "note": "Ne se limite plus à certains modèles"
-     },
-     {
-      "title": "Autoriser les anciens thèmes",
-      "note": "Ne vérifie plus la version du système prévue pour un thème. Certains écrans peuvent mal s’afficher"
-     },
-     {
-      "title": "Lire en boucle la vidéo de l’écran de verrouillage",
-      "note": "Reprend au début au lieu de s’arrêter à la dernière image"
-     },
-     {
-      "title": "Lire en boucle la vidéo de l’écran d’accueil",
-      "note": "Reprend au début au lieu de s’arrêter à la dernière image. Consomme plus de batterie"
-     }
-    ]
-   },
-   {
-    "id": "FONT_WORKSHOP",
-    "title": "Atelier de polices",
-    "scopes": [],
-    "settings": []
-   }
-  ]
- },
- {
-  "id": "privacy",
-  "title": "Confidentialité et sécurité",
-  "summary": "Antifraude, autorisations, verrouillage, captures, presse-papiers",
-  "pages": [
-   {
-    "id": "ANTI_FRAUD",
-    "title": "Antifraude et envoi de données",
-    "scopes": [
-     "Sécurité et services associés"
-    ],
-    "settings": [
-     {
-      "title": "Bloquer l’historique antifraude",
-      "note": "N’enregistre plus les applis installées, les appels ni les adresses web"
-     },
-     {
-      "title": "Bloquer la surveillance des captures et appels",
-      "note": "L’antifraude ne surveille plus les captures, les enregistrements d’écran ni les appels en arrière-plan"
-     },
-     {
-      "title": "Bloquer les requêtes de risque d’autres applis",
-      "note": "Les applis qui interrogent le système reçoivent toujours un résultat normal"
-     },
-     {
-      "title": "Bloquer la surveillance des pages de paiement",
-      "note": "L’antifraude n’effectue plus de contrôle à l’ouverture d’une appli de paiement"
-     },
-     {
-      "title": "Bloquer l’envoi des APK et listes d’applis",
-      "note": "La protection de sécurité ne collecte plus vos applis installées en arrière-plan"
-     },
-     {
-      "title": "Bloquer commandes à distance et rapports d’état",
-      "note": "Y compris l’information indiquant si l’appareil est rooté"
-     },
-     {
-      "title": "Bloquer le contrôle cloud des performances",
-      "note": "Ne reçoit plus de nouveaux réglages de performances et de température depuis le serveur"
-     },
-     {
-      "title": "Bloquer les vérifications de sécurité à distance",
-      "note": "Les services Xiaomi qui vérifient la sécurité de l’appareil peuvent ne plus fonctionner"
-     },
-     {
-      "title": "Bloquer l’envoi des données d’utilisation",
-      "note": "Le composant d’analyse intégré ne collecte et n’envoie plus de données"
-     }
-    ]
-   },
-   {
-    "id": "PERMISSIONS",
-    "title": "Autorisations et appli Sécurité",
-    "scopes": [
-     "Sécurité",
-     "Paramètres"
-    ],
-    "settings": [
-     {
-      "title": "Masquer le compte à rebours des actions risquées",
-      "note": "Plus d’attente de 5 à 10 secondes pour autoriser l’accessibilité, le débogage USB ou des accès similaires"
-     },
-     {
-      "title": "Autoriser l’installation USB sans confirmation",
-      "note": "Aucun compte Xiaomi requis non plus. Empêche aussi le système de désactiver les services d’accessibilité que vous avez activés"
-     },
-     {
-      "title": "Masquer la confirmation d’ouverture d’applis",
-      "note": "Plus de confirmation lorsqu’une appli en ouvre une autre"
-     },
-     {
-      "title": "Autoriser les paramètres restreints",
-      "note": "Les applis installées hors boutique peuvent obtenir l’accessibilité, l’accès aux notifications et la superposition. Accordez-les seulement aux applis fiables"
-     },
-     {
-      "title": "Ouvrir directement la page d’autorisation de l’appli",
-      "note": "Inutile de chercher dans la liste pour la superposition, l’installation d’applis inconnues ou l’accessibilité"
-     },
-     {
-      "title": "Masquer les alertes d’applis malveillantes",
-      "note": "Le système ne coupe plus non plus l’accès réseau de ces applis"
-     },
-     {
-      "title": "Masquer le bouton Signaler des infos d’appli",
-      "note": "L’entrée de signalement n’apparaît plus dans le menu"
-     },
-     {
-      "title": "Garder le score de sécurité à 100",
-      "note": "Plus d’analyses automatiques, de points retirés ni d’invitations à optimiser"
-     },
-     {
-      "title": "Afficher plus de détails dans les infos d’appli",
-      "note": "Y compris le chemin de l’APK, l’UID et les versions du SDK. Appuyez sur l’icône pour ouvrir l’appli"
-     },
-     {
-      "title": "Autoriser la limitation des applis système",
-      "note": "Réglez aussi les données mobiles, le Wi-Fi et l’économie d’énergie en arrière-plan des applis système"
-     },
-     {
-      "title": "Rétablir le suivi des données en ligne",
-      "note": "Contourne le mode hors ligne de l’assistant réseau pour garder le suivi du forfait, de la facture et la correction automatique"
-     }
-    ]
-   },
-   {
-    "id": "LOCK_PRIVACY",
-    "title": "Verrouillage, captures et presse-papiers",
-    "scopes": [
-     "Framework système",
-     "Sécurité",
-     "Outils système",
-     "Capture d’écran système"
-    ],
-    "settings": [
-     {
-      "title": "Bloquer la demande de mot de passe toutes les 72 h",
-      "note": "Continuez à déverrouiller avec votre empreinte ou votre visage. Veillez à ne pas oublier votre mot de passe"
-     },
-     {
-      "title": "Mélanger le clavier du verrouillage des applis",
-      "note": "Les chiffres changent de place à chaque saisie, pour que personne ne puisse lire votre code"
-     },
-     {
-      "title": "Autoriser les clés d’accès pour toutes les applis",
-      "note": "L’appli ou le site n’est plus vérifié, utilisez-les donc seulement avec des applis fiables"
-     },
-     {
-      "title": "Masquer la barre d’état sur les captures",
-      "note": "Masque la barre d’état en plein écran et conserve les dimensions de l’image"
-     },
-     {
-      "title": "Autoriser captures et enregistrement des pages protégées",
-      "note": "Plus d’écran noir lors de la diffusion ou de l’enregistrement"
-     },
-     {
-      "title": "Masquer les avis de lecture du presse-papiers",
-      "note": "Plus de message lorsqu’une appli lit le presse-papiers"
-     },
-     {
-      "title": "Applis pouvant lire le presse-papiers en arrière-plan",
-      "note": "Par exemple, dictionnaires ou outils d’aide à la saisie"
-     }
-    ]
-   }
-  ]
- },
- {
-  "id": "system",
-  "title": "Système",
-  "summary": "Affichage, performances, appels, fichiers, débogage sans fil",
-  "pages": [
-   {
-    "id": "DISPLAY_SOUND",
-    "title": "Affichage et son",
-    "scopes": [
-     "Framework système",
-     "Paramètres"
-    ],
-    "settings": [
-     {
-      "title": "Autoriser la rotation à l’envers",
-      "note": "L’écran pivote aussi lorsque le téléphone est tenu à l’envers"
-     },
-     {
-      "title": "Bouton de suggestion de rotation"
-     },
-     {
-      "title": "Afficher les effets de flou avancés",
-      "note": "Même sur les modèles non compatibles, ce qui peut consommer plus de batterie. Redémarrez le téléphone après la première modification"
-     },
-     {
-      "title": "Autoriser le mode sombre forcé partout",
-      "note": "À activer appli par appli dans les paramètres du mode sombre du système"
-     },
-     {
-      "title": "Afficher l’option de mise en veille « Jamais »",
-      "note": "À choisir dans les paramètres de mise en veille du système"
-     },
-     {
-      "title": "Personnaliser les niveaux de volume multimédia"
-     },
-     {
-      "title": "Masquer l’alerte de volume élevé",
-      "note": "Plus de confirmation lorsque vous augmentez le volume du casque. Préservez votre audition"
-     }
-    ]
-   },
-   {
-    "id": "BACKGROUND",
-    "title": "Arrière-plan et performances",
-    "scopes": [
-     "Framework système",
-     "Sécurité"
-    ],
-    "settings": [
-     {
-      "title": "Bloquer les restrictions dues à la chaleur",
-      "note": "Les applis ne sont plus fermées et la fréquence d’images n’est plus réduite. Le téléphone peut chauffer nettement plus et consommer davantage de batterie"
-     },
-     {
-      "title": "Bloquer la fermeture des applis en arrière-plan",
-      "note": "Elles restent ouvertes même si la mémoire est faible ou le téléphone inactif, ce qui peut consommer plus de batterie en veille"
-     },
-     {
-      "title": "Bloquer la baisse automatique de luminosité",
-      "note": "L’écran continue de s’assombrir lorsque le téléphone chauffe"
-     },
-     {
-      "title": "Autoriser la charge normale en navigation",
-      "note": "Le système ne limite plus la charge lorsqu’une appli de cartes vous guide"
-     },
-     {
-      "title": "Bloquer le suivi des réveils entre applis",
-      "note": "Réduit le suivi effectué par le système en arrière-plan"
-     },
-     {
-      "title": "Afficher la consommation de l’écran",
-      "note": "Affiche aussi la durée d’allumage de l’écran dans les détails de la batterie"
-     },
-     {
-      "title": "Afficher la consommation du système et des applis masquées",
-      "note": "Y compris le système Android et les applis en arrière-plan sans icône"
-     }
-    ]
-   },
-   {
-    "id": "WIRELESS_DEBUGGING",
-    "title": "Débogage sans fil",
-    "scopes": [
-     "Framework système"
-    ],
-    "settings": [
-     {
-      "title": "Garder le débogage sans fil activé",
-      "note": "Reste activé écran éteint ou verrouillé et après un changement de réseau. L’autorisation des ordinateurs n’expire plus au bout de 7 jours"
-     },
-     {
-      "title": "Débogage sans fil au démarrage",
-      "note": "Après un redémarrage du téléphone, ADB est prêt dès la connexion au Wi-Fi"
-     },
-     {
-      "title": "Port fixe de débogage sans fil (root)"
-     },
-     {
-      "title": "Personnaliser le port",
-      "note": "De 1024 à 65535. Les ordinateurs approuvés peuvent exécuter directement adb connect <IP>:port"
-     }
-    ]
-   },
-   {
-    "id": "CALLS_MESSAGES",
-    "title": "Appels et messages",
-    "scopes": [
-     "Services d’appel et d’enregistrement",
-     "Messages et Contacts"
-    ],
-    "settings": [
-     {
-      "title": "Autoriser l’enregistrement des appels Internet",
-      "note": "Dans toutes les applis, dont WeChat, Feishu et Telegram. Obtenez d’abord le consentement de votre interlocuteur"
-     },
-     {
-      "title": "Masquer les tonalités d’attente vidéo",
-      "note": "Affiche l’écran d’appel normal au lieu de la vidéo de l’opérateur"
-     },
-     {
-      "title": "Répondre depuis la bannière sans plein écran",
-      "note": "L’appel reste dans la capsule en haut sans interrompre l’appli en cours"
-     },
-     {
-      "title": "Autoriser les codes de transfert d’appel",
-      "note": "L’antifraude ne les bloque plus. N’en composez jamais un à la demande d’un inconnu"
-     },
-     {
-      "title": "Copier automatiquement les codes de validation",
-      "note": "Copiés dans le presse-papiers dès leur réception"
-     },
-     {
-      "title": "Masquer les alertes de SMS étrangers et de fraude",
-      "note": "Plus d’avertissements en haut des conversations, méfiez-vous donc des messages suspects"
-     }
-    ]
-   },
-   {
-    "id": "SIM_NFC",
-    "title": "Double SIM et NFC",
-    "scopes": [
-     "Framework système",
-     "Smart Card et services d’itinérance"
-    ],
-    "settings": [
-     {
-      "title": "Afficher types de réseau et bandes 5G masqués",
-      "note": "À choisir dans les paramètres du réseau mobile du système. Certaines bandes peuvent ne pas être prises en charge"
-     },
-     {
-      "title": "Afficher double SIM intelligente et appels Wi-Fi",
-      "note": "Y compris les options masquées par l’opérateur. Leur fonctionnement dépend de l’opérateur"
-     },
-     {
-      "title": "Autoriser les données de la SIM 2 pendant ses appels",
-      "note": "La SIM 2 fournit les données pendant ses appels, puis le téléphone revient à l’autre SIM"
-     },
-     {
-      "title": "Bloquer les SMS d’activation en itinérance (SIM 2)",
-      "note": "Évite les frais de SMS internationaux"
-     },
-     {
-      "title": "Autoriser le NFC écran éteint ou verrouillé",
-      "note": "Lisez les cartes et les tags sans allumer ni déverrouiller le téléphone"
-     },
-     {
-      "title": "Couper le son du NFC",
-      "note": "Aucun son lorsque vous utilisez une carte d’accès ou de transport"
-     },
-     {
-      "title": "Activer le NFC à l’ouverture de Smart Card",
-      "note": "Revient à l’état précédent lorsque vous quittez l’appli"
-     }
-    ]
-   },
-   {
-    "id": "KEYBOARD",
-    "title": "Claviers",
-    "scopes": [
-     "Outils système"
-    ],
-    "settings": [
-     {
-      "title": "Autoriser la barre du bas pour les claviers tiers",
-      "note": "Relève le clavier et affiche les boutons du système pour le réduire et ouvrir le presse-papiers"
-     },
-     {
-      "title": "Autoriser plus de phrases et d’éléments copiés",
-      "note": "Supprime la limite de 20 éléments, et l’historique du presse-papiers n’expire plus"
-     }
-    ]
-   },
-   {
-    "id": "FILES_BACKUP",
-    "title": "Fichiers et sauvegarde",
-    "scopes": [
-     "Gestionnaire de fichiers et stockage",
-     "Outils système"
-    ],
-    "settings": [
-     {
-      "title": "Autoriser l’accès à Android/data et obb",
-      "note": "Accordez l’accès dans votre gestionnaire de fichiers pour les lire et les modifier"
-     },
-     {
-      "title": "Afficher les noms de fichiers sur une ligne",
-      "note": "Les noms longs sont abrégés au milieu. Appuyez longuement pour copier le nom complet"
-     },
-     {
-      "title": "Autoriser le choix de photos dans tout dossier",
-      "note": "Ouvre le sélecteur de fichiers au lieu du sélecteur de photos du système"
-     },
-     {
-      "title": "Autoriser sauvegarde et transfert de toute appli",
-      "note": "Sauvegarde Xiaomi et Mi Mover n’ignorent plus les applis restreintes"
-     },
-     {
-      "title": "Afficher toutes les options de synchro Xiaomi Cloud",
-      "note": "Permet aussi au gestionnaire de mots de passe de synchroniser les codes à usage unique, chiffrés"
-     }
-    ]
-   },
-   {
-    "id": "SHARE_SEARCH",
-    "title": "Partage et recherche globale",
-    "scopes": [
-     "Partage et recherche globale"
-    ],
-    "settings": [
-     {
-      "title": "Bloquer l’épinglage de XiaoAi et de l’écran arrière",
-      "note": "« Demander à XiaoAi » et « Écran arrière » restent dans la liste, mais ne sont plus fixés en tête"
-     },
-     {
-      "title": "Utiliser le panneau de partage Android natif",
-      "note": "Aucune promotion"
-     },
-     {
-      "title": "Masquer Mi Share",
-      "note": "Retire cette partie du partage, qui ne cherche alors plus d’appareils à proximité"
-     },
-     {
-      "title": "Applis épinglées dans le panneau de partage",
-      "note": "Affichées en premier, dans l’ordre de sélection"
-     },
-     {
-      "title": "Applis masquées du panneau de partage",
-      "note": "Retirées du panneau de partage"
-     },
-     {
-      "title": "Afficher la recherche Bing et Google",
-      "note": "Disponible dans la recherche globale du système"
-     },
-     {
-      "title": "Nom du moteur de recherche personnalisé",
-      "note": "Laissez vide pour désactiver, ex. : DuckDuckGo"
-     },
-     {
-      "title": "Personnaliser l’URL du moteur de recherche"
-     }
-    ]
-   },
-   {
-    "id": "SYSTEM_SETTINGS",
-    "title": "Appli Paramètres",
-    "scopes": [
-     "Paramètres"
-    ],
-    "settings": [
-     {
-      "title": "Afficher HyperGO sur l’accueil de Paramètres",
-      "note": "Permet d’ouvrir le module depuis Paramètres même si l’icône du lanceur est masquée"
-     },
-     {
-      "title": "Nom de l’entrée"
-     },
-     {
-      "title": "Position de l’entrée"
-     },
-     {
-      "title": "Afficher les mots de passe Wi-Fi enregistrés",
-      "note": "Dans la liste des réseaux enregistrés et sur la page du code QR. Appuyez pour copier"
-     },
-     {
-      "title": "Masquer le choix du mode USB",
-      "note": "Utilise le mode par défaut lors de la connexion à un ordinateur"
-     },
-     {
-      "title": "Afficher les entrées Google et diagnostic réseau",
-      "note": "Les fait réapparaître dans Paramètres"
-     }
-    ]
-   },
-   {
-    "id": "MY_DEVICE",
-    "title": "Page « Mon appareil »",
-    "scopes": [],
-    "settings": [
-     {
-      "title": "Personnaliser la page « Mon appareil »",
-      "note": "La page avec le logo HyperOS dans les réglages. Rouvrez-la pour voir les changements"
-     },
-     {
-      "title": "Logo"
-     },
-     {
-      "title": "Texte du logo"
-     },
-     {
-      "title": "Taille"
-     },
-     {
-      "title": "Graisse"
-     },
-     {
-      "title": "Effet du texte"
-     },
-     {
-      "title": "Disposition"
-     },
-     {
-      "title": "Sur deux lignes"
-     },
-     {
-      "title": "Texte sous le logo"
-     },
-     {
-      "title": "Masquer le texte sous le logo"
-     },
-     {
-      "title": "Texte du bouton de mise à jour"
-     },
-     {
-      "title": "Masquer le bouton de mise à jour"
-     },
-     {
-      "title": "Type de fond"
-     },
-     {
-      "title": "Vitesse",
-      "note": "Toujours immobile sans animations système ou en économie d’énergie"
-     },
-     {
-      "title": "Assombrir l’image"
-     },
-     {
-      "title": "Style des cartes"
-     },
-     {
-      "title": "Tuiles sur deux colonnes",
-      "note": "Nom, stockage, version de l’OS et vos lignes"
-     },
-     {
-      "title": "Opacité des cartes"
-     },
-     {
-      "title": "Rayon des angles"
-     },
-     {
-      "title": "Masquer la garantie"
-     },
-     {
-      "title": "Masquer les caractéristiques"
-     },
-     {
-      "title": "Nom de l’appareil"
-     },
-     {
-      "title": "Stockage"
-     },
-     {
-      "title": "Version de l’OS"
-     },
-     {
-      "title": "Nom au-dessus des caractéristiques"
-     },
-     {
-      "title": "Processeur"
-     },
-     {
-      "title": "Lignes supplémentaires"
-     }
-    ]
-   }
-  ]
- }
+  }
 ]

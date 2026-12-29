@@ -233,3 +233,6 @@ for (const locale of LOCALE_IDS) {
     )
 }
 console.log(LOCALE_IDS.join(", "))
+
+// In the style of the rest, so that only real changes show up in the next commit.
+Bun.spawnSync(["bunx", "prettier", "--write", "src/data/app", "src/data/features"])
