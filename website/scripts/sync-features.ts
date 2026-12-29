@@ -59,6 +59,15 @@ const SHARED = {
   myDevice: "page_my_device",
   smallScreen: "small_screen",
   appearance: "appearance",
+  flyme: "fly_title",
+  alive: "alive_title",
+  support: "support_hypergo",
+  wechat: "wechat_pay",
+  alipay: "alipay",
+  binanceId: "binance_id",
+  binanceSteps: "binance_steps",
+  copyBinance: "copy_binance_id",
+  binanceCopied: "binance_id_copied",
 } as const
 
 const readTexts = (xml: string) =>

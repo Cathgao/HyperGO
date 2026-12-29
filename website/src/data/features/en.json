@@ -1,1944 +1,2009 @@
 [
-  {
-    "id": "status-bar",
-    "title": "Status bar",
-    "summary": "Layout, clock, signal, Wi-Fi, battery, network speed",
-    "pages": [
-      {
-        "id": "LAYOUT",
-        "title": "Layout",
-        "scopes": [],
-        "settings": [
-          {
-            "title": "Row size",
-            "note": "Scales the clock, notification icons and system icons together. Individual icon sizes are applied on top"
-          },
-          {
-            "title": "Row vertical position",
-            "note": "Positive values move down, negative values move up. Only the top status bar changes, not Control Center or the lock screen"
-          },
-          {
-            "title": "Show icons hidden in system settings"
-          },
-          {
-            "title": "Maximum notification icons"
-          },
-          {
-            "title": "Notification icons in two lines",
-            "note": "Smaller, next to the clock, and all of them as far as there is room"
-          },
-          {
-            "title": "Size of the icons in two lines"
-          },
-          {
-            "title": "One-coloured notification icons",
-            "note": "The symbols apps draw for the status bar instead of their app icons. For new notifications"
-          },
-          {
-            "title": "Show the alarm icon only before it rings"
-          },
-          {
-            "title": "Match icon color to the background"
-          }
-        ]
-      },
-      {
-        "id": "DUAL_ROW",
-        "title": "Two rows",
-        "scopes": [],
-        "settings": [
-          {
-            "title": "Two-row status bar",
-            "note": "Its height stays the same. In landscape there is one row"
-          },
-          {
-            "title": "Content"
-          },
-          {
-            "title": "Size of the top row"
-          },
-          {
-            "title": "Size of the bottom row"
-          },
-          {
-            "title": "Distance between the rows"
-          },
-          {
-            "title": "Space between items"
-          },
-          {
-            "title": "Indent of the bottom row"
-          }
-        ]
-      },
-      {
-        "id": "FUSED_ICON",
-        "title": "Combined icon",
-        "scopes": [],
-        "settings": [
-          {
-            "title": "Combined icon",
-            "note": "Battery, Wi-Fi and signal of both SIMs in one icon, in the place of the battery"
-          },
-          {
-            "title": "Look"
-          },
-          {
-            "title": "Hide the icons it replaces",
-            "note": "Wi-Fi or mobile signal of the system disappear when the combined icon shows them"
-          },
-          {
-            "title": "As high as both rows",
-            "note": "With a two-row status bar. Off: it is in one row like the battery"
-          }
-        ]
-      },
-      {
-        "id": "ICON_VISIBILITY",
-        "title": "Visible icons",
-        "scopes": [],
-        "settings": []
-      },
-      {
-        "id": "ICON_ARRANGEMENT",
-        "title": "Icon arrangement",
-        "scopes": [],
-        "settings": [
-          {
-            "title": "Custom icon order"
-          },
-          {
-            "title": "Move inactive icons to the front"
-          },
-          {
-            "title": "Adjust icon order"
-          },
-          {
-            "title": "Show some icons on the left",
-            "note": "Between the clock and the notification icons"
-          },
-          {
-            "title": "Only when unlocked"
-          },
-          {
-            "title": "Combine status icons",
-            "note": "Of do not disturb, silent, alarm and location, only the one with the highest priority is shown. Hold and drag to change the priority"
-          },
-          {
-            "title": "Combined icon priority"
-          }
-        ]
-      },
-      {
-        "id": "TAP_GESTURES",
-        "title": "Tap gestures",
-        "scopes": [],
-        "settings": [
-          {
-            "title": "Tap an empty area"
-          },
-          {
-            "title": "Double-tap an empty area"
-          }
-        ]
-      },
-      {
-        "id": "CLOCK",
-        "title": "Clock",
-        "scopes": [],
-        "settings": [
-          {
-            "title": "Center large notification clock",
-            "note": "In portrait, center the date above the time in the notification shade"
-          },
-          {
-            "title": "Notification shade clock size",
-            "note": "The clock shrinks to fit when space is limited"
-          },
-          {
-            "title": "Shade date format"
-          },
-          {
-            "title": "Custom status bar clock"
-          },
-          {
-            "title": "Style each part separately",
-            "note": "Every part has its own size, weight, colour, position and background"
-          },
-          {
-            "title": "Edit as code",
-            "note": "Copy it to share your style, or paste one from others"
-          },
-          {
-            "title": "Custom time format",
-            "note": "Enter the time and date formats yourself"
-          },
-          {
-            "title": "Show seconds"
-          },
-          {
-            "title": "Leading zero for hours (09:05)"
-          },
-          {
-            "title": "Show AM/PM"
-          },
-          {
-            "title": "Keep the width fixed as digits change"
-          },
-          {
-            "title": "Hide the digit change animation"
-          },
-          {
-            "title": "Match the clock color to the background"
-          },
-          {
-            "title": "Hide the tablet-style date clock"
-          },
-          {
-            "title": "Status bar time"
-          },
-          {
-            "title": "Large notification shade clock"
-          },
-          {
-            "title": "Date format"
-          },
-          {
-            "title": "Landscape time"
-          },
-          {
-            "title": "Control Center date"
-          },
-          {
-            "title": "Font size"
-          },
-          {
-            "title": "Left spacing"
-          },
-          {
-            "title": "Right spacing"
-          },
-          {
-            "title": "Two-line alignment"
-          },
-          {
-            "title": "Line spacing"
-          }
-        ]
-      },
-      {
-        "id": "FONT",
-        "title": "Font and weight",
-        "scopes": [],
-        "settings": [
-          {
-            "title": "Custom status bar font"
-          },
-          {
-            "title": "Font source"
-          },
-          {
-            "title": "Status bar time"
-          },
-          {
-            "title": "Status bar date"
-          },
-          {
-            "title": "Large notification shade time"
-          },
-          {
-            "title": "Control Center date"
-          },
-          {
-            "title": "Lock screen carrier"
-          },
-          {
-            "title": "Mobile network type"
-          },
-          {
-            "title": "Battery percentage"
-          },
-          {
-            "title": "Network speed"
-          }
-        ]
-      },
-      {
-        "id": "MOBILE",
-        "title": "Mobile signal",
-        "scopes": [],
-        "settings": [
-          {
-            "title": "Show only the data SIM"
-          },
-          {
-            "title": "Hide the SIM 1 signal"
-          },
-          {
-            "title": "Hide the SIM 2 signal"
-          },
-          {
-            "title": "Hide the no-SIM icon"
-          },
-          {
-            "title": "Hide data activity arrows"
-          },
-          {
-            "title": "Hide the roaming icon"
-          },
-          {
-            "title": "Hide small roaming badge"
-          },
-          {
-            "title": "Hide all roaming indicators"
-          },
-          {
-            "title": "Hide the VoLTE icon"
-          },
-          {
-            "title": "Hide VoLTE no-service icon"
-          },
-          {
-            "title": "Hide the VoWiFi icon"
-          },
-          {
-            "title": "Hide HD call icon"
-          }
-        ]
-      },
-      {
-        "id": "STACKED_SIGNAL",
-        "title": "Stacked signal",
-        "scopes": [],
-        "settings": [
-          {
-            "title": "Show a stacked signal icon"
-          },
-          {
-            "title": "Icon style"
-          },
-          {
-            "title": "Icon size"
-          },
-          {
-            "title": "Active bar opacity"
-          },
-          {
-            "title": "Inactive bar opacity"
-          },
-          {
-            "title": "Opacity without service"
-          },
-          {
-            "title": "Show a small label inside the icon"
-          },
-          {
-            "title": "Show a large label next to the icon"
-          },
-          {
-            "title": "Large label vertical position"
-          },
-          {
-            "title": "Hide the label without a data connection"
-          }
-        ]
-      },
-      {
-        "id": "NETWORK_TYPE",
-        "title": "5G / 4G label",
-        "scopes": [],
-        "settings": [
-          {
-            "title": "Show the label separately"
-          },
-          {
-            "title": "Show the label to the right of the signal"
-          },
-          {
-            "title": "Hide the 5G / 4G label"
-          },
-          {
-            "title": "Hide the 5G / 4G label on Wi-Fi"
-          },
-          {
-            "title": "Custom label text"
-          },
-          {
-            "title": "Edit all 15 labels"
-          },
-          {
-            "title": "Customize the A in 5GA"
-          },
-          {
-            "title": "A size"
-          },
-          {
-            "title": "A width"
-          },
-          {
-            "title": "A position from baseline to top"
-          },
-          {
-            "title": "Space before A"
-          },
-          {
-            "title": "Label font"
-          },
-          {
-            "title": "Label weight"
-          },
-          {
-            "title": "Label text width"
-          },
-          {
-            "title": "Label font size"
-          },
-          {
-            "title": "Label vertical position"
-          }
-        ]
-      },
-      {
-        "id": "WIFI",
-        "title": "Wi-Fi",
-        "scopes": [],
-        "settings": [
-          {
-            "title": "Wi-Fi icon style"
-          },
-          {
-            "title": "Icon size"
-          },
-          {
-            "title": "Left spacing"
-          },
-          {
-            "title": "Right spacing"
-          },
-          {
-            "title": "Wi-Fi generation badge (5/6/7)"
-          },
-          {
-            "title": "Custom badge text"
-          },
-          {
-            "title": "Hide Wi-Fi activity arrows"
-          },
-          {
-            "title": "Show activity arrows on the right"
-          },
-          {
-            "title": "Hide the icon when Wi-Fi has no internet",
-            "note": "The Wi-Fi icon isn’t shown while you’re connected without internet access"
-          },
-          {
-            "title": "Swap mobile network and Wi-Fi positions",
-            "note": "Shows the Wi-Fi icon to the left of the mobile signal"
-          }
-        ]
-      },
-      {
-        "id": "NET_SPEED",
-        "title": "Network speed",
-        "scopes": [],
-        "settings": [
-          {
-            "title": "Custom network speed display"
-          },
-          {
-            "title": "Display style"
-          },
-          {
-            "title": "Unit format"
-          },
-          {
-            "title": "Two-line alignment"
-          },
-          {
-            "title": "Refresh interval"
-          },
-          {
-            "title": "Text size"
-          },
-          {
-            "title": "Swap the value and the arrow"
-          },
-          {
-            "title": "Hide at low speed"
-          },
-          {
-            "title": "Hide below this speed"
-          }
-        ]
-      },
-      {
-        "id": "BATTERY",
-        "title": "Battery",
-        "scopes": [],
-        "settings": [
-          {
-            "title": "Status bar style"
-          },
-          {
-            "title": "Control Center style"
-          },
-          {
-            "title": "Hide the charging bolt"
-          },
-          {
-            "title": "Swap icon and percentage"
-          },
-          {
-            "title": "Battery icon size"
-          },
-          {
-            "title": "Scale the number inside with the icon",
-            "note": "When off, only the icon changes size"
-          },
-          {
-            "title": "Outside percentage font size"
-          },
-          {
-            "title": "Inside percentage font size"
-          },
-          {
-            "title": "Percent sign vertical position"
-          },
-          {
-            "title": "Left spacing"
-          },
-          {
-            "title": "Right spacing"
-          }
-        ]
-      },
-      {
-        "id": "BATTERY_INFO",
-        "title": "Live hardware info",
-        "scopes": [],
-        "settings": [
-          {
-            "title": "Show live hardware info in the status bar"
-          },
-          {
-            "title": "Temperature (°C)"
-          },
-          {
-            "title": "Temperature source"
-          },
-          {
-            "title": "Current (mA)"
-          },
-          {
-            "title": "Power (W)"
-          },
-          {
-            "title": "Only while charging"
-          },
-          {
-            "title": "Show on two lines"
-          },
-          {
-            "title": "Show to the left of the battery"
-          },
-          {
-            "title": "Reverse order"
-          },
-          {
-            "title": "Always show current as positive"
-          },
-          {
-            "title": "Current value conversion"
-          },
-          {
-            "title": "Show temperature decimals"
-          },
-          {
-            "title": "Hide units"
-          },
-          {
-            "title": "Bold text"
-          },
-          {
-            "title": "Fixed width"
-          },
-          {
-            "title": "Refresh interval"
-          },
-          {
-            "title": "Font size"
-          }
-        ]
-      }
+ {
+  "id": "status-bar",
+  "title": "Status bar",
+  "summary": "Layout, clock, signal, Wi-Fi, battery, network speed",
+  "pages": [
+   {
+    "id": "LAYOUT",
+    "title": "Layout",
+    "scopes": [],
+    "settings": [
+     {
+      "title": "Row size",
+      "note": "Scales the clock, notification icons and system icons together. Individual icon sizes are applied on top"
+     },
+     {
+      "title": "Row vertical position",
+      "note": "Positive values move down, negative values move up. Only the top status bar changes, not Control Center or the lock screen"
+     },
+     {
+      "title": "Show icons hidden in system settings"
+     },
+     {
+      "title": "Maximum notification icons"
+     },
+     {
+      "title": "Notification icons in two lines",
+      "note": "Smaller, next to the clock, and all of them as far as there is room"
+     },
+     {
+      "title": "Size of the icons in two lines"
+     },
+     {
+      "title": "One-coloured notification icons",
+      "note": "The symbols apps draw for the status bar instead of their app icons. For new notifications"
+     },
+     {
+      "title": "Show the alarm icon only before it rings"
+     },
+     {
+      "title": "Match icon color to the background"
+     }
     ]
-  },
-  {
-    "id": "hyperisland",
+   },
+   {
+    "id": "DUAL_ROW",
+    "title": "Two rows",
+    "scopes": [],
+    "settings": [
+     {
+      "title": "Two-row status bar",
+      "note": "Its height stays the same. In landscape there is one row"
+     },
+     {
+      "title": "Content"
+     },
+     {
+      "title": "Size of the top row"
+     },
+     {
+      "title": "Size of the bottom row"
+     },
+     {
+      "title": "Distance between the rows"
+     },
+     {
+      "title": "Space between items"
+     },
+     {
+      "title": "Indent of the bottom row"
+     }
+    ]
+   },
+   {
+    "id": "FUSED_ICON",
+    "title": "Combined icon",
+    "scopes": [],
+    "settings": [
+     {
+      "title": "Combined icon",
+      "note": "Battery, Wi-Fi and signal of both SIMs in one icon, in the place of the battery"
+     },
+     {
+      "title": "Look"
+     },
+     {
+      "title": "Hide the icons it replaces",
+      "note": "Wi-Fi or mobile signal of the system disappear when the combined icon shows them"
+     },
+     {
+      "title": "As high as both rows",
+      "note": "With a two-row status bar. Off: it is in one row like the battery"
+     }
+    ]
+   },
+   {
+    "id": "ICON_VISIBILITY",
+    "title": "Visible icons",
+    "scopes": [],
+    "settings": []
+   },
+   {
+    "id": "ICON_ARRANGEMENT",
+    "title": "Icon arrangement",
+    "scopes": [],
+    "settings": [
+     {
+      "title": "Custom icon order"
+     },
+     {
+      "title": "Move inactive icons to the front"
+     },
+     {
+      "title": "Adjust icon order"
+     },
+     {
+      "title": "Show some icons on the left",
+      "note": "Between the clock and the notification icons"
+     },
+     {
+      "title": "Only when unlocked"
+     },
+     {
+      "title": "Combine status icons",
+      "note": "Of do not disturb, silent, alarm and location, only the one with the highest priority is shown. Hold and drag to change the priority"
+     },
+     {
+      "title": "Combined icon priority"
+     }
+    ]
+   },
+   {
+    "id": "TAP_GESTURES",
+    "title": "Tap gestures",
+    "scopes": [],
+    "settings": [
+     {
+      "title": "Tap an empty area"
+     },
+     {
+      "title": "Double-tap an empty area"
+     }
+    ]
+   },
+   {
+    "id": "CLOCK",
+    "title": "Clock",
+    "scopes": [],
+    "settings": [
+     {
+      "title": "Center large notification clock",
+      "note": "In portrait, center the date above the time in the notification shade"
+     },
+     {
+      "title": "Notification shade clock size",
+      "note": "The clock shrinks to fit when space is limited"
+     },
+     {
+      "title": "Shade date format"
+     },
+     {
+      "title": "Custom status bar clock"
+     },
+     {
+      "title": "Style each part separately",
+      "note": "Every part has its own size, weight, colour, position and background"
+     },
+     {
+      "title": "Edit as code",
+      "note": "Copy it to share your style, or paste one from others"
+     },
+     {
+      "title": "Custom time format",
+      "note": "Enter the time and date formats yourself"
+     },
+     {
+      "title": "Show seconds"
+     },
+     {
+      "title": "Leading zero for hours (09:05)"
+     },
+     {
+      "title": "Show AM/PM"
+     },
+     {
+      "title": "Keep the width fixed as digits change"
+     },
+     {
+      "title": "Hide the digit change animation"
+     },
+     {
+      "title": "Match the clock color to the background"
+     },
+     {
+      "title": "Hide the tablet-style date clock"
+     },
+     {
+      "title": "Status bar time"
+     },
+     {
+      "title": "Large notification shade clock"
+     },
+     {
+      "title": "Date format"
+     },
+     {
+      "title": "Landscape time"
+     },
+     {
+      "title": "Control Center date"
+     },
+     {
+      "title": "Font size"
+     },
+     {
+      "title": "Left spacing"
+     },
+     {
+      "title": "Right spacing"
+     },
+     {
+      "title": "Two-line alignment"
+     },
+     {
+      "title": "Line spacing"
+     }
+    ]
+   },
+   {
+    "id": "FONT",
+    "title": "Font and weight",
+    "scopes": [],
+    "settings": [
+     {
+      "title": "Custom status bar font"
+     },
+     {
+      "title": "Font source"
+     },
+     {
+      "title": "Status bar time"
+     },
+     {
+      "title": "Status bar date"
+     },
+     {
+      "title": "Large notification shade time"
+     },
+     {
+      "title": "Control Center date"
+     },
+     {
+      "title": "Lock screen carrier"
+     },
+     {
+      "title": "Mobile network type"
+     },
+     {
+      "title": "Battery percentage"
+     },
+     {
+      "title": "Network speed"
+     }
+    ]
+   },
+   {
+    "id": "MOBILE",
+    "title": "Mobile signal",
+    "scopes": [],
+    "settings": [
+     {
+      "title": "Show only the data SIM"
+     },
+     {
+      "title": "Hide the SIM 1 signal"
+     },
+     {
+      "title": "Hide the SIM 2 signal"
+     },
+     {
+      "title": "Hide the no-SIM icon"
+     },
+     {
+      "title": "Hide data activity arrows"
+     },
+     {
+      "title": "Hide the roaming icon"
+     },
+     {
+      "title": "Hide small roaming badge"
+     },
+     {
+      "title": "Hide all roaming indicators"
+     },
+     {
+      "title": "Hide the VoLTE icon"
+     },
+     {
+      "title": "Hide VoLTE no-service icon"
+     },
+     {
+      "title": "Hide the VoWiFi icon"
+     },
+     {
+      "title": "Hide HD call icon"
+     }
+    ]
+   },
+   {
+    "id": "STACKED_SIGNAL",
+    "title": "Stacked signal",
+    "scopes": [],
+    "settings": [
+     {
+      "title": "Show a stacked signal icon"
+     },
+     {
+      "title": "Icon style"
+     },
+     {
+      "title": "Icon size"
+     },
+     {
+      "title": "Active bar opacity"
+     },
+     {
+      "title": "Inactive bar opacity"
+     },
+     {
+      "title": "Opacity without service"
+     },
+     {
+      "title": "Show a small label inside the icon"
+     },
+     {
+      "title": "Show a large label next to the icon"
+     },
+     {
+      "title": "Large label vertical position"
+     },
+     {
+      "title": "Hide the label without a data connection"
+     }
+    ]
+   },
+   {
+    "id": "NETWORK_TYPE",
+    "title": "5G / 4G label",
+    "scopes": [],
+    "settings": [
+     {
+      "title": "Show the label separately"
+     },
+     {
+      "title": "Show the label to the right of the signal"
+     },
+     {
+      "title": "Hide the 5G / 4G label"
+     },
+     {
+      "title": "Hide the 5G / 4G label on Wi-Fi"
+     },
+     {
+      "title": "Custom label text"
+     },
+     {
+      "title": "Edit all 15 labels"
+     },
+     {
+      "title": "Customize the A in 5GA"
+     },
+     {
+      "title": "A size"
+     },
+     {
+      "title": "A width"
+     },
+     {
+      "title": "A position from baseline to top"
+     },
+     {
+      "title": "Space before A"
+     },
+     {
+      "title": "Label font"
+     },
+     {
+      "title": "Label weight"
+     },
+     {
+      "title": "Label text width"
+     },
+     {
+      "title": "Label font size"
+     },
+     {
+      "title": "Label vertical position"
+     }
+    ]
+   },
+   {
+    "id": "WIFI",
+    "title": "Wi-Fi",
+    "scopes": [],
+    "settings": [
+     {
+      "title": "Wi-Fi icon style"
+     },
+     {
+      "title": "Icon size"
+     },
+     {
+      "title": "Left spacing"
+     },
+     {
+      "title": "Right spacing"
+     },
+     {
+      "title": "Wi-Fi generation badge (5/6/7)"
+     },
+     {
+      "title": "Custom badge text"
+     },
+     {
+      "title": "Hide Wi-Fi activity arrows"
+     },
+     {
+      "title": "Show activity arrows on the right"
+     },
+     {
+      "title": "Hide the icon when Wi-Fi has no internet",
+      "note": "The Wi-Fi icon isn’t shown while you’re connected without internet access"
+     },
+     {
+      "title": "Swap mobile network and Wi-Fi positions",
+      "note": "Shows the Wi-Fi icon to the left of the mobile signal"
+     }
+    ]
+   },
+   {
+    "id": "NET_SPEED",
+    "title": "Network speed",
+    "scopes": [],
+    "settings": [
+     {
+      "title": "Custom network speed display"
+     },
+     {
+      "title": "Display style"
+     },
+     {
+      "title": "Unit format"
+     },
+     {
+      "title": "Two-line alignment"
+     },
+     {
+      "title": "Refresh interval"
+     },
+     {
+      "title": "Text size"
+     },
+     {
+      "title": "Swap the value and the arrow"
+     },
+     {
+      "title": "Hide at low speed"
+     },
+     {
+      "title": "Hide below this speed"
+     }
+    ]
+   },
+   {
+    "id": "BATTERY",
+    "title": "Battery",
+    "scopes": [],
+    "settings": [
+     {
+      "title": "Status bar style"
+     },
+     {
+      "title": "Control Center style"
+     },
+     {
+      "title": "Hide the charging bolt"
+     },
+     {
+      "title": "Swap icon and percentage"
+     },
+     {
+      "title": "Battery icon size"
+     },
+     {
+      "title": "Scale the number inside with the icon",
+      "note": "When off, only the icon changes size"
+     },
+     {
+      "title": "Outside percentage font size"
+     },
+     {
+      "title": "Inside percentage font size"
+     },
+     {
+      "title": "Percent sign vertical position"
+     },
+     {
+      "title": "Left spacing"
+     },
+     {
+      "title": "Right spacing"
+     }
+    ]
+   },
+   {
+    "id": "BATTERY_INFO",
+    "title": "Live hardware info",
+    "scopes": [],
+    "settings": [
+     {
+      "title": "Show live hardware info in the status bar"
+     },
+     {
+      "title": "Temperature (°C)"
+     },
+     {
+      "title": "Temperature source"
+     },
+     {
+      "title": "Current (mA)"
+     },
+     {
+      "title": "Power (W)"
+     },
+     {
+      "title": "Only while charging"
+     },
+     {
+      "title": "Show on two lines"
+     },
+     {
+      "title": "Show to the left of the battery"
+     },
+     {
+      "title": "Reverse order"
+     },
+     {
+      "title": "Always show current as positive"
+     },
+     {
+      "title": "Current value conversion"
+     },
+     {
+      "title": "Show temperature decimals"
+     },
+     {
+      "title": "Hide units"
+     },
+     {
+      "title": "Bold text"
+     },
+     {
+      "title": "Fixed width"
+     },
+     {
+      "title": "Refresh interval"
+     },
+     {
+      "title": "Font size"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "hyperisland",
+  "title": "HyperIsland",
+  "summary": "Always-on display, app notifications, floating windows",
+  "pages": [
+   {
+    "id": "HYPERISLAND",
     "title": "HyperIsland",
-    "summary": "Always-on display, app notifications, floating windows",
-    "pages": [
-      {
-        "id": "HYPERISLAND",
-        "title": "HyperIsland",
-        "scopes": ["System UI and Control Center", "Security"],
-        "settings": [
-          {
-            "title": "Always show HyperIsland",
-            "note": "Stays visible on the home screen, in apps, on the lock screen and over notifications and Control Center"
-          },
-          {
-            "title": "Always-on width"
-          },
-          {
-            "title": "Always-on height"
-          },
-          {
-            "title": "Vertical position"
-          },
-          {
-            "title": "Bounce and vibrate when tapped",
-            "note": "Swiping down from it and tapping to scroll up still work"
-          },
-          {
-            "title": "Allow HyperIsland notifications from all apps",
-            "note": "No longer limited to the system’s list, but the app itself must support focus notifications"
-          },
-          {
-            "title": "Allow floating windows from the island for all media apps",
-            "note": "Swipe down on a music or video capsule to open it"
-          },
-          {
-            "title": "Hide status toasts",
-            "note": "No more bar at the top when charging, silent mode or other system states change"
-          },
-          {
-            "title": "Show third-party progress on HyperIsland",
-            "note": "Download, food delivery, ride and similar progress notifications appear as capsules"
-          },
-          {
-            "title": "Allow AI notification summaries",
-            "note": "No Xiaomi Account needed. Also lists every app in the focus notification settings"
-          },
-          {
-            "title": "Allow floating windows from the island for all apps",
-            "note": "Also works for apps that don’t support floating windows. Some of them may not look right"
-          },
-          {
-            "title": "Hide “Screen sharing” from HyperIsland",
-            "note": "The notification stays, so you can still stop sharing"
-          }
-        ]
-      }
+    "scopes": [
+     "System UI and Control Center",
+     "Security"
+    ],
+    "settings": [
+     {
+      "title": "Always show HyperIsland",
+      "note": "Stays visible on the home screen, in apps, on the lock screen and over notifications and Control Center"
+     },
+     {
+      "title": "Always-on width"
+     },
+     {
+      "title": "Always-on height"
+     },
+     {
+      "title": "Vertical position"
+     },
+     {
+      "title": "Bounce and vibrate when tapped",
+      "note": "Swiping down from it and tapping to scroll up still work"
+     },
+     {
+      "title": "Allow HyperIsland notifications from all apps",
+      "note": "No longer limited to the system’s list, but the app itself must support focus notifications"
+     },
+     {
+      "title": "Allow floating windows from the island for all media apps",
+      "note": "Swipe down on a music or video capsule to open it"
+     },
+     {
+      "title": "Hide status toasts",
+      "note": "No more bar at the top when charging, silent mode or other system states change"
+     },
+     {
+      "title": "Show third-party progress on HyperIsland",
+      "note": "Download, food delivery, ride and similar progress notifications appear as capsules"
+     },
+     {
+      "title": "Allow AI notification summaries",
+      "note": "No Xiaomi Account needed. Also lists every app in the focus notification settings"
+     },
+     {
+      "title": "Allow floating windows from the island for all apps",
+      "note": "Also works for apps that don’t support floating windows. Some of them may not look right"
+     },
+     {
+      "title": "Hide “Screen sharing” from HyperIsland",
+      "note": "The notification stays, so you can still stop sharing"
+     }
     ]
-  },
-  {
-    "id": "home-gestures",
-    "title": "Home screen and gestures",
-    "summary": "Gesture bar, back gesture, recents, App Vault, floating windows",
-    "pages": [
-      {
-        "id": "GESTURE_BAR",
-        "title": "Gesture bar",
-        "scopes": ["System launcher and navigation"],
-        "settings": [
-          {
-            "title": "Bar follows a swipe up",
-            "note": "It moves up a little and springs back when you let go"
-          },
-          {
-            "title": "How far it moves"
-          },
-          {
-            "title": "Bar springs when tapped",
-            "note": "It gives way under the finger and swings back, without vibration"
-          },
-          {
-            "title": "Hide the bottom gesture bar",
-            "note": "Swipe gestures keep working"
-          },
-          {
-            "title": "Hide the floating window gesture bar",
-            "note": "Leaves more room for the window’s content"
-          },
-          {
-            "title": "Custom gesture bar area height"
-          },
-          {
-            "title": "Custom gesture bar size and opacity"
-          },
-          {
-            "title": "Gesture bar width"
-          },
-          {
-            "title": "Gesture bar thickness"
-          },
-          {
-            "title": "Gesture bar opacity"
-          },
-          {
-            "title": "Custom gesture bar colors",
-            "note": "Set separate colors for light and dark backgrounds"
-          },
-          {
-            "title": "Gesture bar color on dark backgrounds"
-          },
-          {
-            "title": "Gesture bar color on light backgrounds"
-          }
-        ]
-      },
-      {
-        "id": "BACK_GESTURE",
-        "title": "Back gesture",
-        "scopes": ["System launcher and navigation"],
-        "settings": [
-          {
-            "title": "Block the back gesture in landscape full screen",
-            "note": "Prevents accidental back gestures in games and videos"
-          },
-          {
-            "title": "Require a longer swipe to go back",
-            "note": "Fewer accidental back gestures while scrolling lists"
-          },
-          {
-            "title": "Back gesture haptics"
-          },
-          {
-            "title": "Custom back gesture area",
-            "note": "Adjust the trigger width at the left and right edges and the inactive area at the top"
-          },
-          {
-            "title": "Edge trigger width"
-          },
-          {
-            "title": "Inactive area at the top"
-          }
-        ]
-      },
-      {
-        "id": "SMALL_SCREEN",
-        "title": "One-handed small screen",
-        "scopes": [],
-        "settings": [
-          {
-            "title": "One-handed small screen",
-            "note": "Swipe down on the gesture bar to shrink the screen into a corner. Tap next to it to go back"
-          },
-          {
-            "title": "Corner"
-          },
-          {
-            "title": "Size"
-          },
-          {
-            "title": "Distance from the edges"
-          },
-          {
-            "title": "Background"
-          },
-          {
-            "title": "Background color"
-          },
-          {
-            "title": "Stay small when switching apps",
-            "note": "Also on the way to the home screen and recent apps. Off: switching ends it"
-          }
-        ]
-      },
-      {
-        "id": "RECENTS",
-        "title": "Recents and App Vault",
-        "scopes": ["System launcher and navigation", "App Vault"],
-        "settings": [
-          {
-            "title": "Show protected app content in Recents",
-            "note": "Cards of banking and similar apps are no longer blank or blurred. Reboot after turning this on for the first time"
-          },
-          {
-            "title": "Hide selected apps in Recents",
-            "note": "The chosen apps no longer appear in Recents"
-          },
-          {
-            "title": "Hide the clear-all button in Recents",
-            "note": "After installing or updating the module, soft reboot once for this to work"
-          },
-          {
-            "title": "Allow changes to the new launcher (experimental)",
-            "note": "Needed to hide the clear-all button. Turns itself off if the launcher crashes twice within 30 seconds"
-          },
-          {
-            "title": "Allow more widgets in App Vault",
-            "note": "Removes the limit and turns on background blur for widgets"
-          }
-        ]
-      },
-      {
-        "id": "FLOATING_WINDOWS",
-        "title": "Floating windows",
-        "scopes": ["System framework"],
-        "settings": [
-          {
-            "title": "Allow floating windows for all apps",
-            "note": "Ignores the blocklist of the system and apps that opt out. Some of them may not fit the window"
-          },
-          {
-            "title": "Remove the floating window limit",
-            "note": "The system closes one when you open a third. More windows use more memory"
-          },
-          {
-            "title": "Keep docked floating windows running",
-            "note": "They no longer pause at the edge of the screen. Uses more battery"
-          }
-        ]
-      }
+   }
+  ]
+ },
+ {
+  "id": "home-gestures",
+  "title": "Home screen and gestures",
+  "summary": "Gesture bar, back gesture, recents, App Vault, floating windows",
+  "pages": [
+   {
+    "id": "GESTURE_BAR",
+    "title": "Gesture bar",
+    "scopes": [
+     "System launcher and navigation"
+    ],
+    "settings": [
+     {
+      "title": "Bar follows a swipe up",
+      "note": "It moves up a little and springs back when you let go"
+     },
+     {
+      "title": "How far it moves"
+     },
+     {
+      "title": "Bar springs when tapped",
+      "note": "It gives way under the finger and swings back, without vibration"
+     },
+     {
+      "title": "Hide the bottom gesture bar",
+      "note": "Swipe gestures keep working"
+     },
+     {
+      "title": "Hide the floating window gesture bar",
+      "note": "Leaves more room for the window’s content"
+     },
+     {
+      "title": "Custom gesture bar area height"
+     },
+     {
+      "title": "Custom gesture bar size and opacity"
+     },
+     {
+      "title": "Gesture bar width"
+     },
+     {
+      "title": "Gesture bar thickness"
+     },
+     {
+      "title": "Gesture bar opacity"
+     },
+     {
+      "title": "Custom gesture bar colors",
+      "note": "Set separate colors for light and dark backgrounds"
+     },
+     {
+      "title": "Gesture bar color on dark backgrounds"
+     },
+     {
+      "title": "Gesture bar color on light backgrounds"
+     }
     ]
-  },
-  {
-    "id": "notif-control-center",
+   },
+   {
+    "id": "BACK_GESTURE",
+    "title": "Back gesture",
+    "scopes": [
+     "System launcher and navigation"
+    ],
+    "settings": [
+     {
+      "title": "Block the back gesture in landscape full screen",
+      "note": "Prevents accidental back gestures in games and videos"
+     },
+     {
+      "title": "Require a longer swipe to go back",
+      "note": "Fewer accidental back gestures while scrolling lists"
+     },
+     {
+      "title": "Back gesture haptics"
+     },
+     {
+      "title": "Custom back gesture area",
+      "note": "Adjust the trigger width at the left and right edges and the inactive area at the top"
+     },
+     {
+      "title": "Edge trigger width"
+     },
+     {
+      "title": "Inactive area at the top"
+     }
+    ]
+   },
+   {
+    "id": "SMALL_SCREEN",
+    "title": "One-handed small screen",
+    "scopes": [],
+    "settings": [
+     {
+      "title": "One-handed small screen",
+      "note": "Swipe down on the gesture bar to shrink the screen into a corner. Tap next to it to go back"
+     },
+     {
+      "title": "Corner"
+     },
+     {
+      "title": "Size"
+     },
+     {
+      "title": "Distance from the edges"
+     },
+     {
+      "title": "Background"
+     },
+     {
+      "title": "Background color"
+     },
+     {
+      "title": "Stay small when switching apps",
+      "note": "Also on the way to the home screen and recent apps. Off: switching ends it"
+     }
+    ]
+   },
+   {
+    "id": "RECENTS",
+    "title": "Recents and App Vault",
+    "scopes": [
+     "System launcher and navigation",
+     "App Vault"
+    ],
+    "settings": [
+     {
+      "title": "Show protected app content in Recents",
+      "note": "Cards of banking and similar apps are no longer blank or blurred. Reboot after turning this on for the first time"
+     },
+     {
+      "title": "Hide selected apps in Recents",
+      "note": "The chosen apps no longer appear in Recents"
+     },
+     {
+      "title": "Hide the clear-all button in Recents",
+      "note": "After installing or updating the module, soft reboot once for this to work"
+     },
+     {
+      "title": "Allow changes to the new launcher (experimental)",
+      "note": "Needed to hide the clear-all button. Turns itself off if the launcher crashes twice within 30 seconds"
+     },
+     {
+      "title": "Allow more widgets in App Vault",
+      "note": "Removes the limit and turns on background blur for widgets"
+     }
+    ]
+   },
+   {
+    "id": "FLOATING_WINDOWS",
+    "title": "Floating windows",
+    "scopes": [
+     "System framework"
+    ],
+    "settings": [
+     {
+      "title": "Allow floating windows for all apps",
+      "note": "Ignores the blocklist of the system and apps that opt out. Some of them may not fit the window"
+     },
+     {
+      "title": "Remove the floating window limit",
+      "note": "The system closes one when you open a third. More windows use more memory"
+     },
+     {
+      "title": "Keep docked floating windows running",
+      "note": "They no longer pause at the edge of the screen. Uses more battery"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "notif-control-center",
+  "title": "Notifications and Control Center",
+  "summary": "Notifications, bubbles, barrage, Control Center tiles",
+  "pages": [
+   {
+    "id": "NOTIF_CONTROL_CENTER",
     "title": "Notifications and Control Center",
-    "summary": "Notifications, bubbles, barrage, Control Center tiles",
-    "pages": [
-      {
-        "id": "NOTIF_CONTROL_CENTER",
-        "title": "Notifications and Control Center",
-        "scopes": [
-          "System UI and Control Center",
-          "Security",
-          "System framework",
-          "System tools"
-        ],
-        "settings": [
-          {
-            "title": "Expand notifications automatically",
-            "note": "Shows the full content when you open the shade. Focus notifications stay as they are"
-          },
-          {
-            "title": "Block notification folding",
-            "note": "Unimportant and older notifications also stay in the main list"
-          },
-          {
-            "title": "Allow floating windows from all notifications",
-            "note": "Pull down a banner or notification card to open it"
-          },
-          {
-            "title": "Allow more notifications",
-            "note": "Removes the count limits on the lock screen and in the shade"
-          },
-          {
-            "title": "Mute notifications while using the phone",
-            "note": "No sound or vibration while the screen is on and unlocked, except for calls and alarms"
-          },
-          {
-            "title": "Hide the edit button in Control Center",
-            "note": "Removes the edit entry in the top corner of Control Center"
-          },
-          {
-            "title": "Hide the carrier name in Control Center",
-            "note": "No more carrier names at the top"
-          },
-          {
-            "title": "Resize Control Center tiles",
-            "note": "In Edit and sort, drag or tap the bottom corner of a tile to change its width. Hold to reset that tile."
-          },
-          {
-            "title": "Tiles per row"
-          },
-          {
-            "title": "Show brightness and volume percentages",
-            "note": "On the Control Center brightness slider and the system volume bar"
-          },
-          {
-            "title": "Show 5G toggle in Mobile Data panel",
-            "note": "Press and hold the Mobile Data tile in Control Center to switch 5G"
-          },
-          {
-            "title": "More options for notification categories",
-            "note": "Shows importance and lock screen reminders in system settings, on the page of each category"
-          },
-          {
-            "title": "Allow bubble notifications for all apps",
-            "note": "No longer limited to the system’s list"
-          },
-          {
-            "title": "Hide “displaying over other apps” notifications",
-            "note": "No more persistent notice while an app shows a floating window"
-          },
-          {
-            "title": "Allow barrage notifications from all apps",
-            "note": "Also shown when you aren’t playing a game"
-          },
-          {
-            "title": "Block accidental taps on barrage messages",
-            "note": "Touches pass through, so you don’t leave a game by accident"
-          },
-          {
-            "title": "Maximum barrage text length"
-          },
-          {
-            "title": "Turn on the flashlight when its panel opens",
-            "note": "Opening the brightness panel from the lock screen turns the light on without a second tap"
-          }
-        ]
-      }
+    "scopes": [
+     "System UI and Control Center",
+     "Security",
+     "System framework",
+     "System tools"
+    ],
+    "settings": [
+     {
+      "title": "Expand notifications automatically",
+      "note": "Shows the full content when you open the shade. Focus notifications stay as they are"
+     },
+     {
+      "title": "Block notification folding",
+      "note": "Unimportant and older notifications also stay in the main list"
+     },
+     {
+      "title": "Allow floating windows from all notifications",
+      "note": "Pull down a banner or notification card to open it"
+     },
+     {
+      "title": "Allow more notifications",
+      "note": "Removes the count limits on the lock screen and in the shade"
+     },
+     {
+      "title": "Mute notifications while using the phone",
+      "note": "No sound or vibration while the screen is on and unlocked, except for calls and alarms"
+     },
+     {
+      "title": "Hide the edit button in Control Center",
+      "note": "Removes the edit entry in the top corner of Control Center"
+     },
+     {
+      "title": "Hide the carrier name in Control Center",
+      "note": "No more carrier names at the top"
+     },
+     {
+      "title": "Resize Control Center tiles",
+      "note": "In Edit and sort, drag or tap the bottom corner of a tile to change its width. Hold to reset that tile."
+     },
+     {
+      "title": "Tiles per row"
+     },
+     {
+      "title": "Show brightness and volume percentages",
+      "note": "On the Control Center brightness slider and the system volume bar"
+     },
+     {
+      "title": "Show 5G toggle in Mobile Data panel",
+      "note": "Press and hold the Mobile Data tile in Control Center to switch 5G"
+     },
+     {
+      "title": "More options for notification categories",
+      "note": "Shows importance and lock screen reminders in system settings, on the page of each category"
+     },
+     {
+      "title": "Allow bubble notifications for all apps",
+      "note": "No longer limited to the system’s list"
+     },
+     {
+      "title": "Hide “displaying over other apps” notifications",
+      "note": "No more persistent notice while an app shows a floating window"
+     },
+     {
+      "title": "Allow barrage notifications from all apps",
+      "note": "Also shown when you aren’t playing a game"
+     },
+     {
+      "title": "Block accidental taps on barrage messages",
+      "note": "Touches pass through, so you don’t leave a game by accident"
+     },
+     {
+      "title": "Maximum barrage text length"
+     },
+     {
+      "title": "Turn on the flashlight when its panel opens",
+      "note": "Opening the brightness panel from the lock screen turns the light on without a second tap"
+     }
     ]
-  },
-  {
-    "id": "flyme",
+   }
+  ]
+ },
+ {
+  "id": "flyme",
+  "title": "Flyme features",
+  "summary": "mBack, app index and floating windows",
+  "pages": [
+   {
+    "id": "FLYME",
     "title": "Flyme features",
-    "summary": "mBack, app index and floating windows",
-    "pages": [
-      {
-        "id": "FLYME",
-        "title": "Flyme features",
-        "scopes": [],
-        "settings": [
-          {
-            "title": "mBack"
-          },
-          {
-            "title": "Tap"
-          },
-          {
-            "title": "Press and hold"
-          },
-          {
-            "title": "Haptic feedback"
-          },
-          {
-            "title": "Bar width"
-          },
-          {
-            "title": "Hold duration"
-          },
-          {
-            "title": "Corner shortcuts",
-            "note": "Swipe diagonally in from a bottom corner and release on an app. Tap the dots for all apps."
-          },
-          {
-            "title": "Trigger side"
-          },
-          {
-            "title": "Corner size"
-          },
-          {
-            "title": "Swipe distance"
-          },
-          {
-            "title": "Quick apps",
-            "note": "Up to six, in selection order. Leave empty for automatic picks."
-          },
-          {
-            "title": "Right corner apps"
-          },
-          {
-            "title": "Home screen index",
-            "note": "Slide along a home screen edge to a letter, then release on an icon."
-          },
-          {
-            "title": "Edge width"
-          },
-          {
-            "title": "Pinned apps",
-            "note": "Up to six above the alphabetical list"
-          },
-          {
-            "title": "Pinned on the right"
-          },
-          {
-            "title": "Hold over an icon for a window"
-          },
-          {
-            "title": "Pull down for reachability",
-            "note": "Swipe down at the bar to lower the screen at full size. Replaces corner scaling while enabled."
-          },
-          {
-            "title": "Drop distance"
-          },
-          {
-            "title": "Restore after tapping content"
-          },
-          {
-            "title": "Open in a light window",
-            "note": "Open selected cross-app links in windows. Set exceptions below. Reboot after installing the module."
-          },
-          {
-            "title": "When to open"
-          },
-          {
-            "title": "App rules"
-          },
-          {
-            "title": "Dismiss a light window by tapping outside"
-          },
-          {
-            "title": "Hold the window bar for tools",
-            "note": "Swipe the window bar up to keep it open, then drag to resize. Hold to mute or change mode."
-          },
-          {
-            "title": "Initial window scale"
-          },
-          {
-            "title": "App icon size"
-          },
-          {
-            "title": "Index icon size"
-          },
-          {
-            "title": "Background dimming"
-          },
-          {
-            "title": "Color of the More button"
-          },
-          {
-            "title": "Menu background"
-          },
-          {
-            "title": "Shortcut icon rounding"
-          },
-          {
-            "title": "Reachability duration"
-          },
-          {
-            "title": "Animation speed"
-          }
-        ]
-      }
+    "scopes": [],
+    "settings": [
+     {
+      "title": "mBack"
+     },
+     {
+      "title": "Tap"
+     },
+     {
+      "title": "Press and hold"
+     },
+     {
+      "title": "Haptic feedback"
+     },
+     {
+      "title": "Bar width"
+     },
+     {
+      "title": "Hold duration"
+     },
+     {
+      "title": "Corner shortcuts",
+      "note": "Swipe diagonally in from a bottom corner and release on an app. Tap the dots for all apps."
+     },
+     {
+      "title": "Trigger side"
+     },
+     {
+      "title": "Corner size"
+     },
+     {
+      "title": "Swipe distance"
+     },
+     {
+      "title": "Quick apps",
+      "note": "Up to six, in selection order. Leave empty for automatic picks."
+     },
+     {
+      "title": "Right corner apps"
+     },
+     {
+      "title": "Home screen index",
+      "note": "Slide along a home screen edge to a letter, then release on an icon."
+     },
+     {
+      "title": "Edge width"
+     },
+     {
+      "title": "Pinned apps",
+      "note": "Up to six above the alphabetical list"
+     },
+     {
+      "title": "Pinned on the right"
+     },
+     {
+      "title": "Hold over an icon for a window"
+     },
+     {
+      "title": "Pull down for reachability",
+      "note": "Swipe down at the bar to lower the screen at full size. Replaces corner scaling while enabled."
+     },
+     {
+      "title": "Drop distance"
+     },
+     {
+      "title": "Restore after tapping content"
+     },
+     {
+      "title": "Open in a light window",
+      "note": "Open selected cross-app links in windows. Set exceptions below. Reboot after installing the module."
+     },
+     {
+      "title": "When to open"
+     },
+     {
+      "title": "App rules"
+     },
+     {
+      "title": "Dismiss a light window by tapping outside"
+     },
+     {
+      "title": "Hold the window bar for tools",
+      "note": "Swipe the window bar up to keep it open, then drag to resize. Hold to mute or change mode."
+     },
+     {
+      "title": "Initial window scale"
+     },
+     {
+      "title": "App icon size"
+     },
+     {
+      "title": "Index icon size"
+     },
+     {
+      "title": "Background dimming"
+     },
+     {
+      "title": "Color of the More button"
+     },
+     {
+      "title": "Menu background"
+     },
+     {
+      "title": "Shortcut icon rounding"
+     },
+     {
+      "title": "Reachability duration"
+     },
+     {
+      "title": "Animation speed"
+     }
     ]
-  },
-  {
-    "id": "ai-devices",
-    "title": "AI and connected devices",
-    "summary": "XiaoAi, Bluetooth headsets, other devices, car, rear display",
-    "pages": [
-      {
-        "id": "HYPER_AI",
-        "title": "XiaoAi and Taplus",
-        "scopes": ["XiaoAi and Taplus"],
-        "settings": [
-          {
-            "title": "Allow XiaoAi screen recognition in all apps",
-            "note": "Including apps blocked by default, such as Bilibili, Douyin, RedNote and Gallery"
-          },
-          {
-            "title": "Allow AI writing in all apps",
-            "note": "Also lifts the model limit on XiaoAi device memory"
-          },
-          {
-            "title": "Allow recording the wake word offline",
-            "note": "Record a Super XiaoAi wake word without an internet connection"
-          },
-          {
-            "title": "Hide AI watermarks",
-            "note": "Screen translations and AI-generated images no longer carry a watermark"
-          },
-          {
-            "title": "Allow AI search to open in any browser",
-            "note": "The prompt after copying a link also uses your default browser"
-          },
-          {
-            "title": "Allow Taplus to open in any browser",
-            "note": "Taplus searches and links open in your default browser"
-          },
-          {
-            "title": "Block the AIVS folder created by XiaoAi",
-            "note": "The cache moves to XiaoAi’s own folder and no longer shows up in the root of your storage"
-          },
-          {
-            "title": "Custom XiaoAi search URL"
-          }
-        ]
-      },
-      {
-        "id": "BLUETOOTH_AUDIO",
-        "title": "Bluetooth headsets",
-        "scopes": ["Bluetooth and audio services"],
-        "settings": [
-          {
-            "title": "Allow connection pop-ups for more Bluetooth devices",
-            "note": "Shows the battery level on HyperIsland and in a half-screen card when they connect"
-          },
-          {
-            "title": "Allow full AirPods features",
-            "note": "Includes noise control, ear detection and battery levels. Also lets headsets read out notifications from every app"
-          },
-          {
-            "title": "Show the Auracast audio broadcast switches",
-            "note": "For sending and receiving Bluetooth audio broadcasts. Your headset must support it too"
-          },
-          {
-            "title": "Allow Bluetooth headset recording in more apps",
-            "note": "Third-party camera and recorder apps can use the headset microphone too. Also allows cross-device audio"
-          }
-        ]
-      },
-      {
-        "id": "HYPER_CONNECT",
-        "title": "HyperConnect",
-        "scopes": ["Cross-device services"],
-        "settings": [
-          {
-            "title": "Allow notifications from all apps on Apple Watch",
-            "note": "Includes dual apps, and also syncs while you use the phone"
-          },
-          {
-            "title": "Show an AI summary after calls",
-            "note": "Also allows answering phone calls on your other devices"
-          },
-          {
-            "title": "Allow handoff to other devices for all apps",
-            "note": "Also allows camera sharing and a shared clipboard with your computer"
-          },
-          {
-            "title": "Block the Lebo folder created by casting",
-            "note": "No more cache and log files in the root of your storage"
-          }
-        ]
-      },
-      {
-        "id": "CARWITH",
-        "title": "CarWith",
-        "scopes": ["CarWith"],
-        "settings": [
-          {
-            "title": "Allow all apps on the car display",
-            "note": "Includes video apps. Don’t watch them while driving"
-          },
-          {
-            "title": "Allow all car models",
-            "note": "Ignores the car model list and cloud limits. Some car units may still not work"
-          },
-          {
-            "title": "Allow a higher casting resolution and frame rate",
-            "note": "Custom resolution up to 4096 and up to 60 fps"
-          }
-        ]
-      },
-      {
-        "id": "REAR_DISPLAY",
-        "title": "Rear display",
-        "scopes": ["Rear display"],
-        "settings": [
-          {
-            "title": "Allow all apps on the rear display",
-            "note": "Also lifts the limit of 9 pinned items"
-          },
-          {
-            "title": "Show lyrics from all music apps on the rear display",
-            "note": "No longer limited to music apps on the system’s list"
-          },
-          {
-            "title": "Custom rear display timeout"
-          }
-        ]
-      }
+   }
+  ]
+ },
+ {
+  "id": "ai-devices",
+  "title": "AI and connected devices",
+  "summary": "XiaoAi, Bluetooth headsets, other devices, car, rear display",
+  "pages": [
+   {
+    "id": "HYPER_AI",
+    "title": "XiaoAi and Taplus",
+    "scopes": [
+     "XiaoAi and Taplus"
+    ],
+    "settings": [
+     {
+      "title": "Allow XiaoAi screen recognition in all apps",
+      "note": "Including apps blocked by default, such as Bilibili, Douyin, RedNote and Gallery"
+     },
+     {
+      "title": "Allow AI writing in all apps",
+      "note": "Also lifts the model limit on XiaoAi device memory"
+     },
+     {
+      "title": "Allow recording the wake word offline",
+      "note": "Record a Super XiaoAi wake word without an internet connection"
+     },
+     {
+      "title": "Hide AI watermarks",
+      "note": "Screen translations and AI-generated images no longer carry a watermark"
+     },
+     {
+      "title": "Allow AI search to open in any browser",
+      "note": "The prompt after copying a link also uses your default browser"
+     },
+     {
+      "title": "Allow Taplus to open in any browser",
+      "note": "Taplus searches and links open in your default browser"
+     },
+     {
+      "title": "Block the AIVS folder created by XiaoAi",
+      "note": "The cache moves to XiaoAi’s own folder and no longer shows up in the root of your storage"
+     },
+     {
+      "title": "Custom XiaoAi search URL"
+     }
     ]
-  },
-  {
-    "id": "apps",
-    "title": "Apps and installation",
-    "summary": "Install restrictions, ads, App Store, system updates",
-    "pages": [
-      {
-        "id": "INSTALL",
-        "title": "Install restrictions",
-        "scopes": ["System framework"],
-        "settings": [
-          {
-            "title": "Allow modified packages",
-            "note": "No longer checks whether the package contents were altered. Reboot after turning this on for the first time"
-          },
-          {
-            "title": "Allow downgrade installs",
-            "note": "Installs an older version over the current one and keeps its data"
-          },
-          {
-            "title": "Allow installs with a different signature",
-            "note": "Installs over the current version even if the signatures don’t match"
-          },
-          {
-            "title": "Allow shared permissions with a different signature",
-            "note": "No longer checks the signature for custom permissions and shared user IDs"
-          },
-          {
-            "title": "Allow very old apps",
-            "note": "Android no longer rejects apps made for early Android versions"
-          },
-          {
-            "title": "Use the native Android installer",
-            "note": "Takes effect after a reboot"
-          },
-          {
-            "title": "Allow uninstalling protected system apps",
-            "note": "Also allows clearing their data"
-          },
-          {
-            "title": "Allow ADB installs without confirmation",
-            "note": "The phone no longer asks when you run adb install"
-          },
-          {
-            "title": "Allow any app to open web links",
-            "note": "Links are no longer tied to the official app, so you can choose a browser or another app"
-          }
-        ]
-      },
-      {
-        "id": "PACKAGE_INSTALLER",
-        "title": "Package Installer",
-        "scopes": ["Package Installer"],
-        "settings": [
-          {
-            "title": "Show app details when installing",
-            "note": "Includes the package name, version, target SDK and size"
-          },
-          {
-            "title": "Block Pure Mode from stopping installs",
-            "note": "No more security guard prompts, and risky apps are no longer stopped"
-          },
-          {
-            "title": "Allow frequent installs",
-            "note": "No password check when you install several apps in a short time"
-          },
-          {
-            "title": "Block the cloud scan before installs",
-            "note": "Installs faster, but apps are no longer checked for risks online"
-          },
-          {
-            "title": "Block the installer from going online",
-            "note": "No online checks and no ads"
-          },
-          {
-            "title": "Treat every install as a system app"
-          },
-          {
-            "title": "Custom installation source",
-            "note": "The original source is used if no app is chosen"
-          }
-        ]
-      },
-      {
-        "id": "ADS",
-        "title": "Hide ads",
-        "scopes": [
-          "App Store",
-          "Package Installer",
-          "Xiaomi Browser",
-          "Themes",
-          "Security",
-          "Messages and Contacts",
-          "System tools"
-        ],
-        "settings": [
-          {
-            "title": "Hide splash ads",
-            "group": "Xiaomi App Store"
-          },
-          {
-            "title": "Hide search and recommendation ads",
-            "note": "Hides trending searches, suggestions, profile banners and app recommendations during APK downloads from the browser",
-            "group": "Xiaomi App Store"
-          },
-          {
-            "title": "Hide ads and recommendations on the install page",
-            "note": "Includes app recommendation cards and promo banners",
-            "group": "Package Installer"
-          },
-          {
-            "title": "Hide browser ads",
-            "note": "Includes splash ads, home page pop-ups and feed ads",
-            "group": "Xiaomi Browser"
-          },
-          {
-            "title": "Hide Themes ads",
-            "note": "Includes splash ads, recommendation banners and promos on detail pages",
-            "group": "Themes"
-          },
-          {
-            "title": "Hide home page cards and red dots",
-            "note": "Includes feature promos, news cards and red dots on the shortcuts",
-            "group": "Security"
-          },
-          {
-            "title": "Hide the Security splash screen",
-            "note": "Opens straight to the home page",
-            "group": "Security"
-          },
-          {
-            "title": "Hide sidebar and game toolbox ads",
-            "note": "Includes recommended apps and Game Center promos. Also lifts the video toolbox temperature limit",
-            "group": "Security"
-          },
-          {
-            "title": "Hide Network Assistant ads",
-            "note": "Includes pop-ups, promo cards, banners, and roaming offers",
-            "group": "Security"
-          },
-          {
-            "title": "Hide promotions in Messages",
-            "note": "Includes promo buttons, ad cards and the bottom menu in service messages. Verification codes and delivery updates stay",
-            "group": "Messages and Contacts"
-          },
-          {
-            "title": "Hide carrier store ads in Contacts",
-            "note": "Includes pop-ups, product cards and dual-SIM promos",
-            "group": "Messages and Contacts"
-          },
-          {
-            "title": "Hide Mi Remote ads",
-            "note": "Includes splash ads, interstitials and home page promos",
-            "group": "Mi Remote"
-          }
-        ]
-      },
-      {
-        "id": "APP_STORE",
-        "title": "Xiaomi App Store",
-        "scopes": ["App Store", "System framework"],
-        "settings": [
-          {
-            "title": "Hide update pop-ups and auto-update cards"
-          },
-          {
-            "title": "Hide the app security check",
-            "note": "Removes it from the Me page and settings"
-          },
-          {
-            "title": "Block background tracking of installs and uninstalls",
-            "note": "The store no longer watches for app changes and reports them"
-          },
-          {
-            "title": "Block promotional icon changes"
-          },
-          {
-            "title": "Show bottom bar blur"
-          },
-          {
-            "title": "Custom device model for the store",
-            "note": "Leave blank for your own model, e.g. 2509FPN0BC or pandora"
-          },
-          {
-            "title": "Allow other app stores and downloaders",
-            "note": "Choose the app yourself for store links and file downloads"
-          }
-        ]
-      },
-      {
-        "id": "UPDATER",
-        "title": "System updates",
-        "scopes": ["System updates"],
-        "settings": [
-          {
-            "title": "Allow any local update package",
-            "note": "No longer checks whether the package fits this phone. The wrong one can keep it from starting"
-          },
-          {
-            "title": "Block new-version pop-ups and auto-download"
-          },
-          {
-            "title": "Block silent system component updates",
-            "note": "System apps no longer update in the background, and miss the fixes that come with it"
-          },
-          {
-            "title": "Block silent updates for selected apps only",
-            "note": "Applies when the switch above is off"
-          },
-          {
-            "title": "Custom device codename",
-            "note": "Leave blank for your own, e.g. pandora"
-          },
-          {
-            "title": "Custom Android version",
-            "note": "Leave blank for your own, e.g. 17"
-          },
-          {
-            "title": "Custom HyperOS version",
-            "note": "Leave blank for your own, e.g. OS4.0.6.0.XBLCNXM"
-          }
-        ]
-      },
-      {
-        "id": "BROWSER",
-        "title": "Browser and downloads",
-        "scopes": ["Xiaomi Browser", "Downloads"],
-        "settings": [
-          {
-            "title": "Block browser update checks",
-            "note": "No more checks for new versions or upgrade prompts"
-          },
-          {
-            "title": "Hide the simple home page header",
-            "note": "No more navigation and weather at the top"
-          },
-          {
-            "title": "Show the Search Picks switch",
-            "note": "Brings it back to the browser settings"
-          },
-          {
-            "title": "Sync device info when switching to desktop sites",
-            "note": "Sites no longer fall back to the mobile version because they detect a phone"
-          },
-          {
-            "title": "Allow web addresses the browser blocks",
-            "note": "The browser no longer warns about phishing sites, so be careful. Also fixes the back button sometimes not responding"
-          },
-          {
-            "title": "Show the browser debug menu",
-            "note": "For troubleshooting pages. Includes switching to the test environment"
-          },
-          {
-            "title": "Block the .xlDownload folder",
-            "note": "No more Xunlei logs in the root of your storage"
-          },
-          {
-            "title": "Hide Xunlei branding",
-            "note": "Includes the icon at the top and the speed-up promos"
-          },
-          {
-            "title": "Always show the full download link",
-            "note": "View and copy the original link on the download details page"
-          }
-        ]
-      },
-      {
-        "id": "THEMES",
-        "title": "Themes",
-        "scopes": ["Themes", "Wallpaper service"],
-        "settings": [
-          {
-            "title": "Allow unlimited free theme downloads when signed out",
-            "note": "The system limits guests to 10"
-          },
-          {
-            "title": "Show the local theme import button",
-            "note": "Import .mtz theme packages on the Me page"
-          },
-          {
-            "title": "Show AI wallpaper creation",
-            "note": "No longer limited to certain models"
-          },
-          {
-            "title": "Allow older themes",
-            "note": "No longer checks which system version a theme was made for. Some screens may not look right"
-          },
-          {
-            "title": "Loop the lock screen video wallpaper",
-            "note": "Starts over instead of stopping at the last frame"
-          },
-          {
-            "title": "Loop the home screen video wallpaper",
-            "note": "Starts over instead of stopping at the last frame. Uses more battery"
-          }
-        ]
-      },
-      {
-        "id": "FONT_WORKSHOP",
-        "title": "Font workshop",
-        "scopes": [],
-        "settings": []
-      }
+   },
+   {
+    "id": "BLUETOOTH_AUDIO",
+    "title": "Bluetooth headsets",
+    "scopes": [
+     "Bluetooth and audio services"
+    ],
+    "settings": [
+     {
+      "title": "Allow connection pop-ups for more Bluetooth devices",
+      "note": "Shows the battery level on HyperIsland and in a half-screen card when they connect"
+     },
+     {
+      "title": "Allow full AirPods features",
+      "note": "Includes noise control, ear detection and battery levels. Also lets headsets read out notifications from every app"
+     },
+     {
+      "title": "Show the Auracast audio broadcast switches",
+      "note": "For sending and receiving Bluetooth audio broadcasts. Your headset must support it too"
+     },
+     {
+      "title": "Allow Bluetooth headset recording in more apps",
+      "note": "Third-party camera and recorder apps can use the headset microphone too. Also allows cross-device audio"
+     }
     ]
-  },
-  {
-    "id": "privacy",
-    "title": "Privacy and security",
-    "summary": "Anti-fraud, permissions, lock screen, screenshots, clipboard",
-    "pages": [
-      {
-        "id": "ANTI_FRAUD",
-        "title": "Anti-fraud and data uploads",
-        "scopes": ["Security and related services"],
-        "settings": [
-          {
-            "title": "Block anti-fraud records",
-            "note": "No longer records installed apps, calls and web addresses"
-          },
-          {
-            "title": "Block monitoring of screenshots, recordings and calls",
-            "note": "The anti-fraud background monitor no longer runs"
-          },
-          {
-            "title": "Block risk queries from other apps",
-            "note": "Apps that ask only get a normal result"
-          },
-          {
-            "title": "Block payment page monitoring",
-            "note": "Anti-fraud no longer checks when you open a payment app"
-          },
-          {
-            "title": "Block uploads of APKs and app lists",
-            "note": "Security guard no longer collects your installed apps in the background"
-          },
-          {
-            "title": "Block remote commands and device status reports",
-            "note": "Includes whether the device is rooted"
-          },
-          {
-            "title": "Block cloud control of performance and thermals",
-            "note": "No longer gets new performance settings from the server"
-          },
-          {
-            "title": "Block remote device security queries",
-            "note": "Xiaomi services that verify device security may stop working"
-          },
-          {
-            "title": "Block usage data uploads",
-            "note": "The built-in analytics component no longer collects or uploads data"
-          }
-        ]
-      },
-      {
-        "id": "PERMISSIONS",
-        "title": "Permissions and Security app",
-        "scopes": ["Security", "Settings"],
-        "settings": [
-          {
-            "title": "Hide the countdown for high-risk actions",
-            "note": "No 5 to 10 second wait when you allow accessibility, USB debugging and similar"
-          },
-          {
-            "title": "Allow USB installs without confirmation",
-            "note": "No Xiaomi Account needed either. Also keeps the system from turning off accessibility services you enabled"
-          },
-          {
-            "title": "Hide app launch confirmations",
-            "note": "No more prompt when one app opens another"
-          },
-          {
-            "title": "Allow restricted permissions for sideloaded apps",
-            "note": "Includes accessibility, notification access and overlays. Only grant them to apps you trust"
-          },
-          {
-            "title": "Open the app’s own permission page directly",
-            "note": "No more searching the list for overlay, unknown app or accessibility access"
-          },
-          {
-            "title": "Hide “Malicious app found” notifications",
-            "note": "The system also stops cutting off network access for these apps"
-          },
-          {
-            "title": "Hide the report button in app info",
-            "note": "No more report entry in the menu"
-          },
-          {
-            "title": "Keep the security score at 100",
-            "note": "No more automatic scans, deductions or prompts to optimize"
-          },
-          {
-            "title": "Show more details in app info",
-            "note": "Includes the APK path, UID and SDK versions. Tap the icon to open the app"
-          },
-          {
-            "title": "Allow network and battery limits for system apps",
-            "note": "Set mobile data, Wi-Fi and background power saving for system apps too"
-          },
-          {
-            "title": "Restore online data usage queries",
-            "note": "Bypasses Network Assistant offline mode so plan usage, billing, and auto-correction keep working"
-          }
-        ]
-      },
-      {
-        "id": "LOCK_PRIVACY",
-        "title": "Lock screen, screenshots and clipboard",
-        "scopes": [
-          "System framework",
-          "Security",
-          "System tools",
-          "System Screenshot"
-        ],
-        "settings": [
-          {
-            "title": "Block the 72-hour password prompt",
-            "note": "Keep unlocking with your fingerprint or face. Make sure you remember your password"
-          },
-          {
-            "title": "Shuffle the app lock keypad",
-            "note": "The digits change places every time, so others can’t read your PIN"
-          },
-          {
-            "title": "Allow passkeys for all apps",
-            "note": "No longer verifies the app or website, so only use it with apps you trust"
-          },
-          {
-            "title": "Hide the status bar in screenshots",
-            "note": "Omits the status bar from full-screen captures and keeps the original image size"
-          },
-          {
-            "title": "Allow screenshots and recording on protected pages",
-            "note": "No more black screen when casting or recording"
-          },
-          {
-            "title": "Hide clipboard access notices",
-            "note": "No more toast when an app reads the clipboard"
-          },
-          {
-            "title": "Apps allowed to read the clipboard in the background",
-            "note": "For example dictionary or input helper apps"
-          }
-        ]
-      }
+   },
+   {
+    "id": "HYPER_CONNECT",
+    "title": "HyperConnect",
+    "scopes": [
+     "Cross-device services"
+    ],
+    "settings": [
+     {
+      "title": "Allow notifications from all apps on Apple Watch",
+      "note": "Includes dual apps, and also syncs while you use the phone"
+     },
+     {
+      "title": "Show an AI summary after calls",
+      "note": "Also allows answering phone calls on your other devices"
+     },
+     {
+      "title": "Allow handoff to other devices for all apps",
+      "note": "Also allows camera sharing and a shared clipboard with your computer"
+     },
+     {
+      "title": "Block the Lebo folder created by casting",
+      "note": "No more cache and log files in the root of your storage"
+     }
     ]
-  },
-  {
-    "id": "system",
-    "title": "System",
-    "summary": "Display, performance, calls, files, wireless debugging",
-    "pages": [
-      {
-        "id": "DISPLAY_SOUND",
-        "title": "Display and sound",
-        "scopes": ["System framework", "Settings"],
-        "settings": [
-          {
-            "title": "Allow upside-down rotation",
-            "note": "The screen also rotates when the phone is upside down"
-          },
-          {
-            "title": "Rotation suggestion button"
-          },
-          {
-            "title": "Show advanced blur effects",
-            "note": "Also on unsupported models, which may use more battery. Reboot after the first change"
-          },
-          {
-            "title": "Allow forced dark mode for all apps",
-            "note": "Turn it on per app in the system’s dark mode settings"
-          },
-          {
-            "title": "Show the “Never” screen timeout option",
-            "note": "Choose it in the system’s screen timeout settings"
-          },
-          {
-            "title": "Custom media volume steps"
-          },
-          {
-            "title": "Hide the high volume warning",
-            "note": "No more confirmation when you raise the headphone volume. Take care of your hearing"
-          }
-        ]
-      },
-      {
-        "id": "BACKGROUND",
-        "title": "Background and performance",
-        "scopes": ["System framework", "Security"],
-        "settings": [
-          {
-            "title": "Block closing apps and lowering frame rates when hot",
-            "note": "The phone can get much hotter and use more battery"
-          },
-          {
-            "title": "Block the system from closing background apps",
-            "note": "They stay open even when memory is low or the phone is idle, which may use more standby battery"
-          },
-          {
-            "title": "Block automatic brightness reduction",
-            "note": "The screen still dims when the phone is hot"
-          },
-          {
-            "title": "Allow normal charging while navigating",
-            "note": "The system no longer limits charging while a map app is navigating"
-          },
-          {
-            "title": "Block tracking of apps waking each other",
-            "note": "Reduces background tracking by the system"
-          },
-          {
-            "title": "Show screen usage in battery details",
-            "note": "Also shows screen-on time"
-          },
-          {
-            "title": "Show system and hidden apps in battery details",
-            "note": "Includes the Android system and background apps without an icon"
-          }
-        ]
-      },
-      {
-        "id": "WIRELESS_DEBUGGING",
-        "title": "Wireless debugging",
-        "scopes": ["System framework"],
-        "settings": [
-          {
-            "title": "Keep wireless debugging on",
-            "note": "Stays on with the screen off or locked and after network changes. Authorized computers don’t expire after 7 days"
-          },
-          {
-            "title": "Start wireless debugging on boot",
-            "note": "After a reboot, ADB is ready as soon as Wi-Fi connects"
-          },
-          {
-            "title": "Fixed wireless debugging port (root)"
-          },
-          {
-            "title": "Custom port",
-            "note": "1024 to 65535. Trusted computers can run adb connect <IP>:port right away"
-          }
-        ]
-      },
-      {
-        "id": "CALLS_MESSAGES",
-        "title": "Calls and messages",
-        "scopes": ["Calls and recording services", "Messages and Contacts"],
-        "settings": [
-          {
-            "title": "Allow recording internet calls in all apps",
-            "note": "Includes WeChat, Feishu, Telegram and others. Get the other person’s consent first"
-          },
-          {
-            "title": "Hide video ringback tones",
-            "note": "Shows the normal call screen instead of the carrier’s video"
-          },
-          {
-            "title": "Answer from the banner without going full screen",
-            "note": "The call stays in the capsule at the top without interrupting the current app"
-          },
-          {
-            "title": "Allow call forwarding codes",
-            "note": "Anti-fraud no longer blocks them. Never dial one because a stranger asks you to"
-          },
-          {
-            "title": "Copy verification codes automatically",
-            "note": "Copied to the clipboard as soon as they arrive"
-          },
-          {
-            "title": "Hide overseas and fraud warnings in Messages",
-            "note": "No more warnings at the top of threads, so watch out for suspicious messages"
-          }
-        ]
-      },
-      {
-        "id": "SIM_NFC",
-        "title": "Dual SIM and NFC",
-        "scopes": ["System framework", "Smart cards and roaming services"],
-        "settings": [
-          {
-            "title": "Show hidden network types and 5G bands",
-            "note": "Choose them in the system’s mobile network settings. Some bands may not be supported"
-          },
-          {
-            "title": "Show the smart dual SIM and Wi-Fi calling switches",
-            "note": "Includes options hidden by the carrier. Whether they work depends on the carrier"
-          },
-          {
-            "title": "Allow mobile data on the second SIM during its calls",
-            "note": "The second SIM provides data during its calls, then your phone switches back"
-          },
-          {
-            "title": "Block activation messages while SIM 2 is roaming",
-            "note": "Avoids charges for international messages"
-          },
-          {
-            "title": "Allow NFC with the screen off or locked",
-            "note": "Read cards and tags without waking or unlocking the phone"
-          },
-          {
-            "title": "Mute the NFC tap sound",
-            "note": "No sound when you tap an access or transit card"
-          },
-          {
-            "title": "Turn on NFC when Smart Card opens",
-            "note": "Goes back to the previous state when you leave"
-          }
-        ]
-      },
-      {
-        "id": "KEYBOARD",
-        "title": "Keyboards",
-        "scopes": ["System tools"],
-        "settings": [
-          {
-            "title": "Allow the bottom bar for third-party keyboards",
-            "note": "Raises the keyboard and shows the system’s collapse and clipboard buttons"
-          },
-          {
-            "title": "Allow more phrases and clipboard history",
-            "note": "Removes the 20-item limit, and the clipboard history no longer expires"
-          }
-        ]
-      },
-      {
-        "id": "FILES_BACKUP",
-        "title": "Files and backup",
-        "scopes": ["File Manager and storage", "System tools"],
-        "settings": [
-          {
-            "title": "Allow access to Android/data and obb",
-            "note": "Grant access in your file manager to read and write them"
-          },
-          {
-            "title": "Show file names on one line",
-            "note": "Long names are shortened in the middle. Long-press to copy the full name"
-          },
-          {
-            "title": "Allow picking photos from any folder",
-            "note": "Opens the file picker instead of the system photo picker"
-          },
-          {
-            "title": "Allow backup and transfer of all apps",
-            "note": "Xiaomi Backup and Mi Mover no longer skip restricted apps"
-          },
-          {
-            "title": "Show all Xiaomi Cloud sync switches",
-            "note": "Also lets the password manager sync one-time codes, encrypted"
-          }
-        ]
-      },
-      {
-        "id": "SHARE_SEARCH",
-        "title": "Share sheet and global search",
-        "scopes": ["Share sheet and global search"],
-        "settings": [
-          {
-            "title": "Block pinned “Ask XiaoAi” and “Rear display”",
-            "note": "They stay in the list but are no longer fixed at the front"
-          },
-          {
-            "title": "Use the native Android share sheet",
-            "note": "No promotions"
-          },
-          {
-            "title": "Hide Mi Share",
-            "note": "Removes that part of the share sheet, which then no longer looks for devices nearby"
-          },
-          {
-            "title": "Apps pinned in the share sheet",
-            "note": "Shown first, in the order you choose them"
-          },
-          {
-            "title": "Apps hidden from the share sheet",
-            "note": "Removed from the share sheet"
-          },
-          {
-            "title": "Show Bing and Google search",
-            "note": "Available in the system’s global search"
-          },
-          {
-            "title": "Custom search engine name",
-            "note": "Leave blank to turn off, e.g. DuckDuckGo"
-          },
-          {
-            "title": "Custom search engine URL"
-          }
-        ]
-      },
-      {
-        "id": "SYSTEM_SETTINGS",
-        "title": "Settings app",
-        "scopes": ["Settings"],
-        "settings": [
-          {
-            "title": "Show HyperGO on the Settings home page",
-            "note": "Lets you open the module from Settings even when the launcher icon is hidden"
-          },
-          {
-            "title": "Entry name"
-          },
-          {
-            "title": "Entry position"
-          },
-          {
-            "title": "Show saved Wi-Fi passwords",
-            "note": "In the saved networks list and on the QR code page. Tap to copy"
-          },
-          {
-            "title": "Hide the USB mode dialog",
-            "note": "Uses the default mode when you connect to a computer"
-          },
-          {
-            "title": "Show Google and network diagnostics entries",
-            "note": "Brings them back to Settings"
-          }
-        ]
-      },
-      {
-        "id": "MY_DEVICE",
-        "title": "“My device” page",
-        "scopes": [],
-        "settings": [
-          {
-            "title": "Customize the “My device” page",
-            "note": "The page with the HyperOS logo in the system settings. Open it again to see changes"
-          },
-          {
-            "title": "Logo"
-          },
-          {
-            "title": "Logo text"
-          },
-          {
-            "title": "Size"
-          },
-          {
-            "title": "Weight"
-          },
-          {
-            "title": "Text effect"
-          },
-          {
-            "title": "Layout"
-          },
-          {
-            "title": "In two lines"
-          },
-          {
-            "title": "Text below the logo"
-          },
-          {
-            "title": "Hide the text below the logo"
-          },
-          {
-            "title": "Text of the update button"
-          },
-          {
-            "title": "Hide the update button"
-          },
-          {
-            "title": "Kind of background"
-          },
-          {
-            "title": "Speed",
-            "note": "The light always stands still with system animations off or while saving power"
-          },
-          {
-            "title": "Darken the picture"
-          },
-          {
-            "title": "Card style"
-          },
-          {
-            "title": "Tiles in two columns",
-            "note": "Device name, storage, OS version and your own rows"
-          },
-          {
-            "title": "Opacity of the cards"
-          },
-          {
-            "title": "Corner radius"
-          },
-          {
-            "title": "Hide the warranty"
-          },
-          {
-            "title": "Hide the specifications"
-          },
-          {
-            "title": "Device name"
-          },
-          {
-            "title": "Storage"
-          },
-          {
-            "title": "OS version"
-          },
-          {
-            "title": "Name above the specifications"
-          },
-          {
-            "title": "Processor"
-          },
-          {
-            "title": "More rows"
-          }
-        ]
-      }
+   },
+   {
+    "id": "CARWITH",
+    "title": "CarWith",
+    "scopes": [
+     "CarWith"
+    ],
+    "settings": [
+     {
+      "title": "Allow all apps on the car display",
+      "note": "Includes video apps. Don’t watch them while driving"
+     },
+     {
+      "title": "Allow all car models",
+      "note": "Ignores the car model list and cloud limits. Some car units may still not work"
+     },
+     {
+      "title": "Allow a higher casting resolution and frame rate",
+      "note": "Custom resolution up to 4096 and up to 60 fps"
+     }
     ]
-  }
+   },
+   {
+    "id": "REAR_DISPLAY",
+    "title": "Rear display",
+    "scopes": [
+     "Rear display"
+    ],
+    "settings": [
+     {
+      "title": "Allow all apps on the rear display",
+      "note": "Also lifts the limit of 9 pinned items"
+     },
+     {
+      "title": "Show lyrics from all music apps on the rear display",
+      "note": "No longer limited to music apps on the system’s list"
+     },
+     {
+      "title": "Custom rear display timeout"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "apps",
+  "title": "Apps and installation",
+  "summary": "Install restrictions, ads, App Store, system updates",
+  "pages": [
+   {
+    "id": "INSTALL",
+    "title": "Install restrictions",
+    "scopes": [
+     "System framework"
+    ],
+    "settings": [
+     {
+      "title": "Allow modified packages",
+      "note": "No longer checks whether the package contents were altered. Reboot after turning this on for the first time"
+     },
+     {
+      "title": "Allow downgrade installs",
+      "note": "Installs an older version over the current one and keeps its data"
+     },
+     {
+      "title": "Allow installs with a different signature",
+      "note": "Installs over the current version even if the signatures don’t match"
+     },
+     {
+      "title": "Allow shared permissions with a different signature",
+      "note": "No longer checks the signature for custom permissions and shared user IDs"
+     },
+     {
+      "title": "Allow very old apps",
+      "note": "Android no longer rejects apps made for early Android versions"
+     },
+     {
+      "title": "Use the native Android installer",
+      "note": "Takes effect after a reboot"
+     },
+     {
+      "title": "Allow uninstalling protected system apps",
+      "note": "Also allows clearing their data"
+     },
+     {
+      "title": "Allow ADB installs without confirmation",
+      "note": "The phone no longer asks when you run adb install"
+     },
+     {
+      "title": "Allow any app to open web links",
+      "note": "Links are no longer tied to the official app, so you can choose a browser or another app"
+     }
+    ]
+   },
+   {
+    "id": "PACKAGE_INSTALLER",
+    "title": "Package Installer",
+    "scopes": [
+     "Package Installer"
+    ],
+    "settings": [
+     {
+      "title": "Show app details when installing",
+      "note": "Includes the package name, version, target SDK and size"
+     },
+     {
+      "title": "Block Pure Mode from stopping installs",
+      "note": "No more security guard prompts, and risky apps are no longer stopped"
+     },
+     {
+      "title": "Allow frequent installs",
+      "note": "No password check when you install several apps in a short time"
+     },
+     {
+      "title": "Block the cloud scan before installs",
+      "note": "Installs faster, but apps are no longer checked for risks online"
+     },
+     {
+      "title": "Block the installer from going online",
+      "note": "No online checks and no ads"
+     },
+     {
+      "title": "Treat every install as a system app"
+     },
+     {
+      "title": "Custom installation source",
+      "note": "The original source is used if no app is chosen"
+     }
+    ]
+   },
+   {
+    "id": "ADS",
+    "title": "Hide ads",
+    "scopes": [
+     "App Store",
+     "Package Installer",
+     "Xiaomi Browser",
+     "Themes",
+     "Security",
+     "Messages and Contacts",
+     "System tools"
+    ],
+    "settings": [
+     {
+      "title": "Hide splash ads",
+      "group": "Xiaomi App Store"
+     },
+     {
+      "title": "Hide search and recommendation ads",
+      "note": "Hides trending searches, suggestions, profile banners and app recommendations during APK downloads from the browser",
+      "group": "Xiaomi App Store"
+     },
+     {
+      "title": "Hide ads and recommendations on the install page",
+      "note": "Includes app recommendation cards and promo banners",
+      "group": "Package Installer"
+     },
+     {
+      "title": "Hide browser ads",
+      "note": "Includes splash ads, home page pop-ups and feed ads",
+      "group": "Xiaomi Browser"
+     },
+     {
+      "title": "Hide Themes ads",
+      "note": "Includes splash ads, recommendation banners and promos on detail pages",
+      "group": "Themes"
+     },
+     {
+      "title": "Hide home page cards and red dots",
+      "note": "Includes feature promos, news cards and red dots on the shortcuts",
+      "group": "Security"
+     },
+     {
+      "title": "Hide the Security splash screen",
+      "note": "Opens straight to the home page",
+      "group": "Security"
+     },
+     {
+      "title": "Hide sidebar and game toolbox ads",
+      "note": "Includes recommended apps and Game Center promos. Also lifts the video toolbox temperature limit",
+      "group": "Security"
+     },
+     {
+      "title": "Hide Network Assistant ads",
+      "note": "Includes pop-ups, promo cards, banners, and roaming offers",
+      "group": "Security"
+     },
+     {
+      "title": "Hide promotions in Messages",
+      "note": "Includes promo buttons, ad cards and the bottom menu in service messages. Verification codes and delivery updates stay",
+      "group": "Messages and Contacts"
+     },
+     {
+      "title": "Hide carrier store ads in Contacts",
+      "note": "Includes pop-ups, product cards and dual-SIM promos",
+      "group": "Messages and Contacts"
+     },
+     {
+      "title": "Hide Mi Remote ads",
+      "note": "Includes splash ads, interstitials and home page promos",
+      "group": "Mi Remote"
+     }
+    ]
+   },
+   {
+    "id": "APP_STORE",
+    "title": "Xiaomi App Store",
+    "scopes": [
+     "App Store",
+     "System framework"
+    ],
+    "settings": [
+     {
+      "title": "Hide update pop-ups and auto-update cards"
+     },
+     {
+      "title": "Hide the app security check",
+      "note": "Removes it from the Me page and settings"
+     },
+     {
+      "title": "Block background tracking of installs and uninstalls",
+      "note": "The store no longer watches for app changes and reports them"
+     },
+     {
+      "title": "Block promotional icon changes"
+     },
+     {
+      "title": "Show bottom bar blur"
+     },
+     {
+      "title": "Custom device model for the store",
+      "note": "Leave blank for your own model, e.g. 2509FPN0BC or pandora"
+     },
+     {
+      "title": "Allow other app stores and downloaders",
+      "note": "Choose the app yourself for store links and file downloads"
+     }
+    ]
+   },
+   {
+    "id": "UPDATER",
+    "title": "System updates",
+    "scopes": [
+     "System updates"
+    ],
+    "settings": [
+     {
+      "title": "Allow any local update package",
+      "note": "No longer checks whether the package fits this phone. The wrong one can keep it from starting"
+     },
+     {
+      "title": "Block new-version pop-ups and auto-download"
+     },
+     {
+      "title": "Block silent system component updates",
+      "note": "System apps no longer update in the background, and miss the fixes that come with it"
+     },
+     {
+      "title": "Block silent updates for selected apps only",
+      "note": "Applies when the switch above is off"
+     },
+     {
+      "title": "Custom device codename",
+      "note": "Leave blank for your own, e.g. pandora"
+     },
+     {
+      "title": "Custom Android version",
+      "note": "Leave blank for your own, e.g. 17"
+     },
+     {
+      "title": "Custom HyperOS version",
+      "note": "Leave blank for your own, e.g. OS4.0.6.0.XBLCNXM"
+     }
+    ]
+   },
+   {
+    "id": "BROWSER",
+    "title": "Browser and downloads",
+    "scopes": [
+     "Xiaomi Browser",
+     "Downloads"
+    ],
+    "settings": [
+     {
+      "title": "Block browser update checks",
+      "note": "No more checks for new versions or upgrade prompts"
+     },
+     {
+      "title": "Hide the simple home page header",
+      "note": "No more navigation and weather at the top"
+     },
+     {
+      "title": "Show the Search Picks switch",
+      "note": "Brings it back to the browser settings"
+     },
+     {
+      "title": "Sync device info when switching to desktop sites",
+      "note": "Sites no longer fall back to the mobile version because they detect a phone"
+     },
+     {
+      "title": "Allow web addresses the browser blocks",
+      "note": "The browser no longer warns about phishing sites, so be careful. Also fixes the back button sometimes not responding"
+     },
+     {
+      "title": "Show the browser debug menu",
+      "note": "For troubleshooting pages. Includes switching to the test environment"
+     },
+     {
+      "title": "Block the .xlDownload folder",
+      "note": "No more Xunlei logs in the root of your storage"
+     },
+     {
+      "title": "Hide Xunlei branding",
+      "note": "Includes the icon at the top and the speed-up promos"
+     },
+     {
+      "title": "Always show the full download link",
+      "note": "View and copy the original link on the download details page"
+     }
+    ]
+   },
+   {
+    "id": "THEMES",
+    "title": "Themes",
+    "scopes": [
+     "Themes",
+     "Wallpaper service"
+    ],
+    "settings": [
+     {
+      "title": "Allow unlimited free theme downloads when signed out",
+      "note": "The system limits guests to 10"
+     },
+     {
+      "title": "Show the local theme import button",
+      "note": "Import .mtz theme packages on the Me page"
+     },
+     {
+      "title": "Show AI wallpaper creation",
+      "note": "No longer limited to certain models"
+     },
+     {
+      "title": "Allow older themes",
+      "note": "No longer checks which system version a theme was made for. Some screens may not look right"
+     },
+     {
+      "title": "Loop the lock screen video wallpaper",
+      "note": "Starts over instead of stopping at the last frame"
+     },
+     {
+      "title": "Loop the home screen video wallpaper",
+      "note": "Starts over instead of stopping at the last frame. Uses more battery"
+     }
+    ]
+   },
+   {
+    "id": "FONT_WORKSHOP",
+    "title": "Font workshop",
+    "scopes": [],
+    "settings": []
+   }
+  ]
+ },
+ {
+  "id": "privacy",
+  "title": "Privacy and security",
+  "summary": "Anti-fraud, permissions, lock screen, screenshots, clipboard",
+  "pages": [
+   {
+    "id": "ANTI_FRAUD",
+    "title": "Anti-fraud and data uploads",
+    "scopes": [
+     "Security and related services"
+    ],
+    "settings": [
+     {
+      "title": "Block anti-fraud records",
+      "note": "No longer records installed apps, calls and web addresses"
+     },
+     {
+      "title": "Block monitoring of screenshots, recordings and calls",
+      "note": "The anti-fraud background monitor no longer runs"
+     },
+     {
+      "title": "Block risk queries from other apps",
+      "note": "Apps that ask only get a normal result"
+     },
+     {
+      "title": "Block payment page monitoring",
+      "note": "Anti-fraud no longer checks when you open a payment app"
+     },
+     {
+      "title": "Block uploads of APKs and app lists",
+      "note": "Security guard no longer collects your installed apps in the background"
+     },
+     {
+      "title": "Block remote commands and device status reports",
+      "note": "Includes whether the device is rooted"
+     },
+     {
+      "title": "Block cloud control of performance and thermals",
+      "note": "No longer gets new performance settings from the server"
+     },
+     {
+      "title": "Block remote device security queries",
+      "note": "Xiaomi services that verify device security may stop working"
+     },
+     {
+      "title": "Block usage data uploads",
+      "note": "The built-in analytics component no longer collects or uploads data"
+     }
+    ]
+   },
+   {
+    "id": "PERMISSIONS",
+    "title": "Permissions and Security app",
+    "scopes": [
+     "Security",
+     "Settings"
+    ],
+    "settings": [
+     {
+      "title": "Hide the countdown for high-risk actions",
+      "note": "No 5 to 10 second wait when you allow accessibility, USB debugging and similar"
+     },
+     {
+      "title": "Allow USB installs without confirmation",
+      "note": "No Xiaomi Account needed either. Also keeps the system from turning off accessibility services you enabled"
+     },
+     {
+      "title": "Hide app launch confirmations",
+      "note": "No more prompt when one app opens another"
+     },
+     {
+      "title": "Allow restricted permissions for sideloaded apps",
+      "note": "Includes accessibility, notification access and overlays. Only grant them to apps you trust"
+     },
+     {
+      "title": "Open the app’s own permission page directly",
+      "note": "No more searching the list for overlay, unknown app or accessibility access"
+     },
+     {
+      "title": "Hide “Malicious app found” notifications",
+      "note": "The system also stops cutting off network access for these apps"
+     },
+     {
+      "title": "Hide the report button in app info",
+      "note": "No more report entry in the menu"
+     },
+     {
+      "title": "Keep the security score at 100",
+      "note": "No more automatic scans, deductions or prompts to optimize"
+     },
+     {
+      "title": "Show more details in app info",
+      "note": "Includes the APK path, UID and SDK versions. Tap the icon to open the app"
+     },
+     {
+      "title": "Allow network and battery limits for system apps",
+      "note": "Set mobile data, Wi-Fi and background power saving for system apps too"
+     },
+     {
+      "title": "Restore online data usage queries",
+      "note": "Bypasses Network Assistant offline mode so plan usage, billing, and auto-correction keep working"
+     }
+    ]
+   },
+   {
+    "id": "LOCK_PRIVACY",
+    "title": "Lock screen, screenshots and clipboard",
+    "scopes": [
+     "System framework",
+     "Security",
+     "System tools",
+     "System Screenshot"
+    ],
+    "settings": [
+     {
+      "title": "Block the 72-hour password prompt",
+      "note": "Keep unlocking with your fingerprint or face. Make sure you remember your password"
+     },
+     {
+      "title": "Shuffle the app lock keypad",
+      "note": "The digits change places every time, so others can’t read your PIN"
+     },
+     {
+      "title": "Allow passkeys for all apps",
+      "note": "No longer verifies the app or website, so only use it with apps you trust"
+     },
+     {
+      "title": "Hide the status bar in screenshots",
+      "note": "Omits the status bar from full-screen captures and keeps the original image size"
+     },
+     {
+      "title": "Allow screenshots and recording on protected pages",
+      "note": "No more black screen when casting or recording"
+     },
+     {
+      "title": "Hide clipboard access notices",
+      "note": "No more toast when an app reads the clipboard"
+     },
+     {
+      "title": "Apps allowed to read the clipboard in the background",
+      "note": "For example dictionary or input helper apps"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "system",
+  "title": "System",
+  "summary": "Display, performance, calls, files, wireless debugging",
+  "pages": [
+   {
+    "id": "DISPLAY_SOUND",
+    "title": "Display and sound",
+    "scopes": [
+     "System framework",
+     "Settings"
+    ],
+    "settings": [
+     {
+      "title": "Allow upside-down rotation",
+      "note": "The screen also rotates when the phone is upside down"
+     },
+     {
+      "title": "Rotation suggestion button"
+     },
+     {
+      "title": "Show advanced blur effects",
+      "note": "Also on unsupported models, which may use more battery. Reboot after the first change"
+     },
+     {
+      "title": "Allow forced dark mode for all apps",
+      "note": "Turn it on per app in the system’s dark mode settings"
+     },
+     {
+      "title": "Show the “Never” screen timeout option",
+      "note": "Choose it in the system’s screen timeout settings"
+     },
+     {
+      "title": "Custom media volume steps"
+     },
+     {
+      "title": "Hide the high volume warning",
+      "note": "No more confirmation when you raise the headphone volume. Take care of your hearing"
+     }
+    ]
+   },
+   {
+    "id": "BACKGROUND",
+    "title": "Background and performance",
+    "scopes": [
+     "System framework",
+     "Security"
+    ],
+    "settings": [
+     {
+      "title": "Block closing apps and lowering frame rates when hot",
+      "note": "The phone can get much hotter and use more battery"
+     },
+     {
+      "title": "Block the system from closing background apps",
+      "note": "They stay open even when memory is low or the phone is idle, which may use more standby battery"
+     },
+     {
+      "title": "Block automatic brightness reduction",
+      "note": "The screen still dims when the phone is hot"
+     },
+     {
+      "title": "Allow normal charging while navigating",
+      "note": "The system no longer limits charging while a map app is navigating"
+     },
+     {
+      "title": "Block tracking of apps waking each other",
+      "note": "Reduces background tracking by the system"
+     },
+     {
+      "title": "Show screen usage in battery details",
+      "note": "Also shows screen-on time"
+     },
+     {
+      "title": "Show system and hidden apps in battery details",
+      "note": "Includes the Android system and background apps without an icon"
+     }
+    ]
+   },
+   {
+    "id": "WIRELESS_DEBUGGING",
+    "title": "Wireless debugging",
+    "scopes": [
+     "System framework"
+    ],
+    "settings": [
+     {
+      "title": "Keep wireless debugging on",
+      "note": "Stays on with the screen off or locked and after network changes. Authorized computers don’t expire after 7 days"
+     },
+     {
+      "title": "Start wireless debugging on boot",
+      "note": "After a reboot, ADB is ready as soon as Wi-Fi connects"
+     },
+     {
+      "title": "Fixed wireless debugging port (root)"
+     },
+     {
+      "title": "Custom port",
+      "note": "1024 to 65535. Trusted computers can run adb connect <IP>:port right away"
+     }
+    ]
+   },
+   {
+    "id": "CALLS_MESSAGES",
+    "title": "Calls and messages",
+    "scopes": [
+     "Calls and recording services",
+     "Messages and Contacts"
+    ],
+    "settings": [
+     {
+      "title": "Allow recording internet calls in all apps",
+      "note": "Includes WeChat, Feishu, Telegram and others. Get the other person’s consent first"
+     },
+     {
+      "title": "Hide video ringback tones",
+      "note": "Shows the normal call screen instead of the carrier’s video"
+     },
+     {
+      "title": "Answer from the banner without going full screen",
+      "note": "The call stays in the capsule at the top without interrupting the current app"
+     },
+     {
+      "title": "Allow call forwarding codes",
+      "note": "Anti-fraud no longer blocks them. Never dial one because a stranger asks you to"
+     },
+     {
+      "title": "Copy verification codes automatically",
+      "note": "Copied to the clipboard as soon as they arrive"
+     },
+     {
+      "title": "Hide overseas and fraud warnings in Messages",
+      "note": "No more warnings at the top of threads, so watch out for suspicious messages"
+     }
+    ]
+   },
+   {
+    "id": "SIM_NFC",
+    "title": "Dual SIM and NFC",
+    "scopes": [
+     "System framework",
+     "Smart cards and roaming services"
+    ],
+    "settings": [
+     {
+      "title": "Show hidden network types and 5G bands",
+      "note": "Choose them in the system’s mobile network settings. Some bands may not be supported"
+     },
+     {
+      "title": "Show the smart dual SIM and Wi-Fi calling switches",
+      "note": "Includes options hidden by the carrier. Whether they work depends on the carrier"
+     },
+     {
+      "title": "Allow mobile data on the second SIM during its calls",
+      "note": "The second SIM provides data during its calls, then your phone switches back"
+     },
+     {
+      "title": "Block activation messages while SIM 2 is roaming",
+      "note": "Avoids charges for international messages"
+     },
+     {
+      "title": "Allow NFC with the screen off or locked",
+      "note": "Read cards and tags without waking or unlocking the phone"
+     },
+     {
+      "title": "Mute the NFC tap sound",
+      "note": "No sound when you tap an access or transit card"
+     },
+     {
+      "title": "Turn on NFC when Smart Card opens",
+      "note": "Goes back to the previous state when you leave"
+     }
+    ]
+   },
+   {
+    "id": "KEYBOARD",
+    "title": "Keyboards",
+    "scopes": [
+     "System tools"
+    ],
+    "settings": [
+     {
+      "title": "Allow the bottom bar for third-party keyboards",
+      "note": "Raises the keyboard and shows the system’s collapse and clipboard buttons"
+     },
+     {
+      "title": "Allow more phrases and clipboard history",
+      "note": "Removes the 20-item limit, and the clipboard history no longer expires"
+     }
+    ]
+   },
+   {
+    "id": "FILES_BACKUP",
+    "title": "Files and backup",
+    "scopes": [
+     "File Manager and storage",
+     "System tools"
+    ],
+    "settings": [
+     {
+      "title": "Allow access to Android/data and obb",
+      "note": "Grant access in your file manager to read and write them"
+     },
+     {
+      "title": "Show file names on one line",
+      "note": "Long names are shortened in the middle. Long-press to copy the full name"
+     },
+     {
+      "title": "Allow picking photos from any folder",
+      "note": "Opens the file picker instead of the system photo picker"
+     },
+     {
+      "title": "Allow backup and transfer of all apps",
+      "note": "Xiaomi Backup and Mi Mover no longer skip restricted apps"
+     },
+     {
+      "title": "Show all Xiaomi Cloud sync switches",
+      "note": "Also lets the password manager sync one-time codes, encrypted"
+     }
+    ]
+   },
+   {
+    "id": "SHARE_SEARCH",
+    "title": "Share sheet and global search",
+    "scopes": [
+     "Share sheet and global search"
+    ],
+    "settings": [
+     {
+      "title": "Block pinned “Ask XiaoAi” and “Rear display”",
+      "note": "They stay in the list but are no longer fixed at the front"
+     },
+     {
+      "title": "Use the native Android share sheet",
+      "note": "No promotions"
+     },
+     {
+      "title": "Hide Mi Share",
+      "note": "Removes that part of the share sheet, which then no longer looks for devices nearby"
+     },
+     {
+      "title": "Apps pinned in the share sheet",
+      "note": "Shown first, in the order you choose them"
+     },
+     {
+      "title": "Apps hidden from the share sheet",
+      "note": "Removed from the share sheet"
+     },
+     {
+      "title": "Show Bing and Google search",
+      "note": "Available in the system’s global search"
+     },
+     {
+      "title": "Custom search engine name",
+      "note": "Leave blank to turn off, e.g. DuckDuckGo"
+     },
+     {
+      "title": "Custom search engine URL"
+     }
+    ]
+   },
+   {
+    "id": "SYSTEM_SETTINGS",
+    "title": "Settings app",
+    "scopes": [
+     "Settings"
+    ],
+    "settings": [
+     {
+      "title": "Show HyperGO on the Settings home page",
+      "note": "Lets you open the module from Settings even when the launcher icon is hidden"
+     },
+     {
+      "title": "Entry name"
+     },
+     {
+      "title": "Entry position"
+     },
+     {
+      "title": "Show saved Wi-Fi passwords",
+      "note": "In the saved networks list and on the QR code page. Tap to copy"
+     },
+     {
+      "title": "Hide the USB mode dialog",
+      "note": "Uses the default mode when you connect to a computer"
+     },
+     {
+      "title": "Show Google and network diagnostics entries",
+      "note": "Brings them back to Settings"
+     }
+    ]
+   },
+   {
+    "id": "MY_DEVICE",
+    "title": "“My device” page",
+    "scopes": [],
+    "settings": [
+     {
+      "title": "Customize the “My device” page",
+      "note": "The page with the HyperOS logo in the system settings. Open it again to see changes"
+     },
+     {
+      "title": "Logo"
+     },
+     {
+      "title": "Logo text"
+     },
+     {
+      "title": "Size"
+     },
+     {
+      "title": "Weight"
+     },
+     {
+      "title": "Text effect"
+     },
+     {
+      "title": "Layout"
+     },
+     {
+      "title": "In two lines"
+     },
+     {
+      "title": "Text below the logo"
+     },
+     {
+      "title": "Hide the text below the logo"
+     },
+     {
+      "title": "Text of the update button"
+     },
+     {
+      "title": "Hide the update button"
+     },
+     {
+      "title": "Kind of background"
+     },
+     {
+      "title": "Speed",
+      "note": "The light always stands still with system animations off or while saving power"
+     },
+     {
+      "title": "Darken the picture"
+     },
+     {
+      "title": "Card style"
+     },
+     {
+      "title": "Tiles in two columns",
+      "note": "Device name, storage, OS version and your own rows"
+     },
+     {
+      "title": "Opacity of the cards"
+     },
+     {
+      "title": "Corner radius"
+     },
+     {
+      "title": "Hide the warranty"
+     },
+     {
+      "title": "Hide the specifications"
+     },
+     {
+      "title": "Device name"
+     },
+     {
+      "title": "Storage"
+     },
+     {
+      "title": "OS version"
+     },
+     {
+      "title": "Name above the specifications"
+     },
+     {
+      "title": "Processor"
+     },
+     {
+      "title": "More rows"
+     }
+    ]
+   }
+  ]
+ }
 ]

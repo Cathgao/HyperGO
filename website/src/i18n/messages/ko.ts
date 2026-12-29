@@ -9,6 +9,7 @@ export const ko: Messages = {
     changelog: "업데이트",
     help: "도움말",
     download: "다운로드",
+    sponsor: "후원",
     open: "메뉴 열기",
     close: "메뉴 닫기",
     toHome: "HyperGO 홈",
@@ -76,6 +77,11 @@ export const ko: Messages = {
     device: "템플릿 8종, 나만의 템플릿도 저장할 수 있습니다",
     small: "위치, 축소 비율, 배경",
     look: "유리, 기본, Material 3 세 가지 스타일과 빛 효과",
+    ages: "역대 Flyme",
+    topic: "mBack, 측면 색인, 모서리 창을 한꺼번에 켤 수 있습니다",
+    age: "Flyme 1부터 Flyme AIOS 2까지, 세대마다 다른 오프닝",
+    try: "세대별 특징을 그 세대의 벨소리와 함께 직접 체험합니다",
+    alive: "잠그고 풀 때마다 그림이 달라집니다",
   },
   more: {
     title: "바꿀 수 있는 설정 {count}개 이상",
@@ -107,7 +113,7 @@ export const ko: Messages = {
   released: "{date} 출시, {size}",
   releasedOnly: "{date} 출시",
   footer: {
-    note: "제3자 오픈 소스 프로젝트이며 Xiaomi와 관련이 없습니다. HyperOS는 Xiaomi의 상표입니다. 사용하기 전에 백업하고 복구 방법을 확인하세요.",
+    note: "제3자 오픈 소스 프로젝트이며 Xiaomi 및 Meizu와 관련이 없습니다. HyperOS는 Xiaomi의 상표이고 Flyme는 Meizu의 상표입니다. 사용하기 전에 백업하고 복구 방법을 확인하세요.",
     pages: "페이지",
     links: "프로젝트 링크",
     repo: "GitHub 저장소",
@@ -241,12 +247,21 @@ export const ko: Messages = {
     buildNote:
       "직접 빌드한 버전은 공개된 버전과 서명이 달라 서로 덮어 설치할 수 없습니다.",
   },
+  sponsor: {
+    lead: "HyperGO는 무료 오픈 소스이며 모든 기능을 그대로 쓸 수 있습니다. 도움이 되었다면 자유롭게 제작자를 후원해 주세요.",
+    code: "{name} 결제 코드",
+    save: "코드 저장",
+    phone:
+      "컴퓨터에서는 바로 스캔하세요. 휴대전화에서는 이미지를 저장한 뒤 WeChat이나 Alipay의 스캔 화면에서 앨범의 이미지를 고르세요.",
+    how: "후원 방법 보기",
+  },
   notFound: {
     title: "페이지를 찾을 수 없습니다",
     lead: "주소가 잘못되었거나 페이지가 옮겨졌을 수 있습니다.",
     home: "홈으로 가기",
   },
   meta: {
+    sponsor: "USDT, WeChat Pay, Alipay로 HyperGO 개발을 후원할 수 있습니다.",
     home: "HyperGO: HyperOS 4를 내 방식대로",
     homeDescription:
       "HyperOS 4용 LSPosed 모듈. 상태 표시줄, HyperIsland, 제스처, 시스템 앱을 바꾸고 모든 기능을 하나씩 켜고 끌 수 있습니다.",

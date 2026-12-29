@@ -8,6 +8,7 @@ export const zh = {
     changelog: "更新",
     help: "帮助",
     download: "下载",
+    sponsor: "赞助",
     open: "展开菜单",
     close: "收起菜单",
     toHome: "HyperGO 首页",
@@ -71,6 +72,11 @@ export const zh = {
     device: "八种模板，也可以存成自己的",
     small: "位置、缩放比例和背景",
     look: "玻璃、原版和 Material 3 三种风格，光效可以换",
+    ages: "历代 Flyme",
+    topic: "mBack、侧边索引、边角小窗，可以一次全开",
+    age: "从 Flyme 1 到 Flyme AIOS 2，每一代都有自己的开场",
+    try: "当年的特性都能亲手试，配上那一代的铃声",
+    alive: "画面随息屏、锁屏和解锁变化",
   },
   more: {
     title: "还能改 {count} 多处",
@@ -102,7 +108,7 @@ export const zh = {
   released: "{date}发布，{size}",
   releasedOnly: "{date}发布",
   footer: {
-    note: "第三方开源项目，与小米公司无关。HyperOS 是小米公司的商标。使用前请备份，并确认自己有办法恢复。",
+    note: "第三方开源项目，与小米公司和魅族公司无关。HyperOS 是小米公司的商标，Flyme 是魅族公司的商标。使用前请备份，并确认自己有办法恢复。",
     pages: "站内页面",
     links: "项目链接",
     repo: "GitHub 仓库",
@@ -231,12 +237,21 @@ export const zh = {
     buildCommand: "构建命令",
     buildNote: "自己构建的版本和发布版签名不同，不能互相覆盖安装。",
   },
+  sponsor: {
+    lead: "HyperGO 免费开源，所有功能都能直接用。如果它帮到了你，可以自愿赞助作者。",
+    code: "{name}收款码",
+    save: "保存收款码",
+    phone:
+      "用电脑访问时直接扫码。用手机访问时，先保存图片，再在微信或支付宝的「扫一扫」里从相册选取。",
+    how: "查看赞助方式",
+  },
   notFound: {
     title: "找不到这一页",
     lead: "地址可能写错了，也可能这一页已经挪走。",
     home: "回到首页",
   },
   meta: {
+    sponsor: "通过微信支付、支付宝或 USDT 赞助 HyperGO 的开发。",
     home: "HyperGO：HyperOS 4 系统增强与定制",
     homeDescription:
       "为 HyperOS 4 制作的 LSPosed 模块：改状态栏、超级岛、桌面手势和系统应用，每一项都能单独开关。",

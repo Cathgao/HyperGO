@@ -9,6 +9,7 @@ export const en: Messages = {
     changelog: "Changelog",
     help: "Help",
     download: "Download",
+    sponsor: "Support",
     open: "Open menu",
     close: "Close menu",
     toHome: "HyperGO home",
@@ -76,6 +77,11 @@ export const en: Messages = {
     device: "Eight templates, or save your own",
     small: "Position, scale and background",
     look: "Three styles: glass, classic and Material 3, with a choice of lights",
+    ages: "Every Flyme",
+    topic: "mBack, side index and corner windows, all at once if you like",
+    age: "From Flyme 1 to Flyme AIOS 2, each with its own opening",
+    try: "Try what each generation was known for, with its own ringtone",
+    alive: "The picture changes as you lock and unlock",
   },
   more: {
     title: "{count}+ more things to change",
@@ -108,7 +114,7 @@ export const en: Messages = {
   released: "Released {date}, {size}",
   releasedOnly: "Released {date}",
   footer: {
-    note: "A third-party open source project, not affiliated with Xiaomi. HyperOS is a trademark of Xiaomi. Back up your phone first and make sure you know how to restore it.",
+    note: "A third-party open source project, not affiliated with Xiaomi or Meizu. HyperOS is a trademark of Xiaomi, Flyme is a trademark of Meizu. Back up your phone first and make sure you know how to restore it.",
     pages: "Pages",
     links: "Project links",
     repo: "GitHub repository",
@@ -244,12 +250,22 @@ export const en: Messages = {
     buildNote:
       "Your own builds are signed differently from the published ones, so neither can be installed over the other.",
   },
+  sponsor: {
+    lead: "HyperGO is free and open source, and every feature works without paying. If it helps you, you are welcome to support its author.",
+    code: "{name} payment code",
+    save: "Save the code",
+    phone:
+      "On a computer, just scan a code. On a phone, save the picture first, then pick it from the album in the scanner of WeChat or Alipay.",
+    how: "Ways to support",
+  },
   notFound: {
     title: "This page is not here",
     lead: "The address may be wrong, or the page has moved.",
     home: "Go to the home page",
   },
   meta: {
+    sponsor:
+      "Support the development of HyperGO with USDT, WeChat Pay or Alipay.",
     home: "HyperGO: customize and enhance HyperOS 4",
     homeDescription:
       "An LSPosed module for HyperOS 4 that changes the status bar, HyperIsland, gestures and system apps. Every feature has its own switch.",

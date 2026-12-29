@@ -1,108 +1,117 @@
 {
-  "ref": "v1.6.0-canary",
-  "settings": 431,
-  "pages": 49,
-  "separator": ", ",
-  "categories": [
-    {
-      "id": "status-bar",
-      "title": "Statusleiste",
-      "summary": "Layout, Uhr, Signal, Wi-Fi, Akku, Datenrate"
-    },
-    {
-      "id": "hyperisland",
-      "title": "HyperIsland",
-      "summary": "Daueranzeige, App-Benachrichtigungen, schwebende Fenster"
-    },
-    {
-      "id": "home-gestures",
-      "title": "Startbildschirm und Gesten",
-      "summary": "Gestenleiste, Zurück-Geste, letzte Apps, App Vault, schwebende Fenster"
-    },
-    {
-      "id": "notif-control-center",
-      "title": "Benachrichtigungen und Kontrollzentrum",
-      "summary": "Benachrichtigungen, Bubbles, Lauftext, Kacheln"
-    },
-    {
-      "id": "flyme",
-      "title": "Flyme-Funktionen",
-      "summary": "mBack, App-Index und Fenster"
-    },
-    {
-      "id": "ai-devices",
-      "title": "KI und verbundene Geräte",
-      "summary": "XiaoAi, Bluetooth-Headsets, andere Geräte, Auto, Rückdisplay"
-    },
-    {
-      "id": "apps",
-      "title": "Apps und Installation",
-      "summary": "Installationsbeschränkungen, Werbung, App Store, Systemupdates"
-    },
-    {
-      "id": "privacy",
-      "title": "Datenschutz und Sicherheit",
-      "summary": "Betrugsschutz, Berechtigungen, Sperre, Screenshots, Zwischenablage"
-    },
-    {
-      "id": "system",
-      "title": "System",
-      "summary": "Display, Leistung, Anrufe, Dateien, Debugging über Wi-Fi"
-    }
-  ],
-  "texts": {
-    "active": "Aktiv",
-    "paused": "Pausiert",
-    "fusedIcon": "Kombiniertes Symbol",
-    "pill": "Pille",
-    "ring": "Ring",
-    "double": "Doppelring",
-    "square": "Abgerundetes Quadrat",
-    "color": "Farbiger Ring",
-    "minimal": "Minimal",
-    "charging": "Wird geladen",
-    "low": "Akku schwach",
-    "previewState": "Vorschau",
-    "topStart": "Oben links",
-    "topEnd": "Oben rechts",
-    "bottomStart": "Unten links",
-    "bottomEnd": "Unten rechts",
-    "clock": "Uhr",
-    "date": "Datum",
-    "lunar": "Mondkalender",
-    "notifications": "Benachrichtigungen",
-    "speed": "Datenrate",
-    "bluetooth": "Bluetooth",
-    "alarm": "Wecker",
-    "timeAboveNotifications": "Uhrzeit über Benachrichtigungen",
-    "dateBelowTime": "Datum unter der Uhrzeit",
-    "iconsInTwoRows": "Symbole in zwei Zeilen",
-    "notificationsHint": "Benachrichtigungssymbole können nur links am Ende einer Zeile stehen",
-    "alwaysIsland": "HyperIsland immer anzeigen",
-    "alwaysIslandNote": "Bleibt auf dem Startbildschirm, in Apps, auf dem Sperrbildschirm sowie über Benachrichtigungen und Kontrollzentrum sichtbar",
-    "islandWidth": "Breite bei Daueranzeige",
-    "islandProgress": "Fortschritt anderer Apps in HyperIsland anzeigen",
-    "islandProgressNote": "Fortschrittsbenachrichtigungen zu Downloads, Essenslieferungen, Fahrten und Ähnlichem erscheinen als Kapseln",
-    "islandMedia": "Schwebende Fenster aus HyperIsland für Medien-Apps erlauben",
-    "islandMediaNote": "Zum Öffnen auf einer Musik- oder Videokapsel in HyperIsland nach unten wischen",
-    "tabHome": "Start",
-    "tabFeatures": "Funktionen",
-    "dualRow": "Zwei Zeilen",
-    "myDevice": "Seite „Mein Gerät“",
-    "smallScreen": "Kleiner Bildschirm für eine Hand",
-    "appearance": "Darstellung"
+ "ref": "v1.6.0-canary",
+ "settings": 431,
+ "pages": 49,
+ "separator": ", ",
+ "categories": [
+  {
+   "id": "status-bar",
+   "title": "Statusleiste",
+   "summary": "Layout, Uhr, Signal, Wi-Fi, Akku, Datenrate"
   },
-  "releases": {
-    "1.0.0": "Erste öffentliche Version",
-    "1.1.0": "Größe und Position der ganzen Zeile, sparsamer bei ausgeschaltetem Bildschirm",
-    "1.2.0": "Sieben Sprachen, anheftbare Funktionen",
-    "1.3.0": "Schriftwerkstatt, zweizeilige Statusleiste",
-    "1.4.0": "Neue Startseite, kombiniertes Symbol, Einhand-Ansicht",
-    "1.5.0": "Laufprotokoll, Absturzschutz, Uhrstil in zwei Zeilen",
-    "1.5.1": "Korrekturen: App-Info, Screenshots, Neustart-Hinweis",
-    "1.5.2": "Feiertagseffekte, Einstellungen teilen und Hardwaretemperaturen",
-    "1.5.3": "Korrekturen beim Einstellungsimport, beim Rückgängigmachen von Lichtimporten und beim Windrad zum Kindertag",
-    "1.5.4": "Absturz der Systemoberfläche beim Ausblenden von VoLTE behoben, Monddatum im Benachrichtigungsbereich sowie eigene 5GA-Schrift und Farben im Leistungsmodus",
-    "1.6.0": "Flyme-Bereich mit mBack, Eckfenstern und Seitenindex, sieben Reihen Alive-Hintergründe sowie Korrekturen an der Uhr der Benachrichtigungen und der Akku-Rangliste"
+  {
+   "id": "hyperisland",
+   "title": "HyperIsland",
+   "summary": "Daueranzeige, App-Benachrichtigungen, schwebende Fenster"
+  },
+  {
+   "id": "home-gestures",
+   "title": "Startbildschirm und Gesten",
+   "summary": "Gestenleiste, Zurück-Geste, letzte Apps, App Vault, schwebende Fenster"
+  },
+  {
+   "id": "notif-control-center",
+   "title": "Benachrichtigungen und Kontrollzentrum",
+   "summary": "Benachrichtigungen, Bubbles, Lauftext, Kacheln"
+  },
+  {
+   "id": "flyme",
+   "title": "Flyme-Funktionen",
+   "summary": "mBack, App-Index und Fenster"
+  },
+  {
+   "id": "ai-devices",
+   "title": "KI und verbundene Geräte",
+   "summary": "XiaoAi, Bluetooth-Headsets, andere Geräte, Auto, Rückdisplay"
+  },
+  {
+   "id": "apps",
+   "title": "Apps und Installation",
+   "summary": "Installationsbeschränkungen, Werbung, App Store, Systemupdates"
+  },
+  {
+   "id": "privacy",
+   "title": "Datenschutz und Sicherheit",
+   "summary": "Betrugsschutz, Berechtigungen, Sperre, Screenshots, Zwischenablage"
+  },
+  {
+   "id": "system",
+   "title": "System",
+   "summary": "Display, Leistung, Anrufe, Dateien, Debugging über Wi-Fi"
   }
+ ],
+ "texts": {
+  "active": "Aktiv",
+  "paused": "Pausiert",
+  "fusedIcon": "Kombiniertes Symbol",
+  "pill": "Pille",
+  "ring": "Ring",
+  "double": "Doppelring",
+  "square": "Abgerundetes Quadrat",
+  "color": "Farbiger Ring",
+  "minimal": "Minimal",
+  "charging": "Wird geladen",
+  "low": "Akku schwach",
+  "previewState": "Vorschau",
+  "topStart": "Oben links",
+  "topEnd": "Oben rechts",
+  "bottomStart": "Unten links",
+  "bottomEnd": "Unten rechts",
+  "clock": "Uhr",
+  "date": "Datum",
+  "lunar": "Mondkalender",
+  "notifications": "Benachrichtigungen",
+  "speed": "Datenrate",
+  "bluetooth": "Bluetooth",
+  "alarm": "Wecker",
+  "timeAboveNotifications": "Uhrzeit über Benachrichtigungen",
+  "dateBelowTime": "Datum unter der Uhrzeit",
+  "iconsInTwoRows": "Symbole in zwei Zeilen",
+  "notificationsHint": "Benachrichtigungssymbole können nur links am Ende einer Zeile stehen",
+  "alwaysIsland": "HyperIsland immer anzeigen",
+  "alwaysIslandNote": "Bleibt auf dem Startbildschirm, in Apps, auf dem Sperrbildschirm sowie über Benachrichtigungen und Kontrollzentrum sichtbar",
+  "islandWidth": "Breite bei Daueranzeige",
+  "islandProgress": "Fortschritt anderer Apps in HyperIsland anzeigen",
+  "islandProgressNote": "Fortschrittsbenachrichtigungen zu Downloads, Essenslieferungen, Fahrten und Ähnlichem erscheinen als Kapseln",
+  "islandMedia": "Schwebende Fenster aus HyperIsland für Medien-Apps erlauben",
+  "islandMediaNote": "Zum Öffnen auf einer Musik- oder Videokapsel in HyperIsland nach unten wischen",
+  "tabHome": "Start",
+  "tabFeatures": "Funktionen",
+  "dualRow": "Zwei Zeilen",
+  "myDevice": "Seite „Mein Gerät“",
+  "smallScreen": "Kleiner Bildschirm für eine Hand",
+  "appearance": "Darstellung",
+  "flyme": "Flyme-Funktionen",
+  "alive": "Alive-Hintergründe",
+  "support": "HyperGO unterstützen",
+  "wechat": "WeChat Pay",
+  "alipay": "Alipay",
+  "binanceId": "Binance-ID",
+  "binanceSteps": "In Binance Pay „Senden“ wählen, diese Binance-ID als Empfänger eingeben und USDT auswählen",
+  "copyBinance": "ID kopieren",
+  "binanceCopied": "Binance-ID kopiert"
+ },
+ "releases": {
+  "1.0.0": "Erste öffentliche Version",
+  "1.1.0": "Größe und Position der ganzen Zeile, sparsamer bei ausgeschaltetem Bildschirm",
+  "1.2.0": "Sieben Sprachen, anheftbare Funktionen",
+  "1.3.0": "Schriftwerkstatt, zweizeilige Statusleiste",
+  "1.4.0": "Neue Startseite, kombiniertes Symbol, Einhand-Ansicht",
+  "1.5.0": "Laufprotokoll, Absturzschutz, Uhrstil in zwei Zeilen",
+  "1.5.1": "Korrekturen: App-Info, Screenshots, Neustart-Hinweis",
+  "1.5.2": "Feiertagseffekte, Einstellungen teilen und Hardwaretemperaturen",
+  "1.5.3": "Korrekturen beim Einstellungsimport, beim Rückgängigmachen von Lichtimporten und beim Windrad zum Kindertag",
+  "1.5.4": "Absturz der Systemoberfläche beim Ausblenden von VoLTE behoben, Monddatum im Benachrichtigungsbereich sowie eigene 5GA-Schrift und Farben im Leistungsmodus",
+  "1.6.0": "Flyme-Bereich mit mBack, Eckfenstern und Seitenindex, sieben Reihen Alive-Hintergründe sowie Korrekturen an der Uhr der Benachrichtigungen und der Akku-Rangliste"
+ }
 }

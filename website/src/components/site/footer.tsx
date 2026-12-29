@@ -31,15 +31,17 @@ export function Footer() {
         </div>
         <nav aria-label={t.footer.pages}>
           <ul className="flex flex-col text-sm sm:gap-1">
-            {[...NAV, { to: "/download", name: "download" } as const].map(
-              (one) => (
-                <li key={one.to}>
-                  <Link to={one.to} className={item}>
-                    {t.nav[one.name]}
-                  </Link>
-                </li>
-              )
-            )}
+            {[
+              ...NAV,
+              { to: "/download", name: "download" } as const,
+              { to: "/sponsor", name: "sponsor" } as const,
+            ].map((one) => (
+              <li key={one.to}>
+                <Link to={one.to} className={item}>
+                  {t.nav[one.name]}
+                </Link>
+              </li>
+            ))}
           </ul>
         </nav>
         <nav aria-label={t.footer.links}>

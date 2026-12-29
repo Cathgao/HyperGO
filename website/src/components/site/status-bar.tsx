@@ -212,7 +212,7 @@ function Island({ atTop }: { atTop: boolean }) {
   const languages = useLanguageLinks()
   const named =
     NAV.find((one) => one.to === path)?.name ??
-    (path === "/download" ? "download" : null)
+    (path === "/download" ? "download" : path === "/sponsor" ? "sponsor" : null)
   const page = named ? t.nav[named] : "HyperGO"
   // Without HyperGO there is no island that could offer anything. Further down it would cover what is being read.
   const offered =

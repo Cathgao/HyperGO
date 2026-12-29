@@ -25,6 +25,8 @@ const pages = LOCALE_IDS.flatMap((locale) => [
 
 export default defineConfig({
   resolve: { tsconfigPaths: true },
+  // The screenshots and the payment codes come from the folders of the app next door.
+  server: { fs: { allow: [".."] } },
   plugins: [
     tailwindcss(),
     // Every page becomes a static file, so any host will do.
