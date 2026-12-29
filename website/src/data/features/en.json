@@ -11,11 +11,11 @@
         "settings": [
           {
             "title": "Row size",
-            "note": "Scales the clock, notification icons and system icons together. Individual icon sizes are applied on top"
+            "note": "Scales the clock, notification icons and system icons together, on the lock screen too. Individual icon sizes are applied on top"
           },
           {
             "title": "Row vertical position",
-            "note": "Positive values move down, negative values move up. Only the top status bar changes, not Control Center or the lock screen"
+            "note": "Positive values move down, negative values move up. The status bar on the lock screen moves along, Control Center stays the same"
           },
           {
             "title": "Show icons hidden in system settings"
@@ -276,6 +276,9 @@
           },
           {
             "title": "Hide the SIM 2 signal"
+          },
+          {
+            "title": "Hide mobile signal while on Wi-Fi"
           },
           {
             "title": "Hide the no-SIM icon"
@@ -653,6 +656,23 @@
             "note": "It gives way under the finger and swings back, without vibration"
           },
           {
+            "title": "Swipe down",
+            "group": "Gesture actions"
+          },
+          {
+            "title": "Tap",
+            "group": "Gesture actions"
+          },
+          {
+            "title": "Double tap",
+            "note": "Once set, a single tap reacts slightly later",
+            "group": "Gesture actions"
+          },
+          {
+            "title": "Press and hold",
+            "group": "Gesture actions"
+          },
+          {
             "title": "Hide the bottom gesture bar",
             "note": "Swipe gestures keep working"
           },
@@ -712,6 +732,23 @@
           },
           {
             "title": "Inactive area at the top"
+          }
+        ]
+      },
+      {
+        "id": "AI_KEY",
+        "title": "AI key",
+        "scopes": [],
+        "settings": [
+          {
+            "title": "Press"
+          },
+          {
+            "title": "Double tap",
+            "note": "Once set, a single press reacts slightly later"
+          },
+          {
+            "title": "Press and hold"
           }
         ]
       },
@@ -1409,7 +1446,7 @@
           },
           {
             "title": "Show the local theme import button",
-            "note": "Import .mtz theme packages on the Me page"
+            "note": "Import .mtz theme packages on the “Me” page. The system no longer resets imported themes and fonts"
           },
           {
             "title": "Show AI wallpaper creation",

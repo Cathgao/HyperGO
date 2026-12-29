@@ -11,11 +11,11 @@
         "settings": [
           {
             "title": "Größe der Leiste",
-            "note": "Skaliert Uhr, Benachrichtigungs- und Systemsymbole gemeinsam. Die Größen einzelner Symbole gelten zusätzlich"
+            "note": "Skaliert Uhr, Benachrichtigungs- und Systemsymbole gemeinsam, auch auf dem Sperrbildschirm. Die Größen einzelner Symbole gelten zusätzlich"
           },
           {
             "title": "Vertikale Position der Leiste",
-            "note": "Positive Werte verschieben nach unten, negative nach oben. Ändert nur die obere Statusleiste, nicht Kontrollzentrum oder Sperrbildschirm"
+            "note": "Positive Werte verschieben nach unten, negative nach oben. Die Statusleiste auf dem Sperrbildschirm bewegt sich mit, das Kontrollzentrum bleibt gleich"
           },
           {
             "title": "Vom System ausgeblendete Symbole anzeigen"
@@ -78,14 +78,14 @@
         "settings": [
           {
             "title": "Kombiniertes Symbol",
-            "note": "Akku, WLAN und Signal beider SIMs in einem Symbol, anstelle des Akkus"
+            "note": "Akku, Wi-Fi und Signal beider SIMs in einem Symbol, anstelle des Akkus"
           },
           {
             "title": "Aussehen"
           },
           {
             "title": "Ersetzte Symbole ausblenden",
-            "note": "WLAN oder Mobilfunksignal des Systems verschwinden, wenn das kombinierte Symbol sie zeigt"
+            "note": "Wi-Fi oder Mobilfunksignal des Systems verschwinden, wenn das kombinierte Symbol sie zeigt"
           },
           {
             "title": "So hoch wie beide Zeilen",
@@ -276,6 +276,9 @@
           },
           {
             "title": "Signal von SIM 2 ausblenden"
+          },
+          {
+            "title": "Mobilfunksignal bei Wi-Fi ausblenden"
           },
           {
             "title": "„Keine SIM“-Symbol ausblenden"
@@ -653,6 +656,23 @@
             "note": "Sie gibt unter dem Finger nach und schwingt zurück, ohne Vibration"
           },
           {
+            "title": "Nach unten wischen",
+            "group": "Gestenaktionen"
+          },
+          {
+            "title": "Antippen",
+            "group": "Gestenaktionen"
+          },
+          {
+            "title": "Doppeltippen",
+            "note": "Danach reagiert einfaches Tippen etwas später",
+            "group": "Gestenaktionen"
+          },
+          {
+            "title": "Gedrückt halten",
+            "group": "Gestenaktionen"
+          },
+          {
             "title": "Untere Gestenleiste ausblenden",
             "note": "Wischgesten funktionieren weiterhin"
           },
@@ -712,6 +732,23 @@
           },
           {
             "title": "Inaktiver Bereich oben"
+          }
+        ]
+      },
+      {
+        "id": "AI_KEY",
+        "title": "KI-Taste",
+        "scopes": [],
+        "settings": [
+          {
+            "title": "Einmal drücken"
+          },
+          {
+            "title": "Doppeltippen",
+            "note": "Danach reagiert einmaliges Drücken etwas später"
+          },
+          {
+            "title": "Gedrückt halten"
           }
         ]
       },
@@ -1409,7 +1446,7 @@
           },
           {
             "title": "Schaltfläche für lokalen Design-Import anzeigen",
-            "note": ".mtz-Designpakete lassen sich auf der Seite „Ich“ importieren"
+            "note": ".mtz-Designpakete lassen sich auf der Seite „Ich“ importieren. Das System setzt importierte Designs und Schriften nicht mehr zurück"
           },
           {
             "title": "Erstellung von KI-Hintergrundbildern anzeigen",
