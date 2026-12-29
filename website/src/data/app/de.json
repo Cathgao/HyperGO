@@ -1,7 +1,7 @@
 {
-  "ref": "v1.6.0-canary",
-  "settings": 431,
-  "pages": 49,
+  "ref": "v1.6.1-canary",
+  "settings": 439,
+  "pages": 50,
   "separator": ", ",
   "categories": [
     {
@@ -112,6 +112,7 @@
     "1.5.2": "Feiertagseffekte, Einstellungen teilen und Hardwaretemperaturen",
     "1.5.3": "Korrekturen beim Einstellungsimport, beim Rückgängigmachen von Lichtimporten und beim Windrad zum Kindertag",
     "1.5.4": "Absturz der Systemoberfläche beim Ausblenden von VoLTE behoben, Monddatum im Benachrichtigungsbereich sowie eigene 5GA-Schrift und Farben im Leistungsmodus",
-    "1.6.0": "Flyme-Bereich mit mBack, Eckfenstern und Seitenindex, sieben Reihen Alive-Hintergründe sowie Korrekturen an der Uhr der Benachrichtigungen und der Akku-Rangliste"
+    "1.6.0": "Flyme-Bereich mit mBack, Eckfenstern und Seitenindex, sieben Reihen Alive-Hintergründe sowie Korrekturen an der Uhr der Benachrichtigungen und der Akku-Rangliste",
+    "1.6.1": "Alle Flyme, Symbole für System-Apps, Aktionen für Gestenleiste und KI-Taste sowie Korrekturen an abstürzenden Alive-Hintergründen und zurückgesetzten Designs"
   }
 }

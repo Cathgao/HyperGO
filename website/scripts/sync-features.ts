@@ -119,6 +119,21 @@ type Row = { title: string; note?: string; group?: string }
 type Page = { id: string; scopes: string[]; rows: Row[] }
 const pages = new Map<string, Page>()
 
+// Rows for a gesture or a key press are named by the trigger. Versions before 1.6.1 have none.
+const triggers = new Map(
+  catalog.includes("KeyTrigger.")
+    ? [
+        ...show(`${KOTLIN}/hook/core/KeyAction.kt`).matchAll(
+          /^ {4}([A-Z_]+)\("nav_key_\w+", R\.string\.(\w+)\)/gm
+        ),
+      ].map(([, id, res]) => [id, res])
+    : []
+)
+const TRIGGER_NOTES: Record<string, string> = {
+  BAR_DOUBLE_TAP: "key_double_tap_summary",
+  AI_DOUBLE_PRESS: "key_double_press_summary",
+}
+
 const entries = catalog.slice(
   catalog.indexOf("MutableList<SettingEntry>.statusBarEntries")
 )
@@ -153,6 +168,15 @@ blocks.forEach((block, i) => {
       (one) => usual.has(one) && !usual.get(one)!.includes("%")
     )
     page.rows.push({ title, note, group })
+  }
+  for (const [, trigger] of body.matchAll(/\bKeyTrigger\.([A-Z_]+)/g)) {
+    const title = triggers.get(trigger)
+    if (!title) throw Error(`no name for ${trigger}`)
+    page.rows.push({
+      title,
+      note: TRIGGER_NOTES[trigger],
+      group: trigger.startsWith("AI_") ? undefined : "key_section",
+    })
   }
 })
 
@@ -235,4 +259,10 @@ for (const locale of LOCALE_IDS) {
 console.log(LOCALE_IDS.join(", "))
 
 // In the style of the rest, so that only real changes show up in the next commit.
-Bun.spawnSync(["bunx", "prettier", "--write", "src/data/app", "src/data/features"])
+Bun.spawnSync([
+  "bunx",
+  "prettier",
+  "--write",
+  "src/data/app",
+  "src/data/features",
+])

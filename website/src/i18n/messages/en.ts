@@ -140,6 +140,10 @@ export const en: Messages = {
     everywhere: "Search all categories",
     suggest: "Suggest a feature",
     notes: {
+      AI_KEY:
+        "Assign it the flashlight, the camera, XiaoAi screen recognition, an app or a command. Only works on phones that have an AI key",
+      FLYME:
+        "mBack, Home screen index, Pull down for reachability, Corner shortcuts, Open in a light window, Window controls, Appearance and motion, Every Flyme, Alive wallpapers, System app icons, Flip a coin",
       ICON_VISIBILITY:
         "Choose which icons appear in the status bar and in Control Center, one by one",
       FONT_WORKSHOP:
@@ -236,8 +240,13 @@ export const en: Messages = {
     ],
     network: "Does HyperGO go online?",
     networkAnswer: [
-      "Since 1.4.0 it can update itself. It looks for a new version at most once a day, you decide whether to download and install it, and you can turn this off in the settings.",
-      "Opening the About page also looks up the star count on GitHub, unless the update check is off. Apart from that, HyperGO does not go online.",
+      "HyperGO goes online only in these cases, and only to GitHub.",
+      "Updates: checked at most once a day. You decide whether to download and install. Opening the “About” page also looks up the number of stars. Turn off update checks in the settings to stop both.",
+      "Files for the Flyme pages: the ringtones and icons of every Flyme are 9.3 MB, and the first visit asks before it downloads them. Some Alive wallpapers need files too, which are downloaded when you tap them. Everything is in <a>HyperGO-Extras</a>, so you can also download it on another device and import the file.",
+    ],
+    uninstall: "What should I do before uninstalling?",
+    uninstallAnswer: [
+      "If you changed the system app icons, tap “Restore HyperOS icons” in “Flyme features > System app icons” first. The icons are kept in the system and do not go away with HyperGO. All other features stop working once you uninstall and restart.",
     ],
     canary: "What does Canary mean?",
     canaryAnswer: [

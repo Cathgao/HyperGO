@@ -144,6 +144,10 @@ export const fr: Messages = {
     everywhere: "Chercher dans toutes les catégories",
     suggest: "Proposer une fonction",
     notes: {
+      AI_KEY:
+        "Attribuez-lui la lampe de poche, l’appareil photo, la reconnaissance d’écran XiaoAi, une appli ou une commande. Uniquement sur les téléphones dotés d’une touche IA",
+      FLYME:
+        "mBack, Index de l’accueil, Accès à une main, Raccourcis des coins, Ouvrir en petite fenêtre, Commandes de fenêtre, Style et animations, Tous les Flyme, Fonds d’écran Alive, Icônes des applis système, Pile ou face",
       ICON_VISIBILITY:
         "Choisissez une à une les icônes affichées dans la barre d’état et le centre de contrôle",
       FONT_WORKSHOP:
@@ -243,8 +247,13 @@ export const fr: Messages = {
     ],
     network: "HyperGO se connecte-t-il à Internet ?",
     networkAnswer: [
-      "Depuis la 1.4.0, la mise à jour se fait dans l’appli. HyperGO cherche une nouvelle version au plus une fois par jour, vous décidez du téléchargement et de l’installation, et la recherche peut être désactivée dans les paramètres.",
-      "La page « À propos » lit aussi le nombre d’étoiles sur GitHub, sauf si la recherche de mises à jour est désactivée. En dehors de cela, HyperGO ne se connecte pas.",
+      "HyperGO ne se connecte que dans les cas suivants, et uniquement à GitHub.",
+      "Mises à jour : une vérification par jour au maximum. C’est vous qui décidez de télécharger et d’installer. L’ouverture de la page « À propos » consulte aussi le nombre d’étoiles. Désactivez la recherche de mises à jour dans les paramètres pour arrêter les deux.",
+      "Fichiers des pages Flyme : les sonneries et les icônes de tous les Flyme pèsent 9,3 Mo, et la première visite vous demande avant de les télécharger. Certains fonds d’écran Alive ont aussi besoin de fichiers, téléchargés quand vous les touchez. Tout se trouve dans <a>HyperGO-Extras</a> : vous pouvez aussi télécharger sur un autre appareil et importer le fichier.",
+    ],
+    uninstall: "Que faire avant de désinstaller ?",
+    uninstallAnswer: [
+      "Si vous avez changé les icônes des applis système, touchez d’abord « Rétablir les icônes de HyperOS » dans « Fonctions Flyme > Icônes des applis système ». Ces icônes sont enregistrées dans le système et ne partent pas avec HyperGO. Toutes les autres fonctions cessent d’agir après la désinstallation et un redémarrage.",
     ],
     canary: "Que veut dire Canary ?",
     canaryAnswer: [

@@ -11,11 +11,11 @@
         "settings": [
           {
             "title": "Taille de la ligne",
-            "note": "Redimensionne ensemble l’horloge, les icônes de notification et les icônes système. La taille propre à chaque icône s’applique en plus"
+            "note": "Redimensionne ensemble l’horloge, les icônes de notification et les icônes système, y compris sur l’écran de verrouillage. La taille propre à chaque icône s’applique en plus"
           },
           {
             "title": "Position verticale de la ligne",
-            "note": "Une valeur positive déplace vers le bas, une valeur négative vers le haut. Seule la barre d’état du haut change, pas le centre de contrôle ni l’écran de verrouillage"
+            "note": "Une valeur positive déplace vers le bas, une valeur négative vers le haut. La barre d’état de l’écran de verrouillage suit, le centre de contrôle ne change pas"
           },
           {
             "title": "Afficher les icônes masquées dans Paramètres"
@@ -276,6 +276,9 @@
           },
           {
             "title": "Masquer le signal de la SIM 2"
+          },
+          {
+            "title": "Masquer le signal mobile en Wi-Fi"
           },
           {
             "title": "Masquer l’icône « Aucune SIM »"
@@ -653,6 +656,23 @@
             "note": "Elle cède sous le doigt puis revient, sans vibration"
           },
           {
+            "title": "Glisser vers le bas",
+            "group": "Actions des gestes"
+          },
+          {
+            "title": "Appui bref",
+            "group": "Actions des gestes"
+          },
+          {
+            "title": "Double appui",
+            "note": "Une fois défini, l’appui simple réagit un peu plus tard",
+            "group": "Actions des gestes"
+          },
+          {
+            "title": "Appui long",
+            "group": "Actions des gestes"
+          },
+          {
             "title": "Masquer la barre de gestes du bas",
             "note": "Les gestes de balayage continuent de fonctionner"
           },
@@ -712,6 +732,23 @@
           },
           {
             "title": "Zone inactive en haut"
+          }
+        ]
+      },
+      {
+        "id": "AI_KEY",
+        "title": "Touche IA",
+        "scopes": [],
+        "settings": [
+          {
+            "title": "Appui simple"
+          },
+          {
+            "title": "Double appui",
+            "note": "Une fois défini, l’appui simple réagit un peu plus tard"
+          },
+          {
+            "title": "Appui long"
           }
         ]
       },
@@ -1409,7 +1446,7 @@
           },
           {
             "title": "Afficher le bouton d’importation de thèmes locaux",
-            "note": "Importez des packages de thème .mtz depuis la page Moi"
+            "note": "Importez des packages de thème .mtz depuis la page Moi. Le système ne réinitialise plus les thèmes et polices importés"
           },
           {
             "title": "Afficher la création de fonds d’écran par IA",

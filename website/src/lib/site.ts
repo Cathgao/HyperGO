@@ -16,6 +16,8 @@ export const LINKS = {
   releases: `${REPO_URL}/releases`,
   issues: `${REPO_URL}/issues/new/choose`,
   license: `${REPO_URL}/blob/main/LICENSE`,
+  /** Pictures and sounds that the app downloads when they are wanted. */
+  extras: "https://github.com/EggFine/HyperGO-Extras",
   modules: "https://modules.lsposed.org/module/com.eggfine.hypergo/",
 } as const
 

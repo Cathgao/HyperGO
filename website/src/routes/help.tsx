@@ -39,7 +39,19 @@ function Help() {
     {
       id: "network",
       question: help.network,
-      answer: paragraphs(help.networkAnswer),
+      answer: help.networkAnswer.map((text) => (
+        <p key={text}>
+          <Linked
+            text={text}
+            link={(words) => <a href={LINKS.extras}>{words}</a>}
+          />
+        </p>
+      )),
+    },
+    {
+      id: "uninstall",
+      question: help.uninstall,
+      answer: paragraphs(help.uninstallAnswer),
     },
     {
       id: "canary",
