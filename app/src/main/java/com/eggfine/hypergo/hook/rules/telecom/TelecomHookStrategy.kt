@@ -37,6 +37,8 @@ class TelecomHookStrategy : HookStrategy {
     override val id: String = "telecom_mmi_and_clean"
     override val targetPackage: String = "com.android.server.telecom"
 
+    override fun matchesProcess(processName: String?): Boolean = matchesSystemOr(processName)
+
     override fun isEnabled(config: HookConfigStore): Boolean {
         return config.moduleEnabled
     }

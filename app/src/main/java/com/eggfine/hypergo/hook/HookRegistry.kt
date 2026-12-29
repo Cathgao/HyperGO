@@ -98,6 +98,8 @@ import com.eggfine.hypergo.hook.rules.systemui.statusbar.StatusBarRowLayoutStrat
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.SystemIconExtras
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.WifiIconHookStrategy
 import com.eggfine.hypergo.hook.rules.telecom.InCallUiHookStrategy
+import com.eggfine.hypergo.hook.rules.telecom.FlymeRingStrategy
+import com.eggfine.hypergo.hook.rules.telecom.RingBridge
 import com.eggfine.hypergo.hook.rules.telecom.TelecomHookStrategy
 import com.eggfine.hypergo.hook.rules.theme.AliveHomeColorsStrategy
 import com.eggfine.hypergo.hook.rules.theme.FlymeIconsStrategy
@@ -123,6 +125,7 @@ internal object HookRegistry {
         AliveKeyguardStrategy(),
         AliveFreezeStrategy(),
         FlymeIconsStrategy(),
+        RingBridge.Strategy(),
         WirelessAdbKeepAliveStrategy(),
         SystemImeOptimizationStrategy()
     )
@@ -142,7 +145,7 @@ internal object HookRegistry {
         "com.android.providers.downloads" -> listOf(DownloadProviderHookStrategy())
         "com.android.providers.downloads.ui" -> listOf(DownloadUiHookStrategy())
         "com.android.quicksearchbox" -> listOf(QuickSearchEngineStrategy())
-        "com.android.server.telecom" -> listOf(TelecomHookStrategy())
+        "com.android.server.telecom" -> listOf(TelecomHookStrategy(), FlymeRingStrategy())
         "com.android.settings" -> listOf(
             SettingsHookStrategy(),
             MyDevicePageStrategy(),

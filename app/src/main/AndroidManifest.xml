@@ -7,6 +7,9 @@
     <!-- Opens the package installer with an update that was downloaded in the app -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
+    <!-- Ringtones of Flyme come with a rhythm for the motor, also when they are only tried -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
     <!-- HyperOS asks the user before an app may list installed apps; only the app picker needs it -->
     <uses-permission android:name="com.android.permission.GET_INSTALLED_APPS" />
 

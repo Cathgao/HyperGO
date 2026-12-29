@@ -32,6 +32,7 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
@@ -70,13 +71,15 @@ fun rememberSharePicture(draft: ShareDraft): SharePicture? {
     val resources = LocalResources.current
     val lightNames = draft.lights.filter { it.id in draft.selectedLights }.map { it.name }
     val lightLabel = stringResource(R.string.page_light_workshop)
+    val wallpaperNames = draft.wallpapers.filter { it.id in draft.selectedWallpapers }.map { it.name }
+    val wallpaperLabel = stringResource(R.string.alive_title)
     val separator = stringResource(R.string.list_separator)
     return remember(draft) {
         val code = QrCode.of(SharedConfigCodec.encode(Sharing.create(draft))) ?: return@remember null
         // One line for each page: many values only say that something is "custom".
         val lines = draft.selected.groupBy { it.page }.map { (page, entries) ->
             resources.getString(page.titleRes) to entries.map { it.title(resources) }.distinct().joinToString(separator)
-        } + lightNames.map { lightLabel to it }
+        } + lightNames.map { lightLabel to it } + wallpaperNames.map { wallpaperLabel to it }
         SharePicture(
             name = draft.name,
             config = draft.shown,
@@ -153,7 +156,7 @@ fun SharePictureCard(picture: SharePicture) {
 }
 
 @Composable
-private fun CodeSquares(code: BitMatrix) = Canvas(Modifier.size(268.dp)) {
+internal fun CodeSquares(code: BitMatrix, side: Dp = 268.dp) = Canvas(Modifier.size(side)) {
     // Whole pixels only, so that no square is wider than another.
     val square = (size.width / code.width).toInt().coerceAtLeast(1).toFloat()
     val start = ((size.width - square * code.width) / 2f).toInt().toFloat()

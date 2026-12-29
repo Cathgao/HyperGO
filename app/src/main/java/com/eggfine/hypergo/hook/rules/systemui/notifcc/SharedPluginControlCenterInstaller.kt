@@ -134,12 +134,11 @@ internal object SharedPluginControlCenterInstaller {
             for ((idx, ctor) in adapterCls.declaredConstructors.withIndex()) {
                 if (ctor.parameterCount >= 10) {
                     ReflectHelper.hookAfter(module, "plugin_cc_adapter_init_$idx", ctor) { chain, _ ->
+                        // Only remembered: the adapter is made while its controller is being made. Asking for the
+                        // controller here makes a second one, and System UI crashes over that at every start.
+                        // The panel sets the columns before it is shown, and that goes through "setSpan" below.
                         val adapter = chain.thisObject ?: return@hookAfter
                         synchronized(mainPanelAdapters) { mainPanelAdapters.add(adapter) }
-                        val cols = resolveCustomCols(config)
-                        if (cols != 0 && cols != 4 && isStandardFourColPanel(adapter)) {
-                            ReflectHelper.invokeMethod(adapter, "setSpan", lcmWithFour(cols))
-                        }
                     }?.let { handles.add(it) }
                 }
             }

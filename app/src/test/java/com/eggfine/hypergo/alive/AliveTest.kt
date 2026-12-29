@@ -300,7 +300,7 @@ class AliveTest {
     }
 
     /** The JSON classes of Android are only stubs here. */
-    private class Json(private val text: String) {
+    internal class Json(private val text: String) {
         private var at = 0
 
         fun read(): Any {

@@ -34,6 +34,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -42,6 +43,9 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.eggfine.hypergo.R
+import com.eggfine.hypergo.alive.AliveDesign
+import com.eggfine.hypergo.alive.AliveSettings
+import com.eggfine.hypergo.alive.hasFiles
 import com.eggfine.hypergo.data.CustomLight
 import com.eggfine.hypergo.ui.catalog.ConfigSnapshot
 import com.eggfine.hypergo.ui.catalog.SettingEntry
@@ -56,6 +60,8 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoPageList
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.LocalHyperGoColors
 import com.eggfine.hypergo.ui.screens.engineering.PageText
+import com.eggfine.hypergo.ui.screens.modules.AliveStill
+import com.eggfine.hypergo.ui.screens.modules.title
 import com.eggfine.hypergo.ui.screens.engineering.Tag
 import com.eggfine.hypergo.ui.screens.engineering.Tone
 import kotlinx.coroutines.launch
@@ -85,7 +91,7 @@ fun ShareSettingsPage(
         }
     ) { padding ->
         HyperGoPageList(padding, modifier) {
-            if (pages.isEmpty() && draft.lights.isEmpty()) {
+            if (pages.isEmpty() && draft.lights.isEmpty() && draft.wallpapers.isEmpty()) {
                 item { Note(stringResource(R.string.share_nothing)) }
                 return@HyperGoPageList
             }
@@ -103,7 +109,9 @@ fun ShareSettingsPage(
                 Note(
                     listOfNotNull(
                         stringResource(R.string.share_left_out).takeIf { hasLeftOut },
-                        stringResource(R.string.share_without_files).takeIf { Sharing.needsFiles(draft.shown) }
+                        stringResource(R.string.share_without_files).takeIf {
+                            Sharing.needsFiles(draft.shown) || draft.wallpapers.any { it.id in draft.selectedWallpapers && it.hasFiles }
+                        }
                     ).joinToString("\n")
                 )
             }
@@ -124,6 +132,9 @@ fun ShareSettingsPage(
             }
             if (draft.lights.isNotEmpty()) item(key = "lights") {
                 LightGroup(draft.lights, draft.selectedLights) { onChange(draft.copy(selectedLights = it)) }
+            }
+            if (draft.wallpapers.isNotEmpty()) item(key = "wallpapers") {
+                WallpaperGroup(draft.wallpapers, draft.selectedWallpapers) { onChange(draft.copy(selectedWallpapers = it)) }
             }
         }
     }
@@ -168,6 +179,8 @@ fun ImportSettingsPage(
     val pages = remember(draft.changes) { draft.changes.groupBy { it.page }.toList() }
     val risks = draft.risks
     val room = draft.lightRoom(storedLightCount)
+    val context = LocalContext.current
+    val space = remember { (AliveDesign.MAX_COUNT - AliveSettings.of(context).designs.size).coerceAtLeast(0) }
 
     PageWithButtons(
         contentPadding = contentPadding,
@@ -176,7 +189,7 @@ fun ImportSettingsPage(
                 text = stringResource(R.string.import_button, draft.count),
                 onClick = { if (risks.isEmpty()) onImport() else asksAboutRisks = true },
                 isPrimary = true,
-                enabled = draft.count > 0 && draft.selectedLights.size <= room,
+                enabled = draft.count > 0 && draft.selectedLights.size <= room && draft.selectedWallpapers.size <= space,
                 modifier = Modifier.weight(1f)
             )
         }
@@ -187,13 +200,14 @@ fun ImportSettingsPage(
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         val colors = LocalHyperGoColors.current
                         val title = draft.name.ifEmpty {
-                            stringResource(if (draft.backup != null) R.string.full_backup else R.string.import_untitled)
+                            stringResource(if (draft.isBackup) R.string.full_backup else R.string.import_untitled)
                         }
                         PageText(title, colors.primaryText, 18.sp)
                         val lines = listOfNotNull(
                             if (draft.availableCount == 0) stringResource(R.string.import_same)
                             else stringResource(R.string.import_would_change, draft.availableCount),
                             if (draft.selectedLights.size > room) stringResource(R.string.import_light_room, room, draft.selectedLights.size) else null,
+                            if (draft.selectedWallpapers.size > space) stringResource(R.string.import_wallpaper_room, space, draft.selectedWallpapers.size) else null,
                             draft.unknownCount.takeIf { it > 0 }?.let { stringResource(R.string.import_newer, it) },
                             stringResource(R.string.share_without_files).takeIf { Sharing.needsFiles(draft.imported) && !Sharing.needsFiles(draft.current) }
                         )
@@ -220,6 +234,17 @@ fun ImportSettingsPage(
             }
             if (draft.lights.isNotEmpty()) item(key = "lights") {
                 LightGroup(draft.lights, draft.selectedLights) { onChange(draft.copy(selectedLights = it)) }
+            }
+            if (draft.wallpapers.isNotEmpty()) item(key = "wallpapers") {
+                WallpaperGroup(draft.wallpapers, draft.selectedWallpapers) { onChange(draft.copy(selectedWallpapers = it)) }
+            }
+            if (draft.alive.isNotEmpty()) item(key = "alive") {
+                HyperGoCard {
+                    CheckRow(isChecked = draft.withAlive, onChange = { onChange(draft.copy(withAlive = it)) }) {
+                        PageText(stringResource(R.string.import_alive), LocalHyperGoColors.current.primaryText, 16.sp)
+                    }
+                }
+                Spacer(Modifier.height(6.dp))
             }
             if (draft.backup != null) item(key = "others") {
                 HyperGoCard {
@@ -385,6 +410,23 @@ private fun LightGroup(lights: List<CustomLight>, selected: Set<String>, onSelec
             if (index > 0) HyperGoDivider()
             CheckRow(isChecked = light.id in selected, onChange = { onSelect(if (it) selected + light.id else selected - light.id) }) {
                 PageText(light.name.ifBlank { stringResource(R.string.light_mine) }, LocalHyperGoColors.current.primaryText, 16.sp)
+            }
+        }
+    }
+    Spacer(Modifier.height(6.dp))
+}
+
+@Composable
+private fun WallpaperGroup(wallpapers: List<AliveDesign>, selected: Set<String>, onSelect: (Set<String>) -> Unit) {
+    HyperGoSectionTitle(stringResource(R.string.alive_title))
+    HyperGoCard {
+        wallpapers.forEachIndexed { index, design ->
+            if (index > 0) HyperGoDivider()
+            CheckRow(isChecked = design.id in selected, onChange = { onSelect(if (it) selected + design.id else selected - design.id) }) {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    AliveStill(remember(design) { design.wallpaper() }, 32.dp)
+                    PageText(design.wallpaper().title(), LocalHyperGoColors.current.primaryText, 16.sp)
+                }
             }
         }
     }

@@ -8,6 +8,7 @@ import android.os.Looper
 import com.eggfine.hypergo.alive.*
 import com.eggfine.hypergo.alive.MusicColors.rgb
 import com.eggfine.hypergo.alive.gl.*
+import java.io.File
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.max
@@ -15,14 +16,32 @@ import kotlin.math.min
 import kotlin.math.sin
 import kotlin.random.Random
 
+/** The photo of the lock screen, or `null` for the sample, and the one of the home screen if it has its own. */
+internal data class PhotoFiles(val lock: File?, val home: File?)
+
+/** How strong the effects are, as shares of the original, and the colours that do not come from the photo. */
+internal data class PhotoTune(
+    val lockLight: Float = 1f, val homeLight: Float = 1f, val dim: Float = .4f,
+    val lensSize: Float = 1f, val lensBlur: Float = 1f, val lensSpin: Float = 1f,
+    val rodWidth: Float = 1f, val rodForce: Float = 1f, val wave: Float = 1f, val grain: Float = 1f, val frost: Float = 1f,
+    val blur: Float = 1f, val speed: Float = 1f,
+    val lockFlat: Int = 0x808080, val homeFlat: Int = 0x808080, val play: List<Int?> = listOf(null, null, null)
+)
+
 /** Which effect each screen has. The numbers are those of the original. */
-internal class PhotoSetup(
-    val aod: Int, val lock: Int, val home: Int, val lockColor: Int, val homeColor: Int, val shift: Float, val homeShift: Float
+internal data class PhotoSetup(
+    val aod: Int, val lock: Int, val home: Int, val lockColor: Int, val homeColor: Int, val shift: Float, val homeShift: Float,
+    val files: PhotoFiles, val tune: PhotoTune = PhotoTune()
 ) {
-    fun with(aod: Int = this.aod, lock: Int = this.lock, home: Int = this.home, lockColor: Int = this.lockColor, homeColor: Int = this.homeColor) =
-        PhotoSetup(aod, lock, home, lockColor, homeColor, shift, homeShift)
+    /** Whether a picture that is already there can turn into [other], as it needs the same programs and photos. */
+    fun fits(other: PhotoSetup) = aod == other.aod && lock == other.lock && home == other.home && files == other.files &&
+        (tune.homeLight == tune.lockLight) == (other.tune.homeLight == other.tune.lockLight)
 
     companion object {
+        // The names of the files of a design.
+        const val PHOTO = "photo"
+        const val HOME_PHOTO = "home_photo"
+
         const val AOD = "photo_aod"
         const val LOCK = "photo_lock"
         const val HOME = "photo_home"
@@ -47,17 +66,41 @@ internal class PhotoSetup(
         const val HOME_BLUR = 7
         const val HOME_FLAT = 8
 
-        fun of(context: Context): PhotoSetup {
+        /** The choice after black, white and the three colours of the photo. */
+        const val OWN_COLOR = 5
+
+        fun of(context: Context, design: AliveDesign? = null): PhotoSetup = if (design == null) shared(context) else own(context, design)
+
+        private fun own(context: Context, design: AliveDesign): PhotoSetup {
+            fun number(key: String) = design.numbers[key] ?: AliveKnobs.number(AliveSeries.PHOTO, key).usual
+            fun light(scene: AliveScene) = design.numbers[AliveDesign.slot(AliveKnobs.LIGHT, scene, false)] ?: 1f
+            val aod = number(AOD).toInt().let { if (it in AOD_CLIPS && !OriginalFiles.hasClips(context) || it in 6 until AOD_DIM) AOD_LENS else it }
+            return PhotoSetup(
+                aod, number(LOCK).toInt(), number(HOME).toInt(), number(LOCK_COLOR).toInt(), number(HOME_COLOR).toInt(), number(SHIFT), number(HOME_SHIFT),
+                // A design from somebody else comes without its photo.
+                PhotoFiles(AliveFiles.photo(context, design.texts[PHOTO]) ?: AlivePhotos.shared(context, false), AliveFiles.photo(context, design.texts[HOME_PHOTO])),
+                PhotoTune(
+                    light(AliveScene.KEYGUARD), light(AliveScene.UNLOCKED), number(AliveKnobs.DIM),
+                    number(AliveKnobs.LENS_SIZE), number(AliveKnobs.LENS_BLUR), number(AliveKnobs.LENS_SPIN),
+                    number(AliveKnobs.ROD_WIDTH), number(AliveKnobs.ROD_FORCE), number(AliveKnobs.WAVE), number(AliveKnobs.GRAIN), number(AliveKnobs.FROST),
+                    number(AliveKnobs.BLUR), number(AliveKnobs.SPEED),
+                    design.colors["flat_lock"] ?: 0x808080, design.colors["flat_home"] ?: 0x808080, (1..3).map { design.colors["play$it"] }
+                )
+            )
+        }
+
+        private fun shared(context: Context): PhotoSetup {
             val s = AliveSettings.of(context)
             val aod = s.int(AOD, AOD_LENS).let { if (it in AOD_CLIPS && !OriginalFiles.hasClips(context)) AOD_LENS else it }
             return PhotoSetup(aod, s.int(LOCK, LOCK_RODS), s.int(HOME, HOME_PLAIN), s.int(LOCK_COLOR), s.int(HOME_COLOR),
-                s.int(SHIFT, 50) / 100f, s.int(HOME_SHIFT, 50) / 100f)
+                s.int(SHIFT, 50) / 100f, s.int(HOME_SHIFT, 50) / 100f, PhotoFiles(AlivePhotos.shared(context, false), AlivePhotos.shared(context, true)))
         }
 
-        /** Black, white, and the three colours of the photo. */
-        fun flat(choice: Int, photo: IntArray): Int = when (choice) {
+        /** Black, white, the three colours of the photo, and one of the user's [own]. */
+        fun flat(choice: Int, photo: IntArray, own: Int): Int = when (choice) {
             0 -> 0
             1 -> 0xffffff
+            OWN_COLOR -> own
             else -> photo[(choice - 2).coerceIn(photo.indices)]
         }
     }
@@ -67,7 +110,7 @@ internal class PhotoSetup(
  * The user's own photo. While the screen is off it hides in a small shape, on the lock screen it
  * lies behind glass, and the home screen shows it plainly, softly or as a play of its colours.
  */
-internal class PhotoRenderer(private val context: Context, private val setup: PhotoSetup) : AliveRenderer() {
+internal class PhotoRenderer(private val context: Context, private var setup: PhotoSetup) : AliveRenderer() {
     private val crop = GlProgram(Shaders.SCREEN_VERTEX, PhotoShaders.CROP)
     private val shown = GlProgram(Shaders.SCREEN_VERTEX, PhotoShaders.SHOW)
     private val fill = GlProgram(Shaders.SCREEN_VERTEX, PhotoShaders.FILL)
@@ -143,20 +186,21 @@ internal class PhotoRenderer(private val context: Context, private val setup: Ph
         homePicture = null
         blurred = null
         dropSources()
-        val own = AlivePhotos.has(context, true)
-        val photo = AlivePhotos.load(context, false, width, height)
+        val own = setup.files.home != null
+        val tune = setup.tune
+        val photo = AlivePhotos.load(setup.files.lock, width, height)
         colors = AlivePhotos.colors(photo)
-        lockPhoto = cut(photo, setup.shift)
-        photo.recycle()
+        lockPhoto = cut(photo, setup.shift, tune.lockLight)
         if (own) {
-            val second = AlivePhotos.load(context, true, width, height)
+            val second = AlivePhotos.load(setup.files.home, width, height)
             homeColors = AlivePhotos.colors(second)
-            homePhoto = cut(second, setup.homeShift)
+            homePhoto = cut(second, setup.homeShift, tune.homeLight)
             second.recycle()
         } else {
             homeColors = colors
-            homePhoto = null
+            homePhoto = if (tune.homeLight == tune.lockLight) null else cut(photo, setup.shift, tune.homeLight)
         }
+        photo.recycle()
         if (scene == AliveScene.AOD) { lens.jump(lensScene(scene)); shape.jump(clipScene(scene)) }
     }
 
@@ -169,12 +213,12 @@ internal class PhotoRenderer(private val context: Context, private val setup: Ph
     private fun whole(photo: Bitmap) = Source(GlTexture.of(photo).also { it.shrinkable() }, photo.width.toFloat() / photo.height)
 
     /** The part of the photo that fills the screen. */
-    private fun cut(photo: Bitmap, shift: Float): GlTarget {
+    private fun cut(photo: Bitmap, shift: Float, light: Float): GlTarget {
         val source = whole(photo)
-        return GlTarget(width, height).also { cut(source, shift, it) }.also { source.picture.delete() }
+        return GlTarget(width, height).also { cut(source, shift, light, it) }.also { source.picture.delete() }
     }
 
-    private fun cut(source: Source, shift: Float, target: GlTarget) {
+    private fun cut(source: Source, shift: Float, light: Float, target: GlTarget) {
         val here = width.toFloat() / height
         val w = min(1f, here / source.aspect)
         val h = min(1f, source.aspect / here)
@@ -182,15 +226,42 @@ internal class PhotoRenderer(private val context: Context, private val setup: Ph
             crop.use()
             crop.texture("uPicture", source.picture)
             crop.set("uPart", (1f - w) * shift, (1f - h) * shift, w, h)
+            crop.set("uLight", light)
             screen.draw()
         }
     }
 
     override fun place(lock: Float, home: Float) {
-        fun of(home: Boolean) = AlivePhotos.load(context, home, width, height).let { photo -> whole(photo).also { photo.recycle() } }
-        lockPhoto?.let { cut(lockSource ?: of(false).also { new -> lockSource = new }, lock, it) }
-        homePhoto?.let { cut(homeSource ?: of(true).also { new -> homeSource = new }, home, it) }
+        fun of(file: File?) = AlivePhotos.load(file, width, height).let { photo -> whole(photo).also { photo.recycle() } }
+        fun lockSource() = lockSource ?: of(setup.files.lock).also { lockSource = it }
+        lockPhoto?.let { cut(lockSource(), lock, setup.tune.lockLight, it) }
+        homePhoto?.let {
+            if (setup.files.home == null) cut(lockSource(), lock, setup.tune.homeLight, it)
+            else cut(homeSource ?: of(setup.files.home).also { new -> homeSource = new }, home, setup.tune.homeLight, it)
+        }
         blurred = null
+    }
+
+    /** The same photos with other numbers, at once. Another effect needs other programs. */
+    fun take(next: PhotoSetup): Boolean {
+        val old = setup
+        if (!old.fits(next)) return false
+        setup = next
+        if (old.shift != next.shift || old.homeShift != next.homeShift || old.tune.lockLight != next.tune.lockLight || old.tune.homeLight != next.tune.homeLight)
+            place(next.shift, next.homeShift)
+        blurred = null
+        rods.jump(rodScene(scene))
+        lens.jump(lensScene(scene))
+        if (!seen) dropSources()
+        return true
+    }
+
+    private var seen = false
+
+    override fun visible(visible: Boolean) {
+        seen = visible
+        // The whole photos are large.
+        if (!visible) dropSources()
     }
 
     private fun dropSources() {
@@ -245,7 +316,7 @@ internal class PhotoRenderer(private val context: Context, private val setup: Ph
         val wide = if (wavy) .072f else .076f
         return when (scene) {
             AliveScene.AOD -> floatArrayOf(.87f, wide, 1f, 0f, 0f)
-            AliveScene.KEYGUARD -> floatArrayOf(1f, if (wavy) .05f else .04f, 0f, .03f, if (wavy) .007f else 0f)
+            AliveScene.KEYGUARD -> setup.tune.let { floatArrayOf(1f, (if (wavy) .05f else .04f) * it.rodWidth, 0f, .03f * it.rodForce, if (wavy) .007f * it.rodForce else 0f) }
             AliveScene.UNLOCKED -> floatArrayOf(1f, wide, 1f, 0f, 0f)
         }
     }
@@ -255,7 +326,7 @@ internal class PhotoRenderer(private val context: Context, private val setup: Ph
         val tall = height.toFloat() / width
         val whole = max(1.24f, .01f + kotlin.math.hypot(1f, tall) / 2f)
         return when (scene) {
-            AliveScene.AOD -> floatArrayOf(22f, 1f, .22f, .5f, (.5f + .335f) * tall, 9f / .22f, 0f)
+            AliveScene.AOD -> setup.tune.let { floatArrayOf(22f * it.lensBlur, 1f, .22f * it.lensSize, .5f, (.5f + .335f) * tall, 9f / .22f / (it.lensSize * it.lensSize), 0f) }
             AliveScene.KEYGUARD -> floatArrayOf(0f, 0f, whole, .5f, .5f * tall, 0f, -149f)
             AliveScene.UNLOCKED -> floatArrayOf(16f, 0f, whole, .5f, .5f * tall, 0f, -149f)
         }
@@ -274,10 +345,10 @@ internal class PhotoRenderer(private val context: Context, private val setup: Ph
     }
 
     override fun advance(seconds: Float, speed: Float): Boolean {
-        time += seconds * speed
+        time += seconds * speed * setup.tune.speed
         val goal = if (scene == AliveScene.AOD) 1f else 0f
         turning += (goal - turning).coerceIn(-seconds / .024f, seconds / .65f)
-        if (scene == AliveScene.AOD) turn = (turn + 40f * seconds * turning * speed).mod(360f)
+        if (scene == AliveScene.AOD) turn = (turn + 40f * setup.tune.lensSpin * seconds * turning * speed).mod(360f)
         else if (turn != 0f) {
             // Upright again within a blink.
             if (turn > 180f) turn -= 360f
@@ -304,7 +375,7 @@ internal class PhotoRenderer(private val context: Context, private val setup: Ph
             }
             away >= 1f -> Unit
             setup.aod == PhotoSetup.AOD_LENS && (lens.running || scene == AliveScene.AOD) -> drawLens(lock, night)
-            setup.aod == PhotoSetup.AOD_DIM -> layer(lock, 1f, 1f + (.4f - 1f) * dim.now[0], night)
+            setup.aod == PhotoSetup.AOD_DIM -> layer(lock, 1f, 1f + (setup.tune.dim - 1f) * dim.now[0], night)
             setup.aod == PhotoSetup.AOD_BLACK -> layer(lock, 1f, 1f - mix.now[0], night)
             else -> layer(lock, 1f, 1f, night)
         }
@@ -384,7 +455,7 @@ internal class PhotoRenderer(private val context: Context, private val setup: Ph
         val part = if (setup.lock == PhotoSetup.LOCK_FLAT) .02f else 1f
         val target = lockPicture ?: target(part).also { lockPicture = it }
         target.draw {
-            if (setup.lock == PhotoSetup.LOCK_FLAT) fill(PhotoSetup.flat(setup.lockColor, colors)) else {
+            if (setup.lock == PhotoSetup.LOCK_FLAT) fill(PhotoSetup.flat(setup.lockColor, colors, setup.tune.lockFlat)) else {
                 val glass = glass!!
                 glass.use()
                 glass.texture("uPicture", photo)
@@ -392,7 +463,8 @@ internal class PhotoRenderer(private val context: Context, private val setup: Ph
                     glass.texture("uGrain", grain!!, 1)
                     glass.texture("uCloud", cloud!!, 2)
                     // Eight texels are one grain, and a grain is 6.7 by 8.4 pixels on a screen 1080 wide.
-                    glass.set("uTile", 1080f / 429f, 1080f / 538f * height / width)
+                    glass.set("uTile", 1080f / 429f / setup.tune.grain, 1080f / 538f * height / width / setup.tune.grain)
+                    glass.set("uPush", .1f * setup.tune.frost)
                     glass.set("uOffset", cloudX, cloudY)
                     glass.set("uFlat", frost.now[0])
                     glass.set("uFront", frost.now[1])
@@ -403,7 +475,7 @@ internal class PhotoRenderer(private val context: Context, private val setup: Ph
                     glass.set("uPitch", v[1])
                     glass.set("uFront", v[2])
                     glass.set("uForce", v[3], v[4])
-                    glass.set("uWave", if (setup.lock == PhotoSetup.LOCK_WAVES) .045f else 0f)
+                    glass.set("uWave", if (setup.lock == PhotoSetup.LOCK_WAVES) .045f * setup.tune.wave else 0f)
                 }
                 screen.draw()
             }
@@ -415,7 +487,7 @@ internal class PhotoRenderer(private val context: Context, private val setup: Ph
     private fun home(): GlTexture {
         val photo = (homePhoto ?: lockPhoto)!!.texture
         when (setup.home) {
-            PhotoSetup.HOME_BLUR -> return blurred ?: homeSoft.of(photo, 22f * width / 1080f).also { blurred = it }
+            PhotoSetup.HOME_BLUR -> return blurred ?: homeSoft.of(photo, 22f * setup.tune.blur * width / 1080f).also { blurred = it }
             in PhotoSetup.HOME_MOVING, PhotoSetup.HOME_FLAT -> Unit
             else -> return photo
         }
@@ -423,11 +495,11 @@ internal class PhotoRenderer(private val context: Context, private val setup: Ph
         val target = homePicture ?: target(part).also { homePicture = it }
         target.draw {
             val play = play
-            if (play == null) fill(PhotoSetup.flat(setup.homeColor, homeColors)) else {
+            if (play == null) fill(PhotoSetup.flat(setup.homeColor, homeColors, setup.tune.homeFlat)) else {
                 play.use()
-                play.set3("uOne", homeColors[0].rgb())
-                play.set3("uTwo", homeColors[1].rgb())
-                play.set3("uThree", homeColors[2].rgb())
+                play.set3("uOne", playColor(0))
+                play.set3("uTwo", playColor(1))
+                play.set3("uThree", playColor(2))
                 play.set("uSize", target.texture.width.toFloat(), target.texture.height.toFloat())
                 play.set("uTime", time)
                 if (setup.home <= 1) play.set("uKind", setup.home.toFloat())
@@ -436,6 +508,11 @@ internal class PhotoRenderer(private val context: Context, private val setup: Ph
             }
         }
         return target.texture
+    }
+
+    private fun playColor(n: Int): FloatArray {
+        val color = (setup.tune.play[n] ?: homeColors[n]).rgb()
+        return FloatArray(3) { color[it] * setup.tune.homeLight }
     }
 
     private fun target(part: Float) = GlTarget(max(1, (width * part).toInt()), max(1, (height * part).toInt()))

@@ -67,7 +67,9 @@ data class FlymeConfig(
     val roundness: Int = 100,
     val duration: Int = 600,
     val speed: Int = 100,
-    val haptics: Boolean = true
+    val haptics: Boolean = true,
+    /** Whether ringtones that are not from Flyme get its rhythm. */
+    val ringOthers: Boolean = false
 ) {
     val panels get() = corners || index
     val windows get() = corners || index && holdForWindow || light
@@ -122,6 +124,7 @@ data class FlymeConfig(
         e.putInt("fly_duration", duration)
         e.putInt("fly_speed", speed)
         e.putBoolean("fly_haptics", haptics)
+        e.putBoolean("fly_ring_others", ringOthers)
     }
 
     companion object {
@@ -166,7 +169,8 @@ data class FlymeConfig(
                 roundness = sp.getInt("fly_round", 100).coerceIn(0, 100),
                 duration = sp.getInt("fly_duration", 600).coerceIn(120, 950),
                 speed = sp.getInt("fly_speed", 100).coerceIn(50, 200),
-                haptics = sp.getBoolean("fly_haptics", true)
+                haptics = sp.getBoolean("fly_haptics", true),
+                ringOthers = sp.getBoolean("fly_ring_others", false)
             )
         }
     }

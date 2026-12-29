@@ -493,6 +493,8 @@ private class DualRowBar(
         val endAlpha = chainAlpha(systemIcons)
         row.end.alpha = endAlpha.coerceAtLeast(0f)
         row.end.visibility = if (endAlpha < 0f) View.INVISIBLE else View.VISIBLE
+        // The icons at the start of the first row are among what the system does not know.
+        iconHosts[RowZone.TOP_LEFT]?.alpha = systemIcons.shownAlpha
         row.alpha = contents.alpha
         row.visibility = if (contents.visibility == View.VISIBLE) View.VISIBLE else View.INVISIBLE
 

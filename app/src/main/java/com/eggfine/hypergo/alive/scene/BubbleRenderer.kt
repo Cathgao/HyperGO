@@ -22,7 +22,7 @@ import kotlin.math.sqrt
  * for each ball: 0 place, 3 size, 4 body, 8 opacity, and from 9, 18 and 27 a light with colour,
  * place, strength and reach.
  */
-internal class BubbleRenderer(scenes: List<FloatArray>) : SceneRenderer(scenes) {
+internal class BubbleRenderer(scenes: List<FloatArray>, private var pace: BubblePace = BubblePace()) : SceneRenderer(scenes) {
     private val strip = GlProgram(Shaders.STRIP_VERTEX, Shaders.STRIP_FRAGMENT)
     private val glass = GlProgram(Shaders.BUBBLE_VERTEX, Shaders.BUBBLE_FRAGMENT)
     private val sheet = Shapes.strip(100, 24.5f, 19.6f).mesh()
@@ -37,6 +37,11 @@ internal class BubbleRenderer(scenes: List<FloatArray>) : SceneRenderer(scenes) 
 
     override fun framesPerSecond(speed: Float, moving: Boolean) = if (moving || leaning) 60 else (20 + 20 * speed).toInt()
 
+    fun take(scenes: List<FloatArray>, pace: BubblePace) {
+        this.pace = pace
+        take(scenes)
+    }
+
     override fun tilt(x: Float, y: Float) {
         val turn = asin(x)
         goal = turn
@@ -44,7 +49,7 @@ internal class BubbleRenderer(scenes: List<FloatArray>) : SceneRenderer(scenes) 
 
     override fun advance(seconds: Float, speed: Float): Boolean {
         val moving = motion.advance(seconds)
-        val step = seconds * speed * .4f
+        val step = seconds * speed * .4f * pace.speed
         flow += step
         phase = (phase + step * .01f) % 1f
         drift += step
@@ -52,7 +57,7 @@ internal class BubbleRenderer(scenes: List<FloatArray>) : SceneRenderer(scenes) 
         leaning = abs(change) > 1e-4f
         lean += change
         for (i in BALLS.indices) {
-            if (leaning) shift[i] -= change * BALLS[i] * 700f else shift[i] -= shift[i] * seconds * .1f
+            if (leaning) shift[i] -= change * BALLS[i] * 700f * pace.lean else shift[i] -= shift[i] * seconds * .1f
         }
         return moving
     }
@@ -81,8 +86,8 @@ internal class BubbleRenderer(scenes: List<FloatArray>) : SceneRenderer(scenes) 
     private fun drawBall(i: Int) {
         val at = 40 + i * 36
         val s = BALLS[i]
-        val x = v[at] + sin(drift * s * 3f + 4.2345f) * 56f + shift[i]
-        val y = v[at + 1] + cos(drift * s * 3f + 35.7567f) * 56f
+        val x = v[at] + sin(drift * s * 3f + 4.2345f) * 56f * pace.sway + shift[i]
+        val y = v[at + 1] + cos(drift * s * 3f + 35.7567f) * 56f * pace.sway
         glass.set("uPlace", x, y, v[at + 2], v[at + 3])
         glass.set4("uBody", v, at + 4)
         glass.set("uAlpha", v[at + 8])
@@ -155,3 +160,6 @@ internal class BubbleRenderer(scenes: List<FloatArray>) : SceneRenderer(scenes) 
         val LIGHTS = arrayOf("uLight1", "uLight2", "uLight3")
     }
 }
+
+/** How fast and how far the balls drift, and how much they follow the phone, as shares of the usual. */
+internal class BubblePace(val speed: Float = 1f, val sway: Float = 1f, val lean: Float = 1f)

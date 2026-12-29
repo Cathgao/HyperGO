@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- As Flyme calls its ringtones. It has names in Chinese, English and Arabic. -->
+    <string-array name="fly_ring_titles">
+        <item>شغف لا نهاية له</item>
+        <item>إصدار Flyme البيانو لـ Lang Lang</item>
+        <item>منتظر</item>
+        <item>البيانو</item>
+        <item>رقمي</item>
+        <item>Flyme</item>
+        <item>صندوق الموسيقى</item>
+        <item>تكنولوجيا/علم</item>
+        <item>الجيتار</item>
+        <item>ماريمبا</item>
+        <item>شقي</item>
+        <item>كريستال</item>
+        <item>تقدم</item>
+        <item>قطط صغيرة</item>
+        <item>أغنية صباحية</item>
+        <item>مكالمة حب</item>
+        <item>دمية متأرجحة</item>
+        <item>تبدأ الرحلة</item>
+        <item>حياة جديدة</item>
+        <item>نبضات قلب</item>
+        <item>ذكريات الضفة الشرقية</item>
+        <item>فالس</item>
+        <item>كانتور</item>
+        <item>شغف</item>
+        <item>رحلة</item>
+        <item>لعبة</item>
+        <item>رقصة المطر</item>
+        <item>رقصة الشفق</item>
+        <item>السَّحر</item>
+        <item>المنزل</item>
+        <item>البلوز</item>
+        <item>اندفاع</item>
+        <item>نغمة رنين آلية</item>
+        <item>هاتف</item>
+        <item>الصافرة</item>
+        <item>بعد المدرسة</item>
+        <item>ماريو</item>
+        <item>ليلة سعيدة</item>
+        <item>الارتفاع الشديد</item>
+        <item>طفولة</item>
+        <item>جري صباحي</item>
+        <item>عزيزي</item>
+        <item>نداء الختام</item>
+    </string-array>
+</resources>

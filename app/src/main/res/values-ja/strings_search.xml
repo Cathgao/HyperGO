@@ -247,8 +247,9 @@
     <string name="search_kw_eng_native_home_fuse_clear">ランチャー ブレーカー ヒューズ hypergo_native_fuse リセット 解除 パッチ ネイティブブレーカー 診断</string>
     <string name="search_kw_mback">mBack Flyme Meizu ジェスチャーバー タップ 戻る ホーム 長押し</string>
     <string name="search_kw_flyme">Flyme Meizu 小窓 索引 片手</string>
-    <string name="search_kw_alive">flyme ライブ壁紙 惑星 横顔 バブル ラムネ 音楽 花 写真 文字 ロック画面</string>
+    <string name="search_kw_alive">flyme ライブ壁紙 惑星 横顔 バブル ラムネ 音楽 花 写真 文字 ロック画面 カスタマイズ 配色 自作 ランダム 毎日 自動変更 共有 インポート 写真 文字 フォント</string>
     <string name="search_kw_flyme_icons">アイコン テーマ ホーム画面 クラシック icon</string>
+    <string name="search_kw_flyme_rings">着信音 着信 振動 バイブ サウンド ringtone</string>
     <string name="search_kw_bar_shortcuts">ジェスチャーバー 動作 ライト カメラ アプリ コマンド シェル タップ</string>
     <string name="search_kw_ai_key">AI キー ボタン 動作 ライト カメラ アプリ コマンド</string>
     <string name="search_kw_mobile_hide_on_wifi">wifi 自動 非表示 電波 SIM アイコン</string>

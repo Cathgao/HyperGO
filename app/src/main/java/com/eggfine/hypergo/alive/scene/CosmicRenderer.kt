@@ -29,12 +29,14 @@ internal abstract class TurningRenderer(scenes: List<FloatArray>) : SceneRendere
     /** Runs back and forth so that the numbers stay small enough for the shader. */
     protected val time: Float get() = if (clock < 3600f) clock else 7200f - clock
 
+    /** How fast the surface changes, as a share of the usual. */
+    protected open val pace: Float get() = 1f
 
     override fun awakeSeconds(scene: AliveScene) = 5f
 
     override fun advance(seconds: Float, speed: Float): Boolean {
         val moving = motion.advance(seconds)
-        clock = (clock + seconds * speed) % 7200f
+        clock = (clock + seconds * speed * pace) % 7200f
         angle = (angle + seconds * speed * 30f * v[3]) % 360f
         return moving
     }

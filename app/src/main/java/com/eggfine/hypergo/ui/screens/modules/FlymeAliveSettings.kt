@@ -1,12 +1,10 @@
 package com.eggfine.hypergo.ui.screens.modules
 
-import android.graphics.Bitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -15,7 +13,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
@@ -45,22 +42,25 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private val AOD_CHOICES = listOf(
+internal val AOD_CHOICES = listOf(
     PhotoSetup.AOD_LENS to R.string.alive_aod_lens, 1 to R.string.alive_aod_card, 2 to R.string.alive_aod_arc,
     3 to R.string.alive_aod_door, 4 to R.string.alive_aod_hills, 5 to R.string.alive_aod_galaxy,
     PhotoSetup.AOD_DIM to R.string.alive_aod_dim, PhotoSetup.AOD_BLACK to R.string.alive_black
 )
-private val LOCK_CHOICES = listOf(
+internal val LOCK_CHOICES = listOf(
     PhotoSetup.LOCK_PLAIN to R.string.alive_effect_plain, PhotoSetup.LOCK_RODS to R.string.alive_lock_rods,
     PhotoSetup.LOCK_WAVES to R.string.alive_lock_waves, PhotoSetup.LOCK_FROST to R.string.alive_lock_frost,
     PhotoSetup.LOCK_FLAT to R.string.alive_effect_flat
 )
-private val HOME_CHOICES = listOf(
+internal val HOME_CHOICES = listOf(
     PhotoSetup.HOME_PLAIN to R.string.alive_effect_plain, PhotoSetup.HOME_BLUR to R.string.alive_home_blur,
     0 to R.string.alive_home_folds, 1 to R.string.alive_home_glow, 2 to R.string.alive_home_drift, 3 to R.string.alive_home_melt,
     4 to R.string.alive_home_fog, 5 to R.string.alive_home_flow, PhotoSetup.HOME_FLAT to R.string.alive_effect_flat
 )
 private val COLOR_CHOICES = listOf(R.string.alive_black, R.string.alive_white, R.string.alive_color_1, R.string.alive_color_2, R.string.alive_color_3)
+
+/** A design may also have a colour that the user picks. */
+internal val FLAT_CHOICES = COLOR_CHOICES + R.string.alive_make_own_color
 
 /** One tile of the strip over the preview. [draw] fills it. */
 private class Look(val name: String, val chosen: Boolean?, val click: () -> Unit, val draw: @Composable BoxScope.() -> Unit)
@@ -99,7 +99,7 @@ private fun LookLabel(text: String, sign: @Composable () -> Unit) {
 
 @Composable
 internal fun AlivePhotoLooks(
-    settings: AliveSettings, version: Int, scene: AliveScene, dark: Boolean, pickPhoto: (Boolean) -> Unit, changed: () -> Unit
+    settings: AliveSettings, version: Int, scene: AliveScene, dark: Boolean, pickPhoto: (Boolean) -> Unit, make: () -> Unit, changed: () -> Unit
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -120,18 +120,18 @@ internal fun AlivePhotoLooks(
         COLOR_CHOICES.associateWith { stringResource(it) }
     fun plus(home: Boolean) = Look(pick, null, { pickPhoto(home) }) { LookLabel(pick) { PlusSign(Color.White.copy(.9f)) } }
     fun look(name: Int, chosen: Boolean, with: PhotoSetup, vararg values: Pair<String, Int>) =
-        Look(names.getValue(name), chosen, { if (!chosen) put(*values) }) { EffectStill(with, scene, dark, version) }
+        Look(names.getValue(name), chosen, { if (!chosen) put(*values) }) { EffectStill(with, scene, dark, version, LOOK) }
 
-    Looks(scene, when (scene) {
+    Looks(scene, listOf(customLook(make)) + when (scene) {
         AliveScene.AOD -> AOD_CHOICES.filter { clips || it.first !in PhotoSetup.AOD_CLIPS }.map { (value, name) ->
-            look(name, setup.aod == value, setup.with(aod = value), PhotoSetup.AOD to value)
+            look(name, setup.aod == value, setup.copy(aod = value), PhotoSetup.AOD to value)
         } + if (clips) emptyList() else listOf(Look(more, null, {
             if (fetch is Packs.State.Running) Packs.stop(AlivePack.CLIPS) else Packs.start(context, AlivePack.CLIPS)
         }) { LookLabel(more + "\n" + fetchText(AlivePack.CLIPS, fetch)) { FetchMark(AlivePack.CLIPS, fetch, Modifier) } })
         AliveScene.KEYGUARD -> listOf(plus(false)) + LOCK_CHOICES.filter { it.first != PhotoSetup.LOCK_FLAT }.map { (value, name) ->
-            look(name, setup.lock == value, setup.with(lock = value), PhotoSetup.LOCK to value)
+            look(name, setup.lock == value, setup.copy(lock = value), PhotoSetup.LOCK to value)
         } + COLOR_CHOICES.mapIndexed { i, name ->
-            look(name, setup.lock == PhotoSetup.LOCK_FLAT && setup.lockColor == i, setup.with(lock = PhotoSetup.LOCK_FLAT, lockColor = i),
+            look(name, setup.lock == PhotoSetup.LOCK_FLAT && setup.lockColor == i, setup.copy(lock = PhotoSetup.LOCK_FLAT, lockColor = i),
                 PhotoSetup.LOCK to PhotoSetup.LOCK_FLAT, PhotoSetup.LOCK_COLOR to i)
         }
         AliveScene.UNLOCKED -> listOfNotNull(plus(true), if (!ownHome) null else Look(same, null, {
@@ -140,12 +140,19 @@ internal fun AlivePhotoLooks(
                 changed()
             }
         }) { LookLabel(same) { EqualSign() } }) + HOME_CHOICES.filter { it.first != PhotoSetup.HOME_FLAT }.map { (value, name) ->
-            look(name, setup.home == value, setup.with(home = value), PhotoSetup.HOME to value)
+            look(name, setup.home == value, setup.copy(home = value), PhotoSetup.HOME to value)
         } + COLOR_CHOICES.mapIndexed { i, name ->
-            look(name, setup.home == PhotoSetup.HOME_FLAT && setup.homeColor == i, setup.with(home = PhotoSetup.HOME_FLAT, homeColor = i),
+            look(name, setup.home == PhotoSetup.HOME_FLAT && setup.homeColor == i, setup.copy(home = PhotoSetup.HOME_FLAT, homeColor = i),
                 PhotoSetup.HOME to PhotoSetup.HOME_FLAT, PhotoSetup.HOME_COLOR to i)
         }
     })
+}
+
+/** Leads on to the workshop, where everything can be changed. */
+@Composable
+private fun customLook(make: () -> Unit): Look {
+    val name = stringResource(R.string.custom)
+    return Look(name, null, make) { LookLabel(name) { androidx.compose.foundation.Canvas(Modifier.size(24.dp)) { tuneSign(Color.White.copy(.9f)) } } }
 }
 
 @Composable
@@ -153,23 +160,8 @@ private fun EqualSign() = Column(Modifier.size(24.dp), Arrangement.spacedBy(5.dp
     repeat(2) { Spacer(Modifier.size(17.dp, 2.dp).background(Color.White.copy(.9f))) }
 }
 
-/** What an effect makes of the user's photo. */
 @Composable
-private fun EffectStill(setup: PhotoSetup, scene: AliveScene, dark: Boolean, version: Int) {
-    val context = LocalContext.current
-    val window = LocalWindowInfo.current.containerSize
-    val width = with(LocalDensity.current) { LOOK.roundToPx() }
-    val height = (width * (window.height.toFloat() / window.width.coerceAtLeast(1)).coerceIn(1f, 2.4f)).toInt()
-    val picture by produceState<Bitmap?>(null, setup.aod, setup.lock, setup.home, setup.lockColor, setup.homeColor, scene, dark, version, width) {
-        value = AliveSnapshots.effect(context, setup, scene, dark, width, height)
-    }
-    // The shapes of the always-on display lie in the upper part of the screen.
-    val place = if (scene != AliveScene.AOD) Alignment.Center else BiasAlignment(0f, if (setup.aod in PhotoSetup.AOD_CLIPS) -.68f else -1f)
-    StillImage(picture, LOOK, LOOK, 10.dp, place)
-}
-
-@Composable
-internal fun AliveWordLooks(settings: AliveSettings, version: Int, scene: AliveScene, changed: () -> Unit) {
+internal fun AliveWordLooks(settings: AliveSettings, version: Int, scene: AliveScene, make: () -> Unit, changed: () -> Unit) {
     val context = LocalContext.current
     var editing by rememberSaveable { mutableStateOf(false) }
     val text = remember(version) { settings.text(WordSetup.TEXT, WordSetup.DEFAULT_TEXT) }
@@ -188,7 +180,7 @@ internal fun AliveWordLooks(settings: AliveSettings, version: Int, scene: AliveS
             Spacer(Modifier.fillMaxSize().background(Brush.verticalGradient(one.back.map { Color(0xff000000.toInt() or it) })))
         }
     }
-    Looks(scene, when (scene) {
+    Looks(scene, listOf(customLook(make)) + when (scene) {
         AliveScene.AOD -> {
             val first = WordGlyphs.characters(text).filter { it.isNotBlank() }.take(2)
             listOf(Look(edit, null, { editing = true }) { LookLabel(edit) { PlusSign(Color.White.copy(.9f)) } }) + directions.map { (value, name) ->
@@ -223,7 +215,7 @@ private fun ShuffleSign() = androidx.compose.foundation.Canvas(Modifier.size(24.
 }
 
 @Composable
-private fun WordEditor(show: Boolean, text: String, dismiss: () -> Unit, save: (String) -> Unit) {
+internal fun WordEditor(show: Boolean, text: String, dismiss: () -> Unit, save: (String) -> Unit) {
     var value by rememberSaveable(show, stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue(text, TextRange(text.length))) }
     val length = WordGlyphs.characters(value.text).size
     FlymeSheet(show, stringResource(R.string.alive_word_text), dismiss) {

@@ -85,6 +85,7 @@ private val PAGES_OF_STRATEGY: Map<String, List<HyperGoSubPage>> = mapOf(
     "phone_modem_unlock" to listOf(SIM_NFC),
     "incallui_clean_and_enhance" to listOf(CALLS_MESSAGES),
     "telecom_mmi_and_clean" to listOf(CALLS_MESSAGES),
+    "flyme_ring" to listOf(FLYME_RINGS),
     "ecosystem_nfc" to listOf(SIM_NFC),
     "ecosystem_tsmclient" to listOf(SIM_NFC),
     "ecosystem_simactivate" to listOf(SIM_NFC),

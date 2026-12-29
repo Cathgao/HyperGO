@@ -635,6 +635,7 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
         entry(R.string.fly_hover_time, { duration }, { copy(duration = it) }) { "$it ms" }
         entry(R.string.fly_panel_speed, { speed }, { copy(speed = it) }) { "$it%" }
         switch(R.string.mback_haptics, { haptics }, { copy(haptics = it) }, group = R.string.fly_style)
+        switch(R.string.fly_rings_others, { ringOthers }, { copy(ringOthers = it) })
     }
     system(HyperGoSubPage.GESTURE_BAR, null, { gestureNav }, { copy(gestureNav = it) }) {
         switch(R.string.gesture_bar_lift, { gestureBarLift }, { copy(gestureBarLift = it) })

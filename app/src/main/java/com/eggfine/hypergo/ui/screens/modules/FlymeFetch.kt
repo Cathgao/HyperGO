@@ -56,7 +56,7 @@ import kotlinx.coroutines.withContext
 
 /** Those of [packs] that are not on this phone, up to date at any time. */
 @Composable
-internal fun missingPacks(vararg packs: FlymePack = FlymePack.entries.toTypedArray()): List<FlymePack> {
+internal fun missingPacks(vararg packs: FlymePack = FlymePack.BASICS): List<FlymePack> {
     val context = LocalContext.current
     val arrivals by Packs.arrivals.collectAsState()
     return remember(arrivals) { packs.filter { !it.isHere(context) } }

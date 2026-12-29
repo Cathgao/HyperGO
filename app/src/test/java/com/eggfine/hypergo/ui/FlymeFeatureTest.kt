@@ -12,8 +12,8 @@ class FlymeFeatureTest {
     @Test fun everyCatalogEntryCanBeOpenedInItsOwnSection() {
         val pages = SettingCatalog.onPage(HyperGoSubPage.FLYME).map(::flymeDestination).toSet()
         // The wallpapers and icons keep their choices themselves and have no entry among the module settings.
-        assertEquals(HyperGoSubPage.entries.filter { it.flymeDetail }.toSet() - setOf(HyperGoSubPage.FLYME_ALIVE, HyperGoSubPage.FLYME_ALIVE_ALL, HyperGoSubPage.FLYME_ICONS), pages)
-        assertEquals(7, pages.size)
+        assertEquals(HyperGoSubPage.entries.filter { it.flymeDetail }.toSet() - setOf(HyperGoSubPage.FLYME_ALIVE, HyperGoSubPage.FLYME_ALIVE_ALL, HyperGoSubPage.FLYME_ALIVE_AUTO, HyperGoSubPage.FLYME_ICONS), pages)
+        assertEquals(8, pages.size)
     }
 
     @Test fun flymeFollowsTheFourCardsAndExistingShortcutsStillResolve() {

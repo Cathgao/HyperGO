@@ -270,12 +270,14 @@ internal fun ColumnScope.FlymePickerContent(
 
 /** The control title bar of a LitePopup. */
 @Composable
-internal fun FlymePickerBar(title: String, cancel: () -> Unit, enabled: Boolean, confirm: () -> Unit) {
+internal fun FlymePickerBar(
+    title: String, cancel: () -> Unit, enabled: Boolean, ok: String = stringResource(R.string.ok), confirm: () -> Unit
+) {
     Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         PickerBarText(stringResource(R.string.cancel), true, cancel)
         Text(title, Modifier.weight(1f), textAlign = TextAlign.Center, fontSize = 20.sp, lineHeight = 26.sp, fontWeight = FontWeight.Medium,
             color = LocalHyperGoColors.current.primaryText, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        PickerBarText(stringResource(R.string.ok), enabled, confirm)
+        PickerBarText(ok, enabled, confirm)
     }
 }
 

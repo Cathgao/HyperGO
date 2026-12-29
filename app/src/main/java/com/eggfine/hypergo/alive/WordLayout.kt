@@ -20,17 +20,22 @@ internal object WordText {
     /**
      * Finds the largest size that shows everything. [advance] is the width of each character in text
      * sizes, [space] the room after it within a line, and [breaks] tells after which characters a line
-     * may end. Vertical columns run from right to left. A forced break has the value 2.
+     * may end. Vertical columns run from right to left. A forced break has the value 2. [scale] changes how much room
+     * there is, and [gap] is more room between characters in text sizes.
      */
-    fun arrange(advance: FloatArray, space: FloatArray, breaks: IntArray, vertical: Boolean, dp: Float): WordBlock {
-        val wide = 220f * dp
-        val high = (if (vertical) 400f else 220f) * dp
-        var size = 150f * dp
+    fun arrange(
+        advance: FloatArray, space: FloatArray, breaks: IntArray, vertical: Boolean, dp: Float, scale: Float = 1f, gap: Float = 0f
+    ): WordBlock {
+        val wide = 220f * dp * scale
+        val high = (if (vertical) 400f else 220f) * dp * scale
+        var size = 150f * dp * scale
+        // Within a line the gap is room after a character, which the last one of a line leaves out.
+        val space = if (gap == 0f || vertical) space else FloatArray(space.size) { space[it] + gap }
         while (true) {
-            val lines = wrap(advance, space, breaks, if (vertical) high / (size * TALL) else wide / size, vertical)
+            val lines = wrap(advance, space, breaks, if (vertical) high / (size * (TALL + gap)) else wide / size, vertical)
             val fits = lines != null && if (vertical) lines.size * size + (lines.size - 1) * size * COLUMN_GAP <= wide + .5f
             else lines.size * size * TALL <= high + .5f
-            if (fits || size <= 16f * dp) return place(lines ?: listOf(advance.indices), advance, space, size, vertical)
+            if (fits || size <= 16f * dp) return place(lines ?: listOf(advance.indices), advance, space, size, vertical, PITCH + gap)
             size -= 2f * dp
         }
     }
@@ -66,7 +71,7 @@ internal object WordText {
         return lines
     }
 
-    private fun place(lines: List<IntRange>, advance: FloatArray, space: FloatArray, size: Float, vertical: Boolean): WordBlock {
+    private fun place(lines: List<IntRange>, advance: FloatArray, space: FloatArray, size: Float, vertical: Boolean, pitch: Float): WordBlock {
         val x = FloatArray(advance.size)
         val y = FloatArray(advance.size)
         if (vertical) {
@@ -75,10 +80,10 @@ internal object WordText {
             lines.forEachIndexed { n, line ->
                 line.forEachIndexed { k, i ->
                     x[i] = width - size - n * (1f + COLUMN_GAP) * size
-                    y[i] = k * PITCH * size - size / 6f
+                    y[i] = k * pitch * size - size / 6f
                 }
             }
-            return WordBlock(size, width, longest * PITCH * size, x, y)
+            return WordBlock(size, width, (longest * pitch - (pitch - PITCH)) * size, x, y)
         }
         fun length(line: IntRange) = (line.sumOf { (advance[it] + space[it]).toDouble() }.toFloat() - space[line.last]) * size
         val width = lines.maxOf(::length)

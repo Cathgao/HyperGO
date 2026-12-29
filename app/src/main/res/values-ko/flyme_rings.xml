@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- As Flyme calls its ringtones. It has names in Chinese, English and Arabic. -->
+    <string-array name="fly_ring_titles">
+        <item>Infinite Passion</item>
+        <item>Flyme Lang Lang\'s piano version</item>
+        <item>Awaited</item>
+        <item>Piano</item>
+        <item>Digital</item>
+        <item>Flyme</item>
+        <item>Music box</item>
+        <item>Tech/Science</item>
+        <item>Guitar</item>
+        <item>Marimba</item>
+        <item>Naughty</item>
+        <item>Crystal</item>
+        <item>Progress</item>
+        <item>The kittens</item>
+        <item>Morning song</item>
+        <item>Call of love</item>
+        <item>Tumbler</item>
+        <item>Journey begins</item>
+        <item>New life</item>
+        <item>Heartbeat</item>
+        <item>East ville memory</item>
+        <item>Waltz</item>
+        <item>The cantor</item>
+        <item>Passion</item>
+        <item>Journey</item>
+        <item>Game</item>
+        <item>Rain dance</item>
+        <item>Twilight dance</item>
+        <item>Foredawn</item>
+        <item>Home</item>
+        <item>Blues</item>
+        <item>Dash</item>
+        <item>Mechanical ringtone</item>
+        <item>Phone</item>
+        <item>Beeper</item>
+        <item>After school</item>
+        <item>Mario</item>
+        <item>Nighty-night</item>
+        <item>Soaring</item>
+        <item>Childhood</item>
+        <item>Morning run</item>
+        <item>Sweetheart</item>
+        <item>Curtain call</item>
+    </string-array>
+</resources>

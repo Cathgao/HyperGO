@@ -2,6 +2,9 @@ package com.eggfine.hypergo.ui.share
 
 import android.util.Base64
 import com.eggfine.hypergo.BuildConfig
+import com.eggfine.hypergo.alive.AliveDesign
+import com.eggfine.hypergo.alive.AliveDesignText
+import com.eggfine.hypergo.alive.forOthers
 import com.eggfine.hypergo.data.CustomLight
 import com.eggfine.hypergo.data.CustomLightCodec
 import com.eggfine.hypergo.data.MapPreferences
@@ -33,12 +36,14 @@ data class SharedConfig(
     /** By preference key, only what differs from the defaults. */
     val values: Map<String, Any> = emptyMap(),
     val lights: List<CustomLight> = emptyList(),
+    /** Alive wallpapers that somebody made. */
+    val wallpapers: List<AliveDesign> = emptyList(),
     /** Settings this version does not know. */
     val unknownCount: Int = 0,
     /** Format 1 attached extra page values even when the sender selected an unrelated row. */
     val implicitExtras: Boolean = false
 ) {
-    val isEmpty: Boolean get() = values.isEmpty() && pages.isEmpty() && lights.isEmpty() && unknownCount == 0
+    val isEmpty: Boolean get() = values.isEmpty() && pages.isEmpty() && lights.isEmpty() && wallpapers.isEmpty() && unknownCount == 0
 }
 
 /** Every setting by its preference key, as it would be stored. */
@@ -76,6 +81,7 @@ object SharedConfigCodec {
             json.put("settings", JSONObject().apply { for ((key, value) in shared.values) put(key, if (value is Float) value.toDouble() else value) })
         }
         if (shared.lights.isNotEmpty()) json.put("lights", JSONArray(shared.lights.map(CustomLightCodec::toJson)))
+        if (shared.wallpapers.isNotEmpty()) json.put("alive", JSONArray(shared.wallpapers.map { AliveDesignText.write(it.forOthers()) }))
         return PREFIX + Base64.encodeToString(pack(json.toString().toByteArray()), FLAGS)
     }
 
@@ -103,6 +109,7 @@ object SharedConfigCodec {
         }
         val pages = json.optJSONArray("pages")
         val lights = json.optJSONArray("lights")
+        val wallpapers = json.optJSONArray("alive")
         SharedConfig(
             name = json.optString("name").filterNot { it.isISOControl() }.trim().take(CustomLight.MAX_NAME_LENGTH),
             version = json.optInt("version"),
@@ -110,6 +117,8 @@ object SharedConfigCodec {
             values = values,
             lights = (0 until (lights?.length() ?: 0)).take(CustomLight.MAX_COUNT)
                 .mapNotNull { lights!!.optJSONObject(it)?.let(CustomLightCodec::fromShared) },
+            wallpapers = (0 until (wallpapers?.length() ?: 0)).take(AliveDesign.MAX_COUNT)
+                .mapNotNull { AliveDesignText.readOne(wallpapers!!.optString(it).take(MAX_TEXT_CHARS))?.forOthers()?.copy(id = AliveDesign.newId()) },
             unknownCount = unknown,
             implicitExtras = json.optInt("format", 1) < 2
         ).takeUnless { it.isEmpty }

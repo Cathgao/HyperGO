@@ -224,7 +224,7 @@ internal fun SubPageBody(
         HyperGoSubPage.FLYME, HyperGoSubPage.FLYME_MBACK, HyperGoSubPage.FLYME_HOVER,
         HyperGoSubPage.FLYME_INDEX, HyperGoSubPage.FLYME_CORNER, HyperGoSubPage.FLYME_LIGHT,
         HyperGoSubPage.FLYME_WINDOWS, HyperGoSubPage.FLYME_STYLE, HyperGoSubPage.FLYME_ALIVE,
-        HyperGoSubPage.FLYME_ALIVE_ALL, HyperGoSubPage.FLYME_ICONS -> FlymePage(
+        HyperGoSubPage.FLYME_ALIVE_ALL, HyperGoSubPage.FLYME_ALIVE_AUTO, HyperGoSubPage.FLYME_ICONS, HyperGoSubPage.FLYME_RINGS -> FlymePage(
             page = subPage,
             onOpen = viewModel::openSubPage,
             config = state.system,

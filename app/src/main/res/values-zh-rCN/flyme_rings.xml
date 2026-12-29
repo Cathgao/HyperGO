@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- As Flyme calls its ringtones. It has names in Chinese, English and Arabic. -->
+    <string-array name="fly_ring_titles">
+        <item>热爱无界</item>
+        <item>Flyme 郎朗钢琴版</item>
+        <item>期待</item>
+        <item>钢琴</item>
+        <item>数码</item>
+        <item>Flyme</item>
+        <item>音乐盒</item>
+        <item>科技</item>
+        <item>吉他</item>
+        <item>马林巴琴</item>
+        <item>淘气</item>
+        <item>水晶</item>
+        <item>前进</item>
+        <item>猫的一家</item>
+        <item>清晨的旋律</item>
+        <item>爱的呼唤</item>
+        <item>不倒翁</item>
+        <item>启程</item>
+        <item>新生活</item>
+        <item>心跳</item>
+        <item>东岸往事</item>
+        <item>华尔兹</item>
+        <item>指挥家</item>
+        <item>热情</item>
+        <item>旅途</item>
+        <item>竞技</item>
+        <item>雨纷飞</item>
+        <item>暮光之舞</item>
+        <item>拂晓</item>
+        <item>家</item>
+        <item>布鲁斯</item>
+        <item>冲刺</item>
+        <item>机械铃声</item>
+        <item>电话</item>
+        <item>寻呼机</item>
+        <item>放学</item>
+        <item>马里奥</item>
+        <item>晚安</item>
+        <item>翱翔</item>
+        <item>孩提时光</item>
+        <item>晨练</item>
+        <item>甜心</item>
+        <item>谢幕</item>
+    </string-array>
+</resources>
