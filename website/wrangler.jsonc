@@ -1,6 +1,6 @@
 // How Cloudflare serves the site: only files, no code of its own. See the README for the settings in the dashboard.
 {
-  "name": "hypergo",
+  "name": "hypergo-website",
   "compatibility_date": "2026-12-28",
   "assets": {
     "directory": "./dist/client",
