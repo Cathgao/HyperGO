@@ -1037,6 +1037,10 @@
           },
           {
             "title": "Animationstempo"
+          },
+          {
+            "title": "Flyme-Vibration für andere Klingeltöne zulassen",
+            "note": "Klingeltöne, die nicht von Flyme sind, vibrieren alle drei Sekunden in dessen Rhythmus"
           }
         ]
       }
@@ -1366,6 +1370,10 @@
           {
             "title": "Beliebige lokale Update-Pakete erlauben",
             "note": "Prüft nicht mehr, ob das Paket zum Gerät passt. Mit einem falschen Paket startet das Gerät eventuell nicht mehr"
+          },
+          {
+            "title": "Updates mit älterem Sicherheitspatch erlauben",
+            "note": "Bei geändertem Patch-Datum brechen Updates mit einem Zeitstempelfehler ab. Die Signatur des Pakets wird weiterhin geprüft"
           },
           {
             "title": "Pop-ups und Auto-Download neuer Versionen blockieren"

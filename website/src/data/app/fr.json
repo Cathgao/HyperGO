@@ -1,6 +1,6 @@
 {
-  "ref": "v1.6.1-canary",
-  "settings": 439,
+  "ref": "v1.6.2-canary",
+  "settings": 441,
   "pages": 50,
   "separator": ", ",
   "categories": [
@@ -113,6 +113,7 @@
     "1.5.3": "Corrections de l’import des réglages, de l’annulation des imports d’effets lumineux et du moulin à vent de la fête des enfants",
     "1.5.4": "Correction du plantage de l’interface système quand VoLTE est masqué, date lunaire dans les notifications et personnalisation du A de 5GA et de la couleur du mode performance",
     "1.6.0": "Dossier Flyme avec mBack, fenêtres de coin et index latéral, sept séries de fonds Alive, horloge des notifications et classement de la batterie corrigés",
-    "1.6.1": "Tous les Flyme, icônes des applis système, actions de la barre de gestes et de la touche IA, corrections des plantages d’Alive et des thèmes réinitialisés"
+    "1.6.1": "Tous les Flyme, icônes des applis système, actions de la barre de gestes et de la touche IA, corrections des plantages d’Alive et des thèmes réinitialisés",
+    "1.6.2": "Fonds d’écran Alive à créer soi-même, sonneries Flyme, prise en charge des nouvelles applis système et correction du plantage de l’interface système avec 5 tuiles par ligne"
   }
 }

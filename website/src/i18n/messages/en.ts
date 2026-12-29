@@ -81,7 +81,8 @@ export const en: Messages = {
     topic: "mBack, side index and corner windows, all at once if you like",
     age: "From Flyme 1 to Flyme AIOS 2, each with its own opening",
     try: "Try what each generation was known for, with its own ringtone",
-    alive: "The picture changes as you lock and unlock",
+    alive:
+      "The picture changes as you lock and unlock, and you can make your own",
   },
   more: {
     title: "{count}+ more things to change",
@@ -143,7 +144,7 @@ export const en: Messages = {
       AI_KEY:
         "Assign it the flashlight, the camera, XiaoAi screen recognition, an app or a command. Only works on phones that have an AI key",
       FLYME:
-        "mBack, Home screen index, Pull down for reachability, Corner shortcuts, Open in a light window, Window controls, Appearance and motion, Every Flyme, Alive wallpapers, System app icons, Flip a coin",
+        "mBack, Home screen index, Pull down for reachability, Corner shortcuts, Open in a light window, Window controls, Appearance and motion, Every Flyme, Alive wallpapers, Flyme ringtones, System app icons, Flip a coin",
       ICON_VISIBILITY:
         "Choose which icons appear in the status bar and in Control Center, one by one",
       FONT_WORKSHOP:
@@ -243,7 +244,7 @@ export const en: Messages = {
     networkAnswer: [
       "HyperGO goes online only in these cases, and only to GitHub.",
       "Updates: checked at most once a day. You decide whether to download and install. Opening the “About” page also looks up the number of stars. Turn off update checks in the settings to stop both.",
-      "Files for the Flyme pages: the ringtones and icons of every Flyme are 9.3 MB, and the first visit asks before it downloads them. Some Alive wallpapers need files too, which are downloaded when you tap them. Everything is in <a>HyperGO-Extras</a>, so you can also download it on another device and import the file.",
+      "Files for the Flyme pages: the ringtones and icons of every Flyme are 9.3 MB, and the first visit asks before it downloads them. Ringtones for calls (11.9 MB) and some Alive wallpapers need files too, which are only downloaded when you ask for them. Everything is in <a>HyperGO-Extras</a>, so you can also download it on another device and import the file.",
     ],
     uninstall: "What should I do before uninstalling?",
     uninstallAnswer: [

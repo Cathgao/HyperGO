@@ -1,6 +1,6 @@
 {
-  "ref": "v1.6.1-canary",
-  "settings": 439,
+  "ref": "v1.6.2-canary",
+  "settings": 441,
   "pages": 50,
   "separator": ", ",
   "categories": [
@@ -113,6 +113,7 @@
     "1.5.3": "Fixes for settings imports, undoing light imports and the Children’s Day pinwheel",
     "1.5.4": "Fix for a System UI crash when hiding VoLTE, lunar dates in the notification shade, custom 5GA lettering and performance mode colors",
     "1.6.0": "Flyme topic with mBack, corner windows, side index and pull-down hover, seven sets of Alive wallpapers, and fixes for the shade clock and the battery ranking",
-    "1.6.1": "Every Flyme, system app icons, actions for the gesture bar and AI key, and fixes for crashing Alive wallpapers and themes that were reset"
+    "1.6.1": "Every Flyme, system app icons, actions for the gesture bar and AI key, and fixes for crashing Alive wallpapers and themes that were reset",
+    "1.6.2": "Make your own Alive wallpapers, Flyme ringtones, support for newer system apps, and a fix for System UI crashing with 5 tiles per row"
   }
 }

@@ -1,6 +1,6 @@
 import type { Locale } from "@/i18n/locales"
 import alipay from "../../../app/src/main/res/drawable-nodpi/qr_sponsor_alipay.jpg?url"
-import wechat from "../../../app/src/main/res/drawable-nodpi/qr_sponsor_wechat.png?url"
+import wechat from "../../../app/src/main/res/drawable-nodpi/qr_sponsor_wechat.webp?url"
 
 // Taken from where the README and the app have them, so the site always shows the same.
 const screens = import.meta.glob<string>(
@@ -26,7 +26,7 @@ export function screenshot(
 export const PAYMENT_CODES = {
   wechat: {
     url: wechat,
-    file: "HyperGO-WeChat-Pay.png",
+    file: "HyperGO-WeChat-Pay.webp",
     width: 752,
     height: 1024,
   },
