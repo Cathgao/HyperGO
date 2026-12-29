@@ -90,7 +90,16 @@
     "dualRow": "双排状态栏",
     "myDevice": "「我的设备」页",
     "smallScreen": "单手小屏",
-    "appearance": "外观"
+    "appearance": "外观",
+    "flyme": "Flyme 专项复刻专题",
+    "alive": "Alive 壁纸",
+    "support": "赞助支持",
+    "wechat": "微信支付",
+    "alipay": "支付宝",
+    "binanceId": "币安 ID",
+    "binanceSteps": "在币安支付里选「发送」，收款人填这个币安 ID，币种选 USDT",
+    "copyBinance": "复制币安 ID",
+    "binanceCopied": "已复制币安 ID"
   },
   "releases": {
     "1.0.0": "首次开源",

@@ -90,7 +90,16 @@
     "dualRow": "صفّان",
     "myDevice": "صفحة «جهازي»",
     "smallScreen": "شاشة صغيرة ليد واحدة",
-    "appearance": "المظهر"
+    "appearance": "المظهر",
+    "flyme": "ميزات Flyme",
+    "alive": "خلفيات Alive",
+    "support": "دعم HyperGO",
+    "wechat": "WeChat Pay",
+    "alipay": "Alipay",
+    "binanceId": "معرّف Binance",
+    "binanceSteps": "في Binance Pay اختر «إرسال» وأدخل هذا المعرّف كمستلم ثم اختر USDT",
+    "copyBinance": "نسخ المعرّف",
+    "binanceCopied": "نُسخ معرّف Binance"
   },
   "releases": {
     "1.0.0": "أول إصدار علني",

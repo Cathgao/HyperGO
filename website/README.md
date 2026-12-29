@@ -26,14 +26,14 @@ bun run lint
 
 Cloudflare 后台的构建设置：
 
-| 设置 | 值 |
-| :-- | :-- |
-| 名称 | `hypergo-website`，与 `wrangler.jsonc` 里的 `name` 一致 |
-| Git branch | `main` |
-| Root directory | `website` |
-| Build command | `bun run build` |
-| Deploy command | `npx wrangler deploy` |
-| Build watch paths | 只包含 `website/*` |
+| 设置              | 值                                                      |
+| :---------------- | :------------------------------------------------------ |
+| 名称              | `hypergo-website`，与 `wrangler.jsonc` 里的 `name` 一致 |
+| Git branch        | `main`                                                  |
+| Root directory    | `website`                                               |
+| Build command     | `bun run build`                                         |
+| Deploy command    | `npx wrangler deploy`                                   |
+| Build watch paths | 只包含 `website/*, docs/design/screens/*`               |
 
 换域名时，`src/lib/address.ts`、`public/robots.txt` 和 `wrangler.jsonc` 三处一起改。
 
@@ -55,6 +55,6 @@ Cloudflare 后台的构建设置：
 - `src/lib/fused-icon.ts`：融合图标的几何，与应用的 `hook/core/FusedIcon.kt` 一致。
 - `src/components/site/`：状态栏、超级岛导航、单手小屏等整站共用的部分。
 - `src/components/home/`：首页的各个区块。
-- `public/screens/`：界面截图，来自 `docs/design/screens/`。
+- `src/lib/pictures.ts`：界面截图和收款码直接引用 `docs/design/screens/` 和模块里的原图，那边换了图，官网重新构建后就会更新。
 
 标题字体是裁剪过的 Noto Sans SC，西文字体是 Mona Sans，均以 SIL Open Font License 1.1 发布。

@@ -90,7 +90,16 @@
     "dualRow": "2段表示",
     "myDevice": "「マイデバイス」ページ",
     "smallScreen": "片手用の小さい画面",
-    "appearance": "外観"
+    "appearance": "外観",
+    "flyme": "Flyme 機能",
+    "alive": "Alive 壁紙",
+    "support": "HyperGOを支援",
+    "wechat": "WeChat Pay",
+    "alipay": "Alipay",
+    "binanceId": "Binance ID",
+    "binanceSteps": "Binance Pay で「送金」を選び、宛先にこの Binance ID を入力し、USDT を選んでください",
+    "copyBinance": "ID をコピー",
+    "binanceCopied": "Binance ID をコピーしました"
   },
   "releases": {
     "1.0.0": "最初の公開版",

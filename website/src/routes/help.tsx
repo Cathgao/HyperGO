@@ -19,7 +19,8 @@ export const Route = createFileRoute("/help")({
 })
 
 function Help() {
-  const { help } = useLanguage().t
+  const { t, app } = useLanguage()
+  const { help } = t
   const paragraphs = (texts: string[]) =>
     texts.map((text) => <p key={text}>{text}</p>)
   const questions = [
@@ -122,6 +123,18 @@ function Help() {
                 )}
               />
             </p>
+            <div className="mt-4 flex flex-col items-start gap-4 border-t pt-8">
+              <h2 className="text-heading font-bold">{app.texts.support}</h2>
+              <p className="leading-7 text-muted-foreground">
+                {t.sponsor.lead}
+              </p>
+              <Link
+                to="/sponsor"
+                className={buttonVariants({ size: "xl", variant: "outline" })}
+              >
+                {t.sponsor.how}
+              </Link>
+            </div>
           </aside>
         </div>
       </div>

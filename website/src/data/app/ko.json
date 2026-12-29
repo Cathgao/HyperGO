@@ -90,7 +90,16 @@
     "dualRow": "두 줄",
     "myDevice": "‘내 기기’ 페이지",
     "smallScreen": "한 손 작은 화면",
-    "appearance": "모양"
+    "appearance": "모양",
+    "flyme": "Flyme 기능",
+    "alive": "Alive 배경화면",
+    "support": "HyperGO 후원",
+    "wechat": "WeChat Pay",
+    "alipay": "Alipay",
+    "binanceId": "바이낸스 ID",
+    "binanceSteps": "바이낸스 페이에서 ‘보내기’를 누르고 받는 사람에 이 바이낸스 ID를 입력한 뒤 USDT를 선택하세요",
+    "copyBinance": "ID 복사",
+    "binanceCopied": "바이낸스 ID를 복사했습니다"
   },
   "releases": {
     "1.0.0": "첫 공개 버전",

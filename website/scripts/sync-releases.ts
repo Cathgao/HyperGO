@@ -15,3 +15,4 @@ await Bun.write(
   JSON.stringify(releases, null, 1) + "\n"
 )
 console.log(releases.map((one) => one.name).join(", "))
+Bun.spawnSync(["bunx", "prettier", "--write", "src/data/releases.json"])

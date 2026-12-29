@@ -2,4 +2,11 @@
 export const SITE_URL = "https://hypergo.eggfine.com"
 
 /** Every page there is, in Chinese. The other languages have the same ones in a folder each. */
-export const PAGES = ["/", "/features", "/changelog", "/download", "/help"]
+export const PAGES = [
+  "/",
+  "/features",
+  "/changelog",
+  "/download",
+  "/help",
+  "/sponsor",
+]

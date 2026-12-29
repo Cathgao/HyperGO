@@ -8,6 +8,7 @@ import {
   FingerprintIcon,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { useCopy } from "@/hooks/use-copy"
 import { fill, useLanguage } from "@/i18n"
 import type { Release } from "@/lib/releases"
 
@@ -21,9 +22,9 @@ type Result =
 export function Verify({ releases }: { releases: Release[] }) {
   const [result, setResult] = useState<Result>({ state: "idle" })
   const [over, setOver] = useState(false)
-  const [copied, setCopied] = useState(false)
   const t = useLanguage().t.download
   const sha256 = releases[0].apk?.sha256 ?? ""
+  const { copied, copy } = useCopy(sha256)
 
   const check = async (file: File | undefined) => {
     if (!file) return
@@ -44,15 +45,6 @@ export function Verify({ releases }: { releases: Release[] }) {
       })
     } catch {
       setResult({ state: "failed" })
-    }
-  }
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(sha256)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 1800)
-    } catch {
-      // The text can still be selected.
     }
   }
 

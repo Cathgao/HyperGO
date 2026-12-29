@@ -59,6 +59,15 @@ const SHARED = {
   myDevice: "page_my_device",
   smallScreen: "small_screen",
   appearance: "appearance",
+  flyme: "fly_title",
+  alive: "alive_title",
+  support: "support_hypergo",
+  wechat: "wechat_pay",
+  alipay: "alipay",
+  binanceId: "binance_id",
+  binanceSteps: "binance_steps",
+  copyBinance: "copy_binance_id",
+  binanceCopied: "binance_id_copied",
 } as const
 
 const readTexts = (xml: string) =>
@@ -224,3 +233,6 @@ for (const locale of LOCALE_IDS) {
     )
 }
 console.log(LOCALE_IDS.join(", "))
+
+// In the style of the rest, so that only real changes show up in the next commit.
+Bun.spawnSync(["bunx", "prettier", "--write", "src/data/app", "src/data/features"])

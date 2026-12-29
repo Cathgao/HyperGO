@@ -2,17 +2,23 @@ import { useRef, useState } from "react"
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { fill, Lines, useLanguage } from "@/i18n"
+import { screenshot } from "@/lib/pictures"
 
 /** Real screenshots of the app, in the colours the page has. */
 export function Screens() {
-  const { t, app } = useLanguage()
+  const { locale, t, app } = useLanguage()
   const track = useRef<HTMLUListElement>(null)
   const [ends, setEnds] = useState({ start: true, end: false })
+  // As in the README
   const shots = [
     ["home", app.texts.tabHome],
     ["features", app.texts.tabFeatures],
     ["fused", app.texts.fusedIcon],
     ["dual", app.texts.dualRow],
+    ["topic", app.texts.flyme],
+    ["age", t.screens.ages],
+    ["try", t.screens.ages],
+    ["alive", app.texts.alive],
     ["device", app.texts.myDevice],
     ["small", app.texts.smallScreen],
     ["look", app.texts.appearance],
@@ -94,7 +100,7 @@ export function Screens() {
               {(["light", "dark"] as const).map((look) => (
                 <img
                   key={look}
-                  src={`/screens/${file}-${look}.webp`}
+                  src={screenshot(file, look, locale)}
                   alt={fill(t.screens.alt, { page: title })}
                   width={720}
                   height={1616}

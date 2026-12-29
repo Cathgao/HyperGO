@@ -90,7 +90,16 @@
     "dualRow": "Two rows",
     "myDevice": "“My device” page",
     "smallScreen": "One-handed small screen",
-    "appearance": "Appearance"
+    "appearance": "Appearance",
+    "flyme": "Flyme features",
+    "alive": "Alive wallpapers",
+    "support": "Support HyperGO",
+    "wechat": "WeChat Pay",
+    "alipay": "Alipay",
+    "binanceId": "Binance ID",
+    "binanceSteps": "In Binance Pay choose Send, enter this Binance ID as the recipient and pick USDT",
+    "copyBinance": "Copy ID",
+    "binanceCopied": "Binance ID copied"
   },
   "releases": {
     "1.0.0": "First public release",

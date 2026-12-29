@@ -22,7 +22,7 @@ const pose = (width: number, height: number): Pose => ({
 /** The arrows again, pointing down. */
 export function Closing() {
   const latest = useLatestRelease()
-  const { t } = useLanguage()
+  const { t, app } = useLanguage()
   return (
     <LightRegion
       pose={pose}
@@ -49,6 +49,12 @@ export function Closing() {
         <p className="text-sm text-muted-foreground">
           <Released release={latest} />
         </p>
+        <Link
+          to="/sponsor"
+          className="inline-flex min-h-11 items-center text-sm text-muted-foreground underline decoration-ring/50 underline-offset-4 hover:text-foreground hover:decoration-ring"
+        >
+          {app.texts.support}
+        </Link>
       </div>
     </LightRegion>
   )

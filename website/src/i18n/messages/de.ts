@@ -9,6 +9,7 @@ export const de: Messages = {
     changelog: "Neues",
     help: "Hilfe",
     download: "Download",
+    sponsor: "Unterstützen",
     open: "Menü öffnen",
     close: "Menü schließen",
     toHome: "HyperGO-Startseite",
@@ -76,6 +77,11 @@ export const de: Messages = {
     device: "Acht Vorlagen, oder speichere deine eigene",
     small: "Position, Größe und Hintergrund",
     look: "Drei Stile: Glas, klassisch und Material 3, dazu verschiedene Lichter",
+    ages: "Alle Flyme",
+    topic: "mBack, Seitenindex und Eckfenster, auf Wunsch alles auf einmal",
+    age: "Von Flyme 1 bis Flyme AIOS 2, jede Generation mit eigenem Auftakt",
+    try: "Die Besonderheiten jeder Generation selbst ausprobieren, mit dem passenden Klingelton",
+    alive: "Das Bild verändert sich beim Sperren und Entsperren",
   },
   more: {
     title: "Noch über {count} Einstellungen",
@@ -109,7 +115,7 @@ export const de: Messages = {
   released: "Veröffentlicht am {date}, {size}",
   releasedOnly: "Veröffentlicht am {date}",
   footer: {
-    note: "Ein quelloffenes Projekt von Dritten, ohne Verbindung zu Xiaomi. HyperOS ist eine Marke von Xiaomi. Mach vorher ein Backup und stell sicher, dass du dein Handy wiederherstellen kannst.",
+    note: "Ein quelloffenes Projekt von Dritten, ohne Verbindung zu Xiaomi oder Meizu. HyperOS ist eine Marke von Xiaomi, Flyme ist eine Marke von Meizu. Mach vorher ein Backup und stell sicher, dass du dein Handy wiederherstellen kannst.",
     pages: "Seiten",
     links: "Links zum Projekt",
     repo: "GitHub-Repository",
@@ -249,12 +255,22 @@ export const de: Messages = {
     buildNote:
       "Selbst gebaute Versionen sind anders signiert als die veröffentlichten und lassen sich nicht darüber installieren.",
   },
+  sponsor: {
+    lead: "HyperGO ist kostenlos und quelloffen, alle Funktionen stehen dir ohne Bezahlung offen. Wenn es dir hilft, kannst du den Autor freiwillig unterstützen.",
+    code: "Zahlungscode für {name}",
+    save: "Code speichern",
+    phone:
+      "Am Computer scannst du den Code direkt. Auf dem Handy speicherst du zuerst das Bild und wählst es dann im Scanner von WeChat oder Alipay aus dem Album aus.",
+    how: "So kannst du helfen",
+  },
   notFound: {
     title: "Diese Seite gibt es nicht",
     lead: "Vielleicht ist die Adresse falsch oder die Seite wurde verschoben.",
     home: "Zur Startseite",
   },
   meta: {
+    sponsor:
+      "Unterstütze die Entwicklung von HyperGO mit USDT, WeChat Pay oder Alipay.",
     home: "HyperGO: HyperOS 4 anpassen und erweitern",
     homeDescription:
       "Ein LSPosed-Modul für HyperOS 4, das Statusleiste, HyperIsland, Gesten und System-Apps verändert. Jede Funktion hat ihren eigenen Schalter.",
