@@ -91,6 +91,7 @@ import com.eggfine.hypergo.hook.rules.systemui.statusbar.LeftAndCompoundIconStra
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.NetworkSpeedHookStrategy
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.NotificationLinesStrategy
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.NotificationMaxNumberStrategy
+import com.eggfine.hypergo.hook.rules.systemui.statusbar.RealSignalLevelStrategy
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.RegionSamplingStrategy
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.StackedMobileIconStrategy
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.StatusBarGestureStrategy
@@ -214,6 +215,7 @@ internal object HookRegistry {
             StatusBarRowLayoutStrategy(),
             SystemIconExtras.Strategy(),
             CellularTypeAndVisibilityStrategy(),
+            RealSignalLevelStrategy(),
             StackedMobileIconStrategy(),
             WifiIconHookStrategy(),
             BatteryHookStrategy(),

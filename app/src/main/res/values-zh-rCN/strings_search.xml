@@ -253,4 +253,5 @@
     <string name="search_kw_bar_shortcuts">小白条 手势 自定义 动作 手电筒 相机 小爱识屏 小爱记忆 打开应用 执行命令 shell 单击 点击</string>
     <string name="search_kw_ai_key">AI键 智能键 侧键 自定义 按键 手电筒 相机 小爱 记忆 打开应用 执行命令 shell</string>
     <string name="search_kw_mobile_hide_on_wifi">WiFi 无线 自动隐藏 信号 手机信号 SIM 移动网络图标</string>
+    <string name="search_kw_mobile_real_signal_level">真实 信号 信号强度 欢乐表 格数 5G 4G RSRP AOSP</string>
 </resources>

@@ -253,4 +253,5 @@
     <string name="search_kw_bar_shortcuts">ジェスチャーバー 動作 ライト カメラ アプリ コマンド シェル タップ</string>
     <string name="search_kw_ai_key">AI キー ボタン 動作 ライト カメラ アプリ コマンド</string>
     <string name="search_kw_mobile_hide_on_wifi">wifi 自動 非表示 電波 SIM アイコン</string>
+    <string name="search_kw_mobile_real_signal_level">実際 本当 電波 強度 レベル バー aosp rsrp 5g 4g</string>
 </resources>

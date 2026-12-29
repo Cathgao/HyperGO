@@ -68,6 +68,7 @@ object PrefKeys {
     const val MOBILE_HIDE_SIM2 = "sb_mobile_hide_sim2"
     const val MOBILE_ONLY_DATA_SIM = "sb_mobile_only_data_sim"
     const val MOBILE_HIDE_NO_SIM = "sb_mobile_hide_no_sim"
+    const val MOBILE_REAL_SIGNAL_LEVEL = "sb_mobile_real_signal_level"
     const val MOBILE_CUSTOM_TYPE_ENABLED = "sb_mobile_custom_type_en"
     const val MOBILE_CUSTOM_TYPE_MAP = "sb_mobile_custom_type_map" // '|' joined 15 slots
     const val MOBILE_STANDALONE_TYPE = "sb_mobile_standalone_type" // 0=default, 1=force on, 2=force off
@@ -491,6 +492,7 @@ data class StatusBarConfig(
     val mobileHideOnWifi: Boolean = false,
     val mobileOnlyDataSim: Boolean = false,
     val mobileHideNoSim: Boolean = false,
+    val mobileRealSignalLevel: Boolean = false,
     val mobileCustomTypeEnabled: Boolean = false,
     val mobileCustomTypeNames: List<String> = StatusBarCatalog.defaultMobileTypeNames,
     val mobileStandaloneType: Int = 0, // 0=default, 1=force on, 2=force off
@@ -743,6 +745,7 @@ data class StatusBarConfig(
         if (fusedIconEnabled) count++
         if (centerShadeClock || clockEnabled || fontEnabled) count++
         if (mobileHideSim1 || mobileHideSim2 || mobileHideOnWifi || mobileOnlyDataSim || mobileHideNoSim ||
+            mobileRealSignalLevel ||
             mobileCustomTypeEnabled || fiveGa.enabled || mobileStandaloneType != 0 || mobileSwapTypeSignal ||
             mobileTypeFontMode != 0 || mobileTypeFontWeight >= 100 || mobileTypeSizeSp >= 1f ||
             mobileHideType || mobileHideTypeOnWifi || mobileHideActivity || mobileHideRoam || mobileHideSmallRoam ||
@@ -814,6 +817,7 @@ data class StatusBarConfig(
         editor.putBoolean(PrefKeys.MOBILE_HIDE_ON_WIFI, mobileHideOnWifi)
         editor.putBoolean(PrefKeys.MOBILE_ONLY_DATA_SIM, mobileOnlyDataSim)
         editor.putBoolean(PrefKeys.MOBILE_HIDE_NO_SIM, mobileHideNoSim)
+        editor.putBoolean(PrefKeys.MOBILE_REAL_SIGNAL_LEVEL, mobileRealSignalLevel)
         editor.putBoolean(PrefKeys.MOBILE_CUSTOM_TYPE_ENABLED, mobileCustomTypeEnabled)
         editor.putString(PrefKeys.MOBILE_CUSTOM_TYPE_MAP, mobileCustomTypeNames.joinToString("|"))
         editor.putInt(PrefKeys.MOBILE_STANDALONE_TYPE, mobileStandaloneType)
@@ -1016,6 +1020,7 @@ data class StatusBarConfig(
                 mobileHideOnWifi = sp.getBoolean(PrefKeys.MOBILE_HIDE_ON_WIFI, false),
                 mobileOnlyDataSim = sp.getBoolean(PrefKeys.MOBILE_ONLY_DATA_SIM, false),
                 mobileHideNoSim = sp.getBoolean(PrefKeys.MOBILE_HIDE_NO_SIM, false),
+                mobileRealSignalLevel = sp.getBoolean(PrefKeys.MOBILE_REAL_SIGNAL_LEVEL, false),
                 mobileCustomTypeEnabled = sp.getBoolean(PrefKeys.MOBILE_CUSTOM_TYPE_ENABLED, false),
                 mobileCustomTypeNames = parseMobileTypes(sp.getString(PrefKeys.MOBILE_CUSTOM_TYPE_MAP, null)),
                 mobileStandaloneType = sp.getInt(PrefKeys.MOBILE_STANDALONE_TYPE, 0).coerceIn(0, 2),

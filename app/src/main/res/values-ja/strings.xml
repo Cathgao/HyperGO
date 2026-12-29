@@ -2089,6 +2089,8 @@
     <string name="ai_key_locked">ロック中</string>
     <string name="ai_key_locked_summary">使えるのはライト、カメラ、画面ロックだけです。それ以外は先にロック解除を求めます</string>
     <string name="mobile_hide_on_wifi">Wi-Fi 接続中はモバイル信号を隠す</string>
+    <string name="mobile_real_signal_level">実際の電波強度を表示</string>
+    <string name="mobile_real_signal_level_summary">HyperOS の緩いしきい値ではなく AOSP 標準の信号レベルを使用</string>
     <string name="fly_corner_distance">スワイプ距離</string>
     <string name="fly_index_size">索引アイコンのサイズ</string>
     <string name="fly_panel_speed">アニメーション速度</string>

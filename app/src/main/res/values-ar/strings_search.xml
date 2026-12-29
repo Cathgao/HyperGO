@@ -253,4 +253,5 @@
     <string name="search_kw_bar_shortcuts">شريط الإيماءات إجراء مصباح كاميرا تطبيق أمر نقر</string>
     <string name="search_kw_ai_key">زر الذكاء الاصطناعي إجراء مصباح كاميرا تطبيق أمر</string>
     <string name="search_kw_mobile_hide_on_wifi">واي فاي إخفاء تلقائي إشارة شريحة رمز</string>
+    <string name="search_kw_mobile_real_signal_level">حقيقية قوة إشارة مستوى أشرطة aosp rsrp 5g 4g</string>
 </resources>

@@ -253,4 +253,5 @@
     <string name="search_kw_bar_shortcuts">gestenleiste aktion taschenlampe kamera app befehl shell tippen</string>
     <string name="search_kw_ai_key">ki taste knopf aktion taschenlampe kamera app befehl</string>
     <string name="search_kw_mobile_hide_on_wifi">wlan automatisch ausblenden signal sim symbol</string>
+    <string name="search_kw_mobile_real_signal_level">echt real signalstärke stufe balken aosp rsrp 5g 4g</string>
 </resources>

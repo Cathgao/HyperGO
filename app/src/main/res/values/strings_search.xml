@@ -253,4 +253,5 @@
     <string name="search_kw_bar_shortcuts">gesture bar pill action flashlight camera xiaoai app command shell tap</string>
     <string name="search_kw_ai_key">ai key button side action flashlight camera xiaoai memory app command shell</string>
     <string name="search_kw_mobile_hide_on_wifi">wifi auto hide cellular signal sim icon</string>
+    <string name="search_kw_mobile_real_signal_level">real true signal strength level bars aosp rsrp 5g 4g</string>
 </resources>

@@ -253,4 +253,5 @@
     <string name="search_kw_bar_shortcuts">제스처 바 동작 손전등 카메라 앱 명령 셸 탭</string>
     <string name="search_kw_ai_key">AI 키 버튼 동작 손전등 카메라 앱 명령</string>
     <string name="search_kw_mobile_hide_on_wifi">와이파이 자동 숨김 신호 SIM 아이콘</string>
+    <string name="search_kw_mobile_real_signal_level">실제 신호 강도 레벨 막대 aosp rsrp 5g 4g</string>
 </resources>

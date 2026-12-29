@@ -2089,6 +2089,8 @@
     <string name="ai_key_locked">While locked</string>
     <string name="ai_key_locked_summary">Only the flashlight, the camera and turning off the screen work. Anything else asks you to unlock first</string>
     <string name="mobile_hide_on_wifi">Hide mobile signal while on Wi-Fi</string>
+    <string name="mobile_real_signal_level">Show real signal strength</string>
+    <string name="mobile_real_signal_level_summary">Use standard AOSP signal level instead of HyperOS inflated thresholds</string>
     <string name="fly_corner_distance">Swipe distance</string>
     <string name="fly_index_size">Index icon size</string>
     <string name="fly_panel_speed">Animation speed</string>

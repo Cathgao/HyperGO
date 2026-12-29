@@ -253,4 +253,5 @@
     <string name="search_kw_bar_shortcuts">barre de gestes action lampe appareil photo application commande shell appui</string>
     <string name="search_kw_ai_key">touche ia bouton action lampe appareil photo application commande</string>
     <string name="search_kw_mobile_hide_on_wifi">wifi masquer automatiquement signal sim icône</string>
+    <string name="search_kw_mobile_real_signal_level">réel force signal niveau barres aosp rsrp 5g 4g</string>
 </resources>
