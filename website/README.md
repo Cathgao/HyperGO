@@ -28,7 +28,7 @@ Cloudflare 后台的构建设置：
 
 | 设置 | 值 |
 | :-- | :-- |
-| 名称 | `hypergo`，与 `wrangler.jsonc` 里的 `name` 一致 |
+| 名称 | `hypergo-website`，与 `wrangler.jsonc` 里的 `name` 一致 |
 | Git branch | `main` |
 | Root directory | `website` |
 | Build command | `bun run build` |
