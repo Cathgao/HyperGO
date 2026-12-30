@@ -22,6 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.eggfine.flymeui.*
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.alive.*
 import com.eggfine.hypergo.alive.scene.WordSetup
@@ -162,9 +163,9 @@ internal fun ColorBars(bench: Bench, knob: ColorKnob, name: String) {
     var exact by remember { mutableStateOf(false) }
     val shown = Color.hsv(hue, saturation, light)
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 2.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        ColorBar(stringResource(R.string.color_hue), hue / 360f, HUES, BAR, bench::settle) { set(h = (it * 360f).coerceAtMost(359.9f)) }
-        ColorBar(stringResource(R.string.color_saturation), saturation, listOf(Color.White, Color.hsv(hue, 1f, 1f)), BAR, bench::settle) { set(s = it) }
-        ColorBar(stringResource(R.string.color_brightness), 1f - light, listOf(Color.hsv(hue, saturation, 1f), Color.Black), BAR, bench::settle, fallsOff = true) { set(v = 1f - it) }
+        FlymeColorBar(stringResource(R.string.color_hue), hue / 360f, FlymeHues, BAR, bench::settle) { set(h = (it * 360f).coerceAtMost(359.9f)) }
+        FlymeColorBar(stringResource(R.string.color_saturation), saturation, listOf(Color.White, Color.hsv(hue, 1f, 1f)), BAR, bench::settle) { set(s = it) }
+        FlymeColorBar(stringResource(R.string.color_brightness), 1f - light, listOf(Color.hsv(hue, saturation, 1f), Color.Black), BAR, bench::settle, fallsOff = true) { set(v = 1f - it) }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(formatColorCode(shown), Modifier.clickable(remember { MutableInteractionSource() }, FlymeIconPress, role = Role.Button) { exact = true }.padding(vertical = 8.dp),
                 color = c.accent, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium)
@@ -173,8 +174,8 @@ internal fun ColorBars(bench: Bench, knob: ColorKnob, name: String) {
                 .padding(vertical = 8.dp), color = c.secondaryText, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium)
         }
     }
-    FlymeColorWindow(exact, name, shown, { exact = false }) { code ->
-        parseColorCode(code)?.let { bench.change(bench.design.copy(colors = bench.design.colors + (slot to (it.toArgb() and 0xffffff)), shuffle = false)) }
+    FlymeColorWindow(exact, name, shown, { exact = false }) {
+        bench.change(bench.design.copy(colors = bench.design.colors + (slot to (it.toArgb() and 0xffffff)), shuffle = false))
     }
 }
 

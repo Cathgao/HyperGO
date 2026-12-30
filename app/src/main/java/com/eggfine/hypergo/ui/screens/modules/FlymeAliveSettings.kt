@@ -31,6 +31,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.eggfine.flymeui.*
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.alive.*
 import com.eggfine.hypergo.alive.scene.PhotoSetup

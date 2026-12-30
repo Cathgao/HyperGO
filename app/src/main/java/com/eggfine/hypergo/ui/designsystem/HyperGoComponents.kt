@@ -111,6 +111,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.eggfine.flymeui.FlymeAction
+import com.eggfine.flymeui.FlymeDialogText
+import com.eggfine.flymeui.FlymePanelButton
+import com.eggfine.flymeui.FlymePanelInput
+import com.eggfine.flymeui.FlymeSeekBar
+import com.eggfine.flymeui.FlymeSheet
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.AppTheme
 import com.eggfine.hypergo.data.RestartTarget
@@ -330,7 +336,7 @@ fun HyperGoSubPageScaffold(
     content: @Composable (PaddingValues, Modifier) -> Unit
 ) {
     if (flymeStyle) {
-        FlymeScaffold(title, onBack, onPin, isPinned, onShare, onResetPage, restartTargets, onSelectRestartTarget, bottomFloatingBar, content)
+        HyperGoFlymeScaffold(title, onBack, onPin, isPinned, onShare, onResetPage, restartTargets, onSelectRestartTarget, bottomFloatingBar, content)
         return
     }
     val hasRestartAction = restartTargets.isNotEmpty() && onSelectRestartTarget != null
@@ -1587,12 +1593,13 @@ fun HyperGoSliderItem(
     if (LocalFlymeControls.current) {
         FlymeSeekBar(
             title, sliderPos, valueRange, keepValueOrder(valueLabel(sliderPos)),
-            enabled, effectiveHighlight, handleDragChange, handleDragFinished, openExactInput,
+            enabled, handleDragChange, handleDragFinished, openExactInput,
             if (enabled && canReset && resetTarget != null) ({
                 sliderPos = resetTarget.coerceIn(valueRange)
                 onLiveValueChange?.invoke(sliderPos)
                 onValueChangeFinished(sliderPos)
-            }) else null
+            }) else null,
+            Modifier.hyperGoSearchHighlight(effectiveHighlight)
         )
     } else when (LocalUiStyle.current) {
         UiStyle.MIUIX -> {

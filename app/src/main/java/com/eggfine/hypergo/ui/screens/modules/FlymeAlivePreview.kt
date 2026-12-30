@@ -71,6 +71,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import com.eggfine.flymeui.*
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.alive.*
 import com.eggfine.hypergo.alive.scene.PhotoSetup

@@ -47,6 +47,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
+import com.eggfine.flymeui.FlymePickerWindow
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.InstalledApp
 import com.eggfine.hypergo.data.InstalledApps
@@ -173,7 +174,7 @@ private fun ColumnScope.AppPickerContent(
     }
 
     if (LocalFlymeControls.current) {
-        FlymePickerContent(
+        HyperGoFlymeAppPicker(
             title, initial, installed == null, apps, multiple, onEnterManually, onCancel, onConfirm
         )
         return

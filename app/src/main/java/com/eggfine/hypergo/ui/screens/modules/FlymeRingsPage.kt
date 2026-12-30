@@ -29,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import com.eggfine.flymeui.*
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.FlymePack
 import com.eggfine.hypergo.hook.rules.telecom.RingBridge
@@ -160,7 +161,7 @@ internal fun FlymeRingsPage(contentPadding: PaddingValues, modifier: Modifier, o
     SideEffect { if (forCard != null) last = forCard }
     FlymeActionSheet(forCard != null, last?.title.orEmpty(), listOf(
         R.string.fly_rings_card_1 to Card.FIRST, R.string.fly_rings_card_2 to Card.SECOND, R.string.fly_rings_card_both to Card.BOTH
-    ).map { (text, card) -> Triple(stringResource(text), false) { last?.let { use(it, card) } } }) { forCard = null }
+    ).map { (text, card) -> FlymeMenuItem(stringResource(text)) { last?.let { use(it, card) } } }) { forCard = null }
 }
 
 /** By card, or one for both. */

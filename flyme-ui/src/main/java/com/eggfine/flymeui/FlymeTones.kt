@@ -1,4 +1,4 @@
-package com.eggfine.hypergo.ui.designsystem
+package com.eggfine.flymeui
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
@@ -35,27 +35,30 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
-/** Tones of Flyme 12.7 Settings that have no place among the shared colours. */
+/** Tones of Flyme 12.7 Settings beside its [FlymeColors]. */
 @Immutable
-internal class FlymeTones(
+class FlymeTones(
     val track: Color, val mark: Color, val strong: Color, val onBrand: Color, val pressed: Color,
     val button: Color, val ring: Color, val picker: Color, val pickerDim: Color, val dim: Color,
     val soft: Color, val hint: Color, val offText: Color, val error: Color, val menu: Color
-)
+) {
+    companion object {
+        val Light = FlymeTones(
+            track = Color(0x1A8F8F9A), mark = Color(0x404D4D4D), strong = Color(0x664D4D4D), onBrand = Color.White,
+            pressed = Color(0x1A767680), button = Color(0x05000000), ring = Color(0xFFD9D9D9), picker = Color.White,
+            pickerDim = Color(0x1A000000), dim = Color(0x1A000000),
+            soft = Color(0xFFE1ECFE), hint = Color(0x33000000), offText = Color(0x4D000000), error = Color.Red, menu = Color(0xE6000000)
+        )
+        val Dark = FlymeTones(
+            track = Color(0x1F747480), mark = Color(0x4088888C), strong = Color(0x6679797E), onBrand = Color(0xFFEFF6FF),
+            pressed = Color(0x24767680), button = Color(0x0A747480), ring = Color(0xFF262626), picker = Color(0xFF17171A),
+            pickerDim = Color(0x80000000), dim = Color(0x80000000),
+            soft = Color(0xFF172747), hint = Color(0x33EEEEEE), offText = Color(0x4DEEEEEE), error = Color(0xFFE7000C), menu = Color(0xFFEEEEEE)
+        )
+    }
+}
 
-internal val LightFlymeTones = FlymeTones(
-    track = Color(0x1A8F8F9A), mark = Color(0x404D4D4D), strong = Color(0x664D4D4D), onBrand = Color.White,
-    pressed = Color(0x1A767680), button = Color(0x05000000), ring = Color(0xFFD9D9D9), picker = Color.White,
-    pickerDim = Color(0x1A000000), dim = Color(0x1A000000),
-    soft = Color(0xFFE1ECFE), hint = Color(0x33000000), offText = Color(0x4D000000), error = Color.Red, menu = Color(0xE6000000)
-)
-internal val DarkFlymeTones = FlymeTones(
-    track = Color(0x1F747480), mark = Color(0x4088888C), strong = Color(0x6679797E), onBrand = Color(0xFFEFF6FF),
-    pressed = Color(0x24767680), button = Color(0x0A747480), ring = Color(0xFF262626), picker = Color(0xFF17171A),
-    pickerDim = Color(0x80000000), dim = Color(0x80000000),
-    soft = Color(0xFF172747), hint = Color(0x33EEEEEE), offText = Color(0x4DEEEEEE), error = Color(0xFFE7000C), menu = Color(0xFFEEEEEE)
-)
-internal val LocalFlymeTones = staticCompositionLocalOf { LightFlymeTones }
+val LocalFlymeTones = staticCompositionLocalOf { FlymeTones.Light }
 
 /** The card a row lies on. The first and the last row reach to its edge when pressed. */
 internal class FlymeCard { var place: LayoutCoordinates? = null }
@@ -109,7 +112,7 @@ private class FlatPress(private val source: InteractionSource, private val color
 }
 
 /** MzPressAnimationHelper for icons: a little smaller and paler while held. */
-internal data object FlymeIconPress : IndicationNodeFactory {
+data object FlymeIconPress : IndicationNodeFactory {
     override fun create(interactionSource: InteractionSource): DelegatableNode = IconPress(interactionSource)
 }
 
@@ -131,7 +134,7 @@ private class IconPress(private val source: InteractionSource) : Modifier.Node()
 
 /** The same spring for parts that also change their own shape. */
 @Composable
-internal fun rememberFlymeHold(source: InteractionSource): State<Float> {
+fun rememberFlymeHold(source: InteractionSource): State<Float> {
     val held by source.collectIsPressedAsState()
     return animateFloatAsState(if (held) 1f else 0f, spring(.9f, 250f), label = "hold")
 }

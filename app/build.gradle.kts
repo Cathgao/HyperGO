@@ -173,6 +173,9 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material.icons.extended)
 
+    // The components of the Flyme pages
+    implementation(project(":flyme-ui"))
+
     // Miuix (HyperOS-style Compose UI)
     implementation(libs.miuix.ui)
     implementation(libs.miuix.preference)

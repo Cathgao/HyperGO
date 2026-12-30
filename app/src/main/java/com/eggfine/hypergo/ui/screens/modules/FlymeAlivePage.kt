@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import com.eggfine.flymeui.*
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.alive.*
 import com.eggfine.hypergo.data.Pack
@@ -253,10 +254,10 @@ private fun ManageSheets(
     SideEffect { if (managing != null) last = managing }
     val shown = managing ?: last
     FlymeActionSheet(managing != null, shown?.name.orEmpty(), if (shown == null) emptyList() else listOf(
-        Triple(stringResource(R.string.run_share), false) { share(shown) },
-        Triple(stringResource(R.string.light_rename), false) { rename(shown) },
-        Triple(stringResource(R.string.light_duplicate), false) { copy(shown) },
-        Triple(stringResource(R.string.light_delete), true) { remove(shown) }
+        FlymeMenuItem(stringResource(R.string.run_share)) { share(shown) },
+        FlymeMenuItem(stringResource(R.string.light_rename)) { rename(shown) },
+        FlymeMenuItem(stringResource(R.string.light_duplicate)) { copy(shown) },
+        FlymeMenuItem(stringResource(R.string.light_delete), destructive = true) { remove(shown) }
     )) { manage(null) }
     AliveNameSheet(naming, { rename(null) }) { name ->
         naming?.let { store(it.copy(name = name)) }
