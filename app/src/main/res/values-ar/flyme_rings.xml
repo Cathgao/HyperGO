@@ -46,4 +46,38 @@
         <item>عزيزي</item>
         <item>نداء الختام</item>
     </string-array>
+    <string-array name="fly_tone_titles">
+        <item>جرس</item>
+        <item>سيليستا</item>
+        <item>انتصار</item>
+        <item>تذكّر</item>
+        <item>جرس الباب</item>
+        <item>ترويج</item>
+        <item>كريستال صغير</item>
+        <item>وصول</item>
+        <item>أذكى</item>
+        <item>التطوير السريع</item>
+        <item>سدادة النبيذ الأحمر</item>
+        <item>النقر</item>
+        <item>قطرة ماء</item>
+        <item>الربط</item>
+        <item>جار التسريع</item>
+        <item>هدية</item>
+        <item>نقرات</item>
+        <item>نقي</item>
+        <item>ينبض</item>
+        <item>شقي</item>
+        <item>شوكولاته</item>
+        <item>كلمة الرمز</item>
+        <item>زاوية</item>
+        <item>إمبراطورية</item>
+        <item>قفز</item>
+        <item>لابوتيا</item>
+        <item>نيزك</item>
+        <item>التموجات</item>
+        <item>لامع</item>
+        <item>ليلة هادئة</item>
+        <item>النجم الشمالي</item>
+        <item>نفق زمني</item>
+    </string-array>
 </resources>

@@ -39,7 +39,8 @@ object VersionHistory {
         Release("1.5.4", R.string.release_1_5_4, LocalDate.of(2026, 12, 26)),
         Release("1.6.0", R.string.release_1_6_0, LocalDate.of(2026, 12, 26)),
         Release("1.6.1", R.string.release_1_6_1, LocalDate.of(2026, 12, 29)),
-        Release("1.6.2", R.string.release_1_6_2, LocalDate.of(2026, 12, 29))
+        Release("1.6.2", R.string.release_1_6_2, LocalDate.of(2026, 12, 29)),
+        Release("1.6.3", R.string.release_1_6_3, LocalDate.of(2026, 12, 30))
     )
 
     /** Ends with the version that is installed, even when it has no entry yet. */

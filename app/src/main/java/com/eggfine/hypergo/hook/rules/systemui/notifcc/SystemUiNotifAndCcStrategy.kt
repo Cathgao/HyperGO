@@ -61,6 +61,7 @@ class SystemUiNotifAndCcStrategy : HookStrategy {
         installUnlockMaxCountHooks(module, classLoader, config, handles)
         installMuteWhenScreenOnHooks(module, classLoader, config, handles)
         installHideCcCarrierHooks(module, classLoader, config, handles)
+        installHideAfterTapHooks(module, classLoader, config, handles)
 
         config.observe({ it.notifCc }) {
             mainHandler.post {
@@ -70,6 +71,26 @@ class SystemUiNotifAndCcStrategy : HookStrategy {
         }
 
         return handles
+    }
+
+    /** Every tile, and every card of the module, ends in this method. `MiuiCellularTile` has its own, which calls the other one. */
+    private fun installHideAfterTapHooks(
+        module: XposedModule,
+        classLoader: ClassLoader,
+        config: HookConfigStore,
+        handles: MutableList<XposedInterface.HookHandle>
+    ) {
+        val cls = ReflectHelper.loadClassOrNull(classLoader, "com.android.systemui.qs.tileimpl.QSTileImpl", module) ?: return
+        val click = ReflectHelper.findMethodByNameOrR8(cls, "click", 1) ?: return
+        ReflectHelper.hookAfter(module, "${id}_hide_after_tap", click) { chain, _ ->
+            if (!config.moduleEnabled || !config.system.notifCc.ccHideAfterTap) return@hookAfter
+            val tile = chain.thisObject
+            val state = ReflectHelper.getFieldValue<Any>(tile, "mState")
+            // 0: the tile cannot be used now, so the tap did nothing.
+            if (ReflectHelper.getFieldValue<Int>(state, "state") == 0) return@hookAfter
+            val context = ReflectHelper.getFieldValue<Context>(tile, "mContext") ?: return@hookAfter
+            mainHandler.post { collapsePanels(context) }
+        }?.let { handles.add(it) }
     }
 
     private fun installPluginBridgeHooks(

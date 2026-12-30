@@ -38,6 +38,8 @@ data class FusedIconStyle(
     val gap: Int = 100,
     /** Of the Wi-Fi sign in the middle, relative to its usual size. */
     val wifiSize: Int = 100,
+    /** Of "5G" and the like, wherever it stands, relative to its usual size. */
+    val typeSize: Int = 100,
     val edge: FusedLine = FusedLine.BATTERY,
     /** Only with [FusedShape.DOUBLE]. */
     val inner: FusedLine = FusedLine.NONE,
@@ -57,6 +59,9 @@ data class FusedIconStyle(
     val aspect: Float get() = if (shape == FusedShape.PILL) length / 100f else 1f
 
     val hasWifiSign: Boolean get() = middle == FusedMiddle.WIFI || middle == FusedMiddle.WIFI_LEVEL
+
+    /** In the middle it takes the place of the Wi-Fi sign while there is no Wi-Fi. */
+    val showsType: Boolean get() = hasWifiSign || middle == FusedMiddle.TYPE || top == FusedSlot.TYPE || bottom == FusedSlot.TYPE
 
     val showsWifi: Boolean
         get() = hasWifiSign || edge == FusedLine.WIFI ||
@@ -86,6 +91,7 @@ data class FusedIconStyle(
         put("marks", marks.name)
         put("gap", gap)
         put("wifiSize", wifiSize)
+        put("typeSize", typeSize)
         put("edge", edge.name)
         put("inner", inner.name)
         put("top", top.name)
@@ -108,6 +114,7 @@ data class FusedIconStyle(
 
         /** At the upper end the sign in a ring just does not touch it. */
         val WIFI_SIZE = 60..140
+        val TYPE_SIZE = 60..140
         val DIM = 0..60
 
         /** Heights in dp at 100 %. */
@@ -141,6 +148,7 @@ data class FusedIconStyle(
                 marks = json.pick("marks", usual.marks),
                 gap = number("gap", usual.gap, GAP),
                 wifiSize = number("wifiSize", usual.wifiSize, WIFI_SIZE),
+                typeSize = number("typeSize", usual.typeSize, TYPE_SIZE),
                 edge = json.pick("edge", usual.edge),
                 inner = json.pick("inner", usual.inner),
                 top = json.pick("top", usual.top),
@@ -341,7 +349,7 @@ class FusedIconPainter {
         fun gapOf(slot: FusedSlot): Float = when (slot) {
             FusedSlot.NONE -> 0f
             FusedSlot.LEVEL -> widthOf(state.level.toString(), h * SLOT_TEXT) + stroke * 1.2f
-            FusedSlot.TYPE -> widthOf(state.networkType, h * SLOT_TEXT) + stroke * 1.2f
+            FusedSlot.TYPE -> widthOf(state.networkType, typeSize(h * SLOT_TEXT)) + stroke * 1.2f
             else -> stroke * (MARK_STEP * 3f + 2.1f)
         } * style.gap / 100f
 
@@ -350,7 +358,12 @@ class FusedIconPainter {
             when (slot) {
                 FusedSlot.NONE -> Unit
                 FusedSlot.LEVEL -> label(state.level.toString(), 0f, y, h * SLOT_TEXT)
-                FusedSlot.TYPE -> label(state.networkType, 0f, y, h * SLOT_TEXT)
+                FusedSlot.TYPE -> {
+                    // A larger one grows inwards: outside of the edge there is no room.
+                    val size = typeSize(h * SLOT_TEXT)
+                    val inwards = (size - h * SLOT_TEXT).coerceAtLeast(0f) * DIGIT_HEIGHT / 2f
+                    label(state.networkType, 0f, if (isTop) y + inwards else y - inwards, size)
+                }
                 FusedSlot.BOTH -> {
                     // The second one keeps to the edge, the first is on the inside of it.
                     marks(sims.first(), if (isTop) y else y - stroke * 1.5f)
@@ -397,10 +410,12 @@ class FusedIconPainter {
             val y = (if (top == FusedSlot.BOTH) stroke * 0.55f else 0f) - if (bottom == FusedSlot.BOTH) stroke * 0.55f else 0f
             val level = state.level.toString()
             val type = state.networkType
+            val alone = 0.5f * k * if (style.shape == FusedShape.PILL) 1.12f else 1f
             when (style.middle) {
-                FusedMiddle.WIFI -> if (state.wifi != null) fan(0f, y, wifiRadius(0.33f * k)) else label(type, 0f, y, 0.36f * k, room * 1.7f)
-                FusedMiddle.LEVEL -> label(level, 0f, y, 0.5f * k * if (style.shape == FusedShape.PILL) 1.12f else 1f, widest(room))
-                FusedMiddle.TYPE -> label(type, 0f, y, 0.36f * k, widest(room))
+                // As high as the sign.
+                FusedMiddle.WIFI -> if (state.wifi != null) fan(0f, y, wifiRadius(0.33f * k)) else label(type, 0f, y, typeSize(0.47f * k), room * 1.7f)
+                FusedMiddle.LEVEL -> label(level, 0f, y, alone, widest(room))
+                FusedMiddle.TYPE -> label(type, 0f, y, typeSize(alone), widest(room))
                 FusedMiddle.WIFI_LEVEL -> both(level, type, y, k, widest(room))
                 FusedMiddle.BOLT -> bolt(y, k)
                 FusedMiddle.NONE -> if (state.isCharging) bolt(y, k)
@@ -409,21 +424,27 @@ class FusedIconPainter {
 
         fun wifiRadius(usual: Float): Float = usual * style.wifiSize / 100f
 
+        fun typeSize(usual: Float): Float = usual * style.typeSize / 100f
+
         /** How wide a text may be without touching the edge. */
         fun widest(room: Float): Float = h * style.aspect - stroke * 2f - (h / 2f - room - stroke) * 2f - h * 0.14f
 
         fun both(level: String, type: String, y: Float, k: Float, widest: Float) {
             val size = 0.46f * k
             var numberWidth = widthOf(level, size)
-            // As high as the number.
+            // Both signs are as high as the number.
             val radius = wifiRadius(0.31f * k)
+            val typeSize = typeSize(size)
             var signWidth = when {
                 state.wifi != null -> radius * FAN_WIDTH
-                type.isNotBlank() -> widthOf(type, size * TYPE_BESIDE)
+                type.isNotBlank() -> widthOf(type, typeSize)
                 else -> 0f
             }
-            var space = if (signWidth > 0f) 0.09f * k else 0f
-            val fit = minOf(1f, widest / (numberWidth + signWidth + space))
+            // Two texts need more between them, or they read as one.
+            var space = if (signWidth <= 0f) 0f else if (state.wifi != null) 0.09f * k else 0.14f * k
+            // Letters reach higher at the ends than the Wi-Fi sign does, where the edge is round.
+            val room = if (state.wifi != null) widest else widest * 0.95f
+            val fit = minOf(1f, room / (numberWidth + signWidth + space))
             numberWidth *= fit
             signWidth *= fit
             space *= fit
@@ -431,7 +452,7 @@ class FusedIconPainter {
             if (state.wifi != null) {
                 fan(start + signWidth / 2f, y, radius * fit)
             } else if (signWidth > 0f) {
-                label(type, start + signWidth / 2f, y, size * TYPE_BESIDE * fit)
+                label(type, start + signWidth / 2f, y, typeSize * fit)
             }
             label(level, start + signWidth + space + numberWidth / 2f, y, size * fit)
         }
@@ -501,7 +522,9 @@ class FusedIconPainter {
     private companion object {
         const val MARK_STEP = 1.55f
         const val SLOT_TEXT = 0.25f
-        const val TYPE_BESIDE = 0.72f
+
+        /** Of the text size, in the usual fonts. */
+        const val DIGIT_HEIGHT = 0.71f
 
         /** Degrees left free at both ends of a quarter of the inner ring. */
         const val INNER_GAP = 14f

@@ -3,7 +3,7 @@
     <string name="search_kw_sb_row_scale">barre état échelle globale taille toutes icônes ligne agrandir réduire icône plus grand petit zoom etat echelle icones reduire icone</string>
     <string name="search_kw_sb_row_offset_y">barre état monter descendre décalage vertical position icône ligne hauteur alignement haut bas etat decalage icone</string>
     <string name="search_kw_sb_dual_row">deux lignes double barre état disposition glisser date notifications etat</string>
-    <string name="search_kw_fused_icon">icône combinée fusion batterie wifi signal anneau gélule charge</string>
+    <string name="search_kw_fused_icon">icône combinée fusion batterie wifi signal anneau gélule charge 5G 4G</string>
     <string name="search_kw_hide_mi_share">mi share partage appareils à proximité masquer</string>
     <string name="search_kw_gesture_bar_lift">barre de gestes animation mouvement ressort</string>
     <string name="search_kw_gesture_bar_bounce">barre de gestes toucher rebond animation</string>
@@ -61,6 +61,7 @@
     <string name="search_kw_ncc_mute_screen_on">écran allumé silencieux déverrouillé muet notifications ne pas déranger son ecran allume deverrouille deranger</string>
     <string name="search_kw_ncc_cc_hide_edit">centre contrôle bouton modifier édition barre haut nettoyage editbutton controle edition</string>
     <string name="search_kw_ncc_cc_hide_carrier">centre contrôle opérateur nom masquer controle operateur</string>
+    <string name="search_kw_ncc_cc_hide_after_tap">centre de contrôle vignette appui fermer automatiquement replier</string>
     <string name="search_kw_ncc_cc_tile_cols">centre contrôle blocs tuiles colonnes 5 6 3 réglages rapides par ligne controle reglages</string>
     <string name="search_kw_ncc_cc_bright_vol_pct">luminosité pourcentage volume centre contrôle curseur valeur luminosite controle Pourcentages</string>
     <string name="search_kw_nav_hide_bar">barre gestes ligne navigation trait indicateur accueil plein écran masquer cacher ecran</string>
@@ -251,6 +252,7 @@
     <string name="search_kw_alive">flyme fond animé planète visage bulles musique fleur photo texte écran verrouillé personnaliser couleurs créer hasard quotidien automatique partager importer photo texte police</string>
     <string name="search_kw_flyme_icons">icône thème écran d’accueil classique icon</string>
     <string name="search_kw_flyme_rings">sonnerie appel vibration haptique son ringtone</string>
+    <string name="search_kw_flyme_tones">notification son SMS message e-mail agenda vibration haptique Meizu</string>
     <string name="search_kw_bar_shortcuts">barre de gestes action lampe appareil photo application commande shell appui</string>
     <string name="search_kw_ai_key">touche ia bouton action lampe appareil photo application commande</string>
     <string name="search_kw_mobile_hide_on_wifi">wifi masquer automatiquement signal sim icône</string>

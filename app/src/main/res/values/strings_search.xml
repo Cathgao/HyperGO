@@ -3,7 +3,7 @@
     <string name="search_kw_sb_row_scale">status bar overall scale all icons size row scale enlarge shrink icons bigger smaller</string>
     <string name="search_kw_sb_row_offset_y">status bar move up down vertical offset icon position row position height alignment</string>
     <string name="search_kw_sb_dual_row">two rows second row dual double line status bar layout zones drag time above notifications date below</string>
-    <string name="search_kw_fused_icon">combined fused icon battery wifi signal sim one ring pill charging color</string>
+    <string name="search_kw_fused_icon">combined fused icon battery wifi signal sim one ring pill charging color 5G 4G</string>
     <string name="search_kw_hide_mi_share">mi share nearby sharing share sheet hide device discovery</string>
     <string name="search_kw_gesture_bar_lift">gesture bar home indicator lift animation follow finger ios spring</string>
     <string name="search_kw_gesture_bar_bounce">gesture bar home indicator tap bounce spring press animation</string>
@@ -61,6 +61,7 @@
     <string name="search_kw_ncc_mute_screen_on">screen on silent unlocked mute notifications do not disturb sound</string>
     <string name="search_kw_ncc_cc_hide_edit">control center edit button top bar cleanup editbutton</string>
     <string name="search_kw_ncc_cc_hide_carrier">control center carrier operator name hide carrier</string>
+    <string name="search_kw_ncc_cc_hide_after_tap">control center tile tap collapse close automatically after click</string>
     <string name="search_kw_ncc_cc_tile_cols">control center tile columns 5 columns 6 columns 3 columns quick settings per row</string>
     <string name="search_kw_ncc_cc_bright_vol_pct">brightness percentage volume percentage control center slider value</string>
     <string name="search_kw_nav_hide_bar">gesture bar navigation line home indicator full screen hide</string>
@@ -251,6 +252,7 @@
     <string name="search_kw_alive">flyme meizu live wallpaper planet cosmic nebula face phoenix bubble soda music flower photo word lock screen customize workshop DIY colors random daily schedule automatic share import photo text font ribbons liquid</string>
     <string name="search_kw_flyme_icons">icon theme launcher classic retro Flyme pack</string>
     <string name="search_kw_flyme_rings">ringtone call vibration haptic sound Flyme Meizu</string>
+    <string name="search_kw_flyme_tones">notification sound tone message sms mail calendar vibration haptic Meizu</string>
     <string name="search_kw_bar_shortcuts">gesture bar pill action flashlight camera xiaoai app command shell tap</string>
     <string name="search_kw_ai_key">ai key button side action flashlight camera xiaoai memory app command shell</string>
     <string name="search_kw_mobile_hide_on_wifi">wifi auto hide cellular signal sim icon</string>

@@ -130,10 +130,37 @@ object FeatureSearchIndex {
             targetPage = HyperGoSubPage.FLYME_ICONS
         ),
         SearchableFeature(
+            id = "fly_glyphs",
+            titleRes = R.string.fly_glyphs,
+            keywordsRes = R.string.search_kw_fly_glyphs,
+            targetPage = HyperGoSubPage.FLYME,
+            isSwitch = true
+        ),
+        SearchableFeature(
+            id = "fly_shade_wallpaper",
+            titleRes = R.string.fly_shade_wallpaper,
+            keywordsRes = R.string.search_kw_fly_shade_wallpaper,
+            targetPage = HyperGoSubPage.FLYME,
+            isSwitch = true
+        ),
+        SearchableFeature(
+            id = "fly_cc",
+            titleRes = R.string.fly_cc_on,
+            keywordsRes = R.string.search_kw_fly_cc,
+            targetPage = HyperGoSubPage.FLYME,
+            isSwitch = true
+        ),
+        SearchableFeature(
             id = "flyme_rings",
             titleRes = R.string.fly_rings,
             keywordsRes = R.string.search_kw_flyme_rings,
             targetPage = HyperGoSubPage.FLYME_RINGS
+        ),
+        SearchableFeature(
+            id = "flyme_tones",
+            titleRes = R.string.fly_tones,
+            keywordsRes = R.string.search_kw_flyme_tones,
+            targetPage = HyperGoSubPage.FLYME_TONES
         ),
         SearchableFeature(
             id = "fly_corner",
@@ -1139,10 +1166,24 @@ object FeatureSearchIndex {
             isSwitch = true
         ),
         SearchableFeature(
+            id = "ncc_cc_hide_after_tap",
+            titleRes = R.string.hide_control_center_after_tap,
+            keywordsRes = R.string.search_kw_ncc_cc_hide_after_tap,
+            targetPage = HyperGoSubPage.NOTIF_CONTROL_CENTER,
+            isSwitch = true
+        ),
+        SearchableFeature(
             id = "ncc_cc_edit_tile_widths",
             titleRes = R.string.cc_edit_tile_widths,
             keywordsRes = R.string.search_kw_ncc_cc_edit_tile_widths,
             targetPage = HyperGoSubPage.NOTIF_CONTROL_CENTER,
+            isSwitch = true
+        ),
+        SearchableFeature(
+            id = "ncc_cc_layout",
+            titleRes = R.string.cc_layout_on,
+            keywordsRes = R.string.search_kw_ncc_cc_layout,
+            targetPage = HyperGoSubPage.CC_LAYOUT,
             isSwitch = true
         ),
         SearchableFeature(

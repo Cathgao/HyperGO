@@ -3,7 +3,7 @@
     <string name="search_kw_sb_row_scale">ステータスバー 全体 サイズ 大きさ 倍率 拡大 縮小 アイコン 大きく 小さく スケール scale</string>
     <string name="search_kw_sb_row_offset_y">ステータスバー 全体 上下 位置 移動 垂直 オフセット アイコン位置 高さ 揃え ずらす</string>
     <string name="search_kw_sb_dual_row">2段 二段 2行 ステータスバー レイアウト ドラッグ 日付 通知</string>
-    <string name="search_kw_fused_icon">まとめ 統合 アイコン バッテリー 電波 Wi-Fi リング カプセル</string>
+    <string name="search_kw_fused_icon">まとめ 統合 アイコン バッテリー 電波 Wi-Fi リング カプセル 5G 4G</string>
     <string name="search_kw_hide_mi_share">Mi Share 共有 近くのデバイス 隠す</string>
     <string name="search_kw_gesture_bar_lift">ジェスチャーバー ホームバー 動く アニメーション</string>
     <string name="search_kw_gesture_bar_bounce">ジェスチャーバー タップ 弾む アニメーション</string>
@@ -61,6 +61,7 @@
     <string name="search_kw_ncc_mute_screen_on">画面オン 点灯中 使用中 ロック解除 通知 ミュート 消音 サイレント おやすみモード 通知音</string>
     <string name="search_kw_ncc_cc_hide_edit">コントロールセンター 編集 ボタン 上部 ヘッダー 非表示 editbutton</string>
     <string name="search_kw_ncc_cc_hide_carrier">コントロールセンター キャリア 通信事業者 名前 非表示 ドコモ au ソフトバンク 楽天</string>
+    <string name="search_kw_ncc_cc_hide_after_tap">コントロールセンター タイル タップ 自動で閉じる 折りたたむ</string>
     <string name="search_kw_ncc_cc_tile_cols">コントロールセンター タイル 列 列数 3列 5列 6列 クイック設定 1行</string>
     <string name="search_kw_ncc_cc_bright_vol_pct">明るさ 輝度 音量 パーセント 数値 コントロールセンター スライダー</string>
     <string name="search_kw_nav_hide_bar">ジェスチャーバー ナビゲーションバー ナビバー 下 白い線 ホームインジケーター 全画面 非表示 消す</string>
@@ -251,6 +252,7 @@
     <string name="search_kw_alive">flyme ライブ壁紙 惑星 横顔 バブル ラムネ 音楽 花 写真 文字 ロック画面 カスタマイズ 配色 自作 ランダム 毎日 自動変更 共有 インポート 写真 文字 フォント</string>
     <string name="search_kw_flyme_icons">アイコン テーマ ホーム画面 クラシック icon</string>
     <string name="search_kw_flyme_rings">着信音 着信 振動 バイブ サウンド ringtone</string>
+    <string name="search_kw_flyme_tones">通知 音 着信音 メッセージ SMS メール カレンダー 振動 触覚 Meizu notification</string>
     <string name="search_kw_bar_shortcuts">ジェスチャーバー 動作 ライト カメラ アプリ コマンド シェル タップ</string>
     <string name="search_kw_ai_key">AI キー ボタン 動作 ライト カメラ アプリ コマンド</string>
     <string name="search_kw_mobile_hide_on_wifi">wifi 自動 非表示 電波 SIM アイコン</string>

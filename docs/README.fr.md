@@ -50,6 +50,11 @@ Un module LSPosed pour HyperOS 4 qui modifie la barre d’état, HyperIsland, le
 - **Barre de gestes et touche IA** : choisissez l’effet d’un appui, d’un double appui, d’un appui long ou d’un balayage vers le bas, par exemple lampe de poche, appareil photo, reconnaissance d’écran XiaoAi, ouverture d’une appli ou exécution d’une commande
 - **Fenêtres flottantes, geste Retour, applis récentes, App Vault**
 
+**Notifications et centre de contrôle**
+
+- **Disposition du centre de contrôle** : déplacez et redimensionnez les cartes, regroupez plusieurs boutons dans une seule, réglez les coins et la forme des vignettes. Les appareils Mi Home peuvent y figurer directement et s’activent d’un appui
+- **5G sur les deux SIM** : appuyez longuement sur la vignette des données mobiles pour changer la 5G des deux SIM à la fois, ou bloquez la 5G sur la SIM sans données mobiles
+
 **Fonctions Flyme**
 
 - **mBack** : choisissez l’effet d’un appui et d’un appui long sur la barre du bas. Les balayages habituels ne changent pas
@@ -58,7 +63,8 @@ Un module LSPosed pour HyperOS 4 qui modifie la barre d’état, HyperIsland, le
 - **Tous les Flyme** : de Flyme 1 à Flyme AIOS 2, essayez ce qui faisait la particularité de chaque génération, avec sa sonnerie
 - **Icônes des applis système** : dans le style de Flyme 1 à Flyme 12
 - **Fonds d’écran Alive** : l’image évolue quand vous verrouillez et déverrouillez. Changez les couleurs, les photos, le texte et les mouvements pour créer les vôtres, partagez-les, ou faites-les changer chaque jour ou à heures fixes
-- **Sonneries Flyme** : 43 sonneries d’origine, chacune avec sa vibration pour les appels
+- **Sonneries Flyme** : 43 sonneries d’origine, chacune avec sa vibration pour les appels. Les messages, les e-mails, le calendrier et les autres notifications peuvent aussi avoir chacun un son de Flyme
+- **Notifications et centre de contrôle de Flyme** : la disposition, l’apparence et les animations de Flyme, en portrait comme en paysage. Le fond de l’écran de verrouillage peut s’afficher derrière les notifications, et les icônes de notification en couleur de la barre d’état passent en une seule couleur
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/flyme-en-dark.webp">
@@ -87,8 +93,8 @@ Un module LSPosed pour HyperOS 4 qui modifie la barre d’état, HyperIsland, le
 | **Barre d’état** | Disposition, Deux lignes, Icône combinée, Icônes affichées, Disposition des icônes, Gestes d’appui, Horloge, Police et épaisseur, Signal mobile, Signal empilé, Libellé 5G / 4G, Wi-Fi, Débit réseau, Batterie, Infos matériel en direct |
 | **HyperIsland** | HyperIsland en permanence, Notifications HyperIsland, Fenêtres flottantes et gestes |
 | **Écran d’accueil et gestes** | Barre de gestes, Geste Retour, Touche IA, Petit écran à une main, Applis récentes et App Vault, Fenêtres flottantes |
-| **Notifications et centre de contrôle** | Volet des notifications, Centre de contrôle, Lampe de poche de l’écran de verrouillage |
-| **Fonctions Flyme** | mBack, Index de l’accueil, Accès à une main, Raccourcis des coins, Ouvrir en petite fenêtre, Commandes de fenêtre, Style et animations, Tous les Flyme, Fonds d’écran Alive, Sonneries Flyme, Icônes des applis système, Pile ou face |
+| **Notifications et centre de contrôle** | Volet des notifications, Centre de contrôle, Disposition du centre de contrôle, Lampe de poche de l’écran de verrouillage |
+| **Fonctions Flyme** | mBack, Index de l’accueil, Accès à une main, Raccourcis des coins, Ouvrir en petite fenêtre, Commandes de fenêtre, Style et animations, Tous les Flyme, Notifications, Centre de contrôle, Fonds d’écran Alive, Sonneries Flyme, Sons de notification de Flyme, Icônes des applis système, Pile ou face |
 | **IA et appareils connectés** | XiaoAi et Taplus, Casques Bluetooth, HyperConnect, CarWith, Écran arrière |
 | **Applis et installation** | Restrictions d’installation, Installateur d’applis, Masquer les publicités, Boutique d’applis Xiaomi, Mises à jour système, Navigateur et téléchargements, Thèmes, Atelier de polices |
 | **Confidentialité et sécurité** | Antifraude et envoi de données, Autorisations et appli Sécurité, Verrouillage, captures et presse-papiers |
@@ -116,7 +122,7 @@ Les versions Canary sont des préversions : elles sortent souvent, sans garantie
 HyperGO ne se connecte que dans les cas suivants, et uniquement à GitHub :
 
 - **Mises à jour** : une vérification par jour au maximum. C’est vous qui décidez de télécharger et d’installer. L’ouverture de la page « À propos » consulte aussi le nombre d’étoiles. Désactivez la recherche de mises à jour dans les paramètres pour arrêter les deux
-- **Fichiers des pages Flyme** : les sonneries et les icônes de tous les Flyme pèsent 9,3 Mo, et la première visite vous demande avant de les télécharger. Les sonneries d’appel (11,9 Mo) et certains fonds d’écran Alive ont aussi besoin de fichiers, téléchargés seulement si vous le demandez. Tout se trouve dans [HyperGO-Extras](https://github.com/EggFine/HyperGO-Extras) : vous pouvez aussi télécharger sur un autre appareil et importer le fichier
+- **Fichiers des pages Flyme** : les sonneries et les icônes de tous les Flyme pèsent 9,3 Mo, et la première visite vous demande avant de les télécharger. Les sonneries d’appel (11,9 Mo), les sons de notification, le centre de contrôle et les icônes de notification (2,4 Mo en tout) et certains fonds d’écran Alive ont aussi besoin de fichiers, téléchargés seulement si vous le demandez. Tout se trouve dans [HyperGO-Extras](https://github.com/EggFine/HyperGO-Extras) : vous pouvez aussi télécharger sur un autre appareil et importer le fichier
 
 ## Questions fréquentes
 

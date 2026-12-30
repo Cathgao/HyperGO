@@ -126,6 +126,15 @@ class AliveStage(context: Context, private val endless: Boolean = false) {
         if (changed || !animate || renderer?.let { it.still(scene) || !it.neverRestsOnLock } != true) wake()
     }
 
+    /** A finger pulls the notification shade, or let go of it, see [AliveRenderer.pull]. */
+    fun pull(share: Float) = post { if (renderer?.pull(share) == true) wake() }
+
+    fun letGo(open: Boolean) = post {
+        val renderer = renderer ?: return@post
+        renderer.letGo(open)
+        wake()
+    }
+
     fun dark(dark: Boolean) = post {
         if (this.dark == dark) return@post
         this.dark = dark

@@ -3,7 +3,7 @@
     <string name="search_kw_sb_row_scale">شريط الحالة حجم الكل كل الرموز الأيقونات الصف تكبير تصغير أكبر أصغر مقياس الايقونات اكبر اصغر</string>
     <string name="search_kw_sb_row_offset_y">شريط الحالة تحريك رفع خفض لأعلى لأسفل إزاحة عمودية رأسية موضع الرموز الصف الارتفاع محاذاة لاعلى لاسفل ازاحة راسية</string>
     <string name="search_kw_sb_dual_row">صفين صفان سطرين شريط الحالة تخطيط سحب التاريخ الاشعارات</string>
-    <string name="search_kw_fused_icon">مدمجة ايقونة بطارية اشارة حلقة كبسولة شحن</string>
+    <string name="search_kw_fused_icon">مدمجة ايقونة بطارية اشارة حلقة كبسولة شحن 5G 4G</string>
     <string name="search_kw_hide_mi_share">مشاركة الأجهزة القريبة إخفاء اخفاء</string>
     <string name="search_kw_gesture_bar_lift">شريط الإيماءات حركة رسوم</string>
     <string name="search_kw_gesture_bar_bounce">شريط الإيماءات نقر ارتداد حركة</string>
@@ -61,6 +61,7 @@
     <string name="search_kw_ncc_mute_screen_on">الشاشة مضاءة صامت فتح القفل كتم الإشعارات عدم الإزعاج الصوت الاشعارات الازعاج اثناء</string>
     <string name="search_kw_ncc_cc_hide_edit">مركز التحكم زر التعديل تحرير الشريط العلوي تنظيف editbutton اخفاء الاشعارات</string>
     <string name="search_kw_ncc_cc_hide_carrier">مركز التحكم شركة الاتصالات المشغل اسم الشبكة إخفاء اخفاء الاشعارات</string>
+    <string name="search_kw_ncc_cc_hide_after_tap">مركز التحكم مربع نقر إغلاق تلقائي طي</string>
     <string name="search_kw_ncc_cc_tile_cols">مركز التحكم المربعات أعمدة 5 6 3 الإعدادات السريعة الصف اعمدة الاعدادات الاشعارات</string>
     <string name="search_kw_ncc_cc_bright_vol_pct">السطوع الإضاءة نسبة مئوية مستوى الصوت مركز التحكم شريط التمرير قيمة الاضاءة اظهار الاشعارات</string>
     <string name="search_kw_nav_hide_bar">شريط الإيماءات شريط التنقل الخط السفلي ملء الشاشة إخفاء home indicator الايماءات اخفاء الاخيرة</string>
@@ -251,6 +252,7 @@
     <string name="search_kw_alive">flyme خلفية متحركة كوكب وجه فقاعات موسيقى زهرة صورة نص شاشة القفل تخصيص الألوان إنشاء عشوائي يومي تلقائي مشاركة استيراد صورة نص خط</string>
     <string name="search_kw_flyme_icons">أيقونة سمة الشاشة الرئيسية كلاسيكي icon</string>
     <string name="search_kw_flyme_rings">نغمة رنين مكالمة اهتزاز صوت ringtone</string>
+    <string name="search_kw_flyme_tones">إشعار نغمة صوت رسالة بريد تقويم اهتزاز Meizu notification</string>
     <string name="search_kw_bar_shortcuts">شريط الإيماءات إجراء مصباح كاميرا تطبيق أمر نقر</string>
     <string name="search_kw_ai_key">زر الذكاء الاصطناعي إجراء مصباح كاميرا تطبيق أمر</string>
     <string name="search_kw_mobile_hide_on_wifi">واي فاي إخفاء تلقائي إشارة شريحة رمز</string>

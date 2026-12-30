@@ -26,6 +26,7 @@ import com.eggfine.hypergo.ui.screens.engineering.AdvancedToolsPage
 import com.eggfine.hypergo.ui.screens.engineering.FullLogPage
 import com.eggfine.hypergo.ui.screens.engineering.RunRecordPage
 import com.eggfine.hypergo.ui.screens.engineering.ScopeAndHotReloadPage
+import com.eggfine.hypergo.ui.screens.modules.ControlCenterLayoutPage
 import com.eggfine.hypergo.ui.screens.modules.SmallScreenPage
 import com.eggfine.hypergo.ui.screens.modules.AdsPage
 import com.eggfine.hypergo.ui.screens.modules.AntiFraudPage
@@ -224,10 +225,14 @@ internal fun SubPageBody(
         HyperGoSubPage.FLYME, HyperGoSubPage.FLYME_MBACK, HyperGoSubPage.FLYME_HOVER,
         HyperGoSubPage.FLYME_INDEX, HyperGoSubPage.FLYME_CORNER, HyperGoSubPage.FLYME_LIGHT,
         HyperGoSubPage.FLYME_WINDOWS, HyperGoSubPage.FLYME_STYLE, HyperGoSubPage.FLYME_ALIVE,
-        HyperGoSubPage.FLYME_ALIVE_ALL, HyperGoSubPage.FLYME_ALIVE_AUTO, HyperGoSubPage.FLYME_ICONS, HyperGoSubPage.FLYME_RINGS -> FlymePage(
+        HyperGoSubPage.FLYME_ALIVE_ALL, HyperGoSubPage.FLYME_ALIVE_AUTO, HyperGoSubPage.FLYME_ICONS, HyperGoSubPage.FLYME_RINGS, HyperGoSubPage.FLYME_TONES,
+        HyperGoSubPage.FLYME_TONE_MESSAGE, HyperGoSubPage.FLYME_TONE_MAIL, HyperGoSubPage.FLYME_TONE_CALENDAR, HyperGoSubPage.FLYME_TONE_OTHER,
+        HyperGoSubPage.FLYME_SHADE, HyperGoSubPage.FLYME_CC -> FlymePage(
             page = subPage,
             onOpen = viewModel::openSubPage,
             config = state.system,
+            statusBar = state.statusBar,
+            onUpdateStatusBar = viewModel::updateStatusBar,
             contentPadding = innerPadding,
             modifier = contentModifier,
             onUpdate = viewModel::updateSystem
@@ -276,6 +281,14 @@ internal fun SubPageBody(
         )
 
         HyperGoSubPage.NOTIF_CONTROL_CENTER -> NotificationsAndControlCenterPage(
+            config = state.system,
+            contentPadding = innerPadding,
+            modifier = contentModifier,
+            onOpen = viewModel::openSubPage,
+            onUpdate = viewModel::updateSystem
+        )
+
+        HyperGoSubPage.CC_LAYOUT -> ControlCenterLayoutPage(
             config = state.system,
             contentPadding = innerPadding,
             modifier = contentModifier,

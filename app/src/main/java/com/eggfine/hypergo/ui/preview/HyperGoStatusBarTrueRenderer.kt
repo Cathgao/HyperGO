@@ -113,6 +113,7 @@ import com.eggfine.hypergo.hook.core.StatusBarCatalog
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.WifiIconStyle
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.SignalAndWifiDrawableRenderer
+import com.eggfine.hypergo.hook.rules.systemui.statusbar.SystemIconExtras
 import com.eggfine.hypergo.ui.designsystem.HyperGoSquircleShape
 import com.eggfine.hypergo.ui.designsystem.LocalHyperGoColors
 import com.eggfine.hypergo.ui.designsystem.LocalIsDarkTheme
@@ -1601,19 +1602,25 @@ private fun EndIcons(config: StatusBarConfig, now: StatusBarNow, color: Color, s
     ) {
         buildEffectiveRightOrder(config, now.showWifi)
     }
+    val shownIcons = rightOrder.filter { it != "network_speed" || config.netSpeedEnabled }.filter { it != "mobile" || now.showMobile }
+    val detailAt = SystemIconExtras.firstAfter(shownIcons.size, config.batteryDetailIconsAfter)
+    val detail: @Composable () -> Unit = {
+        if (config.batteryDetailEnabled && config.batteryDetailLeftSide) {
+            TrueBatteryDetailLabel(config = config, snapshot = now.battery, color = color, scale = scale, remoteVer = now.remoteVer)
+        }
+    }
 
-    rightOrder.forEach { slot ->
+    shownIcons.forEachIndexed { index, slot ->
+        if (index == detailAt) detail()
         when (slot) {
             "network_speed" -> {
-                if (config.netSpeedEnabled) {
-                    ScaledSlotBox(scale = scale) {
-                        TrueNetSpeedStylePreview(
-                            styleCode = config.netSpeedStyle,
-                            color = color,
-                            config = config,
-                            useLiveTraffic = true
-                        )
-                    }
+                ScaledSlotBox(scale = scale) {
+                    TrueNetSpeedStylePreview(
+                        styleCode = config.netSpeedStyle,
+                        color = color,
+                        config = config,
+                        useLiveTraffic = true
+                    )
                 }
             }
 
@@ -1626,15 +1633,13 @@ private fun EndIcons(config: StatusBarConfig, now: StatusBarNow, color: Color, s
             }
 
             "mobile" -> {
-                if (now.showMobile) {
-                    TrueStatusBarMobileCluster(
-                        config = config,
-                        color = color,
-                        scale = scale,
-                        remoteVer = now.remoteVer,
-                        allowMobileType = now.allowMobileType
-                    )
-                }
+                TrueStatusBarMobileCluster(
+                    config = config,
+                    color = color,
+                    scale = scale,
+                    remoteVer = now.remoteVer,
+                    allowMobileType = now.allowMobileType
+                )
             }
 
             else -> {
@@ -1647,15 +1652,7 @@ private fun EndIcons(config: StatusBarConfig, now: StatusBarNow, color: Color, s
         }
     }
 
-    if (config.batteryDetailEnabled && config.batteryDetailLeftSide) {
-        TrueBatteryDetailLabel(
-            config = config,
-            snapshot = now.battery,
-            color = color,
-            scale = scale,
-            remoteVer = now.remoteVer
-        )
-    }
+    if (detailAt == shownIcons.size) detail()
 
     val batStyle = if (config.fusedIconEnabled) BatteryVisualStyle.DEFAULT else BatteryVisualStyle.fromCode(config.batteryStyleStatusBar)
     if (batStyle != BatteryVisualStyle.HIDDEN && batStyle != BatteryVisualStyle.TOP_LINE) {
@@ -2201,7 +2198,21 @@ private fun DualRowZone(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(with(density) { (config.dualRowItemGapDp.dp.toPx() * scale).toDp() })
     ) {
+        // The text goes with the battery, and in its zone it can stand before some of the icons.
+        val shownIcons = layout.items(zone).filter {
+            it is RowItem.Icon && it.slot !in config.hiddenStatusBarSlots && it.slot !in config.slotsInFusedIcon && when (it.slot) {
+                "network_speed" -> config.netSpeedEnabled
+                "wifi" -> showWifi
+                "mobile" -> showMobile
+                else -> true
+            }
+        }
+        val showDetail = config.batteryDetailEnabled && zone.isTop && config.batteryDetailLeftSide && !config.isFusedIconHigh &&
+            RowItem.Battery in layout.items(zone)
+        val detailBefore = shownIcons.getOrNull(SystemIconExtras.firstAfter(shownIcons.size, config.batteryDetailIconsAfter))
+            ?: RowItem.Battery
         for (item in layout.items(zone)) {
+            if (showDetail && item == detailBefore) TrueBatteryDetailLabel(config, snapshot, color, scale, remoteVer)
             when (item) {
                 RowItem.Clock -> if (zone == RowZone.TOP_LEFT) {
                     TrueClockCanvas(config, nowMillis, color, scale, remoteVer)
@@ -2222,9 +2233,6 @@ private fun DualRowZone(
                 }
 
                 RowItem.Battery -> if (!config.isFusedIconHigh) {
-                    if (config.batteryDetailEnabled && zone.isTop && config.batteryDetailLeftSide) {
-                        TrueBatteryDetailLabel(config, snapshot, color, scale, remoteVer)
-                    }
                     val style = BatteryVisualStyle.fromCode(config.batteryStyleStatusBar)
                     if (config.fusedIconEnabled) {
                         val state = FusedIconState(

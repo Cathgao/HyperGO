@@ -46,4 +46,38 @@
         <item>甜心</item>
         <item>谢幕</item>
     </string-array>
+    <string-array name="fly_tone_titles">
+        <item>铃</item>
+        <item>钢片琴</item>
+        <item>胜利</item>
+        <item>提醒</item>
+        <item>门铃</item>
+        <item>晋升</item>
+        <item>凌波</item>
+        <item>到达</item>
+        <item>聪明</item>
+        <item>敏捷</item>
+        <item>红酒木塞</item>
+        <item>轻敲</item>
+        <item>水滴</item>
+        <item>连接</item>
+        <item>团团转</item>
+        <item>礼物</item>
+        <item>打击</item>
+        <item>弦音</item>
+        <item>跃动</item>
+        <item>顽皮</item>
+        <item>巧克力</item>
+        <item>秒速</item>
+        <item>转角</item>
+        <item>帝国</item>
+        <item>跳跃</item>
+        <item>殿堂</item>
+        <item>流星</item>
+        <item>涟漪</item>
+        <item>闪耀</item>
+        <item>静夜</item>
+        <item>北极星</item>
+        <item>时空隧道</item>
+    </string-array>
 </resources>

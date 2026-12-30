@@ -15,7 +15,7 @@ import java.util.Collections
 import java.util.WeakHashMap
 
 /**
- * Notification icons of the status bar in two lines, and as the plain icons that apps draw for it.
+ * Notification icons of the status bar in two lines.
  *
  * `NotificationIconContainer.calculateIconXTranslations` places the icons in one line and decides which
  * are left out; what it decided is replaced for the container of the status bar. SystemUI animates the
@@ -53,18 +53,6 @@ class NotificationLinesStrategy : HookStrategy {
                     for (i in 0 until container.childCount) container.getChildAt(i).animationMatrix = null
                 }
             }?.let { handles.add(it) }
-        }
-
-        // Whether the icon of the app takes the place of the one in the notification.
-        ReflectHelper.loadClassOrNull(
-            classLoader,
-            "com.android.systemui.statusbar.notification.utils.NotifImageUtil"
-        )?.let { utils ->
-            ReflectHelper.findMethodByNameOrR8(utils, "shouldUseAospSmallIconForCts", 1)?.let { m ->
-                ReflectHelper.hookSafe(module, "${id}_plain_icon", m) { chain ->
-                    if (config.moduleEnabled && config.statusBar.notifPlainIcons) true else chain.proceed()
-                }?.let { handles.add(it) }
-            }
         }
 
         val relayout = Runnable { containers.toList().forEach { it.requestLayout() } }

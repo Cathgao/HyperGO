@@ -19,3 +19,11 @@
 
 # Retain source file & line numbers for coded LSPosed diagnostic logs
 -keepattributes SourceFile,LineNumberTable
+
+# Loaded a second time with the class loader of HyperOS's control centre, by name (see BridgeLoader)
+-keep class com.eggfine.hypergo.ccapi.** { *; }
+# The classes in their signatures have to keep their names as well, or they would not be those of the control centre.
+-keep,includedescriptorclasses class com.eggfine.hypergo.ccbridge.** { *; }
+-dontwarn androidx.recyclerview.**
+-dontwarn miui.systemui.**
+-dontwarn miuix.animation.**

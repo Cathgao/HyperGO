@@ -44,6 +44,9 @@ class RingScore(val name: String, val length: Int, val events: List<RingEvent>) 
         events.map { RingEvent(it.at + i * length, it.strength, it.pitch, it.length, it.curve) }
     }.flatten())
 
+    /** The same, but weaker by [scale]. */
+    fun scaled(scale: Float) = if (scale >= 1f) this else RingScore(name, length, events.map { RingEvent(it.at, (it.strength * scale).toInt().coerceIn(0, 100), it.pitch, it.length, it.curve) })
+
     companion object {
         const val MOST = 16
         private const val LEAST = 6
@@ -52,8 +55,8 @@ class RingScore(val name: String, val length: Int, val events: List<RingEvent>) 
         const val DEFAULT = "ring_phone"
         const val DEFAULT_EVERY = 3000
 
-        /** The name in Flyme of a ringtone file, also after a copy of it was numbered. */
-        fun nameOf(file: String): String? = FILE.matchEntire(file)?.groupValues?.get(1)?.takeIf { it in NAMES }
+        /** The name in Flyme of a sound file, also after a copy of it was numbered. Null when it is none of [names]. */
+        fun nameOf(file: String, names: List<String> = NAMES): String? = FILE.matchEntire(file)?.groupValues?.get(1)?.takeIf { it in names }
 
         /** As in `system_ringtone_value_list` of Flyme 12. */
         val NAMES = listOf(
@@ -63,6 +66,14 @@ class RingScore(val name: String, val length: Int, val events: List<RingEvent>) 
             "22_Journey", "23_Game", "24_Rain_dance", "25_Twilight_dance", "26_Foredawn", "27_Home", "28_Blues", "29_Dash",
             "30_Machine", "31_Telephone", "32_Beeper", "33_After_school", "34_Mario", "35_Nighty_night", "36_Soaring", "37_Childhood",
             "38_Morning_run", "39_Sweetheart", "40_Curtain_call"
+        )
+
+        /** The sounds of notifications, in the same list. */
+        val TONES = listOf(
+            "001_Bell", "002_Celesta", "01_Triumph", "02_Reminder", "03_Doorbell", "04_Promotion", "05_Little_Crystal", "06_Arrival",
+            "07_Cleverer", "08_Agile", "09_Red_Wine_Cork", "10_Tapping", "11_Drop", "12_Connect", "13_Spining", "14_Gift", "15_Blow",
+            "16_Pure", "17_Beating", "18_Naughty", "19_Chocolate", "20_Code_Word", "21_Corner", "22_Empire", "23_Jump", "24_Laputa",
+            "25_Meteor", "26_Ripples", "27_Shining", "28_Silent_Night", "29_The_North_Star", "30_The_time_tunne"
         )
 
         private val FILE = Regex("""(\d{2,3}_[A-Za-z_]+?)(?: ?\(\d+\))?\.ogg""")

@@ -10,6 +10,8 @@ import androidx.compose.ui.unit.dp
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
+import com.eggfine.hypergo.ui.HyperGoSubPage
+import com.eggfine.hypergo.ui.designsystem.HyperGoActionItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoAppPickerItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoCard
 import com.eggfine.hypergo.ui.designsystem.HyperGoColorItem
@@ -529,6 +531,7 @@ fun NotificationsAndControlCenterPage(
     config: SystemModulesConfig,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
+    onOpen: (HyperGoSubPage) -> Unit,
     onUpdate: UpdateSystem
 ) {
     val tileColumnOptions = listOf(stringResource(R.string.columns_default_4), stringResource(R.string.columns_3), stringResource(R.string.columns_4), stringResource(R.string.columns_5), stringResource(R.string.columns_6))
@@ -606,6 +609,12 @@ fun NotificationsAndControlCenterPage(
         item {
             HyperGoSectionTitle(stringResource(R.string.section_control_center))
             HyperGoCard {
+                HyperGoActionItem(
+                    title = stringResource(R.string.cc_layout),
+                    summary = stringResource(R.string.cc_layout_entry_summary),
+                    onClick = { onOpen(HyperGoSubPage.CC_LAYOUT) }
+                )
+                HyperGoDivider()
                 HyperGoSwitchItem(
                     title = stringResource(R.string.hide_edit_button_in_control_center),
                     summary = stringResource(if (config.notifCc.ccEditTileWidths) R.string.cc_edit_button_required
@@ -623,14 +632,23 @@ fun NotificationsAndControlCenterPage(
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
+                    title = stringResource(R.string.hide_control_center_after_tap),
+                    summary = stringResource(R.string.hide_control_center_after_tap_summary),
+                    checked = config.notifCc.ccHideAfterTap,
+                    onCheckedChange = { v -> onUpdate.notifCc { it.copy(ccHideAfterTap = v) } }
+                )
+                HyperGoDivider()
+                HyperGoSwitchItem(
                     title = stringResource(R.string.cc_edit_tile_widths),
-                    summary = stringResource(R.string.cc_edit_tile_widths_summary),
+                    summary = stringResource(if (config.notifCc.ccArranged) R.string.cc_layout_in_use else R.string.cc_edit_tile_widths_summary),
+                    enabled = !config.notifCc.ccArranged,
                     checked = config.notifCc.ccEditTileWidths,
                     onCheckedChange = { v -> onUpdate.notifCc { it.copy(ccEditTileWidths = v) } }
                 )
                 HyperGoDivider()
                 HyperGoDropdownItem(
                     title = stringResource(R.string.tiles_per_row),
+                    summary = if (config.notifCc.ccArranged) stringResource(R.string.cc_layout_in_use) else null,
                     options = tileColumnOptions,
                     selectedIndex = tileColumnSelectedIndex,
                     onSelectedIndexChange = { idx ->

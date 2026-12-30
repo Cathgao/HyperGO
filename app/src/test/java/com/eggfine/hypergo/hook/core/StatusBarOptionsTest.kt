@@ -33,6 +33,17 @@ class StatusBarOptionsTest {
         assertEquals(0xFF120ABC.toInt(), custom.copy(lowColor = null).edgeColor(fast.copy(level = 10), ink))
     }
 
+    @Test fun networkTypeCanBeSizedWhereverItIsShown() {
+        val pill = FusedIconStyle()
+        assertEquals(100, pill.typeSize)
+        assertTrue("instead of the Wi-Fi sign", pill.showsType)
+        assertTrue(pill.copy(middle = FusedMiddle.TYPE).showsType)
+        val level = pill.copy(middle = FusedMiddle.LEVEL)
+        assertFalse(level.showsType)
+        assertTrue(level.copy(top = FusedSlot.TYPE).showsType)
+        assertTrue(level.copy(bottom = FusedSlot.TYPE).showsType)
+    }
+
     @Test fun onlyAdvancedSuffixesAreStyledWithoutChangingTheOperatorMapping() {
         val a = FiveGaStyle(enabled = true, size = 60, width = 80, lift = 75, spacing = 10)
         for (name in listOf("5GA", "5G-A", "5G‑A", "5G A")) assertTrue(a.matches(name))

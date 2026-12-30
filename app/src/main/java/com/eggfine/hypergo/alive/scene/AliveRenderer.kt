@@ -3,7 +3,9 @@ package com.eggfine.hypergo.alive.scene
 import android.content.Context
 import android.opengl.GLES30.*
 import com.eggfine.hypergo.alive.AliveScene
+import com.eggfine.hypergo.alive.Ease
 import com.eggfine.hypergo.alive.Motion
+import com.eggfine.hypergo.alive.Pull
 import com.eggfine.hypergo.alive.Track
 import com.eggfine.hypergo.alive.gl.GlMesh
 import com.eggfine.hypergo.alive.gl.Shapes
@@ -53,6 +55,15 @@ internal abstract class AliveRenderer {
     /** Whether music is playing. */
     open fun playing(playing: Boolean) = Unit
 
+    /**
+     * A finger pulls the notification shade over the home screen: [share] is 0 for the home screen and 1 for the lock
+     * screen. Returns false where the picture does not follow it, but changes as usual once the shade is half open.
+     */
+    open fun pull(share: Float): Boolean = false
+
+    /** The finger let go, and the shade opens or closes by itself. */
+    open fun letGo(open: Boolean) = Unit
+
     /** Moves the photo of the lock screen and the one of the home screen while a finger drags it, each 0 to 1. */
     open fun place(lock: Float, home: Float) = Unit
 
@@ -74,19 +85,73 @@ internal abstract class SceneRenderer(private var scenes: List<FloatArray>) : Al
     protected val v: FloatArray get() = motion.now
     private var scene: AliveScene? = null
     private var dark = false
+    private val pull = Pull()
+    private var pulledFrom = scenes[0]
+    private var pulledTo = scenes[0]
+
+    /** Whether a finger on the notification shade moves the picture. Then these values follow it evenly, and the others along their curves. */
+    protected open val evenly: IntRange? get() = null
+
+    private fun numbers(scene: AliveScene) = scenes[scene.ordinal + if (dark) 3 else 0]
 
     final override fun show(scene: AliveScene, dark: Boolean, animate: Boolean) {
-        val target = scenes[scene.ordinal + if (dark) 3 else 0]
         val before = this.scene
+        // The finger decides how the picture looks.
+        if (pull.active && animate && dark == this.dark && scene != AliveScene.AOD) {
+            this.scene = scene
+            return
+        }
+        pull.stop()
         this.scene = scene
         this.dark = dark
+        val target = numbers(scene)
         if (!animate || before == null) motion.jump(target)
         else motion.animate(target, tracks(before, scene))
+    }
+
+    final override fun pull(share: Float): Boolean {
+        val even = evenly ?: return false
+        val scene = scene
+        if (scene == null || scene == AliveScene.AOD) return false
+        if (!pull.active) {
+            // It may still be on its way somewhere, and starts from there.
+            val here = motion.now.copyOf()
+            pulledFrom = if (scene == AliveScene.UNLOCKED) here else numbers(AliveScene.UNLOCKED)
+            pulledTo = if (scene == AliveScene.UNLOCKED) numbers(AliveScene.KEYGUARD) else here
+        }
+        pull.at(share)
+        follow(even)
+        return true
+    }
+
+    final override fun letGo(open: Boolean) = pull.letGo(open)
+
+    private fun follow(even: IntRange) {
+        val moves = tracks(AliveScene.UNLOCKED, AliveScene.KEYGUARD)
+            .map { if (it.range.first in even) Track(it.range, it.duration, Ease.Linear) else it }
+        motion.place(pulledFrom, pulledTo, moves, pull.share)
+    }
+
+    /** Moves the numbers on, and says whether they still change. */
+    protected fun step(seconds: Float): Boolean {
+        val even = evenly
+        if (even == null || !pull.active) return motion.advance(seconds)
+        if (!pull.advance(seconds)) return false
+        follow(even)
+        if (!pull.active) {
+            val open = pull.share > .5f
+            val here = if (open) AliveScene.KEYGUARD else AliveScene.UNLOCKED
+            scene = here
+            // The way may have begun somewhere between two scenes.
+            motion.animate(numbers(here), tracks(if (open) AliveScene.UNLOCKED else AliveScene.KEYGUARD, here))
+        }
+        return true
     }
 
     /** The same wallpaper with other numbers, at once. */
     fun take(scenes: List<FloatArray>) {
         this.scenes = scenes
+        pull.stop()
         scene?.let { motion.jump(scenes[it.ordinal + if (dark) 3 else 0]) }
     }
 

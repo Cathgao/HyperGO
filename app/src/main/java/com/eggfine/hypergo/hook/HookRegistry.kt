@@ -29,8 +29,10 @@ import com.eggfine.hypergo.hook.rules.framework.AliveFreezeStrategy
 import com.eggfine.hypergo.hook.rules.framework.AliveKeyguardStrategy
 import com.eggfine.hypergo.hook.rules.framework.CorePatchAndInstallStrategy
 import com.eggfine.hypergo.hook.rules.framework.DisplaySecurityAndPerfStrategy
+import com.eggfine.hypergo.hook.rules.framework.FlymeToneStrategy
 import com.eggfine.hypergo.hook.rules.framework.FreeformWindowStrategy
 import com.eggfine.hypergo.hook.rules.framework.LightLaunchStrategy
+import com.eggfine.hypergo.hook.rules.framework.LockWallpaperStrategy
 import com.eggfine.hypergo.hook.rules.framework.PowerKeeperHookStrategy
 import com.eggfine.hypergo.hook.rules.framework.SettingsWirelessAdbHookStrategy
 import com.eggfine.hypergo.hook.rules.framework.WirelessAdbKeepAliveStrategy
@@ -77,9 +79,11 @@ import com.eggfine.hypergo.hook.rules.storage.FileExplorerHookStrategy
 import com.eggfine.hypergo.hook.rules.storage.PhotoPickerHookStrategy
 import com.eggfine.hypergo.hook.rules.subscreen.PersonalAssistantSubScreenStrategy
 import com.eggfine.hypergo.hook.rules.subscreen.SubScreenCenterHookStrategy
+import com.eggfine.hypergo.hook.rules.systemui.ToneClockStrategy
 import com.eggfine.hypergo.hook.rules.systemui.notifcc.CellularDetailFiveGStrategy
 import com.eggfine.hypergo.hook.rules.systemui.notifcc.PluginControlCenterStrategy
 import com.eggfine.hypergo.hook.rules.systemui.notifcc.SystemUiNotifAndCcStrategy
+import com.eggfine.hypergo.hook.rules.systemui.shade.ShadeWallpaperStrategy
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.BatteryHookStrategy
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.CellularTypeAndVisibilityStrategy
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.ClockHookStrategy
@@ -89,6 +93,7 @@ import com.eggfine.hypergo.hook.rules.systemui.statusbar.FusedIconStrategy
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.IconTunerAndOrderStrategy
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.LeftAndCompoundIconStrategy
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.NetworkSpeedHookStrategy
+import com.eggfine.hypergo.hook.rules.systemui.statusbar.NotificationGlyphStrategy
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.NotificationLinesStrategy
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.NotificationMaxNumberStrategy
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.RealSignalLevelStrategy
@@ -125,8 +130,10 @@ internal object HookRegistry {
         LightLaunchStrategy(),
         AliveKeyguardStrategy(),
         AliveFreezeStrategy(),
+        LockWallpaperStrategy(),
         FlymeIconsStrategy(),
         RingBridge.Strategy(),
+        FlymeToneStrategy(),
         WirelessAdbKeepAliveStrategy(),
         SystemImeOptimizationStrategy()
     )
@@ -212,6 +219,7 @@ internal object HookRegistry {
         val statusBarGestures = StatusBarGestureStrategy()
         return listOf(
             ClockHookStrategy(),
+            ToneClockStrategy(),
             StatusBarRowLayoutStrategy(),
             SystemIconExtras.Strategy(),
             CellularTypeAndVisibilityStrategy(),
@@ -225,6 +233,8 @@ internal object HookRegistry {
             DualRowStatusBarStrategy(),
             NotificationMaxNumberStrategy(),
             NotificationLinesStrategy(),
+            NotificationGlyphStrategy(),
+            ShadeWallpaperStrategy(),
             FusedIconStrategy(),
             statusBarGestures,
             RegionSamplingStrategy(),

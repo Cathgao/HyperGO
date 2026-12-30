@@ -31,6 +31,7 @@ internal object SharedPluginControlCenterInstaller {
     private val toggleSliderHolders: MutableSet<Any> = Collections.newSetFromMap(WeakHashMap())
     private val volumeColumns: MutableSet<Any> = Collections.newSetFromMap(WeakHashMap())
     private val qsTileViews: MutableSet<View> = Collections.newSetFromMap(WeakHashMap())
+    private val grids: MutableMap<ClassLoader, CcGrid> = WeakHashMap()
 
     fun installIfNeeded(
         module: XposedModule,
@@ -43,6 +44,9 @@ internal object SharedPluginControlCenterInstaller {
         if (!shouldInstall) return emptyList()
 
         val handles = mutableListOf<XposedInterface.HookHandle>()
+        val grid = CcGrid(module, pluginCl, config)
+        synchronized(grids) { grids[pluginCl] = grid }
+        grid.install(handles)
         TileWidthEditor.install(module, pluginCl, config, handles) { refreshTileSpans() }
         installHideEditButtonHooks(module, pluginCl, config, handles)
         installCustomTileColumnsHooks(module, pluginCl, config, handles)
@@ -57,7 +61,8 @@ internal object SharedPluginControlCenterInstaller {
     }
 
     private fun resolveCustomCols(config: HookConfigStore): Int {
-        if (!config.moduleEnabled) return 0
+        // A layout of the user has four columns.
+        if (!config.moduleEnabled || config.system.notifCc.ccArranged) return 0
         val cols = config.system.notifCc.ccCustomTileColumns
         return if (cols in 3..6) cols else 0
     }
@@ -139,6 +144,7 @@ internal object SharedPluginControlCenterInstaller {
                         // The panel sets the columns before it is shown, and that goes through "setSpan" below.
                         val adapter = chain.thisObject ?: return@hookAfter
                         synchronized(mainPanelAdapters) { mainPanelAdapters.add(adapter) }
+                        synchronized(grids) { grids[pluginCl] }?.attach(adapter)
                     }?.let { handles.add(it) }
                 }
             }
@@ -233,7 +239,7 @@ internal object SharedPluginControlCenterInstaller {
             )?.let { m ->
                 ReflectHelper.hookSafe(module, "plugin_cc_span_lookup", m) { chain ->
                     val cols = resolveCustomCols(config)
-                    val editable = config.moduleEnabled && config.system.notifCc.ccEditTileWidths
+                    val editable = config.moduleEnabled && config.system.notifCc.ccEditTileWidths && !config.system.notifCc.ccArranged
                     if (!editable && (cols == 0 || cols == 4)) {
                         return@hookSafe chain.proceed()
                     }
@@ -593,6 +599,7 @@ internal object SharedPluginControlCenterInstaller {
     }
 
     fun applyLivePluginConfigChanges(config: HookConfigStore) {
+        synchronized(grids) { grids.values.toList() }.forEach { it.refresh() }
         refreshTileSpans(configChanged = true)
         val tileViews = synchronized(qsTileViews) { qsTileViews.toList() }
         for (tv in tileViews) {

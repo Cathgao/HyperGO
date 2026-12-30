@@ -21,5 +21,8 @@ internal fun flymeDestination(entry: SettingEntry): HyperGoSubPage = when (entry
     R.string.fly_icon, R.string.fly_index_size, R.string.fly_dim, R.string.fly_accent,
     R.string.fly_backdrop, R.string.fly_round, R.string.fly_panel_speed -> HyperGoSubPage.FLYME_STYLE
     R.string.fly_rings_others -> HyperGoSubPage.FLYME_RINGS
+    R.string.fly_glyphs, R.string.fly_glyphs_own, R.string.fly_glyphs_skip,
+    R.string.fly_shade_wallpaper, R.string.fly_shade_way -> HyperGoSubPage.FLYME_SHADE
+    R.string.fly_cc_on, R.string.fly_cc_no_labels -> HyperGoSubPage.FLYME_CC
     else -> HyperGoSubPage.FLYME
 }

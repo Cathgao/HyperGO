@@ -6,6 +6,7 @@ import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.RestartScope
 import com.eggfine.hypergo.hook.core.BatteryTempSource
 import com.eggfine.hypergo.hook.core.BatteryVisualStyle
+import com.eggfine.hypergo.hook.core.CcLayout
 import com.eggfine.hypergo.hook.core.ConnectAndAudioConfig
 import com.eggfine.hypergo.hook.core.GestureNavConfig
 import com.eggfine.hypergo.hook.core.KeyAction
@@ -499,6 +500,7 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
             switch(R.string.only_while_charging, { batteryDetailChargingOnly }, { copy(batteryDetailChargingOnly = it) })
             switch(R.string.two_line_display, { batteryDetailDualRow }, { copy(batteryDetailDualRow = it) })
             switch(R.string.show_left_battery, { batteryDetailLeftSide }, { copy(batteryDetailLeftSide = it) })
+            entry(R.string.battery_info_icons_after, { batteryDetailIconsAfter }, { copy(batteryDetailIconsAfter = it) }) { it.toString() }
             switch(R.string.reverse_order, { batteryDetailReverse }, { copy(batteryDetailReverse = it) })
             switch(R.string.always_show_current_as_positive, { batteryDetailPositiveCurrent }, { copy(batteryDetailPositiveCurrent = it) })
             choice(
@@ -595,6 +597,27 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
             }
         }
     }
+    statusBar(HyperGoSubPage.FLYME) {
+        switch(R.string.fly_glyphs, { notifGlyphs }, { copy(notifGlyphs = it) })
+        within(R.string.fly_glyphs, { notifGlyphs }) {
+            switch(R.string.fly_glyphs_own, { notifGlyphOwnFirst }, { copy(notifGlyphOwnFirst = it) })
+            text(R.string.fly_glyphs_skip, { notifGlyphSkip }, { copy(notifGlyphSkip = it) })
+        }
+    }
+
+    system(HyperGoSubPage.FLYME, RestartScope.SYSTEM_UI, { notifCc }, { copy(notifCc = it) }) {
+        switch(R.string.fly_shade_wallpaper, { shadeWallpaper }, { copy(shadeWallpaper = it) })
+        within(R.string.fly_shade_wallpaper, { shadeWallpaper }) {
+            entry(R.string.fly_shade_way, { shadeWallpaperFade }, { copy(shadeWallpaperFade = it) }) {
+                getString(if (it) R.string.fly_shade_fade else R.string.fly_shade_follow)
+            }
+        }
+        switch(R.string.fly_cc_on, { ccFlyme }, { copy(ccFlyme = it) })
+        within(R.string.fly_cc_on, { ccFlyme }) {
+            switch(R.string.fly_cc_no_labels, { ccFlymeNoLabels }, { copy(ccFlymeNoLabels = it) })
+        }
+    }
+
     system(HyperGoSubPage.FLYME, null, { flyme }, { copy(flyme = it) }) {
         switch(R.string.fly_corner, { corners }, { copy(corners = it) })
         within(R.string.fly_corner, { corners }) {
@@ -740,6 +763,7 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
         switch(R.string.mute_notifications_while_using_phone, { muteNotifWhenScreenOn }, { copy(muteNotifWhenScreenOn = it) })
         switch(R.string.hide_edit_button_in_control_center, { ccHideEditButton }, { copy(ccHideEditButton = it) })
         switch(R.string.hide_carrier_name_in_control_center, { ccHideCarrierLabels }, { copy(ccHideCarrierLabels = it) })
+        switch(R.string.hide_control_center_after_tap, { ccHideAfterTap }, { copy(ccHideAfterTap = it) })
         switch(R.string.cc_edit_tile_widths, { ccEditTileWidths }, { copy(ccEditTileWidths = it) })
         entry(R.string.tiles_per_row, { ccCustomTileColumns }, { copy(ccCustomTileColumns = it) }) {
             getString(
@@ -754,6 +778,19 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
         }
         switch(R.string.show_brightness_and_volume_percentages, { ccShowBrightnessAndVolumePct }, { copy(ccShowBrightnessAndVolumePct = it) })
         switch(R.string.show_5g_toggle_in_mobile_data_detail, { ccShow5gDetailToggle }, { copy(ccShow5gDetailToggle = it) })
+    }
+
+    system(HyperGoSubPage.CC_LAYOUT, RestartScope.SYSTEM_UI, { notifCc }, { copy(notifCc = it) }) {
+        switch(R.string.cc_layout_on, { ccLayoutOn }, { copy(ccLayoutOn = it) })
+        entry(R.string.cc_layout_preview, { ccLayout }, { copy(ccLayout = it) }) {
+            getString(if (it.isEmpty() || CcLayout.parse(it) == CcLayout.STOCK) R.string.cc_layout_stock else R.string.custom)
+        }
+        within(R.string.cc_layout_on, { ccLayoutOn }) {
+            entry(R.string.cc_layout_corner, { ccCorner }, { copy(ccCorner = it) }) { "$it dp" }
+            switch(R.string.cc_layout_square, { ccTileSquare }, { copy(ccTileSquare = it) })
+            switch(R.string.cc_layout_buttons, { ccTopButtons }, { copy(ccTopButtons = it) })
+            switch(R.string.cc_layout_home, { ccHomeDevices }, { copy(ccHomeDevices = it) })
+        }
     }
 
     // Read when the page is opened.

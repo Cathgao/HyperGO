@@ -326,4 +326,70 @@ class AliveTest {
         private fun word(): String { val end = text.indexOf('"', at + 1); return text.substring(at + 1, end).also { at = end + 1 } }
         private fun skip() { while (text[at].isWhitespace()) at++ }
     }
+
+    @Test fun theShadeShowsTheLockSceneUntilItIsClosed() {
+        var locked = false
+        val guide = SceneGuide({ 0L }) { locked }
+        assertEquals(AliveScene.UNLOCKED, guide.wake())
+        assertEquals(AliveScene.KEYGUARD, guide.shade(true))
+        // Over an app the wallpaper only comes into view now, and nobody may ask whether the phone is still locked.
+        assertEquals(AliveScene.KEYGUARD, guide.wake())
+        assertFalse(guide.watching)
+        assertEquals(AliveScene.KEYGUARD, guide.check())
+        assertEquals(AliveScene.UNLOCKED, guide.shade(false))
+        guide.shade(true)
+        assertEquals(AliveScene.AOD, guide.sleep())
+        assertEquals(AliveScene.AOD, guide.shade(false))
+        assertEquals(AliveScene.AOD, guide.shade(true))
+        locked = true
+        assertEquals(AliveScene.KEYGUARD, guide.wake())
+        assertTrue(guide.watching)
+        guide.shade(true)
+        assertEquals(AliveScene.KEYGUARD, guide.shade(false))
+        guide.shade(true)
+        assertEquals(AliveScene.UNLOCKED, guide.leave())
+    }
+
+    @Test fun aHiddenWallpaperForgetsTheShade() {
+        val guide = SceneGuide({ 0L }) { false }
+        guide.wake()
+        assertFalse(guide.hide())
+        guide.shade(true)
+        assertTrue(guide.hide())
+        assertEquals(AliveScene.UNLOCKED, guide.wake())
+    }
+
+    @Test fun afterTheFingerThePictureGoesTheRestByItself() {
+        val pull = Pull()
+        pull.letGo(true)
+        assertFalse(pull.active)
+        pull.at(.4f)
+        assertFalse(pull.advance(1f))
+        assertEquals(.4f, pull.share, 0f)
+        pull.letGo(true)
+        assertTrue(pull.advance(.1f))
+        assertEquals(.6f, pull.share, .001f)
+        // Caught again
+        pull.at(.5f)
+        assertFalse(pull.advance(1f))
+        pull.letGo(false)
+        var frames = 0
+        while (pull.active) { pull.advance(1f / 60f); frames++ }
+        assertEquals(0f, pull.share, 0f)
+        assertEquals(15f, frames.toFloat(), 1f)
+    }
+
+    @Test fun aPlacedMotionKeepsItsCurvesAndCanGoOn() {
+        val motion = Motion(floatArrayOf(0f, 0f))
+        val tracks = listOf(Track(0..0, 100, Ease.Linear), Track(1..1, 900, Ease.cubic(.33f, 0f, .67f, 1f)))
+        motion.place(floatArrayOf(0f, 10f), floatArrayOf(1f, 20f), tracks, .25f)
+        assertEquals(.25f, motion.now[0], .001f)
+        assertTrue(motion.now[1] > 10f && motion.now[1] < 12.5f)
+        assertFalse(motion.running)
+        motion.place(floatArrayOf(0f, 10f), floatArrayOf(1f, 20f), tracks, 1f)
+        assertEquals(20f, motion.now[1], .001f)
+        motion.animate(floatArrayOf(0f, 10f), tracks)
+        while (motion.advance(.05f)) Unit
+        assertEquals(0f, motion.now[0], 0f)
+    }
 }

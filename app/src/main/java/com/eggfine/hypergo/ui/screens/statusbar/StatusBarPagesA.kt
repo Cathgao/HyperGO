@@ -1244,6 +1244,20 @@ fun BatteryInfoPage(
                         checked = config.batteryDetailLeftSide,
                         onCheckedChange = { v -> onUpdate { it.copy(batteryDetailLeftSide = v) } }
                     )
+                    if (config.batteryDetailLeftSide) {
+                        HyperGoDivider()
+                        HyperGoSliderItem(
+                            title = stringResource(R.string.battery_info_icons_after),
+                            summary = stringResource(R.string.battery_info_icons_after_summary),
+                            value = config.batteryDetailIconsAfter.toFloat(),
+                            valueRange = 0f..12f,
+                            defaultValue = 0f,
+                            isInteger = true,
+                            liveUpdateWhileDragging = true,
+                            valueLabel = { it.roundToInt().toString() },
+                            onValueChangeFinished = { v -> onUpdate { it.copy(batteryDetailIconsAfter = v.roundToInt()) } }
+                        )
+                    }
                     HyperGoDivider()
                     HyperGoSwitchItem(
                         title = stringResource(R.string.reverse_order),

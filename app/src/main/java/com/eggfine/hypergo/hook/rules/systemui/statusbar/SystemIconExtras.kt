@@ -18,15 +18,20 @@ import io.github.libxposed.api.XposedModule
  * battery), and the views are laid out there afterwards.
  *
  * Verified against HyperOS 4.0.6.0: `MiuiStatusBatteryContainer` and `MiuiStatusIconContainer`
- * `onMeasure(II)` / `onLayout(ZIIII)`, fields `mBattery`, `mStatusIcon`, `_realIconsWidth`.
+ * `onMeasure(II)` / `onLayout(ZIIII)`, fields `mBattery`, `mStatusIcon`, `_realIconsWidth`, `layoutStates`, and in
+ * 4.0.6 and 4.0.10: `NewStatusIconState` fields `view`, `visibleState`, `layoutTranslationX`.
  */
 class SystemIconExtras {
-    /** From the start to the end of the screen; [BEFORE_ICONS] sits right next to the first icon. */
-    enum class Place { BEFORE_ICONS, BEFORE_BATTERY, AFTER_BATTERY }
+    /** From the start to the end of the screen; [BEFORE_ICONS] sits right next to the first icon, [AMONG_ICONS] see [iconsAfter]. */
+    enum class Place { BEFORE_ICONS, AMONG_ICONS, BEFORE_BATTERY, AFTER_BATTERY }
 
     private class Entry(val view: View, val place: Place, val order: Int)
 
     private val entries = LinkedHashMap<String, Entry>()
+
+    /** How many icons stand between [Place.AMONG_ICONS] and the battery. With fewer icons it is before all of them. */
+    var iconsAfter = 0
+        get() = mirrorOf?.iconsAfter ?: field
 
     /** The battery is drawn in the second row: icons use its space, it keeps its place at the end. */
     var batteryOutOfRow = false
@@ -57,20 +62,35 @@ class SystemIconExtras {
 
     fun widthOf(place: Place): Int = mirrorOf?.widthOf(place) ?: at(place).sumOf { it.measuredWidth }
 
-    private fun measure(heightSpec: Int) {
+    /** What the icons leave free at their end. */
+    private fun widthAtIcons() = widthOf(Place.AMONG_ICONS) + widthOf(Place.BEFORE_BATTERY)
+
+    /** What [measure] last left free, and where. */
+    private var reserved = 0 to 0
+
+    private fun measure(container: ViewGroup, heightSpec: Int) {
         val height = MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(heightSpec), MeasureSpec.AT_MOST)
         val width = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
         for (entry in entries.values) {
             if (entry.view.visibility != View.GONE) entry.view.measure(width, height)
         }
+        // The icons are offered the same space as before, so they would keep their size and places.
+        val now = widthAtIcons() to iconsAfter
+        if (now != reserved) {
+            reserved = now
+            ReflectHelper.getFieldValue<View>(container, "mStatusIcon")?.forceLayout()
+        }
     }
 
     private fun layout(container: ViewGroup) {
-        if (entries.isEmpty()) return
+        val among = widthOf(Place.AMONG_ICONS)
+        if (entries.isEmpty() && among == 0) return
         val rtl = container.layoutDirection == View.LAYOUT_DIRECTION_RTL
         val width = container.width
         val height = container.height
         val icons = ReflectHelper.getFieldValue<ViewGroup>(container, "mStatusIcon") ?: return
+        val gap = if (among > 0) openGap(icons, among, rtl) else null
+        if (entries.isEmpty()) return
 
         // Positions as if the layout were left to right, mirrored when a view is placed.
         val iconsStart = if (rtl) width - icons.right else icons.left
@@ -92,7 +112,7 @@ class SystemIconExtras {
         val firstIcon = if (hasIcons) {
             iconsStart + (ReflectHelper.getFieldValue<Int>(icons, "_realIconsWidth") ?: 0)
         } else {
-            iconsEnd - betweenWidth
+            iconsEnd - betweenWidth - among
         }
         // Whatever does not fit next to the camera is left out, starting with the outermost view.
         val before = at(Place.BEFORE_ICONS)
@@ -101,9 +121,27 @@ class SystemIconExtras {
             .drop(1).count { firstIcon - it >= start })
         (before - fitting.toSet()).forEach { it.layout(0, 0, 0, 0) }
         place(fitting, firstIcon - fitting.sumOf { it.measuredWidth })
+        place(at(Place.AMONG_ICONS), gap?.let { iconsStart + it } ?: (iconsEnd - betweenWidth - among))
         place(at(Place.BEFORE_BATTERY), iconsEnd - betweenWidth)
         val end = if (rtl) container.paddingLeft else container.paddingRight
         place(at(Place.AFTER_BATTERY), width - end - widthOf(Place.AFTER_BATTERY))
+    }
+
+    /**
+     * Moves the icons after the gap into the space that is free at the end, and returns where the gap starts, counted from
+     * the start of [icons]; null when it is not between them. HyperOS places an icon with its translation and animates that,
+     * so this moves the view itself, which is laid out at 0 in every pass.
+     */
+    private fun openGap(icons: ViewGroup, size: Int, rtl: Boolean): Int? {
+        val shown = ReflectHelper.getFieldValue<List<*>>(icons, "layoutStates").orEmpty()
+            .filter { ReflectHelper.getFieldValue<Int>(it, "visibleState") == 0 }
+        val moved = shown.drop(firstAfter(shown.size, iconsAfter)).mapNotNull { state ->
+            val view = ReflectHelper.getFieldValue<View>(state, "view") ?: return@mapNotNull null
+            val x = ReflectHelper.getFieldValue<Float>(state, "layoutTranslationX")?.toInt() ?: return@mapNotNull null
+            view to if (rtl) icons.width - x - view.width else x
+        }
+        moved.forEach { (view, _) -> view.offsetLeftAndRight((if (rtl) -size else size) - view.left) }
+        return moved.minOfOrNull { it.second }
     }
 
     private fun isShown(icon: View): Boolean =
@@ -131,7 +169,7 @@ class SystemIconExtras {
                     ReflectHelper.hookSafe(module, "${id}_measure", m) { chain ->
                         val container = chain.thisObject as? ViewGroup
                         val extras = container?.let(::of) ?: return@hookSafe chain.proceed()
-                        extras.measure(chain.getArg(1) as Int)
+                        extras.measure(container, chain.getArg(1) as Int)
                         extras.duringLayout(container) { chain.proceed() }.also {
                             extras.measureBattery(container, chain.getArg(0) as Int, chain.getArg(1) as Int)
                         }
@@ -156,7 +194,7 @@ class SystemIconExtras {
                 ).forEach { m ->
                     ReflectHelper.hookSafe(module, "${id}_icons_${m.name}", m) { chain ->
                         val icons = chain.thisObject as? ViewGroup
-                        val extra = (icons?.parent as? ViewGroup)?.let(::of)?.widthOf(Place.BEFORE_BATTERY) ?: 0
+                        val extra = (icons?.parent as? ViewGroup)?.let(::of)?.widthAtIcons() ?: 0
                         if (icons == null || extra == 0) {
                             chain.proceed()
                         } else {
@@ -203,6 +241,9 @@ class SystemIconExtras {
         private const val CONTAINER = "com.android.systemui.statusbar.views.MiuiStatusBatteryContainer"
         private const val ICONS = "com.android.systemui.statusbar.views.MiuiStatusIconContainer"
         private const val TAG_EXTRAS = 0x7A070001
+
+        /** The first of [count] icons, from the start, that has at most [iconsAfter] - 1 others after it. */
+        fun firstAfter(count: Int, iconsAfter: Int): Int = (count - iconsAfter).coerceIn(0, count)
 
         fun of(container: ViewGroup): SystemIconExtras? = container.getTag(TAG_EXTRAS) as? SystemIconExtras
 

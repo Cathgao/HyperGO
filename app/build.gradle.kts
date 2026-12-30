@@ -31,8 +31,8 @@ android {
         targetSdk = 37
         // Release workflow derives the tag from versionName: "Canary 1.0.0" -> v1.0.0-canary.
         // Bump versionCode by 1 for every release, and add the version to VersionHistory.
-        versionCode = 14
-        versionName = "Canary 1.6.2"
+        versionCode = 15
+        versionName = "Canary 1.6.3"
 
         ndk {
             abiFilters += listOf("arm64-v8a")
@@ -156,6 +156,8 @@ dependencies {
 
     // Modern LSPosed API 102: api MUST be compileOnly; service is implementation for App <-> Framework IPC
     compileOnly(libs.libxposed.api)
+    // Outlines of HyperOS's control centre for the classes in ccbridge
+    compileOnly(project(":cc-stubs"))
     implementation(libs.libxposed.service)
 
     // DexKit for obfuscation-resilient bytecode resolution (paired with cross-process disk cache)

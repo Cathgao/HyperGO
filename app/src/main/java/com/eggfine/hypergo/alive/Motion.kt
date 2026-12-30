@@ -69,6 +69,15 @@ internal class Motion(initial: FloatArray) {
         elapsed = 0f
     }
 
+    /** Goes to the place between [start] and [end] that belongs to [share]. Every track keeps its curve, but none its time. */
+    fun place(start: FloatArray, end: FloatArray, moves: List<Track>, share: Float) {
+        tracks = emptyList()
+        for (track in moves) {
+            val t = track.ease.at(share)
+            for (i in track.range) now[i] = start[i] + (end[i] - start[i]) * t
+        }
+    }
+
     fun advance(seconds: Float): Boolean {
         if (tracks.isEmpty()) return false
         elapsed += seconds * 1000f
@@ -91,6 +100,46 @@ internal class Motion(initial: FloatArray) {
             tracks = emptyList()
         }
         return busy
+    }
+}
+
+/**
+ * How far a finger has pulled the notification shade over the wallpaper, from 0 to 1. After the finger let go it goes the
+ * rest of the way by itself, at the pace of the original.
+ */
+internal class Pull {
+    var share = 0f
+        private set
+    var active = false
+        private set
+    private var goal = -1f
+
+    fun at(share: Float) {
+        this.share = share.coerceIn(0f, 1f)
+        goal = -1f
+        active = true
+    }
+
+    fun letGo(open: Boolean) {
+        if (active) goal = if (open) 1f else 0f
+    }
+
+    fun stop() {
+        active = false
+        goal = -1f
+    }
+
+    /** Whether it moved by itself. It has done so for the last time once it is no longer [active]. */
+    fun advance(seconds: Float): Boolean {
+        if (!active || goal < 0f) return false
+        val step = seconds / FULL_WAY
+        share = if (goal > share) (share + step).coerceAtMost(goal) else (share - step).coerceAtLeast(goal)
+        if (share == goal) stop()
+        return true
+    }
+
+    private companion object {
+        const val FULL_WAY = .5f
     }
 }
 
