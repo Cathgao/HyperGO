@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Typeface
 import android.os.Handler
 import android.os.Looper
 import android.util.SparseArray
@@ -769,7 +770,10 @@ class CellularTypeAndVisibilityStrategy : HookStrategy {
         private const val TAG_ORIG_SINGLE_TEXT_SIZE_PX = 0x7A020109
         private const val TAG_CONSTRAINT_SWAPPED = 0x7A02010A
         private const val TAG_HIDES_SIGNAL = 0x7A02010B
+        private const val TAG_ORIG_SINGLE_FONT = 0x7A02010C
         private const val DATA_SIM_CHANGED = "android.intent.action.ACTION_DEFAULT_DATA_SUBSCRIPTION_CHANGED"
+
+        private class NativeFont(val typeface: Typeface?, val variation: String?)
 
         internal val SMALL_NATIVE_TYPE_IDS = listOf(
             "mobile_type",
@@ -1016,8 +1020,17 @@ class CellularTypeAndVisibilityStrategy : HookStrategy {
                 sb
             }
             if (StatusBarFontHelper.hasCustomMobileTypeTypography(effectiveFontCfg)) {
+                if (tv.getTag(TAG_ORIG_SINGLE_FONT) == null) {
+                    tv.setTag(TAG_ORIG_SINGLE_FONT, NativeFont(tv.typeface, tv.fontVariationSettings))
+                }
                 StatusBarFontHelper.applyMobileTypeToTextView(module, effectiveFontCfg, tv)
             } else {
+                (tv.getTag(TAG_ORIG_SINGLE_FONT) as? NativeFont)?.let { font ->
+                    tv.setTag(TAG_ORIG_SINGLE_FONT, null)
+                    // In this order, as the variation makes a typeface of its own.
+                    tv.fontVariationSettings = font.variation
+                    tv.typeface = font.typeface
+                }
                 tv.textScaleX = 1.0f
             }
 
