@@ -31,6 +31,21 @@ class ReflectHelperTest {
         fun getValue() = 7
     }
 
+    /** As `QSTile` has it: a plain click is only there in the interface, and calls the one of the class. */
+    @Suppress("unused")
+    private interface Touched {
+        fun click(from: String?): String
+        fun click() = click(null)
+    }
+
+    private interface Tile : Touched
+
+    private open class TileBase : Tile {
+        override fun click(from: String?) = "click $from"
+    }
+
+    private class WifiTile : TileBase()
+
     private class Other {
         val own = "other"
     }
@@ -66,6 +81,13 @@ class ReflectHelperTest {
             ReflectHelper.findMethodExactOrR8(Host::class.java, "exact", int),
             ReflectHelper.findMethodExactOrR8(Host::class.java, "exact", int)
         )
+    }
+
+    @Test
+    fun `calls what only an interface has a body for`() = twice {
+        assertEquals("click null", ReflectHelper.invokeMethod(WifiTile(), "click"))
+        assertEquals("click there", ReflectHelper.invokeMethod(WifiTile(), "click", "there"))
+        assertNull(ReflectHelper.findMethodByNameOrR8(WifiTile::class.java, "click", 2))
     }
 
     @Test

@@ -163,6 +163,7 @@ class AliveWallpaperService : WallpaperService() {
             // Another engine may still show the wallpaper, as that of the lock screen.
             followSchedule(watched = !visible && power.isInteractive && engines.any { it !== this && it.isVisible })
             stage.visible(visible)
+            if (!visible && guide.hide()) stage.letGo(false)
             if (visible && !isPreview && power.isInteractive) go(guide.wake(), "visible")
             follow(visible)
         }
@@ -172,8 +173,20 @@ class AliveWallpaperService : WallpaperService() {
                 "android.wallpaper.goingtosleep" -> go(guide.sleep(), action)
                 "android.wallpaper.wakingup" -> go(guide.wake(), action)
                 "android.wallpaper.keyguardgoingaway" -> go(guide.leave(), action)
+                SHADE -> shade(x / 10_000f, y, z == 1)
             }
             return super.onCommand(action, x, y, z, extras, resultRequested)
+        }
+
+        private var released = false
+
+        /** The notification shade is on its way over the wallpaper, sent by `ShadeWallpaperStrategy`. */
+        private fun shade(share: Float, phase: Int, open: Boolean) {
+            if (phase == SHADE_FINGER || phase == SHADE_MOVES) stage.pull(share)
+            else if (!released || phase == SHADE_AWAY) stage.letGo(open && phase != SHADE_AWAY)
+            released = phase != SHADE_FINGER && phase != SHADE_MOVES
+            val next = guide.shade(phase != SHADE_AWAY && share > .5f)
+            if (next != shown) go(next, "shade")
         }
 
         override fun onComputeColors(): WallpaperColors? = colors
@@ -225,5 +238,11 @@ class AliveWallpaperService : WallpaperService() {
     private companion object {
         /** How often a visible lock screen is asked whether it is still there. */
         const val CHECK_MS = 150L
+
+        /** Comes with how far the shade is open in ten thousandths, a phase, and whether it stays open. */
+        const val SHADE = "com.eggfine.hypergo.alive.SHADE"
+        const val SHADE_AWAY = 0
+        const val SHADE_FINGER = 1
+        const val SHADE_MOVES = 2
     }
 }

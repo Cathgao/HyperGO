@@ -156,6 +156,8 @@ dependencies {
 
     // Modern LSPosed API 102: api MUST be compileOnly; service is implementation for App <-> Framework IPC
     compileOnly(libs.libxposed.api)
+    // Outlines of HyperOS's control centre for the classes in ccbridge
+    compileOnly(project(":cc-stubs"))
     implementation(libs.libxposed.service)
 
     // DexKit for obfuscation-resilient bytecode resolution (paired with cross-process disk cache)

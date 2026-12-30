@@ -300,7 +300,7 @@ class FlymeGestureStrategy : HookStrategy {
      */
     private fun lowContext(ctx: Context): Context? {
         val input = ctx.getSystemService(InputMethodManager::class.java)
-        if ((ReflectHelper.invokeMethod(input, "getInputMethodWindowVisibleHeight") as? Int ?: 0) > 0) return null
+        if (windows.typing || (ReflectHelper.invokeMethod(input, "getInputMethodWindowVisibleHeight") as? Int ?: 0) > 0) return null
         lowContext?.let { return it }
         return runCatching { ctx.applicationContext.createWindowContext(ctx.display, LOW_PANEL_TYPE, null) }.getOrNull()?.also { lowContext = it }
     }

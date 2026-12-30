@@ -38,6 +38,7 @@ enum class HyperGoSubPage(@StringRes val titleRes: Int, val flymeDetail: Boolean
 
     HYPERISLAND(R.string.page_hyperisland),
     NOTIF_CONTROL_CENTER(R.string.notifications_and_control_center),
+    CC_LAYOUT(R.string.cc_layout),
 
     // Home screen and gestures
     GESTURE_BAR(R.string.gesture_bar_full_screen_and_floating),
@@ -107,5 +108,12 @@ enum class HyperGoSubPage(@StringRes val titleRes: Int, val flymeDetail: Boolean
     FLYME_ALIVE_ALL(R.string.alive_title, true),
     FLYME_ALIVE_AUTO(R.string.alive_auto_page, true),
     FLYME_ICONS(R.string.fly_icons, true),
-    FLYME_RINGS(R.string.fly_rings, true)
+    FLYME_RINGS(R.string.fly_rings, true),
+    FLYME_TONES(R.string.fly_tones, true),
+    FLYME_TONE_MESSAGE(R.string.fly_tone_message, true),
+    FLYME_TONE_MAIL(R.string.fly_tone_mail, true),
+    FLYME_TONE_CALENDAR(R.string.fly_tone_calendar, true),
+    FLYME_TONE_OTHER(R.string.fly_tone_other, true),
+    FLYME_SHADE(R.string.fly_shade, true),
+    FLYME_CC(R.string.fly_cc, true)
 }

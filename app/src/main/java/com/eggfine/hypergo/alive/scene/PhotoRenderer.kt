@@ -274,6 +274,13 @@ internal class PhotoRenderer(private val context: Context, private var setup: Ph
     override fun show(scene: AliveScene, dark: Boolean, animate: Boolean) {
         val before = this.scene
         this.scene = scene
+        if (pull.active) {
+            // The finger decides how much of each photo is seen.
+            if (animate && dark == this.dark && scene != AliveScene.AOD) return
+            mix.jump(floatArrayOf(0f, 1f - pull.share, mix.now[2]))
+            pull.stop()
+        }
+        this.dark = dark
         val off = scene == AliveScene.AOD
         val open = scene == AliveScene.UNLOCKED
         val goal = floatArrayOf(if (off) 1f else 0f, if (open) 1f else 0f, if (dark && !off) 1f else 0f)
@@ -311,6 +318,35 @@ internal class PhotoRenderer(private val context: Context, private var setup: Ph
         }
     }
 
+    private val pull = Pull()
+    private var dark = false
+
+    override fun pull(share: Float): Boolean {
+        if (scene == AliveScene.AOD) return false
+        if (!pull.active) {
+            rods.jump(rodScene(AliveScene.KEYGUARD))
+            frost.jump(floatArrayOf(0f, 0f))
+            lens.jump(lensScene(AliveScene.KEYGUARD))
+            shape.jump(clipScene(AliveScene.KEYGUARD))
+            dim.jump(floatArrayOf(0f))
+            opening = false
+        }
+        pull.at(share)
+        return true
+    }
+
+    override fun letGo(open: Boolean) = pull.letGo(open)
+
+    /** The home screen turns into the lock screen, which is blurred until most of it is there. */
+    private fun drawPull(photo: GlTexture) {
+        val share = pull.share
+        val night = mix.now[2]
+        val lock = soft.of(lock(photo), 85f * CLEARS.at(((.8f - share) / .3f).coerceIn(.01f, 1f)) * width / 1080f)
+        if (share >= .75f) return layer(lock, 1f, 1f, night)
+        layer(home(), 1f, 1f, night)
+        blending { layer(lock, share / .75f, 1f, night) }
+    }
+
     private fun rodScene(scene: AliveScene): FloatArray {
         val wavy = setup.lock == PhotoSetup.LOCK_WAVES
         val wide = if (wavy) .072f else .076f
@@ -321,12 +357,12 @@ internal class PhotoRenderer(private val context: Context, private var setup: Ph
         }
     }
 
-    /** Blur, shadow, radius, middle, bend, turn of the shadow. */
+    /** Blur, shadow, radius, middle, bend times radius, turn of the shadow. */
     private fun lensScene(scene: AliveScene): FloatArray {
         val tall = height.toFloat() / width
         val whole = max(1.24f, .01f + kotlin.math.hypot(1f, tall) / 2f)
         return when (scene) {
-            AliveScene.AOD -> setup.tune.let { floatArrayOf(22f * it.lensBlur, 1f, .22f * it.lensSize, .5f, (.5f + .335f) * tall, 9f / .22f / (it.lensSize * it.lensSize), 0f) }
+            AliveScene.AOD -> setup.tune.let { floatArrayOf(22f * it.lensBlur, 1f, .22f * it.lensSize, .5f, (.5f + .335f) * tall, 9f / it.lensSize, 0f) }
             AliveScene.KEYGUARD -> floatArrayOf(0f, 0f, whole, .5f, .5f * tall, 0f, -149f)
             AliveScene.UNLOCKED -> floatArrayOf(16f, 0f, whole, .5f, .5f * tall, 0f, -149f)
         }
@@ -354,7 +390,9 @@ internal class PhotoRenderer(private val context: Context, private var setup: Ph
             if (turn > 180f) turn -= 360f
             turn *= (1f - seconds / .024f).coerceAtLeast(0f)
         }
-        val busy = mix.advance(seconds) or rods.advance(seconds) or frost.advance(seconds) or lens.advance(seconds) or
+        val pulled = pull.advance(seconds)
+        if (pulled && !pull.active) show(if (pull.share > .5f) AliveScene.KEYGUARD else AliveScene.UNLOCKED, dark, false)
+        val busy = pulled or mix.advance(seconds) or rods.advance(seconds) or frost.advance(seconds) or lens.advance(seconds) or
             shape.advance(seconds) or dim.advance(seconds)
         if (opening && film?.finished == true) opening = false
         return busy || opening
@@ -362,6 +400,7 @@ internal class PhotoRenderer(private val context: Context, private var setup: Ph
 
     override fun draw() {
         val photo = lockPhoto ?: return
+        if (pull.active) return drawPull(photo.texture)
         val away = mix.now[1]
         val night = mix.now[2]
         val lock = if (away >= 1f && !shape.running) photo.texture else lock(photo.texture)
@@ -401,7 +440,8 @@ internal class PhotoRenderer(private val context: Context, private var setup: Ph
         val cover = cover ?: return
         cover.use()
         cover.texture("uPicture", picture)
-        cover.set("uLens", v[3], v[4], v[2], v[5])
+        // Divided only here, as in the original. Halfway open, the ball would else fold the photo three times as much.
+        cover.set("uLens", v[3], v[4], v[2], v[5] / v[2])
         cover.set("uTall", height.toFloat() / width)
         cover.set("uSink", 200f / 1080f)
         cover.set("uDepth", v[1])
@@ -545,6 +585,7 @@ internal class PhotoRenderer(private val context: Context, private var setup: Ph
     }
 
     private companion object {
+        val CLEARS = Ease.cubic(.34f, 0f, .69f, 1f)
         val PHASE = floatArrayOf(12.8f, 15.1f, 20.7f, 23.4f, 24.9f, 28.2f, 11.2f, 13.6f)
     }
 }

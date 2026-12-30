@@ -3,7 +3,7 @@
     <string name="search_kw_sb_row_scale">상태 표시줄 상태바 전체 크기 배율 모든 아이콘 크기 확대 축소 크게 작게 status bar scale</string>
     <string name="search_kw_sb_row_offset_y">상태 표시줄 상태바 위로 아래로 이동 세로 위치 오프셋 아이콘 위치 높이 정렬 status bar offset</string>
     <string name="search_kw_sb_dual_row">두 줄 이중 2단 상태 표시줄 레이아웃 드래그 날짜 알림</string>
-    <string name="search_kw_fused_icon">통합 아이콘 배터리 신호 와이파이 링 캡슐</string>
+    <string name="search_kw_fused_icon">통합 아이콘 배터리 신호 와이파이 링 캡슐 5G 4G</string>
     <string name="search_kw_hide_mi_share">미 셰어 공유 시트 주변 기기 숨기기</string>
     <string name="search_kw_gesture_bar_lift">제스처 바 홈 막대 움직임 애니메이션</string>
     <string name="search_kw_gesture_bar_bounce">제스처 바 누르기 튕김 애니메이션</string>
@@ -61,6 +61,7 @@
     <string name="search_kw_ncc_mute_screen_on">화면 켜짐 무음 잠금 해제 알림 음소거 방해 금지 소리</string>
     <string name="search_kw_ncc_cc_hide_edit">제어 센터 편집 버튼 상단 바 정리 editbutton</string>
     <string name="search_kw_ncc_cc_hide_carrier">제어 센터 이동통신사 통신사 이름 숨기기 carrier</string>
+    <string name="search_kw_ncc_cc_hide_after_tap">제어 센터 타일 탭 자동 접기 닫기</string>
     <string name="search_kw_ncc_cc_tile_cols">제어 센터 타일 열 수 5열 6열 3열 빠른 설정 퀵패널 한 줄</string>
     <string name="search_kw_ncc_cc_bright_vol_pct">밝기 백분율 볼륨 음량 백분율 퍼센트 제어 센터 슬라이더 값</string>
     <string name="search_kw_nav_hide_bar">제스처 바 내비게이션 바 네비게이션 하단 선 홈 표시기 전체 화면 숨기기</string>
@@ -251,6 +252,7 @@
     <string name="search_kw_alive">flyme 라이브 배경화면 행성 얼굴 버블 음악 꽃 사진 글자 잠금 화면 사용자 지정 색상 직접 만들기 무작위 매일 자동 변경 공유 가져오기 사진 글자 글꼴</string>
     <string name="search_kw_flyme_icons">아이콘 테마 홈 화면 클래식 icon</string>
     <string name="search_kw_flyme_rings">벨소리 전화 진동 햅틱 소리 ringtone</string>
+    <string name="search_kw_flyme_tones">알림 소리 알림음 문자 메시지 메일 캘린더 진동 햅틱 Meizu notification</string>
     <string name="search_kw_bar_shortcuts">제스처 바 동작 손전등 카메라 앱 명령 셸 탭</string>
     <string name="search_kw_ai_key">AI 키 버튼 동작 손전등 카메라 앱 명령</string>
     <string name="search_kw_mobile_hide_on_wifi">와이파이 자동 숨김 신호 SIM 아이콘</string>

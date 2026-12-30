@@ -97,6 +97,26 @@ private fun PreviewPhone(page: HyperGoSubPage, modifier: Modifier) {
                 drawLine(blue, Offset(30f, 25f), Offset(30f, 35f), 2f, StrokeCap.Round)
                 for (s in listOf(-1, 1)) drawLine(blue, Offset(30f, 35f),
                     Offset(30f + s * 5, 30f), 2f, StrokeCap.Round)
+            } else if (page == HyperGoSubPage.FLYME_SHADE) {
+                for (i in 0..3) rect(6f + i * 6.5f, 6f, 4.4f, 4.4f, if (i % 2 == 0) 1.1f else 2.2f, if (i == 0) blue else block)
+                rect(43f, 7f, 10f, 2.6f, 1.3f, block)
+                for (i in 0..2) {
+                    rect(6f, 18f + i * 19f, 48f, 16f, 4f, block)
+                    rect(10f, 22f + i * 19f, 8f, 8f, 2.5f, if (i == 0) blue else paper)
+                    rect(22f, 23f + i * 19f, 18f, 2.4f, 1.2f, paper)
+                    rect(22f, 28f + i * 19f, 26f, 2.4f, 1.2f, paper)
+                }
+            } else if (page == HyperGoSubPage.FLYME_CC) {
+                val c = 12.3f
+                fun tile(x: Int, y: Int, w: Int, h: Int, color: Color) = rect(6f + x * c, 14f + y * c, w * c - 1.6f, h * c - 1.6f, 3f, color)
+                tile(0, 0, 2, 2, block)
+                tile(2, 0, 2, 2, block)
+                tile(0, 2, 2, 1, block)
+                tile(0, 3, 2, 1, block)
+                tile(2, 2, 1, 2, block)
+                tile(3, 2, 1, 2, block)
+                rect(6f + 2 * c, 14f + 3 * c, c - 1.6f, c - 1.6f, 3f, blue)
+                for (y in 4..6) for (x in 0..3) tile(x, y, 1, 1, if (y == 4 && x == 1) blue else block)
             } else {
                 for (i in 0..6) {
                     font.color = (if (i == 3) blue else Color(0xFF92939C)).toArgb()

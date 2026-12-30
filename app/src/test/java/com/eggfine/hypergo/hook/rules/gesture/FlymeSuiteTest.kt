@@ -53,6 +53,20 @@ class FlymeSuiteTest {
 
     private companion object { const val DOWN = 0; const val UP = 1; const val MOVE = 2; const val CANCEL = 3 }
 
+    @Test fun typingNeverClosesTheWindow() {
+        fun closes(y: Float, keyboard: Int = 0, typing: Boolean = false) = FlymeWindows.closesOutside(y, 2656, 102f, keyboard, typing)
+        assertTrue(closes(900f))
+        assertTrue(closes(2300f))
+        // SystemUI is told no height, so the keys look like any other place below the window.
+        assertFalse(closes(2300f, typing = true))
+        assertFalse(closes(900f, typing = true))
+        assertFalse(closes(2300f, keyboard = 1023))
+        assertTrue(closes(900f, keyboard = 1023))
+        // Status bar and gesture bar
+        assertFalse(closes(60f))
+        assertFalse(closes(2600f))
+    }
+
     @Test fun cornerIgnoresOnlyTheImmediateLauncherCancel() {
         val claim = CornerClaim()
         assertFalse(claim.consumesClose("homekey", 100))

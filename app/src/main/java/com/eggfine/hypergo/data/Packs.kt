@@ -5,6 +5,8 @@ import android.net.Uri
 import androidx.annotation.StringRes
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.hook.core.PrefKeys
+import com.eggfine.hypergo.hook.rules.systemui.notifcc.FlymeFiles
+import com.eggfine.hypergo.hook.rules.systemui.statusbar.GlyphPack
 import com.eggfine.hypergo.ring.RingScore
 import java.io.File
 import java.io.IOException
@@ -135,7 +137,13 @@ enum class FlymePack(private val file: String, size: Long, sha256: String, relea
     /** The icons of all generations, by number and name, and those of Flyme 12 for other apps, by package. */
     ICONS("flyme_icons.zip", 7107997, "3bb53d4d7ed2c7fc397b9cbc272690c2b939fe3ae8869e154354fe40257a7293"),
     /** The ringtones of Flyme 12, and how the motor goes along with each. */
-    RINGS("flyme_rings.zip", 11862490, "a12740722e3d1a58cefeb6f4c06868bd8ccc94735e27db5bc8f33fa87b443398", "rings-1");
+    RINGS("flyme_rings.zip", 11862490, "a12740722e3d1a58cefeb6f4c06868bd8ccc94735e27db5bc8f33fa87b443398", "rings-1"),
+    /** The icons of the control centre of Flyme 12, their films and the font of its clock. */
+    PANEL("flyme_panel.zip", 1393019, "7756e59c75eb9813c6098e2cb5a60256f728c7ed06be9e30de735a4628933ec1", "panel-1"),
+    /** The icons that Flyme 12 has for notifications in the status bar, and which apps they are for. */
+    GLYPHS("flyme_glyphs.zip", 189208, "35910e56b0828c5c9ccb4372094eb61a6ea5e07a3777e87a1d34324146eee4f7", "glyphs-1"),
+    /** The sounds of Flyme 12 for notifications, and how the motor goes along with each. */
+    TONES("flyme_tones.zip", 842525, "36bb2ef20af026d966ea8dd63cff7c2cbc9861ea6bf7c094405dfc1540cfc72f", "tones-1");
 
     override val remote = RemoteFile("${Packs.PLACE}/$release/$file", size, sha256)
 
@@ -144,8 +152,9 @@ enum class FlymePack(private val file: String, size: Long, sha256: String, relea
     /** The icons stay in their archive, and the others are folders. */
     fun home(context: Context): File = File(folder(context), when (this) {
         SOUNDS -> "sounds"
-        ICONS -> file
+        ICONS, PANEL, GLYPHS -> file
         RINGS -> "rings"
+        TONES -> "tones"
     })
 
     override fun isHere(context: Context): Boolean = home(context).exists()
@@ -155,6 +164,14 @@ enum class FlymePack(private val file: String, size: Long, sha256: String, relea
     override fun place(context: Context, file: File): Boolean {
         val home = home(context)
         if (this == ICONS) return file.renameTo(home)
+        if (this == PANEL || this == GLYPHS) {
+            // System UI cannot reach the files of this app.
+            val data = file.readBytes()
+            val isGood = if (this == PANEL) FlymeFiles.unpack(data).isNotEmpty() else GlyphPack.unpack(data).isNotEmpty()
+            if (!isGood || !file.renameTo(home)) return false
+            RemoteFiles.write(if (this == PANEL) PrefKeys.REMOTE_FILE_PANEL else PrefKeys.REMOTE_FILE_GLYPHS, data)
+            return true
+        }
         // A folder that is there is a complete one.
         val next = File(home.path + ".new")
         next.deleteRecursively()
@@ -165,11 +182,16 @@ enum class FlymePack(private val file: String, size: Long, sha256: String, relea
                 zip.getInputStream(entry).use { from -> File(next, entry.name).outputStream().use(from::copyTo) }
             }
         }
-        // The hook in Telecom needs them, and cannot reach the files of this app.
-        if (this == RINGS && RingScore.parse(File(next, SCORES).readText()).isEmpty()) return false
+        // The hooks in the system need them, and cannot reach the files of this app.
+        val scores = when (this) {
+            RINGS -> PrefKeys.REMOTE_FILE_RINGS
+            TONES -> PrefKeys.REMOTE_FILE_TONES
+            else -> null
+        }
+        if (scores != null && RingScore.parse(File(next, SCORES).readText()).isEmpty()) return false
         home.deleteRecursively()
         if (!next.renameTo(home)) return false
-        if (this == RINGS) RemoteFiles.write(PrefKeys.REMOTE_FILE_RINGS, File(home, SCORES).readBytes())
+        if (scores != null) RemoteFiles.write(scores, File(home, SCORES).readBytes())
         return true
     }
 
@@ -177,7 +199,7 @@ enum class FlymePack(private val file: String, size: Long, sha256: String, relea
         /** What the topic needs from the start. */
         val BASICS = arrayOf(SOUNDS, ICONS)
 
-        /** Among the [RINGS]. */
+        /** Among the [RINGS] and [TONES]. */
         const val SCORES = "scores.txt"
         private val NAME = Regex("""[0-9A-Za-z_]+\.(ogg|txt)""")
     }

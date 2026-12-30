@@ -41,6 +41,39 @@ class RingScoreTest {
     }
 
     @Test
+    fun soundsOfNotificationsAreOfTheirOwn() {
+        assertEquals(32, RingScore.TONES.toSet().size)
+        assertTrue(RingScore.TONES.all { RingScore.nameOf("$it.ogg", RingScore.TONES) == it && RingScore.nameOf("$it.ogg") == null })
+        assertEquals("11_Drop", RingScore.nameOf("11_Drop (1).ogg", RingScore.TONES))
+        assertNull(RingScore.nameOf("01_Piano.ogg", RingScore.TONES))
+    }
+
+    @Test
+    fun aQuieterSoundIsAWeakerTouch() {
+        val score = RingScore.parse("#a 500\n10 100 54\n80 48 65 155 0,0,0 2,100,0 155,0,-39\n").getValue("a")
+        assertEquals(listOf(50, 24), score.scaled(.5f).events.map { it.strength })
+        assertEquals(score.events[1].curve, score.scaled(.5f).events[1].curve)
+        assertTrue(score === score.scaled(1f))
+    }
+
+    /** System UI says twice when a sound begins: at once and then more exactly. */
+    @Test
+    fun theMotorWaitsForTheSound() {
+        ToneClock.heard("a", zero = 160, now = 100)
+        val heard = requireNotNull(ToneClock.await("a", since = 90, patience = 0))
+        assertEquals(160, heard.zero)
+        ToneClock.heard("a", zero = 151, now = 190)
+        assertEquals("the same one is put right", 151, heard.zero)
+        assertNull("another sound", ToneClock.await("b", since = 90, patience = 0))
+        assertNull("one from before", ToneClock.await("a", since = 101, patience = 20))
+        ToneClock.heard("a", zero = 2060, now = 2000)
+        assertEquals("the next one does not move the last", 151, heard.zero)
+        assertEquals(2060, requireNotNull(ToneClock.await("a", since = 1990, patience = 0)).zero)
+        Thread { Thread.sleep(30); ToneClock.heard("c", zero = 3000, now = 3000) }.start()
+        assertEquals(3000, requireNotNull(ToneClock.await("c", since = 2900, patience = 2000)).zero)
+    }
+
+    @Test
     fun cutsALongScoreWhereItPauses() {
         // Taps every 100 ms, with a pause after the tenth.
         val score = taps(*IntArray(24) { it * 100 + if (it >= 10) 500 else 0 })

@@ -26,6 +26,7 @@ import com.eggfine.hypergo.hook.core.*
 import com.eggfine.hypergo.hook.rules.gesture.FlymeApps
 import com.eggfine.hypergo.hook.rules.gesture.FlymeEdge
 import com.eggfine.hypergo.hook.rules.gesture.FlymePalette
+import com.eggfine.hypergo.ring.RingKind
 import com.eggfine.hypergo.ui.HyperGoSubPage
 import com.eggfine.hypergo.ui.designsystem.*
 import kotlinx.coroutines.Dispatchers
@@ -37,15 +38,24 @@ private typealias Edit = ((FlymeConfig) -> FlymeConfig) -> Unit
 @Composable
 fun FlymePage(
     page: HyperGoSubPage, config: SystemModulesConfig, contentPadding: PaddingValues,
-    modifier: Modifier = Modifier, onOpen: (HyperGoSubPage) -> Unit, onUpdate: UpdateSystem
+    modifier: Modifier = Modifier, onOpen: (HyperGoSubPage) -> Unit, onUpdate: UpdateSystem,
+    statusBar: StatusBarConfig, onUpdateStatusBar: ((StatusBarConfig) -> StatusBarConfig) -> Unit
 ) {
     if (page == HyperGoSubPage.FLYME) {
-        FlymeDirectory(config, contentPadding, modifier, onOpen)
+        FlymeDirectory(config, statusBar, contentPadding, modifier, onOpen)
         return
     }
     if (page == HyperGoSubPage.FLYME_ALIVE || page == HyperGoSubPage.FLYME_ALIVE_ALL) {
         FlymeAlivePage(contentPadding, modifier, whole = page == HyperGoSubPage.FLYME_ALIVE_ALL,
             { onOpen(HyperGoSubPage.FLYME_ALIVE_ALL) }, { onOpen(HyperGoSubPage.FLYME_ALIVE_AUTO) })
+        return
+    }
+    if (page == HyperGoSubPage.FLYME_SHADE) {
+        FlymeShadePage(statusBar, config.notifCc, contentPadding, modifier, onUpdateStatusBar, onUpdate)
+        return
+    }
+    if (page == HyperGoSubPage.FLYME_CC) {
+        FlymeControlCenterPage(config.notifCc, contentPadding, modifier, onUpdate)
         return
     }
     if (page == HyperGoSubPage.FLYME_ALIVE_AUTO) {
@@ -59,7 +69,17 @@ fun FlymePage(
     val f = config.flyme
     val edit: Edit = { change -> onUpdate { it.copy(flyme = change(it.flyme)) } }
     if (page == HyperGoSubPage.FLYME_RINGS) {
-        FlymeRingsPage(contentPadding, modifier, f.ringOthers) { v -> edit { it.copy(ringOthers = v) } }
+        FlymeRingsPage(RingKind.CALL, contentPadding, modifier) {
+            FlymeToggle(stringResource(R.string.fly_rings_others), stringResource(R.string.fly_rings_others_hint), f.ringOthers) { v -> edit { it.copy(ringOthers = v) } }
+        }
+        return
+    }
+    if (page == HyperGoSubPage.FLYME_TONES) {
+        FlymeTonesPage(contentPadding, modifier, onOpen)
+        return
+    }
+    RingKind.TONES.find { it.page == page }?.let {
+        FlymeRingsPage(it, contentPadding, modifier)
         return
     }
     val context = LocalContext.current

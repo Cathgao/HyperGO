@@ -1,6 +1,9 @@
 package com.eggfine.hypergo.hook.rules.systemui.statusbar
 
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.os.Handler
@@ -24,6 +27,7 @@ import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
 import java.lang.ref.WeakReference
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicBoolean
 
 // Only Flow<Boolean> getters belong here. On international HyperOS the VoLTE flow emits
 // Pair<Boolean, Boolean>. Leave it alone and hide mobile_volte in setChildVisible instead.
@@ -58,8 +62,8 @@ internal val mobileBooleanVisibility: Map<String, (StatusBarConfig) -> Boolean> 
  * - `MiuiMobileIconBinder.bind(...)` & `updateMobileTypeSize(Context, MobileTypeDrawable)` & `access$bind$updateMobileLayoutParams(...)`
  * - `MobileSignalAnimatorContainer.setChildVisible(View, Boolean)`
  * - `MiuiCellularIconVM` & `MiuiMobileIconVMImpl` (`getMobileTypeVisible`, `getInOutVisible`, `getMobileRoamVisible`, etc.)
- * - `MobileIconViewModel.isVisible()` & `getSubscriptionId()`
  * - `ModernStatusBarView.isIconVisible()`, which `MiuiStatusIconContainer` asks when it measures and places icons
+ * - `ModernStatusBarMobileView.getSubId()`
  * - `StatusBarIconObserver.roamSettingBlock`
  */
 class CellularTypeAndVisibilityStrategy : HookStrategy {
@@ -67,6 +71,7 @@ class CellularTypeAndVisibilityStrategy : HookStrategy {
     override val targetPackage: String = "com.android.systemui"
 
     private val mainHandler = Handler(Looper.getMainLooper())
+    private val watchesDataSim = AtomicBoolean(false)
     private val boundRoots = ConcurrentHashMap<Int, WeakReference<ViewGroup>>()
     private var mobileBinder: Class<*>? = null
 
@@ -240,6 +245,7 @@ class CellularTypeAndVisibilityStrategy : HookStrategy {
                     val sb = if (config.moduleEnabled) config.statusBar else StatusBarConfig()
                     val ctx = root.context
                     StatusBarWifiStateTracker.ensureRegistered(ctx)
+                    watchDataSim(ctx, module, config)
                     boundRoots[System.identityHashCode(root)] = WeakReference(root)
                     tagManagedMobileViews(root)
                     if (!hasAnyMobileTweak(sb) && root.getTag(TAG_MOBILE_MODIFIED) != true) return@hookAfter
@@ -383,35 +389,9 @@ class CellularTypeAndVisibilityStrategy : HookStrategy {
             }
         }
 
-        // 6. Hide SIM 1 / SIM 2 / Non-Data SIM via MobileIconViewModel.isVisible()
-        if (falseFlow != null) {
-            val mobileVmCls = ReflectHelper.loadClassOrNull(
-                classLoader,
-                "com.android.systemui.statusbar.pipeline.mobile.ui.viewmodel.MobileIconViewModel"
-            )
-            if (mobileVmCls != null) {
-                ReflectHelper.findMethodExactOrR8(mobileVmCls, "isVisible")?.let { m ->
-                    ReflectHelper.hookSafe(module, "${id}_sim_visibility", m) { chain ->
-                        val sb = config.statusBar
-                        if (!sb.mobileHideSim1 && !sb.mobileHideSim2 && !sb.mobileOnlyDataSim) {
-                            return@hookSafe chain.proceed()
-                        }
-                        val subId = (ReflectHelper.invokeMethod(chain.thisObject, "getSubscriptionId") as? Int)
-                            ?: return@hookSafe chain.proceed()
-                        val slotIndex = runCatching { SubscriptionManager.getSlotIndex(subId) }.getOrDefault(-1)
-                        val defaultDataSub = runCatching { SubscriptionManager.getDefaultDataSubscriptionId() }.getOrDefault(-1)
-
-                        val shouldHide = (sb.mobileHideSim1 && slotIndex == 0) ||
-                            (sb.mobileHideSim2 && slotIndex == 1) ||
-                            (sb.mobileOnlyDataSim && defaultDataSub > 0 && subId != defaultDataSub)
-                        if (shouldHide) falseFlow else chain.proceed()
-                    }?.let { handles.add(it) }
-                }
-            }
-        }
-
-        // 6b. Hide mobile signals while Wi-Fi is connected. The flow above is only read when an icon is made, so this
-        //     answers where the icon container asks: it takes the icon out of the row and brings it back by itself.
+        // 6. Hide the signal of a SIM, or all of them while Wi-Fi is connected. HyperOS reads its own flow only when an
+        //    icon is made, so this answers where the icon container asks: it takes the icon out of the row and brings it
+        //    back by itself, without a restart.
         val iconViewCls = ReflectHelper.loadClassOrNull(
             classLoader,
             "com.android.systemui.statusbar.pipeline.shared.ui.view.ModernStatusBarView"
@@ -425,9 +405,16 @@ class CellularTypeAndVisibilityStrategy : HookStrategy {
                 // From the start: a method this small is soon compiled into its callers, where a later hook has no effect.
                 ReflectHelper.hookSafe(module, "${id}_hide_on_wifi", m) { chain ->
                     val view = chain.thisObject
-                    if (config.moduleEnabled && config.statusBar.mobileHideOnWifi && mobileViewCls.isInstance(view) &&
-                        StatusBarWifiStateTracker.isWifiConnected((view as View).context)
-                    ) false else chain.proceed()
+                    if (mobileViewCls.isInstance(view) && config.moduleEnabled && hidesSignal(view as View, config.statusBar)) false
+                    else chain.proceed()
+                }?.let { handles.add(it) }
+            }
+            // The container only leaves such an icon out when it places the others. The icon itself may stay where it was,
+            // over the one that has its place now: after Wi-Fi came back, and in each of the two rows for what is in the other.
+            val container = ReflectHelper.loadClassOrNull(classLoader, "com.android.systemui.statusbar.views.MiuiStatusIconContainer", module)
+            container?.let { ReflectHelper.findMethodByNameOrR8(it, "onLayout", 5) }?.let { m ->
+                ReflectHelper.hookAfter(module, "${id}_left_out", m) { chain, _ ->
+                    (chain.thisObject as? ViewGroup)?.let { hideLeftOut(it, mobileViewCls) }
                 }?.let { handles.add(it) }
             }
         }
@@ -455,6 +442,48 @@ class CellularTypeAndVisibilityStrategy : HookStrategy {
         }
 
         return handles
+    }
+
+    /** Another card for data changes which signal is hidden, and HyperOS need not lay out the icons for that. */
+    private fun watchDataSim(context: Context, module: XposedModule, config: HookConfigStore) {
+        if (!watchesDataSim.compareAndSet(false, true)) return
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                if (config.moduleEnabled && config.statusBar.mobileOnlyDataSim) {
+                    refreshAllBoundMobileViews(module, config.statusBar, refreshPolicy = false, trueFlow = null)
+                }
+            }
+        }
+        // Only the system can send this one.
+        runCatching {
+            (context.applicationContext ?: context)
+                .registerReceiver(receiver, IntentFilter(DATA_SIM_CHANGED), Context.RECEIVER_EXPORTED)
+        }.onFailure { watchesDataSim.set(false) }
+    }
+
+    private fun hidesSignal(view: View, sb: StatusBarConfig): Boolean {
+        if (sb.mobileHideOnWifi && StatusBarWifiStateTracker.isWifiConnected(view.context)) return true
+        if (!MobileSignalRule.byCard(sb)) return false
+        val subId = ReflectHelper.invokeMethod(view, "getSubId") as? Int ?: return false
+        return MobileSignalRule.hides(
+            sb,
+            slot = runCatching { SubscriptionManager.getSlotIndex(subId) }.getOrDefault(-1),
+            subId = subId,
+            dataSubId = runCatching { SubscriptionManager.getDefaultDataSubscriptionId() }.getOrDefault(-1)
+        )
+    }
+
+    /** HyperOS moves the alpha of these views itself, so this uses the one that it leaves alone. */
+    private fun hideLeftOut(container: ViewGroup, mobileViewCls: Class<*>) {
+        val ignored = ReflectHelper.getFieldValue<List<*>>(container, "ignoredSlots").orEmpty()
+        for (i in 0 until container.childCount) {
+            val icon = container.getChildAt(i)
+            if (!mobileViewCls.isInstance(icon)) continue
+            val isLeftOut = ReflectHelper.invokeMethod(icon, "isIconVisible") == false ||
+                ReflectHelper.invokeMethod(icon, "isIconBlocked") == true || ReflectHelper.invokeMethod(icon, "getSlot") in ignored
+            val alpha = if (isLeftOut) 0f else 1f
+            if (icon.transitionAlpha != alpha) icon.transitionAlpha = alpha
+        }
     }
 
     private fun mutateOperatorConfig(cfgObj: Any, sb: StatusBarConfig) {
@@ -690,8 +719,9 @@ class CellularTypeAndVisibilityStrategy : HookStrategy {
             root.post {
                 val ctx = root.context
                 // Makes the icon container ask for every icon again.
-                if (root.getTag(TAG_HIDES_ON_WIFI) == true || sb.mobileHideOnWifi) {
-                    root.setTag(TAG_HIDES_ON_WIFI, sb.mobileHideOnWifi)
+                val hides = sb.mobileHideOnWifi || MobileSignalRule.byCard(sb)
+                if (root.getTag(TAG_HIDES_SIGNAL) == true || hides) {
+                    root.setTag(TAG_HIDES_SIGNAL, hides)
                     root.requestLayout()
                     (root.parent as? View)?.requestLayout()
                 }
@@ -733,7 +763,8 @@ class CellularTypeAndVisibilityStrategy : HookStrategy {
         internal const val TAG_INTERNAL_VIS_GUARD = 0x7A020108
         private const val TAG_ORIG_SINGLE_TEXT_SIZE_PX = 0x7A020109
         private const val TAG_CONSTRAINT_SWAPPED = 0x7A02010A
-        private const val TAG_HIDES_ON_WIFI = 0x7A02010B
+        private const val TAG_HIDES_SIGNAL = 0x7A02010B
+        private const val DATA_SIM_CHANGED = "android.intent.action.ACTION_DEFAULT_DATA_SUBSCRIPTION_CHANGED"
 
         internal val SMALL_NATIVE_TYPE_IDS = listOf(
             "mobile_type",

@@ -14,7 +14,7 @@ import java.util.concurrent.ConcurrentHashMap
  * Key safety guarantees:
  * - R8 suffix tolerance: matches `name` first, then `name$<digits>` (e.g. `updateTime$1`, `updateVisibility$6`)
  *   while validating parameter counts/types so minor HyperOS OTA suffix shifts do not break hooks.
- * - Superclass traversal for fields & methods.
+ * - Superclass traversal for fields & methods, and then the methods that only an interface has a body for.
  * - A failing hook falls back to what the original did, and never runs the original a second time.
  */
 object ReflectHelper {
@@ -216,11 +216,31 @@ object ReflectHelper {
             }
             cur = cur.superclass
         }
+        // `QSTile.click()` and the like stand in the interface alone, and the tiles only have the ones with parameters.
+        interfaces(clazz).flatMap { it.declaredMethods.asSequence() }
+            .firstOrNull { it.name == baseName && it.isDefault && (paramCount < 0 || it.parameterCount == paramCount) }
+            ?.let { found ->
+                found.isAccessible = true
+                return Found(found).also { methods[key] = it }
+            }
         methods[key] = MISSING
         val name = "${clazz.name}.$baseName" + if (paramCount < 0) "" else " with $paramCount parameters"
         HookLogger.debug { "event=member_missing method=$name" }
         HookReport.missing { "method $name" }
         return null
+    }
+
+    /** All that [clazz] implements, the nearest first. */
+    private fun interfaces(clazz: Class<*>): Sequence<Class<*>> = sequence {
+        val seen = HashSet<Class<*>>()
+        val open = ArrayDeque<Class<*>>()
+        generateSequence<Class<*>>(clazz) { it.superclass }.forEach { open.addAll(it.interfaces) }
+        while (open.isNotEmpty()) {
+            val next = open.removeFirst()
+            if (!seen.add(next)) continue
+            yield(next)
+            open.addAll(next.interfaces)
+        }
     }
 
     fun findAllMethodsByNameOrR8(clazz: Class<*>, baseName: String): List<Method> {

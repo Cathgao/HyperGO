@@ -88,10 +88,21 @@ object SystemPrefKeys {
     const val NCC_MUTE_NOTIF_SCREEN_ON = "ncc_mute_notif_screen_on"
     const val NCC_CC_HIDE_EDIT_BUTTON = "ncc_cc_hide_edit_button"
     const val NCC_CC_HIDE_CARRIER_LABELS = "ncc_cc_hide_carrier_labels"
+    const val NCC_CC_HIDE_AFTER_TAP = "ncc_cc_hide_after_tap"
     const val NCC_CC_EDIT_TILE_WIDTHS = "ncc_cc_edit_tile_widths"
     const val NCC_CC_CUSTOM_TILE_COLUMNS = "ncc_cc_custom_tile_columns"
     const val NCC_CC_SHOW_BRIGHTNESS_VOLUME_PCT = "ncc_cc_show_brightness_volume_pct"
     const val NCC_CC_SHOW_5G_DETAIL_TOGGLE = "ncc_cc_show_5g_detail_toggle"
+    const val NCC_CC_LAYOUT_ON = "ncc_cc_layout_on"
+    const val NCC_CC_LAYOUT = "ncc_cc_layout"
+    const val NCC_CC_CORNER = "ncc_cc_corner"
+    const val NCC_CC_TILE_SQUARE = "ncc_cc_tile_square"
+    const val NCC_CC_TOP_BUTTONS = "ncc_cc_top_buttons"
+    const val NCC_CC_HOME_DEVICES = "ncc_cc_home_devices"
+    const val NCC_CC_FLYME = "ncc_cc_flyme"
+    const val NCC_SHADE_WALLPAPER = "ncc_shade_wallpaper"
+    const val NCC_SHADE_WALLPAPER_FADE = "ncc_shade_wallpaper_fade"
+    const val NCC_CC_FLYME_NO_LABELS = "ncc_cc_flyme_no_labels"
 
     // === HyperOS 4 AI, VoiceTrigger & Portal (aicr + aiservice + contentcatcher + voiceassist + voicetrigger + contentextension) ===
     const val HAI_UNLOCK_RECOGNIZE_BLACKLIST = "hai_unlock_recognize_blacklist"
@@ -478,15 +489,36 @@ data class NotifAndControlCenterConfig(
     val muteNotifWhenScreenOn: Boolean = false,
     val ccHideEditButton: Boolean = false,
     val ccHideCarrierLabels: Boolean = false,
+    /** A tap on a tile that can be used closes the control centre. */
+    val ccHideAfterTap: Boolean = false,
     val ccEditTileWidths: Boolean = false,
     val ccCustomTileColumns: Int = 0,
     val ccShowBrightnessAndVolumePct: Boolean = false,
-    val ccShow5gDetailToggle: Boolean = false
+    val ccShow5gDetailToggle: Boolean = false,
+    val ccLayoutOn: Boolean = false,
+    /** Written by `CcLayout`, and kept while it is off. */
+    val ccLayout: String = "",
+    /** How round the cards and sliders are in dp, where HyperOS has 24. At 36 the ones of one row are capsules. */
+    val ccCorner: Int = 24,
+    val ccTileSquare: Boolean = false,
+    /** The buttons for editing and for the power menu above the status icons */
+    val ccTopButtons: Boolean = false,
+    /** The first devices of the smart home panel in the card that opens it */
+    val ccHomeDevices: Boolean = false,
+    /** The control centre of Flyme, which has a layout of its own. */
+    val ccFlyme: Boolean = false,
+    val ccFlymeNoLabels: Boolean = false,
+    /** The wallpaper of the lock screen behind the notifications. It follows the finger, or only fades in. */
+    val shadeWallpaper: Boolean = false,
+    val shadeWallpaperFade: Boolean = false
 ) {
+    /** The module puts the cards of the control centre in their places. */
+    val ccArranged get() = ccLayoutOn || ccFlyme
+
     fun isAnyActive(): Boolean = autoExpandNotifications || disableHistoryNotifFold ||
         allowNotifPullDownFreeform || unlockNotifMaxCount || muteNotifWhenScreenOn ||
-        ccHideEditButton || ccHideCarrierLabels || ccEditTileWidths || ccCustomTileColumns > 0 ||
-        ccShowBrightnessAndVolumePct || ccShow5gDetailToggle
+        ccHideEditButton || ccHideCarrierLabels || ccHideAfterTap || ccEditTileWidths || ccCustomTileColumns > 0 ||
+        ccShowBrightnessAndVolumePct || ccShow5gDetailToggle || ccLayoutOn || ccFlyme || shadeWallpaper
 
     fun writeTo(editor: SharedPreferences.Editor) {
         editor.putBoolean(SystemPrefKeys.NCC_AUTO_EXPAND_NOTIFS, autoExpandNotifications)
@@ -496,10 +528,21 @@ data class NotifAndControlCenterConfig(
         editor.putBoolean(SystemPrefKeys.NCC_MUTE_NOTIF_SCREEN_ON, muteNotifWhenScreenOn)
         editor.putBoolean(SystemPrefKeys.NCC_CC_HIDE_EDIT_BUTTON, ccHideEditButton)
         editor.putBoolean(SystemPrefKeys.NCC_CC_HIDE_CARRIER_LABELS, ccHideCarrierLabels)
+        editor.putBoolean(SystemPrefKeys.NCC_CC_HIDE_AFTER_TAP, ccHideAfterTap)
         editor.putBoolean(SystemPrefKeys.NCC_CC_EDIT_TILE_WIDTHS, ccEditTileWidths)
         editor.putInt(SystemPrefKeys.NCC_CC_CUSTOM_TILE_COLUMNS, ccCustomTileColumns)
         editor.putBoolean(SystemPrefKeys.NCC_CC_SHOW_BRIGHTNESS_VOLUME_PCT, ccShowBrightnessAndVolumePct)
         editor.putBoolean(SystemPrefKeys.NCC_CC_SHOW_5G_DETAIL_TOGGLE, ccShow5gDetailToggle)
+        editor.putBoolean(SystemPrefKeys.NCC_CC_LAYOUT_ON, ccLayoutOn)
+        editor.putString(SystemPrefKeys.NCC_CC_LAYOUT, ccLayout)
+        editor.putInt(SystemPrefKeys.NCC_CC_CORNER, ccCorner)
+        editor.putBoolean(SystemPrefKeys.NCC_CC_TILE_SQUARE, ccTileSquare)
+        editor.putBoolean(SystemPrefKeys.NCC_CC_TOP_BUTTONS, ccTopButtons)
+        editor.putBoolean(SystemPrefKeys.NCC_CC_HOME_DEVICES, ccHomeDevices)
+        editor.putBoolean(SystemPrefKeys.NCC_CC_FLYME, ccFlyme)
+        editor.putBoolean(SystemPrefKeys.NCC_SHADE_WALLPAPER, shadeWallpaper)
+        editor.putBoolean(SystemPrefKeys.NCC_SHADE_WALLPAPER_FADE, shadeWallpaperFade)
+        editor.putBoolean(SystemPrefKeys.NCC_CC_FLYME_NO_LABELS, ccFlymeNoLabels)
     }
 
     companion object {
@@ -511,6 +554,7 @@ data class NotifAndControlCenterConfig(
             muteNotifWhenScreenOn = sp.getBoolean(SystemPrefKeys.NCC_MUTE_NOTIF_SCREEN_ON, false),
             ccHideEditButton = sp.getBoolean(SystemPrefKeys.NCC_CC_HIDE_EDIT_BUTTON, false),
             ccHideCarrierLabels = sp.getBoolean(SystemPrefKeys.NCC_CC_HIDE_CARRIER_LABELS, false),
+            ccHideAfterTap = sp.getBoolean(SystemPrefKeys.NCC_CC_HIDE_AFTER_TAP, false),
             ccEditTileWidths = sp.getBoolean(SystemPrefKeys.NCC_CC_EDIT_TILE_WIDTHS, false),
             ccCustomTileColumns = normalizeZeroOrRange(
                 sp.getInt(SystemPrefKeys.NCC_CC_CUSTOM_TILE_COLUMNS, 0),
@@ -518,7 +562,17 @@ data class NotifAndControlCenterConfig(
                 6
             ),
             ccShowBrightnessAndVolumePct = sp.getBoolean(SystemPrefKeys.NCC_CC_SHOW_BRIGHTNESS_VOLUME_PCT, false),
-            ccShow5gDetailToggle = sp.getBoolean(SystemPrefKeys.NCC_CC_SHOW_5G_DETAIL_TOGGLE, false)
+            ccShow5gDetailToggle = sp.getBoolean(SystemPrefKeys.NCC_CC_SHOW_5G_DETAIL_TOGGLE, false),
+            ccLayoutOn = sp.getBoolean(SystemPrefKeys.NCC_CC_LAYOUT_ON, false),
+            ccLayout = CcLayout.parse(sp.getString(SystemPrefKeys.NCC_CC_LAYOUT, null))?.encode().orEmpty(),
+            ccCorner = sp.getInt(SystemPrefKeys.NCC_CC_CORNER, 24).coerceIn(CcLayout.CORNERS),
+            ccTileSquare = sp.getBoolean(SystemPrefKeys.NCC_CC_TILE_SQUARE, false),
+            ccTopButtons = sp.getBoolean(SystemPrefKeys.NCC_CC_TOP_BUTTONS, false),
+            ccHomeDevices = sp.getBoolean(SystemPrefKeys.NCC_CC_HOME_DEVICES, false),
+            ccFlyme = sp.getBoolean(SystemPrefKeys.NCC_CC_FLYME, false),
+            ccFlymeNoLabels = sp.getBoolean(SystemPrefKeys.NCC_CC_FLYME_NO_LABELS, false),
+            shadeWallpaper = sp.getBoolean(SystemPrefKeys.NCC_SHADE_WALLPAPER, false),
+            shadeWallpaperFade = sp.getBoolean(SystemPrefKeys.NCC_SHADE_WALLPAPER_FADE, false)
         )
     }
 }

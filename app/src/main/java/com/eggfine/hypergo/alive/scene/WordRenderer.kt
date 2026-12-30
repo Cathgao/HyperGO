@@ -344,6 +344,8 @@ internal class WordRenderer(context: Context, private var setup: WordSetup) : Al
     override fun show(scene: AliveScene, dark: Boolean, animate: Boolean) {
         val before = this.scene
         this.scene = scene
+        if (pulled && animate && scene != AliveScene.AOD) return night.to(if (dark) 1f else 0f, 1f, 150f)
+        pulled = false
         val apart = scene != AliveScene.AOD
         val open = scene == AliveScene.UNLOCKED
         zero = null
@@ -370,6 +372,24 @@ internal class WordRenderer(context: Context, private var setup: WordSetup) : Al
             if (::block.isInitialized) pieces.forEach { if (apart) fly(it) else gather(it) }
         }
         if (scene != AliveScene.KEYGUARD) pieces.forEach { it.tiltX.to(0f, 1f, 500f); it.tiltY.to(0f, 1f, 500f) }
+    }
+
+    private var pulled = false
+
+    /** The view moves in while the notification shade comes down. The springs go the rest of the way. */
+    override fun pull(share: Float): Boolean {
+        if (scene == AliveScene.AOD) return false
+        pulled = true
+        zoom.jump(1.2f - .2f * share)
+        body.jump(.5f + .5f * share)
+        return true
+    }
+
+    override fun letGo(open: Boolean) {
+        pulled = false
+        if (scene == AliveScene.AOD) return
+        zoom.to(if (open) 1f else 1.2f, 1f, if (open) 300f else 100f)
+        body.to(if (open) 1f else .5f, 1f, 300f)
     }
 
     private fun fly(piece: Piece) {

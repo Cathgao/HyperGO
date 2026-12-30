@@ -1099,16 +1099,22 @@ class BatteryHookStrategy : HookStrategy {
         val padOuter = ReflectHelper.dpToPx(batteryView.context, 3f)
         val padInner = ReflectHelper.dpToPx(batteryView.context, 0.5f)
         if (sb.batteryDetailLeftSide) {
-            detailTv.setPaddingRelative(padInner, 0, padOuter, 0)
+            detailTv.setPaddingRelative(if (sb.batteryDetailIconsAfter > 0) padOuter else padInner, 0, padOuter, 0)
         } else {
             detailTv.setPaddingRelative(padOuter, 0, padInner, 0)
         }
         val place = if (sb.batteryDetailLeftSide) {
-            SystemIconExtras.Place.BEFORE_BATTERY
+            SystemIconExtras.Place.AMONG_ICONS
         } else {
             SystemIconExtras.Place.AFTER_BATTERY
         }
-        SystemIconExtras.obtain(parent).put(parent, DETAIL_VIEW_TAG, detailTv, place)
+        SystemIconExtras.obtain(parent).run {
+            if (iconsAfter != sb.batteryDetailIconsAfter) {
+                iconsAfter = sb.batteryDetailIconsAfter
+                parent.requestLayout()
+            }
+            put(parent, DETAIL_VIEW_TAG, detailTv, place)
+        }
 
         hookModuleRef = WeakReference(module)
         val existingRunner = detailTv.getTag(DETAIL_RUNNER_TAG) as? Runnable

@@ -147,12 +147,14 @@ private val HyperGoSubPage.symbol: VariableSymbol
         HyperGoSubPage.BATTERY_INFO -> MiuixIcons.Symbol.Activity
         HyperGoSubPage.HYPERISLAND -> MiuixIcons.Symbol.TopNavigation
         HyperGoSubPage.HOME_GESTURES -> MiuixIcons.Symbol.HomeScreen
-        HyperGoSubPage.NOTIF_CONTROL_CENTER -> MiuixIcons.Symbol.ControlCenter
+        HyperGoSubPage.NOTIF_CONTROL_CENTER, HyperGoSubPage.CC_LAYOUT -> MiuixIcons.Symbol.ControlCenter
         HyperGoSubPage.GESTURE_BAR -> MiuixIcons.Symbol.PhoneBackupRestore
         HyperGoSubPage.FLYME, HyperGoSubPage.FLYME_MBACK, HyperGoSubPage.FLYME_HOVER,
         HyperGoSubPage.FLYME_INDEX, HyperGoSubPage.FLYME_CORNER, HyperGoSubPage.FLYME_LIGHT,
         HyperGoSubPage.FLYME_WINDOWS, HyperGoSubPage.FLYME_STYLE, HyperGoSubPage.FLYME_ALIVE,
-        HyperGoSubPage.FLYME_ALIVE_ALL, HyperGoSubPage.FLYME_ALIVE_AUTO, HyperGoSubPage.FLYME_ICONS, HyperGoSubPage.FLYME_RINGS -> MiuixIcons.Symbol.Compass
+        HyperGoSubPage.FLYME_ALIVE_ALL, HyperGoSubPage.FLYME_ALIVE_AUTO, HyperGoSubPage.FLYME_ICONS, HyperGoSubPage.FLYME_RINGS, HyperGoSubPage.FLYME_TONES,
+        HyperGoSubPage.FLYME_TONE_MESSAGE, HyperGoSubPage.FLYME_TONE_MAIL, HyperGoSubPage.FLYME_TONE_CALENDAR, HyperGoSubPage.FLYME_TONE_OTHER,
+        HyperGoSubPage.FLYME_SHADE, HyperGoSubPage.FLYME_CC -> MiuixIcons.Symbol.Compass
         HyperGoSubPage.BACK_GESTURE -> MiuixIcons.Symbol.Reset
         HyperGoSubPage.SMALL_SCREEN -> MiuixIcons.Symbol.SmallWindowFold
         HyperGoSubPage.RECENTS -> MiuixIcons.Symbol.RecentTasks
@@ -215,12 +217,14 @@ private val HyperGoSubPage.materialIcon: ImageVector
         HyperGoSubPage.BATTERY_INFO -> Icons.Rounded.Bolt
         HyperGoSubPage.HYPERISLAND -> Icons.Rounded.PictureInPictureAlt
         HyperGoSubPage.HOME_GESTURES -> Icons.Rounded.Swipe
-        HyperGoSubPage.NOTIF_CONTROL_CENTER -> Icons.Rounded.Notifications
+        HyperGoSubPage.NOTIF_CONTROL_CENTER, HyperGoSubPage.CC_LAYOUT -> Icons.Rounded.Notifications
         HyperGoSubPage.GESTURE_BAR -> Icons.Rounded.Smartphone
         HyperGoSubPage.FLYME, HyperGoSubPage.FLYME_MBACK, HyperGoSubPage.FLYME_HOVER,
         HyperGoSubPage.FLYME_INDEX, HyperGoSubPage.FLYME_CORNER, HyperGoSubPage.FLYME_LIGHT,
         HyperGoSubPage.FLYME_WINDOWS, HyperGoSubPage.FLYME_STYLE, HyperGoSubPage.FLYME_ALIVE,
-        HyperGoSubPage.FLYME_ALIVE_ALL, HyperGoSubPage.FLYME_ALIVE_AUTO, HyperGoSubPage.FLYME_ICONS, HyperGoSubPage.FLYME_RINGS -> Icons.Rounded.TouchApp
+        HyperGoSubPage.FLYME_ALIVE_ALL, HyperGoSubPage.FLYME_ALIVE_AUTO, HyperGoSubPage.FLYME_ICONS, HyperGoSubPage.FLYME_RINGS, HyperGoSubPage.FLYME_TONES,
+        HyperGoSubPage.FLYME_TONE_MESSAGE, HyperGoSubPage.FLYME_TONE_MAIL, HyperGoSubPage.FLYME_TONE_CALENDAR, HyperGoSubPage.FLYME_TONE_OTHER,
+        HyperGoSubPage.FLYME_SHADE, HyperGoSubPage.FLYME_CC -> Icons.Rounded.TouchApp
         HyperGoSubPage.BACK_GESTURE -> Icons.Rounded.SwipeLeft
         HyperGoSubPage.AI_KEY -> Icons.Rounded.SmartButton
         HyperGoSubPage.SMALL_SCREEN -> Icons.Rounded.PictureInPicture

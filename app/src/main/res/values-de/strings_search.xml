@@ -3,7 +3,7 @@
     <string name="search_kw_sb_row_scale">statusleiste gesamt skalierung skalieren alle symbole größe leiste zeile vergrößern verkleinern größer kleiner icons</string>
     <string name="search_kw_sb_row_offset_y">statusleiste nach oben unten verschieben vertikal versatz symbole position leiste zeile höhe ausrichtung</string>
     <string name="search_kw_sb_dual_row">zwei zeilen zweizeilig doppelt statusleiste layout ziehen datum benachrichtigungen</string>
-    <string name="search_kw_fused_icon">kombiniert symbol akku wlan signal ring pille laden farbe</string>
+    <string name="search_kw_fused_icon">kombiniert symbol akku wlan signal ring pille laden farbe 5G 4G</string>
     <string name="search_kw_hide_mi_share">mi share freigabe teilen geräte in der nähe ausblenden</string>
     <string name="search_kw_gesture_bar_lift">gestenleiste leiste bewegung animation federn</string>
     <string name="search_kw_gesture_bar_bounce">gestenleiste antippen federn animation</string>
@@ -61,6 +61,7 @@
     <string name="search_kw_ncc_mute_screen_on">bildschirm an lautlos entsperrt benachrichtigungen stummschalten stumm bitte nicht stören ton</string>
     <string name="search_kw_ncc_cc_hide_edit">kontrollzentrum bearbeiten schaltfläche button kopfzeile bereinigen editbutton</string>
     <string name="search_kw_ncc_cc_hide_carrier">kontrollzentrum anbieter mobilfunkanbieter netzbetreiber name ausblenden</string>
+    <string name="search_kw_ncc_cc_hide_after_tap">kontrollzentrum kachel tippen automatisch schließen einklappen</string>
     <string name="search_kw_ncc_cc_tile_cols">kontrollzentrum kacheln spalten 5 spalten 6 spalten 3 spalten schnelleinstellungen pro zeile</string>
     <string name="search_kw_ncc_cc_bright_vol_pct">helligkeit prozent lautstärke prozent kontrollzentrum regler schieberegler wert</string>
     <string name="search_kw_nav_hide_bar">gestenleiste navigationsleiste linie strich home balken vollbild ausblenden</string>
@@ -251,6 +252,7 @@
     <string name="search_kw_alive">flyme live hintergrund planet gesicht blasen musik blume foto text sperrbildschirm anpassen farben selbst gestalten zufall täglich automatisch wechseln teilen importieren foto text schrift</string>
     <string name="search_kw_flyme_icons">Symbol Icon Design Startbildschirm klassisch</string>
     <string name="search_kw_flyme_rings">Klingelton Anruf Vibration Haptik Ton</string>
+    <string name="search_kw_flyme_tones">Benachrichtigung Ton SMS Nachricht E-Mail Kalender Vibration Haptik Meizu notification</string>
     <string name="search_kw_bar_shortcuts">gestenleiste aktion taschenlampe kamera app befehl shell tippen</string>
     <string name="search_kw_ai_key">ki taste knopf aktion taschenlampe kamera app befehl</string>
     <string name="search_kw_mobile_hide_on_wifi">wlan automatisch ausblenden signal sim symbol</string>

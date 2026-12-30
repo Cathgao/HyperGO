@@ -25,6 +25,7 @@ import com.eggfine.flymeui.*
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.alive.AliveCatalog
 import com.eggfine.hypergo.data.FlymePack
+import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
 import com.eggfine.hypergo.ui.HyperGoSubPage
 import com.eggfine.hypergo.ui.designsystem.*
@@ -33,7 +34,7 @@ import com.eggfine.hypergo.ui.tribute.SystemApp
 
 @Composable
 internal fun FlymeDirectory(
-    config: SystemModulesConfig, contentPadding: PaddingValues, modifier: Modifier, onOpen: (HyperGoSubPage) -> Unit
+    config: SystemModulesConfig, statusBar: StatusBarConfig, contentPadding: PaddingValues, modifier: Modifier, onOpen: (HyperGoSubPage) -> Unit
 ) {
     val f = config.flyme
     val mBack = config.gestureNav.mBackEnabled
@@ -57,11 +58,20 @@ internal fun FlymeDirectory(
                 MainTile(HyperGoSubPage.FLYME_LIGHT, f.light, Modifier.weight(1f).fillMaxHeight(), onOpen)
             }
         }
+        item("shade") {
+            FlymeSection(stringResource(R.string.fly_group_shade))
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 16.dp).height(IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                MainTile(HyperGoSubPage.FLYME_SHADE, statusBar.notifGlyphs || config.notifCc.shadeWallpaper, Modifier.weight(1f).fillMaxHeight(), onOpen)
+                MainTile(HyperGoSubPage.FLYME_CC, config.notifCc.ccFlyme, Modifier.weight(1f).fillMaxHeight(), onOpen)
+            }
+        }
         item("alive") {
             FlymeGroup {
                 AliveEntry(onOpen)
                 IconsEntry(onOpen)
-                RingsEntry(onOpen)
+                RingsEntry(HyperGoSubPage.FLYME_RINGS, R.string.fly_rings_summary, R.drawable.flyme_bell, onOpen)
+                RingsEntry(HyperGoSubPage.FLYME_TONES, R.string.fly_tones_summary, R.drawable.flyme_tone, onOpen)
             }
         }
         item("appearance") {
@@ -122,12 +132,12 @@ private fun IconsEntry(open: (HyperGoSubPage) -> Unit) = Entry(HyperGoSubPage.FL
     for (age in listOf(IconAge.TWO, IconAge.FIVE, IconAge.TWELVE)) DeskIcon(age, SystemApp.SETTINGS, 42.dp, originals)
 }
 
-/** The bell that Flyme shows with its ringtones. */
+/** The bell that Flyme shows with its ringtones, and a bubble for the sounds of notifications. */
 @Composable
-private fun RingsEntry(open: (HyperGoSubPage) -> Unit) = Entry(HyperGoSubPage.FLYME_RINGS, R.string.fly_rings_summary, open) {
+private fun RingsEntry(page: HyperGoSubPage, @StringRes summary: Int, @DrawableRes icon: Int, open: (HyperGoSubPage) -> Unit) = Entry(page, summary, open) {
     val accent = LocalHyperGoColors.current.accent
     Box(Modifier.size(42.dp).background(accent.copy(.1f), CircleShape), contentAlignment = Alignment.Center) {
-        Icon(painterResource(R.drawable.flyme_bell), null, Modifier.size(22.dp), tint = accent)
+        Icon(painterResource(icon), null, Modifier.size(22.dp), tint = accent)
     }
 }
 

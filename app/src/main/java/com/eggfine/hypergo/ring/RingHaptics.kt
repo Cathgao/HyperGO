@@ -11,16 +11,16 @@ internal class RingHaptics(private val motor: RingMotor) {
 
     /**
      * Follows [position], the place in ms where the ringtone is heard, or `null` when it cannot say. It is asked on the
-     * thread of this. When nothing is heard anymore, it goes on with [other], or without one it is over.
+     * thread of this. When nothing is heard for [silence] ms, it goes on with [other], or without one it is over.
      */
     @Synchronized
-    fun start(score: RingScore, other: RingScore? = null, position: () -> Int?) {
+    fun start(score: RingScore, other: RingScore? = null, silence: Long = SILENCE, position: () -> Int?) {
         stop()
         if (score.events.isEmpty()) return
         val thread = HandlerThread("HyperGO-Ring").also { thread = it }
         thread.start()
         val handler = Handler(thread.looper)
-        run = Run(handler, score, other, position).also { handler.post(it) }
+        run = Run(handler, score, other, silence, position).also { handler.post(it) }
     }
 
     /** The rhythm over and over, for as long as a phone may ring. */
@@ -43,7 +43,9 @@ internal class RingHaptics(private val motor: RingMotor) {
         return true
     }
 
-    private inner class Run(private val handler: Handler, score: RingScore, private var other: RingScore?, private var position: () -> Int?) : Runnable {
+    private inner class Run(
+        private val handler: Handler, score: RingScore, private var other: RingScore?, private val silence: Long, private var position: () -> Int?
+    ) : Runnable {
         private var cue = RingCue(score)
         private val begun = SystemClock.elapsedRealtime()
         private var heard = begun
@@ -73,7 +75,7 @@ internal class RingHaptics(private val motor: RingMotor) {
             if (at != null) heard = now
             // A call never rings that long, so whoever started this has forgotten it.
             if (now - begun > LONGEST) return END
-            if (now - heard > SILENCE) {
+            if (now - heard > silence) {
                 cue = RingCue(endless(other ?: return END))
                 other = null
                 position = { (SystemClock.elapsedRealtime() - now).toInt() }

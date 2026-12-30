@@ -64,6 +64,13 @@ internal class FlymeWindows(
     private var downY = 0f
     private val dp get() = context?.resources?.displayMetrics?.density ?: 1f
 
+    /**
+     * Whether a keyboard is open. The shell knows, as it moves the windows out of its way. `InputMethodManager` tells only
+     * the app that is being typed into and says 0 to everybody else, so also here.
+     */
+    @Volatile var typing = false
+        private set
+
     fun attach(ctx: Context) {
         context = ctx
         if (audio == null) audio = WindowAudio(ctx.applicationContext, main)
@@ -96,6 +103,17 @@ internal class FlymeWindows(
         watch("onTaskModeChanged", 4)
         watch("onTaskStateChanged", 3)
         watch("onConfigurationChanged", 1)
+        ReflectHelper.findMethodByNameOrR8(type, "onImeVisibilityChanged", 3)?.let { m ->
+            ReflectHelper.hookAfter(module, "flyme_window_keyboard", m) { chain, _ ->
+                typing = chain.getArg(0) == true
+                // The window makes room for the keyboard: once while it moves, and once where it comes to rest.
+                main.post {
+                    if (tracked.isEmpty()) return@post
+                    schedule(80)
+                    main.postDelayed(refresh, 520)
+                }
+            }?.let(handles::add)
+        }
     }
 
     fun expect(pkg: String, task: Int = -1, free: Boolean = false) {
@@ -129,7 +147,9 @@ internal class FlymeWindows(
         if (pending.isEmpty() && tracked.isEmpty()) return@Runnable
         if (pending.isNotEmpty()) schedule(240)
         val ticket = ++revision
-        onShell { _, repo ->
+        onShell { host, repo ->
+            val display = ReflectHelper.getFieldValue<Any>(host, "mMiuiFreeformModeDisplayInfo")
+            (ReflectHelper.invokeMethod(display, "isImeShowing") as? Boolean)?.let { typing = it }
             val ids = ReflectHelper.invokeMethod(repo, "getFreeformTasksInZOrder") as? List<*> ?: return@onShell
             val list = ids.filterIsInstance<Int>().mapNotNull { id ->
                 val task = ReflectHelper.invokeMethod(repo, "getMiuiFreeformTaskInfo", id) ?: return@mapNotNull null
@@ -226,7 +246,7 @@ internal class FlymeWindows(
                     val ime = ctx.getSystemService(InputMethodManager::class.java)
                     val keyboard = maxOf(insets?.getInsets(WindowInsets.Type.ime())?.bottom ?: 0,
                         ReflectHelper.invokeMethod(ime, "getInputMethodWindowVisibleHeight") as? Int ?: 0)
-                    if (config().dismissOutside && y > 34 * dp && y < height - maxOf(34 * dp, keyboard.toFloat())) {
+                    if (config().dismissOutside && closesOutside(y, height, 34 * dp, keyboard, typing)) {
                         outside = visible.firstOrNull { tracked[it.id]?.free == false && !it.mini }
                     }
                 } else if (tracked[w.id]?.pkg == w.pkg &&
@@ -349,9 +369,16 @@ internal class FlymeWindows(
         }.isSuccess
     }
 
-    private companion object {
-        const val BOTTOM_CAPTION_ANIMATION = 2
-        const val CAPTION_CLOSE = 1
+    internal companion object {
+        private const val BOTTOM_CAPTION_ANIMATION = 2
+        private const val CAPTION_CLOSE = 1
+
+        /**
+         * Whether a tap beside a window at [y] closes it. While somebody types it never does: it may be meant for the
+         * keyboard, which can also float, or for putting the keyboard away. Neither do the edges of the screen.
+         */
+        fun closesOutside(y: Float, height: Int, edge: Float, keyboard: Int, typing: Boolean): Boolean =
+            !typing && y > edge && y < height - maxOf(edge, keyboard.toFloat())
     }
 
     private fun promote(w: Window) {

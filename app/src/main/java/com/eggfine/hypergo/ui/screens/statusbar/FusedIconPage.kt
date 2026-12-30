@@ -193,7 +193,18 @@ fun FusedIconPage(
                 Amount(R.string.fused_size, style.size, FusedIconStyle.SIZE, 100) { v -> change { it.copy(size = v) } }
                 if (style.hasWifiSign) {
                     HyperGoDivider()
-                    Amount(R.string.fused_wifi_size, style.wifiSize, FusedIconStyle.WIFI_SIZE, 100) { v -> change { it.copy(wifiSize = v) } }
+                    Amount(R.string.fused_wifi_size, style.wifiSize, FusedIconStyle.WIFI_SIZE, 100) { v ->
+                        if (Sample.entries[sample].state.wifi == null) sample = Sample.WIFI.ordinal
+                        change { it.copy(wifiSize = v) }
+                    }
+                }
+                if (style.showsType) {
+                    HyperGoDivider()
+                    Amount(R.string.fused_type_size, style.typeSize, FusedIconStyle.TYPE_SIZE, 100) { v ->
+                        // With Wi-Fi the sign stands where the text would be.
+                        if (style.hasWifiSign && Sample.entries[sample].state.wifi != null) sample = Sample.MOBILE.ordinal
+                        change { it.copy(typeSize = v) }
+                    }
                 }
                 HyperGoDivider()
                 Amount(R.string.fused_stroke, style.stroke, FusedIconStyle.STROKE, 10) { v -> change { it.copy(stroke = v) } }

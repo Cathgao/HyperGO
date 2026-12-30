@@ -46,4 +46,38 @@
         <item>Sweetheart</item>
         <item>Curtain call</item>
     </string-array>
+    <string-array name="fly_tone_titles">
+        <item>Bell</item>
+        <item>Celesta</item>
+        <item>Triumph</item>
+        <item>Reminder</item>
+        <item>Doorbell</item>
+        <item>Promotion</item>
+        <item>Little crystal</item>
+        <item>Arrival</item>
+        <item>Cleverer</item>
+        <item>Agile</item>
+        <item>Red wine cork</item>
+        <item>Tapping</item>
+        <item>Water drop</item>
+        <item>Link</item>
+        <item>Spinning</item>
+        <item>Gift</item>
+        <item>Strikes</item>
+        <item>Pure</item>
+        <item>Beating</item>
+        <item>Naughty</item>
+        <item>Chocolate</item>
+        <item>Code word</item>
+        <item>Corner</item>
+        <item>Empire</item>
+        <item>Jump</item>
+        <item>Laputa</item>
+        <item>Meteor</item>
+        <item>Ripples</item>
+        <item>Shining</item>
+        <item>Quiet night</item>
+        <item>The north star</item>
+        <item>Time Tunnel</item>
+    </string-array>
 </resources>

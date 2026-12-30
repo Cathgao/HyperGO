@@ -24,6 +24,15 @@ object PrefKeys {
     /** How the motor goes along with the ringtones of Flyme. */
     const val REMOTE_FILE_RINGS = "flyme_rings.txt"
 
+    /** The same for its sounds of notifications. */
+    const val REMOTE_FILE_TONES = "flyme_tones.txt"
+
+    /** The pictures of Flyme's control centre. */
+    const val REMOTE_FILE_PANEL = "flyme_panel.zip"
+
+    /** The icons that Flyme has for the status bar. */
+    const val REMOTE_FILE_GLYPHS = "flyme_glyphs.zip"
+
     // === 1.1 Clock & Variable Font ===
     const val CENTER_SHADE_CLOCK = "sb_center_shade_clock"
     const val CENTER_SHADE_CLOCK_SCALE = "sb_center_shade_clock_scale"
@@ -143,6 +152,7 @@ object PrefKeys {
     const val BATTERY_DETAIL_CHARGING_ONLY = "sb_bat_detail_chg_only"
     const val BATTERY_DETAIL_DUAL_ROW = "sb_bat_detail_dual_row"
     const val BATTERY_DETAIL_LEFT_SIDE = "sb_bat_detail_left"
+    const val BATTERY_DETAIL_ICONS_AFTER = "sb_bat_detail_icons_after" // 0..12
     const val BATTERY_DETAIL_REVERSE = "sb_bat_detail_reverse"
     const val BATTERY_DETAIL_POSITIVE_CURRENT = "sb_bat_detail_pos_curr"
     const val BATTERY_DETAIL_CURRENT_RATIO = "sb_bat_detail_curr_ratio" // 0=auto, 1=mA, 2=uA(/1000)
@@ -185,6 +195,9 @@ object PrefKeys {
     const val NOTIF_TWO_LINES = "sb_notif_two_lines"
     const val NOTIF_ICON_SCALE = "sb_notif_icon_scale"
     const val NOTIF_PLAIN_ICONS = "sb_notif_plain_icons"
+    const val NOTIF_GLYPHS = "sb_notif_glyphs"
+    const val NOTIF_GLYPH_OWN_FIRST = "sb_notif_glyph_own_first"
+    const val NOTIF_GLYPH_SKIP = "sb_notif_glyph_skip" // packages, comma-separated
 
     // === Whole status bar row (collapsed status bar only; per-icon settings apply on top) ===
     const val ROW_SCALE = "sb_row_scale" // 0.6..1.4, 1.0=default
@@ -562,6 +575,8 @@ data class StatusBarConfig(
     val batteryDetailChargingOnly: Boolean = false,
     val batteryDetailDualRow: Boolean = true,
     val batteryDetailLeftSide: Boolean = false,
+    /** On the left side: how many icons stand between the text and the battery. */
+    val batteryDetailIconsAfter: Int = 0,
     val batteryDetailReverse: Boolean = false,
     val batteryDetailPositiveCurrent: Boolean = true,
     val batteryDetailCurrentRatio: Int = 0, // 0=auto, 1=raw(mA), 2=/1000(uA)
@@ -606,6 +621,12 @@ data class StatusBarConfig(
     val notifIconScale: Float = 0.78f,
     /** The one-coloured icons that apps draw for the status bar, instead of their app icons. */
     val notifPlainIcons: Boolean = false,
+    /** Icons in one colour, those of Flyme and all others redrawn in its manner. Needs Flyme's, and wins over [notifPlainIcons]. */
+    val notifGlyphs: Boolean = false,
+    /** Whether a good icon of the app itself is kept, rather than drawn anew from its launcher icon. */
+    val notifGlyphOwnFirst: Boolean = true,
+    /** Packages that keep the icon of the system. */
+    val notifGlyphSkip: String = "",
 
     /** Scale of the whole collapsed status bar row; per-icon sizes are applied inside it. */
     val rowScale: Float = 1.0f, // 0.6..1.4
@@ -763,7 +784,8 @@ data class StatusBarConfig(
         ) count++
         if (netSpeedEnabled) count++
         if (ignoreSysIconHide || hiddenStatusBarSlots.isNotEmpty() || hiddenControlCenterSlots.isNotEmpty() ||
-            alarmPreRingHours > 0 || iconCustomOrderEnabled || notifMaxIcons > 0 || notifTwoLines || notifPlainIcons
+            alarmPreRingHours > 0 || iconCustomOrderEnabled || notifMaxIcons > 0 || notifTwoLines || notifPlainIcons ||
+            notifGlyphs
         ) count++
         if (leftContainerEnabled || compoundIconEnabled) count++
         if (islandUnlockWhitelist || islandUnlockMediaMiniWindow || hideStrongToast ||
@@ -887,6 +909,7 @@ data class StatusBarConfig(
         editor.putBoolean(PrefKeys.BATTERY_DETAIL_CHARGING_ONLY, batteryDetailChargingOnly)
         editor.putBoolean(PrefKeys.BATTERY_DETAIL_DUAL_ROW, batteryDetailDualRow)
         editor.putBoolean(PrefKeys.BATTERY_DETAIL_LEFT_SIDE, batteryDetailLeftSide)
+        editor.putInt(PrefKeys.BATTERY_DETAIL_ICONS_AFTER, batteryDetailIconsAfter)
         editor.putBoolean(PrefKeys.BATTERY_DETAIL_REVERSE, batteryDetailReverse)
         editor.putBoolean(PrefKeys.BATTERY_DETAIL_POSITIVE_CURRENT, batteryDetailPositiveCurrent)
         editor.putInt(PrefKeys.BATTERY_DETAIL_CURRENT_RATIO, batteryDetailCurrentRatio)
@@ -927,6 +950,9 @@ data class StatusBarConfig(
         editor.putBoolean(PrefKeys.NOTIF_TWO_LINES, notifTwoLines)
         editor.putFloat(PrefKeys.NOTIF_ICON_SCALE, notifIconScale)
         editor.putBoolean(PrefKeys.NOTIF_PLAIN_ICONS, notifPlainIcons)
+        editor.putBoolean(PrefKeys.NOTIF_GLYPHS, notifGlyphs)
+        editor.putBoolean(PrefKeys.NOTIF_GLYPH_OWN_FIRST, notifGlyphOwnFirst)
+        editor.putString(PrefKeys.NOTIF_GLYPH_SKIP, notifGlyphSkip)
         editor.putFloat(PrefKeys.ROW_SCALE, rowScale)
         editor.putFloat(PrefKeys.ROW_OFFSET_Y, rowOffsetYDp)
         editor.putBoolean(PrefKeys.DUAL_ROW_ENABLED, dualRowEnabled)
@@ -1095,6 +1121,7 @@ data class StatusBarConfig(
                 batteryDetailChargingOnly = sp.getBoolean(PrefKeys.BATTERY_DETAIL_CHARGING_ONLY, false),
                 batteryDetailDualRow = sp.getBoolean(PrefKeys.BATTERY_DETAIL_DUAL_ROW, true),
                 batteryDetailLeftSide = sp.getBoolean(PrefKeys.BATTERY_DETAIL_LEFT_SIDE, false),
+                batteryDetailIconsAfter = sp.getInt(PrefKeys.BATTERY_DETAIL_ICONS_AFTER, 0).coerceIn(0, 12),
                 batteryDetailReverse = sp.getBoolean(PrefKeys.BATTERY_DETAIL_REVERSE, false),
                 batteryDetailPositiveCurrent = sp.getBoolean(PrefKeys.BATTERY_DETAIL_POSITIVE_CURRENT, true),
                 batteryDetailCurrentRatio = sp.getInt(PrefKeys.BATTERY_DETAIL_CURRENT_RATIO, 0).coerceIn(0, 2),
@@ -1136,6 +1163,9 @@ data class StatusBarConfig(
                 notifTwoLines = sp.getBoolean(PrefKeys.NOTIF_TWO_LINES, false),
                 notifIconScale = sp.getFloat(PrefKeys.NOTIF_ICON_SCALE, 0.78f).coerceIn(0.5f, 1f),
                 notifPlainIcons = sp.getBoolean(PrefKeys.NOTIF_PLAIN_ICONS, false),
+                notifGlyphs = sp.getBoolean(PrefKeys.NOTIF_GLYPHS, false),
+                notifGlyphOwnFirst = sp.getBoolean(PrefKeys.NOTIF_GLYPH_OWN_FIRST, true),
+                notifGlyphSkip = packageList(sp.getString(PrefKeys.NOTIF_GLYPH_SKIP, "").orEmpty()).joinToString(","),
                 rowScale = sp.getFloat(PrefKeys.ROW_SCALE, 1.0f).coerceIn(0.6f, 1.4f),
                 rowOffsetYDp = sp.getFloat(PrefKeys.ROW_OFFSET_Y, 0f).coerceIn(-8f, 8f),
                 dualRowEnabled = sp.getBoolean(PrefKeys.DUAL_ROW_ENABLED, false),

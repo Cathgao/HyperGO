@@ -22,10 +22,10 @@ internal interface RingMotor {
     fun stop()
 
     companion object {
-        /** `null` on a phone without a motor. */
-        fun of(context: Context): RingMotor? {
+        /** `null` on a phone without a motor. [usage] says which settings of the user apply. */
+        fun of(context: Context, usage: Int = VibrationAttributes.USAGE_RINGTONE): RingMotor? {
             val vibrator = context.getSystemService(VibratorManager::class.java)?.defaultVibrator?.takeIf { it.hasVibrator() } ?: return null
-            return runCatching { RichTap.create(context) }.getOrNull() ?: Plain(vibrator)
+            return runCatching { RichTap.create(context, usage) }.getOrNull() ?: Plain(vibrator, usage)
         }
     }
 }
@@ -65,14 +65,14 @@ private class RichTap(private val player: Any) : RingMotor {
         private val PLAYER by lazy { Class.forName("android.os.HapticPlayer") }
         private val EFFECT by lazy { Class.forName("android.os.DynamicEffect") }
 
-        fun create(context: Context): RichTap? {
+        fun create(context: Context, usage: Int): RichTap? {
             if (PLAYER.getMethod("isAvailable").invoke(null) != true) return null
             val player = PLAYER.getConstructor().newInstance()
             fun set(field: String, value: Any) = runCatching { PLAYER.getDeclaredField(field).apply { isAccessible = true }.set(player, value) }.isSuccess
             // It calls the system on a thread of its own, and whatever goes wrong there would take the whole system down.
             if (!set("mExcutor", Careful) && Process.myUid() == Process.SYSTEM_UID) return null
             // It would count as a game otherwise, and what the user has set for ringtones would not apply.
-            set("mAttributes", VibrationAttributes.createForUsage(VibrationAttributes.USAGE_RINGTONE))
+            set("mAttributes", VibrationAttributes.createForUsage(usage))
             // It asks for the name of the app, which the system does not have for itself.
             set("mPackageName", context.opPackageName)
             return RichTap(player)
@@ -90,13 +90,13 @@ private object Careful : ThreadPoolExecutor(1, 1, 5, TimeUnit.SECONDS, LinkedBlo
 }
 
 /** Any other motor gets the same as steps of strength. */
-private class Plain(private val vibrator: Vibrator) : RingMotor {
+private class Plain(private val vibrator: Vibrator, private val usage: Int) : RingMotor {
     override fun wake() = Unit
 
     override fun play(events: List<RingEvent>, start: Int) {
         val (times, strengths) = RingSteps.of(events, start)
         if (times.isEmpty()) return
-        vibrator.vibrate(VibrationEffect.createWaveform(times, strengths, -1), VibrationAttributes.createForUsage(VibrationAttributes.USAGE_RINGTONE))
+        vibrator.vibrate(VibrationEffect.createWaveform(times, strengths, -1), VibrationAttributes.createForUsage(usage))
     }
 
     override fun stop() = vibrator.cancel()

@@ -3,7 +3,7 @@
     <string name="search_kw_sb_row_scale">状态栏整体缩放 所有图标大小 整行缩放 图标放大 图标缩小 状态栏大小</string>
     <string name="search_kw_sb_row_offset_y">状态栏整体上移 下移 垂直偏移 图标位置 整行位置 高度对齐</string>
     <string name="search_kw_sb_dual_row">双排 两排 双行 第二排 状态栏布局 四区 拖动 时间在上通知在下 日期</string>
-    <string name="search_kw_fused_icon">融合 合并 图标 电池 电量 信号 双卡 Wi-Fi 一体 圆环 胶囊 充电 颜色</string>
+    <string name="search_kw_fused_icon">融合 合并 图标 电池 电量 信号 双卡 Wi-Fi 一体 圆环 胶囊 充电 颜色 5G 4G 大小</string>
     <string name="search_kw_hide_mi_share">小米互传 互传 分享面板 附近设备 隐藏 去除</string>
     <string name="search_kw_gesture_bar_lift">小白条 提示线 手势条 上移 跟手 动画 回弹 iOS 动态</string>
     <string name="search_kw_gesture_bar_bounce">小白条 提示线 手势条 点击 弹动 回弹 按压 动画</string>
@@ -61,6 +61,7 @@
     <string name="search_kw_ncc_mute_screen_on">亮屏静音 解锁通知静音 免打扰 提示音 亮屏使用手机时通知自动静音</string>
     <string name="search_kw_ncc_cc_hide_edit">控制中心 编辑按钮 顶栏净化 editbutton 隐藏控制中心顶栏编辑按钮</string>
     <string name="search_kw_ncc_cc_hide_carrier">控制中心 运营商 中国移动 中国联通 中国电信 隐藏运营商 隐藏控制中心运营商名称</string>
+    <string name="search_kw_ncc_cc_hide_after_tap">控制中心 磁贴 点击磁贴后自动收起 自动收起控制中心 自动关闭 折叠</string>
     <string name="search_kw_ncc_cc_tile_cols">控制中心 磁贴列数 5列 6列 3列 快捷开关列数 快捷磁贴每行列数</string>
     <string name="search_kw_ncc_cc_bright_vol_pct">亮度百分比 音量百分比 控制中心亮度条 音量条读数 音量条显示百分比</string>
     <string name="search_kw_nav_hide_bar">小白条 手势提示线 全面屏提示线 隐藏</string>
@@ -251,6 +252,7 @@
     <string name="search_kw_alive">Flyme Alive 动态壁纸 星球 星云 侧脸 凤凰 气泡 波子汽水 音乐壁纸 花 木槿 照片 文字 息屏 锁屏 自定义 工坊 DIY 配色 随机 每天 时段 自动更换 分享 导入 照片 文字 字体 流彩 光带</string>
     <string name="search_kw_flyme_icons">图标 主题 桌面 历代 经典 怀旧 换肤 icon</string>
     <string name="search_kw_flyme_rings">铃声 来电 振动 震动 触感 电话 魅族 ringtone</string>
+    <string name="search_kw_flyme_tones">通知 铃声 提示音 短信 邮件 日历 微信 振动 震动 触感 魅族 notification</string>
     <string name="search_kw_bar_shortcuts">小白条 手势 自定义 动作 手电筒 相机 小爱识屏 小爱记忆 打开应用 执行命令 shell 单击 点击</string>
     <string name="search_kw_ai_key">AI键 智能键 侧键 自定义 按键 手电筒 相机 小爱 记忆 打开应用 执行命令 shell</string>
     <string name="search_kw_mobile_hide_on_wifi">WiFi 无线 自动隐藏 信号 手机信号 SIM 移动网络图标</string>

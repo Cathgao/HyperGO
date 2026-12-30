@@ -73,7 +73,7 @@ class FlymeRingStrategy : HookStrategy {
         HookLogger.info(module, "flyme_ring", "name=${found?.name} sound=${ringtone != null} events=${found?.score?.events?.size} ours=${haptics != null}")
         if (found == null || haptics == null) return false
         // Flyme lacks the score of one of its own.
-        if (ringtone != null && found.score != null && found.score.events.isNotEmpty()) haptics.start(found.score, found.rhythm, clock(ringtone, found.score.length))
+        if (ringtone != null && found.score != null && found.score.events.isNotEmpty()) haptics.start(found.score, found.rhythm, position = clock(ringtone, found.score.length))
         else haptics.repeat(found.rhythm)
         return true
     }
@@ -87,7 +87,7 @@ class FlymeRingStrategy : HookStrategy {
     private fun find(context: Context, ringtone: Ringtone?, config: HookConfigStore): Found? {
         // Without a sound the phone is set to vibrate only.
         val files = if (ringtone != null) listOf(ReflectHelper.getFieldValue<Uri>(ringtone, "mUri")?.let { RingBridge.fileOf(context, it) }) else RingBridge.set(context)
-        val name = files.firstNotNullOfOrNull { it?.let(RingScore::nameOf) }
+        val name = files.firstNotNullOfOrNull { it?.let(RingBridge.Kind.CALL::nameOf) }
         if (name == null && !config.system.flyme.ringOthers) return null
         if (scores.isEmpty() || name != null && name !in scores) {
             scores = config.readRemoteFileBytes(PrefKeys.REMOTE_FILE_RINGS)?.let { RingScore.parse(String(it)) }.orEmpty()
