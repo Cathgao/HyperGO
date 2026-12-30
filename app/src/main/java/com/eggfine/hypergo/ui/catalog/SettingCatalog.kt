@@ -365,7 +365,6 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
             weight(R.string.large_notification_shade_time, { fontWeightBigClock }, { copy(fontWeightBigClock = it) })
             weight(R.string.control_center_date, { fontWeightCcDate }, { copy(fontWeightCcDate = it) })
             weight(R.string.lock_screen_carrier, { fontWeightCarrier }, { copy(fontWeightCarrier = it) })
-            weight(R.string.mobile_network_type, { fontWeightMobileType }, { copy(fontWeightMobileType = it) })
             weight(R.string.battery_percentage, { fontWeightBattery }, { copy(fontWeightBattery = it) })
             weight(R.string.network_speed, { fontWeightNetSpeed }, { copy(fontWeightNetSpeed = it) })
         }
@@ -436,7 +435,7 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
         entry(R.string.type_font, { mobileTypeFontMode }, { copy(mobileTypeFontMode = it) }) {
             getString(MobileTypeFontStyle.fromCode(it).labelRes)
         }
-        entry(R.string.type_font_weight, { mobileTypeFontWeight }, { copy(mobileTypeFontWeight = it) }) { weightOrDefault(it) }
+        entry(R.string.type_font_weight, { typeFontWeight }, { withTypeFontWeight(it) }) { weightOrDefault(it) }
         entry(R.string.font_width, { mobileTypeWidthScale }, { copy(mobileTypeWidthScale = it) }) { times(it) }
         entry(R.string.type_font_size, { mobileTypeSizeSp }, { copy(mobileTypeSizeSp = it) }) { spOrDefault(it, 6f) }
         entry(R.string.vertical_offset, { mobileTypeOffsetYDp }, { copy(mobileTypeOffsetYDp = it) }) { halfDp(it) }

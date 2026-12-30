@@ -155,7 +155,7 @@ fun StatusBarLayoutPage(
                     onSelectedIndexChange = { index ->
                         when {
                             index < 2 -> onUpdate { it.copy(notifPlainIcons = index == 1, notifGlyphs = false) }
-                            hasGlyphs -> onUpdate { it.copy(notifGlyphs = true) }
+                            hasGlyphs -> onUpdate { it.copy(notifPlainIcons = false, notifGlyphs = true) }
                             // They are fetched there.
                             else -> openSetting(HyperGoSubPage.FLYME, R.string.fly_glyphs)
                         }

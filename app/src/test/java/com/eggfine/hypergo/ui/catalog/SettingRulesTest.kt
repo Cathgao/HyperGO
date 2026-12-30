@@ -1,6 +1,7 @@
 package com.eggfine.hypergo.ui.catalog
 
 import com.eggfine.hypergo.R
+import com.eggfine.hypergo.hook.core.BatteryTempSource
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
 import com.eggfine.hypergo.ui.HyperGoPreset
@@ -71,7 +72,24 @@ class SettingRulesTest {
         assertEquals(R.string.fly_hover, owner(HyperGoSubPage.SMALL_SCREEN, R.string.small_screen, both))
         assertEquals(R.string.fly_hover, owner(HyperGoSubPage.SMALL_SCREEN, R.string.small_screen_keep, both))
         assertFalse(entry(HyperGoSubPage.SMALL_SCREEN, R.string.small_screen).isActiveOn(HyperGoSubPage.SMALL_SCREEN, both))
+        assertNull("it is behind both", owner(HyperGoSubPage.SMALL_SCREEN, R.string.small_screen_background, both))
         assertTrue("the settings stay", both.system.oneHanded.enabled)
+    }
+
+    @Test
+    fun `the choice of the Flyme icons does not call its own row paused`() {
+        val look = entry(HyperGoSubPage.LAYOUT, R.string.notif_icon_look)
+        assertFalse(SettingRules.isShownPaused(look, bar { copy(notifGlyphs = true) }))
+        assertTrue(SettingRules.isShownPaused(look, glyphs))
+    }
+
+    @Test
+    fun `the edit button is only needed while widths can be changed`() {
+        fun editable(config: ConfigSnapshot) =
+            config.system.notifCc.copy(ccEditTileWidths = true).ccTileWidthsEditable
+        assertTrue(editable(ConfigSnapshot()))
+        assertFalse(editable(layout))
+        assertFalse(editable(flymePanel))
     }
 
     @Test
@@ -110,6 +128,8 @@ class SettingRulesTest {
         val off: StatusBarConfig.() -> StatusBarConfig = { copy(batteryDetailShowTemp = false, batteryDetailShowPower = false, batteryDetailShowCurrent = true) }
         assertNull("the two rows have no current at first", rows(off))
         assertEquals(listOf(R.string.power_w), rows { off().copy(batteryDetailShowPower = true) })
+        assertEquals(listOf(R.string.temperature_c), rows { off().copy(batteryDetailShowTemp = true) })
+        assertNull("another temperature", rows { off().copy(batteryDetailShowTemp = true, batteryDetailTempSource = BatteryTempSource.CPU_MAX.code) })
         assertNull(rule.rows(bar { copy(batteryDetailEnabled = true, batteryDetailShowTemp = true) }))
     }
 
@@ -137,6 +157,8 @@ class SettingRulesTest {
         assertEquals(500, old.typeFontWeight)
         assertEquals(700, old.withTypeFontWeight(700).typeFontWeight)
         assertEquals(0, old.withTypeFontWeight(0).typeFontWeight)
+        val reset = SettingCatalog.resetPage(HyperGoSubPage.NETWORK_TYPE, ConfigSnapshot(old)).statusBar
+        assertEquals("resetting the page counts as well", 0, reset.typeFontWeight)
         assertEquals("it belongs to the other fonts", 0, old.copy(fontEnabled = false).typeFontWeight)
     }
 

@@ -3,6 +3,7 @@ package com.eggfine.hypergo.ui.catalog
 import android.content.res.Resources
 import androidx.annotation.StringRes
 import com.eggfine.hypergo.R
+import com.eggfine.hypergo.hook.core.BatteryTempSource
 import com.eggfine.hypergo.hook.core.SegmentTokens
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.ui.HyperGoSubPage
@@ -37,13 +38,17 @@ class SettingRule internal constructor(
     val effect: RuleEffect = RuleEffect.PAUSED,
     /** With the name of the other setting and those of the rows. */
     @StringRes private val rowsText: Int = effect.rowsText,
+    /** Rows within the affected ones that still work. */
+    private val except: List<Int> = emptyList(),
+    /** The row of the affected setting offers the other one as well, so it is only paused once it has a value of its own. */
+    val isSameRow: Boolean = false,
     private val affected: ConfigSnapshot.() -> List<Int>?
 ) {
     /** The titles of the affected rows, empty for the whole page; `null` while the rule does not apply. */
     fun rows(config: ConfigSnapshot): List<Int>? = config.affected()
 
     fun affects(entry: SettingEntry, config: ConfigSnapshot): Boolean {
-        if (entry.page != page) return false
+        if (entry.page != page || entry.titleRes in except) return false
         val rows = rows(config) ?: return false
         return rows.isEmpty() || entry.titleRes in rows || entry.isWithin(rows)
     }
@@ -64,8 +69,11 @@ class SettingRule internal constructor(
  */
 object SettingRules {
     val all: List<SettingRule> = listOf(
-        // Both start with a swipe down on the gesture bar.
-        SettingRule(HyperGoSubPage.SMALL_SCREEN, HyperGoSubPage.FLYME, R.string.fly_hover) { wholePage(system.flyme.hover) },
+        // Both start with a swipe down on the gesture bar. What is behind the screen is the same for both.
+        SettingRule(
+            HyperGoSubPage.SMALL_SCREEN, HyperGoSubPage.FLYME, R.string.fly_hover,
+            except = listOf(R.string.small_screen_background, R.string.small_screen_color)
+        ) { listOf(R.string.small_screen).takeIf { system.flyme.hover } },
 
         // CcGrid takes the layout of Flyme before any other.
         SettingRule(HyperGoSubPage.CC_LAYOUT, HyperGoSubPage.FLYME, R.string.fly_cc_on) { wholePage(system.notifCc.ccFlyme) },
@@ -77,7 +85,7 @@ object SettingRules {
         },
 
         // One row chooses between them, so that it needs no notice.
-        SettingRule(HyperGoSubPage.LAYOUT, HyperGoSubPage.FLYME, R.string.fly_glyphs, hasNotice = false) {
+        SettingRule(HyperGoSubPage.LAYOUT, HyperGoSubPage.FLYME, R.string.fly_glyphs, hasNotice = false, isSameRow = true) {
             listOf(R.string.notif_icon_look).takeIf { statusBar.notifGlyphs }
         },
 
@@ -115,10 +123,14 @@ object SettingRules {
             effect = RuleEffect.PARTIAL, rowsText = R.string.rule_clock_segments
         ) {
             when {
-                !statusBar.hasClockStyle -> null
+                !statusBar.showsClockSegments -> null
                 statusBar.clockGeekMode -> listOf(R.string.advanced_mode)
                 else -> listOf(R.string.show_seconds, R.string.leading_zero_hours, R.string.show_am_pm)
             }
+        },
+
+        SettingRule(HyperGoSubPage.CLOCK, HyperGoSubPage.CLOCK, R.string.clock_segments) {
+            listOf(R.string.fixed_width_prevent_jitter, R.string.font_size).takeIf { statusBar.showsClockSegments }
         },
 
         SettingRule(HyperGoSubPage.BATTERY_INFO, HyperGoSubPage.DUAL_ROW, R.string.dual_row_status_bar, effect = RuleEffect.REPEATED) {
@@ -153,7 +165,11 @@ object SettingRules {
         val texts = statusBar.dualRowLayout.texts.values
         fun isThere(token: String) = texts.any { "{$token" in it }
         return listOfNotNull(
-            R.string.temperature_c.takeIf { statusBar.batteryDetailShowTemp && isThere(SegmentTokens.TEMPERATURE) },
+            // The text always has the temperature of the battery.
+            R.string.temperature_c.takeIf {
+                statusBar.batteryDetailShowTemp && statusBar.batteryDetailTempSource == BatteryTempSource.BATTERY.code &&
+                    isThere(SegmentTokens.TEMPERATURE)
+            },
             R.string.current_ma.takeIf { statusBar.batteryDetailShowCurrent && isThere(SegmentTokens.CURRENT) },
             R.string.power_w.takeIf { statusBar.batteryDetailShowPower && isThere(SegmentTokens.POWER) }
         ).ifEmpty { null }
@@ -165,8 +181,12 @@ object SettingRules {
 
     /** What to say about [entry] where it stands alone. A paused setting comes first, and one that repeats another still works. */
     fun labelOf(entry: SettingEntry, config: ConfigSnapshot): RuleEffect? =
-        if (pausing(entry, config) != null) RuleEffect.PAUSED
+        if (isShownPaused(entry, config)) RuleEffect.PAUSED
         else RuleEffect.INCLUDED.takeIf { all.any { it.effect == RuleEffect.INCLUDED && it.affects(entry, config) } }
+
+    /** Whether to call [entry] paused where it stands alone. */
+    fun isShownPaused(entry: SettingEntry, config: ConfigSnapshot): Boolean =
+        pausing(entry, config)?.let { !it.isSameRow || entry.isModified(config) } == true
 
     /** What to say above [page], with the rows it is about. */
     fun noticesOn(page: HyperGoSubPage, config: ConfigSnapshot): List<Pair<SettingRule, List<Int>>> =

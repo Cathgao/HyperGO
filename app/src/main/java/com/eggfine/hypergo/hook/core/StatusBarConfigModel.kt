@@ -707,6 +707,9 @@ data class StatusBarConfig(
     /** Whether the clock of the status bar has a style of its own. */
     val hasClockStyle: Boolean get() = clockEnabled && clockSegmentsEnabled
 
+    /** An empty style leaves the clock to the other settings. */
+    val showsClockSegments: Boolean get() = hasClockStyle && clockSegmentText.segments.isNotEmpty()
+
     /**
      * Turns the style of the clock on or off. It starts with what the clock shows anyway, so that turning
      * it on changes nothing by itself.
