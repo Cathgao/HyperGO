@@ -783,8 +783,6 @@
     <string name="notif_two_lines">알림 아이콘을 두 줄로</string>
     <string name="notif_two_lines_summary">시간 옆에 작게 배열하고 공간이 되는 만큼 모두 표시합니다</string>
     <string name="notif_icon_size">두 줄 아이콘 크기</string>
-    <string name="notif_plain_icons">단색 알림 아이콘</string>
-    <string name="notif_plain_icons_summary">앱 아이콘 대신 앱이 제공하는 상태 표시줄 기호를 씁니다</string>
     <string name="unit_icons">개</string>
     <string name="value_count">%1$s개</string>
     <string name="show_alarm_only_before_it_rings">알람이 울리기 전에만 알람 아이콘 표시</string>
@@ -2488,4 +2486,15 @@
     <string name="alive_auto_change_wallpaper">배경화면 변경</string>
     <string name="alive_auto_taken">이 시각에는 이미 배경화면이 있습니다</string>
     <string name="alive_auto_gone">사용할 수 없습니다. 변경하세요</string>
+    <string name="rule_paused">일시 중지됨</string>
+    <string name="rule_paused_page">‘%1$s’이(가) 켜져 있는 동안 이 페이지의 설정은 작동하지 않습니다. 끄면 다시 적용됩니다</string>
+    <string name="rule_paused_rows">‘%1$s’이(가) 켜져 있는 동안 다음 설정은 작동하지 않습니다: %2$s. 끄면 다시 적용됩니다</string>
+    <string name="rule_open">열기</string>
+    <string name="rule_will_pause">다음 설정이 일시 중지됩니다</string>
+    <string name="rule_will_pause_line">%1$s: ‘%2$s’이(가) 대신합니다</string>
+    <string name="notif_icon_look">알림 아이콘 스타일</string>
+    <string name="notif_icon_look_summary">‘단색’은 앱에 포함된 상태 표시줄 아이콘을 사용합니다. Flyme 아이콘은 먼저 다운로드해야 합니다</string>
+    <string name="notif_icon_look_original">원래대로</string>
+    <string name="notif_icon_look_plain">단색</string>
+    <string name="cc_flyme_in_use">Flyme 제어 센터가 켜져 있어 적용되지 않습니다</string>
 </resources>

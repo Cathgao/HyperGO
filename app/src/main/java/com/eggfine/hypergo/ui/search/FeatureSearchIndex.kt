@@ -106,10 +106,9 @@ object FeatureSearchIndex {
         ),
         SearchableFeature(
             id = "notif_plain_icons",
-            titleRes = R.string.notif_plain_icons,
+            titleRes = R.string.notif_icon_look,
             keywordsRes = R.string.search_kw_notif_plain_icons,
-            targetPage = HyperGoSubPage.LAYOUT,
-            isSwitch = true
+            targetPage = HyperGoSubPage.LAYOUT
         ),
         SearchableFeature(
             id = "flyme_suite",

@@ -1,5 +1,9 @@
 package com.eggfine.hypergo.ui.screens.statusbar
 
+import com.eggfine.hypergo.ui.screens.modules.missingPacks
+import com.eggfine.hypergo.ui.screens.LocalOpenSetting
+import com.eggfine.hypergo.ui.HyperGoSubPage
+import com.eggfine.hypergo.data.FlymePack
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -139,11 +143,23 @@ fun StatusBarLayoutPage(
                     )
                 }
                 HyperGoDivider()
-                HyperGoSwitchItem(
-                    title = stringResource(R.string.notif_plain_icons),
-                    summary = stringResource(R.string.notif_plain_icons_summary),
-                    checked = config.notifPlainIcons,
-                    onCheckedChange = { v -> onUpdate { it.copy(notifPlainIcons = v) } }
+                val hasGlyphs = missingPacks(FlymePack.GLYPHS).isEmpty()
+                val openSetting = LocalOpenSetting.current
+                HyperGoDropdownItem(
+                    title = stringResource(R.string.notif_icon_look),
+                    summary = stringResource(R.string.notif_icon_look_summary),
+                    options = listOf(
+                        stringResource(R.string.notif_icon_look_original), stringResource(R.string.notif_icon_look_plain), stringResource(R.string.fly_glyphs)
+                    ),
+                    selectedIndex = if (config.notifGlyphs && hasGlyphs) 2 else if (config.notifPlainIcons) 1 else 0,
+                    onSelectedIndexChange = { index ->
+                        when {
+                            index < 2 -> onUpdate { it.copy(notifPlainIcons = index == 1, notifGlyphs = false) }
+                            hasGlyphs -> onUpdate { it.copy(notifGlyphs = true) }
+                            // They are fetched there.
+                            else -> openSetting(HyperGoSubPage.FLYME, R.string.fly_glyphs)
+                        }
+                    }
                 )
                 HyperGoDivider()
                 HyperGoSliderItem(

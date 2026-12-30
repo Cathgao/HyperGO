@@ -1,5 +1,13 @@
 package com.eggfine.hypergo.ui.screens
 
+import com.eggfine.hypergo.ui.designsystem.PageNotice
+import com.eggfine.hypergo.ui.designsystem.LocalPageNotices
+import com.eggfine.hypergo.ui.catalog.SettingRules
+import com.eggfine.hypergo.ui.catalog.SettingCatalog
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.CompositionLocalProvider
 import android.graphics.Color as AndroidColor
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -81,8 +89,39 @@ import com.eggfine.hypergo.ui.share.ImportSettingsPage
 import com.eggfine.hypergo.ui.share.ShareSettingsPage
 import top.yukonga.miuix.kmp.basic.Scaffold as MiuixScaffold
 
+/** Opens the row with that title on its page. */
+internal val LocalOpenSetting = staticCompositionLocalOf<(HyperGoSubPage, Int) -> Unit> { { _, _ -> } }
+
 @Composable
 internal fun SubPageBody(
+    subPage: HyperGoSubPage,
+    state: HyperGoUiState,
+    innerPadding: PaddingValues,
+    contentModifier: Modifier,
+    viewModel: HyperGoViewModel,
+    requestFileImport: (String, Array<String>) -> Unit
+) {
+    val resources = LocalResources.current
+    val notices = remember(subPage, state.config, resources) {
+        SettingRules.noticesOn(subPage, state.config).map { (rule, rows) ->
+            PageNotice(
+                title = resources.getString(R.string.rule_paused),
+                text = rule.notice(resources, rows),
+                buttonText = resources.getString(R.string.rule_open),
+                onClick = { viewModel.openSetting(rule.owner) }
+            )
+        }
+    }
+    CompositionLocalProvider(
+        LocalPageNotices provides notices,
+        LocalOpenSetting provides { page, title -> SettingCatalog.find(page, title, null, null)?.let(viewModel::openSetting) }
+    ) {
+        PageBody(subPage, state, innerPadding, contentModifier, viewModel, requestFileImport)
+    }
+}
+
+@Composable
+private fun PageBody(
     subPage: HyperGoSubPage,
     state: HyperGoUiState,
     innerPadding: PaddingValues,

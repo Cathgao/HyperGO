@@ -783,8 +783,6 @@
     <string name="notif_two_lines">通知アイコンを2段に</string>
     <string name="notif_two_lines_summary">小さくして時刻の横に並べ、入る限りすべて表示します</string>
     <string name="notif_icon_size">2段のアイコンの大きさ</string>
-    <string name="notif_plain_icons">単色の通知アイコン</string>
-    <string name="notif_plain_icons_summary">アプリのアイコンの代わりに、ステータスバー用の記号を使います</string>
     <string name="unit_icons">個</string>
     <string name="value_count">%1$s個</string>
     <string name="show_alarm_only_before_it_rings">アラームアイコンを鳴る前だけ表示</string>
@@ -2488,4 +2486,15 @@
     <string name="alive_auto_change_wallpaper">壁紙を変更</string>
     <string name="alive_auto_taken">この時刻にはすでに壁紙があります</string>
     <string name="alive_auto_gone">使用できません。変更してください</string>
+    <string name="rule_paused">一時停止中</string>
+    <string name="rule_paused_page">「%1$s」がオンの間、このページの設定は機能しません。オフにすると元に戻ります</string>
+    <string name="rule_paused_rows">「%1$s」がオンの間、次の設定は機能しません：%2$s。オフにすると元に戻ります</string>
+    <string name="rule_open">開く</string>
+    <string name="rule_will_pause">次の設定が一時停止します</string>
+    <string name="rule_will_pause_line">%1$s：「%2$s」が優先されます</string>
+    <string name="notif_icon_look">通知アイコンのスタイル</string>
+    <string name="notif_icon_look_summary">「単色」はアプリ付属のステータスバー用アイコンを使います。Flyme のアイコンは先にダウンロードが必要です</string>
+    <string name="notif_icon_look_original">元のまま</string>
+    <string name="notif_icon_look_plain">単色</string>
+    <string name="cc_flyme_in_use">Flyme のコントロールセンターがオンのため無効です</string>
 </resources>

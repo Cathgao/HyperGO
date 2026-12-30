@@ -783,8 +783,6 @@
     <string name="notif_two_lines">أيقونات الإشعارات في سطرين</string>
     <string name="notif_two_lines_summary">أصغر بجانب الساعة، وتظهر كلها ما دام هناك متسع</string>
     <string name="notif_icon_size">حجم الأيقونات في سطرين</string>
-    <string name="notif_plain_icons">أيقونات إشعارات أحادية اللون</string>
-    <string name="notif_plain_icons_summary">الرموز التي ترسمها التطبيقات لشريط الحالة بدل أيقوناتها</string>
     <string name="unit_icons">رموز</string>
     <string name="value_count">%1$s</string>
     <string name="show_alarm_only_before_it_rings">إظهار رمز المنبه قبل رنينه فقط</string>
@@ -2488,4 +2486,15 @@
     <string name="alive_auto_change_wallpaper">تغيير الخلفية</string>
     <string name="alive_auto_taken">هذا الوقت له خلفية بالفعل</string>
     <string name="alive_auto_gone">غير متاحة، يرجى تغييرها</string>
+    <string name="rule_paused">متوقف مؤقتًا</string>
+    <string name="rule_paused_page">لا تعمل إعدادات هذه الصفحة أثناء تشغيل «%1$s»، وتعود تلقائيًا عند إيقافه</string>
+    <string name="rule_paused_rows">لا تعمل هذه الإعدادات أثناء تشغيل «%1$s»: %2$s. وتعود تلقائيًا عند إيقافه</string>
+    <string name="rule_open">فتح</string>
+    <string name="rule_will_pause">ستتوقف مؤقتًا</string>
+    <string name="rule_will_pause_line">%1$s، يحل محله «%2$s»</string>
+    <string name="notif_icon_look">نمط أيقونات الإشعارات</string>
+    <string name="notif_icon_look_summary">يستخدم «لون واحد» أيقونات شريط الحالة المرفقة مع التطبيقات. أما أيقونات Flyme فيجب تنزيلها أولًا</string>
+    <string name="notif_icon_look_original">الأصلي</string>
+    <string name="notif_icon_look_plain">لون واحد</string>
+    <string name="cc_flyme_in_use">لا يعمل هذا أثناء تشغيل مركز تحكم Flyme</string>
 </resources>

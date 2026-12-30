@@ -40,6 +40,7 @@ import com.eggfine.hypergo.ui.HyperGoUiState
 import com.eggfine.hypergo.ui.PinnedItem
 import com.eggfine.hypergo.ui.RECENT_PAGES_ON_HOME
 import com.eggfine.hypergo.ui.catalog.SettingCatalog
+import com.eggfine.hypergo.ui.catalog.SettingRules
 import com.eggfine.hypergo.ui.designsystem.HyperGoCard
 import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
 import com.eggfine.hypergo.ui.designsystem.HyperGoLinkedSwitchItem
@@ -103,7 +104,9 @@ internal fun FeatureRow(
     }
     // A switch that waits for another setting would do nothing, so its row only leads to the page.
     val isSupported = feature.targetPage !in state.unsupportedPages
-    val works = isSupported && entry?.closedGate(state.config) == null
+    // The same while another one takes its place; the page says which.
+    val isPaused = entry != null && SettingRules.pausing(entry, state.config) != null
+    val works = isSupported && !isPaused && entry?.closedGate(state.config) == null
 
     val switch = feature.switch
     if (switch != null && works) {
@@ -123,7 +126,11 @@ internal fun FeatureRow(
         HyperGoNavEntryItem(
             icon = feature.targetPage.icon,
             title = title,
-            trailingText = if (isSupported) null else stringResource(R.string.unsupported_device),
+            trailingText = when {
+                !isSupported -> stringResource(R.string.unsupported_device)
+                isPaused -> stringResource(R.string.rule_paused)
+                else -> null
+            },
             summary = place,
             onClick = { onOpen(feature) }
         )

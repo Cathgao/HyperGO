@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.eggfine.hypergo.R
+import com.eggfine.hypergo.hook.core.NotifAndControlCenterConfig
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
 import com.eggfine.hypergo.ui.HyperGoSubPage
@@ -640,7 +641,7 @@ fun NotificationsAndControlCenterPage(
                 HyperGoDivider()
                 HyperGoSwitchItem(
                     title = stringResource(R.string.cc_edit_tile_widths),
-                    summary = stringResource(if (config.notifCc.ccArranged) R.string.cc_layout_in_use else R.string.cc_edit_tile_widths_summary),
+                    summary = stringResource(arrangedBy(config.notifCc) ?: R.string.cc_edit_tile_widths_summary),
                     enabled = !config.notifCc.ccArranged,
                     checked = config.notifCc.ccEditTileWidths,
                     onCheckedChange = { v -> onUpdate.notifCc { it.copy(ccEditTileWidths = v) } }
@@ -648,7 +649,7 @@ fun NotificationsAndControlCenterPage(
                 HyperGoDivider()
                 HyperGoDropdownItem(
                     title = stringResource(R.string.tiles_per_row),
-                    summary = if (config.notifCc.ccArranged) stringResource(R.string.cc_layout_in_use) else null,
+                    summary = arrangedBy(config.notifCc)?.let { stringResource(it) },
                     options = tileColumnOptions,
                     selectedIndex = tileColumnSelectedIndex,
                     onSelectedIndexChange = { idx ->
@@ -736,4 +737,11 @@ fun NotificationsAndControlCenterPage(
             }
         }
     }
+}
+
+/** Why the tiles cannot be arranged one by one; Flyme's panel comes before a layout of the user. */
+private fun arrangedBy(cc: NotifAndControlCenterConfig): Int? = when {
+    cc.ccFlyme -> R.string.cc_flyme_in_use
+    cc.ccLayoutOn -> R.string.cc_layout_in_use
+    else -> null
 }

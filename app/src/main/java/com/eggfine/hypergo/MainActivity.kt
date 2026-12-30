@@ -1,5 +1,6 @@
 package com.eggfine.hypergo
 
+import androidx.compose.ui.platform.LocalResources
 import android.graphics.Color as AndroidColor
 import android.content.ClipboardManager
 import androidx.compose.runtime.derivedStateOf
@@ -82,6 +83,7 @@ import com.eggfine.hypergo.ui.HyperGoUiState
 import com.eggfine.hypergo.ui.HyperGoViewModel
 import com.eggfine.hypergo.ui.ModuleStatus
 import com.eggfine.hypergo.ui.catalog.RiskySetting
+import com.eggfine.hypergo.ui.catalog.SettingRules
 import com.eggfine.hypergo.ui.catalog.SettingCatalog
 import com.eggfine.hypergo.ui.designsystem.HyperGoConfirmDialog
 import com.eggfine.hypergo.ui.designsystem.HyperGoSquircleShape
@@ -215,7 +217,11 @@ private fun HyperGoAppContent(
     var pinSheetPage by remember { mutableStateOf<HyperGoSubPage?>(null) }
 
     var retainedPreset by remember { mutableStateOf(HyperGoPreset.entries.first()) }
-    pendingPresetConfirm?.let { retainedPreset = it }
+    var presetPauses by remember { mutableStateOf("") }
+    pendingPresetConfirm?.let {
+        retainedPreset = it
+        presetPauses = SettingRules.newlyPausedText(LocalResources.current, state.config, it.applyTo(state.config))
+    }
 
     var retainedRestartTarget by remember { mutableStateOf(RestartTarget.entries.first()) }
     pendingConfirmRestart?.let { retainedRestartTarget = it }
@@ -588,7 +594,8 @@ private fun HyperGoAppContent(
                 HyperGoConfirmDialog(
                     show = pendingPresetConfirm != null,
                     title = stringResource(R.string.apply_named, stringResource(retainedPreset.titleRes)),
-                    message = stringResource(R.string.preset_confirm_message, stringResource(retainedPreset.subtitleRes)),
+                    message = stringResource(R.string.preset_confirm_message, stringResource(retainedPreset.subtitleRes)) +
+                        presetPauses.let { if (it.isEmpty()) "" else "\n\n" + stringResource(R.string.rule_will_pause) + "\n" + it },
                     confirmText = stringResource(R.string.apply_preset),
                     dismissText = stringResource(R.string.cancel),
                     onConfirm = {
