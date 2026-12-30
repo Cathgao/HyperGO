@@ -31,16 +31,17 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 // Only Flow<Boolean> getters belong here. On international HyperOS the VoLTE flow emits
 // Pair<Boolean, Boolean>. Leave it alone and hide mobile_volte in setChildVisible instead.
+// The same goes for the labels that the stacked signal replaces: HyperOS reads a flow only when an icon is made, so
+// a label taken away here would stay away after the stacked signal is off. shouldSuppressAffiliateChildView hides them.
 private fun smallTypeHidden(sb: StatusBarConfig) =
-    sb.mobileHideType || sb.stackedSignalEnabled || sb.mobileStandaloneType == 1
+    sb.mobileHideType || (!sb.stackedSignalEnabled && sb.mobileStandaloneType == 1)
 
 internal val mobileBooleanVisibility: Map<String, (StatusBarConfig) -> Boolean> = mapOf(
     "getMobileTypeVisible" to ::smallTypeHidden,
     "getMobileTypeImageVisible" to ::smallTypeHidden,
     "getShowSpecial5GIcon" to ::smallTypeHidden,
     "getMobileTypeSingleVisible" to { sb ->
-        sb.mobileHideType || (sb.stackedSignalEnabled && !sb.stackedSignalShowLargeType) ||
-            (!sb.stackedSignalEnabled && sb.mobileStandaloneType == 2)
+        sb.mobileHideType || (!sb.stackedSignalEnabled && sb.mobileStandaloneType == 2)
     },
     "getInOutVisible" to { it.mobileHideActivity },
     "getMobileRoamVisible" to { it.mobileHideRoam || it.mobileDisableGlobalRoam },
