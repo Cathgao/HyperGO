@@ -2444,6 +2444,13 @@ object FeatureSearchIndex {
             isSwitch = true
         ),
         SearchableFeature(
+            id = "com_phone_disable_non_data_5g",
+            titleRes = R.string.disable_non_data_sim_5g,
+            keywordsRes = R.string.search_kw_com_phone_disable_non_data_5g,
+            targetPage = HyperGoSubPage.SIM_NFC,
+            isSwitch = true
+        ),
+        SearchableFeature(
             id = "ssn_sim2_roam",
             titleRes = R.string.stop_sim_2_roaming_from_triggering,
             keywordsRes = R.string.search_kw_ssn_sim2_roam,

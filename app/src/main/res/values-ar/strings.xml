@@ -918,7 +918,7 @@
     <string name="bypass_network_assistant_offline">استعادة استعلامات البيانات عبر الإنترنت</string>
     <string name="bypass_network_assistant_offline_summary">يتجاوز الوضع غير المتصل في مساعد الشبكة لتعمل بيانات الباقة والفاتورة والتصحيح التلقائي</string>
     <string name="show_5g_toggle_in_mobile_data_detail">إظهار زر 5G في تفاصيل بيانات الجوال</string>
-    <string name="show_5g_toggle_in_mobile_data_detail_summary">اضغط مطوّلاً على مربع بيانات الجوال في مركز التحكم للتبديل إلى 5G</string>
+    <string name="show_5g_toggle_in_mobile_data_detail_summary">اضغط مطوّلاً على مربع بيانات الجوال في مركز التحكم لتبديل 5G للشريحتين</string>
     <string name="dashboard_5g">استخدام 5G</string>
     <string name="clean_up_sidebar_game_and_video">إخفاء إعلانات الشريط الجانبي وأدوات الألعاب</string>
     <string name="clean_up_sidebar_game_and_video_summary">تشمل التطبيقات المقترحة وترويجات مركز الألعاب. ويرفع أيضًا حد الحرارة عن صندوق أدوات الفيديو</string>
@@ -1364,6 +1364,8 @@
     <string name="unlock_smart_dual_sim_and_wifi_summary">يشمل ذلك الخيارات التي تخفيها شركة الاتصالات. يتوقف عملها على شركة الاتصالات</string>
     <string name="switch_data_automatically_during_volte_calls">السماح ببيانات الشريحة الثانية أثناء مكالماتها</string>
     <string name="switch_data_automatically_during_volte_calls_summary">توفر الشريحة الثانية البيانات أثناء مكالماتها، ثم يعود الهاتف إلى الشريحة الأصلية</string>
+    <string name="disable_non_data_sim_5g">حظر 5G على الشريحة غير المستخدمة للبيانات</string>
+    <string name="disable_non_data_sim_5g_summary">تنتقل 5G مع تغيير شريحة البيانات. بعد إيقاف هذا الخيار تصبح حالة 5G في الشريحتين مثل شريحة البيانات</string>
     <string name="section_share_sheet">لوحة المشاركة</string>
     <string name="block_pinned_ask_xiaoai_rear_display">منع تثبيت «اسأل XiaoAi» و«الشاشة الخلفية» في المقدمة</string>
     <string name="block_pinned_ask_xiaoai_rear_display_summary">يبقى الخياران في القائمة دون موضع ثابت في المقدمة</string>

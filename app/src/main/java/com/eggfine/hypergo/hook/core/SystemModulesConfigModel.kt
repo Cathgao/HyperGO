@@ -139,6 +139,7 @@ object SystemPrefKeys {
     const val COM_PHONE_UNLOCK_NETWORK_MENUS = "com_phone_unlock_network_menus"
     const val COM_PHONE_UNLOCK_SMART_DUAL_SIM_WLAN = "com_phone_unlock_smart_dual_sim_wlan"
     const val COM_PHONE_DUAL_SIM_VOLTE_DATA_SWITCH = "com_phone_dual_sim_volte_data_switch"
+    const val COM_PHONE_DISABLE_NON_DATA_SIM_5G = "com_phone_disable_non_data_sim_5g"
 
     // === Utilities & IME (remotecontroller, barrage, backup, huanji, cloudservice, passwords, fido, phrase, system) ===
     const val UTL_REMOTE_BLOCK_ADS = "utl_remote_block_ads"
@@ -575,9 +576,11 @@ data class CommAndModemConfig(
     val contactsBlockAds: Boolean = false,
     val phoneUnlockNetworkMenus: Boolean = false,
     val phoneUnlockSmartDualSimAndWlan: Boolean = false,
-    val phoneDualSimVolteDataSwitch: Boolean = false
+    val phoneDualSimVolteDataSwitch: Boolean = false,
+    val phoneDisableNonDataSimFiveG: Boolean = false
 ) {
-    fun isPhoneActive(): Boolean = phoneUnlockNetworkMenus ||
+    /** The switches that take effect when the phone app starts. */
+    fun needsPhoneRestart(): Boolean = phoneUnlockNetworkMenus ||
         phoneUnlockSmartDualSimAndWlan || phoneDualSimVolteDataSwitch
 }
 
@@ -1020,6 +1023,7 @@ data class SystemModulesConfig(
         editor.putBoolean(SystemPrefKeys.COM_PHONE_UNLOCK_NETWORK_MENUS, commModem.phoneUnlockNetworkMenus)
         editor.putBoolean(SystemPrefKeys.COM_PHONE_UNLOCK_SMART_DUAL_SIM_WLAN, commModem.phoneUnlockSmartDualSimAndWlan)
         editor.putBoolean(SystemPrefKeys.COM_PHONE_DUAL_SIM_VOLTE_DATA_SWITCH, commModem.phoneDualSimVolteDataSwitch)
+        editor.putBoolean(SystemPrefKeys.COM_PHONE_DISABLE_NON_DATA_SIM_5G, commModem.phoneDisableNonDataSimFiveG)
 
         // Utilities & IME
         editor.putBoolean(SystemPrefKeys.UTL_REMOTE_BLOCK_ADS, utilitiesIme.remoteControllerBlockAds)
@@ -1260,7 +1264,8 @@ data class SystemModulesConfig(
                     contactsBlockAds = sp.getBoolean(SystemPrefKeys.COM_CONTACTS_BLOCK_ADS, false),
                     phoneUnlockNetworkMenus = sp.getBoolean(SystemPrefKeys.COM_PHONE_UNLOCK_NETWORK_MENUS, false),
                     phoneUnlockSmartDualSimAndWlan = sp.getBoolean(SystemPrefKeys.COM_PHONE_UNLOCK_SMART_DUAL_SIM_WLAN, false),
-                    phoneDualSimVolteDataSwitch = sp.getBoolean(SystemPrefKeys.COM_PHONE_DUAL_SIM_VOLTE_DATA_SWITCH, false)
+                    phoneDualSimVolteDataSwitch = sp.getBoolean(SystemPrefKeys.COM_PHONE_DUAL_SIM_VOLTE_DATA_SWITCH, false),
+                    phoneDisableNonDataSimFiveG = sp.getBoolean(SystemPrefKeys.COM_PHONE_DISABLE_NON_DATA_SIM_5G, false)
                 ),
                 utilitiesIme = UtilitiesAndImeConfig(
                     remoteControllerBlockAds = sp.getBoolean(SystemPrefKeys.UTL_REMOTE_BLOCK_ADS, false),

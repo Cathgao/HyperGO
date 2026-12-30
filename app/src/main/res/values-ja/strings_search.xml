@@ -159,6 +159,7 @@
     <string name="search_kw_com_phone_menus">5g バンド nr sa n1 n5 n8 n28 隠し ネットワーク種別 周波数 バンド固定 モデム phone 隠しネットワーク種別 NRバンドメニュー</string>
     <string name="search_kw_com_phone_vowifi">wi-fi通話 wifi calling wlan vowifi スマート デュアルsim 電話 設定</string>
     <string name="search_kw_com_phone_dual_volte_data">副sim 通話中 通信 途切れない volte 一時的 データ 切り替え デュアルsim VoLTE通話中にデータ通信 自動切り替え</string>
+    <string name="search_kw_com_phone_disable_non_data_5g">5g 副sim 非データ デュアルsim オフ 無効 4g lte 電池 省電力 待機 dual nr</string>
     <string name="search_kw_sec_xsof_db">詐欺対策 xsof データベース プライバシー frauddetection インストール 履歴 url クラウド制御 テレメトリ 詐欺対策データベースへ 書き込み</string>
     <string name="search_kw_sec_xsof_monitor">詐欺対策 xsof 監視 スクリーンショット 画面録画 キャスト 通話 mifraud クラウド制御 テレメトリ 無効化</string>
     <string name="search_kw_sec_xsof_query">xsof 外部 照会 misafetydetect 支払い 決済 監視 詐欺対策 ブロードキャスト クラウド制御 テレメトリ 外部から XSOFリスク照会 拒否</string>

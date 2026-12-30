@@ -159,6 +159,7 @@
     <string name="search_kw_com_phone_menus">5g 대역 밴드 주파수 nr sa n1 n5 n8 n28 숨겨진 네트워크 유형 밴드 고정 모뎀 phone 메뉴 잠금 해제</string>
     <string name="search_kw_com_phone_vowifi">wifi 통화 와이파이 통화 wlan vowifi 스마트 듀얼 sim 듀얼심 전화 설정 잠금 해제</string>
     <string name="search_kw_com_phone_dual_volte_data">보조 sim 두 번째 유심 통화 인터넷 유지 volte 임시 데이터 전환 듀얼심 SIM으로 자동</string>
+    <string name="search_kw_com_phone_disable_non_data_5g">5g 보조 sim 데이터 미사용 듀얼심 끄기 비활성화 4g lte 배터리 대기 절전 dual nr</string>
     <string name="search_kw_sec_xsof_db">사기 방지 xsof 데이터베이스 개인정보 보호 frauddetection 설치 기록 url 기록 클라우드 제어 텔레메트리 쓰기</string>
     <string name="search_kw_sec_xsof_monitor">사기 방지 xsof 감시 모니터 스크린샷 화면 녹화 화면 전송 통화 mifraud 클라우드 제어 텔레메트리 끄기</string>
     <string name="search_kw_sec_xsof_query">xsof 외부 조회 misafetydetect 결제 페이지 감시 사기 방지 브로드캐스트 클라우드 제어 텔레메트리 거부</string>

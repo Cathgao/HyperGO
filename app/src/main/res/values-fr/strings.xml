@@ -918,7 +918,7 @@
     <string name="bypass_network_assistant_offline">Rétablir le suivi des données en ligne</string>
     <string name="bypass_network_assistant_offline_summary">Contourne le mode hors ligne de l’assistant réseau pour garder le suivi du forfait, de la facture et la correction automatique</string>
     <string name="show_5g_toggle_in_mobile_data_detail">Afficher le bouton 5G dans le panneau Données mobiles</string>
-    <string name="show_5g_toggle_in_mobile_data_detail_summary">Appui long sur la tuile Données mobiles du centre de contrôle pour activer la 5G</string>
+    <string name="show_5g_toggle_in_mobile_data_detail_summary">Appui long sur la tuile Données mobiles du centre de contrôle pour basculer la 5G sur les deux SIM</string>
     <string name="dashboard_5g">Utiliser la 5G</string>
     <string name="clean_up_sidebar_game_and_video">Masquer publicités de la barre latérale et des jeux</string>
     <string name="clean_up_sidebar_game_and_video_summary">Y compris les applis suggérées et les promotions du centre de jeux. Lève aussi la limite de température de la boîte à outils vidéo</string>
@@ -1364,6 +1364,8 @@
     <string name="unlock_smart_dual_sim_and_wifi_summary">Y compris les options masquées par l’opérateur. Leur fonctionnement dépend de l’opérateur</string>
     <string name="switch_data_automatically_during_volte_calls">Autoriser les données de la SIM 2 pendant ses appels</string>
     <string name="switch_data_automatically_during_volte_calls_summary">La SIM 2 fournit les données pendant ses appels, puis le téléphone revient à l’autre SIM</string>
+    <string name="disable_non_data_sim_5g">Bloquer la 5G sur la SIM sans données mobiles</string>
+    <string name="disable_non_data_sim_5g_summary">La 5G suit la SIM choisie pour les données. Une fois l’option désactivée, les deux SIM ont le même réglage 5G que la SIM de données</string>
     <string name="section_share_sheet">Panneau de partage</string>
     <string name="block_pinned_ask_xiaoai_rear_display">Bloquer l’épinglage de XiaoAi et de l’écran arrière</string>
     <string name="block_pinned_ask_xiaoai_rear_display_summary">« Demander à XiaoAi » et « Écran arrière » restent dans la liste, mais ne sont plus fixés en tête</string>

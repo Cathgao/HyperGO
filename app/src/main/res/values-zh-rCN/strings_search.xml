@@ -159,6 +159,7 @@
     <string name="search_kw_com_phone_menus">5g频段 nr sa n1 n5 n8 n28 隐藏网络类型 锁频 基带 phone 解锁隐藏网络类型 频段菜单</string>
     <string name="search_kw_com_phone_vowifi">wlan通话 vowifi 智能双卡 无线通话 电话设置 解锁智能双卡</string>
     <string name="search_kw_com_phone_dual_volte_data">副卡通话 通话不断网 volte 临时切换数据 双卡数据切换 通话自动切换数据</string>
+    <string name="search_kw_com_phone_disable_non_data_5g">5g 副卡 非上网卡 双卡5g dual nr 关闭5g 4g 待机 省电 耗电</string>
     <string name="search_kw_sec_xsof_db">反诈 xsof 数据库 隐私 frauddetection 安装记录 网址记录 云控 遥测 阻止写入反诈数据库</string>
     <string name="search_kw_sec_xsof_monitor">反诈 xsof 监听 截屏 录屏 投屏 通话 mifraud 云控 遥测 停用截屏 录屏监听服务</string>
     <string name="search_kw_sec_xsof_query">xsof 外部查询 misafetydetect 支付页监听 反诈广播 云控 遥测 拒绝外部 风险行为查询</string>
