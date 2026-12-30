@@ -2091,6 +2091,8 @@
     <string name="ai_key_locked">Téléphone verrouillé</string>
     <string name="ai_key_locked_summary">Seuls la lampe torche, l’appareil photo et le verrouillage fonctionnent. Le reste demande d’abord de déverrouiller</string>
     <string name="mobile_hide_on_wifi">Masquer le signal mobile en Wi-Fi</string>
+    <string name="mobile_real_signal_level">Afficher la force réelle du signal</string>
+    <string name="mobile_real_signal_level_summary">Compte les barres selon la norme Android, en général moins qu’avant</string>
     <string name="fly_corner_distance">Distance de balayage</string>
     <string name="fly_index_size">Taille des icônes de l’index</string>
     <string name="fly_panel_speed">Vitesse des animations</string>

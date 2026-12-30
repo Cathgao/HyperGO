@@ -373,6 +373,7 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
         switch(R.string.hide_sim_2, { mobileHideSim2 }, { copy(mobileHideSim2 = it) })
         switch(R.string.mobile_hide_on_wifi, { mobileHideOnWifi }, { copy(mobileHideOnWifi = it) })
         switch(R.string.hide_no_sim_icon, { mobileHideNoSim }, { copy(mobileHideNoSim = it) })
+        switch(R.string.mobile_real_signal_level, { mobileRealSignalLevel }, { copy(mobileRealSignalLevel = it) })
         switch(R.string.hide_data_activity_arrows, { mobileHideActivity }, { copy(mobileHideActivity = it) })
         switch(R.string.hide_roaming_icon, { mobileHideRoam }, { copy(mobileHideRoam = it) })
         switch(R.string.hide_small_roaming_badge, { mobileHideSmallRoam }, { copy(mobileHideSmallRoam = it) })

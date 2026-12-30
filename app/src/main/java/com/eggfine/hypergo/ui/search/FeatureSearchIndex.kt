@@ -539,6 +539,13 @@ object FeatureSearchIndex {
             isSwitch = true
         ),
         SearchableFeature(
+            id = "mobile_real_signal_level",
+            titleRes = R.string.mobile_real_signal_level,
+            keywordsRes = R.string.search_kw_mobile_real_signal_level,
+            targetPage = HyperGoSubPage.MOBILE,
+            isSwitch = true
+        ),
+        SearchableFeature(
             id = "mobile_hide_act",
             titleRes = R.string.hide_data_activity_arrows,
             keywordsRes = R.string.search_kw_mobile_hide_act,

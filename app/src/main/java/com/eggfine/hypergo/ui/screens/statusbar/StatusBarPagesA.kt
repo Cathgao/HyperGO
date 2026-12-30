@@ -427,6 +427,13 @@ fun MobileSignalPage(
                     checked = config.mobileHideNoSim,
                     onCheckedChange = { v -> onUpdate { it.copy(mobileHideNoSim = v) } }
                 )
+                HyperGoDivider()
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.mobile_real_signal_level),
+                    summary = stringResource(R.string.mobile_real_signal_level_summary),
+                    checked = config.mobileRealSignalLevel,
+                    onCheckedChange = { v -> onUpdate { it.copy(mobileRealSignalLevel = v) } }
+                )
             }
             Spacer(Modifier.height(6.dp))
         }

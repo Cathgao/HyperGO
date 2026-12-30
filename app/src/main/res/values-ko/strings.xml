@@ -2091,6 +2091,8 @@
     <string name="ai_key_locked">잠금 상태</string>
     <string name="ai_key_locked_summary">손전등, 카메라, 화면 잠금만 사용할 수 있으며 다른 동작은 먼저 잠금 해제를 요청합니다</string>
     <string name="mobile_hide_on_wifi">Wi-Fi 연결 시 모바일 신호 숨기기</string>
+    <string name="mobile_real_signal_level">실제 신호 강도 표시</string>
+    <string name="mobile_real_signal_level_summary">Android 기준으로 신호 칸 수를 계산합니다. 보통 이전보다 적게 표시됩니다</string>
     <string name="fly_corner_distance">밀기 거리</string>
     <string name="fly_index_size">색인 아이콘 크기</string>
     <string name="fly_panel_speed">애니메이션 속도</string>
