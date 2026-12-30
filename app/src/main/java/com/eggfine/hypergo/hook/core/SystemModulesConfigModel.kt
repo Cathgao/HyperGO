@@ -515,6 +515,9 @@ data class NotifAndControlCenterConfig(
     /** The module puts the cards of the control centre in their places. */
     val ccArranged get() = ccLayoutOn || ccFlyme
 
+    /** Widths are changed in the editor, which needs its button; an arranged panel does not use it. */
+    val ccTileWidthsEditable get() = ccEditTileWidths && !ccArranged
+
     fun isAnyActive(): Boolean = autoExpandNotifications || disableHistoryNotifFold ||
         allowNotifPullDownFreeform || unlockNotifMaxCount || muteNotifWhenScreenOn ||
         ccHideEditButton || ccHideCarrierLabels || ccHideAfterTap || ccEditTileWidths || ccCustomTileColumns > 0 ||

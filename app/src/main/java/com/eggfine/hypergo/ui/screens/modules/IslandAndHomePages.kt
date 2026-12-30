@@ -618,10 +618,10 @@ fun NotificationsAndControlCenterPage(
                 HyperGoDivider()
                 HyperGoSwitchItem(
                     title = stringResource(R.string.hide_edit_button_in_control_center),
-                    summary = stringResource(if (config.notifCc.ccEditTileWidths) R.string.cc_edit_button_required
+                    summary = stringResource(if (config.notifCc.ccTileWidthsEditable) R.string.cc_edit_button_required
                         else R.string.hide_edit_button_in_control_center_summary),
-                    enabled = !config.notifCc.ccEditTileWidths,
-                    checked = config.notifCc.ccHideEditButton && !config.notifCc.ccEditTileWidths,
+                    enabled = !config.notifCc.ccTileWidthsEditable,
+                    checked = config.notifCc.ccHideEditButton && !config.notifCc.ccTileWidthsEditable,
                     onCheckedChange = { v -> onUpdate.notifCc { it.copy(ccHideEditButton = v) } }
                 )
                 HyperGoDivider()

@@ -64,7 +64,24 @@ class SettingRulesTest {
         assertEquals(R.string.fly_hover, owner(HyperGoSubPage.SMALL_SCREEN, R.string.small_screen, both))
         assertEquals(R.string.fly_hover, owner(HyperGoSubPage.SMALL_SCREEN, R.string.small_screen_keep, both))
         assertFalse(entry(HyperGoSubPage.SMALL_SCREEN, R.string.small_screen).isActiveOn(HyperGoSubPage.SMALL_SCREEN, both))
+        assertNull("it is behind both", owner(HyperGoSubPage.SMALL_SCREEN, R.string.small_screen_background, both))
         assertTrue("the settings stay", both.system.oneHanded.enabled)
+    }
+
+    @Test
+    fun `the choice of the Flyme icons does not call its own row paused`() {
+        val look = entry(HyperGoSubPage.LAYOUT, R.string.notif_icon_look)
+        assertFalse(SettingRules.isShownPaused(look, bar { copy(notifGlyphs = true) }))
+        assertTrue(SettingRules.isShownPaused(look, glyphs))
+    }
+
+    @Test
+    fun `the edit button is only needed while widths can be changed`() {
+        fun editable(config: ConfigSnapshot) =
+            config.system.notifCc.copy(ccEditTileWidths = true).ccTileWidthsEditable
+        assertTrue(editable(ConfigSnapshot()))
+        assertFalse(editable(layout))
+        assertFalse(editable(flymePanel))
     }
 
     @Test

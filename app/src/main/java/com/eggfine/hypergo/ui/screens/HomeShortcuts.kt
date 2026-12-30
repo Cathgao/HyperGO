@@ -105,7 +105,7 @@ internal fun FeatureRow(
     // A switch that waits for another setting would do nothing, so its row only leads to the page.
     val isSupported = feature.targetPage !in state.unsupportedPages
     // The same while another one takes its place; the page says which.
-    val isPaused = entry != null && SettingRules.pausing(entry, state.config) != null
+    val isPaused = entry != null && SettingRules.isShownPaused(entry, state.config)
     val works = isSupported && !isPaused && entry?.closedGate(state.config) == null
 
     val switch = feature.switch

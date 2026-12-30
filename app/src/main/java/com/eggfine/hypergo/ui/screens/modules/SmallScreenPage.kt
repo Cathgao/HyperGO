@@ -64,9 +64,9 @@ fun SmallScreenPage(
             }
             Spacer(Modifier.height(6.dp))
         }
-        if (!mode.enabled || config.flyme.hover) return@HyperGoPageList
+        if (!mode.enabled) return@HyperGoPageList
 
-        item {
+        if (!config.flyme.hover) item {
             HyperGoCard {
                 HyperGoDropdownItem(
                     title = stringResource(R.string.small_screen_side),
@@ -121,13 +121,15 @@ fun SmallScreenPage(
                         defaultValue = "#000000"
                     ) { code -> parseColorCode(code)?.let { color -> onUpdate.oneHanded { it.copy(backgroundColor = color.toArgb() and 0xFFFFFF) } } }
                 }
-                HyperGoDivider()
-                HyperGoSwitchItem(
-                    title = stringResource(R.string.small_screen_keep),
-                    summary = stringResource(R.string.small_screen_keep_summary),
-                    checked = mode.keepOnSwitch,
-                    onCheckedChange = { v -> onUpdate.oneHanded { it.copy(keepOnSwitch = v) } }
-                )
+                if (!config.flyme.hover) {
+                    HyperGoDivider()
+                    HyperGoSwitchItem(
+                        title = stringResource(R.string.small_screen_keep),
+                        summary = stringResource(R.string.small_screen_keep_summary),
+                        checked = mode.keepOnSwitch,
+                        onCheckedChange = { v -> onUpdate.oneHanded { it.copy(keepOnSwitch = v) } }
+                    )
+                }
             }
             Spacer(Modifier.height(6.dp))
         }

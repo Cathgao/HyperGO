@@ -106,7 +106,7 @@ internal object SharedPluginControlCenterInstaller {
             Boolean::class.javaPrimitiveType!!
         )?.let { m ->
             ReflectHelper.hookSafe(module, "plugin_cc_hide_edit_avail", m) { chain ->
-                if (config.moduleEnabled && config.system.notifCc.ccHideEditButton && !config.system.notifCc.ccEditTileWidths) {
+                if (config.moduleEnabled && config.system.notifCc.ccHideEditButton && !config.system.notifCc.ccTileWidthsEditable) {
                     false
                 } else {
                     chain.proceed()
@@ -116,7 +116,7 @@ internal object SharedPluginControlCenterInstaller {
 
         ReflectHelper.findMethodExactOrR8(editBtnCls, "getListItems")?.let { m ->
             ReflectHelper.hookSafe(module, "plugin_cc_hide_edit_items", m) { chain ->
-                if (config.moduleEnabled && config.system.notifCc.ccHideEditButton && !config.system.notifCc.ccEditTileWidths) {
+                if (config.moduleEnabled && config.system.notifCc.ccHideEditButton && !config.system.notifCc.ccTileWidthsEditable) {
                     ArrayList<Any>(0)
                 } else {
                     chain.proceed()
@@ -239,7 +239,7 @@ internal object SharedPluginControlCenterInstaller {
             )?.let { m ->
                 ReflectHelper.hookSafe(module, "plugin_cc_span_lookup", m) { chain ->
                     val cols = resolveCustomCols(config)
-                    val editable = config.moduleEnabled && config.system.notifCc.ccEditTileWidths && !config.system.notifCc.ccArranged
+                    val editable = config.moduleEnabled && config.system.notifCc.ccTileWidthsEditable
                     if (!editable && (cols == 0 || cols == 4)) {
                         return@hookSafe chain.proceed()
                     }

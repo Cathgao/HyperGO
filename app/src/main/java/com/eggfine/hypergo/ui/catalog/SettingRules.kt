@@ -17,13 +17,17 @@ class SettingRule internal constructor(
     @StringRes val ownerTitle: Int,
     /** `false` where the page itself already shows it in the row. */
     val hasNotice: Boolean = true,
+    /** Rows within the affected ones that still work. */
+    private val except: List<Int> = emptyList(),
+    /** The row of the affected setting offers the other one as well, so it is only paused once it has a value of its own. */
+    val isSameRow: Boolean = false,
     private val affected: ConfigSnapshot.() -> List<Int>?
 ) {
     /** The titles of the affected rows, empty for the whole page; `null` while the rule does not apply. */
     fun rows(config: ConfigSnapshot): List<Int>? = config.affected()
 
     fun affects(entry: SettingEntry, config: ConfigSnapshot): Boolean {
-        if (entry.page != page) return false
+        if (entry.page != page || entry.titleRes in except) return false
         val rows = rows(config) ?: return false
         return rows.isEmpty() || entry.titleRes in rows || entry.isWithin(rows)
     }
@@ -44,8 +48,11 @@ class SettingRule internal constructor(
  */
 object SettingRules {
     val all: List<SettingRule> = listOf(
-        // Both start with a swipe down on the gesture bar.
-        SettingRule(HyperGoSubPage.SMALL_SCREEN, HyperGoSubPage.FLYME, R.string.fly_hover) { wholePage(system.flyme.hover) },
+        // Both start with a swipe down on the gesture bar. What is behind the screen is the same for both.
+        SettingRule(
+            HyperGoSubPage.SMALL_SCREEN, HyperGoSubPage.FLYME, R.string.fly_hover,
+            except = listOf(R.string.small_screen_background, R.string.small_screen_color)
+        ) { listOf(R.string.small_screen).takeIf { system.flyme.hover } },
 
         // CcGrid takes the layout of Flyme before any other.
         SettingRule(HyperGoSubPage.CC_LAYOUT, HyperGoSubPage.FLYME, R.string.fly_cc_on) { wholePage(system.notifCc.ccFlyme) },
@@ -57,7 +64,7 @@ object SettingRules {
         },
 
         // One row chooses between them, so that it needs no notice.
-        SettingRule(HyperGoSubPage.LAYOUT, HyperGoSubPage.FLYME, R.string.fly_glyphs, hasNotice = false) {
+        SettingRule(HyperGoSubPage.LAYOUT, HyperGoSubPage.FLYME, R.string.fly_glyphs, hasNotice = false, isSameRow = true) {
             listOf(R.string.notif_icon_look).takeIf { statusBar.notifGlyphs }
         },
 
@@ -76,6 +83,10 @@ object SettingRules {
 
     /** The rule that keeps [entry] from doing anything at the moment, if any. */
     fun pausing(entry: SettingEntry, config: ConfigSnapshot): SettingRule? = all.firstOrNull { it.affects(entry, config) }
+
+    /** Whether to call [entry] paused where it stands alone. */
+    fun isShownPaused(entry: SettingEntry, config: ConfigSnapshot): Boolean =
+        pausing(entry, config)?.let { !it.isSameRow || entry.isModified(config) } == true
 
     /** What to say above [page], with the rows it is about. */
     fun noticesOn(page: HyperGoSubPage, config: ConfigSnapshot): List<Pair<SettingRule, List<Int>>> =
