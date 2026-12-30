@@ -50,6 +50,11 @@ Ein LSPosed-Modul für HyperOS 4, das Statusleiste, HyperIsland, Gesten und Syst
 - **Gestenleiste und KI-Taste**: Lege fest, was Tippen, Doppeltippen, langes Drücken und Wischen nach unten bewirken, etwa Taschenlampe, Kamera, XiaoAi-Bildschirmerkennung, eine App öffnen oder einen Befehl ausführen
 - **Schwebende Fenster, Zurück-Geste, letzte Apps, App Vault**
 
+**Benachrichtigungen und Kontrollzentrum**
+
+- **Layout des Kontrollzentrums**: Karten verschieben und in der Größe ändern, mehrere Schalter in eine Karte legen, Ecken und Form der Kacheln anpassen. Geräte aus Mi Home lassen sich direkt ablegen und mit einem Tippen schalten
+- **5G auf beiden SIMs**: Lange auf die Kachel „Mobile Daten“ drücken und 5G auf beiden SIMs zugleich umschalten, oder 5G auf der SIM ohne mobile Daten blockieren
+
 **Flyme-Funktionen**
 
 - **mBack**: Lege fest, was Tippen und langes Drücken auf die untere Leiste bewirken. Die üblichen Wischgesten bleiben gleich
@@ -58,7 +63,8 @@ Ein LSPosed-Modul für HyperOS 4, das Statusleiste, HyperIsland, Gesten und Syst
 - **Alle Flyme**: von Flyme 1 bis Flyme AIOS 2 die Besonderheiten jeder Generation selbst ausprobieren, mit dem passenden Klingelton
 - **Symbole der System-Apps**: im Stil von Flyme 1 bis Flyme 12
 - **Alive-Hintergründe**: Das Bild verändert sich beim Sperren und Entsperren. Mit anderen Farben, Fotos, Texten und Bewegungen entstehen eigene, die sich teilen lassen oder täglich oder zu festen Zeiten wechseln
-- **Flyme-Klingeltöne**: 43 originale Klingeltöne, jeder mit eigener Vibration bei Anrufen
+- **Flyme-Klingeltöne**: 43 originale Klingeltöne, jeder mit eigener Vibration bei Anrufen. Auch Nachrichten, E-Mails, Kalender und andere Benachrichtigungen können je einen Ton von Flyme bekommen
+- **Benachrichtigungen und Kontrollzentrum von Flyme**: Aufbau, Aussehen und Bewegung von Flyme, im Hoch- und Querformat. Hinter den Benachrichtigungen kann das Bild des Sperrbildschirms stehen, und farbige Benachrichtigungssymbole in der Statusleiste werden einfarbig
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/flyme-en-dark.webp">
@@ -87,8 +93,8 @@ Ein LSPosed-Modul für HyperOS 4, das Statusleiste, HyperIsland, Gesten und Syst
 | **Statusleiste** | Layout, Zwei Zeilen, Kombiniertes Symbol, Sichtbare Symbole, Symbolanordnung, Tippgesten, Uhr, Schriftart und Schriftstärke, Mobilfunksignal, Gestapeltes Signal, Netztyp (5G / 4G), Wi-Fi, Datenrate, Akku, Live-Hardwareinfos |
 | **HyperIsland** | Dauerhaftes HyperIsland, HyperIsland-Benachrichtigungen, Schwebende Fenster und Gesten |
 | **Startbildschirm und Gesten** | Gestenleiste, Zurück-Geste, KI-Taste, Kleiner Bildschirm für eine Hand, Letzte Apps und App Vault, Schwebende Fenster |
-| **Benachrichtigungen und Kontrollzentrum** | Benachrichtigungsleiste, Kontrollzentrum, Sperrbildschirm-Taschenlampe |
-| **Flyme-Funktionen** | mBack, Startbildschirm-Index, Einhandansicht, Eckmenü, Im kleinen Fenster öffnen, Fenstersteuerung, Design und Bewegung, Alle Flyme, Alive-Hintergründe, Flyme-Klingeltöne, Symbole der System-Apps, Münzwurf |
+| **Benachrichtigungen und Kontrollzentrum** | Benachrichtigungsleiste, Kontrollzentrum, Layout des Kontrollzentrums, Sperrbildschirm-Taschenlampe |
+| **Flyme-Funktionen** | mBack, Startbildschirm-Index, Einhandansicht, Eckmenü, Im kleinen Fenster öffnen, Fenstersteuerung, Design und Bewegung, Alle Flyme, Benachrichtigungen, Kontrollzentrum, Alive-Hintergründe, Flyme-Klingeltöne, Benachrichtigungstöne von Flyme, Symbole der System-Apps, Münzwurf |
 | **KI und verbundene Geräte** | XiaoAi und Taplus, Bluetooth-Kopfhörer, HyperConnect, CarWith, Rückdisplay |
 | **Apps und Installation** | Installationsbeschränkungen, Paket-Installer, Werbung ausblenden, Xiaomi App Store, Systemupdates, Browser und Downloads, Designs, Schriftwerkstatt |
 | **Datenschutz und Sicherheit** | Betrugsschutz und Daten-Uploads, Berechtigungen und Sicherheits-App, Sperre, Screenshots und Zwischenablage |
@@ -116,7 +122,7 @@ Canary-Versionen sind Vorschauen: Sie erscheinen häufig, laufen aber nicht gara
 HyperGO geht nur in diesen Fällen online, und nur zu GitHub:
 
 - **Updates**: höchstens eine Prüfung am Tag. Ob heruntergeladen und installiert wird, entscheidest du. Beim Öffnen der Seite „Info“ wird auch die Zahl der Sterne abgefragt. Schaltest du die Update-Prüfung in den Einstellungen aus, entfällt beides
-- **Dateien für die Flyme-Seiten**: Klingeltöne und Symbole aller Flyme-Generationen sind zusammen 9,3 MB groß. Beim ersten Besuch wirst du gefragt, bevor sie geladen werden. Auch die Klingeltöne für Anrufe (11,9 MB) und einige Alive-Hintergründe brauchen Dateien, die nur geladen werden, wenn du es willst. Alles liegt in [HyperGO-Extras](https://github.com/EggFine/HyperGO-Extras), du kannst es also auch auf einem anderen Gerät laden und die Datei importieren
+- **Dateien für die Flyme-Seiten**: Klingeltöne und Symbole aller Flyme-Generationen sind zusammen 9,3 MB groß. Beim ersten Besuch wirst du gefragt, bevor sie geladen werden. Auch die Klingeltöne für Anrufe (11,9 MB), die Benachrichtigungstöne, das Kontrollzentrum und die Benachrichtigungssymbole (zusammen 2,4 MB) und einige Alive-Hintergründe brauchen Dateien, die nur geladen werden, wenn du es willst. Alles liegt in [HyperGO-Extras](https://github.com/EggFine/HyperGO-Extras), du kannst es also auch auf einem anderen Gerät laden und die Datei importieren
 
 ## Häufige Fragen
 

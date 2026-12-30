@@ -50,6 +50,11 @@ An LSPosed module for HyperOS 4 that changes the status bar, HyperIsland, gestur
 - **Gesture bar and AI key**: choose what a tap, double tap, long press or swipe down does, such as flashlight, camera, XiaoAi screen recognition, opening an app or running a command
 - **Floating windows, back gesture, recents, App Vault**
 
+**Notifications and Control Center**
+
+- **Control center layout**: drag and resize the cards, put several switches into one card, and change the corners and the shape of the tiles. Mi Home devices can sit right there and turn on and off with a tap
+- **5G on both SIMs**: hold the Mobile Data tile to switch 5G on both SIMs at once, or block 5G on the SIM not used for data
+
 **Flyme features**
 
 - **mBack**: choose what a tap and a long press on the bottom bar do. The usual swipes stay the same
@@ -58,7 +63,8 @@ An LSPosed module for HyperOS 4 that changes the status bar, HyperIsland, gestur
 - **Every Flyme**: from Flyme 1 to Flyme AIOS 2, try what each generation was known for, with its own ringtone
 - **System app icons**: in the look of Flyme 1 to Flyme 12
 - **Alive wallpapers**: the picture changes as you lock and unlock. Change colors, photos, text and motion to make your own, share them, or have them change every day or at set times
-- **Flyme ringtones**: 43 original ringtones, each with its own vibration for incoming calls
+- **Flyme ringtones**: 43 original ringtones, each with its own vibration for incoming calls. Messages, mail, calendar and other notifications can each have a Flyme sound as well
+- **Flyme notifications and control center**: the layout, look and motion of Flyme, in portrait and landscape. The lock screen wallpaper can show behind the notifications, and colored notification icons in the status bar turn to a single color
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/flyme-en-dark.webp">
@@ -87,8 +93,8 @@ An LSPosed module for HyperOS 4 that changes the status bar, HyperIsland, gestur
 | **Status bar** | Layout, Two rows, Combined icon, Visible icons, Icon arrangement, Tap gestures, Clock, Font and weight, Mobile signal, Stacked signal, 5G / 4G label, Wi-Fi, Network speed, Battery, Live hardware info |
 | **HyperIsland** | Always-on HyperIsland, Island notifications, Floating windows and gestures |
 | **Home screen and gestures** | Gesture bar, Back gesture, AI key, One-handed small screen, Recents and App Vault, Floating windows |
-| **Notifications and Control Center** | Notification shade, Control Center, Lock screen flashlight |
-| **Flyme features** | mBack, Home screen index, Pull down for reachability, Corner shortcuts, Open in a light window, Window controls, Appearance and motion, Every Flyme, Alive wallpapers, Flyme ringtones, System app icons, Flip a coin |
+| **Notifications and Control Center** | Notification shade, Control Center, Control center layout, Lock screen flashlight |
+| **Flyme features** | mBack, Home screen index, Pull down for reachability, Corner shortcuts, Open in a light window, Window controls, Appearance and motion, Every Flyme, Notifications, Control center, Alive wallpapers, Flyme ringtones, Flyme notification sounds, System app icons, Flip a coin |
 | **AI and connected devices** | XiaoAi and Taplus, Bluetooth headsets, HyperConnect, CarWith, Rear display |
 | **Apps and installation** | Install restrictions, Package Installer, Hide ads, Xiaomi App Store, System updates, Browser and downloads, Themes, Font workshop |
 | **Privacy and security** | Anti-fraud and data uploads, Permissions and Security app, Lock screen, screenshots and clipboard |
@@ -116,7 +122,7 @@ Canary versions are previews: they come often, but are not guaranteed to be stab
 HyperGO goes online only in these cases, and only to GitHub:
 
 - **Updates**: checked at most once a day. You decide whether to download and install. Opening the “About” page also looks up the number of stars. Turn off update checks in the settings to stop both
-- **Files for the Flyme pages**: the ringtones and icons of every Flyme are 9.3 MB, and the first visit asks before it downloads them. Ringtones for calls (11.9 MB) and some Alive wallpapers need files too, which are only downloaded when you ask for them. Everything is in [HyperGO-Extras](https://github.com/EggFine/HyperGO-Extras), so you can also download it on another device and import the file
+- **Files for the Flyme pages**: the ringtones and icons of every Flyme are 9.3 MB, and the first visit asks before it downloads them. Ringtones for calls (11.9 MB), the notification sounds, the control center and the notification icons (2.4 MB together) and some Alive wallpapers need files too, which are only downloaded when you ask for them. Everything is in [HyperGO-Extras](https://github.com/EggFine/HyperGO-Extras), so you can also download it on another device and import the file
 
 ## Questions
 
