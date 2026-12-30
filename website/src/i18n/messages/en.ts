@@ -143,8 +143,10 @@ export const en: Messages = {
     notes: {
       AI_KEY:
         "Assign it the flashlight, the camera, XiaoAi screen recognition, an app or a command. Only works on phones that have an AI key",
+      CC_LAYOUT:
+        "Drag and resize the cards, put several switches into one card, change the corners and the shape of the tiles, and add Mi Home devices",
       FLYME:
-        "mBack, Home screen index, Pull down for reachability, Corner shortcuts, Open in a light window, Window controls, Appearance and motion, Every Flyme, Alive wallpapers, Flyme ringtones, System app icons, Flip a coin",
+        "mBack, Home screen index, Pull down for reachability, Corner shortcuts, Open in a light window, Window controls, Appearance and motion, Every Flyme, Notifications, Control center, Alive wallpapers, Flyme ringtones, Flyme notification sounds, System app icons, Flip a coin",
       ICON_VISIBILITY:
         "Choose which icons appear in the status bar and in Control Center, one by one",
       FONT_WORKSHOP:
@@ -244,7 +246,7 @@ export const en: Messages = {
     networkAnswer: [
       "HyperGO goes online only in these cases, and only to GitHub.",
       "Updates: checked at most once a day. You decide whether to download and install. Opening the “About” page also looks up the number of stars. Turn off update checks in the settings to stop both.",
-      "Files for the Flyme pages: the ringtones and icons of every Flyme are 9.3 MB, and the first visit asks before it downloads them. Ringtones for calls (11.9 MB) and some Alive wallpapers need files too, which are only downloaded when you ask for them. Everything is in <a>HyperGO-Extras</a>, so you can also download it on another device and import the file.",
+      "Files for the Flyme pages: the ringtones and icons of every Flyme are 9.3 MB, and the first visit asks before it downloads them. Ringtones for calls (11.9 MB), the notification sounds, the control center and the notification icons (2.4 MB together) and some Alive wallpapers need files too, which are only downloaded when you ask for them. Everything is in <a>HyperGO-Extras</a>, so you can also download it on another device and import the file.",
     ],
     uninstall: "What should I do before uninstalling?",
     uninstallAnswer: [

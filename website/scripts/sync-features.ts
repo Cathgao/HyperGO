@@ -187,6 +187,11 @@ blocks.forEach((block, i) => {
   }
 })
 
+/** Pages that are opened from another one, and so are in no category of the app. They follow the one they are in. */
+const INSIDE: Record<string, string[]> = { NOTIF_CONTROL_CENTER: ["CC_LAYOUT"] }
+/** Pages about HyperGO itself. The site does not list them. */
+const OWN = ["SCOPE_HOT_RELOAD", "ADVANCED_TOOLS"]
+
 const structure = [
   ...categories.matchAll(
     /^ {4}([A-Z_]+)\(\s*HyperGoSubPage\.([A-Z_]+),\s*R\.string\.(\w+)([\s\S]*?)(?=^ {4}[A-Z_]+\(|^ {4}\);|;\n)/gm
@@ -199,9 +204,16 @@ const structure = [
     id: id.toLowerCase().replaceAll("_", "-"),
     page,
     summary,
-    pages: inner.length ? inner : [page],
+    pages: (inner.length ? inner : [page]).flatMap((one) => [
+      one,
+      ...(INSIDE[one] ?? []).filter((id) => pages.has(id)),
+    ]),
   }
 })
+const listed = new Set([...structure.flatMap((one) => one.pages), ...OWN])
+const lost = [...pages.keys()].filter((id) => !listed.has(id))
+if (lost.length)
+  throw Error(`in no category, add them to INSIDE or OWN: ${lost.join(", ")}`)
 const releases = [...usual.keys()].filter((name) =>
   /^release_\d+_\d+_\d+$/.test(name)
 )

@@ -32,7 +32,7 @@
           },
           {
             "title": "One-coloured notification icons",
-            "note": "The symbols apps draw for the status bar instead of their app icons. For new notifications"
+            "note": "The symbols apps draw for the status bar instead of their app icons"
           },
           {
             "title": "Show the alarm icon only before it rings"
@@ -282,6 +282,10 @@
           },
           {
             "title": "Hide the no-SIM icon"
+          },
+          {
+            "title": "Show real signal strength",
+            "note": "Counts the bars the way Android does, which is usually fewer than before"
           },
           {
             "title": "Hide data activity arrows"
@@ -543,6 +547,10 @@
           },
           {
             "title": "Show to the left of the battery"
+          },
+          {
+            "title": "Icons between it and the battery",
+            "note": "0 is right next to the battery. Higher numbers move it further left"
           },
           {
             "title": "Reverse order"
@@ -874,6 +882,10 @@
             "note": "No more carrier names at the top"
           },
           {
+            "title": "Hide Control Center after tapping a tile",
+            "note": "It stays open after a tap on a tile that is not available"
+          },
+          {
             "title": "Resize Control Center tiles",
             "note": "In Edit and sort, drag or tap the bottom corner of a tile to change its width. Hold to reset that tile."
           },
@@ -886,7 +898,7 @@
           },
           {
             "title": "Show 5G toggle in Mobile Data panel",
-            "note": "Press and hold the Mobile Data tile in Control Center to switch 5G"
+            "note": "Press and hold the Mobile Data tile in Control Center to switch 5G for both SIMs"
           },
           {
             "title": "More options for notification categories",
@@ -916,6 +928,36 @@
             "note": "Opening the brightness panel from the lock screen turns the light on without a second tap"
           }
         ]
+      },
+      {
+        "id": "CC_LAYOUT",
+        "title": "Control center layout",
+        "scopes": ["System UI and Control Center"],
+        "settings": [
+          {
+            "title": "Custom control center layout",
+            "note": "Works in portrait. Landscape and tile editing use the system layout"
+          },
+          {
+            "title": "Layout"
+          },
+          {
+            "title": "Card corners",
+            "note": "Cards and sliders change together. At the maximum, cards one cell high and sliders become capsules"
+          },
+          {
+            "title": "Show rounded square tiles",
+            "note": "With the same corners as the cards"
+          },
+          {
+            "title": "Show edit and power buttons at the top",
+            "note": "The edit button below the tiles is hidden"
+          },
+          {
+            "title": "Show devices in the smart home card",
+            "note": "Shows the devices that come first in the smart home panel. Tap to switch, touch and hold for the page of the device. On the lock screen a tap opens the panel"
+          }
+        ]
       }
     ]
   },
@@ -927,7 +969,7 @@
       {
         "id": "FLYME",
         "title": "Flyme features",
-        "scopes": [],
+        "scopes": ["System UI and Control Center"],
         "settings": [
           {
             "title": "mBack"
@@ -946,6 +988,33 @@
           },
           {
             "title": "Hold duration"
+          },
+          {
+            "title": "Perfect notification icons",
+            "note": "Shows notification icons in the status bar in one color, black or white to match the background. Common apps get the icon that Flyme has for them, all others are redrawn"
+          },
+          {
+            "title": "Prefer icons made by the apps",
+            "note": "Uses an app’s own one-color icon as it is when it is good enough"
+          },
+          {
+            "title": "Exceptions",
+            "note": "These apps keep their colored icons"
+          },
+          {
+            "title": "Wallpaper behind notifications",
+            "note": "Shows the lock screen wallpaper there. Alive wallpapers turn to their lock screen scene"
+          },
+          {
+            "title": "How it opens"
+          },
+          {
+            "title": "Flyme control center",
+            "note": "Shows the layout and look of Flyme instead of your own layout, in portrait and landscape"
+          },
+          {
+            "title": "Hide tile names",
+            "note": "Small tiles only show their icon"
           },
           {
             "title": "Corner shortcuts",
@@ -1765,6 +1834,10 @@
           {
             "title": "Allow mobile data on the second SIM during its calls",
             "note": "The second SIM provides data during its calls, then your phone switches back"
+          },
+          {
+            "title": "Block 5G on the SIM not used for data",
+            "note": "5G moves along when you change the SIM for data. After you turn this off, both SIMs have the same 5G setting as the data SIM"
           },
           {
             "title": "Block activation messages while SIM 2 is roaming",
