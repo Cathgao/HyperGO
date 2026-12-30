@@ -26,6 +26,7 @@ import com.eggfine.hypergo.hook.core.StatusBarCatalog
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.WifiIconStyle
 import com.eggfine.hypergo.hook.core.shadeDatePattern
+import com.eggfine.hypergo.ui.HyperGoSubPage
 import com.eggfine.hypergo.ui.designsystem.HighlightGroup
 import com.eggfine.hypergo.ui.designsystem.HyperGoActionItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoCard
@@ -44,6 +45,7 @@ import com.eggfine.hypergo.ui.designsystem.rememberBatteryStyleOptions
 import com.eggfine.hypergo.ui.designsystem.rememberSignalStyleOptions
 import com.eggfine.hypergo.ui.designsystem.rememberWifiStyleOptions
 import com.eggfine.hypergo.ui.preview.FiveGaPreview
+import com.eggfine.hypergo.ui.screens.LocalOpenSetting
 import kotlinx.coroutines.delay
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -351,11 +353,17 @@ fun StatusBarFontPage(
                         Triple(stringResource(R.string.large_notification_shade_time), config.fontWeightBigClock) { c, w -> c.copy(fontWeightBigClock = w) },
                         Triple(stringResource(R.string.control_center_date), config.fontWeightCcDate) { c, w -> c.copy(fontWeightCcDate = w) },
                         Triple(stringResource(R.string.lock_screen_carrier), config.fontWeightCarrier) { c, w -> c.copy(fontWeightCarrier = w) },
-                        Triple(stringResource(R.string.mobile_network_type), config.fontWeightMobileType) { c, w -> c.copy(fontWeightMobileType = w) },
                         Triple(stringResource(R.string.battery_percentage), config.fontWeightBattery) { c, w -> c.copy(fontWeightBattery = w) },
                         Triple(stringResource(R.string.network_speed), config.fontWeightNetSpeed) { c, w -> c.copy(fontWeightNetSpeed = w) }
                     )
+                    val openSetting = LocalOpenSetting.current
                     HighlightGroup(R.string.setting_group_font_weight) {
+                        HyperGoDivider()
+                        HyperGoActionItem(
+                            title = stringResource(R.string.mobile_network_type),
+                            summary = stringResource(R.string.font_weight_elsewhere, stringResource(R.string.page_network_type)),
+                            onClick = { openSetting(HyperGoSubPage.NETWORK_TYPE, R.string.type_font_weight) }
+                        )
                         weights.forEach { (label, wVal, updater) ->
                             HyperGoDivider()
                             HyperGoSliderItem(
@@ -808,7 +816,7 @@ fun NetworkTypePage(
                 HyperGoDivider()
                 HyperGoSliderItem(
                     title = stringResource(R.string.type_font_weight),
-                    value = config.mobileTypeFontWeight.toFloat(),
+                    value = config.typeFontWeight.toFloat(),
                     valueRange = 0f..900f,
                     defaultValue = 0f,
                     unitSuffix = "",
@@ -820,7 +828,7 @@ fun NetworkTypePage(
                     },
                     onValueChangeFinished = { v ->
                         val snapped = ((v / 10f).roundToInt() * 10).let { if (it < 100) 0 else it }
-                        onUpdate { it.copy(mobileTypeFontWeight = snapped) }
+                        onUpdate { it.withTypeFontWeight(snapped) }
                     }
                 )
                 HyperGoDivider()

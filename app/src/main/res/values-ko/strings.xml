@@ -838,9 +838,9 @@
     <string name="remove_frequent_install_limit">잦은 앱 설치 허용</string>
     <string name="remove_frequent_install_limit_summary">짧은 시간에 여러 앱을 설치해도 비밀번호를 요구하지 않습니다</string>
     <string name="skip_cloud_security_scan">설치 전 클라우드 검사 차단</string>
-    <string name="skip_cloud_security_scan_summary">설치가 빨라지지만 앱의 위험 여부를 더 이상 온라인으로 확인하지 않습니다</string>
+    <string name="skip_cloud_security_scan_summary">설치가 빨라지지만 앱의 위험 여부를 더 이상 온라인으로 확인하지 않습니다. 검사만 중지하며 설치 프로그램은 계속 인터넷에 연결됩니다. 모두 막으려면 ‘설치 프로그램의 인터넷 연결 차단’을 사용하세요</string>
     <string name="fast_install_by_faking_offline">설치 프로그램의 인터넷 연결 차단</string>
-    <string name="fast_install_by_faking_offline_summary">온라인 검사를 하지 않고 광고도 불러오지 않습니다</string>
+    <string name="fast_install_by_faking_offline_summary">온라인 검사를 하지 않고 광고도 불러오지 않습니다. 검사만 중지하려면 ‘설치 전 클라우드 검사 차단’을 사용하세요</string>
     <string name="treat_every_install_as_system_app">모든 설치를 시스템 앱으로 처리</string>
     <string name="custom_installer_package_name">사용자 지정 설치 출처</string>
     <string name="custom_installer_package_name_hint">앱을 선택하지 않으면 원래 출처를 사용</string>
@@ -1221,9 +1221,9 @@
     <string name="support_legacy_theme_packages_summary">테마가 어떤 시스템 버전용인지 더 이상 확인하지 않습니다. 일부 화면이 올바르게 표시되지 않을 수 있습니다</string>
     <string name="section_video_wallpaper">동영상 배경화면</string>
     <string name="loop_lock_screen_video_wallpaper">잠금 화면 동영상 배경화면 반복 재생</string>
-    <string name="loop_lock_screen_video_wallpaper_summary">마지막 프레임에서 멈추지 않고 처음부터 다시 재생합니다</string>
+    <string name="loop_lock_screen_video_wallpaper_summary">마지막 프레임에서 멈추지 않고 처음부터 다시 재생합니다. Alive 배경화면을 쓰는 화면에는 적용되지 않습니다</string>
     <string name="loop_home_screen_video_wallpaper">홈 화면 동영상 배경화면 반복 재생</string>
-    <string name="loop_home_screen_video_wallpaper_summary">마지막 프레임에서 멈추지 않고 처음부터 다시 재생합니다. 배터리를 더 사용합니다</string>
+    <string name="loop_home_screen_video_wallpaper_summary">마지막 프레임에서 멈추지 않고 처음부터 다시 재생합니다. 배터리를 더 사용합니다. Alive 배경화면을 쓰는 화면에는 적용되지 않습니다</string>
     <string name="ai_voip_call_recording_all_apps">인터넷 통화 녹음</string>
     <string name="unlock_voip_call_recording_all_apps">모든 앱의 인터넷 통화 녹음 허용</string>
     <string name="unlock_voip_call_recording_all_apps_summary">WeChat, Feishu, Telegram 등이 포함됩니다. 녹음하기 전에 상대방의 동의를 받으세요</string>
@@ -2497,4 +2497,12 @@
     <string name="notif_icon_look_original">원래대로</string>
     <string name="notif_icon_look_plain">단색</string>
     <string name="cc_flyme_in_use">Flyme 제어 센터가 켜져 있어 적용되지 않습니다</string>
+    <string name="rule_included">이미 포함됨</string>
+    <string name="rule_included_rows">‘%1$s’에 이미 포함되어 따로 설정할 필요가 없습니다: %2$s</string>
+    <string name="rule_partial">일부만 적용됨</string>
+    <string name="rule_clock_segments">‘%1$s’이(가) 켜져 있는 동안 다음 설정은 알림창의 시계에만 적용됩니다: %2$s</string>
+    <string name="rule_icon_order">‘%1$s’이(가) 켜져 있는 동안 아이콘 위치는 두 줄 레이아웃이 정합니다. 다음 설정은 따로 배치하지 않은 아이콘에만 적용됩니다: %2$s</string>
+    <string name="rule_repeated">중복 표시</string>
+    <string name="rule_repeated_rows">‘%1$s’에도 같은 내용이 표시됩니다: %2$s</string>
+    <string name="font_weight_elsewhere">‘%1$s’에서 조정합니다</string>
 </resources>

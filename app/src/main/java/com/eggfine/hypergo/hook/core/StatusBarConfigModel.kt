@@ -693,6 +693,17 @@ data class StatusBarConfig(
             if (fusedIconStyle.showsSignal) add("mobile")
         }
 
+    /**
+     * The weight of the network type, 0 for the default. It used to be set together with the other fonts as well, and that
+     * value still counts as long as there is no other.
+     */
+    val typeFontWeight: Int
+        get() = if (mobileTypeFontWeight >= 100) mobileTypeFontWeight else if (fontEnabled) fontWeightMobileType else 0
+
+    /** The default is only the default without the older value. */
+    fun withTypeFontWeight(weight: Int): StatusBarConfig =
+        copy(mobileTypeFontWeight = weight, fontWeightMobileType = if (weight < 100) 0 else fontWeightMobileType)
+
     /** Whether the clock of the status bar has a style of its own. */
     val hasClockStyle: Boolean get() = clockEnabled && clockSegmentsEnabled
 

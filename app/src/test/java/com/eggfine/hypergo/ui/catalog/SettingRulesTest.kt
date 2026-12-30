@@ -27,7 +27,14 @@ class SettingRulesTest {
     private val fused = bar { copy(fusedIconEnabled = true, fusedHidesOriginals = true) }
 
     /** One for each rule at least, so that a new rule has to come with its own. */
-    private val configs = listOf(hover, flymePanel, layout, glyphs, fused)
+    private val configs = listOf(hover, flymePanel, layout, glyphs, fused) + listOf(
+        bar { copy(dualRowEnabled = true, batteryDetailEnabled = true, batteryDetailShowTemp = true, batteryDetailShowPower = true) },
+        bar { copy(stackedSignalEnabled = true) },
+        bar { copy(clockEnabled = true, clockSegmentsEnabled = true) },
+        bar { copy(clockEnabled = true, clockSegmentsEnabled = true, clockGeekMode = true) },
+        system { copy(framework = framework.copy(useNativePackageInstaller = true, disableFlagSecure = true)) },
+        system { copy(updater = updater.copy(blockSotaUpdates = true)) }
+    )
 
     @Test
     fun `nothing is paused at first`() {
@@ -48,7 +55,7 @@ class SettingRulesTest {
     @Test
     fun `no two settings pause each other`() {
         val everything = SettingCatalog.entries.fold(untouched) { config, entry -> entry.switch?.turn?.invoke(config, true) ?: config }
-        for (config in configs + everything) for (rule in SettingRules.all) {
+        for (config in configs + everything) for (rule in SettingRules.all.filter { it.effect == RuleEffect.PAUSED }) {
             var next: SettingRule? = rule.takeIf { it.rows(config) != null }
             val seen = mutableSetOf<SettingEntry>()
             while (next != null) {
@@ -84,6 +91,53 @@ class SettingRulesTest {
         assertNull(owner(HyperGoSubPage.STACKED_SIGNAL, R.string.enable_stacked_signal_icon, besides))
         assertNull(owner(HyperGoSubPage.WIFI, R.string.custom_wifi_icon, besides))
         assertEquals(R.string.fused_icon, owner(HyperGoSubPage.BATTERY, R.string.status_bar_battery_style, besides))
+    }
+
+    @Test
+    fun `two rows take the icons on the left with all that belongs to them`() {
+        val both = bar { copy(dualRowEnabled = true, leftContainerEnabled = true, iconCustomOrderEnabled = true, wifiSwapMobile = true) }
+        assertEquals(R.string.dual_row_status_bar, owner(HyperGoSubPage.ICON_ARRANGEMENT, R.string.enable_left_side_status_icon_area, both))
+        assertEquals(R.string.dual_row_status_bar, owner(HyperGoSubPage.ICON_ARRANGEMENT, R.string.only_when_unlocked, both))
+        assertEquals(R.string.dual_row_status_bar, owner(HyperGoSubPage.WIFI, R.string.swap_mobile_network_and_wifi_positions, both))
+        assertNull("the order still counts for the others", owner(HyperGoSubPage.ICON_ARRANGEMENT, R.string.enable_custom_icon_order, both))
+        assertEquals(1, SettingCatalog.activeCounts(both)[HyperGoSubPage.ICON_ARRANGEMENT])
+    }
+
+    @Test
+    fun `only values that are shown twice are called repeated`() {
+        val rule = SettingRules.all.single { it.page == HyperGoSubPage.BATTERY_INFO }
+        fun rows(change: StatusBarConfig.() -> StatusBarConfig) = rule.rows(bar { copy(dualRowEnabled = true, batteryDetailEnabled = true).change() })
+        val off: StatusBarConfig.() -> StatusBarConfig = { copy(batteryDetailShowTemp = false, batteryDetailShowPower = false, batteryDetailShowCurrent = true) }
+        assertNull("the two rows have no current at first", rows(off))
+        assertEquals(listOf(R.string.power_w), rows { off().copy(batteryDetailShowPower = true) })
+        assertNull(rule.rows(bar { copy(batteryDetailEnabled = true, batteryDetailShowTemp = true) }))
+    }
+
+    @Test
+    fun `what another setting includes still counts, but has no switch elsewhere`() {
+        val both = system { copy(framework = framework.copy(disableFlagSecure = true), gestureNav = gestureNav.copy(disableTaskSnapshotMask = true)) }
+        val mask = entry(HyperGoSubPage.RECENTS, R.string.remove_privacy_mask_on_recents_cards)
+        assertNull(SettingRules.pausing(mask, both))
+        assertEquals(RuleEffect.INCLUDED, SettingRules.labelOf(mask, both))
+        assertTrue(mask.isActiveOn(HyperGoSubPage.RECENTS, both))
+    }
+
+    @Test
+    fun `the preset with seconds shows them`() {
+        val segments = bar { copy(clockEnabled = true, clockSegmentsEnabled = true) }
+        val after = HyperGoPreset.GEEK_STATUSBAR.applyTo(segments).statusBar
+        assertTrue(after.clockShowSeconds)
+        assertFalse(after.hasClockStyle)
+        assertEquals("the segments stay for later", segments.statusBar.clockSegments, after.clockSegments)
+    }
+
+    @Test
+    fun `the older weight of the network type counts until there is another`() {
+        val old = StatusBarConfig(fontEnabled = true, fontWeightMobileType = 500)
+        assertEquals(500, old.typeFontWeight)
+        assertEquals(700, old.withTypeFontWeight(700).typeFontWeight)
+        assertEquals(0, old.withTypeFontWeight(0).typeFontWeight)
+        assertEquals("it belongs to the other fonts", 0, old.copy(fontEnabled = false).typeFontWeight)
     }
 
     @Test
