@@ -8,7 +8,6 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.os.Handler
 import android.os.Looper
-import android.telephony.SubscriptionManager
 import android.util.SparseArray
 import android.util.TypedValue
 import android.view.View
@@ -27,6 +26,7 @@ import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
 import java.lang.ref.WeakReference
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicBoolean
 
 // Only Flow<Boolean> getters belong here. On international HyperOS the VoLTE flow emits
@@ -452,6 +452,7 @@ class CellularTypeAndVisibilityStrategy : HookStrategy {
                 if (config.moduleEnabled && config.statusBar.mobileOnlyDataSim) {
                     refreshAllBoundMobileViews(module, config.statusBar, refreshPolicy = false, trueFlow = null)
                 }
+                onDataSimChanged.forEach { it() }
             }
         }
         // Only the system can send this one.
@@ -467,9 +468,9 @@ class CellularTypeAndVisibilityStrategy : HookStrategy {
         val subId = ReflectHelper.invokeMethod(view, "getSubId") as? Int ?: return false
         return MobileSignalRule.hides(
             sb,
-            slot = runCatching { SubscriptionManager.getSlotIndex(subId) }.getOrDefault(-1),
+            slot = MobileSignalRule.slotOf(subId),
             subId = subId,
-            dataSubId = runCatching { SubscriptionManager.getDefaultDataSubscriptionId() }.getOrDefault(-1)
+            dataSubId = MobileSignalRule.dataSubId()
         )
     }
 
@@ -753,6 +754,9 @@ class CellularTypeAndVisibilityStrategy : HookStrategy {
     }
 
     companion object {
+        /** For icons that show several cards at once: another card for data may change which of them are left. */
+        internal val onDataSimChanged = CopyOnWriteArrayList<() -> Unit>()
+
         internal const val TAG_SYSTEM_WANTED_VISIBLE = 0x7A020101
         private const val TAG_TYPE_DRAWABLE = 0x7A020102
         private const val TAG_MOBILE_MODIFIED = 0x7A020103

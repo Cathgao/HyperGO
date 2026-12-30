@@ -67,14 +67,24 @@ class StackedMobileIconStrategy : HookStrategy {
 
     override fun isEnabled(config: HookConfigStore): Boolean = config.moduleEnabled
 
+    private lateinit var store: HookConfigStore
+
+    /** The cards in the icon. The view of the first one draws it, so that must not be a card whose signal is hidden. */
+    private fun drawnSubIds(): List<Int> {
+        val all = activeSubIds.toList()
+        if (all.size < 2 || !store.moduleEnabled) return all
+        // Without any card left the container takes out every view by itself.
+        return MobileSignalRule.shownNow(store.statusBar, all).ifEmpty { all }
+    }
+
+    /** Whether the view of this card stays empty: it is drawn by another one, or not at all. */
     private fun isSecondarySubId(subId: Int): Boolean {
         if (activeSubIds.size < 2) return false
-        val primary = activeSubIds.firstOrNull() ?: return false
-        return subId != primary
+        return subId != drawnSubIds().firstOrNull()
     }
 
     private fun getPrimaryAndSecondarySnapshots(): Pair<SimSnapshot?, SimSnapshot?> {
-        val ordered = activeSubIds.toList()
+        val ordered = drawnSubIds()
         if (ordered.isEmpty()) {
             val fallback = simStates.values.firstOrNull()
             return fallback to null
@@ -89,6 +99,7 @@ class StackedMobileIconStrategy : HookStrategy {
         classLoader: ClassLoader,
         config: HookConfigStore
     ): List<XposedInterface.HookHandle> {
+        store = config
         val handles = mutableListOf<XposedInterface.HookHandle>()
 
         iconHelperCls = ReflectHelper.loadClassOrNull(
@@ -106,6 +117,10 @@ class StackedMobileIconStrategy : HookStrategy {
         StatusBarWifiStateTracker.addListener {
             val effectiveSb = if (config.moduleEnabled) config.statusBar else StatusBarConfig()
             refreshAllBoundViews(module, effectiveSb)
+        }
+
+        CellularTypeAndVisibilityStrategy.onDataSimChanged += {
+            if (config.moduleEnabled && config.statusBar.stackedSignalEnabled) refreshAllBoundViews(module, config.statusBar)
         }
 
         // 0. Sync activeSubIds & simStates when SIMs are disabled, enabled, or hot-swapped
@@ -301,6 +316,8 @@ class StackedMobileIconStrategy : HookStrategy {
                         if (root != null && subId != null && isSecondarySubId(subId)) {
                             collapseSecondaryView(root)
                             val container = ReflectHelper.getFieldValue<View>(chain.thisObject, "\$mobileContainer")
+                            // Kept from the container, which needs it once its card draws the icon.
+                            container?.let { root.setTag(TAG_HELD_BACK, HeldBack(WeakReference(it), chain.getArg(0) as? Boolean ?: true)) }
                             if (container != null && container.visibility != View.GONE) {
                                 container.visibility = View.GONE
                             }
@@ -342,7 +359,7 @@ class StackedMobileIconStrategy : HookStrategy {
                             } else if (root != null) {
                                 val subId = (root.getTag(TAG_SUB_ID) as? Int) ?: continue
                                 if (!isSecondarySubId(subId)) {
-                                    renderStackedDrawable(module, root, iv, activeSubIds.size >= 2, config.statusBar)
+                                    renderStackedDrawable(module, root, iv, config.statusBar)
                                 }
                             }
                         }
@@ -403,7 +420,7 @@ class StackedMobileIconStrategy : HookStrategy {
                         val level = if (isError) 0 else parseSignalLevelFromResId(iv.context, rawResId)
                         updateSnapshotAndRender(module, root, iv, subId, level, isError, sb)
                     } else if (iv.drawable !is SignalAndWifiDrawableRenderer.StackedSignalDrawable && !isSecondarySubId(subId)) {
-                        renderStackedDrawable(module, root, iv, activeSubIds.size >= 2, sb)
+                        renderStackedDrawable(module, root, iv, sb)
                     }
                     // Consume setImageResource so Android never overwrites our StackedSignalDrawable
                     null
@@ -502,6 +519,10 @@ class StackedMobileIconStrategy : HookStrategy {
 
     private fun ensurePrimaryViewVisible(root: ViewGroup) {
         root.setTag(CellularTypeAndVisibilityStrategy.TAG_IS_SECONDARY_SIM_ROOT, false)
+        (root.getTag(TAG_HELD_BACK) as? HeldBack)?.let { held ->
+            root.setTag(TAG_HELD_BACK, null)
+            if (held.isVisible) held.container.get()?.visibility = View.VISIBLE
+        }
         if (root.visibility != View.VISIBLE) {
             root.visibility = View.VISIBLE
         }
@@ -536,8 +557,6 @@ class StackedMobileIconStrategy : HookStrategy {
         )
         val hasChanged = simStates.put(subId, snapshot) != snapshot
 
-        val hasDualSim = activeSubIds.size >= 2
-
         if (isSecondarySubId(subId)) {
             collapseSecondaryView(root)
             // The system sets the picture of this SIM for every step of a colour change, too.
@@ -546,17 +565,17 @@ class StackedMobileIconStrategy : HookStrategy {
         }
 
         ensurePrimaryViewVisible(root)
-        renderStackedDrawable(module, root, signalIv, hasDualSim, sb)
+        renderStackedDrawable(module, root, signalIv, sb)
     }
 
     private fun renderStackedDrawable(
         module: XposedModule,
         root: ViewGroup,
         signalIv: ImageView,
-        isDualSim: Boolean,
         sb: StatusBarConfig
     ) {
         val ctx = root.context
+        val isDualSim = drawnSubIds().size >= 2
         val (snap1, snap2) = getPrimaryAndSecondarySnapshots()
         if (snap1 == null) return
 
@@ -638,6 +657,9 @@ class StackedMobileIconStrategy : HookStrategy {
             }
         }
     }
+
+    /** What the system last wanted of a container while the view of its card had to stay empty. */
+    private class HeldBack(val container: WeakReference<View>, val isVisible: Boolean)
 
     /** Everything but the colour that decides about a picture. */
     private class Look(val config: StatusBarConfig, val svg: SignalAndWifiDrawableRenderer.ParsedSvg?, val parts: List<Any?>)
@@ -767,14 +789,13 @@ class StackedMobileIconStrategy : HookStrategy {
                     val latest = root.getTag(TAG_REFRESH) as? StatusBarConfig ?: sb
                     root.setTag(TAG_REFRESH, null)
                     ensurePrimaryViewVisible(root)
-                    renderStackedDrawable(module, root, iv, activeSubIds.size >= 2, latest)
+                    renderStackedDrawable(module, root, iv, latest)
                 }
             }
         }
     }
 
     private fun refreshAllBoundViews(module: XposedModule, sb: StatusBarConfig) {
-        val hasDual = activeSubIds.size >= 2
         for ((key, ref) in boundRoots.entries) {
             val root = ref.get()
             if (root == null) {
@@ -793,7 +814,7 @@ class StackedMobileIconStrategy : HookStrategy {
                             ensurePrimaryViewVisible(root)
                             root.alpha = 1f
                             (root.parent as? View)?.let { p -> if (p.alpha == 0f) p.alpha = 1f }
-                            renderStackedDrawable(module, root, iv, hasDual, sb)
+                            renderStackedDrawable(module, root, iv, sb)
                         }
                     } else if (root.getTag(TAG_STACKED_APPLIED) == true) {
                         root.setTag(TAG_STACKED_APPLIED, false)
@@ -900,6 +921,7 @@ class StackedMobileIconStrategy : HookStrategy {
         private const val TAG_STACKED_APPLIED = 0x7A010009
         private const val TAG_REFRESH = 0x7A01000A
         private const val TAG_LOOK = 0x7A01000B
+        private const val TAG_HELD_BACK = 0x7A01000C
         private val LEVEL = Regex("""([0-5])(?:_|$)""")
     }
 }

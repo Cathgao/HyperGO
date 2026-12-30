@@ -96,11 +96,13 @@ class FusedIconStrategy : HookStrategy {
             }
         }
 
-        handles += StatusSignals.install(module, classLoader, id)
+        handles += StatusSignals.install(module, classLoader, id, config)
         StatusSignals.onChanged = { FusedIcons.refreshAll() }
 
         config.addOnChangeListener {
             mainHandler.post {
+                // Which cards are hidden is one of the settings.
+                StatusSignals.update()
                 FusedIcons.syncAll(module, effective())
                 signalIcons.forEach { it.requestLayout() }
             }
