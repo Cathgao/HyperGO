@@ -1364,8 +1364,8 @@
     <string name="unlock_smart_dual_sim_and_wifi_summary">Includes options hidden by the carrier. Whether they work depends on the carrier</string>
     <string name="switch_data_automatically_during_volte_calls">Allow mobile data on the second SIM during its calls</string>
     <string name="switch_data_automatically_during_volte_calls_summary">The second SIM provides data during its calls, then your phone switches back</string>
-    <string name="disable_non_data_sim_5g">Disable 5G on the non-data SIM</string>
-    <string name="disable_non_data_sim_5g_summary">When enabled, the non-data SIM keeps 5G off regardless of the Control Center 5G toggle</string>
+    <string name="disable_non_data_sim_5g">Block 5G on the SIM not used for data</string>
+    <string name="disable_non_data_sim_5g_summary">5G moves along when you change the SIM for data. After you turn this off, both SIMs have the same 5G setting as the data SIM</string>
     <string name="section_share_sheet">Share sheet</string>
     <string name="block_pinned_ask_xiaoai_rear_display">Block pinned “Ask XiaoAi” and “Rear display”</string>
     <string name="block_pinned_ask_xiaoai_rear_display_summary">They stay in the list but are no longer fixed at the front</string>

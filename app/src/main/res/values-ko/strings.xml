@@ -1364,8 +1364,8 @@
     <string name="unlock_smart_dual_sim_and_wifi_summary">이동통신사가 숨긴 옵션도 포함됩니다. 사용 가능 여부는 이동통신사에 따라 다릅니다</string>
     <string name="switch_data_automatically_during_volte_calls">보조 SIM 통화 중 해당 SIM 데이터 허용</string>
     <string name="switch_data_automatically_during_volte_calls_summary">보조 SIM으로 통화하는 동안 해당 SIM의 데이터를 사용하고, 통화가 끝나면 원래 SIM으로 돌아갑니다</string>
-    <string name="disable_non_data_sim_5g">데이터 미사용 SIM의 5G 끄기</string>
-    <string name="disable_non_data_sim_5g_summary">켜면 제어 센터의 5G 스위치 상태와 관계없이 데이터 미사용 SIM의 5G를 항상 끕니다</string>
+    <string name="disable_non_data_sim_5g">데이터를 사용하지 않는 SIM의 5G 차단</string>
+    <string name="disable_non_data_sim_5g_summary">데이터 SIM을 바꾸면 5G도 함께 옮겨집니다. 이 항목을 끄면 두 SIM의 5G가 데이터 SIM과 같은 상태가 됩니다</string>
     <string name="section_share_sheet">공유 시트</string>
     <string name="block_pinned_ask_xiaoai_rear_display">“XiaoAi에게 묻기” 및 “후면 디스플레이” 고정 차단</string>
     <string name="block_pinned_ask_xiaoai_rear_display_summary">목록에는 남아 있지만 더 이상 맨 앞에 고정되지 않습니다</string>

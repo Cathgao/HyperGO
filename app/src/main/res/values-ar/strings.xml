@@ -1364,8 +1364,8 @@
     <string name="unlock_smart_dual_sim_and_wifi_summary">يشمل ذلك الخيارات التي تخفيها شركة الاتصالات. يتوقف عملها على شركة الاتصالات</string>
     <string name="switch_data_automatically_during_volte_calls">السماح ببيانات الشريحة الثانية أثناء مكالماتها</string>
     <string name="switch_data_automatically_during_volte_calls_summary">توفر الشريحة الثانية البيانات أثناء مكالماتها، ثم يعود الهاتف إلى الشريحة الأصلية</string>
-    <string name="disable_non_data_sim_5g">تعطيل 5G على الشريحة غير المخصصة للبيانات</string>
-    <string name="disable_non_data_sim_5g_summary">عند التفعيل، يبقى 5G معطّلاً على الشريحة غير المخصصة للبيانات بغض النظر عن زر 5G في مركز التحكم</string>
+    <string name="disable_non_data_sim_5g">حظر 5G على الشريحة غير المستخدمة للبيانات</string>
+    <string name="disable_non_data_sim_5g_summary">تنتقل 5G مع تغيير شريحة البيانات. بعد إيقاف هذا الخيار تصبح حالة 5G في الشريحتين مثل شريحة البيانات</string>
     <string name="section_share_sheet">لوحة المشاركة</string>
     <string name="block_pinned_ask_xiaoai_rear_display">منع تثبيت «اسأل XiaoAi» و«الشاشة الخلفية» في المقدمة</string>
     <string name="block_pinned_ask_xiaoai_rear_display_summary">يبقى الخياران في القائمة دون موضع ثابت في المقدمة</string>

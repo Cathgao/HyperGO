@@ -111,6 +111,7 @@ class FiveGAccessTest {
         var available = true
         var dataSlot = 1
         var simCount = 2
+        var dual = true
         val slots = mutableListOf(true, false)
         val brokenSlots = mutableSetOf<Int>()
         val writes = mutableListOf<Pair<Int, Boolean>>()
@@ -118,6 +119,7 @@ class FiveGAccessTest {
 
         fun isFiveGCapable() = available
         fun getPhoneCount() = simCount
+        fun isDualNrSupported() = dual
         fun isUserFiveGEnabled(): Boolean = slots[dataSlot]
         fun isUserFiveGEnabled(slotId: Int): Boolean {
             check(slotId !in brokenSlots) { "slot $slotId read failed" }
@@ -196,6 +198,28 @@ class FiveGAccessTest {
         radio.change(false, disableNonDataSimFiveG = true)
         assertEquals(listOf(false, false), DualSimPhone.phone.slots)
         assertEquals(listOf(0 to false), DualSimPhone.phone.writes)
+    }
+
+    @Test fun otherSimStaysOffWhereOnlyOneCanHaveFiveG() {
+        DualSimPhone.phone = DualSimPhone().apply {
+            dataSlot = 1
+            dual = false
+            slots[0] = false
+            slots[1] = false
+        }
+        val radio = FiveGAccess.resolve(
+            DualSimPhone::class.java,
+            dataSlotProvider = { DualSimPhone.phone.dataSlot }
+        )
+
+        radio.change(true)
+        assertEquals(listOf(1 to true), DualSimPhone.phone.writes)
+
+        // Turning it off still reaches a slot that was left on.
+        DualSimPhone.phone.slots[0] = true
+        DualSimPhone.phone.writes.clear()
+        radio.change(false)
+        assertEquals(listOf(1 to false, 0 to false), DualSimPhone.phone.writes)
     }
 
     @Test fun invalidDataSlotFallsBackToSingleArgSetter() {

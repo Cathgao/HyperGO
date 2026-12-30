@@ -1364,8 +1364,8 @@
     <string name="unlock_smart_dual_sim_and_wifi_summary">包括被运营商隐藏的选项，能否使用取决于运营商</string>
     <string name="switch_data_automatically_during_volte_calls">允许副卡通话时使用副卡流量</string>
     <string name="switch_data_automatically_during_volte_calls_summary">副卡通话时由它临时提供网络，结束后切回</string>
-    <string name="disable_non_data_sim_5g">关闭非上网卡的 5G</string>
-    <string name="disable_non_data_sim_5g_summary">开启后，无论控制中心的 5G 开关是否开启，非上网卡都保持关闭 5G</string>
+    <string name="disable_non_data_sim_5g">阻止非上网卡使用 5G</string>
+    <string name="disable_non_data_sim_5g_summary">换上网卡时 5G 会跟着换过去。关闭这一项后，两张卡的 5G 状态与上网卡一致</string>
     <string name="section_share_sheet">分享面板</string>
     <string name="block_pinned_ask_xiaoai_rear_display">阻止「问小爱」和「贴背屏」置顶</string>
     <string name="block_pinned_ask_xiaoai_rear_display_summary">两项仍在列表中，但不再固定在最前</string>

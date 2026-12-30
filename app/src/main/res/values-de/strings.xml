@@ -1364,8 +1364,8 @@
     <string name="unlock_smart_dual_sim_and_wifi_summary">Umfasst vom Anbieter ausgeblendete Optionen. Ob sie funktionieren, hängt vom Anbieter ab</string>
     <string name="switch_data_automatically_during_volte_calls">Mobile Daten der Zweit-SIM bei deren Anrufen erlauben</string>
     <string name="switch_data_automatically_during_volte_calls_summary">Die Zweit-SIM stellt während ihrer Anrufe die mobilen Daten bereit, danach wird zurückgewechselt</string>
-    <string name="disable_non_data_sim_5g">5G auf der Nicht-Daten-SIM deaktivieren</string>
-    <string name="disable_non_data_sim_5g_summary">Ist diese Option aktiv, bleibt 5G auf der Nicht-Daten-SIM unabhängig vom 5G-Schalter im Kontrollzentrum aus</string>
+    <string name="disable_non_data_sim_5g">5G auf der SIM ohne mobile Daten blockieren</string>
+    <string name="disable_non_data_sim_5g_summary">5G wechselt mit, wenn du die Daten-SIM änderst. Nach dem Ausschalten haben beide SIMs dieselbe 5G-Einstellung wie die Daten-SIM</string>
     <string name="section_share_sheet">Teilen-Menü</string>
     <string name="block_pinned_ask_xiaoai_rear_display">Anheften von „XiaoAi fragen“ und „Rückdisplay“ blockieren</string>
     <string name="block_pinned_ask_xiaoai_rear_display_summary">Beide bleiben in der Liste, stehen aber nicht mehr fest an erster Stelle</string>

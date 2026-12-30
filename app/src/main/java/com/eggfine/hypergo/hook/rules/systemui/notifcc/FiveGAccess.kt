@@ -13,6 +13,7 @@ internal class FiveGAccess private constructor(
     private val enabledForSlot: Method?,
     private val setEnabledForSlot: Method?,
     private val phoneCount: Method?,
+    private val dualSupported: Method?,
     private val dataSlotProvider: () -> Int?,
     private val hasIccCardProvider: (Int) -> Boolean?,
     private val onFailure: (Throwable) -> Unit
@@ -46,6 +47,8 @@ internal class FiveGAccess private constructor(
         enabledForSlot?.invoke(manager, slotId) as? Boolean
     }.onFailure { onFailure((it as? InvocationTargetException)?.targetException ?: it) }.getOrNull()
 
+    private fun supportsBoth(manager: Any): Boolean = runCatching { dualSupported?.invoke(manager) == true }.getOrDefault(false)
+
     private fun resolveDualSimLayout(manager: Any): DualSimLayout? {
         val countMethod = phoneCount ?: return null
         val setter = setEnabledForSlot ?: return null
@@ -71,6 +74,8 @@ internal class FiveGAccess private constructor(
         if (next != current) {
             layout.setEnabledForSlot.invoke(manager, next, layout.dataSlot)
         }
+        // The setter does not ask whether the phone can have 5G on both SIMs, and would allow it on the other one anyway.
+        if (next && !disableNonDataSimFiveG && !supportsBoth(manager)) return
         val otherTarget = if (disableNonDataSimFiveG) false else next
         for (slot in 0 until layout.count) {
             if (slot == layout.dataSlot) continue
@@ -123,6 +128,7 @@ internal class FiveGAccess private constructor(
                     isAccessible = true
                 }
             }.getOrNull()
+            val dualReader = runCatching { reader("isDualNrSupported") }.getOrNull()
             val slotResolver = dataSlotProvider ?: resolveDefaultDataSlotProvider(type.classLoader)
             val cardResolver = hasIccCardProvider ?: resolveHasIccCardProvider(type.classLoader)
             return FiveGAccess(
@@ -133,6 +139,7 @@ internal class FiveGAccess private constructor(
                 slotReader,
                 slotSetter,
                 countReader,
+                dualReader,
                 slotResolver,
                 cardResolver,
                 onFailure

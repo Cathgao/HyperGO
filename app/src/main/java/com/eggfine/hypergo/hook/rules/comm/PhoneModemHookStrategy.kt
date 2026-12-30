@@ -82,7 +82,8 @@ class PhoneModemHookStrategy : HookStrategy {
     @Volatile
     private var lastDisableNonDataSimFiveG: Boolean = false
 
-    // Always install when the module is active so phoneDisableNonDataSimFiveG takes effect live without a reboot.
+    // Always on with the module, so that phoneDisableNonDataSimFiveG takes effect without a reboot. What is hooked in the
+    // phone app depends on the switches, see install().
     override fun isEnabled(config: HookConfigStore): Boolean = config.moduleEnabled
 
     private fun isNetworkMenusActive(config: HookConfigStore): Boolean =
@@ -105,11 +106,15 @@ class PhoneModemHookStrategy : HookStrategy {
         val handles = mutableListOf<XposedInterface.HookHandle>()
         val hookedMethods = HashSet<Method>()
 
-        installNetworkAndModemHooks(module, classLoader, config, handles, hookedMethods)
-        installSmartDualSimAndWlanHooks(module, classLoader, config, handles, hookedMethods)
         installPhoneGlobalsReadyHook(module, classLoader, config, handles, hookedMethods)
-        installViceSlotVolteDataHooks(module, classLoader, config, handles, hookedMethods)
-        installNonDataSimFiveGHooks(module, classLoader, config, handles, hookedMethods)
+        if (config.system.commModem.needsPhoneRestart()) {
+            installNetworkAndModemHooks(module, classLoader, config, handles, hookedMethods)
+            installSmartDualSimAndWlanHooks(module, classLoader, config, handles, hookedMethods)
+            installViceSlotVolteDataHooks(module, classLoader, config, handles, hookedMethods)
+        }
+        config.whenSystemNeeds({ it.commModem.phoneDisableNonDataSimFiveG }) {
+            installNonDataSimFiveGHooks(module, classLoader, config, handles, hookedMethods)
+        }
 
         lastDisableNonDataSimFiveG = isDisableNonDataSimFiveGActive(config)
         syncDynamicRuntimeState(module, classLoader, config)
@@ -634,6 +639,13 @@ class PhoneModemHookStrategy : HookStrategy {
         return ReflectHelper.invokeStaticMethod(cls, "getDefaultDataSlotId") as? Int
     }
 
+    /** False where only the data SIM can have 5G. `enableFiveGUser` does not ask, and would allow it on the other one as well. */
+    private fun isDualNrSupported(classLoader: ClassLoader): Boolean {
+        val tmCls = ReflectHelper.loadClassOrNull(classLoader, "miui.telephony.TelephonyManager") ?: return false
+        val tm = ReflectHelper.invokeStaticMethod(tmCls, "getDefault") ?: return false
+        return ReflectHelper.invokeMethod(tm, "isDualNrSupported") == true
+    }
+
     private fun slotAllowsNr(classLoader: ClassLoader, slotId: Int): Boolean {
         val factoryCls = ReflectHelper.loadClassOrNull(
             classLoader,
@@ -686,6 +698,7 @@ class PhoneModemHookStrategy : HookStrategy {
                 Int::class.javaPrimitiveType!!
             ) ?: return
             val target = targetProvider(manager, isEnabled, dataSlot) ?: return
+            if (target && !isDualNrSupported(classLoader)) return
             for (slot in 0 until count) {
                 if (slot == dataSlot) continue
                 if (hasIccCard(classLoader, slot) == false) continue

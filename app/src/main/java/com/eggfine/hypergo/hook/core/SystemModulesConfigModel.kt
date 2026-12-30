@@ -578,7 +578,11 @@ data class CommAndModemConfig(
     val phoneUnlockSmartDualSimAndWlan: Boolean = false,
     val phoneDualSimVolteDataSwitch: Boolean = false,
     val phoneDisableNonDataSimFiveG: Boolean = false
-)
+) {
+    /** The switches that take effect when the phone app starts. */
+    fun needsPhoneRestart(): Boolean = phoneUnlockNetworkMenus ||
+        phoneUnlockSmartDualSimAndWlan || phoneDualSimVolteDataSwitch
+}
 
 data class UtilitiesAndImeConfig(
     val remoteControllerBlockAds: Boolean = false,
