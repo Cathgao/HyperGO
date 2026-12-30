@@ -2090,7 +2090,7 @@
     <string name="ai_key_locked_summary">只有手电筒、相机和锁屏可用，其他动作会提示先解锁</string>
     <string name="mobile_hide_on_wifi">连接 Wi-Fi 时隐藏移动信号</string>
     <string name="mobile_real_signal_level">显示真实信号强度</string>
-    <string name="mobile_real_signal_level_summary">使用 AOSP 标准信号格数，替代 HyperOS 宽松阈值</string>
+    <string name="mobile_real_signal_level_summary">按 Android 的标准计算信号格数，通常会比原来少</string>
     <string name="fly_corner_distance">滑出距离</string>
     <string name="fly_index_size">索引图标大小</string>
     <string name="fly_panel_speed">动效速度</string>

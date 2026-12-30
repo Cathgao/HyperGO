@@ -2090,7 +2090,7 @@
     <string name="ai_key_locked_summary">يعمل المصباح والكاميرا وقفل الشاشة فقط، ويتطلب أي إجراء آخر فتح القفل أولًا</string>
     <string name="mobile_hide_on_wifi">إخفاء إشارة الجوال عند الاتصال بشبكة Wi-Fi</string>
     <string name="mobile_real_signal_level">إظهار قوة الإشارة الحقيقية</string>
-    <string name="mobile_real_signal_level_summary">استخدام مستوى إشارة AOSP القياسي بدلاً من عتبات HyperOS المضخمة</string>
+    <string name="mobile_real_signal_level_summary">يحسب عدد أشرطة الإشارة وفق معيار Android، وعادةً يكون أقل من السابق</string>
     <string name="fly_corner_distance">مسافة السحب</string>
     <string name="fly_index_size">حجم أيقونات الفهرس</string>
     <string name="fly_panel_speed">سرعة الحركة</string>

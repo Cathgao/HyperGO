@@ -2090,7 +2090,7 @@
     <string name="ai_key_locked_summary">Nur Taschenlampe, Kamera und Sperren funktionieren. Alles andere verlangt zuerst das Entsperren</string>
     <string name="mobile_hide_on_wifi">Mobilfunksignal bei Wi-Fi ausblenden</string>
     <string name="mobile_real_signal_level">Echte Signalstärke anzeigen</string>
-    <string name="mobile_real_signal_level_summary">Standard-AOSP-Signalstufe statt der geschönten HyperOS-Schwellenwerte verwenden</string>
+    <string name="mobile_real_signal_level_summary">Zählt die Balken nach dem Android-Standard. Meist sind es weniger als vorher</string>
     <string name="fly_corner_distance">Wischstrecke</string>
     <string name="fly_index_size">Symbolgröße im Index</string>
     <string name="fly_panel_speed">Animationstempo</string>

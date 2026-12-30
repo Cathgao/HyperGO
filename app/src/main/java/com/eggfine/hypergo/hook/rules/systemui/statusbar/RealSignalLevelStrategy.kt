@@ -16,7 +16,7 @@ import java.util.concurrent.CopyOnWriteArrayList
  * Replaces HyperOS's inflated `miuiLevel` signal bar mapping with Android's standard
  * `SignalStrength.getLevel()` (computed from CarrierConfig/AOSP thresholds) in SystemUI.
  *
- * Verified against HyperOS 4 (`OS4.0.5.0.XOBCNXM`):
+ * Verified against HyperOS 4 (`OS4.0.5.0.XOBCNXM`), and the classes and fields against 4.0.6 and 4.0.10:
  * - Modern pipeline (`MobileConnectionRepoImplInject$special$$inlined$map$1$2`) feeds
  *   `MobileConnectionRepoImplInject.primaryLevel` from `SignalStrength.getMiuiLevel()`.
  * - Legacy `MobileSignalController` also reads `SignalStrength.getMiuiLevel()`.

@@ -744,8 +744,7 @@ data class StatusBarConfig(
         if (dualRowEnabled) count++
         if (fusedIconEnabled) count++
         if (centerShadeClock || clockEnabled || fontEnabled) count++
-        if (mobileHideSim1 || mobileHideSim2 || mobileHideOnWifi || mobileOnlyDataSim || mobileHideNoSim ||
-            mobileRealSignalLevel ||
+        if (mobileHideSim1 || mobileHideSim2 || mobileHideOnWifi || mobileOnlyDataSim || mobileHideNoSim || mobileRealSignalLevel ||
             mobileCustomTypeEnabled || fiveGa.enabled || mobileStandaloneType != 0 || mobileSwapTypeSignal ||
             mobileTypeFontMode != 0 || mobileTypeFontWeight >= 100 || mobileTypeSizeSp >= 1f ||
             mobileHideType || mobileHideTypeOnWifi || mobileHideActivity || mobileHideRoam || mobileHideSmallRoam ||
