@@ -361,7 +361,7 @@ class SmallScreenStrategy : HookStrategy {
                 val bounds = context.getSystemService(android.view.WindowManager::class.java)?.maximumWindowMetrics?.bounds ?: return
                 val width = bounds.width()
                 val outsideCorner = !fly.corners || minOf(startX, width - startX) > fly.cornerSize * density
-                if (!isPortrait || !bar.isShown || bar.alpha <= .1f || !outsideCorner) return
+                if (!isPortrait || !bar.isShown || GestureBars.wantedAlpha(bar) <= .1f || !outsideCorner) return
                 if (fly.hover) {
                     val height = bounds.height()
                     val barHeight = bar.height / density
