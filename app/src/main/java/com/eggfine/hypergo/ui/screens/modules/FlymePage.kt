@@ -19,6 +19,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import com.eggfine.flymeui.*
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.InstalledApps
 import com.eggfine.hypergo.hook.core.*
@@ -259,7 +260,7 @@ private fun Apps(@StringRes title: Int, @StringRes summary: Int, value: String, 
         var sort by remember { mutableStateOf(false) }
         val labels = remember(value) { names.map { InstalledApps.label(ctx, it) } }
         FlymeAction(stringResource(R.string.custom_order), labels.joinToString(stringResource(R.string.list_separator)), onClick = { sort = true })
-        FlymeOrderSheet(sort, stringResource(R.string.custom_order), names, { sort = false }) {
+        HyperGoFlymeAppOrder(sort, stringResource(R.string.custom_order), names, { sort = false }) {
             sort = false
             update(it.joinToString(","))
         }

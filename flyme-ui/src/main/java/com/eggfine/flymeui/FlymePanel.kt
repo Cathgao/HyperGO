@@ -1,4 +1,4 @@
-package com.eggfine.hypergo.ui.designsystem
+package com.eggfine.flymeui
 
 import android.view.HapticFeedbackConstants
 import androidx.compose.animation.AnimatedVisibility
@@ -49,10 +49,9 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.*
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -64,15 +63,14 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.WindowCompat
-import com.eggfine.hypergo.R
 import kotlinx.coroutines.flow.first
 
 /** Dialog buttons carry their weight in the text. The fill stays a faint tone, also for the main one. */
 @Composable
-internal fun FlymePanelButton(
+fun FlymePanelButton(
     text: String, click: () -> Unit, modifier: Modifier, primary: Boolean, destructive: Boolean, enabled: Boolean
 ) {
-    val accent = LocalHyperGoColors.current.accent
+    val accent = LocalFlymeColors.current.accent
     val ink = if (destructive) LocalFlymeTones.current.error else accent
     val background = if (destructive) Color(0x08FF0000) else if (primary) accent.copy(.05f) else LocalFlymeTones.current.button
     Box(modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(8.dp)).background(background)
@@ -85,11 +83,11 @@ internal fun FlymePanelButton(
 
 /** MzEditInputView: a filled field that looks the same with and without the cursor. */
 @Composable
-internal fun FlymePanelInput(
+fun FlymePanelInput(
     value: TextFieldValue, change: (TextFieldValue) -> Unit, placeholder: String,
     options: KeyboardOptions, actions: KeyboardActions, singleLine: Boolean, modifier: Modifier, error: String? = null
 ) {
-    val c = LocalHyperGoColors.current
+    val c = LocalFlymeColors.current
     val tones = LocalFlymeTones.current
     val shape = RoundedCornerShape(8.dp)
     Column {
@@ -116,8 +114,8 @@ internal fun FlymePanelInput(
  * One that covers the page has to show the messages of the page itself: [toasts].
  */
 @Composable
-internal fun FlymeWindow(
-    show: Boolean, dismiss: () -> Unit, enter: suspend () -> Unit, leave: suspend () -> Unit, onDark: Boolean = LocalIsDarkTheme.current,
+fun FlymeWindow(
+    show: Boolean, dismiss: () -> Unit, enter: suspend () -> Unit, leave: suspend () -> Unit, onDark: Boolean = LocalFlymeColors.current.isDark,
     toasts: Boolean = false,
     content: @Composable () -> Unit
 ) {
@@ -154,7 +152,7 @@ internal fun FlymeWindow(
 
 /** Shades the page behind a window and closes it on a touch. */
 @Composable
-internal fun FlymeScrim(color: Color, amount: () -> Float, dismiss: () -> Unit) {
+fun FlymeScrim(color: Color, amount: () -> Float, dismiss: () -> Unit) {
     Spacer(Modifier.fillMaxSize().drawBehind { drawRect(color, alpha = amount().coerceIn(0f, 1f)) }
         .clickable(remember { MutableInteractionSource() }, null, onClick = dismiss).clearAndSetSemantics {})
 }
@@ -164,7 +162,7 @@ private val SheetOut = CubicBezierEasing(.33f, 0f, .67f, 1f)
 
 /** Dialog text stands in the middle while it fits on one line and starts at the edge otherwise. */
 @Composable
-internal fun FlymeDialogText(text: String, modifier: Modifier, color: Color, size: TextUnit, line: TextUnit, weight: FontWeight = FontWeight.Normal) {
+fun FlymeDialogText(text: String, modifier: Modifier, color: Color, size: TextUnit, line: TextUnit, weight: FontWeight = FontWeight.Normal) {
     var single by remember(text) { mutableStateOf(true) }
     Text(text, modifier.fillMaxWidth(), color = color, fontSize = size, lineHeight = line, fontWeight = weight,
         textAlign = if (single) TextAlign.Center else TextAlign.Start, onTextLayout = { single = it.lineCount <= 1 })
@@ -175,10 +173,10 @@ internal fun FlymeDialogText(text: String, modifier: Modifier, color: Color, siz
  * [gap] lies between the title and the content, [foot] below the content. With [toasts], messages of the page show above it.
  */
 @Composable
-internal fun FlymeSheet(
+fun FlymeSheet(
     show: Boolean, title: String, dismiss: () -> Unit, gap: Dp = 24.dp, foot: Dp = 24.dp, toasts: Boolean = false, content: @Composable ColumnScope.() -> Unit
 ) {
-    val c = LocalHyperGoColors.current
+    val c = LocalFlymeColors.current
     val dim = LocalFlymeTones.current.dim
     val away = remember { Animatable(1f) }
     var height by remember { mutableIntStateOf(0) }
@@ -211,10 +209,10 @@ internal fun FlymeSheet(
 
 /** MzListPreferenceDialogFragmentCompat: a touch on a line settles the choice, the foot of the panel leaves it as it was. */
 @Composable
-internal fun FlymeChoiceSheet(
+fun FlymeChoiceSheet(
     show: Boolean, title: String, options: List<String>, selected: Int, dismiss: () -> Unit, again: Boolean = false, select: (Int) -> Unit
 ) = FlymeSheet(show, title, dismiss, gap = 22.dp, foot = 0.dp) {
-    val c = LocalHyperGoColors.current
+    val c = LocalFlymeColors.current
     LazyColumn(Modifier.weight(1f, fill = false).selectableGroup(), rememberLazyListState((selected - 3).coerceAtLeast(0))) {
         items(options.size) { i ->
             val checked = i == selected
@@ -227,50 +225,53 @@ internal fun FlymeChoiceSheet(
                 }.padding(horizontal = 21.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 Text(options[i], Modifier.weight(1f), color = ink, fontSize = 17.sp, lineHeight = 23.sp)
-                if (checked) Icon(painterResource(R.drawable.flyme_single_choice), null, Modifier.padding(start = 12.dp).size(24.dp), ink)
+                if (checked) Icon(painterResource(LocalFlymeIcons.current.chosen), null, Modifier.padding(start = 12.dp).size(24.dp), ink)
             }
         }
     }
     Spacer(Modifier.height(12.dp))
-    FlymeFootAction(stringResource(R.string.cancel), dismiss)
+    FlymeFootAction(LocalFlymeTexts.current.cancel, dismiss)
 }
 
 /** Lines that act at a touch, with the same foot as a choice. */
 @Composable
-internal fun FlymeActionSheet(show: Boolean, title: String, actions: List<Triple<String, Boolean, () -> Unit>>, dismiss: () -> Unit) =
+fun FlymeActionSheet(show: Boolean, title: String, actions: List<FlymeMenuItem>, dismiss: () -> Unit) =
     FlymeSheet(show, title, dismiss, gap = 22.dp, foot = 0.dp) {
         LazyColumn(Modifier.weight(1f, fill = false)) {
             items(actions.size) { i ->
-                val (text, destructive, click) = actions[i]
-                Box(Modifier.fillMaxWidth().heightIn(min = 60.dp).clickable(role = Role.Button) { dismiss(); click() }
+                val action = actions[i]
+                Box(Modifier.fillMaxWidth().heightIn(min = 60.dp).clickable(role = Role.Button) { dismiss(); action.click() }
                     .padding(horizontal = 21.dp, vertical = 10.dp), contentAlignment = Alignment.CenterStart) {
-                    Text(text, color = if (destructive) LocalFlymeTones.current.error else LocalHyperGoColors.current.primaryText,
+                    Text(action.text, color = if (action.destructive) LocalFlymeTones.current.error else LocalFlymeColors.current.primaryText,
                         fontSize = 17.sp, lineHeight = 23.sp, fontWeight = FontWeight.Medium)
                 }
             }
         }
         Spacer(Modifier.height(12.dp))
-        FlymeFootAction(stringResource(R.string.cancel), dismiss)
+        FlymeFootAction(LocalFlymeTexts.current.cancel, dismiss)
     }
 
 /** Below a list the button spans the whole foot of the panel. */
 @Composable
-internal fun FlymeFootAction(text: String, click: () -> Unit) {
+fun FlymeFootAction(text: String, click: () -> Unit) {
     Box(Modifier.fillMaxWidth().heightIn(min = 60.dp).clickable(role = Role.Button, onClick = click).padding(horizontal = 18.dp),
         contentAlignment = Alignment.Center) {
-        Text(text, color = LocalHyperGoColors.current.accent, fontSize = 17.sp, lineHeight = 22.sp,
+        Text(text, color = LocalFlymeColors.current.accent, fontSize = 17.sp, lineHeight = 22.sp,
             fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
     }
 }
 
-/** Flyme's filled seek bar has a 22 dp track, an inset 14 dp dot and no external thumb. */
+/**
+ * Flyme's filled seek bar has a 22 dp track, an inset 14 dp dot and no external thumb. A touch on [label], its value,
+ * asks for an [exact] one.
+ */
 @Composable
-internal fun FlymeSeekBar(
+fun FlymeSeekBar(
     title: String, value: Float, range: ClosedFloatingPointRange<Float>, label: String,
-    enabled: Boolean, highlighted: Boolean, change: (Float) -> Unit, finish: () -> Unit,
-    exact: () -> Unit, reset: (() -> Unit)?
+    enabled: Boolean, change: (Float) -> Unit, finish: () -> Unit,
+    exact: () -> Unit, reset: (() -> Unit)?, modifier: Modifier = Modifier
 ) {
-    val c = LocalHyperGoColors.current
+    val c = LocalFlymeColors.current
     val tones = LocalFlymeTones.current
     val view = LocalView.current
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
@@ -294,11 +295,11 @@ internal fun FlymeSeekBar(
         change(range.start + span * at)
     }
     val tap by rememberUpdatedState<(Float) -> Unit> { move(it); finish() }
-    Column(Modifier.fillMaxWidth().hyperGoSearchHighlight(highlighted).padding(horizontal = 16.dp).padding(bottom = 8.dp)) {
+    Column(Modifier.fillMaxWidth().then(modifier).padding(horizontal = 16.dp).padding(bottom = 8.dp)) {
         Row(Modifier.fillMaxWidth().heightIn(min = 38.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             SeekLabel(title, c.secondaryText, Modifier.weight(1f))
-            if (reset != null) SeekLabel(stringResource(R.string.reset), c.secondaryText,
+            if (reset != null) SeekLabel(LocalFlymeTexts.current.reset, c.secondaryText,
                 Modifier.clickable(remember { MutableInteractionSource() }, FlymeIconPress, role = Role.Button, onClick = reset).padding(vertical = 10.dp))
             SeekLabel(label, c.accent, Modifier.clickable(remember { MutableInteractionSource() }, FlymeIconPress,
                 enabled = enabled, role = Role.Button, onClick = exact).padding(vertical = 10.dp))

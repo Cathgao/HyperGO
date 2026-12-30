@@ -22,3 +22,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "HyperGO"
 include(":app")
+include(":flyme-ui")

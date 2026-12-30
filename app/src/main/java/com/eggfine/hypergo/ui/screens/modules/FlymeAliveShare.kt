@@ -34,6 +34,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.eggfine.flymeui.*
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.alive.*
 import com.eggfine.hypergo.data.BackupAndRestoreHelper
@@ -144,13 +145,13 @@ internal fun AliveImportSheet(show: Boolean, dismiss: () -> Unit, found: (List<A
     }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) read { textIn(context, uri) } }
     FlymeActionSheet(show, stringResource(R.string.alive_import_wallpaper), listOf(
-        Triple(stringResource(R.string.import_paste), false) {
+        FlymeMenuItem(stringResource(R.string.import_paste)) {
             val clip = context.getSystemService(ClipboardManager::class.java)?.primaryClip
             val text = clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString()
             read { text }
             Unit
         },
-        Triple(stringResource(R.string.import_open), false) { picker.launch(arrayOf("*/*")) }
+        FlymeMenuItem(stringResource(R.string.import_open)) { picker.launch(arrayOf("*/*")) }
     ), dismiss)
 }
 

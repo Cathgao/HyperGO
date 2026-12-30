@@ -22,6 +22,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import com.eggfine.flymeui.*
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.alive.*
 import com.eggfine.hypergo.alive.AliveSchedule.Mode
@@ -100,7 +101,7 @@ internal fun AliveScheduleGroup(settings: AliveSettings, mine: List<AliveDesign>
         choosing = false
         put(schedule.copy(list = it))
     }
-    FlymeTimeSheet(timing, stringResource(R.string.alive_auto_at), schedule.at, { timing = false }) {
+    HyperGoFlymeTime(timing, stringResource(R.string.alive_auto_at), schedule.at, { timing = false }) {
         timing = false
         put(schedule.copy(at = it))
     }
@@ -123,14 +124,14 @@ private fun PartSheets(part: Part?, all: List<Part>, known: List<AliveWallpaper>
     var choosing by remember { mutableStateOf<Part?>(null) }
     val toast = flymeToast()
     FlymeActionSheet(part != null, shown?.from?.text().orEmpty(), if (shown == null) emptyList() else listOfNotNull(
-        Triple(stringResource(R.string.alive_auto_change_time), false) { timing = shown },
-        Triple(stringResource(R.string.alive_auto_change_wallpaper), false) { choosing = shown },
+        FlymeMenuItem(stringResource(R.string.alive_auto_change_time)) { timing = shown },
+        FlymeMenuItem(stringResource(R.string.alive_auto_change_wallpaper)) { choosing = shown },
         // One has to stay, or there would be nothing to change to.
-        if (all.size < 2) null else Triple(stringResource(R.string.light_delete), true) { change(shown, null) }
+        if (all.size < 2) null else FlymeMenuItem(stringResource(R.string.light_delete), destructive = true) { change(shown, null) }
     ), dismiss)
-    FlymeTimeSheet(timing != null, stringResource(R.string.alive_auto_change_time), (timing ?: shown)?.from ?: LocalTime.NOON, { timing = null }) { at ->
-        val old = timing ?: return@FlymeTimeSheet
-        if (all.any { it.from == at && it != old }) return@FlymeTimeSheet toast(R.string.alive_auto_taken, false)
+    HyperGoFlymeTime(timing != null, stringResource(R.string.alive_auto_change_time), (timing ?: shown)?.from ?: LocalTime.NOON, { timing = null }) { at ->
+        val old = timing ?: return@HyperGoFlymeTime
+        if (all.any { it.from == at && it != old }) return@HyperGoFlymeTime toast(R.string.alive_auto_taken, false)
         timing = null
         change(old, old.copy(from = at))
     }

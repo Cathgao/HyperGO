@@ -1,4 +1,4 @@
-package com.eggfine.hypergo.ui.designsystem
+package com.eggfine.flymeui
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
@@ -28,11 +28,11 @@ import androidx.compose.ui.unit.*
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.launch
 import kotlin.math.PI
 import kotlin.math.pow
 import kotlin.math.sin
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 
 /**
  * Hangs a panel from its button. [inset] is empty room around the panel, [margin] the distance of the panel
@@ -60,7 +60,8 @@ internal class FlymePopupPosition(
     }
 }
 
-internal class FlymeMenuItem(val text: String, val click: () -> Unit)
+/** A line of a menu or of [FlymeActionSheet]. The sheet warns with the colour of one that is [destructive]. */
+class FlymeMenuItem(val text: String, val destructive: Boolean = false, val click: () -> Unit)
 
 /** FlymeSpringInterpolator of the firmware: swings a little past the end. */
 internal val FlymeSpring = Easing { t ->
@@ -72,7 +73,7 @@ private val Fade = CubicBezierEasing(.65f, 0f, .35f, 1f)
 
 /** The overflow menu of the title bar. It grows out of its upper outer corner. */
 @Composable
-internal fun FlymeMenu(show: Boolean, title: String, items: List<FlymeMenuItem>, dismiss: () -> Unit) {
+fun FlymeMenu(show: Boolean, title: String, items: List<FlymeMenuItem>, dismiss: () -> Unit) {
     var open by remember { mutableStateOf(false) }
     SideEffect { if (show) open = true }
     if (!show && !open) return
@@ -85,7 +86,7 @@ internal fun FlymeMenu(show: Boolean, title: String, items: List<FlymeMenuItem>,
         with(density) { FlymePopupPosition(0, top, bottom, 14.dp.roundToPx(), 16.dp.roundToPx()) }
     }
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val colors = LocalHyperGoColors.current
+    val colors = LocalFlymeColors.current
     val shape = RoundedCornerShape(16.dp)
     val fade = remember { Animatable(0f) }
     val grow = remember { Animatable(.8f) }

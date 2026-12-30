@@ -1,4 +1,4 @@
-package com.eggfine.hypergo.ui.designsystem
+package com.eggfine.flymeui
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -29,10 +29,8 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.customActions
@@ -43,14 +41,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
-import com.eggfine.hypergo.R
-import com.eggfine.hypergo.data.InstalledApps
 import kotlin.math.roundToInt
 
 /** AloneTabContainer: separate capsules. Their fill fades over, the text changes at once. */
 @Composable
-internal fun FlymeTabs(names: List<String>, selected: Int, modifier: Modifier = Modifier, select: (Int) -> Unit) {
-    val c = LocalHyperGoColors.current
+fun FlymeTabs(names: List<String>, selected: Int, modifier: Modifier = Modifier, select: (Int) -> Unit) {
+    val c = LocalFlymeColors.current
     val tones = LocalFlymeTones.current
     Row(modifier.fillMaxWidth().heightIn(min = 55.dp).padding(horizontal = 15.dp, vertical = 8.dp).selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
@@ -68,13 +64,13 @@ internal fun FlymeTabs(names: List<String>, selected: Int, modifier: Modifier = 
 
 /** MzButton: the one main action of a page. */
 @Composable
-internal fun FlymeFootButton(text: String, enabled: Boolean, modifier: Modifier = Modifier, click: () -> Unit) {
+fun FlymeFootButton(text: String, enabled: Boolean, modifier: Modifier = Modifier, click: () -> Unit) {
     val tones = LocalFlymeTones.current
     val source = remember { MutableInteractionSource() }
     val hold by rememberFlymeHold(source)
     Box(modifier.widthIn(max = 420.dp).fillMaxWidth().heightIn(min = 48.dp)
         .graphicsLayer { scaleX = 1f - .05f * hold; scaleY = scaleX }
-        .clip(RoundedCornerShape(12.dp)).background(if (enabled) LocalHyperGoColors.current.accent else tones.track)
+        .clip(RoundedCornerShape(12.dp)).background(if (enabled) LocalFlymeColors.current.accent else tones.track)
         .clickable(source, FlymePress(tones.pressed), enabled, role = Role.Button, onClick = click)
         .padding(horizontal = 16.dp, vertical = 12.dp), contentAlignment = Alignment.Center) {
         Text(text, color = if (enabled) tones.onBrand else tones.offText, fontSize = 17.sp, lineHeight = 23.sp,
@@ -84,8 +80,8 @@ internal fun FlymeFootButton(text: String, enabled: Boolean, modifier: Modifier 
 
 /** LoadingView with the text below its ring. */
 @Composable
-internal fun FlymeLoading(modifier: Modifier = Modifier) {
-    val c = LocalHyperGoColors.current
+fun FlymeLoading(modifier: Modifier = Modifier) {
+    val c = LocalFlymeColors.current
     val soft = LocalFlymeTones.current.soft
     val turn by rememberInfiniteTransition(label = "loading").animateFloat(0f, 1f, infiniteRepeatable(tween(1760, easing = LinearEasing)), label = "turn")
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -98,62 +94,63 @@ internal fun FlymeLoading(modifier: Modifier = Modifier) {
             drawArc(soft, 0f, 360f, false, at, box, style = Stroke(line))
             drawArc(c.accent, start, sweep, false, at, box, style = Stroke(line, cap = StrokeCap.Round))
         }
-        Text(stringResource(R.string.loading_apps), color = c.secondaryText, fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.Medium)
+        Text(LocalFlymeTexts.current.loading, color = c.secondaryText, fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.Medium)
     }
 }
 
 /** A row that acts at once instead of leading on. It has no arrow and speaks in the accent. */
 @Composable
-internal fun FlymeCommand(title: String, summary: String? = null, enabled: Boolean = true, click: () -> Unit) {
-    val c = LocalHyperGoColors.current
+fun FlymeCommand(title: String, summary: String? = null, enabled: Boolean = true, click: () -> Unit) {
+    val c = LocalFlymeColors.current
     val ink = c.accent
-    Column(Modifier.fillMaxWidth().hyperGoSearchHighlight(LocalHighlightedItemTitle.current == title)
+    Column(Modifier.fillMaxWidth().then(LocalFlymeRowModifier.current(title))
         .clickable(enabled, role = Role.Button, onClick = click).padding(16.dp)) {
         Text(title, color = if (enabled) ink else ink.copy(.2f), fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.Medium)
         if (!summary.isNullOrBlank()) Text(summary, color = c.secondaryText, fontSize = 14.sp, lineHeight = 20.sp)
     }
 }
 
-/** Apps in the order in which they appear. A line follows the finger on its handle. */
+/** Things in the order in which they appear, known by their [keys]. A line follows the finger on its handle. */
 @Composable
-internal fun FlymeOrderSheet(show: Boolean, title: String, packages: List<String>, dismiss: () -> Unit, confirm: (List<String>) -> Unit) =
+fun FlymeOrderSheet(
+    show: Boolean, title: String, keys: List<String>, dismiss: () -> Unit,
+    label: (key: String) -> String, icon: @Composable (key: String) -> Unit, confirm: (List<String>) -> Unit
+) =
     FlymeSheet(show, title, dismiss, gap = 22.dp) {
-        val context = LocalContext.current
-        val c = LocalHyperGoColors.current
+        val texts = LocalFlymeTexts.current
+        val c = LocalFlymeColors.current
         val strong = LocalFlymeTones.current.strong
         val view = LocalView.current
         val row = with(LocalDensity.current) { ROW.toPx() }
-        var order by remember { mutableStateOf(packages) }
+        var order by remember { mutableStateOf(keys) }
         var held by remember { mutableStateOf<String?>(null) }
         var shift by remember { mutableFloatStateOf(0f) }
-        fun move(pkg: String, by: Int): Boolean {
-            val from = order.indexOf(pkg)
+        fun move(one: String, by: Int): Boolean {
+            val from = order.indexOf(one)
             val to = from + by
             if (from < 0 || to !in order.indices) return false
             order = order.toMutableList().apply { add(to, removeAt(from)) }
             return true
         }
-        val up = stringResource(R.string.move_up)
-        val down = stringResource(R.string.move_down)
-        order.forEach { pkg ->
-            key(pkg) {
-                val label = remember { InstalledApps.label(context, pkg) }
-                Row(Modifier.fillMaxWidth().height(ROW).zIndex(if (held == pkg) 1f else 0f)
-                    .graphicsLayer { translationY = if (held == pkg) shift else 0f }
-                    .background(if (held == pkg) c.elevatedSurface else c.cardSurface).padding(start = 21.dp, end = 9.dp)
+        order.forEach { one ->
+            key(one) {
+                val name = remember { label(one) }
+                Row(Modifier.fillMaxWidth().height(ROW).zIndex(if (held == one) 1f else 0f)
+                    .graphicsLayer { translationY = if (held == one) shift else 0f }
+                    .background(if (held == one) c.elevatedSurface else c.cardSurface).padding(start = 21.dp, end = 9.dp)
                     .semantics(mergeDescendants = true) {
-                        customActions = listOf(CustomAccessibilityAction(up) { move(pkg, -1) }, CustomAccessibilityAction(down) { move(pkg, 1) })
+                        customActions = listOf(CustomAccessibilityAction(texts.moveUp) { move(one, -1) }, CustomAccessibilityAction(texts.moveDown) { move(one, 1) })
                     },
                     verticalAlignment = Alignment.CenterVertically) {
-                    FlymeAppIcon(pkg, null, 36.dp)
-                    Text(label, Modifier.weight(1f).padding(horizontal = 16.dp), color = c.primaryText, fontSize = 17.sp, lineHeight = 22.sp,
+                    icon(one)
+                    Text(name, Modifier.weight(1f).padding(horizontal = 16.dp), color = c.primaryText, fontSize = 17.sp, lineHeight = 22.sp,
                         maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Canvas(Modifier.size(48.dp).pointerInput(pkg) {
-                        detectVerticalDragGestures(onDragStart = { held = pkg; shift = 0f }, onDragEnd = { held = null }, onDragCancel = { held = null }) { change, y ->
+                    Canvas(Modifier.size(48.dp).pointerInput(one) {
+                        detectVerticalDragGestures(onDragStart = { held = one; shift = 0f }, onDragEnd = { held = null }, onDragCancel = { held = null }) { change, y ->
                             change.consume()
                             shift += y
                             val steps = (shift / row).roundToInt()
-                            if (steps != 0 && move(pkg, steps)) {
+                            if (steps != 0 && move(one, steps)) {
                                 shift -= steps * row
                                 view.performHapticFeedback(android.view.HapticFeedbackConstants.SEGMENT_TICK)
                             }
@@ -166,8 +163,8 @@ internal fun FlymeOrderSheet(show: Boolean, title: String, packages: List<String
             }
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(top = 24.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            FlymePanelButton(stringResource(R.string.cancel), dismiss, Modifier.weight(1f), primary = false, destructive = false, enabled = true)
-            FlymePanelButton(stringResource(R.string.ok), { confirm(order) }, Modifier.weight(1f), primary = true, destructive = false, enabled = true)
+            FlymePanelButton(texts.cancel, dismiss, Modifier.weight(1f), primary = false, destructive = false, enabled = true)
+            FlymePanelButton(texts.ok, { confirm(order) }, Modifier.weight(1f), primary = true, destructive = false, enabled = true)
         }
     }
 

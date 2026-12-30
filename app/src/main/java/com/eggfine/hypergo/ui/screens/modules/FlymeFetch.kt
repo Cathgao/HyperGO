@@ -41,15 +41,15 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.WindowCompat
+import com.eggfine.flymeui.FlymeFootButton
+import com.eggfine.flymeui.LocalFlymeTones
+import com.eggfine.flymeui.flymeToast
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.FlymePack
 import com.eggfine.hypergo.data.Packs
-import com.eggfine.hypergo.ui.designsystem.FlymeFootButton
-import com.eggfine.hypergo.ui.designsystem.FlymeTheme
-import com.eggfine.hypergo.ui.designsystem.LocalFlymeTones
+import com.eggfine.hypergo.ui.designsystem.HyperGoFlymeTheme
 import com.eggfine.hypergo.ui.designsystem.LocalHyperGoColors
 import com.eggfine.hypergo.ui.designsystem.LocalIsDarkTheme
-import com.eggfine.hypergo.ui.designsystem.flymeToast
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -164,7 +164,7 @@ internal fun FlymeFetchWindow(packs: List<FlymePack>, title: String, text: Strin
             onDispose { }
         }
         // The first visit asks before the page with its colours is there.
-        FlymeTheme {
+        HyperGoFlymeTheme {
             Box(Modifier.fillMaxSize().background(LocalHyperGoColors.current.pageBackground).windowInsetsPadding(WindowInsets.safeDrawing), contentAlignment = Alignment.Center) {
                 FlymeFetch(packs, title, text, Modifier.widthIn(max = 480.dp)) { FlymeTextButton(stringResource(R.string.fly_fetch_later), click = later) }
             }

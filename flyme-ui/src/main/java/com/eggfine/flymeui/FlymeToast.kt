@@ -1,4 +1,4 @@
-package com.eggfine.hypergo.ui.designsystem
+package com.eggfine.flymeui
 
 import android.widget.Toast
 import androidx.annotation.StringRes
@@ -33,18 +33,18 @@ import kotlinx.coroutines.launch
 
 /** Short messages in the look of Flyme. [done] shows the tick in the middle of the screen. */
 @Stable
-internal class FlymeToasts {
+class FlymeToasts {
     class Note(@StringRes val text: Int, val done: Boolean, val long: Boolean)
 
     var note by mutableStateOf<Note?>(null)
     fun show(@StringRes text: Int, done: Boolean = false, long: Boolean = false) { note = Note(text, done, long) }
 }
 
-internal val LocalFlymeToasts = staticCompositionLocalOf<FlymeToasts?> { null }
+val LocalFlymeToasts = staticCompositionLocalOf<FlymeToasts?> { null }
 
-/** Falls back to the message of the system where the page is not one of the topic. */
+/** Falls back to the message of the system outside of a [FlymeScaffold]. */
 @Composable
-internal fun flymeToast(): (text: Int, done: Boolean) -> Unit {
+fun flymeToast(): (text: Int, done: Boolean) -> Unit {
     val toasts = LocalFlymeToasts.current
     val context = LocalContext.current
     return remember(toasts, context) {
@@ -61,7 +61,7 @@ private val Grow = CubicBezierEasing(.3f, 1.15f, .3f, 1f)
 @Composable
 internal fun BoxScope.FlymeToastHost(toasts: FlymeToasts) {
     val note = toasts.note ?: return
-    val c = LocalHyperGoColors.current
+    val c = LocalFlymeColors.current
     val fade = remember(note) { Animatable(0f) }
     val grow = remember(note) { Animatable(.8f) }
     LaunchedEffect(note) {
@@ -98,7 +98,7 @@ internal fun BoxScope.FlymeToastHost(toasts: FlymeToasts) {
         Box(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 54.dp).then(panel)
             .widthIn(min = 128.dp).padding(horizontal = 18.dp, vertical = 12.dp), contentAlignment = Alignment.Center) {
             Text(stringResource(note.text), Modifier.widthIn(max = 284.dp),
-                color = if (LocalIsDarkTheme.current) Color.White else Color.Black, fontSize = 14.sp, lineHeight = 20.sp,
+                color = if (c.isDark) Color.White else Color.Black, fontSize = 14.sp, lineHeight = 20.sp,
                 fontWeight = FontWeight.Medium, textAlign = if (single) TextAlign.Center else TextAlign.Start,
                 maxLines = 3, overflow = TextOverflow.Ellipsis, onTextLayout = { single = it.lineCount <= 1 })
         }

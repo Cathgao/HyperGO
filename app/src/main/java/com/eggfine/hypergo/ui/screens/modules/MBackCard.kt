@@ -28,25 +28,25 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import com.eggfine.flymeui.FlymeChoice
+import com.eggfine.flymeui.FlymeCommand
+import com.eggfine.flymeui.FlymeGroup
+import com.eggfine.flymeui.FlymeToggle
+import com.eggfine.flymeui.LocalFlymeTones
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.hook.core.GestureNavConfig
 import com.eggfine.hypergo.hook.core.MBackAction
 import com.eggfine.hypergo.hook.rules.gesture.MBackButton
 import com.eggfine.hypergo.hook.rules.gesture.MBackGesture
-import com.eggfine.hypergo.ui.designsystem.FlymeTheme
+import com.eggfine.hypergo.ui.designsystem.HyperGoFlymeTheme
 import com.eggfine.hypergo.hook.rules.gesture.mBackInk
-import com.eggfine.hypergo.ui.designsystem.FlymeCommand
-import com.eggfine.hypergo.ui.designsystem.LocalFlymeTones
-import com.eggfine.hypergo.ui.designsystem.FlymeGroup
-import com.eggfine.hypergo.ui.designsystem.FlymeChoice
-import com.eggfine.hypergo.ui.designsystem.FlymeToggle
 import com.eggfine.hypergo.ui.designsystem.HyperGoSliderItem
 import kotlin.math.roundToInt
 import com.eggfine.hypergo.ui.designsystem.LocalHyperGoColors
 import kotlinx.coroutines.delay
 
 @Composable
-internal fun MBackCard(nav: GestureNavConfig, onUpdate: UpdateSystem, showSwitch: Boolean = true) = FlymeTheme {
+internal fun MBackCard(nav: GestureNavConfig, onUpdate: UpdateSystem, showSwitch: Boolean = true) = HyperGoFlymeTheme {
     FlymeGroup {
         if (showSwitch) FlymeToggle(
             title = stringResource(R.string.mback_title),

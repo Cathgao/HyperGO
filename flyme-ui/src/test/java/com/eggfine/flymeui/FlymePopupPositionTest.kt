@@ -1,10 +1,9 @@
-package com.eggfine.hypergo.ui
+package com.eggfine.flymeui
 
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
-import com.eggfine.hypergo.ui.designsystem.FlymePopupPosition
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

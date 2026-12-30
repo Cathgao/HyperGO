@@ -1,4 +1,4 @@
-package com.eggfine.hypergo.ui.designsystem
+package com.eggfine.flymeui
 
 import android.content.Context
 import android.media.AudioAttributes
@@ -27,7 +27,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -38,31 +37,35 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.eggfine.hypergo.R
-import com.eggfine.hypergo.data.FlymePack
-import kotlinx.coroutines.launch
 import java.io.File
 import java.time.LocalTime
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 
-/** TimePicker2 of Flyme in a panel: two wheels that go round, always with 24 hours. */
+/**
+ * TimePicker2 of Flyme in a panel: two wheels that go round, always with 24 hours. [tick] is the sound of each step.
+ * They are silent without it, and when the phone is.
+ */
 @Composable
-internal fun FlymeTimeSheet(show: Boolean, title: String, start: LocalTime, dismiss: () -> Unit, confirm: (LocalTime) -> Unit) =
+fun FlymeTimeSheet(
+    show: Boolean, title: String, start: LocalTime, dismiss: () -> Unit, tick: File? = null, confirm: (LocalTime) -> Unit
+) =
     FlymeSheet(show, title, dismiss, gap = 14.dp, toasts = true) {
         val hour = rememberWheel(24, start.hour)
         val minute = rememberWheel(60, start.minute)
-        val sound = rememberWheelSound()
+        val sound = rememberWheelSound(tick)
+        val texts = LocalFlymeTexts.current
         // Hours come before minutes in every language.
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Row(Modifier.align(Alignment.CenterHorizontally)) {
-                Wheel(hour, 24, stringResource(R.string.time_hour), sound)
-                Wheel(minute, 60, stringResource(R.string.time_minute), sound)
+                Wheel(hour, 24, texts.hour, sound)
+                Wheel(minute, 60, texts.minute, sound)
             }
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(top = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            FlymePanelButton(stringResource(R.string.cancel), dismiss, Modifier.weight(1f), primary = false, destructive = false, enabled = true)
-            FlymePanelButton(stringResource(R.string.ok), { confirm(LocalTime.of(hour.middle.mod(24), minute.middle.mod(60))) }, Modifier.weight(1f),
+            FlymePanelButton(texts.cancel, dismiss, Modifier.weight(1f), primary = false, destructive = false, enabled = true)
+            FlymePanelButton(texts.ok, { confirm(LocalTime.of(hour.middle.mod(24), minute.middle.mod(60))) }, Modifier.weight(1f),
                 primary = true, destructive = false, enabled = true)
         }
     }
@@ -83,7 +86,7 @@ private fun rememberWheel(count: Int, start: Int) = rememberLazyListState(count 
 
 @Composable
 private fun Wheel(state: LazyListState, count: Int, unit: String, sound: () -> Unit) {
-    val c = LocalHyperGoColors.current
+    val c = LocalFlymeColors.current
     val view = LocalView.current
     val scope = rememberCoroutineScope()
     val pale = c.primaryText.copy(.1f)
@@ -125,22 +128,20 @@ private fun Wheel(state: LazyListState, count: Int, unit: String, sound: () -> U
     }
 }
 
-/** The step of the wheel, out of Flyme's firmware. Silent without the sounds, and when the phone is. */
 @Composable
-private fun rememberWheelSound(): () -> Unit {
+private fun rememberWheelSound(tick: File?): () -> Unit {
     val context = LocalContext.current
-    val sound = remember { WheelSound(context) }
+    val sound = remember(tick) { WheelSound(context, tick) }
     DisposableEffect(sound) { onDispose(sound::release) }
     return sound::play
 }
 
-private class WheelSound(context: Context) {
-    private val file = File(FlymePack.SOUNDS.home(context), "sound_wheel.ogg")
-    private val pool = if (!file.isFile || context.getSystemService(AudioManager::class.java).ringerMode != AudioManager.RINGER_MODE_NORMAL) null
+private class WheelSound(context: Context, file: File?) {
+    private val pool = if (file?.isFile != true || context.getSystemService(AudioManager::class.java).ringerMode != AudioManager.RINGER_MODE_NORMAL) null
         else SoundPool.Builder().setMaxStreams(3).setAudioAttributes(
             AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
         ).build()
-    private val id = pool?.load(file.path, 1) ?: 0
+    private val id = if (file == null) 0 else pool?.load(file.path, 1) ?: 0
 
     fun play() { pool?.play(id, .8f, .8f, 0, 0, 1f) }
     fun release() { pool?.release() }

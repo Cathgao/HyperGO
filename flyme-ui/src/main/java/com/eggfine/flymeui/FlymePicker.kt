@@ -1,6 +1,5 @@
-package com.eggfine.hypergo.ui.designsystem
+package com.eggfine.flymeui
 
-import android.content.Context
 import android.graphics.BitmapFactory
 import android.graphics.drawable.AdaptiveIconDrawable
 import android.icu.text.AlphabeticIndex
@@ -32,6 +31,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -51,7 +51,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -60,24 +59,20 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
 import androidx.core.graphics.drawable.toBitmap
-import com.eggfine.hypergo.R
-import com.eggfine.hypergo.data.FlymePack
-import com.eggfine.hypergo.data.InstalledApp
+import java.util.Locale
+import kotlin.math.min
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.Locale
-import java.util.zip.ZipFile
-import kotlin.math.min
 
 /**
  * The LitePopup of Flyme Settings: a control title bar over an indexed list, rounded at the top. A pull at the
  * top of the list or on the title takes the window along.
  */
 @Composable
-internal fun FlymePickerWindow(show: Boolean, dismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+fun FlymePickerWindow(show: Boolean, dismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     val tones = LocalFlymeTones.current
     val scope = rememberCoroutineScope()
     val away = remember { Animatable(1f) }
@@ -144,8 +139,8 @@ private val ShadeCurve = CubicBezierEasing(.33f, 0f, .67f, 1f)
 
 /** Several may be ticked: a ring that fills with the accent. */
 @Composable
-internal fun FlymeCheck(checked: Boolean, modifier: Modifier = Modifier) {
-    val c = LocalHyperGoColors.current
+fun FlymeCheck(checked: Boolean, modifier: Modifier = Modifier) {
+    val c = LocalFlymeColors.current
     val tones = LocalFlymeTones.current
     Canvas(modifier.size(24.dp)) {
         if (checked) {
@@ -162,58 +157,54 @@ internal fun DrawScope.drawTick(ink: Color) {
         ink, style = Stroke(1.7f * unit, cap = StrokeCap.Round, join = StrokeJoin.Round))
 }
 
-private data class AppGroup(val name: String, val apps: List<InstalledApp>)
+/** Something to pick, known by its [key], which a search finds as well. It is [showsKey] below the name when needed or asked for. */
+@Immutable
+data class FlymePickerItem(val key: String, val label: String, val showsKey: Boolean = false)
 
-private fun groupApps(apps: List<InstalledApp>, current: List<String>): List<AppGroup> {
+private data class Group(val name: String, val items: List<FlymePickerItem>)
+
+private fun group(items: List<FlymePickerItem>, current: List<String>): List<Group> {
     val alphabet = AlphabeticIndex<Any>(Locale.SIMPLIFIED_CHINESE).addLabels(Locale.ENGLISH).buildImmutableIndex()
     val pinned = current.toSet()
-    return apps.groupBy { app ->
-        if (app.packageName in pinned) "★"
+    return items.groupBy { item ->
+        if (item.key in pinned) "★"
         else {
-            val index = alphabet.getBucketIndex(app.label)
+            val index = alphabet.getBucketIndex(item.label)
             alphabet.getBucket(index)?.label?.takeIf { it.length == 1 && it[0] in 'A'..'Z' } ?: "#"
         }
-    }.map { AppGroup(it.key, it.value) }.sortedBy { when (it.name) { "★" -> 0; "#" -> 99; else -> it.name[0].code } }
+    }.map { Group(it.key, it.value) }.sortedBy { when (it.name) { "★" -> 0; "#" -> 99; else -> it.name[0].code } }
 }
 
-/** The icons that Flyme drew for these packages, still compressed. There are none before they have been downloaded. */
-internal fun themeIcons(context: Context, wanted: Set<String>): Map<String, ByteArray> {
-    if (!FlymePack.ICONS.isHere(context)) return emptyMap()
-    return ZipFile(FlymePack.ICONS.home(context)).use { zip ->
-        wanted.mapNotNull(zip::getEntry).associate { entry -> entry.name to zip.getInputStream(entry).use { it.readBytes() } }
-    }
-}
-
+/**
+ * What belongs into a [FlymePickerWindow]: a searchable list by letters, in which the [initial] choice comes first.
+ * [foot] follows after the last one and gets what is chosen by then.
+ */
 @Composable
-internal fun ColumnScope.FlymePickerContent(
-    title: String, initial: List<String>, loading: Boolean, apps: List<InstalledApp>, multiple: Boolean,
-    onManual: (List<String>) -> Unit, cancel: () -> Unit, confirm: (List<String>) -> Unit
+fun ColumnScope.FlymePicker(
+    title: String, items: List<FlymePickerItem>, initial: List<String>, loading: Boolean, multiple: Boolean,
+    cancel: () -> Unit, confirm: (List<String>) -> Unit, icon: @Composable (key: String) -> Unit,
+    foot: (@Composable (chosen: List<String>) -> Unit)? = null
 ) {
-    val c = LocalHyperGoColors.current
-    val ctx = LocalContext.current
+    val texts = LocalFlymeTexts.current
+    val c = LocalFlymeColors.current
     val focus = LocalFocusManager.current
     var selected by remember { mutableStateOf(initial) }
     var query by remember { mutableStateOf("") }
     val list = rememberLazyListState()
-    val grouped by produceState<List<AppGroup>?>(null, apps, loading) {
-        if (!loading) value = withContext(Dispatchers.Default) { groupApps(apps, initial) }
-    }
-    val icons by produceState(emptyMap<String, ByteArray>(), apps) {
-        if (apps.isNotEmpty()) value = withContext(Dispatchers.IO) {
-            runCatching { themeIcons(ctx, apps.mapTo(hashSetOf()) { it.packageName }) }.getOrDefault(emptyMap())
-        }
+    val grouped by produceState<List<Group>?>(null, items, loading) {
+        if (!loading) value = withContext(Dispatchers.Default) { group(items, initial) }
     }
     val filtered = remember(grouped, query) {
         val key = query.trim()
         if (key.isEmpty()) grouped.orEmpty() else grouped.orEmpty().mapNotNull { group ->
-            val hits = group.apps.filter { it.label.contains(key, true) || it.packageName.contains(key, true) }
-            if (hits.isEmpty()) null else AppGroup(group.name, hits)
+            val hits = group.items.filter { it.label.contains(key, true) || it.key.contains(key, true) }
+            if (hits.isEmpty()) null else Group(group.name, hits)
         }
     }
-    val duplicates = remember(apps) { apps.groupingBy { it.label }.eachCount().filterValues { it > 1 }.keys }
+    val duplicates = remember(items) { items.groupingBy { it.label }.eachCount().filterValues { it > 1 }.keys }
     LaunchedEffect(query) { list.scrollToItem(0) }
     val tones = LocalFlymeTones.current
-    FlymePickerBar(if (multiple && selected.isNotEmpty()) stringResource(R.string.apps_selected, selected.size) else title,
+    FlymePickerBar(if (multiple && selected.isNotEmpty()) texts.selected(selected.size) else title,
         cancel, multiple || selected.isNotEmpty() || initial.isNotEmpty()) { confirm(selected) }
     FlymeSearchField(query, { query = it }, { focus.clearFocus() })
     val rail = query.isBlank() && filtered.size > 1
@@ -226,14 +217,14 @@ internal fun ColumnScope.FlymePickerContent(
                         Text(group.name, fontSize = 11.sp, lineHeight = 13.sp, color = Color.White)
                     }
                 }
-                items(group.apps, key = { it.packageName }) { app ->
-                    val pkg = app.packageName
-                    val checked = pkg in selected
+                items(group.items, key = { it.key }) { item ->
+                    val key = item.key
+                    val checked = key in selected
                     val choose = {
                         selected = when {
-                            checked -> selected - pkg
-                            multiple -> selected + pkg
-                            else -> listOf(pkg)
+                            checked -> selected - key
+                            multiple -> selected + key
+                            else -> listOf(key)
                         }
                     }
                     val interaction = if (multiple) Modifier.toggleable(checked, role = Role.Checkbox) { choose() }
@@ -241,27 +232,25 @@ internal fun ColumnScope.FlymePickerContent(
                     Row(Modifier.fillMaxWidth().heightIn(min = 74.dp).then(interaction)
                         .padding(start = 16.dp, end = 28.dp, top = 16.dp, bottom = 16.dp),
                         verticalAlignment = Alignment.CenterVertically) {
-                        FlymeAppIcon(pkg, icons[pkg])
+                        icon(key)
                         Column(Modifier.weight(1f).padding(horizontal = 16.dp)) {
-                            Text(app.label, color = c.primaryText, fontSize = 16.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            if (app.label in duplicates || query.isNotBlank() || app.label == stringResource(R.string.app_not_found_on_phone)) {
-                                Text(pkg, color = c.secondaryText, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(item.label, color = c.primaryText, fontSize = 16.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            if (item.showsKey || item.label in duplicates || query.isNotBlank()) {
+                                Text(key, color = c.secondaryText, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                         }
                         if (multiple) FlymeCheck(checked)
                         else Box(Modifier.size(24.dp)) {
-                            if (checked) Icon(painterResource(R.drawable.flyme_single_choice), null, tint = c.accent)
+                            if (checked) Icon(painterResource(LocalFlymeIcons.current.chosen), null, tint = c.accent)
                         }
                     }
                 }
             }
-            if (!loading && grouped != null) item(key = "manual") {
-                FlymeCommand(stringResource(R.string.enter_package_name)) { onManual(selected) }
-            }
+            if (foot != null && !loading && grouped != null) item(key = "foot") { foot(selected) }
         }
         if (loading || grouped == null) FlymeLoading(Modifier.align(Alignment.Center))
         else if (filtered.isEmpty()) BoxWithConstraints(Modifier.matchParentSize()) {
-            Text(stringResource(R.string.no_matching_apps), Modifier.align(Alignment.TopCenter).padding(top = maxHeight * .48f).widthIn(max = 256.dp),
+            Text(texts.nothingFound, Modifier.align(Alignment.TopCenter).padding(top = maxHeight * .48f).widthIn(max = 256.dp),
                 color = c.primaryText, fontSize = 16.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
         }
         if (rail) AlphabetRail(filtered, list)
@@ -270,13 +259,13 @@ internal fun ColumnScope.FlymePickerContent(
 
 /** The control title bar of a LitePopup. */
 @Composable
-internal fun FlymePickerBar(
-    title: String, cancel: () -> Unit, enabled: Boolean, ok: String = stringResource(R.string.ok), confirm: () -> Unit
+fun FlymePickerBar(
+    title: String, cancel: () -> Unit, enabled: Boolean, ok: String = LocalFlymeTexts.current.ok, confirm: () -> Unit
 ) {
     Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        PickerBarText(stringResource(R.string.cancel), true, cancel)
+        PickerBarText(LocalFlymeTexts.current.cancel, true, cancel)
         Text(title, Modifier.weight(1f), textAlign = TextAlign.Center, fontSize = 20.sp, lineHeight = 26.sp, fontWeight = FontWeight.Medium,
-            color = LocalHyperGoColors.current.primaryText, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            color = LocalFlymeColors.current.primaryText, maxLines = 2, overflow = TextOverflow.Ellipsis)
         PickerBarText(ok, enabled, confirm)
     }
 }
@@ -288,18 +277,18 @@ private fun PickerBarText(text: String, enabled: Boolean, click: () -> Unit) {
     Text(text, Modifier.graphicsLayer { alpha = 1f - .12f * hold }
         .clickable(source, null, enabled, role = Role.Button, onClick = click).padding(horizontal = 12.dp, vertical = 14.dp),
         fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.Medium,
-        color = if (enabled) LocalHyperGoColors.current.accent else LocalFlymeTones.current.hint)
+        color = if (enabled) LocalFlymeColors.current.accent else LocalFlymeTones.current.hint)
 }
 
 /** mc_search_layout: a 38 dp field in a 64 dp strip. */
 @Composable
-internal fun FlymeSearchField(query: String, change: (String) -> Unit, search: () -> Unit) {
-    val c = LocalHyperGoColors.current
+fun FlymeSearchField(query: String, change: (String) -> Unit, search: () -> Unit) {
+    val c = LocalFlymeColors.current
     val tones = LocalFlymeTones.current
     Box(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 20.dp), contentAlignment = Alignment.Center) {
         Row(Modifier.fillMaxWidth().heightIn(min = 38.dp).background(tones.track, RoundedCornerShape(8.dp))
             .padding(start = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(painterResource(R.drawable.flyme_ic_search), null, Modifier.size(18.dp), tones.strong)
+            Icon(painterResource(LocalFlymeIcons.current.search), null, Modifier.size(18.dp), tones.strong)
             Spacer(Modifier.width(5.dp))
             BasicTextField(query, change, Modifier.weight(1f).padding(vertical = 8.dp),
                 textStyle = TextStyle(color = c.primaryText, fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium),
@@ -308,7 +297,7 @@ internal fun FlymeSearchField(query: String, change: (String) -> Unit, search: (
                 keyboardActions = KeyboardActions(onSearch = { search() }),
                 decorationBox = { field ->
                     Box {
-                        if (query.isEmpty()) Text(stringResource(R.string.search_apps), fontSize = 15.sp, lineHeight = 21.sp,
+                        if (query.isEmpty()) Text(LocalFlymeTexts.current.search, fontSize = 15.sp, lineHeight = 21.sp,
                             fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, color = tones.strong)
                         field()
                     }
@@ -316,7 +305,7 @@ internal fun FlymeSearchField(query: String, change: (String) -> Unit, search: (
             if (query.isEmpty()) Spacer(Modifier.width(31.dp))
             else Box(Modifier.size(38.dp).clickable(remember { MutableInteractionSource() }, null, role = Role.Button) { change("") },
                 contentAlignment = Alignment.Center) {
-                Icon(painterResource(R.drawable.flyme_ic_cancel), stringResource(R.string.clear),
+                Icon(painterResource(LocalFlymeIcons.current.clear), LocalFlymeTexts.current.clear,
                     Modifier.size(16.dp).background(tones.strong, CircleShape).padding(3.dp), Color.White)
             }
         }
@@ -325,12 +314,12 @@ internal fun FlymeSearchField(query: String, change: (String) -> Unit, search: (
 
 /** Letters at the edge. While they are touched the letter under the finger shows large beside them. */
 @Composable
-private fun BoxScope.AlphabetRail(groups: List<AppGroup>, list: LazyListState) {
-    val c = LocalHyperGoColors.current
+private fun BoxScope.AlphabetRail(groups: List<Group>, list: LazyListState) {
+    val c = LocalFlymeColors.current
     val tones = LocalFlymeTones.current
     val view = LocalView.current
     val scope = rememberCoroutineScope()
-    val starts = remember(groups) { groups.runningFold(0) { n, group -> n + group.apps.size + 1 }.dropLast(1) }
+    val starts = remember(groups) { groups.runningFold(0) { n, group -> n + group.items.size + 1 }.dropLast(1) }
     val first by remember(starts) { derivedStateOf { starts.indexOfLast { it <= list.firstVisibleItemIndex } } }
     var chosen by remember(starts) { mutableIntStateOf(-1) }
     var held by remember { mutableStateOf(false) }
@@ -421,15 +410,16 @@ private object FlymeIconMask : Shape {
     }
 }
 
+/** The icon of an app in the shape of Flyme, or the picture that is [themed] for it. */
 @Composable
-internal fun FlymeAppIcon(pkg: String, themed: ByteArray?, size: Dp = 42.dp) {
+fun FlymeAppIcon(packageName: String, themed: ByteArray? = null, size: Dp = 42.dp) {
     val context = LocalContext.current
-    val icon by produceState<ImageBitmap?>(null, pkg, themed) {
+    val icon by produceState<ImageBitmap?>(null, packageName, themed) {
         value = withContext(Dispatchers.IO) {
             runCatching {
                 val packaged = themed?.let { BitmapFactory.decodeByteArray(it, 0, it.size) }
                 packaged ?: run {
-                    val drawable = context.packageManager.getApplicationIcon(pkg)
+                    val drawable = context.packageManager.getApplicationIcon(packageName)
                     if (drawable is AdaptiveIconDrawable) {
                         val bitmap = android.graphics.Bitmap.createBitmap(144, 144, android.graphics.Bitmap.Config.ARGB_8888)
                         val canvas = android.graphics.Canvas(bitmap)
@@ -443,7 +433,7 @@ internal fun FlymeAppIcon(pkg: String, themed: ByteArray?, size: Dp = 42.dp) {
             }.getOrNull()?.asImageBitmap()
         }
     }
-    Box(Modifier.size(size).clip(FlymeIconMask).background(LocalHyperGoColors.current.elevatedSurface)) {
+    Box(Modifier.size(size).clip(FlymeIconMask).background(LocalFlymeColors.current.elevatedSurface)) {
         icon?.let { Image(it, null, Modifier.fillMaxSize()) }
     }
 }
