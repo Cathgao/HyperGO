@@ -32,7 +32,7 @@
           },
           {
             "title": "Einfarbige Benachrichtigungssymbole",
-            "note": "Die Symbole der Apps für die Statusleiste statt der App-Symbole. Gilt für neue Benachrichtigungen"
+            "note": "Die Symbole der Apps für die Statusleiste statt der App-Symbole"
           },
           {
             "title": "Weckersymbol nur vor dem Klingeln anzeigen"
@@ -282,6 +282,10 @@
           },
           {
             "title": "„Keine SIM“-Symbol ausblenden"
+          },
+          {
+            "title": "Echte Signalstärke anzeigen",
+            "note": "Zählt die Balken nach dem Android-Standard. Meist sind es weniger als vorher"
           },
           {
             "title": "Datenaktivitätspfeile ausblenden"
@@ -543,6 +547,10 @@
           },
           {
             "title": "Links vom Akku anzeigen"
+          },
+          {
+            "title": "Symbole zwischen Anzeige und Akku",
+            "note": "0 ist direkt neben dem Akku. Höhere Werte rücken die Anzeige weiter nach links"
           },
           {
             "title": "Umgekehrte Reihenfolge"
@@ -874,6 +882,10 @@
             "note": "Oben erscheinen keine Anbieternamen mehr"
           },
           {
+            "title": "Kontrollzentrum nach Tippen auf eine Kachel ausblenden",
+            "note": "Bei einer nicht verfügbaren Kachel bleibt es offen"
+          },
+          {
             "title": "Kachelbreite anpassen",
             "note": "Ziehe oder tippe im Bearbeitungsmodus auf die untere rechte Ecke. Halte sie zum Zurücksetzen gedrückt."
           },
@@ -886,7 +898,7 @@
           },
           {
             "title": "5G-Schalter im Mobilfunk-Detailpanel anzeigen",
-            "note": "Kachel „Mobile Daten“ im Kontrollzentrum gedrückt halten, um 5G umzuschalten"
+            "note": "Kachel „Mobile Daten“ im Kontrollzentrum gedrückt halten, um 5G für beide SIMs umzuschalten"
           },
           {
             "title": "Mehr Optionen für Benachrichtigungskategorien",
@@ -916,6 +928,36 @@
             "note": "Beim Öffnen des Helligkeitsfelds auf dem Sperrbildschirm geht das Licht an, ohne zweites Tippen"
           }
         ]
+      },
+      {
+        "id": "CC_LAYOUT",
+        "title": "Layout des Kontrollzentrums",
+        "scopes": ["System-UI und Kontrollzentrum"],
+        "settings": [
+          {
+            "title": "Eigenes Layout für das Kontrollzentrum",
+            "note": "Gilt im Hochformat. Im Querformat und beim Bearbeiten der Kacheln gilt das Systemlayout"
+          },
+          {
+            "title": "Layout"
+          },
+          {
+            "title": "Kartenecken",
+            "note": "Karten und Regler ändern sich gemeinsam. Beim größten Wert werden Karten mit einer Zeile und Regler zu Kapseln"
+          },
+          {
+            "title": "Kacheln als abgerundete Quadrate anzeigen",
+            "note": "Mit denselben Ecken wie die Karten"
+          },
+          {
+            "title": "Tasten für Bearbeiten und Ein/Aus oben anzeigen",
+            "note": "Die Taste zum Bearbeiten unter den Kacheln wird ausgeblendet"
+          },
+          {
+            "title": "Geräte in der Smart-Home-Karte anzeigen",
+            "note": "Zeigt die ersten Geräte aus dem Smart-Home-Bereich. Tippen schaltet, gedrückt halten öffnet die Seite des Geräts. Auf dem Sperrbildschirm öffnet Tippen den Bereich"
+          }
+        ]
       }
     ]
   },
@@ -927,7 +969,7 @@
       {
         "id": "FLYME",
         "title": "Flyme-Funktionen",
-        "scopes": [],
+        "scopes": ["System-UI und Kontrollzentrum"],
         "settings": [
           {
             "title": "mBack"
@@ -946,6 +988,33 @@
           },
           {
             "title": "Haltedauer"
+          },
+          {
+            "title": "Perfekte Benachrichtigungssymbole",
+            "note": "Zeigt Benachrichtigungssymbole in der Statusleiste einfarbig, je nach Hintergrund schwarz oder weiß. Verbreitete Apps erhalten das Symbol von Flyme, alle anderen werden neu gezeichnet"
+          },
+          {
+            "title": "Symbole der Apps bevorzugen",
+            "note": "Verwendet ein gutes einfarbiges Symbol der App unverändert"
+          },
+          {
+            "title": "Ausnahmen",
+            "note": "Diese Apps behalten ihre farbigen Symbole"
+          },
+          {
+            "title": "Hintergrundbild hinter Benachrichtigungen",
+            "note": "Zeigt dort das Bild des Sperrbildschirms. Alive-Hintergründe wechseln zu ihrer Sperrbildschirm-Ansicht"
+          },
+          {
+            "title": "Art des Öffnens"
+          },
+          {
+            "title": "Flyme-Kontrollzentrum",
+            "note": "Zeigt im Hoch- und Querformat Layout und Aussehen von Flyme statt des eigenen Layouts"
+          },
+          {
+            "title": "Kachelnamen ausblenden",
+            "note": "Kleine Kacheln zeigen nur ihr Symbol"
           },
           {
             "title": "Eckmenü",
@@ -1768,6 +1837,10 @@
           {
             "title": "Mobile Daten der Zweit-SIM bei deren Anrufen erlauben",
             "note": "Die Zweit-SIM stellt während ihrer Anrufe die mobilen Daten bereit, danach wird zurückgewechselt"
+          },
+          {
+            "title": "5G auf der SIM ohne mobile Daten blockieren",
+            "note": "5G wechselt mit, wenn du die Daten-SIM änderst. Nach dem Ausschalten haben beide SIMs dieselbe 5G-Einstellung wie die Daten-SIM"
           },
           {
             "title": "Aktivierungs-SMS beim Roaming mit SIM 2 blockieren",

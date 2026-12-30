@@ -147,8 +147,10 @@ export const fr: Messages = {
     notes: {
       AI_KEY:
         "Attribuez-lui la lampe de poche, l’appareil photo, la reconnaissance d’écran XiaoAi, une appli ou une commande. Uniquement sur les téléphones dotés d’une touche IA",
+      CC_LAYOUT:
+        "Déplacez et redimensionnez les cartes, regroupez plusieurs boutons dans une seule, réglez les coins et la forme des vignettes, et ajoutez vos appareils Mi Home",
       FLYME:
-        "mBack, Index de l’accueil, Accès à une main, Raccourcis des coins, Ouvrir en petite fenêtre, Commandes de fenêtre, Style et animations, Tous les Flyme, Fonds d’écran Alive, Sonneries Flyme, Icônes des applis système, Pile ou face",
+        "mBack, Index de l’accueil, Accès à une main, Raccourcis des coins, Ouvrir en petite fenêtre, Commandes de fenêtre, Style et animations, Tous les Flyme, Notifications, Centre de contrôle, Fonds d’écran Alive, Sonneries Flyme, Sons de notification de Flyme, Icônes des applis système, Pile ou face",
       ICON_VISIBILITY:
         "Choisissez une à une les icônes affichées dans la barre d’état et le centre de contrôle",
       FONT_WORKSHOP:
@@ -251,7 +253,7 @@ export const fr: Messages = {
     networkAnswer: [
       "HyperGO ne se connecte que dans les cas suivants, et uniquement à GitHub.",
       "Mises à jour : une vérification par jour au maximum. C’est vous qui décidez de télécharger et d’installer. L’ouverture de la page « À propos » consulte aussi le nombre d’étoiles. Désactivez la recherche de mises à jour dans les paramètres pour arrêter les deux.",
-      "Fichiers des pages Flyme : les sonneries et les icônes de tous les Flyme pèsent 9,3 Mo, et la première visite vous demande avant de les télécharger. Les sonneries d’appel (11,9 Mo) et certains fonds d’écran Alive ont aussi besoin de fichiers, téléchargés seulement si vous le demandez. Tout se trouve dans <a>HyperGO-Extras</a> : vous pouvez aussi télécharger sur un autre appareil et importer le fichier.",
+      "Fichiers des pages Flyme : les sonneries et les icônes de tous les Flyme pèsent 9,3 Mo, et la première visite vous demande avant de les télécharger. Les sonneries d’appel (11,9 Mo), les sons de notification, le centre de contrôle et les icônes de notification (2,4 Mo en tout) et certains fonds d’écran Alive ont aussi besoin de fichiers, téléchargés seulement si vous le demandez. Tout se trouve dans <a>HyperGO-Extras</a> : vous pouvez aussi télécharger sur un autre appareil et importer le fichier.",
     ],
     uninstall: "Que faire avant de désinstaller ?",
     uninstallAnswer: [

@@ -32,7 +32,7 @@
           },
           {
             "title": "Icônes de notification monochromes",
-            "note": "Les symboles prévus par les applications au lieu de leurs icônes. Pour les nouvelles notifications"
+            "note": "Les symboles prévus par les applications au lieu de leurs icônes"
           },
           {
             "title": "Afficher l’alarme juste avant la sonnerie"
@@ -282,6 +282,10 @@
           },
           {
             "title": "Masquer l’icône « Aucune SIM »"
+          },
+          {
+            "title": "Afficher la force réelle du signal",
+            "note": "Compte les barres selon la norme Android, en général moins qu’avant"
           },
           {
             "title": "Masquer les flèches de données"
@@ -543,6 +547,10 @@
           },
           {
             "title": "Afficher à gauche de la batterie"
+          },
+          {
+            "title": "Icônes entre l’affichage et la batterie",
+            "note": "0 correspond à juste à côté de la batterie. Plus le nombre est grand, plus l’affichage est à gauche"
           },
           {
             "title": "Inverser l’ordre"
@@ -874,6 +882,10 @@
             "note": "Plus de noms d’opérateurs en haut"
           },
           {
+            "title": "Masquer le centre de contrôle après un appui sur une vignette",
+            "note": "Il reste ouvert après un appui sur une vignette indisponible"
+          },
+          {
             "title": "Ajuster la largeur des tuiles",
             "note": "En mode édition, faites glisser ou touchez le coin inférieur droit. Un appui long rétablit la largeur initiale."
           },
@@ -886,7 +898,7 @@
           },
           {
             "title": "Afficher le bouton 5G dans le panneau Données mobiles",
-            "note": "Appui long sur la tuile Données mobiles du centre de contrôle pour activer la 5G"
+            "note": "Appui long sur la tuile Données mobiles du centre de contrôle pour basculer la 5G sur les deux SIM"
           },
           {
             "title": "Plus d’options pour les catégories de notifications",
@@ -916,6 +928,36 @@
             "note": "Ouvrir le panneau de luminosité depuis l’écran de verrouillage allume la lampe sans second appui"
           }
         ]
+      },
+      {
+        "id": "CC_LAYOUT",
+        "title": "Disposition du centre de contrôle",
+        "scopes": ["Interface système et centre de contrôle"],
+        "settings": [
+          {
+            "title": "Personnaliser la disposition du centre de contrôle",
+            "note": "Actif en mode portrait. En paysage et pendant la modification des blocs, la disposition du système est utilisée"
+          },
+          {
+            "title": "Disposition"
+          },
+          {
+            "title": "Coins des cartes",
+            "note": "Les cartes et les curseurs changent ensemble. Au maximum, les cartes d'une case de haut et les curseurs deviennent des capsules"
+          },
+          {
+            "title": "Afficher des tuiles carrées arrondies",
+            "note": "Avec les mêmes coins que les cartes"
+          },
+          {
+            "title": "Afficher les boutons Modifier et Marche/Arrêt en haut",
+            "note": "Le bouton Modifier sous les tuiles est masqué"
+          },
+          {
+            "title": "Afficher les appareils dans la carte maison connectée",
+            "note": "Affiche les premiers appareils du panneau de la maison connectée. Touchez pour commuter, maintenez pour ouvrir la page de l'appareil. Sur l'écran de verrouillage, un appui ouvre le panneau"
+          }
+        ]
       }
     ]
   },
@@ -927,7 +969,7 @@
       {
         "id": "FLYME",
         "title": "Fonctions Flyme",
-        "scopes": [],
+        "scopes": ["Interface système et centre de contrôle"],
         "settings": [
           {
             "title": "mBack"
@@ -946,6 +988,33 @@
           },
           {
             "title": "Durée de l’appui"
+          },
+          {
+            "title": "Icônes de notification parfaites",
+            "note": "Affiche les icônes de notification de la barre d’état en une seule couleur, noire ou blanche selon le fond. Les applications courantes prennent l’icône de Flyme, les autres sont redessinées"
+          },
+          {
+            "title": "Préférer les icônes des applications",
+            "note": "Utilise telle quelle l’icône monochrome d’une application si elle convient"
+          },
+          {
+            "title": "Exceptions",
+            "note": "Ces applications gardent leurs icônes en couleur"
+          },
+          {
+            "title": "Fond d’écran derrière les notifications",
+            "note": "Y affiche le fond de l’écran verrouillé. Les fonds Alive passent à leur scène d’écran verrouillé"
+          },
+          {
+            "title": "Ouverture"
+          },
+          {
+            "title": "Centre de contrôle Flyme",
+            "note": "Affiche la disposition et l’apparence de Flyme au lieu de la vôtre, en portrait et en paysage"
+          },
+          {
+            "title": "Masquer les noms des blocs",
+            "note": "Les petits blocs n’affichent que leur icône"
           },
           {
             "title": "Raccourcis des coins",
@@ -1768,6 +1837,10 @@
           {
             "title": "Autoriser les données de la SIM 2 pendant ses appels",
             "note": "La SIM 2 fournit les données pendant ses appels, puis le téléphone revient à l’autre SIM"
+          },
+          {
+            "title": "Bloquer la 5G sur la SIM sans données mobiles",
+            "note": "La 5G suit la SIM choisie pour les données. Une fois l’option désactivée, les deux SIM ont le même réglage 5G que la SIM de données"
           },
           {
             "title": "Bloquer les SMS d’activation en itinérance (SIM 2)",
