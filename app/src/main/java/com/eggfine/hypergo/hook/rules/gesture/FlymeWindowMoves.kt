@@ -1,6 +1,9 @@
 package com.eggfine.hypergo.hook.rules.gesture
 
 import kotlin.math.abs
+import kotlin.math.ceil
+import kotlin.math.min
+import kotlin.math.roundToInt
 
 /** What a drag of the bar below a window does when the finger leaves the screen. */
 internal enum class WindowMove { NONE, DEFAULT, RESIZE, MINI, FULL, EDGE_LEFT, EDGE_RIGHT }
@@ -21,6 +24,9 @@ internal object FlymeWindowMoves {
     private const val FULL_FROM = 1.1f
     private const val FREE_BELOW = .95f
     private const val MINI_UP_TO = .5f
+
+    /** Under the finger a window becomes no smaller, as it will be a mini one by then. */
+    private const val SMALLEST = .35f
 
     /**
      * @param size how wide the window is, compared with when it was opened
@@ -49,12 +55,30 @@ internal object FlymeWindowMoves {
     /** How much larger the window gets when its lower edge follows the finger. */
     fun factor(dy: Float, height: Int): Float = 1f + dy / height.coerceAtLeast(1)
 
-    /** The place for something [size] high, from [wanted] on, that is not on top of the [others], or `null` when there is none. */
-    fun freeSlot(wanted: Int, size: Int, gap: Int, others: List<Int>, top: Int, bottom: Int): Int? {
-        fun fits(y: Int) = y in top..bottom - size && others.none { abs(it - y) < size + gap }
-        val start = wanted.coerceIn(top, maxOf(top, bottom - size))
-        return (listOf(start) + others.flatMap { listOf(it + size + gap, it - size - gap) }).filter(::fits).minByOrNull { abs(it - start) }
+    /**
+     * Where a window is while the finger holds its bar and has gone [dx] and [dy]: the upper edge stays, the lower one follows,
+     * and all of it goes sideways.
+     *
+     * @param width of the window when it was touched, and so [height]
+     * @param screen how wide the screen is, which the window does not outgrow
+     */
+    fun follow(from: WindowPlace, width: Float, height: Float, dx: Float, dy: Float, screen: Int): WindowPlace {
+        val factor = factor(dy, height.roundToInt()).coerceIn(SMALLEST, maxOf(1f, screen / width.coerceAtLeast(1f)))
+        return WindowPlace((from.left + dx + width * (1 - factor) / 2).roundToInt(), from.top, from.scale * factor)
     }
+
+    /** The left edge of a window that is just behind the side of the screen. */
+    fun beyond(right: Boolean, width: Float, screen: Int): Int = if (right) screen else -ceil(width).toInt()
+
+    /**
+     * How far from the middle of a window its bar can be touched. HyperOS resizes a window by its corners, which reach up to
+     * [CORNER_DP] into it (`resize_width`), and does so at the same time.
+     */
+    fun barReach(width: Int, dp: Float): Float = min(BAR_DP * dp, width / 2f - CORNER_DP * dp).coerceAtLeast(BAR_AT_LEAST_DP * dp)
+
+    private const val BAR_DP = 44f
+    private const val BAR_AT_LEAST_DP = 16f
+    private const val CORNER_DP = 44f
 }
 
 /**

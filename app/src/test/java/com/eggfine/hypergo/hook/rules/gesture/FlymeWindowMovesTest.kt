@@ -55,16 +55,35 @@ class FlymeWindowMovesTest {
         assertEquals(1f, FlymeWindowMoves.factor(0f, 0), .001f)
     }
 
-    @Test fun tabsAreNotOnTopOfEachOther() {
-        fun slot(wanted: Int, vararg others: Int) = FlymeWindowMoves.freeSlot(wanted, 150, 20, others.toList(), 200, 2000)
-        assertEquals(900, slot(900))
-        assertEquals("kept on the screen", 200, slot(20))
-        assertEquals(1850, slot(2400))
-        assertEquals(1070, slot(910, 900))
-        assertEquals(730, slot(890, 900))
-        assertEquals(1240, slot(1075, 900, 1070))
-        assertEquals("the only side with room", 370, slot(100, 200))
-        assertNull(FlymeWindowMoves.freeSlot(300, 150, 20, listOf(210), 200, 400))
+    /** A window of 960 x 1655 px that its app takes for one of 1200 px, on a screen of 1200 px. */
+    private fun follow(dx: Float = 0f, dy: Float = 0f) =
+        FlymeWindowMoves.follow(WindowPlace(120, 400, .8f), 960f, 1655f, dx, dy, 1200)
+
+    @Test fun theLowerEdgeStaysUnderTheFinger() {
+        assertEquals(WindowPlace(120, 400, .8f), follow())
+        val smaller = follow(dy = -331f)
+        assertEquals(.64f, smaller.scale, .001f)
+        assertEquals("the upper edge stays", 400, smaller.top)
+        assertEquals("and so does the middle", 600f, smaller.left + 1200 * smaller.scale / 2, 1f)
+        assertEquals(WindowPlace(-30, 400, .8f), follow(dx = -150f))
+    }
+
+    @Test fun aWindowUnderTheFingerKeepsWithinReason() {
+        assertEquals("as wide as the screen", 1f, follow(dy = 1500f).scale, .001f)
+        assertEquals(.28f, follow(dy = -1600f).scale, .001f)
+        val full = FlymeWindowMoves.follow(WindowPlace(-20, 0, 1f), 1240f, 2000f, 0f, 300f, 1200)
+        assertEquals("one that is wider already does not jump", WindowPlace(-20, 0, 1f), full)
+    }
+
+    @Test fun aWindowThatIsPutAwayIsQuiteGone() {
+        assertEquals(1200, FlymeWindowMoves.beyond(true, 960f, 1200))
+        assertEquals(-961, FlymeWindowMoves.beyond(false, 960.2f, 1200))
+    }
+
+    @Test fun theLineIsTenFromTheEdgeOnBothSides() {
+        // 24 of 64 dp can be seen: the first ones at the right side of the screen, the last ones at the left.
+        assertEquals(24f - 10f, EdgeHandle.lineLeft(64f, true) + 3f, 0f)
+        assertEquals(40f + 10f, EdgeHandle.lineLeft(64f, false), 0f)
     }
 
     /** A phone of 400 x 868 dp, for which HyperOS makes windows as wide as the screen and then scales them down. */
@@ -115,5 +134,47 @@ class FlymeWindowMovesTest {
         assertEquals("the size still counts", 60, old.openScale)
         assertFalse("what was chosen is there again with the switch", old.copy(windowLogic = true).dismissOutside)
         assertEquals("the look has its own size", 0, old.copy(windowLook = true).openScale)
+    }
+
+    @Test
+    fun aTouchOfTheBarBelongsToWhoeverDecidesFirst() {
+        val bar = WindowBarOwner()
+        bar.take(7, 300f, 900f)
+        assertTrue(bar.isOurs(7, 300.2f, 900f))
+        assertFalse(bar.isTheirs(300f, 900f))
+        // HyperOS goes on asking after we are done, until the finger is gone.
+        assertTrue(bar.isOurs(7, 300f, 900f))
+
+        // Another window, or a touch that we have left alone.
+        assertFalse(bar.isOurs(8, 300f, 900f))
+        bar.leave()
+        assertFalse(bar.isOurs(7, 200f, 900f))
+        assertTrue(bar.isTheirs(200f, 900f))
+
+        // HyperOS has already begun to move the window, so it also ends that.
+        assertFalse(bar.isOurs(7, 100f, 900f))
+        bar.take(7, 100f, 900f)
+        assertFalse(bar.isOurs(7, 100f, 900f))
+        assertTrue(bar.isTheirs(100f, 900f))
+    }
+
+    @Test
+    fun aTouchOfTheBarIsOnlyGivenBackBeforeHyperOsHasMissedItsBeginning() {
+        val bar = WindowBarOwner()
+        bar.take(7, 300f, 900f)
+        bar.giveBack()
+        assertFalse(bar.isOurs(7, 300f, 900f))
+
+        bar.take(7, 200f, 900f)
+        assertTrue(bar.isOurs(7, 200f, 900f))
+        bar.giveBack()
+        assertTrue(bar.isOurs(7, 200f, 900f))
+    }
+
+    @Test
+    fun theBarOfANarrowWindowLeavesTheCornersToHyperOs() {
+        assertEquals(132f, FlymeWindowMoves.barReach(1000, 3f), .01f)
+        assertEquals(108f, FlymeWindowMoves.barReach(480, 3f), .01f)
+        assertEquals(48f, FlymeWindowMoves.barReach(300, 3f), .01f)
     }
 }
