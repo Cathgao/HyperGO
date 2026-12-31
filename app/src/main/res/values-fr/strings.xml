@@ -565,6 +565,7 @@
     <string name="clock_segments_summary">Chaque partie a sa taille, sa graisse, sa couleur, sa position et son fond</string>
     <string name="segment_empty">(vide)</string>
     <string name="segment_add">Ajouter une partie</string>
+    <string name="segment_order">Modifier l’ordre</string>
     <string name="segment_edit">Modifier la partie</string>
     <string name="segment_delete">Supprimer</string>
     <string name="segment_duplicate">Dupliquer</string>

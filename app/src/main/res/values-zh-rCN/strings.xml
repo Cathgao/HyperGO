@@ -565,6 +565,7 @@
     <string name="clock_segments_summary">每一段都能单独设置字号、粗细、颜色、位置和背景</string>
     <string name="segment_empty">（空）</string>
     <string name="segment_add">添加一段</string>
+    <string name="segment_order">调整各段顺序</string>
     <string name="segment_edit">编辑这一段</string>
     <string name="segment_delete">删除</string>
     <string name="segment_duplicate">复制这一段</string>

@@ -565,6 +565,7 @@
     <string name="clock_segments_summary">لكل جزء حجمه وسماكته ولونه وموضعه وخلفيته</string>
     <string name="segment_empty">(فارغ)</string>
     <string name="segment_add">إضافة جزء</string>
+    <string name="segment_order">تغيير الترتيب</string>
     <string name="segment_edit">تعديل الجزء</string>
     <string name="segment_delete">حذف</string>
     <string name="segment_duplicate">تكرار الجزء</string>

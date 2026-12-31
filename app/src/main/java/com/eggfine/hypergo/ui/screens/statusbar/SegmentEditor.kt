@@ -24,6 +24,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text as M3Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -58,6 +59,7 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoColorItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoDialogButton
 import com.eggfine.hypergo.ui.designsystem.HyperGoDialogTextField
 import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
+import com.eggfine.hypergo.ui.designsystem.HyperGoDraggableReorderList
 import com.eggfine.hypergo.ui.designsystem.HyperGoDropdownItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoSliderItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
@@ -85,6 +87,7 @@ fun SegmentTextEditor(code: String, onCodeChange: (String) -> Unit) {
     val text = remember(code) { SegmentCodec.decode(code).text }
     var editing by remember { mutableStateOf<Int?>(null) }
     var showCode by remember { mutableStateOf(false) }
+    var reordering by remember { mutableStateOf(false) }
     // Counts up with every segment that is opened, also while the sheet still slides out from the last one.
     var opened by remember { mutableIntStateOf(0) }
     var hasUnsavedText by remember { mutableStateOf(false) }
@@ -101,13 +104,25 @@ fun SegmentTextEditor(code: String, onCodeChange: (String) -> Unit) {
     val now = rememberNow(if (SegmentTokens.paceOf(text) == SegmentTokens.Pace.SECOND) 1000L else 3000L)
     TextPreviewBox(text, now)
 
-    text.segments.forEachIndexed { index, segment ->
+    val canReorder = text.segments.size > 1
+    if (reordering && canReorder) {
+        HyperGoDivider()
+        SegmentOrder(text) { update(text.copy(segments = it)) }
+    } else text.segments.forEachIndexed { index, segment ->
         HyperGoDivider()
         HyperGoActionItem(
             title = segment.text.ifBlank { stringResource(R.string.segment_empty) },
             summary = segmentSummary(segment, isLast = index == text.segments.lastIndex),
             trailingText = rememberRendered(segment.text, now),
             onClick = { open(index) }
+        )
+    }
+    if (canReorder) {
+        HyperGoDivider()
+        HyperGoActionItem(
+            title = stringResource(if (reordering) R.string.collapse_order_list else R.string.segment_order),
+            summary = if (reordering) stringResource(R.string.drag_handle_or_long_press_item) else null,
+            onClick = { reordering = !reordering }
         )
     }
     HyperGoDivider()
@@ -198,6 +213,27 @@ fun SegmentTextEditor(code: String, onCodeChange: (String) -> Unit) {
             onCodeChange(it)
         }
     }
+}
+
+/** The segments as a list to drag. Its buttons do the same for screen readers. */
+@Composable
+private fun SegmentOrder(text: SegmentText, onChange: (List<TextSegment>) -> Unit) {
+    // Two segments can be equal, so each gets a number that stays with it while it is dragged.
+    fun numbered() = text.segments.mapIndexed { index, segment -> index to segment }
+    var order by remember { mutableStateOf(numbered()) }
+    LaunchedEffect(text) {
+        // What was dragged comes back a moment later. Anything else was changed somewhere else, like by a preset.
+        delay(300L)
+        if (order.map { it.second } != text.segments) order = numbered()
+    }
+    val empty = stringResource(R.string.segment_empty)
+    HyperGoDraggableReorderList(
+        items = order.map { (number, segment) -> "$number" to segment.text.ifBlank { empty } },
+        onMove = { from, to ->
+            order = order.moved(from, to)
+            onChange(order.map { it.second })
+        }
+    )
 }
 
 @Composable

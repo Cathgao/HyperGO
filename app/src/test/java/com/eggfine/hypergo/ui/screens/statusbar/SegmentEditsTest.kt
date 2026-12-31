@@ -50,4 +50,11 @@ class SegmentEditsTest {
         assertEquals("a | br\nb\nb", copied("a | br\nb", 1))
         assertEquals("a", copied("a", 4))
     }
+
+    @Test
+    fun movingKeepsAllSegments() {
+        assertEquals(listOf("b", "c", "a"), listOf("a", "b", "c").moved(0, 2))
+        assertEquals(listOf("a", "c", "b"), listOf("a", "b", "c").moved(2, 1))
+        assertEquals(listOf("a", "b"), listOf("a", "b").moved(1, 2))
+    }
 }

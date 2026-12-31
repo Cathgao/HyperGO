@@ -565,6 +565,7 @@
     <string name="clock_segments_summary">Jeder Teil hat eigene Größe, Stärke, Farbe, Position und Hintergrund</string>
     <string name="segment_empty">(leer)</string>
     <string name="segment_add">Teil hinzufügen</string>
+    <string name="segment_order">Reihenfolge ändern</string>
     <string name="segment_edit">Teil bearbeiten</string>
     <string name="segment_delete">Löschen</string>
     <string name="segment_duplicate">Duplizieren</string>

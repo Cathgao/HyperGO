@@ -565,6 +565,7 @@
     <string name="clock_segments_summary">Every part has its own size, weight, colour, position and background</string>
     <string name="segment_empty">Empty</string>
     <string name="segment_add">Add a part</string>
+    <string name="segment_order">Change the order</string>
     <string name="segment_edit">Edit part</string>
     <string name="segment_delete">Delete</string>
     <string name="segment_duplicate">Duplicate</string>

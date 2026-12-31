@@ -27,3 +27,6 @@ internal fun SegmentText.withCopyOf(index: Int): SegmentText {
     val segment = segments.getOrNull(index) ?: return this
     return copy(segments = segments.take(index) + segment.copy(lineBreak = false) + segment + segments.drop(index + 1))
 }
+
+internal fun <T> List<T>.moved(from: Int, to: Int): List<T> =
+    if (from !in indices || to !in indices) this else toMutableList().apply { add(to, removeAt(from)) }
