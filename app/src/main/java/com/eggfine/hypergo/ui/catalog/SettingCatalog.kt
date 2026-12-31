@@ -1149,6 +1149,11 @@ private fun MutableList<SettingEntry>.systemEntries() {
         text(R.string.custom_search_engine_url_template, { searchCustomEngineUrl }, { copy(searchCustomEngineUrl = it) })
     }
 
+    // Read whenever text is selected.
+    system(HyperGoSubPage.SHARE_SEARCH, null, { shareSearchNfc }, { copy(shareSearchNfc = it) }) {
+        text(R.string.packages_hidden_from_text_menu, { textMenuHiddenPackages }, { copy(textMenuHiddenPackages = it) })
+    }
+
     // Read whenever the page is opened, so nothing has to be restarted.
     system(HyperGoSubPage.MY_DEVICE, null, { myDevice }, { copy(myDevice = it) }) {
         switch(R.string.my_device_custom, { enabled }, { copy(enabled = it) })

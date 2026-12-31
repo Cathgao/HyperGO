@@ -1382,6 +1382,10 @@
     <string name="packages_pinned_in_share_sheet_hint">選択した順に先頭に表示</string>
     <string name="packages_hidden_from_share_sheet">共有シートで非表示にするアプリ</string>
     <string name="packages_hidden_from_share_sheet_hint">共有シートに表示しません</string>
+    <string name="section_text_menu">テキスト選択メニュー</string>
+    <string name="packages_hidden_from_text_menu">テキストメニューで非表示にするアプリ</string>
+    <string name="packages_hidden_from_text_menu_hint">テキストを選択したときのメニューに表示しません</string>
+    <string name="no_apps_in_text_menu">このメニューに項目があるアプリはありません</string>
     <string name="global_search_engines">グローバル検索</string>
     <string name="add_bing_and_google_search">BingとGoogleの検索を表示</string>
     <string name="add_bing_and_google_search_summary">システムのグローバル検索で使えるようになります</string>

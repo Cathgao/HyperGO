@@ -106,6 +106,7 @@ private val PAGES_OF_STRATEGY: Map<String, List<HyperGoSubPage>> = mapOf(
     "util_remote_controller_ads" to listOf(ADS),
     "util_barrage_enhance" to listOf(NOTIF_CONTROL_CENTER),
     "intent_resolver_share_tuner" to listOf(SHARE_SEARCH),
+    "text_menu_hidden_apps" to listOf(SHARE_SEARCH),
     "quick_search_box_engines" to listOf(SHARE_SEARCH),
     "settings_channel_notification" to listOf(NOTIF_CONTROL_CENTER),
     "settings_my_device" to listOf(MY_DEVICE),

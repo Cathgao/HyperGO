@@ -474,6 +474,21 @@ fun ShareAndSearchPage(
         }
 
         item {
+            HyperGoSectionTitle(stringResource(R.string.section_text_menu))
+            HyperGoCard {
+                HyperGoAppPickerItem(
+                    title = stringResource(R.string.packages_hidden_from_text_menu),
+                    summary = stringResource(R.string.packages_hidden_from_text_menu_hint),
+                    value = config.shareSearchNfc.textMenuHiddenPackages,
+                    multiple = true,
+                    inTextMenu = true,
+                    onValueConfirm = { v -> onUpdate.shareSearchNfc { it.copy(textMenuHiddenPackages = v) } }
+                )
+            }
+            Spacer(Modifier.height(6.dp))
+        }
+
+        item {
             HyperGoSectionTitle(stringResource(R.string.global_search_engines))
             HyperGoCard {
                 HyperGoSwitchItem(

@@ -223,6 +223,7 @@
     <string name="search_kw_ssn_share_xiaoai">分享面板 问小爱 贴背屏 分享置顶 intentresolver 屏蔽分享面板</string>
     <string name="search_kw_ssn_share_aosp">原生分享 aosp分享 简洁分享面板 启用简洁原生</string>
     <string name="search_kw_ssn_share_pin_pkgs">分享排序 分享置顶 隐藏分享应用 分享面板置顶应用</string>
+    <string name="search_kw_ssn_text_menu_hidden">选中文字 文字菜单 长按文字 浮动工具栏 复制菜单 隐藏翻译 隐藏搜索 process text</string>
     <string name="search_kw_ssn_search_bing_google">全局搜索 必应 bing google 谷歌搜索 quicksearchbox 添加必应 搜索引擎</string>
     <string name="search_kw_ssn_search_custom">自定义搜索引擎 duckduckgo kagi 搜索模板 URL</string>
     <string name="search_kw_ssn_nfc_screen_off">息屏nfc 锁屏刷卡 门禁卡 公交卡 nfc 锁屏状态响应</string>

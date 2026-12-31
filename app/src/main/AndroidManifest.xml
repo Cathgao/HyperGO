@@ -13,7 +13,7 @@
     <!-- HyperOS asks the user before an app may list installed apps; only the app picker needs it -->
     <uses-permission android:name="com.android.permission.GET_INSTALLED_APPS" />
 
-    <!-- Apps the picker can show: those with a launcher icon and those that accept shared content.
+    <!-- Apps the picker can show: those with a launcher icon, those that accept shared content and those in the menu on selected text.
          The packages are those of scope.list: a phone does not miss a scope whose app it does not have. -->
     <queries>
         <package android:name="com.android.systemui" />
@@ -84,6 +84,10 @@
         <intent>
             <action android:name="android.intent.action.SEND_MULTIPLE" />
             <data android:mimeType="*/*" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.PROCESS_TEXT" />
+            <data android:mimeType="text/plain" />
         </intent>
         <!-- To open it from the page for supporters -->
         <package android:name="com.binance.dev" />

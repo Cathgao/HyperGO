@@ -223,6 +223,7 @@
     <string name="search_kw_ssn_share_xiaoai">공유 시트 공유창 xiaoai 샤오아이 묻기 고정 후면 디스플레이 공유 고정 intentresolver 시트에 고정된</string>
     <string name="search_kw_ssn_share_aosp">순정 공유 aosp 공유 깔끔한 공유 시트 공유창</string>
     <string name="search_kw_ssn_share_pin_pkgs">공유 순서 고정 공유 숨기기 공유 앱</string>
+    <string name="search_kw_ssn_text_menu_hidden">텍스트 선택 메뉴 복사 번역 검색 숨기기 process text</string>
     <string name="search_kw_ssn_search_bing_google">통합 검색 전체 검색 글로벌 검색 bing 빙 google 구글 quicksearchbox 추가</string>
     <string name="search_kw_ssn_search_custom">사용자 지정 검색 엔진 duckduckgo kagi 검색 템플릿</string>
     <string name="search_kw_ssn_nfc_screen_off">화면 꺼짐 nfc 잠금 화면 카드 출입 카드 교통카드 사용</string>

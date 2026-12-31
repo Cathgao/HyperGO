@@ -1382,6 +1382,10 @@
     <string name="packages_pinned_in_share_sheet_hint">تظهر أولًا حسب ترتيب اختيارها</string>
     <string name="packages_hidden_from_share_sheet">التطبيقات المخفية من لوحة المشاركة</string>
     <string name="packages_hidden_from_share_sheet_hint">تُزال من لوحة المشاركة</string>
+    <string name="section_text_menu">قائمة تحديد النص</string>
+    <string name="packages_hidden_from_text_menu">التطبيقات المخفية من قائمة النص</string>
+    <string name="packages_hidden_from_text_menu_hint">تُزال من القائمة التي تظهر عند تحديد نص</string>
+    <string name="no_apps_in_text_menu">لا يوجد تطبيق له خيار في هذه القائمة</string>
     <string name="global_search_engines">البحث الشامل</string>
     <string name="add_bing_and_google_search">إظهار بحث Bing وGoogle</string>
     <string name="add_bing_and_google_search_summary">يتوفران في البحث الشامل في النظام</string>

@@ -1382,6 +1382,10 @@
     <string name="packages_pinned_in_share_sheet_hint">Erscheinen zuerst, in der Reihenfolge der Auswahl</string>
     <string name="packages_hidden_from_share_sheet">Im Teilen-Menü ausgeblendete Apps</string>
     <string name="packages_hidden_from_share_sheet_hint">Werden aus dem Teilen-Menü entfernt</string>
+    <string name="section_text_menu">Textauswahlmenü</string>
+    <string name="packages_hidden_from_text_menu">Im Textmenü ausgeblendete Apps</string>
+    <string name="packages_hidden_from_text_menu_hint">Werden aus dem Menü entfernt, das beim Markieren von Text erscheint</string>
+    <string name="no_apps_in_text_menu">Keine App hat einen Eintrag in diesem Menü</string>
     <string name="global_search_engines">Globale Suche</string>
     <string name="add_bing_and_google_search">Bing- und Google-Suche anzeigen</string>
     <string name="add_bing_and_google_search_summary">Verfügbar in der globalen Suche des Systems</string>

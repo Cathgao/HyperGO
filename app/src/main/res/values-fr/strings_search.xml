@@ -223,6 +223,7 @@
     <string name="search_kw_ssn_share_xiaoai">panneau partage demander xiaoai épingler écran arrière partager épinglé intentresolver epingler ecran arriere epingle</string>
     <string name="search_kw_ssn_share_aosp">partage natif aosp partager panneau épuré epure</string>
     <string name="search_kw_ssn_share_pin_pkgs">partage ordre épingler masquer partager applis applications epingler</string>
+    <string name="search_kw_ssn_text_menu_hidden">sélection texte selection menu contextuel copier traduire rechercher masquer process text</string>
     <string name="search_kw_ssn_search_bing_google">recherche globale bing google quicksearchbox Ajouter</string>
     <string name="search_kw_ssn_search_custom">moteur recherche personnalisé duckduckgo kagi modèle url personnalise modele d’URL</string>
     <string name="search_kw_ssn_nfc_screen_off">écran éteint nfc verrouillage carte accès badge transport ecran eteint acces Utiliser</string>

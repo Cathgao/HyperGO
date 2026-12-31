@@ -1382,6 +1382,10 @@
     <string name="packages_pinned_in_share_sheet_hint">Affichées en premier, dans l’ordre de sélection</string>
     <string name="packages_hidden_from_share_sheet">Applis masquées du panneau de partage</string>
     <string name="packages_hidden_from_share_sheet_hint">Retirées du panneau de partage</string>
+    <string name="section_text_menu">Menu de sélection de texte</string>
+    <string name="packages_hidden_from_text_menu">Applis masquées du menu de texte</string>
+    <string name="packages_hidden_from_text_menu_hint">Retirées du menu qui s’affiche quand vous sélectionnez du texte</string>
+    <string name="no_apps_in_text_menu">Aucune appli n’a d’entrée dans ce menu</string>
     <string name="global_search_engines">Recherche globale</string>
     <string name="add_bing_and_google_search">Afficher la recherche Bing et Google</string>
     <string name="add_bing_and_google_search_summary">Disponible dans la recherche globale du système</string>
