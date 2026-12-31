@@ -22,7 +22,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.eggfine.flymeui.*
+import com.eggfine.flymex.*
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.alive.*
 import com.eggfine.hypergo.alive.scene.WordBook

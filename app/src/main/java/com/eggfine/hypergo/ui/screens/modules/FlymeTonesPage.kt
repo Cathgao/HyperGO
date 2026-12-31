@@ -10,7 +10,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import com.eggfine.flymeui.*
+import com.eggfine.flymex.*
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.hook.rules.telecom.RingBridge
 import com.eggfine.hypergo.ring.FlymeRing

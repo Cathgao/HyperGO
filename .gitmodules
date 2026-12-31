@@ -1,0 +1,4 @@
+[submodule "flymex"]
+	path = flymex
+	url = https://github.com/EggFine/FlymeX.git
+	branch = main

@@ -31,7 +31,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
-import com.eggfine.flymeui.FlymeColorItem
+import com.eggfine.flymex.FlymeColorItem
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.UiStyle
 import top.yukonga.miuix.kmp.basic.HsvColorPicker

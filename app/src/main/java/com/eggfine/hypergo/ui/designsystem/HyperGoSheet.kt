@@ -15,7 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import com.eggfine.flymeui.FlymeSheet
+import com.eggfine.flymex.FlymeSheet
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.UiStyle
 import top.yukonga.miuix.kmp.basic.Icon as MiuixIcon

@@ -28,11 +28,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
-import com.eggfine.flymeui.FlymeChoice
-import com.eggfine.flymeui.FlymeCommand
-import com.eggfine.flymeui.FlymeGroup
-import com.eggfine.flymeui.FlymeToggle
-import com.eggfine.flymeui.LocalFlymeTones
+import com.eggfine.flymex.FlymeChoice
+import com.eggfine.flymex.FlymeCommand
+import com.eggfine.flymex.FlymeGroup
+import com.eggfine.flymex.FlymeToggle
+import com.eggfine.flymex.LocalFlymeTones
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.hook.core.GestureNavConfig
 import com.eggfine.hypergo.hook.core.MBackAction

@@ -186,6 +186,7 @@ If you changed the system app icons, tap “Restore HyperOS icons” in “Flyme
 You need JDK 17, Android SDK Platform 37, NDK 28.2.13676358 and CMake 3.22.1:
 
 ```shell
+git submodule update --init
 ./gradlew assembleDebug
 ```
 

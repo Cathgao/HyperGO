@@ -186,6 +186,7 @@ HyperGO는 다음 경우에만, 그리고 GitHub에만 연결합니다.
 JDK 17, Android SDK Platform 37, NDK 28.2.13676358, CMake 3.22.1이 필요합니다.
 
 ```shell
+git submodule update --init
 ./gradlew assembleDebug
 ```
 

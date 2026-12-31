@@ -32,7 +32,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.eggfine.flymeui.*
+import com.eggfine.flymex.*
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.FlymePack
 import com.eggfine.hypergo.hook.core.CcEntry

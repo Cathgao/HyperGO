@@ -3,6 +3,11 @@ package com.eggfine.hypergo.ui.designsystem
 import android.content.Context
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -12,24 +17,26 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.eggfine.flymeui.FlymeActionSheet
-import com.eggfine.flymeui.FlymeAppIcon
-import com.eggfine.flymeui.FlymeColors
-import com.eggfine.flymeui.FlymeCommand
-import com.eggfine.flymeui.FlymeIcons
-import com.eggfine.flymeui.FlymeMenuItem
-import com.eggfine.flymeui.FlymeOrderSheet
-import com.eggfine.flymeui.FlymePicker
-import com.eggfine.flymeui.FlymePickerItem
-import com.eggfine.flymeui.FlymeScaffold
-import com.eggfine.flymeui.FlymeTexts
-import com.eggfine.flymeui.FlymeTheme
-import com.eggfine.flymeui.FlymeTimeSheet
+import com.eggfine.flymex.FlymeActionSheet
+import com.eggfine.flymex.FlymeAppIcon
+import com.eggfine.flymex.FlymeColors
+import com.eggfine.flymex.FlymeCommand
+import com.eggfine.flymex.FlymeMenuItem
+import com.eggfine.flymex.FlymeOrderSheet
+import com.eggfine.flymex.FlymePicker
+import com.eggfine.flymex.FlymePickerItem
+import com.eggfine.flymex.FlymeScaffold
+import com.eggfine.flymex.FlymeTexts
+import com.eggfine.flymex.FlymeTheme
+import com.eggfine.flymex.FlymeTimeSheet
+import com.eggfine.flymex.rememberFlymeTick
+import com.eggfine.flymex.rememberFlymeToast
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.FlymePack
 import com.eggfine.hypergo.data.InstalledApp
@@ -42,15 +49,21 @@ import java.util.zip.ZipFile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-// What stands between HyperGO and the components of flyme-ui, which know nothing of this app: its words, icons, apps and sounds.
+// What stands between HyperGO and the components of FlymeX, which know nothing of this app: its words, apps, sounds and Material colours.
 
 /** Whether the shared settings look like Flyme here. */
 internal val LocalFlymeControls = staticCompositionLocalOf { false }
 
-private val Icons = FlymeIcons(
-    back = R.drawable.flyme_back, more = R.drawable.flyme_more, next = R.drawable.flyme_next, choice = R.drawable.flyme_choice,
-    chosen = R.drawable.flyme_single_choice, search = R.drawable.flyme_ic_search, clear = R.drawable.flyme_ic_cancel
-)
+/** FlymeX does without Material. What this app adds to its pages from there takes the same colours. */
+private fun materialColors(colors: FlymeColors) = with(colors) {
+    (if (isDark) darkColorScheme() else lightColorScheme()).copy(
+        primary = accent, onPrimary = Color.White, secondary = accent, background = pageBackground,
+        surface = cardSurface, onSurface = primaryText, onSurfaceVariant = secondaryText,
+        surfaceContainer = cardSurface, surfaceContainerHigh = cardSurface, secondaryContainer = activeContainer,
+        primaryContainer = activeContainer, onPrimaryContainer = accent, surfaceVariant = elevatedSurface,
+        outlineVariant = divider, surfaceTint = Color.Transparent
+    )
+}
 
 /** Local to the Flyme settings. Shared pickers and sliders get the same blue, independent of wallpaper colours. */
 @Composable
@@ -84,9 +97,12 @@ internal fun HyperGoFlymeTheme(content: @Composable () -> Unit) {
             )
         }
     }
-    FlymeTheme(dark, Icons, texts, { Modifier.hyperGoSearchHighlight(LocalHighlightedItemTitle.current == it) }) {
-        CompositionLocalProvider(LocalFlymeControls provides true, LocalHyperGoColors provides colors,
-            LocalUiStyle provides UiStyle.NATIVE, content = content)
+    val material = remember(dark) { materialColors(if (dark) FlymeColors.Dark else FlymeColors.Light) }
+    MaterialTheme(material) {
+        FlymeTheme(dark, texts, { Modifier.hyperGoSearchHighlight(LocalHighlightedItemTitle.current == it) }) {
+            CompositionLocalProvider(LocalFlymeControls provides true, LocalHyperGoColors provides colors,
+                LocalUiStyle provides UiStyle.NATIVE, content = content)
+        }
     }
 }
 
@@ -106,15 +122,25 @@ internal fun HyperGoFlymeScaffold(
 ) = HyperGoFlymeTheme {
     var restarting by remember { mutableStateOf(false) }
     val actions = listOfNotNull(
-        pin?.let { FlymeMenuItem(stringResource(if (pinned) R.string.unpin_from_home else R.string.pin_to_home), click = it) },
-        share?.let { FlymeMenuItem(stringResource(R.string.share_page), click = it) },
-        reset?.let { FlymeMenuItem(stringResource(R.string.reset_page), click = it) },
+        pin?.let { FlymeMenuItem(stringResource(if (pinned) R.string.unpin_from_home else R.string.pin_to_home), onClick = it) },
+        share?.let { FlymeMenuItem(stringResource(R.string.share_page), onClick = it) },
+        reset?.let { FlymeMenuItem(stringResource(R.string.reset_page), onClick = it) },
         if (restart == null || restartTargets.isEmpty()) null
         else FlymeMenuItem(stringResource(R.string.quick_restart)) { restarting = true }
     )
-    FlymeScaffold(title, back, actions, bottom, content)
+    FlymeScaffold(title, back, actions = actions, bottomBar = bottom) { padding ->
+        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground) { content(padding, Modifier.fillMaxSize()) }
+    }
     if (restart != null) FlymeActionSheet(restarting, stringResource(R.string.quick_restart),
         restartTargets.map { FlymeMenuItem(stringResource(it.labelRes), it.needsConfirm) { restart(it) } }) { restarting = false }
+}
+
+/** Shows a string resource as a message of the page, with a tick when something is done. */
+@Composable
+internal fun flymeToast(): (text: Int, done: Boolean) -> Unit {
+    val show = rememberFlymeToast()
+    val res = LocalResources.current
+    return remember(show, res) { { text, done -> show(res.getString(text), done) } }
 }
 
 /** The apps of this phone, with the icons of Flyme where there are some. */
@@ -148,7 +174,7 @@ internal fun HyperGoFlymeAppOrder(show: Boolean, title: String, packages: List<S
 internal fun HyperGoFlymeTime(show: Boolean, title: String, start: LocalTime, dismiss: () -> Unit, confirm: (LocalTime) -> Unit) {
     val context = LocalContext.current
     val tick = remember { File(FlymePack.SOUNDS.home(context), "sound_wheel.ogg") }
-    FlymeTimeSheet(show, title, start, dismiss, tick, confirm)
+    FlymeTimeSheet(show, title, start.hour, start.minute, dismiss, rememberFlymeTick(tick)) { hour, minute -> confirm(LocalTime.of(hour, minute)) }
 }
 
 /** The icons that Flyme drew for these packages, still compressed. There are none before they have been downloaded. */
