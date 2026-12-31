@@ -211,10 +211,7 @@ private fun SegmentSettings(
                 SmallText(stringResource(R.string.segment_weather_hint))
             }
         }
-        TokenChips { token ->
-            val at = field.selection.end.coerceIn(0, field.text.length)
-            setText(TextFieldValue(field.text.substring(0, at) + token + field.text.substring(at), TextRange(at + token.length)))
-        }
+        TokenChips { token -> setText(field.withToken(token)) }
         HyperGoSliderItem(
             title = stringResource(R.string.font_size),
             value = segment.sizeSp,
