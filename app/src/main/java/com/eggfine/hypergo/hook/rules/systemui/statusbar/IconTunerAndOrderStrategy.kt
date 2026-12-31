@@ -49,6 +49,10 @@ class IconTunerAndOrderStrategy : HookStrategy {
     @Volatile
     private var origCcBlockList: List<String>? = null
 
+    /** All that [applyStaticBlockLists] may have added to the lists of the system so far. */
+    @Volatile
+    private var addedSlots: Set<String> = emptySet()
+
     @Volatile
     private var defaultSlotOrder: List<String>? = null
 
@@ -221,7 +225,7 @@ class IconTunerAndOrderStrategy : HookStrategy {
 
                      val incoming = (chain.getArg(0) as? Collection<*>)?.filterIsInstance<String>()
                         ?: return@hookSafe chain.proceed()
-                    managerBaseBlockLists[mgr] = ArrayList(incoming)
+                    managerBaseBlockLists[mgr] = withoutUserHidden(incoming)
                     if (!config.moduleEnabled || !hasAnyBlockListTweak(config.statusBar)) {
                         return@hookSafe chain.proceed()
                     }
@@ -296,11 +300,19 @@ class IconTunerAndOrderStrategy : HookStrategy {
         return ArrayList(merged)
     }
 
+    /** The system fills an icon manager from one of its lists, which already have what the user hides when it starts. */
+    internal fun withoutUserHidden(blocked: List<String>): List<String> {
+        val right = origRightBlockList ?: return ArrayList(blocked)
+        val original = if (blocked.containsAll(right)) right else origCcBlockList.orEmpty()
+        return blocked.filter { it in original || it !in addedSlots }
+    }
+
     @Suppress("UNCHECKED_CAST")
     internal fun applyStaticBlockLists(utilsCls: Class<*>, sb: StatusBarConfig) {
         val rightList = ReflectHelper.getStaticFieldValue<MutableList<String>>(utilsCls, "RIGHT_BLOCK_LIST")
         val miniRightList = ReflectHelper.getStaticFieldValue<MutableList<String>>(utilsCls, "MINI_RIGHT_BLOCK_LIST")
         val ccList = ReflectHelper.getStaticFieldValue<MutableList<String>>(utilsCls, "CONTROL_CENTER_BLOCK_LIST")
+        addedSlots = addedSlots + sb.hiddenStatusBarSlots + sb.hiddenControlCenterSlots + "no_sim"
 
         if (rightList != null) {
             val base = origRightBlockList ?: ArrayList(rightList).also { origRightBlockList = it }
