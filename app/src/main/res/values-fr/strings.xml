@@ -195,7 +195,9 @@
     <string name="import_failed">Échec de l’importation</string>
     <string name="root_manager_open_failed">Impossible d’ouvrir le gestionnaire root. Ouvrez-le vous-même et autorisez HyperGO</string>
     <string name="restarted_launcher">Redémarrage effectué : %1$s. Si vous venez de mettre à jour le module, faites aussi un redémarrage logiciel</string>
-    <string name="restarted_scope">Redémarrage effectué : %1$s. Les nouveaux paramètres sont actifs</string>
+    <string name="restarted_scope">Redémarrage effectué : %1$s</string>
+    <string name="restarted_works">Tout fonctionne après le redémarrage</string>
+    <string name="restarted_not_working">%1$s sans effet après le redémarrage. Le journal de fonctionnement indique pourquoi</string>
     <string name="restarted_launcher_detail">%1$s. Si vous venez de mettre à jour le module, faites aussi un redémarrage logiciel</string>
     <string name="port_range_error">Le port doit être compris entre 1024 et 65535</string>
     <string name="fixed_port_set_it_takes_effect">Port défini : %1$s. Il prendra effet une fois le port fixe activé</string>

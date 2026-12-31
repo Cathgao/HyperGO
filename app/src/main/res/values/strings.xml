@@ -195,7 +195,9 @@
     <string name="import_failed">Import failed</string>
     <string name="root_manager_open_failed">Couldn’t open the root manager. Open it yourself and allow HyperGO</string>
     <string name="restarted_launcher">Restarted: %1$s. If you just updated the module, also soft reboot once</string>
-    <string name="restarted_scope">Restarted: %1$s. The new settings are active</string>
+    <string name="restarted_scope">Restarted: %1$s</string>
+    <string name="restarted_works">Everything works after the restart</string>
+    <string name="restarted_not_working">%1$s not working after the restart. The run record shows why</string>
     <string name="restarted_launcher_detail">%1$s. If you just updated the module, also soft reboot once</string>
     <string name="port_range_error">The port must be between 1024 and 65535</string>
     <string name="fixed_port_set_it_takes_effect">Port set to %1$s. It takes effect once the fixed port is on</string>
