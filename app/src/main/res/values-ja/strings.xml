@@ -1588,6 +1588,7 @@
     <string name="import_untitled">共有された設定</string>
     <string name="import_would_change">%1$s 件の設定が変わります。不要なものは外してください</string>
     <string name="import_newer">%1$s 件は新しい HyperGO の設定のため省かれます</string>
+    <string name="import_damaged">このバックアップの %1$s 件は内容が正しくないため省かれます</string>
     <string name="import_change">%1$s → %2$s</string>
     <string name="import_button">%1$s 件を読み込む</string>
     <string name="import_excluded_icons">左側に移さないアイコン</string>

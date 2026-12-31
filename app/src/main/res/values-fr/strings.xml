@@ -1588,6 +1588,7 @@
     <string name="import_untitled">Réglages partagés</string>
     <string name="import_would_change">%1$s réglages changeraient. Décochez ce que vous ne voulez pas</string>
     <string name="import_newer">%1$s viennent d’un HyperGO plus récent et sont ignorés</string>
+    <string name="import_damaged">%1$s réglages de cette sauvegarde sont endommagés et sont ignorés</string>
     <string name="import_change">%1$s → %2$s</string>
     <string name="import_button">Importer %1$s</string>
     <string name="import_excluded_icons">Icônes exclues du côté gauche</string>

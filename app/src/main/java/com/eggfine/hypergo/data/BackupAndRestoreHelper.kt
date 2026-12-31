@@ -81,19 +81,22 @@ object BackupAndRestoreHelper {
         return entriesObj
     }
 
-    private fun untyped(entries: JSONObject): Map<String, Any> {
+    /** Passes on to [skip] what is not of the type it says. */
+    private fun untyped(entries: JSONObject, skip: () -> Unit): Map<String, Any> {
         val values = LinkedHashMap<String, Any>()
         for (key in entries.keys()) {
             if (key.startsWith("_hypergo_")) continue
-            val entry = entries.optJSONObject(key) ?: continue
-            values[key] = when (entry.optString("t")) {
-                "b" -> entry.optBoolean("v")
-                "i" -> entry.optInt("v")
-                "f" -> entry.optDouble("v").toFloat()
-                "l" -> entry.optLong("v")
-                "s" -> entry.optString("v")
-                else -> continue
+            val entry = entries.optJSONObject(key)
+            val value = entry?.opt("v")
+            val typed: Any? = when (entry?.optString("t")) {
+                "b" -> value as? Boolean
+                "i" -> (value as? Number)?.toInt()
+                "f" -> (value as? Number)?.toFloat()
+                "l" -> (value as? Number)?.toLong()
+                "s" -> value as? String
+                else -> null
             }
+            if (typed != null) values[key] = typed else skip()
         }
         return values
     }
@@ -107,9 +110,11 @@ object BackupAndRestoreHelper {
     /** The backup in [text], without changing anything; `null` when it is something else. */
     fun parse(text: String): BackupContent? = try {
         val root = JSONObject(text)
-        val values = untyped(root.getJSONObject("entries"))
-        val alive = root.optJSONObject("alive")?.let(::untyped).orEmpty()
-        BackupContent(values, root.optLong("exportedAt"), alive).takeIf { values.isNotEmpty() || alive.isNotEmpty() }
+        var skipped = 0
+        val read = untyped(root.getJSONObject("entries")) { skipped++ }
+        val values = SettingTypes.fitting(read)
+        val alive = root.optJSONObject("alive")?.let { untyped(it) { skipped++ } }.orEmpty()
+        BackupContent(values, root.optLong("exportedAt"), alive, skipped + read.size - values.size).takeIf { values.isNotEmpty() || alive.isNotEmpty() }
     } catch (_: JSONException) {
         null
     }
@@ -151,7 +156,9 @@ class BackupContent(
     /** When it was exported, or 0 when the file does not say. */
     val exportedAt: Long,
     /** The choices for the Alive wallpapers. A backup from before does not have them. */
-    val alive: Map<String, Any> = emptyMap()
+    val alive: Map<String, Any> = emptyMap(),
+    /** How many values were left out, as they are not of the type that the setting has. */
+    val skipped: Int = 0
 )
 
 /** Read-only preferences over a map, so a backup can be compared before it is applied. */

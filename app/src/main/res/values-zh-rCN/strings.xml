@@ -1588,6 +1588,7 @@
     <string name="import_untitled">一份配置</string>
     <string name="import_would_change">有 %1$s 项会改变，不想要的可以取消勾选</string>
     <string name="import_newer">有 %1$s 项来自更新版本的 HyperGO，会跳过</string>
+    <string name="import_damaged">备份里有 %1$s 项内容不对，会跳过</string>
     <string name="import_change">%1$s → %2$s</string>
     <string name="import_button">导入 %1$s 项</string>
     <string name="import_excluded_icons">不移到左侧的图标</string>
