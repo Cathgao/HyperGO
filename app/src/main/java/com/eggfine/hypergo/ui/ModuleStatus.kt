@@ -19,7 +19,7 @@ enum class ModuleStatus {
     /** The system only starts HyperGO with the next restart of the phone. Apps may already run it. */
     WAITING,
 
-    /** The system still runs the HyperGO from before an update. */
+    /** The system still runs another version than the one that is installed. */
     OUTDATED,
 
     /** Loaded by LSPosed, but it does not run in the system. */
@@ -95,6 +95,10 @@ internal fun systemVersion(reports: HookReports?, targets: List<RunningTargetInf
     reports?.processes?.firstOrNull { it.packageName == HookReports.SYSTEM }?.moduleVersion?.toLong()?.takeIf { it > 0 }
         ?: targets.firstOrNull { it.processName in SYSTEM_PROCESSES }?.moduleVersion
         ?: 0L
+
+/** Whether an older version was installed over the one in the system. */
+internal val HyperGoUiState.isSystemNewer: Boolean
+    get() = systemVersion(hookReports, framework.runningTargets) > BuildConfig.VERSION_CODE
 
 /** Nothing runs HyperGO yet, so this is about the first restart and not about a part that is missing. */
 private val HyperGoUiState.isFirstSetup: Boolean

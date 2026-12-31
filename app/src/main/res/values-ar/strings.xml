@@ -1856,6 +1856,8 @@
     <string name="status_waiting_system_details">لا يعمل HyperGO في إطار النظام بعد\nأعد تشغيل الهاتف لتشغيله هناك</string>
     <string name="status_old_version">إصدار قديم</string>
     <string name="status_old_version_details">لا يزال النظام يشغّل إصدار HyperGO القديم\nأعد تشغيل الهاتف لاستخدام الجديد</string>
+    <string name="status_other_version">إصدار مختلف</string>
+    <string name="status_other_version_details">يشغّل النظام إصدارًا آخر من HyperGO\nأعد تشغيل الهاتف لاستخدام الإصدار المثبّت</string>
     <string name="status_silent">لا يعمل</string>
     <string name="status_silent_details">لم يبدأ HyperGO في النظام\nيتوقف بعد فشل بدء الهاتف عدة مرات\nأعد تشغيل الهاتف وتحقق مجددًا</string>
     <string name="status_stopped">متوقف تلقائيًا</string>

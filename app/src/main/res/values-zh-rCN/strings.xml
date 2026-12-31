@@ -1856,6 +1856,8 @@
     <string name="status_waiting_system_details">系统框架部分还没有运行\n重启手机后生效</string>
     <string name="status_old_version">旧版运行中</string>
     <string name="status_old_version_details">系统里运行的还是旧版 HyperGO\n重启手机后换成新版</string>
+    <string name="status_other_version">版本不一致</string>
+    <string name="status_other_version_details">系统里运行的是另一个版本\n重启手机后换成现在安装的版本</string>
     <string name="status_silent">没有运行</string>
     <string name="status_silent_details">HyperGO 没有在系统里启动\n手机连续启动失败时它会停用\n请重启手机后再看</string>
     <string name="status_stopped">已自动停用</string>

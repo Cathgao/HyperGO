@@ -1856,6 +1856,8 @@
     <string name="status_waiting_system_details">Im System-Framework läuft HyperGO noch nicht\nDafür das Gerät neu starten</string>
     <string name="status_old_version">Alte Version</string>
     <string name="status_old_version_details">Im System läuft noch das alte HyperGO\nNach einem Geräteneustart läuft das neue</string>
+    <string name="status_other_version">Andere Version</string>
+    <string name="status_other_version_details">Im System läuft eine andere Version von HyperGO\nNach einem Geräteneustart läuft die installierte</string>
     <string name="status_silent">Läuft nicht</string>
     <string name="status_silent_details">HyperGO ist im System nicht gestartet\nNach mehreren Fehlstarts schaltet es sich ab\nGerät neu starten und erneut prüfen</string>
     <string name="status_stopped">Gestoppt</string>

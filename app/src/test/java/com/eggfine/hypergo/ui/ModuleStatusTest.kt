@@ -101,6 +101,17 @@ class ModuleStatusTest {
     }
 
     @Test
+    fun `an older version over a newer one is not called an update`() {
+        val newer = running.copy(hookReports = HookReports(listOf(process(version = own + 1))))
+        assertEquals(ModuleStatus.OUTDATED, newer.status)
+        assertTrue(newer.isSystemNewer)
+        assertFalse(newer.copy(hookReports = HookReports(listOf(process(version = own - 1)))).isSystemNewer)
+        assertFalse(running.isSystemNewer)
+        assertEquals((own + 1).toLong(), systemVersion(null, listOf(target("com.android.systemui"), target("system", own + 1))))
+        assertEquals(0L, systemVersion(null, emptyList()))
+    }
+
+    @Test
     fun `it says when HyperGO stopped itself and when it may run again`() {
         val stopped = HookReports(listOf(process(isPaused = true)), paused = listOf(paused("system")))
         assertEquals(ModuleStatus.STOPPED, status(stopped))

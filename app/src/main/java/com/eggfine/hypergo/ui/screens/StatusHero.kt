@@ -86,6 +86,7 @@ import com.eggfine.hypergo.ui.light.canMove
 import com.eggfine.hypergo.ui.light.customInk
 import com.eggfine.hypergo.ui.light.everyFrame
 import com.eggfine.hypergo.ui.light.statusInk
+import com.eggfine.hypergo.ui.isSystemNewer
 import com.eggfine.hypergo.ui.setupStepsDone
 import com.eggfine.hypergo.ui.status
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
@@ -161,8 +162,10 @@ private fun statusText(state: HyperGoUiState, actions: StatusActions): StatusTex
     }
 
     ModuleStatus.OUTDATED -> StatusText(
-        title = stringResource(R.string.status_old_version),
-        details = stringResource(R.string.status_old_version_details),
+        title = stringResource(if (state.isSystemNewer) R.string.status_other_version else R.string.status_old_version),
+        details = stringResource(
+            if (state.isSystemNewer) R.string.status_other_version_details else R.string.status_old_version_details
+        ),
         action = stringResource(R.string.reboot_phone_with_confirm),
         onAction = actions.onRebootPhone
     )

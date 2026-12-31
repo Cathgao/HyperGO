@@ -1856,6 +1856,8 @@
     <string name="status_waiting_system_details">システムフレームワークではまだ動作していません\nこの部分は端末の再起動後に有効になります</string>
     <string name="status_old_version">旧版が動作中</string>
     <string name="status_old_version_details">システムではまだ古いHyperGOが動いています\n端末を再起動すると新しい版になります</string>
+    <string name="status_other_version">別の版が動作中</string>
+    <string name="status_other_version_details">システムでは別の版のHyperGOが動いています\n端末を再起動するとインストール済みの版になります</string>
     <string name="status_silent">動作していません</string>
     <string name="status_silent_details">HyperGOがシステムで起動していません\n起動に続けて失敗すると停止します\n端末を再起動して確認してください</string>
     <string name="status_stopped">自動停止中</string>

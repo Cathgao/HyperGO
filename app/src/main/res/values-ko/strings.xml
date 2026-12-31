@@ -1856,6 +1856,8 @@
     <string name="status_waiting_system_details">시스템 프레임워크에서는 아직 실행되지 않습니다\n이 부분은 휴대전화를 재부팅하면 적용됩니다</string>
     <string name="status_old_version">이전 버전</string>
     <string name="status_old_version_details">시스템에서 아직 이전 HyperGO가 실행 중입니다\n휴대전화를 재부팅하면 새 버전으로 바뀝니다</string>
+    <string name="status_other_version">다른 버전</string>
+    <string name="status_other_version_details">시스템에서 다른 버전의 HyperGO가 실행 중입니다\n휴대전화를 재부팅하면 설치된 버전으로 바뀝니다</string>
     <string name="status_silent">실행 안 됨</string>
     <string name="status_silent_details">HyperGO가 시스템에서 시작되지 않았습니다\n부팅이 여러 번 실패하면 스스로 멈춥니다\n휴대전화를 재부팅한 뒤 다시 확인하세요</string>
     <string name="status_stopped">자동 중지됨</string>

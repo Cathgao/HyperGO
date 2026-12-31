@@ -1856,10 +1856,12 @@
     <string name="status_waiting_system_details">HyperGO n’est pas encore actif dans le framework système\nRedémarrez le téléphone pour l’y lancer</string>
     <string name="status_old_version">Ancienne version</string>
     <string name="status_old_version_details">Le système utilise encore l’ancien HyperGO\nRedémarrez le téléphone pour passer au nouveau</string>
+    <string name="status_other_version">Autre version</string>
+    <string name="status_other_version_details">Le système utilise une autre version de HyperGO\nRedémarrez le téléphone pour utiliser celle installée</string>
     <string name="status_silent">Inactif</string>
     <string name="status_silent_details">HyperGO n’a pas démarré dans le système\nIl s’arrête après plusieurs démarrages ratés\nRedémarrez le téléphone, puis vérifiez</string>
     <string name="status_stopped">Arrêté</string>
-    <string name="status_stopped_details">Le téléphone n’a pas pu démarrer plusieurs fois\nHyperGO ne touche plus au framework système</string>
+    <string name="status_stopped_details">Le démarrage du téléphone a échoué plusieurs fois\nHyperGO ne touche plus au framework système</string>
     <string name="status_paused">En pause</string>
     <string name="status_paused_details">Aucune fonction n’est active\nVos réglages sont conservés</string>
     <string name="status_resume">Réactiver</string>
