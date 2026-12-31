@@ -219,7 +219,9 @@ internal fun MiuixTopBarRestartMenu(
 
     OverlayIconDropdownMenu(
         entries = entries,
-        modifier = Modifier.padding(end = 12.dp)
+        modifier = Modifier.padding(end = 12.dp),
+        // With more than one group miuix keeps the menu open unless told otherwise.
+        collapseOnSelection = true
     ) {
         MiuixIcon(
             imageVector = HyperGoMiuixIcons.Refresh,
