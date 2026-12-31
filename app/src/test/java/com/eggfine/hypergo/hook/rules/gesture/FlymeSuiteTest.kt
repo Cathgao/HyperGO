@@ -69,7 +69,7 @@ class FlymeSuiteTest {
 
     /** A tap beside the window is taken from the app, but never one with which a gesture of the system may begin. */
     @Test fun gesturesOfTheSystemKeepTheirTouches() {
-        fun inZone(x: Float, y: Float) = FlymeWindows.inGestureZone(x, y, 1200, 2608, 3f)
+        fun inZone(x: Float, y: Float, side: Float = FlymeWindows.BACK_ZONE_DP) = FlymeWindows.inGestureZone(x, y, 1200, 2608, 3f, side)
         assertFalse(inZone(600f, 300f))
         // An icon in the first or last column, and one in the dock
         assertFalse(inZone(150f, 1200f))
@@ -78,6 +78,8 @@ class FlymeSuiteTest {
         // Back, home and the shade
         assertTrue(inZone(20f, 1200f))
         assertTrue(inZone(1190f, 1200f))
+        assertFalse(inZone(100f, 1200f))
+        assertTrue("made twice as wide", inZone(100f, 1200f, side = 48f))
         assertTrue(inZone(600f, 2590f))
         assertTrue(inZone(600f, 40f))
     }

@@ -42,6 +42,8 @@ internal class FlymeWindows(
     private val module: XposedModule,
     private val loader: ClassLoader,
     private val main: Handler,
+    /** How wide the sides are from where the launcher goes back, in dp. */
+    private val backZone: () -> Float,
     private val onClaim: () -> Unit,
     private val config: () -> FlymeConfig
 ) {
@@ -55,6 +57,9 @@ internal class FlymeWindows(
     private val appeared = mutableMapOf<Int, Long>()
     private val tracked = mutableMapOf<Int, Tracked>()
     private var visible = emptyList<Window>()
+
+    /** Those that are none of our business, such as one at the edge or of a dual app. They keep their touches. */
+    private var foreign = emptyList<Rect>()
     private var revision = 0
     private var menu: View? = null
     private var menuOwner = -1
@@ -153,22 +158,32 @@ internal class FlymeWindows(
             val display = ReflectHelper.getFieldValue<Any>(host, "mMiuiFreeformModeDisplayInfo")
             (ReflectHelper.invokeMethod(display, "isImeShowing") as? Boolean)?.let { typing = it }
             val ids = ReflectHelper.invokeMethod(repo, "getFreeformTasksInZOrder") as? List<*> ?: return@onShell
+            val others = mutableListOf<Rect>()
             val list = ids.filterIsInstance<Int>().mapNotNull { id ->
                 val task = ReflectHelper.invokeMethod(repo, "getMiuiFreeformTaskInfo", id) ?: return@mapNotNull null
                 val info = ReflectHelper.invokeMethod(task, "getTaskInfo") as? ActivityManager.RunningTaskInfo ?: return@mapNotNull null
                 if (ReflectHelper.getFieldValue<Int>(info, "displayId") != 0 ||
-                    ReflectHelper.getFieldValue<Int>(info, "userId") != 0 ||
-                    ReflectHelper.getFieldValue<Boolean>(info, "isVisible") == false ||
-                    ReflectHelper.invokeMethod(task, "isInPinMode") == true
+                    ReflectHelper.getFieldValue<Boolean>(info, "isVisible") == false
                 ) return@mapNotNull null
-                val pkg = ReflectHelper.invokeMethod(task, "getPackageName") as? String ?: return@mapNotNull null
                 val rect = ReflectHelper.invokeMethod(task, "getActiveTaskScaleBounds") as? Rect ?: return@mapNotNull null
                 if (rect.isEmpty) return@mapNotNull null
+                val pkg = ReflectHelper.invokeMethod(task, "getPackageName") as? String
+                if (pkg == null || ReflectHelper.getFieldValue<Int>(info, "userId") != 0 ||
+                    ReflectHelper.invokeMethod(task, "isInPinMode") == true
+                ) {
+                    others += Rect(rect)
+                    return@mapNotNull null
+                }
                 val uid = ReflectHelper.getFieldValue<android.content.pm.ActivityInfo>(info, "topActivityInfo")
                     ?.takeIf { it.packageName == pkg }?.applicationInfo?.uid ?: -1
                 Window(id, pkg, uid, Rect(rect), ReflectHelper.invokeMethod(task, "isMiniState") == true)
             }
-            main.post { if (ticket == revision && context != null) update(list) }
+            main.post {
+                if (ticket == revision && context != null) {
+                    foreign = others
+                    update(list)
+                }
+            }
         }
     }
 
@@ -203,6 +218,7 @@ internal class FlymeWindows(
         revision++
         main.removeCallbacks(refresh)
         visible = emptyList()
+        foreign = emptyList()
         tracked.clear()
         pending.clear()
         appeared.clear()
@@ -232,7 +248,7 @@ internal class FlymeWindows(
         val ctx = context ?: return false
         // The tools may have heard of the touch first and be gone already.
         if (menu != null || menuLeft == e.downTime) {
-            if (e.actionMasked == MotionEvent.ACTION_DOWN && !typing) keepFromApp(ctx, e.rawX, e.rawY)
+            if (e.actionMasked == MotionEvent.ACTION_DOWN && !typing) keepFromApp(ctx, e)
             return true
         }
         if (tracked.isEmpty()) return false
@@ -255,7 +271,7 @@ internal class FlymeWindows(
                     if (config().dismissOutside && closesOutside(y, height, EDGE_DP * dp, keyboard, typing)) {
                         outside = visible.firstOrNull { tracked[it.id]?.free == false && !it.mini }
                         val entry = tracked[outside?.id]
-                        if (entry != null && takesTouch(entry.closingUntil, SystemClock.uptimeMillis())) keepFromApp(ctx, x, y)
+                        if (entry != null && takesTouch(entry.closingUntil, SystemClock.uptimeMillis())) keepFromApp(ctx, e)
                     }
                 } else if (tracked[w.id]?.pkg == w.pkg &&
                     (w.mini || abs(x - w.rect.centerX()) < 44 * dp && abs(y - w.rect.bottom) <= 17 * dp)
@@ -308,11 +324,18 @@ internal class FlymeWindows(
      * app gets its end at the same time as we do. That also stops the app from being scrolled there until the window is
      * closed or kept open.
      */
-    private fun keepFromApp(ctx: Context, x: Float, y: Float) {
+    private fun keepFromApp(ctx: Context, down: MotionEvent) {
+        val x = down.rawX
+        val y = down.rawY
+        // A tap beside the small screen ends the one-handed mode.
+        if (GestureBars.oneHanded) return
         val screen = ctx.getSystemService(WindowManager::class.java)?.maximumWindowMetrics?.bounds ?: return
-        if (inGestureZone(x, y, screen.width(), screen.height(), dp)) return
-        if (visible.any { nextTo(x, y, it.rect.left, it.rect.top, it.rect.right, it.rect.bottom, RESIZE_ZONE_DP * dp) }) return
-        if (TouchedWindow.isApp(x.toInt(), y.toInt()) && GestureTouches.claim()) onClaim()
+        if (inGestureZone(x, y, screen.width(), screen.height(), dp, backZone())) return
+        if ((visible.map { it.rect } + foreign).any { nextTo(x, y, it.left, it.top, it.right, it.bottom, RESIZE_ZONE_DP * dp) }) return
+        if (!TouchedWindow.isApp(x.toInt(), y.toInt())) return
+        // Whatever is going on now would be taken. After so long that may already be the next touch.
+        if (SystemClock.uptimeMillis() - down.eventTime > LATE_MS) return
+        if (GestureTouches.claim()) onClaim()
     }
 
     private fun operate(w: Window, action: (Any, Any, Any) -> Unit) {
@@ -396,15 +419,17 @@ internal class FlymeWindows(
         /** Status bar and gesture bar. */
         private const val EDGE_DP = 34
 
-        /** From the sides the launcher goes back. */
-        private const val BACK_ZONE_DP = 24
+        /** The launcher goes back from the sides, and would lose that with the touch. */
+        const val BACK_ZONE_DP = 24f
+
+        private const val LATE_MS = 200L
 
         /** HyperOS lets a window be resized from just outside of it (11 dp, `MiuiMultiWindowUtils.HOT_SPACE_OFFSITE`). */
         private const val RESIZE_ZONE_DP = 12
 
         /** Where gestures of the system begin. Whoever recognises them would lose them with the touch. */
-        fun inGestureZone(x: Float, y: Float, width: Int, height: Int, dp: Float): Boolean =
-            x < BACK_ZONE_DP * dp || x > width - BACK_ZONE_DP * dp || y < EDGE_DP * dp || y > height - EDGE_DP * dp
+        fun inGestureZone(x: Float, y: Float, width: Int, height: Int, dp: Float, side: Float): Boolean =
+            x < side * dp || x > width - side * dp || y < EDGE_DP * dp || y > height - EDGE_DP * dp
 
         /**
          * Whether the touches beside a window are still its own. A second tap comes while it closes. Later on it should be
