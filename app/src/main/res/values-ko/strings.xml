@@ -1853,6 +1853,7 @@
     <string name="status_tripped_details">여러 번 오류가 발생해\n시스템 기본 동작으로 되돌렸습니다</string>
     <string name="status_not_working">%1$s개 적용 안 됨</string>
     <string name="status_not_working_details">지원되는 시스템 버전과 다를 수 있습니다\n다른 기능에는 영향이 없습니다</string>
+    <string name="page_may_not_work">이 페이지에 적용되지 않은 기능이 있을 수 있습니다</string>
     <string name="status_show_reason">원인 보기</string>
     <string name="status_paused">일시중지됨</string>
     <string name="status_paused_details">모든 기능이 적용되지 않습니다\n설정은 그대로 유지됩니다</string>

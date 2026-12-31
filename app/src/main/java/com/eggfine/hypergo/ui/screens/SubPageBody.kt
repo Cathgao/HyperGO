@@ -1,10 +1,14 @@
 package com.eggfine.hypergo.ui.screens
 
+import com.eggfine.hypergo.ui.designsystem.HighlightedRow
 import com.eggfine.hypergo.ui.designsystem.PageNotice
+import com.eggfine.hypergo.ui.designsystem.PageProblem
 import com.eggfine.hypergo.ui.designsystem.LocalPageNotices
+import com.eggfine.hypergo.ui.designsystem.mostUrgent
 import com.eggfine.hypergo.ui.catalog.SettingRules
 import com.eggfine.hypergo.ui.catalog.SettingCatalog
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.CompositionLocalProvider
@@ -102,7 +106,7 @@ internal fun SubPageBody(
     requestFileImport: (String, Array<String>) -> Unit
 ) {
     val resources = LocalResources.current
-    val notices = remember(subPage, state.config, resources) {
+    val rules = remember(subPage, state.config, resources) {
         SettingRules.noticesOn(subPage, state.config).map { (rule, rows) ->
             PageNotice(
                 title = resources.getString(rule.effect.labelRes),
@@ -112,12 +116,30 @@ internal fun SubPageBody(
             )
         }
     }
+    val problem = mostUrgent(listOfNotNull(notWorkingNotice(subPage, state, viewModel)))
+    val notices = listOfNotNull(problem) + rules
     CompositionLocalProvider(
         LocalPageNotices provides notices,
         LocalOpenSetting provides { page, title -> SettingCatalog.find(page, title, null, null)?.let(viewModel::openSetting) }
     ) {
         PageBody(subPage, state, innerPadding, contentModifier, viewModel, requestFileImport)
     }
+}
+
+@Composable
+private fun notWorkingNotice(page: HyperGoSubPage, state: HyperGoUiState, viewModel: HyperGoViewModel): PageNotice? {
+    if (!state.mayNotWork(page)) return null
+    val row = state.runRecord?.problemOn(page)?.let { HighlightedRow(stringResource(it.page.titleRes), R.string.run_attention) }
+    return PageNotice(
+        title = stringResource(R.string.page_may_not_work),
+        buttonText = stringResource(R.string.status_show_reason),
+        problem = PageProblem.NOT_WORKING,
+        onClick = {
+            // What is wrong with a whole app is at the top of the run record.
+            if (row == null) viewModel.openSubPage(HyperGoSubPage.DIAGNOSTICS_LOGS)
+            else viewModel.openSubPageAt(HyperGoSubPage.DIAGNOSTICS_LOGS, row)
+        }
+    )
 }
 
 @Composable

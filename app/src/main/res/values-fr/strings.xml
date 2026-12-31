@@ -1853,6 +1853,7 @@
     <string name="status_tripped_details">Plusieurs échecs\nLe système a repris son comportement d’origine</string>
     <string name="status_not_working">%1$s sans effet</string>
     <string name="status_not_working_details">Le système diffère peut-être des versions connues\nLe reste n’est pas concerné</string>
+    <string name="page_may_not_work">Un élément de cette page est peut-être sans effet</string>
     <string name="status_show_reason">Voir pourquoi</string>
     <string name="status_paused">En pause</string>
     <string name="status_paused_details">Aucune fonction n’est active\nVos réglages sont conservés</string>

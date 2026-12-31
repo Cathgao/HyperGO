@@ -1853,6 +1853,7 @@
     <string name="status_tripped_details">エラーが続いたため\nシステム本来の動作に戻しました</string>
     <string name="status_not_working">%1$s件が未適用</string>
     <string name="status_not_working_details">対応済みのシステムと異なる可能性があります\nほかの機能に影響はありません</string>
+    <string name="page_may_not_work">このページに適用されていない機能があるかもしれません</string>
     <string name="status_show_reason">原因を見る</string>
     <string name="status_paused">一時停止中</string>
     <string name="status_paused_details">すべての機能が無効です\n設定はそのまま残ります</string>

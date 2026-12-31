@@ -1853,6 +1853,7 @@
     <string name="status_tripped_details">فشلت عدة مرات\nعاد النظام إلى سلوكه الأصلي</string>
     <string name="status_not_working">⁨%1$s⁩ لا تعمل</string>
     <string name="status_not_working_details">قد يختلف النظام عما يعرفه HyperGO\nلا يتأثر أي شيء آخر</string>
+    <string name="page_may_not_work">قد لا يعمل شيء في هذه الصفحة</string>
     <string name="status_show_reason">عرض السبب</string>
     <string name="status_paused">متوقفة مؤقتًا</string>
     <string name="status_paused_details">لا تعمل أي ميزة\nتبقى إعداداتك محفوظة</string>

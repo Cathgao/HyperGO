@@ -1853,6 +1853,7 @@
     <string name="status_tripped_details">Mehrmals fehlgeschlagen\nDas System läuft dort normal</string>
     <string name="status_not_working">%1$s ohne Wirkung</string>
     <string name="status_not_working_details">Das System weicht vielleicht von den bekannten ab\nAlles andere ist nicht betroffen</string>
+    <string name="page_may_not_work">Etwas auf dieser Seite wirkt vielleicht nicht</string>
     <string name="status_show_reason">Grund ansehen</string>
     <string name="status_paused">Pausiert</string>
     <string name="status_paused_details">Keine Funktion wirkt\nDeine Einstellungen bleiben erhalten</string>

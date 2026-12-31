@@ -1853,6 +1853,7 @@
     <string name="status_tripped_details">They failed several times\nThe system works as usual there</string>
     <string name="status_not_working">%1$s not working</string>
     <string name="status_not_working_details">The system may differ from what HyperGO knows\nEverything else is not affected</string>
+    <string name="page_may_not_work">Something on this page may not work</string>
     <string name="status_show_reason">See why</string>
     <string name="status_paused">Paused</string>
     <string name="status_paused_details">No feature has any effect\nYour settings are kept</string>

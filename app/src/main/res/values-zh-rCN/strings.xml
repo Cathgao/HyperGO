@@ -1853,6 +1853,7 @@
     <string name="status_tripped_details">多次出错\n已恢复系统原有行为</string>
     <string name="status_not_working">%1$s 项没生效</string>
     <string name="status_not_working_details">可能不支持这个系统版本\n其余功能不受影响</string>
+    <string name="page_may_not_work">这一页有功能可能没生效</string>
     <string name="status_show_reason">查看原因</string>
     <string name="status_paused">已暂停</string>
     <string name="status_paused_details">所有功能都不生效\n你的设置会保留</string>
