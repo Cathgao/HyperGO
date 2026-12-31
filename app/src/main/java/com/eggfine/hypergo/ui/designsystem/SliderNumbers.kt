@@ -19,7 +19,8 @@ internal class SliderNumbers(
 ) {
     // Through its text, since 0.05f as a double is not 0.05.
     private val step = step.toString().toDouble()
-    private val unset = default?.takeIf { it < range.start }
+    // A default just off the first value is only a rounded one.
+    private val unset = default?.takeIf { it <= range.start - step }
     private val decimals = generateSequence(1.0) { it * 10 }.map { this.step * scale * it }
         .take(MAX_DECIMALS).indexOfFirst { abs(it - Math.rint(it)) < 1e-6 }.let { if (it < 0) MAX_DECIMALS else it }
 

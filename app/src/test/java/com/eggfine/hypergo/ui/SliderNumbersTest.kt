@@ -7,6 +7,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
+import kotlin.math.roundToInt
 
 class SliderNumbersTest {
     private val offset = SliderNumbers(-8f..8f, 0.5f, unit = "dp")
@@ -14,6 +15,19 @@ class SliderNumbersTest {
     private val opacity = SliderNumbers(0.3f..1f, 0.05f, scale = 100f, default = 1f, unit = "%")
     private val padding = SliderNumbers(0f..24f, 1f, default = -1f, unit = "dp")
     private val weight = SliderNumbers(100f..900f, 10f, default = 0f)
+
+    /** Each use of HyperGoSliderItem with its arguments. */
+    private val calls = File("src/main/java").walkTopDown().filter { it.extension == "kt" }.flatMap { file ->
+        val text = file.readText()
+        Regex("""(?<!fun )HyperGoSliderItem\(""").findAll(text).map { found ->
+            var depth = 1
+            val end = (found.range.last + 1 until text.length).first { i ->
+                when (text[i]) { '(' -> depth++; ')' -> depth-- }
+                depth == 0
+            }
+            "${file.name}: ${text.substring(found.range.first, end)}"
+        }
+    }.toList()
 
     @Test
     fun `half steps stay on wide ranges`() {
@@ -79,6 +93,7 @@ class SliderNumbersTest {
         assertEquals(0f, padding.enter("-3")!!, 0f)
         // A default inside the range is an ordinary number.
         assertFalse(opacity.isUnset(0.1f))
+        assertFalse(SliderNumbers(33.6f..66.7f, 1f, default = 33f).isUnset(33f))
         assertEquals("30", opacity.text(0.1f))
     }
 
@@ -90,20 +105,33 @@ class SliderNumbersTest {
         assertEquals(10f, size.confirm(9.3f, "10")!!, 0f)
     }
 
+    /** Every slider with its range in plain numbers: what the box shows is what OK reads, and nothing else is stored. */
+    @Test
+    fun `every slider gives back what it shows`() {
+        val range = Regex("""valueRange = (-?[\d.]+)f\.\.(-?[\d.]+)f""")
+        fun String.number(name: String) = Regex("""\b$name = (-?[\d.]+)f""").find(this)?.let { it.groupValues[1].toFloat() }
+        val plain = calls.filter { range.containsMatchIn(it) }
+        assertTrue("${plain.size} of ${calls.size}", plain.size >= 55)
+        for (call in plain) {
+            val (start, end) = range.find(call)!!.destructured.let { (a, b) -> a.toFloat() to b.toFloat() }
+            val step = call.number("step") ?: 1f
+            val default = call.number("defaultValue")
+            val numbers = SliderNumbers(start..end, step, call.number("displayScale") ?: 1f, default)
+            assertEquals(call, default != null && default < start, default != null && numbers.isUnset(default))
+            for (i in 0..((end - start) / step).roundToInt()) {
+                val value = numbers.snap(start + i * step)
+                val shown = numbers.text(value)
+                assertEquals(call, value, numbers.enter(shown)!!, 0f)
+                assertFalse(call, numbers.changes(shown))
+                val between = (start + (i + 0.3f) * step).coerceAtMost(end)
+                assertEquals(call, between, numbers.confirm(between, numbers.text(between))!!, 0f)
+            }
+        }
+    }
+
     /** Without a step the box would offer other decimals than the row shows. */
     @Test
     fun `every slider names its step`() {
-        val calls = File("src/main/java").walkTopDown().filter { it.extension == "kt" }.flatMap { file ->
-            val text = file.readText()
-            Regex("""(?<!fun )HyperGoSliderItem\(""").findAll(text).map { found ->
-                var depth = 1
-                val end = (found.range.last + 1 until text.length).first { i ->
-                    when (text[i]) { '(' -> depth++; ')' -> depth-- }
-                    depth == 0
-                }
-                "${file.name}: ${text.substring(found.range.first, end)}"
-            }
-        }.toList()
         assertTrue(calls.size > 60)
         assertEquals(emptyList<String>(), calls.filterNot { "isInteger = true" in it || "step = " in it })
     }
