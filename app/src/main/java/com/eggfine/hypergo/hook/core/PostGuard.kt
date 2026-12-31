@@ -88,8 +88,15 @@ internal class PostGuard(
         internal fun featureOf(stack: Array<StackTraceElement>, features: Map<String, String>): String? =
             stack.reversed().firstNotNullOfOrNull { features[it.className.substringBefore('$')] }
 
-        /** In a release the loop calls a class that many files share. The hooks keep their names. */
-        internal fun whereOf(stack: Array<StackTraceElement>): String =
-            (stack.lastOrNull { it.className.startsWith("com.eggfine.hypergo.hook.") } ?: stack.last()).className.substringAfterLast('.')
+        /**
+         * In a release the loop calls a class that many files share. The hooks keep their names, but what R8
+         * makes itself is called `a` or `s80`, even next to them.
+         */
+        internal fun whereOf(stack: Array<StackTraceElement>): String {
+            val named = stack.lastOrNull { it.className.startsWith("com.eggfine.hypergo.hook.") && nameOf(it)[0].isUpperCase() }
+            return nameOf(named ?: stack.last())
+        }
+
+        private fun nameOf(call: StackTraceElement) = call.className.substringAfterLast('.')
     }
 }

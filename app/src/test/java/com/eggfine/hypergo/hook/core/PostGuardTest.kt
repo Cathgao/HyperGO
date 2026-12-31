@@ -68,7 +68,9 @@ class PostGuardTest {
     fun `a release names the class of the task, not the one that all tasks share`() {
         fun where(vararg names: String) = PostGuard.whereOf(Array(names.size) { StackTraceElement(names[it], "a", null, -1) })
         assertEquals("FlymeWindows", where("com.eggfine.hypergo.hook.core.ReflectHelper", "com.eggfine.hypergo.hook.rules.gesture.FlymeWindows", "s80"))
+        assertEquals("FlymeWindows\$1", where("com.eggfine.hypergo.hook.rules.gesture.FlymeWindows\$1", "com.eggfine.hypergo.hook.rules.systemui.a"))
         assertEquals("s80", where("java.util.ArrayList", "s80"))
+        assertEquals("a", where("com.eggfine.hypergo.hook.rules.systemui.a"))
     }
 
     @Test
