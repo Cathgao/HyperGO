@@ -838,9 +838,9 @@
     <string name="remove_frequent_install_limit">Allow frequent installs</string>
     <string name="remove_frequent_install_limit_summary">No password check when you install several apps in a short time</string>
     <string name="skip_cloud_security_scan">Block the cloud scan before installs</string>
-    <string name="skip_cloud_security_scan_summary">Installs faster, but apps are no longer checked for risks online</string>
+    <string name="skip_cloud_security_scan_summary">Installs faster, but apps are no longer checked for risks online. The installer itself stays online, unlike with “Block the installer from going online”</string>
     <string name="fast_install_by_faking_offline">Block the installer from going online</string>
-    <string name="fast_install_by_faking_offline_summary">No online checks and no ads</string>
+    <string name="fast_install_by_faking_offline_summary">No online checks and no ads. To stop only the scan, use “Block the cloud scan before installs”</string>
     <string name="treat_every_install_as_system_app">Treat every install as a system app</string>
     <string name="custom_installer_package_name">Custom installation source</string>
     <string name="custom_installer_package_name_hint">The original source is used if no app is chosen</string>
@@ -1221,9 +1221,9 @@
     <string name="support_legacy_theme_packages_summary">No longer checks which system version a theme was made for. Some screens may not look right</string>
     <string name="section_video_wallpaper">Video wallpapers</string>
     <string name="loop_lock_screen_video_wallpaper">Loop the lock screen video wallpaper</string>
-    <string name="loop_lock_screen_video_wallpaper_summary">Starts over instead of stopping at the last frame</string>
+    <string name="loop_lock_screen_video_wallpaper_summary">Starts over instead of stopping at the last frame. Has no effect on screens with an Alive wallpaper</string>
     <string name="loop_home_screen_video_wallpaper">Loop the home screen video wallpaper</string>
-    <string name="loop_home_screen_video_wallpaper_summary">Starts over instead of stopping at the last frame. Uses more battery</string>
+    <string name="loop_home_screen_video_wallpaper_summary">Starts over instead of stopping at the last frame. Uses more battery. Has no effect on screens with an Alive wallpaper</string>
     <string name="ai_voip_call_recording_all_apps">Internet call recording</string>
     <string name="unlock_voip_call_recording_all_apps">Allow recording internet calls in all apps</string>
     <string name="unlock_voip_call_recording_all_apps_summary">Includes WeChat, Feishu, Telegram and others. Get the other person’s consent first</string>
@@ -2497,4 +2497,12 @@
     <string name="notif_icon_look_original">Original</string>
     <string name="notif_icon_look_plain">One colour</string>
     <string name="cc_flyme_in_use">Has no effect while Flyme’s control centre is on</string>
+    <string name="rule_included">Included</string>
+    <string name="rule_included_rows">“%1$s” already does this: %2$s</string>
+    <string name="rule_partial">Works in part</string>
+    <string name="rule_clock_segments">While “%1$s” is on, these only change the clock in the notification shade: %2$s</string>
+    <string name="rule_icon_order">While “%1$s” is on, its layout places the icons. This only sorts those without a place of their own: %2$s</string>
+    <string name="rule_repeated">Shown twice</string>
+    <string name="rule_repeated_rows">“%1$s” shows the same values: %2$s</string>
+    <string name="font_weight_elsewhere">Set under “%1$s”</string>
 </resources>

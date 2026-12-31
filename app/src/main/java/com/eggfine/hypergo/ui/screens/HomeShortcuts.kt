@@ -104,9 +104,9 @@ internal fun FeatureRow(
     }
     // A switch that waits for another setting would do nothing, so its row only leads to the page.
     val isSupported = feature.targetPage !in state.unsupportedPages
-    // The same while another one takes its place; the page says which.
-    val isPaused = entry != null && SettingRules.isShownPaused(entry, state.config)
-    val works = isSupported && !isPaused && entry?.closedGate(state.config) == null
+    // The same while another one takes its place or includes it; the page says which.
+    val effect = entry?.let { SettingRules.labelOf(it, state.config) }
+    val works = isSupported && effect == null && entry?.closedGate(state.config) == null
 
     val switch = feature.switch
     if (switch != null && works) {
@@ -128,7 +128,7 @@ internal fun FeatureRow(
             title = title,
             trailingText = when {
                 !isSupported -> stringResource(R.string.unsupported_device)
-                isPaused -> stringResource(R.string.rule_paused)
+                effect != null -> stringResource(effect.labelRes)
                 else -> null
             },
             summary = place,

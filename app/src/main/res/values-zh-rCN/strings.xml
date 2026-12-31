@@ -838,9 +838,9 @@
     <string name="remove_frequent_install_limit">允许频繁安装应用</string>
     <string name="remove_frequent_install_limit_summary">短时间安装多个应用时不再要求验证密码</string>
     <string name="skip_cloud_security_scan">阻止安装前的云端扫描</string>
-    <string name="skip_cloud_security_scan_summary">安装更快，但不再联网检查应用是否有风险</string>
+    <string name="skip_cloud_security_scan_summary">安装更快，但不再联网检查应用是否有风险。只停掉扫描，安装器仍可联网；要全部断开，用「阻止安装器联网」</string>
     <string name="fast_install_by_faking_offline">阻止安装器联网</string>
-    <string name="fast_install_by_faking_offline_summary">不再进行联网检查，也不加载广告</string>
+    <string name="fast_install_by_faking_offline_summary">不再进行联网检查，也不加载广告。只想停掉扫描，用「阻止安装前的云端扫描」</string>
     <string name="treat_every_install_as_system_app">所有安装包按系统应用处理</string>
     <string name="custom_installer_package_name">自定义安装来源</string>
     <string name="custom_installer_package_name_hint">不选则使用原本的来源</string>
@@ -1221,9 +1221,9 @@
     <string name="support_legacy_theme_packages_summary">不再检查主题适配的系统版本，个别界面可能显示异常</string>
     <string name="section_video_wallpaper">视频壁纸</string>
     <string name="loop_lock_screen_video_wallpaper">锁屏视频壁纸循环播放</string>
-    <string name="loop_lock_screen_video_wallpaper_summary">播完后从头继续，不再停在最后一帧</string>
+    <string name="loop_lock_screen_video_wallpaper_summary">播完后从头继续，不再停在最后一帧。对使用 Alive 壁纸的屏幕无效</string>
     <string name="loop_home_screen_video_wallpaper">桌面视频壁纸循环播放</string>
-    <string name="loop_home_screen_video_wallpaper_summary">播完后从头继续，不再停在最后一帧，会增加耗电</string>
+    <string name="loop_home_screen_video_wallpaper_summary">播完后从头继续，不再停在最后一帧，会增加耗电。对使用 Alive 壁纸的屏幕无效</string>
     <string name="ai_voip_call_recording_all_apps">网络通话录音</string>
     <string name="unlock_voip_call_recording_all_apps">允许录制所有应用的网络通话</string>
     <string name="unlock_voip_call_recording_all_apps_summary">包括微信、飞书、Telegram 等。录音前请征得对方同意</string>
@@ -2497,4 +2497,12 @@
     <string name="notif_icon_look_original">原样</string>
     <string name="notif_icon_look_plain">单色</string>
     <string name="cc_flyme_in_use">Flyme 控制中心已开启，此项不生效</string>
+    <string name="rule_included">已包含</string>
+    <string name="rule_included_rows">「%1$s」已经包含：%2$s，不用单独设置</string>
+    <string name="rule_partial">部分生效</string>
+    <string name="rule_clock_segments">「%1$s」开启时，以下设置只影响下拉后的时钟：%2$s</string>
+    <string name="rule_icon_order">「%1$s」开启时，图标位置由双排布局决定。以下设置只对没有单独摆放的图标有效：%2$s</string>
+    <string name="rule_repeated">内容重复</string>
+    <string name="rule_repeated_rows">「%1$s」里也有同样的内容：%2$s</string>
+    <string name="font_weight_elsewhere">在「%1$s」里调整</string>
 </resources>

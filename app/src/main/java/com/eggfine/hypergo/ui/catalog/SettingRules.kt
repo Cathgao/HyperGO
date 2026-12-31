@@ -3,11 +3,29 @@ package com.eggfine.hypergo.ui.catalog
 import android.content.res.Resources
 import androidx.annotation.StringRes
 import com.eggfine.hypergo.R
+import com.eggfine.hypergo.hook.core.BatteryTempSource
+import com.eggfine.hypergo.hook.core.SegmentTokens
+import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.ui.HyperGoSubPage
 
+/** What becomes of a setting while the other one of a rule is on. */
+enum class RuleEffect(@StringRes val labelRes: Int, @StringRes val rowsText: Int) {
+    /** It does nothing. */
+    PAUSED(R.string.rule_paused, R.string.rule_paused_rows),
+
+    /** The other one does the same and more. */
+    INCLUDED(R.string.rule_included, R.string.rule_included_rows),
+
+    /** It only works in some places, which the rule has to say itself. */
+    PARTIAL(R.string.rule_partial, R.string.rule_paused_rows),
+
+    /** Both show the same. */
+    REPEATED(R.string.rule_repeated, R.string.rule_repeated_rows)
+}
+
 /**
- * One setting that takes the place of others for as long as it is on. Which of the two gives way is fixed here, as it
- * follows from what the hooks do; nothing is ever changed in the settings of the user.
+ * One setting that takes the place of others, or makes them needless, for as long as it is on. Which of the two gives way
+ * is fixed here, as it follows from what the hooks do; nothing is ever changed in the settings of the user.
  */
 class SettingRule internal constructor(
     /** The page of what is affected. */
@@ -17,6 +35,9 @@ class SettingRule internal constructor(
     @StringRes val ownerTitle: Int,
     /** `false` where the page itself already shows it in the row. */
     val hasNotice: Boolean = true,
+    val effect: RuleEffect = RuleEffect.PAUSED,
+    /** With the name of the other setting and those of the rows. */
+    @StringRes private val rowsText: Int = effect.rowsText,
     /** Rows within the affected ones that still work. */
     private val except: List<Int> = emptyList(),
     /** The row of the affected setting offers the other one as well, so it is only paused once it has a value of its own. */
@@ -38,12 +59,12 @@ class SettingRule internal constructor(
     fun notice(resources: Resources, rows: List<Int>): String {
         val owner = resources.getString(ownerTitle)
         return if (rows.isEmpty()) resources.getString(R.string.rule_paused_page, owner)
-        else resources.getString(R.string.rule_paused_rows, owner, rows.names(resources))
+        else resources.getString(rowsText, owner, rows.names(resources))
     }
 }
 
 /**
- * Every pair of settings of which one replaces the other. Pages, search, pinned rows, the counts on the home page, imports
+ * Every pair of settings of which one replaces or repeats the other. Pages, search, pinned rows, the counts on the home page, imports
  * and presets all ask here, so they cannot disagree.
  */
 object SettingRules {
@@ -78,11 +99,90 @@ object SettingRules {
         },
         SettingRule(HyperGoSubPage.NETWORK_TYPE, HyperGoSubPage.FUSED_ICON, R.string.fused_icon) {
             TYPE_ROWS.takeIf { "mobile" in statusBar.slotsInFusedIcon }
-        }
+        },
+
+        // The zones of the two rows say where each icon is.
+        SettingRule(HyperGoSubPage.ICON_ARRANGEMENT, HyperGoSubPage.DUAL_ROW, R.string.dual_row_status_bar) {
+            listOf(R.string.enable_left_side_status_icon_area).takeIf { statusBar.dualRowEnabled }
+        },
+        SettingRule(
+            HyperGoSubPage.ICON_ARRANGEMENT, HyperGoSubPage.DUAL_ROW, R.string.dual_row_status_bar,
+            effect = RuleEffect.PARTIAL, rowsText = R.string.rule_icon_order
+        ) { listOf(R.string.enable_custom_icon_order).takeIf { statusBar.dualRowEnabled } },
+        SettingRule(HyperGoSubPage.WIFI, HyperGoSubPage.DUAL_ROW, R.string.dual_row_status_bar) {
+            listOf(R.string.swap_mobile_network_and_wifi_positions).takeIf { statusBar.dualRowEnabled }
+        },
+
+        SettingRule(HyperGoSubPage.NETWORK_TYPE, HyperGoSubPage.STACKED_SIGNAL, R.string.enable_stacked_signal_icon) {
+            listOf(R.string.standalone_network_type_icon).takeIf { statusBar.stackedSignalEnabled && "mobile" !in statusBar.slotsInFusedIcon }
+        },
+
+        // The segments are the whole clock of the status bar, but not the one of the shade.
+        SettingRule(
+            HyperGoSubPage.CLOCK, HyperGoSubPage.CLOCK, R.string.clock_segments,
+            effect = RuleEffect.PARTIAL, rowsText = R.string.rule_clock_segments
+        ) {
+            when {
+                !statusBar.showsClockSegments -> null
+                statusBar.clockGeekMode -> listOf(R.string.advanced_mode)
+                else -> listOf(R.string.show_seconds, R.string.leading_zero_hours, R.string.show_am_pm)
+            }
+        },
+
+        SettingRule(HyperGoSubPage.CLOCK, HyperGoSubPage.CLOCK, R.string.clock_segments) {
+            listOf(R.string.fixed_width_prevent_jitter, R.string.font_size).takeIf { statusBar.showsClockSegments }
+        },
+
+        SettingRule(HyperGoSubPage.BATTERY_INFO, HyperGoSubPage.DUAL_ROW, R.string.dual_row_status_bar, effect = RuleEffect.REPEATED) {
+            repeatedValues(statusBar)
+        },
+        SettingRule(
+            HyperGoSubPage.DUAL_ROW, HyperGoSubPage.BATTERY_INFO, R.string.show_live_battery_info_in_status,
+            effect = RuleEffect.REPEATED
+        ) { listOf(R.string.dual_row_content).takeIf { repeatedValues(statusBar) != null } },
+
+        // The other options work inside the installer of Xiaomi, which is not used then.
+        SettingRule(HyperGoSubPage.PACKAGE_INSTALLER, HyperGoSubPage.INSTALL, R.string.use_native_android_installer) {
+            wholePage(system.framework.useNativePackageInstaller)
+        },
+        SettingRule(HyperGoSubPage.ADS, HyperGoSubPage.INSTALL, R.string.use_native_android_installer) {
+            listOf(R.string.block_ads_and_recommendations_on_install).takeIf { system.framework.useNativePackageInstaller }
+        },
+
+        SettingRule(
+            HyperGoSubPage.RECENTS, HyperGoSubPage.LOCK_PRIVACY, R.string.allow_screenshots_and_recording_on_protected,
+            effect = RuleEffect.INCLUDED
+        ) { listOf(R.string.remove_privacy_mask_on_recents_cards).takeIf { system.framework.disableFlagSecure } },
+        SettingRule(
+            HyperGoSubPage.UPDATER, HyperGoSubPage.UPDATER, R.string.block_silent_sota_component_updates,
+            effect = RuleEffect.INCLUDED
+        ) { listOf(R.string.filter_sota_by_package_name).takeIf { system.updater.blockSotaUpdates } }
     )
 
+    /** The battery values that a text of the two rows shows as well. */
+    private fun repeatedValues(statusBar: StatusBarConfig): List<Int>? {
+        if (!statusBar.dualRowEnabled || !statusBar.batteryDetailEnabled) return null
+        val texts = statusBar.dualRowLayout.texts.values
+        fun isThere(token: String) = texts.any { "{$token" in it }
+        return listOfNotNull(
+            // The text always has the temperature of the battery.
+            R.string.temperature_c.takeIf {
+                statusBar.batteryDetailShowTemp && statusBar.batteryDetailTempSource == BatteryTempSource.BATTERY.code &&
+                    isThere(SegmentTokens.TEMPERATURE)
+            },
+            R.string.current_ma.takeIf { statusBar.batteryDetailShowCurrent && isThere(SegmentTokens.CURRENT) },
+            R.string.power_w.takeIf { statusBar.batteryDetailShowPower && isThere(SegmentTokens.POWER) }
+        ).ifEmpty { null }
+    }
+
     /** The rule that keeps [entry] from doing anything at the moment, if any. */
-    fun pausing(entry: SettingEntry, config: ConfigSnapshot): SettingRule? = all.firstOrNull { it.affects(entry, config) }
+    fun pausing(entry: SettingEntry, config: ConfigSnapshot): SettingRule? =
+        all.firstOrNull { it.effect == RuleEffect.PAUSED && it.affects(entry, config) }
+
+    /** What to say about [entry] where it stands alone. A paused setting comes first, and one that repeats another still works. */
+    fun labelOf(entry: SettingEntry, config: ConfigSnapshot): RuleEffect? =
+        if (isShownPaused(entry, config)) RuleEffect.PAUSED
+        else RuleEffect.INCLUDED.takeIf { all.any { it.effect == RuleEffect.INCLUDED && it.affects(entry, config) } }
 
     /** Whether to call [entry] paused where it stands alone. */
     fun isShownPaused(entry: SettingEntry, config: ConfigSnapshot): Boolean =

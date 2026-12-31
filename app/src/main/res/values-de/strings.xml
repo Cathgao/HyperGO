@@ -838,9 +838,9 @@
     <string name="remove_frequent_install_limit">Häufige Installationen erlauben</string>
     <string name="remove_frequent_install_limit_summary">Keine Passwortabfrage, wenn in kurzer Zeit mehrere Apps installiert werden</string>
     <string name="skip_cloud_security_scan">Cloud-Scan vor der Installation blockieren</string>
-    <string name="skip_cloud_security_scan_summary">Installiert schneller, Apps werden aber nicht mehr online auf Risiken geprüft</string>
+    <string name="skip_cloud_security_scan_summary">Installiert schneller, Apps werden aber nicht mehr online auf Risiken geprüft. Nur der Scan entfällt; ganz offline geht es mit „Internetzugriff des Installers blockieren“</string>
     <string name="fast_install_by_faking_offline">Internetzugriff des Installers blockieren</string>
-    <string name="fast_install_by_faking_offline_summary">Keine Online-Prüfungen und keine Werbung</string>
+    <string name="fast_install_by_faking_offline_summary">Keine Online-Prüfungen und keine Werbung. Nur den Scan verhindert „Cloud-Scan vor der Installation blockieren“</string>
     <string name="treat_every_install_as_system_app">Alles als System-App installieren</string>
     <string name="custom_installer_package_name">Eigene Installationsquelle</string>
     <string name="custom_installer_package_name_hint">Ohne Auswahl gilt die ursprüngliche Quelle</string>
@@ -1221,9 +1221,9 @@
     <string name="support_legacy_theme_packages_summary">Prüft nicht mehr, für welche Systemversion ein Design erstellt wurde. Einige Oberflächen werden eventuell nicht richtig dargestellt</string>
     <string name="section_video_wallpaper">Video-Hintergrundbilder</string>
     <string name="loop_lock_screen_video_wallpaper">Video auf dem Sperrbildschirm wiederholen</string>
-    <string name="loop_lock_screen_video_wallpaper_summary">Beginnt von vorn, statt beim letzten Bild stehen zu bleiben</string>
+    <string name="loop_lock_screen_video_wallpaper_summary">Beginnt von vorn, statt beim letzten Bild stehen zu bleiben. Ohne Wirkung auf Bildschirmen mit Alive-Hintergrund</string>
     <string name="loop_home_screen_video_wallpaper">Video auf dem Startbildschirm wiederholen</string>
-    <string name="loop_home_screen_video_wallpaper_summary">Beginnt von vorn, statt beim letzten Bild stehen zu bleiben. Verbraucht mehr Akku</string>
+    <string name="loop_home_screen_video_wallpaper_summary">Beginnt von vorn, statt beim letzten Bild stehen zu bleiben. Verbraucht mehr Akku. Ohne Wirkung auf Bildschirmen mit Alive-Hintergrund</string>
     <string name="ai_voip_call_recording_all_apps">Aufzeichnung von Internetanrufen</string>
     <string name="unlock_voip_call_recording_all_apps">Aufzeichnung von Internetanrufen in allen Apps erlauben</string>
     <string name="unlock_voip_call_recording_all_apps_summary">Umfasst WeChat, Feishu, Telegram und andere. Vorher die Zustimmung der anderen Person einholen</string>
@@ -2497,4 +2497,12 @@
     <string name="notif_icon_look_original">Original</string>
     <string name="notif_icon_look_plain">Einfarbig</string>
     <string name="cc_flyme_in_use">Ohne Wirkung, solange das Kontrollzentrum von Flyme eingeschaltet ist</string>
+    <string name="rule_included">Enthalten</string>
+    <string name="rule_included_rows">„%1$s“ erledigt das bereits: %2$s</string>
+    <string name="rule_partial">Wirkt teilweise</string>
+    <string name="rule_clock_segments">Solange „%1$s“ eingeschaltet ist, ändert dies nur die Uhr in der Benachrichtigungsleiste: %2$s</string>
+    <string name="rule_icon_order">Solange „%1$s“ eingeschaltet ist, bestimmt dessen Layout die Plätze. Dies ordnet nur Symbole ohne eigenen Platz: %2$s</string>
+    <string name="rule_repeated">Doppelt angezeigt</string>
+    <string name="rule_repeated_rows">„%1$s“ zeigt dieselben Werte: %2$s</string>
+    <string name="font_weight_elsewhere">Wird unter „%1$s“ eingestellt</string>
 </resources>

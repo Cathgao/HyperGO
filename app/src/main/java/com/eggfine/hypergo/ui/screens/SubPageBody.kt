@@ -105,7 +105,7 @@ internal fun SubPageBody(
     val notices = remember(subPage, state.config, resources) {
         SettingRules.noticesOn(subPage, state.config).map { (rule, rows) ->
             PageNotice(
-                title = resources.getString(R.string.rule_paused),
+                title = resources.getString(rule.effect.labelRes),
                 text = rule.notice(resources, rows),
                 buttonText = resources.getString(R.string.rule_open),
                 onClick = { viewModel.openSetting(rule.owner) }

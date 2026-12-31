@@ -838,9 +838,9 @@
     <string name="remove_frequent_install_limit">Autoriser les installations fréquentes</string>
     <string name="remove_frequent_install_limit_summary">Plus de mot de passe demandé lorsque vous installez plusieurs applis en peu de temps</string>
     <string name="skip_cloud_security_scan">Bloquer l’analyse cloud avant installation</string>
-    <string name="skip_cloud_security_scan_summary">Installation plus rapide, mais les risques des applis ne sont plus vérifiés en ligne</string>
+    <string name="skip_cloud_security_scan_summary">Installation plus rapide, mais les risques des applis ne sont plus vérifiés en ligne. Seule l’analyse est coupée ; pour tout couper, utilisez « Bloquer l’accès Internet de l’installateur »</string>
     <string name="fast_install_by_faking_offline">Bloquer l’accès Internet de l’installateur</string>
-    <string name="fast_install_by_faking_offline_summary">Aucune vérification en ligne et aucune publicité</string>
+    <string name="fast_install_by_faking_offline_summary">Aucune vérification en ligne et aucune publicité. Pour ne couper que l’analyse, utilisez « Bloquer l’analyse cloud avant installation »</string>
     <string name="treat_every_install_as_system_app">Traiter chaque installation comme appli système</string>
     <string name="custom_installer_package_name">Source d’installation personnalisée</string>
     <string name="custom_installer_package_name_hint">Sans sélection, la source d’origine est utilisée</string>
@@ -1221,9 +1221,9 @@
     <string name="support_legacy_theme_packages_summary">Ne vérifie plus la version du système prévue pour un thème. Certains écrans peuvent mal s’afficher</string>
     <string name="section_video_wallpaper">Fonds d’écran vidéo</string>
     <string name="loop_lock_screen_video_wallpaper">Lire en boucle la vidéo de l’écran de verrouillage</string>
-    <string name="loop_lock_screen_video_wallpaper_summary">Reprend au début au lieu de s’arrêter à la dernière image</string>
+    <string name="loop_lock_screen_video_wallpaper_summary">Reprend au début au lieu de s’arrêter à la dernière image. Sans effet sur les écrans avec un fond Alive</string>
     <string name="loop_home_screen_video_wallpaper">Lire en boucle la vidéo de l’écran d’accueil</string>
-    <string name="loop_home_screen_video_wallpaper_summary">Reprend au début au lieu de s’arrêter à la dernière image. Consomme plus de batterie</string>
+    <string name="loop_home_screen_video_wallpaper_summary">Reprend au début au lieu de s’arrêter à la dernière image. Consomme plus de batterie. Sans effet sur les écrans avec un fond Alive</string>
     <string name="ai_voip_call_recording_all_apps">Enregistrement des appels Internet</string>
     <string name="unlock_voip_call_recording_all_apps">Autoriser l’enregistrement des appels Internet</string>
     <string name="unlock_voip_call_recording_all_apps_summary">Dans toutes les applis, dont WeChat, Feishu et Telegram. Obtenez d’abord le consentement de votre interlocuteur</string>
@@ -2497,4 +2497,12 @@
     <string name="notif_icon_look_original">D’origine</string>
     <string name="notif_icon_look_plain">Une couleur</string>
     <string name="cc_flyme_in_use">Sans effet tant que le centre de contrôle de Flyme est activé</string>
+    <string name="rule_included">Déjà inclus</string>
+    <string name="rule_included_rows">« %1$s » s’en charge déjà : %2$s</string>
+    <string name="rule_partial">Effet partiel</string>
+    <string name="rule_clock_segments">Tant que « %1$s » est activé, ces réglages ne changent que l’horloge du volet : %2$s</string>
+    <string name="rule_icon_order">Tant que « %1$s » est activé, sa disposition place les icônes. Ceci ne trie que celles sans place attribuée : %2$s</string>
+    <string name="rule_repeated">Affiché en double</string>
+    <string name="rule_repeated_rows">« %1$s » affiche les mêmes valeurs : %2$s</string>
+    <string name="font_weight_elsewhere">Se règle dans « %1$s »</string>
 </resources>

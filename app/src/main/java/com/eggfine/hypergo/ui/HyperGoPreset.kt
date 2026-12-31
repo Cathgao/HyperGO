@@ -134,6 +134,8 @@ enum class HyperGoPreset(@StringRes val titleRes: Int, @StringRes val subtitleRe
                 statusBar = current.statusBar.copy(
                     clockEnabled = true,
                     clockGeekMode = false,
+                    // The segments have a clock of their own, without the seconds.
+                    clockSegmentsEnabled = false,
                     clockShowSeconds = true,
                     clockFixedWidth = true,
                     netSpeedEnabled = true,

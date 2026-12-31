@@ -838,9 +838,9 @@
     <string name="remove_frequent_install_limit">السماح بالتثبيت المتكرر</string>
     <string name="remove_frequent_install_limit_summary">لا تُطلب كلمة المرور عند تثبيت عدة تطبيقات خلال وقت قصير</string>
     <string name="skip_cloud_security_scan">منع الفحص السحابي قبل التثبيت</string>
-    <string name="skip_cloud_security_scan_summary">التثبيت أسرع، لكن لا يتم فحص مخاطر التطبيقات عبر الإنترنت</string>
+    <string name="skip_cloud_security_scan_summary">التثبيت أسرع، لكن لا يتم فحص مخاطر التطبيقات عبر الإنترنت. يوقف الفحص فقط، ولإيقاف الاتصال كله استخدم «منع أداة التثبيت من الاتصال بالإنترنت»</string>
     <string name="fast_install_by_faking_offline">منع أداة التثبيت من الاتصال بالإنترنت</string>
-    <string name="fast_install_by_faking_offline_summary">لا فحوص عبر الإنترنت ولا إعلانات</string>
+    <string name="fast_install_by_faking_offline_summary">لا فحوص عبر الإنترنت ولا إعلانات. لإيقاف الفحص فقط استخدم «منع الفحص السحابي قبل التثبيت»</string>
     <string name="treat_every_install_as_system_app">معاملة كل تثبيت كتطبيق نظام</string>
     <string name="custom_installer_package_name">مصدر تثبيت مخصص</string>
     <string name="custom_installer_package_name_hint">يُستخدم المصدر الأصلي إذا لم تختر تطبيقًا</string>
@@ -1221,9 +1221,9 @@
     <string name="support_legacy_theme_packages_summary">لا يتم التحقق من إصدار النظام الذي صُممت له السمة. قد لا تظهر بعض الشاشات بشكل صحيح</string>
     <string name="section_video_wallpaper">خلفيات الفيديو</string>
     <string name="loop_lock_screen_video_wallpaper">تكرار فيديو خلفية شاشة القفل</string>
-    <string name="loop_lock_screen_video_wallpaper_summary">يبدأ من جديد بدلاً من التوقف عند آخر إطار</string>
+    <string name="loop_lock_screen_video_wallpaper_summary">يبدأ من جديد بدلاً من التوقف عند آخر إطار. لا يؤثر في الشاشات التي تستخدم خلفية Alive</string>
     <string name="loop_home_screen_video_wallpaper">تكرار فيديو خلفية الشاشة الرئيسية</string>
-    <string name="loop_home_screen_video_wallpaper_summary">يبدأ من جديد بدلاً من التوقف عند آخر إطار. يستهلك المزيد من البطارية</string>
+    <string name="loop_home_screen_video_wallpaper_summary">يبدأ من جديد بدلاً من التوقف عند آخر إطار. يستهلك المزيد من البطارية. لا يؤثر في الشاشات التي تستخدم خلفية Alive</string>
     <string name="ai_voip_call_recording_all_apps">تسجيل مكالمات الإنترنت</string>
     <string name="unlock_voip_call_recording_all_apps">السماح بتسجيل مكالمات الإنترنت في كل التطبيقات</string>
     <string name="unlock_voip_call_recording_all_apps_summary">تشمل WeChat وFeishu وTelegram وغيرها. احصل على موافقة الطرف الآخر أولًا</string>
@@ -2497,4 +2497,12 @@
     <string name="notif_icon_look_original">الأصلي</string>
     <string name="notif_icon_look_plain">لون واحد</string>
     <string name="cc_flyme_in_use">لا يعمل هذا أثناء تشغيل مركز تحكم Flyme</string>
+    <string name="rule_included">مضمّن</string>
+    <string name="rule_included_rows">يقوم «%1$s» بذلك بالفعل: %2$s</string>
+    <string name="rule_partial">يعمل جزئيًا</string>
+    <string name="rule_clock_segments">أثناء تشغيل «%1$s» تؤثر هذه الإعدادات في ساعة لوحة الإشعارات فقط: %2$s</string>
+    <string name="rule_icon_order">أثناء تشغيل «%1$s» يحدد تخطيطه أماكن الأيقونات. ولا يرتب هذا إلا الأيقونات التي ليس لها مكان محدد: %2$s</string>
+    <string name="rule_repeated">معروض مرتين</string>
+    <string name="rule_repeated_rows">يعرض «%1$s» القيم نفسها: %2$s</string>
+    <string name="font_weight_elsewhere">يُضبط في «%1$s»</string>
 </resources>
