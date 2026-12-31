@@ -10,7 +10,7 @@ import kotlin.math.sqrt
 import kotlin.math.hypot
 import kotlin.math.atan2
 
-/** HyperOS can broadcast homekey when its launcher loses the corner stroke to our monitor. */
+/** HyperOS can broadcast homekey when its launcher loses a touch to our monitor, as with the corner stroke. */
 internal class CornerClaim {
     private var claimedAt: Long? = null
 

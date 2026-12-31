@@ -63,7 +63,7 @@ class FlymeGestureStrategy : HookStrategy {
         store = config
         loader = classLoader
         this.module = module
-        windows = FlymeWindows(module, loader, main) { cfg }
+        windows = FlymeWindows(module, loader, main, { cornerClaim.mark(SystemClock.uptimeMillis()) }) { cfg }
         val handles = mutableListOf<XposedInterface.HookHandle>()
         windows.install(handles)
         notificationHook(handles)

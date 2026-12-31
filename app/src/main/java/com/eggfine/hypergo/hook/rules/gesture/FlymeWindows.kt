@@ -42,6 +42,7 @@ internal class FlymeWindows(
     private val module: XposedModule,
     private val loader: ClassLoader,
     private val main: Handler,
+    private val onClaim: () -> Unit,
     private val config: () -> FlymeConfig
 ) {
     private data class Launch(val pkg: String, val task: Int, val free: Boolean, val whenMs: Long)
@@ -57,6 +58,7 @@ internal class FlymeWindows(
     private var revision = 0
     private var menu: View? = null
     private var menuOwner = -1
+    private var menuLeft = -1L
     private var handle: Window? = null
     private var outside: Window? = null
     private var dragging = false
@@ -228,7 +230,11 @@ internal class FlymeWindows(
     /** Only the narrow handle and an actual outside tap affect a transient window. */
     fun observe(e: MotionEvent): Boolean {
         val ctx = context ?: return false
-        if (menu != null) return true
+        // The tools may have heard of the touch first and be gone already.
+        if (menu != null || menuLeft == e.downTime) {
+            if (e.actionMasked == MotionEvent.ACTION_DOWN && !typing) keepFromApp(ctx, e.rawX, e.rawY)
+            return true
+        }
         if (tracked.isEmpty()) return false
         val x = e.rawX
         val y = e.rawY
@@ -246,8 +252,10 @@ internal class FlymeWindows(
                     val ime = ctx.getSystemService(InputMethodManager::class.java)
                     val keyboard = maxOf(insets?.getInsets(WindowInsets.Type.ime())?.bottom ?: 0,
                         ReflectHelper.invokeMethod(ime, "getInputMethodWindowVisibleHeight") as? Int ?: 0)
-                    if (config().dismissOutside && closesOutside(y, height, 34 * dp, keyboard, typing)) {
+                    if (config().dismissOutside && closesOutside(y, height, EDGE_DP * dp, keyboard, typing)) {
                         outside = visible.firstOrNull { tracked[it.id]?.free == false && !it.mini }
+                        val entry = tracked[outside?.id]
+                        if (entry != null && takesTouch(entry.closingUntil, SystemClock.uptimeMillis())) keepFromApp(ctx, x, y)
                     }
                 } else if (tracked[w.id]?.pkg == w.pkg &&
                     (w.mini || abs(x - w.rect.centerX()) < 44 * dp && abs(y - w.rect.bottom) <= 17 * dp)
@@ -293,6 +301,18 @@ internal class FlymeWindows(
             }
         }
         return false
+    }
+
+    /**
+     * A touch beside a window is for the window, so what lies below must not open. It has to be taken when it begins: the
+     * app gets its end at the same time as we do. That also stops the app from being scrolled there until the window is
+     * closed or kept open.
+     */
+    private fun keepFromApp(ctx: Context, x: Float, y: Float) {
+        val screen = ctx.getSystemService(WindowManager::class.java)?.maximumWindowMetrics?.bounds ?: return
+        if (inGestureZone(x, y, screen.width(), screen.height(), dp)) return
+        if (visible.any { nextTo(x, y, it.rect.left, it.rect.top, it.rect.right, it.rect.bottom, RESIZE_ZONE_DP * dp) }) return
+        if (TouchedWindow.isApp(x.toInt(), y.toInt()) && GestureTouches.claim()) onClaim()
     }
 
     private fun operate(w: Window, action: (Any, Any, Any) -> Unit) {
@@ -373,6 +393,29 @@ internal class FlymeWindows(
         private const val BOTTOM_CAPTION_ANIMATION = 2
         private const val CAPTION_CLOSE = 1
 
+        /** Status bar and gesture bar. */
+        private const val EDGE_DP = 34
+
+        /** From the sides the launcher goes back. */
+        private const val BACK_ZONE_DP = 24
+
+        /** HyperOS lets a window be resized from just outside of it (11 dp, `MiuiMultiWindowUtils.HOT_SPACE_OFFSITE`). */
+        private const val RESIZE_ZONE_DP = 12
+
+        /** Where gestures of the system begin. Whoever recognises them would lose them with the touch. */
+        fun inGestureZone(x: Float, y: Float, width: Int, height: Int, dp: Float): Boolean =
+            x < BACK_ZONE_DP * dp || x > width - BACK_ZONE_DP * dp || y < EDGE_DP * dp || y > height - EDGE_DP * dp
+
+        /**
+         * Whether the touches beside a window are still its own. A second tap comes while it closes. Later on it should be
+         * gone: if it could not be closed, the app must not stay out of reach.
+         */
+        fun takesTouch(closingUntil: Long, now: Long): Boolean = closingUntil == 0L || now < closingUntil
+
+        /** Whether a point is in a window or less than [margin] away from it. */
+        fun nextTo(x: Float, y: Float, left: Int, top: Int, right: Int, bottom: Int, margin: Float): Boolean =
+            x > left - margin && x < right + margin && y > top - margin && y < bottom + margin
+
         /**
          * Whether a tap beside a window at [y] closes it. While somebody types it never does: it may be meant for the
          * keyboard, which can also float, or for putting the keyboard away. Neither do the edges of the screen.
@@ -415,7 +458,7 @@ internal class FlymeWindows(
         val res = runCatching { ctx.createPackageContext("com.eggfine.hypergo", 0) }.getOrNull()
         val box = object : LinearLayout(ctx) {
             override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
-                if (ev.actionMasked == MotionEvent.ACTION_OUTSIDE) { dismissMenu(); return true }
+                if (ev.actionMasked == MotionEvent.ACTION_OUTSIDE) { menuLeft = ev.downTime; dismissMenu(); return true }
                 return super.dispatchTouchEvent(ev)
             }
         }

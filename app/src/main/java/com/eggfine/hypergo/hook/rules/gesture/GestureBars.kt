@@ -150,7 +150,10 @@ internal object GestureTouches {
     /** Kept, as nothing else holds on to it. */
     private var receiver: Any? = null
 
-    /** Only called once a deliberate edge gesture has crossed both direction and distance thresholds. */
+    /**
+     * Ends the touch for everybody else. Only called once a deliberate edge gesture has crossed both direction and
+     * distance thresholds, or for a touch that cannot be meant for the app, see [FlymeWindows].
+     */
     fun claim(): Boolean {
         val input = ReflectHelper.getFieldValue<Any>(monitor, "mInputMonitor") ?: return false
         val pilfer = ReflectHelper.findMethodExactOrR8(input.javaClass, "pilferPointers") ?: return false

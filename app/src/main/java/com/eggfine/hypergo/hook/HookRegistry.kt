@@ -43,6 +43,7 @@ import com.eggfine.hypergo.hook.rules.gesture.GestureAndNavHookStrategy
 import com.eggfine.hypergo.hook.rules.gesture.GestureBarLiftStrategy
 import com.eggfine.hypergo.hook.rules.gesture.KeyActionsStrategy
 import com.eggfine.hypergo.hook.rules.gesture.SmallScreenStrategy
+import com.eggfine.hypergo.hook.rules.gesture.TouchedWindow
 import com.eggfine.hypergo.hook.rules.home.HomeNativeConfigBridgeStrategy
 import com.eggfine.hypergo.hook.rules.home.HomeRecentsHookStrategy
 import com.eggfine.hypergo.hook.rules.island.MiuiNotificationFocusStrategy
@@ -121,6 +122,7 @@ internal object HookRegistry {
         SystemBridge.Strategy(),
         KeyActionsStrategy(),
         BarTouches.Strategy(),
+        TouchedWindow.Strategy(),
         AiKeyStrategy(),
         HomeNativeConfigBridgeStrategy(),
         ThemeKeepStrategy(),
