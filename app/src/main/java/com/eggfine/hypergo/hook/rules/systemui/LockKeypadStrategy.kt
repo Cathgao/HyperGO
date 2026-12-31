@@ -58,10 +58,21 @@ class LockKeypadStrategy : HookStrategy {
                 val row = key.parent as? ViewGroup ?: return
                 Place(row, row.indexOfChild(key), key.layoutParams ?: return)
             }
-            now.forEachIndexed { index, key -> places[index].row.removeView(key) }
-            // From the start of each row, so that every index exists again when its turn comes.
-            for ((key, place) in wanted.zip(places).sortedBy { it.second.index }) place.row.addView(key, place.index, place.params)
+            try {
+                put(wanted, places)
+            } catch (failure: Throwable) {
+                // A key that is missing could keep the user out, so all of them go back first.
+                put(now, places)
+                throw failure
+            }
             LockKeypad.replace(grid.asList() + all, now, wanted)
+        }
+
+        /** Puts each of [keys] at the one of [places] with the same number, wherever it is now. */
+        private fun put(keys: List<View>, places: List<Place>) {
+            for (key in keys) (key.parent as? ViewGroup)?.removeView(key)
+            // From the start of each row, so that every index exists again when its turn comes.
+            for ((key, place) in keys.zip(places).sortedBy { it.second.index }) place.row.addView(key, place.index, place.params)
         }
     }
 }
