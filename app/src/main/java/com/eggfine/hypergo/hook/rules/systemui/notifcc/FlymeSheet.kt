@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Rect
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.os.SystemClock
@@ -331,7 +332,7 @@ private class FlymeSheet(
         title.maxWidth = Int.MAX_VALUE
         title.includeFontPadding = true
         button.layoutParams = LinearLayout.LayoutParams(buttonPlace)
-        button.transitionAlpha = 1f
+        button.clipBounds = null
         more.layoutParams = LinearLayout.LayoutParams(morePlace)
         more.background = moreGround
         inner.alpha = 1f
@@ -427,11 +428,12 @@ internal class FlymeSwitch(context: android.content.Context) : View(context), Vi
     }
 
     /**
-     * It has to count as visible for HyperOS, and takes its own size whatever it is given. So it is not drawn, and takes back
-     * the room it needs, which puts it below this one.
+     * It has to count as visible for HyperOS, and takes its own size whatever it is given. So nothing of it is let through, and
+     * it takes back the room it needs, which puts it below this one. Its alpha would not do: it says in `onSetAlpha` that it
+     * sees to that itself, and Android then draws it in full.
      */
     private fun hide(button: CompoundButton) {
-        button.transitionAlpha = 0f
+        button.clipBounds = NOTHING
         val any = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
         button.measure(any, any)
         val lp = button.layoutParams as? android.widget.LinearLayout.LayoutParams ?: return
@@ -490,6 +492,7 @@ internal class FlymeSwitch(context: android.content.Context) : View(context), Vi
 
     private companion object {
         const val SLIDE = 420L
+        val NOTHING = Rect()
     }
 }
 
