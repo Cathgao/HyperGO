@@ -1340,7 +1340,7 @@
     <string name="mute_notifications_while_using_phone_summary">Kein Ton und keine Vibration, solange der Bildschirm an und entsperrt ist, außer bei Anrufen und Weckern</string>
     <string name="media_card">Medienkarte</string>
     <string name="media_cover">Albumcover als Hintergrund</string>
-    <string name="media_cover_summary">Für die Musikkarte in den Benachrichtigungen, auf dem Sperrbildschirm und in HyperIsland. Das Cover wird weichgezeichnet und abgedunkelt, damit der Text gut lesbar bleibt</string>
+    <string name="media_cover_summary">Für die Medienkarte in den Benachrichtigungen, auf dem Sperrbildschirm und in HyperIsland. Das Cover wird weichgezeichnet und abgedunkelt, damit der Text gut lesbar bleibt</string>
     <string name="media_progress">Stil des Fortschrittsbalkens</string>
     <string name="media_progress_line">Dünne Linie</string>
     <string name="media_progress_wave">Welle</string>

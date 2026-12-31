@@ -1340,7 +1340,7 @@
     <string name="mute_notifications_while_using_phone_summary">画面が点灯していてロックが解除されている間は、音も振動もありません。着信とアラームは除きます</string>
     <string name="media_card">メディアカード</string>
     <string name="media_cover">アルバムのカバーを背景にする</string>
-    <string name="media_cover_summary">通知センター、ロック画面、HyperIslandの音楽カードに使います。カバーはぼかして暗くするので、文字は読みやすいままです</string>
+    <string name="media_cover_summary">通知センター、ロック画面、HyperIslandのメディアカードに使います。カバーはぼかして暗くするので、文字は読みやすいままです</string>
     <string name="media_progress">プログレスバーのスタイル</string>
     <string name="media_progress_line">細い線</string>
     <string name="media_progress_wave">波</string>

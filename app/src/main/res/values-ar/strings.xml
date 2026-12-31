@@ -1340,7 +1340,7 @@
     <string name="mute_notifications_while_using_phone_summary">لا صوت ولا اهتزاز عندما تكون الشاشة مضاءة والقفل مفتوحًا، باستثناء المكالمات والمنبهات</string>
     <string name="media_card">بطاقة الوسائط</string>
     <string name="media_cover">غلاف الألبوم كخلفية</string>
-    <string name="media_cover_summary">لبطاقة الموسيقى في الإشعارات وعلى شاشة القفل وفي HyperIsland. يُموَّه الغلاف ويُعتَّم ليبقى النص واضحًا</string>
+    <string name="media_cover_summary">لبطاقة الوسائط في الإشعارات وعلى شاشة القفل وفي HyperIsland. يُموَّه الغلاف ويُعتَّم ليبقى النص واضحًا</string>
     <string name="media_progress">نمط شريط التقدم</string>
     <string name="media_progress_line">خط رفيع</string>
     <string name="media_progress_wave">موجة</string>

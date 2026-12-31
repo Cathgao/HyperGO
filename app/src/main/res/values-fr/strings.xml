@@ -1340,7 +1340,7 @@
     <string name="mute_notifications_while_using_phone_summary">Ni son ni vibration lorsque l’écran est allumé et déverrouillé, sauf pour les appels et les alarmes</string>
     <string name="media_card">Carte multimédia</string>
     <string name="media_cover">Pochette de l’album en arrière-plan</string>
-    <string name="media_cover_summary">Pour la carte musicale des notifications, de l’écran de verrouillage et de HyperIsland. La pochette est floutée et assombrie pour que le texte reste lisible</string>
+    <string name="media_cover_summary">Pour la carte multimédia des notifications, de l’écran de verrouillage et de HyperIsland. La pochette est floutée et assombrie pour que le texte reste lisible</string>
     <string name="media_progress">Style de la barre de progression</string>
     <string name="media_progress_line">Ligne fine</string>
     <string name="media_progress_wave">Vague</string>
