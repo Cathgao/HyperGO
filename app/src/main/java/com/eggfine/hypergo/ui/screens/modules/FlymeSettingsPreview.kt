@@ -29,7 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import com.eggfine.flymeui.FlymeCheck
+import com.eggfine.flymex.FlymeCheck
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.hook.core.FlymeConfig
 import com.eggfine.hypergo.hook.core.WindowScene

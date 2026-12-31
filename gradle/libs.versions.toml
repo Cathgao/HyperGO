@@ -10,6 +10,7 @@ libxposed = "102.0.0"
 miuix = "0.9.5-rc06"
 zxing = "3.5.3"
 dexkit = "2.0.7"
+flymex = "0.1.0"
 junit = "4.13.2"
 
 [libraries]
@@ -36,6 +37,7 @@ miuix-blur = { group = "top.yukonga.miuix.kmp", name = "miuix-blur-android", ver
 miuix-glass = { group = "top.yukonga.miuix.kmp", name = "miuix-glass-android", version.ref = "miuix" }
 miuix-icons-symbol = { group = "top.yukonga.miuix.kmp", name = "miuix-icons-symbol-android", version.ref = "miuix" }
 
+flymex = { group = "com.eggfine.flymex", name = "flymex", version.ref = "flymex" }
 dexkit = { group = "org.luckypray", name = "dexkit", version.ref = "dexkit" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 

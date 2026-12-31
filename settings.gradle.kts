@@ -22,5 +22,8 @@ dependencyResolutionManagement {
 
 rootProject.name = "HyperGO"
 include(":app")
-include(":flyme-ui")
 include(":cc-stubs")
+
+// FlymeX is a submodule until it is published. Its build takes the place of the library of the same name.
+require(file("flymex/settings.gradle.kts").isFile) { "FlymeX is missing. Run: git submodule update --init" }
+includeBuild("flymex")

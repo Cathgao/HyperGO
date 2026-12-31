@@ -49,7 +49,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import com.eggfine.flymeui.*
+import com.eggfine.flymex.*
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.alive.*
 import com.eggfine.hypergo.data.Pack
@@ -179,7 +179,7 @@ internal fun FlymeAlivePage(contentPadding: PaddingValues, modifier: Modifier, w
                 FlymeGroup {
                     if (missing.isNotEmpty()) FlymeCommand(stringResource(R.string.alive_import),
                         stringResource(if (importer.busy) R.string.alive_importing else R.string.alive_import_hint),
-                        enabled = !importer.busy, click = importer::open)
+                        enabled = !importer.busy, onClick = importer::open)
                     if (removable.isNotEmpty()) FlymeCommand(stringResource(R.string.alive_pack_remove),
                         remember(removable, version) { Formatter.formatShortFileSize(context, Packs.sizeOf(context, removable)) }) { removing = true }
                 }

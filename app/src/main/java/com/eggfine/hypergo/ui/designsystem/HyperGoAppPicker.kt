@@ -47,7 +47,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
-import com.eggfine.flymeui.FlymePickerWindow
+import com.eggfine.flymex.FlymePickerWindow
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.InstalledApp
 import com.eggfine.hypergo.data.InstalledApps

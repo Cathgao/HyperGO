@@ -196,6 +196,7 @@
 تحتاج إلى JDK 17 وAndroid SDK Platform 37 وNDK 28.2.13676358 وCMake 3.22.1:
 
 ```shell
+git submodule update --init
 ./gradlew assembleDebug
 ```
 

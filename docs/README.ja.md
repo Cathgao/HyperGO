@@ -186,6 +186,7 @@ HyperGO が通信するのは次の場合だけで、接続先はすべて GitHu
 JDK 17、Android SDK Platform 37、NDK 28.2.13676358、CMake 3.22.1 が必要です。
 
 ```shell
+git submodule update --init
 ./gradlew assembleDebug
 ```
 

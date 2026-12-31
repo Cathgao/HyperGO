@@ -186,6 +186,7 @@ Wenn du die Symbole der System-Apps geändert hast, tippe zuerst unter „Flyme-
 Du brauchst JDK 17, Android SDK Platform 37, NDK 28.2.13676358 und CMake 3.22.1:
 
 ```shell
+git submodule update --init
 ./gradlew assembleDebug
 ```
 

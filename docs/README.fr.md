@@ -186,6 +186,7 @@ Si vous avez changé les icônes des applis système, touchez d’abord « Réta
 Il vous faut JDK 17, Android SDK Platform 37, NDK 28.2.13676358 et CMake 3.22.1 :
 
 ```shell
+git submodule update --init
 ./gradlew assembleDebug
 ```
 

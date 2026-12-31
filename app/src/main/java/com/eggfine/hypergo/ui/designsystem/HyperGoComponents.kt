@@ -111,12 +111,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.eggfine.flymeui.FlymeAction
-import com.eggfine.flymeui.FlymeDialogText
-import com.eggfine.flymeui.FlymePanelButton
-import com.eggfine.flymeui.FlymePanelInput
-import com.eggfine.flymeui.FlymeSeekBar
-import com.eggfine.flymeui.FlymeSheet
+import com.eggfine.flymex.FlymeAction
+import com.eggfine.flymex.FlymeDialogText
+import com.eggfine.flymex.FlymePanelButton
+import com.eggfine.flymex.FlymePanelInput
+import com.eggfine.flymex.FlymeSeekBar
+import com.eggfine.flymex.FlymeSheet
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.AppTheme
 import com.eggfine.hypergo.data.RestartTarget
@@ -874,7 +874,7 @@ fun HyperGoActionItem(
     onClick: (() -> Unit)? = null
 ) {
     if (LocalFlymeControls.current) {
-        FlymeAction(title, trailingText?.ifEmpty { null } ?: summary, trailingContent, onClick)
+        FlymeAction(title, trailingText?.ifEmpty { null } ?: summary, trailingContent, onClick = onClick)
         return
     }
     val currentHighlighted = LocalHighlightedItemTitle.current
