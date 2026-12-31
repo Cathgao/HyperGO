@@ -31,7 +31,6 @@ import com.eggfine.hypergo.ui.tribute.IconPens.plus
 import com.eggfine.hypergo.ui.tribute.IconPens.ring
 import com.eggfine.hypergo.ui.tribute.IconPens.shape
 import com.eggfine.hypergo.ui.tribute.IconPens.umbrella
-import java.util.Locale
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -107,36 +106,19 @@ internal enum class IconAge(val number: Int, val year: Int, val era: Era, val wa
  * Flyme 12 from its own firmware. The few apps that Flyme never had are drawn here in the manner of the generation.
  */
 internal object SystemIcons {
-    /** The outline of all icons of Flyme 12, `config_icon_mask` in its framework. */
-    private const val FLYME = "M 0 23.81 C 0 14.48 2.24 9.48 5.86 5.86 C 9.48 2.24 14.48 0 23.81 0 L 76.19 0 C 85.52 0 90.52 2.24 94.14 5.86 " +
-        "C 97.76 9.48 100 14.48 100 23.81 L 100 76.19 C 100 85.52 97.76 90.52 94.14 94.14 C 90.52 97.76 85.52 100 76.19 100 L 23.81 100 " +
-        "C 14.48 100 9.48 97.76 5.86 94.14 C 2.24 90.52 0 85.52 0 76.19 L 0 23.81 Z"
-    /** The outline of HyperOS, from its default icon package. */
-    private const val HYPER = "M 0 42.7 C 0 27.7 0 20.3 2.9 14.6 C 5.5 9.5 9.5 5.5 14.6 2.9 C 20.3 0 27.7 0 42.7 0 L 57.3 0 C 72.3 0 79.7 0 85.4 2.9 " +
+    /**
+     * The outline of HyperOS, from its default icon package. Its home screen draws a light along the edge of every icon.
+     * That light is a circle on round icons and has this outline on all others, no matter which one the package asks for.
+     * So nothing may reach beyond it: corners would stick out of the light, and pictures of other apps that have round
+     * corners of their own would show the white plate below them.
+     */
+    const val OUTLINE = "M 0 42.7 C 0 27.7 0 20.3 2.9 14.6 C 5.5 9.5 9.5 5.5 14.6 2.9 C 20.3 0 27.7 0 42.7 0 L 57.3 0 C 72.3 0 79.7 0 85.4 2.9 " +
         "C 90.5 5.5 94.5 9.5 97.1 14.6 C 100 20.3 100 27.7 100 42.7 V 57.3 C 100 72.3 100 79.7 97.1 85.4 C 94.5 90.5 90.5 94.5 85.4 97.1 " +
         "C 79.7 100 72.3 100 57.3 100 H 42.7 C 27.7 100 20.3 100 14.6 97.1 C 9.5 94.5 5.5 90.5 2.9 85.4 C 0 79.7 0 72.3 0 57.3 L 0 42.7 Z"
 
-    /**
-     * The home screen of HyperOS has one outline for all icons. It cuts those of other apps with it, and draws a light
-     * along it on every icon, so whatever does not follow it looks cut or doubled. With [all] it is the outline of the
-     * generation, as Flyme cut every icon alike, or else the one of HyperOS.
-     */
-    fun outline(age: IconAge, all: Boolean): String = when {
-        !all -> HYPER
-        age == IconAge.TWELVE -> FLYME
-        else -> {
-            val r = age.era.corner * 100
-            // As far from the corner as the handles of a quarter of a circle are.
-            val k = r * .4477f
-            fun f(v: Float) = "%.2f".format(Locale.ROOT, v)
-            "M 0 ${f(r)} C 0 ${f(k)} ${f(k)} 0 ${f(r)} 0 L ${f(100 - r)} 0 C ${f(100 - k)} 0 100 ${f(k)} 100 ${f(r)} L 100 ${f(100 - r)} " +
-                "C 100 ${f(100 - k)} ${f(100 - k)} 100 ${f(100 - r)} 100 L ${f(r)} 100 C ${f(k)} 100 0 ${f(100 - k)} 0 ${f(100 - r)} Z"
-        }
-    }
-
     fun path(outline: String): Path = PathParser().parsePathString(outline).toPath()
 
-    /** Whether the icon covers everything within the outline. */
+    /** Whether the icon covers everything within the [OUTLINE]. */
     fun fills(age: IconAge, app: SystemApp): Boolean = when {
         age == IconAge.TWELVE -> true
         app == SystemApp.CALENDAR -> age >= IconAge.THREE
@@ -174,7 +156,7 @@ internal object SystemIcons {
     /** The calendar of this generation, whose date has to follow the days. Flyme 1 had none. */
     fun leaf(age: IconAge, firmware: Firmware?): Leaf? = if (age == IconAge.TWELVE) leaf12(firmware) else AgeIcons.leaf(age.number)
 
-    /** Not cut to the outline yet. Only Flyme 12 needs its [firmware]. */
+    /** Not cut to the [OUTLINE] yet. Only Flyme 12 needs its [firmware]. */
     fun art(age: IconAge, app: SystemApp, firmware: Firmware?): Art {
         if (app == SystemApp.CALENDAR) leaf(age, firmware)?.let { return it.art() }
         if (age == IconAge.TWELVE) originals[app]?.let { name -> firmware?.picture(name)?.let { return { picture(it) } } }

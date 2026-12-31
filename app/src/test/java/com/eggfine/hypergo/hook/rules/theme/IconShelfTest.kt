@@ -29,7 +29,7 @@ class IconShelfTest {
     }.toByteArray()
 
     private fun pack(age: IconAge) = ByteArrayOutputStream().also { out ->
-        IconPack.write(out, age, true, AgeIcons.leaf(age.number), { it.key.toByteArray() }) { _: Art -> byteArrayOf(1) }
+        IconPack.write(out, age, AgeIcons.leaf(age.number), { it.key.toByteArray() }) { _: Art -> byteArrayOf(1) }
     }.toByteArray()
 
     private fun files() = folder.list().orEmpty().sorted()
@@ -37,9 +37,9 @@ class IconShelfTest {
     @Test fun iconsComeAndGo() {
         assertEquals("", shelf.current())
         assertTrue(shelf.put(pack(IconAge.FIVE).inputStream()))
-        assertEquals(IconPack.mark(IconAge.FIVE, true), shelf.current())
+        assertEquals(IconPack.mark(IconAge.FIVE), shelf.current())
         assertTrue(shelf.put(pack(IconAge.TWELVE).inputStream()))
-        assertEquals("12.3.1", shelf.current())
+        assertEquals("12.4", shelf.current())
         assertEquals(listOf("icons"), files())
         assertTrue(shelf.clear())
         assertEquals("", shelf.current())
@@ -133,20 +133,22 @@ class IconShelfTest {
         assertEquals("4/contacts", AgeIcons.find(6, "contacts"))
     }
 
-    /** HyperOS takes an outline for a whole one only if it reaches the upper edge in the middle. */
-    @Test fun everyPackageBringsItsOutline() {
-        for (age in IconAge.entries) for (all in listOf(true, false)) {
-            val outline = SystemIcons.outline(age, all)
-            val root = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(IconPack.config(outline).byteInputStream()).documentElement
-            val config = root.getElementsByTagName("Config")
+    /**
+     * The home screen lights the edge of an icon along the outline of HyperOS, so every package has to ask for that one.
+     * HyperOS takes an outline for a whole one only if it reaches the upper edge in the middle.
+     */
+    @Test fun everyPackageBringsTheOutlineOfTheHomeScreen() {
+        for (age in IconAge.entries) {
+            assertTrue(shelf.put(pack(age).inputStream()))
+            val text = ZipFile(icons).use { zip -> zip.getInputStream(zip.getEntry("transform_config.xml")).use { String(it.readBytes()) } }
+            val config = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(text.byteInputStream()).documentElement.getElementsByTagName("Config")
             val values = (0 until config.length).associate { config.item(it).attributes.run { getNamedItem("name").nodeValue to getNamedItem("value").nodeValue } }
-            assertEquals(mapOf("SupportLayerIcon" to "false", "UseDynamicIcon" to "false", "ConfigIconMask" to outline), values)
-            assertTrue(outline, outline.matches(Regex("""M( -?[0-9.]+| [CLHVZ])+""")))
-            val numbers = Regex("""[0-9.]+""").findAll(outline).map { it.value.toFloat() }.toList()
-            assertEquals(0f, numbers.min(), 0f)
-            assertEquals(100f, numbers.max(), 0f)
+            assertEquals(mapOf("SupportLayerIcon" to "false", "UseDynamicIcon" to "false", "ConfigIconMask" to SystemIcons.OUTLINE), values)
         }
-        assertEquals(1, IconAge.entries.map { SystemIcons.outline(it, false) }.toSet().size)
+        assertTrue(SystemIcons.OUTLINE.matches(Regex("""M( -?[0-9.]+| [CLHVZ])+""")))
+        val numbers = Regex("""[0-9.]+""").findAll(SystemIcons.OUTLINE).map { it.value.toFloat() }.toList()
+        assertEquals(0f, numbers.min(), 0f)
+        assertEquals(100f, numbers.max(), 0f)
     }
 
     @Test fun squareIconsReachTheOutline() {

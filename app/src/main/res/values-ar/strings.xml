@@ -2239,10 +2239,9 @@
     <string name="alive_summary">تتغير الصورة عند القفل وإلغاء القفل</string>
     <string name="fly_icons">أيقونات تطبيقات النظام</string>
     <string name="fly_icons_summary">بمظهر Flyme 1 إلى Flyme 12</string>
-    <string name="fly_icons_outline">السماح بتغيير شكل التطبيقات الأخرى</string>
-    <string name="fly_icons_outline_hint">تبقى الصور كما هي مع زوايا هذا الجيل. عند الإيقاف تأخذ الأيقونات المربعة زوايا HyperOS.</string>
     <string name="fly_icons_hint">التطبيقات التي لم تكن في Flyme رُسمت بأسلوب ذلك الجيل.</string>
     <string name="fly_icons_use">استخدام هذه الأيقونات</string>
+    <string name="fly_icons_renew">تحديث هذه الأيقونات</string>
     <string name="fly_icons_done">تم تغيير الأيقونات</string>
     <string name="fly_icons_back">استعادة أيقونات HyperOS</string>
     <string name="fly_icons_back_hint">تُحفظ الأيقونات في النظام. استعدها قبل إلغاء تثبيت HyperGO.</string>

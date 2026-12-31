@@ -2239,10 +2239,9 @@
     <string name="alive_summary">ロックや解除に合わせて絵が変わります</string>
     <string name="fly_icons">システムアプリのアイコン</string>
     <string name="fly_icons_summary">Flyme 1 から Flyme 12 までのデザインに</string>
-    <string name="fly_icons_outline">他社製アプリの形の変更を許可</string>
-    <string name="fly_icons_outline_hint">絵柄はそのままで、角の丸みがこの世代に揃います。オフにすると、四角いアイコンは HyperOS の丸みになります。</string>
     <string name="fly_icons_hint">Flyme になかったアプリは、その世代のデザインに合わせて描いています。</string>
     <string name="fly_icons_use">このアイコンを使う</string>
+    <string name="fly_icons_renew">このアイコンを更新</string>
     <string name="fly_icons_done">アイコンを変更しました</string>
     <string name="fly_icons_back">HyperOS のアイコンに戻す</string>
     <string name="fly_icons_back_hint">アイコンはシステムに保存されます。HyperGO をアンインストールする前に元に戻してください。</string>

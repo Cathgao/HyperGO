@@ -2239,10 +2239,9 @@
     <string name="alive_summary">Das Bild ändert sich beim Sperren und Entsperren</string>
     <string name="fly_icons">Symbole der System-Apps</string>
     <string name="fly_icons_summary">Im Stil von Flyme 1 bis Flyme 12</string>
-    <string name="fly_icons_outline">Form anderer Apps ändern lassen</string>
-    <string name="fly_icons_outline_hint">Die Bilder bleiben, die Ecken folgen dieser Generation. Ausgeschaltet erhalten quadratische Symbole die Ecken von HyperOS.</string>
     <string name="fly_icons_hint">Apps, die es bei Flyme nicht gab, sind im Stil der jeweiligen Generation gezeichnet.</string>
     <string name="fly_icons_use">Diese Symbole verwenden</string>
+    <string name="fly_icons_renew">Diese Symbole aktualisieren</string>
     <string name="fly_icons_done">Symbole geändert</string>
     <string name="fly_icons_back">HyperOS-Symbole wiederherstellen</string>
     <string name="fly_icons_back_hint">Die Symbole liegen im System. Stellen Sie sie wieder her, bevor Sie HyperGO deinstallieren.</string>

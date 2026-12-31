@@ -8,7 +8,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.clipPath
@@ -37,10 +36,10 @@ internal object IconPack {
     private const val LEAF = 351
 
     /** Goes up when the icons or what comes with them change, so that a package in use can be replaced by a better one. */
-    const val VERSION = 3
+    const val VERSION = 4
 
-    /** Written into the package: the generation, the [VERSION], and whether all icons have its outline. */
-    fun mark(age: IconAge, all: Boolean) = "${age.number}.$VERSION.${if (all) 1 else 0}"
+    /** Written into the package: the generation and the [VERSION]. */
+    fun mark(age: IconAge) = "${age.number}.$VERSION"
 
     /** The pens of the icons are shared, so only one icon is drawn at a time. */
     val drawing = Dispatchers.Default.limitedParallelism(1)
@@ -62,43 +61,50 @@ internal object IconPack {
         return ByteArrayOutputStream().also { picture.compress(Bitmap.CompressFormat.PNG, 100, it); picture.recycle() }.toByteArray()
     }
 
-    suspend fun build(context: Context, age: IconAge, all: Boolean): ByteArray = withContext(drawing) {
+    suspend fun build(context: Context, age: IconAge): ByteArray = withContext(drawing) {
         AgeIcons.load(context)
         val firmware = if (age == IconAge.TWELVE) SystemIcons.Firmware.load(context) else null
         ByteArrayOutputStream().also { out ->
-            write(out, age, all, leaf(age, firmware, all), { png(shaped(age, it, firmware, all), SIZE) }) { png(it, LEAF) }
+            write(out, age, leaf(age, firmware), { png(shaped(age, it, firmware), SIZE) }) { png(it, LEAF) }
         }.toByteArray()
     }
 
     /** As it is seen: within the outline of the home screen. */
-    fun shaped(age: IconAge, app: SystemApp, firmware: SystemIcons.Firmware?, all: Boolean): Art {
-        if (app == SystemApp.CALENDAR) leaf(age, firmware, all)?.let { return it.art() }
-        val outline = SystemIcons.path(SystemIcons.outline(age, all))
+    fun shaped(age: IconAge, app: SystemApp, firmware: SystemIcons.Firmware?): Art {
+        if (app == SystemApp.CALENDAR) leaf(age, firmware)?.let { return it.art() }
         val art = SystemIcons.art(age, app, firmware)
-        return if (SystemIcons.fills(age, app)) cut(outline, art) else within(outline, art)
+        return if (SystemIcons.fills(age, app)) cut(art) else within(art)
     }
 
-    private fun leaf(age: IconAge, firmware: SystemIcons.Firmware?, all: Boolean): Leaf? {
-        val outline = SystemIcons.path(SystemIcons.outline(age, all))
+    private fun leaf(age: IconAge, firmware: SystemIcons.Firmware?): Leaf? {
         val leaf = SystemIcons.leaf(age, firmware) ?: return null
-        return if (SystemIcons.fills(age, SystemApp.CALENDAR)) Leaf(cut(outline, leaf.page), leaf.week, leaf.fold?.let { cut(outline, it) }, leaf.number) else leaf.grown(room(outline, leaf.page))
+        return if (SystemIcons.fills(age, SystemApp.CALENDAR)) Leaf(cut(leaf.page), leaf.week, leaf.fold?.let(::cut), leaf.number) else leaf.grown(room(leaf.page))
     }
 
-    private fun cut(outline: Path, art: Art): Art = { clipPath(outline) { art() } }
+    private fun cut(art: Art): Art {
+        val outline = SystemIcons.path(SystemIcons.OUTLINE)
+        return { clipPath(outline) { art() } }
+    }
 
     /** What has a shape of its own keeps it, a little smaller where the outline would take its corners. */
-    private fun within(outline: Path, art: Art): Art = room(outline, art).let { if (it == 1f) art else grown(it, art) }
+    private fun within(art: Art): Art = room(art).let { if (it == 1f) art else grown(it, art) }
 
-    private fun room(outline: Path, art: Art): Float {
-        val inside = alphas { drawPath(outline, Color.Black) }
-        for (step in 0..9) {
-            val by = 1f - step * .02f
-            val icon = alphas(grown(by, art))
-            // Single dots on the edge are only the rounding of its pixels.
-            if (icon.indices.count { icon[it] > 150 && inside[it] < 60 } <= 4) return by
-        }
-        return .8f
+    /**
+     * Whatever fits as it is, such as a circle, stays as large as it is. Anything else has to keep clear of the light along
+     * the outline as well, or pieces of that would show on its corners.
+     */
+    private fun room(art: Art): Float {
+        val outline = SystemIcons.path(SystemIcons.OUTLINE)
+        fun inside(by: Float) = alphas(grown(by) { drawPath(outline, Color.Black) })
+        fun outside(by: Float, room: IntArray) = alphas(grown(by, art)).let { icon -> icon.indices.count { icon[it] > 150 && room[it] < 60 } }
+        // Single dots on the edge are only the rounding of its pixels.
+        if (outside(1f, inside(1f)) <= 4) return 1f
+        val clear = inside(CLEAR)
+        return (1..14).map { 1f - it * .02f }.firstOrNull { outside(it, clear) == 0 } ?: .7f
     }
+
+    /** What the light leaves of the outline. It is about three of 206 pixels wide. */
+    private const val CLEAR = .97f
 
     private fun alphas(art: Art): IntArray {
         val picture = picture(art, 100, fine = 1)
@@ -106,15 +112,15 @@ internal object IconPack {
     }
 
     /** Apart from the drawing, so that it can be tested. */
-    fun write(out: OutputStream, age: IconAge, all: Boolean, leaf: Leaf?, icon: (SystemApp) -> ByteArray, page: (Art) -> ByteArray) {
+    fun write(out: OutputStream, age: IconAge, leaf: Leaf?, icon: (SystemApp) -> ByteArray, page: (Art) -> ByteArray) {
         ZipOutputStream(out).use { zip ->
             fun put(name: String, bytes: ByteArray) {
                 zip.putNextEntry(ZipEntry(name))
                 zip.write(bytes)
                 zip.closeEntry()
             }
-            put(IconShelf.MARK, mark(age, all).toByteArray())
-            put("transform_config.xml", config(SystemIcons.outline(age, all)).toByteArray())
+            put(IconShelf.MARK, mark(age).toByteArray())
+            put("transform_config.xml", CONFIG.toByteArray())
             for (app in SystemApp.entries) {
                 val picture = if (app == SystemApp.CALENDAR && leaf != null) page(still(leaf)) else icon(app)
                 for (name in app.icons) put("res/drawable-xxhdpi/$name.png", picture)
@@ -160,11 +166,11 @@ internal object IconPack {
      * Without an outline HyperOS falls back to the look of old themes: icons of other apps get smaller and lie on a
      * white plate that shows at their edges. Layers are off, as they have a black ground that round icons would reveal.
      */
-    fun config(outline: String) = """<?xml version="1.0" encoding="UTF-8"?>
+    const val CONFIG = """<?xml version="1.0" encoding="UTF-8"?>
 <IconTransform>
     <Config name="SupportLayerIcon" value="false" />
     <Config name="UseDynamicIcon" value="false" />
-    <Config name="ConfigIconMask" value="$outline" />
+    <Config name="ConfigIconMask" value="${SystemIcons.OUTLINE}" />
 </IconTransform>
 """
 
