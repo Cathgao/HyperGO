@@ -66,7 +66,7 @@ class SmallScreenStrategy : HookStrategy {
 
     private var controller: Any? = null
     private var appliedEnabled = false
-    private var appliedKeep = false
+    @Volatile private var appliedKeep = false
 
     // The small screen, written before it starts to move.
     @Volatile
@@ -86,7 +86,13 @@ class SmallScreenStrategy : HookStrategy {
     private val config: OneHandedConfig get() = store.system.oneHanded
     private val fly get() = store.system.flymeForButtons
     private val isOn: Boolean get() = store.moduleEnabled && (config.enabled || fly.hover)
+    private val modes get() = OneHandedModes(swipeHovers = store.system.flyme.hover, keyHovers = fly.hover, smallScreen = config.enabled)
+
+    /** How the mode that is on now was started; it stays that way until it ends. */
     @Volatile private var hovering = false
+
+    /** While a key starts the mode, on the thread of the shell. */
+    private var isKey = false
 
     override fun isEnabled(config: HookConfigStore): Boolean = config.moduleEnabled
 
@@ -106,7 +112,7 @@ class SmallScreenStrategy : HookStrategy {
         val organizerCls = cls("OneHandedDisplayAreaOrganizer") ?: return handles
         GestureBars.toggleHover = {
             val orientation = controller?.let(::contextOf)?.resources?.configuration?.orientation
-            if (isOn && fly.hover && orientation == Configuration.ORIENTATION_PORTRAIT) onSwipeDown(false)
+            if (isOn && fly.hover && orientation == Configuration.ORIENTATION_PORTRAIT) toggle(isRight = false, isKey = true)
         }
 
         fun replace(owner: Class<*>, name: String, count: Int, action: (XposedInterface.Chain) -> Any?) {
@@ -122,7 +128,7 @@ class SmallScreenStrategy : HookStrategy {
 
         cls("OneHandedSettingsUtil")?.let { settings ->
             replace(settings, "getSettingsOneHandedModeEnabled", 2) { chain -> if (isOn) true else chain.proceed() }
-            replace(settings, "getSettingsTapsAppToExit", 2) { chain -> if (isOn) fly.hover || !this.config.keepOnSwitch else chain.proceed() }
+            replace(settings, "getSettingsTapsAppToExit", 2) { chain -> if (isOn) !keepsOnSwitch() else chain.proceed() }
         }
 
         replace(controllerCls, "startOneHanded", 0) { chain ->
@@ -208,10 +214,9 @@ class SmallScreenStrategy : HookStrategy {
         if (!enabled) stopTracking()
         runCatching { GestureTouches.listen(id, classLoader, if (enabled) ::onTouch else null) }
             .onFailure { HookLogger.error(module, "gesture_monitor_failed", "id=$id", it) }
-        if (progress > 0 && (!enabled || hovering != fly.hover)) {
+        if (progress > 0 && (!enabled || !modes.allows(hovering))) {
             onShellThread { ReflectHelper.invokeMethod(controller, "stopOneHanded", EVENT_GESTURE_OUT) }
         }
-        val keep = enabled && !fly.hover && config.keepOnSwitch
         if (enabled != appliedEnabled) {
             appliedEnabled = enabled
             onShellThread {
@@ -224,11 +229,21 @@ class SmallScreenStrategy : HookStrategy {
                 }
             }
         }
-        if (keep != appliedKeep) {
-            appliedKeep = keep
-            onShellThread { ReflectHelper.invokeMethod(controller, "setTaskChangeToExit", !keep) }
-        }
+        onShellThread(::applyKeep)
         if (enabled && config.background == OneHandedConfig.BACKGROUND_WALLPAPER) contextOf(controller)?.let(::loadWallpaper)
+    }
+
+    /** Hovering always ends with another app, the small screen only if it is set so. */
+    private fun keepsOnSwitch(): Boolean {
+        val hovers = if (target > 0f) hovering else modes.hovers(isKey = false)
+        return isOn && !hovers && config.keepOnSwitch
+    }
+
+    private fun applyKeep() {
+        val keep = keepsOnSwitch()
+        if (keep == appliedKeep) return
+        appliedKeep = keep
+        ReflectHelper.invokeMethod(controller, "setTaskChangeToExit", !keep)
     }
 
     private fun contextOf(controller: Any): Context? = ReflectHelper.getFieldValue(controller, "mContext")
@@ -261,9 +276,10 @@ class SmallScreenStrategy : HookStrategy {
         ReflectHelper.getFieldValue<Rect>(organizer, "mDefaultDisplayBounds")?.let { screen = Rect(it) }
         val context = ReflectHelper.getFieldValue<Context>(organizer, "mContext")
         cornerRadius = context?.display?.getRoundedCorner(0)?.radius?.toFloat() ?: 0f
-        hovering = fly.hover && !screen.isEmpty
+        if (progress == 0f) hovering = modes.hovers(isKey) && !screen.isEmpty
         target = if (hovering) (screen.height() * fly.drop / 100f).roundToInt().toFloat() else offset.toFloat()
         GestureBars.oneHanded = true
+        applyKeep()
     }
 
     private fun place(transaction: SurfaceControl.Transaction, surface: SurfaceControl, at: Float) {
@@ -348,7 +364,8 @@ class SmallScreenStrategy : HookStrategy {
 
     /** Swiping down on the gesture bar: the half of the screen decides about the corner. */
     private fun onTouch(event: MotionEvent) {
-        if (!store.system.flyme.hover && fly.hover) return
+        val modes = modes
+        if (!modes.swipes) return
         val bar = GestureBars.current ?: return
         val context = bar.context
         val density = context.resources.displayMetrics.density
@@ -362,7 +379,7 @@ class SmallScreenStrategy : HookStrategy {
                 val width = bounds.width()
                 val outsideCorner = !fly.corners || minOf(startX, width - startX) > fly.cornerSize * density
                 if (!isPortrait || !bar.isShown || GestureBars.wantedAlpha(bar) <= .1f || !outsideCorner) return
-                if (fly.hover) {
+                if (modes.swipeHovers) {
                     val height = bounds.height()
                     val barHeight = bar.height / density
                     if (hoverStart(startX / density, event.rawY / density, width / density, height / density, barHeight)) {
@@ -376,7 +393,7 @@ class SmallScreenStrategy : HookStrategy {
                 val down = event.rawY - startY
                 val across = abs(event.rawX - startX)
                 val slop = ViewConfiguration.get(context).scaledTouchSlop
-                if (fly.hover) {
+                if (modes.swipeHovers) {
                     val tracker = velocity ?: return
                     tracker.addMovement(event)
                     if (event.downTime == GestureBars.heldSince || down < -slop || across > maxOf(slop * 2f, down * 1.732051f)) {
@@ -388,7 +405,7 @@ class SmallScreenStrategy : HookStrategy {
                         tracker.computeCurrentVelocity(1000)
                         if (hoverEnd(across, down, event.eventTime - event.downTime, tracker.yVelocity / 1000f, reachedBar)) {
                             if (fly.haptics) bar.performHapticFeedback(android.view.HapticFeedbackConstants.CONFIRM)
-                            onSwipeDown(isRight = false)
+                            toggle(isRight = false)
                         }
                         stopTracking()
                     }
@@ -399,7 +416,7 @@ class SmallScreenStrategy : HookStrategy {
                 } else if (down > maxOf(SWIPE_DP * density, slop.toFloat()) && down > across &&
                     event.fromBottom(context) <= END_DP * density) {
                     startY = Float.NaN
-                    onSwipeDown(isRight = startX > bar.rootView.width / 2f)
+                    toggle(isRight = startX > bar.rootView.width / 2f)
                 } else if (down < -SWIPE_DP * density || event.actionMasked == MotionEvent.ACTION_UP) {
                     startY = Float.NaN
                 }
@@ -409,17 +426,23 @@ class SmallScreenStrategy : HookStrategy {
         }
     }
 
-    private fun onSwipeDown(isRight: Boolean) {
+    /** Starts the mode or ends it, whichever of the two it is. */
+    private fun toggle(isRight: Boolean, isKey: Boolean = false) {
         val controller = controller ?: return
         val wanted = if (isRight) 1f else 0f
         onShellThread {
             when {
                 progress == 0f -> {
-                    chosenSide = wanted
-                    ReflectHelper.invokeMethod(controller, "startOneHanded")
+                    if (!modes.hovers(isKey)) chosenSide = wanted
+                    this.isKey = isKey
+                    try {
+                        ReflectHelper.invokeMethod(controller, "startOneHanded")
+                    } finally {
+                        this.isKey = false
+                    }
                 }
 
-                !hovering && config.side == OneHandedConfig.SIDE_FOLLOW && side != wanted -> changeSide(wanted)
+                !isKey && !hovering && config.side == OneHandedConfig.SIDE_FOLLOW && side != wanted -> changeSide(wanted)
                 else -> ReflectHelper.invokeMethod(controller, "stopOneHanded", EVENT_GESTURE_OUT)
             }
         }
@@ -627,4 +650,22 @@ class SmallScreenStrategy : HookStrategy {
             }.getOrNull()
         }
     }
+}
+
+/**
+ * What a swipe down on the gesture bar and a key of mBack start. Both use the one-handed mode of the system, so only one of
+ * them can be on at a time, but each may start its own.
+ *
+ * @param swipeHovers a swipe down hovers, which leaves none for the small screen
+ * @param keyHovers something may hover, be it the swipe or a key
+ */
+internal data class OneHandedModes(val swipeHovers: Boolean, val keyHovers: Boolean, val smallScreen: Boolean) {
+    /** Whether a swipe down does anything. */
+    val swipes: Boolean get() = swipeHovers || smallScreen
+
+    /** Whether the mode hovers when it starts. Without a key it is the swipe, or a tile of the system. */
+    fun hovers(isKey: Boolean): Boolean = swipeHovers || keyHovers && (isKey || !smallScreen)
+
+    /** Whether a mode that is on may stay after the settings have changed. */
+    fun allows(hovering: Boolean): Boolean = if (hovering) swipeHovers || keyHovers else smallScreen && !swipeHovers
 }
