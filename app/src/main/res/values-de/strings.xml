@@ -1561,7 +1561,7 @@
     <string name="share_copy_code">Code kopieren</string>
     <string name="share_as_picture">Bild</string>
     <string name="share_as_file">Datei</string>
-    <string name="share_code_copied">Code kopiert. Einfach in einen Chat einfügen</string>
+    <string name="share_code_copied">Kopiert. Jetzt im Chat einfügen</string>
     <string name="share_too_long">Zu viel für ein Bild. Nimm einen Code oder eine Datei</string>
     <string name="share_failed">Teilen fehlgeschlagen</string>
     <string name="share_picture_title">HyperGO-Einstellungen</string>
@@ -2266,7 +2266,7 @@
     <string name="fly_rings_still_hint">Weder Anrufe noch Hörproben vibrieren. In den Toneinstellungen lässt es sich einschalten</string>
     <string name="fly_rings_back">Vorherigen Klingelton wiederherstellen</string>
     <string name="fly_rings_back_hint">Der Klingelton, der vor dem ersten von Flyme eingestellt war</string>
-    <string name="fly_rings_back_done">Vorheriger Klingelton wiederhergestellt</string>
+    <string name="fly_rings_back_done">Klingelton wiederhergestellt</string>
     <string name="fly_rings_failed">Der Klingelton wurde nicht geändert. Bitte erneut versuchen.</string>
     <string name="fly_rings_card_1">SIM 1</string>
     <string name="fly_rings_card_2">SIM 2</string>
@@ -2283,7 +2283,7 @@
     <string name="fly_tones_own">Apps, die den Ton des Systems nutzen, etwa WeChat, zählen zu den anderen Benachrichtigungen. Apps mit eigenem Ton behalten ihn</string>
     <string name="fly_tones_standard">Vorgaben von Flyme verwenden</string>
     <string name="fly_tones_standard_hint">Celesta für SMS, Doorbell für den Kalender, Reminder für E-Mail und alle anderen</string>
-    <string name="fly_tones_standard_done">Vorgaben von Flyme übernommen</string>
+    <string name="fly_tones_standard_done">Flyme-Vorgaben übernommen</string>
     <string name="fly_tones_summary">Je ein Ton mit Vibration für SMS, E-Mail, Kalender und alles andere</string>
     <string name="fly_tones_tap">Antippen, um einen Ton zu hören und zu verwenden</string>
     <string name="fly_tones_reboot">Vorerst ist nur Anhören möglich. Nach einem Neustart des Telefons lassen sie sich verwenden</string>
@@ -2315,7 +2315,7 @@
     <string name="alive_apply">Als Hintergrund festlegen</string>
     <string name="alive_applied">Hintergrund geändert</string>
     <string name="alive_in_use">Wird verwendet</string>
-    <string name="alive_no_picker">Dieses System hat keine Einstellung für Live-Hintergründe, daher wurde nichts geändert</string>
+    <string name="alive_no_picker">Keine Einstellung für Live-Hintergründe vorhanden. Nichts geändert</string>
     <string name="alive_allow_title">HyperGO das Ändern des Hintergrunds erlauben</string>
     <string name="alive_allow_hint">HyperOS blockiert Live-Hintergründe von Apps standardmäßig. Erlaube auf der Berechtigungsseite „Dynamische Wallpaper-Dienste“. Nach der Rückkehr geht es weiter.</string>
     <string name="alive_allow_open">Rechte öffnen</string>
@@ -2514,7 +2514,7 @@
     <string name="alive_import_nothing">Kein Alive-Hintergrundbild gefunden</string>
     <string name="alive_share_picture">Bild teilen</string>
     <string name="alive_share_hint">Bild speichern, in HyperGO die Alive-Hintergründe öffnen und auf „Neu“ und „Importieren“ tippen</string>
-    <string name="alive_make_needs_strokes">Die Originalstriche werden geladen, erst dann geht es. Oder beim Bearbeiten eine andere Schrift wählen</string>
+    <string name="alive_make_needs_strokes">Warte auf die Striche oder wähle beim Bearbeiten eine andere Schrift</string>
     <string name="alive_share_photo">Dein Foto ist auf dem Bild zu sehen, aber nicht im Code. Andere verwenden ihr eigenes Foto</string>
     <string name="import_wallpaper_room">Platz für noch %1$d Hintergründe, %2$d ausgewählt. Bitte zuerst einige abwählen</string>
     <string name="import_alive">Einstellungen der Alive-Hintergründe und eigene Hintergründe</string>

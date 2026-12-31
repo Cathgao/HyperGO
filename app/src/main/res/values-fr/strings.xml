@@ -1561,7 +1561,7 @@
     <string name="share_copy_code">Copier le code</string>
     <string name="share_as_picture">Image</string>
     <string name="share_as_file">Fichier</string>
-    <string name="share_code_copied">Code copié. Collez-le dans une discussion</string>
+    <string name="share_code_copied">Copié. Collez-le dans un chat</string>
     <string name="share_too_long">Trop de contenu pour une image. Utilisez un code ou un fichier</string>
     <string name="share_failed">Échec du partage</string>
     <string name="share_picture_title">Réglages HyperGO</string>
@@ -2514,7 +2514,7 @@
     <string name="alive_import_nothing">Aucun fond d’écran Alive trouvé</string>
     <string name="alive_share_picture">Partager l’image</string>
     <string name="alive_share_hint">Enregistrez l’image puis, dans HyperGO, ouvrez les fonds d’écran Alive et touchez Nouveau, puis Importer</string>
-    <string name="alive_make_needs_strokes">Téléchargement des traits d’origine, nécessaires à ce fond d’écran. Vous pouvez aussi choisir une autre police</string>
+    <string name="alive_make_needs_strokes">Attendez le téléchargement des traits ou choisissez une autre police</string>
     <string name="alive_share_photo">Votre photo apparaît sur l’image mais n’est pas dans le code. Les autres utilisent la leur</string>
     <string name="import_wallpaper_room">Encore %1$d fonds d’écran possibles, %2$d sélectionnés. Décochez-en avant d’importer</string>
     <string name="import_alive">Réglages des fonds d’écran Alive et vos créations</string>
