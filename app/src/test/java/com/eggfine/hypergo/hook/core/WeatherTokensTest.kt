@@ -78,6 +78,8 @@ class WeatherTokensTest {
         assertEquals("天气 $year", render("天气：{weather} {yyyy}", null))
         assertEquals("天气 $year", render("天气：{weather}{yyyy}", null))
         assertEquals("$year 天气", render("{yyyy} 天气：{weather}", null))
+        assertEquals("a separator stays", "$year | 天气 | $year", render("{yyyy} | 天气: {weather} | {yyyy}", null))
+        assertEquals("and so does a new line", "$year\n$year", render("{yyyy}\n{weather} | {yyyy}", null))
         assertEquals("only around what is missing", "时间：$year【a】", render("时间：{yyyy}【a】 {weather}", null))
     }
 

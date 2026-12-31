@@ -187,9 +187,14 @@ object SegmentTokens {
         val open = GAP_IN_BRACKETS.replace(marked) { GAP }
         return GAPS.replace(open) { gap ->
             if (gap.range.first == 0 || gap.range.last == open.lastIndex) ""
-            else COLON.replace(gap.groupValues[1], "")
-                .ifEmpty { COLON.replace(gap.value.substringAfterLast(GAP), "") }
-                .ifEmpty { if (COLON.containsMatchIn(gap.value)) " " else "" }
+            else {
+                val before = COLON.replace(gap.groupValues[1], "")
+                val after = COLON.replace(gap.value.substringAfterLast(GAP), "")
+                // A sign says more than the space that a colon leaves.
+                (if (before.isBlank() && '\n' !in before && after.isNotBlank()) after else before)
+                    .ifEmpty { after }
+                    .ifEmpty { if (COLON.containsMatchIn(gap.value)) " " else "" }
+            }
         }
     }
 
