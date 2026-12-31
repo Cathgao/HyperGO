@@ -1338,6 +1338,14 @@
     <string name="remove_notification_count_limits_summary">Hebt die Anzahllimits auf dem Sperrbildschirm und in der Benachrichtigungsleiste auf</string>
     <string name="mute_notifications_while_using_phone">Benachrichtigungen bei Nutzung stummschalten</string>
     <string name="mute_notifications_while_using_phone_summary">Kein Ton und keine Vibration, solange der Bildschirm an und entsperrt ist, außer bei Anrufen und Weckern</string>
+    <string name="media_card">Medienkarte</string>
+    <string name="media_cover">Albumcover als Hintergrund</string>
+    <string name="media_cover_summary">Für die Medienkarte in den Benachrichtigungen, auf dem Sperrbildschirm und in HyperIsland. Das Cover wird weichgezeichnet und abgedunkelt, damit der Text gut lesbar bleibt</string>
+    <string name="media_progress">Stil des Fortschrittsbalkens</string>
+    <string name="media_progress_line">Dünne Linie</string>
+    <string name="media_progress_wave">Welle</string>
+    <string name="media_hide_output">Schaltfläche für das Ausgabegerät ausblenden</string>
+    <string name="media_hide_output_summary">Das Ausgabegerät lässt sich weiterhin im Kontrollzentrum wählen</string>
     <string name="section_control_center">Kontrollzentrum</string>
     <string name="hide_edit_button_in_control_center">Bearbeiten-Schaltfläche im Kontrollzentrum ausblenden</string>
     <string name="hide_edit_button_in_control_center_summary">Entfernt den Eintrag zum Bearbeiten oben in der Ecke des Kontrollzentrums</string>

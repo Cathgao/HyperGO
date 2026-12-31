@@ -1338,6 +1338,14 @@
     <string name="remove_notification_count_limits_summary">يلغي حدود العدد على شاشة القفل وفي مركز الإشعارات</string>
     <string name="mute_notifications_while_using_phone">كتم الإشعارات أثناء استخدام الهاتف</string>
     <string name="mute_notifications_while_using_phone_summary">لا صوت ولا اهتزاز عندما تكون الشاشة مضاءة والقفل مفتوحًا، باستثناء المكالمات والمنبهات</string>
+    <string name="media_card">بطاقة الوسائط</string>
+    <string name="media_cover">غلاف الألبوم كخلفية</string>
+    <string name="media_cover_summary">لبطاقة الوسائط في الإشعارات وعلى شاشة القفل وفي HyperIsland. يُموَّه الغلاف ويُعتَّم ليبقى النص واضحًا</string>
+    <string name="media_progress">نمط شريط التقدم</string>
+    <string name="media_progress_line">خط رفيع</string>
+    <string name="media_progress_wave">موجة</string>
+    <string name="media_hide_output">إخفاء زر جهاز الإخراج</string>
+    <string name="media_hide_output_summary">لا يزال بإمكانك اختيار جهاز الإخراج من مركز التحكم</string>
     <string name="section_control_center">مركز التحكم</string>
     <string name="hide_edit_button_in_control_center">إخفاء زر التعديل في مركز التحكم</string>
     <string name="hide_edit_button_in_control_center_summary">يزيل زر التعديل من الزاوية العلوية في مركز التحكم</string>

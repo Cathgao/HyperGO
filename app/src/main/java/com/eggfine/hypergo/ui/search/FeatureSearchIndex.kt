@@ -1146,6 +1146,26 @@ object FeatureSearchIndex {
             isSwitch = true
         ),
         SearchableFeature(
+            id = "ncc_media_cover",
+            titleRes = R.string.media_cover,
+            keywordsRes = R.string.search_kw_ncc_media_cover,
+            targetPage = HyperGoSubPage.NOTIF_CONTROL_CENTER,
+            isSwitch = true
+        ),
+        SearchableFeature(
+            id = "ncc_media_progress",
+            titleRes = R.string.media_progress,
+            keywordsRes = R.string.search_kw_ncc_media_progress,
+            targetPage = HyperGoSubPage.NOTIF_CONTROL_CENTER
+        ),
+        SearchableFeature(
+            id = "ncc_media_hide_output",
+            titleRes = R.string.media_hide_output,
+            keywordsRes = R.string.search_kw_ncc_media_hide_output,
+            targetPage = HyperGoSubPage.NOTIF_CONTROL_CENTER,
+            isSwitch = true
+        ),
+        SearchableFeature(
             id = "ncc_cc_hide_edit",
             titleRes = R.string.hide_edit_button_in_control_center,
             keywordsRes = R.string.search_kw_ncc_cc_hide_edit,

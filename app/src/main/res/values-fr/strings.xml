@@ -1338,6 +1338,14 @@
     <string name="remove_notification_count_limits_summary">Supprime les limites de nombre sur l’écran de verrouillage et dans le volet</string>
     <string name="mute_notifications_while_using_phone">Notifications silencieuses pendant l’utilisation</string>
     <string name="mute_notifications_while_using_phone_summary">Ni son ni vibration lorsque l’écran est allumé et déverrouillé, sauf pour les appels et les alarmes</string>
+    <string name="media_card">Carte multimédia</string>
+    <string name="media_cover">Pochette de l’album en arrière-plan</string>
+    <string name="media_cover_summary">Pour la carte multimédia des notifications, de l’écran de verrouillage et de HyperIsland. La pochette est floutée et assombrie pour que le texte reste lisible</string>
+    <string name="media_progress">Style de la barre de progression</string>
+    <string name="media_progress_line">Ligne fine</string>
+    <string name="media_progress_wave">Vague</string>
+    <string name="media_hide_output">Masquer le bouton de l’appareil de sortie</string>
+    <string name="media_hide_output_summary">L’appareil de sortie peut toujours être choisi dans le Centre de contrôle</string>
     <string name="section_control_center">Centre de contrôle</string>
     <string name="hide_edit_button_in_control_center">Masquer le bouton Modifier du centre de contrôle</string>
     <string name="hide_edit_button_in_control_center_summary">Retire l’entrée de modification dans l’angle supérieur du centre de contrôle</string>

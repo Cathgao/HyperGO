@@ -1338,6 +1338,14 @@
     <string name="remove_notification_count_limits_summary">잠금 화면과 알림창의 알림 개수 제한을 없앱니다</string>
     <string name="mute_notifications_while_using_phone">휴대전화 사용 중 알림 무음</string>
     <string name="mute_notifications_while_using_phone_summary">화면이 켜져 있고 잠금 해제된 동안에는 소리와 진동이 없습니다. 전화와 알람은 제외됩니다</string>
+    <string name="media_card">미디어 카드</string>
+    <string name="media_cover">앨범 커버를 배경으로 사용</string>
+    <string name="media_cover_summary">알림 센터, 잠금 화면, HyperIsland의 미디어 카드에 적용됩니다. 커버를 흐리고 어둡게 처리해 글자가 잘 보입니다</string>
+    <string name="media_progress">진행 바 스타일</string>
+    <string name="media_progress_line">얇은 선</string>
+    <string name="media_progress_wave">물결</string>
+    <string name="media_hide_output">출력 기기 버튼 숨기기</string>
+    <string name="media_hide_output_summary">출력 기기는 제어 센터에서 계속 선택할 수 있습니다</string>
     <string name="section_control_center">제어 센터</string>
     <string name="hide_edit_button_in_control_center">제어 센터 편집 버튼 숨기기</string>
     <string name="hide_edit_button_in_control_center_summary">제어 센터 상단 모서리의 편집 버튼을 제거합니다</string>

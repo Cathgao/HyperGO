@@ -59,6 +59,9 @@
     <string name="search_kw_ncc_pull_freeform">通知小窗 下拉小窗 自由小窗 横幅小窗 允许通知下拉小窗打开</string>
     <string name="search_kw_ncc_max_count">通知上限 锁屏通知条数 单应用通知限制 解除锁屏 通知栏条数上限</string>
     <string name="search_kw_ncc_mute_screen_on">亮屏静音 解锁通知静音 免打扰 提示音 亮屏使用手机时通知自动静音</string>
+    <string name="search_kw_ncc_media_cover">音乐卡片 媒体卡片 播放器 专辑封面 背景 模糊 通知中心 锁屏 超级岛</string>
+    <string name="search_kw_ncc_media_progress">音乐卡片 媒体卡片 播放进度条 样式 波浪 波浪线 细线</string>
+    <string name="search_kw_ncc_media_hide_output">音乐卡片 媒体卡片 输出设备 播放设备 音响 投放 流转 按钮 隐藏</string>
     <string name="search_kw_ncc_cc_hide_edit">控制中心 编辑按钮 顶栏净化 editbutton 隐藏控制中心顶栏编辑按钮</string>
     <string name="search_kw_ncc_cc_hide_carrier">控制中心 运营商 中国移动 中国联通 中国电信 隐藏运营商 隐藏控制中心运营商名称</string>
     <string name="search_kw_ncc_cc_hide_after_tap">控制中心 磁贴 点击磁贴后自动收起 自动收起控制中心 自动关闭 折叠</string>

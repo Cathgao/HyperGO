@@ -12,6 +12,7 @@ import com.eggfine.hypergo.hook.core.ConnectAndAudioConfig
 import com.eggfine.hypergo.hook.core.GestureNavConfig
 import com.eggfine.hypergo.hook.core.KeyAction
 import com.eggfine.hypergo.hook.core.KeyTrigger
+import com.eggfine.hypergo.hook.core.MediaProgress
 import com.eggfine.hypergo.hook.core.MobileTypeFontStyle
 import com.eggfine.hypergo.hook.core.NetworkSpeedStyle
 import com.eggfine.hypergo.hook.core.SignalIconStyle
@@ -764,6 +765,17 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
         switch(R.string.pull_down_notifications_into_floating_window, { allowNotifPullDownFreeform }, { copy(allowNotifPullDownFreeform = it) })
         switch(R.string.remove_notification_count_limits, { unlockNotifMaxCount }, { copy(unlockNotifMaxCount = it) })
         switch(R.string.mute_notifications_while_using_phone, { muteNotifWhenScreenOn }, { copy(muteNotifWhenScreenOn = it) })
+        switch(R.string.media_cover, { mediaCover }, { copy(mediaCover = it) })
+        entry(R.string.media_progress, { mediaProgress }, { copy(mediaProgress = it) }) {
+            getString(
+                when (it) {
+                    MediaProgress.LINE -> R.string.media_progress_line
+                    MediaProgress.WAVE -> R.string.media_progress_wave
+                    else -> R.string.system_default
+                }
+            )
+        }
+        switch(R.string.media_hide_output, { mediaHideOutput }, { copy(mediaHideOutput = it) })
         switch(R.string.hide_edit_button_in_control_center, { ccHideEditButton }, { copy(ccHideEditButton = it) })
         switch(R.string.hide_carrier_name_in_control_center, { ccHideCarrierLabels }, { copy(ccHideCarrierLabels = it) })
         switch(R.string.hide_control_center_after_tap, { ccHideAfterTap }, { copy(ccHideAfterTap = it) })
