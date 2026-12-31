@@ -937,6 +937,8 @@
     <string name="unlock_bubble_notification_allowlist_summary">No longer limited to the system’s list</string>
     <string name="shuffle_lock_screen_keypad">Shuffle the lock screen PIN pad</string>
     <string name="shuffle_lock_screen_keypad_summary">The digits change places each time the lock screen asks for your PIN, so others can’t read it. SIM PIN pads stay as they are</string>
+    <string name="slide_lock_screen_keypad">Slide to enter the lock screen PIN</string>
+    <string name="slide_lock_screen_keypad_summary">Slide over the digits to type them, as in Flyme. Lift your finger to type the same digit twice in a row. SIM PIN pads stay as they are</string>
     <string name="shuffle_app_lock_keypad">Shuffle the app lock keypad</string>
     <string name="shuffle_app_lock_keypad_summary">The digits change places every time, so others can’t read your PIN</string>
     <string name="hide_20_percent_low_battery_dialog" formatted="false">Hide the 20% low battery dialog</string>

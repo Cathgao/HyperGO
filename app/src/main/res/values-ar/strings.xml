@@ -937,6 +937,8 @@
     <string name="unlock_bubble_notification_allowlist_summary">لا تقتصر على قائمة النظام</string>
     <string name="shuffle_lock_screen_keypad">خلط لوحة أرقام PIN في شاشة القفل</string>
     <string name="shuffle_lock_screen_keypad_summary">تتغيّر أماكن الأرقام في كل مرة تطلب فيها شاشة القفل رقم PIN، فلا يتمكن الآخرون من معرفته. لوحة رقم PIN لشريحة SIM تبقى كما هي</string>
+    <string name="slide_lock_screen_keypad">إدخال رقم PIN في شاشة القفل بالسحب</string>
+    <string name="slide_lock_screen_keypad_summary">كما في Flyme، مرّر إصبعك فوق الأرقام لإدخالها. إذا تكرر الرقم نفسه مرتين متتاليتين، ارفع إصبعك ثم اضغط مرة أخرى. لوحة رقم PIN لشريحة SIM تبقى كما هي</string>
     <string name="shuffle_app_lock_keypad">خلط لوحة أرقام قفل التطبيقات</string>
     <string name="shuffle_app_lock_keypad_summary">تتغيّر أماكن الأرقام في كل مرة، فلا يتمكن الآخرون من معرفة رقم PIN</string>
     <string name="hide_20_percent_low_battery_dialog" formatted="false">إخفاء تحذير انخفاض البطارية إلى 20%</string>

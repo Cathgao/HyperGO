@@ -1034,6 +1034,7 @@ private fun MutableList<SettingEntry>.privacyEntries() {
 
     system(HyperGoSubPage.LOCK_PRIVACY, RestartScope.SYSTEM_UI, { security }, { copy(security = it) }) {
         switch(R.string.shuffle_lock_screen_keypad, { lockScreenShufflePin }, { copy(lockScreenShufflePin = it) })
+        switch(R.string.slide_lock_screen_keypad, { lockScreenSlidePin }, { copy(lockScreenSlidePin = it) })
     }
 
     system(HyperGoSubPage.LOCK_PRIVACY, RestartScope.SECURITY_APP, { security }, { copy(security = it) }) {

@@ -186,6 +186,7 @@
     <string name="search_kw_sec_sys_app_net">系统应用断网 系统应用省电 联网控制 开放系统应用联网 省电控制</string>
     <string name="search_kw_sec_bubble_wl">气泡通知 悬浮气泡 对话气泡 白名单 手机管家 解除气泡通知应用白名单</string>
     <string name="search_kw_sec_lock_screen_pin">锁屏 数字密码 密码键盘 随机乱序 打乱 防偷窥 解锁键盘随机排列</string>
+    <string name="search_kw_sec_lock_screen_slide">锁屏 数字密码 密码键盘 滑动输入 滑动解锁 连续输入 划动 一笔 手势 魅族 flyme</string>
     <string name="search_kw_sec_applock_pin">应用锁 密码键盘 随机乱序 防偷窥 应用锁数字键盘随机乱序</string>
     <string name="search_kw_sec_low_bat_20" formatted="false">低电量弹窗 20%电量 省电提示 屏蔽弹窗 手机管家 低电量警告弹窗</string>
     <string name="search_kw_sec_bat_screen">耗电排行 屏幕耗电 亮屏时间 sot 省电与电池 硬件耗电 手机管家 亮屏时长</string>
