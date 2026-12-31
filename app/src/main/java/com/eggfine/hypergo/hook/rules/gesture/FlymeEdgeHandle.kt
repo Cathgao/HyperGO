@@ -101,6 +101,7 @@ internal class FlymeEdgeHandles(
         find(view, "onDraw", 1)?.takeIf { it.declaringClass == view }?.let { method ->
             ReflectHelper.hookSafe(module, "flyme_edge_draw", method) { chain ->
                 val bubble = chain.thisObject as View
+                if (shown.get() !== bubble) shown = WeakReference(bubble)
                 val canvas = chain.getArg(0) as Canvas
                 // While it is dragged out HyperOS shows how large the window will be.
                 val isWindow = ReflectHelper.getFieldValue<Int>(bubble, "mScaledWidth") != bubble.width
@@ -212,10 +213,7 @@ internal class FlymeEdgeHandles(
         ReflectHelper.invokeMethod(target, "setClipHeight", size.height().toFloat())
     }
 
-    private fun handleOf(view: View): EdgeHandle {
-        if (shown.get() !== view) shown = WeakReference(view)
-        return view.getTag(TAG) as? EdgeHandle ?: EdgeHandle(view, luma).also { view.setTag(TAG, it) }
-    }
+    private fun handleOf(view: View) = view.getTag(TAG) as? EdgeHandle ?: EdgeHandle(view, luma).also { view.setTag(TAG, it) }
 
     /** After the switch has been turned on or off, as nobody else draws the handle again. */
     fun redraw() {
@@ -333,6 +331,7 @@ internal class EdgeHandle(
     /** Until it is drawn again. */
     fun stop() {
         isStopped = true
+        hasShadow = true
         wake()
     }
 

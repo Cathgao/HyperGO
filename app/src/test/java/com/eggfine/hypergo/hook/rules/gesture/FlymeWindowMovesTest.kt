@@ -141,7 +141,7 @@ class FlymeWindowMovesTest {
         val bar = WindowBarOwner()
         bar.take(7, 300f, 900f)
         assertTrue(bar.isOurs(7, 300.2f, 900f))
-        assertFalse(bar.isTheirs(7, 300f, 900f))
+        assertFalse(bar.isTheirs(300f, 900f))
         // HyperOS goes on asking after we are done, until the finger is gone.
         assertTrue(bar.isOurs(7, 300f, 900f))
 
@@ -149,12 +149,32 @@ class FlymeWindowMovesTest {
         assertFalse(bar.isOurs(8, 300f, 900f))
         bar.leave()
         assertFalse(bar.isOurs(7, 200f, 900f))
-        assertTrue(bar.isTheirs(7, 200f, 900f))
+        assertTrue(bar.isTheirs(200f, 900f))
 
         // HyperOS has already begun to move the window, so it also ends that.
         assertFalse(bar.isOurs(7, 100f, 900f))
         bar.take(7, 100f, 900f)
         assertFalse(bar.isOurs(7, 100f, 900f))
-        assertTrue(bar.isTheirs(7, 100f, 900f))
+        assertTrue(bar.isTheirs(100f, 900f))
+    }
+
+    @Test
+    fun aTouchOfTheBarIsOnlyGivenBackBeforeHyperOsHasMissedItsBeginning() {
+        val bar = WindowBarOwner()
+        bar.take(7, 300f, 900f)
+        bar.giveBack()
+        assertFalse(bar.isOurs(7, 300f, 900f))
+
+        bar.take(7, 200f, 900f)
+        assertTrue(bar.isOurs(7, 200f, 900f))
+        bar.giveBack()
+        assertTrue(bar.isOurs(7, 200f, 900f))
+    }
+
+    @Test
+    fun theBarOfANarrowWindowLeavesTheCornersToHyperOs() {
+        assertEquals(132f, FlymeWindowMoves.barReach(1000, 3f), .01f)
+        assertEquals(108f, FlymeWindowMoves.barReach(480, 3f), .01f)
+        assertEquals(48f, FlymeWindowMoves.barReach(300, 3f), .01f)
     }
 }

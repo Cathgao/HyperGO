@@ -2,6 +2,7 @@ package com.eggfine.hypergo.hook.rules.gesture
 
 import kotlin.math.abs
 import kotlin.math.ceil
+import kotlin.math.min
 import kotlin.math.roundToInt
 
 /** What a drag of the bar below a window does when the finger leaves the screen. */
@@ -68,6 +69,16 @@ internal object FlymeWindowMoves {
 
     /** The left edge of a window that is just behind the side of the screen. */
     fun beyond(right: Boolean, width: Float, screen: Int): Int = if (right) screen else -ceil(width).toInt()
+
+    /**
+     * How far from the middle of a window its bar can be touched. HyperOS resizes a window by its corners, which reach up to
+     * [CORNER_DP] into it (`resize_width`), and does so at the same time.
+     */
+    fun barReach(width: Int, dp: Float): Float = min(BAR_DP * dp, width / 2f - CORNER_DP * dp).coerceAtLeast(BAR_AT_LEAST_DP * dp)
+
+    private const val BAR_DP = 44f
+    private const val BAR_AT_LEAST_DP = 16f
+    private const val CORNER_DP = 44f
 }
 
 /**

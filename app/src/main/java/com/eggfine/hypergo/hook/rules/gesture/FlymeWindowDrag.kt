@@ -16,25 +16,40 @@ internal data class WindowPlace(val left: Int, val top: Int, val scale: Float)
  */
 internal class WindowBarOwner {
     private class Touch(val id: Int, val x: Float, val y: Float) {
-        fun isAt(id: Int, x: Float, y: Float) = id == this.id && abs(x - this.x) < 1f && abs(y - this.y) < 1f
+        fun isAt(x: Float, y: Float) = abs(x - this.x) < 1f && abs(y - this.y) < 1f
+        fun isAt(id: Int, x: Float, y: Float) = id == this.id && isAt(x, y)
     }
 
     private var ours: Touch? = null
     private var theirs: Touch? = null
 
-    @Synchronized fun take(id: Int, x: Float, y: Float) { ours = Touch(id, x, y) }
+    /** Whether HyperOS has already been told that the touch is ours. */
+    private var isKept = false
 
+    @Synchronized fun take(id: Int, x: Float, y: Float) {
+        ours = Touch(id, x, y)
+        isKept = false
+    }
+
+    /** For a new touch. */
     @Synchronized fun leave() { ours = null }
+
+    /** For a touch that goes on without us. HyperOS cannot begin in the middle of it. */
+    @Synchronized fun giveBack() { if (!isKept) ours = null }
 
     /** For HyperOS, before it does something. Without a claim of ours it gets the touch, until the finger is gone. */
     @Synchronized fun isOurs(id: Int, x: Float, y: Float): Boolean {
         if (theirs?.isAt(id, x, y) == true) return false
-        if (ours?.isAt(id, x, y) == true) return true
+        if (ours?.isAt(id, x, y) == true) {
+            isKept = true
+            return true
+        }
         theirs = Touch(id, x, y)
         return false
     }
 
-    @Synchronized fun isTheirs(id: Int, x: Float, y: Float) = theirs?.isAt(id, x, y) == true
+    /** Whichever window HyperOS has found there. It also knows those that are none of our business. */
+    @Synchronized fun isTheirs(x: Float, y: Float) = theirs?.isAt(x, y) == true
 }
 
 /**

@@ -347,7 +347,7 @@ internal class FlymeWindows(
 
     fun cancelTouch() {
         main.removeCallbacks(hold)
-        if (dragging) letGo()
+        if (dragging) letGo() else bar.giveBack()
         handle = null
         outside = null
         dragging = false
@@ -416,7 +416,7 @@ internal class FlymeWindows(
                         }
                     }
                 } else if (tracked[w.id]?.pkg == w.pkg &&
-                    (w.mini || abs(x - w.rect.centerX()) < 44 * dp && abs(y - w.rect.bottom) <= 17 * dp)
+                    (w.mini || abs(x - w.rect.centerX()) < FlymeWindowMoves.barReach(w.rect.width(), dp) && abs(y - w.rect.bottom) <= 17 * dp)
                 ) {
                     handle = w
                     isBarForSystem = isForSystem(ctx, x, y)
@@ -435,7 +435,7 @@ internal class FlymeWindows(
                     val w = handle ?: return false
                     if (!dragging) {
                         // HyperOS moves a mini window itself.
-                        val isOurs = !w.mini && !isBarForSystem && !bar.isTheirs(w.id, downX, downY)
+                        val isOurs = !w.mini && !isBarForSystem && !bar.isTheirs(downX, downY)
                         if (isOurs) canClaim = GestureTouches.claim()
                         if (!isOurs || !canClaim) {
                             handle = null
