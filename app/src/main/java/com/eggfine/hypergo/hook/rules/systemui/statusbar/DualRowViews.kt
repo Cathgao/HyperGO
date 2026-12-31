@@ -37,6 +37,21 @@ internal object DualRowHosts {
             secondRowListeners.forEach { it() }
         }
 
+    private val notificationIndentListeners = CopyOnWriteArrayList<() -> Unit>()
+
+    fun addNotificationIndentListener(listener: () -> Unit) {
+        notificationIndentListeners += listener
+    }
+
+    /** How far what is below the clock reaches under the notification icons; their second line starts after it. */
+    @Volatile
+    var notificationIndent = 0
+        set(value) {
+            if (field == value) return
+            field = value
+            notificationIndentListeners.forEach { it() }
+        }
+
     private val iconHosts = ConcurrentHashMap<RowZone, WeakReference<ViewGroup>>()
 
     fun iconHost(zone: RowZone): ViewGroup? = iconHosts[zone]?.get()

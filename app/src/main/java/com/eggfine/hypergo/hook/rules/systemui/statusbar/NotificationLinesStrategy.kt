@@ -3,16 +3,19 @@ package com.eggfine.hypergo.hook.rules.systemui.statusbar
 import android.graphics.Matrix
 import android.os.Handler
 import android.os.Looper
+import android.view.Display
 import android.view.View
 import android.view.ViewGroup
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import com.eggfine.hypergo.hook.core.StatusBarConfig
+import com.eggfine.hypergo.hook.rules.systemui.HostIds
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
 import java.util.Collections
 import java.util.WeakHashMap
+import kotlin.math.ceil
 
 /**
  * Notification icons of the status bar in two lines.
@@ -58,6 +61,7 @@ class NotificationLinesStrategy : HookStrategy {
         val relayout = Runnable { containers.toList().forEach { it.requestLayout() } }
         config.addOnChangeListener { mainHandler.post(relayout) }
         DualRowHosts.addSecondRowListener { mainHandler.post(relayout) }
+        DualRowHosts.addNotificationIndentListener { mainHandler.post(relayout) }
         return handles
     }
 
@@ -95,13 +99,18 @@ class NotificationLinesStrategy : HookStrategy {
         val start = ReflectHelper.invokeMethod(container, "getLeftBound") as? Float ?: 0f
         val island = ReflectHelper.getFieldValue<Any>(ReflectHelper.getFieldValue<Any>(container, "mInject"), "_islandMonitor")
             ?.let { ReflectHelper.getFieldValue<Int>(it, "islandWidth") }?.takeIf { it >= 0 }
-        val end = minOf(ReflectHelper.invokeMethod(container, "getRightBound") as? Float ?: 0f, island?.toFloat() ?: Float.MAX_VALUE)
+        val end = ReflectHelper.invokeMethod(container, "getRightBound") as? Float ?: 0f
+        val islandStart = island?.toFloat() ?: Float.MAX_VALUE
         if (step <= 0f) return
 
-        val perLine = ((end - start) / step).toInt().coerceAtLeast(0)
+        // Only the main display has a second row, the rear one has a status bar of its own.
+        val isMain = (container.display?.displayId ?: Display.DEFAULT_DISPLAY) == Display.DEFAULT_DISPLAY
+        val indent = if (isMain) DualRowHosts.notificationIndent else 0
+        val width = minOf(end, islandStart) - start
+        val secondWidth = minOf(end + minOf(indent, freeAfter(container)), islandStart) - start - indent
         val most = if (sb.notifMaxIcons > 0) sb.notifMaxIcons else Int.MAX_VALUE
-        val shown = minOf(icons.size, perLine * 2, most)
-        val firstLine = (shown + 1) / 2
+        val (firstLine, secondLine) = NotificationLines.split(minOf(icons.size, most), width, secondWidth, step)
+        val shown = firstLine + secondLine
 
         // In the first of two rows the block has moved up with it, and its icons stay level with the clock.
         val block = generateSequence(container as View?) { it.parent as? View }.firstNotNullOfOrNull { RowTransforms.of(it) }
@@ -116,7 +125,7 @@ class NotificationLinesStrategy : HookStrategy {
             ReflectHelper.setFieldValue(state, "visibleState", if (isShown) STATE_ICON else STATE_HIDDEN)
             if (!isShown) return@forEachIndexed
             val line = if (index < firstLine) 0 else 1
-            val along = start + (index - line * firstLine) * step
+            val along = start + line * indent + (index - line * firstLine) * step
             val x = if (container.layoutDirection == View.LAYOUT_DIRECTION_RTL) container.width - along - step else along
             ReflectHelper.invokeMethod(state, "setXTranslation", x)
             if (own != null) {
@@ -132,10 +141,46 @@ class NotificationLinesStrategy : HookStrategy {
         ReflectHelper.setFieldValue(container, "mIsShowingOverflowDot", false)
     }
 
+    /** The container is only as wide as its icons; this is what `notification_icon_area` still has after it. */
+    private fun freeAfter(container: View): Int {
+        val areaId = HostIds.id(container.resources, "com.android.systemui", "notification_icon_area")
+        var left = 0
+        var view = container
+        while (view.id != areaId) {
+            left += view.left
+            view = view.parent as? View ?: return 0
+        }
+        val rtl = container.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        return (if (rtl) left else view.width - left - container.width).coerceAtLeast(0)
+    }
+
     private companion object {
         const val TAG_IN_STATUS_BAR = 0x7A060021
         const val STATE_ICON = 0
         const val STATE_HIDDEN = 2
         const val OUTSIDE_ISLAND = 20
     }
+}
+
+/** How many notification icons go in which line, and where the second one starts. */
+internal object NotificationLines {
+    /**
+     * The second row and the icons start [contentFrom] and [iconsFrom] from the same edge. What is in the second row
+     * is measured as it is drawn; [iconsFrom] and the result are not, their row is drawn [iconsScale] as large.
+     */
+    fun indent(contentFrom: Int, contentWidth: Float, gap: Int, iconsFrom: Int, iconsScale: Float): Int =
+        ceil((contentFrom + contentWidth + gap) / iconsScale - iconsFrom).toInt().coerceAtLeast(0)
+
+    /**
+     * The icons in the first and in the second line. Both get the same number, unless the second one, which is never
+     * the longer one, is too short for that.
+     */
+    fun split(count: Int, width: Float, secondWidth: Float, step: Float): Pair<Int, Int> {
+        val room = fitting(secondWidth, step)
+        val shown = minOf(count, fitting(width, step) + room)
+        val second = minOf(shown / 2, room)
+        return shown - second to second
+    }
+
+    private fun fitting(width: Float, step: Float): Int = (width / step).toInt().coerceAtLeast(0)
 }

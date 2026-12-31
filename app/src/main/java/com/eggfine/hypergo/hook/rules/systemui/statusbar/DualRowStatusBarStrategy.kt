@@ -305,6 +305,7 @@ private class DualRowBar(
         secondRow?.let { frame.removeView(it) }
         secondRow = null
         DualRowHosts.secondRowShown = false
+        DualRowHosts.notificationIndent = 0
     }
 
     // region Items
@@ -516,6 +517,7 @@ private class DualRowBar(
         }
         placeBattery()
         updateSecondRowShown(row.start.hasContent || row.end.hasContent)
+        DualRowHosts.notificationIndent = notificationIndent(row)
     }
 
     private fun isHidden(view: View) = view.visibility != View.VISIBLE
@@ -566,15 +568,27 @@ private class DualRowBar(
         }
         val inset = dp(config.dualRowBottomInsetDp)
         val gap = dp(INNER_GAP_DP)
-        // Whatever is below the clock ends where the second line of notifications starts.
-        notificationArea?.takeIf { config.notifTwoLines && it.parent === startBlock && it.width > 0 }?.let(::positionInFrame)?.let { area ->
-            if (rtl) innerRight = maxOf(innerRight, area.right) else innerLeft = minOf(innerLeft, area.left)
-        }
         return SecondRowView.Bounds(
             startFrom = outerLeft + inset,
             startTo = maxOf(outerLeft + inset, innerLeft - gap),
             endFrom = minOf(outerRight - inset, innerRight + gap),
             endTo = outerRight - inset
+        )
+    }
+
+    /** In the coordinates of the first row, which may have another size than the second. */
+    private fun notificationIndent(row: SecondRowView): Int {
+        val area = notificationArea?.takeIf { config.notifTwoLines && it.parent === startBlock && it.width > 0 } ?: return 0
+        if (!row.start.hasContent) return 0
+        val rtl = root.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        val block = positionInFrame(startBlock)
+        val icons = positionInFrame(area)
+        return NotificationLines.indent(
+            contentFrom = if (rtl) block.right - row.bounds.endTo else row.bounds.startFrom - block.left,
+            contentWidth = row.start.measuredWidth * row.scale,
+            gap = dp(INNER_GAP_DP),
+            iconsFrom = if (rtl) block.right - icons.right else icons.left - block.left,
+            iconsScale = transformOf(startBlock)?.scale ?: 1f
         )
     }
 
@@ -599,14 +613,11 @@ private class DualRowBar(
     private val batteryMatrix = Matrix()
 
     /** How the first row moves the block with the status icons. */
-    private fun endTransform(): RowTransform {
-        var block: View? = systemIcons
-        while (block != null) {
-            RowTransforms.of(block)?.let { return it }
-            block = block.parent as? View
-        }
-        return RowTransform(anchorStart = false, scale = 1f, dyPx = 0f)
-    }
+    private fun endTransform(): RowTransform =
+        transformOf(systemIcons) ?: RowTransform(anchorStart = false, scale = 1f, dyPx = 0f)
+
+    private fun transformOf(view: View): RowTransform? =
+        generateSequence(view) { it.parent as? View }.firstNotNullOfOrNull { RowTransforms.of(it) }
 
     /** From the first row to the middle of both, inside of the block that [endTransform] moves. */
     private fun shiftToMiddle(): Float = endTransform().let { (config.rowOffsetYDp * context.resources.displayMetrics.density - it.dyPx) / it.scale }
