@@ -15,7 +15,7 @@ fun clockText(sb: StatusBarConfig, is24Hour: Boolean): SegmentText {
     return SegmentText(
         segments = lines.mapIndexed { index, line ->
             TextSegment(
-                text = "{$line}",
+                text = SegmentTokens.inBraces(line),
                 sizeSp = if (sb.clockEnabled && sb.clockCustomSizeSp >= 1f) sb.clockCustomSizeSp else 0f,
                 lineBreak = index < lines.lastIndex
             )

@@ -214,18 +214,50 @@ object SegmentTokens {
         return calendarField.replace(pattern) { if (it.groups[1]?.value == LUNAR) "" else it.value }.trim()
     }
 
-    /** What every pattern of the clock page comes to, `null` for an invalid or empty one. */
-    internal fun patternText(pattern: String, now: Date, locale: Locale): String? = runCatching {
+    /** What every pattern of the clock page comes to, `null` for an invalid or empty one. Quoted spaces are a text like any other. */
+    internal fun patternText(pattern: String, now: Date, locale: Locale): String? = if (pattern.isBlank()) null else runCatching {
         val normalized = pattern.replace("\\n", "\n")
         val expanded = if ('{' !in normalized) normalized else calendarField.replace(normalized) { match ->
             val field = match.groups[1]?.value
             if (field == null) match.value else value(field, now, locale, null).orEmpty()
         }
-        format(expanded, now, locale)?.takeIf { it.isNotBlank() }
+        format(expanded, now, locale)
     }.getOrNull()
 
     /** A field like the solar term is empty on most days, and so is what was typed around it. */
-    internal fun dateText(pattern: String, now: Date, locale: Locale): String? = patternText(pattern, now, locale)?.trim()
+    internal fun dateText(pattern: String, now: Date, locale: Locale): String? = patternText(pattern, now, locale)?.trim()?.takeIf { it.isNotEmpty() }
+
+    /** Whether [patternText] can make something of [pattern]. */
+    internal fun isPattern(pattern: String): Boolean = pattern.isNotBlank() && runCatching {
+        SimpleDateFormat(calendarField.replace(pattern) { if (it.groups[1] == null) it.value else "" }, Locale.ROOT)
+    }.isSuccess
+
+    /** [pattern] as the text of a segment. Braces do not nest there, so its calendar fields stand between the other tokens. */
+    internal fun inBraces(pattern: String): String {
+        val text = StringBuilder()
+        var from = 0
+        fun close(to: Int) {
+            val part = pattern.substring(from, to)
+            text.append(if (part.isBlank()) part else "{$part}")
+        }
+        for (field in calendarField.findAll(pattern)) {
+            if (field.groups[1] == null) continue
+            close(field.range.first)
+            text.append(field.value)
+            from = field.range.last + 1
+        }
+        close(pattern.length)
+        return text.toString()
+    }
+
+    private val NESTED = Regex("""\{((?:[^{}]*\{[^{}]*\})+[^{}]*)\}""")
+
+    /** Takes apart what an older version stored with one brace around a whole pattern. Other braces are text. */
+    internal fun withoutNesting(text: String): String = if ('{' !in text) text else NESTED.replace(text) { match ->
+        val pattern = match.groupValues[1]
+        val rest = calendarField.replace(pattern, "")
+        if (isPattern(pattern) && rest.any { it in 'a'..'z' || it in 'A'..'Z' }) inBraces(pattern) else match.value
+    }
 
     private fun value(token: String, now: Date, locale: Locale, battery: BatteryValues?): String? = when (token) {
         LUNAR -> lunarDate(now)

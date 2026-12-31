@@ -50,4 +50,41 @@ class ClockTextTest {
         assertNull(SegmentTokens.patternText("HH:mm bad", now, Locale.US))
         assertNull(SegmentTokens.dateText("M/d {nothing}", now, Locale.US))
     }
+
+    private fun SegmentText.shown() = SegmentTokens.render(segments.single().text, now, Locale.US, null)
+
+    @Test fun `away from the top left a pattern with calendar fields shows no braces`() {
+        val sb = on.copy(clockGeekMode = true, clockPatternStatusBar = "HH:mm {shichen}")
+        assertEquals("09:05 巳时", sb.at(true))
+        assertEquals("09:05 巳时", clockText(sb, true).shown())
+        assertEquals("巳时 09:05", clockText(sb.copy(clockPatternStatusBar = "{shichen} HH:mm"), true).shown())
+        assertEquals("{HH:mm:ss}", SegmentTokens.inBraces("HH:mm:ss"))
+    }
+
+    @Test fun `the style of the clock starts with the pattern and stores no nested braces`() {
+        val sb = on.copy(clockGeekMode = true, clockPatternStatusBar = "HH:mm {shichen}")
+        assertEquals("{HH:mm }{shichen}", sb.withClockStyle(true, true).clockSegments)
+        assertEquals("{HH:mm}", sb.copy(clockPatternStatusBar = "HH:mm {weather}").withClockStyle(true, true).clockSegments)
+        assertEquals("{H:mm}", sb.copy(clockPatternStatusBar = "H:mm").withClockStyle(true, true).clockSegments)
+    }
+
+    @Test fun `nested braces that are stored already are taken apart, others stay a text`() {
+        assertEquals("09:05 巳时", SegmentCodec.decode("{HH:mm {shichen}}").text.shown())
+        for (text in listOf("{ {shichen} }", "{时辰 {shichen}}", "{HH:mm} {shichen}", "[{HH:mm}]", "{{battery}}")) {
+            assertEquals(text, SegmentTokens.withoutNesting(text))
+        }
+    }
+
+    @Test fun `patterns from before show what they always did`() {
+        assertEquals(" ", SegmentTokens.patternText("' '", now, Locale.US))
+        assertEquals(" ", on.copy(clockGeekMode = true, clockPatternStatusBar = "' '").at(true))
+        assertEquals("  3/5 ", SegmentTokens.patternText("  M/d ", now, Locale.US))
+        assertNull(SegmentTokens.patternText("  ", now, Locale.US))
+        assertNull(SegmentTokens.dateText("' '", now, Locale.US))
+    }
+
+    @Test fun `only seconds need an update every second`() {
+        assertEquals(false, SegmentTokens.dateHasSeconds("HH:mm {shichen}"))
+        assertEquals(true, SegmentTokens.dateHasSeconds("HH:mm:ss {shichen}"))
+    }
 }

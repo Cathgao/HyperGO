@@ -50,7 +50,7 @@ internal fun ShadeClockPreview(config: StatusBarConfig) {
         fun formatter(skeleton: String) = SimpleDateFormat(DateFormat.getBestDateTimePattern(locale, skeleton), locale)
         formatter("MMMEd") to formatter(if (is24) "Hm" else "hm")
     }
-    val interval = if ('s' in timePattern || SegmentTokens.dateHasSeconds(datePattern)) 1000L else 60_000L
+    val interval = if (SegmentTokens.dateHasSeconds(timePattern) || SegmentTokens.dateHasSeconds(datePattern)) 1000L else 60_000L
     val now by produceState(Date(), owner, interval) {
         owner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             while (true) {

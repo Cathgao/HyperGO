@@ -246,7 +246,6 @@ fun ClockPage(
                     HyperGoDivider()
                     PatternInputItem(
                         title = stringResource(R.string.control_center_date),
-                        isDate = true,
                         value = config.clockPatternCcDate,
                         placeholder = stringResource(R.string.date_pattern_hint),
                         onValueConfirm = { v -> onUpdate { it.copy(clockPatternCcDate = v) } }

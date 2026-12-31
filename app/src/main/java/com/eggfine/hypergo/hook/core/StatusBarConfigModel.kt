@@ -753,8 +753,7 @@ data class StatusBarConfig(
     private fun plainClock(is24Hour: Boolean): String {
         val pattern = clockPatternStatusBar.trim()
         if (clockEnabled && clockGeekMode && pattern.isNotEmpty() && '\n' !in pattern) {
-            val code = "{$pattern}"
-            if (SegmentTokens.invalidTokens(code).isEmpty()) return code
+            if (SegmentTokens.isPattern(pattern)) return SegmentTokens.inBraces(pattern)
         }
         val isPlain = !clockEnabled || clockGeekMode
         val hour = (if (is24Hour) "H" else "h").repeat(if (is24Hour || !isPlain && clockLeadingZero) 2 else 1)

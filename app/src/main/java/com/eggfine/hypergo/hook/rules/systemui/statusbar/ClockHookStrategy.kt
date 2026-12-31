@@ -537,12 +537,11 @@ class ClockHookStrategy : HookStrategy {
             // Without the weather there may be nothing left of them, and the usual clock is shown.
             segmentPace != null && SegmentTokens.shown(sb.clockSegmentText, null).segments.isNotEmpty() ->
                 segmentPace == SegmentTokens.Pace.SECOND
-            geek -> sb.clockPatternStatusBar.contains('s')
+            geek -> SegmentTokens.dateHasSeconds(sb.clockPatternStatusBar)
             else -> sb.clockShowSeconds
         }
         val otherSeconds = if (geek) {
-            sb.clockPatternBig.contains('s') || sb.clockPatternLandscape.contains('s') ||
-                SegmentTokens.dateHasSeconds(sb.clockPatternDate)
+            listOf(sb.clockPatternBig, sb.clockPatternLandscape, sb.clockPatternDate).any(SegmentTokens::dateHasSeconds)
         } else sb.clockShowSeconds
         return when {
             statusBarSeconds || otherSeconds -> 1000L
@@ -664,7 +663,7 @@ class ClockHookStrategy : HookStrategy {
 
         if (customPattern.isNotBlank()) {
             val formatted = runCatching {
-                if (mode == SHADE_DATE || mode == 2 || mode == 4) {
+                if (mode == SHADE_DATE || mode == 2) {
                     SegmentTokens.dateText(customPattern, now, Locale.getDefault())
                 } else {
                     SegmentTokens.patternText(customPattern, now, Locale.getDefault())
