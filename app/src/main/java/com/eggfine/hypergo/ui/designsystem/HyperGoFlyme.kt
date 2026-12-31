@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -23,6 +24,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.eggfine.flymex.FlymeActionSheet
 import com.eggfine.flymex.FlymeAppIcon
 import com.eggfine.flymex.FlymeColors
@@ -100,8 +102,9 @@ internal fun HyperGoFlymeTheme(content: @Composable () -> Unit) {
     val material = remember(dark) { materialColors(if (dark) FlymeColors.Dark else FlymeColors.Light) }
     MaterialTheme(material) {
         FlymeTheme(dark, texts, { Modifier.hyperGoSearchHighlight(LocalHighlightedItemTitle.current == it) }) {
-            CompositionLocalProvider(LocalFlymeControls provides true, LocalHyperGoColors provides colors,
-                LocalUiStyle provides UiStyle.NATIVE, content = content)
+            // Material spaces its letters out, the components of FlymeX do not
+            CompositionLocalProvider(LocalFlymeControls provides true, LocalHyperGoColors provides colors, LocalUiStyle provides UiStyle.NATIVE,
+                LocalTextStyle provides LocalTextStyle.current.copy(letterSpacing = 0.sp), content = content)
         }
     }
 }
