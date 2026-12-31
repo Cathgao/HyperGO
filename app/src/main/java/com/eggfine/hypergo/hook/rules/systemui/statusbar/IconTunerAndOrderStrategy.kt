@@ -18,7 +18,7 @@ import java.util.WeakHashMap
 
 /**
  * Module 1.4a:
- * - Ignore HyperOS system icon hide settings (`StatusBarIconObserver.loadStatusBarIcon`)
+ * - Ignore HyperOS system icon hide settings (`StatusBarIconObserver.loadStatusBarIcon`, `statusBarIconShow`)
  * - Fine-grained Status Bar (`RIGHT_BLOCK_LIST` / `MINI_RIGHT_BLOCK_LIST`) & Control Center (`CONTROL_CENTER_BLOCK_LIST`) icon hiding
  * - Hide `no_sim` icon
  * - Alarm icon only shown within N hours before next alarm trigger
@@ -53,6 +53,9 @@ class IconTunerAndOrderStrategy : HookStrategy {
     @Volatile
     private var defaultSlotOrder: List<String>? = null
 
+    /** Which of both [reloadSystemHiddenIcons] was last done for. */
+    private var showsSystemHidden = false
+
     private val managerBaseBlockLists = Collections.synchronizedMap(WeakHashMap<Any, List<String>>())
 
     override fun isEnabled(config: HookConfigStore): Boolean = config.moduleEnabled
@@ -71,6 +74,7 @@ class IconTunerAndOrderStrategy : HookStrategy {
         val handles = mutableListOf<XposedInterface.HookHandle>()
 
         // 1. Ignore system icon hide settings
+        showsSystemHidden = config.statusBar.ignoreSysIconHide
         val observerCls = ReflectHelper.loadClassOrNull(
             classLoader,
             "com.android.systemui.statusbar.policy.StatusBarIconObserver",
@@ -292,6 +296,10 @@ class IconTunerAndOrderStrategy : HookStrategy {
     @Suppress("UNCHECKED_CAST")
     private fun refreshLiveControllerState(sb: StatusBarConfig) {
         val ctrl = iconCtrlRef?.get() ?: return
+        if (sb.ignoreSysIconHide != showsSystemHidden) {
+            showsSystemHidden = sb.ignoreSysIconHide
+            reloadSystemHiddenIcons(ctrl)
+        }
         val iconListObj = ReflectHelper.getFieldValue<Any>(ctrl, "mStatusBarIconList")
         if (iconListObj != null) {
             captureDefaultSlotOrder(iconListObj)
@@ -318,6 +326,13 @@ class IconTunerAndOrderStrategy : HookStrategy {
             }
             ReflectHelper.invokeMethod(ctrl, "refreshIconGroup", mgr)
         }
+    }
+
+    /** The system only reads its list when it starts and when the list changes. This is what it does then. */
+    private fun reloadSystemHiddenIcons(ctrl: Any) {
+        val observer = ReflectHelper.getFieldValue<Any>(ctrl, "mStatusBarIconObserver") ?: return
+        val hidden = ReflectHelper.invokeMethod(observer, "loadStatusBarIcon") as? String ?: return
+        ReflectHelper.invokeMethod(ReflectHelper.getFieldValue<Any>(observer, "statusBarIconShow"), "setValue", hidden)
     }
 
     private fun shouldHideFarAlarm(context: Context, maxHours: Int): Boolean {

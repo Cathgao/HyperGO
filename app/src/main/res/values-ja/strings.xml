@@ -793,6 +793,7 @@
     <string name="low_speed_threshold">この速度を下回ると非表示</string>
     <string name="general_rules">全般</string>
     <string name="ignore_system_icon_hiding">システム設定で非表示のアイコンを表示</string>
+    <string name="ignore_system_icon_hiding_summary">HyperOS は初期設定で、アラームと、連携中のスマートフォン、タブレット、パソコン、テレビ、車両、スピーカー、グラス、カメラのアイコンを非表示にしています</string>
     <string name="maximum_notification_icons">通知アイコンの最大数</string>
     <string name="notif_two_lines">通知アイコンを2段に</string>
     <string name="notif_two_lines_summary">小さくして時刻の横に並べ、入る限りすべて表示します</string>

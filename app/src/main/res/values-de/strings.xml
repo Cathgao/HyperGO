@@ -793,6 +793,7 @@
     <string name="low_speed_threshold">Unterhalb dieser Rate ausblenden</string>
     <string name="general_rules">Allgemein</string>
     <string name="ignore_system_icon_hiding">Vom System ausgeblendete Symbole anzeigen</string>
+    <string name="ignore_system_icon_hiding_summary">HyperOS blendet standardmäßig den Wecker sowie verbundene Smartphones, Tablets, Computer, TVs, Autos, Lautsprecher, Brillen und Kameras aus</string>
     <string name="maximum_notification_icons">Max. Benachrichtigungssymbole</string>
     <string name="notif_two_lines">Benachrichtigungssymbole in zwei Zeilen</string>
     <string name="notif_two_lines_summary">Kleiner neben der Uhr und alle, für die Platz ist</string>

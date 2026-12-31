@@ -793,6 +793,7 @@
     <string name="low_speed_threshold">이 속도보다 느릴 때 숨기기</string>
     <string name="general_rules">일반</string>
     <string name="ignore_system_icon_hiding">시스템 설정에서 숨긴 아이콘 표시</string>
+    <string name="ignore_system_icon_hiding_summary">HyperOS는 기본적으로 알람 아이콘과 연결된 휴대전화, 태블릿, 컴퓨터, TV, 차량, 스피커, 글라스, 카메라 아이콘을 숨깁니다</string>
     <string name="maximum_notification_icons">최대 알림 아이콘 수</string>
     <string name="notif_two_lines">알림 아이콘을 두 줄로</string>
     <string name="notif_two_lines_summary">시간 옆에 작게 배열하고 공간이 되는 만큼 모두 표시합니다</string>
