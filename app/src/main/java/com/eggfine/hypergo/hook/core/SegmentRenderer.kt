@@ -25,12 +25,13 @@ object SegmentRenderer {
         now: Date,
         locale: Locale,
         battery: BatteryValues?,
+        weather: WeatherValues?,
         scale: SegmentScale,
         typefaceOf: (base: Typeface?, weight: Int) -> Typeface? = ::weighted
     ): CharSequence {
         val out = SpannableStringBuilder()
         text.segments.forEachIndexed { index, segment ->
-            val value = SegmentTokens.render(segment.text, now, locale, battery)
+            val value = SegmentTokens.render(segment.text, now, locale, battery, weather)
             if (value.isNotEmpty()) {
                 val start = out.length
                 out.append(value)

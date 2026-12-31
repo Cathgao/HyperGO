@@ -36,6 +36,7 @@ import com.eggfine.hypergo.hook.core.SegmentText
 import com.eggfine.hypergo.hook.core.SegmentTokens
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.clockText
+import com.eggfine.hypergo.hook.core.plainClockText
 import com.eggfine.hypergo.hook.rules.systemui.HostIds
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
@@ -278,6 +279,7 @@ private class DualRowBar(
     fun rest() {
         watch(false)
         handler.removeCallbacks(tick)
+        WeatherSource.release(this)
     }
 
     private fun restore() {
@@ -694,7 +696,18 @@ private class DualRowBar(
 
     // region Texts
 
+    /** Of what is shown, which is not always what was asked for: see [refreshTexts]. */
+    private var pace = SegmentTokens.Pace.MINUTE
+
+    private val onWeather: () -> Unit = {
+        refreshTexts()
+        schedule()
+    }
+
     private fun refreshTexts() {
+        val needsWeather = isActive && contentOf.values.any { SegmentTokens.needsWeather(it.text) }
+        val weather = if (needsWeather) WeatherSource.follow(context, this, onWeather) else null
+        if (!needsWeather) WeatherSource.release(this)
         if (!isActive || contentOf.isEmpty()) return
         val now = Date()
         val locale = Locale.getDefault()
@@ -704,16 +717,23 @@ private class DualRowBar(
             sp = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 1f, metrics)
         )
         val battery = if (contentOf.values.any { SegmentTokens.needsBattery(it.text) }) BatteryValues.read(context) else null
+        pace = SegmentTokens.Pace.MINUTE
         for ((item, content) in contentOf) {
             val view = textViews[item] ?: continue
             if (view.textSize != clock.textSize) view.setTextSize(TypedValue.COMPLEX_UNIT_PX, clock.textSize)
             if (view.typeface !== clock.typeface) view.typeface = clock.typeface
+            var text = SegmentTokens.shown(content.text, weather)
+            val hasLostAll = text.segments.isEmpty() && content.text.segments.isNotEmpty()
+            if (hasLostAll && item == RowItem.Clock) text = plainClockText(config, DateFormat.is24HourFormat(context))
+            pace = maxOf(pace, SegmentTokens.paceOf(text))
+            // A text that had nothing but the weather takes its gap to the next one along.
+            view.visibility = if (hasLostAll && item != RowItem.Clock) View.GONE else View.VISIBLE
             view.show(
-                content = SegmentRenderer.build(content.text, now, locale, battery, scale),
-                lines = content.text.lineCount,
-                align = content.text.align,
-                spacing = content.text.lineSpacing,
-                key = content.text to scale
+                content = SegmentRenderer.build(text, now, locale, battery, weather, scale),
+                lines = text.lineCount,
+                align = text.align,
+                spacing = text.lineSpacing,
+                key = text to scale
             )
         }
     }
@@ -730,7 +750,7 @@ private class DualRowBar(
 
     private fun schedule() {
         handler.removeCallbacks(tick)
-        val pace = contentOf.values.maxOfOrNull { SegmentTokens.paceOf(it.text) } ?: return
+        if (contentOf.isEmpty()) return
         when (pace) {
             // ACTION_TIME_TICK is enough.
             SegmentTokens.Pace.MINUTE -> Unit

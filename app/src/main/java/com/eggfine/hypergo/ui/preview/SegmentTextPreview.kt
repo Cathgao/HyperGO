@@ -15,6 +15,8 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.AppLanguage
 import com.eggfine.hypergo.hook.core.BatteryValues
 import com.eggfine.hypergo.hook.core.DualRowLayout
@@ -25,6 +27,7 @@ import com.eggfine.hypergo.hook.core.SegmentScale
 import com.eggfine.hypergo.hook.core.SegmentText
 import com.eggfine.hypergo.hook.core.SegmentTokens
 import com.eggfine.hypergo.hook.core.StatusBarConfig
+import com.eggfine.hypergo.hook.core.WeatherValues
 import java.util.Date
 import kotlin.math.ceil
 
@@ -47,9 +50,10 @@ fun SegmentTextPreview(
     val battery = remember(text, nowMillis / 3000L) {
         if (SegmentTokens.needsBattery(text)) BatteryValues.read(context) else null
     }
-    val layout = remember(text, nowMillis, color, scale, typeface, battery, density) {
+    val weather = sampleWeather()
+    val layout = remember(text, nowMillis, color, scale, typeface, battery, weather, density) {
         val sp = density.density * density.fontScale * scale
-        val content = SegmentRenderer.build(text, Date(nowMillis), locale, battery, SegmentScale(density.density * scale, sp))
+        val content = SegmentRenderer.build(text, Date(nowMillis), locale, battery, weather, SegmentScale(density.density * scale, sp))
         val paint = TextPaint(TextPaint.ANTI_ALIAS_FLAG or TextPaint.SUBPIXEL_TEXT_FLAG).apply {
             this.typeface = typeface
             this.color = color.toArgb()
@@ -72,6 +76,13 @@ fun SegmentTextPreview(
     Canvas(modifier.size(size.first, size.second)) {
         drawIntoCanvas { layout.draw(it.nativeCanvas) }
     }
+}
+
+/** The weather app only answers the system, so previews show an example. */
+@Composable
+internal fun sampleWeather(): WeatherValues {
+    val condition = stringResource(R.string.weather_sample)
+    return remember(condition) { WeatherValues(condition, temperature = 23, high = 27, low = 18) }
 }
 
 /** How often a preview of [config] has to be drawn again. */

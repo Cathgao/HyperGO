@@ -565,6 +565,8 @@
     <string name="segment_delete">删除</string>
     <string name="segment_text_hint">文字和 {变量}</string>
     <string name="segment_invalid_token">无法识别 %1$s，它不是变量，也不是日期格式</string>
+    <string name="segment_weather_hint">取自系统的天气应用，这里显示的是示例。天气应用没有数据时，天气会自动隐藏</string>
+    <string name="weather_sample">晴</string>
     <string name="segment_weight">粗细</string>
     <string name="segment_own_color">固定颜色</string>
     <string name="segment_own_color_summary">关闭时跟随状态栏自动变深变浅</string>
@@ -603,6 +605,10 @@
     <string name="token_power">功率</string>
     <string name="token_current">电流</string>
     <string name="token_voltage">电压</string>
+    <string name="token_weather">天气</string>
+    <string name="token_weather_temperature">气温</string>
+    <string name="token_weather_high">今日最高气温</string>
+    <string name="token_weather_low">今日最低气温</string>
     <string name="token_days_spring_festival">距春节天数</string>
     <string name="token_days_mid_autumn">距中秋天数</string>
     <string name="token_days_national_day">距国庆天数</string>

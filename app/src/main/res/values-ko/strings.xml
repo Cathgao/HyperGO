@@ -565,6 +565,8 @@
     <string name="segment_delete">삭제</string>
     <string name="segment_text_hint">텍스트와 {변수}</string>
     <string name="segment_invalid_token">%1$s은(는) 변수도 날짜 형식도 아닙니다</string>
+    <string name="segment_weather_hint">Xiaomi 날씨 앱에서 가져오며, 여기에는 예시가 표시됩니다. 날씨 데이터가 없으면 날씨는 표시되지 않습니다</string>
+    <string name="weather_sample">맑음</string>
     <string name="segment_weight">굵기</string>
     <string name="segment_own_color">고정 색상</string>
     <string name="segment_own_color_summary">끄면 아이콘처럼 배경에 맞춰 바뀝니다</string>
@@ -603,6 +605,10 @@
     <string name="token_power">전력</string>
     <string name="token_current">전류</string>
     <string name="token_voltage">전압</string>
+    <string name="token_weather">날씨</string>
+    <string name="token_weather_temperature">기온</string>
+    <string name="token_weather_high">오늘 최고 기온</string>
+    <string name="token_weather_low">오늘 최저 기온</string>
     <string name="token_days_spring_festival">설날까지</string>
     <string name="token_days_mid_autumn">추석까지</string>
     <string name="token_days_national_day">10월 1일까지</string>

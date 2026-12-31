@@ -565,6 +565,8 @@
     <string name="segment_delete">Supprimer</string>
     <string name="segment_text_hint">Texte et {variables}</string>
     <string name="segment_invalid_token">%1$s n’est ni une variable ni un format de date</string>
+    <string name="segment_weather_hint">Vient de l’application Météo de Xiaomi ; un exemple est affiché ici. La météo reste masquée tant que l’application n’a pas de données</string>
+    <string name="weather_sample">Ensoleillé</string>
     <string name="segment_weight">Graisse</string>
     <string name="segment_own_color">Couleur fixe</string>
     <string name="segment_own_color_summary">Sinon elle s’adapte au fond, comme les icônes</string>
@@ -603,6 +605,10 @@
     <string name="token_power">Puissance</string>
     <string name="token_current">Courant</string>
     <string name="token_voltage">Tension</string>
+    <string name="token_weather">Météo</string>
+    <string name="token_weather_temperature">Température extérieure</string>
+    <string name="token_weather_high">Maximale du jour</string>
+    <string name="token_weather_low">Minimale du jour</string>
     <string name="token_days_spring_festival">Jours avant la fête du Printemps</string>
     <string name="token_days_mid_autumn">Jours avant la mi-automne</string>
     <string name="token_days_national_day">Jours avant le 1er octobre</string>

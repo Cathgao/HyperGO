@@ -565,6 +565,8 @@
     <string name="segment_delete">حذف</string>
     <string name="segment_text_hint">نص و{متغيرات}</string>
     <string name="segment_invalid_token">%1$s ليس متغيرًا ولا تنسيق تاريخ</string>
+    <string name="segment_weather_hint">من تطبيق الطقس من Xiaomi، والمعروض هنا مثال. يبقى الطقس مخفيًا ما دام التطبيق بلا بيانات</string>
+    <string name="weather_sample">مشمس</string>
     <string name="segment_weight">السماكة</string>
     <string name="segment_own_color">لون ثابت</string>
     <string name="segment_own_color_summary">وإلا فإنه يتغير حسب الخلفية مثل الأيقونات</string>
@@ -603,6 +605,10 @@
     <string name="token_power">القدرة</string>
     <string name="token_current">التيار</string>
     <string name="token_voltage">الجهد</string>
+    <string name="token_weather">الطقس</string>
+    <string name="token_weather_temperature">درجة الحرارة الخارجية</string>
+    <string name="token_weather_high">العظمى اليوم</string>
+    <string name="token_weather_low">الصغرى اليوم</string>
     <string name="token_days_spring_festival">الأيام حتى عيد الربيع</string>
     <string name="token_days_mid_autumn">الأيام حتى منتصف الخريف</string>
     <string name="token_days_national_day">الأيام حتى 1 أكتوبر</string>
