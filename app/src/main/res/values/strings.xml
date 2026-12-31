@@ -1416,6 +1416,10 @@
     <string name="share_app_unreadable">Couldn’t read this app’s package</string>
     <string name="share_app_no_space">Not enough storage. Packing this app takes %1$s</string>
     <string name="share_app_failed">Couldn’t share the app. Try again</string>
+    <string name="section_app_icons">App icons</string>
+    <string name="rename_app_icons">Rename app icons</string>
+    <string name="rename_app_icons_summary">Pick an app and type another name for it. The new name shows on the home screen, in the app drawer and in Recents after the launcher restarts. If an app has several icons, all of them get this name</string>
+    <string name="rename_app_icons_hint">Leave empty to use the app’s own name</string>
     <string name="section_share_sheet">Share sheet</string>
     <string name="block_pinned_ask_xiaoai_rear_display">Block pinned “Ask XiaoAi” and “Rear display”</string>
     <string name="block_pinned_ask_xiaoai_rear_display_summary">They stay in the list but are no longer fixed at the front</string>

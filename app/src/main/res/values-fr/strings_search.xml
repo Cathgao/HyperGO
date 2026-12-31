@@ -229,6 +229,7 @@
     <string name="search_kw_stg_file_single_line">gestionnaire fichiers explorateur fileexplorer une ligne extension appui long copier nom fichier</string>
     <string name="search_kw_stg_photopicker">sélecteur photos photopicker natif fichiers get_content selecteur Contourner système</string>
     <string name="search_kw_ssn_share_app">partager appli apk apks paquet exporter extraire envoyer appui long icône écran d’accueil menu icone ecran</string>
+    <string name="search_kw_ssn_app_icon_names">renommer icône icone appli changer nom libellé libelle titre écran d’accueil ecran lanceur personnalisé</string>
     <string name="search_kw_ssn_share_xiaoai">panneau partage demander xiaoai épingler écran arrière partager épinglé intentresolver epingler ecran arriere epingle</string>
     <string name="search_kw_ssn_share_aosp">partage natif aosp partager panneau épuré epure</string>
     <string name="search_kw_ssn_share_pin_pkgs">partage ordre épingler masquer partager applis applications epingler</string>

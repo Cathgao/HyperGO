@@ -5,26 +5,42 @@ import android.view.Display
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.InstalledApps
+import com.eggfine.hypergo.hook.core.AppIconNames
 import com.eggfine.hypergo.hook.core.AppRefreshRates
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
+import com.eggfine.hypergo.ui.designsystem.HyperGoActionItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoAppPickerItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoCard
+import com.eggfine.hypergo.ui.designsystem.HyperGoDialogButton
+import com.eggfine.hypergo.ui.designsystem.HyperGoDialogTextField
 import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
 import com.eggfine.hypergo.ui.designsystem.HyperGoDropdownItem
+import com.eggfine.hypergo.ui.designsystem.HyperGoModalDialog
 import com.eggfine.hypergo.ui.designsystem.HyperGoPageList
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.HyperGoSliderItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoTextInputItem
 import kotlin.math.roundToInt
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @Composable
 fun DisplayAndSoundPage(
@@ -491,6 +507,16 @@ fun ShareAndSearchPage(
         }
 
         item {
+            HyperGoSectionTitle(stringResource(R.string.section_app_icons))
+            HyperGoCard {
+                AppIconNameRows(config.shareSearchNfc.appIconNames) { packageName, name ->
+                    onUpdate.shareSearchNfc { it.copy(appIconNames = AppIconNames.assign(it.appIconNames, packageName, name)) }
+                }
+            }
+            Spacer(Modifier.height(6.dp))
+        }
+
+        item {
             HyperGoSectionTitle(stringResource(R.string.section_share_sheet))
             HyperGoCard {
                 HyperGoSwitchItem(
@@ -574,6 +600,83 @@ fun ShareAndSearchPage(
             }
         }
     }
+}
+
+/** A row to pick an app, and below it those that have another name. An empty name gives an app its own one back. */
+@Composable
+private fun AppIconNameRows(stored: String, onChange: (packageName: String, name: String) -> Unit) {
+    val context = LocalContext.current
+    val names = remember(stored) { AppIconNames.parse(stored) }
+    var edited by remember { mutableStateOf<String?>(null) }
+    val labels by produceState(emptyMap<String, String>(), names.keys) {
+        value = withContext(Dispatchers.IO) { names.keys.associateWith { InstalledApps.label(context, it) } }
+    }
+
+    HyperGoAppPickerItem(
+        title = stringResource(R.string.rename_app_icons),
+        summary = stringResource(R.string.rename_app_icons_summary),
+        value = "",
+        multiple = false,
+        launchable = true,
+        state = if (names.isEmpty()) null else stringResource(R.string.apps_selected, names.size),
+        onValueConfirm = { edited = InstalledApps.parsePackages(it).firstOrNull() }
+    )
+    for ((packageName, name) in names) {
+        HyperGoDivider()
+        HyperGoActionItem(title = labels[packageName] ?: packageName, trailingText = name, onClick = { edited = packageName })
+    }
+
+    AppIconNameDialog(edited, names, { edited = null }) { packageName, name ->
+        edited = null
+        onChange(packageName, name)
+    }
+}
+
+/** An app whose name is being edited, a new one each time, so that what was typed before is gone. */
+private class OpenedIcon(val packageName: String, val name: String)
+
+@Composable
+private fun AppIconNameDialog(
+    packageName: String?, names: Map<String, String>, onDismiss: () -> Unit, onSave: (packageName: String, name: String) -> Unit
+) {
+    val context = LocalContext.current
+    val opened = remember(packageName) { packageName?.let { OpenedIcon(it, names[it].orEmpty()) } }
+    // Stays as it is while the dialog goes away.
+    var shown by remember { mutableStateOf(opened) }
+    if (opened != null) shown = opened
+    val label = remember(shown) { shown?.let { InstalledApps.label(context, it.packageName) }.orEmpty() }
+    val current = shown?.name.orEmpty()
+    var draft by remember(shown) { mutableStateOf(TextFieldValue(current, TextRange(current.length))) }
+    val save = { name: String -> packageName?.let { onSave(it, name) } ?: Unit }
+
+    HyperGoModalDialog(
+        show = packageName != null,
+        title = label,
+        summary = stringResource(R.string.rename_app_icons_hint),
+        onDismissRequest = onDismiss,
+        content = {
+            HyperGoDialogTextField(
+                value = draft,
+                onValueChange = { draft = it.copy(text = AppIconNames.shorten(it.text)) },
+                placeholder = label,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { save(draft.text) })
+            )
+        },
+        actions = {
+            if (current.isEmpty()) {
+                HyperGoDialogButton(stringResource(R.string.cancel), onDismiss, Modifier.weight(1f))
+            } else {
+                HyperGoDialogButton(stringResource(R.string.light_delete), { save("") }, Modifier.weight(1f), isDestructive = true)
+            }
+            HyperGoDialogButton(
+                text = stringResource(R.string.light_save),
+                onClick = { save(draft.text) },
+                modifier = Modifier.weight(1f),
+                isPrimary = true
+            )
+        }
+    )
 }
 
 @Composable

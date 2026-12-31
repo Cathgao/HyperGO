@@ -1416,6 +1416,10 @@
     <string name="share_app_unreadable">读不到这个应用的安装包</string>
     <string name="share_app_no_space">存储空间不够，打包这个应用需要 %1$s</string>
     <string name="share_app_failed">没能分享这个应用，请再试一次</string>
+    <string name="section_app_icons">应用图标</string>
+    <string name="rename_app_icons">修改桌面图标名称</string>
+    <string name="rename_app_icons_summary">选一个应用，给它换个名字。重开桌面后，桌面、应用抽屉和最近任务里都会显示新名字。应用有多个图标时，每个图标都用这个名字</string>
+    <string name="rename_app_icons_hint">留空则使用应用原来的名字</string>
     <string name="section_share_sheet">分享面板</string>
     <string name="block_pinned_ask_xiaoai_rear_display">阻止「问小爱」和「贴背屏」置顶</string>
     <string name="block_pinned_ask_xiaoai_rear_display_summary">两项仍在列表中，但不再固定在最前</string>

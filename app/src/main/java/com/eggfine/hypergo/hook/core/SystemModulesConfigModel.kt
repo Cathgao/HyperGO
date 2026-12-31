@@ -134,6 +134,7 @@ object SystemPrefKeys {
 
     // === Share Sheet, Global Search, NFC, TSM & SIM Roaming ===
     const val SSN_SHARE_APP_FROM_LAUNCHER = "ssn_share_app_from_launcher"
+    const val SSN_APP_ICON_NAMES = "ssn_app_icon_names"
     const val SSN_SHARE_BLOCK_PINNED_XIAOAI = "ssn_share_block_pinned_xiaoai"
     const val SSN_SHARE_USE_AOSP_STYLE = "ssn_share_use_aosp_style"
     const val SSN_SHARE_HIDE_MI_SHARE = "ssn_share_hide_mi_share"
@@ -639,6 +640,8 @@ data class ConnectAndAudioConfig(
 
 data class ShareSearchNfcConfig(
     val shareAppFromLauncher: Boolean = false,
+    /** See [AppIconNames]. */
+    val appIconNames: String = "",
     val shareBlockPinnedXiaoaiAndPin: Boolean = false,
     val shareUseAospStyle: Boolean = false,
     val shareHideMiShare: Boolean = false,
@@ -1094,6 +1097,7 @@ data class SystemModulesConfig(
 
         // Share Sheet, Search, NFC & SIM Roaming
         editor.putBoolean(SystemPrefKeys.SSN_SHARE_APP_FROM_LAUNCHER, shareSearchNfc.shareAppFromLauncher)
+        editor.putString(SystemPrefKeys.SSN_APP_ICON_NAMES, shareSearchNfc.appIconNames)
         editor.putBoolean(SystemPrefKeys.SSN_SHARE_BLOCK_PINNED_XIAOAI, shareSearchNfc.shareBlockPinnedXiaoaiAndPin)
         editor.putBoolean(SystemPrefKeys.SSN_SHARE_USE_AOSP_STYLE, shareSearchNfc.shareUseAospStyle)
         editor.putBoolean(SystemPrefKeys.SSN_SHARE_HIDE_MI_SHARE, shareSearchNfc.shareHideMiShare)
@@ -1342,6 +1346,7 @@ data class SystemModulesConfig(
                 ),
                 shareSearchNfc = ShareSearchNfcConfig(
                     shareAppFromLauncher = sp.getBoolean(SystemPrefKeys.SSN_SHARE_APP_FROM_LAUNCHER, false),
+                    appIconNames = sp.getString(SystemPrefKeys.SSN_APP_ICON_NAMES, "") ?: "",
                     shareBlockPinnedXiaoaiAndPin = sp.getBoolean(SystemPrefKeys.SSN_SHARE_BLOCK_PINNED_XIAOAI, false),
                     shareUseAospStyle = sp.getBoolean(SystemPrefKeys.SSN_SHARE_USE_AOSP_STYLE, false),
                     shareHideMiShare = sp.getBoolean(SystemPrefKeys.SSN_SHARE_HIDE_MI_SHARE, false),

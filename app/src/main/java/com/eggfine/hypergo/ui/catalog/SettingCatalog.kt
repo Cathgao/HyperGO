@@ -4,6 +4,7 @@ import android.content.res.Resources
 import androidx.annotation.StringRes
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.RestartScope
+import com.eggfine.hypergo.hook.core.AppIconNames
 import com.eggfine.hypergo.hook.core.AppRefreshRates
 import com.eggfine.hypergo.hook.core.BatteryTempSource
 import com.eggfine.hypergo.hook.core.BatteryVisualStyle
@@ -1179,9 +1180,13 @@ private fun MutableList<SettingEntry>.systemEntries() {
         switch(R.string.complete_xiaomi_cloud_sync_list, { cloudAndPasswordsUnlockSync }, { copy(cloudAndPasswordsUnlockSync = it) })
     }
 
-    // The launcher keeps the menu of an icon it has shown before.
+    // The launcher keeps the menu of an icon it has shown before, and looks up the names of apps when it starts.
     system(HyperGoSubPage.SHARE_SEARCH, RestartScope.LAUNCHER, { shareSearchNfc }, { copy(shareSearchNfc = it) }) {
         switch(R.string.share_app_from_launcher, { shareAppFromLauncher }, { copy(shareAppFromLauncher = it) })
+        entry(R.string.rename_app_icons, { appIconNames }, { copy(appIconNames = it) }) {
+            val count = AppIconNames.parse(it).size
+            if (count == 0) getString(R.string.no_app_chosen) else getString(R.string.apps_selected, count.toString())
+        }
     }
 
     system(HyperGoSubPage.SHARE_SEARCH, RestartScope.SHARE_SEARCH, { shareSearchNfc }, { copy(shareSearchNfc = it) }) {

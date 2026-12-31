@@ -229,6 +229,7 @@
     <string name="search_kw_stg_file_single_line">file manager fileexplorer single line extension long press copy file name Single-line long-press</string>
     <string name="search_kw_stg_photopicker">photo picker native file picker get_content Bypass system</string>
     <string name="search_kw_ssn_share_app">share app apk apks package export extract send install file long press icon home screen launcher menu split</string>
+    <string name="search_kw_ssn_app_icon_names">rename app icon change name label title home screen launcher desktop custom nickname</string>
     <string name="search_kw_ssn_share_xiaoai">share sheet ask xiaoai pin rear display pinned share intentresolver</string>
     <string name="search_kw_ssn_share_aosp">native share aosp share clean share sheet</string>
     <string name="search_kw_ssn_share_pin_pkgs">share order pin share hide share apps</string>

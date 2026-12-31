@@ -73,6 +73,8 @@ fun HyperGoAppPickerItem(
     multiple: Boolean,
     launchable: Boolean = false,
     inTextMenu: Boolean = false,
+    /** Shown in place of the chosen apps by a row that does something else with them. */
+    state: String? = null,
     onValueConfirm: (String) -> Unit
 ) {
     val context = LocalContext.current
@@ -91,6 +93,7 @@ fun HyperGoAppPickerItem(
         summary = if (packages.isEmpty() || !multiple && !flyme) summary.ifEmpty { null } else labels.joinToString(stringResource(R.string.list_separator)),
         trailingText = when {
             flyme -> null
+            state != null -> state
             packages.isEmpty() -> stringResource(R.string.no_app_chosen)
             multiple -> stringResource(R.string.apps_selected, packages.size)
             else -> labels.first()

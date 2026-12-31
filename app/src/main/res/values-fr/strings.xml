@@ -1416,6 +1416,10 @@
     <string name="share_app_unreadable">Impossible de lire le paquet de cette appli</string>
     <string name="share_app_no_space">Espace insuffisant : la préparation de cette appli demande %1$s</string>
     <string name="share_app_failed">Impossible de partager l’appli. Réessayez</string>
+    <string name="section_app_icons">Icônes d’applis</string>
+    <string name="rename_app_icons">Renommer les icônes d’applis</string>
+    <string name="rename_app_icons_summary">Choisissez une appli et saisissez un autre nom. Après le redémarrage du lanceur, il apparaît sur l’écran d’accueil, dans le tiroir d’applis et dans les applis récentes. Si une appli a plusieurs icônes, toutes portent ce nom</string>
+    <string name="rename_app_icons_hint">Laissez vide pour utiliser le nom d’origine de l’appli</string>
     <string name="section_share_sheet">Panneau de partage</string>
     <string name="block_pinned_ask_xiaoai_rear_display">Bloquer l’épinglage de XiaoAi et de l’écran arrière</string>
     <string name="block_pinned_ask_xiaoai_rear_display_summary">« Demander à XiaoAi » et « Écran arrière » restent dans la liste, mais ne sont plus fixés en tête</string>

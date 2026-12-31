@@ -2655,6 +2655,12 @@ object FeatureSearchIndex {
             isSwitch = true
         ),
         SearchableFeature(
+            id = "ssn_app_icon_names",
+            titleRes = R.string.rename_app_icons,
+            keywordsRes = R.string.search_kw_ssn_app_icon_names,
+            targetPage = HyperGoSubPage.SHARE_SEARCH
+        ),
+        SearchableFeature(
             id = "ssn_share_xiaoai",
             titleRes = R.string.block_pinned_ask_xiaoai_rear_display,
             keywordsRes = R.string.search_kw_ssn_share_xiaoai,

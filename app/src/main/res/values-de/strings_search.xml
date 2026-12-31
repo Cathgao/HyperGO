@@ -229,6 +229,7 @@
     <string name="search_kw_stg_file_single_line">dateimanager fileexplorer einzeilig dateiendung gedrückt halten kopieren dateiname Einzeilige durch</string>
     <string name="search_kw_stg_photopicker">fotoauswahl bildauswahl photo picker photopicker native dateiauswahl get_content Systems umgehen</string>
     <string name="search_kw_ssn_share_app">app teilen apk apks paket exportieren senden installationsdatei symbol gedrückt halten startbildschirm menü</string>
+    <string name="search_kw_ssn_app_icon_names">app symbol icon umbenennen name ändern aendern beschriftung titel startbildschirm launcher eigener</string>
     <string name="search_kw_ssn_share_xiaoai">teilen menü teilen-menü xiaoai fragen anheften rückdisplay angeheftet intentresolver Angeheftetes</string>
     <string name="search_kw_ssn_share_aosp">natives teilen aosp schlicht sauber teilen-menü sharesheet Schlichtes AOSP-Teilen-Menü</string>
     <string name="search_kw_ssn_share_pin_pkgs">teilen reihenfolge anheften ausblenden apps teilen-menü</string>

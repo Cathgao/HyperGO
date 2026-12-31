@@ -229,6 +229,7 @@
     <string name="search_kw_stg_file_single_line">파일 관리자 fileexplorer 한 줄 확장자 길게 누르기 파일 이름 복사 눌러</string>
     <string name="search_kw_stg_photopicker">사진 선택 도구 photopicker 순정 파일 선택 도구 get_content 시스템 우회</string>
     <string name="search_kw_ssn_share_app">앱 공유 apk 내보내기 추출 보내기 길게 누르기 아이콘 홈 화면 메뉴 apks 설치 파일</string>
+    <string name="search_kw_ssn_app_icon_names">이름 변경 이름 바꾸기 앱 이름 아이콘 라벨 홈 화면 런처 사용자 지정</string>
     <string name="search_kw_ssn_share_xiaoai">공유 시트 공유창 xiaoai 샤오아이 묻기 고정 후면 디스플레이 공유 고정 intentresolver 시트에 고정된</string>
     <string name="search_kw_ssn_share_aosp">순정 공유 aosp 공유 깔끔한 공유 시트 공유창</string>
     <string name="search_kw_ssn_share_pin_pkgs">공유 순서 고정 공유 숨기기 공유 앱</string>
