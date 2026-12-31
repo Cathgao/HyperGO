@@ -1,5 +1,12 @@
 package com.eggfine.hypergo.ui
 
+import com.eggfine.hypergo.data.LightShape
+import com.eggfine.hypergo.font.FontWorkshop
+import com.eggfine.hypergo.hook.core.CcLayout
+import com.eggfine.hypergo.hook.core.MyDeviceConfig
+import com.eggfine.hypergo.hook.core.OneHandedConfig
+import com.eggfine.hypergo.hook.core.SegmentText
+import com.eggfine.hypergo.hook.core.TextSegment
 import com.eggfine.hypergo.ui.designsystem.SliderNumbers
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -49,10 +56,14 @@ class SliderNumbersTest {
 
     @Test
     fun `other ways to write a number`() {
-        for (typed in listOf("9.5", "9,5", "  9,5 ", "9.5sp", "9,5 SP", "٩٫٥", "９．５", "+9.5", "\u200E9.5")) assertEquals(typed, 9.5f, size.enter(typed)!!, 0f)
+        for (typed in listOf("9.5", "9,5", "  9,5 ", "9.5sp", "9,5 SP", "٩٫٥", "٩،٥", "９．５", "+9.5", "\u200E9.5")) assertEquals(typed, 9.5f, size.enter(typed)!!, 0f)
         for (typed in listOf("-7.5", "-7,5 dp", "−7.5", "\u200F-7.5")) assertEquals(typed, -7.5f, offset.enter(typed)!!, 0f)
         assertEquals(-0.5f, offset.enter("-,5")!!, 0f)
         assertEquals(9f, size.enter("9.")!!, 0f)
+        val time = SliderNumbers(200f..1000f, 1f, default = 0f, unit = "ms")
+        for (typed in listOf("1000", "1,000", "1,000 ms", "١٬٠٠٠")) assertEquals(typed, 1000f, time.enter(typed)!!, 0f)
+        assertEquals(500f, time.enter("500,0")!!, 0f)
+        assertEquals("a decimal comma where there are decimals", 9.5f, size.enter("9,500")!!, 0f)
     }
 
     @Test
@@ -116,16 +127,29 @@ class SliderNumbersTest {
             val (start, end) = range.find(call)!!.destructured.let { (a, b) -> a.toFloat() to b.toFloat() }
             val step = call.number("step") ?: 1f
             val default = call.number("defaultValue")
-            val numbers = SliderNumbers(start..end, step, call.number("displayScale") ?: 1f, default)
-            assertEquals(call, default != null && default < start, default != null && numbers.isUnset(default))
-            for (i in 0..((end - start) / step).roundToInt()) {
-                val value = numbers.snap(start + i * step)
-                val shown = numbers.text(value)
-                assertEquals(call, value, numbers.enter(shown)!!, 0f)
-                assertFalse(call, numbers.changes(shown))
-                val between = (start + (i + 0.3f) * step).coerceAtMost(end)
-                assertEquals(call, between, numbers.confirm(between, numbers.text(between))!!, 0f)
-            }
+            check(call, start..end, step, call.number("displayScale") ?: 1f, default)
+        }
+        fun ClosedFloatingPointRange<Float>.per(unit: Float) = (start / unit)..(endInclusive / unit)
+        // The ranges that have a name.
+        for ((range, unit) in listOf(LightShape.BEND to 0.01f, LightShape.SLOPE to 1 / 45f, LightShape.HEIGHT to 0.01f, LightShape.GAP to 0.0057f,
+            LightShape.FOLDS to 0.0237f, LightShape.FOLD_DEPTH to 0.01f, LightShape.SPEED to 0.01f, FontWorkshop.SCALE_RANGE to 0.01f,
+            FontWorkshop.OFFSET_RANGE to 0.01f, MyDeviceConfig.TITLE_SCALE_RANGE to 0.01f, MyDeviceConfig.SPEED_RANGE to 0.01f)) check("$range by $unit", range.per(unit), 1f)
+        for (range in listOf(OneHandedConfig.SCALE, OneHandedConfig.MARGIN, CcLayout.CORNERS)) check("$range", range.first.toFloat()..range.last.toFloat(), 1f)
+        for (range in listOf(TextSegment.SIZE_RANGE, TextSegment.CORNER_RANGE, TextSegment.PADDING_RANGE, TextSegment.OFFSET_RANGE)) check("$range", range, 0.5f)
+        check("line spacing", SegmentText.LINE_SPACING_RANGE, 0.05f)
+        check("letter spacing", TextSegment.SPACING_RANGE, 0.02f)
+    }
+
+    private fun check(name: String, range: ClosedFloatingPointRange<Float>, step: Float, scale: Float = 1f, default: Float? = null) {
+        val numbers = SliderNumbers(range, step, scale, default)
+        assertEquals(name, default != null && default < range.start, default != null && numbers.isUnset(default))
+        for (i in 0..((range.endInclusive - range.start) / step).roundToInt()) {
+            val value = numbers.snap(range.start + i * step)
+            val shown = numbers.text(value)
+            assertEquals(name, value, numbers.enter(shown)!!, 0f)
+            assertFalse(name, numbers.changes(shown))
+            val between = (range.start + (i + 0.3f) * step).coerceAtMost(range.endInclusive)
+            assertEquals(name, between, numbers.confirm(between, numbers.text(between))!!, 0f)
         }
     }
 

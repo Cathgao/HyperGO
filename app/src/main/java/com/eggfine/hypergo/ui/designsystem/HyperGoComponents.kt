@@ -1569,9 +1569,14 @@ fun HyperGoSliderItem(
     val effectiveHighlight = currentHighlighted == title
 
     val resetTarget = defaultValue ?: valueRange.start.takeIf { it == 0f }
-    val canReset = resetTarget != null && abs(sliderPos - resetTarget) > 0.005f
+    val canReset = resetTarget != null && abs(numbers.snap(sliderPos) - numbers.snap(resetTarget)) > 0.005f
 
-    val thumbPos = if (numbers.isUnset(sliderPos)) unsetPosition.coerceIn(valueRange) else sliderPos
+    // A screen reader cannot choose the value the slider is at, so the thumb waits a hair above the first one.
+    val thumbPos = if (numbers.isUnset(sliderPos)) {
+        unsetPosition.coerceIn(valueRange.start + (valueRange.endInclusive - valueRange.start) / 1000f, valueRange.endInclusive)
+    } else {
+        sliderPos
+    }
     val valueText = keepValueOrder(valueLabel(numbers.snap(sliderPos)))
 
     var exactInputDraft by remember { mutableStateOf(TextFieldValue("")) }
@@ -1606,12 +1611,11 @@ fun HyperGoSliderItem(
 
     val handleDragFinished: () -> Unit = {
         isDragging = false
-        // A touch that did not move the thumb leaves the default alone.
-        if (!numbers.isUnset(sliderPos)) {
-            val finalVal = sliderPos.coerceIn(valueRange.start, valueRange.endInclusive)
-            onLiveValueChange?.invoke(finalVal)
-            onValueChangeFinished(finalVal)
-        }
+        // Not every slider reports a touch right where the thumb waits. It still ends the default.
+        val finalVal = if (numbers.isUnset(sliderPos)) numbers.snap(thumbPos) else sliderPos.coerceIn(valueRange.start, valueRange.endInclusive)
+        sliderPos = finalVal
+        onLiveValueChange?.invoke(finalVal)
+        onValueChangeFinished(finalVal)
     }
 
     val setTo: (Float) -> Unit = { next ->

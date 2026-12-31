@@ -58,7 +58,9 @@ internal class SliderNumbers(
     private fun read(text: String): Float? {
         val plain = text.filterNot { it.category == CharCategory.FORMAT }.map(::plain).joinToString("").trim()
         val number = if (unit.isNotEmpty() && plain.endsWith(unit, ignoreCase = true)) plain.dropLast(unit.length).trim() else plain
-        return if (NUMBER.matches(number)) number.toFloatOrNull() else null
+        // 1,000 on a slider of whole numbers is a thousand.
+        val ungrouped = if (decimals == 0 && GROUPED.matches(number)) number.replace(",", "") else number.replace(',', '.')
+        return if (NUMBER.matches(ungrouped)) ungrouped.toFloatOrNull() else null
     }
 
     private fun shown(value: Float): String = BigDecimal(value.toString()).multiply(BigDecimal(scale.toString()))
@@ -66,11 +68,13 @@ internal class SliderNumbers(
 
     private companion object {
         const val MAX_DECIMALS = 3
+        val GROUPED = Regex("""[+-]?[1-9]\d{0,2}(,\d{3})+""")
         val NUMBER = Regex("""[+-]?(\d+\.?\d*|\.\d+)""")
 
         fun plain(char: Char): Char = when {
             char.isDigit() -> '0' + Character.digit(char, 10)
-            char in ",，．٫" -> '.'
+            char in ",，،٬" -> ','
+            char in "．٫" -> '.'
             char in "−–－" -> '-'
             char in "％٪" -> '%'
             else -> char
