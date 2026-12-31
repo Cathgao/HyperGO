@@ -96,7 +96,13 @@ class StatusBarMarginsStrategy : HookStrategy {
     }
 
     /** One status bar with the values that the system has set, as long as it has. */
-    private class Bar(private val root: ViewGroup, private val content: View, private val dotArea: View?, private val blocks: Blocks?) {
+    private class Bar(
+        private val root: ViewGroup,
+        private val kind: Kind,
+        private val content: View,
+        private val dotArea: View?,
+        private val blocks: Blocks?
+    ) {
         private var system: SideInsets? = null
         private var dotAreaWidth = 0
         private var fixedWidth: Int? = null
@@ -119,15 +125,36 @@ class StatusBarMarginsStrategy : HookStrategy {
             val system = system ?: return
             val rtl = root.layoutDirection == View.LAYOUT_DIRECTION_RTL
             val cutout = ReflectHelper.getFieldValue<DisplayCutout>(root, "mDisplayCutout")
-            val dot = px(DOT_ROOM_DP)
+            val outerScreen = outerScreenCamera()
+            // The lock screen adds the padding that `status_bar_contents` has in the other bar to the same view.
+            val dotSide = (if (rtl) system.left else system.right) - dotAreaWidth.coerceAtLeast(0)
+            val end = if (kind == Kind.LOCK_SCREEN) dotSide.coerceAtLeast(0) + px(DOT_ROOM_DP) else px(DOT_ROOM_DP)
+            val start = if (kind == Kind.LOCK_SCREEN) dimen("status_bar_padding_start") else 0
             set(
                 system,
                 SideInsets(
-                    left = sideInset(system.left, px(sb.rowLeftMarginDp), maxOf(cutout?.safeInsetLeft ?: 0, if (rtl) dot else 0)),
-                    right = sideInset(system.right, px(sb.rowRightMarginDp), maxOf(cutout?.safeInsetRight ?: 0, if (rtl) 0 else dot))
+                    left = sideInset(
+                        system.left, px(sb.rowLeftMarginDp),
+                        maxOf(cutout?.safeInsetLeft ?: 0, outerScreen, if (rtl) end else start)
+                    ),
+                    right = sideInset(
+                        system.right, px(sb.rowRightMarginDp),
+                        maxOf(cutout?.safeInsetRight ?: 0, outerScreen, if (rtl) start else end)
+                    )
                 )
             )
         }
+
+        /** The outer screen of a flip phone has its cameras at a side, and may not report them as a cutout. */
+        private fun outerScreenCamera(): Int {
+            val width = dimen("cut_out_width")
+            if (width <= 0) return 0
+            val configs = ReflectHelper.loadClassOrNull(root.javaClass.classLoader ?: return 0, "com.miui.utils.configs.MiuiConfigs")
+            return if (configs != null && ReflectHelper.invokeStaticMethod(configs, "isFlipTinyScreen", root.context) == true) width else 0
+        }
+
+        private fun dimen(name: String): Int =
+            HostIds.dimen(root.resources, root.context.packageName, name).takeIf { it != 0 }?.let(root.resources::getDimensionPixelSize) ?: 0
 
         private fun set(system: SideInsets, wanted: SideInsets) {
             val rtl = content.layoutDirection == View.LAYOUT_DIRECTION_RTL
@@ -162,13 +189,17 @@ class StatusBarMarginsStrategy : HookStrategy {
                 } else {
                     null
                 }
-                return Bar(root, content, ReflectHelper.getFieldValue<View>(root, kind.dotArea), blocks)
+                return Bar(root, kind, content, ReflectHelper.getFieldValue<View>(root, kind.dotArea), blocks)
             }
         }
     }
 
     /** The two halves of the bar and the space for the camera between them. */
     private class Blocks(val start: View, val camera: View, val end: View) {
+        // On tablets the system lets the right block begin before its place, with a padding to match.
+        private val startMargin = (start.layoutParams as? ViewGroup.MarginLayoutParams)?.marginEnd ?: 0
+        private val endMargin = (end.layoutParams as? ViewGroup.MarginLayoutParams)?.marginStart ?: 0
+
         private fun isRtl() = start.layoutDirection == View.LAYOUT_DIRECTION_RTL
 
         fun left() = if (isRtl()) end else start
@@ -188,8 +219,8 @@ class StatusBarMarginsStrategy : HookStrategy {
                     left().requestLayout()
                 }
             }
-            val startGap = if (rtl) gaps.right else gaps.left
-            val endGap = if (rtl) gaps.left else gaps.right
+            val startGap = startMargin + if (rtl) gaps.right else gaps.left
+            val endGap = endMargin + if (rtl) gaps.left else gaps.right
             if (startParams.marginEnd != startGap) {
                 startParams.marginEnd = startGap
                 start.layoutParams = startParams
