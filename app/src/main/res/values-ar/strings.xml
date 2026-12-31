@@ -1867,7 +1867,7 @@
     <string name="page_announcements">الإعلانات</string>
     <string name="announcements_about_summary">المشكلات المعروفة وأخبار HyperGO</string>
     <string name="announcements_unread">غير مقروء: %1$d</string>
-    <string name="announcement_dated">إعلان · %1$s</string>
+    <string name="announcement_dated">إعلان، %1$s</string>
     <string name="announcement_important">مهم</string>
     <string name="announcement_details">معرفة المزيد</string>
     <string name="announcements_empty">لا توجد إعلانات بعد</string>

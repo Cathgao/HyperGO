@@ -1867,7 +1867,7 @@
     <string name="page_announcements">Announcements</string>
     <string name="announcements_about_summary">Known problems and other news about HyperGO</string>
     <string name="announcements_unread">%1$d new</string>
-    <string name="announcement_dated">Announcement · %1$s</string>
+    <string name="announcement_dated">Announcement, %1$s</string>
     <string name="announcement_important">Important</string>
     <string name="announcement_details">Learn more</string>
     <string name="announcements_empty">No announcements yet</string>

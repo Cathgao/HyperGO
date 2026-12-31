@@ -1867,7 +1867,7 @@
     <string name="page_announcements">公告</string>
     <string name="announcements_about_summary">已知问题和其他重要消息</string>
     <string name="announcements_unread">%1$d 条未读</string>
-    <string name="announcement_dated">公告 · %1$s</string>
+    <string name="announcement_dated">公告 %1$s</string>
     <string name="announcement_important">重要</string>
     <string name="announcement_details">查看详情</string>
     <string name="announcements_empty">还没有公告</string>

@@ -1867,7 +1867,7 @@
     <string name="page_announcements">Annonces</string>
     <string name="announcements_about_summary">Problèmes connus et nouvelles de HyperGO</string>
     <string name="announcements_unread">Non lues : %1$d</string>
-    <string name="announcement_dated">Annonce · %1$s</string>
+    <string name="announcement_dated">Annonce du %1$s</string>
     <string name="announcement_important">Important</string>
     <string name="announcement_details">En savoir plus</string>
     <string name="announcements_empty">Aucune annonce pour le moment</string>

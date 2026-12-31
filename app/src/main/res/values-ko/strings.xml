@@ -1867,7 +1867,7 @@
     <string name="page_announcements">공지</string>
     <string name="announcements_about_summary">알려진 문제와 HyperGO 관련 소식</string>
     <string name="announcements_unread">새 공지 %1$d개</string>
-    <string name="announcement_dated">공지 · %1$s</string>
+    <string name="announcement_dated">공지 %1$s</string>
     <string name="announcement_important">중요</string>
     <string name="announcement_details">자세히 보기</string>
     <string name="announcements_empty">아직 공지가 없습니다</string>
