@@ -803,7 +803,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun resetStatusBarConfig() = undoable(HyperGoApp.str(R.string.status_bar_settings_reset)) {
-        store(statusBar = StatusBarConfig())
+        store(statusBar = SettingCatalog.resetAll(localState.value.config).statusBar)
     }
 
     fun resetAllConfig() = undoable(HyperGoApp.str(R.string.all_module_settings_restored_defaults)) {
