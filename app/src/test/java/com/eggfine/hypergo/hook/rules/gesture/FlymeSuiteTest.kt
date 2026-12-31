@@ -314,7 +314,7 @@ class FlymeSuiteTest {
     @Test fun pageSharingPreservesAllOptionsWithoutTouchingOtherSettings() {
         val before = ConfigSnapshot()
         val custom = active.copy(indexSide = 1, cornerSide = 2, leftApps = "chat", rightApps = "shop",
-            favorites = "music", rightFavorites = "gallery", drop = 39, returnOnTap = false, holdForWindow = false, windowTools = false,
+            favorites = "music", rightFavorites = "gallery", drop = 39, returnOnTap = false, holdForWindow = false, windowLogic = true, windowLook = true, windowTools = false,
             windowScale = 67, scenes = emptySet(), rules = listOf(WindowRule("a","b",WindowScene.TEXT,WindowChoice.SYSTEM)),
             dismissOutside = false, duration = 360, iconSize = 39, dim = 75, accent = 0x414212, haptics = false,
             cornerSize = 59, edgeWidth = 21, cornerDistance = 64, indexIconSize = 47, speed = 136,

@@ -146,7 +146,7 @@ export const en: Messages = {
       CC_LAYOUT:
         "Drag and resize the cards, put several switches into one card, change the corners and the shape of the tiles, and add Mi Home devices",
       FLYME:
-        "mBack, Home screen index, Pull down for reachability, Corner shortcuts, Open in a light window, Window controls, Appearance and motion, Every Flyme, Notifications, Control center, Alive wallpapers, Flyme ringtones, Flyme notification sounds, System app icons, Flip a coin",
+        "mBack, Home screen index, Pull down for reachability, Corner shortcuts, Open in a light window, Flyme windows, Appearance and motion, Every Flyme, Notifications, Control center, Alive wallpapers, Flyme ringtones, Flyme notification sounds, System app icons, Flip a coin",
       ICON_VISIBILITY:
         "Choose which icons appear in the status bar and in Control Center, one by one",
       FONT_WORKSHOP:

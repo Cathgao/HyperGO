@@ -170,11 +170,16 @@ fun FlymePage(
             }
         }
         if (page == HyperGoSubPage.FLYME_WINDOWS) item("fly_window") {
-            FlymeGroup {
-                FlymeToggle(title = stringResource(R.string.fly_outside), checked = f.dismissOutside,
-                    onCheckedChange = { v -> edit { it.copy(dismissOutside = v) } })
+            Feature(R.string.fly_window_logic, R.string.fly_window_logic_hint, f.windowLogic,
+                { v -> edit { it.copy(windowLogic = v) } }) {
+                FlymeToggle(title = stringResource(R.string.fly_outside), summary = stringResource(R.string.fly_outside_hint),
+                    checked = f.dismissOutside, onCheckedChange = { v -> edit { it.copy(dismissOutside = v) } })
                 FlymeToggle(title = stringResource(R.string.fly_tools), summary = stringResource(R.string.fly_tools_hint),
                     checked = f.windowTools, onCheckedChange = { v -> edit { it.copy(windowTools = v) } })
+            }
+            FlymeGroup {
+                FlymeToggle(title = stringResource(R.string.fly_window_look), summary = stringResource(R.string.fly_window_look_hint),
+                    checked = f.windowLook, onCheckedChange = { v -> edit { it.copy(windowLook = v) } })
                 Number(R.string.fly_scale, f.windowScale.takeIf { it > 0 } ?: 41, 41..86, 41, "%", true) { v ->
                     edit { it.copy(windowScale = if (v == 41) 0 else v) }
                 }
@@ -330,7 +335,10 @@ private fun Rules(f: FlymeConfig, edit: Edit) {
         multiple = false, value = to, onValueConfirm = { to = it })
     FlymeChoice(title = stringResource(R.string.fly_scene), options = WindowScene.entries.map { stringResource(it.label()) },
         selectedIndex = scene, onSelectedIndexChange = { scene = it })
-    FlymeChoice(title = stringResource(R.string.fly_open), options = modes, selectedIndex = choice,
+    // Without the switch both are plain windows of HyperOS.
+    val same = if (f.windowLogic || choice == WindowChoice.SYSTEM.ordinal) "" else
+        "\n" + stringResource(R.string.fly_open_same, stringResource(R.string.fly_window_logic))
+    FlymeChoice(title = stringResource(R.string.fly_open), options = modes, selectedIndex = choice, shown = modes[choice] + same,
         onSelectedIndexChange = { choice = it })
     FlymeCommand(stringResource(R.string.fly_add), stringResource(R.string.fly_rule_hint)) {
         val rule = WindowRule(from, to, WindowScene.entries[scene], WindowChoice.entries[choice])

@@ -41,6 +41,9 @@ import com.eggfine.hypergo.hook.rules.framework.WirelessAdbKeepAliveStrategy
 import com.eggfine.hypergo.hook.rules.gesture.AiKeyStrategy
 import com.eggfine.hypergo.hook.rules.gesture.BarTouches
 import com.eggfine.hypergo.hook.rules.gesture.FlymeGestureStrategy
+import com.eggfine.hypergo.hook.rules.gesture.FlymeWindowSidebarStrategy
+import com.eggfine.hypergo.hook.rules.gesture.FlymeWindowSystemStrategy
+import com.eggfine.hypergo.hook.rules.gesture.FlymeWindowSystemUiStrategy
 import com.eggfine.hypergo.hook.rules.gesture.GestureAndNavHookStrategy
 import com.eggfine.hypergo.hook.rules.gesture.GestureBarLiftStrategy
 import com.eggfine.hypergo.hook.rules.gesture.KeyActionsStrategy
@@ -138,6 +141,7 @@ internal object HookRegistry {
         AppRefreshRateStrategy(),
         FreeformWindowStrategy(),
         LightLaunchStrategy(),
+        FlymeWindowSystemStrategy(),
         TextMenuStrategy(),
         AliveKeyguardStrategy(),
         AliveFreezeStrategy(),
@@ -202,7 +206,8 @@ internal object HookRegistry {
             SecurityCenterHookStrategy(),
             SecurityCenterCleanAndPowerStrategy(),
             PowerRankingStrategy(),
-            SecurityCenterNetworkAssistantStrategy()
+            SecurityCenterNetworkAssistantStrategy(),
+            FlymeWindowSidebarStrategy()
         )
         "com.miui.tsmclient" -> listOf(TsmClientHookStrategy())
         "com.miui.voiceassist" -> listOf(VoiceAssistHookStrategy())
@@ -260,6 +265,7 @@ internal object HookRegistry {
             GestureBarLiftStrategy(),
             SmallScreenStrategy(),
             FlymeGestureStrategy(),
+            FlymeWindowSystemUiStrategy(),
             AliveAodStrategy()
         )
     }

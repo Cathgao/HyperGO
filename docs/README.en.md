@@ -94,7 +94,7 @@ An LSPosed module for HyperOS 4 that changes the status bar, HyperIsland, gestur
 | **HyperIsland** | Always-on HyperIsland, Island notifications, Floating windows and gestures |
 | **Home screen and gestures** | Gesture bar, Back gesture, AI key, One-handed small screen, Recents and App Vault, Floating windows |
 | **Notifications and Control Center** | Notification shade, Control Center, Control center layout, Lock screen flashlight |
-| **Flyme features** | mBack, Home screen index, Pull down for reachability, Corner shortcuts, Open in a light window, Window controls, Appearance and motion, Every Flyme, Notifications, Control center, Alive wallpapers, Flyme ringtones, Flyme notification sounds, System app icons, Flip a coin |
+| **Flyme features** | mBack, Home screen index, Pull down for reachability, Corner shortcuts, Open in a light window, Flyme windows, Appearance and motion, Every Flyme, Notifications, Control center, Alive wallpapers, Flyme ringtones, Flyme notification sounds, System app icons, Flip a coin |
 | **AI and connected devices** | XiaoAi and Taplus, Bluetooth headsets, HyperConnect, CarWith, Rear display |
 | **Apps and installation** | Install restrictions, Package Installer, Hide ads, Xiaomi App Store, System updates, Browser and downloads, Themes, Font workshop |
 | **Privacy and security** | Anti-fraud and data uploads, Permissions and Security app, Lock screen, screenshots and clipboard |

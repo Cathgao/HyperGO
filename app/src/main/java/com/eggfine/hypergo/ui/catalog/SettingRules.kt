@@ -42,6 +42,8 @@ class SettingRule internal constructor(
     private val except: List<Int> = emptyList(),
     /** The row of the affected setting offers the other one as well, so it is only paused once it has a value of its own. */
     val isSameRow: Boolean = false,
+    /** Where the affected rows are shown, for the pages within that of Flyme. */
+    val noticePage: HyperGoSubPage = page,
     private val affected: ConfigSnapshot.() -> List<Int>?
 ) {
     /** The titles of the affected rows, empty for the whole page; `null` while the rule does not apply. */
@@ -74,6 +76,11 @@ object SettingRules {
             HyperGoSubPage.SMALL_SCREEN, HyperGoSubPage.FLYME, R.string.fly_hover,
             except = listOf(R.string.small_screen_background, R.string.small_screen_color)
         ) { listOf(R.string.small_screen).takeIf { system.flyme.hover } },
+
+        // The look has a size of its own.
+        SettingRule(HyperGoSubPage.FLYME, HyperGoSubPage.FLYME, R.string.fly_window_look, noticePage = HyperGoSubPage.FLYME_WINDOWS) {
+            listOf(R.string.fly_scale).takeIf { system.flyme.windowLook && system.flyme.windowScale > 0 }
+        },
 
         // CcGrid takes the layout of Flyme before any other.
         SettingRule(HyperGoSubPage.CC_LAYOUT, HyperGoSubPage.FLYME, R.string.fly_cc_on) { wholePage(system.notifCc.ccFlyme) },
@@ -190,7 +197,7 @@ object SettingRules {
 
     /** What to say above [page], with the rows it is about. */
     fun noticesOn(page: HyperGoSubPage, config: ConfigSnapshot): List<Pair<SettingRule, List<Int>>> =
-        all.filter { it.page == page && it.hasNotice }.mapNotNull { rule -> rule.rows(config)?.let { rule to it } }
+        all.filter { it.noticePage == page && it.hasNotice }.mapNotNull { rule -> rule.rows(config)?.let { rule to it } }
 
     /** What the user has in use in [after] and what will do nothing there, unless it was like that in [before]. */
     fun newlyPaused(before: ConfigSnapshot, after: ConfigSnapshot): Map<SettingRule, List<SettingEntry>> {

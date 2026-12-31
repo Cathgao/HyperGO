@@ -50,6 +50,14 @@ class FlymeGestureStrategy : HookStrategy {
     private var generation = 0
     private var configuration: Configuration? = null
     private val reloadLater = Runnable(::reload)
+
+    /** The dark mode and the size of the display take the bar away only to make a new one. Windows at the side outlast that. */
+    private val barGone = Runnable {
+        if (GestureBars.current == null) {
+            shutdown()
+            context = null
+        }
+    }
     private var panel: FlymePalette? = null
     private var tracking = false
     private var allowSelection = false
@@ -57,13 +65,13 @@ class FlymeGestureStrategy : HookStrategy {
     private var displayHeight = 0f
     private var density = 1f
     private val cfg get() = store.system.flymeForButtons
-    private val enabled get() = store.moduleEnabled && (cfg.windows || cfg.panels)
+    private val enabled get() = store.moduleEnabled && (cfg.windowLogic || cfg.panels || cfg.light)
 
     override fun install(module: XposedModule, classLoader: ClassLoader, config: HookConfigStore): List<XposedInterface.HookHandle> {
         store = config
         loader = classLoader
         this.module = module
-        windows = FlymeWindows(module, loader, main, ::backZone, { cornerClaim.mark(SystemClock.uptimeMillis()) }) { cfg }
+        windows = FlymeWindows(module, loader, main, ::backZone, { cornerClaim.mark(SystemClock.uptimeMillis()) }, ::reopen) { cfg }
         val handles = mutableListOf<XposedInterface.HookHandle>()
         windows.install(handles)
         notificationHook(handles)
@@ -99,12 +107,8 @@ class FlymeGestureStrategy : HookStrategy {
         }
         ReflectHelper.findMethodExactOrR8(handle, "onDetachedFromWindow")?.takeIf { it.declaringClass == handle }?.let { method ->
             ReflectHelper.hookAfter(module, "${id}_detach", method) { _, _ ->
-                main.post {
-                    if (GestureBars.current == null) {
-                        shutdown()
-                        context = null
-                    }
-                }
+                main.removeCallbacks(barGone)
+                main.postDelayed(barGone, NEW_BAR_MS)
             }?.let(handles::add)
         }
         config.observe({ it.flymeForButtons }) { main.post { sync() } }
@@ -156,10 +160,11 @@ class FlymeGestureStrategy : HookStrategy {
         if (cfg.panels && apps.all.isEmpty()) reload()
         if (!cfg.panels) { generation++; apps = FlymeApps.EMPTY }
         runCatching {
-            windows.attach(ctx)
-            if (!listening) {
-                GestureTouches.listen(id, loader, ::touch)
-                listening = true
+            if (cfg.windowLogic) windows.attach(ctx)
+            val listens = cfg.windowLogic || cfg.panels
+            if (listens != listening) {
+                GestureTouches.listen(id, loader, if (listens) ::touch else null)
+                listening = listens
             }
             if (!registered) {
                 val app = ctx.applicationContext
@@ -180,7 +185,7 @@ class FlymeGestureStrategy : HookStrategy {
                     addDataScheme("package")
                 }, null, main, Context.RECEIVER_NOT_EXPORTED)
             }
-            if (!cfg.windows) windows.clear() else windows.cancelTouch()
+            if (!cfg.windowLogic) windows.clear() else windows.cancelTouch()
         }.onFailure {
             Log.w(TAG, "Gesture initialization failed", it)
             HookLogger.warn(module, "flyme_gestures_unavailable", "id=$id", it)
@@ -275,6 +280,7 @@ class FlymeGestureStrategy : HookStrategy {
         when (type) {
             MotionEvent.ACTION_DOWN -> {
                 edge.cancel()
+                if (windows.isOnTab(e.rawX, e.rawY)) return
                 val x = e.rawX / d
                 if (minOf(x, displayWidth - x) > maxOf(cfg.cornerSize, cfg.edgeWidth)) return
                 if (usable(ctx)) edge.begin(x, e.rawY / d, displayWidth, displayHeight, physical) { apps.onHome(ctx) }
@@ -392,12 +398,27 @@ class FlymeGestureStrategy : HookStrategy {
         }.onFailure { HookLogger.warn(module, "flyme_open_failed", "small=$small", it) }
     }
 
+    /** The task goes on where it was. Only when it is gone the app starts anew. */
+    private fun reopen(window: EdgeWindow): Boolean {
+        val ctx = context ?: return false
+        if (!enabled || !usable(ctx)) return false
+        return runCatching {
+            val options = options(ctx, window.pkg)?.toBundle()
+            val service = ReflectHelper.loadClassOrNull(loader, "android.app.ActivityTaskManager")?.let { ReflectHelper.invokeStaticMethod(it, "getService") }
+            val result = ReflectHelper.invokeMethod(service, "startActivityFromRecents", window.task, options) as? Int
+            // ActivityManager.START_SUCCESS and the other kinds of success
+            if (result == null || result !in 0..99) {
+                ctx.packageManager.getLaunchIntentForPackage(window.pkg)?.let { ctx.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), options) }
+            }
+        }.onFailure { HookLogger.warn(module, "flyme_reopen_failed", "id=$id", it) }.isSuccess
+    }
+
     private fun options(ctx: Context, pkg: String): ActivityOptions? {
         val util = ReflectHelper.loadClassOrNull(loader, "android.util.MiuiMultiWindowUtils") ?: return null
         val options = ReflectHelper.invokeStaticMethod(util, "getActivityOptions", ctx, pkg, true) as? ActivityOptions ?: return null
-        if (cfg.windowScale > 0) {
+        if (cfg.openScale > 0) {
             ReflectHelper.invokeMethod(ReflectHelper.invokeMethod(options, "getActivityOptionsInjector"),
-                "setFreeformScale", cfg.windowScale / 100f)
+                "setFreeformScale", cfg.openScale / 100f)
         }
         return options
     }
@@ -437,6 +458,7 @@ class FlymeGestureStrategy : HookStrategy {
         // TYPE_SYSTEM_DIALOG: over the apps, under the status bar, the island and the shade.
         const val LOW_PANEL_TYPE = 2008
         private const val PACKAGE_PAUSE_MS = 1000L
+        private const val NEW_BAR_MS = 2000L
 
         /** What a rotation changes. The last one is ActivityInfo.CONFIG_WINDOW_CONFIGURATION. */
         private const val TURNED = ActivityInfo.CONFIG_ORIENTATION or ActivityInfo.CONFIG_SCREEN_SIZE or

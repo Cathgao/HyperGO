@@ -31,6 +31,7 @@ class SettingRulesTest {
     private val configs = listOf(hover, flymePanel, layout, glyphs, fused) + listOf(
         bar { copy(dualRowEnabled = true, batteryDetailEnabled = true, batteryDetailShowTemp = true, batteryDetailShowPower = true) },
         bar { copy(stackedSignalEnabled = true) },
+        system { copy(flyme = flyme.copy(windowLook = true, windowScale = 60)) },
         bar { copy(clockEnabled = true, clockSegmentsEnabled = true) },
         bar { copy(clockEnabled = true, clockSegmentsEnabled = true, clockGeekMode = true) },
         system { copy(framework = framework.copy(useNativePackageInstaller = true, disableFlagSecure = true)) },

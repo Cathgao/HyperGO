@@ -27,6 +27,8 @@ private val PAGES_OF_STRATEGY: Map<String, List<HyperGoSubPage>> = mapOf(
     "systemui_gesture_and_nav" to listOf(GESTURE_BAR, BACK_GESTURE, RECENTS, FLYME),
     "flyme_gestures" to listOf(FLYME),
     "flyme_light_launch" to listOf(FLYME),
+    "flyme_window_look" to listOf(FLYME),
+    "flyme_window_look_ui" to listOf(FLYME),
     "alive_wallpaper_keyguard" to listOf(FLYME_ALIVE),
     "alive_wallpaper_freeze" to listOf(FLYME_ALIVE),
     "alive_wallpaper_aod" to listOf(FLYME_ALIVE),

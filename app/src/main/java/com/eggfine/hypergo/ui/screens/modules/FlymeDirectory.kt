@@ -57,6 +57,8 @@ internal fun FlymeDirectory(
                 MainTile(HyperGoSubPage.FLYME_CORNER, f.corners, Modifier.weight(1f).fillMaxHeight(), onOpen)
                 MainTile(HyperGoSubPage.FLYME_LIGHT, f.light, Modifier.weight(1f).fillMaxHeight(), onOpen)
             }
+            // Those above only open windows. How any window is used and looks is a choice of its own.
+            FlymeGroup { Destination(HyperGoSubPage.FLYME_WINDOWS, R.drawable.flyme_ic_options, 0xFF008CFF, onOpen) }
         }
         item("shade") {
             FlymeSection(stringResource(R.string.fly_group_shade))
@@ -76,7 +78,6 @@ internal fun FlymeDirectory(
         }
         item("appearance") {
             FlymeGroup {
-                Destination(HyperGoSubPage.FLYME_WINDOWS, R.drawable.flyme_ic_options, 0xFF008CFF, onOpen)
                 Destination(HyperGoSubPage.FLYME_STYLE, R.drawable.flyme_mz_theme, 0xFF00AFA6, onOpen)
             }
         }
