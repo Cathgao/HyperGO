@@ -70,6 +70,10 @@ enum class RestartTarget(
         fixedCommand = "svc power reboot || reboot"
     );
 
+    /** Also asks before all apps close at once, which [needsConfirm] would list among the reboots. */
+    val asksFirst: Boolean
+        get() = needsConfirm || this == ALL_SCOPES
+
     val command: String
         get() = fixedCommand ?: restartCommand(scopes.flatMap { it.allPackages })
 }
