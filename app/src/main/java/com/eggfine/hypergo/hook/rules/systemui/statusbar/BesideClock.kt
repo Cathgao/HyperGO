@@ -82,6 +82,7 @@ internal class BesideClock private constructor(
         (view.parent as? ViewGroup)?.removeView(view)
         view.isWholeOrNothing = false
         view.alpha = 1f
+        view.translationX = 0f
         view.setTag(TAG, null)
         root.setTag(TAG, null)
     }
@@ -96,6 +97,16 @@ internal class BesideClock private constructor(
         observer = null
     }
 
+    /**
+     * On tablets HyperIsland takes the place of the date, and `IslandStretchAnimation` moves the notification icons to its end.
+     * On phones the icons get a small push of their own, which is not for what is before them.
+     */
+    private val iconAreas by lazy {
+        val configs = ReflectHelper.loadClassOrNull(root.javaClass.classLoader ?: return@lazy emptyList(), "com.miui.utils.configs.MiuiConfigs")
+        if (configs == null || ReflectHelper.getStaticFieldValue<Boolean>(configs, "IS_PAD") != true) return@lazy emptyList()
+        listOf("notification_icon_area", "fullscreen_notification_icon_area").mapNotNull { find(root, it) }
+    }
+
     /** In the same frame as the clock, also while the system fades it. */
     override fun onPreDraw(): Boolean {
         runCatching { follow() }
@@ -104,6 +115,8 @@ internal class BesideClock private constructor(
 
     private fun follow() {
         val row = view.parent as? RowZoneView
+        val shift = if (view.parent === block) iconAreas.firstOrNull { it.visibility == View.VISIBLE }?.translationX ?: 0f else 0f
+        if (view.translationX != shift) view.translationX = shift
         val alpha = when {
             // The second row keeps clear of the island and hides with the clock as a whole.
             row != null -> 1f
