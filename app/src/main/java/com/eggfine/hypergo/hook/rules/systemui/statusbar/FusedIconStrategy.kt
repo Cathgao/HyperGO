@@ -17,6 +17,7 @@ import com.eggfine.hypergo.hook.core.FusedIconStyle
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.ReflectHelper
+import com.eggfine.hypergo.hook.core.SafeModeFuse
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
@@ -227,7 +228,7 @@ internal class FusedIconView(context: Context) : View(context) {
 
     fun layoutIn(battery: ViewGroup) = layout(battery.paddingLeft, 0, battery.width - battery.paddingRight, battery.height)
 
-    override fun onDraw(canvas: Canvas) {
+    override fun onDraw(canvas: Canvas) = SafeModeFuse.draw(canvas, "statusbar_fused_icon") {
         painter.draw(canvas, width / 2f, height / 2f, iconHeight, style, state, ink, flow)
     }
 

@@ -6,6 +6,7 @@ import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookLogger
 import com.eggfine.hypergo.hook.core.HookReport
 import com.eggfine.hypergo.hook.core.HookStrategy
+import com.eggfine.hypergo.hook.core.PostGuard
 import com.eggfine.hypergo.hook.core.SystemBridge
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
@@ -94,6 +95,8 @@ class HookRouter {
             }
         }
         if (HookReport.isPaused) return
+        // A failure in system_server is left to CrashGuard: nobody has tried there what this does.
+        if (!config.isSystemServer) PostGuard.install(module)
 
         DexKitCacheManager.beginPackage(
             module = module,
@@ -137,6 +140,7 @@ class HookRouter {
                 continue
             }
 
+            PostGuard.register(strategy)
             HookReport.record(strategy.id) { feature ->
                 try {
                     val handles = strategy.install(module, classLoader, config)
