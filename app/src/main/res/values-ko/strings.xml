@@ -2199,7 +2199,7 @@
     <string name="fly_free">자유 창</string>
     <string name="fly_window">Flyme 작은 창</string>
     <string name="fly_window_logic">Flyme 창 조작</string>
-    <string name="fly_window_logic_hint">어디에서 연 작은 창이든 적용됩니다. 아래쪽 바를 드래그하면 창이 손가락을 따라 크기가 바뀝니다. 빠르게 위로 밀면 미니, 아래로 밀면 전체 화면, 옆으로 밀면 화면 가장자리로 접힙니다. 앱은 닫히지 않으며 가장자리 손잡이를 누르면 돌아옵니다. 가장자리에는 하나만 남고, 다른 창을 접으면 앞의 창은 닫힙니다. 끄면 HyperOS 방식 그대로입니다</string>
+    <string name="fly_window_logic_hint">어디에서 연 작은 창이든 적용됩니다. 아래쪽 바를 드래그해 크기를 바꾸고, 빠르게 위로 밀면 미니, 아래로 밀면 전체 화면, 옆으로 밀면 화면 가장자리로 접힙니다. 가장자리 손잡이를 누르면 돌아오며, 마지막 하나만 남습니다. 끄면 HyperOS 방식 그대로입니다</string>
     <string name="fly_window_look">Flyme 창 모양</string>
     <string name="fly_window_look_hint">새 작은 창을 Flyme의 크기와 위치로 엽니다. 태블릿과 폴더블 안쪽 화면은 그대로입니다</string>
     <string name="fly_outside">바깥을 탭하여 임시 창 닫기</string>

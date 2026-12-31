@@ -2199,7 +2199,7 @@
     <string name="fly_free">Freies Fenster</string>
     <string name="fly_window">Flyme-Fenster</string>
     <string name="fly_window_logic">Fenster wie in Flyme bedienen</string>
-    <string name="fly_window_logic_hint">Gilt für jedes kleine Fenster, egal woher es kommt. Leiste unten ziehen ändert die Größe, das Fenster folgt dem Finger. Schnell nach oben: Mini, nach unten: Vollbild, zur Seite: an den Rand. Die App bleibt offen, ein Tipp auf den Griff dort holt sie zurück. Am Rand bleibt nur eins, ein weiteres schließt es. Aus: wie in HyperOS.</string>
+    <string name="fly_window_logic_hint">Gilt für jedes kleine Fenster, egal woher es kommt. Leiste unten ziehen ändert die Größe. Schnell nach oben: Mini, nach unten: Vollbild, zur Seite: an den Rand. Ein Tipp auf den Griff dort holt es zurück, nur das letzte bleibt am Rand. Aus: wie in HyperOS.</string>
     <string name="fly_window_look">Fenster im Flyme-Stil</string>
     <string name="fly_window_look_hint">Neue Fenster bekommen Größe und Platz von Flyme. Tablets und der Innenbildschirm von Foldables bleiben gleich.</string>
     <string name="fly_outside">Außerhalb tippen zum Schließen</string>

@@ -234,7 +234,7 @@ internal class FlymeEdgeHandles(
         const val HANDLE_DELAY_MS = 200L
 
         /** Has to look like the id of a resource, and no app has any of this package. */
-        const val TAG = 0x7E0ED6E0
+        const val TAG = 0x7A0D0001
     }
 }
 
