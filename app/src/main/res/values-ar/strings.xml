@@ -199,7 +199,7 @@
     <string name="restarted_launcher_detail">⁨%1$s⁩. إذا حدّثت الوحدة للتو، فأجرِ أيضًا إعادة تشغيل خفيفة للهاتف مرة واحدة</string>
     <string name="port_range_error">يجب أن يكون المنفذ بين 1024 و65535</string>
     <string name="fixed_port_set_it_takes_effect">تم تعيين المنفذ على ⁨%1$s⁩. يسري مفعوله بعد تفعيل المنفذ الثابت</string>
-    <string name="launcher_native_fuse_file_cleared">تمت إعادة ضبط حماية المشغّل من الأعطال</string>
+    <string name="launcher_native_fuse_file_cleared">يمكن لـ HyperGO تعديل المشغّل مجددًا. يسري بعد إعادة تشغيل المشغّل</string>
     <string name="launcher_fuse_clear_failed">تعذرت إعادة الضبط. تأكد من منح صلاحيات root</string>
     <string name="cache_generation_raised_epoch_obfuscated_host">تم محو الذاكرة المؤقتة (الإصدار ⁨%1$s⁩). يعيد كل تطبيق إنشاءها عند تشغيله البارد التالي</string>
     <string name="running">جارٍ التنفيذ…</string>
@@ -1541,6 +1541,7 @@
     <string name="run_paused_title">متوقف مؤقتًا في %1$s</string>
     <string name="run_paused_details">تعطّل %1$s مرات خلال دقائق. يبقى HyperGO خارجًا ليظل الهاتف قابلًا للاستخدام.</string>
     <string name="run_paused_system_details">فشل بدء الهاتف %1$s مرات متتالية. لا يعدّل HyperGO النظام حتى يتمكن من البدء.</string>
+    <string name="run_launcher_details">تعطّل المشغّل مرتين بعد بدء تشغيله مباشرة. توقف HyperGO عن تعديله ليظل قابلًا للاستخدام.</string>
     <string name="run_resume">السماح بالتشغيل</string>
     <string name="run_resumed">يسري بعد إعادة تشغيل %1$s</string>
     <string name="run_resumed_system">يسري بعد إعادة تشغيل الهاتف</string>

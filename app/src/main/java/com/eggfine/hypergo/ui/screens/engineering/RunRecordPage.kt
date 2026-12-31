@@ -70,6 +70,7 @@ import top.yukonga.miuix.kmp.basic.Text as MiuixText
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private const val SYSTEM = "system"
+private const val LAUNCHER = "com.miui.home"
 
 /** What HyperGO does in the hooked apps, and what went wrong, in words that need no log. */
 @Composable
@@ -81,6 +82,7 @@ fun RunRecordPage(
     onDebugLogEnabledChange: (Boolean) -> Unit,
     onRestartApp: (String) -> Unit,
     onResume: (String) -> Unit,
+    onResumeLauncher: () -> Unit,
     onExport: () -> Unit
 ) {
     val record = state.runRecord
@@ -92,6 +94,9 @@ fun RunRecordPage(
         HyperGoPageList(PaddingValues(top = contentPadding.calculateTopPadding(), bottom = contentPadding.calculateBottomPadding() + 72.dp), modifier) {
             item(key = "summary") { Summary(state, record) }
             items(record?.paused.orEmpty()) { PausedCard(it, onResume) }
+            if (state.nativeHomeFuseTripped) item(key = "launcher") {
+                PausedCard(appName(LAUNCHER), stringResource(R.string.run_launcher_details), onResumeLauncher)
+            }
 
             if (record != null && record.problems.isNotEmpty()) item(key = "problems") {
                 HyperGoSectionTitle(stringResource(R.string.run_attention))
@@ -273,19 +278,21 @@ private fun SummaryRow(tone: Tone, title: String, details: String) {
 }
 
 @Composable
-private fun PausedCard(target: PausedTarget, onResume: (String) -> Unit) {
-    val name = appName(target.name)
+private fun PausedCard(target: PausedTarget, onResume: (String) -> Unit) = PausedCard(
+    name = appName(target.name),
+    details = stringResource(
+        if (target.name == SYSTEM) R.string.run_paused_system_details else R.string.run_paused_details, target.count
+    ),
+    onResume = { onResume(target.name) }
+)
+
+@Composable
+private fun PausedCard(name: String, details: String, onResume: () -> Unit) {
     HyperGoCard {
-        SummaryRow(
-            tone = Tone.BAD,
-            title = stringResource(R.string.run_paused_title, name),
-            details = stringResource(
-                if (target.name == SYSTEM) R.string.run_paused_system_details else R.string.run_paused_details, target.count
-            )
-        )
+        SummaryRow(tone = Tone.BAD, title = stringResource(R.string.run_paused_title, name), details = details)
         HyperGoDialogButton(
             text = stringResource(R.string.run_resume),
-            onClick = { onResume(target.name) },
+            onClick = onResume,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(start = 16.dp, end = 16.dp, bottom = 16.dp)

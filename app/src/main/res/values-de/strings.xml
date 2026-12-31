@@ -199,7 +199,7 @@
     <string name="restarted_launcher_detail">%1$s. Falls das Modul gerade aktualisiert wurde, zusätzlich einmal einen Soft-Reboot ausführen</string>
     <string name="port_range_error">Der Port muss zwischen 1024 und 65535 liegen</string>
     <string name="fixed_port_set_it_takes_effect">Port auf %1$s gesetzt. Er gilt, sobald der feste Port eingeschaltet ist</string>
-    <string name="launcher_native_fuse_file_cleared">Absturzschutz des Launchers zurückgesetzt</string>
+    <string name="launcher_native_fuse_file_cleared">HyperGO darf den Launcher wieder ändern. Wirkt nach einem Neustart des Launchers</string>
     <string name="launcher_fuse_clear_failed">Zurücksetzen nicht möglich. Prüfen, ob Root-Zugriff gewährt ist</string>
     <string name="cache_generation_raised_epoch_obfuscated_host">Cache geleert (Version %1$s). Jede App baut ihn beim nächsten Kaltstart neu auf</string>
     <string name="running">Wird ausgeführt…</string>
@@ -1541,6 +1541,7 @@
     <string name="run_paused_title">In %1$s pausiert</string>
     <string name="run_paused_details">In wenigen Minuten %1$s-mal abgestürzt. HyperGO hält sich heraus, damit das Handy benutzbar bleibt.</string>
     <string name="run_paused_system_details">Das Handy konnte %1$s-mal in Folge nicht richtig starten. HyperGO lässt das System in Ruhe, damit es startet.</string>
+    <string name="run_launcher_details">Der Launcher ist zweimal direkt nach dem Start abgestürzt. HyperGO ändert ihn nicht mehr, damit er benutzbar bleibt.</string>
     <string name="run_resume">Wieder zulassen</string>
     <string name="run_resumed">Wirkt nach einem Neustart von %1$s</string>
     <string name="run_resumed_system">Wirkt nach einem Neustart des Handys</string>

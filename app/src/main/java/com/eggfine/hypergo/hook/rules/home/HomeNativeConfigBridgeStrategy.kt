@@ -275,5 +275,9 @@ class HomeNativeConfigBridgeStrategy : HookStrategy {
         private const val HOME_PACKAGE: String = "com.miui.home"
         private const val SELF_PACKAGE: String = "com.eggfine.hypergo"
         private const val USER_UID_RANGE: Int = 100_000
+
+        /** Called by the app. The system keeps the note of the launcher until it restarts, also without the file. */
+        fun resetFuse(): Boolean =
+            SystemBridge.callTx(TX_CODE_NATIVE_CFG, INTERFACE_TOKEN, PROTOCOL_VERSION, { writeInt(FUSE_OP_RESET) }) { true } ?: false
     }
 }

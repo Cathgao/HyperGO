@@ -199,7 +199,7 @@
     <string name="restarted_launcher_detail">%1$s。モジュールを更新した直後の場合は、ソフト再起動も1回行ってください</string>
     <string name="port_range_error">ポートは1024～65535の範囲で指定してください</string>
     <string name="fixed_port_set_it_takes_effect">ポートを%1$sに設定しました。固定ポートをオンにすると有効になります</string>
-    <string name="launcher_native_fuse_file_cleared">ランチャーのクラッシュ保護をリセットしました</string>
+    <string name="launcher_native_fuse_file_cleared">再開しました。ランチャーの再起動後に有効になります</string>
     <string name="launcher_fuse_clear_failed">リセットできませんでした。root権限が許可されているか確認してください</string>
     <string name="cache_generation_raised_epoch_obfuscated_host">キャッシュを消去しました（バージョン%1$s）。各アプリの次回コールドスタート時に再作成されます</string>
     <string name="running">実行中…</string>
@@ -1541,6 +1541,7 @@
     <string name="run_paused_title">%1$s で一時停止中</string>
     <string name="run_paused_details">数分間に %1$s 回クラッシュしました。端末を使えるように HyperGO は動作を止めています。</string>
     <string name="run_paused_system_details">%1$s 回続けて正常に起動できませんでした。起動できるように HyperGO はシステムを変更していません。</string>
+    <string name="run_launcher_details">ランチャーが起動直後に 2 回クラッシュしました。使えなくならないように HyperGO は変更を止めています。</string>
     <string name="run_resume">再開する</string>
     <string name="run_resumed">%1$s の再起動後に有効になります</string>
     <string name="run_resumed_system">端末の再起動後に有効になります</string>

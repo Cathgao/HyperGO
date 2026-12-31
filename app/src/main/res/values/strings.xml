@@ -199,7 +199,7 @@
     <string name="restarted_launcher_detail">%1$s. If you just updated the module, also soft reboot once</string>
     <string name="port_range_error">The port must be between 1024 and 65535</string>
     <string name="fixed_port_set_it_takes_effect">Port set to %1$s. It takes effect once the fixed port is on</string>
-    <string name="launcher_native_fuse_file_cleared">Launcher crash protection reset</string>
+    <string name="launcher_native_fuse_file_cleared">HyperGO may change the launcher again. Takes effect once the launcher restarts</string>
     <string name="launcher_fuse_clear_failed">Couldn’t reset it. Check that root access is granted</string>
     <string name="cache_generation_raised_epoch_obfuscated_host">Cache cleared (version %1$s). Each app rebuilds it on the next cold start</string>
     <string name="running">Running…</string>
@@ -1541,6 +1541,7 @@
     <string name="run_paused_title">Paused in %1$s</string>
     <string name="run_paused_details">It crashed %1$s times within minutes. HyperGO stays out so that the phone remains usable.</string>
     <string name="run_paused_system_details">The phone failed to start %1$s times in a row. HyperGO stays out of the system so that it can start.</string>
+    <string name="run_launcher_details">The launcher crashed twice right after it started. HyperGO no longer changes it so that it remains usable.</string>
     <string name="run_resume">Let it run again</string>
     <string name="run_resumed">Takes effect once %1$s restarts</string>
     <string name="run_resumed_system">Takes effect after the phone restarts</string>

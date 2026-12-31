@@ -199,7 +199,7 @@
     <string name="restarted_launcher_detail">%1$s. Si vous venez de mettre à jour le module, faites aussi un redémarrage logiciel</string>
     <string name="port_range_error">Le port doit être compris entre 1024 et 65535</string>
     <string name="fixed_port_set_it_takes_effect">Port défini : %1$s. Il prendra effet une fois le port fixe activé</string>
-    <string name="launcher_native_fuse_file_cleared">Protection anti-plantage du lanceur réinitialisée</string>
+    <string name="launcher_native_fuse_file_cleared">HyperGO peut à nouveau modifier le lanceur. Prend effet au redémarrage du lanceur</string>
     <string name="launcher_fuse_clear_failed">Réinitialisation impossible. Vérifiez que l’accès root est accordé</string>
     <string name="cache_generation_raised_epoch_obfuscated_host">Cache effacé (version %1$s). Chaque appli le recréera à son prochain démarrage à froid</string>
     <string name="running">Exécution…</string>
@@ -1541,6 +1541,7 @@
     <string name="run_paused_title">En pause dans %1$s</string>
     <string name="run_paused_details">%1$s plantages en quelques minutes. HyperGO se tient à l’écart pour que le téléphone reste utilisable.</string>
     <string name="run_paused_system_details">Le téléphone n’a pas pu démarrer %1$s fois de suite. HyperGO ne touche plus au système pour qu’il démarre.</string>
+    <string name="run_launcher_details">Le lanceur a planté deux fois juste après son démarrage. HyperGO ne le modifie plus pour qu’il reste utilisable.</string>
     <string name="run_resume">Réactiver</string>
     <string name="run_resumed">Prend effet au redémarrage de %1$s</string>
     <string name="run_resumed_system">Prend effet au redémarrage du téléphone</string>

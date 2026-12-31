@@ -574,6 +574,7 @@ private fun PageBody(
             onDebugLogEnabledChange = viewModel::setDebugLogEnabled,
             onRestartApp = viewModel::restartSingleScope,
             onResume = viewModel::resumeTarget,
+            onResumeLauncher = viewModel::clearNativeHomeFuse,
             onExport = viewModel::exportReport
         )
 

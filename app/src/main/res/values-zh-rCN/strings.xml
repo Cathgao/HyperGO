@@ -199,7 +199,7 @@
     <string name="restarted_launcher_detail">%1$s。如果刚更新过模块，还需软重启一次</string>
     <string name="port_range_error">端口号需在 1024 到 65535 之间</string>
     <string name="fixed_port_set_it_takes_effect">端口已设为 %1$s，开启固定端口后生效</string>
-    <string name="launcher_native_fuse_file_cleared">已解除桌面崩溃保护</string>
+    <string name="launcher_native_fuse_file_cleared">已恢复，重开桌面后生效</string>
     <string name="launcher_fuse_clear_failed">无法解除，请确认已允许 Root 权限</string>
     <string name="cache_generation_raised_epoch_obfuscated_host">缓存已清理（版本 %1$s），各应用下次冷启动时重新生成</string>
     <string name="running">执行中…</string>
@@ -1541,6 +1541,7 @@
     <string name="run_paused_title">%1$s里已暂停</string>
     <string name="run_paused_details">几分钟内崩溃了 %1$s 次。HyperGO 先停在这里，避免手机没法用。</string>
     <string name="run_paused_system_details">手机连续 %1$s 次没能正常启动。HyperGO 先不修改系统，保证能开机。</string>
+    <string name="run_launcher_details">桌面刚启动就崩溃，连续两次。HyperGO 已停止修改桌面，避免桌面没法用。</string>
     <string name="run_resume">恢复运行</string>
     <string name="run_resumed">已恢复，重启%1$s后生效</string>
     <string name="run_resumed_system">已恢复，重启手机后生效</string>

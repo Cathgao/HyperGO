@@ -55,6 +55,7 @@ import com.eggfine.hypergo.hook.core.SafeModeFuse
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.SystemBridge
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
+import com.eggfine.hypergo.hook.rules.home.HomeNativeConfigBridgeStrategy
 import com.eggfine.hypergo.ui.catalog.ConfigSnapshot
 import com.eggfine.hypergo.ui.catalog.RiskySetting
 import com.eggfine.hypergo.ui.catalog.SettingCatalog
@@ -246,6 +247,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
             HyperGoSubPage.DIAGNOSTICS_LOGS -> {
                 refreshFramework()
                 refreshHookReports()
+                refreshLauncherFuse()
             }
             HyperGoSubPage.FULL_LOG -> loadFullLog()
             HyperGoSubPage.ADVANCED_TOOLS -> {
@@ -1377,6 +1379,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
             val res = DiagnosticTools.runRootCommand(
                 "rm -f ${DiagnosticTools.LAUNCHER_FUSE_FILE}"
             )
+            if (res.exitCode == 0) withContext(Dispatchers.IO) { HomeNativeConfigBridgeStrategy.resetFuse() }
             val msg = if (res.exitCode == 0) {
                 HyperGoApp.str(R.string.launcher_native_fuse_file_cleared)
             } else {
