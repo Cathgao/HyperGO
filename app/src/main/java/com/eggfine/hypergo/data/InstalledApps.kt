@@ -20,16 +20,23 @@ object InstalledApps {
         context.checkSelfPermission(LIST_PERMISSION) != PackageManager.PERMISSION_GRANTED &&
             runCatching { context.packageManager.getPermissionInfo(LIST_PERMISSION, 0) }.isSuccess
 
-    /** With [launchable] only the apps that can be opened from the home screen. */
-    suspend fun load(context: Context, launchable: Boolean = false): List<InstalledApp> = withContext(Dispatchers.IO) {
+    /**
+     * With [launchable] only the apps that can be opened from the home screen, and with [inTextMenu] only those with an
+     * entry in the menu on selected text. The ones that HyperGO hides there are not among them.
+     */
+    suspend fun load(context: Context, launchable: Boolean = false, inTextMenu: Boolean = false): List<InstalledApp> = withContext(Dispatchers.IO) {
         val packageManager = context.packageManager
-        val launchers = if (!launchable) null else runCatching {
-            packageManager.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
-                .mapTo(hashSetOf()) { it.activityInfo.packageName }
-        }.getOrNull()
+        val wanted = when {
+            launchable -> Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+            inTextMenu -> Intent(Intent.ACTION_PROCESS_TEXT).setType("text/plain")
+            else -> null
+        }
+        val offering = wanted?.let { intent ->
+            runCatching { packageManager.queryIntentActivities(intent, 0).mapTo(hashSetOf()) { it.activityInfo.packageName } }.getOrNull()
+        }
         val collator = Collator.getInstance(context.resources.configuration.locales[0])
         runCatching { packageManager.getInstalledApplications(0) }.getOrDefault(emptyList())
-            .filter { it.packageName != context.packageName && (launchers == null || it.packageName in launchers) }
+            .filter { it.packageName != context.packageName && (offering == null || it.packageName in offering) }
             .map { InstalledApp(it.packageName, it.loadLabel(packageManager).toString()) }
             .sortedWith(compareBy(collator) { it.label })
     }

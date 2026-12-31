@@ -2613,6 +2613,12 @@ object FeatureSearchIndex {
             targetPage = HyperGoSubPage.SHARE_SEARCH
         ),
         SearchableFeature(
+            id = "ssn_text_menu_hidden",
+            titleRes = R.string.packages_hidden_from_text_menu,
+            keywordsRes = R.string.search_kw_ssn_text_menu_hidden,
+            targetPage = HyperGoSubPage.SHARE_SEARCH
+        ),
+        SearchableFeature(
             id = "ssn_search_bing_google",
             titleRes = R.string.add_bing_and_google_search,
             keywordsRes = R.string.search_kw_ssn_search_bing_google,

@@ -1382,6 +1382,10 @@
     <string name="packages_pinned_in_share_sheet_hint">Shown first, in the order you choose them</string>
     <string name="packages_hidden_from_share_sheet">Apps hidden from the share sheet</string>
     <string name="packages_hidden_from_share_sheet_hint">Removed from the share sheet</string>
+    <string name="section_text_menu">Text selection menu</string>
+    <string name="packages_hidden_from_text_menu">Apps hidden from the text menu</string>
+    <string name="packages_hidden_from_text_menu_hint">Removed from the menu that appears when you select text</string>
+    <string name="no_apps_in_text_menu">No app has an entry in this menu</string>
     <string name="global_search_engines">Global search</string>
     <string name="add_bing_and_google_search">Show Bing and Google search</string>
     <string name="add_bing_and_google_search_summary">Available in the system’s global search</string>

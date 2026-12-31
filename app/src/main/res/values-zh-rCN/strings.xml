@@ -1382,6 +1382,10 @@
     <string name="packages_pinned_in_share_sheet_hint">按选择顺序排在最前</string>
     <string name="packages_hidden_from_share_sheet">分享面板隐藏的应用</string>
     <string name="packages_hidden_from_share_sheet_hint">不再出现在分享面板中</string>
+    <string name="section_text_menu">文字选择菜单</string>
+    <string name="packages_hidden_from_text_menu">文字菜单隐藏的应用</string>
+    <string name="packages_hidden_from_text_menu_hint">不再出现在选中文字后弹出的菜单中</string>
+    <string name="no_apps_in_text_menu">没有应用在这个菜单里加过选项</string>
     <string name="global_search_engines">全局搜索</string>
     <string name="add_bing_and_google_search">显示必应和 Google 搜索</string>
     <string name="add_bing_and_google_search_summary">可在系统的全局搜索中选用</string>

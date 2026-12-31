@@ -72,6 +72,7 @@ fun HyperGoAppPickerItem(
     value: String,
     multiple: Boolean,
     launchable: Boolean = false,
+    inTextMenu: Boolean = false,
     onValueConfirm: (String) -> Unit
 ) {
     val context = LocalContext.current
@@ -105,6 +106,7 @@ fun HyperGoAppPickerItem(
             initial = packages,
             multiple = multiple,
             launchable = launchable,
+            inTextMenu = inTextMenu,
             onEnterManually = { selected ->
                 manualStart = InstalledApps.formatPackages(selected)
                 showPicker = false
@@ -143,6 +145,7 @@ private fun ColumnScope.AppPickerContent(
     initial: List<String>,
     multiple: Boolean,
     launchable: Boolean,
+    inTextMenu: Boolean,
     onEnterManually: (List<String>) -> Unit,
     onConfirm: (List<String>) -> Unit
 ) {
@@ -156,7 +159,7 @@ private fun ColumnScope.AppPickerContent(
     LaunchedEffect(Unit) {
         if (InstalledApps.needsPermission(context)) permissionRequest.launch(InstalledApps.LIST_PERMISSION)
     }
-    val installed by produceState<List<InstalledApp>?>(null, loadCount) { value = InstalledApps.load(context, launchable) }
+    val installed by produceState<List<InstalledApp>?>(null, loadCount) { value = InstalledApps.load(context, launchable, inTextMenu) }
 
     val notFound = stringResource(R.string.app_not_found_on_phone)
     // What was already chosen comes first, also when the app is not on this phone.
@@ -198,7 +201,15 @@ private fun ColumnScope.AppPickerContent(
     ) {
         if (installed == null || matches.isEmpty()) {
             item(key = "message") {
-                PickerMessage(stringResource(if (installed == null) R.string.loading_apps else R.string.no_matching_apps))
+                PickerMessage(
+                    stringResource(
+                        when {
+                            installed == null -> R.string.loading_apps
+                            inTextMenu && apps.isEmpty() && !InstalledApps.needsPermission(context) -> R.string.no_apps_in_text_menu
+                            else -> R.string.no_matching_apps
+                        }
+                    )
+                )
             }
         }
         items(matches, key = { it.packageName }) { app ->

@@ -223,6 +223,7 @@
     <string name="search_kw_ssn_share_xiaoai">teilen menü teilen-menü xiaoai fragen anheften rückdisplay angeheftet intentresolver Angeheftetes</string>
     <string name="search_kw_ssn_share_aosp">natives teilen aosp schlicht sauber teilen-menü sharesheet Schlichtes AOSP-Teilen-Menü</string>
     <string name="search_kw_ssn_share_pin_pkgs">teilen reihenfolge anheften ausblenden apps teilen-menü</string>
+    <string name="search_kw_ssn_text_menu_hidden">text markieren auswählen textmenü kontextmenü übersetzen suchen ausblenden process text</string>
     <string name="search_kw_ssn_search_bing_google">globale suche bing google quicksearchbox hinzufügen</string>
     <string name="search_kw_ssn_search_custom">eigene suchmaschine suche duckduckgo kagi vorlage url URL-Vorlage eigenen</string>
     <string name="search_kw_ssn_nfc_screen_off">bildschirm display aus nfc sperrbildschirm karte zugangskarte fahrkarte</string>

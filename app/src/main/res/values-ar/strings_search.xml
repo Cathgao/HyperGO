@@ -223,6 +223,7 @@
     <string name="search_kw_ssn_share_xiaoai">لوحة المشاركة xiaoai تثبيت الشاشة الخلفية مثبت intentresolver اسال إزالة أعلى</string>
     <string name="search_kw_ssn_share_aosp">المشاركة الأصلية aosp نظيفة بسيطة لوحة الاصلية البسيطة</string>
     <string name="search_kw_ssn_share_pin_pkgs">المشاركة ترتيب تثبيت إخفاء تطبيقات المشاركة اخفاء المثبتة اعلى</string>
+    <string name="search_kw_ssn_text_menu_hidden">تحديد النص قائمة النص نسخ ترجمة بحث إخفاء اخفاء تطبيقات process text</string>
     <string name="search_kw_ssn_search_bing_google">البحث الشامل العام bing google جوجل quicksearchbox اضافة</string>
     <string name="search_kw_ssn_search_custom">محرك بحث مخصص duckduckgo kagi قالب</string>
     <string name="search_kw_ssn_nfc_screen_off">nfc الشاشة مطفأة شاشة القفل بطاقة دخول مواصلات مطفاة او</string>

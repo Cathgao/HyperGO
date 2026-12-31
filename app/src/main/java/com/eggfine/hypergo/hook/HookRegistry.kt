@@ -35,6 +35,7 @@ import com.eggfine.hypergo.hook.rules.framework.LightLaunchStrategy
 import com.eggfine.hypergo.hook.rules.framework.LockWallpaperStrategy
 import com.eggfine.hypergo.hook.rules.framework.PowerKeeperHookStrategy
 import com.eggfine.hypergo.hook.rules.framework.SettingsWirelessAdbHookStrategy
+import com.eggfine.hypergo.hook.rules.framework.TextMenuStrategy
 import com.eggfine.hypergo.hook.rules.framework.WirelessAdbKeepAliveStrategy
 import com.eggfine.hypergo.hook.rules.gesture.AiKeyStrategy
 import com.eggfine.hypergo.hook.rules.gesture.BarTouches
@@ -131,6 +132,7 @@ internal object HookRegistry {
         DisplaySecurityAndPerfStrategy(),
         FreeformWindowStrategy(),
         LightLaunchStrategy(),
+        TextMenuStrategy(),
         AliveKeyguardStrategy(),
         AliveFreezeStrategy(),
         LockWallpaperStrategy(),

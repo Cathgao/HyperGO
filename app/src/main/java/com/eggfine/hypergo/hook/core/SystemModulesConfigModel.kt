@@ -134,6 +134,7 @@ object SystemPrefKeys {
     const val SSN_SHARE_HIDE_MI_SHARE = "ssn_share_hide_mi_share"
     const val SSN_SHARE_PINNED_PACKAGES = "ssn_share_pinned_packages"
     const val SSN_SHARE_HIDDEN_PACKAGES = "ssn_share_hidden_packages"
+    const val SSN_TEXT_MENU_HIDDEN_PACKAGES = "ssn_text_menu_hidden_packages"
     const val SSN_SEARCH_ADD_BING_GOOGLE = "ssn_search_add_bing_google"
     const val SSN_SEARCH_CUSTOM_ENGINE_NAME = "ssn_search_custom_engine_name"
     const val SSN_SEARCH_CUSTOM_ENGINE_URL = "ssn_search_custom_engine_url"
@@ -617,6 +618,7 @@ data class ShareSearchNfcConfig(
     val shareHideMiShare: Boolean = false,
     val sharePinnedPackages: String = "",
     val shareHiddenPackages: String = "",
+    val textMenuHiddenPackages: String = "",
     val searchAddBingAndGoogle: Boolean = false,
     val searchCustomEngineName: String = "",
     val searchCustomEngineUrl: String = "",
@@ -1066,6 +1068,7 @@ data class SystemModulesConfig(
         editor.putBoolean(SystemPrefKeys.SSN_SHARE_HIDE_MI_SHARE, shareSearchNfc.shareHideMiShare)
         editor.putString(SystemPrefKeys.SSN_SHARE_PINNED_PACKAGES, shareSearchNfc.sharePinnedPackages)
         editor.putString(SystemPrefKeys.SSN_SHARE_HIDDEN_PACKAGES, shareSearchNfc.shareHiddenPackages)
+        editor.putString(SystemPrefKeys.SSN_TEXT_MENU_HIDDEN_PACKAGES, shareSearchNfc.textMenuHiddenPackages)
         editor.putBoolean(SystemPrefKeys.SSN_SEARCH_ADD_BING_GOOGLE, shareSearchNfc.searchAddBingAndGoogle)
         editor.putString(SystemPrefKeys.SSN_SEARCH_CUSTOM_ENGINE_NAME, shareSearchNfc.searchCustomEngineName)
         editor.putString(SystemPrefKeys.SSN_SEARCH_CUSTOM_ENGINE_URL, shareSearchNfc.searchCustomEngineUrl)
@@ -1309,6 +1312,7 @@ data class SystemModulesConfig(
                     shareHideMiShare = sp.getBoolean(SystemPrefKeys.SSN_SHARE_HIDE_MI_SHARE, false),
                     sharePinnedPackages = sp.getString(SystemPrefKeys.SSN_SHARE_PINNED_PACKAGES, "") ?: "",
                     shareHiddenPackages = sp.getString(SystemPrefKeys.SSN_SHARE_HIDDEN_PACKAGES, "") ?: "",
+                    textMenuHiddenPackages = sp.getString(SystemPrefKeys.SSN_TEXT_MENU_HIDDEN_PACKAGES, "") ?: "",
                     searchAddBingAndGoogle = sp.getBoolean(SystemPrefKeys.SSN_SEARCH_ADD_BING_GOOGLE, false),
                     searchCustomEngineName = sp.getString(SystemPrefKeys.SSN_SEARCH_CUSTOM_ENGINE_NAME, "") ?: "",
                     searchCustomEngineUrl = sp.getString(SystemPrefKeys.SSN_SEARCH_CUSTOM_ENGINE_URL, "") ?: "",

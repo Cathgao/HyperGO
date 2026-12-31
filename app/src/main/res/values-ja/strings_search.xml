@@ -223,6 +223,7 @@
     <string name="search_kw_ssn_share_xiaoai">共有シート xiaoaiに質問 固定 背面ディスプレイ 共有 ピン留め intentresolver</string>
     <string name="search_kw_ssn_share_aosp">標準 共有 aosp シンプル 共有シート シンプルなAOSP共有シート</string>
     <string name="search_kw_ssn_share_pin_pkgs">共有 並び順 順番 固定 ピン留め 非表示 アプリ</string>
+    <string name="search_kw_ssn_text_menu_hidden">テキスト選択 選択メニュー コピー 翻訳 検索 非表示 process text</string>
     <string name="search_kw_ssn_search_bing_google">グローバル検索 全体検索 bing google グーグル quicksearchbox Google検索 追加</string>
     <string name="search_kw_ssn_search_custom">カスタム 検索エンジン duckduckgo kagi 検索 テンプレート カスタム検索エンジン URLテンプレート</string>
     <string name="search_kw_ssn_nfc_screen_off">画面オフ nfc ロック画面 入館カード 交通系カード suica 定期券 タッチ ロック中もNFC</string>
