@@ -89,6 +89,7 @@ fun SegmentTextEditor(code: String, onCodeChange: (String) -> Unit) {
     var opened by remember { mutableIntStateOf(0) }
     var hasUnsavedText by remember { mutableStateOf(false) }
     val feedback = LocalHyperGoFeedback.current
+    val duplicated = stringResource(R.string.segment_duplicated)
     val discarded = stringResource(R.string.segment_text_discarded)
     fun update(changed: SegmentText) = onCodeChange(SegmentCodec.encode(changed))
     fun open(index: Int) {
@@ -173,6 +174,11 @@ fun SegmentTextEditor(code: String, onCodeChange: (String) -> Unit) {
                     update(text.copy(segments = text.segments.toMutableList().also { it.add(to, it.removeAt(shown)) }))
                     editing = to
                 },
+                onDuplicate = {
+                    update(text.withCopyOf(shown))
+                    editing = shown + 1
+                    feedback(duplicated)
+                },
                 onDelete = {
                     editing = null
                     hasUnsavedText = false
@@ -203,6 +209,7 @@ private fun SegmentSettings(
     onUnsavedTextChange: (Boolean) -> Unit,
     onChange: (TextSegment) -> Unit,
     onMove: (Int) -> Unit,
+    onDuplicate: () -> Unit,
     onDelete: () -> Unit
 ) {
     // Moving the segment keeps what was typed, as that may not be saved yet.
@@ -338,6 +345,14 @@ private fun SegmentSettings(
         ) {
             HyperGoDialogButton(stringResource(R.string.move_up), { onMove(position - 1) }, Modifier.weight(1f), enabled = position > 0)
             HyperGoDialogButton(stringResource(R.string.move_down), { onMove(position + 1) }, Modifier.weight(1f), enabled = position < count - 1)
+        }
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            HyperGoDialogButton(stringResource(R.string.segment_duplicate), onDuplicate, Modifier.weight(1f))
             HyperGoDialogButton(stringResource(R.string.segment_delete), onDelete, Modifier.weight(1f), isDestructive = true, enabled = count > 1)
         }
     }

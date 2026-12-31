@@ -567,6 +567,8 @@
     <string name="segment_add">部分を追加</string>
     <string name="segment_edit">部分を編集</string>
     <string name="segment_delete">削除</string>
+    <string name="segment_duplicate">この部分を複製</string>
+    <string name="segment_duplicated">複製しました。複製した部分を編集しています</string>
     <string name="segment_text_hint">文字と {変数}</string>
     <string name="segment_invalid_token">%1$s は変数でも日付の形式でもありません</string>
     <string name="segment_unclosed_token">「{」に対応する「}」がありません</string>

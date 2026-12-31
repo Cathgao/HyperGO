@@ -567,6 +567,8 @@
     <string name="segment_add">Ajouter une partie</string>
     <string name="segment_edit">Modifier la partie</string>
     <string name="segment_delete">Supprimer</string>
+    <string name="segment_duplicate">Dupliquer</string>
+    <string name="segment_duplicated">Partie copiée. Vous modifiez maintenant la copie</string>
     <string name="segment_text_hint">Texte et {variables}</string>
     <string name="segment_invalid_token">%1$s n’est ni une variable ni un format de date</string>
     <string name="segment_unclosed_token">Il manque une « } » pour fermer une « { »</string>

@@ -567,6 +567,8 @@
     <string name="segment_add">Teil hinzufügen</string>
     <string name="segment_edit">Teil bearbeiten</string>
     <string name="segment_delete">Löschen</string>
+    <string name="segment_duplicate">Duplizieren</string>
+    <string name="segment_duplicated">Kopiert. Du bearbeitest jetzt die Kopie</string>
     <string name="segment_text_hint">Text und {Platzhalter}</string>
     <string name="segment_invalid_token">%1$s ist weder Platzhalter noch Datumsmuster</string>
     <string name="segment_unclosed_token">Zu einer „{“ fehlt die „}“</string>

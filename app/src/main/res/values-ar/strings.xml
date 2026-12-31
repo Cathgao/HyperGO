@@ -567,6 +567,8 @@
     <string name="segment_add">إضافة جزء</string>
     <string name="segment_edit">تعديل الجزء</string>
     <string name="segment_delete">حذف</string>
+    <string name="segment_duplicate">تكرار الجزء</string>
+    <string name="segment_duplicated">تم النسخ، وأنت تعدّل النسخة الآن</string>
     <string name="segment_text_hint">نص و{متغيرات}</string>
     <string name="segment_invalid_token">%1$s ليس متغيرًا ولا تنسيق تاريخ</string>
     <string name="segment_unclosed_token">يوجد قوس «{» بلا قوس «}» يقابله</string>

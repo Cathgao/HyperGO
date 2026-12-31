@@ -567,6 +567,8 @@
     <string name="segment_add">Add a part</string>
     <string name="segment_edit">Edit part</string>
     <string name="segment_delete">Delete</string>
+    <string name="segment_duplicate">Duplicate</string>
+    <string name="segment_duplicated">Copied. You are now editing the copy</string>
     <string name="segment_text_hint">Text and {tokens}</string>
     <string name="segment_invalid_token">%1$s is not a known token or date pattern</string>
     <string name="segment_unclosed_token">A “{” has no matching “}”</string>

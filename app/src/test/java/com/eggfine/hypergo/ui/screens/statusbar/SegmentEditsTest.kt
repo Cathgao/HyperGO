@@ -2,6 +2,7 @@ package com.eggfine.hypergo.ui.screens.statusbar
 
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
+import com.eggfine.hypergo.hook.core.SegmentCodec
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -39,5 +40,14 @@ class SegmentEditsTest {
             assertFalse(isSavable("${token.take(length)} {HH:mm}"))
         }
         assertTrue(isSavable("$token {HH:mm}"))
+    }
+
+    @Test
+    fun copyKeepsTheStyleAndTheLines() {
+        fun copied(code: String, index: Int) = SegmentCodec.encode(SegmentCodec.decode(code).text.withCopyOf(index))
+        assertEquals("a | size=9 color=#FF8800\na | size=9 color=#FF8800\nb", copied("a | size=9 color=#FF8800\nb", 0))
+        assertEquals("@ align=center\na | size=9\na | size=9 br\nb", copied("@ align=center\na | size=9 br\nb", 0))
+        assertEquals("a | br\nb\nb", copied("a | br\nb", 1))
+        assertEquals("a", copied("a", 4))
     }
 }

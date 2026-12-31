@@ -567,6 +567,8 @@
     <string name="segment_add">添加一段</string>
     <string name="segment_edit">编辑这一段</string>
     <string name="segment_delete">删除</string>
+    <string name="segment_duplicate">复制这一段</string>
+    <string name="segment_duplicated">已复制，现在编辑的是新的一段</string>
     <string name="segment_text_hint">文字和 {变量}</string>
     <string name="segment_invalid_token">无法识别 %1$s，它不是变量，也不是日期格式</string>
     <string name="segment_unclosed_token">有一个“{”还没有对应的“}”</string>

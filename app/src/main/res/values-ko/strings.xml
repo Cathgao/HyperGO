@@ -567,6 +567,8 @@
     <string name="segment_add">부분 추가</string>
     <string name="segment_edit">부분 편집</string>
     <string name="segment_delete">삭제</string>
+    <string name="segment_duplicate">이 부분 복제</string>
+    <string name="segment_duplicated">복제했습니다. 이제 복제한 부분을 편집합니다</string>
     <string name="segment_text_hint">텍스트와 {변수}</string>
     <string name="segment_invalid_token">%1$s은(는) 변수도 날짜 형식도 아닙니다</string>
     <string name="segment_unclosed_token">“{”에 맞는 “}”가 없습니다</string>
