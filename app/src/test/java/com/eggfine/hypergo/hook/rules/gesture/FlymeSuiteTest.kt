@@ -67,6 +67,39 @@ class FlymeSuiteTest {
         assertFalse(closes(2600f))
     }
 
+    /** A tap beside the window is taken from the app, but never one with which a gesture of the system may begin. */
+    @Test fun gesturesOfTheSystemKeepTheirTouches() {
+        fun inZone(x: Float, y: Float, side: Float = FlymeWindows.BACK_ZONE_DP) = FlymeWindows.inGestureZone(x, y, 1200, 2608, 3f, side)
+        assertFalse(inZone(600f, 300f))
+        // An icon in the first or last column, and one in the dock
+        assertFalse(inZone(150f, 1200f))
+        assertFalse(inZone(1050f, 1200f))
+        assertFalse(inZone(150f, 2400f))
+        // Back, home and the shade
+        assertTrue(inZone(20f, 1200f))
+        assertTrue(inZone(1190f, 1200f))
+        assertFalse(inZone(100f, 1200f))
+        assertTrue("made twice as wide", inZone(100f, 1200f, side = 48f))
+        assertTrue(inZone(600f, 2590f))
+        assertTrue(inZone(600f, 40f))
+    }
+
+    @Test fun aWindowThatCannotBeClosedDoesNotKeepTheTouches() {
+        assertTrue(FlymeWindows.takesTouch(closingUntil = 0, now = 9000))
+        assertTrue("a double tap", FlymeWindows.takesTouch(closingUntil = 9440, now = 9200))
+        assertFalse(FlymeWindows.takesTouch(closingUntil = 9440, now = 9440))
+    }
+
+    @Test fun aWindowIsResizedFromJustOutside() {
+        fun nextTo(x: Float, y: Float) = FlymeWindows.nextTo(x, y, 240, 500, 960, 1900, 36f)
+        assertTrue(nextTo(600f, 1000f))
+        assertTrue(nextTo(980f, 1920f))
+        assertTrue(nextTo(210f, 1000f))
+        assertFalse(nextTo(150f, 1000f))
+        assertFalse(nextTo(600f, 1950f))
+        assertFalse(nextTo(1000f, 1000f))
+    }
+
     @Test fun cornerIgnoresOnlyTheImmediateLauncherCancel() {
         val claim = CornerClaim()
         assertFalse(claim.consumesClose("homekey", 100))

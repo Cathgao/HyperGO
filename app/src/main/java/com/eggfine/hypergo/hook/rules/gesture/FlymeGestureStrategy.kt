@@ -63,7 +63,7 @@ class FlymeGestureStrategy : HookStrategy {
         store = config
         loader = classLoader
         this.module = module
-        windows = FlymeWindows(module, loader, main) { cfg }
+        windows = FlymeWindows(module, loader, main, ::backZone, { cornerClaim.mark(SystemClock.uptimeMillis()) }) { cfg }
         val handles = mutableListOf<XposedInterface.HookHandle>()
         windows.install(handles)
         notificationHook(handles)
@@ -242,6 +242,11 @@ class FlymeGestureStrategy : HookStrategy {
         ctx.getSystemService(PowerManager::class.java)?.isInteractive == true &&
             ctx.getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == false &&
             !GestureBars.oneHanded
+
+    /** The user can make it wider. */
+    private fun backZone(): Float = store.system.gestureNav.let {
+        FlymeWindows.BACK_ZONE_DP * if (it.customBackGestureZone) it.backGestureWidthScale.coerceIn(1f, 2f) else 1f
+    }
 
     private fun touch(e: MotionEvent) {
         val ctx = context ?: return
