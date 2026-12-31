@@ -1538,7 +1538,7 @@
     <string name="run_restart_app">%1$s neu starten</string>
     <string name="run_paused_title">In %1$s pausiert</string>
     <string name="run_paused_details">In wenigen Minuten %1$s-mal abgestürzt. HyperGO hält sich heraus, damit das Handy benutzbar bleibt.</string>
-    <string name="run_paused_system_details">Das Handy konnte %1$s-mal in Folge nicht richtig starten. HyperGO lässt das System in Ruhe, damit es startet.</string>
+    <string name="run_paused_system_details">Das System konnte in kurzer Zeit %1$s-mal nicht starten oder ist abgestürzt. HyperGO lässt es in Ruhe, damit das Handy funktioniert.</string>
     <string name="run_resume">Wieder zulassen</string>
     <string name="run_resumed">Wirkt nach einem Neustart von %1$s</string>
     <string name="run_resumed_system">Wirkt nach einem Neustart des Handys</string>

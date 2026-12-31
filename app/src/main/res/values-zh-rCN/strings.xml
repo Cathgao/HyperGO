@@ -1538,7 +1538,7 @@
     <string name="run_restart_app">重启%1$s</string>
     <string name="run_paused_title">%1$s里已暂停</string>
     <string name="run_paused_details">几分钟内崩溃了 %1$s 次。HyperGO 先停在这里，避免手机没法用。</string>
-    <string name="run_paused_system_details">手机连续 %1$s 次没能正常启动。HyperGO 先不修改系统，保证能开机。</string>
+    <string name="run_paused_system_details">系统短时间内 %1$s 次没能正常启动或中途崩溃。HyperGO 先不修改系统，保证手机能用。</string>
     <string name="run_resume">恢复运行</string>
     <string name="run_resumed">已恢复，重启%1$s后生效</string>
     <string name="run_resumed_system">已恢复，重启手机后生效</string>

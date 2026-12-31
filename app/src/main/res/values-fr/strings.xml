@@ -1538,7 +1538,7 @@
     <string name="run_restart_app">Redémarrer %1$s</string>
     <string name="run_paused_title">En pause dans %1$s</string>
     <string name="run_paused_details">%1$s plantages en quelques minutes. HyperGO se tient à l’écart pour que le téléphone reste utilisable.</string>
-    <string name="run_paused_system_details">Le téléphone n’a pas pu démarrer %1$s fois de suite. HyperGO ne touche plus au système pour qu’il démarre.</string>
+    <string name="run_paused_system_details">Le système n’a pas pu démarrer ou a planté %1$s fois en peu de temps. HyperGO n’y touche plus pour que le téléphone fonctionne.</string>
     <string name="run_resume">Réactiver</string>
     <string name="run_resumed">Prend effet au redémarrage de %1$s</string>
     <string name="run_resumed_system">Prend effet au redémarrage du téléphone</string>

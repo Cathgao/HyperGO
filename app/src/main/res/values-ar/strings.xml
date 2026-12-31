@@ -1538,7 +1538,7 @@
     <string name="run_restart_app">إعادة تشغيل %1$s</string>
     <string name="run_paused_title">متوقف مؤقتًا في %1$s</string>
     <string name="run_paused_details">تعطّل %1$s مرات خلال دقائق. يبقى HyperGO خارجًا ليظل الهاتف قابلًا للاستخدام.</string>
-    <string name="run_paused_system_details">فشل بدء الهاتف %1$s مرات متتالية. لا يعدّل HyperGO النظام حتى يتمكن من البدء.</string>
+    <string name="run_paused_system_details">تعذّر بدء النظام أو تعطّل %1$s مرات خلال وقت قصير. لا يعدّل HyperGO النظام حتى يعمل الهاتف.</string>
     <string name="run_resume">السماح بالتشغيل</string>
     <string name="run_resumed">يسري بعد إعادة تشغيل %1$s</string>
     <string name="run_resumed_system">يسري بعد إعادة تشغيل الهاتف</string>
