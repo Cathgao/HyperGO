@@ -2239,10 +2239,9 @@
     <string name="alive_summary">The picture changes as you lock and unlock</string>
     <string name="fly_icons">System app icons</string>
     <string name="fly_icons_summary">In the look of Flyme 1 to Flyme 12</string>
-    <string name="fly_icons_outline">Allow changing the shape of other apps</string>
-    <string name="fly_icons_outline_hint">Their pictures stay the same, with the corners of this generation. When off, square icons get the corners of HyperOS.</string>
     <string name="fly_icons_hint">Apps that Flyme did not have are drawn in the style of that generation.</string>
     <string name="fly_icons_use">Use these icons</string>
+    <string name="fly_icons_renew">Update these icons</string>
     <string name="fly_icons_done">Icons changed</string>
     <string name="fly_icons_back">Restore HyperOS icons</string>
     <string name="fly_icons_back_hint">The icons are kept in the system. Restore them before you uninstall HyperGO.</string>

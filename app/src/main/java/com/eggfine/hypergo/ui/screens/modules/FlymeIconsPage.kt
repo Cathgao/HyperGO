@@ -85,10 +85,7 @@ internal fun FlymeIconsPage(contentPadding: PaddingValues, modifier: Modifier) {
     val known = state as? InUse.Known
     val active = known?.age
     val age = IconAge.of(picked) ?: active ?: ages.first()
-    // Flyme cut all icons alike, so that comes first.
-    var choice by rememberSaveable { mutableStateOf<Boolean?>(null) }
-    val all = choice ?: known?.all ?: true
-    val used = known?.mark == IconPack.mark(age, all)
+    val used = known?.mark == IconPack.mark(age)
     val apps by produceState<List<Shown>?>(null) { value = withContext(Dispatchers.IO) { installed(context) } }
 
     fun change(done: Int, act: suspend () -> Boolean) {
@@ -127,18 +124,12 @@ internal fun FlymeIconsPage(contentPadding: PaddingValues, modifier: Modifier) {
                 }
                 LazyRow(Modifier.fillMaxWidth().padding(bottom = 16.dp), row, contentPadding = PaddingValues(horizontal = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    items(ages, key = { it.number }) { AgeCard(it, it == age, it == active, all) { picked = it.number } }
+                    items(ages, key = { it.number }) { AgeCard(it, it == age, it == active) { picked = it.number } }
                 }
             }
-            item("wall") { IconWall(age, all, apps) }
-            item("outline") {
-                Spacer(Modifier.height(16.dp))
-                FlymeGroup {
-                    FlymeToggle(stringResource(R.string.fly_icons_outline), stringResource(R.string.fly_icons_outline_hint), all) { choice = it }
-                }
-            }
+            item("wall") { IconWall(age, apps) }
             item("hint") {
-                Text(stringResource(R.string.fly_icons_hint), Modifier.padding(horizontal = 32.dp).padding(bottom = 20.dp),
+                Text(stringResource(R.string.fly_icons_hint), Modifier.padding(horizontal = 32.dp).padding(top = 16.dp, bottom = 20.dp),
                     color = LocalHyperGoColors.current.secondaryText, fontSize = 13.sp, lineHeight = 19.sp)
             }
             if (active != null) item("back") {
@@ -156,12 +147,13 @@ internal fun FlymeIconsPage(contentPadding: PaddingValues, modifier: Modifier) {
             val text = when {
                 state == InUse.NoAnswer || known?.ready == false -> R.string.fly_icons_reboot
                 used -> R.string.alive_in_use
+                age == active -> R.string.fly_icons_renew
                 else -> R.string.fly_icons_use
             }
             FlymeFootButton(stringResource(text), !busy && known?.ready == true && !used) {
                 change(R.string.fly_icons_done) {
                     val file = File(context.cacheDir, "flyme_icons.zip")
-                    file.writeBytes(IconPack.build(context, age, all))
+                    file.writeBytes(IconPack.build(context, age))
                     try { IconBridge.put(file) } finally { file.delete() }
                 }
             }
@@ -176,23 +168,21 @@ private sealed interface InUse {
     data object NoAnswer : InUse
     /** Not [ready] while the system still runs an older version of its part. */
     data class Known(val mark: String, val ready: Boolean) : InUse {
-        private val parts = mark.split('.')
-        val age = IconAge.of(parts[0].toIntOrNull())
-        val all = parts.getOrNull(2)?.let { it == "1" }
+        val age = IconAge.of(mark.substringBefore('.').toIntOrNull())
     }
 }
 
 private fun ask(): InUse = IconBridge.current()?.let { InUse.Known(it, IconBridge.isReady()) } ?: InUse.NoAnswer
 
 @Composable
-private fun AgeCard(age: IconAge, chosen: Boolean, used: Boolean, all: Boolean, click: () -> Unit) {
+private fun AgeCard(age: IconAge, chosen: Boolean, used: Boolean, click: () -> Unit) {
     val c = LocalHyperGoColors.current
     val shape = RoundedCornerShape(12.dp)
     Column(Modifier.width(CARD).clip(shape).clickable(role = Role.Button, onClick = click).semantics { selected = chosen }) {
         Box(Modifier.size(CARD, CARD * 1.34f).clip(shape).background(LocalFlymeTones.current.track)) {
             Wallpaper(age, CARD, CARD * 1.34f)
             Column(Modifier.align(Alignment.Center), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                SAMPLE.chunked(2).forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { row.forEach { DeskIcon(age, it, 26.dp, true, all) } } }
+                SAMPLE.chunked(2).forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { row.forEach { DeskIcon(age, it, 26.dp, true) } } }
             }
             if (chosen) Box(Modifier.matchParentSize().border(2.dp, c.accent, shape))
             if (used) UsedMark(Modifier.align(Alignment.BottomEnd).padding(end = 6.dp, bottom = 6.dp))
@@ -208,7 +198,7 @@ private val CARD = 92.dp
 
 /** The home screen of that time with the apps of this phone. */
 @Composable
-private fun IconWall(age: IconAge, all: Boolean, apps: List<Shown>?) {
+private fun IconWall(age: IconAge, apps: List<Shown>?) {
     BoxWithConstraints(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(LocalFlymeTones.current.track)) {
         val wide = maxWidth
         Box(Modifier.matchParentSize()) { Wallpaper(age, wide, wide * 1.9f, Modifier.fillMaxSize()) }
@@ -218,7 +208,7 @@ private fun IconWall(age: IconAge, all: Boolean, apps: List<Shown>?) {
                 Row(Modifier.fillMaxWidth()) {
                     row.forEach { shown ->
                         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                            if (apps == null) Spacer(Modifier.size(ICON)) else DeskIcon(age, shown.app, ICON, true, all)
+                            if (apps == null) Spacer(Modifier.size(ICON)) else DeskIcon(age, shown.app, ICON, true)
                             Text(shown.label, Modifier.padding(horizontal = 2.dp).padding(top = 6.dp),
                                 color = if (age.era.dark) Color(0xFF3C4048) else Color.White, fontSize = 12.sp, lineHeight = 16.sp,
                                 maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -247,17 +237,17 @@ private fun Wallpaper(age: IconAge, wide: Dp, high: Dp, modifier: Modifier = Mod
 
 /** Without the [originals] it is a drawn one. */
 @Composable
-internal fun DeskIcon(age: IconAge, app: SystemApp, size: Dp, originals: Boolean, all: Boolean = true) {
+internal fun DeskIcon(age: IconAge, app: SystemApp, size: Dp, originals: Boolean) {
     val context = LocalContext.current
     val px = with(LocalDensity.current) { size.roundToPx() }
-    val picture by produceState(DeskPictures.ready(age, app, px, all, originals), age, app, px, all, originals) { value = DeskPictures.icon(context, age, app, px, all, originals) }
+    val picture by produceState(DeskPictures.ready(age, app, px, originals), age, app, px, originals) { value = DeskPictures.icon(context, age, app, px, originals) }
     Box(Modifier.size(size)) { picture?.let { Image(it, null, Modifier.fillMaxSize()) } }
 }
 
 /** Pictures for this page only. The package has its own, larger ones. */
 private object DeskPictures {
     /** Before the [originals] are there, every icon is a drawn one. */
-    private data class Key(val age: IconAge, val app: SystemApp?, val width: Int, val height: Int, val all: Boolean = true, val originals: Boolean = true)
+    private data class Key(val age: IconAge, val app: SystemApp?, val width: Int, val height: Int, val originals: Boolean = true)
 
     private val cache = object : LruCache<Key, ImageBitmap>(20 * 1024 * 1024) {
         override fun sizeOf(key: Key, value: ImageBitmap) = value.asAndroidBitmap().allocationByteCount
@@ -268,13 +258,13 @@ private object DeskPictures {
         IdleMemory.whenHidden { cache.evictAll(); firmware = null }
     }
 
-    fun ready(age: IconAge, app: SystemApp, size: Int, all: Boolean, originals: Boolean): ImageBitmap? = cache[Key(age, app, size, size, all, originals)]
+    fun ready(age: IconAge, app: SystemApp, size: Int, originals: Boolean): ImageBitmap? = cache[Key(age, app, size, size, originals)]
 
-    suspend fun icon(context: Context, age: IconAge, app: SystemApp, size: Int, all: Boolean, originals: Boolean): ImageBitmap? = ready(age, app, size, all, originals) ?: withContext(IconPack.drawing) {
-        ready(age, app, size, all, originals) ?: runCatching {
+    suspend fun icon(context: Context, age: IconAge, app: SystemApp, size: Int, originals: Boolean): ImageBitmap? = ready(age, app, size, originals) ?: withContext(IconPack.drawing) {
+        ready(age, app, size, originals) ?: runCatching {
             AgeIcons.load(context)
             if (age == IconAge.TWELVE && firmware == null && originals) firmware = SystemIcons.Firmware.load(context)
-            IconPack.picture(IconPack.shaped(age, app, firmware, all), size, fine = 2).asImageBitmap().also { cache.put(Key(age, app, size, size, all, originals), it) }
+            IconPack.picture(IconPack.shaped(age, app, firmware), size, fine = 2).asImageBitmap().also { cache.put(Key(age, app, size, size, originals), it) }
         }.getOrNull()
     }
 

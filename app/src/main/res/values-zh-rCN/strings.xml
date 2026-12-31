@@ -2239,10 +2239,9 @@
     <string name="alive_summary">画面随息屏、锁屏和解锁变化</string>
     <string name="fly_icons">系统应用图标</string>
     <string name="fly_icons_summary">换成 Flyme 1 到 Flyme 12 的样子</string>
-    <string name="fly_icons_outline">允许改变第三方应用的外形</string>
-    <string name="fly_icons_outline_hint">图案不变，圆角和这一代一致。关闭后，方形图标改用 HyperOS 的圆角。</string>
     <string name="fly_icons_hint">Flyme 没有的应用，按那一代的样子补画。</string>
     <string name="fly_icons_use">使用这套图标</string>
+    <string name="fly_icons_renew">更新这套图标</string>
     <string name="fly_icons_done">图标已更换</string>
     <string name="fly_icons_back">恢复 HyperOS 图标</string>
     <string name="fly_icons_back_hint">图标保存在系统里，卸载 HyperGO 前请先恢复</string>

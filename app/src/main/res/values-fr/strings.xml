@@ -2239,10 +2239,9 @@
     <string name="alive_summary">L’image change quand vous verrouillez et déverrouillez</string>
     <string name="fly_icons">Icônes des applis système</string>
     <string name="fly_icons_summary">Dans le style de Flyme 1 à Flyme 12</string>
-    <string name="fly_icons_outline">Autoriser le changement de forme des autres applis</string>
-    <string name="fly_icons_outline_hint">Leurs images ne changent pas, avec les coins de cette génération. Si désactivé, les icônes carrées prennent les coins de HyperOS.</string>
     <string name="fly_icons_hint">Les applis que Flyme n’avait pas sont dessinées dans le style de cette génération.</string>
     <string name="fly_icons_use">Utiliser ces icônes</string>
+    <string name="fly_icons_renew">Mettre à jour ces icônes</string>
     <string name="fly_icons_done">Icônes modifiées</string>
     <string name="fly_icons_back">Rétablir les icônes de HyperOS</string>
     <string name="fly_icons_back_hint">Les icônes sont enregistrées dans le système. Rétablissez-les avant de désinstaller HyperGO.</string>
