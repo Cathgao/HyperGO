@@ -1850,6 +1850,14 @@
     <string name="status_tripped">%1$s gestoppt</string>
     <string name="status_tripped_details">Mehrmals fehlgeschlagen\nDas System läuft dort normal</string>
     <string name="status_show_reason">Grund ansehen</string>
+    <string name="status_waiting">Neustart nötig</string>
+    <string name="status_waiting_details">HyperGO ist in LSPosed aktiviert\nGerät neu starten, um es zu laden</string>
+    <string name="status_old_version">Alte Version</string>
+    <string name="status_old_version_details">Im System läuft noch das alte HyperGO\nNach einem Geräteneustart läuft das neue</string>
+    <string name="status_silent">Läuft nicht</string>
+    <string name="status_silent_details">HyperGO ist im System nicht gestartet\nNach mehreren Fehlstarts schaltet es sich ab\nGerät neu starten und erneut prüfen</string>
+    <string name="status_stopped">Gestoppt</string>
+    <string name="status_stopped_details">Das Handy ist mehrmals nicht gestartet\nHyperGO lässt das System-Framework in Ruhe</string>
     <string name="status_paused">Pausiert</string>
     <string name="status_paused_details">Keine Funktion wirkt\nDeine Einstellungen bleiben erhalten</string>
     <string name="status_resume">Wieder einschalten</string>

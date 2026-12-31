@@ -97,7 +97,8 @@ internal class StatusActions(
     val onShowReason: () -> Unit,
     val onResume: () -> Unit,
     val onCheckAgain: () -> Unit,
-    val onAddScopes: () -> Unit
+    val onAddScopes: () -> Unit,
+    val onRebootPhone: () -> Unit
 )
 
 private class StatusText(
@@ -138,6 +139,33 @@ private fun statusText(state: HyperGoUiState, actions: StatusActions): StatusTex
     ModuleStatus.TRIPPED -> StatusText(
         title = stringResource(R.string.status_tripped, state.trippedCount),
         details = stringResource(R.string.status_tripped_details),
+        action = stringResource(R.string.status_show_reason),
+        onAction = actions.onShowReason
+    )
+
+    // The step that is left is explained below.
+    ModuleStatus.WAITING -> StatusText(
+        title = stringResource(R.string.status_waiting),
+        details = stringResource(R.string.status_waiting_details)
+    )
+
+    ModuleStatus.OUTDATED -> StatusText(
+        title = stringResource(R.string.status_old_version),
+        details = stringResource(R.string.status_old_version_details),
+        action = stringResource(R.string.reboot_phone_with_confirm),
+        onAction = actions.onRebootPhone
+    )
+
+    ModuleStatus.SILENT -> StatusText(
+        title = stringResource(R.string.status_silent),
+        details = stringResource(R.string.status_silent_details),
+        action = stringResource(R.string.reboot_phone_with_confirm),
+        onAction = actions.onRebootPhone
+    )
+
+    ModuleStatus.STOPPED -> StatusText(
+        title = stringResource(R.string.status_stopped),
+        details = stringResource(R.string.status_stopped_details),
         action = stringResource(R.string.status_show_reason),
         onAction = actions.onShowReason
     )
@@ -344,7 +372,7 @@ private fun MaterialStatus(status: ModuleStatus, text: StatusText) {
             accent = colors.primary; onAccent = colors.onPrimary
         }
 
-        ModuleStatus.TRIPPED -> {
+        ModuleStatus.TRIPPED, ModuleStatus.WAITING, ModuleStatus.OUTDATED, ModuleStatus.SILENT, ModuleStatus.STOPPED -> {
             container = colors.errorContainer; onContainer = colors.onErrorContainer
             accent = colors.error; onAccent = colors.onError
         }
@@ -361,7 +389,7 @@ private fun MaterialStatus(status: ModuleStatus, text: StatusText) {
     }
     val shape = when (status) {
         ModuleStatus.CONNECTING, ModuleStatus.ACTIVE -> MaterialShapes.Cookie12Sided
-        ModuleStatus.TRIPPED -> MaterialShapes.SoftBurst
+        ModuleStatus.TRIPPED, ModuleStatus.WAITING, ModuleStatus.OUTDATED, ModuleStatus.SILENT, ModuleStatus.STOPPED -> MaterialShapes.SoftBurst
         ModuleStatus.PAUSED -> MaterialShapes.Circle
         ModuleStatus.INACTIVE -> MaterialShapes.Clover4Leaf
     }.toShape()
@@ -507,7 +535,7 @@ internal fun StatusShape(
             }
             val lines = when (status) {
                 ModuleStatus.CONNECTING, ModuleStatus.ACTIVE -> if (festivity != null) TREE_MARK else RUNNING_MARK
-                ModuleStatus.TRIPPED -> WARNING_MARK
+                ModuleStatus.TRIPPED, ModuleStatus.WAITING, ModuleStatus.OUTDATED, ModuleStatus.SILENT, ModuleStatus.STOPPED -> WARNING_MARK
                 ModuleStatus.PAUSED -> PAUSED_MARK
                 ModuleStatus.INACTIVE -> CROSS_MARK
             }

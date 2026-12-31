@@ -1850,6 +1850,14 @@
     <string name="status_tripped">%1$s turned off</string>
     <string name="status_tripped_details">They failed several times\nThe system works as usual there</string>
     <string name="status_show_reason">See why</string>
+    <string name="status_waiting">Needs reboot</string>
+    <string name="status_waiting_details">HyperGO is enabled in LSPosed\nReboot the phone to load it</string>
+    <string name="status_old_version">Old version</string>
+    <string name="status_old_version_details">The system still runs the old HyperGO\nReboot the phone to use the new one</string>
+    <string name="status_silent">Not running</string>
+    <string name="status_silent_details">HyperGO didn’t start in the system\nIt stays out after several failed starts\nReboot the phone and check again</string>
+    <string name="status_stopped">Stopped</string>
+    <string name="status_stopped_details">The phone failed to start several times\nHyperGO stays out of the system framework</string>
     <string name="status_paused">Paused</string>
     <string name="status_paused_details">No feature has any effect\nYour settings are kept</string>
     <string name="status_resume">Turn back on</string>

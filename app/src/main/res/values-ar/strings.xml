@@ -1850,6 +1850,14 @@
     <string name="status_tripped">تم إيقاف ⁨%1$s⁩</string>
     <string name="status_tripped_details">فشلت عدة مرات\nعاد النظام إلى سلوكه الأصلي</string>
     <string name="status_show_reason">عرض السبب</string>
+    <string name="status_waiting">بانتظار إعادة التشغيل</string>
+    <string name="status_waiting_details">تم تفعيل HyperGO في LSPosed\nأعد تشغيل الهاتف لتحميله</string>
+    <string name="status_old_version">إصدار قديم</string>
+    <string name="status_old_version_details">لا يزال النظام يشغّل إصدار HyperGO القديم\nأعد تشغيل الهاتف لاستخدام الجديد</string>
+    <string name="status_silent">لا يعمل</string>
+    <string name="status_silent_details">لم يبدأ HyperGO في النظام\nيتوقف بعد فشل بدء الهاتف عدة مرات\nأعد تشغيل الهاتف وتحقق مجددًا</string>
+    <string name="status_stopped">متوقف تلقائيًا</string>
+    <string name="status_stopped_details">فشل بدء الهاتف عدة مرات\nلم يعد HyperGO يعدّل إطار النظام</string>
     <string name="status_paused">متوقفة مؤقتًا</string>
     <string name="status_paused_details">لا تعمل أي ميزة\nتبقى إعداداتك محفوظة</string>
     <string name="status_resume">إعادة التشغيل</string>

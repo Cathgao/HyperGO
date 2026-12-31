@@ -101,6 +101,8 @@ data class HyperGoUiState(
     val stars: Int? = null,
     /** What the hooked apps report; `null` while the system does not answer. */
     val hookReports: HookReports? = null,
+    /** False until the system had its chance to answer. */
+    val hookReportsRead: Boolean = false,
     val nativeHomeFuseTripped: Boolean = false,
     val terminalOutput: String = "",
     val prefsSnapshot: Map<String, Any?> = emptyMap(),
@@ -166,7 +168,7 @@ data class HyperGoUiState(
     /** A module that does not run yet needs its setup first, so only what is important gets in between. */
     val announcementOnHome: Announcement?
         get() = Announcements.forHome(announcements, seenAnnouncements, LocalDate.now())
-            ?.takeIf { it.isImportant || status != ModuleStatus.INACTIVE }
+            ?.takeIf { it.isImportant || status != ModuleStatus.INACTIVE && status != ModuleStatus.WAITING }
 
     val unseenAnnouncements: Int get() = announcements.count { it.id !in seenAnnouncements }
 

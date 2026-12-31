@@ -1850,6 +1850,14 @@
     <string name="status_tripped">%1$s 项已停用</string>
     <string name="status_tripped_details">多次出错\n已恢复系统原有行为</string>
     <string name="status_show_reason">查看原因</string>
+    <string name="status_waiting">待重启</string>
+    <string name="status_waiting_details">LSPosed 已启用 HyperGO\n重启手机后开始运行</string>
+    <string name="status_old_version">旧版运行中</string>
+    <string name="status_old_version_details">系统里运行的还是旧版 HyperGO\n重启手机后换成新版</string>
+    <string name="status_silent">没有运行</string>
+    <string name="status_silent_details">HyperGO 没有在系统里启动\n手机连续启动失败时它会停用\n请重启手机后再看</string>
+    <string name="status_stopped">已自动停用</string>
+    <string name="status_stopped_details">手机连续几次没能正常启动\nHyperGO 已停止修改系统框架</string>
     <string name="status_paused">已暂停</string>
     <string name="status_paused_details">所有功能都不生效\n你的设置会保留</string>
     <string name="status_resume">重新开启</string>

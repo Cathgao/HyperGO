@@ -1286,7 +1286,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         if (!Framework.status.value.isBound) return
         viewModelScope.launch {
             val reports = HookReports.read()
-            localState.value = localState.value.copy(hookReports = reports)
+            localState.value = localState.value.copy(hookReports = reports, hookReportsRead = true)
             if (reports != null) noticeRestarts(reports)
         }
     }
