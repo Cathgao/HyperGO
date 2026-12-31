@@ -64,6 +64,7 @@
     <string name="search_kw_ncc_cc_hide_after_tap">centre de contrôle vignette appui fermer automatiquement replier</string>
     <string name="search_kw_ncc_cc_tile_cols">centre contrôle blocs tuiles colonnes 5 6 3 réglages rapides par ligne controle reglages</string>
     <string name="search_kw_ncc_cc_bright_vol_pct">luminosité pourcentage volume centre contrôle curseur valeur luminosite controle Pourcentages</string>
+    <string name="search_kw_ncc_cc_brightness_icon">luminosité automatique adaptative icône soleil toucher centre contrôle curseur luminosite icone controle</string>
     <string name="search_kw_nav_hide_bar">barre gestes ligne navigation trait indicateur accueil plein écran masquer cacher ecran</string>
     <string name="search_kw_nav_hide_freeform_bar">fenêtre flottante barre gestes trait freeform ligne masquer cacher fenetre</string>
     <string name="search_kw_nav_bar_height_dp">barre navigation hauteur espace bas gestes dp</string>

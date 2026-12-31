@@ -1348,6 +1348,11 @@
     <string name="tiles_per_row">Kacheln pro Zeile</string>
     <string name="show_brightness_and_volume_percentages">Helligkeit und Lautstärke in Prozent anzeigen</string>
     <string name="show_brightness_and_volume_percentages_summary">Am Helligkeitsregler des Kontrollzentrums und an der Lautstärkeleiste des Systems</string>
+    <string name="tap_brightness_icon_for_auto">Automatische Helligkeit per Tipp auf das Symbol</string>
+    <string name="tap_brightness_icon_for_auto_summary">Am Helligkeitsregler des Kontrollzentrums. Ein A neben dem Symbol zeigt, dass sie eingeschaltet ist. Ziehen und langes Drücken funktionieren wie bisher</string>
+    <string name="switch_auto_brightness">Automatische Helligkeit umschalten</string>
+    <string name="auto_brightness_is_on">Automatische Helligkeit ist ein</string>
+    <string name="auto_brightness_is_off">Automatische Helligkeit ist aus</string>
     <string name="bluetooth_hyperisland_and_third_party_earbuds">Headsets</string>
     <string name="unlock_bluetooth_pairing_pop_up_allowlist">Verbindungs-Pop-ups für mehr Bluetooth-Geräte erlauben</string>
     <string name="unlock_bluetooth_pairing_pop_up_allowlist_summary">Zeigt beim Verbinden den Akkustand in HyperIsland und auf einer Karte in halber Bildschirmhöhe</string>

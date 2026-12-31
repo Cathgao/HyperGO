@@ -64,6 +64,7 @@
     <string name="search_kw_ncc_cc_hide_after_tap">مركز التحكم مربع نقر إغلاق تلقائي طي</string>
     <string name="search_kw_ncc_cc_tile_cols">مركز التحكم المربعات أعمدة 5 6 3 الإعدادات السريعة الصف اعمدة الاعدادات الاشعارات</string>
     <string name="search_kw_ncc_cc_bright_vol_pct">السطوع الإضاءة نسبة مئوية مستوى الصوت مركز التحكم شريط التمرير قيمة الاضاءة اظهار الاشعارات</string>
+    <string name="search_kw_ncc_cc_brightness_icon">السطوع التلقائي الاضاءة التلقائية رمز السطوع الشمس نقر تبديل مركز التحكم شريط</string>
     <string name="search_kw_nav_hide_bar">شريط الإيماءات شريط التنقل الخط السفلي ملء الشاشة إخفاء home indicator الايماءات اخفاء الاخيرة</string>
     <string name="search_kw_nav_hide_freeform_bar">نافذة عائمة شريط الإيماءات freeform خط إخفاء الايماءات اخفاء الاخيرة</string>
     <string name="search_kw_nav_bar_height_dp">شريط التنقل ارتفاع مساحة سفلية شريط الإيماءات dp الايماءات الاخيرة</string>

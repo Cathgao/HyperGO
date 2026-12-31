@@ -1348,6 +1348,11 @@
     <string name="tiles_per_row">Blocs par ligne</string>
     <string name="show_brightness_and_volume_percentages">Afficher luminosité et volume en pourcentage</string>
     <string name="show_brightness_and_volume_percentages_summary">Sur le curseur de luminosité du centre de contrôle et la barre de volume du système</string>
+    <string name="tap_brightness_icon_for_auto">Toucher l’icône pour la luminosité automatique</string>
+    <string name="tap_brightness_icon_for_auto_summary">Sur le curseur de luminosité du centre de contrôle. Un A à côté de l’icône indique qu’elle est activée. Le glissement et l’appui long fonctionnent comme avant</string>
+    <string name="switch_auto_brightness">Activer ou désactiver la luminosité automatique</string>
+    <string name="auto_brightness_is_on">Luminosité automatique activée</string>
+    <string name="auto_brightness_is_off">Luminosité automatique désactivée</string>
     <string name="bluetooth_hyperisland_and_third_party_earbuds">Casques et écouteurs</string>
     <string name="unlock_bluetooth_pairing_pop_up_allowlist">Autoriser plus de pop-ups de connexion Bluetooth</string>
     <string name="unlock_bluetooth_pairing_pop_up_allowlist_summary">Affiche la batterie dans HyperIsland et dans une carte en demi-écran lorsque ces appareils se connectent</string>

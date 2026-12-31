@@ -64,6 +64,7 @@
     <string name="search_kw_ncc_cc_hide_after_tap">控制中心 磁贴 点击磁贴后自动收起 自动收起控制中心 自动关闭 折叠</string>
     <string name="search_kw_ncc_cc_tile_cols">控制中心 磁贴列数 5列 6列 3列 快捷开关列数 快捷磁贴每行列数</string>
     <string name="search_kw_ncc_cc_bright_vol_pct">亮度百分比 音量百分比 控制中心亮度条 音量条读数 音量条显示百分比</string>
+    <string name="search_kw_ncc_cc_brightness_icon">自动亮度 亮度图标 太阳图标 控制中心亮度条 点击 切换 开关</string>
     <string name="search_kw_nav_hide_bar">小白条 手势提示线 全面屏提示线 隐藏</string>
     <string name="search_kw_nav_hide_freeform_bar">自由小窗 小窗横条 小窗小白条 隐藏 隐藏小窗底部手势提示线</string>
     <string name="search_kw_nav_bar_height_dp">导航栏高度 底部留白 小白条高度 dp 自定义底部导航栏容器高度</string>

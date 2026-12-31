@@ -1199,6 +1199,13 @@ object FeatureSearchIndex {
             isSwitch = true
         ),
         SearchableFeature(
+            id = "ncc_cc_brightness_icon",
+            titleRes = R.string.tap_brightness_icon_for_auto,
+            keywordsRes = R.string.search_kw_ncc_cc_brightness_icon,
+            targetPage = HyperGoSubPage.NOTIF_CONTROL_CENTER,
+            isSwitch = true
+        ),
+        SearchableFeature(
             id = "ncc_cc_5g_toggle",
             titleRes = R.string.show_5g_toggle_in_mobile_data_detail,
             keywordsRes = R.string.search_kw_ncc_cc_5g_toggle,

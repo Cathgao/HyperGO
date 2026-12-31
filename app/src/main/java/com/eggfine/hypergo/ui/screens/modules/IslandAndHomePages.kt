@@ -672,6 +672,13 @@ fun NotificationsAndControlCenterPage(
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
+                    title = stringResource(R.string.tap_brightness_icon_for_auto),
+                    summary = stringResource(R.string.tap_brightness_icon_for_auto_summary),
+                    checked = config.notifCc.ccBrightnessIconAuto,
+                    onCheckedChange = { v -> onUpdate.notifCc { it.copy(ccBrightnessIconAuto = v) } }
+                )
+                HyperGoDivider()
+                HyperGoSwitchItem(
                     title = stringResource(R.string.show_5g_toggle_in_mobile_data_detail),
                     summary = stringResource(R.string.show_5g_toggle_in_mobile_data_detail_summary),
                     checked = config.notifCc.ccShow5gDetailToggle,

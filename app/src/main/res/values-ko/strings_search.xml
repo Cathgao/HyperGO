@@ -64,6 +64,7 @@
     <string name="search_kw_ncc_cc_hide_after_tap">제어 센터 타일 탭 자동 접기 닫기</string>
     <string name="search_kw_ncc_cc_tile_cols">제어 센터 타일 열 수 5열 6열 3열 빠른 설정 퀵패널 한 줄</string>
     <string name="search_kw_ncc_cc_bright_vol_pct">밝기 백분율 볼륨 음량 백분율 퍼센트 제어 센터 슬라이더 값</string>
+    <string name="search_kw_ncc_cc_brightness_icon">자동 밝기 밝기 아이콘 태양 탭 전환 제어 센터 슬라이더</string>
     <string name="search_kw_nav_hide_bar">제스처 바 내비게이션 바 네비게이션 하단 선 홈 표시기 전체 화면 숨기기</string>
     <string name="search_kw_nav_hide_freeform_bar">플로팅 창 팝업 창 제스처 바 freeform 하단 선 숨기기</string>
     <string name="search_kw_nav_bar_height_dp">내비게이션 바 네비게이션 바 높이 하단 여백 제스처 바 높이 dp</string>
