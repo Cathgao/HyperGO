@@ -135,4 +135,26 @@ class FlymeWindowMovesTest {
         assertFalse("what was chosen is there again with the switch", old.copy(windowLogic = true).dismissOutside)
         assertEquals("the look has its own size", 0, old.copy(windowLook = true).openScale)
     }
+
+    @Test
+    fun aTouchOfTheBarBelongsToWhoeverDecidesFirst() {
+        val bar = WindowBarOwner()
+        bar.take(7, 300f, 900f)
+        assertTrue(bar.isOurs(7, 300.2f, 900f))
+        assertFalse(bar.isTheirs(7, 300f, 900f))
+        // HyperOS goes on asking after we are done, until the finger is gone.
+        assertTrue(bar.isOurs(7, 300f, 900f))
+
+        // Another window, or a touch that we have left alone.
+        assertFalse(bar.isOurs(8, 300f, 900f))
+        bar.leave()
+        assertFalse(bar.isOurs(7, 200f, 900f))
+        assertTrue(bar.isTheirs(7, 200f, 900f))
+
+        // HyperOS has already begun to move the window, so it also ends that.
+        assertFalse(bar.isOurs(7, 100f, 900f))
+        bar.take(7, 100f, 900f)
+        assertFalse(bar.isOurs(7, 100f, 900f))
+        assertTrue(bar.isTheirs(7, 100f, 900f))
+    }
 }

@@ -9,11 +9,13 @@ import android.os.Handler
 import android.os.Looper
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewTreeObserver
 import com.eggfine.hypergo.hook.core.HookLogger
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import com.eggfine.hypergo.hook.rules.systemui.notifcc.FlymeSpring
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
+import java.lang.ref.WeakReference
 import java.lang.reflect.Method
 import java.lang.reflect.Proxy
 import java.util.concurrent.Executor
@@ -45,6 +47,7 @@ internal class FlymeEdgeHandles(
     private val plain = mutableSetOf<Int>()
     private var asked = -1
     private var pin: Method? = null
+    @Volatile private var shown = WeakReference<View>(null)
     private val display by lazy { ReflectHelper.loadClassOrNull(loader, "com.android.wm.shell.multitasking.common.MultiTaskingDisplayInfo", module) }
 
     fun install(hooks: MutableList<XposedInterface.HookHandle>) {
@@ -109,8 +112,10 @@ internal class FlymeEdgeHandles(
             }?.let(hooks::add)
         }
         find(view, "dispatchTouchEvent", 1)?.takeIf { it.declaringClass == view }?.let { method ->
-            ReflectHelper.hookAfter(module, "flyme_edge_touch", method) { chain, _ ->
-                if (isOn()) handleOf(chain.thisObject as View).touched((chain.getArg(0) as MotionEvent).actionMasked)
+            ReflectHelper.hookAfter(module, "flyme_edge_touch", method) { chain, result ->
+                val action = (chain.getArg(0) as MotionEvent).actionMasked
+                // One that the view does not want never ends for it.
+                if (isOn() && (action != MotionEvent.ACTION_DOWN || result == true)) handleOf(chain.thisObject as View).touched(action)
             }?.let(hooks::add)
         }
     }
@@ -131,6 +136,8 @@ internal class FlymeEdgeHandles(
             // HyperOS takes the scale of the window from when it was touched.
             ReflectHelper.invokeMethod(task, "setDownParams")
             method.invoke(pins, task, if (right) width - 1f else 0f, middle - size / 2f, 0f, 0f)
+        } catch (e: ReflectiveOperationException) {
+            HookLogger.warn(module, "flyme_edge_put_away", "id=$id", e)
         } finally {
             asked = -1
         }
@@ -142,7 +149,8 @@ internal class FlymeEdgeHandles(
     private fun idOf(task: Any?) = ReflectHelper.invokeMethod(task, "getTaskId") as? Int
     private fun isPinned(task: Any?) = ReflectHelper.invokeMethod(task, "isInPinMode") == true
 
-    private fun screen(): Pair<Int, Int>? {
+    /** How wide and high it is. */
+    fun screen(): Pair<Int, Int>? {
         val type = display ?: return null
         val width = ReflectHelper.invokeStaticMethod(type, "getDisplayWidth") as? Int ?: return null
         val height = ReflectHelper.invokeStaticMethod(type, "getDisplayHeight") as? Int ?: return null
@@ -204,7 +212,19 @@ internal class FlymeEdgeHandles(
         ReflectHelper.invokeMethod(target, "setClipHeight", size.height().toFloat())
     }
 
-    private fun handleOf(view: View) = view.getTag(TAG) as? EdgeHandle ?: EdgeHandle(view, luma).also { view.setTag(TAG, it) }
+    private fun handleOf(view: View): EdgeHandle {
+        if (shown.get() !== view) shown = WeakReference(view)
+        return view.getTag(TAG) as? EdgeHandle ?: EdgeHandle(view, luma).also { view.setTag(TAG, it) }
+    }
+
+    /** After the switch has been turned on or off, as nobody else draws the handle again. */
+    fun redraw() {
+        val view = shown.get() ?: return
+        view.post {
+            if (!isOn()) (view.getTag(TAG) as? EdgeHandle)?.stop()
+            view.invalidate()
+        }
+    }
 
     /** Tells whether what is below a view is dark, which HyperOS does for its own bars. */
     private val luma: ((View, Handler, () -> Rect, (Boolean) -> Unit) -> Any?) = { view, handler, area, onDark ->
@@ -263,6 +283,13 @@ internal class EdgeHandle(
 
     /** HyperOS gives the view a shadow whenever it draws the icon, and that one stays. */
     var hasShadow = true
+    private var isStopped = false
+
+    /** HyperOS moves the view without a new layout, which is all that the sampler looks at. */
+    private val place = ViewTreeObserver.OnPreDrawListener {
+        ReflectHelper.invokeMethod(luma, "updateSamplingRect")
+        true
+    }
 
     private val rest = Runnable {
         if (!view.isAttachedToWindow) return@Runnable
@@ -271,12 +298,16 @@ internal class EdgeHandle(
             if (plate < 1f) tint = animate(tint, black, if (isDark) 0f else 1f, TINT_MS) { black = it }
         }
         ReflectHelper.invokeMethod(luma, "start", lineOnScreen())
+        view.viewTreeObserver.run { removeOnPreDrawListener(place); addOnPreDrawListener(place) }
     }
 
     init {
         timer.postDelayed(rest, REST_MS)
         view.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
-            override fun onViewAttachedToWindow(v: View) = wake().also { timer.postDelayed(rest, REST_MS) }
+            override fun onViewAttachedToWindow(v: View) {
+                wake()
+                if (!isStopped) timer.postDelayed(rest, REST_MS)
+            }
             override fun onViewDetachedFromWindow(v: View) {
                 wake()
                 // It has destroyed itself.
@@ -299,8 +330,15 @@ internal class EdgeHandle(
         }
     }
 
+    /** Until it is drawn again. */
+    fun stop() {
+        isStopped = true
+        wake()
+    }
+
     private fun wake() {
         timer.removeCallbacks(rest)
+        view.viewTreeObserver.removeOnPreDrawListener(place)
         ReflectHelper.invokeMethod(luma, "stop")
         tint?.cancel()
         black = 0f
@@ -328,6 +366,10 @@ internal class EdgeHandle(
 
     /** @param alpha what HyperOS wants it to have, 0 to 255. It dims its icon to [STOCK_REST] at once when nobody touches it. */
     fun draw(canvas: Canvas, alpha: Int, right: Boolean = isRight()) {
+        if (isStopped) {
+            isStopped = false
+            timer.postDelayed(rest, REST_MS)
+        }
         if (hasShadow) {
             hasShadow = false
             ReflectHelper.invokeMethod(view, "setMiShadow", 0, 0f, 0f, 0f, 1f)

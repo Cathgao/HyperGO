@@ -6,6 +6,7 @@ import android.app.KeyguardManager
 import android.content.Context
 import android.graphics.Color
 import android.graphics.PixelFormat
+import android.graphics.PointF
 import android.graphics.Rect
 import android.graphics.drawable.GradientDrawable
 import android.os.Handler
@@ -88,6 +89,10 @@ internal class FlymeWindows(
 
     /** The window under the finger. Belongs to the executor of the shell. */
     private var drag: FlymeWindowDrag? = null
+    private val bar = WindowBarOwner()
+
+    /** Without it the bars stay with HyperOS. */
+    private var canClaim = true
 
     /** Those that are none of our business, such as one of a dual app. They keep their touches. */
     private var foreign = emptyList<Rect>()
@@ -123,6 +128,7 @@ internal class FlymeWindows(
     fun attach(ctx: Context) {
         context = ctx
         if (audio == null) audio = WindowAudio(ctx.applicationContext, main)
+        edge.redraw()
         schedule(80)
     }
 
@@ -150,6 +156,7 @@ internal class FlymeWindows(
             }?.let(handles::add)
         }
         edge.install(handles)
+        leaveBars(handles)
         watch("onInit", 0)
         watch("onTaskAppeared", 1)
         watch("onTaskVanished", 1)
@@ -167,6 +174,20 @@ internal class FlymeWindows(
                 }
             }?.let(handles::add)
         }
+    }
+
+    /** HyperOS would move a window by its bar at the same time as we do. */
+    private fun leaveBars(handles: MutableList<XposedInterface.HookHandle>) {
+        val type = ReflectHelper.loadClassOrNull(loader,
+            "com.android.wm.shell.multitasking.miuifreeform.MiuiFreeformModeMoveHandler", module) ?: return
+        val method = ReflectHelper.findMethodByNameOrR8(type, "onBottomCaptionHandleMotionEvents", 5)
+            ?: return HookLogger.warn(module, "method_missing", "id=flyme_window_bar")
+        ReflectHelper.hookSafe(module, "flyme_window_bar", method) { chain ->
+            val from = chain.getArg(2) as? PointF
+            val id = ReflectHelper.invokeMethod(chain.getArg(3), "getTaskId") as? Int
+            if (chain.getArg(4) == MotionEvent.ACTION_DOWN && !config().windowLogic) bar.leave()
+            if (from != null && id != null && bar.isOurs(id, from.x, from.y)) null else chain.proceed()
+        }?.let(handles::add)
     }
 
     /** Every new window is a light one. Whoever opens a free one has to say so. */
@@ -224,12 +245,14 @@ internal class FlymeWindows(
             val others = mutableListOf<Rect>()
             val away = mutableListOf<Rect>()
             val known = mutableSetOf<Int>()
+            val pinned = mutableSetOf<Int>()
             val list = ids.filterIsInstance<Int>().mapNotNull { id ->
                 val task = ReflectHelper.invokeMethod(repo, "getMiuiFreeformTaskInfo", id) ?: return@mapNotNull null
                 val info = ReflectHelper.invokeMethod(task, "getTaskInfo") as? ActivityManager.RunningTaskInfo ?: return@mapNotNull null
                 if (ReflectHelper.getFieldValue<Int>(info, "displayId") != 0) return@mapNotNull null
                 known += id
                 if (ReflectHelper.invokeMethod(task, "isInPinMode") == true) {
+                    pinned += id
                     (ReflectHelper.invokeMethod(task, "getPinFloatingWindowPos") as? Rect)?.let { away += Rect(it) }
                     return@mapNotNull null
                 }
@@ -249,20 +272,22 @@ internal class FlymeWindows(
                 if (ticket == revision && context != null) {
                     foreign = others
                     atEdge = away
-                    update(list, known)
+                    update(list, known, pinned)
                 }
             }
         }
     }
 
     /** @param known also those that are at the side or behind the lock screen. They stay what they are until they are gone. */
-    private fun update(list: List<Window>, known: Set<Int>) {
+    private fun update(list: List<Window>, known: Set<Int>, pinned: Set<Int>) {
         visible = list
         val now = SystemClock.uptimeMillis()
         val screen = screen()
         for (id in tracked.keys.toList()) {
             val entry = tracked[id] ?: continue
             val window = list.find { it.id == id }
+            // Whatever was meant to close it came too late.
+            if (id in pinned) entry.closingUntil = 0L
             val isClosed = window == null && entry.closingUntil != 0L && now >= entry.closingUntil
             if (id !in known || isClosed || window != null && window.pkg != entry.pkg) release(id)
         }
@@ -317,6 +342,7 @@ internal class FlymeWindows(
         audio?.clear()
         audio = null
         context = null
+        edge.redraw()
     }
 
     fun cancelTouch() {
@@ -343,6 +369,7 @@ internal class FlymeWindows(
 
     /** Only the narrow handle and an actual outside tap affect a transient window. */
     fun observe(e: MotionEvent): Boolean {
+        if (e.actionMasked == MotionEvent.ACTION_DOWN) bar.leave()
         val ctx = context ?: return false
         if (!config().windowLogic) return false
         // The handle at the side may have been moved.
@@ -393,6 +420,7 @@ internal class FlymeWindows(
                 ) {
                     handle = w
                     isBarForSystem = isForSystem(ctx, x, y)
+                    if (!w.mini && !isBarForSystem && canClaim) bar.take(w.id, x, y)
                     speed = VelocityTracker.obtain().also { it.addMovement(e) }
                     if (config().windowTools) main.postDelayed(hold, ViewConfiguration.getLongPressTimeout().toLong())
                 }
@@ -405,12 +433,15 @@ internal class FlymeWindows(
                     main.removeCallbacks(hold)
                     outside = null
                     val w = handle ?: return false
-                    // HyperOS moves a mini window itself.
-                    if (!dragging && (w.mini || isBarForSystem || !GestureTouches.claim())) {
-                        handle = null
-                        return false
+                    if (!dragging) {
+                        // HyperOS moves a mini window itself.
+                        val isOurs = !w.mini && !isBarForSystem && !bar.isTheirs(w.id, downX, downY)
+                        if (isOurs) canClaim = GestureTouches.claim()
+                        if (!isOurs || !canClaim) {
+                            handle = null
+                            return false
+                        }
                     }
-                    if (!dragging) pickUp(w)
                     dragging = true
                     follow(w, x - downX, y - downY)
                 }
@@ -470,18 +501,21 @@ internal class FlymeWindows(
 
     private fun operate(w: Window, action: (Any, Any, Any) -> Unit) {
         if (tracked[w.id]?.pkg != w.pkg) return
-        onShell { host, repo ->
-            val task = ReflectHelper.invokeMethod(repo, "getMiuiFreeformTaskInfo", w.id) ?: return@onShell
-            val info = ReflectHelper.invokeMethod(task, "getTaskInfo") ?: return@onShell
-            if (ReflectHelper.invokeMethod(task, "getPackageName") != w.pkg ||
-                ReflectHelper.getFieldValue<Int>(info, "displayId") != 0 ||
-                ReflectHelper.getFieldValue<Int>(info, "userId") != 0 ||
-                ReflectHelper.getFieldValue<Boolean>(info, "isVisible") == false ||
-                ReflectHelper.invokeMethod(task, "isInPinMode") == true) return@onShell
-            val anim = ReflectHelper.getFieldValue<Any>(host, "mMiuiFreeformModeAnimation") ?: return@onShell
-            action(host, anim, task)
-        }
+        onWindow(w, action)
         schedule(440)
+    }
+
+    /** Only while the window is still the same, can be seen and is not at the side. */
+    private fun onWindow(w: Window, action: (Any, Any, Any) -> Unit) = onShell { host, repo ->
+        val task = ReflectHelper.invokeMethod(repo, "getMiuiFreeformTaskInfo", w.id) ?: return@onShell
+        val info = ReflectHelper.invokeMethod(task, "getTaskInfo") ?: return@onShell
+        if (ReflectHelper.invokeMethod(task, "getPackageName") != w.pkg ||
+            ReflectHelper.getFieldValue<Int>(info, "displayId") != 0 ||
+            ReflectHelper.getFieldValue<Int>(info, "userId") != 0 ||
+            ReflectHelper.getFieldValue<Boolean>(info, "isVisible") == false ||
+            ReflectHelper.invokeMethod(task, "isInPinMode") == true) return@onShell
+        val anim = ReflectHelper.getFieldValue<Any>(host, "mMiuiFreeformModeAnimation") ?: return@onShell
+        action(host, anim, task)
     }
 
     /** Not when the window is by now where it has been touched, at [x] and [y]. */
@@ -514,33 +548,39 @@ internal class FlymeWindows(
         if (move != WindowMove.NONE) tick()
     }
 
-    private fun pickUp(w: Window) = operate(w) { _, anim, task ->
-        if (ReflectHelper.invokeMethod(task, "isMiniState") == false) drag = FlymeWindowDrag.begin(anim, task)
-    }
-
     private fun follow(w: Window, dx: Float, dy: Float) {
         val width = screen()?.width() ?: return
-        onShell { _, repo ->
-            val held = drag ?: return@onShell
-            if (held.isOf(ReflectHelper.invokeMethod(repo, "getMiuiFreeformTaskInfo", w.id) ?: return@onShell)) {
-                held.follow(FlymeWindowMoves.follow(held.from, held.width, held.height, dx, dy, width))
-            }
+        if (tracked[w.id]?.pkg != w.pkg) return
+        onWindow(w) { _, anim, task ->
+            val screen = edge.screen()
+            // Again with each move, as the window may still be on its way from something else when the finger sets off.
+            if (drag == null && ReflectHelper.invokeMethod(task, "isNormalState") == true) drag = FlymeWindowDrag.begin(anim, task, screen)
+            val held = drag?.takeIf { it.isOf(task) && it.canGoOn(screen) } ?: return@onWindow
+            held.follow(FlymeWindowMoves.follow(held.from, held.width, held.height, dx, dy, width))
         }
     }
 
     /** Whoever does something with the window under the finger also ends the drag. */
-    private fun take(task: Any): FlymeWindowDrag? = drag?.takeIf { it.isOf(task) }?.also { drag = null }
+    private fun take(task: Any): FlymeWindowDrag? {
+        val held = drag?.takeIf { it.isOf(task) } ?: return null
+        drag = null
+        if (held.canGoOn(edge.screen())) return held
+        held.forget()
+        return null
+    }
 
     /** The window goes back to where it was, unless somebody has taken it. */
-    private fun letGo() = onShell { _, _ ->
+    private fun letGo() = onShell { _, repo ->
         val held = drag ?: return@onShell
         drag = null
-        held.settle(held.from)
+        val isThere = (ReflectHelper.invokeMethod(repo, "getFreeformTasksInZOrder") as? List<*>)
+            ?.any { held.isOf(ReflectHelper.invokeMethod(repo, "getMiuiFreeformTaskInfo", it)) } == true
+        if (isThere && held.canGoOn(edge.screen())) held.settle(held.from) else held.forget()
     }
 
     /** Lets a window go to [to] from where it is, under the finger or not. */
     private fun moveTo(anim: Any, task: Any, to: WindowPlace) {
-        (take(task) ?: FlymeWindowDrag.begin(anim, task))?.settle(to)
+        (take(task) ?: FlymeWindowDrag.begin(anim, task, edge.screen()))?.settle(to)
     }
 
     private fun tick() {
@@ -593,7 +633,13 @@ internal class FlymeWindows(
             held?.handOver()
             val pins = ReflectHelper.getFieldValue<Any>(host, "mMiuiFreeformModePinHandler")
             val result = edge.putAway(pins, task, right, w.rect.centerY(), from)
-            if (result == FlymeEdgeHandles.Result.DONE) return@operate
+            if (result == FlymeEdgeHandles.Result.DONE) {
+                // A touch beside it is no longer for this one.
+                main.post { visible = visible.filter { it.id != w.id } }
+                return@operate
+            }
+            // While the recent apps open HyperOS keeps it for later, when nobody expects it any more.
+            ReflectHelper.invokeMethod(host, "clearPendingPinForRecents", w.id, "refused")
             if (held != null) moveTo(anim, task, from)
             if (result == FlymeEdgeHandles.Result.MISSING) main.post { shrink(w) }
         }
