@@ -33,20 +33,29 @@ class AppIconNameStrategy : HookStrategy {
     override val targetPackage = "system"
     override val isSystemServer = true
 
-    // Always there, so that a new name needs no reboot.
+    // Not only with names in the list, so that the first one needs no reboot.
     override fun isEnabled(config: HookConfigStore) = config.moduleEnabled
 
     @Volatile
     private var known: Pair<String, Map<String, String>> = "" to emptyMap()
 
     override fun install(module: XposedModule, classLoader: ClassLoader, config: HookConfigStore): List<XposedInterface.HookHandle> {
-        val packages = ReflectHelper.loadClassOrNull(classLoader, PACKAGES, module) ?: return emptyList()
-        val service = ReflectHelper.loadClassOrNull(classLoader, SERVICE, module) ?: return emptyList()
-        val internal = ReflectHelper.loadClassOrNull(classLoader, LAUNCHER_INFO, module) ?: return emptyList()
+        val handles = mutableListOf<XposedInterface.HookHandle>()
+        // Every app asks for activities all the time, so phones without a renamed icon are left alone.
+        config.whenSystemNeeds({ it.shareSearchNfc.appIconNames.isNotEmpty() }) { hookSystem(module, classLoader, config, handles) }
+        return handles
+    }
+
+    private fun hookSystem(
+        module: XposedModule, classLoader: ClassLoader, config: HookConfigStore, handles: MutableList<XposedInterface.HookHandle>
+    ) {
+        val packages = ReflectHelper.loadClassOrNull(classLoader, PACKAGES, module) ?: return
+        val service = ReflectHelper.loadClassOrNull(classLoader, SERVICE, module) ?: return
+        val internal = ReflectHelper.loadClassOrNull(classLoader, LAUNCHER_INFO, module) ?: return
         val newInfo = internal.declaredConstructors.find { it.parameterCount == 4 && it.parameterTypes[0] == ActivityInfo::class.java }
         if (newInfo == null) {
             HookLogger.warn(module, "method_missing", "id=$id method=${internal.simpleName}")
-            return emptyList()
+            return
         }
         newInfo.isAccessible = true
 
@@ -73,7 +82,7 @@ class AppIconNameStrategy : HookStrategy {
             if (names.isEmpty() || info !is ActivityInfo) return@hook info
             val name = names[info.packageName] ?: return@hook info
             if (isLauncher(chain.thisObject)) copyOf(info, name) else info
-        } ?: return emptyList()
+        } ?: return
         val list = hook(service, "getLauncherActivities") { chain ->
             val result = chain.proceed()
             val names = names(config)
@@ -86,7 +95,7 @@ class AppIconNameStrategy : HookStrategy {
             val names = names(config)
             if (names.isEmpty() || result == null || chain.getArg(0) != LAUNCHER) result else renamed(result, names) ?: result
         }
-        return listOfNotNull(activity, list, single)
+        handles += listOfNotNull(activity, list, single)
     }
 
     private fun names(config: HookConfigStore): Map<String, String> {

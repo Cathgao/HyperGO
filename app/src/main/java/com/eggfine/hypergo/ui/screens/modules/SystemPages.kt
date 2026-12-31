@@ -632,17 +632,21 @@ private fun AppIconNameRows(stored: String, onChange: (packageName: String, name
     }
 }
 
+/** An app whose name is being edited, a new one each time, so that what was typed before is gone. */
+private class OpenedIcon(val packageName: String, val name: String)
+
 @Composable
 private fun AppIconNameDialog(
     packageName: String?, names: Map<String, String>, onDismiss: () -> Unit, onSave: (packageName: String, name: String) -> Unit
 ) {
     val context = LocalContext.current
-    // Stays filled while the dialog goes away.
-    var shown by remember { mutableStateOf(packageName) }
-    if (packageName != null) shown = packageName
-    val label = remember(shown) { shown?.let { InstalledApps.label(context, it) }.orEmpty() }
-    val current = names[shown].orEmpty()
-    var draft by remember(packageName) { mutableStateOf(TextFieldValue(current, TextRange(current.length))) }
+    val opened = remember(packageName) { packageName?.let { OpenedIcon(it, names[it].orEmpty()) } }
+    // Stays as it is while the dialog goes away.
+    var shown by remember { mutableStateOf(opened) }
+    if (opened != null) shown = opened
+    val label = remember(shown) { shown?.let { InstalledApps.label(context, it.packageName) }.orEmpty() }
+    val current = shown?.name.orEmpty()
+    var draft by remember(shown) { mutableStateOf(TextFieldValue(current, TextRange(current.length))) }
     val save = { name: String -> packageName?.let { onSave(it, name) } ?: Unit }
 
     HyperGoModalDialog(

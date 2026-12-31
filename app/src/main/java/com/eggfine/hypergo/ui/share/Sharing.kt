@@ -25,6 +25,7 @@ object Sharing {
     private val PERSONAL = setOf(
         HyperGoSubPage.HYPER_AI to R.string.super_xiaoai_custom_search_url,
         HyperGoSubPage.SHARE_SEARCH to R.string.custom_search_engine_url_template,
+        HyperGoSubPage.SHARE_SEARCH to R.string.rename_app_icons,
         HyperGoSubPage.LOCK_PRIVACY to R.string.packages_allowed_read_clipboard_in_background,
         // Another phone needs other values, and the wrong ones can bring it the wrong system update.
         HyperGoSubPage.PACKAGE_INSTALLER to R.string.custom_installer_package_name,
