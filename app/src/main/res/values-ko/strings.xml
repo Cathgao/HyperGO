@@ -1853,6 +1853,7 @@
     <string name="status_show_reason">원인 보기</string>
     <string name="status_waiting">재부팅 필요</string>
     <string name="status_waiting_details">LSPosed에서 HyperGO가 활성화되었습니다\n휴대전화를 재부팅하면 실행됩니다</string>
+    <string name="status_waiting_system_details">시스템 프레임워크에서는 아직 실행되지 않습니다\n이 부분은 휴대전화를 재부팅하면 적용됩니다</string>
     <string name="status_old_version">이전 버전</string>
     <string name="status_old_version_details">시스템에서 아직 이전 HyperGO가 실행 중입니다\n휴대전화를 재부팅하면 새 버전으로 바뀝니다</string>
     <string name="status_silent">실행 안 됨</string>

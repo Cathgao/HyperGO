@@ -1853,6 +1853,7 @@
     <string name="status_show_reason">See why</string>
     <string name="status_waiting">Needs reboot</string>
     <string name="status_waiting_details">HyperGO is enabled in LSPosed\nReboot the phone to load it</string>
+    <string name="status_waiting_system_details">The system framework doesn’t run HyperGO yet\nReboot the phone to start it there</string>
     <string name="status_old_version">Old version</string>
     <string name="status_old_version_details">The system still runs the old HyperGO\nReboot the phone to use the new one</string>
     <string name="status_silent">Not running</string>

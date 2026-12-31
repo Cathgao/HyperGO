@@ -5,10 +5,15 @@ import com.eggfine.hypergo.data.FrameworkStatus
 import com.eggfine.hypergo.data.HookReports
 import com.eggfine.hypergo.data.PausedTarget
 import com.eggfine.hypergo.data.ProcessReport
+import com.eggfine.hypergo.data.RunningConfig
+import com.eggfine.hypergo.data.RunningConfigStore
 import com.eggfine.hypergo.data.RunningTargetInfo
+import com.eggfine.hypergo.hook.core.SystemModulesConfig
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ModuleStatusTest {
@@ -25,8 +30,9 @@ class ModuleStatusTest {
         reports: HookReports?,
         targets: List<RunningTargetInfo> = emptyList(),
         isAsked: Boolean = true,
-        isSystemSelected: Boolean = true
-    ) = systemStatus(isAsked, reports, targets, isSystemSelected, own)
+        isSystemSelected: Boolean = true,
+        wasEnabledAtBoot: Boolean = true
+    ) = systemStatus(isAsked, reports, targets, isSystemSelected, wasEnabledAtBoot, own)
 
     @Test
     fun `nothing is claimed before the system had its chance to answer`() {
@@ -78,6 +84,23 @@ class ModuleStatusTest {
     }
 
     @Test
+    fun `a system that started while HyperGO was off only waits for a restart`() {
+        assertEquals(ModuleStatus.WAITING, status(null, listOf(target("system")), wasEnabledAtBoot = false))
+        assertEquals(ModuleStatus.WAITING, status(null, wasEnabledAtBoot = false))
+        assertEquals(ModuleStatus.OUTDATED, status(null, listOf(target("system", own - 1)), wasEnabledAtBoot = false))
+        assertFalse(RunningConfigStore.startedWith(SystemModulesConfig(), moduleEnabled = false).enabledAtBoot)
+        assertTrue(RunningConfigStore.startedWith(SystemModulesConfig(), moduleEnabled = true).enabledAtBoot)
+        val resumed = running.copy(
+            framework = running.framework.copy(runningTargets = listOf(target("system"))),
+            hookReports = null,
+            // System UI has restarted since, which the system has not.
+            running = RunningConfig(systemUiHooked = true, enabledAtBoot = false)
+        )
+        assertEquals(ModuleStatus.WAITING, resumed.status)
+        assertEquals(ModuleStatus.SILENT, resumed.copy(running = RunningConfig()).status)
+    }
+
+    @Test
     fun `it says when HyperGO stopped itself and when it may run again`() {
         val stopped = HookReports(listOf(process(isPaused = true)), paused = listOf(paused("system")))
         assertEquals(ModuleStatus.STOPPED, status(stopped))
@@ -116,6 +139,15 @@ class ModuleStatusTest {
         assertEquals(0, running.copy(framework = FrameworkStatus()).setupStepsDone)
         assertEquals(2, running.copy(hookReports = null).setupStepsDone)
         assertNull(running.setupStepsDone)
+        // Apps already run HyperGO, only the system waits: the scope was added later, or the pause was lifted.
+        val apps = running.framework.copy(runningTargets = listOf(target("com.android.systemui")))
+        val added = running.copy(framework = apps, hookReports = null)
+        val lifted = running.copy(hookReports = HookReports(listOf(process(isPaused = true))))
+        val switchedOn = running.copy(hookReports = null, running = RunningConfig(enabledAtBoot = false))
+        for (state in listOf(added, lifted, switchedOn)) {
+            assertEquals(ModuleStatus.WAITING, state.status)
+            assertNull(state.setupStepsDone)
+        }
         assertNull(running.copy(hookReportsRead = false).setupStepsDone)
         // Without a newer LSPosed none of the steps helps.
         assertNull(running.copy(framework = running.framework.copy(apiVersion = REQUIRED_API - 1)).setupStepsDone)

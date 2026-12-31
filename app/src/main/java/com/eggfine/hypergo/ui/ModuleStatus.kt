@@ -16,7 +16,7 @@ enum class ModuleStatus {
     /** Loaded, but features that kept failing were turned off to protect the system. */
     TRIPPED,
 
-    /** Turned on in LSPosed, but the phone has not restarted since. */
+    /** The system only starts HyperGO with the next restart of the phone. Apps may already run it. */
     WAITING,
 
     /** The system still runs the HyperGO from before an update. */
@@ -51,6 +51,7 @@ val HyperGoUiState.status: ModuleStatus
             reports = hookReports,
             targets = framework.runningTargets,
             isSystemSelected = ModuleScopes.isSelected(HookReports.SYSTEM, framework.scopes),
+            wasEnabledAtBoot = running.enabledAtBoot,
             ownVersion = BuildConfig.VERSION_CODE
         ) ?: if (trippedCount > 0) ModuleStatus.TRIPPED else ModuleStatus.ACTIVE
     }
@@ -64,28 +65,40 @@ private val SYSTEM_PROCESSES = setOf(HookReports.SYSTEM, "system_server", "andro
  * @param reports what the system answered; `null` when it did not
  * @param targets where LSPosed has loaded HyperGO; it may leave out the system, or say nothing at all
  * @param isSystemSelected without this scope the system never answers, which then means nothing
+ * @param wasEnabledAtBoot when HyperGO was switched off then, the system had no reason to start it
  */
 internal fun systemStatus(
     isAsked: Boolean,
     reports: HookReports?,
     targets: List<RunningTargetInfo>,
     isSystemSelected: Boolean,
+    wasEnabledAtBoot: Boolean,
     ownVersion: Int
 ): ModuleStatus? {
     if (!isAsked) return ModuleStatus.CONNECTING
     val process = reports?.processes?.firstOrNull { it.packageName == HookReports.SYSTEM }
-    val target = targets.firstOrNull { it.processName in SYSTEM_PROCESSES }
-    val version = process?.moduleVersion?.toLong()?.takeIf { it > 0 } ?: target?.moduleVersion ?: 0L
+    val isLoaded = targets.any { it.processName in SYSTEM_PROCESSES }
+    val version = systemVersion(reports, targets)
     return when {
         reports != null && reports.paused.any { it.name == HookReports.SYSTEM } -> ModuleStatus.STOPPED
         version > 0 && version != ownVersion.toLong() -> ModuleStatus.OUTDATED
         // Allowed to run again, which it does from the next start on.
         process?.isPaused == true -> ModuleStatus.WAITING
         reports != null || !isSystemSelected -> null
-        target != null -> ModuleStatus.SILENT
+        isLoaded && wasEnabledAtBoot -> ModuleStatus.SILENT
         else -> ModuleStatus.WAITING
     }
 }
+
+/** The version of HyperGO in the system, or 0 when neither the system nor LSPosed tells. */
+internal fun systemVersion(reports: HookReports?, targets: List<RunningTargetInfo>): Long =
+    reports?.processes?.firstOrNull { it.packageName == HookReports.SYSTEM }?.moduleVersion?.toLong()?.takeIf { it > 0 }
+        ?: targets.firstOrNull { it.processName in SYSTEM_PROCESSES }?.moduleVersion
+        ?: 0L
+
+/** Nothing runs HyperGO yet, so this is about the first restart and not about a part that is missing. */
+private val HyperGoUiState.isFirstSetup: Boolean
+    get() = hookReports == null && framework.runningTargets.isEmpty() && running.enabledAtBoot
 
 /** Whether HyperGO still has to be set up, and how many of the three steps are behind the user. */
 internal val HyperGoUiState.setupStepsDone: Int?
@@ -93,6 +106,6 @@ internal val HyperGoUiState.setupStepsDone: Int?
         // The steps do not help before LSPosed is updated.
         isFrameworkOutdated -> null
         status == ModuleStatus.INACTIVE -> 0
-        status == ModuleStatus.WAITING -> 2
+        status == ModuleStatus.WAITING && isFirstSetup -> 2
         else -> null
     }

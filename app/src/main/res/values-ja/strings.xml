@@ -1853,6 +1853,7 @@
     <string name="status_show_reason">原因を見る</string>
     <string name="status_waiting">再起動待ち</string>
     <string name="status_waiting_details">LSPosedでHyperGOが有効になりました\n端末を再起動すると動作します</string>
+    <string name="status_waiting_system_details">システムフレームワークではまだ動作していません\nこの部分は端末の再起動後に有効になります</string>
     <string name="status_old_version">旧版が動作中</string>
     <string name="status_old_version_details">システムではまだ古いHyperGOが動いています\n端末を再起動すると新しい版になります</string>
     <string name="status_silent">動作していません</string>

@@ -119,7 +119,7 @@ internal fun HomeScreen(
             }
             state.setupStepsDone?.let { done ->
                 SetupSteps(done, onRebootPhone)
-                return@Column
+                if (state.status == ModuleStatus.INACTIVE) return@Column
             }
             state.update?.let { UpdateCard(it, state.updateDownload, updateActions) }
             if (state.supportRequestOnHome) {

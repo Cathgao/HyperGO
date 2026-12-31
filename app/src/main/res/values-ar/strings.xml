@@ -1853,6 +1853,7 @@
     <string name="status_show_reason">عرض السبب</string>
     <string name="status_waiting">بانتظار إعادة التشغيل</string>
     <string name="status_waiting_details">تم تفعيل HyperGO في LSPosed\nأعد تشغيل الهاتف لتحميله</string>
+    <string name="status_waiting_system_details">لا يعمل HyperGO في إطار النظام بعد\nأعد تشغيل الهاتف لتشغيله هناك</string>
     <string name="status_old_version">إصدار قديم</string>
     <string name="status_old_version_details">لا يزال النظام يشغّل إصدار HyperGO القديم\nأعد تشغيل الهاتف لاستخدام الجديد</string>
     <string name="status_silent">لا يعمل</string>

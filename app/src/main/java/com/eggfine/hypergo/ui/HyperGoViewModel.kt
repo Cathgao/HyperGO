@@ -1049,7 +1049,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         if (scopes.isEmpty()) return
         val current = localState.value
         val started = RunningConfigStore.startedWith(then.system, then.moduleEnabled)
-        val running = RunningConfig(
+        val running = current.running.copy(
             system = SettingCatalog.afterRestart(current.running.system, started.system, scopes),
             systemUiHooked = if (RestartScope.SYSTEM_UI in scopes || RestartScope.LAUNCHER in scopes) {
                 started.systemUiHooked

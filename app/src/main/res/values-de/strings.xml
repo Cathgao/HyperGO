@@ -1853,6 +1853,7 @@
     <string name="status_show_reason">Grund ansehen</string>
     <string name="status_waiting">Neustart nötig</string>
     <string name="status_waiting_details">HyperGO ist in LSPosed aktiviert\nGerät neu starten, um es zu laden</string>
+    <string name="status_waiting_system_details">Im System-Framework läuft HyperGO noch nicht\nDafür das Gerät neu starten</string>
     <string name="status_old_version">Alte Version</string>
     <string name="status_old_version_details">Im System läuft noch das alte HyperGO\nNach einem Geräteneustart läuft das neue</string>
     <string name="status_silent">Läuft nicht</string>

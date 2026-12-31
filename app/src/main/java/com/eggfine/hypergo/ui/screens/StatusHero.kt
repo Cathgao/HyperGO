@@ -86,6 +86,7 @@ import com.eggfine.hypergo.ui.light.canMove
 import com.eggfine.hypergo.ui.light.customInk
 import com.eggfine.hypergo.ui.light.everyFrame
 import com.eggfine.hypergo.ui.light.statusInk
+import com.eggfine.hypergo.ui.setupStepsDone
 import com.eggfine.hypergo.ui.status
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.Card
@@ -144,11 +145,20 @@ private fun statusText(state: HyperGoUiState, actions: StatusActions): StatusTex
         onAction = actions.onShowReason
     )
 
-    // The step that is left is explained below.
-    ModuleStatus.WAITING -> StatusText(
-        title = stringResource(R.string.status_waiting),
-        details = stringResource(R.string.status_waiting_details)
-    )
+    ModuleStatus.WAITING -> if (state.setupStepsDone != null) {
+        // The step that is left is explained below.
+        StatusText(
+            title = stringResource(R.string.status_waiting),
+            details = stringResource(R.string.status_waiting_details)
+        )
+    } else {
+        StatusText(
+            title = stringResource(R.string.status_waiting),
+            details = stringResource(R.string.status_waiting_system_details),
+            action = stringResource(R.string.reboot_phone_with_confirm),
+            onAction = actions.onRebootPhone
+        )
+    }
 
     ModuleStatus.OUTDATED -> StatusText(
         title = stringResource(R.string.status_old_version),

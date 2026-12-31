@@ -170,7 +170,7 @@ data class HyperGoUiState(
     /** A module that does not run yet needs its setup first, so only what is important gets in between. */
     val announcementOnHome: Announcement?
         get() = Announcements.forHome(announcements, seenAnnouncements, LocalDate.now())
-            ?.takeIf { it.isImportant || status != ModuleStatus.INACTIVE && status != ModuleStatus.WAITING }
+            ?.takeIf { it.isImportant || status != ModuleStatus.INACTIVE }
 
     val unseenAnnouncements: Int get() = announcements.count { it.id !in seenAnnouncements }
 

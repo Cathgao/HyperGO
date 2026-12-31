@@ -1853,6 +1853,7 @@
     <string name="status_show_reason">Voir pourquoi</string>
     <string name="status_waiting">À redémarrer</string>
     <string name="status_waiting_details">HyperGO est activé dans LSPosed\nRedémarrez le téléphone pour le charger</string>
+    <string name="status_waiting_system_details">HyperGO n’est pas encore actif dans le framework système\nRedémarrez le téléphone pour l’y lancer</string>
     <string name="status_old_version">Ancienne version</string>
     <string name="status_old_version_details">Le système utilise encore l’ancien HyperGO\nRedémarrez le téléphone pour passer au nouveau</string>
     <string name="status_silent">Inactif</string>
