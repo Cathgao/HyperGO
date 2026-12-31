@@ -214,6 +214,7 @@
     <string name="search_kw_set_high_risk">restricted settings ecm enhanced confirmation high-risk permissions sideload accessibility notification access overlay unknown sources Unlock</string>
     <string name="search_kw_set_direct_jump">direct jump overlay permission install unknown apps skip list straight high-risk pages</string>
     <string name="search_kw_set_never_sleep">never lock never turn off screen always on sleep time Unlock</string>
+    <string name="search_kw_fw_app_refresh_rate">refresh rate per app custom high fps hz 60 90 120 144 screen smooth lock frame rate</string>
     <string name="search_kw_set_wifi_pwd">wifi password wlan password plain text view wireless password</string>
     <string name="search_kw_set_usb_nodialog">usb popup file transfer default usb no chooser without</string>
     <string name="search_kw_set_google_debug">google settings gms cellular debug hidden settings entry Restore services</string>

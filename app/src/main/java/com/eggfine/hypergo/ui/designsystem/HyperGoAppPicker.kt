@@ -88,7 +88,7 @@ fun HyperGoAppPickerItem(
     val flyme = LocalFlymeControls.current
     HyperGoActionItem(
         title = title,
-        summary = if (packages.isEmpty() || !multiple && !flyme) summary else labels.joinToString(stringResource(R.string.list_separator)),
+        summary = if (packages.isEmpty() || !multiple && !flyme) summary.ifEmpty { null } else labels.joinToString(stringResource(R.string.list_separator)),
         trailingText = when {
             flyme -> null
             packages.isEmpty() -> stringResource(R.string.no_app_chosen)

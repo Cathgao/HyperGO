@@ -27,6 +27,7 @@ import com.eggfine.hypergo.hook.rules.ecosystem.VoiceTriggerHookStrategy
 import com.eggfine.hypergo.hook.rules.framework.AliveAodStrategy
 import com.eggfine.hypergo.hook.rules.framework.AliveFreezeStrategy
 import com.eggfine.hypergo.hook.rules.framework.AliveKeyguardStrategy
+import com.eggfine.hypergo.hook.rules.framework.AppRefreshRateStrategy
 import com.eggfine.hypergo.hook.rules.framework.CorePatchAndInstallStrategy
 import com.eggfine.hypergo.hook.rules.framework.DisplaySecurityAndPerfStrategy
 import com.eggfine.hypergo.hook.rules.framework.FlymeToneStrategy
@@ -130,6 +131,7 @@ internal object HookRegistry {
         ThemeKeepStrategy(),
         CorePatchAndInstallStrategy(),
         DisplaySecurityAndPerfStrategy(),
+        AppRefreshRateStrategy(),
         FreeformWindowStrategy(),
         LightLaunchStrategy(),
         TextMenuStrategy(),

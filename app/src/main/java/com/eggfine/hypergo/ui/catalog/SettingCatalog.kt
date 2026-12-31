@@ -4,6 +4,7 @@ import android.content.res.Resources
 import androidx.annotation.StringRes
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.RestartScope
+import com.eggfine.hypergo.hook.core.AppRefreshRates
 import com.eggfine.hypergo.hook.core.BatteryTempSource
 import com.eggfine.hypergo.hook.core.BatteryVisualStyle
 import com.eggfine.hypergo.hook.core.CcLayout
@@ -1054,6 +1055,17 @@ private fun MutableList<SettingEntry>.systemEntries() {
 
     system(HyperGoSubPage.DISPLAY_SOUND, RestartScope.SETTINGS, { settingsStorage }, { copy(settingsStorage = it) }) {
         switch(R.string.unlock_never_screen_timeout_option, { unlockNeverSleepOption }, { copy(unlockNeverSleepOption = it) })
+    }
+
+    // Followed by the hooks as it changes.
+    system(HyperGoSubPage.DISPLAY_SOUND, null, { framework }, { copy(framework = it) }) {
+        switch(R.string.app_refresh_rate, { appRefreshRateOn }, { copy(appRefreshRateOn = it) })
+        within(R.string.app_refresh_rate, { appRefreshRateOn }) {
+            entry(R.string.app_refresh_rate_apps, { appRefreshRates }, { copy(appRefreshRates = it) }) {
+                val count = AppRefreshRates.parse(it).size
+                if (count == 0) getString(R.string.no_app_chosen) else getString(R.string.apps_selected, count.toString())
+            }
+        }
     }
 
     system(HyperGoSubPage.DISPLAY_SOUND, RestartScope.PHONE, { framework }, { copy(framework = it) }) {

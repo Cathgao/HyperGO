@@ -46,6 +46,7 @@ private val PAGES_OF_STRATEGY: Map<String, List<HyperGoSubPage>> = mapOf(
     "settings_wireless_adb_keep_alive" to listOf(WIRELESS_DEBUGGING),
     "system_corepatch_and_install" to listOf(INSTALL),
     "system_display_security_and_perf" to listOf(DISPLAY_SOUND, LOCK_PRIVACY, BACKGROUND, APP_STORE, RECENTS, NOTIF_CONTROL_CENTER),
+    "system_app_refresh_rate" to listOf(DISPLAY_SOUND),
     "powerkeeper_thermal_and_bg" to listOf(BACKGROUND),
     "util_system_ime_fullscreen_bar" to listOf(KEYBOARD),
     "util_miui_phrase_clipboard_limits" to listOf(KEYBOARD),

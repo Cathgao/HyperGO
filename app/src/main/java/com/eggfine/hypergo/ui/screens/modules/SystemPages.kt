@@ -1,13 +1,19 @@
 package com.eggfine.hypergo.ui.screens.modules
 
+import android.hardware.display.DisplayManager
+import android.view.Display
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.eggfine.hypergo.R
+import com.eggfine.hypergo.data.InstalledApps
+import com.eggfine.hypergo.hook.core.AppRefreshRates
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
 import com.eggfine.hypergo.ui.designsystem.HyperGoAppPickerItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoCard
@@ -70,6 +76,24 @@ fun DisplayAndSoundPage(
         }
 
         item {
+            HyperGoSectionTitle(stringResource(R.string.refresh_rate))
+            HyperGoCard {
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.app_refresh_rate),
+                    summary = stringResource(R.string.app_refresh_rate_summary),
+                    checked = config.framework.appRefreshRateOn,
+                    onCheckedChange = { v -> onUpdate.framework { it.copy(appRefreshRateOn = v) } }
+                )
+                if (config.framework.appRefreshRateOn) {
+                    AppRefreshRateRows(config.framework.appRefreshRates) { rate, packages ->
+                        onUpdate.framework { it.copy(appRefreshRates = AppRefreshRates.assign(it.appRefreshRates, rate, packages)) }
+                    }
+                }
+            }
+            Spacer(Modifier.height(6.dp))
+        }
+
+        item {
             HyperGoSectionTitle(stringResource(R.string.fine_media_volume_control))
             HyperGoCard {
                 HyperGoSliderItem(
@@ -104,6 +128,29 @@ fun DisplayAndSoundPage(
                 )
             }
         }
+    }
+}
+
+/** The apps of each rate that the screen has, as an app can only be kept at one of these. */
+@Composable
+private fun AppRefreshRateRows(stored: String, onChoose: (rate: Int, packages: List<String>) -> Unit) {
+    val context = LocalContext.current
+    val offered = remember {
+        val display = context.getSystemService(DisplayManager::class.java)?.getDisplay(Display.DEFAULT_DISPLAY)
+        AppRefreshRates.offered(display?.supportedModes.orEmpty().map { it.refreshRate }, AppRefreshRates.official())
+    }
+    val chosen = remember(stored) { AppRefreshRates.parse(stored) }
+    // Those of another phone stay until they are removed, without doing anything.
+    for (rate in (offered + chosen.values).distinct().sorted()) {
+        HyperGoDivider()
+        HyperGoAppPickerItem(
+            title = stringResource(if (rate in offered) R.string.app_refresh_rate_up_to else R.string.app_refresh_rate_missing, rate),
+            summary = "",
+            value = InstalledApps.formatPackages(chosen.filterValues { it == rate }.keys.toList()),
+            multiple = true,
+            launchable = true,
+            onValueConfirm = { onChoose(rate, InstalledApps.parsePackages(it)) }
+        )
     }
 }
 

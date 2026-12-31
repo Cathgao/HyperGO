@@ -214,6 +214,7 @@
     <string name="search_kw_set_high_risk">paramètres restreints ecm confirmation renforcée autorisations haut risque sideload accessibilité accès notifications superposition sources inconnues parametres renforcee accessibilite acces Débloquer</string>
     <string name="search_kw_set_direct_jump">accès direct superposition autorisation installer applis inconnues ignorer liste acces haut risque</string>
     <string name="search_kw_set_never_sleep">jamais verrouiller éteindre écran toujours allumé délai mise en veille eteindre ecran allume delai Débloquer</string>
+    <string name="search_kw_fw_app_refresh_rate">fréquence rafraîchissement frequence rafraichissement par appli hz fps 60 90 120 144 fluide écran ecran images</string>
     <string name="search_kw_set_wifi_pwd">wifi wi-fi mot passe wlan texte clair voir afficher réseau reseau</string>
     <string name="search_kw_set_usb_nodialog">usb popup pop-up transfert fichiers défaut sans sélection defaut selection dialogue</string>
     <string name="search_kw_set_google_debug">paramètres google gms mobile cellulaire débogage masqué entrée parametres debogage masque entree Rétablir</string>

@@ -980,6 +980,12 @@
     <string name="force_advanced_materials_everywhere_summary">非対応の機種でもオンになり、バッテリーの消費が増えることがあります。初めて変更した後は端末を再起動してください</string>
     <string name="unlock_forced_dark_mode_allowlist">全アプリの強制ダークモードを許可</string>
     <string name="unlock_forced_dark_mode_allowlist_summary">システムのダークモード設定で、アプリごとにオンにできます</string>
+    <string name="refresh_rate">リフレッシュレート</string>
+    <string name="app_refresh_rate">アプリごとのリフレッシュレート</string>
+    <string name="app_refresh_rate_summary">選んだアプリの最大リフレッシュレートを、システムの上限の代わりに設定します。省電モード中は無効です。発熱時やアプリ自身の指定によって、さらに下がることがあります</string>
+    <string name="app_refresh_rate_apps">アプリごとの最大リフレッシュレート</string>
+    <string name="app_refresh_rate_up_to">最大 %1$s Hz</string>
+    <string name="app_refresh_rate_missing">%1$s Hz（この画面では使えません）</string>
     <string name="fine_media_volume_control">音量</string>
     <string name="custom_media_volume_steps">メディア音量の段階数をカスタマイズ</string>
     <string name="unit_steps">段階</string>

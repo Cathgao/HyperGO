@@ -980,6 +980,12 @@
     <string name="force_advanced_materials_everywhere_summary">تعمل أيضًا على الطرازات غير المدعومة، وقد تستهلك بطارية أكثر. أعد تشغيل الهاتف بعد أول تغيير</string>
     <string name="unlock_forced_dark_mode_allowlist">السماح بفرض الوضع الداكن لكل التطبيقات</string>
     <string name="unlock_forced_dark_mode_allowlist_summary">فعّله لكل تطبيق على حدة من إعدادات الوضع الداكن في النظام</string>
+    <string name="refresh_rate">معدل التحديث</string>
+    <string name="app_refresh_rate">معدل التحديث لكل تطبيق</string>
+    <string name="app_refresh_rate_summary">يحدد أعلى معدل للتطبيقات المختارة بدلًا من حد النظام. لا يعمل في وضع توفير الطاقة. قد ينخفض أكثر بسبب الحرارة أو بطلب من التطبيق نفسه</string>
+    <string name="app_refresh_rate_apps">أعلى معدل تحديث لكل تطبيق</string>
+    <string name="app_refresh_rate_up_to">حتى %1$s هرتز</string>
+    <string name="app_refresh_rate_missing">%1$s هرتز (غير متاح في هذه الشاشة)</string>
     <string name="fine_media_volume_control">مستوى الصوت</string>
     <string name="custom_media_volume_steps">تخصيص درجات صوت الوسائط</string>
     <string name="unit_steps">درجات</string>

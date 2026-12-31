@@ -214,6 +214,7 @@
     <string name="search_kw_set_high_risk">إعدادات محظورة مقيدة ecm تأكيد أذونات خطرة مخاطر تثبيت خارجي sideload تسهيل الاستخدام إمكانية الوصول الإشعارات العرض فوق مصادر غير معروفة اعدادات تاكيد اذونات امكانية الاشعارات اتاحة الاعدادات المحظورة</string>
     <string name="search_kw_set_direct_jump">انتقال مباشر إذن العرض فوق التطبيقات تثبيت تطبيقات غير معروفة تخطي القائمة اذن الى الاذونات الاعدادات الانتقال صفحات الخطرة</string>
     <string name="search_kw_set_never_sleep">عدم القفل أبدا عدم إطفاء الشاشة دائما مهلة السكون وقت ابدا اطفاء اتاحة الاعدادات</string>
+    <string name="search_kw_fw_app_refresh_rate">معدل التحديث لكل تطبيق هرتز اطارات 60 90 120 144 سلاسة الشاشة تردد</string>
     <string name="search_kw_set_wifi_pwd">wifi wlan واي فاي كلمة المرور كلمة السر نص عادي عرض لاسلكي اظهار الاعدادات كنص</string>
     <string name="search_kw_set_usb_nodialog">usb نافذة منبثقة نقل الملفات افتراضي دون اختيار الاعدادات الافتراضي</string>
     <string name="search_kw_set_google_debug">google جوجل إعدادات gms الخلوية الجوال تصحيح مخفي مدخل اعدادات الاعدادات استعادة خدمات وتصحيح</string>

@@ -214,6 +214,7 @@
     <string name="search_kw_set_high_risk">制限付き設定 ecm 高リスク 権限 サイドロード ユーザー補助 アクセシビリティ 通知へのアクセス 重ねて表示 オーバーレイ 提供元不明 ロック 解除</string>
     <string name="search_kw_set_direct_jump">直接 移動 重ねて表示 オーバーレイ 権限 不明なアプリ インストール リスト スキップ 高リスク権限 設定ページ</string>
     <string name="search_kw_set_never_sleep">ロックしない 消灯しない 画面自動消灯 スリープ 常時点灯 なし 無制限 時間 有効化</string>
+    <string name="search_kw_fw_app_refresh_rate">リフレッシュレート アプリ別 個別 高リフレッシュ フレームレート 60 90 120 144 Hz 滑らか 画面</string>
     <string name="search_kw_set_wifi_pwd">wifi wi-fi wlan パスワード 平文 表示 確認 見る</string>
     <string name="search_kw_set_usb_nodialog">usb ポップアップ ファイル転送 デフォルト 選択画面 非表示 充電 USB接続時にデフォルトモード 使用</string>
     <string name="search_kw_set_google_debug">google グーグル 設定 gms モバイル通信 デバッグ 隠し 項目 Googleサービス モバイル通信デバッグ 復元</string>
