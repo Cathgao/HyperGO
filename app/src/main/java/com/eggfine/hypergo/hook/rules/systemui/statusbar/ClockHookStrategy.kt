@@ -534,7 +534,9 @@ class ClockHookStrategy : HookStrategy {
         val segmentPace = if (sb.clockSegmentsEnabled) SegmentTokens.paceOf(sb.clockSegmentText) else null
         val geek = sb.clockGeekMode
         val statusBarSeconds = when {
-            segmentPace != null -> segmentPace == SegmentTokens.Pace.SECOND
+            // Without the weather there may be nothing left of them, and the usual clock is shown.
+            segmentPace != null && SegmentTokens.shown(sb.clockSegmentText, null).segments.isNotEmpty() ->
+                segmentPace == SegmentTokens.Pace.SECOND
             geek -> sb.clockPatternStatusBar.contains('s')
             else -> sb.clockShowSeconds
         }

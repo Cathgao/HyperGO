@@ -22,6 +22,9 @@ fun clockText(sb: StatusBarConfig, is24Hour: Boolean): SegmentText {
     )
 }
 
+/** The clock without its segments, for when all they show is weather that nobody knows: there is always a time. */
+internal fun plainClockText(sb: StatusBarConfig, is24Hour: Boolean): SegmentText = clockText(sb.copy(clockSegmentsEnabled = false), is24Hour)
+
 internal fun quickClockPattern(sb: StatusBarConfig, is24Hour: Boolean): String {
     val hour = when {
         is24Hour && sb.clockLeadingZero -> "HH"

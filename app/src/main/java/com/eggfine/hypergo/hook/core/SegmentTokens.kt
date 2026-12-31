@@ -123,15 +123,18 @@ object SegmentTokens {
         return false
     }
 
-    fun render(text: String, now: Date, locale: Locale, battery: BatteryValues?, weather: WeatherValues? = null): String {
-        var hasGaps = false
-        val out = TOKEN.replace(text) { match ->
+    /** For texts that cannot show the weather: its tokens stay as they were typed, like any other that is unknown. */
+    fun render(text: String, now: Date, locale: Locale, battery: BatteryValues?): String = fill(text, now, locale, battery, null)
+
+    /** With [weather], or without what is missing of it. */
+    fun render(text: String, now: Date, locale: Locale, battery: BatteryValues?, weather: WeatherValues?): String =
+        fill(withoutMissing(text, weather), now, locale, battery, weather)
+
+    private fun fill(text: String, now: Date, locale: Locale, battery: BatteryValues?, weather: WeatherValues?): String =
+        TOKEN.replace(text) { match ->
             val token = match.groupValues[1]
-            if (token in WEATHER_TOKENS) weatherValue(token, weather) ?: GAP.also { hasGaps = true }
-            else value(token, now, locale, battery) ?: match.value
+            weatherValue(token, weather) ?: value(token, now, locale, battery) ?: match.value
         }
-        return if (hasGaps) closeGaps(out) else out
-    }
 
     // region Weather
 
@@ -164,16 +167,29 @@ object SegmentTokens {
 
     /** Stands for a value that is not there. */
     private const val GAP = "\u0000"
-    private const val BETWEEN = """[\s·•|/\\,，、~–—-]*"""
-    private val GAP_IN_BRACKETS = Regex("""[(（\[]$BETWEEN(?:$GAP$BETWEEN)+[)）\]]""")
+    private const val BETWEEN = """[\s·•|/\\,，、~–—:：-]*"""
+    private val GAP_IN_BRACKETS = Regex("""[(（\[【「]$BETWEEN(?:$GAP$BETWEEN)+[)）\]】」]""")
     private val GAPS = Regex("""($BETWEEN)(?:$GAP$BETWEEN)+""")
+    private val COLON = Regex("[:：]")
 
-    /** What stood between two values stays only while there is one on either side. */
-    private fun closeGaps(text: String): String {
-        val open = GAP_IN_BRACKETS.replace(text) { GAP }
+    /**
+     * Takes the weather tokens without a value out of [text]. What stood between two values stays only while there is one on
+     * either side, and a colon only in front of what it announced. The others are still tokens here, as a value can begin
+     * with what looks like a separator: the minus of a temperature.
+     */
+    private fun withoutMissing(text: String, weather: WeatherValues?): String {
+        var isAnyMissing = false
+        val marked = TOKEN.replace(text) { match ->
+            val token = match.groupValues[1]
+            if (token in WEATHER_TOKENS && weatherValue(token, weather) == null) GAP.also { isAnyMissing = true } else match.value
+        }
+        if (!isAnyMissing) return text
+        val open = GAP_IN_BRACKETS.replace(marked) { GAP }
         return GAPS.replace(open) { gap ->
             if (gap.range.first == 0 || gap.range.last == open.lastIndex) ""
-            else gap.groupValues[1].ifEmpty { gap.value.substringAfterLast(GAP) }
+            else COLON.replace(gap.groupValues[1], "")
+                .ifEmpty { COLON.replace(gap.value.substringAfterLast(GAP), "") }
+                .ifEmpty { if (COLON.containsMatchIn(gap.value)) " " else "" }
         }
     }
 

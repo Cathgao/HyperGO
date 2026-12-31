@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.database.ContentObserver
 import android.net.Uri
+import android.os.CancellationSignal
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.Looper
@@ -33,11 +34,21 @@ internal object WeatherSource {
     private val followers = HashMap<Any, () -> Unit>()
     private var reader: Reader? = null
     private var weather: WeatherValues? = null
+    private var weatherAt = 0L
 
-    /** What is known by now. [onChange] is called whenever that is something else, until [release]. */
+    /**
+     * What is known by now. [onChange] is called whenever that is something else, until [release]. To be asked with every
+     * minute, as a value that is too old only goes then.
+     */
     fun follow(context: Context, owner: Any, onChange: () -> Unit): WeatherValues? {
         followers[owner] = onChange
-        if (reader == null) reader = Reader(context.applicationContext ?: context).also { it.start() }
+        val now = SystemClock.elapsedRealtime()
+        // The call may never come back. What was known is too old by now, and another reader gets to try.
+        if (reader?.isStuck == true && now - weatherAt > KEEP_MS) drop()
+        if (reader == null) {
+            weatherAt = now
+            reader = Reader(context.applicationContext ?: context).also { it.start() }
+        }
         return weather
     }
 
@@ -49,20 +60,29 @@ internal object WeatherSource {
     }
 
     private val stopUnused = Runnable {
-        if (followers.isNotEmpty()) return@Runnable
+        if (followers.isEmpty()) drop()
+    }
+
+    private fun drop() {
         reader?.stop()
         reader = null
         weather = null
     }
 
     private fun publish(from: Reader, values: WeatherValues?) {
-        if (from !== reader || values == weather) return
+        if (from !== reader) return
+        weatherAt = SystemClock.elapsedRealtime()
+        if (values == weather) return
         weather = values
         followers.values.toList().forEach { it() }
     }
 
-    /** Everything but [start] and [stop] runs on its own thread. */
+    /** Everything but [start], [stop] and [isStuck] belongs to its own thread. */
     private class Reader(private val context: Context) {
+        /** The weather app has not answered for far longer than it should take. Main thread only. */
+        var isStuck = false
+            private set
+
         private val thread = HandlerThread("HyperGO-weather", Process.THREAD_PRIORITY_BACKGROUND).apply { start() }
         private val handler = Handler(thread.looper)
         private val power = context.getSystemService(PowerManager::class.java)
@@ -150,7 +170,7 @@ internal object WeatherSource {
             observe()
             val told = wasTold
             wasTold = false
-            val answer = runCatching { query() }
+            val answer = runCatching { queryInTime() }
             val now = SystemClock.elapsedRealtime()
             val values = answer.getOrNull()?.values
             val result = when {
@@ -173,11 +193,28 @@ internal object WeatherSource {
 
         private class Answer(val values: WeatherValues?)
 
+        private fun queryInTime(): Answer? {
+            val cancel = CancellationSignal()
+            val late = Runnable {
+                isStuck = true
+                // The app is free to ignore it, so nothing relies on this.
+                cancel.cancel()
+            }
+            main.postDelayed(late, TIMEOUT_MS)
+            try {
+                return query(cancel)
+            } finally {
+                main.removeCallbacks(late)
+                // There as well, or it could overtake the one that is just running.
+                main.post { isStuck = false }
+            }
+        }
+
         /** Null while the app does not answer, for one because its terms have not been accepted. */
-        private fun query(): Answer? =
+        private fun query(cancel: CancellationSignal): Answer? =
             // Unstable: if the app ends in the middle of it, SystemUI does not go with it.
             own.contentResolver.acquireUnstableContentProviderClient(ALL)?.use { client ->
-                client.query(STORED, null, null, null, null)?.use { cursor ->
+                client.query(STORED, null, null, null, null, cancel)?.use { cursor ->
                     if (!cursor.moveToFirst()) return@use Answer(null)
                     Answer(WeatherValues.of { name ->
                         cursor.getColumnIndex(name).takeIf { it >= 0 && !cursor.isNull(it) }?.let(cursor::getString)
@@ -193,6 +230,7 @@ internal object WeatherSource {
 
     private const val USER_SWITCHED = "android.intent.action.USER_SWITCHED"
     private const val UIDS_PER_USER = 100_000
+    private const val TIMEOUT_MS = 10_000L
     private const val LINGER_MS = 5 * 60_000L
     private const val KEEP_MS = 2 * 60 * 60_000L
 }
