@@ -478,6 +478,19 @@ fun ShareAndSearchPage(
 ) {
     HyperGoPageList(contentPadding, modifier) {
         item {
+            HyperGoSectionTitle(stringResource(R.string.section_share_apps))
+            HyperGoCard {
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.share_app_from_launcher),
+                    summary = stringResource(R.string.share_app_from_launcher_summary),
+                    checked = config.shareSearchNfc.shareAppFromLauncher,
+                    onCheckedChange = { v -> onUpdate.shareSearchNfc { it.copy(shareAppFromLauncher = v) } }
+                )
+            }
+            Spacer(Modifier.height(6.dp))
+        }
+
+        item {
             HyperGoSectionTitle(stringResource(R.string.section_share_sheet))
             HyperGoCard {
                 HyperGoSwitchItem(

@@ -3,6 +3,7 @@ package com.eggfine.hypergo.ui.share
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.graphics.Bitmap
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -185,13 +186,16 @@ internal object SharedFiles {
         return File(folder, "HyperGO_$title.$extension").also(write)
     }
 
-    fun share(context: Context, file: File, type: String): Boolean = runCatching {
-        val uri = FileProvider.getUriForFile(context, "${context.packageName}.updates", file)
+    fun share(context: Context, file: File, type: String): Boolean =
+        runCatching { FileProvider.getUriForFile(context, "${context.packageName}.updates", file) }.getOrNull()
+            ?.let { share(context, it, file.name, type) } == true
+
+    fun share(context: Context, uri: Uri, name: String, type: String): Boolean = runCatching {
         val send = Intent(Intent.ACTION_SEND)
             .setType(type)
             .putExtra(Intent.EXTRA_STREAM, uri)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        send.clipData = ClipData.newRawUri(file.name, uri)
+        send.clipData = ClipData.newRawUri(name, uri)
         context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }.isSuccess
 }

@@ -221,6 +221,7 @@
     <string name="search_kw_stg_android_data">android/data obb saf التخزين الخارجي مجلد وصول اتاحة الى</string>
     <string name="search_kw_stg_file_single_line">مدير الملفات fileexplorer سطر واحد امتداد ضغط مطول نسخ اسم الملف اسماء المطول بسطر ونسخها بالضغط</string>
     <string name="search_kw_stg_photopicker">أداة اختيار الصور منتقي photopicker الملفات الأصلية get_content اداة الاصلية تجاوز النظام</string>
+    <string name="search_kw_ssn_share_app">مشاركة تطبيق apk apks حزمة تصدير استخراج إرسال ضغط مطول أيقونة الشاشة الرئيسية قائمة ايقونة ارسال</string>
     <string name="search_kw_ssn_share_xiaoai">لوحة المشاركة xiaoai تثبيت الشاشة الخلفية مثبت intentresolver اسال إزالة أعلى</string>
     <string name="search_kw_ssn_share_aosp">المشاركة الأصلية aosp نظيفة بسيطة لوحة الاصلية البسيطة</string>
     <string name="search_kw_ssn_share_pin_pkgs">المشاركة ترتيب تثبيت إخفاء تطبيقات المشاركة اخفاء المثبتة اعلى</string>

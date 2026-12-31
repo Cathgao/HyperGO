@@ -1377,6 +1377,16 @@
     <string name="switch_data_automatically_during_volte_calls_summary">副卡通话时由它临时提供网络，结束后切回</string>
     <string name="disable_non_data_sim_5g">阻止非上网卡使用 5G</string>
     <string name="disable_non_data_sim_5g_summary">换上网卡时 5G 会跟着换过去。关闭这一项后，两张卡的 5G 状态与上网卡一致</string>
+    <string name="section_share_apps">分享应用</string>
+    <string name="share_app_from_launcher">从桌面图标分享安装包</string>
+    <string name="share_app_from_launcher_summary">长按图标，在菜单里点「分享安装包」。系统自带的应用更新过才有这一项</string>
+    <string name="share_app_item">分享安装包</string>
+    <string name="share_app_packing">正在打包「%1$s」</string>
+    <string name="share_app_packing_summary">这个应用由 %1$d 个文件组成，会合成一个 .apks 文件</string>
+    <string name="share_app_bundle_hint">对方要用支持 .apks 的安装工具才能安装</string>
+    <string name="share_app_unreadable">读不到这个应用的安装包</string>
+    <string name="share_app_no_space">存储空间不够，打包这个应用需要 %1$s</string>
+    <string name="share_app_failed">没能分享这个应用，请再试一次</string>
     <string name="section_share_sheet">分享面板</string>
     <string name="block_pinned_ask_xiaoai_rear_display">阻止「问小爱」和「贴背屏」置顶</string>
     <string name="block_pinned_ask_xiaoai_rear_display_summary">两项仍在列表中，但不再固定在最前</string>

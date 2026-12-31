@@ -1377,6 +1377,16 @@
     <string name="switch_data_automatically_during_volte_calls_summary">Die Zweit-SIM stellt während ihrer Anrufe die mobilen Daten bereit, danach wird zurückgewechselt</string>
     <string name="disable_non_data_sim_5g">5G auf der SIM ohne mobile Daten blockieren</string>
     <string name="disable_non_data_sim_5g_summary">5G wechselt mit, wenn du die Daten-SIM änderst. Nach dem Ausschalten haben beide SIMs dieselbe 5G-Einstellung wie die Daten-SIM</string>
+    <string name="section_share_apps">Apps teilen</string>
+    <string name="share_app_from_launcher">App-Paket über das Symbol teilen</string>
+    <string name="share_app_from_launcher_summary">Symbol gedrückt halten und im Menü „Paket teilen“ wählen. Mitgelieferte System-Apps haben den Eintrag erst nach einem Update</string>
+    <string name="share_app_item">Paket teilen</string>
+    <string name="share_app_packing">%1$s wird gepackt</string>
+    <string name="share_app_packing_summary">Diese App besteht aus %1$d Dateien, die in eine .apks-Datei kommen</string>
+    <string name="share_app_bundle_hint">Zum Installieren wird ein Programm benötigt, das .apks-Dateien öffnen kann</string>
+    <string name="share_app_unreadable">Das Paket dieser App konnte nicht gelesen werden</string>
+    <string name="share_app_no_space">Zu wenig Speicherplatz. Zum Packen dieser App werden %1$s benötigt</string>
+    <string name="share_app_failed">Die App konnte nicht geteilt werden. Versuche es noch einmal</string>
     <string name="section_share_sheet">Teilen-Menü</string>
     <string name="block_pinned_ask_xiaoai_rear_display">Anheften von „XiaoAi fragen“ und „Rückdisplay“ blockieren</string>
     <string name="block_pinned_ask_xiaoai_rear_display_summary">Beide bleiben in der Liste, stehen aber nicht mehr fest an erster Stelle</string>
