@@ -181,6 +181,7 @@
     <string name="search_kw_sec_app_info_geek">appli application détails infos apk chemin uid minsdk targetsdk appuyer icône lancer details icone avancées l’appli lancement appui</string>
     <string name="search_kw_sec_sys_app_net">appli système application réseau bloquer économie énergie accès internet contrôle systeme reseau economie energie acces controle</string>
     <string name="search_kw_sec_bubble_wl">bulle notification flottante conversation liste blanche autorisation Sécurité</string>
+    <string name="search_kw_sec_lock_screen_pin">écran de verrouillage code pin clavier chiffres mélanger aléatoire regards indiscrets ecran melanger aleatoire</string>
     <string name="search_kw_sec_applock_pin">verrouillage applis applications code pin clavier mélanger aléatoire regards indiscrets melanger aleatoire</string>
     <string name="search_kw_sec_low_bat_20" formatted="false">batterie faible popup pop-up alerte 20% économie énergie rappel bloquer dialogue economie energie Sécurité</string>
     <string name="search_kw_sec_bat_screen">batterie consommation classement utilisation écran durée allumage temps sot matériel ecran duree materiel Sécurité d’allumage</string>

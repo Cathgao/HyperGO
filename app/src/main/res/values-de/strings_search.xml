@@ -181,6 +181,7 @@
     <string name="search_kw_sec_app_info_geek">app details app-infos apk pfad uid minsdk targetsdk symbol tippen starten Erweiterte per</string>
     <string name="search_kw_sec_sys_app_net">system app netzwerk blockieren energiesparen internet zugriff steuern Energiekontrolle</string>
     <string name="search_kw_sec_bubble_wl">bubbles bubble benachrichtigung schwebend blase unterhaltung sprechblase zulassungsliste whitelist Sicherheits-App freigeben</string>
+    <string name="search_kw_sec_lock_screen_pin">sperrbildschirm pin tastenfeld ziffern mischen zufällig abschauen entsperren</string>
     <string name="search_kw_sec_applock_pin">app sperre app-sperre pin tastenfeld mischen zufällig abschauen</string>
     <string name="search_kw_sec_low_bat_20" formatted="false">akku schwach niedriger akkustand popup pop-up 20% batterie energiesparen hinweis dialog blockieren Sicherheits-App</string>
     <string name="search_kw_sec_bat_screen">akkunutzung akkuverbrauch rangliste bildschirm verbrauch display-an-zeit bildschirmzeit screen-on sot akku hardware Sicherheits-App</string>

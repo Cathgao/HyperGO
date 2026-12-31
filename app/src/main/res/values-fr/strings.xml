@@ -929,6 +929,8 @@
     <string name="network_and_power_control_system_apps_summary">Réglez aussi les données mobiles, le Wi-Fi et l’économie d’énergie en arrière-plan des applis système</string>
     <string name="unlock_bubble_notification_allowlist">Autoriser les bulles pour toutes les applis</string>
     <string name="unlock_bubble_notification_allowlist_summary">Ne se limite plus à la liste du système</string>
+    <string name="shuffle_lock_screen_keypad">Mélanger le clavier du code PIN de l’écran de verrouillage</string>
+    <string name="shuffle_lock_screen_keypad_summary">Les chiffres changent de place chaque fois que l’écran de verrouillage demande votre code, pour que personne ne puisse le lire. Le clavier du code PIN de la SIM ne change pas</string>
     <string name="shuffle_app_lock_keypad">Mélanger le clavier du verrouillage des applis</string>
     <string name="shuffle_app_lock_keypad_summary">Les chiffres changent de place à chaque saisie, pour que personne ne puisse lire votre code</string>
     <string name="hide_20_percent_low_battery_dialog" formatted="false">Masquer l’alerte de batterie faible à 20 %</string>

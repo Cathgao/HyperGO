@@ -929,6 +929,8 @@
     <string name="network_and_power_control_system_apps_summary">시스템 앱에도 모바일 데이터, Wi-Fi, 백그라운드 절전을 설정할 수 있습니다</string>
     <string name="unlock_bubble_notification_allowlist">모든 앱의 버블 알림 허용</string>
     <string name="unlock_bubble_notification_allowlist_summary">시스템 목록에 없는 앱도 사용할 수 있습니다</string>
+    <string name="shuffle_lock_screen_keypad">잠금 화면 PIN 키패드 섞기</string>
+    <string name="shuffle_lock_screen_keypad_summary">잠금 화면에서 PIN을 입력할 때마다 숫자 위치가 바뀌어 다른 사람이 알아볼 수 없습니다. SIM PIN 키패드는 그대로입니다</string>
     <string name="shuffle_app_lock_keypad">앱 잠금 키패드 섞기</string>
     <string name="shuffle_app_lock_keypad_summary">입력할 때마다 숫자 위치가 바뀌어 다른 사람이 PIN을 알아볼 수 없습니다</string>
     <string name="hide_20_percent_low_battery_dialog" formatted="false">20% 배터리 부족 대화상자 숨기기</string>

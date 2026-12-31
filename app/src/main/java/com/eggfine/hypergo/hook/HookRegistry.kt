@@ -80,6 +80,7 @@ import com.eggfine.hypergo.hook.rules.storage.FileExplorerHookStrategy
 import com.eggfine.hypergo.hook.rules.storage.PhotoPickerHookStrategy
 import com.eggfine.hypergo.hook.rules.subscreen.PersonalAssistantSubScreenStrategy
 import com.eggfine.hypergo.hook.rules.subscreen.SubScreenCenterHookStrategy
+import com.eggfine.hypergo.hook.rules.systemui.LockKeypadStrategy
 import com.eggfine.hypergo.hook.rules.systemui.ToneClockStrategy
 import com.eggfine.hypergo.hook.rules.systemui.notifcc.CellularDetailFiveGStrategy
 import com.eggfine.hypergo.hook.rules.systemui.notifcc.PluginControlCenterStrategy
@@ -222,6 +223,7 @@ internal object HookRegistry {
         return listOf(
             ClockHookStrategy(),
             ToneClockStrategy(),
+            LockKeypadStrategy(),
             StatusBarRowLayoutStrategy(),
             SystemIconExtras.Strategy(),
             CellularTypeAndVisibilityStrategy(),

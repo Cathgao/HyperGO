@@ -181,6 +181,7 @@
     <string name="search_kw_sec_app_info_geek">app details apk path uid minsdk targetsdk tap icon launch Advanced</string>
     <string name="search_kw_sec_sys_app_net">system app network block system app power saving internet access control</string>
     <string name="search_kw_sec_bubble_wl">bubble notification floating bubble conversation bubble allowlist whitelist Security Unlock</string>
+    <string name="search_kw_sec_lock_screen_pin">lock screen pin keypad numeric password shuffle scramble random digits shoulder surfing</string>
     <string name="search_kw_sec_applock_pin">app lock pin keypad shuffle random shoulder surfing</string>
     <string name="search_kw_sec_low_bat_20" formatted="false">low battery popup 20% battery power saving reminder block dialog Security</string>
     <string name="search_kw_sec_bat_screen">battery usage ranking screen usage screen-on time sot battery hardware Security</string>

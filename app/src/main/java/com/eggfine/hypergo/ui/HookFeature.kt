@@ -91,6 +91,7 @@ private val PAGES_OF_STRATEGY: Map<String, List<HyperGoSubPage>> = mapOf(
     "flyme_ring" to listOf(FLYME_RINGS),
     "flyme_tone" to listOf(FLYME_TONES),
     "flyme_tone_clock" to listOf(FLYME_TONES),
+    "lock_screen_keypad" to listOf(LOCK_PRIVACY),
     "ecosystem_nfc" to listOf(SIM_NFC),
     "ecosystem_tsmclient" to listOf(SIM_NFC),
     "ecosystem_simactivate" to listOf(SIM_NFC),

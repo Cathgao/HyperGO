@@ -181,6 +181,7 @@
     <string name="search_kw_sec_app_info_geek">앱 정보 세부정보 apk 경로 uid minsdk targetsdk 아이콘 탭 실행 고급 탭하여</string>
     <string name="search_kw_sec_sys_app_net">시스템 앱 네트워크 차단 시스템 앱 절전 인터넷 연결 제어</string>
     <string name="search_kw_sec_bubble_wl">버블 알림 플로팅 버블 대화창 말풍선 허용 목록 화이트리스트 보안 앱 제한 해제</string>
+    <string name="search_kw_sec_lock_screen_pin">잠금 화면 잠금화면 pin 비밀번호 키패드 섞기 무작위 랜덤 훔쳐보기</string>
     <string name="search_kw_sec_applock_pin">앱 잠금 pin 키패드 섞기 무작위 랜덤 훔쳐보기</string>
     <string name="search_kw_sec_low_bat_20" formatted="false">배터리 부족 팝업 20% 배터리 절전 알림 대화상자 차단 보안 앱</string>
     <string name="search_kw_sec_bat_screen">배터리 사용량 순위 화면 사용량 화면 켜짐 시간 sot 하드웨어 보안 앱</string>

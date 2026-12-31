@@ -929,6 +929,8 @@
     <string name="network_and_power_control_system_apps_summary">システムアプリにも、モバイルデータ、Wi-Fi、バックグラウンドの省電力を設定できます</string>
     <string name="unlock_bubble_notification_allowlist">全アプリのバブル通知を許可</string>
     <string name="unlock_bubble_notification_allowlist_summary">システムのリストにないアプリでも使えるようになります</string>
+    <string name="shuffle_lock_screen_keypad">ロック画面のPINキー配列をシャッフル</string>
+    <string name="shuffle_lock_screen_keypad_summary">ロック画面でPINを求められるたびに数字の位置が変わり、盗み見されにくくなります。SIMのPIN入力画面は変わりません</string>
     <string name="shuffle_app_lock_keypad">アプリロックのキー配列をシャッフル</string>
     <string name="shuffle_app_lock_keypad_summary">入力するたびに数字の位置が変わり、PINを盗み見されにくくなります</string>
     <string name="hide_20_percent_low_battery_dialog" formatted="false">残量20%の低バッテリー警告を非表示</string>
