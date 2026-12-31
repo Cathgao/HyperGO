@@ -64,37 +64,34 @@ import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Activity
 import top.yukonga.miuix.kmp.icon.symbol.Address
 import top.yukonga.miuix.kmp.icon.symbol.AllSdCardData
-import top.yukonga.miuix.kmp.icon.symbol.AppSettings
-import top.yukonga.miuix.kmp.icon.symbol.Battery
+import top.yukonga.miuix.kmp.icon.symbol.ArrowUp
+import top.yukonga.miuix.kmp.icon.symbol.BatteryFill
 import top.yukonga.miuix.kmp.icon.symbol.BluetoothHeadphones
 import top.yukonga.miuix.kmp.icon.symbol.Car
-import top.yukonga.miuix.kmp.icon.symbol.Carrier
+import top.yukonga.miuix.kmp.icon.symbol.ClockFill
 import top.yukonga.miuix.kmp.icon.symbol.Compass
 import top.yukonga.miuix.kmp.icon.symbol.ConnectionSpeed
 import top.yukonga.miuix.kmp.icon.symbol.ControlCenter
 import top.yukonga.miuix.kmp.icon.symbol.Custom
 import top.yukonga.miuix.kmp.icon.symbol.Device
 import top.yukonga.miuix.kmp.icon.symbol.DigitalStatistics
-import top.yukonga.miuix.kmp.icon.symbol.DisplayBrightness
 import top.yukonga.miuix.kmp.icon.symbol.EditSelection
 import top.yukonga.miuix.kmp.icon.symbol.FileDownloads
 import top.yukonga.miuix.kmp.icon.symbol.FolderFill
 import top.yukonga.miuix.kmp.icon.symbol.HapticIntensity
 import top.yukonga.miuix.kmp.icon.symbol.HighRiskCall
-import top.yukonga.miuix.kmp.icon.symbol.HomeScreen
+import top.yukonga.miuix.kmp.icon.symbol.HomeFill
 import top.yukonga.miuix.kmp.icon.symbol.Hotspot
 import top.yukonga.miuix.kmp.icon.symbol.HtmlViewer
-import top.yukonga.miuix.kmp.icon.symbol.IcSplitScreenVertical
 import top.yukonga.miuix.kmp.icon.symbol.Key
 import top.yukonga.miuix.kmp.icon.symbol.Keyboard
-import top.yukonga.miuix.kmp.icon.symbol.LockScreen
+import top.yukonga.miuix.kmp.icon.symbol.LockFill
 import top.yukonga.miuix.kmp.icon.symbol.MobileNetwork
 import top.yukonga.miuix.kmp.icon.symbol.Notifications
 import top.yukonga.miuix.kmp.icon.symbol.NotificationsStatusBar
 import top.yukonga.miuix.kmp.icon.symbol.OuterScreenApps
 import top.yukonga.miuix.kmp.icon.symbol.Phone
 import top.yukonga.miuix.kmp.icon.symbol.PhoneBackupRestore
-import top.yukonga.miuix.kmp.icon.symbol.Privacy
 import top.yukonga.miuix.kmp.icon.symbol.Promotions
 import top.yukonga.miuix.kmp.icon.symbol.RearScreen
 import top.yukonga.miuix.kmp.icon.symbol.RecentTasks
@@ -102,20 +99,23 @@ import top.yukonga.miuix.kmp.icon.symbol.RepairMode
 import top.yukonga.miuix.kmp.icon.symbol.Reset
 import top.yukonga.miuix.kmp.icon.symbol.Rocket
 import top.yukonga.miuix.kmp.icon.symbol.ScreenSize
-import top.yukonga.miuix.kmp.icon.symbol.Security1
-import top.yukonga.miuix.kmp.icon.symbol.SecurityStatus
+import top.yukonga.miuix.kmp.icon.symbol.SecurityBolt
+import top.yukonga.miuix.kmp.icon.symbol.SecurityCheckFill
+import top.yukonga.miuix.kmp.icon.symbol.SettingsFill
+import top.yukonga.miuix.kmp.icon.symbol.ShowFill
 import top.yukonga.miuix.kmp.icon.symbol.SignalStrength
 import top.yukonga.miuix.kmp.icon.symbol.SmallWindow
 import top.yukonga.miuix.kmp.icon.symbol.SmallWindowFold
-import top.yukonga.miuix.kmp.icon.symbol.Sort1
-import top.yukonga.miuix.kmp.icon.symbol.SuperXiaoai
+import top.yukonga.miuix.kmp.icon.symbol.Sort
+import top.yukonga.miuix.kmp.icon.symbol.SplitScreenVertical
+import top.yukonga.miuix.kmp.icon.symbol.StoreFill
+import top.yukonga.miuix.kmp.icon.symbol.SunFill
+import top.yukonga.miuix.kmp.icon.symbol.SuperXiaoAi
 import top.yukonga.miuix.kmp.icon.symbol.SystemPersonalization
-import top.yukonga.miuix.kmp.icon.symbol.SystemUpdate
 import top.yukonga.miuix.kmp.icon.symbol.Theme
 import top.yukonga.miuix.kmp.icon.symbol.TopNavigation
 import top.yukonga.miuix.kmp.icon.symbol.Unlock
 import top.yukonga.miuix.kmp.icon.symbol.Wlan
-import top.yukonga.miuix.kmp.icon.symbol.WorldClock
 import top.yukonga.miuix.kmp.symbol.VariableSymbol
 import top.yukonga.miuix.kmp.symbol.toImageVector
 
@@ -133,22 +133,22 @@ private val HyperGoSubPage.symbol: VariableSymbol
     get() = when (this) {
         HyperGoSubPage.STATUS_BAR -> MiuixIcons.Symbol.NotificationsStatusBar
         HyperGoSubPage.LAYOUT -> MiuixIcons.Symbol.ScreenSize
-        HyperGoSubPage.DUAL_ROW -> MiuixIcons.Symbol.IcSplitScreenVertical
-        HyperGoSubPage.FUSED_ICON -> MiuixIcons.Symbol.Battery
-        HyperGoSubPage.ICON_VISIBILITY -> MiuixIcons.Symbol.Privacy
-        HyperGoSubPage.ICON_ARRANGEMENT -> MiuixIcons.Symbol.Sort1
+        HyperGoSubPage.DUAL_ROW -> MiuixIcons.Symbol.SplitScreenVertical
+        HyperGoSubPage.FUSED_ICON -> MiuixIcons.Symbol.BatteryFill
+        HyperGoSubPage.ICON_VISIBILITY -> MiuixIcons.Symbol.ShowFill
+        HyperGoSubPage.ICON_ARRANGEMENT -> MiuixIcons.Symbol.Sort
         HyperGoSubPage.TAP_GESTURES -> MiuixIcons.Symbol.HapticIntensity
-        HyperGoSubPage.CLOCK -> MiuixIcons.Symbol.WorldClock
+        HyperGoSubPage.CLOCK -> MiuixIcons.Symbol.ClockFill
         HyperGoSubPage.FONT -> MiuixIcons.Symbol.EditSelection
         HyperGoSubPage.MOBILE -> MiuixIcons.Symbol.SignalStrength
         HyperGoSubPage.STACKED_SIGNAL -> MiuixIcons.Symbol.DigitalStatistics
         HyperGoSubPage.NETWORK_TYPE -> MiuixIcons.Symbol.MobileNetwork
         HyperGoSubPage.WIFI -> MiuixIcons.Symbol.Wlan
         HyperGoSubPage.NET_SPEED -> MiuixIcons.Symbol.ConnectionSpeed
-        HyperGoSubPage.BATTERY -> MiuixIcons.Symbol.Battery
+        HyperGoSubPage.BATTERY -> MiuixIcons.Symbol.BatteryFill
         HyperGoSubPage.BATTERY_INFO -> MiuixIcons.Symbol.Activity
         HyperGoSubPage.HYPERISLAND -> MiuixIcons.Symbol.TopNavigation
-        HyperGoSubPage.HOME_GESTURES -> MiuixIcons.Symbol.HomeScreen
+        HyperGoSubPage.HOME_GESTURES -> MiuixIcons.Symbol.HomeFill
         HyperGoSubPage.NOTIF_CONTROL_CENTER, HyperGoSubPage.CC_LAYOUT -> MiuixIcons.Symbol.ControlCenter
         HyperGoSubPage.GESTURE_BAR -> MiuixIcons.Symbol.PhoneBackupRestore
         HyperGoSubPage.FLYME, HyperGoSubPage.FLYME_MBACK, HyperGoSubPage.FLYME_HOVER,
@@ -163,7 +163,7 @@ private val HyperGoSubPage.symbol: VariableSymbol
         HyperGoSubPage.FLOATING_WINDOWS -> MiuixIcons.Symbol.SmallWindow
         HyperGoSubPage.AI_DEVICES,
         HyperGoSubPage.AI_KEY,
-        HyperGoSubPage.HYPER_AI -> MiuixIcons.Symbol.SuperXiaoai
+        HyperGoSubPage.HYPER_AI -> MiuixIcons.Symbol.SuperXiaoAi
         HyperGoSubPage.BLUETOOTH_AUDIO -> MiuixIcons.Symbol.BluetoothHeadphones
         HyperGoSubPage.HYPER_CONNECT -> MiuixIcons.Symbol.Device
         HyperGoSubPage.CARWITH -> MiuixIcons.Symbol.Car
@@ -172,19 +172,19 @@ private val HyperGoSubPage.symbol: VariableSymbol
         HyperGoSubPage.INSTALL -> MiuixIcons.Symbol.Unlock
         HyperGoSubPage.PACKAGE_INSTALLER -> MiuixIcons.Symbol.FileDownloads
         HyperGoSubPage.ADS -> MiuixIcons.Symbol.Promotions
-        HyperGoSubPage.APP_STORE -> MiuixIcons.Symbol.Carrier
-        HyperGoSubPage.UPDATER -> MiuixIcons.Symbol.SystemUpdate
+        HyperGoSubPage.APP_STORE -> MiuixIcons.Symbol.StoreFill
+        HyperGoSubPage.UPDATER -> MiuixIcons.Symbol.ArrowUp
         HyperGoSubPage.BROWSER -> MiuixIcons.Symbol.Compass
         HyperGoSubPage.THEMES -> MiuixIcons.Symbol.SystemPersonalization
         HyperGoSubPage.FONT_WORKSHOP -> MiuixIcons.Symbol.Custom
-        HyperGoSubPage.PRIVACY -> MiuixIcons.Symbol.SecurityStatus
+        HyperGoSubPage.PRIVACY -> MiuixIcons.Symbol.SecurityCheckFill
         HyperGoSubPage.ANTI_FRAUD -> MiuixIcons.Symbol.HighRiskCall
         HyperGoSubPage.PERMISSIONS -> MiuixIcons.Symbol.Key
-        HyperGoSubPage.LOCK_PRIVACY -> MiuixIcons.Symbol.LockScreen
+        HyperGoSubPage.LOCK_PRIVACY -> MiuixIcons.Symbol.LockFill
         HyperGoSubPage.SYSTEM,
-        HyperGoSubPage.SYSTEM_SETTINGS -> MiuixIcons.Symbol.AppSettings
+        HyperGoSubPage.SYSTEM_SETTINGS -> MiuixIcons.Symbol.SettingsFill
         HyperGoSubPage.MY_DEVICE -> MiuixIcons.Symbol.Phone
-        HyperGoSubPage.DISPLAY_SOUND -> MiuixIcons.Symbol.DisplayBrightness
+        HyperGoSubPage.DISPLAY_SOUND -> MiuixIcons.Symbol.SunFill
         HyperGoSubPage.BACKGROUND -> MiuixIcons.Symbol.Rocket
         HyperGoSubPage.WIRELESS_DEBUGGING -> MiuixIcons.Symbol.HtmlViewer
         HyperGoSubPage.CALLS_MESSAGES -> MiuixIcons.Symbol.Phone
@@ -194,7 +194,7 @@ private val HyperGoSubPage.symbol: VariableSymbol
         HyperGoSubPage.SHARE_SEARCH -> MiuixIcons.Symbol.Address
         HyperGoSubPage.SCOPE_HOT_RELOAD -> MiuixIcons.Symbol.Hotspot
         HyperGoSubPage.DIAGNOSTICS_LOGS, HyperGoSubPage.FULL_LOG, HyperGoSubPage.ADVANCED_TOOLS,
-        HyperGoSubPage.SHARE_SETTINGS, HyperGoSubPage.IMPORT_SETTINGS -> MiuixIcons.Symbol.Security1
+        HyperGoSubPage.SHARE_SETTINGS, HyperGoSubPage.IMPORT_SETTINGS -> MiuixIcons.Symbol.SecurityBolt
         HyperGoSubPage.MODIFIED -> MiuixIcons.Symbol.RepairMode
         HyperGoSubPage.ANNOUNCEMENTS -> MiuixIcons.Symbol.Notifications
         HyperGoSubPage.APPEARANCE, HyperGoSubPage.LIGHT_WORKSHOP -> MiuixIcons.Symbol.Theme
