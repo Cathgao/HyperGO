@@ -982,7 +982,7 @@
     <string name="unlock_forced_dark_mode_allowlist_summary">在系统的深色模式设置中逐个开启</string>
     <string name="refresh_rate">刷新率</string>
     <string name="app_refresh_rate">按应用设置刷新率</string>
-    <string name="app_refresh_rate_summary">给选中的应用设最高刷新率。发热、省电或应用自己要求时，仍会更低</string>
+    <string name="app_refresh_rate_summary">给选中的应用单独设最高刷新率，代替系统的上限。省电模式下不生效，发热或应用自己要求时仍会更低</string>
     <string name="app_refresh_rate_apps">各应用的最高刷新率</string>
     <string name="app_refresh_rate_up_to">最高 %1$s Hz</string>
     <string name="app_refresh_rate_missing">%1$s Hz（这块屏幕没有）</string>

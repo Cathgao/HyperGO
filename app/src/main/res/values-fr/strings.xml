@@ -982,7 +982,7 @@
     <string name="unlock_forced_dark_mode_allowlist_summary">À activer appli par appli dans les paramètres du mode sombre du système</string>
     <string name="refresh_rate">Fréquence de rafraîchissement</string>
     <string name="app_refresh_rate">Fréquence de rafraîchissement par appli</string>
-    <string name="app_refresh_rate_summary">Définit la fréquence maximale des applis choisies. La chaleur, l’économie d’énergie ou l’appli elle-même peuvent encore la réduire</string>
+    <string name="app_refresh_rate_summary">Définit la fréquence maximale des applis choisies, à la place de la limite du système. Inactif en économie d’énergie. La chaleur ou l’appli elle-même peuvent encore la réduire</string>
     <string name="app_refresh_rate_apps">Fréquence maximale par appli</string>
     <string name="app_refresh_rate_up_to">Jusqu’à %1$s Hz</string>
     <string name="app_refresh_rate_missing">%1$s Hz (non disponible sur cet écran)</string>

@@ -982,7 +982,7 @@
     <string name="unlock_forced_dark_mode_allowlist_summary">In den Systemeinstellungen zum dunklen Modus für jede App einzeln einschalten</string>
     <string name="refresh_rate">Bildwiederholrate</string>
     <string name="app_refresh_rate">Bildwiederholrate pro App</string>
-    <string name="app_refresh_rate_summary">Legt die höchste Rate für die gewählten Apps fest. Hitze, Energiesparen oder die App selbst können sie weiter senken</string>
+    <string name="app_refresh_rate_summary">Legt die höchste Rate für die gewählten Apps fest, anstelle der Grenze des Systems. Nicht im Energiesparmodus. Hitze oder die App selbst können sie weiter senken</string>
     <string name="app_refresh_rate_apps">Höchste Bildwiederholrate pro App</string>
     <string name="app_refresh_rate_up_to">Bis zu %1$s Hz</string>
     <string name="app_refresh_rate_missing">%1$s Hz (auf diesem Display nicht verfügbar)</string>

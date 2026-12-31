@@ -982,7 +982,7 @@
     <string name="unlock_forced_dark_mode_allowlist_summary">Turn it on per app in the system’s dark mode settings</string>
     <string name="refresh_rate">Refresh rate</string>
     <string name="app_refresh_rate">Refresh rate per app</string>
-    <string name="app_refresh_rate_summary">Sets the highest rate for the apps you choose. Heat, power saving or the app itself can still lower it</string>
+    <string name="app_refresh_rate_summary">Sets the highest rate for the apps you choose, in place of the system limit. Off in battery saver. Heat or the app itself can still lower it</string>
     <string name="app_refresh_rate_apps">Highest refresh rate per app</string>
     <string name="app_refresh_rate_up_to">Up to %1$s Hz</string>
     <string name="app_refresh_rate_missing">%1$s Hz (not available on this screen)</string>

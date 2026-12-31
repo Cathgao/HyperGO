@@ -982,7 +982,7 @@
     <string name="unlock_forced_dark_mode_allowlist_summary">시스템의 다크 모드 설정에서 앱별로 켤 수 있습니다</string>
     <string name="refresh_rate">주사율</string>
     <string name="app_refresh_rate">앱별 주사율</string>
-    <string name="app_refresh_rate_summary">선택한 앱의 최고 주사율을 설정합니다. 발열, 절전 또는 앱의 요청에 따라 더 낮아질 수 있습니다</string>
+    <string name="app_refresh_rate_summary">선택한 앱의 최고 주사율을 시스템 제한 대신 설정합니다. 절전 모드에서는 적용되지 않습니다. 발열이나 앱의 요청에 따라 더 낮아질 수 있습니다</string>
     <string name="app_refresh_rate_apps">앱별 최고 주사율</string>
     <string name="app_refresh_rate_up_to">최고 %1$s Hz</string>
     <string name="app_refresh_rate_missing">%1$s Hz (이 화면에서 지원하지 않음)</string>
