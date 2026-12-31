@@ -2,6 +2,7 @@ package com.eggfine.hypergo.ui
 
 import com.eggfine.hypergo.data.Framework
 import com.eggfine.hypergo.data.RemoteFiles
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.MonthDay
 import java.io.ByteArrayOutputStream
@@ -14,9 +15,12 @@ import android.net.Uri
 import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.eggfine.hypergo.BuildConfig
 import com.eggfine.hypergo.HyperGoApp
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.ModuleScopes
+import com.eggfine.hypergo.data.Announcement
+import com.eggfine.hypergo.data.Announcements
 import com.eggfine.hypergo.data.AppTheme
 import com.eggfine.hypergo.data.AppVersion
 import com.eggfine.hypergo.data.CustomLight
@@ -99,6 +103,9 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
             predictiveBackEnabled = prefs.predictiveBackEnabled,
             updateCheckEnabled = prefs.updateCheckEnabled,
             update = knownUpdate(),
+            announcementsEnabled = prefs.announcementsEnabled,
+            announcements = knownAnnouncements(),
+            seenAnnouncements = prefs.seenAnnouncements,
             moduleEnabled = prefs.moduleEnabled,
             debugLogEnabled = prefs.debugLogEnabled,
             statusBar = prefs.readStatusBarConfig(),
@@ -122,6 +129,8 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     init {
         findDownloadedUpdate()
         checkForUpdate()
+        checkForAnnouncements()
+        countDayOfUse()
         viewModelScope.launch {
             delay(FRAMEWORK_CONNECT_GRACE_MS)
             localState.value = localState.value.copy(frameworkChecked = true)
@@ -246,6 +255,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                 refreshLauncherFuse()
             }
             HyperGoSubPage.SCOPE_HOT_RELOAD -> refreshFramework()
+            HyperGoSubPage.ANNOUNCEMENTS -> checkForAnnouncements()
             else -> Unit
         }
     }
@@ -407,6 +417,63 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         prefs.updateCheckEnabled = enabled
         localState.value = localState.value.copy(updateCheckEnabled = enabled, update = knownUpdate())
         if (enabled) checkForUpdate()
+        showAnnouncements()
+        checkForAnnouncements()
+    }
+
+    fun setAnnouncementsEnabled(enabled: Boolean) {
+        prefs.announcementsEnabled = enabled
+        showAnnouncements()
+        checkForAnnouncements()
+    }
+
+    private fun knownAnnouncements(): List<Announcement> = prefs.announcements?.takeIf { prefs.announcementsEnabled }
+        ?.let { Announcements.parse(it, BuildConfig.VERSION_CODE, LocalDate.now()) }.orEmpty()
+
+    private fun showAnnouncements() {
+        localState.value = localState.value.copy(
+            announcementsEnabled = prefs.announcementsEnabled,
+            announcements = knownAnnouncements(),
+            seenAnnouncements = prefs.seenAnnouncements
+        )
+    }
+
+    /** Asks GitHub every few hours at most. Without an answer everything stays as it is. */
+    private fun checkForAnnouncements() {
+        if (!prefs.announcementsEnabled || System.currentTimeMillis() - prefs.announcementsReadAt in 0..PROJECT_AGE_MS) return
+        viewModelScope.launch {
+            prefs.announcements = Project.announcements() ?: return@launch
+            showAnnouncements()
+        }
+    }
+
+    /** For the page with all of them. */
+    fun markAnnouncementsSeen() = markSeen { true }
+
+    /** Closes the card on the home page. What is older and was not shown is no news any more either. */
+    fun dismissAnnouncement(shown: Announcement) = markSeen { it.id == shown.id || it.date < shown.date }
+
+    private fun markSeen(isSeen: (Announcement) -> Boolean) {
+        val before = localState.value.seenAnnouncements
+        // Those that are gone from the file need no memory.
+        val seen = localState.value.announcements.filter { it.id in before || isSeen(it) }.map { it.id }.toSet()
+        if (seen == before) return
+        prefs.seenAnnouncements = seen
+        localState.value = localState.value.copy(seenAnnouncements = seen)
+    }
+
+    private fun countDayOfUse() {
+        val today = LocalDate.now().toEpochDay()
+        val request = prefs.supportRequest.usedOn(today)
+        if (request != prefs.supportRequest) prefs.supportRequest = request
+        localState.value = localState.value.copy(asksForSupport = request.isDue(today))
+    }
+
+    /** [again] asks once more after a while; who has helped, or was asked twice, is left in peace. */
+    fun answerSupportRequest(again: Boolean) {
+        val request = prefs.supportRequest
+        prefs.supportRequest = if (again) request.later(LocalDate.now().toEpochDay()) else request.never()
+        localState.value = localState.value.copy(asksForSupport = false)
     }
 
     fun ignoreUpdate() {
@@ -637,6 +704,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         revert({ themeMode }, ::setThemeMode)
         revert({ predictiveBackEnabled }, ::setPredictiveBackEnabled)
         revert({ updateCheckEnabled }, ::setUpdateCheckEnabled)
+        revert({ announcementsEnabled }, ::setAnnouncementsEnabled)
         revert({ moduleEnabled }, ::setModuleEnabled)
         revert({ debugLogEnabled }, ::setDebugLogEnabled)
         revert({ festiveEnabled }, ::setFestiveEnabled)
@@ -864,6 +932,8 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
             predictiveBackEnabled = prefs.predictiveBackEnabled,
             updateCheckEnabled = prefs.updateCheckEnabled,
             update = knownUpdate(),
+            announcementsEnabled = prefs.announcementsEnabled,
+            announcements = knownAnnouncements(),
             moduleEnabled = prefs.moduleEnabled,
             debugLogEnabled = prefs.debugLogEnabled
         )
@@ -1275,7 +1345,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         val known = prefs.stars
         localState.value = localState.value.copy(stars = known)
         val age = System.currentTimeMillis() - prefs.starsReadAt
-        if (!prefs.updateCheckEnabled || known != null && age in 0..STARS_AGE_MS) return
+        if (!prefs.updateCheckEnabled || known != null && age in 0..PROJECT_AGE_MS) return
         viewModelScope.launch {
             val stars = Project.stars() ?: return@launch
             prefs.stars = stars
@@ -1327,7 +1397,9 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     private companion object {
         const val FRAMEWORK_CONNECT_GRACE_MS = 1_500L
         private const val SAVE_INTERVAL_MS = 120L
-        private const val STARS_AGE_MS = 6 * 60 * 60_000L
+
+        /** What GitHub says about the project, its stars and announcements, is good for this long. */
+        private const val PROJECT_AGE_MS = 6 * 60 * 60_000L
 
         /** An app that was restarted needs a moment until it has reported. */
         private const val REPORT_DELAY_MS = 4_000L

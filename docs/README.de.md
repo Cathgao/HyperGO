@@ -122,6 +122,7 @@ Canary-Versionen sind Vorschauen: Sie erscheinen häufig, laufen aber nicht gara
 HyperGO geht nur in diesen Fällen online, und nur zu GitHub:
 
 - **Updates**: höchstens eine Prüfung am Tag. Ob heruntergeladen und installiert wird, entscheidest du. Beim Öffnen der Seite „Info“ wird auch die Zahl der Sterne abgefragt. Schaltest du die Update-Prüfung in den Einstellungen aus, entfällt beides
+- **Mitteilungen**: höchstens alle 6 Stunden eine Abfrage nach bekannten Problemen und Neuem zu HyperGO. Dafür gibt es einen eigenen Schalter in den Einstellungen. Solange du ihn nicht änderst, endet mit der Update-Prüfung auch diese Abfrage
 - **Dateien für die Flyme-Seiten**: Klingeltöne und Symbole aller Flyme-Generationen sind zusammen 9,3 MB groß. Beim ersten Besuch wirst du gefragt, bevor sie geladen werden. Auch die Klingeltöne für Anrufe (11,9 MB), die Benachrichtigungstöne, das Kontrollzentrum und die Benachrichtigungssymbole (zusammen 2,4 MB) und einige Alive-Hintergründe brauchen Dateien, die nur geladen werden, wenn du es willst. Alles liegt in [HyperGO-Extras](https://github.com/EggFine/HyperGO-Extras), du kannst es also auch auf einem anderen Gerät laden und die Datei importieren
 
 ## Häufige Fragen
@@ -193,6 +194,10 @@ git submodule update --init
 Eigene Builds sind anders signiert als die Releases und lassen sich deshalb nicht darüber installieren, und umgekehrt.
 
 Wie man eine neue Version einer System-App unterstützt, ohne die alten zu verlieren, steht in [compat.md](compat.md) (auf Chinesisch).
+
+## HyperGO unterstützen
+
+Wenn dir HyperGO hilft, gib dem Projekt einen Stern, damit es mehr Leute finden. Du kannst auch [spenden](https://hypergo.eggfine.com/de/sponsor). Alle Funktionen sind kostenlos, auch ohne Spende.
 
 ## Danksagung
 

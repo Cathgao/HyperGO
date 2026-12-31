@@ -253,6 +253,7 @@ export const fr: Messages = {
     networkAnswer: [
       "HyperGO ne se connecte que dans les cas suivants, et uniquement à GitHub.",
       "Mises à jour : une vérification par jour au maximum. C’est vous qui décidez de télécharger et d’installer. L’ouverture de la page « À propos » consulte aussi le nombre d’étoiles. Désactivez la recherche de mises à jour dans les paramètres pour arrêter les deux.",
+      "Annonces : au plus toutes les 6 heures, pour les problèmes connus et les nouvelles de HyperGO. Elles ont leur propre option dans les paramètres. Tant que vous n’y touchez pas, désactiver la recherche de mises à jour les arrête aussi.",
       "Fichiers des pages Flyme : les sonneries et les icônes de tous les Flyme pèsent 9,3 Mo, et la première visite vous demande avant de les télécharger. Les sonneries d’appel (11,9 Mo), les sons de notification, le centre de contrôle et les icônes de notification (2,4 Mo en tout) et certains fonds d’écran Alive ont aussi besoin de fichiers, téléchargés seulement si vous le demandez. Tout se trouve dans <a>HyperGO-Extras</a> : vous pouvez aussi télécharger sur un autre appareil et importer le fichier.",
     ],
     uninstall: "Que faire avant de désinstaller ?",

@@ -635,6 +635,14 @@ private fun PageBody(
             )
         }
 
+        HyperGoSubPage.ANNOUNCEMENTS -> AnnouncementsPage(
+            state = state,
+            contentPadding = innerPadding,
+            modifier = contentModifier,
+            onSeen = viewModel::markAnnouncementsSeen,
+            onEnable = { viewModel.setAnnouncementsEnabled(true) }
+        )
+
         HyperGoSubPage.MODIFIED -> ModifiedSettingsPage(
             state = state,
             contentPadding = innerPadding,

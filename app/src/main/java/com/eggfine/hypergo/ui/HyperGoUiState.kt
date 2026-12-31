@@ -1,7 +1,10 @@
 package com.eggfine.hypergo.ui
 
+import java.time.LocalDate
 import java.time.MonthDay
 import com.eggfine.hypergo.data.FrameworkStatus
+import com.eggfine.hypergo.data.Announcement
+import com.eggfine.hypergo.data.Announcements
 import com.eggfine.hypergo.data.AppVersion
 import com.eggfine.hypergo.data.CustomLight
 import com.eggfine.hypergo.data.Festival
@@ -115,6 +118,12 @@ data class HyperGoUiState(
     /** Pages opened last, newest first. */
     val recentPages: List<HyperGoSubPage> = emptyList(),
     val updateCheckEnabled: Boolean = true,
+    val announcementsEnabled: Boolean = true,
+    /** The newest first. */
+    val announcements: List<Announcement> = emptyList(),
+    val seenAnnouncements: Set<String> = emptySet(),
+    /** Whether the home page may ask for a star or a donation today. */
+    val asksForSupport: Boolean = false,
     /** A newer version, unless the user ignores it. */
     val update: AppVersion? = null,
     val lights: List<CustomLight> = emptyList(),
@@ -150,6 +159,17 @@ data class HyperGoUiState(
     val activeCounts: Map<HyperGoSubPage, Int> by lazy(LazyThreadSafetyMode.NONE) {
         SettingCatalog.activeCounts(config)
     }
+
+    /** A module that does not run yet needs its setup first, so only what is important gets in between. */
+    val announcementOnHome: Announcement?
+        get() = Announcements.forHome(announcements, seenAnnouncements, LocalDate.now())
+            ?.takeIf { it.isImportant || status != ModuleStatus.INACTIVE }
+
+    val unseenAnnouncements: Int get() = announcements.count { it.id !in seenAnnouncements }
+
+    /** One request at a time: nobody is asked for something while HyperGO has news or a problem. */
+    val supportRequestOnHome: Boolean
+        get() = asksForSupport && status == ModuleStatus.ACTIVE && update == null && announcementOnHome == null
 
     /** What the home page shows of [pinned] and [recentPages]. */
     val pinnedOnHome: List<PinnedItem> get() = pinned.filter { it.page !in unsupportedPages }

@@ -153,6 +153,8 @@ androidComponents {
 
 dependencies {
     testImplementation(libs.junit)
+    // Android has its own; in tests it is only a stub. Not part of the app.
+    testImplementation(libs.json)
 
     // Modern LSPosed API 102: api MUST be compileOnly; service is implementation for App <-> Framework IPC
     compileOnly(libs.libxposed.api)

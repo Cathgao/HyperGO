@@ -145,6 +145,8 @@ internal fun MainPages(
                     onCancel = viewModel::cancelUpdateDownload,
                     onInstall = viewModel::installUpdate
                 ),
+                onDismissAnnouncement = viewModel::dismissAnnouncement,
+                onAnswerSupportRequest = viewModel::answerSupportRequest,
                 onRebootPhone = { onRestart(RestartTarget.REBOOT) },
                 onOpenFeatures = { viewModel.selectTab(HyperGoTab.FEATURES) },
                 onOpenSubPage = viewModel::openSubPage,
@@ -176,6 +178,7 @@ internal fun MainPages(
                 onPredictiveBackChange = viewModel::setPredictiveBackEnabled,
                 onModuleEnabledChange = viewModel::setModuleEnabled,
                 onUpdateCheckChange = viewModel::setUpdateCheckEnabled,
+                onAnnouncementsChange = viewModel::setAnnouncementsEnabled,
                 onHideLauncherIconChange = viewModel::setHideLauncherIcon,
                 onOpenSubPage = viewModel::openSubPage,
                 onExportBackup = onExportBackup,

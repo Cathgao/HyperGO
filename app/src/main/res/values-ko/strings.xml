@@ -1863,6 +1863,25 @@
     <string name="update_check">업데이트 확인</string>
     <string name="update_check_summary">하루에 최대 한 번 GitHub에서 새 버전을 확인합니다</string>
 
+    <!-- Announcements, and the request for a star or a donation -->
+    <string name="page_announcements">공지</string>
+    <string name="announcements_about_summary">알려진 문제와 HyperGO 관련 소식</string>
+    <string name="announcements_unread">새 공지 %1$d개</string>
+    <string name="announcement_dated">공지 · %1$s</string>
+    <string name="announcement_important">중요</string>
+    <string name="announcement_details">자세히 보기</string>
+    <string name="announcements_empty">아직 공지가 없습니다</string>
+    <string name="announcements_off">공지가 꺼져 있습니다</string>
+    <string name="announcements_turn_on">켜기</string>
+    <string name="announcements_setting">공지</string>
+    <string name="announcements_setting_summary">새 공지를 홈에 표시합니다. GitHub에는 6시간에 최대 한 번 확인합니다</string>
+    <string name="support_request_title">HyperGO가 도움이 되었나요?</string>
+    <string name="support_request_summary">HyperGO는 광고 없는 무료 오픈 소스입니다. 스타를 누르면 더 많은 사람에게 알려지고, 후원은 계속 개발하는 데 도움이 됩니다.</string>
+    <string name="support_star">스타 누르기</string>
+    <string name="support_donate">후원</string>
+    <string name="support_star_title">GitHub에서 스타 누르기</string>
+    <string name="support_star_summary">무료이며, 더 많은 사람에게 HyperGO를 알릴 수 있습니다</string>
+
     <!-- Appearance page -->
     <string name="theme_glass">유리</string>
     <string name="theme_classic">기본</string>

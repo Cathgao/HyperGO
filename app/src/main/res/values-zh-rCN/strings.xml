@@ -1599,7 +1599,7 @@
     <string name="clock_style_summary">字号、粗细、颜色、背景和位置都能改</string>
     <string name="clock_style">自定义样式</string>
     <string name="github_repository">GitHub 仓库</string>
-    <string name="github_repository_summary">查看源码、版本和进展，欢迎点个 Star</string>
+    <string name="github_repository_summary">查看源码、版本和进展</string>
     <string name="report_problem">反馈问题</string>
     <string name="report_problem_summary">打开 GitHub 表单，机型和版本已自动填好</string>
     <string name="suggest_feature">提建议</string>
@@ -1862,6 +1862,25 @@
     <!-- Updates -->
     <string name="update_check">检查更新</string>
     <string name="update_check_summary">每天最多向 GitHub 查询一次新版本</string>
+
+    <!-- Announcements, and the request for a star or a donation -->
+    <string name="page_announcements">公告</string>
+    <string name="announcements_about_summary">已知问题和其他重要消息</string>
+    <string name="announcements_unread">%1$d 条未读</string>
+    <string name="announcement_dated">公告 · %1$s</string>
+    <string name="announcement_important">重要</string>
+    <string name="announcement_details">查看详情</string>
+    <string name="announcements_empty">还没有公告</string>
+    <string name="announcements_off">公告已关闭</string>
+    <string name="announcements_turn_on">开启</string>
+    <string name="announcements_setting">公告</string>
+    <string name="announcements_setting_summary">有新公告时显示在首页，每 6 小时最多向 GitHub 查询一次</string>
+    <string name="support_request_title">HyperGO 用得顺手吗？</string>
+    <string name="support_request_summary">它免费开源，没有广告。点个 Star 能让更多人看到它，赞助能支持它继续更新。</string>
+    <string name="support_star">点 Star</string>
+    <string name="support_donate">赞助</string>
+    <string name="support_star_title">点个 Star</string>
+    <string name="support_star_summary">不花钱，能让更多人看到 HyperGO</string>
 
     <!-- Appearance page -->
     <string name="theme_glass">玻璃</string>

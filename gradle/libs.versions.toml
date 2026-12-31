@@ -12,6 +12,7 @@ zxing = "3.5.3"
 dexkit = "2.0.7"
 flymex = "0.1.0"
 junit = "4.13.2"
+json = "20261213"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -39,6 +40,7 @@ miuix-icons-symbol = { group = "top.yukonga.miuix.kmp", name = "miuix-icons-symb
 
 flymex = { group = "com.eggfine.flymex", name = "flymex", version.ref = "flymex" }
 dexkit = { group = "org.luckypray", name = "dexkit", version.ref = "dexkit" }
+json = { group = "org.json", name = "json", version.ref = "json" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 
 [plugins]

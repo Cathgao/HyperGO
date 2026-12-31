@@ -157,6 +157,37 @@ class HyperGoPreferences(context: Context) {
             localPrefs.edit().putBoolean(KEY_UPDATE_CHECK, value).apply()
         }
 
+    /**
+     * Whether HyperGO asks GitHub for announcements. Until the user decides, it goes with [updateCheckEnabled]:
+     * who does not want one request does not want the other either.
+     */
+    var announcementsEnabled: Boolean
+        get() = localPrefs.getBoolean(KEY_ANNOUNCEMENTS, updateCheckEnabled)
+        set(value) {
+            localPrefs.edit().putBoolean(KEY_ANNOUNCEMENTS, value).apply()
+        }
+
+    /** The file with the announcements as GitHub last sent it. */
+    var announcements: String?
+        get() = localPrefs.getString(KEY_KNOWN_ANNOUNCEMENTS, null)
+        set(value) {
+            localPrefs.edit().putString(KEY_KNOWN_ANNOUNCEMENTS, value)
+                .putLong(KEY_ANNOUNCEMENTS_READ_AT, System.currentTimeMillis()).apply()
+        }
+
+    val announcementsReadAt: Long get() = localPrefs.getLong(KEY_ANNOUNCEMENTS_READ_AT, 0L)
+
+    /** The IDs of the announcements that the user has seen. */
+    var seenAnnouncements: Set<String>
+        get() = readList(KEY_SEEN_ANNOUNCEMENTS).toSet()
+        set(value) = writeList(KEY_SEEN_ANNOUNCEMENTS, value.toList())
+
+    var supportRequest: SupportRequest
+        get() = SupportRequest.decode(localPrefs.getString(KEY_SUPPORT_REQUEST, null))
+        set(value) {
+            localPrefs.edit().putString(KEY_SUPPORT_REQUEST, value.encode()).apply()
+        }
+
     /** When GitHub was last asked, in milliseconds. */
     var lastUpdateCheck: Long
         get() = localPrefs.getLong(KEY_LAST_UPDATE_CHECK, 0L)
@@ -285,6 +316,11 @@ class HyperGoPreferences(context: Context) {
         private const val KEY_LAST_UPDATE_CHECK = "_hypergo_last_update_check"
         private const val KEY_KNOWN_UPDATE = "_hypergo_known_update"
         private const val KEY_IGNORED_UPDATE = "_hypergo_ignored_update"
+        private const val KEY_ANNOUNCEMENTS = "announcements_enabled"
+        private const val KEY_KNOWN_ANNOUNCEMENTS = "_hypergo_known_announcements"
+        private const val KEY_ANNOUNCEMENTS_READ_AT = "_hypergo_announcements_read"
+        private const val KEY_SEEN_ANNOUNCEMENTS = "_hypergo_seen_announcements"
+        private const val KEY_SUPPORT_REQUEST = "_hypergo_support_request"
         private const val KEY_HAS_USED_ROOT = "_hypergo_has_used_root"
         private const val KEY_STARS = "_hypergo_stars"
         private const val KEY_STARS_READ = "_hypergo_stars_read"

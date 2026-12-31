@@ -1863,6 +1863,25 @@
     <string name="update_check">アップデートを確認</string>
     <string name="update_check_summary">1日1回まで、GitHubで新しいバージョンを確認します</string>
 
+    <!-- Announcements, and the request for a star or a donation -->
+    <string name="page_announcements">お知らせ</string>
+    <string name="announcements_about_summary">既知の問題など、HyperGOについてのお知らせ</string>
+    <string name="announcements_unread">未読 %1$d 件</string>
+    <string name="announcement_dated">お知らせ · %1$s</string>
+    <string name="announcement_important">重要</string>
+    <string name="announcement_details">詳しく見る</string>
+    <string name="announcements_empty">お知らせはまだありません</string>
+    <string name="announcements_off">お知らせはオフです</string>
+    <string name="announcements_turn_on">オンにする</string>
+    <string name="announcements_setting">お知らせ</string>
+    <string name="announcements_setting_summary">新しいお知らせをホームに表示します。GitHubへの確認は6時間に1回までです</string>
+    <string name="support_request_title">HyperGOは役に立っていますか？</string>
+    <string name="support_request_summary">HyperGOは無料のオープンソースで、広告もありません。スターを付けるとより多くの人に届き、寄付は開発の継続につながります。</string>
+    <string name="support_star">スターを付ける</string>
+    <string name="support_donate">寄付</string>
+    <string name="support_star_title">GitHubでスターを付ける</string>
+    <string name="support_star_summary">無料で、より多くの人にHyperGOが届きます</string>
+
     <!-- Appearance page -->
     <string name="theme_glass">ガラス</string>
     <string name="theme_classic">標準</string>
