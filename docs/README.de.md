@@ -39,7 +39,7 @@ Ein LSPosed-Modul für HyperOS 4, das Statusleiste, HyperIsland, Gesten und Syst
 
 - **Zwei Zeilen**: Symbole verteilen sich auf vier Bereiche und werden per Ziehen angeordnet. Die Höhe bleibt gleich
 - **Kombiniertes Symbol**: Akku, Wi-Fi und das Signal beider SIMs in einem Symbol, mit sechs Vorlagen. Stile lassen sich als Code teilen
-- **Uhr**: Datum, Mondkalender, Akkuwerte, Countdowns und eigene Texte frei kombinieren, jeweils mit eigener Schrift und Farbe
+- **Uhr**: Datum, Mondkalender, Wetter, Akkuwerte, Countdowns und eigene Texte frei kombinieren, jeweils mit eigener Schrift und Farbe
 - **Gesamte Leiste**: Größe und Höhe der ganzen Leiste einstellen und einzelne Symbole darauf aufbauend anpassen
 - **Akku, Signal, Datenrate**: viele Stile, mit einer Live-Vorschau der Statusleiste direkt in den Einstellungen
 
@@ -54,12 +54,14 @@ Ein LSPosed-Modul für HyperOS 4, das Statusleiste, HyperIsland, Gesten und Syst
 
 - **Layout des Kontrollzentrums**: Karten verschieben und in der Größe ändern, mehrere Schalter in eine Karte legen, Ecken und Form der Kacheln anpassen. Geräte aus Mi Home lassen sich direkt ablegen und mit einem Tippen schalten
 - **5G auf beiden SIMs**: Lange auf die Kachel „Mobile Daten“ drücken und 5G auf beiden SIMs zugleich umschalten, oder 5G auf der SIM ohne mobile Daten blockieren
+- **Medienkarte und Helligkeit**: Die Medienkarte kann das Albumcover als Hintergrund und einen dünnen oder welligen Fortschrittsbalken bekommen. Ein Tippen auf das Helligkeitssymbol schaltet die automatische Helligkeit um
 
 **Flyme-Funktionen**
 
 - **mBack**: Lege fest, was Tippen und langes Drücken auf die untere Leiste bewirken. Die üblichen Wischgesten bleiben gleich
 - **Startbildschirm-Index**: am Rand des Startbildschirms zu einem Buchstaben gleiten und auf einem Symbol loslassen
 - **Eckmenü, Einhandansicht, Im kleinen Fenster öffnen**: Apps aus den unteren Ecken herauswischen, den ganzen Bildschirm nach unten holen und Links zwischen Apps im Fenster öffnen
+- **Flyme-Fenster**: Kleine Fenster lassen sich wie in Flyme bedienen, egal woher sie kommen. Die Leiste unten ziehen ändert die Größe, schnelles Wischen macht daraus ein Mini-Fenster, Vollbild oder eine dünne Linie am Bildschirmrand
 - **Alle Flyme**: von Flyme 1 bis Flyme AIOS 2 die Besonderheiten jeder Generation selbst ausprobieren, mit dem passenden Klingelton
 - **Symbole der System-Apps**: im Stil von Flyme 1 bis Flyme 12
 - **Alive-Hintergründe**: Das Bild verändert sich beim Sperren und Entsperren. Mit anderen Farben, Fotos, Texten und Bewegungen entstehen eigene, die sich teilen lassen oder täglich oder zu festen Zeiten wechseln
@@ -75,6 +77,8 @@ Ein LSPosed-Modul für HyperOS 4, das Statusleiste, HyperIsland, Gesten und Syst
 
 - **Seite „Mein Gerät“**: Hintergrund, Texte und Karten ändern, mit acht Vorlagen
 - **Schriftwerkstatt, Live-Hintergründe, versteckte Optionen der Einstellungen-App**
+- **PIN des Sperrbildschirms**: Ziffern mischen oder wie in Flyme durch Wischen eingeben
+- **Apps**: Höchste Bildwiederholrate pro App festlegen, App-Pakete über das Symbol teilen und im Textauswahlmenü nur gewünschte Apps behalten
 - **Weniger Ablenkung**: Werbung und Empfehlungen in System-Apps, Sperren und Hinweise beim Installieren
 - **Verbundene Geräte**: XiaoAi, Bluetooth-Kopfhörer, CarWith, HyperConnect, Rückdisplay
 
@@ -94,7 +98,7 @@ Ein LSPosed-Modul für HyperOS 4, das Statusleiste, HyperIsland, Gesten und Syst
 | **HyperIsland** | Dauerhaftes HyperIsland, HyperIsland-Benachrichtigungen, Schwebende Fenster und Gesten |
 | **Startbildschirm und Gesten** | Gestenleiste, Zurück-Geste, KI-Taste, Kleiner Bildschirm für eine Hand, Letzte Apps und App Vault, Schwebende Fenster |
 | **Benachrichtigungen und Kontrollzentrum** | Benachrichtigungsleiste, Kontrollzentrum, Layout des Kontrollzentrums, Sperrbildschirm-Taschenlampe |
-| **Flyme-Funktionen** | mBack, Startbildschirm-Index, Einhandansicht, Eckmenü, Im kleinen Fenster öffnen, Fenstersteuerung, Design und Bewegung, Alle Flyme, Benachrichtigungen, Kontrollzentrum, Alive-Hintergründe, Flyme-Klingeltöne, Benachrichtigungstöne von Flyme, Symbole der System-Apps, Münzwurf |
+| **Flyme-Funktionen** | mBack, Startbildschirm-Index, Einhandansicht, Eckmenü, Im kleinen Fenster öffnen, Flyme-Fenster, Design und Bewegung, Alle Flyme, Benachrichtigungen, Kontrollzentrum, Alive-Hintergründe, Flyme-Klingeltöne, Benachrichtigungstöne von Flyme, Symbole der System-Apps, Münzwurf |
 | **KI und verbundene Geräte** | XiaoAi und Taplus, Bluetooth-Kopfhörer, HyperConnect, CarWith, Rückdisplay |
 | **Apps und Installation** | Installationsbeschränkungen, Paket-Installer, Werbung ausblenden, Xiaomi App Store, Systemupdates, Browser und Downloads, Designs, Schriftwerkstatt |
 | **Datenschutz und Sicherheit** | Betrugsschutz und Daten-Uploads, Berechtigungen und Sicherheits-App, Sperre, Screenshots und Zwischenablage |

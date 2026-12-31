@@ -1964,6 +1964,7 @@
     <string name="release_1_6_1">歴代の Flyme、システムアプリのアイコン、ジェスチャーバーと AI キーの動作を追加。Alive 壁紙の停止とテーマが元に戻る問題を修正</string>
     <string name="release_1_6_2">Alive 壁紙の自作と Flyme の着信音を追加。新しいシステムアプリに対応し、1 行 5 タイルでシステム UI が停止する問題を修正</string>
     <string name="release_1_6_3">Flyme のコントロールセンターと通知音、コントロールセンターの自由なレイアウトを追加。電波と Wi-Fi のアイコンが重なる問題を修正</string>
+    <string name="release_1_6_4">ロック画面の PIN のスライド入力、Flyme の小窓操作、アプリごとのリフレッシュレート、APK の共有を追加。Flyme のシステムアイコンの四隅がはみ出す問題を修正</string>
     <string name="channel_enable_first">先にこの通知カテゴリをオンにしてください</string>
     <string name="channel_save_failed">通知設定を保存できませんでした。ページを開き直してください。</string>
     <string name="screen_duration_value">画面点灯時間 %1$s</string>

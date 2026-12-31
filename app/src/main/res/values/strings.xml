@@ -1964,6 +1964,7 @@
     <string name="release_1_6_1">Every Flyme, system app icons, actions for the gesture bar and AI key, and fixes for crashing Alive wallpapers and themes that were reset</string>
     <string name="release_1_6_2">Make your own Alive wallpapers, Flyme ringtones, support for newer system apps, and a fix for System UI crashing with 5 tiles per row</string>
     <string name="release_1_6_3">Flyme control center and notification sounds, your own control center layout, and a fix for mobile signals drawn over the Wi-Fi icon</string>
+    <string name="release_1_6_4">Slide to enter the lock screen PIN, windows that work like in Flyme, a refresh rate per app, sharing of app packages, and a fix for the corners of the Flyme system icons</string>
     <string name="channel_enable_first">Turn on this notification category first</string>
     <string name="channel_save_failed">Couldn’t save the notification setting. Reopen this page and try again.</string>
     <string name="screen_duration_value">Screen on for %1$s</string>
