@@ -43,6 +43,7 @@ class SystemUiNotifAndCcStrategy : HookStrategy {
     private val notifContainerViewModels: MutableSet<Any> = Collections.newSetFromMap(WeakHashMap())
     private val ccCarrierLayouts: MutableSet<View> = Collections.newSetFromMap(WeakHashMap())
     private val ccHeaderControllers: MutableSet<Any> = Collections.newSetFromMap(WeakHashMap())
+    private val hiddenCarriers = HiddenLooks<View>(HIDDEN)
 
     /** Whether the entrance to the folded notifications was taken away, and has to be looked after once folding is back. */
     @Volatile
@@ -596,6 +597,13 @@ class SystemUiNotifAndCcStrategy : HookStrategy {
         return !isKeyguard
     }
 
+    /** The two flags tell what the system has just set, see [HiddenLooks.keep]. */
+    private fun hideCarrier(view: View, isVisibilitySet: Boolean = false, isAlphaSet: Boolean = false) {
+        hiddenCarriers.keep(view, Look(view.visibility, view.alpha), isVisibilitySet, isAlphaSet)
+        view.visibility = HIDDEN.visibility
+        view.alpha = HIDDEN.alpha
+    }
+
     private fun installHideCcCarrierHooks(
         module: XposedModule,
         classLoader: ClassLoader,
@@ -613,8 +621,7 @@ class SystemUiNotifAndCcStrategy : HookStrategy {
                     if (isControlCenterCarrierLayout(view)) {
                         synchronized(ccCarrierLayouts) { ccCarrierLayouts.add(view) }
                         if (config.moduleEnabled && config.system.notifCc.ccHideCarrierLabels) {
-                            view.visibility = View.GONE
-                            view.alpha = 0f
+                            hideCarrier(view)
                         }
                     }
                 }?.let { handles.add(it) }
@@ -666,9 +673,7 @@ class SystemUiNotifAndCcStrategy : HookStrategy {
                     val ctrl = chain.thisObject ?: return@hookAfter
                     synchronized(ccHeaderControllers) { ccHeaderControllers.add(ctrl) }
                     if (config.moduleEnabled && config.system.notifCc.ccHideCarrierLabels) {
-                        val carrier = ReflectHelper.getFieldValue<View>(ctrl, "carrierLayout")
-                        carrier?.visibility = View.GONE
-                        carrier?.alpha = 0f
+                        ReflectHelper.getFieldValue<View>(ctrl, "carrierLayout")?.let { hideCarrier(it, isVisibilitySet = true) }
                     }
                 }?.let { handles.add(it) }
             }
@@ -678,9 +683,7 @@ class SystemUiNotifAndCcStrategy : HookStrategy {
                     val ctrl = chain.thisObject ?: return@hookAfter
                     synchronized(ccHeaderControllers) { ccHeaderControllers.add(ctrl) }
                     if (config.moduleEnabled && config.system.notifCc.ccHideCarrierLabels) {
-                        val carrier = ReflectHelper.getFieldValue<View>(ctrl, "carrierLayout")
-                        carrier?.visibility = View.GONE
-                        carrier?.alpha = 0f
+                        ReflectHelper.getFieldValue<View>(ctrl, "carrierLayout")?.let { hideCarrier(it, isAlphaSet = true) }
                     }
                 }?.let { handles.add(it) }
             }
@@ -719,24 +722,32 @@ class SystemUiNotifAndCcStrategy : HookStrategy {
             }
         }
 
-        val hideCarrier = config.moduleEnabled && notifCfg.ccHideCarrierLabels
+        val isCarrierHidden = config.moduleEnabled && notifCfg.ccHideCarrierLabels
+        val restored = HashSet<View>()
+        val carriers = synchronized(ccCarrierLayouts) { ccCarrierLayouts.toList() }
+        for (view in carriers) {
+            if (isCarrierHidden) {
+                hideCarrier(view)
+            } else {
+                val look = hiddenCarriers.release(view, Look(view.visibility, view.alpha)) ?: continue
+                view.visibility = look.visibility
+                view.alpha = look.alpha
+                restored.add(view)
+            }
+            view.requestLayout()
+        }
         val hdrCtrls = synchronized(ccHeaderControllers) { ccHeaderControllers.toList() }
         for (ctrl in hdrCtrls) {
+            if (ReflectHelper.getFieldValue<View>(ctrl, "carrierLayout") !in restored) continue
+            // The header knows best what fits now, as while a privacy prompt is there.
             val miuiPrompt = ReflectHelper.getFieldValue<Any>(ctrl, "miuiPromptInfo")
             val androidPrompt = ReflectHelper.getFieldValue<Any>(ctrl, "androidPromptInfo")
             ReflectHelper.invokeMethod(ctrl, "updateCarrierAndPrivacyVisible", miuiPrompt, androidPrompt)
             ReflectHelper.invokeMethod(ctrl, "updateControlViewAlpha")
         }
-        val carriers = synchronized(ccCarrierLayouts) { ccCarrierLayouts.toList() }
-        for (view in carriers) {
-            if (hideCarrier) {
-                view.visibility = View.GONE
-                view.alpha = 0f
-            } else {
-                view.visibility = View.VISIBLE
-                view.alpha = 1f
-            }
-            view.requestLayout()
-        }
+    }
+
+    private companion object {
+        val HIDDEN = Look(View.GONE, 0f)
     }
 }
