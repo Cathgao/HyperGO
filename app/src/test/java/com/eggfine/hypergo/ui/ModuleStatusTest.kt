@@ -117,6 +117,8 @@ class ModuleStatusTest {
         assertEquals(2, running.copy(hookReports = null).setupStepsDone)
         assertNull(running.setupStepsDone)
         assertNull(running.copy(hookReportsRead = false).setupStepsDone)
+        // Without a newer LSPosed none of the steps helps.
+        assertNull(running.copy(framework = running.framework.copy(apiVersion = REQUIRED_API - 1)).setupStepsDone)
     }
 
     @Test

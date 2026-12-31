@@ -90,6 +90,8 @@ internal fun systemStatus(
 /** Whether HyperGO still has to be set up, and how many of the three steps are behind the user. */
 internal val HyperGoUiState.setupStepsDone: Int?
     get() = when {
+        // The steps do not help before LSPosed is updated.
+        isFrameworkOutdated -> null
         status == ModuleStatus.INACTIVE -> 0
         status == ModuleStatus.WAITING -> 2
         else -> null
