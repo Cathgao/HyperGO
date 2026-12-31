@@ -466,6 +466,10 @@
     <string name="value_default_100_percent" formatted="false">100%(기본값)</string>
     <string name="row_vertical_position">전체 세로 위치</string>
     <string name="row_vertical_position_summary">양수는 아래로, 음수는 위로 이동합니다. 잠금 화면의 상태 표시줄도 함께 움직이며 제어 센터는 그대로입니다</string>
+    <string name="row_left_margin">전체 왼쪽 여백</string>
+    <string name="row_left_margin_summary">화면 왼쪽 가장자리까지의 거리를 조절하며 잠금 화면에도 적용됩니다. 음수는 가장자리 쪽으로, 양수는 가운데 쪽으로 이동합니다. 너무 가까우면 둥근 모서리에 일부가 가려질 수 있습니다</string>
+    <string name="row_right_margin">전체 오른쪽 여백</string>
+    <string name="row_right_margin_summary">화면 오른쪽 가장자리까지의 거리를 조절하며 잠금 화면에도 적용됩니다. 카메라와 마이크 사용을 알리는 점을 위해 12dp는 남겨 둡니다</string>
     <string name="page_dual_row">두 줄</string>
     <string name="fused_icon">통합 아이콘</string>
     <string name="fused_icon_summary">배터리, Wi-Fi, 두 SIM 신호를 하나의 아이콘으로 배터리 자리에 표시합니다</string>
@@ -616,6 +620,8 @@
     <string name="value_default_0dp">0dp(기본값)</string>
     <string name="down_dp">아래로 %1$sdp</string>
     <string name="up_dp">위로 %1$sdp</string>
+    <string name="outward_dp">바깥쪽으로 %1$sdp</string>
+    <string name="inward_dp">안쪽으로 %1$sdp</string>
 
     <!-- Status bar: clock, mobile, signal, Wi-Fi, battery -->
     <string name="center_shade_clock">알림창 큰 시계 가운데 정렬</string>

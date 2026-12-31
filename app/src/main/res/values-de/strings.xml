@@ -466,6 +466,10 @@
     <string name="value_default_100_percent" formatted="false">100 % (Standard)</string>
     <string name="row_vertical_position">Vertikale Position der Leiste</string>
     <string name="row_vertical_position_summary">Positive Werte verschieben nach unten, negative nach oben. Die Statusleiste auf dem Sperrbildschirm bewegt sich mit, das Kontrollzentrum bleibt gleich</string>
+    <string name="row_left_margin">Linker Rand der Leiste</string>
+    <string name="row_left_margin_summary">Ändert den Abstand zum linken Bildschirmrand, auch auf dem Sperrbildschirm. Negative Werte verschieben zum Rand, positive zur Mitte. Zu nah am Rand können die runden Ecken einen Teil verdecken</string>
+    <string name="row_right_margin">Rechter Rand der Leiste</string>
+    <string name="row_right_margin_summary">Ändert den Abstand zum rechten Bildschirmrand, auch auf dem Sperrbildschirm. Mindestens 12 dp bleiben frei für den Punkt, der Kamera und Mikrofon anzeigt</string>
     <string name="page_dual_row">Zwei Zeilen</string>
     <string name="fused_icon">Kombiniertes Symbol</string>
     <string name="fused_icon_summary">Akku, Wi-Fi und Signal beider SIMs in einem Symbol, anstelle des Akkus</string>
@@ -616,6 +620,8 @@
     <string name="value_default_0dp">0 dp (Standard)</string>
     <string name="down_dp">%1$s dp nach unten</string>
     <string name="up_dp">%1$s dp nach oben</string>
+    <string name="outward_dp">%1$s dp nach außen</string>
+    <string name="inward_dp">%1$s dp nach innen</string>
 
     <!-- Status bar: clock, mobile, signal, Wi-Fi, battery -->
     <string name="center_shade_clock">Große Uhr in der Benachrichtigungsleiste zentrieren</string>

@@ -466,6 +466,10 @@
     <string name="value_default_100_percent" formatted="false">100%（默认）</string>
     <string name="row_vertical_position">整行垂直位置</string>
     <string name="row_vertical_position_summary">正值向下，负值向上。锁屏的状态栏一起移动，控制中心不变</string>
+    <string name="row_left_margin">整行左侧边距</string>
+    <string name="row_left_margin_summary">调整离屏幕左边缘的距离，锁屏也一样。负值更靠边，正值更靠中间。太靠边时，屏幕圆角可能遮住一部分内容</string>
+    <string name="row_right_margin">整行右侧边距</string>
+    <string name="row_right_margin_summary">调整离屏幕右边缘的距离，锁屏也一样。至少保留 12dp，留给相机和麦克风的提示圆点</string>
     <string name="page_dual_row">双排状态栏</string>
     <string name="fused_icon">融合图标</string>
     <string name="fused_icon_summary">电量、Wi-Fi 和双卡信号画成一个图标，放在电池的位置</string>
@@ -616,6 +620,8 @@
     <string name="value_default_0dp">0dp（默认）</string>
     <string name="down_dp">下移 %1$sdp</string>
     <string name="up_dp">上移 %1$sdp</string>
+    <string name="outward_dp">向外 %1$sdp</string>
+    <string name="inward_dp">向内 %1$sdp</string>
 
     <!-- Status bar: clock, mobile, signal, Wi-Fi, battery -->
     <string name="center_shade_clock">通知中心大时钟居中</string>

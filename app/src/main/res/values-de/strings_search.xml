@@ -2,6 +2,7 @@
 <resources>
     <string name="search_kw_sb_row_scale">statusleiste gesamt skalierung skalieren alle symbole größe leiste zeile vergrößern verkleinern größer kleiner icons</string>
     <string name="search_kw_sb_row_offset_y">statusleiste nach oben unten verschieben vertikal versatz symbole position leiste zeile höhe ausrichtung</string>
+    <string name="search_kw_sb_row_margin">statusleiste rand links rechts seitlicher abstand breiter länger breite uhr akku bildschirmrand außen innen margin</string>
     <string name="search_kw_sb_dual_row">zwei zeilen zweizeilig doppelt statusleiste layout ziehen datum benachrichtigungen wetter außentemperatur höchstwert tiefstwert</string>
     <string name="search_kw_fused_icon">kombiniert symbol akku wlan signal ring pille laden farbe 5G 4G</string>
     <string name="search_kw_hide_mi_share">mi share freigabe teilen geräte in der nähe ausblenden</string>

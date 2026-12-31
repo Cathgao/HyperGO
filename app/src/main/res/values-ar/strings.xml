@@ -466,6 +466,10 @@
     <string name="value_default_100_percent" formatted="false">الافتراضي (100%)</string>
     <string name="row_vertical_position">الموضع العمودي للصف</string>
     <string name="row_vertical_position_summary">القيم الموجبة تحرّك إلى الأسفل والسالبة إلى الأعلى. يتحرّك شريط الحالة على شاشة القفل معه، ولا يتغيّر مركز التحكم</string>
+    <string name="row_left_margin">الهامش الأيسر للصف</string>
+    <string name="row_left_margin_summary">يغيّر المسافة إلى الحافة اليسرى للشاشة، وعلى شاشة القفل أيضًا. القيم السالبة تقرّب من الحافة والموجبة من الوسط. يبقى 12dp على الأقل للنقطة التي تدل على استخدام الكاميرا والميكروفون</string>
+    <string name="row_right_margin">الهامش الأيمن للصف</string>
+    <string name="row_right_margin_summary">يغيّر المسافة إلى الحافة اليمنى للشاشة، وعلى شاشة القفل أيضًا. عند الاقتراب الشديد من الحافة قد تُخفي الزوايا المستديرة جزءًا من المحتوى</string>
     <string name="page_dual_row">صفّان</string>
     <string name="fused_icon">أيقونة مدمجة</string>
     <string name="fused_icon_summary">البطارية وWi-Fi وإشارة الشريحتين في أيقونة واحدة مكان البطارية</string>
@@ -616,6 +620,8 @@
     <string name="value_default_0dp">الافتراضي (0dp)</string>
     <string name="down_dp">لأسفل ⁨%1$s⁩dp</string>
     <string name="up_dp">لأعلى ⁨%1$s⁩dp</string>
+    <string name="outward_dp">للخارج ⁨%1$s⁩dp</string>
+    <string name="inward_dp">للداخل ⁨%1$s⁩dp</string>
 
     <!-- Status bar: clock, mobile, signal, Wi-Fi, battery -->
     <string name="center_shade_clock">توسيط الساعة الكبيرة في لوحة الإشعارات</string>

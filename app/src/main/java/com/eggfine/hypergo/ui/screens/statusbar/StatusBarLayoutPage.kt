@@ -4,6 +4,7 @@ import com.eggfine.hypergo.ui.screens.modules.missingPacks
 import com.eggfine.hypergo.ui.screens.LocalOpenSetting
 import com.eggfine.hypergo.ui.HyperGoSubPage
 import com.eggfine.hypergo.data.FlymePack
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -98,6 +99,14 @@ fun StatusBarLayoutPage(
                         onUpdate { it.copy(rowOffsetYDp = dp) }
                     }
                 )
+                HyperGoDivider()
+                RowMarginSlider(R.string.row_left_margin, R.string.row_left_margin_summary, config.rowLeftMarginDp) { dp ->
+                    onUpdate { it.copy(rowLeftMarginDp = dp) }
+                }
+                HyperGoDivider()
+                RowMarginSlider(R.string.row_right_margin, R.string.row_right_margin_summary, config.rowRightMarginDp) { dp ->
+                    onUpdate { it.copy(rowRightMarginDp = dp) }
+                }
             }
             Spacer(Modifier.height(6.dp))
         }
@@ -413,6 +422,27 @@ private fun Set<String>.with(slot: String, present: Boolean): Set<String> = if (
 
 /** Rounds to 0.5 dp so the slider lands on even values. */
 private fun halfStep(v: Float): Float = (v * 2f).roundToInt() / 2f
+
+@Composable
+private fun RowMarginSlider(@StringRes title: Int, @StringRes summary: Int, value: Float, onChange: (Float) -> Unit) = HyperGoSliderItem(
+    title = stringResource(title),
+    summary = stringResource(summary),
+    value = value.coerceIn(-24f, 24f),
+    valueRange = -24f..24f,
+    defaultValue = 0f,
+    unitSuffix = "dp",
+    isInteger = false,
+    liveUpdateWhileDragging = true,
+    valueLabel = { rowMarginLabel(halfStep(it)) },
+    onValueChangeFinished = { onChange(halfStep(it).coerceIn(-24f, 24f)) }
+)
+
+@Composable
+private fun rowMarginLabel(dp: Float): String {
+    if (abs(dp) < 0.01f) return stringResource(R.string.value_default_0dp)
+    val amount = abs(dp).let { if (it % 1f == 0f) it.toInt().toString() else it.toString() }
+    return if (dp > 0f) stringResource(R.string.inward_dp, amount) else stringResource(R.string.outward_dp, amount)
+}
 
 @Composable
 private fun rowOffsetLabel(dp: Float): String {

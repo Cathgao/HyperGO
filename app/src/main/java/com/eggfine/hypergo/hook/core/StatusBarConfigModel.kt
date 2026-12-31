@@ -202,6 +202,8 @@ object PrefKeys {
     // === Whole status bar row (collapsed status bar only; per-icon settings apply on top) ===
     const val ROW_SCALE = "sb_row_scale" // 0.6..1.4, 1.0=default
     const val ROW_OFFSET_Y = "sb_row_offset_y" // dp, -8..8, 0=default
+    const val ROW_LEFT_MARGIN = "sb_row_left_margin" // dp, -24..24, 0=default
+    const val ROW_RIGHT_MARGIN = "sb_row_right_margin" // dp, -24..24, 0=default
     const val DUAL_ROW_ENABLED = "sb_dual_row_en"
     const val DUAL_ROW_LAYOUT = "sb_dual_row_layout" // DualRowLayout.encode
     const val DUAL_ROW_TOP_SCALE = "sb_dual_row_top_scale"
@@ -632,6 +634,9 @@ data class StatusBarConfig(
     val rowScale: Float = 1.0f, // 0.6..1.4
     /** Vertical offset of the whole collapsed status bar row, in dp; positive moves down. */
     val rowOffsetYDp: Float = 0f, // -8..8
+    /** Change to the space between the row and the edge of the screen, in dp; negative values move towards the edge. */
+    val rowLeftMarginDp: Float = 0f, // -24..24
+    val rowRightMarginDp: Float = 0f, // -24..24
 
     val dualRowEnabled: Boolean = false,
     /** See [DualRowLayout.encode]; blank means the first preset. */
@@ -787,7 +792,7 @@ data class StatusBarConfig(
             mobileHideVowifi || mobileHideHd
         ) count++
         if (stackedSignalEnabled) count++
-        if (abs(rowScale - 1.0f) >= 0.005f || abs(rowOffsetYDp) >= 0.05f) count++
+        if (abs(rowScale - 1.0f) >= 0.005f || abs(rowOffsetYDp) >= 0.05f || abs(rowLeftMarginDp) >= 0.05f || abs(rowRightMarginDp) >= 0.05f) count++
         if (wifiStandardMode != 0 || wifiHideActivity || wifiActivityRight || wifiHideUnavailable ||
             wifiSwapMobile || wifiCustomIconStyle != 0 || wifiPaddingStartDp >= 0 || wifiPaddingEndDp >= 0
         ) count++
@@ -969,6 +974,8 @@ data class StatusBarConfig(
         editor.putString(PrefKeys.NOTIF_GLYPH_SKIP, notifGlyphSkip)
         editor.putFloat(PrefKeys.ROW_SCALE, rowScale)
         editor.putFloat(PrefKeys.ROW_OFFSET_Y, rowOffsetYDp)
+        editor.putFloat(PrefKeys.ROW_LEFT_MARGIN, rowLeftMarginDp)
+        editor.putFloat(PrefKeys.ROW_RIGHT_MARGIN, rowRightMarginDp)
         editor.putBoolean(PrefKeys.DUAL_ROW_ENABLED, dualRowEnabled)
         editor.putString(PrefKeys.DUAL_ROW_LAYOUT, dualRowLayoutCode)
         editor.putFloat(PrefKeys.DUAL_ROW_TOP_SCALE, dualRowTopScale)
@@ -1186,6 +1193,8 @@ data class StatusBarConfig(
                 notifGlyphSkip = packageList(sp.getString(PrefKeys.NOTIF_GLYPH_SKIP, "").orEmpty()).joinToString(","),
                 rowScale = sp.getFloat(PrefKeys.ROW_SCALE, 1.0f).coerceIn(0.6f, 1.4f),
                 rowOffsetYDp = sp.getFloat(PrefKeys.ROW_OFFSET_Y, 0f).coerceIn(-8f, 8f),
+                rowLeftMarginDp = sp.getFloat(PrefKeys.ROW_LEFT_MARGIN, 0f).coerceIn(-24f, 24f),
+                rowRightMarginDp = sp.getFloat(PrefKeys.ROW_RIGHT_MARGIN, 0f).coerceIn(-24f, 24f),
                 dualRowEnabled = sp.getBoolean(PrefKeys.DUAL_ROW_ENABLED, false),
                 dualRowLayoutCode = sp.getString(PrefKeys.DUAL_ROW_LAYOUT, "") ?: "",
                 dualRowTopScale = sp.getFloat(PrefKeys.DUAL_ROW_TOP_SCALE, 1f).coerceIn(0.6f, 1.2f),

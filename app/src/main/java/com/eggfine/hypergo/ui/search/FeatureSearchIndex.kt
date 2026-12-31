@@ -98,6 +98,18 @@ object FeatureSearchIndex {
             targetPage = HyperGoSubPage.LAYOUT
         ),
         SearchableFeature(
+            id = "sb_row_left_margin",
+            titleRes = R.string.row_left_margin,
+            keywordsRes = R.string.search_kw_sb_row_margin,
+            targetPage = HyperGoSubPage.LAYOUT
+        ),
+        SearchableFeature(
+            id = "sb_row_right_margin",
+            titleRes = R.string.row_right_margin,
+            keywordsRes = R.string.search_kw_sb_row_margin,
+            targetPage = HyperGoSubPage.LAYOUT
+        ),
+        SearchableFeature(
             id = "notif_two_lines",
             titleRes = R.string.notif_two_lines,
             keywordsRes = R.string.search_kw_notif_two_lines,
