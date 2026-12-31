@@ -40,10 +40,13 @@ class SystemUiNotifAndCcStrategy : HookStrategy {
     private val mainHandler by lazy { Handler(Looper.getMainLooper()) }
     private val notifRows: MutableSet<View> = Collections.newSetFromMap(WeakHashMap())
     private val foldCoordinators: MutableSet<Any> = Collections.newSetFromMap(WeakHashMap())
-    private val foldControllers: MutableSet<Any> = Collections.newSetFromMap(WeakHashMap())
     private val notifContainerViewModels: MutableSet<Any> = Collections.newSetFromMap(WeakHashMap())
     private val ccCarrierLayouts: MutableSet<View> = Collections.newSetFromMap(WeakHashMap())
     private val ccHeaderControllers: MutableSet<Any> = Collections.newSetFromMap(WeakHashMap())
+
+    /** Whether the entrance to the folded notifications was taken away, and has to be looked after once folding is back. */
+    @Volatile
+    private var isFoldEntranceRemoved = false
 
     override fun isEnabled(config: HookConfigStore): Boolean = config.moduleEnabled
 
@@ -319,6 +322,10 @@ class SystemUiNotifAndCcStrategy : HookStrategy {
                 ReflectHelper.hookAfter(module, "${id}_fold_coord_attach", m) { chain, _ ->
                     val coord = chain.thisObject ?: return@hookAfter
                     synchronized(foldCoordinators) { foldCoordinators.add(coord) }
+                    // The entrance outlives a restart of SystemUI, and nothing asks for it while folding is suppressed.
+                    if (config.moduleEnabled && config.system.notifCc.disableHistoryNotifFold) {
+                        removeFoldEntrance(FoldEntrance.of(coord))
+                    }
                 }?.let { handles.add(it) }
             }
         }
@@ -356,20 +363,20 @@ class SystemUiNotifAndCcStrategy : HookStrategy {
                 UserHandle::class.java
             )?.let { m ->
                 ReflectHelper.hookSafe(module, "${id}_fold_entrance", m) { chain ->
-                    val ctrl = chain.thisObject
-                    if (ctrl != null) {
-                        synchronized(foldControllers) { foldControllers.add(ctrl) }
-                    }
                     if (config.moduleEnabled && config.system.notifCc.disableHistoryNotifFold) {
-                        if (ctrl != null && ReflectHelper.getFieldValue<Boolean>(ctrl, "entranceShowing") == true) {
-                            ReflectHelper.invokeMethod(ctrl, "cancelFoldNotification")
-                        }
+                        removeFoldEntrance(chain.thisObject, chain.getArg(1))
                         return@hookSafe null
                     }
                     chain.proceed()
                 }?.let { handles.add(it) }
             }
         }
+    }
+
+    private fun removeFoldEntrance(controller: Any?, user: Any? = null) {
+        if (controller == null) return
+        isFoldEntranceRemoved = true
+        FoldEntrance.remove(controller, user)
     }
 
     private fun installPullDownFreeformHooks(
@@ -693,17 +700,14 @@ class SystemUiNotifAndCcStrategy : HookStrategy {
             }
         }
 
-        if (config.moduleEnabled && notifCfg.disableHistoryNotifFold) {
-            val ctrls = synchronized(foldControllers) { foldControllers.toList() }
-            for (ctrl in ctrls) {
-                if (ReflectHelper.getFieldValue<Boolean>(ctrl, "entranceShowing") == true) {
-                    ReflectHelper.invokeMethod(ctrl, "cancelFoldNotification")
-                }
-            }
-        }
+        val isFoldDisabled = config.moduleEnabled && notifCfg.disableHistoryNotifFold
+        val isFoldBack = !isFoldDisabled && isFoldEntranceRemoved
+        if (isFoldBack) isFoldEntranceRemoved = false
         val coords = synchronized(foldCoordinators) { foldCoordinators.toList() }
         for (coord in coords) {
+            if (isFoldDisabled) removeFoldEntrance(FoldEntrance.of(coord))
             ReflectHelper.invokeMethod(coord, "invalidateListWithFold", "HyperGO")
+            if (isFoldBack) FoldEntrance.check(coord)
         }
 
         if (config.moduleEnabled && notifCfg.autoExpandNotifications) {
