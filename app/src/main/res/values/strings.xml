@@ -794,6 +794,8 @@
     <string name="general_rules">General</string>
     <string name="ignore_system_icon_hiding">Show icons hidden in system settings</string>
     <string name="maximum_notification_icons">Maximum notification icons</string>
+    <string name="notif_icons_off">The system shows no notification icons</string>
+    <string name="notif_icons_off_summary">So the notification icon settings below have no effect. Tap to open the system settings, then change “Number of notification icons shown” under “Customize icon display”.</string>
     <string name="notif_two_lines">Notification icons in two lines</string>
     <string name="notif_two_lines_summary">Smaller, next to the clock, and all of them as far as there is room</string>
     <string name="notif_icon_size">Size of the icons in two lines</string>

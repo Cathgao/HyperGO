@@ -794,6 +794,8 @@
     <string name="general_rules">عام</string>
     <string name="ignore_system_icon_hiding">إظهار الرموز المخفية في إعدادات النظام</string>
     <string name="maximum_notification_icons">الحد الأقصى لرموز الإشعارات</string>
+    <string name="notif_icons_off">النظام مضبوط على عدم عرض أيقونات الإشعارات</string>
+    <string name="notif_icons_off_summary">لذلك لا تأثير لإعدادات أيقونات الإشعارات أدناه. اضغط لفتح إعدادات النظام، ثم غيّر «عدد أيقونات الإشعارات المعروضة» ضمن «تخصيص عرض الأيقونات».</string>
     <string name="notif_two_lines">أيقونات الإشعارات في سطرين</string>
     <string name="notif_two_lines_summary">أصغر بجانب الساعة، وتظهر كلها ما دام هناك متسع</string>
     <string name="notif_icon_size">حجم الأيقونات في سطرين</string>
