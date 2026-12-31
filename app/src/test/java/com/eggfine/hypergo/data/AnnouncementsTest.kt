@@ -40,7 +40,8 @@ class AnnouncementsTest {
     fun `one with a mistake does not hide the others`() {
         val broken = listOf(
             entry("no-date", "soon"), entry("no-text", "2027-01-01", text = "{}"), entry("", "2027-01-01"),
-            entry("app-link", "2027-01-01", """, "link": "intent://open#Intent;end""""), """{"id": "half"}""", "7"
+            entry("app-link", "2027-01-01", """, "link": "intent://open#Intent;end""""),
+            entry("no-number", "2027-01-01", """, "maxVersionCode": "v15""""), """{"id": "half"}""", "7"
         )
         assertEquals(listOf("good"), parse(*broken.toTypedArray(), entry("good", "2027-01-01", """, "unknown": 1""")).map { it.id })
         for (text in listOf("", "<html>", "[]", "{}", """{"announcements": 3}""")) {

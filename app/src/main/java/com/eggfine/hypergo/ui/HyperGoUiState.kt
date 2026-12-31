@@ -118,7 +118,8 @@ data class HyperGoUiState(
     /** Pages opened last, newest first. */
     val recentPages: List<HyperGoSubPage> = emptyList(),
     val updateCheckEnabled: Boolean = true,
-    val announcementsEnabled: Boolean = true,
+    /** `null` until the user decides, see [announcementsEnabled]. */
+    val announcementsChoice: Boolean? = null,
     /** The newest first. */
     val announcements: List<Announcement> = emptyList(),
     val seenAnnouncements: Set<String> = emptySet(),
@@ -160,6 +161,8 @@ data class HyperGoUiState(
         SettingCatalog.activeCounts(config)
     }
 
+    val announcementsEnabled: Boolean get() = announcementsChoice ?: updateCheckEnabled
+
     /** A module that does not run yet needs its setup first, so only what is important gets in between. */
     val announcementOnHome: Announcement?
         get() = Announcements.forHome(announcements, seenAnnouncements, LocalDate.now())
@@ -167,9 +170,9 @@ data class HyperGoUiState(
 
     val unseenAnnouncements: Int get() = announcements.count { it.id !in seenAnnouncements }
 
-    /** One request at a time: nobody is asked for something while HyperGO has news or a problem. */
+    /** Nobody is asked for something while HyperGO has news or a problem, or may still find one. */
     val supportRequestOnHome: Boolean
-        get() = asksForSupport && status == ModuleStatus.ACTIVE && update == null && announcementOnHome == null
+        get() = asksForSupport && status == ModuleStatus.ACTIVE && hookReports != null && update == null && announcementOnHome == null
 
     /** What the home page shows of [pinned] and [recentPages]. */
     val pinnedOnHome: List<PinnedItem> get() = pinned.filter { it.page !in unsupportedPages }

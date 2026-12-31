@@ -103,7 +103,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
             predictiveBackEnabled = prefs.predictiveBackEnabled,
             updateCheckEnabled = prefs.updateCheckEnabled,
             update = knownUpdate(),
-            announcementsEnabled = prefs.announcementsEnabled,
+            announcementsChoice = prefs.announcementsChoice,
             announcements = knownAnnouncements(),
             seenAnnouncements = prefs.seenAnnouncements,
             moduleEnabled = prefs.moduleEnabled,
@@ -129,8 +129,6 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     init {
         findDownloadedUpdate()
         checkForUpdate()
-        checkForAnnouncements()
-        countDayOfUse()
         viewModelScope.launch {
             delay(FRAMEWORK_CONNECT_GRACE_MS)
             localState.value = localState.value.copy(frameworkChecked = true)
@@ -421,10 +419,18 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         checkForAnnouncements()
     }
 
-    fun setAnnouncementsEnabled(enabled: Boolean) {
-        prefs.announcementsEnabled = enabled
+    /** With `null` they go with the update check again. */
+    fun setAnnouncementsEnabled(enabled: Boolean?) {
+        prefs.announcementsChoice = enabled
         showAnnouncements()
         checkForAnnouncements()
+    }
+
+    /** Whenever the app comes to the front: it may have been in the background for days. */
+    fun refreshNews() {
+        showAnnouncements()
+        checkForAnnouncements()
+        countDayOfUse()
     }
 
     private fun knownAnnouncements(): List<Announcement> = prefs.announcements?.takeIf { prefs.announcementsEnabled }
@@ -432,7 +438,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
 
     private fun showAnnouncements() {
         localState.value = localState.value.copy(
-            announcementsEnabled = prefs.announcementsEnabled,
+            announcementsChoice = prefs.announcementsChoice,
             announcements = knownAnnouncements(),
             seenAnnouncements = prefs.seenAnnouncements
         )
@@ -448,12 +454,20 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     }
 
     /** For the page with all of them. */
-    fun markAnnouncementsSeen() = markSeen { true }
+    fun markAnnouncementsSeen() {
+        viewModelScope.launch {
+            // Wait until the page covers the home screen, so that its card does not vanish in view.
+            delay(PAGE_TRANSITION_MS)
+            markSeen { true }
+        }
+    }
 
     /** Closes the card on the home page. What is older and was not shown is no news any more either. */
     fun dismissAnnouncement(shown: Announcement) = markSeen { it.id == shown.id || it.date < shown.date }
 
     private fun markSeen(isSeen: (Announcement) -> Boolean) {
+        // Turned off there are none to see, which says nothing about those seen before.
+        if (!localState.value.announcementsEnabled) return
         val before = localState.value.seenAnnouncements
         // Those that are gone from the file need no memory.
         val seen = localState.value.announcements.filter { it.id in before || isSeen(it) }.map { it.id }.toSet()
@@ -704,7 +718,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         revert({ themeMode }, ::setThemeMode)
         revert({ predictiveBackEnabled }, ::setPredictiveBackEnabled)
         revert({ updateCheckEnabled }, ::setUpdateCheckEnabled)
-        revert({ announcementsEnabled }, ::setAnnouncementsEnabled)
+        revert({ announcementsChoice }, ::setAnnouncementsEnabled)
         revert({ moduleEnabled }, ::setModuleEnabled)
         revert({ debugLogEnabled }, ::setDebugLogEnabled)
         revert({ festiveEnabled }, ::setFestiveEnabled)
@@ -932,7 +946,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
             predictiveBackEnabled = prefs.predictiveBackEnabled,
             updateCheckEnabled = prefs.updateCheckEnabled,
             update = knownUpdate(),
-            announcementsEnabled = prefs.announcementsEnabled,
+            announcementsChoice = prefs.announcementsChoice,
             announcements = knownAnnouncements(),
             moduleEnabled = prefs.moduleEnabled,
             debugLogEnabled = prefs.debugLogEnabled

@@ -56,9 +56,12 @@ object Announcements {
             texts = json.getJSONObject("text").languages(),
             // Whatever else is written there must not open another app.
             link = if (json.has("link")) json.getString("link").also { require(it.startsWith("https://")) } else null,
-            versions = json.optInt("minVersionCode", 0)..json.optInt("maxVersionCode", Int.MAX_VALUE)
+            versions = json.limit("minVersionCode", 0)..json.limit("maxVersionCode", Int.MAX_VALUE)
         )
     }
+
+    /** Without a limit [default]; one that is no number is a mistake, not the end of the limit. */
+    private fun JSONObject.limit(name: String, default: Int): Int = if (has(name)) getInt(name) else default
 
     private fun JSONObject.languages(): Map<String, String> =
         keys().asSequence().associateWith { getString(it).trim() }.also { texts -> require(texts.isNotEmpty() && texts.values.none { it.isEmpty() }) }

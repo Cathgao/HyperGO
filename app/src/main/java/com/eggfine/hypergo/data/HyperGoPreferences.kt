@@ -158,14 +158,16 @@ class HyperGoPreferences(context: Context) {
         }
 
     /**
-     * Whether HyperGO asks GitHub for announcements. Until the user decides, it goes with [updateCheckEnabled]:
-     * who does not want one request does not want the other either.
+     * Whether HyperGO may ask GitHub for announcements, or `null` until the user decides. It then goes with
+     * [updateCheckEnabled]: who does not want one request does not want the other either.
      */
-    var announcementsEnabled: Boolean
-        get() = localPrefs.getBoolean(KEY_ANNOUNCEMENTS, updateCheckEnabled)
+    var announcementsChoice: Boolean?
+        get() = if (localPrefs.contains(KEY_ANNOUNCEMENTS)) localPrefs.getBoolean(KEY_ANNOUNCEMENTS, true) else null
         set(value) {
-            localPrefs.edit().putBoolean(KEY_ANNOUNCEMENTS, value).apply()
+            localPrefs.edit().apply { if (value == null) remove(KEY_ANNOUNCEMENTS) else putBoolean(KEY_ANNOUNCEMENTS, value) }.apply()
         }
+
+    val announcementsEnabled: Boolean get() = announcementsChoice ?: updateCheckEnabled
 
     /** The file with the announcements as GitHub last sent it. */
     var announcements: String?
