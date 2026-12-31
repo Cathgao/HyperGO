@@ -406,7 +406,7 @@
     <string name="reset_all_settings">إعادة ضبط كل الإعدادات</string>
     <string name="reset_status_bar_message">ستعود كل إعدادات شريط الحالة إلى قيمها الافتراضية فورًا.</string>
     <string name="reset">إعادة ضبط</string>
-    <string name="reset_all_message">ستعود كل إعدادات شريط الحالة والنظام والتطبيقات إلى قيمها الافتراضية.</string>
+    <string name="reset_all_message">ستعود كل إعدادات شريط الحالة والنظام والتطبيقات إلى قيمها الافتراضية. تبقى قوالب «جهازي» وإضاءاتك وخلفيات Alive والخطوط والصور التي استوردتها.</string>
     <string name="reset_all">إعادة ضبط الكل</string>
 
     <!-- About screen -->

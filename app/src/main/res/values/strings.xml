@@ -406,7 +406,7 @@
     <string name="reset_all_settings">Reset all settings</string>
     <string name="reset_status_bar_message">All status bar settings go back to their defaults right away.</string>
     <string name="reset">Reset</string>
-    <string name="reset_all_message">All status bar, system and app settings go back to their defaults.</string>
+    <string name="reset_all_message">All status bar, system and app settings go back to their defaults. Your “My device” templates, your lights and Alive wallpapers, and the fonts and pictures you imported are kept.</string>
     <string name="reset_all">Reset all</string>
 
     <!-- About screen -->

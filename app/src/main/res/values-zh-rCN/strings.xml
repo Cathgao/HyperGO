@@ -406,7 +406,7 @@
     <string name="reset_all_settings">重置全部设置</string>
     <string name="reset_status_bar_message">状态栏的所有设置都会恢复默认值，并立即生效。</string>
     <string name="reset">重置</string>
-    <string name="reset_all_message">状态栏、系统和应用的所有功能设置都会恢复默认值。</string>
+    <string name="reset_all_message">状态栏、系统和应用的所有功能设置都会恢复默认值。「我的设备」里保存的模板、你做的光效和 Alive 壁纸、导入过的字体和图片都会保留。</string>
     <string name="reset_all">全部重置</string>
 
     <!-- About screen -->

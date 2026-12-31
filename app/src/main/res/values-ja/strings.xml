@@ -406,7 +406,7 @@
     <string name="reset_all_settings">すべての設定をリセット</string>
     <string name="reset_status_bar_message">ステータスバーのすべての設定が、すぐにデフォルトに戻ります。</string>
     <string name="reset">リセット</string>
-    <string name="reset_all_message">ステータスバー、システム、アプリのすべての設定がデフォルトに戻ります。</string>
+    <string name="reset_all_message">ステータスバー、システム、アプリのすべての設定がデフォルトに戻ります。「マイデバイス」のテンプレート、作成したライトと Alive 壁紙、インポートしたフォントと画像は残ります。</string>
     <string name="reset_all">すべてリセット</string>
 
     <!-- About screen -->

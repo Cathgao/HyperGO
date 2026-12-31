@@ -84,6 +84,21 @@ class ImportSelectionTest {
             SettingCatalog.resetPage(HyperGoSubPage.MY_DEVICE, mine).system.myDevice.savedLooks)
     }
 
+    @Test fun resetAllKeepsWhatTheUserStoredAndCanBeUndone() {
+        val before = mine.copy(
+            statusBar = mine.statusBar.copy(clockEnabled = true, fileRevision = 3),
+            system = mine.system.run { copy(myDevice = myDevice.copy(imageRevision = 2), gestureNav = gestureNav.copy(hiddenRecentsPackages = "com.a")) }
+        )
+        val after = SettingCatalog.resetAll(before)
+        assertEquals(listOf(SavedLook("Mine", "{}")), after.system.myDevice.savedLooks)
+        assertEquals(listOf(SettingCatalog.savedLooksEntry), SettingCatalog.backupEntries.filter { it.isModified(after) })
+        // Hooks that run would take the next import for the one that they know already.
+        assertEquals(3, after.statusBar.fileRevision)
+        assertEquals(2, after.system.myDevice.imageRevision)
+        val undone = SettingCatalog.backupEntries.filter { it.differs(before, after) }.fold(after) { config, entry -> entry.copyInto(config, before) }
+        assertEquals(before, undone)
+    }
+
     @Test fun invisibleSettingsAreNotAppliedBySelectingALight() {
         val shared = ImportDraft(current = mine, imported = other, changes = emptyList(), selected = emptySet(),
             lights = listOf(light("a")), selectedLights = setOf("a"))

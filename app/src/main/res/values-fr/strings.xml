@@ -406,7 +406,7 @@
     <string name="reset_all_settings">Réinitialiser tous les paramètres</string>
     <string name="reset_status_bar_message">Toutes les options de la barre d’état reviendront immédiatement à leur valeur par défaut.</string>
     <string name="reset">Réinitialiser</string>
-    <string name="reset_all_message">Toutes les options de la barre d’état, du système et des applis reviendront à leur valeur par défaut.</string>
+    <string name="reset_all_message">Toutes les options de la barre d’état, du système et des applis reviendront à leur valeur par défaut. Vos modèles « Mon appareil », vos lumières et fonds d’écran Alive, ainsi que les polices et images importées sont conservés.</string>
     <string name="reset_all">Tout réinitialiser</string>
 
     <!-- About screen -->

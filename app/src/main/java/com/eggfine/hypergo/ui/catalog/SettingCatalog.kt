@@ -15,6 +15,7 @@ import com.eggfine.hypergo.hook.core.KeyAction
 import com.eggfine.hypergo.hook.core.KeyTrigger
 import com.eggfine.hypergo.hook.core.MediaProgress
 import com.eggfine.hypergo.hook.core.MobileTypeFontStyle
+import com.eggfine.hypergo.hook.core.MyDeviceConfig
 import com.eggfine.hypergo.hook.core.NetworkSpeedStyle
 import com.eggfine.hypergo.hook.core.SignalIconStyle
 import com.eggfine.hypergo.hook.core.StatusBarCatalog
@@ -116,6 +117,12 @@ object SettingCatalog {
 
     fun resetPage(page: HyperGoSubPage, config: ConfigSnapshot): ConfigSnapshot =
         shareEntries.filter { it.isOnPage(page) }.fold(config) { acc, entry -> entry.restoredToDefault(acc) }
+
+    /** Everything at its default, but what the user has made or imported stays: the templates, and which fonts and pictures there are. */
+    fun resetAll(config: ConfigSnapshot): ConfigSnapshot = ConfigSnapshot(
+        StatusBarConfig(fileRevision = config.statusBar.fileRevision),
+        SystemModulesConfig(myDevice = config.system.myDevice.run { MyDeviceConfig(imageRevision = imageRevision, savedLooks = savedLooks) })
+    )
 
     /**
      * Settings in [current] that the running apps have not picked up yet.

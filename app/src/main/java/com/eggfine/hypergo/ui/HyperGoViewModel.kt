@@ -809,7 +809,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     fun resetAllConfig() = undoable(HyperGoApp.str(R.string.all_module_settings_restored_defaults)) {
         setModuleEnabled(true)
         setDebugLogEnabled(false)
-        restore(ConfigSnapshot())
+        restore(SettingCatalog.resetAll(localState.value.config))
         syncLauncherIcon()
     }
 
