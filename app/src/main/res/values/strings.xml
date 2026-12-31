@@ -1547,7 +1547,7 @@
     <string name="run_export_device">Phone and versions</string>
     <string name="run_export_device_summary">Model, system, LSPosed, HyperGO</string>
     <string name="run_export_settings">Your HyperGO settings</string>
-    <string name="run_export_settings_summary">With texts you entered, without fonts and pictures</string>
+    <string name="run_export_settings_summary">Your lists and personal texts only as a number. Texts in the clock and the two rows are included, fonts and pictures are not</string>
     <string name="run_export_results">What every app reported</string>
     <string name="run_export_log">Full log</string>
     <string name="run_export_log_summary">Needs root. The rest is exported without it</string>

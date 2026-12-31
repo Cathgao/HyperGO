@@ -1547,7 +1547,7 @@
     <string name="run_export_device">端末とバージョン</string>
     <string name="run_export_device_summary">機種、システム、LSPosed、HyperGO</string>
     <string name="run_export_settings">HyperGO の設定</string>
-    <string name="run_export_settings_summary">入力した文字を含み、フォントと画像は含みません</string>
+    <string name="run_export_settings_summary">リストと個人的な文字は件数のみです。時計と2段表示に入力した文字は含み、フォントと画像は含みません</string>
     <string name="run_export_results">各アプリの結果</string>
     <string name="run_export_log">完全なログ</string>
     <string name="run_export_log_summary">root が必要です。なくても他の内容は書き出せます</string>
