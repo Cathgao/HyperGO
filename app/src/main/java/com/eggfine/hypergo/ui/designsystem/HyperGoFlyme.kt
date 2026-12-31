@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -22,7 +23,9 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.eggfine.flymex.FlymeActionSheet
 import com.eggfine.flymex.FlymeAppIcon
 import com.eggfine.flymex.FlymeColors
@@ -65,6 +68,13 @@ private fun materialColors(colors: FlymeColors) = with(colors) {
     )
 }
 
+/** Material spaces the letters of its texts out, FlymeX does not. The first of these is that of any text without a style. */
+private val PlainTypography = Typography().run {
+    fun TextStyle.plain() = copy(letterSpacing = 0.sp)
+    copy(bodyLarge = bodyLarge.plain(), bodyMedium = bodyMedium.plain(), bodySmall = bodySmall.plain(), titleMedium = titleMedium.plain(),
+        titleSmall = titleSmall.plain(), labelLarge = labelLarge.plain(), labelMedium = labelMedium.plain(), labelSmall = labelSmall.plain())
+}
+
 /** Local to the Flyme settings. Shared pickers and sliders get the same blue, independent of wallpaper colours. */
 @Composable
 internal fun HyperGoFlymeTheme(content: @Composable () -> Unit) {
@@ -98,7 +108,7 @@ internal fun HyperGoFlymeTheme(content: @Composable () -> Unit) {
         }
     }
     val material = remember(dark) { materialColors(if (dark) FlymeColors.Dark else FlymeColors.Light) }
-    MaterialTheme(material) {
+    MaterialTheme(material, typography = PlainTypography) {
         FlymeTheme(dark, texts, { Modifier.hyperGoSearchHighlight(LocalHighlightedItemTitle.current == it) }) {
             CompositionLocalProvider(LocalFlymeControls provides true, LocalHyperGoColors provides colors,
                 LocalUiStyle provides UiStyle.NATIVE, content = content)

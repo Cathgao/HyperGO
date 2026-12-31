@@ -12,7 +12,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -167,11 +169,14 @@ internal fun ColorBars(bench: Bench, knob: ColorKnob, name: String) {
         FlymeColorBar(stringResource(R.string.color_saturation), saturation, listOf(Color.White, Color.hsv(hue, 1f, 1f)), BAR, bench::settle) { set(s = it) }
         FlymeColorBar(stringResource(R.string.color_brightness), 1f - light, listOf(Color.hsv(hue, saturation, 1f), Color.Black), BAR, bench::settle, fallsOff = true) { set(v = 1f - it) }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(formatColorCode(shown), Modifier.clickable(remember { MutableInteractionSource() }, FlymeIconPress, role = Role.Button) { exact = true }.padding(vertical = 8.dp),
+            // In layers of their own, otherwise the card would turn paler with them
+            Text(formatColorCode(shown), Modifier.graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+                .clickable(remember { MutableInteractionSource() }, FlymeIconPress, role = Role.Button) { exact = true }.padding(vertical = 8.dp),
                 color = c.accent, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium)
             Spacer(Modifier.weight(1f))
-            if (bench.isPainted(knob)) Text(stringResource(R.string.reset), Modifier.clickable(remember { MutableInteractionSource() }, FlymeIconPress, role = Role.Button) { bench.forget(knob) }
-                .padding(vertical = 8.dp), color = c.secondaryText, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium)
+            if (bench.isPainted(knob)) Text(stringResource(R.string.reset), Modifier.graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+                .clickable(remember { MutableInteractionSource() }, FlymeIconPress, role = Role.Button) { bench.forget(knob) }
+                .padding(vertical = 8.dp), color = c.accent, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium)
         }
     }
     FlymeColorWindow(exact, name, shown, { exact = false }) {

@@ -2533,7 +2533,7 @@
     <string name="alive_import_nothing">No Alive wallpaper found</string>
     <string name="alive_share_picture">Share picture</string>
     <string name="alive_share_hint">Save this picture. In HyperGO, open Alive wallpapers, tap New and then Import</string>
-    <string name="alive_make_needs_strokes">Downloading the original strokes, which this wallpaper needs. You can also edit it and choose another font</string>
+    <string name="alive_make_needs_strokes">Try again once the strokes are downloaded, or choose another font</string>
     <string name="alive_share_photo">Your photo can be seen on the picture but is not in the code. Others use their own photo</string>
     <string name="import_wallpaper_room">Room for %1$d more wallpapers, %2$d selected. Clear some before importing</string>
     <string name="import_alive">Alive wallpaper settings and your own wallpapers</string>
