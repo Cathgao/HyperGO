@@ -1,5 +1,6 @@
 package com.eggfine.hypergo.ui.screens.statusbar
 
+import android.text.format.DateFormat
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -13,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.AppLanguage
 import com.eggfine.hypergo.data.TempSourceAvailability
@@ -61,6 +63,13 @@ fun ClockPage(
     modifier: Modifier = Modifier,
     onUpdate: ((StatusBarConfig) -> StatusBarConfig) -> Unit
 ) {
+    val context = LocalContext.current
+    var is24Hour by remember { mutableStateOf(DateFormat.is24HourFormat(context)) }
+    LifecycleResumeEffect(Unit) {
+        is24Hour = DateFormat.is24HourFormat(context)
+        onPauseOrDispose {}
+    }
+
     HyperGoPageList(
         contentPadding = contentPadding,
         modifier = modifier,
@@ -95,12 +104,15 @@ fun ClockPage(
                             checked = config.clockShowSeconds,
                             onCheckedChange = { v -> onUpdate { it.copy(clockShowSeconds = v) } }
                         )
-                        HyperGoDivider()
-                        HyperGoSwitchItem(
-                            title = stringResource(R.string.leading_zero_hours),
-                            checked = config.clockLeadingZero,
-                            onCheckedChange = { v -> onUpdate { it.copy(clockLeadingZero = v) } }
-                        )
+                        // With 24 hours there always is one.
+                        if (!is24Hour) {
+                            HyperGoDivider()
+                            HyperGoSwitchItem(
+                                title = stringResource(R.string.leading_zero_hours),
+                                checked = config.clockLeadingZero,
+                                onCheckedChange = { v -> onUpdate { it.copy(clockLeadingZero = v) } }
+                            )
+                        }
                         HyperGoDivider()
                         HyperGoSwitchItem(
                             title = stringResource(R.string.show_am_pm),

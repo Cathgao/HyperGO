@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import com.eggfine.hypergo.hook.core.RowItem
 import com.eggfine.hypergo.hook.core.RowZone
 import com.eggfine.hypergo.hook.core.clockText
+import com.eggfine.hypergo.hook.core.statusBarTime
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -130,7 +131,6 @@ import top.yukonga.miuix.kmp.basic.Text as MiuixText
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import java.io.File
 import java.net.NetworkInterface
-import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
@@ -2306,7 +2306,7 @@ private fun TrueClockCanvas(
         config.clockLeadingZero,
         config.clockShowAmPm
     ) {
-        formatTrueClockText(is24, config, Date(nowMillis), clockLocale)
+        config.statusBarTime(is24, Date(nowMillis), clockLocale)
     }
 
     val clockTf = remember(config.fontEnabled, config.fontMode, config.fontWeightClock, remoteVer) {
@@ -2405,30 +2405,6 @@ private fun TrueClockCanvas(
             }
         }
     }
-}
-
-private fun formatTrueClockText(is24: Boolean, sb: StatusBarConfig, now: Date, locale: Locale): String {
-    if (!sb.clockEnabled) {
-        val pat = if (is24) "HH:mm" else "h:mm"
-        return runCatching { SimpleDateFormat(pat, locale).format(now) }.getOrDefault("09:41")
-    }
-    if (sb.clockGeekMode && sb.clockPatternStatusBar.isNotBlank()) {
-        val normalized = sb.clockPatternStatusBar.replace("\\n", "\n")
-        val formatted = runCatching {
-            SimpleDateFormat(normalized, locale).format(now)
-        }.getOrNull()
-        if (!formatted.isNullOrBlank()) return formatted
-    }
-    val hour = when {
-        is24 && sb.clockLeadingZero -> "HH"
-        is24 -> "H"
-        sb.clockLeadingZero -> "hh"
-        else -> "h"
-    }
-    val sec = if (sb.clockShowSeconds) ":ss" else ""
-    val ampm = if (sb.clockShowAmPm) " a" else ""
-    val pat = "$hour:mm$sec$ampm"
-    return runCatching { SimpleDateFormat(pat, locale).format(now) }.getOrDefault("09:41")
 }
 
 @Composable
