@@ -1012,6 +1012,10 @@ data class StatusBarConfig(
             return List(defaults.size) { idx -> split.getOrElse(idx) { defaults[idx] } }
         }
 
+        /** The saved settings, or the defaults while HyperGO is paused. */
+        fun inForce(sp: SharedPreferences): StatusBarConfig =
+            if (sp.getBoolean(PrefKeys.MODULE_ENABLED, true)) fromPreferences(sp) else StatusBarConfig()
+
         fun fromPreferences(sp: SharedPreferences): StatusBarConfig {
             val defaultA = FiveGaStyle()
             val leftSlotsRaw = sp.getString(PrefKeys.LEFT_CONTAINER_SLOTS, null)

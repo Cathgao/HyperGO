@@ -17,6 +17,19 @@ class StatusBarOptionsTest {
         assertEquals(setOf("getVolteNoService"), mobileBooleanVisibility.filterValues { it(noService) }.keys)
     }
 
+    @Test fun nothingSavedAppliesWhilePaused() {
+        val saved = mapOf<String, Any?>(PrefKeys.STACKED_SIGNAL_ENABLED to true)
+        assertTrue(StatusBarConfig.inForce(MapPreferences(saved)).stackedSignalEnabled)
+        assertEquals(StatusBarConfig(), StatusBarConfig.inForce(MapPreferences(saved + (PrefKeys.MODULE_ENABLED to false))))
+    }
+
+    @Test fun stackedSignalLeavesTheLabelsToComeBack() {
+        for (large in listOf(false, true)) for (standalone in 0..2) {
+            val sb = StatusBarConfig(stackedSignalEnabled = true, stackedSignalShowLargeType = large, mobileStandaloneType = standalone)
+            assertTrue(mobileBooleanVisibility.values.none { it(sb) })
+        }
+    }
+
     @Test fun performanceColorIsOptInAndRespectsExistingBatteryWarnings() {
         val normal = FusedIconState(level = 68)
         val fast = normal.copy(isPerformanceMode = true)

@@ -25,6 +25,7 @@ class HookConfigStore(private val module: XposedModule) {
     var debugLogEnabled: Boolean = false
         private set
 
+    /** What applies right now: the defaults while HyperGO is paused, so that no hook goes on with a saved setting. */
     @Volatile
     var statusBar: StatusBarConfig = StatusBarConfig()
         private set
@@ -68,8 +69,7 @@ class HookConfigStore(private val module: XposedModule) {
         // Pausing only changes MODULE_ENABLED. Stop active views and restore the saved
         // configuration on resume even when no individual status bar preference changed.
         if (wasEnabled != moduleEnabled || sbSnapshot != oldStatusBar) {
-            val effective = if (moduleEnabled) sbSnapshot else StatusBarConfig()
-            for (cb in changeListeners) runCatching { cb(effective) }.onFailure(::noteFailure)
+            for (cb in changeListeners) runCatching { cb(sbSnapshot) }.onFailure(::noteFailure)
         }
         val sysSnapshot = system
         if (wasEnabled != moduleEnabled || sysSnapshot != oldSystem) {
@@ -205,7 +205,7 @@ class HookConfigStore(private val module: XposedModule) {
             moduleEnabled = sp.getBoolean(PrefKeys.MODULE_ENABLED, true)
             debugLogEnabled = sp.getBoolean(PrefKeys.DEBUG_LOG_ENABLED, false)
             HookLogger.isDebug = debugLogEnabled
-            statusBar = StatusBarConfig.fromPreferences(sp)
+            statusBar = StatusBarConfig.inForce(sp)
             system = SystemModulesConfig.fromPreferences(sp)
             SafeModeFuse.updatePolicy(
                 isEnabled = system.engineering.safeModeFuseEnabled,

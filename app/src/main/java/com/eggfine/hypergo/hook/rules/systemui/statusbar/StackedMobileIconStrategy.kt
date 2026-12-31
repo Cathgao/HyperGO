@@ -111,8 +111,8 @@ class StackedMobileIconStrategy : HookStrategy {
         config.addOnChangeListener { sb ->
             StatusBarFontHelper.update(sb)
             loadCustomSvgs(config)
-            val effectiveSb = if (config.moduleEnabled) sb else StatusBarConfig()
-            refreshAllBoundViews(module, effectiveSb)
+            if (sb.stackedSignalEnabled) readMissedSignals()
+            refreshAllBoundViews(module, sb)
         }
         StatusBarWifiStateTracker.addListener {
             val effectiveSb = if (config.moduleEnabled) config.statusBar else StatusBarConfig()
@@ -795,6 +795,25 @@ class StackedMobileIconStrategy : HookStrategy {
         }
     }
 
+    /** While the icon is off, nothing notes the signal. The views have the latest pictures of the system in their tags. */
+    private fun readMissedSignals() {
+        for (ref in boundRoots.values) {
+            val root = ref.get()?.takeIf { it.isAttachedToWindow } ?: continue
+            val subId = root.getTag(TAG_SUB_ID) as? Int ?: continue
+            val known = simStates[subId] ?: continue
+            val sigId = HostIds.id(root.context.resources, root.context.packageName, "mobile_signal")
+            val resId = (if (sigId != 0) root.findViewById<ImageView>(sigId) else null)?.tag as? Int ?: continue
+            if (resId == 0) continue
+            val isError = isNoServiceResId(root.context, resId)
+            val miuiVm = (root.getTag(TAG_MIUI_VM) as? WeakReference<*>)?.get()
+            simStates[subId] = known.copy(
+                level = if (isError) 0 else parseSignalLevelFromResId(root.context, resId),
+                error = isError,
+                typeName = if (miuiVm != null) readShowName(miuiVm) else known.typeName
+            )
+        }
+    }
+
     private fun refreshAllBoundViews(module: XposedModule, sb: StatusBarConfig) {
         for ((key, ref) in boundRoots.entries) {
             val root = ref.get()
@@ -871,6 +890,10 @@ class StackedMobileIconStrategy : HookStrategy {
             singleView.translationY = ReflectHelper.dpToPx(ctx, sb.mobileTypeOffsetYDp).toFloat()
         }
         CellularTypeAndVisibilityStrategy.syncMobileTypeSingleOrder(root, ctx, sb.mobileSwapTypeSignal)
+        // The large label was shown whether or not the system wanted it.
+        if (singleView?.getTag(CellularTypeAndVisibilityStrategy.TAG_SYSTEM_WANTED_VISIBLE) == false) {
+            CellularTypeAndVisibilityStrategy.setMobileGroupChildVisibleInternal(singleView, false)
+        }
         CellularTypeAndVisibilityStrategy.syncMobileViewsVisibility(root, sb)
         root.requestLayout()
     }

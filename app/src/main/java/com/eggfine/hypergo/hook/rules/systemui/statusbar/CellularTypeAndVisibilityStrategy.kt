@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Typeface
 import android.os.Handler
 import android.os.Looper
 import android.util.SparseArray
@@ -31,16 +32,17 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 // Only Flow<Boolean> getters belong here. On international HyperOS the VoLTE flow emits
 // Pair<Boolean, Boolean>. Leave it alone and hide mobile_volte in setChildVisible instead.
+// The same goes for the labels that the stacked signal replaces: HyperOS reads a flow only when an icon is made, so
+// a label taken away here would stay away after the stacked signal is off. shouldSuppressAffiliateChildView hides them.
 private fun smallTypeHidden(sb: StatusBarConfig) =
-    sb.mobileHideType || sb.stackedSignalEnabled || sb.mobileStandaloneType == 1
+    sb.mobileHideType || (!sb.stackedSignalEnabled && sb.mobileStandaloneType == 1)
 
 internal val mobileBooleanVisibility: Map<String, (StatusBarConfig) -> Boolean> = mapOf(
     "getMobileTypeVisible" to ::smallTypeHidden,
     "getMobileTypeImageVisible" to ::smallTypeHidden,
     "getShowSpecial5GIcon" to ::smallTypeHidden,
     "getMobileTypeSingleVisible" to { sb ->
-        sb.mobileHideType || (sb.stackedSignalEnabled && !sb.stackedSignalShowLargeType) ||
-            (!sb.stackedSignalEnabled && sb.mobileStandaloneType == 2)
+        sb.mobileHideType || (!sb.stackedSignalEnabled && sb.mobileStandaloneType == 2)
     },
     "getInOutVisible" to { it.mobileHideActivity },
     "getMobileRoamVisible" to { it.mobileHideRoam || it.mobileDisableGlobalRoam },
@@ -768,7 +770,10 @@ class CellularTypeAndVisibilityStrategy : HookStrategy {
         private const val TAG_ORIG_SINGLE_TEXT_SIZE_PX = 0x7A020109
         private const val TAG_CONSTRAINT_SWAPPED = 0x7A02010A
         private const val TAG_HIDES_SIGNAL = 0x7A02010B
+        private const val TAG_ORIG_SINGLE_FONT = 0x7A02010C
         private const val DATA_SIM_CHANGED = "android.intent.action.ACTION_DEFAULT_DATA_SUBSCRIPTION_CHANGED"
+
+        private class NativeFont(val typeface: Typeface?, val variation: String?)
 
         internal val SMALL_NATIVE_TYPE_IDS = listOf(
             "mobile_type",
@@ -1015,8 +1020,17 @@ class CellularTypeAndVisibilityStrategy : HookStrategy {
                 sb
             }
             if (StatusBarFontHelper.hasCustomMobileTypeTypography(effectiveFontCfg)) {
+                if (tv.getTag(TAG_ORIG_SINGLE_FONT) == null) {
+                    tv.setTag(TAG_ORIG_SINGLE_FONT, NativeFont(tv.typeface, tv.fontVariationSettings))
+                }
                 StatusBarFontHelper.applyMobileTypeToTextView(module, effectiveFontCfg, tv)
             } else {
+                (tv.getTag(TAG_ORIG_SINGLE_FONT) as? NativeFont)?.let { font ->
+                    tv.setTag(TAG_ORIG_SINGLE_FONT, null)
+                    // In this order, as the variation makes a typeface of its own.
+                    tv.fontVariationSettings = font.variation
+                    tv.typeface = font.typeface
+                }
                 tv.textScaleX = 1.0f
             }
 
