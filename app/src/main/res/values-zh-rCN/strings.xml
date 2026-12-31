@@ -1348,6 +1348,11 @@
     <string name="tiles_per_row">每行磁贴数量</string>
     <string name="show_brightness_and_volume_percentages">显示亮度和音量百分比</string>
     <string name="show_brightness_and_volume_percentages_summary">显示在控制中心亮度条和系统音量条上</string>
+    <string name="tap_brightness_icon_for_auto">点亮度图标切换自动亮度</string>
+    <string name="tap_brightness_icon_for_auto_summary">在控制中心的亮度条上。自动亮度开着时，图标旁会显示 A。拖动和长按不受影响</string>
+    <string name="switch_auto_brightness">切换自动亮度</string>
+    <string name="auto_brightness_is_on">自动亮度已开启</string>
+    <string name="auto_brightness_is_off">自动亮度已关闭</string>
     <string name="bluetooth_hyperisland_and_third_party_earbuds">耳机</string>
     <string name="unlock_bluetooth_pairing_pop_up_allowlist">允许更多蓝牙设备显示连接弹窗</string>
     <string name="unlock_bluetooth_pairing_pop_up_allowlist_summary">连接时在超级岛和半屏卡片中显示电量</string>

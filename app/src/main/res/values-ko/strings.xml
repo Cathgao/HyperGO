@@ -1348,6 +1348,11 @@
     <string name="tiles_per_row">한 줄당 타일 수</string>
     <string name="show_brightness_and_volume_percentages">밝기 및 볼륨 백분율 표시</string>
     <string name="show_brightness_and_volume_percentages_summary">제어 센터의 밝기 슬라이더와 시스템 볼륨 바에 표시됩니다</string>
+    <string name="tap_brightness_icon_for_auto">밝기 아이콘을 탭하여 자동 밝기 전환</string>
+    <string name="tap_brightness_icon_for_auto_summary">제어 센터의 밝기 슬라이더에서 사용할 수 있습니다. 자동 밝기가 켜져 있으면 아이콘 옆에 A가 표시됩니다. 드래그와 길게 누르기는 그대로입니다</string>
+    <string name="switch_auto_brightness">자동 밝기 전환</string>
+    <string name="auto_brightness_is_on">자동 밝기 켜짐</string>
+    <string name="auto_brightness_is_off">자동 밝기 꺼짐</string>
     <string name="bluetooth_hyperisland_and_third_party_earbuds">헤드셋</string>
     <string name="unlock_bluetooth_pairing_pop_up_allowlist">더 많은 블루투스 기기의 연결 팝업 허용</string>
     <string name="unlock_bluetooth_pairing_pop_up_allowlist_summary">연결하면 HyperIsland와 하단 카드에 배터리 잔량이 표시됩니다</string>

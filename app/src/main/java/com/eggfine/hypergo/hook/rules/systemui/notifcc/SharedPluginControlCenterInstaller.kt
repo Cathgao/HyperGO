@@ -32,6 +32,7 @@ internal object SharedPluginControlCenterInstaller {
     private val volumeColumns: MutableSet<Any> = Collections.newSetFromMap(WeakHashMap())
     private val qsTileViews: MutableSet<View> = Collections.newSetFromMap(WeakHashMap())
     private val grids: MutableMap<ClassLoader, CcGrid> = WeakHashMap()
+    private val brightnessIcons: MutableMap<ClassLoader, BrightnessIcon> = WeakHashMap()
 
     fun installIfNeeded(
         module: XposedModule,
@@ -51,6 +52,9 @@ internal object SharedPluginControlCenterInstaller {
         installHideEditButtonHooks(module, pluginCl, config, handles)
         installCustomTileColumnsHooks(module, pluginCl, config, handles)
         installCcSliderPercentageHooks(module, pluginCl, config, handles)
+        val brightnessIcon = BrightnessIcon(module, pluginCl, config)
+        synchronized(brightnessIcons) { brightnessIcons[pluginCl] = brightnessIcon }
+        brightnessIcon.install(handles)
         installVolumeDialogPercentageHooks(module, pluginCl, config, handles)
 
         HookLogger.info(
@@ -610,6 +614,7 @@ internal object SharedPluginControlCenterInstaller {
         for (holder in holders) {
             updateCcSliderPercentage(holder, config)
         }
+        synchronized(brightnessIcons) { brightnessIcons.values.toList() }.forEach { it.refresh() }
 
         val cols = synchronized(volumeColumns) { volumeColumns.toList() }
         for (col in cols) {

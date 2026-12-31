@@ -64,6 +64,7 @@
     <string name="search_kw_ncc_cc_hide_after_tap">kontrollzentrum kachel tippen automatisch schließen einklappen</string>
     <string name="search_kw_ncc_cc_tile_cols">kontrollzentrum kacheln spalten 5 spalten 6 spalten 3 spalten schnelleinstellungen pro zeile</string>
     <string name="search_kw_ncc_cc_bright_vol_pct">helligkeit prozent lautstärke prozent kontrollzentrum regler schieberegler wert</string>
+    <string name="search_kw_ncc_cc_brightness_icon">automatische helligkeit adaptiv symbol sonne tippen umschalten kontrollzentrum regler</string>
     <string name="search_kw_nav_hide_bar">gestenleiste navigationsleiste linie strich home balken vollbild ausblenden</string>
     <string name="search_kw_nav_hide_freeform_bar">schwebendes fenster gestenleiste freeform linie strich ausblenden</string>
     <string name="search_kw_nav_bar_height_dp">navigationsleiste höhe unten abstand platz gestenleiste dp</string>

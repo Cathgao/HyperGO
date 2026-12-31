@@ -92,6 +92,7 @@ object SystemPrefKeys {
     const val NCC_CC_EDIT_TILE_WIDTHS = "ncc_cc_edit_tile_widths"
     const val NCC_CC_CUSTOM_TILE_COLUMNS = "ncc_cc_custom_tile_columns"
     const val NCC_CC_SHOW_BRIGHTNESS_VOLUME_PCT = "ncc_cc_show_brightness_volume_pct"
+    const val NCC_CC_BRIGHTNESS_ICON_AUTO = "ncc_cc_brightness_icon_auto"
     const val NCC_CC_SHOW_5G_DETAIL_TOGGLE = "ncc_cc_show_5g_detail_toggle"
     const val NCC_CC_LAYOUT_ON = "ncc_cc_layout_on"
     const val NCC_CC_LAYOUT = "ncc_cc_layout"
@@ -499,6 +500,8 @@ data class NotifAndControlCenterConfig(
     val ccEditTileWidths: Boolean = false,
     val ccCustomTileColumns: Int = 0,
     val ccShowBrightnessAndVolumePct: Boolean = false,
+    /** A tap on the icon of the brightness slider switches the automatic brightness. */
+    val ccBrightnessIconAuto: Boolean = false,
     val ccShow5gDetailToggle: Boolean = false,
     val ccLayoutOn: Boolean = false,
     /** Written by `CcLayout`, and kept while it is off. */
@@ -526,7 +529,7 @@ data class NotifAndControlCenterConfig(
     fun isAnyActive(): Boolean = autoExpandNotifications || disableHistoryNotifFold ||
         allowNotifPullDownFreeform || unlockNotifMaxCount || muteNotifWhenScreenOn ||
         ccHideEditButton || ccHideCarrierLabels || ccHideAfterTap || ccEditTileWidths || ccCustomTileColumns > 0 ||
-        ccShowBrightnessAndVolumePct || ccShow5gDetailToggle || ccLayoutOn || ccFlyme || shadeWallpaper
+        ccShowBrightnessAndVolumePct || ccBrightnessIconAuto || ccShow5gDetailToggle || ccLayoutOn || ccFlyme || shadeWallpaper
 
     fun writeTo(editor: SharedPreferences.Editor) {
         editor.putBoolean(SystemPrefKeys.NCC_AUTO_EXPAND_NOTIFS, autoExpandNotifications)
@@ -540,6 +543,7 @@ data class NotifAndControlCenterConfig(
         editor.putBoolean(SystemPrefKeys.NCC_CC_EDIT_TILE_WIDTHS, ccEditTileWidths)
         editor.putInt(SystemPrefKeys.NCC_CC_CUSTOM_TILE_COLUMNS, ccCustomTileColumns)
         editor.putBoolean(SystemPrefKeys.NCC_CC_SHOW_BRIGHTNESS_VOLUME_PCT, ccShowBrightnessAndVolumePct)
+        editor.putBoolean(SystemPrefKeys.NCC_CC_BRIGHTNESS_ICON_AUTO, ccBrightnessIconAuto)
         editor.putBoolean(SystemPrefKeys.NCC_CC_SHOW_5G_DETAIL_TOGGLE, ccShow5gDetailToggle)
         editor.putBoolean(SystemPrefKeys.NCC_CC_LAYOUT_ON, ccLayoutOn)
         editor.putString(SystemPrefKeys.NCC_CC_LAYOUT, ccLayout)
@@ -570,6 +574,7 @@ data class NotifAndControlCenterConfig(
                 6
             ),
             ccShowBrightnessAndVolumePct = sp.getBoolean(SystemPrefKeys.NCC_CC_SHOW_BRIGHTNESS_VOLUME_PCT, false),
+            ccBrightnessIconAuto = sp.getBoolean(SystemPrefKeys.NCC_CC_BRIGHTNESS_ICON_AUTO, false),
             ccShow5gDetailToggle = sp.getBoolean(SystemPrefKeys.NCC_CC_SHOW_5G_DETAIL_TOGGLE, false),
             ccLayoutOn = sp.getBoolean(SystemPrefKeys.NCC_CC_LAYOUT_ON, false),
             ccLayout = CcLayout.parse(sp.getString(SystemPrefKeys.NCC_CC_LAYOUT, null))?.encode().orEmpty(),

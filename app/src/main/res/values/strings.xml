@@ -1348,6 +1348,11 @@
     <string name="tiles_per_row">Tiles per row</string>
     <string name="show_brightness_and_volume_percentages">Show brightness and volume percentages</string>
     <string name="show_brightness_and_volume_percentages_summary">On the Control Center brightness slider and the system volume bar</string>
+    <string name="tap_brightness_icon_for_auto">Tap the brightness icon for auto brightness</string>
+    <string name="tap_brightness_icon_for_auto_summary">In the Control Center. An A beside the icon shows that it is on. Dragging and long pressing work as before</string>
+    <string name="switch_auto_brightness">Switch auto brightness</string>
+    <string name="auto_brightness_is_on">Auto brightness is on</string>
+    <string name="auto_brightness_is_off">Auto brightness is off</string>
     <string name="bluetooth_hyperisland_and_third_party_earbuds">Headsets</string>
     <string name="unlock_bluetooth_pairing_pop_up_allowlist">Allow connection pop-ups for more Bluetooth devices</string>
     <string name="unlock_bluetooth_pairing_pop_up_allowlist_summary">Shows the battery level on HyperIsland and in a half-screen card when they connect</string>

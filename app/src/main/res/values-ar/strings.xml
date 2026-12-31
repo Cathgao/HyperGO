@@ -1348,6 +1348,11 @@
     <string name="tiles_per_row">المربعات في كل صف</string>
     <string name="show_brightness_and_volume_percentages">إظهار النسبة المئوية للسطوع ومستوى الصوت</string>
     <string name="show_brightness_and_volume_percentages_summary">على شريط السطوع في مركز التحكم وشريط مستوى الصوت في النظام</string>
+    <string name="tap_brightness_icon_for_auto">النقر على رمز السطوع لتبديل السطوع التلقائي</string>
+    <string name="tap_brightness_icon_for_auto_summary">على شريط السطوع في مركز التحكم. يظهر الحرف A بجانب الرمز عندما يكون السطوع التلقائي مفعّلًا. يبقى السحب والضغط المطوّل كما هما</string>
+    <string name="switch_auto_brightness">تبديل السطوع التلقائي</string>
+    <string name="auto_brightness_is_on">السطوع التلقائي مفعّل</string>
+    <string name="auto_brightness_is_off">السطوع التلقائي متوقف</string>
     <string name="bluetooth_hyperisland_and_third_party_earbuds">سماعات الرأس</string>
     <string name="unlock_bluetooth_pairing_pop_up_allowlist">السماح بنوافذ الاتصال لمزيد من أجهزة البلوتوث</string>
     <string name="unlock_bluetooth_pairing_pop_up_allowlist_summary">تعرض مستوى البطارية في HyperIsland وفي بطاقة بنصف حجم الشاشة عند الاتصال</string>

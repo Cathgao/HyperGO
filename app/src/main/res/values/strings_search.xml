@@ -64,6 +64,7 @@
     <string name="search_kw_ncc_cc_hide_after_tap">control center tile tap collapse close automatically after click</string>
     <string name="search_kw_ncc_cc_tile_cols">control center tile columns 5 columns 6 columns 3 columns quick settings per row</string>
     <string name="search_kw_ncc_cc_bright_vol_pct">brightness percentage volume percentage control center slider value</string>
+    <string name="search_kw_ncc_cc_brightness_icon">auto brightness automatic brightness icon sun tap toggle control center slider</string>
     <string name="search_kw_nav_hide_bar">gesture bar navigation line home indicator full screen hide</string>
     <string name="search_kw_nav_hide_freeform_bar">floating window gesture bar freeform line hide</string>
     <string name="search_kw_nav_bar_height_dp">navigation bar height bottom space gesture bar height dp</string>
