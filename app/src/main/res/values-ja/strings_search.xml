@@ -186,6 +186,7 @@
     <string name="search_kw_sec_sys_app_net">システムアプリ 通信 ネットワーク 遮断 省電力 バッテリーセーバー インターネット 管理</string>
     <string name="search_kw_sec_bubble_wl">バブル通知 フローティング 吹き出し 会話バブル 許可リスト ホワイトリスト セキュリティ 許可リスト制限 解除</string>
     <string name="search_kw_sec_lock_screen_pin">ロック画面 pin 暗証番号 キーパッド テンキー シャッフル ランダム のぞき見</string>
+    <string name="search_kw_sec_lock_screen_slide">ロック画面 pin 暗証番号 キーパッド テンキー スライド入力 なぞる スワイプ flyme</string>
     <string name="search_kw_sec_applock_pin">アプリロック pin 暗証番号 キーパッド シャッフル ランダム のぞき見</string>
     <string name="search_kw_sec_low_bat_20" formatted="false">低バッテリー 電池残量 20% ポップアップ 警告 省電力 ダイアログ セキュリティ</string>
     <string name="search_kw_sec_bat_screen">バッテリー使用量 電池 ランキング 画面 画面点灯時間 sot 消費電力 ハードウェア セキュリティ</string>

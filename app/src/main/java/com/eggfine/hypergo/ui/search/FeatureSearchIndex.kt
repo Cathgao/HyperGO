@@ -2278,6 +2278,13 @@ object FeatureSearchIndex {
             isSwitch = true
         ),
         SearchableFeature(
+            id = "sec_lock_screen_slide",
+            titleRes = R.string.slide_lock_screen_keypad,
+            keywordsRes = R.string.search_kw_sec_lock_screen_slide,
+            targetPage = HyperGoSubPage.LOCK_PRIVACY,
+            isSwitch = true
+        ),
+        SearchableFeature(
             id = "sec_applock_pin",
             titleRes = R.string.shuffle_app_lock_keypad,
             keywordsRes = R.string.search_kw_sec_applock_pin,
