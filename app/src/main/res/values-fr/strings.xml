@@ -980,6 +980,12 @@
     <string name="force_advanced_materials_everywhere_summary">Même sur les modèles non compatibles, ce qui peut consommer plus de batterie. Redémarrez le téléphone après la première modification</string>
     <string name="unlock_forced_dark_mode_allowlist">Autoriser le mode sombre forcé partout</string>
     <string name="unlock_forced_dark_mode_allowlist_summary">À activer appli par appli dans les paramètres du mode sombre du système</string>
+    <string name="refresh_rate">Fréquence de rafraîchissement</string>
+    <string name="app_refresh_rate">Fréquence de rafraîchissement par appli</string>
+    <string name="app_refresh_rate_summary">Définit la fréquence maximale des applis choisies. La chaleur, l’économie d’énergie ou l’appli elle-même peuvent encore la réduire</string>
+    <string name="app_refresh_rate_apps">Fréquence maximale par appli</string>
+    <string name="app_refresh_rate_up_to">Jusqu’à %1$s Hz</string>
+    <string name="app_refresh_rate_missing">%1$s Hz (non disponible sur cet écran)</string>
     <string name="fine_media_volume_control">Volume</string>
     <string name="custom_media_volume_steps">Personnaliser les niveaux de volume multimédia</string>
     <string name="unit_steps">niveaux</string>

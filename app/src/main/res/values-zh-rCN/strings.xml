@@ -980,6 +980,12 @@
     <string name="force_advanced_materials_everywhere_summary">不支持的机型也会开启，可能更耗电。首次修改后建议重启手机</string>
     <string name="unlock_forced_dark_mode_allowlist">允许所有应用使用强制深色模式</string>
     <string name="unlock_forced_dark_mode_allowlist_summary">在系统的深色模式设置中逐个开启</string>
+    <string name="refresh_rate">刷新率</string>
+    <string name="app_refresh_rate">按应用设置刷新率</string>
+    <string name="app_refresh_rate_summary">给选中的应用设最高刷新率。发热、省电或应用自己要求时，仍会更低</string>
+    <string name="app_refresh_rate_apps">各应用的最高刷新率</string>
+    <string name="app_refresh_rate_up_to">最高 %1$s Hz</string>
+    <string name="app_refresh_rate_missing">%1$s Hz（这块屏幕没有）</string>
     <string name="fine_media_volume_control">音量</string>
     <string name="custom_media_volume_steps">自定义媒体音量级数</string>
     <string name="unit_steps">级</string>

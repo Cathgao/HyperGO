@@ -214,6 +214,7 @@
     <string name="search_kw_set_high_risk">受限设置 ecm 增强确认 高危权限 侧载 无障碍 通知读取 悬浮窗 未知来源 解除 锁定</string>
     <string name="search_kw_set_direct_jump">一步直达 悬浮窗直达 安装未知应用直达 跳过列表 高危权限授权页一步直达</string>
     <string name="search_kw_set_never_sleep">永不锁屏 永不息屏 屏幕常亮 休眠时间 解锁息屏时长</string>
+    <string name="search_kw_fw_app_refresh_rate">刷新率 高刷 按应用 单独设置 自定义 帧率 锁帧 60 90 120 144 赫兹 流畅 省电</string>
     <string name="search_kw_set_wifi_pwd">wifi密码 wlan密码 明文密码 查看无线密码 直接显示明文密码</string>
     <string name="search_kw_set_usb_nodialog">usb弹窗 文件传输 默认usb 免选择框 连接按默认模式免弹窗</string>
     <string name="search_kw_set_google_debug">google设置 gms 蜂窝网络调试 隐藏设置入口 恢复 服务 蜂窝调试入口</string>

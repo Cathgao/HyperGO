@@ -980,6 +980,12 @@
     <string name="force_advanced_materials_everywhere_summary">Also on unsupported models, which may use more battery. Reboot after the first change</string>
     <string name="unlock_forced_dark_mode_allowlist">Allow forced dark mode for all apps</string>
     <string name="unlock_forced_dark_mode_allowlist_summary">Turn it on per app in the system’s dark mode settings</string>
+    <string name="refresh_rate">Refresh rate</string>
+    <string name="app_refresh_rate">Refresh rate per app</string>
+    <string name="app_refresh_rate_summary">Sets the highest rate for the apps you choose. Heat, power saving or the app itself can still lower it</string>
+    <string name="app_refresh_rate_apps">Highest refresh rate per app</string>
+    <string name="app_refresh_rate_up_to">Up to %1$s Hz</string>
+    <string name="app_refresh_rate_missing">%1$s Hz (not available on this screen)</string>
     <string name="fine_media_volume_control">Volume</string>
     <string name="custom_media_volume_steps">Custom media volume steps</string>
     <string name="unit_steps">steps</string>

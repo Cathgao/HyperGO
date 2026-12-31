@@ -213,6 +213,8 @@ object SystemPrefKeys {
     const val FW_HIDE_OVERLAY_NOTIF = "fw_hide_overlay_notif"
     const val FW_UNLOCK_FORCE_DARK_WHITELIST = "fw_unlock_force_dark_whitelist"
     const val FW_ROTATION_SUGGESTION_MODE = "fw_rotation_suggestion_mode"
+    const val FW_APP_REFRESH_RATE_ON = "fw_app_refresh_rate_on"
+    const val FW_APP_REFRESH_RATES = "fw_app_refresh_rates"
     const val FW_STOP_FORCE_MISTORE_DOWNLOAD = "fw_stop_force_mistore_download"
     const val FW_CUSTOM_MEDIA_VOLUME_STEPS = "fw_custom_media_volume_steps"
     const val FW_DISABLE_HIGH_VOLUME_WARNING = "fw_disable_high_volume_warning"
@@ -708,6 +710,9 @@ data class FrameworkCoreConfig(
     val hideOverlayAlertNotification: Boolean = false,
     val unlockForceDarkWhitelist: Boolean = false,
     val rotationSuggestionMode: Int = 0,
+    val appRefreshRateOn: Boolean = false,
+    /** See [AppRefreshRates]. */
+    val appRefreshRates: String = "",
     val stopForceMiStoreAndDownload: Boolean = false,
     val customMediaVolumeSteps: Int = 0,
     val disableHighVolumeWarning: Boolean = false,
@@ -1147,6 +1152,8 @@ data class SystemModulesConfig(
         editor.putBoolean(SystemPrefKeys.FW_HIDE_OVERLAY_NOTIF, framework.hideOverlayAlertNotification)
         editor.putBoolean(SystemPrefKeys.FW_UNLOCK_FORCE_DARK_WHITELIST, framework.unlockForceDarkWhitelist)
         editor.putInt(SystemPrefKeys.FW_ROTATION_SUGGESTION_MODE, framework.rotationSuggestionMode)
+        editor.putBoolean(SystemPrefKeys.FW_APP_REFRESH_RATE_ON, framework.appRefreshRateOn)
+        editor.putString(SystemPrefKeys.FW_APP_REFRESH_RATES, framework.appRefreshRates)
         editor.putBoolean(SystemPrefKeys.FW_STOP_FORCE_MISTORE_DOWNLOAD, framework.stopForceMiStoreAndDownload)
         editor.putInt(SystemPrefKeys.FW_CUSTOM_MEDIA_VOLUME_STEPS, framework.customMediaVolumeSteps)
         editor.putBoolean(SystemPrefKeys.FW_DISABLE_HIGH_VOLUME_WARNING, framework.disableHighVolumeWarning)
@@ -1395,6 +1402,8 @@ data class SystemModulesConfig(
                     hideOverlayAlertNotification = sp.getBoolean(SystemPrefKeys.FW_HIDE_OVERLAY_NOTIF, false),
                     unlockForceDarkWhitelist = sp.getBoolean(SystemPrefKeys.FW_UNLOCK_FORCE_DARK_WHITELIST, false),
                     rotationSuggestionMode = sp.getInt(SystemPrefKeys.FW_ROTATION_SUGGESTION_MODE, 0).coerceIn(0, 2),
+                    appRefreshRateOn = sp.getBoolean(SystemPrefKeys.FW_APP_REFRESH_RATE_ON, false),
+                    appRefreshRates = sp.getString(SystemPrefKeys.FW_APP_REFRESH_RATES, "") ?: "",
                     stopForceMiStoreAndDownload = sp.getBoolean(SystemPrefKeys.FW_STOP_FORCE_MISTORE_DOWNLOAD, false),
                     customMediaVolumeSteps = normalizeZeroOrRange(
                         sp.getInt(SystemPrefKeys.FW_CUSTOM_MEDIA_VOLUME_STEPS, 0),

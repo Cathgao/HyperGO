@@ -214,6 +214,7 @@
     <string name="search_kw_set_high_risk">eingeschränkte einstellungen ecm erweiterte bestätigung riskante berechtigungen sideload sideloading bedienungshilfen benachrichtigungszugriff overlay unbekannte quellen zulassen</string>
     <string name="search_kw_set_direct_jump">direkt springen overlay berechtigung unbekannte apps installieren liste überspringen Seiten für riskante</string>
     <string name="search_kw_set_never_sleep">nie sperren nie ausschalten bildschirm display immer an ruhezustand timeout zeit freischalten</string>
+    <string name="search_kw_fw_app_refresh_rate">bildwiederholrate bildwiederholfrequenz pro app hz fps 60 90 120 144 flüssig display bildrate</string>
     <string name="search_kw_set_wifi_pwd">wifi passwort wlan passwort klartext anzeigen kennwort schlüssel WLAN-Passwörter</string>
     <string name="search_kw_set_usb_nodialog">usb popup pop-up dateiübertragung standard ohne auswahl nachfrage dialog USB-Standardmodus</string>
     <string name="search_kw_set_google_debug">google einstellungen gms mobilfunk debug versteckt eintrag dienste Google-Dienste Mobilfunk-Debugging wiederherstellen</string>

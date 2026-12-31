@@ -2328,6 +2328,13 @@ object FeatureSearchIndex {
             isSwitch = true
         ),
         SearchableFeature(
+            id = "fw_app_refresh_rate",
+            titleRes = R.string.app_refresh_rate,
+            keywordsRes = R.string.search_kw_fw_app_refresh_rate,
+            targetPage = HyperGoSubPage.DISPLAY_SOUND,
+            isSwitch = true
+        ),
+        SearchableFeature(
             id = "fw_vol_steps",
             titleRes = R.string.custom_media_volume_steps,
             keywordsRes = R.string.search_kw_fw_vol_steps,
