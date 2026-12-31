@@ -156,7 +156,7 @@ export const en: Messages = {
       FUSED_ICON:
         "Battery, Wi-Fi and both SIM signals in one icon, with six presets and styles that can be shared as a code",
       CLOCK:
-        "Combine the date, lunar date, battery data, countdowns and your own text, each with its own font and color",
+        "Combine the date, lunar date, weather, battery data, countdowns and your own text, each with its own font and color",
       MY_DEVICE:
         "Change the background, text and cards. Comes with eight templates",
     },
