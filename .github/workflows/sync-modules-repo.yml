@@ -96,7 +96,7 @@ jobs:
           {
             gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json body --jq .body
             echo
-            echo "[完整发布说明]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$TAG) · [对应源码]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/$SOURCE_SHA)"
+            echo "[完整发布说明]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$TAG)，[对应源码]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/$SOURCE_SHA)"
           } > notes.md
 
       - name: Publish and check LSPosed release ordering

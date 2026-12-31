@@ -1205,7 +1205,7 @@
     <string name="workshop_working">Working…</string>
     <string name="workshop_kind_variable">Variable, %1$d to %2$d</string>
     <string name="workshop_kind_static">Single weight</string>
-    <string name="workshop_font_info">%1$s · %2$d glyphs</string>
+    <string name="workshop_font_info">%1$s, %2$d glyphs</string>
     <string name="workshop_adjust">Adjust</string>
     <string name="workshop_match_system">Match the system font</string>
     <string name="workshop_match_system_summary">Sets the size and position so that characters are as tall and as high up as in MiSans</string>
@@ -1947,7 +1947,7 @@
     <string name="release_1_6_3">Flyme control center and notification sounds, your own control center layout, and a fix for mobile signals drawn over the Wi-Fi icon</string>
     <string name="channel_enable_first">Turn on this notification category first</string>
     <string name="channel_save_failed">Couldn’t save the notification setting. Reopen this page and try again.</string>
-    <string name="screen_duration_value">Screen on · %1$s</string>
+    <string name="screen_duration_value">Screen on for %1$s</string>
     <string name="screen_duration_unavailable">Screen-on time unavailable for this period</string>
     <string name="cc_edit_tile_widths">Resize Control Center tiles</string>
     <string name="cc_edit_tile_widths_summary">In Edit and sort, drag or tap the bottom corner of a tile to change its width. Hold to reset that tile.</string>
@@ -2005,7 +2005,7 @@
     <string name="cc_layout_blocks_summary">Two group cards beside the media card and the sliders</string>
     <string name="cc_power">Power</string>
     <string name="cc_edit_button_required">The edit button stays visible while tile resizing is on.</string>
-    <string name="cc_tile_width_handle">Tile width · %1$d. Tap to change, hold to reset.</string>
+    <string name="cc_tile_width_handle">Tile width %1$d. Tap to change, hold to reset.</string>
     <string name="search_kw_ncc_cc_edit_tile_widths">Control Center quick settings tile size resize edit width layout reorder</string>
     <string name="search_kw_ncc_cc_layout">control center layout custom card size drag ringer silent vibrate network tile flashlight</string>
     <string name="fused_sample_performance">Performance mode</string>

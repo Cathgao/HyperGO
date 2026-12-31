@@ -38,7 +38,7 @@ class RunRecord(
         /** For the developer. */
         val details: String
             get() = buildList {
-                add("${report.id} · ${report.state.code} · hooks=${report.hooks}")
+                add("${report.id}, ${report.state.code}, hooks=${report.hooks}")
                 report.errors.forEach { add("${it.where} ×${it.count}\n${it.what}") }
                 if (report.missing.isNotEmpty()) add("not found:\n" + report.missing.joinToString("\n"))
             }.joinToString("\n\n")

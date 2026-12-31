@@ -1205,7 +1205,7 @@
     <string name="workshop_working">处理中…</string>
     <string name="workshop_kind_variable">可变字体 %1$d–%2$d</string>
     <string name="workshop_kind_static">单一字重</string>
-    <string name="workshop_font_info">%1$s · %2$d 个字形</string>
+    <string name="workshop_font_info">%1$s，%2$d 个字形</string>
     <string name="workshop_adjust">调整</string>
     <string name="workshop_match_system">对齐系统字体</string>
     <string name="workshop_match_system_summary">自动调整大小和位置，让文字与 MiSans 一样高、一样居中</string>
@@ -1947,7 +1947,7 @@
     <string name="release_1_6_3">新增 Flyme 控制中心和通知铃声，控制中心布局可自定义，修复移动信号与 Wi-Fi 图标重叠</string>
     <string name="channel_enable_first">请先开启此通知类别</string>
     <string name="channel_save_failed">未能保存通知设置，请重新打开此页后重试。</string>
-    <string name="screen_duration_value">亮屏时长 · %1$s</string>
+    <string name="screen_duration_value">亮屏时长 %1$s</string>
     <string name="screen_duration_unavailable">此时段暂无亮屏时长数据</string>
     <string name="cc_edit_tile_widths">自定义磁贴宽度</string>
     <string name="cc_edit_tile_widths_summary">在控制中心「编辑与排序」中，拖动或轻点磁贴右下角调整宽度，长按角标恢复单格。</string>

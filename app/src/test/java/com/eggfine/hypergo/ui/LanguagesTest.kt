@@ -45,7 +45,21 @@ class LanguagesTest {
         }
     }
 
+    /** Texts are written with commas, brackets or short sentences instead. Comments may have one. */
+    @Test
+    fun `no text is divided by a middle dot`() {
+        // SegmentTokens has it among the separators that users write themselves.
+        val files = File("src/main").walkTopDown().filter { it.extension == "kt" && it.name != "SegmentTokens.kt" || it.extension == "xml" }.toList()
+        assertTrue(files.any { it.name == "strings.xml" } && files.any { it.extension == "kt" })
+        val found = files.flatMap { file ->
+            file.readLines().map { it.trim() }.filter { line -> DOT.containsMatchIn(line) && COMMENT.none(line::startsWith) }.map { "${file.path}: $it" }
+        }
+        assertEquals(emptyList<String>(), found)
+    }
+
     private companion object {
         val PLACEHOLDER = Regex("""(?<!%)%(?:(\d+)\$)?\d*(?:\.\d+)?([sdf])""")
+        val DOT = Regex("""[·•]|\\u(?i:00b7|2022)""")
+        val COMMENT = listOf("//", "/*", "*", "<!--")
     }
 }

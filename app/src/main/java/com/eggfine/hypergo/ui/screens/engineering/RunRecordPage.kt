@@ -290,11 +290,12 @@ private fun RunRecord.Problem.line(): String = when (state) {
 
 @Composable
 private fun RunRecord.AppRecord.summary(): String {
-    val parts = listOfNotNull(
+    val counts = listOfNotNull(
         workingCount.takeIf { it > 0 }?.let { stringResource(R.string.run_count_ok, it) },
         problemCount.takeIf { it > 0 }?.let { stringResource(R.string.run_count_problems, it) }
     ).ifEmpty { listOf(stringResource(R.string.run_count_none)) }
-    return (parts + listOfNotNull(stringResource(R.string.run_outdated).takeIf { isOutdated })).joinToString(" · ")
+        .joinToString(stringResource(R.string.list_separator))
+    return if (isOutdated) counts + "\n" + stringResource(R.string.run_outdated) else counts
 }
 
 @Composable
