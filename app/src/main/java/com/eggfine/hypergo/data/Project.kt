@@ -37,8 +37,13 @@ object Project {
     /** `null` without a usable answer. The request says nothing about the phone or its user. */
     suspend fun stars(): Int? = ask(API, "application/vnd.github+json") { JSONObject(it.readText()).getInt("stargazers_count") }
 
-    /** `announcements.json` as it is on GitHub now, or `null` like [stars]. */
-    suspend fun announcements(): String? = ask("$API/contents/announcements.json", "application/vnd.github.raw+json") { reader ->
+    /**
+     * `announcements.json` as it is on GitHub now, or `null` like [stars].
+     * [onReached] runs once GitHub was asked, whatever it answers.
+     */
+    suspend fun announcements(onReached: () -> Unit): String? = ask(
+        "$API/contents/announcements.json", "application/vnd.github.raw+json", onReached
+    ) { reader ->
         val text = CharArray(MAX_ANNOUNCEMENTS_CHARS + 1)
         var length = 0
         while (length < text.size) {
@@ -50,7 +55,12 @@ object Project {
         String(text, 0, length).takeIf { length <= MAX_ANNOUNCEMENTS_CHARS && JSONObject(it).has("announcements") }
     }
 
-    private suspend fun <T> ask(address: String, accept: String, read: (Reader) -> T?): T? = withContext(Dispatchers.IO) {
+    private suspend fun <T> ask(
+        address: String,
+        accept: String,
+        onReached: () -> Unit = {},
+        read: (Reader) -> T?
+    ): T? = withContext(Dispatchers.IO) {
         runCatching {
             val connection = URL(address).openConnection() as HttpURLConnection
             try {
@@ -58,6 +68,8 @@ object Project {
                 connection.readTimeout = TIMEOUT_MS
                 connection.setRequestProperty("User-Agent", "HyperGO")
                 connection.setRequestProperty("Accept", accept)
+                connection.connect()
+                onReached()
                 connection.inputStream.bufferedReader().use(read)
             } finally {
                 connection.disconnect()

@@ -444,11 +444,16 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         )
     }
 
+    private var announcementsJob: Job? = null
+
     /** Asks GitHub every few hours at most. Without an answer everything stays as it is. */
     private fun checkForAnnouncements() {
-        if (!prefs.announcementsEnabled || System.currentTimeMillis() - prefs.announcementsReadAt in 0..PROJECT_AGE_MS) return
-        viewModelScope.launch {
-            prefs.announcements = Project.announcements() ?: return@launch
+        val sinceLastCheck = System.currentTimeMillis() - prefs.lastAnnouncementCheck
+        if (!prefs.announcementsEnabled || sinceLastCheck in 0..PROJECT_AGE_MS || announcementsJob?.isActive == true) return
+        announcementsJob = viewModelScope.launch {
+            prefs.announcements = Project.announcements(
+                onReached = { prefs.lastAnnouncementCheck = System.currentTimeMillis() }
+            ) ?: return@launch
             showAnnouncements()
         }
     }

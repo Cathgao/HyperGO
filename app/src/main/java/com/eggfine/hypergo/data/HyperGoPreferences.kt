@@ -173,11 +173,15 @@ class HyperGoPreferences(context: Context) {
     var announcements: String?
         get() = localPrefs.getString(KEY_KNOWN_ANNOUNCEMENTS, null)
         set(value) {
-            localPrefs.edit().putString(KEY_KNOWN_ANNOUNCEMENTS, value)
-                .putLong(KEY_ANNOUNCEMENTS_READ_AT, System.currentTimeMillis()).apply()
+            localPrefs.edit().putString(KEY_KNOWN_ANNOUNCEMENTS, value).apply()
         }
 
-    val announcementsReadAt: Long get() = localPrefs.getLong(KEY_ANNOUNCEMENTS_READ_AT, 0L)
+    /** When GitHub was last asked for them, in milliseconds. */
+    var lastAnnouncementCheck: Long
+        get() = localPrefs.getLong(KEY_LAST_ANNOUNCEMENT_CHECK, 0L)
+        set(value) {
+            localPrefs.edit().putLong(KEY_LAST_ANNOUNCEMENT_CHECK, value).apply()
+        }
 
     /** The IDs of the announcements that the user has seen. */
     var seenAnnouncements: Set<String>
@@ -320,7 +324,7 @@ class HyperGoPreferences(context: Context) {
         private const val KEY_IGNORED_UPDATE = "_hypergo_ignored_update"
         private const val KEY_ANNOUNCEMENTS = "announcements_enabled"
         private const val KEY_KNOWN_ANNOUNCEMENTS = "_hypergo_known_announcements"
-        private const val KEY_ANNOUNCEMENTS_READ_AT = "_hypergo_announcements_read"
+        private const val KEY_LAST_ANNOUNCEMENT_CHECK = "_hypergo_last_announcement_check"
         private const val KEY_SEEN_ANNOUNCEMENTS = "_hypergo_seen_announcements"
         private const val KEY_SUPPORT_REQUEST = "_hypergo_support_request"
         private const val KEY_HAS_USED_ROOT = "_hypergo_has_used_root"
