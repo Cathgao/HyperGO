@@ -1338,6 +1338,14 @@
     <string name="remove_notification_count_limits_summary">Removes the count limits on the lock screen and in the shade</string>
     <string name="mute_notifications_while_using_phone">Mute notifications while using the phone</string>
     <string name="mute_notifications_while_using_phone_summary">No sound or vibration while the screen is on and unlocked, except for calls and alarms</string>
+    <string name="media_card">Media card</string>
+    <string name="media_cover">Album cover as background</string>
+    <string name="media_cover_summary">For the media card among the notifications, on the lock screen and in HyperIsland. The cover is blurred and darkened, so the text stays easy to read</string>
+    <string name="media_progress">Progress bar style</string>
+    <string name="media_progress_line">Thin line</string>
+    <string name="media_progress_wave">Wave</string>
+    <string name="media_hide_output">Hide the output device button</string>
+    <string name="media_hide_output_summary">You can still choose the output device in Control Center</string>
     <string name="section_control_center">Control Center</string>
     <string name="hide_edit_button_in_control_center">Hide the edit button in Control Center</string>
     <string name="hide_edit_button_in_control_center_summary">Removes the edit entry in the top corner of Control Center</string>

@@ -59,6 +59,9 @@
     <string name="search_kw_ncc_pull_freeform">إشعار نافذة عائمة سحب لأسفل freeform منبثق اشعار لاسفل الاشعارات للاسفل لفتح</string>
     <string name="search_kw_ncc_max_count">حد الإشعارات شاشة القفل عدد الإشعارات لكل تطبيق الاشعارات ازالة حدود</string>
     <string name="search_kw_ncc_mute_screen_on">الشاشة مضاءة صامت فتح القفل كتم الإشعارات عدم الإزعاج الصوت الاشعارات الازعاج اثناء</string>
+    <string name="search_kw_ncc_media_cover">بطاقة الوسائط موسيقى مشغل غلاف الألبوم خلفية تمويه إشعارات شاشة القفل الجزيرة الاشعارات</string>
+    <string name="search_kw_ncc_media_progress">بطاقة الوسائط موسيقى شريط التقدم موجة خط رفيع نمط</string>
+    <string name="search_kw_ncc_media_hide_output">بطاقة الوسائط موسيقى جهاز الإخراج مكبر الصوت بث زر إخفاء الاخراج اخفاء</string>
     <string name="search_kw_ncc_cc_hide_edit">مركز التحكم زر التعديل تحرير الشريط العلوي تنظيف editbutton اخفاء الاشعارات</string>
     <string name="search_kw_ncc_cc_hide_carrier">مركز التحكم شركة الاتصالات المشغل اسم الشبكة إخفاء اخفاء الاشعارات</string>
     <string name="search_kw_ncc_cc_hide_after_tap">مركز التحكم مربع نقر إغلاق تلقائي طي</string>

@@ -85,6 +85,7 @@ import com.eggfine.hypergo.hook.rules.subscreen.PersonalAssistantSubScreenStrate
 import com.eggfine.hypergo.hook.rules.subscreen.SubScreenCenterHookStrategy
 import com.eggfine.hypergo.hook.rules.systemui.LockKeypadStrategy
 import com.eggfine.hypergo.hook.rules.systemui.ToneClockStrategy
+import com.eggfine.hypergo.hook.rules.systemui.media.MediaCardStrategy
 import com.eggfine.hypergo.hook.rules.systemui.notifcc.CellularDetailFiveGStrategy
 import com.eggfine.hypergo.hook.rules.systemui.notifcc.PluginControlCenterStrategy
 import com.eggfine.hypergo.hook.rules.systemui.notifcc.SystemUiNotifAndCcStrategy
@@ -251,6 +252,7 @@ internal object HookRegistry {
             DynamicIslandAndToastStrategy(),
             SystemUiLiveUpdatesStrategy(),
             SystemUiNotifAndCcStrategy(),
+            MediaCardStrategy(),
             CellularDetailFiveGStrategy(),
             GestureAndNavHookStrategy(statusBarGestures::performMBack),
             GestureBarLiftStrategy(),

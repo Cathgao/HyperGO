@@ -39,6 +39,7 @@ private val PAGES_OF_STRATEGY: Map<String, List<HyperGoSubPage>> = mapOf(
     "miui_notification_ai_and_focus" to listOf(HYPERISLAND),
     "cellular_detail_fiveg" to listOf(NOTIF_CONTROL_CENTER),
     "systemui_notif_and_cc" to listOf(NOTIF_CONTROL_CENTER),
+    "media_card" to listOf(NOTIF_CONTROL_CENTER),
     "plugin_control_center" to listOf(NOTIF_CONTROL_CENTER, CC_LAYOUT, FLYME),
     "home_recents_clear_button" to listOf(RECENTS),
     "system_freeform_window" to listOf(FLOATING_WINDOWS),

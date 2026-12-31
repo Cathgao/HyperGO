@@ -86,6 +86,9 @@ object SystemPrefKeys {
     const val NCC_ALLOW_NOTIF_PULL_FREEFORM = "ncc_allow_notif_pull_freeform"
     const val NCC_UNLOCK_NOTIF_MAX_COUNT = "ncc_unlock_notif_max_count"
     const val NCC_MUTE_NOTIF_SCREEN_ON = "ncc_mute_notif_screen_on"
+    const val NCC_MEDIA_COVER = "ncc_media_cover"
+    const val NCC_MEDIA_PROGRESS = "ncc_media_progress"
+    const val NCC_MEDIA_HIDE_OUTPUT = "ncc_media_hide_output"
     const val NCC_CC_HIDE_EDIT_BUTTON = "ncc_cc_hide_edit_button"
     const val NCC_CC_HIDE_CARRIER_LABELS = "ncc_cc_hide_carrier_labels"
     const val NCC_CC_HIDE_AFTER_TAP = "ncc_cc_hide_after_tap"
@@ -493,6 +496,11 @@ data class NotifAndControlCenterConfig(
     val allowNotifPullDownFreeform: Boolean = false,
     val unlockNotifMaxCount: Boolean = false,
     val muteNotifWhenScreenOn: Boolean = false,
+    /** The cover of the song behind the media card, among the notifications and in the island. */
+    val mediaCover: Boolean = false,
+    /** One of [MediaProgress]. */
+    val mediaProgress: Int = MediaProgress.SYSTEM,
+    val mediaHideOutput: Boolean = false,
     val ccHideEditButton: Boolean = false,
     val ccHideCarrierLabels: Boolean = false,
     /** A tap on a tile that can be used closes the control centre. */
@@ -523,11 +531,13 @@ data class NotifAndControlCenterConfig(
     /** The module puts the cards of the control centre in their places. */
     val ccArranged get() = ccLayoutOn || ccFlyme
 
+    val changesMediaCard get() = mediaCover || mediaProgress != MediaProgress.SYSTEM || mediaHideOutput
+
     /** Widths are changed in the editor, which needs its button; an arranged panel does not use it. */
     val ccTileWidthsEditable get() = ccEditTileWidths && !ccArranged
 
     fun isAnyActive(): Boolean = autoExpandNotifications || disableHistoryNotifFold ||
-        allowNotifPullDownFreeform || unlockNotifMaxCount || muteNotifWhenScreenOn ||
+        allowNotifPullDownFreeform || unlockNotifMaxCount || muteNotifWhenScreenOn || changesMediaCard ||
         ccHideEditButton || ccHideCarrierLabels || ccHideAfterTap || ccEditTileWidths || ccCustomTileColumns > 0 ||
         ccShowBrightnessAndVolumePct || ccBrightnessIconAuto || ccShow5gDetailToggle || ccLayoutOn || ccFlyme || shadeWallpaper
 
@@ -537,6 +547,9 @@ data class NotifAndControlCenterConfig(
         editor.putBoolean(SystemPrefKeys.NCC_ALLOW_NOTIF_PULL_FREEFORM, allowNotifPullDownFreeform)
         editor.putBoolean(SystemPrefKeys.NCC_UNLOCK_NOTIF_MAX_COUNT, unlockNotifMaxCount)
         editor.putBoolean(SystemPrefKeys.NCC_MUTE_NOTIF_SCREEN_ON, muteNotifWhenScreenOn)
+        editor.putBoolean(SystemPrefKeys.NCC_MEDIA_COVER, mediaCover)
+        editor.putInt(SystemPrefKeys.NCC_MEDIA_PROGRESS, mediaProgress)
+        editor.putBoolean(SystemPrefKeys.NCC_MEDIA_HIDE_OUTPUT, mediaHideOutput)
         editor.putBoolean(SystemPrefKeys.NCC_CC_HIDE_EDIT_BUTTON, ccHideEditButton)
         editor.putBoolean(SystemPrefKeys.NCC_CC_HIDE_CARRIER_LABELS, ccHideCarrierLabels)
         editor.putBoolean(SystemPrefKeys.NCC_CC_HIDE_AFTER_TAP, ccHideAfterTap)
@@ -564,6 +577,9 @@ data class NotifAndControlCenterConfig(
             allowNotifPullDownFreeform = sp.getBoolean(SystemPrefKeys.NCC_ALLOW_NOTIF_PULL_FREEFORM, false),
             unlockNotifMaxCount = sp.getBoolean(SystemPrefKeys.NCC_UNLOCK_NOTIF_MAX_COUNT, false),
             muteNotifWhenScreenOn = sp.getBoolean(SystemPrefKeys.NCC_MUTE_NOTIF_SCREEN_ON, false),
+            mediaCover = sp.getBoolean(SystemPrefKeys.NCC_MEDIA_COVER, false),
+            mediaProgress = MediaProgress.clean(sp.getInt(SystemPrefKeys.NCC_MEDIA_PROGRESS, MediaProgress.SYSTEM)),
+            mediaHideOutput = sp.getBoolean(SystemPrefKeys.NCC_MEDIA_HIDE_OUTPUT, false),
             ccHideEditButton = sp.getBoolean(SystemPrefKeys.NCC_CC_HIDE_EDIT_BUTTON, false),
             ccHideCarrierLabels = sp.getBoolean(SystemPrefKeys.NCC_CC_HIDE_CARRIER_LABELS, false),
             ccHideAfterTap = sp.getBoolean(SystemPrefKeys.NCC_CC_HIDE_AFTER_TAP, false),

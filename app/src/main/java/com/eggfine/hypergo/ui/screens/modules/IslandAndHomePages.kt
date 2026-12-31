@@ -608,6 +608,36 @@ fun NotificationsAndControlCenterPage(
         }
 
         item {
+            HyperGoSectionTitle(stringResource(R.string.media_card))
+            HyperGoCard {
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.media_cover),
+                    summary = stringResource(R.string.media_cover_summary),
+                    checked = config.notifCc.mediaCover,
+                    onCheckedChange = { v -> onUpdate.notifCc { it.copy(mediaCover = v) } }
+                )
+                HyperGoDivider()
+                // In the order of MediaProgress
+                HyperGoDropdownItem(
+                    title = stringResource(R.string.media_progress),
+                    options = listOf(
+                        stringResource(R.string.system_default), stringResource(R.string.media_progress_line), stringResource(R.string.media_progress_wave)
+                    ),
+                    selectedIndex = config.notifCc.mediaProgress,
+                    onSelectedIndexChange = { v -> onUpdate.notifCc { it.copy(mediaProgress = v) } }
+                )
+                HyperGoDivider()
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.media_hide_output),
+                    summary = stringResource(R.string.media_hide_output_summary),
+                    checked = config.notifCc.mediaHideOutput,
+                    onCheckedChange = { v -> onUpdate.notifCc { it.copy(mediaHideOutput = v) } }
+                )
+            }
+            Spacer(Modifier.height(6.dp))
+        }
+
+        item {
             HyperGoSectionTitle(stringResource(R.string.section_control_center))
             HyperGoCard {
                 HyperGoActionItem(
