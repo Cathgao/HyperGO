@@ -1510,6 +1510,7 @@
     <string name="run_all_good_details">%1$s Funktionen im Einsatz</string>
     <string name="run_attention_count">%1$s zu prüfen</string>
     <string name="run_others_fine">Die anderen %1$s funktionieren</string>
+    <string name="run_others_had_errors">%1$s mit Fehlern, die anderen %2$s funktionieren</string>
     <string name="run_no_answer">Nach einem Neustart verfügbar</string>
     <string name="run_no_answer_details">Im System läuft noch ein älteres HyperGO, oder „System-Framework“ ist in LSPosed nicht ausgewählt</string>
     <string name="run_attention">Zu prüfen</string>
@@ -1529,6 +1530,7 @@
     <string name="run_line_stopped">Fehler in Folge, jetzt aus</string>
     <string name="run_line_none">In dieser App-Version nicht gefunden</string>
     <string name="run_line_failed">%1$s Fehler, das System übernahm</string>
+    <string name="run_failed_to_start">Beim Start fehlgeschlagen, daher ohne Wirkung</string>
     <string name="run_why_stopped">Das ist mehrmals fehlgeschlagen, deshalb hat HyperGO es abgeschaltet. Alles sieht aus wie ohne HyperGO. Nach einem Neustart von %1$s wird es erneut versucht.</string>
     <string name="run_why_none">%1$s unterscheidet sich von den Versionen, die HyperGO kennt, daher wirkt das nicht. Die App selbst läuft normal.</string>
     <string name="run_why_failed">Das ging ab und zu schief. Dann tat das System, was es ohne HyperGO tut.</string>
@@ -1849,6 +1851,8 @@
     <string name="status_add_scopes">Fehlende Bereiche hinzufügen</string>
     <string name="status_tripped">%1$s gestoppt</string>
     <string name="status_tripped_details">Mehrmals fehlgeschlagen\nDas System läuft dort normal</string>
+    <string name="status_not_working">%1$s ohne Wirkung</string>
+    <string name="status_not_working_details">Das System weicht vielleicht von den bekannten ab\nAlles andere ist nicht betroffen</string>
     <string name="status_show_reason">Grund ansehen</string>
     <string name="status_paused">Pausiert</string>
     <string name="status_paused_details">Keine Funktion wirkt\nDeine Einstellungen bleiben erhalten</string>

@@ -15,12 +15,6 @@ data class HookReports(
     val targets: List<RunningTargetInfo> = emptyList(),
     val paused: List<PausedTarget> = emptyList()
 ) {
-    /** Features that kept failing and were turned off, by ID. */
-    val stopped: Set<String>
-        get() = processes.filter { it.isAlive }.flatMapTo(LinkedHashSet()) { process ->
-            process.features.filter { it.state == HookReport.State.STOPPED }.map { it.id }
-        }
-
     /**
      * Whether nothing of [packages] is left from before [time]. What is not running at all counts as well,
      * as it reads the settings when it starts. `false` when it is not known.

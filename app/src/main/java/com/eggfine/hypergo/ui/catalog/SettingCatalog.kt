@@ -68,6 +68,17 @@ object SettingCatalog {
     fun activeCounts(config: ConfigSnapshot): Map<HyperGoSubPage, Int> =
         byPage.mapValues { (page, items) -> items.count { it.isActiveOn(page, config) } }
 
+    /** The pages with a setting in use that works in the app [packageName], or in the "system". */
+    fun pagesInUseIn(packageName: String, config: ConfigSnapshot): Set<HyperGoSubPage> =
+        byPage.filter { (page, items) -> items.any { packageName in it.hosts && it.isActiveOn(page, config) } }.keys
+
+    private val SettingEntry.hosts: Set<String>
+        get() = when (val scope = if (isStatusBar) RestartScope.SYSTEM_UI else scope) {
+            null -> emptySet()
+            RestartScope.PHONE -> scope.reportedBy
+            else -> scope.allPackages
+        }
+
     // These values are edited inside other controls. Give them their own selections for
     // sharing/restoring, without inflating the active counts on the feature pages.
     internal val extraEntries = buildList<SettingEntry> {

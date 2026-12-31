@@ -8,7 +8,7 @@ enum class ModuleStatus {
     /** Loaded, with every feature free to work. */
     ACTIVE,
 
-    /** Loaded, but features that kept failing were turned off to protect the system. */
+    /** Loaded, but some features do not work, or kept failing and were turned off to protect the system. */
     TRIPPED,
 
     /** Turned off in HyperGO. */
@@ -29,6 +29,6 @@ val HyperGoUiState.status: ModuleStatus
         !frameworkChecked && !framework.isBound -> ModuleStatus.CONNECTING
         !framework.isBound || isFrameworkOutdated -> ModuleStatus.INACTIVE
         !moduleEnabled -> ModuleStatus.PAUSED
-        trippedCount > 0 -> ModuleStatus.TRIPPED
+        notWorkingCount > 0 -> ModuleStatus.TRIPPED
         else -> ModuleStatus.ACTIVE
     }

@@ -1510,6 +1510,7 @@
     <string name="run_all_good_details">%1$s ميزة قيد الاستخدام</string>
     <string name="run_attention_count">%1$s تحتاج إلى انتباه</string>
     <string name="run_others_fine">البقية (%1$s) تعمل</string>
+    <string name="run_others_had_errors">واجهت %1$s أخطاء، والبقية (%2$s) تعمل</string>
     <string name="run_no_answer">متاح بعد إعادة التشغيل</string>
     <string name="run_no_answer_details">لا يزال النظام يشغّل إصدارًا أقدم من HyperGO، أو أن «إطار النظام» غير محدد في LSPosed</string>
     <string name="run_attention">تحتاج إلى انتباه</string>
@@ -1529,6 +1530,7 @@
     <string name="run_line_stopped">فشلت مرارًا فأُوقفت</string>
     <string name="run_line_none">غير موجودة في هذا الإصدار</string>
     <string name="run_line_failed">فشلت %1$s مرات وتولى النظام الأمر</string>
+    <string name="run_failed_to_start">فشل عند البدء، لذا لا تأثير له</string>
     <string name="run_why_stopped">فشلت هذه الميزة مرارًا فأوقفها HyperGO، وكل شيء الآن كما هو في النظام. ستُجرَّب مجددًا عند إعادة تشغيل %1$s.</string>
     <string name="run_why_none">يختلف %1$s عن الإصدارات التي يعرفها HyperGO، لذا لا تأثير لهذه الميزة. التطبيق نفسه يعمل كالمعتاد.</string>
     <string name="run_why_failed">تحدث أخطاء أحيانًا، وعندها يتصرف النظام كما لو لم يكن HyperGO موجودًا.</string>
@@ -1849,6 +1851,8 @@
     <string name="status_add_scopes">إضافة النطاقات الناقصة</string>
     <string name="status_tripped">تم إيقاف ⁨%1$s⁩</string>
     <string name="status_tripped_details">فشلت عدة مرات\nعاد النظام إلى سلوكه الأصلي</string>
+    <string name="status_not_working">⁨%1$s⁩ لا تعمل</string>
+    <string name="status_not_working_details">قد يختلف النظام عما يعرفه HyperGO\nلا يتأثر أي شيء آخر</string>
     <string name="status_show_reason">عرض السبب</string>
     <string name="status_paused">متوقفة مؤقتًا</string>
     <string name="status_paused_details">لا تعمل أي ميزة\nتبقى إعداداتك محفوظة</string>

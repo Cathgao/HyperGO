@@ -135,9 +135,27 @@ data class HyperGoUiState(
 
     val festival: Festival? get() = today.takeIf { festiveEnabled }
 
+    /** Everything the app says about what works comes from here, so that no two places disagree. */
+    val runRecord: RunRecord? by lazy(LazyThreadSafetyMode.NONE) {
+        hookReports?.let { RunRecord.of(it, config, activeCounts) }
+    }
+
     /** Features that kept failing, and apps that kept crashing, until HyperGO turned itself off there. */
     val trippedCount: Int
-        get() = (hookReports?.let { it.stopped.size + it.paused.size } ?: 0) + if (nativeHomeFuseTripped) 1 else 0
+        get() = (runRecord?.let { it.stopped.size + it.paused.size } ?: 0) + if (nativeHomeFuseTripped) 1 else 0
+
+    /** [trippedCount] and the features that did not find their place or failed to start. */
+    val notWorkingCount: Int
+        get() = trippedCount + (runRecord?.let { it.notWorking.size - it.stopped.size } ?: 0)
+
+    /** Whether a setting in use on [page] may have no effect. The run record says why. */
+    fun mayNotWork(page: HyperGoSubPage): Boolean {
+        if (!framework.isBound || !moduleEnabled) return false
+        // All that HyperGO changes in the launcher itself.
+        val usesLauncher = page == HyperGoSubPage.RECENTS && system.gestureNav.run { hideRecentsClearButton && enableZeroDexNativeHomePatch }
+        val record = runRecord
+        return nativeHomeFuseTripped && usesLauncher || record != null && (record.problemOn(page) != null || record.isPausedOn(page))
+    }
 
     val activeSubPage: HyperGoSubPage? get() = pageStack.lastOrNull()
 

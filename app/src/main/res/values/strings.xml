@@ -1510,6 +1510,7 @@
     <string name="run_all_good_details">%1$s features in use</string>
     <string name="run_attention_count">%1$s to look at</string>
     <string name="run_others_fine">The other %1$s work</string>
+    <string name="run_others_had_errors">%1$s had errors, the other %2$s work</string>
     <string name="run_no_answer">Available after a restart</string>
     <string name="run_no_answer_details">The system still runs an older HyperGO, or “System Framework” is not selected in LSPosed</string>
     <string name="run_attention">Needs attention</string>
@@ -1529,6 +1530,7 @@
     <string name="run_line_stopped">Kept failing, now off</string>
     <string name="run_line_none">Not found in this version of the app</string>
     <string name="run_line_failed">Failed %1$s times, the system took over</string>
+    <string name="run_failed_to_start">It failed to start, so it has no effect</string>
     <string name="run_why_stopped">This kept failing, so HyperGO turned it off. Everything looks as it does without HyperGO. It gets another try when %1$s restarts.</string>
     <string name="run_why_none">%1$s differs from the versions HyperGO knows, so this has no effect. The app itself works as usual.</string>
     <string name="run_why_failed">This went wrong now and then. Each time the system did what it does without HyperGO.</string>
@@ -1849,6 +1851,8 @@
     <string name="status_add_scopes">Add missing scopes</string>
     <string name="status_tripped">%1$s turned off</string>
     <string name="status_tripped_details">They failed several times\nThe system works as usual there</string>
+    <string name="status_not_working">%1$s not working</string>
+    <string name="status_not_working_details">The system may differ from what HyperGO knows\nEverything else is not affected</string>
     <string name="status_show_reason">See why</string>
     <string name="status_paused">Paused</string>
     <string name="status_paused_details">No feature has any effect\nYour settings are kept</string>
