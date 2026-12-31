@@ -39,7 +39,8 @@ internal object FlymeWindowMoves {
         val after = size * factor(dy, height)
         return when {
             after > FULL_FROM -> WindowMove.FULL
-            after >= FREE_BELOW -> if (free) WindowMove.DEFAULT else WindowMove.NONE
+            // HyperOS can make a light one smaller as well, from its corners.
+            after >= FREE_BELOW -> if (free || size < FREE_BELOW) WindowMove.DEFAULT else WindowMove.NONE
             after > MINI_UP_TO -> WindowMove.RESIZE
             else -> WindowMove.MINI
         }
@@ -74,6 +75,9 @@ internal object FlymeWindowShape {
     private const val TALL = .58f
     private const val WIDE = 1.778f
 
+    /** Above and below a tall window on a turned screen. Flyme has 9 dp, where the bar would be in the way of going home. */
+    private const val TURNED_MARGIN = 34f
+
     /** Tells HyperOS to put the window in the middle. */
     private const val CENTRED = -1f
 
@@ -89,7 +93,7 @@ internal object FlymeWindowShape {
         val width = when {
             wide -> short - 24f
             upright -> short * .8f
-            else -> (short - 18f) * TALL
+            else -> (short - 2 * TURNED_MARGIN) * TALL
         }
         val height = width / aspect
         return when (kind) {

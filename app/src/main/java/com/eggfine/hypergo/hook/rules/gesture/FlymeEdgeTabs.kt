@@ -2,6 +2,7 @@ package com.eggfine.hypergo.hook.rules.gesture
 
 import android.app.ActivityManager
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.PixelFormat
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
@@ -25,17 +26,30 @@ internal data class EdgeWindow(val task: Int, val pkg: String, val free: Boolean
  * interface starts it. So the window is closed, its app goes on in the background like after any other closing, and the tab
  * opens the same task again. Tabs are above the apps and below the shade and the lock screen. Main thread only.
  */
-internal class FlymeEdgeTabs(private val main: Handler, private val open: (EdgeWindow) -> Boolean) {
+internal class FlymeEdgeTabs(
+    private val main: Handler,
+    /** Told about the task of every tab that is gone, except by [clear]. */
+    private val onGone: (Int) -> Unit,
+    private val open: (EdgeWindow) -> Boolean
+) {
     private class Tab(val window: EdgeWindow, val view: View, val params: WindowManager.LayoutParams, val since: Long)
 
     private val tabs = mutableListOf<Tab>()
     private var context: Context? = null
-    val isEmpty get() = tabs.isEmpty()
+
+    operator fun contains(task: Int) = tabs.any { it.window.task == task }
+
+    /** Whether a point on the screen is on one of them. */
+    fun isAt(x: Float, y: Float): Boolean = tabs.any { tab ->
+        val at = IntArray(2).also(tab.view::getLocationOnScreen)
+        tab.view.isShown && x >= at[0] && x < at[0] + tab.view.width && y >= at[1] && y < at[1] + tab.view.height
+    }
 
     /** @param y the middle of the tab, on the screen */
     fun add(from: Context, window: EdgeWindow, y: Int, now: Long): Boolean {
         remove(window.task)
-        if (tabs.size >= MAX) remove(tabs.first().window.task)
+        // Has to make room, but only once the new one is there.
+        val oldest = tabs.firstOrNull()?.takeIf { tabs.size >= MAX }
         return runCatching {
             val ctx = context ?: from.applicationContext.createWindowContext(from.display, FlymeGestureStrategy.LOW_PANEL_TYPE, null).also { context = it }
             val icon = ctx.packageManager.getApplicationIcon(window.pkg)
@@ -52,12 +66,13 @@ internal class FlymeEdgeTabs(private val main: Handler, private val open: (EdgeW
                 title = "HyperGO-EdgeWindow"
             }
             val tab = Tab(window, view, params, now)
-            params.y = place(ctx, tab, y - params.height / 2) ?: return false
+            params.y = place(ctx, tab, y - params.height / 2, except = oldest) ?: return false
             view.setOnTouchListener(Drag(ctx, tab))
             view.setOnClickListener { if (open(tab.window)) remove(tab.window.task) }
             view.visibility = if (isUpright(ctx)) View.VISIBLE else View.GONE
             ctx.getSystemService(WindowManager::class.java)!!.addView(view, params)
             tabs += tab
+            oldest?.let { remove(it.window.task) }
             view.translationX = params.width * if (window.right) 1f else -1f
             view.animate().translationX(0f).setDuration(260).setStartDelay(120).start()
         }.isSuccess
@@ -67,6 +82,7 @@ internal class FlymeEdgeTabs(private val main: Handler, private val open: (EdgeW
         val tab = tabs.find { it.window.task == task } ?: return
         tabs.remove(tab)
         detach(tab)
+        onGone(task)
     }
 
     /** The window of a tab is there again, unless that is only because it has not gone yet. */
@@ -114,9 +130,9 @@ internal class FlymeEdgeTabs(private val main: Handler, private val open: (EdgeW
     private fun screen(ctx: Context) = ctx.getSystemService(WindowManager::class.java)!!.maximumWindowMetrics.bounds
     private fun isUpright(ctx: Context) = screen(ctx).let { it.height() >= it.width() }
 
-    private fun place(ctx: Context, tab: Tab, y: Int): Int? {
+    private fun place(ctx: Context, tab: Tab, y: Int, except: Tab? = null): Int? {
         val dp = ctx.resources.displayMetrics.density
-        val others = tabs.filter { it !== tab && it.window.right == tab.window.right }.map { it.params.y }
+        val others = tabs.filter { it !== tab && it !== except && it.window.right == tab.window.right }.map { it.params.y }
         return FlymeWindowMoves.freeSlot(y, tab.params.height, (GAP_DP * dp).roundToInt(), others, (TOP_DP * dp).roundToInt(),
             screen(ctx).height() - (BOTTOM_DP * dp).roundToInt())
     }
@@ -183,20 +199,31 @@ internal class FlymeEdgeTabs(private val main: Handler, private val open: (EdgeW
 }
 
 /** Half a pill with the icon of the app. */
-internal class EdgeTabView(context: Context, icon: Drawable, right: Boolean) : FrameLayout(context) {
+internal class EdgeTabView(context: Context, icon: Drawable, private val right: Boolean) : FrameLayout(context) {
     init {
         val dp = resources.displayMetrics.density
-        val dark = resources.configuration.isNightModeActive
+        paint(resources.configuration)
+        val size = (32 * dp).roundToInt()
+        addView(ImageView(context).apply { setImageDrawable(icon) }, LayoutParams(size, size, Gravity.CENTER_VERTICAL or if (right) Gravity.LEFT else Gravity.RIGHT).apply {
+            val margin = (8 * dp).roundToInt()
+            if (right) leftMargin = margin else rightMargin = margin
+        })
+    }
+
+    /** It stays when the dark mode begins. */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        paint(newConfig)
+    }
+
+    private fun paint(config: Configuration) {
+        val dp = resources.displayMetrics.density
+        val dark = config.isNightModeActive
         val round = 26 * dp
         background = GradientDrawable().apply {
             setColor(if (dark) 0xF2303036.toInt() else 0xF2FFFFFF.toInt())
             setStroke(dp.roundToInt().coerceAtLeast(1), if (dark) 0x33FFFFFF else 0x1F000000)
             cornerRadii = if (right) floatArrayOf(round, round, 0f, 0f, 0f, 0f, round, round) else floatArrayOf(0f, 0f, round, round, round, round, 0f, 0f)
         }
-        val size = (32 * dp).roundToInt()
-        addView(ImageView(context).apply { setImageDrawable(icon) }, LayoutParams(size, size, Gravity.CENTER_VERTICAL or if (right) Gravity.LEFT else Gravity.RIGHT).apply {
-            val margin = (8 * dp).roundToInt()
-            if (right) leftMargin = margin else rightMargin = margin
-        })
     }
 }

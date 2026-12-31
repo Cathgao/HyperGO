@@ -38,6 +38,7 @@ class FlymeWindowMovesTest {
         assertEquals("back to where it was", DEFAULT, release(dy = 600f, free = true, size = .7f))
         assertEquals(FULL, release(dy = 1100f, free = true, size = .7f))
         assertEquals(MINI, release(dy = -700f, free = true, size = .7f))
+        assertEquals("made smaller from a corner", DEFAULT, release(dy = 600f, size = .7f))
     }
 
     @Test fun aChangeOfMindIsNoSwipe() {
@@ -87,7 +88,7 @@ class FlymeWindowMovesTest {
 
     @Test fun aTurnedScreenHasTheWindowAtTheLeft() {
         val width = 400f * shape(FlymeWindowShape.SCALE, upright = false)!!
-        assertEquals(382f, width / .58f, .01f)
+        assertEquals("the bar is above where going home begins", 332f, width / .58f, .01f)
         assertEquals(33.6f, shape(FlymeWindowShape.LEFT, upright = false)!! * 868f, .01f)
         assertNull("HyperOS centres it", shape(FlymeWindowShape.TOP, upright = false))
     }

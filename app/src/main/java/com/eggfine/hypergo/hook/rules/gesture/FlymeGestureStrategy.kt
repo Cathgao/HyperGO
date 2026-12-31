@@ -50,6 +50,14 @@ class FlymeGestureStrategy : HookStrategy {
     private var generation = 0
     private var configuration: Configuration? = null
     private val reloadLater = Runnable(::reload)
+
+    /** The dark mode and the size of the display take the bar away only to make a new one. Windows at the side outlast that. */
+    private val barGone = Runnable {
+        if (GestureBars.current == null) {
+            shutdown()
+            context = null
+        }
+    }
     private var panel: FlymePalette? = null
     private var tracking = false
     private var allowSelection = false
@@ -99,12 +107,8 @@ class FlymeGestureStrategy : HookStrategy {
         }
         ReflectHelper.findMethodExactOrR8(handle, "onDetachedFromWindow")?.takeIf { it.declaringClass == handle }?.let { method ->
             ReflectHelper.hookAfter(module, "${id}_detach", method) { _, _ ->
-                main.post {
-                    if (GestureBars.current == null) {
-                        shutdown()
-                        context = null
-                    }
-                }
+                main.removeCallbacks(barGone)
+                main.postDelayed(barGone, NEW_BAR_MS)
             }?.let(handles::add)
         }
         config.observe({ it.flymeForButtons }) { main.post { sync() } }
@@ -276,6 +280,7 @@ class FlymeGestureStrategy : HookStrategy {
         when (type) {
             MotionEvent.ACTION_DOWN -> {
                 edge.cancel()
+                if (windows.isOnTab(e.rawX, e.rawY)) return
                 val x = e.rawX / d
                 if (minOf(x, displayWidth - x) > maxOf(cfg.cornerSize, cfg.edgeWidth)) return
                 if (usable(ctx)) edge.begin(x, e.rawY / d, displayWidth, displayHeight, physical) { apps.onHome(ctx) }
@@ -453,6 +458,7 @@ class FlymeGestureStrategy : HookStrategy {
         // TYPE_SYSTEM_DIALOG: over the apps, under the status bar, the island and the shade.
         const val LOW_PANEL_TYPE = 2008
         private const val PACKAGE_PAUSE_MS = 1000L
+        private const val NEW_BAR_MS = 2000L
 
         /** What a rotation changes. The last one is ActivityInfo.CONFIG_WINDOW_CONFIGURATION. */
         private const val TURNED = ActivityInfo.CONFIG_ORIENTATION or ActivityInfo.CONFIG_SCREEN_SIZE or

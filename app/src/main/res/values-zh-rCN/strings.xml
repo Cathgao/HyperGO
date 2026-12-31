@@ -2182,7 +2182,7 @@
     <string name="fly_window_logic">Flyme 小窗操作</string>
     <string name="fly_window_logic_hint">不管小窗从哪里打开都生效。拖底部横条调大小，快速上滑变迷你，快速下滑全屏，快速横滑收到屏幕边缘，应用转到后台，点边缘的图标恢复。关闭时按系统原来的方式操作</string>
     <string name="fly_window_look">Flyme 小窗外观</string>
-    <string name="fly_window_look_hint">新打开的小窗用 Flyme 的大小、位置和圆角。平板和折叠屏内屏不变</string>
+    <string name="fly_window_look_hint">新打开的小窗用 Flyme 的大小和位置。平板和折叠屏内屏不变</string>
     <string name="fly_outside">点按外部关闭临时小窗</string>
     <string name="fly_outside_hint">拖小以后就是自由小窗，不会被关闭</string>
     <string name="fly_tools">长按小窗横条显示工具</string>

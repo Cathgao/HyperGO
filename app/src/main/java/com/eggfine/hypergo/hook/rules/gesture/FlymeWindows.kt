@@ -72,7 +72,7 @@ internal class FlymeWindows(
 
     /** Whether the windows have been looked at since the switch is on. */
     private var started = false
-    private val tabs = FlymeEdgeTabs(main) { window ->
+    private val tabs = FlymeEdgeTabs(main, ::unmuteGone) { window ->
         expect(window.pkg, window.task, window.free)
         reopen(window)
     }
@@ -86,6 +86,9 @@ internal class FlymeWindows(
     private var handle: Window? = null
     private var outside: Window? = null
     private var dragging = false
+
+    /** The touch may become a gesture of the system, so only a long press of the bar counts. */
+    private var isBarForSystem = false
     private var speed: VelocityTracker? = null
 
     /** A tap on a mini window, which HyperOS answers at once by opening it. A second one makes it fill the screen. */
@@ -154,9 +157,21 @@ internal class FlymeWindows(
     /** Every new window is a light one. Whoever opens a free one has to say so. */
     fun expect(pkg: String, task: Int = -1, free: Boolean = false) {
         if (context == null || !config().windowLogic) return
-        pending.removeAll { it.pkg == pkg }
-        pending.add(Launch(pkg, task, free, SystemClock.uptimeMillis()))
+        val launch = Launch(pkg, task, free, SystemClock.uptimeMillis())
+        pending.add(launch)
+        forget { it.pkg == pkg && it !== launch }
         schedule(120)
+    }
+
+    private fun forget(which: (Launch) -> Boolean) {
+        val gone = pending.filter(which)
+        pending.removeAll { launch -> gone.any { it === launch } }
+        gone.forEach { unmuteGone(it.task) }
+    }
+
+    /** A muted window stays so at the side and on its way back. */
+    private fun unmuteGone(task: Int) {
+        if (task !in tracked && task !in tabs && pending.none { it.task == task }) audio?.release(task)
     }
 
     private fun onShell(action: (Any, Any) -> Unit) {
@@ -180,7 +195,7 @@ internal class FlymeWindows(
     private val refresh = Runnable {
         val now = SystemClock.uptimeMillis()
         if (context == null || !config().windowLogic) return@Runnable
-        pending.removeAll { now - it.whenMs > 4500 }
+        forget { now - it.whenMs > 4500 }
         // It may take a moment until a new window can be seen.
         if (pending.isNotEmpty() || appeared.any { (id, at) -> id !in tracked && now - at < 1200 }) schedule(240)
         val ticket = ++revision
@@ -230,10 +245,11 @@ internal class FlymeWindows(
             if (id !in known || isClosed || window != null && window.pkg != entry.pkg) release(id)
         }
         for (w in list) {
-            tabs.opened(w.id, now)
             // Those from before the switch was turned on are not closed by the first touch.
             val entry = tracked.getOrPut(w.id) { Tracked(w.pkg, free = !started && w.id !in appeared, since = now) }
-            if (entry.home != null && entry.upright != upright) {
+            tabs.opened(w.id, now)
+            // A window turns by itself as well, for a video.
+            if (entry.home?.let { entry.upright != upright || isWide(it) != isWide(w.rect) } == true) {
                 entry.home = null
                 entry.since = now
             }
@@ -257,12 +273,14 @@ internal class FlymeWindows(
 
     private fun isMoving(task: Any) = (ReflectHelper.invokeMethod(task, "getAnimatingTypes") as? Collection<*>)?.isNotEmpty() == true
 
+    private fun isWide(rect: Rect) = rect.width() > rect.height()
+
     private fun isUpright() = context?.getSystemService(WindowManager::class.java)?.maximumWindowMetrics?.bounds?.let { it.height() >= it.width() } != false
 
     private fun release(id: Int) {
         tracked.remove(id)
         appeared.remove(id)
-        audio?.release(id)
+        unmuteGone(id)
         if (id == menuOwner) dismissMenu()
         if (id == handle?.id || id == outside?.id) cancelTouch()
     }
@@ -294,6 +312,8 @@ internal class FlymeWindows(
         dismissMenu()
     }
 
+    fun isOnTab(x: Float, y: Float) = tabs.isAt(x, y)
+
     private val hold = Runnable {
         val w = handle ?: return@Runnable
         if (config().windowTools && tracked.containsKey(w.id) && GestureTouches.claim()) {
@@ -310,7 +330,7 @@ internal class FlymeWindows(
         if (e.actionMasked == MotionEvent.ACTION_UP) tabs.touched()
         // The tools may have heard of the touch first and be gone already.
         if (menu != null || menuLeft == e.downTime) {
-            if (e.actionMasked == MotionEvent.ACTION_DOWN && !typing) keepFromApp(ctx, e)
+            if (e.actionMasked == MotionEvent.ACTION_DOWN && !typing && TouchedWindow.isApp(e.rawX.toInt(), e.rawY.toInt()) == true) keepFromApp(ctx, e)
             return true
         }
         if (visible.isEmpty()) return false
@@ -340,14 +360,20 @@ internal class FlymeWindows(
                     val keyboard = maxOf(insets?.getInsets(WindowInsets.Type.ime())?.bottom ?: 0,
                         ReflectHelper.invokeMethod(ime, "getInputMethodWindowVisibleHeight") as? Int ?: 0)
                     if (config().dismissOutside && closesOutside(y, height, EDGE_DP * dp, keyboard, typing)) {
-                        outside = visible.firstOrNull { tracked[it.id]?.free == false && !it.mini }
-                        val entry = tracked[outside?.id]
-                        if (entry != null && takesTouch(entry.closingUntil, SystemClock.uptimeMillis())) keepFromApp(ctx, e)
+                        val light = visible.firstOrNull { tracked[it.id]?.free == false && !it.mini }
+                        val entry = tracked[light?.id]
+                        // The shade, the volume, a tab and other windows are in front of the app, not beside the window.
+                        if (entry != null && foreign.none { it.contains(x.toInt(), y.toInt()) }) {
+                            val isApp = TouchedWindow.isApp(x.toInt(), y.toInt())
+                            if (isApp != false) outside = light
+                            if (isApp == true && takesTouch(entry.closingUntil, SystemClock.uptimeMillis())) keepFromApp(ctx, e)
+                        }
                     }
                 } else if (tracked[w.id]?.pkg == w.pkg &&
                     (w.mini || abs(x - w.rect.centerX()) < 44 * dp && abs(y - w.rect.bottom) <= 17 * dp)
                 ) {
                     handle = w
+                    isBarForSystem = isForSystem(ctx, x, y)
                     speed = VelocityTracker.obtain().also { it.addMovement(e) }
                     if (config().windowTools) main.postDelayed(hold, ViewConfiguration.getLongPressTimeout().toLong())
                 }
@@ -361,7 +387,7 @@ internal class FlymeWindows(
                     outside = null
                     val w = handle ?: return false
                     // HyperOS moves a mini window itself.
-                    if (!dragging && (w.mini || !GestureTouches.claim())) {
+                    if (!dragging && (w.mini || isBarForSystem || !GestureTouches.claim())) {
                         handle = null
                         return false
                     }
@@ -391,6 +417,8 @@ internal class FlymeWindows(
                 } else if (previous != null && isTap && tracked[previous.id]?.free == false) close(previous)
                 tracker?.recycle()
                 schedule(330)
+                // The app may turn the window now.
+                main.postDelayed(refresh, 1300)
                 return w != null
             }
         }
@@ -400,20 +428,23 @@ internal class FlymeWindows(
     /**
      * A touch beside a window is for the window, so what lies below must not open. It has to be taken when it begins: the
      * app gets its end at the same time as we do. That also stops the app from being scrolled there until the window is
-     * closed or kept open.
+     * closed or kept open. Only for one that would go to an app, see [TouchedWindow].
      */
     private fun keepFromApp(ctx: Context, down: MotionEvent) {
         val x = down.rawX
         val y = down.rawY
         // A tap beside the small screen ends the one-handed mode.
         if (GestureBars.oneHanded) return
-        val screen = ctx.getSystemService(WindowManager::class.java)?.maximumWindowMetrics?.bounds ?: return
-        if (inGestureZone(x, y, screen.width(), screen.height(), dp, backZone())) return
+        if (isForSystem(ctx, x, y)) return
         if ((visible.map { it.rect } + foreign).any { nextTo(x, y, it.left, it.top, it.right, it.bottom, RESIZE_ZONE_DP * dp) }) return
-        if (!TouchedWindow.isApp(x.toInt(), y.toInt())) return
         // Whatever is going on now would be taken. After so long that may already be the next touch.
         if (SystemClock.uptimeMillis() - down.eventTime > LATE_MS) return
         if (GestureTouches.claim()) onClaim()
+    }
+
+    private fun isForSystem(ctx: Context, x: Float, y: Float): Boolean {
+        val screen = ctx.getSystemService(WindowManager::class.java)?.maximumWindowMetrics?.bounds ?: return true
+        return inGestureZone(x, y, screen.width(), screen.height(), dp, backZone())
     }
 
     private fun operate(w: Window, action: (Any, Any, Any) -> Unit) {

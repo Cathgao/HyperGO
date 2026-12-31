@@ -2182,7 +2182,7 @@
     <string name="fly_window_logic">استخدام النوافذ كما في Flyme</string>
     <string name="fly_window_logic_hint">لكل نافذة صغيرة أيًا كان مصدرها. اسحب الشريط السفلي لتغيير الحجم. مرّر بسرعة لأعلى للنافذة المصغّرة، ولأسفل لملء الشاشة، وإلى الجانب لطيّها عند الحافة مع بقاء التطبيق في الخلفية، ثم انقر الرمز هناك لإعادتها. عند الإيقاف تعمل النوافذ كما في HyperOS</string>
     <string name="fly_window_look">مظهر نوافذ Flyme</string>
-    <string name="fly_window_look_hint">تفتح النوافذ الجديدة بحجم Flyme وموضعها وزواياها. لا تتغير الأجهزة اللوحية ولا الشاشة الداخلية للأجهزة القابلة للطي</string>
+    <string name="fly_window_look_hint">تفتح النوافذ الجديدة بحجم Flyme وموضعها. لا تتغير الأجهزة اللوحية ولا الشاشة الداخلية للأجهزة القابلة للطي</string>
     <string name="fly_outside">انقر خارج النافذة لإغلاقها</string>
     <string name="fly_outside_hint">النافذة التي صغّرتها تبقى مفتوحة</string>
     <string name="fly_tools">اضغط مطولًا على الشريط للأدوات</string>
