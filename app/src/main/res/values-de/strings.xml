@@ -1865,6 +1865,25 @@
     <string name="update_check">Nach Updates suchen</string>
     <string name="update_check_summary">Fragt höchstens einmal am Tag bei GitHub nach einer neuen Version</string>
 
+    <!-- Announcements, and the request for a star or a donation -->
+    <string name="page_announcements">Mitteilungen</string>
+    <string name="announcements_about_summary">Bekannte Probleme und Neues zu HyperGO</string>
+    <string name="announcements_unread">%1$d neu</string>
+    <string name="announcement_dated">Mitteilung vom %1$s</string>
+    <string name="announcement_important">Wichtig</string>
+    <string name="announcement_details">Mehr erfahren</string>
+    <string name="announcements_empty">Noch keine Mitteilungen</string>
+    <string name="announcements_off">Mitteilungen sind ausgeschaltet</string>
+    <string name="announcements_turn_on">Einschalten</string>
+    <string name="announcements_setting">Mitteilungen</string>
+    <string name="announcements_setting_summary">Zeigt Neues zu HyperGO auf der Startseite. Fragt höchstens alle 6 Stunden bei GitHub nach</string>
+    <string name="support_request_title">Gefällt dir HyperGO?</string>
+    <string name="support_request_summary">HyperGO ist kostenlos, quelloffen und ohne Werbung. Mit einem Stern finden es mehr Leute, und eine Spende hilft bei der Weiterentwicklung.</string>
+    <string name="support_star">Stern geben</string>
+    <string name="support_donate">Spenden</string>
+    <string name="support_star_title">Stern auf GitHub geben</string>
+    <string name="support_star_summary">Kostet nichts und hilft anderen, HyperGO zu finden</string>
+
     <!-- Appearance page -->
     <string name="theme_glass">Glas</string>
     <string name="theme_classic">Klassisch</string>

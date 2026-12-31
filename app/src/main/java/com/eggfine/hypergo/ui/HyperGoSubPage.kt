@@ -96,6 +96,9 @@ enum class HyperGoSubPage(@StringRes val titleRes: Int, val flymeDetail: Boolean
     /** Everything that differs from the defaults, across all pages. */
     MODIFIED(R.string.page_modified_settings),
 
+    // Opened from the about tab
+    ANNOUNCEMENTS(R.string.page_announcements),
+
     // Separate back-stack destinations. The existing FLYME entry still owns sharing and reset.
     FLYME_MBACK(R.string.mback_title, true),
     FLYME_INDEX(R.string.fly_index, true),

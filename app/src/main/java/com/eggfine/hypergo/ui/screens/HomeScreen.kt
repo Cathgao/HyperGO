@@ -25,6 +25,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text as M3Text
 import androidx.compose.material3.TextButton as M3TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -39,7 +43,9 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.eggfine.hypergo.R
+import com.eggfine.hypergo.data.Announcement
 import com.eggfine.hypergo.data.AppVersion
+import com.eggfine.hypergo.data.Project
 import com.eggfine.hypergo.data.UiStyle
 import com.eggfine.hypergo.data.UpdateDownload
 import com.eggfine.hypergo.hook.core.StatusBarConfig
@@ -75,6 +81,8 @@ internal fun HomeScreen(
     scrollState: ScrollState,
     statusActions: StatusActions,
     updateActions: UpdateActions,
+    onDismissAnnouncement: (Announcement) -> Unit,
+    onAnswerSupportRequest: (again: Boolean) -> Unit,
     onRebootPhone: () -> Unit,
     onOpenFeatures: () -> Unit,
     onOpenSubPage: (HyperGoSubPage) -> Unit,
@@ -85,6 +93,8 @@ internal fun HomeScreen(
     val resources = LocalResources.current
     // A status that needs attention looks as usual.
     val festivity = LocalFestivity.current.takeIf { state.status == ModuleStatus.ACTIVE }
+    var showSponsorSheet by remember { mutableStateOf(false) }
+    val openPage = rememberPageOpener()
     SnowyPage(festivity, scrollState, modifier) {
         Column(
             Modifier
@@ -97,11 +107,31 @@ internal fun HomeScreen(
             StatusHero(state, statusActions)
             Spacer(Modifier.height(if (LocalIsOnLight.current) 0.dp else 12.dp))
 
+            state.announcementOnHome?.let { announcement ->
+                AnnouncementCard(
+                    announcement = announcement,
+                    onOpen = { onOpenSubPage(HyperGoSubPage.ANNOUNCEMENTS) },
+                    onDismiss = { onDismissAnnouncement(announcement) }
+                )
+            }
             if (state.status == ModuleStatus.INACTIVE) {
                 SetupSteps(onRebootPhone)
                 return@Column
             }
             state.update?.let { UpdateCard(it, state.updateDownload, updateActions) }
+            if (state.supportRequestOnHome) {
+                SupportCard(
+                    onLater = { onAnswerSupportRequest(true) },
+                    onDonate = {
+                        onAnswerSupportRequest(false)
+                        showSponsorSheet = true
+                    },
+                    onStar = {
+                        onAnswerSupportRequest(false)
+                        openPage(Uri.parse(Project.PAGE))
+                    }
+                )
+            }
 
             val pinned = state.pinnedOnHome
             val recent = state.recentOnHome
@@ -131,6 +161,7 @@ internal fun HomeScreen(
             if (suggested.isNotEmpty()) PageTiles(R.string.suggested_pages, suggested, onOpenSubPage)
         }
     }
+    SponsorSupportSheet(show = showSponsorSheet, onDismiss = { showSponsorSheet = false })
 }
 
 /** What the buttons of the update card do. */

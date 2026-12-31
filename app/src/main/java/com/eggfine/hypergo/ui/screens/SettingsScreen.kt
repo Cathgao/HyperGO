@@ -37,6 +37,7 @@ fun SettingsScreen(
     onPredictiveBackChange: (Boolean) -> Unit = {},
     onModuleEnabledChange: (Boolean) -> Unit,
     onUpdateCheckChange: (Boolean) -> Unit,
+    onAnnouncementsChange: (Boolean) -> Unit,
     onHideLauncherIconChange: (Boolean) -> Unit,
     onOpenSubPage: (HyperGoSubPage) -> Unit,
     onExportBackup: () -> Unit,
@@ -113,6 +114,13 @@ fun SettingsScreen(
                     summary = stringResource(R.string.update_check_summary),
                     checked = state.updateCheckEnabled,
                     onCheckedChange = onUpdateCheckChange
+                )
+                HyperGoDivider()
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.announcements_setting),
+                    summary = stringResource(R.string.announcements_setting_summary),
+                    checked = state.announcementsEnabled,
+                    onCheckedChange = onAnnouncementsChange
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(

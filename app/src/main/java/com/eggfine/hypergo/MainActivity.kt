@@ -331,6 +331,7 @@ private fun HyperGoAppContent(
                 }
                 LifecycleResumeEffect(Unit) {
                     viewModel.refreshHookReports()
+                    viewModel.refreshNews()
                     onPauseOrDispose {}
                 }
                 val festivity = rememberFestivity(state.festival)

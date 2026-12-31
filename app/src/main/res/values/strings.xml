@@ -1865,6 +1865,25 @@
     <string name="update_check">Check for updates</string>
     <string name="update_check_summary">Asks GitHub for a new version at most once a day</string>
 
+    <!-- Announcements, and the request for a star or a donation -->
+    <string name="page_announcements">Announcements</string>
+    <string name="announcements_about_summary">Known problems and other news about HyperGO</string>
+    <string name="announcements_unread">%1$d new</string>
+    <string name="announcement_dated">Announcement, %1$s</string>
+    <string name="announcement_important">Important</string>
+    <string name="announcement_details">Learn more</string>
+    <string name="announcements_empty">No announcements yet</string>
+    <string name="announcements_off">Announcements are off</string>
+    <string name="announcements_turn_on">Turn on</string>
+    <string name="announcements_setting">Announcements</string>
+    <string name="announcements_setting_summary">Shows news about HyperGO on the home page. Asks GitHub every 6 hours at most</string>
+    <string name="support_request_title">Do you like HyperGO?</string>
+    <string name="support_request_summary">It’s free and open source, without ads. A star helps others find it, and a donation helps to keep it going.</string>
+    <string name="support_star">Give a star</string>
+    <string name="support_donate">Donate</string>
+    <string name="support_star_title">Give a star on GitHub</string>
+    <string name="support_star_summary">It’s free and helps others find HyperGO</string>
+
     <!-- Appearance page -->
     <string name="theme_glass">Glass</string>
     <string name="theme_classic">Classic</string>

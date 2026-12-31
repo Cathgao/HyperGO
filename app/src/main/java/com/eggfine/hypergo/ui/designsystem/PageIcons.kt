@@ -7,6 +7,7 @@ import androidx.compose.material.icons.rounded.BatteryFull
 import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Call
+import androidx.compose.material.icons.rounded.Campaign
 import androidx.compose.material.icons.rounded.CastConnected
 import androidx.compose.material.icons.rounded.Devices
 import androidx.compose.material.icons.rounded.DirectionsCar
@@ -88,6 +89,7 @@ import top.yukonga.miuix.kmp.icon.symbol.Key
 import top.yukonga.miuix.kmp.icon.symbol.Keyboard
 import top.yukonga.miuix.kmp.icon.symbol.LockScreen
 import top.yukonga.miuix.kmp.icon.symbol.MobileNetwork
+import top.yukonga.miuix.kmp.icon.symbol.Notifications
 import top.yukonga.miuix.kmp.icon.symbol.NotificationsStatusBar
 import top.yukonga.miuix.kmp.icon.symbol.OuterScreenApps
 import top.yukonga.miuix.kmp.icon.symbol.Phone
@@ -194,6 +196,7 @@ private val HyperGoSubPage.symbol: VariableSymbol
         HyperGoSubPage.DIAGNOSTICS_LOGS, HyperGoSubPage.FULL_LOG, HyperGoSubPage.ADVANCED_TOOLS,
         HyperGoSubPage.SHARE_SETTINGS, HyperGoSubPage.IMPORT_SETTINGS -> MiuixIcons.Symbol.Security1
         HyperGoSubPage.MODIFIED -> MiuixIcons.Symbol.RepairMode
+        HyperGoSubPage.ANNOUNCEMENTS -> MiuixIcons.Symbol.Notifications
         HyperGoSubPage.APPEARANCE, HyperGoSubPage.LIGHT_WORKSHOP -> MiuixIcons.Symbol.Theme
     }
 
@@ -265,4 +268,5 @@ private val HyperGoSubPage.materialIcon: ImageVector
         HyperGoSubPage.DIAGNOSTICS_LOGS, HyperGoSubPage.FULL_LOG, HyperGoSubPage.ADVANCED_TOOLS,
         HyperGoSubPage.SHARE_SETTINGS, HyperGoSubPage.IMPORT_SETTINGS -> Icons.Rounded.HealthAndSafety
         HyperGoSubPage.MODIFIED -> Icons.Rounded.Tune
+        HyperGoSubPage.ANNOUNCEMENTS -> Icons.Rounded.Campaign
     }

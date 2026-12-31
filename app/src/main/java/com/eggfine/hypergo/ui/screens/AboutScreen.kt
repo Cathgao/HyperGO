@@ -192,8 +192,6 @@ internal fun AboutScreen(
 ) {
     var showSponsorSheet by remember { mutableStateOf(false) }
     val uiStyle = LocalUiStyle.current
-    val showFeedback = LocalHyperGoFeedback.current
-    val context = LocalContext.current
 
     LaunchedEffect(Unit) { onRefreshStars() }
     LaunchedEffect(version.isOpen) {
@@ -203,7 +201,7 @@ internal fun AboutScreen(
     var aboutTop by remember { mutableStateOf(contentPadding.calculateTopPadding()) }
     if (!version.isOpen) aboutTop = contentPadding.calculateTopPadding()
 
-    val cards = @Composable { AboutCards(state, onRefreshFramework, onSupport = { showSponsorSheet = true }) }
+    val cards = @Composable { AboutCards(state, onRefreshFramework, onOpenSubPage, onSupport = { showSponsorSheet = true }) }
     val menu = @Composable {
         VersionStepper(version)
         HiddenTools(state, onOpenSubPage, onOpenSubPageAt)
@@ -307,18 +305,7 @@ internal fun AboutScreen(
         }
     }
 
-    SponsorSupportSheet(
-        show = showSponsorSheet,
-        uiStyle = uiStyle,
-        onDismiss = { showSponsorSheet = false },
-        onShowFeedback = { msg ->
-            if (uiStyle == UiStyle.MIUIX) {
-                showFeedback(msg)
-            } else {
-                Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
-            }
-        }
-    )
+    SponsorSupportSheet(show = showSponsorSheet, onDismiss = { showSponsorSheet = false })
 }
 
 @Composable
@@ -388,7 +375,12 @@ private val versionText: String
     )
 
 @Composable
-private fun AboutCards(state: HyperGoUiState, onRefreshFramework: () -> Unit, onSupport: () -> Unit) {
+private fun AboutCards(
+    state: HyperGoUiState,
+    onRefreshFramework: () -> Unit,
+    onOpenSubPage: (HyperGoSubPage) -> Unit,
+    onSupport: () -> Unit
+) {
     val context = LocalContext.current
     val showMessage = rememberMessage()
     val device = remember { loadDeviceAboutInfo() }
@@ -415,16 +407,18 @@ private fun AboutCards(state: HyperGoUiState, onRefreshFramework: () -> Unit, on
         }
     }
     Spacer(Modifier.height(6.dp))
+    val open = rememberPageOpener()
     HyperGoCard {
-        fun open(page: Uri) {
-            if (openPage(context, page)) return
-            context.copyText(page.toString())
-            showMessage(HyperGoApp.str(R.string.no_browser))
-        }
+        HyperGoActionItem(
+            title = stringResource(R.string.page_announcements),
+            summary = stringResource(R.string.announcements_about_summary),
+            trailingText = state.unseenAnnouncements.takeIf { it > 0 }?.let { stringResource(R.string.announcements_unread, it) },
+            onClick = { onOpenSubPage(HyperGoSubPage.ANNOUNCEMENTS) }
+        )
+        HyperGoDivider()
         HyperGoActionItem(
             title = stringResource(R.string.github_repository),
             summary = stringResource(R.string.github_repository_summary),
-            trailingText = state.stars?.let { "★ $it" },
             onClick = { open(Uri.parse(Project.PAGE)) }
         )
         HyperGoDivider()
@@ -454,6 +448,13 @@ private fun AboutCards(state: HyperGoUiState, onRefreshFramework: () -> Unit, on
     }
     Spacer(Modifier.height(6.dp))
     HyperGoCard {
+        HyperGoActionItem(
+            title = stringResource(R.string.support_star_title),
+            summary = stringResource(R.string.support_star_summary),
+            trailingText = state.stars?.let { "★ $it" },
+            onClick = { open(Uri.parse(Project.PAGE)) }
+        )
+        HyperGoDivider()
         HyperGoActionItem(
             title = stringResource(R.string.support_hypergo),
             summary = stringResource(R.string.wechat_alipay),
@@ -487,6 +488,19 @@ private fun rememberMessage(): (String) -> Unit {
     return if (LocalUiStyle.current == UiStyle.MIUIX) feedback else ({ Toast.makeText(context, it, Toast.LENGTH_SHORT).show() })
 }
 
+/** Opens a page on the web, or copies its address when no app can. */
+@Composable
+internal fun rememberPageOpener(): (Uri) -> Unit {
+    val context = LocalContext.current
+    val showMessage = rememberMessage()
+    return { page ->
+        if (!openPage(context, page)) {
+            context.copyText(page.toString())
+            showMessage(HyperGoApp.str(R.string.no_browser))
+        }
+    }
+}
+
 private fun Context.copyText(text: String) {
     getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("HyperGO", text))
 }
@@ -507,12 +521,9 @@ private fun openQqGroup(context: Context): Boolean = runCatching {
 }.isSuccess
 
 @Composable
-private fun SponsorSupportSheet(
-    show: Boolean,
-    uiStyle: UiStyle,
-    onDismiss: () -> Unit,
-    onShowFeedback: (String) -> Unit
-) {
+internal fun SponsorSupportSheet(show: Boolean, onDismiss: () -> Unit) {
+    val uiStyle = LocalUiStyle.current
+    val onShowFeedback = rememberMessage()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val channelTabs = listOf(stringResource(R.string.wechat_pay), stringResource(R.string.alipay), "USDT")
