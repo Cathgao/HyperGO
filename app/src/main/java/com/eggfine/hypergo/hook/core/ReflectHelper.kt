@@ -363,12 +363,12 @@ object ReflectHelper {
                 .setPriority(priority)
                 .setExceptionMode(XposedInterface.ExceptionMode.DEFAULT)
                 .intercept { chain ->
-                    if (SafeModeFuse.isTripped(hookId) || SafeModeFuse.isStopped(feature?.id)) {
+                    if (SafeModeFuse.isTripped(hookId)) {
                         return@intercept chain.proceed()
                     }
                     val tracked = TrackedChain(chain)
                     try {
-                        onIntercept(tracked)
+                        onIntercept(tracked).also { SafeModeFuse.succeeded(hookId) }
                     } catch (t: Throwable) {
                         if (t === tracked.thrown) throw t
                         val isStopped = SafeModeFuse.recordFailure(module, hookId, t)

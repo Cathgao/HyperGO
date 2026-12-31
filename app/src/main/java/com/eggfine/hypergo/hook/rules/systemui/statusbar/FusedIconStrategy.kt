@@ -41,6 +41,9 @@ import kotlin.math.ceil
 class FusedIconStrategy : HookStrategy {
     override val id: String = "statusbar_fused_icon"
     override val targetPackage: String = "com.android.systemui"
+    override val helpers: List<Class<*>> get() = listOf(StatusSignals::class.java, FusedIcons::class.java, FusedIconView::class.java)
+
+    override fun switchedOff(config: StatusBarConfig) = config.copy(fusedIconEnabled = false)
 
     private val mainHandler = Handler(Looper.getMainLooper())
     private val signalIcons: MutableSet<View> = Collections.newSetFromMap(WeakHashMap())

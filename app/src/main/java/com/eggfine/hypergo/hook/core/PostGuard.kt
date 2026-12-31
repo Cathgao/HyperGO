@@ -43,12 +43,12 @@ internal class PostGuard(
         private const val MAX_FAILURES = FailureWindow.MAX
         private const val SPAN_MS = 10_000L
 
-        /** The features by the names of their classes, which a release keeps. */
+        /** The features by the names of their classes. */
         private val features = ConcurrentHashMap<String, String>()
         private var isInstalled = false
 
         fun register(strategy: HookStrategy) {
-            features[strategy.javaClass.name] = strategy.id
+            for (part in strategy.helpers + strategy.javaClass) features[part.name] = strategy.id
         }
 
         /** To be called on any thread, before the first feature is installed. */
@@ -66,7 +66,7 @@ internal class PostGuard(
                 mayGoOn = { thrown, stack ->
                     val mayGoOn = SafeModeFuse.enabled && thrown !is VirtualMachineError &&
                         !flood.add(SystemClock.elapsedRealtime(), MAX_FAILURES)
-                    if (mayGoOn) SafeModeFuse.failedOutside(module, featureOf(stack, features), stack.last().className.substringAfterLast('.'), thrown)
+                    if (mayGoOn) SafeModeFuse.failedOutside(module, featureOf(stack, features), whereOf(stack), thrown)
                     mayGoOn
                 },
                 loop = Looper::loop
@@ -87,5 +87,9 @@ internal class PostGuard(
         /** The feature that the loop called, rather than one that this one uses. */
         internal fun featureOf(stack: Array<StackTraceElement>, features: Map<String, String>): String? =
             stack.reversed().firstNotNullOfOrNull { features[it.className.substringBefore('$')] }
+
+        /** In a release the loop calls a class that many files share. The hooks keep their names. */
+        internal fun whereOf(stack: Array<StackTraceElement>): String =
+            (stack.lastOrNull { it.className.startsWith("com.eggfine.hypergo.hook.") } ?: stack.last()).className.substringAfterLast('.')
     }
 }

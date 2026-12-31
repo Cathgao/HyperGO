@@ -52,6 +52,7 @@ import kotlin.math.ceil
 class DynamicIslandAndToastStrategy : HookStrategy {
     override val id: String = "statusbar_island_and_strong_toast"
     override val targetPackage: String = "com.android.systemui"
+    override val helpers: List<Class<*>> get() = listOf(IslandBounce::class.java)
 
     private val pluginHooked = AtomicBoolean(false)
 

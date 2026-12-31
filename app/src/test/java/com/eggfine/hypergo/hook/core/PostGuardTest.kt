@@ -65,6 +65,13 @@ class PostGuardTest {
     }
 
     @Test
+    fun `a release names the class of the task, not the one that all tasks share`() {
+        fun where(vararg names: String) = PostGuard.whereOf(Array(names.size) { StackTraceElement(names[it], "a", null, -1) })
+        assertEquals("FlymeWindows", where("com.eggfine.hypergo.hook.core.ReflectHelper", "com.eggfine.hypergo.hook.rules.gesture.FlymeWindows", "s80"))
+        assertEquals("s80", where("java.util.ArrayList", "s80"))
+    }
+
+    @Test
     fun `it goes on with the loop until something else fails`() {
         val own = failure("own.Clock\$1.run", *dispatch, *loop)
         val other = failure("com.android.systemui.Clock.run", *dispatch, *loop)

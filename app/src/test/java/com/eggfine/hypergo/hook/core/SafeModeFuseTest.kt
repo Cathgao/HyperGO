@@ -28,6 +28,36 @@ class SafeModeFuseTest {
     }
 
     @Test
+    fun `what fails every time stops however slow it is`() {
+        val hour = 3_600_000L
+        assertFalse(SafeModeFuse.count("clock", 0))
+        assertFalse(SafeModeFuse.count("clock", hour))
+        assertTrue(SafeModeFuse.count("clock", 2 * hour))
+    }
+
+    @Test
+    fun `what works in between only stops when it fails often`() {
+        for (index in 0L..50L) {
+            assertFalse(SafeModeFuse.count("clock", index * SafeModeFuse.SPAN_MS / 2))
+            SafeModeFuse.succeeded("clock")
+        }
+        SafeModeFuse.succeeded("clock")
+        assertFalse(SafeModeFuse.count("battery", 0))
+        SafeModeFuse.succeeded("battery")
+        assertFalse(SafeModeFuse.count("battery", 100))
+        SafeModeFuse.succeeded("battery")
+        assertTrue(SafeModeFuse.count("battery", 200))
+    }
+
+    @Test
+    fun `a failure outside of the hooks is written down now and then`() {
+        assertTrue(SafeModeFuse.mayLog("clock", 1_000))
+        assertFalse(SafeModeFuse.mayLog("clock", 60_999))
+        assertTrue(SafeModeFuse.mayLog("battery", 60_999))
+        assertTrue(SafeModeFuse.mayLog("clock", 61_000))
+    }
+
+    @Test
     fun `others go on, also those of the same feature`() {
         repeat(3) { SafeModeFuse.count("clock", it * 1_000L) }
         SafeModeFuse.count("battery", 2_000)

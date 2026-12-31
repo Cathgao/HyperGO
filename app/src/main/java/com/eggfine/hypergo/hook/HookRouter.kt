@@ -7,6 +7,7 @@ import com.eggfine.hypergo.hook.core.HookLogger
 import com.eggfine.hypergo.hook.core.HookReport
 import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.PostGuard
+import com.eggfine.hypergo.hook.core.SafeModeFuse
 import com.eggfine.hypergo.hook.core.SystemBridge
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
@@ -140,10 +141,12 @@ class HookRouter {
                 continue
             }
 
+            val own = config.forFeature()
             PostGuard.register(strategy)
+            SafeModeFuse.onStop(strategy.id) { own.stop(strategy::switchedOff) }
             HookReport.record(strategy.id) { feature ->
                 try {
-                    val handles = strategy.install(module, classLoader, config)
+                    val handles = strategy.install(module, classLoader, own)
                     activeHandles.addAll(handles)
                     val state = when {
                         handles.isNotEmpty() -> HookReport.State.WORKING
