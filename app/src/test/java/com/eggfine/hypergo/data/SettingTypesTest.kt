@@ -63,6 +63,15 @@ class SettingTypesTest {
     }
 
     @Test
+    fun `the choices for the Alive wallpapers are counted too`() {
+        val root = JSONObject(backup("update_check_enabled" to ("b" to false)))
+        root.put("alive", JSONObject(backup("wallpaper" to ("i" to 3), "designs" to ("s" to ""), "from_later" to ("i" to 1))).getJSONObject("entries"))
+        val read = BackupAndRestoreHelper.parse(root.toString())!!
+        assertEquals(mapOf("designs" to "", "from_later" to 1), read.alive)
+        assertEquals(1, read.skipped)
+    }
+
+    @Test
     fun `any setting of the wrong type is found`() {
         for ((key, value) in defaults) {
             val wrong: Any = if (value is String) 1 else "1"

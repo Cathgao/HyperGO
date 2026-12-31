@@ -113,8 +113,10 @@ object BackupAndRestoreHelper {
         var skipped = 0
         val read = untyped(root.getJSONObject("entries")) { skipped++ }
         val values = SettingTypes.fitting(read)
-        val alive = root.optJSONObject("alive")?.let { untyped(it) { skipped++ } }.orEmpty()
-        BackupContent(values, root.optLong("exportedAt"), alive, skipped + read.size - values.size).takeIf { values.isNotEmpty() || alive.isNotEmpty() }
+        val readAlive = root.optJSONObject("alive")?.let { untyped(it) { skipped++ } }.orEmpty()
+        val alive = AliveSettings.fitting(readAlive)
+        skipped += read.size - values.size + readAlive.size - alive.size
+        BackupContent(values, root.optLong("exportedAt"), alive, skipped).takeIf { values.isNotEmpty() || alive.isNotEmpty() }
     } catch (_: JSONException) {
         null
     }
