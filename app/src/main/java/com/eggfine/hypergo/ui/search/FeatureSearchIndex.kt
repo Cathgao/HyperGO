@@ -984,11 +984,12 @@ object FeatureSearchIndex {
             targetPage = HyperGoSubPage.BATTERY_INFO,
             isSwitch = true
         ),
+        // Pinned rows are stored by the id, which is from when this was a switch.
         SearchableFeature(
             id = "battery_info_show_left_battery",
-            titleRes = R.string.show_left_battery,
-            targetPage = HyperGoSubPage.BATTERY_INFO,
-            isSwitch = true
+            titleRes = R.string.dual_row_position,
+            keywordsRes = R.string.search_kw_battery_info_position,
+            targetPage = HyperGoSubPage.BATTERY_INFO
         ),
         SearchableFeature(
             id = "battery_info_reverse_order",

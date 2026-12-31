@@ -14,6 +14,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.TempSourceAvailability
+import com.eggfine.hypergo.hook.core.BatteryDetailPlace
 import com.eggfine.hypergo.hook.core.BatteryTempSource
 import com.eggfine.hypergo.hook.core.BatteryVisualStyle
 import com.eggfine.hypergo.hook.core.FiveGaStyle
@@ -1247,12 +1248,13 @@ fun BatteryInfoPage(
                         onCheckedChange = { v -> onUpdate { it.copy(batteryDetailDualRow = v) } }
                     )
                     HyperGoDivider()
-                    HyperGoSwitchItem(
-                        title = stringResource(R.string.show_left_battery),
-                        checked = config.batteryDetailLeftSide,
-                        onCheckedChange = { v -> onUpdate { it.copy(batteryDetailLeftSide = v) } }
+                    HyperGoDropdownItem(
+                        title = stringResource(R.string.dual_row_position),
+                        options = BatteryDetailPlace.entries.map { stringResource(it.labelRes) },
+                        selectedIndex = config.batteryDetailPlace.ordinal,
+                        onSelectedIndexChange = { idx -> onUpdate { it.withBatteryDetailPlace(BatteryDetailPlace.entries[idx]) } }
                     )
-                    if (config.batteryDetailLeftSide) {
+                    if (config.batteryDetailPlace == BatteryDetailPlace.BEFORE_BATTERY) {
                         HyperGoDivider()
                         HyperGoSliderItem(
                             title = stringResource(R.string.battery_info_icons_after),

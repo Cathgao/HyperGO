@@ -753,7 +753,9 @@
     <string name="power_w">功率（W）</string>
     <string name="only_while_charging">只在充电时显示</string>
     <string name="two_line_display">分两行显示</string>
-    <string name="show_left_battery">显示在电池左侧</string>
+    <string name="right_of_battery">电池右侧</string>
+    <string name="left_of_battery">电池左侧</string>
+    <string name="right_of_clock">时钟右侧</string>
     <string name="battery_info_icons_after">与电池间隔的图标数</string>
     <string name="battery_info_icons_after_summary">0 为紧挨电池，数值越大越靠左</string>
     <string name="reverse_order">倒序排列</string>

@@ -753,7 +753,9 @@
     <string name="power_w">Puissance (W)</string>
     <string name="only_while_charging">Seulement pendant la charge</string>
     <string name="two_line_display">Afficher sur deux lignes</string>
-    <string name="show_left_battery">Afficher à gauche de la batterie</string>
+    <string name="right_of_battery">À droite de la batterie</string>
+    <string name="left_of_battery">À gauche de la batterie</string>
+    <string name="right_of_clock">À droite de l’horloge</string>
     <string name="battery_info_icons_after">Icônes entre l’affichage et la batterie</string>
     <string name="battery_info_icons_after_summary">0 correspond à juste à côté de la batterie. Plus le nombre est grand, plus l’affichage est à gauche</string>
     <string name="reverse_order">Inverser l’ordre</string>

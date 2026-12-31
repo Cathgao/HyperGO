@@ -21,6 +21,7 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import com.eggfine.hypergo.hook.core.BatteryDetailPlace
 import com.eggfine.hypergo.hook.core.BatteryTempSource
 import com.eggfine.hypergo.hook.core.BatteryVisualStyle
 import com.eggfine.hypergo.hook.core.HardwareTempReader
@@ -1065,14 +1066,19 @@ class BatteryHookStrategy : HookStrategy {
         }
     }
 
+    /** The battery remembers its text, which can stand on the other side of the status bar. */
+    private fun detailOf(batteryView: ViewGroup): HardwareInfoView? =
+        batteryView.getTag(TAG_DETAIL_VIEW) as? HardwareInfoView
+            ?: (batteryView.parent as? ViewGroup)?.findViewWithTag<View>(DETAIL_VIEW_TAG) as? HardwareInfoView
+
     private fun hideDetailViewIfPresent(batteryView: ViewGroup) {
-        val parent = batteryView.parent as? ViewGroup ?: return
-        val existing = parent.findViewWithTag<TextView>(DETAIL_VIEW_TAG) ?: return
+        val existing = detailOf(batteryView) ?: return
         (existing.getTag(DETAIL_RUNNER_TAG) as? Runnable)?.let { mainHandler.removeCallbacks(it) }
         detachTempSubscription(existing)
         existing.setTag(DETAIL_HW_TEMP_TAG, null)
         existing.setTag(DETAIL_HW_TEMP_SRC_TAG, null)
         existing.visibility = View.GONE
+        BesideClock.leave(existing)
     }
 
     private fun attachOrUpdateDetailView(
@@ -1081,40 +1087,16 @@ class BatteryHookStrategy : HookStrategy {
         config: HookConfigStore
     ) {
         val parent = batteryView.parent as? ViewGroup ?: return
-        val existing = parent.findViewWithTag<TextView>(DETAIL_VIEW_TAG)
-        val detailTv = existing ?: TextView(batteryView.context).apply {
+        val detailTv = detailOf(batteryView) ?: HardwareInfoView(batteryView.context).apply {
             tag = DETAIL_VIEW_TAG
             gravity = Gravity.CENTER
             includeFontPadding = false
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply {
-                gravity = Gravity.CENTER_VERTICAL
-            }
         }
+        batteryView.setTag(TAG_DETAIL_VIEW, detailTv)
 
-        // The container lays out nothing but its own children, so the text needs a reserved place.
         val sb = config.statusBar
-        val padOuter = ReflectHelper.dpToPx(batteryView.context, 3f)
-        val padInner = ReflectHelper.dpToPx(batteryView.context, 0.5f)
-        if (sb.batteryDetailLeftSide) {
-            detailTv.setPaddingRelative(if (sb.batteryDetailIconsAfter > 0) padOuter else padInner, 0, padOuter, 0)
-        } else {
-            detailTv.setPaddingRelative(padOuter, 0, padInner, 0)
-        }
-        val place = if (sb.batteryDetailLeftSide) {
-            SystemIconExtras.Place.AMONG_ICONS
-        } else {
-            SystemIconExtras.Place.AFTER_BATTERY
-        }
-        SystemIconExtras.obtain(parent).run {
-            if (iconsAfter != sb.batteryDetailIconsAfter) {
-                iconsAfter = sb.batteryDetailIconsAfter
-                parent.requestLayout()
-            }
-            put(parent, DETAIL_VIEW_TAG, detailTv, place)
-        }
+        val isBesideClock = sb.batteryDetailPlace == BatteryDetailPlace.AFTER_CLOCK && BesideClock.show(batteryView, detailTv)
+        if (!isBesideClock) putBesideBattery(parent, detailTv, sb)
 
         hookModuleRef = WeakReference(module)
         val existingRunner = detailTv.getTag(DETAIL_RUNNER_TAG) as? Runnable
@@ -1139,7 +1121,8 @@ class BatteryHookStrategy : HookStrategy {
                     // Ask the container: the battery itself is gone when its icon is hidden.
                     val pm = detailTv.context.getSystemService(PowerManager::class.java)
                     val visibleToUser = (pm?.isInteractive ?: true) &&
-                        (detailTv.parent as? View)?.isShown == true
+                        (detailTv.parent as? View)?.isShown == true &&
+                        BesideClock.of(detailTv)?.isFadedOut != true
                     if (!visibleToUser) {
                         detachTempSubscription(detailTv)
                         mainHandler.postDelayed(this, maxOf(intervalMs, DETAIL_IDLE_RECHECK_MS))
@@ -1215,10 +1198,44 @@ class BatteryHookStrategy : HookStrategy {
         }
     }
 
+    /** Without a clock in the status bar, this is also where a text goes that is meant to stand beside it. */
+    private fun putBesideBattery(parent: ViewGroup, detailTv: HardwareInfoView, sb: StatusBarConfig) {
+        BesideClock.leave(detailTv)
+        if (detailTv.parent !== parent) {
+            detailTv.layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply {
+                gravity = Gravity.CENTER_VERTICAL
+            }
+        }
+
+        // The container lays out nothing but its own children, so the text needs a reserved place.
+        val padOuter = ReflectHelper.dpToPx(parent.context, 3f)
+        val padInner = ReflectHelper.dpToPx(parent.context, 0.5f)
+        if (sb.batteryDetailLeftSide) {
+            detailTv.setPaddingRelative(if (sb.batteryDetailIconsAfter > 0) padOuter else padInner, 0, padOuter, 0)
+        } else {
+            detailTv.setPaddingRelative(padOuter, 0, padInner, 0)
+        }
+        val place = if (sb.batteryDetailLeftSide) {
+            SystemIconExtras.Place.AMONG_ICONS
+        } else {
+            SystemIconExtras.Place.AFTER_BATTERY
+        }
+        SystemIconExtras.obtain(parent).run {
+            if (iconsAfter != sb.batteryDetailIconsAfter) {
+                iconsAfter = sb.batteryDetailIconsAfter
+                parent.requestLayout()
+            }
+            put(parent, DETAIL_VIEW_TAG, detailTv, place)
+        }
+    }
+
+    /** Beside the clock, the text follows the colour of that instead. */
     private fun syncDetailViewColor(batteryView: ViewGroup) {
-        val parent = batteryView.parent as? ViewGroup ?: return
-        val detailTv = parent.findViewWithTag<TextView>(DETAIL_VIEW_TAG) ?: return
-        detailTv.setTextColor(tintOf(batteryView))
+        val detailTv = detailOf(batteryView) ?: return
+        if (BesideClock.of(detailTv) == null) detailTv.setTextColor(tintOf(batteryView))
     }
 
     private class BatteryReading(val isCharging: Boolean, val temperatureC: Float, val voltageV: Float, val currentNow: Int)
@@ -1418,7 +1435,7 @@ class BatteryHookStrategy : HookStrategy {
             }
         }
 
-        private const val DETAIL_VIEW_TAG = "hypergo_battery_detail_tv"
+        const val DETAIL_VIEW_TAG = "hypergo_battery_detail_tv"
         private const val DETAIL_RUNNER_TAG = 0x7A020001
         private const val DETAIL_FONT_KEY_TAG = 0x7A020020
         private const val DETAIL_TEMP_SUB_TAG = 0x7A020022
@@ -1448,5 +1465,6 @@ class BatteryHookStrategy : HookStrategy {
         private const val TAG_ICON_LAST_SCALE = 0x7A020015
         private const val TAG_ICON_MODIFIED = 0x7A020016
         private const val TAG_TEXT_BOLT = 0x7A020017
+        private const val TAG_DETAIL_VIEW = 0x7A020018
     }
 }

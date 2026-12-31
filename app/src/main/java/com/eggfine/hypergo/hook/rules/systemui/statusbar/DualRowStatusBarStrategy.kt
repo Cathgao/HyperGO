@@ -54,6 +54,7 @@ import java.util.WeakHashMap
  * - Status icons: one more icon group per zone, managed by [LeftAndCompoundIconStrategy] in
  *   containers that are created here. The group of the system keeps the top end zone.
  * - Custom texts: [StatusBarTextView]s, in the first row next to the clock or in [SystemIconExtras].
+ * - Hardware info beside the clock: wherever that is, see [BesideClock].
  * - Clock: the system view in the top start zone, a text anywhere else. It keeps its place with a
  *   width of 0 then, because the notification shade animates from there.
  * - Notification icons: the system view moves to the second row.
@@ -123,6 +124,7 @@ class DualRowStatusBarStrategy : HookStrategy {
             if (it.dualRowEnabled && bars.isEmpty()) attachedRoot?.let { root -> sync(root) }
         }
         rememberRoot(module, classLoader)?.let { handles.add(it) }
+        BesideClock.placeInRows = { root -> (bars[root]?.isActive == true).also { if (it) sync(root) } }
         return handles
     }
 
@@ -303,6 +305,7 @@ private class DualRowBar(
         contentOf.clear()
 
         showSystemClock(true)
+        BesideClock.of(root)?.putAfterSystemClock()
         moveNotificationsBack()
         secondRow?.let { frame.removeView(it) }
         secondRow = null
@@ -344,7 +347,7 @@ private class DualRowBar(
     /** The views of [zone] from start to end; a group of icons is one view. */
     private fun viewsOf(layout: DualRowLayout, zone: RowZone): List<Pair<RowItem, View>> {
         var iconsAdded = false
-        return layout.items(zone).mapNotNull { item ->
+        return layout.items(zone).flatMap { item ->
             val view: View? = when (item) {
                 is RowItem.Text -> textViews[item]
                 RowItem.Clock -> if (zone == RowZone.TOP_LEFT) clock else textViews[item]
@@ -352,7 +355,9 @@ private class DualRowBar(
                 RowItem.Battery -> if (zone.isTop) battery else batterySpace.also { it.battery = battery }
                 is RowItem.Icon -> if (iconsAdded) null else iconHosts[zone].also { iconsAdded = true }
             }
-            view?.let { item to it }
+            // In the first row, the views at the start and at the end have places of their own for it.
+            val beside = if (item == RowItem.Clock && !zone.isTop) BesideClock.of(root)?.view else null
+            listOfNotNull(view, beside).map { item to it }
         }
     }
 
@@ -367,7 +372,10 @@ private class DualRowBar(
         val after = own - before.toSet()
         own.forEach { (_, view) -> (view.parent as? ViewGroup)?.removeView(view) }
         before.forEach { (_, view) -> startBlock.addView(view, startBlock.indexOfChild(clock), firstRowParams()) }
-        after.forEachIndexed { i, (_, view) -> startBlock.addView(view, startBlock.indexOfChild(clock) + 1 + i, firstRowParams()) }
+        val beside = if (clockShown) BesideClock.of(root) else null
+        beside?.putAfterSystemClock()
+        val last = beside?.view ?: clock
+        after.forEachIndexed { i, (_, view) -> startBlock.addView(view, startBlock.indexOfChild(last) + 1 + i, firstRowParams()) }
     }
 
     private fun firstRowParams() = LinearLayout.LayoutParams(WRAP, MATCH).apply { marginEnd = dp(config.dualRowItemGapDp) }
@@ -386,8 +394,10 @@ private class DualRowBar(
                 else -> SystemIconExtras.Place.BEFORE_ICONS
             }
             val gap = dp(config.dualRowItemGapDp)
-            if (place == SystemIconExtras.Place.BEFORE_ICONS) view.setPaddingRelative(0, 0, gap, 0) else view.setPaddingRelative(gap, 0, 0, 0)
-            extras.put(systemIcons, extraKey(item), view, place, order = index)
+            val (padStart, padEnd) = if (place == SystemIconExtras.Place.BEFORE_ICONS) 0 to gap else gap to 0
+            view.setPaddingRelative(padStart, 0, padEnd, 0)
+            extras.put(systemIcons, extraKey(item), view, place, order = index * 2)
+            if (item == RowItem.Clock) BesideClock.of(root)?.putAmongIcons(place, order = index * 2 + 1, padStart, padEnd)
         }
         // Texts that moved to another zone.
         for (item in textViews.keys - items.toSet()) {
@@ -412,6 +422,7 @@ private class DualRowBar(
         for ((zone, view) in listOf(RowZone.BOTTOM_LEFT to row.start, RowZone.BOTTOM_RIGHT to row.end)) {
             val views = viewsOf(layout, zone)
             if (views.any { it.first == RowItem.Notifications }) rememberNotificationPlace()
+            if (views.any { it.first == RowItem.Clock }) BesideClock.of(root)?.prepareForSecondRow()
             view.gapPx = dp(config.dualRowItemGapDp)
             view.flexible = views.firstOrNull { it.first == RowItem.Notifications }?.second
             view.setItems(views.map { it.second })
@@ -501,7 +512,7 @@ private class DualRowBar(
         row.alpha = contents.alpha
         row.visibility = if (contents.visibility == View.VISIBLE) View.VISIBLE else View.INVISIBLE
 
-        val island = islandRect()
+        val island = islandPlace.rect(statusIcons, frame.height)
         val batteryColor = BatteryHookStrategy.tintOf(battery)
         row.bounds = measureBounds(island)
         for ((item, view) in textViews) {
@@ -594,23 +605,10 @@ private class DualRowBar(
         )
     }
 
-    private var islandHandler: Any? = null
+    private val islandPlace = IslandPlace()
 
-    /** Where HyperIsland is, in the coordinates of the status bar window. */
-    private fun islandRect(): Rect? {
-        val state = islandHandler ?: run {
-            val monitor = ReflectHelper.getFieldValue<Any>(statusIcons, "_islandMonitor") ?: return null
-            val controller = ReflectHelper.invokeMethod(monitor, "getIslandController") ?: return null
-            ReflectHelper.getFieldValue<Any>(controller, "islandStateHandler")?.also { islandHandler = it }
-        } ?: return null
-        if (ReflectHelper.getFieldValue<Boolean>(state, "islandShowing") != true) return null
-        return ReflectHelper.getFieldValue<Rect>(state, "islandRect")?.takeIf { !it.isEmpty && it.top < frame.height }
-    }
-
-    private fun overlaps(view: View, island: Rect): Boolean {
-        val rect = positionInFrame(view)
-        return rect.left < island.right && rect.right > island.left
-    }
+    private fun overlaps(view: View, island: Rect): Boolean =
+        positionInFrame(view).let { IslandPlace.covers(island.left, island.right, it.left, it.right) }
 
     private val batteryMatrix = Matrix()
 
@@ -808,6 +806,7 @@ private class DualRowBar(
             if (row.start.hasContent) add(row.start)
             if (row.end.hasContent) add(row.end)
             for ((item, view) in textViews) if (contentOf[item]?.inFirstRow == true && view.alpha > 0f) add(view)
+            BesideClock.of(root)?.view?.takeIf { it.parent !is RowZoneView && it.visibility == View.VISIBLE && it.alpha > 0f }?.let { add(it) }
             iconHosts[RowZone.TOP_LEFT]?.let { add(it) }
         }.filter { it.isAttachedToWindow && it.width > 0 }
         if (views.isEmpty()) return null

@@ -6,6 +6,7 @@ import com.eggfine.hypergo.hook.core.NetSpeedText
 import com.eggfine.hypergo.hook.core.typefaceOf
 import com.eggfine.hypergo.ui.designsystem.WhileVisible
 import com.eggfine.hypergo.data.TempSourceAvailability
+import com.eggfine.hypergo.hook.core.BatteryDetailPlace
 import com.eggfine.hypergo.hook.core.BatteryTempSource
 import com.eggfine.hypergo.hook.core.FusedIconStyle
 import com.eggfine.hypergo.hook.core.FusedIconState
@@ -1503,6 +1504,7 @@ private fun StartIcons(config: StatusBarConfig, now: StatusBarNow, color: Color,
         scale = scale,
         remoteVer = now.remoteVer
     )
+    if (config.showsBatteryDetail(BatteryDetailPlace.AFTER_CLOCK)) TrueBatteryDetailLabel(config, now.battery, color, scale, now.remoteVer)
 
     if (config.leftContainerEnabled) {
         val leftSlots = remember(config.leftContainerSlots, config.hiddenStatusBarSlots) {
@@ -1608,7 +1610,7 @@ private fun EndIcons(config: StatusBarConfig, now: StatusBarNow, color: Color, s
     val shownIcons = rightOrder.filter { it != "network_speed" || config.netSpeedEnabled }.filter { it != "mobile" || now.showMobile }
     val detailAt = SystemIconExtras.firstAfter(shownIcons.size, config.batteryDetailIconsAfter)
     val detail: @Composable () -> Unit = {
-        if (config.batteryDetailEnabled && config.batteryDetailLeftSide) {
+        if (config.showsBatteryDetail(BatteryDetailPlace.BEFORE_BATTERY)) {
             TrueBatteryDetailLabel(config = config, snapshot = now.battery, color = color, scale = scale, remoteVer = now.remoteVer)
         }
     }
@@ -1684,7 +1686,7 @@ private fun EndIcons(config: StatusBarConfig, now: StatusBarNow, color: Color, s
         }
     }
 
-    if (config.batteryDetailEnabled && !config.batteryDetailLeftSide) {
+    if (config.showsBatteryDetail(BatteryDetailPlace.AFTER_BATTERY)) {
         TrueBatteryDetailLabel(
             config = config,
             snapshot = now.battery,
@@ -2210,18 +2212,23 @@ private fun DualRowZone(
                 else -> true
             }
         }
-        val showDetail = config.batteryDetailEnabled && zone.isTop && config.batteryDetailLeftSide && !config.isFusedIconHigh &&
+        val showDetail = config.showsBatteryDetail(BatteryDetailPlace.BEFORE_BATTERY) && zone.isTop && !config.isFusedIconHigh &&
             RowItem.Battery in layout.items(zone)
         val detailBefore = shownIcons.getOrNull(SystemIconExtras.firstAfter(shownIcons.size, config.batteryDetailIconsAfter))
             ?: RowItem.Battery
         for (item in layout.items(zone)) {
             if (showDetail && item == detailBefore) TrueBatteryDetailLabel(config, snapshot, color, scale, remoteVer)
             when (item) {
-                RowItem.Clock -> if (zone == RowZone.TOP_LEFT) {
-                    TrueClockCanvas(config, nowMillis, color, scale, remoteVer)
-                } else {
-                    val text = remember(config) { clockText(config, DateFormat.is24HourFormat(context)) }
-                    SegmentTextPreview(text, nowMillis, color, scale, typeface)
+                RowItem.Clock -> {
+                    if (zone == RowZone.TOP_LEFT) {
+                        TrueClockCanvas(config, nowMillis, color, scale, remoteVer)
+                    } else {
+                        val text = remember(config) { clockText(config, DateFormat.is24HourFormat(context)) }
+                        SegmentTextPreview(text, nowMillis, color, scale, typeface)
+                    }
+                    if (config.showsBatteryDetail(BatteryDetailPlace.AFTER_CLOCK)) {
+                        TrueBatteryDetailLabel(config, snapshot, color, scale, remoteVer)
+                    }
                 }
 
                 is RowItem.Text -> SegmentTextPreview(remember(layout, item) { layout.text(item) }, nowMillis, color, scale, typeface)
@@ -2248,7 +2255,7 @@ private fun DualRowZone(
                             TrueBatteryStyleIcon(styleCode = config.batteryStyleStatusBar, color = color, config = config)
                         }
                     }
-                    if (config.batteryDetailEnabled && zone.isTop && !config.batteryDetailLeftSide) {
+                    if (config.showsBatteryDetail(BatteryDetailPlace.AFTER_BATTERY) && zone.isTop) {
                         TrueBatteryDetailLabel(config, snapshot, color, scale, remoteVer)
                     }
                 }
@@ -2588,6 +2595,8 @@ private fun TrueStatusBarMobileCluster(
         }
     }
 }
+
+private fun StatusBarConfig.showsBatteryDetail(place: BatteryDetailPlace) = batteryDetailEnabled && batteryDetailPlace == place
 
 @Composable
 private fun TrueBatteryDetailLabel(

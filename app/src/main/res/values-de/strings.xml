@@ -753,7 +753,9 @@
     <string name="power_w">Leistung (W)</string>
     <string name="only_while_charging">Nur beim Laden</string>
     <string name="two_line_display">Zweizeilig anzeigen</string>
-    <string name="show_left_battery">Links vom Akku anzeigen</string>
+    <string name="right_of_battery">Rechts vom Akku</string>
+    <string name="left_of_battery">Links vom Akku</string>
+    <string name="right_of_clock">Rechts von der Uhr</string>
     <string name="battery_info_icons_after">Symbole zwischen Anzeige und Akku</string>
     <string name="battery_info_icons_after_summary">0 ist direkt neben dem Akku. Höhere Werte rücken die Anzeige weiter nach links</string>
     <string name="reverse_order">Umgekehrte Reihenfolge</string>
