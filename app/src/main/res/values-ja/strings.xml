@@ -1408,6 +1408,10 @@
     <string name="share_app_unreadable">このアプリのAPKを読み取れませんでした</string>
     <string name="share_app_no_space">空き容量が足りません。このアプリをまとめるには%1$sが必要です</string>
     <string name="share_app_failed">アプリを共有できませんでした。もう一度お試しください</string>
+    <string name="section_app_icons">アプリアイコン</string>
+    <string name="rename_app_icons">アプリアイコンの名前を変更</string>
+    <string name="rename_app_icons_summary">アプリを選び、別の名前を入力します。ランチャーを再起動すると、ホーム画面、アプリドロワー、最近のタスクに新しい名前が表示されます。アイコンが複数あるアプリでは、すべて同じ名前になります</string>
+    <string name="rename_app_icons_hint">空欄にするとアプリ本来の名前を使います</string>
     <string name="section_share_sheet">共有シート</string>
     <string name="block_pinned_ask_xiaoai_rear_display">「XiaoAiに質問」と「背面ディスプレイ」の固定をブロック</string>
     <string name="block_pinned_ask_xiaoai_rear_display_summary">一覧には残りますが、先頭に固定されなくなります</string>

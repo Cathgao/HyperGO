@@ -1408,6 +1408,10 @@
     <string name="share_app_unreadable">تعذّرت قراءة حزمة هذا التطبيق</string>
     <string name="share_app_no_space">مساحة التخزين غير كافية. يتطلب تجهيز هذا التطبيق %1$s</string>
     <string name="share_app_failed">تعذّرت مشاركة التطبيق. حاول مرة أخرى</string>
+    <string name="section_app_icons">أيقونات التطبيقات</string>
+    <string name="rename_app_icons">إعادة تسمية أيقونات التطبيقات</string>
+    <string name="rename_app_icons_summary">اختر تطبيقًا واكتب له اسمًا آخر. بعد إعادة تشغيل المشغّل يظهر الاسم الجديد على الشاشة الرئيسية وفي درج التطبيقات وفي التطبيقات الأخيرة. إذا كان للتطبيق عدة أيقونات فستحمل كلها هذا الاسم</string>
+    <string name="rename_app_icons_hint">اتركه فارغًا لاستخدام اسم التطبيق الأصلي</string>
     <string name="section_share_sheet">لوحة المشاركة</string>
     <string name="block_pinned_ask_xiaoai_rear_display">منع تثبيت «اسأل XiaoAi» و«الشاشة الخلفية» في المقدمة</string>
     <string name="block_pinned_ask_xiaoai_rear_display_summary">يبقى الخياران في القائمة دون موضع ثابت في المقدمة</string>

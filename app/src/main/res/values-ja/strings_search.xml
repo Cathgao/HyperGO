@@ -227,6 +227,7 @@
     <string name="search_kw_stg_file_single_line">ファイルマネージャー fileexplorer 1行 省略 拡張子 長押し ファイル名 コピー 1行表示 長押しコピー</string>
     <string name="search_kw_stg_photopicker">写真選択 フォトピッカー photo picker 標準 ファイル選択 get_content 画像 システム 写真選択ツール 回避</string>
     <string name="search_kw_ssn_share_app">アプリ共有 apk 共有 書き出し 抽出 送信 長押し アイコン ホーム画面 メニュー apks インストール</string>
+    <string name="search_kw_ssn_app_icon_names">名前変更 リネーム アプリ名 アイコン ラベル ホーム画面 ランチャー カスタム</string>
     <string name="search_kw_ssn_share_xiaoai">共有シート xiaoaiに質問 固定 背面ディスプレイ 共有 ピン留め intentresolver</string>
     <string name="search_kw_ssn_share_aosp">標準 共有 aosp シンプル 共有シート シンプルなAOSP共有シート</string>
     <string name="search_kw_ssn_share_pin_pkgs">共有 並び順 順番 固定 ピン留め 非表示 アプリ</string>

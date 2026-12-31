@@ -1,5 +1,8 @@
 package com.eggfine.hypergo.ui.catalog
 
+import com.eggfine.hypergo.R
+import com.eggfine.hypergo.data.RestartScope
+import com.eggfine.hypergo.hook.core.ShareSearchNfcConfig
 import com.eggfine.hypergo.ui.HyperGoSubPage
 import com.eggfine.hypergo.ui.share.configOf
 import com.eggfine.hypergo.ui.share.toValues
@@ -28,6 +31,15 @@ class StoredSettingsTest {
             assertEquals("$key is written but not read", turned[key], read.toValues()[key])
             assertTrue("$key changes nothing", read != defaults)
         }
+    }
+
+    @Test
+    fun `the names of app icons survive being stored`() {
+        val named = defaults.copy(system = defaults.system.copy(shareSearchNfc = ShareSearchNfcConfig(appIconNames = "a.b\tOne\nc.d\tTwo")))
+        assertEquals(named, configOf(named.toValues()))
+        val entry = SettingCatalog.entries.single { it.titleRes == R.string.rename_app_icons }
+        assertEquals(defaults, entry.restoredToDefault(named))
+        assertEquals(RestartScope.LAUNCHER, entry.scope)
     }
 
     @Test

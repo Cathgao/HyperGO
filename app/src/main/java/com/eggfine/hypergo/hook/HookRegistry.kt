@@ -49,6 +49,7 @@ import com.eggfine.hypergo.hook.rules.gesture.GestureBarLiftStrategy
 import com.eggfine.hypergo.hook.rules.gesture.KeyActionsStrategy
 import com.eggfine.hypergo.hook.rules.gesture.SmallScreenStrategy
 import com.eggfine.hypergo.hook.rules.gesture.TouchedWindow
+import com.eggfine.hypergo.hook.rules.home.AppIconNameStrategy
 import com.eggfine.hypergo.hook.rules.home.HomeNativeConfigBridgeStrategy
 import com.eggfine.hypergo.hook.rules.home.HomeRecentsHookStrategy
 import com.eggfine.hypergo.hook.rules.home.ShareAppStrategy
@@ -135,6 +136,7 @@ internal object HookRegistry {
         AiKeyStrategy(),
         HomeNativeConfigBridgeStrategy(),
         ShareAppStrategy(),
+        AppIconNameStrategy(),
         ThemeKeepStrategy(),
         CorePatchAndInstallStrategy(),
         DisplaySecurityAndPerfStrategy(),
