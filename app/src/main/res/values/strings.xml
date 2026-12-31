@@ -929,6 +929,8 @@
     <string name="network_and_power_control_system_apps_summary">Set mobile data, Wi-Fi and background power saving for system apps too</string>
     <string name="unlock_bubble_notification_allowlist">Allow bubble notifications for all apps</string>
     <string name="unlock_bubble_notification_allowlist_summary">No longer limited to the system’s list</string>
+    <string name="shuffle_lock_screen_keypad">Shuffle the lock screen PIN pad</string>
+    <string name="shuffle_lock_screen_keypad_summary">The digits change places each time the lock screen asks for your PIN, so others can’t read it. SIM PIN pads stay as they are</string>
     <string name="shuffle_app_lock_keypad">Shuffle the app lock keypad</string>
     <string name="shuffle_app_lock_keypad_summary">The digits change places every time, so others can’t read your PIN</string>
     <string name="hide_20_percent_low_battery_dialog" formatted="false">Hide the 20% low battery dialog</string>

@@ -275,6 +275,13 @@ fun LockAndClipboardPage(
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
+                    title = stringResource(R.string.shuffle_lock_screen_keypad),
+                    summary = stringResource(R.string.shuffle_lock_screen_keypad_summary),
+                    checked = config.security.lockScreenShufflePin,
+                    onCheckedChange = { v -> onUpdate.security { it.copy(lockScreenShufflePin = v) } }
+                )
+                HyperGoDivider()
+                HyperGoSwitchItem(
                     title = stringResource(R.string.shuffle_app_lock_keypad),
                     summary = stringResource(R.string.shuffle_app_lock_keypad_summary),
                     checked = config.security.appLockShufflePin,

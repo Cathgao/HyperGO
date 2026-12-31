@@ -181,6 +181,7 @@
     <string name="search_kw_sec_app_info_geek">تفاصيل معلومات التطبيق apk مسار uid minsdk targetsdk نقر الرمز تشغيل الامان متقدمة وتشغيل بالنقر</string>
     <string name="search_kw_sec_sys_app_net">تطبيق النظام حظر الشبكة الإنترنت توفير الطاقة تحكم الانترنت الامان التحكم والطاقة</string>
     <string name="search_kw_sec_bubble_wl">إشعارات الفقاعات فقاعة عائمة محادثة قائمة السماح البيضاء bubble اشعارات اتاحة الامان الأمان</string>
+    <string name="search_kw_sec_lock_screen_pin">شاشة القفل pin لوحة الأرقام خلط عشوائي اختلاس النظر تلصص الارقام كلمة المرور</string>
     <string name="search_kw_sec_applock_pin">قفل التطبيقات pin لوحة الأرقام خلط عشوائي اختلاس النظر تلصص الارقام الامان</string>
     <string name="search_kw_sec_low_bat_20" formatted="false">البطارية منخفضة نافذة منبثقة 20% توفير الطاقة تذكير حظر مربع حوار اخفاء الى الامان الأمان</string>
     <string name="search_kw_sec_bat_screen">استهلاك البطارية ترتيب الشاشة مدة تشغيل الشاشة sot العتاد اظهار الامان الأمان ومدة تشغيلها</string>

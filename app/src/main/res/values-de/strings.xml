@@ -929,6 +929,8 @@
     <string name="network_and_power_control_system_apps_summary">Mobile Daten, Wi-Fi und Energiesparen im Hintergrund lassen sich auch für System-Apps einstellen</string>
     <string name="unlock_bubble_notification_allowlist">Bubbles für alle Apps erlauben</string>
     <string name="unlock_bubble_notification_allowlist_summary">Nicht mehr auf die Liste des Systems beschränkt</string>
+    <string name="shuffle_lock_screen_keypad">PIN-Tastenfeld des Sperrbildschirms mischen</string>
+    <string name="shuffle_lock_screen_keypad_summary">Die Ziffern wechseln bei jeder PIN-Abfrage des Sperrbildschirms den Platz, damit niemand die PIN abschauen kann. Die PIN-Eingabe der SIM bleibt unverändert</string>
     <string name="shuffle_app_lock_keypad">Tastenfeld der App-Sperre mischen</string>
     <string name="shuffle_app_lock_keypad_summary">Die Ziffern wechseln jedes Mal den Platz, damit niemand die PIN abschauen kann</string>
     <string name="hide_20_percent_low_battery_dialog" formatted="false">Dialog bei 20 % Akkustand ausblenden</string>

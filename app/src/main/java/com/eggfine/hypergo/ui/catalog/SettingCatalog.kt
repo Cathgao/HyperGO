@@ -1018,6 +1018,10 @@ private fun MutableList<SettingEntry>.privacyEntries() {
         switch(R.string.disable_72_hour_lock_screen_password, { disableStrongAuthTimeout }, { copy(disableStrongAuthTimeout = it) })
     }
 
+    system(HyperGoSubPage.LOCK_PRIVACY, RestartScope.SYSTEM_UI, { security }, { copy(security = it) }) {
+        switch(R.string.shuffle_lock_screen_keypad, { lockScreenShufflePin }, { copy(lockScreenShufflePin = it) })
+    }
+
     system(HyperGoSubPage.LOCK_PRIVACY, RestartScope.SECURITY_APP, { security }, { copy(security = it) }) {
         switch(R.string.shuffle_app_lock_keypad, { appLockShufflePin }, { copy(appLockShufflePin = it) })
     }
