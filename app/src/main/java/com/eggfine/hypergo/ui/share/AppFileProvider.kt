@@ -20,11 +20,11 @@ class AppFileProvider : ContentProvider() {
     override fun onCreate() = true
 
     override fun query(uri: Uri, projection: Array<out String>?, selection: String?, args: Array<out String>?, order: String?): MatrixCursor {
-        val file = fileOf(uri)
+        val file = findFile(uri)
         val columns = (projection ?: arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE))
             .filter { it == OpenableColumns.DISPLAY_NAME || it == OpenableColumns.SIZE }
         return MatrixCursor(columns.toTypedArray(), 1).apply {
-            addRow(columns.map { if (it == OpenableColumns.SIZE) file.length() else uri.lastPathSegment })
+            if (file != null) addRow(columns.map { if (it == OpenableColumns.SIZE) file.length() else uri.lastPathSegment })
         }
     }
 
@@ -32,13 +32,13 @@ class AppFileProvider : ContentProvider() {
 
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor {
         if (mode != "r") throw SecurityException("read only")
-        return ParcelFileDescriptor.open(fileOf(uri), ParcelFileDescriptor.MODE_READ_ONLY)
+        val file = findFile(uri) ?: throw FileNotFoundException("not shared, or no longer")
+        return ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
     }
 
-    private fun fileOf(uri: Uri): File {
-        val key = uri.pathSegments.takeIf { it.size == 2 }?.first() ?: throw FileNotFoundException("unknown address")
-        val path = shelf(requireNotNull(context)).getString(key, null)?.substringAfter('\n') ?: throw FileNotFoundException("no longer shared")
-        return File(path)
+    private fun findFile(uri: Uri): File? {
+        val key = uri.pathSegments.takeIf { it.size == 2 }?.first() ?: return null
+        return shelf(requireNotNull(context)).getString(key, null)?.let { File(it.substringAfter('\n')) }
     }
 
     override fun insert(uri: Uri, values: ContentValues?): Uri? = throw UnsupportedOperationException()

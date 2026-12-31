@@ -1379,7 +1379,7 @@
     <string name="disable_non_data_sim_5g_summary">데이터 SIM을 바꾸면 5G도 함께 옮겨집니다. 이 항목을 끄면 두 SIM의 5G가 데이터 SIM과 같은 상태가 됩니다</string>
     <string name="section_share_apps">앱 공유</string>
     <string name="share_app_from_launcher">홈 화면 아이콘에서 설치 파일 공유</string>
-    <string name="share_app_from_launcher_summary">아이콘을 길게 누르고 메뉴에서 “설치 파일 공유”를 누르세요. 시스템에 기본으로 포함된 앱에는 표시되지 않습니다</string>
+    <string name="share_app_from_launcher_summary">아이콘을 길게 누르고 메뉴에서 “설치 파일 공유”를 누르세요. 시스템에 기본으로 포함된 앱에는 업데이트한 뒤에만 표시됩니다</string>
     <string name="share_app_item">설치 파일 공유</string>
     <string name="share_app_packing">“%1$s” 묶는 중</string>
     <string name="share_app_packing_summary">이 앱은 파일 %1$d개로 되어 있어 하나의 .apks 파일로 묶습니다</string>

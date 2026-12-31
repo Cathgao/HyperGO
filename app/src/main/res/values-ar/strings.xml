@@ -1379,7 +1379,7 @@
     <string name="disable_non_data_sim_5g_summary">تنتقل 5G مع تغيير شريحة البيانات. بعد إيقاف هذا الخيار تصبح حالة 5G في الشريحتين مثل شريحة البيانات</string>
     <string name="section_share_apps">مشاركة التطبيقات</string>
     <string name="share_app_from_launcher">مشاركة حزمة التطبيق من أيقونته</string>
-    <string name="share_app_from_launcher_summary">اضغط مطولًا على الأيقونة ثم اختر «مشاركة الحزمة» من القائمة. لا يظهر ذلك للتطبيقات المضمّنة في النظام</string>
+    <string name="share_app_from_launcher_summary">اضغط مطولًا على الأيقونة ثم اختر «مشاركة الحزمة» من القائمة. لا يظهر ذلك للتطبيقات المضمّنة في النظام إلا بعد تحديثها</string>
     <string name="share_app_item">مشاركة الحزمة</string>
     <string name="share_app_packing">جارٍ تجهيز %1$s</string>
     <string name="share_app_packing_summary">يتكوّن هذا التطبيق من عدة ملفات (%1$d)، وستُجمع في ملف ‎.apks واحد</string>

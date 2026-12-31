@@ -1379,7 +1379,7 @@
     <string name="disable_non_data_sim_5g_summary">La 5G suit la SIM choisie pour les données. Une fois l’option désactivée, les deux SIM ont le même réglage 5G que la SIM de données</string>
     <string name="section_share_apps">Partager des applis</string>
     <string name="share_app_from_launcher">Partager le paquet d’une appli depuis son icône</string>
-    <string name="share_app_from_launcher_summary">Appuyez longuement sur une icône et choisissez « Partager le paquet » dans le menu. Les applis fournies avec le système n’ont pas cette option</string>
+    <string name="share_app_from_launcher_summary">Appuyez longuement sur une icône et choisissez « Partager le paquet » dans le menu. Les applis fournies avec le système n’ont cette option qu’après une mise à jour</string>
     <string name="share_app_item">Partager le paquet</string>
     <string name="share_app_packing">Préparation de %1$s</string>
     <string name="share_app_packing_summary">Cette appli se compose de %1$d fichiers, réunis en un seul fichier .apks</string>

@@ -118,6 +118,7 @@
         <!-- Started by the system for the row that HyperGO adds to the menu of an app icon; no app can start it -->
         <activity
             android:name=".ui.share.ShareAppActivity"
+            android:autoRemoveFromRecents="true"
             android:exported="false"
             android:taskAffinity="${applicationId}.share"
             android:theme="@style/Theme.HyperGO.Clear" />

@@ -1379,7 +1379,7 @@
     <string name="disable_non_data_sim_5g_summary">5G moves along when you change the SIM for data. After you turn this off, both SIMs have the same 5G setting as the data SIM</string>
     <string name="section_share_apps">Share apps</string>
     <string name="share_app_from_launcher">Share an app’s package from its icon</string>
-    <string name="share_app_from_launcher_summary">Long-press an icon and pick “Share package” in the menu. Apps that came with the system don’t have it</string>
+    <string name="share_app_from_launcher_summary">Long-press an icon and pick “Share package” in the menu. Apps that came with the system only have it once they were updated</string>
     <string name="share_app_item">Share package</string>
     <string name="share_app_packing">Packing %1$s</string>
     <string name="share_app_packing_summary">This app consists of %1$d files, which go into one .apks file</string>

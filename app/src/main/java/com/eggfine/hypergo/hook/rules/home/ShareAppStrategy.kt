@@ -69,6 +69,8 @@ private const val KEY_FIELDS_ONLY = 1 shl 2
  * does, so the row is one more shortcut in that answer, and the system never stores it. The launcher then asks for the icon by
  * its id and starts it by its id, and both are answered here. `com.android.server.pm.LauncherAppsService$LauncherAppsImpl`
  * is the same in 4.0.6 and 4.0.10.
+ *
+ * The icon may come through a pipe: `libapp_launcher.so` tries `lseek` only to guess the size, then calls `read` until the end.
  */
 class ShareAppStrategy : HookStrategy {
     override val id = "share_app_from_launcher"
@@ -96,7 +98,7 @@ class ShareAppStrategy : HookStrategy {
             startSharing(module, contextOf(chain), packageName, chain.getArg(7) as Int)
         } ?: return emptyList()
         val icon = hook("getShortcutIconFd", 4) { chain ->
-            chain.proceed() ?: if (chain.getArg(2) == SHORTCUT && isOn(chain.getArg(0))) icon() else null
+            chain.proceed() ?: if (chain.getArg(2) == SHORTCUT && isOn(chain.getArg(0))) icon(module) else null
         }
         val list = hook("getShortcuts", 3) { chain ->
             val result = chain.proceed()
@@ -174,8 +176,11 @@ class ShareAppStrategy : HookStrategy {
      * Through a pipe, as every app may read those of the system. Nobody reads it before this returns, so the picture has to fit into
      * the smallest one there is; the row would rather go without than hold up the system.
      */
-    private fun icon(): ParcelFileDescriptor? {
-        if (picture.size > SMALLEST_PIPE) return null
+    private fun icon(module: XposedModule): ParcelFileDescriptor? {
+        if (picture.size > SMALLEST_PIPE) {
+            HookLogger.warn(module, "share_app_icon_too_large", "id=$id bytes=${picture.size}")
+            return null
+        }
         val (read, write) = ParcelFileDescriptor.createPipe()
         ParcelFileDescriptor.AutoCloseOutputStream(write).use { it.write(picture) }
         return read

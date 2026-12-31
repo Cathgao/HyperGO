@@ -1379,7 +1379,7 @@
     <string name="disable_non_data_sim_5g_summary">5G wechselt mit, wenn du die Daten-SIM änderst. Nach dem Ausschalten haben beide SIMs dieselbe 5G-Einstellung wie die Daten-SIM</string>
     <string name="section_share_apps">Apps teilen</string>
     <string name="share_app_from_launcher">App-Paket über das Symbol teilen</string>
-    <string name="share_app_from_launcher_summary">Symbol gedrückt halten und im Menü „Paket teilen“ wählen. Mitgelieferte System-Apps haben den Eintrag nicht</string>
+    <string name="share_app_from_launcher_summary">Symbol gedrückt halten und im Menü „Paket teilen“ wählen. Mitgelieferte System-Apps haben den Eintrag erst nach einem Update</string>
     <string name="share_app_item">Paket teilen</string>
     <string name="share_app_packing">%1$s wird gepackt</string>
     <string name="share_app_packing_summary">Diese App besteht aus %1$d Dateien, die in eine .apks-Datei kommen</string>

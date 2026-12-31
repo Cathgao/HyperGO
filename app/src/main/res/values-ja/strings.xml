@@ -1379,7 +1379,7 @@
     <string name="disable_non_data_sim_5g_summary">データ通信用の SIM を変えると 5G も移ります。オフにすると、両方の SIM の 5G はデータ通信用の SIM と同じ設定になります</string>
     <string name="section_share_apps">アプリを共有</string>
     <string name="share_app_from_launcher">ホーム画面のアイコンからAPKを共有</string>
-    <string name="share_app_from_launcher_summary">アイコンを長押しし、メニューの「APKを共有」をタップします。システムに最初から入っているアプリには表示されません</string>
+    <string name="share_app_from_launcher_summary">アイコンを長押しし、メニューの「APKを共有」をタップします。システムに最初から入っているアプリには、更新後にだけ表示されます</string>
     <string name="share_app_item">APKを共有</string>
     <string name="share_app_packing">「%1$s」をまとめています</string>
     <string name="share_app_packing_summary">このアプリは%1$d個のファイルでできているため、1つの.apksファイルにまとめます</string>

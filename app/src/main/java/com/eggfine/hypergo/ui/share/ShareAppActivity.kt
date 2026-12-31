@@ -181,8 +181,8 @@ internal object Bundles {
         folder(context).listFiles()?.filter { isOld(it.name, age, now) }?.forEach { it.deleteRecursively() }
     }
 
-    /** By the name, which is the time it was made. One from the future is from before the clock was set right. */
-    fun isOld(name: String, age: Long, now: Long): Boolean = (name.toLongOrNull() ?: return true) !in now - age..now
+    /** By the name, which is the time it was made. One from more than a day ahead is from before the clock was set right. */
+    fun isOld(name: String, age: Long, now: Long): Boolean = (name.toLongOrNull() ?: return true) !in now - age..now + DAY
 
     fun tidyLater(context: Context) {
         if (folder(context).exists()) thread(name = "shared-apps") { runCatching { tidy(context, DAY) } }
