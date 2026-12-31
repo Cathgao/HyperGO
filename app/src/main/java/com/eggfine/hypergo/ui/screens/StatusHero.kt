@@ -63,6 +63,7 @@ import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.CustomLight
 import com.eggfine.hypergo.data.LightEffect
 import com.eggfine.hypergo.data.ModuleScopes
+import com.eggfine.hypergo.data.OsVersion
 import com.eggfine.hypergo.data.UiStyle
 import com.eggfine.hypergo.ui.HyperGoUiState
 import com.eggfine.hypergo.ui.ModuleStatus
@@ -196,24 +197,29 @@ private fun statusText(state: HyperGoUiState, actions: StatusActions): StatusTex
 @Composable
 internal fun StatusHero(state: HyperGoUiState, actions: StatusActions) {
     val text = statusText(state, actions)
+    val os = remember { OsVersion.read() }
+    val warning = if (os.isHyperOs4) null else stringResource(R.string.unsupported_system_version_summary, os.name)
     val season = LocalFestivity.current?.takeIf { state.status == ModuleStatus.ACTIVE }
     Box(Modifier.fillMaxWidth().festivalTouch(season)) {
-        StatusContent(state, text)
+        StatusContent(state, text, warning)
     }
 }
 
 @Composable
-private fun StatusContent(state: HyperGoUiState, text: StatusText) {
+private fun StatusContent(state: HyperGoUiState, text: StatusText, warning: String?) {
     when {
-        LocalUiStyle.current == UiStyle.NATIVE -> MaterialStatus(state.status, text)
+        LocalUiStyle.current == UiStyle.NATIVE -> MaterialStatus(state.status, text, warning)
         // The graphic is part of the light behind the page.
-        LocalIsOnLight.current -> Column(
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = 172.dp)
-                .padding(start = 24.dp, end = 24.dp, bottom = 16.dp)
-        ) {
-            MiuixStatusText(state.status, text, titleSize = 44.sp, detailSize = 15.sp, cornerRadius = 20)
+        LocalIsOnLight.current -> Column(Modifier.padding(horizontal = 24.dp)) {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 172.dp)
+                    .padding(bottom = 16.dp)
+            ) {
+                MiuixStatusText(state.status, text, titleSize = 44.sp, detailSize = 15.sp, cornerRadius = 20)
+            }
+            if (warning != null) SystemWarning(warning, 15.sp, Modifier.padding(bottom = 16.dp))
         }
 
         // The words lie on the card and not in it: a button that a new status brings into a card
@@ -240,17 +246,31 @@ private fun StatusContent(state: HyperGoUiState, text: StatusText) {
                     .matchParentSize()
                     .onGloballyPositioned { if (tree != null) field?.placeTree(tree, it) }
             ) { Light(look, Modifier.fillMaxSize(), festivity = festivity) }
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 174.dp)
-                    .padding(20.dp)
-            ) {
-                MiuixStatusText(state.status, text, titleSize = 30.sp, detailSize = 14.sp, cornerRadius = 16)
+            Column(Modifier.padding(horizontal = 20.dp)) {
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 174.dp)
+                        .padding(vertical = 20.dp)
+                ) {
+                    MiuixStatusText(state.status, text, titleSize = 30.sp, detailSize = 14.sp, cornerRadius = 16)
+                }
+                if (warning != null) SystemWarning(warning, 14.sp, Modifier.padding(bottom = 20.dp))
             }
         }
     }
 }
+
+/** Below the graphic, as it is too long to stand next to it. */
+@Composable
+private fun SystemWarning(text: String, size: TextUnit, modifier: Modifier) = Text(
+    text = text,
+    fontSize = size,
+    lineHeight = size * 1.4f,
+    fontWeight = FontWeight.Medium,
+    color = MiuixTheme.colorScheme.onSurface,
+    modifier = modifier.fillMaxWidth()
+)
 
 /** A part of the line stays free for the graphic at its end. */
 private const val TEXT_WIDTH = 0.8f
@@ -360,7 +380,7 @@ private fun StatusTitle(text: String, style: TextStyle, modifier: Modifier = Mod
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun MaterialStatus(status: ModuleStatus, text: StatusText) {
+private fun MaterialStatus(status: ModuleStatus, text: StatusText, warning: String?) {
     val colors = MaterialTheme.colorScheme
     val container: Color
     val onContainer: Color
@@ -438,6 +458,10 @@ private fun MaterialStatus(status: ModuleStatus, text: StatusText) {
                 if (text.wish != null) {
                     Spacer(Modifier.height(6.dp))
                     M3Text(text = text.wish, style = MaterialTheme.typography.titleSmall)
+                }
+                if (warning != null) {
+                    Spacer(Modifier.height(6.dp))
+                    M3Text(text = warning, style = MaterialTheme.typography.titleSmall)
                 }
                 if (text.action != null) {
                     Spacer(Modifier.height(14.dp))
