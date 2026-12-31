@@ -1515,6 +1515,7 @@
     <string name="run_others_had_errors">오류가 있었던 항목 %1$s개, 나머지 %2$s개는 정상</string>
     <string name="run_no_answer">휴대전화를 다시 시작하면 볼 수 있습니다</string>
     <string name="run_no_answer_details">시스템에서 이전 버전의 HyperGO가 실행 중이거나 LSPosed에서 ‘시스템 프레임워크’가 선택되지 않았습니다</string>
+    <string name="run_inactive_details">모듈이 활성화되면 볼 수 있습니다. 방법은 홈에 있습니다</string>
     <string name="run_attention">확인 필요</string>
     <string name="run_apps">실행 중인 앱</string>
     <string name="run_apps_idle">실행 중이 아닌 앱</string>

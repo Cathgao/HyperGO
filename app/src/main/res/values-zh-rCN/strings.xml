@@ -1515,6 +1515,7 @@
     <string name="run_others_had_errors">另有 %1$s 项出错过，其余 %2$s 项正常</string>
     <string name="run_no_answer">重启手机后可以查看</string>
     <string name="run_no_answer_details">系统里运行的还是旧版 HyperGO，或者在 LSPosed 里没有勾选「系统框架」</string>
+    <string name="run_inactive_details">模块激活后才有运行记录，启用步骤见首页</string>
     <string name="run_attention">需要留意</string>
     <string name="run_apps">正在运行的应用</string>
     <string name="run_apps_idle">没在运行的应用</string>

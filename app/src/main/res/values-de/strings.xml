@@ -1515,6 +1515,7 @@
     <string name="run_others_had_errors">%1$s mit Fehlern, die anderen %2$s funktionieren</string>
     <string name="run_no_answer">Nach einem Neustart verfügbar</string>
     <string name="run_no_answer_details">Im System läuft noch ein älteres HyperGO, oder „System-Framework“ ist in LSPosed nicht ausgewählt</string>
+    <string name="run_inactive_details">Verfügbar, sobald das Modul aktiv ist. Die Schritte stehen auf der Startseite</string>
     <string name="run_attention">Zu prüfen</string>
     <string name="run_apps">Laufende Apps</string>
     <string name="run_apps_idle">Nicht gestartet</string>

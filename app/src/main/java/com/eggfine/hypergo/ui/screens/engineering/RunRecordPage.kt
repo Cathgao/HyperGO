@@ -229,7 +229,7 @@ private fun Summary(state: HyperGoUiState, record: RunRecord?) {
     val problems = record?.problems?.size ?: 0
     val withErrors = problems - (record?.notWorking?.size ?: 0)
     val (tone, title, details) = when {
-        !state.framework.isBound -> Triple(Tone.OFF, stringResource(R.string.status_inactive), stringResource(R.string.module_isnt_active_tap_refresh))
+        !state.framework.isBound -> Triple(Tone.OFF, stringResource(R.string.status_inactive), stringResource(R.string.run_inactive_details))
         record == null -> Triple(Tone.OFF, stringResource(R.string.run_no_answer), stringResource(R.string.run_no_answer_details))
         // The cards below say it all.
         problems == 0 && state.notWorkingCount > 0 -> return

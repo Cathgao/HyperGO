@@ -1515,6 +1515,7 @@
     <string name="run_others_had_errors">エラーがあったもの：%1$s 件、ほかの %2$s 件は正常です</string>
     <string name="run_no_answer">再起動後に表示できます</string>
     <string name="run_no_answer_details">システムで古い HyperGO が動いているか、LSPosed で「システムフレームワーク」が選択されていません</string>
+    <string name="run_inactive_details">モジュールが有効になると表示されます。手順はホームにあります</string>
     <string name="run_attention">確認が必要</string>
     <string name="run_apps">動作中のアプリ</string>
     <string name="run_apps_idle">動作していないアプリ</string>
