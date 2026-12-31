@@ -29,7 +29,18 @@ internal object GestureBars {
      */
     val shown: View? get() = views.firstOrNull { it.isAttachedToWindow && it.isShown && it.alpha > .1f }
 
-    val current: View? get() = shown ?: views.firstOrNull { it.isAttachedToWindow }
+    val current: View?
+        get() = views.firstOrNull { it.isAttachedToWindow && it.isShown && wantedAlpha(it) > .1f }
+            ?: views.firstOrNull { it.isAttachedToWindow }
+
+    /** What the system wants, also while HyperGO hides the bar. */
+    val alphas = BarAlphas<View>()
+
+    /**
+     * How visible the system wants [bar] to be. While HyperGO hides the bar its own alpha is always 0, which says nothing
+     * about whether the bar has a place on the screen at the moment, as opposed to a full-screen app for instance.
+     */
+    fun wantedAlpha(bar: View): Float = alphas.wanted(bar) ?: bar.alpha
 
     /** An already committed hold must not turn into a second gesture. */
     var heldSince = -1L
@@ -60,6 +71,20 @@ internal object GestureBars {
         return context.getSystemService(PowerManager::class.java)?.isInteractive == true &&
             context.getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == false
     }
+}
+
+/** The alpha that the system has given to bars which are hidden all the time. Main thread only. */
+internal class BarAlphas<T : Any> {
+    private val wanted = WeakHashMap<T, Float>()
+
+    /** @return the alpha that [bar] gets when the system asks for [alpha] */
+    fun set(bar: T, alpha: Float, isHidden: Boolean): Float {
+        if (isHidden) wanted[bar] = alpha else wanted.remove(bar)
+        return if (isHidden) 0f else alpha
+    }
+
+    /** `null` while the bar has the alpha of the system itself. */
+    fun wanted(bar: T): Float? = wanted[bar]
 }
 
 /**

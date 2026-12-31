@@ -217,7 +217,9 @@ class GestureAndNavHookStrategy(
                 if (view != null) {
                     synchronized(navHandles) { navHandles.add(view) }
                 }
-                if (config.moduleEnabled && config.system.gestureNav.gestureBarHidden) {
+                val isHidden = config.moduleEnabled && config.system.gestureNav.gestureBarHidden
+                if (view != null) GestureBars.alphas.set(view, chain.getArg(0) as? Float ?: 1f, isHidden)
+                if (isHidden) {
                     chain.proceed(arrayOf(0f))
                 } else {
                     if (view != null && config.system.gestureNav.mBackEnabled && (chain.getArg(0) as? Float ?: 1f) <= .1f)
@@ -259,7 +261,11 @@ class GestureAndNavHookStrategy(
             )?.let { m ->
                 ReflectHelper.hookSafe(module, "${id}_handle_alpha", m) { chain ->
                     if (config.moduleEnabled && config.system.gestureNav.gestureBarHidden) {
-                        chain.proceed(arrayOf(0f))
+                        val result = chain.proceed(arrayOf(0f))
+                        // The bars have only been told the 0 from here.
+                        val wanted = chain.getArg(0) as? Float ?: 1f
+                        synchronized(navHandles) { navHandles.toList() }.forEach { GestureBars.alphas.set(it, wanted, isHidden = true) }
+                        result
                     } else {
                         chain.proceed()
                     }
@@ -794,9 +800,9 @@ class GestureAndNavHookStrategy(
 
         val handlesList = synchronized(navHandles) { navHandles.toList() }
         for (view in handlesList) {
-            if (config.moduleEnabled && config.system.gestureNav.gestureBarHidden) {
-                view.alpha = 0f
-            }
+            // The hook of setAlpha makes it 0 while the bar is hidden. Shown again, the bar gets what the system wants.
+            val isHidden = config.moduleEnabled && config.system.gestureNav.gestureBarHidden
+            if (isHidden || GestureBars.alphas.wanted(view) != null) view.alpha = GestureBars.wantedAlpha(view)
             ReflectHelper.invokeMethod(view, "computePillGeometry", true)
             view.invalidate()
         }
