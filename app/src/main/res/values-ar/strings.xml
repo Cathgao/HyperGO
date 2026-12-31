@@ -1205,7 +1205,7 @@
     <string name="workshop_working">جارٍ العمل…</string>
     <string name="workshop_kind_variable">متغير، %1$d إلى %2$d</string>
     <string name="workshop_kind_static">سماكة واحدة</string>
-    <string name="workshop_font_info">%1$s · ‏%2$d محرفًا</string>
+    <string name="workshop_font_info">%1$s، ‏%2$d محرفًا</string>
     <string name="workshop_adjust">ضبط</string>
     <string name="workshop_match_system">مطابقة خط النظام</string>
     <string name="workshop_match_system_summary">يضبط الحجم والموضع لتكون الحروف كما في MiSans</string>
@@ -1947,7 +1947,7 @@
     <string name="release_1_6_3">مركز تحكم Flyme ونغمات إشعاراته وتخطيط قابل للتخصيص لمركز التحكم، وإصلاح تراكب إشارة الجوال مع أيقونة Wi-Fi</string>
     <string name="channel_enable_first">فعّل فئة الإشعارات هذه أولاً</string>
     <string name="channel_save_failed">تعذّر حفظ إعداد الإشعارات. أعد فتح الصفحة وحاول مجددًا.</string>
-    <string name="screen_duration_value">مدة تشغيل الشاشة · %1$s</string>
+    <string name="screen_duration_value">مدة تشغيل الشاشة: %1$s</string>
     <string name="screen_duration_unavailable">مدة تشغيل الشاشة غير متاحة لهذه الفترة</string>
     <string name="cc_edit_tile_widths">تغيير عرض المربعات</string>
     <string name="cc_edit_tile_widths_summary">في وضع التعديل، اسحب الزاوية السفلية اليسرى أو انقر عليها لتغيير العرض. اضغط مطولاً لاستعادته.</string>

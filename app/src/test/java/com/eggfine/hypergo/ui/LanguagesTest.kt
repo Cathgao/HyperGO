@@ -45,6 +45,18 @@ class LanguagesTest {
         }
     }
 
+    /** Texts are written with commas, brackets or short sentences instead. */
+    @Test
+    fun `no text is divided by a middle dot`() {
+        for ((language, texts) in others + ("values" to english)) {
+            assertEquals("in $language", emptyList<String>(), texts.filterValues { '·' in it }.keys.toList())
+        }
+        // SegmentTokens has it among the separators that users write themselves.
+        val sources = File("src/main/java").walkTopDown().filter { it.extension == "kt" && it.name != "SegmentTokens.kt" }.toList()
+        assertTrue(sources.isNotEmpty())
+        assertEquals(emptyList<String>(), sources.filter { '·' in it.readText() }.map { it.name })
+    }
+
     private companion object {
         val PLACEHOLDER = Regex("""(?<!%)%(?:(\d+)\$)?\d*(?:\.\d+)?([sdf])""")
     }

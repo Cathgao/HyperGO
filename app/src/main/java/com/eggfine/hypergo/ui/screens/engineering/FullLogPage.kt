@@ -106,7 +106,7 @@ private fun LogCard(entry: LogEntry, isOpen: Boolean, onClick: () -> Unit) {
                 Column(Modifier.weight(1f)) {
                     val process = entry.process.takeIf { it.isNotEmpty() && it != "null" }
                     val name = process?.let { appName(it.substringBefore(':').replace("system_server", "system")) }
-                    PageText(listOfNotNull(entry.time.ifEmpty { null }, name).joinToString(" · "), colors.secondaryText, 12.sp)
+                    PageText(listOfNotNull(entry.time.ifEmpty { null }, name).joinToString(" "), colors.secondaryText, 12.sp)
                     PageText(entry.title(), colors.primaryText, 15.sp)
                 }
                 when (entry.level) {

@@ -496,7 +496,7 @@ private fun segmentSummary(segment: TextSegment, isLast: Boolean): String? = lis
     segment.weight.takeIf { it > 0 }?.toString(),
     segment.color?.let(::colorCode),
     stringResource(R.string.segment_line_break).takeIf { segment.lineBreak && !isLast }
-).joinToString(" · ").ifEmpty { null }
+).joinToString(stringResource(R.string.list_separator)).ifEmpty { null }
 
 @Composable
 internal fun SmallText(text: String, isError: Boolean = false) {

@@ -1205,7 +1205,7 @@
     <string name="workshop_working">처리 중…</string>
     <string name="workshop_kind_variable">가변 %1$d~%2$d</string>
     <string name="workshop_kind_static">단일 굵기</string>
-    <string name="workshop_font_info">%1$s · 글리프 %2$d개</string>
+    <string name="workshop_font_info">%1$s, 글리프 %2$d개</string>
     <string name="workshop_adjust">조정</string>
     <string name="workshop_match_system">시스템 글꼴에 맞추기</string>
     <string name="workshop_match_system_summary">글자의 높이와 위치가 MiSans와 같아지도록 맞춥니다</string>
@@ -1947,7 +1947,7 @@
     <string name="release_1_6_3">Flyme 제어 센터와 알림음, 제어 센터 레이아웃 편집 추가, 모바일 신호와 Wi-Fi 아이콘이 겹치는 문제 수정</string>
     <string name="channel_enable_first">먼저 이 알림 카테고리를 켜세요</string>
     <string name="channel_save_failed">알림 설정을 저장할 수 없습니다. 페이지를 다시 열어 주세요.</string>
-    <string name="screen_duration_value">화면 켜짐 시간 · %1$s</string>
+    <string name="screen_duration_value">화면 켜짐 시간 %1$s</string>
     <string name="screen_duration_unavailable">이 기간의 화면 켜짐 시간 데이터가 없습니다</string>
     <string name="cc_edit_tile_widths">타일 너비 조절</string>
     <string name="cc_edit_tile_widths_summary">편집 화면에서 타일 오른쪽 아래를 끌거나 눌러 조절하세요. 길게 누르면 한 칸으로 돌아갑니다.</string>

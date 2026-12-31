@@ -1205,7 +1205,7 @@
     <string name="workshop_working">En cours…</string>
     <string name="workshop_kind_variable">Variable, %1$d à %2$d</string>
     <string name="workshop_kind_static">Graisse unique</string>
-    <string name="workshop_font_info">%1$s · %2$d glyphes</string>
+    <string name="workshop_font_info">%1$s, %2$d glyphes</string>
     <string name="workshop_adjust">Ajuster</string>
     <string name="workshop_match_system">Aligner sur la police système</string>
     <string name="workshop_match_system_summary">Règle la taille et la position pour que les caractères soient placés comme dans MiSans</string>
@@ -1947,7 +1947,7 @@
     <string name="release_1_6_3">Centre de contrôle et sons de notification de Flyme, disposition personnalisée du centre de contrôle et correction du signal mobile affiché sur l’icône Wi-Fi</string>
     <string name="channel_enable_first">Activez d’abord cette catégorie de notifications</string>
     <string name="channel_save_failed">Enregistrement impossible. Rouvrez cette page.</string>
-    <string name="screen_duration_value">Écran allumé · %1$s</string>
+    <string name="screen_duration_value">Écran allumé : %1$s</string>
     <string name="screen_duration_unavailable">Durée d’écran indisponible pour cette période</string>
     <string name="cc_edit_tile_widths">Ajuster la largeur des tuiles</string>
     <string name="cc_edit_tile_widths_summary">En mode édition, faites glisser ou touchez le coin inférieur droit. Un appui long rétablit la largeur initiale.</string>

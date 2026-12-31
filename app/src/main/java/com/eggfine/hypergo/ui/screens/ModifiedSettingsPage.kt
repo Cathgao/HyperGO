@@ -50,7 +50,8 @@ fun ModifiedSettingsPage(
                         HyperGoButtonItem(
                             title = entry.title(resources),
                             summary = entry.valueText(resources, config).let { value ->
-                                SettingRules.labelOf(entry, config)?.let { "$value · ${stringResource(it.labelRes)}" } ?: value
+                                SettingRules.labelOf(entry, config)
+                                    ?.let { stringResource(R.string.text_with_detail, value, stringResource(it.labelRes)) } ?: value
                             },
                             buttonText = stringResource(R.string.restore_defaults),
                             onClick = { onOpen(entry) },
