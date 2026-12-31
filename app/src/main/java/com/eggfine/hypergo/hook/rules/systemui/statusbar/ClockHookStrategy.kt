@@ -18,6 +18,7 @@ import com.eggfine.hypergo.hook.core.SegmentScale
 import com.eggfine.hypergo.hook.core.SegmentText
 import com.eggfine.hypergo.hook.core.SegmentTokens
 import com.eggfine.hypergo.hook.core.StatusBarConfig
+import com.eggfine.hypergo.hook.core.WeatherValues
 import com.eggfine.hypergo.hook.core.quickClockPattern
 import com.eggfine.hypergo.hook.core.shadeDatePattern
 import com.eggfine.hypergo.hook.core.shadeTimePattern
@@ -353,6 +354,7 @@ class ClockHookStrategy : HookStrategy {
             StatusBarFontHelper.update(sb)
             mainHandler.post {
                 ensureSecondTickerState(sb)
+                if (!needsWeather(sb)) WeatherSource.release(this)
                 refreshAllClockAndFontTargets(module, sb)
             }
         }
@@ -468,7 +470,11 @@ class ClockHookStrategy : HookStrategy {
         StatusBarFontHelper.applyToTextView(module, sb, sepTv, sb.fontWeightCarrier)
     }
 
-    private fun refreshAllClockAndFontTargets(module: XposedModule, sb: StatusBarConfig) {
+    private fun needsWeather(sb: StatusBarConfig) =
+        sb.clockEnabled && sb.clockSegmentsEnabled && SegmentTokens.needsWeather(sb.clockSegmentText)
+
+    /** Has every clock write its time again. */
+    private val refreshClocks: () -> Unit = {
         val ctrl = controllerRef?.get()
         if (ctrl != null) {
             ReflectHelper.invokeMethod(ctrl, "updateTime")
@@ -483,6 +489,10 @@ class ClockHookStrategy : HookStrategy {
                 ReflectHelper.invokeMethod(tv, "updateTime")
             }
         }
+    }
+
+    private fun refreshAllClockAndFontTargets(module: XposedModule, sb: StatusBarConfig) {
+        refreshClocks()
         for ((key, ref) in trackedNotifHeaders.entries) {
             val h = ref.get()
             if (h == null) {
@@ -621,9 +631,14 @@ class ClockHookStrategy : HookStrategy {
         clockView.setTag(TAG_CLOCK_MODIFIED, true)
 
         if (mode == 0 && sb.clockSegmentsEnabled && sb.clockSegmentText.segments.isNotEmpty()) {
-            applySegments(clockView, sb.clockSegmentText, now)
-            applyClockPadding(clockView, sb)
-            return
+            val weather = if (needsWeather(sb)) WeatherSource.follow(ctx, this, refreshClocks) else null
+            val shown = SegmentTokens.shown(sb.clockSegmentText, weather)
+            // With nothing but the weather in it, and that unknown, the clock of the system stays.
+            if (shown.segments.isNotEmpty()) {
+                applySegments(clockView, shown, now, weather)
+                applyClockPadding(clockView, sb)
+                return
+            }
         }
         clockView.setTag(TAG_SEGMENTS_KEY, null)
 
@@ -719,7 +734,7 @@ class ClockHookStrategy : HookStrategy {
         }
     }
 
-    private fun applySegments(clockView: TextView, text: SegmentText, now: Date) {
+    private fun applySegments(clockView: TextView, text: SegmentText, now: Date, weather: WeatherValues?) {
         val metrics = clockView.resources.displayMetrics
         val scale = SegmentScale(
             dp = metrics.density,
@@ -738,7 +753,7 @@ class ClockHookStrategy : HookStrategy {
             else -> Gravity.START or Gravity.CENTER_VERTICAL
         }
         val battery = if (SegmentTokens.needsBattery(text)) BatteryValues.read(clockView.context) else null
-        val content = SegmentRenderer.build(text, now, Locale.getDefault(), battery, scale)
+        val content = SegmentRenderer.build(text, now, Locale.getDefault(), battery, weather, scale)
         // The system has just written its own time, so compare with what was shown before.
         val key = Triple(text, scale, content.toString())
         if (clockView.getTag(TAG_SEGMENTS_KEY) != key || !android.text.TextUtils.equals(clockView.text, content.toString())) {

@@ -57,6 +57,8 @@ data class BatteryValues(
  * - `{lunar}`, `{lunar_day}` (without the month), `{lunar_year}`, `{zodiac}`, `{term}` (solar term), `{shichen}` (traditional hour)
  * - `{days:10-01}` days until a date, `{days:L01-01}` until a lunar one, `{days:L12-last}` New Year's Eve
  * - `{battery}`, `{temp}`, `{volt}`, `{current}`, `{power}`: numbers without a unit
+ * - `{weather}` in words, `{weather_temp}`, `{weather_high}`, `{weather_low}` with a degree sign. They are the only ones that
+ *   may have nothing to show, see [shown]
  */
 object SegmentTokens {
     const val LUNAR = "lunar"
@@ -70,12 +72,17 @@ object SegmentTokens {
     const val VOLTAGE = "volt"
     const val CURRENT = "current"
     const val POWER = "power"
+    const val WEATHER = "weather"
+    const val WEATHER_TEMPERATURE = "weather_temp"
+    const val WEATHER_HIGH = "weather_high"
+    const val WEATHER_LOW = "weather_low"
     private const val DAYS_PREFIX = "days:"
 
     private val TOKEN = Regex("\\{([^{}]*)\\}")
     private val DAYS = Regex("(L?)(\\d{2})-(\\d{2}|last)")
     private val BATTERY_TOKENS = setOf(BATTERY, TEMPERATURE, VOLTAGE, CURRENT, POWER)
-    private val NAMED = BATTERY_TOKENS + setOf(LUNAR, LUNAR_DAY, LUNAR_YEAR, ZODIAC, SOLAR_TERM, SHICHEN)
+    private val WEATHER_TOKENS = setOf(WEATHER, WEATHER_TEMPERATURE, WEATHER_HIGH, WEATHER_LOW)
+    private val NAMED = BATTERY_TOKENS + WEATHER_TOKENS + setOf(LUNAR, LUNAR_DAY, LUNAR_YEAR, ZODIAC, SOLAR_TERM, SHICHEN)
 
     /** How often a text has to be refreshed. */
     enum class Pace { MINUTE, SENSOR, SECOND }
@@ -91,6 +98,10 @@ object SegmentTokens {
 
     fun needsBattery(text: SegmentText): Boolean =
         text.segments.any { segment -> tokensOf(segment.text).any { it in BATTERY_TOKENS } }
+
+    fun needsWeather(text: SegmentText): Boolean = text.segments.any { needsWeather(it.text) }
+
+    fun needsWeather(text: String): Boolean = tokensOf(text).any { it in WEATHER_TOKENS }
 
     fun invalidTokens(text: String): List<String> = tokensOf(text).filterNot(::isValid)
 
@@ -112,8 +123,61 @@ object SegmentTokens {
         return false
     }
 
-    fun render(text: String, now: Date, locale: Locale, battery: BatteryValues?): String =
-        TOKEN.replace(text) { match -> value(match.groupValues[1], now, locale, battery) ?: match.value }
+    fun render(text: String, now: Date, locale: Locale, battery: BatteryValues?, weather: WeatherValues? = null): String {
+        var hasGaps = false
+        val out = TOKEN.replace(text) { match ->
+            val token = match.groupValues[1]
+            if (token in WEATHER_TOKENS) weatherValue(token, weather) ?: GAP.also { hasGaps = true }
+            else value(token, now, locale, battery) ?: match.value
+        }
+        return if (hasGaps) closeGaps(out) else out
+    }
+
+    // region Weather
+
+    /**
+     * [text] without the segments that are only about the weather, while that is not known. Their own characters would say
+     * nothing either. A line that loses all of its segments goes as well.
+     */
+    fun shown(text: SegmentText, weather: WeatherValues?): SegmentText {
+        if (text.segments.none { saysNothing(it.text, weather) }) return text
+        val kept = mutableListOf<TextSegment>()
+        for (segment in text.segments) {
+            if (!saysNothing(segment.text, weather)) kept += segment
+            else if (segment.lineBreak && kept.lastOrNull()?.lineBreak == false) kept += kept.removeAt(kept.lastIndex).copy(lineBreak = true)
+        }
+        return text.copy(segments = kept)
+    }
+
+    private fun saysNothing(text: String, weather: WeatherValues?): Boolean {
+        val tokens = tokensOf(text)
+        return tokens.isNotEmpty() && tokens.all { it in WEATHER_TOKENS && weatherValue(it, weather) == null }
+    }
+
+    private fun weatherValue(token: String, weather: WeatherValues?): String? = when (token) {
+        WEATHER -> weather?.condition
+        WEATHER_TEMPERATURE -> weather?.temperature?.let { "$it°" }
+        WEATHER_HIGH -> weather?.high?.let { "$it°" }
+        WEATHER_LOW -> weather?.low?.let { "$it°" }
+        else -> null
+    }
+
+    /** Stands for a value that is not there. */
+    private const val GAP = "\u0000"
+    private const val BETWEEN = """[\s·•|/\\,，、~–—-]*"""
+    private val GAP_IN_BRACKETS = Regex("""[(（\[]$BETWEEN(?:$GAP$BETWEEN)+[)）\]]""")
+    private val GAPS = Regex("""($BETWEEN)(?:$GAP$BETWEEN)+""")
+
+    /** What stood between two values stays only while there is one on either side. */
+    private fun closeGaps(text: String): String {
+        val open = GAP_IN_BRACKETS.replace(text) { GAP }
+        return GAPS.replace(open) { gap ->
+            if (gap.range.first == 0 || gap.range.last == open.lastIndex) ""
+            else gap.groupValues[1].ifEmpty { gap.value.substringAfterLast(GAP) }
+        }
+    }
+
+    // endregion
 
     // A shade date is a SimpleDateFormat pattern with optional calendar fields. Quoted
     // literals keep their normal meaning and the calendar fields only emit Chinese text.

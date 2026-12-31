@@ -64,6 +64,7 @@ import com.eggfine.hypergo.ui.designsystem.LocalHyperGoColors
 import com.eggfine.hypergo.ui.designsystem.LocalHyperGoFeedback
 import com.eggfine.hypergo.ui.designsystem.LocalUiStyle
 import com.eggfine.hypergo.ui.preview.SegmentTextPreview
+import com.eggfine.hypergo.ui.preview.sampleWeather
 import kotlinx.coroutines.delay
 import top.yukonga.miuix.kmp.basic.Text as MiuixText
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -206,6 +207,8 @@ private fun SegmentSettings(
             )
             if (invalid.isNotEmpty()) {
                 SmallText(stringResource(R.string.segment_invalid_token, "{${invalid.first()}}"), isError = true)
+            } else if (remember(field.text) { SegmentTokens.needsWeather(field.text) }) {
+                SmallText(stringResource(R.string.segment_weather_hint))
             }
         }
         TokenChips { token ->
@@ -347,6 +350,10 @@ private val TOKEN_CHIPS = listOf(
     TokenChip("{power}", R.string.token_power),
     TokenChip("{current}", R.string.token_current),
     TokenChip("{volt}", R.string.token_voltage),
+    TokenChip("{weather}", R.string.token_weather),
+    TokenChip("{weather_temp}", R.string.token_weather_temperature),
+    TokenChip("{weather_high}", R.string.token_weather_high),
+    TokenChip("{weather_low}", R.string.token_weather_low),
     TokenChip("{days:L01-01}", R.string.token_days_spring_festival),
     TokenChip("{days:L08-15}", R.string.token_days_mid_autumn),
     TokenChip("{days:10-01}", R.string.token_days_national_day),
@@ -475,10 +482,11 @@ internal fun rememberNow(intervalMs: Long): Long {
 @Composable
 internal fun rememberRendered(text: String, now: Long): String {
     val context = LocalContext.current
-    return remember(text, now) {
+    val weather = sampleWeather()
+    return remember(text, now, weather) {
         val single = SegmentText(listOf(TextSegment(text)))
         val battery = if (SegmentTokens.needsBattery(single)) BatteryValues.read(context) else null
-        SegmentTokens.render(text, Date(now), AppLanguage.systemLocale(context), battery)
+        SegmentTokens.render(text, Date(now), AppLanguage.systemLocale(context), battery, weather)
     }
 }
 

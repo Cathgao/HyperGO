@@ -565,6 +565,8 @@
     <string name="segment_delete">Delete</string>
     <string name="segment_text_hint">Text and {tokens}</string>
     <string name="segment_invalid_token">%1$s is not a known token or date pattern</string>
+    <string name="segment_weather_hint">Taken from Xiaomi’s Weather app, with an example shown here. Nothing about the weather appears while that app has no data</string>
+    <string name="weather_sample">Sunny</string>
     <string name="segment_weight">Weight</string>
     <string name="segment_own_color">Fixed colour</string>
     <string name="segment_own_color_summary">Otherwise it changes with the background, like the icons</string>
@@ -603,6 +605,10 @@
     <string name="token_power">Power</string>
     <string name="token_current">Current</string>
     <string name="token_voltage">Voltage</string>
+    <string name="token_weather">Weather</string>
+    <string name="token_weather_temperature">Outdoor temperature</string>
+    <string name="token_weather_high">Today’s high</string>
+    <string name="token_weather_low">Today’s low</string>
     <string name="token_days_spring_festival">Days to Spring Festival</string>
     <string name="token_days_mid_autumn">Days to Mid-Autumn</string>
     <string name="token_days_national_day">Days to October 1</string>

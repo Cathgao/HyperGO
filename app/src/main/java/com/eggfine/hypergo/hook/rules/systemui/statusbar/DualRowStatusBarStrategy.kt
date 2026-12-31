@@ -278,6 +278,7 @@ private class DualRowBar(
     fun rest() {
         watch(false)
         handler.removeCallbacks(tick)
+        WeatherSource.release(this)
     }
 
     private fun restore() {
@@ -694,7 +695,12 @@ private class DualRowBar(
 
     // region Texts
 
+    private val onWeather: () -> Unit = { refreshTexts() }
+
     private fun refreshTexts() {
+        val needsWeather = isActive && contentOf.values.any { SegmentTokens.needsWeather(it.text) }
+        val weather = if (needsWeather) WeatherSource.follow(context, this, onWeather) else null
+        if (!needsWeather) WeatherSource.release(this)
         if (!isActive || contentOf.isEmpty()) return
         val now = Date()
         val locale = Locale.getDefault()
@@ -708,9 +714,12 @@ private class DualRowBar(
             val view = textViews[item] ?: continue
             if (view.textSize != clock.textSize) view.setTextSize(TypedValue.COMPLEX_UNIT_PX, clock.textSize)
             if (view.typeface !== clock.typeface) view.typeface = clock.typeface
+            val text = SegmentTokens.shown(content.text, weather)
+            // Without a text its gap to the next one goes as well.
+            view.visibility = if (text.segments.isEmpty()) View.GONE else View.VISIBLE
             view.show(
-                content = SegmentRenderer.build(content.text, now, locale, battery, scale),
-                lines = content.text.lineCount,
+                content = SegmentRenderer.build(text, now, locale, battery, weather, scale),
+                lines = text.lineCount,
                 align = content.text.align,
                 spacing = content.text.lineSpacing,
                 key = content.text to scale

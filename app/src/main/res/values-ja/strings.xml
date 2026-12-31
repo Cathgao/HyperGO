@@ -565,6 +565,8 @@
     <string name="segment_delete">削除</string>
     <string name="segment_text_hint">文字と {変数}</string>
     <string name="segment_invalid_token">%1$s は変数でも日付の形式でもありません</string>
+    <string name="segment_weather_hint">Xiaomi の天気アプリから取得します。ここでは例を表示しています。天気のデータがない間は、天気は表示されません</string>
+    <string name="weather_sample">晴れ</string>
     <string name="segment_weight">太さ</string>
     <string name="segment_own_color">色を固定</string>
     <string name="segment_own_color_summary">オフの場合は、アイコンと同じく背景に合わせて変わります</string>
@@ -603,6 +605,10 @@
     <string name="token_power">電力</string>
     <string name="token_current">電流</string>
     <string name="token_voltage">電圧</string>
+    <string name="token_weather">天気</string>
+    <string name="token_weather_temperature">気温</string>
+    <string name="token_weather_high">今日の最高気温</string>
+    <string name="token_weather_low">今日の最低気温</string>
     <string name="token_days_spring_festival">春節まで</string>
     <string name="token_days_mid_autumn">中秋節まで</string>
     <string name="token_days_national_day">10月1日まで</string>
