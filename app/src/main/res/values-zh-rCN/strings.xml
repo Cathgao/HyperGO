@@ -345,6 +345,8 @@
     <string name="clear">清空</string>
     <string name="ok">确定</string>
     <string name="valid_range">有效范围：%1$s</string>
+    <string name="slider_input_invalid">请输入数字</string>
+    <string name="slider_input_adjusted">点确定后会设为 %1$s</string>
     <string name="default_value">默认</string>
     <string name="move_up">上移</string>
     <string name="move_down">下移</string>

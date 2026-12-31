@@ -407,7 +407,7 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
             entry(R.string.icon_style, { stackedSignalStyle }, { copy(stackedSignalStyle = it) }) {
                 getString(SignalIconStyle.fromCode(it).labelRes)
             }
-            entry(R.string.scale, { stackedSignalScale }, { copy(stackedSignalScale = it) }) { times(it) }
+            entry(R.string.scale, { stackedSignalScale }, { copy(stackedSignalScale = it) }) { percent(it) }
             entry(R.string.foreground_opacity, { stackedSignalFgAlpha }, { copy(stackedSignalFgAlpha = it) }) { percent(it) }
             entry(R.string.background_opacity, { stackedSignalBgAlpha }, { copy(stackedSignalBgAlpha = it) }) { percent(it) }
             entry(R.string.no_service_opacity, { stackedSignalErrAlpha }, { copy(stackedSignalErrAlpha = it) }) { percent(it) }
@@ -450,7 +450,7 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
             getString(MobileTypeFontStyle.fromCode(it).labelRes)
         }
         entry(R.string.type_font_weight, { typeFontWeight }, { withTypeFontWeight(it) }) { weightOrDefault(it) }
-        entry(R.string.font_width, { mobileTypeWidthScale }, { copy(mobileTypeWidthScale = it) }) { times(it) }
+        entry(R.string.font_width, { mobileTypeWidthScale }, { copy(mobileTypeWidthScale = it) }) { percent(it) }
         entry(R.string.type_font_size, { mobileTypeSizeSp }, { copy(mobileTypeSizeSp = it) }) { spOrDefault(it, 6f) }
         entry(R.string.vertical_offset, { mobileTypeOffsetYDp }, { copy(mobileTypeOffsetYDp = it) }) { halfDp(it) }
     }
@@ -459,7 +459,7 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
         entry(R.string.custom_wifi_icon, { wifiCustomIconStyle }, { copy(wifiCustomIconStyle = it) }) {
             getString(WifiIconStyle.fromCode(it).labelRes)
         }
-        entry(R.string.icon_scale, { wifiCustomIconScale }, { copy(wifiCustomIconScale = it) }) { times(it) }
+        entry(R.string.icon_scale, { wifiCustomIconScale }, { copy(wifiCustomIconScale = it) }) { percent(it) }
         entry(R.string.left_padding, { wifiPaddingStartDp }, { copy(wifiPaddingStartDp = it) }) { dpOrDefault(it) }
         entry(R.string.right_padding, { wifiPaddingEndDp }, { copy(wifiPaddingEndDp = it) }) { dpOrDefault(it) }
         choice(
@@ -556,7 +556,7 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
             entry(R.string.refresh_interval, { netSpeedRefreshSec }, { copy(netSpeedRefreshSec = it) }) {
                 getString(R.string.value_seconds, it.toString())
             }
-            entry(R.string.font_scale, { netSpeedScale }, { copy(netSpeedScale = it) }) { times(it) }
+            entry(R.string.font_scale, { netSpeedScale }, { copy(netSpeedScale = it) }) { percent(it) }
             switch(R.string.swap_value_and_direction_icon, { netSpeedSwapIcon }, { copy(netSpeedSwapIcon = it) })
             switch(R.string.hide_at_low_speed, { netSpeedAutoHide }, { copy(netSpeedAutoHide = it) })
             within(R.string.hide_at_low_speed, { netSpeedAutoHide }) {

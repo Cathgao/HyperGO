@@ -246,10 +246,11 @@ fun ClockPage(
                         HyperGoSliderItem(
                             title = stringResource(R.string.font_size),
                             value = config.clockCustomSizeSp,
-                            valueRange = 0f..24f,
+                            valueRange = 1f..24f,
                             defaultValue = 0f,
                             unitSuffix = "sp",
-                            isInteger = false,
+                            step = 0.5f,
+                            unsetPosition = 13.5f,
                             liveUpdateWhileDragging = true,
                             valueLabel = { if (it < 1f) stringResource(R.string.default_value) else "%.1f sp".format(Locale.ROOT, (it * 2f).roundToInt() / 2f) },
                             onValueChangeFinished = { v ->
@@ -262,7 +263,7 @@ fun ClockPage(
                     HyperGoSliderItem(
                         title = stringResource(R.string.left_padding),
                         value = config.clockPaddingStartDp.toFloat(),
-                        valueRange = -1f..24f,
+                        valueRange = 0f..24f,
                         defaultValue = -1f,
                         unitSuffix = "dp",
                         isInteger = true,
@@ -274,7 +275,7 @@ fun ClockPage(
                     HyperGoSliderItem(
                         title = stringResource(R.string.right_padding),
                         value = config.clockPaddingEndDp.toFloat(),
-                        valueRange = -1f..24f,
+                        valueRange = 0f..24f,
                         defaultValue = -1f,
                         unitSuffix = "dp",
                         isInteger = true,
@@ -297,7 +298,7 @@ fun ClockPage(
                             valueRange = 0.6f..1.6f,
                             defaultValue = 1.0f,
                             unitSuffix = "x",
-                            isInteger = false,
+                            step = 0.05f,
                             liveUpdateWhileDragging = true,
                             valueLabel = { "%.2fx".format(Locale.ROOT, (it * 20f).roundToInt() / 20f) },
                             onValueChangeFinished = { v ->
@@ -370,10 +371,12 @@ fun StatusBarFontPage(
                             HyperGoSliderItem(
                                 title = label,
                                 value = wVal.toFloat(),
-                                valueRange = 0f..900f,
+                                valueRange = 100f..900f,
                                 defaultValue = 0f,
                                 unitSuffix = "",
                                 isInteger = true,
+                                step = 10f,
+                                unsetPosition = 400f,
                                 liveUpdateWhileDragging = true,
                                 valueLabel = {
                                     val w = (it / 10f).roundToInt() * 10
@@ -561,10 +564,11 @@ fun StackedSignalPage(
                         value = config.stackedSignalScale,
                         valueRange = 0.7f..1.4f,
                         defaultValue = 1.0f,
-                        unitSuffix = "x",
-                        isInteger = false,
+                        unitSuffix = "%",
+                        step = 0.05f,
+                        displayScale = 100f,
                         liveUpdateWhileDragging = true,
-                        valueLabel = { "%.2fx".format(Locale.ROOT, (it * 20f).roundToInt() / 20f) },
+                        valueLabel = { "${(it * 100).roundToInt()}%" },
                         onValueChangeFinished = { v ->
                             onUpdate { it.copy(stackedSignalScale = (v * 20f).roundToInt() / 20f) }
                         }
@@ -575,8 +579,9 @@ fun StackedSignalPage(
                         value = config.stackedSignalFgAlpha,
                         valueRange = 0.3f..1.0f,
                         defaultValue = 1.0f,
-                        unitSuffix = "",
-                        isInteger = false,
+                        unitSuffix = "%",
+                        step = 0.05f,
+                        displayScale = 100f,
                         liveUpdateWhileDragging = true,
                         valueLabel = { "${(it * 100).roundToInt()}%" },
                         onValueChangeFinished = { v ->
@@ -589,8 +594,9 @@ fun StackedSignalPage(
                         value = config.stackedSignalBgAlpha,
                         valueRange = 0.1f..0.8f,
                         defaultValue = 0.35f,
-                        unitSuffix = "",
-                        isInteger = false,
+                        unitSuffix = "%",
+                        step = 0.05f,
+                        displayScale = 100f,
                         liveUpdateWhileDragging = true,
                         valueLabel = { "${(it * 100).roundToInt()}%" },
                         onValueChangeFinished = { v ->
@@ -603,8 +609,9 @@ fun StackedSignalPage(
                         value = config.stackedSignalErrAlpha,
                         valueRange = 0.2f..1.0f,
                         defaultValue = 0.55f,
-                        unitSuffix = "",
-                        isInteger = false,
+                        unitSuffix = "%",
+                        step = 0.05f,
+                        displayScale = 100f,
                         liveUpdateWhileDragging = true,
                         valueLabel = { "${(it * 100).roundToInt()}%" },
                         onValueChangeFinished = { v ->
@@ -637,7 +644,7 @@ fun StackedSignalPage(
                             valueRange = -4f..4f,
                             defaultValue = 0f,
                             unitSuffix = "dp",
-                            isInteger = false,
+                            step = 0.5f,
                             liveUpdateWhileDragging = true,
                             valueLabel = { "%.1f dp".format(Locale.ROOT, (it * 2f).roundToInt() / 2f) },
                             onValueChangeFinished = { v ->
@@ -818,10 +825,12 @@ fun NetworkTypePage(
                 HyperGoSliderItem(
                     title = stringResource(R.string.type_font_weight),
                     value = config.typeFontWeight.toFloat(),
-                    valueRange = 0f..900f,
+                    valueRange = 100f..900f,
                     defaultValue = 0f,
                     unitSuffix = "",
                     isInteger = true,
+                    step = 10f,
+                    unsetPosition = 400f,
                     liveUpdateWhileDragging = true,
                     valueLabel = {
                         val w = (it / 10f).roundToInt() * 10
@@ -838,10 +847,11 @@ fun NetworkTypePage(
                     value = config.mobileTypeWidthScale,
                     valueRange = 0.70f..1.20f,
                     defaultValue = 1.0f,
-                    unitSuffix = "x",
-                    isInteger = false,
+                    unitSuffix = "%",
+                    step = 0.02f,
+                    displayScale = 100f,
                     liveUpdateWhileDragging = true,
-                    valueLabel = { "%.2fx".format(Locale.ROOT, (it * 50f).roundToInt() / 50f) },
+                    valueLabel = { "${(it * 100).roundToInt()}%" },
                     onValueChangeFinished = { v ->
                         onUpdate { it.copy(mobileTypeWidthScale = (v * 50f).roundToInt() / 50f) }
                     }
@@ -849,11 +859,12 @@ fun NetworkTypePage(
                 HyperGoDivider()
                 HyperGoSliderItem(
                     title = stringResource(R.string.type_font_size),
-                    value = if (config.mobileTypeSizeSp < 6f) 5.5f else config.mobileTypeSizeSp.coerceIn(6f, 18f),
-                    valueRange = 5.5f..18f,
-                    defaultValue = 5.5f,
+                    value = config.mobileTypeSizeSp,
+                    valueRange = 6f..18f,
+                    defaultValue = 0f,
                     unitSuffix = "sp",
-                    isInteger = false,
+                    step = 0.5f,
+                    unsetPosition = 10f,
                     liveUpdateWhileDragging = true,
                     valueLabel = { if (it < 6f) stringResource(R.string.default_value) else "%.1f sp".format(Locale.ROOT, (it * 2f).roundToInt() / 2f) },
                     onValueChangeFinished = { v ->
@@ -868,7 +879,7 @@ fun NetworkTypePage(
                     valueRange = -4f..4f,
                     defaultValue = 0f,
                     unitSuffix = "dp",
-                    isInteger = false,
+                    step = 0.5f,
                     liveUpdateWhileDragging = true,
                     valueLabel = { "%.1f dp".format(Locale.ROOT, (it * 2f).roundToInt() / 2f) },
                     onValueChangeFinished = { v ->
@@ -920,10 +931,11 @@ fun WifiIconPage(
                     value = config.wifiCustomIconScale,
                     valueRange = 0.7f..1.4f,
                     defaultValue = 1.0f,
-                    unitSuffix = "x",
-                    isInteger = false,
+                    unitSuffix = "%",
+                    step = 0.05f,
+                    displayScale = 100f,
                     liveUpdateWhileDragging = true,
-                    valueLabel = { "%.2fx".format(Locale.ROOT, (it * 20f).roundToInt() / 20f) },
+                    valueLabel = { "${(it * 100).roundToInt()}%" },
                     onValueChangeFinished = { v ->
                         onUpdate { it.copy(wifiCustomIconScale = (v * 20f).roundToInt() / 20f) }
                     }
@@ -932,7 +944,7 @@ fun WifiIconPage(
                 HyperGoSliderItem(
                     title = stringResource(R.string.left_padding),
                     value = config.wifiPaddingStartDp.toFloat(),
-                    valueRange = -1f..16f,
+                    valueRange = 0f..16f,
                     defaultValue = -1f,
                     unitSuffix = "dp",
                     isInteger = true,
@@ -944,7 +956,7 @@ fun WifiIconPage(
                 HyperGoSliderItem(
                     title = stringResource(R.string.right_padding),
                     value = config.wifiPaddingEndDp.toFloat(),
-                    valueRange = -1f..16f,
+                    valueRange = 0f..16f,
                     defaultValue = -1f,
                     unitSuffix = "dp",
                     isInteger = true,
@@ -1092,10 +1104,11 @@ fun BatteryPage(
                 HyperGoSliderItem(
                     title = stringResource(R.string.outside_percentage_font_size),
                     value = config.batteryPercentSizeSp,
-                    valueRange = 0f..20f,
+                    valueRange = 1f..20f,
                     defaultValue = 0f,
                     unitSuffix = "sp",
-                    isInteger = false,
+                    step = 0.5f,
+                    unsetPosition = 11f,
                     liveUpdateWhileDragging = true,
                     valueLabel = { if (it < 1f) stringResource(R.string.default_value) else "%.1f sp".format(Locale.ROOT, (it * 2f).roundToInt() / 2f) },
                     onValueChangeFinished = { v ->
@@ -1107,10 +1120,11 @@ fun BatteryPage(
                 HyperGoSliderItem(
                     title = stringResource(R.string.inside_percentage_font_size),
                     value = config.batteryInsideSizeSp,
-                    valueRange = 0f..16f,
+                    valueRange = 1f..16f,
                     defaultValue = 0f,
                     unitSuffix = "sp",
-                    isInteger = false,
+                    step = 0.5f,
+                    unsetPosition = 8f,
                     liveUpdateWhileDragging = true,
                     valueLabel = { if (it < 1f) stringResource(R.string.default_value) else "%.1f sp".format(Locale.ROOT, (it * 2f).roundToInt() / 2f) },
                     onValueChangeFinished = { v ->
@@ -1125,7 +1139,7 @@ fun BatteryPage(
                     valueRange = -4f..4f,
                     defaultValue = 0f,
                     unitSuffix = "dp",
-                    isInteger = false,
+                    step = 0.5f,
                     liveUpdateWhileDragging = true,
                     valueLabel = { "%.1f dp".format(Locale.ROOT, (it * 2f).roundToInt() / 2f) },
                     onValueChangeFinished = { v ->
@@ -1136,7 +1150,7 @@ fun BatteryPage(
                 HyperGoSliderItem(
                     title = stringResource(R.string.left_padding),
                     value = config.batteryPaddingStartDp.toFloat(),
-                    valueRange = -1f..16f,
+                    valueRange = 0f..16f,
                     defaultValue = -1f,
                     unitSuffix = "dp",
                     isInteger = true,
@@ -1148,7 +1162,7 @@ fun BatteryPage(
                 HyperGoSliderItem(
                     title = stringResource(R.string.right_padding),
                     value = config.batteryPaddingEndDp.toFloat(),
-                    valueRange = -1f..16f,
+                    valueRange = 0f..16f,
                     defaultValue = -1f,
                     unitSuffix = "dp",
                     isInteger = true,
@@ -1330,7 +1344,7 @@ fun BatteryInfoPage(
                         valueRange = 6.5f..14f,
                         defaultValue = 8.0f,
                         unitSuffix = "sp",
-                        isInteger = false,
+                        step = 0.5f,
                         liveUpdateWhileDragging = true,
                         valueLabel = { "%.1f sp".format(Locale.ROOT, (it * 2f).roundToInt() / 2f) },
                         onValueChangeFinished = { v ->

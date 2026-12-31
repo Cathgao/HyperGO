@@ -345,6 +345,8 @@
     <string name="clear">지우기</string>
     <string name="ok">확인</string>
     <string name="valid_range">유효 범위: %1$s</string>
+    <string name="slider_input_invalid">숫자를 입력하세요</string>
+    <string name="slider_input_adjusted">%1$s(으)로 설정됩니다</string>
     <string name="default_value">기본값</string>
     <string name="move_up">위로 이동</string>
     <string name="move_down">아래로 이동</string>

@@ -1,0 +1,110 @@
+package com.eggfine.hypergo.ui
+
+import com.eggfine.hypergo.ui.designsystem.SliderNumbers
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+class SliderNumbersTest {
+    private val offset = SliderNumbers(-8f..8f, 0.5f, unit = "dp")
+    private val size = SliderNumbers(1f..24f, 0.5f, default = 0f, unit = "sp")
+    private val opacity = SliderNumbers(0.3f..1f, 0.05f, scale = 100f, default = 1f, unit = "%")
+    private val padding = SliderNumbers(0f..24f, 1f, default = -1f, unit = "dp")
+    private val weight = SliderNumbers(100f..900f, 10f, default = 0f)
+
+    @Test
+    fun `half steps stay on wide ranges`() {
+        assertEquals("9.5", size.text(9.5f))
+        assertEquals("-7.5", offset.text(-7.5f))
+        assertEquals("-0.5", offset.text(-0.5f))
+        assertEquals("0", offset.text(-0f))
+        assertEquals("9", size.text(9f))
+        assertEquals("6.5 ~ 14", SliderNumbers(6.5f..14f, 0.5f).rangeText())
+    }
+
+    @Test
+    fun `a share is typed as the percentage that is shown`() {
+        assertEquals("85", opacity.text(0.85f))
+        assertEquals("30 ~ 100", opacity.rangeText())
+        for (typed in listOf("85", "85%", " 85 % ", "85.0", "85％", "85٪")) assertEquals(typed, 0.85f, opacity.enter(typed)!!, 0f)
+        assertEquals("102", SliderNumbers(0.7f..1.2f, 0.02f, 100f).text(1.02f))
+    }
+
+    @Test
+    fun `other ways to write a number`() {
+        for (typed in listOf("9.5", "9,5", "  9,5 ", "9.5sp", "9,5 SP", "٩٫٥", "９．５", "+9.5", "\u200E9.5")) assertEquals(typed, 9.5f, size.enter(typed)!!, 0f)
+        for (typed in listOf("-7.5", "-7,5 dp", "−7.5", "\u200F-7.5")) assertEquals(typed, -7.5f, offset.enter(typed)!!, 0f)
+        assertEquals(-0.5f, offset.enter("-,5")!!, 0f)
+        assertEquals(9f, size.enter("9.")!!, 0f)
+    }
+
+    @Test
+    fun `what is no number is refused`() {
+        for (typed in listOf("", " ", "-", ".", "abc", "1.2.3", "1,000.5", "5f", "0x10", "1e3", "NaN", "Infinity", "--5", "85%", "9 5")) {
+            assertNull(typed, size.enter(typed))
+            assertFalse(typed, size.changes(typed))
+        }
+    }
+
+    @Test
+    fun `a number outside the range or between two steps is moved and announced`() {
+        for ((typed, stored) in listOf("120" to 1f, "10" to 0.3f, "0.85" to 0.3f, "83" to 0.85f, "-85" to 0.3f, "9".repeat(60) to 1f)) {
+            assertEquals(typed, stored, opacity.enter(typed)!!, 0f)
+            assertTrue(typed, opacity.changes(typed))
+        }
+        for (typed in listOf("30", "85", "100", "85,0%")) assertFalse(typed, opacity.changes(typed))
+        assertEquals(9.5f, size.enter("9.4")!!, 0f)
+        assertEquals(460f, weight.enter("456")!!, 0f)
+    }
+
+    @Test
+    fun `the default is no place on the slider`() {
+        for ((numbers, stored) in listOf(size to 0f, padding to -1f, weight to 0f)) {
+            assertTrue(numbers.isUnset(stored))
+            assertEquals("", numbers.text(stored))
+            assertEquals(stored, numbers.place(stored), 0f)
+            assertEquals(stored, numbers.snap(stored), 0f)
+            assertEquals(stored, numbers.confirm(stored, "")!!, 0f)
+        }
+        assertEquals("0 ~ 24", padding.rangeText())
+        assertFalse(padding.isUnset(0f))
+        assertEquals("0", padding.text(0f))
+        assertNull("an emptied box is no default", padding.confirm(5f, ""))
+        // Who knows the old number may still type it.
+        assertEquals(-1f, padding.enter("-1")!!, 0f)
+        assertTrue(padding.changes("-1"))
+        assertEquals(0f, padding.enter("-3")!!, 0f)
+        // A default inside the range is an ordinary number.
+        assertFalse(opacity.isUnset(0.1f))
+        assertEquals("30", opacity.text(0.1f))
+    }
+
+    @Test
+    fun `an untouched number is kept even between two steps`() {
+        for ((numbers, stored) in listOf(size to 9.3f, offset to -7.4f, opacity to 0.83f, weight to 455f)) {
+            assertEquals(stored, numbers.confirm(numbers.place(stored), numbers.text(stored))!!, 0f)
+        }
+        assertEquals(10f, size.confirm(9.3f, "10")!!, 0f)
+    }
+
+    /** Without a step the box would offer other decimals than the row shows. */
+    @Test
+    fun `every slider names its step`() {
+        val calls = File("src/main/java").walkTopDown().filter { it.extension == "kt" }.flatMap { file ->
+            val text = file.readText()
+            Regex("""(?<!fun )HyperGoSliderItem\(""").findAll(text).map { found ->
+                var depth = 1
+                val end = (found.range.last + 1 until text.length).first { i ->
+                    when (text[i]) { '(' -> depth++; ')' -> depth-- }
+                    depth == 0
+                }
+                "${file.name}: ${text.substring(found.range.first, end)}"
+            }
+        }.toList()
+        assertTrue(calls.size > 60)
+        assertEquals(emptyList<String>(), calls.filterNot { "isInteger = true" in it || "step = " in it })
+    }
+}

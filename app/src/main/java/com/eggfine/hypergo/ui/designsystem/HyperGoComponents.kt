@@ -94,7 +94,9 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
@@ -117,6 +119,7 @@ import com.eggfine.flymex.FlymePanelButton
 import com.eggfine.flymex.FlymePanelInput
 import com.eggfine.flymex.FlymeSeekBar
 import com.eggfine.flymex.FlymeSheet
+import com.eggfine.flymex.LocalFlymeTones
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.AppTheme
 import com.eggfine.hypergo.data.RestartTarget
@@ -1503,6 +1506,25 @@ fun HyperGoConfirmDialog(
     )
 }
 
+/** A line under the input box of a dialog. */
+@Composable
+private fun DialogInputNote(text: String, isError: Boolean = false) = M3Text(
+    text = text,
+    fontSize = 13.sp,
+    color = when {
+        !isError -> LocalHyperGoColors.current.secondaryText
+        LocalFlymeControls.current -> LocalFlymeTones.current.error
+        else -> MaterialTheme.colorScheme.error
+    },
+    modifier = Modifier
+        .padding(start = 12.dp, top = 6.dp)
+        .semantics { liveRegion = LiveRegionMode.Polite }
+)
+
+/**
+ * [step] and [displayScale] decide how the value is shown, typed and rounded, see [SliderNumbers].
+ * A [defaultValue] below [valueRange] takes no place on the slider: the row shows its label, and the thumb waits at [unsetPosition].
+ */
 @Composable
 fun HyperGoSliderItem(
     title: String,
@@ -1514,6 +1536,9 @@ fun HyperGoSliderItem(
     defaultValue: Float? = null,
     unitSuffix: String = "",
     isInteger: Boolean = false,
+    step: Float = if (isInteger) 1f else 0.01f,
+    displayScale: Float = 1f,
+    unsetPosition: Float = valueRange.start,
     liveUpdateWhileDragging: Boolean = true,
     onLiveValueChange: ((Float) -> Unit)? = null,
     onValueChangeFinished: (Float) -> Unit
@@ -1522,9 +1547,11 @@ fun HyperGoSliderItem(
     val flyme = LocalFlymeControls.current
     val haptic = LocalHapticFeedback.current
 
-    var sliderPos by remember {
-        mutableFloatStateOf(value.coerceIn(valueRange.start, valueRange.endInclusive))
+    val numbers = remember(valueRange, step, displayScale, defaultValue, unitSuffix) {
+        SliderNumbers(valueRange, step, displayScale, defaultValue, unitSuffix)
     }
+
+    var sliderPos by remember { mutableFloatStateOf(numbers.place(value)) }
     var isDragging by remember { mutableStateOf(false) }
     var lastHapticStep by remember { mutableIntStateOf(sliderPos.roundToInt()) }
     var lastLiveDispatchMs by remember { mutableLongStateOf(0L) }
@@ -1532,7 +1559,7 @@ fun HyperGoSliderItem(
 
     LaunchedEffect(value) {
         if (!isDragging) {
-            val clamped = value.coerceIn(valueRange.start, valueRange.endInclusive)
+            val clamped = numbers.place(value)
             sliderPos = clamped
             lastHapticStep = clamped.roundToInt()
         }
@@ -1544,24 +1571,16 @@ fun HyperGoSliderItem(
     val resetTarget = defaultValue ?: valueRange.start.takeIf { it == 0f }
     val canReset = resetTarget != null && abs(sliderPos - resetTarget) > 0.005f
 
-    val formatEditableNumber: (Float) -> String = { v ->
-        if (isInteger || (valueRange.endInclusive - valueRange.start) >= 12f) {
-            v.roundToInt().toString()
-        } else {
-            val rounded = (v * 100f).roundToInt() / 100f
-            if (abs(rounded - rounded.roundToInt()) < 0.001f) {
-                rounded.roundToInt().toString()
-            } else {
-                rounded.toString()
-            }
-        }
-    }
+    val thumbPos = if (numbers.isUnset(sliderPos)) unsetPosition.coerceIn(valueRange) else sliderPos
+    val valueText = keepValueOrder(valueLabel(numbers.snap(sliderPos)))
 
     var exactInputDraft by remember { mutableStateOf(TextFieldValue("")) }
+    var exactInputFailed by remember { mutableStateOf(false) }
 
     val openExactInput = {
-        val initStr = formatEditableNumber(sliderPos)
+        val initStr = numbers.text(sliderPos)
         exactInputDraft = TextFieldValue(initStr, TextRange(0, initStr.length))
+        exactInputFailed = false
         showExactInputDialog = true
     }
 
@@ -1587,31 +1606,36 @@ fun HyperGoSliderItem(
 
     val handleDragFinished: () -> Unit = {
         isDragging = false
-        val finalVal = sliderPos.coerceIn(valueRange.start, valueRange.endInclusive)
-        onLiveValueChange?.invoke(finalVal)
-        onValueChangeFinished(finalVal)
+        // A touch that did not move the thumb leaves the default alone.
+        if (!numbers.isUnset(sliderPos)) {
+            val finalVal = sliderPos.coerceIn(valueRange.start, valueRange.endInclusive)
+            onLiveValueChange?.invoke(finalVal)
+            onValueChangeFinished(finalVal)
+        }
+    }
+
+    val setTo: (Float) -> Unit = { next ->
+        sliderPos = next
+        onLiveValueChange?.invoke(next)
+        onValueChangeFinished(next)
     }
 
     if (LocalFlymeControls.current) {
         FlymeSeekBar(
-            title, sliderPos, valueRange, keepValueOrder(valueLabel(sliderPos)),
+            title, thumbPos, valueRange, valueText,
             enabled, handleDragChange, handleDragFinished, openExactInput,
-            if (enabled && canReset && resetTarget != null) ({
-                sliderPos = resetTarget.coerceIn(valueRange)
-                onLiveValueChange?.invoke(sliderPos)
-                onValueChangeFinished(sliderPos)
-            }) else null,
+            if (enabled && canReset && resetTarget != null) ({ setTo(numbers.place(resetTarget)) }) else null,
             Modifier.hyperGoSearchHighlight(effectiveHighlight)
         )
     } else when (LocalUiStyle.current) {
         UiStyle.MIUIX -> {
             SliderPreference(
-                value = sliderPos,
+                value = thumbPos,
                 onValueChange = handleDragChange,
                 modifier = Modifier.hyperGoSearchHighlight(effectiveHighlight),
                 title = title,
                 summary = summary,
-                valueText = keepValueOrder(valueLabel(sliderPos)),
+                valueText = valueText,
                 endActions = if (resetTarget != null && canReset && enabled) {
                     {
                         MiuixIcon(
@@ -1625,10 +1649,7 @@ fun HyperGoSliderItem(
                                     interactionSource = remember { MutableInteractionSource() },
                                     indication = null
                                 ) {
-                                    val clamped = resetTarget.coerceIn(valueRange.start, valueRange.endInclusive)
-                                    sliderPos = clamped
-                                    onLiveValueChange?.invoke(clamped)
-                                    onValueChangeFinished(clamped)
+                                    setTo(numbers.place(resetTarget))
                                 }
                         )
                     }
@@ -1666,12 +1687,7 @@ fun HyperGoSliderItem(
                     }
                     if (resetTarget != null && canReset && enabled) {
                         M3IconButton(
-                            onClick = {
-                                val clamped = resetTarget.coerceIn(valueRange.start, valueRange.endInclusive)
-                                sliderPos = clamped
-                                onLiveValueChange?.invoke(clamped)
-                                onValueChangeFinished(clamped)
-                            },
+                            onClick = { setTo(numbers.place(resetTarget)) },
                             modifier = Modifier.size(28.dp)
                         ) {
                             M3Icon(
@@ -1682,7 +1698,7 @@ fun HyperGoSliderItem(
                         }
                     }
                     M3Text(
-                        text = keepValueOrder(valueLabel(sliderPos)),
+                        text = valueText,
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier
@@ -1692,7 +1708,7 @@ fun HyperGoSliderItem(
                 }
                 @Suppress("DEPRECATION")
                 M3Slider(
-                    value = sliderPos,
+                    value = thumbPos,
                     onValueChange = handleDragChange,
                     valueRange = valueRange,
                     enabled = enabled,
@@ -1710,22 +1726,22 @@ fun HyperGoSliderItem(
     }
 
     val commitExactInput = {
-        val parsed = exactInputDraft.text.trim().toFloatOrNull()
-        if (parsed != null) {
-            val clamped = parsed.coerceIn(valueRange.start, valueRange.endInclusive)
-            val normalized = if (isInteger) clamped.roundToInt().toFloat() else clamped
-            sliderPos = normalized
-            onLiveValueChange?.invoke(normalized)
-            onValueChangeFinished(normalized)
+        when (val entered = numbers.confirm(sliderPos, exactInputDraft.text)) {
+            null -> exactInputFailed = true
+            sliderPos -> showExactInputDialog = false
+            else -> {
+                setTo(entered)
+                showExactInputDialog = false
+            }
         }
-        showExactInputDialog = false
     }
 
-    val rangeText = "${formatEditableNumber(valueRange.start)} ~ ${formatEditableNumber(valueRange.endInclusive)}"
+    val rangeText = numbers.rangeText()
     val rangeHint = stringResource(
         R.string.valid_range,
         if (unitSuffix.isNotBlank()) "$rangeText $unitSuffix" else rangeText
     )
+    val adjusted = exactInputDraft.text.takeIf(numbers::changes)?.let(numbers::enter)
 
     HyperGoModalDialog(
         show = showExactInputDialog,
@@ -1735,8 +1751,11 @@ fun HyperGoSliderItem(
         content = {
             HyperGoDialogTextField(
                 value = exactInputDraft,
-                onValueChange = { exactInputDraft = it },
-                placeholder = formatEditableNumber(sliderPos),
+                onValueChange = {
+                    if (it.text != exactInputDraft.text) exactInputFailed = false
+                    exactInputDraft = it
+                },
+                placeholder = numbers.text(sliderPos).ifEmpty { valueText },
                 keyboardOptions = KeyboardOptions(
                     keyboardType = if (isInteger) KeyboardType.Number else KeyboardType.Decimal,
                     imeAction = ImeAction.Done
@@ -1745,6 +1764,11 @@ fun HyperGoSliderItem(
                 singleLine = true,
                 modifier = Modifier.focusRequester(focusRequester)
             )
+            if (exactInputFailed) {
+                DialogInputNote(stringResource(R.string.slider_input_invalid), isError = true)
+            } else if (adjusted != null) {
+                DialogInputNote(stringResource(R.string.slider_input_adjusted, keepValueOrder(valueLabel(adjusted))))
+            }
         },
         actions = {
             if (resetTarget != null) {
@@ -1752,10 +1776,7 @@ fun HyperGoSliderItem(
                     text = stringResource(R.string.default_value),
                     isPrimary = false,
                     onClick = {
-                        val clamped = resetTarget.coerceIn(valueRange.start, valueRange.endInclusive)
-                        sliderPos = clamped
-                        onLiveValueChange?.invoke(clamped)
-                        onValueChangeFinished(clamped)
+                        setTo(numbers.place(resetTarget))
                         showExactInputDialog = false
                     },
                     modifier = Modifier.weight(1f)
