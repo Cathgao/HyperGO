@@ -48,7 +48,7 @@ class ImportSelectionTest {
         val named = mine.copy(system = mine.system.run { copy(shareSearchNfc = shareSearchNfc.copy(appIconNames = "com.a\tA")) })
         val draft = Sharing.draft(named, HyperGoSubPage.SHARE_SEARCH, emptyList())
         val names = draft.entries.single { it.titleRes == R.string.rename_app_icons }
-        assertTrue(Sharing.isPersonal(names))
+        assertTrue(Sharing.isPersonal(names, named))
         assertFalse(names in draft.selected)
         val withoutNames = Sharing.create(Sharing.draft(ConfigSnapshot(), HyperGoSubPage.SHARE_SEARCH, emptyList()))
         assertTrue(Sharing.preview(withoutNames, named).changes.isEmpty())

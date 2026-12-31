@@ -6,6 +6,7 @@ import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.RestartScope
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
+import com.eggfine.hypergo.hook.core.packageList
 import com.eggfine.hypergo.ui.HyperGoSubPage
 
 /** Both config trees, so one entry type can describe a setting from either of them. */
@@ -26,6 +27,22 @@ class SettingSwitch internal constructor(
     val turn: (ConfigSnapshot, Boolean) -> ConfigSnapshot
 )
 
+/**
+ * How many things in a value say something about the phone or its owner: what the user typed in, or which apps they have.
+ * Only asked for values that are not at their default. Such a setting is shared when the user selects it, and a report
+ * just has the number.
+ */
+internal typealias PersonalCount<V> = (V) -> Int
+
+/** Looks, formats and choices that HyperGO offers. */
+internal val NOTHING_PERSONAL: PersonalCount<Any?> = { 0 }
+
+/** One thing in the words of the user, or one that belongs to this phone. */
+internal val OWN_TEXT: PersonalCount<Any?> = { 1 }
+
+/** The apps in a list that the user typed or chose. */
+internal val APP_LIST: PersonalCount<String> = { packageList(it).size.coerceAtLeast(1) }
+
 /** One user-facing setting: where it lives, what it needs, and how to read, compare and restore it. */
 class SettingEntry internal constructor(
     val page: HyperGoSubPage,
@@ -43,6 +60,9 @@ class SettingEntry internal constructor(
     private val same: (ConfigSnapshot, ConfigSnapshot) -> Boolean,
     private val copy: (into: ConfigSnapshot, from: ConfigSnapshot) -> ConfigSnapshot,
     private val label: (Resources, ConfigSnapshot) -> String,
+    private val value: (ConfigSnapshot) -> Any?,
+    /** `null` when the entry does not say, which is only right for numbers, switches and choices. */
+    private val personal: ((ConfigSnapshot) -> Int)?,
     private val switchState: ((ConfigSnapshot) -> Boolean)?,
     /** For a plain switch, to turn it from another place than its page. */
     val switch: SettingSwitch?
@@ -61,6 +81,13 @@ class SettingEntry internal constructor(
     fun differs(a: ConfigSnapshot, b: ConfigSnapshot): Boolean = !same(a, b)
 
     fun isModified(config: ConfigSnapshot): Boolean = differs(config, DEFAULTS)
+
+    /** How many personal things [config] has in this setting, see [PersonalCount]. */
+    fun personalCount(config: ConfigSnapshot): Int = if (isModified(config)) personal?.invoke(config) ?: 0 else 0
+
+    /** Whether it holds text, a list or the like, but nobody has said if that is personal. */
+    internal val lacksPersonalCount: Boolean
+        get() = personal == null && value(DEFAULTS).let { it !is Boolean && it !is Number && it !is Enum<*> }
 
     /** Copies only this setting from [from] into [into]. */
     fun copyInto(into: ConfigSnapshot, from: ConfigSnapshot): ConfigSnapshot = copy(into, from)
@@ -118,6 +145,8 @@ internal class SettingSection<C>(
         alsoOn: Map<HyperGoSubPage, (ConfigSnapshot) -> Boolean> = emptyMap(),
         isOn: ((V) -> Boolean)? = null,
         switch: SettingSwitch? = null,
+        /** Has to be given for everything but numbers, switches and choices, see [SettingEntry.lacksPersonalCount]. */
+        personal: PersonalCount<V>? = null,
         label: Resources.(V) -> String
     ) {
         out += SettingEntry(
@@ -132,6 +161,8 @@ internal class SettingSection<C>(
             same = { a, b -> read(a).get() == read(b).get() },
             copy = { into, from -> write(into, read(into).set(read(from).get())) },
             label = { resources, config -> resources.label(read(config).get()) },
+            value = { read(it).get() },
+            personal = personal?.let { count -> { config -> count(read(config).get()) } },
             switchState = isOn?.let { on -> { config -> on(read(config).get()) } },
             switch = switch
         )
@@ -157,6 +188,6 @@ internal class SettingSection<C>(
         entry(title, get, set) { index -> getString(options.getOrElse(index) { options[0] }) }
 
     /** Free text; blank means the system decides. */
-    fun text(@StringRes title: Int, get: C.() -> String, set: C.(String) -> C) =
-        entry(title, get, set) { value -> value.ifBlank { getString(R.string.default_value) } }
+    fun text(@StringRes title: Int, personal: PersonalCount<String>, get: C.() -> String, set: C.(String) -> C) =
+        entry(title, get, set, personal = personal) { value -> value.ifBlank { getString(R.string.default_value) } }
 }

@@ -1,6 +1,5 @@
 package com.eggfine.hypergo.ui.share
 
-import com.eggfine.hypergo.R
 import com.eggfine.hypergo.alive.AliveDesign
 import com.eggfine.hypergo.data.BackupContent
 import com.eggfine.hypergo.data.CustomLight
@@ -21,29 +20,6 @@ object Sharing {
     /** They look after HyperGO itself on this phone. */
     private val OWN_PAGES = setOf(HyperGoSubPage.SCOPE_HOT_RELOAD, HyperGoSubPage.ADVANCED_TOOLS)
 
-    /** What the user typed in, or what says something about the phone or its owner. */
-    private val PERSONAL = setOf(
-        HyperGoSubPage.HYPER_AI to R.string.super_xiaoai_custom_search_url,
-        HyperGoSubPage.SHARE_SEARCH to R.string.custom_search_engine_url_template,
-        HyperGoSubPage.SHARE_SEARCH to R.string.rename_app_icons,
-        HyperGoSubPage.LOCK_PRIVACY to R.string.packages_allowed_read_clipboard_in_background,
-        // Another phone needs other values, and the wrong ones can bring it the wrong system update.
-        HyperGoSubPage.PACKAGE_INSTALLER to R.string.custom_installer_package_name,
-        HyperGoSubPage.APP_STORE to R.string.app_store_device_spoofing,
-        HyperGoSubPage.UPDATER to R.string.spoof_device_codename_mod_device,
-        HyperGoSubPage.UPDATER to R.string.spoof_android_version,
-        HyperGoSubPage.UPDATER to R.string.spoof_hyperos_xms_version,
-        HyperGoSubPage.MY_DEVICE to R.string.my_device_title_text,
-        HyperGoSubPage.MY_DEVICE to R.string.my_device_version_text,
-        HyperGoSubPage.MY_DEVICE to R.string.my_device_update_text,
-        HyperGoSubPage.MY_DEVICE to R.string.my_device_name,
-        HyperGoSubPage.MY_DEVICE to R.string.my_device_storage,
-        HyperGoSubPage.MY_DEVICE to R.string.my_device_os_version,
-        HyperGoSubPage.MY_DEVICE to R.string.my_device_specs_name,
-        HyperGoSubPage.MY_DEVICE to R.string.my_device_processor,
-        HyperGoSubPage.MY_DEVICE to R.string.my_device_rows
-    )
-
     /** What makes up the look of a page, but has pages of its own. */
     private val RELATED = mapOf(
         HyperGoSubPage.DUAL_ROW to setOf(HyperGoSubPage.CLOCK, HyperGoSubPage.FUSED_ICON, HyperGoSubPage.LAYOUT)
@@ -51,8 +27,8 @@ object Sharing {
 
     fun canShare(page: HyperGoSubPage): Boolean = page !in OWN_PAGES && SettingCatalog.onPage(page).isNotEmpty()
 
-    fun isPersonal(entry: SettingEntry): Boolean =
-        entry === SettingCatalog.savedLooksEntry || (entry.page to entry.titleRes) in PERSONAL
+    /** Whether [config] has something in [entry] that the user typed in, or that says something about the phone or its owner. */
+    fun isPersonal(entry: SettingEntry, config: ConfigSnapshot): Boolean = entry.personalCount(config) > 0
 
     /** The risk of having [entry] as it is in [config]. */
     fun riskOf(entry: SettingEntry, config: ConfigSnapshot): RiskySetting? {
@@ -61,7 +37,7 @@ object Sharing {
     }
 
     /** Neither risky nor personal, so it may be selected without a look at it. */
-    fun isPlain(entry: SettingEntry, config: ConfigSnapshot) = !isPersonal(entry) && riskOf(entry, config) == null
+    fun isPlain(entry: SettingEntry, config: ConfigSnapshot) = !isPersonal(entry, config) && riskOf(entry, config) == null
 
     /** What can be shared of [page], or of everything. */
     fun draft(config: ConfigSnapshot, page: HyperGoSubPage?, lights: List<CustomLight>, wallpapers: List<AliveDesign> = emptyList()): ShareDraft {
@@ -127,6 +103,7 @@ object Sharing {
         // packs several rows into one key. Never replace an entire object for one selected row.
         val source = configOf(shared.values)
         val changes = SettingCatalog.shareEntries.filter { entry ->
+            // A whole page without a list may just as well mean that the sender left the list out, so the own one is not touched.
             entry.page !in OWN_PAGES && entry.differs(current, source) &&
                 (entry.isModified(source) || entry.page in pages && isPlain(entry, current))
         }
