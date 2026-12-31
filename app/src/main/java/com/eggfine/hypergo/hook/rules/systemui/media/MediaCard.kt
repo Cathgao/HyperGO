@@ -73,6 +73,7 @@ internal class MediaCard(
             // It is gone while a video is cast as well.
             val isCasting = ReflectHelper.getFieldValue<Boolean>(owner, "isCastingVideo") == true
             face.output?.visibility = if (isHidden || isCasting) View.GONE else View.VISIBLE
+            face.keepTextFromEdge(isHidden)
         }
     }
 
@@ -155,6 +156,9 @@ internal class MediaFace private constructor(val holder: Any, private val backgr
     val output = view<View>("seamless")
     var isOutputHidden = false
 
+    /** The distance that HyperOS gives title and artist while there is no button after them. */
+    private val ownDistances = HashMap<View, Int>()
+
     private val outline = Outline()
     private val drawable = CoverDrawable(::corner)
 
@@ -200,6 +204,22 @@ internal class MediaFace private constructor(val holder: Any, private val backgr
         return made as ViewGroup.LayoutParams
     }
 
+    /** Without the button, title and artist end where it did instead of right at the round edge of the card. */
+    fun keepTextFromEdge(isOutputHidden: Boolean) {
+        val edge = (output?.layoutParams as? ViewGroup.MarginLayoutParams)?.marginEnd ?: return
+        for (text in listOfNotNull(title, artist)) {
+            val params = text.layoutParams
+            val now = ReflectHelper.getFieldValue<Int>(params, DISTANCE) ?: continue
+            val wanted = if (isOutputHidden) {
+                ownDistances.getOrPut(text) { now }
+                edge
+            } else {
+                ownDistances.remove(text) ?: continue
+            }
+            if (now != wanted && ReflectHelper.setFieldValue(params, DISTANCE, wanted)) text.layoutParams = params
+        }
+    }
+
     /** Says whether there was a cover. */
     fun bare(): Boolean {
         if (!isCovered) return false
@@ -222,6 +242,9 @@ internal class MediaFace private constructor(val holder: Any, private val backgr
 
     companion object {
         private const val OPAQUE = 0xFF shl 24
+
+        /** Of the layout, for a neighbour that is gone. */
+        private const val DISTANCE = "goneEndMargin"
 
         /** Stronger than those of HyperOS, as a cover is never as even as its background. */
         const val TITLE = -1

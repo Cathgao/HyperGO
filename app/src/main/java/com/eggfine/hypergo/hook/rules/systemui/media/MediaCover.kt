@@ -47,6 +47,37 @@ internal class CoverMaker(private val main: Handler) {
     }
 }
 
+/** What lies on top of one another while it fades in, the lowest first. Without anything of Android. */
+internal class Fades<T : Any>(private val millis: Float) {
+    private class Entry<T>(val item: T, val since: Long?)
+
+    private val entries = ArrayList<Entry<T>>()
+    val last: T? get() = entries.lastOrNull()?.item
+    val isMoving get() = entries.size > 1
+
+    /** The first one is there at once. One that is still on its way when the next comes goes on below it. */
+    fun add(item: T, now: Long) {
+        // Out of sight nothing asks for the shares, while one song follows another.
+        settle(now, true)
+        entries += Entry(item, now.takeIf { entries.isNotEmpty() })
+    }
+
+    fun clear() = entries.clear()
+
+    /** Hands all that can be seen to [use], with shares of 0 to 1. */
+    fun each(now: Long, isAnimated: Boolean, use: (T, Float) -> Unit) {
+        settle(now, isAnimated)
+        for (entry in entries) use(entry.item, share(entry, now, isAnimated))
+    }
+
+    /** Drops what is covered altogether. */
+    private fun settle(now: Long, isAnimated: Boolean) =
+        entries.subList(0, entries.indexOfLast { share(it, now, isAnimated) >= 1f }.coerceAtLeast(0)).clear()
+
+    private fun share(entry: Entry<T>, now: Long, isAnimated: Boolean): Float =
+        if (entry.since == null || !isAnimated) 1f else ((now - entry.since) / millis).coerceIn(0f, 1f)
+}
+
 /** Fills the card with a prepared cover, and fades from one to the next. */
 internal class CoverDrawable(private val corner: () -> Float) : Drawable() {
     private class Layer(val picture: Bitmap) {
@@ -64,40 +95,32 @@ internal class CoverDrawable(private val corner: () -> Float) : Drawable() {
     }
 
     private val shade = Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG)
-    private var old: Layer? = null
-    private var now: Layer? = null
-    private var since = 0L
+
+    /** The first cover does not fade in, as the text on it turns white at once. */
+    private val layers = Fades<Layer>(FADE)
 
     fun show(picture: Bitmap) {
-        if (now?.picture === picture) return
-        old = now
-        now = Layer(picture).also { it.fit(bounds) }
-        since = SystemClock.uptimeMillis()
+        if (layers.last?.picture === picture) return
+        layers.add(Layer(picture).also { it.fit(bounds) }, SystemClock.uptimeMillis())
         invalidateSelf()
     }
 
     /** The next cover comes up on its own instead of taking over from one that is long gone. */
-    fun forget() {
-        old = null
-        now = null
-    }
+    fun forget() = layers.clear()
 
     override fun onBoundsChange(bounds: Rect) {
-        old?.fit(bounds)
-        now?.fit(bounds)
+        layers.each(SystemClock.uptimeMillis(), true) { layer, _ -> layer.fit(bounds) }
         shade.shader = LinearGradient(0f, bounds.top.toFloat(), 0f, bounds.bottom.toFloat(), 0, SHADE shl 24, Shader.TileMode.CLAMP)
     }
 
     override fun draw(canvas: Canvas) {
-        val layer = now ?: return
-        val share = if (ValueAnimator.areAnimatorsEnabled()) ((SystemClock.uptimeMillis() - since) / FADE).coerceIn(0f, 1f) else 1f
-        if (share >= 1f) old = null
+        if (layers.last == null) return
         val radius = corner()
-        old?.let { fill(canvas, radius, it.paint, 255) }
-        fill(canvas, radius, layer.paint, (share * 255).roundToInt())
-        // While the first cover comes up, its shade comes with it.
-        fill(canvas, radius, shade, if (old != null) 255 else (share * 255).roundToInt())
-        if (share < 1f) invalidateSelf()
+        layers.each(SystemClock.uptimeMillis(), ValueAnimator.areAnimatorsEnabled()) { layer, share ->
+            fill(canvas, radius, layer.paint, (share * 255).roundToInt())
+        }
+        fill(canvas, radius, shade, 255)
+        if (layers.isMoving) invalidateSelf()
     }
 
     private fun fill(canvas: Canvas, radius: Float, paint: Paint, alpha: Int) {

@@ -107,4 +107,47 @@ class MediaCardTest {
         assertEquals(MediaProgress.SYSTEM, MediaProgress.clean(7))
         assertEquals(MediaProgress.WAVE, MediaProgress.clean(2))
     }
+
+    private fun Fades<String>.at(now: Long, isAnimated: Boolean = true) = buildList { each(now, isAnimated) { item, share -> add(item to share) } }
+
+    @Test
+    fun firstCoverIsThereAtOnce() {
+        val fades = Fades<String>(400f)
+        fades.add("a", 1000)
+        assertEquals(listOf("a" to 1f), fades.at(1000))
+        assertFalse(fades.isMoving)
+        fades.clear()
+        fades.add("b", 5000)
+        assertEquals(listOf("b" to 1f), fades.at(5000))
+    }
+
+    @Test
+    fun skippingDuringAFadeGoesOnFromThere() {
+        val fades = Fades<String>(400f)
+        fades.add("a", 0)
+        fades.add("b", 1000)
+        assertEquals(listOf("a" to 1f, "b" to 0.5f), fades.at(1200))
+        fades.add("c", 1200)
+        assertEquals(listOf("a" to 1f, "b" to 0.5f, "c" to 0f), fades.at(1200))
+        assertEquals(listOf("a" to 1f, "b" to 0.75f, "c" to 0.25f), fades.at(1300))
+        assertEquals(listOf("b" to 1f, "c" to 0.5f), fades.at(1400))
+        assertEquals(listOf("c" to 1f), fades.at(1600))
+        assertFalse(fades.isMoving)
+    }
+
+    @Test
+    fun coversDoNotPileUpOutOfSight() {
+        val fades = Fades<String>(400f)
+        for (i in 0..50) fades.add("$i", i * 1000L)
+        assertEquals(listOf("49" to 1f, "50" to 0f), fades.at(50_000))
+    }
+
+    @Test
+    fun coversChangeAtOnceWithoutAnimations() {
+        val fades = Fades<String>(400f)
+        fades.add("a", 0)
+        fades.add("b", 1000)
+        assertEquals(listOf("b" to 1f), fades.at(1000, isAnimated = false))
+        assertFalse(fades.isMoving)
+    }
 }
