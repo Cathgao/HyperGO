@@ -466,6 +466,10 @@
     <string name="value_default_100_percent" formatted="false">100% (default)</string>
     <string name="row_vertical_position">Row vertical position</string>
     <string name="row_vertical_position_summary">Positive values move down, negative values move up. The status bar on the lock screen moves along, Control Center stays the same</string>
+    <string name="row_left_margin">Row left margin</string>
+    <string name="row_left_margin_summary">Changes the space to the left edge of the screen, on the lock screen too. Negative values move towards the edge, positive values towards the middle. Round corners can cover content too close to the edge</string>
+    <string name="row_right_margin">Row right margin</string>
+    <string name="row_right_margin_summary">Changes the space to the right edge of the screen, on the lock screen too. At least 12dp remain for the dot that shows camera and microphone use</string>
     <string name="page_dual_row">Two rows</string>
     <string name="fused_icon">Combined icon</string>
     <string name="fused_icon_summary">Battery, Wi-Fi and signal of both SIMs in one icon, in the place of the battery</string>
@@ -616,6 +620,8 @@
     <string name="value_default_0dp">0dp (default)</string>
     <string name="down_dp">Down %1$sdp</string>
     <string name="up_dp">Up %1$sdp</string>
+    <string name="outward_dp">%1$sdp outward</string>
+    <string name="inward_dp">%1$sdp inward</string>
 
     <!-- Status bar: clock, mobile, signal, Wi-Fi, battery -->
     <string name="center_shade_clock">Center large notification clock</string>

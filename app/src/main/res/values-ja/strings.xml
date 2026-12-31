@@ -466,6 +466,10 @@
     <string name="value_default_100_percent" formatted="false">100%（デフォルト）</string>
     <string name="row_vertical_position">全体の上下位置</string>
     <string name="row_vertical_position_summary">正の値で下、負の値で上に移動します。ロック画面のステータスバーも一緒に動き、コントロールセンターは変わりません</string>
+    <string name="row_left_margin">全体の左余白</string>
+    <string name="row_left_margin_summary">画面の左端からの距離を調整します。ロック画面にも適用されます。負の値で端に、正の値で中央に近づきます。端に近すぎると、画面の角丸で一部が隠れることがあります</string>
+    <string name="row_right_margin">全体の右余白</string>
+    <string name="row_right_margin_summary">画面の右端からの距離を調整します。ロック画面にも適用されます。カメラとマイクの使用を示す点のために、12dpは残ります</string>
     <string name="page_dual_row">2段表示</string>
     <string name="fused_icon">まとめアイコン</string>
     <string name="fused_icon_summary">バッテリー、Wi-Fi、両方の SIM の電波を 1 つのアイコンにまとめ、バッテリーの場所に表示します</string>
@@ -616,6 +620,8 @@
     <string name="value_default_0dp">0dp（デフォルト）</string>
     <string name="down_dp">下へ%1$sdp</string>
     <string name="up_dp">上へ%1$sdp</string>
+    <string name="outward_dp">外側へ%1$sdp</string>
+    <string name="inward_dp">内側へ%1$sdp</string>
 
     <!-- Status bar: clock, mobile, signal, Wi-Fi, battery -->
     <string name="center_shade_clock">通知パネルの大時計を中央に表示</string>

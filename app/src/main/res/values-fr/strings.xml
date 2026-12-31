@@ -466,6 +466,10 @@
     <string name="value_default_100_percent" formatted="false">100 % (par défaut)</string>
     <string name="row_vertical_position">Position verticale de la ligne</string>
     <string name="row_vertical_position_summary">Une valeur positive déplace vers le bas, une valeur négative vers le haut. La barre d’état de l’écran de verrouillage suit, le centre de contrôle ne change pas</string>
+    <string name="row_left_margin">Marge gauche de la ligne</string>
+    <string name="row_left_margin_summary">Modifie la distance au bord gauche de l’écran, y compris sur l’écran de verrouillage. Une valeur négative rapproche du bord, une valeur positive du centre. Trop près du bord, les coins arrondis peuvent masquer une partie du contenu</string>
+    <string name="row_right_margin">Marge droite de la ligne</string>
+    <string name="row_right_margin_summary">Modifie la distance au bord droit de l’écran, y compris sur l’écran de verrouillage. Au moins 12 dp restent libres pour le point qui signale la caméra et le micro</string>
     <string name="page_dual_row">Deux lignes</string>
     <string name="fused_icon">Icône combinée</string>
     <string name="fused_icon_summary">Batterie, Wi-Fi et signal des deux SIM en une icône, à la place de la batterie</string>
@@ -616,6 +620,8 @@
     <string name="value_default_0dp">0 dp (par défaut)</string>
     <string name="down_dp">%1$s dp plus bas</string>
     <string name="up_dp">%1$s dp plus haut</string>
+    <string name="outward_dp">%1$s dp vers l’extérieur</string>
+    <string name="inward_dp">%1$s dp vers l’intérieur</string>
 
     <!-- Status bar: clock, mobile, signal, Wi-Fi, battery -->
     <string name="center_shade_clock">Centrer la grande horloge du volet de notifications</string>

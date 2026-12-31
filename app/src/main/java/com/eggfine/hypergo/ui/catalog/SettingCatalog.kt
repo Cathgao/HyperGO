@@ -207,6 +207,15 @@ private fun times(value: Float): String = "%.2fx".format(Locale.ROOT, value)
 private fun Resources.spOrDefault(value: Float, min: Float): String =
     if (value < min) getString(R.string.default_value) else "%.1f sp".format(Locale.ROOT, half(value))
 
+private fun Resources.marginChange(value: Float): String {
+    val amount = abs(value).let { if (it % 1f == 0f) it.toInt().toString() else it.toString() }
+    return when {
+        value > 0f -> getString(R.string.inward_dp, amount)
+        value < 0f -> getString(R.string.outward_dp, amount)
+        else -> getString(R.string.value_default_0dp)
+    }
+}
+
 private fun halfDp(value: Float): String = "%.1f dp".format(Locale.ROOT, half(value))
 
 private fun Resources.dpOrDefault(value: Int): String =
@@ -228,6 +237,8 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
                 else -> getString(R.string.value_default_0dp)
             }
         }
+        entry(R.string.row_left_margin, { rowLeftMarginDp }, { copy(rowLeftMarginDp = it) }) { marginChange(it) }
+        entry(R.string.row_right_margin, { rowRightMarginDp }, { copy(rowRightMarginDp = it) }) { marginChange(it) }
         switch(R.string.ignore_system_icon_hiding, { ignoreSysIconHide }, { copy(ignoreSysIconHide = it) })
         entry(R.string.maximum_notification_icons, { notifMaxIcons }, { copy(notifMaxIcons = it) }) {
             if (it == 0) getString(R.string.default_value) else getString(R.string.value_count, it.toString())

@@ -95,10 +95,12 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.eggfine.hypergo.R
@@ -1902,14 +1904,12 @@ fun TrueHyperOsStatusBarPreview(
                 val stripHeightPx = (realStatusBarHeightPx * scale).coerceAtLeast(with(density) { 30.dp.toPx() })
                 val stripHeightDp = with(density) { stripHeightPx.toDp() }
 
-                val physPadStartPx = with(density) {
-                    (if (config.clockEnabled && config.clockPaddingStartDp >= 0) {
-                        14f + config.clockPaddingStartDp
-                    } else {
-                        18f
-                    }).dp.toPx()
-                }
-                val physPadEndPx = with(density) { 18.dp.toPx() }
+                val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+                val startMarginDp = if (isRtl) config.rowRightMarginDp else config.rowLeftMarginDp
+                val endMarginDp = if (isRtl) config.rowLeftMarginDp else config.rowRightMarginDp
+                val startPadDp = if (config.clockEnabled && config.clockPaddingStartDp >= 0) 14f + config.clockPaddingStartDp else 18f
+                val physPadStartPx = with(density) { (startPadDp + startMarginDp).coerceAtLeast(0f).dp.toPx() }
+                val physPadEndPx = with(density) { (18f + endMarginDp).coerceAtLeast(12f).dp.toPx() }
                 val scaledPadStartDp = with(density) { (physPadStartPx * scale).toDp() }
                 val scaledPadEndDp = with(density) { (physPadEndPx * scale).toDp() }
 
