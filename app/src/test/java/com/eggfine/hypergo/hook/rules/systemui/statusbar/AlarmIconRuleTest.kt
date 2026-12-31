@@ -48,6 +48,12 @@ class AlarmIconRuleTest {
         assertEquals(Answer(false), at(now + 8 * hour, isSet = false))
         assertEquals(Answer(true), at(now + 8 * hour, hours = 0))
         assertEquals(Answer(false), at(now + 8 * hour, hours = 0, isSet = false))
-        assertEquals(Answer(true), at(null))
+        assertEquals(Answer(true), AlarmIconRule.at(now, true, null, 1, isTimeKnown = false))
+    }
+
+    @Test
+    fun `the icon does not come back for a moment when the last alarm is deleted`() {
+        assertEquals(Answer(false), at(null))
+        assertEquals("without a limit the system decides", Answer(true), at(null, hours = 0))
     }
 }

@@ -62,6 +62,10 @@ class IconTunerAndOrderStrategy : HookStrategy {
     @Volatile
     private var nextAlarmRef: WeakReference<Any>? = null
 
+    /** Set once the system had a time for an alarm. Before that, no time may just as well mean that the clock app keeps it to itself. */
+    @Volatile
+    private var tellsAlarmTimes = false
+
     /** When [alarmTimer] runs. There is only ever this one timer, and it does not wake the phone. */
     @Volatile
     private var alarmLookAt: Long? = null
@@ -390,15 +394,21 @@ class IconTunerAndOrderStrategy : HookStrategy {
         isAlarmSet = isSet
         val alarms = ReflectHelper.getFieldValue<Context>(ctrl, "mContext")?.getSystemService(AlarmManager::class.java) ?: return isSet
         val ringsAt = if (isSet && hoursBefore > 0) nextAlarm(alarms)?.triggerTime else null
-        val answer = AlarmIconRule.at(System.currentTimeMillis(), isSet, ringsAt, hoursBefore)
+        val answer = AlarmIconRule.at(System.currentTimeMillis(), isSet, ringsAt, hoursBefore, isTimeKnown = tellsAlarmTimes)
         // Without the timer the icon would stay away for good.
         return if (setAlarmTimer(alarms, answer.nextLookAt)) answer.isShown else isSet
     }
 
     /** System UI knows which user is in front, while [AlarmManager] only tells the alarm of the first one. */
     private fun nextAlarm(alarms: AlarmManager): AlarmManager.AlarmClockInfo? {
-        val controller = nextAlarmRef?.get() ?: return runCatching { alarms.nextAlarmClock }.getOrNull()
-        return ReflectHelper.getFieldValue(controller, "mNextAlarm")
+        val controller = nextAlarmRef?.get()
+        val next = if (controller != null) {
+            ReflectHelper.getFieldValue<AlarmManager.AlarmClockInfo>(controller, "mNextAlarm")
+        } else {
+            runCatching { alarms.nextAlarmClock }.getOrNull()
+        }
+        if (next != null) tellsAlarmTimes = true
+        return next
     }
 
     private fun setAlarmTimer(alarms: AlarmManager, at: Long?): Boolean {
