@@ -37,7 +37,6 @@ class LeftAndCompoundIconStrategy : HookStrategy {
 
     private val mainHandler = Handler(Looper.getMainLooper())
     private val compoundStates = ConcurrentHashMap<String, Boolean>()
-    private val inCompoundSync = ThreadLocal.withInitial { false }
 
     @Volatile
     private var tintedFactoryRef: WeakReference<Any>? = null
@@ -163,7 +162,7 @@ class LeftAndCompoundIconStrategy : HookStrategy {
                     if (ctrl != null) {
                         iconCtrlRef = WeakReference(ctrl)
                     }
-                    if (inCompoundSync.get() == true) {
+                    if (isChoosing) {
                         return@hookSafe chain.proceed()
                     }
                     val slot = chain.getArg(0) as? String ?: return@hookSafe chain.proceed()
@@ -628,5 +627,9 @@ class LeftAndCompoundIconStrategy : HookStrategy {
     companion object {
         const val LEFT_HOST_TAG = "hypergo_left_status_icon_host"
         private val MODERN_SLOTS = listOf("wifi", "mobile")
+        private val inCompoundSync = ThreadLocal.withInitial { false }
+
+        /** Whether the visibility that is being set comes from the choice of the combined icon, not from the system. */
+        val isChoosing: Boolean get() = inCompoundSync.get() == true
     }
 }
