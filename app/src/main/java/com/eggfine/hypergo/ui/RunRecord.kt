@@ -5,6 +5,7 @@ import com.eggfine.hypergo.data.FeatureReport
 import com.eggfine.hypergo.data.HookReports
 import com.eggfine.hypergo.data.PausedTarget
 import com.eggfine.hypergo.data.ProcessReport
+import com.eggfine.hypergo.hook.core.HookReport
 import com.eggfine.hypergo.hook.core.HookReport.State
 import com.eggfine.hypergo.ui.catalog.ConfigSnapshot
 import com.eggfine.hypergo.ui.catalog.SettingCatalog
@@ -53,7 +54,10 @@ class RunRecord(
         val state: State get() = report.state
 
         /** Errors while it runs leave the rest of the feature working; one at the start leaves nothing of it. */
-        val isNotWorking: Boolean get() = state != State.FAILED || report.hooks == 0
+        val isNotWorking: Boolean get() = state != State.FAILED || failedToStart
+
+        val failedToStart: Boolean
+            get() = state == State.FAILED && report.hooks == 0 && report.errors.any { it.where == HookReport.INSTALL }
         val failures: Int get() = report.errors.sumOf { it.count }
 
         /** For the developer. */

@@ -148,7 +148,7 @@ class HookConfigStore(private val module: XposedModule) {
         return {
             if (!isInstalled) {
                 isInstalled = true
-                if (feature != null) HookReport.record(feature) { install() } else install()
+                if (feature != null) HookReport.recordLate(feature, install) else install()
             }
         }
     }

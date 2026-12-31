@@ -22,7 +22,7 @@ class RunRecordTest {
     private val recents = SystemModulesConfig().let { it.copy(gestureNav = it.gestureNav.copy(hideRecentsClearButton = true)) }
 
     private fun feature(id: String, state: State, hooks: Int = 0) = FeatureReport(
-        id, state, hooks, emptyList(), if (state == State.FAILED) listOf(FeatureError("install", "Exception", 1)) else emptyList()
+        id, state, hooks, emptyList(), if (state == State.FAILED) listOf(FeatureError(if (hooks == 0) "install" else "a_hook", "Exception", 1)) else emptyList()
     )
 
     private fun process(vararg features: FeatureReport, name: String = SYSTEM_UI, started: Long = 100, isAlive: Boolean = true) =
@@ -124,6 +124,12 @@ class RunRecordTest {
         val state = state(paused = listOf(PausedTarget(SYSTEM_UI, 1, 3, "")))
         assertTrue(state.mayNotWork(HyperGoSubPage.CLOCK))
         assertFalse(state.mayNotWork(HyperGoSubPage.WIFI))
+    }
+
+    @Test
+    fun `a hook that fails later is no failure at the start`() {
+        val late = FeatureReport(CLOCK, State.FAILED, 0, emptyList(), listOf(FeatureError("clock_text", "Exception", 1)))
+        assertEquals(0, state(process(late)).notWorkingCount)
     }
 
     @Test

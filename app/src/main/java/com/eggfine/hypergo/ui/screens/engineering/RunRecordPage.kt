@@ -305,7 +305,7 @@ private fun PausedCard(name: String, details: String, onResume: () -> Unit) {
 private fun RunRecord.Problem.line(): String = when {
     state == State.STOPPED -> stringResource(R.string.run_line_stopped)
     state == State.NOT_FOUND -> stringResource(R.string.run_line_none)
-    isNotWorking -> stringResource(R.string.run_failed_to_start)
+    failedToStart -> stringResource(R.string.run_failed_to_start)
     else -> stringResource(R.string.run_line_failed, failures)
 }
 
@@ -340,7 +340,7 @@ private fun ProblemDetails(problem: RunRecord.Problem, onOpenSettings: () -> Uni
                 when {
                     problem.state == State.STOPPED -> stringResource(R.string.run_why_stopped, name)
                     problem.state == State.NOT_FOUND -> stringResource(R.string.run_why_none, name)
-                    problem.isNotWorking -> stringResource(R.string.run_failed_to_start)
+                    problem.failedToStart -> stringResource(R.string.run_failed_to_start)
                     else -> stringResource(R.string.run_why_failed)
                 },
                 colors.primaryText, 16.sp
