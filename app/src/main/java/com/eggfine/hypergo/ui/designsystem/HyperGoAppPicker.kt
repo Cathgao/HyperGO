@@ -205,7 +205,7 @@ private fun ColumnScope.AppPickerContent(
                     stringResource(
                         when {
                             installed == null -> R.string.loading_apps
-                            inTextMenu && apps.isEmpty() -> R.string.no_apps_in_text_menu
+                            inTextMenu && apps.isEmpty() && !InstalledApps.needsPermission(context) -> R.string.no_apps_in_text_menu
                             else -> R.string.no_matching_apps
                         }
                     )
