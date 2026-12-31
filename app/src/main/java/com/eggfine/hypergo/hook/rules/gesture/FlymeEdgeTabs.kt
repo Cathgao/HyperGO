@@ -115,11 +115,16 @@ internal class FlymeEdgeTabs(
     }
 
     private val checkFront = Runnable {
-        val front = runCatching {
-            @Suppress("DEPRECATION")
-            context?.getSystemService(ActivityManager::class.java)?.getRunningTasks(1)?.firstOrNull()?.taskId
-        }.getOrNull()
-        if (front != null) remove(front)
+        val manager = context?.getSystemService(ActivityManager::class.java) ?: return@Runnable
+        @Suppress("DEPRECATION")
+        val front = runCatching { manager.getRunningTasks(1).firstOrNull() }.getOrNull() ?: return@Runnable
+        remove(front.taskId)
+        // The app may have begun anew after its task was cleared away. The other one can also be of a mini program, which stays.
+        val same = tabs.filter { it.window.pkg == front.topActivity?.packageName }.map { it.window.task }
+        if (same.isEmpty()) return@Runnable
+        @Suppress("DEPRECATION")
+        val known = runCatching { manager.getRecentTasks(Int.MAX_VALUE, ActivityManager.RECENT_WITH_EXCLUDED).map { it.persistentId } }.getOrNull()
+        if (!known.isNullOrEmpty()) same.filter { it !in known }.forEach(::remove)
     }
 
     private fun detach(tab: Tab) {

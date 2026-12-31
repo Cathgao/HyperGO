@@ -32,7 +32,10 @@ internal object TouchedWindow {
     private const val UNKNOWN = 2
     private const val SYSTEM_UI_PACKAGE = "com.android.systemui"
 
-    /** Called in SystemUI. `null` when the system does not answer or does not know. */
+    /**
+     * Called in SystemUI. `null` when the system does not answer, or when an app gets the touch but a gesture of the system
+     * could begin with it as well, so that nobody may take it.
+     */
     fun isApp(x: Int, y: Int): Boolean? =
         when (SystemBridge.callTx(TX, TOKEN, OP_IS_APP, { writeInt(x); writeInt(y) }) { readInt() }) {
             IS_APP -> true
@@ -79,7 +82,7 @@ internal object TouchedWindow {
 
     private fun find(service: Any, x: Int, y: Int): Boolean? {
         val lock = ReflectHelper.getFieldValue<Any>(service, "mGlobalLock") ?: return null
-        var isApp: Boolean? = null
+        val verdict = Verdict()
         synchronized(lock) {
             val display = ReflectHelper.invokeMethod(service, "getDefaultDisplayContentLocked") ?: return null
             val screen = ReflectHelper.invokeMethod(display, "getBounds") as? Rect ?: return null
@@ -89,19 +92,34 @@ internal object TouchedWindow {
                 if (attrs == null || ReflectHelper.invokeMethod(window, "isVisible") != true) return@Predicate false
                 region.setEmpty()
                 ReflectHelper.invokeMethod(window, "getTouchableRegion", region)
-                isApp = isApp(
+                val features = ReflectHelper.getFieldValue<Int>(attrs, "inputFeatures") ?: 0
+                val isApp = isApp(
                     type = attrs.type,
                     flags = attrs.flags,
-                    features = ReflectHelper.getFieldValue<Int>(attrs, "inputFeatures") ?: 0,
+                    features = features,
                     mode = ReflectHelper.invokeMethod(window, "getWindowingMode") as? Int ?: 0,
                     isTouched = region.contains(x, y),
                     isLarge = region.bounds.let { it.width() > screen.width() / 2 && it.height() > screen.height() / 2 }
                 )
                 if (isApp == false) HookLogger.debug { "event=touch_left_alone window=${attrs.title} type=${attrs.type}" }
-                isApp != null
+                verdict.add(isApp, features)
             })
         }
-        return isApp
+        return verdict.isApp
+    }
+
+    /** What all windows together make of a touch, from the front to the back. */
+    class Verdict {
+        private var isWatched = false
+        private var answer: Boolean? = null
+
+        /** @return whether the ones behind it do not matter any more */
+        fun add(isApp: Boolean?, features: Int): Boolean {
+            if (isApp == false && features and SPY != 0) isWatched = true else answer = isApp
+            return answer != null
+        }
+
+        val isApp: Boolean? get() = if (isWatched && answer == true) null else answer
     }
 
     /** What one window makes of a touch. `null` if it does not take it, so the next one behind it decides. */

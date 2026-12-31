@@ -10,9 +10,11 @@ class TouchedWindowTest {
         val isTouched: Boolean = true, val isLarge: Boolean = false
     )
 
-    private fun isApp(vararg windows: Window): Boolean = windows.firstNotNullOfOrNull {
-        TouchedWindow.isApp(it.type, it.flags, it.features, it.mode, it.isTouched, it.isLarge)
-    } == true
+    private fun isApp(vararg windows: Window): Boolean? {
+        val verdict = TouchedWindow.Verdict()
+        windows.any { verdict.add(TouchedWindow.isApp(it.type, it.flags, it.features, it.mode, it.isTouched, it.isLarge), it.features) }
+        return verdict.isApp
+    }
 
     private val home = Window(APP, flags = 0, isLarge = true)
     private val wallpaper = Window(WALLPAPER, flags = NOT_FOCUSABLE or NOT_TOUCHABLE, isLarge = true)
@@ -34,7 +36,7 @@ class TouchedWindowTest {
     @Test
     fun `the floating window itself is not in the way`() {
         assertEquals(true, isApp(Window(APP, flags = 0, mode = FREEFORM), home))
-        assertEquals(false, isApp(Window(APP, flags = 0, mode = FREEFORM)))
+        assertEquals("nobody knows", null, isApp(Window(APP, flags = 0, mode = FREEFORM)))
     }
 
     @Test
@@ -44,12 +46,13 @@ class TouchedWindowTest {
         assertEquals("a dialog of the system", false, isApp(Window(DIALOG, flags = 0, isTouched = false), home))
         assertEquals("a floating button", false, isApp(Window(OVERLAY), home))
         assertEquals("a video in a corner", false, isApp(Window(APP, flags = 0, mode = PINNED), home))
-        assertEquals(false, isApp(wallpaper))
+        assertEquals("nobody takes it", null, isApp(wallpaper))
     }
 
     @Test
     fun `gestures from the side go on, and whoever watches everything does not matter`() {
-        assertEquals(false, isApp(Window(NAVIGATION_BAR_PANEL, features = SPY), home))
+        assertEquals("closes the window, but going back still works", null, isApp(Window(NAVIGATION_BAR_PANEL, features = SPY), home))
+        assertEquals("the shade is open", false, isApp(Window(NAVIGATION_BAR_PANEL, features = SPY), Window(SHADE, flags = 0, isLarge = true), home))
         assertEquals(true, isApp(Window(NAVIGATION_BAR_PANEL, features = SPY, isTouched = false), home))
         assertEquals(true, isApp(Window(NAVIGATION_BAR_PANEL, features = SPY, isLarge = true), home))
     }

@@ -58,9 +58,23 @@ internal class FlymeWindows(
     private class Tracked(val pkg: String, var free: Boolean, var since: Long) {
         var closingUntil = 0L
 
-        /** Where it has been opened, and whether the screen was upright then. */
-        var home: Rect? = null
-        var upright = true
+        private var screen: Rect? = null
+        private var wide = false
+        private val homes = mutableMapOf<Boolean, Rect>()
+
+        /** Where it has been opened. A window turns by itself as well, for a video, and has a place of its own then. */
+        var home: Rect?
+            get() = homes[wide]
+            set(value) { if (value == null) homes.remove(wide) else homes[wide] = value }
+
+        /** To be called before [home] is used. */
+        fun turn(screen: Rect?, wide: Boolean, now: Long) {
+            if (screen == this.screen && wide == this.wide) return
+            if (screen != this.screen) homes.clear()
+            this.screen = screen
+            this.wide = wide
+            since = now
+        }
     }
     private var context: Context? = null
     private var audio: WindowAudio? = null
@@ -192,6 +206,9 @@ internal class FlymeWindows(
         main.postDelayed(refresh, delay)
     }
 
+    /** An app may turn its window some time after a touch, and nobody says so. Not put off by [schedule]. */
+    private val refreshLate = Runnable { schedule(0) }
+
     private val refresh = Runnable {
         val now = SystemClock.uptimeMillis()
         if (context == null || !config().windowLogic) return@Runnable
@@ -237,7 +254,7 @@ internal class FlymeWindows(
     private fun update(list: List<Window>, known: Set<Int>) {
         visible = list
         val now = SystemClock.uptimeMillis()
-        val upright = isUpright()
+        val screen = screen()
         for (id in tracked.keys.toList()) {
             val entry = tracked[id] ?: continue
             val window = list.find { it.id == id }
@@ -248,15 +265,10 @@ internal class FlymeWindows(
             // Those from before the switch was turned on are not closed by the first touch.
             val entry = tracked.getOrPut(w.id) { Tracked(w.pkg, free = !started && w.id !in appeared, since = now) }
             tabs.opened(w.id, now)
-            // A window turns by itself as well, for a video.
-            if (entry.home?.let { entry.upright != upright || isWide(it) != isWide(w.rect) } == true) {
-                entry.home = null
-                entry.since = now
-            }
+            entry.turn(screen, w.rect.width() > w.rect.height(), now)
             val age = now - entry.since
             if (entry.home == null && !w.mini && (age >= SETTLED_MS && !w.moving || age >= SETTLED_AT_LAST_MS)) {
                 entry.home = Rect(w.rect)
-                entry.upright = upright
             }
         }
         started = true
@@ -273,9 +285,9 @@ internal class FlymeWindows(
 
     private fun isMoving(task: Any) = (ReflectHelper.invokeMethod(task, "getAnimatingTypes") as? Collection<*>)?.isNotEmpty() == true
 
-    private fun isWide(rect: Rect) = rect.width() > rect.height()
+    private fun screen() = context?.getSystemService(WindowManager::class.java)?.maximumWindowMetrics?.bounds
 
-    private fun isUpright() = context?.getSystemService(WindowManager::class.java)?.maximumWindowMetrics?.bounds?.let { it.height() >= it.width() } != false
+    private fun isUpright() = screen()?.let { it.height() >= it.width() } != false
 
     private fun release(id: Int) {
         tracked.remove(id)
@@ -289,6 +301,7 @@ internal class FlymeWindows(
         cancelTouch()
         revision++
         main.removeCallbacks(refresh)
+        main.removeCallbacks(refreshLate)
         visible = emptyList()
         foreign = emptyList()
         tracked.clear()
@@ -414,11 +427,11 @@ internal class FlymeWindows(
                 } else if (w != null && w.mini && isTap) {
                     tapped = w
                     tappedAt = e.eventTime
-                } else if (previous != null && isTap && tracked[previous.id]?.free == false) close(previous)
+                } else if (previous != null && isTap && tracked[previous.id]?.free == false) close(previous, downX.toInt(), downY.toInt())
                 tracker?.recycle()
                 schedule(330)
-                // The app may turn the window now.
-                main.postDelayed(refresh, 1300)
+                main.removeCallbacks(refreshLate)
+                main.postDelayed(refreshLate, 1300)
                 return w != null
             }
         }
@@ -463,13 +476,17 @@ internal class FlymeWindows(
         schedule(440)
     }
 
-    private fun close(w: Window) {
+    /** Not when the window is by now where it has been touched, at [x] and [y]. */
+    private fun close(w: Window, x: Int = -1, y: Int = -1) {
         val entry = tracked[w.id] ?: return
         val now = SystemClock.uptimeMillis()
         if (now < entry.closingUntil) return
         // The shell adds its animation type asynchronously. Guard the gap until it starts.
         entry.closingUntil = now + 440L
-        operate(w) { _, anim, task -> closeTask(anim, task) }
+        operate(w) { _, anim, task ->
+            if ((ReflectHelper.invokeMethod(task, "getActiveTaskScaleBounds") as? Rect)?.contains(x, y) == true) main.post { entry.closingUntil = 0L }
+            else closeTask(anim, task)
+        }
     }
 
     private fun drop(w: Window, dx: Float, dy: Float, vx: Float, vy: Float) {
