@@ -36,6 +36,18 @@ class SafeModeFuseTest {
     }
 
     @Test
+    fun `a task that fails now and then goes on, one that fails every minute stops`() {
+        val rest = SafeModeFuse.TASK_REST_MS
+        for (index in 0L..9L) assertFalse(SafeModeFuse.count("task", index * rest, rest))
+        assertFalse(SafeModeFuse.count("ticker", 0, rest))
+        assertFalse(SafeModeFuse.count("ticker", 60_000, rest))
+        assertTrue(SafeModeFuse.count("ticker", 120_000, rest))
+        assertFalse(SafeModeFuse.count("edge", 0, rest))
+        assertFalse(SafeModeFuse.count("edge", rest - 1, rest))
+        assertTrue(SafeModeFuse.count("edge", 2 * (rest - 1), rest))
+    }
+
+    @Test
     fun `what works in between only stops when it fails often`() {
         for (index in 0L..50L) {
             assertFalse(SafeModeFuse.count("clock", index * SafeModeFuse.SPAN_MS / 2))

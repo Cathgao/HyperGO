@@ -23,11 +23,17 @@ object SafeModeFuse {
     /** Long enough for what fails with every tick of a clock, too short for a mishap now and then. */
     internal const val SPAN_MS = 30_000L
 
+    /** Nobody tells when a task succeeds, so one that did not fail for this long starts over. */
+    internal const val TASK_REST_MS = 600_000L
+
     private const val LOG_PAUSE_MS = 60_000L
 
     private class Failures {
         val window = FailureWindow(SPAN_MS)
         val inARow = AtomicInteger()
+
+        @Volatile
+        var last = 0L
     }
 
     private val failures = ConcurrentHashMap<String, Failures>()
@@ -76,19 +82,24 @@ object SafeModeFuse {
     /** Whether [feature] was stopped as a whole, as it failed outside of its hooks. */
     internal fun isStopped(feature: String?): Boolean = hasFailures && enabled && feature != null && stoppedFeatures.contains(feature)
 
-    /** Returns whether the failure at [now], on a clock that nobody can set, was the one too many. */
-    internal fun count(key: String, now: Long): Boolean {
+    /**
+     * Returns whether the failure at [now], on a clock that nobody can set, was the one too many. After
+     * [restMs] without one, those before are not in a row with it.
+     */
+    internal fun count(key: String, now: Long, restMs: Long = Long.MAX_VALUE): Boolean {
         if (!enabled) return false
         hasFailures = true
         val known = failures.computeIfAbsent(key) { Failures() }
         val isTooOften = known.window.add(now, threshold)
+        if (now - known.last >= restMs) known.inARow.set(0)
+        known.last = now
         val isTooLong = known.inARow.incrementAndGet() >= threshold
         return (isTooOften || isTooLong) && trippedKeys.add(key)
     }
 
     /** Returns whether this failure was the one too many. */
-    fun recordFailure(module: XposedModule, key: String, throwable: Throwable): Boolean {
-        if (!count(key, SystemClock.elapsedRealtime())) return false
+    fun recordFailure(module: XposedModule, key: String, throwable: Throwable, restMs: Long = Long.MAX_VALUE): Boolean {
+        if (!count(key, SystemClock.elapsedRealtime(), restMs)) return false
         HookLogger.codedError(
             module = module,
             code = "LSM-FUSE-001",
@@ -108,8 +119,9 @@ object SafeModeFuse {
     internal fun failedOutside(module: XposedModule, feature: String?, where: String, throwable: Throwable) {
         if (isStopped(feature)) return
         // A picture says when it was drawn, a task does not.
-        val key = if (where == DRAW && feature != null) feature else "${feature ?: "unknown"}.$where"
-        val isOver = recordFailure(module, key, throwable)
+        val isPicture = where == DRAW && feature != null
+        val key = if (isPicture) feature else "${feature ?: "unknown"}.$where"
+        val isOver = recordFailure(module, key, throwable, if (isPicture) Long.MAX_VALUE else TASK_REST_MS)
         if (isOver && feature != null) {
             stoppedFeatures += feature
             // Not from within a frame, as the views must not change there.
