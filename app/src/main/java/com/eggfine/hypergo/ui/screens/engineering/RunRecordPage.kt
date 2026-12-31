@@ -70,7 +70,6 @@ import top.yukonga.miuix.kmp.basic.Text as MiuixText
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private const val SYSTEM = "system"
-private const val LAUNCHER = "com.miui.home"
 
 /** What HyperGO does in the hooked apps, and what went wrong, in words that need no log. */
 @Composable
@@ -94,8 +93,8 @@ fun RunRecordPage(
         HyperGoPageList(PaddingValues(top = contentPadding.calculateTopPadding(), bottom = contentPadding.calculateBottomPadding() + 72.dp), modifier) {
             item(key = "summary") { Summary(state, record) }
             items(record?.paused.orEmpty()) { PausedCard(it, onResume) }
-            if (state.nativeHomeFuseTripped) item(key = "launcher") {
-                PausedCard(appName(LAUNCHER), stringResource(R.string.run_launcher_details), onResumeLauncher)
+            if (state.isLauncherStopped) item(key = "launcher") {
+                PausedCard(appName(RunRecord.LAUNCHER), stringResource(R.string.run_launcher_details), onResumeLauncher)
             }
 
             if (record != null && record.problems.isNotEmpty()) item(key = "problems") {
@@ -309,8 +308,9 @@ private fun RunRecord.Problem.line(): String = when {
     else -> stringResource(R.string.run_line_failed, failures)
 }
 
-/** What failed at the start has no effect either, and is counted so. */
-private val RunRecord.Problem.shownState: State get() = if (state == State.FAILED && isNotWorking) State.NOT_FOUND else state
+/** As it is counted: what failed at the start has no effect either, and what is not in use is not missed. */
+private val RunRecord.Problem.shownState: State
+    get() = if (!isInUse) State.OFF else if (state == State.FAILED && isNotWorking) State.NOT_FOUND else state
 
 @Composable
 private fun RunRecord.AppRecord.summary(): String {

@@ -140,9 +140,12 @@ data class HyperGoUiState(
         hookReports?.let { RunRecord.of(it, config, activeCounts) }
     }
 
+    /** The launcher ignores the note about its crashes while the protection is off. */
+    val isLauncherStopped: Boolean get() = nativeHomeFuseTripped && system.engineering.safeModeFuseEnabled
+
     /** Features that kept failing, and apps that kept crashing, until HyperGO turned itself off there. */
     val trippedCount: Int
-        get() = (runRecord?.let { it.stopped.size + it.paused.size } ?: 0) + if (nativeHomeFuseTripped) 1 else 0
+        get() = (runRecord?.let { it.stopped.size + it.paused.size } ?: 0) + if (isLauncherStopped) 1 else 0
 
     /** [trippedCount] and the features that did not find their place or failed to start. */
     val notWorkingCount: Int
@@ -154,7 +157,7 @@ data class HyperGoUiState(
         // All that HyperGO changes in the launcher itself.
         val usesLauncher = page == HyperGoSubPage.RECENTS && system.gestureNav.run { hideRecentsClearButton && enableZeroDexNativeHomePatch }
         val record = runRecord
-        return nativeHomeFuseTripped && usesLauncher || record != null && (record.problemOn(page) != null || record.isPausedOn(page))
+        return isLauncherStopped && usesLauncher || record != null && (record.problemOn(page) != null || record.isPausedOn(page))
     }
 
     val activeSubPage: HyperGoSubPage? get() = pageStack.lastOrNull()

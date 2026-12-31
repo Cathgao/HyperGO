@@ -11,6 +11,7 @@ import com.eggfine.hypergo.hook.core.HookReport.State
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
 import com.eggfine.hypergo.ui.catalog.ConfigSnapshot
+import com.eggfine.hypergo.ui.catalog.SettingCatalog
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -19,6 +20,7 @@ import org.junit.Test
 
 class RunRecordTest {
     private val clock = StatusBarConfig(clockEnabled = true)
+    private val centered = clock.copy(centerShadeClock = true)
     private val recents = SystemModulesConfig().let { it.copy(gestureNav = it.gestureNav.copy(hideRecentsClearButton = true)) }
 
     private fun feature(id: String, state: State, hooks: Int = 0) = FeatureReport(
@@ -84,7 +86,7 @@ class RunRecordTest {
 
     @Test
     fun `an error now and then does not hide what has no effect on the same page`() {
-        val state = state(process(feature(CLOCK, State.FAILED, hooks = 3), feature(ROW, State.NOT_FOUND)))
+        val state = state(process(feature(CLOCK, State.FAILED, hooks = 3), feature(ROW, State.NOT_FOUND)), statusBar = centered)
         assertEquals(1, state.notWorkingCount)
         assertEquals(State.NOT_FOUND, state.runRecord?.problemOn(HyperGoSubPage.CLOCK)?.state)
     }
@@ -101,8 +103,8 @@ class RunRecordTest {
     @Test
     fun `the home page counts the rows and cards of the run record`() {
         val state = state(
-            process(feature(CLOCK, State.STOPPED), feature(ROW, State.STOPPED)),
-            paused = listOf(PausedTarget("com.android.mms", 1, 3, "")), launcher = true
+            process(feature(CLOCK, State.STOPPED), feature(ROW, State.STOPPED)), statusBar = centered,
+            paused = listOf(PausedTarget(MESSAGES, 1, 3, "")), launcher = true
         )
         // Both features are one row, as they are on the same page.
         assertEquals(1, state.runRecord?.stopped?.size)
@@ -127,9 +129,67 @@ class RunRecordTest {
     }
 
     @Test
+    fun `what is not in use is listed but not counted`() {
+        for (broken in listOf(feature(CLOCK, State.FAILED), feature(CLOCK, State.STOPPED))) {
+            val state = state(process(broken), statusBar = StatusBarConfig())
+            assertEquals(ModuleStatus.ACTIVE, state.status)
+            assertEquals(0, state.notWorkingCount)
+            assertFalse(state.mayNotWork(HyperGoSubPage.CLOCK))
+            assertEquals(1, state.runRecord?.problems?.size)
+        }
+    }
+
+    /** These always look for their place, and other settings of their page are in use. */
+    @Test
+    fun `a neighbour on the page does not make a feature wanted`() {
+        fun count(id: String, config: ConfigSnapshot, state: State) =
+            state(process(feature(id, state)), statusBar = config.statusBar, system = config.system).notWorkingCount
+
+        val system = SystemModulesConfig()
+        val pageInUse = mapOf(
+            "settings_channel_notification" to ConfigSnapshot(system = system.copy(notifCc = system.notifCc.copy(autoExpandNotifications = true))),
+            ROW to ConfigSnapshot(clock),
+            "flyme_light_launch" to ConfigSnapshot(system = system.copy(flyme = system.flyme.copy(hover = true)))
+        )
+        val wanted = mapOf<String, ConfigSnapshot.() -> ConfigSnapshot>(
+            "settings_channel_notification" to { copy(system = this.system.copy(settingsStorage = this.system.settingsStorage.copy(moreChannelOptions = true))) },
+            ROW to { copy(statusBar = centered) },
+            "flyme_light_launch" to { copy(system = this.system.copy(flyme = this.system.flyme.copy(light = true))) }
+        )
+        for ((id, config) in pageInUse) for (state in listOf(State.NOT_FOUND, State.FAILED)) {
+            assertTrue(id, pagesOf(id).any { (SettingCatalog.activeCounts(config)[it] ?: 0) > 0 })
+            assertEquals("$id $state", 0, count(id, config, state))
+            assertEquals("$id $state", 1, count(id, wanted.getValue(id)(config), state))
+        }
+    }
+
+    @Test
+    fun `every known purpose belongs to a setting of its page`() {
+        val on = SettingCatalog.entries.fold(ConfigSnapshot()) { config, entry -> entry.switch?.turn?.invoke(config, true) ?: config }
+        val all = on.copy(
+            statusBar = on.statusBar.copy(regionSamplingMode = 1),
+            system = on.system.copy(shareSearchNfc = on.system.shareSearchNfc.copy(appIconNames = "a=b", textMenuHiddenPackages = "a"))
+        )
+        for (id in featuresWithPurpose) {
+            assertTrue(id, pagesOf(id).isNotEmpty())
+            assertFalse(id, isWanted(id, ConfigSnapshot()))
+            assertTrue(id, isWanted(id, all))
+        }
+    }
+
+    @Test
     fun `a hook that fails later is no failure at the start`() {
         val late = FeatureReport(CLOCK, State.FAILED, 0, emptyList(), listOf(FeatureError("clock_text", "Exception", 1)))
         assertEquals(0, state(process(late)).notWorkingCount)
+    }
+
+    @Test
+    fun `the launcher is not stopped while the protection is off`() {
+        val unprotected = recents.copy(engineering = recents.engineering.copy(safeModeFuseEnabled = false))
+        assertEquals(1, state(system = recents, launcher = true).notWorkingCount)
+        val state = state(system = unprotected, launcher = true)
+        assertEquals(0, state.notWorkingCount)
+        assertFalse(state.mayNotWork(HyperGoSubPage.RECENTS))
     }
 
     @Test
@@ -139,13 +199,14 @@ class RunRecordTest {
         val broken = feature(CLOCK, State.NOT_FOUND)
         assertNull(count(process(broken, started = 100)))
         assertNull(count(process(broken, started = 300, isAlive = false)))
-        assertNull(count(process(broken, started = 300, name = "com.android.mms")))
+        assertNull(count(process(broken, started = 300, name = MESSAGES)))
         assertEquals(1, count(process(broken, started = 300)))
         assertEquals(0, count(process(feature(CLOCK, State.WORKING, hooks = 2), started = 300)))
     }
 
     private companion object {
         const val SYSTEM_UI = "com.android.systemui"
+        const val MESSAGES = "com.android.mms"
         const val CLOCK = "statusbar_clock_and_font"
         const val ROW = "statusbar_row_layout"
         const val ICONS = "statusbar_icon_extras"

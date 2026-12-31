@@ -1,6 +1,7 @@
 package com.eggfine.hypergo.ui
 
 import com.eggfine.hypergo.ui.HyperGoSubPage.*
+import com.eggfine.hypergo.ui.catalog.ConfigSnapshot
 
 /** The pages with the settings of each hook strategy, the most telling one first. */
 private val PAGES_OF_STRATEGY: Map<String, List<HyperGoSubPage>> = mapOf(
@@ -122,3 +123,41 @@ private val PAGES_OF_STRATEGY: Map<String, List<HyperGoSubPage>> = mapOf(
 
 /** The pages whose settings the feature with this ID takes care of. */
 fun pagesOf(featureId: String): List<HyperGoSubPage> = PAGES_OF_STRATEGY[featureId].orEmpty()
+
+/**
+ * What a feature is for, where it shares its page with others and is always installed, so that it follows a change
+ * right away. Such a feature may find nothing without anybody missing it. For every other one, a setting in use on
+ * one of its pages says enough.
+ */
+private val PURPOSE_OF_STRATEGY: Map<String, ConfigSnapshot.() -> Boolean> = mapOf(
+    "statusbar_notification_lines" to { statusBar.notifTwoLines },
+    "statusbar_notif_max_number" to { statusBar.notifMaxIcons != 0 || statusBar.notifTwoLines },
+    "statusbar_notif_glyph" to { statusBar.notifGlyphs || statusBar.notifPlainIcons },
+    "statusbar_region_sampling" to { statusBar.regionSamplingMode != 0 },
+    "statusbar_row_layout" to { statusBar.rowScale != 1f || statusBar.rowOffsetYDp != 0f || statusBar.centerShadeClock },
+    "shade_wallpaper" to { system.notifCc.shadeWallpaper },
+    "shade_lock_wallpaper" to { system.notifCc.shadeWallpaper },
+    "media_card" to { system.notifCc.changesMediaCard },
+    "flyme_light_launch" to { system.flyme.light },
+    "flyme_gestures" to { system.flymeForButtons.run { windowLogic || panels || light } },
+    "small_screen" to { system.oneHanded.enabled || system.flymeForButtons.hover },
+    "miui_notification_ai_and_focus" to { system.island4.unlockAiNotifSummaryAndFocus },
+    "systemui_live_updates_island4" to { system.island4.run { unlockAiNotifSummaryAndFocus || bridgeProgressToIsland } },
+    "plugin_island4_and_flashlight" to {
+        system.island4.run { unlockAiNotifSummaryAndFocus || bridgeProgressToIsland || enhanceIslandGestures || lockscreenFlashlightAutoOn }
+    },
+    "share_app_from_launcher" to { system.shareSearchNfc.shareAppFromLauncher },
+    "rename_app_icons" to { system.shareSearchNfc.appIconNames.isNotEmpty() },
+    "text_menu_hidden_apps" to { system.shareSearchNfc.textMenuHiddenPackages.isNotEmpty() },
+    "personalassistant_subscreen_lyric" to {
+        system.subScreen.run { enableLiveBoardAndLyric || unlockAllAppsAndPin || paUnlockUnlimitedWidgets }
+    },
+    "phone_modem_unlock" to { system.commModem.run { needsPhoneRestart() || phoneDisableNonDataSimFiveG } },
+    "system_app_refresh_rate" to { system.framework.appRefreshRateOn },
+    "settings_channel_notification" to { system.settingsStorage.moreChannelOptions }
+)
+
+internal val featuresWithPurpose: Set<String> get() = PURPOSE_OF_STRATEGY.keys
+
+/** Whether the settings ask for what the feature with this ID does, as far as that is known. */
+fun isWanted(featureId: String, config: ConfigSnapshot): Boolean = PURPOSE_OF_STRATEGY[featureId]?.invoke(config) ?: true

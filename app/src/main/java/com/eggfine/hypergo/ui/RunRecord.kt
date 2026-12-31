@@ -20,10 +20,10 @@ class RunRecord(
 ) {
     val workingCount: Int get() = apps.sumOf { it.workingCount }
 
-    /** Without what only fails now and then. */
+    /** Without what only fails now and then, or is not in use. */
     val notWorking: List<Problem> get() = problems.filter { it.isNotWorking }
 
-    val stopped: List<Problem> get() = problems.filter { it.state == State.STOPPED }
+    val stopped: List<Problem> get() = notWorking.filter { it.state == State.STOPPED }
 
     fun isPausedOn(page: HyperGoSubPage): Boolean = page in pausedPages
 
@@ -48,13 +48,16 @@ class RunRecord(
         val packageName: String,
         val page: HyperGoSubPage,
         val report: FeatureReport,
-        /** Every page with a setting in use that this, or what [page] hides behind it, may concern. */
+        /** Every page with a setting in use that this, or what [page] hides behind it, may concern. Empty when it is not in use. */
         val pagesInUse: Set<HyperGoSubPage>
     ) {
         val state: State get() = report.state
 
+        val isInUse: Boolean get() = pagesInUse.isNotEmpty()
+
         /** Errors while it runs leave the rest of the feature working; one at the start leaves nothing of it. */
-        val isNotWorking: Boolean get() = state != State.FAILED || failedToStart
+        val isNotWorking: Boolean
+            get() = isInUse && (state != State.FAILED || failedToStart)
 
         val failedToStart: Boolean
             get() = state == State.FAILED && report.hooks == 0 && report.errors.any { it.where == HookReport.INSTALL }
@@ -70,6 +73,9 @@ class RunRecord(
     }
 
     companion object {
+        /** The launcher runs no Java code, so it has no reports, only a note that it crashed. */
+        const val LAUNCHER = "com.miui.home"
+
         /** From harmless to serious, as one page can have several features in the same app. */
         private val SEVERITY = listOf(State.OFF, State.WORKING, State.NOT_FOUND, State.FAILED, State.STOPPED)
         private val BY_SEVERITY = compareBy<PageState>({ it.problem?.isNotWorking == true }, { SEVERITY.indexOf(it.state) })
@@ -83,7 +89,7 @@ class RunRecord(
             val apps = reports.processes.filter { it.isAlive }.groupBy { it.packageName }.map { (name, processes) ->
                 AppRecord(
                     packageName = name,
-                    features = pageStates(name, processes, active),
+                    features = pageStates(name, processes, config, active),
                     isPaused = name in pausedNames || processes.any { it.isPaused },
                     isOutdated = processes.any { it.moduleVersion != BuildConfig.VERSION_CODE }
                 )
@@ -107,10 +113,12 @@ class RunRecord(
             return record.notWorking.count { it.packageName in packages } + record.paused.count { it.name in packages }
         }
 
-        private fun pageStates(packageName: String, processes: List<ProcessReport>, active: Map<HyperGoSubPage, Int>): List<PageState> =
+        private fun pageStates(
+            packageName: String, processes: List<ProcessReport>, config: ConfigSnapshot, active: Map<HyperGoSubPage, Int>
+        ): List<PageState> =
             processes.flatMap { it.features }.flatMap { feature ->
                 val pages = pagesOf(feature.id)
-                val inUse = pages.filter { (active[it] ?: 0) > 0 }
+                val inUse = if (isWanted(feature.id, config)) pages.filter { (active[it] ?: 0) > 0 } else emptyList()
                 when {
                     pages.isEmpty() -> emptyList()
                     feature.state == State.OFF -> listOf(PageState(pages.first(), State.OFF, null))
@@ -128,8 +136,9 @@ class RunRecord(
         /** The others of the same page are not listed, so their pages have to lead to this one. */
         private fun worstOf(states: List<PageState>): PageState {
             val worst = states.maxWith(BY_SEVERITY)
+            if (worst.problem?.isNotWorking != true) return worst
             val pages = states.mapNotNull { it.problem }.filter { it.isNotWorking }.flatMapTo(HashSet()) { it.pagesInUse }
-            return worst.copy(problem = worst.problem?.copy(pagesInUse = pages))
+            return worst.copy(problem = worst.problem.copy(pagesInUse = pages))
         }
     }
 }
