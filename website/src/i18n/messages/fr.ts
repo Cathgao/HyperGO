@@ -150,7 +150,7 @@ export const fr: Messages = {
       CC_LAYOUT:
         "Déplacez et redimensionnez les cartes, regroupez plusieurs boutons dans une seule, réglez les coins et la forme des vignettes, et ajoutez vos appareils Mi Home",
       FLYME:
-        "mBack, Index de l’accueil, Accès à une main, Raccourcis des coins, Ouvrir en petite fenêtre, Commandes de fenêtre, Style et animations, Tous les Flyme, Notifications, Centre de contrôle, Fonds d’écran Alive, Sonneries Flyme, Sons de notification de Flyme, Icônes des applis système, Pile ou face",
+        "mBack, Index de l’accueil, Accès à une main, Raccourcis des coins, Ouvrir en petite fenêtre, Fenêtres Flyme, Style et animations, Tous les Flyme, Notifications, Centre de contrôle, Fonds d’écran Alive, Sonneries Flyme, Sons de notification de Flyme, Icônes des applis système, Pile ou face",
       ICON_VISIBILITY:
         "Choisissez une à une les icônes affichées dans la barre d’état et le centre de contrôle",
       FONT_WORKSHOP:
@@ -160,7 +160,7 @@ export const fr: Messages = {
       FUSED_ICON:
         "Batterie, Wi-Fi et signal des deux SIM en une icône, avec six styles prédéfinis à partager sous forme de code",
       CLOCK:
-        "Combinez la date, la date lunaire, les données de la batterie, des comptes à rebours et votre texte, chacun avec sa police et sa couleur",
+        "Combinez la date, la date lunaire, la météo, les données de la batterie, des comptes à rebours et votre texte, chacun avec sa police et sa couleur",
       MY_DEVICE:
         "Modifiez l’arrière-plan, le texte et les cartes. Huit modèles sont fournis",
     },

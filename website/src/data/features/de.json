@@ -31,8 +31,8 @@
             "title": "Größe der Symbole in zwei Zeilen"
           },
           {
-            "title": "Einfarbige Benachrichtigungssymbole",
-            "note": "Die Symbole der Apps für die Statusleiste statt der App-Symbole"
+            "title": "Stil der Benachrichtigungssymbole",
+            "note": "„Einfarbig“ nutzt die Statusleistensymbole der Apps. Die Symbole von Flyme müssen zuerst geladen werden."
           },
           {
             "title": "Weckersymbol nur vor dem Klingeln anzeigen"
@@ -251,9 +251,6 @@
           },
           {
             "title": "Anbieter auf dem Sperrbildschirm"
-          },
-          {
-            "title": "Mobilfunknetztyp"
           },
           {
             "title": "Akkustand in Prozent"
@@ -874,6 +871,17 @@
             "note": "Kein Ton und keine Vibration, solange der Bildschirm an und entsperrt ist, außer bei Anrufen und Weckern"
           },
           {
+            "title": "Albumcover als Hintergrund",
+            "note": "Für die Medienkarte in den Benachrichtigungen, auf dem Sperrbildschirm und in HyperIsland. Das Cover wird weichgezeichnet und abgedunkelt, damit der Text gut lesbar bleibt"
+          },
+          {
+            "title": "Stil des Fortschrittsbalkens"
+          },
+          {
+            "title": "Schaltfläche für das Ausgabegerät ausblenden",
+            "note": "Das Ausgabegerät lässt sich weiterhin im Kontrollzentrum wählen"
+          },
+          {
             "title": "Bearbeiten-Schaltfläche im Kontrollzentrum ausblenden",
             "note": "Entfernt den Eintrag zum Bearbeiten oben in der Ecke des Kontrollzentrums"
           },
@@ -895,6 +903,10 @@
           {
             "title": "Helligkeit und Lautstärke in Prozent anzeigen",
             "note": "Am Helligkeitsregler des Kontrollzentrums und an der Lautstärkeleiste des Systems"
+          },
+          {
+            "title": "Automatische Helligkeit per Tipp auf das Symbol",
+            "note": "Am Helligkeitsregler des Kontrollzentrums. Ein A neben dem Symbol zeigt, dass sie eingeschaltet ist. Ziehen und langes Drücken funktionieren wie bisher"
           },
           {
             "title": "5G-Schalter im Mobilfunk-Detailpanel anzeigen",
@@ -1074,11 +1086,20 @@
             "title": "App-Regeln"
           },
           {
-            "title": "Außerhalb tippen zum Schließen"
+            "title": "Fenster wie in Flyme bedienen",
+            "note": "Gilt für jedes kleine Fenster, egal woher es kommt. Leiste unten ziehen ändert die Größe. Schnell nach oben: Mini, nach unten: Vollbild, zur Seite: an den Rand. Ein Tipp auf den Griff dort holt es zurück, nur das letzte bleibt am Rand. Aus: wie in HyperOS."
+          },
+          {
+            "title": "Außerhalb tippen zum Schließen",
+            "note": "Ein verkleinertes Fenster bleibt offen."
           },
           {
             "title": "Fensterleiste für Werkzeuge halten",
-            "note": "Leiste hochwischen zum Beibehalten und ziehen für die Größe. Halten für Ton und Modus."
+            "note": "Stumm, Standardgröße, an den Rand, Mini oder Vollbild."
+          },
+          {
+            "title": "Fenster im Flyme-Stil",
+            "note": "Neue Fenster bekommen Größe und Platz von Flyme. Tablets und der Innenbildschirm von Foldables bleiben gleich."
           },
           {
             "title": "Anfangsgröße"
@@ -1310,11 +1331,11 @@
           },
           {
             "title": "Cloud-Scan vor der Installation blockieren",
-            "note": "Installiert schneller, Apps werden aber nicht mehr online auf Risiken geprüft"
+            "note": "Installiert schneller, Apps werden aber nicht mehr online auf Risiken geprüft. Nur der Scan entfällt; ganz offline geht es mit „Internetzugriff des Installers blockieren“"
           },
           {
             "title": "Internetzugriff des Installers blockieren",
-            "note": "Keine Online-Prüfungen und keine Werbung"
+            "note": "Keine Online-Prüfungen und keine Werbung. Nur den Scan verhindert „Cloud-Scan vor der Installation blockieren“"
           },
           {
             "title": "Alles als System-App installieren"
@@ -1535,11 +1556,11 @@
           },
           {
             "title": "Video auf dem Sperrbildschirm wiederholen",
-            "note": "Beginnt von vorn, statt beim letzten Bild stehen zu bleiben"
+            "note": "Beginnt von vorn, statt beim letzten Bild stehen zu bleiben. Ohne Wirkung auf Bildschirmen mit Alive-Hintergrund"
           },
           {
             "title": "Video auf dem Startbildschirm wiederholen",
-            "note": "Beginnt von vorn, statt beim letzten Bild stehen zu bleiben. Verbraucht mehr Akku"
+            "note": "Beginnt von vorn, statt beim letzten Bild stehen zu bleiben. Verbraucht mehr Akku. Ohne Wirkung auf Bildschirmen mit Alive-Hintergrund"
           }
         ]
       },
@@ -1655,6 +1676,7 @@
         "title": "Sperre, Screenshots und Zwischenablage",
         "scopes": [
           "System-Framework",
+          "System-UI und Kontrollzentrum",
           "Sicherheits-App",
           "Systemtools",
           "System-Screenshot"
@@ -1663,6 +1685,14 @@
           {
             "title": "72-Stunden-Passwortabfrage blockieren",
             "note": "Entsperren per Fingerabdruck oder Gesicht bleibt dauerhaft möglich. Das Passwort gut merken"
+          },
+          {
+            "title": "PIN-Tastenfeld des Sperrbildschirms mischen",
+            "note": "Die Ziffern wechseln bei jeder PIN-Abfrage des Sperrbildschirms den Platz, damit niemand die PIN abschauen kann. Die PIN-Eingabe der SIM bleibt unverändert"
+          },
+          {
+            "title": "PIN des Sperrbildschirms durch Wischen eingeben",
+            "note": "Wie bei Flyme über die Ziffern wischen, um sie einzugeben. Für zweimal dieselbe Ziffer hintereinander den Finger kurz abheben. Um die Gesichtserkennung erneut zu starten, neben den Ziffern nach oben wischen"
           },
           {
             "title": "Tastenfeld der App-Sperre mischen",
@@ -1720,6 +1750,13 @@
           {
             "title": "Display-Timeout „Nie“ anzeigen",
             "note": "Auswählbar in den Systemeinstellungen zum Display-Timeout"
+          },
+          {
+            "title": "Bildwiederholrate pro App",
+            "note": "Legt die höchste Rate für die gewählten Apps fest, anstelle der Grenze des Systems. Nicht im Energiesparmodus. Hitze oder die App selbst können sie weiter senken"
+          },
+          {
+            "title": "Höchste Bildwiederholrate pro App"
           },
           {
             "title": "Stufen der Medienlautstärke anpassen"
@@ -1905,8 +1942,15 @@
       {
         "id": "SHARE_SEARCH",
         "title": "Teilen-Menü und globale Suche",
-        "scopes": ["Teilen-Menü und globale Suche"],
+        "scopes": [
+          "System-Launcher und Navigation",
+          "Teilen-Menü und globale Suche"
+        ],
         "settings": [
+          {
+            "title": "App-Paket über das Symbol teilen",
+            "note": "Symbol gedrückt halten und im Menü „Paket teilen“ wählen. Mitgelieferte System-Apps haben den Eintrag erst nach einem Update"
+          },
           {
             "title": "Anheften von „XiaoAi fragen“ und „Rückdisplay“ blockieren",
             "note": "Beide bleiben in der Liste, stehen aber nicht mehr fest an erster Stelle"
@@ -1937,6 +1981,10 @@
           },
           {
             "title": "URL der Suchmaschine anpassen"
+          },
+          {
+            "title": "Im Textmenü ausgeblendete Apps",
+            "note": "Werden aus dem Menü entfernt, das beim Markieren von Text erscheint"
           }
         ]
       },

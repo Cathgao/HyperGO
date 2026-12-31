@@ -31,8 +31,8 @@
             "title": "Size of the icons in two lines"
           },
           {
-            "title": "One-coloured notification icons",
-            "note": "The symbols apps draw for the status bar instead of their app icons"
+            "title": "Notification icon style",
+            "note": "One colour uses the status bar icons that apps bring along. Flyme’s icons have to be downloaded first."
           },
           {
             "title": "Show the alarm icon only before it rings"
@@ -251,9 +251,6 @@
           },
           {
             "title": "Lock screen carrier"
-          },
-          {
-            "title": "Mobile network type"
           },
           {
             "title": "Battery percentage"
@@ -874,6 +871,17 @@
             "note": "No sound or vibration while the screen is on and unlocked, except for calls and alarms"
           },
           {
+            "title": "Album cover as background",
+            "note": "For the media card among the notifications, on the lock screen and in HyperIsland. The cover is blurred and darkened, so the text stays easy to read"
+          },
+          {
+            "title": "Progress bar style"
+          },
+          {
+            "title": "Hide the output device button",
+            "note": "You can still choose the output device in Control Center"
+          },
+          {
             "title": "Hide the edit button in Control Center",
             "note": "Removes the edit entry in the top corner of Control Center"
           },
@@ -895,6 +903,10 @@
           {
             "title": "Show brightness and volume percentages",
             "note": "On the Control Center brightness slider and the system volume bar"
+          },
+          {
+            "title": "Tap the brightness icon for auto brightness",
+            "note": "In the Control Center. An A beside the icon shows that it is on. Dragging and long pressing work as before"
           },
           {
             "title": "Show 5G toggle in Mobile Data panel",
@@ -1074,11 +1086,20 @@
             "title": "App rules"
           },
           {
-            "title": "Dismiss a light window by tapping outside"
+            "title": "Use windows like in Flyme",
+            "note": "For every small window, whoever opened it. Drag the bar below to resize. Flick it up for a mini window, down for full screen, or to a side to put it away; tap the handle at the edge to bring it back. Only the latest one is kept there. When off, windows work as in HyperOS."
+          },
+          {
+            "title": "Dismiss a light window by tapping outside",
+            "note": "A window that you have made smaller stays open."
           },
           {
             "title": "Hold the window bar for tools",
-            "note": "Swipe the window bar up to keep it open, then drag to resize. Hold to mute or change mode."
+            "note": "Mute, back to the default size, put away, mini or full screen."
+          },
+          {
+            "title": "Flyme window look",
+            "note": "New windows get the size and position of Flyme. Tablets and the inner screen of foldables stay as they are."
           },
           {
             "title": "Initial window scale"
@@ -1310,11 +1331,11 @@
           },
           {
             "title": "Block the cloud scan before installs",
-            "note": "Installs faster, but apps are no longer checked for risks online"
+            "note": "Installs faster, but apps are no longer checked for risks online. The installer itself stays online, unlike with “Block the installer from going online”"
           },
           {
             "title": "Block the installer from going online",
-            "note": "No online checks and no ads"
+            "note": "No online checks and no ads. To stop only the scan, use “Block the cloud scan before installs”"
           },
           {
             "title": "Treat every install as a system app"
@@ -1535,11 +1556,11 @@
           },
           {
             "title": "Loop the lock screen video wallpaper",
-            "note": "Starts over instead of stopping at the last frame"
+            "note": "Starts over instead of stopping at the last frame. Has no effect on screens with an Alive wallpaper"
           },
           {
             "title": "Loop the home screen video wallpaper",
-            "note": "Starts over instead of stopping at the last frame. Uses more battery"
+            "note": "Starts over instead of stopping at the last frame. Uses more battery. Has no effect on screens with an Alive wallpaper"
           }
         ]
       },
@@ -1655,6 +1676,7 @@
         "title": "Lock screen, screenshots and clipboard",
         "scopes": [
           "System framework",
+          "System UI and Control Center",
           "Security",
           "System tools",
           "System Screenshot"
@@ -1663,6 +1685,14 @@
           {
             "title": "Block the 72-hour password prompt",
             "note": "Keep unlocking with your fingerprint or face. Make sure you remember your password"
+          },
+          {
+            "title": "Shuffle the lock screen PIN pad",
+            "note": "The digits change places each time the lock screen asks for your PIN, so others can’t read it. SIM PIN pads stay as they are"
+          },
+          {
+            "title": "Slide to enter the lock screen PIN",
+            "note": "Slide over the digits to type them, as in Flyme. Lift your finger to type the same digit twice in a row. To retry face unlock, swipe up from anywhere but a digit"
           },
           {
             "title": "Shuffle the app lock keypad",
@@ -1720,6 +1750,13 @@
           {
             "title": "Show the “Never” screen timeout option",
             "note": "Choose it in the system’s screen timeout settings"
+          },
+          {
+            "title": "Refresh rate per app",
+            "note": "Sets the highest rate for the apps you choose, in place of the system limit. Off in battery saver. Heat or the app itself can still lower it"
+          },
+          {
+            "title": "Highest refresh rate per app"
           },
           {
             "title": "Custom media volume steps"
@@ -1902,8 +1939,15 @@
       {
         "id": "SHARE_SEARCH",
         "title": "Share sheet and global search",
-        "scopes": ["Share sheet and global search"],
+        "scopes": [
+          "System launcher and navigation",
+          "Share sheet and global search"
+        ],
         "settings": [
+          {
+            "title": "Share an app’s package from its icon",
+            "note": "Long-press an icon and pick “Share package” in the menu. Apps that came with the system only have it once they were updated"
+          },
           {
             "title": "Block pinned “Ask XiaoAi” and “Rear display”",
             "note": "They stay in the list but are no longer fixed at the front"
@@ -1934,6 +1978,10 @@
           },
           {
             "title": "Custom search engine URL"
+          },
+          {
+            "title": "Apps hidden from the text menu",
+            "note": "Removed from the menu that appears when you select text"
           }
         ]
       },

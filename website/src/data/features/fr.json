@@ -31,8 +31,8 @@
             "title": "Taille des icônes sur deux lignes"
           },
           {
-            "title": "Icônes de notification monochromes",
-            "note": "Les symboles prévus par les applications au lieu de leurs icônes"
+            "title": "Style des icônes de notification",
+            "note": "« Une couleur » utilise les icônes fournies par les applications. Celles de Flyme doivent d’abord être téléchargées."
           },
           {
             "title": "Afficher l’alarme juste avant la sonnerie"
@@ -251,9 +251,6 @@
           },
           {
             "title": "Opérateur (écran de verrouillage)"
-          },
-          {
-            "title": "Type de réseau mobile"
           },
           {
             "title": "Pourcentage de batterie"
@@ -874,6 +871,17 @@
             "note": "Ni son ni vibration lorsque l’écran est allumé et déverrouillé, sauf pour les appels et les alarmes"
           },
           {
+            "title": "Pochette de l’album en arrière-plan",
+            "note": "Pour la carte multimédia des notifications, de l’écran de verrouillage et de HyperIsland. La pochette est floutée et assombrie pour que le texte reste lisible"
+          },
+          {
+            "title": "Style de la barre de progression"
+          },
+          {
+            "title": "Masquer le bouton de l’appareil de sortie",
+            "note": "L’appareil de sortie peut toujours être choisi dans le Centre de contrôle"
+          },
+          {
             "title": "Masquer le bouton Modifier du centre de contrôle",
             "note": "Retire l’entrée de modification dans l’angle supérieur du centre de contrôle"
           },
@@ -895,6 +903,10 @@
           {
             "title": "Afficher luminosité et volume en pourcentage",
             "note": "Sur le curseur de luminosité du centre de contrôle et la barre de volume du système"
+          },
+          {
+            "title": "Toucher l’icône pour la luminosité automatique",
+            "note": "Sur le curseur de luminosité du centre de contrôle. Un A à côté de l’icône indique qu’elle est activée. Le glissement et l’appui long fonctionnent comme avant"
           },
           {
             "title": "Afficher le bouton 5G dans le panneau Données mobiles",
@@ -1074,11 +1086,20 @@
             "title": "Règles des applis"
           },
           {
-            "title": "Toucher à côté pour fermer"
+            "title": "Utiliser les fenêtres comme sur Flyme",
+            "note": "Pour toute petite fenêtre, d’où qu’elle vienne. Tirez la barre du bas pour la redimensionner. Vite vers le haut : mini, vers le bas : plein écran, sur le côté : rangée au bord ; touchez la poignée pour la rappeler. Seule la dernière reste au bord. Désactivé : comme dans HyperOS."
+          },
+          {
+            "title": "Toucher à côté pour fermer",
+            "note": "Une fenêtre que vous avez réduite reste ouverte."
           },
           {
             "title": "Maintenir la barre pour les outils",
-            "note": "Glissez la barre vers le haut pour garder la fenêtre, puis tirez pour la redimensionner. Maintenez pour le son et le mode."
+            "note": "Muet, taille par défaut, ranger au bord, mini ou plein écran."
+          },
+          {
+            "title": "Fenêtres au style Flyme",
+            "note": "Les nouvelles fenêtres prennent la taille et la place de Flyme. Les tablettes et l’écran intérieur des pliables ne changent pas."
           },
           {
             "title": "Échelle initiale"
@@ -1310,11 +1331,11 @@
           },
           {
             "title": "Bloquer l’analyse cloud avant installation",
-            "note": "Installation plus rapide, mais les risques des applis ne sont plus vérifiés en ligne"
+            "note": "Installation plus rapide, mais les risques des applis ne sont plus vérifiés en ligne. Seule l’analyse est coupée ; pour tout couper, utilisez « Bloquer l’accès Internet de l’installateur »"
           },
           {
             "title": "Bloquer l’accès Internet de l’installateur",
-            "note": "Aucune vérification en ligne et aucune publicité"
+            "note": "Aucune vérification en ligne et aucune publicité. Pour ne couper que l’analyse, utilisez « Bloquer l’analyse cloud avant installation »"
           },
           {
             "title": "Traiter chaque installation comme appli système"
@@ -1535,11 +1556,11 @@
           },
           {
             "title": "Lire en boucle la vidéo de l’écran de verrouillage",
-            "note": "Reprend au début au lieu de s’arrêter à la dernière image"
+            "note": "Reprend au début au lieu de s’arrêter à la dernière image. Sans effet sur les écrans avec un fond Alive"
           },
           {
             "title": "Lire en boucle la vidéo de l’écran d’accueil",
-            "note": "Reprend au début au lieu de s’arrêter à la dernière image. Consomme plus de batterie"
+            "note": "Reprend au début au lieu de s’arrêter à la dernière image. Consomme plus de batterie. Sans effet sur les écrans avec un fond Alive"
           }
         ]
       },
@@ -1655,6 +1676,7 @@
         "title": "Verrouillage, captures et presse-papiers",
         "scopes": [
           "Framework système",
+          "Interface système et centre de contrôle",
           "Sécurité",
           "Outils système",
           "Capture d’écran système"
@@ -1663,6 +1685,14 @@
           {
             "title": "Bloquer la demande de mot de passe toutes les 72 h",
             "note": "Continuez à déverrouiller avec votre empreinte ou votre visage. Veillez à ne pas oublier votre mot de passe"
+          },
+          {
+            "title": "Mélanger le clavier du code PIN de l’écran de verrouillage",
+            "note": "Les chiffres changent de place chaque fois que l’écran de verrouillage demande votre code, pour que personne ne puisse le lire. Le clavier du code PIN de la SIM ne change pas"
+          },
+          {
+            "title": "Saisir le code PIN de l’écran de verrouillage en glissant",
+            "note": "Comme sur Flyme, faites glisser le doigt sur les chiffres pour les saisir. Pour deux chiffres identiques à la suite, levez le doigt et appuyez à nouveau. Pour relancer la reconnaissance faciale, balayez vers le haut en dehors des chiffres"
           },
           {
             "title": "Mélanger le clavier du verrouillage des applis",
@@ -1720,6 +1750,13 @@
           {
             "title": "Afficher l’option de mise en veille « Jamais »",
             "note": "À choisir dans les paramètres de mise en veille du système"
+          },
+          {
+            "title": "Fréquence de rafraîchissement par appli",
+            "note": "Définit la fréquence maximale des applis choisies, à la place de la limite du système. Inactif en économie d’énergie. La chaleur ou l’appli elle-même peuvent encore la réduire"
+          },
+          {
+            "title": "Fréquence maximale par appli"
           },
           {
             "title": "Personnaliser les niveaux de volume multimédia"
@@ -1905,8 +1942,15 @@
       {
         "id": "SHARE_SEARCH",
         "title": "Partage et recherche globale",
-        "scopes": ["Partage et recherche globale"],
+        "scopes": [
+          "Lanceur système et navigation",
+          "Partage et recherche globale"
+        ],
         "settings": [
+          {
+            "title": "Partager le paquet d’une appli depuis son icône",
+            "note": "Appuyez longuement sur une icône et choisissez « Partager le paquet » dans le menu. Les applis fournies avec le système n’ont cette option qu’après une mise à jour"
+          },
           {
             "title": "Bloquer l’épinglage de XiaoAi et de l’écran arrière",
             "note": "« Demander à XiaoAi » et « Écran arrière » restent dans la liste, mais ne sont plus fixés en tête"
@@ -1937,6 +1981,10 @@
           },
           {
             "title": "Personnaliser l’URL du moteur de recherche"
+          },
+          {
+            "title": "Applis masquées du menu de texte",
+            "note": "Retirées du menu qui s’affiche quand vous sélectionnez du texte"
           }
         ]
       },

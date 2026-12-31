@@ -147,7 +147,7 @@ export const de: Messages = {
       CC_LAYOUT:
         "Karten verschieben und in der Größe ändern, mehrere Schalter in eine Karte legen, Ecken und Form der Kacheln anpassen und Geräte aus Mi Home hinzufügen",
       FLYME:
-        "mBack, Startbildschirm-Index, Einhandansicht, Eckmenü, Im kleinen Fenster öffnen, Fenstersteuerung, Design und Bewegung, Alle Flyme, Benachrichtigungen, Kontrollzentrum, Alive-Hintergründe, Flyme-Klingeltöne, Benachrichtigungstöne von Flyme, Symbole der System-Apps, Münzwurf",
+        "mBack, Startbildschirm-Index, Einhandansicht, Eckmenü, Im kleinen Fenster öffnen, Flyme-Fenster, Design und Bewegung, Alle Flyme, Benachrichtigungen, Kontrollzentrum, Alive-Hintergründe, Flyme-Klingeltöne, Benachrichtigungstöne von Flyme, Symbole der System-Apps, Münzwurf",
       ICON_VISIBILITY:
         "Lege einzeln fest, welche Symbole in der Statusleiste und im Kontrollzentrum erscheinen",
       FONT_WORKSHOP:
@@ -157,7 +157,7 @@ export const de: Messages = {
       FUSED_ICON:
         "Akku, Wi-Fi und beide SIM-Signale in einem Symbol, mit sechs Vorlagen und Stilen, die du als Code teilen kannst",
       CLOCK:
-        "Kombiniere Datum, Mondkalender, Akkudaten, Countdowns und eigenen Text, jeweils mit eigener Schrift und Farbe",
+        "Kombiniere Datum, Mondkalender, Wetter, Akkudaten, Countdowns und eigenen Text, jeweils mit eigener Schrift und Farbe",
       MY_DEVICE:
         "Ändere Hintergrund, Text und Karten. Acht Vorlagen sind dabei",
     },
