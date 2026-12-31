@@ -1377,6 +1377,16 @@
     <string name="switch_data_automatically_during_volte_calls_summary">通話中は副SIMが一時的にデータ通信を行い、終了すると元に戻ります</string>
     <string name="disable_non_data_sim_5g">データ通信に使わない SIM の 5G をブロック</string>
     <string name="disable_non_data_sim_5g_summary">データ通信用の SIM を変えると 5G も移ります。オフにすると、両方の SIM の 5G はデータ通信用の SIM と同じ設定になります</string>
+    <string name="section_share_apps">アプリを共有</string>
+    <string name="share_app_from_launcher">ホーム画面のアイコンからAPKを共有</string>
+    <string name="share_app_from_launcher_summary">アイコンを長押しし、メニューの「APKを共有」をタップします。システムに最初から入っているアプリには表示されません</string>
+    <string name="share_app_item">APKを共有</string>
+    <string name="share_app_packing">「%1$s」をまとめています</string>
+    <string name="share_app_packing_summary">このアプリは%1$d個のファイルでできているため、1つの.apksファイルにまとめます</string>
+    <string name="share_app_bundle_hint">受け取った側には、.apksに対応したインストーラーが必要です</string>
+    <string name="share_app_unreadable">このアプリのAPKを読み取れませんでした</string>
+    <string name="share_app_no_space">空き容量が足りません。このアプリをまとめるには%1$sが必要です</string>
+    <string name="share_app_failed">アプリを共有できませんでした。もう一度お試しください</string>
     <string name="section_share_sheet">共有シート</string>
     <string name="block_pinned_ask_xiaoai_rear_display">「XiaoAiに質問」と「背面ディスプレイ」の固定をブロック</string>
     <string name="block_pinned_ask_xiaoai_rear_display_summary">一覧には残りますが、先頭に固定されなくなります</string>

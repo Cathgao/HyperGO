@@ -1377,6 +1377,16 @@
     <string name="switch_data_automatically_during_volte_calls_summary">La SIM 2 fournit les données pendant ses appels, puis le téléphone revient à l’autre SIM</string>
     <string name="disable_non_data_sim_5g">Bloquer la 5G sur la SIM sans données mobiles</string>
     <string name="disable_non_data_sim_5g_summary">La 5G suit la SIM choisie pour les données. Une fois l’option désactivée, les deux SIM ont le même réglage 5G que la SIM de données</string>
+    <string name="section_share_apps">Partager des applis</string>
+    <string name="share_app_from_launcher">Partager le paquet d’une appli depuis son icône</string>
+    <string name="share_app_from_launcher_summary">Appuyez longuement sur une icône et choisissez « Partager le paquet » dans le menu. Les applis fournies avec le système n’ont pas cette option</string>
+    <string name="share_app_item">Partager le paquet</string>
+    <string name="share_app_packing">Préparation de %1$s</string>
+    <string name="share_app_packing_summary">Cette appli se compose de %1$d fichiers, réunis en un seul fichier .apks</string>
+    <string name="share_app_bundle_hint">Le destinataire a besoin d’un installateur compatible avec les fichiers .apks</string>
+    <string name="share_app_unreadable">Impossible de lire le paquet de cette appli</string>
+    <string name="share_app_no_space">Espace insuffisant : la préparation de cette appli demande %1$s</string>
+    <string name="share_app_failed">Impossible de partager l’appli. Réessayez</string>
     <string name="section_share_sheet">Panneau de partage</string>
     <string name="block_pinned_ask_xiaoai_rear_display">Bloquer l’épinglage de XiaoAi et de l’écran arrière</string>
     <string name="block_pinned_ask_xiaoai_rear_display_summary">« Demander à XiaoAi » et « Écran arrière » restent dans la liste, mais ne sont plus fixés en tête</string>

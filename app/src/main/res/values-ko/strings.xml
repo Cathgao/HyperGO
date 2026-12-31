@@ -1377,6 +1377,16 @@
     <string name="switch_data_automatically_during_volte_calls_summary">보조 SIM으로 통화하는 동안 해당 SIM의 데이터를 사용하고, 통화가 끝나면 원래 SIM으로 돌아갑니다</string>
     <string name="disable_non_data_sim_5g">데이터를 사용하지 않는 SIM의 5G 차단</string>
     <string name="disable_non_data_sim_5g_summary">데이터 SIM을 바꾸면 5G도 함께 옮겨집니다. 이 항목을 끄면 두 SIM의 5G가 데이터 SIM과 같은 상태가 됩니다</string>
+    <string name="section_share_apps">앱 공유</string>
+    <string name="share_app_from_launcher">홈 화면 아이콘에서 설치 파일 공유</string>
+    <string name="share_app_from_launcher_summary">아이콘을 길게 누르고 메뉴에서 “설치 파일 공유”를 누르세요. 시스템에 기본으로 포함된 앱에는 표시되지 않습니다</string>
+    <string name="share_app_item">설치 파일 공유</string>
+    <string name="share_app_packing">“%1$s” 묶는 중</string>
+    <string name="share_app_packing_summary">이 앱은 파일 %1$d개로 되어 있어 하나의 .apks 파일로 묶습니다</string>
+    <string name="share_app_bundle_hint">받는 쪽에는 .apks를 지원하는 설치 도구가 필요합니다</string>
+    <string name="share_app_unreadable">이 앱의 설치 파일을 읽을 수 없습니다</string>
+    <string name="share_app_no_space">저장 공간이 부족합니다. 이 앱을 묶으려면 %1$s가 필요합니다</string>
+    <string name="share_app_failed">앱을 공유하지 못했습니다. 다시 시도하세요</string>
     <string name="section_share_sheet">공유 시트</string>
     <string name="block_pinned_ask_xiaoai_rear_display">“XiaoAi에게 묻기” 및 “후면 디스플레이” 고정 차단</string>
     <string name="block_pinned_ask_xiaoai_rear_display_summary">목록에는 남아 있지만 더 이상 맨 앞에 고정되지 않습니다</string>

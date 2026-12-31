@@ -115,6 +115,13 @@
             </intent-filter>
         </activity>
 
+        <!-- Started by the system for the row that HyperGO adds to the menu of an app icon; no app can start it -->
+        <activity
+            android:name=".ui.share.ShareAppActivity"
+            android:exported="false"
+            android:taskAffinity="${applicationId}.share"
+            android:theme="@style/Theme.HyperGO.Clear" />
+
         <!-- Toggleable launcher alias so hiding the desktop icon keeps Settings & LSPosed entry reachable -->
         <activity-alias
             android:name=".MainActivityLauncher"
@@ -158,6 +165,13 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/update_files" />
         </provider>
+
+        <!-- The packages of the apps that the user shares, each only for the app that the user picks -->
+        <provider
+            android:name=".ui.share.AppFileProvider"
+            android:authorities="${applicationId}.apps"
+            android:exported="false"
+            android:grantUriPermissions="true" />
 
     </application>
 

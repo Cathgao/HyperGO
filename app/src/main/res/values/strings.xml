@@ -1377,6 +1377,16 @@
     <string name="switch_data_automatically_during_volte_calls_summary">The second SIM provides data during its calls, then your phone switches back</string>
     <string name="disable_non_data_sim_5g">Block 5G on the SIM not used for data</string>
     <string name="disable_non_data_sim_5g_summary">5G moves along when you change the SIM for data. After you turn this off, both SIMs have the same 5G setting as the data SIM</string>
+    <string name="section_share_apps">Share apps</string>
+    <string name="share_app_from_launcher">Share an app’s package from its icon</string>
+    <string name="share_app_from_launcher_summary">Long-press an icon and pick “Share package” in the menu. Apps that came with the system don’t have it</string>
+    <string name="share_app_item">Share package</string>
+    <string name="share_app_packing">Packing %1$s</string>
+    <string name="share_app_packing_summary">This app consists of %1$d files, which go into one .apks file</string>
+    <string name="share_app_bundle_hint">The receiver needs an installer that can open .apks files</string>
+    <string name="share_app_unreadable">Couldn’t read this app’s package</string>
+    <string name="share_app_no_space">Not enough storage. Packing this app takes %1$s</string>
+    <string name="share_app_failed">Couldn’t share the app. Try again</string>
     <string name="section_share_sheet">Share sheet</string>
     <string name="block_pinned_ask_xiaoai_rear_display">Block pinned “Ask XiaoAi” and “Rear display”</string>
     <string name="block_pinned_ask_xiaoai_rear_display_summary">They stay in the list but are no longer fixed at the front</string>

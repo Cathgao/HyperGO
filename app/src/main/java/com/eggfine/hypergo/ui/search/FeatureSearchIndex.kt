@@ -2595,6 +2595,13 @@ object FeatureSearchIndex {
 
         // SHARE_SEARCH
         SearchableFeature(
+            id = "ssn_share_app",
+            titleRes = R.string.share_app_from_launcher,
+            keywordsRes = R.string.search_kw_ssn_share_app,
+            targetPage = HyperGoSubPage.SHARE_SEARCH,
+            isSwitch = true
+        ),
+        SearchableFeature(
             id = "ssn_share_xiaoai",
             titleRes = R.string.block_pinned_ask_xiaoai_rear_display,
             keywordsRes = R.string.search_kw_ssn_share_xiaoai,

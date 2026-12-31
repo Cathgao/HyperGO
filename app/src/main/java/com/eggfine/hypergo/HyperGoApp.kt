@@ -5,6 +5,7 @@ import androidx.annotation.StringRes
 import com.eggfine.hypergo.data.Framework
 import com.eggfine.hypergo.data.HyperGoPreferences
 import com.eggfine.hypergo.data.TempSourceAvailability
+import com.eggfine.hypergo.ui.share.Bundles
 import com.eggfine.hypergo.utils.IdleMemory
 import io.github.libxposed.service.XposedServiceHelper
 
@@ -32,5 +33,6 @@ class HyperGoApp : Application() {
             XposedServiceHelper.registerListener(Framework)
         }
         TempSourceAvailability.detectOnceAsync()
+        Bundles.tidyLater(this)
     }
 }

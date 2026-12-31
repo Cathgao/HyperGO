@@ -48,6 +48,7 @@ import com.eggfine.hypergo.hook.rules.gesture.SmallScreenStrategy
 import com.eggfine.hypergo.hook.rules.gesture.TouchedWindow
 import com.eggfine.hypergo.hook.rules.home.HomeNativeConfigBridgeStrategy
 import com.eggfine.hypergo.hook.rules.home.HomeRecentsHookStrategy
+import com.eggfine.hypergo.hook.rules.home.ShareAppStrategy
 import com.eggfine.hypergo.hook.rules.island.MiuiNotificationFocusStrategy
 import com.eggfine.hypergo.hook.rules.island.PluginIslandAndFlashlightStrategy
 import com.eggfine.hypergo.hook.rules.island.SystemUiLiveUpdatesStrategy
@@ -128,6 +129,7 @@ internal object HookRegistry {
         TouchedWindow.Strategy(),
         AiKeyStrategy(),
         HomeNativeConfigBridgeStrategy(),
+        ShareAppStrategy(),
         ThemeKeepStrategy(),
         CorePatchAndInstallStrategy(),
         DisplaySecurityAndPerfStrategy(),

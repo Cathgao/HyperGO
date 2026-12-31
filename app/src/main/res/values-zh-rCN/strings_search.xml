@@ -221,6 +221,7 @@
     <string name="search_kw_stg_android_data">android/data obb saf 存储 外部存储 目录授权 解除 访问限制</string>
     <string name="search_kw_stg_file_single_line">文件管理 fileexplorer 单行省略 扩展名 长按复制文件名 文件管理单行优化</string>
     <string name="search_kw_stg_photopicker">照片选择器 photopicker 原生文件选择 get_content 绕过系统照片选择器</string>
+    <string name="search_kw_ssn_share_app">分享应用 分享apk 导出apk 提取安装包 发送应用 长按图标 桌面菜单 apks 安装包</string>
     <string name="search_kw_ssn_share_xiaoai">分享面板 问小爱 贴背屏 分享置顶 intentresolver 屏蔽分享面板</string>
     <string name="search_kw_ssn_share_aosp">原生分享 aosp分享 简洁分享面板 启用简洁原生</string>
     <string name="search_kw_ssn_share_pin_pkgs">分享排序 分享置顶 隐藏分享应用 分享面板置顶应用</string>
