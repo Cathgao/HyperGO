@@ -52,6 +52,31 @@ class IconPressTest {
         assertEquals(Next.KEEP, press.up(200))
     }
 
+    @Test fun aReleaseJustAfterTheLargeSliderOpenedDoesNotSwitch() {
+        press.down(true, 100f, 900f)
+        assertEquals(true, press.isHeld)
+        // HyperOS was faster than the event of the finger, which is still from before the long press.
+        press.open()
+        assertEquals(false, press.isHeld)
+        assertEquals(Next.KEEP, press.up(399))
+        press.down(true, 100f, 900f)
+        press.open()
+        assertEquals(Next.KEEP, press.move(100f, 700f, 399, true))
+    }
+
+    @Test fun aSecondFingerIsForTheSliderUntilTheLargeOneIsOpen() {
+        press.down(true, 100f, 900f)
+        assertEquals(Next.GIVE, press.another())
+        assertEquals(Next.PASS, press.another())
+        press.down(true, 100f, 900f)
+        press.open()
+        assertEquals(Next.KEEP, press.another())
+        assertEquals(Next.KEEP, press.move(100f, 700f, 900, true))
+        assertEquals(Next.KEEP, press.up(1000))
+        press.down(false, 100f, 300f)
+        assertEquals(Next.PASS, press.another())
+    }
+
     @Test fun withoutALongPressASlowFingerStillMovesTheSlider() {
         press.down(true, 100f, 900f)
         assertEquals(Next.KEEP, press.move(100f, 899f, 700, false))

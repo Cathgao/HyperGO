@@ -2,7 +2,11 @@ package com.eggfine.hypergo.hook.rules.systemui.notifcc
 
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
+import android.content.BroadcastReceiver
 import android.content.ContentResolver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.database.ContentObserver
 import android.graphics.Canvas
 import android.graphics.Color
@@ -102,6 +106,10 @@ internal class BrightnessIcon(private val module: XposedModule, private val load
         private var isHandingOver = false
         /** How many switches are not written yet. */
         private var pending = 0
+        /** Another user has a setting of their own, and nothing tells the observer that it is another one now. */
+        private val users = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) = refresh()
+        }
 
         init {
             slider.addOnAttachStateChangeListener(this)
@@ -118,17 +126,14 @@ internal class BrightnessIcon(private val module: XposedModule, private val load
             // The panel has already found that the finger moves the slider.
             val isDragged = ReflectHelper.getFieldValue<Boolean>(slider, "tracking") == true
             val age = event.eventTime - event.downTime
+            if (press.isHeld && !isDragged && isLongPress(event)) press.open()
             val next = when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> press.down(!isDragged && works() && isOnIcon(event), event.rawX, event.rawY)
-                MotionEvent.ACTION_MOVE -> when {
-                    isDragged -> press.drag()
-                    // Pressing firmly is a long press before its time.
-                    slider.hasOnLongClickListeners() && event.classification == MotionEvent.CLASSIFICATION_DEEP_PRESS -> press.open()
-                    else -> press.move(event.rawX, event.rawY, age, slider.hasOnLongClickListeners())
-                }
+                MotionEvent.ACTION_MOVE ->
+                    if (isDragged) press.drag() else press.move(event.rawX, event.rawY, age, slider.hasOnLongClickListeners())
                 MotionEvent.ACTION_UP -> if (isDragged) press.drag() else press.up(age)
                 MotionEvent.ACTION_CANCEL -> press.cancel()
-                else -> press.drag()
+                else -> if (isDragged) press.drag() else press.another()
             }
             when (next) {
                 IconPress.Next.PASS -> return false
@@ -136,12 +141,24 @@ internal class BrightnessIcon(private val module: XposedModule, private val load
                     handOver(event)
                     return false
                 }
-                IconPress.Next.KEEP -> Unit
+                // As the slider does with a finger of its own, or the panel takes one that first goes sideways.
+                IconPress.Next.KEEP -> if (event.actionMasked == MotionEvent.ACTION_DOWN) slider.parent?.requestDisallowInterceptTouchEvent(true)
                 IconPress.Next.TAP -> switch()
             }
             // The slider still gives way under the finger, and a long press opens the large one.
             ReflectHelper.invokeMethod(ReflectHelper.getFieldValue<Any>(slider, "touchAnim"), "onTouchEvent", event)
             return true
+        }
+
+        /**
+         * Pressing firmly is a long press before its time. And one that has already opened the large slider counts even if
+         * the event is a little older than that.
+         */
+        private fun isLongPress(event: MotionEvent): Boolean {
+            if (!slider.hasOnLongClickListeners()) return false
+            if (event.actionMasked == MotionEvent.ACTION_MOVE && event.classification == MotionEvent.CLASSIFICATION_DEEP_PRESS) return true
+            val detector = ReflectHelper.getFieldValue<Any>(ReflectHelper.getFieldValue<Any>(slider, "touchAnim"), "gestureDetector")
+            return ReflectHelper.getFieldValue<Boolean>(detector, "mInLongPress") == true
         }
 
         /** The brightness starts to follow the finger from where it is now, so that it does not jump. */
@@ -169,10 +186,10 @@ internal class BrightnessIcon(private val module: XposedModule, private val load
         }
 
         private fun switch() {
-            val next = !isAuto
+            val resolver = slider.context.contentResolver
+            val next = !(if (pending == 0) AutoBrightness.isOn(resolver) else isAuto)
             show(next, true)
             slider.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY, HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING)
-            val resolver = slider.context.contentResolver
             pending++
             worker.execute {
                 val isDone = AutoBrightness.set(resolver, next)
@@ -199,8 +216,14 @@ internal class BrightnessIcon(private val module: XposedModule, private val load
             isListening = on
             val resolver = slider.context.contentResolver
             // The system interface belongs to the first user, whoever is using the phone.
-            if (on) ReflectHelper.invokeMethod(resolver, "registerContentObserver", AutoBrightness.uri, false, this, AutoBrightness.ALL_USERS)
-            else resolver.unregisterContentObserver(this)
+            if (on) {
+                ReflectHelper.invokeMethod(resolver, "registerContentObserver", AutoBrightness.uri, false, this, AutoBrightness.ALL_USERS)
+                runCatching { slider.context.registerReceiver(users, IntentFilter(USER_SWITCHED), Context.RECEIVER_NOT_EXPORTED) }
+                    .onFailure { HookLogger.warn(module, "auto_brightness_users", "watch reason=${it.javaClass.simpleName}", it) }
+            } else {
+                resolver.unregisterContentObserver(this)
+                runCatching { slider.context.unregisterReceiver(users) }
+            }
         }
 
         override fun onChange(selfChange: Boolean) = refresh()
@@ -236,6 +259,9 @@ internal class BrightnessIcon(private val module: XposedModule, private val load
 
         /** How large the field of the finger is at least, in dp. */
         const val TOUCH = 48f
+
+        /** `Intent.ACTION_USER_SWITCHED`. */
+        const val USER_SWITCHED = "android.intent.action.USER_SWITCHED"
     }
 }
 
@@ -256,6 +282,9 @@ internal class IconPress(private val slop: Float, private val longPress: Long) {
     private var state = State.NONE
     private var x = 0f
     private var y = 0f
+
+    /** Not decided yet. */
+    val isHeld get() = state == State.HELD
 
     fun down(isOnIcon: Boolean, x: Float, y: Float): Next {
         this.x = x
@@ -284,6 +313,9 @@ internal class IconPress(private val slop: Float, private val longPress: Long) {
         state = State.NONE
         return Next.GIVE
     }
+
+    /** A second finger. The slider follows the two as it always does, but not once the large one is open. */
+    fun another(): Next = if (state == State.HELD) drag() else kept()
 
     fun up(age: Long): Next {
         val isTap = state == State.HELD && age < longPress
