@@ -196,7 +196,7 @@
     <string name="root_manager_open_failed">rootマネージャーを開けませんでした。手動で開いてHyperGOを許可してください</string>
     <string name="restarted_launcher">再起動しました: %1$s。モジュールを更新した直後の場合は、ソフト再起動も1回行ってください</string>
     <string name="restarted_scope">再起動しました: %1$s</string>
-    <string name="restarted_works">再起動後、正常に動作しています</string>
+    <string name="restarted_works">再起動後、問題は見つかりませんでした</string>
     <string name="restarted_not_working">再起動後も %1$s 件が適用されていません。原因は動作記録にあります</string>
     <string name="restarted_launcher_detail">%1$s。モジュールを更新した直後の場合は、ソフト再起動も1回行ってください</string>
     <string name="port_range_error">ポートは1024～65535の範囲で指定してください</string>

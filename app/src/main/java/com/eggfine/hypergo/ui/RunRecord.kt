@@ -5,6 +5,7 @@ import com.eggfine.hypergo.data.FeatureReport
 import com.eggfine.hypergo.data.HookReports
 import com.eggfine.hypergo.data.PausedTarget
 import com.eggfine.hypergo.data.ProcessReport
+import com.eggfine.hypergo.data.RestartScope
 import com.eggfine.hypergo.hook.core.HookReport
 import com.eggfine.hypergo.hook.core.HookReport.State
 import com.eggfine.hypergo.ui.catalog.ConfigSnapshot
@@ -103,14 +104,24 @@ class RunRecord(
         }
 
         /**
-         * How many features do not work in [packages] after their restart at [time]. `null` when that is not
-         * known: they have not reported since, or are not running.
+         * How many features do not work in [packages] after their restart at [time]. `null` when that is not known:
+         * some that run there have not reported since, or nothing runs. The launcher never reports, so all that can
+         * be said about it is that it was stopped.
          */
-        fun notWorkingAfterRestart(reports: HookReports, config: ConfigSnapshot, packages: Set<String>, time: Long): Int? {
-            val own = reports.processes.filter { it.isAlive && it.packageName in packages }
-            if (own.isEmpty() || own.any { it.started <= time }) return null
+        fun notWorkingAfterRestart(
+            reports: HookReports, config: ConfigSnapshot, packages: Set<String>, time: Long, isLauncherStopped: Boolean
+        ): Int? {
+            val hasLauncher = LAUNCHER in packages
+            val stopped = if (hasLauncher && isLauncherStopped) 1 else 0
+            val apps = packages - LAUNCHER
+            if (apps.isEmpty()) return stopped.takeIf { it > 0 }
+            val reported = reports.processes.filter { it.isAlive && it.packageName in apps }.mapTo(HashSet()) { it.packageName }
+            // Those that Android starts again by itself may only not be there yet.
+            if (reported.isEmpty() || !reported.containsAll(apps intersect RestartScope.persistent)) return null
+            if (!reports.startedAfter(apps, time)) return null
             val record = of(reports, config)
-            return record.notWorking.count { it.packageName in packages } + record.paused.count { it.name in packages }
+            val count = record.notWorking.count { it.packageName in apps } + record.paused.count { it.name in apps } + stopped
+            return count.takeIf { it > 0 || !hasLauncher }
         }
 
         private fun pageStates(

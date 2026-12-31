@@ -196,7 +196,7 @@
     <string name="root_manager_open_failed">루트 관리자를 열 수 없습니다. 직접 열어 HyperGO를 허용하세요</string>
     <string name="restarted_launcher">재시작 완료: %1$s. 방금 모듈을 업데이트했다면 소프트 재부팅도 한 번 필요합니다</string>
     <string name="restarted_scope">재시작 완료: %1$s</string>
-    <string name="restarted_works">재시작 후 정상적으로 작동합니다</string>
+    <string name="restarted_works">재시작 후 문제가 발견되지 않았습니다</string>
     <string name="restarted_not_working">재시작 후 %1$s개가 적용되지 않았습니다. 원인은 실행 기록에 있습니다</string>
     <string name="restarted_launcher_detail">%1$s. 방금 모듈을 업데이트했다면 소프트 재부팅도 한 번 필요합니다</string>
     <string name="port_range_error">포트는 1024~65535 사이여야 합니다</string>

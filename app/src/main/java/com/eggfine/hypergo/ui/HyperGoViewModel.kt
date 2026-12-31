@@ -1287,15 +1287,19 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    /** The same, and then says whether everything in [packages] works, which only their new reports can tell. */
-    private fun reportRestartSoon(packages: Set<String>, startedAt: Long) {
+    /** The same, and then says whether everything in [restarted] works, once all of it has reported. */
+    private fun reportRestartSoon(restarted: Set<String>, startedAt: Long) {
         viewModelScope.launch {
-            repeat(REPORT_TRIES) {
+            repeat(REPORT_TRIES) { attempt ->
                 delay(REPORT_DELAY_MS)
+                if (attempt == 0 && RunRecord.LAUNCHER in restarted) readLauncherFuse()
                 val reports = readHookReports() ?: return@launch
                 val state = localState.value
                 if (!state.moduleEnabled) return@launch
-                val count = RunRecord.notWorkingAfterRestart(reports, state.config, packages, startedAt) ?: return@repeat
+                // The others have nothing to report.
+                val packages = restarted.filterTo(HashSet()) { ModuleScopes.isSelected(it, Framework.status.value.scopes) }
+                val count = RunRecord.notWorkingAfterRestart(reports, state.config, packages, startedAt, state.isLauncherStopped)
+                    ?: return@repeat
                 showMessage(
                     if (count == 0) HyperGoApp.str(R.string.restarted_works) else HyperGoApp.str(R.string.restarted_not_working, count)
                 )
@@ -1346,14 +1350,16 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     /** The launcher runs no Java code, so its state is in a file. Never makes a root prompt appear by itself. */
     private fun refreshLauncherFuse() {
         if (!prefs.hasUsedRoot) return
-        viewModelScope.launch {
-            val launcherTripped = DiagnosticTools.isLauncherFuseTripped()
-            if (launcherTripped == null) {
-                prefs.hasUsedRoot = false
-                return@launch
-            }
-            localState.value = localState.value.copy(nativeHomeFuseTripped = launcherTripped)
+        viewModelScope.launch { readLauncherFuse() }
+    }
+
+    private suspend fun readLauncherFuse() {
+        val launcherTripped = DiagnosticTools.isLauncherFuseTripped()
+        if (launcherTripped == null) {
+            prefs.hasUsedRoot = false
+            return
         }
+        localState.value = localState.value.copy(nativeHomeFuseTripped = launcherTripped)
     }
 
     private fun loadFullLog() {
@@ -1448,7 +1454,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
 
         /** An app that was restarted needs a moment until it has reported. */
         private const val REPORT_DELAY_MS = 4_000L
-        private const val REPORT_TRIES = 2
+        private const val REPORT_TRIES = 3
         const val PAGE_TRANSITION_MS = 500L
         const val MAX_RECENT_PAGES = 10
         const val MAX_IMAGE_SIDE = 2800f

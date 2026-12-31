@@ -196,7 +196,7 @@
     <string name="root_manager_open_failed">تعذر فتح مدير root. افتحه بنفسك واسمح لتطبيق HyperGO</string>
     <string name="restarted_launcher">تمت إعادة التشغيل: ⁨%1$s⁩. إذا حدّثت الوحدة للتو، فأجرِ أيضًا إعادة تشغيل خفيفة للهاتف مرة واحدة</string>
     <string name="restarted_scope">تمت إعادة التشغيل: ⁨%1$s⁩</string>
-    <string name="restarted_works">كل شيء يعمل بعد إعادة التشغيل</string>
+    <string name="restarted_works">لم تُكتشف مشكلات بعد إعادة التشغيل</string>
     <string name="restarted_not_working">%1$s لا تعمل بعد إعادة التشغيل. السبب في سجل التشغيل</string>
     <string name="restarted_launcher_detail">⁨%1$s⁩. إذا حدّثت الوحدة للتو، فأجرِ أيضًا إعادة تشغيل خفيفة للهاتف مرة واحدة</string>
     <string name="port_range_error">يجب أن يكون المنفذ بين 1024 و65535</string>

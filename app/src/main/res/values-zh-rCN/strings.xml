@@ -196,7 +196,7 @@
     <string name="root_manager_open_failed">无法打开 Root 管理器，请手动打开并允许 HyperGO</string>
     <string name="restarted_launcher">已重开%1$s。如果刚更新过模块，还需软重启一次</string>
     <string name="restarted_scope">已重开%1$s</string>
-    <string name="restarted_works">重开后运行正常</string>
+    <string name="restarted_works">重开后没发现问题</string>
     <string name="restarted_not_working">重开后有 %1$s 项没生效，原因见运行记录</string>
     <string name="restarted_launcher_detail">%1$s。如果刚更新过模块，还需软重启一次</string>
     <string name="port_range_error">端口号需在 1024 到 65535 之间</string>

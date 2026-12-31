@@ -7,6 +7,7 @@ import com.eggfine.hypergo.data.FrameworkStatus
 import com.eggfine.hypergo.data.HookReports
 import com.eggfine.hypergo.data.PausedTarget
 import com.eggfine.hypergo.data.ProcessReport
+import com.eggfine.hypergo.data.RunningTargetInfo
 import com.eggfine.hypergo.hook.core.HookReport.State
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
@@ -192,16 +193,51 @@ class RunRecordTest {
         assertFalse(state.mayNotWork(HyperGoSubPage.RECENTS))
     }
 
+    private fun afterRestart(
+        vararg processes: ProcessReport, packages: Set<String> = setOf(SYSTEM_UI), running: List<String> = listOf(SYSTEM_UI), launcher: Boolean = false
+    ): Int? {
+        // As LSPosed knows them, with the process ID of the report where there is one.
+        val targets = running.map { name -> RunningTargetInfo(processes.firstOrNull { it.processName == name }?.pid ?: 99, 0, name, "") }
+        return RunRecord.notWorkingAfterRestart(HookReports(processes.toList(), targets), ConfigSnapshot(clock), packages, 200, launcher)
+    }
+
     @Test
     fun `only new reports tell how a restart went`() {
-        fun count(process: ProcessReport) =
-            RunRecord.notWorkingAfterRestart(HookReports(listOf(process)), ConfigSnapshot(clock), setOf(SYSTEM_UI), 200)
         val broken = feature(CLOCK, State.NOT_FOUND)
-        assertNull(count(process(broken, started = 100)))
-        assertNull(count(process(broken, started = 300, isAlive = false)))
-        assertNull(count(process(broken, started = 300, name = MESSAGES)))
-        assertEquals(1, count(process(broken, started = 300)))
-        assertEquals(0, count(process(feature(CLOCK, State.WORKING, hooks = 2), started = 300)))
+        assertNull(afterRestart(process(broken, started = 100)))
+        assertNull(afterRestart(process(broken, started = 300, isAlive = false)))
+        assertNull(afterRestart(process(broken, started = 300, name = MESSAGES)))
+        assertNull(afterRestart(process(broken, started = 300), running = emptyList()))
+        assertEquals(1, afterRestart(process(broken, started = 300)))
+        assertEquals(0, afterRestart(process(feature(CLOCK, State.WORKING, hooks = 2), started = 300)))
+    }
+
+    @Test
+    fun `nothing is said before everything that runs has reported`() {
+        val messages = process(name = MESSAGES, started = 300)
+        val both = setOf(SYSTEM_UI, MESSAGES)
+        assertNull(afterRestart(messages, packages = both, running = listOf(MESSAGES, SYSTEM_UI)))
+        // Android starts System UI again, so it is only late.
+        assertNull(afterRestart(messages, packages = both, running = listOf(MESSAGES)))
+        // Other apps wait until somebody opens them.
+        val systemUi = process(feature(CLOCK, State.WORKING, hooks = 2), started = 300)
+        assertEquals(0, afterRestart(systemUi, packages = both))
+        assertNull(afterRestart(systemUi, packages = both, running = listOf(SYSTEM_UI, "$MESSAGES:push")))
+    }
+
+    @Test
+    fun `the launcher is never said to work`() {
+        val fine = process(feature(CLOCK, State.WORKING, hooks = 2), started = 300)
+        val broken = process(feature(CLOCK, State.NOT_FOUND), started = 300)
+        val both = setOf(SYSTEM_UI, RunRecord.LAUNCHER)
+        val running = listOf(SYSTEM_UI, RunRecord.LAUNCHER)
+        assertNull(afterRestart(fine, packages = both, running = running))
+        assertEquals(1, afterRestart(fine, packages = both, running = running, launcher = true))
+        assertEquals(2, afterRestart(broken, packages = both, running = running, launcher = true))
+        assertNull(afterRestart(packages = setOf(RunRecord.LAUNCHER)))
+        assertEquals(1, afterRestart(packages = setOf(RunRecord.LAUNCHER), launcher = true))
+        // It says nothing about a restart without the launcher.
+        assertEquals(0, afterRestart(fine, launcher = true))
     }
 
     private companion object {

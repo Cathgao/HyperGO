@@ -196,7 +196,7 @@
     <string name="root_manager_open_failed">Root-Manager konnte nicht geöffnet werden. Manuell öffnen und HyperGO den Zugriff erlauben</string>
     <string name="restarted_launcher">Neu gestartet: %1$s. Falls das Modul gerade aktualisiert wurde, zusätzlich einmal einen Soft-Reboot ausführen</string>
     <string name="restarted_scope">Neu gestartet: %1$s</string>
-    <string name="restarted_works">Nach dem Neustart funktioniert alles</string>
+    <string name="restarted_works">Nach dem Neustart keine Probleme gefunden</string>
     <string name="restarted_not_working">%1$s nach dem Neustart ohne Wirkung. Der Grund steht im Laufprotokoll</string>
     <string name="restarted_launcher_detail">%1$s. Falls das Modul gerade aktualisiert wurde, zusätzlich einmal einen Soft-Reboot ausführen</string>
     <string name="port_range_error">Der Port muss zwischen 1024 und 65535 liegen</string>
