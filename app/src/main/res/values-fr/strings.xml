@@ -17,6 +17,7 @@
     <string name="root_access_required">Accès root requis</string>
     <string name="root_required_message_installed">Le redémarrage des applis nécessite l’accès root. Autorisez HyperGO dans %1$s, puis réessayez.</string>
     <string name="root_required_message">Le redémarrage des applis nécessite l’accès root. Autorisez HyperGO dans SukiSU Ultra, KernelSU, APatch ou Magisk, puis réessayez.</string>
+    <string name="root_reboot_instead">Sans accès root, redémarrez vous-même le téléphone : vos modifications prendront effet de la même façon.</string>
     <string name="open_root_manager">Ouvrir %1$s</string>
     <string name="action_got_it">OK</string>
     <string name="later">Plus tard</string>

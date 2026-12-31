@@ -112,6 +112,8 @@ data class HyperGoUiState(
     val shareDraft: ShareDraft? = null,
     val importDraft: ImportDraft? = null,
     val needsRootAuthPrompt: Boolean = false,
+    /** Whether that is about a restart, which the user can also do by hand. */
+    val canRebootInstead: Boolean = false,
     val installedRootManager: InstalledRootManager? = null,
     val highlightedRow: HighlightedRow? = null,
     /** Pages for hardware this phone does not have. They say so, and are not suggested anywhere. */

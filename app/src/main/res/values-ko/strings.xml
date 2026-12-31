@@ -17,6 +17,7 @@
     <string name="root_access_required">루트 권한 필요</string>
     <string name="root_required_message_installed">앱을 재시작하려면 루트 권한이 필요합니다. %1$s에서 HyperGO를 허용한 후 다시 시도하세요.</string>
     <string name="root_required_message">앱을 재시작하려면 루트 권한이 필요합니다. SukiSU Ultra, KernelSU, APatch 또는 Magisk에서 HyperGO를 허용한 후 다시 시도하세요.</string>
+    <string name="root_reboot_instead">루트 권한이 없으면 휴대전화를 직접 재부팅해도 변경 사항이 똑같이 적용됩니다.</string>
     <string name="open_root_manager">%1$s 열기</string>
     <string name="action_got_it">확인</string>
     <string name="later">나중에</string>

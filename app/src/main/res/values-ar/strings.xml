@@ -17,6 +17,7 @@
     <string name="root_access_required">صلاحيات root مطلوبة</string>
     <string name="root_required_message_installed">تتطلب إعادة تشغيل التطبيقات صلاحيات root. اسمح لتطبيق HyperGO في ⁨%1$s⁩، ثم أعد المحاولة.</string>
     <string name="root_required_message">تتطلب إعادة تشغيل التطبيقات صلاحيات root. اسمح لتطبيق HyperGO في SukiSU Ultra أو KernelSU أو APatch أو Magisk، ثم أعد المحاولة.</string>
+    <string name="root_reboot_instead">من دون root، أعد تشغيل الهاتف بنفسك، وستسري تغييراتك بالطريقة نفسها.</string>
     <string name="open_root_manager">فتح ⁨%1$s⁩</string>
     <string name="action_got_it">حسنًا</string>
     <string name="later">لاحقًا</string>

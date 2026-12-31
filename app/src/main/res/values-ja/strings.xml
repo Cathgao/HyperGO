@@ -17,6 +17,7 @@
     <string name="root_access_required">root権限が必要です</string>
     <string name="root_required_message_installed">アプリの再起動にはroot権限が必要です。%1$sでHyperGOを許可してから、もう一度お試しください。</string>
     <string name="root_required_message">アプリの再起動にはroot権限が必要です。SukiSU Ultra、KernelSU、APatch、MagiskのいずれかでHyperGOを許可してから、もう一度お試しください。</string>
+    <string name="root_reboot_instead">rootがない場合は、ご自身で端末を再起動しても、変更は同じように反映されます。</string>
     <string name="open_root_manager">%1$sを開く</string>
     <string name="action_got_it">OK</string>
     <string name="later">後で</string>

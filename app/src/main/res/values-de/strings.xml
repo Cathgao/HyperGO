@@ -17,6 +17,7 @@
     <string name="root_access_required">Root-Zugriff erforderlich</string>
     <string name="root_required_message_installed">Zum Neustarten von Apps ist Root-Zugriff nötig. HyperGO in %1$s den Zugriff erlauben und es dann noch einmal versuchen.</string>
     <string name="root_required_message">Zum Neustarten von Apps ist Root-Zugriff nötig. HyperGO in SukiSU Ultra, KernelSU, APatch oder Magisk den Zugriff erlauben und es dann noch einmal versuchen.</string>
+    <string name="root_reboot_instead">Ohne Root das Handy einfach selbst neu starten. Die Änderungen wirken dann genauso.</string>
     <string name="open_root_manager">%1$s öffnen</string>
     <string name="action_got_it">OK</string>
     <string name="later">Später</string>

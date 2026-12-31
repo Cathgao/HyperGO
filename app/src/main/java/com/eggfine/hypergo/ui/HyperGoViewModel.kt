@@ -1099,7 +1099,8 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                     if (result.isRootDenied) {
                         localState.value = localState.value.copy(
                             installedRootManager = RootRestartHelper.detectInstalledRootManager(getApplication()),
-                            needsRootAuthPrompt = true
+                            needsRootAuthPrompt = true,
+                            canRebootInstead = true
                         )
                     }
                     showMessage(result.message)
@@ -1206,7 +1207,8 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                 } else if (res.message.contains("Root")) {
                     localState.value = localState.value.copy(
                         installedRootManager = RootRestartHelper.detectInstalledRootManager(appContext),
-                        needsRootAuthPrompt = true
+                        needsRootAuthPrompt = true,
+                        canRebootInstead = false
                     )
                 }
                 showMessage(res.message)
