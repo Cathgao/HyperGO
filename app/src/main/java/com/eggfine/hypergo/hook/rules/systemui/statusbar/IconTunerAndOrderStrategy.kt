@@ -44,9 +44,6 @@ class IconTunerAndOrderStrategy : HookStrategy {
     private var iconCtrlRef: WeakReference<Any>? = null
 
     @Volatile
-    private var origRightBlockList: List<String>? = null
-
-    @Volatile
     private var origMiniRightBlockList: List<String>? = null
 
     @Volatile
@@ -296,7 +293,7 @@ class IconTunerAndOrderStrategy : HookStrategy {
     }
 
     @Suppress("UNCHECKED_CAST")
-    private fun applyStaticBlockLists(utilsCls: Class<*>, sb: StatusBarConfig) {
+    internal fun applyStaticBlockLists(utilsCls: Class<*>, sb: StatusBarConfig) {
         val rightList = ReflectHelper.getStaticFieldValue<MutableList<String>>(utilsCls, "RIGHT_BLOCK_LIST")
         val miniRightList = ReflectHelper.getStaticFieldValue<MutableList<String>>(utilsCls, "MINI_RIGHT_BLOCK_LIST")
         val ccList = ReflectHelper.getStaticFieldValue<MutableList<String>>(utilsCls, "CONTROL_CENTER_BLOCK_LIST")
@@ -536,5 +533,14 @@ class IconTunerAndOrderStrategy : HookStrategy {
             }
         }
         return false
+    }
+
+    companion object {
+        @Volatile
+        private var origRightBlockList: List<String>? = null
+
+        /** What the system itself never shows on the right side. Its own list also has what the user hides, once that was added. */
+        fun systemRightBlockList(utilsCls: Class<*>): List<String> =
+            origRightBlockList ?: ReflectHelper.getStaticFieldValue<List<String>>(utilsCls, "RIGHT_BLOCK_LIST")?.toList().orEmpty()
     }
 }

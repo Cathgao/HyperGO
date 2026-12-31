@@ -394,15 +394,11 @@ class LeftAndCompoundIconStrategy : HookStrategy {
     private fun locationOf(manager: Any?): String =
         ReflectHelper.getFieldValue<Any>(manager, "mLocation")?.toString().orEmpty()
 
-    @Volatile
-    private var hiddenBySystem: Set<String>? = null
-
     /** Slots that the system never shows on the right side of the status bar. */
-    private fun systemHiddenSlots(): Set<String> = hiddenBySystem ?: run {
-        val loader = iconCtrlRef?.get()?.javaClass?.classLoader ?: return emptySet()
+    private fun systemHiddenSlots(): List<String> {
+        val loader = iconCtrlRef?.get()?.javaClass?.classLoader ?: return emptyList()
         val utils = ReflectHelper.loadClassOrNull(loader, "com.android.systemui.statusbar.phone.MiuiIconManagerUtils")
-        val slots = utils?.let { ReflectHelper.getStaticFieldValue<Iterable<*>>(it, "RIGHT_BLOCK_LIST") }
-        slots?.filterIsInstance<String>()?.toSet().orEmpty().also { hiddenBySystem = it }
+        return utils?.let(IconTunerAndOrderStrategy::systemRightBlockList).orEmpty()
     }
 
     private fun syncLeftContainerState(classLoader: ClassLoader, sb: StatusBarConfig) {
