@@ -61,9 +61,10 @@ object Sharing {
         val selected = draft.selected
         // Selecting individual rows must never turn into a request to reset the recipient's
         // other preferences, even if the sender has only changed one setting on this page.
+        // The same goes for a page where something was left out: it would look like a default.
         val complete = draft.wholePages.filter { page ->
             selected.any { it.page == page } && SettingCatalog.shareEntries.none {
-                it.page == page && it !in selected && it.isModified(config) && isPlain(it, config)
+                it.page == page && it !in selected && it.isModified(config)
             }
         }
         return SharedConfig(

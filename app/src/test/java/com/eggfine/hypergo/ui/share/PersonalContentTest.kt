@@ -92,6 +92,57 @@ class PersonalContentTest {
         assertFalse("the rest of a whole page is taken over", draft.result.system.gestureNav.fixPredictiveBackTravel)
     }
 
+    /** With something on every page that is shared at once, next to what is personal there. */
+    private val sender = pages.fold(configOf(stored + (KeyTrigger.AI_PRESS.key to "FLASHLIGHT"))) { config, page ->
+        SettingCatalog.shareEntries.filter { it.page == page && it.switch != null }.map { it.switch!!.turn(config, !it.switch.isOn(config)) }
+            .firstOrNull { changed -> SettingCatalog.shareEntries.none { it.differs(config, changed) && !Sharing.isPlain(it, changed) } } ?: config
+    }
+
+    /** The settings that have something personal at the sender. */
+    private val leftOut = SettingCatalog.shareEntries.filter { Sharing.isPersonal(it, sender) }
+
+    private fun assertKept(page: HyperGoSubPage, mine: ConfigSnapshot, result: ConfigSnapshot) =
+        assertEquals("$page", emptyList<String>(), leftOut.filter { it.differs(mine, result) }.map { it.valueName() })
+
+    @Test
+    fun `what the sender left out is not reset for the recipient`() {
+        // Nothing here names an app, so it is not personal for the recipient.
+        val keys = KeyTrigger.entries.associate { it.key to "FLASHLIGHT" }
+        val mine = configOf(defaults + keys + (SystemPrefKeys.NCC_CC_LAYOUT to "1\ntile:flashlight 0 0 2 1"))
+        assertFalse(SettingCatalog.shareEntries.any { Sharing.isPersonal(it, mine) })
+        for (page in leftOut.map { it.page }.distinct()) {
+            val shared = Sharing.create(Sharing.draft(sender, page, emptyList()))
+            assertTrue("$page", shared.values.isNotEmpty())
+            assertFalse("$page", page.name in shared.pages)
+            assertKept(page, mine, Sharing.preview(shared, mine).result)
+        }
+        // A page that is passed on as it is still resets the rest.
+        assertTrue(HyperGoSubPage.BATTERY.name in Sharing.create(Sharing.draft(sender, HyperGoSubPage.BATTERY, emptyList())).pages)
+    }
+
+    /** Up to 1.6.4 only the settings in this list were left alone when a whole page came without them. */
+    @Test
+    fun `older versions keep their lists as well`() {
+        val known = setOf(
+            R.string.super_xiaoai_custom_search_url, R.string.custom_search_engine_url_template, R.string.rename_app_icons,
+            R.string.packages_allowed_read_clipboard_in_background, R.string.custom_installer_package_name, R.string.app_store_device_spoofing,
+            R.string.spoof_device_codename_mod_device, R.string.spoof_android_version, R.string.spoof_hyperos_xms_version,
+            R.string.my_device_title_text, R.string.my_device_version_text, R.string.my_device_update_text, R.string.my_device_name,
+            R.string.my_device_storage, R.string.my_device_os_version, R.string.my_device_specs_name, R.string.my_device_processor, R.string.my_device_rows
+        )
+        fun isPlain(entry: SettingEntry, config: ConfigSnapshot) = entry.titleRes !in known && Sharing.riskOf(entry, config) == null
+        val mine = configOf(stored.mapValues { (_, value) -> if (value is String) value.replace(APP, "com.mine.app") else value })
+        for (page in leftOut.map { it.page }.distinct()) {
+            val shared = Sharing.create(Sharing.draft(sender, page, emptyList()))
+            val source = configOf(shared.values)
+            val taken = SettingCatalog.shareEntries.filter {
+                it.differs(mine, source) && (it.isModified(source) || it.page.name in shared.pages && isPlain(it, mine))
+            }.filter { isPlain(it, source) }
+            assertTrue("$page", taken.isNotEmpty())
+            assertKept(page, mine, taken.fold(mine) { config, entry -> entry.copyInto(config, source) })
+        }
+    }
+
     @Test
     fun `lists of others are offered but not selected`() {
         val draft = Sharing.preview(SharedConfig(values = stored.filterKeys { it in personal }), ConfigSnapshot())
