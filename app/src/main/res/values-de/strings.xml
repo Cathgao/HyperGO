@@ -1964,6 +1964,7 @@
     <string name="release_1_6_1">Alle Flyme, Symbole für System-Apps, Aktionen für Gestenleiste und KI-Taste sowie Korrekturen an abstürzenden Alive-Hintergründen und zurückgesetzten Designs</string>
     <string name="release_1_6_2">Eigene Alive-Hintergründe, Flyme-Klingeltöne, Unterstützung neuerer System-Apps und eine Korrektur für den Absturz der System-UI bei 5 Kacheln pro Zeile</string>
     <string name="release_1_6_3">Flyme-Kontrollzentrum und Benachrichtigungstöne, eigenes Layout für das Kontrollzentrum und eine Korrektur für Mobilfunksignale über dem Wi-Fi-Symbol</string>
+    <string name="release_1_6_4">PIN des Sperrbildschirms durch Wischen, Fenster wie in Flyme, Bildwiederholrate pro App, Teilen von App-Paketen und eine Korrektur für die Ecken der Flyme-Systemsymbole</string>
     <string name="channel_enable_first">Aktiviere zuerst diese Benachrichtigungskategorie</string>
     <string name="channel_save_failed">Speichern fehlgeschlagen. Öffne die Seite erneut.</string>
     <string name="screen_duration_value">Bildschirmzeit: %1$s</string>

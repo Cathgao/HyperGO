@@ -39,7 +39,7 @@ An LSPosed module for HyperOS 4 that changes the status bar, HyperIsland, gestur
 
 - **Two rows**: icons live in four areas and are arranged by dragging. The height stays the same
 - **Combined icon**: battery, Wi-Fi and the signal of both SIMs in one icon, with six presets. Styles can be shared as a code
-- **Clock**: combine the date, lunar date, battery values, countdowns and your own words, each with its own font and color
+- **Clock**: combine the date, lunar date, weather, battery values, countdowns and your own words, each with its own font and color
 - **Row adjustments**: set the size and height of the whole row, then fine-tune single icons on top of that
 - **Battery, signal, network speed**: many styles, with a live preview of the status bar right in the settings
 
@@ -54,12 +54,14 @@ An LSPosed module for HyperOS 4 that changes the status bar, HyperIsland, gestur
 
 - **Control center layout**: drag and resize the cards, put several switches into one card, and change the corners and the shape of the tiles. Mi Home devices can sit right there and turn on and off with a tap
 - **5G on both SIMs**: hold the Mobile Data tile to switch 5G on both SIMs at once, or block 5G on the SIM not used for data
+- **Media card and brightness**: the media card can use the album cover as its background, with a thin or wavy progress bar. A tap on the brightness icon switches auto brightness
 
 **Flyme features**
 
 - **mBack**: choose what a tap and a long press on the bottom bar do. The usual swipes stay the same
 - **Home screen index**: slide along the edge of the home screen to a letter, then release on an icon
 - **Corner shortcuts, Pull down for reachability, Open in a light window**: swipe apps out of the bottom corners, lower the whole screen to reach the top, and let links between apps open in a window
+- **Flyme windows**: whatever opened them, windows can work like in Flyme. Drag the bar below to resize, or flick it for a mini window, full screen or a thin line at the edge of the screen
 - **Every Flyme**: from Flyme 1 to Flyme AIOS 2, try what each generation was known for, with its own ringtone
 - **System app icons**: in the look of Flyme 1 to Flyme 12
 - **Alive wallpapers**: the picture changes as you lock and unlock. Change colors, photos, text and motion to make your own, share them, or have them change every day or at set times
@@ -75,6 +77,8 @@ An LSPosed module for HyperOS 4 that changes the status bar, HyperIsland, gestur
 
 - **“My device” page**: change the background, texts and cards, with eight built-in templates
 - **Font workshop, live wallpapers, hidden options in the Settings app**
+- **Lock screen PIN**: shuffle the digits, or slide over them to type as in Flyme
+- **Apps**: set the highest refresh rate per app, share an app’s package from its icon, and keep only the apps you want in the text selection menu
 - **Less noise**: ads and recommendations in system apps, blocks and prompts when you install apps
 - **Connected devices**: XiaoAi, Bluetooth headsets, CarWith, HyperConnect, rear display
 

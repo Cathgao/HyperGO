@@ -1964,6 +1964,7 @@
     <string name="release_1_6_1">역대 Flyme, 시스템 앱 아이콘, 제스처 바와 AI 키 동작 추가, Alive 배경화면 중단과 테마 초기화 문제 수정</string>
     <string name="release_1_6_2">나만의 Alive 배경화면과 Flyme 벨소리 추가, 새 버전의 시스템 앱 지원, 한 줄에 타일 5개일 때 시스템 UI가 중단되는 문제 수정</string>
     <string name="release_1_6_3">Flyme 제어 센터와 알림음, 제어 센터 레이아웃 편집 추가, 모바일 신호와 Wi-Fi 아이콘이 겹치는 문제 수정</string>
+    <string name="release_1_6_4">잠금 화면 PIN 밀어서 입력, Flyme 창 조작, 앱별 주사율, 설치 파일 공유 추가, Flyme 시스템 아이콘의 모서리가 삐져나오는 문제 수정</string>
     <string name="channel_enable_first">먼저 이 알림 카테고리를 켜세요</string>
     <string name="channel_save_failed">알림 설정을 저장할 수 없습니다. 페이지를 다시 열어 주세요.</string>
     <string name="screen_duration_value">화면 켜짐 시간 %1$s</string>
