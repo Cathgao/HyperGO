@@ -1,5 +1,6 @@
 package com.eggfine.hypergo.ui.share
 
+import com.eggfine.hypergo.ui.catalog.SettingRules
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -179,6 +180,8 @@ fun ImportSettingsPage(
     val pages = remember(draft.changes) { draft.changes.groupBy { it.page }.toList() }
     val risks = draft.risks
     val room = draft.lightRoom(storedLightCount)
+    val resources = LocalResources.current
+    val willPause = remember(draft, resources) { SettingRules.newlyPausedText(resources, draft.current, draft.result) }
     val context = LocalContext.current
     val space = remember { (AliveDesign.MAX_COUNT - AliveSettings.of(context).designs.size).coerceAtLeast(0) }
 
@@ -214,6 +217,10 @@ fun ImportSettingsPage(
                         PageText(lines.joinToString("\n"), colors.secondaryText, 14.sp)
                     }
                 }
+                Spacer(Modifier.height(6.dp))
+            }
+            if (willPause.isNotEmpty()) item(key = "will_pause") {
+                HyperGoCard { HyperGoActionItem(stringResource(R.string.rule_will_pause), willPause) }
                 Spacer(Modifier.height(6.dp))
             }
             for ((page, entries) in pages) item(key = page.name) {

@@ -52,7 +52,7 @@ internal object TileWidthEditor {
         refresh: () -> Unit
     ) {
         val record = ReflectHelper.loadClassOrNull(loader, RECORD, module) ?: return
-        fun enabled() = config.moduleEnabled && config.system.notifCc.ccEditTileWidths && !config.system.notifCc.ccArranged
+        fun enabled() = config.moduleEnabled && config.system.notifCc.ccTileWidthsEditable
         for ((name, args) in listOf("onBindViewHolder" to 0, "updateMode" to 2, "setAdded" to 1)) {
             val target = ReflectHelper.findMethodByNameOrR8(record, name, args) ?: continue
             ReflectHelper.hookAfter(module, "cc_tile_width_$name", target) { chain, _ ->

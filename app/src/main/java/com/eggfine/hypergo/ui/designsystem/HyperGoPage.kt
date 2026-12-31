@@ -1,5 +1,8 @@
 package com.eggfine.hypergo.ui.designsystem
 
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Box
@@ -67,6 +70,7 @@ fun HyperGoPageList(
     content: LazyListScope.() -> Unit
 ) {
     val listState = rememberLazyListState()
+    val notices = LocalPageNotices.current
     val highlighted = LocalHighlightedRow.current
     val tracker = remember(highlighted) { HighlightTracker() }
     val onHighlightShown by rememberUpdatedState(LocalOnHighlightShown.current)
@@ -110,11 +114,30 @@ fun HyperGoPageList(
                         Box(Modifier.padding(top = 6.dp, bottom = 6.dp)) { pinned() }
                     }
                 }
+                notices.forEachIndexed { index, notice ->
+                    item(key = "notice_$index") {
+                        HyperGoCard {
+                            HyperGoButtonItem(
+                                title = notice.title,
+                                summary = notice.text,
+                                buttonText = notice.buttonText,
+                                onButtonClick = notice.onClick
+                            )
+                        }
+                        Spacer(Modifier.height(6.dp))
+                    }
+                }
                 content()
             }
         }
     }
 }
+
+/** Something to know about the page before changing it, with a way to where that can be changed. */
+class PageNotice(val title: String, val text: String, val buttonText: String, val onClick: () -> Unit)
+
+/** Shown at the top of the page by [HyperGoPageList]. */
+val LocalPageNotices = compositionLocalOf<List<PageNotice>> { emptyList() }
 
 /**
  * Rows outside the viewport do not exist yet, so walk down the page until the highlighted one

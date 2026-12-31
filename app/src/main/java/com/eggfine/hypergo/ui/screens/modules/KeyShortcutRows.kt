@@ -48,8 +48,9 @@ internal fun BarShortcutsCard(config: SystemModulesConfig, onUpdate: UpdateSyste
             HyperGoDivider()
         }
         val owner = when {
-            config.oneHanded.enabled -> R.string.small_screen
+            // With both of them on it is this one that gets the swipe.
             config.flyme.hover -> R.string.fly_hover
+            config.oneHanded.enabled -> R.string.small_screen
             else -> null
         }
         if (owner == null) {

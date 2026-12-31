@@ -783,8 +783,6 @@
     <string name="notif_two_lines">Notification icons in two lines</string>
     <string name="notif_two_lines_summary">Smaller, next to the clock, and all of them as far as there is room</string>
     <string name="notif_icon_size">Size of the icons in two lines</string>
-    <string name="notif_plain_icons">One-coloured notification icons</string>
-    <string name="notif_plain_icons_summary">The symbols apps draw for the status bar instead of their app icons</string>
     <string name="unit_icons">icons</string>
     <string name="value_count">%1$s</string>
     <string name="show_alarm_only_before_it_rings">Show the alarm icon only before it rings</string>
@@ -2488,4 +2486,15 @@
     <string name="alive_auto_change_wallpaper">Change the wallpaper</string>
     <string name="alive_auto_taken">This time already has a wallpaper</string>
     <string name="alive_auto_gone">Not available, please change it</string>
+    <string name="rule_paused">Paused</string>
+    <string name="rule_paused_page">“%1$s” takes the place of the settings on this page. They work again once it is off.</string>
+    <string name="rule_paused_rows">These do nothing while “%1$s” is on: %2$s. They work again once it is off.</string>
+    <string name="rule_open">Go to it</string>
+    <string name="rule_will_pause">This will pause</string>
+    <string name="rule_will_pause_line">%1$s, replaced by “%2$s”</string>
+    <string name="notif_icon_look">Notification icon style</string>
+    <string name="notif_icon_look_summary">One colour uses the status bar icons that apps bring along. Flyme’s icons have to be downloaded first.</string>
+    <string name="notif_icon_look_original">Original</string>
+    <string name="notif_icon_look_plain">One colour</string>
+    <string name="cc_flyme_in_use">Has no effect while Flyme’s control centre is on</string>
 </resources>

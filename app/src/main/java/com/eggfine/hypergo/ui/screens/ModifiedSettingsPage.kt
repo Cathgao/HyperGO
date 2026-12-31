@@ -9,6 +9,7 @@ import androidx.compose.ui.res.stringResource
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.ui.HyperGoUiState
 import com.eggfine.hypergo.ui.catalog.SettingEntry
+import com.eggfine.hypergo.ui.catalog.SettingRules
 import com.eggfine.hypergo.ui.designsystem.HyperGoActionItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoButtonItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoCard
@@ -48,7 +49,10 @@ fun ModifiedSettingsPage(
                         if (index > 0) HyperGoDivider()
                         HyperGoButtonItem(
                             title = entry.title(resources),
-                            summary = entry.valueText(resources, config),
+                            summary = entry.valueText(resources, config).let { value ->
+                                if (SettingRules.pausing(entry, config) == null) value
+                                else "$value · ${stringResource(R.string.rule_paused)}"
+                            },
                             buttonText = stringResource(R.string.restore_defaults),
                             onClick = { onOpen(entry) },
                             onButtonClick = { onRestore(entry) }

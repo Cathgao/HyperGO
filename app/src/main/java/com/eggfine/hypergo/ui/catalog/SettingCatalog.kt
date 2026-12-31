@@ -234,7 +234,10 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
         within(R.string.notif_two_lines, { notifTwoLines }) {
             entry(R.string.notif_icon_size, { notifIconScale }, { copy(notifIconScale = it) }) { percent(it) }
         }
-        switch(R.string.notif_plain_icons, { notifPlainIcons }, { copy(notifPlainIcons = it) })
+        // The third choice is a setting of the Flyme pages.
+        entry(R.string.notif_icon_look, { notifPlainIcons }, { copy(notifPlainIcons = it) }) {
+            getString(if (it) R.string.notif_icon_look_plain else R.string.notif_icon_look_original)
+        }
         entry(R.string.show_alarm_only_before_it_rings, { alarmPreRingHours }, { copy(alarmPreRingHours = it) }) {
             if (it == 0) getString(R.string.state_off_closed) else getString(R.string.value_hours_before, it.toString())
         }
@@ -782,10 +785,10 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
 
     system(HyperGoSubPage.CC_LAYOUT, RestartScope.SYSTEM_UI, { notifCc }, { copy(notifCc = it) }) {
         switch(R.string.cc_layout_on, { ccLayoutOn }, { copy(ccLayoutOn = it) })
-        entry(R.string.cc_layout_preview, { ccLayout }, { copy(ccLayout = it) }) {
-            getString(if (it.isEmpty() || CcLayout.parse(it) == CcLayout.STOCK) R.string.cc_layout_stock else R.string.custom)
-        }
         within(R.string.cc_layout_on, { ccLayoutOn }) {
+            entry(R.string.cc_layout_preview, { ccLayout }, { copy(ccLayout = it) }) {
+                getString(if (it.isEmpty() || CcLayout.parse(it) == CcLayout.STOCK) R.string.cc_layout_stock else R.string.custom)
+            }
             entry(R.string.cc_layout_corner, { ccCorner }, { copy(ccCorner = it) }) { "$it dp" }
             switch(R.string.cc_layout_square, { ccTileSquare }, { copy(ccTileSquare = it) })
             switch(R.string.cc_layout_buttons, { ccTopButtons }, { copy(ccTopButtons = it) })

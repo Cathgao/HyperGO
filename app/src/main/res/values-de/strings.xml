@@ -783,8 +783,6 @@
     <string name="notif_two_lines">Benachrichtigungssymbole in zwei Zeilen</string>
     <string name="notif_two_lines_summary">Kleiner neben der Uhr und alle, für die Platz ist</string>
     <string name="notif_icon_size">Größe der Symbole in zwei Zeilen</string>
-    <string name="notif_plain_icons">Einfarbige Benachrichtigungssymbole</string>
-    <string name="notif_plain_icons_summary">Die Symbole der Apps für die Statusleiste statt der App-Symbole</string>
     <string name="unit_icons">Symbole</string>
     <string name="value_count">%1$s</string>
     <string name="show_alarm_only_before_it_rings">Weckersymbol nur vor dem Klingeln anzeigen</string>
@@ -2488,4 +2486,15 @@
     <string name="alive_auto_change_wallpaper">Hintergrund ändern</string>
     <string name="alive_auto_taken">Zu dieser Zeit gibt es schon einen Hintergrund</string>
     <string name="alive_auto_gone">Nicht verfügbar, bitte ändern</string>
+    <string name="rule_paused">Pausiert</string>
+    <string name="rule_paused_page">Solange „%1$s“ eingeschaltet ist, wirken die Einstellungen auf dieser Seite nicht. Danach gelten sie wieder.</string>
+    <string name="rule_paused_rows">Solange „%1$s“ eingeschaltet ist, wirken diese Einstellungen nicht: %2$s. Danach gelten sie wieder.</string>
+    <string name="rule_open">Öffnen</string>
+    <string name="rule_will_pause">Wird dadurch pausiert</string>
+    <string name="rule_will_pause_line">%1$s, ersetzt durch „%2$s“</string>
+    <string name="notif_icon_look">Stil der Benachrichtigungssymbole</string>
+    <string name="notif_icon_look_summary">„Einfarbig“ nutzt die Statusleistensymbole der Apps. Die Symbole von Flyme müssen zuerst geladen werden.</string>
+    <string name="notif_icon_look_original">Original</string>
+    <string name="notif_icon_look_plain">Einfarbig</string>
+    <string name="cc_flyme_in_use">Ohne Wirkung, solange das Kontrollzentrum von Flyme eingeschaltet ist</string>
 </resources>

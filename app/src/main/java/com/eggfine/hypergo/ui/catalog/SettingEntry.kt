@@ -70,10 +70,18 @@ class SettingEntry internal constructor(
     /** The outermost setting that has to be changed before this one can be used, if any. */
     fun closedGate(config: ConfigSnapshot): SettingGate? = gates.firstOrNull { !it.isOpen(config) }
 
+    /** Whether one of the settings [titles] on the same page has to be on for this one. */
+    internal fun isWithin(@StringRes titles: List<Int>): Boolean = gates.any { it.titleRes in titles }
+
+    /** Changed by the user and not switched off, whether or not another setting takes its place. */
+    internal fun isInUse(config: ConfigSnapshot): Boolean = closedGate(config) == null && isTurnedOn(config)
+
+    private fun isTurnedOn(config: ConfigSnapshot) = isModified(config) && switchState?.invoke(config) != false
+
     /** Changed by the user and actually doing something, as counted on the home page. */
     fun isActiveOn(target: HyperGoSubPage, config: ConfigSnapshot): Boolean {
         val reachable = if (page == target) closedGate(config) == null else alsoOn[target]?.invoke(config) == true
-        return reachable && isModified(config) && switchState?.invoke(config) != false
+        return reachable && isTurnedOn(config) && SettingRules.pausing(this, config) == null
     }
 
     companion object {

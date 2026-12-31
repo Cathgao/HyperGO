@@ -106,10 +106,9 @@ object FeatureSearchIndex {
         ),
         SearchableFeature(
             id = "notif_plain_icons",
-            titleRes = R.string.notif_plain_icons,
+            titleRes = R.string.notif_icon_look,
             keywordsRes = R.string.search_kw_notif_plain_icons,
-            targetPage = HyperGoSubPage.LAYOUT,
-            isSwitch = true
+            targetPage = HyperGoSubPage.LAYOUT
         ),
         SearchableFeature(
             id = "flyme_suite",
@@ -1152,9 +1151,9 @@ object FeatureSearchIndex {
             keywordsRes = R.string.search_kw_ncc_cc_hide_edit,
             targetPage = HyperGoSubPage.NOTIF_CONTROL_CENTER,
             ownSwitch = systemSwitch(
-                isOn = { it.notifCc.ccHideEditButton && !it.notifCc.ccEditTileWidths },
+                isOn = { it.notifCc.ccHideEditButton && !it.notifCc.ccTileWidthsEditable },
                 turn = { c, v ->
-                c.copy(notifCc = c.notifCc.copy(ccHideEditButton = v, ccEditTileWidths = !v && c.notifCc.ccEditTileWidths))
+                c.copy(notifCc = c.notifCc.copy(ccHideEditButton = v, ccEditTileWidths = c.notifCc.ccEditTileWidths && !(v && c.notifCc.ccTileWidthsEditable)))
             }
             )
         ),

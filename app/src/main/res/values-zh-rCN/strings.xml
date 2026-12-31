@@ -783,8 +783,6 @@
     <string name="notif_two_lines">通知图标分两排</string>
     <string name="notif_two_lines_summary">图标缩小排在时间旁边，放得下就全部显示</string>
     <string name="notif_icon_size">两排图标的大小</string>
-    <string name="notif_plain_icons">单色通知图标</string>
-    <string name="notif_plain_icons_summary">用应用自带的状态栏图标代替彩色应用图标</string>
     <string name="unit_icons">个</string>
     <string name="value_count">%1$s 个</string>
     <string name="show_alarm_only_before_it_rings">闹钟图标只在响铃前显示</string>
@@ -2488,4 +2486,15 @@
     <string name="alive_auto_change_wallpaper">更改壁纸</string>
     <string name="alive_auto_taken">这个时间已经有壁纸了</string>
     <string name="alive_auto_gone">不能使用，请更改</string>
+    <string name="rule_paused">已暂停</string>
+    <string name="rule_paused_page">「%1$s」开启时，这一页的设置不起作用。关闭它后自动恢复</string>
+    <string name="rule_paused_rows">「%1$s」开启时，以下设置不起作用：%2$s。关闭它后自动恢复</string>
+    <string name="rule_open">去设置</string>
+    <string name="rule_will_pause">以下设置会暂停</string>
+    <string name="rule_will_pause_line">%1$s：由「%2$s」接管</string>
+    <string name="notif_icon_look">通知图标样式</string>
+    <string name="notif_icon_look_summary">「单色」用应用自带的状态栏图标。「完美通知图标」用 Flyme 画好的图标，需要先下载</string>
+    <string name="notif_icon_look_original">原样</string>
+    <string name="notif_icon_look_plain">单色</string>
+    <string name="cc_flyme_in_use">Flyme 控制中心已开启，此项不生效</string>
 </resources>

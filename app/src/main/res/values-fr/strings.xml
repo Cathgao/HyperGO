@@ -783,8 +783,6 @@
     <string name="notif_two_lines">Icônes de notification sur deux lignes</string>
     <string name="notif_two_lines_summary">Plus petites, à côté de l’heure, toutes tant qu’il y a de la place</string>
     <string name="notif_icon_size">Taille des icônes sur deux lignes</string>
-    <string name="notif_plain_icons">Icônes de notification monochromes</string>
-    <string name="notif_plain_icons_summary">Les symboles prévus par les applications au lieu de leurs icônes</string>
     <string name="unit_icons">icônes</string>
     <string name="value_count">%1$s</string>
     <string name="show_alarm_only_before_it_rings">Afficher l’alarme juste avant la sonnerie</string>
@@ -2488,4 +2486,15 @@
     <string name="alive_auto_change_wallpaper">Modifier le fond d’écran</string>
     <string name="alive_auto_taken">Cette heure a déjà un fond d’écran</string>
     <string name="alive_auto_gone">Indisponible, modifiez-le</string>
+    <string name="rule_paused">En pause</string>
+    <string name="rule_paused_page">Tant que « %1$s » est activé, les réglages de cette page sont sans effet. Ils reviennent dès qu’il est désactivé.</string>
+    <string name="rule_paused_rows">Tant que « %1$s » est activé, ces réglages sont sans effet : %2$s. Ils reviennent dès qu’il est désactivé.</string>
+    <string name="rule_open">Ouvrir</string>
+    <string name="rule_will_pause">Seront mis en pause</string>
+    <string name="rule_will_pause_line">%1$s, remplacé par « %2$s »</string>
+    <string name="notif_icon_look">Style des icônes de notification</string>
+    <string name="notif_icon_look_summary">« Une couleur » utilise les icônes fournies par les applications. Celles de Flyme doivent d’abord être téléchargées.</string>
+    <string name="notif_icon_look_original">D’origine</string>
+    <string name="notif_icon_look_plain">Une couleur</string>
+    <string name="cc_flyme_in_use">Sans effet tant que le centre de contrôle de Flyme est activé</string>
 </resources>

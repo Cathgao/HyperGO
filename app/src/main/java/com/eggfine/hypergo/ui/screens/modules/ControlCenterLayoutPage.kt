@@ -107,13 +107,16 @@ fun ControlCenterLayoutPage(config: SystemModulesConfig, contentPadding: Padding
                 HyperGoSwitchItem(
                     title = stringResource(R.string.cc_layout_on),
                     summary = stringResource(R.string.cc_layout_on_summary),
-                    checked = cc.ccLayoutOn,
-                    onCheckedChange = { v -> onUpdate.notifCc { it.copy(ccLayoutOn = v, ccLayout = it.ccLayout.ifEmpty { CcLayout.STOCK.encode() }) } }
+                    checked = cc.ccLayoutOn && !cc.ccFlyme,
+                    onCheckedChange = { v ->
+                        // Only one of them can be on. What was arranged here stays for when Flyme's is off again.
+                        onUpdate.notifCc { it.copy(ccLayoutOn = v, ccFlyme = false, ccLayout = it.ccLayout.ifEmpty { CcLayout.STOCK.encode() }) }
+                    }
                 )
             }
             Spacer(Modifier.height(6.dp))
         }
-        if (!cc.ccLayoutOn) return@HyperGoPageList
+        if (!cc.ccLayoutOn || cc.ccFlyme) return@HyperGoPageList
 
         item(key = "panel") {
             HyperGoSectionTitle(stringResource(R.string.cc_layout_preview))
