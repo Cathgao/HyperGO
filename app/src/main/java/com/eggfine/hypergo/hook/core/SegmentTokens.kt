@@ -214,14 +214,18 @@ object SegmentTokens {
         return calendarField.replace(pattern) { if (it.groups[1]?.value == LUNAR) "" else it.value }.trim()
     }
 
-    internal fun dateText(pattern: String, now: Date, locale: Locale): String? = runCatching {
+    /** What every pattern of the clock page comes to, `null` for an invalid or empty one. */
+    internal fun patternText(pattern: String, now: Date, locale: Locale): String? = runCatching {
         val normalized = pattern.replace("\\n", "\n")
         val expanded = if ('{' !in normalized) normalized else calendarField.replace(normalized) { match ->
             val field = match.groups[1]?.value
             if (field == null) match.value else value(field, now, locale, null).orEmpty()
         }
-        format(expanded, now, locale)?.trim()?.takeIf { it.isNotBlank() }
+        format(expanded, now, locale)?.takeIf { it.isNotBlank() }
     }.getOrNull()
+
+    /** A field like the solar term is empty on most days, and so is what was typed around it. */
+    internal fun dateText(pattern: String, now: Date, locale: Locale): String? = patternText(pattern, now, locale)?.trim()
 
     private fun value(token: String, now: Date, locale: Locale, battery: BatteryValues?): String? = when (token) {
         LUNAR -> lunarDate(now)

@@ -665,10 +665,10 @@ class ClockHookStrategy : HookStrategy {
 
         if (customPattern.isNotBlank()) {
             val formatted = runCatching {
-                if (mode == SHADE_DATE || mode == 2) {
+                if (mode == SHADE_DATE || mode == 2 || mode == 4) {
                     SegmentTokens.dateText(customPattern, now, Locale.getDefault())
                 } else {
-                    SegmentTokens.format(customPattern.replace("\\n", "\n"), now, Locale.getDefault())
+                    SegmentTokens.patternText(customPattern, now, Locale.getDefault())
                 }
             }.getOrNull()
             if (formatted != null) {

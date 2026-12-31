@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -97,6 +98,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -1784,6 +1786,8 @@ fun HyperGoTextInputItem(
     summary: String? = null,
     value: String,
     placeholder: String = "",
+    /** What a text comes to, shown below the title and, while typing, below the field. */
+    result: (@Composable (String) -> String?)? = null,
     onValueConfirm: (String) -> Unit
 ) {
     var showDialog by remember { mutableStateOf(false) }
@@ -1801,7 +1805,7 @@ fun HyperGoTextInputItem(
 
     HyperGoActionItem(
         title = title,
-        summary = summary,
+        summary = result?.invoke(value) ?: summary,
         trailingText = value.ifBlank { placeholder.ifBlank { stringResource(R.string.default_value) } },
         onClick = { showDialog = true }
     )
@@ -1826,6 +1830,14 @@ fun HyperGoTextInputItem(
                 singleLine = true,
                 modifier = Modifier.focusRequester(focusRequester)
             )
+            if (result != null) {
+                // Keeps its line while the field is empty, so that the buttons stay where they are.
+                BasicText(
+                    result(draft.text).orEmpty(),
+                    Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp),
+                    style = TextStyle(color = LocalHyperGoColors.current.secondaryText, fontSize = 14.sp)
+                )
+            }
         },
         actions = {
             HyperGoDialogButton(

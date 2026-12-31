@@ -46,13 +46,9 @@ internal fun ShadeClockPreview(config: StatusBarConfig) {
     val is24 = DateFormat.is24HourFormat(context)
     val timePattern = config.shadeTimePattern(is24)
     val datePattern = config.shadeDatePattern
-    val (date, time) = remember(timePattern, locale, is24) {
-        fun formatter(pattern: String, skeleton: String): SimpleDateFormat {
-            val custom = pattern.takeIf { it.isNotBlank() }?.replace("\\n", "\n")
-            return custom?.let { runCatching { SimpleDateFormat(it, locale) }.getOrNull() }
-                ?: SimpleDateFormat(DateFormat.getBestDateTimePattern(locale, skeleton), locale)
-        }
-        formatter("", "MMMEd") to formatter(timePattern, if (is24) "Hm" else "hm")
+    val (date, time) = remember(locale, is24) {
+        fun formatter(skeleton: String) = SimpleDateFormat(DateFormat.getBestDateTimePattern(locale, skeleton), locale)
+        formatter("MMMEd") to formatter(if (is24) "Hm" else "hm")
     }
     val interval = if ('s' in timePattern || SegmentTokens.dateHasSeconds(datePattern)) 1000L else 60_000L
     val now by produceState(Date(), owner, interval) {
@@ -79,7 +75,7 @@ internal fun ShadeClockPreview(config: StatusBarConfig) {
             maxLines = 2
         )
         BasicText(
-            time.format(now),
+            SegmentTokens.patternText(timePattern, now, locale) ?: time.format(now),
             style = TextStyle(
                 color = colors.primaryText, fontWeight = FontWeight.Normal,
                 textAlign = TextAlign.Center, fontFeatureSettings = "tnum"
