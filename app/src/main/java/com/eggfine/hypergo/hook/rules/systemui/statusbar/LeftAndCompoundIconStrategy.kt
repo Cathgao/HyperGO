@@ -181,7 +181,7 @@ class LeftAndCompoundIconStrategy : HookStrategy {
 
                     val priority = sb.compoundIconPriority
                     seedMissingCompoundStatesFromController(ctrl, priority)
-                    val winner = priority.firstOrNull { compoundStates[it] == true }
+                    val winner = compoundWinner(sb)
 
                     inCompoundSync.set(true)
                     try {
@@ -347,6 +347,8 @@ class LeftAndCompoundIconStrategy : HookStrategy {
 
         // The two-row layout creates the containers of its zones itself.
         DualRowHosts.onChanged = { mainHandler.post { syncLeftContainerState(classLoader, config.statusBar) } }
+
+        SystemHiddenIcons.onChanged = { mainHandler.post { reconcileCompoundIcons(config.statusBar) } }
 
         // 7. Live preference updates for both Left Container and Compound Icon
         config.addOnChangeListener { sb ->
@@ -579,6 +581,12 @@ class LeftAndCompoundIconStrategy : HookStrategy {
         }
     }
 
+    /** If the status bar hides all that are active, Control Center can still show the first of them. */
+    private fun compoundWinner(sb: StatusBarConfig): String? {
+        val isActive = { slot: String -> compoundStates[slot] == true }
+        return CompoundIcon.pick(sb, SystemHiddenIcons.current, isActive) ?: sb.compoundIconPriority.firstOrNull(isActive)
+    }
+
     private fun reconcileCompoundIcons(sb: StatusBarConfig) {
         val ctrl = iconCtrlRef?.get() ?: return
         val priority = sb.compoundIconPriority.ifEmpty { StatusBarCatalog.defaultCompoundPriority }
@@ -587,7 +595,7 @@ class LeftAndCompoundIconStrategy : HookStrategy {
         inCompoundSync.set(true)
         try {
             if (sb.compoundIconEnabled) {
-                val winner = priority.firstOrNull { compoundStates[it] == true }
+                val winner = compoundWinner(sb)
                 for (slot in priority) {
                     if (compoundStates.containsKey(slot)) {
                         ReflectHelper.invokeMethod(ctrl, "setIconVisibility", slot, slot == winner)

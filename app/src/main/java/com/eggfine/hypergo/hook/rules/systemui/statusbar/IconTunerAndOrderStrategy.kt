@@ -79,7 +79,9 @@ class IconTunerAndOrderStrategy : HookStrategy {
         if (observerCls != null) {
             ReflectHelper.findMethodExactOrR8(observerCls, "loadStatusBarIcon")?.let { m ->
                 ReflectHelper.hookSafe(module, "${id}_ignore_sys_hide", m) { chain ->
-                    if (config.statusBar.ignoreSysIconHide) "" else chain.proceed()
+                    val hidden = chain.proceed()
+                    (hidden as? String)?.let(SystemHiddenIcons::update)
+                    if (config.statusBar.ignoreSysIconHide) "" else hidden
                 }?.let { handles.add(it) }
             }
         }
