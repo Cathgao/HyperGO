@@ -48,6 +48,8 @@ internal class MediaCard(
         main.removeCallbacks(leave)
         faces.forEach { face ->
             face.bare()
+            // The same views come back for the next song.
+            face.keepTextFromEdge(false)
             face.bar?.let(lines::remove)
         }
         faces.clear()
