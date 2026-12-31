@@ -1,0 +1,56 @@
+# Names in the code that not every archived version has, and why that is right. The file, the kind, the name and the reason,
+# with tabs between. SystemNamesTest fails when a file does not use its name any more, names.py when it is found after all.
+PhoneModemHookStrategy.kt	class	com.android.internal.telephony.Phone	in telephony-common.jar of the system partition, which is not archived yet
+PhoneModemHookStrategy.kt	class	com.android.internal.telephony.PhoneFactory	in telephony-common.jar of the system partition, which is not archived yet
+DownloadProviderHookStrategy.kt	member	mkdir	java.io.File, which comes with the runtime of Android
+AliveWallpaperStrategy.kt	field	wallpaperComponent	older way, getComponent comes first
+PowerKeeperHookStrategy.kt	class	com.miui.powerkeeper.thermal.ThermalManager	another place for the class, the one in feedbackcontrol comes first
+WifiStaticIpBridge.kt	method	getIpConfiguration	in the Wi-Fi module of Android, which is not archived
+WifiStaticIpBridge.kt	method	getIpAssignment	in the connectivity module of Android, which is not archived
+WifiStaticIpBridge.kt	field	macRandomizationSetting	in the Wi-Fi module of Android, which is not archived
+WifiStaticIpBridge.kt	method	getPrivilegedConfiguredNetworks	in the Wi-Fi module of Android, which is not archived
+WifiStaticIpBridge.kt	method	getPrivilegedConnectedNetwork	in the Wi-Fi module of Android, which is not archived
+WifiStaticIpBridge.kt	class	android.net.StaticIpConfiguration$Builder	in the connectivity module of Android, which is not archived
+WifiStaticIpBridge.kt	method	setIpAddress	in the connectivity module of Android, which is not archived
+WifiStaticIpBridge.kt	method	setGateway	in the connectivity module of Android, which is not archived
+WifiStaticIpBridge.kt	method	setDnsServers	in the connectivity module of Android, which is not archived
+WifiStaticIpBridge.kt	class	android.net.IpConfiguration	in the connectivity module of Android, which is not archived
+WifiStaticIpBridge.kt	class	android.net.IpConfiguration$IpAssignment	in the connectivity module of Android, which is not archived
+WifiStaticIpBridge.kt	method	setIpAssignment	in the connectivity module of Android, which is not archived
+WifiStaticIpBridge.kt	method	setStaticIpConfiguration	in the connectivity module of Android, which is not archived
+WifiStaticIpBridge.kt	method	setIpConfiguration	in the Wi-Fi module of Android, which is not archived
+WifiStaticIpBridge.kt	class	android.net.wifi.WifiManager$ActionListener	in the Wi-Fi module of Android, which is not archived
+WirelessAdbKeepAliveStrategy.kt	class	com.android.server.wifi.WifiNative	in the Wi-Fi module of Android, which is not archived
+WirelessAdbKeepAliveStrategy.kt	method	setSuspendOptimizations	in the Wi-Fi module of Android, which is not archived
+WirelessAdbKeepAliveStrategy.kt	method	setDtimMultiplier	in the Wi-Fi module of Android, which is not archived
+PackageInstallerHookStrategy.kt	method	getActiveNetwork	in the connectivity module of Android, which is not archived
+PackageInstallerHookStrategy.kt	method	getActiveNetworkInfo	in the connectivity module of Android, which is not archived
+PackageInstallerHookStrategy.kt	method	isConnectedOrConnecting	in the connectivity module of Android, which is not archived
+FlymeApps.kt	class	com.miui.home.launcher.Launcher	name of an activity, the home app of HyperOS 4 has it without any code
+HomeRecentsHookStrategy.kt	class	com.miui.home.recents.views.RecentsContainer	home app before HyperOS 4, the new one has no code of this kind
+HomeRecentsHookStrategy.kt	class	com.miui.home.launcher.Application	home app before HyperOS 4, the new one has no code of this kind
+HomeRecentsHookStrategy.kt	class	com.miui.home.launcher.DeviceConfig	home app before HyperOS 4, the new one has no code of this kind
+HomeRecentsHookStrategy.kt	method	isClearContainerVisible	home app before HyperOS 4, the new one has no code of this kind
+HomeRecentsHookStrategy.kt	field	mClearAnimView	home app before HyperOS 4, the new one has no code of this kind
+HomeRecentsHookStrategy.kt	res	clearAnimView	home app before HyperOS 4, the new one has no code of this kind
+SystemUiLiveUpdatesStrategy.kt	member	canShowFocusCallKitState	one of four, the others are there
+IntentResolverShareStrategy.kt	member	onRebuildComplete	one of two, postListReadyRunnable is there
+GuardProviderHookStrategy.kt	member	ij1	an obfuscated class of 3.1.9, not a member; it is only used if its type is right
+GuardProviderHookStrategy.kt	member	kj1	an obfuscated class of 3.1.9, not a member; it is only used if its type is right
+MiuiAnalyticsHookStrategy.kt	class	com.miui.analytics.OneTrackService	another place for the class, the one in onetrack comes first
+MiuiAnalyticsHookStrategy.kt	class	com.miui.analytics.TrackService	another place for the class, the one in onetrack comes first
+MiuiAnalyticsHookStrategy.kt	class	com.miui.analytics.WakeupService	another place for the class, the one in internal comes first
+MiuiAnalyticsHookStrategy.kt	class	com.miui.analytics.JobSchedulerService	one of several
+SecurityCenterCleanAndPowerStrategy.kt	method	onClick	MainVideoView does not have it, a click on the home page is taken elsewhere
+SettingsHookStrategy.kt	res	ic_hypergo_brand	a drawable of HyperGO itself
+SettingsHookStrategy.kt	class	com.google.android.gms.app.settings.GoogleSettingsIALink	Google Play services, which are not archived
+SettingsHookStrategy.kt	class	com.google.android.gms.app.settings.GoogleSettingsLink	Google Play services, which are not archived
+SettingsHookStrategy.kt	res	com_google_android_gms	older name, ic_google_settings comes first
+BrightnessIcon.kt	class	android.view.android.hardware.display.IDisplayManager	name of the interface that the service answers to, which is not that of the class
+CellularDetailFiveGStrategy.kt	class	sun.misc.Unsafe	comes with the runtime of Android
+CellularDetailFiveGStrategy.kt	field	theUnsafe	comes with the runtime of Android
+SystemUiNotifAndCcStrategy.kt	method	cancelFoldNotification	does nothing in 4.0.6 and 4.0.10, a known fault
+SystemUiNotifAndCcStrategy.kt	field	isKeyguardHeaderLayout	older way, getKeyguardHeaderLayout comes first
+ClockHookStrategy.kt	field	mCarrierLabel	older way, mCarrierTextLayout comes first
+StatusBarGestureStrategy.kt	class	com.xiaomi.voiceassistant.LauncherActivity	last resort when nothing answers to ACTION_ASSIST; not in the archived versions
+WifiIconHookStrategy.kt	res	wifi_inout	older name, wifi_activity comes first
