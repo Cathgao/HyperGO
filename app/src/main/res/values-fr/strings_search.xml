@@ -38,6 +38,7 @@
     <string name="search_kw_bat_icon_scale_inside">batterie taille échelle icône nombre chiffre intérieur pourcentage proportionnel echelle icone interieur l’échelle</string>
     <string name="search_kw_bat_hide_chg" formatted="false">charge éclair foudre batterie icône symbole pourcentage % eclair icone</string>
     <string name="search_kw_bat_detail">température courant puissance consommation watts w ma charge informations infos batterie temps réel direct détails temperature reel details</string>
+    <string name="search_kw_battery_info_position">infos matériel température emplacement gauche droite de la batterie à côté horloge materiel temperature cote</string>
     <string name="search_kw_netspeed_en">débit réseau vitesse connexion internet une ligne deux lignes envoi réception séparé intervalle actualisation unité flèche triangle kb mb ko mo debit reseau reception separe unite fleche</string>
     <string name="search_kw_netspeed_autohide">masquer débit réseau vitesse faible seuil lent inactif cacher debit reseau</string>
     <string name="search_kw_notif_max_icons">notification icônes limite nombre maximum plus notifications replier point icones</string>

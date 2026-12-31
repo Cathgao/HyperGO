@@ -759,7 +759,9 @@
     <string name="power_w">電力（W）</string>
     <string name="only_while_charging">充電中のみ</string>
     <string name="two_line_display">2行で表示</string>
-    <string name="show_left_battery">バッテリーの左に表示</string>
+    <string name="right_of_battery">バッテリーの右</string>
+    <string name="left_of_battery">バッテリーの左</string>
+    <string name="right_of_clock">時計の右</string>
     <string name="battery_info_icons_after">バッテリーとの間のアイコン数</string>
     <string name="battery_info_icons_after_summary">0 はバッテリーのすぐ隣です。数が大きいほど左に移ります</string>
     <string name="reverse_order">逆順で表示</string>

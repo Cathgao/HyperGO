@@ -119,7 +119,7 @@ internal class BatterySpace(context: Context) : View(context) {
  * One half of the second row. Views that do not fit are left out, starting with the one closest to
  * the camera; [flexible] gets whatever space is left.
  */
-internal class RowZoneView(context: Context, private val outerEdgeIsStart: Boolean) : ViewGroup(context) {
+internal class RowZoneView(context: Context, val isAtStart: Boolean) : ViewGroup(context) {
     var maxWidthPx = Int.MAX_VALUE
     var gapPx = 0
     var flexible: View? = null
@@ -157,7 +157,7 @@ internal class RowZoneView(context: Context, private val outerEdgeIsStart: Boole
         var used = 0
         var full = false
         shown.clear()
-        for (view in if (outerEdgeIsStart) children else children.reversed()) {
+        for (view in if (isAtStart) children else children.reversed()) {
             if (view === flexible) continue
             view.measure(anyWidth, heightSpecOf(view, height))
             val width = view.measuredWidth
@@ -211,8 +211,8 @@ internal class RowZoneView(context: Context, private val outerEdgeIsStart: Boole
 internal class SecondRowView(context: Context) : ViewGroup(context) {
     data class Bounds(val startFrom: Int, val startTo: Int, val endFrom: Int, val endTo: Int)
 
-    val start = RowZoneView(context, outerEdgeIsStart = true)
-    val end = RowZoneView(context, outerEdgeIsStart = false)
+    val start = RowZoneView(context, isAtStart = true)
+    val end = RowZoneView(context, isAtStart = false)
 
     /** Physical positions, whatever the layout direction. */
     var bounds = Bounds(0, 0, 0, 0)

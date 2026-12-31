@@ -152,6 +152,7 @@ object PrefKeys {
     const val BATTERY_DETAIL_CHARGING_ONLY = "sb_bat_detail_chg_only"
     const val BATTERY_DETAIL_DUAL_ROW = "sb_bat_detail_dual_row"
     const val BATTERY_DETAIL_LEFT_SIDE = "sb_bat_detail_left"
+    const val BATTERY_DETAIL_AFTER_CLOCK = "sb_bat_detail_clock"
     const val BATTERY_DETAIL_ICONS_AFTER = "sb_bat_detail_icons_after" // 0..12
     const val BATTERY_DETAIL_REVERSE = "sb_bat_detail_reverse"
     const val BATTERY_DETAIL_POSITIVE_CURRENT = "sb_bat_detail_pos_curr"
@@ -259,6 +260,13 @@ enum class BatteryTempSource(val code: Int, @StringRes val labelRes: Int) {
     companion object {
         fun fromCode(code: Int): BatteryTempSource = entries.firstOrNull { it.code == code } ?: BATTERY
     }
+}
+
+/** Where the status bar shows the hardware info, in reading order. */
+enum class BatteryDetailPlace(@StringRes val labelRes: Int) {
+    AFTER_BATTERY(R.string.right_of_battery),
+    BEFORE_BATTERY(R.string.left_of_battery),
+    AFTER_CLOCK(R.string.right_of_clock)
 }
 
 enum class BatteryVisualStyle(val code: Int, @StringRes val labelRes: Int) {
@@ -577,6 +585,8 @@ data class StatusBarConfig(
     val batteryDetailChargingOnly: Boolean = false,
     val batteryDetailDualRow: Boolean = true,
     val batteryDetailLeftSide: Boolean = false,
+    /** On the other side of the status bar. [batteryDetailLeftSide] keeps its meaning wherever there is no clock. */
+    val batteryDetailAfterClock: Boolean = false,
     /** On the left side: how many icons stand between the text and the battery. */
     val batteryDetailIconsAfter: Int = 0,
     val batteryDetailReverse: Boolean = false,
@@ -708,6 +718,18 @@ data class StatusBarConfig(
     /** The default is only the default without the older value. */
     fun withTypeFontWeight(weight: Int): StatusBarConfig =
         copy(mobileTypeFontWeight = weight, fontWeightMobileType = if (weight < 100) 0 else fontWeightMobileType)
+
+    val batteryDetailPlace: BatteryDetailPlace
+        get() = when {
+            batteryDetailAfterClock -> BatteryDetailPlace.AFTER_CLOCK
+            batteryDetailLeftSide -> BatteryDetailPlace.BEFORE_BATTERY
+            else -> BatteryDetailPlace.AFTER_BATTERY
+        }
+
+    fun withBatteryDetailPlace(place: BatteryDetailPlace): StatusBarConfig = copy(
+        batteryDetailAfterClock = place == BatteryDetailPlace.AFTER_CLOCK,
+        batteryDetailLeftSide = if (place == BatteryDetailPlace.AFTER_CLOCK) batteryDetailLeftSide else place == BatteryDetailPlace.BEFORE_BATTERY
+    )
 
     /** Whether the clock of the status bar has a style of its own. */
     val hasClockStyle: Boolean get() = clockEnabled && clockSegmentsEnabled
@@ -928,6 +950,7 @@ data class StatusBarConfig(
         editor.putBoolean(PrefKeys.BATTERY_DETAIL_CHARGING_ONLY, batteryDetailChargingOnly)
         editor.putBoolean(PrefKeys.BATTERY_DETAIL_DUAL_ROW, batteryDetailDualRow)
         editor.putBoolean(PrefKeys.BATTERY_DETAIL_LEFT_SIDE, batteryDetailLeftSide)
+        editor.putBoolean(PrefKeys.BATTERY_DETAIL_AFTER_CLOCK, batteryDetailAfterClock)
         editor.putInt(PrefKeys.BATTERY_DETAIL_ICONS_AFTER, batteryDetailIconsAfter)
         editor.putBoolean(PrefKeys.BATTERY_DETAIL_REVERSE, batteryDetailReverse)
         editor.putBoolean(PrefKeys.BATTERY_DETAIL_POSITIVE_CURRENT, batteryDetailPositiveCurrent)
@@ -1146,6 +1169,7 @@ data class StatusBarConfig(
                 batteryDetailChargingOnly = sp.getBoolean(PrefKeys.BATTERY_DETAIL_CHARGING_ONLY, false),
                 batteryDetailDualRow = sp.getBoolean(PrefKeys.BATTERY_DETAIL_DUAL_ROW, true),
                 batteryDetailLeftSide = sp.getBoolean(PrefKeys.BATTERY_DETAIL_LEFT_SIDE, false),
+                batteryDetailAfterClock = sp.getBoolean(PrefKeys.BATTERY_DETAIL_AFTER_CLOCK, false),
                 batteryDetailIconsAfter = sp.getInt(PrefKeys.BATTERY_DETAIL_ICONS_AFTER, 0).coerceIn(0, 12),
                 batteryDetailReverse = sp.getBoolean(PrefKeys.BATTERY_DETAIL_REVERSE, false),
                 batteryDetailPositiveCurrent = sp.getBoolean(PrefKeys.BATTERY_DETAIL_POSITIVE_CURRENT, true),

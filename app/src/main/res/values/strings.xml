@@ -759,7 +759,9 @@
     <string name="power_w">Power (W)</string>
     <string name="only_while_charging">Only while charging</string>
     <string name="two_line_display">Show on two lines</string>
-    <string name="show_left_battery">Show to the left of the battery</string>
+    <string name="right_of_battery">Right of the battery</string>
+    <string name="left_of_battery">Left of the battery</string>
+    <string name="right_of_clock">Right of the clock</string>
     <string name="battery_info_icons_after">Icons between it and the battery</string>
     <string name="battery_info_icons_after_summary">0 is right next to the battery. Higher numbers move it further left</string>
     <string name="reverse_order">Reverse order</string>
