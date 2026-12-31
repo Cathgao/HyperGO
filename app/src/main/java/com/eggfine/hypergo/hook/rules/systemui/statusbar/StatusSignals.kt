@@ -3,9 +3,9 @@ package com.eggfine.hypergo.hook.rules.systemui.statusbar
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
-import android.telephony.SubscriptionManager
 import android.view.View
 import android.widget.ImageView
+import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import com.eggfine.hypergo.hook.rules.systemui.HostIds
 import io.github.libxposed.api.XposedInterface
@@ -19,7 +19,7 @@ import io.github.libxposed.api.XposedModule
  * ID is the tag of the view. Main thread only, apart from [install].
  */
 internal object StatusSignals {
-    /** From 0 to 4; `null` without a SIM in that slot or without Wi-Fi. */
+    /** From 0 to 4; `null` without a SIM in that slot, or with a hidden one, or without Wi-Fi. */
     data class Signals(
         val sim1: Int? = null,
         val sim2: Int? = null,
@@ -39,7 +39,11 @@ internal object StatusSignals {
     private var wifiLevel = 4
     private var signalViewId = 0
 
-    fun install(module: XposedModule, classLoader: ClassLoader, id: String): List<XposedInterface.HookHandle> {
+    private var shownOf: (Collection<Int>) -> List<Int> = { it.toList() }
+
+    fun install(module: XposedModule, classLoader: ClassLoader, id: String, config: HookConfigStore): List<XposedInterface.HookHandle> {
+        shownOf = { sims -> if (config.moduleEnabled) MobileSignalRule.shownNow(config.statusBar, sims) else sims.toList() }
+        CellularTypeAndVisibilityStrategy.onDataSimChanged += ::update
         val handles = mutableListOf<XposedInterface.HookHandle>()
         StatusBarWifiStateTracker.addListener { update() }
 
@@ -110,25 +114,45 @@ internal object StatusSignals {
 
     private val publish = Runnable {
         val sims = subIds.ifEmpty { levels.keys }.sorted()
-        val slots = sims.map { SubscriptionManager.getSlotIndex(it) }
-        val isPlaced = slots.isNotEmpty() && slots.all { it in 0..1 } && slots.distinct().size == slots.size
-        fun levelIn(slot: Int): Int? {
-            val subId = if (isPlaced) sims.getOrNull(slots.indexOf(slot)) else sims.getOrNull(slot)
-            return subId?.let { levels[it] ?: 0 }
-        }
-        val dataId = SubscriptionManager.getDefaultDataSubscriptionId()
-        val next = Signals(
-            sim1 = levelIn(0),
-            sim2 = levelIn(1),
-            data = if (dataId in sims) levels[dataId] else null,
-            wifi = if (StatusBarWifiStateTracker.isWifiConnected()) wifiLevel else null,
-            networkType = types[dataId]?.takeIf { it.isNotBlank() }
-                ?: sims.firstNotNullOfOrNull { id -> types[id]?.takeIf { it.isNotBlank() } }.orEmpty()
+        val next = signalsOf(
+            sims = sims,
+            shown = shownOf(sims),
+            dataId = MobileSignalRule.dataSubId(),
+            slotOf = MobileSignalRule::slotOf,
+            levels = levels,
+            types = types,
+            wifi = if (StatusBarWifiStateTracker.isWifiConnected()) wifiLevel else null
         )
         if (next != current) {
             current = next
             onChanged?.invoke()
         }
+    }
+
+    /** A card that is not in [shown] is treated like an empty slot, but the other one stays in its own. */
+    internal fun signalsOf(
+        sims: List<Int>,
+        shown: List<Int>,
+        dataId: Int,
+        slotOf: (Int) -> Int,
+        levels: Map<Int, Int>,
+        types: Map<Int, String>,
+        wifi: Int?
+    ): Signals {
+        val slots = sims.map(slotOf)
+        val isPlaced = slots.isNotEmpty() && slots.all { it in 0..1 } && slots.distinct().size == slots.size
+        fun levelIn(slot: Int): Int? {
+            val subId = if (isPlaced) sims.getOrNull(slots.indexOf(slot)) else sims.getOrNull(slot)
+            return subId?.takeIf { it in shown }?.let { levels[it] ?: 0 }
+        }
+        return Signals(
+            sim1 = levelIn(0),
+            sim2 = levelIn(1),
+            data = if (dataId in shown) levels[dataId] else null,
+            wifi = wifi,
+            networkType = types[dataId]?.takeIf { dataId in shown && it.isNotBlank() }
+                ?: shown.firstNotNullOfOrNull { id -> types[id]?.takeIf { it.isNotBlank() } }.orEmpty()
+        )
     }
 
     private fun signalViewIdOf(context: Context): Int {

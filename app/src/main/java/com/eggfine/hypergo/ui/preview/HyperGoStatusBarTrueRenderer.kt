@@ -1569,13 +1569,16 @@ fun FusedIconPreview(style: FusedIconStyle, state: FusedIconState, color: Color,
 private fun fusedStateOf(now: StatusBarNow, config: StatusBarConfig) = FusedIconState(
     level = now.battery.level,
     isCharging = now.battery.isCharging,
-    sim1 = 4,
-    sim2 = 3,
-    dataSignal = 4,
     wifi = if (now.showWifi) 4 else null,
-    networkType = resolve5GLabel(config),
     fiveGa = config.fiveGa
-)
+).withSims(config)
+
+/** Two cards, of which the first one is for data, without those whose signal is hidden. */
+private fun FusedIconState.withSims(config: StatusBarConfig): FusedIconState {
+    val first = if (config.mobileHideSim1) null else 4
+    val second = if (config.mobileHideSim2 || config.mobileOnlyDataSim) null else 3
+    return copy(sim1 = first, sim2 = second, dataSignal = first, networkType = if (first ?: second == null) "" else resolve5GLabel(config))
+}
 
 /** The icon that is as high as both rows. */
 @Composable
@@ -2236,9 +2239,9 @@ private fun DualRowZone(
                     val style = BatteryVisualStyle.fromCode(config.batteryStyleStatusBar)
                     if (config.fusedIconEnabled) {
                         val state = FusedIconState(
-                            level = snapshot.level, isCharging = snapshot.isCharging, sim1 = 4, sim2 = 3, dataSignal = 4,
-                            wifi = if (showWifi) 4 else null, networkType = resolve5GLabel(config), fiveGa = config.fiveGa
-                        )
+                            level = snapshot.level, isCharging = snapshot.isCharging,
+                            wifi = if (showWifi) 4 else null, fiveGa = config.fiveGa
+                        ).withSims(config)
                         FusedIconPreview(config.fusedIconStyle, state, color, (FusedIconStyle.HEIGHT_DP * config.fusedIconStyle.size / 100f * scale).dp)
                     } else if (style != BatteryVisualStyle.HIDDEN && style != BatteryVisualStyle.TOP_LINE) {
                         ScaledSlotBox(scale = scale) {
