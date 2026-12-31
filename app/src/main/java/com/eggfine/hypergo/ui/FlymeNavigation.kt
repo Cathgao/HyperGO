@@ -17,7 +17,7 @@ internal fun flymeDestination(entry: SettingEntry): HyperGoSubPage = when (entry
     R.string.fly_hold -> HyperGoSubPage.FLYME_INDEX
     R.string.fly_hover, R.string.fly_drop, R.string.fly_return, R.string.fly_hover_time -> HyperGoSubPage.FLYME_HOVER
     R.string.fly_light, R.string.fly_scenes, R.string.fly_rules -> HyperGoSubPage.FLYME_LIGHT
-    R.string.fly_outside, R.string.fly_tools, R.string.fly_scale -> HyperGoSubPage.FLYME_WINDOWS
+    R.string.fly_window_logic, R.string.fly_outside, R.string.fly_tools, R.string.fly_window_look, R.string.fly_scale -> HyperGoSubPage.FLYME_WINDOWS
     R.string.fly_icon, R.string.fly_index_size, R.string.fly_dim, R.string.fly_accent,
     R.string.fly_backdrop, R.string.fly_round, R.string.fly_panel_speed -> HyperGoSubPage.FLYME_STYLE
     R.string.fly_rings_others -> HyperGoSubPage.FLYME_RINGS

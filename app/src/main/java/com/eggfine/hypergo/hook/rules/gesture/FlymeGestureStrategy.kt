@@ -57,13 +57,13 @@ class FlymeGestureStrategy : HookStrategy {
     private var displayHeight = 0f
     private var density = 1f
     private val cfg get() = store.system.flymeForButtons
-    private val enabled get() = store.moduleEnabled && (cfg.windows || cfg.panels)
+    private val enabled get() = store.moduleEnabled && (cfg.windowLogic || cfg.panels || cfg.light)
 
     override fun install(module: XposedModule, classLoader: ClassLoader, config: HookConfigStore): List<XposedInterface.HookHandle> {
         store = config
         loader = classLoader
         this.module = module
-        windows = FlymeWindows(module, loader, main, ::backZone, { cornerClaim.mark(SystemClock.uptimeMillis()) }) { cfg }
+        windows = FlymeWindows(module, loader, main, ::backZone, { cornerClaim.mark(SystemClock.uptimeMillis()) }, ::reopen) { cfg }
         val handles = mutableListOf<XposedInterface.HookHandle>()
         windows.install(handles)
         notificationHook(handles)
@@ -156,10 +156,11 @@ class FlymeGestureStrategy : HookStrategy {
         if (cfg.panels && apps.all.isEmpty()) reload()
         if (!cfg.panels) { generation++; apps = FlymeApps.EMPTY }
         runCatching {
-            windows.attach(ctx)
-            if (!listening) {
-                GestureTouches.listen(id, loader, ::touch)
-                listening = true
+            if (cfg.windowLogic) windows.attach(ctx)
+            val listens = cfg.windowLogic || cfg.panels
+            if (listens != listening) {
+                GestureTouches.listen(id, loader, if (listens) ::touch else null)
+                listening = listens
             }
             if (!registered) {
                 val app = ctx.applicationContext
@@ -180,7 +181,7 @@ class FlymeGestureStrategy : HookStrategy {
                     addDataScheme("package")
                 }, null, main, Context.RECEIVER_NOT_EXPORTED)
             }
-            if (!cfg.windows) windows.clear() else windows.cancelTouch()
+            if (!cfg.windowLogic) windows.clear() else windows.cancelTouch()
         }.onFailure {
             Log.w(TAG, "Gesture initialization failed", it)
             HookLogger.warn(module, "flyme_gestures_unavailable", "id=$id", it)
@@ -392,12 +393,27 @@ class FlymeGestureStrategy : HookStrategy {
         }.onFailure { HookLogger.warn(module, "flyme_open_failed", "small=$small", it) }
     }
 
+    /** The task goes on where it was. Only when it is gone the app starts anew. */
+    private fun reopen(window: EdgeWindow): Boolean {
+        val ctx = context ?: return false
+        if (!enabled || !usable(ctx)) return false
+        return runCatching {
+            val options = options(ctx, window.pkg)?.toBundle()
+            val service = ReflectHelper.loadClassOrNull(loader, "android.app.ActivityTaskManager")?.let { ReflectHelper.invokeStaticMethod(it, "getService") }
+            val result = ReflectHelper.invokeMethod(service, "startActivityFromRecents", window.task, options) as? Int
+            // ActivityManager.START_SUCCESS and the other kinds of success
+            if (result == null || result !in 0..99) {
+                ctx.packageManager.getLaunchIntentForPackage(window.pkg)?.let { ctx.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), options) }
+            }
+        }.onFailure { HookLogger.warn(module, "flyme_reopen_failed", "id=$id", it) }.isSuccess
+    }
+
     private fun options(ctx: Context, pkg: String): ActivityOptions? {
         val util = ReflectHelper.loadClassOrNull(loader, "android.util.MiuiMultiWindowUtils") ?: return null
         val options = ReflectHelper.invokeStaticMethod(util, "getActivityOptions", ctx, pkg, true) as? ActivityOptions ?: return null
-        if (cfg.windowScale > 0) {
+        if (cfg.openScale > 0) {
             ReflectHelper.invokeMethod(ReflectHelper.invokeMethod(options, "getActivityOptionsInjector"),
-                "setFreeformScale", cfg.windowScale / 100f)
+                "setFreeformScale", cfg.openScale / 100f)
         }
         return options
     }

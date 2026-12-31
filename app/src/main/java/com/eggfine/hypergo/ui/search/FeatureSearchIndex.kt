@@ -117,6 +117,12 @@ object FeatureSearchIndex {
             targetPage = HyperGoSubPage.FLYME
         ),
         SearchableFeature(
+            id = "flyme_windows",
+            titleRes = R.string.fly_window,
+            keywordsRes = R.string.search_kw_flyme_windows,
+            targetPage = HyperGoSubPage.FLYME_WINDOWS
+        ),
+        SearchableFeature(
             id = "alive_wallpaper",
             titleRes = R.string.alive_title,
             keywordsRes = R.string.search_kw_alive,

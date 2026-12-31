@@ -12,6 +12,7 @@ import android.os.Handler
 import android.os.SystemClock
 import android.view.Gravity
 import android.view.MotionEvent
+import android.view.VelocityTracker
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.WindowInsets
@@ -34,9 +35,10 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 /**
- * Bind only windows launched by our menu, index or light-open rules. Snapshot shell state
- * on its own executor and send only immutable geometry to the main thread. No polling
- * outside of a short launch/animation window.
+ * Lets every ordinary small window be used like one of Flyme, whoever has opened it. What is at the side or in the picture,
+ * of a dual app or on another display stays with HyperOS. Snapshot shell state on its own executor and send only immutable
+ * geometry to the main thread. No polling outside of a short launch/animation window. How a gesture is read is in
+ * [FlymeWindowMoves].
  */
 internal class FlymeWindows(
     private val module: XposedModule,
@@ -45,11 +47,21 @@ internal class FlymeWindows(
     /** How wide the sides are from where the launcher goes back, in dp. */
     private val backZone: () -> Float,
     private val onClaim: () -> Unit,
+    /** Opens the task of a window that has been put away once more. `false` when that is not possible now. */
+    private val reopen: (EdgeWindow) -> Boolean,
     private val config: () -> FlymeConfig
 ) {
     private data class Launch(val pkg: String, val task: Int, val free: Boolean, val whenMs: Long)
-    private data class Window(val id: Int, val pkg: String, val uid: Int, val rect: Rect, val mini: Boolean)
-    private data class Tracked(val pkg: String, var free: Boolean, var closingUntil: Long = 0)
+    private data class Window(val id: Int, val pkg: String, val uid: Int, val rect: Rect, val mini: Boolean, val moving: Boolean)
+
+    /** @property free whether it stays when something beside it is touched */
+    private class Tracked(val pkg: String, var free: Boolean, var since: Long) {
+        var closingUntil = 0L
+
+        /** Where it has been opened, and whether the screen was upright then. */
+        var home: Rect? = null
+        var upright = true
+    }
     private var context: Context? = null
     private var audio: WindowAudio? = null
     @Volatile private var shell = WeakReference<Any>(null)
@@ -57,6 +69,13 @@ internal class FlymeWindows(
     private val appeared = mutableMapOf<Int, Long>()
     private val tracked = mutableMapOf<Int, Tracked>()
     private var visible = emptyList<Window>()
+
+    /** Whether the windows have been looked at since the switch is on. */
+    private var started = false
+    private val tabs = FlymeEdgeTabs(main) { window ->
+        expect(window.pkg, window.task, window.free)
+        reopen(window)
+    }
 
     /** Those that are none of our business, such as one at the edge or of a dual app. They keep their touches. */
     private var foreign = emptyList<Rect>()
@@ -67,6 +86,11 @@ internal class FlymeWindows(
     private var handle: Window? = null
     private var outside: Window? = null
     private var dragging = false
+    private var speed: VelocityTracker? = null
+
+    /** A tap on a mini window, which HyperOS answers at once by opening it. A second one makes it fill the screen. */
+    private var tapped: Window? = null
+    private var tappedAt = 0L
     private var downX = 0f
     private var downY = 0f
     private val dp get() = context?.resources?.displayMetrics?.density ?: 1f
@@ -81,6 +105,7 @@ internal class FlymeWindows(
     fun attach(ctx: Context) {
         context = ctx
         if (audio == null) audio = WindowAudio(ctx.applicationContext, main)
+        schedule(80)
     }
 
     fun install(handles: MutableList<XposedInterface.HookHandle>) {
@@ -91,16 +116,19 @@ internal class FlymeWindows(
             ReflectHelper.hookAfter(module, "flyme_window_$name", m) { chain, _ ->
                 val host = chain.thisObject ?: return@hookAfter
                 if (shell.get() !== host) shell = WeakReference(host)
-                if (name == "onInit" || !config().windows) return@hookAfter
+                if (name == "onInit" || !config().windowLogic) return@hookAfter
                 val id = if (count == 1) chain.getArg(0) as? Int else null
                 main.post {
                     if (id != null && name == "onTaskVanished") release(id)
                     if (id != null && name == "onTaskAppeared") {
                         val now = SystemClock.uptimeMillis()
                         appeared.entries.removeAll { now - it.value > 5000 }
+                        // Opened anew, so nothing of the last time counts.
+                        if (visible.none { it.id == id }) release(id)
                         appeared[id] = now
                     }
-                    if (pending.isNotEmpty() || tracked.isNotEmpty()) schedule(80)
+                    if (name == "onConfigurationChanged") tabs.turned()
+                    if (context != null) schedule(80)
                 }
             }?.let(handles::add)
         }
@@ -115,7 +143,7 @@ internal class FlymeWindows(
                 typing = chain.getArg(0) == true
                 // The window makes room for the keyboard: once while it moves, and once where it comes to rest.
                 main.post {
-                    if (tracked.isEmpty()) return@post
+                    if (context == null || tracked.isEmpty()) return@post
                     schedule(80)
                     main.postDelayed(refresh, 520)
                 }
@@ -123,8 +151,9 @@ internal class FlymeWindows(
         }
     }
 
+    /** Every new window is a light one. Whoever opens a free one has to say so. */
     fun expect(pkg: String, task: Int = -1, free: Boolean = false) {
-        if (context == null || !config().windows) return
+        if (context == null || !config().windowLogic) return
         pending.removeAll { it.pkg == pkg }
         pending.add(Launch(pkg, task, free, SystemClock.uptimeMillis()))
         schedule(120)
@@ -150,21 +179,23 @@ internal class FlymeWindows(
 
     private val refresh = Runnable {
         val now = SystemClock.uptimeMillis()
+        if (context == null || !config().windowLogic) return@Runnable
         pending.removeAll { now - it.whenMs > 4500 }
-        if (pending.isEmpty() && tracked.isEmpty()) return@Runnable
-        if (pending.isNotEmpty()) schedule(240)
+        // It may take a moment until a new window can be seen.
+        if (pending.isNotEmpty() || appeared.any { (id, at) -> id !in tracked && now - at < 1200 }) schedule(240)
         val ticket = ++revision
         onShell { host, repo ->
             val display = ReflectHelper.getFieldValue<Any>(host, "mMiuiFreeformModeDisplayInfo")
             (ReflectHelper.invokeMethod(display, "isImeShowing") as? Boolean)?.let { typing = it }
             val ids = ReflectHelper.invokeMethod(repo, "getFreeformTasksInZOrder") as? List<*> ?: return@onShell
             val others = mutableListOf<Rect>()
+            val known = mutableSetOf<Int>()
             val list = ids.filterIsInstance<Int>().mapNotNull { id ->
                 val task = ReflectHelper.invokeMethod(repo, "getMiuiFreeformTaskInfo", id) ?: return@mapNotNull null
                 val info = ReflectHelper.invokeMethod(task, "getTaskInfo") as? ActivityManager.RunningTaskInfo ?: return@mapNotNull null
-                if (ReflectHelper.getFieldValue<Int>(info, "displayId") != 0 ||
-                    ReflectHelper.getFieldValue<Boolean>(info, "isVisible") == false
-                ) return@mapNotNull null
+                if (ReflectHelper.getFieldValue<Int>(info, "displayId") != 0) return@mapNotNull null
+                known += id
+                if (ReflectHelper.getFieldValue<Boolean>(info, "isVisible") == false) return@mapNotNull null
                 val rect = ReflectHelper.invokeMethod(task, "getActiveTaskScaleBounds") as? Rect ?: return@mapNotNull null
                 if (rect.isEmpty) return@mapNotNull null
                 val pkg = ReflectHelper.invokeMethod(task, "getPackageName") as? String
@@ -176,34 +207,57 @@ internal class FlymeWindows(
                 }
                 val uid = ReflectHelper.getFieldValue<android.content.pm.ActivityInfo>(info, "topActivityInfo")
                     ?.takeIf { it.packageName == pkg }?.applicationInfo?.uid ?: -1
-                Window(id, pkg, uid, Rect(rect), ReflectHelper.invokeMethod(task, "isMiniState") == true)
+                Window(id, pkg, uid, Rect(rect), ReflectHelper.invokeMethod(task, "isMiniState") == true, isMoving(task))
             }
             main.post {
                 if (ticket == revision && context != null) {
                     foreign = others
-                    update(list)
+                    update(list, known)
                 }
             }
         }
     }
 
-    private fun update(list: List<Window>) {
+    /** @param known also those that are at the side or behind the lock screen. They stay what they are until they are gone. */
+    private fun update(list: List<Window>, known: Set<Int>) {
         visible = list
-        var changed = false
+        val now = SystemClock.uptimeMillis()
+        val upright = isUpright()
+        for (id in tracked.keys.toList()) {
+            val entry = tracked[id] ?: continue
+            val window = list.find { it.id == id }
+            val isClosed = window == null && entry.closingUntil != 0L && now >= entry.closingUntil
+            if (id !in known || isClosed || window != null && window.pkg != entry.pkg) release(id)
+        }
+        for (w in list) {
+            tabs.opened(w.id, now)
+            // Those from before the switch was turned on are not closed by the first touch.
+            val entry = tracked.getOrPut(w.id) { Tracked(w.pkg, free = !started && w.id !in appeared, since = now) }
+            if (entry.home != null && entry.upright != upright) {
+                entry.home = null
+                entry.since = now
+            }
+            val age = now - entry.since
+            if (entry.home == null && !w.mini && (age >= SETTLED_MS && !w.moving || age >= SETTLED_AT_LAST_MS)) {
+                entry.home = Rect(w.rect)
+                entry.upright = upright
+            }
+        }
+        started = true
         pending.removeAll { launch ->
             val match = list.firstOrNull { w ->
                 w.pkg == launch.pkg && if (launch.task >= 0) w.id == launch.task
                 else (appeared[w.id] ?: 0L) >= launch.whenMs - 500L
             } ?: return@removeAll false
-            tracked[match.id] = Tracked(match.pkg, launch.free)
-            changed = true
+            tracked[match.id]?.free = launch.free
             true
         }
-        for (id in tracked.keys.toList()) {
-            if (list.none { it.id == id && it.pkg == tracked[id]?.pkg }) release(id)
-        }
-        if (changed) schedule(440)
+        if (list.any { !it.mini && tracked[it.id]?.home == null }) schedule(SETTLED_MS / 2)
     }
+
+    private fun isMoving(task: Any) = (ReflectHelper.invokeMethod(task, "getAnimatingTypes") as? Collection<*>)?.isNotEmpty() == true
+
+    private fun isUpright() = context?.getSystemService(WindowManager::class.java)?.maximumWindowMetrics?.bounds?.let { it.height() >= it.width() } != false
 
     private fun release(id: Int) {
         tracked.remove(id)
@@ -222,6 +276,9 @@ internal class FlymeWindows(
         tracked.clear()
         pending.clear()
         appeared.clear()
+        started = false
+        tapped = null
+        tabs.clear()
         audio?.clear()
         audio = null
         context = null
@@ -232,6 +289,8 @@ internal class FlymeWindows(
         handle = null
         outside = null
         dragging = false
+        speed?.recycle()
+        speed = null
         dismissMenu()
     }
 
@@ -239,6 +298,7 @@ internal class FlymeWindows(
         val w = handle ?: return@Runnable
         if (config().windowTools && tracked.containsKey(w.id) && GestureTouches.claim()) {
             handle = null
+            tapped = null
             runCatching { showMenu(w) }.onFailure { HookLogger.warn(module, "flyme_tools_failed", "window", it) }
         }
     }
@@ -246,20 +306,31 @@ internal class FlymeWindows(
     /** Only the narrow handle and an actual outside tap affect a transient window. */
     fun observe(e: MotionEvent): Boolean {
         val ctx = context ?: return false
+        if (!config().windowLogic) return false
+        if (e.actionMasked == MotionEvent.ACTION_UP) tabs.touched()
         // The tools may have heard of the touch first and be gone already.
         if (menu != null || menuLeft == e.downTime) {
             if (e.actionMasked == MotionEvent.ACTION_DOWN && !typing) keepFromApp(ctx, e)
             return true
         }
-        if (tracked.isEmpty()) return false
+        if (visible.isEmpty()) return false
         val x = e.rawX
         val y = e.rawY
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 cancelTouch()
+                val first = tapped
+                tapped = null
                 if (ctx.getSystemService(KeyguardManager::class.java)?.isKeyguardLocked != false) return false
+                val again = first != null && e.eventTime - tappedAt < ViewConfiguration.getDoubleTapTimeout() &&
+                    hypot(x - downX, y - downY) < ViewConfiguration.get(ctx).scaledDoubleTapSlop
                 downX = x
                 downY = y
+                // The window is on its way from the first tap and gets its new one when it is there.
+                if (first != null && again && GestureTouches.claim()) {
+                    main.postDelayed({ fillWhenStill(first, 4) }, 300)
+                    return true
+                }
                 val w = visible.firstOrNull { it.rect.contains(x.toInt(), y.toInt()) ||
                     (abs(x - it.rect.centerX()) < 44 * dp && abs(y - it.rect.bottom) < 12 * dp) }
                 if (w == null) {
@@ -277,17 +348,20 @@ internal class FlymeWindows(
                     (w.mini || abs(x - w.rect.centerX()) < 44 * dp && abs(y - w.rect.bottom) <= 17 * dp)
                 ) {
                     handle = w
+                    speed = VelocityTracker.obtain().also { it.addMovement(e) }
                     if (config().windowTools) main.postDelayed(hold, ViewConfiguration.getLongPressTimeout().toLong())
                 }
                 return handle != null
             }
             MotionEvent.ACTION_MOVE -> {
+                speed?.addMovement(e)
                 val moved = hypot(x - downX, y - downY)
                 if (moved > ViewConfiguration.get(ctx).scaledTouchSlop) {
                     main.removeCallbacks(hold)
                     outside = null
                     val w = handle ?: return false
-                    if (!dragging && (w.mini || abs(x - downX) > abs(y - downY) || !GestureTouches.claim())) {
+                    // HyperOS moves a mini window itself.
+                    if (!dragging && (w.mini || !GestureTouches.claim())) {
                         handle = null
                         return false
                     }
@@ -303,15 +377,19 @@ internal class FlymeWindows(
                 handle = null
                 outside = null
                 dragging = false
-                if (w != null && wasDrag) {
-                    val dy = y - downY
-                    if (tracked[w.id]?.free == false && dy < -9 * dp) promote(w)
-                    else if (tracked[w.id]?.free == true && abs(dy) > 9 * dp) {
-                        resize(w, 1f + dy / w.rect.height().coerceAtLeast(1))
-                    }
-                } else if (previous != null && hypot(x - downX, y - downY) <= ViewConfiguration.get(ctx).scaledTouchSlop &&
-                    e.eventTime - e.downTime < ViewConfiguration.getLongPressTimeout() && tracked[previous.id]?.free == false
-                ) close(previous)
+                val tracker = speed
+                speed = null
+                val isTap = hypot(x - downX, y - downY) <= ViewConfiguration.get(ctx).scaledTouchSlop &&
+                    e.eventTime - e.downTime < ViewConfiguration.getLongPressTimeout()
+                if (w != null && wasDrag && tracker != null) {
+                    tracker.addMovement(e)
+                    tracker.computeCurrentVelocity(1000)
+                    drop(w, x - downX, y - downY, tracker.xVelocity, tracker.yVelocity)
+                } else if (w != null && w.mini && isTap) {
+                    tapped = w
+                    tappedAt = e.eventTime
+                } else if (previous != null && isTap && tracked[previous.id]?.free == false) close(previous)
+                tracker?.recycle()
                 schedule(330)
                 return w != null
             }
@@ -363,24 +441,78 @@ internal class FlymeWindows(
         operate(w) { _, anim, task -> closeTask(anim, task) }
     }
 
-    private fun closeTask(anim: Any, task: Any) {
+    private fun drop(w: Window, dx: Float, dy: Float, vx: Float, vy: Float) {
+        val entry = tracked[w.id] ?: return
+        val size = entry.home?.let { w.rect.width().toFloat() / it.width() } ?: 1f
+        when (FlymeWindowMoves.release(dx, dy, vx, vy, entry.free, size, w.rect.height(), isUpright(), dp)) {
+            WindowMove.NONE -> return
+            WindowMove.DEFAULT -> restore(w)
+            WindowMove.RESIZE -> resize(w, FlymeWindowMoves.factor(dy, w.rect.height()))
+            WindowMove.MINI -> shrink(w)
+            WindowMove.FULL -> fill(w)
+            WindowMove.EDGE_LEFT -> putAway(w, right = false)
+            WindowMove.EDGE_RIGHT -> putAway(w, right = true)
+        }
+        tick()
+    }
+
+    private fun tick() {
+        if (config().haptics) GestureBars.current?.performHapticFeedback(android.view.HapticFeedbackConstants.CONFIRM)
+    }
+
+    private fun shrink(w: Window) = operate(w) { host, _, _ -> ReflectHelper.invokeMethod(host, "fromFreeformToMini", w.id) }
+
+    private fun fill(w: Window) = operate(w) { _, anim, task -> ReflectHelper.invokeMethod(anim, "startMaximizeShellTransition", task, false) }
+
+    private fun fillWhenStill(w: Window, tries: Int): Unit = operate(w) { _, anim, task ->
+        if (tries > 0 && isMoving(task)) main.postDelayed({ fillWhenStill(w, tries - 1) }, 200)
+        else ReflectHelper.invokeMethod(anim, "startMaximizeShellTransition", task, false)
+    }
+
+    /** Back to where it was opened, and a light one again. */
+    private fun restore(w: Window) {
+        val entry = tracked[w.id] ?: return
+        entry.free = false
+        val home = entry.home ?: return
+        operate(w) { _, anim, task ->
+            val original = ReflectHelper.invokeMethod(task, "getBounds") as? Rect ?: return@operate
+            if (original.isEmpty) return@operate
+            val scale = home.width().toFloat() / original.width()
+            ReflectHelper.invokeMethod(anim, "startAnim", task, Rect(original).apply { offsetTo(home.left, home.top) }, scale, scale, 3)
+        }
+    }
+
+    /** Leaves a tab at the side instead of the window. Without a tab it could not be found again, so it is only made small then. */
+    private fun putAway(w: Window, right: Boolean) {
+        val ctx = context ?: return
+        val entry = tracked[w.id] ?: return
+        val now = SystemClock.uptimeMillis()
+        if (now < entry.closingUntil) return
+        if (!tabs.add(ctx, EdgeWindow(w.id, w.pkg, entry.free, right), w.rect.centerY(), now)) return shrink(w)
+        entry.closingUntil = now + 440L
+        val side = if (right) ctx.resources.displayMetrics.widthPixels else 0
+        operate(w) { _, anim, task -> closeTask(anim, task, side) }
+    }
+
+    /** @param side where the window goes meanwhile, or `null` to stay where it is */
+    private fun closeTask(anim: Any, task: Any, side: Int? = null) {
         if (ReflectHelper.invokeMethod(task, "isMiniState") != true && ValueAnimator.areAnimatorsEnabled()) {
             val running = ReflectHelper.invokeMethod(task, "getAnimatingTypes") as? Collection<*>
             if (running?.contains(BOTTOM_CAPTION_ANIMATION) == true) return
-            if (animateClose(anim, task)) return
+            if (animateClose(anim, task, side)) return
         }
         ReflectHelper.invokeMethod(anim, "startExitFreeformShellTransition", task, false)
     }
 
     // The shell transition itself is only the final cleanup. Use HyperOS's bottom-handle
     // close animation, whose completion callback performs that transition exactly once.
-    private fun animateClose(anim: Any, task: Any): Boolean {
+    private fun animateClose(anim: Any, task: Any, side: Int?): Boolean {
         val bounds = ReflectHelper.invokeMethod(task, "getBounds") as? Rect ?: return false
         val visible = ReflectHelper.invokeMethod(task, "getActiveTaskScaleBounds") as? Rect ?: return false
         if (bounds.isEmpty || visible.isEmpty) return false
         val scale = visible.width().toFloat() / bounds.width() * .2f
         val rect = Rect(bounds).apply {
-            offsetTo((visible.exactCenterX() - width() * scale / 2).roundToInt(),
+            offsetTo(((side?.toFloat() ?: visible.exactCenterX()) - width() * scale / 2).roundToInt(),
                 (visible.exactCenterY() - height() * scale / 2).roundToInt())
         }
         val action = ReflectHelper.invokeMethod(task, "getActionMode") as? Int ?: return false
@@ -424,6 +556,10 @@ internal class FlymeWindows(
 
         private const val LATE_MS = 200L
 
+        /** After that a new window is where it belongs. */
+        private const val SETTLED_MS = 600L
+        private const val SETTLED_AT_LAST_MS = 5000L
+
         /** HyperOS lets a window be resized from just outside of it (11 dp, `MiuiMultiWindowUtils.HOT_SPACE_OFFSITE`). */
         private const val RESIZE_ZONE_DP = 12
 
@@ -449,17 +585,12 @@ internal class FlymeWindows(
             !typing && y > edge && y < height - maxOf(edge, keyboard.toFloat())
     }
 
-    private fun promote(w: Window) {
-        tracked[w.id]?.free = true
-        if (config().haptics) GestureBars.current?.performHapticFeedback(android.view.HapticFeedbackConstants.CONFIRM)
-    }
-
     private fun resize(w: Window, factor: Float) {
         val dm = context?.resources?.displayMetrics ?: return
         val width = dm.widthPixels
         val height = dm.heightPixels
         val margin = (8 * dp).toInt()
-        promote(w)
+        tracked[w.id]?.free = true
         operate(w) { _, anim, task ->
             val original = ReflectHelper.invokeMethod(task, "getBounds") as? Rect ?: return@operate
             if (original.isEmpty) return@operate
@@ -490,7 +621,7 @@ internal class FlymeWindows(
         val dark = ctx.resources.configuration.isNightModeActive
         box.background = GradientDrawable().apply {
             setColor(if (dark) 0xFA303036.toInt() else 0xFAFFFFFF.toInt())
-            cornerRadius = 22f * dp
+            cornerRadius = 24f * dp
         }
         box.elevation = 8f * dp
         fun item(label: Int, fallback: String, run: () -> Unit) {
@@ -512,15 +643,12 @@ internal class FlymeWindows(
                 Toast.makeText(ctx, res?.getString(R.string.fly_audio_error) ?: "Audio unavailable", Toast.LENGTH_SHORT).show()
             }
         }
-        item(R.string.fly_smaller, "−") { resize(w, .86f) }
-        item(R.string.fly_larger, "+") { resize(w, 1.14f) }
-        if (!w.mini) item(R.string.fly_mini, "Mini") {
-            promote(w)
-            operate(w) { host, _, _ -> ReflectHelper.invokeMethod(host, "fromFreeformToMini", w.id) }
+        if (!w.mini) item(R.string.fly_default, "Default") { restore(w) }
+        if (isUpright()) item(R.string.fly_edge, "Edge") {
+            putAway(w, right = w.rect.centerX() * 2 >= ctx.resources.displayMetrics.widthPixels)
         }
-        item(R.string.fly_full, "Full") {
-            operate(w) { _, anim, task -> ReflectHelper.invokeMethod(anim, "startMaximizeShellTransition", task, false) }
-        }
+        if (!w.mini) item(R.string.fly_mini, "Mini") { shrink(w) }
+        item(R.string.fly_full, "Full") { fill(w) }
         item(R.string.fly_close, "Close") { close(w) }
         val width = min((340 * dp).toInt(), ctx.resources.displayMetrics.widthPixels - (16 * dp).toInt())
         val lp = WindowManager.LayoutParams(width, -2, FlymeGestureStrategy.PANEL_TYPE,

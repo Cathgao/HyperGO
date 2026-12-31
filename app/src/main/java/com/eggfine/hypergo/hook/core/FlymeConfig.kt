@@ -56,8 +56,13 @@ data class FlymeConfig(
     val light: Boolean = false,
     val scenes: Set<WindowScene> = DEFAULT_SCENES,
     val rules: List<WindowRule> = emptyList(),
+    /** Every small window is used like one of Flyme, whoever has opened it. The next two belong to it. */
+    val windowLogic: Boolean = false,
     val dismissOutside: Boolean = true,
     val windowTools: Boolean = true,
+    /** New small windows get the size, place and corners of Flyme. */
+    val windowLook: Boolean = false,
+    /** Only for windows that we open. See [openScale]. */
     val windowScale: Int = 0,
     val iconSize: Int = 44,
     val indexIconSize: Int = 50,
@@ -72,8 +77,10 @@ data class FlymeConfig(
     val ringOthers: Boolean = false
 ) {
     val panels get() = corners || index
-    val windows get() = corners || index && holdForWindow || light
-    val any get() = panels || hover || light
+    val any get() = panels || hover || light || windowLogic || windowLook
+
+    /** In percent, 0 for the usual size. The look of Flyme has a size of its own. */
+    val openScale get() = if (windowLook) 0 else windowScale
     fun timing(ms: Int) = (ms * 100L / speed.coerceIn(50, 200)).coerceAtLeast(1L)
 
     fun choose(from: String, to: String, scene: WindowScene): WindowChoice {
@@ -112,6 +119,8 @@ data class FlymeConfig(
         e.putBoolean("fly_light", light)
         e.putString("fly_scenes", scenes.joinToString(",") { it.name })
         e.putString("fly_rules", rules.joinToString("\n") { it.encode() })
+        e.putBoolean("fly_window_logic", windowLogic)
+        e.putBoolean("fly_window_look", windowLook)
         e.putBoolean("fly_outside", dismissOutside)
         e.putBoolean("fly_tools", windowTools)
         e.putInt("fly_scale", windowScale)
@@ -158,6 +167,8 @@ data class FlymeConfig(
                 scenes = if (saved == null) DEFAULT_SCENES else DEFAULT_SCENES.filterTo(linkedSetOf()) { it.name in saved },
                 rules = sp.getString("fly_rules", null).orEmpty().lineSequence()
                     .take(MAX_RULES).mapNotNull(WindowRule::decode).toList(),
+                windowLogic = sp.getBoolean("fly_window_logic", false),
+                windowLook = sp.getBoolean("fly_window_look", false),
                 dismissOutside = sp.getBoolean("fly_outside", true),
                 windowTools = sp.getBoolean("fly_tools", true),
                 windowScale = sp.getInt("fly_scale", 0).let { if (it <= 0) 0 else it.coerceIn(42, 86) },

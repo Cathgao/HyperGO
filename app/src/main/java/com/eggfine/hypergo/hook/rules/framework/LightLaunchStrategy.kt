@@ -87,9 +87,9 @@ class LightLaunchStrategy : HookStrategy {
             val options = previous ?: ActivityOptions.makeBasic()
             mode.invoke(options, 5)
             ReflectHelper.invokeMethod(options, "setMiuiConfigFlag", 2)
-            if (settings.windowScale > 0) {
+            if (settings.openScale > 0) {
                 ReflectHelper.invokeMethod(ReflectHelper.invokeMethod(options, "getActivityOptionsInjector"),
-                    "setFreeformScale", settings.windowScale / 100f)
+                    "setFreeformScale", settings.openScale / 100f)
             }
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             val args = Array<Any?>(method.parameterCount) { i -> if (i == 5) options else chain.getArg(i) }

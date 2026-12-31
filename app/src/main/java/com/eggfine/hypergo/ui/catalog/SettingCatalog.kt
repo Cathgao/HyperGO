@@ -651,8 +651,12 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
             entry(R.string.fly_scenes, { scenes }, { copy(scenes = it) }) { it.size.toString() }
             entry(R.string.fly_rules, { rules }, { copy(rules = it) }) { it.size.toString() }
         }
-        switch(R.string.fly_outside, { dismissOutside }, { copy(dismissOutside = it) })
-        switch(R.string.fly_tools, { windowTools }, { copy(windowTools = it) })
+        switch(R.string.fly_window_logic, { windowLogic }, { copy(windowLogic = it) })
+        within(R.string.fly_window_logic, { windowLogic }) {
+            switch(R.string.fly_outside, { dismissOutside }, { copy(dismissOutside = it) })
+            switch(R.string.fly_tools, { windowTools }, { copy(windowTools = it) })
+        }
+        switch(R.string.fly_window_look, { windowLook }, { copy(windowLook = it) })
         entry(R.string.fly_scale, { windowScale }, { copy(windowScale = it) }) { if (it == 0) getString(R.string.system_default) else "$it%" }
         entry(R.string.fly_icon, { iconSize }, { copy(iconSize = it) }) { "$it dp" }
         entry(R.string.fly_index_size, { indexIconSize }, { copy(indexIconSize = it) }) { "$it dp" }
