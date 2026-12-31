@@ -25,6 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text as M3Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -84,7 +85,17 @@ fun SegmentTextEditor(code: String, onCodeChange: (String) -> Unit) {
     val text = remember(code) { SegmentCodec.decode(code).text }
     var editing by remember { mutableStateOf<Int?>(null) }
     var showCode by remember { mutableStateOf(false) }
+    // Counts up with every segment that is opened, also while the sheet still slides out from the last one.
+    var opened by remember { mutableIntStateOf(0) }
+    var hasUnsavedText by remember { mutableStateOf(false) }
+    val feedback = LocalHyperGoFeedback.current
+    val discarded = stringResource(R.string.segment_text_discarded)
     fun update(changed: SegmentText) = onCodeChange(SegmentCodec.encode(changed))
+    fun open(index: Int) {
+        opened++
+        hasUnsavedText = false
+        editing = index
+    }
 
     val now = rememberNow(if (SegmentTokens.paceOf(text) == SegmentTokens.Pace.SECOND) 1000L else 3000L)
     TextPreviewBox(text, now)
@@ -95,7 +106,7 @@ fun SegmentTextEditor(code: String, onCodeChange: (String) -> Unit) {
             title = segment.text.ifBlank { stringResource(R.string.segment_empty) },
             summary = segmentSummary(segment, isLast = index == text.segments.lastIndex),
             trailingText = rememberRendered(segment.text, now),
-            onClick = { editing = index }
+            onClick = { open(index) }
         )
     }
     HyperGoDivider()
@@ -103,7 +114,7 @@ fun SegmentTextEditor(code: String, onCodeChange: (String) -> Unit) {
         title = stringResource(R.string.segment_add),
         onClick = {
             update(text.copy(segments = text.segments + TextSegment("{HH:mm}")))
-            editing = text.segments.size
+            open(text.segments.size)
         }
     )
     if (text.lineCount > 1) {
@@ -140,27 +151,35 @@ fun SegmentTextEditor(code: String, onCodeChange: (String) -> Unit) {
     HyperGoBottomSheet(
         show = index != null && index in text.segments.indices,
         title = stringResource(R.string.segment_edit),
-        onDismiss = { editing = null }
+        onDismiss = {
+            editing = null
+            if (hasUnsavedText) feedback(discarded)
+            hasUnsavedText = false
+        }
     ) {
         // The sheet keeps its last content while it slides out.
         var shown by remember { mutableIntStateOf(index ?: 0) }
         if (index != null) shown = index
         val segment = text.segments.getOrNull(shown) ?: return@HyperGoBottomSheet
-        SegmentSettings(
-            segment = segment,
-            preview = { TextPreviewBox(text, now) },
-            position = shown,
-            count = text.segments.size,
-            onChange = { changed -> update(text.copy(segments = text.segments.toMutableList().also { it[shown] = changed })) },
-            onMove = { to ->
-                update(text.copy(segments = text.segments.toMutableList().also { it.add(to, it.removeAt(shown)) }))
-                editing = to
-            },
-            onDelete = {
-                editing = null
-                update(text.copy(segments = text.segments.filterIndexed { i, _ -> i != shown }))
-            }
-        )
+        key(opened) {
+            SegmentSettings(
+                segment = segment,
+                preview = { TextPreviewBox(text, now) },
+                position = shown,
+                count = text.segments.size,
+                onUnsavedTextChange = { hasUnsavedText = it },
+                onChange = { changed -> update(text.copy(segments = text.segments.toMutableList().also { it[shown] = changed })) },
+                onMove = { to ->
+                    update(text.copy(segments = text.segments.toMutableList().also { it.add(to, it.removeAt(shown)) }))
+                    editing = to
+                },
+                onDelete = {
+                    editing = null
+                    hasUnsavedText = false
+                    update(text.copy(segments = text.segments.filterIndexed { i, _ -> i != shown }))
+                }
+            )
+        }
     }
 
     HyperGoBottomSheet(
@@ -181,16 +200,23 @@ private fun SegmentSettings(
     preview: @Composable () -> Unit,
     position: Int,
     count: Int,
+    onUnsavedTextChange: (Boolean) -> Unit,
     onChange: (TextSegment) -> Unit,
     onMove: (Int) -> Unit,
     onDelete: () -> Unit
 ) {
-    var field by remember(position) { mutableStateOf(TextFieldValue(segment.text, TextRange(segment.text.length))) }
+    // Moving the segment keeps what was typed, as that may not be saved yet.
+    var field by remember { mutableStateOf(TextFieldValue(segment.text, TextRange(segment.text.length))) }
     val invalid = remember(field.text) { SegmentTokens.invalidTokens(field.text) }
+    val unclosed = remember(field.text) { hasUnclosedToken(field.text) }
 
     fun setText(value: TextFieldValue) {
         field = value
-        if (value.text != segment.text) onChange(segment.copy(text = value.text.replace("\n", " ")))
+        val typed = value.text.replace("\n", " ")
+        // The status bar would show a wrong token the way it was typed.
+        val canSave = typed == segment.text || isSavable(typed)
+        onUnsavedTextChange(!canSave)
+        if (canSave && typed != segment.text) onChange(segment.copy(text = typed))
     }
 
     preview()
@@ -207,8 +233,14 @@ private fun SegmentSettings(
             )
             if (invalid.isNotEmpty()) {
                 SmallText(stringResource(R.string.segment_invalid_token, "{${invalid.first()}}"), isError = true)
+            } else if (unclosed) {
+                SmallText(stringResource(R.string.segment_unclosed_token), isError = true)
             } else if (remember(field.text) { SegmentTokens.needsWeather(field.text) }) {
                 SmallText(stringResource(R.string.segment_weather_hint))
+            }
+            // Older versions saved wrong tokens as well. Such a text is in use, so only a change to it is unsaved.
+            if ((invalid.isNotEmpty() || unclosed) && field.text != segment.text) {
+                SmallText(stringResource(R.string.segment_text_unsaved), isError = true)
             }
         }
         TokenChips { token -> setText(field.withToken(token)) }

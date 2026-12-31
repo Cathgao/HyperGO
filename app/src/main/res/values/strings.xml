@@ -569,6 +569,9 @@
     <string name="segment_delete">Delete</string>
     <string name="segment_text_hint">Text and {tokens}</string>
     <string name="segment_invalid_token">%1$s is not a known token or date pattern</string>
+    <string name="segment_unclosed_token">A “{” has no matching “}”</string>
+    <string name="segment_text_unsaved">Not saved. The previous text stays in use until this is corrected</string>
+    <string name="segment_text_discarded">The text had a mistake, so the change was not saved</string>
     <string name="segment_weather_hint">Taken from Xiaomi’s Weather app, with an example shown here. Nothing about the weather appears while that app has no data</string>
     <string name="weather_sample">Sunny</string>
     <string name="segment_weight">Weight</string>

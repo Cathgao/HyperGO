@@ -569,6 +569,9 @@
     <string name="segment_delete">Löschen</string>
     <string name="segment_text_hint">Text und {Platzhalter}</string>
     <string name="segment_invalid_token">%1$s ist weder Platzhalter noch Datumsmuster</string>
+    <string name="segment_unclosed_token">Zu einer „{“ fehlt die „}“</string>
+    <string name="segment_text_unsaved">Nicht gespeichert. Bis zur Korrektur bleibt der bisherige Text aktiv</string>
+    <string name="segment_text_discarded">Der Text enthält einen Fehler, die Änderung wurde nicht gespeichert</string>
     <string name="segment_weather_hint">Stammt aus der Wetter-App von Xiaomi, hier steht ein Beispiel. Solange die App keine Daten hat, wird kein Wetter angezeigt</string>
     <string name="weather_sample">Sonnig</string>
     <string name="segment_weight">Schriftstärke</string>

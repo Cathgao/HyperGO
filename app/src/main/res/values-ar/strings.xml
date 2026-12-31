@@ -569,6 +569,9 @@
     <string name="segment_delete">حذف</string>
     <string name="segment_text_hint">نص و{متغيرات}</string>
     <string name="segment_invalid_token">%1$s ليس متغيرًا ولا تنسيق تاريخ</string>
+    <string name="segment_unclosed_token">يوجد قوس «{» بلا قوس «}» يقابله</string>
+    <string name="segment_text_unsaved">لم يُحفظ. يبقى النص السابق مستخدمًا حتى يُصحَّح الخطأ</string>
+    <string name="segment_text_discarded">في النص خطأ، لذلك لم يُحفظ التغيير</string>
     <string name="segment_weather_hint">من تطبيق الطقس من Xiaomi، والمعروض هنا مثال. يبقى الطقس مخفيًا ما دام التطبيق بلا بيانات</string>
     <string name="weather_sample">مشمس</string>
     <string name="segment_weight">السماكة</string>
