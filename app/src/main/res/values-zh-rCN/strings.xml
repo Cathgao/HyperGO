@@ -938,7 +938,7 @@
     <string name="shuffle_lock_screen_keypad">锁屏密码键盘随机排列</string>
     <string name="shuffle_lock_screen_keypad_summary">每次打开锁屏的数字密码页，数字位置都不同，防止旁人看出密码。SIM 卡的 PIN 键盘不变</string>
     <string name="slide_lock_screen_keypad">锁屏密码滑动输入</string>
-    <string name="slide_lock_screen_keypad_summary">像 Flyme 那样，手指滑过数字就能输入，不用逐个点。连续两位相同时，抬手再按一次。SIM 卡的 PIN 键盘不变</string>
+    <string name="slide_lock_screen_keypad_summary">像 Flyme 那样，手指滑过数字就能输入，不用逐个点。连续两位相同时，抬手再按一次。上滑重试面容解锁时，要从数字以外的地方开始</string>
     <string name="shuffle_app_lock_keypad">应用锁键盘随机排列</string>
     <string name="shuffle_app_lock_keypad_summary">每次输入时数字位置都不同，防止旁人看出密码</string>
     <string name="hide_20_percent_low_battery_dialog" formatted="false">隐藏 20% 低电量弹窗</string>

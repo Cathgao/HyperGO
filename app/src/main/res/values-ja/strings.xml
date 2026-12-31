@@ -938,7 +938,7 @@
     <string name="shuffle_lock_screen_keypad">ロック画面のPINキー配列をシャッフル</string>
     <string name="shuffle_lock_screen_keypad_summary">ロック画面でPINを求められるたびに数字の位置が変わり、盗み見されにくくなります。SIMのPIN入力画面は変わりません</string>
     <string name="slide_lock_screen_keypad">ロック画面のPINをスライドで入力</string>
-    <string name="slide_lock_screen_keypad_summary">Flymeのように、数字の上で指を滑らせるだけでPINを入力できます。同じ数字が続くときは、指を離してもう一度押します。SIMのPIN入力画面は変わりません</string>
+    <string name="slide_lock_screen_keypad_summary">Flymeのように、数字の上で指を滑らせるだけでPINを入力できます。同じ数字が続くときは、指を離してもう一度押します。顔認証をやり直すときは、数字以外の場所から上にスワイプします</string>
     <string name="shuffle_app_lock_keypad">アプリロックのキー配列をシャッフル</string>
     <string name="shuffle_app_lock_keypad_summary">入力するたびに数字の位置が変わり、PINを盗み見されにくくなります</string>
     <string name="hide_20_percent_low_battery_dialog" formatted="false">残量20%の低バッテリー警告を非表示</string>

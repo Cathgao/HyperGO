@@ -192,7 +192,7 @@ internal class LockSlides(private val padType: Class<*>, private val isOn: () ->
     private fun trail(now: Slide): Trail? {
         // Who hides the PIN while it is entered does not want it drawn either.
         val entry = ReflectHelper.getFieldValue<View>(now.pad, "mPasswordEntry")
-        if (!ValueAnimator.areAnimatorsEnabled() || ReflectHelper.getFieldValue<Boolean>(entry, "mShowPassword") == false) return null
+        if (!ValueAnimator.areAnimatorsEnabled() || ReflectHelper.getFieldValue<Boolean>(entry, "mShowPassword") != true) return null
         val ink = ReflectHelper.getFieldValue<TextView>(now.keys[now.start], "mDigitText")?.currentTextColor ?: -1
         return Trail(now.pad, ink)
     }

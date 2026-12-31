@@ -938,7 +938,7 @@
     <string name="shuffle_lock_screen_keypad">PIN-Tastenfeld des Sperrbildschirms mischen</string>
     <string name="shuffle_lock_screen_keypad_summary">Die Ziffern wechseln bei jeder PIN-Abfrage des Sperrbildschirms den Platz, damit niemand die PIN abschauen kann. Die PIN-Eingabe der SIM bleibt unverändert</string>
     <string name="slide_lock_screen_keypad">PIN des Sperrbildschirms durch Wischen eingeben</string>
-    <string name="slide_lock_screen_keypad_summary">Wie bei Flyme über die Ziffern wischen, um sie einzugeben. Für zweimal dieselbe Ziffer hintereinander den Finger kurz abheben. Die PIN-Eingabe der SIM bleibt unverändert</string>
+    <string name="slide_lock_screen_keypad_summary">Wie bei Flyme über die Ziffern wischen, um sie einzugeben. Für zweimal dieselbe Ziffer hintereinander den Finger kurz abheben. Um die Gesichtserkennung erneut zu starten, neben den Ziffern nach oben wischen</string>
     <string name="shuffle_app_lock_keypad">Tastenfeld der App-Sperre mischen</string>
     <string name="shuffle_app_lock_keypad_summary">Die Ziffern wechseln jedes Mal den Platz, damit niemand die PIN abschauen kann</string>
     <string name="hide_20_percent_low_battery_dialog" formatted="false">Dialog bei 20 % Akkustand ausblenden</string>
