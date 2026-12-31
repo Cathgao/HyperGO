@@ -71,7 +71,7 @@ class FlymeGestureStrategy : HookStrategy {
         store = config
         loader = classLoader
         this.module = module
-        windows = FlymeWindows(module, loader, main, ::backZone, { cornerClaim.mark(SystemClock.uptimeMillis()) }, ::reopen) { cfg }
+        windows = FlymeWindows(module, loader, main, ::backZone, { cornerClaim.mark(SystemClock.uptimeMillis()) }) { cfg }
         val handles = mutableListOf<XposedInterface.HookHandle>()
         windows.install(handles)
         notificationHook(handles)
@@ -280,7 +280,7 @@ class FlymeGestureStrategy : HookStrategy {
         when (type) {
             MotionEvent.ACTION_DOWN -> {
                 edge.cancel()
-                if (windows.isOnTab(e.rawX, e.rawY)) return
+                if (windows.isAtEdge(e.rawX, e.rawY)) return
                 val x = e.rawX / d
                 if (minOf(x, displayWidth - x) > maxOf(cfg.cornerSize, cfg.edgeWidth)) return
                 if (usable(ctx)) edge.begin(x, e.rawY / d, displayWidth, displayHeight, physical) { apps.onHome(ctx) }
@@ -396,21 +396,6 @@ class FlymeGestureStrategy : HookStrategy {
             ctx.startActivity(intent, (options ?: animation)?.toBundle())
             if (options != null) windows.expect(app.pkg)
         }.onFailure { HookLogger.warn(module, "flyme_open_failed", "small=$small", it) }
-    }
-
-    /** The task goes on where it was. Only when it is gone the app starts anew. */
-    private fun reopen(window: EdgeWindow): Boolean {
-        val ctx = context ?: return false
-        if (!enabled || !usable(ctx)) return false
-        return runCatching {
-            val options = options(ctx, window.pkg)?.toBundle()
-            val service = ReflectHelper.loadClassOrNull(loader, "android.app.ActivityTaskManager")?.let { ReflectHelper.invokeStaticMethod(it, "getService") }
-            val result = ReflectHelper.invokeMethod(service, "startActivityFromRecents", window.task, options) as? Int
-            // ActivityManager.START_SUCCESS and the other kinds of success
-            if (result == null || result !in 0..99) {
-                ctx.packageManager.getLaunchIntentForPackage(window.pkg)?.let { ctx.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), options) }
-            }
-        }.onFailure { HookLogger.warn(module, "flyme_reopen_failed", "id=$id", it) }.isSuccess
     }
 
     private fun options(ctx: Context, pkg: String): ActivityOptions? {

@@ -55,16 +55,35 @@ class FlymeWindowMovesTest {
         assertEquals(1f, FlymeWindowMoves.factor(0f, 0), .001f)
     }
 
-    @Test fun tabsAreNotOnTopOfEachOther() {
-        fun slot(wanted: Int, vararg others: Int) = FlymeWindowMoves.freeSlot(wanted, 150, 20, others.toList(), 200, 2000)
-        assertEquals(900, slot(900))
-        assertEquals("kept on the screen", 200, slot(20))
-        assertEquals(1850, slot(2400))
-        assertEquals(1070, slot(910, 900))
-        assertEquals(730, slot(890, 900))
-        assertEquals(1240, slot(1075, 900, 1070))
-        assertEquals("the only side with room", 370, slot(100, 200))
-        assertNull(FlymeWindowMoves.freeSlot(300, 150, 20, listOf(210), 200, 400))
+    /** A window of 960 x 1655 px that its app takes for one of 1200 px, on a screen of 1200 px. */
+    private fun follow(dx: Float = 0f, dy: Float = 0f) =
+        FlymeWindowMoves.follow(WindowPlace(120, 400, .8f), 960f, 1655f, dx, dy, 1200)
+
+    @Test fun theLowerEdgeStaysUnderTheFinger() {
+        assertEquals(WindowPlace(120, 400, .8f), follow())
+        val smaller = follow(dy = -331f)
+        assertEquals(.64f, smaller.scale, .001f)
+        assertEquals("the upper edge stays", 400, smaller.top)
+        assertEquals("and so does the middle", 600f, smaller.left + 1200 * smaller.scale / 2, 1f)
+        assertEquals(WindowPlace(-30, 400, .8f), follow(dx = -150f))
+    }
+
+    @Test fun aWindowUnderTheFingerKeepsWithinReason() {
+        assertEquals("as wide as the screen", 1f, follow(dy = 1500f).scale, .001f)
+        assertEquals(.28f, follow(dy = -1600f).scale, .001f)
+        val full = FlymeWindowMoves.follow(WindowPlace(-20, 0, 1f), 1240f, 2000f, 0f, 300f, 1200)
+        assertEquals("one that is wider already does not jump", WindowPlace(-20, 0, 1f), full)
+    }
+
+    @Test fun aWindowThatIsPutAwayIsQuiteGone() {
+        assertEquals(1200, FlymeWindowMoves.beyond(true, 960f, 1200))
+        assertEquals(-961, FlymeWindowMoves.beyond(false, 960.2f, 1200))
+    }
+
+    @Test fun theLineIsTenFromTheEdgeOnBothSides() {
+        // 24 of 64 dp can be seen: the first ones at the right side of the screen, the last ones at the left.
+        assertEquals(24f - 10f, EdgeHandle.lineLeft(64f, true) + 3f, 0f)
+        assertEquals(40f + 10f, EdgeHandle.lineLeft(64f, false), 0f)
     }
 
     /** A phone of 400 x 868 dp, for which HyperOS makes windows as wide as the screen and then scales them down. */

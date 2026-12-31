@@ -2199,7 +2199,7 @@
     <string name="fly_free">自由小窓</string>
     <string name="fly_window">Flyme の小窓</string>
     <string name="fly_window_logic">Flyme の小窓操作</string>
-    <string name="fly_window_logic_hint">どこから開いた小窓にも有効です。下のバーをドラッグしてサイズ変更、素早く上でミニ、下で全画面、左右で画面端にしまいます（アプリはバックグラウンドへ）。端のアイコンをタップすると戻ります。オフのときは HyperOS の操作のままです</string>
+    <string name="fly_window_logic_hint">どこから開いた小窓にも有効です。下のバーをドラッグすると、小窓が指に合わせてサイズを変えます。素早く上でミニ、下で全画面、左右で画面端にしまいます。アプリは閉じられず、端のハンドルをタップすると戻ります。端に置けるのは 1 つだけで、別の小窓をしまうと前のものは閉じます。オフのときは HyperOS の操作のままです</string>
     <string name="fly_window_look">Flyme の小窓デザイン</string>
     <string name="fly_window_look_hint">新しい小窓を Flyme のサイズと位置で開きます。タブレットと折りたたみの内側画面は変わりません</string>
     <string name="fly_outside">外側をタップして一時小窓を閉じる</string>

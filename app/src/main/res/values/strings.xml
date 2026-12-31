@@ -2199,7 +2199,7 @@
     <string name="fly_free">Free window</string>
     <string name="fly_window">Flyme windows</string>
     <string name="fly_window_logic">Use windows like in Flyme</string>
-    <string name="fly_window_logic_hint">For every small window, whoever opened it. Drag the bar below to resize. Flick it up for a mini window, down for full screen, or to a side to put it away; the app goes on in the background until you tap the icon there. When off, windows work as in HyperOS.</string>
+    <string name="fly_window_logic_hint">For every small window, whoever opened it. Drag the bar below to resize; the window follows your finger. Flick it up for a mini window, down for full screen, or to a side to put it away. The app stays open behind the edge, tap the handle there to bring it back. Only one is kept there; putting away another closes it. When off, windows work as in HyperOS.</string>
     <string name="fly_window_look">Flyme window look</string>
     <string name="fly_window_look_hint">New windows get the size and position of Flyme. Tablets and the inner screen of foldables stay as they are.</string>
     <string name="fly_outside">Dismiss a light window by tapping outside</string>

@@ -2199,7 +2199,7 @@
     <string name="fly_free">Fenêtre libre</string>
     <string name="fly_window">Fenêtres Flyme</string>
     <string name="fly_window_logic">Utiliser les fenêtres comme sur Flyme</string>
-    <string name="fly_window_logic_hint">Pour toute petite fenêtre, d’où qu’elle vienne. Tirez la barre du bas pour la redimensionner. Vite vers le haut : mini, vers le bas : plein écran, sur le côté : rangée au bord, l’appli passe en arrière-plan ; touchez l’icône pour la rouvrir. Désactivé : comme dans HyperOS.</string>
+    <string name="fly_window_logic_hint">Pour toute petite fenêtre, d’où qu’elle vienne. Tirez la barre du bas pour la redimensionner, la fenêtre suit le doigt. Vite vers le haut : mini, vers le bas : plein écran, sur le côté : rangée au bord. L’appli reste ouverte ; touchez la poignée pour la rappeler. Une seule reste au bord, en ranger une autre la ferme. Désactivé : comme dans HyperOS.</string>
     <string name="fly_window_look">Fenêtres au style Flyme</string>
     <string name="fly_window_look_hint">Les nouvelles fenêtres prennent la taille et la place de Flyme. Les tablettes et l’écran intérieur des pliables ne changent pas.</string>
     <string name="fly_outside">Toucher à côté pour fermer</string>
