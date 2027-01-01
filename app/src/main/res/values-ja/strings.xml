@@ -1960,12 +1960,18 @@
     <string name="update_failed_signature">インストール済みのものと署名が異なるため、上書きできません</string>
     <string name="update_failed_installer">インストーラーを開けませんでした</string>
     <string name="update_ignore">無視</string>
+    <string name="update_ignored">%1$s を無視しました</string>
     <string name="home_nothing_pinned">よく使うものをここに</string>
     <string name="home_nothing_pinned_summary">機能を開いて、上部のピンをタップします</string>
 
     <!-- Updates -->
-    <string name="update_check">アップデートを確認</string>
+    <string name="update_check">アップデートを自動で確認</string>
     <string name="update_check_summary">1日1回まで、GitHubで新しいバージョンを確認します</string>
+    <string name="update_search">新しいバージョンを確認</string>
+    <string name="update_searching">確認中…</string>
+    <string name="update_up_to_date">最新です</string>
+    <string name="update_found">新しいバージョンあり</string>
+    <string name="update_search_failed">GitHub に接続できませんでした。時間をおいてもう一度お試しください</string>
 
     <!-- Announcements, and the request for a star or a donation -->
     <string name="page_announcements">お知らせ</string>

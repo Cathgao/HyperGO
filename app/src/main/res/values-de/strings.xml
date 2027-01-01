@@ -1960,12 +1960,18 @@
     <string name="update_failed_signature">Anders signiert als die installierte Version und daher nicht als Update installierbar</string>
     <string name="update_failed_installer">Das Installationsprogramm lässt sich nicht öffnen</string>
     <string name="update_ignore">Ignorieren</string>
+    <string name="update_ignored">%1$s wird ignoriert</string>
     <string name="home_nothing_pinned">Häufig Genutztes hier ablegen</string>
     <string name="home_nothing_pinned_summary">Öffne eine Funktion und tippe oben auf die Nadel</string>
 
     <!-- Updates -->
-    <string name="update_check">Nach Updates suchen</string>
+    <string name="update_check">Automatisch nach Updates suchen</string>
     <string name="update_check_summary">Fragt höchstens einmal am Tag bei GitHub nach einer neuen Version</string>
+    <string name="update_search">Nach neuer Version suchen</string>
+    <string name="update_searching">Wird gesucht…</string>
+    <string name="update_up_to_date">Aktuell</string>
+    <string name="update_found">Neue Version</string>
+    <string name="update_search_failed">GitHub nicht erreichbar. Versuche es später noch einmal</string>
 
     <!-- Announcements, and the request for a star or a donation -->
     <string name="page_announcements">Mitteilungen</string>

@@ -1960,12 +1960,18 @@
     <string name="update_failed_signature">Signed differently from the installed version, so it can’t replace it</string>
     <string name="update_failed_installer">Couldn’t open the package installer</string>
     <string name="update_ignore">Ignore</string>
+    <string name="update_ignored">%1$s is ignored</string>
     <string name="home_nothing_pinned">Put what you use most here</string>
     <string name="home_nothing_pinned_summary">Open a feature and tap the pin at the top</string>
 
     <!-- Updates -->
-    <string name="update_check">Check for updates</string>
+    <string name="update_check">Check for updates automatically</string>
     <string name="update_check_summary">Asks GitHub for a new version at most once a day</string>
+    <string name="update_search">Check for a new version</string>
+    <string name="update_searching">Checking…</string>
+    <string name="update_up_to_date">Up to date</string>
+    <string name="update_found">New version</string>
+    <string name="update_search_failed">Couldn’t reach GitHub. Try again later</string>
 
     <!-- Announcements, and the request for a star or a donation -->
     <string name="page_announcements">Announcements</string>

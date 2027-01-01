@@ -62,6 +62,14 @@ internal fun MainPages(
     val showsVersions = tab == HyperGoTab.ABOUT && version.isOpen
     val resources = LocalResources.current
 
+    val updateActions = { onIgnore: (() -> Unit)? ->
+        UpdateActions(
+            onIgnore = onIgnore,
+            onDownload = viewModel::downloadUpdate,
+            onCancel = viewModel::cancelUpdateDownload,
+            onInstall = viewModel::installUpdate
+        )
+    }
     val openFeature: (SearchableFeature) -> Unit = { feature ->
         if (feature.opensPresets) {
             viewModel.closeSearch()
@@ -151,12 +159,7 @@ internal fun MainPages(
                     onAddScopes = { viewModel.requestMissingScopes(ModuleScopes.missing(state.framework.scopes)) },
                     onRebootPhone = { onRestart(RestartTarget.REBOOT) }
                 ),
-                updateActions = UpdateActions(
-                    onIgnore = viewModel::ignoreUpdate,
-                    onDownload = viewModel::downloadUpdate,
-                    onCancel = viewModel::cancelUpdateDownload,
-                    onInstall = viewModel::installUpdate
-                ),
+                updateActions = updateActions(viewModel::ignoreUpdate),
                 onDismissAnnouncement = viewModel::dismissAnnouncement,
                 onAnswerSupportRequest = viewModel::answerSupportRequest,
                 onRebootPhone = { onRestart(RestartTarget.REBOOT) },
@@ -209,6 +212,8 @@ internal fun MainPages(
                 version = version,
                 onRefreshFramework = viewModel::refreshFramework,
                 onRefreshStars = viewModel::refreshStars,
+                onSearchForUpdate = viewModel::searchForUpdate,
+                updateActions = updateActions(null),
                 onOpenSubPage = viewModel::openSubPage,
                 onOpenSubPageAt = viewModel::openSubPageAt
             )

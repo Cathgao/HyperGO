@@ -1960,12 +1960,18 @@
     <string name="update_failed_signature">Signature différente de la version installée : mise à jour impossible</string>
     <string name="update_failed_installer">Impossible d’ouvrir le programme d’installation</string>
     <string name="update_ignore">Ignorer</string>
+    <string name="update_ignored">Version ignorée : %1$s</string>
     <string name="home_nothing_pinned">Placez ici l’essentiel</string>
     <string name="home_nothing_pinned_summary">Ouvrez une fonction et touchez l’épingle en haut</string>
 
     <!-- Updates -->
-    <string name="update_check">Rechercher les mises à jour</string>
+    <string name="update_check">Rechercher les mises à jour automatiquement</string>
     <string name="update_check_summary">Interroge GitHub au plus une fois par jour</string>
+    <string name="update_search">Rechercher une nouvelle version</string>
+    <string name="update_searching">Recherche…</string>
+    <string name="update_up_to_date">À jour</string>
+    <string name="update_found">Nouvelle version</string>
+    <string name="update_search_failed">GitHub est inaccessible. Réessayez plus tard</string>
 
     <!-- Announcements, and the request for a star or a donation -->
     <string name="page_announcements">Annonces</string>

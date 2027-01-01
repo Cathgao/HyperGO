@@ -1960,12 +1960,18 @@
     <string name="update_failed_signature">توقيعه مختلف عن الإصدار المثبت فلا يمكن استبداله</string>
     <string name="update_failed_installer">تعذر فتح مثبّت الحزم</string>
     <string name="update_ignore">تجاهل</string>
+    <string name="update_ignored">تم تجاهل ⁨%1$s⁩</string>
     <string name="home_nothing_pinned">ضع هنا أكثر ما تستخدمه</string>
     <string name="home_nothing_pinned_summary">افتح ميزة واضغط على الدبوس في الأعلى</string>
 
     <!-- Updates -->
-    <string name="update_check">التحقق من التحديثات</string>
+    <string name="update_check">التحقق من التحديثات تلقائيًا</string>
     <string name="update_check_summary">يسأل GitHub عن إصدار جديد مرة واحدة يوميًا على الأكثر</string>
+    <string name="update_search">التحقق من وجود إصدار جديد</string>
+    <string name="update_searching">جارٍ التحقق…</string>
+    <string name="update_up_to_date">أحدث إصدار</string>
+    <string name="update_found">إصدار جديد</string>
+    <string name="update_search_failed">تعذر الوصول إلى GitHub. حاول مرة أخرى لاحقًا</string>
 
     <!-- Announcements, and the request for a star or a donation -->
     <string name="page_announcements">الإعلانات</string>

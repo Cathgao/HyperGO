@@ -183,14 +183,15 @@ internal fun HomeScreen(
 
 /** What the buttons of the update card do. */
 internal class UpdateActions(
-    val onIgnore: () -> Unit,
+    /** `null` where the version is offered in any case. */
+    val onIgnore: (() -> Unit)?,
     val onDownload: () -> Unit,
     val onCancel: () -> Unit,
     val onInstall: () -> Unit
 )
 
 @Composable
-private fun UpdateCard(update: AppVersion, download: UpdateDownload, actions: UpdateActions) {
+internal fun UpdateCard(update: AppVersion, download: UpdateDownload, actions: UpdateActions) {
     val context = LocalContext.current
     val showFeedback = LocalHyperGoFeedback.current
     val openPage = {
@@ -214,10 +215,11 @@ private fun UpdateCard(update: AppVersion, download: UpdateDownload, actions: Up
         is UpdateDownload.Failed -> stringResource(download.reasonRes)
     }
     // The other choice first, then what most people want.
+    val ignore = actions.onIgnore?.let { R.string.update_ignore to it }
     val (other, main) = when (download) {
-        UpdateDownload.None -> (R.string.update_ignore to actions.onIgnore) to (R.string.update_now to actions.onDownload)
+        UpdateDownload.None -> ignore to (R.string.update_now to actions.onDownload)
         is UpdateDownload.Running -> null to (R.string.cancel to actions.onCancel)
-        UpdateDownload.Ready -> (R.string.update_ignore to actions.onIgnore) to (R.string.update_install to actions.onInstall)
+        UpdateDownload.Ready -> ignore to (R.string.update_install to actions.onInstall)
         is UpdateDownload.Failed -> (R.string.view to openPage) to (R.string.update_retry to actions.onDownload)
     }
     val isRunning = download is UpdateDownload.Running

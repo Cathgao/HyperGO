@@ -3156,6 +3156,13 @@ object FeatureSearchIndex {
             opensPage = true
         ),
         SearchableFeature(
+            id = "app_update_search",
+            titleRes = R.string.update_search,
+            keywordsRes = R.string.search_kw_app_update_check,
+            targetPage = HyperGoSubPage.UPDATER,
+            tab = HyperGoTab.ABOUT
+        ),
+        SearchableFeature(
             id = "app_github",
             titleRes = R.string.github_repository,
             targetPage = HyperGoSubPage.ANNOUNCEMENTS,

@@ -1960,12 +1960,18 @@
     <string name="update_failed_signature">설치된 버전과 서명이 달라 덮어쓸 수 없습니다</string>
     <string name="update_failed_installer">설치 프로그램을 열 수 없습니다</string>
     <string name="update_ignore">무시</string>
+    <string name="update_ignored">%1$s을(를) 무시했습니다</string>
     <string name="home_nothing_pinned">자주 쓰는 항목을 여기에</string>
     <string name="home_nothing_pinned_summary">기능을 열고 위쪽의 핀을 누르세요</string>
 
     <!-- Updates -->
-    <string name="update_check">업데이트 확인</string>
+    <string name="update_check">업데이트 자동 확인</string>
     <string name="update_check_summary">하루에 최대 한 번 GitHub에서 새 버전을 확인합니다</string>
+    <string name="update_search">새 버전 확인</string>
+    <string name="update_searching">확인 중…</string>
+    <string name="update_up_to_date">최신 버전</string>
+    <string name="update_found">새 버전 있음</string>
+    <string name="update_search_failed">GitHub에 연결하지 못했습니다. 나중에 다시 시도하세요</string>
 
     <!-- Announcements, and the request for a star or a donation -->
     <string name="page_announcements">공지</string>

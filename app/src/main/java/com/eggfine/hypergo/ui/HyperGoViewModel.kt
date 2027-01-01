@@ -98,7 +98,8 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
             predictiveBackEnabled = prefs.predictiveBackEnabled,
             hasChangedSettings = prefs.hasChangedSettings,
             updateCheckEnabled = prefs.updateCheckEnabled,
-            update = ProjectNews.knownUpdate(prefs),
+            newestVersion = ProjectNews.knownUpdate(prefs),
+            ignoredUpdate = prefs.ignoredUpdate,
             announcementsChoice = prefs.announcementsChoice,
             announcements = ProjectNews.knownAnnouncements(prefs),
             seenAnnouncements = prefs.seenAnnouncements,
@@ -435,7 +436,12 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
 
     fun answerSupportRequest(again: Boolean) = news.answerSupportRequest(again)
 
-    fun ignoreUpdate() = news.ignoreUpdate()
+    fun ignoreUpdate() {
+        val update = localState.value.update ?: return
+        undoable(HyperGoApp.str(R.string.update_ignored, update.name)) { news.ignore(update.tag) }
+    }
+
+    fun searchForUpdate() = news.searchForUpdate()
 
     fun downloadUpdate() = news.downloadUpdate()
 
@@ -598,7 +604,10 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     }
 
     /** The message that offered to undo step [id] is gone. */
-    fun endUndoOffer(id: Int) = undoHistory.offerEnded(id)
+    fun endUndoOffer(id: Int) {
+        undoHistory.offerEnded(id)
+        news.removeIgnoredDownload()
+    }
 
     /** Takes back the change that the message with [id] was about. */
     fun undoLastChange(id: Int) {
@@ -628,6 +637,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         revert({ themeMode }, ::setThemeMode)
         revert({ predictiveBackEnabled }, ::setPredictiveBackEnabled)
         revert({ updateCheckEnabled }, ::setUpdateCheckEnabled)
+        revert({ ignoredUpdate }, news::ignore)
         revert({ announcementsChoice }, ::setAnnouncementsEnabled)
         revert({ moduleEnabled }, ::setModuleEnabled)
         revert({ debugLogEnabled }, ::setDebugLogEnabled)
@@ -765,7 +775,6 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
             festiveEnabled = prefs.festiveEnabled,
             predictiveBackEnabled = prefs.predictiveBackEnabled,
             updateCheckEnabled = prefs.updateCheckEnabled,
-            update = ProjectNews.knownUpdate(prefs),
             announcementsChoice = prefs.announcementsChoice,
             announcements = ProjectNews.knownAnnouncements(prefs),
             moduleEnabled = prefs.moduleEnabled,

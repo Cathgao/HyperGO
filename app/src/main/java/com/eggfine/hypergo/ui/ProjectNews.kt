@@ -27,11 +27,12 @@ internal class ProjectNews(
     private val app: Application,
     private val scope: CoroutineScope,
     private val localState: MutableStateFlow<HyperGoUiState>,
-    private val prefs: HyperGoPreferences
+    private val prefs: HyperGoPreferences,
+    private val newestVersion: suspend (onReached: () -> Unit) -> AppVersion? = UpdateChecker::newestVersion
 ) {
     fun setUpdateCheckEnabled(enabled: Boolean) {
         prefs.updateCheckEnabled = enabled
-        localState.value = localState.value.copy(updateCheckEnabled = enabled, update = knownUpdate(prefs))
+        localState.value = localState.value.copy(updateCheckEnabled = enabled)
         if (enabled) checkForUpdate()
         showAnnouncements()
         checkForAnnouncements()
@@ -110,19 +111,29 @@ internal class ProjectNews(
         localState.value = localState.value.copy(asksForSupport = false)
     }
 
-    fun ignoreUpdate() {
+    /** The home page does not offer the version [tag] any more, or with `null` whatever there is. */
+    fun ignore(tag: String?) {
         cancelUpdateDownload()
-        prefs.ignoredUpdate = localState.value.update?.tag
-        localState.value = localState.value.copy(update = null)
-        UpdateDownloader.clean(app, null)
+        prefs.ignoredUpdate = tag
+        localState.value = localState.value.copy(ignoredUpdate = tag)
+        // What was downloaded of an ignored one is still there as long as this can be undone.
+        if (wantedVersion != null) findDownloadedUpdate()
     }
+
+    fun removeIgnoredDownload() {
+        if (localState.value.newestVersion != null && wantedVersion == null) UpdateDownloader.clean(app, null)
+    }
+
+    private val wantedVersion: AppVersion? get() = localState.value.run { newestVersion?.takeIf { it.tag != ignoredUpdate } }
 
     private var downloadJob: Job? = null
 
     /** Downloads the newer version and opens the installer with it. */
     fun downloadUpdate() {
-        val update = localState.value.update ?: return
+        val update = localState.value.newestVersion ?: return
         if (localState.value.updateDownload is UpdateDownload.Running) return
+        // On the about page. Whoever wants it after all sees on the home page how far it is.
+        if (wantedVersion == null) ignore(null)
         val previous = downloadJob
         showDownload(UpdateDownload.Running(0, 0))
         downloadJob = scope.launch {
@@ -147,7 +158,7 @@ internal class ProjectNews(
     }
 
     fun installUpdate() {
-        val update = localState.value.update ?: return
+        val update = localState.value.newestVersion ?: return
         if (!UpdateDownloader.install(app, update)) {
             showDownload(UpdateDownload.Failed(R.string.update_failed_installer))
         }
@@ -159,7 +170,7 @@ internal class ProjectNews(
 
     /** Offers what was downloaded before the app was closed, and removes files of other versions. */
     fun findDownloadedUpdate() {
-        val update = localState.value.update
+        val update = wantedVersion
         scope.launch(Dispatchers.IO) {
             UpdateDownloader.clean(app, update)
             if (update == null || !UpdateDownloader.isReady(app, update)) return@launch
@@ -173,14 +184,23 @@ internal class ProjectNews(
     fun checkForUpdate() {
         val sinceLastCheck = System.currentTimeMillis() - prefs.lastUpdateCheck
         if (!prefs.updateCheckEnabled || sinceLastCheck in 0 until UPDATE_CHECK_INTERVAL_MS) return
+        searchForUpdate()
+    }
+
+    /** Asks GitHub now, as the user wants to know. */
+    fun searchForUpdate() {
+        if (localState.value.updateSearch == UpdateSearch.RUNNING) return
+        localState.value = localState.value.copy(updateSearch = UpdateSearch.RUNNING)
         scope.launch {
-            val newest = UpdateChecker.newestVersion(
-                onReached = { prefs.lastUpdateCheck = System.currentTimeMillis() }
-            ) ?: return@launch
+            val newest = newestVersion { prefs.lastUpdateCheck = System.currentTimeMillis() }
+            if (newest == null) {
+                localState.value = localState.value.copy(updateSearch = UpdateSearch.FAILED)
+                return@launch
+            }
             prefs.knownUpdate = newest.tag
-            val before = localState.value.update
-            localState.value = localState.value.copy(update = knownUpdate(prefs))
-            if (localState.value.update != before) {
+            val before = localState.value.newestVersion
+            localState.value = localState.value.copy(newestVersion = knownUpdate(prefs), updateSearch = UpdateSearch.DONE)
+            if (localState.value.newestVersion != before) {
                 cancelUpdateDownload()
                 findDownloadedUpdate()
             }
@@ -207,9 +227,8 @@ internal class ProjectNews(
 
         // Not members, as the first state needs these two before there is a ProjectNews.
 
-        /** What the last check found, if it is newer than this version and not ignored. */
+        /** What the last check found, if it is newer than this version. */
         fun knownUpdate(prefs: HyperGoPreferences): AppVersion? = prefs.knownUpdate
-            ?.takeIf { prefs.updateCheckEnabled && it != prefs.ignoredUpdate }
             ?.let(AppVersion::parse)
             ?.takeIf { it.isUpdateFor(AppVersion.current) }
 

@@ -1960,12 +1960,18 @@
     <string name="update_failed_signature">签名与已安装的版本不同，无法覆盖安装</string>
     <string name="update_failed_installer">无法打开应用安装器</string>
     <string name="update_ignore">忽略</string>
+    <string name="update_ignored">已忽略 %1$s</string>
     <string name="home_nothing_pinned">把常用的放在这里</string>
     <string name="home_nothing_pinned_summary">打开一个功能，点右上角的图钉</string>
 
     <!-- Updates -->
-    <string name="update_check">检查更新</string>
+    <string name="update_check">自动检查更新</string>
     <string name="update_check_summary">每天最多向 GitHub 查询一次新版本</string>
+    <string name="update_search">检查新版本</string>
+    <string name="update_searching">正在检查…</string>
+    <string name="update_up_to_date">已是最新</string>
+    <string name="update_found">有新版本</string>
+    <string name="update_search_failed">没连上 GitHub，请稍后再试</string>
 
     <!-- Announcements, and the request for a star or a donation -->
     <string name="page_announcements">公告</string>

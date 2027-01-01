@@ -47,6 +47,9 @@ data class HyperGoMessage(
     val undoId: Int = 0
 )
 
+/** What became of the last look for a newer version since the app was started. */
+enum class UpdateSearch { NONE, RUNNING, DONE, FAILED }
+
 /** A switch that was turned on for the first time and waits for the user to accept its risk. */
 data class RiskPrompt(val setting: RiskySetting)
 
@@ -156,13 +159,19 @@ data class HyperGoUiState(
     val seenAnnouncements: Set<String> = emptySet(),
     /** Whether the home page may ask for a star or a donation today. */
     val asksForSupport: Boolean = false,
-    /** A newer version, unless the user ignores it. */
-    val update: AppVersion? = null,
+    /** The newest version that was found, while this one is older. The about page offers it in any case. */
+    val newestVersion: AppVersion? = null,
+    /** The tag of the version that the home page does not offer. */
+    val ignoredUpdate: String? = null,
+    val updateSearch: UpdateSearch = UpdateSearch.NONE,
     val lights: List<CustomLight> = emptyList(),
     val lightDraft: LightDraft? = null,
     val updateDownload: UpdateDownload = UpdateDownload.None
 ) {
     val uiStyle: UiStyle get() = appearance.theme.uiStyle
+
+    /** A newer version, unless the user ignores it. */
+    val update: AppVersion? get() = newestVersion?.takeIf { updateCheckEnabled && it.tag != ignoredUpdate }
 
     val festival: Festival? get() = today.takeIf { festiveEnabled }
 
