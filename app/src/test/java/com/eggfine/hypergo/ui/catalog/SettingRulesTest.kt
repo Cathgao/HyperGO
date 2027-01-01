@@ -343,6 +343,7 @@ class SettingRulesTest {
         assertTrue(SettingRules.affectedOn(HyperGoSubPage.CC_LAYOUT, flymePanel).isEmpty())
         val both = hover.copy(system = hover.system.copy(oneHanded = hover.system.oneHanded.copy(enabled = true)))
         assertEquals(listOf(R.string.small_screen), caused(HyperGoSubPage.FLYME_HOVER, both).getValue(R.string.fly_hover)[RuleEffect.PAUSED])
+        assertEquals(listOf(R.string.notif_icon_look), caused(HyperGoSubPage.FLYME_SHADE, glyphs).getValue(R.string.fly_glyphs)[RuleEffect.PAUSED])
     }
 
     @Test
