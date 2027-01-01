@@ -11,6 +11,7 @@ import android.widget.TextView
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.HookLogger
+import com.eggfine.hypergo.hook.core.HookReport
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.rules.systemui.HostIds
@@ -47,7 +48,7 @@ import kotlin.math.abs
  * the other one in the same frame, without any animation of the size, so it gets the row's transform too.
  */
 class StatusBarRowLayoutStrategy : HookStrategy {
-    override val id: String = "statusbar_row_layout"
+    override val id: String = ID
     override val targetPackage: String = "com.android.systemui"
 
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -330,7 +331,7 @@ class StatusBarRowLayoutStrategy : HookStrategy {
                     host, large, date,
                     ReflectHelper.getFieldValue(host, "mCarrierContainer"),
                     ReflectHelper.getFieldValue(host, "mStatusBarPrivacyContainer")
-                )
+                ) { obstacle -> HookReport.remark(id, obstacle?.code) }
                 centered = WeakReference(pair)
             } else if (!warnedMissingHeader) {
                 warnedMissingHeader = true
@@ -442,6 +443,7 @@ class StatusBarRowLayoutStrategy : HookStrategy {
     }
 
     companion object {
+        const val ID = "statusbar_row_layout"
         private val IDENTITY = RowTransform(anchorStart = true, scale = 1f, dyPx = 0f)
         const val MIN_SCALE = 0.6f
         const val MAX_SCALE = 1.4f

@@ -19,7 +19,9 @@ internal class CenteredShadeClock(
     val clock: TextView,
     private val date: TextView,
     private val carrier: ViewGroup?,
-    private val privacy: View?
+    private val privacy: View?,
+    /** Gets what is in the way of the centered clock in the open shade, or `null` when it fits. */
+    private val onPlaced: (ShadeClockLayout.Obstacle?) -> Unit = {}
 ) : View.OnLayoutChangeListener, View.OnAttachStateChangeListener, ViewTreeObserver.OnPreDrawListener {
     private val watched = buildList {
         addAll(listOfNotNull(header, clock, date, privacy))
@@ -134,11 +136,16 @@ internal class CenteredShadeClock(
         }
         val time = timeBox(density)
         inkOffset = time.centerY - (clock.top + clock.height * .5f)
-        placement = ShadeClockLayout.fit(
-            header.width, top, header.height - header.paddingBottom,
-            maxOf(header.paddingLeft, header.paddingRight), 2f * density, time, date.box(),
-            header.layoutDirection == View.LAYOUT_DIRECTION_RTL, labels,
-            privacy?.takeIf { it.occupied() }?.box(), size
+        val bottom = header.height - header.paddingBottom
+        val inset = maxOf(header.paddingLeft, header.paddingRight)
+        val rtl = header.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        val chip = privacy?.takeIf { it.occupied() }?.box()
+        val gap = 2f * density
+        placement = ShadeClockLayout.fit(header.width, top, bottom, inset, gap, time, date.box(), rtl, labels, chip, size)
+        // The header can still be in between two layouts before the shade is open.
+        if (progress >= 1f) onPlaced(
+            if (placement != null) null
+            else ShadeClockLayout.obstacle(header.width, top, bottom, inset, gap, time, date.box(), rtl, labels, chip, size)
         )
         HookLogger.debug {
             "event=shade_clock_layout size=${header.width}x${header.height} top=$top time=$time " +
@@ -254,5 +261,6 @@ internal class CenteredShadeClock(
         header.removeOnAttachStateChangeListener(this)
         watched.forEach { it.removeOnLayoutChangeListener(this) }
         restore()
+        onPlaced(null)
     }
 }

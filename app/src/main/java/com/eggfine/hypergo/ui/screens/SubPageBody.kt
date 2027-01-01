@@ -1,5 +1,7 @@
 package com.eggfine.hypergo.ui.screens
 
+import com.eggfine.hypergo.hook.rules.systemui.statusbar.ShadeClockLayout
+import com.eggfine.hypergo.hook.rules.systemui.statusbar.StatusBarRowLayoutStrategy
 import com.eggfine.hypergo.ui.designsystem.PageNotice
 import com.eggfine.hypergo.ui.designsystem.LocalPageNotices
 import com.eggfine.hypergo.ui.catalog.SettingRules
@@ -182,6 +184,8 @@ private fun PageBody(
             config = state.statusBar,
             contentPadding = innerPadding,
             modifier = contentModifier,
+            shadeClockObstacle = state.hookReports?.remarkOf(StatusBarRowLayoutStrategy.ID)?.let(ShadeClockLayout.Obstacle::of),
+            onRefreshReports = viewModel::refreshHookReports,
             onUpdate = viewModel::updateStatusBar
         )
 

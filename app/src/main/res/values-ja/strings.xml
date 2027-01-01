@@ -628,9 +628,15 @@
 
     <!-- Status bar: clock, mobile, signal, Wi-Fi, battery -->
     <string name="center_shade_clock">通知パネルの大時計を中央に表示</string>
-    <string name="center_shade_clock_summary">縦向きのとき、日付を上に、時刻を下に並べて中央に表示します</string>
+    <string name="center_shade_clock_summary">縦向きのときだけ、日付を上に、時刻を下に並べて中央に表示します</string>
     <string name="shade_clock_size">通知センターの時計のサイズ</string>
-    <string name="shade_clock_size_summary">日付や通信事業者名と重ならないように自動で縮小します</string>
+    <string name="shade_clock_size_summary">縦向きのときだけ有効です。日付や通信事業者名と重ならないように自動で縮小します</string>
+    <string name="shade_clock_not_centered">前回はスペースが足りず、中央に表示できませんでした</string>
+    <string name="shade_clock_blocked_privacy">マイク、カメラ、位置情報のプライバシー表示と重なります</string>
+    <string name="shade_clock_blocked_date">日付が長すぎます。短い日付形式にしてください</string>
+    <string name="shade_clock_blocked_carrier">通信事業者名が長すぎます</string>
+    <string name="shade_clock_blocked_time">時刻の幅が広すぎます。秒や午前/午後を非表示にしてください</string>
+    <string name="shade_clock_blocked_height">ステータスバーの下の高さが足りません</string>
     <string name="custom_status_bar_clock">ステータスバーの時計をカスタマイズ</string>
     <string name="advanced_mode">時刻の書式をカスタマイズ</string>
     <string name="advanced_mode_summary">時刻と日付の書式を自分で入力します</string>

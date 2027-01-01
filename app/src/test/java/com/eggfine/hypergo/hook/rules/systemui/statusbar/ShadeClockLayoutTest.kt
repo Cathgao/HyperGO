@@ -7,6 +7,7 @@ import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.shadeDatePattern
 import com.eggfine.hypergo.hook.core.shadeTimePattern
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.ShadeClockLayout.Box
+import com.eggfine.hypergo.hook.rules.systemui.statusbar.ShadeClockLayout.Obstacle
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -66,7 +67,10 @@ class ShadeClockLayoutTest {
         assertFalse(good.moveCarrierWithDate)
         assertTrue(time.centerY + good.time.y + time.height * good.time.scale / 2 <= carrier.top - 6f)
         assertTrue(date.top + good.date.y >= 140)
-        assertNull(fit(290))
+        // Less room: the date gets smaller and shares the row, and only then there is no place at all.
+        val tight = requireNotNull(fit(290))
+        assertTrue(tight.moveCarrierWithDate && tight.date.scale < 1f)
+        assertNull(fit(310))
     }
 
     @Test fun compactHeaderKeepsLongLunarDateAndTwoCarriersApart() {
@@ -202,5 +206,50 @@ class ShadeClockLayoutTest {
             assertEquals(195f, clock.left + clock.width * target.time.scale / 2 + target.time.x, .01f)
             assertTrue(date.top + target.date.y >= 32)
         }
+    }
+
+    @Test fun smallerDateComesBeforeGivingUp() {
+        // A two-line date below a tall status bar: 125dp header, 48dp digits.
+        val clock = Box(26, 53, 190, 38)
+        val date = Box(28, 81, 300, 34)
+        fun fit(top: Int) = ShadeClockLayout.fit(360, top, 115, 26, 2f, clock, date, false)
+        assertEquals(1f, fit(44)!!.date.scale, 0f)
+        val small = requireNotNull(fit(54))
+        assertTrue(small.date.scale in .72f..<1f)
+        val dateHeight = date.height * small.date.scale
+        val dateTop = date.centerY + small.date.y - dateHeight / 2
+        val timeTop = clock.centerY + small.time.y - clock.height * small.time.scale / 2
+        assertTrue("$dateTop", dateTop >= 54f - .01f)
+        assertEquals(timeTop - 2f, dateTop + dateHeight, .01f)
+        assertEquals(180f, date.centerX + small.date.x, .01f)
+        assertNull(fit(66))
+    }
+
+    @Test fun smallerDateStaysClearOfThePrivacyChip() {
+        val clock = Box(26, 53, 130, 38)
+        val date = Box(28, 98, 220, 17)
+        fun fit(chip: Box?) = ShadeClockLayout.fit(360, 44, 115, 26, 2f, clock, date, false, privacy = chip)
+        assertEquals(1f, fit(null)!!.date.scale, 0f)
+        val placed = requireNotNull(fit(Box(284, 50, 50, 20)))
+        assertTrue(placed.date.scale < 1f)
+        assertTrue(180f + date.width * placed.date.scale / 2 + 4f <= 284f)
+    }
+
+    @Test fun saysWhatIsInTheWay() {
+        val clock = Box(26, 53, 190, 38)
+        val date = Box(28, 98, 96, 17)
+        fun why(top: Int = 44, time: Box = clock, day: Box = date, sim: List<Box> = emptyList(), chip: Box? = null): Obstacle {
+            assertNull(ShadeClockLayout.fit(360, top, 115, 26, 2f, time, day, false, sim, chip))
+            return ShadeClockLayout.obstacle(360, top, 115, 26, 2f, time, day, false, sim, chip, 1f)
+        }
+        assertEquals(Obstacle.PRIVACY, why(chip = Box(200, 44, 134, 71)))
+        assertEquals(Obstacle.TIME, why(time = clock.copy(width = 450)))
+        assertEquals(Obstacle.HEIGHT, why(top = 90))
+        assertEquals(Obstacle.DATE, why(top = 66, day = Box(28, 81, 300, 34)))
+        // Nothing fits above the carrier here, nor between the edges, so both have to share the row.
+        assertEquals(Obstacle.DATE, why(top = 60, day = date.copy(width = 300), sim = listOf(Box(244, 98, 90, 17))))
+        assertEquals(Obstacle.CARRIER, why(top = 60, sim = listOf(Box(154, 98, 180, 17))))
+        for (each in Obstacle.entries) assertEquals(each, Obstacle.of(each.code))
+        assertNull(Obstacle.of(""))
     }
 }

@@ -628,9 +628,15 @@
 
     <!-- Status bar: clock, mobile, signal, Wi-Fi, battery -->
     <string name="center_shade_clock">Centrer la grande horloge du volet de notifications</string>
-    <string name="center_shade_clock_summary">En mode portrait, la date est centrée au-dessus de l’heure</string>
+    <string name="center_shade_clock_summary">En mode portrait uniquement, la date est centrée au-dessus de l’heure</string>
     <string name="shade_clock_size">Taille de l’horloge du volet de notifications</string>
-    <string name="shade_clock_size_summary">L’horloge rétrécit automatiquement si l’espace est insuffisant</string>
+    <string name="shade_clock_size_summary">En mode portrait uniquement. L’horloge rétrécit automatiquement si l’espace est insuffisant</string>
+    <string name="shade_clock_not_centered">La dernière fois, il n’y avait pas la place de centrer l’horloge</string>
+    <string name="shade_clock_blocked_privacy">L’indicateur de confidentialité du micro, de l’appareil photo ou de la position gêne</string>
+    <string name="shade_clock_blocked_date">La date est trop longue. Choisissez un format plus court</string>
+    <string name="shade_clock_blocked_carrier">Le nom de l’opérateur est trop long</string>
+    <string name="shade_clock_blocked_time">L’heure est trop large. Retirez les secondes ou AM/PM</string>
+    <string name="shade_clock_blocked_height">Il n’y a pas assez de place sous la barre d’état</string>
     <string name="custom_status_bar_clock">Personnaliser l’horloge</string>
     <string name="advanced_mode">Personnaliser le format de l’heure</string>
     <string name="advanced_mode_summary">Saisissez vous-même les formats de l’heure et de la date</string>
