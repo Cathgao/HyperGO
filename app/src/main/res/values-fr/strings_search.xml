@@ -18,6 +18,8 @@
     <string name="search_kw_clock_zero">zéro initial heure deux chiffres 09 hh zero</string>
     <string name="search_kw_clock_ampm">am pm matin après-midi 12 heures 12h h format apres-midi</string>
     <string name="search_kw_clock_geek">horloge format modèle personnalisé date jour semaine deux lignes grande centre contrôle volet notifications simpledateformat avancé geek modele personnalise controle avance</string>
+    <string name="search_kw_clock_date_format">Format de date</string>
+    <string name="search_kw_shade_date_format">Date lunaire Format de la date du volet de notifications</string>
     <string name="search_kw_clock_fix_color">horloge inverser couleur sombre clair texte noir fond blanc Corriger couleurs clair/sombre</string>
     <string name="search_kw_clock_size">horloge taille police caractère marge espacement interligne hauteur ligne deux lignes alignement padding caractere</string>
     <string name="search_kw_font_vf">police variable globale graisse épaisseur gras fin misans vf wght ttf otf opérateur batterie débit réseau epaisseur operateur debit reseau Activer</string>

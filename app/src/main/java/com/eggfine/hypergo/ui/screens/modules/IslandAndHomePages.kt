@@ -138,17 +138,17 @@ fun HyperIslandPage(
             HyperGoSectionTitle(stringResource(R.string.section_island_gestures))
             HyperGoCard {
                 HyperGoSwitchItem(
-                    title = stringResource(R.string.unlock_floating_windows_media_island),
-                    summary = stringResource(R.string.unlock_floating_windows_media_island_summary),
-                    checked = statusBar.islandUnlockMediaMiniWindow,
-                    onCheckedChange = { v -> onUpdateStatusBar { it.copy(islandUnlockMediaMiniWindow = v) } }
-                )
-                HyperGoDivider()
-                HyperGoSwitchItem(
                     title = stringResource(R.string.enhance_hyperisland_switching_and_gestures),
                     summary = stringResource(R.string.enhance_hyperisland_switching_and_gestures_summary),
                     checked = system.island4.enhanceIslandGestures,
                     onCheckedChange = { v -> onUpdateSystem.island4 { it.copy(enhanceIslandGestures = v) } }
+                )
+                HyperGoDivider()
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.unlock_floating_windows_media_island),
+                    summary = stringResource(R.string.unlock_floating_windows_media_island_summary),
+                    checked = statusBar.islandUnlockMediaMiniWindow,
+                    onCheckedChange = { v -> onUpdateStatusBar { it.copy(islandUnlockMediaMiniWindow = v) } }
                 )
             }
         }
@@ -495,17 +495,17 @@ fun RecentsAndAppVaultPage(
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = stringResource(R.string.hide_clear_all_button_in_recents),
-                    summary = stringResource(R.string.hide_clear_all_button_in_recents_summary),
-                    checked = config.gestureNav.hideRecentsClearButton,
-                    onCheckedChange = { v -> onUpdate.gestureNav { it.copy(hideRecentsClearButton = v) } }
-                )
-                HyperGoDivider()
-                HyperGoSwitchItem(
                     title = stringResource(R.string.enable_zero_dex_launcher_native_hook),
                     summary = stringResource(R.string.enable_zero_dex_launcher_native_hook_summary),
                     checked = config.gestureNav.enableZeroDexNativeHomePatch,
                     onCheckedChange = { v -> onUpdate.gestureNav { it.copy(enableZeroDexNativeHomePatch = v) } }
+                )
+                HyperGoDivider()
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.hide_clear_all_button_in_recents),
+                    summary = stringResource(R.string.hide_clear_all_button_in_recents_summary),
+                    checked = config.gestureNav.hideRecentsClearButton,
+                    onCheckedChange = { v -> onUpdate.gestureNav { it.copy(hideRecentsClearButton = v) } }
                 )
             }
             Spacer(Modifier.height(6.dp))

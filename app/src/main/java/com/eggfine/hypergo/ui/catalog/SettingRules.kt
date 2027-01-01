@@ -4,8 +4,10 @@ import android.content.res.Resources
 import androidx.annotation.StringRes
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.hook.core.BatteryTempSource
+import com.eggfine.hypergo.hook.core.BatteryVisualStyle
 import com.eggfine.hypergo.hook.core.SegmentTokens
 import com.eggfine.hypergo.hook.core.StatusBarConfig
+import com.eggfine.hypergo.hook.rules.systemui.statusbar.StatusIconRules
 import com.eggfine.hypergo.ui.HyperGoSubPage
 import com.eggfine.hypergo.ui.flymeDestination
 
@@ -52,6 +54,8 @@ class SettingRule internal constructor(
     val noticePage: HyperGoSubPage = page,
     /** Whether the other setting can be turned right there, so that nothing may come and go above it. */
     val ownerIsOnPage: Boolean = ownerPage == page,
+    /** The other way round: it is while the owner is off that the rule applies. [rowText] has to say so. */
+    private val isOwnerOff: Boolean = false,
     private val affected: ConfigSnapshot.() -> List<Int>?
 ) {
     /** The titles of the affected rows, empty for the whole page; `null` while the rule does not apply. */
@@ -71,6 +75,12 @@ class SettingRule internal constructor(
     /** Whether that is said above the page. The other setting says it itself where it is on the same page. */
     fun isAboutPage(rows: List<Int>): Boolean = !ownerIsOnPage && isSaidOnce(rows)
 
+    /**
+     * Whether a row of [rows] has a line for it. Rows that are pale say enough where there are many, but one that still works
+     * in some places looks like any other.
+     */
+    fun isSaidInRows(rows: List<Int>): Boolean = rows.isNotEmpty() && !isAboutPage(rows) && !(effect.isIdle && isSaidOnce(rows))
+
     /** What it says above the page, in its own words if it has some. */
     @StringRes
     internal fun noticeText(rows: List<Int>): Int = when {
@@ -83,6 +93,10 @@ class SettingRule internal constructor(
 
     /** What it says in one of the rows. */
     fun rowNote(resources: Resources): String = resources.getString(rowText, resources.getString(ownerTitle))
+
+    /** What it does to [names], where something else turns the owner on or off. */
+    internal fun line(resources: Resources, names: String): String =
+        resources.getString(if (isOwnerOff) R.string.rule_will_pause_line_off else R.string.rule_will_pause_line, names, resources.getString(ownerTitle))
 
     private companion object {
         /** A page with more of them would only repeat itself. */
@@ -102,9 +116,9 @@ object SettingRules {
             except = listOf(R.string.small_screen_background, R.string.small_screen_color)
         ) { listOf(R.string.small_screen).takeIf { system.flyme.hover } },
 
-        // The look has a size of its own.
+        // The look has a size of its own, which its row says before anybody moves the slider.
         SettingRule(HyperGoSubPage.FLYME, HyperGoSubPage.FLYME, R.string.fly_window_look, noticePage = HyperGoSubPage.FLYME_WINDOWS) {
-            listOf(R.string.fly_scale).takeIf { system.flyme.windowLook && system.flyme.windowScale > 0 }
+            listOf(R.string.fly_scale).takeIf { system.flyme.windowLook }
         },
 
         // mBack draws a bar of its own in place of this one, and has its own gestures.
@@ -138,6 +152,16 @@ object SettingRules {
             TYPE_ROWS.takeIf { "mobile" in statusBar.slotsInFusedIcon }
         },
 
+        // Both places have the same sizes, but not always a battery that they are for.
+        SettingRule(
+            HyperGoSubPage.BATTERY, HyperGoSubPage.BATTERY, R.string.status_bar_battery_style,
+            effect = RuleEffect.PARTIAL, rowText = R.string.rule_battery_control_center
+        ) { statusBar.run { onlyIn(batteryStyleControlCenter, batteryStyleStatusBar) } },
+        SettingRule(
+            HyperGoSubPage.BATTERY, HyperGoSubPage.BATTERY, R.string.control_center_battery_style,
+            effect = RuleEffect.PARTIAL, rowText = R.string.rule_battery_status_bar
+        ) { statusBar.run { onlyIn(batteryStyleStatusBar, batteryStyleControlCenter) } },
+
         // The zones of the two rows say where each icon is.
         SettingRule(HyperGoSubPage.ICON_ARRANGEMENT, HyperGoSubPage.DUAL_ROW, R.string.dual_row_status_bar) {
             listOf(R.string.enable_left_side_status_icon_area).takeIf { statusBar.dualRowEnabled }
@@ -170,6 +194,16 @@ object SettingRules {
             listOf(R.string.fixed_width_prevent_jitter, R.string.font_size).takeIf { statusBar.showsClockSegments }
         },
 
+        // The date of a centred clock comes first. Another clock may still have the other one.
+        SettingRule(
+            HyperGoSubPage.CLOCK, HyperGoSubPage.CLOCK, R.string.shade_date_format,
+            effect = RuleEffect.PARTIAL, rowText = R.string.rule_centered_date
+        ) {
+            listOf(R.string.date_format).takeIf {
+                statusBar.centerShadeClock && statusBar.centerShadeDatePattern.isNotBlank() && statusBar.clockEnabled && statusBar.clockGeekMode
+            }
+        },
+
         SettingRule(HyperGoSubPage.BATTERY_INFO, HyperGoSubPage.DUAL_ROW, R.string.dual_row_status_bar, effect = RuleEffect.REPEATED) {
             repeatedValues(statusBar)
         },
@@ -190,11 +224,79 @@ object SettingRules {
             HyperGoSubPage.RECENTS, HyperGoSubPage.LOCK_PRIVACY, R.string.allow_screenshots_and_recording_on_protected,
             effect = RuleEffect.INCLUDED
         ) { listOf(R.string.remove_privacy_mask_on_recents_cards).takeIf { system.framework.disableFlagSecure } },
+        // The launcher has no Java code, so nothing else can hide the button.
+        SettingRule(
+            HyperGoSubPage.RECENTS, HyperGoSubPage.RECENTS, R.string.enable_zero_dex_launcher_native_hook,
+            rowText = R.string.rule_needs, isOwnerOff = true
+        ) { listOf(R.string.hide_clear_all_button_in_recents).takeIf { !system.gestureNav.enableZeroDexNativeHomePatch } },
         SettingRule(
             HyperGoSubPage.UPDATER, HyperGoSubPage.UPDATER, R.string.block_silent_sota_component_updates,
             effect = RuleEffect.INCLUDED
-        ) { listOf(R.string.filter_sota_by_package_name).takeIf { system.updater.blockSotaUpdates } }
-    )
+        ) { listOf(R.string.filter_sota_by_package_name).takeIf { system.updater.blockSotaUpdates } },
+
+        // Both let every app through the two checks for small windows.
+        SettingRule(
+            HyperGoSubPage.HYPERISLAND, HyperGoSubPage.HYPERISLAND, R.string.enhance_hyperisland_switching_and_gestures,
+            effect = RuleEffect.INCLUDED
+        ) { listOf(R.string.unlock_floating_windows_media_island).takeIf { system.island4.enhanceIslandGestures } },
+
+        // Mi Share and the fixed places are parts of the share sheet of Xiaomi, which is not even set up then.
+        SettingRule(HyperGoSubPage.SHARE_SEARCH, HyperGoSubPage.SHARE_SEARCH, R.string.use_clean_aosp_share_sheet) {
+            listOf(R.string.block_pinned_ask_xiaoai_rear_display, R.string.hide_mi_share).takeIf { system.shareSearchNfc.shareUseAospStyle }
+        },
+
+        // Where the fused icon has the signal, nothing else shows the type.
+        SettingRule(HyperGoSubPage.STACKED_SIGNAL, HyperGoSubPage.NETWORK_TYPE, R.string.hide_network_type_5g_4g) {
+            STACKED_TYPE_ROWS.takeIf { hidesType }
+        },
+        SettingRule(HyperGoSubPage.NETWORK_TYPE, HyperGoSubPage.NETWORK_TYPE, R.string.hide_network_type_5g_4g) {
+            (TYPE_ROWS + MORE_TYPE_ROWS).takeIf { hidesType }
+        }
+    ) + iconRules(
+        HyperGoSubPage.WIFI, "wifi", R.string.wifi_icon,
+        // It still moves the mobile signal.
+        except = listOf(R.string.swap_mobile_network_and_wifi_positions)
+    ) { wholePage("wifi" !in statusBar.slotsInFusedIcon) } + iconRules(HyperGoSubPage.MOBILE, "mobile", R.string.mobile_signal) {
+        // The fused icon goes by the same cards and levels.
+        wholePage(!(statusBar.fusedIconEnabled && statusBar.fusedIconStyle.showsSignal))
+    } + iconRules(HyperGoSubPage.STACKED_SIGNAL, "mobile", R.string.mobile_signal) {
+        wholePage("mobile" !in statusBar.slotsInFusedIcon)
+    } + iconRules(HyperGoSubPage.NETWORK_TYPE, "mobile", R.string.mobile_signal) {
+        // The names of the types may be shown elsewhere as well.
+        (listOf(R.string.hide_network_type_5g_4g) + TYPE_ROWS + MORE_TYPE_ROWS).takeIf { "mobile" !in statusBar.slotsInFusedIcon }
+    } + iconRules(HyperGoSubPage.NET_SPEED, "network_speed", R.string.network_speed) { wholePage(true) } +
+        iconRules(HyperGoSubPage.ICON_VISIBILITY, "alarm_clock", R.string.alarm) { listOf(R.string.show_alarm_only_before_it_rings) }
+
+    private val ConfigSnapshot.hidesType: Boolean get() = statusBar.mobileHideType && "mobile" !in statusBar.slotsInFusedIcon
+
+    /** What is set for the icon [slot] cannot be seen while it is hidden, or only in Control Center if it still shows there. */
+    private fun iconRules(
+        page: HyperGoSubPage,
+        slot: String,
+        @StringRes title: Int,
+        except: List<Int> = emptyList(),
+        affected: ConfigSnapshot.() -> List<Int>?
+    ): List<SettingRule> {
+        fun ConfigSnapshot.rows(isInControlCenter: Boolean) =
+            affected().takeIf { StatusIconRules.isHidden(statusBar, slot) && isInControlCenter == slot !in statusBar.hiddenControlCenterSlots }
+        // The page of the icons need not say where they are.
+        val offText = if (page == HyperGoSubPage.ICON_VISIBILITY) R.string.rule_needs else R.string.rule_icon_off
+        return listOf(
+            SettingRule(
+                page, HyperGoSubPage.ICON_VISIBILITY, title, rowText = offText, except = except, isOwnerOff = true
+            ) { rows(isInControlCenter = false) },
+            SettingRule(
+                page, HyperGoSubPage.ICON_VISIBILITY, title, effect = RuleEffect.PARTIAL, rowText = R.string.rule_icon_off_status_bar,
+                except = except, isOwnerOff = true
+            ) { rows(isInControlCenter = true) }
+        )
+    }
+
+    /** What the battery [style] has a use for and the [other] one has not. The fused icon has neither. */
+    private fun StatusBarConfig.onlyIn(style: Int, other: Int): List<Int>? {
+        if (fusedIconEnabled) return null
+        return NUMBER_ROWS.filterKeys { it(BatteryVisualStyle.fromCode(style)) && !it(BatteryVisualStyle.fromCode(other)) }.values.flatten().ifEmpty { null }
+    }
 
     /** The battery values that a text of the two rows shows as well. */
     internal fun repeatedValues(statusBar: StatusBarConfig): List<Int>? {
@@ -280,7 +382,7 @@ object SettingRules {
         newlyPaused(before, after).map { (rule, entries) ->
             val isPage = rule.rows(after).isNullOrEmpty()
             val names = if (isPage) resources.getString(rule.page.titleRes) else entries.map { it.titleRes }.distinct().names(resources)
-            resources.getString(R.string.rule_will_pause_line, names, resources.getString(rule.ownerTitle))
+            rule.line(resources, names)
         }.joinToString("\n")
 
     /** Switches in use in [before] that are off in [after], which the user would not expect of something that turns settings on. */
@@ -306,9 +408,20 @@ object SettingRules {
         R.string.scale_inner_percentage_with_icon, R.string.outside_percentage_font_size,
         R.string.inside_percentage_font_size, R.string.percent_sign_vertical_offset
     )
+    private val NUMBER_ROWS = mapOf(
+        BatteryVisualStyle::hasIconAndNumber to listOf(R.string.swap_icon_and_percentage),
+        BatteryVisualStyle::hasNumberInside to listOf(R.string.scale_inner_percentage_with_icon, R.string.inside_percentage_font_size),
+        BatteryVisualStyle::hasNumberOutside to listOf(
+            R.string.percent_sign_percent, R.string.outside_percentage_font_size, R.string.percent_sign_vertical_offset
+        )
+    )
     private val TYPE_ROWS = listOf(
         R.string.standalone_network_type_icon, R.string.move_network_type_right_signal, R.string.type_font,
         R.string.type_font_weight, R.string.font_width, R.string.type_font_size, R.string.vertical_offset
+    )
+    private val MORE_TYPE_ROWS = listOf(R.string.hide_network_type_on_wifi, R.string.five_ga_style)
+    private val STACKED_TYPE_ROWS = listOf(
+        R.string.small_built_in_network_type, R.string.large_standalone_network_type, R.string.hide_type_when_disconnected
     )
 }
 

@@ -64,9 +64,11 @@ object SettingCatalog {
     fun find(page: HyperGoSubPage, title: String, @StringRes group: Int?, resources: Resources): SettingEntry? =
         onPage(page).firstOrNull { it.groupRes == group && it.title(resources) == title }
 
-    /** The same without the words, for a row that names its texts. */
-    fun find(page: HyperGoSubPage, @StringRes title: Int, @StringRes titleArg: Int?, @StringRes group: Int?): SettingEntry? =
-        onPage(page).firstOrNull { it.titleRes == title && it.titleArgRes == titleArg && it.groupRes == group }
+    /** The same without the words, for a row that names its texts. Without a [group] it is the first of several. */
+    fun find(page: HyperGoSubPage, @StringRes title: Int, @StringRes titleArg: Int?, @StringRes group: Int?): SettingEntry? {
+        val named = onPage(page).filter { it.titleRes == title && it.titleArgRes == titleArg }
+        return named.firstOrNull { it.groupRes == group } ?: if (group == null) named.firstOrNull() else null
+    }
 
     fun modified(config: ConfigSnapshot): List<SettingEntry> = entries.filter { it.isModified(config) }
 
@@ -285,7 +287,6 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
         }
         entry(R.string.row_left_margin, { rowLeftMarginDp }, { copy(rowLeftMarginDp = it) }) { marginChange(it) }
         entry(R.string.row_right_margin, { rowRightMarginDp }, { copy(rowRightMarginDp = it) }) { marginChange(it) }
-        switch(R.string.ignore_system_icon_hiding, { ignoreSysIconHide }, { copy(ignoreSysIconHide = it) })
         entry(R.string.maximum_notification_icons, { notifMaxIcons }, { copy(notifMaxIcons = it) }) {
             if (it == 0) getString(R.string.default_value) else getString(R.string.value_count, it.toString())
         }
@@ -296,9 +297,6 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
         // The third choice is a setting of the Flyme pages.
         entry(R.string.notif_icon_look, { notifPlainIcons }, { copy(notifPlainIcons = it) }) {
             getString(if (it) R.string.notif_icon_look_plain else R.string.notif_icon_look_original)
-        }
-        entry(R.string.show_alarm_only_before_it_rings, { alarmPreRingHours }, { copy(alarmPreRingHours = it) }) {
-            if (it == 0) getString(R.string.state_off_closed) else getString(R.string.value_hours_before, it.toString())
         }
         choice(
             R.string.adaptive_light_dark_sampling, { regionSamplingMode }, { copy(regionSamplingMode = it) },
@@ -354,6 +352,10 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
     }
 
     statusBar(HyperGoSubPage.ICON_VISIBILITY) {
+        switch(R.string.ignore_system_icon_hiding, { ignoreSysIconHide }, { copy(ignoreSysIconHide = it) })
+        entry(R.string.show_alarm_only_before_it_rings, { alarmPreRingHours }, { copy(alarmPreRingHours = it) }) {
+            if (it == 0) getString(R.string.state_off_closed) else getString(R.string.value_hours_before, it.toString())
+        }
         for (icon in StatusBarCatalog.allIconSlots) {
             entry(
                 icon.labelRes,
@@ -434,7 +436,6 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
         switch(R.string.hide_sim_1, { mobileHideSim1 }, { copy(mobileHideSim1 = it) })
         switch(R.string.hide_sim_2, { mobileHideSim2 }, { copy(mobileHideSim2 = it) })
         switch(R.string.mobile_hide_on_wifi, { mobileHideOnWifi }, { copy(mobileHideOnWifi = it) })
-        switch(R.string.hide_no_sim_icon, { mobileHideNoSim }, { copy(mobileHideNoSim = it) })
         switch(R.string.mobile_real_signal_level, { mobileRealSignalLevel }, { copy(mobileRealSignalLevel = it) })
         switch(R.string.hide_data_activity_arrows, { mobileHideActivity }, { copy(mobileHideActivity = it) })
         switch(R.string.hide_roaming_icon, { mobileHideRoam }, { copy(mobileHideRoam = it) })
@@ -530,19 +531,31 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
             getString(BatteryVisualStyle.fromCode(it).labelRes)
         }
         switch(R.string.hide_charging_bolt, { batteryHideChargingIcon }, { copy(batteryHideChargingIcon = it) })
-        switch(R.string.swap_icon_and_percentage, { batterySwapIconPercent }, { copy(batterySwapIconPercent = it) })
-        choice(
-            R.string.percent_sign_percent, { batteryMarkMode }, { copy(batteryMarkMode = it) },
-            R.string.default_value, R.string.match_digit_size, R.string.hide
-        )
+        within(R.string.status_bar_battery_style, { hasBattery { hasIconAndNumber } }) {
+            switch(R.string.swap_icon_and_percentage, { batterySwapIconPercent }, { copy(batterySwapIconPercent = it) })
+        }
+        within(R.string.status_bar_battery_style, { hasBattery { hasNumberOutside } }) {
+            choice(
+                R.string.percent_sign_percent, { batteryMarkMode }, { copy(batteryMarkMode = it) },
+                R.string.default_value, R.string.match_digit_size, R.string.hide
+            )
+        }
         entry(R.string.battery_icon_size, { batteryIconScale }, { copy(batteryIconScale = it) }) { percent(it) }
-        switch(
-            R.string.scale_inner_percentage_with_icon,
-            { batteryIconScaleWithInsideText }, { copy(batteryIconScaleWithInsideText = it) }
-        )
-        entry(R.string.outside_percentage_font_size, { batteryPercentSizeSp }, { copy(batteryPercentSizeSp = it) }) { spOrDefault(it, 1f) }
-        entry(R.string.inside_percentage_font_size, { batteryInsideSizeSp }, { copy(batteryInsideSizeSp = it) }) { spOrDefault(it, 1f) }
-        entry(R.string.percent_sign_vertical_offset, { batteryMarkOffsetYDp }, { copy(batteryMarkOffsetYDp = it) }) { halfDp(it) }
+        within(R.string.status_bar_battery_style, { hasBattery { hasNumberInside } }) {
+            switch(
+                R.string.scale_inner_percentage_with_icon,
+                { batteryIconScaleWithInsideText }, { copy(batteryIconScaleWithInsideText = it) }
+            )
+        }
+        within(R.string.status_bar_battery_style, { hasBattery { hasNumberOutside } }) {
+            entry(R.string.outside_percentage_font_size, { batteryPercentSizeSp }, { copy(batteryPercentSizeSp = it) }) { spOrDefault(it, 1f) }
+        }
+        within(R.string.status_bar_battery_style, { hasBattery { hasNumberInside } }) {
+            entry(R.string.inside_percentage_font_size, { batteryInsideSizeSp }, { copy(batteryInsideSizeSp = it) }) { spOrDefault(it, 1f) }
+        }
+        within(R.string.status_bar_battery_style, { hasBattery { hasNumberOutside } }) {
+            entry(R.string.percent_sign_vertical_offset, { batteryMarkOffsetYDp }, { copy(batteryMarkOffsetYDp = it) }) { halfDp(it) }
+        }
         entry(R.string.left_padding, { batteryPaddingStartDp }, { copy(batteryPaddingStartDp = it) }) { dpOrDefault(it) }
         entry(R.string.right_padding, { batteryPaddingEndDp }, { copy(batteryPaddingEndDp = it) }) { dpOrDefault(it) }
     }
@@ -630,7 +643,6 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
             switch(R.string.island_tap_feedback, { islandTapFeedback }, { copy(islandTapFeedback = it) })
         }
         switch(R.string.unlock_hyperisland_focus_notification_allowlist, { islandUnlockWhitelist }, { copy(islandUnlockWhitelist = it) })
-        switch(R.string.unlock_floating_windows_media_island, { islandUnlockMediaMiniWindow }, { copy(islandUnlockMediaMiniWindow = it) })
         switch(R.string.hide_status_toasts, { hideStrongToast }, { copy(hideStrongToast = it) })
     }
 
@@ -638,6 +650,10 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
         switch(R.string.show_third_party_progress_and_live, { bridgeProgressToIsland }, { copy(bridgeProgressToIsland = it) })
         switch(R.string.unlock_focus_notifications_and_ai_summaries, { unlockAiNotifSummaryAndFocus }, { copy(unlockAiNotifSummaryAndFocus = it) })
         switch(R.string.enhance_hyperisland_switching_and_gestures, { enhanceIslandGestures }, { copy(enhanceIslandGestures = it) })
+    }
+
+    statusBar(HyperGoSubPage.HYPERISLAND) {
+        switch(R.string.unlock_floating_windows_media_island, { islandUnlockMediaMiniWindow }, { copy(islandUnlockMediaMiniWindow = it) })
     }
 
     system(HyperGoSubPage.HYPERISLAND, RestartScope.SECURITY_APP, { security }, { copy(security = it) }) {
@@ -817,8 +833,8 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
             { disableTaskSnapshotMask }, { copy(disableTaskSnapshotMask = it) }, scope = RestartScope.PHONE
         )
         text(R.string.hide_recents_cards_selected_apps, APP_LIST, { hiddenRecentsPackages }, { copy(hiddenRecentsPackages = it) })
-        switch(R.string.hide_clear_all_button_in_recents, { hideRecentsClearButton }, { copy(hideRecentsClearButton = it) })
         switch(R.string.enable_zero_dex_launcher_native_hook, { enableZeroDexNativeHomePatch }, { copy(enableZeroDexNativeHomePatch = it) })
+        switch(R.string.hide_clear_all_button_in_recents, { hideRecentsClearButton }, { copy(hideRecentsClearButton = it) })
     }
 
     system(HyperGoSubPage.RECENTS, RestartScope.APP_VAULT, { subScreen }, { copy(subScreen = it) }) {
@@ -1247,8 +1263,8 @@ private fun MutableList<SettingEntry>.systemEntries() {
     }
 
     system(HyperGoSubPage.SHARE_SEARCH, RestartScope.SHARE_SEARCH, { shareSearchNfc }, { copy(shareSearchNfc = it) }) {
-        switch(R.string.block_pinned_ask_xiaoai_rear_display, { shareBlockPinnedXiaoaiAndPin }, { copy(shareBlockPinnedXiaoaiAndPin = it) })
         switch(R.string.use_clean_aosp_share_sheet, { shareUseAospStyle }, { copy(shareUseAospStyle = it) })
+        switch(R.string.block_pinned_ask_xiaoai_rear_display, { shareBlockPinnedXiaoaiAndPin }, { copy(shareBlockPinnedXiaoaiAndPin = it) })
         switch(R.string.hide_mi_share, { shareHideMiShare }, { copy(shareHideMiShare = it) })
         text(R.string.packages_pinned_in_share_sheet, APP_LIST, { sharePinnedPackages }, { copy(sharePinnedPackages = it) })
         text(R.string.packages_hidden_from_share_sheet, APP_LIST, { shareHiddenPackages }, { copy(shareHiddenPackages = it) })

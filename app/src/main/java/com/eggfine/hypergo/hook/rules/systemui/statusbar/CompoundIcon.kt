@@ -37,7 +37,7 @@ internal object SystemHiddenIcons {
         onChanged?.invoke()
     }
 
-    /** For the preview, which is not in System UI. */
+    /** For the app, which is not in System UI. */
     fun read(context: Context): Set<String> =
         parse(runCatching { Settings.System.getString(context.contentResolver, KEY) }.getOrNull())
 

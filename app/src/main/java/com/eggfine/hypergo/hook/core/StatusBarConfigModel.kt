@@ -38,6 +38,9 @@ object PrefKeys {
     const val CENTER_SHADE_CLOCK_SCALE = "sb_center_shade_clock_scale" // only from versions without the one above
     const val BATTERY_DETAIL_BEFORE_ICON = "sb_bat_detail_before_icon" // slot, or empty for the battery
     const val BATTERY_DETAIL_ICONS_AFTER = "sb_bat_detail_icons_after" // 0..12, only from versions without the one above
+    const val HIDDEN_STATUS_BAR_ICONS = "sb_icon_hide_sb" // slots
+    const val HIDDEN_CONTROL_CENTER_ICONS = "sb_icon_hide_cc" // slots
+    const val MOBILE_HIDE_NO_SIM = "sb_mobile_hide_no_sim" // only from versions where the lists of hidden icons did not have it
     const val GESTURE_SINGLE_TAP_ACTION = "sb_gesture_single" // KeyAction.statusCode, or 0 and KeyTrigger.STATUS_TAP.key
     const val GESTURE_DOUBLE_TAP_ACTION = "sb_gesture_double" // KeyAction.statusCode, or 0 and KeyTrigger.STATUS_DOUBLE_TAP.key
 }
@@ -68,6 +71,11 @@ enum class BatteryVisualStyle(val code: Int, @StringRes val labelRes: Int) {
     TEXT_ONLY(4, R.string.percentage_only),
     TOP_LINE(5, R.string.thin_line_at_top),
     HIDDEN(6, R.string.fully_hidden);
+
+    // What the system shows by itself can be any of them.
+    val hasNumberInside: Boolean get() = this == DEFAULT || this == PERCENT_INSIDE
+    val hasNumberOutside: Boolean get() = this == DEFAULT || this == PERCENT_OUTSIDE || this == TEXT_ONLY
+    val hasIconAndNumber: Boolean get() = this == DEFAULT || this == PERCENT_OUTSIDE
 
     companion object {
         fun fromCode(code: Int): BatteryVisualStyle = entries.firstOrNull { it.code == code } ?: DEFAULT
@@ -240,6 +248,9 @@ object StatusBarCatalog {
         "pc", "pad", "phone", "hd", "airplane", "mobile", "demo_mobile", "no_sim", "wifi", "demo_wifi"
     )
 
+    /** `MiuiIconManagerUtils.CONTROL_CENTER_BLOCK_LIST` as far as it is in [allIconSlots]. The same in HyperOS 4.0.6 and 4.0.10. */
+    val neverInControlCenter: Set<String> = setOf("car", "tv", "pc", "pad", "phone", "sound_box", "stereo", "glasses", "camera")
+
     /** What the hardware info can be put left of. Other icons are rare, or the system never shows them at the top right. */
     val batteryDetailIcons: List<String> = listOf(
         "network_speed", "location", "alarm_clock", "vpn", "bluetooth", "hotspot", "wireless_headset", "zen", "volume",
@@ -331,7 +342,6 @@ data class StatusBarConfig(
     val mobileHideSim2: Boolean = false,
     val mobileHideOnWifi: Boolean = false,
     val mobileOnlyDataSim: Boolean = false,
-    val mobileHideNoSim: Boolean = false,
     val mobileRealSignalLevel: Boolean = false,
     val mobileCustomTypeEnabled: Boolean = false,
     val mobileCustomTypeNames: List<String> = StatusBarCatalog.defaultMobileTypeNames,
@@ -536,6 +546,16 @@ data class StatusBarConfig(
     fun withTypeFontWeight(weight: Int): StatusBarConfig =
         copy(mobileTypeFontWeight = weight, fontWeightMobileType = if (weight < 100) 0 else fontWeightMobileType)
 
+    /** Hides the icon for no SIM card in the status bar and in Control Center, or shows it in both. */
+    fun withNoSimHidden(isHidden: Boolean): StatusBarConfig {
+        fun Set<String>.changed() = if (isHidden) this + NO_SIM else this - NO_SIM
+        return copy(hiddenStatusBarSlots = hiddenStatusBarSlots.changed(), hiddenControlCenterSlots = hiddenControlCenterSlots.changed())
+    }
+
+    /** Whether the battery is like that in the status bar or in Control Center, which share the sizes. */
+    fun hasBattery(feature: BatteryVisualStyle.() -> Boolean): Boolean =
+        listOf(batteryStyleStatusBar, batteryStyleControlCenter).any { BatteryVisualStyle.fromCode(it).feature() }
+
     val batteryDetailPlace: BatteryDetailPlace
         get() = when {
             batteryDetailAfterClock -> BatteryDetailPlace.AFTER_CLOCK
@@ -667,7 +687,7 @@ data class StatusBarConfig(
         if (dualRowEnabled) count++
         if (fusedIconEnabled) count++
         if (changesShadeClock || clockEnabled || fontEnabled) count++
-        if (mobileHideSim1 || mobileHideSim2 || mobileHideOnWifi || mobileOnlyDataSim || mobileHideNoSim || mobileRealSignalLevel ||
+        if (mobileHideSim1 || mobileHideSim2 || mobileHideOnWifi || mobileOnlyDataSim || mobileRealSignalLevel ||
             mobileCustomTypeEnabled || fiveGa.enabled || mobileStandaloneType != 0 || mobileSwapTypeSignal ||
             mobileTypeFontMode != 0 || mobileTypeFontWeight >= 100 || mobileTypeSizeSp >= 1f ||
             mobileHideType || mobileHideTypeOnWifi || mobileHideActivity || mobileHideRoam || mobileHideSmallRoam ||
@@ -699,6 +719,8 @@ data class StatusBarConfig(
 
     fun writeTo(editor: SharedPreferences.Editor) {
         stored(SettingWriter(editor))
+        // It is in the lists of hidden icons now, and would hide the icon again after the user has shown it there.
+        editor.remove(PrefKeys.MOBILE_HIDE_NO_SIM)
     }
 
     /** Every setting with its key and what it may be. */
@@ -744,7 +766,6 @@ data class StatusBarConfig(
         mobileHideSim2 = store.switch("sb_mobile_hide_sim2", mobileHideSim2),
         mobileHideOnWifi = store.switch("sb_mobile_hide_wifi", mobileHideOnWifi),
         mobileOnlyDataSim = store.switch("sb_mobile_only_data_sim", mobileOnlyDataSim),
-        mobileHideNoSim = store.switch("sb_mobile_hide_no_sim", mobileHideNoSim),
         mobileRealSignalLevel = store.switch("sb_mobile_real_signal_level", mobileRealSignalLevel),
         mobileCustomTypeEnabled = store.switch("sb_mobile_custom_type_en", mobileCustomTypeEnabled),
         mobileCustomTypeNames = store.text("sb_mobile_custom_type_map", mobileCustomTypeNames, { it.joinToString("|") }, ::parseMobileTypes), // '|' joined 15 slots
@@ -845,8 +866,8 @@ data class StatusBarConfig(
         netSpeedAlignMode = store.number("sb_netspeed_align_mode", netSpeedAlignMode, 0..2), // 0=left, 1=center, 2=right
 
         ignoreSysIconHide = store.switch("sb_ignore_sys_hide", ignoreSysIconHide),
-        hiddenStatusBarSlots = store.names("sb_icon_hide_sb", hiddenStatusBarSlots),
-        hiddenControlCenterSlots = store.names("sb_icon_hide_cc", hiddenControlCenterSlots),
+        hiddenStatusBarSlots = store.names(PrefKeys.HIDDEN_STATUS_BAR_ICONS, hiddenStatusBarSlots),
+        hiddenControlCenterSlots = store.names(PrefKeys.HIDDEN_CONTROL_CENTER_ICONS, hiddenControlCenterSlots),
         alarmPreRingHours = store.number("sb_alarm_pre_ring_h", alarmPreRingHours, 0..24), // 0=off
         iconCustomOrderEnabled = store.switch("sb_icon_order_en", iconCustomOrderEnabled),
         iconCustomOrder = store.text("sb_icon_order_list", iconCustomOrder, { it.joinToString(",") }) {
@@ -914,10 +935,12 @@ data class StatusBarConfig(
         if (!sp.contains(PrefKeys.BATTERY_DETAIL_BEFORE_ICON)) {
             config = config.withIconsAfterBatteryDetail(sp.getInt(PrefKeys.BATTERY_DETAIL_ICONS_AFTER, 0))
         }
+        if (sp.getBoolean(PrefKeys.MOBILE_HIDE_NO_SIM, false)) config = config.withNoSimHidden(true)
         return config
     }
 
     companion object {
+        const val NO_SIM = "no_sim"
         private val STEADY_ICONS = setOf("wifi", "mobile")
         private val SHADE_CLOCK_SCALES = .7f..1.3f
         private const val MOBILE_HIDE_TYPE_ON_WIFI = "sb_mobile_hide_type_wifi"

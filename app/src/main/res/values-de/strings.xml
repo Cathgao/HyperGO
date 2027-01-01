@@ -661,7 +661,7 @@
     <string name="patterns">Formate</string>
     <string name="status_bar_time">Uhrzeit in der Statusleiste</string>
     <string name="large_notification_shade_clock">Große Uhr der Benachrichtigungsleiste</string>
-    <string name="date_format">Datumsformat</string>
+    <string name="date_format">Datum in der Benachrichtigungsleiste</string>
     <string name="date_pattern_hint">EEE, d. MMM</string>
     <string name="landscape_time">Uhrzeit im Querformat</string>
     <string name="control_center_date">Datum im Kontrollzentrum</string>
@@ -815,6 +815,8 @@
     <string name="general_rules">Allgemein</string>
     <string name="ignore_system_icon_hiding">Vom System ausgeblendete Symbole anzeigen</string>
     <string name="ignore_system_icon_hiding_summary">HyperOS blendet standardmäßig den Wecker sowie verbundene Smartphones, Tablets, Computer, TVs, Autos, Lautsprecher, Brillen und Kameras aus</string>
+    <string name="icon_hidden_by_system">Vom System ausgeblendet. Zum Anzeigen tippen</string>
+    <string name="setting_was_turned_on">„%1$s“ ist jetzt eingeschaltet</string>
     <string name="maximum_notification_icons">Max. Benachrichtigungssymbole</string>
     <string name="notif_icons_off">Das System zeigt keine Benachrichtigungssymbole</string>
     <string name="notif_icons_off_summary">Die folgenden Einstellungen dafür wirken deshalb nicht. Tippen, um die Systemeinstellungen zu öffnen, dann unter „Symbolanzeige anpassen“ die „Anzahl der angezeigten Benachrichtigungssymbole“ ändern.</string>
@@ -2112,7 +2114,7 @@
     <string name="fused_sample_performance">Leistungsmodus</string>
     <string name="fused_performance_color">Ringfarbe im Leistungsmodus ändern</string>
     <string name="fused_performance_color_value">Ringfarbe im Leistungsmodus</string>
-    <string name="shade_date_format">Datumsformat im Benachrichtigungsbereich</string>
+    <string name="shade_date_format">Datum bei zentrierter Uhr</string>
     <string name="five_ga_style">A in 5GA anpassen</string>
     <string name="five_ga_summary">Nur das A in 5GA und 5G-A ändern</string>
     <string name="five_ga_size">Größe des A</string>
@@ -2288,6 +2290,7 @@
     <string name="fly_outside_hint">Ein verkleinertes Fenster bleibt offen.</string>
     <string name="fly_tools">Fensterleiste für Werkzeuge halten</string>
     <string name="fly_tools_hint">Stumm, Standardgröße, an den Rand, Mini oder Vollbild.</string>
+    <string name="fly_scale_for">Aus Eckmenü, Index und App-Links geöffnet</string>
     <string name="fly_scale">Anfangsgröße</string>
     <string name="fly_style">Design und Bewegung</string>
     <string name="fly_icon">Symbolgröße</string>
@@ -2647,6 +2650,7 @@
     <string name="rule_will_pause">Wird dadurch pausiert</string>
     <string name="rule_will_pause_line">%1$s, ersetzt durch „%2$s“</string>
     <string name="other_turned_off">„%1$s“ ausgeschaltet</string>
+    <string name="rule_will_pause_line_off">%1$s, weil „%2$s“ ausgeschaltet ist</string>
     <string name="preset_turns_off">„%1$s“ ersetzt diese Einstellungen und schaltet sie aus:</string>
     <string name="notif_icon_look">Stil der Benachrichtigungssymbole</string>
     <string name="notif_icon_look_summary">„Einfarbig“ nutzt die Statusleistensymbole der Apps. Die Symbole von Flyme müssen zuerst geladen werden.</string>
@@ -2664,5 +2668,11 @@
     <string name="rule_icon_order">„%1$s“ bestimmt die Plätze. Dies ordnet nur Symbole ohne eigenen Platz</string>
     <string name="rule_repeated">Doppelt angezeigt</string>
     <string name="rule_repeated_row">„%1$s“ zeigt das ebenfalls</string>
+    <string name="rule_needs">Zuerst „%1$s“ einschalten</string>
+    <string name="rule_battery_control_center">Der aktuelle „%1$s“ nutzt dies nicht, es ändert also nur das Kontrollzentrum</string>
+    <string name="rule_battery_status_bar">Der aktuelle „%1$s“ nutzt dies nicht, es ändert also nur die Statusleiste</string>
+    <string name="rule_centered_date">„%1$s“ ist ausgefüllt und wird in der Benachrichtigungsleiste angezeigt</string>
+    <string name="rule_icon_off">„%1$s“ ist unter „Sichtbare Symbole“ ausgeschaltet, deshalb ist hiervon nichts zu sehen. Sobald das Symbol eingeschaltet ist, wirkt es wieder.</string>
+    <string name="rule_icon_off_status_bar">„%1$s“ ist unter „Sichtbare Symbole“ für die Statusleiste ausgeschaltet, deshalb ändert dies nur das Kontrollzentrum</string>
     <string name="font_weight_elsewhere">Wird unter „%1$s“ eingestellt</string>
 </resources>

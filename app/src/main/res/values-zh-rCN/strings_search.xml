@@ -18,6 +18,8 @@
     <string name="search_kw_clock_zero">小时前导补零 前导0 09 hh 时钟 小时补零</string>
     <string name="search_kw_clock_ampm">上午 下午 am pm 12小时 十二小时 时钟</string>
     <string name="search_kw_clock_geek">时钟极客格式串 自定义格式 日期 星期 双排时钟 通知中心大时钟 控制中心日期 simpledateformat 极客模式</string>
+    <string name="search_kw_clock_date_format">日期格式</string>
+    <string name="search_kw_shade_date_format">农历 通知中心日期格式</string>
     <string name="search_kw_clock_fix_color">时钟反色 颜色 深色 浅色 白底黑字 修复深浅色异常</string>
     <string name="search_kw_clock_size">时钟字号 大小 内边距 间距 padding 行距 双排对齐</string>
     <string name="search_kw_font_vf">全局可变字体与字重 粗细 misans vf wght ttf otf 运营商字重 电量字重 网速字重 启用可变字体</string>

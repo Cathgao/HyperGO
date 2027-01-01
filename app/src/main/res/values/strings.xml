@@ -661,7 +661,7 @@
     <string name="patterns">Formats</string>
     <string name="status_bar_time">Status bar time</string>
     <string name="large_notification_shade_clock">Large notification shade clock</string>
-    <string name="date_format">Date format</string>
+    <string name="date_format">Notification shade date</string>
     <string name="date_pattern_hint">EEE, MMM d</string>
     <string name="landscape_time">Landscape time</string>
     <string name="control_center_date">Control Center date</string>
@@ -815,6 +815,8 @@
     <string name="general_rules">General</string>
     <string name="ignore_system_icon_hiding">Show icons hidden in system settings</string>
     <string name="ignore_system_icon_hiding_summary">HyperOS hides the alarm icon by default, and those of linked phones, tablets, computers, TVs, cars, speakers, glasses and cameras</string>
+    <string name="icon_hidden_by_system">Hidden by the system. Tap to show it</string>
+    <string name="setting_was_turned_on">“%1$s” is on now</string>
     <string name="maximum_notification_icons">Maximum notification icons</string>
     <string name="notif_icons_off">The system shows no notification icons</string>
     <string name="notif_icons_off_summary">So the notification icon settings below have no effect. Tap to open the system settings, then change “Number of notification icons shown” under “Customize icon display”.</string>
@@ -2112,7 +2114,7 @@
     <string name="fused_sample_performance">Performance mode</string>
     <string name="fused_performance_color">Change ring color in performance mode</string>
     <string name="fused_performance_color_value">Performance mode ring color</string>
-    <string name="shade_date_format">Shade date format</string>
+    <string name="shade_date_format">Date below the centered clock</string>
     <string name="five_ga_style">Customize the A in 5GA</string>
     <string name="five_ga_summary">Adjust the A in 5GA and 5G-A without changing 5G</string>
     <string name="five_ga_size">A size</string>
@@ -2288,6 +2290,7 @@
     <string name="fly_outside_hint">A window that you have made smaller stays open.</string>
     <string name="fly_tools">Hold the window bar for tools</string>
     <string name="fly_tools_hint">Mute, back to the default size, put away, mini or full screen.</string>
+    <string name="fly_scale_for">Opened from corners, the index or links</string>
     <string name="fly_scale">Initial window scale</string>
     <string name="fly_style">Appearance and motion</string>
     <string name="fly_icon">App icon size</string>
@@ -2647,6 +2650,7 @@
     <string name="rule_will_pause">This will pause</string>
     <string name="rule_will_pause_line">%1$s, replaced by “%2$s”</string>
     <string name="other_turned_off">“%1$s” turned off</string>
+    <string name="rule_will_pause_line_off">%1$s, as “%2$s” is off</string>
     <string name="preset_turns_off">“%1$s” replaces these and turns them off:</string>
     <string name="notif_icon_look">Notification icon style</string>
     <string name="notif_icon_look_summary">One colour uses the status bar icons that apps bring along. Flyme’s icons have to be downloaded first.</string>
@@ -2664,5 +2668,11 @@
     <string name="rule_icon_order">“%1$s” places the icons. This only sorts those without a place of their own</string>
     <string name="rule_repeated">Shown twice</string>
     <string name="rule_repeated_row">“%1$s” shows this as well</string>
+    <string name="rule_needs">Turn on “%1$s” first</string>
+    <string name="rule_battery_control_center">The present “%1$s” has no use for this, so it only changes Control Center</string>
+    <string name="rule_battery_status_bar">The present “%1$s” has no use for this, so it only changes the status bar</string>
+    <string name="rule_centered_date">“%1$s” is filled in and is what the notification shade shows</string>
+    <string name="rule_icon_off">“%1$s” is off under “Visible icons”, so this has no visible effect. It works again once the icon is on.</string>
+    <string name="rule_icon_off_status_bar">“%1$s” is off for the status bar under “Visible icons”, so this only changes Control Center</string>
     <string name="font_weight_elsewhere">Set under “%1$s”</string>
 </resources>

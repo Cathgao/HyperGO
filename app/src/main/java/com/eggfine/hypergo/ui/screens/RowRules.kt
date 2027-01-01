@@ -35,9 +35,9 @@ internal fun rowRules(
     for ((entry, rule) in SettingRules.affectedOn(page, config)) {
         val rows = rule.rows(config).orEmpty()
         // What belongs to an affected row is pale with it, and has nothing to add.
-        val isSaid = rule.isSaidOnce(rows) || entry.titleRes !in rows
+        val hasNote = rule.isSaidInRows(rows) && entry.titleRes in rows
         rules.getOrPut(HighlightedRow(entry.title(resources), entry.groupRes)) { mutableListOf() } +=
-            RowRule(rule.effect.isIdle, if (isSaid) null else rule.rowNote(resources)) { open(rule.owner) }
+            RowRule(rule.effect.isIdle, if (hasNote) rule.rowNote(resources) else null) { open(rule.owner) }
     }
     for ((title, caused) in SettingRules.causedOn(page, config)) {
         val said = caused.entries.sortedBy { it.key.effect }.groupBy({ it.key.countText }) { (rule, entries) -> rule to entries.filter { it.titleRes !in absent } }

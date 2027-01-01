@@ -69,7 +69,7 @@ internal object RefreshOn {
 
     /** Which icons there are, where and in what order. Shared, as the order and the combined icon both set what is visible. */
     fun icons(sb: StatusBarConfig): List<Any> = listOf(
-        sb.ignoreSysIconHide, sb.hiddenStatusBarSlots, sb.hiddenControlCenterSlots, sb.mobileHideNoSim, sb.alarmPreRingHours,
+        sb.ignoreSysIconHide, sb.hiddenStatusBarSlots, sb.hiddenControlCenterSlots, sb.alarmPreRingHours,
         sb.iconCustomOrderEnabled, sb.iconCustomOrder, sb.iconAutoMoveInvisible, sb.wifiSwapMobile,
         sb.leftContainerEnabled, sb.leftContainerUnlockedOnly, sb.leftContainerSlots, sb.leftContainerBlockSlots,
         sb.compoundIconEnabled, sb.compoundIconPriority,

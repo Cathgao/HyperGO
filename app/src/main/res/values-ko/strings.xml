@@ -661,7 +661,7 @@
     <string name="patterns">형식</string>
     <string name="status_bar_time">상태 표시줄 시간</string>
     <string name="large_notification_shade_clock">알림창 큰 시계</string>
-    <string name="date_format">날짜 형식</string>
+    <string name="date_format">알림창 날짜</string>
     <string name="date_pattern_hint">M월 d일 EEE</string>
     <string name="landscape_time">가로 모드 시간</string>
     <string name="control_center_date">제어 센터 날짜</string>
@@ -815,6 +815,8 @@
     <string name="general_rules">일반</string>
     <string name="ignore_system_icon_hiding">시스템 설정에서 숨긴 아이콘 표시</string>
     <string name="ignore_system_icon_hiding_summary">HyperOS는 기본적으로 알람 아이콘과 연결된 휴대전화, 태블릿, 컴퓨터, TV, 차량, 스피커, 글라스, 카메라 아이콘을 숨깁니다</string>
+    <string name="icon_hidden_by_system">시스템에서 숨긴 아이콘입니다. 탭하면 표시됩니다</string>
+    <string name="setting_was_turned_on">‘%1$s’을(를) 켰습니다</string>
     <string name="maximum_notification_icons">최대 알림 아이콘 수</string>
     <string name="notif_icons_off">시스템에서 알림 아이콘을 표시하지 않도록 설정됨</string>
     <string name="notif_icons_off_summary">그래서 아래의 알림 아이콘 설정이 적용되지 않습니다. 탭하여 시스템 설정을 열고 ‘아이콘 표시 맞춤설정’에서 ‘알림 아이콘 표시 수량’을 변경하세요</string>
@@ -2112,7 +2114,7 @@
     <string name="fused_sample_performance">성능 모드</string>
     <string name="fused_performance_color">성능 모드에서 테두리 색상 변경</string>
     <string name="fused_performance_color_value">성능 모드 테두리 색상</string>
-    <string name="shade_date_format">알림창 날짜 형식</string>
+    <string name="shade_date_format">가운데 정렬 시 날짜</string>
     <string name="five_ga_style">5GA의 A 맞춤 설정</string>
     <string name="five_ga_summary">5G는 그대로 두고 5GA 및 5G-A의 A만 조절합니다</string>
     <string name="five_ga_size">A 크기</string>
@@ -2288,6 +2290,7 @@
     <string name="fly_outside_hint">크기를 줄인 창은 닫히지 않습니다</string>
     <string name="fly_tools">창 바를 길게 눌러 도구 표시</string>
     <string name="fly_tools_hint">음소거, 기본 크기, 접기, 미니, 전체 화면</string>
+    <string name="fly_scale_for">모서리, 색인, ‘작은 창으로 열기’로 연 창</string>
     <string name="fly_scale">초기 창 배율</string>
     <string name="fly_style">모양과 동작</string>
     <string name="fly_icon">앱 아이콘 크기</string>
@@ -2647,6 +2650,7 @@
     <string name="rule_will_pause">다음 설정이 일시 중지됩니다</string>
     <string name="rule_will_pause_line">%1$s: ‘%2$s’이(가) 대신합니다</string>
     <string name="other_turned_off">‘%1$s’을(를) 껐습니다</string>
+    <string name="rule_will_pause_line_off">%1$s: ‘%2$s’이(가) 꺼져 있습니다</string>
     <string name="preset_turns_off">‘%1$s’이(가) 대신하며 다음 설정은 꺼집니다:</string>
     <string name="notif_icon_look">알림 아이콘 스타일</string>
     <string name="notif_icon_look_summary">‘단색’은 앱에 포함된 상태 표시줄 아이콘을 사용합니다. Flyme 아이콘은 먼저 다운로드해야 합니다</string>
@@ -2664,5 +2668,11 @@
     <string name="rule_icon_order">아이콘 위치는 ‘%1$s’이(가) 정합니다. 따로 배치하지 않은 아이콘에만 적용됩니다</string>
     <string name="rule_repeated">중복 표시</string>
     <string name="rule_repeated_row">‘%1$s’에도 같은 내용이 표시됩니다</string>
+    <string name="rule_needs">먼저 ‘%1$s’을(를) 켜세요</string>
+    <string name="rule_battery_control_center">현재 ‘%1$s’에서는 쓰이지 않아 제어 센터에만 적용됩니다</string>
+    <string name="rule_battery_status_bar">현재 ‘%1$s’에서는 쓰이지 않아 상태 표시줄에만 적용됩니다</string>
+    <string name="rule_centered_date">‘%1$s’이(가) 입력되어 있어 알림창에는 그 값이 표시됩니다</string>
+    <string name="rule_icon_off">‘표시되는 아이콘’에서 ‘%1$s’이(가) 꺼져 있어 여기의 설정이 보이지 않습니다. 켜면 다시 적용됩니다</string>
+    <string name="rule_icon_off_status_bar">‘표시되는 아이콘’에서 상태 표시줄의 ‘%1$s’이(가) 꺼져 있어 제어 센터에만 적용됩니다</string>
     <string name="font_weight_elsewhere">‘%1$s’에서 조정합니다</string>
 </resources>

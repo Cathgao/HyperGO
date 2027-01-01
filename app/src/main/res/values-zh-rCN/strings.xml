@@ -661,7 +661,7 @@
     <string name="patterns">格式</string>
     <string name="status_bar_time">状态栏时间</string>
     <string name="large_notification_shade_clock">通知中心大时钟</string>
-    <string name="date_format">日期格式</string>
+    <string name="date_format">通知中心日期</string>
     <string name="date_pattern_hint">M月d日 E</string>
     <string name="landscape_time">横屏时间</string>
     <string name="control_center_date">控制中心日期</string>
@@ -815,6 +815,8 @@
     <string name="general_rules">通用</string>
     <string name="ignore_system_icon_hiding">显示被系统设置隐藏的图标</string>
     <string name="ignore_system_icon_hiding_summary">系统默认隐藏闹钟，以及互联的手机、平板、电脑、电视、汽车、音箱、眼镜和相机图标</string>
+    <string name="icon_hidden_by_system">系统默认隐藏，点一下就能显示</string>
+    <string name="setting_was_turned_on">已打开「%1$s」</string>
     <string name="maximum_notification_icons">通知图标数量上限</string>
     <string name="notif_icons_off">系统已设为不显示通知图标</string>
     <string name="notif_icons_off_summary">下面和通知图标有关的几项暂时不起作用。点按打开系统设置，在「图标显示自定义」里修改「通知图标显示个数」</string>
@@ -2112,7 +2114,7 @@
     <string name="fused_sample_performance">狂暴模式</string>
     <string name="fused_performance_color">狂暴模式时外圈变色</string>
     <string name="fused_performance_color_value">狂暴模式外圈颜色</string>
-    <string name="shade_date_format">通知中心日期格式</string>
+    <string name="shade_date_format">居中时的日期</string>
     <string name="five_ga_style">自定义 5GA 的 A</string>
     <string name="five_ga_summary">单独调整 5GA、5G-A 中的 A，保留 5G 原有样式</string>
     <string name="five_ga_size">A 的字号</string>
@@ -2288,6 +2290,7 @@
     <string name="fly_outside_hint">拖小以后就是自由小窗，不会被关闭</string>
     <string name="fly_tools">长按小窗横条显示工具</string>
     <string name="fly_tools_hint">可静音、恢复默认大小、收到边缘、变迷你或全屏</string>
+    <string name="fly_scale_for">从边角、侧边索引和轻量打开的小窗</string>
     <string name="fly_scale">初始小窗比例</string>
     <string name="fly_style">外观与动效</string>
     <string name="fly_icon">应用图标大小</string>
@@ -2647,6 +2650,7 @@
     <string name="rule_will_pause">以下设置会暂停</string>
     <string name="rule_will_pause_line">%1$s：由「%2$s」接管</string>
     <string name="other_turned_off">已关闭「%1$s」</string>
+    <string name="rule_will_pause_line_off">%1$s：「%2$s」关着</string>
     <string name="preset_turns_off">「%1$s」会接管并关闭：</string>
     <string name="notif_icon_look">通知图标样式</string>
     <string name="notif_icon_look_summary">「单色」用应用自带的状态栏图标。「完美通知图标」用 Flyme 画好的图标，需要先下载</string>
@@ -2664,5 +2668,11 @@
     <string name="rule_icon_order">图标位置由「%1$s」决定，这里只对没有单独摆放的图标有效</string>
     <string name="rule_repeated">内容重复</string>
     <string name="rule_repeated_row">「%1$s」里也有同样的内容</string>
+    <string name="rule_needs">需要先打开「%1$s」</string>
+    <string name="rule_battery_control_center">现在的「%1$s」用不到它，只影响控制中心</string>
+    <string name="rule_battery_status_bar">现在的「%1$s」用不到它，只影响状态栏</string>
+    <string name="rule_centered_date">已经填了「%1$s」，通知中心以它为准</string>
+    <string name="rule_icon_off">「显示的图标」里的「%1$s」关着，这里的设置看不到效果。打开它后自动恢复</string>
+    <string name="rule_icon_off_status_bar">「显示的图标」里的「%1$s」在状态栏关着，这里只影响控制中心</string>
     <string name="font_weight_elsewhere">在「%1$s」里调整</string>
 </resources>

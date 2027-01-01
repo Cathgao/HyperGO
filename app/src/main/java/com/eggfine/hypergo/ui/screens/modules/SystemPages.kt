@@ -526,17 +526,17 @@ fun ShareAndSearchPage(
             HyperGoSectionTitle(stringResource(R.string.section_share_sheet))
             HyperGoCard {
                 HyperGoSwitchItem(
-                    title = stringResource(R.string.block_pinned_ask_xiaoai_rear_display),
-                    summary = stringResource(R.string.block_pinned_ask_xiaoai_rear_display_summary),
-                    checked = config.shareSearchNfc.shareBlockPinnedXiaoaiAndPin,
-                    onCheckedChange = { v -> onUpdate.shareSearchNfc { it.copy(shareBlockPinnedXiaoaiAndPin = v) } }
-                )
-                HyperGoDivider()
-                HyperGoSwitchItem(
                     title = stringResource(R.string.use_clean_aosp_share_sheet),
                     summary = stringResource(R.string.use_clean_aosp_share_sheet_summary),
                     checked = config.shareSearchNfc.shareUseAospStyle,
                     onCheckedChange = { v -> onUpdate.shareSearchNfc { it.copy(shareUseAospStyle = v) } }
+                )
+                HyperGoDivider()
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.block_pinned_ask_xiaoai_rear_display),
+                    summary = stringResource(R.string.block_pinned_ask_xiaoai_rear_display_summary),
+                    checked = config.shareSearchNfc.shareBlockPinnedXiaoaiAndPin,
+                    onCheckedChange = { v -> onUpdate.shareSearchNfc { it.copy(shareBlockPinnedXiaoaiAndPin = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(

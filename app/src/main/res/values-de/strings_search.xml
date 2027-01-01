@@ -18,6 +18,8 @@
     <string name="search_kw_clock_zero">führende null stunde stunden nullen auffüllen 09 hh</string>
     <string name="search_kw_clock_ampm">am pm vormittag nachmittag 12 stunden 12-stunden format</string>
     <string name="search_kw_clock_geek">uhr muster format formatmuster eigenes datum wochentag zweizeilig große uhr benachrichtigungsleiste kontrollzentrum simpledateformat expertenmodus geek</string>
+    <string name="search_kw_clock_date_format">Datumsformat</string>
+    <string name="search_kw_shade_date_format">Mondkalender Datumsformat im Benachrichtigungsbereich</string>
     <string name="search_kw_clock_fix_color">uhr farbe invertieren umkehren dunkel hell schwarz weiß text schrift hintergrund Hell-/Dunkel-Farbfehler beheben</string>
     <string name="search_kw_clock_size">uhr schriftgröße größe abstand innenabstand rand zeilenabstand zweizeilig ausrichtung padding</string>
     <string name="search_kw_font_vf">globale variable schrift schriftart font schriftstärke fett dünn stärke misans vf wght ttf otf anbieter akku datenrate aktivieren</string>

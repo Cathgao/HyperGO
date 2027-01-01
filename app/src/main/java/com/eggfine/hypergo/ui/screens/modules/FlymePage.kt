@@ -187,6 +187,9 @@ fun FlymePage(
                     FlymeToggle(title = stringResource(R.string.fly_window_look), summary = stringResource(R.string.fly_window_look_hint),
                         checked = f.windowLook, onCheckedChange = { v -> edit { it.copy(windowLook = v) } })
                 }
+            }
+            FlymeSection(stringResource(R.string.fly_scale_for))
+            FlymeGroup {
                 Number(R.string.fly_scale, f.windowScale, 42..86, 0, "%") { v ->
                     edit { it.copy(windowScale = v) }
                 }
