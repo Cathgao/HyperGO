@@ -43,8 +43,7 @@ object Sharing {
     private val CAME_LATER = setOf(
         R.string.lift_video_toolbox_temperature_limit, R.string.ignore_system_icon_hiding, R.string.show_alarm_only_before_it_rings,
         R.string.skip_usb_install_blocking_and_accessibility, R.string.disable_forced_app_link_domain_verification,
-        R.string.turn_on_flashlight_as_soon,
-        R.string.no_sim_card
+        R.string.turn_on_flashlight_as_soon, R.string.no_sim_card, R.string.fly_shade_cards
     )
     private const val LAST_WITHOUT = 16
 

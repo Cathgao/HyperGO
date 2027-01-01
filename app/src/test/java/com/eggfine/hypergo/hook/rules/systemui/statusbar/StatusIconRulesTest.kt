@@ -5,6 +5,7 @@ import com.eggfine.hypergo.hook.core.DualRowPreset
 import com.eggfine.hypergo.hook.core.StatusBarCatalog
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class StatusIconRulesTest {
@@ -103,5 +104,7 @@ class StatusIconRulesTest {
         assertEquals("next to the clock", 3, count(sb.copy(leftContainerEnabled = true, leftContainerSlots = setOf("phone"))))
         assertEquals("Control Center leaves them out", 1, count(sb.copy(ignoreSysIconHide = true), inControlCenter = true))
         assertEquals(0, count(sb.copy(hiddenControlCenterSlots = setOf("dist_compute")), inControlCenter = true))
+        // Not one of the connected devices, and on the same list of the system.
+        assertTrue("wireless_headset" in StatusBarCatalog.neverInControlCenter)
     }
 }

@@ -848,8 +848,11 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
             entry(R.string.small_screen_background, { background }, { copy(background = it) }, alsoOn = hover) {
                 getString(if (it == OneHandedConfig.BACKGROUND_COLOR) R.string.small_screen_plain else R.string.small_screen_wallpaper)
             }
+            val hoverColor = mapOf<HyperGoSubPage, (ConfigSnapshot) -> Boolean>(
+                HyperGoSubPage.FLYME_HOVER to { it.system.flyme.hover && it.system.oneHanded.background == OneHandedConfig.BACKGROUND_COLOR }
+            )
             within(R.string.small_screen_background, { background == OneHandedConfig.BACKGROUND_COLOR }) {
-                entry(R.string.small_screen_color, { backgroundColor }, { copy(backgroundColor = it) }, alsoOn = hover) { "#%06X".format(null, it) }
+                entry(R.string.small_screen_color, { backgroundColor }, { copy(backgroundColor = it) }, alsoOn = hoverColor) { "#%06X".format(null, it) }
             }
             switch(R.string.small_screen_keep, { keepOnSwitch }, { copy(keepOnSwitch = it) })
         }
