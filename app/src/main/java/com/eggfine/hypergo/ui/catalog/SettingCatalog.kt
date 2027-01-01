@@ -1356,7 +1356,7 @@ private fun MutableList<SettingEntry>.engineeringEntries() {
 }
 
 private fun SettingSection<GestureNavConfig>.shortcut(trigger: KeyTrigger) =
-    // mBack has rows with the same names on the page of the gesture bar.
+    // mBack has rows with the same names, on the pages of Flyme.
     shortcut(trigger, { shortcut(trigger) }, { with(trigger, it) }, group = R.string.key_section.takeUnless { trigger.isAiKey })
 
 private fun <C> SettingSection<C>.shortcut(
