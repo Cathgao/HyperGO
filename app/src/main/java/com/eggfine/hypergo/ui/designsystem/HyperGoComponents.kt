@@ -151,6 +151,7 @@ import top.yukonga.miuix.kmp.basic.SearchBar as MiuixSearchBar
 import top.yukonga.miuix.kmp.basic.SliderDefaults
 import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.Switch as MiuixSwitch
+import top.yukonga.miuix.kmp.basic.TabRowDefaults
 import top.yukonga.miuix.kmp.basic.TabRowWithContour
 import top.yukonga.miuix.kmp.basic.Text as MiuixText
 import top.yukonga.miuix.kmp.basic.TextButton as MiuixTextButton
@@ -1023,7 +1024,12 @@ fun HyperGoSegmentedTabs(
             modifier = modifier
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp),
-            maxWidth = 400.dp
+            maxWidth = 400.dp,
+            // In the color of the page, the choices that are not selected look like plain text.
+            colors = MiuixTheme.colorScheme.run {
+                if (LocalIsDarkTheme.current) TabRowDefaults.tabRowColors(backgroundColor = surfaceContainer, selectedBackgroundColor = secondaryContainer)
+                else TabRowDefaults.tabRowColors(backgroundColor = onSurface.copy(alpha = 0.06f), selectedBackgroundColor = surfaceContainer)
+            }
         )
 
         UiStyle.NATIVE -> SingleChoiceSegmentedButtonRow(
