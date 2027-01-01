@@ -46,8 +46,10 @@ class SettingRule internal constructor(
     @StringRes val rowText: Int = effect.rowText,
     /** The same for a number of rows, as the other setting says it. */
     @StringRes val countText: Int = effect.countText,
+    /** In place of [rowText] above a page of which some rows still work. It can name them. */
+    @StringRes private val partText: Int? = null,
     /** Rows within the affected ones that still work. */
-    private val except: List<Int> = emptyList(),
+    private val except: ConfigSnapshot.() -> List<Int> = { emptyList() },
     /** The row of the affected setting offers the other one as well, so it is only paused once it has a value of its own. */
     val isSameRow: Boolean = false,
     /** Where the affected rows are shown, for the pages within that of Flyme. */
@@ -62,7 +64,7 @@ class SettingRule internal constructor(
     fun rows(config: ConfigSnapshot): List<Int>? = config.affected()
 
     fun affects(entry: SettingEntry, config: ConfigSnapshot): Boolean {
-        if (entry.page != page || entry.titleRes in except) return false
+        if (entry.page != page || entry.titleRes in config.except()) return false
         val rows = rows(config) ?: return false
         return rows.isEmpty() || entry.titleRes in rows || entry.isWithin(rows)
     }
@@ -81,15 +83,22 @@ class SettingRule internal constructor(
      */
     fun isSaidInRows(rows: List<Int>): Boolean = rows.isNotEmpty() && !isAboutPage(rows) && !(effect.isIdle && isSaidOnce(rows))
 
-    /** What it says above the page, in its own words if it has some. */
+    /** What else can be used on [page]. */
+    internal fun unaffected(config: ConfigSnapshot): List<SettingEntry> = SettingCatalog.entries.filter {
+        it.page == page && it.closedGate(config) == null && !affects(it, config) && SettingRules.pausing(it, config) == null
+    }.outermost()
+
+    /** What it says above the page, in its own words if it has some. Only if nothing [isLeft] may it speak of the whole page. */
     @StringRes
-    internal fun noticeText(rows: List<Int>): Int = when {
-        rowText != effect.rowText -> rowText
-        rows.isEmpty() -> R.string.rule_paused_page
-        else -> R.string.rule_paused_grey
+    internal fun noticeText(isLeft: Boolean): Int {
+        val own = rowText.takeIf { it != effect.rowText }
+        return if (isLeft) partText ?: own ?: R.string.rule_paused_grey else own ?: R.string.rule_paused_page
     }
 
-    fun notice(resources: Resources, rows: List<Int>): String = resources.getString(noticeText(rows), resources.getString(ownerTitle))
+    fun notice(resources: Resources, config: ConfigSnapshot): String {
+        val left = unaffected(config)
+        return resources.getString(noticeText(left.isNotEmpty()), resources.getString(ownerTitle), left.map { it.titleRes }.names(resources))
+    }
 
     /** What it says in one of the rows. */
     fun rowNote(resources: Resources): String = resources.getString(rowText, resources.getString(ownerTitle))
@@ -113,7 +122,7 @@ object SettingRules {
         // Both start with a swipe down on the gesture bar. What is behind the screen is the same for both.
         SettingRule(
             HyperGoSubPage.SMALL_SCREEN, HyperGoSubPage.FLYME, R.string.fly_hover, hasNotice = false,
-            except = listOf(R.string.small_screen_background, R.string.small_screen_color)
+            except = { listOf(R.string.small_screen_background, R.string.small_screen_color) }
         ) { listOf(R.string.small_screen).takeIf { system.flyme.hover } },
 
         // The look has a size of its own, which its row says before anybody moves the slider.
@@ -144,7 +153,11 @@ object SettingRules {
         SettingRule(HyperGoSubPage.BATTERY, HyperGoSubPage.FUSED_ICON, R.string.fused_icon) {
             BATTERY_ROWS.takeIf { statusBar.fusedIconEnabled }
         },
-        SettingRule(HyperGoSubPage.WIFI, HyperGoSubPage.FUSED_ICON, R.string.fused_icon) { wholePage("wifi" in statusBar.slotsInFusedIcon) },
+        SettingRule(
+            HyperGoSubPage.WIFI, HyperGoSubPage.FUSED_ICON, R.string.fused_icon,
+            // It still moves the mobile signal, unless that is in there as well.
+            except = { listOf(R.string.swap_mobile_network_and_wifi_positions).filter { "mobile" !in statusBar.slotsInFusedIcon } }
+        ) { wholePage("wifi" in statusBar.slotsInFusedIcon) },
         SettingRule(HyperGoSubPage.STACKED_SIGNAL, HyperGoSubPage.FUSED_ICON, R.string.fused_icon) {
             wholePage("mobile" in statusBar.slotsInFusedIcon)
         },
@@ -290,11 +303,12 @@ object SettingRules {
         val offText = if (page == HyperGoSubPage.ICON_VISIBILITY) R.string.rule_needs else R.string.rule_icon_off
         return listOf(
             SettingRule(
-                page, HyperGoSubPage.ICON_VISIBILITY, title, rowText = offText, except = except, isOwnerOff = true
+                page, HyperGoSubPage.ICON_VISIBILITY, title, rowText = offText, partText = R.string.rule_icon_off_grey,
+                except = { except }, isOwnerOff = true
             ) { rows(isInControlCenter = false) },
             SettingRule(
                 page, HyperGoSubPage.ICON_VISIBILITY, title, effect = RuleEffect.PARTIAL, rowText = R.string.rule_icon_off_status_bar,
-                except = except, isOwnerOff = true
+                partText = R.string.rule_icon_off_status_bar_except, except = { except }, isOwnerOff = true
             ) { rows(isInControlCenter = true) }
         )
     }
@@ -361,8 +375,7 @@ object SettingRules {
             val affected = if (isHere) {
                 SettingCatalog.entries.filter { it.page == rule.page && it.titleRes in rows && it.closedGate(config) == null }
             } else {
-                val used = SettingCatalog.entries.filter { rule.affects(it, config) && it.isInUse(config) }
-                used.filterNot { entry -> entry.isWithin(used.map { it.titleRes }) }
+                SettingCatalog.entries.filter { rule.affects(it, config) && it.isInUse(config) }.outermost()
             }
             if (affected.isNotEmpty()) caused.getOrPut(rule.ownerTitle) { LinkedHashMap() }[rule] = affected
         }
@@ -429,6 +442,12 @@ object SettingRules {
     private val STACKED_TYPE_ROWS = listOf(
         R.string.small_built_in_network_type, R.string.large_standalone_network_type, R.string.hide_type_when_disconnected
     )
+}
+
+/** Without what belongs to a switch that is listed as well. What belongs to a choice was still set by itself. */
+private fun List<SettingEntry>.outermost(): List<SettingEntry> {
+    val switches = filter { it.switch != null }.map { it.titleRes }
+    return filterNot { it.isWithin(switches) }
 }
 
 private fun List<Int>.names(resources: Resources): String =

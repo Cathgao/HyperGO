@@ -1,6 +1,7 @@
 package com.eggfine.hypergo.ui
 
 import com.eggfine.hypergo.R
+import com.eggfine.hypergo.hook.core.PrefKeys
 import com.eggfine.hypergo.ui.catalog.ConfigSnapshot
 import com.eggfine.hypergo.ui.catalog.SettingCatalog
 import com.eggfine.hypergo.ui.share.SharedConfig
@@ -43,5 +44,15 @@ class MovedSettingsTest {
         assertTrue(received(version = 16).ignoreSysIconHide)
         assertEquals(3, received(version = 16).alarmPreRingHours)
         assertEquals("the page of this version has both", 0, received(version = 17).alarmPreRingHours)
+    }
+
+    @Test
+    fun `an older code of all icons does not bring back the one for no SIM card, which had another switch`() {
+        val mine = ConfigSnapshot().let { it.copy(statusBar = it.statusBar.withNoSimHidden(true)) }
+        fun received(version: Int, hidden: Map<String, Any> = emptyMap()) =
+            Sharing.preview(SharedConfig(version = version, pages = setOf("ICON_VISIBILITY"), values = hidden), mine).result.statusBar
+        assertEquals(mine.statusBar, received(version = 16))
+        assertEquals("other icons still follow the code", setOf("vpn", "no_sim"), received(16, mapOf(PrefKeys.HIDDEN_STATUS_BAR_ICONS to "vpn")).hiddenStatusBarSlots)
+        assertEquals("the page of this version says it", emptySet<String>(), received(version = 17).hiddenControlCenterSlots)
     }
 }

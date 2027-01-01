@@ -191,6 +191,15 @@ class BigChangeTest {
         assertEquals(setOf("festive_enabled"), others.removed)
     }
 
+    @Test fun whatOnlyOlderVersionsStoredIsNoOtherSetting() {
+        val before = stored(own, mapOf(PrefKeys.MOBILE_HIDE_NO_SIM to true))
+        val hidden = own.copy(statusBar = own.statusBar.withNoSimHidden(true))
+        val after = stored(SettingCatalog.resetAll(hidden))
+        val draft = preview(kept(before, after), after, SettingCatalog.resetAll(hidden))
+        assertNull("it comes back as the setting of today", draft.backup)
+        assertEquals(hidden, draft.result)
+    }
+
     @Test fun lightsMadeSinceStay() {
         fun light(id: String) = CustomLight(id, id, LightEffect.FLOW, listOf(1, 2, 3, 4))
         fun with(vararg ids: String) = stored(own, mapOf(HyperGoPreferences.KEY_LIGHTS to CustomLightCodec.encodeAll(ids.map(::light))))
