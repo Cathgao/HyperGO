@@ -33,7 +33,8 @@ internal class FrontTask(
                     "equals" -> proxy === args?.getOrNull(0)
                     "hashCode" -> System.identityHashCode(proxy)
                     "toString" -> "FrontTask"
-                    else -> null
+                    // Null for a question with yes or no would be a crash in SystemUI.
+                    else -> if (method.returnType == Boolean::class.javaPrimitiveType) false else null
                 }
             }
             val from = checkNotNull(source) { "no source" }
