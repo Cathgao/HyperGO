@@ -65,12 +65,21 @@ class SettingRule internal constructor(
 
     val owner: SettingEntry get() = SettingCatalog.entries.first { it.page == ownerPage && it.titleRes == ownerTitle }
 
-    /** Whether it is said once above the page, as it is about all of it or about more [rows] than should each repeat it. */
-    fun isAboutPage(rows: List<Int>): Boolean = !ownerIsOnPage && (rows.isEmpty() || rows.size > MAX_ROW_NOTES)
+    /** Whether it is about all of the page or about more [rows] than should each repeat it. */
+    fun isSaidOnce(rows: List<Int>): Boolean = rows.isEmpty() || rows.size > MAX_ROW_NOTES
 
-    /** What it says above the page. */
-    fun notice(resources: Resources, rows: List<Int>): String =
-        resources.getString(if (rows.isEmpty()) R.string.rule_paused_page else R.string.rule_paused_grey, resources.getString(ownerTitle))
+    /** Whether that is said above the page. The other setting says it itself where it is on the same page. */
+    fun isAboutPage(rows: List<Int>): Boolean = !ownerIsOnPage && isSaidOnce(rows)
+
+    /** What it says above the page, in its own words if it has some. */
+    @StringRes
+    internal fun noticeText(rows: List<Int>): Int = when {
+        rowText != effect.rowText -> rowText
+        rows.isEmpty() -> R.string.rule_paused_page
+        else -> R.string.rule_paused_grey
+    }
+
+    fun notice(resources: Resources, rows: List<Int>): String = resources.getString(noticeText(rows), resources.getString(ownerTitle))
 
     /** What it says in one of the rows. */
     fun rowNote(resources: Resources): String = resources.getString(rowText, resources.getString(ownerTitle))

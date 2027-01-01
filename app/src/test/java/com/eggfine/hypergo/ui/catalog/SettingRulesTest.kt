@@ -236,6 +236,18 @@ class SettingRulesTest {
     }
 
     @Test
+    fun `what is above a page tells a whole page from some of its rows`() {
+        fun above(page: HyperGoSubPage, config: ConfigSnapshot) =
+            SettingRules.noticesOn(page, config).filter { it.first.isAboutPage(it.second) }.map { it.first.noticeText(it.second) }
+        assertEquals(listOf(R.string.rule_paused_grey), above(HyperGoSubPage.BATTERY, fused))
+        assertEquals(listOf(R.string.rule_paused_page), above(HyperGoSubPage.WIFI, fused))
+        val order = bar { copy(dualRowEnabled = true) }
+        assertEquals("the rows say it", emptyList<Int>(), above(HyperGoSubPage.ICON_ARRANGEMENT, order))
+        val own = SettingRules.noticesOn(HyperGoSubPage.ICON_ARRANGEMENT, order).single { it.first.effect == RuleEffect.PARTIAL }.first
+        assertEquals("a rule with words of its own keeps them", R.string.rule_icon_order, own.noticeText(emptyList()))
+    }
+
+    @Test
     fun `where a tap swaps the two, the row itself says so`() {
         assertTrue(SettingRules.affectedOn(HyperGoSubPage.SMALL_SCREEN, hover).isEmpty())
         assertTrue(SettingRules.affectedOn(HyperGoSubPage.CC_LAYOUT, flymePanel).isEmpty())
