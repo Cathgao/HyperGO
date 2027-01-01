@@ -47,7 +47,8 @@ internal data class RealBatterySnapshot(
     val isCharging: Boolean = false,
     val tempC: Float = 32.5f,
     val voltageV: Float = 4.25f,
-    val rawCurrentNow: Int = -320
+    /** Null if the phone does not report it. */
+    val rawCurrentNow: Int? = -320
 )
 
 internal data class Charge(val level: Int, val isCharging: Boolean)
@@ -142,17 +143,12 @@ private fun readBatterySnapshotOnce(context: Context, broadcastIntent: Intent? =
     val voltageMv = sticky?.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 4200) ?: 4200
     val voltageV = BatteryText.volts(voltageMv)
 
-    val bm = context.getSystemService(Context.BATTERY_SERVICE) as? BatteryManager
-    val currentNow = runCatching {
-        bm?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW) ?: 0
-    }.getOrDefault(0)
-
     return RealBatterySnapshot(
         level = pct,
         isCharging = isCharging,
         tempC = tempC,
         voltageV = voltageV,
-        rawCurrentNow = currentNow
+        rawCurrentNow = BatteryText.currentNow(context)
     )
 }
 
@@ -372,7 +368,7 @@ internal fun rememberStatusBarNow(config: StatusBarConfig, scene: PreviewScene =
         scene = if (isLive) PreviewScene.LIVE else scene,
         millis = millis,
         battery = if (scene == PreviewScene.CHARGING && !battery.isCharging) {
-            battery.copy(isCharging = true, rawCurrentNow = chargingCurrent(battery.rawCurrentNow))
+            battery.copy(isCharging = true, rawCurrentNow = battery.rawCurrentNow?.let(::chargingCurrent))
         } else {
             battery
         },

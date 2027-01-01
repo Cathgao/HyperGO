@@ -3,6 +3,7 @@ package com.eggfine.hypergo.hook.core
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import java.util.Locale
 import kotlin.math.abs
 import kotlin.random.Random
 
@@ -36,6 +37,82 @@ class BatteryTextTest {
             assertEquals(abs(raw / 7f) * 4.321f / 1000.0f, BatteryText.watts(raw / 7f, 4.321f), 0f)
         }
         assertEquals(14.9334f, BatteryText.watts(-3456f, BatteryText.volts(4321)), 0.0001f)
+    }
+
+    private fun valuesOfHook(rawNow: Int, volts: Float, tempC: Float?, sb: StatusBarConfig, locale: Locale): List<String> {
+        val currentMa = BatteryText.milliamps(rawNow, sb.batteryDetailCurrentRatio)
+        val displayMa = if (sb.batteryDetailPositiveCurrent) abs(currentMa) else currentMa
+        val watts = BatteryText.watts(currentMa, volts)
+        val parts = mutableListOf<String>()
+        if (sb.batteryDetailShowCurrent) {
+            val unit = if (sb.batteryDetailHideUnit) "" else "mA"
+            parts.add("${displayMa.toInt()}$unit")
+        }
+        if (sb.batteryDetailShowPower) {
+            val unit = if (sb.batteryDetailHideUnit) "" else "W"
+            parts.add("%.1f%s".format(locale, watts, unit))
+        }
+        if (sb.batteryDetailShowTemp && tempC != null) {
+            val unit = if (sb.batteryDetailHideUnit) "" else "℃"
+            val tStr = if (sb.batteryDetailDecimalTemp) "%.1f".format(locale, tempC) else "${tempC.toInt()}"
+            parts.add("$tStr$unit")
+        }
+        return parts
+    }
+
+    /** Every choice of the settings that decide which values are shown and how each is written. */
+    private val choices = (0 until 64).flatMap { bits ->
+        fun on(bit: Int) = bits and (1 shl bit) != 0
+        (0..2).map { ratio ->
+            StatusBarConfig(
+                batteryDetailShowCurrent = on(0), batteryDetailShowPower = on(1), batteryDetailShowTemp = on(2),
+                batteryDetailHideUnit = on(3), batteryDetailPositiveCurrent = on(4), batteryDetailDecimalTemp = on(5),
+                batteryDetailCurrentRatio = ratio
+            )
+        }
+    }
+
+    @Test
+    fun `the values are what they were where the phone reports the current`() {
+        for (config in choices) for (locale in listOf(Locale.US, Locale.GERMANY)) for (temperature in listOf(null, 38.74f, -3.2f)) {
+            for (raw in listOf(0, 1, -320, 20_000, 20_001, -3_456_000, Int.MAX_VALUE, Int.MIN_VALUE + 1)) {
+                val reported = BatteryText.reported(raw)
+                assertEquals(raw, reported)
+                assertEquals(
+                    valuesOfHook(raw, 4.321f, temperature, config, locale),
+                    BatteryText.values(config, reported, 4.321f, temperature, locale)
+                )
+            }
+        }
+        val all = StatusBarConfig(batteryDetailShowTemp = true, batteryDetailShowCurrent = true, batteryDetailShowPower = true)
+        assertEquals(listOf("3456mA", "14.9W", "38.7℃"), BatteryText.values(all, -3_456_000, 4.321f, 38.74f, Locale.US))
+    }
+
+    @Test
+    fun `current and power are left out where the phone does not report the current`() {
+        val before = StatusBarConfig(batteryDetailPositiveCurrent = false)
+        assertEquals("-2147483648mA", valuesOfHook(Int.MIN_VALUE, 4.321f, null, before, Locale.US).first())
+        for (answer in listOf(Int.MIN_VALUE, null)) {
+            val reported = BatteryText.reported(answer)
+            assertNull(reported)
+            for (config in choices) {
+                val temperatureOnly = config.copy(batteryDetailShowCurrent = false, batteryDetailShowPower = false)
+                assertEquals(
+                    BatteryText.values(temperatureOnly, -320, 4.321f, 38.74f, Locale.US),
+                    BatteryText.values(config, reported, 4.321f, 38.74f, Locale.US)
+                )
+            }
+        }
+    }
+
+    @Test
+    fun `a temperature that cannot be read is left out`() {
+        for (config in choices) for (temperature in listOf(null, Float.NaN, Float.POSITIVE_INFINITY)) {
+            assertEquals(
+                BatteryText.values(config.copy(batteryDetailShowTemp = false), -320, 4.321f, 38.74f, Locale.US),
+                BatteryText.values(config, -320, 4.321f, temperature, Locale.US)
+            )
+        }
     }
 
     private fun textOfHook(values: List<String>, sb: StatusBarConfig): String {
