@@ -212,6 +212,7 @@ fun ImportSettingsPage(
                             if (draft.selectedLights.size > room) stringResource(R.string.import_light_room, room, draft.selectedLights.size) else null,
                             if (draft.selectedWallpapers.size > space) stringResource(R.string.import_wallpaper_room, space, draft.selectedWallpapers.size) else null,
                             draft.unknownCount.takeIf { it > 0 }?.let { stringResource(R.string.import_newer, it) },
+                            draft.skippedCount.takeIf { it > 0 }?.let { stringResource(R.string.import_damaged, it) },
                             stringResource(R.string.share_without_files).takeIf { Sharing.needsFiles(draft.imported) && !Sharing.needsFiles(draft.current) }
                         )
                         PageText(lines.joinToString("\n"), colors.secondaryText, 14.sp)

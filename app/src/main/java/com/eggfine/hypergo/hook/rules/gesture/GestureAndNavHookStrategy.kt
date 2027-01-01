@@ -60,6 +60,7 @@ class GestureAndNavHookStrategy(
 ) : HookStrategy {
     override val id: String = "systemui_gesture_and_nav"
     override val targetPackage: String = "com.android.systemui"
+    override val helpers: List<Class<*>> get() = listOf(BarShortcuts::class.java)
 
     private val navHandles: MutableSet<View> = Collections.newSetFromMap(WeakHashMap())
     private val navBars: MutableSet<Any> = Collections.newSetFromMap(WeakHashMap())
