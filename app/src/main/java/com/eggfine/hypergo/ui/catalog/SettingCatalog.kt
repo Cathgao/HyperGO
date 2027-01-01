@@ -29,6 +29,7 @@ import com.eggfine.hypergo.hook.core.SystemModuleCatalog
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
 import com.eggfine.hypergo.hook.core.WifiIconStyle
 import com.eggfine.hypergo.ui.HyperGoSubPage
+import com.eggfine.hypergo.ui.flymeDestination
 import com.eggfine.hypergo.ui.screens.modules.labelRes
 import java.util.Locale
 import kotlin.math.abs
@@ -71,7 +72,14 @@ object SettingCatalog {
     fun modified(config: ConfigSnapshot): List<SettingEntry> = entries.filter { it.isModified(config) }
 
     fun activeCounts(config: ConfigSnapshot): Map<HyperGoSubPage, Int> =
-        byPage.mapValues { (page, items) -> items.count { it.isActiveOn(page, config) } }
+        byPage.mapValues { (page, items) ->
+            if (page.flymeDetail) onFlymePage(page).count { it.isActiveOn(HyperGoSubPage.FLYME, config) }
+            else items.count { it.isActiveOn(page, config) }
+        }
+
+    /** All settings for Flyme are on one page here, and the app spreads them over several. */
+    fun onFlymePage(page: HyperGoSubPage): List<SettingEntry> =
+        byPage.getValue(HyperGoSubPage.FLYME).filter { it.page == HyperGoSubPage.FLYME && flymeDestination(it) == page }
 
     /** The pages with a setting in use that works in the app [packageName], or in the "system". */
     fun pagesInUseIn(packageName: String, config: ConfigSnapshot): Set<HyperGoSubPage> =

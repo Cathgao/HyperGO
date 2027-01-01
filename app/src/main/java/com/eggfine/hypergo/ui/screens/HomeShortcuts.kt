@@ -143,6 +143,10 @@ internal fun FeatureRow(
     }
 }
 
+/** What a tile says below [title], as some Flyme pages have names like others and all of them share an icon. */
+internal fun tileNote(page: HyperGoSubPage, title: String): String? =
+    "Flyme".takeIf { page.flymeDetail && !title.contains(it, ignoreCase = true) }
+
 /** A few pages side by side, such as those opened last. */
 @Composable
 internal fun PageTiles(@StringRes titleRes: Int, pages: List<HyperGoSubPage>, onOpen: (HyperGoSubPage) -> Unit) {
@@ -188,13 +192,22 @@ internal fun PageTiles(@StringRes titleRes: Int, pages: List<HyperGoSubPage>, on
                     ) {
                         M3Icon(imageVector = page.icon, contentDescription = null, modifier = Modifier.size(24.dp))
                         Spacer(Modifier.height(5.dp))
+                        val title = stringResource(page.titleRes)
                         M3Text(
-                            text = stringResource(page.titleRes),
+                            text = title,
                             style = MaterialTheme.typography.labelMedium.copy(hyphens = Hyphens.Auto, letterSpacing = 0.sp),
                             textAlign = TextAlign.Center,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
+                        tileNote(page, title)?.let {
+                            M3Text(
+                                text = it,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1
+                            )
+                        }
                     }
                 }
             }
@@ -214,13 +227,22 @@ private fun MiuixPageTile(page: HyperGoSubPage, modifier: Modifier, onClick: () 
     ) {
         MiuixIcon(imageVector = page.icon, contentDescription = null, tint = MiuixTheme.colorScheme.onSurface)
         Spacer(Modifier.height(6.dp))
+        val title = stringResource(page.titleRes)
         MiuixText(
-            text = stringResource(page.titleRes),
+            text = title,
             style = MiuixTheme.textStyles.footnote1,
             color = MiuixTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis
         )
+        tileNote(page, title)?.let {
+            MiuixText(
+                text = it,
+                style = MiuixTheme.textStyles.footnote2,
+                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                maxLines = 1
+            )
+        }
     }
 }

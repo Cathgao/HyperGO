@@ -2904,13 +2904,14 @@ object FeatureSearchIndex {
 
     /** What of [page] can be pinned. */
     fun onPage(page: HyperGoSubPage): List<SearchableFeature> =
-        writtenRows.filter { it.tab == null && !it.isPage && (it.targetPage == page || page.flymeDetail && flymePageOf(it) == page) }
+        writtenRows.filter { it.tab == null && !it.isPage && pageOf(it) == page }
 
-    /** The rows of the Flyme pages lead to the first one, like their settings in the catalog. */
-    private fun flymePageOf(feature: SearchableFeature): HyperGoSubPage? = feature
+    /** The page that has the row of [feature]. The catalog has the settings of all Flyme pages on the first one. */
+    fun pageOf(feature: SearchableFeature): HyperGoSubPage = feature
         .takeIf { it.targetPage == HyperGoSubPage.FLYME }
         ?.let { SettingCatalog.find(it.targetPage, it.titleRes, it.titleArgRes, it.sectionRes) }
         ?.let(::flymeDestination)
+        ?: feature.targetPage
 
     fun byId(id: String): SearchableFeature? = writtenRows.firstOrNull { it.id == id }
 

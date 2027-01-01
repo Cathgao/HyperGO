@@ -4,7 +4,6 @@ import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.ModuleScopes
 import com.eggfine.hypergo.data.RestartScope
 import com.eggfine.hypergo.ui.HyperGoSubPage
-import com.eggfine.hypergo.ui.flymeDestination
 
 private const val SYSTEM = "system"
 private const val SYSTEM_UI = "com.android.systemui"
@@ -186,8 +185,6 @@ object SettingApps {
         }.distinct()
     }
 
-    /** The catalog has the settings for Flyme on one page, and the app spreads them over several. */
-    private fun settingsOn(page: HyperGoSubPage): List<SettingEntry> = SettingCatalog.onPage(page).ifEmpty {
-        SettingCatalog.onPage(HyperGoSubPage.FLYME).filter { it.page == HyperGoSubPage.FLYME && flymeDestination(it) == page }
-    }
+    private fun settingsOn(page: HyperGoSubPage): List<SettingEntry> =
+        SettingCatalog.onPage(page).ifEmpty { SettingCatalog.onFlymePage(page) }
 }

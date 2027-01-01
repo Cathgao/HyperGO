@@ -1,10 +1,15 @@
 package com.eggfine.hypergo.ui
 
+import com.eggfine.hypergo.hook.core.FlymeConfig
+import com.eggfine.hypergo.hook.core.GestureNavConfig
 import com.eggfine.hypergo.hook.core.StatusBarConfig
+import com.eggfine.hypergo.hook.core.SystemModulesConfig
 import com.eggfine.hypergo.ui.catalog.SettingCatalog
+import com.eggfine.hypergo.ui.screens.tileNote
 import com.eggfine.hypergo.ui.search.FeatureSearchIndex
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -51,5 +56,40 @@ class ShortcutsTest {
     fun `the settings of a Flyme page can be pinned there`() {
         assertEquals(listOf("nav_mback"), FeatureSearchIndex.onPage(HyperGoSubPage.FLYME_MBACK).map { it.id })
         assertEquals(listOf("fly_corner"), FeatureSearchIndex.onPage(HyperGoSubPage.FLYME_CORNER).map { it.id })
+        // The list of the Flyme features has none of its own, so only all of it can be pinned.
+        assertEquals(emptyList<Any>(), FeatureSearchIndex.onPage(HyperGoSubPage.FLYME))
+    }
+
+    @Test
+    fun `a pinned setting belongs to the page that offers it`() {
+        for (page in HomeCategory.settingPages) for (feature in FeatureSearchIndex.onPage(page)) {
+            assertEquals(feature.id, page, PinnedItem.Setting(feature).page)
+        }
+        val pages = mapOf(
+            "nav_mback" to HyperGoSubPage.FLYME_MBACK, "fly_index" to HyperGoSubPage.FLYME_INDEX,
+            "fly_cc" to HyperGoSubPage.FLYME_CC, "fly_glyphs" to HyperGoSubPage.FLYME_SHADE, "sb_row_scale" to HyperGoSubPage.LAYOUT
+        )
+        for ((id, page) in pages) assertEquals(id, page, PinnedItem.fromKey(id)?.page)
+    }
+
+    @Test
+    fun `the Flyme pages count their own settings`() {
+        val system = SystemModulesConfig(
+            gestureNav = GestureNavConfig(mBackEnabled = true),
+            flyme = FlymeConfig(corners = true, cornerSize = 60, index = true)
+        )
+        val counts = HyperGoUiState(system = system).activeCounts
+        assertEquals(1, counts[HyperGoSubPage.FLYME_MBACK])
+        assertEquals(2, counts[HyperGoSubPage.FLYME_CORNER])
+        assertEquals(1, counts[HyperGoSubPage.FLYME_INDEX])
+        assertEquals(0, counts[HyperGoSubPage.FLYME_HOVER])
+        assertEquals(4, counts[HyperGoSubPage.FLYME])
+    }
+
+    @Test
+    fun `the tile of a Flyme page says so once`() {
+        assertEquals("Flyme", tileNote(HyperGoSubPage.FLYME_CC, "Control center"))
+        assertNull(tileNote(HyperGoSubPage.FLYME_RINGS, "Flyme ringtones"))
+        assertNull(tileNote(HyperGoSubPage.NOTIF_CONTROL_CENTER, "Control center"))
     }
 }
