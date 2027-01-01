@@ -13,7 +13,7 @@ enum class ModuleStatus {
     /** Loaded, with every feature free to work. */
     ACTIVE,
 
-    /** Loaded, but features that kept failing were turned off to protect the system. */
+    /** Loaded, but some features do not work, or kept failing and were turned off to protect the system. */
     TRIPPED,
 
     /** The system only starts HyperGO with the next restart of the phone. Apps may already run it. */
@@ -53,7 +53,7 @@ val HyperGoUiState.status: ModuleStatus
             isSystemSelected = ModuleScopes.isSelected(HookReports.SYSTEM, framework.scopes),
             wasEnabledAtBoot = running.enabledAtBoot,
             ownVersion = BuildConfig.VERSION_CODE
-        ) ?: if (trippedCount > 0) ModuleStatus.TRIPPED else ModuleStatus.ACTIVE
+        ) ?: if (notWorkingCount > 0) ModuleStatus.TRIPPED else ModuleStatus.ACTIVE
     }
 
 /** What LSPosed may call the process of the system. */

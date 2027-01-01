@@ -164,6 +164,8 @@ enum class RestartScope(
         }
 
     companion object {
+        val persistent: Set<String> = entries.flatMapTo(HashSet()) { it.persistentPackages }
+
         /** Scopes whose hosts are all part of [restarted]. */
         fun coveredBy(restarted: Collection<String>): Set<RestartScope> =
             entries.filter { !it.needsReboot && restarted.containsAll(it.allPackages) }.toSet()

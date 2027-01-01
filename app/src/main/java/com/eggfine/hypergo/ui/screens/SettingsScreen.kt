@@ -151,7 +151,7 @@ fun SettingsScreen(
                 HyperGoActionItem(
                     title = stringResource(R.string.page_run_record),
                     summary = stringResource(R.string.page_run_record_summary),
-                    trailingText = state.trippedCount.takeIf { it > 0 }?.let { stringResource(R.string.status_tripped, it) },
+                    trailingText = if (state.notWorkingCount > 0) notWorkingTitle(state) else null,
                     onClick = { onOpenSubPage(HyperGoSubPage.DIAGNOSTICS_LOGS) }
                 )
             }

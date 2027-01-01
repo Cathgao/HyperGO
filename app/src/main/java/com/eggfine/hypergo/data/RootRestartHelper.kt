@@ -67,8 +67,13 @@ enum class RestartTarget(
         labelRes = R.string.reboot_phone,
         scopes = emptySet(),
         needsConfirm = true,
-        fixedCommand = "svc power reboot || reboot"
+        // The reason tells CrashGuard that nothing crashed.
+        fixedCommand = "svc power reboot userrequested || reboot"
     );
+
+    /** Also asks before all apps close at once, which [needsConfirm] would list among the reboots. */
+    val asksFirst: Boolean
+        get() = needsConfirm || this == ALL_SCOPES
 
     val command: String
         get() = fixedCommand ?: restartCommand(scopes.flatMap { it.allPackages })

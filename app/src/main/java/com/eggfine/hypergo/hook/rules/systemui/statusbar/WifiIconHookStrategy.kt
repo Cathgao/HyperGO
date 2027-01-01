@@ -40,6 +40,8 @@ class WifiIconHookStrategy : HookStrategy {
     override val id: String = "statusbar_wifi_icon"
     override val targetPackage: String = "com.android.systemui"
 
+    override fun switchedOff(config: StatusBarConfig) = config.copy(wifiCustomIconStyle = WifiIconStyle.DEFAULT.code)
+
     private val boundWifiRoots = ConcurrentHashMap<Int, WeakReference<ViewGroup>>()
 
     @Volatile
