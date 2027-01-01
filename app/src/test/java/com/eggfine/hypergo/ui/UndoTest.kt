@@ -1,5 +1,8 @@
 package com.eggfine.hypergo.ui
 
+import com.eggfine.hypergo.data.AppTheme
+import com.eggfine.hypergo.data.Appearance
+import com.eggfine.hypergo.data.LightEffect
 import com.eggfine.hypergo.hook.core.CcLayout
 import com.eggfine.hypergo.hook.core.DeviceLook
 import com.eggfine.hypergo.hook.core.DualRowPreset
@@ -147,6 +150,17 @@ class UndoTest {
         history.add("backup")
         theme.cancel()
         assertEquals("backup", history.take(history.newestId!!))
+    }
+
+    @Test
+    fun `undo never changes a theme that was chosen since`() {
+        val own = Appearance(AppTheme.GLASS, LightEffect.FLOW)
+        val default = Appearance.defaultFor(AppTheme.GLASS)
+        val classic = Appearance.defaultFor(AppTheme.CLASSIC)
+        assertEquals(own, undoAppearance(own, default, default))
+        assertEquals("edited since", own, undoAppearance(own, default, Appearance(AppTheme.GLASS, LightEffect.REFRACTION)))
+        assertEquals(classic, undoAppearance(own, default, classic))
+        assertEquals("a backup brought the theme", own, undoAppearance(own, classic, classic))
     }
 
     @Test

@@ -760,7 +760,10 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
             val applied = after.get()
             if (was != applied && (!point.keepsEdits || current.get() == applied)) set(was)
         }
-        revert({ appearance }, ::setAppearance)
+        revert({ appearance }) { was ->
+            prefs.saveLook(was)
+            setAppearance(undoAppearance(was, after.appearance, current.appearance))
+        }
         revert({ themeMode }, ::setThemeMode)
         revert({ predictiveBackEnabled }, ::setPredictiveBackEnabled)
         revert({ updateCheckEnabled }, ::setUpdateCheckEnabled)
