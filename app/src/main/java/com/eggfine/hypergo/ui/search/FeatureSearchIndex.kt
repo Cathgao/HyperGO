@@ -4,6 +4,7 @@ import android.content.res.Resources
 import android.os.LocaleList
 import androidx.annotation.StringRes
 import com.eggfine.hypergo.R
+import com.eggfine.hypergo.data.AppTheme
 import com.eggfine.hypergo.hook.core.StatusBarCatalog
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
@@ -39,6 +40,8 @@ data class SearchableFeature(
     val tab: HyperGoTab? = null,
     /** Stands for all of [targetPage], which has no row with this title. */
     val opensPage: Boolean = false,
+    /** The themes of the app in which [targetPage] has the row, if not in all. */
+    val themes: Set<AppTheme>? = null,
     /** Made from the catalog, see [FeatureSearchIndex.otherSettings]. */
     internal val isGenerated: Boolean = false,
     /** Names the part of the page in the results where the catalog has no group for it. */
@@ -2915,7 +2918,13 @@ object FeatureSearchIndex {
             titleRes = R.string.light_effect,
             keywordsRes = R.string.search_kw_app_light_effect,
             targetPage = HyperGoSubPage.APPEARANCE,
-            opensPage = true
+            themes = setOf(AppTheme.GLASS, AppTheme.CLASSIC)
+        ),
+        SearchableFeature(
+            id = "app_light_area",
+            titleRes = R.string.light_area,
+            targetPage = HyperGoSubPage.APPEARANCE,
+            themes = setOf(AppTheme.CLASSIC)
         ),
         SearchableFeature(
             id = "app_festive_effect",
