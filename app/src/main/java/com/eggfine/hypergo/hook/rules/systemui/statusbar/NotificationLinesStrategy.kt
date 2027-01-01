@@ -59,7 +59,7 @@ class NotificationLinesStrategy : HookStrategy {
         }
 
         val relayout = Runnable { containers.toList().forEach { it.requestLayout() } }
-        config.addOnChangeListener { mainHandler.post(relayout) }
+        config.observeStatusBar(RefreshOn::notificationLines) { mainHandler.post(relayout) }
         DualRowHosts.addSecondRowListener { mainHandler.post(relayout) }
         DualRowHosts.addNotificationIndentListener { mainHandler.post(relayout) }
         return handles

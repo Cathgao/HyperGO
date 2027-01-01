@@ -269,7 +269,7 @@ class IconTunerAndOrderStrategy : HookStrategy {
         }
 
         // 6. Live preference listener: rebuild block lists, re-sync IconManagers, and reorder slots + child views!
-        config.addOnChangeListener { sb ->
+        config.observeStatusBar(RefreshOn::icons) { sb ->
             if (utilsCls != null) {
                 applyStaticBlockLists(utilsCls, sb)
             }

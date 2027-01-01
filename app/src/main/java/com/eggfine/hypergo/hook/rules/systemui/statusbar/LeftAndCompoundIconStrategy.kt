@@ -350,7 +350,7 @@ class LeftAndCompoundIconStrategy : HookStrategy {
         SystemHiddenIcons.onChanged = { mainHandler.post { reconcileCompoundIcons(config.statusBar) } }
 
         // 7. Live preference updates for both Left Container and Compound Icon
-        config.addOnChangeListener { sb ->
+        config.observeStatusBar(RefreshOn::icons) { sb ->
             mainHandler.post {
                 syncLeftContainerState(classLoader, sb)
                 reconcileCompoundIcons(sb)

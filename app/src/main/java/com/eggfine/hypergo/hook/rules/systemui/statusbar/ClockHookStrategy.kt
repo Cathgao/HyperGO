@@ -349,7 +349,7 @@ class ClockHookStrategy : HookStrategy {
             }
         }
 
-        config.addOnChangeListener { sb ->
+        config.observeStatusBar(RefreshOn::clock) { sb ->
             latestConfig = sb
             StatusBarFontHelper.update(sb)
             mainHandler.post {

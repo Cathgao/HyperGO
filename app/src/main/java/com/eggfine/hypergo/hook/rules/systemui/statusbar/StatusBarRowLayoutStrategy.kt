@@ -111,7 +111,7 @@ class StatusBarRowLayoutStrategy : HookStrategy {
         // With two rows, this one moves up to make room for the other.
         DualRowHosts.addSecondRowListener { mainHandler.post { applyAll(rowConfig(config)) } }
 
-        config.addOnChangeListener {
+        config.observeStatusBar(RefreshOn::rows) {
             mainHandler.post {
                 val sb = rowConfig(config)
                 applyAll(sb)
