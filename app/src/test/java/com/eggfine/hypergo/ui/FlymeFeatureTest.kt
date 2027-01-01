@@ -6,6 +6,7 @@ import com.eggfine.hypergo.hook.core.FlymeConfig
 import com.eggfine.hypergo.hook.core.GestureNavConfig
 import com.eggfine.hypergo.ui.screens.modules.ramp
 import com.eggfine.hypergo.ui.catalog.SettingCatalog
+import java.io.File
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -47,6 +48,16 @@ class FlymeFeatureTest {
         for (entry in bar + flyme) assertEquals(HyperGoSubPage.FLYME_MBACK, flymeDestination(entry))
         val state = HyperGoUiState(system = SystemModulesConfig(gestureNav = GestureNavConfig(mBackEnabled = true, mBackWidth = 100)))
         assertEquals(1, state.activeCounts[HyperGoSubPage.GESTURE_BAR])
+    }
+
+    /** The system picks between the two by its own theme, which need not be that of the app. */
+    @Test fun picturesWithADarkVersionAreReadByTheThemeOfTheApp() {
+        val names = listOf("drawable-night-nodpi", "raw-night").flatMap { File("src/main/res/$it").list().orEmpty().toList() }
+            .map { it.substringBefore('.') }.distinct()
+        assertTrue(names.size >= 11)
+        val direct = Regex("Resource\\(\\s*R\\.(?:drawable|raw)\\.(?:${names.joinToString("|")})\\b")
+        val wrong = File("src/main/java").walk().filter { it.extension == "kt" }.filter { direct.containsMatchIn(it.readText()) }.map { it.name }.toList()
+        assertEquals(emptyList<String>(), wrong)
     }
 
     @Test fun flightEasingStopsAtTheEdges() {

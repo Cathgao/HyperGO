@@ -26,8 +26,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.withTransform
-import androidx.compose.ui.res.imageResource
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -42,7 +40,7 @@ internal fun FlymeDiagram(page: HyperGoSubPage, modifier: Modifier) {
     val colors = LocalHyperGoColors.current
     val blue = colors.accent
     if (page == HyperGoSubPage.FLYME_MBACK) {
-        val nav = ImageBitmap.imageResource(R.drawable.flyme_nav_preview)
+        val nav = themedPicture(R.drawable.flyme_nav_preview)
         Canvas(modifier) {
             val h = nav.width * 64 / 112
             val w = min(size.width, size.height * 1.75f).toInt()
@@ -60,8 +58,8 @@ internal fun FlymeDiagram(page: HyperGoSubPage, modifier: Modifier) {
         // Match the 60 x 108 dp scene drawings shipped by SystemUITools.
         val phone = Modifier.size(60.dp, 108.dp)
         when (page) {
-            HyperGoSubPage.FLYME_LIGHT -> Image(painterResource(R.drawable.flyme_scene_link), null, phone)
-            HyperGoSubPage.FLYME_CORNER -> Image(painterResource(R.drawable.flyme_corner_preview), null,
+            HyperGoSubPage.FLYME_LIGHT -> Image(themedPicture(R.drawable.flyme_scene_link), null, phone)
+            HyperGoSubPage.FLYME_CORNER -> Image(themedPicture(R.drawable.flyme_corner_preview), null,
                 Modifier.size(52.dp, 108.dp).clip(RoundedCornerShape(8.dp)))
             else -> PreviewPhone(page, phone)
         }

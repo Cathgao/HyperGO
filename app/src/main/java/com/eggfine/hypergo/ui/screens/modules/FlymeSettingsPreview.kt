@@ -1,6 +1,8 @@
 package com.eggfine.hypergo.ui.screens.modules
 
 import android.animation.ValueAnimator
+import android.content.res.Configuration
+import android.content.res.Resources
 import android.graphics.ImageDecoder
 import android.graphics.drawable.AnimatedImageDrawable
 import android.widget.ImageView
@@ -19,8 +21,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -75,13 +80,31 @@ internal fun NavigationModes(enabled: Boolean, change: (Boolean) -> Unit) {
     }
 }
 
+/** The drawings have a dark version of their own. It goes by the theme of this app, which need not be that of the phone. */
+@Composable
+internal fun themedResources(): Resources {
+    val context = LocalContext.current
+    val resources = LocalResources.current
+    val configuration = LocalConfiguration.current
+    val night = if (LocalIsDarkTheme.current) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
+    return remember(context, resources, configuration, night) {
+        if (configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == night) resources
+        else context.createConfigurationContext(Configuration().apply { uiMode = night }).resources
+    }
+}
+
+@Composable
+internal fun themedPicture(@DrawableRes id: Int): ImageBitmap {
+    val resources = themedResources()
+    return remember(resources, id) { ImageBitmap.imageResource(resources, id) }
+}
+
 /** The frames are the phone's original PAG bitmap sequence repackaged as animated WebP. */
 @Composable
 private fun NavigationMovie(selected: Boolean, @RawRes movie: Int, @DrawableRes cover: Int) {
-    val resources = LocalResources.current
-    val dark = LocalIsDarkTheme.current
+    val resources = themedResources()
     val run = selected && ValueAnimator.areAnimatorsEnabled()
-    val animation by produceState<AnimatedImageDrawable?>(null, run, movie, resources, dark) {
+    val animation by produceState<AnimatedImageDrawable?>(null, run, movie, resources) {
         value = null
         if (run) value = withContext(Dispatchers.IO) {
             runCatching {
@@ -104,7 +127,7 @@ private fun NavigationMovie(selected: Boolean, @RawRes movie: Int, @DrawableRes 
                 onPauseOrDispose { drawable.stop() }
             }
         } else {
-            Image(painterResource(cover), null, Modifier.fillMaxSize(),
+            Image(themedPicture(cover), null, Modifier.fillMaxSize(),
                 contentScale = androidx.compose.ui.layout.ContentScale.FillBounds)
         }
     }
@@ -134,7 +157,7 @@ internal fun SceneChooser(selected: Set<WindowScene>, update: (Set<WindowScene>)
                         .toggleable(check, role = Role.Checkbox) { update(if (it) selected + scene else selected - scene) }
                         .padding(top = 15.dp, bottom = 18.dp, start = 8.dp, end = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally) {
-                        Image(painterResource(graphic), null, Modifier.size(60.dp, 108.dp))
+                        Image(themedPicture(graphic), null, Modifier.size(60.dp, 108.dp))
                         Text(stringResource(scene.label()), Modifier.widthIn(max = 100.dp).padding(top = 9.dp),
                             color = c.primaryText, fontSize = 13.sp, lineHeight = 17.sp,
                             textAlign = TextAlign.Center, fontWeight = FontWeight.Medium)
