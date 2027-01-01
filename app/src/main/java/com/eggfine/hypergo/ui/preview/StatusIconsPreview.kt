@@ -61,17 +61,20 @@ internal val END_GAP = 3.5.dp
 
 /**
  * How a part of a [FittingRow] gets its space. Those with a lower [turn] come first, and a part without a share comes third.
- * [isGroup] are made of several parts themselves, so they can make do with the space that is left at their turn.
+ * [shrinks] are those that make do with the space that is left at their turn.
  */
-internal enum class RowShare(val turn: Int, val isGroup: Boolean = false) {
+internal enum class RowShare(val turn: Int, val shrinks: Boolean = false) {
     /** Always stays: the clock, the battery and what System UI has room set aside for next to it. */
     KEPT(0),
-    KEPT_GROUP(0, isGroup = true),
+    KEPT_GROUP(0, shrinks = true),
 
     /** System UI lets these reach under the camera rather than leave them out. Here they only go after all other icons. */
     SIGNAL(1),
-    GROUP(2, isGroup = true),
-    NOTIFICATIONS(3, isGroup = true)
+    SHRINKS(2, shrinks = true),
+
+    /** Leaves its space to the others if it has no room. */
+    OPTIONAL(2),
+    NOTIFICATIONS(3, shrinks = true)
 }
 
 /** The parts of a row that always stay, and the others, as they take their space. In the second row, only the place counts. */
@@ -94,8 +97,8 @@ internal fun FittingRow(
     val parts = arrayOfNulls<Placeable>(measurables.size)
     val shares = measurables.map { it.layoutId as? RowShare }
     val (kept, others) = turnsOf(shares, isAtStart, isSecondRow)
-    val shown = partsWithRoom(kept, others, constraints.maxWidth, gap) { index, left ->
-        val most = if (shares[index]?.isGroup == true) left else Constraints.Infinity
+    val shown = partsWithRoom(kept, others, constraints.maxWidth, gap, { !isSecondRow && shares[it] == RowShare.OPTIONAL }) { index, left ->
+        val most = if (shares[index]?.shrinks == true) left else Constraints.Infinity
         measurables[index].measure(Constraints(maxWidth = most, maxHeight = constraints.maxHeight)).also { parts[index] = it }.width
     }.sorted().mapNotNull { parts[it] }
     val wanted = shown.sumOf { it.width } + gap * (shown.size - 1).coerceAtLeast(0)
@@ -112,16 +115,24 @@ internal fun FittingRow(
 
 /**
  * All [kept] parts, and those of the [others] that have room next to them in [space], in the order from the edge of the screen
- * to the camera. [widthIn] tells how wide one gets with the space that is left at its turn.
+ * to the camera. Behind one without room there is nothing more, unless it [isOptional]. [widthIn] tells how wide one gets with the
+ * space that is left at its turn.
  */
-internal fun partsWithRoom(kept: List<Int>, others: List<Int>, space: Int, gap: Int, widthIn: (part: Int, left: Int) -> Int): List<Int> {
+internal fun partsWithRoom(
+    kept: List<Int>,
+    others: List<Int>,
+    space: Int,
+    gap: Int,
+    isOptional: (part: Int) -> Boolean = { false },
+    widthIn: (part: Int, left: Int) -> Int
+): List<Int> {
     val shown = mutableListOf<Int>()
     var used = 0
     for (part in kept + others) {
         val left = if (space == Constraints.Infinity) space else (space - used).coerceAtLeast(0)
         val width = widthIn(part, left)
         if (width == 0) continue
-        if (width > left && part !in kept) break
+        if (width > left && part !in kept) if (isOptional(part)) continue else break
         shown += part
         used += width + gap
     }
@@ -139,10 +150,10 @@ internal fun StartIcons(config: StatusBarConfig, now: StatusBarNow, color: Color
     Box(Modifier.layoutId(RowShare.KEPT)) {
         TrueClockCanvas(config = config, nowMillis = now.millis, color = color, scale = scale, remoteVer = now.remoteVer)
     }
-    if (config.showsBatteryDetail(BatteryDetailPlace.AFTER_CLOCK)) TrueBatteryDetailLabel(config, now.battery, color, scale, now.remoteVer, Modifier)
+    if (config.showsBatteryDetail(BatteryDetailPlace.AFTER_CLOCK)) TrueBatteryDetailLabel(config, now.battery, color, scale, now.remoteVer, Modifier.layoutId(RowShare.OPTIONAL))
 
     val leftSlots = StatusIconRules.leftSlots(config)
-    IconGroup(scale, RowShare.GROUP) { now.icons.filter { it in leftSlots }.forEach { StatusSlot(it, config, now, color, scale) } }
+    IconGroup(scale, RowShare.SHRINKS) { now.icons.filter { it in leftSlots }.forEach { StatusSlot(it, config, now, color, scale) } }
     if (now.notifications != null) NotificationIcons(config, now.notifications, color, scale)
 }
 

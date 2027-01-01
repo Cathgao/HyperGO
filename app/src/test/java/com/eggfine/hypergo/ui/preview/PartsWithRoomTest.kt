@@ -32,6 +32,12 @@ class PartsWithRoomTest {
     }
 
     @Test
+    fun `what is optional leaves its space to those behind it`() {
+        val widths = listOf(20, 60, 20, 60, 5)
+        assertEquals(listOf(0, 2), partsWithRoom(listOf(0), listOf(1, 2, 3, 4), 50, 4, { it == 1 }) { part, _ -> widths[part] })
+    }
+
+    @Test
     fun `each part is told how much space is left for it`() {
         val left = mutableListOf<Int>()
         partsWithRoom(listOf(2), listOf(0, 1), 100, 4) { part, space -> left += space; (part + 1) * 10 }
@@ -44,7 +50,7 @@ class PartsWithRoomTest {
         assertEquals(listOf(4, 3) to listOf(1, 2, 0), turnsOf(shares, isAtStart = false, isSecondRow = false))
         // A text after the battery has its place before the icons get theirs.
         assertEquals(listOf(2, 1) to listOf(0), turnsOf(listOf(null, RowShare.KEPT_GROUP, RowShare.KEPT), isAtStart = false, isSecondRow = false))
-        val left = listOf(RowShare.KEPT, RowShare.NOTIFICATIONS, RowShare.GROUP, null)
+        val left = listOf(RowShare.KEPT, RowShare.NOTIFICATIONS, RowShare.SHRINKS, null)
         assertEquals(listOf(0) to listOf(2, 3, 1), turnsOf(left, isAtStart = true, isSecondRow = false))
     }
 

@@ -69,7 +69,12 @@ internal fun DualRowZone(
 
         @Composable
         fun Part(item: RowItem) {
-            val place = if (item.isAtBattery()) Modifier.layoutId(RowShare.KEPT) else Modifier
+            val place = when {
+                item.isAtBattery() -> Modifier.layoutId(RowShare.KEPT)
+                // Here a text is cut off where the space ends.
+                zone == RowZone.TOP_LEFT -> Modifier.layoutId(RowShare.SHRINKS)
+                else -> Modifier
+            }
             if (showDetail && item == detailBefore) TrueBatteryDetailLabel(config, snapshot, color, scale, remoteVer)
             when (item) {
                 RowItem.Clock -> {
@@ -80,7 +85,7 @@ internal fun DualRowZone(
                         SegmentTextPreview(text, nowMillis, color, scale, typeface, modifier = place)
                     }
                     if (config.showsBatteryDetail(BatteryDetailPlace.AFTER_CLOCK)) {
-                        TrueBatteryDetailLabel(config, snapshot, color, scale, remoteVer, place)
+                        TrueBatteryDetailLabel(config, snapshot, color, scale, remoteVer, if (zone == RowZone.TOP_LEFT) Modifier.layoutId(RowShare.OPTIONAL) else place)
                     }
                 }
 
@@ -130,7 +135,7 @@ internal fun DualRowZone(
             val group = items.drop(next).takeWhile { it.isInGroup() }
             val share = when {
                 RowItem.Battery in group -> RowShare.KEPT_GROUP
-                zone.isTop -> RowShare.GROUP
+                zone.isTop -> RowShare.SHRINKS
                 else -> null
             }
             if (group.isEmpty()) Part(items[next]) else IconGroup(scale, share) { for (item in group) Part(item) }
