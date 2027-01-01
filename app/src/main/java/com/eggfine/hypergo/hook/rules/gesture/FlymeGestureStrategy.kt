@@ -32,6 +32,7 @@ import java.util.concurrent.Executors
 class FlymeGestureStrategy : HookStrategy {
     override val id = "flyme_gestures"
     override val targetPackage = "com.android.systemui"
+    override val helpers: List<Class<*>> get() = listOf(FlymeWindows::class.java, FlymeEdgeHandles::class.java, EdgeHandle::class.java, FlymePalette::class.java)
     override fun isEnabled(config: HookConfigStore) = config.moduleEnabled
 
     private val main = Handler(Looper.getMainLooper())

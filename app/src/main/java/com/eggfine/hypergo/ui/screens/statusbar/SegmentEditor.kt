@@ -24,7 +24,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text as M3Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -57,6 +59,7 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoColorItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoDialogButton
 import com.eggfine.hypergo.ui.designsystem.HyperGoDialogTextField
 import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
+import com.eggfine.hypergo.ui.designsystem.HyperGoDraggableReorderList
 import com.eggfine.hypergo.ui.designsystem.HyperGoDropdownItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoSliderItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
@@ -84,18 +87,42 @@ fun SegmentTextEditor(code: String, onCodeChange: (String) -> Unit) {
     val text = remember(code) { SegmentCodec.decode(code).text }
     var editing by remember { mutableStateOf<Int?>(null) }
     var showCode by remember { mutableStateOf(false) }
+    var reordering by remember { mutableStateOf(false) }
+    // Counts up with every segment that is opened, also while the sheet still slides out from the last one.
+    var opened by remember { mutableIntStateOf(0) }
+    var hasUnsavedText by remember { mutableStateOf(false) }
+    val feedback = LocalHyperGoFeedback.current
+    val duplicated = stringResource(R.string.segment_duplicated)
+    val discarded = stringResource(R.string.segment_text_discarded)
     fun update(changed: SegmentText) = onCodeChange(SegmentCodec.encode(changed))
+    fun open(index: Int) {
+        opened++
+        hasUnsavedText = false
+        editing = index
+    }
 
     val now = rememberNow(if (SegmentTokens.paceOf(text) == SegmentTokens.Pace.SECOND) 1000L else 3000L)
     TextPreviewBox(text, now)
 
-    text.segments.forEachIndexed { index, segment ->
+    val canReorder = text.segments.size > 1
+    if (reordering && canReorder) {
+        HyperGoDivider()
+        SegmentOrder(text) { update(text.copy(segments = it)) }
+    } else text.segments.forEachIndexed { index, segment ->
         HyperGoDivider()
         HyperGoActionItem(
             title = segment.text.ifBlank { stringResource(R.string.segment_empty) },
             summary = segmentSummary(segment, isLast = index == text.segments.lastIndex),
             trailingText = rememberRendered(segment.text, now),
-            onClick = { editing = index }
+            onClick = { open(index) }
+        )
+    }
+    if (canReorder) {
+        HyperGoDivider()
+        HyperGoActionItem(
+            title = stringResource(if (reordering) R.string.collapse_order_list else R.string.segment_order),
+            summary = if (reordering) stringResource(R.string.drag_handle_or_long_press_item) else null,
+            onClick = { reordering = !reordering }
         )
     }
     HyperGoDivider()
@@ -103,7 +130,7 @@ fun SegmentTextEditor(code: String, onCodeChange: (String) -> Unit) {
         title = stringResource(R.string.segment_add),
         onClick = {
             update(text.copy(segments = text.segments + TextSegment("{HH:mm}")))
-            editing = text.segments.size
+            open(text.segments.size)
         }
     )
     if (text.lineCount > 1) {
@@ -141,27 +168,40 @@ fun SegmentTextEditor(code: String, onCodeChange: (String) -> Unit) {
     HyperGoBottomSheet(
         show = index != null && index in text.segments.indices,
         title = stringResource(R.string.segment_edit),
-        onDismiss = { editing = null }
+        onDismiss = {
+            editing = null
+            if (hasUnsavedText) feedback(discarded)
+            hasUnsavedText = false
+        }
     ) {
         // The sheet keeps its last content while it slides out.
         var shown by remember { mutableIntStateOf(index ?: 0) }
         if (index != null) shown = index
         val segment = text.segments.getOrNull(shown) ?: return@HyperGoBottomSheet
-        SegmentSettings(
-            segment = segment,
-            preview = { TextPreviewBox(text, now) },
-            position = shown,
-            count = text.segments.size,
-            onChange = { changed -> update(text.copy(segments = text.segments.toMutableList().also { it[shown] = changed })) },
-            onMove = { to ->
-                update(text.copy(segments = text.segments.toMutableList().also { it.add(to, it.removeAt(shown)) }))
-                editing = to
-            },
-            onDelete = {
-                editing = null
-                update(text.copy(segments = text.segments.filterIndexed { i, _ -> i != shown }))
-            }
-        )
+        key(opened) {
+            SegmentSettings(
+                segment = segment,
+                preview = { TextPreviewBox(text, now) },
+                position = shown,
+                count = text.segments.size,
+                onUnsavedTextChange = { hasUnsavedText = it },
+                onChange = { changed -> update(text.copy(segments = text.segments.toMutableList().also { it[shown] = changed })) },
+                onMove = { to ->
+                    update(text.copy(segments = text.segments.toMutableList().also { it.add(to, it.removeAt(shown)) }))
+                    editing = to
+                },
+                onDuplicate = {
+                    update(text.withCopyOf(shown))
+                    editing = shown + 1
+                    feedback(duplicated)
+                },
+                onDelete = {
+                    editing = null
+                    hasUnsavedText = false
+                    update(text.copy(segments = text.segments.filterIndexed { i, _ -> i != shown }))
+                }
+            )
+        }
     }
 
     HyperGoBottomSheet(
@@ -176,22 +216,51 @@ fun SegmentTextEditor(code: String, onCodeChange: (String) -> Unit) {
     }
 }
 
+/** The segments as a list to drag. Its buttons do the same for screen readers. */
+@Composable
+private fun SegmentOrder(text: SegmentText, onChange: (List<TextSegment>) -> Unit) {
+    // Two segments can be equal, so each gets a number that stays with it while it is dragged.
+    fun numbered() = text.segments.mapIndexed { index, segment -> index to segment }
+    var order by remember { mutableStateOf(numbered()) }
+    LaunchedEffect(text) {
+        // What was dragged comes back a moment later. Anything else was changed somewhere else, like by a preset.
+        delay(300L)
+        if (order.map { it.second } != text.segments) order = numbered()
+    }
+    val empty = stringResource(R.string.segment_empty)
+    HyperGoDraggableReorderList(
+        items = order.map { (number, segment) -> "$number" to segment.text.ifBlank { empty } },
+        onMove = { from, to ->
+            order = order.moved(from, to)
+            onChange(order.map { it.second })
+        }
+    )
+}
+
 @Composable
 private fun SegmentSettings(
     segment: TextSegment,
     preview: @Composable () -> Unit,
     position: Int,
     count: Int,
+    onUnsavedTextChange: (Boolean) -> Unit,
     onChange: (TextSegment) -> Unit,
     onMove: (Int) -> Unit,
+    onDuplicate: () -> Unit,
     onDelete: () -> Unit
 ) {
-    var field by remember(position) { mutableStateOf(TextFieldValue(segment.text, TextRange(segment.text.length))) }
+    // Moving the segment keeps what was typed, as that may not be saved yet.
+    var field by remember { mutableStateOf(TextFieldValue(segment.text, TextRange(segment.text.length))) }
     val invalid = remember(field.text) { SegmentTokens.invalidTokens(field.text) }
+    val unclosed = remember(field.text) { hasUnclosedToken(field.text) }
 
     fun setText(value: TextFieldValue) {
         field = value
-        if (value.text != segment.text) onChange(segment.copy(text = value.text.replace("\n", " ")))
+        val typed = value.text.replace("\n", " ")
+        // The status bar would show a wrong token the way it was typed.
+        val canSave = typed == segment.text || isSavable(typed)
+        onUnsavedTextChange(!canSave)
+        if (canSave && typed != segment.text) onChange(segment.copy(text = typed))
     }
 
     preview()
@@ -208,14 +277,17 @@ private fun SegmentSettings(
             )
             if (invalid.isNotEmpty()) {
                 SmallText(stringResource(R.string.segment_invalid_token, "{${invalid.first()}}"), isError = true)
+            } else if (unclosed) {
+                SmallText(stringResource(R.string.segment_unclosed_token), isError = true)
             } else if (remember(field.text) { SegmentTokens.needsWeather(field.text) }) {
                 SmallText(stringResource(R.string.segment_weather_hint))
             }
+            // Older versions saved wrong tokens as well. Such a text is in use, so only a change to it is unsaved.
+            if ((invalid.isNotEmpty() || unclosed) && field.text != segment.text) {
+                SmallText(stringResource(R.string.segment_text_unsaved), isError = true)
+            }
         }
-        TokenChips { token ->
-            val at = field.selection.end.coerceIn(0, field.text.length)
-            setText(TextFieldValue(field.text.substring(0, at) + token + field.text.substring(at), TextRange(at + token.length)))
-        }
+        TokenChips { token -> setText(field.withToken(token)) }
         HyperGoSliderItem(
             title = stringResource(R.string.font_size),
             value = segment.sizeSp,
@@ -315,6 +387,14 @@ private fun SegmentSettings(
         ) {
             HyperGoDialogButton(stringResource(R.string.move_up), { onMove(position - 1) }, Modifier.weight(1f), enabled = position > 0)
             HyperGoDialogButton(stringResource(R.string.move_down), { onMove(position + 1) }, Modifier.weight(1f), enabled = position < count - 1)
+        }
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            HyperGoDialogButton(stringResource(R.string.segment_duplicate), onDuplicate, Modifier.weight(1f))
             HyperGoDialogButton(stringResource(R.string.segment_delete), onDelete, Modifier.weight(1f), isDestructive = true, enabled = count > 1)
         }
     }

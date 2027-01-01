@@ -144,7 +144,8 @@ object Sharing {
             isBackup = true,
             withOthers = others.isNotEmpty(),
             alive = if (aliveDiffers) backup.alive else emptyMap(),
-            withAlive = aliveDiffers
+            withAlive = aliveDiffers,
+            skippedCount = backup.skipped
         )
     }
 
@@ -187,6 +188,8 @@ data class ImportDraft(
     val wallpapers: List<AliveDesign> = emptyList(),
     val selectedWallpapers: Set<String> = emptySet(),
     val unknownCount: Int = 0,
+    /** Only for a backup: values that do not fit their setting. */
+    val skippedCount: Int = 0,
     /** Only for a backup: what is not a setting of a page, like the appearance of HyperGO. */
     val backup: BackupContent? = null,
     val withOthers: Boolean = false,
