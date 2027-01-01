@@ -69,6 +69,9 @@ import java.util.WeakHashMap
 class DualRowStatusBarStrategy : HookStrategy {
     override val id: String = "statusbar_dual_row"
     override val targetPackage: String = "com.android.systemui"
+    override val helpers: List<Class<*>> get() = listOf(DualRowBar::class.java)
+
+    override fun switchedOff(config: StatusBarConfig) = config.copy(dualRowEnabled = false)
 
     private val mainHandler = Handler(Looper.getMainLooper())
     private val bars = WeakHashMap<ViewGroup, DualRowBar>()
@@ -119,7 +122,7 @@ class DualRowStatusBarStrategy : HookStrategy {
             hookShade(module, classLoader, controller, callback)?.let { handles.add(it) }
         }
 
-        config.addOnChangeListener {
+        config.observeStatusBar(RefreshOn::dualRow) {
             mainHandler.post { bars.keys.toList().forEach { sync(it) } }
             if (it.dualRowEnabled && bars.isEmpty()) attachedRoot?.let { root -> sync(root) }
         }
@@ -519,6 +522,7 @@ private class DualRowBar(
             val content = contentOf[item] ?: continue
             val color = if (content.onStartSide) clock.currentTextColor else batteryColor
             if (view.currentTextColor != color) view.setTextColor(color)
+            if (content.text.hasColorsOnLight) view.backgroundLight = BackgroundLight.of(if (content.onStartSide) clock else battery)
             if (content.inFirstRow) {
                 val visible = island == null || !overlaps(view, island)
                 view.alpha = when {
@@ -727,7 +731,7 @@ private class DualRowBar(
             // A text that had nothing but the weather takes its gap to the next one along.
             view.visibility = if (hasLostAll && item != RowItem.Clock) View.GONE else View.VISIBLE
             view.show(
-                content = SegmentRenderer.build(text, now, locale, battery, weather, scale),
+                content = SegmentRenderer.build(text, now, locale, battery, weather, scale) { view.backgroundLight },
                 lines = text.lineCount,
                 align = text.align,
                 spacing = text.lineSpacing,

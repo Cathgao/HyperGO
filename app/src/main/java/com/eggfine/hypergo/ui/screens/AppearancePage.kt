@@ -51,6 +51,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.eggfine.hypergo.HyperGoApp
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.AppTheme
 import com.eggfine.hypergo.data.Appearance
@@ -68,6 +69,7 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoScaffold
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.HyperGoSegmentedTabs
 import com.eggfine.hypergo.ui.designsystem.LocalIsDarkTheme
+import com.eggfine.hypergo.ui.designsystem.LocalReplaceWithUndo
 import com.eggfine.hypergo.ui.designsystem.MainTopBar
 import com.eggfine.hypergo.ui.festive.rememberFestivity
 import com.eggfine.hypergo.ui.festive.LocalFestivity
@@ -192,9 +194,12 @@ internal fun AppearancePage(
         val default = Appearance.defaultFor(appearance.theme)
         if (appearance != default) {
             item(key = "restore") {
+                val replace = LocalReplaceWithUndo.current
                 TextButton(
                     text = stringResource(R.string.appearance_restore),
-                    onClick = { onAppearanceChange(default) },
+                    onClick = {
+                        replace(HyperGoApp.str(R.string.setting_restored_to_default, HyperGoApp.str(R.string.appearance))) { onAppearanceChange(default) }
+                    },
                     colors = ButtonDefaults.textButtonColors(
                         color = MiuixTheme.colorScheme.surfaceContainer,
                         textColor = MiuixTheme.colorScheme.primary

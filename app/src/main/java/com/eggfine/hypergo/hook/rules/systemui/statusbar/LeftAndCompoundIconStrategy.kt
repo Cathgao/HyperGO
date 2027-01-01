@@ -350,7 +350,7 @@ class LeftAndCompoundIconStrategy : HookStrategy {
         SystemHiddenIcons.onChanged = { mainHandler.post { reconcileCompoundIcons(config.statusBar) } }
 
         // 7. Live preference updates for both Left Container and Compound Icon
-        config.addOnChangeListener { sb ->
+        config.observeStatusBar(RefreshOn::icons) { sb ->
             mainHandler.post {
                 syncLeftContainerState(classLoader, sb)
                 reconcileCompoundIcons(sb)
@@ -361,10 +361,8 @@ class LeftAndCompoundIconStrategy : HookStrategy {
     }
 
     private fun getEffectiveLeftSlots(sb: StatusBarConfig): Set<String> {
-        if (!sb.leftContainerEnabled) return emptySet()
-        if (sb.leftContainerUnlockedOnly && isKeyguardShowing()) return emptySet()
-        if (sb.leftContainerSlots.isEmpty()) return emptySet()
-        return sb.leftContainerSlots - sb.leftContainerBlockSlots
+        val slots = StatusIconRules.leftSlots(sb)
+        return if (slots.isNotEmpty() && sb.leftContainerUnlockedOnly && isKeyguardShowing()) emptySet() else slots
     }
 
     private fun filterOf(group: IconGroup, sb: StatusBarConfig): SlotFilter {

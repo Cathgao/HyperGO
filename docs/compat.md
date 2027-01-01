@@ -66,6 +66,30 @@ val hasAppForKind = method("aicr_copy_type_ready", BOOLEAN, listOf(CONTEXT, INT)
 
 结果在 `app/src/test/resources/compat`，每个应用一个文件，写着每个版本里每样东西叫什么、靠哪条写法找到。排查问题时也可以直接查它。
 
+## 没混淆的名字
+
+系统界面、系统框架里的大多数类、方法、字段没有混淆，功能代码直接写名字，写错或被系统改掉时不会报错，只是没有效果。这些名字由 `names.py` 核对，不需要手机，也不用编译，约一分钟：
+
+```
+python tools/compat/names.py            列出哪个文件哪一行的哪个名字，在哪个版本里没有
+python tools/compat/names.py --write    把名字和所在版本记到 app/src/test/resources/system_names/names.txt
+```
+
+系统更新后先用 `archive.py` 收进新版本，再跑它，`MISSING` 就是会失效的地方。
+
+`SystemNamesTest` 每次编译都会核对：代码里出现清单没有的名字，或最新版本已经没有的名字，测试会失败并指出是哪一个。处理办法：
+
+1. 名字是对的：跑 `names.py --write`，把清单一起提交。
+2. 故意写的，比如旧系统的后备写法、不在归档里的模块：在同目录的 `exempt.txt` 加一行，写明文件、种类、名字和理由。代码不再用到时，这一行也要删，否则测试失败。
+
+`patterns.txt` 是从代码里认出名字的规则，脚本和测试共用。新加了包装函数（把名字当参数传进去再查找）时，在这里补一条。运行时才拼出来的名字认不出来，不会报错，也就没有核对到。清单只有名字，不包含系统的代码。
+
+除了应用，`archive.py` 还收系统的几个 jar。窗口和单手模式在 `Miui-WindowManager-Shell.jar`，电话相关的在几个 `telephony-common.jar`。以前的归档不用重做，从同一版本的固件里取出这几个文件放进一个文件夹就能补上：
+
+```
+python tools/compat/archive.py --from 文件夹 --system OS4.0.10
+```
+
 ## 防止误删
 
 `CompatLedgerTest` 每次编译都会拿代码和这份记录对照。删掉或改掉某个版本还需要的写法，测试会失败，并指出是哪个应用的哪个版本。确实要改时，先用 `check.py` 证明旧版本仍然能找到，再用 `--write` 更新记录；有任何一项丢失时它会拒绝写入，除非加上 `--lose`。

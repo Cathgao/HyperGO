@@ -11,8 +11,10 @@ import android.widget.TextView
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.HookLogger
+import com.eggfine.hypergo.hook.core.HookReport
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import com.eggfine.hypergo.hook.core.StatusBarConfig
+import com.eggfine.hypergo.hook.core.changesShadeClock
 import com.eggfine.hypergo.hook.rules.systemui.HostIds
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
@@ -47,7 +49,7 @@ import kotlin.math.abs
  * the other one in the same frame, without any animation of the size, so it gets the row's transform too.
  */
 class StatusBarRowLayoutStrategy : HookStrategy {
-    override val id: String = "statusbar_row_layout"
+    override val id: String = ID
     override val targetPackage: String = "com.android.systemui"
 
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -111,12 +113,12 @@ class StatusBarRowLayoutStrategy : HookStrategy {
         // With two rows, this one moves up to make room for the other.
         DualRowHosts.addSecondRowListener { mainHandler.post { applyAll(rowConfig(config)) } }
 
-        config.addOnChangeListener {
+        config.observeStatusBar(RefreshOn::rows) {
             mainHandler.post {
                 val sb = rowConfig(config)
                 applyAll(sb)
                 // The shade may already be fully open with no further expansion event.
-                if (sb.centerShadeClock || centered.get() != null) {
+                if (sb.changesShadeClock || centered.get() != null) {
                     lastShade.get()?.let { controller ->
                         runCatching { syncLargeClock(controller, lastExpansion, sb) }
                             .onFailure { HookLogger.warn(module, "shade_clock_refresh_failed", "id=$id", it) }
@@ -316,12 +318,12 @@ class StatusBarRowLayoutStrategy : HookStrategy {
             ) ?: return
         val base = rowClockTransform(controller, large, expansion, sb)
         var pair = centered.get()?.takeUnless { it.released }
-        if (pair != null && (!sb.centerShadeClock || pair.clock !== large)) {
+        if (pair != null && (!sb.changesShadeClock || pair.clock !== large)) {
             pair.release()
             centered.clear()
             pair = null
         }
-        if (sb.centerShadeClock && pair == null) {
+        if (sb.changesShadeClock && pair == null) {
             val host = large.parent as? ViewGroup
             val date = ReflectHelper.getFieldValue<TextView>(header, "notificationDateTime")
                 ?: ReflectHelper.getFieldValue<TextView>(host, "mDateView")
@@ -330,14 +332,14 @@ class StatusBarRowLayoutStrategy : HookStrategy {
                     host, large, date,
                     ReflectHelper.getFieldValue(host, "mCarrierContainer"),
                     ReflectHelper.getFieldValue(host, "mStatusBarPrivacyContainer")
-                )
+                ) { obstacle -> HookReport.remark(id, obstacle?.code) }
                 centered = WeakReference(pair)
             } else if (!warnedMissingHeader) {
                 warnedMissingHeader = true
                 HookLogger.debug { "event=shade_clock_unavailable reason=header_views_missing" }
             }
         }
-        pair?.update(expansion, sb.centerShadeClockScale)
+        pair?.update(expansion, sb.centerShadeClockScale, sb.centerShadeClock)
         if (base != IDENTITY || RowTransforms.isApplied(large)) RowTransforms.attach(large, base)
     }
 
@@ -442,6 +444,7 @@ class StatusBarRowLayoutStrategy : HookStrategy {
     }
 
     companion object {
+        const val ID = "statusbar_row_layout"
         private val IDENTITY = RowTransform(anchorStart = true, scale = 1f, dyPx = 0f)
         const val MIN_SCALE = 0.6f
         const val MAX_SCALE = 1.4f

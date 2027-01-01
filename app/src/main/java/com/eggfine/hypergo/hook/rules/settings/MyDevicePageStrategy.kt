@@ -34,6 +34,7 @@ import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.MyDeviceConfig
 import com.eggfine.hypergo.hook.core.ReflectHelper
+import com.eggfine.hypergo.hook.core.SafeModeFuse
 import com.eggfine.hypergo.ui.light.DeviceSceneRenderer
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
@@ -56,8 +57,9 @@ import kotlin.math.roundToInt
  * Everything is read when the page is opened, so a change shows the next time.
  */
 class MyDevicePageStrategy : HookStrategy {
-    override val id: String = "settings_my_device"
+    override val id: String = ID
     override val targetPackage: String = "com.android.settings"
+    override val helpers: List<Class<*>> get() = listOf(MovingDrawable::class.java)
     override val matchAllSubProcesses: Boolean = true
 
     /** Kept enabled with the module, so that the page can be switched on without restarting the settings. */
@@ -149,10 +151,16 @@ class MyDevicePageStrategy : HookStrategy {
         if (!DeviceTokens.hasTokens(text)) return
         val refresh = object : Runnable {
             override fun run() {
-                if (view.getTag(TAG_LIVE) !== this || !view.isAttachedToWindow) return
-                if (view.isShown) view.text = DeviceTokens.render(view.context, text)
-                view.postDelayed(this, LIVE_INTERVAL_MS)
+                if (!isWanted() || SafeModeFuse.isStopped(ID)) return
+                try {
+                    if (view.isShown) view.text = DeviceTokens.render(view.context, text)
+                } finally {
+                    // One failure must not end the updates.
+                    if (isWanted()) view.postDelayed(this, LIVE_INTERVAL_MS)
+                }
             }
+
+            private fun isWanted() = view.getTag(TAG_LIVE) === this && view.isAttachedToWindow
         }
         view.setTag(TAG_LIVE, refresh)
         if (view.getTag(TAG_WATCHED) != true) {
@@ -472,7 +480,8 @@ class MyDevicePageStrategy : HookStrategy {
                 // Slower phones get a picture instead of moving lights.
                 val utils = page?.javaClass?.classLoader?.let { ReflectHelper.loadClassOrNull(it, "com.android.settings.MiuiUtils") }
                 if (utils == null || ReflectHelper.invokeStaticMethod(utils, "isLiteOrLowDevice") != true) return false
-                val colors = MyDeviceConfig.lightColors(style.backgroundColors, isDark(view.context), turn = 0)
+                val isDark = isDark(view.context)
+                val colors = MyDeviceConfig.lightColors(style.colorsFor(isDark), isDark, turn = 0)
                 view.background = GradientDrawable(
                     GradientDrawable.Orientation.TL_BR,
                     IntArray(4) { Color.argb(colors[it * 4 + 3], colors[it * 4], colors[it * 4 + 1], colors[it * 4 + 2]) }
@@ -489,7 +498,7 @@ class MyDevicePageStrategy : HookStrategy {
         // The page changes from one set to the next and back; the arrays are shared with what it starts with.
         for ((turn, name) in listOf("gradientColors1", "gradientColors2", "gradientColors3").withIndex()) {
             val target = ReflectHelper.getFieldValue<FloatArray>(data, name) ?: continue
-            MyDeviceConfig.lightColors(style.backgroundColors, isDark, turn).copyInto(target, endIndex = minOf(16, target.size))
+            MyDeviceConfig.lightColors(style.colorsFor(isDark), isDark, turn).copyInto(target, endIndex = minOf(16, target.size))
         }
     }
 
@@ -533,6 +542,8 @@ class MyDevicePageStrategy : HookStrategy {
     }
 }
 
+private const val ID = "settings_my_device"
+
 /** A picture in the background of [host] that changes with time while it can be seen. */
 private abstract class MovingDrawable(private val host: View, private val pauseMs: Long) : Drawable() {
     protected var seconds = 0f
@@ -541,17 +552,25 @@ private abstract class MovingDrawable(private val host: View, private val pauseM
 
     private val next = object : Runnable {
         override fun run() {
-            if (host.background !== this@MovingDrawable || !host.isAttachedToWindow || isOver()) return
-            val now = SystemClock.uptimeMillis()
-            val isSeen = host.isShown && host.windowVisibility == View.VISIBLE
-            if (isSeen) {
-                // Goes on where it stopped when the page comes back.
-                seconds += (now - last).coerceAtMost(100L) / 1000f
-                invalidateSelf()
+            if (!isWanted() || isOver() || SafeModeFuse.isStopped(ID)) return
+            var pause = HIDDEN_PAUSE_MS
+            try {
+                val now = SystemClock.uptimeMillis()
+                val isSeen = host.isShown && host.windowVisibility == View.VISIBLE
+                if (isSeen) {
+                    // Goes on where it stopped when the page comes back.
+                    seconds += (now - last).coerceAtMost(100L) / 1000f
+                    invalidateSelf()
+                }
+                last = now
+                if (isSeen) pause = pauseMs
+            } finally {
+                // One failure must not end the movement.
+                if (isWanted()) host.postDelayed(this, pause)
             }
-            last = now
-            host.postDelayed(this, if (isSeen) pauseMs else HIDDEN_PAUSE_MS)
         }
+
+        private fun isWanted() = host.background === this@MovingDrawable && host.isAttachedToWindow
     }
 
     protected open fun isOver(): Boolean = false
@@ -608,7 +627,7 @@ private class TitleDrawable(host: View, private val title: DeviceTitle) : Moving
 
 /** One of the moving backgrounds that HyperGO draws; about 30 pictures a second are enough for them. */
 private class SceneDrawable(host: View, style: MyDeviceConfig, isDark: Boolean) : MovingDrawable(host, pauseMs = 24L) {
-    private val renderer = DeviceSceneRenderer(style.scene, style.backgroundColors, style.sceneShape, isDark)
+    private val renderer = DeviceSceneRenderer(style.scene, style.colorsFor(isDark), style.sceneShape, isDark)
     private val speed = style.backgroundSpeed
     private val paint = Paint().apply { shader = renderer.shader }
 

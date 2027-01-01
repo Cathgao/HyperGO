@@ -4,9 +4,11 @@ import com.eggfine.hypergo.data.MapPreferences
 import com.eggfine.hypergo.data.collectValues
 import com.eggfine.hypergo.hook.core.PrefKeys
 import com.eggfine.hypergo.hook.core.StatusBarConfig
+import com.eggfine.hypergo.hook.core.changesShadeClock
 import com.eggfine.hypergo.hook.core.shadeDatePattern
 import com.eggfine.hypergo.hook.core.shadeTimePattern
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.ShadeClockLayout.Box
+import com.eggfine.hypergo.hook.rules.systemui.statusbar.ShadeClockLayout.Obstacle
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -66,7 +68,10 @@ class ShadeClockLayoutTest {
         assertFalse(good.moveCarrierWithDate)
         assertTrue(time.centerY + good.time.y + time.height * good.time.scale / 2 <= carrier.top - 6f)
         assertTrue(date.top + good.date.y >= 140)
-        assertNull(fit(290))
+        // Less room: the date gets smaller and shares the row, and only then there is no place at all.
+        val tight = requireNotNull(fit(290))
+        assertTrue(tight.moveCarrierWithDate && tight.date.scale < 1f)
+        assertNull(fit(310))
     }
 
     @Test fun compactHeaderKeepsLongLunarDateAndTwoCarriersApart() {
@@ -187,7 +192,7 @@ class ShadeClockLayoutTest {
         val saved = collectValues(original::writeTo)
         assertEquals(1.2f, StatusBarConfig.fromPreferences(MapPreferences(saved)).centerShadeClockScale, 0f)
         for ((value, expected) in listOf(.1f to .7f, 4f to 1.3f, Float.NaN to 1f)) {
-            val read = StatusBarConfig.fromPreferences(MapPreferences(mapOf(PrefKeys.CENTER_SHADE_CLOCK_SCALE to value)))
+            val read = StatusBarConfig.fromPreferences(MapPreferences(mapOf(PrefKeys.SHADE_CLOCK_SCALE to value)))
             assertEquals(expected, read.centerShadeClockScale, 0f)
         }
         val clock = Box(26, 42, 130, 42)
@@ -202,5 +207,115 @@ class ShadeClockLayoutTest {
             assertEquals(195f, clock.left + clock.width * target.time.scale / 2 + target.time.x, .01f)
             assertTrue(date.top + target.date.y >= 32)
         }
+    }
+
+    @Test fun smallerDateComesBeforeGivingUp() {
+        // A two-line date below a tall status bar: 125dp header, 48dp digits.
+        val clock = Box(26, 53, 190, 38)
+        val date = Box(28, 81, 300, 34)
+        fun fit(top: Int) = ShadeClockLayout.fit(360, top, 115, 26, 2f, clock, date, false)
+        assertEquals(1f, fit(44)!!.date.scale, 0f)
+        val small = requireNotNull(fit(54))
+        assertTrue(small.date.scale in .72f..<1f)
+        val dateHeight = date.height * small.date.scale
+        val dateTop = date.centerY + small.date.y - dateHeight / 2
+        val timeTop = clock.centerY + small.time.y - clock.height * small.time.scale / 2
+        assertTrue("$dateTop", dateTop >= 54f - .01f)
+        assertEquals(timeTop - 2f, dateTop + dateHeight, .01f)
+        assertEquals(180f, date.centerX + small.date.x, .01f)
+        assertNull(fit(66))
+    }
+
+    @Test fun dateSizeStaysSteadyAtTheLimit() {
+        val clock = Box(26, 53, 130, 38)
+        val chip = Box(284, 50, 50, 20)
+        var last = 1f
+        fun size(width: Int): Float =
+            requireNotNull(ShadeClockLayout.fit(360, 44, 115, 26, 2f, clock, Box(28, 98, width, 17), false, privacy = chip, lastDateSize = last))
+                .dateSize.also { last = it }
+        // 200 is just as wide as the room beside the chip allows.
+        assertEquals(1f, size(199), 0f)
+        val small = size(201)
+        assertEquals(.93f, small, .001f)
+        for (width in listOf(199, 201, 200, 199)) assertEquals(small, size(width), 0f)
+        assertEquals("with room to spare it is back", 1f, size(196), 0f)
+        for (width in listOf(197, 199)) assertEquals(1f, size(width), 0f)
+        assertTrue(size(225) < small)
+        assertEquals(small, size(208), 0f)
+    }
+
+    @Test fun smallerDateStaysClearOfThePrivacyChip() {
+        val clock = Box(26, 53, 130, 38)
+        val date = Box(28, 98, 220, 17)
+        fun fit(chip: Box?) = ShadeClockLayout.fit(360, 44, 115, 26, 2f, clock, date, false, privacy = chip)
+        assertEquals(1f, fit(null)!!.date.scale, 0f)
+        val placed = requireNotNull(fit(Box(284, 50, 50, 20)))
+        assertTrue(placed.date.scale < 1f)
+        assertTrue(180f + date.width * placed.date.scale / 2 + 4f <= 284f)
+    }
+
+    @Test fun saysWhatIsInTheWay() {
+        val clock = Box(26, 53, 190, 38)
+        val date = Box(28, 98, 96, 17)
+        fun why(top: Int = 44, time: Box = clock, day: Box = date, sim: List<Box> = emptyList(), chip: Box? = null): Obstacle {
+            assertNull(ShadeClockLayout.fit(360, top, 115, 26, 2f, time, day, false, sim, chip))
+            return ShadeClockLayout.obstacle(360, top, 115, 26, 2f, time, day, false, sim, chip, 1f)
+        }
+        assertEquals(Obstacle.PRIVACY, why(chip = Box(200, 44, 134, 71)))
+        assertEquals(Obstacle.TIME, why(time = clock.copy(width = 450)))
+        assertEquals(Obstacle.HEIGHT, why(top = 90))
+        assertEquals(Obstacle.DATE, why(top = 66, day = Box(28, 81, 300, 34)))
+        // Nothing fits above the carrier here, nor between the edges, so both have to share the row.
+        assertEquals(Obstacle.DATE, why(top = 60, day = date.copy(width = 300), sim = listOf(Box(244, 98, 90, 17))))
+        assertEquals(Obstacle.CARRIER, why(top = 60, sim = listOf(Box(154, 98, 180, 17))))
+        for (each in Obstacle.entries) assertEquals(each, Obstacle.of(each.code))
+        assertNull(Obstacle.of(""))
+    }
+
+    @Test fun otherSizeWithoutCenteringKeepsTheStartEdgeAndTheRows() {
+        for (rtl in listOf(false, true)) for (size in listOf(.7f, .85f, 1.15f, 1.3f)) {
+            val clock = Box(if (rtl) 360 - 26 - 130 else 26, 53, 130, 38)
+            val date = Box(if (rtl) 360 - 28 - 96 else 28, 98, 96, 17)
+            val layout = requireNotNull(ShadeClockLayout.resize(360, 44, 26, 2f, clock, date, rtl, size = size))
+            assertFalse(layout.isCentered)
+            assertEquals(size, layout.time.scale, .001f)
+            // SystemUI scales about the start edge, so nothing has to move sideways.
+            assertEquals(0f, layout.time.x, 0f)
+            assertEquals(ShadeClockLayout.Shift(0f, 0f), layout.date)
+            val middle = clock.centerY + layout.time.y
+            val half = clock.height * size / 2
+            assertTrue(middle - half >= 44f - .01f && middle + half <= 96.01f)
+        }
+    }
+
+    @Test fun otherSizeOnlyGrowsIntoFreeSpace() {
+        val clock = Box(26, 53, 130, 38)
+        val date = Box(28, 98, 96, 17)
+        fun scale(top: Int = 44, time: Box = clock, chip: Box? = null, size: Float = 1.3f) =
+            ShadeClockLayout.resize(360, top, 26, 2f, time, date, false, privacy = chip, size = size)?.time?.scale
+        assertNull(scale(size = 1f))
+        assertNull(scale(size = Float.NaN))
+        assertEquals(44f / 38, scale(top = 52)!!, .001f)
+        assertNull(scale(top = 60))
+        assertEquals(308f / 280, scale(time = clock.copy(width = 280))!!, .001f)
+        assertEquals(154f / 130, scale(chip = Box(184, 50, 150, 20))!!, .001f)
+        // Smaller always fits.
+        assertEquals(.7f, scale(top = 60, size = .7f)!!, 0f)
+    }
+
+    @Test fun otherSizeGrowsSteadilyWithTheShade() {
+        for (size in listOf(.7f, 1.3f)) {
+            // NotificationHeaderExpandController: from 14dp to 48dp, in a straight line.
+            val scales = (0..100).map { it / 100f }.map { (14f / 48 + (1 - 14f / 48) * it) * ShadeClockLayout.resizeFactor(it, size) }
+            assertEquals(14f / 48, scales.first(), .001f)
+            assertEquals(size, scales.last(), .001f)
+            assertTrue(scales.zipWithNext().all { (a, b) -> b > a && b - a < .015f })
+        }
+    }
+
+    @Test fun headerIsLeftAloneByDefault() {
+        assertFalse(StatusBarConfig().changesShadeClock)
+        assertTrue(StatusBarConfig(centerShadeClockScale = 1.1f).changesShadeClock)
+        assertEquals(1, StatusBarConfig(centerShadeClockScale = 1.1f).activeFeatureCount() - StatusBarConfig().activeFeatureCount())
     }
 }

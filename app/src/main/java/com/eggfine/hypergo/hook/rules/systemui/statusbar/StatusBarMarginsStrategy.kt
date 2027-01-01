@@ -73,7 +73,7 @@ class StatusBarMarginsStrategy : HookStrategy {
         around(PHONE_BAR, "updateCutoutLocation", 0, Kind.PHONE) { noteBlocks() }
         around(LOCK_SCREEN_BAR, "updatePadding", 1, Kind.LOCK_SCREEN) { noteInsets() }
 
-        config.addOnChangeListener {
+        config.observeStatusBar(RefreshOn::margins) {
             mainHandler.post {
                 val sb = rowConfig(config)
                 bars.removeIf { it.get() == null }

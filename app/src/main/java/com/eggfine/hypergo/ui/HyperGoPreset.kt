@@ -4,8 +4,10 @@ import androidx.annotation.StringRes
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.hook.core.NetworkSpeedStyle
 import com.eggfine.hypergo.hook.core.SignalIconStyle
+import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.WifiIconStyle
 import com.eggfine.hypergo.ui.catalog.ConfigSnapshot
+import com.eggfine.hypergo.ui.catalog.SettingRules
 
 enum class HyperGoPreset(@StringRes val titleRes: Int, @StringRes val subtitleRes: Int) {
     IPHONE_ISLAND(
@@ -141,13 +143,28 @@ enum class HyperGoPreset(@StringRes val titleRes: Int, @StringRes val subtitleRe
                     netSpeedEnabled = true,
                     netSpeedStyle = NetworkSpeedStyle.SINGLE_LINE.code,
                     netSpeedUnitStyle = 1,
-                    netSpeedRefreshSec = 1,
-                    batteryDetailEnabled = true,
-                    batteryDetailShowTemp = true,
-                    batteryDetailShowCurrent = true,
-                    batteryDetailShowPower = true,
-                    batteryDetailDualRow = true
-                )
+                    netSpeedRefreshSec = 1
+                ).withBatteryValues()
             )
         }
+
+    /** Temperature, current and power, but none that a text of the two rows shows already. */
+    private fun StatusBarConfig.withBatteryValues(): StatusBarConfig {
+        val all = copy(
+            batteryDetailEnabled = true,
+            batteryDetailShowTemp = true,
+            batteryDetailShowCurrent = true,
+            batteryDetailShowPower = true,
+            batteryDetailDualRow = true
+        )
+        val repeated = SettingRules.repeatedValues(all).orEmpty()
+        // What the user has there twice already is left like that.
+        fun shows(@StringRes value: Int, isShown: Boolean) = value !in repeated || batteryDetailEnabled && isShown
+        val added = all.copy(
+            batteryDetailShowTemp = shows(R.string.temperature_c, batteryDetailShowTemp),
+            batteryDetailShowCurrent = shows(R.string.current_ma, batteryDetailShowCurrent),
+            batteryDetailShowPower = shows(R.string.power_w, batteryDetailShowPower)
+        )
+        return if (added.batteryDetailShowTemp || added.batteryDetailShowCurrent || added.batteryDetailShowPower) added else this
+    }
 }

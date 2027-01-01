@@ -19,19 +19,19 @@ import io.github.libxposed.api.XposedModule
  *
  * Verified against HyperOS 4.0.6.0: `MiuiStatusBatteryContainer` and `MiuiStatusIconContainer`
  * `onMeasure(II)` / `onLayout(ZIIII)`, fields `mBattery`, `mStatusIcon`, `_realIconsWidth`, `layoutStates`, and in
- * 4.0.6 and 4.0.10: `NewStatusIconState` fields `view`, `visibleState`, `layoutTranslationX`.
+ * 4.0.6 and 4.0.10: `NewStatusIconState` fields `view`, `visibleState`, `layoutTranslationX`, and `StatusIconDisplayable.getSlot()`.
  */
 class SystemIconExtras {
-    /** From the start to the end of the screen; [BEFORE_ICONS] sits right next to the first icon, [AMONG_ICONS] see [iconsAfter]. */
+    /** From the start to the end of the screen; [BEFORE_ICONS] sits right next to the first icon, [AMONG_ICONS] see [slotsAfter]. */
     enum class Place { BEFORE_ICONS, AMONG_ICONS, BEFORE_BATTERY, AFTER_BATTERY }
 
     private class Entry(val view: View, val place: Place, val order: Int)
 
     private val entries = LinkedHashMap<String, Entry>()
 
-    /** How many icons stand between [Place.AMONG_ICONS] and the battery. With fewer icons it is before all of them. */
-    var iconsAfter = 0
-        get() = mirrorOf?.iconsAfter ?: field
+    /** The slots that come after [Place.AMONG_ICONS], see [placeAmong]. */
+    var slotsAfter: List<String> = emptyList()
+        get() = mirrorOf?.slotsAfter ?: field
 
     /** The battery is drawn in the second row: icons use its space, it keeps its place at the end. */
     var batteryOutOfRow = false
@@ -66,7 +66,7 @@ class SystemIconExtras {
     private fun widthAtIcons() = widthOf(Place.AMONG_ICONS) + widthOf(Place.BEFORE_BATTERY)
 
     /** What [measure] last left free, and where. */
-    private var reserved = 0 to 0
+    private var reserved = 0 to emptyList<String>()
 
     private fun measure(container: ViewGroup, heightSpec: Int) {
         val height = MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(heightSpec), MeasureSpec.AT_MOST)
@@ -75,7 +75,7 @@ class SystemIconExtras {
             if (entry.view.visibility != View.GONE) entry.view.measure(width, height)
         }
         // The icons are offered the same space as before, so they would keep their size and places.
-        val now = widthAtIcons() to iconsAfter
+        val now = widthAtIcons() to slotsAfter
         if (now != reserved) {
             reserved = now
             ReflectHelper.getFieldValue<View>(container, "mStatusIcon")?.forceLayout()
@@ -135,8 +135,9 @@ class SystemIconExtras {
     private fun openGap(icons: ViewGroup, size: Int, rtl: Boolean): Int? {
         val shown = ReflectHelper.getFieldValue<List<*>>(icons, "layoutStates").orEmpty()
             .filter { ReflectHelper.getFieldValue<Int>(it, "visibleState") == 0 }
-        val moved = shown.drop(firstAfter(shown.size, iconsAfter)).mapNotNull { state ->
-            val view = ReflectHelper.getFieldValue<View>(state, "view") ?: return@mapNotNull null
+            .mapNotNull { state -> ReflectHelper.getFieldValue<View>(state, "view")?.let { it to state } }
+        val slots = shown.map { (view, _) -> ReflectHelper.invokeMethod(view, "getSlot") as? String }
+        val moved = shown.drop(placeAmong(slots, slotsAfter)).mapNotNull { (view, state) ->
             val x = ReflectHelper.getFieldValue<Float>(state, "layoutTranslationX")?.toInt() ?: return@mapNotNull null
             view to if (rtl) icons.width - x - view.width else x
         }
@@ -242,8 +243,12 @@ class SystemIconExtras {
         private const val ICONS = "com.android.systemui.statusbar.views.MiuiStatusIconContainer"
         private const val TAG_EXTRAS = 0x7A070001
 
-        /** The first of [count] icons, from the start, that has at most [iconsAfter] - 1 others after it. */
-        fun firstAfter(count: Int, iconsAfter: Int): Int = (count - iconsAfter).coerceIn(0, count)
+        /**
+         * How many of the icons in [shown] are before the text. It goes before the first of [slotsAfter] that is there, which
+         * is the next one in their order while the chosen icon is not, and after all icons if there is none.
+         */
+        fun placeAmong(shown: List<String?>, slotsAfter: List<String>): Int =
+            slotsAfter.firstNotNullOfOrNull { slot -> shown.indexOf(slot).takeIf { it >= 0 } } ?: shown.size
 
         fun of(container: ViewGroup): SystemIconExtras? = container.getTag(TAG_EXTRAS) as? SystemIconExtras
 

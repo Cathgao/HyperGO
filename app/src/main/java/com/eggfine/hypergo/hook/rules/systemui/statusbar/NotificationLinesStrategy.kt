@@ -59,7 +59,7 @@ class NotificationLinesStrategy : HookStrategy {
         }
 
         val relayout = Runnable { containers.toList().forEach { it.requestLayout() } }
-        config.addOnChangeListener { mainHandler.post(relayout) }
+        config.observeStatusBar(RefreshOn::notificationLines) { mainHandler.post(relayout) }
         DualRowHosts.addSecondRowListener { mainHandler.post(relayout) }
         DualRowHosts.addNotificationIndentListener { mainHandler.post(relayout) }
         return handles
@@ -164,6 +164,14 @@ class NotificationLinesStrategy : HookStrategy {
 
 /** How many notification icons go in which line, and where the second one starts. */
 internal object NotificationLines {
+    private const val MAX_IN_TWO_LINES = 24
+
+    /** The most icons there can be, 0 for what the system is set to. Two lines are meant to show everything, unless the user set a number. */
+    fun wanted(sb: StatusBarConfig): Int = if (sb.notifMaxIcons == 0 && sb.notifTwoLines) MAX_IN_TWO_LINES else sb.notifMaxIcons
+
+    /** The same once it is known what the system is set to. Nobody sees icons that are turned off there. */
+    fun limit(sb: StatusBarConfig, system: Int): Int = if (system == 0) 0 else wanted(sb).takeIf { it > 0 } ?: system
+
     /**
      * The second row and the icons start [contentFrom] and [iconsFrom] from the same edge. What is in the second row
      * is measured as it is drawn; [iconsFrom] and the result are not, their row is drawn [iconsScale] as large.

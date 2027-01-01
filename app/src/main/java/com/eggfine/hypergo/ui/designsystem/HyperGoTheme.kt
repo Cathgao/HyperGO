@@ -50,12 +50,23 @@ val LocalHighlightedRow = compositionLocalOf<HighlightedRow?> { null }
 /** Title of the highlighted row; `null` where only a row of another group would match. */
 val LocalHighlightedItemTitle = compositionLocalOf<String?> { null }
 
+/** What a row says before its own summary, such as that its app is not installed. Within a group, its rows have no group. */
+val LocalRowNotes = compositionLocalOf<Map<HighlightedRow, String>> { emptyMap() }
+
+@Composable
+internal fun notedSummary(title: String, summary: String?): String? {
+    val note = LocalRowNotes.current[HighlightedRow(title)] ?: return summary
+    return if (summary.isNullOrBlank()) note else "$note\n$summary"
+}
+
 /** Marks [content] as the rows of [group], as named in the settings catalog. */
 @Composable
 fun HighlightGroup(@StringRes group: Int, content: @Composable () -> Unit) {
     val row = LocalHighlightedRow.current
+    val notes = LocalRowNotes.current
     CompositionLocalProvider(
         LocalHighlightedItemTitle provides row?.takeIf { it.group == group }?.title,
+        LocalRowNotes provides remember(notes, group) { notes.filterKeys { it.group == group }.mapKeys { HighlightedRow(it.key.title) } },
         content = content
     )
 }
@@ -65,6 +76,12 @@ fun HighlightGroup(@StringRes group: Int, content: @Composable () -> Unit) {
  * and falls back to Android Toast only in `UiStyle.NATIVE`.
  */
 val LocalHyperGoFeedback = staticCompositionLocalOf<(String) -> Unit> { {} }
+
+/**
+ * Runs a change that overwrites a whole block the user may have arranged, and says so with an undo button. Not for a
+ * slider, a switch or a choice, which the user can set back.
+ */
+val LocalReplaceWithUndo = staticCompositionLocalOf<(message: String, change: () -> Unit) -> Unit> { { _, change -> change() } }
 
 @Immutable
 data class HyperGoSemanticColors(

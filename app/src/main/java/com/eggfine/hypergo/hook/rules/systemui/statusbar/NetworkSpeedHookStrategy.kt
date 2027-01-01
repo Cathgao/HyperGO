@@ -169,7 +169,7 @@ class NetworkSpeedHookStrategy : HookStrategy {
 
         // 4. Live config listener: trigger immediate background sample + re-style all NetworkSpeedViews
         var wasOn = config.statusBar.netSpeedEnabled
-        config.addOnChangeListener { sb ->
+        config.observeStatusBar(RefreshOn::netSpeed) { sb ->
             StatusBarFontHelper.update(sb)
             val isSwitched = sb.netSpeedEnabled != wasOn
             wasOn = sb.netSpeedEnabled

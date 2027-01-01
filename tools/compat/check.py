@@ -71,6 +71,9 @@ def slim(entry, package):
     """Only the code of an app, which is all that is needed."""
     files = []
     for source in sorted((STORE / entry["folder"]).iterdir()):
+        # Those are for names.py. The apps bring what they need of it.
+        if source.name in entry.get("more", {}):
+            continue
         target = WORK / "code" / f"{entry['folder'].replace('/', '-')}-{source.name}"
         if not target.exists():
             target.parent.mkdir(parents=True, exist_ok=True)

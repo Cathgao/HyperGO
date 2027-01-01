@@ -2,7 +2,8 @@ package com.eggfine.hypergo.hook.rules.gesture
 
 import com.eggfine.hypergo.hook.core.FlymeConfig
 import com.eggfine.hypergo.hook.core.GestureNavConfig
-import com.eggfine.hypergo.hook.core.MBackAction
+import com.eggfine.hypergo.hook.core.KeyAction
+import com.eggfine.hypergo.hook.core.KeyShortcut
 import com.eggfine.hypergo.hook.core.OneHandedConfig
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
 import org.junit.Assert.assertEquals
@@ -12,7 +13,7 @@ import org.junit.Test
 
 class OneHandedModesTest {
     private fun modes(hover: Boolean = false, key: Boolean = false, small: Boolean = false): OneHandedModes {
-        val nav = GestureNavConfig(mBackEnabled = key).let { if (key) it.copy(mBackHold = MBackAction.HOVER) else it }
+        val nav = GestureNavConfig(mBackEnabled = key).let { if (key) it.copy(mBackHold = KeyShortcut(KeyAction.HOVER)) else it }
         val config = SystemModulesConfig(gestureNav = nav, flyme = FlymeConfig(hover = hover), oneHanded = OneHandedConfig(enabled = small))
         return OneHandedModes(config.flyme.hover, config.flymeForButtons.hover, config.oneHanded.enabled)
     }
