@@ -7,7 +7,9 @@ internal data class ShadeClockLayout(
     private val aboveClock: Float,
     /** Outer edge to keep fixed when the carrier shares the centered date row. */
     val carrierEdge: Int? = null,
-    val carrierDy: Float = 0f
+    val carrierDy: Float = 0f,
+    /** Otherwise only the clock has another size, and everything stays at the start edge. */
+    val isCentered: Boolean = true
 ) {
     val moveCarrierWithDate get() = carrierEdge != null
     data class Box(val left: Int, val top: Int, val width: Int, val height: Int) {
@@ -38,6 +40,9 @@ internal data class ShadeClockLayout(
         /** The date of SystemUI has 13dp, so it never gets smaller than about 9dp. */
         private const val MIN_DATE = .72f
         private const val DATE_STEPS = 4
+
+        /** Text size in the status bar compared to the one in the open shade: 14dp and 48dp. */
+        private const val COLLAPSED = 14f / 48
 
         /** The carrier shares the stock date row. A long operator name need not narrow the time row. */
         fun fit(
@@ -134,6 +139,29 @@ internal data class ShadeClockLayout(
             return Obstacle.HEIGHT
         }
 
+        /** The stock header with a clock of another size, or `null` to leave it as it is. */
+        fun resize(
+            width: Int, top: Int, sideInset: Int, gap: Float, clock: Box, date: Box, rtl: Boolean,
+            carriers: List<Box> = emptyList(), privacy: Box? = null, size: Float = 1f
+        ): ShadeClockLayout? {
+            val requested = allowed(size)
+            if (requested == 1f || clock.width <= 0 || clock.height <= 0 || date.height <= 0 || date.top <= clock.top) return null
+            // The digits keep their line, and grow up to the status bar before they come closer to the date.
+            val floor = (carriers.minOfOrNull { it.top } ?: date.top).coerceAtMost(date.top) - gap
+            val edge = if (rtl) maxOf(sideInset.toFloat(), privacy?.let { it.right + 2 * gap } ?: 0f)
+            else minOf((width - sideInset).toFloat(), privacy?.let { it.left - 2 * gap } ?: width.toFloat())
+            val room = if (rtl) clock.right - edge else edge - clock.left
+            val scale = if (requested < 1f) requested
+            else minOf(requested, room / clock.width, (floor - top) / clock.height).coerceAtLeast(1f)
+            if (scale == 1f) return null
+            val height = clock.height * scale
+            val timeTop = (clock.bottom - height).let { if (scale > 1f) maxOf(it, top.toFloat()) else it }
+            return ShadeClockLayout(
+                time = Shift(0f, timeTop + height * .5f - clock.centerY, scale),
+                date = Shift(0f, 0f), aboveClock = 0f, isCentered = false
+            )
+        }
+
         private fun allowed(size: Float) = (size.takeIf { it.isFinite() } ?: 1f).coerceIn(.7f, 1.3f)
 
         private fun layout(
@@ -160,6 +188,15 @@ internal data class ShadeClockLayout(
         fun progress(expansion: Float, start: Float, end: Float = 1f): Float {
             val t = ((expansion - start) / (end - start)).coerceIn(0f, 1f)
             return t * t * (3f - 2f * t)
+        }
+
+        /**
+         * Factor for the scale SystemUI gives the clock, so that it still grows steadily with the finger
+         * and never turns around on the way to a smaller size.
+         */
+        fun resizeFactor(expansion: Float, scale: Float): Float {
+            val part = ((expansion - .5f) / .5f).coerceIn(0f, 1f)
+            return 1f + (scale - 1f) * part / (COLLAPSED + (1f - COLLAPSED) * expansion.coerceIn(0f, 1f))
         }
     }
 }

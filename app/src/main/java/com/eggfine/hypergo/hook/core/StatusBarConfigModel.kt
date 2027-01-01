@@ -804,7 +804,7 @@ data class StatusBarConfig(
         var count = 0
         if (dualRowEnabled) count++
         if (fusedIconEnabled) count++
-        if (centerShadeClock || clockEnabled || fontEnabled) count++
+        if (changesShadeClock || clockEnabled || fontEnabled) count++
         if (mobileHideSim1 || mobileHideSim2 || mobileHideOnWifi || mobileOnlyDataSim || mobileHideNoSim || mobileRealSignalLevel ||
             mobileCustomTypeEnabled || fiveGa.enabled || mobileStandaloneType != 0 || mobileSwapTypeSignal ||
             mobileTypeFontMode != 0 || mobileTypeFontWeight >= 100 || mobileTypeSizeSp >= 1f ||

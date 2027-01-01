@@ -337,8 +337,8 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
 
     statusBar(HyperGoSubPage.CLOCK) {
         switch(R.string.center_shade_clock, { centerShadeClock }, { copy(centerShadeClock = it) })
+        entry(R.string.shade_clock_size, { centerShadeClockScale }, { copy(centerShadeClockScale = it) }) { percent(it) }
         within(R.string.center_shade_clock, { centerShadeClock }) {
-            entry(R.string.shade_clock_size, { centerShadeClockScale }, { copy(centerShadeClockScale = it) }) { percent(it) }
             text(R.string.shade_date_format, NOTHING_PERSONAL, { centerShadeDatePattern }, { copy(centerShadeDatePattern = it) })
         }
         switch(R.string.custom_status_bar_clock, { clockEnabled }, { copy(clockEnabled = it) })

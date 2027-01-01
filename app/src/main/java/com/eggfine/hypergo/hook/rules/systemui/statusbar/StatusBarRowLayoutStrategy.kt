@@ -14,6 +14,7 @@ import com.eggfine.hypergo.hook.core.HookLogger
 import com.eggfine.hypergo.hook.core.HookReport
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import com.eggfine.hypergo.hook.core.StatusBarConfig
+import com.eggfine.hypergo.hook.core.changesShadeClock
 import com.eggfine.hypergo.hook.rules.systemui.HostIds
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
@@ -117,7 +118,7 @@ class StatusBarRowLayoutStrategy : HookStrategy {
                 val sb = rowConfig(config)
                 applyAll(sb)
                 // The shade may already be fully open with no further expansion event.
-                if (sb.centerShadeClock || centered.get() != null) {
+                if (sb.changesShadeClock || centered.get() != null) {
                     lastShade.get()?.let { controller ->
                         runCatching { syncLargeClock(controller, lastExpansion, sb) }
                             .onFailure { HookLogger.warn(module, "shade_clock_refresh_failed", "id=$id", it) }
@@ -317,12 +318,12 @@ class StatusBarRowLayoutStrategy : HookStrategy {
             ) ?: return
         val base = rowClockTransform(controller, large, expansion, sb)
         var pair = centered.get()?.takeUnless { it.released }
-        if (pair != null && (!sb.centerShadeClock || pair.clock !== large)) {
+        if (pair != null && (!sb.changesShadeClock || pair.clock !== large)) {
             pair.release()
             centered.clear()
             pair = null
         }
-        if (sb.centerShadeClock && pair == null) {
+        if (sb.changesShadeClock && pair == null) {
             val host = large.parent as? ViewGroup
             val date = ReflectHelper.getFieldValue<TextView>(header, "notificationDateTime")
                 ?: ReflectHelper.getFieldValue<TextView>(host, "mDateView")
@@ -338,7 +339,7 @@ class StatusBarRowLayoutStrategy : HookStrategy {
                 HookLogger.debug { "event=shade_clock_unavailable reason=header_views_missing" }
             }
         }
-        pair?.update(expansion, sb.centerShadeClockScale)
+        pair?.update(expansion, sb.centerShadeClockScale, sb.centerShadeClock)
         if (base != IDENTITY || RowTransforms.isApplied(large)) RowTransforms.attach(large, base)
     }
 

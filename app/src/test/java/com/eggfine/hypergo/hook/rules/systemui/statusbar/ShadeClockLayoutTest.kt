@@ -4,6 +4,7 @@ import com.eggfine.hypergo.data.MapPreferences
 import com.eggfine.hypergo.data.collectValues
 import com.eggfine.hypergo.hook.core.PrefKeys
 import com.eggfine.hypergo.hook.core.StatusBarConfig
+import com.eggfine.hypergo.hook.core.changesShadeClock
 import com.eggfine.hypergo.hook.core.shadeDatePattern
 import com.eggfine.hypergo.hook.core.shadeTimePattern
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.ShadeClockLayout.Box
@@ -251,5 +252,52 @@ class ShadeClockLayoutTest {
         assertEquals(Obstacle.CARRIER, why(top = 60, sim = listOf(Box(154, 98, 180, 17))))
         for (each in Obstacle.entries) assertEquals(each, Obstacle.of(each.code))
         assertNull(Obstacle.of(""))
+    }
+
+    @Test fun otherSizeWithoutCenteringKeepsTheStartEdgeAndTheRows() {
+        for (rtl in listOf(false, true)) for (size in listOf(.7f, .85f, 1.15f, 1.3f)) {
+            val clock = Box(if (rtl) 360 - 26 - 130 else 26, 53, 130, 38)
+            val date = Box(if (rtl) 360 - 28 - 96 else 28, 98, 96, 17)
+            val layout = requireNotNull(ShadeClockLayout.resize(360, 44, 26, 2f, clock, date, rtl, size = size))
+            assertFalse(layout.isCentered)
+            assertEquals(size, layout.time.scale, .001f)
+            // SystemUI scales about the start edge, so nothing has to move sideways.
+            assertEquals(0f, layout.time.x, 0f)
+            assertEquals(ShadeClockLayout.Shift(0f, 0f), layout.date)
+            val middle = clock.centerY + layout.time.y
+            val half = clock.height * size / 2
+            assertTrue(middle - half >= 44f - .01f && middle + half <= 96.01f)
+        }
+    }
+
+    @Test fun otherSizeOnlyGrowsIntoFreeSpace() {
+        val clock = Box(26, 53, 130, 38)
+        val date = Box(28, 98, 96, 17)
+        fun scale(top: Int = 44, time: Box = clock, chip: Box? = null, size: Float = 1.3f) =
+            ShadeClockLayout.resize(360, top, 26, 2f, time, date, false, privacy = chip, size = size)?.time?.scale
+        assertNull(scale(size = 1f))
+        assertNull(scale(size = Float.NaN))
+        assertEquals(44f / 38, scale(top = 52)!!, .001f)
+        assertNull(scale(top = 60))
+        assertEquals(308f / 280, scale(time = clock.copy(width = 280))!!, .001f)
+        assertEquals(154f / 130, scale(chip = Box(184, 50, 150, 20))!!, .001f)
+        // Smaller always fits.
+        assertEquals(.7f, scale(top = 60, size = .7f)!!, 0f)
+    }
+
+    @Test fun otherSizeGrowsSteadilyWithTheShade() {
+        for (size in listOf(.7f, 1.3f)) {
+            // NotificationHeaderExpandController: from 14dp to 48dp, in a straight line.
+            val scales = (0..100).map { it / 100f }.map { (14f / 48 + (1 - 14f / 48) * it) * ShadeClockLayout.resizeFactor(it, size) }
+            assertEquals(14f / 48, scales.first(), .001f)
+            assertEquals(size, scales.last(), .001f)
+            assertTrue(scales.zipWithNext().all { (a, b) -> b > a && b - a < .015f })
+        }
+    }
+
+    @Test fun headerIsLeftAloneByDefault() {
+        assertFalse(StatusBarConfig().changesShadeClock)
+        assertTrue(StatusBarConfig(centerShadeClockScale = 1.1f).changesShadeClock)
+        assertEquals(1, StatusBarConfig(centerShadeClockScale = 1.1f).activeFeatureCount() - StatusBarConfig().activeFeatureCount())
     }
 }
