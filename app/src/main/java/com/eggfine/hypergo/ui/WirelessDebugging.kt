@@ -160,7 +160,11 @@ internal class WirelessDebugging(
         if (after.adbFixedTcpPortEnabled && !prefs.isRiskAccepted(RiskySetting.FIXED_DEBUG_PORT.name)) {
             if (!before.adbFixedTcpPortEnabled) {
                 saveFixedPort(enabled = false, port = after.adbFixedTcpPort)
-                setFixedTcpPortEnabled(enabled = true, port = after.adbFixedTcpPort)
+                askAboutRisk(RiskySetting.FIXED_DEBUG_PORT) {
+                    val now = localState.value.system.framework
+                    saveFixedPort(enabled = true, port = after.adbFixedTcpPort)
+                    syncFixedPort(now)
+                }
             }
             return
         }

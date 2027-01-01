@@ -152,6 +152,22 @@ class WirelessDebuggingTest {
     }
 
     @Test
+    fun `it also asks while the port is still being closed`() {
+        val phone = Phone(5555, hasRoot = true)
+        phone.meanwhile = {
+            set(open)
+            phone.wireless.syncFixedPort(closed)
+            val (risk, yes) = questions.single()
+            prefs.acceptRisk(risk.name)
+            yes()
+        }
+        phone.changes(open, closed)
+        assertEquals(listOf<Int?>(null, 5555), phone.asked)
+        assertEquals(5555, phone.port)
+        assertEquals(open, framework)
+    }
+
+    @Test
     fun `without root access the settings keep the port that is open`() {
         prefs.acceptRisk(RiskySetting.FIXED_DEBUG_PORT.name)
         for (readable in listOf(true, false)) {
