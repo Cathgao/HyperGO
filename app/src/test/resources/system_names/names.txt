@@ -490,6 +490,7 @@ detail.DetailPanelController
 detail.DetailPanelTilesDelegate
 devicecenter.entry.DeviceCenterEntryController
 devicecontrol.DeviceControlsEntryController
+header.CustomizeHeaderController
 kotlin.Pair
 kotlin.Triple
 kotlin.Unit
@@ -653,6 +654,7 @@ a
 activePlayerPkgName
 activityStarter
 adInfo
+added
 ads
 androidPromptInfo
 applicationContext
@@ -684,6 +686,7 @@ clickHappen
 combinedBlendBackground
 combinedBlurProvider
 commandQueue
+completeButton
 componentName
 configuration
 containerHeight
@@ -708,6 +711,9 @@ cornerRadiusTranX
 cornerRadiusTranY
 currentPlugin
 currentState
+customizeHeader
+customizeState
+customizeTitle
 d
 dateView
 defaultSelectedBottomTabIndex
@@ -1058,6 +1064,7 @@ mainHandler
 mainPanelController
 mainPanelHeaderController
 mainPanelStyleController
+mark
 maxRadius
 mediaData
 miFlashlightManager
@@ -1339,9 +1346,9 @@ onInitFiveGData
 onLayout
 onListenerConnected
 onLoadFinished
+onMaterialModeChanged
 onMeasure
 onMiuiThemeChanged
-onModeChanged
 onPackageAdded
 onPackageChanged
 onPackageModified
@@ -1420,6 +1427,7 @@ startShortcut
 statusBarState
 titleText
 totalTimeView
+transitionFrom
 triggerFunction
 tryAdSplash
 tryInitGridRecommend
@@ -1428,11 +1436,13 @@ tryShowRecallReCommend
 tryShowRecommend
 trySplash
 trySplashWhenApplicationForeground
+updateAdded
 updateArrowState
 updateBatteryBrightness
 updateBlendBlur
 updateBrightnessByBatteryLevelAndPlugged
 updateChargeAndText
+updateCustomizeState
 updateCutoutLocation
 updateDimens
 updateForegroundColors
@@ -1445,6 +1455,7 @@ updateLayoutParamsNoCutout
 updateLightDarkTint
 updateMode
 updatePaddings
+updateRemovable
 updateResources
 updateSafeInsets
 updateSize
@@ -1724,6 +1735,7 @@ getLaunchWindowingMode
 getLaunchedFromUid
 getLayerId
 getLayoutManager
+getLayoutParams
 getLeftBound
 getList
 getListItems
@@ -2057,6 +2069,7 @@ onAttachedToWindow
 onBatteryStyleChanged
 onBind
 onBindViewHolder
+onBlurRatioChanged
 onBottomCaptionHandleMotionEvents
 onCapabilitiesChanged
 onClick
@@ -2093,6 +2106,7 @@ onMiuiLongPress
 onMiuiMultiPress
 onMiuiPress
 onMiuiThemeChanged
+onModeChanged
 onMotionEvent
 onNewIntent
 onNotificationUpdated
@@ -2358,6 +2372,7 @@ updateAll
 updateBackAnimationThresholds
 updateBaseAnimParam
 updateBlendBlur
+updateBlendStyle
 updateCarrierAndPrivacyVisible
 updateChannel
 updateChargeAndText
@@ -2396,6 +2411,8 @@ updateSettings
 updateSize
 updateSpanCount
 updateSpread
+updateState
+updateStyle
 updateTabs
 updateText
 updateTextAppearance
