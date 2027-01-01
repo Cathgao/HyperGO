@@ -1486,7 +1486,7 @@
     <string name="safe_mode_crash_fuse">安全模式</string>
     <string name="enable_host_crash_fuse">自动停用反复出错的功能</string>
     <string name="enable_host_crash_fuse_summary">停用后恢复系统原有行为，重开对应应用后会再次尝试</string>
-    <string name="fuse_threshold">连续出错多少次后停用</string>
+    <string name="fuse_threshold">出错多少次后停用</string>
     <string name="unit_times">次</string>
     <string name="value_times">%1$s 次</string>
     <string name="fuse_normal">正常</string>
@@ -1549,7 +1549,7 @@
     <string name="run_restart_app">重启%1$s</string>
     <string name="run_paused_title">%1$s里已暂停</string>
     <string name="run_paused_details">几分钟内崩溃了 %1$s 次。HyperGO 先停在这里，避免手机没法用。</string>
-    <string name="run_paused_system_details">手机连续 %1$s 次没能正常启动。HyperGO 先不修改系统，保证能开机。</string>
+    <string name="run_paused_system_details">系统短时间内 %1$s 次没能正常启动或中途崩溃。HyperGO 先不修改系统，保证手机能用。</string>
     <string name="run_resume">恢复运行</string>
     <string name="run_resumed">已恢复，重启%1$s后生效</string>
     <string name="run_resumed_system">已恢复，重启手机后生效</string>

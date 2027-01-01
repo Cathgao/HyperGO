@@ -555,16 +555,26 @@ class ClockHookStrategy : HookStrategy {
             if (tickerRunnable == null) {
                 val r = object : Runnable {
                     override fun run() {
+                        var pause = SCREEN_OFF_TICK_MS
+                        try {
+                            pause = tick()
+                        } finally {
+                            // One failure must not end the updates, but whoever ended them meant it.
+                            if (tickerRunnable === this) mainHandler.postDelayed(this, pause)
+                        }
+                    }
+
+                    /** Returns when to come back. */
+                    private fun tick(): Long {
                         val interval = tickInterval(latestConfig)
                         if (interval == 0L) {
                             tickerRunnable = null
-                            return
+                            return 0L
                         }
                         val ctrl = controllerRef?.get()
                         if (!isScreenInteractive()) {
                             // Screen off: nothing to show. Check again later; MIUI's own tick resumes on wake.
-                            mainHandler.postDelayed(this, SCREEN_OFF_TICK_MS)
-                            return
+                            return SCREEN_OFF_TICK_MS
                         }
                         if (ctrl != null) {
                             inSecondTick = true
@@ -575,7 +585,7 @@ class ClockHookStrategy : HookStrategy {
                             }
                         }
                         val delay = interval - (System.currentTimeMillis() % interval)
-                        mainHandler.postDelayed(this, delay.coerceIn(150L, interval))
+                        return delay.coerceIn(150L, interval)
                     }
                 }
                 tickerRunnable = r

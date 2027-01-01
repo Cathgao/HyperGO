@@ -1549,7 +1549,7 @@
     <string name="run_restart_app">%1$s 다시 시작</string>
     <string name="run_paused_title">%1$s에서 일시 중지됨</string>
     <string name="run_paused_details">몇 분 사이에 %1$s번 중단되었습니다. 휴대전화를 쓸 수 있도록 HyperGO가 멈췄습니다.</string>
-    <string name="run_paused_system_details">연속 %1$s번 정상적으로 시작되지 않았습니다. 부팅할 수 있도록 HyperGO가 시스템을 변경하지 않습니다.</string>
+    <string name="run_paused_system_details">짧은 시간에 %1$s번 시스템이 시작되지 않았거나 도중에 중단되었습니다. 휴대폰을 쓸 수 있도록 HyperGO가 시스템을 변경하지 않습니다.</string>
     <string name="run_resume">다시 실행</string>
     <string name="run_resumed">%1$s을(를) 다시 시작하면 적용됩니다</string>
     <string name="run_resumed_system">휴대전화를 다시 시작하면 적용됩니다</string>

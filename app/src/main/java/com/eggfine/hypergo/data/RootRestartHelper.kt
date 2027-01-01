@@ -67,7 +67,8 @@ enum class RestartTarget(
         labelRes = R.string.reboot_phone,
         scopes = emptySet(),
         needsConfirm = true,
-        fixedCommand = "svc power reboot || reboot"
+        // The reason tells CrashGuard that nothing crashed.
+        fixedCommand = "svc power reboot userrequested || reboot"
     );
 
     val command: String
