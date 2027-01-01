@@ -1600,6 +1600,7 @@
     <string name="import_untitled">Geteilte Einstellungen</string>
     <string name="import_would_change">%1$s Einstellungen würden sich ändern. Abwählen, was du nicht willst</string>
     <string name="import_newer">%1$s stammen aus einem neueren HyperGO und entfallen</string>
+    <string name="import_damaged">%1$s Einstellungen in dieser Sicherung sind beschädigt und entfallen</string>
     <string name="import_change">%1$s → %2$s</string>
     <string name="import_button">%1$s importieren</string>
     <string name="import_excluded_icons">Nicht nach links verschobene Symbole</string>
