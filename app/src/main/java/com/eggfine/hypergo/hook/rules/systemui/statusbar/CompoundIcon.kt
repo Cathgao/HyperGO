@@ -2,8 +2,6 @@ package com.eggfine.hypergo.hook.rules.systemui.statusbar
 
 import android.content.Context
 import android.provider.Settings
-import com.eggfine.hypergo.hook.core.RowItem
-import com.eggfine.hypergo.hook.core.RowZone
 import com.eggfine.hypergo.hook.core.StatusBarCatalog
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 
@@ -13,17 +11,8 @@ internal object CompoundIcon {
     fun pick(sb: StatusBarConfig, hiddenBySystem: Set<String>, isActive: (String) -> Boolean): String? =
         sb.compoundIconPriority.ifEmpty { StatusBarCatalog.defaultCompoundPriority }.firstOrNull { slot ->
             isActive(slot) && slot !in sb.hiddenStatusBarSlots &&
-                (sb.ignoreSysIconHide || slot !in hiddenBySystem || isPlacedByHyperGo(sb, slot))
+                (sb.ignoreSysIconHide || slot !in hiddenBySystem || StatusIconRules.isPlacedByHyperGo(sb, slot))
         }
-
-    /** What the system settings hide only stays away from the icons that the system places itself, at the top right. */
-    private fun isPlacedByHyperGo(sb: StatusBarConfig, slot: String): Boolean {
-        if (!sb.dualRowEnabled) {
-            return sb.leftContainerEnabled && slot in sb.leftContainerSlots && slot !in sb.leftContainerBlockSlots
-        }
-        val item = if (slot in RowItem.ICON_SLOTS) slot else RowItem.Icon.OTHERS
-        return RowZone.entries.any { it != RowZone.TOP_RIGHT && item in sb.dualRowLayout.iconSlots(it) }
-    }
 }
 
 /** The status icons that are hidden in the system settings. */

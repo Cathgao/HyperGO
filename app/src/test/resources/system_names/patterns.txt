@@ -1,0 +1,19 @@
+# How the code asks for something of the system: what it is, a regular expression that both Java and Python know, and for a
+# list of names what one of them looks like, with tabs between. The last group is the name, or the list. If there are two,
+# the first is what it is looked for in. A member is a method or a field.
+# tools/compat/names.py and SystemNamesTest both read the code with these. See docs/compat.md.
+class	"(?!com\.eggfine\.)((?:[a-z]\w*\.)+[A-Z](?![A-Z_0-9]*")[\w$]*)"
+method	\b(?:findMethodExactOrR8|findMethodByNameOrR8|findAllMethodsByNameOrR8|invokeMethod|invokeStaticMethod|replaceMethod)\s*\((?:\s*module\s*,)?\s*([^"(),]*(?:\([^()]*(?:\([^()]*(?:\([^()]*(?:\([^()]*\)[^()]*)*\)[^()]*)*\)[^()]*)*\)[^"(),]*)*),\s*"([\w$<>]+)"
+method	(?:\b(\w+)\??\s*\.\s*)?\b(?:getDeclaredMethod|getMethod|declaredMethod)\s*\(\s*"([\w$<>]+)"
+method	\b(?:after|around|watch|replace|hook|find|onPress)\s*\(\s*(?:([^"(),]*(?:\([^()]*(?:\([^()]*(?:\([^()]*(?:\([^()]*\)[^()]*)*\)[^()]*)*\)[^()]*)*\)[^"(),]*)*),\s*)?"([a-z][\w$]+)"\s*,\s*\d+\s*[,)]
+field	\b(?:getFieldValue|getStaticFieldValue|setFieldValue|setStaticFieldValue|findFieldOrNull|requireField)\s*(?:<[^()\n]*>)?\s*\(\s*([^"(),]*(?:\([^()]*(?:\([^()]*(?:\([^()]*(?:\([^()]*\)[^()]*)*\)[^()]*)*\)[^()]*)*\)[^"(),]*)*),\s*"([\w$]+)"
+field	(?:\b(\w+)\??\s*\.\s*)?\b(?:getDeclaredField|getField)\s*\(\s*"([\w$]+)"
+res	\bfor\s*\(id\w*\s*in\s*listOf\(([^()]*(?:\([^()]*(?:\([^()]*\)[^()]*)*\)[^()]*)*)\)	"([a-zA-Z]\w{2,})"
+member	\bfor\s*\(\(?(?!id)\w*(?:[nN]ame|[mM]ethod|[gG]etter|[lL]ifecycle)\b[^()]*\)?\s*in\s*listOf\(([^()]*(?:\([^()]*(?:\([^()]*\)[^()]*)*\)[^()]*)*)\)	"([A-Za-z][\w$]{2,})"
+member	\b(?:it|m|method)\.name\s*==\s*"([a-z][\w$]{2,})"
+member	\blistOf\(([^()]*)\)\s*\.\s*\w+\s*\{\s*(?:(?:name|methodName)\s*->|ReflectHelper\b)	"([A-Za-z][\w$]{2,})"
+res	\bgetIdentifier\s*\(\s*"([a-z]\w+)"
+res	\bHostIds\s*\.\s*(?:id|dimen)\s*\([^"()]*(?:\([^()]*\)[^"()]*)*,\s*"([a-z]\w+)"
+member	\b(?:after|call|contents|flag|flow|hook|lazy|tokenOf|view)\s*(?:<[^()\n]*>)?\s*\(\s*(?:[\w.]+\s*,\s*)?"([a-z]\w{2,})"\s*[,)]
+method	\bfind\s*\(\s*[\w.:]+\s*,\s*"([a-z]+[A-Z]\w*)"
+res	\bfind\s*(?:<[^()\n]*>)?\s*\(\s*(?:\w+\s*,\s*)?"([a-z]+_\w+)"\s*\)

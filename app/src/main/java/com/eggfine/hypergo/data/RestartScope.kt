@@ -164,6 +164,11 @@ enum class RestartScope(
         }
 
     companion object {
+        val persistent: Set<String> = entries.flatMapTo(HashSet()) { it.persistentPackages }
+
+        /** What to restart for the app [packageName]; `null` when it is not one of those HyperGO works in. */
+        fun of(packageName: String): RestartScope? = entries.firstOrNull { packageName in it.allPackages || packageName in it.reportedBy }
+
         /** Scopes whose hosts are all part of [restarted]. */
         fun coveredBy(restarted: Collection<String>): Set<RestartScope> =
             entries.filter { !it.needsReboot && restarted.containsAll(it.allPackages) }.toSet()

@@ -13,6 +13,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import androidx.core.graphics.PathParser
 import com.eggfine.hypergo.hook.core.FiveGaStyle
+import com.eggfine.hypergo.hook.core.SafeModeFuse
 import com.eggfine.hypergo.hook.core.SignalIconStyle
 import com.eggfine.hypergo.hook.core.WifiIconStyle
 import kotlin.math.min
@@ -161,7 +162,9 @@ object SignalAndWifiDrawableRenderer {
             }
         }
 
-        override fun draw(canvas: Canvas) {
+        override fun draw(canvas: Canvas) = SafeModeFuse.draw(canvas, "statusbar_stacked_mobile_icon") { drawAll(canvas) }
+
+        private fun drawAll(canvas: Canvas) {
             val b = bounds
             val drawW = if (b.width() > 0) b.width().toFloat() else intrinsicWidth.toFloat()
             val drawH = if (b.height() > 0) b.height().toFloat() else intrinsicHeight.toFloat()
@@ -456,7 +459,9 @@ object SignalAndWifiDrawableRenderer {
             if (tint != null) setTint(tint.defaultColor)
         }
 
-        override fun draw(canvas: Canvas) {
+        override fun draw(canvas: Canvas) = SafeModeFuse.draw(canvas, "statusbar_wifi_icon") { drawAll(canvas) }
+
+        private fun drawAll(canvas: Canvas) {
             val b = bounds
             val drawW = if (b.width() > 0) b.width().toFloat() else scaledW
             val drawH = if (b.height() > 0) b.height().toFloat() else scaledH

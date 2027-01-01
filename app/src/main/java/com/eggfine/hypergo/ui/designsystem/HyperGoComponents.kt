@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.KeyboardActions
@@ -61,6 +62,7 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider as M3Slider
 import androidx.compose.material3.Surface
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.Switch as M3Switch
 import androidx.compose.material3.Text as M3Text
 import androidx.compose.material3.TextButton as M3TextButton
@@ -96,9 +98,15 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -156,7 +164,6 @@ import top.yukonga.miuix.kmp.overlay.OverlayDialog
 import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.preference.OverlayDropdownPreference
 import top.yukonga.miuix.kmp.preference.SliderPreference
-import top.yukonga.miuix.kmp.preference.SwitchPreference
 import top.yukonga.miuix.kmp.squircle.SquircleDefaults
 import top.yukonga.miuix.kmp.squircle.addSquircleRect
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -779,16 +786,19 @@ fun HyperGoCard(
     }
 }
 
-/** Says what does not work on this phone. */
+/** Says what does not work on this phone, with a button where something can be done about it. */
 @Composable
-fun HyperGoNotice(title: String, summary: String) {
+fun HyperGoNotice(title: String, summary: String?, buttonText: String? = null, onClick: () -> Unit = {}) {
     when (LocalUiStyle.current) {
         UiStyle.MIUIX -> MiuixCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp),
             colors = MiuixCardDefaults.defaultColors(color = MiuixTheme.colorScheme.errorContainer)
-        ) { BasicComponent(title = title, summary = summary) }
+        ) {
+            if (buttonText == null) BasicComponent(title = title, summary = summary)
+            else HyperGoButtonItem(title = title, summary = summary, buttonText = buttonText, onButtonClick = onClick)
+        }
 
         UiStyle.NATIVE -> Surface(
             modifier = Modifier
@@ -797,9 +807,13 @@ fun HyperGoNotice(title: String, summary: String) {
             shape = RoundedCornerShape(16.dp),
             color = MaterialTheme.colorScheme.errorContainer
         ) {
-            Column(Modifier.padding(16.dp)) {
-                M3Text(title, style = MaterialTheme.typography.titleMedium)
-                M3Text(summary, style = MaterialTheme.typography.bodyMedium)
+            if (buttonText != null) {
+                HyperGoButtonItem(title = title, summary = summary, buttonText = buttonText, onButtonClick = onClick)
+            } else {
+                Column(Modifier.padding(16.dp)) {
+                    M3Text(title, style = MaterialTheme.typography.titleMedium)
+                    if (summary != null) M3Text(summary, style = MaterialTheme.typography.bodyMedium)
+                }
             }
         }
     }
@@ -827,17 +841,34 @@ fun HyperGoSwitchItem(
     enabled: Boolean = true,
     onCheckedChange: (Boolean) -> Unit
 ) {
+    @Suppress("NAME_SHADOWING")
+    val summary = notedSummary(title, summary)
     val currentHighlighted = LocalHighlightedItemTitle.current
     val effectiveHighlight = currentHighlighted == title
 
     when (LocalUiStyle.current) {
         UiStyle.MIUIX -> {
-            SwitchPreference(
-                checked = checked,
-                onCheckedChange = onCheckedChange,
+            // SwitchPreference is two stops for a screen reader: a name without a state and a state without a name.
+            BasicComponent(
                 title = title,
                 summary = summary,
-                modifier = Modifier.hyperGoSearchHighlight(effectiveHighlight),
+                modifier = Modifier
+                    .hyperGoSearchHighlight(effectiveHighlight)
+                    .semantics(mergeDescendants = true) {
+                        role = Role.Switch
+                        toggleableState = ToggleableState(checked)
+                        if (!enabled) disabled()
+                    },
+                endActions = {
+                    // Still there to be dragged.
+                    MiuixSwitch(
+                        checked = checked,
+                        onCheckedChange = onCheckedChange,
+                        modifier = Modifier.clearAndSetSemantics {},
+                        enabled = enabled
+                    )
+                },
+                onClick = { onCheckedChange(!checked) },
                 enabled = enabled
             )
         }
@@ -847,7 +878,7 @@ fun HyperGoSwitchItem(
                 modifier = Modifier
                     .fillMaxWidth()
                     .hyperGoSearchHighlight(effectiveHighlight)
-                    .clickable(enabled = enabled) { onCheckedChange(!checked) }
+                    .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -862,9 +893,11 @@ fun HyperGoSwitchItem(
                     }
                 }
                 Spacer(Modifier.width(12.dp))
+                // The row is the switch; this one only shows it, as tall as one that can be tapped.
                 M3Switch(
                     checked = checked,
-                    onCheckedChange = onCheckedChange,
+                    onCheckedChange = null,
+                    modifier = Modifier.minimumInteractiveComponentSize(),
                     enabled = enabled
                 )
             }
@@ -880,6 +913,8 @@ fun HyperGoActionItem(
     trailingContent: (@Composable RowScope.() -> Unit)? = null,
     onClick: (() -> Unit)? = null
 ) {
+    @Suppress("NAME_SHADOWING")
+    val summary = notedSummary(title, summary)
     if (LocalFlymeControls.current) {
         FlymeAction(title, trailingText?.ifEmpty { null } ?: summary, trailingContent, onClick = onClick)
         return
@@ -1181,6 +1216,8 @@ fun HyperGoDropdownItem(
     selectedIndex: Int,
     onSelectedIndexChange: (Int) -> Unit
 ) {
+    @Suppress("NAME_SHADOWING")
+    val summary = notedSummary(title, summary)
     val safeIndex = selectedIndex.coerceIn(0, (options.size - 1).coerceAtLeast(0))
     val currentHighlighted = LocalHighlightedItemTitle.current
     val effectiveHighlight = currentHighlighted == title

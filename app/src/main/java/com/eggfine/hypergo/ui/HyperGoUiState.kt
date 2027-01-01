@@ -1,5 +1,7 @@
 package com.eggfine.hypergo.ui
 
+import androidx.annotation.StringRes
+import com.eggfine.hypergo.R
 import java.time.LocalDate
 import java.time.MonthDay
 import com.eggfine.hypergo.data.FrameworkStatus
@@ -21,6 +23,7 @@ import com.eggfine.hypergo.hook.core.SystemModulesConfig
 import com.eggfine.hypergo.ui.catalog.ConfigSnapshot
 import com.eggfine.hypergo.ui.catalog.PendingChanges
 import com.eggfine.hypergo.ui.catalog.RiskySetting
+import com.eggfine.hypergo.ui.catalog.SettingApps
 import com.eggfine.hypergo.ui.catalog.SettingCatalog
 import com.eggfine.hypergo.ui.catalog.SettingEntry
 import com.eggfine.hypergo.ui.designsystem.HighlightedRow
@@ -123,6 +126,8 @@ data class HyperGoUiState(
     val highlightedRow: HighlightedRow? = null,
     /** Pages for hardware this phone does not have. They say so, and are not suggested anywhere. */
     val unsupportedPages: Set<HyperGoSubPage> = emptySet(),
+    /** The apps HyperGO works in, as far as this phone has them; `null` until that is known. */
+    val installedApps: Set<String>? = null,
     val pinned: List<PinnedItem> = emptyList(),
     /** Pages opened last, newest first. */
     val recentPages: List<HyperGoSubPage> = emptyList(),
@@ -144,9 +149,54 @@ data class HyperGoUiState(
 
     val festival: Festival? get() = today.takeIf { festiveEnabled }
 
+    /** Everything the app says about what works comes from here, so that no two places disagree. */
+    val runRecord: RunRecord? by lazy(LazyThreadSafetyMode.NONE) {
+        hookReports?.let { RunRecord.of(it, config, activeCounts) }
+    }
+
+    /** The launcher ignores the note about its crashes while the protection is off. */
+    val isLauncherStopped: Boolean get() = nativeHomeFuseTripped && system.engineering.safeModeFuseEnabled
+
     /** Features that kept failing, and apps that kept crashing, until HyperGO turned itself off there. */
     val trippedCount: Int
-        get() = (hookReports?.let { it.stopped.size + it.paused.size } ?: 0) + if (nativeHomeFuseTripped) 1 else 0
+        get() = (runRecord?.let { it.stopped.size + it.paused.size } ?: 0) + if (isLauncherStopped) 1 else 0
+
+    /** [trippedCount] and the features that did not find their place or failed to start. */
+    val notWorkingCount: Int
+        get() = trippedCount + (runRecord?.let { it.notWorking.size - it.stopped.size } ?: 0)
+
+    /** Whether a setting in use on [page] may have no effect. The run record says why. */
+    fun mayNotWork(page: HyperGoSubPage): Boolean {
+        if (!framework.isBound || !moduleEnabled) return false
+        // All that HyperGO changes in the launcher itself.
+        val usesLauncher = page == HyperGoSubPage.RECENTS && system.gestureNav.run { hideRecentsClearButton && enableZeroDexNativeHomePatch }
+        val record = runRecord
+        return isLauncherStopped && usesLauncher || record != null && (record.problemOn(page) != null || record.isPausedOn(page))
+    }
+
+    private val notInstalledPages: Set<HyperGoSubPage> by lazy(LazyThreadSafetyMode.NONE) {
+        installedApps?.let(SettingApps::pagesNotInstalled).orEmpty()
+    }
+
+    /** Pages that can do nothing on this phone. */
+    private val uselessPages: Set<HyperGoSubPage> get() = unsupportedPages + notInstalledPages
+
+    /** Why [page] can do nothing on this phone, which its entry says instead of a count; `null` when it can. */
+    @StringRes
+    fun unavailable(page: HyperGoSubPage): Int? = when (page) {
+        in unsupportedPages -> R.string.unsupported_device
+        in notInstalledPages -> R.string.not_installed
+        else -> null
+    }
+
+    /** Whether the phone has the app that [entry] works in. */
+    fun isInstalled(entry: SettingEntry): Boolean = installedApps?.let { SettingApps.isInstalled(entry, it) } ?: true
+
+    /** The apps that have to be selected in LSPosed before [page] works; see [SettingApps.notSelected]. */
+    fun appsToSelect(page: HyperGoSubPage): List<String> {
+        val installed = installedApps?.takeIf { framework.isBound && moduleEnabled && page !in unsupportedPages } ?: return emptyList()
+        return SettingApps.notSelected(page, config, installed, framework.scopes)
+    }
 
     val activeSubPage: HyperGoSubPage? get() = pageStack.lastOrNull()
 
@@ -155,7 +205,9 @@ data class HyperGoUiState(
     /** Changes that wait for a restart; empty while nothing is hooked or HyperGO is paused. */
     val pendingChanges: List<PendingChanges> by lazy(LazyThreadSafetyMode.NONE) {
         if (framework.isBound && moduleEnabled) {
-            SettingCatalog.pending(running.system, running.systemUiHooked, config)
+            SettingCatalog.pending(running.system, running.systemUiHooked, config, running.addedApps)
+                .map { change -> change.copy(entries = change.entries.filter(::isInstalled)) }
+                .filter { it.entries.isNotEmpty() }
         } else {
             emptyList()
         }
@@ -187,7 +239,7 @@ data class HyperGoUiState(
     val pinnedOnHome: List<PinnedItem> get() = pinned.filter { it.page !in unsupportedPages }
 
     val recentOnHome: List<HyperGoSubPage>
-        get() = (recentPages - unsupportedPages - pinned.filterIsInstance<PinnedItem.Page>().map { it.page }.toSet())
+        get() = (recentPages - uselessPages - pinned.filterIsInstance<PinnedItem.Page>().map { it.page }.toSet())
             .take(RECENT_PAGES_ON_HOME)
 
     /** What to look at first, until the user has pages of their own to come back to. */
@@ -195,15 +247,16 @@ data class HyperGoUiState(
         get() = if (recentPages.size >= RECENT_PAGES_ON_HOME) {
             emptyList()
         } else {
-            (SUGGESTED_PAGES - unsupportedPages - recentPages.toSet() - pinned.map { it.page }.toSet()).take(RECENT_PAGES_ON_HOME)
+            (SUGGESTED_PAGES - uselessPages - recentPages.toSet() - pinned.map { it.page }.toSet()).take(RECENT_PAGES_ON_HOME)
         }
 
     /** A shared control (e.g. mBack) appears on both pages, but belongs to one category. */
     fun activeCount(category: HomeCategory): Int {
         val pages = category.subPages.ifEmpty { listOf(category.page) }
         val snapshot = config
+        val useless = uselessPages
         return modifiedSettings.count {
-            it.page in pages && it.page !in unsupportedPages && it.isActiveOn(it.page, snapshot)
+            it.page in pages && it.page !in useless && it.isActiveOn(it.page, snapshot)
         }
     }
 }

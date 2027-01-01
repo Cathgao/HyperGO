@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -42,8 +43,8 @@ import com.eggfine.hypergo.ui.catalog.ConfigSnapshot
 import com.eggfine.hypergo.ui.share.SharedConfigCodec
 import com.eggfine.hypergo.ui.share.Sharing
 import com.eggfine.hypergo.ui.designsystem.HyperGoActionItem
+import com.eggfine.hypergo.ui.designsystem.HyperGoBackgroundColorItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoCard
-import com.eggfine.hypergo.ui.designsystem.HyperGoColorItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
 import com.eggfine.hypergo.ui.designsystem.HyperGoDropdownItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoPageList
@@ -248,21 +249,25 @@ fun FusedIconPage(
             val usual = FusedIconStyle()
             HyperGoSectionTitle(stringResource(R.string.fused_colors))
             HyperGoCard {
-                OwnColor(R.string.fused_own_color, R.string.fused_own_color_value, style.color, 0x3482FF) { v -> change { it.copy(color = v) } }
-                HyperGoDivider()
-                OwnColor(R.string.fused_low_color, R.string.fused_low_color_value, style.lowColor, usual.lowColor!!) { v -> change { it.copy(lowColor = v) } }
-                HyperGoDivider()
-                OwnColor(R.string.fused_charging_color, R.string.fused_charging_color_value, style.chargingColor, usual.chargingColor!!) { v ->
-                    change { it.copy(chargingColor = v) }
+                OwnColor(R.string.fused_own_color, R.string.fused_own_color_value, style.color, style.colorOnLight, 0x3482FF) { v, light ->
+                    change { it.copy(color = v, colorOnLight = light) }
                 }
                 HyperGoDivider()
-                OwnColor(R.string.fused_saver_color, R.string.fused_saver_color_value, style.saverColor, usual.saverColor!!) { v ->
-                    change { it.copy(saverColor = v) }
+                OwnColor(R.string.fused_low_color, R.string.fused_low_color_value, style.lowColor, style.lowOnLight, usual.lowColor!!) { v, light ->
+                    change { it.copy(lowColor = v, lowOnLight = light) }
                 }
                 HyperGoDivider()
-                OwnColor(R.string.fused_performance_color, R.string.fused_performance_color_value, style.performanceColor, 0x3482FF) { v ->
+                OwnColor(R.string.fused_charging_color, R.string.fused_charging_color_value, style.chargingColor, style.chargingOnLight, usual.chargingColor!!) { v, light ->
+                    change { it.copy(chargingColor = v, chargingOnLight = light) }
+                }
+                HyperGoDivider()
+                OwnColor(R.string.fused_saver_color, R.string.fused_saver_color_value, style.saverColor, style.saverOnLight, usual.saverColor!!) { v, light ->
+                    change { it.copy(saverColor = v, saverOnLight = light) }
+                }
+                HyperGoDivider()
+                OwnColor(R.string.fused_performance_color, R.string.fused_performance_color_value, style.performanceColor, style.performanceOnLight, 0x3482FF) { v, light ->
                     sample = Sample.PERFORMANCE.ordinal
-                    change { it.copy(performanceColor = v) }
+                    change { it.copy(performanceColor = v, performanceOnLight = light) }
                 }
                 HyperGoDivider()
                 Amount(R.string.fused_dim, style.dim, FusedIconStyle.DIM, 30) { v -> change { it.copy(dim = v) } }
@@ -377,22 +382,30 @@ internal fun Amount(@StringRes title: Int, value: Int, range: IntRange, default:
 
 /** A switch, and the colour below it while it is on. */
 @Composable
-private fun OwnColor(@StringRes title: Int, @StringRes colorTitle: Int, value: Int?, default: Int, onChange: (Int?) -> Unit) {
+private fun OwnColor(
+    @StringRes title: Int, @StringRes colorTitle: Int, value: Int?, onLight: Int?, default: Int, onChange: (color: Int?, onLight: Int?) -> Unit
+) {
     var last by rememberSaveable(default) { mutableIntStateOf(value ?: default) }
+    var lastOnLight by rememberSaveable(default) { mutableStateOf(onLight) }
     HyperGoSwitchItem(
         title = stringResource(title),
         checked = value != null,
         onCheckedChange = { enabled ->
-            if (value != null) last = value
-            onChange(if (enabled) last else null)
+            if (value != null) {
+                last = value
+                lastOnLight = onLight
+            }
+            if (enabled) onChange(last, lastOnLight) else onChange(null, null)
         }
     )
     if (value != null) {
         HyperGoDivider()
-        HyperGoColorItem(
+        fun colorOf(code: String) = parseColorCode(code)?.let { it.toArgb() and 0xFFFFFF }
+        HyperGoBackgroundColorItem(
             title = stringResource(colorTitle),
             value = "#%06X".format(null, value),
+            onLight = onLight?.let { "#%06X".format(null, it) },
             defaultValue = "#%06X".format(null, default)
-        ) { code -> parseColorCode(code)?.let { onChange(it.toArgb() and 0xFFFFFF) } }
+        ) { code, light -> colorOf(code)?.let { onChange(it, light?.let(::colorOf)) } }
     }
 }

@@ -13,9 +13,12 @@ import android.view.KeyEvent
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookLogger
 import com.eggfine.hypergo.hook.core.HookStrategy
-import com.eggfine.hypergo.hook.core.MBackAction
+import com.eggfine.hypergo.hook.core.KeyAction
+import com.eggfine.hypergo.hook.core.KeyShortcut
+import com.eggfine.hypergo.hook.core.KeyTrigger
 import com.eggfine.hypergo.hook.core.ReflectHelper
-import com.eggfine.hypergo.hook.core.StatusBarTapAction
+import com.eggfine.hypergo.hook.core.shortcut
+import com.eggfine.hypergo.hook.rules.gesture.KeyActions
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
 import java.lang.ref.WeakReference
@@ -112,14 +115,12 @@ class StatusBarGestureStrategy : HookStrategy {
                 ReflectHelper.hookSafe(module, "${id}_click_tool", m) { chain ->
                     if (!config.moduleEnabled) return@hookSafe chain.proceed()
                     val isDouble = (chain.getArg(0) as? Boolean) ?: false
-                    val sb = config.statusBar
-                    val actionCode = if (isDouble) sb.gestureDoubleTapAction else sb.gestureSingleTapAction
-                    val action = StatusBarTapAction.fromCode(actionCode)
+                    val trigger = if (isDouble) KeyTrigger.STATUS_DOUBLE_TAP else KeyTrigger.STATUS_TAP
+                    val shortcut = config.shortcut(trigger)
+                    if (!shortcut.isSet) return@hookSafe chain.proceed()
 
-                    when (action) {
-                        StatusBarTapAction.DEFAULT -> chain.proceed()
-
-                        StatusBarTapAction.SCROLL_TO_TOP -> {
+                    when (shortcut.action) {
+                        KeyAction.SCROLL_TO_TOP -> {
                             // Native scroll-to-top expects isDouble = false; pass false so double-tap also scrolls to top!
                             if (isDouble) {
                                 chain.proceed(arrayOf<Any?>(false))
@@ -128,15 +129,15 @@ class StatusBarGestureStrategy : HookStrategy {
                             }
                         }
 
-                        StatusBarTapAction.NONE -> null
+                        KeyAction.NONE -> null
 
                         else -> {
                             val clickTool = chain.thisObject
                             if (isStatusBarAllDisabled(clickTool) || isIslandShowing(clickTool) || isClickedTooFast(clickTool)) {
                                 return@hookSafe null
                             }
-                            ReflectHelper.invokeMethod(clickTool, "clicked", "HyperGO_${action.name}")
-                            mainHandler.post { executeAction(module, action) }
+                            ReflectHelper.invokeMethod(clickTool, "clicked", "HyperGO_${shortcut.action.name}")
+                            mainHandler.post { perform(module, contextRef?.get(), trigger, shortcut) }
                             null
                         }
                     }
@@ -194,30 +195,29 @@ class StatusBarGestureStrategy : HookStrategy {
         }.getOrDefault(false)
     }
 
-    /** Use SystemUI's own actions, including its back key path when an IME is open. */
-    internal fun performMBack(module: XposedModule, context: Context, action: MBackAction) {
-        when (action) {
-            MBackAction.NONE -> return
-            MBackAction.BACK, MBackAction.HOME -> {
-                val name = if (action == MBackAction.BACK) "SYSTEM_ACTION_BACK" else "SYSTEM_ACTION_HOME"
-                if (!dispatchSystemAction(systemActionsRef?.get(), context, name)) {
-                    // On a late attach the SystemActions instance may already have started.
-                    context.sendBroadcast(Intent(name).setPackage("com.android.systemui"))
-                }
-            }
-            MBackAction.ASSISTANT -> context.startActivity(
-                Intent(Intent.ACTION_ASSIST).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            )
-            else -> action.statusAction?.let { executeAction(module, it, context) }
-        }
-    }
-
-    private fun executeAction(module: XposedModule, action: StatusBarTapAction, ctx: Context? = contextRef?.get()) {
+    /**
+     * Use SystemUI's own actions where it has them, including its back key path when an IME is open. The rest is up to
+     * `system_server`, which looks up what is stored for [trigger].
+     */
+    internal fun perform(module: XposedModule, ctx: Context?, trigger: KeyTrigger, shortcut: KeyShortcut) {
+        val action = shortcut.action
         val sysActions = systemActionsRef?.get()
 
         runCatching {
             when (action) {
-                StatusBarTapAction.LOCK_SCREEN -> {
+                KeyAction.BACK, KeyAction.HOME -> {
+                    val name = if (action == KeyAction.BACK) "SYSTEM_ACTION_BACK" else "SYSTEM_ACTION_HOME"
+                    if (!dispatchSystemAction(sysActions, ctx, name)) {
+                        // On a late attach the SystemActions instance may already have started.
+                        ctx?.sendBroadcast(Intent(name).setPackage("com.android.systemui"))
+                    }
+                }
+
+                KeyAction.ASSISTANT -> ctx?.startActivity(
+                    Intent(Intent.ACTION_ASSIST).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                )
+
+                KeyAction.LOCK -> {
                     // SystemActions#SYSTEM_ACTION_LOCK_SCREEN calls PowerManager.goToSleep(uptime, 7, 0) + IWindowManager.lockNow(null)
                     if (!dispatchSystemAction(sysActions, ctx, "SYSTEM_ACTION_LOCK_SCREEN")) {
                         val pm = ctx?.getSystemService(Context.POWER_SERVICE) as? PowerManager
@@ -244,7 +244,7 @@ class StatusBarGestureStrategy : HookStrategy {
                     }
                 }
 
-                StatusBarTapAction.SCREENSHOT -> {
+                KeyAction.SCREENSHOT -> {
                     val helper = if (sysActions != null) {
                         ReflectHelper.getFieldValue<Any>(sysActions, "mScreenshotHelper")
                     } else {
@@ -270,7 +270,7 @@ class StatusBarGestureStrategy : HookStrategy {
                     }
                 }
 
-                StatusBarTapAction.EXPAND_NOTIFICATIONS -> {
+                KeyAction.NOTIFICATIONS -> {
                     if (!dispatchSystemAction(sysActions, ctx, "SYSTEM_ACTION_NOTIFICATIONS")) {
                         val sbm = ctx?.getSystemService(Context.STATUS_BAR_SERVICE) as? StatusBarManager
                         if (sbm != null) {
@@ -279,7 +279,7 @@ class StatusBarGestureStrategy : HookStrategy {
                     }
                 }
 
-                StatusBarTapAction.EXPAND_CONTROL_CENTER -> {
+                KeyAction.CONTROL_CENTER -> {
                     val openedCc = tryOpenHyperOsControlCenter()
                     if (!openedCc && !dispatchSystemAction(sysActions, ctx, "SYSTEM_ACTION_QUICK_SETTINGS")) {
                         val sbm = ctx?.getSystemService(Context.STATUS_BAR_SERVICE) as? StatusBarManager
@@ -289,14 +289,14 @@ class StatusBarGestureStrategy : HookStrategy {
                     }
                 }
 
-                StatusBarTapAction.RECENTS -> {
+                KeyAction.RECENTS -> {
                     if (!dispatchSystemAction(sysActions, ctx, "SYSTEM_ACTION_RECENTS") && sysActions != null) {
                         ReflectHelper.invokeMethod(sysActions, "sendDownAndUpKeyEvents", KeyEvent.KEYCODE_APP_SWITCH)
                     }
                 }
 
-                StatusBarTapAction.OPEN_MINI_FREEFORM -> {
-                    if (ctx != null) {
+                KeyAction.FREEFORM -> {
+                    if (!KeyActions.request(trigger) && ctx != null) {
                         runCatching {
                             ctx.sendBroadcast(
                                 Intent("miui.intent.action.FREEFORM_WINDOW").apply {
@@ -310,8 +310,8 @@ class StatusBarGestureStrategy : HookStrategy {
                     }
                 }
 
-                StatusBarTapAction.XIAOAI -> {
-                    if (ctx != null) {
+                KeyAction.XIAOAI -> {
+                    if (!KeyActions.request(trigger) && ctx != null) {
                         val launchedXiaoAi = runCatching {
                             ctx.startActivity(
                                 Intent(Intent.ACTION_ASSIST).apply {
@@ -346,17 +346,8 @@ class StatusBarGestureStrategy : HookStrategy {
                     }
                 }
 
-                StatusBarTapAction.RECOGNIZE_SCREEN -> {
-                    if (ctx != null) {
-                        runCatching {
-                            ctx.sendBroadcast(
-                                Intent("com.miui.contentextension.action.RECOGNIZE_SCREEN").apply {
-                                    setPackage("com.miui.contentextension")
-                                }
-                            )
-                        }
-                    }
-                }
+                KeyAction.FLASHLIGHT, KeyAction.CAMERA, KeyAction.XIAOAI_SCREEN, KeyAction.XIAOAI_MEMORY, KeyAction.APP, KeyAction.COMMAND ->
+                    if (!KeyActions.request(trigger)) HookLogger.warn(module, "key_action_refused", "trigger=$trigger")
 
                 else -> Unit
             }

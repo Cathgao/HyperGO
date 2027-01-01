@@ -196,11 +196,13 @@
     <string name="import_failed">Import fehlgeschlagen</string>
     <string name="root_manager_open_failed">Root-Manager konnte nicht geöffnet werden. Manuell öffnen und HyperGO den Zugriff erlauben</string>
     <string name="restarted_launcher">Neu gestartet: %1$s. Falls das Modul gerade aktualisiert wurde, zusätzlich einmal einen Soft-Reboot ausführen</string>
-    <string name="restarted_scope">Neu gestartet: %1$s. Die neuen Einstellungen sind aktiv</string>
+    <string name="restarted_scope">Neu gestartet: %1$s</string>
+    <string name="restarted_works">Nach dem Neustart keine Probleme gefunden</string>
+    <string name="restarted_not_working">%1$s nach dem Neustart ohne Wirkung. Der Grund steht im Laufprotokoll</string>
     <string name="restarted_launcher_detail">%1$s. Falls das Modul gerade aktualisiert wurde, zusätzlich einmal einen Soft-Reboot ausführen</string>
     <string name="port_range_error">Der Port muss zwischen 1024 und 65535 liegen</string>
     <string name="fixed_port_set_it_takes_effect">Port auf %1$s gesetzt. Er gilt, sobald der feste Port eingeschaltet ist</string>
-    <string name="launcher_native_fuse_file_cleared">Absturzschutz des Launchers zurückgesetzt</string>
+    <string name="launcher_native_fuse_file_cleared">HyperGO darf den Launcher wieder ändern. Wirkt nach einem Neustart des Launchers</string>
     <string name="launcher_fuse_clear_failed">Zurücksetzen nicht möglich. Prüfen, ob Root-Zugriff gewährt ist</string>
     <string name="cache_generation_raised_epoch_obfuscated_host">Cache geleert (Version %1$s). Jede App baut ihn beim nächsten Kaltstart neu auf</string>
     <string name="running">Wird ausgeführt…</string>
@@ -216,7 +218,6 @@
     <string name="open_recents">Letzte Apps öffnen</string>
     <string name="turn_current_app_into_floating_window">Aktuelle App als schwebendes Fenster</string>
     <string name="launch_super_xiaoai">Super XiaoAi starten</string>
-    <string name="taplus_screen_recognition">Taplus / Bildschirmerkennung</string>
     <string name="always_scroll_top">Immer nach oben scrollen</string>
     <string name="follow_system_default">Wie System</string>
     <string name="battery_icon_only">Nur Akkusymbol</string>
@@ -382,6 +383,9 @@
 
     <!-- Status bar preview -->
     <string name="live_status_bar_preview">Live-Vorschau der Statusleiste</string>
+    <string name="preview_sample">Beispiel: %1$s</string>
+    <string name="preview_sample_icons">Häufige Symbole</string>
+    <string name="preview_sample_icons_and_notifications">Häufige Symbole und Benachrichtigungen</string>
     <string name="light_background">Heller Hintergrund</string>
     <string name="dark_background">Dunkler Hintergrund</string>
 
@@ -568,10 +572,16 @@
     <string name="clock_segments_summary">Jeder Teil hat eigene Größe, Stärke, Farbe, Position und Hintergrund</string>
     <string name="segment_empty">(leer)</string>
     <string name="segment_add">Teil hinzufügen</string>
+    <string name="segment_order">Reihenfolge ändern</string>
     <string name="segment_edit">Teil bearbeiten</string>
     <string name="segment_delete">Löschen</string>
+    <string name="segment_duplicate">Duplizieren</string>
+    <string name="segment_duplicated">Kopiert. Du bearbeitest jetzt die Kopie</string>
     <string name="segment_text_hint">Text und {Platzhalter}</string>
     <string name="segment_invalid_token">%1$s ist weder Platzhalter noch Datumsmuster</string>
+    <string name="segment_unclosed_token">Zu einer „{“ fehlt die „}“</string>
+    <string name="segment_text_unsaved">Nicht gespeichert. Bis zur Korrektur bleibt der bisherige Text aktiv</string>
+    <string name="segment_text_discarded">Der Text enthält einen Fehler, die Änderung wurde nicht gespeichert</string>
     <string name="segment_weather_hint">Stammt aus der Wetter-App von Xiaomi, hier steht ein Beispiel. Solange die App keine Daten hat, wird kein Wetter angezeigt</string>
     <string name="weather_sample">Sonnig</string>
     <string name="segment_weight">Schriftstärke</string>
@@ -593,7 +603,7 @@
     <string name="segment_code_copied">Kopiert</string>
     <string name="segment_code_paste">Einfügen</string>
     <string name="segment_code_empty">Noch nichts anzuzeigen</string>
-    <string name="segment_code_help">Ein Teil pro Zeile: Text | size=13 weight=600 color=#FF8800 x=1 y=-1 space=0.05 bg=#333482FF radius=4 pad=3,0 br. „br“ beginnt eine neue Zeile. Eine erste Zeile @ align=center line=0.9 gilt für alles</string>
+    <string name="segment_code_help">Ein Teil pro Zeile: Text | size=13 weight=600 color=#FF8800 x=1 y=-1 space=0.05 bg=#333482FF radius=4 pad=3,0 br. „br“ beginnt eine neue Zeile. Eine erste Zeile @ align=center line=0.9 gilt für alles. color und bg können zweimal vorkommen: Der erste Wert gilt für helle Hintergründe</string>
     <string name="segment_error_option">Zeile %1$d: unbekannte Option %2$s</string>
     <string name="segment_error_value">Zeile %1$d: ungültiger Wert in %2$s</string>
     <string name="segment_error_token">Zeile %1$d: %2$s ist unbekannt</string>
@@ -766,8 +776,8 @@
     <string name="right_of_battery">Rechts vom Akku</string>
     <string name="left_of_battery">Links vom Akku</string>
     <string name="right_of_clock">Rechts von der Uhr</string>
-    <string name="battery_info_icons_after">Symbole zwischen Anzeige und Akku</string>
-    <string name="battery_info_icons_after_summary">0 ist direkt neben dem Akku. Höhere Werte rücken die Anzeige weiter nach links</string>
+    <string name="battery_info_before_icon">Links von welchem Symbol</string>
+    <string name="battery_info_before_icon_summary">Wird das Symbol nicht angezeigt, bleibt die Anzeige an dessen Stelle</string>
     <string name="reverse_order">Umgekehrte Reihenfolge</string>
     <string name="always_show_current_as_positive">Stromstärke immer positiv anzeigen</string>
     <string name="current_scale_correction">Umrechnung der Stromstärke</string>
@@ -1517,8 +1527,10 @@
     <string name="run_all_good_details">%1$s Funktionen im Einsatz</string>
     <string name="run_attention_count">%1$s zu prüfen</string>
     <string name="run_others_fine">Die anderen %1$s funktionieren</string>
+    <string name="run_others_had_errors">%1$s mit Fehlern, die anderen %2$s funktionieren</string>
     <string name="run_no_answer">Nach einem Neustart verfügbar</string>
     <string name="run_no_answer_details">Im System läuft noch ein älteres HyperGO, oder „System-Framework“ ist in LSPosed nicht ausgewählt</string>
+    <string name="run_inactive_details">Verfügbar, sobald das Modul aktiv ist. Die Schritte stehen auf der Startseite</string>
     <string name="run_attention">Zu prüfen</string>
     <string name="run_apps">Laufende Apps</string>
     <string name="run_apps_idle">Nicht gestartet</string>
@@ -1536,6 +1548,7 @@
     <string name="run_line_stopped">Fehler in Folge, jetzt aus</string>
     <string name="run_line_none">In dieser App-Version nicht gefunden</string>
     <string name="run_line_failed">%1$s Fehler, das System übernahm</string>
+    <string name="run_failed_to_start">Beim Start fehlgeschlagen, daher ohne Wirkung</string>
     <string name="run_why_stopped">Das ist mehrmals fehlgeschlagen, deshalb hat HyperGO es abgeschaltet. Alles sieht aus wie ohne HyperGO. Nach einem Neustart von %1$s wird es erneut versucht.</string>
     <string name="run_why_none">%1$s unterscheidet sich von den Versionen, die HyperGO kennt, daher wirkt das nicht. Die App selbst läuft normal.</string>
     <string name="run_why_failed">Das ging ab und zu schief. Dann tat das System, was es ohne HyperGO tut.</string>
@@ -1545,10 +1558,11 @@
     <string name="run_restart_app">%1$s neu starten</string>
     <string name="run_paused_title">In %1$s pausiert</string>
     <string name="run_paused_details">In wenigen Minuten %1$s-mal abgestürzt. HyperGO hält sich heraus, damit das Handy benutzbar bleibt.</string>
-    <string name="run_paused_system_details">Das Handy konnte %1$s-mal in Folge nicht richtig starten. HyperGO lässt das System in Ruhe, damit es startet.</string>
+    <string name="run_paused_system_details">Das System konnte in kurzer Zeit %1$s-mal nicht starten oder ist abgestürzt. HyperGO lässt es in Ruhe, damit das Handy funktioniert.</string>
     <string name="run_resume">Wieder zulassen</string>
     <string name="run_resumed">Wirkt nach einem Neustart von %1$s</string>
     <string name="run_resumed_system">Wirkt nach einem Neustart des Handys</string>
+    <string name="run_launcher_details">Der Launcher ist zweimal direkt nach dem Start abgestürzt. HyperGO ändert ihn nicht mehr, damit er benutzbar bleibt.</string>
     <string name="run_export">Bericht exportieren</string>
     <string name="run_export_summary">Eine zip-Datei für den Entwickler, wenn du ein Problem meldest</string>
     <string name="run_export_device">Handy und Versionen</string>
@@ -1595,6 +1609,7 @@
     <string name="import_untitled">Geteilte Einstellungen</string>
     <string name="import_would_change">%1$s Einstellungen würden sich ändern. Abwählen, was du nicht willst</string>
     <string name="import_newer">%1$s stammen aus einem neueren HyperGO und entfallen</string>
+    <string name="import_damaged">%1$s Einstellungen in dieser Sicherung sind beschädigt und entfallen</string>
     <string name="import_change">%1$s → %2$s</string>
     <string name="import_button">%1$s importieren</string>
     <string name="import_excluded_icons">Nicht nach links verschobene Symbole</string>
@@ -1644,7 +1659,9 @@
     <string name="text_with_detail">%1$s (%2$s)</string>
     <string name="lsposed_not_connected">LSPosed nicht verbunden</string>
     <string name="all_scopes_active">Alle Geltungsbereiche sind aktiv</string>
-    <string name="scopes_requested">Geltungsbereiche angefordert (%1$s)</string>
+    <string name="scopes_added">Geltungsbereiche hinzugefügt (%1$s)</string>
+    <string name="scopes_added_restart">Geltungsbereich hinzugefügt. Wirkt nach Neustart von: %1$s</string>
+    <string name="scopes_added_reboot">Geltungsbereich hinzugefügt. Wirkt nach einem Geräteneustart</string>
     <string name="scope_request_rejected">Anforderung abgelehnt: %1$s</string>
     <string name="scope_request_error">Geltungsbereiche konnten nicht angefordert werden: %1$s</string>
     <string name="hot_reload_no_targets">Keine laufenden Apps für Hot Reload verfügbar</string>
@@ -1793,6 +1810,7 @@
     <string name="color_brightness">Helligkeit</string>
     <string name="color_code_invalid">6 oder 8 Stellen eingeben, zum Beispiel %1$s</string>
     <string name="use_default_color">Standard verwenden</string>
+    <string name="color_on_light">Andere Farbe auf hellem Hintergrund</string>
 
     <!-- Setup guide -->
     <string name="connecting_to_framework">Verbindung mit LSPosed…</string>
@@ -1825,6 +1843,9 @@
     <string name="page_rear_display">Rückdisplay</string>
     <string name="unsupported_device">Auf diesem Gerät nicht unterstützt</string>
     <string name="no_rear_display">Dieses Telefon hat kein Rückdisplay, daher gibt es hier nichts einzustellen.</string>
+    <string name="not_installed">Nicht installiert</string>
+    <string name="not_installed_app">Nicht installiert: %1$s</string>
+    <string name="not_installed_page">Die Einstellungen auf dieser Seite wirken erst nach der Installation</string>
     <string name="page_install_restrictions">Installationsbeschränkungen</string>
     <string name="page_ads">Werbung ausblenden</string>
     <string name="page_browser_downloads">Browser und Downloads</string>
@@ -1859,6 +1880,12 @@
     <string name="status_add_scopes">Fehlende Bereiche hinzufügen</string>
     <string name="status_tripped">%1$s gestoppt</string>
     <string name="status_tripped_details">Mehrmals fehlgeschlagen\nDas System läuft dort normal</string>
+    <string name="status_not_working">%1$s ohne Wirkung</string>
+    <string name="status_not_working_details">Das System weicht vielleicht von den bekannten ab\nAlles andere ist nicht betroffen</string>
+    <string name="page_may_not_work">Etwas auf dieser Seite wirkt vielleicht nicht</string>
+    <string name="page_scope_missing">Geltungsbereich fehlt</string>
+    <string name="page_scope_missing_summary">Wirkt erst nach Auswahl in LSPosed: %1$s</string>
+    <string name="add_scope">Hinzufügen</string>
     <string name="status_show_reason">Grund ansehen</string>
     <string name="status_waiting">Neustart nötig</string>
     <string name="status_waiting_details">HyperGO ist in LSPosed aktiviert\nGerät neu starten, um es zu laden</string>
@@ -2270,6 +2297,7 @@
     <string name="key_xiaoai_memory">XiaoAi-Gedächtnis</string>
     <string name="key_app">App öffnen</string>
     <string name="key_command">Befehl ausführen</string>
+    <string name="key_more">Weitere Aktionen …</string>
     <string name="key_app_which">Zu öffnende App</string>
     <string name="key_app_which_summary">Bis zur Auswahl bleibt es beim Systemstandard</string>
     <string name="key_command_text">Befehl</string>

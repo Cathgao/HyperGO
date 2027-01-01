@@ -299,7 +299,8 @@ fun MyDevicePage(
                                         update {
                                             copy(
                                                 scene = if (light.base == LightEffect.FLOW) DeviceScene.FLOW else DeviceScene.REFRACTION,
-                                                backgroundColors = light.colors, sceneShape = light.shape, backgroundSpeed = light.shape.speed
+                                                backgroundColors = light.colors, backgroundNightColors = light.nightColors,
+                                                sceneShape = light.shape, backgroundSpeed = light.shape.speed
                                             )
                                         }
                                     }
@@ -307,9 +308,12 @@ fun MyDevicePage(
                             }
                         }
                         HyperGoDivider()
-                        LightPalettes(style.backgroundColors, count = 4) { v ->
+                        // Changes what the preview shows. Another palette is one for both modes again.
+                        val editsNight = LocalIsDarkTheme.current && style.backgroundNightColors != null
+                        val colors = style.colorsFor(editsNight)
+                        LightPalettes(colors, count = 4) { v ->
                             val name = HyperGoApp.str(R.string.light_palette, LIGHT_PALETTES.indexOf(v) + 1)
-                            replace(HyperGoApp.str(R.string.preset_applied, name)) { update { copy(backgroundColors = v) } }
+                            replace(HyperGoApp.str(R.string.preset_applied, name)) { update { copy(backgroundColors = v, backgroundNightColors = null) } }
                         }
                         val labels = listOf(R.string.zone_top_right, R.string.zone_bottom_right, R.string.zone_bottom_left, R.string.zone_top_left)
                         // The lights of the system start at the top right; people read from the top left.
@@ -320,8 +324,9 @@ fun MyDevicePage(
                         }
                         for (light in shown) {
                             HyperGoDivider()
-                            ColorRow(if (isScene) SCENE_COLORS[light] else labels[light], style.backgroundColors[light], MyDeviceConfig.DEFAULT_COLORS[light]) { v ->
-                                update { copy(backgroundColors = backgroundColors.toMutableList().also { it[light] = v }) }
+                            ColorRow(if (isScene) SCENE_COLORS[light] else labels[light], colors[light], MyDeviceConfig.DEFAULT_COLORS[light]) { v ->
+                                val changed = colors.toMutableList().also { it[light] = v }
+                                update { if (editsNight) copy(backgroundNightColors = changed) else copy(backgroundColors = changed) }
                             }
                         }
                         HyperGoDivider()
@@ -760,11 +765,11 @@ private fun MovingLights(style: MyDeviceConfig?, isDark: Boolean, modifier: Modi
             RuntimeShader(resources.openRawResource(id).bufferedReader().use { it.readText() })
         }.getOrNull()
     }
-    val sets = remember(style?.backgroundColors, isDark) {
+    val sets = remember(style?.colorsFor(isDark), isDark) {
         if (style == null) {
             (if (isDark) SYSTEM_NIGHT else SYSTEM_DAY).let { listOf(it, it.copyOfRange(4, 16) + it.copyOfRange(0, 4)) }
         } else {
-            listOf(0, 1).map { MyDeviceConfig.lightColors(style.backgroundColors, isDark, it) }
+            listOf(0, 1).map { MyDeviceConfig.lightColors(style.colorsFor(isDark), isDark, it) }
         }
     }
     if (shader == null) {

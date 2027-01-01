@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -18,6 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text as M3Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -50,36 +52,100 @@ fun HyperGoColorItem(
         FlymeColorItem(title, parseColorCode(value), parseColorCode(defaultValue)) { onValueConfirm(formatColorCode(it)) }
         return
     }
+    ColorItem(title, listOf(value)) { close ->
+        ColorPickerContent(value = value, defaultValue = defaultValue) {
+            close()
+            onValueConfirm(it)
+        }
+    }
+}
+
+/**
+ * Like [HyperGoColorItem], for what stands on a background that can be light or dark. The same window can choose a colour
+ * of its own for a light one; [onLight] is `null` as long as there is none.
+ */
+@Composable
+fun HyperGoBackgroundColorItem(
+    title: String,
+    value: String,
+    onLight: String?,
+    defaultValue: String,
+    onValueConfirm: (value: String, onLight: String?) -> Unit
+) = ColorItem(title, listOfNotNull(value, onLight)) { close ->
+    fun confirm(color: String, light: String?) {
+        close()
+        onValueConfirm(color, light)
+    }
+    var usual by remember { mutableStateOf(value) }
+    var light by remember { mutableStateOf(onLight) }
+    var editsLight by remember { mutableStateOf(false) }
+    if (light != null) {
+        Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)) {
+            HyperGoSegmentedTabs(
+                options = listOf(stringResource(R.string.dark_background), stringResource(R.string.light_background)),
+                selectedIndex = if (editsLight) 1 else 0,
+                onSelect = { editsLight = it == 1 }
+            )
+        }
+    }
+    key(editsLight) {
+        ColorPickerContent(
+            value = light?.takeIf { editsLight } ?: usual,
+            defaultValue = defaultValue,
+            onChange = { if (editsLight) light = it else usual = it },
+            below = {
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.color_on_light),
+                    checked = light != null,
+                    onCheckedChange = { isOn ->
+                        light = if (isOn) usual else null
+                        editsLight = isOn
+                    }
+                )
+            }
+        ) { if (editsLight) confirm(usual, it) else confirm(it, light) }
+    }
+}
+
+/** A row with [codes], the first one in words as well. [picker] is the content of the window and gets what closes it. */
+@Composable
+private fun ColorItem(title: String, codes: List<String>, picker: @Composable ColumnScope.(close: () -> Unit) -> Unit) {
     var showPicker by remember { mutableStateOf(false) }
 
     HyperGoActionItem(
         title = title,
-        trailingText = value,
-        trailingContent = parseColorCode(value)?.let { color ->
+        trailingText = codes.first(),
+        trailingContent = codes.mapNotNull(::parseColorCode).ifEmpty { null }?.let { colors ->
             {
-                Spacer(Modifier.width(8.dp))
-                Box(
-                    Modifier
-                        .size(22.dp)
-                        .clip(CircleShape)
-                        .background(color)
-                        .border(1.dp, LocalHyperGoColors.current.divider, CircleShape)
-                )
+                for (color in colors) {
+                    Spacer(Modifier.width(8.dp))
+                    Box(
+                        Modifier
+                            .size(22.dp)
+                            .clip(CircleShape)
+                            .background(color)
+                            .border(1.dp, LocalHyperGoColors.current.divider, CircleShape)
+                    )
+                }
             }
         },
         onClick = { showPicker = true }
     )
 
     HyperGoBottomSheet(show = showPicker, title = title, onDismiss = { showPicker = false }) {
-        ColorPickerContent(value = value, defaultValue = defaultValue) {
-            showPicker = false
-            onValueConfirm(it)
-        }
+        picker { showPicker = false }
     }
 }
 
+/** @param onChange gets every valid colour on the way to the one that is confirmed */
 @Composable
-private fun ColorPickerContent(value: String, defaultValue: String, onConfirm: (String) -> Unit) {
+private fun ColorPickerContent(
+    value: String,
+    defaultValue: String,
+    onChange: (String) -> Unit = {},
+    below: (@Composable () -> Unit)? = null,
+    onConfirm: (String) -> Unit
+) {
     var code by remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
     val typedColor = parseColorCode(code.text)
     var color by remember { mutableStateOf(typedColor ?: parseColorCode(defaultValue) ?: Color.White) }
@@ -91,6 +157,7 @@ private fun ColorPickerContent(value: String, defaultValue: String, onConfirm: (
                 color = it
                 val text = formatColorCode(it)
                 code = TextFieldValue(text, TextRange(text.length))
+                onChange(text)
             }
         )
         Spacer(Modifier.height(16.dp))
@@ -98,7 +165,10 @@ private fun ColorPickerContent(value: String, defaultValue: String, onConfirm: (
             value = code,
             onValueChange = { input ->
                 code = input
-                parseColorCode(input.text)?.let { color = it }
+                parseColorCode(input.text)?.let {
+                    color = it
+                    onChange(formatColorCode(it))
+                }
             },
             placeholder = stringResource(R.string.color_code),
             keyboardOptions = KeyboardOptions(
@@ -127,7 +197,9 @@ private fun ColorPickerContent(value: String, defaultValue: String, onConfirm: (
                 )
             }
         }
-        Spacer(Modifier.height(16.dp))
+    }
+    if (below == null) Spacer(Modifier.height(16.dp)) else below()
+    Column(Modifier.padding(horizontal = 16.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             HyperGoDialogButton(
                 text = stringResource(R.string.use_default_color),

@@ -386,6 +386,7 @@ object ReflectHelper {
                         if (tracked.hasRun) tracked.result else chain.proceed()
                     }
                 }
+            HookReport.placed(feature)
             handle
         } catch (t: Throwable) {
             HookReport.failed(feature, hookId, t)

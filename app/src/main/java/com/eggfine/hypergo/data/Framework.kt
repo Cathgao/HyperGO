@@ -135,15 +135,16 @@ object Framework : XposedServiceHelper.OnServiceListener {
 
     fun requestMissingScopes(
         scopes: List<String>,
-        onResult: (Boolean, String) -> Unit
+        onApproved: (List<String>) -> Unit,
+        onMessage: (String) -> Unit
     ) {
         val svc = service
         if (svc == null) {
-            onResult(false, str(R.string.lsposed_not_connected))
+            onMessage(str(R.string.lsposed_not_connected))
             return
         }
         if (scopes.isEmpty()) {
-            onResult(true, str(R.string.all_scopes_active))
+            onMessage(str(R.string.all_scopes_active))
             return
         }
         runCatching {
@@ -153,19 +154,19 @@ object Framework : XposedServiceHelper.OnServiceListener {
                     override fun onScopeRequestApproved(approved: MutableList<String>) {
                         mainHandler.post {
                             refresh()
-                            onResult(true, str(R.string.scopes_requested, approved.size))
+                            onApproved(approved.toList())
                         }
                     }
 
                     override fun onScopeRequestFailed(message: String) {
                         mainHandler.post {
-                            onResult(false, str(R.string.scope_request_rejected, message))
+                            onMessage(str(R.string.scope_request_rejected, message))
                         }
                     }
                 }
             )
         }.onFailure { t ->
-            onResult(false, str(R.string.scope_request_error, t.message ?: t.javaClass.simpleName))
+            onMessage(str(R.string.scope_request_error, t.message ?: t.javaClass.simpleName))
         }
     }
 

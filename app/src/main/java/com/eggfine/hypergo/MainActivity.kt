@@ -89,6 +89,7 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoConfirmDialog
 import com.eggfine.hypergo.ui.designsystem.HyperGoSquircleShape
 import com.eggfine.hypergo.ui.designsystem.HyperGoSubPageScaffold
 import com.eggfine.hypergo.ui.designsystem.HyperGoTheme
+import com.eggfine.hypergo.ui.designsystem.LocalHighlightTracker
 import com.eggfine.hypergo.ui.designsystem.LocalHighlightedItemTitle
 import com.eggfine.hypergo.ui.designsystem.LocalHighlightedRow
 import com.eggfine.hypergo.ui.designsystem.LocalHyperGoFeedback
@@ -97,6 +98,8 @@ import com.eggfine.hypergo.ui.designsystem.LocalPageCovered
 import com.eggfine.hypergo.ui.designsystem.LocalReplaceWithUndo
 import com.eggfine.hypergo.ui.designsystem.PageBackHandler
 import com.eggfine.hypergo.ui.designsystem.pushedBack
+import com.eggfine.hypergo.ui.designsystem.rememberHighlightTracker
+import com.eggfine.hypergo.ui.designsystem.revealRowOfTab
 import com.eggfine.hypergo.ui.festive.rememberFestivity
 import com.eggfine.hypergo.ui.festive.LocalFestivity
 import com.eggfine.hypergo.ui.light.LocalLightCovered
@@ -309,7 +312,7 @@ private fun HyperGoAppContent(
     }
 
     val handleRestartTargetSelected: (RestartTarget) -> Unit = { target ->
-        if (target.needsConfirm) {
+        if (target.asksFirst) {
             pendingConfirmRestart = target
         } else {
             viewModel.restartTarget(target)
@@ -342,6 +345,7 @@ private fun HyperGoAppContent(
                 }
                 LifecycleResumeEffect(Unit) {
                     viewModel.refreshHookReports()
+                    viewModel.refreshInstalledApps()
                     viewModel.refreshNews()
                     onPauseOrDispose {}
                 }
@@ -390,10 +394,17 @@ private fun HyperGoAppContent(
                         val isCovered = state.pageStack.isNotEmpty() ||
                             (state.isSearching && appearance.theme == AppTheme.GLASS)
                         val isBelowPage = state.pageStack.isNotEmpty() && !isPeeking
+                        val highlighted = state.highlightedRow.takeIf { state.pageStack.isEmpty() }
+                        val highlightTracker = rememberHighlightTracker(highlighted) { tracker ->
+                            if (state.selectedTab == HyperGoTab.ABOUT) aboutScrollState.revealRowOfTab(tracker)
+                            else settingsListState.revealRowOfTab(tracker)
+                        }
                         CompositionLocalProvider(
                             LocalLightCovered provides isCovered,
                             LocalPageCovered provides isBelowPage,
-                            LocalFestivity provides festivity
+                            LocalFestivity provides festivity,
+                            LocalHighlightTracker provides highlightTracker,
+                            LocalHighlightedItemTitle provides highlighted?.title
                         ) {
                             MainPages(
                                 viewModel = viewModel,
