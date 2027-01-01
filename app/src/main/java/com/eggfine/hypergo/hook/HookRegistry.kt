@@ -265,7 +265,7 @@ internal object HookRegistry {
             SystemUiNotifAndCcStrategy(),
             MediaCardStrategy(),
             CellularDetailFiveGStrategy(),
-            GestureAndNavHookStrategy(statusBarGestures::performMBack),
+            GestureAndNavHookStrategy(statusBarGestures::perform),
             GestureBarLiftStrategy(),
             SmallScreenStrategy(),
             FlymeGestureStrategy(),

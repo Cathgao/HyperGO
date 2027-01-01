@@ -25,7 +25,6 @@ import android.view.WindowManager
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.KeyTrigger
-import com.eggfine.hypergo.hook.core.MBackAction
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import com.eggfine.hypergo.hook.core.dpToPx
 import io.github.libxposed.api.XposedInterface
@@ -56,10 +55,11 @@ import kotlin.math.roundToInt
  * - `RecentTasksController` & `RecentTasksController$IRecentTasksImpl`: `getRecentTasks(int, int, int)`
  */
 class GestureAndNavHookStrategy(
-    private val performMBack: (XposedModule, Context, MBackAction) -> Unit
+    private val perform: PerformAction
 ) : HookStrategy {
     override val id: String = "systemui_gesture_and_nav"
     override val targetPackage: String = "com.android.systemui"
+    override val helpers: List<Class<*>> get() = listOf(BarShortcuts::class.java)
 
     private val navHandles: MutableSet<View> = Collections.newSetFromMap(WeakHashMap())
     private val navBars: MutableSet<Any> = Collections.newSetFromMap(WeakHashMap())
@@ -89,8 +89,8 @@ class GestureAndNavHookStrategy(
             "com.android.systemui.navigationbar.HomeHandleVisibilityController"
         )
 
-        val mBack = MBackController(module, config, performMBack)
-        val shortcuts = BarShortcuts(module, config) { performMBack(module, it, MBackAction.BACK) }
+        val mBack = MBackController(module, config, perform)
+        val shortcuts = BarShortcuts(module, config, perform)
         shortcuts.install(classLoader)
         mBack.install(classLoader, handles)
         installNavigationHandleHooks(module, classLoader, config, handles, mBack)

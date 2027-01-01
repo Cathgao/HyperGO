@@ -50,6 +50,7 @@ import com.eggfine.hypergo.ui.designsystem.rememberBatteryStyleOptions
 import com.eggfine.hypergo.ui.designsystem.rememberSignalStyleOptions
 import com.eggfine.hypergo.ui.designsystem.rememberWifiStyleOptions
 import com.eggfine.hypergo.ui.preview.FiveGaPreview
+import com.eggfine.hypergo.ui.preview.PreviewScene
 import com.eggfine.hypergo.ui.screens.LocalOpenSetting
 import kotlinx.coroutines.delay
 import java.util.Date
@@ -562,7 +563,7 @@ fun StackedSignalPage(
     HyperGoPageList(
         contentPadding = contentPadding,
         modifier = modifier,
-        pinned = { HyperGoStatusBarLivePreview(config = config) }
+        pinned = { HyperGoStatusBarLivePreview(config = config, scene = PreviewScene.MOBILE) }
     ) {
         item {
             HyperGoCard {
@@ -722,7 +723,7 @@ fun NetworkTypePage(
     HyperGoPageList(
         contentPadding = contentPadding,
         modifier = modifier,
-        pinned = { HyperGoStatusBarLivePreview(config = config) }
+        pinned = { HyperGoStatusBarLivePreview(config = config, scene = PreviewScene.MOBILE) }
     ) {
         item {
             HyperGoSectionTitle(stringResource(R.string.display_and_behavior))
@@ -1230,7 +1231,7 @@ fun BatteryInfoPage(
     HyperGoPageList(
         contentPadding = contentPadding,
         modifier = modifier,
-        pinned = { HyperGoStatusBarLivePreview(config = config) }
+        pinned = { HyperGoStatusBarLivePreview(config = config, scene = if (config.batteryDetailEnabled && config.batteryDetailChargingOnly) PreviewScene.CHARGING else PreviewScene.LIVE) }
     ) {
         item {
             HyperGoCard {
@@ -1314,16 +1315,14 @@ fun BatteryInfoPage(
                     )
                     if (config.batteryDetailPlace == BatteryDetailPlace.BEFORE_BATTERY) {
                         HyperGoDivider()
-                        HyperGoSliderItem(
-                            title = stringResource(R.string.battery_info_icons_after),
-                            summary = stringResource(R.string.battery_info_icons_after_summary),
-                            value = config.batteryDetailIconsAfter.toFloat(),
-                            valueRange = 0f..12f,
-                            defaultValue = 0f,
-                            isInteger = true,
-                            liveUpdateWhileDragging = true,
-                            valueLabel = { it.roundToInt().toString() },
-                            onValueChangeFinished = { v -> onUpdate { it.copy(batteryDetailIconsAfter = v.roundToInt()) } }
+                        // From the battery to the left, like the icons themselves.
+                        val icons = listOf("") + config.iconPlaces.filter { it in StatusBarCatalog.batteryDetailIcons }.asReversed()
+                        HyperGoDropdownItem(
+                            title = stringResource(R.string.battery_info_before_icon),
+                            summary = stringResource(R.string.battery_info_before_icon_summary),
+                            options = icons.map { stringResource(StatusBarCatalog.labelOfBatteryDetailIcon(it)) },
+                            selectedIndex = icons.indexOf(config.batteryDetailBeforeIcon),
+                            onSelectedIndexChange = { idx -> onUpdate { it.copy(batteryDetailBeforeIcon = icons[idx]) } }
                         )
                     }
                     HyperGoDivider()

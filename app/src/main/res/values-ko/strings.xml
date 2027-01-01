@@ -196,11 +196,13 @@
     <string name="import_failed">가져오기 실패</string>
     <string name="root_manager_open_failed">루트 관리자를 열 수 없습니다. 직접 열어 HyperGO를 허용하세요</string>
     <string name="restarted_launcher">재시작 완료: %1$s. 방금 모듈을 업데이트했다면 소프트 재부팅도 한 번 필요합니다</string>
-    <string name="restarted_scope">재시작 완료: %1$s. 새 설정이 적용되었습니다</string>
+    <string name="restarted_scope">재시작 완료: %1$s</string>
+    <string name="restarted_works">재시작 후 문제가 발견되지 않았습니다</string>
+    <string name="restarted_not_working">재시작 후 %1$s개가 적용되지 않았습니다. 원인은 실행 기록에 있습니다</string>
     <string name="restarted_launcher_detail">%1$s. 방금 모듈을 업데이트했다면 소프트 재부팅도 한 번 필요합니다</string>
     <string name="port_range_error">포트는 1024~65535 사이여야 합니다</string>
     <string name="fixed_port_set_it_takes_effect">포트 설정됨: %1$s. 고정 포트를 켜면 적용됩니다</string>
-    <string name="launcher_native_fuse_file_cleared">런처 비정상 종료 보호를 초기화했습니다</string>
+    <string name="launcher_native_fuse_file_cleared">다시 허용했습니다. 런처를 다시 시작하면 적용됩니다</string>
     <string name="launcher_fuse_clear_failed">초기화할 수 없습니다. 루트 권한이 부여되었는지 확인하세요</string>
     <string name="cache_generation_raised_epoch_obfuscated_host">캐시를 지웠습니다(버전 %1$s). 각 앱은 완전히 종료 후 다시 실행될 때 캐시를 새로 만듭니다</string>
     <string name="running">실행 중…</string>
@@ -216,7 +218,6 @@
     <string name="open_recents">최근 앱 열기</string>
     <string name="turn_current_app_into_floating_window">현재 앱을 플로팅 창으로 전환</string>
     <string name="launch_super_xiaoai">Super XiaoAi 실행</string>
-    <string name="taplus_screen_recognition">Taplus / 화면 인식</string>
     <string name="always_scroll_top">항상 맨 위로 스크롤</string>
     <string name="follow_system_default">시스템 설정 따르기</string>
     <string name="battery_icon_only">배터리 아이콘만</string>
@@ -382,6 +383,9 @@
 
     <!-- Status bar preview -->
     <string name="live_status_bar_preview">상태 표시줄 실시간 미리보기</string>
+    <string name="preview_sample">예시: %1$s</string>
+    <string name="preview_sample_icons">자주 보이는 아이콘</string>
+    <string name="preview_sample_icons_and_notifications">자주 보이는 아이콘과 알림</string>
     <string name="light_background">밝은 배경</string>
     <string name="dark_background">어두운 배경</string>
 
@@ -771,8 +775,8 @@
     <string name="right_of_battery">배터리 오른쪽</string>
     <string name="left_of_battery">배터리 왼쪽</string>
     <string name="right_of_clock">시계 오른쪽</string>
-    <string name="battery_info_icons_after">배터리와의 사이에 있는 아이콘 수</string>
-    <string name="battery_info_icons_after_summary">0이면 배터리 바로 옆이고, 숫자가 클수록 왼쪽으로 옮겨집니다</string>
+    <string name="battery_info_before_icon">어느 아이콘 왼쪽에 표시할지</string>
+    <string name="battery_info_before_icon_summary">그 아이콘이 보이지 않을 때도 같은 자리에 있습니다</string>
     <string name="reverse_order">순서 뒤집기</string>
     <string name="always_show_current_as_positive">전류를 항상 양수로 표시</string>
     <string name="current_scale_correction">전류 값 변환</string>
@@ -1522,8 +1526,10 @@
     <string name="run_all_good_details">사용 중인 기능 %1$s개가 모두 적용됨</string>
     <string name="run_attention_count">확인 필요 %1$s개</string>
     <string name="run_others_fine">나머지 %1$s개는 정상</string>
+    <string name="run_others_had_errors">오류가 있었던 항목 %1$s개, 나머지 %2$s개는 정상</string>
     <string name="run_no_answer">휴대전화를 다시 시작하면 볼 수 있습니다</string>
     <string name="run_no_answer_details">시스템에서 이전 버전의 HyperGO가 실행 중이거나 LSPosed에서 ‘시스템 프레임워크’가 선택되지 않았습니다</string>
+    <string name="run_inactive_details">모듈이 활성화되면 볼 수 있습니다. 방법은 홈에 있습니다</string>
     <string name="run_attention">확인 필요</string>
     <string name="run_apps">실행 중인 앱</string>
     <string name="run_apps_idle">실행 중이 아닌 앱</string>
@@ -1541,6 +1547,7 @@
     <string name="run_line_stopped">오류가 계속되어 중지했습니다</string>
     <string name="run_line_none">이 버전에서 변경할 곳을 찾지 못했습니다</string>
     <string name="run_line_failed">오류 %1$s회, 당시에는 기본 동작</string>
+    <string name="run_failed_to_start">시작할 때 오류가 발생해 적용되지 않았습니다</string>
     <string name="run_why_stopped">오류가 계속되어 HyperGO가 이 기능을 중지했습니다. 지금은 시스템 기본 상태입니다. %1$s을(를) 다시 시작하면 다시 시도합니다.</string>
     <string name="run_why_none">설치된 %1$s이(가) 지원하는 버전과 달라 변경할 곳을 찾지 못했습니다. 앱 사용에는 영향이 없습니다.</string>
     <string name="run_why_failed">가끔 오류가 났습니다. 그때만 시스템 기본 동작을 했습니다.</string>
@@ -1550,10 +1557,11 @@
     <string name="run_restart_app">%1$s 다시 시작</string>
     <string name="run_paused_title">%1$s에서 일시 중지됨</string>
     <string name="run_paused_details">몇 분 사이에 %1$s번 중단되었습니다. 휴대전화를 쓸 수 있도록 HyperGO가 멈췄습니다.</string>
-    <string name="run_paused_system_details">연속 %1$s번 정상적으로 시작되지 않았습니다. 부팅할 수 있도록 HyperGO가 시스템을 변경하지 않습니다.</string>
+    <string name="run_paused_system_details">짧은 시간에 %1$s번 시스템이 시작되지 않았거나 도중에 중단되었습니다. 휴대폰을 쓸 수 있도록 HyperGO가 시스템을 변경하지 않습니다.</string>
     <string name="run_resume">다시 실행</string>
     <string name="run_resumed">%1$s을(를) 다시 시작하면 적용됩니다</string>
     <string name="run_resumed_system">휴대전화를 다시 시작하면 적용됩니다</string>
+    <string name="run_launcher_details">런처가 시작 직후 두 번 비정상 종료되었습니다. 런처를 계속 쓸 수 있도록 HyperGO가 변경을 멈췄습니다.</string>
     <string name="run_export">보고서 내보내기</string>
     <string name="run_export_summary">문제를 신고할 때 개발자에게 보내는 zip 파일입니다</string>
     <string name="run_export_device">휴대전화와 버전</string>
@@ -1600,6 +1608,7 @@
     <string name="import_untitled">공유된 설정</string>
     <string name="import_would_change">설정 %1$s개가 바뀝니다. 원하지 않는 것은 선택 해제하세요</string>
     <string name="import_newer">%1$s개는 더 새로운 HyperGO의 설정이라 제외됩니다</string>
+    <string name="import_damaged">이 백업의 %1$s개는 내용이 올바르지 않아 제외됩니다</string>
     <string name="import_change">%1$s → %2$s</string>
     <string name="import_button">%1$s개 가져오기</string>
     <string name="import_excluded_icons">왼쪽으로 옮기지 않을 아이콘</string>
@@ -1649,7 +1658,9 @@
     <string name="text_with_detail">%1$s (%2$s)</string>
     <string name="lsposed_not_connected">LSPosed 연결 안 됨</string>
     <string name="all_scopes_active">모든 적용 범위가 활성화되었습니다</string>
-    <string name="scopes_requested">적용 범위를 요청했습니다(%1$s개)</string>
+    <string name="scopes_added">적용 범위를 추가했습니다(%1$s개)</string>
+    <string name="scopes_added_restart">적용 범위를 추가했습니다. 재시작하면 적용됨: %1$s</string>
+    <string name="scopes_added_reboot">적용 범위를 추가했습니다. 휴대전화를 재부팅하면 적용됩니다</string>
     <string name="scope_request_rejected">요청 거부됨: %1$s</string>
     <string name="scope_request_error">적용 범위를 요청할 수 없습니다: %1$s</string>
     <string name="hot_reload_no_targets">실행 중인 앱 중 핫 리로드할 수 있는 앱이 없습니다</string>
@@ -1828,6 +1839,9 @@
     <string name="page_rear_display">후면 디스플레이</string>
     <string name="unsupported_device">이 기기에서 지원하지 않음</string>
     <string name="no_rear_display">이 휴대전화에는 후면 디스플레이가 없어 이 페이지의 기능을 사용할 수 없습니다.</string>
+    <string name="not_installed">설치되지 않음</string>
+    <string name="not_installed_app">설치되지 않음: %1$s</string>
+    <string name="not_installed_page">설치하기 전에는 이 페이지의 설정이 적용되지 않습니다</string>
     <string name="page_install_restrictions">설치 제한</string>
     <string name="page_ads">광고 숨기기</string>
     <string name="page_browser_downloads">브라우저 및 다운로드</string>
@@ -1862,6 +1876,12 @@
     <string name="status_add_scopes">빠진 적용 범위 추가</string>
     <string name="status_tripped">%1$s개 꺼짐</string>
     <string name="status_tripped_details">여러 번 오류가 발생해\n시스템 기본 동작으로 되돌렸습니다</string>
+    <string name="status_not_working">%1$s개 적용 안 됨</string>
+    <string name="status_not_working_details">지원되는 시스템 버전과 다를 수 있습니다\n다른 기능에는 영향이 없습니다</string>
+    <string name="page_may_not_work">이 페이지에 적용되지 않은 기능이 있을 수 있습니다</string>
+    <string name="page_scope_missing">적용 범위 누락</string>
+    <string name="page_scope_missing_summary">LSPosed에서 선택해야 적용됨: %1$s</string>
+    <string name="add_scope">추가</string>
     <string name="status_show_reason">원인 보기</string>
     <string name="status_waiting">재부팅 필요</string>
     <string name="status_waiting_details">LSPosed에서 HyperGO가 활성화되었습니다\n휴대전화를 재부팅하면 실행됩니다</string>
@@ -2273,6 +2293,7 @@
     <string name="key_xiaoai_memory">샤오아이 메모리</string>
     <string name="key_app">앱 열기</string>
     <string name="key_command">명령 실행</string>
+    <string name="key_more">추가 동작…</string>
     <string name="key_app_which">열 앱</string>
     <string name="key_app_which_summary">선택하기 전까지는 시스템 기본값을 유지합니다</string>
     <string name="key_command_text">명령 내용</string>

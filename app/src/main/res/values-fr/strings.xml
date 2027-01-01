@@ -196,11 +196,13 @@
     <string name="import_failed">Échec de l’importation</string>
     <string name="root_manager_open_failed">Impossible d’ouvrir le gestionnaire root. Ouvrez-le vous-même et autorisez HyperGO</string>
     <string name="restarted_launcher">Redémarrage effectué : %1$s. Si vous venez de mettre à jour le module, faites aussi un redémarrage logiciel</string>
-    <string name="restarted_scope">Redémarrage effectué : %1$s. Les nouveaux paramètres sont actifs</string>
+    <string name="restarted_scope">Redémarrage effectué : %1$s</string>
+    <string name="restarted_works">Aucun problème détecté après le redémarrage</string>
+    <string name="restarted_not_working">%1$s sans effet après le redémarrage. Le journal de fonctionnement indique pourquoi</string>
     <string name="restarted_launcher_detail">%1$s. Si vous venez de mettre à jour le module, faites aussi un redémarrage logiciel</string>
     <string name="port_range_error">Le port doit être compris entre 1024 et 65535</string>
     <string name="fixed_port_set_it_takes_effect">Port défini : %1$s. Il prendra effet une fois le port fixe activé</string>
-    <string name="launcher_native_fuse_file_cleared">Protection anti-plantage du lanceur réinitialisée</string>
+    <string name="launcher_native_fuse_file_cleared">HyperGO peut à nouveau modifier le lanceur. Prend effet au redémarrage du lanceur</string>
     <string name="launcher_fuse_clear_failed">Réinitialisation impossible. Vérifiez que l’accès root est accordé</string>
     <string name="cache_generation_raised_epoch_obfuscated_host">Cache effacé (version %1$s). Chaque appli le recréera à son prochain démarrage à froid</string>
     <string name="running">Exécution…</string>
@@ -216,7 +218,6 @@
     <string name="open_recents">Ouvrir les applis récentes</string>
     <string name="turn_current_app_into_floating_window">Passer l’appli en fenêtre flottante</string>
     <string name="launch_super_xiaoai">Lancer Super XiaoAi</string>
-    <string name="taplus_screen_recognition">Taplus / reconnaissance d’écran</string>
     <string name="always_scroll_top">Toujours revenir en haut</string>
     <string name="follow_system_default">Suivre le système</string>
     <string name="battery_icon_only">Icône de batterie seule</string>
@@ -382,6 +383,9 @@
 
     <!-- Status bar preview -->
     <string name="live_status_bar_preview">Aperçu en direct de la barre d’état</string>
+    <string name="preview_sample">Exemple : %1$s</string>
+    <string name="preview_sample_icons">Icônes courantes</string>
+    <string name="preview_sample_icons_and_notifications">Icônes et notifications courantes</string>
     <string name="light_background">Fond clair</string>
     <string name="dark_background">Fond sombre</string>
 
@@ -771,8 +775,8 @@
     <string name="right_of_battery">À droite de la batterie</string>
     <string name="left_of_battery">À gauche de la batterie</string>
     <string name="right_of_clock">À droite de l’horloge</string>
-    <string name="battery_info_icons_after">Icônes entre l’affichage et la batterie</string>
-    <string name="battery_info_icons_after_summary">0 correspond à juste à côté de la batterie. Plus le nombre est grand, plus l’affichage est à gauche</string>
+    <string name="battery_info_before_icon">À gauche de quelle icône</string>
+    <string name="battery_info_before_icon_summary">Quand cette icône n’est pas affichée, l’affichage reste à sa place</string>
     <string name="reverse_order">Inverser l’ordre</string>
     <string name="always_show_current_as_positive">Toujours afficher un courant positif</string>
     <string name="current_scale_correction">Conversion de la valeur du courant</string>
@@ -1522,8 +1526,10 @@
     <string name="run_all_good_details">%1$s fonctions utilisées</string>
     <string name="run_attention_count">%1$s à vérifier</string>
     <string name="run_others_fine">Les %1$s autres fonctionnent</string>
+    <string name="run_others_had_errors">%1$s avec des erreurs, les %2$s autres fonctionnent</string>
     <string name="run_no_answer">Disponible après un redémarrage</string>
     <string name="run_no_answer_details">Le système utilise encore un ancien HyperGO, ou « Framework système » n’est pas sélectionné dans LSPosed</string>
+    <string name="run_inactive_details">Disponible une fois le module actif. Les étapes sont sur la page d’accueil</string>
     <string name="run_attention">À vérifier</string>
     <string name="run_apps">Applications en cours</string>
     <string name="run_apps_idle">Non lancées</string>
@@ -1541,6 +1547,7 @@
     <string name="run_line_stopped">Échecs répétés, arrêtée</string>
     <string name="run_line_none">Introuvable dans cette version de l’app</string>
     <string name="run_line_failed">%1$s échecs, le système a pris le relais</string>
+    <string name="run_failed_to_start">Échec au démarrage, donc sans effet</string>
     <string name="run_why_stopped">Cette fonction échouait sans cesse, HyperGO l’a donc arrêtée. Tout est comme sans HyperGO. Un nouvel essai a lieu au redémarrage de %1$s.</string>
     <string name="run_why_none">%1$s diffère des versions connues de HyperGO, donc cette fonction est sans effet. L’app marche normalement.</string>
     <string name="run_why_failed">Des erreurs surviennent parfois. Le système agit alors comme sans HyperGO.</string>
@@ -1550,10 +1557,11 @@
     <string name="run_restart_app">Redémarrer %1$s</string>
     <string name="run_paused_title">En pause dans %1$s</string>
     <string name="run_paused_details">%1$s plantages en quelques minutes. HyperGO se tient à l’écart pour que le téléphone reste utilisable.</string>
-    <string name="run_paused_system_details">Le téléphone n’a pas pu démarrer %1$s fois de suite. HyperGO ne touche plus au système pour qu’il démarre.</string>
+    <string name="run_paused_system_details">Le système n’a pas pu démarrer ou a planté %1$s fois en peu de temps. HyperGO n’y touche plus pour que le téléphone fonctionne.</string>
     <string name="run_resume">Réactiver</string>
     <string name="run_resumed">Prend effet au redémarrage de %1$s</string>
     <string name="run_resumed_system">Prend effet au redémarrage du téléphone</string>
+    <string name="run_launcher_details">Le lanceur a planté deux fois juste après son démarrage. HyperGO ne le modifie plus pour qu’il reste utilisable.</string>
     <string name="run_export">Exporter le rapport</string>
     <string name="run_export_summary">Un fichier zip à envoyer au développeur avec votre signalement</string>
     <string name="run_export_device">Téléphone et versions</string>
@@ -1600,6 +1608,7 @@
     <string name="import_untitled">Réglages partagés</string>
     <string name="import_would_change">%1$s réglages changeraient. Décochez ce que vous ne voulez pas</string>
     <string name="import_newer">%1$s viennent d’un HyperGO plus récent et sont ignorés</string>
+    <string name="import_damaged">%1$s réglages de cette sauvegarde sont endommagés et sont ignorés</string>
     <string name="import_change">%1$s → %2$s</string>
     <string name="import_button">Importer %1$s</string>
     <string name="import_excluded_icons">Icônes exclues du côté gauche</string>
@@ -1649,7 +1658,9 @@
     <string name="text_with_detail">%1$s (%2$s)</string>
     <string name="lsposed_not_connected">LSPosed non connecté</string>
     <string name="all_scopes_active">Toutes les portées sont actives</string>
-    <string name="scopes_requested">Portées demandées (%1$s)</string>
+    <string name="scopes_added">Portées ajoutées (%1$s)</string>
+    <string name="scopes_added_restart">Portée ajoutée. Active après redémarrage de : %1$s</string>
+    <string name="scopes_added_reboot">Portée ajoutée. Active après redémarrage du téléphone</string>
     <string name="scope_request_rejected">Demande refusée : %1$s</string>
     <string name="scope_request_error">Impossible de demander les portées : %1$s</string>
     <string name="hot_reload_no_targets">Aucune appli en cours ne peut être rechargée à chaud</string>
@@ -1828,6 +1839,9 @@
     <string name="page_rear_display">Écran arrière</string>
     <string name="unsupported_device">Non pris en charge sur cet appareil</string>
     <string name="no_rear_display">Ce téléphone n’a pas d’écran arrière, il n’y a donc rien à régler ici.</string>
+    <string name="not_installed">Non installé</string>
+    <string name="not_installed_app">Non installé : %1$s</string>
+    <string name="not_installed_page">Les réglages de cette page sont sans effet tant que l’application n’est pas installée</string>
     <string name="page_install_restrictions">Restrictions d’installation</string>
     <string name="page_ads">Masquer les publicités</string>
     <string name="page_browser_downloads">Navigateur et téléchargements</string>
@@ -1862,6 +1876,12 @@
     <string name="status_add_scopes">Ajouter les portées manquantes</string>
     <string name="status_tripped">%1$s désactivées</string>
     <string name="status_tripped_details">Plusieurs échecs\nLe système a repris son comportement d’origine</string>
+    <string name="status_not_working">%1$s sans effet</string>
+    <string name="status_not_working_details">Le système diffère peut-être des versions connues\nLe reste n’est pas concerné</string>
+    <string name="page_may_not_work">Un élément de cette page est peut-être sans effet</string>
+    <string name="page_scope_missing">Portée manquante</string>
+    <string name="page_scope_missing_summary">Actif une fois sélectionné dans LSPosed : %1$s</string>
+    <string name="add_scope">Ajouter</string>
     <string name="status_show_reason">Voir pourquoi</string>
     <string name="status_waiting">À redémarrer</string>
     <string name="status_waiting_details">HyperGO est activé dans LSPosed\nRedémarrez le téléphone pour le charger</string>
@@ -2273,6 +2293,7 @@
     <string name="key_xiaoai_memory">Mémoire XiaoAi</string>
     <string name="key_app">Ouvrir une application</string>
     <string name="key_command">Exécuter une commande</string>
+    <string name="key_more">Plus d’actions…</string>
     <string name="key_app_which">Application à ouvrir</string>
     <string name="key_app_which_summary">Le comportement du système est conservé tant que rien n’est choisi</string>
     <string name="key_command_text">Commande</string>

@@ -119,7 +119,7 @@ class FlymeSuiteTest {
 
     @Test fun mBackCanOpenTheMenusWithoutEnablingEdgeRecognition() {
         val cfg = SystemModulesConfig(gestureNav = GestureNavConfig(
-            mBackEnabled = true, mBackTap = MBackAction.CORNER, mBackHold = MBackAction.INDEX))
+            mBackEnabled = true, mBackTap = KeyShortcut(KeyAction.CORNER), mBackHold = KeyShortcut(KeyAction.INDEX)))
         assertFalse(cfg.flyme.panels)
         assertTrue(cfg.flymeForButtons.corners && cfg.flymeForButtons.index)
         assertFalse(cfg.flymeForButtons.hover)
@@ -320,7 +320,7 @@ class FlymeSuiteTest {
             cornerSize = 59, edgeWidth = 21, cornerDistance = 64, indexIconSize = 47, speed = 136,
             backdrop = 0x233445, roundness = 54)
         val target = before.copy(system = before.system.copy(flyme = custom,
-            gestureNav = GestureNavConfig(mBackEnabled = true, mBackTap = MBackAction.RECENTS)))
+            gestureNav = GestureNavConfig(mBackEnabled = true, mBackTap = KeyShortcut(KeyAction.RECENTS))))
         val entries = SettingCatalog.shareEntries.filter { it.isOnPage(HyperGoSubPage.FLYME) }
         assertEquals(target, entries.fold(before) { s, row -> row.copyInto(s, target) })
         assertEquals(before, entries.fold(target) { s, row -> row.restoredToDefault(s) })

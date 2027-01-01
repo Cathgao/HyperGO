@@ -196,11 +196,13 @@
     <string name="import_failed">فشل الاستيراد</string>
     <string name="root_manager_open_failed">تعذر فتح مدير root. افتحه بنفسك واسمح لتطبيق HyperGO</string>
     <string name="restarted_launcher">تمت إعادة التشغيل: ⁨%1$s⁩. إذا حدّثت الوحدة للتو، فأجرِ أيضًا إعادة تشغيل خفيفة للهاتف مرة واحدة</string>
-    <string name="restarted_scope">تمت إعادة التشغيل: ⁨%1$s⁩. الإعدادات الجديدة نشطة</string>
+    <string name="restarted_scope">تمت إعادة التشغيل: ⁨%1$s⁩</string>
+    <string name="restarted_works">لم تُكتشف مشكلات بعد إعادة التشغيل</string>
+    <string name="restarted_not_working">%1$s لا تعمل بعد إعادة التشغيل. السبب في سجل التشغيل</string>
     <string name="restarted_launcher_detail">⁨%1$s⁩. إذا حدّثت الوحدة للتو، فأجرِ أيضًا إعادة تشغيل خفيفة للهاتف مرة واحدة</string>
     <string name="port_range_error">يجب أن يكون المنفذ بين 1024 و65535</string>
     <string name="fixed_port_set_it_takes_effect">تم تعيين المنفذ على ⁨%1$s⁩. يسري مفعوله بعد تفعيل المنفذ الثابت</string>
-    <string name="launcher_native_fuse_file_cleared">تمت إعادة ضبط حماية المشغّل من الأعطال</string>
+    <string name="launcher_native_fuse_file_cleared">يمكن لـ HyperGO تعديل المشغّل مجددًا. يسري بعد إعادة تشغيل المشغّل</string>
     <string name="launcher_fuse_clear_failed">تعذرت إعادة الضبط. تأكد من منح صلاحيات root</string>
     <string name="cache_generation_raised_epoch_obfuscated_host">تم محو الذاكرة المؤقتة (الإصدار ⁨%1$s⁩). يعيد كل تطبيق إنشاءها عند تشغيله البارد التالي</string>
     <string name="running">جارٍ التنفيذ…</string>
@@ -216,7 +218,6 @@
     <string name="open_recents">فتح التطبيقات الأخيرة</string>
     <string name="turn_current_app_into_floating_window">تحويل التطبيق الحالي إلى نافذة عائمة</string>
     <string name="launch_super_xiaoai">تشغيل Super XiaoAi</string>
-    <string name="taplus_screen_recognition">التعرف على الشاشة / Taplus</string>
     <string name="always_scroll_top">التمرير لأعلى دائمًا</string>
     <string name="follow_system_default">اتباع النظام</string>
     <string name="battery_icon_only">رمز البطارية فقط</string>
@@ -382,6 +383,9 @@
 
     <!-- Status bar preview -->
     <string name="live_status_bar_preview">معاينة مباشرة لشريط الحالة</string>
+    <string name="preview_sample">مثال: %1$s</string>
+    <string name="preview_sample_icons">رموز شائعة</string>
+    <string name="preview_sample_icons_and_notifications">رموز وإشعارات شائعة</string>
     <string name="light_background">خلفية فاتحة</string>
     <string name="dark_background">خلفية داكنة</string>
 
@@ -771,8 +775,8 @@
     <string name="right_of_battery">بعد البطارية</string>
     <string name="left_of_battery">قبل البطارية</string>
     <string name="right_of_clock">بعد الساعة</string>
-    <string name="battery_info_icons_after">عدد الأيقونات بينها وبين البطارية</string>
-    <string name="battery_info_icons_after_summary">0 يعني بجوار البطارية مباشرة. كلما زاد الرقم ابتعدت عنها</string>
+    <string name="battery_info_before_icon">الأيقونة التي تظهر المعلومات قبلها</string>
+    <string name="battery_info_before_icon_summary">عندما لا تظهر هذه الأيقونة، تبقى المعلومات في مكانها</string>
     <string name="reverse_order">ترتيب معكوس</string>
     <string name="always_show_current_as_positive">إظهار التيار موجبًا دائمًا</string>
     <string name="current_scale_correction">تحويل قيمة التيار</string>
@@ -1522,8 +1526,10 @@
     <string name="run_all_good_details">%1$s ميزة قيد الاستخدام</string>
     <string name="run_attention_count">%1$s تحتاج إلى انتباه</string>
     <string name="run_others_fine">البقية (%1$s) تعمل</string>
+    <string name="run_others_had_errors">واجهت %1$s أخطاء، والبقية (%2$s) تعمل</string>
     <string name="run_no_answer">متاح بعد إعادة التشغيل</string>
     <string name="run_no_answer_details">لا يزال النظام يشغّل إصدارًا أقدم من HyperGO، أو أن «إطار النظام» غير محدد في LSPosed</string>
+    <string name="run_inactive_details">يتوفر السجل بعد تفعيل الوحدة. الخطوات في الصفحة الرئيسية</string>
     <string name="run_attention">تحتاج إلى انتباه</string>
     <string name="run_apps">التطبيقات قيد التشغيل</string>
     <string name="run_apps_idle">غير مشغّلة</string>
@@ -1541,6 +1547,7 @@
     <string name="run_line_stopped">فشلت مرارًا فأُوقفت</string>
     <string name="run_line_none">غير موجودة في هذا الإصدار</string>
     <string name="run_line_failed">فشلت %1$s مرات وتولى النظام الأمر</string>
+    <string name="run_failed_to_start">فشل عند البدء، لذا لا تأثير له</string>
     <string name="run_why_stopped">فشلت هذه الميزة مرارًا فأوقفها HyperGO، وكل شيء الآن كما هو في النظام. ستُجرَّب مجددًا عند إعادة تشغيل %1$s.</string>
     <string name="run_why_none">يختلف %1$s عن الإصدارات التي يعرفها HyperGO، لذا لا تأثير لهذه الميزة. التطبيق نفسه يعمل كالمعتاد.</string>
     <string name="run_why_failed">تحدث أخطاء أحيانًا، وعندها يتصرف النظام كما لو لم يكن HyperGO موجودًا.</string>
@@ -1550,10 +1557,11 @@
     <string name="run_restart_app">إعادة تشغيل %1$s</string>
     <string name="run_paused_title">متوقف مؤقتًا في %1$s</string>
     <string name="run_paused_details">تعطّل %1$s مرات خلال دقائق. يبقى HyperGO خارجًا ليظل الهاتف قابلًا للاستخدام.</string>
-    <string name="run_paused_system_details">فشل بدء الهاتف %1$s مرات متتالية. لا يعدّل HyperGO النظام حتى يتمكن من البدء.</string>
+    <string name="run_paused_system_details">تعذّر بدء النظام أو تعطّل %1$s مرات خلال وقت قصير. لا يعدّل HyperGO النظام حتى يعمل الهاتف.</string>
     <string name="run_resume">السماح بالتشغيل</string>
     <string name="run_resumed">يسري بعد إعادة تشغيل %1$s</string>
     <string name="run_resumed_system">يسري بعد إعادة تشغيل الهاتف</string>
+    <string name="run_launcher_details">تعطّل المشغّل مرتين بعد بدء تشغيله مباشرة. توقف HyperGO عن تعديله ليظل قابلًا للاستخدام.</string>
     <string name="run_export">تصدير ملف التقرير</string>
     <string name="run_export_summary">ملف zip ترسله إلى المطوّر عند الإبلاغ عن مشكلة</string>
     <string name="run_export_device">الهاتف والإصدارات</string>
@@ -1600,6 +1608,7 @@
     <string name="import_untitled">إعدادات مشتركة</string>
     <string name="import_would_change">سيتغير %1$s من الإعدادات. ألغِ تحديد ما لا تريده</string>
     <string name="import_newer">%1$s من إصدار أحدث من HyperGO وسيتم تخطيها</string>
+    <string name="import_damaged">%1$s من إعدادات هذه النسخة تالفة وسيتم تخطيها</string>
     <string name="import_change">%1$s ← %2$s</string>
     <string name="import_button">استيراد %1$s</string>
     <string name="import_excluded_icons">الأيقونات المستثناة من الجانب الأيسر</string>
@@ -1649,7 +1658,9 @@
     <string name="text_with_detail">%1$s (%2$s)</string>
     <string name="lsposed_not_connected">خدمة LSPosed غير متصلة</string>
     <string name="all_scopes_active">كل النطاقات نشطة</string>
-    <string name="scopes_requested">تم طلب النطاقات (⁨%1$s⁩)</string>
+    <string name="scopes_added">تمت إضافة النطاقات (⁨%1$s⁩)</string>
+    <string name="scopes_added_restart">تمت إضافة النطاق. يعمل بعد إعادة تشغيل: ⁨%1$s⁩</string>
+    <string name="scopes_added_reboot">تمت إضافة النطاق. يعمل بعد إعادة تشغيل الهاتف</string>
     <string name="scope_request_rejected">تم رفض الطلب: ⁨%1$s⁩</string>
     <string name="scope_request_error">تعذر طلب النطاقات: ⁨%1$s⁩</string>
     <string name="hot_reload_no_targets">لا توجد تطبيقات قيد التشغيل يمكن إعادة تحميلها فورًا</string>
@@ -1828,6 +1839,9 @@
     <string name="page_rear_display">الشاشة الخلفية</string>
     <string name="unsupported_device">غير مدعوم على هذا الجهاز</string>
     <string name="no_rear_display">لا يحتوي هذا الهاتف على شاشة خلفية، لذا لا يمكن استخدام ميزات هذه الصفحة.</string>
+    <string name="not_installed">غير مثبَّت</string>
+    <string name="not_installed_app">غير مثبَّت: ⁨%1$s⁩</string>
+    <string name="not_installed_page">لا تأثير لإعدادات هذه الصفحة حتى يتم تثبيته</string>
     <string name="page_install_restrictions">قيود التثبيت</string>
     <string name="page_ads">إخفاء الإعلانات</string>
     <string name="page_browser_downloads">المتصفح والتنزيلات</string>
@@ -1862,6 +1876,12 @@
     <string name="status_add_scopes">إضافة النطاقات الناقصة</string>
     <string name="status_tripped">تم إيقاف ⁨%1$s⁩</string>
     <string name="status_tripped_details">فشلت عدة مرات\nعاد النظام إلى سلوكه الأصلي</string>
+    <string name="status_not_working">⁨%1$s⁩ لا تعمل</string>
+    <string name="status_not_working_details">قد يختلف النظام عما يعرفه HyperGO\nلا يتأثر أي شيء آخر</string>
+    <string name="page_may_not_work">قد لا يعمل شيء في هذه الصفحة</string>
+    <string name="page_scope_missing">نطاق ناقص</string>
+    <string name="page_scope_missing_summary">يعمل بعد تحديده في LSPosed: ⁨%1$s⁩</string>
+    <string name="add_scope">إضافة</string>
     <string name="status_show_reason">عرض السبب</string>
     <string name="status_waiting">بانتظار إعادة التشغيل</string>
     <string name="status_waiting_details">تم تفعيل HyperGO في LSPosed\nأعد تشغيل الهاتف لتحميله</string>
@@ -2273,6 +2293,7 @@
     <string name="key_xiaoai_memory">ذاكرة XiaoAi</string>
     <string name="key_app">فتح تطبيق</string>
     <string name="key_command">تنفيذ أمر</string>
+    <string name="key_more">المزيد من الإجراءات…</string>
     <string name="key_app_which">التطبيق المراد فتحه</string>
     <string name="key_app_which_summary">يبقى سلوك النظام كما هو حتى تختار تطبيقًا</string>
     <string name="key_command_text">الأمر</string>

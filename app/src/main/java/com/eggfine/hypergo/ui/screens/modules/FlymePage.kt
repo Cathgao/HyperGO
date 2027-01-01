@@ -187,8 +187,10 @@ fun FlymePage(
         }
         if (page == HyperGoSubPage.FLYME_STYLE) item("fly_style") {
             FlymeGroup {
-                FlymeToggle(title = stringResource(R.string.mback_haptics), checked = f.haptics,
-                    onCheckedChange = { v -> edit { it.copy(haptics = v) } })
+                HighlightGroup(R.string.fly_style) {
+                    FlymeToggle(title = stringResource(R.string.mback_haptics), checked = f.haptics,
+                        onCheckedChange = { v -> edit { it.copy(haptics = v) } })
+                }
                 ColorRow(R.string.fly_accent, f.accent, FlymeConfig().accent) { v -> edit { it.copy(accent = v) } }
                 Number(R.string.fly_round, f.roundness, 0..100, 100, "%") { v -> edit { it.copy(roundness = v) } }
                 Number(R.string.fly_icon, f.iconSize, 32..56, 44, "dp") { v -> edit { it.copy(iconSize = v) } }

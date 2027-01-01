@@ -361,10 +361,8 @@ class LeftAndCompoundIconStrategy : HookStrategy {
     }
 
     private fun getEffectiveLeftSlots(sb: StatusBarConfig): Set<String> {
-        if (!sb.leftContainerEnabled) return emptySet()
-        if (sb.leftContainerUnlockedOnly && isKeyguardShowing()) return emptySet()
-        if (sb.leftContainerSlots.isEmpty()) return emptySet()
-        return sb.leftContainerSlots - sb.leftContainerBlockSlots
+        val slots = StatusIconRules.leftSlots(sb)
+        return if (slots.isNotEmpty() && sb.leftContainerUnlockedOnly && isKeyguardShowing()) emptySet() else slots
     }
 
     private fun filterOf(group: IconGroup, sb: StatusBarConfig): SlotFilter {

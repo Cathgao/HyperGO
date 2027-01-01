@@ -165,7 +165,7 @@ internal fun MainPages(
                 onOpenSearch = viewModel::openSearch,
                 onCloseSearch = viewModel::closeSearch,
                 onOpenSubPage = viewModel::openSubPage,
-                onOpenSubPageAt = viewModel::openSubPageAt,
+                onOpenFeature = viewModel::openFeature,
                 onUpdateStatusBar = viewModel::updateStatusBar,
                 onUpdateSystem = viewModel::updateSystem
             )
@@ -224,7 +224,7 @@ internal fun MainPages(
                     query = query,
                     state = state,
                     onOpenPage = viewModel::openSubPage,
-                    onOpenPageAt = viewModel::openSubPageAt,
+                    onOpenFeature = viewModel::openFeature,
                     onUpdateStatusBar = viewModel::updateStatusBar,
                     onUpdateSystem = viewModel::updateSystem
                 )

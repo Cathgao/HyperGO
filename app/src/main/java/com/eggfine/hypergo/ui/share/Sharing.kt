@@ -4,6 +4,7 @@ import com.eggfine.hypergo.alive.AliveDesign
 import com.eggfine.hypergo.data.BackupContent
 import com.eggfine.hypergo.data.CustomLight
 import com.eggfine.hypergo.hook.core.FusedIconStyle
+import com.eggfine.hypergo.hook.core.KeyTrigger
 import com.eggfine.hypergo.hook.core.MobileTypeFontStyle
 import com.eggfine.hypergo.hook.core.MyDeviceConfig
 import com.eggfine.hypergo.hook.core.SignalIconStyle
@@ -129,9 +130,10 @@ object Sharing {
     /** Include the other app preferences only when they would actually change local storage. */
     fun preview(backup: BackupContent, current: ConfigSnapshot, local: Map<String, Any?> = emptyMap(), aliveDiffers: Boolean = false): ImportDraft {
         val own = current.toValues()
-        val imported = configOf(own + backup.values.filterKeys { it in own }).keepFilesOf(current)
+        val values = upgraded(KeyTrigger.withStatusBarTexts(backup.values))
+        val imported = configOf(own + values.filterKeys { it in own }).keepFilesOf(current)
         val changes = SettingCatalog.backupEntries.filter { it.differs(current, imported) }
-        val others = backup.values.filter { (key, value) -> key !in own && local[key] != value }
+        val others = values.filter { (key, value) -> key !in own && local[key] != value }
         return ImportDraft(
             current = current,
             imported = imported,
@@ -144,7 +146,8 @@ object Sharing {
             isBackup = true,
             withOthers = others.isNotEmpty(),
             alive = if (aliveDiffers) backup.alive else emptyMap(),
-            withAlive = aliveDiffers
+            withAlive = aliveDiffers,
+            skippedCount = backup.skipped
         )
     }
 
@@ -187,6 +190,8 @@ data class ImportDraft(
     val wallpapers: List<AliveDesign> = emptyList(),
     val selectedWallpapers: Set<String> = emptySet(),
     val unknownCount: Int = 0,
+    /** Only for a backup: values that do not fit their setting. */
+    val skippedCount: Int = 0,
     /** Only for a backup: what is not a setting of a page, like the appearance of HyperGO. */
     val backup: BackupContent? = null,
     val withOthers: Boolean = false,

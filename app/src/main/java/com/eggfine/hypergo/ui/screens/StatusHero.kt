@@ -139,12 +139,7 @@ private fun statusText(state: HyperGoUiState, actions: StatusActions): StatusTex
         )
     }
 
-    ModuleStatus.TRIPPED -> StatusText(
-        title = stringResource(R.string.status_tripped, state.trippedCount),
-        details = stringResource(R.string.status_tripped_details),
-        action = stringResource(R.string.status_show_reason),
-        onAction = actions.onShowReason
-    )
+    ModuleStatus.TRIPPED -> notWorkingText(state, actions)
 
     ModuleStatus.WAITING -> if (state.setupStepsDone != null) {
         // The step that is left is explained below.
@@ -202,6 +197,23 @@ private fun statusText(state: HyperGoUiState, actions: StatusActions): StatusTex
         onAction = actions.onCheckAgain
     )
 }
+
+@Composable
+private fun notWorkingText(state: HyperGoUiState, actions: StatusActions) = StatusText(
+    title = notWorkingTitle(state),
+    details = stringResource(
+        if (state.notWorkingCount == state.trippedCount) R.string.status_tripped_details else R.string.status_not_working_details
+    ),
+    action = stringResource(R.string.status_show_reason),
+    onAction = actions.onShowReason
+)
+
+/** The same words on the home page, in the settings and in the run record. */
+@Composable
+internal fun notWorkingTitle(state: HyperGoUiState): String = stringResource(
+    if (state.notWorkingCount == state.trippedCount) R.string.status_tripped else R.string.status_not_working,
+    state.notWorkingCount
+)
 
 /**
  * The module status at the top of the home page. Its graphic is recognisable without the words:
