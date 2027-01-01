@@ -236,8 +236,8 @@ internal class FlymeSkin(
 }
 
 /** The colours of Flyme for the day and for the night. */
-internal class FlymeColors(context: Context) {
-    val dark = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+internal class FlymeColors(val dark: Boolean) {
+    constructor(context: Context) : this(context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES)
 
     private fun pick(light: Long, night: Long) = (if (dark) night else light).toInt()
 
@@ -245,6 +245,7 @@ internal class FlymeColors(context: Context) {
     val card = pick(0x80FFFFFF, 0x4D000000)
     val blue = pick(0xFF206CFF, 0xFF1564ED)
     val yellow = 0xFFFFBE0A.toInt()
+    private val boosted = pick(0xFFFFBE0A, 0xFFF9BD4C)
 
     val track = pick(0x80FFFFFF, 0x59000000)
     val trackAlone = pick(0x73E5E5E5, 0x59333333)
@@ -291,6 +292,9 @@ internal class FlymeColors(context: Context) {
 
     val switchOff = pick(0x404D4D4D, 0x4088888C)
     val thumb = pick(0xFFFFFFFF, 0xFFEFF6FF)
+
+    /** What rises in a slider. */
+    fun fill(isOff: Boolean, isBoosted: Boolean) = if (isOff) iconNone else if (isBoosted) boosted else blue
 }
 
 /** The colours of a view, which change within 200 ms like those of Flyme. */

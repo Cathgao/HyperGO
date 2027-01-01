@@ -20,7 +20,8 @@ import kotlin.concurrent.thread
 import kotlin.math.ceil
 
 /**
- * Brightness and volume: the whole tile is the track, and a plain blue rises in it with a straight edge.
+ * Brightness and volume: the whole tile is the track, and a plain blue rises in it with a straight edge. It is yellow
+ * while the volume is boosted.
  *
  * Only the grounds, the corners and the icon change. The bar below them, which follows the finger, is that of HyperOS.
  */
@@ -31,10 +32,11 @@ internal class FlymeSliders(private val skin: FlymeSkin) {
 
     fun install(handles: MutableList<XposedInterface.HookHandle>) {
         val slider = ReflectHelper.loadClassOrNull(skin.loader, FlymeSkin.PANEL + "recyclerview.ToggleSliderViewHolder", skin.module) ?: return
-        for ((method, count) in listOf("updateBlendBlur" to 1, "updateSize" to 0, "onConfigurationChanged" to 1, "setDisableState" to 1, "setInMirror" to 1)) {
+        for ((method, count) in listOf("updateBlendBlur" to 1, "updateSize" to 0, "onConfigurationChanged" to 1, "setDisableState" to 1, "setInMirror" to 1, "setTopTextVisible" to 2)) {
             skin.after(handles, slider, method, count) { holder, _ -> sync(holder) }
         }
         skin.after(handles, slider.superclass, "updateStyle", 1) { holder, _ -> if (slider.isInstance(holder)) sync(holder) }
+        skin.loosen(ReflectHelper.loadClassOrNull(skin.loader, FlymeSkin.PANEL + "volume.VolumeSliderController", skin.module), "setShowSuperVolumeText", "updateSuperVolume")
 
         // HyperOS gives the icon another colour once the bar is behind it.
         val icon = ReflectHelper.loadClassOrNull(skin.loader, "miui.systemui.controlcenter.widget.AnimateColorView", skin.module) ?: return
@@ -70,6 +72,9 @@ internal class FlymeSliders(private val skin: FlymeSkin) {
         val fill = checkNotNull(ReflectHelper.getFieldValue<View>(binding, "progress")) { "fill" }
         val icon = checkNotNull(ReflectHelper.getFieldValue<ImageView>(binding, "icon")) { "icon" }
         val slider = ReflectHelper.getFieldValue<ProgressBar>(binding, "slider")
+
+        /** HyperOS writes how loud it is above the slider, but only while the volume is boosted. */
+        val isBoosted = ReflectHelper.getFieldValue<View>(binding, "topText")?.visibility == View.VISIBLE
     }
 
     private fun parts(holder: Any) = Parts(ReflectHelper.invokeMethod(holder, "getBinding"))
@@ -87,7 +92,7 @@ internal class FlymeSliders(private val skin: FlymeSkin) {
         val isAlone = ReflectHelper.getFieldValue<Boolean>(holder, "inMirror") == true
         it.track.background = FlymeDraw.ground(if (isAlone) colors.trackAlone else colors.track, corner)
         val isOff = ReflectHelper.getFieldValue<Boolean>(holder, "disableState") == true
-        it.fill.background = FlymeDraw.ground(if (isOff) colors.iconNone else colors.blue, 0f)
+        it.fill.background = FlymeDraw.ground(colors.fill(isOff, it.isBoosted), 0f)
         ReflectHelper.invokeMethod(holder, "setProgressRadius", 0f)
         ReflectHelper.invokeMethod(holder, "setOutlineRadius", corner)
         // The middle of Flyme's icon is 30 dp above the edge. The field of the icon of HyperOS is larger than Flyme's.

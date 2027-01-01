@@ -1399,6 +1399,7 @@ setRecommendData
 setRecommendGroup
 setSeamless
 setTextSize
+setTopTextVisible
 setView
 shadeBlurController
 shadeSwitchController
@@ -1755,6 +1756,7 @@ getMusicPackageList
 getMusicVolumeStep
 getNoExpiredClipboardData
 getNotification
+getOutline
 getOwner
 getOwningUid
 getPackage
@@ -2377,6 +2379,7 @@ updateHeaderList
 updateIcon
 updateIconsSafe
 updateItems
+updateLayout
 updateLightDarkTint
 updateList
 updateMiuiOperatorConfig
