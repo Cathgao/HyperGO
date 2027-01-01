@@ -124,7 +124,9 @@ class ClockHookStrategy : HookStrategy {
             ReflectHelper.findMethodByNameOrR8(miuiClockCls, "updateLightDarkTint", 6)?.let { m ->
                 ReflectHelper.hookAfter(module, "${id}_fix_color", m) { chain, _ ->
                     // The system only draws it again when its own colour changes, which may be just once on the way.
-                    (chain.thisObject as? TextView)?.let { if (BackgroundLight.update(it, latestConfig)) it.invalidate() }
+                    (chain.thisObject as? TextView)?.let {
+                        if (BackgroundLight.update(it, latestConfig, chain.getArg(0), chain.getArg(1))) it.invalidate()
+                    }
                     val sb = config.statusBar
                     if (!sb.clockEnabled || !sb.clockFixColor) return@hookAfter
                     val clockView = chain.thisObject as? TextView ?: return@hookAfter

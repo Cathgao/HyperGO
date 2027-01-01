@@ -466,11 +466,14 @@ fun MyDevicePage(
         edited = edited,
         isNew = edited?.first == style.rows.size,
         onDismiss = { edited = null },
-        onDelete = { index ->
-            replace(HyperGoApp.str(R.string.item_removed, style.rows[index].title)) {
+        onDelete = onDelete@{ index ->
+            // The button can be tapped once more while the dialog goes away.
+            if (edited == null) return@onDelete
+            edited = null
+            val row = style.rows.getOrNull(index) ?: return@onDelete
+            replace(HyperGoApp.str(R.string.item_removed, row.title)) {
                 update { copy(rows = rows.filterIndexed { i, _ -> i != index }) }
             }
-            edited = null
         },
         onSave = { index, row ->
             update { copy(rows = if (index < rows.size) rows.toMutableList().also { it[index] = row } else rows + row) }

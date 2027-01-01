@@ -1,5 +1,6 @@
 package com.eggfine.hypergo.ui
 
+import com.eggfine.hypergo.data.Appearance
 import com.eggfine.hypergo.ui.catalog.ConfigSnapshot
 import com.eggfine.hypergo.ui.catalog.SettingCatalog
 
@@ -25,6 +26,24 @@ internal class UndoHistory<T : Any> {
         if (newestId == id) steps.clear()
     }
 }
+
+/** Calls [onUndo] when [show] says that the button was tapped. However else the message goes, also with its coroutine, [onEnd] is called. */
+internal suspend fun offerUndo(show: suspend () -> Boolean, onUndo: () -> Unit, onEnd: () -> Unit) {
+    var isTapped = false
+    try {
+        isTapped = show()
+    } finally {
+        if (!isTapped) onEnd()
+    }
+    if (isTapped) onUndo()
+}
+
+/**
+ * What the app looks like once an operation that changed [before] to [after] is undone. A theme that was chosen since stays:
+ * each theme has a look of its own, and then only the stored one of the other theme changes.
+ */
+internal fun undoAppearance(before: Appearance, after: Appearance, current: Appearance): Appearance =
+    if (current.theme == after.theme) before else current
 
 /**
  * [current] without what an operation changed from [before] to [after]. Settings that it did not touch stay as they are now,

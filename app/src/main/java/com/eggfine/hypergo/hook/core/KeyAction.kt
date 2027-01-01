@@ -39,6 +39,13 @@ enum class KeyTrigger(
     fun labelOf(action: KeyAction): Int =
         if (action == KeyAction.DEFAULT && place == KeyPlace.STATUS_BAR) R.string.system_default_scroll_top else action.labelRes
 
+    /** Whether [shortcut] does nothing as long as HyperGO is not in `system_server`. */
+    fun needsSystem(shortcut: KeyShortcut): Boolean = shortcut.isSet && shortcut.action != KeyAction.NONE && when (place) {
+        KeyPlace.AI_KEY -> true
+        KeyPlace.GESTURE_BAR -> shortcut.action != KeyAction.BACK
+        KeyPlace.MBACK, KeyPlace.STATUS_BAR -> shortcut.action in KeyAction.ONLY_SYSTEM
+    }
+
     /** Settings can come from others or from a newer version: what is not possible here means [standard]. */
     fun read(stored: String?): KeyShortcut = KeyShortcut.decode(stored).takeIf { it.action in actions } ?: standard
 
@@ -116,6 +123,11 @@ enum class KeyAction(
         NOTIFICATIONS -> disabled and 0x00010000 == 0 && disabled2 and 4 == 0
         CONTROL_CENTER -> disabled and 0x00010000 == 0 && disabled2 and 5 == 0
         LOCK, SCREENSHOT, HOVER, FLASHLIGHT, COMMAND -> true
+    }
+
+    companion object {
+        /** SystemUI has no way of its own to do these. */
+        val ONLY_SYSTEM: Set<KeyAction> = setOf(FLASHLIGHT, CAMERA, APP, XIAOAI_SCREEN, XIAOAI_MEMORY, FREEFORM, COMMAND)
     }
 }
 

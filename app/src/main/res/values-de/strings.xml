@@ -1818,6 +1818,7 @@
     <string name="color_code_invalid">6 oder 8 Stellen eingeben, zum Beispiel %1$s</string>
     <string name="use_default_color">Standard verwenden</string>
     <string name="color_on_light">Andere Farbe auf hellem Hintergrund</string>
+    <string name="color_on_light_summary">Ausschalten, um überall die Farbe für dunklen Hintergrund zu verwenden</string>
 
     <!-- Setup guide -->
     <string name="connecting_to_framework">Verbindung mit LSPosed…</string>
@@ -2307,6 +2308,7 @@
     <string name="key_more">Weitere Aktionen …</string>
     <string name="key_app_which">Zu öffnende App</string>
     <string name="key_app_which_summary">Bis zur Auswahl bleibt es beim Systemstandard</string>
+    <string name="key_app_which_none">Ohne Auswahl passiert nichts</string>
     <string name="key_command_text">Befehl</string>
     <string name="key_command_text_summary">Läuft mit Root-Rechten höchstens 9 Sekunden. Bleibt auf diesem Gerät und wird weder gesichert noch geteilt</string>
     <string name="key_command_none">Nicht festgelegt</string>

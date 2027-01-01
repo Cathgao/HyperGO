@@ -1,6 +1,7 @@
 package com.eggfine.hypergo.ui.screens
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalFocusManager
@@ -15,6 +16,8 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoActionItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoCard
 import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
+import com.eggfine.hypergo.ui.designsystem.LocalHighlightTracker
+import com.eggfine.hypergo.ui.designsystem.LocalHighlightedItemTitle
 import com.eggfine.hypergo.ui.search.FeatureSearchIndex
 import com.eggfine.hypergo.ui.search.SearchableFeature
 
@@ -59,18 +62,21 @@ internal fun SearchResults(
     }
     HyperGoSectionTitle(stringResource(R.string.search_results_count, results.size))
     HyperGoCard {
-        results.take(MAX_SEARCH_ROWS).forEachIndexed { index, feature ->
-            if (index > 0) HyperGoDivider()
-            FeatureRow(
-                feature = feature,
-                state = state,
-                onOpen = {
-                    focusManager.clearFocus()
-                    onOpenFeature(it)
-                },
-                onUpdateStatusBar = onUpdateStatusBar,
-                onUpdateSystem = onUpdateSystem
-            )
+        // They have the titles of the rows they lead to, and may still be there when a tab looks for its own.
+        CompositionLocalProvider(LocalHighlightTracker provides null, LocalHighlightedItemTitle provides null) {
+            results.take(MAX_SEARCH_ROWS).forEachIndexed { index, feature ->
+                if (index > 0) HyperGoDivider()
+                FeatureRow(
+                    feature = feature,
+                    state = state,
+                    onOpen = {
+                        focusManager.clearFocus()
+                        onOpenFeature(it)
+                    },
+                    onUpdateStatusBar = onUpdateStatusBar,
+                    onUpdateSystem = onUpdateSystem
+                )
+            }
         }
         if (results.size > MAX_SEARCH_ROWS) {
             HyperGoDivider()

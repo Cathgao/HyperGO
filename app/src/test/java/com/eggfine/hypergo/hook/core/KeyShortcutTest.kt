@@ -156,6 +156,17 @@ class KeyShortcutTest {
         }
     }
 
+    @Test fun whatSystemUiDoesItselfDoesNotNeedTheSystem() {
+        fun needing(trigger: KeyTrigger) = trigger.actions.filterTo(HashSet()) { trigger.needsSystem(KeyShortcut(it, if (it == KeyAction.APP) "com.a.b" else "")) }
+        val onlySystem = setOf(
+            KeyAction.FLASHLIGHT, KeyAction.CAMERA, KeyAction.APP, KeyAction.XIAOAI_SCREEN, KeyAction.XIAOAI_MEMORY, KeyAction.FREEFORM, KeyAction.COMMAND
+        )
+        for (trigger in listOf(KeyTrigger.STATUS_TAP, KeyTrigger.MBACK_HOLD)) assertEquals("$trigger", onlySystem, needing(trigger))
+        // The gesture bar leaves all but the way back to the system.
+        assertEquals(KeyTrigger.BAR_TAP.actions.toSet() - setOf(KeyAction.DEFAULT, KeyAction.NONE, KeyAction.BACK), needing(KeyTrigger.BAR_TAP))
+        assertFalse("no app yet", KeyTrigger.STATUS_TAP.needsSystem(KeyShortcut(KeyAction.APP)))
+    }
+
     @Test fun everyShortcutHasItsRow() {
         for (trigger in KeyTrigger.entries) {
             val page = when (trigger.place) {

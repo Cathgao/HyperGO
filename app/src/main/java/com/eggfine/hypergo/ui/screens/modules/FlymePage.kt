@@ -161,7 +161,7 @@ fun FlymePage(
                     FlymeTabs(listOf(stringResource(R.string.fly_left), stringResource(R.string.fly_right)), if (previewRight) 1 else 0) { previewRight = it == 1 }
                 }
                 PalettePreview(catalog, f, FlymeEdge.Kind.INDEX, previewRight)
-                Side(f.indexSide) { v -> edit { it.copy(indexSide = v) } }
+                HighlightGroup(R.string.fly_index) { Side(f.indexSide) { v -> edit { it.copy(indexSide = v) } } }
                 Number(R.string.fly_edge_width, f.edgeWidth, 8..36, 17, "dp") { v -> edit { it.copy(edgeWidth = v) } }
                 Apps(R.string.fly_pin, R.string.fly_pin_hint, f.favorites) { v -> edit { it.copy(favorites = v) } }
                 if (f.indexSide != 1) Apps(R.string.fly_pin_right, R.string.fly_right_hint, f.rightFavorites) { v ->

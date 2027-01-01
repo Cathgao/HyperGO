@@ -236,10 +236,14 @@ fun ControlCenterLayoutPage(config: SystemModulesConfig, contentPadding: Padding
             trailingText = if (size == CcSize(card.w, card.h)) stringResource(R.string.cc_layout_now) else null,
             onClick = { put(layout.with(card.key, card.x, card.y, size)); chosen = null }
         )
+        // A tile does not go away, it only is a small one again.
+        val isTile = card.key.startsWith(CcLayout.TILE)
         HyperGoActionItem(
-            title = stringResource(if (card.key.startsWith(CcLayout.TILE)) R.string.cc_layout_small else R.string.cc_layout_hide),
+            title = stringResource(if (isTile) R.string.cc_layout_small else R.string.cc_layout_hide),
             onClick = {
-                replace(HyperGoApp.str(R.string.item_removed, name(card.key))) { put(layout.minus(card.key)) }
+                val message = if (isTile) HyperGoApp.str(R.string.preset_applied, HyperGoApp.str(R.string.cc_layout_small))
+                else HyperGoApp.str(R.string.item_removed, name(card.key))
+                replace(message) { put(layout.minus(card.key)) }
                 chosen = null
             }
         )

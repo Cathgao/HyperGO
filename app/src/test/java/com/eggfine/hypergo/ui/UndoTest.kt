@@ -1,17 +1,26 @@
 package com.eggfine.hypergo.ui
 
+import com.eggfine.hypergo.data.AppTheme
+import com.eggfine.hypergo.data.Appearance
+import com.eggfine.hypergo.data.LightEffect
 import com.eggfine.hypergo.hook.core.CcLayout
 import com.eggfine.hypergo.hook.core.DeviceLook
 import com.eggfine.hypergo.hook.core.DualRowPreset
 import com.eggfine.hypergo.hook.core.FiveGaStyle
 import com.eggfine.hypergo.hook.core.FlymeConfig
 import com.eggfine.hypergo.hook.core.FusedIconPreset
-import com.eggfine.hypergo.hook.core.MBackAction
+import com.eggfine.hypergo.hook.core.KeyAction
+import com.eggfine.hypergo.hook.core.KeyShortcut
 import com.eggfine.hypergo.hook.core.MyDeviceRow
 import com.eggfine.hypergo.hook.core.SavedLook
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
 import com.eggfine.hypergo.ui.catalog.ConfigSnapshot
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
@@ -39,10 +48,10 @@ class UndoTest {
         copy(
             notifCc = notifCc.copy(ccLayoutOn = true, ccLayout = CcLayout.MIXED.encode(), ccCorner = 31, ccHomeDevices = true),
             myDevice = myDevice.copy(
-                enabled = true, titleText = "Mine", backgroundColors = listOf(1, 2, 3, 4),
+                enabled = true, titleText = "Mine", backgroundColors = listOf(1, 2, 3, 4), backgroundNightColors = listOf(5, 6, 7, 8),
                 rows = listOf(MyDeviceRow("a", "1"), MyDeviceRow("b", "2")), savedLooks = listOf(SavedLook("x", "{}"))
             ),
-            gestureNav = gestureNav.copy(mBackEnabled = true, mBackTap = MBackAction.LOCK, mBackWidth = 120),
+            gestureNav = gestureNav.copy(mBackEnabled = true, mBackTap = KeyShortcut(KeyAction.LOCK), mBackWidth = 120),
             flyme = flyme.copy(accent = 0x123456, roundness = 20, iconSize = 50, dim = 30, speed = 150)
         )
     }
@@ -60,10 +69,10 @@ class UndoTest {
         { it.bar { copy(fiveGa = FiveGaStyle(enabled = true)) } },
         { it.system { copy(notifCc = notifCc.copy(ccLayout = CcLayout.SWITCHES.encode(), ccCorner = 36, ccTopButtons = true, ccHomeDevices = false)) } },
         { it.system { copy(myDevice = myDevice.withLook(DeviceLook.NEON.config)) } },
-        { it.system { copy(myDevice = myDevice.copy(backgroundColors = listOf(9, 8, 7, 6))) } },
+        { it.system { copy(myDevice = myDevice.copy(backgroundColors = listOf(9, 8, 7, 6), backgroundNightColors = null)) } },
         { it.system { copy(myDevice = myDevice.copy(rows = myDevice.rows.drop(1))) } },
         { it.system { copy(myDevice = myDevice.copy(savedLooks = emptyList())) } },
-        { it.system { copy(gestureNav = gestureNav.copy(mBackTap = MBackAction.BACK, mBackWidth = 80)) } },
+        { it.system { copy(gestureNav = gestureNav.copy(mBackTap = KeyShortcut(KeyAction.BACK), mBackWidth = 80)) } },
         { it.system { copy(flyme = FlymeConfig()) } }
     )
 
@@ -108,6 +117,50 @@ class UndoTest {
         assertEquals("second", history.take(second))
         assertEquals("first", history.take(history.newestId!!))
         assertNull(history.newestId)
+    }
+
+    private fun UndoHistory<String>.offer(scope: CoroutineScope, undone: MutableList<String>, show: suspend () -> Boolean) {
+        val id = newestId!!
+        scope.launch { offerUndo(show, onUndo = { take(id)?.let { undone += it } }, onEnd = { offerEnded(id) }) }
+    }
+
+    @Test
+    fun `a message that goes with its theme leaves nothing to undo`() {
+        val history = UndoHistory<String>()
+        val undone = mutableListOf<String>()
+        val theme = CoroutineScope(Dispatchers.Unconfined)
+        history.add("first")
+        history.offer(theme, undone) { awaitCancellation() }
+        assertEquals("it is still offered", 1, history.newestId)
+        theme.cancel()
+        assertNull(history.newestId)
+
+        history.add("second")
+        history.offer(CoroutineScope(Dispatchers.Unconfined), undone) { true }
+        assertEquals(listOf("second"), undone)
+        assertNull("the first one does not come back", history.newestId)
+    }
+
+    @Test
+    fun `a replacement that changes the theme itself can be undone`() {
+        val history = UndoHistory<String>()
+        val theme = CoroutineScope(Dispatchers.Unconfined)
+        history.add("first")
+        history.offer(theme, mutableListOf()) { awaitCancellation() }
+        history.add("backup")
+        theme.cancel()
+        assertEquals("backup", history.take(history.newestId!!))
+    }
+
+    @Test
+    fun `undo never changes a theme that was chosen since`() {
+        val own = Appearance(AppTheme.GLASS, LightEffect.FLOW)
+        val default = Appearance.defaultFor(AppTheme.GLASS)
+        val classic = Appearance.defaultFor(AppTheme.CLASSIC)
+        assertEquals(own, undoAppearance(own, default, default))
+        assertEquals("edited since", own, undoAppearance(own, default, Appearance(AppTheme.GLASS, LightEffect.REFRACTION)))
+        assertEquals(classic, undoAppearance(own, default, classic))
+        assertEquals("a backup brought the theme", own, undoAppearance(own, classic, classic))
     }
 
     @Test

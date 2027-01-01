@@ -41,14 +41,16 @@ import kotlinx.coroutines.delay
 /** Where the highlighted row is, so that the page can scroll to it. */
 @Stable
 internal class HighlightTracker {
-    var row: LayoutCoordinates? by mutableStateOf(null)
-        private set
+    private var reported by mutableStateOf<LayoutCoordinates?>(null)
+
+    /** `null` also once it has left the screen, as nothing can be asked about where it was. */
+    val row: LayoutCoordinates? get() = reported?.takeIf { it.isAttached }
 
     /** Makes the large title of a tab small, as it does not follow when the tab scrolls by itself. */
     var collapseTitle: () -> Unit = {}
 
     fun report(coordinates: LayoutCoordinates) {
-        if (row?.isAttached != true) row = coordinates
+        if (row == null) reported = coordinates
     }
 }
 
@@ -180,7 +182,7 @@ internal suspend fun LazyListState.revealHighlightedRow(tracker: HighlightTracke
         scrollBy(layoutInfo.viewportSize.height * 0.8f)
         withFrameNanos {}
     }
-    val row = tracker.row?.takeIf { it.isAttached }
+    val row = tracker.row
     val listCoordinates = list()?.takeIf { it.isAttached }
     if (row == null || listCoordinates == null) {
         scrollToItem(0)
@@ -204,13 +206,12 @@ internal suspend fun ScrollState.revealRowOfTab(tracker: HighlightTracker) {
     if (tracker.row?.isInView() == true) return
     tracker.collapseTitle()
     repeat(2) { withFrameNanos {} }
-    val row = tracker.row?.takeIf { it.isAttached } ?: return
+    val row = tracker.row ?: return
     animateScrollBy(row.positionInRoot().y - row.findRootCoordinates().size.height * 0.3f)
 }
 
 /** Whether it is clear of the title above and the navigation below. */
 private fun LayoutCoordinates.isInView(): Boolean {
-    if (!isAttached) return false
     val height = findRootCoordinates().size.height
     return positionInRoot().y > height * 0.2f && positionInRoot().y + size.height < height * 0.8f
 }

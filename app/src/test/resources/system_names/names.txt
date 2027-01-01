@@ -1435,6 +1435,7 @@ updateIconInternal
 updateLayout
 updateLayoutParamsForCutout
 updateLayoutParamsNoCutout
+updateLightDarkTint
 updateMode
 updatePaddings
 updateResources
