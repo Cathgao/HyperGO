@@ -1076,7 +1076,7 @@ fun HyperGoButtonItem(
 /** A switch for a setting that lives on another page: the switch toggles, the text opens the page. */
 @Composable
 fun HyperGoLinkedSwitchItem(
-    icon: ImageVector,
+    icon: ImageVector?,
     title: String,
     summary: String? = null,
     checked: Boolean,

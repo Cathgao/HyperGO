@@ -356,6 +356,7 @@ private fun PageBody(
             config = state.system,
             contentPadding = innerPadding,
             modifier = contentModifier,
+            onOpen = viewModel::openSubPage,
             onUpdate = viewModel::updateSystem
         )
 

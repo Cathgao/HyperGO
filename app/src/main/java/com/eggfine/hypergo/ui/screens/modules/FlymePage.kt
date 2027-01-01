@@ -99,7 +99,7 @@ fun FlymePage(
             }
             if (config.gestureNav.mBackEnabled) {
                 FlymeSection(stringResource(R.string.fly_nav_actions))
-                MBackCard(config.gestureNav, onUpdate, showSwitch = false)
+                MBackCard(config.gestureNav, onUpdate)
             }
         }
         if (page == HyperGoSubPage.FLYME_CORNER) item("fly_corner") {
