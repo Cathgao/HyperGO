@@ -7,6 +7,7 @@ import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 public class GridLayoutManager extends LinearLayoutManager {
     public GridLayoutManager(Context context, int spanCount) { throw new RuntimeException(); }
 
+    public SpanSizeLookup getSpanSizeLookup() { throw new RuntimeException(); }
     public void setSpanSizeLookup(SpanSizeLookup lookup) { throw new RuntimeException(); }
     public int computeVerticalScrollOffset(RecyclerView.State state) { throw new RuntimeException(); }
     public int computeVerticalScrollRange(RecyclerView.State state) { throw new RuntimeException(); }

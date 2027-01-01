@@ -75,8 +75,12 @@ internal class CcGrid(private val module: XposedModule, private val loader: Clas
     @Volatile private var text: String? = null
     @Volatile private var layout: CcLayout? = null
 
+    /** The lists have the layout manager from here. Nothing else may be arranged before that. */
+    @Volatile private var isArranged = false
+
     /** What the settings say, no matter what the panel does at the moment. */
     private fun wanted(): CcLayout? {
+        if (!isArranged) return null
         if (skin.active()) return flyme.takeIf { !SafeModeFuse.isTripped(FUSE) }
         val now = config.system.notifCc.ccLayout
         if (!config.system.notifCc.ccLayoutOn) return null
@@ -107,6 +111,8 @@ internal class CcGrid(private val module: XposedModule, private val loader: Clas
             skin.header.host = distributor
             buttons.host = distributor
             main.post(buttons::refresh)
+            // The fuse is reset without a change of the settings.
+            if (arrange()) main.post(::redo)
             val layout = wanted() ?: return@after
             val isTurned = chain.getArg(0) == true
             if (isTurned && !(skin.active() && turns) || !usable(ReflectHelper.getFieldValue<Any>(host, "modeController"), "getMode", "NORMAL")) return@after
@@ -279,9 +285,15 @@ internal class CcGrid(private val module: XposedModule, private val loader: Clas
         arrange()
     }
 
-    private fun arrange() {
+    /** Says whether the lists have another layout manager now. */
+    private fun arrange(): Boolean {
         val isOurs = config.moduleEnabled && config.system.notifCc.ccArranged && !SafeModeFuse.isTripped(FUSE)
-        lists.arrange(isOurs) { HookLogger.warn(module, "cc_grid_attach", "layout manager not replaced", it) }
+        var isDone = isOurs
+        lists.arrange(isOurs) {
+            isDone = false
+            HookLogger.warn(module, "cc_grid_attach", "layout manager not replaced", it)
+        }
+        return (isDone != isArranged).also { isArranged = isDone }
     }
 
     private fun manager(adapter: Any, original: Any, spans: Int): Any {
