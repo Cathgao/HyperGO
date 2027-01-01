@@ -824,6 +824,7 @@
     <string name="icon_hidden_by_system">시스템에서 숨긴 아이콘입니다. 탭하면 표시됩니다</string>
     <string name="setting_was_turned_on">‘%1$s’을(를) 켰습니다</string>
     <string name="maximum_notification_icons">최대 알림 아이콘 수</string>
+    <string name="section_notification_icons">알림 아이콘</string>
     <string name="notif_icons_off">시스템에서 알림 아이콘을 표시하지 않도록 설정됨</string>
     <string name="notif_icons_off_summary">그래서 아래의 알림 아이콘 설정이 적용되지 않습니다. 탭하여 시스템 설정을 열고 ‘아이콘 표시 맞춤설정’에서 ‘알림 아이콘 표시 수량’을 변경하세요</string>
     <string name="notif_two_lines">알림 아이콘을 두 줄로</string>
@@ -944,11 +945,11 @@
     <string name="block_mitrustservice_status_reports_summary">기기 보안을 확인하는 Xiaomi 서비스가 작동하지 않을 수 있습니다</string>
     <string name="block_xiaomi_analytics_and_onetrack_telemetry">사용 데이터 업로드 차단</string>
     <string name="block_xiaomi_analytics_and_onetrack_telemetry_summary">내장 통계 구성요소가 더 이상 데이터를 수집하거나 업로드하지 않습니다</string>
-    <string name="permission_and_install_blocking">권한 및 설치</string>
+    <string name="permission_and_install_blocking">권한</string>
     <string name="skip_5_s_10_s_high">고위험 작업 카운트다운 숨기기</string>
     <string name="skip_5_s_10_s_high_summary">접근성, USB 디버깅 등을 허용할 때 5~10초를 기다리지 않아도 됩니다</string>
     <string name="skip_usb_install_blocking_and_accessibility">확인 없이 USB 설치 허용</string>
-    <string name="skip_usb_install_blocking_and_accessibility_summary">Xiaomi 계정도 필요하지 않습니다</string>
+    <string name="skip_usb_install_blocking_and_accessibility_summary">보안 앱이 확인을 요청하면 자동으로 허용합니다. 개발자 옵션의 “USB를 통해 설치”도 Xiaomi 계정 없이 켤 수 있습니다</string>
     <string name="keep_accessibility_services_on">접근성 서비스를 켠 상태로 유지</string>
     <string name="keep_accessibility_services_on_summary">직접 켠 서비스를 시스템이 더 이상 끄지 않습니다</string>
     <string name="block_app_launch_confirmation_dialogs">앱 실행 확인 대화상자 숨기기</string>
@@ -1005,15 +1006,17 @@
     <string name="bypass_permission_and_shared_signature_checks_summary">사용자 지정 권한과 공유 사용자 ID의 서명을 더 이상 확인하지 않습니다</string>
     <string name="remove_low_target_sdk_limit">아주 오래된 앱 설치 허용</string>
     <string name="remove_low_target_sdk_limit_summary">Android가 초기 버전용으로 만든 앱을 더 이상 거부하지 않습니다</string>
-    <string name="app_installs_and_default_links">설치 및 열기</string>
+    <string name="app_installs_and_default_links">설치 및 제거</string>
     <string name="use_native_android_installer">순정 Android 설치 프로그램 사용</string>
     <string name="use_native_android_installer_summary">휴대전화를 재부팅하면 적용됩니다</string>
     <string name="allow_uninstalling_or_clearing_protected_system">보호된 시스템 앱 제거 허용</string>
     <string name="allow_uninstalling_or_clearing_protected_system_summary">앱 데이터 삭제도 허용합니다</string>
     <string name="bypass_adb_and_shell_install_checks">확인 없이 ADB 설치 허용</string>
-    <string name="bypass_adb_and_shell_install_checks_summary">adb install을 실행해도 휴대전화에서 더 이상 확인을 요청하지 않습니다</string>
+    <string name="bypass_adb_and_shell_install_checks_summary">adb install을 실행할 때 시스템이 더 이상 검사하지 않으므로 휴대전화에서도 확인을 요청하지 않습니다</string>
+    <string name="section_install_from_computer">컴퓨터에서 설치</string>
     <string name="disable_forced_app_link_domain_verification">모든 앱에서 웹 링크 열기 허용</string>
     <string name="disable_forced_app_link_domain_verification_summary">링크가 더 이상 공식 앱에 묶이지 않아 브라우저나 다른 앱을 선택할 수 있습니다</string>
+    <string name="section_web_links">웹 링크</string>
     <string name="scope_screenshot">시스템 스크린샷</string>
     <string name="screenshot_hide_status_bar">스크린샷에서 상태 표시줄 숨기기</string>
     <string name="screenshot_hide_status_bar_summary">전체 화면 캡처 시 이미지 크기를 유지하고 상태 표시줄을 숨깁니다</string>
@@ -1131,6 +1134,7 @@
     <string name="remove_floating_window_limit_summary">시스템은 세 번째 창을 열면 하나를 닫습니다. 많이 열수록 메모리를 더 사용합니다</string>
     <string name="keep_docked_floating_windows_running">가장자리에 붙인 플로팅 창 계속 실행</string>
     <string name="keep_docked_floating_windows_running_summary">화면 가장자리에 붙여도 일시중지되지 않습니다. 배터리를 더 사용합니다</string>
+    <string name="section_other_window_settings">기타 플로팅 창 설정</string>
     <string name="custom_navigation_bar_height">사용자 지정 제스처 바 영역 높이</string>
     <string name="custom_gesture_bar_size_and_opacity">사용자 지정 제스처 바 크기 및 불투명도</string>
     <string name="gesture_bar_width">제스처 바 너비</string>
@@ -1448,7 +1452,6 @@
     <string name="switch_data_automatically_during_volte_calls_summary">보조 SIM으로 통화하는 동안 해당 SIM의 데이터를 사용하고, 통화가 끝나면 원래 SIM으로 돌아갑니다</string>
     <string name="disable_non_data_sim_5g">데이터를 사용하지 않는 SIM의 5G 차단</string>
     <string name="disable_non_data_sim_5g_summary">데이터 SIM을 바꾸면 5G도 함께 옮겨집니다. 이 항목을 끄면 두 SIM의 5G가 데이터 SIM과 같은 상태가 됩니다</string>
-    <string name="section_share_apps">앱 공유</string>
     <string name="share_app_from_launcher">홈 화면 아이콘에서 설치 파일 공유</string>
     <string name="share_app_from_launcher_summary">아이콘을 길게 누르고 메뉴에서 “설치 파일 공유”를 누르세요. 시스템에 기본으로 포함된 앱에는 업데이트한 뒤에만 표시됩니다</string>
     <string name="share_app_item">설치 파일 공유</string>
@@ -1458,7 +1461,6 @@
     <string name="share_app_unreadable">이 앱의 설치 파일을 읽을 수 없습니다</string>
     <string name="share_app_no_space">저장 공간이 부족합니다. 이 앱을 묶으려면 %1$s가 필요합니다</string>
     <string name="share_app_failed">앱을 공유하지 못했습니다. 다시 시도하세요</string>
-    <string name="section_app_icons">앱 아이콘</string>
     <string name="rename_app_icons">앱 아이콘 이름 바꾸기</string>
     <string name="rename_app_icons_summary">앱을 고르고 다른 이름을 입력하세요. 런처를 재시작하면 홈 화면, 앱 서랍, 최근 앱에 새 이름이 표시됩니다. 아이콘이 여러 개인 앱은 모든 아이콘에 같은 이름이 표시됩니다</string>
     <string name="rename_app_icons_hint">비워 두면 앱의 원래 이름을 사용합니다</string>
@@ -1879,6 +1881,7 @@
     <string name="page_home_gestures">홈 화면 및 제스처</string>
     <string name="page_recents">최근 앱 및 앱 볼트</string>
     <string name="page_floating_windows">플로팅 창</string>
+    <string name="page_home_icons">홈 화면 아이콘</string>
     <string name="page_ai_devices">AI 및 기기 연결</string>
     <string name="page_apps">앱 및 설치</string>
     <string name="page_privacy">개인정보 보호 및 보안</string>
@@ -1906,7 +1909,7 @@
     <string name="app_vault">앱 볼트</string>
     <string name="category_status_bar_summary">레이아웃, 시계, 신호, Wi-Fi, 배터리, 네트워크 속도</string>
     <string name="category_hyperisland_summary">상시 표시, 앱 알림, 플로팅 창</string>
-    <string name="category_home_gestures_summary">제스처 바, 뒤로 가기 제스처, 최근 앱, 앱 볼트, 플로팅 창</string>
+    <string name="category_home_gestures_summary">제스처 바, 뒤로 가기 제스처, 최근 앱, 앱 볼트, 플로팅 창, 아이콘</string>
     <string name="category_notifications_summary">알림, 버블, 흐르는 알림, 제어 센터 타일</string>
     <string name="category_ai_devices_summary">XiaoAi, 블루투스 헤드셋, 다른 기기, 차량, 후면 디스플레이</string>
     <string name="category_apps_summary">설치 제한, 광고, 앱 스토어, 시스템 업데이트</string>

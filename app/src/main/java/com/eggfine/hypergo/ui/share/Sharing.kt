@@ -35,7 +35,9 @@ object Sharing {
 
     /** What came to its page after version [LAST_WITHOUT]: a whole page from before says nothing about it. */
     private val CAME_LATER = setOf(
-        R.string.lift_video_toolbox_temperature_limit, R.string.ignore_system_icon_hiding, R.string.show_alarm_only_before_it_rings
+        R.string.lift_video_toolbox_temperature_limit, R.string.ignore_system_icon_hiding, R.string.show_alarm_only_before_it_rings,
+        R.string.skip_usb_install_blocking_and_accessibility, R.string.disable_forced_app_link_domain_verification,
+        R.string.turn_on_flashlight_as_soon
     )
     private const val LAST_WITHOUT = 16
 

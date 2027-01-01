@@ -854,6 +854,15 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
         switch(R.string.keep_docked_floating_windows_running, { keepPinnedFreeformActive }, { copy(keepPinnedFreeformActive = it) })
     }
 
+    // The launcher keeps the menu of an icon it has shown before, and looks up the names of apps when it starts.
+    system(HyperGoSubPage.HOME_ICONS, RestartScope.LAUNCHER, { shareSearchNfc }, { copy(shareSearchNfc = it) }) {
+        switch(R.string.share_app_from_launcher, { shareAppFromLauncher }, { copy(shareAppFromLauncher = it) })
+        entry(R.string.rename_app_icons, { appIconNames }, { copy(appIconNames = it) }, personal = { AppIconNames.parse(it).size.coerceAtLeast(1) }) {
+            val count = AppIconNames.parse(it).size
+            if (count == 0) getString(R.string.no_app_chosen) else getString(R.string.apps_selected, count.toString())
+        }
+    }
+
     system(HyperGoSubPage.NOTIF_CONTROL_CENTER, RestartScope.SYSTEM_UI, { notifCc }, { copy(notifCc = it) }) {
         switch(R.string.expand_notifications_automatically, { autoExpandNotifications }, { copy(autoExpandNotifications = it) })
         switch(R.string.dont_fold_unimportant_and_older_notifications, { disableHistoryNotifFold }, { copy(disableHistoryNotifFold = it) })
@@ -924,10 +933,6 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
             if (it < 16) getString(R.string.system_default) else getString(R.string.value_chars, it.toString())
         }
     }
-
-    system(HyperGoSubPage.NOTIF_CONTROL_CENTER, RestartScope.SYSTEM_UI, { island4 }, { copy(island4 = it) }) {
-        switch(R.string.turn_on_flashlight_as_soon, { lockscreenFlashlightAutoOn }, { copy(lockscreenFlashlightAutoOn = it) })
-    }
 }
 
 private fun MutableList<SettingEntry>.aiAndDeviceEntries() {
@@ -985,7 +990,10 @@ private fun MutableList<SettingEntry>.appEntries() {
         switch(R.string.use_native_android_installer, { useNativePackageInstaller }, { copy(useNativePackageInstaller = it) })
         switch(R.string.allow_uninstalling_or_clearing_protected_system, { allowUninstallProtectedApps }, { copy(allowUninstallProtectedApps = it) })
         switch(R.string.bypass_adb_and_shell_install_checks, { bypassShellInstallCheck }, { copy(bypassShellInstallCheck = it) })
-        switch(R.string.disable_forced_app_link_domain_verification, { disableDomainVerification }, { copy(disableDomainVerification = it) })
+    }
+
+    system(HyperGoSubPage.INSTALL, RestartScope.SECURITY_APP, { security }, { copy(security = it) }) {
+        switch(R.string.skip_usb_install_blocking_and_accessibility, { bypassUsbInstallAndA11yGuard }, { copy(bypassUsbInstallAndA11yGuard = it) })
     }
 
     system(HyperGoSubPage.PACKAGE_INSTALLER, RestartScope.PACKAGE_INSTALLER, { packageInstaller }, { copy(packageInstaller = it) }) {
@@ -1064,6 +1072,10 @@ private fun MutableList<SettingEntry>.appEntries() {
         text(R.string.spoof_hyperos_xms_version, OWN_TEXT, { spoofOsVersion }, { copy(spoofOsVersion = it) })
     }
 
+    system(HyperGoSubPage.BROWSER, RestartScope.PHONE, { framework }, { copy(framework = it) }) {
+        switch(R.string.disable_forced_app_link_domain_verification, { disableDomainVerification }, { copy(disableDomainVerification = it) })
+    }
+
     system(HyperGoSubPage.BROWSER, RestartScope.BROWSER, { browser }, { copy(browser = it) }) {
         switch(R.string.disable_in_app_update_checks, { blockUpdateCheck }, { copy(blockUpdateCheck = it) })
         switch(R.string.hide_simple_home_page_header, { hideSimpleHomeHeader }, { copy(hideSimpleHomeHeader = it) })
@@ -1108,7 +1120,6 @@ private fun MutableList<SettingEntry>.privacyEntries() {
 
     system(HyperGoSubPage.PERMISSIONS, RestartScope.SECURITY_APP, { security }, { copy(security = it) }) {
         switch(R.string.skip_5_s_10_s_high, { skipHighRiskCountdown }, { copy(skipHighRiskCountdown = it) })
-        switch(R.string.skip_usb_install_blocking_and_accessibility, { bypassUsbInstallAndA11yGuard }, { copy(bypassUsbInstallAndA11yGuard = it) })
         switch(R.string.keep_accessibility_services_on, { keepAccessibilityServices }, { copy(keepAccessibilityServices = it) })
         switch(R.string.block_app_launch_confirmation_dialogs, { removeChainLaunchDialog }, { copy(removeChainLaunchDialog = it) })
     }
@@ -1143,6 +1154,10 @@ private fun MutableList<SettingEntry>.privacyEntries() {
 
     system(HyperGoSubPage.LOCK_PRIVACY, RestartScope.SYSTEM_TOOLS, { utilitiesIme }, { copy(utilitiesIme = it) }) {
         switch(R.string.unlock_mi_fido_passkeys_third_party, { miFidoUnlockPasskeys }, { copy(miFidoUnlockPasskeys = it) })
+    }
+
+    system(HyperGoSubPage.LOCK_PRIVACY, RestartScope.SYSTEM_UI, { island4 }, { copy(island4 = it) }) {
+        switch(R.string.turn_on_flashlight_as_soon, { lockscreenFlashlightAutoOn }, { copy(lockscreenFlashlightAutoOn = it) })
     }
 
     system(HyperGoSubPage.LOCK_PRIVACY, RestartScope.SCREENSHOT, { utilitiesIme }, { copy(utilitiesIme = it) }) {
@@ -1262,15 +1277,6 @@ private fun MutableList<SettingEntry>.systemEntries() {
     system(HyperGoSubPage.FILES_BACKUP, RestartScope.SYSTEM_TOOLS, { utilitiesIme }, { copy(utilitiesIme = it) }) {
         switch(R.string.remove_app_limits_in_backup, { backupAndHuanjiUnlockAll }, { copy(backupAndHuanjiUnlockAll = it) })
         switch(R.string.complete_xiaomi_cloud_sync_list, { cloudAndPasswordsUnlockSync }, { copy(cloudAndPasswordsUnlockSync = it) })
-    }
-
-    // The launcher keeps the menu of an icon it has shown before, and looks up the names of apps when it starts.
-    system(HyperGoSubPage.SHARE_SEARCH, RestartScope.LAUNCHER, { shareSearchNfc }, { copy(shareSearchNfc = it) }) {
-        switch(R.string.share_app_from_launcher, { shareAppFromLauncher }, { copy(shareAppFromLauncher = it) })
-        entry(R.string.rename_app_icons, { appIconNames }, { copy(appIconNames = it) }, personal = { AppIconNames.parse(it).size.coerceAtLeast(1) }) {
-            val count = AppIconNames.parse(it).size
-            if (count == 0) getString(R.string.no_app_chosen) else getString(R.string.apps_selected, count.toString())
-        }
     }
 
     system(HyperGoSubPage.SHARE_SEARCH, RestartScope.SHARE_SEARCH, { shareSearchNfc }, { copy(shareSearchNfc = it) }) {

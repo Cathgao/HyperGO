@@ -138,6 +138,7 @@ private val APP_OF_PAGE: Map<HyperGoSubPage, String> = mapOf(
     HyperGoSubPage.WIRELESS_DEBUGGING to SYSTEM,
     HyperGoSubPage.CALLS_MESSAGES to SYSTEM,
     HyperGoSubPage.SHARE_SEARCH to SYSTEM,
+    HyperGoSubPage.HOME_ICONS to SYSTEM,
     HyperGoSubPage.SIM_NFC to PHONE,
     HyperGoSubPage.MY_DEVICE to SETTINGS
 )

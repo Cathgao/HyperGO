@@ -824,6 +824,7 @@
     <string name="icon_hidden_by_system">系统默认隐藏，点一下就能显示</string>
     <string name="setting_was_turned_on">已打开「%1$s」</string>
     <string name="maximum_notification_icons">通知图标数量上限</string>
+    <string name="section_notification_icons">通知图标</string>
     <string name="notif_icons_off">系统已设为不显示通知图标</string>
     <string name="notif_icons_off_summary">下面和通知图标有关的几项暂时不起作用。点按打开系统设置，在「图标显示自定义」里修改「通知图标显示个数」</string>
     <string name="notif_two_lines">通知图标分两排</string>
@@ -944,11 +945,11 @@
     <string name="block_mitrustservice_status_reports_summary">需要验证设备安全的小米服务可能无法使用</string>
     <string name="block_xiaomi_analytics_and_onetrack_telemetry">阻止上传使用统计</string>
     <string name="block_xiaomi_analytics_and_onetrack_telemetry_summary">系统自带的统计组件不再收集和上传数据</string>
-    <string name="permission_and_install_blocking">权限与安装</string>
+    <string name="permission_and_install_blocking">权限</string>
     <string name="skip_5_s_10_s_high">隐藏高危操作的倒计时</string>
     <string name="skip_5_s_10_s_high_summary">开启无障碍、USB 调试等权限时，无需再等 5 到 10 秒</string>
     <string name="skip_usb_install_blocking_and_accessibility">允许 USB 安装时无需确认</string>
-    <string name="skip_usb_install_blocking_and_accessibility_summary">也无需登录小米账号</string>
+    <string name="skip_usb_install_blocking_and_accessibility_summary">手机管家弹出确认时自动点允许。在开发者选项里打开「USB 安装」也无需登录小米账号</string>
     <string name="keep_accessibility_services_on">保持无障碍服务开启</string>
     <string name="keep_accessibility_services_on_summary">系统不再关闭你开启的无障碍服务</string>
     <string name="block_app_launch_confirmation_dialogs">隐藏应用跳转确认弹窗</string>
@@ -1005,15 +1006,17 @@
     <string name="bypass_permission_and_shared_signature_checks_summary">不再检查自定义权限和共享用户 ID 的签名</string>
     <string name="remove_low_target_sdk_limit">允许安装很旧的应用</string>
     <string name="remove_low_target_sdk_limit_summary">系统不再拒绝为早期 Android 版本开发的应用</string>
-    <string name="app_installs_and_default_links">安装与打开方式</string>
+    <string name="app_installs_and_default_links">安装与卸载</string>
     <string name="use_native_android_installer">使用 Android 原生安装器</string>
     <string name="use_native_android_installer_summary">修改后需重启手机</string>
     <string name="allow_uninstalling_or_clearing_protected_system">允许卸载受保护的系统应用</string>
     <string name="allow_uninstalling_or_clearing_protected_system_summary">同时允许清除这些应用的数据</string>
     <string name="bypass_adb_and_shell_install_checks">允许 ADB 直接安装应用</string>
-    <string name="bypass_adb_and_shell_install_checks_summary">运行 adb install 时，手机上不再弹出确认</string>
+    <string name="bypass_adb_and_shell_install_checks_summary">运行 adb install 时，系统不再检查，手机上也不弹出确认</string>
+    <string name="section_install_from_computer">从电脑安装应用</string>
     <string name="disable_forced_app_link_domain_verification">允许用任意应用打开网页链接</string>
     <string name="disable_forced_app_link_domain_verification_summary">链接不再固定由官方应用打开，可以选择浏览器或其他应用</string>
+    <string name="section_web_links">网页链接</string>
     <string name="scope_screenshot">系统截屏</string>
     <string name="screenshot_hide_status_bar">截屏时隐藏状态栏</string>
     <string name="screenshot_hide_status_bar_summary">普通全屏截图不显示状态栏，保留原图尺寸</string>
@@ -1131,6 +1134,7 @@
     <string name="remove_floating_window_limit_summary">系统在打开第 3 个小窗时会关掉一个。开得越多，占用内存越多</string>
     <string name="keep_docked_floating_windows_running">贴边小窗保持运行</string>
     <string name="keep_docked_floating_windows_running_summary">小窗贴到屏幕边缘后不再暂停，会增加耗电</string>
+    <string name="section_other_window_settings">其他小窗设置</string>
     <string name="custom_navigation_bar_height">自定义提示线区域高度</string>
     <string name="custom_gesture_bar_size_and_opacity">自定义提示线大小和透明度</string>
     <string name="gesture_bar_width">提示线宽度</string>
@@ -1448,7 +1452,6 @@
     <string name="switch_data_automatically_during_volte_calls_summary">副卡通话时由它临时提供网络，结束后切回</string>
     <string name="disable_non_data_sim_5g">阻止非上网卡使用 5G</string>
     <string name="disable_non_data_sim_5g_summary">换上网卡时 5G 会跟着换过去。关闭这一项后，两张卡的 5G 状态与上网卡一致</string>
-    <string name="section_share_apps">分享应用</string>
     <string name="share_app_from_launcher">从桌面图标分享安装包</string>
     <string name="share_app_from_launcher_summary">长按图标，在菜单里点「分享安装包」。系统自带的应用更新过才有这一项</string>
     <string name="share_app_item">分享安装包</string>
@@ -1458,7 +1461,6 @@
     <string name="share_app_unreadable">读不到这个应用的安装包</string>
     <string name="share_app_no_space">存储空间不够，打包这个应用需要 %1$s</string>
     <string name="share_app_failed">没能分享这个应用，请再试一次</string>
-    <string name="section_app_icons">应用图标</string>
     <string name="rename_app_icons">修改桌面图标名称</string>
     <string name="rename_app_icons_summary">选一个应用，给它换个名字。重开桌面后，桌面、应用抽屉和最近任务里都会显示新名字。应用有多个图标时，每个图标都用这个名字</string>
     <string name="rename_app_icons_hint">留空则使用应用原来的名字</string>
@@ -1879,6 +1881,7 @@
     <string name="page_home_gestures">桌面与手势</string>
     <string name="page_recents">最近任务与负一屏</string>
     <string name="page_floating_windows">小窗</string>
+    <string name="page_home_icons">桌面图标</string>
     <string name="page_ai_devices">AI 与互联</string>
     <string name="page_apps">应用与安装</string>
     <string name="page_privacy">隐私与安全</string>
@@ -1906,7 +1909,7 @@
     <string name="app_vault">负一屏</string>
     <string name="category_status_bar_summary">布局、时间、信号、Wi-Fi、电池、网速</string>
     <string name="category_hyperisland_summary">常驻显示、应用通知、小窗与手势</string>
-    <string name="category_home_gestures_summary">提示线、返回手势、最近任务、负一屏、小窗</string>
+    <string name="category_home_gestures_summary">提示线、返回手势、最近任务、负一屏、小窗、桌面图标</string>
     <string name="category_notifications_summary">通知、气泡、弹幕、控制中心磁贴</string>
     <string name="category_ai_devices_summary">小爱、蓝牙耳机、跨设备、车载、背屏</string>
     <string name="category_apps_summary">安装限制、广告、应用商店、系统更新</string>

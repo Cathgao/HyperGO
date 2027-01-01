@@ -48,6 +48,7 @@ enum class HyperGoSubPage(@StringRes val titleRes: Int, val flymeDetail: Boolean
     SMALL_SCREEN(R.string.small_screen),
     RECENTS(R.string.page_recents),
     FLOATING_WINDOWS(R.string.page_floating_windows),
+    HOME_ICONS(R.string.page_home_icons),
 
     // AI and connected devices
     HYPER_AI(R.string.page_hyperai_taplus),

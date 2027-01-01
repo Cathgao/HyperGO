@@ -16,6 +16,7 @@ import androidx.compose.material.icons.rounded.FlipToBack
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.FontDownload
 import androidx.compose.material.icons.rounded.GppMaybe
+import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.HealthAndSafety
 import androidx.compose.material.icons.rounded.HorizontalSplit
@@ -78,6 +79,7 @@ import top.yukonga.miuix.kmp.icon.symbol.DigitalStatistics
 import top.yukonga.miuix.kmp.icon.symbol.EditSelection
 import top.yukonga.miuix.kmp.icon.symbol.FileDownloads
 import top.yukonga.miuix.kmp.icon.symbol.FolderFill
+import top.yukonga.miuix.kmp.icon.symbol.GridView
 import top.yukonga.miuix.kmp.icon.symbol.HapticIntensity
 import top.yukonga.miuix.kmp.icon.symbol.HighRiskCall
 import top.yukonga.miuix.kmp.icon.symbol.HomeFill
@@ -161,6 +163,7 @@ private val HyperGoSubPage.symbol: VariableSymbol
         HyperGoSubPage.SMALL_SCREEN -> MiuixIcons.Symbol.SmallWindowFold
         HyperGoSubPage.RECENTS -> MiuixIcons.Symbol.RecentTasks
         HyperGoSubPage.FLOATING_WINDOWS -> MiuixIcons.Symbol.SmallWindow
+        HyperGoSubPage.HOME_ICONS -> MiuixIcons.Symbol.GridView
         HyperGoSubPage.AI_DEVICES,
         HyperGoSubPage.AI_KEY,
         HyperGoSubPage.HYPER_AI -> MiuixIcons.Symbol.SuperXiaoAi
@@ -233,6 +236,7 @@ private val HyperGoSubPage.materialIcon: ImageVector
         HyperGoSubPage.SMALL_SCREEN -> Icons.Rounded.PictureInPicture
         HyperGoSubPage.RECENTS -> Icons.Rounded.ViewCarousel
         HyperGoSubPage.FLOATING_WINDOWS -> Icons.Rounded.PictureInPicture
+        HyperGoSubPage.HOME_ICONS -> Icons.Rounded.GridView
         HyperGoSubPage.AI_DEVICES -> Icons.Rounded.Devices
         HyperGoSubPage.HYPER_AI -> Icons.Rounded.SmartToy
         HyperGoSubPage.BLUETOOTH_AUDIO -> Icons.Rounded.Headphones

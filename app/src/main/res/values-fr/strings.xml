@@ -824,6 +824,7 @@
     <string name="icon_hidden_by_system">Masquée par le système. Touchez pour l’afficher</string>
     <string name="setting_was_turned_on">« %1$s » est maintenant activé</string>
     <string name="maximum_notification_icons">Nombre max. d’icônes de notification</string>
+    <string name="section_notification_icons">Icônes de notification</string>
     <string name="notif_icons_off">Le système n’affiche aucune icône de notification</string>
     <string name="notif_icons_off_summary">Les réglages ci-dessous qui les concernent sont donc sans effet. Touchez pour ouvrir les paramètres du système, puis modifiez « Nombre d’icônes de notification affichées » dans « Personnaliser l’affichage des icônes ».</string>
     <string name="notif_two_lines">Icônes de notification sur deux lignes</string>
@@ -944,11 +945,11 @@
     <string name="block_mitrustservice_status_reports_summary">Les services Xiaomi qui vérifient la sécurité de l’appareil peuvent ne plus fonctionner</string>
     <string name="block_xiaomi_analytics_and_onetrack_telemetry">Bloquer l’envoi des données d’utilisation</string>
     <string name="block_xiaomi_analytics_and_onetrack_telemetry_summary">Le composant d’analyse intégré ne collecte et n’envoie plus de données</string>
-    <string name="permission_and_install_blocking">Autorisations et installations</string>
+    <string name="permission_and_install_blocking">Autorisations</string>
     <string name="skip_5_s_10_s_high">Masquer le compte à rebours des actions risquées</string>
     <string name="skip_5_s_10_s_high_summary">Plus d’attente de 5 à 10 secondes pour autoriser l’accessibilité, le débogage USB ou des accès similaires</string>
     <string name="skip_usb_install_blocking_and_accessibility">Autoriser l’installation USB sans confirmation</string>
-    <string name="skip_usb_install_blocking_and_accessibility_summary">Aucun compte Xiaomi requis non plus</string>
+    <string name="skip_usb_install_blocking_and_accessibility_summary">Quand l’appli Sécurité demande confirmation, l’installation est autorisée pour vous. « Installer via USB » dans les options pour développeurs s’active sans compte Xiaomi</string>
     <string name="keep_accessibility_services_on">Garder les services d’accessibilité activés</string>
     <string name="keep_accessibility_services_on_summary">Le système ne désactive plus les services que vous avez activés</string>
     <string name="block_app_launch_confirmation_dialogs">Masquer la confirmation d’ouverture d’applis</string>
@@ -1005,15 +1006,17 @@
     <string name="bypass_permission_and_shared_signature_checks_summary">Ne vérifie plus la signature pour les autorisations personnalisées et les ID utilisateur partagés</string>
     <string name="remove_low_target_sdk_limit">Autoriser les applis très anciennes</string>
     <string name="remove_low_target_sdk_limit_summary">Le système ne refuse plus les applis conçues pour les premières versions d’Android</string>
-    <string name="app_installs_and_default_links">Installation et ouverture</string>
+    <string name="app_installs_and_default_links">Installation et désinstallation</string>
     <string name="use_native_android_installer">Utiliser l’installateur Android natif</string>
     <string name="use_native_android_installer_summary">Prend effet après un redémarrage du téléphone</string>
     <string name="allow_uninstalling_or_clearing_protected_system">Autoriser la désinstallation d’applis protégées</string>
     <string name="allow_uninstalling_or_clearing_protected_system_summary">Permet aussi d’effacer les données de ces applis système</string>
     <string name="bypass_adb_and_shell_install_checks">Autoriser l’installation ADB sans confirmation</string>
-    <string name="bypass_adb_and_shell_install_checks_summary">Le téléphone ne demande plus rien lorsque vous exécutez adb install</string>
+    <string name="bypass_adb_and_shell_install_checks_summary">Le système ne contrôle plus ce qu’installe adb install, le téléphone ne demande donc rien</string>
+    <string name="section_install_from_computer">Installation depuis un ordinateur</string>
     <string name="disable_forced_app_link_domain_verification">Autoriser toute appli à ouvrir les liens web</string>
     <string name="disable_forced_app_link_domain_verification_summary">Les liens ne sont plus réservés à l’appli officielle, vous pouvez choisir un navigateur ou une autre appli</string>
+    <string name="section_web_links">Liens web</string>
     <string name="scope_screenshot">Capture d’écran système</string>
     <string name="screenshot_hide_status_bar">Masquer la barre d’état sur les captures</string>
     <string name="screenshot_hide_status_bar_summary">Masque la barre d’état en plein écran et conserve les dimensions de l’image</string>
@@ -1131,6 +1134,7 @@
     <string name="remove_floating_window_limit_summary">Le système en ferme une à l’ouverture de la troisième. Plus de fenêtres utilisent plus de mémoire</string>
     <string name="keep_docked_floating_windows_running">Garder actives les fenêtres flottantes ancrées</string>
     <string name="keep_docked_floating_windows_running_summary">Elles ne se mettent plus en pause au bord de l’écran. Consomme plus de batterie</string>
+    <string name="section_other_window_settings">Autres réglages des fenêtres flottantes</string>
     <string name="custom_navigation_bar_height">Personnaliser la hauteur de la zone de gestes</string>
     <string name="custom_gesture_bar_size_and_opacity">Personnaliser taille et opacité de la barre de gestes</string>
     <string name="gesture_bar_width">Largeur de la barre de gestes</string>
@@ -1448,7 +1452,6 @@
     <string name="switch_data_automatically_during_volte_calls_summary">La SIM 2 fournit les données pendant ses appels, puis le téléphone revient à l’autre SIM</string>
     <string name="disable_non_data_sim_5g">Bloquer la 5G sur la SIM sans données mobiles</string>
     <string name="disable_non_data_sim_5g_summary">La 5G suit la SIM choisie pour les données. Une fois l’option désactivée, les deux SIM ont le même réglage 5G que la SIM de données</string>
-    <string name="section_share_apps">Partager des applis</string>
     <string name="share_app_from_launcher">Partager le paquet d’une appli depuis son icône</string>
     <string name="share_app_from_launcher_summary">Appuyez longuement sur une icône et choisissez « Partager le paquet » dans le menu. Les applis fournies avec le système n’ont cette option qu’après une mise à jour</string>
     <string name="share_app_item">Partager le paquet</string>
@@ -1458,7 +1461,6 @@
     <string name="share_app_unreadable">Impossible de lire le paquet de cette appli</string>
     <string name="share_app_no_space">Espace insuffisant : la préparation de cette appli demande %1$s</string>
     <string name="share_app_failed">Impossible de partager l’appli. Réessayez</string>
-    <string name="section_app_icons">Icônes d’applis</string>
     <string name="rename_app_icons">Renommer les icônes d’applis</string>
     <string name="rename_app_icons_summary">Choisissez une appli et saisissez un autre nom. Après le redémarrage du lanceur, il apparaît sur l’écran d’accueil, dans le tiroir d’applis et dans les applis récentes. Si une appli a plusieurs icônes, toutes portent ce nom</string>
     <string name="rename_app_icons_hint">Laissez vide pour utiliser le nom d’origine de l’appli</string>
@@ -1879,6 +1881,7 @@
     <string name="page_home_gestures">Écran d’accueil et gestes</string>
     <string name="page_recents">Applis récentes et App Vault</string>
     <string name="page_floating_windows">Fenêtres flottantes</string>
+    <string name="page_home_icons">Icônes de l’écran d’accueil</string>
     <string name="page_ai_devices">IA et appareils connectés</string>
     <string name="page_apps">Applis et installation</string>
     <string name="page_privacy">Confidentialité et sécurité</string>
@@ -1906,7 +1909,7 @@
     <string name="app_vault">App Vault</string>
     <string name="category_status_bar_summary">Disposition, horloge, signal, Wi-Fi, batterie, débit</string>
     <string name="category_hyperisland_summary">Affichage permanent, notifications d’applis, fenêtres flottantes</string>
-    <string name="category_home_gestures_summary">Barre de gestes, geste Retour, applis récentes, App Vault, fenêtres flottantes</string>
+    <string name="category_home_gestures_summary">Barre de gestes, geste Retour, applis récentes, App Vault, fenêtres flottantes, icônes</string>
     <string name="category_notifications_summary">Notifications, bulles, défilement, tuiles</string>
     <string name="category_ai_devices_summary">XiaoAi, casques Bluetooth, autres appareils, voiture, écran arrière</string>
     <string name="category_apps_summary">Restrictions d’installation, pubs, boutique, mises à jour</string>

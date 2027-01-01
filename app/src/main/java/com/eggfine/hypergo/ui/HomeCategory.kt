@@ -52,7 +52,8 @@ enum class HomeCategory(
                 HyperGoSubPage.AI_KEY,
                 HyperGoSubPage.SMALL_SCREEN,
                 HyperGoSubPage.RECENTS,
-                HyperGoSubPage.FLOATING_WINDOWS
+                HyperGoSubPage.FLOATING_WINDOWS,
+                HyperGoSubPage.HOME_ICONS
             )
         )
     ),

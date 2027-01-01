@@ -120,6 +120,19 @@ fun StatusBarLayoutPage(
         item {
             HyperGoSectionTitle(stringResource(R.string.general_rules))
             HyperGoCard {
+                HyperGoDropdownItem(
+                    title = stringResource(R.string.adaptive_light_dark_sampling),
+                    options = listOf(stringResource(R.string.default_value), stringResource(R.string.force_on), stringResource(R.string.force_off)),
+                    selectedIndex = config.regionSamplingMode,
+                    onSelectedIndexChange = { idx -> onUpdate { it.copy(regionSamplingMode = idx) } }
+                )
+            }
+            Spacer(Modifier.height(6.dp))
+        }
+
+        item {
+            HyperGoSectionTitle(stringResource(R.string.section_notification_icons))
+            HyperGoCard {
                 if (rememberNotificationIconsOff()) {
                     NotificationIconsOffItem()
                     HyperGoDivider()
@@ -173,13 +186,6 @@ fun StatusBarLayoutPage(
                             else -> openSetting(HyperGoSubPage.FLYME, R.string.fly_glyphs)
                         }
                     }
-                )
-                HyperGoDivider()
-                HyperGoDropdownItem(
-                    title = stringResource(R.string.adaptive_light_dark_sampling),
-                    options = listOf(stringResource(R.string.default_value), stringResource(R.string.force_on), stringResource(R.string.force_off)),
-                    selectedIndex = config.regionSamplingMode,
-                    onSelectedIndexChange = { idx -> onUpdate { it.copy(regionSamplingMode = idx) } }
                 )
             }
             Spacer(Modifier.height(6.dp))
