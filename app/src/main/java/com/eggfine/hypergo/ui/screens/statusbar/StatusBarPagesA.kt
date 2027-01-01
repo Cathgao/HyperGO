@@ -1,5 +1,6 @@
 package com.eggfine.hypergo.ui.screens.statusbar
 
+import android.text.format.DateFormat
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -10,9 +11,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.eggfine.hypergo.R
+import com.eggfine.hypergo.data.AppLanguage
 import com.eggfine.hypergo.data.TempSourceAvailability
 import com.eggfine.hypergo.hook.core.BatteryDetailPlace
 import com.eggfine.hypergo.hook.core.BatteryTempSource
@@ -48,6 +52,7 @@ import com.eggfine.hypergo.ui.designsystem.rememberWifiStyleOptions
 import com.eggfine.hypergo.ui.preview.FiveGaPreview
 import com.eggfine.hypergo.ui.screens.LocalOpenSetting
 import kotlinx.coroutines.delay
+import java.util.Date
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -58,6 +63,13 @@ fun ClockPage(
     modifier: Modifier = Modifier,
     onUpdate: ((StatusBarConfig) -> StatusBarConfig) -> Unit
 ) {
+    val context = LocalContext.current
+    var is24Hour by remember { mutableStateOf(DateFormat.is24HourFormat(context)) }
+    LifecycleResumeEffect(Unit) {
+        is24Hour = DateFormat.is24HourFormat(context)
+        onPauseOrDispose {}
+    }
+
     HyperGoPageList(
         contentPadding = contentPadding,
         modifier = modifier,
@@ -92,12 +104,15 @@ fun ClockPage(
                             checked = config.clockShowSeconds,
                             onCheckedChange = { v -> onUpdate { it.copy(clockShowSeconds = v) } }
                         )
-                        HyperGoDivider()
-                        HyperGoSwitchItem(
-                            title = stringResource(R.string.leading_zero_hours),
-                            checked = config.clockLeadingZero,
-                            onCheckedChange = { v -> onUpdate { it.copy(clockLeadingZero = v) } }
-                        )
+                        // With 24 hours there always is one.
+                        if (!is24Hour) {
+                            HyperGoDivider()
+                            HyperGoSwitchItem(
+                                title = stringResource(R.string.leading_zero_hours),
+                                checked = config.clockLeadingZero,
+                                onCheckedChange = { v -> onUpdate { it.copy(clockLeadingZero = v) } }
+                            )
+                        }
                         HyperGoDivider()
                         HyperGoSwitchItem(
                             title = stringResource(R.string.show_am_pm),
@@ -158,8 +173,9 @@ fun ClockPage(
                     )
                     HyperGoDivider()
                     val hint = stringResource(R.string.date_pattern_hint)
-                    HyperGoTextInputItem(
+                    PatternInputItem(
                         title = stringResource(R.string.shade_date_format),
+                        isDate = true,
                         value = config.centerShadeDatePattern,
                         placeholder = config.shadeDatePattern.ifBlank { hint },
                         onValueConfirm = { v -> onUpdate { it.copy(centerShadeDatePattern = v.trim()) } }
@@ -194,7 +210,7 @@ fun ClockPage(
             item {
                 HyperGoSectionTitle(stringResource(R.string.patterns))
                 HyperGoCard {
-                    HyperGoTextInputItem(
+                    PatternInputItem(
                         title = stringResource(R.string.status_bar_time),
                         value = config.clockPatternStatusBar,
                         placeholder = "HH:mm:ss",
@@ -206,28 +222,29 @@ fun ClockPage(
                         onPatternChange = { pat -> onUpdate { it.copy(clockPatternStatusBar = pat) } }
                     )
                     HyperGoDivider()
-                    HyperGoTextInputItem(
+                    PatternInputItem(
                         title = stringResource(R.string.large_notification_shade_clock),
                         value = config.clockPatternBig,
                         placeholder = "HH:mm:ss",
                         onValueConfirm = { v -> onUpdate { it.copy(clockPatternBig = v) } }
                     )
                     HyperGoDivider()
-                    HyperGoTextInputItem(
+                    PatternInputItem(
                         title = stringResource(R.string.date_format),
+                        isDate = true,
                         value = config.clockPatternDate,
                         placeholder = stringResource(R.string.date_pattern_hint),
                         onValueConfirm = { v -> onUpdate { it.copy(clockPatternDate = v) } }
                     )
                     HyperGoDivider()
-                    HyperGoTextInputItem(
+                    PatternInputItem(
                         title = stringResource(R.string.landscape_time),
                         value = config.clockPatternLandscape,
                         placeholder = "HH:mm",
                         onValueConfirm = { v -> onUpdate { it.copy(clockPatternLandscape = v) } }
                     )
                     HyperGoDivider()
-                    HyperGoTextInputItem(
+                    PatternInputItem(
                         title = stringResource(R.string.control_center_date),
                         value = config.clockPatternCcDate,
                         placeholder = stringResource(R.string.date_pattern_hint),
@@ -311,6 +328,33 @@ fun ClockPage(
             }
         }
     }
+}
+
+/** A pattern of the clock with what it shows right now, by the same function as on the phone. */
+@Composable
+private fun PatternInputItem(
+    title: String,
+    value: String,
+    placeholder: String,
+    isDate: Boolean = false,
+    onValueConfirm: (String) -> Unit
+) {
+    val context = LocalContext.current
+    val locale = remember(context) { AppLanguage.systemLocale(context) }
+    val invalid = stringResource(R.string.invalid_pattern)
+    HyperGoTextInputItem(
+        title = title,
+        value = value,
+        placeholder = placeholder,
+        result = { pattern ->
+            if (pattern.isBlank()) null else {
+                val now = Date(rememberNow(if (SegmentTokens.dateHasSeconds(pattern)) 1000L else 3000L))
+                val text = if (isDate) SegmentTokens.dateText(pattern, now, locale) else SegmentTokens.patternText(pattern, now, locale)
+                text ?: invalid
+            }
+        },
+        onValueConfirm = onValueConfirm
+    )
 }
 
 @Composable
