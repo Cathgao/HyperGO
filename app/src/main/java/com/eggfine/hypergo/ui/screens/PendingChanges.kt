@@ -71,7 +71,12 @@ fun PendingChangesBar(
     ) {
         val separator = stringResource(R.string.list_separator)
         val names = shown.map { stringResource(it.scope.labelRes) }.joinToString(separator)
-        val title = stringResource(R.string.pending_components, shown.size)
+        // A restart of the phone covers the apps as well.
+        val title = if (shown.any { it.scope.needsReboot }) {
+            stringResource(R.string.pending_after_phone_reboot)
+        } else {
+            stringResource(R.string.pending_components, shown.size)
+        }
         val review = stringResource(R.string.pending_review)
         when (LocalUiStyle.current) {
             UiStyle.MIUIX -> FloatingToolbar(

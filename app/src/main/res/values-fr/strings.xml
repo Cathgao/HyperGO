@@ -17,6 +17,7 @@
     <string name="root_access_required">Accès root requis</string>
     <string name="root_required_message_installed">Le redémarrage des applis nécessite l’accès root. Autorisez HyperGO dans %1$s, puis réessayez.</string>
     <string name="root_required_message">Le redémarrage des applis nécessite l’accès root. Autorisez HyperGO dans SukiSU Ultra, KernelSU, APatch ou Magisk, puis réessayez.</string>
+    <string name="root_reboot_instead">Sans accès root, redémarrez vous-même le téléphone : vos modifications prendront effet de la même façon.</string>
     <string name="open_root_manager">Ouvrir %1$s</string>
     <string name="action_got_it">OK</string>
     <string name="later">Plus tard</string>
@@ -1853,6 +1854,17 @@
     <string name="status_tripped">%1$s désactivées</string>
     <string name="status_tripped_details">Plusieurs échecs\nLe système a repris son comportement d’origine</string>
     <string name="status_show_reason">Voir pourquoi</string>
+    <string name="status_waiting">À redémarrer</string>
+    <string name="status_waiting_details">HyperGO est activé dans LSPosed\nRedémarrez le téléphone pour le charger</string>
+    <string name="status_waiting_system_details">HyperGO n’est pas encore actif dans le framework système\nRedémarrez le téléphone pour l’y lancer</string>
+    <string name="status_old_version">Ancienne version</string>
+    <string name="status_old_version_details">Le système utilise encore l’ancien HyperGO\nRedémarrez le téléphone pour passer au nouveau</string>
+    <string name="status_other_version">Autre version</string>
+    <string name="status_other_version_details">Le système utilise une autre version de HyperGO\nRedémarrez le téléphone pour utiliser celle installée</string>
+    <string name="status_silent">Inactif</string>
+    <string name="status_silent_details">HyperGO n’a pas démarré dans le système\nIl s’arrête après plusieurs démarrages ratés\nRedémarrez le téléphone, puis vérifiez</string>
+    <string name="status_stopped">Arrêté</string>
+    <string name="status_stopped_details">Le démarrage du téléphone a échoué plusieurs fois\nHyperGO ne touche plus au framework système</string>
     <string name="status_paused">En pause</string>
     <string name="status_paused_details">Aucune fonction n’est active\nVos réglages sont conservés</string>
     <string name="status_resume">Réactiver</string>

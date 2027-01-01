@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button as M3Button
@@ -32,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -64,6 +66,7 @@ import com.eggfine.hypergo.ui.designsystem.LocalUiStyle
 import com.eggfine.hypergo.ui.festive.LocalFestivity
 import com.eggfine.hypergo.ui.festive.SnowyPage
 import com.eggfine.hypergo.ui.festive.catchesSnow
+import com.eggfine.hypergo.ui.setupStepsDone
 import com.eggfine.hypergo.ui.status
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
@@ -114,9 +117,9 @@ internal fun HomeScreen(
                     onDismiss = { onDismissAnnouncement(announcement) }
                 )
             }
-            if (state.status == ModuleStatus.INACTIVE) {
-                SetupSteps(onRebootPhone)
-                return@Column
+            state.setupStepsDone?.let { done ->
+                SetupSteps(done, onRebootPhone)
+                if (state.status == ModuleStatus.INACTIVE) return@Column
             }
             state.update?.let { UpdateCard(it, state.updateDownload, updateActions) }
             if (state.supportRequestOnHome) {
@@ -311,9 +314,9 @@ private fun UpdateCard(update: AppVersion, download: UpdateDownload, actions: Up
     }
 }
 
-/** Shown until LSPosed has loaded the module: what to do, in order. */
+/** Shown until HyperGO runs in the system: what to do, in order. The first [done] steps are behind the user. */
 @Composable
-private fun SetupSteps(onRebootPhone: () -> Unit) {
+private fun SetupSteps(done: Int, onRebootPhone: () -> Unit) {
     val steps = listOf(
         R.string.setup_step_module to R.string.setup_step_module_summary,
         R.string.setup_step_scope to R.string.setup_step_scope_summary,
@@ -323,7 +326,7 @@ private fun SetupSteps(onRebootPhone: () -> Unit) {
     HyperGoCard {
         steps.forEachIndexed { index, (title, summary) ->
             if (index > 0) HyperGoDivider()
-            SetupStep(number = index + 1, title = stringResource(title), summary = stringResource(summary))
+            SetupStep(mark = if (index < done) "✓" else "${index + 1}", title = stringResource(title), summary = stringResource(summary))
         }
     }
     val note = stringResource(R.string.setup_note)
@@ -372,17 +375,19 @@ private fun SetupSteps(onRebootPhone: () -> Unit) {
 }
 
 @Composable
-private fun SetupStep(number: Int, title: String, summary: String) {
+private fun SetupStep(mark: String, title: String, summary: String) {
     when (LocalUiStyle.current) {
         UiStyle.MIUIX -> BasicComponent(
             title = title,
             summary = summary,
             startAction = {
                 Text(
-                    text = number.toString(),
+                    text = mark,
                     fontSize = 24.sp,
                     fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.padding(horizontal = 4.dp)
+                    textAlign = TextAlign.Center,
+                    // As wide as the tick, so that all titles start at the same place.
+                    modifier = Modifier.width(with(LocalDensity.current) { 28.sp.toDp() })
                 )
             }
         )
@@ -398,7 +403,7 @@ private fun SetupStep(number: Int, title: String, summary: String) {
                 modifier = Modifier.size(32.dp)
             ) {
                 M3Text(
-                    text = number.toString(),
+                    text = mark,
                     style = MaterialTheme.typography.titleMedium,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(top = 4.dp)

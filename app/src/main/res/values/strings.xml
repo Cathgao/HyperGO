@@ -17,6 +17,7 @@
     <string name="root_access_required">Root access required</string>
     <string name="root_required_message_installed">Restarting apps needs root access. Allow HyperGO in %1$s, then try again.</string>
     <string name="root_required_message">Restarting apps needs root access. Allow HyperGO in SukiSU Ultra, KernelSU, APatch or Magisk, then try again.</string>
+    <string name="root_reboot_instead">Without root, reboot the phone yourself. Your changes take effect just the same.</string>
     <string name="open_root_manager">Open %1$s</string>
     <string name="action_got_it">Got it</string>
     <string name="later">Later</string>
@@ -1853,6 +1854,17 @@
     <string name="status_tripped">%1$s turned off</string>
     <string name="status_tripped_details">They failed several times\nThe system works as usual there</string>
     <string name="status_show_reason">See why</string>
+    <string name="status_waiting">Needs reboot</string>
+    <string name="status_waiting_details">HyperGO is enabled in LSPosed\nReboot the phone to load it</string>
+    <string name="status_waiting_system_details">The system framework doesn’t run HyperGO yet\nReboot the phone to start it there</string>
+    <string name="status_old_version">Old version</string>
+    <string name="status_old_version_details">The system still runs the old HyperGO\nReboot the phone to use the new one</string>
+    <string name="status_other_version">Other version</string>
+    <string name="status_other_version_details">The system runs another version of HyperGO\nReboot the phone to use the installed one</string>
+    <string name="status_silent">Not running</string>
+    <string name="status_silent_details">HyperGO didn’t start in the system\nIt stays out after several failed starts\nReboot the phone and check again</string>
+    <string name="status_stopped">Stopped</string>
+    <string name="status_stopped_details">The phone failed to start several times\nHyperGO stays out of the system framework</string>
     <string name="status_paused">Paused</string>
     <string name="status_paused_details">No feature has any effect\nYour settings are kept</string>
     <string name="status_resume">Turn back on</string>

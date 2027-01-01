@@ -17,6 +17,7 @@
     <string name="root_access_required">루트 권한 필요</string>
     <string name="root_required_message_installed">앱을 재시작하려면 루트 권한이 필요합니다. %1$s에서 HyperGO를 허용한 후 다시 시도하세요.</string>
     <string name="root_required_message">앱을 재시작하려면 루트 권한이 필요합니다. SukiSU Ultra, KernelSU, APatch 또는 Magisk에서 HyperGO를 허용한 후 다시 시도하세요.</string>
+    <string name="root_reboot_instead">루트 권한이 없으면 휴대전화를 직접 재부팅해도 변경 사항이 똑같이 적용됩니다.</string>
     <string name="open_root_manager">%1$s 열기</string>
     <string name="action_got_it">확인</string>
     <string name="later">나중에</string>
@@ -1853,6 +1854,17 @@
     <string name="status_tripped">%1$s개 꺼짐</string>
     <string name="status_tripped_details">여러 번 오류가 발생해\n시스템 기본 동작으로 되돌렸습니다</string>
     <string name="status_show_reason">원인 보기</string>
+    <string name="status_waiting">재부팅 필요</string>
+    <string name="status_waiting_details">LSPosed에서 HyperGO가 활성화되었습니다\n휴대전화를 재부팅하면 실행됩니다</string>
+    <string name="status_waiting_system_details">시스템 프레임워크에서는 아직 실행되지 않습니다\n이 부분은 휴대전화를 재부팅하면 적용됩니다</string>
+    <string name="status_old_version">이전 버전</string>
+    <string name="status_old_version_details">시스템에서 아직 이전 HyperGO가 실행 중입니다\n휴대전화를 재부팅하면 새 버전으로 바뀝니다</string>
+    <string name="status_other_version">다른 버전</string>
+    <string name="status_other_version_details">시스템에서 다른 버전의 HyperGO가 실행 중입니다\n휴대전화를 재부팅하면 설치된 버전으로 바뀝니다</string>
+    <string name="status_silent">실행 안 됨</string>
+    <string name="status_silent_details">HyperGO가 시스템에서 시작되지 않았습니다\n부팅이 여러 번 실패하면 스스로 멈춥니다\n휴대전화를 재부팅한 뒤 다시 확인하세요</string>
+    <string name="status_stopped">자동 중지됨</string>
+    <string name="status_stopped_details">휴대전화가 여러 번 정상적으로 시작되지 않았습니다\nHyperGO가 시스템 프레임워크를 변경하지 않습니다</string>
     <string name="status_paused">일시중지됨</string>
     <string name="status_paused_details">모든 기능이 적용되지 않습니다\n설정은 그대로 유지됩니다</string>
     <string name="status_resume">다시 켜기</string>

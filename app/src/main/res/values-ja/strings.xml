@@ -17,6 +17,7 @@
     <string name="root_access_required">root権限が必要です</string>
     <string name="root_required_message_installed">アプリの再起動にはroot権限が必要です。%1$sでHyperGOを許可してから、もう一度お試しください。</string>
     <string name="root_required_message">アプリの再起動にはroot権限が必要です。SukiSU Ultra、KernelSU、APatch、MagiskのいずれかでHyperGOを許可してから、もう一度お試しください。</string>
+    <string name="root_reboot_instead">rootがない場合は、ご自身で端末を再起動しても、変更は同じように反映されます。</string>
     <string name="open_root_manager">%1$sを開く</string>
     <string name="action_got_it">OK</string>
     <string name="later">後で</string>
@@ -1853,6 +1854,17 @@
     <string name="status_tripped">%1$s件を停止中</string>
     <string name="status_tripped_details">エラーが続いたため\nシステム本来の動作に戻しました</string>
     <string name="status_show_reason">原因を見る</string>
+    <string name="status_waiting">再起動待ち</string>
+    <string name="status_waiting_details">LSPosedでHyperGOが有効になりました\n端末を再起動すると動作します</string>
+    <string name="status_waiting_system_details">システムフレームワークではまだ動作していません\nこの部分は端末の再起動後に有効になります</string>
+    <string name="status_old_version">旧版が動作中</string>
+    <string name="status_old_version_details">システムではまだ古いHyperGOが動いています\n端末を再起動すると新しい版になります</string>
+    <string name="status_other_version">別の版が動作中</string>
+    <string name="status_other_version_details">システムでは別の版のHyperGOが動いています\n端末を再起動するとインストール済みの版になります</string>
+    <string name="status_silent">動作していません</string>
+    <string name="status_silent_details">HyperGOがシステムで起動していません\n起動に続けて失敗すると停止します\n端末を再起動して確認してください</string>
+    <string name="status_stopped">自動停止中</string>
+    <string name="status_stopped_details">端末が何度か正常に起動できませんでした\nHyperGOはシステムフレームワークを変更していません</string>
     <string name="status_paused">一時停止中</string>
     <string name="status_paused_details">すべての機能が無効です\n設定はそのまま残ります</string>
     <string name="status_resume">再びオンにする</string>

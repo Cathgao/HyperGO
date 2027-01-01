@@ -17,6 +17,7 @@
     <string name="root_access_required">Root-Zugriff erforderlich</string>
     <string name="root_required_message_installed">Zum Neustarten von Apps ist Root-Zugriff nötig. HyperGO in %1$s den Zugriff erlauben und es dann noch einmal versuchen.</string>
     <string name="root_required_message">Zum Neustarten von Apps ist Root-Zugriff nötig. HyperGO in SukiSU Ultra, KernelSU, APatch oder Magisk den Zugriff erlauben und es dann noch einmal versuchen.</string>
+    <string name="root_reboot_instead">Ohne Root das Handy einfach selbst neu starten. Die Änderungen wirken dann genauso.</string>
     <string name="open_root_manager">%1$s öffnen</string>
     <string name="action_got_it">OK</string>
     <string name="later">Später</string>
@@ -1853,6 +1854,17 @@
     <string name="status_tripped">%1$s gestoppt</string>
     <string name="status_tripped_details">Mehrmals fehlgeschlagen\nDas System läuft dort normal</string>
     <string name="status_show_reason">Grund ansehen</string>
+    <string name="status_waiting">Neustart nötig</string>
+    <string name="status_waiting_details">HyperGO ist in LSPosed aktiviert\nGerät neu starten, um es zu laden</string>
+    <string name="status_waiting_system_details">Im System-Framework läuft HyperGO noch nicht\nDafür das Gerät neu starten</string>
+    <string name="status_old_version">Alte Version</string>
+    <string name="status_old_version_details">Im System läuft noch das alte HyperGO\nNach einem Geräteneustart läuft das neue</string>
+    <string name="status_other_version">Andere Version</string>
+    <string name="status_other_version_details">Im System läuft eine andere Version von HyperGO\nNach einem Geräteneustart läuft die installierte</string>
+    <string name="status_silent">Läuft nicht</string>
+    <string name="status_silent_details">HyperGO ist im System nicht gestartet\nNach mehreren Fehlstarts schaltet es sich ab\nGerät neu starten und erneut prüfen</string>
+    <string name="status_stopped">Gestoppt</string>
+    <string name="status_stopped_details">Das Handy ist mehrmals nicht gestartet\nHyperGO lässt das System-Framework in Ruhe</string>
     <string name="status_paused">Pausiert</string>
     <string name="status_paused_details">Keine Funktion wirkt\nDeine Einstellungen bleiben erhalten</string>
     <string name="status_resume">Wieder einschalten</string>
