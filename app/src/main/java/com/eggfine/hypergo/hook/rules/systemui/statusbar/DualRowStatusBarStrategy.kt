@@ -119,7 +119,7 @@ class DualRowStatusBarStrategy : HookStrategy {
             hookShade(module, classLoader, controller, callback)?.let { handles.add(it) }
         }
 
-        config.addOnChangeListener {
+        config.observeStatusBar(RefreshOn::dualRow) {
             mainHandler.post { bars.keys.toList().forEach { sync(it) } }
             if (it.dualRowEnabled && bars.isEmpty()) attachedRoot?.let { root -> sync(root) }
         }

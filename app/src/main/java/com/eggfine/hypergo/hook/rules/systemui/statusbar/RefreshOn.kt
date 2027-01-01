@@ -74,6 +74,13 @@ internal object RefreshOn {
         sb.dualRowEnabled, sb.dualRowLayoutCode
     )
 
+    /** The texts look like the clock, and the hardware info beside it moves into the rows. The rest is followed before every frame. */
+    fun dualRow(sb: StatusBarConfig): List<Any> = clock(sb) + listOf(
+        sb.dualRowEnabled, sb.dualRowLayoutCode, sb.dualRowTopScale, sb.dualRowBottomScale, sb.dualRowDistanceDp,
+        sb.dualRowItemGapDp, sb.dualRowBottomInsetDp, sb.rowScale, sb.rowOffsetYDp,
+        sb.notifTwoLines, sb.fusedIconEnabled, sb.fusedInTwoRows, sb.batteryDetailEnabled, sb.batteryDetailAfterClock
+    )
+
     /** They stay level with the clock, in a row that has a scale of its own. */
     fun notificationLines(sb: StatusBarConfig): List<Any> = listOf(
         sb.notifTwoLines, sb.notifIconScale, sb.notifMaxIcons, sb.dualRowDistanceDp,

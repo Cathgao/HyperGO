@@ -94,7 +94,7 @@ class RefreshOnTest {
 
     @Test
     fun `each feature is told of every setting that it reads`() {
-        assertTrue("only ${features.map { it.file }}", features.count { it.refreshesOn.isNotEmpty() } >= 13)
+        assertTrue("only ${features.map { it.file }}", features.count { it.refreshesOn.isNotEmpty() } >= 14)
         val missing = features.filter { !it.isToldOfAll }.flatMap { feature ->
             (feature.reads - feature.refreshesOn).sorted().map { "${feature.file} reads $it, but is not told when it changes: add it in RefreshOn.kt" }
         }
@@ -173,7 +173,6 @@ class RefreshOnTest {
 
         /** Those that do not go by [RefreshOn], and why. */
         val TOLD_OF_ALL = mapOf(
-            "DualRowStatusBarStrategy.kt" to "depends on the most",
             "NotificationGlyphStrategy.kt" to "compares by itself, and looks for its pictures until they are there",
             "NotificationMaxNumberStrategy.kt" to "compares by itself",
             "RealSignalLevelStrategy.kt" to "compares by itself",
