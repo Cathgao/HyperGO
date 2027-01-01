@@ -298,14 +298,15 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    /** Goes back one page, or to the tab the first page was opened from. */
-    fun navigateBack() {
+    /** Goes back one page, or to the tab the first page was opened from. False when the page has something to ask first. */
+    fun navigateBack(): Boolean {
         val draft = localState.value.lightDraft
         if (localState.value.activeSubPage == HyperGoSubPage.LIGHT_WORKSHOP && draft?.isChanged == true) {
             localState.value = localState.value.copy(lightDraft = draft.copy(prompt = LightDraft.Prompt.DISCARD))
-            return
+            return false
         }
         closeSubPage()
+        return true
     }
 
     private fun closeSubPage() {
