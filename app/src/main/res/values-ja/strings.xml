@@ -1874,7 +1874,7 @@
     <string name="page_home_gestures">ホーム画面とジェスチャー</string>
     <string name="page_recents">最近のタスクとApp Vault</string>
     <string name="page_floating_windows">フローティングウィンドウ</string>
-    <string name="page_floating_windows_summary">使えるアプリと同時に開ける数</string>
+    <string name="page_floating_windows_summary">すべてのアプリで許可し、数を制限しない</string>
     <string name="page_ai_devices">AIとデバイス連携</string>
     <string name="page_apps">アプリとインストール</string>
     <string name="page_privacy">プライバシーとセキュリティ</string>

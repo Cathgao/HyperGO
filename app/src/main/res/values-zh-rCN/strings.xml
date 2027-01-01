@@ -1874,7 +1874,7 @@
     <string name="page_home_gestures">桌面与手势</string>
     <string name="page_recents">最近任务与负一屏</string>
     <string name="page_floating_windows">小窗</string>
-    <string name="page_floating_windows_summary">哪些应用能用，能同时开几个</string>
+    <string name="page_floating_windows_summary">让所有应用都能用，不限制数量</string>
     <string name="page_ai_devices">AI 与互联</string>
     <string name="page_apps">应用与安装</string>
     <string name="page_privacy">隐私与安全</string>

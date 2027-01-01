@@ -1874,7 +1874,7 @@
     <string name="page_home_gestures">Écran d’accueil et gestes</string>
     <string name="page_recents">Applis récentes et App Vault</string>
     <string name="page_floating_windows">Fenêtres flottantes</string>
-    <string name="page_floating_windows_summary">Les applis autorisées et le nombre de fenêtres</string>
+    <string name="page_floating_windows_summary">Pour toutes les applis, sans limite de nombre</string>
     <string name="page_ai_devices">IA et appareils connectés</string>
     <string name="page_apps">Applis et installation</string>
     <string name="page_privacy">Confidentialité et sécurité</string>

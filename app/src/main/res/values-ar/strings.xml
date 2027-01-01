@@ -1874,7 +1874,7 @@
     <string name="page_home_gestures">الشاشة الرئيسية والإيماءات</string>
     <string name="page_recents">التطبيقات الأخيرة وخزنة التطبيقات</string>
     <string name="page_floating_windows">النوافذ العائمة</string>
-    <string name="page_floating_windows_summary">التطبيقات المسموح بها وعدد النوافذ</string>
+    <string name="page_floating_windows_summary">السماح بها لكل التطبيقات دون حد لعددها</string>
     <string name="page_ai_devices">الذكاء الاصطناعي والأجهزة المتصلة</string>
     <string name="page_apps">التطبيقات والتثبيت</string>
     <string name="page_privacy">الخصوصية والأمان</string>

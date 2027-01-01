@@ -1874,7 +1874,7 @@
     <string name="page_home_gestures">Home screen and gestures</string>
     <string name="page_recents">Recents and App Vault</string>
     <string name="page_floating_windows">Floating windows</string>
-    <string name="page_floating_windows_summary">Which apps may use them, and how many at once</string>
+    <string name="page_floating_windows_summary">Allow them for all apps, with no limit on how many</string>
     <string name="page_ai_devices">AI and connected devices</string>
     <string name="page_apps">Apps and installation</string>
     <string name="page_privacy">Privacy and security</string>

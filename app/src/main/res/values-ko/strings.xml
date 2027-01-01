@@ -1874,7 +1874,7 @@
     <string name="page_home_gestures">홈 화면 및 제스처</string>
     <string name="page_recents">최근 앱 및 앱 볼트</string>
     <string name="page_floating_windows">플로팅 창</string>
-    <string name="page_floating_windows_summary">사용할 수 있는 앱과 동시에 열 수 있는 수</string>
+    <string name="page_floating_windows_summary">모든 앱에 허용하고 개수를 제한하지 않음</string>
     <string name="page_ai_devices">AI 및 기기 연결</string>
     <string name="page_apps">앱 및 설치</string>
     <string name="page_privacy">개인정보 보호 및 보안</string>
