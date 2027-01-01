@@ -2226,6 +2226,7 @@ setItems
 setKey
 setLabel
 setLaunchWindowingMode
+setLayoutManager
 setLight
 setListening
 setMatrix
@@ -2259,6 +2260,7 @@ setSize
 setSliderRatio
 setSoDebug
 setSpan
+setSpanCount
 setSpreadRow$miui_controlcenter_release
 setSs
 setState
