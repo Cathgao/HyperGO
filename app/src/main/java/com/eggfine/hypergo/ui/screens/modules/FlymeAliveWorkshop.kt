@@ -55,6 +55,7 @@ import com.eggfine.hypergo.alive.*
 import com.eggfine.hypergo.alive.scene.PhotoSetup
 import com.eggfine.hypergo.data.Packs
 import com.eggfine.hypergo.ui.designsystem.*
+import com.eggfine.hypergo.ui.nameSaver
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -111,7 +112,7 @@ private fun Workshop(
     val context = LocalContext.current
     val dark = LocalIsDarkTheme.current
     val state = rememberSaveable(stateSaver = AliveDesignSaver) { mutableStateOf(start) }
-    val scene = rememberSaveable { mutableStateOf(AliveScene.KEYGUARD) }
+    val scene = rememberSaveable(stateSaver = nameSaver(AliveScene.KEYGUARD)) { mutableStateOf(AliveScene.KEYGUARD) }
     val night = rememberSaveable { mutableStateOf(dark) }
     val past = rememberSaveable(saver = PastSaver) { mutableStateListOf() }
     val bench = remember { Bench(context, state, scene, night, past, start) }

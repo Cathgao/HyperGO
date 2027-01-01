@@ -31,3 +31,7 @@ internal var SavedStateHandle.place: Place
 /** Keeps a choice by its name, as [place] does. The entry itself would be kept with the name of its class, which R8 makes up anew for every version. */
 internal inline fun <reified T : Enum<T>> nameSaver(): Saver<T?, String> =
     Saver({ it?.name }, { name -> enumValues<T>().firstOrNull { it.name == name } })
+
+/** The same for a choice that is always made: [default] stands in for the name of another version. */
+internal inline fun <reified T : Enum<T>> nameSaver(default: T): Saver<T, String> =
+    Saver({ it.name }, { name -> enumValues<T>().firstOrNull { it.name == name } ?: default })

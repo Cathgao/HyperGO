@@ -77,6 +77,7 @@ import com.eggfine.hypergo.alive.*
 import com.eggfine.hypergo.alive.scene.PhotoSetup
 import com.eggfine.hypergo.data.Packs
 import com.eggfine.hypergo.ui.designsystem.*
+import com.eggfine.hypergo.ui.nameSaver
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -120,7 +121,7 @@ private fun BoxScope.Preview(
 ) {
     val context = LocalContext.current
     val dark = LocalIsDarkTheme.current
-    var scene by rememberSaveable { mutableStateOf(AliveScene.AOD) }
+    var scene by rememberSaveable(stateSaver = nameSaver(AliveScene.AOD)) { mutableStateOf(AliveScene.AOD) }
     var opened by rememberSaveable { mutableStateOf(false) }
     val photo = wallpaper.series == AliveSeries.PHOTO
     val pack = wallpaper.pack?.takeIf(missing::contains)

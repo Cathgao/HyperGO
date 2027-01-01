@@ -2,7 +2,9 @@ package com.eggfine.hypergo.ui
 
 import androidx.compose.runtime.saveable.SaverScope
 import androidx.lifecycle.SavedStateHandle
+import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -46,5 +48,18 @@ class SavedPlaceTest {
         assertNull(with(saver) { scope.save(null) })
         assertEquals(HyperGoSubPage.BATTERY, saver.restore("BATTERY"))
         assertNull(saver.restore("GONE"))
+    }
+
+    /** Kept as it is, it would end the app when it is opened again after an update. */
+    @Test
+    fun `no page keeps the entry of an enum itself`() {
+        val entry = Regex("""rememberSaveable(?:\([^\n{]*\))? \{ mutableStateOf(?:<[^>]*>)?\([^\n]*\b[A-Z]\w*\.[A-Z][A-Z_]+\b[^\n]*""")
+        val kept = File("src/main/java").walkTopDown().filter { it.extension == "kt" }.flatMap { file -> entry.findAll(file.readText()).map { it.value } }.toList()
+        assertTrue(kept.size >= 3)
+        // The constants of a configuration are texts and numbers.
+        assertEquals(emptyList<String>(), kept.filter { "nameSaver" !in it && "Config." !in it })
+        val saver = nameSaver(HyperGoTab.HOME)
+        assertEquals(HyperGoTab.SETTINGS, saver.restore("SETTINGS"))
+        assertEquals(HyperGoTab.HOME, saver.restore("GONE"))
     }
 }
