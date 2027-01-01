@@ -61,6 +61,7 @@ import com.eggfine.hypergo.ui.catalog.RiskySetting
 import com.eggfine.hypergo.ui.catalog.SettingCatalog
 import com.eggfine.hypergo.ui.catalog.SettingEntry
 import com.eggfine.hypergo.ui.designsystem.HighlightedRow
+import com.eggfine.hypergo.ui.screens.modules.hasAiKey
 import com.eggfine.hypergo.ui.share.ImportDraft
 import com.eggfine.hypergo.ui.share.QrCode
 import com.eggfine.hypergo.ui.share.ShareDraft
@@ -1023,11 +1024,16 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    /** LSPosed can only be asked for what is there. */
+    /** The pages say what is not on this phone once that is known. */
     fun refreshInstalledApps() {
         viewModelScope.launch {
-            val installed = withContext(Dispatchers.IO) { ModuleScopes.readInstalled() }
-            localState.value = localState.value.copy(installedApps = installed)
+            val (installed, hasKey) = withContext(Dispatchers.IO) { ModuleScopes.readInstalled() to hasAiKey() }
+            val state = localState.value
+            localState.value = state.copy(
+                // Every phone has System UI, so an answer without it says nothing about the others.
+                installedApps = installed.takeIf { "com.android.systemui" in it },
+                unsupportedPages = if (hasKey) state.unsupportedPages - HyperGoSubPage.AI_KEY else state.unsupportedPages + HyperGoSubPage.AI_KEY
+            )
         }
     }
 

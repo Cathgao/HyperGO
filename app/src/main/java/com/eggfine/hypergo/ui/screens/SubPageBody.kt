@@ -4,9 +4,11 @@ import com.eggfine.hypergo.ui.designsystem.HighlightedRow
 import com.eggfine.hypergo.ui.designsystem.PageNotice
 import com.eggfine.hypergo.ui.designsystem.PageProblem
 import com.eggfine.hypergo.ui.designsystem.LocalPageNotices
+import com.eggfine.hypergo.ui.designsystem.LocalRowNotes
 import com.eggfine.hypergo.ui.designsystem.mostUrgent
 import com.eggfine.hypergo.ui.catalog.SettingRules
 import com.eggfine.hypergo.ui.catalog.SettingCatalog
+import com.eggfine.hypergo.ui.catalog.apps
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -14,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.CompositionLocalProvider
 import android.graphics.Color as AndroidColor
 import android.content.ClipData
+import android.content.res.Resources
 import android.content.ClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.layout.PaddingValues
@@ -30,6 +33,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.eggfine.hypergo.HyperGoApp
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.RestartScope
+import com.eggfine.hypergo.hook.core.SystemModuleCatalog
 import com.eggfine.hypergo.ui.HomeCategory
 import com.eggfine.hypergo.ui.HyperGoSubPage
 import com.eggfine.hypergo.ui.HyperGoUiState
@@ -117,15 +121,46 @@ internal fun SubPageBody(
             )
         }
     }
-    val problem = mostUrgent(listOfNotNull(notSelectedNotice(subPage, state, viewModel), notWorkingNotice(subPage, state, viewModel)))
+    val problem = mostUrgent(
+        listOfNotNull(notInstalledNotice(subPage, state), notSelectedNotice(subPage, state, viewModel), notWorkingNotice(subPage, state, viewModel))
+    )
     val notices = listOfNotNull(problem) + rules
     CompositionLocalProvider(
         LocalPageNotices provides notices,
+        LocalRowNotes provides notInstalledRows(subPage, state),
         LocalOpenSetting provides { page, title -> SettingCatalog.find(page, title, null, null)?.let(viewModel::openSetting) }
     ) {
         PageBody(subPage, state, innerPadding, contentModifier, viewModel, requestFileImport)
     }
 }
+
+@Composable
+private fun notInstalledNotice(page: HyperGoSubPage, state: HyperGoUiState): PageNotice? {
+    if (state.unavailable(page) != R.string.not_installed) return null
+    val apps = remember(page) { SettingCatalog.onPage(page).flatMap { it.apps }.distinct() }
+    return PageNotice(
+        title = stringResource(R.string.not_installed_app, namesOfMissing(apps, LocalResources.current)),
+        text = stringResource(R.string.not_installed_page),
+        problem = PageProblem.NOT_INSTALLED
+    )
+}
+
+/** Where a page works in several apps, only the rows of those that are missing say so. */
+@Composable
+private fun notInstalledRows(page: HyperGoSubPage, state: HyperGoUiState): Map<HighlightedRow, String> {
+    val resources = LocalResources.current
+    return remember(page, state.installedApps, resources) {
+        if (state.unavailable(page) != null) return@remember emptyMap()
+        SettingCatalog.onPage(page).filterNot(state::isInstalled).associate { entry ->
+            HighlightedRow(entry.title(resources), entry.groupRes) to
+                resources.getString(R.string.not_installed_app, namesOfMissing(entry.apps, resources))
+        }
+    }
+}
+
+/** The phone cannot tell the name of an app that it does not have. */
+private fun namesOfMissing(apps: Collection<String>, resources: Resources): String =
+    SystemModuleCatalog.declaredScopes.filter { it.first in apps }.joinToString(resources.getString(R.string.list_separator)) { resources.getString(it.second) }
 
 @Composable
 private fun notSelectedNotice(page: HyperGoSubPage, state: HyperGoUiState, viewModel: HyperGoViewModel): PageNotice? {

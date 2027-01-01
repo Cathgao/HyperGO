@@ -1829,6 +1829,9 @@
     <string name="page_rear_display">الشاشة الخلفية</string>
     <string name="unsupported_device">غير مدعوم على هذا الجهاز</string>
     <string name="no_rear_display">لا يحتوي هذا الهاتف على شاشة خلفية، لذا لا يمكن استخدام ميزات هذه الصفحة.</string>
+    <string name="not_installed">غير مثبَّت</string>
+    <string name="not_installed_app">غير مثبَّت: ⁨%1$s⁩</string>
+    <string name="not_installed_page">لا تأثير لإعدادات هذه الصفحة حتى يتم تثبيته</string>
     <string name="page_install_restrictions">قيود التثبيت</string>
     <string name="page_ads">إخفاء الإعلانات</string>
     <string name="page_browser_downloads">المتصفح والتنزيلات</string>

@@ -14,6 +14,7 @@ import com.eggfine.hypergo.ui.HyperGoUiState
 import com.eggfine.hypergo.ui.pagesOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -76,6 +77,16 @@ class SettingAppsTest {
     }
 
     @Test
+    fun `a page is not installed when none of its settings has an app`() {
+        assertEquals(emptySet<HyperGoSubPage>(), SettingApps.pagesNotInstalled(all))
+        assertEquals(setOf(HyperGoSubPage.CARWITH), SettingApps.pagesNotInstalled(all - "com.miui.carlink"))
+        // Both have settings in other apps.
+        assertEquals(emptySet<HyperGoSubPage>(), SettingApps.pagesNotInstalled(all - "com.android.browser" - "com.xiaomi.market"))
+        val downloads = setOf("com.android.providers.downloads", "com.android.providers.downloads.ui")
+        assertEquals(setOf(HyperGoSubPage.BROWSER), SettingApps.pagesNotInstalled(all - "com.android.browser" - downloads))
+    }
+
+    @Test
     fun `one of several apps is enough for a setting`() {
         val backup = find(HyperGoSubPage.FILES_BACKUP, R.string.remove_app_limits_in_backup)
         assertTrue(SettingApps.isInstalled(backup, all - "com.miui.huanji"))
@@ -93,6 +104,10 @@ class SettingAppsTest {
         assertEquals(emptyList<String>(), on(HyperGoSubPage.ADS, browserInUse, selected = all))
         assertEquals("nothing of it in use", emptyList<String>(), on(HyperGoSubPage.ADS, ConfigSnapshot(), selected = withoutBrowser))
         assertEquals("not on the phone", emptyList<String>(), on(HyperGoSubPage.ADS, browserInUse, withoutBrowser, withoutBrowser))
+        val backup = with { copy(system = system.copy(utilitiesIme = system.utilitiesIme.copy(backupAndHuanjiUnlockAll = true))) }
+        val withoutMover = all - "com.miui.huanji"
+        assertEquals(listOf("com.miui.huanji"), on(HyperGoSubPage.FILES_BACKUP, backup, selected = withoutMover))
+        assertEquals("the other one is enough", emptyList<String>(), on(HyperGoSubPage.FILES_BACKUP, backup, withoutMover, withoutMover))
         assertEquals("nothing there can work", listOf("com.miui.carlink"),
             on(HyperGoSubPage.CARWITH, ConfigSnapshot(), selected = all - "com.miui.carlink"))
         assertEquals("LSPosed may call the system by another name", emptyList<String>(),
@@ -136,5 +151,19 @@ class SettingAppsTest {
         assertEquals(emptyList<String>(), state.copy(installedApps = null).appsToSelect(HyperGoSubPage.BROWSER))
         assertEquals(emptyList<String>(), state.copy(moduleEnabled = false).appsToSelect(HyperGoSubPage.BROWSER))
         assertEquals(emptyList<String>(), state.copy(framework = FrameworkStatus()).appsToSelect(HyperGoSubPage.BROWSER))
+        assertNull(state.copy(installedApps = null).unavailable(HyperGoSubPage.CARWITH))
+    }
+
+    @Test
+    fun `what is not installed says so and waits for nothing`() {
+        val without = state.copy(installedApps = all - "com.android.browser" - "com.miui.carlink", running = RunningConfig())
+        assertEquals(R.string.not_installed, without.unavailable(HyperGoSubPage.CARWITH))
+        assertNull(without.unavailable(HyperGoSubPage.BROWSER))
+        assertEquals(emptyList<String>(), without.appsToSelect(HyperGoSubPage.BROWSER) + without.appsToSelect(HyperGoSubPage.CARWITH))
+        assertFalse(without.isInstalled(find(HyperGoSubPage.BROWSER, R.string.disable_in_app_update_checks)))
+        assertEquals(listOf(RestartScope.BROWSER), state.pendingChanges.map { it.scope })
+        assertEquals(emptyList<PendingChanges>(), without.pendingChanges)
+        // Hardware comes first, and has its own words.
+        assertEquals(R.string.unsupported_device, without.copy(unsupportedPages = setOf(HyperGoSubPage.CARWITH)).unavailable(HyperGoSubPage.CARWITH))
     }
 }

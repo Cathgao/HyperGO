@@ -143,6 +143,11 @@ object SettingApps {
     /** One that works in several apps still does something without one of them. */
     fun isInstalled(entry: SettingEntry, installed: Set<String>): Boolean = entry.apps.let { apps -> apps.isEmpty() || apps.any { it in installed } }
 
+    /** Pages on which no setting can do anything. */
+    fun pagesNotInstalled(installed: Set<String>): Set<HyperGoSubPage> = HyperGoSubPage.entries.filterTo(HashSet()) { page ->
+        SettingCatalog.onPage(page).let { entries -> entries.isNotEmpty() && entries.none { isInstalled(it, installed) } }
+    }
+
     /**
      * The apps that keep [page] from working as they are not [selected] in LSPosed: those of settings in use, or all
      * of them when nothing there can work. What is not [installed] cannot be selected.

@@ -72,6 +72,7 @@ internal fun PinnedItems(
                 is PinnedItem.Page -> PageEntry(
                     page = item.page,
                     activeCount = state.activeCounts[item.page] ?: 0,
+                    unavailable = state.unavailable(item.page),
                     onOpen = onOpenPage
                 )
 
@@ -103,10 +104,11 @@ internal fun FeatureRow(
         SettingCatalog.find(feature.targetPage, title, feature.sectionRes, resources)
     }
     // A switch that waits for another setting would do nothing, so its row only leads to the page.
-    val isSupported = feature.targetPage !in state.unsupportedPages
+    val unavailable = state.unavailable(feature.targetPage)
+        ?: R.string.not_installed.takeIf { entry != null && !state.isInstalled(entry) }
     // The same while another one takes its place or includes it; the page says which.
     val effect = entry?.let { SettingRules.labelOf(it, state.config) }
-    val works = isSupported && effect == null && entry?.closedGate(state.config) == null
+    val works = unavailable == null && effect == null && entry?.closedGate(state.config) == null
 
     val switch = feature.switch
     if (switch != null && works) {
@@ -127,7 +129,7 @@ internal fun FeatureRow(
             icon = feature.targetPage.icon,
             title = title,
             trailingText = when {
-                !isSupported -> stringResource(R.string.unsupported_device)
+                unavailable != null -> stringResource(unavailable)
                 effect != null -> stringResource(effect.labelRes)
                 else -> null
             },
