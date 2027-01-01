@@ -378,7 +378,7 @@ class BatteryHookStrategy : HookStrategy {
         }
 
         // 6. Live preference updates without restarting SystemUI
-        config.addOnChangeListener {
+        config.observeStatusBar(RefreshOn::battery) {
             StatusBarFontHelper.update(it)
             mainHandler.post {
                 refreshAllBatteryViews(module, batteryViewCls, config)

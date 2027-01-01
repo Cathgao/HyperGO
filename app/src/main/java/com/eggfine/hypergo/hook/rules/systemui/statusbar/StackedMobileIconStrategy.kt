@@ -110,7 +110,7 @@ class StackedMobileIconStrategy : HookStrategy {
         )
 
         loadCustomSvgs(config)
-        config.addOnChangeListener { sb ->
+        config.observeStatusBar(RefreshOn::mobile) { sb ->
             StatusBarFontHelper.update(sb)
             loadCustomSvgs(config)
             if (sb.stackedSignalEnabled) readMissedSignals()

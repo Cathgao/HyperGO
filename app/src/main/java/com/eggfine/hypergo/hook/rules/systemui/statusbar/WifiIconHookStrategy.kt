@@ -82,7 +82,7 @@ class WifiIconHookStrategy : HookStrategy {
         )
 
         loadCustomWifiSvg(config)
-        config.addOnChangeListener {
+        config.observeStatusBar(RefreshOn::wifi) {
             loadCustomWifiSvg(config)
             refreshAllWifiRoots(config.statusBar)
         }

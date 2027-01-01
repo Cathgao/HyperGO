@@ -393,7 +393,7 @@ class DynamicIslandAndToastStrategy : HookStrategy {
         }
 
         // Live updates when user toggles Always-On Island or drags width/height/top-offset sliders
-        config.addOnChangeListener {
+        config.observeStatusBar(RefreshOn::island) {
             recordDiag(
                 "configChanged enabled=${config.moduleEnabled} alwaysOn=${config.statusBar.islandAlwaysOn} " +
                     "w=${config.statusBar.islandAlwaysOnWidthDp} h=${config.statusBar.islandAlwaysOnHeightDp}"

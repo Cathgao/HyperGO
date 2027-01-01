@@ -126,7 +126,7 @@ class CellularTypeAndVisibilityStrategy : HookStrategy {
             val effectiveSb = if (config.moduleEnabled) config.statusBar else StatusBarConfig()
             refreshAllBoundMobileViews(module, effectiveSb, refreshPolicy = false, trueFlow = null)
         }
-        config.addOnChangeListener { sb ->
+        config.observeStatusBar(RefreshOn::mobile) { sb ->
             StatusBarFontHelper.update(sb)
             val effectiveSb = if (config.moduleEnabled) sb else StatusBarConfig()
             refreshAllBoundMobileViews(module, effectiveSb, refreshPolicy = true, trueFlow = trueFlow)
@@ -338,20 +338,25 @@ class CellularTypeAndVisibilityStrategy : HookStrategy {
             "setVisibility",
             Int::class.javaPrimitiveType!!
         )?.let { m ->
-            ReflectHelper.hookSafe(module, "${id}_small_type_vis_guard", m) { chain ->
-                val vis = (chain.getArg(0) as? Int) ?: return@hookSafe chain.proceed()
-                if (vis != View.VISIBLE || !config.moduleEnabled) return@hookSafe chain.proceed()
-                val iv = chain.thisObject as? ImageView ?: return@hookSafe chain.proceed()
-                if (iv.getTag(TAG_NATIVE_SMALL_TYPE_VIEW) != true) return@hookSafe chain.proceed()
-                if (iv.getTag(TAG_INTERNAL_VIS_GUARD) != true) {
-                    iv.setTag(TAG_SYSTEM_WANTED_VISIBLE, true)
-                }
-                val ownerRoot = (iv.getTag(TAG_VIEW_OWNER_ROOT) as? WeakReference<*>)?.get() as? ViewGroup
-                if (shouldSuppressSmallNativeType(iv.context, config.statusBar, ownerRoot)) {
-                    return@hookSafe chain.proceed(arrayOf<Any?>(View.GONE))
-                }
-                chain.proceed()
-            }?.let { handles.add(it) }
+            // Every image of the process passes through this hook.
+            config.whenNeeded(::hasAnyMobileTweak) {
+                ReflectHelper.hookSafe(module, "${id}_small_type_vis_guard", m) { chain ->
+                    val vis = (chain.getArg(0) as? Int) ?: return@hookSafe chain.proceed()
+                    if (vis != View.VISIBLE || !config.moduleEnabled) return@hookSafe chain.proceed()
+                    val iv = chain.thisObject as? ImageView ?: return@hookSafe chain.proceed()
+                    if (iv.getTag(TAG_NATIVE_SMALL_TYPE_VIEW) != true) return@hookSafe chain.proceed()
+                    if (iv.getTag(TAG_INTERNAL_VIS_GUARD) != true) {
+                        iv.setTag(TAG_SYSTEM_WANTED_VISIBLE, true)
+                    }
+                    val ownerRoot = (iv.getTag(TAG_VIEW_OWNER_ROOT) as? WeakReference<*>)?.get() as? ViewGroup
+                    if (shouldSuppressSmallNativeType(iv.context, config.statusBar, ownerRoot)) {
+                        return@hookSafe chain.proceed(arrayOf<Any?>(View.GONE))
+                    }
+                    chain.proceed()
+                }?.let { handles.add(it) }
+                // What it would have noted before.
+                for (ref in boundRoots.values) ref.get()?.let(::noteShownSmallTypes)
+            }
         }
 
         // 4e. Re-sync mobile_type_single visibility when showName updates in forced standalone mode
@@ -486,6 +491,15 @@ class CellularTypeAndVisibilityStrategy : HookStrategy {
                 ReflectHelper.invokeMethod(icon, "isIconBlocked") == true || ReflectHelper.invokeMethod(icon, "getSlot") in ignored
             val alpha = if (isLeftOut) 0f else 1f
             if (icon.transitionAlpha != alpha) icon.transitionAlpha = alpha
+        }
+    }
+
+    /** So that they come back once nothing keeps them hidden any more. */
+    private fun noteShownSmallTypes(root: ViewGroup) {
+        for (name in SMALL_NATIVE_TYPE_IDS) {
+            val id = HostIds.id(root.context.resources, root.context.packageName, name)
+            val view = (if (id != 0) root.findViewById<View>(id) else null) as? ImageView ?: continue
+            if (view.visibility == View.VISIBLE) view.setTag(TAG_SYSTEM_WANTED_VISIBLE, true)
         }
     }
 

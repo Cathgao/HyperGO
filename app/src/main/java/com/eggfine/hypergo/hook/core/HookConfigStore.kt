@@ -166,6 +166,18 @@ class HookConfigStore private constructor(private val module: XposedModule, priv
         }
     }
 
+    /** The same for the status bar, where a feature is also told when HyperGO is paused or goes on. */
+    fun observeStatusBar(select: (StatusBarConfig) -> Any, action: (StatusBarConfig) -> Unit) {
+        var last = moduleEnabled to select(statusBar)
+        addOnChangeListener {
+            val now = moduleEnabled to select(it)
+            if (now != last) {
+                last = now
+                action(it)
+            }
+        }
+    }
+
     /**
      * Installs hooks that everything in the process passes through only once their feature is on, now or
      * later. They stay from then on.
