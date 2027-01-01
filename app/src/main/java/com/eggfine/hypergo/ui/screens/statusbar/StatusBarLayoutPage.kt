@@ -117,7 +117,7 @@ fun StatusBarLayoutPage(
                     valueRange = -8f..8f,
                     defaultValue = 0f,
                     unitSuffix = "dp",
-                    isInteger = false,
+                    step = 0.5f,
                     liveUpdateWhileDragging = true,
                     valueLabel = { v -> rowOffsetLabel(halfStep(v)) },
                     onValueChangeFinished = { v ->
@@ -166,7 +166,7 @@ fun StatusBarLayoutPage(
                 HyperGoSliderItem(
                     title = stringResource(R.string.maximum_notification_icons),
                     value = config.notifMaxIcons.toFloat(),
-                    valueRange = 0f..10f,
+                    valueRange = 1f..10f,
                     defaultValue = 0f,
                     unitSuffix = stringResource(R.string.unit_icons),
                     isInteger = true,
@@ -474,7 +474,7 @@ private fun RowMarginSlider(@StringRes title: Int, @StringRes summary: Int, valu
     valueRange = -24f..24f,
     defaultValue = 0f,
     unitSuffix = "dp",
-    isInteger = false,
+    step = 0.5f,
     liveUpdateWhileDragging = true,
     valueLabel = { rowMarginLabel(halfStep(it)) },
     onValueChangeFinished = { onChange(halfStep(it).coerceIn(-24f, 24f)) }

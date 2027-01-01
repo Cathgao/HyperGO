@@ -115,7 +115,7 @@ fun DisplayAndSoundPage(
                 HyperGoSliderItem(
                     title = stringResource(R.string.custom_media_volume_steps),
                     value = config.framework.customMediaVolumeSteps.toFloat(),
-                    valueRange = 0f..60f,
+                    valueRange = 15f..60f,
                     defaultValue = 0f,
                     unitSuffix = stringResource(R.string.unit_steps),
                     isInteger = true,

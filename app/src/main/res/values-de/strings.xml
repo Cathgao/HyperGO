@@ -346,6 +346,8 @@
     <string name="clear">Löschen</string>
     <string name="ok">OK</string>
     <string name="valid_range">Gültiger Bereich: %1$s</string>
+    <string name="slider_input_invalid">Geben Sie eine Zahl ein</string>
+    <string name="slider_input_adjusted">Wird auf %1$s gesetzt</string>
     <string name="default_value">Standard</string>
     <string name="move_up">Nach oben</string>
     <string name="move_down">Nach unten</string>

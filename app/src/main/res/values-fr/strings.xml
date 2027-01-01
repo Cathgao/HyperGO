@@ -346,6 +346,8 @@
     <string name="clear">Effacer</string>
     <string name="ok">OK</string>
     <string name="valid_range">Plage valide : %1$s</string>
+    <string name="slider_input_invalid">Saisissez un nombre</string>
+    <string name="slider_input_adjusted">Sera réglé sur %1$s</string>
     <string name="default_value">Par défaut</string>
     <string name="move_up">Monter</string>
     <string name="move_down">Descendre</string>

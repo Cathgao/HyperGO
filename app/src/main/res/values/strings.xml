@@ -346,6 +346,8 @@
     <string name="clear">Clear</string>
     <string name="ok">OK</string>
     <string name="valid_range">Valid range: %1$s</string>
+    <string name="slider_input_invalid">Enter a number</string>
+    <string name="slider_input_adjusted">Will be set to %1$s</string>
     <string name="default_value">Default</string>
     <string name="move_up">Move up</string>
     <string name="move_down">Move down</string>

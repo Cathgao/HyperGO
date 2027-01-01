@@ -346,6 +346,8 @@
     <string name="clear">محو</string>
     <string name="ok">حسنًا</string>
     <string name="valid_range">القيم المسموح بها: ⁨%1$s⁩</string>
+    <string name="slider_input_invalid">أدخل رقمًا</string>
+    <string name="slider_input_adjusted">سيتم التعيين إلى ⁨%1$s⁩</string>
     <string name="default_value">افتراضي</string>
     <string name="move_up">نقل لأعلى</string>
     <string name="move_down">نقل لأسفل</string>
