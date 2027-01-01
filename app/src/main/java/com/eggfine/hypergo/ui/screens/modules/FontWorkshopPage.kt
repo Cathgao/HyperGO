@@ -274,13 +274,16 @@ fun FontWorkshopPage(
         }
     }
 
+    // Stays filled while the sheet slides out.
+    var shownFonts by remember { mutableStateOf(emptyList<ThemeFont>()) }
+    themeFonts?.let { shownFonts = it }
     HyperGoBottomSheet(
         show = themeFonts != null,
         title = stringResource(R.string.workshop_from_themes),
         onDismiss = { themeFonts = null }
     ) {
         Column(Modifier.verticalScroll(rememberScrollState())) {
-            themeFonts.orEmpty().forEachIndexed { index, item ->
+            shownFonts.forEachIndexed { index, item ->
                 if (index > 0) HyperGoDivider()
                 HyperGoActionItem(
                     title = item.title,

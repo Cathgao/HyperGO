@@ -18,12 +18,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.eggfine.flymex.FlymeSheet
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.UiStyle
+import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import top.yukonga.miuix.kmp.basic.Icon as MiuixIcon
 import top.yukonga.miuix.kmp.basic.IconButton as MiuixIconButton
 import top.yukonga.miuix.kmp.overlay.OverlayBottomSheet
@@ -114,14 +119,20 @@ private fun NativeBottomSheet(
             }
         } else if (isPresent) {
             isLeaving = true
-            sheetState.hide()
+            try {
+                sheetState.hide()
+            } catch (_: CancellationException) {
+                // Something else has moved the sheet. Its window covers the whole app, so it must not stay, unless it was opened again.
+                currentCoroutineContext().ensureActive()
+            }
             isLeaving = false
             isPresent = false
             closed()
         }
     }
     if (!show && !isPresent) return
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+    // A finger would catch the sheet while it slides out.
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, sheetGesturesEnabled = show) {
         M3Text(
             text = title,
             style = MaterialTheme.typography.titleMedium,
@@ -129,9 +140,17 @@ private fun NativeBottomSheet(
         )
         Column(
             modifier = Modifier
+                .then(if (show) Modifier else Modifier.ignoreTouches())
                 .fillMaxWidth()
                 .padding(bottom = 24.dp),
             content = content
         )
+    }
+}
+
+/** A choice closes the sheet. Another tap while it slides out is not a second choice. */
+private fun Modifier.ignoreTouches() = pointerInput(Unit) {
+    awaitPointerEventScope {
+        while (true) awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
     }
 }
