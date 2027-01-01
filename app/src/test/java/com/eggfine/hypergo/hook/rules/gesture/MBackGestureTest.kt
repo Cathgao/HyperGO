@@ -6,7 +6,8 @@ import com.eggfine.hypergo.hook.core.GestureNavConfig
 import com.eggfine.hypergo.hook.core.KeyAction
 import com.eggfine.hypergo.hook.core.KeyShortcut
 import com.eggfine.hypergo.hook.core.KeyTrigger
-import com.eggfine.hypergo.hook.core.SystemPrefKeys
+import com.eggfine.hypergo.hook.core.SettingReader
+import com.eggfine.hypergo.hook.core.SettingWriter
 import com.eggfine.hypergo.hook.rules.gesture.MBackGesture.Trigger
 import org.junit.Assert.*
 import org.junit.Test
@@ -79,8 +80,8 @@ class MBackGestureTest {
     }
 
     @Test fun olderBackupsAndUnknownActionsUseSafeDefaults() {
-        for (sp in listOf(emptyMap(), mapOf(SystemPrefKeys.NAV_MBACK_TAP to "unknown", SystemPrefKeys.NAV_MBACK_HOLD to "old"))) {
-            val nav = GestureNavConfig.fromPreferences(MapPreferences(sp))
+        for (sp in listOf(emptyMap(), mapOf("nav_mback_tap" to "unknown", "nav_mback_hold" to "old"))) {
+            val nav = GestureNavConfig().stored(SettingReader(MapPreferences(sp)))
             assertFalse(nav.mBackEnabled)
             assertEquals(KeyShortcut(KeyAction.BACK), nav.mBackTap)
             assertEquals(KeyShortcut(KeyAction.ASSISTANT), nav.mBackHold)
@@ -92,8 +93,8 @@ class MBackGestureTest {
     @Test fun assignmentsAreIndependentAndMayBeIdenticalOrDisabled() {
         for (tap in choices) for (hold in choices) {
             val nav = GestureNavConfig(mBackEnabled = true, mBackTap = tap, mBackHold = hold, mBackHaptics = false)
-            val prefs = collectValues(nav::writeTo)
-            assertEquals(nav, GestureNavConfig.fromPreferences(MapPreferences(prefs)))
+            val prefs = collectValues { nav.stored(SettingWriter(it)) }
+            assertEquals(nav, GestureNavConfig().stored(SettingReader(MapPreferences(prefs))))
         }
     }
 

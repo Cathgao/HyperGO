@@ -2,7 +2,6 @@ package com.eggfine.hypergo.hook.rules.systemui
 
 import com.eggfine.hypergo.data.MapPreferences
 import com.eggfine.hypergo.data.collectValues
-import com.eggfine.hypergo.hook.core.PrefKeys
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.GlyphGrid
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.GlyphPack
@@ -317,7 +316,7 @@ class NotificationGlyphsTest {
         assertEquals("com.a,com.b", read.notifGlyphSkip)
         assertEquals(StatusBarConfig().activeFeatureCount() + 1, read.activeFeatureCount())
 
-        val typed = StatusBarConfig.fromPreferences(MapPreferences(mapOf(PrefKeys.NOTIF_GLYPH_SKIP to " com.a ,com.b;com.a\n")))
+        val typed = StatusBarConfig.fromPreferences(MapPreferences(mapOf("sb_notif_glyph_skip" to " com.a ,com.b;com.a\n")))
         assertEquals("com.a,com.b", typed.notifGlyphSkip)
         assertFalse(typed.notifGlyphs)
         assertTrue(typed.notifGlyphOwnFirst)

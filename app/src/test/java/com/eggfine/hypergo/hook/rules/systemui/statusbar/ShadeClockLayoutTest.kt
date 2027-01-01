@@ -128,7 +128,7 @@ class ShadeClockLayoutTest {
         assertFalse(original.centerShadeClock)
         val enabled = original.copy(centerShadeClock = true)
         val values = collectValues(enabled::writeTo)
-        assertEquals(true, values[PrefKeys.CENTER_SHADE_CLOCK])
+        assertEquals(true, values["sb_center_shade_clock"])
         val read = StatusBarConfig.fromPreferences(MapPreferences(values))
         assertTrue(read.centerShadeClock)
         assertFalse(read.clockEnabled)

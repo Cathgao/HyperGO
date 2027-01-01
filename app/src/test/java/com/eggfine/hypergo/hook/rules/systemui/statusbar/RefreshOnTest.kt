@@ -181,7 +181,7 @@ class RefreshOnTest {
         val PACKAGES = setOf(CONFIG.substringBeforeLast('/'), REFRESH_ON.substringBeforeLast('/'))
 
         /** These take all settings along without looking at any of them. */
-        val AS_A_WHOLE = Regex("""copy(\${'$'}default)?|<init>|equals|hashCode|toString|component\d+|writeTo|with[A-Z]\w*""")
+        val AS_A_WHOLE = Regex("""copy(\${'$'}default)?|<init>|equals|hashCode|toString|component\d+|writeTo|stored|with[A-Z]\w*""")
 
         val CLASS = Regex("""(?:class|interface) ([\w.$]+)""")
         val METHOD = Regex("""  \S.*?([\w$<>]+)\(.*\).*;""")
