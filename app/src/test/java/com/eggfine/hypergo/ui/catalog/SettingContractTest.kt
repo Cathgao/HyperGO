@@ -7,6 +7,7 @@ import com.eggfine.hypergo.data.MapPreferences
 import com.eggfine.hypergo.hook.core.CcLayout
 import com.eggfine.hypergo.hook.core.DeviceScene
 import com.eggfine.hypergo.hook.core.MyDeviceConfig
+import com.eggfine.hypergo.hook.core.PrefKeys
 import com.eggfine.hypergo.hook.core.SavedLook
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
@@ -84,6 +85,31 @@ class SettingContractTest {
             val owner = name.substringBefore('.')
             "$name keeps its default whatever is stored: write it in writeTo() and read it in fromPreferences() in ${fileWith("class $owner(")}"
         } + (NOT_STORED.keys - lost.toSet()).map { "$it is stored now or is gone: take it out of NOT_STORED in this test" })
+    }
+
+    @Test
+    fun `no setting goes on while HyperGO is paused`() {
+        fun inForce(values: Map<String, Any>, isOn: Boolean) =
+            MapPreferences(values + (PrefKeys.MODULE_ENABLED to isOn)).let { StatusBarConfig.inForce(it) to SystemModulesConfig.inForce(it) }
+        fun all(config: Pair<StatusBarConfig, SystemModulesConfig>) = properties(config.first) + properties(config.second)
+
+        val everything = configOf(stored + changed)
+        assertEquals(everything.statusBar to everything.system, inForce(stored + changed, isOn = true))
+
+        // Whatever is saved, a pause has to look the same, and nothing may be on in it.
+        val paused = all(inForce(stored + changed, isOn = false))
+        val untouched = all(inForce(stored, isOn = false))
+        val kept = paused.keys.filter { paused[it] != untouched[it] }
+        val on = untouched.filterValues { it == true }.keys.filter { it.substringBefore('.') != "StatusBarConfig" }
+        report(
+            (kept - KEPT_IN_PAUSE.keys).map {
+                "$it still has the saved value while HyperGO is paused: leave it out of inForce(), or add the reason to KEPT_IN_PAUSE in this test"
+            } + (KEPT_IN_PAUSE.keys - kept.toSet()).map { "$it is not kept in a pause or is gone: take it out of KEPT_IN_PAUSE in this test" } +
+                (on - KEPT_IN_PAUSE.keys - ON_IN_PAUSE.keys).map {
+                    "$it is on by default, and so also while HyperGO is paused: turn it off in inForce(), or add what it needs to do anything " +
+                        "to ON_IN_PAUSE in this test"
+                } + (ON_IN_PAUSE.keys - on.toSet()).map { "$it is off in a pause or is gone: take it out of ON_IN_PAUSE in this test" }
+        )
     }
 
     @Test
@@ -226,6 +252,34 @@ class SettingContractTest {
         /** Properties of the settings that nobody can change. */
         val NOT_STORED = mapOf(
             "LightShape.speed" to "only for lights; the background of the page has backgroundSpeed"
+        )
+
+        /** System settings that a pause leaves as they were saved, with the reason. Everything else is off then. */
+        val KEPT_IN_PAUSE = mapOf(
+            "EngineeringConfig.hideLauncherIcon" to "belongs to HyperGO itself",
+            "EngineeringConfig.enableHotReload" to "belongs to HyperGO itself",
+            "EngineeringConfig.safeModeFuseEnabled" to "the protection against crashes goes on",
+            "EngineeringConfig.safeModeFuseThreshold" to "the protection against crashes goes on",
+            "EngineeringConfig.dexKitCacheEnabled" to "belongs to HyperGO itself",
+            "EngineeringConfig.dexKitCacheEpoch" to "belongs to HyperGO itself",
+            "GestureNavConfig.enableZeroDexNativeHomePatch" to "the launcher is told of the pause by itself",
+            "OneHandedConfig.scale" to "the small screen goes back from there",
+            "OneHandedConfig.side" to "the small screen goes back from there",
+            "OneHandedConfig.marginDp" to "the small screen goes back from there",
+            "OneHandedConfig.background" to "is behind the small screen until it has gone back",
+            "OneHandedConfig.backgroundColor" to "is behind the small screen until it has gone back",
+            "OneHandedConfig.keepOnSwitch" to "only counts while the small screen is on",
+            "FlymeConfig.duration" to "how long the screen takes to go back up"
+        )
+
+        /** Switches that are on by default but only change how something else works, which is off in a pause. */
+        val ON_IN_PAUSE = mapOf(
+            "GestureNavConfig.mBackHaptics" to "needs mBackEnabled",
+            "FlymeConfig.holdForWindow" to "needs index",
+            "FlymeConfig.returnOnTap" to "needs hover",
+            "FlymeConfig.dismissOutside" to "needs windowLogic",
+            "FlymeConfig.windowTools" to "needs windowLogic",
+            "FlymeConfig.haptics" to "needs one of the gestures"
         )
 
         /** Keys that are no choice of the user, with the reason. */

@@ -1242,6 +1242,23 @@ data class SystemModulesConfig(
     }
 
     companion object {
+        /** The saved settings, or those with every feature off while HyperGO is paused. */
+        fun inForce(sp: SharedPreferences): SystemModulesConfig {
+            val saved = fromPreferences(sp)
+            if (sp.getBoolean(PrefKeys.MODULE_ENABLED, true)) return saved
+            return SystemModulesConfig(
+                // On by default.
+                settingsStorage = SettingsAndStorageConfig(injectSettingsEntry = false),
+                // On by default as well, but the launcher is told of the pause separately.
+                gestureNav = GestureNavConfig(enableZeroDexNativeHomePatch = saved.gestureNav.enableZeroDexNativeHomePatch),
+                // A small screen that is there at this moment still has to go back the way it came.
+                oneHanded = saved.oneHanded.copy(enabled = false),
+                flyme = FlymeConfig(duration = saved.flyme.duration),
+                // The protection against crashes and the cache belong to HyperGO itself.
+                engineering = saved.engineering
+            )
+        }
+
         fun fromPreferences(sp: SharedPreferences): SystemModulesConfig {
             return SystemModulesConfig(
                 packageInstaller = PackageInstallerConfig(
