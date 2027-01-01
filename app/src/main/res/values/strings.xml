@@ -1589,6 +1589,7 @@
     <string name="run_saved">%1$s is saved. Upload this file on GitHub in the field “排错包” of the form.</string>
     <string name="run_save_first">To upload it to GitHub, save it to your phone first.</string>
     <string name="run_report_on_github">Report on GitHub</string>
+    <string name="report_has_file">I already have a report file, go to GitHub</string>
     <string name="run_exporting">Collecting…</string>
     <string name="run_export_failed">Couldn’t create the report file</string>
     <string name="run_debug_summary">Notes what is not found and which errors are ignored. Only needed to look into a problem</string>
@@ -1654,7 +1655,7 @@
     <string name="github_repository">GitHub</string>
     <string name="github_repository_summary">Source code, releases and progress</string>
     <string name="report_problem">Report a problem</string>
-    <string name="report_problem_summary">Opens the form on GitHub. Model, versions and how HyperGO runs are filled in, and you can change them before you send it</string>
+    <string name="report_problem_summary">Save a report file first, then open the form on GitHub. Model, versions and how HyperGO runs are filled in for you</string>
     <string name="suggest_feature">Suggest a feature</string>
     <string name="suggest_feature_summary">Opens the form on GitHub</string>
     <string name="no_browser">Couldn’t open the page. The link was copied</string>

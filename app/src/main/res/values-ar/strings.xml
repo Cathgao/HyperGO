@@ -1589,6 +1589,7 @@
     <string name="run_saved">حُفظ الملف %1$s. ارفعه على GitHub في خانة «排错包» من النموذج.</string>
     <string name="run_save_first">لرفعه على GitHub، احفظه في الهاتف أولًا.</string>
     <string name="run_report_on_github">الإبلاغ على GitHub</string>
+    <string name="report_has_file">لدي ملف التقرير بالفعل، انتقل إلى GitHub</string>
     <string name="run_exporting">جارٍ الجمع…</string>
     <string name="run_export_failed">تعذّر إنشاء ملف التقرير</string>
     <string name="run_debug_summary">يسجّل ما لم يُعثر عليه والأخطاء المتجاهلة. فعّله فقط عند البحث عن مشكلة</string>
@@ -1654,7 +1655,7 @@
     <string name="github_repository">مستودع GitHub</string>
     <string name="github_repository_summary">الشيفرة المصدرية والإصدارات والتقدم</string>
     <string name="report_problem">الإبلاغ عن مشكلة</string>
-    <string name="report_problem_summary">يفتح نموذج GitHub مع تعبئة الطراز والإصدارات وحالة تشغيل HyperGO، ويمكنك تعديلها قبل الإرسال</string>
+    <string name="report_problem_summary">احفظ ملف التقرير أولًا، ثم افتح النموذج على GitHub. يُملأ الطراز والإصدارات وحالة تشغيل HyperGO تلقائيًا</string>
     <string name="suggest_feature">اقتراح ميزة</string>
     <string name="suggest_feature_summary">يفتح النموذج على GitHub</string>
     <string name="no_browser">تعذّر فتح الصفحة، نُسخ الرابط</string>

@@ -198,7 +198,9 @@ internal fun MainPages(
                 onRefreshFramework = viewModel::refreshFramework,
                 onRefreshStars = viewModel::refreshStars,
                 onOpenSubPage = viewModel::openSubPage,
-                onOpenSubPageAt = viewModel::openSubPageAt
+                onOpenSubPageAt = viewModel::openSubPageAt,
+                onShareReport = viewModel::shareReport,
+                onSaveReport = viewModel::saveReport
             )
         }
     }

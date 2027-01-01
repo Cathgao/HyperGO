@@ -1589,6 +1589,7 @@
     <string name="run_saved">%1$s を保存しました。GitHub のフォームの「排错包」欄にこのファイルをアップロードしてください。</string>
     <string name="run_save_first">GitHub にアップロードするには、先に端末に保存してください。</string>
     <string name="run_report_on_github">GitHub で報告</string>
+    <string name="report_has_file">レポートは保存済み。GitHub を開く</string>
     <string name="run_exporting">収集中…</string>
     <string name="run_export_failed">レポートを作成できませんでした</string>
     <string name="run_debug_summary">見つからない箇所や無視したエラーも記録します。調査のときだけオンにしてください</string>
@@ -1654,7 +1655,7 @@
     <string name="github_repository">GitHub リポジトリ</string>
     <string name="github_repository_summary">ソースコード、リリース、進み具合</string>
     <string name="report_problem">問題を報告</string>
-    <string name="report_problem_summary">GitHub のフォームを開きます。機種、版、動作状況は入力済みで、送信前に変更できます</string>
+    <string name="report_problem_summary">先にレポートを保存し、GitHub のフォームを開きます。機種、版、動作状況は自動で入力されます</string>
     <string name="suggest_feature">機能を提案</string>
     <string name="suggest_feature_summary">GitHub のフォームを開きます</string>
     <string name="no_browser">ページを開けません。リンクをコピーしました</string>

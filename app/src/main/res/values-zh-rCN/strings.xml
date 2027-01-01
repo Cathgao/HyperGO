@@ -1589,6 +1589,7 @@
     <string name="run_saved">%1$s 已保存。到 GitHub 表单的「排错包」一栏上传这个文件。</string>
     <string name="run_save_first">要上传到 GitHub，请先保存到手机。</string>
     <string name="run_report_on_github">去 GitHub 反馈</string>
+    <string name="report_has_file">已有排错包，直接去 GitHub</string>
     <string name="run_exporting">正在整理…</string>
     <string name="run_export_failed">排错包生成失败</string>
     <string name="run_debug_summary">记下找不到的地方和被忽略的错误，查问题时再打开</string>
@@ -1654,7 +1655,7 @@
     <string name="github_repository">GitHub 仓库</string>
     <string name="github_repository_summary">查看源码、版本和进展</string>
     <string name="report_problem">反馈问题</string>
-    <string name="report_problem_summary">打开 GitHub 表单，机型、版本和运行情况已自动填好，提交前可以改</string>
+    <string name="report_problem_summary">先导出排错包，再打开 GitHub 表单，机型、版本和运行情况会自动填好</string>
     <string name="suggest_feature">提建议</string>
     <string name="suggest_feature_summary">打开 GitHub 表单</string>
     <string name="no_browser">打不开网页，已复制链接</string>
