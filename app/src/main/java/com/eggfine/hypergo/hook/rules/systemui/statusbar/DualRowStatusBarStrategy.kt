@@ -69,6 +69,9 @@ import java.util.WeakHashMap
 class DualRowStatusBarStrategy : HookStrategy {
     override val id: String = "statusbar_dual_row"
     override val targetPackage: String = "com.android.systemui"
+    override val helpers: List<Class<*>> get() = listOf(DualRowBar::class.java)
+
+    override fun switchedOff(config: StatusBarConfig) = config.copy(dualRowEnabled = false)
 
     private val mainHandler = Handler(Looper.getMainLooper())
     private val bars = WeakHashMap<ViewGroup, DualRowBar>()

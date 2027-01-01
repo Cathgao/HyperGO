@@ -302,7 +302,7 @@ private fun HyperGoAppContent(
     }
 
     val handleRestartTargetSelected: (RestartTarget) -> Unit = { target ->
-        if (target.needsConfirm) {
+        if (target.asksFirst) {
             pendingConfirmRestart = target
         } else {
             viewModel.restartTarget(target)

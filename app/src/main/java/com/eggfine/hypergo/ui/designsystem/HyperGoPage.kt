@@ -112,15 +112,20 @@ fun HyperGoPageList(
                 }
                 notices.forEachIndexed { index, notice ->
                     item(key = "notice_$index") {
-                        HyperGoCard {
-                            HyperGoButtonItem(
-                                title = notice.title,
-                                summary = notice.text,
-                                buttonText = notice.buttonText,
-                                onButtonClick = notice.onClick
-                            )
+                        if (notice.problem != null) {
+                            HyperGoNotice(notice.title, notice.text, notice.buttonText, notice.onClick)
+                            Spacer(Modifier.height(12.dp))
+                        } else {
+                            HyperGoCard {
+                                HyperGoButtonItem(
+                                    title = notice.title,
+                                    summary = notice.text,
+                                    buttonText = notice.buttonText.orEmpty(),
+                                    onButtonClick = notice.onClick
+                                )
+                            }
+                            Spacer(Modifier.height(6.dp))
                         }
-                        Spacer(Modifier.height(6.dp))
                     }
                 }
                 content()
@@ -145,7 +150,20 @@ internal fun rememberHighlightTracker(highlighted: HighlightedRow?, reveal: susp
 }
 
 /** Something to know about the page before changing it, with a way to where that can be changed. */
-class PageNotice(val title: String, val text: String, val buttonText: String, val onClick: () -> Unit)
+class PageNotice(
+    val title: String,
+    val text: String? = null,
+    val buttonText: String? = null,
+    /** Set when it is about what keeps the settings of the page from working. A page shows one of these at most. */
+    val problem: PageProblem? = null,
+    val onClick: () -> Unit = {}
+)
+
+/** From what has to be solved first: nothing can be said about what runs in an app that is not there. */
+enum class PageProblem { NOT_INSTALLED, NOT_IN_SCOPE, NOT_WORKING }
+
+/** The one of [notices] to show, as the others may be gone once it is solved. */
+fun mostUrgent(notices: List<PageNotice>): PageNotice? = notices.filter { it.problem != null }.minByOrNull { it.problem!! }
 
 /** Shown at the top of the page by [HyperGoPageList]. */
 val LocalPageNotices = compositionLocalOf<List<PageNotice>> { emptyList() }
