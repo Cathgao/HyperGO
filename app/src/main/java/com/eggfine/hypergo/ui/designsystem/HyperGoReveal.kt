@@ -11,6 +11,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,6 +20,8 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.IntSize
 
 // The fold of Flyme, as FlymeFold of FlymeX has it. That one brings a row of its own to touch.
@@ -34,8 +37,8 @@ private val Exit: ExitTransition =
  * Rows that are only there while [visible], which another setting of the page decides. They come out from under what is
  * above them and go back there. Those that are there as the page opens do not move.
  *
- * On their way out the rows are still drawn, but with the settings as they are by then. So [content] must not count on
- * [visible], for example for a value that is not null.
+ * On their way out the rows are still drawn, but with the settings as they are by then, so they cannot be used any more.
+ * What they show must not depend on [visible]: see [rememberWhile] for a value that changes along with it.
  */
 @Composable
 fun HyperGoReveal(visible: Boolean, content: @Composable ColumnScope.() -> Unit) {
@@ -53,6 +56,20 @@ fun HyperGoReveal(visible: Boolean, content: @Composable ColumnScope.() -> Unit)
         exit = if (isFlyme) FlymeExit else Exit,
         label = "reveal"
     ) {
-        Column(Modifier.fillMaxWidth(), content = content)
+        Box {
+            Column(if (visible) Modifier.fillMaxWidth() else Modifier.fillMaxWidth().clearAndSetSemantics {}, content = content)
+            // Keeps touches from the rows, but not from the page.
+            if (!visible) Box(Modifier.matchParentSize().pointerInput(Unit) {})
+        }
     }
 }
+
+/** [value] as it was when the rows of a [HyperGoReveal] were [visible] last, for as long as they still can be seen. */
+@Composable
+internal fun <T> rememberWhile(visible: Boolean, value: T): T {
+    val kept = remember { Kept(value) }
+    if (visible) kept.value = value
+    return kept.value
+}
+
+private class Kept<T>(var value: T)

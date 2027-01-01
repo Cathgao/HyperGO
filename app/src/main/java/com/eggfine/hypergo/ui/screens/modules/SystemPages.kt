@@ -104,7 +104,7 @@ fun DisplayAndSoundPage(
                     checked = config.framework.appRefreshRateOn,
                     onCheckedChange = { v -> onUpdate.framework { it.copy(appRefreshRateOn = v) } }
                 )
-                if (config.framework.appRefreshRateOn) {
+                HyperGoReveal(config.framework.appRefreshRateOn) {
                     // One setting for all of them, which has its name only where settings are listed.
                     Column(Modifier.hyperGoSearchHighlight(LocalHighlightedItemTitle.current == stringResource(R.string.app_refresh_rate_apps))) {
                         AppRefreshRateRows(config.framework.appRefreshRates) { rate, packages ->

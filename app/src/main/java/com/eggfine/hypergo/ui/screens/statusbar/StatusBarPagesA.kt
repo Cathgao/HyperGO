@@ -199,6 +199,8 @@ internal fun ClockPage(
                     checked = config.centerShadeClock,
                     onCheckedChange = { value -> onUpdate { it.copy(centerShadeClock = value) } }
                 )
+                // What is below still shows the centered clock while it goes.
+                val centered = config.copy(centerShadeClock = true)
                 HyperGoReveal(config.centerShadeClock) {
                     if (shadeClockObstacle != null) {
                         HyperGoDivider()
@@ -207,7 +209,7 @@ internal fun ClockPage(
                             summary = stringResource(shadeClockObstacle.reasonRes)
                         )
                     }
-                    ShadeClockPreview(config)
+                    ShadeClockPreview(centered)
                 }
                 if (!config.centerShadeClock) HyperGoDivider()
                 HyperGoSliderItem(
@@ -222,7 +224,7 @@ internal fun ClockPage(
                     onValueChangeFinished = { v -> onUpdate { it.copy(centerShadeClockScale = v.roundToInt() / 100f) } }
                 )
                 // Below the slider, which would move under the finger otherwise.
-                HyperGoReveal(!config.centerShadeClock && config.centerShadeClockScale != 1f) { ShadeClockPreview(config) }
+                HyperGoReveal(!config.centerShadeClock && config.centerShadeClockScale != 1f) { ShadeClockPreview(config.copy(centerShadeClock = false)) }
                 HyperGoReveal(config.centerShadeClock) {
                     HyperGoDivider()
                     val hint = stringResource(R.string.date_pattern_hint)
@@ -230,13 +232,13 @@ internal fun ClockPage(
                         title = stringResource(R.string.shade_date_format),
                         isDate = true,
                         value = config.centerShadeDatePattern,
-                        placeholder = config.shadeDatePattern.ifBlank { hint },
+                        placeholder = centered.shadeDatePattern.ifBlank { hint },
                         onValueConfirm = { v -> onUpdate { it.copy(centerShadeDatePattern = v.trim()) } }
                     )
                     HyperGoDivider()
                     HyperGoSwitchItem(
                         title = stringResource(R.string.token_lunar),
-                        checked = SegmentTokens.hasLunarDate(config.shadeDatePattern),
+                        checked = SegmentTokens.hasLunarDate(centered.shadeDatePattern),
                         onCheckedChange = { enabled ->
                             onUpdate {
                                 val next = SegmentTokens.toggleLunarDate(it.shadeDatePattern, hint, enabled)
@@ -854,7 +856,7 @@ fun NetworkTypePage(
                         trailingText = if (expandTypeMap) stringResource(R.string.collapse) else stringResource(R.string.expand),
                         onClick = { expandTypeMap = !expandTypeMap }
                     )
-                    if (expandTypeMap) {
+                    HyperGoReveal(expandTypeMap) {
                         StatusBarCatalog.mobileTypeLabels.forEachIndexed { idx, label ->
                             HyperGoDivider()
                             HyperGoTextInputItem(
