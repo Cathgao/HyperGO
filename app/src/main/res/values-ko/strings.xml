@@ -1659,7 +1659,9 @@
     <string name="text_with_detail">%1$s (%2$s)</string>
     <string name="lsposed_not_connected">LSPosed 연결 안 됨</string>
     <string name="all_scopes_active">모든 적용 범위가 활성화되었습니다</string>
-    <string name="scopes_requested">적용 범위를 요청했습니다(%1$s개)</string>
+    <string name="scopes_added">적용 범위를 추가했습니다(%1$s개)</string>
+    <string name="scopes_added_restart">적용 범위를 추가했습니다. 재시작하면 적용됨: %1$s</string>
+    <string name="scopes_added_reboot">적용 범위를 추가했습니다. 휴대전화를 재부팅하면 적용됩니다</string>
     <string name="scope_request_rejected">요청 거부됨: %1$s</string>
     <string name="scope_request_error">적용 범위를 요청할 수 없습니다: %1$s</string>
     <string name="hot_reload_no_targets">실행 중인 앱 중 핫 리로드할 수 있는 앱이 없습니다</string>
@@ -1837,6 +1839,9 @@
     <string name="page_rear_display">후면 디스플레이</string>
     <string name="unsupported_device">이 기기에서 지원하지 않음</string>
     <string name="no_rear_display">이 휴대전화에는 후면 디스플레이가 없어 이 페이지의 기능을 사용할 수 없습니다.</string>
+    <string name="not_installed">설치되지 않음</string>
+    <string name="not_installed_app">설치되지 않음: %1$s</string>
+    <string name="not_installed_page">설치하기 전에는 이 페이지의 설정이 적용되지 않습니다</string>
     <string name="page_install_restrictions">설치 제한</string>
     <string name="page_ads">광고 숨기기</string>
     <string name="page_browser_downloads">브라우저 및 다운로드</string>
@@ -1874,6 +1879,9 @@
     <string name="status_not_working">%1$s개 적용 안 됨</string>
     <string name="status_not_working_details">지원되는 시스템 버전과 다를 수 있습니다\n다른 기능에는 영향이 없습니다</string>
     <string name="page_may_not_work">이 페이지에 적용되지 않은 기능이 있을 수 있습니다</string>
+    <string name="page_scope_missing">적용 범위 누락</string>
+    <string name="page_scope_missing_summary">LSPosed에서 선택해야 적용됨: %1$s</string>
+    <string name="add_scope">추가</string>
     <string name="status_show_reason">원인 보기</string>
     <string name="status_waiting">재부팅 필요</string>
     <string name="status_waiting_details">LSPosed에서 HyperGO가 활성화되었습니다\n휴대전화를 재부팅하면 실행됩니다</string>

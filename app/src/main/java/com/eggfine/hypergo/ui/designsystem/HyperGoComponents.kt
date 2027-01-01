@@ -843,6 +843,8 @@ fun HyperGoSwitchItem(
     enabled: Boolean = true,
     onCheckedChange: (Boolean) -> Unit
 ) {
+    @Suppress("NAME_SHADOWING")
+    val summary = notedSummary(title, summary)
     val currentHighlighted = LocalHighlightedItemTitle.current
     val effectiveHighlight = currentHighlighted == title
 
@@ -913,6 +915,8 @@ fun HyperGoActionItem(
     trailingContent: (@Composable RowScope.() -> Unit)? = null,
     onClick: (() -> Unit)? = null
 ) {
+    @Suppress("NAME_SHADOWING")
+    val summary = notedSummary(title, summary)
     if (LocalFlymeControls.current) {
         FlymeAction(title, trailingText?.ifEmpty { null } ?: summary, trailingContent, onClick = onClick)
         return
@@ -1214,6 +1218,8 @@ fun HyperGoDropdownItem(
     selectedIndex: Int,
     onSelectedIndexChange: (Int) -> Unit
 ) {
+    @Suppress("NAME_SHADOWING")
+    val summary = notedSummary(title, summary)
     val safeIndex = selectedIndex.coerceIn(0, (options.size - 1).coerceAtLeast(0))
     val currentHighlighted = LocalHighlightedItemTitle.current
     val effectiveHighlight = currentHighlighted == title

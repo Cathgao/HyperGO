@@ -1659,7 +1659,9 @@
     <string name="text_with_detail">%1$s (%2$s)</string>
     <string name="lsposed_not_connected">LSPosed nicht verbunden</string>
     <string name="all_scopes_active">Alle Geltungsbereiche sind aktiv</string>
-    <string name="scopes_requested">Geltungsbereiche angefordert (%1$s)</string>
+    <string name="scopes_added">Geltungsbereiche hinzugefügt (%1$s)</string>
+    <string name="scopes_added_restart">Geltungsbereich hinzugefügt. Wirkt nach Neustart von: %1$s</string>
+    <string name="scopes_added_reboot">Geltungsbereich hinzugefügt. Wirkt nach einem Geräteneustart</string>
     <string name="scope_request_rejected">Anforderung abgelehnt: %1$s</string>
     <string name="scope_request_error">Geltungsbereiche konnten nicht angefordert werden: %1$s</string>
     <string name="hot_reload_no_targets">Keine laufenden Apps für Hot Reload verfügbar</string>
@@ -1837,6 +1839,9 @@
     <string name="page_rear_display">Rückdisplay</string>
     <string name="unsupported_device">Auf diesem Gerät nicht unterstützt</string>
     <string name="no_rear_display">Dieses Telefon hat kein Rückdisplay, daher gibt es hier nichts einzustellen.</string>
+    <string name="not_installed">Nicht installiert</string>
+    <string name="not_installed_app">Nicht installiert: %1$s</string>
+    <string name="not_installed_page">Die Einstellungen auf dieser Seite wirken erst nach der Installation</string>
     <string name="page_install_restrictions">Installationsbeschränkungen</string>
     <string name="page_ads">Werbung ausblenden</string>
     <string name="page_browser_downloads">Browser und Downloads</string>
@@ -1874,6 +1879,9 @@
     <string name="status_not_working">%1$s ohne Wirkung</string>
     <string name="status_not_working_details">Das System weicht vielleicht von den bekannten ab\nAlles andere ist nicht betroffen</string>
     <string name="page_may_not_work">Etwas auf dieser Seite wirkt vielleicht nicht</string>
+    <string name="page_scope_missing">Geltungsbereich fehlt</string>
+    <string name="page_scope_missing_summary">Wirkt erst nach Auswahl in LSPosed: %1$s</string>
+    <string name="add_scope">Hinzufügen</string>
     <string name="status_show_reason">Grund ansehen</string>
     <string name="status_waiting">Neustart nötig</string>
     <string name="status_waiting_details">HyperGO ist in LSPosed aktiviert\nGerät neu starten, um es zu laden</string>

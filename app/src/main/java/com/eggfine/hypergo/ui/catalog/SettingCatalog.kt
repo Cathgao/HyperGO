@@ -3,7 +3,9 @@ package com.eggfine.hypergo.ui.catalog
 import android.content.res.Resources
 import androidx.annotation.StringRes
 import com.eggfine.hypergo.R
+import com.eggfine.hypergo.data.HookReports
 import com.eggfine.hypergo.data.RestartScope
+import com.eggfine.hypergo.data.RunningConfig
 import com.eggfine.hypergo.hook.core.AppIconNames
 import com.eggfine.hypergo.hook.core.AppRefreshRates
 import com.eggfine.hypergo.hook.core.BatteryDetailPlace
@@ -143,11 +145,13 @@ object SettingCatalog {
      * @param running the values the host processes were started with
      * @param systemUiHooked whether System UI was started while HyperGO was switched on; its status
      *   bar hooks follow every change live once they are installed
+     * @param added apps without HyperGO in them, so that nothing set for them works before they are restarted
      */
     fun pending(
         running: SystemModulesConfig,
         systemUiHooked: Boolean,
-        current: ConfigSnapshot
+        current: ConfigSnapshot,
+        added: Set<String> = emptySet()
     ): List<PendingChanges> {
         val before = ConfigSnapshot(StatusBarConfig(), running)
         val grouped = LinkedHashMap<RestartScope, MutableList<SettingEntry>>()
@@ -156,11 +160,28 @@ object SettingCatalog {
                 entry.isStatusBar -> if (!systemUiHooked && entry.isModified(current)) RestartScope.SYSTEM_UI else null
                 entry.scope != null && entry.differs(before, current) -> entry.scope
                 else -> null
-            } ?: continue
-            grouped.getOrPut(scope) { mutableListOf() } += entry
+            }
+            val addedApps = if (added.isNotEmpty() && entry.isInUse(current)) entry.apps intersect added else emptySet()
+            for (each in setOfNotNull(scope) + addedApps.mapNotNull { entry.restartOf(it) }) grouped.getOrPut(each) { mutableListOf() } += entry
         }
         return grouped.entries.sortedBy { it.key.ordinal }.map { PendingChanges(it.key, it.value) }
     }
+
+    /** What to restart for the setting to reach [app]; its own scope is for a change, which may be read elsewhere. */
+    private fun SettingEntry.restartOf(app: String): RestartScope? =
+        scope?.takeIf { app in it.allPackages || app in it.reportedBy } ?: RestartScope.of(app)
+
+    /**
+     * The scopes that wait in [running] for a change, and whose apps have all started since or do not run.
+     * [RunningConfig.addedApps] are not held against them: until HyperGO is in those, they look like apps that do not run.
+     */
+    fun restartedSince(
+        running: RunningConfig, current: ConfigSnapshot, reports: HookReports, changedAt: (RestartScope) -> Long?
+    ): Set<RestartScope> =
+        pending(running.system, running.systemUiHooked, current).map { it.scope }.filterTo(HashSet()) { scope ->
+            val time = changedAt(scope)
+            time != null && scope.reportedBy.isNotEmpty() && reports.startedAfter(scope.reportedBy, time)
+        }
 
     /** Whose settings differ between [before] and [after]. */
     fun changedScopes(before: SystemModulesConfig, after: SystemModulesConfig): Set<RestartScope> {

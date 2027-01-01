@@ -58,9 +58,11 @@ import com.eggfine.hypergo.hook.core.SystemModulesConfig
 import com.eggfine.hypergo.hook.rules.home.HomeNativeConfigBridgeStrategy
 import com.eggfine.hypergo.ui.catalog.ConfigSnapshot
 import com.eggfine.hypergo.ui.catalog.RiskySetting
+import com.eggfine.hypergo.ui.catalog.SettingApps
 import com.eggfine.hypergo.ui.catalog.SettingCatalog
 import com.eggfine.hypergo.ui.catalog.SettingEntry
 import com.eggfine.hypergo.ui.designsystem.HighlightedRow
+import com.eggfine.hypergo.ui.screens.modules.hasAiKey
 import com.eggfine.hypergo.ui.search.SearchableFeature
 import com.eggfine.hypergo.ui.share.ImportDraft
 import com.eggfine.hypergo.ui.share.QrCode
@@ -1042,6 +1044,19 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    /** The pages say what is not on this phone once that is known. */
+    fun refreshInstalledApps() {
+        viewModelScope.launch {
+            val (installed, hasKey) = withContext(Dispatchers.IO) { ModuleScopes.readInstalled() to hasAiKey() }
+            val state = localState.value
+            localState.value = state.copy(
+                // Every phone has System UI, so an answer without it says nothing about the others.
+                installedApps = installed.takeIf { "com.android.systemui" in it },
+                unsupportedPages = if (hasKey) state.unsupportedPages - HyperGoSubPage.AI_KEY else state.unsupportedPages + HyperGoSubPage.AI_KEY
+            )
+        }
+    }
+
     fun refreshFramework() {
         viewModelScope.launch(Dispatchers.IO) { Framework.refresh() }
     }
@@ -1066,18 +1081,23 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         markRestarted(RestartScope.entries.toSet(), localState.value)
     }
 
-    /** Records that the hosts of [scopes] now run with the settings of [then]. */
-    private fun markRestarted(scopes: Set<RestartScope>, then: HyperGoUiState) {
-        if (scopes.isEmpty()) return
+    /** Records that the hosts of [scopes] now run with the settings of [then], and that HyperGO is in the [started] apps. */
+    private fun markRestarted(
+        scopes: Set<RestartScope>,
+        then: HyperGoUiState,
+        started: Set<String> = scopes.flatMapTo(HashSet()) { it.allPackages + it.reportedBy }
+    ) {
+        if (scopes.isEmpty() && started.isEmpty()) return
         val current = localState.value
-        val started = RunningConfigStore.startedWith(then.system, then.moduleEnabled)
+        val loaded = RunningConfigStore.startedWith(then.system, then.moduleEnabled)
         val running = current.running.copy(
-            system = SettingCatalog.afterRestart(current.running.system, started.system, scopes),
+            system = SettingCatalog.afterRestart(current.running.system, loaded.system, scopes),
             systemUiHooked = if (RestartScope.SYSTEM_UI in scopes || RestartScope.LAUNCHER in scopes) {
-                started.systemUiHooked
+                loaded.systemUiHooked
             } else {
                 current.running.systemUiHooked
-            }
+            },
+            addedApps = current.running.addedApps - started
         )
         runningStore.save(running)
         localState.value = current.copy(running = running)
@@ -1114,7 +1134,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                 val result = command()
                 if (result.success) {
                     prefs.hasUsedRoot = true
-                    markRestarted(restartedScopes, before)
+                    markRestarted(restartedScopes, before, restartedPackages)
                     showMessage(successMessage(result))
                     // A hook that was turned off gets another chance in the new process.
                     if (before.nativeHomeFuseTripped) refreshLauncherFuse()
@@ -1136,9 +1156,27 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun requestMissingScopes(missing: List<String>) {
-        Framework.requestMissingScopes(missing) { _, msg ->
-            showMessage(msg)
-        }
+        Framework.requestMissingScopes(missing, onApproved = ::noteAddedScopes, onMessage = ::showMessage)
+    }
+
+    /** Apps that are running only let HyperGO in when they start the next time. */
+    private fun noteAddedScopes(approved: List<String>) {
+        val state = localState.value
+        val added = SettingApps.hostsOf(approved)
+        val running = state.running.copy(addedApps = state.running.addedApps + added)
+        runningStore.save(running)
+        localState.value = state.copy(running = running)
+        val waiting = SettingCatalog.pending(state.system, systemUiHooked = true, state.config, added).map { it.scope }
+        showMessage(
+            when {
+                waiting.isEmpty() -> HyperGoApp.str(R.string.scopes_added, approved.size)
+                waiting.any { it.needsReboot } -> HyperGoApp.str(R.string.scopes_added_reboot)
+                else -> HyperGoApp.str(
+                    R.string.scopes_added_restart,
+                    waiting.joinToString(HyperGoApp.str(R.string.list_separator)) { HyperGoApp.str(it.labelRes) }
+                )
+            }
+        )
     }
 
     fun triggerHotReload() {
@@ -1346,12 +1384,8 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     private fun noticeRestarts(reports: HookReports) {
         val state = localState.value
         if (!state.moduleEnabled) return
-        val scopes = SettingCatalog.pending(state.running.system, state.running.systemUiHooked, state.config).map { it.scope }
-        val restarted = scopes.filter { scope ->
-            val changedAt = runningStore.changedAt(scope)
-            changedAt != null && scope.reportedBy.isNotEmpty() && reports.startedAfter(scope.reportedBy, changedAt)
-        }
-        markRestarted(restarted.toSet(), state)
+        val started = state.running.startedApps(reports)
+        markRestarted(SettingCatalog.restartedSince(state.running, state.config, reports, runningStore::changedAt), state, started)
     }
 
     /** Lets HyperGO back into an app that kept crashing, from its next start on. */

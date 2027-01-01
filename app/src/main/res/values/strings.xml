@@ -1659,7 +1659,9 @@
     <string name="text_with_detail">%1$s (%2$s)</string>
     <string name="lsposed_not_connected">LSPosed not connected</string>
     <string name="all_scopes_active">All scopes are active</string>
-    <string name="scopes_requested">Scopes requested (%1$s)</string>
+    <string name="scopes_added">Scopes added (%1$s)</string>
+    <string name="scopes_added_restart">Scope added. Works after a restart of: %1$s</string>
+    <string name="scopes_added_reboot">Scope added. Works after a phone reboot</string>
     <string name="scope_request_rejected">Request rejected: %1$s</string>
     <string name="scope_request_error">Couldn’t request scopes: %1$s</string>
     <string name="hot_reload_no_targets">No running apps can be hot reloaded</string>
@@ -1837,6 +1839,9 @@
     <string name="page_rear_display">Rear display</string>
     <string name="unsupported_device">Not supported on this device</string>
     <string name="no_rear_display">This phone has no rear display, so there is nothing to set up here.</string>
+    <string name="not_installed">Not installed</string>
+    <string name="not_installed_app">Not installed: %1$s</string>
+    <string name="not_installed_page">The settings on this page do nothing until it is installed</string>
     <string name="page_install_restrictions">Install restrictions</string>
     <string name="page_ads">Hide ads</string>
     <string name="page_browser_downloads">Browser and downloads</string>
@@ -1874,6 +1879,9 @@
     <string name="status_not_working">%1$s not working</string>
     <string name="status_not_working_details">The system may differ from what HyperGO knows\nEverything else is not affected</string>
     <string name="page_may_not_work">Something on this page may not work</string>
+    <string name="page_scope_missing">Scope missing</string>
+    <string name="page_scope_missing_summary">Works once selected in LSPosed: %1$s</string>
+    <string name="add_scope">Add</string>
     <string name="status_show_reason">See why</string>
     <string name="status_waiting">Needs reboot</string>
     <string name="status_waiting_details">HyperGO is enabled in LSPosed\nReboot the phone to load it</string>
