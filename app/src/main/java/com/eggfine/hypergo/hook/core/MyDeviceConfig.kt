@@ -38,6 +38,8 @@ data class MyDeviceConfig(
     /** With [DeviceScene.REFRACTION] and [DeviceScene.FLOW]. */
     val sceneShape: LightShape = LightShape(),
     val backgroundColors: List<Int> = DEFAULT_COLORS,
+    /** For dark mode, or `null` to use [backgroundColors] there too, as in a [com.eggfine.hypergo.data.CustomLight]. */
+    val backgroundNightColors: List<Int>? = null,
     val backgroundSpeed: Float = 1f,
     /** Percent of black over a picture. */
     val backgroundDim: Int = 0,
@@ -68,6 +70,8 @@ data class MyDeviceConfig(
     /** Looks the user has stored, by name. */
     val savedLooks: List<SavedLook> = emptyList()
 ) {
+    fun colorsFor(isDark: Boolean): List<Int> = backgroundNightColors?.takeIf { isDark } ?: backgroundColors
+
     /** What the page looks like, without its texts and pictures. */
     fun lookJson(): JSONObject = JSONObject().apply {
         put("scale", titleScale.toDouble())
@@ -81,6 +85,7 @@ data class MyDeviceConfig(
         put("scene", scene.name)
         put("shape", JSONArray(sceneShape.run { listOf(bend, slope, height, gap, folds, foldDepth) }.map { it.toDouble() }))
         put("colors", JSONArray(backgroundColors.map(::hex)))
+        backgroundNightColors?.let { put("night", JSONArray(it.map(::hex))) }
         put("speed", backgroundSpeed.toDouble())
         put("card", cardStyle)
         put("tiles", tiles)
@@ -103,6 +108,7 @@ data class MyDeviceConfig(
         scene = other.scene,
         sceneShape = other.sceneShape,
         backgroundColors = other.backgroundColors,
+        backgroundNightColors = other.backgroundNightColors,
         backgroundSpeed = other.backgroundSpeed,
         cardStyle = other.cardStyle,
         tiles = other.tiles,
@@ -197,7 +203,8 @@ data class MyDeviceConfig(
             val shape = look.optJSONArray("shape")
             fun part(index: Int, default: Float, range: ClosedFloatingPointRange<Float>) =
                 shape?.optDouble(index, default.toDouble())?.toFloat()?.takeIf { it.isFinite() }?.coerceIn(range) ?: default
-            val colors = look.optJSONArray("colors")
+            fun colors(key: String) = look.optJSONArray(key)
+                ?.let { list -> (0 until list.length()).mapNotNull { list.optString(it).toIntOrNull(16) } }?.takeIf { it.size == 4 }
             base.copy(
                 titleScale = number("scale", base.titleScale, TITLE_SCALE_RANGE),
                 titleWeight = look.optInt("weight", base.titleWeight).coerceIn(100, 900),
@@ -216,8 +223,8 @@ data class MyDeviceConfig(
                     folds = part(4, usual.folds, LightShape.FOLDS),
                     foldDepth = part(5, usual.foldDepth, LightShape.FOLD_DEPTH)
                 ),
-                backgroundColors = colors?.let { list -> (0 until list.length()).mapNotNull { list.optString(it).toIntOrNull(16) } }
-                    ?.takeIf { it.size == 4 } ?: base.backgroundColors,
+                backgroundColors = colors("colors") ?: base.backgroundColors,
+                backgroundNightColors = colors("night"),
                 backgroundSpeed = number("speed", base.backgroundSpeed, SPEED_RANGE),
                 cardStyle = look.optInt("card", base.cardStyle).coerceIn(CARD_SOLID, CARD_NONE),
                 tiles = look.optBoolean("tiles", base.tiles),

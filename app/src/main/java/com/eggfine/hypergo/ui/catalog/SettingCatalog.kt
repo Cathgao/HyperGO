@@ -89,9 +89,10 @@ object SettingCatalog {
             entry(R.string.light_tab_shape, { sceneShape }, { copy(sceneShape = it) }, group = R.string.device_scene, personal = NOTHING_PERSONAL) {
                 listOf(it.bend, it.slope, it.height, it.gap, it.folds, it.foldDepth).joinToString(" / ")
             }
-            entry(R.string.segment_background_color, { backgroundColors }, { copy(backgroundColors = it) }, personal = NOTHING_PERSONAL) { colors ->
-                colors.joinToString(" ", transform = ::rgb)
-            }
+            entry(
+                R.string.segment_background_color, { backgroundColors to backgroundNightColors },
+                { copy(backgroundColors = it.first, backgroundNightColors = it.second) }, personal = NOTHING_PERSONAL
+            ) { (colors, night) -> listOfNotNull(colors, night).joinToString(" / ") { it.joinToString(" ", transform = ::rgb) } }
         }
     }
 

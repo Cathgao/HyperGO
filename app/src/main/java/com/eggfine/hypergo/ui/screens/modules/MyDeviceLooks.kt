@@ -260,7 +260,7 @@ internal fun WorkshopLights(style: MyDeviceConfig, lights: List<CustomLight>, on
         DeviceScene.REFRACTION -> LightEffect.REFRACTION
         else -> null
     }
-    val used = lights.indexOfFirst { it.base == scene && it.colors == style.backgroundColors && it.shape.copy(speed = 1f) == style.sceneShape.copy(speed = 1f) }
+    val used = lights.indexOfFirst { it.base == scene && it.colors == style.backgroundColors && it.nightColors == style.backgroundNightColors && it.shape.copy(speed = 1f) == style.sceneShape.copy(speed = 1f) }
     HyperGoDropdownItem(
         title = stringResource(R.string.device_workshop_light),
         options = listOf(stringResource(R.string.device_card_none_chosen)) + lights.map { it.name },
@@ -321,8 +321,9 @@ internal fun rememberTokens(text: String): String {
 /** The background of [style] as HyperGO draws it. */
 @Composable
 internal fun SceneCanvas(style: MyDeviceConfig, isDark: Boolean, moves: Boolean, modifier: Modifier) {
-    val renderer = remember(style.scene, style.backgroundColors, style.sceneShape, isDark) {
-        DeviceSceneRenderer(style.scene, style.backgroundColors, style.sceneShape, isDark)
+    val colors = style.colorsFor(isDark)
+    val renderer = remember(style.scene, colors, style.sceneShape, isDark) {
+        DeviceSceneRenderer(style.scene, colors, style.sceneShape, isDark)
     }
     val brush = remember(renderer) { ShaderBrush(renderer.shader) }
     val time = rememberSeconds(moves && style.backgroundSpeed > 0f, 24)
