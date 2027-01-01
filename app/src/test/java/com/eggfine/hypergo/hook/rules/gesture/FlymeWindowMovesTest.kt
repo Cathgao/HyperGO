@@ -2,6 +2,7 @@ package com.eggfine.hypergo.hook.rules.gesture
 
 import android.content.SharedPreferences
 import com.eggfine.hypergo.hook.core.FlymeConfig
+import com.eggfine.hypergo.hook.core.SettingReader
 import com.eggfine.hypergo.hook.rules.gesture.WindowMove.*
 import org.junit.Assert.*
 import org.junit.Test
@@ -121,9 +122,9 @@ class FlymeWindowMovesTest {
     /** What is stored by a version that had no switch of its own for it. */
     private fun stored(vararg values: Pair<String, Any>): FlymeConfig {
         val map = values.toMap()
-        return FlymeConfig.fromPreferences(Proxy.newProxyInstance(javaClass.classLoader, arrayOf(SharedPreferences::class.java)) { _, _, args ->
+        return FlymeConfig().stored(SettingReader(Proxy.newProxyInstance(javaClass.classLoader, arrayOf(SharedPreferences::class.java)) { _, _, args ->
             map[args[0]] ?: args[1]
-        } as SharedPreferences)
+        } as SharedPreferences))
     }
 
     @Test fun openingWindowsDoesNotChangeHowTheyAreUsed() {

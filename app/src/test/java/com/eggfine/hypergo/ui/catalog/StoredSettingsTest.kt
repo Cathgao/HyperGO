@@ -21,6 +21,15 @@ class StoredSettingsTest {
     fun `the defaults survive being stored`() = assertEquals(defaults, configOf(defaults.toValues()))
 
     @Test
+    fun `a size that is not a number gives the default`() {
+        val sizes = defaults.toValues().filterValues { it is Float }.keys
+        assertTrue(sizes.size > 20)
+        for (key in sizes) {
+            for (size in listOf(Float.NaN, Float.POSITIVE_INFINITY)) assertEquals(key, defaults, configOf(mapOf(key to size)))
+        }
+    }
+
+    @Test
     fun `every switch survives being stored`() {
         val stored = defaults.toValues()
         val switches = stored.filterValues { it is Boolean }.keys

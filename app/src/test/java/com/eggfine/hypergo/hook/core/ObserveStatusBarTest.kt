@@ -24,23 +24,23 @@ class ObserveStatusBarTest {
     @Test
     fun `other settings do not matter`() {
         observe()
-        store(PrefKeys.ROW_SCALE to 1.2f)
-        store(PrefKeys.ROW_SCALE to 1.3f, PrefKeys.NET_SPEED_ENABLED to true)
+        store("sb_row_scale" to 1.2f)
+        store("sb_row_scale" to 1.3f, "sb_netspeed_en" to true)
         assertEquals(emptyList<String>(), told)
-        store(PrefKeys.ROW_SCALE to 1.3f, PrefKeys.CLOCK_ENABLED to true)
-        store(PrefKeys.CLOCK_ENABLED to true)
-        store(PrefKeys.CLOCK_ENABLED to true, PrefKeys.CLOCK_CUSTOM_SIZE to 15f)
+        store("sb_row_scale" to 1.3f, "sb_clock_enabled" to true)
+        store("sb_clock_enabled" to true)
+        store("sb_clock_enabled" to true, "sb_clock_custom_size" to 15f)
         store()
         assertEquals(listOf("true 0.0 true", "true 15.0 true", "false 0.0 true"), told)
     }
 
     @Test
     fun `what is set when it starts to listen is not a change`() {
-        store(PrefKeys.CLOCK_ENABLED to true)
+        store("sb_clock_enabled" to true)
         observe()
-        store(PrefKeys.CLOCK_ENABLED to true, PrefKeys.ROW_SCALE to 1.2f)
+        store("sb_clock_enabled" to true, "sb_row_scale" to 1.2f)
         assertEquals(emptyList<String>(), told)
-        store(PrefKeys.ROW_SCALE to 1.2f)
+        store("sb_row_scale" to 1.2f)
         assertEquals(listOf("false 0.0 true"), told)
     }
 
@@ -50,11 +50,11 @@ class ObserveStatusBarTest {
         // With nothing of its own changed.
         store(PrefKeys.MODULE_ENABLED to false)
         store(PrefKeys.MODULE_ENABLED to true)
-        store(PrefKeys.MODULE_ENABLED to true, PrefKeys.CLOCK_ENABLED to true)
-        store(PrefKeys.MODULE_ENABLED to false, PrefKeys.CLOCK_ENABLED to true)
+        store(PrefKeys.MODULE_ENABLED to true, "sb_clock_enabled" to true)
+        store(PrefKeys.MODULE_ENABLED to false, "sb_clock_enabled" to true)
         // Changed during the pause, which shows once it ends.
-        store(PrefKeys.MODULE_ENABLED to false, PrefKeys.CLOCK_ENABLED to true, PrefKeys.CLOCK_CUSTOM_SIZE to 15f)
-        store(PrefKeys.MODULE_ENABLED to true, PrefKeys.CLOCK_ENABLED to true, PrefKeys.CLOCK_CUSTOM_SIZE to 15f)
+        store(PrefKeys.MODULE_ENABLED to false, "sb_clock_enabled" to true, "sb_clock_custom_size" to 15f)
+        store(PrefKeys.MODULE_ENABLED to true, "sb_clock_enabled" to true, "sb_clock_custom_size" to 15f)
         assertEquals(
             listOf("false 0.0 false", "false 0.0 true", "true 0.0 true", "false 0.0 false", "true 15.0 true"),
             told

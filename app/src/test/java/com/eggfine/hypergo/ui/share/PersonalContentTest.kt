@@ -4,7 +4,6 @@ import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.BackupContent
 import com.eggfine.hypergo.hook.core.KeyTrigger
 import com.eggfine.hypergo.hook.core.PrefKeys
-import com.eggfine.hypergo.hook.core.SystemPrefKeys
 import com.eggfine.hypergo.ui.HyperGoSubPage
 import com.eggfine.hypergo.ui.catalog.ConfigSnapshot
 import com.eggfine.hypergo.ui.catalog.SettingCatalog
@@ -20,34 +19,34 @@ class PersonalContentTest {
 
     /** Every personal text by the name it is stored under. Those kept as JSON cannot be read in tests on the computer. */
     private val personal: Map<String, String> = mapOf(
-        PrefKeys.NOTIF_GLYPH_SKIP to APP,
+        "sb_notif_glyph_skip" to APP,
         "fly_left" to APP, "fly_right" to APP, "fly_favorites" to APP, "fly_pinned_right" to APP,
         "fly_rules" to "$APP||ANY|FREE",
         "mdev_title_text" to APP, "mdev_version_text" to APP, "mdev_update_text" to APP, "mdev_device_name" to APP,
         "mdev_storage" to APP, "mdev_os_version" to APP, "mdev_rows" to "$APP\t$APP", "mdev_specs_name" to APP, "mdev_specs_processor" to APP,
-        SystemPrefKeys.NCC_CC_LAYOUT to "1\ntile:custom($APP/.Tile) 0 0 2 1",
-        SystemPrefKeys.NAV_HIDDEN_RECENTS_PACKAGES to "$APP, $APP.two",
-        SystemPrefKeys.PKG_SPOOF_SOURCE to APP,
-        SystemPrefKeys.MKT_SPOOF_DEVICE to APP,
-        SystemPrefKeys.UPD_SPOOF_MOD_DEVICE to APP, SystemPrefKeys.UPD_SOTA_FILTER_PACKAGES to APP,
-        SystemPrefKeys.UPD_SPOOF_ANDROID_VERSION to APP, SystemPrefKeys.UPD_SPOOF_OS_VERSION to APP,
-        SystemPrefKeys.HAI_XIAOAI_CUSTOM_SEARCH_URL to APP,
-        SystemPrefKeys.SSN_APP_ICON_NAMES to "$APP\tOne, two",
-        SystemPrefKeys.SSN_SHARE_PINNED_PACKAGES to APP, SystemPrefKeys.SSN_SHARE_HIDDEN_PACKAGES to APP,
-        SystemPrefKeys.SSN_TEXT_MENU_HIDDEN_PACKAGES to APP,
-        SystemPrefKeys.SSN_SEARCH_CUSTOM_ENGINE_NAME to APP, SystemPrefKeys.SSN_SEARCH_CUSTOM_ENGINE_URL to APP,
-        SystemPrefKeys.FW_APP_REFRESH_RATES to "$APP:60", SystemPrefKeys.FW_BG_CLIPBOARD_READ_WHITELIST to APP,
-        SystemPrefKeys.SET_ENTRY_TITLE to APP
+        "ncc_cc_layout" to "1\ntile:custom($APP/.Tile) 0 0 2 1",
+        "nav_hidden_recents_packages" to "$APP, $APP.two",
+        "pkg_spoof_source" to APP,
+        "mkt_spoof_device" to APP,
+        "upd_spoof_mod_device" to APP, "upd_sota_filter_packages" to APP,
+        "upd_spoof_android_version" to APP, "upd_spoof_os_version" to APP,
+        "hai_xiaoai_custom_search_url" to APP,
+        "ssn_app_icon_names" to "$APP\tOne, two",
+        "ssn_share_pinned_packages" to APP, "ssn_share_hidden_packages" to APP,
+        "ssn_text_menu_hidden_packages" to APP,
+        "ssn_search_custom_engine_name" to APP, "ssn_search_custom_engine_url" to APP,
+        "fw_app_refresh_rates" to "$APP:60", "fw_bg_clipboard_read_whitelist" to APP,
+        "set_entry_title" to APP
     ) + KeyTrigger.entries.associate { it.key to "APP:$APP" }
 
     private val general = setOf(
-        PrefKeys.CENTER_SHADE_DATE_PATTERN, PrefKeys.CLOCK_PATTERN_STATUSBAR, PrefKeys.CLOCK_PATTERN_BIG, PrefKeys.CLOCK_PATTERN_DATE,
-        PrefKeys.CLOCK_PATTERN_LANDSCAPE, PrefKeys.CLOCK_PATTERN_CC_DATE, PrefKeys.CLOCK_SEGMENTS, PrefKeys.MOBILE_CUSTOM_TYPE_MAP,
-        PrefKeys.WIFI_STANDARD_CUSTOM_MAP, PrefKeys.ICON_HIDE_SB_SLOTS, PrefKeys.ICON_HIDE_CC_SLOTS, PrefKeys.ICON_CUSTOM_ORDER_LIST,
+        "sb_center_shade_date_pattern", "sb_clock_pat_sb", "sb_clock_pat_big", "sb_clock_pat_date",
+        "sb_clock_pat_land", "sb_clock_pat_cc_date", "sb_clock_segments", "sb_mobile_custom_type_map",
+        "sb_wifi_std_custom", "sb_icon_hide_sb", "sb_icon_hide_cc", "sb_icon_order_list",
         PrefKeys.BATTERY_DETAIL_BEFORE_ICON,
-        PrefKeys.LEFT_CONTAINER_SLOTS, PrefKeys.LEFT_CONTAINER_BLOCK_SLOTS, PrefKeys.COMPOUND_ICON_PRIORITY, PrefKeys.DUAL_ROW_LAYOUT,
-        PrefKeys.FUSED_ICON_STYLE, SystemPrefKeys.NAV_BAR_LIGHT_COLOR_HEX,
-        SystemPrefKeys.NAV_BAR_DARK_COLOR_HEX, SystemPrefKeys.MKT_HIDDEN_TABS, "fly_scenes", "mdev_bg_colors"
+        "sb_left_container_slots", "sb_left_container_block", "sb_compound_priority", "sb_dual_row_layout",
+        "sb_fused_icon_style", "nav_bar_light_color_hex",
+        "nav_bar_dark_color_hex", "mkt_hidden_tabs", "fly_scenes", "mdev_bg_colors"
     )
 
     private val filled = configOf(defaults + personal)
@@ -84,7 +83,7 @@ class PersonalContentTest {
 
     @Test
     fun `whole pages without a list leave the own one alone`() {
-        val shared = SharedConfig(pages = pages.mapTo(HashSet()) { it.name }, values = mapOf(SystemPrefKeys.NAV_HIDE_RECENTS_CLEAR_BTN to true))
+        val shared = SharedConfig(pages = pages.mapTo(HashSet()) { it.name }, values = mapOf("nav_hide_recents_clear_btn" to true))
         val mine = filled.copy(system = filled.system.run { copy(gestureNav = gestureNav.copy(fixPredictiveBackTravel = true)) })
         val draft = Sharing.preview(shared, mine)
         assertFalse(draft.changes.any { Sharing.isPersonal(it, mine) })
@@ -109,7 +108,7 @@ class PersonalContentTest {
     fun `what the sender left out is not reset for the recipient`() {
         // Nothing here names an app, so it is not personal for the recipient.
         val keys = KeyTrigger.entries.associate { it.key to "FLASHLIGHT" }
-        val mine = configOf(defaults + keys + (SystemPrefKeys.NCC_CC_LAYOUT to "1\ntile:flashlight 0 0 2 1"))
+        val mine = configOf(defaults + keys + ("ncc_cc_layout" to "1\ntile:flashlight 0 0 2 1"))
         assertFalse(SettingCatalog.shareEntries.any { Sharing.isPersonal(it, mine) })
         for (page in leftOut.map { it.page }.distinct()) {
             val shared = Sharing.create(Sharing.draft(sender, page, emptyList()))
@@ -154,7 +153,7 @@ class PersonalContentTest {
 
     @Test
     fun `blank text of others does not clear a list`() {
-        val shared = SharedConfig(values = mapOf(SystemPrefKeys.NAV_HIDDEN_RECENTS_PACKAGES to " ", SystemPrefKeys.SSN_APP_ICON_NAMES to "\n"))
+        val shared = SharedConfig(values = mapOf("nav_hidden_recents_packages" to " ", "ssn_app_icon_names" to "\n"))
         assertEquals(personal.keys, Sharing.preview(shared, filled).result.toValues().leaks())
     }
 
@@ -164,8 +163,8 @@ class PersonalContentTest {
         val report = reportSettings(stored + others)
         assertEquals(emptySet<String>(), report.values.leaks())
         assertEquals(personal.keys + "custom_lights" + "left_by_an_old_version", report.personal.keys)
-        assertEquals(2, report.personal[SystemPrefKeys.NAV_HIDDEN_RECENTS_PACKAGES])
-        assertEquals(1, report.personal[SystemPrefKeys.SSN_APP_ICON_NAMES])
+        assertEquals(2, report.personal["nav_hidden_recents_packages"])
+        assertEquals(1, report.personal["ssn_app_icon_names"])
         assertEquals("rules that cannot be read may be anything", mapOf("fly_rules" to ""), reportSettings(mapOf("fly_rules" to "ABC")).values)
         assertEquals("everything else is in it", stored.filterKeys { it !in personal } + ("app_theme" to "GLASS"), report.values)
     }

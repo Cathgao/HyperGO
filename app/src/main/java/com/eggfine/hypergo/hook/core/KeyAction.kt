@@ -59,6 +59,12 @@ enum class KeyTrigger(
         else -> KeyShortcut(KeyAction.entries.firstOrNull { it.statusCode == code } ?: KeyAction.DEFAULT)
     }
 
+    internal fun stored(store: SettingStore, value: KeyShortcut): KeyShortcut = store.text(key, value, KeyShortcut::encode, ::read)
+
+    /** The same for the status bar, with the number under [codeKey], see [readStatusBar]. */
+    internal fun stored(store: SettingStore, codeKey: String, value: KeyShortcut): KeyShortcut =
+        readStatusBar(store.number(codeKey, value.action.statusCode ?: 0), store.text(key, value.statusBarText()))
+
     companion object {
         /** Those in [GestureNavConfig.shortcuts]. */
         val shortcuts: List<KeyTrigger> = entries.filter { it.place == KeyPlace.GESTURE_BAR || it.place == KeyPlace.AI_KEY }

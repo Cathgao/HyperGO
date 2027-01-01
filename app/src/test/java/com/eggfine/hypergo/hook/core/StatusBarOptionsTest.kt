@@ -18,7 +18,7 @@ class StatusBarOptionsTest {
     }
 
     @Test fun nothingSavedAppliesWhilePaused() {
-        val saved = mapOf<String, Any?>(PrefKeys.STACKED_SIGNAL_ENABLED to true)
+        val saved = mapOf<String, Any?>("sb_stacked_enabled" to true)
         assertTrue(StatusBarConfig.inForce(MapPreferences(saved)).stackedSignalEnabled)
         assertEquals(StatusBarConfig(), StatusBarConfig.inForce(MapPreferences(saved + (PrefKeys.MODULE_ENABLED to false))))
     }
@@ -84,9 +84,9 @@ class StatusBarOptionsTest {
             assertEquals(2048, read.netSpeedHideThresholdKb)
         }
         val values = mapOf(
-            PrefKeys.FIVE_GA_SIZE to -100, PrefKeys.FIVE_GA_WIDTH to 999,
-            PrefKeys.FIVE_GA_LIFT to 300, PrefKeys.FIVE_GA_SPACING to -1,
-            PrefKeys.NET_SPEED_HIDE_THRESHOLD_KB to Int.MAX_VALUE
+            "sb_mobile_5ga_size" to -100, "sb_mobile_5ga_width" to 999,
+            "sb_mobile_5ga_lift" to 300, "sb_mobile_5ga_spacing" to -1,
+            "sb_netspeed_threshold_kb" to Int.MAX_VALUE
         )
         val read = StatusBarConfig.fromPreferences(MapPreferences(values))
         assertEquals(FiveGaStyle(false, 50, 130, 100, 0), read.fiveGa)
