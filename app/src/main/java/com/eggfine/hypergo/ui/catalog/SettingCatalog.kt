@@ -87,7 +87,10 @@ object SettingCatalog {
     fun modified(config: ConfigSnapshot): List<SettingEntry> = entries.filter { it.isModified(config) }
 
     fun activeCounts(config: ConfigSnapshot): Map<HyperGoSubPage, Int> =
-        byPage.mapValues { (page, items) -> items.count { it.isActiveOn(page, config) } }
+        byPage.mapValues { (page, items) ->
+            if (page.flymeDetail) shownOn(page).count { it.isActiveOn(if (it.isOnPage(page)) page else HyperGoSubPage.FLYME, config) }
+            else items.count { it.isActiveOn(page, config) }
+        }
 
     /** The pages with a setting in use that works in the app [packageName], or in the "system". */
     fun pagesInUseIn(packageName: String, config: ConfigSnapshot): Set<HyperGoSubPage> =

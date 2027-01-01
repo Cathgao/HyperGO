@@ -82,6 +82,9 @@ class AliveSettings private constructor(context: Context) {
     /** Everything that is chosen here, for a backup or to take a change back. */
     fun saved(): Map<String, Any> = prefs.all.filterKeys { it in KINDS }.mapNotNull { (key, value) -> value?.let { key to it } }.toMap()
 
+    /** Whether the user ever chose something here. Nothing is stored before that. */
+    val isUsed: Boolean get() = saved().isNotEmpty()
+
     /** What [undo] would store, by key; `null` stands for nothing. */
     fun undone(before: Map<String, Any>, after: Map<String, Any>): Map<String, Any?> {
         if (before == after) return emptyMap()

@@ -49,6 +49,7 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.festive.catchesSnow
 import com.eggfine.hypergo.ui.designsystem.LocalUiStyle
 import com.eggfine.hypergo.ui.designsystem.icon
+import com.eggfine.hypergo.ui.designsystem.presetsIcon
 import com.eggfine.hypergo.ui.search.SearchableFeature
 import top.yukonga.miuix.kmp.basic.Icon as MiuixIcon
 import top.yukonga.miuix.kmp.basic.Text as MiuixText
@@ -72,6 +73,8 @@ internal fun PinnedItems(
                 is PinnedItem.Page -> PageEntry(
                     page = item.page,
                     activeCount = state.activeCounts[item.page] ?: 0,
+                    // Some have names like other pages, such as the control center.
+                    summary = if (item.page.flymeDetail) stringResource(HyperGoSubPage.FLYME.titleRes) else null,
                     unavailable = state.unavailable(item.page),
                     onOpen = onOpenPage
                 )
@@ -100,11 +103,12 @@ internal fun FeatureRow(
     val resources = LocalResources.current
     val title = feature.title(resources)
     val place = feature.place(resources)
+    val icon = if (feature.opensPresets) presetsIcon else feature.targetPage.icon
     val entry = remember(feature, resources) {
-        SettingCatalog.find(feature.targetPage, title, feature.sectionRes, resources)
+        if (feature.isPage) null else SettingCatalog.find(feature.targetPage, title, feature.sectionRes, resources)
     }
     // A switch that waits for another setting would do nothing, so its row only leads to the page.
-    val unavailable = state.unavailable(feature.targetPage)
+    val unavailable = state.unavailable(feature)
         ?: R.string.not_installed.takeIf { entry != null && !state.isInstalled(entry) }
     // The same while another one takes its place or includes it; the page says which.
     val effect = entry?.let { SettingRules.labelOf(it, state.config) }
@@ -114,7 +118,7 @@ internal fun FeatureRow(
     val onlyIn = switch?.onlyIn?.invoke(state.config)
     if (switch != null && works && onlyIn == null) {
         HyperGoLinkedSwitchItem(
-            icon = feature.targetPage.icon,
+            icon = icon,
             title = title,
             summary = place,
             checked = switch.isOn(state.config),
@@ -127,7 +131,7 @@ internal fun FeatureRow(
         )
     } else {
         HyperGoNavEntryItem(
-            icon = feature.targetPage.icon,
+            icon = icon,
             title = title,
             trailingText = when {
                 unavailable != null -> stringResource(unavailable)
@@ -140,6 +144,10 @@ internal fun FeatureRow(
         )
     }
 }
+
+/** What a tile says below [title], as some Flyme pages have names like others and all of them share an icon. */
+internal fun tileNote(page: HyperGoSubPage, title: String): String? =
+    "Flyme".takeIf { page.flymeDetail && !title.contains(it, ignoreCase = true) }
 
 /** A few pages side by side, such as those opened last. */
 @Composable
@@ -186,13 +194,22 @@ internal fun PageTiles(@StringRes titleRes: Int, pages: List<HyperGoSubPage>, on
                     ) {
                         M3Icon(imageVector = page.icon, contentDescription = null, modifier = Modifier.size(24.dp))
                         Spacer(Modifier.height(5.dp))
+                        val title = stringResource(page.titleRes)
                         M3Text(
-                            text = stringResource(page.titleRes),
+                            text = title,
                             style = MaterialTheme.typography.labelMedium.copy(hyphens = Hyphens.Auto, letterSpacing = 0.sp),
                             textAlign = TextAlign.Center,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
+                        tileNote(page, title)?.let {
+                            M3Text(
+                                text = it,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1
+                            )
+                        }
                     }
                 }
             }
@@ -212,13 +229,22 @@ private fun MiuixPageTile(page: HyperGoSubPage, modifier: Modifier, onClick: () 
     ) {
         MiuixIcon(imageVector = page.icon, contentDescription = null, tint = MiuixTheme.colorScheme.onSurface)
         Spacer(Modifier.height(6.dp))
+        val title = stringResource(page.titleRes)
         MiuixText(
-            text = stringResource(page.titleRes),
+            text = title,
             style = MiuixTheme.textStyles.footnote1,
             color = MiuixTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis
         )
+        tileNote(page, title)?.let {
+            MiuixText(
+                text = it,
+                style = MiuixTheme.textStyles.footnote2,
+                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                maxLines = 1
+            )
+        }
     }
 }

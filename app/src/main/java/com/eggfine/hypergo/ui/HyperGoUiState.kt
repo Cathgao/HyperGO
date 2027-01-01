@@ -7,6 +7,7 @@ import java.time.MonthDay
 import com.eggfine.hypergo.data.FrameworkStatus
 import com.eggfine.hypergo.data.Announcement
 import com.eggfine.hypergo.data.Announcements
+import com.eggfine.hypergo.data.AppTheme
 import com.eggfine.hypergo.data.AppVersion
 import com.eggfine.hypergo.data.CustomLight
 import com.eggfine.hypergo.data.Festival
@@ -27,6 +28,7 @@ import com.eggfine.hypergo.ui.catalog.SettingApps
 import com.eggfine.hypergo.ui.catalog.SettingCatalog
 import com.eggfine.hypergo.ui.catalog.SettingEntry
 import com.eggfine.hypergo.ui.designsystem.HighlightedRow
+import com.eggfine.hypergo.ui.search.SearchableFeature
 import com.eggfine.hypergo.ui.share.ImportDraft
 import com.eggfine.hypergo.ui.share.ShareDraft
 import kotlinx.coroutines.launch
@@ -49,6 +51,9 @@ data class HyperGoMessage(
 /** How something ended that the user waits for in a sheet. */
 data class ActionResult(val text: String, val isSuccess: Boolean)
 
+/** What became of the last look for a newer version since the app was started. A failure counts only if the user asked. */
+enum class UpdateSearch { NONE, RUNNING, DONE, FAILED }
+
 /** A switch that was turned on for the first time and waits for the user to accept its risk. */
 data class RiskPrompt(val setting: RiskySetting)
 
@@ -67,6 +72,14 @@ data class LightDraft(
 
 /** The home page has room for this many recent pages. */
 internal const val RECENT_PAGES_ON_HOME = 4
+
+private const val MAX_RECENT_PAGES = 10
+
+/** [recent] once [page] was opened, newest first. The list of the Flyme features is only the way to one of them. */
+internal fun recentAfter(page: HyperGoSubPage, recent: List<HyperGoSubPage>): List<HyperGoSubPage> {
+    val others = if (page.flymeDetail) recent - HyperGoSubPage.FLYME else recent
+    return (listOf(page) + (others - page)).take(MAX_RECENT_PAGES)
+}
 
 /** Pages that most people come for, the most popular first. More than fit, as opened ones are left out. */
 private val SUGGESTED_PAGES = listOf(
@@ -96,6 +109,8 @@ data class HyperGoUiState(
     val pageStack: List<HyperGoSubPage> = emptyList(),
     val isSearching: Boolean = false,
     val searchQuery: String = "",
+    /** The tab to return to when the search is closed, if it had to leave one. */
+    val searchedFrom: HyperGoTab? = null,
     val moduleEnabled: Boolean = true,
     val debugLogEnabled: Boolean = false,
     val statusBar: StatusBarConfig = StatusBarConfig(),
@@ -142,6 +157,8 @@ data class HyperGoUiState(
     val bigChange: BigChange? = null,
     /** Pages opened last, newest first. */
     val recentPages: List<HyperGoSubPage> = emptyList(),
+    /** Whether the user ever changed a setting, also one that is back at its default. */
+    val hasChangedSettings: Boolean = false,
     val updateCheckEnabled: Boolean = true,
     /** `null` until the user decides, see [announcementsEnabled]. */
     val announcementsChoice: Boolean? = null,
@@ -150,13 +167,20 @@ data class HyperGoUiState(
     val seenAnnouncements: Set<String> = emptySet(),
     /** Whether the home page may ask for a star or a donation today. */
     val asksForSupport: Boolean = false,
-    /** A newer version, unless the user ignores it. */
-    val update: AppVersion? = null,
+    /** The newest version that was found, while this one is older. The about page offers it in any case. */
+    val newestVersion: AppVersion? = null,
+    /** The tag of the version that the home page does not offer. */
+    val ignoredUpdate: String? = null,
+    val updateSearch: UpdateSearch = UpdateSearch.NONE,
     val lights: List<CustomLight> = emptyList(),
     val lightDraft: LightDraft? = null,
     val updateDownload: UpdateDownload = UpdateDownload.None
 ) {
     val uiStyle: UiStyle get() = appearance.theme.uiStyle
+
+    /** A newer version, unless the user ignores it. One that they started to download is shown in any case. */
+    val update: AppVersion?
+        get() = newestVersion?.takeIf { updateDownload != UpdateDownload.None || updateCheckEnabled && it.tag != ignoredUpdate }
 
     val festival: Festival? get() = today.takeIf { festiveEnabled }
 
@@ -199,6 +223,10 @@ data class HyperGoUiState(
         in notInstalledPages -> R.string.not_installed
         else -> null
     }
+
+    /** The same for a row that leads to [feature]. What is on a tab only has its icon from a page. */
+    @StringRes
+    fun unavailable(feature: SearchableFeature): Int? = if (feature.tab != null) null else unavailable(feature.targetPage)
 
     /** Whether the phone has the app that [entry] works in. */
     fun isInstalled(entry: SettingEntry): Boolean = installedApps?.let { SettingApps.isInstalled(entry, it) } ?: true
@@ -260,6 +288,32 @@ data class HyperGoUiState(
         } else {
             (SUGGESTED_PAGES - uselessPages - recentPages.toSet() - pinned.map { it.page }.toSet()).take(RECENT_PAGES_ON_HOME)
         }
+
+    /** Who has changed something already knows their way. Settings from before this was noted count as well. */
+    val offersPresets: Boolean get() = !hasChangedSettings && modifiedSettings.isEmpty()
+
+    /** What the search offers before anything is typed: the pages opened last, or those most people come for. */
+    val recentInSearch: List<HyperGoSubPage> get() = (recentPages - uselessPages).take(RECENT_PAGES_ON_HOME)
+
+    val suggestedInSearch: List<HyperGoSubPage>
+        get() = if (recentInSearch.isEmpty()) (SUGGESTED_PAGES - uselessPages).take(RECENT_PAGES_ON_HOME) else emptyList()
+
+    fun onTab(tab: HyperGoTab): HyperGoUiState = copy(
+        selectedTab = tab,
+        pageStack = emptyList(),
+        highlightedRow = null,
+        isSearching = false,
+        searchQuery = "",
+        searchedFrom = null
+    )
+
+    /** The glass theme searches on top of any tab, the others have a search bar on the features tab. */
+    fun withSearch(): HyperGoUiState =
+        if (appearance.theme == AppTheme.GLASS || selectedTab == HyperGoTab.FEATURES) copy(isSearching = true)
+        else onTab(HyperGoTab.FEATURES).copy(isSearching = true, searchedFrom = selectedTab)
+
+    fun withoutSearch(): HyperGoUiState =
+        copy(selectedTab = searchedFrom ?: selectedTab, isSearching = false, searchQuery = "", searchedFrom = null)
 
     /** A shared control (e.g. mBack) appears on both pages, but belongs to one category. */
     fun activeCount(category: HomeCategory): Int {

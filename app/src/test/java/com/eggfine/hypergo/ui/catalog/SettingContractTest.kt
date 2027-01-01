@@ -274,7 +274,6 @@ class SettingContractTest {
 
         /** Pages that are opened from the tabs for settings and about, or from other pages. */
         val OPENED_ELSEWHERE = setOf(
-            HyperGoSubPage.CC_LAYOUT,
             HyperGoSubPage.APPEARANCE,
             HyperGoSubPage.LIGHT_WORKSHOP,
             HyperGoSubPage.SCOPE_HOT_RELOAD,

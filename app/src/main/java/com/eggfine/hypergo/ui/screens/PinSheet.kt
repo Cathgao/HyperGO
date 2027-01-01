@@ -20,7 +20,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.UiStyle
-import com.eggfine.hypergo.ui.HomeCategory
 import com.eggfine.hypergo.ui.HyperGoSubPage
 import com.eggfine.hypergo.ui.PinnedItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoBottomSheet
@@ -53,16 +52,14 @@ fun PinSheet(
                 .weight(1f, fill = false)
                 .heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.6f).dp)
         ) {
-            if (page in HomeCategory.shortcutPages) {
-                item(key = "page") {
-                    val item = PinnedItem.Page(page)
-                    CheckRow(
-                        title = stringResource(R.string.pin_whole_page),
-                        summary = stringResource(page.titleRes),
-                        checked = item.key in pinnedKeys,
-                        onCheckedChange = { onSetPinned(item, it) }
-                    )
-                }
+            item(key = "page") {
+                val item = PinnedItem.Page(page)
+                CheckRow(
+                    title = stringResource(R.string.pin_whole_page),
+                    summary = stringResource(page.titleRes),
+                    checked = item.key in pinnedKeys,
+                    onCheckedChange = { onSetPinned(item, it) }
+                )
             }
             items(settings, key = { it.key }) { item ->
                 CheckRow(

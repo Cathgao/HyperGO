@@ -128,6 +128,13 @@ internal val HyperGoSubPage.icon: ImageVector
         UiStyle.NATIVE -> materialIcon
     }
 
+/** The icon of the presets, the same as in the bar of the features tab. */
+internal val presetsIcon: ImageVector
+    @Composable get() = when (LocalUiStyle.current) {
+        UiStyle.MIUIX -> HyperGoMiuixIcons.Tune
+        UiStyle.NATIVE -> Icons.Rounded.Tune
+    }
+
 // `toImageVector` builds a new image each time.
 private val miuixIcons = mutableMapOf<HyperGoSubPage, ImageVector>()
 

@@ -4,6 +4,7 @@
     <string name="search_kw_sb_row_offset_y">ステータスバー 全体 上下 位置 移動 垂直 オフセット アイコン位置 高さ 揃え ずらす</string>
     <string name="search_kw_sb_row_margin">ステータスバー 左右 余白 端 間隔 幅 広げる 長く 時計 左 バッテリー 右 マージン margin</string>
     <string name="search_kw_sb_dual_row">2段 二段 2行 ステータスバー レイアウト ドラッグ 日付 通知 天気 気温 最高気温 最低気温</string>
+    <string name="search_kw_presets">プリセット おすすめ ワンタップ 一括 まとめて 広告 ブロック 広告なし 消す dynamic island ダイナミックアイランド</string>
     <string name="search_kw_fused_icon">まとめ 統合 アイコン バッテリー 電波 Wi-Fi リング カプセル 5G 4G</string>
     <string name="search_kw_hide_mi_share">Mi Share 共有 近くのデバイス 隠す</string>
     <string name="search_kw_gesture_bar_lift">ジェスチャーバー ホームバー 動く アニメーション</string>

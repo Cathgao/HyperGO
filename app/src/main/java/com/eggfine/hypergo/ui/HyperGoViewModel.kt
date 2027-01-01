@@ -10,6 +10,7 @@ import android.graphics.ImageDecoder
 import android.graphics.Bitmap
 import android.app.Application
 import android.content.Context
+import android.content.SharedPreferences
 import android.net.Uri
 import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
@@ -100,8 +101,10 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
             birthday = prefs.birthday,
             festiveEnabled = prefs.festiveEnabled,
             predictiveBackEnabled = prefs.predictiveBackEnabled,
+            hasChangedSettings = prefs.hasChangedSettings,
             updateCheckEnabled = prefs.updateCheckEnabled,
-            update = ProjectNews.knownUpdate(prefs),
+            newestVersion = ProjectNews.knownUpdate(prefs),
+            ignoredUpdate = prefs.ignoredUpdate,
             announcementsChoice = prefs.announcementsChoice,
             announcements = ProjectNews.knownAnnouncements(prefs),
             seenAnnouncements = prefs.seenAnnouncements,
@@ -116,9 +119,9 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                 )
             },
             unsupportedPages = if (ModuleScopes.hasRearDisplay) emptySet() else setOf(HyperGoSubPage.REAR_DISPLAY),
-            pinned = prefs.pinnedKeys.mapNotNull(PinnedItem::fromKey),
+            pinned = prefs.pinnedKeys.mapNotNull(PinnedItem::fromKey).distinct(),
             bigChange = bigChanges.last,
-            recentPages = prefs.recentPageNames.mapNotNull { name -> HomeCategory.shortcutPages.firstOrNull { it.name == name } }
+            recentPages = prefs.recentPageNames.mapNotNull { name -> HomeCategory.settingPages.firstOrNull { it.name == name } }
         ).let { it.copy(running = runningStore.load(it.system, it.moduleEnabled)) }
     )
 
@@ -132,7 +135,12 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     private val news = ProjectNews(application, viewModelScope, localState, prefs)
     private val sharing = ShareActions(application, viewModelScope, localState, prefs, ::openSubPage, ::showMessage)
 
+    /** The wallpaper keeps its own settings. This needs a place here, as they do not hold on to who listens. */
+    private val aliveListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> noteAliveSettings() }
+
     init {
+        noteAliveSettings()
+        alive.listen(aliveListener)
         news.findDownloadedUpdate()
         news.checkForUpdate()
         viewModelScope.launch {
@@ -189,23 +197,15 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     val staticIpResult: StateFlow<ActionResult?> = wireless.staticIpResult
 
     fun selectTab(tab: HyperGoTab) {
-        localState.value = localState.value.copy(
-            selectedTab = tab,
-            pageStack = emptyList(),
-            highlightedRow = null,
-            isSearching = false,
-            searchQuery = ""
-        )
+        localState.value = localState.value.onTab(tab)
     }
 
-    /** The glass theme searches on top of any tab, the others have a search bar on the features tab. */
     fun openSearch() {
-        if (localState.value.appearance.theme != AppTheme.GLASS) selectTab(HyperGoTab.FEATURES)
-        localState.value = localState.value.copy(isSearching = true)
+        localState.value = localState.value.withSearch()
     }
 
     fun closeSearch() {
-        localState.value = localState.value.copy(isSearching = false, searchQuery = "")
+        localState.value = localState.value.withoutSearch()
     }
 
     fun setSearchQuery(query: String) {
@@ -263,7 +263,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
             pageStack = if (existing >= 0) stack.take(existing + 1) else stack + page,
             highlightedRow = highlight
         )
-        if (page in HomeCategory.shortcutPages) rememberRecentPage(page)
+        if (page in HomeCategory.settingPages) rememberRecentPage(page)
         when (page) {
             HyperGoSubPage.DIAGNOSTICS_LOGS -> {
                 refreshFramework()
@@ -285,7 +285,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch {
             // Wait until the page covers the home screen, so that nothing moves under the finger.
             delay(PAGE_TRANSITION_MS)
-            val recent = (listOf(page) + (localState.value.recentPages - page)).take(MAX_RECENT_PAGES)
+            val recent = recentAfter(page, localState.value.recentPages)
             prefs.recentPageNames = recent.map { it.name }
             localState.value = localState.value.copy(recentPages = recent)
         }
@@ -448,7 +448,12 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
 
     fun answerSupportRequest(again: Boolean) = news.answerSupportRequest(again)
 
-    fun ignoreUpdate() = news.ignoreUpdate()
+    fun ignoreUpdate() {
+        val update = localState.value.update ?: return
+        undoable(HyperGoApp.str(R.string.update_ignored, update.name)) { news.ignore(update.tag) }
+    }
+
+    fun searchForUpdate() = news.searchForUpdate()
 
     fun downloadUpdate() = news.downloadUpdate()
 
@@ -519,8 +524,17 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                 maxFailures = system.engineering.safeModeFuseThreshold
             )
         }
-        localState.value = current.copy(statusBar = statusBar, system = system)
-        if (isChanged) save()
+        localState.value = current.copy(statusBar = statusBar, system = system, hasChangedSettings = current.hasChangedSettings || isChanged)
+        if (isChanged) {
+            prefs.hasChangedSettings = true
+            save()
+        }
+    }
+
+    private fun noteAliveSettings() {
+        if (localState.value.hasChangedSettings || !alive.isUsed) return
+        prefs.hasChangedSettings = true
+        localState.value = localState.value.copy(hasChangedSettings = true)
     }
 
     /** Remembers when settings that need a restart changed, see [noticeRestarts]. */
@@ -563,6 +577,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     }
 
     override fun onCleared() {
+        alive.ignore(aliveListener)
         finishSaving()
     }
 
@@ -627,7 +642,10 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     }
 
     /** The message that offered to undo step [id] is gone. */
-    fun endUndoOffer(id: Int) = undoHistory.offerEnded(id)
+    fun endUndoOffer(id: Int) {
+        undoHistory.offerEnded(id)
+        news.removeIgnoredDownload()
+    }
 
     /** Takes back the change that the message with [id] was about. */
     fun undoLastChange(id: Int) {
@@ -657,6 +675,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         revert({ themeMode }, ::setThemeMode)
         revert({ predictiveBackEnabled }, ::setPredictiveBackEnabled)
         revert({ updateCheckEnabled }, ::setUpdateCheckEnabled)
+        revert({ ignoredUpdate }, news::ignore)
         revert({ announcementsChoice }, ::setAnnouncementsEnabled)
         revert({ moduleEnabled }, ::setModuleEnabled)
         revert({ debugLogEnabled }, ::setDebugLogEnabled)
@@ -813,7 +832,6 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
             festiveEnabled = prefs.festiveEnabled,
             predictiveBackEnabled = prefs.predictiveBackEnabled,
             updateCheckEnabled = prefs.updateCheckEnabled,
-            update = ProjectNews.knownUpdate(prefs),
             announcementsChoice = prefs.announcementsChoice,
             announcements = ProjectNews.knownAnnouncements(prefs),
             debugLogEnabled = prefs.debugLogEnabled
@@ -1245,7 +1263,6 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         /** An app that was restarted needs a moment until it has reported. */
         private const val REPORT_DELAY_MS = 4_000L
         private const val REPORT_TRIES = 3
-        const val MAX_RECENT_PAGES = 10
         const val MAX_IMAGE_SIDE = 2800f
     }
 }

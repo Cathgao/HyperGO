@@ -1,10 +1,15 @@
 package com.eggfine.hypergo.ui
 
+import com.eggfine.hypergo.R
+import com.eggfine.hypergo.data.AppVersion
 import com.eggfine.hypergo.data.HyperGoPreferences
 import com.eggfine.hypergo.data.SupportRequest
+import com.eggfine.hypergo.data.UpdateDownload
 import java.time.LocalDate
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -20,7 +25,8 @@ class ProjectNewsTest {
         lastAnnouncementCheck = System.currentTimeMillis()
     }
     private val state = MutableStateFlow(HyperGoUiState())
-    private val news = ProjectNews(app, CoroutineScope(Dispatchers.Unconfined), state, prefs)
+    private var onGitHub: AppVersion? = null
+    private val news = ProjectNews(app, CoroutineScope(Dispatchers.Unconfined), state, prefs, searchPauseMs = 0) { onGitHub }
     private val today = LocalDate.now()
 
     private fun announce(vararg daysAgo: Pair<String, Long>) {
@@ -34,17 +40,87 @@ class ProjectNewsTest {
         assertNull(ProjectNews.knownUpdate(prefs))
         prefs.knownUpdate = "v0.0.1"
         assertNull(ProjectNews.knownUpdate(prefs))
-        prefs.knownUpdate = "v999.0.0"
+        onGitHub = AppVersion.parse("v999.0.0")
+        news.searchForUpdate()
         assertEquals("v999.0.0", ProjectNews.knownUpdate(prefs)?.tag)
         news.setUpdateCheckEnabled(false)
         assertNull(state.value.update)
         news.setUpdateCheckEnabled(true)
         assertEquals("v999.0.0", state.value.update?.tag)
-        news.ignoreUpdate()
+        news.ignore("v999.0.0")
         assertNull(state.value.update)
-        assertNull(ProjectNews.knownUpdate(prefs))
-        prefs.knownUpdate = "v999.0.1"
-        assertEquals("v999.0.1", ProjectNews.knownUpdate(prefs)?.tag)
+        onGitHub = AppVersion.parse("v999.0.1")
+        news.searchForUpdate()
+        assertEquals("v999.0.1", state.value.update?.tag)
+    }
+
+    @Test
+    fun `an ignored version is still offered on the about page, and ignoring it can be undone`() {
+        onGitHub = AppVersion.parse("v999.0.0")
+        news.searchForUpdate()
+        news.ignore("v999.0.0")
+        assertEquals("v999.0.0", prefs.ignoredUpdate)
+        news.searchForUpdate()
+        assertNull(state.value.update)
+        assertEquals("v999.0.0", state.value.newestVersion?.tag)
+        news.ignore(null)
+        assertNull(prefs.ignoredUpdate)
+        assertEquals("v999.0.0", state.value.update?.tag)
+    }
+
+    @Test
+    fun `asking for a new version works without the automatic check and says what came of it`() {
+        news.setUpdateCheckEnabled(false)
+        news.searchForUpdate()
+        assertEquals(UpdateSearch.FAILED, state.value.updateSearch)
+        onGitHub = AppVersion.current
+        news.searchForUpdate()
+        assertEquals(UpdateSearch.DONE, state.value.updateSearch)
+        assertNull(state.value.newestVersion)
+        onGitHub = AppVersion.parse("v999.0.0")
+        news.searchForUpdate()
+        assertEquals("v999.0.0", state.value.newestVersion?.tag)
+        // The home page stays as the user wants it.
+        assertNull(state.value.update)
+    }
+
+    @Test
+    fun `an automatic check that fails says nothing unless the user asked meanwhile`() {
+        prefs.lastUpdateCheck = 0
+        news.checkForUpdate()
+        assertEquals(UpdateSearch.NONE, state.value.updateSearch)
+        val answer = CompletableDeferred<AppVersion?>()
+        var asked = 0
+        val slow = ProjectNews(app, CoroutineScope(Dispatchers.Unconfined), state, prefs, searchPauseMs = 0) { asked++; answer.await() }
+        slow.checkForUpdate()
+        assertEquals(UpdateSearch.NONE, state.value.updateSearch)
+        slow.searchForUpdate()
+        assertEquals(UpdateSearch.RUNNING, state.value.updateSearch)
+        answer.complete(null)
+        assertEquals(UpdateSearch.FAILED, state.value.updateSearch)
+        assertEquals(1, asked)
+    }
+
+    @Test
+    fun `asking again at once waits a moment`() {
+        val job = Job()
+        var asked = 0
+        val news = ProjectNews(app, CoroutineScope(Dispatchers.Unconfined + job), state, prefs, searchPauseMs = 60_000) { asked++; null }
+        news.searchForUpdate()
+        assertEquals(UpdateSearch.FAILED, state.value.updateSearch)
+        news.searchForUpdate()
+        assertEquals(UpdateSearch.RUNNING, state.value.updateSearch)
+        assertEquals(1, asked)
+        job.cancel()
+    }
+
+    @Test
+    fun `a download from the about page is also on the home page`() {
+        val found = HyperGoUiState(newestVersion = AppVersion.parse("v999.0.0"), updateCheckEnabled = false)
+        assertNull(found.update)
+        for (download in listOf(UpdateDownload.Running(1, 2), UpdateDownload.Ready, UpdateDownload.Failed(R.string.update_failed_network))) {
+            assertEquals("v999.0.0", found.copy(updateDownload = download).update?.tag)
+        }
     }
 
     @Test

@@ -76,6 +76,15 @@ internal class WirelessDebugging(
         localState.value = localState.value.copy(system = updated)
     }
 
+    /** Not for what is only read from the system, as a computer may have opened that port. */
+    private fun chooseFixedPort(enabled: Boolean, port: Int) {
+        val before = localState.value.system
+        saveFixedPort(enabled, port)
+        if (localState.value.system == before) return
+        prefs.hasChangedSettings = true
+        localState.value = localState.value.copy(hasChangedSettings = true)
+    }
+
     fun setFixedTcpPortEnabled(enabled: Boolean, port: Int) {
         if (_wirelessAdbBusy.value) return
         if (enabled && !prefs.isRiskAccepted(RiskySetting.FIXED_DEBUG_PORT.name)) {
@@ -88,7 +97,7 @@ internal class WirelessDebugging(
             try {
                 val res = withContext(Dispatchers.IO) { switchPort(clampedPort.takeIf { enabled }) }
                 if (res.success) {
-                    saveFixedPort(enabled, clampedPort)
+                    chooseFixedPort(enabled, clampedPort)
                     _wifiStaticIpState.value = withContext(Dispatchers.IO) { readSystem() }
                 } else if (res.isRootDenied) {
                     localState.value = localState.value.copy(
@@ -113,7 +122,7 @@ internal class WirelessDebugging(
             // Saves the number once the system listens on it.
             setFixedTcpPortEnabled(enabled = true, port = port)
         } else {
-            saveFixedPort(enabled = false, port = port)
+            chooseFixedPort(enabled = false, port = port)
             showMessage(HyperGoApp.str(R.string.fixed_port_set_it_takes_effect, port))
         }
     }

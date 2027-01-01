@@ -24,7 +24,7 @@ import com.eggfine.hypergo.ui.search.SearchableFeature
 /** A single letter can match hundreds of rows, more than anybody reads or a phone draws in time. */
 internal const val MAX_SEARCH_ROWS = 60
 
-/** The settings that match [query], or the pages used last while there is no query yet. */
+/** The pages and settings that match [query], or a few pages to go to while there is no query yet. */
 @Composable
 internal fun SearchResults(
     query: String,
@@ -38,12 +38,13 @@ internal fun SearchResults(
     val resources = LocalResources.current
     LaunchedEffect(resources) { FeatureSearchIndex.prepare(resources) }
     if (query.isBlank()) {
-        if (state.recentOnHome.isNotEmpty()) {
-            PageTiles(R.string.recent_pages, state.recentOnHome) { page ->
-                focusManager.clearFocus()
-                onOpenPage(page)
-            }
+        val openPage: (HyperGoSubPage) -> Unit = { page ->
+            focusManager.clearFocus()
+            onOpenPage(page)
         }
+        val recent = state.recentInSearch
+        if (recent.isNotEmpty()) PageTiles(R.string.recent_pages, recent, openPage)
+        else PageTiles(R.string.suggested_pages, state.suggestedInSearch, openPage)
         return
     }
 
@@ -60,11 +61,12 @@ internal fun SearchResults(
         }
         return
     }
-    HyperGoSectionTitle(stringResource(R.string.search_results_count, results.size))
-    HyperGoCard {
+    val shown = results.take(MAX_SEARCH_ROWS)
+    val isLimited = results.size > shown.size
+    val rows: @Composable (List<SearchableFeature>) -> Unit = { features ->
         // They have the titles of the rows they lead to, and may still be there when a tab looks for its own.
         CompositionLocalProvider(LocalHighlightTracker provides null, LocalHighlightedItemTitle provides null) {
-            results.take(MAX_SEARCH_ROWS).forEachIndexed { index, feature ->
+            features.forEachIndexed { index, feature ->
                 if (index > 0) HyperGoDivider()
                 FeatureRow(
                     feature = feature,
@@ -78,9 +80,20 @@ internal fun SearchResults(
                 )
             }
         }
-        if (results.size > MAX_SEARCH_ROWS) {
-            HyperGoDivider()
-            HyperGoActionItem(title = stringResource(R.string.search_results_limited, MAX_SEARCH_ROWS))
+    }
+    val (pages, settings) = shown.partition { it.isPage }
+    if (pages.isNotEmpty()) {
+        HyperGoSectionTitle(stringResource(R.string.search_result_pages))
+        HyperGoCard { rows(pages) }
+    }
+    if (settings.isNotEmpty() || isLimited) {
+        HyperGoSectionTitle(stringResource(R.string.search_settings_count, results.count { !it.isPage }))
+        HyperGoCard {
+            rows(settings)
+            if (isLimited) {
+                if (settings.isNotEmpty()) HyperGoDivider()
+                HyperGoActionItem(title = stringResource(R.string.search_results_limited, MAX_SEARCH_ROWS))
+            }
         }
     }
 }
