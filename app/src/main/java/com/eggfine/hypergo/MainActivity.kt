@@ -91,6 +91,9 @@ import com.eggfine.hypergo.ui.designsystem.LocalOnHighlightShown
 import com.eggfine.hypergo.ui.designsystem.LocalPageCovered
 import com.eggfine.hypergo.ui.designsystem.LocalReplaceWithUndo
 import com.eggfine.hypergo.ui.designsystem.LocalRestartRunning
+import com.eggfine.hypergo.ui.designsystem.clearOfSides
+import com.eggfine.hypergo.ui.draftOf
+import com.eggfine.hypergo.ui.nameSaver
 import com.eggfine.hypergo.ui.offerUndo
 import com.eggfine.hypergo.ui.designsystem.BackGesture
 import com.eggfine.hypergo.ui.designsystem.HyperGoMotion
@@ -121,6 +124,8 @@ import top.yukonga.miuix.kmp.basic.SnackbarHost
 import top.yukonga.miuix.kmp.basic.SnackbarHostState
 import top.yukonga.miuix.kmp.basic.SnackbarResult
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.semantics.clearAndSetSemantics
 
 class MainActivity : ComponentActivity() {
     private val viewModel: HyperGoViewModel by viewModels()
@@ -222,18 +227,21 @@ private fun HyperGoAppContent(
 
     // The phone may be turned, or the app closed, while the file is chosen.
     var pendingImportFileName by rememberSaveable { mutableStateOf<String?>(null) }
-    var showPresetsSheet by remember { mutableStateOf(false) }
-    var showPendingSheet by remember { mutableStateOf(false) }
+    var showPresetsSheet by rememberSaveable { mutableStateOf(false) }
+    var showPendingSheet by rememberSaveable { mutableStateOf(false) }
+    // Otherwise the sheet would open by itself with the next change. After the app was ended the list starts empty as well.
+    val hasPendingChanges = state.pendingChanges.isNotEmpty()
+    LaunchedEffect(hasPendingChanges) { if (!hasPendingChanges) showPendingSheet = false }
     var pendingBarHeight by remember { mutableStateOf(0.dp) }
-    var pendingConfirmRestart by remember { mutableStateOf<RestartTarget?>(null) }
-    var pendingResetSubPage by remember { mutableStateOf<HyperGoSubPage?>(null) }
+    var pendingConfirmRestart by rememberSaveable(stateSaver = nameSaver<RestartTarget>()) { mutableStateOf(null) }
+    var pendingResetSubPage by rememberSaveable(stateSaver = nameSaver<HyperGoSubPage>()) { mutableStateOf(null) }
     /** What a sheet leads to. It waits until the sheet is out of the way. */
     var afterSheet by remember { mutableStateOf<(() -> Unit)?>(null) }
     val onSheetClosed: () -> Unit = {
         afterSheet?.invoke()
         afterSheet = null
     }
-    var pinSheetPage by remember { mutableStateOf<HyperGoSubPage?>(null) }
+    var pinSheetPage by rememberSaveable(stateSaver = nameSaver<HyperGoSubPage>()) { mutableStateOf(null) }
 
     var retainedRestartTarget by remember { mutableStateOf(RestartTarget.entries.first()) }
     pendingConfirmRestart?.let { retainedRestartTarget = it }
@@ -247,7 +255,7 @@ private fun HyperGoAppContent(
     var retainedRisk by remember { mutableStateOf(RiskySetting.entries.first()) }
     state.riskPrompt?.let { retainedRisk = it.setting }
 
-    var showImportSheet by remember { mutableStateOf(false) }
+    var showImportSheet by rememberSaveable { mutableStateOf(false) }
     val clipboardContext = LocalContext.current
     val pasteShared: () -> Unit = {
         val clipboard = clipboardContext.getSystemService(ClipboardManager::class.java)
@@ -363,7 +371,7 @@ private fun HyperGoAppContent(
                     val density = LocalDensity.current
                     PendingChangesBar(
                         pending = pendingChanges,
-                        modifier = Modifier.onSizeChanged { pendingBarHeight = with(density) { it.height.toDp() } },
+                        modifier = Modifier.clearOfSides().onSizeChanged { pendingBarHeight = with(density) { it.height.toDp() } },
                         onReview = {
                             viewModel.forgetRestartResult()
                             showPendingSheet = true
@@ -371,6 +379,8 @@ private fun HyperGoAppContent(
                     )
                 }
 
+                // A screen reader would go on into what lies below the open page, even where that is not drawn.
+                val isBelowPage = state.pageStack.isNotEmpty() && !isPeeking
                 Box(modifier = Modifier.fillMaxSize()) {
                     // Layer 0: Persistent Main Tab Scaffold
                     Box(
@@ -382,11 +392,11 @@ private fun HyperGoAppContent(
                                 enabled = isMiuix || state.predictiveBackEnabled,
                                 isHidden = isHidden
                             )
+                            .then(if (isBelowPage) Modifier.clearAndSetSemantics {} else Modifier)
                     ) {
                         // The light rests while something lies on top of it.
                         val isCovered = state.pageStack.isNotEmpty() ||
                             (state.isSearching && appearance.theme == AppTheme.GLASS)
-                        val isBelowPage = state.pageStack.isNotEmpty() && !isPeeking
                         val highlighted = state.highlightedRow.takeIf { state.pageStack.isEmpty() }
                         val highlightTracker = rememberHighlightTracker(highlighted) { tracker ->
                             if (state.selectedTab == HyperGoTab.ABOUT) aboutScrollState.revealRowOfTab(tracker)
@@ -426,7 +436,7 @@ private fun HyperGoAppContent(
 
                     val restoredPages = remember { state.pageStack }
                     pageLayers.forEach { page ->
-                        key(page) {
+                        key(page, draftOf(page)) {
                             val isTop = page == state.activeSubPage
                             val depth = state.pageStack.indexOf(page)
                             // Pages that were open before, for example after rotating, are simply there.
@@ -454,6 +464,7 @@ private fun HyperGoAppContent(
                                     MaterialTheme.colorScheme.background
                                 }
 
+                                val isBelow = depth >= 0 && !isTop && !isPeeking
                                 val leaving = transition.animateFloat({ HyperGoMotion.page() }, "leaving") {
                                     if (it == EnterExitState.PostExit) 1f else 0f
                                 }
@@ -487,11 +498,12 @@ private fun HyperGoAppContent(
                                             enabled = isMiuix || state.predictiveBackEnabled,
                                             isHidden = if (depth >= 0 && !isTop) isHidden else NEVER
                                         )
+                                        .then(if (isBelow) Modifier.clearAndSetSemantics {} else Modifier)
                                         .background(subPageOpaqueBg)
                                 ) {
                                     val highlighted = state.highlightedRow.takeIf { isTop }
                                     CompositionLocalProvider(
-                                        LocalPageCovered provides (depth >= 0 && !isTop && !isPeeking),
+                                        LocalPageCovered provides isBelow,
                                         LocalHighlightedRow provides highlighted,
                                         LocalHighlightedItemTitle provides highlighted?.takeIf { it.group == null }?.title
                                     ) {

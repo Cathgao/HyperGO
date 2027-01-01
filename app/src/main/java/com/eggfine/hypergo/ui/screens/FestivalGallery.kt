@@ -84,6 +84,7 @@ import com.eggfine.hypergo.ui.light.LightLook
 import com.eggfine.hypergo.ui.light.LightPlace
 import com.eggfine.hypergo.ui.light.LightScene
 import com.eggfine.hypergo.ui.light.LocalLightCovered
+import com.eggfine.hypergo.ui.nameSaver
 import java.time.LocalDate
 import java.time.MonthDay
 import java.time.format.DateTimeFormatter
@@ -108,7 +109,7 @@ private fun Festival.label() = stringResource(titleRes).substringBefore('，')
 /** An isolated stage: no changes to the clock, module status, birthday or automatic selection. */
 @Composable
 internal fun FestivalGallery(state: HyperGoUiState, dismiss: () -> Unit) {
-    var selected by rememberSaveable { mutableStateOf(state.today ?: Festival.SPRING_FESTIVAL) }
+    var selected by rememberSaveable(stateSaver = nameSaver(Festival.SPRING_FESTIVAL)) { mutableStateOf(state.today ?: Festival.SPRING_FESTIVAL) }
     var showTerms by rememberSaveable { mutableStateOf(selected.term >= 0) }
     val days = if (showTerms) terms else celebrations
     val index = days.indexOf(selected)

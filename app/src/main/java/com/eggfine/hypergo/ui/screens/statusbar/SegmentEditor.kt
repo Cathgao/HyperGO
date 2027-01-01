@@ -77,6 +77,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 import java.util.Date
 import java.util.Locale
 import kotlin.math.roundToInt
+import androidx.compose.runtime.saveable.rememberSaveable
 
 private const val DEFAULT_TEXT_COLOR = "#FF8800"
 private const val DEFAULT_BACKGROUND_COLOR = "#333482FF"
@@ -89,13 +90,13 @@ private const val DEFAULT_BACKGROUND_COLOR = "#333482FF"
 @Composable
 fun SegmentTextEditor(code: String, currentRatio: Int, onCodeChange: (String) -> Unit) {
     val text = remember(code) { SegmentCodec.decode(code).text }
-    var editing by remember { mutableStateOf<Int?>(null) }
-    var showCode by remember { mutableStateOf(false) }
-    var reordering by remember { mutableStateOf(false) }
+    var editing by rememberSaveable { mutableStateOf<Int?>(null) }
+    var showCode by rememberSaveable { mutableStateOf(false) }
+    var reordering by rememberSaveable { mutableStateOf(false) }
     // Counts up with every segment that is opened, also while the sheet still slides out from the last one.
-    var opened by remember { mutableIntStateOf(0) }
-    var hasUnsavedText by remember { mutableStateOf(false) }
-    var isDeleted by remember { mutableStateOf(false) }
+    var opened by rememberSaveable { mutableIntStateOf(0) }
+    var hasUnsavedText by rememberSaveable { mutableStateOf(false) }
+    var isDeleted by rememberSaveable { mutableStateOf(false) }
     val names = rememberSegmentNames()
     val feedback = LocalHyperGoFeedback.current
     val duplicated = stringResource(R.string.segment_duplicated)
@@ -188,17 +189,19 @@ fun SegmentTextEditor(code: String, currentRatio: Int, onCodeChange: (String) ->
             hasUnsavedText = false
         }
     ) {
-        // The sheet keeps its last content while it slides out.
+        // The sheet keeps its last content while it slides out, also when that segment was deleted.
         var shown by remember { mutableIntStateOf(index ?: 0) }
+        var segments by remember { mutableStateOf(text.segments) }
         if (index != null) shown = index
-        val segment = text.segments.getOrNull(shown) ?: return@HyperGoBottomSheet
-        val name = namesTellingApart(text.segments, now, currentRatio)[shown]
+        if (!isDeleted) segments = text.segments
+        val segment = segments.getOrNull(shown) ?: return@HyperGoBottomSheet
+        val name = namesTellingApart(segments, now, currentRatio)[shown]
         key(opened) {
             SegmentSettings(
                 segment = segment,
                 preview = { TextPreviewBox(text, now, currentRatio) },
                 position = shown,
-                count = text.segments.size,
+                count = segments.size,
                 onUnsavedTextChange = { hasUnsavedText = it },
                 onChange = { changed -> edit { update(text.copy(segments = text.segments.toMutableList().also { it[shown] = changed })) } },
                 onMove = { to ->
@@ -279,7 +282,7 @@ private fun SegmentSettings(
     onDelete: () -> Unit
 ) {
     // Moving the segment keeps what was typed, as that may not be saved yet.
-    var field by remember { mutableStateOf(TextFieldValue(segment.text, TextRange(segment.text.length))) }
+    var field by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue(segment.text, TextRange(segment.text.length))) }
     val invalid = remember(field.text) { SegmentTokens.invalidTokens(field.text) }
     val unclosed = remember(field.text) { hasUnclosedToken(field.text) }
 
@@ -510,7 +513,7 @@ private fun CodeEditor(code: String, currentRatio: Int, onConfirm: (String) -> U
     val context = LocalContext.current
     val feedback = LocalHyperGoFeedback.current
     val copied = stringResource(R.string.segment_code_copied)
-    var field by remember { mutableStateOf(TextFieldValue(code)) }
+    var field by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue(code)) }
     val result = remember(field.text) { SegmentCodec.decode(field.text) }
     val clipboard = remember { context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager }
     val now = rememberNow(1000L)

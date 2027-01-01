@@ -28,9 +28,15 @@ class HyperGoRevealTest {
     @Test
     fun `rows that leave do not read what their switch changed`() {
         val kept = Regex("""\brememberWhile\(""")
-        assertTrue(File("src/main/java/com/eggfine/hypergo/ui/screens").walkTopDown().filter { it.extension == "kt" }.sumOf { kept.findAll(it.readText()).count() } >= 5)
+        assertTrue(File("src/main/java/com/eggfine/hypergo/ui/screens").walkTopDown().filter { it.extension == "kt" }.sumOf { kept.findAll(it.readText()).count() } >= 6)
         val clock = File("src/main/java/com/eggfine/hypergo/ui/screens/statusbar/StatusBarPagesA.kt").readText()
         // That pattern is the one of the system as soon as the clock is not centered any more.
         assertTrue("config.shadeDatePattern" !in clock && "centered.shadeDatePattern" in clock)
+    }
+
+    @Test
+    fun `rows fade without a buffer of their own, which was empty for a frame`() {
+        val reveal = File("src/main/java/com/eggfine/hypergo/ui/designsystem/HyperGoReveal.kt").readText()
+        assertTrue("CompositingStrategy.ModulateAlpha" in reveal && !Regex("""\bfade(In|Out)\(""").containsMatchIn(reveal))
     }
 }

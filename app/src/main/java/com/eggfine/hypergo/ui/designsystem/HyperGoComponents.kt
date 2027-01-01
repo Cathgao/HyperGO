@@ -107,6 +107,7 @@ import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.expand
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -175,6 +176,7 @@ import top.yukonga.miuix.kmp.squircle.SquircleDefaults
 import top.yukonga.miuix.kmp.squircle.addSquircleRect
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.overScrollVertical
+import androidx.compose.runtime.saveable.rememberSaveable
 
 /**
  * HyperOS G2 continuous-curvature squircle Shape powered by Miuix `addSquircleRect`.
@@ -352,6 +354,12 @@ internal fun NativeTopBarRestartMenu(
     }
 }
 
+/** Makes a bar the heading of its page. Its buttons stay on their own, and the large and the small title are read as one. */
+internal fun Modifier.pageHeading(title: String) = semantics(mergeDescendants = true) {
+    heading()
+    contentDescription = title
+}
+
 /** Puts [floatingBar] above the navigation bar, or right above the keyboard while that is open. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -397,6 +405,7 @@ fun HyperGoSubPageScaffold(
                 topBar = {
                     MiuixTopAppBar(
                         title = title,
+                        modifier = Modifier.pageHeading(title),
                         scrollBehavior = scrollBehavior,
                         navigationIcon = {
                             MiuixIconButton(
@@ -498,7 +507,7 @@ fun HyperGoSubPageScaffold(
                 modifier = Modifier.fillMaxSize(),
                 topBar = {
                     M3TopAppBar(
-                        title = { M3Text(text = title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        title = { M3Text(text = title, modifier = Modifier.semantics { heading() }, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         navigationIcon = {
                             M3IconButton(onClick = onBack) {
                                 M3Icon(
@@ -764,7 +773,9 @@ fun HyperGoSectionTitle(
     modifier: Modifier = Modifier
 ) {
     // A setting can be all that is below a title, without a row of its own.
-    val highlight = Modifier.hyperGoSearchHighlight(LocalHighlightedItemTitle.current == text)
+    val highlight = Modifier
+        .hyperGoSearchHighlight(LocalHighlightedItemTitle.current == text)
+        .semantics(mergeDescendants = true) { heading() }
     when (LocalUiStyle.current) {
         UiStyle.MIUIX -> {
             SmallTitle(
@@ -1701,7 +1712,7 @@ fun HyperGoSliderItem(
     var isDragging by remember { mutableStateOf(false) }
     var lastHapticStep by remember { mutableIntStateOf(sliderPos.roundToInt()) }
     var lastLiveDispatchMs by remember { mutableLongStateOf(0L) }
-    var showExactInputDialog by remember { mutableStateOf(false) }
+    var showExactInputDialog by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(value) {
         if (!isDragging) {
@@ -1731,7 +1742,7 @@ fun HyperGoSliderItem(
     }
     val valueText = keepValueOrder(label(numbers.snap(sliderPos)))
 
-    var exactInputDraft by remember { mutableStateOf(TextFieldValue("")) }
+    var exactInputDraft by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue("")) }
     var exactInputFailed by remember { mutableStateOf(false) }
 
     val openExactInput = {
@@ -1998,24 +2009,24 @@ fun HyperGoTextInputItem(
     result: (@Composable (String) -> String?)? = null,
     onValueConfirm: (String) -> Unit
 ) {
-    var showDialog by remember { mutableStateOf(false) }
-    var draft by remember(value) {
+    var showDialog by rememberSaveable { mutableStateOf(false) }
+    var draft by rememberSaveable(value, stateSaver = TextFieldValue.Saver) {
         mutableStateOf(TextFieldValue(value, TextRange(value.length)))
     }
     val focusRequester = remember { FocusRequester() }
 
     LaunchedEffect(showDialog) {
-        if (showDialog) {
-            draft = TextFieldValue(value, TextRange(value.length))
-            runCatching { focusRequester.requestFocus() }
-        }
+        if (showDialog) runCatching { focusRequester.requestFocus() }
     }
 
     HyperGoActionItem(
         title = title,
         summary = result?.invoke(value) ?: summary ?: hint,
         trailingText = value.ifBlank { placeholder.ifBlank { stringResource(R.string.not_set) } },
-        onClick = { showDialog = true }
+        onClick = {
+            draft = TextFieldValue(value, TextRange(value.length))
+            showDialog = true
+        }
     )
 
     val commit = {

@@ -102,7 +102,7 @@ fun FlymePage(
                 }
             }
             HyperGoReveal(config.gestureNav.mBackEnabled) {
-                FlymeSection(stringResource(R.string.fly_nav_actions))
+                HyperGoFlymeSection(stringResource(R.string.fly_nav_actions))
                 MBackCard(config.gestureNav, onUpdate)
             }
         }
@@ -130,9 +130,9 @@ fun FlymePage(
                 }
             }
             HyperGoReveal(f.light) {
-                FlymeSection(stringResource(R.string.fly_scenes))
+                HyperGoFlymeSection(stringResource(R.string.fly_scenes))
                 SceneChooser(f.scenes) { scenes -> edit { it.copy(scenes = scenes) } }
-                FlymeSection(stringResource(R.string.fly_rules))
+                HyperGoFlymeSection(stringResource(R.string.fly_rules))
                 FlymeGroup { Rules(f, edit) }
             }
         }
@@ -189,7 +189,7 @@ fun FlymePage(
                         checked = f.windowLook, onCheckedChange = { v -> edit { it.copy(windowLook = v) } })
                 }
             }
-            FlymeSection(stringResource(R.string.fly_scale_for))
+            HyperGoFlymeSection(stringResource(R.string.fly_scale_for))
             FlymeGroup {
                 Number(R.string.fly_scale, f.windowScale, 42..86, 0, "%", if (f.windowLook) stringResource(R.string.fly_window_look) else null) { v ->
                     edit { it.copy(windowScale = v) }

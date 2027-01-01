@@ -78,6 +78,8 @@ import top.yukonga.miuix.kmp.glass.glassPopupAnchorContent
 import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.overScrollVertical
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 
 /** What the bar at the top of a main page offers. */
 @Immutable
@@ -166,6 +168,7 @@ private fun GlassMainScaffold(
                 if (topBar != null) {
                     GlassTopAppBar(
                         title = if (topBar.isCompact) "" else topBar.title,
+                        modifier = Modifier.pageHeading(topBar.title),
                         backdrop = backdrop,
                         progressiveBlur = true,
                         expandable = !topBar.isCompact && topBar.onBack == null,
@@ -301,6 +304,7 @@ private fun ClassicMainScaffold(
                 if (topBar.isCompact || topBar.onBack != null) {
                     MiuixSmallTopAppBar(
                         title = if (topBar.isCompact) "" else topBar.title,
+                        modifier = Modifier.pageHeading(topBar.title),
                         color = color,
                         scrollBehavior = scrollBehavior,
                         navigationIcon = {
@@ -313,7 +317,7 @@ private fun ClassicMainScaffold(
                         actions = actions
                     )
                 } else {
-                    MiuixTopAppBar(title = topBar.title, color = color, scrollBehavior = scrollBehavior, actions = actions)
+                    MiuixTopAppBar(title = topBar.title, modifier = Modifier.pageHeading(topBar.title), color = color, scrollBehavior = scrollBehavior, actions = actions)
                 }
             }
         },
@@ -365,7 +369,7 @@ private fun MaterialMainScaffold(
         topBar = {
             if (topBar != null) {
                 M3TopAppBar(
-                    title = { M3Text(text = topBar.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    title = { M3Text(text = topBar.title, modifier = Modifier.semantics { heading() }, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     navigationIcon = {
                         if (topBar.onBack != null) {
                             M3IconButton(onClick = topBar.onBack) {

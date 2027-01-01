@@ -67,6 +67,7 @@ import com.eggfine.hypergo.ui.screens.LocalOpenSetting
 import kotlinx.coroutines.delay
 import java.util.Date
 import kotlin.math.roundToInt
+import androidx.compose.runtime.saveable.rememberSaveable
 
 @Composable
 internal fun ClockPage(
@@ -781,7 +782,7 @@ fun NetworkTypePage(
     onUpdate: ((StatusBarConfig) -> StatusBarConfig) -> Unit,
     onImportFile: (String, Array<String>) -> Unit
 ) {
-    var expandTypeMap by remember { mutableStateOf(false) }
+    var expandTypeMap by rememberSaveable { mutableStateOf(false) }
     val replace = LocalReplaceWithUndo.current
 
     HyperGoPageList(

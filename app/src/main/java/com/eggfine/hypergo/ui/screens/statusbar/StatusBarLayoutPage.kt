@@ -53,6 +53,7 @@ import com.eggfine.hypergo.ui.designsystem.LocalReplaceWithUndo
 import com.eggfine.hypergo.ui.preview.PreviewScene
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import androidx.compose.runtime.saveable.rememberSaveable
 
 /** Where a status icon can be hidden, in the order of the tabs. Also the groups of the icon settings in the catalog. */
 private val ICON_PLACES = listOf(R.string.icon_place_status_bar, R.string.icon_place_control_center)
@@ -206,7 +207,7 @@ fun IconArrangementPage(
     modifier: Modifier = Modifier,
     onUpdate: ((StatusBarConfig) -> StatusBarConfig) -> Unit
 ) {
-    var expandOrder by remember { mutableStateOf(false) }
+    var expandOrder by rememberSaveable { mutableStateOf(false) }
     val replace = LocalReplaceWithUndo.current
     val slotLabelMap = StatusBarCatalog.allIconSlots.associate { it.slot to stringResource(it.labelRes) }
 

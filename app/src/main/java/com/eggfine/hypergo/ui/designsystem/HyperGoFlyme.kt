@@ -37,6 +37,7 @@ import com.eggfine.flymex.FlymeOrderSheet
 import com.eggfine.flymex.FlymePicker
 import com.eggfine.flymex.FlymePickerItem
 import com.eggfine.flymex.FlymeScaffold
+import com.eggfine.flymex.FlymeSection
 import com.eggfine.flymex.FlymeTexts
 import com.eggfine.flymex.FlymeTheme
 import com.eggfine.flymex.FlymeTimeSheet
@@ -53,6 +54,8 @@ import java.time.LocalTime
 import java.util.zip.ZipFile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 
 // What stands between HyperGO and the components of FlymeX, which know nothing of this app: its words, apps, sounds and Material colours.
 
@@ -151,6 +154,10 @@ internal fun HyperGoFlymeScaffold(
 
 /** For what shows a touch with FlymeIconPress. In a layer of its own, otherwise the card below would turn paler as well. */
 internal fun Modifier.flymePressLayer() = graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+
+/** The title of a group of rows, which a screen reader can jump to. */
+@Composable
+internal fun HyperGoFlymeSection(label: String) = FlymeSection(label, Modifier.semantics { heading() })
 
 /** Shows a string resource as a message of the page, with a tick when something is done. */
 @Composable

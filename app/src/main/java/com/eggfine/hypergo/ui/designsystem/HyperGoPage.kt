@@ -1,5 +1,6 @@
 package com.eggfine.hypergo.ui.designsystem
 
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Spacer
@@ -9,9 +10,16 @@ import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
@@ -36,7 +44,9 @@ import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.eggfine.hypergo.data.UiStyle
 import kotlinx.coroutines.delay
@@ -70,6 +80,22 @@ private const val HIGHLIGHT_DURATION_MS = 2_400L
 
 /** Below this window height a fixed preview would leave too little room for the settings. */
 private val MIN_WINDOW_HEIGHT_FOR_PINNING = 480.dp
+
+/** What the camera and the navigation buttons take at the left and the right while the phone lies on its side. */
+@Composable
+internal fun sidePadding(): PaddingValues = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal).asPaddingValues()
+
+/** Keeps a bar clear of [sidePadding], without what is around it has already kept clear of. */
+@Composable
+internal fun Modifier.clearOfSides(): Modifier = windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+
+/** The padding of a list that fills the width of the screen. Its rows stay clear of [sidePadding], the background does not. */
+@Composable
+internal fun listPadding(top: Dp, bottom: Dp): PaddingValues {
+    val sides = sidePadding()
+    val direction = LocalLayoutDirection.current
+    return PaddingValues(sides.calculateStartPadding(direction), top, sides.calculateEndPadding(direction), bottom)
+}
 
 /** What the bars of a page cover at the top and the bottom of the window, for what scrolls the page by itself. */
 internal val LocalPageBars = compositionLocalOf { PaddingValues() }
@@ -105,6 +131,7 @@ fun HyperGoPageList(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .padding(sidePadding())
                         .padding(top = top, bottom = gap)
                 ) {
                     pinned()
@@ -115,7 +142,7 @@ fun HyperGoPageList(
                 modifier = modifier
                     .weight(1f)
                     .onGloballyPositioned { list = it },
-                contentPadding = PaddingValues(
+                contentPadding = listPadding(
                     top = if (keepInView) 0.dp else top,
                     bottom = contentPadding.calculateBottomPadding() + 24.dp
                 )

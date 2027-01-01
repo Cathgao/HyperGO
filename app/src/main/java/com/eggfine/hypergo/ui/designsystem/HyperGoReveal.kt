@@ -1,15 +1,13 @@
 package com.eggfine.hypergo.ui.designsystem
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.VisibilityThreshold
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,6 +18,8 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.IntSize
@@ -28,10 +28,8 @@ import androidx.compose.ui.unit.IntSize
 private val FlymeEnter = expandVertically(tween(400, easing = CubicBezierEasing(.2f, 0f, .2f, 1f)), Alignment.Top)
 private val FlymeExit = shrinkVertically(tween(350, easing = CubicBezierEasing(.4f, 0f, .4f, 1f)), Alignment.Top)
 
-private val Enter: EnterTransition =
-    expandVertically(HyperGoMotion.reveal(IntSize.VisibilityThreshold), Alignment.Top) + fadeIn(HyperGoMotion.fade())
-private val Exit: ExitTransition =
-    shrinkVertically(HyperGoMotion.reveal(IntSize.VisibilityThreshold), Alignment.Top) + fadeOut(HyperGoMotion.fade())
+private val Enter = expandVertically(HyperGoMotion.reveal(IntSize.VisibilityThreshold), Alignment.Top)
+private val Exit = shrinkVertically(HyperGoMotion.reveal(IntSize.VisibilityThreshold), Alignment.Top)
 
 /**
  * Rows that are only there while [visible], which another setting of the page decides. They come out from under what is
@@ -56,7 +54,10 @@ fun HyperGoReveal(visible: Boolean, content: @Composable ColumnScope.() -> Unit)
         exit = if (isFlyme) FlymeExit else Exit,
         label = "reveal"
     ) {
-        Box {
+        val alpha = if (isFlyme) null else transition.animateFloat({ HyperGoMotion.fade() }, "alpha") { if (it == EnterExitState.Visible) 1f else 0f }
+        // Not fadeIn and fadeOut, which draw the rows into a buffer of their own first. On the glass and miuix pages those
+        // buffers were empty for one frame where one group leaves as another one comes, so that the rows blinked.
+        Box(if (alpha == null) Modifier else Modifier.graphicsLayer { this.alpha = alpha.value; compositingStrategy = CompositingStrategy.ModulateAlpha }) {
             Column(if (visible) Modifier.fillMaxWidth() else Modifier.fillMaxWidth().clearAndSetSemantics {}, content = content)
             // Keeps touches from the rows, but not from the page.
             if (!visible) Box(Modifier.matchParentSize().pointerInput(Unit) {})

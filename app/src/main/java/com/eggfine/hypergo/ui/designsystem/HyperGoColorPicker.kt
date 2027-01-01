@@ -39,6 +39,7 @@ import com.eggfine.hypergo.data.UiStyle
 import top.yukonga.miuix.kmp.basic.HsvColorPicker
 import top.yukonga.miuix.kmp.basic.Text as MiuixText
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import androidx.compose.runtime.saveable.rememberSaveable
 
 /** A setting that holds a colour such as "#FFFFFF" or, with transparency, "#80FFFFFF". */
 @Composable
@@ -76,9 +77,9 @@ fun HyperGoBackgroundColorItem(
         close()
         onValueConfirm(color, light)
     }
-    var usual by remember { mutableStateOf(value) }
-    var light by remember { mutableStateOf(onLight) }
-    var editsLight by remember { mutableStateOf(false) }
+    var usual by rememberSaveable { mutableStateOf(value) }
+    var light by rememberSaveable { mutableStateOf(onLight) }
+    var editsLight by rememberSaveable { mutableStateOf(false) }
     if (light != null) {
         Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)) {
             HyperGoSegmentedTabs(
@@ -111,7 +112,7 @@ fun HyperGoBackgroundColorItem(
 /** A row with [codes], the first one in words as well. [picker] is the content of the window and gets what closes it. */
 @Composable
 private fun ColorItem(title: String, codes: List<String>, picker: @Composable ColumnScope.(close: () -> Unit) -> Unit) {
-    var showPicker by remember { mutableStateOf(false) }
+    var showPicker by rememberSaveable { mutableStateOf(false) }
 
     HyperGoActionItem(
         title = title,
@@ -147,7 +148,7 @@ private fun ColorPickerContent(
     below: (@Composable () -> Unit)? = null,
     onConfirm: (String) -> Unit
 ) {
-    var code by remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
+    var code by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
     val typedColor = parseColorCode(code.text)
     var color by remember { mutableStateOf(typedColor ?: parseColorCode(defaultValue) ?: Color.White) }
 

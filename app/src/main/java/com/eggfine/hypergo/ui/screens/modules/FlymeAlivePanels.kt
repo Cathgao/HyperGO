@@ -189,7 +189,7 @@ private fun Shape(bench: Bench, ball: Int, select: (Int) -> Unit) {
     val rows = PANELS.getValue(bench.series).shape
     if (AliveKnobs.hasScenes(bench.series)) {
         val bubble = bench.series == AliveSeries.BUBBLE
-        FlymeSection(stringResource(R.string.alive_make_place))
+        HyperGoFlymeSection(stringResource(R.string.alive_make_place))
         FlymeGroup {
             if (bubble) {
                 // From the largest to the smallest.

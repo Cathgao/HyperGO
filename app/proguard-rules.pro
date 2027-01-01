@@ -32,3 +32,8 @@
 -dontwarn androidx.recyclerview.**
 -dontwarn miui.systemui.**
 -dontwarn miuix.animation.**
+
+# Android keeps what an open page remembers over an update of HyperGO, and with it the names of these classes.
+# With another name the app would end at once when it is opened again.
+-keepnames class androidx.compose.** implements android.os.Parcelable
+-keepnames enum androidx.compose.**

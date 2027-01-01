@@ -59,6 +59,7 @@ import top.yukonga.miuix.kmp.preference.CheckboxPreference
 import top.yukonga.miuix.kmp.preference.RadioButtonLocation
 import top.yukonga.miuix.kmp.preference.RadioButtonPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import androidx.compose.runtime.saveable.rememberSaveable
 
 /**
  * A setting that holds one package name, or several separated by commas. The user picks apps from a
@@ -77,9 +78,10 @@ fun HyperGoAppPickerItem(
     onValueConfirm: (String) -> Unit
 ) {
     val context = LocalContext.current
-    var showPicker by remember { mutableStateOf(false) }
-    var showManualInput by remember { mutableStateOf(false) }
-    var manualStart by remember { mutableStateOf("") }
+    // The picker of Flyme does not keep what was ticked, so it does not open again by itself either.
+    var showPicker by if (LocalFlymeControls.current) remember { mutableStateOf(false) } else rememberSaveable { mutableStateOf(false) }
+    var showManualInput by rememberSaveable { mutableStateOf(false) }
+    var manualStart by rememberSaveable { mutableStateOf("") }
     val packages = remember(value) { InstalledApps.parsePackages(value) }
     var labels by remember(packages) { mutableStateOf(packages) }
     LaunchedEffect(packages) {
@@ -152,8 +154,8 @@ private fun ColumnScope.AppPickerContent(
     onConfirm: (List<String>) -> Unit
 ) {
     val context = LocalContext.current
-    var selected by remember { mutableStateOf(initial) }
-    var query by remember { mutableStateOf("") }
+    var selected by rememberSaveable { mutableStateOf(initial) }
+    var query by rememberSaveable { mutableStateOf("") }
 
     var loadCount by remember { mutableIntStateOf(0) }
     val permissionRequest = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { loadCount++ }
@@ -322,7 +324,7 @@ private fun ManualPackageInput(
     onDismiss: () -> Unit,
     onConfirm: (String) -> Unit
 ) {
-    var draft by remember(show) { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
+    var draft by rememberSaveable(show, stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
     HyperGoModalDialog(
         show = show,
         title = title,
