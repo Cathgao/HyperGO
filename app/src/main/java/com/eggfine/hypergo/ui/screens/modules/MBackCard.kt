@@ -33,6 +33,7 @@ import com.eggfine.flymex.FlymeCommand
 import com.eggfine.flymex.FlymeGroup
 import com.eggfine.flymex.FlymeToggle
 import com.eggfine.flymex.LocalFlymeTones
+import com.eggfine.hypergo.HyperGoApp
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.hook.core.GestureNavConfig
 import com.eggfine.hypergo.hook.core.MBackAction
@@ -43,6 +44,7 @@ import com.eggfine.hypergo.hook.rules.gesture.mBackInk
 import com.eggfine.hypergo.ui.designsystem.HyperGoSliderItem
 import kotlin.math.roundToInt
 import com.eggfine.hypergo.ui.designsystem.LocalHyperGoColors
+import com.eggfine.hypergo.ui.designsystem.LocalReplaceWithUndo
 import kotlinx.coroutines.delay
 
 @Composable
@@ -94,10 +96,13 @@ internal fun MBackCard(nav: GestureNavConfig, onUpdate: UpdateSystem, showSwitch
             )
             if (nav.mBackTap != MBackAction.BACK || nav.mBackHold != MBackAction.ASSISTANT ||
                 !nav.mBackHaptics || nav.mBackWidth != 80 || nav.mBackHoldMs != 0) {
+                val replace = LocalReplaceWithUndo.current
                 FlymeCommand(stringResource(R.string.restore_defaults)) {
-                    onUpdate.gestureNav {
-                        it.copy(mBackTap = MBackAction.BACK, mBackHold = MBackAction.ASSISTANT,
-                            mBackHaptics = true, mBackHoldMs = 0, mBackWidth = 80)
+                    replace(HyperGoApp.str(R.string.setting_restored_to_default, HyperGoApp.str(R.string.mback_title))) {
+                        onUpdate.gestureNav {
+                            it.copy(mBackTap = MBackAction.BACK, mBackHold = MBackAction.ASSISTANT,
+                                mBackHaptics = true, mBackHoldMs = 0, mBackWidth = 80)
+                        }
                     }
                 }
             }

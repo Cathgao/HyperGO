@@ -589,6 +589,7 @@
     <string name="segment_line_break">後ろで改行</string>
     <string name="segment_edit_code">コードで編集</string>
     <string name="segment_edit_code_summary">コピーして共有したり、他の人のスタイルを貼り付けたりできます</string>
+    <string name="segment_code">テキストのコード</string>
     <string name="segment_code_copied">コピーしました</string>
     <string name="segment_code_paste">貼り付け</string>
     <string name="segment_code_empty">表示する内容がありません</string>
@@ -1715,6 +1716,7 @@
     <string name="list_separator">、</string>
     <string name="undo">元に戻す</string>
     <string name="change_undone">元に戻しました</string>
+    <string name="change_undone_more">元に戻しました。その前の変更も元に戻せます</string>
     <string name="view">表示</string>
     <string name="system_framework">システムフレームワーク</string>
 
@@ -1800,6 +1802,8 @@
 
     <!-- Presets -->
     <string name="preset_applied">適用しました: %1$s</string>
+    <string name="item_replaced">置き換えました: %1$s</string>
+    <string name="item_removed">削除しました: %1$s</string>
     <string name="show_icons_hidden">表示するアイコン（非表示: %1$s件）</string>
 
     <!-- Home page, feature pages and their sections -->

@@ -94,6 +94,7 @@ import com.eggfine.hypergo.ui.designsystem.LocalHighlightedRow
 import com.eggfine.hypergo.ui.designsystem.LocalHyperGoFeedback
 import com.eggfine.hypergo.ui.designsystem.LocalOnHighlightShown
 import com.eggfine.hypergo.ui.designsystem.LocalPageCovered
+import com.eggfine.hypergo.ui.designsystem.LocalReplaceWithUndo
 import com.eggfine.hypergo.ui.designsystem.PageBackHandler
 import com.eggfine.hypergo.ui.designsystem.pushedBack
 import com.eggfine.hypergo.ui.festive.rememberFestivity
@@ -203,7 +204,13 @@ private fun HyperGoAppContent(
         val message = state.feedback ?: return@LaunchedEffect
         viewModel.consumeFeedback()
         snackbarScope.launch {
-            if (showSnackbar(message)) viewModel.undoLastChange()
+            var isTapped = false
+            try {
+                isTapped = showSnackbar(message)
+            } finally {
+                if (message.canUndo && !isTapped) viewModel.endUndoOffer(message.undoId)
+            }
+            if (isTapped) viewModel.undoLastChange(message.undoId)
         }
     }
 
@@ -309,7 +316,8 @@ private fun HyperGoAppContent(
     HyperGoTheme(appearance = appearance, themeMode = themeMode) {
         CompositionLocalProvider(
             LocalOnHighlightShown provides viewModel::consumeHighlightedItem,
-            LocalHyperGoFeedback provides showFeedback
+            LocalHyperGoFeedback provides showFeedback,
+            LocalReplaceWithUndo provides viewModel::replace
         ) {
             val navigationBarHeight = when {
                 state.activeSubPage != null || version.isOpen -> 0.dp

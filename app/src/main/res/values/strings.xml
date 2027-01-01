@@ -589,6 +589,7 @@
     <string name="segment_line_break">New line after it</string>
     <string name="segment_edit_code">Edit as code</string>
     <string name="segment_edit_code_summary">Copy it to share your style, or paste one from others</string>
+    <string name="segment_code">Styled text code</string>
     <string name="segment_code_copied">Copied</string>
     <string name="segment_code_paste">Paste</string>
     <string name="segment_code_empty">There is nothing to show yet</string>
@@ -1715,6 +1716,7 @@
     <string name="list_separator">", "</string>
     <string name="undo">Undo</string>
     <string name="change_undone">Change undone</string>
+    <string name="change_undone_more">Undone. The change before it can be undone as well</string>
     <string name="view">View</string>
     <string name="system_framework">System framework</string>
 
@@ -1800,6 +1802,8 @@
 
     <!-- Presets -->
     <string name="preset_applied">Applied: %1$s</string>
+    <string name="item_replaced">Replaced: %1$s</string>
+    <string name="item_removed">Removed: %1$s</string>
     <string name="show_icons_hidden">Visible icons (%1$s hidden)</string>
 
     <!-- Home page, feature pages and their sections -->

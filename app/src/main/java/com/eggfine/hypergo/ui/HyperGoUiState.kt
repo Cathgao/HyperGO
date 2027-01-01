@@ -36,7 +36,12 @@ sealed interface FullLog {
 }
 
 /** A short message at the bottom of the screen, optionally with an undo button. */
-data class HyperGoMessage(val text: String, val canUndo: Boolean = false)
+data class HyperGoMessage(
+    val text: String,
+    val canUndo: Boolean = false,
+    /** The step of the [UndoHistory] that the button takes back. */
+    val undoId: Int = 0
+)
 
 /** A switch that was turned on for the first time and waits for the user to accept its risk. */
 data class RiskPrompt(val setting: RiskySetting)

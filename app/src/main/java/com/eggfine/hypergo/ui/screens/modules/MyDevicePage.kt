@@ -64,6 +64,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.eggfine.hypergo.HyperGoApp
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.CustomLight
 import com.eggfine.hypergo.data.LightEffect
@@ -87,10 +88,12 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoSliderItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoTextInputItem
 import com.eggfine.hypergo.ui.designsystem.LocalIsDarkTheme
+import com.eggfine.hypergo.ui.designsystem.LocalReplaceWithUndo
 import com.eggfine.hypergo.ui.designsystem.formatColorCode
 import com.eggfine.hypergo.ui.designsystem.parseColorCode
 import com.eggfine.hypergo.ui.light.canMove
 import com.eggfine.hypergo.ui.light.everyFrame
+import com.eggfine.hypergo.ui.screens.LIGHT_PALETTES
 import com.eggfine.hypergo.ui.screens.LightPalettes
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
@@ -112,6 +115,7 @@ fun MyDevicePage(
     val style = config.myDevice
     val context = LocalContext.current
     fun update(change: MyDeviceConfig.() -> MyDeviceConfig) = onUpdate { it.copy(myDevice = it.myDevice.change()) }
+    val replace = LocalReplaceWithUndo.current
 
     var importing by rememberSaveable { mutableStateOf(MyDeviceConfig.REMOTE_FILE_BACKGROUND) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -149,7 +153,11 @@ fun MyDevicePage(
 
         item {
             HyperGoSectionTitle(stringResource(R.string.device_looks))
-            HyperGoCard { DeviceLooks(style) { look -> update { withLook(look) } } }
+            HyperGoCard {
+                DeviceLooks(style) { look ->
+                    replace(HyperGoApp.str(R.string.preset_applied, HyperGoApp.str(look.labelRes))) { update { withLook(look.config) } }
+                }
+            }
             Spacer(Modifier.height(6.dp))
         }
 
@@ -287,17 +295,22 @@ fun MyDevicePage(
                             if (lights.isNotEmpty()) {
                                 HyperGoDivider()
                                 WorkshopLights(style, lights) { light ->
-                                    update {
-                                        copy(
-                                            scene = if (light.base == LightEffect.FLOW) DeviceScene.FLOW else DeviceScene.REFRACTION,
-                                            backgroundColors = light.colors, sceneShape = light.shape, backgroundSpeed = light.shape.speed
-                                        )
+                                    replace(HyperGoApp.str(R.string.preset_applied, light.name)) {
+                                        update {
+                                            copy(
+                                                scene = if (light.base == LightEffect.FLOW) DeviceScene.FLOW else DeviceScene.REFRACTION,
+                                                backgroundColors = light.colors, sceneShape = light.shape, backgroundSpeed = light.shape.speed
+                                            )
+                                        }
                                     }
                                 }
                             }
                         }
                         HyperGoDivider()
-                        LightPalettes(style.backgroundColors, count = 4) { v -> update { copy(backgroundColors = v) } }
+                        LightPalettes(style.backgroundColors, count = 4) { v ->
+                            val name = HyperGoApp.str(R.string.light_palette, LIGHT_PALETTES.indexOf(v) + 1)
+                            replace(HyperGoApp.str(R.string.preset_applied, name)) { update { copy(backgroundColors = v) } }
+                        }
                         val labels = listOf(R.string.zone_top_right, R.string.zone_bottom_right, R.string.zone_bottom_left, R.string.zone_top_left)
                         // The lights of the system start at the top right; people read from the top left.
                         val shown = when {
@@ -449,7 +462,9 @@ fun MyDevicePage(
         isNew = edited?.first == style.rows.size,
         onDismiss = { edited = null },
         onDelete = { index ->
-            update { copy(rows = rows.filterIndexed { i, _ -> i != index }) }
+            replace(HyperGoApp.str(R.string.item_removed, style.rows[index].title)) {
+                update { copy(rows = rows.filterIndexed { i, _ -> i != index }) }
+            }
             edited = null
         },
         onSave = { index, row ->

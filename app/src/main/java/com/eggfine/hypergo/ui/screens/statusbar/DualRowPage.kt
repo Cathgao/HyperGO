@@ -49,6 +49,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import com.eggfine.hypergo.HyperGoApp
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.hook.core.DualRowLayout
 import com.eggfine.hypergo.hook.core.DualRowPreset
@@ -67,6 +68,7 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoSliderItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoStatusBarLivePreview
 import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
 import com.eggfine.hypergo.ui.designsystem.LocalHyperGoColors
+import com.eggfine.hypergo.ui.designsystem.LocalReplaceWithUndo
 import com.eggfine.hypergo.ui.designsystem.StatusBarLayoutDirection
 import com.eggfine.hypergo.ui.preview.text
 import kotlin.math.roundToInt
@@ -121,6 +123,7 @@ fun DualRowPage(
     var selected by remember { mutableStateOf<RowItem?>(null) }
     fun update(change: (DualRowLayout) -> DualRowLayout) =
         onUpdate { it.copy(dualRowLayoutCode = change(it.dualRowLayout).encode()) }
+    val replace = LocalReplaceWithUndo.current
     val fused = if (config.fusedIconEnabled) config.slotsInFusedIcon else null
 
     HyperGoPageList(
@@ -172,7 +175,9 @@ fun DualRowPage(
                     HyperGoActionItem(
                         title = stringResource(preset.labelRes),
                         trailingText = if (layout == preset.layout) stringResource(R.string.state_on) else null,
-                        onClick = { update { preset.layout } }
+                        onClick = {
+                            replace(HyperGoApp.str(R.string.preset_applied, HyperGoApp.str(preset.labelRes))) { update { preset.layout } }
+                        }
                     )
                 }
             }
@@ -203,9 +208,10 @@ fun DualRowPage(
     }
 
     val item = selected
+    val name = item?.label(layout, fused) ?: ""
     HyperGoBottomSheet(
         show = item != null,
-        title = item?.label(layout, fused) ?: "",
+        title = name,
         onDismiss = { selected = null }
     ) {
         var shown by remember { mutableStateOf(item) }
@@ -219,7 +225,7 @@ fun DualRowPage(
             onTextChange = { id, code -> update { it.withText(id, code) } },
             onDelete = { id ->
                 selected = null
-                update { it.withoutText(id) }
+                replace(HyperGoApp.str(R.string.item_removed, name)) { update { it.withoutText(id) } }
             }
         )
     }

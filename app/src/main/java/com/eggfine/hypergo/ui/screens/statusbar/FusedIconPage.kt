@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.eggfine.hypergo.HyperGoApp
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.hook.core.FusedIconPreset
 import com.eggfine.hypergo.hook.core.FusedIconState
@@ -52,6 +53,7 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoStatusBarLivePreview
 import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoVisualStyleSelector
 import com.eggfine.hypergo.ui.designsystem.LocalHyperGoFeedback
+import com.eggfine.hypergo.ui.designsystem.LocalReplaceWithUndo
 import com.eggfine.hypergo.ui.designsystem.VisualStyleOption
 import com.eggfine.hypergo.ui.designsystem.parseColorCode
 import com.eggfine.hypergo.ui.preview.FusedIconPreview
@@ -133,6 +135,7 @@ fun FusedIconPage(
     var sample by rememberSaveable { mutableIntStateOf(0) }
     fun change(edit: (FusedIconStyle) -> FusedIconStyle) =
         onUpdate { it.copy(fusedIconCode = edit(it.fusedIconStyle).encode()) }
+    val replace = LocalReplaceWithUndo.current
 
     HyperGoPageList(
         contentPadding = contentPadding,
@@ -175,7 +178,10 @@ fun FusedIconPage(
                     },
                     selectedIndex = FusedIconPreset.entries.indexOfFirst { it.style == style },
                     columns = 3,
-                    onSelect = { index -> change { FusedIconPreset.entries[index].style } }
+                    onSelect = { index ->
+                        val preset = FusedIconPreset.entries[index]
+                        replace(HyperGoApp.str(R.string.preset_applied, HyperGoApp.str(preset.labelRes))) { change { preset.style } }
+                    }
                 )
             }
             Spacer(Modifier.height(6.dp))
@@ -284,7 +290,11 @@ fun FusedIconPage(
             Spacer(Modifier.height(6.dp))
         }
 
-        item { ShareCard(style) { shared -> change { shared } } }
+        item {
+            ShareCard(style) { shared ->
+                replace(HyperGoApp.str(R.string.item_replaced, HyperGoApp.str(R.string.fused_icon))) { change { shared } }
+            }
+        }
     }
 }
 

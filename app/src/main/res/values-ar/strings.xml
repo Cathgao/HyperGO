@@ -589,6 +589,7 @@
     <string name="segment_line_break">سطر جديد بعده</string>
     <string name="segment_edit_code">تحرير كرمز</string>
     <string name="segment_edit_code_summary">انسخه لمشاركة نمطك أو الصق نمط غيرك</string>
+    <string name="segment_code">رمز النص المنسّق</string>
     <string name="segment_code_copied">تم النسخ</string>
     <string name="segment_code_paste">لصق</string>
     <string name="segment_code_empty">لا يوجد ما يُعرض بعد</string>
@@ -1715,6 +1716,7 @@
     <string name="list_separator">"، "</string>
     <string name="undo">تراجع</string>
     <string name="change_undone">تم التراجع عن التغيير</string>
+    <string name="change_undone_more">تم التراجع، ويمكن التراجع عن التغيير السابق أيضًا</string>
     <string name="view">عرض</string>
     <string name="system_framework">إطار عمل النظام</string>
 
@@ -1800,6 +1802,8 @@
 
     <!-- Presets -->
     <string name="preset_applied">تم التطبيق: ⁨%1$s⁩</string>
+    <string name="item_replaced">تم الاستبدال: ⁨%1$s⁩</string>
+    <string name="item_removed">تمت الإزالة: ⁨%1$s⁩</string>
     <string name="show_icons_hidden">الرموز الظاهرة (المخفي: ⁨%1$s⁩)</string>
 
     <!-- Home page, feature pages and their sections -->

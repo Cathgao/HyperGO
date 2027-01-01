@@ -589,6 +589,7 @@
     <string name="segment_line_break">Danach neue Zeile</string>
     <string name="segment_edit_code">Als Code bearbeiten</string>
     <string name="segment_edit_code_summary">Zum Teilen kopieren oder einen fremden Stil einfügen</string>
+    <string name="segment_code">Code des Textes</string>
     <string name="segment_code_copied">Kopiert</string>
     <string name="segment_code_paste">Einfügen</string>
     <string name="segment_code_empty">Noch nichts anzuzeigen</string>
@@ -1715,6 +1716,7 @@
     <string name="list_separator">", "</string>
     <string name="undo">Rückgängig</string>
     <string name="change_undone">Rückgängig gemacht</string>
+    <string name="change_undone_more">Rückgängig gemacht. Die Änderung davor lässt sich ebenfalls rückgängig machen</string>
     <string name="view">Ansehen</string>
     <string name="system_framework">System-Framework</string>
 
@@ -1800,6 +1802,8 @@
 
     <!-- Presets -->
     <string name="preset_applied">Angewendet: %1$s</string>
+    <string name="item_replaced">Ersetzt: %1$s</string>
+    <string name="item_removed">Entfernt: %1$s</string>
     <string name="show_icons_hidden">Sichtbare Symbole (%1$s ausgeblendet)</string>
 
     <!-- Home page, feature pages and their sections -->
