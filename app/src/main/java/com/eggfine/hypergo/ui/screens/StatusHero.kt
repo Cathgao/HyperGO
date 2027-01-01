@@ -63,6 +63,7 @@ import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.CustomLight
 import com.eggfine.hypergo.data.LightEffect
 import com.eggfine.hypergo.data.ModuleScopes
+import com.eggfine.hypergo.data.OsVersion
 import com.eggfine.hypergo.data.UiStyle
 import com.eggfine.hypergo.ui.HyperGoUiState
 import com.eggfine.hypergo.ui.ModuleStatus
@@ -85,6 +86,8 @@ import com.eggfine.hypergo.ui.light.canMove
 import com.eggfine.hypergo.ui.light.customInk
 import com.eggfine.hypergo.ui.light.everyFrame
 import com.eggfine.hypergo.ui.light.statusInk
+import com.eggfine.hypergo.ui.isSystemNewer
+import com.eggfine.hypergo.ui.setupStepsDone
 import com.eggfine.hypergo.ui.status
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.Card
@@ -97,7 +100,8 @@ internal class StatusActions(
     val onShowReason: () -> Unit,
     val onResume: () -> Unit,
     val onCheckAgain: () -> Unit,
-    val onAddScopes: () -> Unit
+    val onAddScopes: () -> Unit,
+    val onRebootPhone: () -> Unit
 )
 
 private class StatusText(
@@ -136,6 +140,44 @@ private fun statusText(state: HyperGoUiState, actions: StatusActions): StatusTex
     }
 
     ModuleStatus.TRIPPED -> notWorkingText(state, actions)
+
+    ModuleStatus.WAITING -> if (state.setupStepsDone != null) {
+        // The step that is left is explained below.
+        StatusText(
+            title = stringResource(R.string.status_waiting),
+            details = stringResource(R.string.status_waiting_details)
+        )
+    } else {
+        StatusText(
+            title = stringResource(R.string.status_waiting),
+            details = stringResource(R.string.status_waiting_system_details),
+            action = stringResource(R.string.reboot_phone_with_confirm),
+            onAction = actions.onRebootPhone
+        )
+    }
+
+    ModuleStatus.OUTDATED -> StatusText(
+        title = stringResource(if (state.isSystemNewer) R.string.status_other_version else R.string.status_old_version),
+        details = stringResource(
+            if (state.isSystemNewer) R.string.status_other_version_details else R.string.status_old_version_details
+        ),
+        action = stringResource(R.string.reboot_phone_with_confirm),
+        onAction = actions.onRebootPhone
+    )
+
+    ModuleStatus.SILENT -> StatusText(
+        title = stringResource(R.string.status_silent),
+        details = stringResource(R.string.status_silent_details),
+        action = stringResource(R.string.reboot_phone_with_confirm),
+        onAction = actions.onRebootPhone
+    )
+
+    ModuleStatus.STOPPED -> StatusText(
+        title = stringResource(R.string.status_stopped),
+        details = stringResource(R.string.status_stopped_details),
+        action = stringResource(R.string.status_show_reason),
+        onAction = actions.onShowReason
+    )
 
     ModuleStatus.PAUSED -> StatusText(
         title = stringResource(R.string.status_paused),
@@ -180,24 +222,29 @@ internal fun notWorkingTitle(state: HyperGoUiState): String = stringResource(
 @Composable
 internal fun StatusHero(state: HyperGoUiState, actions: StatusActions) {
     val text = statusText(state, actions)
+    val os = remember { OsVersion.read() }
+    val warning = if (os.isHyperOs4) null else stringResource(R.string.unsupported_system_version_summary, os.name)
     val season = LocalFestivity.current?.takeIf { state.status == ModuleStatus.ACTIVE }
     Box(Modifier.fillMaxWidth().festivalTouch(season)) {
-        StatusContent(state, text)
+        StatusContent(state, text, warning)
     }
 }
 
 @Composable
-private fun StatusContent(state: HyperGoUiState, text: StatusText) {
+private fun StatusContent(state: HyperGoUiState, text: StatusText, warning: String?) {
     when {
-        LocalUiStyle.current == UiStyle.NATIVE -> MaterialStatus(state.status, text)
+        LocalUiStyle.current == UiStyle.NATIVE -> MaterialStatus(state.status, text, warning)
         // The graphic is part of the light behind the page.
-        LocalIsOnLight.current -> Column(
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = 172.dp)
-                .padding(start = 24.dp, end = 24.dp, bottom = 16.dp)
-        ) {
-            MiuixStatusText(state.status, text, titleSize = 44.sp, detailSize = 15.sp, cornerRadius = 20)
+        LocalIsOnLight.current -> Column(Modifier.padding(horizontal = 24.dp)) {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 172.dp)
+                    .padding(bottom = 16.dp)
+            ) {
+                MiuixStatusText(state.status, text, titleSize = 44.sp, detailSize = 15.sp, cornerRadius = 20)
+            }
+            if (warning != null) SystemWarning(warning, 15.sp, Modifier.padding(bottom = 16.dp))
         }
 
         // The words lie on the card and not in it: a button that a new status brings into a card
@@ -224,17 +271,31 @@ private fun StatusContent(state: HyperGoUiState, text: StatusText) {
                     .matchParentSize()
                     .onGloballyPositioned { if (tree != null) field?.placeTree(tree, it) }
             ) { Light(look, Modifier.fillMaxSize(), festivity = festivity) }
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 174.dp)
-                    .padding(20.dp)
-            ) {
-                MiuixStatusText(state.status, text, titleSize = 30.sp, detailSize = 14.sp, cornerRadius = 16)
+            Column(Modifier.padding(horizontal = 20.dp)) {
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 174.dp)
+                        .padding(vertical = 20.dp)
+                ) {
+                    MiuixStatusText(state.status, text, titleSize = 30.sp, detailSize = 14.sp, cornerRadius = 16)
+                }
+                if (warning != null) SystemWarning(warning, 14.sp, Modifier.padding(bottom = 20.dp))
             }
         }
     }
 }
+
+/** Below the graphic, as it is too long to stand next to it. */
+@Composable
+private fun SystemWarning(text: String, size: TextUnit, modifier: Modifier) = Text(
+    text = text,
+    fontSize = size,
+    lineHeight = size * 1.4f,
+    fontWeight = FontWeight.Medium,
+    color = MiuixTheme.colorScheme.onSurface,
+    modifier = modifier.fillMaxWidth()
+)
 
 /** A part of the line stays free for the graphic at its end. */
 private const val TEXT_WIDTH = 0.8f
@@ -344,7 +405,7 @@ private fun StatusTitle(text: String, style: TextStyle, modifier: Modifier = Mod
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun MaterialStatus(status: ModuleStatus, text: StatusText) {
+private fun MaterialStatus(status: ModuleStatus, text: StatusText, warning: String?) {
     val colors = MaterialTheme.colorScheme
     val container: Color
     val onContainer: Color
@@ -356,7 +417,7 @@ private fun MaterialStatus(status: ModuleStatus, text: StatusText) {
             accent = colors.primary; onAccent = colors.onPrimary
         }
 
-        ModuleStatus.TRIPPED -> {
+        ModuleStatus.TRIPPED, ModuleStatus.WAITING, ModuleStatus.OUTDATED, ModuleStatus.SILENT, ModuleStatus.STOPPED -> {
             container = colors.errorContainer; onContainer = colors.onErrorContainer
             accent = colors.error; onAccent = colors.onError
         }
@@ -373,7 +434,7 @@ private fun MaterialStatus(status: ModuleStatus, text: StatusText) {
     }
     val shape = when (status) {
         ModuleStatus.CONNECTING, ModuleStatus.ACTIVE -> MaterialShapes.Cookie12Sided
-        ModuleStatus.TRIPPED -> MaterialShapes.SoftBurst
+        ModuleStatus.TRIPPED, ModuleStatus.WAITING, ModuleStatus.OUTDATED, ModuleStatus.SILENT, ModuleStatus.STOPPED -> MaterialShapes.SoftBurst
         ModuleStatus.PAUSED -> MaterialShapes.Circle
         ModuleStatus.INACTIVE -> MaterialShapes.Clover4Leaf
     }.toShape()
@@ -422,6 +483,10 @@ private fun MaterialStatus(status: ModuleStatus, text: StatusText) {
                 if (text.wish != null) {
                     Spacer(Modifier.height(6.dp))
                     M3Text(text = text.wish, style = MaterialTheme.typography.titleSmall)
+                }
+                if (warning != null) {
+                    Spacer(Modifier.height(6.dp))
+                    M3Text(text = warning, style = MaterialTheme.typography.titleSmall)
                 }
                 if (text.action != null) {
                     Spacer(Modifier.height(14.dp))
@@ -519,7 +584,7 @@ internal fun StatusShape(
             }
             val lines = when (status) {
                 ModuleStatus.CONNECTING, ModuleStatus.ACTIVE -> if (festivity != null) TREE_MARK else RUNNING_MARK
-                ModuleStatus.TRIPPED -> WARNING_MARK
+                ModuleStatus.TRIPPED, ModuleStatus.WAITING, ModuleStatus.OUTDATED, ModuleStatus.SILENT, ModuleStatus.STOPPED -> WARNING_MARK
                 ModuleStatus.PAUSED -> PAUSED_MARK
                 ModuleStatus.INACTIVE -> CROSS_MARK
             }

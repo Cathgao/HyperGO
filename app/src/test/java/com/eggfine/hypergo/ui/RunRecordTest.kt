@@ -42,6 +42,7 @@ class RunRecordTest {
         system = system,
         framework = FrameworkStatus(isBound = true, apiVersion = REQUIRED_API),
         frameworkChecked = true,
+        hookReportsRead = true,
         hookReports = HookReports(processes.toList(), emptyList(), paused),
         nativeHomeFuseTripped = launcher
     )

@@ -103,7 +103,7 @@ internal class WifiStaticIpBridge(
                 HookLogger.warn(
                     module,
                     "wifi_static_ip_bridge_error",
-                    "op=$op err=${t.javaClass.simpleName}:${t.message.orEmpty()}"
+                    "op=$op err=${t.javaClass.simpleName}:${t.message.orEmpty().replace(ADDRESS, "<ip>")}"
                 )
                 writeActionReply(
                     reply,
@@ -350,7 +350,7 @@ internal class WifiStaticIpBridge(
             HookLogger.info(
                 module,
                 "wifi_static_ip_applied",
-                "ssid=${snap.ssid} ip=$targetIp/${snap.prefixLength} gw=${snap.gateway} disableRandMac=$disableRandomMac"
+                "prefix=${snap.prefixLength} disableRandMac=$disableRandomMac"
             )
             val result = if (disableRandomMac) {
                 WirelessAdbBridgeResult.STATIC_APPLIED_DEVICE_MAC
@@ -362,7 +362,7 @@ internal class WifiStaticIpBridge(
             HookLogger.warn(
                 module,
                 "wifi_static_ip_save_failed",
-                "ssid=${snap.ssid} ip=$targetIp reason=${saveError.debugText}"
+                "reason=${saveError.debugText}"
             )
             writeActionReply(reply, saveError)
         }
@@ -395,10 +395,10 @@ internal class WifiStaticIpBridge(
         applyIpAssignmentToConfig(wifiConfig, isStatic = false, staticIpConfig = null)
         val saveError = saveWifiConfigurationBlocking(wm, wifiConfig)
         if (saveError == null) {
-            HookLogger.info(module, "wifi_dhcp_restored", "ssid=${snap.ssid}")
+            HookLogger.info(module, "wifi_dhcp_restored")
             writeActionReply(reply, BridgeReply(WirelessAdbBridgeResult.DHCP_RESTORED, snap.ssid))
         } else {
-            HookLogger.warn(module, "wifi_dhcp_restore_failed", "ssid=${snap.ssid} reason=${saveError.debugText}")
+            HookLogger.warn(module, "wifi_dhcp_restore_failed", "reason=${saveError.debugText}")
             writeActionReply(reply, saveError)
         }
     }
@@ -558,6 +558,8 @@ internal class WifiStaticIpBridge(
     }
 
     private companion object {
+        /** Left out of the log, which people attach to public issues. */
+        val ADDRESS = Regex("""\d{1,3}(\.\d{1,3}){3}""")
         const val RANDOMIZATION_NONE = 0
         const val SAVE_CALLBACK_TIMEOUT_MS = 3000L
     }

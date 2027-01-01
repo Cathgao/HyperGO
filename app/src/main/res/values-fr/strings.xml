@@ -17,6 +17,7 @@
     <string name="root_access_required">Accès root requis</string>
     <string name="root_required_message_installed">Le redémarrage des applis nécessite l’accès root. Autorisez HyperGO dans %1$s, puis réessayez.</string>
     <string name="root_required_message">Le redémarrage des applis nécessite l’accès root. Autorisez HyperGO dans SukiSU Ultra, KernelSU, APatch ou Magisk, puis réessayez.</string>
+    <string name="root_reboot_instead">Sans accès root, redémarrez vous-même le téléphone : vos modifications prendront effet de la même façon.</string>
     <string name="open_root_manager">Ouvrir %1$s</string>
     <string name="action_got_it">OK</string>
     <string name="later">Plus tard</string>
@@ -347,6 +348,8 @@
     <string name="clear">Effacer</string>
     <string name="ok">OK</string>
     <string name="valid_range">Plage valide : %1$s</string>
+    <string name="slider_input_invalid">Saisissez un nombre</string>
+    <string name="slider_input_adjusted">Sera réglé sur %1$s</string>
     <string name="default_value">Par défaut</string>
     <string name="move_up">Monter</string>
     <string name="move_down">Descendre</string>
@@ -408,7 +411,7 @@
     <string name="reset_all_settings">Réinitialiser tous les paramètres</string>
     <string name="reset_status_bar_message">Toutes les options de la barre d’état reviendront immédiatement à leur valeur par défaut.</string>
     <string name="reset">Réinitialiser</string>
-    <string name="reset_all_message">Toutes les options de la barre d’état, du système et des applis reviendront à leur valeur par défaut.</string>
+    <string name="reset_all_message">Toutes les options de la barre d’état, du système et des applis reviendront à leur valeur par défaut. Vos modèles « Mon appareil », vos lumières et fonds d’écran Alive, ainsi que les polices et images importées sont conservés.</string>
     <string name="reset_all">Tout réinitialiser</string>
 
     <!-- About screen -->
@@ -795,7 +798,10 @@
     <string name="low_speed_threshold">Masquer en dessous de ce débit</string>
     <string name="general_rules">Général</string>
     <string name="ignore_system_icon_hiding">Afficher les icônes masquées dans Paramètres</string>
+    <string name="ignore_system_icon_hiding_summary">HyperOS masque par défaut l’alarme ainsi que les téléphones, tablettes, ordinateurs, TV, voitures, enceintes, lunettes et caméras associés</string>
     <string name="maximum_notification_icons">Nombre max. d’icônes de notification</string>
+    <string name="notif_icons_off">Le système n’affiche aucune icône de notification</string>
+    <string name="notif_icons_off_summary">Les réglages ci-dessous qui les concernent sont donc sans effet. Touchez pour ouvrir les paramètres du système, puis modifiez « Nombre d’icônes de notification affichées » dans « Personnaliser l’affichage des icônes ».</string>
     <string name="notif_two_lines">Icônes de notification sur deux lignes</string>
     <string name="notif_two_lines_summary">Plus petites, à côté de l’heure, toutes tant qu’il y a de la place</string>
     <string name="notif_icon_size">Taille des icônes sur deux lignes</string>
@@ -1553,7 +1559,7 @@
     <string name="run_export_device">Téléphone et versions</string>
     <string name="run_export_device_summary">Modèle, système, LSPosed, HyperGO</string>
     <string name="run_export_settings">Vos réglages HyperGO</string>
-    <string name="run_export_settings_summary">Avec vos textes, sans polices ni images</string>
+    <string name="run_export_settings_summary">Listes et textes personnels : seulement leur nombre. Les textes de l’horloge et des deux lignes sont inclus, pas les polices ni les images</string>
     <string name="run_export_results">Résultats de chaque app</string>
     <string name="run_export_log">Journal complet</string>
     <string name="run_export_log_summary">Nécessite root. Le reste s’exporte sans</string>
@@ -1859,6 +1865,17 @@
     <string name="status_not_working_details">Le système diffère peut-être des versions connues\nLe reste n’est pas concerné</string>
     <string name="page_may_not_work">Un élément de cette page est peut-être sans effet</string>
     <string name="status_show_reason">Voir pourquoi</string>
+    <string name="status_waiting">À redémarrer</string>
+    <string name="status_waiting_details">HyperGO est activé dans LSPosed\nRedémarrez le téléphone pour le charger</string>
+    <string name="status_waiting_system_details">HyperGO n’est pas encore actif dans le framework système\nRedémarrez le téléphone pour l’y lancer</string>
+    <string name="status_old_version">Ancienne version</string>
+    <string name="status_old_version_details">Le système utilise encore l’ancien HyperGO\nRedémarrez le téléphone pour passer au nouveau</string>
+    <string name="status_other_version">Autre version</string>
+    <string name="status_other_version_details">Le système utilise une autre version de HyperGO\nRedémarrez le téléphone pour utiliser celle installée</string>
+    <string name="status_silent">Inactif</string>
+    <string name="status_silent_details">HyperGO n’a pas démarré dans le système\nIl s’arrête après plusieurs démarrages ratés\nRedémarrez le téléphone, puis vérifiez</string>
+    <string name="status_stopped">Arrêté</string>
+    <string name="status_stopped_details">Le démarrage du téléphone a échoué plusieurs fois\nHyperGO ne touche plus au framework système</string>
     <string name="status_paused">En pause</string>
     <string name="status_paused_details">Aucune fonction n’est active\nVos réglages sont conservés</string>
     <string name="status_resume">Réactiver</string>

@@ -7,6 +7,7 @@ import com.eggfine.hypergo.ui.catalog.ConfigSnapshot
 private val PAGES_OF_STRATEGY: Map<String, List<HyperGoSubPage>> = mapOf(
     "statusbar_battery" to listOf(BATTERY, BATTERY_INFO, FONT),
     "statusbar_mobile_type_and_visibility" to listOf(MOBILE, NETWORK_TYPE),
+    "statusbar_real_signal_level" to listOf(MOBILE),
     "statusbar_clock_and_font" to listOf(CLOCK, FONT),
     "statusbar_dual_row" to listOf(DUAL_ROW),
     "statusbar_island_and_strong_toast" to listOf(HYPERISLAND),
@@ -23,6 +24,7 @@ private val PAGES_OF_STRATEGY: Map<String, List<HyperGoSubPage>> = mapOf(
     "statusbar_stacked_mobile_icon" to listOf(STACKED_SIGNAL, NETWORK_TYPE),
     "statusbar_tap_gesture" to listOf(TAP_GESTURES),
     "statusbar_row_layout" to listOf(LAYOUT, CLOCK),
+    "statusbar_row_margins" to listOf(LAYOUT),
     "statusbar_icon_extras" to listOf(DUAL_ROW, BATTERY_INFO),
     "statusbar_wifi_icon" to listOf(WIFI),
     "systemui_gesture_and_nav" to listOf(GESTURE_BAR, BACK_GESTURE, RECENTS, FLYME),
@@ -121,8 +123,29 @@ private val PAGES_OF_STRATEGY: Map<String, List<HyperGoSubPage>> = mapOf(
     "system_settings_integration" to listOf(SYSTEM_SETTINGS, DISPLAY_SOUND, PERMISSIONS)
 )
 
+/** Parts that only serve the others. They have no page, and nobody needs to read about them. */
+internal val PARTS_WITHOUT_PAGE = setOf(
+    "system_bridge",
+    "key_actions",
+    "bar_touches",
+    "touched_window",
+    "home_native_config_bridge",
+    "flyme_icons",
+    "flyme_ring_bridge",
+    "flyme_window_look_sidebar"
+)
+
 /** The pages whose settings the feature with this ID takes care of. */
 fun pagesOf(featureId: String): List<HyperGoSubPage> = PAGES_OF_STRATEGY[featureId].orEmpty()
+
+/** The list of pages for a feature without any, by the app it works in, so that what goes wrong with it is still seen. */
+internal fun listOfPagesFor(packageName: String): HyperGoSubPage = when (packageName) {
+    "com.android.systemui" -> STATUS_BAR
+    "com.miui.home" -> HOME_GESTURES
+    "com.miui.securitycenter" -> PRIVACY
+    "system", "com.android.settings", "com.android.phone" -> SYSTEM
+    else -> APPS
+}
 
 /**
  * What a feature is for, where it shares its page with others and is always installed, so that it follows a change

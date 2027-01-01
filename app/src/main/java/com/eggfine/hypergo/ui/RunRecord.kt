@@ -127,11 +127,16 @@ class RunRecord(
         private fun pageStates(
             packageName: String, processes: List<ProcessReport>, config: ConfigSnapshot, active: Map<HyperGoSubPage, Int>
         ): List<PageState> =
-            processes.flatMap { it.features }.flatMap { feature ->
-                val pages = pagesOf(feature.id)
-                val inUse = if (isWanted(feature.id, config)) pages.filter { (active[it] ?: 0) > 0 } else emptyList()
+            processes.flatMap { it.features }.filter { it.id !in PARTS_WITHOUT_PAGE }.flatMap { feature ->
+                val known = pagesOf(feature.id)
+                val pages = known.ifEmpty { listOf(listOfPagesFor(packageName)) }
+                val inUse = when {
+                    // Nobody can tell whether one without a page is in use, so it is shown as it is.
+                    known.isEmpty() -> pages
+                    isWanted(feature.id, config) -> pages.filter { (active[it] ?: 0) > 0 }
+                    else -> emptyList()
+                }
                 when {
-                    pages.isEmpty() -> emptyList()
                     feature.state == State.OFF -> listOf(PageState(pages.first(), State.OFF, null))
                     // Some always look for their place. That only matters when a setting of them is in use.
                     inUse.isEmpty() && !feature.state.isFailure -> listOf(PageState(pages.first(), State.OFF, null))

@@ -4,6 +4,7 @@ import com.eggfine.hypergo.data.RunningTargetInfo
 import com.eggfine.hypergo.hook.core.HookReport
 import com.eggfine.hypergo.hook.core.SystemBridge
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
@@ -34,7 +35,7 @@ data class HookReports(
          * system, or it is an older version there until the phone restarts.
          */
         suspend fun read(): HookReports? = withContext(Dispatchers.IO) {
-            val reports = SystemBridge.readReports() ?: return@withContext null
+            val reports = askAgain(ask = SystemBridge::readReports) ?: return@withContext null
             val targets = Framework.readRunningTargets()
             val running = targets.mapTo(HashSet()) { it.pid }
             HookReports(
@@ -46,7 +47,16 @@ data class HookReports(
             )
         }
 
-        private const val SYSTEM = "system"
+        internal const val SYSTEM = "system"
+
+        /** A single call can get lost while the phone is busy, so silence only counts when it lasts. */
+        private const val ASK_AGAIN_MS = 500L
+
+        internal suspend fun <T : Any> askAgain(waitMs: Long = ASK_AGAIN_MS, ask: () -> T?): T? =
+            ask() ?: run {
+                delay(waitMs)
+                ask()
+            }
 
         internal fun parseProcess(json: JSONObject) = ProcessReport(
             packageName = json.getString("package"),

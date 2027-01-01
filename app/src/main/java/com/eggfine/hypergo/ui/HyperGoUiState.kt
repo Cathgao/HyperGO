@@ -101,6 +101,8 @@ data class HyperGoUiState(
     val stars: Int? = null,
     /** What the hooked apps report; `null` while the system does not answer. */
     val hookReports: HookReports? = null,
+    /** False until the system had its chance to answer. */
+    val hookReportsRead: Boolean = false,
     val nativeHomeFuseTripped: Boolean = false,
     val terminalOutput: String = "",
     val prefsSnapshot: Map<String, Any?> = emptyMap(),
@@ -110,6 +112,8 @@ data class HyperGoUiState(
     val shareDraft: ShareDraft? = null,
     val importDraft: ImportDraft? = null,
     val needsRootAuthPrompt: Boolean = false,
+    /** Whether that is about a restart, which the user can also do by hand. */
+    val canRebootInstead: Boolean = false,
     val installedRootManager: InstalledRootManager? = null,
     val highlightedRow: HighlightedRow? = null,
     /** Pages for hardware this phone does not have. They say so, and are not suggested anywhere. */
