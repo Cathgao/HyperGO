@@ -457,6 +457,8 @@
     <string name="search_placeholder">設定を検索</string>
     <string name="recent_pages">最近使った項目</string>
     <string name="suggested_pages">よく使われるページ</string>
+    <string name="home_presets">プリセットから始める</string>
+    <string name="home_presets_summary">相性のよい設定をまとめてオンにできます</string>
     <string name="pinned_items">固定済み</string>
     <string name="pin_to_home">トップページに固定</string>
     <string name="unpin_from_home">トップページの固定を解除</string>

@@ -35,6 +35,7 @@ import com.eggfine.hypergo.ui.MainLight
 import com.eggfine.hypergo.ui.designsystem.HyperGoScaffold
 import com.eggfine.hypergo.ui.designsystem.MainTopBar
 import com.eggfine.hypergo.ui.light.VersionLight
+import com.eggfine.hypergo.ui.search.SearchableFeature
 import com.eggfine.hypergo.ui.status
 import top.yukonga.miuix.kmp.basic.Scaffold as MiuixScaffold
 import top.yukonga.miuix.kmp.glass.GlassSearchOverlay
@@ -60,6 +61,15 @@ internal fun MainPages(
     val appearance = state.appearance
     val showsVersions = tab == HyperGoTab.ABOUT && version.isOpen
     val resources = LocalResources.current
+
+    val openFeature: (SearchableFeature) -> Unit = { feature ->
+        if (feature.opensPresets) {
+            viewModel.closeSearch()
+            onOpenPresets()
+        } else {
+            viewModel.openFeature(feature)
+        }
+    }
 
     BackHandler(enabled = showsVersions, onBack = version::close)
     // The glass search closes itself.
@@ -151,6 +161,7 @@ internal fun MainPages(
                 onAnswerSupportRequest = viewModel::answerSupportRequest,
                 onRebootPhone = { onRestart(RestartTarget.REBOOT) },
                 onOpenFeatures = { viewModel.selectTab(HyperGoTab.FEATURES) },
+                onOpenPresets = onOpenPresets,
                 onOpenSubPage = viewModel::openSubPage,
                 onOpenSubPageAt = viewModel::openSubPageAt,
                 onUpdateStatusBar = viewModel::updateStatusBar,
@@ -166,7 +177,7 @@ internal fun MainPages(
                 onOpenSearch = viewModel::openSearch,
                 onCloseSearch = viewModel::closeSearch,
                 onOpenSubPage = viewModel::openSubPage,
-                onOpenFeature = viewModel::openFeature,
+                onOpenFeature = openFeature,
                 onUpdateStatusBar = viewModel::updateStatusBar,
                 onUpdateSystem = viewModel::updateSystem
             )
@@ -225,7 +236,7 @@ internal fun MainPages(
                     query = query,
                     state = state,
                     onOpenPage = viewModel::openSubPage,
-                    onOpenFeature = viewModel::openFeature,
+                    onOpenFeature = openFeature,
                     onUpdateStatusBar = viewModel::updateStatusBar,
                     onUpdateSystem = viewModel::updateSystem
                 )

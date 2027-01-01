@@ -1,8 +1,10 @@
 package com.eggfine.hypergo.ui
 
+import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.ui.catalog.SettingCatalog
 import com.eggfine.hypergo.ui.search.FeatureSearchIndex
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -17,6 +19,15 @@ class ShortcutsTest {
             assertEquals(PinnedItem.Page(page), PinnedItem.fromKey("page:$page"))
         }
         assertEquals(PinnedItem.Page(HyperGoSubPage.FLYME), PinnedItem.fromKey("flyme_suite"))
+    }
+
+    @Test
+    fun `the presets are on the home page until a setting was changed`() {
+        val fresh = HyperGoUiState()
+        assertTrue(fresh.offersPresets)
+        assertFalse(fresh.copy(statusBar = StatusBarConfig(clockEnabled = true)).offersPresets)
+        // Back at the defaults, or changed by a version that did not take note of it.
+        assertFalse(fresh.copy(hasChangedSettings = true).offersPresets)
     }
 
     @Test

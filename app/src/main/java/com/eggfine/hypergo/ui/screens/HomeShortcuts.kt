@@ -49,6 +49,7 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.festive.catchesSnow
 import com.eggfine.hypergo.ui.designsystem.LocalUiStyle
 import com.eggfine.hypergo.ui.designsystem.icon
+import com.eggfine.hypergo.ui.designsystem.presetsIcon
 import com.eggfine.hypergo.ui.search.SearchableFeature
 import top.yukonga.miuix.kmp.basic.Icon as MiuixIcon
 import top.yukonga.miuix.kmp.basic.Text as MiuixText
@@ -102,6 +103,7 @@ internal fun FeatureRow(
     val resources = LocalResources.current
     val title = feature.title(resources)
     val place = feature.place(resources)
+    val icon = if (feature.opensPresets) presetsIcon else feature.targetPage.icon
     val entry = remember(feature, resources) {
         if (feature.isPage) null else SettingCatalog.find(feature.targetPage, title, feature.sectionRes, resources)
     }
@@ -115,7 +117,7 @@ internal fun FeatureRow(
     val switch = feature.switch
     if (switch != null && works) {
         HyperGoLinkedSwitchItem(
-            icon = feature.targetPage.icon,
+            icon = icon,
             title = title,
             summary = place,
             checked = switch.isOn(state.config),
@@ -128,7 +130,7 @@ internal fun FeatureRow(
         )
     } else {
         HyperGoNavEntryItem(
-            icon = feature.targetPage.icon,
+            icon = icon,
             title = title,
             trailingText = when {
                 unavailable != null -> stringResource(unavailable)

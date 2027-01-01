@@ -457,6 +457,8 @@
     <string name="search_placeholder">Rechercher un paramètre</string>
     <string name="recent_pages">Utilisés récemment</string>
     <string name="suggested_pages">Pour commencer</string>
+    <string name="home_presets">Commencer par un préréglage</string>
+    <string name="home_presets_summary">Des réglages bien assortis, activés en une fois</string>
     <string name="pinned_items">Épinglés</string>
     <string name="pin_to_home">Épingler à l’accueil</string>
     <string name="unpin_from_home">Détacher de l’accueil</string>

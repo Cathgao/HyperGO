@@ -457,6 +457,8 @@
     <string name="search_placeholder">Search settings</string>
     <string name="recent_pages">Recently used</string>
     <string name="suggested_pages">Good to start with</string>
+    <string name="home_presets">Start with a preset</string>
+    <string name="home_presets_summary">Settings that go well together, turned on in one go</string>
     <string name="pinned_items">Pinned</string>
     <string name="pin_to_home">Pin to the home page</string>
     <string name="unpin_from_home">Unpin from the home page</string>

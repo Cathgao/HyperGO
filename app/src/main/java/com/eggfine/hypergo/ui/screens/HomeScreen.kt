@@ -59,10 +59,12 @@ import com.eggfine.hypergo.ui.designsystem.HighlightedRow
 import com.eggfine.hypergo.ui.designsystem.HyperGoActionItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoCard
 import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
+import com.eggfine.hypergo.ui.designsystem.HyperGoNavEntryItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.LocalHyperGoFeedback
 import com.eggfine.hypergo.ui.designsystem.LocalIsOnLight
 import com.eggfine.hypergo.ui.designsystem.LocalUiStyle
+import com.eggfine.hypergo.ui.designsystem.presetsIcon
 import com.eggfine.hypergo.ui.festive.LocalFestivity
 import com.eggfine.hypergo.ui.festive.SnowyPage
 import com.eggfine.hypergo.ui.festive.catchesSnow
@@ -88,6 +90,7 @@ internal fun HomeScreen(
     onAnswerSupportRequest: (again: Boolean) -> Unit,
     onRebootPhone: () -> Unit,
     onOpenFeatures: () -> Unit,
+    onOpenPresets: () -> Unit,
     onOpenSubPage: (HyperGoSubPage) -> Unit,
     onOpenSubPageAt: (HyperGoSubPage, HighlightedRow) -> Unit,
     onUpdateStatusBar: ((StatusBarConfig) -> StatusBarConfig) -> Unit,
@@ -162,6 +165,17 @@ internal fun HomeScreen(
             if (recent.isNotEmpty()) PageTiles(R.string.recent_pages, recent, onOpenSubPage)
             val suggested = state.suggestedOnHome
             if (suggested.isNotEmpty()) PageTiles(R.string.suggested_pages, suggested, onOpenSubPage)
+            if (state.offersPresets) {
+                Spacer(Modifier.height(6.dp))
+                HyperGoCard(Modifier.catchesSnow()) {
+                    HyperGoNavEntryItem(
+                        icon = presetsIcon,
+                        title = stringResource(R.string.home_presets),
+                        summary = stringResource(R.string.home_presets_summary),
+                        onClick = onOpenPresets
+                    )
+                }
+            }
         }
     }
     SponsorSupportSheet(show = showSponsorSheet, onDismiss = { showSponsorSheet = false })

@@ -146,6 +146,8 @@ data class HyperGoUiState(
     val pinned: List<PinnedItem> = emptyList(),
     /** Pages opened last, newest first. */
     val recentPages: List<HyperGoSubPage> = emptyList(),
+    /** Whether the user ever changed a setting, also one that is back at its default. */
+    val hasChangedSettings: Boolean = false,
     val updateCheckEnabled: Boolean = true,
     /** `null` until the user decides, see [announcementsEnabled]. */
     val announcementsChoice: Boolean? = null,
@@ -264,6 +266,9 @@ data class HyperGoUiState(
         } else {
             (SUGGESTED_PAGES - uselessPages - recentPages.toSet() - pinned.map { it.page }.toSet()).take(RECENT_PAGES_ON_HOME)
         }
+
+    /** Who has changed something already knows their way. Settings from before this was noted count as well. */
+    val offersPresets: Boolean get() = !hasChangedSettings && modifiedSettings.isEmpty()
 
     /** What the search offers before anything is typed: the pages opened last, or those most people come for. */
     val recentInSearch: List<HyperGoSubPage> get() = (recentPages - uselessPages).take(RECENT_PAGES_ON_HOME)

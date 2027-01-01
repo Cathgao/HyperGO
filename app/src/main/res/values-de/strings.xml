@@ -457,6 +457,8 @@
     <string name="search_placeholder">Einstellungen durchsuchen</string>
     <string name="recent_pages">Zuletzt verwendet</string>
     <string name="suggested_pages">Für den Anfang</string>
+    <string name="home_presets">Mit einer Voreinstellung beginnen</string>
+    <string name="home_presets_summary">Aufeinander abgestimmte Einstellungen, auf einmal aktiviert</string>
     <string name="pinned_items">Angeheftet</string>
     <string name="pin_to_home">An die Startseite anheften</string>
     <string name="unpin_from_home">Von der Startseite lösen</string>

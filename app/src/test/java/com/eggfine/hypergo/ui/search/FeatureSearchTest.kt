@@ -93,8 +93,17 @@ class FeatureSearchTest {
         val words = FeatureSearchIndex.wordsIn(textsIn("values-zh-rCN"))
         for ((query, page) in listOf(
             "电池" to HyperGoSubPage.BATTERY, "时钟" to HyperGoSubPage.CLOCK, "时间" to HyperGoSubPage.CLOCK, "wifi" to HyperGoSubPage.WIFI,
-            "灵动岛" to HyperGoSubPage.HYPERISLAND, "小白条" to HyperGoSubPage.GESTURE_BAR, "融合" to HyperGoSubPage.FUSED_ICON
+            "超级岛" to HyperGoSubPage.HYPERISLAND, "小白条" to HyperGoSubPage.GESTURE_BAR, "融合" to HyperGoSubPage.FUSED_ICON
         )) assertEquals(query, page, FeatureSearchIndex.search(query, words).first().takeIf { it.isPage }?.targetPage)
+    }
+
+    @Test
+    fun `the presets come first when they are asked for`() {
+        val words = FeatureSearchIndex.wordsIn(textsIn("values-zh-rCN"))
+        for (query in listOf("方案", "预设", "一键", "去广告", "推荐方案")) {
+            assertTrue(query, FeatureSearchIndex.search(query, words).first().opensPresets)
+        }
+        assertTrue(FeatureSearchIndex.search("presets", FeatureSearchIndex.wordsIn(textsIn("values"))).first().opensPresets)
     }
 
     @Test

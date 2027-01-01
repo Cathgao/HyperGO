@@ -4,6 +4,7 @@
     <string name="search_kw_sb_row_offset_y">شريط الحالة تحريك رفع خفض لأعلى لأسفل إزاحة عمودية رأسية موضع الرموز الصف الارتفاع محاذاة لاعلى لاسفل ازاحة راسية</string>
     <string name="search_kw_sb_row_margin">شريط الحالة هامش يسار يمين الحافة المسافة الجوانب أعرض أطول عرض الساعة البطارية اعرض اطول حافة</string>
     <string name="search_kw_sb_dual_row">صفين صفان سطرين شريط الحالة تخطيط سحب التاريخ الاشعارات الطقس حرارة خارجية عظمى صغرى</string>
+    <string name="search_kw_presets">إعداد مسبق إعدادات مسبقة مقترحة بضغطة واحدة حزمة إزالة حظر الإعلانات بلا إعلانات اعلانات dynamic island</string>
     <string name="search_kw_fused_icon">مدمجة ايقونة بطارية اشارة حلقة كبسولة شحن 5G 4G</string>
     <string name="search_kw_hide_mi_share">مشاركة الأجهزة القريبة إخفاء اخفاء</string>
     <string name="search_kw_gesture_bar_lift">شريط الإيماءات حركة رسوم</string>

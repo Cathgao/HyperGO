@@ -96,6 +96,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
             birthday = prefs.birthday,
             festiveEnabled = prefs.festiveEnabled,
             predictiveBackEnabled = prefs.predictiveBackEnabled,
+            hasChangedSettings = prefs.hasChangedSettings,
             updateCheckEnabled = prefs.updateCheckEnabled,
             update = ProjectNews.knownUpdate(prefs),
             announcementsChoice = prefs.announcementsChoice,
@@ -505,8 +506,11 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                 maxFailures = system.engineering.safeModeFuseThreshold
             )
         }
-        localState.value = current.copy(statusBar = statusBar, system = system)
-        if (isChanged) save()
+        localState.value = current.copy(statusBar = statusBar, system = system, hasChangedSettings = current.hasChangedSettings || isChanged)
+        if (isChanged) {
+            prefs.hasChangedSettings = true
+            save()
+        }
     }
 
     /** Remembers when settings that need a restart changed, see [noticeRestarts]. */

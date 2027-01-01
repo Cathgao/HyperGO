@@ -42,6 +42,8 @@ data class SearchableFeature(
     val tab: HyperGoTab? = null,
     /** Stands for all of [targetPage], which has no row with this title. */
     val opensPage: Boolean = false,
+    /** Opens the sheet with the presets, which no page has. */
+    val opensPresets: Boolean = false,
     /** The themes of the app in which [targetPage] has the row, if not in all. */
     val themes: Set<AppTheme>? = null,
     /** Made from the catalog, see [FeatureSearchIndex.otherSettings]. */
@@ -54,7 +56,7 @@ data class SearchableFeature(
     }
 
     /** A page itself and not something on it. The results have these first, in a group of their own. */
-    val isPage: Boolean get() = opensPage && titleRes == targetPage.titleRes
+    val isPage: Boolean get() = opensPresets || opensPage && titleRes == targetPage.titleRes
 
     fun title(resources: Resources): String = title(textsOf(resources))
 
@@ -2914,7 +2916,7 @@ object FeatureSearchIndex {
 
     /** Every page of the features without a row above. */
     private fun otherPages(): List<SearchableFeature> {
-        val written = writtenRows.filter { it.isPage }.mapTo(HashSet()) { it.targetPage }
+        val written = writtenRows.filter { it.isPage && it.opensPage }.mapTo(HashSet()) { it.targetPage }
         return (HomeCategory.entries.map { it.page } + HomeCategory.settingPages - written).distinct().map { page ->
             SearchableFeature(
                 id = PinnedItem.Page(page).key,
@@ -3129,6 +3131,14 @@ object FeatureSearchIndex {
             targetPage = HyperGoSubPage.SHARE_SETTINGS,
             sectionRes = R.string.backup_and_reset,
             tab = HyperGoTab.SETTINGS
+        ),
+        SearchableFeature(
+            id = "app_presets",
+            titleRes = R.string.recommended_presets,
+            keywordsRes = R.string.search_kw_presets,
+            targetPage = HyperGoSubPage.MODIFIED,
+            tab = HyperGoTab.FEATURES,
+            opensPresets = true
         ),
         SearchableFeature(
             id = "app_changed_settings",

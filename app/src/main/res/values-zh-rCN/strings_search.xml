@@ -4,6 +4,7 @@
     <string name="search_kw_sb_row_offset_y">状态栏整体上移 下移 垂直偏移 图标位置 整行位置 高度对齐</string>
     <string name="search_kw_sb_row_margin">状态栏左右边距 两边距离 靠边 更长 更宽 宽度 时钟靠左 电量靠右 间距</string>
     <string name="search_kw_sb_dual_row">双排 两排 双行 第二排 状态栏布局 四区 拖动 时间在上通知在下 日期 天气 气温 最高气温 最低气温</string>
+    <string name="search_kw_presets">方案 预设 推荐 一键 套餐 配置 去广告 无广告 屏蔽广告 灵动岛 清爽</string>
     <string name="search_kw_fused_icon">融合 合并 图标 电池 电量 信号 双卡 Wi-Fi 一体 圆环 胶囊 充电 颜色 5G 4G 大小</string>
     <string name="search_kw_hide_mi_share">小米互传 互传 分享面板 附近设备 隐藏 去除</string>
     <string name="search_kw_gesture_bar_lift">小白条 提示线 手势条 上移 跟手 动画 回弹 iOS 动态</string>

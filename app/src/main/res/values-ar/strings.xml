@@ -457,6 +457,8 @@
     <string name="search_placeholder">البحث في الإعدادات</string>
     <string name="recent_pages">المستخدمة مؤخرًا</string>
     <string name="suggested_pages">صفحات للبدء</string>
+    <string name="home_presets">ابدأ بإعداد مسبق</string>
+    <string name="home_presets_summary">إعدادات متناسقة تُفعَّل دفعة واحدة</string>
     <string name="pinned_items">المثبّتة</string>
     <string name="pin_to_home">التثبيت في الصفحة الرئيسية</string>
     <string name="unpin_from_home">إلغاء التثبيت من الصفحة الرئيسية</string>
