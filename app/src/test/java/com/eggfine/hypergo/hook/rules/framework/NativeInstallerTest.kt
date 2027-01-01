@@ -39,6 +39,28 @@ class NativeInstallerTest {
         }
     }
 
+    @Test
+    fun `only the main user has Android's own one confirm an install`() {
+        assertEquals(android, confirmingInstaller(xiaomi, user = 0, isOn = true))
+        for (user in listOf(10, 999, null)) assertNull("$user", confirmingInstaller(xiaomi, user, isOn = true))
+        assertNull(confirmingInstaller(xiaomi, user = 0, isOn = false))
+        assertNull(confirmingInstaller("another.installer", user = 0, isOn = true))
+        assertNull(confirmingInstaller(null, user = 0, isOn = true))
+    }
+
+    @Test
+    fun `both installers of the system may remove apps, each for its own user, and nobody else`() {
+        val main = mapOf(android to 10_050, xiaomi to 10_049)
+        val second = mapOf(android to -1, xiaomi to 1_010_049)
+        assertTrue(isSystemInstaller(10_050, main::get))
+        assertTrue(isSystemInstaller(10_049, main::get))
+        assertTrue(isSystemInstaller(1_010_049, second::get))
+        assertFalse(isSystemInstaller(1_010_050, second::get))
+        assertFalse(isSystemInstaller(10_200, main::get))
+        assertFalse(isSystemInstaller(-1, second::get))
+        assertFalse(isSystemInstaller(10_050) { null })
+    }
+
     @Suppress("unused")
     private class Setting {
         private val installed = mutableSetOf<Int>()
