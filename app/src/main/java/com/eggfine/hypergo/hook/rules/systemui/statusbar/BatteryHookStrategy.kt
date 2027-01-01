@@ -1117,6 +1117,17 @@ class BatteryHookStrategy : HookStrategy {
                         return
                     }
                     val intervalMs = curCfg.batteryDetailRefreshSec.coerceIn(1, 10) * 1000L
+                    var pause = intervalMs
+                    try {
+                        if (!refresh(curCfg)) pause = maxOf(intervalMs, DETAIL_IDLE_RECHECK_MS)
+                    } finally {
+                        // One failure must not end the updates. A view that comes back starts them itself.
+                        if (detailTv.isAttachedToWindow) mainHandler.postDelayed(this, pause)
+                    }
+                }
+
+                /** Returns whether anyone can see it. */
+                private fun refresh(curCfg: StatusBarConfig): Boolean {
                     // Screen off, or the status bar hidden: skip the Binder/sysfs reads and the relayout.
                     // Ask the container: the battery itself is gone when its icon is hidden.
                     val pm = detailTv.context.getSystemService(PowerManager::class.java)
@@ -1125,8 +1136,7 @@ class BatteryHookStrategy : HookStrategy {
                         BesideClock.of(detailTv)?.isFadedOut != true
                     if (!visibleToUser) {
                         detachTempSubscription(detailTv)
-                        mainHandler.postDelayed(this, maxOf(intervalMs, DETAIL_IDLE_RECHECK_MS))
-                        return
+                        return false
                     }
                     val battery = readBattery(detailTv.context, batteryView).also { reading = it }
                     val needHwTemp = curCfg.batteryDetailShowTemp &&
@@ -1174,7 +1184,7 @@ class BatteryHookStrategy : HookStrategy {
                         detailTv.setTag(DETAIL_HW_TEMP_TAG, null)
                         updateBatteryDetailText(module, detailTv, batteryView, curCfg, battery, hwTempOverride = null)
                     }
-                    mainHandler.postDelayed(this, intervalMs)
+                    return true
                 }
             }
             detailTv.setTag(DETAIL_RUNNER_TAG, runner)

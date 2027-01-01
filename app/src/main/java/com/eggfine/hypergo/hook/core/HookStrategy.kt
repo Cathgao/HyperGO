@@ -27,6 +27,12 @@ interface HookStrategy {
     /** Set true for parts that only serve other ones, so that nobody needs to read about them. */
     val isInternal: Boolean get() = false
 
+    /** The classes of its own that have tasks for a `Handler`, so that it is known who fails there. */
+    val helpers: List<Class<*>> get() = emptyList()
+
+    /** What others should see in [config] once this feature was stopped, as it kept failing. */
+    fun switchedOff(config: StatusBarConfig): StatusBarConfig = config
+
     fun matchesProcess(processName: String?): Boolean {
         if (processName == null) return true
         if (matchAllSubProcesses) {
