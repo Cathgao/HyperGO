@@ -907,7 +907,8 @@
     <string name="block_silent_sota_component_updates_summary">系统应用不再在后台自动更新，也收不到其中的修复</string>
     <string name="filter_sota_by_package_name">只阻止指定应用的静默更新</string>
     <string name="filter_sota_by_package_name_hint">上面的开关关闭时生效</string>
-    <string name="version_check_spoofing">检查更新时使用的版本信息</string>
+    <string name="version_check_spoofing">查询其他机型的更新</string>
+    <string name="version_check_spoofing_summary">仅用于查看，不要安装其他机型的更新包</string>
     <string name="spoof_device_codename_mod_device">自定义机型代号</string>
     <string name="spoof_device_codename_mod_device_hint">留空使用本机代号，例如 pandora</string>
     <string name="spoof_android_version">自定义 Android 版本</string>
@@ -939,7 +940,9 @@
     <string name="skip_5_s_10_s_high">隐藏高危操作的倒计时</string>
     <string name="skip_5_s_10_s_high_summary">开启无障碍、USB 调试等权限时，无需再等 5 到 10 秒</string>
     <string name="skip_usb_install_blocking_and_accessibility">允许 USB 安装时无需确认</string>
-    <string name="skip_usb_install_blocking_and_accessibility_summary">也无需登录小米账号。同时阻止系统关闭你开启的无障碍服务</string>
+    <string name="skip_usb_install_blocking_and_accessibility_summary">也无需登录小米账号</string>
+    <string name="keep_accessibility_services_on">保持无障碍服务开启</string>
+    <string name="keep_accessibility_services_on_summary">系统不再关闭你开启的无障碍服务</string>
     <string name="block_app_launch_confirmation_dialogs">隐藏应用跳转确认弹窗</string>
     <string name="block_app_launch_confirmation_dialogs_summary">应用打开其他应用时不再询问</string>
     <string name="block_malicious_app_found_notifications">隐藏「发现恶意应用」通知</string>
@@ -960,9 +963,11 @@
     <string name="show_5g_toggle_in_mobile_data_detail_summary">长按控制中心的移动数据磁贴即可切换双卡 5G</string>
     <string name="dashboard_5g">使用 5G 网络</string>
     <string name="clean_up_sidebar_game_and_video">隐藏侧边栏和游戏工具箱广告</string>
-    <string name="clean_up_sidebar_game_and_video_summary">包括侧边栏推荐应用和游戏中心推广。同时取消视频工具箱的温度限制</string>
+    <string name="clean_up_sidebar_game_and_video_summary">包括侧边栏推荐应用和游戏中心推广</string>
     <string name="advanced_app_info_and_tap_launch">应用信息页显示更多详情</string>
     <string name="advanced_app_info_and_tap_launch_summary">包括安装包路径、UID 和 SDK 版本。点击图标可打开应用</string>
+    <string name="lift_video_toolbox_temperature_limit">取消视频工具箱的温度限制</string>
+    <string name="lift_video_toolbox_temperature_limit_summary">手机发热时，工具箱里的功能照常可用，手机可能更热</string>
     <string name="network_and_power_control_system_apps">允许限制系统应用联网和耗电</string>
     <string name="network_and_power_control_system_apps_summary">系统应用也能设置移动数据、Wi-Fi 和后台省电策略</string>
     <string name="unlock_bubble_notification_allowlist">允许所有应用使用气泡通知</string>
@@ -1216,7 +1221,9 @@
     <string name="sync_client_hints_when_switching_ua">切换桌面版网页时同步设备信息</string>
     <string name="sync_client_hints_when_switching_ua_summary">网站不再因为识别到手机而退回手机版</string>
     <string name="fix_back_button_and_disable_url">允许打开被浏览器拦截的网址</string>
-    <string name="fix_back_button_and_disable_url_summary">浏览器不再提醒钓鱼网站，请自行辨别。同时修复返回键有时无反应</string>
+    <string name="fix_back_button_and_disable_url_summary">浏览器不再提醒钓鱼网站，请自行辨别</string>
+    <string name="fix_browser_back_button">修复浏览器的返回键</string>
+    <string name="fix_browser_back_button_summary">解决有时按第一下没有反应的问题</string>
     <string name="enable_legacy_debug_and_staging_menu">显示浏览器调试菜单</string>
     <string name="enable_legacy_debug_and_staging_menu_summary">用于排查网页问题，包括切换到测试环境</string>
     <string name="skip_splash_screen_and_remove_themes">隐藏主题壁纸广告</string>
@@ -1399,7 +1406,9 @@
     <string name="unlock_bluetooth_pairing_pop_up_allowlist">允许更多蓝牙设备显示连接弹窗</string>
     <string name="unlock_bluetooth_pairing_pop_up_allowlist_summary">连接时在超级岛和半屏卡片中显示电量</string>
     <string name="better_airpods_battery_and_announcements">允许使用 AirPods 完整功能</string>
-    <string name="better_airpods_battery_and_announcements_summary">包括降噪、入耳检测和电量。同时允许耳机播报所有应用的通知</string>
+    <string name="better_airpods_battery_and_announcements_summary">包括降噪、入耳检测和电量</string>
+    <string name="read_out_notifications_from_every_app">允许耳机播报所有应用的通知</string>
+    <string name="read_out_notifications_from_every_app_summary">屏幕亮着时也会播报。需要先在耳机设置里开启通知播报</string>
     <string name="unlock_auracast_broadcast_audio">显示 Auracast 音频广播开关</string>
     <string name="unlock_auracast_broadcast_audio_summary">用于发送和接收蓝牙音频广播，耳机也要支持</string>
     <string name="wireless_recording_and_cross_device_audio">蓝牙收音</string>
@@ -1804,6 +1813,7 @@
     <string name="risk_signature_checks">系统会接受被修改或重新签名的安装包。恶意安装包可能顶替已安装的应用并读取其数据。请只安装来源可信的安装包，不需要时及时关闭。</string>
     <string name="risk_protected_apps">系统必需的应用也会变得可以卸载，删错可能导致手机无法开机。操作前请先备份数据。</string>
     <string name="risk_ota_validation">系统更新将不再检查所选安装包。机型不符或已损坏的包可能导致手机无法开机，刷入前请自行核对机型和版本。</string>
+    <string name="risk_other_model">系统更新会按你填写的机型查找更新。找到的更新包不适用于这部手机，安装后可能无法开机。仅用于查看，看完后请清空机型代号。</string>
     <string name="risk_older_patch">仅在手机显示的补丁日期被其他模块改过时使用。如果更新的安全补丁确实比手机现有的旧，安装后可能无法解锁手机里的数据，只能清除数据。更新前请先备份。</string>
     <string name="risk_thermal_limits">手机发热时系统不再降频或关闭应用，机身可能明显变烫，电池老化也会加快。使用时请留意温度。</string>
     <string name="risk_fixed_debug_port">同一网络中的任何设备都可以尝试连接调试端口。请只在可信网络中使用，用完后关闭。</string>

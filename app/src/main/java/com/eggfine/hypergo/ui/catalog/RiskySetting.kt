@@ -29,6 +29,10 @@ enum class RiskySetting(
         messageRes = R.string.risk_older_patch,
         isOn = { it.updater.allowOlderPatch }
     ),
+    OTHER_MODEL(
+        messageRes = R.string.risk_other_model,
+        isOn = { it.updater.spoofModDevice.isNotBlank() }
+    ),
     THERMAL_LIMITS(
         messageRes = R.string.risk_thermal_limits,
         isOn = { it.framework.disableThermalKillAndLimit }

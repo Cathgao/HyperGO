@@ -907,7 +907,8 @@
     <string name="block_silent_sota_component_updates_summary">システムアプリがバックグラウンドで更新されなくなり、更新に含まれる修正も届きません</string>
     <string name="filter_sota_by_package_name">指定したアプリのサイレント更新だけをブロック</string>
     <string name="filter_sota_by_package_name_hint">上のスイッチがオフのときに有効</string>
-    <string name="version_check_spoofing">更新の確認に使うバージョン情報</string>
+    <string name="version_check_spoofing">別の機種の更新を確認</string>
+    <string name="version_check_spoofing_summary">確認専用です。別の機種用のパッケージはインストールしないでください</string>
     <string name="spoof_device_codename_mod_device">機種のコードネームをカスタマイズ</string>
     <string name="spoof_device_codename_mod_device_hint">空欄の場合はこの端末のものを使用（例: pandora）</string>
     <string name="spoof_android_version">Androidのバージョンをカスタマイズ</string>
@@ -939,7 +940,9 @@
     <string name="skip_5_s_10_s_high">高リスク操作のカウントダウンを非表示</string>
     <string name="skip_5_s_10_s_high_summary">ユーザー補助やUSBデバッグなどを許可するときに、5～10秒待つ必要がなくなります</string>
     <string name="skip_usb_install_blocking_and_accessibility">確認なしのUSBインストールを許可</string>
-    <string name="skip_usb_install_blocking_and_accessibility_summary">Xiaomiアカウントへのログインも不要です。オンにしたユーザー補助サービスがシステムによってオフにされることも防ぎます</string>
+    <string name="skip_usb_install_blocking_and_accessibility_summary">Xiaomiアカウントへのログインも不要です</string>
+    <string name="keep_accessibility_services_on">ユーザー補助サービスをオンのままにする</string>
+    <string name="keep_accessibility_services_on_summary">オンにしたサービスがシステムによってオフにされなくなります</string>
     <string name="block_app_launch_confirmation_dialogs">アプリ起動の確認を非表示</string>
     <string name="block_app_launch_confirmation_dialogs_summary">アプリが別のアプリを開くときに、確認を求められなくなります</string>
     <string name="block_malicious_app_found_notifications">「悪意のあるアプリを検出」の通知を非表示</string>
@@ -960,9 +963,11 @@
     <string name="show_5g_toggle_in_mobile_data_detail_summary">コントロールセンターのモバイルデータタイルを長押ししてデュアル SIM の 5G を切り替え</string>
     <string name="dashboard_5g">5G を使用</string>
     <string name="clean_up_sidebar_game_and_video">サイドバーとゲームツールボックスの広告を非表示</string>
-    <string name="clean_up_sidebar_game_and_video_summary">サイドバーのおすすめアプリやゲームセンターの宣伝などを非表示にします。動画ツールボックスの温度制限もなくなります</string>
+    <string name="clean_up_sidebar_game_and_video_summary">サイドバーのおすすめアプリやゲームセンターの宣伝などを非表示にします</string>
     <string name="advanced_app_info_and_tap_launch">アプリ情報に詳しい項目を表示</string>
     <string name="advanced_app_info_and_tap_launch_summary">APKのパス、UID、SDKバージョンなどを表示します。アイコンをタップするとアプリが開きます</string>
+    <string name="lift_video_toolbox_temperature_limit">動画ツールボックスの温度制限を解除</string>
+    <string name="lift_video_toolbox_temperature_limit_summary">端末が熱くなっても機能を使い続けられます。端末がさらに熱くなることがあります</string>
     <string name="network_and_power_control_system_apps">システムアプリの通信とバッテリーの制限を許可</string>
     <string name="network_and_power_control_system_apps_summary">システムアプリにも、モバイルデータ、Wi-Fi、バックグラウンドの省電力を設定できます</string>
     <string name="unlock_bubble_notification_allowlist">全アプリのバブル通知を許可</string>
@@ -1216,7 +1221,9 @@
     <string name="sync_client_hints_when_switching_ua">PC版サイトへの切り替え時に端末情報を同期</string>
     <string name="sync_client_hints_when_switching_ua_summary">スマートフォンと判別されてモバイル版に戻されることがなくなります</string>
     <string name="fix_back_button_and_disable_url">ブラウザがブロックするURLを許可</string>
-    <string name="fix_back_button_and_disable_url_summary">フィッシングサイトの警告が表示されなくなるため、ご注意ください。「戻る」ボタンが反応しないことがある問題も修正します</string>
+    <string name="fix_back_button_and_disable_url_summary">フィッシングサイトの警告が表示されなくなるため、ご注意ください</string>
+    <string name="fix_browser_back_button">ブラウザの「戻る」ボタンを修正</string>
+    <string name="fix_browser_back_button_summary">最初の1回が反応しないことがある問題を修正します</string>
     <string name="enable_legacy_debug_and_staging_menu">ブラウザのデバッグメニューを表示</string>
     <string name="enable_legacy_debug_and_staging_menu_summary">ウェブページの問題を調べるときに使います。テスト環境への切り替えもできます</string>
     <string name="skip_splash_screen_and_remove_themes">テーマアプリの広告を非表示</string>
@@ -1399,7 +1406,9 @@
     <string name="unlock_bluetooth_pairing_pop_up_allowlist">より多くのBluetoothデバイスの接続ポップアップを許可</string>
     <string name="unlock_bluetooth_pairing_pop_up_allowlist_summary">接続時に、HyperIslandとハーフスクリーンカードにバッテリー残量を表示します</string>
     <string name="better_airpods_battery_and_announcements">AirPodsの全機能を許可</string>
-    <string name="better_airpods_battery_and_announcements_summary">ノイズコントロール、装着検出、バッテリー残量などを使えます。すべてのアプリの通知をイヤホンで読み上げることも許可します</string>
+    <string name="better_airpods_battery_and_announcements_summary">ノイズコントロール、装着検出、バッテリー残量などを使えます</string>
+    <string name="read_out_notifications_from_every_app">すべてのアプリの通知をイヤホンで読み上げる</string>
+    <string name="read_out_notifications_from_every_app_summary">画面がオンのときも読み上げます。先にイヤホンの設定で通知の読み上げをオンにしてください</string>
     <string name="unlock_auracast_broadcast_audio">Auracast音声配信のスイッチを表示</string>
     <string name="unlock_auracast_broadcast_audio_summary">Bluetooth音声配信の送信と受信に使います。イヤホン側の対応も必要です</string>
     <string name="wireless_recording_and_cross_device_audio">Bluetooth録音</string>
@@ -1804,6 +1813,7 @@
     <string name="risk_signature_checks">改変または再署名されたパッケージもインストールできるようになります。悪意のあるパッケージがインストール済みのアプリを置き換え、データを読み取るおそれがあります。信頼できる提供元のパッケージだけをインストールし、不要になったらオフにしてください。</string>
     <string name="risk_protected_apps">システムに必要なアプリも削除できるようになります。誤って削除すると端末が起動しなくなることがあります。先にデータをバックアップしてください。</string>
     <string name="risk_ota_validation">選択したパッケージの検証が行われなくなります。別の機種用や破損したパッケージをインストールすると、端末が起動しなくなることがあります。インストール前に機種とバージョンを確認してください。</string>
+    <string name="risk_other_model">入力した機種の更新を探すようになります。見つかった更新はこの端末用ではなく、インストールすると起動しなくなることがあります。確認だけに使い、終わったらコードネームを消してください。</string>
     <string name="risk_older_patch">他のモジュールがパッチの日付を変更している場合にのみ使用してください。更新のセキュリティパッチが端末より本当に古い場合、更新後にデータのロックを解除できなくなり、消去が必要になることがあります。先にデータをバックアップしてください。</string>
     <string name="risk_thermal_limits">端末が熱くなっても、速度の抑制やアプリの終了が行われなくなります。本体がかなり熱くなり、バッテリーの劣化が早まることがあります。温度に注意してください。</string>
     <string name="risk_fixed_debug_port">同じネットワーク上のどのデバイスからもデバッグポートへの接続を試せるようになります。信頼できるネットワークでのみ使用し、使い終わったらオフにしてください。</string>

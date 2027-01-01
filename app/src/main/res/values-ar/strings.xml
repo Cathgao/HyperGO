@@ -907,7 +907,8 @@
     <string name="block_silent_sota_component_updates_summary">لا تُحدَّث تطبيقات النظام في الخلفية، ولا تحصل على الإصلاحات المرفقة</string>
     <string name="filter_sota_by_package_name">منع التحديث الصامت لتطبيقات محددة فقط</string>
     <string name="filter_sota_by_package_name_hint">يسري عندما يكون المفتاح أعلاه متوقفًا</string>
-    <string name="version_check_spoofing">معلومات الإصدار عند البحث عن تحديثات</string>
+    <string name="version_check_spoofing">البحث عن تحديثات طُرز أخرى</string>
+    <string name="version_check_spoofing_summary">للاطلاع فقط. لا تثبّت حزمًا مخصصة لطُرز أخرى</string>
     <string name="spoof_device_codename_mod_device">تخصيص الاسم الرمزي للجهاز</string>
     <string name="spoof_device_codename_mod_device_hint">اتركه فارغًا لاستخدام اسم جهازك. مثال: pandora</string>
     <string name="spoof_android_version">تخصيص إصدار Android</string>
@@ -939,7 +940,9 @@
     <string name="skip_5_s_10_s_high">إخفاء العد التنازلي للإجراءات عالية المخاطر</string>
     <string name="skip_5_s_10_s_high_summary">لا انتظار من 5 إلى 10 ثوانٍ عند السماح بتسهيل الاستخدام أو تصحيح أخطاء USB وما شابههما</string>
     <string name="skip_usb_install_blocking_and_accessibility">السماح بالتثبيت عبر USB دون تأكيد</string>
-    <string name="skip_usb_install_blocking_and_accessibility_summary">لا يلزم أيضًا حساب Xiaomi. ويمنع النظام من إيقاف خدمات تسهيل الاستخدام التي فعّلتها</string>
+    <string name="skip_usb_install_blocking_and_accessibility_summary">لا يلزم أيضًا حساب Xiaomi</string>
+    <string name="keep_accessibility_services_on">إبقاء خدمات تسهيل الاستخدام مفعّلة</string>
+    <string name="keep_accessibility_services_on_summary">لن يوقف النظام الخدمات التي فعّلتها</string>
     <string name="block_app_launch_confirmation_dialogs">إخفاء تأكيد فتح التطبيقات</string>
     <string name="block_app_launch_confirmation_dialogs_summary">لا يظهر طلب تأكيد عندما يفتح تطبيقٌ تطبيقًا آخر</string>
     <string name="block_malicious_app_found_notifications">إخفاء إشعارات «تم العثور على تطبيق ضار»</string>
@@ -960,9 +963,11 @@
     <string name="show_5g_toggle_in_mobile_data_detail_summary">اضغط مطوّلاً على مربع بيانات الجوال في مركز التحكم لتبديل 5G للشريحتين</string>
     <string name="dashboard_5g">استخدام 5G</string>
     <string name="clean_up_sidebar_game_and_video">إخفاء إعلانات الشريط الجانبي وأدوات الألعاب</string>
-    <string name="clean_up_sidebar_game_and_video_summary">تشمل التطبيقات المقترحة وترويجات مركز الألعاب. ويرفع أيضًا حد الحرارة عن صندوق أدوات الفيديو</string>
+    <string name="clean_up_sidebar_game_and_video_summary">تشمل التطبيقات المقترحة وترويجات مركز الألعاب</string>
     <string name="advanced_app_info_and_tap_launch">إظهار تفاصيل أكثر في معلومات التطبيق</string>
     <string name="advanced_app_info_and_tap_launch_summary">تشمل مسار APK وUID وإصدارات SDK. انقر على الرمز لفتح التطبيق</string>
+    <string name="lift_video_toolbox_temperature_limit">رفع حد الحرارة عن صندوق أدوات الفيديو</string>
+    <string name="lift_video_toolbox_temperature_limit_summary">تبقى ميزاته متاحة عندما يسخن الهاتف، وقد ترتفع حرارته أكثر</string>
     <string name="network_and_power_control_system_apps">السماح بتقييد الشبكة والبطارية لتطبيقات النظام</string>
     <string name="network_and_power_control_system_apps_summary">يمكنك ضبط بيانات الجوال وWi-Fi وتوفير الطاقة في الخلفية لتطبيقات النظام أيضًا</string>
     <string name="unlock_bubble_notification_allowlist">السماح بإشعارات الفقاعات لكل التطبيقات</string>
@@ -1216,7 +1221,9 @@
     <string name="sync_client_hints_when_switching_ua">مزامنة معلومات الجهاز لمواقع سطح المكتب</string>
     <string name="sync_client_hints_when_switching_ua_summary">لا تعود المواقع إلى إصدار الجوال بسبب اكتشاف أنك تستخدم هاتفًا</string>
     <string name="fix_back_button_and_disable_url">السماح بعناوين الويب التي يحظرها المتصفح</string>
-    <string name="fix_back_button_and_disable_url_summary">لا يحذّرك المتصفح من مواقع التصيّد الاحتيالي، فتوخَّ الحذر. ويُصلح أيضًا زر الرجوع عندما لا يستجيب أحيانًا</string>
+    <string name="fix_back_button_and_disable_url_summary">لا يحذّرك المتصفح من مواقع التصيّد الاحتيالي، فتوخَّ الحذر</string>
+    <string name="fix_browser_back_button">إصلاح زر الرجوع في المتصفح</string>
+    <string name="fix_browser_back_button_summary">لحل مشكلة عدم استجابة الضغطة الأولى أحيانًا</string>
     <string name="enable_legacy_debug_and_staging_menu">إظهار قائمة تصحيح أخطاء المتصفح</string>
     <string name="enable_legacy_debug_and_staging_menu_summary">لاستكشاف مشاكل الصفحات. تشمل التبديل إلى بيئة الاختبار</string>
     <string name="skip_splash_screen_and_remove_themes">إخفاء إعلانات السمات</string>
@@ -1399,7 +1406,9 @@
     <string name="unlock_bluetooth_pairing_pop_up_allowlist">السماح بنوافذ الاتصال لمزيد من أجهزة البلوتوث</string>
     <string name="unlock_bluetooth_pairing_pop_up_allowlist_summary">تعرض مستوى البطارية في HyperIsland وفي بطاقة بنصف حجم الشاشة عند الاتصال</string>
     <string name="better_airpods_battery_and_announcements">السماح بميزات AirPods الكاملة</string>
-    <string name="better_airpods_battery_and_announcements_summary">تشمل التحكم في الضوضاء واكتشاف الأذن ومستويات البطارية. وتسمح أيضًا للسماعات بنطق إشعارات كل التطبيقات</string>
+    <string name="better_airpods_battery_and_announcements_summary">تشمل التحكم في الضوضاء واكتشاف الأذن ومستويات البطارية</string>
+    <string name="read_out_notifications_from_every_app">نطق إشعارات كل التطبيقات عبر السماعات</string>
+    <string name="read_out_notifications_from_every_app_summary">حتى أثناء تشغيل الشاشة. فعّل أولاً نطق الإشعارات في إعدادات السماعة</string>
     <string name="unlock_auracast_broadcast_audio">إظهار مفاتيح بث Auracast الصوتي</string>
     <string name="unlock_auracast_broadcast_audio_summary">لإرسال بث البلوتوث الصوتي واستقباله. يجب أن تدعمه سماعتك أيضًا</string>
     <string name="wireless_recording_and_cross_device_audio">التسجيل عبر البلوتوث</string>
@@ -1804,6 +1813,7 @@
     <string name="risk_signature_checks">سيقبل Android الحزم المعدّلة أو المعاد توقيعها. قد تستبدل حزمة ضارة تطبيقًا مثبّتًا وتقرأ بياناته. ثبّت الحزم من مصادر موثوقة فقط، وأوقف هذا الخيار عند انتهاء الحاجة إليه.</string>
     <string name="risk_protected_apps">يتيح هذا أيضًا إزالة تطبيقات يحتاجها النظام. قد تمنع إزالة التطبيق الخطأ الهاتف من الإقلاع. انسخ بياناتك احتياطيًا أولاً.</string>
     <string name="risk_ota_validation">لن يتحقق النظام من الحزمة التي تختارها. قد تمنع حزمة تالفة أو مخصصة لطراز آخر الهاتف من الإقلاع. تحقق من الطراز والإصدار بنفسك قبل التثبيت.</string>
+    <string name="risk_other_model">سيبحث الهاتف عن تحديثات الطراز الذي تدخله. هذه التحديثات غير مخصصة لهاتفك، وقد يمنعه تثبيتها من الإقلاع. استخدم ذلك للاطلاع فقط، ثم امسح الاسم الرمزي.</string>
     <string name="risk_older_patch">استخدمه فقط إذا غيّرت وحدة أخرى تاريخ التصحيح. إذا كان تصحيح الأمان في التحديث أقدم فعلاً من تصحيح الهاتف، فقد يتعذر فتح بياناتك بعد التحديث ويلزم مسحها. انسخ بياناتك احتياطيًا أولاً.</string>
     <string name="risk_thermal_limits">لن يبطئ النظام التطبيقات أو يغلقها عند ارتفاع حرارة الهاتف. قد يسخن الهاتف كثيرًا وتتقادم البطارية أسرع. راقب درجة الحرارة.</string>
     <string name="risk_fixed_debug_port">يمكن لأي جهاز على الشبكة نفسها محاولة الاتصال بمنفذ تصحيح الأخطاء. استخدم هذا الخيار على الشبكات الموثوقة فقط، وأوقفه بعد الانتهاء.</string>

@@ -1625,6 +1625,13 @@ object FeatureSearchIndex {
             isSwitch = true
         ),
         SearchableFeature(
+            id = "con_bt_read_notifs",
+            titleRes = R.string.read_out_notifications_from_every_app,
+            keywordsRes = R.string.search_kw_con_bt_read_notifs,
+            targetPage = HyperGoSubPage.BLUETOOTH_AUDIO,
+            isSwitch = true
+        ),
+        SearchableFeature(
             id = "con_bt_auracast",
             titleRes = R.string.unlock_auracast_broadcast_audio,
             keywordsRes = R.string.search_kw_con_bt_auracast,
@@ -2085,6 +2092,13 @@ object FeatureSearchIndex {
             isSwitch = true
         ),
         SearchableFeature(
+            id = "brw_back_key",
+            titleRes = R.string.fix_browser_back_button,
+            keywordsRes = R.string.search_kw_brw_back_key,
+            targetPage = HyperGoSubPage.BROWSER,
+            isSwitch = true
+        ),
+        SearchableFeature(
             id = "brw_debug_pre",
             titleRes = R.string.enable_legacy_debug_and_staging_menu,
             keywordsRes = R.string.search_kw_brw_debug_pre,
@@ -2254,6 +2268,13 @@ object FeatureSearchIndex {
             isSwitch = true
         ),
         SearchableFeature(
+            id = "sec_keep_a11y",
+            titleRes = R.string.keep_accessibility_services_on,
+            keywordsRes = R.string.search_kw_sec_keep_a11y,
+            targetPage = HyperGoSubPage.PERMISSIONS,
+            isSwitch = true
+        ),
+        SearchableFeature(
             id = "sec_chain_dialog",
             titleRes = R.string.block_app_launch_confirmation_dialogs,
             keywordsRes = R.string.search_kw_sec_chain_dialog,
@@ -2299,6 +2320,13 @@ object FeatureSearchIndex {
             id = "sec_app_info_geek",
             titleRes = R.string.advanced_app_info_and_tap_launch,
             keywordsRes = R.string.search_kw_sec_app_info_geek,
+            targetPage = HyperGoSubPage.PERMISSIONS,
+            isSwitch = true
+        ),
+        SearchableFeature(
+            id = "sec_video_heat",
+            titleRes = R.string.lift_video_toolbox_temperature_limit,
+            keywordsRes = R.string.search_kw_sec_video_heat,
             targetPage = HyperGoSubPage.PERMISSIONS,
             isSwitch = true
         ),

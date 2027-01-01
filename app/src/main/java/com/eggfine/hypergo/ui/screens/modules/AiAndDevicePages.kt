@@ -123,6 +123,13 @@ fun BluetoothHeadsetsPage(
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
+                    title = stringResource(R.string.read_out_notifications_from_every_app),
+                    summary = stringResource(R.string.read_out_notifications_from_every_app_summary),
+                    checked = config.connectAudio.btReadAllNotifications,
+                    onCheckedChange = { v -> onUpdate.connectAudio { it.copy(btReadAllNotifications = v) } }
+                )
+                HyperGoDivider()
+                HyperGoSwitchItem(
                     title = stringResource(R.string.unlock_auracast_broadcast_audio),
                     summary = stringResource(R.string.unlock_auracast_broadcast_audio_summary),
                     checked = config.connectAudio.btUnlockAuracast,

@@ -907,7 +907,8 @@
     <string name="block_silent_sota_component_updates_summary">System apps no longer update in the background, and miss the fixes that come with it</string>
     <string name="filter_sota_by_package_name">Block silent updates for selected apps only</string>
     <string name="filter_sota_by_package_name_hint">Applies when the switch above is off</string>
-    <string name="version_check_spoofing">Version info used to check for updates</string>
+    <string name="version_check_spoofing">Look up updates for other models</string>
+    <string name="version_check_spoofing_summary">Only for looking. Do not install packages for other models</string>
     <string name="spoof_device_codename_mod_device">Custom device codename</string>
     <string name="spoof_device_codename_mod_device_hint">Leave blank for your own, e.g. pandora</string>
     <string name="spoof_android_version">Custom Android version</string>
@@ -939,7 +940,9 @@
     <string name="skip_5_s_10_s_high">Hide the countdown for high-risk actions</string>
     <string name="skip_5_s_10_s_high_summary">No 5 to 10 second wait when you allow accessibility, USB debugging and similar</string>
     <string name="skip_usb_install_blocking_and_accessibility">Allow USB installs without confirmation</string>
-    <string name="skip_usb_install_blocking_and_accessibility_summary">No Xiaomi Account needed either. Also keeps the system from turning off accessibility services you enabled</string>
+    <string name="skip_usb_install_blocking_and_accessibility_summary">No Xiaomi Account needed either</string>
+    <string name="keep_accessibility_services_on">Keep accessibility services on</string>
+    <string name="keep_accessibility_services_on_summary">The system no longer turns off the services you enabled</string>
     <string name="block_app_launch_confirmation_dialogs">Hide app launch confirmations</string>
     <string name="block_app_launch_confirmation_dialogs_summary">No more prompt when one app opens another</string>
     <string name="block_malicious_app_found_notifications">Hide “Malicious app found” notifications</string>
@@ -960,9 +963,11 @@
     <string name="show_5g_toggle_in_mobile_data_detail_summary">Press and hold the Mobile Data tile in Control Center to switch 5G for both SIMs</string>
     <string name="dashboard_5g">Use 5G</string>
     <string name="clean_up_sidebar_game_and_video">Hide sidebar and game toolbox ads</string>
-    <string name="clean_up_sidebar_game_and_video_summary">Includes recommended apps and Game Center promos. Also lifts the video toolbox temperature limit</string>
+    <string name="clean_up_sidebar_game_and_video_summary">Includes recommended apps and Game Center promos</string>
     <string name="advanced_app_info_and_tap_launch">Show more details in app info</string>
     <string name="advanced_app_info_and_tap_launch_summary">Includes the APK path, UID and SDK versions. Tap the icon to open the app</string>
+    <string name="lift_video_toolbox_temperature_limit">Remove the video toolbox temperature limit</string>
+    <string name="lift_video_toolbox_temperature_limit_summary">Its features keep working while the phone is warm. The phone can get hotter</string>
     <string name="network_and_power_control_system_apps">Allow network and battery limits for system apps</string>
     <string name="network_and_power_control_system_apps_summary">Set mobile data, Wi-Fi and background power saving for system apps too</string>
     <string name="unlock_bubble_notification_allowlist">Allow bubble notifications for all apps</string>
@@ -1216,7 +1221,9 @@
     <string name="sync_client_hints_when_switching_ua">Sync device info when switching to desktop sites</string>
     <string name="sync_client_hints_when_switching_ua_summary">Sites no longer fall back to the mobile version because they detect a phone</string>
     <string name="fix_back_button_and_disable_url">Allow web addresses the browser blocks</string>
-    <string name="fix_back_button_and_disable_url_summary">The browser no longer warns about phishing sites, so be careful. Also fixes the back button sometimes not responding</string>
+    <string name="fix_back_button_and_disable_url_summary">The browser no longer warns about phishing sites, so be careful</string>
+    <string name="fix_browser_back_button">Fix the back button in the browser</string>
+    <string name="fix_browser_back_button_summary">For when the first press sometimes does nothing</string>
     <string name="enable_legacy_debug_and_staging_menu">Show the browser debug menu</string>
     <string name="enable_legacy_debug_and_staging_menu_summary">For troubleshooting pages. Includes switching to the test environment</string>
     <string name="skip_splash_screen_and_remove_themes">Hide Themes ads</string>
@@ -1399,7 +1406,9 @@
     <string name="unlock_bluetooth_pairing_pop_up_allowlist">Allow connection pop-ups for more Bluetooth devices</string>
     <string name="unlock_bluetooth_pairing_pop_up_allowlist_summary">Shows the battery level on HyperIsland and in a half-screen card when they connect</string>
     <string name="better_airpods_battery_and_announcements">Allow full AirPods features</string>
-    <string name="better_airpods_battery_and_announcements_summary">Includes noise control, ear detection and battery levels. Also lets headsets read out notifications from every app</string>
+    <string name="better_airpods_battery_and_announcements_summary">Includes noise control, ear detection and battery levels</string>
+    <string name="read_out_notifications_from_every_app">Read out notifications from every app</string>
+    <string name="read_out_notifications_from_every_app_summary">Also while the screen is on. Turn on reading out notifications in the settings of the headset first</string>
     <string name="unlock_auracast_broadcast_audio">Show the Auracast audio broadcast switches</string>
     <string name="unlock_auracast_broadcast_audio_summary">For sending and receiving Bluetooth audio broadcasts. Your headset must support it too</string>
     <string name="wireless_recording_and_cross_device_audio">Bluetooth recording</string>
@@ -1804,6 +1813,7 @@
     <string name="risk_signature_checks">Android will accept modified or re-signed packages. A malicious package could replace an installed app and read its data. Only install packages from sources you trust, and turn this off when you no longer need it.</string>
     <string name="risk_protected_apps">This also lets you remove apps the system needs. Removing the wrong one can keep the phone from starting. Back up your data first.</string>
     <string name="risk_ota_validation">The updater no longer checks the package you choose. A package for another model or a damaged one can keep the phone from starting. Check the model and version yourself before installing.</string>
+    <string name="risk_other_model">The updater will look for updates of the model you enter. They are not made for this phone, and installing one can keep it from starting. Only use this for looking, and clear the codename afterwards.</string>
     <string name="risk_older_patch">Only for phones on which another module changed the patch date. If the update really has an older security patch than the phone, your data may no longer unlock afterwards and would have to be erased. Back up first.</string>
     <string name="risk_thermal_limits">The system no longer slows down or closes apps when the phone gets hot. The phone can become very hot and the battery can age faster. Keep an eye on the temperature.</string>
     <string name="risk_fixed_debug_port">Any device on the same network can then try to connect to the debugging port. Only use this on networks you trust, and turn it off afterwards.</string>

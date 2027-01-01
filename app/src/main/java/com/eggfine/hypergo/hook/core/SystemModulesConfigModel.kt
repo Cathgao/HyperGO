@@ -191,12 +191,14 @@ data class BrowserConfig(
     val hideSimpleHomeHeader: Boolean = false,
     val restoreSearchSelection: Boolean = false,
     val syncClientHintsUa: Boolean = false,
+    /** Only the blocked addresses. The name and the key are from when [fixBackKey] belonged to it. */
     val fixBackKeyAndDisableBlacklist: Boolean = false,
+    val fixBackKey: Boolean = false,
     val enableDebugAndPreRelease: Boolean = false
 ) {
     fun isAnyActive(): Boolean = skipSplashAndAds || blockUpdateCheck ||
         hideSimpleHomeHeader || restoreSearchSelection || syncClientHintsUa ||
-        fixBackKeyAndDisableBlacklist || enableDebugAndPreRelease
+        fixBackKeyAndDisableBlacklist || fixBackKey || enableDebugAndPreRelease
 
     internal fun stored(store: SettingStore) = copy(
         skipSplashAndAds = store.switch("brw_skip_splash_ads", skipSplashAndAds),
@@ -205,6 +207,7 @@ data class BrowserConfig(
         restoreSearchSelection = store.switch("brw_restore_search_selection", restoreSearchSelection),
         syncClientHintsUa = store.switch("brw_sync_client_hints_ua", syncClientHintsUa),
         fixBackKeyAndDisableBlacklist = store.switch("brw_fix_back_disable_blacklist", fixBackKeyAndDisableBlacklist),
+        fixBackKey = store.switch("brw_fix_back_key", fixBackKey),
         enableDebugAndPreRelease = store.switch("brw_enable_debug_prerelease", enableDebugAndPreRelease)
     )
 }
@@ -375,6 +378,8 @@ data class HyperAiConfig(
 data class ConnectAndAudioConfig(
     val btUnlockIslandPopupWhitelist: Boolean = false,
     val btEnhanceAirPodsAndHeadset: Boolean = false,
+    /** Headsets read out the notifications of every app, and also while the screen is on. */
+    val btReadAllNotifications: Boolean = false,
     val btUnlockAuracast: Boolean = false,
     val voipUnlockAllAppsRecording: Boolean = false,
     val voipUnlockBtAndDistAudio: Boolean = false,
@@ -392,6 +397,7 @@ data class ConnectAndAudioConfig(
     internal fun stored(store: SettingStore) = copy(
         btUnlockIslandPopupWhitelist = store.switch("con_bt_unlock_island_popup", btUnlockIslandPopupWhitelist),
         btEnhanceAirPodsAndHeadset = store.switch("con_bt_enhance_airpods_headset", btEnhanceAirPodsAndHeadset),
+        btReadAllNotifications = store.switch("con_bt_read_all_notifs", btReadAllNotifications),
         btUnlockAuracast = store.switch("con_bt_unlock_auracast", btUnlockAuracast),
         voipUnlockAllAppsRecording = store.switch("con_voip_unlock_all_apps_rec", voipUnlockAllAppsRecording),
         voipUnlockBtAndDistAudio = store.switch("con_voip_unlock_bt_dist_audio", voipUnlockBtAndDistAudio),
@@ -518,10 +524,13 @@ data class SecurityAndAntiFraudConfig(
     val enhanceAppInfoGeekDetails: Boolean = false,
     val hideLowBattery20Dialog: Boolean = false,
     val cleanSidebarGameVideoToolbox: Boolean = false,
+    val liftVideoToolboxHeatLimit: Boolean = false,
     val appLockShufflePin: Boolean = false,
     val lockScreenShufflePin: Boolean = false,
     val lockScreenSlidePin: Boolean = false,
+    /** Only installs over USB. The name and the key are from when [keepAccessibilityServices] belonged to it. */
     val bypassUsbInstallAndA11yGuard: Boolean = false,
+    val keepAccessibilityServices: Boolean = false,
     val hideScreenShareIsland: Boolean = false,
     val networkAssistantBypassOffline: Boolean = false,
     val networkAssistantBlockAds: Boolean = false
@@ -550,10 +559,12 @@ data class SecurityAndAntiFraudConfig(
         enhanceAppInfoGeekDetails = store.switch("sec_enhance_app_info_geek", enhanceAppInfoGeekDetails),
         hideLowBattery20Dialog = store.switch("sec_hide_low_battery_20_dialog", hideLowBattery20Dialog),
         cleanSidebarGameVideoToolbox = store.switch("sec_clean_sidebar_game_video", cleanSidebarGameVideoToolbox),
+        liftVideoToolboxHeatLimit = store.switch("sec_lift_video_heat_limit", liftVideoToolboxHeatLimit),
         appLockShufflePin = store.switch("sec_applock_shuffle_pin", appLockShufflePin),
         lockScreenShufflePin = store.switch("sec_lock_screen_shuffle_pin", lockScreenShufflePin),
         lockScreenSlidePin = store.switch("sec_lock_screen_slide_pin", lockScreenSlidePin),
         bypassUsbInstallAndA11yGuard = store.switch("sec_bypass_usb_install_a11y", bypassUsbInstallAndA11yGuard),
+        keepAccessibilityServices = store.switch("sec_keep_a11y_services", keepAccessibilityServices),
         hideScreenShareIsland = store.switch("sec_hide_screen_share_island", hideScreenShareIsland),
         networkAssistantBypassOffline = store.switch("sec_na_bypass_offline", networkAssistantBypassOffline),
         networkAssistantBlockAds = store.switch("sec_na_block_ads", networkAssistantBlockAds)

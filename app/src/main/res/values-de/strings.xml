@@ -907,7 +907,8 @@
     <string name="block_silent_sota_component_updates_summary">System-Apps werden nicht mehr im Hintergrund aktualisiert und erhalten auch die enthaltenen Fehlerbehebungen nicht</string>
     <string name="filter_sota_by_package_name">Stille Updates nur für ausgewählte Apps blockieren</string>
     <string name="filter_sota_by_package_name_hint">Gilt, wenn der Schalter darüber aus ist</string>
-    <string name="version_check_spoofing">Versionsdaten für die Update-Suche</string>
+    <string name="version_check_spoofing">Updates für andere Modelle ansehen</string>
+    <string name="version_check_spoofing_summary">Nur zum Nachsehen. Keine Pakete für andere Modelle installieren</string>
     <string name="spoof_device_codename_mod_device">Geräte-Codename anpassen</string>
     <string name="spoof_device_codename_mod_device_hint">Leer lassen für den eigenen Codenamen, z. B. pandora</string>
     <string name="spoof_android_version">Android-Version anpassen</string>
@@ -939,7 +940,9 @@
     <string name="skip_5_s_10_s_high">Countdown bei riskanten Aktionen ausblenden</string>
     <string name="skip_5_s_10_s_high_summary">Keine Wartezeit von 5 bis 10 Sekunden beim Erlauben von Bedienungshilfen, USB-Debugging und Ähnlichem</string>
     <string name="skip_usb_install_blocking_and_accessibility">USB-Installationen ohne Bestätigung erlauben</string>
-    <string name="skip_usb_install_blocking_and_accessibility_summary">Auch kein Xiaomi-Konto nötig. Verhindert außerdem, dass das System eingeschaltete Bedienungshilfen wieder ausschaltet</string>
+    <string name="skip_usb_install_blocking_and_accessibility_summary">Auch kein Xiaomi-Konto nötig</string>
+    <string name="keep_accessibility_services_on">Bedienungshilfen eingeschaltet lassen</string>
+    <string name="keep_accessibility_services_on_summary">Das System schaltet die von dir aktivierten Dienste nicht mehr aus</string>
     <string name="block_app_launch_confirmation_dialogs">Rückfragen beim Öffnen anderer Apps ausblenden</string>
     <string name="block_app_launch_confirmation_dialogs_summary">Keine Nachfrage mehr, wenn eine App eine andere öffnet</string>
     <string name="block_malicious_app_found_notifications">Hinweise „Schädliche App gefunden“ ausblenden</string>
@@ -960,9 +963,11 @@
     <string name="show_5g_toggle_in_mobile_data_detail_summary">Kachel „Mobile Daten“ im Kontrollzentrum gedrückt halten, um 5G für beide SIMs umzuschalten</string>
     <string name="dashboard_5g">5G verwenden</string>
     <string name="clean_up_sidebar_game_and_video">Werbung in Seitenleiste und Spiele-Toolbox ausblenden</string>
-    <string name="clean_up_sidebar_game_and_video_summary">Umfasst App-Empfehlungen und Werbung des Spielecenters. Hebt auch das Temperaturlimit der Video-Toolbox auf</string>
+    <string name="clean_up_sidebar_game_and_video_summary">Umfasst App-Empfehlungen und Werbung des Spielecenters</string>
     <string name="advanced_app_info_and_tap_launch">Mehr Details in den App-Infos anzeigen</string>
     <string name="advanced_app_info_and_tap_launch_summary">Umfasst APK-Pfad, UID und SDK-Versionen. Tippen auf das Symbol öffnet die App</string>
+    <string name="lift_video_toolbox_temperature_limit">Temperaturlimit der Video-Toolbox aufheben</string>
+    <string name="lift_video_toolbox_temperature_limit_summary">Ihre Funktionen bleiben auch bei warmem Gerät verfügbar. Das Gerät kann heißer werden</string>
     <string name="network_and_power_control_system_apps">Netzwerk- und Akkulimits für System-Apps erlauben</string>
     <string name="network_and_power_control_system_apps_summary">Mobile Daten, Wi-Fi und Energiesparen im Hintergrund lassen sich auch für System-Apps einstellen</string>
     <string name="unlock_bubble_notification_allowlist">Bubbles für alle Apps erlauben</string>
@@ -1216,7 +1221,9 @@
     <string name="sync_client_hints_when_switching_ua">Geräteinfos beim Wechsel zur Desktop-Ansicht angleichen</string>
     <string name="sync_client_hints_when_switching_ua_summary">Websites fallen nicht mehr auf die Mobilversion zurück, weil sie ein Smartphone erkennen</string>
     <string name="fix_back_button_and_disable_url">Vom Browser blockierte Webadressen erlauben</string>
-    <string name="fix_back_button_and_disable_url_summary">Der Browser warnt nicht mehr vor Phishing-Seiten, daher ist Vorsicht geboten. Behebt auch, dass die Zurück-Taste manchmal nicht reagiert</string>
+    <string name="fix_back_button_and_disable_url_summary">Der Browser warnt nicht mehr vor Phishing-Seiten, daher ist Vorsicht geboten</string>
+    <string name="fix_browser_back_button">Zurück-Taste im Browser reparieren</string>
+    <string name="fix_browser_back_button_summary">Behebt, dass der erste Druck manchmal nichts bewirkt</string>
     <string name="enable_legacy_debug_and_staging_menu">Debug-Menü des Browsers anzeigen</string>
     <string name="enable_legacy_debug_and_staging_menu_summary">Für die Fehlersuche auf Webseiten. Umfasst den Wechsel zur Testumgebung</string>
     <string name="skip_splash_screen_and_remove_themes">Werbung in „Designs“ ausblenden</string>
@@ -1399,7 +1406,9 @@
     <string name="unlock_bluetooth_pairing_pop_up_allowlist">Verbindungs-Pop-ups für mehr Bluetooth-Geräte erlauben</string>
     <string name="unlock_bluetooth_pairing_pop_up_allowlist_summary">Zeigt beim Verbinden den Akkustand in HyperIsland und auf einer Karte in halber Bildschirmhöhe</string>
     <string name="better_airpods_battery_and_announcements">Alle AirPods-Funktionen erlauben</string>
-    <string name="better_airpods_battery_and_announcements_summary">Umfasst Geräuschkontrolle, Ohrerkennung und Akkustände. Lässt Headsets außerdem Benachrichtigungen aller Apps vorlesen</string>
+    <string name="better_airpods_battery_and_announcements_summary">Umfasst Geräuschkontrolle, Ohrerkennung und Akkustände</string>
+    <string name="read_out_notifications_from_every_app">Benachrichtigungen aller Apps vorlesen</string>
+    <string name="read_out_notifications_from_every_app_summary">Auch bei eingeschaltetem Display. Zuerst das Vorlesen in den Einstellungen des Headsets einschalten</string>
     <string name="unlock_auracast_broadcast_audio">Schalter für Auracast-Audioübertragung anzeigen</string>
     <string name="unlock_auracast_broadcast_audio_summary">Zum Senden und Empfangen von Bluetooth-Audioübertragungen. Das Headset muss dies ebenfalls unterstützen</string>
     <string name="wireless_recording_and_cross_device_audio">Bluetooth-Aufnahme</string>
@@ -1804,6 +1813,7 @@
     <string name="risk_signature_checks">Android akzeptiert dann veränderte oder neu signierte Pakete. Ein schädliches Paket könnte eine installierte App ersetzen und ihre Daten lesen. Nur Pakete aus vertrauenswürdigen Quellen installieren und die Option wieder ausschalten, wenn sie nicht mehr gebraucht wird.</string>
     <string name="risk_protected_apps">Damit lassen sich auch Apps entfernen, die das System braucht. Wird die falsche entfernt, startet das Gerät unter Umständen nicht mehr. Vorher die Daten sichern.</string>
     <string name="risk_ota_validation">Das ausgewählte Paket wird nicht mehr geprüft. Ein beschädigtes oder für ein anderes Modell bestimmtes Paket kann verhindern, dass das Gerät startet. Modell und Version vor der Installation selbst prüfen.</string>
+    <string name="risk_other_model">Gesucht wird nach Updates für das angegebene Modell. Sie sind nicht für dieses Gerät gedacht, und nach der Installation startet es möglicherweise nicht mehr. Nur zum Nachsehen verwenden und den Codenamen danach wieder löschen.</string>
     <string name="risk_older_patch">Nur verwenden, wenn ein anderes Modul das Patch-Datum geändert hat. Ist der Sicherheitspatch des Updates wirklich älter als der des Geräts, lassen sich die Daten danach eventuell nicht mehr entsperren und müssen gelöscht werden. Vorher die Daten sichern.</string>
     <string name="risk_thermal_limits">Bei Hitze drosselt oder beendet das System keine Apps mehr. Das Gerät kann sehr heiß werden und der Akku schneller altern. Die Temperatur im Blick behalten.</string>
     <string name="risk_fixed_debug_port">Jedes Gerät im selben Netzwerk kann dann versuchen, sich mit dem Debugging-Port zu verbinden. Nur in vertrauenswürdigen Netzwerken verwenden und danach ausschalten.</string>

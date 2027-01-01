@@ -1,5 +1,6 @@
 package com.eggfine.hypergo.ui.share
 
+import com.eggfine.hypergo.R
 import com.eggfine.hypergo.alive.AliveDesign
 import com.eggfine.hypergo.data.BackupContent
 import com.eggfine.hypergo.data.CustomLight
@@ -25,6 +26,10 @@ object Sharing {
     private val RELATED = mapOf(
         HyperGoSubPage.DUAL_ROW to setOf(HyperGoSubPage.CLOCK, HyperGoSubPage.FUSED_ICON, HyperGoSubPage.LAYOUT)
     )
+
+    /** What came to its page after version [LAST_WITHOUT]: a whole page from before says nothing about it. */
+    private val CAME_LATER = setOf(R.string.lift_video_toolbox_temperature_limit)
+    private const val LAST_WITHOUT = 16
 
     fun canShare(page: HyperGoSubPage): Boolean = page !in OWN_PAGES && SettingCatalog.onPage(page).isNotEmpty()
 
@@ -107,7 +112,7 @@ object Sharing {
         val changes = SettingCatalog.shareEntries.filter { entry ->
             // A whole page without a list may just as well mean that the sender left the list out, so the own one is not touched.
             entry.page !in OWN_PAGES && entry.differs(current, source) &&
-                (entry.isModified(source) || entry.page in pages && isPlain(entry, current))
+                (entry.isModified(source) || entry.page in pages && isPlain(entry, current) && !(shared.version <= LAST_WITHOUT && entry.titleRes in CAME_LATER))
         }
         val imported = changes.fold(current) { acc, entry -> entry.copyInto(acc, source) }
         return ImportDraft(

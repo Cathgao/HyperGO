@@ -12,6 +12,7 @@ import com.eggfine.hypergo.data.collectValues
 import com.eggfine.hypergo.hook.core.FusedIconStyle
 import com.eggfine.hypergo.hook.core.MyDeviceConfig
 import com.eggfine.hypergo.hook.core.PrefKeys
+import com.eggfine.hypergo.hook.core.SPLIT_FROM
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
 import com.eggfine.hypergo.ui.catalog.ConfigSnapshot
@@ -61,8 +62,9 @@ internal fun configOf(values: Map<String, Any>): ConfigSnapshot = MapPreferences
 /** What older versions stored under keys that are only read now. */
 private val OLDER: Map<String, Any> = mapOf(PrefKeys.BATTERY_DETAIL_ICONS_AFTER to 0, PrefKeys.CENTER_SHADE_CLOCK_SCALE to 1f)
 
-/** [values] of an older version under the keys of today. The own settings have those as well, and would win over the older ones. */
-internal fun upgraded(values: Map<String, Any>): Map<String, Any> {
+/** What an older version [stored] under the keys of today. The own settings have those as well, and would win over the older ones. */
+internal fun upgraded(stored: Map<String, Any>): Map<String, Any> {
+    val values = stored + SPLIT_FROM.filterKeys { it !in stored }.mapNotNull { (part, whole) -> stored[whole]?.let { part to it } }
     if (OLDER.keys.none { it in values }) return values
     val read = configOf(values).statusBar
     var result = values - OLDER.keys
@@ -166,7 +168,10 @@ object SharedConfigCodec {
 
     private fun ofValues(config: ConfigSnapshot) = SharedConfig(values = config.changedValues())
 
-    internal fun ConfigSnapshot.changedValues(): Map<String, Any> = toValues().filter { (key, value) -> defaults[key] != value }
+    /** With a part that is off where the one it was split from is on: without it, the code would read like one of an older version. */
+    internal fun ConfigSnapshot.changedValues(): Map<String, Any> = toValues().let { values ->
+        values.filter { (key, value) -> defaults[key] != value || SPLIT_FROM[key]?.let { values[it] != defaults[it] } == true }
+    }
 
     private fun pack(bytes: ByteArray): ByteArray {
         val deflater = Deflater(Deflater.BEST_COMPRESSION, true)

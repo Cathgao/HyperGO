@@ -13,7 +13,10 @@ import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
 import java.util.ArrayList
 
-/** `bypassUsbInstallAndA11yGuard`: installing over USB asks nothing, and accessibility services stay switched on. */
+/**
+ * `bypassUsbInstallAndA11yGuard`: installing over USB asks nothing.
+ * `keepAccessibilityServices`: accessibility services stay switched on.
+ */
 internal fun HookStrategy.installUsbDialogAndA11yKeepHooks(
     module: XposedModule,
     classLoader: ClassLoader,
@@ -112,7 +115,7 @@ internal fun HookStrategy.installUsbDialogAndA11yKeepHooks(
     SecurityCenterTargets.dropServices.find(classLoader)?.let { removeMethod ->
         if (List::class.java.isAssignableFrom(removeMethod.returnType)) {
             ReflectHelper.hookSafe(module, "${id}_keep_a11y_batch", removeMethod) { chain ->
-                if (config.moduleEnabled && config.system.security.bypassUsbInstallAndA11yGuard) {
+                if (config.moduleEnabled && config.system.security.keepAccessibilityServices) {
                     ArrayList<Any>()
                 } else {
                     chain.proceed()
@@ -123,7 +126,7 @@ internal fun HookStrategy.installUsbDialogAndA11yKeepHooks(
 
     SecurityCenterTargets.dropService.find(classLoader)?.let { closeMethod ->
         ReflectHelper.hookSafe(module, "${id}_keep_a11y_single", closeMethod) { chain ->
-            if (config.moduleEnabled && config.system.security.bypassUsbInstallAndA11yGuard) {
+            if (config.moduleEnabled && config.system.security.keepAccessibilityServices) {
                 null
             } else {
                 chain.proceed()
