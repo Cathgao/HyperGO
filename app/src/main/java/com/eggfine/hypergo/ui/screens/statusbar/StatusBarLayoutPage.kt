@@ -20,12 +20,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.eggfine.hypergo.HyperGoApp
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.hook.core.StatusBarCatalog
 import com.eggfine.hypergo.hook.core.StatusBarConfig
+import com.eggfine.hypergo.ui.catalog.unsetNotificationIcons
 import com.eggfine.hypergo.ui.designsystem.HighlightGroup
 import com.eggfine.hypergo.ui.designsystem.HyperGoActionItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoCard
@@ -129,6 +131,9 @@ fun StatusBarLayoutPage(
                     value = config.notifMaxIcons.toFloat(),
                     valueRange = 1f..10f,
                     defaultValue = 0f,
+                    // Two lines take more than the slider goes to.
+                    unsetPosition = if (config.notifTwoLines) 10f else 1f,
+                    unsetLabel = LocalResources.current.unsetNotificationIcons(config),
                     unitSuffix = stringResource(R.string.unit_icons),
                     isInteger = true,
                     liveUpdateWhileDragging = true,

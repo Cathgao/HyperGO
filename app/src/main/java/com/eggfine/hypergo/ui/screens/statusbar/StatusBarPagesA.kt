@@ -13,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -35,7 +36,11 @@ import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.WifiIconStyle
 import com.eggfine.hypergo.hook.core.shadeDatePattern
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.ShadeClockLayout
+import com.eggfine.hypergo.hook.rules.systemui.statusbar.StatusBarFontHelper
 import com.eggfine.hypergo.ui.HyperGoSubPage
+import com.eggfine.hypergo.ui.catalog.unsetFontWeight
+import com.eggfine.hypergo.ui.catalog.unsetTypeFont
+import com.eggfine.hypergo.ui.catalog.unsetTypeWeight
 import com.eggfine.hypergo.ui.designsystem.HighlightGroup
 import com.eggfine.hypergo.ui.designsystem.HyperGoActionItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoCard
@@ -443,6 +448,9 @@ fun StatusBarFontPage(
                         Triple(stringResource(R.string.battery_percentage), config.fontWeightBattery) { c, w -> c.copy(fontWeightBattery = w) },
                         Triple(stringResource(R.string.network_speed), config.fontWeightNetSpeed) { c, w -> c.copy(fontWeightNetSpeed = w) }
                     )
+                    val resources = LocalResources.current
+                    // The others keep the font of the system until they have a weight.
+                    val alwaysInFont = weights.take(4)
                     val openSetting = LocalOpenSetting.current
                     HighlightGroup(R.string.setting_group_font_weight) {
                         HyperGoDivider()
@@ -451,7 +459,9 @@ fun StatusBarFontPage(
                             summary = stringResource(R.string.font_weight_elsewhere, stringResource(R.string.page_network_type)),
                             onClick = { openSetting(HyperGoSubPage.NETWORK_TYPE, R.string.type_font_weight) }
                         )
-                        weights.forEach { (label, wVal, updater) ->
+                        weights.forEach { weight ->
+                            val (label, wVal, updater) = weight
+                            val unset = if (weight in alwaysInFont) resources.unsetFontWeight(config) else null
                             HyperGoDivider()
                             HyperGoSliderItem(
                                 title = label,
@@ -461,7 +471,8 @@ fun StatusBarFontPage(
                                 unitSuffix = "",
                                 isInteger = true,
                                 step = 10f,
-                                unsetPosition = 400f,
+                                unsetPosition = if (unset == null) 400f else StatusBarFontHelper.USUAL_WEIGHT.toFloat(),
+                                unsetLabel = unset,
                                 liveUpdateWhileDragging = true,
                                 onValueChangeFinished = { v ->
                                     val snapped = ((v / 10f).roundToInt() * 10).let { if (it < 100) 0 else it }
@@ -896,11 +907,15 @@ fun NetworkTypePage(
             HyperGoCard {
                 HyperGoDropdownItem(
                     title = stringResource(R.string.type_font),
-                    options = MobileTypeFontStyle.entries.map { stringResource(it.labelRes) },
+                    options = MobileTypeFontStyle.entries.map { style ->
+                        LocalResources.current.unsetTypeFont(config).takeIf { style == MobileTypeFontStyle.DEFAULT } ?: stringResource(style.labelRes)
+                    },
                     selectedIndex = config.mobileTypeFontMode,
                     onSelectedIndexChange = { idx -> onUpdate { it.copy(mobileTypeFontMode = idx) } }
                 )
-                if (config.mobileTypeFontMode == MobileTypeFontStyle.CUSTOM_FILE.code) {
+                val isOwnFile = config.mobileTypeFontMode == MobileTypeFontStyle.CUSTOM_FILE.code
+                val unsetWeight = LocalResources.current.unsetTypeWeight(config)
+                if (isOwnFile) {
                     HyperGoDivider()
                     HyperGoActionItem(
                         title = stringResource(R.string.import_type_font_file_ttf_otf),
@@ -917,7 +932,8 @@ fun NetworkTypePage(
                     unitSuffix = "",
                     isInteger = true,
                     step = 10f,
-                    unsetPosition = 400f,
+                    unsetPosition = if (unsetWeight == null || isOwnFile) 400f else StatusBarFontHelper.USUAL_TYPE_WEIGHT.toFloat(),
+                    unsetLabel = unsetWeight,
                     liveUpdateWhileDragging = true,
                     onValueChangeFinished = { v ->
                         val snapped = ((v / 10f).roundToInt() * 10).let { if (it < 100) 0 else it }

@@ -532,6 +532,10 @@ data class StatusBarConfig(
     val typeFontWeight: Int
         get() = if (mobileTypeFontWeight >= 100) mobileTypeFontWeight else if (fontEnabled) fontWeightMobileType else 0
 
+    /** Whether the network type is drawn with a font of ours at all. Turning on the status bar font alone does not change it. */
+    val typeFontIsOurs: Boolean
+        get() = mobileTypeFontMode != MobileTypeFontStyle.DEFAULT.code || typeFontWeight >= 100 || abs(mobileTypeWidthScale - 1f) >= 0.01f
+
     /** The default is only the default without the older value. */
     fun withTypeFontWeight(weight: Int): StatusBarConfig =
         copy(mobileTypeFontWeight = weight, fontWeightMobileType = if (weight < 100) 0 else fontWeightMobileType)

@@ -23,6 +23,9 @@ import kotlin.math.roundToInt
  * - Dedicated Network Type typography (MiSansVF / MiSansCondensed2T / RobotoFlex / MiSansRoundedF / custom Remote File)
  */
 object StatusBarFontHelper {
+    /** For a text that has no weight of its own: one in the chosen font, and the network type. */
+    const val USUAL_WEIGHT = 500
+    const val USUAL_TYPE_WEIGHT = 650
 
     data class MobileTypeTypography(
         val typeface: Typeface?,
@@ -55,10 +58,7 @@ object StatusBarFontHelper {
     }
 
     fun hasCustomMobileTypeTypography(config: StatusBarConfig): Boolean {
-        return config.mobileTypeFontMode != MobileTypeFontStyle.DEFAULT.code ||
-            config.mobileTypeFontWeight >= 100 ||
-            kotlin.math.abs(config.mobileTypeWidthScale - 1.0f) >= 0.01f ||
-            (config.fontEnabled && config.fontWeightMobileType >= 100)
+        return config.typeFontIsOurs
     }
 
     fun resolveMobileTypeStyle(
@@ -71,7 +71,7 @@ object StatusBarFontHelper {
             config.fontEnabled && config.fontWeightMobileType >= 100 -> config.fontWeightMobileType.coerceIn(100, 900)
             else -> 0
         }
-        val effectiveWeight = if (explicitWeight >= 100) explicitWeight else 650
+        val effectiveWeight = if (explicitWeight >= 100) explicitWeight else USUAL_TYPE_WEIGHT
         val widthScale = config.mobileTypeWidthScale.coerceIn(0.65f, 1.30f)
         val wdthVal = (widthScale * 100f).roundToInt().coerceIn(50, 150)
 
@@ -83,7 +83,7 @@ object StatusBarFontHelper {
                         typefaceOf(findMiSansFile(), explicitWeight, null)
                             ?: Typeface.create(Typeface.DEFAULT, explicitWeight, false)
                     }
-                    config.fontEnabled -> resolveTypeface(module, config, 650)
+                    config.fontEnabled -> resolveTypeface(module, config, USUAL_TYPE_WEIGHT)
                     else -> null
                 }
                 val defaultScale = if (kotlin.math.abs(widthScale - 1.0f) >= 0.01f) widthScale else 0.94f
@@ -205,7 +205,7 @@ object StatusBarFontHelper {
         if (!config.fontEnabled) return null
         val clampedWeight = when {
             weight >= 100 -> weight.coerceIn(100, 900)
-            config.fontMode != 0 -> 500
+            config.fontMode != 0 -> USUAL_WEIGHT
             else -> return null
         }
         val cacheKey = "${config.fontMode}:$clampedWeight"

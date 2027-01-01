@@ -233,6 +233,9 @@
     <string name="ios_26_compact_arcs">iOS 26 紧凑圆弧</string>
     <string name="ios_27_soft_arcs">iOS 27 柔和扇弧</string>
     <string name="system_default">系统默认</string>
+    <string name="same_as_clock">跟随时钟</string>
+    <string name="same_as_status_bar_font">跟随状态栏字体</string>
+    <string name="same_as_font_file">跟随字体文件</string>
     <string name="single_line_value_plus_unit">单行（数值 + 单位）</string>
     <string name="two_lines_value_above_unit">双行（数值在上，单位在下）</string>
     <string name="separate_upload_download">上传和下载分开</string>
@@ -1620,6 +1623,7 @@
     <string name="import_change">%1$s → %2$s</string>
     <string name="import_button">导入 %1$s 项</string>
     <string name="import_excluded_icons">不移到左侧的图标</string>
+    <string name="no_icon_excluded">无</string>
     <string name="import_light_room">还可添加 %1$d 个光效，已选 %2$d 个。请取消勾选超出数量的光效后再导入。</string>
     <string name="import_others">HyperGO 的外观和其他应用设置</string>
     <string name="import_done">已导入 %1$s 项</string>

@@ -154,6 +154,8 @@ internal class SettingSection<C>(
         /** Has to be given for everything but numbers, switches and choices, see [SettingEntry.lacksPersonalCount]. */
         personal: PersonalCount<V>? = null,
         needsSystem: ((V) -> Boolean)? = null,
+        /** What takes the place of [label] because of other settings, such as one that this one follows while it is unset. */
+        inContext: (Resources.(C) -> String?)? = null,
         label: Resources.(V) -> String
     ) {
         out += SettingEntry(
@@ -167,7 +169,9 @@ internal class SettingSection<C>(
             alsoOn = alsoOn,
             same = { a, b -> read(a).get() == read(b).get() },
             copy = { into, from -> write(into, read(into).set(read(from).get())) },
-            label = { resources, config -> resources.label(read(config).get()) },
+            label = { resources, config ->
+                read(config).let { inContext?.invoke(resources, it) ?: resources.label(it.get()) }
+            },
             value = { read(it).get() },
             personal = personal?.let { count -> { config -> count(read(config).get()) } },
             switchState = isOn?.let { on -> { config -> on(read(config).get()) } },

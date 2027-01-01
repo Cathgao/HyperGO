@@ -542,6 +542,8 @@ fun HyperGoSearchBar(
                     onExpandedChange(next)
                 } else {
                     internalExpanded = next
+                    // Nobody would see why the list below is still a short one.
+                    if (!next) onQueryChange("")
                 }
             }
             LaunchedEffect(query) {
@@ -1567,7 +1569,7 @@ private fun DialogInputNote(text: String, isError: Boolean = false) = M3Text(
  * [step] and [displayScale] decide how the value is shown, typed and rounded, see [SliderNumbers].
  * [valueLabel] is for values that are more than a number with its unit. The slider itself says which one is the default.
  * A [defaultValue] below [valueRange] takes no place on the slider, as the system decides: the thumb waits at [unsetPosition].
- * What that comes to goes into [unsetLabel], if it is known.
+ * If it is not the system that does, [unsetLabel] says so.
  */
 @Composable
 fun HyperGoSliderItem(
@@ -1624,10 +1626,9 @@ fun HyperGoSliderItem(
     }
     @Composable
     fun label(at: Float): String {
-        val isUnset = numbers.isUnset(at)
-        val value = if (isUnset) unsetLabel ?: return stringResource(R.string.system_default)
-        else valueLabel?.invoke(at) ?: numbers.withUnit(at)
-        return if (isUnset || numbers.isDefault(at)) stringResource(R.string.value_default, value) else value
+        if (numbers.isUnset(at)) return unsetLabel ?: stringResource(R.string.system_default)
+        val value = valueLabel?.invoke(at) ?: numbers.withUnit(at)
+        return if (numbers.isDefault(at)) stringResource(R.string.value_default, value) else value
     }
     val valueText = keepValueOrder(label(numbers.snap(sliderPos)))
 
@@ -1664,7 +1665,7 @@ fun HyperGoSliderItem(
     val handleDragFinished: () -> Unit = {
         isDragging = false
         // Not every slider reports a touch right where the thumb waits. It still ends the default.
-        val finalVal = if (numbers.isUnset(sliderPos)) numbers.snap(thumbPos) else sliderPos.coerceIn(valueRange.start, valueRange.endInclusive)
+        val finalVal = numbers.snap(if (numbers.isUnset(sliderPos)) thumbPos else sliderPos)
         sliderPos = finalVal
         onLiveValueChange?.invoke(finalVal)
         onValueChangeFinished(finalVal)

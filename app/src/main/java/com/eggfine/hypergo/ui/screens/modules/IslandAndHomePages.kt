@@ -5,13 +5,16 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.hook.core.NotifAndControlCenterConfig
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
+import com.eggfine.hypergo.hook.rules.gesture.GestureAndNavHookStrategy
 import com.eggfine.hypergo.ui.HyperGoSubPage
+import com.eggfine.hypergo.ui.catalog.unsetNavBarHeight
 import com.eggfine.hypergo.ui.designsystem.HyperGoActionItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoAppPickerItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoCard
@@ -223,6 +226,8 @@ fun GestureBarPage(
                     value = config.gestureNav.customNavBarHeightDp.toFloat(),
                     valueRange = 8f..48f,
                     defaultValue = 0f,
+                    unsetPosition = if (config.gestureNav.mBackEnabled) GestureAndNavHookStrategy.MBACK_BAR_DP.toFloat() else 8f,
+                    unsetLabel = LocalResources.current.unsetNavBarHeight(config.gestureNav),
                     unitSuffix = "dp",
                     isInteger = true,
                     liveUpdateWhileDragging = true,

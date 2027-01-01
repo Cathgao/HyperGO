@@ -233,6 +233,9 @@
     <string name="ios_26_compact_arcs">أقواس iOS 26 المتقاربة</string>
     <string name="ios_27_soft_arcs">أقواس iOS 27 الناعمة</string>
     <string name="system_default">افتراضي النظام</string>
+    <string name="same_as_clock">مثل الساعة</string>
+    <string name="same_as_status_bar_font">مثل خط شريط الحالة</string>
+    <string name="same_as_font_file">كما في ملف الخط</string>
     <string name="single_line_value_plus_unit">سطر واحد (القيمة + الوحدة)</string>
     <string name="two_lines_value_above_unit">سطران (القيمة فوق الوحدة)</string>
     <string name="separate_upload_download">فصل الرفع / التنزيل</string>
@@ -343,7 +346,7 @@
     <string name="slider_input_invalid">أدخل رقمًا</string>
     <string name="slider_input_adjusted">سيتم التعيين إلى ⁨%1$s⁩</string>
     <string name="default_value">افتراضي</string>
-    <string name="value_default">الافتراضي (%1$s)</string>
+    <string name="value_default">الافتراضي (⁨%1$s⁩)</string>
     <string name="not_set">غير محدد</string>
     <string name="move_up">نقل لأعلى</string>
     <string name="move_down">نقل لأسفل</string>
@@ -625,10 +628,10 @@
     <string name="token_days_mid_autumn">الأيام حتى منتصف الخريف</string>
     <string name="token_days_national_day">الأيام حتى 1 أكتوبر</string>
     <string name="token_days_new_year">الأيام حتى رأس السنة</string>
-    <string name="down_dp">لأسفل ⁨%1$s⁩dp</string>
-    <string name="up_dp">لأعلى ⁨%1$s⁩dp</string>
-    <string name="outward_dp">للخارج ⁨%1$s⁩dp</string>
-    <string name="inward_dp">للداخل ⁨%1$s⁩dp</string>
+    <string name="down_dp">لأسفل ⁨%1$s dp⁩</string>
+    <string name="up_dp">لأعلى ⁨%1$s dp⁩</string>
+    <string name="outward_dp">للخارج ⁨%1$s dp⁩</string>
+    <string name="inward_dp">للداخل ⁨%1$s dp⁩</string>
 
     <!-- Status bar: clock, mobile, signal, Wi-Fi, battery -->
     <string name="center_shade_clock">توسيط الساعة الكبيرة في لوحة الإشعارات</string>
@@ -796,7 +799,7 @@
     <string name="custom_network_speed">تخصيص عرض سرعة الشبكة</string>
     <string name="display_style">نمط العرض</string>
     <string name="unit_format">صيغة الوحدة</string>
-    <string name="speed_unit_default">الافتراضي (K/s)</string>
+    <string name="speed_unit_default">الافتراضي (⁨K/s⁩)</string>
     <string name="speed_unit_minimal">مختصر جدًا (K)</string>
     <string name="speed_unit_short">مختصر (KB)</string>
     <string name="speed_unit_full">كامل (KB/s)</string>
@@ -1495,7 +1498,7 @@
     <string name="enable_host_crash_fuse_summary">يعود السلوك الأصلي، وتُعاد المحاولة بعد إعادة تشغيل التطبيق المتأثر</string>
     <string name="fuse_threshold">عدد الأخطاء قبل الإيقاف</string>
     <string name="unit_times">مرات</string>
-    <string name="value_times">%1$s×</string>
+    <string name="value_times">⁨%1$s×⁩</string>
     <string name="fuse_normal">عادي</string>
     <string name="dexkit_persistent_obfuscation_cache">ذاكرة DexKit المؤقتة</string>
     <string name="enable_cross_process_dexkit_disk_cache">استخدام الذاكرة المؤقتة على القرص</string>
@@ -1617,9 +1620,10 @@
     <string name="import_would_change">سيتغير %1$s من الإعدادات. ألغِ تحديد ما لا تريده</string>
     <string name="import_newer">%1$s من إصدار أحدث من HyperGO وسيتم تخطيها</string>
     <string name="import_damaged">%1$s من إعدادات هذه النسخة تالفة وسيتم تخطيها</string>
-    <string name="import_change">%1$s ← %2$s</string>
+    <string name="import_change">⁨%1$s⁩ ← ⁨%2$s⁩</string>
     <string name="import_button">استيراد %1$s</string>
     <string name="import_excluded_icons">الأيقونات المستثناة من الجانب الأيسر</string>
+    <string name="no_icon_excluded">لا يوجد</string>
     <string name="import_light_room">المساحة المتبقية للمؤثرات الضوئية هي %1$d، وعدد المؤثرات المحدّدة هو %2$d. ألغِ تحديد الزائد قبل الاستيراد.</string>
     <string name="import_others">المظهر وإعدادات التطبيق الأخرى</string>
     <string name="import_done">تم استيراد %1$s</string>
@@ -1663,7 +1667,7 @@
     <string name="language_summary">تسري على تطبيق HyperGO فقط. النصوص المضافة إلى النظام والتطبيقات الأخرى تتبع لغة النظام</string>
 
     <!-- Framework, backup and shell results -->
-    <string name="text_with_detail">%1$s (%2$s)</string>
+    <string name="text_with_detail">⁨%1$s⁩ (⁨%2$s⁩)</string>
     <string name="lsposed_not_connected">خدمة LSPosed غير متصلة</string>
     <string name="all_scopes_active">كل النطاقات نشطة</string>
     <string name="scopes_added">تمت إضافة النطاقات (⁨%1$s⁩)</string>

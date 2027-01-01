@@ -233,6 +233,9 @@
     <string name="ios_26_compact_arcs">iOS 26 compact arcs</string>
     <string name="ios_27_soft_arcs">iOS 27 soft arcs</string>
     <string name="system_default">System default</string>
+    <string name="same_as_clock">Same as the clock</string>
+    <string name="same_as_status_bar_font">Same as the status bar font</string>
+    <string name="same_as_font_file">From the font file</string>
     <string name="single_line_value_plus_unit">Single line (value + unit)</string>
     <string name="two_lines_value_above_unit">Two lines (value above unit)</string>
     <string name="separate_upload_download">Separate upload / download</string>
@@ -1620,6 +1623,7 @@
     <string name="import_change">%1$s → %2$s</string>
     <string name="import_button">Import %1$s</string>
     <string name="import_excluded_icons">Icons excluded from the left side</string>
+    <string name="no_icon_excluded">None</string>
     <string name="import_light_room">Room for %1$d more lights. You selected %2$d. Deselect any extras before importing.</string>
     <string name="import_others">Appearance and other settings of the app</string>
     <string name="import_done">Imported %1$s settings</string>

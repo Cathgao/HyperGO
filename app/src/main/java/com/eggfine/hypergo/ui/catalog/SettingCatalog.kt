@@ -95,7 +95,7 @@ object SettingCatalog {
         }
         statusBar(HyperGoSubPage.ICON_ARRANGEMENT) {
             entry(R.string.import_excluded_icons, { leftContainerBlockSlots }, { copy(leftContainerBlockSlots = it) }, personal = NOTHING_PERSONAL) { slots ->
-                slots.sorted().joinToString(getString(R.string.list_separator)).ifEmpty { getString(R.string.system_default) }
+                slots.sorted().joinToString(getString(R.string.list_separator)).ifEmpty { getString(R.string.no_icon_excluded) }
             }
         }
         system(HyperGoSubPage.MY_DEVICE, null, { myDevice }, { copy(myDevice = it) }) {
@@ -290,7 +290,10 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
         entry(R.string.row_left_margin, { rowLeftMarginDp }, { copy(rowLeftMarginDp = it) }) { marginChange(it) }
         entry(R.string.row_right_margin, { rowRightMarginDp }, { copy(rowRightMarginDp = it) }) { marginChange(it) }
         switch(R.string.ignore_system_icon_hiding, { ignoreSysIconHide }, { copy(ignoreSysIconHide = it) })
-        entry(R.string.maximum_notification_icons, { notifMaxIcons }, { copy(notifMaxIcons = it) }) {
+        entry(
+            R.string.maximum_notification_icons, { notifMaxIcons }, { copy(notifMaxIcons = it) },
+            inContext = { if (it.notifMaxIcons == 0) unsetNotificationIcons(it) else null }
+        ) {
             if (it == 0) getString(R.string.system_default) else getString(R.string.value_count, it.toString())
         }
         switch(R.string.notif_two_lines, { notifTwoLines }, { copy(notifTwoLines = it) })
@@ -421,12 +424,16 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
                 R.string.font_source, { fontMode }, { copy(fontMode = it) },
                 R.string.system_default, R.string.system_misansvf, R.string.custom_font_file
             )
-            fun weight(title: Int, get: StatusBarConfig.() -> Int, set: StatusBarConfig.(Int) -> StatusBarConfig) =
-                entry(title, get, set, group = R.string.setting_group_font_weight) { weightOrDefault(it) }
-            weight(R.string.status_bar_time, { fontWeightClock }, { copy(fontWeightClock = it) })
-            weight(R.string.status_bar_date, { fontWeightDate }, { copy(fontWeightDate = it) })
-            weight(R.string.large_notification_shade_time, { fontWeightBigClock }, { copy(fontWeightBigClock = it) })
-            weight(R.string.control_center_date, { fontWeightCcDate }, { copy(fontWeightCcDate = it) })
+            /** [always] is for the texts that get the chosen font without a weight of their own, too. */
+            fun weight(title: Int, get: StatusBarConfig.() -> Int, set: StatusBarConfig.(Int) -> StatusBarConfig, always: Boolean = false) =
+                entry(
+                    title, get, set, group = R.string.setting_group_font_weight,
+                    inContext = { if (always && it.get() < 100) unsetFontWeight(it) else null }
+                ) { weightOrDefault(it) }
+            weight(R.string.status_bar_time, { fontWeightClock }, { copy(fontWeightClock = it) }, always = true)
+            weight(R.string.status_bar_date, { fontWeightDate }, { copy(fontWeightDate = it) }, always = true)
+            weight(R.string.large_notification_shade_time, { fontWeightBigClock }, { copy(fontWeightBigClock = it) }, always = true)
+            weight(R.string.control_center_date, { fontWeightCcDate }, { copy(fontWeightCcDate = it) }, always = true)
             weight(R.string.lock_screen_carrier, { fontWeightCarrier }, { copy(fontWeightCarrier = it) })
             weight(R.string.battery_percentage, { fontWeightBattery }, { copy(fontWeightBattery = it) })
             weight(R.string.network_speed, { fontWeightNetSpeed }, { copy(fontWeightNetSpeed = it) })
@@ -495,10 +502,16 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
             entry(R.string.five_ga_lift, { fiveGa.lift }, { copy(fiveGa = fiveGa.copy(lift = it)) }) { "$it%" }
             entry(R.string.five_ga_spacing, { fiveGa.spacing }, { copy(fiveGa = fiveGa.copy(spacing = it)) }) { "$it%" }
         }
-        entry(R.string.type_font, { mobileTypeFontMode }, { copy(mobileTypeFontMode = it) }) {
+        entry(
+            R.string.type_font, { mobileTypeFontMode }, { copy(mobileTypeFontMode = it) },
+            inContext = { if (it.mobileTypeFontMode == 0) unsetTypeFont(it) else null }
+        ) {
             getString(MobileTypeFontStyle.fromCode(it).labelRes)
         }
-        entry(R.string.type_font_weight, { typeFontWeight }, { withTypeFontWeight(it) }) { weightOrDefault(it) }
+        entry(
+            R.string.type_font_weight, { typeFontWeight }, { withTypeFontWeight(it) },
+            inContext = { if (it.typeFontWeight < 100) unsetTypeWeight(it) else null }
+        ) { weightOrDefault(it) }
         entry(R.string.font_width, { mobileTypeWidthScale }, { copy(mobileTypeWidthScale = it) }) { percent(it) }
         entry(R.string.type_font_size, { mobileTypeSizeSp }, { copy(mobileTypeSizeSp = it) }) { spOrDefault(it, 6f) }
         entry(R.string.vertical_offset, { mobileTypeOffsetYDp }, { copy(mobileTypeOffsetYDp = it) }) { halfDp(it) }
@@ -658,9 +671,10 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
             shortcut(KeyTrigger.MBACK_HOLD, { mBackHold }, { copy(mBackHold = it) }, alsoOn = barWithMBack)
             switch(R.string.mback_haptics, { mBackHaptics }, { copy(mBackHaptics = it) }, alsoOn = barWithMBack)
             entry(R.string.mback_width, { mBackWidth }, { copy(mBackWidth = it) }, alsoOn = barWithMBack) { "$it dp" }
-            entry(R.string.mback_time, { mBackHoldMs }, { copy(mBackHoldMs = it) }, alsoOn = barWithMBack) {
-                if (it == 0) getString(R.string.system_default) else "$it ms"
-            }
+            entry(
+                R.string.mback_time, { mBackHoldMs }, { copy(mBackHoldMs = it) }, alsoOn = barWithMBack,
+                inContext = { if (it.mBackHoldMs == 0) unsetMBackTime(it) else null }
+            ) { "$it ms" }
         }
     }
     statusBar(HyperGoSubPage.FLYME) {
@@ -724,7 +738,10 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
             switch(R.string.fly_tools, { windowTools }, { copy(windowTools = it) })
         }
         switch(R.string.fly_window_look, { windowLook }, { copy(windowLook = it) })
-        entry(R.string.fly_scale, { windowScale }, { copy(windowScale = it) }) { if (it == 0) getString(R.string.system_default) else "$it%" }
+        entry(
+            R.string.fly_scale, { windowScale }, { copy(windowScale = it) },
+            inContext = { if (it.windowScale == 0 && it.windowLook) getString(R.string.fly_window_look) else null }
+        ) { if (it == 0) getString(R.string.system_default) else "$it%" }
         entry(R.string.fly_icon, { iconSize }, { copy(iconSize = it) }) { "$it dp" }
         entry(R.string.fly_index_size, { indexIconSize }, { copy(indexIconSize = it) }) { "$it dp" }
         entry(R.string.fly_dim, { dim }, { copy(dim = it) }) { "$it%" }
@@ -757,7 +774,10 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
     system(HyperGoSubPage.GESTURE_BAR, RestartScope.LAUNCHER, { gestureNav }, { copy(gestureNav = it) }) {
         switch(R.string.hide_bottom_gesture_bar, { hideGestureBar }, { copy(hideGestureBar = it) })
         switch(R.string.hide_floating_window_gesture_bar, { hideFreeformGestureBar }, { copy(hideFreeformGestureBar = it) })
-        entry(R.string.custom_navigation_bar_height, { customNavBarHeightDp }, { copy(customNavBarHeightDp = it) }) {
+        entry(
+            R.string.custom_navigation_bar_height, { customNavBarHeightDp }, { copy(customNavBarHeightDp = it) },
+            inContext = { if (it.customNavBarHeightDp < 8) unsetNavBarHeight(it) else null }
+        ) {
             if (it < 8) getString(R.string.system_default) else "$it dp"
         }
         within(R.string.hide_bottom_gesture_bar, { !hideGestureBar }) {

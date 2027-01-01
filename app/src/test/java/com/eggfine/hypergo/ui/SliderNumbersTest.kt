@@ -87,6 +87,17 @@ class SliderNumbersTest {
     }
 
     @Test
+    fun `a thumb let go beside a step ends on it`() {
+        val margin = SliderNumbers(-24f..24f, 0.5f, default = 0f, unit = "dp")
+        for (at in listOf(-0.2f, 0.01f, 0.24f)) {
+            assertEquals(0f, margin.snap(at), 0f)
+            assertTrue(margin.isDefault(margin.snap(at)))
+        }
+        assertEquals(-0.5f, margin.snap(-0.3f), 0f)
+        assertEquals(24f, margin.snap(25f), 0f)
+    }
+
+    @Test
     fun `the default is no place on the slider`() {
         for ((numbers, stored) in listOf(size to 0f, padding to -1f, weight to 0f)) {
             assertTrue(numbers.isUnset(stored))

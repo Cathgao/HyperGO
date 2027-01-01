@@ -315,6 +315,7 @@ private fun SegmentSettings(
             unitSuffix = "sp",
             step = 0.5f,
             unsetPosition = 13.5f,
+            unsetLabel = stringResource(R.string.same_as_clock),
             onValueChangeFinished = { onChange(segment.copy(sizeSp = if (it < TextSegment.SIZE_RANGE.start) 0f else half(it))) }
         )
         HyperGoDivider()
@@ -326,6 +327,7 @@ private fun SegmentSettings(
             isInteger = true,
             step = 10f,
             unsetPosition = 400f,
+            unsetLabel = stringResource(R.string.same_as_clock),
             onValueChangeFinished = { onChange(segment.copy(weight = if (it < 100f) 0 else tens(it))) }
         )
         HyperGoDivider()
