@@ -56,7 +56,7 @@ fun TrueNetSpeedStylePreview(
     }
 
     val unitStyle = if (config != null) cfg.netSpeedUnitStyle else 0
-    val scale = if (config != null) cfg.netSpeedScale.coerceIn(0.7f, 1.4f) else 1.0f
+    val scale = if (config != null) cfg.netSpeedScale else 1.0f
     val swapIcon = cfg.netSpeedSwapIcon
 
     val (topLine, bottomLine) = remember(style, upBps, downBps, totalBps, unitStyle, swapIcon) {

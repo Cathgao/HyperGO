@@ -11,11 +11,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -25,6 +27,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
@@ -37,6 +40,8 @@ import com.eggfine.hypergo.hook.core.PrefKeys
 import com.eggfine.hypergo.hook.core.SignalIconStyle
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.WifiIconStyle
+import com.eggfine.hypergo.hook.core.WifiStandardNames
+import com.eggfine.hypergo.hook.core.withStackedTypeFont
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.SignalAndWifiDrawableRenderer
 import com.eggfine.hypergo.ui.designsystem.LocalHyperGoColors
 import kotlin.math.abs
@@ -44,6 +49,9 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 // Mobile signal, Wi-Fi and the network type next to them.
+
+/** What System UI gives every status icon, with the empty space around the picture. */
+internal val STATUS_ICON_HEIGHT = 20.dp
 
 @Composable
 fun TrueSignalStyleIcon(
@@ -87,17 +95,17 @@ fun TrueSignalStyleIcon(
         cfg.mobileTypeFontMode,
         cfg.mobileTypeFontWeight,
         cfg.mobileTypeWidthScale,
+        cfg.stackedSignalCondensedFont,
         cfg.fontEnabled,
         cfg.fontMode,
         cfg.fontWeightMobileType,
         remoteVer
     ) {
-        PreviewAssetCache.resolveMobileTypeStyle(cfg, remoteVer)
+        PreviewAssetCache.resolveMobileTypeStyle(cfg.withStackedTypeFont(), remoteVer)
     }
 
-    val smallLabel = remember(config, stacked) {
+    val smallLabel = remember(config) {
         if (config != null &&
-            stacked &&
             config.stackedSignalShowSmallType &&
             !config.stackedSignalShowLargeType &&
             !config.mobileHideType
@@ -108,14 +116,14 @@ fun TrueSignalStyleIcon(
         }
     }
 
-    val baseIconHeightPx = with(density) { 15.dp.roundToPx().coerceAtLeast(14) }
-    val customTypeSizePx = if (config != null && config.mobileTypeSizeSp >= 6f) {
-        with(density) { (config.mobileTypeSizeSp * 0.72f).sp.toPx() }
+    val baseIconHeightPx = with(density) { STATUS_ICON_HEIGHT.roundToPx() }
+    val customTypeSizePx = if (config != null && config.mobileTypeSizeSp >= 1f) {
+        with(density) { config.mobileTypeSizeSp.sp.toPx() }
     } else {
         0f
     }
     val typeOffsetYPx = if (config != null) {
-        with(density) { (config.mobileTypeOffsetYDp * 0.75f).dp.toPx() }
+        with(density) { config.mobileTypeOffsetYDp.dp.toPx() }
     } else {
         0f
     }
@@ -161,8 +169,8 @@ fun TrueSignalStyleIcon(
         )
     }
 
-    val intrinsicW = with(density) { drawable.intrinsicWidth.toDp().coerceAtLeast(16.dp) }
-    val intrinsicH = with(density) { drawable.intrinsicHeight.toDp().coerceAtLeast(14.dp) }
+    val intrinsicW = with(density) { drawable.intrinsicWidth.toDp() }
+    val intrinsicH = with(density) { drawable.intrinsicHeight.toDp() }
 
     Canvas(modifier = modifier.size(width = intrinsicW, height = intrinsicH)) {
         val iw = drawable.intrinsicWidth.coerceAtLeast(1).toFloat()
@@ -216,7 +224,7 @@ fun TrueWifiStyleIcon(
         }
     }
 
-    val baseIconHeightPx = with(density) { 15.dp.roundToPx().coerceAtLeast(14) }
+    val baseIconHeightPx = with(density) { STATUS_ICON_HEIGHT.roundToPx() }
     val drawable: Drawable = remember(style, scale, baseIconHeightPx, parsedCustomSvg, nativeDefaultWifi) {
         if (style == WifiIconStyle.DEFAULT && nativeDefaultWifi != null) {
             nativeDefaultWifi
@@ -240,10 +248,10 @@ fun TrueWifiStyleIcon(
     } else {
         1f
     }
-    val minW = with(density) { (baseW * normFactor).roundToInt().toDp().coerceAtLeast(15.dp) }
-    val minH = with(density) { (baseH * normFactor).roundToInt().toDp().coerceAtLeast(14.dp) }
+    val width = with(density) { (baseW * normFactor).roundToInt().toDp() }
+    val height = with(density) { (baseH * normFactor).roundToInt().toDp() }
 
-    Canvas(modifier = modifier.size(width = minW, height = minH)) {
+    Canvas(modifier = modifier.size(width = width, height = height)) {
         val iw = baseW.toFloat()
         val ih = baseH.toFloat()
         val fit = min(size.width / iw, size.height / ih)
@@ -314,7 +322,7 @@ internal fun TrueStatusBarWifiCluster(
     val stdLabel = remember(config.wifiStandardMode, config.wifiStandardCustomMap) {
         when (config.wifiStandardMode) {
             1 -> "7"
-            3 -> parseWifiCustomMapLabel(config.wifiStandardCustomMap, 7)
+            3 -> WifiStandardNames.parse(config.wifiStandardCustomMap)["7"] ?: "7"
             else -> null
         }
     }
@@ -323,35 +331,30 @@ internal fun TrueStatusBarWifiCluster(
         modifier = Modifier.padding(start = padS, end = padE),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(contentAlignment = Alignment.TopStart) {
-            ScaledSlotBox(scale = scale) {
-                TrueWifiStyleIcon(
-                    styleCode = config.wifiCustomIconStyle,
-                    color = color,
-                    config = config
-                )
+        // The size of the icon reaches out of its place at the top and bottom, and that of the system also at the sides.
+        val ownSize = if (config.wifiCustomIconStyle == WifiIconStyle.DEFAULT.code) config.wifiCustomIconScale else 1f
+        Box(Modifier.height(STATUS_ICON_HEIGHT * scale), contentAlignment = AbsoluteAlignment.BottomRight) {
+            Box(Modifier.align(Alignment.Center).graphicsLayer(scaleX = ownSize, scaleY = ownSize)) {
+                ScaledSlotBox(scale = scale) {
+                    TrueWifiStyleIcon(
+                        styleCode = config.wifiCustomIconStyle,
+                        color = color,
+                        config = if (ownSize != 1f) config.copy(wifiCustomIconScale = 1f) else config
+                    )
+                }
             }
             if (!stdLabel.isNullOrBlank()) {
-                Text(
-                    text = stdLabel,
-                    fontSize = (6.8f * scale).sp,
-                    fontWeight = FontWeight.Bold,
-                    color = color,
-                    lineHeight = (7.2f * scale).sp
-                )
+                // Where System UI has the number, and as large as it is there.
+                Box(
+                    Modifier.widthIn(min = (7.4f * scale).dp).height((11.3f * scale).dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    val size = with(density) { (5.8f * scale).dp.toSp() }
+                    Text(text = stdLabel, fontSize = size, fontWeight = FontWeight.Bold, color = color, lineHeight = size)
+                }
             }
         }
     }
-}
-
-private fun parseWifiCustomMapLabel(raw: String, gen: Int): String {
-    for (entry in raw.split(",")) {
-        val parts = entry.split(":")
-        if (parts.size == 2 && parts[0].trim().toIntOrNull() == gen) {
-            return parts[1].trim()
-        }
-    }
-    return gen.toString()
 }
 
 @Composable
@@ -364,14 +367,13 @@ internal fun TrueStatusBarMobileCluster(
 ) {
     val density = LocalDensity.current
     val dualSimVisible = !config.mobileOnlyDataSim && !config.mobileHideSim1 && !config.mobileHideSim2
-    val showStandaloneType = allowMobileType && (
-        (!config.stackedSignalEnabled && config.mobileStandaloneType != 2) ||
-            (config.stackedSignalEnabled && config.stackedSignalShowLargeType)
-        )
-
     val typeText = remember(config.mobileCustomTypeEnabled, config.mobileCustomTypeNames, config.fiveGa.enabled) {
         resolve5GLabel(config)
     }
+    val showStandaloneType = typeText.isNotBlank() && allowMobileType && (
+        (!config.stackedSignalEnabled && config.mobileStandaloneType != 2) ||
+            (config.stackedSignalEnabled && config.stackedSignalShowLargeType)
+        )
 
     @Composable
     fun TypeBadge() {
@@ -379,17 +381,25 @@ internal fun TrueStatusBarMobileCluster(
             config.mobileTypeFontMode,
             config.mobileTypeFontWeight,
             config.mobileTypeWidthScale,
+            config.stackedSignalEnabled,
+            config.stackedSignalCondensedFont,
             config.fontEnabled,
             config.fontMode,
             config.fontWeightMobileType,
             remoteVer
         ) {
-            PreviewAssetCache.resolveMobileTypeStyle(config, remoteVer)
+            PreviewAssetCache.resolveMobileTypeStyle(if (config.stackedSignalEnabled) config.withStackedTypeFont() else config, remoteVer)
         }
         val paint = remember {
             AndroidPaint(AndroidPaint.ANTI_ALIAS_FLAG or AndroidPaint.SUBPIXEL_TEXT_FLAG)
         }
-        val sizeSp = if (config.mobileTypeSizeSp >= 6f) config.mobileTypeSizeSp else 10.2f
+        val textSize = when {
+            config.mobileTypeSizeSp >= 1f -> config.mobileTypeSizeSp.sp
+            // The size that System UI has for it, whatever the font size of the phone.
+            config.stackedSignalEnabled || config.mobileStandaloneType == 1 -> with(density) { 14.dp.toSp() }
+            // It depends on the phone whether it has this one or a small one above the signal, so this is in between.
+            else -> 10.2f.sp
+        }
         val offYDp = if (config.stackedSignalEnabled && config.stackedSignalShowLargeType) {
             config.mobileTypeOffsetYDp + config.stackedSignalLargeTypeOffsetY
         } else {
@@ -399,7 +409,7 @@ internal fun TrueStatusBarMobileCluster(
         val (wDp, hDp) = with(density) {
             paint.typeface = tf
             paint.textScaleX = scaleX
-            paint.textSize = sizeSp.sp.toPx() * scale
+            paint.textSize = textSize.toPx() * scale
             val w = config.fiveGa.measure(typeText, paint) + 2f
             val fm = paint.fontMetrics
             val h = (fm.descent - fm.ascent) + abs(offYDp.dp.toPx() * scale) * 2f + 2f
@@ -409,7 +419,7 @@ internal fun TrueStatusBarMobileCluster(
         Canvas(modifier = Modifier.size(width = wDp, height = hDp)) {
             paint.typeface = tf
             paint.textScaleX = scaleX
-            paint.textSize = with(density) { sizeSp.sp.toPx() * scale }
+            paint.textSize = with(density) { textSize.toPx() * scale }
             paint.color = color.toArgb()
             val fm = paint.fontMetrics
             val offPx = with(density) { offYDp.dp.toPx() * scale }
@@ -446,7 +456,7 @@ internal fun TrueStatusBarMobileCluster(
     // when mobileSwapTypeSignal == true ("网络类型移至信号右侧"), 5G moves to the right of signal bars (:::: 5G)
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(with(density) { (1.5.dp.toPx() * scale).toDp() })
+        horizontalArrangement = Arrangement.spacedBy(2.dp * scale)
     ) {
         if (showStandaloneType && !config.mobileSwapTypeSignal) {
             TypeBadge()
@@ -486,7 +496,7 @@ internal fun resolve5GLabel(config: StatusBarConfig): String {
         config.mobileCustomTypeNames.getOrNull(12)?.takeIf(config.fiveGa::matches)?.let { return it }
     }
     return if (config.mobileCustomTypeEnabled) {
-        config.mobileCustomTypeNames.getOrNull(10)?.ifBlank { "5G" } ?: "5G"
+        config.mobileCustomTypeNames.getOrNull(10) ?: "5G"
     } else {
         "5G"
     }

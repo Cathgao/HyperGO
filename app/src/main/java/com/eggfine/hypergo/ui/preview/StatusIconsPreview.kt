@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -34,9 +35,12 @@ import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Placeable
+import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.eggfine.hypergo.hook.core.BatteryDetailPlace
 import com.eggfine.hypergo.hook.core.BatteryVisualStyle
@@ -51,20 +55,105 @@ import kotlin.math.roundToInt
 
 // The icons at both ends of a single row, in their order.
 
+/** Between the parts of a single row, at its start and at its end, which also is between the status icons anywhere. */
+internal val START_GAP = 4.dp
+internal val END_GAP = 3.5.dp
+
+/**
+ * How a part of a [FittingRow] gets its space. Those with a lower [turn] come first, and a part without a share comes third.
+ * [shrinks] are those that make do with the space that is left at their turn.
+ */
+internal enum class RowShare(val turn: Int, val shrinks: Boolean = false) {
+    /** Always stays: the clock, the battery and what System UI has room set aside for next to it. */
+    KEPT(0),
+    KEPT_GROUP(0, shrinks = true),
+
+    /** System UI lets these reach under the camera rather than leave them out. Here they only go after all other icons. */
+    SIGNAL(1),
+    SHRINKS(2, shrinks = true),
+
+    /** Leaves its space to the others if it has no room. */
+    OPTIONAL(2),
+    NOTIFICATIONS(3, shrinks = true)
+}
+
+/** The parts of a row that always stay, and the others, as they take their space. In the second row, only the place counts. */
+internal fun turnsOf(shares: List<RowShare?>, isAtStart: Boolean, isSecondRow: Boolean): Pair<List<Int>, List<Int>> {
+    val fromEdge = if (isAtStart) shares.indices.toList() else shares.indices.reversed()
+    if (isSecondRow) return emptyList<Int>() to fromEdge.sortedBy { shares[it] == RowShare.NOTIFICATIONS }
+    return fromEdge.sortedBy { shares[it]?.turn ?: 2 }.partition { shares[it]?.turn == 0 }
+}
+
+/** A row that leaves out what has no room, beginning at the camera, as System UI does. */
+@Composable
+internal fun FittingRow(
+    spacing: Dp,
+    isAtStart: Boolean,
+    modifier: Modifier = Modifier,
+    isSecondRow: Boolean = false,
+    content: @Composable () -> Unit
+) = Layout(content, modifier) { measurables, constraints ->
+    val gap = spacing.roundToPx()
+    val parts = arrayOfNulls<Placeable>(measurables.size)
+    val shares = measurables.map { it.layoutId as? RowShare }
+    val (kept, others) = turnsOf(shares, isAtStart, isSecondRow)
+    val shown = partsWithRoom(kept, others, constraints.maxWidth, gap, { !isSecondRow && shares[it] == RowShare.OPTIONAL }) { index, left ->
+        val most = if (shares[index]?.shrinks == true) left else Constraints.Infinity
+        measurables[index].measure(Constraints(maxWidth = most, maxHeight = constraints.maxHeight)).also { parts[index] = it }.width
+    }.sorted().mapNotNull { parts[it] }
+    val wanted = shown.sumOf { it.width } + gap * (shown.size - 1).coerceAtLeast(0)
+    val width = min(wanted, constraints.maxWidth)
+    val height = shown.maxOfOrNull { it.height } ?: 0
+    layout(width, height) {
+        var x = if (isAtStart) 0 else width - wanted
+        for (part in shown) {
+            part.place(x, (height - part.height) / 2)
+            x += part.width + gap
+        }
+    }
+}
+
+/**
+ * All [kept] parts, and those of the [others] that have room next to them in [space], in the order from the edge of the screen
+ * to the camera. Behind one without room there is nothing more, unless it [isOptional]. [widthIn] tells how wide one gets with the
+ * space that is left at its turn.
+ */
+internal fun partsWithRoom(
+    kept: List<Int>,
+    others: List<Int>,
+    space: Int,
+    gap: Int,
+    isOptional: (part: Int) -> Boolean = { false },
+    widthIn: (part: Int, left: Int) -> Int
+): List<Int> {
+    val shown = mutableListOf<Int>()
+    var used = 0
+    for (part in kept + others) {
+        val left = if (space == Constraints.Infinity) space else (space - used).coerceAtLeast(0)
+        val width = widthIn(part, left)
+        if (width == 0) continue
+        if (width > left && part !in kept) if (isOptional(part)) continue else break
+        shown += part
+        used += width + gap
+    }
+    return shown
+}
+
+/** Status icons are one part of the status bar. If its [share] of the row has no room for all, the first ones are left out. */
+@Composable
+internal fun IconGroup(scale: Float, share: RowShare?, content: @Composable () -> Unit) =
+    FittingRow(END_GAP * scale, isAtStart = false, if (share != null) Modifier.layoutId(share) else Modifier, content = content)
+
 /** The clock and the icons next to it, in a single row. */
 @Composable
 internal fun StartIcons(config: StatusBarConfig, now: StatusBarNow, color: Color, scale: Float) {
-    TrueClockCanvas(
-        config = config,
-        nowMillis = now.millis,
-        color = color,
-        scale = scale,
-        remoteVer = now.remoteVer
-    )
-    if (config.showsBatteryDetail(BatteryDetailPlace.AFTER_CLOCK)) TrueBatteryDetailLabel(config, now.battery, color, scale, now.remoteVer)
+    Box(Modifier.layoutId(RowShare.KEPT)) {
+        TrueClockCanvas(config = config, nowMillis = now.millis, color = color, scale = scale, remoteVer = now.remoteVer)
+    }
+    if (config.showsBatteryDetail(BatteryDetailPlace.AFTER_CLOCK)) TrueBatteryDetailLabel(config, now.battery, color, scale, now.remoteVer, Modifier.layoutId(RowShare.OPTIONAL))
 
     val leftSlots = StatusIconRules.leftSlots(config)
-    now.icons.filter { it in leftSlots }.forEach { StatusSlot(it, config, now, color, scale) }
+    IconGroup(scale, RowShare.SHRINKS) { now.icons.filter { it in leftSlots }.forEach { StatusSlot(it, config, now, color, scale) } }
     if (now.notifications != null) NotificationIcons(config, now.notifications, color, scale)
 }
 
@@ -97,7 +186,7 @@ internal fun NotificationIcons(config: StatusBarConfig, most: Int, color: Color,
                 Icon(icon, null, Modifier.fillMaxSize(if (isPlain) 0.9f else 0.66f), if (isPlain) color else Color.White)
             }
         }
-    }) { measurables, constraints ->
+    }, modifier = Modifier.layoutId(RowShare.NOTIFICATIONS)) { measurables, constraints ->
         val icons = measurables.map { it.measure(Constraints()) }
         val step = icons.firstOrNull()?.width ?: return@Layout layout(0, 0) {}
         val width = if (constraints.hasBoundedWidth) constraints.maxWidth else step * icons.size
@@ -127,15 +216,17 @@ internal fun StatusSlot(slot: String, config: StatusBarConfig, now: StatusBarNow
             )
         }
 
-        "wifi" -> TrueStatusBarWifiCluster(config = config, color = color, scale = scale)
+        "wifi" -> Box(Modifier.layoutId(RowShare.SIGNAL)) { TrueStatusBarWifiCluster(config = config, color = color, scale = scale) }
 
-        "mobile" -> TrueStatusBarMobileCluster(
-            config = config,
-            color = color,
-            scale = scale,
-            remoteVer = now.remoteVer,
-            allowMobileType = now.allowMobileType
-        )
+        "mobile" -> Box(Modifier.layoutId(RowShare.SIGNAL)) {
+            TrueStatusBarMobileCluster(
+                config = config,
+                color = color,
+                scale = scale,
+                remoteVer = now.remoteVer,
+                allowMobileType = now.allowMobileType
+            )
+        }
 
         else -> TrueSystemStatusSlotIcon(slot = slot, color = color, scale = scale)
     }
@@ -173,7 +264,7 @@ internal fun EndIcons(config: StatusBarConfig, now: StatusBarNow, color: Color, 
         } else {
             0.dp
         }
-        Box(modifier = Modifier.padding(start = padS, end = padE)) {
+        Box(modifier = Modifier.layoutId(RowShare.KEPT).padding(start = padS, end = padE)) {
             ScaledSlotBox(scale = scale) {
                 if (config.fusedIconEnabled) {
                     FusedIconPreview(config.fusedIconStyle, fusedStateOf(now, config), color, (FusedIconStyle.HEIGHT_DP * config.fusedIconStyle.size / 100f).dp)
@@ -237,12 +328,13 @@ private fun TrueSystemStatusSlotIcon(
     scale: Float
 ) {
     val context = LocalContext.current
-    val density = LocalDensity.current
     val nativeDr = remember(context, slot) { PreviewAssetCache.loadNativeSlotDrawable(context, slot) }
-    val sizeDp = with(density) { (14.dp.toPx() * scale).toDp().coerceAtLeast(9.dp) }
+    val height = STATUS_ICON_HEIGHT * scale
+    // System UI puts these side by side, so they make up for the gap of the preview.
+    val place = Modifier.size(width = height - END_GAP * scale, height = height)
 
     if (nativeDr != null) {
-        Canvas(modifier = Modifier.size(sizeDp)) {
+        Canvas(modifier = place.requiredSize(height)) {
             val iw = nativeDr.intrinsicWidth.takeIf { it > 0 }?.toFloat() ?: size.width
             val ih = nativeDr.intrinsicHeight.takeIf { it > 0 }?.toFloat() ?: size.height
             val fit = min(size.width / iw, size.height / ih)
@@ -269,11 +361,12 @@ private fun TrueSystemStatusSlotIcon(
             else -> null
         } ?: return
 
+        // These fill more of their square than those of the system.
         Icon(
             imageVector = vec,
             contentDescription = null,
             tint = color.copy(alpha = 0.90f),
-            modifier = Modifier.size(sizeDp)
+            modifier = place.requiredSize(height * 0.8f)
         )
     }
 }

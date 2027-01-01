@@ -8,6 +8,7 @@ import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.MobileTypeFontStyle
 import com.eggfine.hypergo.hook.core.PrefKeys
 import com.eggfine.hypergo.hook.core.StatusBarConfig
+import com.eggfine.hypergo.hook.core.SystemFontPaths
 import com.eggfine.hypergo.hook.core.typefaceOf
 import io.github.libxposed.api.XposedModule
 import java.io.File
@@ -36,29 +37,6 @@ object StatusBarFontHelper {
     private inline fun cached(key: String, build: () -> Typeface): Typeface =
         cache[key] ?: build().also { cache.put(key, it) }
 
-    private val miSansCandidates = listOf(
-        "/system/fonts/MiSansVF.ttf",
-        "/product/fonts/MiSansVF.ttf",
-        "/system/fonts/MiSans-VF.ttf",
-        "/system/fonts/MiLanProVF.ttf",
-        "/system/fonts/RobotoFlex-Regular.ttf"
-    )
-
-    private val miSansCondensedCandidates = listOf(
-        "/product/fonts/MiSansCondensed2T.ttf",
-        "/system/fonts/MiSansCondensed2T.ttf"
-    )
-
-    private val robotoFlexCandidates = listOf(
-        "/system/fonts/RobotoFlex-Regular.ttf",
-        "/product/fonts/RobotoFlex-Regular.ttf"
-    )
-
-    private val miSansRoundedCandidates = listOf(
-        "/product/fonts/MiSansRoundedF.ttf",
-        "/system/fonts/MiSansRoundedF.ttf"
-    )
-
     /** Fonts of the system do not come or go while it runs. */
     private val systemFonts = ConcurrentHashMap<List<String>, Optional<File>>()
 
@@ -66,7 +44,7 @@ object StatusBarFontHelper {
         Optional.ofNullable(candidates.map { File(it) }.firstOrNull { it.exists() && it.canRead() })
     }.orElse(null)
 
-    private fun findMiSansFile(): File? = findFirstReadable(miSansCandidates)
+    private fun findMiSansFile(): File? = findFirstReadable(SystemFontPaths.MI_SANS)
 
     /** Several features call this for the same change; only a newly imported file makes a difference. */
     @Synchronized
@@ -127,7 +105,7 @@ object StatusBarFontHelper {
             }
 
             MobileTypeFontStyle.MI_SANS_CONDENSED -> {
-                val condensedFile = findFirstReadable(miSansCondensedCandidates)
+                val condensedFile = findFirstReadable(SystemFontPaths.MI_SANS_CONDENSED)
                 if (condensedFile != null) {
                     val condWdth = (widthScale * 100f).roundToInt().coerceIn(50, 140)
                     val axis = "'wght' $effectiveWeight, 'wdth' $condWdth"
@@ -154,7 +132,7 @@ object StatusBarFontHelper {
                 val axis = "'wght' $effectiveWeight, 'wdth' $wdthVal"
                 val key = "mt_roboto_flex:$effectiveWeight:$wdthVal"
                 val tf = cached(key) {
-                    typefaceOf(findFirstReadable(robotoFlexCandidates), effectiveWeight, axis)
+                    typefaceOf(findFirstReadable(SystemFontPaths.ROBOTO_FLEX), effectiveWeight, axis)
                         ?: Typeface.create(Typeface.SANS_SERIF, effectiveWeight, false)
                 }
                 MobileTypeTypography(tf, 1.0f, axis)
@@ -164,8 +142,8 @@ object StatusBarFontHelper {
                 val axis = "'wght' $effectiveWeight, 'wdth' $wdthVal"
                 val key = "mt_misans_round:$effectiveWeight:$wdthVal"
                 val tf = cached(key) {
-                    typefaceOf(findFirstReadable(miSansRoundedCandidates), effectiveWeight, axis)
-                        ?: typefaceOf(findFirstReadable(miSansRoundedCandidates), effectiveWeight, "'wght' $effectiveWeight")
+                    typefaceOf(findFirstReadable(SystemFontPaths.MI_SANS_ROUNDED), effectiveWeight, axis)
+                        ?: typefaceOf(findFirstReadable(SystemFontPaths.MI_SANS_ROUNDED), effectiveWeight, "'wght' $effectiveWeight")
                         ?: typefaceOf(findMiSansFile(), effectiveWeight, "'wght' $effectiveWeight")
                         ?: Typeface.create(Typeface.DEFAULT, effectiveWeight, false)
                 }

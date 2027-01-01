@@ -98,6 +98,13 @@ enum class MobileTypeFontStyle(val code: Int, @StringRes val labelRes: Int) {
     }
 }
 
+/** With the font of the network type at the stacked signal: a narrow one, unless another is chosen. */
+internal fun StatusBarConfig.withStackedTypeFont(): StatusBarConfig {
+    if (mobileTypeFontMode != MobileTypeFontStyle.DEFAULT.code) return this
+    val narrow = if (stackedSignalCondensedFont == 1) MobileTypeFontStyle.ROBOTO_FLEX else MobileTypeFontStyle.MI_SANS_CONDENSED
+    return copy(mobileTypeFontMode = narrow.code)
+}
+
 enum class WifiIconStyle(val code: Int, @StringRes val labelRes: Int) {
     DEFAULT(0, R.string.follow_system_default),
     HYPEROS2(1, R.string.hyperos_2_classic_arcs),

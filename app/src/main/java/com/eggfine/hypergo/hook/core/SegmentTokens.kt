@@ -38,8 +38,7 @@ data class BatteryValues(
                 temperatureC = intent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) / 10f,
                 voltageV = BatteryText.volts(millivolts),
                 currentMa = BatteryText.milliamps(BatteryText.currentNow(context) ?: 0),
-                charging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
-                    status == BatteryManager.BATTERY_STATUS_FULL
+                charging = BatteryText.isCharging(status)
             )
         }
     }

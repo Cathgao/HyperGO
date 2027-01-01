@@ -8,6 +8,7 @@ import com.eggfine.hypergo.data.RemoteFiles
 import com.eggfine.hypergo.hook.core.MobileTypeFontStyle
 import com.eggfine.hypergo.hook.core.PrefKeys
 import com.eggfine.hypergo.hook.core.StatusBarConfig
+import com.eggfine.hypergo.hook.core.SystemFontPaths
 import com.eggfine.hypergo.hook.core.typefaceOf
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.StatusIconRules
 import java.io.File
@@ -34,26 +35,6 @@ internal object PreviewAssetCache {
 
     private val slotDrawableStates = ConcurrentHashMap<String, Drawable.ConstantState>()
     private val slotDrawableChecked = ConcurrentHashMap<String, Boolean>()
-
-    private val miSansPaths = listOf(
-        "/system/fonts/MiSansVF.ttf",
-        "/product/fonts/MiSansVF.ttf",
-        "/system/fonts/MiSansLatinVF.ttf",
-        "/system/fonts/MiSans-VF.ttf",
-        "/system/fonts/RobotoFlex-Regular.ttf"
-    )
-    private val miSansCondensedPaths = listOf(
-        "/product/fonts/MiSansCondensed2T.ttf",
-        "/system/fonts/MiSansCondensed2T.ttf"
-    )
-    private val robotoFlexPaths = listOf(
-        "/system/fonts/RobotoFlex-Regular.ttf",
-        "/product/fonts/RobotoFlex-Regular.ttf"
-    )
-    private val miSansRoundedPaths = listOf(
-        "/product/fonts/MiSansRoundedF.ttf",
-        "/system/fonts/MiSansRoundedF.ttf"
-    )
 
     private fun firstReadable(paths: List<String>): File? =
         paths.asSequence().map(::File).firstOrNull { it.exists() && it.canRead() }
@@ -164,9 +145,9 @@ internal object PreviewAssetCache {
                 RemoteFiles.file(PrefKeys.REMOTE_FILE_CUSTOM_FONT),
                 effWeight,
                 "'wght' $effWeight"
-            ) ?: typefaceOf(firstReadable(miSansPaths), effWeight, "'wght' $effWeight")
-            1 -> typefaceOf(firstReadable(miSansPaths), effWeight, "'wght' $effWeight")
-            else -> typefaceOf(firstReadable(miSansPaths), effWeight, "'wght' $effWeight")
+            ) ?: typefaceOf(firstReadable(SystemFontPaths.MI_SANS), effWeight, "'wght' $effWeight")
+            1 -> typefaceOf(firstReadable(SystemFontPaths.MI_SANS), effWeight, "'wght' $effWeight")
+            else -> typefaceOf(firstReadable(SystemFontPaths.MI_SANS), effWeight, "'wght' $effWeight")
                 ?: runCatching { Typeface.create(Typeface.DEFAULT, effWeight, false) }.getOrNull()
         } ?: runCatching { Typeface.create(Typeface.DEFAULT, effWeight, false) }.getOrDefault(Typeface.DEFAULT)
 
@@ -196,34 +177,35 @@ internal object PreviewAssetCache {
                     if (cfg.fontEnabled) {
                         resolveGlobalTypeface(cfg, effWeight, 650, remoteVer)
                     } else {
-                        typefaceOf(firstReadable(miSansPaths), effWeight, "'wght' $effWeight")
+                        typefaceOf(firstReadable(SystemFontPaths.MI_SANS), effWeight, "'wght' $effWeight")
                             ?: Typeface.create(Typeface.DEFAULT, effWeight, false)
                     }
                 }
                 MobileTypeFontStyle.MI_SANS -> {
-                    typefaceOf(firstReadable(miSansPaths), effWeight, "'wght' $effWeight")
+                    typefaceOf(firstReadable(SystemFontPaths.MI_SANS), effWeight, "'wght' $effWeight")
                         ?: Typeface.create(Typeface.DEFAULT, effWeight, false)
                 }
                 MobileTypeFontStyle.MI_SANS_CONDENSED -> {
-                    val condFile = firstReadable(miSansCondensedPaths)
+                    val condFile = firstReadable(SystemFontPaths.MI_SANS_CONDENSED)
                     if (condFile != null) {
                         typefaceOf(condFile, effWeight, "'wght' $effWeight, 'wdth' ${wdthVal.coerceIn(50, 140)}")
                             ?: typefaceOf(condFile, effWeight, "'wght' $effWeight")
+                            ?: typefaceOf(firstReadable(SystemFontPaths.MI_SANS), effWeight, "'wght' $effWeight")
                             ?: Typeface.create(Typeface.DEFAULT, effWeight, false)
                     } else {
-                        typefaceOf(firstReadable(miSansPaths), effWeight, "'wght' $effWeight")
+                        typefaceOf(firstReadable(SystemFontPaths.MI_SANS), effWeight, "'wght' $effWeight")
                             ?: Typeface.create(Typeface.DEFAULT, effWeight, false)
                     }
                 }
                 MobileTypeFontStyle.ROBOTO_FLEX -> {
-                    typefaceOf(firstReadable(robotoFlexPaths), effWeight, "'wght' $effWeight, 'wdth' $wdthVal")
+                    typefaceOf(firstReadable(SystemFontPaths.ROBOTO_FLEX), effWeight, "'wght' $effWeight, 'wdth' $wdthVal")
                         ?: Typeface.create(Typeface.SANS_SERIF, effWeight, false)
                 }
                 MobileTypeFontStyle.MI_SANS_ROUNDED -> {
-                    val rnd = firstReadable(miSansRoundedPaths)
+                    val rnd = firstReadable(SystemFontPaths.MI_SANS_ROUNDED)
                     typefaceOf(rnd, effWeight, "'wght' $effWeight, 'wdth' $wdthVal")
                         ?: typefaceOf(rnd, effWeight, "'wght' $effWeight")
-                        ?: typefaceOf(firstReadable(miSansPaths), effWeight, "'wght' $effWeight")
+                        ?: typefaceOf(firstReadable(SystemFontPaths.MI_SANS), effWeight, "'wght' $effWeight")
                         ?: Typeface.create(Typeface.DEFAULT, effWeight, false)
                 }
                 MobileTypeFontStyle.CUSTOM_FILE -> {
@@ -231,7 +213,7 @@ internal object PreviewAssetCache {
                         RemoteFiles.file(PrefKeys.REMOTE_FILE_MOBILE_TYPE_FONT),
                         effWeight,
                         if (explicitWeight >= 100) "'wght' $explicitWeight" else null
-                    ) ?: typefaceOf(firstReadable(miSansPaths), effWeight, "'wght' $effWeight")
+                    ) ?: typefaceOf(firstReadable(SystemFontPaths.MI_SANS), effWeight, "'wght' $effWeight")
                         ?: Typeface.create(Typeface.DEFAULT, effWeight, false)
                 }
             }
@@ -241,7 +223,7 @@ internal object PreviewAssetCache {
             MobileTypeFontStyle.DEFAULT -> if (abs(widthScale - 1.0f) >= 0.01f) widthScale else 0.94f
             MobileTypeFontStyle.MI_SANS, MobileTypeFontStyle.CUSTOM_FILE -> widthScale
             MobileTypeFontStyle.MI_SANS_CONDENSED ->
-                if (firstReadable(miSansCondensedPaths) != null) 1.0f else (widthScale * 0.86f).coerceIn(0.60f, 1.25f)
+                if (firstReadable(SystemFontPaths.MI_SANS_CONDENSED) != null) 1.0f else (widthScale * 0.86f).coerceIn(0.60f, 1.25f)
             MobileTypeFontStyle.ROBOTO_FLEX, MobileTypeFontStyle.MI_SANS_ROUNDED -> 1.0f
         }
         return tf to scaleX

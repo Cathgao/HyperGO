@@ -133,10 +133,6 @@ private fun readBatterySnapshotOnce(context: Context, broadcastIntent: Intent? =
     val pct = ((rawLevel * 100f) / scale).roundToInt().coerceIn(0, 100)
 
     val status = sticky?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
-    val plugged = sticky?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0
-    val isCharging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
-        status == BatteryManager.BATTERY_STATUS_FULL ||
-        plugged != 0
 
     val tempTenth = sticky?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 325) ?: 325
     val tempC = tempTenth / 10f
@@ -145,7 +141,7 @@ private fun readBatterySnapshotOnce(context: Context, broadcastIntent: Intent? =
 
     return RealBatterySnapshot(
         level = pct,
-        isCharging = isCharging,
+        isCharging = BatteryText.isCharging(status),
         tempC = tempC,
         voltageV = voltageV,
         rawCurrentNow = BatteryText.currentNow(context)

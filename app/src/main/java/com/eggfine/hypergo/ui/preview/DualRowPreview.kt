@@ -2,17 +2,15 @@ package com.eggfine.hypergo.ui.preview
 
 import android.text.format.DateFormat
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
@@ -50,11 +48,7 @@ internal fun DualRowZone(
     }
     // Otherwise one icon stands for all that are not placed on their own.
     val others = if (now.scene.isAboutIcons) now.icons - RowItem.ICON_SLOTS.toSet() else listOf("alarm_clock")
-    Row(
-        modifier = modifier,
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(with(density) { (config.dualRowItemGapDp.dp.toPx() * scale).toDp() })
-    ) {
+    FittingRow(config.dualRowItemGapDp.dp * scale, isAtStart = zone.isLeft, modifier, isSecondRow = !zone.isTop) {
         val items = layout.items(zone).flatMap { item ->
             when {
                 item !is RowItem.Icon -> listOf(item)
@@ -68,22 +62,34 @@ internal fun DualRowZone(
             RowItem.Battery in items
         val detailBefore = shownIcons.getOrNull(SystemIconExtras.placeAmong(shownIcons.map { it.slot }, config.slotsAfterBatteryDetail))
             ?: RowItem.Battery
-        for (item in items) {
+        // As the hook does, which sets room aside for the texts at the battery, but not for those before the icons.
+        val lastIcon = items.indexOfLast { it is RowItem.Icon }
+        val batteryAt = items.indexOf(RowItem.Battery)
+        fun RowItem.isAtBattery() = zone == RowZone.TOP_RIGHT && items.indexOf(this).let { (batteryAt >= 0 && it > batteryAt) || (lastIcon >= 0 && it > lastIcon) }
+
+        @Composable
+        fun Part(item: RowItem) {
+            val place = when {
+                item.isAtBattery() -> Modifier.layoutId(RowShare.KEPT)
+                // Here a text is cut off where the space ends.
+                zone == RowZone.TOP_LEFT -> Modifier.layoutId(RowShare.SHRINKS).clipAtSides()
+                else -> Modifier
+            }
             if (showDetail && item == detailBefore) TrueBatteryDetailLabel(config, snapshot, color, scale, remoteVer)
             when (item) {
                 RowItem.Clock -> {
                     if (zone == RowZone.TOP_LEFT) {
-                        TrueClockCanvas(config, nowMillis, color, scale, remoteVer)
+                        Box(Modifier.layoutId(RowShare.KEPT)) { TrueClockCanvas(config, nowMillis, color, scale, remoteVer) }
                     } else {
                         val text = remember(config) { clockText(config, DateFormat.is24HourFormat(context)) }
-                        SegmentTextPreview(text, nowMillis, color, scale, typeface)
+                        SegmentTextPreview(text, nowMillis, color, scale, typeface, modifier = place)
                     }
                     if (config.showsBatteryDetail(BatteryDetailPlace.AFTER_CLOCK)) {
-                        TrueBatteryDetailLabel(config, snapshot, color, scale, remoteVer)
+                        TrueBatteryDetailLabel(config, snapshot, color, scale, remoteVer, if (zone == RowZone.TOP_LEFT) Modifier.layoutId(RowShare.OPTIONAL) else place)
                     }
                 }
 
-                is RowItem.Text -> SegmentTextPreview(remember(layout, item) { layout.text(item) }, nowMillis, color, scale, typeface)
+                is RowItem.Text -> SegmentTextPreview(remember(layout, item) { layout.text(item) }, nowMillis, color, scale, typeface, modifier = place)
 
                 RowItem.Notifications -> if (now.notifications != null) {
                     NotificationIcons(config, now.notifications, color, scale, secondLineFrom)
@@ -103,10 +109,14 @@ internal fun DualRowZone(
                             level = snapshot.level, isCharging = snapshot.isCharging,
                             wifi = if (now.showWifi) 4 else null, fiveGa = config.fiveGa
                         ).withSims(config)
-                        FusedIconPreview(config.fusedIconStyle, state, color, (FusedIconStyle.HEIGHT_DP * config.fusedIconStyle.size / 100f * scale).dp)
+                        Box(Modifier.layoutId(RowShare.KEPT)) {
+                            FusedIconPreview(config.fusedIconStyle, state, color, (FusedIconStyle.HEIGHT_DP * config.fusedIconStyle.size / 100f * scale).dp)
+                        }
                     } else if (style != BatteryVisualStyle.HIDDEN && style != BatteryVisualStyle.TOP_LINE) {
-                        ScaledSlotBox(scale = scale) {
-                            TrueBatteryStyleIcon(styleCode = config.batteryStyleStatusBar, color = color, config = config, isCharging = snapshot.isCharging)
+                        Box(Modifier.layoutId(RowShare.KEPT)) {
+                            ScaledSlotBox(scale = scale) {
+                                TrueBatteryStyleIcon(styleCode = config.batteryStyleStatusBar, color = color, config = config, isCharging = snapshot.isCharging)
+                            }
                         }
                     }
                     if (config.showsBatteryDetail(BatteryDetailPlace.AFTER_BATTERY) && zone.isTop) {
@@ -116,6 +126,20 @@ internal fun DualRowZone(
 
                 is RowItem.Icon -> StatusSlot(item.slot, config, now, color, scale)
             }
+        }
+
+        // The gap is not for the icons among each other, nor for the battery next to them in its usual place.
+        fun RowItem.isInGroup() = this is RowItem.Icon || (this == RowItem.Battery && zone == RowZone.TOP_RIGHT)
+        var next = 0
+        while (next < items.size) {
+            val group = items.drop(next).takeWhile { it.isInGroup() }
+            val share = when {
+                RowItem.Battery in group -> RowShare.KEPT_GROUP
+                zone.isTop -> RowShare.SHRINKS
+                else -> null
+            }
+            if (group.isEmpty()) Part(items[next]) else IconGroup(scale, share) { for (item in group) Part(item) }
+            next += group.size.coerceAtLeast(1)
         }
     }
 }
