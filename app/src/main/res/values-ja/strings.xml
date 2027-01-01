@@ -382,7 +382,6 @@
     <string name="live_pattern_output">リアルタイムプレビュー</string>
     <string name="pattern_default_hms">HH:mm:ss（デフォルト）</string>
     <string name="invalid_pattern">無効な書式</string>
-    <string name="hold_and_drag_reorder">長押ししてドラッグで並べ替え</string>
 
     <!-- Status bar preview -->
     <string name="live_status_bar_preview">ステータスバーのリアルタイムプレビュー</string>

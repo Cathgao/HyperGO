@@ -382,7 +382,6 @@
     <string name="live_pattern_output">معاينة مباشرة</string>
     <string name="pattern_default_hms">الافتراضي (HH:mm:ss)</string>
     <string name="invalid_pattern">صيغة غير صالحة</string>
-    <string name="hold_and_drag_reorder">اضغط مطوّلًا واسحب لإعادة الترتيب</string>
 
     <!-- Status bar preview -->
     <string name="live_status_bar_preview">معاينة مباشرة لشريط الحالة</string>

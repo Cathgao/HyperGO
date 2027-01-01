@@ -65,6 +65,9 @@ private const val HIGHLIGHT_DURATION_MS = 2_400L
 /** Below this window height a fixed preview would leave too little room for the settings. */
 private val MIN_WINDOW_HEIGHT_FOR_PINNING = 480.dp
 
+/** What the bars of a page cover at the top and the bottom of the window, for what scrolls the page by itself. */
+internal val LocalPageBars = compositionLocalOf { PaddingValues() }
+
 /**
  * Scroll container of a feature page.
  *
@@ -90,7 +93,7 @@ fun HyperGoPageList(
     // As between two cards.
     val gap = if (LocalUiStyle.current == UiStyle.NATIVE) 14.dp else 12.dp
 
-    CompositionLocalProvider(LocalHighlightTracker provides tracker) {
+    CompositionLocalProvider(LocalHighlightTracker provides tracker, LocalPageBars provides contentPadding) {
         Column(Modifier.fillMaxSize()) {
             if (pinned != null && keepInView) {
                 Box(
