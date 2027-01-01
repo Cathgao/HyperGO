@@ -45,6 +45,8 @@ import com.eggfine.hypergo.hook.rules.systemui.statusbar.GlyphPack
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.GlyphPicture
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.NotificationGlyphs
 import com.eggfine.hypergo.ui.designsystem.*
+import com.eggfine.hypergo.ui.screens.statusbar.NotificationIconsOffItem
+import com.eggfine.hypergo.ui.screens.statusbar.rememberNotificationIconsOff
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -86,6 +88,7 @@ internal fun FlymeShadePage(
             FlymeGroup {
                 val isOn = config.notifGlyphs && missing.isEmpty()
                 GlyphPreview(missing.isEmpty())
+                if (rememberNotificationIconsOff()) NotificationIconsOffItem()
                 FlymeToggle(
                     stringResource(R.string.fly_glyphs), stringResource(if (missing.isEmpty()) R.string.fly_glyphs_hint else R.string.fly_glyphs_needs), isOn
                 ) { v -> if (v && missing.isNotEmpty()) isAsking = true else onUpdate { it.copy(notifGlyphs = v) } }

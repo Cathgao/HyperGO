@@ -4,9 +4,6 @@ import com.eggfine.hypergo.ui.screens.modules.missingPacks
 import com.eggfine.hypergo.ui.screens.LocalOpenSetting
 import com.eggfine.hypergo.ui.HyperGoSubPage
 import com.eggfine.hypergo.data.FlymePack
-import android.content.Intent
-import android.provider.Settings
-import android.widget.Toast
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -23,13 +20,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.eggfine.hypergo.HyperGoApp
 import com.eggfine.hypergo.R
-import com.eggfine.hypergo.data.UiStyle
 import com.eggfine.hypergo.hook.core.StatusBarCatalog
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.ui.designsystem.HighlightGroup
@@ -46,32 +40,13 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoStatusBarLivePreview
 import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
 import com.eggfine.hypergo.ui.designsystem.LocalHighlightedRow
 import com.eggfine.hypergo.ui.designsystem.LocalHyperGoColors
-import com.eggfine.hypergo.ui.designsystem.LocalHyperGoFeedback
 import com.eggfine.hypergo.ui.designsystem.LocalReplaceWithUndo
-import com.eggfine.hypergo.ui.designsystem.LocalUiStyle
 import com.eggfine.hypergo.ui.preview.PreviewScene
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /** Where a status icon can be hidden, in the order of the tabs. Also the groups of the icon settings in the catalog. */
 private val ICON_PLACES = listOf(R.string.icon_place_status_bar, R.string.icon_place_control_center)
-
-/** Exported by the settings of HyperOS 4.0.6 and 4.0.10; the number of notification icons is one page further. */
-private const val NOTIFICATION_STATUS_BAR_SETTINGS = "miui.intent.action.NOTIFICATION_STATUS_BAR_SETTINGS"
-
-/** Whether HyperOS itself is set to show no notification icons, which HyperGO leaves as it is. */
-@Composable
-private fun rememberNotificationIconsOff(): Boolean {
-    val context = LocalContext.current
-    fun read() = runCatching { Settings.System.getInt(context.contentResolver, "status_bar_show_notification_icon", 1) == 0 }.getOrDefault(false)
-    var isOff by remember { mutableStateOf(read()) }
-    // It may have been changed in the settings meanwhile.
-    LifecycleResumeEffect(Unit) {
-        isOff = read()
-        onPauseOrDispose {}
-    }
-    return isOff
-}
 
 /**
  * Everything that affects the status bar as a whole. Size and position only change the status bar at
@@ -150,19 +125,7 @@ fun StatusBarLayoutPage(
                 )
                 HyperGoDivider()
                 if (rememberNotificationIconsOff()) {
-                    val context = LocalContext.current
-                    val uiStyle = LocalUiStyle.current
-                    val showFeedback = LocalHyperGoFeedback.current
-                    HyperGoActionItem(
-                        title = stringResource(R.string.notif_icons_off),
-                        summary = stringResource(R.string.notif_icons_off_summary),
-                        onClick = {
-                            runCatching { context.startActivity(Intent(NOTIFICATION_STATUS_BAR_SETTINGS)) }.onFailure {
-                                val msg = HyperGoApp.str(R.string.couldnt_open_this_settings_page)
-                                if (uiStyle == UiStyle.MIUIX) showFeedback(msg) else Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
-                            }
-                        }
-                    )
+                    NotificationIconsOffItem()
                     HyperGoDivider()
                 }
                 HyperGoSliderItem(
