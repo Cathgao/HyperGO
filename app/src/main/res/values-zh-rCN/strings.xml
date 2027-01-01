@@ -379,7 +379,6 @@
     <string name="live_pattern_output">实时预览</string>
     <string name="pattern_default_hms">HH:mm:ss（默认）</string>
     <string name="invalid_pattern">格式无效</string>
-    <string name="hold_and_drag_reorder">按住拖动来排序</string>
 
     <!-- Status bar preview -->
     <string name="live_status_bar_preview">状态栏实时预览</string>

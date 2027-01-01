@@ -379,7 +379,6 @@
     <string name="live_pattern_output">Live preview</string>
     <string name="pattern_default_hms">HH:mm:ss (default)</string>
     <string name="invalid_pattern">Invalid pattern</string>
-    <string name="hold_and_drag_reorder">Hold and drag to reorder</string>
 
     <!-- Status bar preview -->
     <string name="live_status_bar_preview">Live status bar preview</string>

@@ -379,7 +379,6 @@
     <string name="live_pattern_output">Live-Vorschau</string>
     <string name="pattern_default_hms">HH:mm:ss (Standard)</string>
     <string name="invalid_pattern">Ungültiges Muster</string>
-    <string name="hold_and_drag_reorder">Zum Sortieren halten und ziehen</string>
 
     <!-- Status bar preview -->
     <string name="live_status_bar_preview">Live-Vorschau der Statusleiste</string>

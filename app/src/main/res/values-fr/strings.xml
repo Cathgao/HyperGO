@@ -379,7 +379,6 @@
     <string name="live_pattern_output">Aperçu en direct</string>
     <string name="pattern_default_hms">HH:mm:ss (par défaut)</string>
     <string name="invalid_pattern">Format non valide</string>
-    <string name="hold_and_drag_reorder">Maintenir et glisser pour réorganiser</string>
 
     <!-- Status bar preview -->
     <string name="live_status_bar_preview">Aperçu en direct de la barre d’état</string>

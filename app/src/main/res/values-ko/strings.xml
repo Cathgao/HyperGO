@@ -379,7 +379,6 @@
     <string name="live_pattern_output">실시간 미리보기</string>
     <string name="pattern_default_hms">HH:mm:ss(기본값)</string>
     <string name="invalid_pattern">잘못된 패턴</string>
-    <string name="hold_and_drag_reorder">길게 눌러 끌어서 순서 변경</string>
 
     <!-- Status bar preview -->
     <string name="live_status_bar_preview">상태 표시줄 실시간 미리보기</string>

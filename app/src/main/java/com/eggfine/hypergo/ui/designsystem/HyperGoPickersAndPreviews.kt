@@ -1,13 +1,8 @@
 package com.eggfine.hypergo.ui.designsystem
 
 import androidx.annotation.StringRes
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,7 +14,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -37,35 +31,48 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text as M3Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.AppLanguage
 import com.eggfine.hypergo.data.UiStyle
@@ -92,7 +99,6 @@ import top.yukonga.miuix.kmp.basic.TextButton as MiuixTextButton
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.PressFeedbackType
 import java.util.Date
-import kotlin.math.roundToInt
 
 data class VisualStyleOption(
     val index: Int,
@@ -779,9 +785,13 @@ fun HyperGoClockTokenChips(
 }
 
 // ============================================================================
-// Drag-and-Drop Reorder List (Miuix Text + IconButton + MiuixIcons)
+// Drag-and-Drop Reorder List, see ReorderState for how it moves
 // ============================================================================
 
+/** How long a changed order takes at most to come back from the settings. */
+private const val ORDER_RETURNS_MS = 500L
+
+/** A list of keys and names to put in order. [onMove] is called for every step, also while a row is still dragged. */
 @Composable
 fun HyperGoDraggableReorderList(
     items: List<Pair<String, String>>,
@@ -789,241 +799,173 @@ fun HyperGoDraggableReorderList(
     onMove: (fromIdx: Int, toIdx: Int) -> Unit
 ) {
     val haptics = rememberHyperGoHaptics()
-
-    val currentItems by rememberUpdatedState(items)
     val currentOnMove by rememberUpdatedState(onMove)
-
-    var draggedKey by remember { mutableStateOf<String?>(null) }
-    var dragOffsetY by remember { mutableFloatStateOf(0f) }
-    var measuredRowHeightPx by remember { mutableIntStateOf(128) }
-
-    val rowDragShape = remember { HyperGoSquircleShape(10.dp) }
-
-    fun processDragDelta(key: String, deltaY: Float) {
-        dragOffsetY += deltaY
-        val stepPx = measuredRowHeightPx.coerceAtLeast(64).toFloat()
-        val threshold = stepPx * 0.55f
-        val curIdx = currentItems.indexOfFirst { it.first == key }
-        if (curIdx < 0) return
-
-        if (dragOffsetY > threshold && curIdx < currentItems.lastIndex) {
-            currentOnMove(curIdx, curIdx + 1)
-            dragOffsetY -= stepPx
+    val scope = rememberCoroutineScope()
+    val saved = items.map { it.first }
+    val state = remember(scope, haptics) {
+        ReorderState(saved, scope) { from, to ->
             haptics.step()
-        } else if (dragOffsetY < -threshold && curIdx > 0) {
-            currentOnMove(curIdx, curIdx - 1)
-            dragOffsetY += stepPx
-            haptics.step()
+            currentOnMove(from, to)
         }
     }
+    state.receive(saved)
+    val isDragging = state.dragged != null
+    LaunchedEffect(saved, state.keys, isDragging) {
+        if (isDragging) return@LaunchedEffect
+        delay(ORDER_RETURNS_MS)
+        state.showSaved()
+    }
 
-    when (LocalUiStyle.current) {
-        UiStyle.MIUIX -> {
-            Column(modifier = modifier.fillMaxWidth()) {
-                items.forEachIndexed { index, (itemKey, itemTitle) ->
-                    key(itemKey) {
-                        val isDraggingThis = draggedKey == itemKey
-                        val elevScale by animateFloatAsState(
-                            targetValue = if (isDraggingThis) 1.015f else 1f,
-                            animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-                            label = "reorder_drag_scale"
-                        )
-                        val rowBg = if (isDraggingThis) {
-                            MiuixTheme.colorScheme.surfaceContainerHigh
-                        } else {
-                            Color.Transparent
-                        }
+    val density = LocalDensity.current
+    val slop = LocalViewConfiguration.current.touchSlop
+    val bars = LocalPageBars.current
+    SideEffect {
+        state.density = density
+        state.slop = slop
+        with(density) {
+            state.coveredTop = bars.calculateTopPadding().toPx()
+            state.coveredBottom = bars.calculateBottomPadding().toPx()
+        }
+    }
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val names = items.toMap()
+    Layout(
+        modifier = modifier
+            .fillMaxWidth()
+            .onGloballyPositioned { state.placed(it) }
+            .nestedScroll(NoScroll, state.dispatcher)
+            .pointerInput(state, isRtl, haptics) { detectReorder(state, isRtl, haptics) },
+        content = {
+            state.keys.forEachIndexed { index, itemKey ->
+                key(itemKey) { ReorderRow(state, itemKey, names[itemKey].orEmpty(), index) }
+            }
+        }
+    ) { measurables, constraints ->
+        val keys = state.keys
+        val rows = measurables.map { it.measure(constraints.copy(minHeight = 0)) }
+        rows.forEachIndexed { index, row -> state.measured(keys[index], row.height) }
+        layout(constraints.maxWidth, rows.sumOf { it.height }) {
+            var y = 0
+            rows.forEachIndexed { index, row ->
+                row.place(0, y, zIndex = if (keys[index] == state.onTop) 1f else 0f)
+                y += row.height
+            }
+        }
+    }
+}
 
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .zIndex(if (isDraggingThis) 2f else 0f)
-                                .onSizeChanged { sz ->
-                                    if (sz.height > 40) measuredRowHeightPx = sz.height
-                                }
-                                .offset {
-                                    IntOffset(
-                                        x = 0,
-                                        y = if (isDraggingThis) dragOffsetY.roundToInt() else 0
-                                    )
-                                }
-                                .graphicsLayer {
-                                    scaleX = elevScale
-                                    scaleY = elevScale
-                                    shadowElevation = if (isDraggingThis) 8f else 0f
-                                }
-                                .clip(rowDragShape)
-                                .background(rowBg)
-                                .pointerInput(itemKey) {
-                                    detectDragGesturesAfterLongPress(
-                                        onDragStart = {
-                                            draggedKey = itemKey
-                                            dragOffsetY = 0f
-                                            haptics.pickUp()
-                                        },
-                                        onDragEnd = {
-                                            draggedKey = null
-                                            dragOffsetY = 0f
-                                        },
-                                        onDragCancel = {
-                                            draggedKey = null
-                                            dragOffsetY = 0f
-                                        },
-                                        onDrag = { change, dragAmount ->
-                                            change.consume()
-                                            processDragDelta(itemKey, dragAmount.y)
-                                        }
-                                    )
-                                }
-                                .padding(horizontal = 12.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(34.dp)
-                                    .pointerInput(itemKey) {
-                                        detectDragGestures(
-                                            onDragStart = {
-                                                draggedKey = itemKey
-                                                dragOffsetY = 0f
-                                                haptics.pickUp()
-                                            },
-                                            onDragEnd = {
-                                                draggedKey = null
-                                                dragOffsetY = 0f
-                                            },
-                                            onDragCancel = {
-                                                draggedKey = null
-                                                dragOffsetY = 0f
-                                            },
-                                            onDrag = { change, dragAmount ->
-                                                change.consume()
-                                                processDragDelta(itemKey, dragAmount.y)
-                                            }
-                                        )
-                                    },
-                                contentAlignment = Alignment.Center
-                            ) {
-                                MiuixIcon(
-                                    imageVector = HyperGoMiuixIcons.Sort,
-                                    contentDescription = stringResource(R.string.hold_and_drag_reorder),
-                                    tint = if (isDraggingThis) {
-                                        MiuixTheme.colorScheme.primary
-                                    } else {
-                                        MiuixTheme.colorScheme.onSurfaceVariantActions
-                                    },
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
+/** The list only asks the page to scroll. */
+private val NoScroll = object : NestedScrollConnection {}
 
-                            MiuixText(
-                                text = "${index + 1}",
-                                style = MiuixTheme.textStyles.body2.merge(TabularNumStyle),
-                                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.width(24.dp)
-                            )
+@Composable
+private fun ReorderRow(state: ReorderState, itemKey: String, name: String, index: Int) {
+    val colors = LocalHyperGoColors.current
+    val shape = remember { HyperGoSquircleShape(10.dp) }
+    val isDragged = state.dragged == itemKey
+    val lift by animateFloatAsState(if (isDragged) 1f else 0f, HyperGoMotion.drag(), label = "reorder_lift")
+    val canMoveUp = index > 0
+    val canMoveDown = index < state.keys.lastIndex
+    val moveUp = stringResource(R.string.move_up)
+    val moveDown = stringResource(R.string.move_down)
+    Column(
+        Modifier
+            .graphicsLayer {
+                translationY = state.shiftOf(itemKey)
+                scaleX = 1f + 0.015f * lift
+                scaleY = scaleX
+                shadowElevation = 4.dp.toPx() * lift.coerceAtLeast(0f)
+                this.shape = shape
+                clip = lift > 0f
+            }
+            .drawBehind { drawRect(colors.elevatedSurface, alpha = lift.coerceIn(0f, 1f)) }
+            .semantics(mergeDescendants = true) {
+                stateDescription = "${index + 1}"
+                customActions = listOfNotNull(
+                    CustomAccessibilityAction(moveUp) { state.move(index, index - 1); true }.takeIf { canMoveUp },
+                    CustomAccessibilityAction(moveDown) { state.move(index, index + 1); true }.takeIf { canMoveDown }
+                )
+            }
+    ) {
+        // The first row has one as well, or the rows would not be equally high and the list would change while it is dragged.
+        Box(Modifier.alpha(if (canMoveUp) 1f else 0f)) { HyperGoDivider() }
+        when (LocalUiStyle.current) {
+            UiStyle.MIUIX -> Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 3.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(Modifier.size(34.dp), contentAlignment = Alignment.Center) {
+                    MiuixIcon(
+                        imageVector = HyperGoMiuixIcons.Sort,
+                        contentDescription = null,
+                        tint = if (isDragged) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onSurfaceVariantActions,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+                MiuixText(
+                    text = "${index + 1}",
+                    style = MiuixTheme.textStyles.body2.merge(TabularNumStyle),
+                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .width(24.dp)
+                        .clearAndSetSemantics {}
+                )
+                Spacer(Modifier.width(6.dp))
+                MiuixText(
+                    text = name,
+                    style = MiuixTheme.textStyles.headline1,
+                    color = MiuixTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                MiuixMoveButton(HyperGoMiuixIcons.MoveUp, moveUp, canMoveUp) { state.move(index, index - 1) }
+                Spacer(Modifier.width(8.dp))
+                MiuixMoveButton(HyperGoMiuixIcons.MoveDown, moveDown, canMoveDown) { state.move(index, index + 1) }
+            }
 
-                            Spacer(Modifier.width(6.dp))
-
-                            MiuixText(
-                                text = itemTitle,
-                                style = MiuixTheme.textStyles.headline1,
-                                color = MiuixTheme.colorScheme.onSurface,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f)
-                            )
-
-                            MiuixIconButton(
-                                onClick = {
-                                    if (index > 0) {
-                                        haptics.step()
-                                        onMove(index, index - 1)
-                                    }
-                                },
-                                enabled = index > 0,
-                                minHeight = 34.dp,
-                                minWidth = 34.dp
-                            ) {
-                                MiuixIcon(
-                                    imageVector = HyperGoMiuixIcons.MoveUp,
-                                    contentDescription = stringResource(R.string.move_up),
-                                    tint = if (index > 0) {
-                                        MiuixTheme.colorScheme.onSurface
-                                    } else {
-                                        MiuixTheme.colorScheme.disabledOnSurface
-                                    },
-                                    modifier = Modifier.size(18.dp).rotate(HyperGoMiuixIcons.MOVE_ROTATION)
-                                )
-                            }
-
-                            MiuixIconButton(
-                                onClick = {
-                                    if (index < items.lastIndex) {
-                                        haptics.step()
-                                        onMove(index, index + 1)
-                                    }
-                                },
-                                enabled = index < items.lastIndex,
-                                minHeight = 34.dp,
-                                minWidth = 34.dp
-                            ) {
-                                MiuixIcon(
-                                    imageVector = HyperGoMiuixIcons.MoveDown,
-                                    contentDescription = stringResource(R.string.move_down),
-                                    tint = if (index < items.lastIndex) {
-                                        MiuixTheme.colorScheme.onSurface
-                                    } else {
-                                        MiuixTheme.colorScheme.disabledOnSurface
-                                    },
-                                    modifier = Modifier.size(18.dp).rotate(HyperGoMiuixIcons.MOVE_ROTATION)
-                                )
-                            }
-                        }
-                    }
+            UiStyle.NATIVE -> Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                M3Icon(
+                    imageVector = Icons.Rounded.DragHandle,
+                    contentDescription = null,
+                    tint = if (isDragged) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.width(8.dp))
+                M3Text(
+                    text = "${index + 1}. $name",
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier
+                        .weight(1f)
+                        .clearAndSetSemantics { text = AnnotatedString(name) }
+                )
+                // Each of them takes 48dp, which keeps them apart.
+                M3IconButton(onClick = { state.move(index, index - 1) }, enabled = canMoveUp) {
+                    M3Icon(Icons.Rounded.ArrowUpward, contentDescription = moveUp)
+                }
+                M3IconButton(onClick = { state.move(index, index + 1) }, enabled = canMoveDown) {
+                    M3Icon(Icons.Rounded.ArrowDownward, contentDescription = moveDown)
                 }
             }
         }
+    }
+}
 
-        UiStyle.NATIVE -> {
-            Column(modifier = modifier.fillMaxWidth()) {
-                items.forEachIndexed { index, (itemKey, itemTitle) ->
-                    key(itemKey) {
-                        if (index > 0) HyperGoDivider()
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 12.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            M3Icon(
-                                imageVector = Icons.Rounded.DragHandle,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Spacer(Modifier.width(8.dp))
-                            M3Text(
-                                text = "${index + 1}. $itemTitle",
-                                style = MaterialTheme.typography.bodyLarge,
-                                modifier = Modifier.weight(1f)
-                            )
-                            M3IconButton(
-                                onClick = { if (index > 0) onMove(index, index - 1) },
-                                enabled = index > 0
-                            ) {
-                                M3Icon(Icons.Rounded.ArrowUpward, contentDescription = stringResource(R.string.move_up))
-                            }
-                            M3IconButton(
-                                onClick = { if (index < items.lastIndex) onMove(index, index + 1) },
-                                enabled = index < items.lastIndex
-                            ) {
-                                M3Icon(Icons.Rounded.ArrowDownward, contentDescription = stringResource(R.string.move_down))
-                            }
-                        }
-                    }
-                }
-            }
-        }
+@Composable
+private fun MiuixMoveButton(icon: ImageVector, description: String, enabled: Boolean, onClick: () -> Unit) {
+    MiuixIconButton(onClick = onClick, enabled = enabled, minHeight = 40.dp, minWidth = 40.dp) {
+        MiuixIcon(
+            imageVector = icon,
+            // A button that is off is part of the row for a screen reader, which would read it as if it belonged to the name.
+            contentDescription = description.takeIf { enabled },
+            tint = if (enabled) MiuixTheme.colorScheme.onSurface else MiuixTheme.colorScheme.disabledOnSurface,
+            modifier = Modifier.size(18.dp).rotate(HyperGoMiuixIcons.MOVE_ROTATION)
+        )
     }
 }
