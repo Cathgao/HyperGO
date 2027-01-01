@@ -14,10 +14,9 @@ import io.github.libxposed.api.XposedModule
  * - `com.android.server.pm.InstallPackageHelper`: `doesSignatureMatchForPermissions`
  * - `android.util.apk.ApkSignatureVerifier`: `getMinimumSignatureSchemeVersionForTargetSdk`,
  *   `verifySignaturesInternal`, `unsafeGetCertsWithoutVerification`
- * - `com.android.server.pm.PackageManagerServiceImpl`: `getCurrentPackageInstaller`,
- *   `updateDefaultPkgInstallerLocked`, `protectAppFromDeleting`, `needSkipUninstallApp`,
+ * - `com.android.server.pm.PackageManagerServiceImpl`: `protectAppFromDeleting`, `needSkipUninstallApp`,
  *   `protectAppFromClearData`, `shouldInstallTargetSdkFail`, `assertValidApkAndInstaller`,
- *   `checkInstallRestriction`, `verifyInstallFromShell`
+ *   `checkInstallRestriction`, `verifyInstallFromShell`, and what [NativeInstaller] needs of it
  * - `com.android.server.pm.verify.domain.DomainVerificationService`: `approvalLevelForDomain`
  *
  * `compareSignatures` is only relaxed for install / update verification. Boot-time scan policy must see
@@ -256,28 +255,7 @@ class CorePatchAndInstallStrategy : HookStrategy {
                     }
 
                     if (cfg.useNativePackageInstaller) {
-                        ReflectHelper.findMethodExactOrR8(cls, "getCurrentPackageInstaller")
-                            ?.takeIf { it.returnType == String::class.java }
-                            ?.let { m ->
-                                ReflectHelper.hookSafe(module, "${id}_native_installer", m) { chain ->
-                                    if (config.moduleEnabled && config.system.framework.useNativePackageInstaller) {
-                                        "com.android.packageinstaller"
-                                    } else {
-                                        chain.proceed()
-                                    }
-                                }?.let { handles.add(it) }
-                            }
-                        ReflectHelper.findMethodExactOrR8(cls, "isCTS")
-                            ?.takeIf { it.returnType == Boolean::class.javaPrimitiveType }
-                            ?.let { m ->
-                                ReflectHelper.hookSafe(module, "${id}_installer_cts", m) { chain ->
-                                    if (config.moduleEnabled && config.system.framework.useNativePackageInstaller) {
-                                        true
-                                    } else {
-                                        chain.proceed()
-                                    }
-                                }?.let { handles.add(it) }
-                            }
+                        NativeInstaller(id).install(module, cls, config, handles)
                     }
 
                     if (cfg.allowUninstallProtectedApps) {
