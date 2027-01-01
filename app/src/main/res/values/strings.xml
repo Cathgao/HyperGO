@@ -1971,7 +1971,7 @@
     <string name="update_searching">Checking…</string>
     <string name="update_up_to_date">Up to date</string>
     <string name="update_found">New version</string>
-    <string name="update_search_failed">Couldn’t reach GitHub. Try again later</string>
+    <string name="update_search_failed">Couldn’t check. Try again later</string>
 
     <!-- Announcements, and the request for a star or a donation -->
     <string name="page_announcements">Announcements</string>

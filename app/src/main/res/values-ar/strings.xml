@@ -1971,7 +1971,7 @@
     <string name="update_searching">جارٍ التحقق…</string>
     <string name="update_up_to_date">أحدث إصدار</string>
     <string name="update_found">إصدار جديد</string>
-    <string name="update_search_failed">تعذر الوصول إلى GitHub. حاول مرة أخرى لاحقًا</string>
+    <string name="update_search_failed">تعذر التحقق. حاول مرة أخرى لاحقًا</string>
 
     <!-- Announcements, and the request for a star or a donation -->
     <string name="page_announcements">الإعلانات</string>

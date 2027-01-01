@@ -28,6 +28,7 @@ internal class ProjectNews(
     private val scope: CoroutineScope,
     private val localState: MutableStateFlow<HyperGoUiState>,
     private val prefs: HyperGoPreferences,
+    private val searchPauseMs: Long = SEARCH_PAUSE_MS,
     private val newestVersion: suspend (onReached: () -> Unit) -> AppVersion? = UpdateChecker::newestVersion
 ) {
     fun setUpdateCheckEnabled(enabled: Boolean) {
@@ -184,17 +185,30 @@ internal class ProjectNews(
     fun checkForUpdate() {
         val sinceLastCheck = System.currentTimeMillis() - prefs.lastUpdateCheck
         if (!prefs.updateCheckEnabled || sinceLastCheck in 0 until UPDATE_CHECK_INTERVAL_MS) return
-        searchForUpdate()
+        askForNewest()
     }
 
-    /** Asks GitHub now, as the user wants to know. */
+    /** Asks GitHub because the user wants to know. An automatic check under way will tell them as well. */
     fun searchForUpdate() {
-        if (localState.value.updateSearch == UpdateSearch.RUNNING) return
         localState.value = localState.value.copy(updateSearch = UpdateSearch.RUNNING)
-        scope.launch {
+        askForNewest()
+    }
+
+    private var searchJob: Job? = null
+    private var askedAt: Long? = null
+
+    private fun askForNewest() {
+        if (searchJob?.isActive == true) return
+        searchJob = scope.launch {
+            // GitHub soon stops answering somebody who taps again and again.
+            askedAt?.let { delay(it + searchPauseMs - System.nanoTime() / 1_000_000) }
+            askedAt = System.nanoTime() / 1_000_000
             val newest = newestVersion { prefs.lastUpdateCheck = System.currentTimeMillis() }
             if (newest == null) {
-                localState.value = localState.value.copy(updateSearch = UpdateSearch.FAILED)
+                // Nobody waits for the answer to an automatic check.
+                if (localState.value.updateSearch == UpdateSearch.RUNNING) {
+                    localState.value = localState.value.copy(updateSearch = UpdateSearch.FAILED)
+                }
                 return@launch
             }
             prefs.knownUpdate = newest.tag
@@ -224,6 +238,7 @@ internal class ProjectNews(
         /** What GitHub says about the project, its stars and announcements, is good for this long. */
         private const val PROJECT_AGE_MS = 6 * 60 * 60_000L
         private const val UPDATE_CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000L
+        private const val SEARCH_PAUSE_MS = 10_000L
 
         // Not members, as the first state needs these two before there is a ProjectNews.
 

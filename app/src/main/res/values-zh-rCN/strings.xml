@@ -1971,7 +1971,7 @@
     <string name="update_searching">正在检查…</string>
     <string name="update_up_to_date">已是最新</string>
     <string name="update_found">有新版本</string>
-    <string name="update_search_failed">没连上 GitHub，请稍后再试</string>
+    <string name="update_search_failed">没查到，请稍后再试</string>
 
     <!-- Announcements, and the request for a star or a donation -->
     <string name="page_announcements">公告</string>

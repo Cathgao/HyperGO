@@ -1971,7 +1971,7 @@
     <string name="update_searching">確認中…</string>
     <string name="update_up_to_date">最新です</string>
     <string name="update_found">新しいバージョンあり</string>
-    <string name="update_search_failed">GitHub に接続できませんでした。時間をおいてもう一度お試しください</string>
+    <string name="update_search_failed">確認できませんでした。時間をおいてもう一度お試しください</string>
 
     <!-- Announcements, and the request for a star or a donation -->
     <string name="page_announcements">お知らせ</string>

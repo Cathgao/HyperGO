@@ -48,7 +48,7 @@ data class HyperGoMessage(
     val undoId: Int = 0
 )
 
-/** What became of the last look for a newer version since the app was started. */
+/** What became of the last look for a newer version since the app was started. A failure counts only if the user asked. */
 enum class UpdateSearch { NONE, RUNNING, DONE, FAILED }
 
 /** A switch that was turned on for the first time and waits for the user to accept its risk. */
@@ -171,8 +171,9 @@ data class HyperGoUiState(
 ) {
     val uiStyle: UiStyle get() = appearance.theme.uiStyle
 
-    /** A newer version, unless the user ignores it. */
-    val update: AppVersion? get() = newestVersion?.takeIf { updateCheckEnabled && it.tag != ignoredUpdate }
+    /** A newer version, unless the user ignores it. One that they started to download is shown in any case. */
+    val update: AppVersion?
+        get() = newestVersion?.takeIf { updateDownload != UpdateDownload.None || updateCheckEnabled && it.tag != ignoredUpdate }
 
     val festival: Festival? get() = today.takeIf { festiveEnabled }
 
@@ -216,11 +217,11 @@ data class HyperGoUiState(
         else -> null
     }
 
-    /** Whether the phone has the app that [entry] works in. */
     /** The same for a row that leads to [feature]. What is on a tab only has its icon from a page. */
     @StringRes
     fun unavailable(feature: SearchableFeature): Int? = if (feature.tab != null) null else unavailable(feature.targetPage)
 
+    /** Whether the phone has the app that [entry] works in. */
     fun isInstalled(entry: SettingEntry): Boolean = installedApps?.let { SettingApps.isInstalled(entry, it) } ?: true
 
     /** The apps that have to be selected in LSPosed before [page] works; see [SettingApps.notSelected]. */

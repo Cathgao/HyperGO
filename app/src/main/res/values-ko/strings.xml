@@ -1971,7 +1971,7 @@
     <string name="update_searching">확인 중…</string>
     <string name="update_up_to_date">최신 버전</string>
     <string name="update_found">새 버전 있음</string>
-    <string name="update_search_failed">GitHub에 연결하지 못했습니다. 나중에 다시 시도하세요</string>
+    <string name="update_search_failed">확인하지 못했습니다. 나중에 다시 시도하세요</string>
 
     <!-- Announcements, and the request for a star or a donation -->
     <string name="page_announcements">공지</string>
