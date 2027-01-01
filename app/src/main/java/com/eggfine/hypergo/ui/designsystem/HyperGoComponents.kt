@@ -735,12 +735,7 @@ fun HyperGoSectionTitle(
         UiStyle.MIUIX -> {
             SmallTitle(
                 text = text,
-                modifier = modifier.then(highlight),
-                textColor = if (LocalIsOnLight.current) {
-                    MiuixTheme.colorScheme.onSurface.copy(alpha = 0.66f)
-                } else {
-                    MiuixTheme.colorScheme.onBackgroundVariant
-                }
+                modifier = modifier.then(highlight)
             )
         }
 
