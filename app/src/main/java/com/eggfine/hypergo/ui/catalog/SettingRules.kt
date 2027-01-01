@@ -217,24 +217,31 @@ object SettingRules {
             STACKED_TYPE_ROWS.takeIf { hidesType }
         },
         SettingRule(HyperGoSubPage.NETWORK_TYPE, HyperGoSubPage.NETWORK_TYPE, R.string.hide_network_type_5g_4g) {
-            (TYPE_ROWS + MORE_TYPE_ROWS).takeIf { hidesType }
+            typeRows.takeIf { hidesType }
         }
     ) + iconRules(
         HyperGoSubPage.WIFI, "wifi", R.string.wifi_icon,
         // It still moves the mobile signal.
         except = listOf(R.string.swap_mobile_network_and_wifi_positions)
     ) { wholePage("wifi" !in statusBar.slotsInFusedIcon) } + iconRules(HyperGoSubPage.MOBILE, "mobile", R.string.mobile_signal) {
-        // The fused icon goes by the same cards and levels.
-        wholePage(!(statusBar.fusedIconEnabled && statusBar.fusedIconStyle.showsSignal))
+        // The fused icon goes by the same cards, for their levels and for the type.
+        wholePage(!(statusBar.fusedIconEnabled && statusBar.fusedIconStyle.showsSignal) && !statusBar.hasTypeInFusedIcon)
     } + iconRules(HyperGoSubPage.STACKED_SIGNAL, "mobile", R.string.mobile_signal) {
         wholePage("mobile" !in statusBar.slotsInFusedIcon)
     } + iconRules(HyperGoSubPage.NETWORK_TYPE, "mobile", R.string.mobile_signal) {
         // The names of the types may be shown elsewhere as well.
-        (listOf(R.string.hide_network_type_5g_4g) + TYPE_ROWS + MORE_TYPE_ROWS).takeIf { "mobile" !in statusBar.slotsInFusedIcon }
+        (listOf(R.string.hide_network_type_5g_4g) + typeRows).takeIf { "mobile" !in statusBar.slotsInFusedIcon }
     } + iconRules(HyperGoSubPage.NET_SPEED, "network_speed", R.string.network_speed) { wholePage(true) } +
         iconRules(HyperGoSubPage.ICON_VISIBILITY, "alarm_clock", R.string.alarm) { listOf(R.string.show_alarm_only_before_it_rings) }
 
     private val ConfigSnapshot.hidesType: Boolean get() = statusBar.mobileHideType && "mobile" !in statusBar.slotsInFusedIcon
+
+    /** It stands there whether or not the icons of the system are hidden, and whatever hides the type in those. */
+    private val StatusBarConfig.hasTypeInFusedIcon: Boolean get() = fusedIconEnabled && fusedIconStyle.showsType
+
+    /** What nobody sees without the signal icon or without its type. The fused icon only takes over the "A" of 5GA. */
+    private val ConfigSnapshot.typeRows: List<Int>
+        get() = TYPE_ROWS + R.string.hide_network_type_on_wifi + listOf(R.string.five_ga_style).filter { !statusBar.hasTypeInFusedIcon }
 
     /** What is set for the icon [slot] cannot be seen while it is hidden, or only in Control Center if it still shows there. */
     private fun iconRules(
@@ -350,7 +357,6 @@ object SettingRules {
         R.string.standalone_network_type_icon, R.string.move_network_type_right_signal, R.string.type_font,
         R.string.type_font_weight, R.string.font_width, R.string.type_font_size, R.string.vertical_offset
     )
-    private val MORE_TYPE_ROWS = listOf(R.string.hide_network_type_on_wifi, R.string.five_ga_style)
     private val STACKED_TYPE_ROWS = listOf(
         R.string.small_built_in_network_type, R.string.large_standalone_network_type, R.string.hide_type_when_disconnected
     )

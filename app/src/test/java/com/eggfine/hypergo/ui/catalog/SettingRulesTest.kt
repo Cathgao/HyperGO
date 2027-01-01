@@ -3,6 +3,9 @@ package com.eggfine.hypergo.ui.catalog
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.hook.core.BatteryTempSource
 import com.eggfine.hypergo.hook.core.BatteryVisualStyle
+import com.eggfine.hypergo.hook.core.FusedIconStyle
+import com.eggfine.hypergo.hook.core.FusedMiddle
+import com.eggfine.hypergo.hook.core.FusedSlot
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
 import com.eggfine.hypergo.ui.HyperGoPreset
@@ -277,6 +280,33 @@ class SettingRulesTest {
             assertEquals(R.string.hide_network_type_5g_4g, owner(HyperGoSubPage.NETWORK_TYPE, title, off))
         }
         assertNull("it has to be turned off again", owner(HyperGoSubPage.NETWORK_TYPE, R.string.hide_network_type_5g_4g, off))
+    }
+
+    @Test
+    fun `what the fused icon shows of the network type is never paused`() {
+        val slots = setOf("mobile")
+        val withType = FusedIconStyle()
+        val onlyType = FusedIconStyle(top = FusedSlot.NONE, middle = FusedMiddle.TYPE, bottom = FusedSlot.NONE)
+        val withoutType = FusedIconStyle(middle = FusedMiddle.LEVEL)
+        assertTrue(withType.showsType && onlyType.showsType && !withoutType.showsType)
+        assertFalse(onlyType.showsSignal)
+        for (hidesOriginals in listOf(true, false)) for (hides in listOf<StatusBarConfig.() -> StatusBarConfig>(
+            { copy(mobileHideType = true) },
+            { copy(hiddenStatusBarSlots = slots) },
+            { copy(hiddenStatusBarSlots = slots, hiddenControlCenterSlots = slots) }
+        )) {
+            fun fused(style: FusedIconStyle) =
+                bar { copy(fusedIconEnabled = true, fusedHidesOriginals = hidesOriginals, fusedIconCode = style.encode()).hides() }
+            fun says(page: HyperGoSubPage, title: Int, config: ConfigSnapshot) = SettingRules.all.filter { it.affects(entry(page, title), config) }
+            for (style in listOf(withType, onlyType)) {
+                for (title in listOf(R.string.five_ga_style, R.string.five_ga_size, R.string.five_ga_width)) {
+                    assertTrue("$hidesOriginals $style", says(HyperGoSubPage.NETWORK_TYPE, title, fused(style)).isEmpty())
+                }
+                assertTrue("the type is that of a card", says(HyperGoSubPage.MOBILE, R.string.hide_sim_1, fused(style)).isEmpty())
+                assertTrue("its font is another", says(HyperGoSubPage.NETWORK_TYPE, R.string.type_font, fused(style)).isNotEmpty())
+            }
+            if (!hidesOriginals) assertTrue(says(HyperGoSubPage.NETWORK_TYPE, R.string.five_ga_size, fused(withoutType)).isNotEmpty())
+        }
     }
 
     @Test
