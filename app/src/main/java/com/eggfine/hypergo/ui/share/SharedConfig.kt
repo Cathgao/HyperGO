@@ -11,6 +11,7 @@ import com.eggfine.hypergo.data.MapPreferences
 import com.eggfine.hypergo.data.collectValues
 import com.eggfine.hypergo.hook.core.FusedIconStyle
 import com.eggfine.hypergo.hook.core.MyDeviceConfig
+import com.eggfine.hypergo.hook.core.PrefKeys
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
 import com.eggfine.hypergo.ui.catalog.ConfigSnapshot
@@ -55,6 +56,15 @@ internal fun ConfigSnapshot.toValues(): Map<String, Any> = collectValues {
 /** Reads settings as from a file: whatever is out of range or missing gets a usable value. */
 internal fun configOf(values: Map<String, Any>): ConfigSnapshot = MapPreferences(values).let {
     ConfigSnapshot(StatusBarConfig.fromPreferences(it), SystemModulesConfig.fromPreferences(it))
+}
+
+/** What older versions stored under keys that are only read now. */
+private val OLDER: Map<String, Any> = mapOf(PrefKeys.CENTER_SHADE_CLOCK_SCALE to 1f)
+
+/** [values] of an older version under the keys of today. The own settings have those as well, and would win over the older ones. */
+internal fun upgraded(values: Map<String, Any>): Map<String, Any> {
+    if (PrefKeys.CENTER_SHADE_CLOCK_SCALE !in values) return values
+    return values - OLDER.keys + (PrefKeys.SHADE_CLOCK_SCALE to configOf(values).statusBar.centerShadeClockScale)
 }
 
 /**
@@ -104,7 +114,7 @@ object SharedConfigCodec {
         val values = LinkedHashMap<String, Any>()
         var unknown = 0
         for (key in settings.keys()) {
-            val value = defaults[key]?.let { typed(settings.get(key), like = it) }
+            val value = (defaults[key] ?: OLDER[key])?.let { typed(settings.get(key), like = it) }
             if (value != null) values[key] = value else unknown++
         }
         val pages = json.optJSONArray("pages")
@@ -114,7 +124,7 @@ object SharedConfigCodec {
             name = json.optString("name").filterNot { it.isISOControl() }.trim().take(CustomLight.MAX_NAME_LENGTH),
             version = json.optInt("version"),
             pages = (0 until (pages?.length() ?: 0)).mapTo(LinkedHashSet()) { pages!!.optString(it) },
-            values = values,
+            values = upgraded(values),
             lights = (0 until (lights?.length() ?: 0)).take(CustomLight.MAX_COUNT)
                 .mapNotNull { lights!!.optJSONObject(it)?.let(CustomLightCodec::fromShared) },
             wallpapers = (0 until (wallpapers?.length() ?: 0)).take(AliveDesign.MAX_COUNT)

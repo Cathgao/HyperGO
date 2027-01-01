@@ -392,6 +392,7 @@ sb_row_left_margin Float
 sb_row_offset_y Float
 sb_row_right_margin Float
 sb_row_scale Float
+sb_shade_clock_scale Float
 sb_stacked_bg_alpha Float
 sb_stacked_condensed_font Integer
 sb_stacked_enabled Boolean
