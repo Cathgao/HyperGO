@@ -121,7 +121,7 @@ internal fun ClockPage(
                             checked = config.clockShowSeconds,
                             onCheckedChange = { v -> onUpdate { it.copy(clockShowSeconds = v) } }
                         )
-                        // With 24 hours there always is one.
+                        // With 24 hours there always is a zero, and no AM or PM.
                         if (!is24Hour) {
                             HyperGoDivider()
                             HyperGoSwitchItem(
@@ -129,13 +129,13 @@ internal fun ClockPage(
                                 checked = config.clockLeadingZero,
                                 onCheckedChange = { v -> onUpdate { it.copy(clockLeadingZero = v) } }
                             )
+                            HyperGoDivider()
+                            HyperGoSwitchItem(
+                                title = stringResource(R.string.show_am_pm),
+                                checked = config.clockShowAmPm,
+                                onCheckedChange = { v -> onUpdate { it.copy(clockShowAmPm = v) } }
+                            )
                         }
-                        HyperGoDivider()
-                        HyperGoSwitchItem(
-                            title = stringResource(R.string.show_am_pm),
-                            checked = config.clockShowAmPm,
-                            onCheckedChange = { v -> onUpdate { it.copy(clockShowAmPm = v) } }
-                        )
                     }
                     HyperGoDivider()
                     HyperGoSwitchItem(
