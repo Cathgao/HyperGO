@@ -291,7 +291,7 @@ object FeatureSearchIndex {
             id = "icon_ignore_sys_hide",
             titleRes = R.string.ignore_system_icon_hiding,
             keywordsRes = R.string.search_kw_icon_ignore_sys_hide,
-            targetPage = HyperGoSubPage.LAYOUT,
+            targetPage = HyperGoSubPage.ICON_VISIBILITY,
             isSwitch = true
         ),
         SearchableFeature(
@@ -303,7 +303,7 @@ object FeatureSearchIndex {
         SearchableFeature(
             id = "layout_show_alarm_only_before_it_rings",
             titleRes = R.string.show_alarm_only_before_it_rings,
-            targetPage = HyperGoSubPage.LAYOUT
+            targetPage = HyperGoSubPage.ICON_VISIBILITY
         ),
         SearchableFeature(
             id = "sb_region_sampling",

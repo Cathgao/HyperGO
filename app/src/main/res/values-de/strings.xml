@@ -815,6 +815,8 @@
     <string name="general_rules">Allgemein</string>
     <string name="ignore_system_icon_hiding">Vom System ausgeblendete Symbole anzeigen</string>
     <string name="ignore_system_icon_hiding_summary">HyperOS blendet standardmäßig den Wecker sowie verbundene Smartphones, Tablets, Computer, TVs, Autos, Lautsprecher, Brillen und Kameras aus</string>
+    <string name="icon_hidden_by_system">Vom System ausgeblendet. Zum Anzeigen tippen</string>
+    <string name="setting_was_turned_on">„%1$s“ ist jetzt eingeschaltet</string>
     <string name="maximum_notification_icons">Max. Benachrichtigungssymbole</string>
     <string name="notif_icons_off">Das System zeigt keine Benachrichtigungssymbole</string>
     <string name="notif_icons_off_summary">Die folgenden Einstellungen dafür wirken deshalb nicht. Tippen, um die Systemeinstellungen zu öffnen, dann unter „Symbolanzeige anpassen“ die „Anzahl der angezeigten Benachrichtigungssymbole“ ändern.</string>

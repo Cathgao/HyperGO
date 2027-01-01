@@ -815,6 +815,8 @@
     <string name="general_rules">General</string>
     <string name="ignore_system_icon_hiding">Show icons hidden in system settings</string>
     <string name="ignore_system_icon_hiding_summary">HyperOS hides the alarm icon by default, and those of linked phones, tablets, computers, TVs, cars, speakers, glasses and cameras</string>
+    <string name="icon_hidden_by_system">Hidden by the system. Tap to show it</string>
+    <string name="setting_was_turned_on">“%1$s” is on now</string>
     <string name="maximum_notification_icons">Maximum notification icons</string>
     <string name="notif_icons_off">The system shows no notification icons</string>
     <string name="notif_icons_off_summary">So the notification icon settings below have no effect. Tap to open the system settings, then change “Number of notification icons shown” under “Customize icon display”.</string>

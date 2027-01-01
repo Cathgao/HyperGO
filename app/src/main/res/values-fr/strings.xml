@@ -815,6 +815,8 @@
     <string name="general_rules">Général</string>
     <string name="ignore_system_icon_hiding">Afficher les icônes masquées dans Paramètres</string>
     <string name="ignore_system_icon_hiding_summary">HyperOS masque par défaut l’alarme ainsi que les téléphones, tablettes, ordinateurs, TV, voitures, enceintes, lunettes et caméras associés</string>
+    <string name="icon_hidden_by_system">Masquée par le système. Touchez pour l’afficher</string>
+    <string name="setting_was_turned_on">« %1$s » est maintenant activé</string>
     <string name="maximum_notification_icons">Nombre max. d’icônes de notification</string>
     <string name="notif_icons_off">Le système n’affiche aucune icône de notification</string>
     <string name="notif_icons_off_summary">Les réglages ci-dessous qui les concernent sont donc sans effet. Touchez pour ouvrir les paramètres du système, puis modifiez « Nombre d’icônes de notification affichées » dans « Personnaliser l’affichage des icônes ».</string>

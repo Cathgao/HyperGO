@@ -205,7 +205,8 @@ object SettingRules {
     } + iconRules(HyperGoSubPage.NETWORK_TYPE, "mobile", R.string.mobile_signal) {
         // The names of the types may be shown elsewhere as well.
         (listOf(R.string.hide_network_type_5g_4g) + TYPE_ROWS + MORE_TYPE_ROWS).takeIf { "mobile" !in statusBar.slotsInFusedIcon }
-    } + iconRules(HyperGoSubPage.NET_SPEED, "network_speed", R.string.network_speed) { wholePage(true) }
+    } + iconRules(HyperGoSubPage.NET_SPEED, "network_speed", R.string.network_speed) { wholePage(true) } +
+        iconRules(HyperGoSubPage.ICON_VISIBILITY, "alarm_clock", R.string.alarm) { listOf(R.string.show_alarm_only_before_it_rings) }
 
     private val ConfigSnapshot.hidesType: Boolean get() = statusBar.mobileHideType && "mobile" !in statusBar.slotsInFusedIcon
 

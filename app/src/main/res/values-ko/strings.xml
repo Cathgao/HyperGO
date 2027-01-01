@@ -815,6 +815,8 @@
     <string name="general_rules">일반</string>
     <string name="ignore_system_icon_hiding">시스템 설정에서 숨긴 아이콘 표시</string>
     <string name="ignore_system_icon_hiding_summary">HyperOS는 기본적으로 알람 아이콘과 연결된 휴대전화, 태블릿, 컴퓨터, TV, 차량, 스피커, 글라스, 카메라 아이콘을 숨깁니다</string>
+    <string name="icon_hidden_by_system">시스템에서 숨긴 아이콘입니다. 탭하면 표시됩니다</string>
+    <string name="setting_was_turned_on">‘%1$s’을(를) 켰습니다</string>
     <string name="maximum_notification_icons">최대 알림 아이콘 수</string>
     <string name="notif_icons_off">시스템에서 알림 아이콘을 표시하지 않도록 설정됨</string>
     <string name="notif_icons_off_summary">그래서 아래의 알림 아이콘 설정이 적용되지 않습니다. 탭하여 시스템 설정을 열고 ‘아이콘 표시 맞춤설정’에서 ‘알림 아이콘 표시 수량’을 변경하세요</string>

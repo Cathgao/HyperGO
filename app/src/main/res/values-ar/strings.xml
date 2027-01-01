@@ -815,6 +815,8 @@
     <string name="general_rules">عام</string>
     <string name="ignore_system_icon_hiding">إظهار الرموز المخفية في إعدادات النظام</string>
     <string name="ignore_system_icon_hiding_summary">يخفي HyperOS افتراضيًا رمز المنبه ورموز الأجهزة المرتبطة: الهاتف والجهاز اللوحي والكمبيوتر والتلفزيون والسيارة ومكبر الصوت والنظارات والكاميرا</string>
+    <string name="icon_hidden_by_system">يخفيه النظام. اضغط لإظهاره</string>
+    <string name="setting_was_turned_on">تم تشغيل «%1$s»</string>
     <string name="maximum_notification_icons">الحد الأقصى لرموز الإشعارات</string>
     <string name="notif_icons_off">النظام مضبوط على عدم عرض أيقونات الإشعارات</string>
     <string name="notif_icons_off_summary">لذلك لا تأثير لإعدادات أيقونات الإشعارات أدناه. اضغط لفتح إعدادات النظام، ثم غيّر «عدد أيقونات الإشعارات المعروضة» ضمن «تخصيص عرض الأيقونات».</string>

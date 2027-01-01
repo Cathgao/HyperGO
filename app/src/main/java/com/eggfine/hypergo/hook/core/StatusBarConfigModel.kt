@@ -243,6 +243,9 @@ object StatusBarCatalog {
         "pc", "pad", "phone", "hd", "airplane", "mobile", "demo_mobile", "no_sim", "wifi", "demo_wifi"
     )
 
+    /** `MiuiIconManagerUtils.CONTROL_CENTER_BLOCK_LIST` as far as it is in [allIconSlots]. The same in HyperOS 4.0.6 and 4.0.10. */
+    val neverInControlCenter: Set<String> = setOf("car", "tv", "pc", "pad", "phone", "sound_box", "stereo", "glasses", "camera")
+
     /** What the hardware info can be put left of. Other icons are rare, or the system never shows them at the top right. */
     val batteryDetailIcons: List<String> = listOf(
         "network_speed", "location", "alarm_clock", "vpn", "bluetooth", "hotspot", "wireless_headset", "zen", "volume",

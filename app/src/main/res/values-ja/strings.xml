@@ -815,6 +815,8 @@
     <string name="general_rules">全般</string>
     <string name="ignore_system_icon_hiding">システム設定で非表示のアイコンを表示</string>
     <string name="ignore_system_icon_hiding_summary">HyperOS は初期設定で、アラームと、連携中のスマートフォン、タブレット、パソコン、テレビ、車両、スピーカー、グラス、カメラのアイコンを非表示にしています</string>
+    <string name="icon_hidden_by_system">システムが非表示にしています。タップすると表示されます</string>
+    <string name="setting_was_turned_on">「%1$s」をオンにしました</string>
     <string name="maximum_notification_icons">通知アイコンの最大数</string>
     <string name="notif_icons_off">システムが通知アイコンを表示しない設定です</string>
     <string name="notif_icons_off_summary">そのため、下の通知アイコンの設定は効きません。タップしてシステム設定を開き、「アイコン表示をカスタマイズ」の「表示される通知アイコンの数」を変更してください</string>

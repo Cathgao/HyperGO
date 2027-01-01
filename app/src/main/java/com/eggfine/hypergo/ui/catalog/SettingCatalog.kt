@@ -287,7 +287,6 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
         }
         entry(R.string.row_left_margin, { rowLeftMarginDp }, { copy(rowLeftMarginDp = it) }) { marginChange(it) }
         entry(R.string.row_right_margin, { rowRightMarginDp }, { copy(rowRightMarginDp = it) }) { marginChange(it) }
-        switch(R.string.ignore_system_icon_hiding, { ignoreSysIconHide }, { copy(ignoreSysIconHide = it) })
         entry(R.string.maximum_notification_icons, { notifMaxIcons }, { copy(notifMaxIcons = it) }) {
             if (it == 0) getString(R.string.default_value) else getString(R.string.value_count, it.toString())
         }
@@ -298,9 +297,6 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
         // The third choice is a setting of the Flyme pages.
         entry(R.string.notif_icon_look, { notifPlainIcons }, { copy(notifPlainIcons = it) }) {
             getString(if (it) R.string.notif_icon_look_plain else R.string.notif_icon_look_original)
-        }
-        entry(R.string.show_alarm_only_before_it_rings, { alarmPreRingHours }, { copy(alarmPreRingHours = it) }) {
-            if (it == 0) getString(R.string.state_off_closed) else getString(R.string.value_hours_before, it.toString())
         }
         choice(
             R.string.adaptive_light_dark_sampling, { regionSamplingMode }, { copy(regionSamplingMode = it) },
@@ -356,6 +352,10 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
     }
 
     statusBar(HyperGoSubPage.ICON_VISIBILITY) {
+        switch(R.string.ignore_system_icon_hiding, { ignoreSysIconHide }, { copy(ignoreSysIconHide = it) })
+        entry(R.string.show_alarm_only_before_it_rings, { alarmPreRingHours }, { copy(alarmPreRingHours = it) }) {
+            if (it == 0) getString(R.string.state_off_closed) else getString(R.string.value_hours_before, it.toString())
+        }
         for (icon in StatusBarCatalog.allIconSlots) {
             entry(
                 icon.labelRes,

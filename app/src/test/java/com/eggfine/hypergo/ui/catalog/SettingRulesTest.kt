@@ -27,7 +27,7 @@ class SettingRulesTest {
     private val glyphs = bar { copy(notifGlyphs = true, notifPlainIcons = true) }
     private val fused = bar { copy(fusedIconEnabled = true, fusedHidesOriginals = true) }
 
-    private val iconsOff = bar { copy(hiddenStatusBarSlots = setOf("wifi", "mobile", "network_speed")) }
+    private val iconsOff = bar { copy(hiddenStatusBarSlots = setOf("wifi", "mobile", "network_speed", "alarm_clock")) }
 
     /** One for each rule at least, so that a new rule has to come with its own. */
     private val configs = listOf(hover, flymePanel, layout, glyphs, fused) + listOf(
@@ -229,7 +229,7 @@ class SettingRulesTest {
         val rows = listOf(
             HyperGoSubPage.WIFI to R.string.custom_wifi_icon, HyperGoSubPage.MOBILE to R.string.hide_sim_1,
             HyperGoSubPage.STACKED_SIGNAL to R.string.enable_stacked_signal_icon, HyperGoSubPage.NETWORK_TYPE to R.string.type_font_size,
-            HyperGoSubPage.NET_SPEED to R.string.custom_network_speed
+            HyperGoSubPage.NET_SPEED to R.string.custom_network_speed, HyperGoSubPage.ICON_VISIBILITY to R.string.show_alarm_only_before_it_rings
         )
         val slots = iconsOff.statusBar.hiddenStatusBarSlots
         val everywhere = bar { copy(hiddenStatusBarSlots = slots, hiddenControlCenterSlots = slots) }
