@@ -28,7 +28,8 @@ sealed interface PinnedItem {
                 val name = key.removePrefix(PAGE_PREFIX)
                 HomeCategory.settingPages.firstOrNull { it.name == name }?.let(::Page)
             } else {
-                FeatureSearchIndex.byId(key)?.let(::Setting)
+                // The Flyme page could also be pinned by the row that stands for it in the search.
+                FeatureSearchIndex.byId(key)?.let { if (it.isPage) Page(it.targetPage) else Setting(it) }
             }
     }
 }

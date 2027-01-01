@@ -449,9 +449,10 @@
 
     <!-- Features screen -->
     <string name="search_results">搜索结果</string>
+    <string name="search_result_pages">页面</string>
     <string name="search_no_results">没有找到「%1$s」</string>
     <string name="search_no_results_summary">换个关键词试试，例如 超级岛、录音、分享</string>
-    <string name="search_results_count">搜索结果（%1$s）</string>
+    <string name="search_settings_count">设置（%1$s）</string>
     <string name="search_results_limited">只显示前 %1$s 项，再多输入几个字可以缩小范围</string>
     <string name="search_placeholder">搜索设置</string>
     <string name="recent_pages">最近使用</string>

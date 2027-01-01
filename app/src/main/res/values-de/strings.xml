@@ -449,9 +449,10 @@
 
     <!-- Features screen -->
     <string name="search_results">Suchergebnisse</string>
+    <string name="search_result_pages">Seiten</string>
     <string name="search_no_results">Keine Ergebnisse für „%1$s“</string>
     <string name="search_no_results_summary">Einen anderen Suchbegriff versuchen, z. B. HyperIsland, Aufzeichnung oder Teilen</string>
-    <string name="search_results_count">Suchergebnisse (%1$s)</string>
+    <string name="search_settings_count">Einstellungen (%1$s)</string>
     <string name="search_results_limited">Nur die ersten %1$s werden angezeigt. Weitere Zeichen grenzen die Suche ein</string>
     <string name="search_placeholder">Einstellungen durchsuchen</string>
     <string name="recent_pages">Zuletzt verwendet</string>

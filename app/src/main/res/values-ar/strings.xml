@@ -449,9 +449,10 @@
 
     <!-- Features screen -->
     <string name="search_results">نتائج البحث</string>
+    <string name="search_result_pages">الصفحات</string>
     <string name="search_no_results">لا توجد نتائج عن «⁨%1$s⁩»</string>
     <string name="search_no_results_summary">جرّب كلمة أخرى، مثل HyperIsland أو التسجيل أو المشاركة</string>
-    <string name="search_results_count">نتائج البحث (⁨%1$s⁩)</string>
+    <string name="search_settings_count">الإعدادات (⁨%1$s⁩)</string>
     <string name="search_results_limited">تُعرض أول ⁨%1$s⁩ نتيجة فقط. اكتب المزيد لتضييق البحث</string>
     <string name="search_placeholder">البحث في الإعدادات</string>
     <string name="recent_pages">المستخدمة مؤخرًا</string>

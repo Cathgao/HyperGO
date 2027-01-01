@@ -7,6 +7,7 @@ import java.time.MonthDay
 import com.eggfine.hypergo.data.FrameworkStatus
 import com.eggfine.hypergo.data.Announcement
 import com.eggfine.hypergo.data.Announcements
+import com.eggfine.hypergo.data.AppTheme
 import com.eggfine.hypergo.data.AppVersion
 import com.eggfine.hypergo.data.CustomLight
 import com.eggfine.hypergo.data.Festival
@@ -101,6 +102,8 @@ data class HyperGoUiState(
     val pageStack: List<HyperGoSubPage> = emptyList(),
     val isSearching: Boolean = false,
     val searchQuery: String = "",
+    /** The tab to return to when the search is closed, if it had to leave one. */
+    val searchedFrom: HyperGoTab? = null,
     val moduleEnabled: Boolean = true,
     val debugLogEnabled: Boolean = false,
     val statusBar: StatusBarConfig = StatusBarConfig(),
@@ -261,6 +264,29 @@ data class HyperGoUiState(
         } else {
             (SUGGESTED_PAGES - uselessPages - recentPages.toSet() - pinned.map { it.page }.toSet()).take(RECENT_PAGES_ON_HOME)
         }
+
+    /** What the search offers before anything is typed: the pages opened last, or those most people come for. */
+    val recentInSearch: List<HyperGoSubPage> get() = (recentPages - uselessPages).take(RECENT_PAGES_ON_HOME)
+
+    val suggestedInSearch: List<HyperGoSubPage>
+        get() = if (recentInSearch.isEmpty()) (SUGGESTED_PAGES - uselessPages).take(RECENT_PAGES_ON_HOME) else emptyList()
+
+    fun onTab(tab: HyperGoTab): HyperGoUiState = copy(
+        selectedTab = tab,
+        pageStack = emptyList(),
+        highlightedRow = null,
+        isSearching = false,
+        searchQuery = "",
+        searchedFrom = null
+    )
+
+    /** The glass theme searches on top of any tab, the others have a search bar on the features tab. */
+    fun withSearch(): HyperGoUiState =
+        if (appearance.theme == AppTheme.GLASS || selectedTab == HyperGoTab.FEATURES) copy(isSearching = true)
+        else onTab(HyperGoTab.FEATURES).copy(isSearching = true, searchedFrom = selectedTab)
+
+    fun withoutSearch(): HyperGoUiState =
+        copy(selectedTab = searchedFrom ?: selectedTab, isSearching = false, searchQuery = "", searchedFrom = null)
 
     /** A shared control (e.g. mBack) appears on both pages, but belongs to one category. */
     fun activeCount(category: HomeCategory): Int {

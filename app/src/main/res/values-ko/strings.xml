@@ -449,9 +449,10 @@
 
     <!-- Features screen -->
     <string name="search_results">검색 결과</string>
+    <string name="search_result_pages">페이지</string>
     <string name="search_no_results">“%1$s” 검색 결과가 없습니다</string>
     <string name="search_no_results_summary">HyperIsland, 녹음, 공유 등 다른 검색어로 시도해 보세요</string>
-    <string name="search_results_count">검색 결과(%1$s)</string>
+    <string name="search_settings_count">설정(%1$s)</string>
     <string name="search_results_limited">처음 %1$s개만 표시됩니다. 더 입력하면 범위를 좁힐 수 있습니다</string>
     <string name="search_placeholder">설정 검색</string>
     <string name="recent_pages">최근 사용</string>

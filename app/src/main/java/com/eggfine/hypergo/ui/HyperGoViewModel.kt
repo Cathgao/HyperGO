@@ -112,7 +112,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                 )
             },
             unsupportedPages = if (ModuleScopes.hasRearDisplay) emptySet() else setOf(HyperGoSubPage.REAR_DISPLAY),
-            pinned = prefs.pinnedKeys.mapNotNull(PinnedItem::fromKey),
+            pinned = prefs.pinnedKeys.mapNotNull(PinnedItem::fromKey).distinct(),
             recentPages = prefs.recentPageNames.mapNotNull { name -> HomeCategory.settingPages.firstOrNull { it.name == name } }
         ).let { it.copy(running = runningStore.load(it.system, it.moduleEnabled)) }
     )
@@ -183,23 +183,15 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     val wirelessAdbBusy: StateFlow<Boolean> = wireless.wirelessAdbBusy
 
     fun selectTab(tab: HyperGoTab) {
-        localState.value = localState.value.copy(
-            selectedTab = tab,
-            pageStack = emptyList(),
-            highlightedRow = null,
-            isSearching = false,
-            searchQuery = ""
-        )
+        localState.value = localState.value.onTab(tab)
     }
 
-    /** The glass theme searches on top of any tab, the others have a search bar on the features tab. */
     fun openSearch() {
-        if (localState.value.appearance.theme != AppTheme.GLASS) selectTab(HyperGoTab.FEATURES)
-        localState.value = localState.value.copy(isSearching = true)
+        localState.value = localState.value.withSearch()
     }
 
     fun closeSearch() {
-        localState.value = localState.value.copy(isSearching = false, searchQuery = "")
+        localState.value = localState.value.withoutSearch()
     }
 
     fun setSearchQuery(query: String) {

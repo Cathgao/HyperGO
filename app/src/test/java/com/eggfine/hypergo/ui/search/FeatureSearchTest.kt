@@ -1,6 +1,7 @@
 package com.eggfine.hypergo.ui.search
 
 import com.eggfine.hypergo.R
+import com.eggfine.hypergo.ui.HomeCategory
 import com.eggfine.hypergo.ui.HyperGoSubPage
 import com.eggfine.hypergo.ui.HyperGoTab
 import com.eggfine.hypergo.ui.catalog.ConfigSnapshot
@@ -61,17 +62,46 @@ class FeatureSearchTest {
         }
     }
 
-    /** Two rows that look the same would lead to different places. */
+    /** Two rows that look the same would lead to different places. Pages have a group of their own. */
     @Test
     fun `every row can be told from the others`() = inEveryLanguage { language, texts, _ ->
-        rows.groupBy { it.title(texts) to it.place(texts) }.filterValues { it.size > 1 }.map { (row, same) -> "$language: $row stands for ${same.map { it.id }}" }
+        rows.groupBy { Triple(it.isPage, it.title(texts), it.place(texts)) }.filterValues { it.size > 1 }.map { (row, same) -> "$language: $row stands for ${same.map { it.id }}" }
     }
 
     @Test
     fun `written rows come before generated ones, unless a whole title is typed`() = inEveryLanguage { language, texts, words ->
         rows.map { it.title(texts).take(2) }.distinct().mapNotNull { query ->
-            val found = FeatureSearchIndex.search(query, words).filter { !it.isGenerated || it.title(texts).length > 2 }
+            val found = FeatureSearchIndex.search(query, words).filter { !it.isPage && (!it.isGenerated || it.title(texts).length > 2) }
             "$language: $query".takeIf { found != found.sortedBy { it.isGenerated } }
+        }
+    }
+
+    @Test
+    fun `a page comes first when its name is typed`() = inEveryLanguage { language, texts, words ->
+        val pages = HomeCategory.entries.map { it.page } + HomeCategory.settingPages
+        pages.distinct().mapNotNull { page ->
+            val found = FeatureSearchIndex.search(texts.get(page.titleRes), words)
+            "$language: $page is not first, but ${found.firstOrNull()?.id}".takeUnless { found.first().run { isPage && targetPage == page } }
+        } + rows.map { it.title(texts) }.distinct().mapNotNull { query ->
+            val found = FeatureSearchIndex.search(query, words)
+            "$language: $query has pages between the settings".takeIf { found != found.sortedBy { !it.isPage } }
+        }
+    }
+
+    @Test
+    fun `pages are found by part of a name and by other names`() {
+        val words = FeatureSearchIndex.wordsIn(textsIn("values-zh-rCN"))
+        for ((query, page) in listOf(
+            "电池" to HyperGoSubPage.BATTERY, "时钟" to HyperGoSubPage.CLOCK, "时间" to HyperGoSubPage.CLOCK, "wifi" to HyperGoSubPage.WIFI,
+            "灵动岛" to HyperGoSubPage.HYPERISLAND, "小白条" to HyperGoSubPage.GESTURE_BAR, "融合" to HyperGoSubPage.FUSED_ICON
+        )) assertEquals(query, page, FeatureSearchIndex.search(query, words).first().takeIf { it.isPage }?.targetPage)
+    }
+
+    @Test
+    fun `no row is described by its own name`() = inEveryLanguage { language, texts, _ ->
+        rows.mapNotNull { row ->
+            val parts = row.place(texts).split(texts.get(R.string.setting_group_value, "", ""))
+            "$language: ${row.title(texts)}, ${row.place(texts)}".takeIf { row.title(texts) in parts || parts.distinct() != parts }
         }
     }
 

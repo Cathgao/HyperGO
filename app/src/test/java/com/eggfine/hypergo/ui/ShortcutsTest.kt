@@ -16,6 +16,7 @@ class ShortcutsTest {
         for (page in listOf(HyperGoSubPage.HYPERISLAND, HyperGoSubPage.NOTIF_CONTROL_CENTER, HyperGoSubPage.CC_LAYOUT, HyperGoSubPage.FLYME_MBACK)) {
             assertEquals(PinnedItem.Page(page), PinnedItem.fromKey("page:$page"))
         }
+        assertEquals(PinnedItem.Page(HyperGoSubPage.FLYME), PinnedItem.fromKey("flyme_suite"))
     }
 
     @Test

@@ -86,6 +86,7 @@ internal fun MainPages(
 
         HyperGoTab.SETTINGS -> MainTopBar(
             title = stringResource(R.string.tab_settings),
+            onSearch = viewModel::openSearch,
             restartTargets = RestartTarget.entries,
             onRestart = onRestart
         )

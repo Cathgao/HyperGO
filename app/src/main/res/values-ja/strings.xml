@@ -449,9 +449,10 @@
 
     <!-- Features screen -->
     <string name="search_results">検索結果</string>
+    <string name="search_result_pages">ページ</string>
     <string name="search_no_results">「%1$s」の検索結果はありません</string>
     <string name="search_no_results_summary">HyperIsland、録音、共有など、別のキーワードをお試しください</string>
-    <string name="search_results_count">検索結果（%1$s件）</string>
+    <string name="search_settings_count">設定（%1$s件）</string>
     <string name="search_results_limited">最初の%1$s件だけを表示しています。文字を追加すると絞り込めます</string>
     <string name="search_placeholder">設定を検索</string>
     <string name="recent_pages">最近使った項目</string>
