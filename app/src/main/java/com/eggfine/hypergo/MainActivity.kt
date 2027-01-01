@@ -591,7 +591,7 @@ private fun HyperGoAppContent(
 
                 HyperGoConfirmDialog(
                     show = pendingResetSubPage != null,
-                    title = stringResource(R.string.reset_page_title),
+                    title = stringResource(R.string.restore_defaults),
                     message = stringResource(R.string.reset_page_message, stringResource(retainedResetPage.titleRes)),
                     confirmText = stringResource(R.string.restore_defaults),
                     dismissText = stringResource(R.string.cancel),

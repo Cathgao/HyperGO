@@ -116,10 +116,10 @@ internal fun SubPageBody(
 ) {
     val resources = LocalResources.current
     val rules = remember(subPage, state.config, resources) {
-        SettingRules.noticesOn(subPage, state.config).filter { (rule, rows) -> rule.isAboutPage(rows) }.map { (rule, rows) ->
+        SettingRules.noticesOn(subPage, state.config).filter { (rule, rows) -> rule.isAboutPage(rows) }.map { (rule) ->
             PageNotice(
                 title = resources.getString(rule.effect.labelRes),
-                text = rule.notice(resources, rows),
+                text = rule.notice(resources, state.config),
                 buttonText = resources.getString(R.string.rule_open),
                 onClick = { viewModel.openSetting(rule.owner) }
             )

@@ -38,7 +38,6 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextRange
@@ -154,9 +153,8 @@ private fun ColumnScope.AppPickerContent(
     onConfirm: (List<String>) -> Unit
 ) {
     val context = LocalContext.current
-    val focusManager = LocalFocusManager.current
     var selected by rememberSaveable { mutableStateOf(initial) }
-    var query by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue()) }
+    var query by rememberSaveable { mutableStateOf("") }
 
     var loadCount by remember { mutableIntStateOf(0) }
     val permissionRequest = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { loadCount++ }
@@ -175,7 +173,7 @@ private fun ColumnScope.AppPickerContent(
             byName[pkg] ?: InstalledApp(pkg, InstalledApps.label(context, pkg).takeIf { it != pkg } ?: notFound)
         } + list.filter { it.packageName !in initial }
     }
-    val search = query.text.trim()
+    val search = query.trim()
     val matches = remember(apps, search) {
         apps.filter { it.label.contains(search, ignoreCase = true) || it.packageName.contains(search, ignoreCase = true) }
     }
@@ -187,14 +185,7 @@ private fun ColumnScope.AppPickerContent(
         return
     }
 
-    HyperGoDialogTextField(
-        value = query,
-        onValueChange = { query = it },
-        placeholder = stringResource(R.string.search_apps),
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
-        modifier = Modifier.padding(horizontal = 16.dp)
-    )
+    HyperGoSearchBar(query, stringResource(R.string.search_apps), onQueryChange = { query = it })
     Spacer(Modifier.height(8.dp))
 
     LazyColumn(

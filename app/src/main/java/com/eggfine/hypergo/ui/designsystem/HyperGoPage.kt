@@ -45,6 +45,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.eggfine.hypergo.data.UiStyle
 import kotlinx.coroutines.delay
 
 /** Where the highlighted row is, so that the page can scroll to it. */
@@ -85,6 +86,9 @@ internal fun listPadding(top: Dp, bottom: Dp): PaddingValues {
     return PaddingValues(sides.calculateStartPadding(direction), top, sides.calculateEndPadding(direction), bottom)
 }
 
+/** What the bars of a page cover at the top and the bottom of the window, for what scrolls the page by itself. */
+internal val LocalPageBars = compositionLocalOf { PaddingValues() }
+
 /**
  * Scroll container of a feature page.
  *
@@ -96,9 +100,9 @@ fun HyperGoPageList(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
     pinned: (@Composable () -> Unit)? = null,
+    listState: LazyListState = rememberLazyListState(),
     content: LazyListScope.() -> Unit
 ) {
-    val listState = rememberLazyListState()
     val notices = LocalPageNotices.current
     var list by remember { mutableStateOf<LayoutCoordinates?>(null) }
     val tracker = rememberHighlightTracker(LocalHighlightedRow.current) { listState.revealHighlightedRow(it) { list } }
@@ -107,14 +111,17 @@ fun HyperGoPageList(
     val keepInView = pinned != null && windowHeight >= MIN_WINDOW_HEIGHT_FOR_PINNING
     val top = contentPadding.calculateTopPadding() + if (LocalFlymeControls.current) 16.dp else 6.dp
 
-    CompositionLocalProvider(LocalHighlightTracker provides tracker) {
+    // As between two cards.
+    val gap = if (LocalUiStyle.current == UiStyle.NATIVE) 14.dp else 12.dp
+
+    CompositionLocalProvider(LocalHighlightTracker provides tracker, LocalPageBars provides contentPadding) {
         Column(Modifier.fillMaxSize()) {
             if (pinned != null && keepInView) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(sidePadding())
-                        .padding(top = top, bottom = 6.dp)
+                        .padding(top = top, bottom = gap)
                 ) {
                     pinned()
                 }
@@ -131,7 +138,7 @@ fun HyperGoPageList(
             ) {
                 if (pinned != null && !keepInView) {
                     item(key = "pinned") {
-                        Box(Modifier.padding(top = 6.dp, bottom = 6.dp)) { pinned() }
+                        Box(Modifier.padding(top = 6.dp, bottom = gap)) { pinned() }
                     }
                 }
                 notices.forEachIndexed { index, notice ->

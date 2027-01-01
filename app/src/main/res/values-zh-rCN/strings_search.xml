@@ -74,8 +74,9 @@
     <string name="search_kw_ncc_cc_tile_cols">控制中心 磁贴列数 5列 6列 3列 快捷开关列数 快捷磁贴每行列数</string>
     <string name="search_kw_ncc_cc_bright_vol_pct">亮度百分比 音量百分比 控制中心亮度条 音量条读数 音量条显示百分比</string>
     <string name="search_kw_ncc_cc_brightness_icon">自动亮度 亮度图标 太阳图标 控制中心亮度条 点击 切换 开关</string>
+    <string name="search_kw_icon_visibility">互联设备 澎湃智联</string>
     <string name="search_kw_nav_hide_bar">小白条 手势提示线 全面屏提示线 隐藏</string>
-    <string name="search_kw_nav_hide_freeform_bar">自由小窗 小窗横条 小窗小白条 隐藏 隐藏小窗底部手势提示线</string>
+    <string name="search_kw_nav_hide_freeform_bar">自由小窗 小窗横条 小窗小白条 隐藏 隐藏小窗底部手势提示线 隐藏小窗底部提示线</string>
     <string name="search_kw_nav_bar_height_dp">导航栏高度 底部留白 小白条高度 dp 自定义底部导航栏容器高度</string>
     <string name="search_kw_nav_custom_size">小白条宽度 厚度 粗细 长短 透明度 自定义提示线尺寸</string>
     <string name="search_kw_nav_custom_color">小白条颜色 提示线颜色 十六进制 颜色自定义 自定义提示线深浅色颜色</string>
@@ -198,7 +199,7 @@
     <string name="search_kw_sec_lock_screen_pin">锁屏 数字密码 密码键盘 随机乱序 打乱 防偷窥 解锁键盘随机排列</string>
     <string name="search_kw_sec_lock_screen_slide">锁屏 数字密码 密码键盘 滑动输入 滑动解锁 连续输入 划动 一笔 手势 魅族 flyme</string>
     <string name="search_kw_sec_applock_pin">应用锁 密码键盘 随机乱序 防偷窥 应用锁数字键盘随机乱序</string>
-    <string name="search_kw_sec_low_bat_20" formatted="false">低电量弹窗 20%电量 省电提示 屏蔽弹窗 手机管家 低电量警告弹窗</string>
+    <string name="search_kw_sec_low_bat_20" formatted="false">低电量弹窗 隐藏 20% 低电量弹窗 20%电量 省电提示 屏蔽弹窗 手机管家 低电量警告弹窗</string>
     <string name="search_kw_sec_bat_screen">耗电排行 屏幕耗电 亮屏时间 sot 省电与电池 硬件耗电 手机管家 亮屏时长</string>
     <string name="search_kw_sec_bat_hidden">耗电排行 系统耗电 隐藏应用 android系统 全部耗电 手机管家 耗电排行显示隐藏应用</string>
     <string name="search_kw_fw_corepatch_digest">corepatch 核心破解 摘要验证 未签名 修改版apk 禁用 签名摘要验证</string>
@@ -278,9 +279,9 @@
     <string name="search_kw_eng_dexkit_rebuild">dexkit 重建缓存 清理缓存 缓存代次 epoch 日志诊断</string>
     <string name="search_kw_eng_native_home_probe">零dex桌面 native探针 hypergo_native_probe 熔断哨兵 完整探针日志 日志诊断</string>
     <string name="search_kw_eng_native_home_fuse_clear">桌面熔断 hypergo_native_fuse 重置桌面补丁 清理桌面 熔断哨兵 日志诊断</string>
-    <string name="search_kw_mback">魅族 Flyme mBack 非压感 手势提示线 小白条 小横条 轻触返回 长按回桌面 导航条 动作 触感反馈 手电筒 相机 打开应用 执行命令 小爱识屏</string>
-    <string name="search_kw_flyme">Flyme 复刻 专项 魅族 手势与小窗 mBack 侧边索引 拼音 桌面 下拉悬停 快捷小窗 边角 轻量打开</string>
-    <string name="search_kw_flyme_windows">Flyme 小窗 自由小窗 轻量小窗 迷你 收起 贴边 默认大小 圆角 点外面关闭 横条 魅族</string>
+    <string name="search_kw_mback">魅族 Flyme mBack 非压感 手势提示线 小白条 小横条 底部横条 轻触返回 长按回桌面 导航条 动作 触感反馈 手电筒 相机 打开应用 执行命令 小爱识屏</string>
+    <string name="search_kw_flyme">Flyme 专项复刻专题 魅族 手势与小窗 mBack 侧边索引 拼音 桌面 下拉悬停 快捷小窗 边角 轻量打开</string>
+    <string name="search_kw_flyme_windows">Flyme 小窗 自由小窗 轻量小窗 迷你 收起 贴边 默认大小 圆角 点外面关闭 横条 底部横条 魅族</string>
     <string name="search_kw_alive">Flyme Alive 动态壁纸 星球 星云 侧脸 凤凰 气泡 波子汽水 音乐壁纸 花 木槿 照片 文字 息屏 锁屏 自定义 工坊 DIY 配色 随机 每天 时段 自动更换 分享 导入 照片 文字 字体 流彩 光带</string>
     <string name="search_kw_flyme_icons">图标 主题 桌面 历代 经典 怀旧 换肤 icon</string>
     <string name="search_kw_flyme_rings">铃声 来电 振动 震动 触感 电话 魅族 ringtone</string>

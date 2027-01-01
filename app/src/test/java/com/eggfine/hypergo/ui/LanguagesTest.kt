@@ -72,6 +72,16 @@ class LanguagesTest {
         assertEquals(emptyList<String>(), found)
     }
 
+    /** One thing has one name, here the line at the bottom of the screen. Whoever searches for its other names still finds it. */
+    @Test
+    fun `the gesture bar has one name`() {
+        val folder = File("src/main/res/values-zh-rCN")
+        for (name in listOf("小白条", "底部横条")) {
+            assertEquals(emptyMap<String, String>(), texts(folder).filter { (key, text) -> name in text && !key.startsWith("release_") })
+            assertTrue(name, texts(folder, "strings_search.xml").values.any { name in it })
+        }
+    }
+
     private companion object {
         val PLACEHOLDER = Regex("""(?<!%)%(?:(\d+)\$)?\d*(?:\.\d+)?([sdf])""")
         val DOT = Regex("""[·•]|\\u(?i:00b7|2022)""")

@@ -44,7 +44,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -71,6 +70,7 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoSegmentedTabs
 import com.eggfine.hypergo.ui.designsystem.LocalIsDarkTheme
 import com.eggfine.hypergo.ui.designsystem.LocalReplaceWithUndo
 import com.eggfine.hypergo.ui.designsystem.MainTopBar
+import com.eggfine.hypergo.ui.designsystem.MiuixPressCard
 import com.eggfine.hypergo.ui.festive.rememberFestivity
 import com.eggfine.hypergo.ui.festive.LocalFestivity
 import com.eggfine.hypergo.ui.light.Light
@@ -80,7 +80,6 @@ import com.eggfine.hypergo.ui.light.LightScene
 import com.eggfine.hypergo.ui.status
 import kotlin.math.roundToInt
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -233,14 +232,10 @@ private fun EffectCard(
     val look = remember(effect, custom, isDark) {
         LightLook.of(effect, LightPlace.CARD, LightScene.STATUS, ModuleStatus.ACTIVE, isDark, custom)
     }
-    Card(
-        modifier = modifier
-            .border(2.dp, if (isSelected) MiuixTheme.colorScheme.primary else Color.Transparent, RoundedCornerShape(16.dp))
-            .semantics {
-                role = Role.RadioButton
-                selected = isSelected
-            },
-        insideMargin = PaddingValues(8.dp),
+    MiuixPressCard(
+        role = Role.RadioButton,
+        isSelected = isSelected,
+        modifier = modifier.border(2.dp, if (isSelected) MiuixTheme.colorScheme.primary else Color.Transparent, RoundedCornerShape(16.dp)),
         onLongPress = onLongPress,
         onClick = onClick
     ) {
@@ -277,7 +272,7 @@ private fun EffectCard(
 
 @Composable
 private fun NewLightCard(modifier: Modifier, onClick: () -> Unit) {
-    Card(modifier = modifier.semantics { role = Role.Button }, insideMargin = PaddingValues(8.dp), onClick = onClick) {
+    MiuixPressCard(Role.Button, onClick, modifier) {
         Box(
             Modifier
                 .fillMaxWidth()

@@ -18,23 +18,28 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.eggfine.hypergo.HyperGoApp
 import com.eggfine.hypergo.R
+import com.eggfine.hypergo.hook.core.IconSlotSpec
 import com.eggfine.hypergo.hook.core.StatusBarCatalog
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.StatusIconRules
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.SystemHiddenIcons
+import com.eggfine.hypergo.ui.catalog.unsetNotificationIcons
 import com.eggfine.hypergo.ui.designsystem.HighlightGroup
 import com.eggfine.hypergo.ui.designsystem.HyperGoActionItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoCard
 import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
 import com.eggfine.hypergo.ui.designsystem.HyperGoDraggableReorderList
 import com.eggfine.hypergo.ui.designsystem.HyperGoDropdownItem
+import com.eggfine.hypergo.ui.designsystem.HyperGoFold
 import com.eggfine.hypergo.ui.designsystem.HyperGoPageList
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.HyperGoSegmentedTabs
@@ -81,10 +86,6 @@ fun StatusBarLayoutPage(
                     unitSuffix = "%",
                     isInteger = true,
                     liveUpdateWhileDragging = true,
-                    valueLabel = {
-                        val pct = it.roundToInt().coerceIn(60, 140)
-                        if (pct == 100) stringResource(R.string.value_default_100_percent) else "$pct%"
-                    },
                     onValueChangeFinished = { v ->
                         val pct = v.roundToInt().coerceIn(60, 140)
                         onUpdate { it.copy(rowScale = pct / 100f) }
@@ -123,7 +124,7 @@ fun StatusBarLayoutPage(
             HyperGoCard {
                 HyperGoDropdownItem(
                     title = stringResource(R.string.adaptive_light_dark_sampling),
-                    options = listOf(stringResource(R.string.default_value), stringResource(R.string.force_on), stringResource(R.string.force_off)),
+                    options = listOf(stringResource(R.string.system_default), stringResource(R.string.force_on), stringResource(R.string.force_off)),
                     selectedIndex = config.regionSamplingMode,
                     onSelectedIndexChange = { idx -> onUpdate { it.copy(regionSamplingMode = idx) } }
                 )
@@ -143,10 +144,13 @@ fun StatusBarLayoutPage(
                     value = config.notifMaxIcons.toFloat(),
                     valueRange = 1f..10f,
                     defaultValue = 0f,
+                    // Two lines take more than the slider goes to.
+                    unsetPosition = if (config.notifTwoLines) 10f else 1f,
+                    unsetLabel = LocalResources.current.unsetNotificationIcons(config),
                     unitSuffix = stringResource(R.string.unit_icons),
                     isInteger = true,
                     liveUpdateWhileDragging = true,
-                    valueLabel = { if (it.roundToInt() == 0) stringResource(R.string.default_value) else stringResource(R.string.value_count, it.roundToInt()) },
+                    valueLabel = { stringResource(R.string.value_count, it.roundToInt()) },
                     onValueChangeFinished = { v -> onUpdate { it.copy(notifMaxIcons = v.roundToInt()) } }
                 )
                 HyperGoDivider()
@@ -355,15 +359,19 @@ fun IconVisibilityPage(
     modifier: Modifier = Modifier,
     onUpdate: ((StatusBarConfig) -> StatusBarConfig) -> Unit
 ) {
-    var targetTab by remember { mutableIntStateOf(0) }
+    val highlighted = LocalHighlightedRow.current
+    val connectedDevices = StatusBarCatalog.allIconSlots.filter { it.categoryRes == R.string.hyperconnect_devices }
+    val isDeviceSought = highlighted?.group in ICON_PLACES && connectedDevices.any { stringResource(it.labelRes) == highlighted?.title }
+    var targetTab by rememberSaveable { mutableIntStateOf(ICON_PLACES.indexOf(highlighted?.group).coerceAtLeast(0)) }
+    var showsDevices by rememberSaveable { mutableStateOf(isDeviceSought) }
     val replace = LocalReplaceWithUndo.current
     val hiddenBySystem = SystemHiddenIcons.read(LocalContext.current)
 
     // Coming from the list of changed settings: show the place where the icon is hidden.
-    val highlighted = LocalHighlightedRow.current
     LaunchedEffect(highlighted) {
         val place = ICON_PLACES.indexOfFirst { it == highlighted?.group }
         if (place >= 0) targetTab = place
+        if (isDeviceSought) showsDevices = true
     }
 
     HyperGoPageList(
@@ -373,8 +381,7 @@ fun IconVisibilityPage(
     ) {
         val place = ICON_PLACES[targetTab]
         val hiddenSlots = if (targetTab == 0) config.hiddenStatusBarSlots else config.hiddenControlCenterSlots
-        fun isHiddenBySystem(slot: String) = !config.ignoreSysIconHide && slot in hiddenBySystem &&
-            if (targetTab == 0) !StatusIconRules.isPlacedByHyperGo(config, slot) else slot !in StatusBarCatalog.neverInControlCenter
+        val inControlCenter = targetTab == 1
 
         item(key = "hidden_by_system") {
             HyperGoCard {
@@ -410,49 +417,69 @@ fun IconVisibilityPage(
             }
         }
 
-        val grouped = StatusBarCatalog.allIconSlots.groupBy { it.categoryRes }
-        grouped.forEach { (categoryRes, specs) ->
-            item(key = categoryRes) {
-                HyperGoSectionTitle(stringResource(categoryRes))
-                HyperGoCard {
-                    specs.forEachIndexed { idx, spec ->
-                        if (idx > 0) HyperGoDivider()
-                        val shown = spec.slot !in hiddenSlots
-                        HighlightGroup(place) {
-                            if (shown && isHiddenBySystem(spec.slot)) {
-                                // A switch that is on would say that it shows.
-                                HyperGoActionItem(
-                                    title = stringResource(spec.labelRes),
-                                    summary = stringResource(R.string.icon_hidden_by_system),
-                                    onClick = {
-                                        replace(HyperGoApp.str(R.string.setting_was_turned_on, HyperGoApp.str(R.string.ignore_system_icon_hiding))) {
-                                            onUpdate { it.copy(ignoreSysIconHide = true) }
-                                        }
-                                    }
-                                )
-                            } else {
-                                HyperGoSwitchItem(
-                                    title = stringResource(spec.labelRes),
-                                    summary = if (shown) null else stringResource(R.string.state_hidden),
-                                    checked = shown,
-                                    onCheckedChange = { show ->
-                                        onUpdate { c ->
-                                            if (targetTab == 0) {
-                                                c.copy(hiddenStatusBarSlots = c.hiddenStatusBarSlots.with(spec.slot, !show))
-                                            } else {
-                                                c.copy(hiddenControlCenterSlots = c.hiddenControlCenterSlots.with(spec.slot, !show))
-                                            }
-                                        }
-                                    }
-                                )
+        @Composable
+        fun IconRows(specs: List<IconSlotSpec>) {
+            specs.forEachIndexed { idx, spec ->
+                if (idx > 0) HyperGoDivider()
+                val shown = spec.slot !in hiddenSlots
+                HighlightGroup(place) {
+                    if (shown && StatusIconRules.isHiddenBySystem(config, spec.slot, hiddenBySystem, inControlCenter)) {
+                        // A switch that is on would say that it shows.
+                        HyperGoActionItem(
+                            title = stringResource(spec.labelRes),
+                            summary = stringResource(R.string.icon_hidden_by_system),
+                            onClick = {
+                                replace(HyperGoApp.str(R.string.setting_was_turned_on, HyperGoApp.str(R.string.ignore_system_icon_hiding))) {
+                                    onUpdate { it.copy(ignoreSysIconHide = true) }
+                                }
                             }
-                        }
-                        // For both places, so it is not one of the group.
-                        if (spec.slot == "alarm_clock") {
-                            HyperGoDivider()
-                            AlarmHoursSlider(config.alarmPreRingHours) { hours -> onUpdate { it.copy(alarmPreRingHours = hours) } }
+                        )
+                    } else {
+                        HyperGoSwitchItem(
+                            title = stringResource(spec.labelRes),
+                            summary = when {
+                                !shown -> stringResource(R.string.state_hidden)
+                                inControlCenter && spec.slot in StatusBarCatalog.neverInControlCenter -> stringResource(R.string.icon_never_in_control_center)
+                                else -> null
+                            },
+                            checked = shown,
+                            onCheckedChange = { show ->
+                                onUpdate { c ->
+                                    if (targetTab == 0) {
+                                        c.copy(hiddenStatusBarSlots = c.hiddenStatusBarSlots.with(spec.slot, !show))
+                                    } else {
+                                        c.copy(hiddenControlCenterSlots = c.hiddenControlCenterSlots.with(spec.slot, !show))
+                                    }
+                                }
+                            }
+                        )
+                    }
+                }
+                // For both places, so it is not one of the group.
+                if (spec.slot == "alarm_clock") {
+                    HyperGoDivider()
+                    AlarmHoursSlider(config.alarmPreRingHours) { hours -> onUpdate { it.copy(alarmPreRingHours = hours) } }
+                }
+            }
+        }
+
+        StatusBarCatalog.allIconSlots.groupBy { it.categoryRes }.forEach { (categoryRes, specs) ->
+            item(key = categoryRes) {
+                if (specs == connectedDevices) {
+                    val shownCount = StatusIconRules.countShown(config, specs.map { it.slot }, hiddenBySystem, inControlCenter)
+                    HyperGoCard {
+                        HyperGoFold(
+                            title = stringResource(categoryRes),
+                            summary = stringResource(R.string.icons_shown_of, shownCount, specs.size),
+                            isOpen = showsDevices,
+                            onOpenChange = { showsDevices = it }
+                        ) {
+                            IconRows(specs)
                         }
                     }
+                } else {
+                    HyperGoSectionTitle(stringResource(categoryRes))
+                    HyperGoCard { IconRows(specs) }
                 }
                 Spacer(Modifier.height(6.dp))
             }
@@ -494,14 +521,14 @@ private fun RowMarginSlider(@StringRes title: Int, @StringRes summary: Int, valu
 
 @Composable
 private fun rowMarginLabel(dp: Float): String {
-    if (abs(dp) < 0.01f) return stringResource(R.string.value_default_0dp)
+    if (abs(dp) < 0.01f) return "0 dp"
     val amount = abs(dp).let { if (it % 1f == 0f) it.toInt().toString() else it.toString() }
     return if (dp > 0f) stringResource(R.string.inward_dp, amount) else stringResource(R.string.outward_dp, amount)
 }
 
 @Composable
 private fun rowOffsetLabel(dp: Float): String {
-    if (abs(dp) < 0.01f) return stringResource(R.string.value_default_0dp)
+    if (abs(dp) < 0.01f) return "0 dp"
     val amount = abs(dp).let { if (it % 1f == 0f) it.toInt().toString() else it.toString() }
     return if (dp > 0f) stringResource(R.string.down_dp, amount) else stringResource(R.string.up_dp, amount)
 }

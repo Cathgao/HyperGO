@@ -60,7 +60,7 @@ internal fun configOf(values: Map<String, Any>): ConfigSnapshot = MapPreferences
 }
 
 /** What older versions stored under keys that are only read now. */
-private val OLDER: Map<String, Any> = mapOf(
+internal val OLDER: Map<String, Any> = mapOf(
     PrefKeys.BATTERY_DETAIL_ICONS_AFTER to 0,
     PrefKeys.CENTER_SHADE_CLOCK_SCALE to 1f,
     PrefKeys.MOBILE_HIDE_NO_SIM to false

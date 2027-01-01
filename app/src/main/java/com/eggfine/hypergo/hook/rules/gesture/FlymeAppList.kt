@@ -31,16 +31,17 @@ import com.eggfine.hypergo.hook.core.FlymeConfig
  * MoreAppWindow of Flyme 12.7, behind the dots of the corner menu: all apps in four columns, and a tap opens one in a small
  * window. There it is an activity; here it has to be a view in front of the apps, so it also needs the way back itself.
  *
+ * @param dark the page of the app has a theme of its own, so it cannot be read from the [context]
  * @param above how much of the screen the status bar and the camera take, in pixels, as [below] for the gesture bar
  */
 internal class FlymeAppList(
-    context: Context, private val apps: List<PanelApp>, private val config: FlymeConfig,
+    context: Context, private var apps: List<PanelApp>, private val config: FlymeConfig, dark: Boolean,
     title: String, back: String, above: Int, below: Int
 ) : LinearLayout(context) {
     private val dp = resources.displayMetrics.density
-    private val dark = resources.configuration.isNightModeActive
     private val ink = if (dark) Color.WHITE else Color.BLACK
     private var closing = false
+    private val entries = Entries()
     private var backWay: OnBackInvokedDispatcher? = null
     private val goBack = OnBackInvokedCallback { onDismiss() }
     var onDismiss: () -> Unit = {}
@@ -56,7 +57,7 @@ internal class FlymeAppList(
         stretchMode = GridView.STRETCH_COLUMN_WIDTH
         selector = ColorDrawable(Color.TRANSPARENT)
         isVerticalScrollBarEnabled = false
-        adapter = Entries()
+        adapter = entries
         setOnItemClickListener { _, view, position, _ ->
             if (!closing) {
                 val at = IntArray(2).also((view as Entry).icon::getLocationInWindow)
@@ -104,6 +105,12 @@ internal class FlymeAppList(
         val columns = columns(MeasureSpec.getSize(widthMeasureSpec) / dp)
         if (grid.numColumns != columns) grid.numColumns = columns
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+    }
+
+    /** An app has come or gone. The place in the list stays. */
+    fun update(now: List<PanelApp>) {
+        apps = now
+        entries.notifyDataSetChanged()
     }
 
     fun present() {

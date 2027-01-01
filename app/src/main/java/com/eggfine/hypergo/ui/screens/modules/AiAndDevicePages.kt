@@ -89,7 +89,7 @@ fun HyperAiPage(
                 HyperGoTextInputItem(
                     title = stringResource(R.string.super_xiaoai_custom_search_url),
                     value = config.hyperAi.xiaoaiCustomSearchEngineUrl,
-                    placeholder = stringResource(R.string.super_xiaoai_custom_search_url_hint),
+                    hint = stringResource(R.string.super_xiaoai_custom_search_url_hint),
                     onValueConfirm = { v -> onUpdate.hyperAi { it.copy(xiaoaiCustomSearchEngineUrl = v.trim()) } }
                 )
             }
@@ -278,10 +278,6 @@ fun RearDisplayPage(
                     unitSuffix = "s",
                     isInteger = true,
                     liveUpdateWhileDragging = true,
-                    valueLabel = { raw ->
-                        val sec = raw.roundToInt()
-                        if (sec < 15) stringResource(R.string.system_default) else "${sec}s"
-                    },
                     onLiveValueChange = { raw ->
                         val sec = raw.roundToInt()
                         val normalized = if (sec < 8) 0 else sec.coerceIn(15, 300)

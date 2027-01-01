@@ -70,6 +70,7 @@ import top.yukonga.miuix.kmp.glass.GlassIconDropdownMenu
 import top.yukonga.miuix.kmp.glass.GlassNavigationBar
 import top.yukonga.miuix.kmp.glass.GlassNavigationBarDefaults
 import top.yukonga.miuix.kmp.glass.GlassNavigationItem
+import top.yukonga.miuix.kmp.glass.GlassPopupSizing
 import top.yukonga.miuix.kmp.glass.GlassTopAppBar
 import top.yukonga.miuix.kmp.glass.GlassTopAppBarDefaults
 import top.yukonga.miuix.kmp.glass.glassPopupAnchor
@@ -252,7 +253,9 @@ private fun GlassMainScaffold(
                     isRestartMenuOpen = false
                     topBar.onRestart(target)
                 },
-                backdrop = backdrop
+                backdrop = backdrop,
+                // Its rows are cut after one line, and the names are long in many languages.
+                sizing = GlassPopupSizing(maxWidth = 380.dp)
             )
         }
     }

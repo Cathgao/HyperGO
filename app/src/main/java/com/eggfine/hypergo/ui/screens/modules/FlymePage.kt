@@ -191,7 +191,7 @@ fun FlymePage(
             }
             HyperGoFlymeSection(stringResource(R.string.fly_scale_for))
             FlymeGroup {
-                Number(R.string.fly_scale, f.windowScale, 42..86, 0, "%") { v ->
+                Number(R.string.fly_scale, f.windowScale, 42..86, 0, "%", if (f.windowLook) stringResource(R.string.fly_window_look) else null) { v ->
                     edit { it.copy(windowScale = v) }
                 }
             }
@@ -238,9 +238,10 @@ private fun PalettePreview(catalog: FlymeApps, cfg: FlymeConfig, kind: FlymeEdge
     val full = stringResource(R.string.fly_full)
     val allApps = stringResource(R.string.fly_app_list)
     val back = stringResource(R.string.back)
+    val dark = LocalIsDarkTheme.current
     BasicText(picked.ifBlank { hint }, Modifier.fillMaxWidth().padding(10.dp),
         style = TextStyle(color = colors.secondaryText, fontSize = 13.sp, textAlign = TextAlign.Center))
-    key(catalog, cfg, kind, right) {
+    key(catalog, cfg, kind, right, dark) {
         AndroidView(
             factory = { ctx ->
                 val box = FrameLayout(ctx)
@@ -250,7 +251,7 @@ private fun PalettePreview(catalog: FlymeApps, cfg: FlymeConfig, kind: FlymeEdge
                     onPick = { app, window, _, _ -> picked = app.label + " → " + if (window) small else full }
                     onDismiss = { picked = ""; present(catalog, cfg, kind, right, 0f) }
                     onMore = {
-                        val list = FlymeAppList(ctx, catalog.all, cfg, allApps, back, 0, 0)
+                        val list = FlymeAppList(ctx, catalog.all, cfg, dark, allApps, back, 0, 0)
                         list.onPick = { app, _, _ -> picked = app.label + " → " + small }
                         list.onDismiss = { picked = ""; list.dismiss { box.removeView(list) } }
                         box.addView(list)
@@ -269,12 +270,10 @@ private fun PalettePreview(catalog: FlymeApps, cfg: FlymeConfig, kind: FlymeEdge
 }
 
 @Composable
-private fun Number(@StringRes label: Int, value: Int, range: IntRange, default: Int, unit: String, set: (Int) -> Unit) {
+private fun Number(@StringRes label: Int, value: Int, range: IntRange, default: Int, unit: String, unsetLabel: String? = null, set: (Int) -> Unit) {
     HyperGoSliderItem(title = stringResource(label), value = value.toFloat(),
         valueRange = range.first.toFloat()..range.last.toFloat(), defaultValue = default.toFloat(),
-        unitSuffix = unit, isInteger = true,
-        valueLabel = { if (it < range.first) stringResource(R.string.system_default)
-            else it.roundToInt().toString() + if (unit == "%") "%" else " $unit" },
+        unitSuffix = unit, isInteger = true, unsetLabel = unsetLabel,
         onValueChangeFinished = { set(it.roundToInt()) })
 }
 

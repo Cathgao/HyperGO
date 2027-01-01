@@ -24,7 +24,9 @@ import com.eggfine.hypergo.data.UiStyle
 import top.yukonga.miuix.kmp.theme.ColorSchemeMode
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.theme.ThemeController
+import top.yukonga.miuix.kmp.theme.darkColorScheme
 import top.yukonga.miuix.kmp.theme.defaultTextStyles
+import top.yukonga.miuix.kmp.theme.lightColorScheme
 
 const val TABULAR_FONT_FEATURE = "tnum"
 
@@ -103,6 +105,14 @@ data class HyperGoSemanticColors(
     val onActiveContainer: Color = Color(0xFF3482FF)
 )
 
+/** Section titles and the values at the end of a row are too pale to read in the colors that miuix has for them. */
+internal val MIUIX_LIGHT = lightColorScheme().run {
+    copy(onBackgroundVariant = onSurface.copy(alpha = 0.66f), onSurfaceVariantActions = onSurfaceVariantSummary)
+}
+internal val MIUIX_DARK = darkColorScheme().run {
+    copy(onBackgroundVariant = onSurface.copy(alpha = 0.66f), onSurfaceVariantActions = onSurfaceVariantSummary)
+}
+
 val LocalHyperGoColors = staticCompositionLocalOf { HyperGoSemanticColors() }
 
 @Composable
@@ -125,7 +135,7 @@ fun HyperGoTheme(
                 ThemeMode.LIGHT -> ColorSchemeMode.Light
                 ThemeMode.DARK -> ColorSchemeMode.Dark
             }
-            val controller = remember(mode) { ThemeController(colorSchemeMode = mode) }
+            val controller = remember(mode) { ThemeController(mode, MIUIX_LIGHT, MIUIX_DARK) }
             val outerColors = controller.currentColors()
 
             val syncedM3Scheme = if (isDark) {
