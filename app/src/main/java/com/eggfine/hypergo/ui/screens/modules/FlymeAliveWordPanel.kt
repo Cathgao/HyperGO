@@ -116,7 +116,7 @@ private fun WordColors(bench: Bench) {
         LazyRow(Modifier.fillMaxWidth().padding(vertical = 10.dp).selectableGroup(), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             items(styles.size) { i ->
                 val on = i == chosen && bench.design.colors.isEmpty()
-                Box(Modifier.size(40.dp).selectable(on, remember { MutableInteractionSource() }, null, role = Role.RadioButton) {
+                Box(Modifier.size(40.dp).flymePressLayer().selectable(on, remember { MutableInteractionSource() }, FlymeIconPress, role = Role.RadioButton) {
                     bench.change(bench.design.copy(colors = emptyMap(), numbers = bench.design.numbers + (WordSetup.STYLE to i.toFloat())))
                     if (bench.scene == AliveScene.AOD) bench.scene = AliveScene.KEYGUARD
                 }.semantics { contentDescription = "$name ${i + 1}" }.border(2.dp, if (on) c.accent else Color.Transparent, CircleShape).padding(4.dp).clip(CircleShape)

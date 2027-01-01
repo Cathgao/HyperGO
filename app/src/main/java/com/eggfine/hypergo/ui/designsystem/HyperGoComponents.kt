@@ -7,7 +7,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,10 +24,12 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.KeyboardActions
@@ -80,6 +81,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -570,10 +572,8 @@ fun HyperGoSearchBar(
                         fontWeight = FontWeight.Medium,
                         modifier = Modifier
                             .padding(end = 16.dp, top = 4.dp, bottom = 4.dp)
-                            .clickable(
-                                interactionSource = remember { MutableInteractionSource() },
-                                indication = null
-                            ) {
+                            .clip(HyperGoSquircleShape(6.dp))
+                            .clickable {
                                 setActiveExpanded(false)
                                 onQueryChange("")
                                 focusManager.clearFocus()
@@ -1683,20 +1683,23 @@ fun HyperGoSliderItem(
                 valueText = valueText,
                 endActions = if (resetTarget != null && canReset && enabled) {
                     {
-                        MiuixIcon(
-                            imageVector = HyperGoMiuixIcons.Reset,
-                            contentDescription = stringResource(R.string.restore_defaults),
-                            tint = MiuixTheme.colorScheme.primary,
-                            modifier = Modifier
-                                .padding(start = 6.dp)
-                                .size(18.dp)
-                                .clickable(
-                                    interactionSource = remember { MutableInteractionSource() },
-                                    indication = null
-                                ) {
-                                    setTo(numbers.place(resetTarget))
-                                }
-                        )
+                        Box(Modifier.padding(start = 6.dp).size(18.dp), contentAlignment = Alignment.Center) {
+                            // The circle that shows the press is larger than the room the icon takes in the row.
+                            Box(
+                                modifier = Modifier
+                                    .requiredSize(30.dp)
+                                    .clip(CircleShape)
+                                    .clickable { setTo(numbers.place(resetTarget)) },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                MiuixIcon(
+                                    imageVector = HyperGoMiuixIcons.Reset,
+                                    contentDescription = stringResource(R.string.restore_defaults),
+                                    tint = MiuixTheme.colorScheme.primary,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+                        }
                     }
                 } else {
                     null

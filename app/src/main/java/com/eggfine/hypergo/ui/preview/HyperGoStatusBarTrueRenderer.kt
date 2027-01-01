@@ -8,7 +8,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -233,11 +232,8 @@ fun TrueHyperOsStatusBarPreview(
 
                 val toggleText = if (previewDarkBg) stringResource(R.string.light_background) else stringResource(R.string.dark_background)
                 val toggleMod = Modifier
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = { previewDarkBg = !previewDarkBg }
-                    )
+                    .clip(HyperGoSquircleShape(6.dp))
+                    .clickable { previewDarkBg = !previewDarkBg }
                     .padding(horizontal = 4.dp, vertical = 2.dp)
 
                 if (isMiuix) {
