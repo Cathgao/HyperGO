@@ -39,6 +39,7 @@
     <string name="search_kw_bat_hide_chg">الشحن برق صاعقة البطارية رمز علامة النسبة المئوية اخفاء</string>
     <string name="search_kw_bat_detail">درجة الحرارة التيار الطاقة القدرة الاستهلاك واط أمبير w ma الشحن معلومات تفاصيل البطارية مباشرة امبير اظهار</string>
     <string name="search_kw_battery_info_position">معلومات الأجهزة درجة الحرارة مكان يسار يمين البطارية بجانب الساعة الاجهزة</string>
+    <string name="search_kw_battery_info_before_icon">معلومات الأجهزة درجة الحرارة مكان موضع عدد الأيقونات بينها وبين البطارية بجانب إشارة الاجهزة الايقونات اشارة</string>
     <string name="search_kw_netspeed_en">سرعة الشبكة الإنترنت النت معدل سطر واحد سطرين الرفع التحميل التنزيل فصل التحديث فاصل الوحدة أسهم مثلثات kb mb الانترنت اسهم</string>
     <string name="search_kw_netspeed_autohide">إخفاء سرعة الشبكة الإنترنت منخفضة بطيئة حد خمول اخفاء الانترنت الاخفاء</string>
     <string name="search_kw_notif_max_icons">الإشعارات رموز حد عدد أقصى المزيد طي نقطة الاشعارات اقصى الاقصى</string>
@@ -252,6 +253,17 @@
     <string name="search_kw_eng_scope_hot">النطاق النطاقات مزامنة scope api102 إعادة تحميل فورية hot reload إعادة تشغيل سريعة اعادة باعادة</string>
     <string name="search_kw_eng_diag">الوضع الآمن قاطع الحماية السجل log logcat lspd ذاكرة الانعكاس المؤقتة فاحص المفاتيح طرفية root terminal تقرير التشخيص الامن تفعيل التطبيقات المضيفة والتشخيص</string>
     <string name="search_kw_run_debug_log">سجل خطأ تعطل تقرير تصدير</string>
+    <string name="search_kw_app_interface_style">سمة مظهر شكل التطبيق زجاجي كلاسيكي material miuix</string>
+    <string name="search_kw_app_light_effect">خلفية توهج شفق تأثير ورشة الإضاءة ألوان مخصص مظهر</string>
+    <string name="search_kw_app_color_mode">الوضع الداكن الوضع الفاتح ليلي أسود أبيض نهار حسب النظام</string>
+    <string name="search_kw_app_language">لغة ترجمة العربية الإنجليزية الصينية الألمانية الفرنسية اليابانية الكورية english</string>
+    <string name="search_kw_app_predictive_back">إيماءة الرجوع التنبؤي حركة سحب معاينة</string>
+    <string name="search_kw_app_enable">إيقاف مؤقت تعطيل تشغيل الوحدة المفتاح الرئيسي الكل</string>
+    <string name="search_kw_app_update_check">إصدار جديد ترقية تنزيل تثبيت تحديث تلقائي github</string>
+    <string name="search_kw_app_backup">نسخ احتياطي استعادة حفظ ملف تصدير استيراد رمز مشاركة نقل هاتف جديد</string>
+    <string name="search_kw_app_reset">استعادة الافتراضي القيم الافتراضية مسح الكل البدء من جديد</string>
+    <string name="search_kw_app_feedback">خطأ مشكلة ملاحظات تواصل مساعدة مجموعة المطور طلب حول</string>
+    <string name="search_kw_app_framework">lsposed xposed إطار العمل api الإصدار نشط غير نشط تفعيل الوحدة</string>
     <string name="search_kw_sec_na_ads">مساعد الشبكة مساعد البيانات إعلانات نوافذ منبثقة لافتة تجوال الأمان network assistant</string>
     <string name="search_kw_sec_na_offline">مساعد الشبكة مساعد البيانات وضع غير متصل استهلاك البيانات الفاتورة تصحيح تلقائي التحكم السريع offline</string>
     <string name="search_kw_ncc_cc_5g_toggle">5g بيانات الجوال تفاصيل مركز التحكم مربع تبديل زر cellular fiveg</string>

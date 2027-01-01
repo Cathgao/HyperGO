@@ -62,6 +62,7 @@ import com.eggfine.hypergo.ui.catalog.SettingCatalog
 import com.eggfine.hypergo.ui.catalog.SettingEntry
 import com.eggfine.hypergo.ui.designsystem.HighlightedRow
 import com.eggfine.hypergo.ui.screens.modules.hasAiKey
+import com.eggfine.hypergo.ui.search.SearchableFeature
 import com.eggfine.hypergo.ui.share.ImportDraft
 import com.eggfine.hypergo.ui.share.QrCode
 import com.eggfine.hypergo.ui.share.ShareDraft
@@ -219,6 +220,19 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
      */
     fun openSubPageAt(page: HyperGoSubPage, row: HighlightedRow) =
         openAt(page, row, SettingCatalog.find(page, row.title, row.group, getApplication<Application>().resources))
+
+    /** Opens what was found by the search, on a page or on a tab. */
+    fun openFeature(feature: SearchableFeature) {
+        val row = HighlightedRow(feature.title(getApplication<Application>().resources), feature.sectionRes)
+        when {
+            feature.opensPage -> openSubPage(feature.targetPage)
+            feature.tab == null -> openSubPageAt(feature.targetPage, row)
+            else -> {
+                selectTab(feature.tab)
+                localState.value = localState.value.copy(highlightedRow = row)
+            }
+        }
+    }
 
     fun openSetting(entry: SettingEntry) =
         openAt(entry.page, HighlightedRow(entry.title(getApplication<Application>().resources), entry.groupRes), entry)

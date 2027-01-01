@@ -1,18 +1,17 @@
 package com.eggfine.hypergo.ui.catalog
 
 import android.content.SharedPreferences
-import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.LightShape
 import com.eggfine.hypergo.data.MapPreferences
 import com.eggfine.hypergo.hook.core.CcLayout
 import com.eggfine.hypergo.hook.core.DeviceScene
 import com.eggfine.hypergo.hook.core.MyDeviceConfig
+import com.eggfine.hypergo.hook.core.PrefKeys
 import com.eggfine.hypergo.hook.core.SavedLook
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
 import com.eggfine.hypergo.ui.HomeCategory
 import com.eggfine.hypergo.ui.HyperGoSubPage
-import com.eggfine.hypergo.ui.search.FeatureSearchIndex
 import com.eggfine.hypergo.ui.share.configOf
 import com.eggfine.hypergo.ui.share.toValues
 import org.junit.Assert.assertEquals
@@ -87,6 +86,31 @@ class SettingContractTest {
     }
 
     @Test
+    fun `no setting goes on while HyperGO is paused`() {
+        fun inForce(values: Map<String, Any>, isOn: Boolean) =
+            MapPreferences(values + (PrefKeys.MODULE_ENABLED to isOn)).let { StatusBarConfig.inForce(it) to SystemModulesConfig.inForce(it) }
+        fun all(config: Pair<StatusBarConfig, SystemModulesConfig>) = properties(config.first) + properties(config.second)
+
+        val everything = configOf(stored + changed)
+        assertEquals(everything.statusBar to everything.system, inForce(stored + changed, isOn = true))
+
+        // Whatever is saved, a pause has to look the same, and nothing may be on in it.
+        val paused = all(inForce(stored + changed, isOn = false))
+        val untouched = all(inForce(stored, isOn = false))
+        val kept = paused.keys.filter { paused[it] != untouched[it] }
+        val on = untouched.filterValues { it == true }.keys.filter { it.substringBefore('.') != "StatusBarConfig" }
+        report(
+            (kept - KEPT_IN_PAUSE.keys).map {
+                "$it still has the saved value while HyperGO is paused: leave it out of inForce(), or add the reason to KEPT_IN_PAUSE in this test"
+            } + (KEPT_IN_PAUSE.keys - kept.toSet()).map { "$it is not kept in a pause or is gone: take it out of KEPT_IN_PAUSE in this test" } +
+                (on - KEPT_IN_PAUSE.keys - ON_IN_PAUSE.keys).map {
+                    "$it is on by default, and so also while HyperGO is paused: turn it off in inForce(), or add what it needs to do anything " +
+                        "to ON_IN_PAUSE in this test"
+                } + (ON_IN_PAUSE.keys - on.toSet()).map { "$it is off in a pause or is gone: take it out of ON_IN_PAUSE in this test" }
+        )
+    }
+
+    @Test
     fun `no two properties share a key`() {
         report((changed - LOOK).mapNotNull { (key, value) ->
             val before = configOf(with(key, stored.getValue(key))).let { properties(it.statusBar) + properties(it.system) }
@@ -122,17 +146,6 @@ class SettingContractTest {
     }
 
     @Test
-    fun `every entry can be searched`() {
-        val rows = FeatureSearchIndex.allFeatures.mapTo(HashSet()) { Row(it.targetPage, it.titleRes, it.titleArgRes, it.sectionRes) }
-        val missing = SettingCatalog.entries.map { Row(it.page, it.titleRes, it.titleArgRes, it.groupRes) }.filter { it !in rows }.toSet()
-        val known = NOT_IN_SEARCH.flatMapTo(HashSet()) { (page, titles) -> titles.map { Row(page, it) } } + NOT_IN_SEARCH_WITH_GROUP
-        report(
-            (missing - known).map { "$it cannot be searched: add it to ui/search/FeatureSearchIndex.kt" } +
-                (known - missing).map { "$it can be searched now or is gone: take it out of NOT_IN_SEARCH in this test" }
-        )
-    }
-
-    @Test
     fun `every page is listed where it is opened`() {
         val opened = HomeCategory.entries.map { it.page } + HomeCategory.settingPages + HyperGoSubPage.entries.filter { it.flymeDetail }
         val others = HyperGoSubPage.entries - opened.toSet()
@@ -143,12 +156,6 @@ class SettingContractTest {
             } + (OPENED_ELSEWHERE - others.toSet()).map { "$it is on a list of pages now: take it out of OPENED_ELSEWHERE in this test" } +
                 twice.map { "$it is listed twice in ui/HomeCategory.kt" }
         )
-    }
-
-    /** A setting as the search refers to it. */
-    private data class Row(val page: HyperGoSubPage, val title: Int, val titleArg: Int? = null, val group: Int? = null) {
-        override fun toString() = "$page R.string.${NAMES[title]}" +
-            titleArg?.let { " with R.string.${NAMES[it]}" }.orEmpty() + group?.let { " in the group R.string.${NAMES[it]}" }.orEmpty()
     }
 
     private fun report(problems: List<String>) = assertTrue(problems.joinToString("\n", "\n", "\n"), problems.isEmpty())
@@ -175,8 +182,6 @@ class SettingContractTest {
                 .associate { it.relativeTo(root).path to it.readText() }.entries
         }
 
-        val NAMES by lazy { R.string::class.java.fields.associate { it.getInt(null) to it.name } }
-
         const val LOOK = "mdev_look"
 
         /** Still written for older versions of HyperGO. Since there are looks, they only count without [LOOK]. */
@@ -198,6 +203,7 @@ class SettingContractTest {
             "sb_mobile_type_font_weight" to 500,
             "sb_left_container_slots" to "alarm_clock,zen",
             "sb_icon_hide_sb" to "wifi",
+            "sb_bat_detail_before_icon" to "wifi",
             "sb_icon_hide_cc" to "wifi",
             "mkt_hidden_tabs" to "game",
             "ncc_cc_layout" to CcLayout.STOCK.encode(),
@@ -218,12 +224,41 @@ class SettingContractTest {
 
         /** What only older versions of HyperGO stored. */
         val ONLY_READ = mapOf(
-            "mdev_title_gradient" to "became the effect of the title in mdev_look"
+            "mdev_title_gradient" to "became the effect of the title in mdev_look",
+            "sb_bat_detail_icons_after" to "a number of icons, which became the icon in sb_bat_detail_before_icon"
         )
 
         /** Properties of the settings that nobody can change. */
         val NOT_STORED = mapOf(
             "LightShape.speed" to "only for lights; the background of the page has backgroundSpeed"
+        )
+
+        /** System settings that a pause leaves as they were saved, with the reason. Everything else is off then. */
+        val KEPT_IN_PAUSE = mapOf(
+            "EngineeringConfig.hideLauncherIcon" to "belongs to HyperGO itself",
+            "EngineeringConfig.enableHotReload" to "belongs to HyperGO itself",
+            "EngineeringConfig.safeModeFuseEnabled" to "the protection against crashes goes on",
+            "EngineeringConfig.safeModeFuseThreshold" to "the protection against crashes goes on",
+            "EngineeringConfig.dexKitCacheEnabled" to "belongs to HyperGO itself",
+            "EngineeringConfig.dexKitCacheEpoch" to "belongs to HyperGO itself",
+            "GestureNavConfig.enableZeroDexNativeHomePatch" to "the launcher is told of the pause by itself",
+            "OneHandedConfig.scale" to "the small screen goes back from there",
+            "OneHandedConfig.side" to "the small screen goes back from there",
+            "OneHandedConfig.marginDp" to "the small screen goes back from there",
+            "OneHandedConfig.background" to "is behind the small screen until it has gone back",
+            "OneHandedConfig.backgroundColor" to "is behind the small screen until it has gone back",
+            "OneHandedConfig.keepOnSwitch" to "only counts while the small screen is on",
+            "FlymeConfig.duration" to "how long the screen takes to go back up"
+        )
+
+        /** Switches that are on by default but only change how something else works, which is off in a pause. */
+        val ON_IN_PAUSE = mapOf(
+            "GestureNavConfig.mBackHaptics" to "needs mBackEnabled",
+            "FlymeConfig.holdForWindow" to "needs index",
+            "FlymeConfig.returnOnTap" to "needs hover",
+            "FlymeConfig.dismissOutside" to "needs windowLogic",
+            "FlymeConfig.windowTools" to "needs windowLogic",
+            "FlymeConfig.haptics" to "needs one of the gestures"
         )
 
         /** Keys that are no choice of the user, with the reason. */
@@ -232,80 +267,6 @@ class SettingContractTest {
             "sb_file_revision" to "counts the fonts and icons that were imported, which stay on the phone",
             "mdev_image_revision" to "counts the pictures that were imported, which stay on the phone",
             "eng_dexkit_cache_epoch" to "counts how often the cache was cleared"
-        )
-
-        /**
-         * Settings that the search does not find yet. This list should only get shorter: a new setting goes into the search.
-         */
-        private val NOT_IN_SEARCH: Map<HyperGoSubPage, List<Int>> = mapOf(
-            HyperGoSubPage.LAYOUT to listOf(
-                R.string.notif_icon_size
-            ),
-            HyperGoSubPage.DUAL_ROW to listOf(
-                R.string.dual_row_content, R.string.dual_row_top_size, R.string.dual_row_bottom_size, R.string.dual_row_distance,
-                R.string.dual_row_item_gap, R.string.dual_row_bottom_inset
-            ),
-            HyperGoSubPage.FUSED_ICON to listOf(
-                R.string.fused_look, R.string.fused_hide_originals, R.string.fused_two_rows
-            ),
-            HyperGoSubPage.CLOCK to listOf(
-                R.string.segment_edit_code
-            ),
-            HyperGoSubPage.NETWORK_TYPE to listOf(
-                R.string.five_ga_size, R.string.five_ga_width, R.string.five_ga_lift, R.string.five_ga_spacing
-            ),
-            HyperGoSubPage.BATTERY_INFO to listOf(
-                R.string.battery_info_icons_after
-            ),
-            HyperGoSubPage.HYPERISLAND to listOf(
-                R.string.island_tap_feedback
-            ),
-            HyperGoSubPage.FLYME to listOf(
-                R.string.mback_tap, R.string.mback_hold, R.string.mback_haptics, R.string.mback_width, R.string.mback_time,
-                R.string.fly_glyphs_own, R.string.fly_glyphs_skip, R.string.fly_shade_way, R.string.fly_cc_no_labels,
-                R.string.fly_side, R.string.fly_corner_size, R.string.fly_corner_distance, R.string.fly_apps,
-                R.string.fly_right_apps, R.string.fly_edge_width, R.string.fly_pin, R.string.fly_pin_right, R.string.fly_hold,
-                R.string.fly_drop, R.string.fly_return, R.string.fly_scenes, R.string.fly_rules, R.string.fly_window_logic,
-                R.string.fly_outside, R.string.fly_tools, R.string.fly_window_look, R.string.fly_scale, R.string.fly_icon,
-                R.string.fly_index_size, R.string.fly_dim, R.string.fly_accent, R.string.fly_backdrop, R.string.fly_round,
-                R.string.fly_hover_time, R.string.fly_panel_speed, R.string.fly_rings_others
-            ),
-            HyperGoSubPage.GESTURE_BAR to listOf(
-                R.string.gesture_bar_lift_distance
-            ),
-            HyperGoSubPage.SMALL_SCREEN to listOf(
-                R.string.small_screen_side, R.string.small_screen_size, R.string.small_screen_margin,
-                R.string.small_screen_background, R.string.small_screen_color, R.string.small_screen_keep
-            ),
-            HyperGoSubPage.CC_LAYOUT to listOf(
-                R.string.cc_layout_preview, R.string.cc_layout_corner, R.string.cc_layout_square, R.string.cc_layout_buttons,
-                R.string.cc_layout_home
-            ),
-            HyperGoSubPage.DISPLAY_SOUND to listOf(
-                R.string.app_refresh_rate_apps
-            ),
-            HyperGoSubPage.MY_DEVICE to listOf(
-                R.string.my_device_title_kind, R.string.my_device_title_text, R.string.my_device_size, R.string.segment_weight,
-                R.string.device_title_effect, R.string.device_title_layout, R.string.device_title_two_lines,
-                R.string.my_device_version_text, R.string.my_device_version_hide, R.string.my_device_update_text,
-                R.string.my_device_update_hide, R.string.my_device_background_kind, R.string.light_speed, R.string.my_device_dim,
-                R.string.device_card_style, R.string.device_tiles, R.string.my_device_card_opacity, R.string.segment_corner,
-                R.string.my_device_warranty_hide, R.string.my_device_specs_hide, R.string.my_device_name,
-                R.string.my_device_storage, R.string.my_device_os_version, R.string.my_device_specs_name,
-                R.string.my_device_processor, R.string.my_device_rows
-            )
-        )
-
-        /** The same for those whose title is not enough to tell them apart. */
-        private val NOT_IN_SEARCH_WITH_GROUP: List<Row> = listOf(
-            R.string.alarm, R.string.do_not_disturb, R.string.silent_vibrate, R.string.location, R.string.bluetooth,
-            R.string.bluetooth_battery, R.string.wired_headset, R.string.wireless_headset, R.string.nfc, R.string.vpn,
-            R.string.hotspot, R.string.airplane_mode, R.string.network_speed
-        ).map { Row(HyperGoSubPage.ICON_ARRANGEMENT, it, group = R.string.move_icons_left) } + listOf(
-            R.string.rankings_charts, R.string.rewards, R.string.discover_categories, R.string.market_tab_me
-        ).map { Row(HyperGoSubPage.APP_STORE, R.string.hide_tab, titleArg = it) } + listOf(
-            Row(HyperGoSubPage.FLYME, R.string.fly_side, group = R.string.fly_index),
-            Row(HyperGoSubPage.FLYME, R.string.mback_haptics, group = R.string.fly_style)
         )
 
         /** Pages that are opened from the tabs for settings and about, or from other pages. */

@@ -39,6 +39,7 @@ class HookConfigStore private constructor(private val module: XposedModule, priv
         get() = if (shared == null || isStopped) field else shared.statusBar
         private set
 
+    /** The same for everything else. What HyperGO itself goes by while it is paused stays as it was saved. */
     @Volatile
     var system: SystemModulesConfig = SystemModulesConfig()
         get() = shared?.system ?: field
@@ -247,7 +248,7 @@ class HookConfigStore private constructor(private val module: XposedModule, priv
             debugLogEnabled = sp.getBoolean(PrefKeys.DEBUG_LOG_ENABLED, false)
             HookLogger.isDebug = debugLogEnabled
             statusBar = switchedOff.fold(StatusBarConfig.inForce(sp)) { config, switchOff -> switchOff(config) }
-            system = SystemModulesConfig.fromPreferences(sp)
+            system = SystemModulesConfig.inForce(sp)
             SafeModeFuse.updatePolicy(
                 isEnabled = system.engineering.safeModeFuseEnabled,
                 maxFailures = system.engineering.safeModeFuseThreshold

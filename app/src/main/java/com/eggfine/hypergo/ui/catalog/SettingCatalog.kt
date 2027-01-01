@@ -541,7 +541,9 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
             switch(R.string.only_while_charging, { batteryDetailChargingOnly }, { copy(batteryDetailChargingOnly = it) })
             switch(R.string.two_line_display, { batteryDetailDualRow }, { copy(batteryDetailDualRow = it) })
             entry(R.string.dual_row_position, { batteryDetailPlace }, { withBatteryDetailPlace(it) }) { getString(it.labelRes) }
-            entry(R.string.battery_info_icons_after, { batteryDetailIconsAfter }, { copy(batteryDetailIconsAfter = it) }) { it.toString() }
+            entry(R.string.battery_info_before_icon, { batteryDetailBeforeIcon }, { copy(batteryDetailBeforeIcon = it) }, personal = NOTHING_PERSONAL) {
+                getString(StatusBarCatalog.labelOfBatteryDetailIcon(it))
+            }
             switch(R.string.reverse_order, { batteryDetailReverse }, { copy(batteryDetailReverse = it) })
             switch(R.string.always_show_current_as_positive, { batteryDetailPositiveCurrent }, { copy(batteryDetailPositiveCurrent = it) })
             choice(
@@ -681,6 +683,7 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
         switch(R.string.fly_hover, { hover }, { copy(hover = it) })
         within(R.string.fly_hover, { hover }) {
             entry(R.string.fly_drop, { drop }, { copy(drop = it) }) { "$it%" }
+            entry(R.string.fly_hover_time, { duration }, { copy(duration = it) }) { "$it ms" }
             switch(R.string.fly_return, { returnOnTap }, { copy(returnOnTap = it) })
         }
         switch(R.string.fly_light, { light }, { copy(light = it) })
@@ -699,9 +702,10 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
         entry(R.string.fly_index_size, { indexIconSize }, { copy(indexIconSize = it) }) { "$it dp" }
         entry(R.string.fly_dim, { dim }, { copy(dim = it) }) { "$it%" }
         entry(R.string.fly_accent, { accent }, { copy(accent = it) }) { rgb(it) }
-        entry(R.string.fly_backdrop, { backdrop }, { copy(backdrop = it) }) { rgb(it) }
+        within(R.string.fly_dim, { dim > 0 }) {
+            entry(R.string.fly_backdrop, { backdrop }, { copy(backdrop = it) }) { rgb(it) }
+        }
         entry(R.string.fly_round, { roundness }, { copy(roundness = it) }) { "$it%" }
-        entry(R.string.fly_hover_time, { duration }, { copy(duration = it) }) { "$it ms" }
         entry(R.string.fly_panel_speed, { speed }, { copy(speed = it) }) { "$it%" }
         switch(R.string.mback_haptics, { haptics }, { copy(haptics = it) }, group = R.string.fly_style)
         switch(R.string.fly_rings_others, { ringOthers }, { copy(ringOthers = it) })

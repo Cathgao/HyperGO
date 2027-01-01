@@ -39,6 +39,7 @@
     <string name="search_kw_bat_hide_chg">充电 闪电 电池图标 百分号 电量</string>
     <string name="search_kw_bat_detail">温度 电流 功率 功耗 瓦数 w ma 充电信息 实时电池详情 实时硬件信息 电量 温度来源 虚拟壳温 表面虚拟壳温 VIRTUAL-SENSOR-FORMULA CPU GPU 状态栏显示实时硬件信息</string>
     <string name="search_kw_battery_info_position">硬件信息 温度 显示在电池左侧 右侧 时钟旁 时钟右侧 左上角</string>
+    <string name="search_kw_battery_info_before_icon">硬件信息 温度 位置 与电池间隔的图标数 放在 Wi-Fi 信号 图标左边 旁边</string>
     <string name="search_kw_netspeed_en">网速 速率 单排 双排 上下行分离 刷新间隔 单位 箭头 三角 kb mb 自定义实时网速</string>
     <string name="search_kw_netspeed_autohide">网速隐藏 慢速阈值 空闲隐藏 实时网速 低网速自动隐藏</string>
     <string name="search_kw_notif_max_icons">通知图标 数量上限 更多通知 折叠 点号 最大通知图标数量</string>
@@ -252,6 +253,17 @@
     <string name="search_kw_eng_scope_hot">作用域同步 scope api102 热重载 hot reload 快捷重启 允许普通 App 作用域热重载</string>
     <string name="search_kw_eng_diag">主动安全模式 熔断 日志查看器 logcat lspd 反射缓存 键值检查 root终端 诊断报告 启用宿主异常熔断保护 日志诊断</string>
     <string name="search_kw_run_debug_log">运行记录 日志 排错 报错 出错 崩溃 导出 没生效 不生效</string>
+    <string name="search_kw_app_interface_style">主题风格 主题 风格 皮肤 外观 液态玻璃 玻璃 经典 Material Miuix 首页 样式</string>
+    <string name="search_kw_app_light_effect">背景 光影 动态背景 流光 极光 光效工坊 自定义 颜色 首页 外观</string>
+    <string name="search_kw_app_color_mode">深色模式 浅色模式 深色 浅色 夜间 黑夜 暗色 亮色 黑色 白色 跟随系统</string>
+    <string name="search_kw_app_language">语言 多语言 翻译 中文 汉语 英文 英语 English 日语 韩语 德语 法语 阿拉伯语</string>
+    <string name="search_kw_app_predictive_back">预见式返回 预测性返回 返回手势 返回动画 侧滑返回</string>
+    <string name="search_kw_app_enable">暂停 停用 关闭 禁用 总开关 模块开关 恢复原样 全部关闭</string>
+    <string name="search_kw_app_update_check">更新 新版本 升级 自动更新 下载 安装 版本 GitHub</string>
+    <string name="search_kw_app_backup">备份与恢复 备份 恢复 还原 导出 导入 保存 配置 文件 分享码 迁移 换机 新手机</string>
+    <string name="search_kw_app_reset">恢复默认 还原默认 默认设置 初始化 清空 清除 全部重置</string>
+    <string name="search_kw_app_feedback">反馈 问题 Bug 建议 联系 帮助 客服 交流 群 作者 开发者 关于</string>
+    <string name="search_kw_app_framework">LSPosed Xposed 框架 API 版本 激活 未激活 已激活 模块 生效</string>
     <string name="search_kw_sec_na_ads">网络助手 流量助手 广告 去广告 弹窗 推荐卡片 横幅 境外流量 安全中心 networkassistant</string>
     <string name="search_kw_sec_na_offline">网络助手 流量助手 离线配置 离线 流量查询 话费 自动校正 快速控制 安全中心 解除限制 networkassistant offline</string>
     <string name="search_kw_ncc_cc_5g_toggle">5g 移动数据 详情页 控制中心 磁贴 切换5g 网络开关 cellular fiveg</string>
