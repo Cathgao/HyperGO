@@ -190,6 +190,7 @@ com.android.systemui.qs.QSDetailContent$Adapter
 com.android.systemui.qs.QSDetailContent$ToggleItemHolder
 com.android.systemui.qs.tileimpl.QSTileImpl
 com.android.systemui.qs.tiles.MiuiCellularTile$CellularDetailAdapter
+com.android.systemui.shade.NotificationDismissViewController
 com.android.systemui.shade.NotificationPanelExpandController
 com.android.systemui.shade.NotificationShadeWindowControllerImpl
 com.android.systemui.shade.NotificationShadeWindowView
@@ -200,6 +201,7 @@ com.android.systemui.shared.system.InputChannelCompat$InputEventListener
 com.android.systemui.shared.system.InputMonitorCompat
 com.android.systemui.statusbar.DarkIconDispatcherExt
 com.android.systemui.statusbar.MiuiStatusBarIconViewHelper
+com.android.systemui.statusbar.NotificationShelf
 com.android.systemui.statusbar.StatusBarIslandControllerImpl
 com.android.systemui.statusbar.StatusBarStateControllerImpl
 com.android.systemui.statusbar.notification.DynamicIslandPluginController
@@ -214,11 +216,25 @@ com.android.systemui.statusbar.notification.mediacontrol.MiuiMediaNotificationCo
 com.android.systemui.statusbar.notification.mediacontrol.MiuiMediaViewControllerImpl
 com.android.systemui.statusbar.notification.mediaisland.MiuiIslandMediaViewBinderImpl
 com.android.systemui.statusbar.notification.mediaisland.PlayerIslandConstraintLayout
+com.android.systemui.statusbar.notification.modal.ModalWindowView
 com.android.systemui.statusbar.notification.policy.AppMiniWindowManagerImpl
 com.android.systemui.statusbar.notification.policy.MiuiAlertManager
 com.android.systemui.statusbar.notification.row.ExpandableNotificationRow
+com.android.systemui.statusbar.notification.row.ExpandableView
+com.android.systemui.statusbar.notification.row.NotificationBackgroundViewInjectorImpl$outlineProvider$1
+com.android.systemui.statusbar.notification.stack.NotificationStackScrollLayout
+com.android.systemui.statusbar.notification.stack.NotificationStackScrollLayoutControllerInjectorImpl
+com.android.systemui.statusbar.notification.stack.NotificationStackSizeCalculator
+com.android.systemui.statusbar.notification.style.vieweffect.NotificationDismissViewBlurEffect
+com.android.systemui.statusbar.notification.style.vieweffect.NotificationDismissViewGlassEffect
+com.android.systemui.statusbar.notification.style.vieweffect.NotificationDismissViewNormalEffect
+com.android.systemui.statusbar.notification.style.vieweffect.NotificationRowBlurEffect
+com.android.systemui.statusbar.notification.style.vieweffect.NotificationRowGlassEffect
+com.android.systemui.statusbar.notification.style.vieweffect.NotificationRowNormalEffect
 com.android.systemui.statusbar.notification.utils.NotifImageUtil
 com.android.systemui.statusbar.notification.utils.NotificationUtil
+com.android.systemui.statusbar.notification.utils.NotificationUtil$1
+com.android.systemui.statusbar.notification.utils.NotificationUtil$RoundRectDimensCache
 com.android.systemui.statusbar.phone.MiuiIconManagerUtils
 com.android.systemui.statusbar.phone.MiuiKeyguardStatusBarView
 com.android.systemui.statusbar.phone.MiuiLightDarkIconManager
@@ -409,6 +425,8 @@ com.miui.systemui.statusbar.StatusBarClickTool
 com.miui.systemui.statusbar.core.StatusBarRegionSamplingInteractor
 com.miui.systemui.statusbar.core.StatusBarRegionSamplingInteractor$regionSampling$1
 com.miui.systemui.statusbar.views.MobileTypeDrawable
+com.miui.systemui.util.MiBlurCompat
+com.miui.systemui.util.MiGlassCompat
 com.miui.utils.configs.MiuiConfigs
 com.miui.wakepath.ui.ConfirmStartActivity
 com.mobile.businesshall.bean.CommonProduct
@@ -725,8 +743,10 @@ detailViews
 deviceControlsPresenter
 deviceLyout
 disableState
+dismissView
 displayId
 displaySize
+dividerHeight$delegate
 drainType
 dualTarget
 dynamicIslandWindowState
@@ -830,6 +850,7 @@ mAudioManager
 mAudioRecordingCallback
 mAutomaticAvailable
 mBackAnimation
+mBackDrawable
 mBackSwipeLinearThreshold
 mBackend
 mBackgroundView
@@ -846,6 +867,7 @@ mBatteryStyle
 mBgEffectData
 mBgEffectView
 mBgHandler
+mBgRadius
 mBigTime
 mBindEventManager
 mBlockList
@@ -885,6 +907,7 @@ mDateView
 mDebuggingManager
 mDefaultDisplayBounds
 mDeviceNameText
+mDiameter
 mDigitText
 mDisabledFlags1
 mDisabledFlags2
@@ -927,6 +950,7 @@ mIconState
 mIconStates
 mImportance
 mInLongPress
+mInitialized
 mInjector
 mInputMethodClipboardAdapter
 mInputMonitor
@@ -981,8 +1005,10 @@ mNextAlarm
 mNm$delegate
 mNonAdaptedColor
 mNonLinearFactor
+mNormalDrawable
 mNotifInjector
 mNotificationIconArea
+mNotificationItemBgRadius
 mNumViews
 mOneHandedSettingsUtil
 mOperatorConfigs
@@ -992,6 +1018,7 @@ mOwnerUid
 mPackageManager
 mPackageName
 mPackages
+mPaddingBetweenElements
 mPaint
 mPasswordEntry
 mPerformanceMode
@@ -1035,6 +1062,8 @@ mSupportedModesByDisplay
 mTargetPkg
 mTaskId
 mThirdPartyHeadsetEnable
+mTickPathLength
+mTickPathMeasure
 mTimeoutHandler
 mTintColor
 mToken
@@ -1052,6 +1081,7 @@ mVersionLayout
 mVersionNameText
 mView
 mViewHost
+mViewRect
 mViews
 mVisibleByController
 mWidth
@@ -1084,6 +1114,7 @@ notificationBlurProvider
 notificationCallback
 notificationDateTime
 notificationSettingsManager
+nssl
 o
 originatingPendingIntent
 packageName
@@ -1112,6 +1143,7 @@ redPointView
 regionFlow
 registerFlow
 releaseTransYEase
+resources
 resultTo
 rightCarrierTextView
 rightHeaderSpace
@@ -1323,7 +1355,11 @@ loadGridRecommend
 mContext
 mDisplayModeDirector
 mLock
+mMinimumPaddings
+mNotificationStackSizeCalculator
 mSettingsObserver
+mShelf
+mSidePaddings
 mTopHideWhenLockedWallpaper
 mTopShowWhenLockedWallpaper
 manufacturer_settings
@@ -1406,6 +1442,7 @@ setRecommendData
 setRecommendGroup
 setSeamless
 setTextSize
+setTopTextVisible
 setView
 shadeBlurController
 shadeSwitchController
@@ -1541,6 +1578,7 @@ checkShown
 checkSignatures
 chooseAppropriateUI
 chooseBestActivity
+clear
 clearCustomizedIcons
 clearMiBlurBlendEffect
 clearMusicPackageList
@@ -1590,6 +1628,7 @@ emit
 enableADBdWifi
 enableSDCard
 enableTextBlur
+ensureRoundRectDimens
 executeAddPin
 expand
 expandNotificationsPanel
@@ -1626,6 +1665,7 @@ getAdbWirelessPort
 getAdded
 getAddedTiles
 getAllColors
+getAdditionalInsetBottom
 getAllNotifs
 getAllowAllRotations
 getAllowedConnectionTime
@@ -1639,6 +1679,7 @@ getAppId
 getAppInfo
 getApplicationContext
 getArguments
+getBackgroundNormal
 getBarLayoutParamsForRotation
 getBaseAnimTarget
 getBinding
@@ -1768,6 +1809,7 @@ getMusicPackageList
 getMusicVolumeStep
 getNoExpiredClipboardData
 getNotification
+getOutline
 getOwner
 getOwningUid
 getPackage
@@ -2210,6 +2252,7 @@ setContentBgRadius
 setCornerRadius
 setCrbtTitleViewVisibility
 setCurrentFunctions
+setCustomBackground
 setDarkIconManager
 setDarkIntensity
 setDarkModeAppDetailInfoList
@@ -2247,7 +2290,9 @@ setListening
 setMatrix
 setMaxHeight
 setMeasuredDimension
+setMiBackgroundBlendColors
 setMiShadow
+setMiViewMaterialTypeCompat
 setMiniRestoreScaleX
 setMiniRestoreScaleY
 setMiuiConfigFlag
@@ -2288,6 +2333,7 @@ setSystemAppWifiRuleAllow
 setSystemExpanded
 setTaskChangeToExit
 setTextSize
+setTickColor
 setTitle
 setTopTextVisible
 setUnPinAnimInfo
@@ -2393,6 +2439,7 @@ updateHeaderList
 updateIcon
 updateIconsSafe
 updateItems
+updateLayout
 updateLightDarkTint
 updateList
 updateMiuiOperatorConfig
@@ -2401,9 +2448,11 @@ updateMobileTypeLayoutParams
 updateMobileTypeSize
 updateNetworkSpeed
 updateNextAlarm
+updateOrientation
 updatePadding
 updateProgressBackgroundBitmap
 updatePromotedNotificationBundle
+updateResource
 updateResources
 updateSafeInsets
 updateSamplingRect

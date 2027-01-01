@@ -2164,6 +2164,9 @@
     <string name="fly_shade_follow">跟手下拉</string>
     <string name="fly_shade_fade">渐显</string>
     <string name="search_kw_fly_shade_wallpaper">Flyme 通知栏 下拉 壁纸 锁屏 Alive 背景</string>
+    <string name="fly_shade_cards">Flyme 通知卡片</string>
+    <string name="fly_shade_cards_hint">通知的圆角、间距、底色和清除按钮换成 Flyme 的样子，锁屏上只改圆角和间距</string>
+    <string name="search_kw_fly_shade_cards">Flyme 通知栏 通知 卡片 圆角 边距 间距 间隔 底色 背景 清除按钮 全部清除</string>
     <string name="fly_glyphs">完美通知图标</string>
     <string name="fly_glyphs_needs">需要先下载 Flyme 的通知图标才能打开</string>
     <string name="fly_glyphs_hint">状态栏里的通知图标显示为单色，随背景变成黑色或白色。常见应用用 Flyme 画好的图标，其余自动重绘</string>

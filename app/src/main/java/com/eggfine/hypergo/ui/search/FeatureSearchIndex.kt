@@ -194,6 +194,13 @@ object FeatureSearchIndex {
             isSwitch = true
         ),
         SearchableFeature(
+            id = "fly_shade_cards",
+            titleRes = R.string.fly_shade_cards,
+            keywordsRes = R.string.search_kw_fly_shade_cards,
+            targetPage = HyperGoSubPage.FLYME,
+            isSwitch = true
+        ),
+        SearchableFeature(
             id = "fly_cc",
             titleRes = R.string.fly_cc_on,
             keywordsRes = R.string.search_kw_fly_cc,

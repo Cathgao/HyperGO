@@ -696,6 +696,7 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
                 getString(if (it) R.string.fly_shade_fade else R.string.fly_shade_follow)
             }
         }
+        switch(R.string.fly_shade_cards, { shadeCards }, { copy(shadeCards = it) })
         switch(R.string.fly_cc_on, { ccFlyme }, { copy(ccFlyme = it) })
         within(R.string.fly_cc_on, { ccFlyme }) {
             switch(R.string.fly_cc_no_labels, { ccFlymeNoLabels }, { copy(ccFlymeNoLabels = it) })
