@@ -42,6 +42,8 @@ class StackedMobileIconStrategy : HookStrategy {
     override val id: String = "statusbar_stacked_mobile_icon"
     override val targetPackage: String = "com.android.systemui"
 
+    override fun switchedOff(config: StatusBarConfig) = config.copy(stackedSignalEnabled = false)
+
     private data class SimSnapshot(
         val subId: Int,
         val level: Int,

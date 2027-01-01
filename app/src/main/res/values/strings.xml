@@ -1549,7 +1549,7 @@
     <string name="run_restart_app">Restart %1$s</string>
     <string name="run_paused_title">Paused in %1$s</string>
     <string name="run_paused_details">It crashed %1$s times within minutes. HyperGO stays out so that the phone remains usable.</string>
-    <string name="run_paused_system_details">The phone failed to start %1$s times in a row. HyperGO stays out of the system so that it can start.</string>
+    <string name="run_paused_system_details">The system failed to start or crashed %1$s times within a short time. HyperGO stays out of it so that the phone works.</string>
     <string name="run_resume">Let it run again</string>
     <string name="run_resumed">Takes effect once %1$s restarts</string>
     <string name="run_resumed_system">Takes effect after the phone restarts</string>
