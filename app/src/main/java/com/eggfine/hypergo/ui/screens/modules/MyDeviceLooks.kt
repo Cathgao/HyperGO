@@ -46,6 +46,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
+import com.eggfine.hypergo.HyperGoApp
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.CustomLight
 import com.eggfine.hypergo.data.LightEffect
@@ -73,6 +74,7 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.LocalHyperGoColors
 import com.eggfine.hypergo.ui.designsystem.LocalHyperGoFeedback
 import com.eggfine.hypergo.ui.designsystem.LocalIsDarkTheme
+import com.eggfine.hypergo.ui.designsystem.LocalReplaceWithUndo
 import com.eggfine.hypergo.ui.light.DeviceSceneRenderer
 import com.eggfine.hypergo.ui.screens.statusbar.EditorText
 import kotlinx.coroutines.delay
@@ -99,7 +101,7 @@ internal val DeviceScene.labelRes: Int
         DeviceScene.FLOW -> R.string.light_flow
     }
 
-private val DeviceLook.labelRes: Int
+internal val DeviceLook.labelRes: Int
     @StringRes get() = when (this) {
         DeviceLook.MIST -> R.string.device_look_mist
         DeviceLook.POLAR -> R.string.device_look_polar
@@ -113,7 +115,7 @@ private val DeviceLook.labelRes: Int
 
 /** Looks to start from; texts stay as they are. */
 @Composable
-internal fun DeviceLooks(style: MyDeviceConfig, onSelect: (MyDeviceConfig) -> Unit) {
+internal fun DeviceLooks(style: MyDeviceConfig, onSelect: (DeviceLook) -> Unit) {
     val colors = LocalHyperGoColors.current
     val isDark = LocalIsDarkTheme.current
     val current = remember(style) { style.lookJson().toString() }
@@ -130,7 +132,7 @@ internal fun DeviceLooks(style: MyDeviceConfig, onSelect: (MyDeviceConfig) -> Un
                 Modifier
                     .clip(shape)
                     .semantics { selected = isSelected }
-                    .clickable(role = Role.Button) { onSelect(look.config) },
+                    .clickable(role = Role.Button) { onSelect(look) },
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 SceneCanvas(
@@ -157,6 +159,7 @@ internal fun SavedLooks(style: MyDeviceConfig, update: (MyDeviceConfig.() -> MyD
     val showFeedback = LocalHyperGoFeedback.current
     val copied = stringResource(R.string.segment_code_copied)
     val noCode = stringResource(R.string.device_no_code)
+    val replace = LocalReplaceWithUndo.current
     var isNaming by remember { mutableStateOf(false) }
     var opened by remember { mutableStateOf<SavedLook?>(null) }
     fun copy(look: MyDeviceConfig, name: String) {
@@ -187,7 +190,8 @@ internal fun SavedLooks(style: MyDeviceConfig, update: (MyDeviceConfig.() -> MyD
                 val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                 val text = clipboard?.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString()
                 val look = text?.let(SharedConfigCodec::parse)?.let(Sharing::deviceLookOf)
-                if (look == null) showFeedback(noCode) else update { withLook(look) }
+                if (look == null) showFeedback(noCode)
+                else replace(HyperGoApp.str(R.string.item_replaced, HyperGoApp.str(R.string.page_my_device))) { update { withLook(look) } }
             }
         )
     }
@@ -228,7 +232,7 @@ internal fun SavedLooks(style: MyDeviceConfig, update: (MyDeviceConfig.() -> MyD
                 HyperGoActionItem(
                     title = stringResource(R.string.device_use_look),
                     onClick = {
-                        look?.let { update { withLook(it) } }
+                        look?.let { replace(HyperGoApp.str(R.string.preset_applied, saved.name)) { update { withLook(it) } } }
                         opened = null
                     }
                 )
@@ -244,7 +248,7 @@ internal fun SavedLooks(style: MyDeviceConfig, update: (MyDeviceConfig.() -> MyD
                 HyperGoActionItem(
                     title = stringResource(R.string.light_delete),
                     onClick = {
-                        update { copy(savedLooks = savedLooks - saved) }
+                        replace(HyperGoApp.str(R.string.item_removed, saved.name)) { update { copy(savedLooks = savedLooks - saved) } }
                         opened = null
                     }
                 )

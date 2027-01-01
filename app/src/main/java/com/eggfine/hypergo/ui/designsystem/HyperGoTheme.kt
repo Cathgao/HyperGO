@@ -77,6 +77,12 @@ fun HighlightGroup(@StringRes group: Int, content: @Composable () -> Unit) {
  */
 val LocalHyperGoFeedback = staticCompositionLocalOf<(String) -> Unit> { {} }
 
+/**
+ * Runs a change that overwrites a whole block the user may have arranged, and says so with an undo button. Not for a
+ * slider, a switch or a choice, which the user can set back.
+ */
+val LocalReplaceWithUndo = staticCompositionLocalOf<(message: String, change: () -> Unit) -> Unit> { { _, change -> change() } }
+
 @Immutable
 data class HyperGoSemanticColors(
     val pageBackground: Color = Color(0xFFF7F7F7),

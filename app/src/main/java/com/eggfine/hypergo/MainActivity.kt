@@ -95,6 +95,8 @@ import com.eggfine.hypergo.ui.designsystem.LocalHighlightedRow
 import com.eggfine.hypergo.ui.designsystem.LocalHyperGoFeedback
 import com.eggfine.hypergo.ui.designsystem.LocalOnHighlightShown
 import com.eggfine.hypergo.ui.designsystem.LocalPageCovered
+import com.eggfine.hypergo.ui.designsystem.LocalReplaceWithUndo
+import com.eggfine.hypergo.ui.offerUndo
 import com.eggfine.hypergo.ui.designsystem.PageBackHandler
 import com.eggfine.hypergo.ui.designsystem.pushedBack
 import com.eggfine.hypergo.ui.designsystem.rememberHighlightTracker
@@ -167,9 +169,10 @@ private fun HyperGoAppContent(
 ) {
     val uiStyle = appearance.theme.uiStyle
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val snackbarScope = rememberCoroutineScope()
-    val miuixSnackbarHostState = remember { SnackbarHostState() }
-    val m3SnackbarHostState = remember { M3SnackbarHostState() }
+    // A host that is off the screen never ends its messages. They end with this scope, and the next host starts without them.
+    val snackbarScope = key(uiStyle) { rememberCoroutineScope() }
+    val miuixSnackbarHostState = remember(uiStyle) { SnackbarHostState() }
+    val m3SnackbarHostState = remember(uiStyle) { M3SnackbarHostState() }
     val undoLabel = stringResource(R.string.undo)
 
     // Returns true when the user tapped undo.
@@ -206,7 +209,11 @@ private fun HyperGoAppContent(
         val message = state.feedback ?: return@LaunchedEffect
         viewModel.consumeFeedback()
         snackbarScope.launch {
-            if (showSnackbar(message)) viewModel.undoLastChange()
+            offerUndo(
+                show = { showSnackbar(message) },
+                onUndo = { viewModel.undoLastChange(message.undoId) },
+                onEnd = { if (message.canUndo) viewModel.endUndoOffer(message.undoId) }
+            )
         }
     }
 
@@ -221,9 +228,12 @@ private fun HyperGoAppContent(
 
     var retainedPreset by remember { mutableStateOf(HyperGoPreset.entries.first()) }
     var presetPauses by remember { mutableStateOf("") }
+    var presetTurnsOff by remember { mutableStateOf("") }
     pendingPresetConfirm?.let {
         retainedPreset = it
-        presetPauses = SettingRules.newlyPausedText(LocalResources.current, state.config, it.applyTo(state.config))
+        val after = it.applyTo(state.config)
+        presetPauses = SettingRules.newlyPausedText(LocalResources.current, state.config, after)
+        presetTurnsOff = SettingRules.turnedOffText(LocalResources.current, state.config, after)
     }
 
     var retainedRestartTarget by remember { mutableStateOf(RestartTarget.entries.first()) }
@@ -312,7 +322,8 @@ private fun HyperGoAppContent(
     HyperGoTheme(appearance = appearance, themeMode = themeMode) {
         CompositionLocalProvider(
             LocalOnHighlightShown provides viewModel::consumeHighlightedItem,
-            LocalHyperGoFeedback provides showFeedback
+            LocalHyperGoFeedback provides showFeedback,
+            LocalReplaceWithUndo provides viewModel::replace
         ) {
             val navigationBarHeight = when {
                 state.activeSubPage != null || version.isOpen -> 0.dp
@@ -607,6 +618,9 @@ private fun HyperGoAppContent(
                     show = pendingPresetConfirm != null,
                     title = stringResource(R.string.apply_named, stringResource(retainedPreset.titleRes)),
                     message = stringResource(R.string.preset_confirm_message, stringResource(retainedPreset.subtitleRes)) +
+                        presetTurnsOff.let {
+                            if (it.isEmpty()) "" else "\n\n" + stringResource(R.string.preset_turns_off, stringResource(retainedPreset.titleRes)) + "\n" + it
+                        } +
                         presetPauses.let { if (it.isEmpty()) "" else "\n\n" + stringResource(R.string.rule_will_pause) + "\n" + it },
                     confirmText = stringResource(R.string.apply_preset),
                     dismissText = stringResource(R.string.cancel),

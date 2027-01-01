@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import com.eggfine.hypergo.ui.catalog.half
 import com.eggfine.hypergo.ui.catalog.tens
 import com.eggfine.hypergo.ui.designsystem.WhileVisible
+import com.eggfine.hypergo.HyperGoApp
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.AppLanguage
 import com.eggfine.hypergo.data.UiStyle
@@ -65,6 +66,7 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoSliderItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
 import com.eggfine.hypergo.ui.designsystem.LocalHyperGoColors
 import com.eggfine.hypergo.ui.designsystem.LocalHyperGoFeedback
+import com.eggfine.hypergo.ui.designsystem.LocalReplaceWithUndo
 import com.eggfine.hypergo.ui.designsystem.LocalUiStyle
 import com.eggfine.hypergo.ui.preview.SegmentTextPreview
 import com.eggfine.hypergo.ui.preview.sampleWeather
@@ -101,6 +103,7 @@ fun SegmentTextEditor(code: String, onCodeChange: (String) -> Unit) {
         editing = index
     }
 
+    val replace = LocalReplaceWithUndo.current
     val now = rememberNow(if (SegmentTokens.paceOf(text) == SegmentTokens.Pace.SECOND) 1000L else 3000L)
     TextPreviewBox(text, now)
 
@@ -198,7 +201,9 @@ fun SegmentTextEditor(code: String, onCodeChange: (String) -> Unit) {
                 onDelete = {
                     editing = null
                     hasUnsavedText = false
-                    update(text.copy(segments = text.segments.filterIndexed { i, _ -> i != shown }))
+                    replace(HyperGoApp.str(R.string.item_removed, segment.text.ifBlank { HyperGoApp.str(R.string.segment_empty) })) {
+                        update(text.copy(segments = text.segments.filterIndexed { i, _ -> i != shown }))
+                    }
                 }
             )
         }
@@ -211,7 +216,7 @@ fun SegmentTextEditor(code: String, onCodeChange: (String) -> Unit) {
     ) {
         CodeEditor(code) {
             showCode = false
-            onCodeChange(it)
+            replace(HyperGoApp.str(R.string.item_replaced, HyperGoApp.str(R.string.segment_code))) { onCodeChange(it) }
         }
     }
 }

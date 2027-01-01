@@ -599,6 +599,7 @@
     <string name="segment_line_break">뒤에서 줄바꿈</string>
     <string name="segment_edit_code">코드로 편집</string>
     <string name="segment_edit_code_summary">복사해서 공유하거나 다른 사람의 스타일을 붙여넣을 수 있습니다</string>
+    <string name="segment_code">텍스트 코드</string>
     <string name="segment_code_copied">복사했습니다</string>
     <string name="segment_code_paste">붙여넣기</string>
     <string name="segment_code_empty">표시할 내용이 없습니다</string>
@@ -1732,6 +1733,7 @@
     <string name="list_separator">", "</string>
     <string name="undo">실행취소</string>
     <string name="change_undone">실행취소했습니다</string>
+    <string name="change_undone_more">실행취소했습니다. 그 전 변경사항도 실행취소할 수 있습니다</string>
     <string name="view">보기</string>
     <string name="system_framework">시스템 프레임워크</string>
 
@@ -1819,6 +1821,8 @@
 
     <!-- Presets -->
     <string name="preset_applied">적용됨: %1$s</string>
+    <string name="item_replaced">교체됨: %1$s</string>
+    <string name="item_removed">삭제됨: %1$s</string>
     <string name="show_icons_hidden">표시되는 아이콘(%1$s개 숨김)</string>
 
     <!-- Home page, feature pages and their sections -->
@@ -2619,6 +2623,7 @@
     <string name="rule_open">열기</string>
     <string name="rule_will_pause">다음 설정이 일시 중지됩니다</string>
     <string name="rule_will_pause_line">%1$s: ‘%2$s’이(가) 대신합니다</string>
+    <string name="preset_turns_off">‘%1$s’이(가) 대신하며 다음 설정은 꺼집니다:</string>
     <string name="notif_icon_look">알림 아이콘 스타일</string>
     <string name="notif_icon_look_summary">‘단색’은 앱에 포함된 상태 표시줄 아이콘을 사용합니다. Flyme 아이콘은 먼저 다운로드해야 합니다</string>
     <string name="notif_icon_look_original">원래대로</string>

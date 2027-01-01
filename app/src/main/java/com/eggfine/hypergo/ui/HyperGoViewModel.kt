@@ -127,7 +127,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         ).let { it.copy(running = runningStore.load(it.system, it.moduleEnabled)) }
     )
 
-    private var undoPoint: UndoPoint? = null
+    private val undoHistory = UndoHistory<UndoPoint>()
     private var riskyAction: (() -> Unit)? = null
     private var fusesRead = false
 
@@ -331,7 +331,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun showMessage(text: String, canUndo: Boolean = false) {
-        localState.value = localState.value.copy(feedback = HyperGoMessage(text, canUndo))
+        localState.value = localState.value.copy(feedback = HyperGoMessage(text, canUndo, undoHistory.newestId ?: 0))
     }
 
     fun setAppearance(appearance: Appearance) {
@@ -708,42 +708,68 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         finishSaving()
     }
 
-    /** The state around the last reset, preset or import. */
-    private class UndoPoint(val before: HyperGoUiState, val after: HyperGoUiState, val aliveBefore: Map<String, Any>, val aliveAfter: Map<String, Any>)
+    /** The state around a reset, preset, import or [replace]. */
+    private class UndoPoint(
+        val before: HyperGoUiState,
+        val after: HyperGoUiState,
+        val aliveBefore: Map<String, Any>,
+        val aliveAfter: Map<String, Any>,
+        /** Whether a setting that the user changed again since stays like that. */
+        val keepsEdits: Boolean
+    )
 
     private val alive get() = AliveSettings.of(getApplication())
 
     /** Runs [change] and offers to undo it. */
-    private fun undoable(message: String, change: () -> Unit) {
+    private fun undoable(message: String, keepsEdits: Boolean = true, change: () -> Unit) {
         val before = localState.value
         val aliveBefore = alive.saved()
         change()
-        undoPoint = UndoPoint(before, localState.value, aliveBefore, alive.saved())
+        val after = localState.value
+        val aliveAfter = alive.saved()
+        if (after == before && aliveAfter == aliveBefore) {
+            // A second tap on a preset must not end the offer to undo the first one.
+            if (undoHistory.newestId == null) showMessage(message)
+            return
+        }
+        undoHistory.add(UndoPoint(before, after, aliveBefore, aliveAfter, keepsEdits))
         showMessage(message, canUndo = true)
     }
 
-    /** Takes back the last reset, preset or import, but keeps what the user changed since. */
-    fun undoLastChange() {
-        val point = undoPoint ?: return
+    /**
+     * For a [change] on a page that overwrites a whole block the user may have arranged, like a preset or what was copied.
+     * Undo brings that block back as it was, even if it was edited since, and leaves all other settings alone.
+     */
+    fun replace(message: String, change: () -> Unit) = undoable(message, keepsEdits = false, change)
+
+    /** The message that offered to undo step [id] is gone. */
+    fun endUndoOffer(id: Int) = undoHistory.offerEnded(id)
+
+    /** Takes back the change that the message with [id] was about. */
+    fun undoLastChange(id: Int) {
+        val point = undoHistory.take(id) ?: return
         val before = point.before
         val after = point.after
         val current = localState.value
         val lights = undoLights(before.lights, after.lights, current.lights)
         if (lights == null) {
+            undoHistory.newestId?.let(undoHistory::offerEnded)
             showMessage(HyperGoApp.str(R.string.light_limit, CustomLight.MAX_COUNT))
             return
         }
-        undoPoint = null
         if (lights != current.lights) storeLights(lights)
         alive.undo(point.aliveBefore, point.aliveAfter)
 
-        // Restore a field only if the operation changed it and nobody changed it again.
+        // Restore a field only if the operation changed it.
         fun <T> revert(get: HyperGoUiState.() -> T, set: (T) -> Unit) {
             val was = before.get()
             val applied = after.get()
-            if (was != applied && current.get() == applied) set(was)
+            if (was != applied && (!point.keepsEdits || current.get() == applied)) set(was)
         }
-        revert({ appearance }, ::setAppearance)
+        revert({ appearance }) { was ->
+            prefs.saveLook(was)
+            setAppearance(undoAppearance(was, after.appearance, current.appearance))
+        }
         revert({ themeMode }, ::setThemeMode)
         revert({ predictiveBackEnabled }, ::setPredictiveBackEnabled)
         revert({ updateCheckEnabled }, ::setUpdateCheckEnabled)
@@ -751,17 +777,10 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         revert({ moduleEnabled }, ::setModuleEnabled)
         revert({ debugLogEnabled }, ::setDebugLogEnabled)
         revert({ festiveEnabled }, ::setFestiveEnabled)
-        val oldConfig = before.config
-        val appliedConfig = after.config
-        val currentConfig = current.config
-        restore(
-            if (currentConfig == appliedConfig) oldConfig
-            else SettingCatalog.backupEntries
-                .filter { it.differs(oldConfig, appliedConfig) && !it.differs(currentConfig, appliedConfig) }
-                .fold(currentConfig) { config, entry -> entry.copyInto(config, oldConfig) }
-        )
+        restore(undoConfig(before.config, after.config, current.config, point.keepsEdits))
         syncLauncherIcon()
-        showMessage(HyperGoApp.str(R.string.change_undone))
+        val hasMore = undoHistory.newestId != null
+        showMessage(HyperGoApp.str(if (hasMore) R.string.change_undone_more else R.string.change_undone), canUndo = hasMore)
     }
 
     /** Applies the stored launcher icon choice after the whole configuration was replaced. */

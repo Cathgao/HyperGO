@@ -599,6 +599,7 @@
     <string name="segment_line_break">后面换行</string>
     <string name="segment_edit_code">用代码编辑</string>
     <string name="segment_edit_code_summary">复制后可分享给别人，也能粘贴别人的样式</string>
+    <string name="segment_code">分段文字代码</string>
     <string name="segment_code_copied">已复制</string>
     <string name="segment_code_paste">粘贴</string>
     <string name="segment_code_empty">还没有内容</string>
@@ -1732,6 +1733,7 @@
     <string name="list_separator">、</string>
     <string name="undo">撤销</string>
     <string name="change_undone">已撤销</string>
+    <string name="change_undone_more">已撤销，再上一次的更改也可以撤销</string>
     <string name="view">查看</string>
     <string name="system_framework">系统框架</string>
 
@@ -1819,6 +1821,8 @@
 
     <!-- Presets -->
     <string name="preset_applied">已应用：%1$s</string>
+    <string name="item_replaced">已替换：%1$s</string>
+    <string name="item_removed">已移除：%1$s</string>
     <string name="show_icons_hidden">显示的图标（已隐藏 %1$s 个）</string>
 
     <!-- Home page, feature pages and their sections -->
@@ -2619,6 +2623,7 @@
     <string name="rule_open">去设置</string>
     <string name="rule_will_pause">以下设置会暂停</string>
     <string name="rule_will_pause_line">%1$s：由「%2$s」接管</string>
+    <string name="preset_turns_off">「%1$s」会接管并关闭：</string>
     <string name="notif_icon_look">通知图标样式</string>
     <string name="notif_icon_look_summary">「单色」用应用自带的状态栏图标。「完美通知图标」用 Flyme 画好的图标，需要先下载</string>
     <string name="notif_icon_look_original">原样</string>
