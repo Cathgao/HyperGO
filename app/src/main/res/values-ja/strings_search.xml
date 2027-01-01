@@ -74,6 +74,7 @@
     <string name="search_kw_ncc_cc_tile_cols">コントロールセンター タイル 列 列数 3列 5列 6列 クイック設定 1行</string>
     <string name="search_kw_ncc_cc_bright_vol_pct">明るさ 輝度 音量 パーセント 数値 コントロールセンター スライダー</string>
     <string name="search_kw_ncc_cc_brightness_icon">明るさ 輝度 自動調整 自動 アイコン 太陽 タップ 切り替え コントロールセンター スライダー</string>
+    <string name="search_kw_icon_visibility">HyperConnectデバイス</string>
     <string name="search_kw_nav_hide_bar">ジェスチャーバー ナビゲーションバー ナビバー 下 白い線 ホームインジケーター 全画面 非表示 消す</string>
     <string name="search_kw_nav_hide_freeform_bar">フローティングウィンドウ ジェスチャーバー フリーフォーム 小窓 線 非表示</string>
     <string name="search_kw_nav_bar_height_dp">ナビゲーションバー ナビバー 高さ 下部 余白 ジェスチャーバー dp 変更</string>

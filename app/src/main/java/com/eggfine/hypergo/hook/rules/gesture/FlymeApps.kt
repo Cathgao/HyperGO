@@ -43,21 +43,24 @@ internal class FlymeApps private constructor(
         byInitial["#"]?.let { put("#", it) }
     }
 
-    @Suppress("DEPRECATION")
     fun onHome(context: Context): Boolean {
-        // A rear display can have its own resumed launcher. Only look at the top task
-        // of the default display, never a launcher somewhere underneath a regular app.
-        val tasks = context.getSystemService(ActivityManager::class.java)?.getRunningTasks(8) ?: return false
-        val current = tasks.firstOrNull { task ->
-            (ReflectHelper.getFieldValue<Int>(task, "displayId") ?: 0) == 0 &&
-                ReflectHelper.getFieldValue<Boolean>(task, "isVisible") != false
-        } ?: return false
-        val top = current.topActivity ?: return false
+        val top = topTask(context)?.topActivity ?: return false
         return top == home || (top.packageName == "com.miui.home" && top.className == "com.miui.home.launcher.Launcher")
     }
 
     companion object {
         val EMPTY = FlymeApps(emptyList(), null)
+
+        /**
+         * A rear display can have its own resumed launcher. Only look at the top task
+         * of the default display, never a launcher somewhere underneath a regular app.
+         */
+        @Suppress("DEPRECATION")
+        fun topTask(context: Context): ActivityManager.RunningTaskInfo? =
+            context.getSystemService(ActivityManager::class.java)?.getRunningTasks(8)?.firstOrNull { task ->
+                (ReflectHelper.getFieldValue<Int>(task, "displayId") ?: 0) == 0 &&
+                    ReflectHelper.getFieldValue<Boolean>(task, "isVisible") != false
+            }
 
         /** The app that is the home screen at the moment. */
         fun homeOf(context: Context): ComponentName? = context.packageManager.resolveActivity(

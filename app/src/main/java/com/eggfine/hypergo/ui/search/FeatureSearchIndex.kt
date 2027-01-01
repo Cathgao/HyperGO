@@ -2982,6 +2982,7 @@ object FeatureSearchIndex {
         HyperGoSubPage.WIFI -> R.string.search_kw_wifi_custom
         HyperGoSubPage.HYPERISLAND -> R.string.search_kw_island_wl
         HyperGoSubPage.GESTURE_BAR -> R.string.search_kw_nav_hide_bar
+        HyperGoSubPage.ICON_VISIBILITY -> R.string.search_kw_icon_visibility
         else -> null
     }
 

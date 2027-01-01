@@ -95,6 +95,7 @@ fun SegmentTextEditor(code: String, currentRatio: Int, onCodeChange: (String) ->
     var opened by remember { mutableIntStateOf(0) }
     var hasUnsavedText by remember { mutableStateOf(false) }
     var isDeleted by remember { mutableStateOf(false) }
+    val names = rememberSegmentNames()
     val feedback = LocalHyperGoFeedback.current
     val duplicated = stringResource(R.string.segment_duplicated)
     val discarded = stringResource(R.string.segment_text_discarded)
@@ -118,13 +119,15 @@ fun SegmentTextEditor(code: String, currentRatio: Int, onCodeChange: (String) ->
     val canReorder = text.segments.size > 1
     if (reordering && canReorder) {
         HyperGoDivider()
-        SegmentOrder(text) { update(text.copy(segments = it)) }
+        SegmentOrder(text, now, currentRatio) { update(text.copy(segments = it)) }
     } else text.segments.forEachIndexed { index, segment ->
+        val name = names.nameOf(segment.text)
         HyperGoDivider()
         HyperGoActionItem(
-            title = segment.text.ifBlank { stringResource(R.string.segment_empty) },
-            summary = segmentSummary(segment, isLast = index == text.segments.lastIndex),
-            trailingText = rememberRendered(segment.text, now, currentRatio),
+            title = name,
+            summary = names.styleOf(text, index),
+            // Words alone are their own name.
+            trailingText = rememberRendered(segment.text, now, currentRatio).takeIf { it.trim() != name },
             onClick = { open(index) }
         )
     }
@@ -164,7 +167,6 @@ fun SegmentTextEditor(code: String, currentRatio: Int, onCodeChange: (String) ->
             defaultValue = 1f,
             unitSuffix = "x",
             step = 0.05f,
-            valueLabel = { "%.2fx".format(Locale.ROOT, it) },
             onValueChangeFinished = { update(text.copy(lineSpacing = (it * 20f).roundToInt() / 20f)) }
         )
     }
@@ -189,6 +191,7 @@ fun SegmentTextEditor(code: String, currentRatio: Int, onCodeChange: (String) ->
         var shown by remember { mutableIntStateOf(index ?: 0) }
         if (index != null) shown = index
         val segment = text.segments.getOrNull(shown) ?: return@HyperGoBottomSheet
+        val name = namesTellingApart(text.segments, now, currentRatio)[shown]
         key(opened) {
             SegmentSettings(
                 segment = segment,
@@ -215,7 +218,7 @@ fun SegmentTextEditor(code: String, currentRatio: Int, onCodeChange: (String) ->
                         isDeleted = true
                         editing = null
                         hasUnsavedText = false
-                        replace(HyperGoApp.str(R.string.item_removed, segment.text.ifBlank { HyperGoApp.str(R.string.segment_empty) })) {
+                        replace(HyperGoApp.str(R.string.item_removed, name)) {
                             update(text.copy(segments = text.segments.filterIndexed { i, _ -> i != shown }))
                         }
                     }
@@ -236,9 +239,14 @@ fun SegmentTextEditor(code: String, currentRatio: Int, onCodeChange: (String) ->
     }
 }
 
+/** See [SegmentNames.tellingApart]. */
+@Composable
+private fun namesTellingApart(segments: List<TextSegment>, now: Long, currentRatio: Int): List<String> =
+    rememberSegmentNames().tellingApart(segments.map { it.text }, segments.map { rememberRendered(it.text, now, currentRatio) })
+
 /** The segments as a list to drag. Its buttons do the same for screen readers. */
 @Composable
-private fun SegmentOrder(text: SegmentText, onChange: (List<TextSegment>) -> Unit) {
+private fun SegmentOrder(text: SegmentText, now: Long, currentRatio: Int, onChange: (List<TextSegment>) -> Unit) {
     // Two segments can be equal, so each gets a number that stays with it while it is dragged.
     fun numbered() = text.segments.mapIndexed { index, segment -> index to segment }
     var order by remember { mutableStateOf(numbered()) }
@@ -247,9 +255,9 @@ private fun SegmentOrder(text: SegmentText, onChange: (List<TextSegment>) -> Uni
         delay(300L)
         if (order.map { it.second } != text.segments) order = numbered()
     }
-    val empty = stringResource(R.string.segment_empty)
+    val names = namesTellingApart(order.map { it.second }, now, currentRatio)
     HyperGoDraggableReorderList(
-        items = order.map { (number, segment) -> "$number" to segment.text.ifBlank { empty } },
+        items = order.mapIndexed { index, (number, _) -> "$number" to names[index] },
         onMove = { from, to ->
             order = order.moved(from, to)
             onChange(order.map { it.second })
@@ -316,7 +324,7 @@ private fun SegmentSettings(
             unitSuffix = "sp",
             step = 0.5f,
             unsetPosition = 13.5f,
-            valueLabel = { if (it < TextSegment.SIZE_RANGE.start) stringResource(R.string.default_value) else "${half(it)} sp" },
+            unsetLabel = stringResource(R.string.same_as_clock),
             onValueChangeFinished = { onChange(segment.copy(sizeSp = if (it < TextSegment.SIZE_RANGE.start) 0f else half(it))) }
         )
         HyperGoDivider()
@@ -328,7 +336,7 @@ private fun SegmentSettings(
             isInteger = true,
             step = 10f,
             unsetPosition = 400f,
-            valueLabel = { if (it < 100f) stringResource(R.string.default_value) else "${tens(it)}" },
+            unsetLabel = stringResource(R.string.same_as_clock),
             onValueChangeFinished = { onChange(segment.copy(weight = if (it < 100f) 0 else tens(it))) }
         )
         HyperGoDivider()
@@ -394,7 +402,6 @@ private fun SegmentSettings(
             defaultValue = 0f,
             unitSuffix = "em",
             step = 0.02f,
-            valueLabel = { "%.2f em".format(Locale.ROOT, it) },
             onValueChangeFinished = { onChange(segment.copy(letterSpacing = (it * 50f).roundToInt() / 50f)) }
         )
         if (position < count - 1) {
@@ -440,7 +447,6 @@ private fun DpSlider(
     defaultValue = default,
     unitSuffix = "dp",
     step = 0.5f,
-    valueLabel = { "${half(it)} dp" },
     onValueChangeFinished = { onChange(half(it)) }
 )
 
@@ -609,14 +615,6 @@ internal fun rememberRendered(text: String, now: Long, currentRatio: Int): Strin
         SegmentTokens.render(text, Date(now), AppLanguage.systemLocale(context), battery, weather)
     }
 }
-
-@Composable
-private fun segmentSummary(segment: TextSegment, isLast: Boolean): String? = listOfNotNull(
-    segment.sizeSp.takeIf { it > 0f }?.let { "${half(it)} sp" },
-    segment.weight.takeIf { it > 0 }?.toString(),
-    segment.color?.let { listOfNotNull(it, segment.colorOnLight).joinToString(" / ", transform = ::colorCode) },
-    stringResource(R.string.segment_line_break).takeIf { segment.lineBreak && !isLast }
-).joinToString(stringResource(R.string.list_separator)).ifEmpty { null }
 
 @Composable
 internal fun SmallText(text: String, isError: Boolean = false) {

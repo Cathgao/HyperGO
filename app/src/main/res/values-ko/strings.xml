@@ -7,7 +7,6 @@
     <string name="cancel">취소</string>
     <string name="restart_confirm_message">“%1$s” 작업을 지금 실행하시겠습니까? 다른 앱에서 저장하지 않은 데이터가 손실될 수 있습니다.</string>
     <string name="run_now">지금 실행</string>
-    <string name="reset_page_title">이 페이지 초기화</string>
     <string name="reset_page_message">“%1$s”의 모든 설정이 기본값으로 돌아갑니다.</string>
     <string name="restore_defaults">기본값 복원</string>
     <string name="root_manager">루트 관리자</string>
@@ -28,7 +27,7 @@
 
     <!-- Process restart -->
     <string name="restart_system_ui">시스템 UI 재시작</string>
-    <string name="restart_installer_app_store_and_updater">설치 프로그램, 앱 스토어, 업데이트 앱 재시작</string>
+    <string name="restart_installer_app_store_and_updater">설치 프로그램, 스토어, 업데이트 재시작</string>
     <string name="restart_security_and_related_services">보안 앱 및 관련 서비스 재시작</string>
     <string name="restart_settings_and_file_manager">설정 앱 및 파일 관리자 재시작</string>
     <string name="restart_all_active_scopes">활성 앱 모두 재시작</string>
@@ -226,13 +225,6 @@
     <string name="turn_current_app_into_floating_window">현재 앱을 플로팅 창으로 전환</string>
     <string name="launch_super_xiaoai">Super XiaoAi 실행</string>
     <string name="always_scroll_top">항상 맨 위로 스크롤</string>
-    <string name="follow_system_default">시스템 설정 따르기</string>
-    <string name="battery_icon_only">배터리 아이콘만</string>
-    <string name="percentage_inside_icon">아이콘 안에 백분율</string>
-    <string name="percentage_outside_icon">아이콘 밖에 백분율</string>
-    <string name="percentage_only">백분율만</string>
-    <string name="thin_line_at_top">상단의 얇은 선</string>
-    <string name="fully_hidden">숨김</string>
     <string name="hyperos_3_rounded_capsule">HyperOS 3 둥근 캡슐</string>
     <string name="ios_26_classic_bars">iOS 26 클래식 막대</string>
     <string name="ios_27_slim_capsule">iOS 27 슬림 캡슐</string>
@@ -247,6 +239,9 @@
     <string name="ios_26_compact_arcs">iOS 26 컴팩트 아치</string>
     <string name="ios_27_soft_arcs">iOS 27 부드러운 아치</string>
     <string name="system_default">시스템 기본값</string>
+    <string name="same_as_clock">시계와 동일</string>
+    <string name="same_as_status_bar_font">상태 표시줄 글꼴과 동일</string>
+    <string name="same_as_font_file">글꼴 파일 그대로</string>
     <string name="single_line_value_plus_unit">한 줄(값 + 단위)</string>
     <string name="two_lines_value_above_unit">두 줄(값 위, 단위 아래)</string>
     <string name="separate_upload_download">업로드 / 다운로드 분리</string>
@@ -349,7 +344,6 @@
     <string name="quick_restart">재시작 및 재부팅</string>
     <string name="presets">프리셋</string>
     <string name="back">뒤로</string>
-    <string name="reset_page">이 페이지 초기화</string>
     <string name="search_features_and_settings">설정 검색</string>
     <string name="clear">지우기</string>
     <string name="ok">확인</string>
@@ -357,6 +351,8 @@
     <string name="slider_input_invalid">숫자를 입력하세요</string>
     <string name="slider_input_adjusted">%1$s(으)로 설정됩니다</string>
     <string name="default_value">기본값</string>
+    <string name="value_default">%1$s(기본값)</string>
+    <string name="not_set">미설정</string>
     <string name="move_up">위로 이동</string>
     <string name="move_down">아래로 이동</string>
 
@@ -486,7 +482,6 @@
     <string name="row_adjustments">전체 조정</string>
     <string name="row_size">전체 크기</string>
     <string name="row_size_summary">시계, 알림 아이콘, 시스템 아이콘의 크기를 함께 조절하며 잠금 화면에도 적용됩니다. 아이콘별 크기 설정은 여기에 추가로 적용됩니다</string>
-    <string name="value_default_100_percent" formatted="false">100%(기본값)</string>
     <string name="row_vertical_position">전체 세로 위치</string>
     <string name="row_vertical_position_summary">양수는 아래로, 음수는 위로 이동합니다. 잠금 화면의 상태 표시줄도 함께 움직이며 제어 센터는 그대로입니다</string>
     <string name="row_left_margin">전체 왼쪽 여백</string>
@@ -589,6 +584,11 @@
     <string name="clock_segments">부분별로 꾸미기</string>
     <string name="clock_segments_summary">부분마다 크기, 굵기, 색상, 위치, 배경을 따로 설정합니다</string>
     <string name="segment_empty">(비어 있음)</string>
+    <string name="segment_unknown">인식할 수 없는 변수</string>
+    <string name="segment_names_and">%1$s 및 %2$s</string>
+    <string name="segment_line">%1$d번째 줄</string>
+    <string name="segment_size">크기 %1$s</string>
+    <string name="segment_bold">굵게</string>
     <string name="segment_add">부분 추가</string>
     <string name="segment_order">순서 변경</string>
     <string name="segment_edit">부분 편집</string>
@@ -626,10 +626,18 @@
     <string name="segment_error_value">%1$d번째 줄: %2$s 값이 올바르지 않습니다</string>
     <string name="segment_error_token">%1$d번째 줄: %2$s을(를) 인식할 수 없습니다</string>
     <string name="token_time">시간</string>
+    <string name="token_hour">시</string>
+    <string name="token_minute">분</string>
     <string name="token_seconds">초</string>
     <string name="token_period">오전/오후</string>
     <string name="token_date">날짜</string>
+    <string name="token_year">연도</string>
+    <string name="token_month">월</string>
+    <string name="token_day">일</string>
     <string name="token_weekday">요일</string>
+    <string name="token_day_of_year">올해의 몇째 날</string>
+    <string name="token_week">주차</string>
+    <string name="token_time_zone">시간대</string>
     <string name="token_lunar">음력</string>
     <string name="token_lunar_day">음력 일</string>
     <string name="token_lunar_year">간지년</string>
@@ -649,11 +657,14 @@
     <string name="token_days_mid_autumn">추석까지</string>
     <string name="token_days_national_day">10월 1일까지</string>
     <string name="token_days_new_year">새해까지</string>
-    <string name="value_default_0dp">0dp(기본값)</string>
-    <string name="down_dp">아래로 %1$sdp</string>
-    <string name="up_dp">위로 %1$sdp</string>
-    <string name="outward_dp">바깥쪽으로 %1$sdp</string>
-    <string name="inward_dp">안쪽으로 %1$sdp</string>
+    <string name="token_days_new_year_eve">섣달그믐까지</string>
+    <string name="token_days_until">%1$s까지</string>
+    <string name="token_days_until_lunar">음력 %1$s까지</string>
+    <string name="token_days">남은 날짜 수</string>
+    <string name="down_dp">아래로 %1$s dp</string>
+    <string name="up_dp">위로 %1$s dp</string>
+    <string name="outward_dp">바깥쪽으로 %1$s dp</string>
+    <string name="inward_dp">안쪽으로 %1$s dp</string>
 
     <!-- Status bar: clock, mobile, signal, Wi-Fi, battery -->
     <string name="center_shade_clock">알림창 큰 시계 가운데 정렬</string>
@@ -823,7 +834,7 @@
     <string name="custom_network_speed">사용자 지정 네트워크 속도 표시</string>
     <string name="display_style">표시 스타일</string>
     <string name="unit_format">단위 형식</string>
-    <string name="speed_unit_default">기본(K/s)</string>
+    <string name="speed_unit_default">K/s(기본값)</string>
     <string name="speed_unit_minimal">최소(K)</string>
     <string name="speed_unit_short">약어(KB)</string>
     <string name="speed_unit_full">전체(KB/s)</string>
@@ -836,6 +847,7 @@
     <string name="ignore_system_icon_hiding">시스템 설정에서 숨긴 아이콘 표시</string>
     <string name="ignore_system_icon_hiding_summary">HyperOS는 기본적으로 알람 아이콘과 연결된 휴대전화, 태블릿, 컴퓨터, TV, 차량, 스피커, 글라스, 카메라 아이콘을 숨깁니다</string>
     <string name="icon_hidden_by_system">시스템에서 숨긴 아이콘입니다. 탭하면 표시됩니다</string>
+    <string name="icon_never_in_control_center">제어 센터에는 이 아이콘이 표시되지 않습니다</string>
     <string name="setting_was_turned_on">‘%1$s’을(를) 켰습니다</string>
     <string name="maximum_notification_icons">최대 알림 아이콘 수</string>
     <string name="section_notification_icons">알림 아이콘</string>
@@ -903,6 +915,7 @@
     <string name="fast_install_by_faking_offline">설치 프로그램의 인터넷 연결 차단</string>
     <string name="fast_install_by_faking_offline_summary">온라인 검사를 하지 않고 광고도 불러오지 않습니다. 검사만 중지하려면 ‘설치 전 클라우드 검사 차단’을 사용하세요</string>
     <string name="treat_every_install_as_system_app">모든 설치를 시스템 앱으로 처리</string>
+    <string name="treat_every_install_as_system_app_summary">설치 프로그램이 기본 앱처럼 통과시킵니다. Xiaomi에 조회하지 않고, 바이러스나 위험 경고를 표시하지 않으며, 설치 전 대기 시간이 짧아집니다</string>
     <string name="custom_installer_package_name">사용자 지정 설치 출처</string>
     <string name="custom_installer_package_name_hint">앱을 선택하지 않으면 원래 출처를 사용</string>
     <string name="skip_splash_ads">시작 화면 광고 숨기기</string>
@@ -1001,8 +1014,8 @@
     <string name="slide_lock_screen_keypad_summary">Flyme처럼 숫자 위로 손가락을 밀어 PIN을 입력합니다. 같은 숫자가 이어지면 손가락을 뗐다가 다시 누르세요. 얼굴 인식을 다시 시도하려면 숫자가 아닌 곳에서 위로 미세요</string>
     <string name="shuffle_app_lock_keypad">앱 잠금 키패드 섞기</string>
     <string name="shuffle_app_lock_keypad_summary">입력할 때마다 숫자 위치가 바뀌어 다른 사람이 PIN을 알아볼 수 없습니다</string>
-    <string name="hide_20_percent_low_battery_dialog" formatted="false">20% 배터리 부족 대화상자 숨기기</string>
-    <string name="hide_20_percent_low_battery_dialog_summary" formatted="false">배터리가 20%로 떨어져도 사용을 방해하지 않습니다. 10% 이하에서 나오는 알림도 표시되지 않습니다</string>
+    <string name="hide_20_percent_low_battery_dialog" formatted="false">배터리 부족 대화상자 숨기기</string>
+    <string name="hide_20_percent_low_battery_dialog_summary" formatted="false">배터리가 20%, 10% 또는 그 아래로 떨어져도 대화상자, 소리, 알림이 나오지 않습니다. 1%에서 최대 절전 모드로 들어가는 카운트다운은 계속 표시됩니다</string>
     <string name="show_screen_usage_and_screen">배터리 세부정보에 화면 사용량 표시</string>
     <string name="show_screen_usage_and_screen_summary">화면 켜짐 시간도 함께 표시합니다</string>
     <string name="show_hidden_apps_and_system_usage">배터리 세부정보에 시스템 및 숨겨진 앱 표시</string>
@@ -1143,7 +1156,7 @@
     <string name="gesture_bar_bounce_summary">누르면 살짝 눌렸다가 떼면 튕겨 돌아옵니다. 진동은 없습니다</string>
     <string name="allow_floating_windows_for_all_apps">모든 앱에 플로팅 창 허용</string>
     <string name="allow_floating_windows_for_all_apps_summary">시스템 차단 목록과 앱의 금지 설정을 무시합니다. 일부 앱은 창에 맞지 않을 수 있습니다</string>
-    <string name="hide_floating_window_gesture_bar">플로팅 창 제스처 바 숨기기</string>
+    <string name="hide_floating_window_gesture_bar">플로팅 창의 창 바 숨기기</string>
     <string name="hide_floating_window_gesture_bar_summary">창 안의 콘텐츠를 더 많이 볼 수 있습니다</string>
     <string name="remove_floating_window_limit">플로팅 창 개수 제한 해제</string>
     <string name="remove_floating_window_limit_summary">시스템은 세 번째 창을 열면 하나를 닫습니다. 많이 열수록 메모리를 더 사용합니다</string>
@@ -1187,7 +1200,6 @@
     <string name="custom_back_gesture_area_summary">왼쪽과 오른쪽 가장자리의 인식 너비와 상단의 비활성 영역을 조정합니다</string>
     <string name="edge_trigger_width">가장자리 인식 너비</string>
     <string name="inactive_area_at_top">상단 비활성 영역</string>
-    <string name="value_none_0_percent" formatted="false">없음(0%)</string>
     <string name="value_top_percent">상단 %1$s%%</string>
     <string name="recents_and_zero_dex_launcher_engine">최근 앱</string>
     <string name="remove_privacy_mask_on_recents_cards">최근 앱에 보호된 앱의 화면 표시</string>
@@ -1392,11 +1404,11 @@
     <string name="remove_phrase_and_clipboard_limits_summary">20개 제한을 없애며 클립보드 기록도 더 이상 만료되지 않습니다</string>
 
     <!-- Control Center, Bluetooth, connectivity, share, NFC -->
-    <string name="columns_default_4">시스템 기본값(4열)</string>
     <string name="columns_3">3열</string>
     <string name="columns_4">4열</string>
     <string name="columns_5">5열</string>
     <string name="columns_6">6열</string>
+    <string name="tab_notifications">알림</string>
     <string name="section_notification_shade">알림창</string>
     <string name="expand_notifications_automatically">알림 자동 펼치기</string>
     <string name="expand_notifications_automatically_summary">알림창을 열면 전체 내용을 바로 표시합니다. 포커스 알림은 그대로 유지됩니다</string>
@@ -1670,6 +1682,7 @@
     <string name="apply_button">%1$s개 적용</string>
     <string name="restore_button">%1$s개 되돌리기</string>
     <string name="import_excluded_icons">왼쪽으로 옮기지 않을 아이콘</string>
+    <string name="no_icon_excluded">없음</string>
     <string name="import_light_room">광원 효과를 %1$d개 더 추가할 수 있습니다. 현재 %2$d개를 선택했습니다. 초과한 항목을 선택 해제하세요.</string>
     <string name="import_others">모양 등 앱 설정</string>
     <string name="import_done">%1$s개를 가져왔습니다</string>
@@ -1888,6 +1901,7 @@
     <string name="item_replaced">교체됨: %1$s</string>
     <string name="item_removed">삭제됨: %1$s</string>
     <string name="show_icons_hidden">표시되는 아이콘(%1$s개 숨김)</string>
+    <string name="icons_shown_of">%2$s개 중 %1$s개 표시</string>
 
     <!-- Home page, feature pages and their sections -->
     <string name="page_status_bar">상태 표시줄</string>
@@ -2177,14 +2191,14 @@
     <string name="five_ga_lift">A 위쪽 이동</string>
     <string name="five_ga_spacing">A 앞 간격</string>
     <string name="mback_title">mBack</string>
-    <string name="mback_summary">제스처 탐색에서 하단 바를 탭하거나 길게 누릅니다. 스와이프는 그대로 사용할 수 있습니다</string>
+    <string name="mback_summary">제스처 바를 탭하거나 길게 누릅니다. 스와이프는 그대로 사용할 수 있습니다</string>
     <string name="mback_home">홈 화면으로 이동</string>
     <string name="mback_assistant">시스템 어시스턴트</string>
     <string name="mback_tap">탭</string>
     <string name="mback_reset_options">위 설정 초기화, mBack은 켜진 상태 유지</string>
     <string name="mback_hold">길게 누르기</string>
     <string name="mback_haptics">햅틱 피드백</string>
-    <string name="mback_preview">아래 바를 눌러 보세요. 동작은 실행되지 않습니다</string>
+    <string name="mback_preview">아래 제스처 바를 눌러 보세요. 동작은 실행되지 않습니다</string>
     <string name="fly_title">Flyme 기능</string>
     <string name="category_flyme_summary">mBack, 앱 색인 및 작은 창</string>
     <string name="fly_system_gesture">시스템 제스처</string>
@@ -2277,9 +2291,9 @@
     <string name="fly_age_corner">앱이 모서리에서 나와 작은 창이 된다</string>
     <string name="fly_age_corner_more">비스듬히 밀어 앱 위에서 떼세요</string>
     <string name="fly_age_float">작은 창이 떠오른다</string>
-    <string name="fly_age_float_more">아래 막대를 위로 튕기고, 가장자리로 밀어 숨기세요</string>
+    <string name="fly_age_float_more">창 바를 위로 튕기고, 가장자리로 밀어 숨기세요</string>
     <string name="fly_age_widen">작은 창이 화면을 채운다</string>
-    <string name="fly_age_widen_more">아래 막대를 끌어 내리세요</string>
+    <string name="fly_age_widen_more">창 바를 끌어 내리세요</string>
     <string name="fly_age_print">잠금을 풀고 바로 앱으로</string>
     <string name="fly_age_print_more">지문을 길게 누른 채 아이콘으로 미세요</string>
     <string name="fly_age_pinch">작은 창의 크기는 마음대로</string>
@@ -2305,7 +2319,7 @@
     <string name="fly_light">작은 창으로 열기</string>
     <string name="fly_light_hint">앱 간 이동을 작은 창으로 엽니다. 예외 규칙을 지정할 수 있습니다. 설치 후 재부팅하세요</string>
     <string name="fly_hover">아래로 당겨 한 손 모드</string>
-    <string name="fly_hover_hint">하단 바에서 아래로 밀면 크기를 유지한 채 화면이 내려옵니다. 축소 모드는 잠시 중지됩니다</string>
+    <string name="fly_hover_hint">제스처 바를 아래로 쓸면 크기를 유지한 채 화면이 내려옵니다. 축소 모드는 잠시 중지됩니다</string>
     <string name="fly_side">실행 위치</string>
     <string name="fly_both">양쪽</string>
     <string name="fly_left">왼쪽</string>
@@ -2343,7 +2357,7 @@
     <string name="fly_free">자유 창</string>
     <string name="fly_window">Flyme 작은 창</string>
     <string name="fly_window_logic">Flyme 창 조작</string>
-    <string name="fly_window_logic_hint">어디에서 연 작은 창이든 적용됩니다. 아래쪽 바를 드래그해 크기를 바꾸고, 빠르게 위로 밀면 미니, 아래로 밀면 전체 화면, 옆으로 밀면 화면 가장자리로 접힙니다. 가장자리 손잡이를 누르면 돌아오며, 마지막 하나만 남습니다. 끄면 HyperOS 방식 그대로입니다</string>
+    <string name="fly_window_logic_hint">어디에서 연 작은 창이든 적용됩니다. 창 바를 드래그해 크기를 바꾸고, 빠르게 위로 밀면 미니, 아래로 밀면 전체 화면, 옆으로 밀면 화면 가장자리로 접힙니다. 가장자리 손잡이를 누르면 돌아오며, 마지막 하나만 남습니다. 끄면 HyperOS 방식 그대로입니다</string>
     <string name="fly_window_look">Flyme 창 모양</string>
     <string name="fly_window_look_hint">새 작은 창을 Flyme의 크기와 위치로 엽니다. 태블릿과 폴더블 안쪽 화면은 그대로입니다</string>
     <string name="fly_outside">바깥을 탭하여 임시 창 닫기</string>
@@ -2367,7 +2381,7 @@
     <string name="fly_audio_error">개별 음량 조절 불가</string>
     <string name="fly_rule_limit">규칙은 최대 64개입니다</string>
     <string name="mback_time">길게 누르기 시간</string>
-    <string name="mback_width">막대 너비</string>
+    <string name="mback_width">제스처 바 너비</string>
     <string name="key_section">제스처 동작</string>
     <string name="key_double_tap">두 번 탭</string>
     <string name="key_press">한 번 누르기</string>
@@ -2411,6 +2425,7 @@
     <string name="fly_backdrop">메뉴 배경</string>
     <string name="fly_round">바로가기 둥글기</string>
     <string name="alive_title">Alive 배경화면</string>
+    <string name="alive_all_title">모든 배경화면</string>
     <string name="alive_summary">잠금과 해제에 따라 그림이 바뀝니다</string>
     <string name="fly_icons">시스템 앱 아이콘</string>
     <string name="fly_icons_summary">Flyme 1부터 Flyme 12까지의 모습으로</string>
@@ -2734,6 +2749,8 @@
     <string name="rule_battery_status_bar">현재 ‘%1$s’에서는 쓰이지 않아 상태 표시줄에만 적용됩니다</string>
     <string name="rule_centered_date">‘%1$s’이(가) 입력되어 있어 알림창에는 그 값이 표시됩니다</string>
     <string name="rule_icon_off">‘표시되는 아이콘’에서 ‘%1$s’이(가) 꺼져 있어 여기의 설정이 보이지 않습니다. 켜면 다시 적용됩니다</string>
+    <string name="rule_icon_off_grey">‘표시되는 아이콘’에서 ‘%1$s’이(가) 꺼져 있어 이 페이지에서 흐리게 표시된 설정은 효과가 보이지 않습니다. 켜면 다시 적용됩니다</string>
     <string name="rule_icon_off_status_bar">‘표시되는 아이콘’에서 상태 표시줄의 ‘%1$s’이(가) 꺼져 있어 제어 센터에만 적용됩니다</string>
+    <string name="rule_icon_off_status_bar_except">‘표시되는 아이콘’에서 상태 표시줄의 ‘%1$s’이(가) 꺼져 있어 이 페이지는 제어 센터에만 적용됩니다. 예외: %2$s</string>
     <string name="font_weight_elsewhere">‘%1$s’에서 조정합니다</string>
 </resources>

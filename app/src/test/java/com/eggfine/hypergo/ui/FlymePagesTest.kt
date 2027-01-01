@@ -69,6 +69,10 @@ class FlymePagesTest {
         assertEquals(listOf(R.string.fly_drop), titles(off))
         val on = off.copy(system = off.system.copy(flyme = FlymeConfig(hover = true)))
         assertEquals(listOf(R.string.fly_hover, R.string.small_screen_background, R.string.small_screen_color), titles(on))
+        // The colour is only a row there while it is the background.
+        val wallpaper = on.copy(system = on.system.copy(oneHanded = on.system.oneHanded.copy(background = 0)))
+        assertEquals(listOf(R.string.fly_hover), titles(wallpaper))
+        assertEquals(0x123456, SettingCatalog.resetPage(HyperGoSubPage.FLYME_HOVER, wallpaper).system.oneHanded.backgroundColor)
     }
 
     @Test fun `the page of ringtones does not offer to reset what would stay`() {

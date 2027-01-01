@@ -25,6 +25,14 @@ class ShadeCardsTest {
     }
 
     @Test
+    fun `cards on the lock screen keep their colour, also without blur`() {
+        assertFalse(ShadeCards.isPainted(isBlurred = false, isLocked = true, isFocus = false))
+        assertTrue(ShadeCards.isPainted(isBlurred = false, isLocked = false, isFocus = false))
+        assertTrue("another effect paints the lock screen then", ShadeCards.isPainted(isBlurred = true, isLocked = false, isFocus = false))
+        for (isBlurred in listOf(true, false)) assertFalse("focus", ShadeCards.isPainted(isBlurred, isLocked = false, isFocus = true))
+    }
+
+    @Test
     fun `a size changes with the switch and back`() {
         val native = 42
         val flyme = 60
@@ -32,6 +40,13 @@ class ShadeCardsTest {
         assertEquals("read once more", flyme, ShadeCards.size(flyme, native, flyme, isOn = true))
         assertEquals(native, ShadeCards.size(flyme, native, flyme, isOn = false))
         assertEquals("never touched", native, ShadeCards.size(native, native, flyme, isOn = false))
+    }
+
+    @Test
+    fun `a card that drops in from above keeps its corners`() {
+        assertEquals(72, ShadeCards.corner(native = 72, flyme = 84, isOn = true, dropsIn = true))
+        assertEquals(84, ShadeCards.corner(native = 72, flyme = 84, isOn = true, dropsIn = false))
+        assertEquals(72, ShadeCards.corner(native = 72, flyme = 84, isOn = false, dropsIn = false))
     }
 
     @Test

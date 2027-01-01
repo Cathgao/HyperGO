@@ -25,6 +25,12 @@ internal object ShadeCards {
         (if (isBlurred) 0xB2000000 else 0xE6000000).toInt() or if (isDark) 0x1A1A1A else 0xFFFFFF
 
     /**
+     * Whether a card that HyperOS paints like one in the shade is one. Only with blur does it paint the lock screen in another
+     * way, and there it does not for a focus notification that hides what it says.
+     */
+    fun isPainted(isBlurred: Boolean, isLocked: Boolean, isFocus: Boolean): Boolean = !isFocus && (isBlurred || !isLocked)
+
+    /**
      * How far the list ends above the lower edge. HyperOS leaves the same room above the button as below it, which would
      * take the place of a whole notification now that the button is higher.
      */
@@ -32,6 +38,9 @@ internal object ShadeCards {
 
     /** [now] if HyperOS has something of its own there, as on the small screens of foldables. */
     fun size(now: Int, native: Int, flyme: Int, isOn: Boolean): Int = if (now != native && now != flyme) now else if (isOn) flyme else native
+
+    /** A card that drops in from above keeps the corners of HyperOS, as part of it is drawn with them in any case. */
+    fun corner(native: Int, flyme: Int, isOn: Boolean, dropsIn: Boolean): Int = if (isOn && !dropsIn) flyme else native
 
     /** From where the tick starts, where it turns and where it ends, as in HyperOS but within the disc. */
     fun tick(side: Float, rim: Float): Path = Path().apply {

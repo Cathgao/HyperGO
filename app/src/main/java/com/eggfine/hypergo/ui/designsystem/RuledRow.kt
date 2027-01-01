@@ -2,6 +2,7 @@ package com.eggfine.hypergo.ui.designsystem
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,13 +25,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.disabled
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
@@ -44,6 +46,8 @@ import com.eggfine.hypergo.R
 class RowRule(
     /** Whether the row makes no difference for now. */
     val isIdle: Boolean = false,
+    /** How the setting of an idle row is set, for a screen reader, which cannot go into the row. */
+    val value: String? = null,
     /** Stands below the row; `null` where the page has already said it. */
     val text: String? = null,
     /** What [text] sums up, to choose from. Without any, a tap on it runs [onClick]. */
@@ -71,14 +75,20 @@ internal fun WithoutRowRules(content: @Composable () -> Unit) = CompositionLocal
 @Composable
 internal fun RuledRow(title: String?, inset: Dp = 16.dp, content: @Composable () -> Unit) {
     val rules = title?.let { LocalRowRules.current[HighlightedRow(it)] }.orEmpty()
-    val isIdle = rules.any { it.isIdle }
+    val idle = rules.firstOrNull { it.isIdle }
+    val isIdle = idle != null
     val alpha by animateFloatAsState(if (isIdle) IDLE_ALPHA else 1f, label = "idle")
     // The text is closer to the row than the room that every row has below.
     Column(verticalArrangement = Arrangement.spacedBy(-LINE_OVERLAP)) {
         Box(
             Modifier
                 .then(if (alpha < 1f) Modifier.graphicsLayer { this.alpha = alpha } else Modifier)
-                .then(if (isIdle) Modifier.clearAndSetSemantics { text = AnnotatedString(title.orEmpty()); disabled() } else Modifier)
+                // A switch within a row takes the focus by itself, so the row as a whole has to refuse it.
+                .then(if (idle != null) Modifier.focusProperties { canFocus = false; onEnter = { cancelFocusChange() } }.focusGroup().clearAndSetSemantics {
+                    text = AnnotatedString(title.orEmpty())
+                    idle.value?.let { stateDescription = it }
+                    disabled()
+                } else Modifier)
         ) {
             WithoutRowRules(content)
             // Keeps touches from the row, but not from the page, which can still be scrolled from here.

@@ -64,13 +64,13 @@ enum class BatteryDetailPlace(@StringRes val labelRes: Int) {
 }
 
 enum class BatteryVisualStyle(val code: Int, @StringRes val labelRes: Int) {
-    DEFAULT(0, R.string.follow_system_default),
-    ICON_ONLY(1, R.string.battery_icon_only),
-    PERCENT_INSIDE(2, R.string.percentage_inside_icon),
-    PERCENT_OUTSIDE(3, R.string.percentage_outside_icon),
-    TEXT_ONLY(4, R.string.percentage_only),
-    TOP_LINE(5, R.string.thin_line_at_top),
-    HIDDEN(6, R.string.fully_hidden);
+    DEFAULT(0, R.string.system_default),
+    ICON_ONLY(1, R.string.battery_style_icon_only),
+    PERCENT_INSIDE(2, R.string.battery_style_percent_inside),
+    PERCENT_OUTSIDE(3, R.string.battery_style_percent_outside),
+    TEXT_ONLY(4, R.string.battery_style_number_only),
+    TOP_LINE(5, R.string.battery_style_top_line),
+    HIDDEN(6, R.string.battery_style_hidden);
 
     // What the system shows by itself can be any of them.
     val hasNumberInside: Boolean get() = this == DEFAULT || this == PERCENT_INSIDE
@@ -94,7 +94,7 @@ enum class SignalIconStyle(val code: Int, @StringRes val labelRes: Int) {
 }
 
 enum class MobileTypeFontStyle(val code: Int, @StringRes val labelRes: Int) {
-    DEFAULT(0, R.string.follow_system_default),
+    DEFAULT(0, R.string.system_default),
     MI_SANS(1, R.string.misans_variable),
     MI_SANS_CONDENSED(2, R.string.misans_condensed),
     ROBOTO_FLEX(3, R.string.roboto_flex_similar_sf_pro),
@@ -114,7 +114,7 @@ internal fun StatusBarConfig.withStackedTypeFont(): StatusBarConfig {
 }
 
 enum class WifiIconStyle(val code: Int, @StringRes val labelRes: Int) {
-    DEFAULT(0, R.string.follow_system_default),
+    DEFAULT(0, R.string.system_default),
     HYPEROS2(1, R.string.hyperos_2_classic_arcs),
     HYPEROS3(2, R.string.hyperos_3_solid_fan),
     IOS26(3, R.string.ios_26_compact_arcs),
@@ -249,7 +249,8 @@ object StatusBarCatalog {
     )
 
     /** `MiuiIconManagerUtils.CONTROL_CENTER_BLOCK_LIST` as far as it is in [allIconSlots]. The same in HyperOS 4.0.6 and 4.0.10. */
-    val neverInControlCenter: Set<String> = setOf("car", "tv", "pc", "pad", "phone", "sound_box", "stereo", "glasses", "camera")
+    val neverInControlCenter: Set<String> =
+        setOf("car", "tv", "pc", "pad", "phone", "sound_box", "stereo", "glasses", "camera", "wireless_headset")
 
     /** What the hardware info can be put left of. Other icons are rare, or the system never shows them at the top right. */
     val batteryDetailIcons: List<String> = listOf(
@@ -541,6 +542,10 @@ data class StatusBarConfig(
      */
     val typeFontWeight: Int
         get() = if (mobileTypeFontWeight >= 100) mobileTypeFontWeight else if (fontEnabled) fontWeightMobileType else 0
+
+    /** Whether the network type is drawn with a font of ours at all. Turning on the status bar font alone does not change it. */
+    val typeFontIsOurs: Boolean
+        get() = mobileTypeFontMode != MobileTypeFontStyle.DEFAULT.code || typeFontWeight >= 100 || abs(mobileTypeWidthScale - 1f) >= 0.01f
 
     /** The default is only the default without the older value. */
     fun withTypeFontWeight(weight: Int): StatusBarConfig =

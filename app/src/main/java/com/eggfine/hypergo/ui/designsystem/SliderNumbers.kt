@@ -14,7 +14,7 @@ internal class SliderNumbers(
     private val range: ClosedFloatingPointRange<Float>,
     step: Float,
     private val scale: Float = 1f,
-    default: Float? = null,
+    private val default: Float? = null,
     private val unit: String = ""
 ) {
     // Through its text, since 0.05f as a double is not 0.05.
@@ -26,6 +26,8 @@ internal class SliderNumbers(
 
     fun isUnset(value: Float): Boolean = unset != null && value < range.start
 
+    fun isDefault(value: Float): Boolean = default != null && isUnset(value) == isUnset(default) && text(value) == text(default)
+
     /** The stored value as far as the slider can show it. */
     fun place(value: Float): Float = if (isUnset(value)) unset!! else value.coerceIn(range)
 
@@ -35,6 +37,9 @@ internal class SliderNumbers(
 
     /** The number as the row shows it, empty while the system decides. */
     fun text(value: Float): String = if (isUnset(value)) "" else shown(snap(value))
+
+    /** As it is written in a list: 100%, 13.5 sp. */
+    fun withUnit(value: Float): String = text(value) + if (unit.isEmpty() || unit in CLOSE_UNITS) unit else " $unit"
 
     fun rangeText(): String = "${shown(range.start)} ~ ${shown(range.endInclusive)}"
 
@@ -68,6 +73,7 @@ internal class SliderNumbers(
 
     private companion object {
         const val MAX_DECIMALS = 3
+        val CLOSE_UNITS = setOf("%", "x", "°")
         val GROUPED = Regex("""[+-]?[1-9]\d{0,2}(,\d{3})+""")
         val NUMBER = Regex("""[+-]?(\d+\.?\d*|\.\d+)""")
 
