@@ -70,6 +70,7 @@ import com.eggfine.hypergo.ui.designsystem.LocalHyperGoColors
 import com.eggfine.hypergo.ui.designsystem.LocalHyperGoFeedback
 import com.eggfine.hypergo.ui.designsystem.LocalIsDarkTheme
 import com.eggfine.hypergo.ui.designsystem.LocalUiStyle
+import com.eggfine.hypergo.ui.designsystem.sidePadding
 import com.eggfine.hypergo.ui.problemForm
 import com.eggfine.hypergo.ui.screens.notWorkingTitle
 import com.eggfine.hypergo.ui.screens.rememberPageOpener
@@ -190,6 +191,7 @@ fun RunRecordPage(
                 .fillMaxWidth()
                 // The list fades out below the button instead of showing through around it.
                 .background(Brush.verticalGradient(0f to page.copy(alpha = 0f), 0.35f to page))
+                .padding(sidePadding())
                 .padding(start = 16.dp, end = 16.dp, top = 24.dp)
                 .padding(bottom = contentPadding.calculateBottomPadding() + 12.dp)
         )

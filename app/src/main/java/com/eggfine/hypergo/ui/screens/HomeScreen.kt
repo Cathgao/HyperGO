@@ -63,6 +63,7 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.LocalHyperGoFeedback
 import com.eggfine.hypergo.ui.designsystem.LocalIsOnLight
 import com.eggfine.hypergo.ui.designsystem.LocalUiStyle
+import com.eggfine.hypergo.ui.designsystem.listPadding
 import com.eggfine.hypergo.ui.festive.LocalFestivity
 import com.eggfine.hypergo.ui.festive.SnowyPage
 import com.eggfine.hypergo.ui.festive.catchesSnow
@@ -103,8 +104,10 @@ internal fun HomeScreen(
             Modifier
                 .fillMaxWidth()
                 .padding(
-                    top = contentPadding.calculateTopPadding() + if (LocalIsOnLight.current) 16.dp else 6.dp,
-                    bottom = contentPadding.calculateBottomPadding() + 24.dp
+                    listPadding(
+                        top = contentPadding.calculateTopPadding() + if (LocalIsOnLight.current) 16.dp else 6.dp,
+                        bottom = contentPadding.calculateBottomPadding() + 24.dp
+                    )
                 )
         ) {
             StatusHero(state, statusActions)

@@ -143,7 +143,7 @@ internal fun FlymeIconsPage(contentPadding: PaddingValues, modifier: Modifier) {
         val ground = LocalHyperGoColors.current.pageBackground
         Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth()
             .background(Brush.verticalGradient(0f to ground.copy(0f), .28f to ground, 1f to ground))
-            .padding(horizontal = 24.dp).padding(top = 26.dp, bottom = bottom + 14.dp), contentAlignment = Alignment.Center) {
+            .padding(sidePadding()).padding(horizontal = 24.dp).padding(top = 26.dp, bottom = bottom + 14.dp), contentAlignment = Alignment.Center) {
             val text = when {
                 state == InUse.NoAnswer || known?.ready == false -> R.string.fly_icons_reboot
                 used -> R.string.alive_in_use

@@ -60,6 +60,7 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
 import com.eggfine.hypergo.ui.designsystem.HyperGoPageList
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.LocalHyperGoColors
+import com.eggfine.hypergo.ui.designsystem.sidePadding
 import com.eggfine.hypergo.ui.screens.engineering.PageText
 import com.eggfine.hypergo.ui.screens.modules.AliveStill
 import com.eggfine.hypergo.ui.screens.modules.title
@@ -322,6 +323,7 @@ private fun PageWithButtons(
             .align(Alignment.BottomCenter)
             .fillMaxWidth()
             .background(Brush.verticalGradient(0f to page.copy(alpha = 0f), 0.35f to page))
+            .padding(sidePadding())
             .padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = bottom + 12.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         content = buttons

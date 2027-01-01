@@ -25,6 +25,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -61,6 +63,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -96,6 +99,7 @@ import com.eggfine.hypergo.ui.designsystem.LocalHyperGoFeedback
 import com.eggfine.hypergo.ui.designsystem.LocalIsDarkTheme
 import com.eggfine.hypergo.ui.designsystem.LocalIsOnLight
 import com.eggfine.hypergo.ui.designsystem.LocalUiStyle
+import com.eggfine.hypergo.ui.designsystem.sidePadding
 import com.eggfine.hypergo.ui.festive.LocalFestivity
 import com.eggfine.hypergo.ui.festive.whirlsSnow
 import com.eggfine.hypergo.ui.light.Light
@@ -183,10 +187,18 @@ internal fun AboutScreen(
     var aboutTop by remember { mutableStateOf(contentPadding.calculateTopPadding()) }
     if (!version.isOpen) aboutTop = contentPadding.calculateTopPadding()
 
-    val cards = @Composable { AboutCards(state, onRefreshFramework, onOpenSubPage, onSupport = { showSponsorSheet = true }) }
+    // The light and the title on it stay in the middle of the screen. Only what is read and tapped moves aside.
+    val sides = sidePadding()
+    val cards = @Composable {
+        Column(Modifier.fillMaxWidth().padding(sides), horizontalAlignment = Alignment.CenterHorizontally) {
+            AboutCards(state, onRefreshFramework, onOpenSubPage, onSupport = { showSponsorSheet = true })
+        }
+    }
     val menu = @Composable {
-        VersionStepper(version)
-        HiddenTools(state, onOpenSubPage, onOpenSubPageAt)
+        Column(Modifier.fillMaxWidth().padding(sides), horizontalAlignment = Alignment.CenterHorizontally) {
+            VersionStepper(version)
+            HiddenTools(state, onOpenSubPage, onOpenSubPageAt)
+        }
     }
 
     BoxWithConstraints(modifier) {
@@ -241,10 +253,13 @@ internal fun AboutScreen(
 
                 else -> {
                     Spacer(Modifier.height(aboutTop + 6.dp))
-                    val cardUnit = min(this@BoxWithConstraints.maxWidth - 24.dp, MAX_GRAPHIC_WIDTH)
+                    val direction = LocalLayoutDirection.current
+                    val taken = sides.calculateStartPadding(direction) + sides.calculateEndPadding(direction)
+                    val cardUnit = min(this@BoxWithConstraints.maxWidth - taken - 24.dp, MAX_GRAPHIC_WIDTH)
                     Card(
                         Modifier
                             .fillMaxWidth()
+                            .padding(sides)
                             .padding(horizontal = 12.dp)
                     ) {
                         Box(

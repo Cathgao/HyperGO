@@ -26,6 +26,7 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
 import com.eggfine.hypergo.ui.designsystem.HyperGoDropdownItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
+import com.eggfine.hypergo.ui.designsystem.listPadding
 import androidx.compose.runtime.saveable.rememberSaveable
 
 @Composable
@@ -54,7 +55,7 @@ fun SettingsScreen(
     LazyColumn(
         state = listState,
         modifier = modifier,
-        contentPadding = PaddingValues(
+        contentPadding = listPadding(
             top = contentPadding.calculateTopPadding() + 4.dp,
             bottom = contentPadding.calculateBottomPadding() + 24.dp
         )
