@@ -25,6 +25,9 @@ internal object BatteryText {
         else -> if (abs(raw) > 20_000) raw / 1000f else raw.toFloat()
     }
 
+    /** What System UI goes by. A phone that is plugged in may still not charge. */
+    fun isCharging(status: Int): Boolean = status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL
+
     /** The system reports millivolts, a few phones volts. */
     fun volts(raw: Int): Float = if (raw > 100) raw / 1000f else raw.toFloat()
 

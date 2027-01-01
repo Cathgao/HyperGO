@@ -9,11 +9,11 @@ import android.widget.ImageView
 import android.widget.TextView
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookStrategy
-import com.eggfine.hypergo.hook.core.MobileTypeFontStyle
 import com.eggfine.hypergo.hook.core.PrefKeys
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import com.eggfine.hypergo.hook.core.SignalIconStyle
 import com.eggfine.hypergo.hook.core.StatusBarConfig
+import com.eggfine.hypergo.hook.core.withStackedTypeFont
 import com.eggfine.hypergo.hook.rules.systemui.HostIds
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
@@ -679,17 +679,7 @@ class StackedMobileIconStrategy : HookStrategy {
         tintColor: Int
     ): SignalAndWifiDrawableRenderer.StackedSignalDrawable {
         val style = SignalIconStyle.fromCode(sb.stackedSignalStyle)
-        val effectiveTypeCfg = if (sb.mobileTypeFontMode == MobileTypeFontStyle.DEFAULT.code) {
-            val condensedCode = if (sb.stackedSignalCondensedFont == 1) {
-                MobileTypeFontStyle.ROBOTO_FLEX.code
-            } else {
-                MobileTypeFontStyle.MI_SANS_CONDENSED.code
-            }
-            sb.copy(mobileTypeFontMode = condensedCode)
-        } else {
-            sb
-        }
-        val typeTypography = StatusBarFontHelper.resolveMobileTypeStyle(module, effectiveTypeCfg)
+        val typeTypography = StatusBarFontHelper.resolveMobileTypeStyle(module, sb.withStackedTypeFont())
         val typeSizePx = if (sb.mobileTypeSizeSp >= 1f) {
             TypedValue.applyDimension(
                 TypedValue.COMPLEX_UNIT_SP,

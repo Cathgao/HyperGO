@@ -17,6 +17,7 @@ import com.eggfine.hypergo.hook.core.PrefKeys
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.WifiIconStyle
+import com.eggfine.hypergo.hook.core.WifiStandardNames
 import com.eggfine.hypergo.hook.rules.systemui.HostIds
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
@@ -576,7 +577,7 @@ class WifiIconHookStrategy : HookStrategy {
                     stdTv.visibility = View.GONE
                     return
                 }
-                val map = parseStandardMap(sb.wifiStandardCustomMap)
+                val map = WifiStandardNames.parse(sb.wifiStandardCustomMap)
                 val key = gen.toString()
                 val mapped = if (map.containsKey(key)) {
                     map[key].orEmpty()
@@ -758,17 +759,6 @@ class WifiIconHookStrategy : HookStrategy {
                 renderWifiSignalIfNeeded(root, sb)
             }
         }
-    }
-
-    private fun parseStandardMap(raw: String): Map<String, String> {
-        val out = HashMap<String, String>()
-        raw.split(",").forEach { entry ->
-            val parts = entry.split(":")
-            if (parts.size == 2) {
-                out[parts[0].trim()] = parts[1].trim()
-            }
-        }
-        return out
     }
 
     private fun isActivityImageView(iv: ImageView): Boolean {

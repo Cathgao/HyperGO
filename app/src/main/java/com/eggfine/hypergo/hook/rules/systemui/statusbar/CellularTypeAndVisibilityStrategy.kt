@@ -19,9 +19,9 @@ import androidx.core.view.isVisible
 import com.eggfine.hypergo.hook.core.FiveGaStyle
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookStrategy
-import com.eggfine.hypergo.hook.core.MobileTypeFontStyle
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import com.eggfine.hypergo.hook.core.StatusBarConfig
+import com.eggfine.hypergo.hook.core.withStackedTypeFont
 import com.eggfine.hypergo.hook.rules.systemui.HostIds
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
@@ -1020,19 +1020,7 @@ class CellularTypeAndVisibilityStrategy : HookStrategy {
                 }
             }
 
-            val effectiveFontCfg = if (sb.stackedSignalEnabled &&
-                sb.stackedSignalShowLargeType &&
-                sb.mobileTypeFontMode == MobileTypeFontStyle.DEFAULT.code
-            ) {
-                val condensedCode = if (sb.stackedSignalCondensedFont == 1) {
-                    MobileTypeFontStyle.ROBOTO_FLEX.code
-                } else {
-                    MobileTypeFontStyle.MI_SANS_CONDENSED.code
-                }
-                sb.copy(mobileTypeFontMode = condensedCode)
-            } else {
-                sb
-            }
+            val effectiveFontCfg = if (sb.stackedSignalEnabled && sb.stackedSignalShowLargeType) sb.withStackedTypeFont() else sb
             if (StatusBarFontHelper.hasCustomMobileTypeTypography(effectiveFontCfg)) {
                 if (tv.getTag(TAG_ORIG_SINGLE_FONT) == null) {
                     tv.setTag(TAG_ORIG_SINGLE_FONT, NativeFont(tv.typeface, tv.fontVariationSettings))

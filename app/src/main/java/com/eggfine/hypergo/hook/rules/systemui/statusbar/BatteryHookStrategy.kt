@@ -1260,8 +1260,7 @@ class BatteryHookStrategy : HookStrategy {
         val status = sticky?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
         val voltageMv = sticky?.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0) ?: 0
         return BatteryReading(
-            isCharging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
-                status == BatteryManager.BATTERY_STATUS_FULL ||
+            isCharging = BatteryText.isCharging(status) ||
                 (ReflectHelper.getFieldValue<Boolean>(batteryView, "mCharging") == true),
             temperatureC = (sticky?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) ?: 0) / 10.0f,
             voltageV = BatteryText.volts(voltageMv),

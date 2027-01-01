@@ -177,4 +177,10 @@ class BatteryTextTest {
         assertNull(BatteryText.weight(StatusBarConfig(fontWeightBattery = 500)))
         assertEquals(630, BatteryText.weight(StatusBarConfig(fontEnabled = true, fontMode = 1)))
     }
+
+    /** 1 unknown, 2 charging, 3 discharging, 4 not charging although it may be plugged in, 5 full. */
+    @Test
+    fun `only charging and full count as charging`() {
+        assertEquals(listOf(2, 5), (-1..6).filter(BatteryText::isCharging))
+    }
 }
