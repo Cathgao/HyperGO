@@ -49,6 +49,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -214,7 +215,8 @@ private fun HyperGoAppContent(
         }
     }
 
-    var pendingImportFileName by remember { mutableStateOf<String?>(null) }
+    // The phone may be turned, or the app closed, while the file is chosen.
+    var pendingImportFileName by rememberSaveable { mutableStateOf<String?>(null) }
     var showPresetsSheet by remember { mutableStateOf(false) }
     var showPendingSheet by remember { mutableStateOf(false) }
     var pendingBarHeight by remember { mutableStateOf(0.dp) }
@@ -271,9 +273,7 @@ private fun HyperGoAppContent(
     ) { uri ->
         val fileName = pendingImportFileName
         pendingImportFileName = null
-        if (uri != null && !fileName.isNullOrBlank()) {
-            viewModel.importRemoteFileFromUri(fileName, uri)
-        }
+        if (uri != null) viewModel.importRemoteFileFromUri(fileName, uri)
     }
 
     val backupExportLauncher = rememberLauncherForActivityResult(

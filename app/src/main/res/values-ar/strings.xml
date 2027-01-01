@@ -193,6 +193,7 @@
     <string name="imported_kb">تم الاستيراد (⁨%1$s⁩ KB)</string>
     <string name="framework_not_connected_nothing_was_written">إطار العمل غير متصل. لم تتم كتابة أي بيانات</string>
     <string name="import_failed">فشل الاستيراد</string>
+    <string name="import_failed_retry">فشل الاستيراد. اختر الملف مرة أخرى</string>
     <string name="root_manager_open_failed">تعذر فتح مدير root. افتحه بنفسك واسمح لتطبيق HyperGO</string>
     <string name="restarted_launcher">تمت إعادة التشغيل: ⁨%1$s⁩. إذا حدّثت الوحدة للتو، فأجرِ أيضًا إعادة تشغيل خفيفة للهاتف مرة واحدة</string>
     <string name="restarted_scope">تمت إعادة التشغيل: ⁨%1$s⁩</string>

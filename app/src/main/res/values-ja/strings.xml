@@ -193,6 +193,7 @@
     <string name="imported_kb">インポートしました（%1$s KB）</string>
     <string name="framework_not_connected_nothing_was_written">フレームワークに接続されていないため、何も書き込まれませんでした</string>
     <string name="import_failed">インポートできませんでした</string>
+    <string name="import_failed_retry">インポートできませんでした。もう一度ファイルを選んでください</string>
     <string name="root_manager_open_failed">rootマネージャーを開けませんでした。手動で開いてHyperGOを許可してください</string>
     <string name="restarted_launcher">再起動しました: %1$s。モジュールを更新した直後の場合は、ソフト再起動も1回行ってください</string>
     <string name="restarted_scope">再起動しました: %1$s</string>

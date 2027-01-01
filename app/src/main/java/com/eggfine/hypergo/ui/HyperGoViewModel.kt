@@ -71,9 +71,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** How long a page needs to cover the one it was opened from. */
 internal const val PAGE_TRANSITION_MS = 500L
@@ -774,11 +776,15 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         )
     }
 
-    fun importRemoteFileFromUri(targetFileName: String, uri: Uri) {
+    /** Stores the file as [targetFileName]; `null` when nobody knows any more what it was chosen for. */
+    fun importRemoteFileFromUri(targetFileName: String?, uri: Uri) {
+        if (targetFileName.isNullOrBlank()) return showMessage(HyperGoApp.str(R.string.import_failed_retry))
         // Chinese fonts are often around 20 MB
         val maxBytes = (if (targetFileName.endsWith(".ttf")) 48 else 8) * 1024 * 1024
         val ctx = getApplication<Application>()
         viewModelScope.launch {
+            // If the system closed HyperGO in the meantime, LSPosed is only just connecting again.
+            if (!localState.value.frameworkChecked) withTimeoutOrNull(FRAMEWORK_CONNECT_GRACE_MS) { Framework.status.first { it.isBound } }
             var isImported = false
             val resultMsg = withContext(Dispatchers.IO) {
                 runCatching {

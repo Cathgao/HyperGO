@@ -193,6 +193,7 @@
     <string name="imported_kb">Importation réussie (%1$s Ko)</string>
     <string name="framework_not_connected_nothing_was_written">Framework non connecté. Rien n’a été écrit</string>
     <string name="import_failed">Échec de l’importation</string>
+    <string name="import_failed_retry">Échec de l’importation. Choisissez à nouveau le fichier</string>
     <string name="root_manager_open_failed">Impossible d’ouvrir le gestionnaire root. Ouvrez-le vous-même et autorisez HyperGO</string>
     <string name="restarted_launcher">Redémarrage effectué : %1$s. Si vous venez de mettre à jour le module, faites aussi un redémarrage logiciel</string>
     <string name="restarted_scope">Redémarrage effectué : %1$s</string>

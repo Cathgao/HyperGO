@@ -193,6 +193,7 @@
     <string name="imported_kb">导入成功（%1$s KB）</string>
     <string name="framework_not_connected_nothing_was_written">框架未连接，没有写入</string>
     <string name="import_failed">导入失败</string>
+    <string name="import_failed_retry">导入失败，请再选一次</string>
     <string name="root_manager_open_failed">无法打开 Root 管理器，请手动打开并允许 HyperGO</string>
     <string name="restarted_launcher">已重开%1$s。如果刚更新过模块，还需软重启一次</string>
     <string name="restarted_scope">已重开%1$s</string>
