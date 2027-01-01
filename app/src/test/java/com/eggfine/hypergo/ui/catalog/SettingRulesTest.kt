@@ -2,6 +2,7 @@ package com.eggfine.hypergo.ui.catalog
 
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.hook.core.BatteryTempSource
+import com.eggfine.hypergo.hook.core.BatteryVisualStyle
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
 import com.eggfine.hypergo.ui.HyperGoPreset
@@ -41,6 +42,10 @@ class SettingRulesTest {
         system { copy(gestureNav = gestureNav.copy(mBackEnabled = true)) },
         system { copy(island4 = island4.copy(enhanceIslandGestures = true), shareSearchNfc = shareSearchNfc.copy(shareUseAospStyle = true)) },
         bar { copy(mobileHideType = true) },
+        system { copy(gestureNav = gestureNav.copy(enableZeroDexNativeHomePatch = false)) },
+        bar { copy(batteryStyleStatusBar = BatteryVisualStyle.ICON_ONLY.code) },
+        bar { copy(batteryStyleControlCenter = BatteryVisualStyle.ICON_ONLY.code) },
+        bar { copy(clockEnabled = true, clockGeekMode = true, centerShadeClock = true, centerShadeDatePattern = "M/d") },
         iconsOff,
         iconsOff.copy(statusBar = iconsOff.statusBar.copy(hiddenControlCenterSlots = iconsOff.statusBar.hiddenStatusBarSlots))
     )
@@ -293,6 +298,63 @@ class SettingRulesTest {
         }
         assertNull(owner(HyperGoSubPage.SHARE_SEARCH, R.string.packages_pinned_in_share_sheet, native))
         assertNull(owner(HyperGoSubPage.SHARE_SEARCH, R.string.packages_hidden_from_share_sheet, native))
+    }
+
+    @Test
+    fun `the sizes of the battery say where they are for, and go away with nothing to change`() {
+        val outside = R.string.outside_percentage_font_size
+        val inside = R.string.inside_percentage_font_size
+        fun styles(statusBar: BatteryVisualStyle, controlCenter: BatteryVisualStyle) =
+            bar { copy(batteryStyleStatusBar = statusBar.code, batteryStyleControlCenter = controlCenter.code, batteryPercentSizeSp = 9f) }
+        fun notes(config: ConfigSnapshot) = SettingRules.noticesOn(HyperGoSubPage.BATTERY, config).associate { it.first.ownerTitle to it.second.toSet() }
+        fun isThere(title: Int, config: ConfigSnapshot) = entry(HyperGoSubPage.BATTERY, title).closedGate(config) == null
+
+        val one = styles(BatteryVisualStyle.ICON_ONLY, BatteryVisualStyle.PERCENT_OUTSIDE)
+        assertEquals(setOf(R.string.status_bar_battery_style), notes(one).keys)
+        assertTrue(outside in notes(one).getValue(R.string.status_bar_battery_style))
+        assertTrue(isThere(outside, one))
+        assertFalse(isThere(inside, one))
+
+        val two = styles(BatteryVisualStyle.PERCENT_INSIDE, BatteryVisualStyle.TEXT_ONLY)
+        assertEquals(setOf(R.string.percent_sign_percent, outside, R.string.percent_sign_vertical_offset), notes(two)[R.string.status_bar_battery_style])
+        assertEquals(setOf(R.string.scale_inner_percentage_with_icon, inside), notes(two)[R.string.control_center_battery_style])
+
+        for (style in listOf(BatteryVisualStyle.ICON_ONLY, BatteryVisualStyle.TOP_LINE, BatteryVisualStyle.HIDDEN)) {
+            val none = styles(style, style)
+            assertTrue("$style", notes(none).isEmpty())
+            for (title in listOf(outside, inside, R.string.swap_icon_and_percentage, R.string.percent_sign_percent)) assertFalse("$style", isThere(title, none))
+            assertTrue("$style", isThere(R.string.left_padding, none))
+            assertEquals("what does nothing is not counted", 2, SettingCatalog.activeCounts(none)[HyperGoSubPage.BATTERY])
+        }
+        assertTrue("the system decides", notes(styles(BatteryVisualStyle.DEFAULT, BatteryVisualStyle.DEFAULT)).isEmpty())
+        val inFused = one.copy(statusBar = one.statusBar.copy(fusedIconEnabled = true))
+        assertEquals("its own look comes first", setOf(R.string.fused_icon), notes(inFused).keys)
+    }
+
+    @Test
+    fun `the scale of windows is said to do nothing before it is changed`() {
+        val look = system { copy(flyme = flyme.copy(windowLook = true)) }
+        assertEquals(listOf(R.string.fly_scale), SettingRules.noticesOn(HyperGoSubPage.FLYME_WINDOWS, look).single().second)
+        assertTrue(SettingRules.noticesOn(HyperGoSubPage.FLYME_WINDOWS, untouched).isEmpty())
+    }
+
+    @Test
+    fun `hiding the button in Recents needs the other switch`() {
+        fun hides(isAllowed: Boolean) =
+            system { copy(gestureNav = gestureNav.copy(hideRecentsClearButton = true, enableZeroDexNativeHomePatch = isAllowed)) }
+        assertNull(owner(HyperGoSubPage.RECENTS, R.string.hide_clear_all_button_in_recents, hides(true)))
+        assertEquals(R.string.enable_zero_dex_launcher_native_hook, owner(HyperGoSubPage.RECENTS, R.string.hide_clear_all_button_in_recents, hides(false)))
+        assertNull(owner(HyperGoSubPage.RECENTS, R.string.remove_privacy_mask_on_recents_cards, hides(false)))
+    }
+
+    @Test
+    fun `only with a date for the centred clock does the other one give way`() {
+        fun notes(date: String, isCentered: Boolean = true) = SettingRules.noticesOn(
+            HyperGoSubPage.CLOCK, bar { copy(clockEnabled = true, clockGeekMode = true, centerShadeClock = isCentered, centerShadeDatePattern = date) }
+        ).filter { it.first.ownerTitle == R.string.shade_date_format }
+        assertEquals(listOf(R.string.date_format), notes("M/d").single().second)
+        assertTrue("the other one is used then", notes("").isEmpty())
+        assertTrue(notes("M/d", isCentered = false).isEmpty())
     }
 
     @Test

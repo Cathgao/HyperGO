@@ -18,6 +18,8 @@
     <string name="search_kw_clock_zero">صفر بادئ الساعات خانتين 09 hh للساعات</string>
     <string name="search_kw_clock_ampm">am pm صباحا مساء ص م 12 ساعة نظام اظهار</string>
     <string name="search_kw_clock_geek">الساعة صيغة تنسيق مخصص التاريخ اليوم الأسبوع سطرين ساعة كبيرة مركز التحكم simpledateformat متقدم الاسبوع الوضع المتقدم</string>
+    <string name="search_kw_clock_date_format">صيغة التاريخ</string>
+    <string name="search_kw_shade_date_format">التاريخ القمري الصيني تنسيق تاريخ لوحة الإشعارات</string>
     <string name="search_kw_clock_fix_color">الساعة عكس اللون الألوان داكن فاتح نص أسود أبيض خلفية الالوان اسود ابيض اصلاح الفاتح الداكن</string>
     <string name="search_kw_clock_size">الساعة حجم الخط الهامش الحواشي المسافة التباعد ارتفاع السطر محاذاة سطرين padding</string>
     <string name="search_kw_font_vf">الخط المتغير وزن سمك عريض غامق رفيع misans vf wght ttf otf شركة الاتصالات البطارية سرعة الشبكة تفعيل</string>

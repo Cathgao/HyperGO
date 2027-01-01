@@ -72,6 +72,11 @@ enum class BatteryVisualStyle(val code: Int, @StringRes val labelRes: Int) {
     TOP_LINE(5, R.string.thin_line_at_top),
     HIDDEN(6, R.string.fully_hidden);
 
+    // What the system shows by itself can be any of them.
+    val hasNumberInside: Boolean get() = this == DEFAULT || this == PERCENT_INSIDE
+    val hasNumberOutside: Boolean get() = this == DEFAULT || this == PERCENT_OUTSIDE || this == TEXT_ONLY
+    val hasIconAndNumber: Boolean get() = this == DEFAULT || this == PERCENT_OUTSIDE
+
     companion object {
         fun fromCode(code: Int): BatteryVisualStyle = entries.firstOrNull { it.code == code } ?: DEFAULT
     }
@@ -546,6 +551,10 @@ data class StatusBarConfig(
         fun Set<String>.changed() = if (isHidden) this + NO_SIM else this - NO_SIM
         return copy(hiddenStatusBarSlots = hiddenStatusBarSlots.changed(), hiddenControlCenterSlots = hiddenControlCenterSlots.changed())
     }
+
+    /** Whether the battery is like that in the status bar or in Control Center, which share the sizes. */
+    fun hasBattery(feature: BatteryVisualStyle.() -> Boolean): Boolean =
+        listOf(batteryStyleStatusBar, batteryStyleControlCenter).any { BatteryVisualStyle.fromCode(it).feature() }
 
     val batteryDetailPlace: BatteryDetailPlace
         get() = when {

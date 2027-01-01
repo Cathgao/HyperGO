@@ -661,7 +661,7 @@
     <string name="patterns">書式</string>
     <string name="status_bar_time">ステータスバーの時刻</string>
     <string name="large_notification_shade_clock">通知シェードの大きな時計</string>
-    <string name="date_format">日付の書式</string>
+    <string name="date_format">通知パネルの日付</string>
     <string name="date_pattern_hint">M月d日(E)</string>
     <string name="landscape_time">横向き時の時刻</string>
     <string name="control_center_date">コントロールセンターの日付</string>
@@ -2111,7 +2111,7 @@
     <string name="fused_sample_performance">パフォーマンスモード</string>
     <string name="fused_performance_color">パフォーマンスモードで外周の色を変更</string>
     <string name="fused_performance_color_value">パフォーマンスモードの外周色</string>
-    <string name="shade_date_format">通知パネルの日付形式</string>
+    <string name="shade_date_format">中央表示のときの日付</string>
     <string name="five_ga_style">5GA の A をカスタマイズ</string>
     <string name="five_ga_summary">5GA と 5G-A の A だけを調整します</string>
     <string name="five_ga_size">A のサイズ</string>
@@ -2287,6 +2287,7 @@
     <string name="fly_outside_hint">小さくした小窓は閉じずに残ります</string>
     <string name="fly_tools">小窓バーの長押しでツールを表示</string>
     <string name="fly_tools_hint">消音、標準サイズに戻す、端にしまう、ミニ、全画面</string>
+    <string name="fly_scale_for">コーナー、索引、「小窓で開く」から開く小窓</string>
     <string name="fly_scale">初期サイズ</string>
     <string name="fly_style">外観と動き</string>
     <string name="fly_icon">アプリアイコンのサイズ</string>
@@ -2656,6 +2657,10 @@
     <string name="rule_icon_order">「%1$s」がオンの間、アイコンの位置は 2 段レイアウトで決まります。次の設定は個別に配置していないアイコンにのみ有効です：%2$s</string>
     <string name="rule_repeated">重複して表示中</string>
     <string name="rule_repeated_rows">「%1$s」にも同じ内容が表示されています：%2$s</string>
+    <string name="rule_needs">先に「%1$s」をオンにしてください</string>
+    <string name="rule_battery_control_center">現在の「%1$s」では使われないため、コントロールセンターにのみ反映されます</string>
+    <string name="rule_battery_status_bar">現在の「%1$s」では使われないため、ステータスバーにのみ反映されます</string>
+    <string name="rule_centered_date">「%1$s」が入力されているため、通知パネルではそちらが使われます</string>
     <string name="rule_icon_off">「表示するアイコン」で「%1$s」がオフのため、ここの設定は表示に反映されません。オンにすると元に戻ります</string>
     <string name="rule_icon_off_status_bar">「表示するアイコン」で「%1$s」がステータスバーではオフのため、ここの設定はコントロールセンターにのみ反映されます</string>
     <string name="font_weight_elsewhere">「%1$s」で調整します</string>

@@ -4,6 +4,7 @@ import android.content.res.Resources
 import androidx.annotation.StringRes
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.hook.core.BatteryTempSource
+import com.eggfine.hypergo.hook.core.BatteryVisualStyle
 import com.eggfine.hypergo.hook.core.SegmentTokens
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.StatusIconRules
@@ -84,9 +85,9 @@ object SettingRules {
             except = listOf(R.string.small_screen_background, R.string.small_screen_color)
         ) { listOf(R.string.small_screen).takeIf { system.flyme.hover } },
 
-        // The look has a size of its own.
+        // The look has a size of its own, which its row says before anybody moves the slider.
         SettingRule(HyperGoSubPage.FLYME, HyperGoSubPage.FLYME, R.string.fly_window_look, noticePage = HyperGoSubPage.FLYME_WINDOWS) {
-            listOf(R.string.fly_scale).takeIf { system.flyme.windowLook && system.flyme.windowScale > 0 }
+            listOf(R.string.fly_scale).takeIf { system.flyme.windowLook }
         },
 
         // mBack draws a bar of its own in place of this one, and has its own gestures.
@@ -117,6 +118,16 @@ object SettingRules {
         SettingRule(HyperGoSubPage.NETWORK_TYPE, HyperGoSubPage.FUSED_ICON, R.string.fused_icon) {
             TYPE_ROWS.takeIf { "mobile" in statusBar.slotsInFusedIcon }
         },
+
+        // Both places have the same sizes, but not always a battery that they are for.
+        SettingRule(
+            HyperGoSubPage.BATTERY, HyperGoSubPage.BATTERY, R.string.status_bar_battery_style,
+            effect = RuleEffect.PARTIAL, rowsText = R.string.rule_battery_control_center
+        ) { statusBar.run { onlyIn(batteryStyleControlCenter, batteryStyleStatusBar) } },
+        SettingRule(
+            HyperGoSubPage.BATTERY, HyperGoSubPage.BATTERY, R.string.control_center_battery_style,
+            effect = RuleEffect.PARTIAL, rowsText = R.string.rule_battery_status_bar
+        ) { statusBar.run { onlyIn(batteryStyleStatusBar, batteryStyleControlCenter) } },
 
         // The zones of the two rows say where each icon is.
         SettingRule(HyperGoSubPage.ICON_ARRANGEMENT, HyperGoSubPage.DUAL_ROW, R.string.dual_row_status_bar) {
@@ -150,6 +161,16 @@ object SettingRules {
             listOf(R.string.fixed_width_prevent_jitter, R.string.font_size).takeIf { statusBar.showsClockSegments }
         },
 
+        // The date of a centred clock comes first. Another clock may still have the other one.
+        SettingRule(
+            HyperGoSubPage.CLOCK, HyperGoSubPage.CLOCK, R.string.shade_date_format,
+            effect = RuleEffect.PARTIAL, rowsText = R.string.rule_centered_date
+        ) {
+            listOf(R.string.date_format).takeIf {
+                statusBar.centerShadeClock && statusBar.centerShadeDatePattern.isNotBlank() && statusBar.clockEnabled && statusBar.clockGeekMode
+            }
+        },
+
         SettingRule(HyperGoSubPage.BATTERY_INFO, HyperGoSubPage.DUAL_ROW, R.string.dual_row_status_bar, effect = RuleEffect.REPEATED) {
             repeatedValues(statusBar)
         },
@@ -170,6 +191,11 @@ object SettingRules {
             HyperGoSubPage.RECENTS, HyperGoSubPage.LOCK_PRIVACY, R.string.allow_screenshots_and_recording_on_protected,
             effect = RuleEffect.INCLUDED
         ) { listOf(R.string.remove_privacy_mask_on_recents_cards).takeIf { system.framework.disableFlagSecure } },
+        // The launcher has no Java code, so nothing else can hide the button.
+        SettingRule(
+            HyperGoSubPage.RECENTS, HyperGoSubPage.RECENTS, R.string.enable_zero_dex_launcher_native_hook,
+            rowsText = R.string.rule_needs, isOwnerOff = true
+        ) { listOf(R.string.hide_clear_all_button_in_recents).takeIf { !system.gestureNav.enableZeroDexNativeHomePatch } },
         SettingRule(
             HyperGoSubPage.UPDATER, HyperGoSubPage.UPDATER, R.string.block_silent_sota_component_updates,
             effect = RuleEffect.INCLUDED
@@ -229,6 +255,12 @@ object SettingRules {
                 except = except, isOwnerOff = true
             ) { rows(isInControlCenter = true) }
         )
+    }
+
+    /** What the battery [style] has a use for and the [other] one has not. The fused icon has neither. */
+    private fun StatusBarConfig.onlyIn(style: Int, other: Int): List<Int>? {
+        if (fusedIconEnabled) return null
+        return NUMBER_ROWS.filterKeys { it(BatteryVisualStyle.fromCode(style)) && !it(BatteryVisualStyle.fromCode(other)) }.values.flatten().ifEmpty { null }
     }
 
     /** The battery values that a text of the two rows shows as well. */
@@ -306,6 +338,13 @@ object SettingRules {
         R.string.swap_icon_and_percentage, R.string.percent_sign_percent, R.string.battery_icon_size,
         R.string.scale_inner_percentage_with_icon, R.string.outside_percentage_font_size,
         R.string.inside_percentage_font_size, R.string.percent_sign_vertical_offset
+    )
+    private val NUMBER_ROWS = mapOf(
+        BatteryVisualStyle::hasIconAndNumber to listOf(R.string.swap_icon_and_percentage),
+        BatteryVisualStyle::hasNumberInside to listOf(R.string.scale_inner_percentage_with_icon, R.string.inside_percentage_font_size),
+        BatteryVisualStyle::hasNumberOutside to listOf(
+            R.string.percent_sign_percent, R.string.outside_percentage_font_size, R.string.percent_sign_vertical_offset
+        )
     )
     private val TYPE_ROWS = listOf(
         R.string.standalone_network_type_icon, R.string.move_network_type_right_signal, R.string.type_font,

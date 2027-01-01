@@ -531,19 +531,31 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
             getString(BatteryVisualStyle.fromCode(it).labelRes)
         }
         switch(R.string.hide_charging_bolt, { batteryHideChargingIcon }, { copy(batteryHideChargingIcon = it) })
-        switch(R.string.swap_icon_and_percentage, { batterySwapIconPercent }, { copy(batterySwapIconPercent = it) })
-        choice(
-            R.string.percent_sign_percent, { batteryMarkMode }, { copy(batteryMarkMode = it) },
-            R.string.default_value, R.string.match_digit_size, R.string.hide
-        )
+        within(R.string.status_bar_battery_style, { hasBattery { hasIconAndNumber } }) {
+            switch(R.string.swap_icon_and_percentage, { batterySwapIconPercent }, { copy(batterySwapIconPercent = it) })
+        }
+        within(R.string.status_bar_battery_style, { hasBattery { hasNumberOutside } }) {
+            choice(
+                R.string.percent_sign_percent, { batteryMarkMode }, { copy(batteryMarkMode = it) },
+                R.string.default_value, R.string.match_digit_size, R.string.hide
+            )
+        }
         entry(R.string.battery_icon_size, { batteryIconScale }, { copy(batteryIconScale = it) }) { percent(it) }
-        switch(
-            R.string.scale_inner_percentage_with_icon,
-            { batteryIconScaleWithInsideText }, { copy(batteryIconScaleWithInsideText = it) }
-        )
-        entry(R.string.outside_percentage_font_size, { batteryPercentSizeSp }, { copy(batteryPercentSizeSp = it) }) { spOrDefault(it, 1f) }
-        entry(R.string.inside_percentage_font_size, { batteryInsideSizeSp }, { copy(batteryInsideSizeSp = it) }) { spOrDefault(it, 1f) }
-        entry(R.string.percent_sign_vertical_offset, { batteryMarkOffsetYDp }, { copy(batteryMarkOffsetYDp = it) }) { halfDp(it) }
+        within(R.string.status_bar_battery_style, { hasBattery { hasNumberInside } }) {
+            switch(
+                R.string.scale_inner_percentage_with_icon,
+                { batteryIconScaleWithInsideText }, { copy(batteryIconScaleWithInsideText = it) }
+            )
+        }
+        within(R.string.status_bar_battery_style, { hasBattery { hasNumberOutside } }) {
+            entry(R.string.outside_percentage_font_size, { batteryPercentSizeSp }, { copy(batteryPercentSizeSp = it) }) { spOrDefault(it, 1f) }
+        }
+        within(R.string.status_bar_battery_style, { hasBattery { hasNumberInside } }) {
+            entry(R.string.inside_percentage_font_size, { batteryInsideSizeSp }, { copy(batteryInsideSizeSp = it) }) { spOrDefault(it, 1f) }
+        }
+        within(R.string.status_bar_battery_style, { hasBattery { hasNumberOutside } }) {
+            entry(R.string.percent_sign_vertical_offset, { batteryMarkOffsetYDp }, { copy(batteryMarkOffsetYDp = it) }) { halfDp(it) }
+        }
         entry(R.string.left_padding, { batteryPaddingStartDp }, { copy(batteryPaddingStartDp = it) }) { dpOrDefault(it) }
         entry(R.string.right_padding, { batteryPaddingEndDp }, { copy(batteryPaddingEndDp = it) }) { dpOrDefault(it) }
     }

@@ -661,7 +661,7 @@
     <string name="patterns">Formats</string>
     <string name="status_bar_time">Heure de la barre d’état</string>
     <string name="large_notification_shade_clock">Grande horloge du volet</string>
-    <string name="date_format">Format de date</string>
+    <string name="date_format">Date du volet de notifications</string>
     <string name="date_pattern_hint">EEE d MMM</string>
     <string name="landscape_time">Heure en mode paysage</string>
     <string name="control_center_date">Date du centre de contrôle</string>
@@ -2111,7 +2111,7 @@
     <string name="fused_sample_performance">Mode performance</string>
     <string name="fused_performance_color">Changer la couleur du contour en mode performance</string>
     <string name="fused_performance_color_value">Couleur du contour en mode performance</string>
-    <string name="shade_date_format">Format de la date du volet de notifications</string>
+    <string name="shade_date_format">Date avec l’horloge centrée</string>
     <string name="five_ga_style">Personnaliser le A de 5GA</string>
     <string name="five_ga_summary">Ajuster uniquement le A de 5GA et 5G-A</string>
     <string name="five_ga_size">Taille du A</string>
@@ -2287,6 +2287,7 @@
     <string name="fly_outside_hint">Une fenêtre que vous avez réduite reste ouverte.</string>
     <string name="fly_tools">Maintenir la barre pour les outils</string>
     <string name="fly_tools_hint">Muet, taille par défaut, ranger au bord, mini ou plein écran.</string>
+    <string name="fly_scale_for">Ouvertes depuis les coins, l’index ou un lien</string>
     <string name="fly_scale">Échelle initiale</string>
     <string name="fly_style">Style et animations</string>
     <string name="fly_icon">Taille des icônes</string>
@@ -2656,6 +2657,10 @@
     <string name="rule_icon_order">Tant que « %1$s » est activé, sa disposition place les icônes. Ceci ne trie que celles sans place attribuée : %2$s</string>
     <string name="rule_repeated">Affiché en double</string>
     <string name="rule_repeated_rows">« %1$s » affiche les mêmes valeurs : %2$s</string>
+    <string name="rule_needs">Activez d’abord « %1$s »</string>
+    <string name="rule_battery_control_center">Le réglage actuel de « %1$s » ne s’en sert pas : ceci ne change que le centre de contrôle</string>
+    <string name="rule_battery_status_bar">Le réglage actuel de « %1$s » ne s’en sert pas : ceci ne change que la barre d’état</string>
+    <string name="rule_centered_date">« %1$s » est rempli : c’est lui qu’affiche le volet de notifications</string>
     <string name="rule_icon_off">« %1$s » est désactivé dans « Icônes affichées » : ceci n’a donc aucun effet visible. Tout revient dès que l’icône est activée.</string>
     <string name="rule_icon_off_status_bar">« %1$s » est désactivé pour la barre d’état dans « Icônes affichées » : ceci ne change donc que le centre de contrôle</string>
     <string name="font_weight_elsewhere">Se règle dans « %1$s »</string>

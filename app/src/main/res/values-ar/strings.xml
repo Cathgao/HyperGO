@@ -661,7 +661,7 @@
     <string name="patterns">الصيغ</string>
     <string name="status_bar_time">الوقت في شريط الحالة</string>
     <string name="large_notification_shade_clock">الساعة الكبيرة في مركز الإشعارات</string>
-    <string name="date_format">صيغة التاريخ</string>
+    <string name="date_format">التاريخ في لوحة الإشعارات</string>
     <string name="date_pattern_hint">EEE، d MMM</string>
     <string name="landscape_time">الوقت في الوضع الأفقي</string>
     <string name="control_center_date">التاريخ في مركز التحكم</string>
@@ -2111,7 +2111,7 @@
     <string name="fused_sample_performance">وضع الأداء</string>
     <string name="fused_performance_color">تغيير لون الإطار في وضع الأداء</string>
     <string name="fused_performance_color_value">لون الإطار في وضع الأداء</string>
-    <string name="shade_date_format">تنسيق تاريخ لوحة الإشعارات</string>
+    <string name="shade_date_format">التاريخ عند توسيط الساعة</string>
     <string name="five_ga_style">تخصيص حرف A في 5GA</string>
     <string name="five_ga_summary">عدّل حرف A فقط في 5GA و5G-A مع إبقاء 5G كما هو</string>
     <string name="five_ga_size">حجم حرف A</string>
@@ -2287,6 +2287,7 @@
     <string name="fly_outside_hint">النافذة التي صغّرتها تبقى مفتوحة</string>
     <string name="fly_tools">اضغط مطولًا على الشريط للأدوات</string>
     <string name="fly_tools_hint">كتم الصوت أو الحجم الافتراضي أو الطي أو التصغير أو ملء الشاشة</string>
+    <string name="fly_scale_for">نوافذ الزوايا والفهرس والفتح الخفيف</string>
     <string name="fly_scale">الحجم الأولي</string>
     <string name="fly_style">الشكل والحركة</string>
     <string name="fly_icon">حجم الأيقونات</string>
@@ -2656,6 +2657,10 @@
     <string name="rule_icon_order">أثناء تشغيل «%1$s» يحدد تخطيطه أماكن الأيقونات. ولا يرتب هذا إلا الأيقونات التي ليس لها مكان محدد: %2$s</string>
     <string name="rule_repeated">معروض مرتين</string>
     <string name="rule_repeated_rows">يعرض «%1$s» القيم نفسها: %2$s</string>
+    <string name="rule_needs">شغّل «%1$s» أولًا</string>
+    <string name="rule_battery_control_center">لا يستخدمه «%1$s» الحالي، لذا يؤثر في مركز التحكم فقط</string>
+    <string name="rule_battery_status_bar">لا يستخدمه «%1$s» الحالي، لذا يؤثر في شريط الحالة فقط</string>
+    <string name="rule_centered_date">تم ملء «%1$s»، وهو ما يظهر في لوحة الإشعارات</string>
     <string name="rule_icon_off">«%1$s» متوقف ضمن «الرموز الظاهرة»، لذا لا يظهر أثر لهذا الإعداد. ويعود تلقائيًا عند تشغيله</string>
     <string name="rule_icon_off_status_bar">«%1$s» متوقف في شريط الحالة ضمن «الرموز الظاهرة»، لذا يؤثر هذا في مركز التحكم فقط</string>
     <string name="font_weight_elsewhere">يُضبط في «%1$s»</string>
