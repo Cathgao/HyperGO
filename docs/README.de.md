@@ -22,7 +22,7 @@
 
 Ein LSPosed-Modul für HyperOS 4, das Statusleiste, HyperIsland, Gesten und System-Apps verändert. Jede Funktion hat ihren eigenen Schalter
 
-**[Download](https://github.com/EggFine/HyperGO/releases)** &emsp; [Website](https://hypergo.eggfine.com/de) &emsp; [Funktionen](#funktionen) &emsp; [Installation](#installation) &emsp; [Häufige Fragen](#häufige-fragen) &emsp; [Feedback](https://github.com/EggFine/HyperGO/issues/new/choose)
+**[Download](https://github.com/EggFine/HyperGO/releases)** &emsp; [Website](https://hypergo.eggfine.com/de) &emsp; [Funktionen](#funktionen) &emsp; [Installation](#installation) &emsp; [Häufige Fragen](#häufige-fragen) &emsp; [Feedback](https://github.com/EggFine/HyperGO/issues/new/choose) &emsp; [Unterstützen](https://hypergo.eggfine.com/de/sponsor)
 
 </div>
 

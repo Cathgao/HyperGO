@@ -22,7 +22,7 @@
 
 为 HyperOS 4 制作的 LSPosed 模块：改状态栏、超级岛、桌面手势和系统应用，每一项都能单独开关
 
-**[下载](https://github.com/EggFine/HyperGO/releases)** &emsp; [官网](https://hypergo.eggfine.com) &emsp; [功能](#功能) &emsp; [安装](#安装) &emsp; [常见问题](#常见问题) &emsp; [反馈](https://github.com/EggFine/HyperGO/issues/new/choose)
+**[下载](https://github.com/EggFine/HyperGO/releases)** &emsp; [官网](https://hypergo.eggfine.com) &emsp; [功能](#功能) &emsp; [安装](#安装) &emsp; [常见问题](#常见问题) &emsp; [反馈](https://github.com/EggFine/HyperGO/issues/new/choose) &emsp; [捐赠](https://hypergo.eggfine.com/sponsor)
 
 </div>
 

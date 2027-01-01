@@ -22,7 +22,7 @@
 
 An LSPosed module for HyperOS 4 that changes the status bar, HyperIsland, gestures and system apps. Every feature has its own switch
 
-**[Download](https://github.com/EggFine/HyperGO/releases)** &emsp; [Website](https://hypergo.eggfine.com/en) &emsp; [Features](#features) &emsp; [Installation](#installation) &emsp; [Questions](#questions) &emsp; [Feedback](https://github.com/EggFine/HyperGO/issues/new/choose)
+**[Download](https://github.com/EggFine/HyperGO/releases)** &emsp; [Website](https://hypergo.eggfine.com/en) &emsp; [Features](#features) &emsp; [Installation](#installation) &emsp; [Questions](#questions) &emsp; [Feedback](https://github.com/EggFine/HyperGO/issues/new/choose) &emsp; [Support](https://hypergo.eggfine.com/en/sponsor)
 
 </div>
 

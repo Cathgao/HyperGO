@@ -22,7 +22,7 @@
 
 HyperOS 4용 LSPosed 모듈입니다. 상태 표시줄, HyperIsland, 제스처, 시스템 앱을 바꾸며, 기능마다 따로 켜고 끌 수 있습니다
 
-**[다운로드](https://github.com/EggFine/HyperGO/releases)** &emsp; [공식 사이트](https://hypergo.eggfine.com/ko) &emsp; [기능](#기능) &emsp; [설치](#설치) &emsp; [자주 묻는 질문](#자주-묻는-질문) &emsp; [피드백](https://github.com/EggFine/HyperGO/issues/new/choose)
+**[다운로드](https://github.com/EggFine/HyperGO/releases)** &emsp; [공식 사이트](https://hypergo.eggfine.com/ko) &emsp; [기능](#기능) &emsp; [설치](#설치) &emsp; [자주 묻는 질문](#자주-묻는-질문) &emsp; [피드백](https://github.com/EggFine/HyperGO/issues/new/choose) &emsp; [후원](https://hypergo.eggfine.com/ko/sponsor)
 
 </div>
 

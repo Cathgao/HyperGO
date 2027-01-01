@@ -22,7 +22,7 @@
 
 Un module LSPosed pour HyperOS 4 qui modifie la barre d’état, HyperIsland, les gestes et les applis système. Chaque fonction a son propre interrupteur
 
-**[Télécharger](https://github.com/EggFine/HyperGO/releases)** &emsp; [Site officiel](https://hypergo.eggfine.com/fr) &emsp; [Fonctions](#fonctions) &emsp; [Installation](#installation) &emsp; [Questions fréquentes](#questions-fréquentes) &emsp; [Commentaires](https://github.com/EggFine/HyperGO/issues/new/choose)
+**[Télécharger](https://github.com/EggFine/HyperGO/releases)** &emsp; [Site officiel](https://hypergo.eggfine.com/fr) &emsp; [Fonctions](#fonctions) &emsp; [Installation](#installation) &emsp; [Questions fréquentes](#questions-fréquentes) &emsp; [Commentaires](https://github.com/EggFine/HyperGO/issues/new/choose) &emsp; [Soutenir](https://hypergo.eggfine.com/fr/sponsor)
 
 </div>
 

@@ -24,7 +24,7 @@
 
 وحدة LSPosed لنظام HyperOS 4 تغيّر شريط الحالة وHyperIsland والإيماءات وتطبيقات النظام، ولكل ميزة مفتاحها الخاص
 
-**[تنزيل](https://github.com/EggFine/HyperGO/releases)** &emsp; [الموقع الرسمي](https://hypergo.eggfine.com/ar) &emsp; [الميزات](#الميزات) &emsp; [التثبيت](#التثبيت) &emsp; [أسئلة شائعة](#أسئلة-شائعة) &emsp; [الملاحظات](https://github.com/EggFine/HyperGO/issues/new/choose)
+**[تنزيل](https://github.com/EggFine/HyperGO/releases)** &emsp; [الموقع الرسمي](https://hypergo.eggfine.com/ar) &emsp; [الميزات](#الميزات) &emsp; [التثبيت](#التثبيت) &emsp; [أسئلة شائعة](#أسئلة-شائعة) &emsp; [الملاحظات](https://github.com/EggFine/HyperGO/issues/new/choose) &emsp; [ادعمنا](https://hypergo.eggfine.com/ar/sponsor)
 
 </div>
 

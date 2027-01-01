@@ -22,7 +22,7 @@
 
 HyperOS 4 用の LSPosed モジュールです。ステータスバー、HyperIsland、ジェスチャー、システムアプリを変更でき、機能ごとにオンとオフを切り替えられます
 
-**[ダウンロード](https://github.com/EggFine/HyperGO/releases)** &emsp; [公式サイト](https://hypergo.eggfine.com/ja) &emsp; [機能](#機能) &emsp; [インストール](#インストール) &emsp; [よくある質問](#よくある質問) &emsp; [フィードバック](https://github.com/EggFine/HyperGO/issues/new/choose)
+**[ダウンロード](https://github.com/EggFine/HyperGO/releases)** &emsp; [公式サイト](https://hypergo.eggfine.com/ja) &emsp; [機能](#機能) &emsp; [インストール](#インストール) &emsp; [よくある質問](#よくある質問) &emsp; [フィードバック](https://github.com/EggFine/HyperGO/issues/new/choose) &emsp; [支援](https://hypergo.eggfine.com/ja/sponsor)
 
 </div>
 
