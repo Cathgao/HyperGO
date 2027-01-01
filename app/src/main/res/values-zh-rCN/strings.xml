@@ -2235,6 +2235,7 @@
     <string name="fly_coin_tossing">翻转中…</string>
     <string name="fly_corner">边角快捷小窗</string>
     <string name="fly_corner_hint">从底部两角斜向内滑，滑到应用松手打开小窗。点省略号查看全部应用</string>
+    <string name="fly_app_list">全部应用</string>
     <string name="fly_index">桌面侧边索引</string>
     <string name="fly_index_hint">在桌面边缘上下滑到首字母，移到图标上松手打开</string>
     <string name="fly_light">轻量打开</string>

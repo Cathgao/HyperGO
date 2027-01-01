@@ -2235,6 +2235,7 @@
     <string name="fly_coin_tossing">회전 중…</string>
     <string name="fly_corner">모서리 바로가기</string>
     <string name="fly_corner_hint">아래 모서리에서 대각선으로 밀고 앱에서 놓으면 작은 창으로 열립니다. 점을 누르면 전체 앱이 표시됩니다</string>
+    <string name="fly_app_list">전체 앱</string>
     <string name="fly_index">홈 화면 색인</string>
     <string name="fly_index_hint">홈 화면 가장자리에서 초성이나 글자를 고르고 아이콘에서 놓으세요</string>
     <string name="fly_light">작은 창으로 열기</string>

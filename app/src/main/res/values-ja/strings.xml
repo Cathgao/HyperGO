@@ -2235,6 +2235,7 @@
     <string name="fly_coin_tossing">回転中…</string>
     <string name="fly_corner">コーナー小窓</string>
     <string name="fly_corner_hint">下隅から斜めにスワイプし、アプリの上で離すと小窓で開きます。… で全アプリを表示</string>
+    <string name="fly_app_list">すべてのアプリ</string>
     <string name="fly_index">ホーム画面の索引</string>
     <string name="fly_index_hint">ホーム画面の端を上下に滑って頭文字を選び、アイコン上で離します</string>
     <string name="fly_light">小窓で開く</string>

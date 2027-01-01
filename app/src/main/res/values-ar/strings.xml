@@ -2235,6 +2235,7 @@
     <string name="fly_coin_tossing">تدور…</string>
     <string name="fly_corner">اختصارات الزوايا</string>
     <string name="fly_corner_hint">اسحب قطريًا من زاوية سفلية وأفلت فوق تطبيق. اضغط على النقاط لعرض كل التطبيقات</string>
+    <string name="fly_app_list">كل التطبيقات</string>
     <string name="fly_index">فهرس الشاشة الرئيسية</string>
     <string name="fly_index_hint">اسحب بمحاذاة حافة الشاشة الرئيسية لاختيار حرف ثم أفلت فوق الأيقونة</string>
     <string name="fly_light">فتح في نافذة خفيفة</string>

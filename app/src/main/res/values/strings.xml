@@ -2235,6 +2235,7 @@
     <string name="fly_coin_tossing">Flipping…</string>
     <string name="fly_corner">Corner shortcuts</string>
     <string name="fly_corner_hint">Swipe diagonally in from a bottom corner and release on an app. Tap the dots for all apps.</string>
+    <string name="fly_app_list">All apps</string>
     <string name="fly_index">Home screen index</string>
     <string name="fly_index_hint">Slide along a home screen edge to a letter, then release on an icon.</string>
     <string name="fly_light">Open in a light window</string>

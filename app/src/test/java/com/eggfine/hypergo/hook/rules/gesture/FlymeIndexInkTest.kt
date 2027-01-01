@@ -40,4 +40,10 @@ class FlymeIndexInkTest {
         assertTrue(IndexInk.isBlack(bright = false, dim = 70, backdrop = 0xFFFFFF))
         assertFalse("above an app", IndexInk.isBlack(bright = false, dim = 45, backdrop = 0))
     }
+
+    @Test fun allAppsStandInFourColumnsOnAPhone() {
+        for (width in listOf(320f, 360f, 411f, 480f)) assertEquals("$width", 4, FlymeAppList.columns(width))
+        assertEquals("on its side", 8, FlymeAppList.columns(914f))
+        assertEquals("a tablet", 7, FlymeAppList.columns(800f))
+    }
 }

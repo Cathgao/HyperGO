@@ -92,6 +92,8 @@ internal class FlymePalette(context: Context) : View(context) {
     private val fade = Paint().apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_IN) }
     var onPick: (PanelApp, Boolean, Int, Int) -> Unit = { _, _, _, _ -> }
     var onDismiss: () -> Unit = {}
+    /** The dots after the last app of the corner. */
+    var onMore: () -> Unit = {}
     /** Whether the wallpaper behind the index is bright. Null while there is an app behind it. */
     var brightWallpaper: Boolean? = null
         set(value) {
@@ -317,7 +319,7 @@ internal class FlymePalette(context: Context) : View(context) {
             onPick(app, small, (pt.x * dp).roundToInt(), ((pt.y + (grid?.takeIf { !corner }?.drift(scroll) ?: 0f)) * dp).roundToInt())
         } else if (more && i == entries.size) {
             select(-1)
-            present(apps, config, FlymeEdge.Kind.INDEX, right, 0f)
+            onMore()
         } else onDismiss()
     }
 
