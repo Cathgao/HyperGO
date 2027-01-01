@@ -570,10 +570,16 @@
     <string name="clock_segments_summary">لكل جزء حجمه وسماكته ولونه وموضعه وخلفيته</string>
     <string name="segment_empty">(فارغ)</string>
     <string name="segment_add">إضافة جزء</string>
+    <string name="segment_order">تغيير الترتيب</string>
     <string name="segment_edit">تعديل الجزء</string>
     <string name="segment_delete">حذف</string>
+    <string name="segment_duplicate">تكرار الجزء</string>
+    <string name="segment_duplicated">تم النسخ، وأنت تعدّل النسخة الآن</string>
     <string name="segment_text_hint">نص و{متغيرات}</string>
     <string name="segment_invalid_token">%1$s ليس متغيرًا ولا تنسيق تاريخ</string>
+    <string name="segment_unclosed_token">يوجد قوس «{» بلا قوس «}» يقابله</string>
+    <string name="segment_text_unsaved">لم يُحفظ. يبقى النص السابق مستخدمًا حتى يُصحَّح الخطأ</string>
+    <string name="segment_text_discarded">في النص خطأ، لذلك لم يُحفظ التغيير</string>
     <string name="segment_weather_hint">من تطبيق الطقس من Xiaomi، والمعروض هنا مثال. يبقى الطقس مخفيًا ما دام التطبيق بلا بيانات</string>
     <string name="weather_sample">مشمس</string>
     <string name="segment_weight">السماكة</string>
@@ -1550,7 +1556,7 @@
     <string name="run_restart_app">إعادة تشغيل %1$s</string>
     <string name="run_paused_title">متوقف مؤقتًا في %1$s</string>
     <string name="run_paused_details">تعطّل %1$s مرات خلال دقائق. يبقى HyperGO خارجًا ليظل الهاتف قابلًا للاستخدام.</string>
-    <string name="run_paused_system_details">فشل بدء الهاتف %1$s مرات متتالية. لا يعدّل HyperGO النظام حتى يتمكن من البدء.</string>
+    <string name="run_paused_system_details">تعذّر بدء النظام أو تعطّل %1$s مرات خلال وقت قصير. لا يعدّل HyperGO النظام حتى يعمل الهاتف.</string>
     <string name="run_resume">السماح بالتشغيل</string>
     <string name="run_resumed">يسري بعد إعادة تشغيل %1$s</string>
     <string name="run_resumed_system">يسري بعد إعادة تشغيل الهاتف</string>
@@ -1601,6 +1607,7 @@
     <string name="import_untitled">إعدادات مشتركة</string>
     <string name="import_would_change">سيتغير %1$s من الإعدادات. ألغِ تحديد ما لا تريده</string>
     <string name="import_newer">%1$s من إصدار أحدث من HyperGO وسيتم تخطيها</string>
+    <string name="import_damaged">%1$s من إعدادات هذه النسخة تالفة وسيتم تخطيها</string>
     <string name="import_change">%1$s ← %2$s</string>
     <string name="import_button">استيراد %1$s</string>
     <string name="import_excluded_icons">الأيقونات المستثناة من الجانب الأيسر</string>

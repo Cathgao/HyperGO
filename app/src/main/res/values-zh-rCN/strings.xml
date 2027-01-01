@@ -570,10 +570,16 @@
     <string name="clock_segments_summary">每一段都能单独设置字号、粗细、颜色、位置和背景</string>
     <string name="segment_empty">（空）</string>
     <string name="segment_add">添加一段</string>
+    <string name="segment_order">调整各段顺序</string>
     <string name="segment_edit">编辑这一段</string>
     <string name="segment_delete">删除</string>
+    <string name="segment_duplicate">复制这一段</string>
+    <string name="segment_duplicated">已复制，现在编辑的是新的一段</string>
     <string name="segment_text_hint">文字和 {变量}</string>
     <string name="segment_invalid_token">无法识别 %1$s，它不是变量，也不是日期格式</string>
+    <string name="segment_unclosed_token">有一个“{”还没有对应的“}”</string>
+    <string name="segment_text_unsaved">还没保存，改对之前仍使用原来的文字</string>
+    <string name="segment_text_discarded">文字有误，这次修改没有保存</string>
     <string name="segment_weather_hint">取自系统的天气应用，这里显示的是示例。天气应用没有数据时，天气会自动隐藏</string>
     <string name="weather_sample">晴</string>
     <string name="segment_weight">粗细</string>
@@ -1486,7 +1492,7 @@
     <string name="safe_mode_crash_fuse">安全模式</string>
     <string name="enable_host_crash_fuse">自动停用反复出错的功能</string>
     <string name="enable_host_crash_fuse_summary">停用后恢复系统原有行为，重开对应应用后会再次尝试</string>
-    <string name="fuse_threshold">连续出错多少次后停用</string>
+    <string name="fuse_threshold">出错多少次后停用</string>
     <string name="unit_times">次</string>
     <string name="value_times">%1$s 次</string>
     <string name="fuse_normal">正常</string>
@@ -1550,7 +1556,7 @@
     <string name="run_restart_app">重启%1$s</string>
     <string name="run_paused_title">%1$s里已暂停</string>
     <string name="run_paused_details">几分钟内崩溃了 %1$s 次。HyperGO 先停在这里，避免手机没法用。</string>
-    <string name="run_paused_system_details">手机连续 %1$s 次没能正常启动。HyperGO 先不修改系统，保证能开机。</string>
+    <string name="run_paused_system_details">系统短时间内 %1$s 次没能正常启动或中途崩溃。HyperGO 先不修改系统，保证手机能用。</string>
     <string name="run_resume">恢复运行</string>
     <string name="run_resumed">已恢复，重启%1$s后生效</string>
     <string name="run_resumed_system">已恢复，重启手机后生效</string>
@@ -1601,6 +1607,7 @@
     <string name="import_untitled">一份配置</string>
     <string name="import_would_change">有 %1$s 项会改变，不想要的可以取消勾选</string>
     <string name="import_newer">有 %1$s 项来自更新版本的 HyperGO，会跳过</string>
+    <string name="import_damaged">备份里有 %1$s 项内容不对，会跳过</string>
     <string name="import_change">%1$s → %2$s</string>
     <string name="import_button">导入 %1$s 项</string>
     <string name="import_excluded_icons">不移到左侧的图标</string>

@@ -225,6 +225,12 @@ object HookReport {
         publishSoon()
     }
 
+    /** The same for a [feature] that is only known by its id, or not at all: then the log has to do. */
+    internal fun failed(feature: String?, where: String, cause: Throwable, isStopped: Boolean) {
+        val known = feature?.let { synchronized(features) { features[it] } }
+        if (known != null) failed(known, where, cause, isStopped) else publishSoon()
+    }
+
     /** The exception and the first own line in its stack, which says where to look. */
     private fun describe(cause: Throwable): String {
         val origin = cause.stackTrace.firstOrNull { it.className.startsWith("com.eggfine.") } ?: cause.stackTrace.firstOrNull()
