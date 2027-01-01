@@ -22,6 +22,8 @@ object HookLogger {
     @Volatile
     var isDebug = false
 
+    internal val attached: XposedModule? get() = module
+
     fun attach(module: XposedModule) {
         this.module = module
     }

@@ -28,14 +28,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
-import com.eggfine.flymex.FlymeChoice
 import com.eggfine.flymex.FlymeCommand
 import com.eggfine.flymex.FlymeGroup
 import com.eggfine.flymex.FlymeToggle
 import com.eggfine.flymex.LocalFlymeTones
+import com.eggfine.hypergo.HyperGoApp
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.hook.core.GestureNavConfig
-import com.eggfine.hypergo.hook.core.MBackAction
+import com.eggfine.hypergo.hook.core.KeyAction
+import com.eggfine.hypergo.hook.core.KeyTrigger
 import com.eggfine.hypergo.hook.rules.gesture.MBackButton
 import com.eggfine.hypergo.hook.rules.gesture.MBackGesture
 import com.eggfine.hypergo.ui.designsystem.HyperGoFlymeTheme
@@ -43,6 +44,7 @@ import com.eggfine.hypergo.hook.rules.gesture.mBackInk
 import com.eggfine.hypergo.ui.designsystem.HyperGoSliderItem
 import kotlin.math.roundToInt
 import com.eggfine.hypergo.ui.designsystem.LocalHyperGoColors
+import com.eggfine.hypergo.ui.designsystem.LocalReplaceWithUndo
 import kotlinx.coroutines.delay
 
 @Composable
@@ -56,20 +58,8 @@ internal fun MBackCard(nav: GestureNavConfig, onUpdate: UpdateSystem, showSwitch
         )
         if (nav.mBackEnabled) {
             MBackPreview(nav)
-            val actions = FlymeActions
-            val names = actions.map { stringResource(it.labelRes) }
-            FlymeChoice(
-                title = stringResource(R.string.mback_tap),
-                options = names,
-                selectedIndex = actions.indexOf(nav.mBackTap),
-                onSelectedIndexChange = { i -> onUpdate.gestureNav { it.copy(mBackTap = actions[i]) } }
-            )
-            FlymeChoice(
-                title = stringResource(R.string.mback_hold),
-                options = names,
-                selectedIndex = actions.indexOf(nav.mBackHold),
-                onSelectedIndexChange = { i -> onUpdate.gestureNav { it.copy(mBackHold = actions[i]) } }
-            )
+            ActionRows(KeyTrigger.MBACK_TAP, nav.mBackTap, { v -> onUpdate.gestureNav { it.copy(mBackTap = v) } })
+            ActionRows(KeyTrigger.MBACK_HOLD, nav.mBackHold, { v -> onUpdate.gestureNav { it.copy(mBackHold = v) } })
             FlymeToggle(
                 title = stringResource(R.string.mback_haptics),
                 checked = nav.mBackHaptics,
@@ -92,25 +82,21 @@ internal fun MBackCard(nav: GestureNavConfig, onUpdate: UpdateSystem, showSwitch
                 unitSuffix = "dp", isInteger = true, valueLabel = { "${it.roundToInt()} dp" },
                 onValueChangeFinished = { v -> onUpdate.gestureNav { it.copy(mBackWidth = v.roundToInt()) } }
             )
-            if (nav.mBackTap != MBackAction.BACK || nav.mBackHold != MBackAction.ASSISTANT ||
+            if (nav.mBackTap != KeyTrigger.MBACK_TAP.standard || nav.mBackHold != KeyTrigger.MBACK_HOLD.standard ||
                 !nav.mBackHaptics || nav.mBackWidth != 80 || nav.mBackHoldMs != 0) {
+                val replace = LocalReplaceWithUndo.current
                 FlymeCommand(stringResource(R.string.restore_defaults)) {
-                    onUpdate.gestureNav {
-                        it.copy(mBackTap = MBackAction.BACK, mBackHold = MBackAction.ASSISTANT,
-                            mBackHaptics = true, mBackHoldMs = 0, mBackWidth = 80)
+                    replace(HyperGoApp.str(R.string.setting_restored_to_default, HyperGoApp.str(R.string.mback_title))) {
+                        onUpdate.gestureNav {
+                            it.copy(mBackTap = KeyTrigger.MBACK_TAP.standard, mBackHold = KeyTrigger.MBACK_HOLD.standard,
+                                mBackHaptics = true, mBackHoldMs = 0, mBackWidth = 80)
+                        }
                     }
                 }
             }
         }
     }
 }
-
-private val FlymeActions = listOf(
-    MBackAction.BACK, MBackAction.HOME, MBackAction.RECENTS,
-    MBackAction.NOTIFICATIONS, MBackAction.CONTROL_CENTER, MBackAction.LOCK,
-    MBackAction.SCREENSHOT, MBackAction.ASSISTANT, MBackAction.RECOGNIZE_SCREEN,
-    MBackAction.CORNER, MBackAction.INDEX, MBackAction.HOVER, MBackAction.FREEFORM, MBackAction.NONE
-)
 
 @Composable
 private fun MBackPreview(nav: GestureNavConfig) {
@@ -124,8 +110,8 @@ private fun MBackPreview(nav: GestureNavConfig) {
     val colors = LocalHyperGoColors.current
     val hint = stringResource(R.string.mback_preview)
     val feedback = when (result) {
-        MBackGesture.Trigger.TAP -> stringResource(R.string.mback_tap) + " → " + stringResource(nav.mBackTap.labelRes)
-        MBackGesture.Trigger.HOLD -> stringResource(R.string.mback_hold) + " → " + stringResource(nav.mBackHold.labelRes)
+        MBackGesture.Trigger.TAP -> stringResource(R.string.mback_tap) + " → " + stringResource(nav.mBackTap.action.labelRes)
+        MBackGesture.Trigger.HOLD -> stringResource(R.string.mback_hold) + " → " + stringResource(nav.mBackHold.action.labelRes)
         null -> hint
     }
     Box(
@@ -148,7 +134,7 @@ private fun MBackPreview(nav: GestureNavConfig) {
                 view.holdTime = nav.mBackTimeout
                 view.isHapticFeedbackEnabled = nav.mBackHaptics
                 view.setOnClickListener {
-                    if (nav.mBackTap != MBackAction.NONE) it.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                    if (nav.mBackTap.action != KeyAction.NONE) it.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
                     result = MBackGesture.Trigger.TAP
                 }
                 view.setOnLongClickListener {

@@ -82,6 +82,9 @@ object SettingRules {
             listOf(R.string.fly_scale).takeIf { system.flyme.windowLook && system.flyme.windowScale > 0 }
         },
 
+        // mBack draws a bar of its own in place of this one, and has its own gestures.
+        SettingRule(HyperGoSubPage.GESTURE_BAR, HyperGoSubPage.FLYME, R.string.mback_title) { BAR_ROWS.takeIf { system.gestureNav.mBackEnabled } },
+
         // CcGrid takes the layout of Flyme before any other.
         SettingRule(HyperGoSubPage.CC_LAYOUT, HyperGoSubPage.FLYME, R.string.fly_cc_on) { wholePage(system.notifCc.ccFlyme) },
         SettingRule(HyperGoSubPage.NOTIF_CONTROL_CENTER, HyperGoSubPage.FLYME, R.string.fly_cc_on, hasNotice = false) {
@@ -167,7 +170,7 @@ object SettingRules {
     )
 
     /** The battery values that a text of the two rows shows as well. */
-    private fun repeatedValues(statusBar: StatusBarConfig): List<Int>? {
+    internal fun repeatedValues(statusBar: StatusBarConfig): List<Int>? {
         if (!statusBar.dualRowEnabled || !statusBar.batteryDetailEnabled) return null
         val texts = statusBar.dualRowLayout.texts.values
         fun isThere(token: String) = texts.any { "{$token" in it }
@@ -219,9 +222,23 @@ object SettingRules {
             resources.getString(R.string.rule_will_pause_line, names, resources.getString(rule.ownerTitle))
         }.joinToString("\n")
 
+    /** Switches in use in [before] that are off in [after], which the user would not expect of something that turns settings on. */
+    fun turnedOff(before: ConfigSnapshot, after: ConfigSnapshot): List<SettingEntry> =
+        SettingCatalog.entries.filter { entry -> entry.isInUse(before) && entry.switch?.run { isOn(before) && !isOn(after) } == true }
+
+    /** [turnedOff] in words, with the page of each switch; empty when there is nothing to say. */
+    fun turnedOffText(resources: Resources, before: ConfigSnapshot, after: ConfigSnapshot): String =
+        turnedOff(before, after).groupBy { it.page }.map { (page, entries) ->
+            resources.getString(R.string.setting_group_value, resources.getString(page.titleRes), entries.map { it.titleRes }.names(resources))
+        }.joinToString("\n")
+
     private fun wholePage(applies: Boolean): List<Int>? = if (applies) emptyList() else null
 
     private val TILE_ROWS = listOf(R.string.cc_edit_tile_widths, R.string.tiles_per_row)
+    private val BAR_ROWS = listOf(
+        R.string.hide_bottom_gesture_bar, R.string.gesture_bar_lift, R.string.gesture_bar_bounce,
+        R.string.custom_gesture_bar_size_and_opacity, R.string.custom_gesture_bar_colors
+    )
     private val BATTERY_ROWS = listOf(
         R.string.status_bar_battery_style, R.string.control_center_battery_style, R.string.hide_charging_bolt,
         R.string.swap_icon_and_percentage, R.string.percent_sign_percent, R.string.battery_icon_size,

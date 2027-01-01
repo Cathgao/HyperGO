@@ -37,7 +37,7 @@ object SystemBridge {
     private val serverTempReader by lazy { HardwareTempReader(keepOpen = false) }
 
     /** A binder reply has to stay well below 1 MB, so reports are read one by one. */
-    private const val MAX_REPORT_CHARS = 48 * 1024
+    internal const val MAX_REPORT_CHARS = 48 * 1024
     private const val MAX_REPORTS = 160
 
     /** Answers a call, or returns `false` to leave it to the window service. */

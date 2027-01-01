@@ -11,10 +11,16 @@ object ModuleScopes {
 
     private const val SYSTEM = "system"
 
-    /** LSPosed cannot select an app that is not there. The manifest makes all of them visible to HyperGO. */
-    private val installed: Set<String> by lazy {
+    @Volatile
+    private var known: Set<String>? = null
+
+    /** LSPosed cannot select an app that is not there. */
+    private val installed: Set<String> get() = known ?: readInstalled()
+
+    /** Looks for all of them, also those that are disabled. The manifest makes them visible to HyperGO. Takes a moment. */
+    fun readInstalled(): Set<String> {
         val context = HyperGoApp.instance
-        SystemModuleCatalog.declaredScopes.map { it.first }.filterTo(HashSet()) { it == SYSTEM || context.isInstalled(it) }
+        return SystemModuleCatalog.declaredScopes.map { it.first }.filterTo(HashSet()) { it == SYSTEM || context.isInstalled(it) }.also { known = it }
     }
 
     /** Looks for all of them, which takes a moment. */

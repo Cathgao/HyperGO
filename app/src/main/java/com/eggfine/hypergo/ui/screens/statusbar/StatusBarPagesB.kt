@@ -8,8 +8,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.eggfine.hypergo.R
+import com.eggfine.hypergo.hook.core.KeyTrigger
 import com.eggfine.hypergo.hook.core.StatusBarConfig
-import com.eggfine.hypergo.hook.core.StatusBarTapAction
 import com.eggfine.hypergo.ui.designsystem.HyperGoCard
 import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
 import com.eggfine.hypergo.ui.designsystem.HyperGoDropdownItem
@@ -20,6 +20,7 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoStatusBarLivePreview
 import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoVisualStyleSelector
 import com.eggfine.hypergo.ui.designsystem.rememberNetSpeedStyleOptions
+import com.eggfine.hypergo.ui.screens.modules.ActionRows
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -150,19 +151,9 @@ fun TapGesturesPage(
         item {
             HyperGoSectionTitle(stringResource(R.string.status_bar_tap_gestures))
             HyperGoCard {
-                HyperGoDropdownItem(
-                    title = stringResource(R.string.tap_empty_area),
-                    options = StatusBarTapAction.entries.map { stringResource(it.labelRes) },
-                    selectedIndex = config.gestureSingleTapAction,
-                    onSelectedIndexChange = { idx -> onUpdate { it.copy(gestureSingleTapAction = idx) } }
-                )
+                ActionRows(KeyTrigger.STATUS_TAP, config.gestureSingleTap, { v -> onUpdate { it.copy(gestureSingleTap = v) } })
                 HyperGoDivider()
-                HyperGoDropdownItem(
-                    title = stringResource(R.string.double_tap_empty_area),
-                    options = StatusBarTapAction.entries.map { stringResource(it.labelRes) },
-                    selectedIndex = config.gestureDoubleTapAction,
-                    onSelectedIndexChange = { idx -> onUpdate { it.copy(gestureDoubleTapAction = idx) } }
-                )
+                ActionRows(KeyTrigger.STATUS_DOUBLE_TAP, config.gestureDoubleTap, { v -> onUpdate { it.copy(gestureDoubleTap = v) } })
             }
         }
     }

@@ -47,7 +47,9 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
 import com.eggfine.hypergo.ui.designsystem.LocalHighlightedRow
 import com.eggfine.hypergo.ui.designsystem.LocalHyperGoColors
 import com.eggfine.hypergo.ui.designsystem.LocalHyperGoFeedback
+import com.eggfine.hypergo.ui.designsystem.LocalReplaceWithUndo
 import com.eggfine.hypergo.ui.designsystem.LocalUiStyle
+import com.eggfine.hypergo.ui.preview.PreviewScene
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -86,7 +88,7 @@ fun StatusBarLayoutPage(
     HyperGoPageList(
         contentPadding = contentPadding,
         modifier = modifier,
-        pinned = { HyperGoStatusBarLivePreview(config = config) }
+        pinned = { HyperGoStatusBarLivePreview(config = config, scene = PreviewScene.ICONS_AND_NOTIFICATIONS) }
     ) {
         item {
             HyperGoSectionTitle(stringResource(R.string.row_adjustments))
@@ -247,12 +249,13 @@ fun IconArrangementPage(
     onUpdate: ((StatusBarConfig) -> StatusBarConfig) -> Unit
 ) {
     var expandOrder by remember { mutableStateOf(false) }
+    val replace = LocalReplaceWithUndo.current
     val slotLabelMap = StatusBarCatalog.allIconSlots.associate { it.slot to stringResource(it.labelRes) }
 
     HyperGoPageList(
         contentPadding = contentPadding,
         modifier = modifier,
-        pinned = { HyperGoStatusBarLivePreview(config = config) }
+        pinned = { HyperGoStatusBarLivePreview(config = config, scene = PreviewScene.ICONS) }
     ) {
         item {
             HyperGoSectionTitle(stringResource(R.string.custom_order))
@@ -297,7 +300,11 @@ fun IconArrangementPage(
                         HyperGoDivider()
                         HyperGoActionItem(
                             title = stringResource(R.string.restore_default_order),
-                            onClick = { onUpdate { it.copy(iconCustomOrder = StatusBarCatalog.defaultIconOrder) } }
+                            onClick = {
+                                replace(HyperGoApp.str(R.string.setting_restored_to_default, HyperGoApp.str(R.string.custom_order))) {
+                                    onUpdate { it.copy(iconCustomOrder = StatusBarCatalog.defaultIconOrder) }
+                                }
+                            }
                         )
                     }
                 }
@@ -373,7 +380,11 @@ fun IconArrangementPage(
                     HyperGoDivider()
                     HyperGoActionItem(
                         title = stringResource(R.string.restore_default_priority),
-                        onClick = { onUpdate { it.copy(compoundIconPriority = StatusBarCatalog.defaultCompoundPriority) } }
+                        onClick = {
+                            replace(HyperGoApp.str(R.string.setting_restored_to_default, HyperGoApp.str(R.string.combined_icon_priority))) {
+                                onUpdate { it.copy(compoundIconPriority = StatusBarCatalog.defaultCompoundPriority) }
+                            }
+                        }
                     )
                 }
             }
@@ -402,7 +413,7 @@ fun IconVisibilityPage(
     HyperGoPageList(
         contentPadding = contentPadding,
         modifier = modifier,
-        pinned = { HyperGoStatusBarLivePreview(config = config) }
+        pinned = { HyperGoStatusBarLivePreview(config = config, scene = PreviewScene.ICONS) }
     ) {
         val place = ICON_PLACES[targetTab]
         val hiddenSlots = if (targetTab == 0) config.hiddenStatusBarSlots else config.hiddenControlCenterSlots

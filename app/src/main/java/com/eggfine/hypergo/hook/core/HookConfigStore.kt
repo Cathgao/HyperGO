@@ -14,28 +14,45 @@ import java.util.concurrent.atomic.AtomicBoolean
  * Read-only reactive configuration & Remote File wrapper for hooked target processes.
  * Holds a strong reference to its preference change listener to prevent GC.
  */
-class HookConfigStore(private val module: XposedModule) {
+class HookConfigStore private constructor(private val module: XposedModule, private val shared: HookConfigStore?) {
+    constructor(module: XposedModule) : this(module, null)
+
     private var prefs: SharedPreferences? = null
+
+    /** For one feature that kept failing. It takes that for HyperGO being paused and puts everything back. */
+    @Volatile
+    private var isStopped = false
 
     @Volatile
     var moduleEnabled: Boolean = true
+        get() = if (shared == null) field else shared.moduleEnabled && !isStopped
         private set
 
     @Volatile
     var debugLogEnabled: Boolean = false
+        get() = shared?.debugLogEnabled ?: field
         private set
 
     /** What applies right now: the defaults while HyperGO is paused, so that no hook goes on with a saved setting. */
     @Volatile
     var statusBar: StatusBarConfig = StatusBarConfig()
+        get() = if (shared == null || isStopped) field else shared.statusBar
         private set
 
+    /** The same for everything else. What HyperGO itself goes by while it is paused stays as it was saved. */
     @Volatile
     var system: SystemModulesConfig = SystemModulesConfig()
+        get() = shared?.system ?: field
         private set
 
-    private val changeListeners = CopyOnWriteArrayList<(StatusBarConfig) -> Unit>()
-    private val systemChangeListeners = CopyOnWriteArrayList<(SystemModulesConfig) -> Unit>()
+    private class Listener<T>(val store: HookConfigStore, val call: (T) -> Unit)
+
+    /** All of them are in the store that is shared, in the order they came. */
+    private val changeListeners = CopyOnWriteArrayList<Listener<StatusBarConfig>>()
+    private val systemChangeListeners = CopyOnWriteArrayList<Listener<SystemModulesConfig>>()
+
+    /** What features that were stopped take out of the settings of the others. */
+    private val switchedOff = CopyOnWriteArrayList<(StatusBarConfig) -> StatusBarConfig>()
 
     private val isReloadQueued = AtomicBoolean()
 
@@ -51,6 +68,7 @@ class HookConfigStore(private val module: XposedModule) {
 
     /** Set before any change can arrive. */
     var isSystemServer = false
+        get() = shared?.isSystemServer ?: field
 
     /** Called for every key that was stored, up to several hundred at once. Reading takes them all in. */
     private val listener = SharedPreferences.OnSharedPreferenceChangeListener { sp, _ ->
@@ -69,19 +87,43 @@ class HookConfigStore(private val module: XposedModule) {
         // Pausing only changes MODULE_ENABLED. Stop active views and restore the saved
         // configuration on resume even when no individual status bar preference changed.
         if (wasEnabled != moduleEnabled || sbSnapshot != oldStatusBar) {
-            for (cb in changeListeners) runCatching { cb(sbSnapshot) }.onFailure(::noteFailure)
+            for (it in changeListeners) if (!it.store.isStopped) runCatching { it.call(sbSnapshot) }.onFailure(::noteFailure)
         }
         val sysSnapshot = system
         if (wasEnabled != moduleEnabled || sysSnapshot != oldSystem) {
-            for (cb in systemChangeListeners) runCatching { cb(sysSnapshot) }.onFailure(::noteFailure)
+            for (it in systemChangeListeners) if (!it.store.isStopped) runCatching { it.call(sysSnapshot) }.onFailure(::noteFailure)
         }
+    }
+
+    /** The same settings for a single feature, which can be stopped without the others. */
+    fun forFeature(): HookConfigStore = HookConfigStore(module, shared ?: this)
+
+    /**
+     * Stops the feature this is for, until the process starts again: as if HyperGO was paused for it alone.
+     * The others see the settings after [switchOff], as some of them make room for it. Main thread only.
+     */
+    fun stop(switchOff: (StatusBarConfig) -> StatusBarConfig) {
+        val all = shared ?: return
+        if (isStopped) return
+        val wasEnabled = all.moduleEnabled
+        isStopped = true
+        if (wasEnabled) {
+            for (it in all.changeListeners) if (it.store === this) runCatching { it.call(statusBar) }.onFailure(::noteFailure)
+            for (it in all.systemChangeListeners) if (it.store === this) runCatching { it.call(system) }.onFailure(::noteFailure)
+        }
+        all.switchedOff += switchOff
+        val before = all.statusBar
+        val now = switchOff(before)
+        if (now == before) return
+        all.statusBar = now
+        for (it in all.changeListeners) if (!it.store.isStopped) runCatching { it.call(now) }.onFailure(::noteFailure)
     }
 
     private fun noteFailure(cause: Throwable) =
         HookLogger.warn(module, "config_listener_failed", "reason=${cause.javaClass.simpleName}", cause)
 
     val isRemoteBound: Boolean
-        get() = prefs != null
+        get() = (shared ?: this).prefs != null
 
     fun init() {
         if (prefs != null) return
@@ -104,12 +146,12 @@ class HookConfigStore(private val module: XposedModule) {
     }
 
     fun addOnChangeListener(callback: (StatusBarConfig) -> Unit) {
-        changeListeners.add(callback)
+        (shared ?: this).changeListeners.add(Listener(this, callback))
     }
 
     /** Also called when HyperGO is paused or goes on: [moduleEnabled] tells which. */
     fun addOnSystemChangeListener(callback: (SystemModulesConfig) -> Unit) {
-        systemChangeListeners.add(callback)
+        (shared ?: this).systemChangeListeners.add(Listener(this, callback))
     }
 
     /** Like [addOnSystemChangeListener], but settings that [select] leaves out do not matter. */
@@ -160,7 +202,7 @@ class HookConfigStore(private val module: XposedModule) {
         return {
             if (!isInstalled) {
                 isInstalled = true
-                if (feature != null) HookReport.record(feature) { install() } else install()
+                if (feature != null) HookReport.recordLate(feature, install) else install()
             }
         }
     }
@@ -217,8 +259,8 @@ class HookConfigStore(private val module: XposedModule) {
             moduleEnabled = sp.getBoolean(PrefKeys.MODULE_ENABLED, true)
             debugLogEnabled = sp.getBoolean(PrefKeys.DEBUG_LOG_ENABLED, false)
             HookLogger.isDebug = debugLogEnabled
-            statusBar = StatusBarConfig.inForce(sp)
-            system = SystemModulesConfig.fromPreferences(sp)
+            statusBar = switchedOff.fold(StatusBarConfig.inForce(sp)) { config, switchOff -> switchOff(config) }
+            system = SystemModulesConfig.inForce(sp)
             SafeModeFuse.updatePolicy(
                 isEnabled = system.engineering.safeModeFuseEnabled,
                 maxFailures = system.engineering.safeModeFuseThreshold

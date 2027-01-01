@@ -17,6 +17,7 @@ import com.eggfine.hypergo.hook.core.FusedIconStyle
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.ReflectHelper
+import com.eggfine.hypergo.hook.core.SafeModeFuse
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
@@ -40,6 +41,9 @@ import kotlin.math.ceil
 class FusedIconStrategy : HookStrategy {
     override val id: String = "statusbar_fused_icon"
     override val targetPackage: String = "com.android.systemui"
+    override val helpers: List<Class<*>> get() = listOf(StatusSignals::class.java, FusedIcons::class.java, FusedIconView::class.java)
+
+    override fun switchedOff(config: StatusBarConfig) = config.copy(fusedIconEnabled = false)
 
     private val mainHandler = Handler(Looper.getMainLooper())
     private val signalIcons: MutableSet<View> = Collections.newSetFromMap(WeakHashMap())
@@ -74,7 +78,11 @@ class FusedIconStrategy : HookStrategy {
         after("onMeasure", int, int) { battery, chain -> FusedIcons.of(battery)?.measureIn(battery, chain.getArg(1) as Int) }
         after("onLayout", bool, int, int, int, int) { battery, _ -> FusedIcons.of(battery)?.layoutIn(battery) }
         after("updateChargeAndText") { battery, _ -> FusedIcons.refresh(battery) }
-        after("onDarkChangedInternal") { battery, _ -> FusedIcons.refresh(battery) }
+        after("onDarkChangedInternal") { battery, _ ->
+            // Texts in two rows look at it before the next frame.
+            if (BackgroundLight.update(battery, effective())) battery.invalidate()
+            FusedIcons.refresh(battery)
+        }
         after("onPowerSaveChanged", bool) { battery, _ -> FusedIcons.refresh(battery) }
         after("onPerformanceModeChanged", bool) { battery, _ -> FusedIcons.refresh(battery) }
 
@@ -168,7 +176,8 @@ internal object FusedIcons {
                 networkType = signals.networkType,
                 fiveGa = icon.fiveGa
             ),
-            BatteryHookStrategy.tintOf(battery)
+            BatteryHookStrategy.tintOf(battery),
+            if (icon.hasColorsOnLight) BackgroundLight.of(battery) else 0f
         )
     }
 
@@ -184,8 +193,11 @@ internal class FusedIconView(context: Context) : View(context) {
         private set
     private var state = FusedIconState()
     private var ink = Color.WHITE
+    private var light = 0f
     private var flow = -1f
     private var flowStart = 0L
+
+    val hasColorsOnLight: Boolean get() = style.hasColorsOnLight
 
     /** In pixels, before anything around it scales it. */
     var iconHeight = 0f
@@ -205,11 +217,13 @@ internal class FusedIconView(context: Context) : View(context) {
         invalidate()
     }
 
-    fun show(newState: FusedIconState, newInk: Int) {
-        if (state == newState && ink == newInk) return
+    /** @param newLight see [BackgroundLight] */
+    fun show(newState: FusedIconState, newInk: Int, newLight: Float) {
+        if (state == newState && ink == newInk && light == newLight) return
         val startsCharging = newState.isCharging && !state.isCharging
         state = newState
         ink = newInk
+        light = newLight
         if (startsCharging) startFlow() else if (!newState.isCharging) stopFlow()
         invalidate()
     }
@@ -227,8 +241,8 @@ internal class FusedIconView(context: Context) : View(context) {
 
     fun layoutIn(battery: ViewGroup) = layout(battery.paddingLeft, 0, battery.width - battery.paddingRight, battery.height)
 
-    override fun onDraw(canvas: Canvas) {
-        painter.draw(canvas, width / 2f, height / 2f, iconHeight, style, state, ink, flow)
+    override fun onDraw(canvas: Canvas) = SafeModeFuse.draw(canvas, "statusbar_fused_icon") {
+        painter.draw(canvas, width / 2f, height / 2f, iconHeight, style, state, ink, flow, light)
     }
 
     override fun onAttachedToWindow() {

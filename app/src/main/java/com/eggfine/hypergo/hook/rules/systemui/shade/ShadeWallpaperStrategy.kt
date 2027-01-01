@@ -29,6 +29,7 @@ import io.github.libxposed.api.XposedModule
 class ShadeWallpaperStrategy : HookStrategy {
     override val id: String = "shade_wallpaper"
     override val targetPackage: String = "com.android.systemui"
+    override val helpers: List<Class<*>> get() = listOf(ShadeStage::class.java, ShadeWallpapers::class.java)
 
     /** What the rest needs, made when the switch is on for the first time. */
     private class Parts(module: XposedModule, classLoader: ClassLoader, host: ShadeHost, main: Handler) {

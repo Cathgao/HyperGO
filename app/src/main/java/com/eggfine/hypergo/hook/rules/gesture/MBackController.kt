@@ -11,7 +11,9 @@ import android.view.MotionEvent
 import android.view.View
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookLogger
-import com.eggfine.hypergo.hook.core.MBackAction
+import com.eggfine.hypergo.hook.core.KeyAction
+import com.eggfine.hypergo.hook.core.KeyShortcut
+import com.eggfine.hypergo.hook.core.KeyTrigger
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
@@ -27,7 +29,7 @@ import kotlin.math.roundToInt
 internal class MBackController(
     private val module: XposedModule,
     private val config: HookConfigStore,
-    private val perform: (XposedModule, Context, MBackAction) -> Unit
+    private val perform: PerformAction
 ) {
     private val button = MBackButton { bar, trigger ->
         runCatching { dispatch(bar, trigger) }
@@ -85,7 +87,7 @@ internal class MBackController(
         return hit.contains(event.rawX.toInt(), event.rawY.toInt())
     }
 
-    private fun allowed(controller: Any, action: MBackAction) = action.allowed(
+    private fun allowed(controller: Any, shortcut: KeyShortcut) = shortcut.isSet && shortcut.action.allowed(
         ReflectHelper.getFieldValue<Int>(controller, "mDisabledFlags1") ?: 0,
         ReflectHelper.getFieldValue<Int>(controller, "mDisabledFlags2") ?: 0
     )
@@ -124,20 +126,21 @@ internal class MBackController(
         val nav = config.system.gestureNav
         val hold = trigger == MBackGesture.Trigger.HOLD
         if (hold) GestureBars.heldSince = downTime
-        val action = if (hold) nav.mBackHold else nav.mBackTap
-        if (!allowed(controller, action)) return
+        val shortcut = if (hold) nav.mBackHold else nav.mBackTap
+        if (!allowed(controller, shortcut)) return
         if (hold) GestureTouches.claim()
         if (nav.mBackHaptics) {
             bar.performHapticFeedback(if (hold) HapticFeedbackConstants.LONG_PRESS else HapticFeedbackConstants.VIRTUAL_KEY)
         }
-        when (action) {
-            MBackAction.CORNER -> GestureBars.openPanel?.invoke(FlymeEdge.Kind.CORNER)
-            MBackAction.INDEX -> GestureBars.openPanel?.invoke(FlymeEdge.Kind.INDEX)
-            MBackAction.HOVER -> GestureBars.toggleHover?.invoke()
-            MBackAction.ASSISTANT -> if (ReflectHelper.invokeMethod(controller, "onHomeLongClick", bar) != true) {
-                perform(module, bar.context, action)
+        val key = if (hold) KeyTrigger.MBACK_HOLD else KeyTrigger.MBACK_TAP
+        when (shortcut.action) {
+            KeyAction.CORNER -> GestureBars.openPanel?.invoke(FlymeEdge.Kind.CORNER)
+            KeyAction.INDEX -> GestureBars.openPanel?.invoke(FlymeEdge.Kind.INDEX)
+            KeyAction.HOVER -> GestureBars.toggleHover?.invoke()
+            KeyAction.ASSISTANT -> if (ReflectHelper.invokeMethod(controller, "onHomeLongClick", bar) != true) {
+                perform(module, bar.context, key, shortcut)
             }
-            else -> perform(module, bar.context, action)
+            else -> perform(module, bar.context, key, shortcut)
         }
     }
 

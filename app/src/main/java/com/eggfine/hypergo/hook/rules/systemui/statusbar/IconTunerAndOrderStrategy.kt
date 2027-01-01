@@ -465,47 +465,9 @@ class IconTunerAndOrderStrategy : HookStrategy {
         val beforeOrder = slots.map { ReflectHelper.getFieldValue<String>(it, "mName") ?: "" }
 
         synchronized(slots) {
-            if (!sb.hasIconOrder && !sb.wifiSwapMobile) {
-                val baseOrder = defaultSlotOrder ?: return
-                val baseMap = baseOrder.withIndex().associate { it.value to it.index }
-                slots.sortBy { slotObj ->
-                    val name = ReflectHelper.getFieldValue<String>(slotObj, "mName") ?: ""
-                    baseMap[name] ?: Int.MAX_VALUE
-                }
-            } else {
-                val baseOrder = defaultSlotOrder
-                val fallbackMap = baseOrder?.withIndex()?.associate { it.value to it.index } ?: emptyMap()
-                if (sb.hasIconOrder && sb.effectiveIconOrder.isNotEmpty()) {
-                    val orderMap = sb.effectiveIconOrder.withIndex().associate { it.value to it.index }
-                    val baseSize = sb.effectiveIconOrder.size
-                    slots.sortWith(
-                        compareBy<Any> { slotObj ->
-                            val name = ReflectHelper.getFieldValue<String>(slotObj, "mName") ?: ""
-                            val rank = orderMap[name] ?: (baseSize + (fallbackMap[name] ?: 0))
-                            if (sb.iconCustomOrderEnabled && sb.iconAutoMoveInvisible && !hasVisibleHolder(slotObj)) {
-                                -10_000 + rank
-                            } else {
-                                rank
-                            }
-                        }
-                    )
-                } else if (baseOrder != null) {
-                    slots.sortBy { slotObj ->
-                        val name = ReflectHelper.getFieldValue<String>(slotObj, "mName") ?: ""
-                        fallbackMap[name] ?: Int.MAX_VALUE
-                    }
-                }
-
-                if (sb.wifiSwapMobile && !sb.dualRowEnabled) {
-                    val wifiIdx = slots.indexOfFirst { ReflectHelper.getFieldValue<String>(it, "mName") == "wifi" }
-                    val mobileIdx = slots.indexOfFirst { ReflectHelper.getFieldValue<String>(it, "mName") == "mobile" }
-                    if (wifiIdx >= 0 && mobileIdx >= 0 && wifiIdx != mobileIdx) {
-                        val tmp = slots[wifiIdx]
-                        slots[wifiIdx] = slots[mobileIdx]
-                        slots[mobileIdx] = tmp
-                    }
-                }
-            }
+            StatusIconRules.arranged(slots.toList(), defaultSlotOrder, sb, ::hasVisibleHolder) {
+                ReflectHelper.getFieldValue<String>(it, "mName") ?: ""
+            }.forEachIndexed { index, slot -> slots[index] = slot }
         }
 
         val afterOrder = slots.map { ReflectHelper.getFieldValue<String>(it, "mName") ?: "" }

@@ -60,11 +60,12 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
 import com.eggfine.hypergo.ui.designsystem.HyperGoPageList
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
+import com.eggfine.hypergo.ui.designsystem.HighlightGroup
 import com.eggfine.hypergo.ui.designsystem.LocalHyperGoColors
 import com.eggfine.hypergo.ui.designsystem.LocalHyperGoFeedback
 import com.eggfine.hypergo.ui.designsystem.LocalIsDarkTheme
 import com.eggfine.hypergo.ui.designsystem.LocalUiStyle
-import com.eggfine.hypergo.ui.isProblem
+import com.eggfine.hypergo.ui.screens.notWorkingTitle
 import top.yukonga.miuix.kmp.basic.Text as MiuixText
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -80,11 +81,10 @@ fun RunRecordPage(
     onDebugLogEnabledChange: (Boolean) -> Unit,
     onRestartApp: (String) -> Unit,
     onResume: (String) -> Unit,
+    onResumeLauncher: () -> Unit,
     onExport: () -> Unit
 ) {
-    val reports = state.hookReports
-    val config = state.config
-    val record = remember(reports, config) { reports?.let { RunRecord.of(it, config) } }
+    val record = state.runRecord
     var problem by remember { mutableStateOf<RunRecord.Problem?>(null) }
     var app by remember { mutableStateOf<RunRecord.AppRecord?>(null) }
     var isExporting by rememberSaveable { mutableStateOf(false) }
@@ -93,18 +93,24 @@ fun RunRecordPage(
         HyperGoPageList(PaddingValues(top = contentPadding.calculateTopPadding(), bottom = contentPadding.calculateBottomPadding() + 72.dp), modifier) {
             item(key = "summary") { Summary(state, record) }
             items(record?.paused.orEmpty()) { PausedCard(it, onResume) }
+            if (state.isLauncherStopped) item(key = "launcher") {
+                PausedCard(appName(RunRecord.LAUNCHER), stringResource(R.string.run_launcher_details), onResumeLauncher)
+            }
 
             if (record != null && record.problems.isNotEmpty()) item(key = "problems") {
                 HyperGoSectionTitle(stringResource(R.string.run_attention))
                 HyperGoCard {
-                    record.problems.forEachIndexed { index, each ->
-                        if (index > 0) HyperGoDivider()
-                        HyperGoActionItem(
-                            title = stringResource(each.page.titleRes),
-                            summary = stringResource(R.string.setting_group_value, appName(each.packageName), each.line()),
-                            trailingContent = { StateTag(each.state) },
-                            onClick = { problem = each }
-                        )
+                    // A page can be named like an app further down.
+                    HighlightGroup(R.string.run_attention) {
+                        record.problems.forEachIndexed { index, each ->
+                            if (index > 0) HyperGoDivider()
+                            HyperGoActionItem(
+                                title = stringResource(each.page.titleRes),
+                                summary = stringResource(R.string.setting_group_value, appName(each.packageName), each.line()),
+                                trailingContent = { StateTag(each.shownState) },
+                                onClick = { problem = each }
+                            )
+                        }
                     }
                 }
                 Spacer(Modifier.height(6.dp))
@@ -220,15 +226,26 @@ private fun <T : Any> KeptSheet(value: T?, title: @Composable (T) -> String, onD
 @Composable
 private fun Summary(state: HyperGoUiState, record: RunRecord?) {
     val problems = record?.problems?.size ?: 0
+    val withErrors = problems - (record?.notWorking?.size ?: 0)
     val (tone, title, details) = when {
-        !state.framework.isBound -> Triple(Tone.OFF, stringResource(R.string.status_inactive), stringResource(R.string.module_isnt_active_tap_refresh))
+        !state.framework.isBound -> Triple(Tone.OFF, stringResource(R.string.status_inactive), stringResource(R.string.run_inactive_details))
         record == null -> Triple(Tone.OFF, stringResource(R.string.run_no_answer), stringResource(R.string.run_no_answer_details))
+        // The cards below say it all.
+        problems == 0 && state.notWorkingCount > 0 -> return
+        state.notWorkingCount > 0 -> Triple(
+            Tone.WARNING,
+            notWorkingTitle(state),
+            if (withErrors > 0) {
+                stringResource(R.string.run_others_had_errors, withErrors, record.workingCount)
+            } else {
+                stringResource(R.string.run_others_fine, record.workingCount)
+            }
+        )
         problems > 0 -> Triple(
             Tone.WARNING,
             stringResource(R.string.run_attention_count, problems),
             stringResource(R.string.run_others_fine, record.workingCount)
         )
-        record.paused.isNotEmpty() -> return
         else -> Triple(Tone.GOOD, stringResource(R.string.run_all_good), stringResource(R.string.run_all_good_details, record.workingCount))
     }
     HyperGoCard { SummaryRow(tone, title, details) }
@@ -260,19 +277,21 @@ private fun SummaryRow(tone: Tone, title: String, details: String) {
 }
 
 @Composable
-private fun PausedCard(target: PausedTarget, onResume: (String) -> Unit) {
-    val name = appName(target.name)
+private fun PausedCard(target: PausedTarget, onResume: (String) -> Unit) = PausedCard(
+    name = appName(target.name),
+    details = stringResource(
+        if (target.name == SYSTEM) R.string.run_paused_system_details else R.string.run_paused_details, target.count
+    ),
+    onResume = { onResume(target.name) }
+)
+
+@Composable
+private fun PausedCard(name: String, details: String, onResume: () -> Unit) {
     HyperGoCard {
-        SummaryRow(
-            tone = Tone.BAD,
-            title = stringResource(R.string.run_paused_title, name),
-            details = stringResource(
-                if (target.name == SYSTEM) R.string.run_paused_system_details else R.string.run_paused_details, target.count
-            )
-        )
+        SummaryRow(tone = Tone.BAD, title = stringResource(R.string.run_paused_title, name), details = details)
         HyperGoDialogButton(
             text = stringResource(R.string.run_resume),
-            onClick = { onResume(target.name) },
+            onClick = onResume,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
@@ -282,11 +301,16 @@ private fun PausedCard(target: PausedTarget, onResume: (String) -> Unit) {
 }
 
 @Composable
-private fun RunRecord.Problem.line(): String = when (state) {
-    State.STOPPED -> stringResource(R.string.run_line_stopped)
-    State.NOT_FOUND -> stringResource(R.string.run_line_none)
+private fun RunRecord.Problem.line(): String = when {
+    state == State.STOPPED -> stringResource(R.string.run_line_stopped)
+    state == State.NOT_FOUND -> stringResource(R.string.run_line_none)
+    failedToStart -> stringResource(R.string.run_failed_to_start)
     else -> stringResource(R.string.run_line_failed, failures)
 }
+
+/** As it is counted: what failed at the start has no effect either, and what is not in use is not missed. */
+private val RunRecord.Problem.shownState: State
+    get() = if (!isInUse) State.OFF else if (state == State.FAILED && isNotWorking) State.NOT_FOUND else state
 
 @Composable
 private fun RunRecord.AppRecord.summary(): String {
@@ -313,9 +337,10 @@ private fun ProblemDetails(problem: RunRecord.Problem, onOpenSettings: () -> Uni
         Column(Modifier.padding(horizontal = 16.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             PageText(name, colors.secondaryText, 14.sp)
             PageText(
-                when (problem.state) {
-                    State.STOPPED -> stringResource(R.string.run_why_stopped, name)
-                    State.NOT_FOUND -> stringResource(R.string.run_why_none, name)
+                when {
+                    problem.state == State.STOPPED -> stringResource(R.string.run_why_stopped, name)
+                    problem.state == State.NOT_FOUND -> stringResource(R.string.run_why_none, name)
+                    problem.failedToStart -> stringResource(R.string.run_failed_to_start)
                     else -> stringResource(R.string.run_why_failed)
                 },
                 colors.primaryText, 16.sp
@@ -361,9 +386,17 @@ private fun AppDetails(app: RunRecord.AppRecord, onSelect: (RunRecord.PageState)
             if (index > 0) HyperGoDivider()
             HyperGoActionItem(
                 title = stringResource(feature.page.titleRes),
-                trailingContent = { StateTag(feature.state) },
+                trailingContent = { StateTag(feature.problem?.shownState ?: feature.state) },
                 onClick = { onSelect(feature) }
             )
+        }
+        if (app.missed.isNotEmpty()) {
+            PageText(
+                stringResource(R.string.run_missed),
+                LocalHyperGoColors.current.secondaryText, 14.sp,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp)
+            )
+            CodeText(app.missed, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
         }
     }
     if (app.packageName != SYSTEM) HyperGoDialogButton(

@@ -11,8 +11,14 @@ data class RunningConfig(
     /** Whether System UI was started while HyperGO was switched on. */
     val systemUiHooked: Boolean = true,
     /** Whether HyperGO was switched on when the phone started. */
-    val enabledAtBoot: Boolean = true
-)
+    val enabledAtBoot: Boolean = true,
+    /** Apps that were added to the scopes while they may have been running, so that nothing of HyperGO is in them yet. */
+    val addedApps: Set<String> = emptySet()
+) {
+    /** Those of [addedApps] that have started since, as only an app with HyperGO in it has a report. */
+    fun startedApps(reports: HookReports): Set<String> =
+        addedApps.filterTo(HashSet()) { app -> reports.processes.any { it.isAlive && it.packageName == app } }
+}
 
 /**
  * Remembers which settings the hooked apps have already picked up, so that the list of pending
@@ -34,7 +40,8 @@ class RunningConfigStore(private val context: Context) {
             return RunningConfig(
                 system = SystemModulesConfig.fromPreferences(store),
                 systemUiHooked = store.getBoolean(KEY_SYSTEM_UI_HOOKED, true),
-                enabledAtBoot = store.getBoolean(KEY_ENABLED_AT_BOOT, store.getBoolean(KEY_SYSTEM_UI_HOOKED, true))
+                enabledAtBoot = store.getBoolean(KEY_ENABLED_AT_BOOT, store.getBoolean(KEY_SYSTEM_UI_HOOKED, true)),
+                addedApps = store.getStringSet(KEY_ADDED_APPS, null).orEmpty().toSet()
             )
         }
         val firstLaunch = !store.contains(KEY_BOOT_COUNT)
@@ -49,6 +56,7 @@ class RunningConfigStore(private val context: Context) {
         running.system.writeTo(editor)
         editor.putBoolean(KEY_SYSTEM_UI_HOOKED, running.systemUiHooked)
         editor.putBoolean(KEY_ENABLED_AT_BOOT, running.enabledAtBoot)
+        editor.putStringSet(KEY_ADDED_APPS, running.addedApps)
         editor.putInt(KEY_BOOT_COUNT, bootCount())
         editor.apply()
     }
@@ -82,6 +90,7 @@ class RunningConfigStore(private val context: Context) {
         private const val KEY_BOOT_COUNT = "running_boot_count"
         private const val KEY_SYSTEM_UI_HOOKED = "running_system_ui_hooked"
         private const val KEY_ENABLED_AT_BOOT = "running_enabled_at_boot"
+        private const val KEY_ADDED_APPS = "running_added_apps"
         private const val KEY_UNCONFIRMED = "running_unconfirmed"
         private const val KEY_CHANGED_PREFIX = "running_changed_"
 

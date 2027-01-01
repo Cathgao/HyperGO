@@ -175,6 +175,9 @@ class AliveSettings private constructor(context: Context) {
                 WordSetup.VERTICAL, WordSetup.STYLE, WordSetup.LAYOUT,
                 AliveSchedule.MODE, AliveSchedule.AT, AliveSchedule.SHUFFLED).associateWith { Int::class.javaObjectType }
 
+        /** [backup] without the values that are not of the type they have to be. */
+        fun fitting(backup: Map<String, Any>): Map<String, Any> = backup.filter { (key, value) -> KINDS[key]?.isInstance(value) != false }
+
         @Volatile
         private var instance: AliveSettings? = null
 

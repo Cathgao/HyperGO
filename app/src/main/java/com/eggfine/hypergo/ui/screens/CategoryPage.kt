@@ -31,7 +31,7 @@ fun CategoryPage(
                         PageEntry(
                             page = page,
                             activeCount = state.activeCounts[page] ?: 0,
-                            isSupported = page !in state.unsupportedPages,
+                            unavailable = state.unavailable(page),
                             onOpen = onOpen
                         )
                     }
