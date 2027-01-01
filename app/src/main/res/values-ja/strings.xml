@@ -17,6 +17,7 @@
     <string name="root_access_required">root権限が必要です</string>
     <string name="root_required_message_installed">アプリの再起動にはroot権限が必要です。%1$sでHyperGOを許可してから、もう一度お試しください。</string>
     <string name="root_required_message">アプリの再起動にはroot権限が必要です。SukiSU Ultra、KernelSU、APatch、MagiskのいずれかでHyperGOを許可してから、もう一度お試しください。</string>
+    <string name="root_reboot_instead">rootがない場合は、ご自身で端末を再起動しても、変更は同じように反映されます。</string>
     <string name="open_root_manager">%1$sを開く</string>
     <string name="action_got_it">OK</string>
     <string name="later">後で</string>
@@ -345,6 +346,8 @@
     <string name="clear">消去</string>
     <string name="ok">OK</string>
     <string name="valid_range">有効範囲: %1$s</string>
+    <string name="slider_input_invalid">数値を入力してください</string>
+    <string name="slider_input_adjusted">%1$s に設定されます</string>
     <string name="default_value">デフォルト</string>
     <string name="move_up">上へ移動</string>
     <string name="move_down">下へ移動</string>
@@ -406,7 +409,7 @@
     <string name="reset_all_settings">すべての設定をリセット</string>
     <string name="reset_status_bar_message">ステータスバーのすべての設定が、すぐにデフォルトに戻ります。</string>
     <string name="reset">リセット</string>
-    <string name="reset_all_message">ステータスバー、システム、アプリのすべての設定がデフォルトに戻ります。</string>
+    <string name="reset_all_message">ステータスバー、システム、アプリのすべての設定がデフォルトに戻ります。「マイデバイス」のテンプレート、作成したライトと Alive 壁紙、インポートしたフォントと画像は残ります。</string>
     <string name="reset_all">すべてリセット</string>
 
     <!-- About screen -->
@@ -793,7 +796,10 @@
     <string name="low_speed_threshold">この速度を下回ると非表示</string>
     <string name="general_rules">全般</string>
     <string name="ignore_system_icon_hiding">システム設定で非表示のアイコンを表示</string>
+    <string name="ignore_system_icon_hiding_summary">HyperOS は初期設定で、アラームと、連携中のスマートフォン、タブレット、パソコン、テレビ、車両、スピーカー、グラス、カメラのアイコンを非表示にしています</string>
     <string name="maximum_notification_icons">通知アイコンの最大数</string>
+    <string name="notif_icons_off">システムが通知アイコンを表示しない設定です</string>
+    <string name="notif_icons_off_summary">そのため、下の通知アイコンの設定は効きません。タップしてシステム設定を開き、「アイコン表示をカスタマイズ」の「表示される通知アイコンの数」を変更してください</string>
     <string name="notif_two_lines">通知アイコンを2段に</string>
     <string name="notif_two_lines_summary">小さくして時刻の横に並べ、入る限りすべて表示します</string>
     <string name="notif_icon_size">2段のアイコンの大きさ</string>
@@ -1547,7 +1553,7 @@
     <string name="run_export_device">端末とバージョン</string>
     <string name="run_export_device_summary">機種、システム、LSPosed、HyperGO</string>
     <string name="run_export_settings">HyperGO の設定</string>
-    <string name="run_export_settings_summary">入力した文字を含み、フォントと画像は含みません</string>
+    <string name="run_export_settings_summary">リストと個人的な文字は件数のみです。時計と2段表示に入力した文字は含み、フォントと画像は含みません</string>
     <string name="run_export_results">各アプリの結果</string>
     <string name="run_export_log">完全なログ</string>
     <string name="run_export_log_summary">root が必要です。なくても他の内容は書き出せます</string>
@@ -1850,6 +1856,17 @@
     <string name="status_tripped">%1$s件を停止中</string>
     <string name="status_tripped_details">エラーが続いたため\nシステム本来の動作に戻しました</string>
     <string name="status_show_reason">原因を見る</string>
+    <string name="status_waiting">再起動待ち</string>
+    <string name="status_waiting_details">LSPosedでHyperGOが有効になりました\n端末を再起動すると動作します</string>
+    <string name="status_waiting_system_details">システムフレームワークではまだ動作していません\nこの部分は端末の再起動後に有効になります</string>
+    <string name="status_old_version">旧版が動作中</string>
+    <string name="status_old_version_details">システムではまだ古いHyperGOが動いています\n端末を再起動すると新しい版になります</string>
+    <string name="status_other_version">別の版が動作中</string>
+    <string name="status_other_version_details">システムでは別の版のHyperGOが動いています\n端末を再起動するとインストール済みの版になります</string>
+    <string name="status_silent">動作していません</string>
+    <string name="status_silent_details">HyperGOがシステムで起動していません\n起動に続けて失敗すると停止します\n端末を再起動して確認してください</string>
+    <string name="status_stopped">自動停止中</string>
+    <string name="status_stopped_details">端末が何度か正常に起動できませんでした\nHyperGOはシステムフレームワークを変更していません</string>
     <string name="status_paused">一時停止中</string>
     <string name="status_paused_details">すべての機能が無効です\n設定はそのまま残ります</string>
     <string name="status_resume">再びオンにする</string>

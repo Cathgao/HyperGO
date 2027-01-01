@@ -19,9 +19,9 @@ import com.eggfine.hypergo.hook.core.SegmentText
 import com.eggfine.hypergo.hook.core.SegmentTokens
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.WeatherValues
-import com.eggfine.hypergo.hook.core.quickClockPattern
 import com.eggfine.hypergo.hook.core.shadeDatePattern
 import com.eggfine.hypergo.hook.core.shadeTimePattern
+import com.eggfine.hypergo.hook.core.statusBarTimePattern
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
 import java.lang.ref.WeakReference
@@ -537,12 +537,11 @@ class ClockHookStrategy : HookStrategy {
             // Without the weather there may be nothing left of them, and the usual clock is shown.
             segmentPace != null && SegmentTokens.shown(sb.clockSegmentText, null).segments.isNotEmpty() ->
                 segmentPace == SegmentTokens.Pace.SECOND
-            geek -> sb.clockPatternStatusBar.contains('s')
+            geek -> SegmentTokens.dateHasSeconds(sb.clockPatternStatusBar)
             else -> sb.clockShowSeconds
         }
         val otherSeconds = if (geek) {
-            sb.clockPatternBig.contains('s') || sb.clockPatternLandscape.contains('s') ||
-                SegmentTokens.dateHasSeconds(sb.clockPatternDate)
+            listOf(sb.clockPatternBig, sb.clockPatternLandscape, sb.clockPatternDate).any(SegmentTokens::dateHasSeconds)
         } else sb.clockShowSeconds
         return when {
             statusBarSeconds || otherSeconds -> 1000L
@@ -658,17 +657,16 @@ class ClockHookStrategy : HookStrategy {
             sb.shadeTimePattern(is24)
         } else if (mode == SHADE_DATE) {
             sb.shadeDatePattern
+        } else if (mode == 0) {
+            sb.statusBarTimePattern(is24)
         } else if (sb.clockGeekMode) {
             when (mode) {
-                0 -> sb.clockPatternStatusBar
                 1 -> sb.clockPatternBig
                 2 -> sb.clockPatternDate
                 3 -> sb.clockPatternLandscape
                 4 -> sb.clockPatternCcDate
                 else -> ""
             }
-        } else if (mode == 0) {
-            if (sb.clockShowSeconds || sb.clockLeadingZero || sb.clockShowAmPm) quickClockPattern(sb, is24) else ""
         } else {
             ""
         }
@@ -678,7 +676,7 @@ class ClockHookStrategy : HookStrategy {
                 if (mode == SHADE_DATE || mode == 2) {
                     SegmentTokens.dateText(customPattern, now, Locale.getDefault())
                 } else {
-                    SegmentTokens.format(customPattern.replace("\\n", "\n"), now, Locale.getDefault())
+                    SegmentTokens.patternText(customPattern, now, Locale.getDefault())
                 }
             }.getOrNull()
             if (formatted != null) {

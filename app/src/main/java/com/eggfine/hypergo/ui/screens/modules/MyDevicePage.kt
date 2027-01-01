@@ -180,6 +180,7 @@ fun MyDevicePage(
                         valueRange = 100f..900f,
                         defaultValue = 600f,
                         isInteger = true,
+                        step = 10f,
                         valueLabel = { "${tens(it)}" },
                         onValueChangeFinished = { v -> update { copy(titleWeight = tens(v)) } }
                     )
@@ -382,7 +383,7 @@ fun MyDevicePage(
                 HyperGoSliderItem(
                     title = stringResource(R.string.segment_corner),
                     value = style.cardCorner.toFloat(),
-                    valueRange = -1f..40f,
+                    valueRange = 0f..40f,
                     defaultValue = -1f,
                     unitSuffix = "dp",
                     isInteger = true,

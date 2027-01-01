@@ -1,5 +1,6 @@
 package com.eggfine.hypergo.hook.rules.systemui.statusbar
 
+import android.database.ContentObserver
 import android.net.TrafficStats
 import android.os.Handler
 import android.os.Looper
@@ -32,6 +33,8 @@ import kotlin.math.roundToInt
  *   method `updateText([Ljava/lang/String;)V`
  * - `NetworkSpeedController$5.handleMessage(Message)`: `what == 0x30d41` (200001) subtracts `"lo"` loopback
  *   bytes and reschedules `mBgHandler.sendEmptyMessageDelayed(0x30d41, 4000L)`
+ * - The same class handles `what == 100002` on the main thread: `obj` is the system's own switch
+ *   (`status_bar_show_network_speed`), read again whenever `mShowNetworkSpeedObserver` is told of a change
  * - `NetworkSpeedView`: `mNetworkSpeedNumberText`, `mNetworkSpeedUnitText`, `mVisibleByController`,
  *   `mBlocked`, `mEmptyWidth`, `updateNetworkSpeed$1()`, `updateResources$15()`, `updateVisibility()`
  * - `layout/network_speed`: both texts are `wrap_content` with `layout_gravity="center"` in one `FrameLayout`
@@ -79,7 +82,11 @@ class NetworkSpeedHookStrategy : HookStrategy {
         if (bgHandlerCls != null) {
             ReflectHelper.findMethodExactOrR8(bgHandlerCls, "handleMessage", Message::class.java)?.let { m ->
                 ReflectHelper.hookSafe(module, "${id}_bg_tick", m) { chain ->
-                    val isTick = (chain.getArg(0) as? Message)?.what == MSG_UPDATE_NET_SPEED
+                    val message = chain.getArg(0) as? Message
+                    if (message?.what == MSG_SYSTEM_SWITCH) {
+                        message.obj = switchFor(message.obj, config.statusBar.netSpeedEnabled)
+                    }
+                    val isTick = message?.what == MSG_UPDATE_NET_SPEED
                     // Before the system passes its own numbers on to the main thread, which is spared the reading.
                     if (isTick && config.statusBar.netSpeedEnabled) sampleUpDownRates()
                     val result = chain.proceed()
@@ -99,6 +106,14 @@ class NetworkSpeedHookStrategy : HookStrategy {
             module
         )
         if (ctrlCls != null) {
+            // Without the system's own switch nothing else is called that would give the controller away.
+            ReflectHelper.findConstructors(ctrlCls).forEachIndexed { idx, ctor ->
+                ReflectHelper.hookAfter(module, "${id}_ctrl_init_$idx", ctor) { chain, _ ->
+                    val ctrl = chain.thisObject ?: return@hookAfter
+                    controllerRef = WeakReference(ctrl)
+                    if (config.statusBar.netSpeedEnabled) readSystemSwitch(ctrl)
+                }?.let { handles.add(it) }
+            }
             ReflectHelper.findMethodByNameOrR8(ctrlCls, "updateText", 1)?.let { m ->
                 ReflectHelper.hookBefore(module, "${id}_sample_tx_rx", m) { chain ->
                     val ctrl = chain.thisObject
@@ -153,17 +168,25 @@ class NetworkSpeedHookStrategy : HookStrategy {
         }
 
         // 4. Live config listener: trigger immediate background sample + re-style all NetworkSpeedViews
+        var wasOn = config.statusBar.netSpeedEnabled
         config.addOnChangeListener { sb ->
             StatusBarFontHelper.update(sb)
+            val isSwitched = sb.netSpeedEnabled != wasOn
+            wasOn = sb.netSpeedEnabled
             mainHandler.post {
                 val ctrl = controllerRef?.get()
                 if (ctrl != null) {
                     val isHidden = ReflectHelper.getFieldValue<Boolean>(ctrl, "mIsStatusBarHidden") ?: false
+                    // Nothing is counted while the speed is not shown; once it is, the system starts by itself.
+                    val isShown = ReflectHelper.getFieldValue<Boolean>(
+                        ReflectHelper.getFieldValue<Any>(ctrl, "mNetworkSpeedState"), "visible"
+                    ) ?: true
                     val bgHandler = ReflectHelper.getFieldValue<Handler>(ctrl, "mBgHandler")
-                    if (!isHidden && bgHandler != null) {
+                    if (!isHidden && isShown && bgHandler != null) {
                         bgHandler.removeMessages(MSG_UPDATE_NET_SPEED)
                         bgHandler.sendEmptyMessage(MSG_UPDATE_NET_SPEED)
                     }
+                    if (isSwitched) readSystemSwitch(ctrl)
                 }
                 for ((key, ref) in trackedSpeedViews.entries) {
                     val v = ref.get()
@@ -183,6 +206,11 @@ class NetworkSpeedHookStrategy : HookStrategy {
         }
 
         return handles
+    }
+
+    /** As if the switch of the system had been touched: it reads it again and shows or hides the speed. */
+    private fun readSystemSwitch(ctrl: Any) {
+        ReflectHelper.getFieldValue<ContentObserver>(ctrl, "mShowNetworkSpeedObserver")?.dispatchChange(false, null)
     }
 
     /** The system counts again after four seconds, and here after as long as the user wants. */
@@ -488,7 +516,11 @@ class NetworkSpeedHookStrategy : HookStrategy {
     }
 
     companion object {
+        /** What the system is told of its own switch, which stays as the user left it. */
+        internal fun switchFor(system: Any?, isCustom: Boolean): Any? = if (isCustom && system == false) true else system
+
         private const val MSG_UPDATE_NET_SPEED = 0x30d41 // 200001 verified from HyperOS 4.0.6.0 DEX
+        private const val MSG_SYSTEM_SWITCH = 100002 // the same in 4.0.6 and 4.0.10
         private const val TAG_ORIG_TRANS_Y = 0x7A050001
         private const val TAG_ORIG_TEXT_SIZE_PX = 0x7A050002
         private const val TAG_HIDDEN_BY_THRESHOLD = 0x7A050003

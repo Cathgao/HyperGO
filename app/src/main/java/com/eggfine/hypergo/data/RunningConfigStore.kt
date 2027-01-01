@@ -9,7 +9,9 @@ import com.eggfine.hypergo.hook.core.SystemModulesConfig
 data class RunningConfig(
     val system: SystemModulesConfig = SystemModulesConfig(),
     /** Whether System UI was started while HyperGO was switched on. */
-    val systemUiHooked: Boolean = true
+    val systemUiHooked: Boolean = true,
+    /** Whether HyperGO was switched on when the phone started. */
+    val enabledAtBoot: Boolean = true
 )
 
 /**
@@ -31,7 +33,8 @@ class RunningConfigStore(private val context: Context) {
         if (store.contains(KEY_BOOT_COUNT) && store.getInt(KEY_BOOT_COUNT, -1) == boot) {
             return RunningConfig(
                 system = SystemModulesConfig.fromPreferences(store),
-                systemUiHooked = store.getBoolean(KEY_SYSTEM_UI_HOOKED, true)
+                systemUiHooked = store.getBoolean(KEY_SYSTEM_UI_HOOKED, true),
+                enabledAtBoot = store.getBoolean(KEY_ENABLED_AT_BOOT, store.getBoolean(KEY_SYSTEM_UI_HOOKED, true))
             )
         }
         val firstLaunch = !store.contains(KEY_BOOT_COUNT)
@@ -45,6 +48,7 @@ class RunningConfigStore(private val context: Context) {
         val editor = store.edit()
         running.system.writeTo(editor)
         editor.putBoolean(KEY_SYSTEM_UI_HOOKED, running.systemUiHooked)
+        editor.putBoolean(KEY_ENABLED_AT_BOOT, running.enabledAtBoot)
         editor.putInt(KEY_BOOT_COUNT, bootCount())
         editor.apply()
     }
@@ -77,6 +81,7 @@ class RunningConfigStore(private val context: Context) {
         internal const val FILE_NAME = "hypergo_running_state"
         private const val KEY_BOOT_COUNT = "running_boot_count"
         private const val KEY_SYSTEM_UI_HOOKED = "running_system_ui_hooked"
+        private const val KEY_ENABLED_AT_BOOT = "running_enabled_at_boot"
         private const val KEY_UNCONFIRMED = "running_unconfirmed"
         private const val KEY_CHANGED_PREFIX = "running_changed_"
 
@@ -84,7 +89,8 @@ class RunningConfigStore(private val context: Context) {
         fun startedWith(system: SystemModulesConfig, moduleEnabled: Boolean): RunningConfig =
             RunningConfig(
                 system = if (moduleEnabled) system else SystemModulesConfig(),
-                systemUiHooked = moduleEnabled
+                systemUiHooked = moduleEnabled,
+                enabledAtBoot = moduleEnabled
             )
     }
 }

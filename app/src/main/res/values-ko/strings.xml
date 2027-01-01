@@ -17,6 +17,7 @@
     <string name="root_access_required">루트 권한 필요</string>
     <string name="root_required_message_installed">앱을 재시작하려면 루트 권한이 필요합니다. %1$s에서 HyperGO를 허용한 후 다시 시도하세요.</string>
     <string name="root_required_message">앱을 재시작하려면 루트 권한이 필요합니다. SukiSU Ultra, KernelSU, APatch 또는 Magisk에서 HyperGO를 허용한 후 다시 시도하세요.</string>
+    <string name="root_reboot_instead">루트 권한이 없으면 휴대전화를 직접 재부팅해도 변경 사항이 똑같이 적용됩니다.</string>
     <string name="open_root_manager">%1$s 열기</string>
     <string name="action_got_it">확인</string>
     <string name="later">나중에</string>
@@ -345,6 +346,8 @@
     <string name="clear">지우기</string>
     <string name="ok">확인</string>
     <string name="valid_range">유효 범위: %1$s</string>
+    <string name="slider_input_invalid">숫자를 입력하세요</string>
+    <string name="slider_input_adjusted">%1$s(으)로 설정됩니다</string>
     <string name="default_value">기본값</string>
     <string name="move_up">위로 이동</string>
     <string name="move_down">아래로 이동</string>
@@ -406,7 +409,7 @@
     <string name="reset_all_settings">모든 설정 초기화</string>
     <string name="reset_status_bar_message">상태 표시줄의 모든 설정이 즉시 기본값으로 돌아갑니다.</string>
     <string name="reset">초기화</string>
-    <string name="reset_all_message">상태 표시줄, 시스템, 앱의 모든 설정이 기본값으로 돌아갑니다.</string>
+    <string name="reset_all_message">상태 표시줄, 시스템, 앱의 모든 설정이 기본값으로 돌아갑니다. ‘내 기기’ 템플릿, 직접 만든 빛과 Alive 배경화면, 가져온 글꼴과 사진은 그대로 유지됩니다.</string>
     <string name="reset_all">모두 초기화</string>
 
     <!-- About screen -->
@@ -793,7 +796,10 @@
     <string name="low_speed_threshold">이 속도보다 느릴 때 숨기기</string>
     <string name="general_rules">일반</string>
     <string name="ignore_system_icon_hiding">시스템 설정에서 숨긴 아이콘 표시</string>
+    <string name="ignore_system_icon_hiding_summary">HyperOS는 기본적으로 알람 아이콘과 연결된 휴대전화, 태블릿, 컴퓨터, TV, 차량, 스피커, 글라스, 카메라 아이콘을 숨깁니다</string>
     <string name="maximum_notification_icons">최대 알림 아이콘 수</string>
+    <string name="notif_icons_off">시스템에서 알림 아이콘을 표시하지 않도록 설정됨</string>
+    <string name="notif_icons_off_summary">그래서 아래의 알림 아이콘 설정이 적용되지 않습니다. 탭하여 시스템 설정을 열고 ‘아이콘 표시 맞춤설정’에서 ‘알림 아이콘 표시 수량’을 변경하세요</string>
     <string name="notif_two_lines">알림 아이콘을 두 줄로</string>
     <string name="notif_two_lines_summary">시간 옆에 작게 배열하고 공간이 되는 만큼 모두 표시합니다</string>
     <string name="notif_icon_size">두 줄 아이콘 크기</string>
@@ -1547,7 +1553,7 @@
     <string name="run_export_device">휴대전화와 버전</string>
     <string name="run_export_device_summary">기종, 시스템, LSPosed, HyperGO</string>
     <string name="run_export_settings">HyperGO 설정</string>
-    <string name="run_export_settings_summary">입력한 문구는 포함, 글꼴과 사진은 제외</string>
+    <string name="run_export_settings_summary">목록과 개인 문구는 개수만 들어갑니다. 시계와 두 줄 표시에 입력한 문구는 포함되고 글꼴과 사진은 제외됩니다</string>
     <string name="run_export_results">앱별 결과</string>
     <string name="run_export_log">전체 로그</string>
     <string name="run_export_log_summary">루트 필요. 없어도 나머지는 내보냅니다</string>
@@ -1850,6 +1856,17 @@
     <string name="status_tripped">%1$s개 꺼짐</string>
     <string name="status_tripped_details">여러 번 오류가 발생해\n시스템 기본 동작으로 되돌렸습니다</string>
     <string name="status_show_reason">원인 보기</string>
+    <string name="status_waiting">재부팅 필요</string>
+    <string name="status_waiting_details">LSPosed에서 HyperGO가 활성화되었습니다\n휴대전화를 재부팅하면 실행됩니다</string>
+    <string name="status_waiting_system_details">시스템 프레임워크에서는 아직 실행되지 않습니다\n이 부분은 휴대전화를 재부팅하면 적용됩니다</string>
+    <string name="status_old_version">이전 버전</string>
+    <string name="status_old_version_details">시스템에서 아직 이전 HyperGO가 실행 중입니다\n휴대전화를 재부팅하면 새 버전으로 바뀝니다</string>
+    <string name="status_other_version">다른 버전</string>
+    <string name="status_other_version_details">시스템에서 다른 버전의 HyperGO가 실행 중입니다\n휴대전화를 재부팅하면 설치된 버전으로 바뀝니다</string>
+    <string name="status_silent">실행 안 됨</string>
+    <string name="status_silent_details">HyperGO가 시스템에서 시작되지 않았습니다\n부팅이 여러 번 실패하면 스스로 멈춥니다\n휴대전화를 재부팅한 뒤 다시 확인하세요</string>
+    <string name="status_stopped">자동 중지됨</string>
+    <string name="status_stopped_details">휴대전화가 여러 번 정상적으로 시작되지 않았습니다\nHyperGO가 시스템 프레임워크를 변경하지 않습니다</string>
     <string name="status_paused">일시중지됨</string>
     <string name="status_paused_details">모든 기능이 적용되지 않습니다\n설정은 그대로 유지됩니다</string>
     <string name="status_resume">다시 켜기</string>

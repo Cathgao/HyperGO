@@ -1,5 +1,8 @@
 package com.eggfine.hypergo.hook.core
 
+import java.util.Date
+import java.util.Locale
+
 /** What the status bar clock shows with [sb], for places where the system clock itself is not used. */
 fun clockText(sb: StatusBarConfig, is24Hour: Boolean): SegmentText {
     if (sb.clockEnabled && sb.clockSegmentsEnabled && sb.clockSegmentText.segments.isNotEmpty()) return sb.clockSegmentText
@@ -12,7 +15,7 @@ fun clockText(sb: StatusBarConfig, is24Hour: Boolean): SegmentText {
     return SegmentText(
         segments = lines.mapIndexed { index, line ->
             TextSegment(
-                text = "{$line}",
+                text = SegmentTokens.inBraces(line),
                 sizeSp = if (sb.clockEnabled && sb.clockCustomSizeSp >= 1f) sb.clockCustomSizeSp else 0f,
                 lineBreak = index < lines.lastIndex
             )
@@ -27,8 +30,8 @@ internal fun plainClockText(sb: StatusBarConfig, is24Hour: Boolean): SegmentText
 
 internal fun quickClockPattern(sb: StatusBarConfig, is24Hour: Boolean): String {
     val hour = when {
-        is24Hour && sb.clockLeadingZero -> "HH"
-        is24Hour -> "H"
+        // As the system has it, or the clock would lose its zero as soon as it shows the seconds.
+        is24Hour -> "HH"
         sb.clockLeadingZero -> "hh"
         else -> "h"
     }
@@ -36,6 +39,19 @@ internal fun quickClockPattern(sb: StatusBarConfig, is24Hour: Boolean): String {
     val period = if (!is24Hour && sb.clockShowAmPm) " a" else ""
     return "$hour:mm$seconds$period"
 }
+
+/** The pattern of the small clock without segments. Empty keeps SystemUI's text. */
+internal fun StatusBarConfig.statusBarTimePattern(is24Hour: Boolean): String = when {
+    !clockEnabled -> ""
+    clockGeekMode -> clockPatternStatusBar
+    clockShowSeconds || clockLeadingZero || clockShowAmPm -> quickClockPattern(this, is24Hour)
+    else -> ""
+}
+
+/** What the small clock reads, for the preview. As on the phone, the text of the system stays where a pattern is empty or invalid. */
+internal fun StatusBarConfig.statusBarTime(is24Hour: Boolean, now: Date, locale: Locale): String =
+    SegmentTokens.patternText(statusBarTimePattern(is24Hour), now, locale)
+        ?: SegmentTokens.format(if (is24Hour) "HH:mm" else "h:mm", now, locale).orEmpty()
 
 /** Independent of the small clock's segment text, padding and font size. Empty keeps SystemUI's text. */
 internal fun StatusBarConfig.shadeTimePattern(is24Hour: Boolean): String = when {

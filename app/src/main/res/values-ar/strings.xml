@@ -17,6 +17,7 @@
     <string name="root_access_required">صلاحيات root مطلوبة</string>
     <string name="root_required_message_installed">تتطلب إعادة تشغيل التطبيقات صلاحيات root. اسمح لتطبيق HyperGO في ⁨%1$s⁩، ثم أعد المحاولة.</string>
     <string name="root_required_message">تتطلب إعادة تشغيل التطبيقات صلاحيات root. اسمح لتطبيق HyperGO في SukiSU Ultra أو KernelSU أو APatch أو Magisk، ثم أعد المحاولة.</string>
+    <string name="root_reboot_instead">من دون root، أعد تشغيل الهاتف بنفسك، وستسري تغييراتك بالطريقة نفسها.</string>
     <string name="open_root_manager">فتح ⁨%1$s⁩</string>
     <string name="action_got_it">حسنًا</string>
     <string name="later">لاحقًا</string>
@@ -345,6 +346,8 @@
     <string name="clear">محو</string>
     <string name="ok">حسنًا</string>
     <string name="valid_range">القيم المسموح بها: ⁨%1$s⁩</string>
+    <string name="slider_input_invalid">أدخل رقمًا</string>
+    <string name="slider_input_adjusted">سيتم التعيين إلى ⁨%1$s⁩</string>
     <string name="default_value">افتراضي</string>
     <string name="move_up">نقل لأعلى</string>
     <string name="move_down">نقل لأسفل</string>
@@ -406,7 +409,7 @@
     <string name="reset_all_settings">إعادة ضبط كل الإعدادات</string>
     <string name="reset_status_bar_message">ستعود كل إعدادات شريط الحالة إلى قيمها الافتراضية فورًا.</string>
     <string name="reset">إعادة ضبط</string>
-    <string name="reset_all_message">ستعود كل إعدادات شريط الحالة والنظام والتطبيقات إلى قيمها الافتراضية.</string>
+    <string name="reset_all_message">ستعود كل إعدادات شريط الحالة والنظام والتطبيقات إلى قيمها الافتراضية. تبقى قوالب «جهازي» وإضاءاتك وخلفيات Alive والخطوط والصور التي استوردتها.</string>
     <string name="reset_all">إعادة ضبط الكل</string>
 
     <!-- About screen -->
@@ -793,7 +796,10 @@
     <string name="low_speed_threshold">الإخفاء تحت هذه السرعة</string>
     <string name="general_rules">عام</string>
     <string name="ignore_system_icon_hiding">إظهار الرموز المخفية في إعدادات النظام</string>
+    <string name="ignore_system_icon_hiding_summary">يخفي HyperOS افتراضيًا رمز المنبه ورموز الأجهزة المرتبطة: الهاتف والجهاز اللوحي والكمبيوتر والتلفزيون والسيارة ومكبر الصوت والنظارات والكاميرا</string>
     <string name="maximum_notification_icons">الحد الأقصى لرموز الإشعارات</string>
+    <string name="notif_icons_off">النظام مضبوط على عدم عرض أيقونات الإشعارات</string>
+    <string name="notif_icons_off_summary">لذلك لا تأثير لإعدادات أيقونات الإشعارات أدناه. اضغط لفتح إعدادات النظام، ثم غيّر «عدد أيقونات الإشعارات المعروضة» ضمن «تخصيص عرض الأيقونات».</string>
     <string name="notif_two_lines">أيقونات الإشعارات في سطرين</string>
     <string name="notif_two_lines_summary">أصغر بجانب الساعة، وتظهر كلها ما دام هناك متسع</string>
     <string name="notif_icon_size">حجم الأيقونات في سطرين</string>
@@ -1547,7 +1553,7 @@
     <string name="run_export_device">الهاتف والإصدارات</string>
     <string name="run_export_device_summary">الطراز والنظام وLSPosed وHyperGO</string>
     <string name="run_export_settings">إعدادات HyperGO</string>
-    <string name="run_export_settings_summary">تشمل النصوص التي أدخلتها دون الخطوط والصور</string>
+    <string name="run_export_settings_summary">القوائم والنصوص الشخصية كعدد فقط. تُضمَّن نصوص الساعة والصفين، دون الخطوط والصور</string>
     <string name="run_export_results">نتائج كل تطبيق</string>
     <string name="run_export_log">السجل الكامل</string>
     <string name="run_export_log_summary">يحتاج إلى root، ويُصدَّر الباقي بدونه</string>
@@ -1850,6 +1856,17 @@
     <string name="status_tripped">تم إيقاف ⁨%1$s⁩</string>
     <string name="status_tripped_details">فشلت عدة مرات\nعاد النظام إلى سلوكه الأصلي</string>
     <string name="status_show_reason">عرض السبب</string>
+    <string name="status_waiting">بانتظار إعادة التشغيل</string>
+    <string name="status_waiting_details">تم تفعيل HyperGO في LSPosed\nأعد تشغيل الهاتف لتحميله</string>
+    <string name="status_waiting_system_details">لا يعمل HyperGO في إطار النظام بعد\nأعد تشغيل الهاتف لتشغيله هناك</string>
+    <string name="status_old_version">إصدار قديم</string>
+    <string name="status_old_version_details">لا يزال النظام يشغّل إصدار HyperGO القديم\nأعد تشغيل الهاتف لاستخدام الجديد</string>
+    <string name="status_other_version">إصدار مختلف</string>
+    <string name="status_other_version_details">يشغّل النظام إصدارًا آخر من HyperGO\nأعد تشغيل الهاتف لاستخدام الإصدار المثبّت</string>
+    <string name="status_silent">لا يعمل</string>
+    <string name="status_silent_details">لم يبدأ HyperGO في النظام\nيتوقف بعد فشل بدء الهاتف عدة مرات\nأعد تشغيل الهاتف وتحقق مجددًا</string>
+    <string name="status_stopped">متوقف تلقائيًا</string>
+    <string name="status_stopped_details">فشل بدء الهاتف عدة مرات\nلم يعد HyperGO يعدّل إطار النظام</string>
     <string name="status_paused">متوقفة مؤقتًا</string>
     <string name="status_paused_details">لا تعمل أي ميزة\nتبقى إعداداتك محفوظة</string>
     <string name="status_resume">إعادة التشغيل</string>
