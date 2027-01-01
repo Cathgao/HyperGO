@@ -36,7 +36,7 @@ import com.eggfine.hypergo.ui.pagesOf
 @Composable
 fun FullLogPage(log: FullLog, contentPadding: PaddingValues, modifier: Modifier = Modifier) {
     var filter by rememberSaveable { mutableIntStateOf(0) }
-    var query by remember { mutableStateOf(TextFieldValue()) }
+    var query by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue()) }
     var opened by remember(log) { mutableStateOf<LogEntry?>(null) }
     val entries = (log as? FullLog.Entries)?.list.orEmpty()
     val shown = remember(entries, filter, query.text) {

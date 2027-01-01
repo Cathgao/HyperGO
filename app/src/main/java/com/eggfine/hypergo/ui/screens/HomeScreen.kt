@@ -37,8 +37,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
@@ -64,6 +62,7 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.LocalHyperGoFeedback
 import com.eggfine.hypergo.ui.designsystem.LocalIsOnLight
 import com.eggfine.hypergo.ui.designsystem.LocalUiStyle
+import com.eggfine.hypergo.ui.designsystem.listPadding
 import com.eggfine.hypergo.ui.designsystem.presetsIcon
 import com.eggfine.hypergo.ui.festive.LocalFestivity
 import com.eggfine.hypergo.ui.festive.SnowyPage
@@ -106,8 +105,10 @@ internal fun HomeScreen(
             Modifier
                 .fillMaxWidth()
                 .padding(
-                    top = contentPadding.calculateTopPadding() + if (LocalIsOnLight.current) 16.dp else 6.dp,
-                    bottom = contentPadding.calculateBottomPadding() + 24.dp
+                    listPadding(
+                        top = contentPadding.calculateTopPadding() + if (LocalIsOnLight.current) 16.dp else 6.dp,
+                        bottom = contentPadding.calculateBottomPadding() + 24.dp
+                    )
                 )
         ) {
             StatusHero(state, statusActions)
@@ -338,7 +339,7 @@ private fun SetupSteps(done: Int, onRebootPhone: () -> Unit) {
         R.string.setup_step_scope to R.string.setup_step_scope_summary,
         R.string.setup_step_reboot to R.string.setup_step_reboot_summary
     )
-    HyperGoSectionTitle(stringResource(R.string.setup_title), Modifier.semantics { heading() })
+    HyperGoSectionTitle(stringResource(R.string.setup_title))
     HyperGoCard {
         steps.forEachIndexed { index, (title, summary) ->
             if (index > 0) HyperGoDivider()

@@ -23,7 +23,9 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -37,6 +39,7 @@ import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.toSize
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
@@ -62,6 +65,10 @@ internal fun missingPacks(vararg packs: FlymePack = FlymePack.BASICS): List<Flym
     return remember(arrivals) { packs.filter { !it.isHere(context) } }
 }
 
+/** Below this height there is no room for the large ring and the gaps around it, and from this width on it can stand beside the text. */
+private val LOW_WINDOW = 640.dp
+private val WIDE_WINDOW = 560.dp
+
 /**
  * Stands where [packs] are needed, and says how much there is to fetch and how far it has come. Whoever shows it takes
  * it away once they are there. [more] comes below the button.
@@ -81,9 +88,12 @@ internal fun FlymeFetch(packs: List<FlymePack>, title: String, text: String, mod
         if (pack !in packs) pack.size else (states[pack] as? Packs.State.Running)?.done ?: remember(problem, running) { pack.part(context).length() }
     }
     val far by animateFloatAsState(done.toFloat() / whole, label = "far")
-    Column(modifier.verticalScroll(rememberScrollState()).padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Spacer(Modifier.height(56.dp))
-        Box(Modifier.size(156.dp), contentAlignment = Alignment.Center) {
+    val window = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.toSize().toDpSize() }
+    // All choices have to be in view at once, or nobody would know that there are more below.
+    val isLow = window.height < LOW_WINDOW
+    val isBeside = isLow && window.width >= WIDE_WINDOW
+    val picture = @Composable {
+        Box(Modifier.size(if (isLow) 96.dp else 156.dp), contentAlignment = Alignment.Center) {
             Canvas(Modifier.matchParentSize()) {
                 val line = 4.dp.toPx()
                 val at = Offset(line, line) / 2f
@@ -91,22 +101,24 @@ internal fun FlymeFetch(packs: List<FlymePack>, title: String, text: String, mod
                 drawArc(tones.soft, 0f, 360f, false, at, ring, style = Stroke(line))
                 if (far > 0f) drawArc(c.accent, -90f, 360f * far, false, at, ring, style = Stroke(line, cap = StrokeCap.Round))
             }
-            Image(painterResource(R.drawable.flyme_balloon), null, Modifier.height(82.dp).aspectRatio(.85f))
+            Image(painterResource(R.drawable.flyme_balloon), null, Modifier.height(if (isLow) 50.dp else 82.dp).aspectRatio(.85f))
         }
-        Text(title, Modifier.padding(top = 30.dp), color = c.primaryText, fontSize = 22.sp, lineHeight = 29.sp,
+    }
+    val rest = @Composable {
+        Text(title, Modifier.padding(top = if (isBeside) 0.dp else if (isLow) 14.dp else 30.dp), color = c.primaryText, fontSize = 22.sp, lineHeight = 29.sp,
             fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
-        Text(text, Modifier.padding(top = 10.dp).widthIn(max = 320.dp), color = c.secondaryText,
+        Text(text, Modifier.padding(top = if (isLow) 6.dp else 10.dp).widthIn(max = 320.dp), color = c.secondaryText,
             style = TextStyle(fontSize = 14.sp, lineHeight = 21.sp, textAlign = TextAlign.Center, lineBreak = LineBreak.Heading))
         val status = when {
             running -> stringResource(R.string.alive_pack_running, (done * 100 / whole).toInt())
             problem != null -> stringResource(problem.reason)
             else -> ""
         }
-        Text(status, Modifier.padding(top = 18.dp).widthIn(max = 320.dp).semantics { liveRegion = LiveRegionMode.Polite },
+        Text(status, Modifier.padding(top = if (isLow) 6.dp else 18.dp).widthIn(max = 320.dp).semantics { liveRegion = LiveRegionMode.Polite },
             color = if (problem != null) tones.error else c.accent, fontSize = 14.sp, lineHeight = 20.sp, textAlign = TextAlign.Center)
         if (problem != null) Text(stringResource(R.string.alive_import_hint), Modifier.padding(top = 6.dp).widthIn(max = 320.dp),
             color = c.secondaryText, fontSize = 13.sp, lineHeight = 19.sp, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(34.dp))
+        Spacer(Modifier.height(if (isLow) 8.dp else 34.dp))
         val go = when {
             running -> stringResource(R.string.fly_fetch_stop)
             done > 0 -> stringResource(R.string.fly_fetch_on)
@@ -115,12 +127,21 @@ internal fun FlymeFetch(packs: List<FlymePack>, title: String, text: String, mod
         FlymeFootButton(go, true) {
             if (running) packs.forEach(Packs::stop) else packs.forEach { Packs.start(context, it) }
         }
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(if (isLow) 2.dp else 6.dp))
         val import = rememberPackImport(packs)
         // Its place stays, or everything would move when the download starts.
         FlymeTextButton(stringResource(R.string.alive_import), !running, import)
         more()
-        Spacer(Modifier.height(28.dp))
+    }
+    if (isBeside) Row(modifier.widthIn(max = 720.dp).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(28.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(.6f), contentAlignment = Alignment.Center) { picture() }
+        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) { rest() }
+    } else Column(modifier.widthIn(max = 480.dp).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Spacer(Modifier.height(if (isLow) 8.dp else 56.dp))
+        picture()
+        rest()
+        Spacer(Modifier.height(if (isLow) 8.dp else 28.dp))
     }
 }
 
@@ -166,7 +187,7 @@ internal fun FlymeFetchWindow(packs: List<FlymePack>, title: String, text: Strin
         // The first visit asks before the page with its colours is there.
         HyperGoFlymeTheme {
             Box(Modifier.fillMaxSize().background(LocalHyperGoColors.current.pageBackground).windowInsetsPadding(WindowInsets.safeDrawing), contentAlignment = Alignment.Center) {
-                FlymeFetch(packs, title, text, Modifier.widthIn(max = 480.dp)) { FlymeTextButton(stringResource(R.string.fly_fetch_later), click = later) }
+                FlymeFetch(packs, title, text, Modifier) { FlymeTextButton(stringResource(R.string.fly_fetch_later), click = later) }
             }
         }
     }

@@ -41,6 +41,7 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoSliderItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
 import com.eggfine.hypergo.ui.designsystem.LocalHighlightedRow
 import kotlin.math.roundToInt
+import androidx.compose.runtime.saveable.rememberSaveable
 
 /** Settings and tools that are only of use when something does not work. */
 @Composable
@@ -54,10 +55,10 @@ fun AdvancedToolsPage(
     onRunTerminalCommand: (String) -> Unit
 ) {
     val eng = state.system.engineering
-    var command by remember { mutableStateOf(TextFieldValue("getprop ro.mi.os.version.incremental")) }
+    var command by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue("getprop ro.mi.os.version.incremental")) }
     val opensTerminal = LocalHighlightedRow.current?.title == stringResource(R.string.root_diagnostic_terminal)
-    var showTerminal by remember { mutableStateOf(opensTerminal) }
-    var showValues by remember { mutableStateOf(false) }
+    var showTerminal by rememberSaveable { mutableStateOf(opensTerminal) }
+    var showValues by rememberSaveable { mutableStateOf(false) }
 
     HyperGoPageList(contentPadding, modifier) {
         item {

@@ -102,7 +102,7 @@ internal fun FlymeIconsPage(contentPadding: PaddingValues, modifier: Modifier) {
     val missing = missingPacks(FlymePack.ICONS)
     if (missing.isNotEmpty()) {
         Box(modifier.fillMaxSize().padding(contentPadding), contentAlignment = Alignment.TopCenter) {
-            FlymeFetch(missing, stringResource(R.string.fly_fetch_icons_title), stringResource(R.string.fly_fetch_icons_text), Modifier.widthIn(max = 480.dp)) {
+            FlymeFetch(missing, stringResource(R.string.fly_fetch_icons_title), stringResource(R.string.fly_fetch_icons_text), Modifier) {
                 // Those in use can go back without the others.
                 if (active != null) FlymeTextButton(stringResource(R.string.fly_icons_back)) { change(R.string.fly_icons_back_done) { IconBridge.clear() } }
             }
@@ -143,7 +143,7 @@ internal fun FlymeIconsPage(contentPadding: PaddingValues, modifier: Modifier) {
         val ground = LocalHyperGoColors.current.pageBackground
         Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth()
             .background(Brush.verticalGradient(0f to ground.copy(0f), .28f to ground, 1f to ground))
-            .padding(horizontal = 24.dp).padding(top = 26.dp, bottom = bottom + 14.dp), contentAlignment = Alignment.Center) {
+            .padding(sidePadding()).padding(horizontal = 24.dp).padding(top = 26.dp, bottom = bottom + 14.dp), contentAlignment = Alignment.Center) {
             val text = when {
                 state == InUse.NoAnswer || known?.ready == false -> R.string.fly_icons_reboot
                 used -> R.string.alive_in_use

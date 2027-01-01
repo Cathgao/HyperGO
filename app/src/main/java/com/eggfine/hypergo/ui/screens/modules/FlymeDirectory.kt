@@ -41,7 +41,7 @@ internal fun FlymeDirectory(
     HyperGoPageList(contentPadding, modifier) {
         item("fly_tribute") { FlymeTributeCard() }
         item("navigation") {
-            FlymeSection(stringResource(R.string.fly_group_nav))
+            HyperGoFlymeSection(stringResource(R.string.fly_group_nav))
             Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 MainTile(HyperGoSubPage.FLYME_MBACK, mBack, Modifier.fillMaxWidth(), onOpen)
                 Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -51,7 +51,7 @@ internal fun FlymeDirectory(
             }
         }
         item("windows") {
-            FlymeSection(stringResource(R.string.fly_group_app))
+            HyperGoFlymeSection(stringResource(R.string.fly_group_app))
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 16.dp).height(IntrinsicSize.Min),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 MainTile(HyperGoSubPage.FLYME_CORNER, f.corners, Modifier.weight(1f).fillMaxHeight(), onOpen)
@@ -61,7 +61,7 @@ internal fun FlymeDirectory(
             FlymeGroup { Destination(HyperGoSubPage.FLYME_WINDOWS, R.drawable.flyme_ic_options, 0xFF008CFF, onOpen) }
         }
         item("shade") {
-            FlymeSection(stringResource(R.string.fly_group_shade))
+            HyperGoFlymeSection(stringResource(R.string.fly_group_shade))
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 16.dp).height(IntrinsicSize.Min),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 MainTile(HyperGoSubPage.FLYME_SHADE, statusBar.notifGlyphs || config.notifCc.shadeWallpaper || config.notifCc.shadeCards, Modifier.weight(1f).fillMaxHeight(), onOpen)

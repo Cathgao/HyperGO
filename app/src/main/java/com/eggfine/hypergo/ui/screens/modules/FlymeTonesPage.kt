@@ -39,7 +39,7 @@ internal fun FlymeTonesPage(contentPadding: PaddingValues, modifier: Modifier, o
     val missing = missingPacks(RingKind.NOTICE.pack)
     if (missing.isNotEmpty()) {
         Box(modifier.fillMaxSize().padding(contentPadding), contentAlignment = Alignment.TopCenter) {
-            FlymeFetch(missing, stringResource(RingKind.NOTICE.fetchTitle), stringResource(RingKind.NOTICE.fetchText), Modifier.widthIn(max = 480.dp))
+            FlymeFetch(missing, stringResource(RingKind.NOTICE.fetchTitle), stringResource(RingKind.NOTICE.fetchText), Modifier)
         }
         return
     }
@@ -84,7 +84,7 @@ internal fun FlymeTonesPage(contentPadding: PaddingValues, modifier: Modifier, o
                     runCatching { context.startActivity(Intent(Settings.ACTION_SOUND_SETTINGS)) }
                 }
             }
-            FlymeSection(stringResource(if (isAsked && now.isEmpty()) R.string.fly_tones_reboot else R.string.fly_tones_own))
+            HyperGoFlymeSection(stringResource(if (isAsked && now.isEmpty()) R.string.fly_tones_reboot else R.string.fly_tones_own))
             FlymeGroup {
                 for (kind in RingKind.TONES) FlymeAction(stringResource(kind.title), now[kind]?.let { nameOf(kind, it, sounds) }) { open(kind.page) }
             }

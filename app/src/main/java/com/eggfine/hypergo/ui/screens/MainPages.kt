@@ -5,10 +5,15 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -225,9 +230,12 @@ internal fun MainPages(
 
     if (appearance.theme == AppTheme.GLASS) {
         val scrollState = rememberScrollState()
+        // The layer fills the screen, only the bar and the results stay clear of the camera and the navigation buttons.
+        val sides = Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
         GlassSearchOverlay(
             expanded = state.isSearching,
             onDismissRequest = viewModel::closeSearch,
+            horizontalInsetsModifier = sides,
             label = stringResource(R.string.search_placeholder),
             scrollOffset = { scrollState.value.toFloat() }
         ) { query ->
@@ -235,6 +243,7 @@ internal fun MainPages(
                 Modifier
                     .fillMaxSize()
                     .verticalScroll(scrollState)
+                    .then(sides)
                     .statusBarsPadding()
                     // The search bar lies on top of the results.
                     .padding(top = GlassSearchOverlayDefaults.BarHeight + 12.dp, bottom = 24.dp)
