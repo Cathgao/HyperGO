@@ -153,11 +153,52 @@ class MissedMembersTest {
     }
 
     @Test
-    fun `a report can do without it`() {
+    fun `what belongs to no feature leaves room for the others`() {
+        for (name in 0 until 70) ReflectHelper.getFieldValue<Any>(Other(), "gone_$name")
         hooked("clock") { ReflectHelper.getFieldValue<Any>(Host(), "gone") }
+        assertEquals(16, report().missed.size)
+        assertEquals(54, report().missedMore)
+        assertEquals(1, missedBy("clock").size)
+    }
+
+    @Test
+    fun `a report that is too long only says how much it leaves out`() {
+        hooked("clock") { for (name in 0 until 20) ReflectHelper.getFieldValue<Any>(Host(), "gone_$name") }
         ReflectHelper.getFieldValue<Any>(Other(), "gone")
-        assertTrue("gone" in HookReport.toJson())
-        assertFalse("gone" in HookReport.toJson(withMissed = false))
+        assertTrue("gone" in HookReport.toSend())
+
+        val long = "x".repeat(290)
+        for (id in 0 until 7) HookReport.record("feature_$id") { for (name in 0 until 24) HookReport.missing(long + name) }
+        val sent = HookReport.toSend()
+        assertFalse("gone" in sent)
+        val process = HookReports.parseProcess(JSONObject(sent))
+        assertEquals(21, process.missedMore)
+        assertEquals(21, process.missedCount)
+        assertEquals("and 21 more", missedIn(listOf(process)))
+    }
+
+    @Test
+    fun `a thread keeps nothing of HyperGO once the hook has ended`() {
+        var during: Any? = null
+        hooked("clock") { during = HookReport.onThread[0] }
+        assertTrue(during is HookReport.Feature)
+        assertEquals(null, HookReport.onThread[0])
+        assertEquals(null, HookReport.onThread.javaClass.classLoader)
+    }
+
+    @Test
+    fun `the original that stands in for a failed hook does not belong to the feature`() {
+        var calls = 0
+        val result = hooked("failing", original = { calls++; ReflectHelper.getFieldValue<Any>(Other(), "within"); "original" }) { error("no") }
+        assertEquals("original", result)
+        assertEquals(1, calls)
+        assertEquals(emptyList<String>(), missedBy("failing"))
+        assertEquals(1, report().missed.size)
+        assertEquals(null, HookReport.onThread[0])
+
+        val thrown = runCatching { hooked("failing_too", original = { calls++; throw java.io.IOException("own") }) { error("no") } }.exceptionOrNull()
+        assertTrue("$thrown", thrown is java.io.IOException)
+        assertEquals(2, calls)
     }
 
     @Test

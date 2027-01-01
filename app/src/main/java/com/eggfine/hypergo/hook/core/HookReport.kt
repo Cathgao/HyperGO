@@ -57,12 +57,6 @@ object HookReport {
 
     internal class Failure(val what: String, var count: Int = 1)
 
-    /** The feature whose hook runs on a thread. A hook asks for this once and then only sets [feature]. */
-    internal class Running {
-        @JvmField
-        var feature: Feature? = null
-    }
-
     private const val MAX_MISSING = 24
     private const val MAX_MISSED = 64
     private const val MAX_MISSED_EACH = 16
@@ -73,7 +67,7 @@ object HookReport {
 
     private val features = LinkedHashMap<String, Feature>()
     private val installing = ThreadLocal<Feature>()
-    private val running = ThreadLocal.withInitial { Running() }
+    private val running = ThreadLocal.withInitial { arrayOfNulls<Any>(1) }
 
     /** The ids of the features by the names of their classes. */
     private val owners = HashMap<String, String>()
@@ -161,7 +155,13 @@ object HookReport {
         }
     }
 
-    internal val onThread: Running get() = running.get()!!
+    /**
+     * Holds the feature whose hook runs on this thread. A hook asks for this once and then only sets what is in it.
+     * Threads keep it, so it is of a type of the system: one of HyperGO would keep the old code after a hot reload.
+     */
+    internal val onThread: Array<Any?> get() = running.get()!!
+
+    internal val runningFeature: Feature? get() = onThread[0] as Feature?
 
     fun know(strategies: List<HookStrategy>) = synchronized(features) {
         for (strategy in strategies) owners[strategy.javaClass.name] = strategy.id
@@ -176,7 +176,7 @@ object HookReport {
         if (packageName.isEmpty()) return
         val isFull = synchronized(features) { (missedCount >= MAX_MISSED).also { if (it) missedMore++ } }
         if (isFull) return
-        val known = installing.get() ?: onThread.feature
+        val known = installing.get() ?: runningFeature
         val calls = if (known == null) ownCalls() else emptyList()
         val feature = known ?: synchronized(features) {
             calls.firstNotNullOfOrNull { owners[it.className.substringBefore('$')] }?.let { features[it] }
@@ -186,7 +186,7 @@ object HookReport {
         synchronized(features) {
             val list = feature?.missed ?: missedByNobody
             if (text in list) return
-            if (feature != null && list.size >= MAX_MISSED_EACH) {
+            if (list.size >= MAX_MISSED_EACH) {
                 missedMore++
             } else {
                 list += text
@@ -258,10 +258,9 @@ object HookReport {
     }
 
     /** A report that is too long is not sent at all, so what was missed stays out of it then. */
-    private fun send() {
-        val report = toJson().let { if (it.length > SystemBridge.MAX_REPORT_CHARS) toJson(withMissed = false) else it }
-        SystemBridge.publish(packageName, processName, report)
-    }
+    internal fun toSend(): String = toJson().let { if (it.length > SystemBridge.MAX_REPORT_CHARS) toJson(withMissed = false) else it }
+
+    private fun send() = SystemBridge.publish(packageName, processName, toSend())
 
     fun clear() = synchronized(features) {
         features.clear()
@@ -283,7 +282,8 @@ object HookReport {
             if (isPaused) put("paused", true)
             put("features", list)
             if (withMissed && missedByNobody.isNotEmpty()) put("missed", JSONArray(missedByNobody.toList()))
-            if (missedMore > 0) put("missed_more", missedMore)
+            val more = if (withMissed) missedMore else missedMore + missedCount
+            if (more > 0) put("missed_more", more)
             if (scanMs > 0) put("scan_ms", scanMs)
             put("log", JSONArray(HookLogger.recent()))
         }.toString()

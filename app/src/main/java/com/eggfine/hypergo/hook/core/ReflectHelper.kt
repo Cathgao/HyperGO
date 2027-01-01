@@ -336,7 +336,7 @@ object ReflectHelper {
     /** Knows whether the original has run and how it ended, for the case that the hook fails afterwards. */
     private class TrackedChain(
         private val chain: XposedInterface.Chain,
-        private val running: HookReport.Running
+        private val running: Array<Any?>
     ) : XposedInterface.Chain by chain {
         var hasRun = false
             private set
@@ -354,15 +354,15 @@ object ReflectHelper {
             hasRun = true
             thrown = null
             // What the system calls from here is not a part of the feature.
-            val feature = running.feature
-            running.feature = null
+            val feature = running[0]
+            running[0] = null
             try {
                 return run().also { result = it }
             } catch (t: Throwable) {
                 thrown = t
                 throw t
             } finally {
-                running.feature = feature
+                running[0] = feature
             }
         }
     }
@@ -381,7 +381,7 @@ object ReflectHelper {
     ): XposedInterface.HookHandle? {
         val feature = HookReport.current
         // Hooks for a plugin are only placed when it is there, from within another hook.
-        val owner = feature ?: HookReport.onThread.feature
+        val owner = feature ?: HookReport.runningFeature
         return try {
             executable.isAccessible = true
             val handle = module.hook(executable)
@@ -393,8 +393,8 @@ object ReflectHelper {
                         return@intercept chain.proceed()
                     }
                     val running = HookReport.onThread
-                    val outer = running.feature
-                    running.feature = owner
+                    val outer = running[0]
+                    running[0] = owner
                     val tracked = TrackedChain(chain, running)
                     try {
                         onIntercept(tracked).also { SafeModeFuse.succeeded(hookId) }
@@ -412,9 +412,9 @@ object ReflectHelper {
                             throwable = t
                         )
                         tracked.thrown?.let { throw it }
-                        if (tracked.hasRun) tracked.result else chain.proceed()
+                        if (tracked.hasRun) tracked.result else tracked.proceed()
                     } finally {
-                        running.feature = outer
+                        running[0] = outer
                     }
                 }
             HookReport.placed(feature)
