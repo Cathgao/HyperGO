@@ -570,10 +570,16 @@
     <string name="clock_segments_summary">Chaque partie a sa taille, sa graisse, sa couleur, sa position et son fond</string>
     <string name="segment_empty">(vide)</string>
     <string name="segment_add">Ajouter une partie</string>
+    <string name="segment_order">Modifier l’ordre</string>
     <string name="segment_edit">Modifier la partie</string>
     <string name="segment_delete">Supprimer</string>
+    <string name="segment_duplicate">Dupliquer</string>
+    <string name="segment_duplicated">Partie copiée. Vous modifiez maintenant la copie</string>
     <string name="segment_text_hint">Texte et {variables}</string>
     <string name="segment_invalid_token">%1$s n’est ni une variable ni un format de date</string>
+    <string name="segment_unclosed_token">Il manque une « } » pour fermer une « { »</string>
+    <string name="segment_text_unsaved">Non enregistré. Le texte précédent reste utilisé jusqu’à la correction</string>
+    <string name="segment_text_discarded">Le texte contient une erreur, la modification n’a pas été enregistrée</string>
     <string name="segment_weather_hint">Vient de l’application Météo de Xiaomi ; un exemple est affiché ici. La météo reste masquée tant que l’application n’a pas de données</string>
     <string name="weather_sample">Ensoleillé</string>
     <string name="segment_weight">Graisse</string>

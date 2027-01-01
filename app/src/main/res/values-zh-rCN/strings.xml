@@ -570,10 +570,16 @@
     <string name="clock_segments_summary">每一段都能单独设置字号、粗细、颜色、位置和背景</string>
     <string name="segment_empty">（空）</string>
     <string name="segment_add">添加一段</string>
+    <string name="segment_order">调整各段顺序</string>
     <string name="segment_edit">编辑这一段</string>
     <string name="segment_delete">删除</string>
+    <string name="segment_duplicate">复制这一段</string>
+    <string name="segment_duplicated">已复制，现在编辑的是新的一段</string>
     <string name="segment_text_hint">文字和 {变量}</string>
     <string name="segment_invalid_token">无法识别 %1$s，它不是变量，也不是日期格式</string>
+    <string name="segment_unclosed_token">有一个“{”还没有对应的“}”</string>
+    <string name="segment_text_unsaved">还没保存，改对之前仍使用原来的文字</string>
+    <string name="segment_text_discarded">文字有误，这次修改没有保存</string>
     <string name="segment_weather_hint">取自系统的天气应用，这里显示的是示例。天气应用没有数据时，天气会自动隐藏</string>
     <string name="weather_sample">晴</string>
     <string name="segment_weight">粗细</string>
