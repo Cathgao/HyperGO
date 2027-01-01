@@ -24,8 +24,11 @@ internal object ShadeCards {
     fun ground(isDark: Boolean, isBlurred: Boolean): Int =
         (if (isBlurred) 0xB2000000 else 0xE6000000).toInt() or if (isDark) 0x1A1A1A else 0xFFFFFF
 
-    /** Whether a card that HyperOS paints like one in the shade is one. Only with blur does it paint the lock screen in another way. */
-    fun isPainted(isBlurred: Boolean, isLocked: Boolean): Boolean = isBlurred || !isLocked
+    /**
+     * Whether a card that HyperOS paints like one in the shade is one. Only with blur does it paint the lock screen in another
+     * way, and there it does not for a focus notification that hides what it says.
+     */
+    fun isPainted(isBlurred: Boolean, isLocked: Boolean, isFocus: Boolean): Boolean = !isFocus && (isBlurred || !isLocked)
 
     /**
      * How far the list ends above the lower edge. HyperOS leaves the same room above the button as below it, which would

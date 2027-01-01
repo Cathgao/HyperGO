@@ -222,6 +222,7 @@ com.android.systemui.statusbar.notification.modal.ModalWindowView
 com.android.systemui.statusbar.notification.policy.AppMiniWindowManagerImpl
 com.android.systemui.statusbar.notification.policy.MiuiAlertManager
 com.android.systemui.statusbar.notification.row.ExpandableNotificationRow
+com.android.systemui.statusbar.notification.row.ExpandableNotificationRowInjector$MiuiRowFullAodListener
 com.android.systemui.statusbar.notification.row.ExpandableView
 com.android.systemui.statusbar.notification.row.NotificationBackgroundViewInjectorImpl$outlineProvider$1
 com.android.systemui.statusbar.notification.stack.NotificationChildrenContainer
@@ -2479,6 +2480,7 @@ updateDisableState
 updateFirstBitmap
 updateFloatViewState
 updateForegroundColors
+updateFullAodAnimState
 updateHeaderList
 updateIcon
 updateIconsSafe
