@@ -3,9 +3,12 @@ package com.eggfine.hypergo.ui.catalog
 import android.content.res.Resources
 import androidx.annotation.StringRes
 import com.eggfine.hypergo.R
+import com.eggfine.hypergo.data.HookReports
 import com.eggfine.hypergo.data.RestartScope
+import com.eggfine.hypergo.data.RunningConfig
 import com.eggfine.hypergo.hook.core.AppIconNames
 import com.eggfine.hypergo.hook.core.AppRefreshRates
+import com.eggfine.hypergo.hook.core.BatteryDetailPlace
 import com.eggfine.hypergo.hook.core.BatteryTempSource
 import com.eggfine.hypergo.hook.core.BatteryVisualStyle
 import com.eggfine.hypergo.hook.core.CcLayout
@@ -18,6 +21,7 @@ import com.eggfine.hypergo.hook.core.MediaProgress
 import com.eggfine.hypergo.hook.core.MobileTypeFontStyle
 import com.eggfine.hypergo.hook.core.MyDeviceConfig
 import com.eggfine.hypergo.hook.core.NetworkSpeedStyle
+import com.eggfine.hypergo.hook.core.OneHandedConfig
 import com.eggfine.hypergo.hook.core.SignalIconStyle
 import com.eggfine.hypergo.hook.core.StatusBarCatalog
 import com.eggfine.hypergo.hook.core.StatusBarConfig
@@ -152,17 +156,32 @@ object SettingCatalog {
         val before = ConfigSnapshot(StatusBarConfig(), running)
         val grouped = LinkedHashMap<RestartScope, MutableList<SettingEntry>>()
         for (entry in entries) {
-            val addedApp = if (added.isEmpty()) null else entry.appsFor(current).firstOrNull { it in added }
             val scope = when {
-                addedApp != null && entry.isInUse(current) -> entry.scope ?: RestartScope.of(addedApp)
                 entry.isStatusBar -> if (!systemUiHooked && entry.isModified(current)) RestartScope.SYSTEM_UI else null
                 entry.scope != null && entry.differs(before, current) -> entry.scope
                 else -> null
-            } ?: continue
-            grouped.getOrPut(scope) { mutableListOf() } += entry
+            }
+            val addedApps = if (added.isNotEmpty() && entry.isInUse(current)) entry.appsFor(current) intersect added else emptySet()
+            for (each in setOfNotNull(scope) + addedApps.mapNotNull { entry.restartOf(it) }) grouped.getOrPut(each) { mutableListOf() } += entry
         }
         return grouped.entries.sortedBy { it.key.ordinal }.map { PendingChanges(it.key, it.value) }
     }
+
+    /** What to restart for the setting to reach [app]; its own scope is for a change, which may be read elsewhere. */
+    private fun SettingEntry.restartOf(app: String): RestartScope? =
+        scope?.takeIf { app in it.allPackages || app in it.reportedBy } ?: RestartScope.of(app)
+
+    /**
+     * The scopes that wait in [running] for a change, and whose apps have all started since or do not run.
+     * [RunningConfig.addedApps] are not held against them: until HyperGO is in those, they look like apps that do not run.
+     */
+    fun restartedSince(
+        running: RunningConfig, current: ConfigSnapshot, reports: HookReports, changedAt: (RestartScope) -> Long?
+    ): Set<RestartScope> =
+        pending(running.system, running.systemUiHooked, current).map { it.scope }.filterTo(HashSet()) { scope ->
+            val time = changedAt(scope)
+            time != null && scope.reportedBy.isNotEmpty() && reports.startedAfter(scope.reportedBy, time)
+        }
 
     /** Whose settings differ between [before] and [after]. */
     fun changedScopes(before: SystemModulesConfig, after: SystemModulesConfig): Set<RestartScope> {
@@ -541,8 +560,10 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
             switch(R.string.only_while_charging, { batteryDetailChargingOnly }, { copy(batteryDetailChargingOnly = it) })
             switch(R.string.two_line_display, { batteryDetailDualRow }, { copy(batteryDetailDualRow = it) })
             entry(R.string.dual_row_position, { batteryDetailPlace }, { withBatteryDetailPlace(it) }) { getString(it.labelRes) }
-            entry(R.string.battery_info_before_icon, { batteryDetailBeforeIcon }, { copy(batteryDetailBeforeIcon = it) }, personal = NOTHING_PERSONAL) {
-                getString(StatusBarCatalog.labelOfBatteryDetailIcon(it))
+            within(R.string.dual_row_position, { batteryDetailPlace == BatteryDetailPlace.BEFORE_BATTERY }) {
+                entry(R.string.battery_info_before_icon, { batteryDetailBeforeIcon }, { copy(batteryDetailBeforeIcon = it) }, personal = NOTHING_PERSONAL) {
+                    getString(StatusBarCatalog.labelOfBatteryDetailIcon(it))
+                }
             }
             switch(R.string.reverse_order, { batteryDetailReverse }, { copy(batteryDetailReverse = it) })
             switch(R.string.always_show_current_as_positive, { batteryDetailPositiveCurrent }, { copy(batteryDetailPositiveCurrent = it) })
@@ -665,7 +686,9 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
             entry(R.string.fly_corner_size, { cornerSize }, { copy(cornerSize = it) }) { "$it dp" }
             entry(R.string.fly_corner_distance, { cornerDistance }, { copy(cornerDistance = it) }) { "$it dp" }
             text(R.string.fly_apps, APP_LIST, { leftApps }, { copy(leftApps = it) })
-            text(R.string.fly_right_apps, APP_LIST, { rightApps }, { copy(rightApps = it) })
+            within(R.string.fly_side, { cornerSide != 1 }) {
+                text(R.string.fly_right_apps, APP_LIST, { rightApps }, { copy(rightApps = it) })
+            }
         }
         switch(R.string.fly_index, { index }, { copy(index = it) })
         within(R.string.fly_index, { index }) {
@@ -674,7 +697,9 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
             }
             entry(R.string.fly_edge_width, { edgeWidth }, { copy(edgeWidth = it) }) { "$it dp" }
             text(R.string.fly_pin, APP_LIST, { favorites }, { copy(favorites = it) })
-            text(R.string.fly_pin_right, APP_LIST, { rightFavorites }, { copy(rightFavorites = it) })
+            within(R.string.fly_side, { indexSide != 1 }, group = R.string.fly_index) {
+                text(R.string.fly_pin_right, APP_LIST, { rightFavorites }, { copy(rightFavorites = it) })
+            }
             switch(R.string.fly_hold, { holdForWindow }, { copy(holdForWindow = it) })
         }
         switch(R.string.fly_hover, { hover }, { copy(hover = it) })
@@ -759,7 +784,9 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
                 R.string.small_screen_background, { background }, { copy(background = it) },
                 R.string.small_screen_wallpaper, R.string.small_screen_plain
             )
-            entry(R.string.small_screen_color, { backgroundColor }, { copy(backgroundColor = it) }) { "#%06X".format(null, it) }
+            within(R.string.small_screen_background, { background == OneHandedConfig.BACKGROUND_COLOR }) {
+                entry(R.string.small_screen_color, { backgroundColor }, { copy(backgroundColor = it) }) { "#%06X".format(null, it) }
+            }
             switch(R.string.small_screen_keep, { keepOnSwitch }, { copy(keepOnSwitch = it) })
         }
     }
@@ -1240,43 +1267,59 @@ private fun MutableList<SettingEntry>.systemEntries() {
                 R.string.my_device_title_kind, { titleMode }, { copy(titleMode = it) },
                 R.string.system_default, R.string.my_device_text, R.string.my_device_picture, R.string.my_device_hidden
             )
-            text(R.string.my_device_title_text, OWN_TEXT, { titleText }, { copy(titleText = it) })
-            entry(R.string.my_device_size, { titleScale }, { copy(titleScale = it) }) { percent(it) }
-            entry(R.string.segment_weight, { titleWeight }, { copy(titleWeight = it) }) { "$it" }
-            choice(
-                R.string.device_title_effect, { titleEffect }, { copy(titleEffect = it) },
-                R.string.device_effect_blend, R.string.device_effect_gradient, R.string.device_effect_sheen,
-                R.string.device_effect_outline, R.string.device_effect_glass, R.string.device_effect_rise
-            )
+            within(R.string.my_device_title_kind, { titleMode == MyDeviceConfig.TITLE_TEXT }) {
+                text(R.string.my_device_title_text, OWN_TEXT, { titleText }, { copy(titleText = it) })
+                entry(R.string.segment_weight, { titleWeight }, { copy(titleWeight = it) }) { "$it" }
+                choice(
+                    R.string.device_title_effect, { titleEffect }, { copy(titleEffect = it) },
+                    R.string.device_effect_blend, R.string.device_effect_gradient, R.string.device_effect_sheen,
+                    R.string.device_effect_outline, R.string.device_effect_glass, R.string.device_effect_rise
+                )
+                switch(R.string.device_title_two_lines, { titleTwoLines }, { copy(titleTwoLines = it) })
+            }
+            within(R.string.my_device_title_kind, { titleMode == MyDeviceConfig.TITLE_TEXT || titleMode == MyDeviceConfig.TITLE_IMAGE }) {
+                entry(R.string.my_device_size, { titleScale }, { copy(titleScale = it) }) { percent(it) }
+            }
             choice(
                 R.string.device_title_layout, { titleLayout }, { copy(titleLayout = it) },
                 R.string.device_layout_center, R.string.device_layout_start, R.string.device_layout_low, R.string.device_layout_badge
             )
-            switch(R.string.device_title_two_lines, { titleTwoLines }, { copy(titleTwoLines = it) })
-            text(R.string.my_device_version_text, OWN_TEXT, { versionText }, { copy(versionText = it) })
             switch(R.string.my_device_version_hide, { hideVersion }, { copy(hideVersion = it) })
-            text(R.string.my_device_update_text, OWN_TEXT, { updateButtonText }, { copy(updateButtonText = it) })
+            within(R.string.my_device_version_hide, { !hideVersion }) {
+                text(R.string.my_device_version_text, OWN_TEXT, { versionText }, { copy(versionText = it) })
+            }
             switch(R.string.my_device_update_hide, { hideUpdateButton }, { copy(hideUpdateButton = it) })
+            within(R.string.my_device_update_hide, { !hideUpdateButton }) {
+                text(R.string.my_device_update_text, OWN_TEXT, { updateButtonText }, { copy(updateButtonText = it) })
+            }
             choice(
                 R.string.my_device_background_kind, { backgroundMode }, { copy(backgroundMode = it) },
                 R.string.system_default, R.string.my_device_moving_colors, R.string.my_device_picture, R.string.device_scene
             )
-            entry(R.string.light_speed, { backgroundSpeed }, { copy(backgroundSpeed = it) }) { percent(it) }
-            entry(R.string.my_device_dim, { backgroundDim }, { copy(backgroundDim = it) }) { "$it%" }
+            within(R.string.my_device_background_kind, { backgroundMode == MyDeviceConfig.BACKGROUND_COLORS || backgroundMode == MyDeviceConfig.BACKGROUND_SCENE }) {
+                entry(R.string.light_speed, { backgroundSpeed }, { copy(backgroundSpeed = it) }) { percent(it) }
+            }
+            within(R.string.my_device_background_kind, { backgroundMode == MyDeviceConfig.BACKGROUND_IMAGE }) {
+                entry(R.string.my_device_dim, { backgroundDim }, { copy(backgroundDim = it) }) { "$it%" }
+            }
             choice(
                 R.string.device_card_style, { cardStyle }, { copy(cardStyle = it) },
                 R.string.device_card_solid, R.string.device_effect_glass, R.string.device_effect_outline, R.string.device_card_none
             )
             switch(R.string.device_tiles, { tiles }, { copy(tiles = it) })
-            entry(R.string.my_device_card_opacity, { cardOpacity }, { copy(cardOpacity = it) }) { "$it%" }
+            within(R.string.device_card_style, { cardStyle == MyDeviceConfig.CARD_SOLID }) {
+                entry(R.string.my_device_card_opacity, { cardOpacity }, { copy(cardOpacity = it) }) { "$it%" }
+            }
             entry(R.string.segment_corner, { cardCorner }, { copy(cardCorner = it) }) { "$it dp" }
             switch(R.string.my_device_warranty_hide, { hideWarranty }, { copy(hideWarranty = it) })
             switch(R.string.my_device_specs_hide, { hideSpecs }, { copy(hideSpecs = it) })
             text(R.string.my_device_name, OWN_TEXT, { deviceName }, { copy(deviceName = it) })
             text(R.string.my_device_storage, OWN_TEXT, { storage }, { copy(storage = it) })
             text(R.string.my_device_os_version, OWN_TEXT, { osVersion }, { copy(osVersion = it) })
-            text(R.string.my_device_specs_name, OWN_TEXT, { specsName }, { copy(specsName = it) })
-            text(R.string.my_device_processor, OWN_TEXT, { specsProcessor }, { copy(specsProcessor = it) })
+            within(R.string.my_device_specs_hide, { !hideSpecs }) {
+                text(R.string.my_device_specs_name, OWN_TEXT, { specsName }, { copy(specsName = it) })
+                text(R.string.my_device_processor, OWN_TEXT, { specsProcessor }, { copy(specsProcessor = it) })
+            }
             entry(R.string.my_device_rows, { rows }, { copy(rows = it) }, personal = { it.size }) { "${it.size}" }
         }
     }

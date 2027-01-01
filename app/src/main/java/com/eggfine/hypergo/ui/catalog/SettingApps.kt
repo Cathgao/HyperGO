@@ -17,7 +17,10 @@ private const val MILINK = "com.milink.service"
 private const val INTENT_RESOLVER = "com.android.intentresolver"
 private const val SEARCH = "com.android.quicksearchbox"
 
-/** The apps of settings whose restart covers others as well, by the title. */
+/**
+ * The apps of settings whose restart covers others as well, or not all of them, by the title. Without those that only
+ * read it once another setting is on.
+ */
 internal val APPS_OF_SETTING: Map<Int, Set<String>> = mapOf(
     R.string.unlock_focus_notifications_and_ai_summaries to setOf(SYSTEM_UI, "com.miui.notification"),
     R.string.more_notification_category_options to setOf(SETTINGS),
@@ -38,7 +41,7 @@ internal val APPS_OF_SETTING: Map<Int, Set<String>> = mapOf(
     R.string.use_any_browser_ai_search to setOf("com.xiaomi.aicr", VOICE_ASSIST),
     R.string.open_taplus_links_in_any_browser to setOf(CONTENT_EXTENSION),
     R.string.redirect_aivs_cache_folder to setOf(VOICE_ASSIST),
-    R.string.super_xiaoai_custom_search_url to setOf(CONTENT_EXTENSION, VOICE_ASSIST),
+    R.string.super_xiaoai_custom_search_url to setOf(VOICE_ASSIST),
 
     R.string.unlock_bluetooth_pairing_pop_up_allowlist to setOf("com.xiaomi.bluetooth"),
     R.string.better_airpods_battery_and_announcements to setOf("com.xiaomi.bluetooth"),
@@ -110,7 +113,14 @@ internal val APPS_OF_SETTING: Map<Int, Set<String>> = mapOf(
     R.string.packages_hidden_from_share_sheet to setOf(INTENT_RESOLVER),
     R.string.add_bing_and_google_search to setOf(SEARCH),
     R.string.custom_search_engine_name to setOf(SEARCH),
-    R.string.custom_search_engine_url_template to setOf(SEARCH, CONTENT_EXTENSION)
+    R.string.custom_search_engine_url_template to setOf(SEARCH),
+
+    R.string.stop_automatic_background_kills to setOf(SYSTEM, "com.miui.powerkeeper"),
+    R.string.unlock_full_screen_keyboard_layout_third to setOf(SYSTEM, "com.miui.phrase"),
+    R.string.fly_rings_others to setOf(SYSTEM),
+    // HyperGO does this itself, with root.
+    R.string.fixed_wireless_debugging_port_root to emptySet(),
+    R.string.custom_fixed_port to emptySet()
 )
 
 /** Where the settings of a page work that nothing has to restart for, or that restart more than that. */
@@ -146,6 +156,15 @@ object SettingApps {
     /** One that works in several apps still does something without one of them. */
     fun isInstalled(entry: SettingEntry, installed: Set<String>): Boolean = entry.apps.let { apps -> apps.isEmpty() || apps.any { it in installed } }
 
+    /**
+     * Where the settings wait for a start with HyperGO once the scopes [approved] were added. What runs within another
+     * app, as the plugin of System UI does, has no start of its own.
+     */
+    fun hostsOf(approved: Collection<String>): Set<String> {
+        val all = SettingCatalog.entries.flatMapTo(HashSet()) { it.apps }
+        return approved.map { if (it == "android") SYSTEM else it }.filterTo(HashSet()) { it in all }
+    }
+
     /** Pages on which no setting can do anything. */
     fun pagesNotInstalled(installed: Set<String>): Set<HyperGoSubPage> = HyperGoSubPage.entries.filterTo(HashSet()) { page ->
         SettingCatalog.onPage(page).let { entries -> entries.isNotEmpty() && entries.none { isInstalled(it, installed) } }
@@ -156,12 +175,12 @@ object SettingApps {
      * of them when nothing there can work. What is not [installed] cannot be selected.
      */
     fun notSelected(page: HyperGoSubPage, config: ConfigSnapshot, installed: Set<String>, selected: Collection<String>): List<String> {
-        val missing = SettingCatalog.onPage(page).filter { it.apps.isNotEmpty() && isInstalled(it, installed) }
+        val missing = SettingCatalog.onPage(page).filter { isInstalled(it, installed) }
             .associateWith { entry -> entry.appsFor(config).filter { it in installed && !ModuleScopes.isSelected(it, selected) } }
         val inUse = missing.filterKeys { it.isActiveOn(page, config) }.values.flatten()
         return when {
             inUse.isNotEmpty() -> inUse
-            missing.all { (entry, apps) -> apps.size == entry.appsFor(config).count { it in installed } } -> missing.values.flatten()
+            missing.all { (entry, apps) -> entry.apps.isNotEmpty() && apps.size == entry.appsFor(config).count { it in installed } } -> missing.values.flatten()
             else -> emptyList()
         }.distinct()
     }

@@ -1538,7 +1538,7 @@ private fun rememberStatusBarNow(config: StatusBarConfig, scene: PreviewScene = 
     val icons = remember(config, scene, showWifi, showMobile, hiddenBySystem) {
         val active = buildSet {
             // Those on the left are drawn whether they are active or not, to show what the place looks like.
-            addAll(StatusIconRules.leftSlots(config) - listOf("network_speed", "wifi", "mobile"))
+            if (!config.dualRowEnabled) addAll(StatusIconRules.leftSlots(config) - listOf("network_speed", "wifi", "mobile"))
             if (scene.isAboutIcons) addAll(SAMPLE_ICONS) else if (config.compoundIconEnabled) addAll(StatusBarCatalog.defaultCompoundPriority)
             if (config.dualRowEnabled) add("bluetooth")
             if (config.netSpeedEnabled) add("network_speed")

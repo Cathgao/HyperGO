@@ -6,6 +6,7 @@ import com.eggfine.hypergo.data.HookReports
 import com.eggfine.hypergo.data.ProcessReport
 import com.eggfine.hypergo.data.RestartScope
 import com.eggfine.hypergo.data.RunningConfig
+import com.eggfine.hypergo.data.RunningTargetInfo
 import com.eggfine.hypergo.hook.HookRegistry
 import com.eggfine.hypergo.hook.core.GestureNavConfig
 import com.eggfine.hypergo.hook.core.HookStrategy
@@ -47,7 +48,9 @@ class SettingAppsTest {
     @Test
     fun `every setting is in an app with a feature of its page`() {
         val own = setOf(HyperGoSubPage.SCOPE_HOT_RELOAD, HyperGoSubPage.ADVANCED_TOOLS)
-        for (entry in SettingCatalog.entries.filter { it.page !in own }) {
+        val withRoot = setOf(R.string.fixed_wireless_debugging_port_root, R.string.custom_fixed_port)
+        assertTrue(SettingCatalog.entries.filter { it.titleRes in withRoot }.all { it.apps.isEmpty() })
+        for (entry in SettingCatalog.entries.filter { it.page !in own && it.titleRes !in withRoot }) {
             val apps = strategies.filter { (_, strategy) -> entry.page in pagesOf(strategy.id) }.mapTo(HashSet()) { it.first }
             val name = "${entry.page} ${names[entry.titleRes]} ${entry.apps}: say in ui/catalog/SettingApps.kt where it works, out of $apps"
             assertTrue(name, entry.apps.isNotEmpty() && apps.containsAll(entry.apps))
@@ -68,16 +71,23 @@ class SettingAppsTest {
         val hooks = File("src/main/java/com/eggfine/hypergo/hook/rules").walk().filter { it.extension == "kt" }
             .associate { it.nameWithoutExtension to it.readText() }
         var checked = 0
-        for ((title, apps) in APPS_OF_SETTING) {
-            val name = names.getValue(title)
+        val listed = SettingCatalog.entries.filter { it.titleRes in APPS_OF_SETTING || it.scope == RestartScope.PHONE }
+        for (entry in listed) {
+            val name = names.getValue(entry.titleRes)
             val field = Regex("""R\.string\.$name,[^{]*\{ (\w+) \}""").find(catalog)!!.groupValues[1]
             val reads = Regex("""\b$field\b""")
-            val readers = strategies.filter { (_, it) -> !it.isInternal && hooks[it.javaClass.simpleName]?.contains(reads) == true }
+            val readers = strategies.filter { (_, it) -> !it.isInternal && hooks[it.javaClass.simpleName]?.let { code -> code.contains(reads) && code.startsFor(field) } == true }
             if (readers.isEmpty()) continue
             checked++
-            assertEquals("$name ($field)", readers.map { it.first }.toSortedSet(), apps.toSortedSet())
+            assertEquals("$name ($field)", readers.map { it.first }.toSortedSet(), entry.apps.toSortedSet())
         }
-        assertTrue("$checked", checked > 70)
+        assertTrue("$checked", checked > 90)
+    }
+
+    /** Whether the hooks are installed when nothing but [field] is set. */
+    private fun String.startsFor(field: String): Boolean {
+        val condition = Regex("""fun isEnabled\(.*?(?=\n    (?:override|private|/\*\*|@|fun))""", RegexOption.DOT_MATCHES_ALL).find(this)?.value ?: return true
+        return "config.system" !in condition || "Active()" in condition || Regex("""\b$field\b""").containsMatchIn(condition)
     }
 
     @Test
@@ -164,9 +174,74 @@ class SettingAppsTest {
         assertEquals(listOf(RestartScope.SETTINGS), waiting(channels, "com.android.settings"))
     }
 
+    private fun report(name: String, isAlive: Boolean = true, started: Long = 0) =
+        ProcessReport(name, name, 1, 1, 0, started, false, emptyList(), emptyList(), isAlive)
+
+    @Test
+    fun `an added app waits for a restart that reaches it`() {
+        for (entry in SettingCatalog.entries) for (app in entry.apps) {
+            val scope = RestartScope.of(app)
+            assertTrue("$app", scope != null && app in scope.allPackages + scope.reportedBy)
+        }
+        fun waiting(config: ConfigSnapshot, vararg added: String) =
+            SettingCatalog.pending(config.system, systemUiHooked = true, config, added.toSet()).map { it.scope }
+        // A change of this one restarts the launcher, but it works in the system.
+        val share = with { copy(system = system.copy(shareSearchNfc = system.shareSearchNfc.copy(shareAppFromLauncher = true))) }
+        assertEquals(listOf(RestartScope.PHONE), waiting(share, "system"))
+        assertEquals(listOf(RestartScope.LAUNCHER, RestartScope.PHONE),
+            SettingCatalog.pending(ConfigSnapshot().system, true, share, setOf("system")).map { it.scope })
+        // One setting in two apps, of which only the first needs the phone to restart.
+        val kills = with { copy(system = system.copy(framework = system.framework.copy(disableBackgroundAutoKill = true))) }
+        assertEquals(listOf(RestartScope.BATTERY), waiting(kills, "com.miui.powerkeeper"))
+        assertEquals(listOf(RestartScope.BATTERY, RestartScope.PHONE), waiting(kills, "system", "com.miui.powerkeeper"))
+    }
+
+    @Test
+    fun `an added app does not hold back the changes of others`() {
+        val guard = with { copy(system = system.copy(security = system.security.copy(blockGuardApkUpload = true, blockJoyoseCloudControl = true))) }
+        val before = ConfigSnapshot().system
+        // Joyose was added and has not started; Guard Provider has started since the change.
+        val running = RunningConfig(system = before, addedApps = setOf("com.xiaomi.joyose"))
+        fun reports(started: Long) = HookReports(
+            listOf(report("com.miui.guardprovider", started = started)),
+            targets = listOf(RunningTargetInfo(1, 1, "com.miui.guardprovider", "RUNNING"))
+        )
+        fun restarted(started: Long) = SettingCatalog.restartedSince(running, guard, reports(started)) { 100L }
+        assertEquals(emptySet<RestartScope>(), restarted(started = 50))
+        assertEquals(setOf(RestartScope.SECURITY_SERVICES), restarted(started = 200))
+        // What is set for Joyose still waits for it.
+        val left = SettingCatalog.pending(guard.system, true, guard, running.addedApps - running.startedApps(reports(200)))
+        assertEquals(listOf(R.string.disable_joyose_cloud_control_and_scheduled), left.single().entries.map { it.titleRes })
+    }
+
+    @Test
+    fun `what runs within another app is not waited for`() {
+        assertEquals(setOf("system", "com.android.browser"),
+            SettingApps.hostsOf(listOf("android", "com.android.browser", "miui.systemui.plugin", "com.android.server.telecom")))
+        assertEquals(setOf("com.android.systemui"), SettingApps.hostsOf(listOf("miui.systemui.plugin", "com.android.systemui")))
+    }
+
+    @Test
+    fun `an address for searches does not ask for Taplus`() {
+        val xiaoai = with { copy(system = system.copy(hyperAi = system.hyperAi.copy(xiaoaiCustomSearchEngineUrl = "https://example.org/%s"))) }
+        val search = with { copy(system = system.copy(shareSearchNfc = system.shareSearchNfc.copy(searchCustomEngineUrl = "https://example.org/%s"))) }
+        val selected = all - "com.miui.contentextension"
+        assertEquals(emptyList<String>(), SettingApps.notSelected(HyperGoSubPage.HYPER_AI, xiaoai, all, selected))
+        assertEquals(emptyList<String>(), SettingApps.notSelected(HyperGoSubPage.SHARE_SEARCH, search, all, selected))
+        val taplus = with { copy(system = system.copy(hyperAi = system.hyperAi.copy(portalOpenInAnyBrowser = true))) }
+        assertEquals(listOf("com.miui.contentextension"), SettingApps.notSelected(HyperGoSubPage.HYPER_AI, taplus, all, selected))
+    }
+
+    @Test
+    fun `a port that HyperGO opens itself needs no scope`() {
+        val port = with { copy(system = system.copy(framework = system.framework.copy(adbFixedTcpPortEnabled = true))) }
+        assertEquals(emptyList<String>(), SettingApps.notSelected(HyperGoSubPage.WIRELESS_DEBUGGING, port, all, all - "system"))
+        val alive = with { copy(system = system.copy(framework = system.framework.copy(adbWifiKeepAlive = true))) }
+        assertEquals(listOf("system"), SettingApps.notSelected(HyperGoSubPage.WIRELESS_DEBUGGING, alive, all, all - "system"))
+    }
+
     @Test
     fun `an app that was added has started once it reports`() {
-        fun report(name: String, isAlive: Boolean) = ProcessReport(name, name, 1, 1, 0, 0, false, emptyList(), emptyList(), isAlive)
         val running = RunningConfig(addedApps = setOf("com.android.browser", "com.miui.carlink"))
         assertEquals(emptySet<String>(), running.startedApps(HookReports()))
         assertEquals(setOf("com.miui.carlink"), running.startedApps(
