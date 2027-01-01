@@ -31,7 +31,7 @@
 
     <!-- Process restart -->
     <string name="restart_system_ui">System-UI neu starten</string>
-    <string name="restart_installer_app_store_and_updater">Installer, App Store und Updater neu starten</string>
+    <string name="restart_installer_app_store_and_updater">Installer, Store und Updater neu starten</string>
     <string name="restart_security_and_related_services">Sicherheits-App und zugehörige Dienste neu starten</string>
     <string name="restart_settings_and_file_manager">Einstellungen und Dateimanager neu starten</string>
     <string name="restart_all_active_scopes">Alle aktiven Apps neu starten</string>

@@ -31,7 +31,7 @@
 
     <!-- Process restart -->
     <string name="restart_system_ui">システムUIを再起動</string>
-    <string name="restart_installer_app_store_and_updater">インストーラー、アプリストア、アップデーターを再起動</string>
+    <string name="restart_installer_app_store_and_updater">インストーラー、ストア、更新を再起動</string>
     <string name="restart_security_and_related_services">セキュリティと関連サービスを再起動</string>
     <string name="restart_settings_and_file_manager">設定とファイルマネージャーを再起動</string>
     <string name="restart_all_active_scopes">有効なアプリをすべて再起動</string>
