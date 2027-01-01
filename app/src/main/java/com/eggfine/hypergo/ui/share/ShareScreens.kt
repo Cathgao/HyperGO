@@ -65,6 +65,8 @@ import com.eggfine.hypergo.ui.screens.modules.AliveStill
 import com.eggfine.hypergo.ui.screens.modules.title
 import com.eggfine.hypergo.ui.screens.engineering.Tag
 import com.eggfine.hypergo.ui.screens.engineering.Tone
+import com.eggfine.hypergo.ui.shownPage
+import com.eggfine.hypergo.ui.titleInList
 import kotlinx.coroutines.launch
 
 /** Chooses settings and passes them on. */
@@ -79,7 +81,7 @@ fun ShareSettingsPage(
     onSharePicture: (SharePicture) -> Unit
 ) {
     var showPicture by remember { mutableStateOf(false) }
-    val pages = remember(draft.entries) { draft.entries.groupBy { it.page }.toList() }
+    val pages = remember(draft.entries) { draft.entries.groupBy { it.shownPage }.toList() }
     val hasLeftOut = remember(draft.entries) { draft.entries.any { !Sharing.isPlain(it, draft.config) } }
 
     PageWithButtons(
@@ -118,7 +120,7 @@ fun ShareSettingsPage(
             }
             for ((page, entries) in pages) item(key = page.name) {
                 SettingGroup(
-                    title = stringResource(page.titleRes),
+                    title = page.titleInList(LocalResources.current),
                     entries = entries,
                     config = draft.config,
                     selected = draft.selected,
@@ -177,7 +179,7 @@ fun ImportSettingsPage(
     onImport: () -> Unit
 ) {
     var asksAboutRisks by remember { mutableStateOf(false) }
-    val pages = remember(draft.changes) { draft.changes.groupBy { it.page }.toList() }
+    val pages = remember(draft.changes) { draft.changes.groupBy { it.shownPage }.toList() }
     val risks = draft.risks
     val room = draft.lightRoom(storedLightCount)
     val resources = LocalResources.current
@@ -227,7 +229,7 @@ fun ImportSettingsPage(
             for ((page, entries) in pages) item(key = page.name) {
                 val resources = LocalResources.current
                 SettingGroup(
-                    title = stringResource(page.titleRes),
+                    title = page.titleInList(LocalResources.current),
                     entries = entries,
                     config = draft.imported,
                     selected = draft.selected,

@@ -99,7 +99,7 @@ enum class HyperGoSubPage(@StringRes val titleRes: Int, val flymeDetail: Boolean
     // Opened from the about tab
     ANNOUNCEMENTS(R.string.page_announcements),
 
-    // Separate back-stack destinations. The existing FLYME entry still owns sharing and reset.
+    // Separate back-stack destinations. The catalog keeps their settings on FLYME, see shownPage.
     FLYME_MBACK(R.string.mback_title, true),
     FLYME_INDEX(R.string.fly_index, true),
     FLYME_HOVER(R.string.fly_hover, true),

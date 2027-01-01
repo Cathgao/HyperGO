@@ -16,6 +16,8 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoCard
 import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
 import com.eggfine.hypergo.ui.designsystem.HyperGoPageList
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
+import com.eggfine.hypergo.ui.shownPage
+import com.eggfine.hypergo.ui.titleInList
 
 /** Every setting that differs from its default, grouped by the page it belongs to. */
 @Composable
@@ -28,7 +30,7 @@ fun ModifiedSettingsPage(
 ) {
     val resources = LocalResources.current
     val config = state.config
-    val groups = remember(state.modifiedSettings) { state.modifiedSettings.groupBy { it.page }.toList() }
+    val groups = remember(state.modifiedSettings) { state.modifiedSettings.groupBy { it.shownPage }.toList() }
 
     HyperGoPageList(contentPadding, modifier) {
         if (groups.isEmpty()) {
@@ -43,7 +45,7 @@ fun ModifiedSettingsPage(
         }
         groups.forEach { (page, entries) ->
             item(key = page.name) {
-                HyperGoSectionTitle(stringResource(page.titleRes))
+                HyperGoSectionTitle(page.titleInList(resources))
                 HyperGoCard {
                     entries.forEachIndexed { index, entry ->
                         if (index > 0) HyperGoDivider()

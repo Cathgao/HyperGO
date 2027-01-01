@@ -1,5 +1,6 @@
 package com.eggfine.hypergo.ui
 
+import android.content.res.Resources
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.ui.catalog.SettingEntry
 
@@ -25,4 +26,18 @@ internal fun flymeDestination(entry: SettingEntry): HyperGoSubPage = when (entry
     R.string.fly_shade_wallpaper, R.string.fly_shade_way -> HyperGoSubPage.FLYME_SHADE
     R.string.fly_cc_on, R.string.fly_cc_no_labels -> HyperGoSubPage.FLYME_CC
     else -> HyperGoSubPage.FLYME
+}
+
+/** The page that has the row of this setting. The catalog keeps those of Flyme on one page, and the app spreads them over several. */
+internal val SettingEntry.shownPage: HyperGoSubPage get() = if (page == HyperGoSubPage.FLYME) flymeDestination(this) else page
+
+/** Whether [target] is the page of this setting, and not just one that shows it as well. All of Flyme also belongs to its first page. */
+internal fun SettingEntry.belongsTo(target: HyperGoSubPage): Boolean = page == target || shownPage == target
+
+/** Whether [target] shows this setting, so that it is reset and shared with that page. */
+internal fun SettingEntry.isShownOn(target: HyperGoSubPage): Boolean = isOnPage(target) || shownPage == target
+
+/** The name of this page in a list with all others, where "Control center" alone would not say that it is the one of Flyme. */
+internal fun HyperGoSubPage.titleInList(resources: Resources): String = resources.getString(titleRes).let { title ->
+    if (flymeDetail) resources.getString(R.string.setting_group_value, resources.getString(HyperGoSubPage.FLYME.titleRes), title) else title
 }

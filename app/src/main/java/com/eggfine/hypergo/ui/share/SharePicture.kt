@@ -46,6 +46,8 @@ import com.eggfine.hypergo.ui.HomeCategory
 import com.eggfine.hypergo.ui.catalog.ConfigSnapshot
 import com.eggfine.hypergo.ui.preview.CompactStatusBar
 import com.eggfine.hypergo.ui.screens.engineering.PageText
+import com.eggfine.hypergo.ui.shownPage
+import com.eggfine.hypergo.ui.titleInList
 import com.google.zxing.common.BitMatrix
 import java.io.File
 import java.text.SimpleDateFormat
@@ -82,8 +84,8 @@ fun rememberSharePicture(draft: ShareDraft): SharePicture? {
     return remember(draft) {
         val code = QrCode.of(SharedConfigCodec.encode(Sharing.create(draft))) ?: return@remember null
         // One line for each page: many values only say that something is "custom".
-        val lines = draft.selected.groupBy { it.page }.map { (page, entries) ->
-            resources.getString(page.titleRes) to entries.map { it.title(resources) }.distinct().joinToString(separator)
+        val lines = draft.selected.groupBy { it.shownPage }.map { (page, entries) ->
+            page.titleInList(resources) to entries.map { it.title(resources) }.distinct().joinToString(separator)
         } + lightNames.map { lightLabel to it } + wallpaperNames.map { wallpaperLabel to it }
         SharePicture(
             name = draft.name,
