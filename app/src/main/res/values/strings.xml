@@ -1600,6 +1600,7 @@
     <string name="import_untitled">Shared settings</string>
     <string name="import_would_change">%1$s settings would change. Take out what you do not want</string>
     <string name="import_newer">%1$s settings come from a newer HyperGO and are left out</string>
+    <string name="import_damaged">%1$s settings in this backup are damaged and are left out</string>
     <string name="import_change">%1$s → %2$s</string>
     <string name="import_button">Import %1$s</string>
     <string name="import_excluded_icons">Icons excluded from the left side</string>

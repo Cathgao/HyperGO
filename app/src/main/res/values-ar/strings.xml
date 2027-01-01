@@ -1600,6 +1600,7 @@
     <string name="import_untitled">إعدادات مشتركة</string>
     <string name="import_would_change">سيتغير %1$s من الإعدادات. ألغِ تحديد ما لا تريده</string>
     <string name="import_newer">%1$s من إصدار أحدث من HyperGO وسيتم تخطيها</string>
+    <string name="import_damaged">%1$s من إعدادات هذه النسخة تالفة وسيتم تخطيها</string>
     <string name="import_change">%1$s ← %2$s</string>
     <string name="import_button">استيراد %1$s</string>
     <string name="import_excluded_icons">الأيقونات المستثناة من الجانب الأيسر</string>

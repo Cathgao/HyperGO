@@ -1600,6 +1600,7 @@
     <string name="import_untitled">공유된 설정</string>
     <string name="import_would_change">설정 %1$s개가 바뀝니다. 원하지 않는 것은 선택 해제하세요</string>
     <string name="import_newer">%1$s개는 더 새로운 HyperGO의 설정이라 제외됩니다</string>
+    <string name="import_damaged">이 백업의 %1$s개는 내용이 올바르지 않아 제외됩니다</string>
     <string name="import_change">%1$s → %2$s</string>
     <string name="import_button">%1$s개 가져오기</string>
     <string name="import_excluded_icons">왼쪽으로 옮기지 않을 아이콘</string>
