@@ -4,9 +4,6 @@
     <string name="tab_home">홈</string>
     <string name="tab_settings">설정</string>
     <string name="tab_about">정보</string>
-    <string name="apply_named">“%1$s” 적용</string>
-    <string name="preset_confirm_message">%1$s.\n\n추천 설정만 켜지며 다른 설정은 바뀌지 않습니다.</string>
-    <string name="apply_preset">적용</string>
     <string name="cancel">취소</string>
     <string name="restart_confirm_message">“%1$s” 작업을 지금 실행하시겠습니까? 다른 앱에서 저장하지 않은 데이터가 손실될 수 있습니다.</string>
     <string name="run_now">지금 실행</string>
@@ -51,9 +48,11 @@
     <string name="dynamic_island_preset">Dynamic Island 스타일</string>
     <string name="dynamic_island_preset_summary">HyperIsland를 항상 표시하고 신호와 Wi-Fi 아이콘을 iOS 스타일로 바꿉니다</string>
     <string name="hyperos_4_flagship_connectivity_preset">시스템 제한 완화</string>
-    <string name="hyperos_4_flagship_connectivity_preset_summary">후면 디스플레이, HyperIsland, XiaoAi, 블루투스, 차량 및 기기 간 연결 기능을 더 많은 앱에서 사용할 수 있습니다</string>
+    <string name="hyperos_4_flagship_connectivity_preset_summary">후면 디스플레이, HyperIsland, XiaoAi, 블루투스, 차량 및 기기 간 연결 기능을 더 많은 앱에서 사용할 수 있습니다. AI 워터마크도 숨기고, 손전등 패널을 열면 바로 켜지며, 인터넷 통화 녹음을 허용합니다</string>
     <string name="clean_and_quiet_preset">광고 없는 깔끔한 화면</string>
-    <string name="clean_and_quiet_preset_summary">시스템 앱의 광고를 숨깁니다. 설치 시 위험 검사, 악성 앱 알림, 시스템 구성요소의 백그라운드 업데이트도 함께 꺼집니다</string>
+    <string name="clean_and_quiet_preset_summary">시스템 앱의 광고와 홍보를 숨기며, 다른 설정은 바꾸지 않습니다</string>
+    <string name="free_install_preset">설치 제한 줄이기</string>
+    <string name="free_install_preset_summary">앱을 설치할 때 검사, 차단, 카운트다운, 횟수 제한이 없어집니다. USB 설치와 다른 앱 열기는 확인 없이 진행되고, 보안 검사, 악성 앱 알림, 신고 버튼은 숨겨집니다. 업데이트 팝업, 자동 업데이트, 앱 스토어의 아이콘 변경, 사용 통계와 설치 기록 수집도 막고 설치, 다운로드, 공유 화면을 정리합니다</string>
     <string name="power_user_status_bar_preset">자세한 상태 표시줄</string>
     <string name="power_user_status_bar_preset_summary">초, 실시간 네트워크 속도, 배터리 정보를 표시합니다</string>
     <string name="page_icon_arrangement">아이콘 배치</string>
@@ -1628,6 +1627,7 @@
     <string name="import_damaged">이 백업의 %1$s개는 내용이 올바르지 않아 제외됩니다</string>
     <string name="import_change">%1$s → %2$s</string>
     <string name="import_button">%1$s개 가져오기</string>
+    <string name="apply_button">%1$s개 적용</string>
     <string name="import_excluded_icons">왼쪽으로 옮기지 않을 아이콘</string>
     <string name="import_light_room">광원 효과를 %1$d개 더 추가할 수 있습니다. 현재 %2$d개를 선택했습니다. 초과한 항목을 선택 해제하세요.</string>
     <string name="import_others">모양 등 앱 설정</string>
@@ -1838,6 +1838,7 @@
 
     <!-- Presets -->
     <string name="preset_applied">적용됨: %1$s</string>
+    <string name="preset_already_applied">‘%1$s’의 설정이 이미 모두 적용되어 있습니다</string>
     <string name="item_replaced">교체됨: %1$s</string>
     <string name="item_removed">삭제됨: %1$s</string>
     <string name="show_icons_hidden">표시되는 아이콘(%1$s개 숨김)</string>

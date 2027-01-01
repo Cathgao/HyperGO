@@ -4,9 +4,6 @@
     <string name="tab_home">Start</string>
     <string name="tab_settings">Einstellungen</string>
     <string name="tab_about">Info</string>
-    <string name="apply_named">„%1$s“ anwenden</string>
-    <string name="preset_confirm_message">%1$s.\n\nAktiviert die empfohlenen Einstellungen, alle anderen bleiben unverändert.</string>
-    <string name="apply_preset">Anwenden</string>
     <string name="cancel">Abbrechen</string>
     <string name="restart_confirm_message">„%1$s“ jetzt ausführen? Nicht gespeicherte Daten in anderen Apps können verloren gehen.</string>
     <string name="run_now">Jetzt ausführen</string>
@@ -51,9 +48,11 @@
     <string name="dynamic_island_preset">Dynamic-Island-Stil</string>
     <string name="dynamic_island_preset_summary">Zeigt HyperIsland dauerhaft an und nutzt Signal- und Wi-Fi-Symbole im iOS-Stil</string>
     <string name="hyperos_4_flagship_connectivity_preset">Systemlimits aufheben</string>
-    <string name="hyperos_4_flagship_connectivity_preset_summary">Rückdisplay, HyperIsland, XiaoAi, Bluetooth, Auto- und geräteübergreifende Funktionen unterstützen mehr Apps</string>
+    <string name="hyperos_4_flagship_connectivity_preset_summary">Rückdisplay, HyperIsland, XiaoAi, Bluetooth, Auto- und geräteübergreifende Funktionen unterstützen mehr Apps. Blendet außerdem KI-Wasserzeichen aus, schaltet die Taschenlampe beim Öffnen ihres Panels ein und erlaubt das Aufzeichnen von Internetanrufen</string>
     <string name="clean_and_quiet_preset">Aufgeräumt und werbefrei</string>
-    <string name="clean_and_quiet_preset_summary">Blendet Werbung in System-Apps aus. Schaltet auch Risikoprüfungen bei der Installation, Warnungen vor schädlichen Apps und stille Updates von Systemkomponenten aus</string>
+    <string name="clean_and_quiet_preset_summary">Blendet Werbung und Empfehlungen in System-Apps aus und ändert sonst nichts</string>
+    <string name="free_install_preset">Weniger Hürden beim Installieren</string>
+    <string name="free_install_preset_summary">Apps werden ohne Scan, Sperre, Countdown oder Mengenlimit installiert. USB-Installationen und das Öffnen anderer Apps brauchen keine Bestätigung, Sicherheitsprüfungen, Warnungen vor schädlichen Apps und die Schaltfläche zum Melden werden ausgeblendet. Verhindert außerdem Update-Hinweise, stille Updates, Symbolwechsel des App Store und das Erfassen von Nutzungsdaten und Installationen und räumt die Ansichten für Installation, Downloads und Teilen auf</string>
     <string name="power_user_status_bar_preset">Detaillierte Statusleiste</string>
     <string name="power_user_status_bar_preset_summary">Zeigt Sekunden, aktuelle Datenrate und Akkuinfos an</string>
     <string name="page_icon_arrangement">Symbolanordnung</string>
@@ -1628,6 +1627,7 @@
     <string name="import_damaged">%1$s Einstellungen in dieser Sicherung sind beschädigt und entfallen</string>
     <string name="import_change">%1$s → %2$s</string>
     <string name="import_button">%1$s importieren</string>
+    <string name="apply_button">%1$s anwenden</string>
     <string name="import_excluded_icons">Nicht nach links verschobene Symbole</string>
     <string name="import_light_room">Noch Platz für %1$d Lichteffekte. Aktuell ausgewählt sind %2$d. Entferne vor dem Import überzählige Auswahlen.</string>
     <string name="import_others">Aussehen und weitere App-Einstellungen</string>
@@ -1838,6 +1838,7 @@
 
     <!-- Presets -->
     <string name="preset_applied">Angewendet: %1$s</string>
+    <string name="preset_already_applied">Bei „%1$s“ ist schon alles so eingestellt</string>
     <string name="item_replaced">Ersetzt: %1$s</string>
     <string name="item_removed">Entfernt: %1$s</string>
     <string name="show_icons_hidden">Sichtbare Symbole (%1$s ausgeblendet)</string>

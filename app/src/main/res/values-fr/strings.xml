@@ -4,9 +4,6 @@
     <string name="tab_home">Accueil</string>
     <string name="tab_settings">Paramètres</string>
     <string name="tab_about">À propos</string>
-    <string name="apply_named">Appliquer « %1$s »</string>
-    <string name="preset_confirm_message">%1$s.\n\nLes paramètres recommandés seront activés, les autres ne changent pas.</string>
-    <string name="apply_preset">Appliquer</string>
     <string name="cancel">Annuler</string>
     <string name="restart_confirm_message">Exécuter « %1$s » maintenant ? Les données non enregistrées des autres applis risquent d’être perdues.</string>
     <string name="run_now">Exécuter</string>
@@ -51,9 +48,11 @@
     <string name="dynamic_island_preset">Style Dynamic Island</string>
     <string name="dynamic_island_preset_summary">Affiche HyperIsland en permanence, avec des icônes de signal et Wi-Fi façon iOS</string>
     <string name="hyperos_4_flagship_connectivity_preset">Lever les limites du système</string>
-    <string name="hyperos_4_flagship_connectivity_preset_summary">L’écran arrière, HyperIsland, XiaoAi, le Bluetooth, la voiture et les fonctions multi-appareils prennent en charge davantage d’applis</string>
+    <string name="hyperos_4_flagship_connectivity_preset_summary">L’écran arrière, HyperIsland, XiaoAi, le Bluetooth, la voiture et les fonctions multi-appareils prennent en charge davantage d’applis. Masque aussi les filigranes IA, allume la lampe dès l’ouverture de son panneau et permet d’enregistrer les appels Internet</string>
     <string name="clean_and_quiet_preset">Sobre et sans publicité</string>
-    <string name="clean_and_quiet_preset_summary">Masque les publicités des applis système. Désactive aussi le contrôle des risques à l’installation, les alertes d’applis malveillantes et les mises à jour silencieuses des composants système</string>
+    <string name="clean_and_quiet_preset_summary">Masque les publicités et promotions des applis système, sans rien changer d’autre</string>
+    <string name="free_install_preset">Moins de blocages à l’installation</string>
+    <string name="free_install_preset_summary">Les applis s’installent sans analyse, blocage, compte à rebours ni limite. L’installation par USB et l’ouverture d’autres applis ne demandent plus de confirmation ; les contrôles de sécurité, les alertes d’applis malveillantes et le bouton de signalement sont masqués. Bloque aussi les fenêtres de mise à jour, les mises à jour silencieuses, le changement d’icône de la boutique et la collecte des données d’utilisation et d’installation, et simplifie les écrans d’installation, de téléchargement et de partage</string>
     <string name="power_user_status_bar_preset">Barre d’état détaillée</string>
     <string name="power_user_status_bar_preset_summary">Affiche les secondes, le débit réseau en direct et les infos de la batterie</string>
     <string name="page_icon_arrangement">Disposition des icônes</string>
@@ -1628,6 +1627,7 @@
     <string name="import_damaged">%1$s réglages de cette sauvegarde sont endommagés et sont ignorés</string>
     <string name="import_change">%1$s → %2$s</string>
     <string name="import_button">Importer %1$s</string>
+    <string name="apply_button">Appliquer %1$s</string>
     <string name="import_excluded_icons">Icônes exclues du côté gauche</string>
     <string name="import_light_room">Vous pouvez encore ajouter %1$d effets lumineux. Vous en avez sélectionné %2$d. Désélectionnez les effets en trop avant l’importation.</string>
     <string name="import_others">Apparence et autres réglages de l’app</string>
@@ -1838,6 +1838,7 @@
 
     <!-- Presets -->
     <string name="preset_applied">Appliqué : %1$s</string>
+    <string name="preset_already_applied">Tous les réglages de « %1$s » sont déjà ainsi</string>
     <string name="item_replaced">Remplacé : %1$s</string>
     <string name="item_removed">Supprimé : %1$s</string>
     <string name="show_icons_hidden">Icônes affichées (%1$s masquées)</string>

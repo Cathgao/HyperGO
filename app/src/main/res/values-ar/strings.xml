@@ -4,9 +4,6 @@
     <string name="tab_home">الرئيسية</string>
     <string name="tab_settings">الإعدادات</string>
     <string name="tab_about">حول</string>
-    <string name="apply_named">تطبيق الإعداد «⁨%1$s⁩»</string>
-    <string name="preset_confirm_message">⁨%1$s⁩.\n\nسيؤدي ذلك إلى تفعيل الإعدادات المقترحة فقط، وتبقى الإعدادات الأخرى دون تغيير.</string>
-    <string name="apply_preset">تطبيق</string>
     <string name="cancel">إلغاء</string>
     <string name="restart_confirm_message">هل تريد تنفيذ «⁨%1$s⁩» الآن؟ قد تفقد البيانات غير المحفوظة في التطبيقات الأخرى.</string>
     <string name="run_now">تنفيذ الآن</string>
@@ -51,9 +48,11 @@
     <string name="dynamic_island_preset">نمط Dynamic Island</string>
     <string name="dynamic_island_preset_summary">يُظهر HyperIsland دائمًا ويستخدم رموز إشارة وWi-Fi بنمط iOS</string>
     <string name="hyperos_4_flagship_connectivity_preset">تخفيف قيود النظام</string>
-    <string name="hyperos_4_flagship_connectivity_preset_summary">تعمل الشاشة الخلفية وHyperIsland وXiaoAi والبلوتوث وميزات السيارة والربط بين الأجهزة مع تطبيقات أكثر</string>
+    <string name="hyperos_4_flagship_connectivity_preset_summary">تعمل الشاشة الخلفية وHyperIsland وXiaoAi والبلوتوث وميزات السيارة والربط بين الأجهزة مع تطبيقات أكثر. ويُخفي أيضًا علامات الذكاء الاصطناعي المائية، ويشغّل المصباح فور فتح لوحته، ويسمح بتسجيل مكالمات الإنترنت</string>
     <string name="clean_and_quiet_preset">واجهة نظيفة بلا إعلانات</string>
-    <string name="clean_and_quiet_preset_summary">يُخفي الإعلانات في تطبيقات النظام. ويوقف أيضًا فحص المخاطر أثناء التثبيت وتنبيهات التطبيقات الضارة والتحديث الصامت لمكوّنات النظام</string>
+    <string name="clean_and_quiet_preset_summary">يُخفي الإعلانات والعروض الترويجية في تطبيقات النظام، ولا يغيّر شيئًا آخر</string>
+    <string name="free_install_preset">عوائق أقل عند التثبيت</string>
+    <string name="free_install_preset_summary">تُثبَّت التطبيقات دون فحص أو حظر أو عدّ تنازلي أو حدود للعدد. ولا يحتاج التثبيت عبر USB وفتح التطبيقات الأخرى إلى تأكيد، وتُخفى فحوص الأمان وتنبيهات التطبيقات الضارة وزر الإبلاغ. ويمنع أيضًا نوافذ التحديث والتحديثات الصامتة وتغيير المتجر لأيقونته وجمع بيانات الاستخدام وسجلات التثبيت، ويرتّب شاشات التثبيت والتنزيل والمشاركة</string>
     <string name="power_user_status_bar_preset">شريط حالة مفصّل</string>
     <string name="power_user_status_bar_preset_summary">يعرض الثواني وسرعة الشبكة المباشرة ومعلومات البطارية</string>
     <string name="page_icon_arrangement">تنسيق الرموز</string>
@@ -1628,6 +1627,7 @@
     <string name="import_damaged">%1$s من إعدادات هذه النسخة تالفة وسيتم تخطيها</string>
     <string name="import_change">%1$s ← %2$s</string>
     <string name="import_button">استيراد %1$s</string>
+    <string name="apply_button">تطبيق %1$s</string>
     <string name="import_excluded_icons">الأيقونات المستثناة من الجانب الأيسر</string>
     <string name="import_light_room">المساحة المتبقية للمؤثرات الضوئية هي %1$d، وعدد المؤثرات المحدّدة هو %2$d. ألغِ تحديد الزائد قبل الاستيراد.</string>
     <string name="import_others">المظهر وإعدادات التطبيق الأخرى</string>
@@ -1838,6 +1838,7 @@
 
     <!-- Presets -->
     <string name="preset_applied">تم التطبيق: ⁨%1$s⁩</string>
+    <string name="preset_already_applied">كل إعدادات «%1$s» مضبوطة هكذا بالفعل</string>
     <string name="item_replaced">تم الاستبدال: ⁨%1$s⁩</string>
     <string name="item_removed">تمت الإزالة: ⁨%1$s⁩</string>
     <string name="show_icons_hidden">الرموز الظاهرة (المخفي: ⁨%1$s⁩)</string>

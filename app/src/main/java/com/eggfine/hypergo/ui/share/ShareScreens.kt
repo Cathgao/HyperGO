@@ -166,7 +166,7 @@ fun ShareSettingsPage(
     }
 }
 
-/** Shows what settings of somebody else would change, before any of them is taken over. */
+/** Shows what settings of somebody else or a preset would change, before any of them is taken over. */
 @Composable
 fun ImportSettingsPage(
     draft: ImportDraft,
@@ -182,6 +182,10 @@ fun ImportSettingsPage(
     val room = draft.lightRoom(storedLightCount)
     val resources = LocalResources.current
     val willPause = remember(draft, resources) { SettingRules.newlyPausedText(resources, draft.current, draft.result) }
+    // Nobody expects that of something that turns settings on. In the list it is one row among many.
+    val turnsOff = remember(draft, resources) {
+        if (draft.preset == null) "" else SettingRules.turnedOffText(resources, draft.current, draft.result)
+    }
     val context = LocalContext.current
     val space = remember { (AliveDesign.MAX_COUNT - AliveSettings.of(context).designs.size).coerceAtLeast(0) }
 
@@ -189,7 +193,7 @@ fun ImportSettingsPage(
         contentPadding = contentPadding,
         buttons = {
             HyperGoDialogButton(
-                text = stringResource(R.string.import_button, draft.count),
+                text = stringResource(if (draft.preset != null) R.string.apply_button else R.string.import_button, draft.count),
                 onClick = { if (risks.isEmpty()) onImport() else asksAboutRisks = true },
                 isPrimary = true,
                 enabled = draft.count > 0 && draft.selectedLights.size <= room && draft.selectedWallpapers.size <= space,
@@ -203,10 +207,11 @@ fun ImportSettingsPage(
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         val colors = LocalHyperGoColors.current
                         val title = draft.name.ifEmpty {
-                            stringResource(if (draft.isBackup) R.string.full_backup else R.string.import_untitled)
+                            stringResource(draft.preset?.titleRes ?: if (draft.isBackup) R.string.full_backup else R.string.import_untitled)
                         }
                         PageText(title, colors.primaryText, 18.sp)
                         val lines = listOfNotNull(
+                            draft.preset?.let { stringResource(it.subtitleRes) },
                             if (draft.availableCount == 0) stringResource(R.string.import_same)
                             else stringResource(R.string.import_would_change, draft.availableCount),
                             if (draft.selectedLights.size > room) stringResource(R.string.import_light_room, room, draft.selectedLights.size) else null,
@@ -224,6 +229,10 @@ fun ImportSettingsPage(
                 HyperGoCard { HyperGoActionItem(stringResource(R.string.rule_will_pause), willPause) }
                 Spacer(Modifier.height(6.dp))
             }
+            if (turnsOff.isNotEmpty()) item(key = "turns_off") {
+                HyperGoCard { HyperGoActionItem(stringResource(R.string.preset_turns_off, draft.preset?.let { stringResource(it.titleRes) }.orEmpty()), turnsOff) }
+                Spacer(Modifier.height(6.dp))
+            }
             for ((page, entries) in pages) item(key = page.name) {
                 val resources = LocalResources.current
                 SettingGroup(
@@ -231,7 +240,7 @@ fun ImportSettingsPage(
                     entries = entries,
                     config = draft.imported,
                     selected = draft.selected,
-                    isOpenAtFirst = pages.size <= 6,
+                    isOpenAtFirst = draft.preset != null || pages.size <= 6,
                     onSelect = { selected, _ -> onChange(draft.copy(selected = selected)) }
                 ) { entry ->
                     val change = stringResource(

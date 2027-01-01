@@ -649,13 +649,6 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         if (LauncherIconHelper.isHidden(ctx) != hidden) LauncherIconHelper.setHidden(ctx, hidden)
     }
 
-    fun applyPreset(preset: HyperGoPreset) {
-        undoable(HyperGoApp.str(R.string.preset_applied, HyperGoApp.str(preset.titleRes))) {
-            val changed = preset.applyTo(localState.value.config)
-            store(changed.statusBar, changed.system)
-        }
-    }
-
     fun resetSubPage(subPage: HyperGoSubPage) =
         undoable(HyperGoApp.str(R.string.page_restored_to_defaults, HyperGoApp.str(subPage.titleRes))) {
             restore(SettingCatalog.resetPage(subPage, localState.value.config))
@@ -697,7 +690,9 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         syncLauncherIcon()
     }
 
-    // region Sharing, see ShareActions; an import is taken over in applyImport
+    // region Sharing, see ShareActions; an import or a preset is taken over in applyImport
+
+    fun openPreset(preset: HyperGoPreset) = sharing.openPreset(preset)
 
     fun exportBackupToUri(uri: Uri) = sharing.exportBackupToUri(uri)
 
@@ -746,7 +741,9 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         }
         for (risk in draft.risks) prefs.acceptRisk(risk.name)
         finishSaving()
-        undoable(HyperGoApp.str(R.string.import_done, count)) {
+        val message = draft.preset?.let { HyperGoApp.str(R.string.preset_applied, HyperGoApp.str(it.titleRes)) }
+            ?: HyperGoApp.str(R.string.import_done, count)
+        undoable(message) {
             val before = current.system.framework
             if (others != null) restoreOthers(others)
             store(result.statusBar, result.system)

@@ -4,9 +4,6 @@
     <string name="tab_home">首页</string>
     <string name="tab_settings">设置</string>
     <string name="tab_about">关于</string>
-    <string name="apply_named">应用「%1$s」</string>
-    <string name="preset_confirm_message">%1$s。\n\n只开启这些推荐设置，其他设置不变。</string>
-    <string name="apply_preset">应用</string>
     <string name="cancel">取消</string>
     <string name="restart_confirm_message">将立即执行「%1$s」，其他应用中未保存的内容可能会丢失。</string>
     <string name="run_now">立即执行</string>
@@ -51,9 +48,11 @@
     <string name="dynamic_island_preset">灵动岛风格</string>
     <string name="dynamic_island_preset_summary">始终显示超级岛，信号和 Wi-Fi 使用 iOS 样式</string>
     <string name="hyperos_4_flagship_connectivity_preset">放开系统限制</string>
-    <string name="hyperos_4_flagship_connectivity_preset_summary">背屏、超级岛、小爱、蓝牙、车载和跨设备功能支持更多应用</string>
+    <string name="hyperos_4_flagship_connectivity_preset_summary">背屏、超级岛、小爱、蓝牙、车载和跨设备功能支持更多应用。还会隐藏 AI 水印，打开手电筒面板时自动点亮，并允许录制网络通话</string>
     <string name="clean_and_quiet_preset">清爽无广告</string>
-    <string name="clean_and_quiet_preset_summary">隐藏系统应用的广告。同时关闭安装时的风险检查、恶意应用提醒和系统组件静默更新</string>
+    <string name="clean_and_quiet_preset_summary">隐藏系统应用里的广告和推广，不改其他设置</string>
+    <string name="free_install_preset">安装少拦截</string>
+    <string name="free_install_preset_summary">安装应用时不再扫描、拦截、倒计时或限制次数，USB 安装和应用跳转不再确认，并隐藏安全检测、恶意应用通知和举报按钮。还会阻止更新弹窗、静默更新、应用商店更换图标，以及使用统计和安装记录的收集，并整理安装、下载和分享界面</string>
     <string name="power_user_status_bar_preset">详细状态栏</string>
     <string name="power_user_status_bar_preset_summary">显示秒、实时网速和电池信息</string>
     <string name="page_icon_arrangement">图标排列</string>
@@ -1628,6 +1627,7 @@
     <string name="import_damaged">备份里有 %1$s 项内容不对，会跳过</string>
     <string name="import_change">%1$s → %2$s</string>
     <string name="import_button">导入 %1$s 项</string>
+    <string name="apply_button">应用 %1$s 项</string>
     <string name="import_excluded_icons">不移到左侧的图标</string>
     <string name="import_light_room">还可添加 %1$d 个光效，已选 %2$d 个。请取消勾选超出数量的光效后再导入。</string>
     <string name="import_others">HyperGO 的外观和其他应用设置</string>
@@ -1838,6 +1838,7 @@
 
     <!-- Presets -->
     <string name="preset_applied">已应用：%1$s</string>
+    <string name="preset_already_applied">「%1$s」里的设置已经都是这样了</string>
     <string name="item_replaced">已替换：%1$s</string>
     <string name="item_removed">已移除：%1$s</string>
     <string name="show_icons_hidden">显示的图标（已隐藏 %1$s 个）</string>

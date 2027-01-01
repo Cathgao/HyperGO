@@ -8,6 +8,7 @@ import com.eggfine.hypergo.R
 import com.eggfine.hypergo.alive.AliveSettings
 import com.eggfine.hypergo.data.BackupAndRestoreHelper
 import com.eggfine.hypergo.data.HyperGoPreferences
+import com.eggfine.hypergo.ui.HyperGoPreset
 import com.eggfine.hypergo.ui.HyperGoSubPage
 import com.eggfine.hypergo.ui.HyperGoUiState
 import java.io.File
@@ -105,6 +106,12 @@ internal class ShareActions(
                 readShared(text)
             }
         }
+    }
+
+    /** The same for what [preset] has in store. */
+    fun openPreset(preset: HyperGoPreset) {
+        val draft = Sharing.preview(preset, localState.value.config)
+        if (draft.changes.isEmpty()) showMessage(HyperGoApp.str(R.string.preset_already_applied, HyperGoApp.str(preset.titleRes))) else openImport(draft)
     }
 
     private fun openImport(draft: ImportDraft) {

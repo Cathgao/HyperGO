@@ -1,5 +1,7 @@
 package com.eggfine.hypergo.ui.share
 
+import androidx.annotation.StringRes
+import com.eggfine.hypergo.R
 import com.eggfine.hypergo.alive.AliveDesign
 import com.eggfine.hypergo.data.BackupContent
 import com.eggfine.hypergo.data.CustomLight
@@ -9,6 +11,7 @@ import com.eggfine.hypergo.hook.core.MobileTypeFontStyle
 import com.eggfine.hypergo.hook.core.MyDeviceConfig
 import com.eggfine.hypergo.hook.core.SignalIconStyle
 import com.eggfine.hypergo.hook.core.WifiIconStyle
+import com.eggfine.hypergo.ui.HyperGoPreset
 import com.eggfine.hypergo.ui.HyperGoSubPage
 import com.eggfine.hypergo.ui.catalog.ConfigSnapshot
 import com.eggfine.hypergo.ui.catalog.RiskySetting
@@ -151,6 +154,13 @@ object Sharing {
         )
     }
 
+    /** What [preset] would change in [current]. Its name does not say everything, so nothing happens before the user has seen the list. */
+    fun preview(preset: HyperGoPreset, current: ConfigSnapshot): ImportDraft {
+        val imported = preset.applyTo(current)
+        val changes = SettingCatalog.shareEntries.filter { it.differs(current, imported) }
+        return ImportDraft(current = current, imported = imported, changes = changes, selected = changes.toSet(), preset = preset)
+    }
+
     /** Fonts and pictures stay on the phone they were imported on, and so does the count of them. */
     private fun ConfigSnapshot.keepFilesOf(other: ConfigSnapshot) = copy(
         statusBar = statusBar.copy(fileRevision = other.statusBar.fileRevision),
@@ -178,7 +188,7 @@ data class ShareDraft(
     val shown: ConfigSnapshot get() = selected.fold(SettingEntry.DEFAULTS) { acc, entry -> entry.copyInto(acc, config) }
 }
 
-/** Settings of somebody else, or a backup, before they are taken over. */
+/** Settings of somebody else, a backup or a preset, before they are taken over. */
 data class ImportDraft(
     val name: String = "",
     val current: ConfigSnapshot,
@@ -198,8 +208,13 @@ data class ImportDraft(
     /** Only for a backup: what was chosen for the Alive wallpapers. */
     val alive: Map<String, Any> = emptyMap(),
     val withAlive: Boolean = false,
-    val isBackup: Boolean = false
+    val isBackup: Boolean = false,
+    /** The preset that these settings are, if they are not from somebody else. */
+    val preset: HyperGoPreset? = null
 ) {
+    @get:StringRes
+    val titleRes: Int get() = if (preset != null) R.string.recommended_presets else R.string.page_import_settings
+
     fun lightRoom(storedCount: Int): Int = (CustomLight.MAX_COUNT - storedCount).coerceAtLeast(0)
 
     val selectedOthers: BackupContent? get() = backup?.takeIf { withOthers }
