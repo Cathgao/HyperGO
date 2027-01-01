@@ -15,6 +15,7 @@ import com.eggfine.hypergo.hook.core.KeyAction
 import com.eggfine.hypergo.hook.core.KeyTrigger
 import com.eggfine.hypergo.hook.core.MediaProgress
 import com.eggfine.hypergo.hook.core.MobileTypeFontStyle
+import com.eggfine.hypergo.hook.core.MyDeviceConfig
 import com.eggfine.hypergo.hook.core.NetworkSpeedStyle
 import com.eggfine.hypergo.hook.core.SignalIconStyle
 import com.eggfine.hypergo.hook.core.StatusBarCatalog
@@ -77,7 +78,7 @@ object SettingCatalog {
             }
         }
         statusBar(HyperGoSubPage.ICON_ARRANGEMENT) {
-            entry(R.string.import_excluded_icons, { leftContainerBlockSlots }, { copy(leftContainerBlockSlots = it) }) { slots ->
+            entry(R.string.import_excluded_icons, { leftContainerBlockSlots }, { copy(leftContainerBlockSlots = it) }, personal = NOTHING_PERSONAL) { slots ->
                 slots.sorted().joinToString(getString(R.string.list_separator)).ifEmpty { getString(R.string.default_value) }
             }
         }
@@ -85,10 +86,10 @@ object SettingCatalog {
             entry(R.string.my_device_color_start, { titleColorStart }, { copy(titleColorStart = it) }) { rgb(it) }
             entry(R.string.my_device_color_end, { titleColorEnd }, { copy(titleColorEnd = it) }) { rgb(it) }
             entry(R.string.device_scene_kind, { scene }, { copy(scene = it) }) { getString(it.labelRes) }
-            entry(R.string.light_tab_shape, { sceneShape }, { copy(sceneShape = it) }, group = R.string.device_scene) {
+            entry(R.string.light_tab_shape, { sceneShape }, { copy(sceneShape = it) }, group = R.string.device_scene, personal = NOTHING_PERSONAL) {
                 listOf(it.bend, it.slope, it.height, it.gap, it.folds, it.foldDepth).joinToString(" / ")
             }
-            entry(R.string.segment_background_color, { backgroundColors }, { copy(backgroundColors = it) }) { colors ->
+            entry(R.string.segment_background_color, { backgroundColors }, { copy(backgroundColors = it) }, personal = NOTHING_PERSONAL) { colors ->
                 colors.joinToString(" ", transform = ::rgb)
             }
         }
@@ -99,7 +100,7 @@ object SettingCatalog {
     // Saved templates belong to the owner. Never share them or reset them with the page.
     internal val savedLooksEntry = buildList<SettingEntry> {
         system(HyperGoSubPage.MY_DEVICE, null, { myDevice }, { copy(myDevice = it) }) {
-            entry(R.string.device_my_looks, { savedLooks }, { copy(savedLooks = it) }) { looks ->
+            entry(R.string.device_my_looks, { savedLooks }, { copy(savedLooks = it) }, personal = { it.size }) { looks ->
                 looks.joinToString(getString(R.string.list_separator)) { it.name }.ifEmpty {
                     getString(R.string.device_card_none_chosen)
                 }
@@ -116,6 +117,12 @@ object SettingCatalog {
 
     fun resetPage(page: HyperGoSubPage, config: ConfigSnapshot): ConfigSnapshot =
         shareEntries.filter { it.isOnPage(page) }.fold(config) { acc, entry -> entry.restoredToDefault(acc) }
+
+    /** Everything at its default, but what the user has made or imported stays: the templates, and which fonts and pictures there are. */
+    fun resetAll(config: ConfigSnapshot): ConfigSnapshot = ConfigSnapshot(
+        StatusBarConfig(fileRevision = config.statusBar.fileRevision),
+        SystemModulesConfig(myDevice = config.system.myDevice.run { MyDeviceConfig(imageRevision = imageRevision, savedLooks = savedLooks) })
+    )
 
     /**
      * Settings in [current] that the running apps have not picked up yet.
@@ -197,6 +204,9 @@ private fun MutableList<SettingEntry>.connectAudio(
     block: SettingSection<ConnectAndAudioConfig>.() -> Unit
 ) = system(page, scope, { connectAudio }, { copy(connectAudio = it) }, block = block)
 
+/** The tiles of apps, which name the app, in a layout of the control centre. HyperOS has one of its own among them. */
+private val APP_TILES: PersonalCount<String> = { Regex("""custom\((?!com\.milink\.service/)""").findAll(it).count() }
+
 // Value labels, matching what the sliders on the pages show.
 
 private fun rgb(color: Int) = "#%06X".format(Locale.ROOT, color and 0xFFFFFF)
@@ -264,7 +274,7 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
     statusBar(HyperGoSubPage.DUAL_ROW) {
         switch(R.string.dual_row_status_bar, { dualRowEnabled }, { copy(dualRowEnabled = it) })
         within(R.string.dual_row_status_bar, { dualRowEnabled }) {
-            entry(R.string.dual_row_content, { dualRowLayoutCode }, { copy(dualRowLayoutCode = it) }) { getString(R.string.custom) }
+            entry(R.string.dual_row_content, { dualRowLayoutCode }, { copy(dualRowLayoutCode = it) }, personal = NOTHING_PERSONAL) { getString(R.string.custom) }
             entry(R.string.dual_row_top_size, { dualRowTopScale }, { copy(dualRowTopScale = it) }) { percent(it) }
             entry(R.string.dual_row_bottom_size, { dualRowBottomScale }, { copy(dualRowBottomScale = it) }) { percent(it) }
             entry(R.string.dual_row_distance, { dualRowDistanceDp }, { copy(dualRowDistanceDp = it) }) { halfDp(it) }
@@ -276,7 +286,7 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
     statusBar(HyperGoSubPage.FUSED_ICON) {
         switch(R.string.fused_icon, { fusedIconEnabled }, { copy(fusedIconEnabled = it) })
         within(R.string.fused_icon, { fusedIconEnabled }) {
-            entry(R.string.fused_look, { fusedIconCode }, { copy(fusedIconCode = it) }) { getString(R.string.custom) }
+            entry(R.string.fused_look, { fusedIconCode }, { copy(fusedIconCode = it) }, personal = NOTHING_PERSONAL) { getString(R.string.custom) }
             switch(R.string.fused_hide_originals, { fusedHidesOriginals }, { copy(fusedHidesOriginals = it) })
             switch(R.string.fused_two_rows, { fusedInTwoRows }, { copy(fusedInTwoRows = it) })
         }
@@ -286,7 +296,7 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
         switch(R.string.enable_custom_icon_order, { iconCustomOrderEnabled }, { copy(iconCustomOrderEnabled = it) })
         within(R.string.enable_custom_icon_order, { iconCustomOrderEnabled }) {
             switch(R.string.move_invisible_icons_forward_automatically, { iconAutoMoveInvisible }, { copy(iconAutoMoveInvisible = it) })
-            entry(R.string.adjust_icon_order, { iconCustomOrder }, { copy(iconCustomOrder = it) }) { getString(R.string.custom) }
+            entry(R.string.adjust_icon_order, { iconCustomOrder }, { copy(iconCustomOrder = it) }, personal = NOTHING_PERSONAL) { getString(R.string.custom) }
         }
         switch(R.string.enable_left_side_status_icon_area, { leftContainerEnabled }, { copy(leftContainerEnabled = it) })
         within(R.string.enable_left_side_status_icon_area, { leftContainerEnabled }) {
@@ -302,7 +312,7 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
         }
         switch(R.string.merge_into_one_slot, { compoundIconEnabled }, { copy(compoundIconEnabled = it) })
         within(R.string.merge_into_one_slot, { compoundIconEnabled }) {
-            entry(R.string.combined_icon_priority, { compoundIconPriority }, { copy(compoundIconPriority = it) }) {
+            entry(R.string.combined_icon_priority, { compoundIconPriority }, { copy(compoundIconPriority = it) }, personal = NOTHING_PERSONAL) {
                 getString(R.string.custom)
             }
         }
@@ -329,13 +339,13 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
         switch(R.string.center_shade_clock, { centerShadeClock }, { copy(centerShadeClock = it) })
         within(R.string.center_shade_clock, { centerShadeClock }) {
             entry(R.string.shade_clock_size, { centerShadeClockScale }, { copy(centerShadeClockScale = it) }) { percent(it) }
-            text(R.string.shade_date_format, { centerShadeDatePattern }, { copy(centerShadeDatePattern = it) })
+            text(R.string.shade_date_format, NOTHING_PERSONAL, { centerShadeDatePattern }, { copy(centerShadeDatePattern = it) })
         }
         switch(R.string.custom_status_bar_clock, { clockEnabled }, { copy(clockEnabled = it) })
         within(R.string.custom_status_bar_clock, { clockEnabled }) {
             switch(R.string.clock_segments, { clockSegmentsEnabled }, { copy(clockSegmentsEnabled = it) })
             within(R.string.clock_segments, { clockSegmentsEnabled }) {
-                entry(R.string.segment_edit_code, { clockSegments }, { copy(clockSegments = it) }) { getString(R.string.custom) }
+                entry(R.string.segment_edit_code, { clockSegments }, { copy(clockSegments = it) }, personal = NOTHING_PERSONAL) { getString(R.string.custom) }
             }
             switch(R.string.advanced_mode, { clockGeekMode }, { copy(clockGeekMode = it) })
             within(R.string.advanced_mode, { !clockGeekMode }) {
@@ -348,11 +358,11 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
             switch(R.string.fix_light_dark_color_issues, { clockFixColor }, { copy(clockFixColor = it) })
             switch(R.string.hide_tablet_date_clock, { clockHidePadDate }, { copy(clockHidePadDate = it) })
             within(R.string.advanced_mode, { clockGeekMode }) {
-                text(R.string.status_bar_time, { clockPatternStatusBar }, { copy(clockPatternStatusBar = it) })
-                text(R.string.large_notification_shade_clock, { clockPatternBig }, { copy(clockPatternBig = it) })
-                text(R.string.date_format, { clockPatternDate }, { copy(clockPatternDate = it) })
-                text(R.string.landscape_time, { clockPatternLandscape }, { copy(clockPatternLandscape = it) })
-                text(R.string.control_center_date, { clockPatternCcDate }, { copy(clockPatternCcDate = it) })
+                text(R.string.status_bar_time, NOTHING_PERSONAL, { clockPatternStatusBar }, { copy(clockPatternStatusBar = it) })
+                text(R.string.large_notification_shade_clock, NOTHING_PERSONAL, { clockPatternBig }, { copy(clockPatternBig = it) })
+                text(R.string.date_format, NOTHING_PERSONAL, { clockPatternDate }, { copy(clockPatternDate = it) })
+                text(R.string.landscape_time, NOTHING_PERSONAL, { clockPatternLandscape }, { copy(clockPatternLandscape = it) })
+                text(R.string.control_center_date, NOTHING_PERSONAL, { clockPatternCcDate }, { copy(clockPatternCcDate = it) })
             }
             entry(R.string.font_size, { clockCustomSizeSp }, { copy(clockCustomSizeSp = it) }) { spOrDefault(it, 1f) }
             entry(R.string.left_padding, { clockPaddingStartDp }, { copy(clockPaddingStartDp = it) }) { dpOrDefault(it) }
@@ -407,7 +417,7 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
             entry(R.string.icon_style, { stackedSignalStyle }, { copy(stackedSignalStyle = it) }) {
                 getString(SignalIconStyle.fromCode(it).labelRes)
             }
-            entry(R.string.scale, { stackedSignalScale }, { copy(stackedSignalScale = it) }) { times(it) }
+            entry(R.string.scale, { stackedSignalScale }, { copy(stackedSignalScale = it) }) { percent(it) }
             entry(R.string.foreground_opacity, { stackedSignalFgAlpha }, { copy(stackedSignalFgAlpha = it) }) { percent(it) }
             entry(R.string.background_opacity, { stackedSignalBgAlpha }, { copy(stackedSignalBgAlpha = it) }) { percent(it) }
             entry(R.string.no_service_opacity, { stackedSignalErrAlpha }, { copy(stackedSignalErrAlpha = it) }) { percent(it) }
@@ -435,7 +445,7 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
         )
         switch(R.string.custom_network_type_text, { mobileCustomTypeEnabled }, { copy(mobileCustomTypeEnabled = it) })
         within(R.string.custom_network_type_text, { mobileCustomTypeEnabled }) {
-            entry(R.string.edit_15_item_mapping, { mobileCustomTypeNames }, { copy(mobileCustomTypeNames = it) }) {
+            entry(R.string.edit_15_item_mapping, { mobileCustomTypeNames }, { copy(mobileCustomTypeNames = it) }, personal = NOTHING_PERSONAL) {
                 getString(R.string.custom)
             }
         }
@@ -450,7 +460,7 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
             getString(MobileTypeFontStyle.fromCode(it).labelRes)
         }
         entry(R.string.type_font_weight, { typeFontWeight }, { withTypeFontWeight(it) }) { weightOrDefault(it) }
-        entry(R.string.font_width, { mobileTypeWidthScale }, { copy(mobileTypeWidthScale = it) }) { times(it) }
+        entry(R.string.font_width, { mobileTypeWidthScale }, { copy(mobileTypeWidthScale = it) }) { percent(it) }
         entry(R.string.type_font_size, { mobileTypeSizeSp }, { copy(mobileTypeSizeSp = it) }) { spOrDefault(it, 6f) }
         entry(R.string.vertical_offset, { mobileTypeOffsetYDp }, { copy(mobileTypeOffsetYDp = it) }) { halfDp(it) }
     }
@@ -459,7 +469,7 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
         entry(R.string.custom_wifi_icon, { wifiCustomIconStyle }, { copy(wifiCustomIconStyle = it) }) {
             getString(WifiIconStyle.fromCode(it).labelRes)
         }
-        entry(R.string.icon_scale, { wifiCustomIconScale }, { copy(wifiCustomIconScale = it) }) { times(it) }
+        entry(R.string.icon_scale, { wifiCustomIconScale }, { copy(wifiCustomIconScale = it) }) { percent(it) }
         entry(R.string.left_padding, { wifiPaddingStartDp }, { copy(wifiPaddingStartDp = it) }) { dpOrDefault(it) }
         entry(R.string.right_padding, { wifiPaddingEndDp }, { copy(wifiPaddingEndDp = it) }) { dpOrDefault(it) }
         choice(
@@ -467,7 +477,7 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
             R.string.default_value, R.string.always_show, R.string.hide, R.string.custom_mapping
         )
         within(R.string.wifi_standard_badge_5_6_7, { wifiStandardMode == 3 }) {
-            text(R.string.standard_mapping_table, { wifiStandardCustomMap }, { copy(wifiStandardCustomMap = it) })
+            text(R.string.standard_mapping_table, NOTHING_PERSONAL, { wifiStandardCustomMap }, { copy(wifiStandardCustomMap = it) })
         }
         switch(R.string.hide_wifi_activity_arrows, { wifiHideActivity }, { copy(wifiHideActivity = it) })
         within(R.string.hide_wifi_activity_arrows, { !wifiHideActivity }) {
@@ -556,7 +566,7 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
             entry(R.string.refresh_interval, { netSpeedRefreshSec }, { copy(netSpeedRefreshSec = it) }) {
                 getString(R.string.value_seconds, it.toString())
             }
-            entry(R.string.font_scale, { netSpeedScale }, { copy(netSpeedScale = it) }) { times(it) }
+            entry(R.string.font_scale, { netSpeedScale }, { copy(netSpeedScale = it) }) { percent(it) }
             switch(R.string.swap_value_and_direction_icon, { netSpeedSwapIcon }, { copy(netSpeedSwapIcon = it) })
             switch(R.string.hide_at_low_speed, { netSpeedAutoHide }, { copy(netSpeedAutoHide = it) })
             within(R.string.hide_at_low_speed, { netSpeedAutoHide }) {
@@ -617,7 +627,7 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
         switch(R.string.fly_glyphs, { notifGlyphs }, { copy(notifGlyphs = it) })
         within(R.string.fly_glyphs, { notifGlyphs }) {
             switch(R.string.fly_glyphs_own, { notifGlyphOwnFirst }, { copy(notifGlyphOwnFirst = it) })
-            text(R.string.fly_glyphs_skip, { notifGlyphSkip }, { copy(notifGlyphSkip = it) })
+            text(R.string.fly_glyphs_skip, APP_LIST, { notifGlyphSkip }, { copy(notifGlyphSkip = it) })
         }
     }
 
@@ -640,8 +650,8 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
             choice(R.string.fly_side, { cornerSide }, { copy(cornerSide = it) }, R.string.fly_both, R.string.fly_left, R.string.fly_right)
             entry(R.string.fly_corner_size, { cornerSize }, { copy(cornerSize = it) }) { "$it dp" }
             entry(R.string.fly_corner_distance, { cornerDistance }, { copy(cornerDistance = it) }) { "$it dp" }
-            text(R.string.fly_apps, { leftApps }, { copy(leftApps = it) })
-            text(R.string.fly_right_apps, { rightApps }, { copy(rightApps = it) })
+            text(R.string.fly_apps, APP_LIST, { leftApps }, { copy(leftApps = it) })
+            text(R.string.fly_right_apps, APP_LIST, { rightApps }, { copy(rightApps = it) })
         }
         switch(R.string.fly_index, { index }, { copy(index = it) })
         within(R.string.fly_index, { index }) {
@@ -649,8 +659,8 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
                 getString(listOf(R.string.fly_both, R.string.fly_left, R.string.fly_right)[it])
             }
             entry(R.string.fly_edge_width, { edgeWidth }, { copy(edgeWidth = it) }) { "$it dp" }
-            text(R.string.fly_pin, { favorites }, { copy(favorites = it) })
-            text(R.string.fly_pin_right, { rightFavorites }, { copy(rightFavorites = it) })
+            text(R.string.fly_pin, APP_LIST, { favorites }, { copy(favorites = it) })
+            text(R.string.fly_pin_right, APP_LIST, { rightFavorites }, { copy(rightFavorites = it) })
             switch(R.string.fly_hold, { holdForWindow }, { copy(holdForWindow = it) })
         }
         switch(R.string.fly_hover, { hover }, { copy(hover = it) })
@@ -660,8 +670,8 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
         }
         switch(R.string.fly_light, { light }, { copy(light = it) })
         within(R.string.fly_light, { light }) {
-            entry(R.string.fly_scenes, { scenes }, { copy(scenes = it) }) { it.size.toString() }
-            entry(R.string.fly_rules, { rules }, { copy(rules = it) }) { it.size.toString() }
+            entry(R.string.fly_scenes, { scenes }, { copy(scenes = it) }, personal = NOTHING_PERSONAL) { it.size.toString() }
+            entry(R.string.fly_rules, { rules }, { copy(rules = it) }, personal = { it.size }) { it.size.toString() }
         }
         switch(R.string.fly_window_logic, { windowLogic }, { copy(windowLogic = it) })
         within(R.string.fly_window_logic, { windowLogic }) {
@@ -713,8 +723,8 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
             }
             switch(R.string.custom_gesture_bar_colors, { customGestureBarColorEnabled }, { copy(customGestureBarColorEnabled = it) })
             within(R.string.custom_gesture_bar_colors, { customGestureBarColorEnabled }) {
-                text(R.string.gesture_bar_color_on_dark_backgrounds, { gestureBarLightColorHex }, { copy(gestureBarLightColorHex = it) })
-                text(R.string.gesture_bar_color_on_light_backgrounds, { gestureBarDarkColorHex }, { copy(gestureBarDarkColorHex = it) })
+                text(R.string.gesture_bar_color_on_dark_backgrounds, NOTHING_PERSONAL, { gestureBarLightColorHex }, { copy(gestureBarLightColorHex = it) })
+                text(R.string.gesture_bar_color_on_light_backgrounds, NOTHING_PERSONAL, { gestureBarDarkColorHex }, { copy(gestureBarDarkColorHex = it) })
             }
         }
     }
@@ -760,7 +770,7 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
             R.string.remove_privacy_mask_on_recents_cards,
             { disableTaskSnapshotMask }, { copy(disableTaskSnapshotMask = it) }, scope = RestartScope.PHONE
         )
-        text(R.string.hide_recents_cards_selected_apps, { hiddenRecentsPackages }, { copy(hiddenRecentsPackages = it) })
+        text(R.string.hide_recents_cards_selected_apps, APP_LIST, { hiddenRecentsPackages }, { copy(hiddenRecentsPackages = it) })
         switch(R.string.hide_clear_all_button_in_recents, { hideRecentsClearButton }, { copy(hideRecentsClearButton = it) })
         switch(R.string.enable_zero_dex_launcher_native_hook, { enableZeroDexNativeHomePatch }, { copy(enableZeroDexNativeHomePatch = it) })
     }
@@ -815,7 +825,7 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
     system(HyperGoSubPage.CC_LAYOUT, RestartScope.SYSTEM_UI, { notifCc }, { copy(notifCc = it) }) {
         switch(R.string.cc_layout_on, { ccLayoutOn }, { copy(ccLayoutOn = it) })
         within(R.string.cc_layout_on, { ccLayoutOn }) {
-            entry(R.string.cc_layout_preview, { ccLayout }, { copy(ccLayout = it) }) {
+            entry(R.string.cc_layout_preview, { ccLayout }, { copy(ccLayout = it) }, personal = APP_TILES) {
                 getString(if (it.isEmpty() || CcLayout.parse(it) == CcLayout.STOCK) R.string.cc_layout_stock else R.string.custom)
             }
             entry(R.string.cc_layout_corner, { ccCorner }, { copy(ccCorner = it) }) { "$it dp" }
@@ -860,7 +870,7 @@ private fun MutableList<SettingEntry>.aiAndDeviceEntries() {
         switch(R.string.use_any_browser_ai_search, { openAiLinksInAnyBrowser }, { copy(openAiLinksInAnyBrowser = it) })
         switch(R.string.open_taplus_links_in_any_browser, { portalOpenInAnyBrowser }, { copy(portalOpenInAnyBrowser = it) })
         switch(R.string.redirect_aivs_cache_folder, { redirectAivsFolder }, { copy(redirectAivsFolder = it) })
-        text(R.string.super_xiaoai_custom_search_url, { xiaoaiCustomSearchEngineUrl }, { copy(xiaoaiCustomSearchEngineUrl = it) })
+        text(R.string.super_xiaoai_custom_search_url, OWN_TEXT, { xiaoaiCustomSearchEngineUrl }, { copy(xiaoaiCustomSearchEngineUrl = it) })
     }
 
     connectAudio(HyperGoSubPage.BLUETOOTH_AUDIO, RestartScope.BLUETOOTH_AUDIO) {
@@ -915,7 +925,7 @@ private fun MutableList<SettingEntry>.appEntries() {
         switch(R.string.skip_cloud_security_scan, { disableCloudVirusScan }, { copy(disableCloudVirusScan = it) })
         switch(R.string.fast_install_by_faking_offline, { pretendOfflineInstall }, { copy(pretendOfflineInstall = it) })
         switch(R.string.treat_every_install_as_system_app, { treatAllAsSystemApp }, { copy(treatAllAsSystemApp = it) })
-        text(R.string.custom_installer_package_name, { spoofInstallerSource }, { copy(spoofInstallerSource = it) })
+        text(R.string.custom_installer_package_name, OWN_TEXT, { spoofInstallerSource }, { copy(spoofInstallerSource = it) })
     }
 
     system(HyperGoSubPage.ADS, RestartScope.APP_STORE, { market }, { copy(market = it) }, R.string.page_app_store) {
@@ -957,7 +967,7 @@ private fun MutableList<SettingEntry>.appEntries() {
         switch(R.string.stop_background_install_uninstall_monitoring, { blockBgAppMonitor }, { copy(blockBgAppMonitor = it) })
         switch(R.string.block_promotional_icon_changes, { disableCustomizeIcon }, { copy(disableCustomizeIcon = it) })
         switch(R.string.force_bottom_bar_blur, { forceBottomBarBlur }, { copy(forceBottomBarBlur = it) })
-        text(R.string.app_store_device_spoofing, { spoofMarketDevice }, { copy(spoofMarketDevice = it) })
+        text(R.string.app_store_device_spoofing, OWN_TEXT, { spoofMarketDevice }, { copy(spoofMarketDevice = it) })
         for (tab in SystemModuleCatalog.marketBottomTabs) {
             switch(
                 R.string.hide_tab,
@@ -977,10 +987,11 @@ private fun MutableList<SettingEntry>.appEntries() {
         switch(R.string.allow_older_security_patch, { allowOlderPatch }, { copy(allowOlderPatch = it) })
         switch(R.string.block_new_version_pop_ups, { blockAutoUpdateDialog }, { copy(blockAutoUpdateDialog = it) })
         switch(R.string.block_silent_sota_component_updates, { blockSotaUpdates }, { copy(blockSotaUpdates = it) })
-        text(R.string.filter_sota_by_package_name, { sotaFilterPackages }, { copy(sotaFilterPackages = it) })
-        text(R.string.spoof_device_codename_mod_device, { spoofModDevice }, { copy(spoofModDevice = it) })
-        text(R.string.spoof_android_version, { spoofAndroidVersion }, { copy(spoofAndroidVersion = it) })
-        text(R.string.spoof_hyperos_xms_version, { spoofOsVersion }, { copy(spoofOsVersion = it) })
+        text(R.string.filter_sota_by_package_name, APP_LIST, { sotaFilterPackages }, { copy(sotaFilterPackages = it) })
+        // Another phone needs other values, and the wrong ones can bring it the wrong system update.
+        text(R.string.spoof_device_codename_mod_device, OWN_TEXT, { spoofModDevice }, { copy(spoofModDevice = it) })
+        text(R.string.spoof_android_version, OWN_TEXT, { spoofAndroidVersion }, { copy(spoofAndroidVersion = it) })
+        text(R.string.spoof_hyperos_xms_version, OWN_TEXT, { spoofOsVersion }, { copy(spoofOsVersion = it) })
     }
 
     system(HyperGoSubPage.BROWSER, RestartScope.BROWSER, { browser }, { copy(browser = it) }) {
@@ -1068,7 +1079,7 @@ private fun MutableList<SettingEntry>.privacyEntries() {
     system(HyperGoSubPage.LOCK_PRIVACY, RestartScope.PHONE, { framework }, { copy(framework = it) }) {
         switch(R.string.allow_screenshots_and_recording_on_protected, { disableFlagSecure }, { copy(disableFlagSecure = it) })
         switch(R.string.hide_clipboard_paste_notices, { disableClipboardToast }, { copy(disableClipboardToast = it) })
-        text(R.string.packages_allowed_read_clipboard_in_background, { bgClipboardReadWhitelist }, { copy(bgClipboardReadWhitelist = it) })
+        text(R.string.packages_allowed_read_clipboard_in_background, APP_LIST, { bgClipboardReadWhitelist }, { copy(bgClipboardReadWhitelist = it) })
     }
 }
 
@@ -1091,7 +1102,7 @@ private fun MutableList<SettingEntry>.systemEntries() {
     system(HyperGoSubPage.DISPLAY_SOUND, null, { framework }, { copy(framework = it) }) {
         switch(R.string.app_refresh_rate, { appRefreshRateOn }, { copy(appRefreshRateOn = it) })
         within(R.string.app_refresh_rate, { appRefreshRateOn }) {
-            entry(R.string.app_refresh_rate_apps, { appRefreshRates }, { copy(appRefreshRates = it) }) {
+            entry(R.string.app_refresh_rate_apps, { appRefreshRates }, { copy(appRefreshRates = it) }, personal = APP_LIST) {
                 val count = AppRefreshRates.parse(it).size
                 if (count == 0) getString(R.string.no_app_chosen) else getString(R.string.apps_selected, count.toString())
             }
@@ -1183,7 +1194,7 @@ private fun MutableList<SettingEntry>.systemEntries() {
     // The launcher keeps the menu of an icon it has shown before, and looks up the names of apps when it starts.
     system(HyperGoSubPage.SHARE_SEARCH, RestartScope.LAUNCHER, { shareSearchNfc }, { copy(shareSearchNfc = it) }) {
         switch(R.string.share_app_from_launcher, { shareAppFromLauncher }, { copy(shareAppFromLauncher = it) })
-        entry(R.string.rename_app_icons, { appIconNames }, { copy(appIconNames = it) }) {
+        entry(R.string.rename_app_icons, { appIconNames }, { copy(appIconNames = it) }, personal = { AppIconNames.parse(it).size.coerceAtLeast(1) }) {
             val count = AppIconNames.parse(it).size
             if (count == 0) getString(R.string.no_app_chosen) else getString(R.string.apps_selected, count.toString())
         }
@@ -1193,16 +1204,16 @@ private fun MutableList<SettingEntry>.systemEntries() {
         switch(R.string.block_pinned_ask_xiaoai_rear_display, { shareBlockPinnedXiaoaiAndPin }, { copy(shareBlockPinnedXiaoaiAndPin = it) })
         switch(R.string.use_clean_aosp_share_sheet, { shareUseAospStyle }, { copy(shareUseAospStyle = it) })
         switch(R.string.hide_mi_share, { shareHideMiShare }, { copy(shareHideMiShare = it) })
-        text(R.string.packages_pinned_in_share_sheet, { sharePinnedPackages }, { copy(sharePinnedPackages = it) })
-        text(R.string.packages_hidden_from_share_sheet, { shareHiddenPackages }, { copy(shareHiddenPackages = it) })
+        text(R.string.packages_pinned_in_share_sheet, APP_LIST, { sharePinnedPackages }, { copy(sharePinnedPackages = it) })
+        text(R.string.packages_hidden_from_share_sheet, APP_LIST, { shareHiddenPackages }, { copy(shareHiddenPackages = it) })
         switch(R.string.add_bing_and_google_search, { searchAddBingAndGoogle }, { copy(searchAddBingAndGoogle = it) })
-        text(R.string.custom_search_engine_name, { searchCustomEngineName }, { copy(searchCustomEngineName = it) })
-        text(R.string.custom_search_engine_url_template, { searchCustomEngineUrl }, { copy(searchCustomEngineUrl = it) })
+        text(R.string.custom_search_engine_name, OWN_TEXT, { searchCustomEngineName }, { copy(searchCustomEngineName = it) })
+        text(R.string.custom_search_engine_url_template, OWN_TEXT, { searchCustomEngineUrl }, { copy(searchCustomEngineUrl = it) })
     }
 
     // Read whenever text is selected.
     system(HyperGoSubPage.SHARE_SEARCH, null, { shareSearchNfc }, { copy(shareSearchNfc = it) }) {
-        text(R.string.packages_hidden_from_text_menu, { textMenuHiddenPackages }, { copy(textMenuHiddenPackages = it) })
+        text(R.string.packages_hidden_from_text_menu, APP_LIST, { textMenuHiddenPackages }, { copy(textMenuHiddenPackages = it) })
     }
 
     // Read whenever the page is opened, so nothing has to be restarted.
@@ -1213,7 +1224,7 @@ private fun MutableList<SettingEntry>.systemEntries() {
                 R.string.my_device_title_kind, { titleMode }, { copy(titleMode = it) },
                 R.string.system_default, R.string.my_device_text, R.string.my_device_picture, R.string.my_device_hidden
             )
-            text(R.string.my_device_title_text, { titleText }, { copy(titleText = it) })
+            text(R.string.my_device_title_text, OWN_TEXT, { titleText }, { copy(titleText = it) })
             entry(R.string.my_device_size, { titleScale }, { copy(titleScale = it) }) { percent(it) }
             entry(R.string.segment_weight, { titleWeight }, { copy(titleWeight = it) }) { "$it" }
             choice(
@@ -1226,9 +1237,9 @@ private fun MutableList<SettingEntry>.systemEntries() {
                 R.string.device_layout_center, R.string.device_layout_start, R.string.device_layout_low, R.string.device_layout_badge
             )
             switch(R.string.device_title_two_lines, { titleTwoLines }, { copy(titleTwoLines = it) })
-            text(R.string.my_device_version_text, { versionText }, { copy(versionText = it) })
+            text(R.string.my_device_version_text, OWN_TEXT, { versionText }, { copy(versionText = it) })
             switch(R.string.my_device_version_hide, { hideVersion }, { copy(hideVersion = it) })
-            text(R.string.my_device_update_text, { updateButtonText }, { copy(updateButtonText = it) })
+            text(R.string.my_device_update_text, OWN_TEXT, { updateButtonText }, { copy(updateButtonText = it) })
             switch(R.string.my_device_update_hide, { hideUpdateButton }, { copy(hideUpdateButton = it) })
             choice(
                 R.string.my_device_background_kind, { backgroundMode }, { copy(backgroundMode = it) },
@@ -1245,19 +1256,19 @@ private fun MutableList<SettingEntry>.systemEntries() {
             entry(R.string.segment_corner, { cardCorner }, { copy(cardCorner = it) }) { "$it dp" }
             switch(R.string.my_device_warranty_hide, { hideWarranty }, { copy(hideWarranty = it) })
             switch(R.string.my_device_specs_hide, { hideSpecs }, { copy(hideSpecs = it) })
-            text(R.string.my_device_name, { deviceName }, { copy(deviceName = it) })
-            text(R.string.my_device_storage, { storage }, { copy(storage = it) })
-            text(R.string.my_device_os_version, { osVersion }, { copy(osVersion = it) })
-            text(R.string.my_device_specs_name, { specsName }, { copy(specsName = it) })
-            text(R.string.my_device_processor, { specsProcessor }, { copy(specsProcessor = it) })
-            entry(R.string.my_device_rows, { rows }, { copy(rows = it) }) { "${it.size}" }
+            text(R.string.my_device_name, OWN_TEXT, { deviceName }, { copy(deviceName = it) })
+            text(R.string.my_device_storage, OWN_TEXT, { storage }, { copy(storage = it) })
+            text(R.string.my_device_os_version, OWN_TEXT, { osVersion }, { copy(osVersion = it) })
+            text(R.string.my_device_specs_name, OWN_TEXT, { specsName }, { copy(specsName = it) })
+            text(R.string.my_device_processor, OWN_TEXT, { specsProcessor }, { copy(specsProcessor = it) })
+            entry(R.string.my_device_rows, { rows }, { copy(rows = it) }, personal = { it.size }) { "${it.size}" }
         }
     }
 
     system(HyperGoSubPage.SYSTEM_SETTINGS, RestartScope.SETTINGS, { settingsStorage }, { copy(settingsStorage = it) }) {
         switch(R.string.show_hypergo_on_settings_home_page, { injectSettingsEntry }, { copy(injectSettingsEntry = it) })
         within(R.string.show_hypergo_on_settings_home_page, { injectSettingsEntry }) {
-            text(R.string.entry_title, { settingsEntryTitle }, { copy(settingsEntryTitle = it) })
+            text(R.string.entry_title, OWN_TEXT, { settingsEntryTitle }, { copy(settingsEntryTitle = it) })
             choice(
                 R.string.entry_position, { settingsEntryPosition }, { copy(settingsEntryPosition = it) },
                 R.string.top_list_below_my_device, R.string.middle_near_more_settings, R.string.bottom_list
@@ -1287,7 +1298,7 @@ private fun MutableList<SettingEntry>.engineeringEntries() {
 
 private fun SettingSection<GestureNavConfig>.shortcut(trigger: KeyTrigger) =
     // mBack has rows with the same names on the page of the gesture bar.
-    entry(trigger.labelRes, { shortcut(trigger) }, { with(trigger, it) }, group = R.string.key_section.takeUnless { trigger.isAiKey }) { shortcut ->
+    entry(trigger.labelRes, { shortcut(trigger) }, { with(trigger, it) }, group = R.string.key_section.takeUnless { trigger.isAiKey }, personal = { if (it.app.isEmpty()) 0 else 1 }) { shortcut ->
         val action = getString(shortcut.action.labelRes)
         if (shortcut.action == KeyAction.APP && shortcut.app.isNotEmpty()) "$action ${shortcut.app}" else action
     }

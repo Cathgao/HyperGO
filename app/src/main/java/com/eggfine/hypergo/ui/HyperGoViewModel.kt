@@ -67,6 +67,7 @@ import com.eggfine.hypergo.ui.share.SharePicture
 import com.eggfine.hypergo.ui.share.SharedConfigCodec
 import com.eggfine.hypergo.ui.share.SharedFiles
 import com.eggfine.hypergo.ui.share.Sharing
+import com.eggfine.hypergo.ui.share.reportSettings
 import com.eggfine.hypergo.ui.share.undoLights
 import com.eggfine.hypergo.utils.WifiStaticIpState
 import com.eggfine.hypergo.utils.WirelessAdbManager
@@ -802,13 +803,13 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun resetStatusBarConfig() = undoable(HyperGoApp.str(R.string.status_bar_settings_reset)) {
-        store(statusBar = StatusBarConfig())
+        store(statusBar = SettingCatalog.resetAll(localState.value.config).statusBar)
     }
 
     fun resetAllConfig() = undoable(HyperGoApp.str(R.string.all_module_settings_restored_defaults)) {
         setModuleEnabled(true)
         setDebugLogEnabled(false)
-        restore(ConfigSnapshot())
+        restore(SettingCatalog.resetAll(localState.value.config))
         syncLauncherIcon()
     }
 
@@ -1049,7 +1050,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         if (scopes.isEmpty()) return
         val current = localState.value
         val started = RunningConfigStore.startedWith(then.system, then.moduleEnabled)
-        val running = RunningConfig(
+        val running = current.running.copy(
             system = SettingCatalog.afterRestart(current.running.system, started.system, scopes),
             systemUiHooked = if (RestartScope.SYSTEM_UI in scopes || RestartScope.LAUNCHER in scopes) {
                 started.systemUiHooked
@@ -1099,7 +1100,8 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                     if (result.isRootDenied) {
                         localState.value = localState.value.copy(
                             installedRootManager = RootRestartHelper.detectInstalledRootManager(getApplication()),
-                            needsRootAuthPrompt = true
+                            needsRootAuthPrompt = true,
+                            canRebootInstead = true
                         )
                     }
                     showMessage(result.message)
@@ -1206,7 +1208,8 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                 } else if (res.message.contains("Root")) {
                     localState.value = localState.value.copy(
                         installedRootManager = RootRestartHelper.detectInstalledRootManager(appContext),
-                        needsRootAuthPrompt = true
+                        needsRootAuthPrompt = true,
+                        canRebootInstead = false
                     )
                 }
                 showMessage(res.message)
@@ -1286,7 +1289,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         if (!Framework.status.value.isBound) return
         viewModelScope.launch {
             val reports = HookReports.read()
-            localState.value = localState.value.copy(hookReports = reports)
+            localState.value = localState.value.copy(hookReports = reports, hookReportsRead = true)
             if (reports != null) noticeRestarts(reports)
         }
     }
@@ -1353,7 +1356,8 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
             val problems = reports?.let { RunRecord.of(it, localState.value.config).problems }.orEmpty().map {
                 "${it.packageName}：${app.getString(it.page.titleRes)}，${it.details.replace("\n", " | ")}"
             }
-            val file = ReportExporter.create(app, prefs, framework, reports, problems)
+            val settings = withContext(Dispatchers.Default) { reportSettings(prefs.readAllLocalPrefsSnapshot()) }
+            val file = ReportExporter.create(app, settings, framework, reports, problems)
             localState.value = localState.value.copy(isExporting = false, hookReports = reports)
             if (file == null || !SharedFiles.share(app, file, "application/zip")) showMessage(HyperGoApp.str(R.string.run_export_failed))
         }

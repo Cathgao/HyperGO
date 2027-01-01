@@ -677,7 +677,7 @@ private fun HyperGoAppContent(
                         stringResource(R.string.root_required_message_installed, mgrName)
                     } else {
                         stringResource(R.string.root_required_message)
-                    },
+                    } + if (state.canRebootInstead) "\n\n" + stringResource(R.string.root_reboot_instead) else "",
                     confirmText = if (mgr != null) stringResource(R.string.open_root_manager, mgrName) else stringResource(R.string.action_got_it),
                     dismissText = stringResource(R.string.later),
                     onConfirm = {

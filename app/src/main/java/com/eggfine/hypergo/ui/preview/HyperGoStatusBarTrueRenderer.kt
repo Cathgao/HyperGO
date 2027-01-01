@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import com.eggfine.hypergo.hook.core.RowItem
 import com.eggfine.hypergo.hook.core.RowZone
 import com.eggfine.hypergo.hook.core.clockText
+import com.eggfine.hypergo.hook.core.statusBarTime
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -115,7 +116,9 @@ import com.eggfine.hypergo.hook.core.SignalIconStyle
 import com.eggfine.hypergo.hook.core.StatusBarCatalog
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.WifiIconStyle
+import com.eggfine.hypergo.hook.rules.systemui.statusbar.CompoundIcon
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.SignalAndWifiDrawableRenderer
+import com.eggfine.hypergo.hook.rules.systemui.statusbar.SystemHiddenIcons
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.SystemIconExtras
 import com.eggfine.hypergo.ui.designsystem.HyperGoSquircleShape
 import com.eggfine.hypergo.ui.designsystem.LocalHyperGoColors
@@ -130,7 +133,6 @@ import top.yukonga.miuix.kmp.basic.Text as MiuixText
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import java.io.File
 import java.net.NetworkInterface
-import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
@@ -1595,11 +1597,14 @@ private fun HighFusedIcon(config: StatusBarConfig, state: FusedIconState, color:
 @Composable
 private fun EndIcons(config: StatusBarConfig, now: StatusBarNow, color: Color, scale: Float) {
     val density = LocalDensity.current
+    val context = LocalContext.current
+    val hiddenBySystem = remember { SystemHiddenIcons.read(context) }
     val rightOrder = remember(
         config.iconCustomOrderEnabled,
         config.iconCustomOrder,
         config.wifiSwapMobile,
         config.hiddenStatusBarSlots,
+        config.ignoreSysIconHide,
         config.leftContainerEnabled,
         config.leftContainerSlots,
         config.compoundIconEnabled,
@@ -1607,7 +1612,7 @@ private fun EndIcons(config: StatusBarConfig, now: StatusBarNow, color: Color, s
         config.slotsInFusedIcon,
         now.showWifi
     ) {
-        buildEffectiveRightOrder(config, now.showWifi)
+        buildEffectiveRightOrder(config, now.showWifi, hiddenBySystem)
     }
     val shownIcons = rightOrder.filter { it != "network_speed" || config.netSpeedEnabled }.filter { it != "mobile" || now.showMobile }
     val detailAt = SystemIconExtras.firstAfter(shownIcons.size, config.batteryDetailIconsAfter)
@@ -2306,7 +2311,7 @@ private fun TrueClockCanvas(
         config.clockLeadingZero,
         config.clockShowAmPm
     ) {
-        formatTrueClockText(is24, config, Date(nowMillis), clockLocale)
+        config.statusBarTime(is24, Date(nowMillis), clockLocale)
     }
 
     val clockTf = remember(config.fontEnabled, config.fontMode, config.fontWeightClock, remoteVer) {
@@ -2405,30 +2410,6 @@ private fun TrueClockCanvas(
             }
         }
     }
-}
-
-private fun formatTrueClockText(is24: Boolean, sb: StatusBarConfig, now: Date, locale: Locale): String {
-    if (!sb.clockEnabled) {
-        val pat = if (is24) "HH:mm" else "h:mm"
-        return runCatching { SimpleDateFormat(pat, locale).format(now) }.getOrDefault("09:41")
-    }
-    if (sb.clockGeekMode && sb.clockPatternStatusBar.isNotBlank()) {
-        val normalized = sb.clockPatternStatusBar.replace("\\n", "\n")
-        val formatted = runCatching {
-            SimpleDateFormat(normalized, locale).format(now)
-        }.getOrNull()
-        if (!formatted.isNullOrBlank()) return formatted
-    }
-    val hour = when {
-        is24 && sb.clockLeadingZero -> "HH"
-        is24 -> "H"
-        sb.clockLeadingZero -> "hh"
-        else -> "h"
-    }
-    val sec = if (sb.clockShowSeconds) ":ss" else ""
-    val ampm = if (sb.clockShowAmPm) " a" else ""
-    val pat = "$hour:mm$sec$ampm"
-    return runCatching { SimpleDateFormat(pat, locale).format(now) }.getOrDefault("09:41")
 }
 
 @Composable
@@ -2765,7 +2746,7 @@ private fun TrueSystemStatusSlotIcon(
     }
 }
 
-private fun buildEffectiveRightOrder(config: StatusBarConfig, showWifiInStrip: Boolean): List<String> {
+private fun buildEffectiveRightOrder(config: StatusBarConfig, showWifiInStrip: Boolean, hiddenBySystem: Set<String>): List<String> {
     val base = if (config.iconCustomOrderEnabled && config.iconCustomOrder.isNotEmpty()) {
         config.iconCustomOrder.toMutableList()
     } else {
@@ -2788,7 +2769,7 @@ private fun buildEffectiveRightOrder(config: StatusBarConfig, showWifiInStrip: B
     // plus compound winner (if compoundIconEnabled) or subtle alarm/zen when custom-ordered
     val compoundGroup = setOf("zen", "volume", "alarm_clock", "location")
     val compoundWinner = if (config.compoundIconEnabled) {
-        config.compoundIconPriority.firstOrNull { !config.hiddenStatusBarSlots.contains(it) }
+        CompoundIcon.pick(config, hiddenBySystem) { true }
     } else {
         null
     }

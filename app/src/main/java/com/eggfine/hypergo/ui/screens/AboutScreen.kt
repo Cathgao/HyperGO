@@ -75,8 +75,10 @@ import androidx.compose.ui.unit.sp
 import com.eggfine.hypergo.BuildConfig
 import com.eggfine.hypergo.HyperGoApp
 import com.eggfine.hypergo.R
+import com.eggfine.hypergo.data.OsVersion
 import com.eggfine.hypergo.data.Project
 import com.eggfine.hypergo.data.UiStyle
+import com.eggfine.hypergo.data.readSystemProp
 import com.eggfine.hypergo.ui.HyperGoSubPage
 import com.eggfine.hypergo.ui.HyperGoUiState
 import com.eggfine.hypergo.ui.ModuleStatus
@@ -122,18 +124,9 @@ private data class DeviceAboutInfo(
     val displayName: String,
     val marketModel: String,
     val androidVersion: String,
-    val osVersion: String,
-    val hardwareCode: String,
-    val isHyperOs4: Boolean
+    val os: OsVersion,
+    val hardwareCode: String
 )
-
-private fun readSystemProp(key: String): String {
-    return runCatching {
-        val spClass = Class.forName("android.os.SystemProperties")
-        val getMethod = spClass.getMethod("get", String::class.java, String::class.java)
-        (getMethod.invoke(null, key, "") as? String).orEmpty().trim()
-    }.getOrDefault("")
-}
 
 private fun loadDeviceAboutInfo(): DeviceAboutInfo {
     val marketName = readSystemProp("ro.product.marketname")
@@ -141,12 +134,6 @@ private fun loadDeviceAboutInfo(): DeviceAboutInfo {
         .ifBlank { Build.MODEL }
     val customName = readSystemProp("persist.sys.device_name")
         .ifBlank { marketName }
-    val osCode = readSystemProp("ro.mi.os.version.code")
-    val osName = readSystemProp("ro.mi.os.version.name")
-    val osIncremental = readSystemProp("ro.mi.os.version.incremental")
-    val osVersion = osIncremental
-        .ifBlank { readSystemProp("ro.build.version.incremental") }
-        .ifBlank { Build.DISPLAY }
     val androidVersion = readSystemProp("ro.build.version.release")
         .ifBlank { Build.VERSION.RELEASE }
     val hwCode = listOf(Build.MODEL, Build.DEVICE)
@@ -154,18 +141,12 @@ private fun loadDeviceAboutInfo(): DeviceAboutInfo {
         .distinct()
         .joinToString(" / ")
 
-    val isHyperOs4 = osCode == "4" ||
-        osName.startsWith("OS4", ignoreCase = true) ||
-        osIncremental.startsWith("OS4", ignoreCase = true) ||
-        osIncremental.startsWith("4.")
-
     return DeviceAboutInfo(
         displayName = customName,
         marketModel = marketName,
         androidVersion = androidVersion,
-        osVersion = osVersion,
-        hardwareCode = hwCode,
-        isHyperOs4 = isHyperOs4
+        os = OsVersion.read(),
+        hardwareCode = hwCode
     )
 }
 
@@ -386,10 +367,10 @@ private fun AboutCards(
     val device = remember { loadDeviceAboutInfo() }
     val framework = state.framework
 
-    if (!device.isHyperOs4) {
+    if (!device.os.isHyperOs4) {
         HyperGoNotice(
             title = stringResource(R.string.unsupported_system_version),
-            summary = stringResource(R.string.unsupported_system_version_summary, device.osVersion)
+            summary = stringResource(R.string.unsupported_system_version_summary, device.os.name)
         )
         Spacer(Modifier.height(12.dp))
     }
@@ -399,7 +380,7 @@ private fun AboutCards(
             R.string.device_name to device.displayName,
             R.string.device_model to device.marketModel,
             R.string.android_version to device.androidVersion,
-            R.string.os_version to device.osVersion,
+            R.string.os_version to device.os.name,
             R.string.hardware_codename to device.hardwareCode
         ).filter { it.second.isNotBlank() }.forEachIndexed { index, (title, value) ->
             if (index > 0) HyperGoDivider()
