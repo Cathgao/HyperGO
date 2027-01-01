@@ -382,7 +382,7 @@ fun AppStorePage(
                 HyperGoTextInputItem(
                     title = stringResource(R.string.app_store_device_spoofing),
                     value = config.market.spoofMarketDevice,
-                    placeholder = stringResource(R.string.app_store_device_spoofing_hint),
+                    hint = stringResource(R.string.app_store_device_spoofing_hint),
                     onValueConfirm = { v -> onUpdate.market { it.copy(spoofMarketDevice = v.trim()) } }
                 )
             }
@@ -478,21 +478,21 @@ fun SystemUpdatePage(
                     HyperGoTextInputItem(
                         title = stringResource(R.string.spoof_device_codename_mod_device),
                         value = config.updater.spoofModDevice,
-                        placeholder = stringResource(R.string.spoof_device_codename_mod_device_hint),
+                        hint = stringResource(R.string.spoof_device_codename_mod_device_hint),
                         onValueConfirm = { v -> onUpdate.updater { it.copy(spoofModDevice = v.trim()) } }
                     )
                     HyperGoDivider()
                     HyperGoTextInputItem(
                         title = stringResource(R.string.spoof_android_version),
                         value = config.updater.spoofAndroidVersion,
-                        placeholder = stringResource(R.string.spoof_android_version_hint),
+                        hint = stringResource(R.string.spoof_android_version_hint),
                         onValueConfirm = { v -> onUpdate.updater { it.copy(spoofAndroidVersion = v.trim()) } }
                     )
                     HyperGoDivider()
                     HyperGoTextInputItem(
                         title = stringResource(R.string.spoof_hyperos_xms_version),
                         value = config.updater.spoofOsVersion,
-                        placeholder = stringResource(R.string.spoof_hyperos_xms_version_hint),
+                        hint = stringResource(R.string.spoof_hyperos_xms_version_hint),
                         onValueConfirm = { v -> onUpdate.updater { it.copy(spoofOsVersion = v.trim()) } }
                     )
                 }

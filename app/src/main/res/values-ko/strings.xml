@@ -28,7 +28,7 @@
 
     <!-- Process restart -->
     <string name="restart_system_ui">시스템 UI 재시작</string>
-    <string name="restart_installer_app_store_and_updater">설치 프로그램, 앱 스토어, 업데이트 앱 재시작</string>
+    <string name="restart_installer_app_store_and_updater">설치 프로그램, 스토어, 업데이트 재시작</string>
     <string name="restart_security_and_related_services">보안 앱 및 관련 서비스 재시작</string>
     <string name="restart_settings_and_file_manager">설정 앱 및 파일 관리자 재시작</string>
     <string name="restart_all_active_scopes">활성 앱 모두 재시작</string>
@@ -219,13 +219,6 @@
     <string name="turn_current_app_into_floating_window">현재 앱을 플로팅 창으로 전환</string>
     <string name="launch_super_xiaoai">Super XiaoAi 실행</string>
     <string name="always_scroll_top">항상 맨 위로 스크롤</string>
-    <string name="follow_system_default">시스템 설정 따르기</string>
-    <string name="battery_icon_only">배터리 아이콘만</string>
-    <string name="percentage_inside_icon">아이콘 안에 백분율</string>
-    <string name="percentage_outside_icon">아이콘 밖에 백분율</string>
-    <string name="percentage_only">백분율만</string>
-    <string name="thin_line_at_top">상단의 얇은 선</string>
-    <string name="fully_hidden">숨김</string>
     <string name="hyperos_3_rounded_capsule">HyperOS 3 둥근 캡슐</string>
     <string name="ios_26_classic_bars">iOS 26 클래식 막대</string>
     <string name="ios_27_slim_capsule">iOS 27 슬림 캡슐</string>
@@ -240,6 +233,9 @@
     <string name="ios_26_compact_arcs">iOS 26 컴팩트 아치</string>
     <string name="ios_27_soft_arcs">iOS 27 부드러운 아치</string>
     <string name="system_default">시스템 기본값</string>
+    <string name="same_as_clock">시계와 동일</string>
+    <string name="same_as_status_bar_font">상태 표시줄 글꼴과 동일</string>
+    <string name="same_as_font_file">글꼴 파일 그대로</string>
     <string name="single_line_value_plus_unit">한 줄(값 + 단위)</string>
     <string name="two_lines_value_above_unit">두 줄(값 위, 단위 아래)</string>
     <string name="separate_upload_download">업로드 / 다운로드 분리</string>
@@ -350,6 +346,8 @@
     <string name="slider_input_invalid">숫자를 입력하세요</string>
     <string name="slider_input_adjusted">%1$s(으)로 설정됩니다</string>
     <string name="default_value">기본값</string>
+    <string name="value_default">%1$s(기본값)</string>
+    <string name="not_set">미설정</string>
     <string name="move_up">위로 이동</string>
     <string name="move_down">아래로 이동</string>
 
@@ -476,7 +474,6 @@
     <string name="row_adjustments">전체 조정</string>
     <string name="row_size">전체 크기</string>
     <string name="row_size_summary">시계, 알림 아이콘, 시스템 아이콘의 크기를 함께 조절하며 잠금 화면에도 적용됩니다. 아이콘별 크기 설정은 여기에 추가로 적용됩니다</string>
-    <string name="value_default_100_percent" formatted="false">100%(기본값)</string>
     <string name="row_vertical_position">전체 세로 위치</string>
     <string name="row_vertical_position_summary">양수는 아래로, 음수는 위로 이동합니다. 잠금 화면의 상태 표시줄도 함께 움직이며 제어 센터는 그대로입니다</string>
     <string name="row_left_margin">전체 왼쪽 여백</string>
@@ -637,11 +634,10 @@
     <string name="token_days_mid_autumn">추석까지</string>
     <string name="token_days_national_day">10월 1일까지</string>
     <string name="token_days_new_year">새해까지</string>
-    <string name="value_default_0dp">0dp(기본값)</string>
-    <string name="down_dp">아래로 %1$sdp</string>
-    <string name="up_dp">위로 %1$sdp</string>
-    <string name="outward_dp">바깥쪽으로 %1$sdp</string>
-    <string name="inward_dp">안쪽으로 %1$sdp</string>
+    <string name="down_dp">아래로 %1$s dp</string>
+    <string name="up_dp">위로 %1$s dp</string>
+    <string name="outward_dp">바깥쪽으로 %1$s dp</string>
+    <string name="inward_dp">안쪽으로 %1$s dp</string>
 
     <!-- Status bar: clock, mobile, signal, Wi-Fi, battery -->
     <string name="center_shade_clock">알림창 큰 시계 가운데 정렬</string>
@@ -809,7 +805,7 @@
     <string name="custom_network_speed">사용자 지정 네트워크 속도 표시</string>
     <string name="display_style">표시 스타일</string>
     <string name="unit_format">단위 형식</string>
-    <string name="speed_unit_default">기본(K/s)</string>
+    <string name="speed_unit_default">K/s(기본값)</string>
     <string name="speed_unit_minimal">최소(K)</string>
     <string name="speed_unit_short">약어(KB)</string>
     <string name="speed_unit_full">전체(KB/s)</string>
@@ -1166,7 +1162,6 @@
     <string name="custom_back_gesture_area_summary">왼쪽과 오른쪽 가장자리의 인식 너비와 상단의 비활성 영역을 조정합니다</string>
     <string name="edge_trigger_width">가장자리 인식 너비</string>
     <string name="inactive_area_at_top">상단 비활성 영역</string>
-    <string name="value_none_0_percent" formatted="false">없음(0%)</string>
     <string name="value_top_percent">상단 %1$s%%</string>
     <string name="recents_and_zero_dex_launcher_engine">최근 앱</string>
     <string name="remove_privacy_mask_on_recents_cards">최근 앱에 보호된 앱의 화면 표시</string>
@@ -1370,7 +1365,6 @@
     <string name="remove_phrase_and_clipboard_limits_summary">20개 제한을 없애며 클립보드 기록도 더 이상 만료되지 않습니다</string>
 
     <!-- Control Center, Bluetooth, connectivity, share, NFC -->
-    <string name="columns_default_4">시스템 기본값(4열)</string>
     <string name="columns_3">3열</string>
     <string name="columns_4">4열</string>
     <string name="columns_5">5열</string>
@@ -1650,6 +1644,7 @@
     <string name="apply_button">%1$s개 적용</string>
     <string name="restore_button">%1$s개 되돌리기</string>
     <string name="import_excluded_icons">왼쪽으로 옮기지 않을 아이콘</string>
+    <string name="no_icon_excluded">없음</string>
     <string name="import_light_room">광원 효과를 %1$d개 더 추가할 수 있습니다. 현재 %2$d개를 선택했습니다. 초과한 항목을 선택 해제하세요.</string>
     <string name="import_others">모양 등 앱 설정</string>
     <string name="import_done">%1$s개를 가져왔습니다</string>

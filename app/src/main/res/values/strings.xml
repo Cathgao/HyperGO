@@ -28,7 +28,7 @@
 
     <!-- Process restart -->
     <string name="restart_system_ui">Restart System UI</string>
-    <string name="restart_installer_app_store_and_updater">Restart installer, app store and updater</string>
+    <string name="restart_installer_app_store_and_updater">Restart installer, store and updater</string>
     <string name="restart_security_and_related_services">Restart Security and related services</string>
     <string name="restart_settings_and_file_manager">Restart Settings and File Manager</string>
     <string name="restart_all_active_scopes">Restart all active apps</string>
@@ -219,13 +219,6 @@
     <string name="turn_current_app_into_floating_window">Turn current app into a floating window</string>
     <string name="launch_super_xiaoai">Launch Super XiaoAi</string>
     <string name="always_scroll_top">Always scroll to top</string>
-    <string name="follow_system_default">Follow system</string>
-    <string name="battery_icon_only">Battery icon only</string>
-    <string name="percentage_inside_icon">Percentage inside the icon</string>
-    <string name="percentage_outside_icon">Percentage outside the icon</string>
-    <string name="percentage_only">Percentage only</string>
-    <string name="thin_line_at_top">Thin line at the top</string>
-    <string name="fully_hidden">Hidden</string>
     <string name="hyperos_3_rounded_capsule">HyperOS 3 rounded capsule</string>
     <string name="ios_26_classic_bars">iOS 26 classic bars</string>
     <string name="ios_27_slim_capsule">iOS 27 slim capsule</string>
@@ -240,6 +233,9 @@
     <string name="ios_26_compact_arcs">iOS 26 compact arcs</string>
     <string name="ios_27_soft_arcs">iOS 27 soft arcs</string>
     <string name="system_default">System default</string>
+    <string name="same_as_clock">Same as the clock</string>
+    <string name="same_as_status_bar_font">Same as the status bar font</string>
+    <string name="same_as_font_file">From the font file</string>
     <string name="single_line_value_plus_unit">Single line (value + unit)</string>
     <string name="two_lines_value_above_unit">Two lines (value above unit)</string>
     <string name="separate_upload_download">Separate upload / download</string>
@@ -350,6 +346,8 @@
     <string name="slider_input_invalid">Enter a number</string>
     <string name="slider_input_adjusted">Will be set to %1$s</string>
     <string name="default_value">Default</string>
+    <string name="value_default">%1$s (default)</string>
+    <string name="not_set">Not set</string>
     <string name="move_up">Move up</string>
     <string name="move_down">Move down</string>
 
@@ -476,7 +474,6 @@
     <string name="row_adjustments">Row adjustments</string>
     <string name="row_size">Row size</string>
     <string name="row_size_summary">Scales the clock, notification icons and system icons together, on the lock screen too. Individual icon sizes are applied on top</string>
-    <string name="value_default_100_percent" formatted="false">100% (default)</string>
     <string name="row_vertical_position">Row vertical position</string>
     <string name="row_vertical_position_summary">Positive values move down, negative values move up. The status bar on the lock screen moves along, Control Center stays the same</string>
     <string name="row_left_margin">Row left margin</string>
@@ -637,11 +634,10 @@
     <string name="token_days_mid_autumn">Days to Mid-Autumn</string>
     <string name="token_days_national_day">Days to October 1</string>
     <string name="token_days_new_year">Days to New Year</string>
-    <string name="value_default_0dp">0dp (default)</string>
-    <string name="down_dp">Down %1$sdp</string>
-    <string name="up_dp">Up %1$sdp</string>
-    <string name="outward_dp">%1$sdp outward</string>
-    <string name="inward_dp">%1$sdp inward</string>
+    <string name="down_dp">Down %1$s dp</string>
+    <string name="up_dp">Up %1$s dp</string>
+    <string name="outward_dp">%1$s dp outward</string>
+    <string name="inward_dp">%1$s dp inward</string>
 
     <!-- Status bar: clock, mobile, signal, Wi-Fi, battery -->
     <string name="center_shade_clock">Center large notification clock</string>
@@ -809,7 +805,7 @@
     <string name="custom_network_speed">Custom network speed display</string>
     <string name="display_style">Display style</string>
     <string name="unit_format">Unit format</string>
-    <string name="speed_unit_default">Default (K/s)</string>
+    <string name="speed_unit_default">K/s (default)</string>
     <string name="speed_unit_minimal">Minimal (K)</string>
     <string name="speed_unit_short">Short (KB)</string>
     <string name="speed_unit_full">Full (KB/s)</string>
@@ -1166,7 +1162,6 @@
     <string name="custom_back_gesture_area_summary">Adjust the trigger width at the left and right edges and the inactive area at the top</string>
     <string name="edge_trigger_width">Edge trigger width</string>
     <string name="inactive_area_at_top">Inactive area at the top</string>
-    <string name="value_none_0_percent" formatted="false">None (0%)</string>
     <string name="value_top_percent">Top %1$s%%</string>
     <string name="recents_and_zero_dex_launcher_engine">Recents</string>
     <string name="remove_privacy_mask_on_recents_cards">Show protected app content in Recents</string>
@@ -1370,7 +1365,6 @@
     <string name="remove_phrase_and_clipboard_limits_summary">Removes the 20-item limit, and the clipboard history no longer expires</string>
 
     <!-- Control Center, Bluetooth, connectivity, share, NFC -->
-    <string name="columns_default_4">System default (4 columns)</string>
     <string name="columns_3">3 columns</string>
     <string name="columns_4">4 columns</string>
     <string name="columns_5">5 columns</string>
@@ -1650,6 +1644,7 @@
     <string name="apply_button">Apply %1$s</string>
     <string name="restore_button">Restore %1$s</string>
     <string name="import_excluded_icons">Icons excluded from the left side</string>
+    <string name="no_icon_excluded">None</string>
     <string name="import_light_room">Room for %1$d more lights. You selected %2$d. Deselect any extras before importing.</string>
     <string name="import_others">Appearance and other settings of the app</string>
     <string name="import_done">Imported %1$s settings</string>

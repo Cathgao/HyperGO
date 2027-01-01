@@ -399,7 +399,6 @@ fun MyDevicePage(
                     )
                 }
                 HyperGoDivider()
-                val usual = stringResource(R.string.system_default)
                 HyperGoSliderItem(
                     title = stringResource(R.string.segment_corner),
                     value = style.cardCorner.toFloat(),
@@ -407,7 +406,6 @@ fun MyDevicePage(
                     defaultValue = -1f,
                     unitSuffix = "dp",
                     isInteger = true,
-                    valueLabel = { if (it < -0.5f) usual else "${it.roundToInt()} dp" },
                     onValueChangeFinished = { v -> update { copy(cardCorner = v.roundToInt()) } }
                 )
                 HyperGoDivider()

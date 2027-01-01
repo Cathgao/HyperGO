@@ -19,14 +19,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.LogEntry
 import com.eggfine.hypergo.ui.FullLog
 import com.eggfine.hypergo.ui.designsystem.HyperGoCard
-import com.eggfine.hypergo.ui.designsystem.HyperGoDialogTextField
+import com.eggfine.hypergo.ui.designsystem.HyperGoSearchBar
 import com.eggfine.hypergo.ui.designsystem.HyperGoPageList
 import com.eggfine.hypergo.ui.designsystem.HyperGoSegmentedTabs
 import com.eggfine.hypergo.ui.designsystem.LocalHyperGoColors
@@ -36,29 +35,24 @@ import com.eggfine.hypergo.ui.pagesOf
 @Composable
 fun FullLogPage(log: FullLog, contentPadding: PaddingValues, modifier: Modifier = Modifier) {
     var filter by rememberSaveable { mutableIntStateOf(0) }
-    var query by remember { mutableStateOf(TextFieldValue()) }
+    var query by remember { mutableStateOf("") }
     var opened by remember(log) { mutableStateOf<LogEntry?>(null) }
     val entries = (log as? FullLog.Entries)?.list.orEmpty()
-    val shown = remember(entries, filter, query.text) {
+    val shown = remember(entries, filter, query) {
         entries.filter { entry ->
             val isShown = when (filter) {
                 0 -> true
                 1 -> entry.level != LogEntry.Level.INFO
                 else -> entry.level == LogEntry.Level.ERROR
             }
-            isShown && (query.text.isBlank() || entry.raw.contains(query.text.trim(), ignoreCase = true))
+            isShown && (query.isBlank() || entry.raw.contains(query.trim(), ignoreCase = true))
         }
     }
 
     HyperGoPageList(contentPadding, modifier) {
         item(key = "filter") {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                HyperGoDialogTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    placeholder = stringResource(R.string.log_search),
-                    modifier = Modifier.padding(horizontal = 12.dp)
-                )
+                HyperGoSearchBar(query, stringResource(R.string.log_search), onQueryChange = { query = it })
                 HyperGoSegmentedTabs(
                     options = listOf(
                         stringResource(R.string.log_filter_all),

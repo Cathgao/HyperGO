@@ -28,7 +28,7 @@
 
     <!-- Process restart -->
     <string name="restart_system_ui">重开系统界面</string>
-    <string name="restart_installer_app_store_and_updater">重开安装器、应用商店和系统更新</string>
+    <string name="restart_installer_app_store_and_updater">重开安装器、商店和系统更新</string>
     <string name="restart_security_and_related_services">重开手机管家和安全组件</string>
     <string name="restart_settings_and_file_manager">重开系统设置和文件管理</string>
     <string name="restart_all_active_scopes">重开全部已激活的应用</string>
@@ -219,13 +219,6 @@
     <string name="turn_current_app_into_floating_window">当前应用切换为小窗</string>
     <string name="launch_super_xiaoai">唤醒超级小爱</string>
     <string name="always_scroll_top">始终滚回顶部</string>
-    <string name="follow_system_default">跟随系统默认</string>
-    <string name="battery_icon_only">只显示图标</string>
-    <string name="percentage_inside_icon">百分比在图标内</string>
-    <string name="percentage_outside_icon">百分比在图标外</string>
-    <string name="percentage_only">只显示百分比</string>
-    <string name="thin_line_at_top">顶部细条</string>
-    <string name="fully_hidden">完全隐藏</string>
     <string name="hyperos_3_rounded_capsule">HyperOS 3 胶囊圆角</string>
     <string name="ios_26_classic_bars">iOS 26 经典阶梯</string>
     <string name="ios_27_slim_capsule">iOS 27 纤细胶囊</string>
@@ -240,6 +233,9 @@
     <string name="ios_26_compact_arcs">iOS 26 紧凑圆弧</string>
     <string name="ios_27_soft_arcs">iOS 27 柔和扇弧</string>
     <string name="system_default">系统默认</string>
+    <string name="same_as_clock">跟随时钟</string>
+    <string name="same_as_status_bar_font">跟随状态栏字体</string>
+    <string name="same_as_font_file">跟随字体文件</string>
     <string name="single_line_value_plus_unit">单行（数值 + 单位）</string>
     <string name="two_lines_value_above_unit">双行（数值在上，单位在下）</string>
     <string name="separate_upload_download">上传和下载分开</string>
@@ -350,6 +346,8 @@
     <string name="slider_input_invalid">请输入数字</string>
     <string name="slider_input_adjusted">点确定后会设为 %1$s</string>
     <string name="default_value">默认</string>
+    <string name="value_default">%1$s（默认）</string>
+    <string name="not_set">未设置</string>
     <string name="move_up">上移</string>
     <string name="move_down">下移</string>
 
@@ -476,7 +474,6 @@
     <string name="row_adjustments">整行调整</string>
     <string name="row_size">整行大小</string>
     <string name="row_size_summary">时钟、通知图标和系统图标一起缩放，锁屏也一样。单个图标的大小在此基础上再调整</string>
-    <string name="value_default_100_percent" formatted="false">100%（默认）</string>
     <string name="row_vertical_position">整行垂直位置</string>
     <string name="row_vertical_position_summary">正值向下，负值向上。锁屏的状态栏一起移动，控制中心不变</string>
     <string name="row_left_margin">整行左侧边距</string>
@@ -637,11 +634,10 @@
     <string name="token_days_mid_autumn">距中秋天数</string>
     <string name="token_days_national_day">距国庆天数</string>
     <string name="token_days_new_year">距元旦天数</string>
-    <string name="value_default_0dp">0dp（默认）</string>
-    <string name="down_dp">下移 %1$sdp</string>
-    <string name="up_dp">上移 %1$sdp</string>
-    <string name="outward_dp">向外 %1$sdp</string>
-    <string name="inward_dp">向内 %1$sdp</string>
+    <string name="down_dp">下移 %1$s dp</string>
+    <string name="up_dp">上移 %1$s dp</string>
+    <string name="outward_dp">向外 %1$s dp</string>
+    <string name="inward_dp">向内 %1$s dp</string>
 
     <!-- Status bar: clock, mobile, signal, Wi-Fi, battery -->
     <string name="center_shade_clock">通知中心大时钟居中</string>
@@ -809,7 +805,7 @@
     <string name="custom_network_speed">自定义网速显示</string>
     <string name="display_style">显示样式</string>
     <string name="unit_format">单位格式</string>
-    <string name="speed_unit_default">默认（K/s）</string>
+    <string name="speed_unit_default">K/s（默认）</string>
     <string name="speed_unit_minimal">极简（K）</string>
     <string name="speed_unit_short">缩写（KB）</string>
     <string name="speed_unit_full">完整（KB/s）</string>
@@ -1166,7 +1162,6 @@
     <string name="custom_back_gesture_area_summary">调整左右边缘的触发宽度和顶部不响应的范围</string>
     <string name="edge_trigger_width">边缘触发宽度</string>
     <string name="inactive_area_at_top">顶部不响应范围</string>
-    <string name="value_none_0_percent" formatted="false">无（0%）</string>
     <string name="value_top_percent">顶部 %1$s%%</string>
     <string name="recents_and_zero_dex_launcher_engine">最近任务</string>
     <string name="remove_privacy_mask_on_recents_cards">最近任务显示隐私应用画面</string>
@@ -1370,7 +1365,6 @@
     <string name="remove_phrase_and_clipboard_limits_summary">取消 20 条上限，剪贴板记录不再自动过期</string>
 
     <!-- Control Center, Bluetooth, connectivity, share, NFC -->
-    <string name="columns_default_4">系统默认（4 列）</string>
     <string name="columns_3">3 列</string>
     <string name="columns_4">4 列</string>
     <string name="columns_5">5 列</string>
@@ -1650,6 +1644,7 @@
     <string name="apply_button">应用 %1$s 项</string>
     <string name="restore_button">恢复 %1$s 项</string>
     <string name="import_excluded_icons">不移到左侧的图标</string>
+    <string name="no_icon_excluded">无</string>
     <string name="import_light_room">还可添加 %1$d 个光效，已选 %2$d 个。请取消勾选超出数量的光效后再导入。</string>
     <string name="import_others">HyperGO 的外观和其他应用设置</string>
     <string name="import_done">已导入 %1$s 项</string>

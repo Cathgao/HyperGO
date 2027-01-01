@@ -22,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
@@ -41,6 +42,7 @@ import com.eggfine.hypergo.hook.rules.gesture.MBackButton
 import com.eggfine.hypergo.hook.rules.gesture.MBackGesture
 import com.eggfine.hypergo.ui.designsystem.HyperGoFlymeTheme
 import com.eggfine.hypergo.hook.rules.gesture.mBackInk
+import com.eggfine.hypergo.ui.catalog.unsetMBackTime
 import com.eggfine.hypergo.ui.designsystem.HyperGoSliderItem
 import kotlin.math.roundToInt
 import com.eggfine.hypergo.ui.designsystem.LocalHyperGoColors
@@ -64,10 +66,7 @@ internal fun MBackCard(nav: GestureNavConfig, onUpdate: UpdateSystem) = HyperGoF
                 value = nav.mBackHoldMs.toFloat(),
                 valueRange = 200f..1000f, defaultValue = 0f, unitSuffix = "ms", isInteger = true,
                 unsetPosition = nav.copy(mBackHoldMs = 0).mBackTimeout.toFloat(),
-                valueLabel = {
-                    if (it < 200f) stringResource(R.string.default_value) + " " + nav.copy(mBackHoldMs = 0).mBackTimeout + " ms"
-                    else "${it.roundToInt()} ms"
-                },
+                unsetLabel = LocalResources.current.unsetMBackTime(nav),
                 onValueChangeFinished = { v -> onUpdate.gestureNav { it.copy(mBackHoldMs = if (v < 200f) 0 else v.roundToInt()) } }
             )
             HyperGoSliderItem(

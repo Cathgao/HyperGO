@@ -28,7 +28,7 @@
 
     <!-- Process restart -->
     <string name="restart_system_ui">システムUIを再起動</string>
-    <string name="restart_installer_app_store_and_updater">インストーラー、アプリストア、アップデーターを再起動</string>
+    <string name="restart_installer_app_store_and_updater">インストーラー、ストア、更新を再起動</string>
     <string name="restart_security_and_related_services">セキュリティと関連サービスを再起動</string>
     <string name="restart_settings_and_file_manager">設定とファイルマネージャーを再起動</string>
     <string name="restart_all_active_scopes">有効なアプリをすべて再起動</string>
@@ -219,13 +219,6 @@
     <string name="turn_current_app_into_floating_window">現在のアプリをフローティングウィンドウで表示</string>
     <string name="launch_super_xiaoai">Super XiaoAiを起動</string>
     <string name="always_scroll_top">常に先頭へスクロール</string>
-    <string name="follow_system_default">システムに従う</string>
-    <string name="battery_icon_only">バッテリーアイコンのみ</string>
-    <string name="percentage_inside_icon" formatted="false">アイコンの内側に%を表示</string>
-    <string name="percentage_outside_icon" formatted="false">アイコンの外側に%を表示</string>
-    <string name="percentage_only" formatted="false">%のみ</string>
-    <string name="thin_line_at_top">上部の細いライン</string>
-    <string name="fully_hidden">非表示</string>
     <string name="hyperos_3_rounded_capsule">HyperOS 3カプセル（角丸）</string>
     <string name="ios_26_classic_bars">iOS 26クラシックバー</string>
     <string name="ios_27_slim_capsule">iOS 27スリムカプセル</string>
@@ -240,6 +233,9 @@
     <string name="ios_26_compact_arcs">iOS 26コンパクトアーク</string>
     <string name="ios_27_soft_arcs">iOS 27ソフトアーク</string>
     <string name="system_default">システムのデフォルト</string>
+    <string name="same_as_clock">時計と同じ</string>
+    <string name="same_as_status_bar_font">ステータスバーのフォントと同じ</string>
+    <string name="same_as_font_file">フォントファイルのまま</string>
     <string name="single_line_value_plus_unit">1行（数値 + 単位）</string>
     <string name="two_lines_value_above_unit">2行（上に数値、下に単位）</string>
     <string name="separate_upload_download">上り / 下りを分けて表示</string>
@@ -350,6 +346,8 @@
     <string name="slider_input_invalid">数値を入力してください</string>
     <string name="slider_input_adjusted">%1$s に設定されます</string>
     <string name="default_value">デフォルト</string>
+    <string name="value_default">%1$s（デフォルト）</string>
+    <string name="not_set">未設定</string>
     <string name="move_up">上へ移動</string>
     <string name="move_down">下へ移動</string>
 
@@ -476,7 +474,6 @@
     <string name="row_adjustments">全体の調整</string>
     <string name="row_size">全体のサイズ</string>
     <string name="row_size_summary">時計、通知アイコン、システムアイコンをまとめて拡大、縮小します。ロック画面も同じ大きさになります。アイコンごとのサイズ設定は、これに重ねて適用されます</string>
-    <string name="value_default_100_percent" formatted="false">100%（デフォルト）</string>
     <string name="row_vertical_position">全体の上下位置</string>
     <string name="row_vertical_position_summary">正の値で下、負の値で上に移動します。ロック画面のステータスバーも一緒に動き、コントロールセンターは変わりません</string>
     <string name="row_left_margin">全体の左余白</string>
@@ -637,11 +634,10 @@
     <string name="token_days_mid_autumn">中秋節まで</string>
     <string name="token_days_national_day">10月1日まで</string>
     <string name="token_days_new_year">元日まで</string>
-    <string name="value_default_0dp">0dp（デフォルト）</string>
-    <string name="down_dp">下へ%1$sdp</string>
-    <string name="up_dp">上へ%1$sdp</string>
-    <string name="outward_dp">外側へ%1$sdp</string>
-    <string name="inward_dp">内側へ%1$sdp</string>
+    <string name="down_dp">下へ%1$s dp</string>
+    <string name="up_dp">上へ%1$s dp</string>
+    <string name="outward_dp">外側へ%1$s dp</string>
+    <string name="inward_dp">内側へ%1$s dp</string>
 
     <!-- Status bar: clock, mobile, signal, Wi-Fi, battery -->
     <string name="center_shade_clock">通知パネルの大時計を中央に表示</string>
@@ -809,7 +805,7 @@
     <string name="custom_network_speed">通信速度の表示をカスタマイズ</string>
     <string name="display_style">表示スタイル</string>
     <string name="unit_format">単位の形式</string>
-    <string name="speed_unit_default">デフォルト（K/s）</string>
+    <string name="speed_unit_default">K/s（デフォルト）</string>
     <string name="speed_unit_minimal">最小限（K）</string>
     <string name="speed_unit_short">短縮（KB）</string>
     <string name="speed_unit_full">省略なし（KB/s）</string>
@@ -1166,7 +1162,6 @@
     <string name="custom_back_gesture_area_summary">左右の端で反応する幅と、上部の反応しない範囲を調整します</string>
     <string name="edge_trigger_width">端の反応幅</string>
     <string name="inactive_area_at_top">上部の反応しない範囲</string>
-    <string name="value_none_0_percent" formatted="false">なし（0%）</string>
     <string name="value_top_percent">上部%1$s%%</string>
     <string name="recents_and_zero_dex_launcher_engine">最近のタスク</string>
     <string name="remove_privacy_mask_on_recents_cards">保護されたアプリの画面を最近のタスクに表示</string>
@@ -1370,7 +1365,6 @@
     <string name="remove_phrase_and_clipboard_limits_summary">20件の上限をなくします。クリップボードの履歴が期限切れで消えることもなくなります</string>
 
     <!-- Control Center, Bluetooth, connectivity, share, NFC -->
-    <string name="columns_default_4">システムのデフォルト（4列）</string>
     <string name="columns_3">3列</string>
     <string name="columns_4">4列</string>
     <string name="columns_5">5列</string>
@@ -1650,6 +1644,7 @@
     <string name="apply_button">%1$s 件を適用</string>
     <string name="restore_button">%1$s 件を戻す</string>
     <string name="import_excluded_icons">左側に移さないアイコン</string>
+    <string name="no_icon_excluded">なし</string>
     <string name="import_light_room">追加できる光の効果はあと %1$d 件です。現在 %2$d 件を選択しています。上限を超える分の選択を解除してください。</string>
     <string name="import_others">外観などアプリの設定</string>
     <string name="import_done">%1$s 件を読み込みました</string>

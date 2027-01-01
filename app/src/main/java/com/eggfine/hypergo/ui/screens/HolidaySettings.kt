@@ -20,6 +20,7 @@ import com.eggfine.hypergo.ui.HyperGoUiState
 import com.eggfine.hypergo.ui.designsystem.HyperGoActionItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoCard
 import com.eggfine.hypergo.ui.designsystem.HyperGoDialogButton
+import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
 import com.eggfine.hypergo.ui.designsystem.HyperGoModalDialog
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
@@ -44,15 +45,17 @@ internal fun HolidaySettings(state: HyperGoUiState, enable: (Boolean) -> Unit, s
             checked = state.festiveEnabled,
             onCheckedChange = enable
         )
+        HyperGoDivider()
         HyperGoActionItem(
             title = stringResource(R.string.festive_gallery),
             summary = stringResource(R.string.festive_gallery_note),
             onClick = { browsing = true }
         )
+        HyperGoDivider()
         HyperGoActionItem(
             title = title, summary = privacy,
             trailingText = state.birthday?.format(DateTimeFormatter.ofPattern(pattern, locale))
-                ?: stringResource(R.string.festive_unset),
+                ?: stringResource(R.string.not_set),
             onClick = { editing = true }
         )
     }
