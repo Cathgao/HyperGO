@@ -80,7 +80,8 @@ data class HookReports(
             },
             log = json.optJSONArray("log").strings(),
             missed = json.optJSONArray("missed").strings(),
-            missedMore = json.optInt("missed_more")
+            missedMore = json.optInt("missed_more"),
+            scanMs = json.optLong("scan_ms")
         )
 
         internal fun parsePaused(json: JSONObject) = json.keys().asSequence().map { name ->
@@ -110,7 +111,9 @@ data class ProcessReport(
     /** Like [FeatureReport.missed], where it is not known which feature asked. */
     val missed: List<String> = emptyList(),
     /** How many more there are than the report has room for. */
-    val missedMore: Int = 0
+    val missedMore: Int = 0,
+    /** How long the start took when the app had to be searched, as after an update; 0 when it had not. */
+    val scanMs: Long = 0
 ) {
     val missedCount: Int get() = features.sumOf { it.missed.size } + missed.size + missedMore
 }

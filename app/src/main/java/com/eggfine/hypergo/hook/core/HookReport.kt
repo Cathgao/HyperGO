@@ -82,6 +82,7 @@ object HookReport {
     private val missedByNobody = LinkedHashSet<String>()
     private var missedCount = 0
     private var missedMore = 0
+    private var scanMs = 0L
     private var isUpdateQueued = false
     private var packageName = ""
     private var processName = ""
@@ -207,6 +208,9 @@ object HookReport {
         }
     }.getOrDefault(emptyList())
 
+    /** How long it took to install the hooks of an app that had to be searched first. */
+    internal fun scanned(ms: Long) = synchronized(features) { scanMs += ms }
+
     fun failed(feature: Feature?, where: String, cause: Throwable, isStopped: Boolean = false) {
         if (feature == null) return
         synchronized(features) {
@@ -258,6 +262,7 @@ object HookReport {
         missedByNobody.clear()
         missedCount = 0
         missedMore = 0
+        scanMs = 0
     }
 
     fun toJson(withMissed: Boolean = true): String = synchronized(features) {
@@ -273,6 +278,7 @@ object HookReport {
             put("features", list)
             if (withMissed && missedByNobody.isNotEmpty()) put("missed", JSONArray(missedByNobody.toList()))
             if (missedMore > 0) put("missed_more", missedMore)
+            if (scanMs > 0) put("scan_ms", scanMs)
             put("log", JSONArray(HookLogger.recent()))
         }.toString()
     }

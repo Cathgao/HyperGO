@@ -161,6 +161,13 @@ class MissedMembersTest {
     }
 
     @Test
+    fun `the time of a search is only there when there was one`() {
+        assertEquals(0, report().scanMs)
+        HookReport.scanned(700)
+        assertEquals(700, report().scanMs)
+    }
+
+    @Test
     fun `substitutes are names that the hooks still use`() {
         val sources = File("src/main/java/com/eggfine/hypergo/hook/rules").walkTopDown().filter { it.extension == "kt" }.joinToString("\n") { it.readText() }
         val names = Regex("\"([^\"]+)\"").findAll(File("src/main/java/com/eggfine/hypergo/hook/core/Substitutes.kt").readText().substringBefore("fun cover("))
