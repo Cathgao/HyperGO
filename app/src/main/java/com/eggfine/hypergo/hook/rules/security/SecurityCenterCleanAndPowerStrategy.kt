@@ -87,7 +87,7 @@ class SecurityCenterCleanAndPowerStrategy : HookStrategy {
     ): List<XposedInterface.HookHandle> {
         val handles = mutableListOf<XposedInterface.HookHandle>()
         if (HookLogger.process == "$targetPackage.remote") {
-            installLowBatteryHooks(module, classLoader, config, handles)
+            if (config.system.security.hideLowBattery20Dialog) installLowBatteryHooks(module, classLoader, config, handles)
             return handles
         }
 

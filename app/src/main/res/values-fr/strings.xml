@@ -956,7 +956,7 @@
     <string name="shuffle_app_lock_keypad">Mélanger le clavier du verrouillage des applis</string>
     <string name="shuffle_app_lock_keypad_summary">Les chiffres changent de place à chaque saisie, pour que personne ne puisse lire votre code</string>
     <string name="hide_20_percent_low_battery_dialog" formatted="false">Masquer l’alerte de batterie faible à 20 %</string>
-    <string name="hide_20_percent_low_battery_dialog_summary" formatted="false">Plus d’interruption lorsque la batterie descend à 20 %</string>
+    <string name="hide_20_percent_low_battery_dialog_summary" formatted="false">Plus d’interruption lorsque la batterie descend à 20 %. Les rappels à 10 % et moins sont aussi masqués</string>
     <string name="show_screen_usage_and_screen">Afficher la consommation de l’écran</string>
     <string name="show_screen_usage_and_screen_summary">Affiche aussi la durée d’allumage de l’écran dans les détails de la batterie</string>
     <string name="show_hidden_apps_and_system_usage">Afficher la consommation du système et des applis masquées</string>

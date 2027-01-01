@@ -956,7 +956,7 @@
     <string name="shuffle_app_lock_keypad">خلط لوحة أرقام قفل التطبيقات</string>
     <string name="shuffle_app_lock_keypad_summary">تتغيّر أماكن الأرقام في كل مرة، فلا يتمكن الآخرون من معرفة رقم PIN</string>
     <string name="hide_20_percent_low_battery_dialog" formatted="false">إخفاء تحذير انخفاض البطارية إلى 20%</string>
-    <string name="hide_20_percent_low_battery_dialog_summary" formatted="false">لا مقاطعة عند انخفاض شحن البطارية إلى 20%</string>
+    <string name="hide_20_percent_low_battery_dialog_summary" formatted="false">لا مقاطعة عند انخفاض شحن البطارية إلى 20%، ولا تظهر أيضًا تنبيهات 10% وما دونها</string>
     <string name="show_screen_usage_and_screen">إظهار استهلاك الشاشة في تفاصيل البطارية</string>
     <string name="show_screen_usage_and_screen_summary">يعرض أيضًا مدة تشغيل الشاشة</string>
     <string name="show_hidden_apps_and_system_usage">إظهار النظام والتطبيقات المخفية في تفاصيل البطارية</string>

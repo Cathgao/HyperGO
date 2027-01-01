@@ -956,7 +956,7 @@
     <string name="shuffle_app_lock_keypad">アプリロックのキー配列をシャッフル</string>
     <string name="shuffle_app_lock_keypad_summary">入力するたびに数字の位置が変わり、PINを盗み見されにくくなります</string>
     <string name="hide_20_percent_low_battery_dialog" formatted="false">残量20%の低バッテリー警告を非表示</string>
-    <string name="hide_20_percent_low_battery_dialog_summary" formatted="false">バッテリー残量が20%になっても、操作が中断されません</string>
+    <string name="hide_20_percent_low_battery_dialog_summary" formatted="false">バッテリー残量が20%になっても、操作が中断されません。10%以下の通知も表示されません</string>
     <string name="show_screen_usage_and_screen">バッテリー使用量に画面の消費を表示</string>
     <string name="show_screen_usage_and_screen_summary">画面の点灯時間も表示します</string>
     <string name="show_hidden_apps_and_system_usage">バッテリー使用量にシステムと非表示アプリを表示</string>
