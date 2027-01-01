@@ -1,6 +1,8 @@
 package com.eggfine.hypergo.hook.rules.systemui.statusbar
 
 import com.eggfine.hypergo.hook.core.FiveGaStyle
+import com.eggfine.hypergo.hook.core.KeyAction
+import com.eggfine.hypergo.hook.core.KeyShortcut
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -122,6 +124,7 @@ class RefreshOnTest {
                 is Set<*> -> value + "x"
                 is List<*> -> value + "x"
                 is FiveGaStyle -> value.copy(enabled = !value.enabled)
+                is KeyShortcut -> KeyShortcut(KeyAction.entries.first { it != value.action })
                 else -> error("$setting needs a value to try")
             }
         )
@@ -149,7 +152,7 @@ class RefreshOnTest {
         assertEquals(setOf("wifi"), toldOf("wifiCustomIconScale"))
         assertEquals(setOf("mobile"), toldOf("stackedSignalScale"))
         assertEquals(setOf("margins", "island"), toldOf("rowLeftMarginDp"))
-        assertEquals(emptySet<String>(), toldOf("gestureSingleTapAction"))
+        assertEquals(emptySet<String>(), toldOf("gestureSingleTap"))
     }
 
     /** HyperOS asks for these only when an icon is put in, which the two rows do for those at the start of the first one. */
