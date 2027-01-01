@@ -35,4 +35,13 @@ class MovedSettingsTest {
         assertTrue(draft.imported.statusBar.ignoreSysIconHide)
         assertEquals(3, draft.imported.statusBar.alarmPreRingHours)
     }
+
+    @Test
+    fun `an older code of the whole page where it is now leaves it alone`() {
+        val mine = ConfigSnapshot().let { it.copy(statusBar = it.statusBar.copy(ignoreSysIconHide = true, alarmPreRingHours = 3)) }
+        fun received(version: Int) = Sharing.preview(SharedConfig(version = version, pages = setOf("ICON_VISIBILITY")), mine).result.statusBar
+        assertTrue(received(version = 16).ignoreSysIconHide)
+        assertEquals(3, received(version = 16).alarmPreRingHours)
+        assertEquals("the page of this version has both", 0, received(version = 17).alarmPreRingHours)
+    }
 }
