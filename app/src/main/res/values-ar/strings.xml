@@ -1575,7 +1575,7 @@
     <string name="run_export">تصدير ملف التقرير</string>
     <string name="run_export_summary">ملف zip ترسله إلى المطوّر عند الإبلاغ عن مشكلة. بعد رفعه على GitHub يمكن لأي شخص تنزيله</string>
     <string name="run_export_device">الهاتف والإصدارات</string>
-    <string name="run_export_device_summary">الطراز والنظام وLSPosed وHyperGO</string>
+    <string name="run_export_device_summary">الطراز والنظام وLSPosed وHyperGO وحالة الشاشة الدائمة</string>
     <string name="run_export_modules">وحدات أخرى تعدّل التطبيقات نفسها</string>
     <string name="run_export_modules_summary">الاسم واسم الحزمة والإصدار، لمعرفة إن كانت تتعارض. يحتاج إلى إذن قراءة قائمة التطبيقات</string>
     <string name="run_export_settings">إعدادات HyperGO</string>

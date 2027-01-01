@@ -1575,7 +1575,7 @@
     <string name="run_export">导出排错包</string>
     <string name="run_export_summary">一个 zip 文件，反馈问题时发给开发者。上传到 GitHub 后所有人都能下载</string>
     <string name="run_export_device">手机和版本信息</string>
-    <string name="run_export_device_summary">机型、系统、LSPosed、HyperGO 版本</string>
+    <string name="run_export_device_summary">机型、系统、LSPosed、HyperGO 版本和息屏显示状态</string>
     <string name="run_export_modules">改同样应用的其他模块</string>
     <string name="run_export_modules_summary">名称、包名和版本，用来判断是不是互相冲突。需要读取应用列表的权限</string>
     <string name="run_export_settings">你的 HyperGO 设置</string>
