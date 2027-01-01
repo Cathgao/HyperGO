@@ -1566,6 +1566,7 @@
     <string name="run_export_log">Vollständiges Protokoll</string>
     <string name="run_export_log_summary">Braucht Root. Der Rest geht auch ohne</string>
     <string name="run_share">Teilen</string>
+    <string name="run_save">Auf dem Handy speichern</string>
     <string name="run_exported">%1$s ist fertig. Lade die Datei auf GitHub im Feld „排错包“ des Formulars hoch.</string>
     <string name="run_report_on_github">Auf GitHub melden</string>
     <string name="run_exporting">Wird gesammelt …</string>

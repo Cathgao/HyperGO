@@ -1375,8 +1375,13 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    /** Collects a report file and offers it to other apps. */
-    fun exportReport() {
+    fun shareReport() = exportReport { app, file -> file.name.takeIf { SharedFiles.share(app, file, "application/zip") } }
+
+    /** Needs no other app, as some cannot open what is shared with them. */
+    fun saveReport(target: Uri) = exportReport { app, file -> withContext(Dispatchers.IO) { SharedFiles.save(app, file, target) } }
+
+    /** Collects a report file and hands it to [deliver], which tells what it is called there. */
+    private fun exportReport(deliver: suspend (Application, File) -> String?) {
         if (localState.value.isExporting) return
         finishSaving()
         localState.value = localState.value.copy(isExporting = true)
@@ -1389,12 +1394,9 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
             }
             val settings = withContext(Dispatchers.Default) { reportSettings(prefs.readAllLocalPrefsSnapshot()) }
             val file = ReportExporter.create(app, settings, framework, reports, problems)
-            localState.value = localState.value.copy(isExporting = false, hookReports = reports)
-            if (file == null || !SharedFiles.share(app, file, "application/zip")) {
-                showMessage(HyperGoApp.str(R.string.run_export_failed))
-            } else {
-                localState.value = localState.value.copy(exportedReport = file.name)
-            }
+            val name = file?.let { deliver(app, it) }
+            localState.value = localState.value.run { copy(isExporting = false, hookReports = reports, exportedReport = name ?: exportedReport) }
+            if (name == null) showMessage(HyperGoApp.str(R.string.run_export_failed))
         }
     }
 

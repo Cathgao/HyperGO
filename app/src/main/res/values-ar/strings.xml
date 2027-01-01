@@ -1566,6 +1566,7 @@
     <string name="run_export_log">السجل الكامل</string>
     <string name="run_export_log_summary">يحتاج إلى root، ويُصدَّر الباقي بدونه</string>
     <string name="run_share">مشاركة</string>
+    <string name="run_save">حفظ في الهاتف</string>
     <string name="run_exported">الملف %1$s جاهز. ارفعه على GitHub في خانة «排错包» من النموذج.</string>
     <string name="run_report_on_github">الإبلاغ على GitHub</string>
     <string name="run_exporting">جارٍ الجمع…</string>

@@ -22,8 +22,23 @@ class ReportSettings(val values: Map<String, Any?>, val personal: Map<String, In
         .put("personal", JSONObject().apply { for ((key, count) in personal) put(key, "已填 $count 项") })
 }
 
+/** Another app may only read a file some time after it was shared. */
+private const val KEPT_MS = 60 * 60 * 1000L
+
+/** For files that leave the app. The ones of the last hour stay, as someone may still be sending them. */
+internal fun outgoingFolder(context: Context): File = File(context.cacheDir, "reports").apply {
+    mkdirs()
+    dropOldFiles(this, System.currentTimeMillis())
+}
+
+internal fun dropOldFiles(folder: File, now: Long) {
+    folder.listFiles()?.filter { now - it.lastModified() > KEPT_MS }?.forEach { it.delete() }
+}
+
 /** Puts what helps to find a problem into one file. Nothing leaves the phone until the user shares it. */
 object ReportExporter {
+
+    fun fileName(): String = "HyperGO_report_${SimpleDateFormat("MMdd_HHmm", Locale.US).format(Date())}.zip"
 
     /** Written for the developer, so [summary] and the names of the files are not translated. */
     suspend fun create(
@@ -34,12 +49,8 @@ object ReportExporter {
         problems: List<String>
     ): File? = withContext(Dispatchers.IO) {
         runCatching {
-            val folder = File(context.cacheDir, "reports").apply {
-                deleteRecursively()
-                mkdirs()
-            }
-            val stamp = SimpleDateFormat("MMdd_HHmm", Locale.US).format(Date())
-            val file = File(folder, "HyperGO_report_$stamp.zip")
+            // Whoever has the last one of the same minute open can still read it to its end.
+            val file = File(outgoingFolder(context), fileName()).apply { delete() }
             val log = ModuleLog.read()
             ZipOutputStream(file.outputStream().buffered()).use { zip ->
                 fun add(name: String, text: String) {

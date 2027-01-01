@@ -1566,6 +1566,7 @@
     <string name="run_export_log">전체 로그</string>
     <string name="run_export_log_summary">루트 필요. 없어도 나머지는 내보냅니다</string>
     <string name="run_share">공유</string>
+    <string name="run_save">휴대전화에 저장</string>
     <string name="run_exported">%1$s 파일을 내보냈습니다. GitHub 양식의 “排错包” 칸에 이 파일을 올려 주세요.</string>
     <string name="run_report_on_github">GitHub에서 신고</string>
     <string name="run_exporting">수집 중…</string>

@@ -1566,6 +1566,7 @@
     <string name="run_export_log">Journal complet</string>
     <string name="run_export_log_summary">Nécessite root. Le reste s’exporte sans</string>
     <string name="run_share">Partager</string>
+    <string name="run_save">Enregistrer</string>
     <string name="run_exported">%1$s est prêt. Envoyez ce fichier sur GitHub dans le champ « 排错包 » du formulaire.</string>
     <string name="run_report_on_github">Signaler sur GitHub</string>
     <string name="run_exporting">Collecte…</string>

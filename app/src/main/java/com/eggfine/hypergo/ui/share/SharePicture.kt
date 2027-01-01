@@ -4,6 +4,7 @@ import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.provider.OpenableColumns
 import android.graphics.Bitmap
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -38,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import com.eggfine.hypergo.R
+import com.eggfine.hypergo.data.outgoingFolder
 import com.eggfine.hypergo.ui.HomeCategory
 import com.eggfine.hypergo.ui.catalog.ConfigSnapshot
 import com.eggfine.hypergo.ui.preview.CompactStatusBar
@@ -172,19 +174,24 @@ internal fun CodeSquares(code: BitMatrix, side: Dp = 268.dp) = Canvas(Modifier.s
     }
 }
 
-/** Files that leave the app; there is only the last one of them. */
+/** Files that leave the app. */
 internal object SharedFiles {
-    private const val FOLDER = "reports"
-
     fun write(context: Context, name: String, extension: String, write: (File) -> Unit): File {
-        val folder = File(context.cacheDir, FOLDER).apply {
-            deleteRecursively()
-            mkdirs()
-        }
         val stamp = SimpleDateFormat("MMdd_HHmm", Locale.US).format(Date())
         val title = name.filter { it.isLetterOrDigit() || it == ' ' || it == '-' }.trim().ifEmpty { stamp }
-        return File(folder, "HyperGO_$title.$extension").also(write)
+        return File(outgoingFolder(context), "HyperGO_$title.$extension").apply { delete() }.also(write)
     }
+
+    /** @return the name it has there, which the user may have changed; `null` when it could not be written */
+    fun save(context: Context, file: File, target: Uri): String? = runCatching {
+        val resolver = context.contentResolver
+        // It may replace a longer file.
+        resolver.openOutputStream(target, "wt")!!.use { out -> file.inputStream().use { it.copyTo(out) } }
+        val name = runCatching {
+            resolver.query(target, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null }
+        }.getOrNull()
+        name ?: file.name
+    }.getOrNull()
 
     fun share(context: Context, file: File, type: String): Boolean =
         runCatching { FileProvider.getUriForFile(context, "${context.packageName}.updates", file) }.getOrNull()
