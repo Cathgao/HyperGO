@@ -199,6 +199,8 @@ com.android.systemui.shared.plugins.PluginInstance
 com.android.systemui.shared.plugins.PluginInstance$PluginFactory
 com.android.systemui.shared.system.InputChannelCompat$InputEventListener
 com.android.systemui.shared.system.InputMonitorCompat
+com.android.systemui.shared.system.TaskStackChangeListener
+com.android.systemui.shared.system.TaskStackChangeListeners
 com.android.systemui.statusbar.DarkIconDispatcherExt
 com.android.systemui.statusbar.MiuiStatusBarIconViewHelper
 com.android.systemui.statusbar.NotificationShelf
@@ -1434,6 +1436,8 @@ onSimStateChanged
 onStyleChanged
 onSwitchProgressChanged
 onSwitchingChanged
+onTaskMovedToFront
+onTaskStackChanged
 onTextModeChanged
 onUnbind
 onedrive_account
@@ -2240,6 +2244,7 @@ refreshIconGroup
 refreshStatus
 register
 registerContentObserver
+registerTaskStackListener
 relayUserSetLimitedFPS
 removeBubble
 removeCallback
@@ -2450,6 +2455,7 @@ tryFetchPromotionPopupOnEntry
 tryShowNightUpgradeDialogFromMinePage
 unbind
 unregister
+unregisterTaskStackListener
 unsafeGetCertsWithoutVerification
 unsubscribe
 update
