@@ -426,63 +426,72 @@ private fun AppDetails(app: RunRecord.AppRecord, onSelect: (RunRecord.PageState)
 
 @Composable
 private fun ExportContents(isWorking: Boolean, exported: String?, onSave: () -> Unit, onShare: () -> Unit, onReport: () -> Unit) {
-    PageText(
-        stringResource(R.string.run_export_summary),
-        LocalHyperGoColors.current.secondaryText, 14.sp,
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
-    )
     val context = LocalContext.current
     var canSeeApps by remember { mutableStateOf(!InstalledApps.needsPermission(context)) }
     val permissionRequest = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { canSeeApps = it }
-    listOf(
-        R.string.run_export_device to R.string.run_export_device_summary,
-        R.string.run_export_modules to if (canSeeApps) R.string.run_export_modules_summary else R.string.run_export_modules_permission,
-        R.string.run_export_settings to R.string.run_export_settings_summary,
-        R.string.run_export_results to null,
-        R.string.run_export_log to R.string.run_export_log_summary
-    ).forEachIndexed { index, (title, summary) ->
-        if (index > 0) HyperGoDivider()
-        val asks = title == R.string.run_export_modules && !canSeeApps
-        HyperGoActionItem(
-            title = stringResource(title),
-            summary = summary?.let { stringResource(it) },
-            onClick = if (asks) ({ permissionRequest.launch(InstalledApps.LIST_PERMISSION) }) else null
+    Column {
+        PageText(
+            stringResource(R.string.run_export_summary),
+            LocalHyperGoColors.current.secondaryText, 14.sp,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+        )
+        // Takes the height that is left, so that the buttons stay on the screen with large text.
+        Column(
+            Modifier
+                .weight(1f, fill = false)
+                .verticalScroll(rememberScrollState())
+        ) {
+            listOf(
+                R.string.run_export_device to R.string.run_export_device_summary,
+                R.string.run_export_modules to if (canSeeApps) R.string.run_export_modules_summary else R.string.run_export_modules_permission,
+                R.string.run_export_settings to R.string.run_export_settings_summary,
+                R.string.run_export_results to null,
+                R.string.run_export_log to R.string.run_export_log_summary
+            ).forEachIndexed { index, (title, summary) ->
+                if (index > 0) HyperGoDivider()
+                val asks = title == R.string.run_export_modules && !canSeeApps
+                HyperGoActionItem(
+                    title = stringResource(title),
+                    summary = summary?.let { stringResource(it) },
+                    onClick = if (asks) ({ permissionRequest.launch(InstalledApps.LIST_PERMISSION) }) else null
+                )
+            }
+        }
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            HyperGoDialogButton(
+                text = stringResource(R.string.run_share),
+                onClick = onShare,
+                enabled = !isWorking,
+                modifier = Modifier.weight(1f)
+            )
+            HyperGoDialogButton(
+                text = stringResource(if (isWorking) R.string.run_exporting else R.string.run_save),
+                onClick = onSave,
+                isPrimary = exported == null,
+                enabled = !isWorking,
+                modifier = Modifier.weight(1f)
+            )
+        }
+        if (exported == null) return@Column
+        PageText(
+            stringResource(R.string.run_exported, exported),
+            LocalHyperGoColors.current.primaryText, 14.sp,
+            modifier = Modifier.padding(horizontal = 16.dp)
+        )
+        HyperGoDialogButton(
+            text = stringResource(R.string.run_report_on_github),
+            onClick = onReport,
+            isPrimary = true,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp)
         )
     }
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        HyperGoDialogButton(
-            text = stringResource(R.string.run_share),
-            onClick = onShare,
-            enabled = !isWorking,
-            modifier = Modifier.weight(1f)
-        )
-        HyperGoDialogButton(
-            text = stringResource(if (isWorking) R.string.run_exporting else R.string.run_save),
-            onClick = onSave,
-            isPrimary = exported == null,
-            enabled = !isWorking,
-            modifier = Modifier.weight(1f)
-        )
-    }
-    if (exported == null) return
-    PageText(
-        stringResource(R.string.run_exported, exported),
-        LocalHyperGoColors.current.primaryText, 14.sp,
-        modifier = Modifier.padding(horizontal = 16.dp)
-    )
-    HyperGoDialogButton(
-        text = stringResource(R.string.run_report_on_github),
-        onClick = onReport,
-        isPrimary = true,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp)
-    )
 }
 
 /** The name the phone shows for the app, which is shorter than the one in the list of scopes. */
