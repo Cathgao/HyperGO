@@ -5,6 +5,7 @@ import android.net.Uri
 import com.eggfine.hypergo.alive.scene.PhotoSetup
 import com.eggfine.hypergo.alive.scene.WordSetup
 import com.eggfine.hypergo.font.FontFile
+import com.eggfine.hypergo.ui.BigChangeStore
 import java.io.File
 import java.util.UUID
 
@@ -70,9 +71,13 @@ object AliveFiles {
         for (name in names) (photo(context, name) ?: font(context, name))?.setLastModified(System.currentTimeMillis())
     }
 
+    /** The files of the designs from before the last big change, which the user can still go back to. */
+    private fun keptNames(context: Context): List<String> =
+        (BigChangeStore(context).last?.read()?.first?.alive?.get(AliveSettings.DESIGNS) as? String)?.let(AliveDesignText::read).orEmpty().flatMap { it.texts.values }
+
     /** Removes the files that no stored design needs. A new one may belong to a design that is still in the workshop. */
     fun sweep(context: Context) {
-        val names = AliveSettings.of(context).designs.flatMapTo(HashSet()) { it.texts.values }
+        val names = AliveSettings.of(context).designs.flatMapTo(HashSet()) { it.texts.values } + keptNames(context)
         val recent = System.currentTimeMillis() - GRACE
         AliveSettings.folder(context).listFiles { file -> file.name.startsWith("own_") && file.lastModified() < recent }?.forEach { file ->
             if (file.name.removePrefix("own_").substringBefore('.') !in names) file.delete()
