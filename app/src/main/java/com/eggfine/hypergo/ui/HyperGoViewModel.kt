@@ -1375,13 +1375,13 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    fun shareReport() = exportReport { app, file -> file.name.takeIf { SharedFiles.share(app, file, "application/zip") } }
+    fun shareReport(withModules: Boolean) = exportReport(withModules) { app, file -> file.name.takeIf { SharedFiles.share(app, file, "application/zip") } }
 
     /** Needs no other app, as some cannot open what is shared with them. */
-    fun saveReport(target: Uri) = exportReport { app, file -> withContext(Dispatchers.IO) { SharedFiles.save(app, file, target) } }
+    fun saveReport(target: Uri, withModules: Boolean) = exportReport(withModules) { app, file -> withContext(Dispatchers.IO) { SharedFiles.save(app, file, target) } }
 
     /** Collects a report file and hands it to [deliver], which tells what it is called there. */
-    private fun exportReport(deliver: suspend (Application, File) -> String?) {
+    private fun exportReport(withModules: Boolean, deliver: suspend (Application, File) -> String?) {
         if (localState.value.isExporting) return
         finishSaving()
         localState.value = localState.value.copy(isExporting = true)
@@ -1393,7 +1393,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                 "${it.packageName}：${app.getString(it.page.titleRes)}，${it.details.replace("\n", " | ")}"
             }
             val settings = withContext(Dispatchers.Default) { reportSettings(prefs.readAllLocalPrefsSnapshot()) }
-            val file = ReportExporter.create(app, settings, framework, reports, problems)
+            val file = ReportExporter.create(app, settings, framework, reports, problems, withModules)
             val name = file?.let { deliver(app, it) }
             localState.value = localState.value.run { copy(isExporting = false, hookReports = reports, exportedReport = name ?: exportedReport) }
             if (name == null) showMessage(HyperGoApp.str(R.string.run_export_failed))

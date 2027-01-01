@@ -89,8 +89,8 @@ fun RunRecordPage(
     onRestartApp: (String) -> Unit,
     onResume: (String) -> Unit,
     onResumeLauncher: () -> Unit,
-    onShareReport: () -> Unit,
-    onSaveReport: (Uri) -> Unit
+    onShareReport: (withModules: Boolean) -> Unit,
+    onSaveReport: (target: Uri, withModules: Boolean) -> Unit
 ) {
     val record = state.runRecord
     var problem by remember { mutableStateOf<RunRecord.Problem?>(null) }
@@ -98,7 +98,11 @@ fun RunRecordPage(
     var isExporting by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
     val openPage = rememberPageOpener()
-    val savePicker = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { if (it != null) onSaveReport(it) }
+    // Which modules someone has is their business, so this starts turned off each time.
+    var withModules by rememberSaveable { mutableStateOf(false) }
+    val savePicker = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) {
+        if (it != null) onSaveReport(it, withModules)
+    }
 
     Box(Modifier.fillMaxSize()) {
         HyperGoPageList(PaddingValues(top = contentPadding.calculateTopPadding(), bottom = contentPadding.calculateBottomPadding() + 72.dp), modifier) {
@@ -222,8 +226,10 @@ fun RunRecordPage(
         ExportContents(
             isWorking = state.isExporting,
             exported = state.exportedReport,
+            withModules = withModules,
+            onModulesChange = { withModules = it },
             onSave = { savePicker.launch(ReportExporter.fileName()) },
-            onShare = onShareReport,
+            onShare = { onShareReport(withModules) },
             onReport = { openPage(state.problemForm(context)) }
         )
     }
@@ -425,10 +431,17 @@ private fun AppDetails(app: RunRecord.AppRecord, onSelect: (RunRecord.PageState)
 }
 
 @Composable
-private fun ExportContents(isWorking: Boolean, exported: String?, onSave: () -> Unit, onShare: () -> Unit, onReport: () -> Unit) {
+private fun ExportContents(
+    isWorking: Boolean,
+    exported: String?,
+    withModules: Boolean,
+    onModulesChange: (Boolean) -> Unit,
+    onSave: () -> Unit,
+    onShare: () -> Unit,
+    onReport: () -> Unit
+) {
     val context = LocalContext.current
-    var canSeeApps by remember { mutableStateOf(!InstalledApps.needsPermission(context)) }
-    val permissionRequest = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { canSeeApps = it }
+    val permissionRequest = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission(), onModulesChange)
     Column {
         PageText(
             stringResource(R.string.run_export_summary),
@@ -443,19 +456,22 @@ private fun ExportContents(isWorking: Boolean, exported: String?, onSave: () -> 
         ) {
             listOf(
                 R.string.run_export_device to R.string.run_export_device_summary,
-                R.string.run_export_modules to if (canSeeApps) R.string.run_export_modules_summary else R.string.run_export_modules_permission,
                 R.string.run_export_settings to R.string.run_export_settings_summary,
                 R.string.run_export_results to null,
                 R.string.run_export_log to R.string.run_export_log_summary
-            ).forEachIndexed { index, (title, summary) ->
-                if (index > 0) HyperGoDivider()
-                val asks = title == R.string.run_export_modules && !canSeeApps
-                HyperGoActionItem(
-                    title = stringResource(title),
-                    summary = summary?.let { stringResource(it) },
-                    onClick = if (asks) ({ permissionRequest.launch(InstalledApps.LIST_PERMISSION) }) else null
-                )
+            ).forEach { (title, summary) ->
+                HyperGoActionItem(title = stringResource(title), summary = summary?.let { stringResource(it) })
+                HyperGoDivider()
             }
+            HyperGoSwitchItem(
+                title = stringResource(R.string.run_export_modules),
+                summary = stringResource(R.string.run_export_modules_summary),
+                checked = withModules,
+                enabled = !isWorking,
+                onCheckedChange = {
+                    if (it && InstalledApps.needsPermission(context)) permissionRequest.launch(InstalledApps.LIST_PERMISSION) else onModulesChange(it)
+                }
+            )
         }
         Row(
             Modifier

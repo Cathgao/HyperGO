@@ -12,7 +12,7 @@ internal data class OtherModule(val name: String, val packageName: String, val v
 
 /**
  * The other modules on this phone. Two that change the same place undo each other, which looks like an error of either.
- * Only for the report file: it names no module that leaves the apps of HyperGO alone.
+ * Only for the report file, and only when the user wants it there. It names no module that leaves the apps of HyperGO alone.
  */
 internal object OtherModules {
     private const val ENTRY = "META-INF/xposed/java_init.list"

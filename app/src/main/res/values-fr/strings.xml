@@ -1557,12 +1557,11 @@
     <string name="run_resumed">Prend effet au redémarrage de %1$s</string>
     <string name="run_resumed_system">Prend effet au redémarrage du téléphone</string>
     <string name="run_export">Exporter le rapport</string>
-    <string name="run_export_summary">Un fichier zip à envoyer au développeur avec votre signalement</string>
+    <string name="run_export_summary">Un fichier zip à envoyer au développeur avec votre signalement. Une fois sur GitHub, tout le monde peut le télécharger</string>
     <string name="run_export_device">Téléphone et versions</string>
     <string name="run_export_device_summary">Modèle, système, LSPosed, HyperGO</string>
     <string name="run_export_modules">Autres modules pour les mêmes apps</string>
-    <string name="run_export_modules_summary">Nom et version, pour repérer les conflits</string>
-    <string name="run_export_modules_permission">Touchez pour autoriser la lecture de la liste des apps. Le reste s’exporte sans</string>
+    <string name="run_export_modules_summary">Nom, nom de paquet et version, pour repérer les conflits. Nécessite l’accès à la liste des apps</string>
     <string name="run_export_settings">Vos réglages HyperGO</string>
     <string name="run_export_settings_summary">Listes et textes personnels : seulement leur nombre. Les textes de l’horloge et des deux lignes sont inclus, pas les polices ni les images</string>
     <string name="run_export_results">Résultats de chaque app</string>

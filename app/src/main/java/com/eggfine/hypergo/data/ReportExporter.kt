@@ -47,7 +47,8 @@ object ReportExporter {
         settings: ReportSettings,
         framework: FrameworkStatus,
         reports: HookReports?,
-        problems: List<String>
+        problems: List<String>,
+        withModules: Boolean
     ): File? = withContext(Dispatchers.IO) {
         runCatching {
             // Whoever has the last one of the same minute open can still read it to its end.
@@ -59,7 +60,11 @@ object ReportExporter {
                     zip.write(text.toByteArray())
                     zip.closeEntry()
                 }
-                val modules = OtherModules.describe(OtherModules.find(context), SystemModuleCatalog.declaredScopes.mapTo(HashSet()) { it.first })
+                val modules = if (withModules) {
+                    OtherModules.describe(OtherModules.find(context), SystemModuleCatalog.declaredScopes.mapTo(HashSet()) { it.first })
+                } else {
+                    "没有选择带上"
+                }
                 add("summary.txt", summary(framework, reports, problems, modules, hasLog = log != null))
                 add("settings.json", settings.toJson().toString(2))
                 add("results.json", "[" + SystemBridge.readReports().orEmpty().joinToString(",\n") + "]")

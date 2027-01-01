@@ -1557,12 +1557,11 @@
     <string name="run_resumed">يسري بعد إعادة تشغيل %1$s</string>
     <string name="run_resumed_system">يسري بعد إعادة تشغيل الهاتف</string>
     <string name="run_export">تصدير ملف التقرير</string>
-    <string name="run_export_summary">ملف zip ترسله إلى المطوّر عند الإبلاغ عن مشكلة</string>
+    <string name="run_export_summary">ملف zip ترسله إلى المطوّر عند الإبلاغ عن مشكلة. بعد رفعه على GitHub يمكن لأي شخص تنزيله</string>
     <string name="run_export_device">الهاتف والإصدارات</string>
     <string name="run_export_device_summary">الطراز والنظام وLSPosed وHyperGO</string>
     <string name="run_export_modules">وحدات أخرى تعدّل التطبيقات نفسها</string>
-    <string name="run_export_modules_summary">الاسم والإصدار، لمعرفة إن كانت تتعارض</string>
-    <string name="run_export_modules_permission">اضغط للسماح بقراءة قائمة التطبيقات، ويُصدَّر الباقي بدون ذلك</string>
+    <string name="run_export_modules_summary">الاسم واسم الحزمة والإصدار، لمعرفة إن كانت تتعارض. يحتاج إلى إذن قراءة قائمة التطبيقات</string>
     <string name="run_export_settings">إعدادات HyperGO</string>
     <string name="run_export_settings_summary">القوائم والنصوص الشخصية كعدد فقط. تُضمَّن نصوص الساعة والصفين، دون الخطوط والصور</string>
     <string name="run_export_results">نتائج كل تطبيق</string>
