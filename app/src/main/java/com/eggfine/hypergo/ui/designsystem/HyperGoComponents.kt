@@ -91,11 +91,9 @@ import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
@@ -876,11 +874,15 @@ fun HyperGoSwitchItem(
         }
 
         UiStyle.NATIVE -> {
+            val haptics = rememberHyperGoHaptics()
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .hyperGoSearchHighlight(effectiveHighlight)
-                    .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
+                    .toggleable(value = checked, enabled = enabled, role = Role.Switch) {
+                        haptics.switch(it)
+                        onCheckedChange(it)
+                    }
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -1097,7 +1099,15 @@ fun HyperGoLinkedSwitchItem(
 
             UiStyle.NATIVE -> {
                 M3VerticalDivider(dividerModifier)
-                M3Switch(checked = checked, onCheckedChange = onCheckedChange, modifier = switchModifier)
+                val haptics = rememberHyperGoHaptics()
+                M3Switch(
+                    checked = checked,
+                    onCheckedChange = {
+                        haptics.switch(it)
+                        onCheckedChange(it)
+                    },
+                    modifier = switchModifier
+                )
             }
         }
     }
@@ -1586,7 +1596,7 @@ fun HyperGoSliderItem(
 ) {
     val currentUiStyle = LocalUiStyle.current
     val flyme = LocalFlymeControls.current
-    val haptic = LocalHapticFeedback.current
+    val haptics = rememberHyperGoHaptics()
 
     val numbers = remember(valueRange, step, displayScale, defaultValue, unitSuffix) {
         SliderNumbers(valueRange, step, displayScale, defaultValue, unitSuffix)
@@ -1637,7 +1647,7 @@ fun HyperGoSliderItem(
         val stepNow = clamped.roundToInt()
         if (stepNow != lastHapticStep && currentUiStyle == UiStyle.NATIVE && !flyme) {
             lastHapticStep = stepNow
-            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            haptics.step()
         }
         val nowMs = SystemClock.uptimeMillis()
         if (nowMs - lastLiveDispatchMs >= 32L) {

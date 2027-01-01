@@ -2,7 +2,6 @@ package com.eggfine.hypergo.ui.screens.modules
 
 import android.content.Context
 import android.provider.Settings
-import android.view.HapticFeedbackConstants
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
@@ -51,7 +50,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -84,6 +82,7 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoSliderItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
 import com.eggfine.hypergo.ui.designsystem.LocalHyperGoColors
 import com.eggfine.hypergo.ui.designsystem.LocalReplaceWithUndo
+import com.eggfine.hypergo.ui.designsystem.rememberHyperGoHaptics
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -363,7 +362,7 @@ private fun Panel(
     var move by remember { mutableStateOf<Move?>(null) }
     var draft by remember { mutableStateOf<CcLayout?>(null) }
     val shown = draft ?: layout
-    val view = LocalView.current
+    val haptics = rememberHyperGoHaptics()
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val small = remember(shown, tiles) {
         val network = shown[CcLayout.NETWORK] != null
@@ -409,7 +408,7 @@ private fun Panel(
                     m.base.with(m.key, (from.x + dx).roundToInt(), (from.y + dy).roundToInt().coerceAtMost(m.base.rows), CcSize(from.w, from.h))
                 }
                 if (next != draft) {
-                    if (draft != null) view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                    if (draft != null) haptics.step()
                     draft = next
                 }
             }
@@ -436,7 +435,7 @@ private fun Panel(
                             .pointerInput(card.key) { detectTapGestures { choose(card.key) } }
                             .pointerInput(card.key) {
                                 detectDragGesturesAfterLongPress(
-                                    onDragStart = { view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS); move = Move(card.key, base, false) },
+                                    onDragStart = { haptics.pickUp(); move = Move(card.key, base, false) },
                                     onDragEnd = { end(true) }, onDragCancel = { end(false) }
                                 ) { change, by -> change.consume(); move?.let { it.by += by }; step() }
                             },

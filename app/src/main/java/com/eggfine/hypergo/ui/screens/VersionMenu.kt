@@ -51,12 +51,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
@@ -85,6 +83,7 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
 import com.eggfine.hypergo.ui.designsystem.HyperGoMiuixIcons
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.LocalUiStyle
+import com.eggfine.hypergo.ui.designsystem.rememberHyperGoHaptics
 import com.eggfine.hypergo.ui.light.VersionLight
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -105,7 +104,7 @@ private const val FIRST_ANNOUNCED_TAP = 3
 /** Taps on the version number open the version menu. */
 @Composable
 internal fun Modifier.opensVersions(version: VersionLight): Modifier {
-    val haptic = LocalHapticFeedback.current
+    val haptics = rememberHyperGoHaptics()
     var tapped by remember { mutableIntStateOf(0) }
     LaunchedEffect(tapped) {
         // Without taps there is nothing to take back, and a wait that began when the page opened
@@ -127,7 +126,7 @@ internal fun Modifier.opensVersions(version: VersionLight): Modifier {
         .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
             val opened = version.tap()
             tapped++
-            haptic.performHapticFeedback(if (opened) HapticFeedbackType.Confirm else HapticFeedbackType.SegmentTick)
+            if (opened) haptics.done() else haptics.step()
         }
         .semantics {
             if (announcement != null) {
@@ -143,7 +142,7 @@ internal fun Modifier.opensVersions(version: VersionLight): Modifier {
 /** Lets a swipe go through the versions, and the digits follow the finger. */
 @Composable
 internal fun Modifier.turnsVersions(version: VersionLight): Modifier {
-    val haptic = LocalHapticFeedback.current
+    val haptics = rememberHyperGoHaptics()
     return pointerInput(version) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false)
@@ -163,7 +162,7 @@ internal fun Modifier.turnsVersions(version: VersionLight): Modifier {
                 val part = moved / size.width
                 // Older versions are on the left, so they come in with a swipe to the right.
                 if (abs(part) > 0.08f && version.turn(if (part > 0) -1 else 1)) {
-                    haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                    haptics.step()
                 }
             }
             version.letGo()
@@ -273,12 +272,12 @@ private val Release.nameAndDate: String
 
 @Composable
 private fun StepButton(version: VersionLight, by: Int) {
-    val haptic = LocalHapticFeedback.current
+    val haptics = rememberHyperGoHaptics()
     val canTurn = version.canTurn(by)
     val description = stringResource(if (by < 0) R.string.version_previous else R.string.version_next)
     val alpha by animateFloatAsState(if (canTurn) 1f else 0.28f, label = "step")
     val onClick: () -> Unit = {
-        if (version.turn(by)) haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
+        if (version.turn(by)) haptics.step()
     }
     when (LocalUiStyle.current) {
         UiStyle.MIUIX -> MiuixIconButton(

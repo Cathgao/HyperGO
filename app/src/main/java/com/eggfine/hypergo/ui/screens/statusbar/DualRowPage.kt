@@ -37,7 +37,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -45,7 +44,6 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -71,6 +69,7 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
 import com.eggfine.hypergo.ui.designsystem.LocalHyperGoColors
 import com.eggfine.hypergo.ui.designsystem.LocalReplaceWithUndo
 import com.eggfine.hypergo.ui.designsystem.StatusBarLayoutDirection
+import com.eggfine.hypergo.ui.designsystem.rememberHyperGoHaptics
 import com.eggfine.hypergo.ui.preview.text
 import kotlin.math.roundToInt
 
@@ -345,7 +344,7 @@ private fun ZoneEditor(
     onMove: (RowItem, RowZone, Int) -> Unit,
     onSelect: (RowItem) -> Unit
 ) {
-    val haptic = LocalHapticFeedback.current
+    val haptics = rememberHyperGoHaptics()
     val zones = remember { mutableStateMapOf<RowZone, Rect>() }
     val chips = remember { mutableStateMapOf<RowItem, Rect>() }
     val heights = remember { mutableStateMapOf<RowZone, Int>() }
@@ -386,7 +385,7 @@ private fun ZoneEditor(
                                     onDragStart = { offset ->
                                         dragged = item
                                         pointer = (chips[item]?.topLeft ?: Offset.Zero) + offset
-                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        haptics.pickUp()
                                     },
                                     onDrag = { change, amount ->
                                         change.consume()
