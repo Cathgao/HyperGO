@@ -1550,10 +1550,10 @@
     <string name="run_paused_title">%1$s에서 일시 중지됨</string>
     <string name="run_paused_details">몇 분 사이에 %1$s번 중단되었습니다. 휴대전화를 쓸 수 있도록 HyperGO가 멈췄습니다.</string>
     <string name="run_paused_system_details">연속 %1$s번 정상적으로 시작되지 않았습니다. 부팅할 수 있도록 HyperGO가 시스템을 변경하지 않습니다.</string>
-    <string name="run_launcher_details">런처가 시작 직후 두 번 비정상 종료되었습니다. 런처를 계속 쓸 수 있도록 HyperGO가 변경을 멈췄습니다.</string>
     <string name="run_resume">다시 실행</string>
     <string name="run_resumed">%1$s을(를) 다시 시작하면 적용됩니다</string>
     <string name="run_resumed_system">휴대전화를 다시 시작하면 적용됩니다</string>
+    <string name="run_launcher_details">런처가 시작 직후 두 번 비정상 종료되었습니다. 런처를 계속 쓸 수 있도록 HyperGO가 변경을 멈췄습니다.</string>
     <string name="run_export">보고서 내보내기</string>
     <string name="run_export_summary">문제를 신고할 때 개발자에게 보내는 zip 파일입니다</string>
     <string name="run_export_device">휴대전화와 버전</string>

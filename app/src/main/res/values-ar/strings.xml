@@ -1550,10 +1550,10 @@
     <string name="run_paused_title">متوقف مؤقتًا في %1$s</string>
     <string name="run_paused_details">تعطّل %1$s مرات خلال دقائق. يبقى HyperGO خارجًا ليظل الهاتف قابلًا للاستخدام.</string>
     <string name="run_paused_system_details">فشل بدء الهاتف %1$s مرات متتالية. لا يعدّل HyperGO النظام حتى يتمكن من البدء.</string>
-    <string name="run_launcher_details">تعطّل المشغّل مرتين بعد بدء تشغيله مباشرة. توقف HyperGO عن تعديله ليظل قابلًا للاستخدام.</string>
     <string name="run_resume">السماح بالتشغيل</string>
     <string name="run_resumed">يسري بعد إعادة تشغيل %1$s</string>
     <string name="run_resumed_system">يسري بعد إعادة تشغيل الهاتف</string>
+    <string name="run_launcher_details">تعطّل المشغّل مرتين بعد بدء تشغيله مباشرة. توقف HyperGO عن تعديله ليظل قابلًا للاستخدام.</string>
     <string name="run_export">تصدير ملف التقرير</string>
     <string name="run_export_summary">ملف zip ترسله إلى المطوّر عند الإبلاغ عن مشكلة</string>
     <string name="run_export_device">الهاتف والإصدارات</string>

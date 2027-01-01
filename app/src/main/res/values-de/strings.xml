@@ -1550,10 +1550,10 @@
     <string name="run_paused_title">In %1$s pausiert</string>
     <string name="run_paused_details">In wenigen Minuten %1$s-mal abgestürzt. HyperGO hält sich heraus, damit das Handy benutzbar bleibt.</string>
     <string name="run_paused_system_details">Das Handy konnte %1$s-mal in Folge nicht richtig starten. HyperGO lässt das System in Ruhe, damit es startet.</string>
-    <string name="run_launcher_details">Der Launcher ist zweimal direkt nach dem Start abgestürzt. HyperGO ändert ihn nicht mehr, damit er benutzbar bleibt.</string>
     <string name="run_resume">Wieder zulassen</string>
     <string name="run_resumed">Wirkt nach einem Neustart von %1$s</string>
     <string name="run_resumed_system">Wirkt nach einem Neustart des Handys</string>
+    <string name="run_launcher_details">Der Launcher ist zweimal direkt nach dem Start abgestürzt. HyperGO ändert ihn nicht mehr, damit er benutzbar bleibt.</string>
     <string name="run_export">Bericht exportieren</string>
     <string name="run_export_summary">Eine zip-Datei für den Entwickler, wenn du ein Problem meldest</string>
     <string name="run_export_device">Handy und Versionen</string>

@@ -1550,10 +1550,10 @@
     <string name="run_paused_title">%1$s で一時停止中</string>
     <string name="run_paused_details">数分間に %1$s 回クラッシュしました。端末を使えるように HyperGO は動作を止めています。</string>
     <string name="run_paused_system_details">%1$s 回続けて正常に起動できませんでした。起動できるように HyperGO はシステムを変更していません。</string>
-    <string name="run_launcher_details">ランチャーが起動直後に 2 回クラッシュしました。使えなくならないように HyperGO は変更を止めています。</string>
     <string name="run_resume">再開する</string>
     <string name="run_resumed">%1$s の再起動後に有効になります</string>
     <string name="run_resumed_system">端末の再起動後に有効になります</string>
+    <string name="run_launcher_details">ランチャーが起動直後に 2 回クラッシュしました。使えなくならないように HyperGO は変更を止めています。</string>
     <string name="run_export">レポートを書き出す</string>
     <string name="run_export_summary">問題を報告するときに開発者へ送る zip ファイルです</string>
     <string name="run_export_device">端末とバージョン</string>
