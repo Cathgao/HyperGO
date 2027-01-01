@@ -81,6 +81,14 @@ object ReportExporter {
             val counts = process.features.groupingBy { it.state.code }.eachCount()
             appendLine("- ${process.processName} v${process.moduleVersion}${if (process.isAlive) "" else "（已退出）"} $counts")
         }
+        val missed = reports.processes.filter { it.missedCount > 0 }
+        if (missed.isEmpty()) return@buildString
+        appendLine()
+        appendLine("运行中没找到的成员，功能可能照常工作（${missed.sumOf { it.missedCount }}）")
+        for (process in missed) {
+            appendLine("[${process.processName}]")
+            appendLine(missedIn(listOf(process)))
+        }
     }
 
     /** Why System UI and the apps with problems ended the last few times. */

@@ -1546,6 +1546,7 @@
     <string name="run_todo">如果一直这样，请导出排错包发给开发者。</string>
     <string name="run_open_settings">打开这项功能的设置</string>
     <string name="run_details">技术细节</string>
+    <string name="run_missed">功能运行中要用、但系统里没找到的内容。只供排查问题，功能可能照常工作。</string>
     <string name="run_restart_app">重启%1$s</string>
     <string name="run_paused_title">%1$s里已暂停</string>
     <string name="run_paused_details">几分钟内崩溃了 %1$s 次。HyperGO 先停在这里，避免手机没法用。</string>

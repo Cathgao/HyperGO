@@ -1546,6 +1546,7 @@
     <string name="run_todo">Falls es so bleibt, schicke bitte den Bericht an den Entwickler.</string>
     <string name="run_open_settings">Einstellungen öffnen</string>
     <string name="run_details">Technische Details</string>
+    <string name="run_missed">Im laufenden Betrieb gesucht, aber nicht gefunden. Das dient der Fehlersuche, die Funktionen können trotzdem arbeiten.</string>
     <string name="run_restart_app">%1$s neu starten</string>
     <string name="run_paused_title">In %1$s pausiert</string>
     <string name="run_paused_details">In wenigen Minuten %1$s-mal abgestürzt. HyperGO hält sich heraus, damit das Handy benutzbar bleibt.</string>

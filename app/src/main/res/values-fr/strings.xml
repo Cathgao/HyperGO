@@ -1546,6 +1546,7 @@
     <string name="run_todo">Si cela persiste, envoyez le rapport au développeur.</string>
     <string name="run_open_settings">Ouvrir ses réglages</string>
     <string name="run_details">Détails techniques</string>
+    <string name="run_missed">Éléments cherchés pendant l’utilisation, mais introuvables. Utile pour le dépannage, les fonctions peuvent marcher quand même.</string>
     <string name="run_restart_app">Redémarrer %1$s</string>
     <string name="run_paused_title">En pause dans %1$s</string>
     <string name="run_paused_details">%1$s plantages en quelques minutes. HyperGO se tient à l’écart pour que le téléphone reste utilisable.</string>

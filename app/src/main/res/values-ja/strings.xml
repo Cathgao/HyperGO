@@ -1546,6 +1546,7 @@
     <string name="run_todo">続く場合は、レポートを開発者に送ってください。</string>
     <string name="run_open_settings">この機能の設定を開く</string>
     <string name="run_details">技術的な詳細</string>
+    <string name="run_missed">動作中に探して見つからなかったものです。問題を調べるための情報で、機能は正常に動いていることもあります。</string>
     <string name="run_restart_app">%1$s を再起動</string>
     <string name="run_paused_title">%1$s で一時停止中</string>
     <string name="run_paused_details">数分間に %1$s 回クラッシュしました。端末を使えるように HyperGO は動作を止めています。</string>
