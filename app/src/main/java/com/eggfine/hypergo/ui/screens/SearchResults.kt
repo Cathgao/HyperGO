@@ -1,6 +1,7 @@
 package com.eggfine.hypergo.ui.screens
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalFocusManager
@@ -11,15 +12,17 @@ import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
 import com.eggfine.hypergo.ui.HyperGoSubPage
 import com.eggfine.hypergo.ui.HyperGoUiState
-import com.eggfine.hypergo.ui.designsystem.HighlightedRow
 import com.eggfine.hypergo.ui.designsystem.HyperGoActionItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoCard
 import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
+import com.eggfine.hypergo.ui.designsystem.LocalHighlightTracker
+import com.eggfine.hypergo.ui.designsystem.LocalHighlightedItemTitle
 import com.eggfine.hypergo.ui.search.FeatureSearchIndex
+import com.eggfine.hypergo.ui.search.SearchableFeature
 
 /** A single letter can match hundreds of rows, more than anybody reads or a phone draws in time. */
-private const val MAX_SEARCH_ROWS = 60
+internal const val MAX_SEARCH_ROWS = 60
 
 /** The settings that match [query], or the pages used last while there is no query yet. */
 @Composable
@@ -27,7 +30,7 @@ internal fun SearchResults(
     query: String,
     state: HyperGoUiState,
     onOpenPage: (HyperGoSubPage) -> Unit,
-    onOpenPageAt: (HyperGoSubPage, HighlightedRow) -> Unit,
+    onOpenFeature: (SearchableFeature) -> Unit,
     onUpdateStatusBar: ((StatusBarConfig) -> StatusBarConfig) -> Unit,
     onUpdateSystem: ((SystemModulesConfig) -> SystemModulesConfig) -> Unit
 ) {
@@ -59,18 +62,21 @@ internal fun SearchResults(
     }
     HyperGoSectionTitle(stringResource(R.string.search_results_count, results.size))
     HyperGoCard {
-        results.take(MAX_SEARCH_ROWS).forEachIndexed { index, feature ->
-            if (index > 0) HyperGoDivider()
-            FeatureRow(
-                feature = feature,
-                state = state,
-                onOpen = {
-                    focusManager.clearFocus()
-                    onOpenPageAt(it.targetPage, HighlightedRow(it.title(resources), it.sectionRes))
-                },
-                onUpdateStatusBar = onUpdateStatusBar,
-                onUpdateSystem = onUpdateSystem
-            )
+        // They have the titles of the rows they lead to, and may still be there when a tab looks for its own.
+        CompositionLocalProvider(LocalHighlightTracker provides null, LocalHighlightedItemTitle provides null) {
+            results.take(MAX_SEARCH_ROWS).forEachIndexed { index, feature ->
+                if (index > 0) HyperGoDivider()
+                FeatureRow(
+                    feature = feature,
+                    state = state,
+                    onOpen = {
+                        focusManager.clearFocus()
+                        onOpenFeature(it)
+                    },
+                    onUpdateStatusBar = onUpdateStatusBar,
+                    onUpdateSystem = onUpdateSystem
+                )
+            }
         }
         if (results.size > MAX_SEARCH_ROWS) {
             HyperGoDivider()

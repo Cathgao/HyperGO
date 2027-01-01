@@ -3,6 +3,7 @@ package com.eggfine.hypergo.ui.designsystem
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Box
@@ -29,7 +30,9 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
@@ -38,11 +41,16 @@ import kotlinx.coroutines.delay
 /** Where the highlighted row is, so that the page can scroll to it. */
 @Stable
 internal class HighlightTracker {
-    var row: LayoutCoordinates? by mutableStateOf(null)
-        private set
+    private var reported by mutableStateOf<LayoutCoordinates?>(null)
+
+    /** `null` also once it has left the screen, as nothing can be asked about where it was. */
+    val row: LayoutCoordinates? get() = reported?.takeIf { it.isAttached }
+
+    /** Makes the large title of a tab small, as it does not follow when the tab scrolls by itself. */
+    var collapseTitle: () -> Unit = {}
 
     fun report(coordinates: LayoutCoordinates) {
-        if (row?.isAttached != true) row = coordinates
+        if (row == null) reported = coordinates
     }
 }
 
@@ -71,18 +79,8 @@ fun HyperGoPageList(
 ) {
     val listState = rememberLazyListState()
     val notices = LocalPageNotices.current
-    val highlighted = LocalHighlightedRow.current
-    val tracker = remember(highlighted) { HighlightTracker() }
-    val onHighlightShown by rememberUpdatedState(LocalOnHighlightShown.current)
     var list by remember { mutableStateOf<LayoutCoordinates?>(null) }
-
-    LaunchedEffect(tracker) {
-        if (highlighted != null) {
-            listState.revealHighlightedRow(tracker) { list }
-            delay(HIGHLIGHT_DURATION_MS)
-            onHighlightShown()
-        }
-    }
+    val tracker = rememberHighlightTracker(LocalHighlightedRow.current) { listState.revealHighlightedRow(it) { list } }
 
     val windowHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
     val keepInView = pinned != null && windowHeight >= MIN_WINDOW_HEIGHT_FOR_PINNING
@@ -138,6 +136,21 @@ fun HyperGoPageList(
     }
 }
 
+/** Lets go of [highlighted] some time after [reveal] has brought it into view. */
+@Composable
+internal fun rememberHighlightTracker(highlighted: HighlightedRow?, reveal: suspend (HighlightTracker) -> Unit): HighlightTracker {
+    val tracker = remember(highlighted) { HighlightTracker() }
+    val onHighlightShown by rememberUpdatedState(LocalOnHighlightShown.current)
+    LaunchedEffect(tracker) {
+        if (highlighted != null) {
+            reveal(tracker)
+            delay(HIGHLIGHT_DURATION_MS)
+            onHighlightShown()
+        }
+    }
+    return tracker
+}
+
 /** Something to know about the page before changing it, with a way to where that can be changed. */
 class PageNotice(
     val title: String,
@@ -161,7 +174,7 @@ val LocalPageNotices = compositionLocalOf<List<PageNotice>> { emptyList() }
  * Rows outside the viewport do not exist yet, so walk down the page until the highlighted one
  * reports its position, then move it to the upper third of the screen.
  */
-private suspend fun LazyListState.revealHighlightedRow(tracker: HighlightTracker, list: () -> LayoutCoordinates?) {
+internal suspend fun LazyListState.revealHighlightedRow(tracker: HighlightTracker, list: () -> LayoutCoordinates?) {
     repeat(2) { withFrameNanos {} }
     if (tracker.row == null) scrollToItem(0)
     withFrameNanos {}
@@ -169,7 +182,7 @@ private suspend fun LazyListState.revealHighlightedRow(tracker: HighlightTracker
         scrollBy(layoutInfo.viewportSize.height * 0.8f)
         withFrameNanos {}
     }
-    val row = tracker.row?.takeIf { it.isAttached }
+    val row = tracker.row
     val listCoordinates = list()?.takeIf { it.isAttached }
     if (row == null || listCoordinates == null) {
         scrollToItem(0)
@@ -177,4 +190,28 @@ private suspend fun LazyListState.revealHighlightedRow(tracker: HighlightTracker
     }
     val y = listCoordinates.localPositionOf(row, Offset.Zero).y
     animateScrollBy(y - listCoordinates.size.height * 0.3f)
+}
+
+/** The same for a tab, where a row that can be seen already stays where it is. */
+internal suspend fun LazyListState.revealRowOfTab(tracker: HighlightTracker) {
+    repeat(2) { withFrameNanos {} }
+    if (tracker.row?.isInView() == true) return
+    tracker.collapseTitle()
+    revealHighlightedRow(tracker) { tracker.row?.findRootCoordinates() }
+}
+
+/** The same for a tab that always has all of its rows. */
+internal suspend fun ScrollState.revealRowOfTab(tracker: HighlightTracker) {
+    repeat(2) { withFrameNanos {} }
+    if (tracker.row?.isInView() == true) return
+    tracker.collapseTitle()
+    repeat(2) { withFrameNanos {} }
+    val row = tracker.row ?: return
+    animateScrollBy(row.positionInRoot().y - row.findRootCoordinates().size.height * 0.3f)
+}
+
+/** Whether it is clear of the title above and the navigation below. */
+private fun LayoutCoordinates.isInView(): Boolean {
+    val height = findRootCoordinates().size.height
+    return positionInRoot().y > height * 0.2f && positionInRoot().y + size.height < height * 0.8f
 }

@@ -728,11 +728,13 @@ fun HyperGoSectionTitle(
     text: String,
     modifier: Modifier = Modifier
 ) {
+    // A setting can be all that is below a title, without a row of its own.
+    val highlight = Modifier.hyperGoSearchHighlight(LocalHighlightedItemTitle.current == text)
     when (LocalUiStyle.current) {
         UiStyle.MIUIX -> {
             SmallTitle(
                 text = text,
-                modifier = modifier,
+                modifier = modifier.then(highlight),
                 textColor = if (LocalIsOnLight.current) {
                     MiuixTheme.colorScheme.onSurface.copy(alpha = 0.66f)
                 } else {
@@ -746,7 +748,7 @@ fun HyperGoSectionTitle(
                 text = text,
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
-                modifier = modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 8.dp)
+                modifier = modifier.then(highlight).padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 8.dp)
             )
         }
     }

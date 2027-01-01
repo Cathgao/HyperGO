@@ -253,6 +253,17 @@
     <string name="search_kw_eng_scope_hot">scope sync api102 hot reload quick restart</string>
     <string name="search_kw_eng_diag">safe mode fuse log viewer logcat lspd reflection cache key inspector root terminal diagnostic report Enable host crash diagnostics</string>
     <string name="search_kw_run_debug_log">run record log report error crash export zip</string>
+    <string name="search_kw_app_interface_style">theme style skin look glass classic material miuix home page look of the app</string>
+    <string name="search_kw_app_light_effect">background glow aurora effect light workshop custom light colors app appearance</string>
+    <string name="search_kw_app_color_mode">dark mode light mode night black white day follow system</string>
+    <string name="search_kw_app_language">language translation locale english chinese arabic german french japanese korean</string>
+    <string name="search_kw_app_predictive_back">predictive back gesture animation swipe back preview</string>
+    <string name="search_kw_app_enable">pause stop turn off disable everything master switch module on off</string>
+    <string name="search_kw_app_update_check">new version upgrade download install update automatically hypergo github release</string>
+    <string name="search_kw_app_backup">back up and restore settings save file export import share code transfer new phone migrate</string>
+    <string name="search_kw_app_reset">restore defaults default values clear all start over initial factory</string>
+    <string name="search_kw_app_feedback">bug issue feedback contact help group chat developer request about</string>
+    <string name="search_kw_app_framework">lsposed xposed framework api version active not active activate module works</string>
     <string name="search_kw_sec_na_ads">network assistant traffic assistant ads banner promo popup roaming security center</string>
     <string name="search_kw_sec_na_offline">network assistant traffic assistant offline config data usage billing auto-correction quick control</string>
     <string name="search_kw_ncc_cc_5g_toggle">5g mobile data cellular detail panel control center tile switch toggle</string>

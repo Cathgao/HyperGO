@@ -253,6 +253,17 @@
     <string name="search_kw_eng_scope_hot">적용 범위 스코프 scope 동기화 api102 핫 리로드 hot reload 빠른 재시작 범위의</string>
     <string name="search_kw_eng_diag">안전 모드 안전 차단기 퓨즈 크래시 비정상 종료 로그 뷰어 logcat lspd 리플렉션 캐시 키 검사기 루트 root 터미널 진단 보고서 호스트 사용</string>
     <string name="search_kw_run_debug_log">실행 기록 로그 오류 중단 보고서</string>
+    <string name="search_kw_app_interface_style">테마 모양 디자인 스타일 유리 클래식 material miuix</string>
+    <string name="search_kw_app_light_effect">배경 오로라 광채 효과 공방 사용자 지정 색상 모양</string>
+    <string name="search_kw_app_color_mode">다크 모드 라이트 모드 어두운 밝은 야간 검정 흰색 시스템</string>
+    <string name="search_kw_app_language">언어 번역 한국어 영어 중국어 아랍어 독일어 프랑스어 일본어 english</string>
+    <string name="search_kw_app_predictive_back">예측 뒤로 제스처 애니메이션 스와이프</string>
+    <string name="search_kw_app_enable">일시 중지 중지 끄기 사용 안 함 전체 스위치 모듈</string>
+    <string name="search_kw_app_update_check">새 버전 업그레이드 다운로드 설치 자동 github</string>
+    <string name="search_kw_app_backup">백업 복원 저장 파일 내보내기 가져오기 공유 코드 이전 새 휴대전화</string>
+    <string name="search_kw_app_reset">기본값 복원 초기화 지우기 전체 처음부터</string>
+    <string name="search_kw_app_feedback">버그 문제 의견 피드백 문의 도움말 그룹 개발자 요청 정보</string>
+    <string name="search_kw_app_framework">lsposed xposed 프레임워크 api 버전 활성 비활성 활성화 모듈</string>
     <string name="search_kw_sec_na_ads">네트워크 도우미 광고 배너 팝업 로밍 보안 network assistant</string>
     <string name="search_kw_sec_na_offline">네트워크 도우미 오프라인 제한 데이터 사용량 요금 조회 자동 보정 제어 센터 offline</string>
     <string name="search_kw_ncc_cc_5g_toggle">5g 모바일 데이터 상세 패널 제어 센터 타일 스위치 전환 cellular fiveg</string>

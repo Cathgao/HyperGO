@@ -18,6 +18,8 @@ data class ConfigSnapshot(
 /** A setting whose rows stay hidden, or do nothing, until it is set a certain way. */
 class SettingGate internal constructor(
     @StringRes val titleRes: Int,
+    /** As for a [SettingEntry]. */
+    @StringRes val groupRes: Int?,
     val isOpen: (ConfigSnapshot) -> Boolean
 )
 
@@ -129,8 +131,8 @@ internal class SettingSection<C>(
     private val gates = ArrayDeque<SettingGate>()
 
     /** Entries added in [block] only matter while [isOpen] holds, which the setting [titleRes] controls. */
-    fun within(@StringRes titleRes: Int, isOpen: C.() -> Boolean, block: SettingSection<C>.() -> Unit) {
-        gates.addLast(SettingGate(titleRes) { read(it).isOpen() })
+    fun within(@StringRes titleRes: Int, isOpen: C.() -> Boolean, @StringRes group: Int? = null, block: SettingSection<C>.() -> Unit) {
+        gates.addLast(SettingGate(titleRes, group) { read(it).isOpen() })
         block()
         gates.removeLast()
     }
