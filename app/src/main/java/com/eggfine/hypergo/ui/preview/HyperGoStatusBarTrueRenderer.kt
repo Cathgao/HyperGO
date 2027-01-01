@@ -1717,7 +1717,7 @@ private fun EndIcons(config: StatusBarConfig, now: StatusBarNow, color: Color, s
     val density = LocalDensity.current
     val leftSlots = StatusIconRules.leftSlots(config)
     val shownIcons = now.icons.filter { it !in leftSlots }
-    val detailAt = SystemIconExtras.firstAfter(shownIcons.size, config.batteryDetailIconsAfter)
+    val detailAt = SystemIconExtras.placeAmong(shownIcons, config.slotsAfterBatteryDetail)
     val detail: @Composable () -> Unit = {
         if (config.showsBatteryDetail(BatteryDetailPlace.BEFORE_BATTERY)) {
             TrueBatteryDetailLabel(config = config, snapshot = now.battery, color = color, scale = scale, remoteVer = now.remoteVer)
@@ -2287,7 +2287,7 @@ private fun DualRowZone(
         val shownIcons = items.filterIsInstance<RowItem.Icon>()
         val showDetail = config.showsBatteryDetail(BatteryDetailPlace.BEFORE_BATTERY) && zone.isTop && !config.isFusedIconHigh &&
             RowItem.Battery in items
-        val detailBefore = shownIcons.getOrNull(SystemIconExtras.firstAfter(shownIcons.size, config.batteryDetailIconsAfter))
+        val detailBefore = shownIcons.getOrNull(SystemIconExtras.placeAmong(shownIcons.map { it.slot }, config.slotsAfterBatteryDetail))
             ?: RowItem.Battery
         for (item in items) {
             if (showDetail && item == detailBefore) TrueBatteryDetailLabel(config, snapshot, color, scale, remoteVer)

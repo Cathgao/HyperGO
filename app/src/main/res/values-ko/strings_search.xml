@@ -39,6 +39,7 @@
     <string name="search_kw_bat_hide_chg">충전 번개 배터리 아이콘 퍼센트 기호 백분율</string>
     <string name="search_kw_bat_detail">온도 전류 전력 소비 와트 w ma 충전 정보 실시간 배터리 상세</string>
     <string name="search_kw_battery_info_position">하드웨어 정보 온도 배터리 왼쪽 오른쪽 시계 옆 시계 오른쪽</string>
+    <string name="search_kw_battery_info_before_icon">하드웨어 정보 온도 위치 배터리와의 사이에 있는 아이콘 수 Wi-Fi 신호 아이콘 왼쪽 옆</string>
     <string name="search_kw_netspeed_en">네트워크 속도 인터넷 속도 한 줄 두 줄 업로드 다운로드 분리 새로고침 간격 단위 화살표 삼각형 kb mb</string>
     <string name="search_kw_netspeed_autohide">네트워크 속도 숨기기 저속 느린 기준 임계값 유휴 자동 숨김</string>
     <string name="search_kw_notif_max_icons">알림 아이콘 개수 제한 최대 더 많은 알림 접기 점</string>

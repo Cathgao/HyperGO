@@ -776,8 +776,8 @@
     <string name="right_of_battery">バッテリーの右</string>
     <string name="left_of_battery">バッテリーの左</string>
     <string name="right_of_clock">時計の右</string>
-    <string name="battery_info_icons_after">バッテリーとの間のアイコン数</string>
-    <string name="battery_info_icons_after_summary">0 はバッテリーのすぐ隣です。数が大きいほど左に移ります</string>
+    <string name="battery_info_before_icon">どのアイコンの左に表示するか</string>
+    <string name="battery_info_before_icon_summary">そのアイコンが表示されていない間も、同じ場所にとどまります</string>
     <string name="reverse_order">逆順で表示</string>
     <string name="always_show_current_as_positive">電流を常に正の値で表示</string>
     <string name="current_scale_correction">電流値の換算</string>

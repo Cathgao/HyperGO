@@ -7,12 +7,7 @@ import com.eggfine.hypergo.hook.core.StatusBarConfig
 
 /** Which status icons show, and in which order. The preview and System UI both ask here. */
 internal object StatusIconRules {
-    /** `config_statusBarIcons` of System UI, as far as HyperGO has names for it. The same in HyperOS 4.0.6 and 4.0.10. */
-    val SYSTEM_ORDER = listOf(
-        "network_speed", "headset", "nfc", "second_space", "location", "alarm_clock", "vpn", "handle_battery",
-        "bluetooth", "bluetooth_handsfree_battery", "hotspot", "stereo", "sound_box", "wireless_headset", "zen", "volume",
-        "dist_compute", "camera", "glasses", "car", "tv", "pc", "pad", "phone", "airplane", "mobile", "no_sim", "wifi"
-    )
+    val SYSTEM_ORDER get() = StatusBarCatalog.systemIconOrder
 
     /** [slots] from the start to the end of the status bar. [systemOrder] is null until it is known. */
     fun <T> arranged(

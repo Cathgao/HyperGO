@@ -39,6 +39,7 @@
     <string name="search_kw_bat_hide_chg">充電 稲妻 雷 マーク バッテリー 電池 アイコン パーセント記号</string>
     <string name="search_kw_bat_detail">温度 電流 電力 消費電力 ワット w ma 充電 情報 リアルタイム バッテリー 電池 詳細</string>
     <string name="search_kw_battery_info_position">ハードウェア情報 温度 場所 バッテリーの左 右 時計の横 時計の右</string>
+    <string name="search_kw_battery_info_before_icon">ハードウェア情報 温度 位置 場所 バッテリーとの間のアイコン数 Wi-Fi 電波 アイコンの左 横</string>
     <string name="search_kw_netspeed_en">通信速度 ネットワーク速度 ネット速度 1行 2行 上り 下り アップロード ダウンロード 分離 更新間隔 単位 矢印 三角 kb mb</string>
     <string name="search_kw_netspeed_autohide">通信速度 ネットワーク速度 非表示 低速 しきい値 閾値 アイドル 自動</string>
     <string name="search_kw_notif_max_icons">通知アイコン 上限 最大数 個数 件数 増やす まとめる 折りたたみ 点 ドット</string>
