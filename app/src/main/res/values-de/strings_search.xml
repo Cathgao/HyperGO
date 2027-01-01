@@ -50,7 +50,7 @@
     <string name="search_kw_island_wl">hyperisland dynamic island fokus benachrichtigung fokus-benachrichtigungen zulassungsliste whitelist alle apps super island</string>
     <string name="search_kw_island_media_mw">medien island musik island herunterziehen schwebendes fenster zulassungsliste whitelist kapsel alle Medienkapseln</string>
     <string name="search_kw_island_hide_toast">status-toast toast strongtoast blase oben hinweis blockieren popup pop-up ausblenden</string>
-    <string name="search_kw_sb_tap_gesture">statusleiste geste tippen doppeltippen sperren bildschirm aus screenshot schwebendes fenster xiaoai taplus bildschirmerkennung nach oben scrollen</string>
+    <string name="search_kw_sb_tap_gesture">statusleiste geste tippen doppeltippen sperren bildschirm aus screenshot schwebendes fenster xiaoai bildschirmerkennung nach oben scrollen taschenlampe kamera app befehl</string>
     <string name="search_kw_sb_region_sampling">bereichsabtastung abtastung bereich farbe umkehren invertieren statusleiste schwarz weiß text schrift Adaptive Hell-/Dunkel-Abtastung</string>
     <string name="search_kw_isl4_bridge_progress">hyperisland 4.0 live updates live-updates benachrichtigung fortschritt essen lieferung fahrt taxi download super island Live-Status</string>
     <string name="search_kw_isl4_ai_focus">fokus benachrichtigung fokus-benachrichtigungen ki ai zusammenfassung zulassungsliste whitelist miui.notification freigeben</string>
@@ -259,14 +259,14 @@
     <string name="search_kw_eng_dexkit_rebuild">dexkit cache neu aufbauen leeren löschen generation epoch Diagnose</string>
     <string name="search_kw_eng_native_home_probe">zero dex launcher native sonde probe hypergo_native_probe schutzschalter Vollständiges Launcher-Sondenprotokoll Diagnose</string>
     <string name="search_kw_eng_native_home_fuse_clear">launcher schutzschalter hypergo_native_fuse zurücksetzen patch Nativen Launcher-Schutzschalter Diagnose</string>
-    <string name="search_kw_mback">mBack Flyme Meizu Gestenleiste Antippen Zurück Startbildschirm gedrückt halten</string>
+    <string name="search_kw_mback">mBack Flyme Meizu Gestenleiste Antippen Zurück Startbildschirm gedrückt halten taschenlampe kamera app befehl</string>
     <string name="search_kw_flyme">Flyme Meizu Index Fenster Ecke</string>
     <string name="search_kw_flyme_windows">Flyme Fenster schwebend Mini Rand Größe Ecken</string>
     <string name="search_kw_alive">flyme live hintergrund planet gesicht blasen musik blume foto text sperrbildschirm anpassen farben selbst gestalten zufall täglich automatisch wechseln teilen importieren foto text schrift</string>
     <string name="search_kw_flyme_icons">Symbol Icon Design Startbildschirm klassisch</string>
     <string name="search_kw_flyme_rings">Klingelton Anruf Vibration Haptik Ton</string>
     <string name="search_kw_flyme_tones">Benachrichtigung Ton SMS Nachricht E-Mail Kalender Vibration Haptik Meizu notification</string>
-    <string name="search_kw_bar_shortcuts">gestenleiste aktion taschenlampe kamera app befehl shell tippen</string>
+    <string name="search_kw_bar_shortcuts">gestenleiste aktion taschenlampe kamera app befehl shell tippen schwebendes fenster</string>
     <string name="search_kw_ai_key">ki taste knopf aktion taschenlampe kamera app befehl</string>
     <string name="search_kw_mobile_hide_on_wifi">wlan automatisch ausblenden signal sim symbol</string>
     <string name="search_kw_mobile_real_signal_level">echt real signalstärke stufe balken aosp rsrp 5g 4g</string>

@@ -45,7 +45,7 @@ class PersonalContentTest {
         PrefKeys.CLOCK_PATTERN_LANDSCAPE, PrefKeys.CLOCK_PATTERN_CC_DATE, PrefKeys.CLOCK_SEGMENTS, PrefKeys.MOBILE_CUSTOM_TYPE_MAP,
         PrefKeys.WIFI_STANDARD_CUSTOM_MAP, PrefKeys.ICON_HIDE_SB_SLOTS, PrefKeys.ICON_HIDE_CC_SLOTS, PrefKeys.ICON_CUSTOM_ORDER_LIST,
         PrefKeys.LEFT_CONTAINER_SLOTS, PrefKeys.LEFT_CONTAINER_BLOCK_SLOTS, PrefKeys.COMPOUND_ICON_PRIORITY, PrefKeys.DUAL_ROW_LAYOUT,
-        PrefKeys.FUSED_ICON_STYLE, SystemPrefKeys.NAV_MBACK_TAP, SystemPrefKeys.NAV_MBACK_HOLD, SystemPrefKeys.NAV_BAR_LIGHT_COLOR_HEX,
+        PrefKeys.FUSED_ICON_STYLE, SystemPrefKeys.NAV_BAR_LIGHT_COLOR_HEX,
         SystemPrefKeys.NAV_BAR_DARK_COLOR_HEX, SystemPrefKeys.MKT_HIDDEN_TABS, "fly_scenes", "mdev_bg_colors"
     )
 
@@ -93,7 +93,7 @@ class PersonalContentTest {
     }
 
     /** With something on every page that is shared at once, next to what is personal there. */
-    private val sender = pages.fold(configOf(stored + (KeyTrigger.AI_PRESS.key to "FLASHLIGHT"))) { config, page ->
+    private val sender = pages.fold(configOf(stored + listOf(KeyTrigger.AI_PRESS, KeyTrigger.STATUS_TAP).associate { it.key to "FLASHLIGHT" })) { config, page ->
         SettingCatalog.shareEntries.filter { it.page == page && it.switch != null }.map { it.switch!!.turn(config, !it.switch.isOn(config)) }
             .firstOrNull { changed -> SettingCatalog.shareEntries.none { it.differs(config, changed) && !Sharing.isPlain(it, changed) } } ?: config
     }

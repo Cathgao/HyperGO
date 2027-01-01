@@ -50,7 +50,7 @@
     <string name="search_kw_island_wl">hyperisland 하이퍼아일랜드 다이내믹 아일랜드 dynamic island 포커스 알림 허용 목록 화이트리스트 모든 앱 super island 제한 해제</string>
     <string name="search_kw_island_media_mw">미디어 아일랜드 음악 아일랜드 아래로 당기기 플로팅 창 팝업 창 허용 목록 화이트리스트 제한 해제</string>
     <string name="search_kw_island_hide_toast">상태 토스트 strongtoast 상단 말풍선 팝업 차단 숨기기</string>
-    <string name="search_kw_sb_tap_gesture">상태 표시줄 상태바 제스처 한 번 탭 두 번 탭 더블탭 화면 잠금 화면 끄기 스크린샷 캡처 플로팅 창 xiaoai taplus 화면 인식 맨 위로 스크롤</string>
+    <string name="search_kw_sb_tap_gesture">상태 표시줄 상태바 제스처 한 번 탭 두 번 탭 더블탭 화면 잠금 화면 끄기 스크린샷 캡처 플로팅 창 xiaoai 화면 인식 맨 위로 스크롤 손전등 카메라 앱 명령</string>
     <string name="search_kw_sb_region_sampling">영역 샘플링 색상 반전 상태 표시줄 상태바 색상 검은 글자 흰 글자 밝은 어두운 자동</string>
     <string name="search_kw_isl4_bridge_progress">hyperisland 하이퍼아일랜드 4.0 live updates 실시간 업데이트 라이브 알림 진행률 음식 배달 택시 차량 호출 다운로드 super island 앱의 진행률과 상태를</string>
     <string name="search_kw_isl4_ai_focus">포커스 알림 ai 요약 알림 요약 허용 목록 화이트리스트 miui.notification 및 제한 해제</string>
@@ -259,14 +259,14 @@
     <string name="search_kw_eng_dexkit_rebuild">dexkit 캐시 다시 만들기 재구성 지우기 캐시 세대 epoch 진단</string>
     <string name="search_kw_eng_native_home_probe">제로 zero dex 런처 네이티브 프로브 hypergo_native_probe 안전 차단기 퓨즈 전체 진단</string>
     <string name="search_kw_eng_native_home_fuse_clear">런처 안전 차단기 퓨즈 hypergo_native_fuse 초기화 런처 패치 네이티브 진단</string>
-    <string name="search_kw_mback">mBack Flyme Meizu 탐색 바 탭 뒤로 홈 길게 누르기</string>
+    <string name="search_kw_mback">mBack Flyme Meizu 탐색 바 탭 뒤로 홈 길게 누르기 손전등 카메라 앱 명령</string>
     <string name="search_kw_flyme">Flyme Meizu 색인 한 손 창</string>
     <string name="search_kw_flyme_windows">Flyme 작은 창 팝업 미니 가장자리 크기 모서리</string>
     <string name="search_kw_alive">flyme 라이브 배경화면 행성 얼굴 버블 음악 꽃 사진 글자 잠금 화면 사용자 지정 색상 직접 만들기 무작위 매일 자동 변경 공유 가져오기 사진 글자 글꼴</string>
     <string name="search_kw_flyme_icons">아이콘 테마 홈 화면 클래식 icon</string>
     <string name="search_kw_flyme_rings">벨소리 전화 진동 햅틱 소리 ringtone</string>
     <string name="search_kw_flyme_tones">알림 소리 알림음 문자 메시지 메일 캘린더 진동 햅틱 Meizu notification</string>
-    <string name="search_kw_bar_shortcuts">제스처 바 동작 손전등 카메라 앱 명령 셸 탭</string>
+    <string name="search_kw_bar_shortcuts">제스처 바 동작 손전등 카메라 앱 명령 셸 탭 플로팅 창</string>
     <string name="search_kw_ai_key">AI 키 버튼 동작 손전등 카메라 앱 명령</string>
     <string name="search_kw_mobile_hide_on_wifi">와이파이 자동 숨김 신호 SIM 아이콘</string>
     <string name="search_kw_mobile_real_signal_level">실제 신호 강도 레벨 막대 aosp rsrp 5g 4g</string>

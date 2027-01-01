@@ -50,7 +50,7 @@
     <string name="search_kw_island_wl">超级岛 灵动岛 焦点通知 白名单 任意应用 上岛 解除超级岛 焦点通知白名单</string>
     <string name="search_kw_island_media_mw">媒体岛 音乐岛 下拉小窗 小窗白名单 解除媒体超级岛下拉小窗白名单</string>
     <string name="search_kw_island_hide_toast">灵动舞台 strongtoast 顶部气泡 弹窗屏蔽 隐藏灵动舞台</string>
-    <string name="search_kw_sb_tap_gesture">状态栏手势 单击空白处 双击锁屏 息屏 截屏 小窗 超级小爱 传送门 识屏 滚回顶部</string>
+    <string name="search_kw_sb_tap_gesture">状态栏手势 单击空白处 双击锁屏 息屏 截屏 小窗 超级小爱 识屏 滚回顶部 手电筒 相机 打开应用 执行命令 小爱识屏</string>
     <string name="search_kw_sb_region_sampling">区域采样 反色 状态栏变色 黑字 白字 深浅色自适应采样</string>
     <string name="search_kw_isl4_bridge_progress">超级岛4.0 live updates 实时通知 进度通知 外卖 打车 下载 桥接上岛 三方进度 实时状态桥接上岛</string>
     <string name="search_kw_isl4_ai_focus">焦点通知 ai摘要 通知摘要 白名单 miui.notification 解除焦点通知 摘要白名单</string>
@@ -259,14 +259,14 @@
     <string name="search_kw_eng_dexkit_rebuild">dexkit 重建缓存 清理缓存 缓存代次 epoch 日志诊断</string>
     <string name="search_kw_eng_native_home_probe">零dex桌面 native探针 hypergo_native_probe 熔断哨兵 完整探针日志 日志诊断</string>
     <string name="search_kw_eng_native_home_fuse_clear">桌面熔断 hypergo_native_fuse 重置桌面补丁 清理桌面 熔断哨兵 日志诊断</string>
-    <string name="search_kw_mback">魅族 Flyme mBack 非压感 手势提示线 小白条 小横条 轻触返回 长按回桌面 导航条 动作 触感反馈</string>
+    <string name="search_kw_mback">魅族 Flyme mBack 非压感 手势提示线 小白条 小横条 轻触返回 长按回桌面 导航条 动作 触感反馈 手电筒 相机 打开应用 执行命令 小爱识屏</string>
     <string name="search_kw_flyme">Flyme 复刻 专项 魅族 手势与小窗 mBack 侧边索引 拼音 桌面 下拉悬停 快捷小窗 边角 轻量打开</string>
     <string name="search_kw_flyme_windows">Flyme 小窗 自由小窗 轻量小窗 迷你 收起 贴边 默认大小 圆角 点外面关闭 横条 魅族</string>
     <string name="search_kw_alive">Flyme Alive 动态壁纸 星球 星云 侧脸 凤凰 气泡 波子汽水 音乐壁纸 花 木槿 照片 文字 息屏 锁屏 自定义 工坊 DIY 配色 随机 每天 时段 自动更换 分享 导入 照片 文字 字体 流彩 光带</string>
     <string name="search_kw_flyme_icons">图标 主题 桌面 历代 经典 怀旧 换肤 icon</string>
     <string name="search_kw_flyme_rings">铃声 来电 振动 震动 触感 电话 魅族 ringtone</string>
     <string name="search_kw_flyme_tones">通知 铃声 提示音 短信 邮件 日历 微信 振动 震动 触感 魅族 notification</string>
-    <string name="search_kw_bar_shortcuts">小白条 手势 自定义 动作 手电筒 相机 小爱识屏 小爱记忆 打开应用 执行命令 shell 单击 点击</string>
+    <string name="search_kw_bar_shortcuts">小白条 手势 自定义 动作 手电筒 相机 小爱识屏 小爱记忆 打开应用 执行命令 shell 单击 点击 小窗</string>
     <string name="search_kw_ai_key">AI键 智能键 侧键 自定义 按键 手电筒 相机 小爱 记忆 打开应用 执行命令 shell</string>
     <string name="search_kw_mobile_hide_on_wifi">WiFi 无线 自动隐藏 信号 手机信号 SIM 移动网络图标</string>
     <string name="search_kw_mobile_real_signal_level">真实 信号 信号强度 欢乐表 格数 5G 4G RSRP AOSP</string>

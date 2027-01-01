@@ -780,8 +780,8 @@ data class FrameworkCoreConfig(
 
 data class GestureNavConfig(
     val mBackEnabled: Boolean = false,
-    val mBackTap: MBackAction = MBackAction.BACK,
-    val mBackHold: MBackAction = MBackAction.ASSISTANT,
+    val mBackTap: KeyShortcut = KeyTrigger.MBACK_TAP.standard,
+    val mBackHold: KeyShortcut = KeyTrigger.MBACK_HOLD.standard,
     val mBackHaptics: Boolean = true,
     val mBackHoldMs: Int = 0,
     val mBackWidth: Int = 80,
@@ -821,10 +821,10 @@ data class GestureNavConfig(
 
     /** Keep the user's original bar settings for when mBack is turned off. */
     val gestureBarHidden: Boolean get() = hideGestureBar && !mBackEnabled
-    fun invokes(action: MBackAction) = mBackEnabled && (mBackTap == action || mBackHold == action)
+    fun invokes(action: KeyAction) = mBackEnabled && (mBackTap.action == action || mBackHold.action == action)
     val mBackTimeout: Int get() = when {
         mBackHoldMs > 0 -> mBackHoldMs
-        mBackHold == MBackAction.ASSISTANT -> 500
+        mBackHold.action == KeyAction.ASSISTANT -> 500
         else -> 300
     }
 
@@ -837,8 +837,8 @@ data class GestureNavConfig(
     fun writeTo(editor: SharedPreferences.Editor) {
         editor.putBoolean(SystemPrefKeys.NAV_HIDE_GESTURE_BAR, hideGestureBar)
         editor.putBoolean(SystemPrefKeys.NAV_MBACK, mBackEnabled)
-        editor.putString(SystemPrefKeys.NAV_MBACK_TAP, mBackTap.name)
-        editor.putString(SystemPrefKeys.NAV_MBACK_HOLD, mBackHold.name)
+        editor.putString(SystemPrefKeys.NAV_MBACK_TAP, mBackTap.encode())
+        editor.putString(SystemPrefKeys.NAV_MBACK_HOLD, mBackHold.encode())
         editor.putBoolean(SystemPrefKeys.NAV_MBACK_HAPTICS, mBackHaptics)
         editor.putInt(SystemPrefKeys.NAV_MBACK_HOLD_MS, mBackHoldMs)
         editor.putInt(SystemPrefKeys.NAV_MBACK_WIDTH, mBackWidth)
@@ -864,14 +864,14 @@ data class GestureNavConfig(
         editor.putBoolean(SystemPrefKeys.NAV_FIX_PREDICTIVE_BACK_TRAVEL, fixPredictiveBackTravel)
         editor.putString(SystemPrefKeys.NAV_HIDDEN_RECENTS_PACKAGES, hiddenRecentsPackages)
         editor.putBoolean(SystemPrefKeys.NAV_ENABLE_ZERO_DEX_NATIVE_PATCH, enableZeroDexNativeHomePatch)
-        for (trigger in KeyTrigger.entries) editor.putString(trigger.key, shortcut(trigger).encode())
+        for (trigger in KeyTrigger.shortcuts) editor.putString(trigger.key, shortcut(trigger).encode())
     }
 
     companion object {
         fun fromPreferences(sp: SharedPreferences) = GestureNavConfig(
             mBackEnabled = sp.getBoolean(SystemPrefKeys.NAV_MBACK, false),
-            mBackTap = MBackAction.read(sp.getString(SystemPrefKeys.NAV_MBACK_TAP, null), MBackAction.BACK),
-            mBackHold = MBackAction.read(sp.getString(SystemPrefKeys.NAV_MBACK_HOLD, null), MBackAction.ASSISTANT),
+            mBackTap = KeyTrigger.MBACK_TAP.read(sp.getString(SystemPrefKeys.NAV_MBACK_TAP, null)),
+            mBackHold = KeyTrigger.MBACK_HOLD.read(sp.getString(SystemPrefKeys.NAV_MBACK_HOLD, null)),
             mBackHaptics = sp.getBoolean(SystemPrefKeys.NAV_MBACK_HAPTICS, true),
             mBackHoldMs = sp.getInt(SystemPrefKeys.NAV_MBACK_HOLD_MS, 0).let { if (it < 200) 0 else it.coerceAtMost(1000) },
             mBackWidth = sp.getInt(SystemPrefKeys.NAV_MBACK_WIDTH, 80).coerceIn(48, 140),
@@ -902,7 +902,7 @@ data class GestureNavConfig(
             fixPredictiveBackTravel = sp.getBoolean(SystemPrefKeys.NAV_FIX_PREDICTIVE_BACK_TRAVEL, false),
             hiddenRecentsPackages = sp.getString(SystemPrefKeys.NAV_HIDDEN_RECENTS_PACKAGES, "") ?: "",
             enableZeroDexNativeHomePatch = sp.getBoolean(SystemPrefKeys.NAV_ENABLE_ZERO_DEX_NATIVE_PATCH, true),
-            shortcuts = KeyTrigger.entries.associateWith { KeyShortcut.decode(sp.getString(it.key, "")) }
+            shortcuts = KeyTrigger.shortcuts.associateWith { it.read(sp.getString(it.key, "")) }
                 .filterValues { it != KeyShortcut() }
         )
     }
@@ -991,9 +991,9 @@ data class SystemModulesConfig(
 ) {
     /** A key binding can use a panel without enabling its edge gestures. */
     internal val flymeForButtons = flyme.copy(
-        corners = flyme.corners || gestureNav.invokes(MBackAction.CORNER),
-        index = flyme.index || gestureNav.invokes(MBackAction.INDEX),
-        hover = flyme.hover || gestureNav.invokes(MBackAction.HOVER)
+        corners = flyme.corners || gestureNav.invokes(KeyAction.CORNER),
+        index = flyme.index || gestureNav.invokes(KeyAction.INDEX),
+        hover = flyme.hover || gestureNav.invokes(KeyAction.HOVER)
     )
 
     fun writeTo(editor: SharedPreferences.Editor) {

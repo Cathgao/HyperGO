@@ -216,7 +216,6 @@
     <string name="open_recents">Letzte Apps öffnen</string>
     <string name="turn_current_app_into_floating_window">Aktuelle App als schwebendes Fenster</string>
     <string name="launch_super_xiaoai">Super XiaoAi starten</string>
-    <string name="taplus_screen_recognition">Taplus / Bildschirmerkennung</string>
     <string name="always_scroll_top">Immer nach oben scrollen</string>
     <string name="follow_system_default">Wie System</string>
     <string name="battery_icon_only">Nur Akkusymbol</string>
@@ -2266,6 +2265,7 @@
     <string name="key_xiaoai_memory">XiaoAi-Gedächtnis</string>
     <string name="key_app">App öffnen</string>
     <string name="key_command">Befehl ausführen</string>
+    <string name="key_more">Weitere Aktionen …</string>
     <string name="key_app_which">Zu öffnende App</string>
     <string name="key_app_which_summary">Bis zur Auswahl bleibt es beim Systemstandard</string>
     <string name="key_command_text">Befehl</string>

@@ -50,7 +50,7 @@
     <string name="search_kw_island_wl">hyperisland ハイパーアイランド dynamic island ダイナミックアイランド フォーカス通知 許可リスト ホワイトリスト 全アプリ 許可リスト制限 解除</string>
     <string name="search_kw_island_media_mw">メディア 音楽 動画 アイランド 下に引く フローティングウィンドウ 小窓 許可リスト ホワイトリスト メディアアイランド フローティングウィンドウ制限 解除</string>
     <string name="search_kw_island_hide_toast">ステータストースト strongtoast 上部 ポップアップ 吹き出し ブロック 非表示 充電</string>
-    <string name="search_kw_sb_tap_gesture">ステータスバー ジェスチャー タップ ダブルタップ 画面ロック 画面オフ 消灯 スクリーンショット フローティングウィンドウ xiaoai taplus 画面認識 先頭へスクロール</string>
+    <string name="search_kw_sb_tap_gesture">ステータスバー ジェスチャー タップ ダブルタップ 画面ロック 画面オフ 消灯 スクリーンショット フローティングウィンドウ xiaoai 画面認識 先頭へスクロール ライト カメラ アプリ コマンド</string>
     <string name="search_kw_sb_region_sampling">領域サンプリング 色 反転 ステータスバー 黒文字 白文字 明暗 自動 自動サンプリング</string>
     <string name="search_kw_isl4_bridge_progress">hyperisland 4.0 live updates ライブアップデート ライブ通知 進行状況 進捗 フードデリバリー 出前 配車 タクシー ダウンロード</string>
     <string name="search_kw_isl4_ai_focus">フォーカス通知 ai要約 通知要約 サマリー 許可リスト ホワイトリスト miui.notification 制限 解除</string>
@@ -259,14 +259,14 @@
     <string name="search_kw_eng_dexkit_rebuild">dexkit 再構築 キャッシュ 消去 クリア 世代 epoch 診断</string>
     <string name="search_kw_eng_native_home_probe">ゼロdex zero dex ランチャー ネイティブ プローブ hypergo_native_probe ブレーカー ヒューズ ネイティブプローブログ全体 診断</string>
     <string name="search_kw_eng_native_home_fuse_clear">ランチャー ブレーカー ヒューズ hypergo_native_fuse リセット 解除 パッチ ネイティブブレーカー 診断</string>
-    <string name="search_kw_mback">mBack Flyme Meizu ジェスチャーバー タップ 戻る ホーム 長押し</string>
+    <string name="search_kw_mback">mBack Flyme Meizu ジェスチャーバー タップ 戻る ホーム 長押し ライト カメラ アプリ コマンド</string>
     <string name="search_kw_flyme">Flyme Meizu 小窓 索引 片手</string>
     <string name="search_kw_flyme_windows">Flyme 小窓 フリーフォーム ミニ 端 サイズ 角丸</string>
     <string name="search_kw_alive">flyme ライブ壁紙 惑星 横顔 バブル ラムネ 音楽 花 写真 文字 ロック画面 カスタマイズ 配色 自作 ランダム 毎日 自動変更 共有 インポート 写真 文字 フォント</string>
     <string name="search_kw_flyme_icons">アイコン テーマ ホーム画面 クラシック icon</string>
     <string name="search_kw_flyme_rings">着信音 着信 振動 バイブ サウンド ringtone</string>
     <string name="search_kw_flyme_tones">通知 音 着信音 メッセージ SMS メール カレンダー 振動 触覚 Meizu notification</string>
-    <string name="search_kw_bar_shortcuts">ジェスチャーバー 動作 ライト カメラ アプリ コマンド シェル タップ</string>
+    <string name="search_kw_bar_shortcuts">ジェスチャーバー 動作 ライト カメラ アプリ コマンド シェル タップ フローティングウィンドウ</string>
     <string name="search_kw_ai_key">AI キー ボタン 動作 ライト カメラ アプリ コマンド</string>
     <string name="search_kw_mobile_hide_on_wifi">wifi 自動 非表示 電波 SIM アイコン</string>
     <string name="search_kw_mobile_real_signal_level">実際 本当 電波 強度 レベル バー aosp rsrp 5g 4g</string>

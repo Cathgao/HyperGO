@@ -216,7 +216,6 @@
     <string name="open_recents">最近のタスクを開く</string>
     <string name="turn_current_app_into_floating_window">現在のアプリをフローティングウィンドウで表示</string>
     <string name="launch_super_xiaoai">Super XiaoAiを起動</string>
-    <string name="taplus_screen_recognition">Taplus / 画面認識</string>
     <string name="always_scroll_top">常に先頭へスクロール</string>
     <string name="follow_system_default">システムに従う</string>
     <string name="battery_icon_only">バッテリーアイコンのみ</string>
@@ -2266,6 +2265,7 @@
     <string name="key_xiaoai_memory">小愛のメモリー</string>
     <string name="key_app">アプリを開く</string>
     <string name="key_command">コマンドを実行</string>
+    <string name="key_more">その他の動作…</string>
     <string name="key_app_which">開くアプリ</string>
     <string name="key_app_which_summary">選ぶまではシステムの動作のままです</string>
     <string name="key_command_text">コマンドの内容</string>

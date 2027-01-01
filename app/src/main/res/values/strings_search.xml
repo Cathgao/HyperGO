@@ -50,7 +50,7 @@
     <string name="search_kw_island_wl">hyperisland dynamic island focus notification allowlist whitelist any app super island Unlock</string>
     <string name="search_kw_island_media_mw">media island music island pull down floating window allowlist whitelist Unlock</string>
     <string name="search_kw_island_hide_toast">status toast strongtoast top bubble block popup</string>
-    <string name="search_kw_sb_tap_gesture">status bar gesture single tap double tap lock screen off screenshot floating window xiaoai taplus screen recognition scroll to top</string>
+    <string name="search_kw_sb_tap_gesture">status bar gesture single tap double tap lock screen off screenshot floating window xiaoai screen recognition scroll to top flashlight camera open app command</string>
     <string name="search_kw_sb_region_sampling">region sampling invert color status bar color black text white text Adaptive light/dark</string>
     <string name="search_kw_isl4_bridge_progress">hyperisland 4.0 live updates live notification progress food delivery ride taxi download super island status</string>
     <string name="search_kw_isl4_ai_focus">focus notification ai summary notification summary allowlist whitelist miui.notification Unlock notifications</string>
@@ -259,14 +259,14 @@
     <string name="search_kw_eng_dexkit_rebuild">dexkit rebuild cache clear cache generation epoch diagnostics</string>
     <string name="search_kw_eng_native_home_probe">zero dex launcher native probe hypergo_native_probe fuse full diagnostics</string>
     <string name="search_kw_eng_native_home_fuse_clear">launcher fuse hypergo_native_fuse reset launcher patch Clear diagnostics</string>
-    <string name="search_kw_mback">mback flyme meizu navigation handle tap back home long press gesture bar</string>
+    <string name="search_kw_mback">mback flyme meizu navigation handle tap back home long press gesture bar flashlight camera open app command</string>
     <string name="search_kw_flyme">Flyme Meizu mBack shortcuts edge alphabet home reachability light window</string>
     <string name="search_kw_flyme_windows">Flyme window floating freeform small mini resize edge corner size tap outside</string>
     <string name="search_kw_alive">flyme meizu live wallpaper planet cosmic nebula face phoenix bubble soda music flower photo word lock screen customize workshop DIY colors random daily schedule automatic share import photo text font ribbons liquid</string>
     <string name="search_kw_flyme_icons">icon theme launcher classic retro Flyme pack</string>
     <string name="search_kw_flyme_rings">ringtone call vibration haptic sound Flyme Meizu</string>
     <string name="search_kw_flyme_tones">notification sound tone message sms mail calendar vibration haptic Meizu</string>
-    <string name="search_kw_bar_shortcuts">gesture bar pill action flashlight camera xiaoai app command shell tap</string>
+    <string name="search_kw_bar_shortcuts">gesture bar pill action flashlight camera xiaoai app command shell tap floating window</string>
     <string name="search_kw_ai_key">ai key button side action flashlight camera xiaoai memory app command shell</string>
     <string name="search_kw_mobile_hide_on_wifi">wifi auto hide cellular signal sim icon</string>
     <string name="search_kw_mobile_real_signal_level">real true signal strength level bars aosp rsrp 5g 4g</string>

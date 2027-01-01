@@ -216,7 +216,6 @@
     <string name="open_recents">최근 앱 열기</string>
     <string name="turn_current_app_into_floating_window">현재 앱을 플로팅 창으로 전환</string>
     <string name="launch_super_xiaoai">Super XiaoAi 실행</string>
-    <string name="taplus_screen_recognition">Taplus / 화면 인식</string>
     <string name="always_scroll_top">항상 맨 위로 스크롤</string>
     <string name="follow_system_default">시스템 설정 따르기</string>
     <string name="battery_icon_only">배터리 아이콘만</string>
@@ -2266,6 +2265,7 @@
     <string name="key_xiaoai_memory">샤오아이 메모리</string>
     <string name="key_app">앱 열기</string>
     <string name="key_command">명령 실행</string>
+    <string name="key_more">추가 동작…</string>
     <string name="key_app_which">열 앱</string>
     <string name="key_app_which_summary">선택하기 전까지는 시스템 기본값을 유지합니다</string>
     <string name="key_command_text">명령 내용</string>
