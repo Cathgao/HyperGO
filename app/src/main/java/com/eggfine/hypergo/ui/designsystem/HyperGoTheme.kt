@@ -73,6 +73,9 @@ fun HighlightGroup(@StringRes group: Int, content: @Composable () -> Unit) {
     )
 }
 
+/** A restart is running and takes long enough to show it. */
+val LocalRestartRunning = compositionLocalOf { false }
+
 /**
  * Unified feedback callback: triggers native Miuix Snackbar in `UiStyle.MIUIX`
  * and falls back to Android Toast only in `UiStyle.NATIVE`.

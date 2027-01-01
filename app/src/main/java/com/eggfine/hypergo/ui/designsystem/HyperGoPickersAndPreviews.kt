@@ -52,11 +52,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
@@ -114,7 +112,7 @@ fun HyperGoVisualStyleSelector(
     columns: Int = 2,
     onSelect: (Int) -> Unit
 ) = RuledRow(title) {
-    val haptic = LocalHapticFeedback.current
+    val haptics = rememberHyperGoHaptics()
     val highlighted = title != null && LocalHighlightedItemTitle.current == title
     val safeSelected = selectedIndex.coerceIn(0, (options.size - 1).coerceAtLeast(0))
 
@@ -158,7 +156,7 @@ fun HyperGoVisualStyleSelector(
                         showIndication = true,
                         onClick = {
                             if (option.index != safeSelected) {
-                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                haptics.step()
                             }
                             onSelect(option.index)
                         }
@@ -577,7 +575,7 @@ fun HyperGoClockTokenChips(
     modifier: Modifier = Modifier,
     onPatternChange: (String) -> Unit
 ) {
-    val haptic = LocalHapticFeedback.current
+    val haptics = rememberHyperGoHaptics()
 
     var nowMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
     WhileVisible(Unit) {
@@ -605,7 +603,7 @@ fun HyperGoClockTokenChips(
     }
 
     val applyToken: (ClockTokenSpec) -> Unit = { spec ->
-        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        haptics.step()
         val next = when {
             currentPattern.isBlank() && spec.replaceWholeWhenBlank -> spec.token
             currentPattern.isBlank() && spec.token == "\\n" -> "HH:mm\\nMM-dd"
@@ -701,7 +699,7 @@ fun HyperGoClockTokenChips(
                         MiuixTextButton(
                             text = stringResource(R.string.clear),
                             onClick = {
-                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                haptics.step()
                                 onPatternChange("")
                             },
                             cornerRadius = 10.dp,
@@ -790,7 +788,7 @@ fun HyperGoDraggableReorderList(
     modifier: Modifier = Modifier,
     onMove: (fromIdx: Int, toIdx: Int) -> Unit
 ) {
-    val haptic = LocalHapticFeedback.current
+    val haptics = rememberHyperGoHaptics()
 
     val currentItems by rememberUpdatedState(items)
     val currentOnMove by rememberUpdatedState(onMove)
@@ -811,11 +809,11 @@ fun HyperGoDraggableReorderList(
         if (dragOffsetY > threshold && curIdx < currentItems.lastIndex) {
             currentOnMove(curIdx, curIdx + 1)
             dragOffsetY -= stepPx
-            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            haptics.step()
         } else if (dragOffsetY < -threshold && curIdx > 0) {
             currentOnMove(curIdx, curIdx - 1)
             dragOffsetY += stepPx
-            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            haptics.step()
         }
     }
 
@@ -861,7 +859,7 @@ fun HyperGoDraggableReorderList(
                                         onDragStart = {
                                             draggedKey = itemKey
                                             dragOffsetY = 0f
-                                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                            haptics.pickUp()
                                         },
                                         onDragEnd = {
                                             draggedKey = null
@@ -888,7 +886,7 @@ fun HyperGoDraggableReorderList(
                                             onDragStart = {
                                                 draggedKey = itemKey
                                                 dragOffsetY = 0f
-                                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                                haptics.pickUp()
                                             },
                                             onDragEnd = {
                                                 draggedKey = null
@@ -940,7 +938,7 @@ fun HyperGoDraggableReorderList(
                             MiuixIconButton(
                                 onClick = {
                                     if (index > 0) {
-                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        haptics.step()
                                         onMove(index, index - 1)
                                     }
                                 },
@@ -963,7 +961,7 @@ fun HyperGoDraggableReorderList(
                             MiuixIconButton(
                                 onClick = {
                                     if (index < items.lastIndex) {
-                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        haptics.step()
                                         onMove(index, index + 1)
                                     }
                                 },

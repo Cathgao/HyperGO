@@ -178,6 +178,7 @@ fun PendingChangesSheet(
     restartInProgress: Boolean,
     restartResult: ActionResult?,
     onDismiss: () -> Unit,
+    onClosed: () -> Unit,
     onRestart: (List<RestartScope>) -> Unit,
     onRebootPhone: () -> Unit,
     onClear: () -> Unit
@@ -190,7 +191,8 @@ fun PendingChangesSheet(
     HyperGoBottomSheet(
         show = show && pending.isNotEmpty(),
         title = stringResource(R.string.pending_changes),
-        onDismiss = onDismiss
+        onDismiss = onDismiss,
+        onClosed = onClosed
     ) {
         val apps = shown.filterNot { it.scope.needsReboot }
         val phone = shown.filter { it.scope.needsReboot }.flatMap { it.entries }

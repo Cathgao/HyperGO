@@ -19,6 +19,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
@@ -131,12 +133,14 @@ internal fun HyperGoFlymeScaffold(
     content: @Composable (PaddingValues, Modifier) -> Unit
 ) = HyperGoFlymeTheme {
     var restarting by remember { mutableStateOf(false) }
+    val isRestarting = LocalRestartRunning.current
+    val sayRestarting = rememberRestartNote()
     val actions = listOfNotNull(
         pin?.let { FlymeMenuItem(stringResource(if (pinned) R.string.unpin_from_home else R.string.pin_to_home), onClick = it) },
         share?.let { FlymeMenuItem(stringResource(R.string.share_page), onClick = it) },
         reset?.let { FlymeMenuItem(stringResource(R.string.restore_defaults), onClick = it) },
         if (restart == null || restartTargets.isEmpty()) null
-        else FlymeMenuItem(stringResource(R.string.quick_restart)) { restarting = true }
+        else FlymeMenuItem(stringResource(R.string.quick_restart)) { if (isRestarting) sayRestarting() else restarting = true }
     )
     FlymeScaffold(title, back, actions = actions, bottomBar = bottom) { padding ->
         CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground) { content(padding, Modifier.fillMaxSize()) }
@@ -144,6 +148,9 @@ internal fun HyperGoFlymeScaffold(
     if (restart != null) FlymeActionSheet(restarting, stringResource(R.string.quick_restart),
         restartTargets.map { FlymeMenuItem(stringResource(it.labelRes), it.needsConfirm) { restart(it) } }) { restarting = false }
 }
+
+/** For what shows a touch with FlymeIconPress. In a layer of its own, otherwise the card below would turn paler as well. */
+internal fun Modifier.flymePressLayer() = graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
 
 /** Shows a string resource as a message of the page, with a tick when something is done. */
 @Composable

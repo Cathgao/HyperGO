@@ -66,6 +66,7 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
 import com.eggfine.hypergo.ui.designsystem.LocalUiStyle
 import com.eggfine.hypergo.ui.ActionResult
 import com.eggfine.hypergo.ui.screens.ResultText
+import com.eggfine.hypergo.ui.designsystem.rememberHyperGoHaptics
 import com.eggfine.hypergo.utils.WifiStaticIpState
 import com.eggfine.hypergo.utils.WirelessAdbManager
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
@@ -715,9 +716,13 @@ private fun WifiStaticIpSheet(
                                 )
                             }
                             Spacer(Modifier.width(8.dp))
+                            val haptics = rememberHyperGoHaptics()
                             M3Switch(
                                 checked = disableRandomMac,
-                                onCheckedChange = { disableRandomMac = it }
+                                onCheckedChange = {
+                                    haptics.switch(it)
+                                    disableRandomMac = it
+                                }
                             )
                         }
 

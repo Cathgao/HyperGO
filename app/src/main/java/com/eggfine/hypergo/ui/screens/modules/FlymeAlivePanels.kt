@@ -143,7 +143,7 @@ internal fun PlainColorRows(bench: Bench, rows: List<Pair<String, List<ColorKnob
 @Composable
 internal fun Chip(color: Color, selected: Boolean, name: String, click: () -> Unit) {
     val c = LocalHyperGoColors.current
-    Canvas(Modifier.size(44.dp).selectable(selected, remember { MutableInteractionSource() }, null, role = Role.RadioButton, onClick = click).semantics { contentDescription = name }) {
+    Canvas(Modifier.size(44.dp).flymePressLayer().selectable(selected, remember { MutableInteractionSource() }, FlymeIconPress, role = Role.RadioButton, onClick = click).semantics { contentDescription = name }) {
         drawCircle(color, 13.dp.toPx())
         drawCircle(c.divider, 13.dp.toPx(), style = Stroke(1.dp.toPx()))
         if (selected) drawCircle(c.accent, 17.dp.toPx(), style = Stroke(2.dp.toPx()))

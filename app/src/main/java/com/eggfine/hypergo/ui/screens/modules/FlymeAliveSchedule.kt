@@ -147,7 +147,7 @@ private fun PartSheets(part: Part?, all: List<Part>, known: List<AliveWallpaper>
 private fun AliveGridSheet(show: Boolean, title: String, known: List<AliveWallpaper>, dismiss: () -> Unit, choose: (AliveWallpaper) -> Unit) =
     FlymeSheet(show, title, dismiss, gap = 18.dp, foot = 0.dp) {
         Tiles(known, Modifier.weight(1f, fill = false)) { wallpaper ->
-            Tile(wallpaper, null, Modifier.clickable(remember { MutableInteractionSource() }, null, role = Role.Button) { choose(wallpaper) })
+            Tile(wallpaper, null, Modifier.flymePressLayer().clickable(remember { MutableInteractionSource() }, FlymeIconPress, role = Role.Button) { choose(wallpaper) })
         }
         FlymeFootAction(stringResource(R.string.cancel), dismiss)
     }
@@ -160,7 +160,7 @@ private fun AliveManySheet(show: Boolean, known: List<AliveWallpaper>, start: Li
         var chosen by remember { mutableStateOf(start.filter { it in ids }) }
         Tiles(known, Modifier.weight(1f, fill = false)) { wallpaper ->
             val place = chosen.indexOf(wallpaper.id)
-            Tile(wallpaper, place >= 0, Modifier.toggleable(place >= 0, remember { MutableInteractionSource() }, null, role = Role.Checkbox) {
+            Tile(wallpaper, place >= 0, Modifier.flymePressLayer().toggleable(place >= 0, remember { MutableInteractionSource() }, FlymeIconPress, role = Role.Checkbox) {
                 chosen = if (it) chosen + wallpaper.id else chosen - wallpaper.id
             })
         }

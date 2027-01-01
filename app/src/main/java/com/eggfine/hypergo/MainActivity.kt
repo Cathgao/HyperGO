@@ -6,7 +6,6 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
 import android.os.Bundle
-import androidx.activity.BackEventCompat
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -15,11 +14,10 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.VisibilityThreshold
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
@@ -44,8 +42,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -94,7 +90,10 @@ import com.eggfine.hypergo.ui.designsystem.LocalHyperGoFeedback
 import com.eggfine.hypergo.ui.designsystem.LocalOnHighlightShown
 import com.eggfine.hypergo.ui.designsystem.LocalPageCovered
 import com.eggfine.hypergo.ui.designsystem.LocalReplaceWithUndo
+import com.eggfine.hypergo.ui.designsystem.LocalRestartRunning
 import com.eggfine.hypergo.ui.offerUndo
+import com.eggfine.hypergo.ui.designsystem.BackGesture
+import com.eggfine.hypergo.ui.designsystem.HyperGoMotion
 import com.eggfine.hypergo.ui.designsystem.PageBackHandler
 import com.eggfine.hypergo.ui.designsystem.pushedBack
 import com.eggfine.hypergo.ui.designsystem.rememberHighlightTracker
@@ -116,8 +115,6 @@ import com.eggfine.hypergo.ui.share.Sharing
 import com.eggfine.hypergo.ui.status
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import top.yukonga.miuix.kmp.anim.SinOutEasing
-import top.yukonga.miuix.kmp.anim.folmeSpring
 import top.yukonga.miuix.kmp.basic.Scaffold as MiuixScaffold
 import top.yukonga.miuix.kmp.basic.SnackbarDuration
 import top.yukonga.miuix.kmp.basic.SnackbarHost
@@ -167,6 +164,7 @@ private fun HyperGoAppContent(
 ) {
     val uiStyle = appearance.theme.uiStyle
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val showsRestart by viewModel.showsRestart.collectAsStateWithLifecycle()
     // A host that is off the screen never ends its messages. They end with this scope, and the next host starts without them.
     val snackbarScope = key(uiStyle) { rememberCoroutineScope() }
     val miuixSnackbarHostState = remember(uiStyle) { SnackbarHostState() }
@@ -203,6 +201,13 @@ private fun HyperGoAppContent(
         }
     }
 
+    // The top bar of a Flyme page has no icon that could turn into a progress circle. Said from here, so that pages below do not say it too.
+    val restartNote = stringResource(R.string.restart_in_progress)
+    LaunchedEffect(showsRestart) {
+        val page = state.activeSubPage ?: return@LaunchedEffect
+        if (showsRestart && (page == HyperGoSubPage.FLYME || page.flymeDetail)) showFeedback(restartNote)
+    }
+
     LaunchedEffect(state.feedback, showSnackbar) {
         val message = state.feedback ?: return@LaunchedEffect
         viewModel.consumeFeedback()
@@ -222,6 +227,12 @@ private fun HyperGoAppContent(
     var pendingBarHeight by remember { mutableStateOf(0.dp) }
     var pendingConfirmRestart by remember { mutableStateOf<RestartTarget?>(null) }
     var pendingResetSubPage by remember { mutableStateOf<HyperGoSubPage?>(null) }
+    /** What a sheet leads to. It waits until the sheet is out of the way. */
+    var afterSheet by remember { mutableStateOf<(() -> Unit)?>(null) }
+    val onSheetClosed: () -> Unit = {
+        afterSheet?.invoke()
+        afterSheet = null
+    }
     var pinSheetPage by remember { mutableStateOf<HyperGoSubPage?>(null) }
 
     var retainedRestartTarget by remember { mutableStateOf(RestartTarget.entries.first()) }
@@ -257,16 +268,9 @@ private fun HyperGoAppContent(
     var pageLayers by remember { mutableStateOf(state.pageStack) }
     pageLayers = state.pageStack + pageLayers.filter { it !in state.pageStack }
 
-    var predictiveBackProgress by remember { mutableFloatStateOf(0f) }
+    val backGesture = remember { BackGesture<HyperGoSubPage>() }
     /** The page that has come in all the way. Until the gesture back starts, nobody sees what lies below it. */
     var settledPage by remember { mutableStateOf<HyperGoSubPage?>(null) }
-    var backSwipeEdge by remember { mutableIntStateOf(BackEventCompat.EDGE_LEFT) }
-
-    LaunchedEffect(state.predictiveBackEnabled, state.activeSubPage) {
-        if (!state.predictiveBackEnabled || state.activeSubPage == null) {
-            predictiveBackProgress = 0f
-        }
-    }
 
     val filePickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
@@ -309,6 +313,7 @@ private fun HyperGoAppContent(
         CompositionLocalProvider(
             LocalOnHighlightShown provides viewModel::consumeHighlightedItem,
             LocalHyperGoFeedback provides showFeedback,
+            LocalRestartRunning provides showsRestart,
             LocalReplaceWithUndo provides viewModel::replace
         ) {
             val navigationBarHeight = when {
@@ -347,11 +352,10 @@ private fun HyperGoAppContent(
                 }
                 // Sub-pages come in from the end edge: right in LTR, left in RTL.
                 val pushDirection = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
-                // Changes with every frame of the gesture, so it is only read where something is drawn.
-                val isGestureAllowed by rememberUpdatedState(state.predictiveBackEnabled)
-                val gestureProgress = remember { { if (isGestureAllowed) predictiveBackProgress else 0f } }
-                val isPeeking by remember { derivedStateOf { gestureProgress() > 0.001f } }
                 val topPage = state.activeSubPage
+                // Changes with every frame of the gesture, so it is only read where something is drawn.
+                val gestureProgress = remember(topPage) { { backGesture.progressOf(topPage) } }
+                val isPeeking by remember(topPage) { derivedStateOf { gestureProgress() > 0.001f } }
                 val isTopAlone = pageLayers.size == state.pageStack.size
                 val isHidden = { topPage != null && isTopAlone && settledPage == topPage && !isPeeking }
                 val pendingChanges by rememberUpdatedState(state.pendingChanges)
@@ -416,56 +420,9 @@ private fun HyperGoAppContent(
                         }
                     }
 
-                    // Layers above: one per open page (100% opaque Folme push/pop in Miuix, zero alpha fade)
-                    val enterTransition = if (isMiuix) {
-                        slideInHorizontally(
-                            animationSpec = folmeSpring(
-                                damping = 0.92f,
-                                response = 0.30f,
-                                visibilityThreshold = IntOffset.VisibilityThreshold
-                            ),
-                            initialOffsetX = { fullW -> pushDirection * fullW }
-                        )
-                    } else if (state.predictiveBackEnabled) {
-                        slideInHorizontally(
-                            animationSpec = folmeSpring(
-                                damping = 0.9f,
-                                response = 0.32f,
-                                visibilityThreshold = IntOffset.VisibilityThreshold
-                            ),
-                            initialOffsetX = { fullW -> pushDirection * (fullW * 0.94f).toInt() }
-                        ) + fadeIn(animationSpec = tween(durationMillis = 130, easing = SinOutEasing))
-                    } else {
-                        slideInHorizontally(
-                            animationSpec = tween(durationMillis = 240, easing = SinOutEasing),
-                            initialOffsetX = { fullW -> pushDirection * fullW }
-                        ) + fadeIn(animationSpec = tween(durationMillis = 180, easing = SinOutEasing))
-                    }
-
-                    val exitTransition = if (isMiuix) {
-                        slideOutHorizontally(
-                            animationSpec = folmeSpring(
-                                damping = 0.92f,
-                                response = 0.30f,
-                                visibilityThreshold = IntOffset.VisibilityThreshold
-                            ),
-                            targetOffsetX = { fullW -> pushDirection * fullW }
-                        )
-                    } else if (state.predictiveBackEnabled) {
-                        slideOutHorizontally(
-                            animationSpec = folmeSpring(
-                                damping = 0.9f,
-                                response = 0.32f,
-                                visibilityThreshold = IntOffset.VisibilityThreshold
-                            ),
-                            targetOffsetX = { fullW -> pushDirection * (fullW * 0.94f).toInt() }
-                        ) + fadeOut(animationSpec = tween(durationMillis = 120, easing = SinOutEasing))
-                    } else {
-                        slideOutHorizontally(
-                            animationSpec = tween(durationMillis = 240, easing = SinOutEasing),
-                            targetOffsetX = { fullW -> pushDirection * fullW }
-                        ) + fadeOut(animationSpec = tween(durationMillis = 180, easing = SinOutEasing))
-                    }
+                    // Layers above: one per open page, always opaque
+                    val enterTransition = slideInHorizontally(HyperGoMotion.page(IntOffset.VisibilityThreshold)) { pushDirection * it }
+                    val exitTransition = slideOutHorizontally(HyperGoMotion.page(IntOffset.VisibilityThreshold)) { pushDirection * it }
 
                     val restoredPages = remember { state.pageStack }
                     pageLayers.forEach { page ->
@@ -476,11 +433,16 @@ private fun HyperGoAppContent(
                             val visibility = remember { MutableTransitionState(page in restoredPages && !layersStarted) }
                             visibility.targetState = depth >= 0
                             LaunchedEffect(visibility.isIdle, visibility.currentState, isTop) {
-                                if (visibility.isIdle && !visibility.currentState) pageLayers -= page
+                                if (visibility.isIdle && !visibility.currentState) {
+                                    pageLayers -= page
+                                    backGesture.forget(page)
+                                }
                                 if (visibility.isIdle && visibility.currentState && isTop) settledPage = page
                                 // It slides in again the next time, over a page that has to be there.
                                 if (!isTop && settledPage == page) settledPage = null
                             }
+                            // Opened again while it was still sliding away.
+                            LaunchedEffect(depth >= 0) { if (depth >= 0) backGesture.putBack(page) }
                             AnimatedVisibility(
                                 visibleState = visibility,
                                 enter = enterTransition,
@@ -492,26 +454,30 @@ private fun HyperGoAppContent(
                                     MaterialTheme.colorScheme.background
                                 }
 
+                                val leaving = transition.animateFloat({ HyperGoMotion.page() }, "leaving") {
+                                    if (it == EnterExitState.PostExit) 1f else 0f
+                                }
                                 Box(
                                     modifier = Modifier
                                         .fillMaxSize()
                                         // Keeps touches away from the screens underneath.
                                         .pointerInput(Unit) {}
                                         .graphicsLayer {
-                                            val progress = if (isTop) gestureProgress() else 0f
+                                            val progress = backGesture.progressOf(page)
                                             if (progress > 0.001f) {
-                                                val dir = if (backSwipeEdge == BackEventCompat.EDGE_RIGHT) -1f else 1f
+                                                val dir = if (backGesture.isFromRight(page)) -1f else 1f
                                                 val s = 1f - 0.06f * progress
                                                 scaleX = s
                                                 scaleY = s
-                                                translationX = dir * size.width * 0.16f * progress
+                                                // It leaves to the same side, whichever edge the finger came from.
+                                                translationX = dir * size.width * 0.16f * progress * (1f - leaving.value)
                                                 shadowElevation = 18f * (1f - progress * 0.3f)
                                             } else {
                                                 shadowElevation = 16f
                                             }
                                         }
                                         .graphicsLayer {
-                                            val progress = if (isTop) gestureProgress() else 0f
+                                            val progress = backGesture.progressOf(page)
                                             clip = progress > 0.001f
                                             if (clip) shape = HyperGoSquircleShape((20f * progress).dp)
                                         }
@@ -532,7 +498,7 @@ private fun HyperGoAppContent(
                                         HyperGoSubPageScaffold(
                                             title = stringResource(state.importDraft?.takeIf { page == HyperGoSubPage.IMPORT_SETTINGS }?.titleRes ?: page.titleRes),
                                             flymeStyle = page == HyperGoSubPage.FLYME || page.flymeDetail,
-                                            onBack = viewModel::navigateBack,
+                                            onBack = { viewModel.navigateBack() },
                                             onResetPage = { pendingResetSubPage = page }.takeIf { SettingCatalog.canReset(page) },
                                             onPin = { pinSheetPage = page }.takeIf { page in HomeCategory.settingPages },
                                             isPinned = state.pinned.any { it.page == page },
@@ -562,15 +528,8 @@ private fun HyperGoAppContent(
                     SideEffect { layersStarted = true }
 
                     // Composed after everything that is below the open page, so that this page goes first.
-                    if (state.activeSubPage != null) {
-                        PageBackHandler(
-                            showsPreview = state.predictiveBackEnabled,
-                            onProgress = { progress, edge ->
-                                predictiveBackProgress = progress
-                                if (edge != null) backSwipeEdge = edge
-                            },
-                            onBack = viewModel::navigateBack
-                        )
+                    if (topPage != null) {
+                        PageBackHandler(topPage, state.predictiveBackEnabled, backGesture, viewModel::navigateBack)
                     }
 
                     if (!isMiuix) {
@@ -598,9 +557,10 @@ private fun HyperGoAppContent(
                     show = showPresetsSheet,
                     config = state.config,
                     onDismiss = { showPresetsSheet = false },
+                    onClosed = onSheetClosed,
                     onSelectPreset = { preset ->
                         showPresetsSheet = false
-                        viewModel.openPreset(preset)
+                        afterSheet = { viewModel.openPreset(preset) }
                     }
                 )
 
@@ -640,10 +600,11 @@ private fun HyperGoAppContent(
                     restartInProgress = state.restartInProgress,
                     restartResult = state.restartResult,
                     onDismiss = { showPendingSheet = false },
+                    onClosed = onSheetClosed,
                     onRestart = viewModel::restartScopes,
                     onRebootPhone = {
                         showPendingSheet = false
-                        pendingConfirmRestart = RestartTarget.REBOOT
+                        afterSheet = { pendingConfirmRestart = RestartTarget.REBOOT }
                     },
                     onClear = viewModel::clearPendingChanges
                 )

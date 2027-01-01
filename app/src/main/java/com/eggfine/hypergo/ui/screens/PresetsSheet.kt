@@ -22,12 +22,14 @@ internal fun PresetsSelectionSheet(
     show: Boolean,
     config: ConfigSnapshot,
     onDismiss: () -> Unit,
+    onClosed: () -> Unit,
     onSelectPreset: (HyperGoPreset) -> Unit
 ) {
     HyperGoBottomSheet(
         show = show,
         title = stringResource(R.string.recommended_presets),
-        onDismiss = onDismiss
+        onDismiss = onDismiss,
+        onClosed = onClosed
     ) {
         HyperGoPreset.entries.forEach { preset ->
             HyperGoCard {
