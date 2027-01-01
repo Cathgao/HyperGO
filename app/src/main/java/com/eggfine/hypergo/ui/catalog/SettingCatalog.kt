@@ -666,6 +666,7 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
         switch(R.string.fly_hover, { hover }, { copy(hover = it) })
         within(R.string.fly_hover, { hover }) {
             entry(R.string.fly_drop, { drop }, { copy(drop = it) }) { "$it%" }
+            entry(R.string.fly_hover_time, { duration }, { copy(duration = it) }) { "$it ms" }
             switch(R.string.fly_return, { returnOnTap }, { copy(returnOnTap = it) })
         }
         switch(R.string.fly_light, { light }, { copy(light = it) })
@@ -684,9 +685,10 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
         entry(R.string.fly_index_size, { indexIconSize }, { copy(indexIconSize = it) }) { "$it dp" }
         entry(R.string.fly_dim, { dim }, { copy(dim = it) }) { "$it%" }
         entry(R.string.fly_accent, { accent }, { copy(accent = it) }) { rgb(it) }
-        entry(R.string.fly_backdrop, { backdrop }, { copy(backdrop = it) }) { rgb(it) }
+        within(R.string.fly_dim, { dim > 0 }) {
+            entry(R.string.fly_backdrop, { backdrop }, { copy(backdrop = it) }) { rgb(it) }
+        }
         entry(R.string.fly_round, { roundness }, { copy(roundness = it) }) { "$it%" }
-        entry(R.string.fly_hover_time, { duration }, { copy(duration = it) }) { "$it ms" }
         entry(R.string.fly_panel_speed, { speed }, { copy(speed = it) }) { "$it%" }
         switch(R.string.mback_haptics, { haptics }, { copy(haptics = it) }, group = R.string.fly_style)
         switch(R.string.fly_rings_others, { ringOthers }, { copy(ringOthers = it) })
