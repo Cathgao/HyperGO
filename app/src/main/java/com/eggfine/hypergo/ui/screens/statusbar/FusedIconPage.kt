@@ -48,6 +48,7 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoCard
 import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
 import com.eggfine.hypergo.ui.designsystem.HyperGoDropdownItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoPageList
+import com.eggfine.hypergo.ui.designsystem.HyperGoReveal
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.HyperGoSliderItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoStatusBarLivePreview
@@ -198,14 +199,14 @@ fun FusedIconPage(
                 }
                 HyperGoDivider()
                 Amount(R.string.fused_size, style.size, FusedIconStyle.SIZE, 100) { v -> change { it.copy(size = v) } }
-                if (style.hasWifiSign) {
+                HyperGoReveal(style.hasWifiSign) {
                     HyperGoDivider()
                     Amount(R.string.fused_wifi_size, style.wifiSize, FusedIconStyle.WIFI_SIZE, 100) { v ->
                         if (Sample.entries[sample].state.wifi == null) sample = Sample.WIFI.ordinal
                         change { it.copy(wifiSize = v) }
                     }
                 }
-                if (style.showsType) {
+                HyperGoReveal(style.showsType) {
                     HyperGoDivider()
                     Amount(R.string.fused_type_size, style.typeSize, FusedIconStyle.TYPE_SIZE, 100) { v ->
                         // With Wi-Fi the sign stands where the text would be.
@@ -215,7 +216,7 @@ fun FusedIconPage(
                 }
                 HyperGoDivider()
                 Amount(R.string.fused_stroke, style.stroke, FusedIconStyle.STROKE, 10) { v -> change { it.copy(stroke = v) } }
-                if (style.shape == FusedShape.PILL) {
+                HyperGoReveal(style.shape == FusedShape.PILL) {
                     HyperGoDivider()
                     Amount(R.string.fused_length, style.length, FusedIconStyle.LENGTH, 185) { v -> change { it.copy(length = v) } }
                 }
@@ -231,7 +232,7 @@ fun FusedIconPage(
             HyperGoSectionTitle(stringResource(R.string.fused_content))
             HyperGoCard {
                 Choice(R.string.fused_edge, FusedLine.entries, style.edge, { it.labelRes }) { v -> change { it.copy(edge = v) } }
-                if (style.shape == FusedShape.DOUBLE) {
+                HyperGoReveal(style.shape == FusedShape.DOUBLE) {
                     HyperGoDivider()
                     Choice(R.string.fused_inner, FusedLine.entries, style.inner, { it.labelRes }) { v -> change { it.copy(inner = v) } }
                 }
@@ -398,13 +399,16 @@ private fun OwnColor(
             if (enabled) onChange(last, lastOnLight) else onChange(null, null)
         }
     )
-    if (value != null) {
+    HyperGoReveal(value != null) {
         HyperGoDivider()
+        // The color stays on the row until it is gone.
+        val color = value ?: last
+        val colorOnLight = if (value != null) onLight else lastOnLight
         fun colorOf(code: String) = parseColorCode(code)?.let { it.toArgb() and 0xFFFFFF }
         HyperGoBackgroundColorItem(
             title = stringResource(colorTitle),
-            value = "#%06X".format(null, value),
-            onLight = onLight?.let { "#%06X".format(null, it) },
+            value = "#%06X".format(null, color),
+            onLight = colorOnLight?.let { "#%06X".format(null, it) },
             defaultValue = "#%06X".format(null, default)
         ) { code, light -> colorOf(code)?.let { onChange(it, light?.let(::colorOf)) } }
     }

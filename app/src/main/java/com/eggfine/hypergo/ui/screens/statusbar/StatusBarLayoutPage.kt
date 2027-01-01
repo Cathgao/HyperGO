@@ -41,6 +41,7 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoDraggableReorderList
 import com.eggfine.hypergo.ui.designsystem.HyperGoDropdownItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoFold
 import com.eggfine.hypergo.ui.designsystem.HyperGoPageList
+import com.eggfine.hypergo.ui.designsystem.HyperGoReveal
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.HyperGoSegmentedTabs
 import com.eggfine.hypergo.ui.designsystem.HyperGoSliderItem
@@ -160,7 +161,7 @@ fun StatusBarLayoutPage(
                     checked = config.notifTwoLines,
                     onCheckedChange = { v -> onUpdate { it.copy(notifTwoLines = v) } }
                 )
-                if (config.notifTwoLines) {
+                HyperGoReveal(config.notifTwoLines) {
                     HyperGoDivider()
                     HyperGoSliderItem(
                         title = stringResource(R.string.notif_icon_size),
@@ -223,7 +224,7 @@ fun IconArrangementPage(
                     checked = config.iconCustomOrderEnabled,
                     onCheckedChange = { v -> onUpdate { it.copy(iconCustomOrderEnabled = v) } }
                 )
-                if (config.iconCustomOrderEnabled) {
+                HyperGoReveal(config.iconCustomOrderEnabled) {
                     HyperGoDivider()
                     HyperGoSwitchItem(
                         title = stringResource(R.string.move_invisible_icons_forward_automatically),
@@ -237,7 +238,7 @@ fun IconArrangementPage(
                         trailingText = if (expandOrder) stringResource(R.string.collapse) else stringResource(R.string.expand),
                         onClick = { expandOrder = !expandOrder }
                     )
-                    if (expandOrder) {
+                    HyperGoReveal(expandOrder) {
                         val reorderItems = remember(config.iconCustomOrder, slotLabelMap) {
                             config.iconCustomOrder.map { slot -> slot to (slotLabelMap[slot] ?: slot) }
                         }
@@ -279,7 +280,7 @@ fun IconArrangementPage(
                     checked = config.leftContainerEnabled,
                     onCheckedChange = { v -> onUpdate { it.copy(leftContainerEnabled = v) } }
                 )
-                if (config.leftContainerEnabled) {
+                HyperGoReveal(config.leftContainerEnabled) {
                     HyperGoDivider()
                     HyperGoSwitchItem(
                         title = stringResource(R.string.only_when_unlocked),
@@ -316,7 +317,7 @@ fun IconArrangementPage(
                     checked = config.compoundIconEnabled,
                     onCheckedChange = { v -> onUpdate { it.copy(compoundIconEnabled = v) } }
                 )
-                if (config.compoundIconEnabled) {
+                HyperGoReveal(config.compoundIconEnabled) {
                     val compoundItems = config.compoundIconPriority.map { slot ->
                         slot to (StatusBarCatalog.compoundSlotLabels[slot]?.let { stringResource(it) } ?: slot)
                     }

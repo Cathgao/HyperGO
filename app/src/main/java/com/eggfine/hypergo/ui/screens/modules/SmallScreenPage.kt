@@ -36,6 +36,7 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoColorItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
 import com.eggfine.hypergo.ui.designsystem.HyperGoDropdownItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoPageList
+import com.eggfine.hypergo.ui.designsystem.HyperGoReveal
 import com.eggfine.hypergo.ui.designsystem.HyperGoSliderItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
 import com.eggfine.hypergo.ui.designsystem.LocalIsDarkTheme
@@ -71,74 +72,77 @@ fun SmallScreenPage(
             }
             Spacer(Modifier.height(6.dp))
         }
-        if (!mode.enabled) return@HyperGoPageList
 
-        if (!config.flyme.hover) item {
-            HyperGoCard {
-                HyperGoDropdownItem(
-                    title = stringResource(R.string.small_screen_side),
-                    summary = if (mode.side == OneHandedConfig.SIDE_FOLLOW) stringResource(R.string.small_screen_side_follow_summary) else null,
-                    options = listOf(
-                        stringResource(R.string.small_screen_side_follow), stringResource(R.string.zone_bottom_left), stringResource(R.string.zone_bottom_right)
-                    ),
-                    selectedIndex = mode.side,
-                    onSelectedIndexChange = { v -> onUpdate.oneHanded { it.copy(side = v) } }
-                )
-                HyperGoDivider()
-                HyperGoSliderItem(
-                    title = stringResource(R.string.small_screen_size),
-                    value = mode.scale.toFloat(),
-                    valueRange = OneHandedConfig.SCALE.first.toFloat()..OneHandedConfig.SCALE.last.toFloat(),
-                    defaultValue = 72f,
-                    unitSuffix = "%",
-                    isInteger = true,
-                    valueLabel = { "${it.roundToInt()}%" },
-                    onLiveValueChange = { v -> onUpdate.oneHanded { it.copy(scale = v.roundToInt()) } },
-                    onValueChangeFinished = { v -> onUpdate.oneHanded { it.copy(scale = v.roundToInt()) } }
-                )
-                HyperGoDivider()
-                HyperGoSliderItem(
-                    title = stringResource(R.string.small_screen_margin),
-                    value = mode.marginDp.toFloat(),
-                    valueRange = OneHandedConfig.MARGIN.first.toFloat()..OneHandedConfig.MARGIN.last.toFloat(),
-                    defaultValue = 0f,
-                    unitSuffix = "dp",
-                    isInteger = true,
-                    valueLabel = { "${it.roundToInt()} dp" },
-                    onLiveValueChange = { v -> onUpdate.oneHanded { it.copy(marginDp = v.roundToInt()) } },
-                    onValueChangeFinished = { v -> onUpdate.oneHanded { it.copy(marginDp = v.roundToInt()) } }
-                )
+        item {
+            HyperGoReveal(mode.enabled && !config.flyme.hover) {
+                HyperGoCard {
+                    HyperGoDropdownItem(
+                        title = stringResource(R.string.small_screen_side),
+                        summary = if (mode.side == OneHandedConfig.SIDE_FOLLOW) stringResource(R.string.small_screen_side_follow_summary) else null,
+                        options = listOf(
+                            stringResource(R.string.small_screen_side_follow), stringResource(R.string.zone_bottom_left), stringResource(R.string.zone_bottom_right)
+                        ),
+                        selectedIndex = mode.side,
+                        onSelectedIndexChange = { v -> onUpdate.oneHanded { it.copy(side = v) } }
+                    )
+                    HyperGoDivider()
+                    HyperGoSliderItem(
+                        title = stringResource(R.string.small_screen_size),
+                        value = mode.scale.toFloat(),
+                        valueRange = OneHandedConfig.SCALE.first.toFloat()..OneHandedConfig.SCALE.last.toFloat(),
+                        defaultValue = 72f,
+                        unitSuffix = "%",
+                        isInteger = true,
+                        valueLabel = { "${it.roundToInt()}%" },
+                        onLiveValueChange = { v -> onUpdate.oneHanded { it.copy(scale = v.roundToInt()) } },
+                        onValueChangeFinished = { v -> onUpdate.oneHanded { it.copy(scale = v.roundToInt()) } }
+                    )
+                    HyperGoDivider()
+                    HyperGoSliderItem(
+                        title = stringResource(R.string.small_screen_margin),
+                        value = mode.marginDp.toFloat(),
+                        valueRange = OneHandedConfig.MARGIN.first.toFloat()..OneHandedConfig.MARGIN.last.toFloat(),
+                        defaultValue = 0f,
+                        unitSuffix = "dp",
+                        isInteger = true,
+                        valueLabel = { "${it.roundToInt()} dp" },
+                        onLiveValueChange = { v -> onUpdate.oneHanded { it.copy(marginDp = v.roundToInt()) } },
+                        onValueChangeFinished = { v -> onUpdate.oneHanded { it.copy(marginDp = v.roundToInt()) } }
+                    )
+                }
+                Spacer(Modifier.height(6.dp))
             }
-            Spacer(Modifier.height(6.dp))
         }
 
         item {
-            HyperGoCard {
-                HyperGoDropdownItem(
-                    title = stringResource(R.string.small_screen_background),
-                    options = listOf(stringResource(R.string.small_screen_wallpaper), stringResource(R.string.small_screen_plain)),
-                    selectedIndex = mode.background,
-                    onSelectedIndexChange = { v -> onUpdate.oneHanded { it.copy(background = v) } }
-                )
-                if (mode.background == OneHandedConfig.BACKGROUND_COLOR) {
-                    HyperGoDivider()
-                    HyperGoColorItem(
-                        title = stringResource(R.string.small_screen_color),
-                        value = "#%06X".format(null, mode.backgroundColor),
-                        defaultValue = "#000000"
-                    ) { code -> parseColorCode(code)?.let { color -> onUpdate.oneHanded { it.copy(backgroundColor = color.toArgb() and 0xFFFFFF) } } }
-                }
-                if (!config.flyme.hover) {
-                    HyperGoDivider()
-                    HyperGoSwitchItem(
-                        title = stringResource(R.string.small_screen_keep),
-                        summary = stringResource(R.string.small_screen_keep_summary),
-                        checked = mode.keepOnSwitch,
-                        onCheckedChange = { v -> onUpdate.oneHanded { it.copy(keepOnSwitch = v) } }
+            HyperGoReveal(mode.enabled) {
+                HyperGoCard {
+                    HyperGoDropdownItem(
+                        title = stringResource(R.string.small_screen_background),
+                        options = listOf(stringResource(R.string.small_screen_wallpaper), stringResource(R.string.small_screen_plain)),
+                        selectedIndex = mode.background,
+                        onSelectedIndexChange = { v -> onUpdate.oneHanded { it.copy(background = v) } }
                     )
+                    HyperGoReveal(mode.background == OneHandedConfig.BACKGROUND_COLOR) {
+                        HyperGoDivider()
+                        HyperGoColorItem(
+                            title = stringResource(R.string.small_screen_color),
+                            value = "#%06X".format(null, mode.backgroundColor),
+                            defaultValue = "#000000"
+                        ) { code -> parseColorCode(code)?.let { color -> onUpdate.oneHanded { it.copy(backgroundColor = color.toArgb() and 0xFFFFFF) } } }
+                    }
+                    HyperGoReveal(!config.flyme.hover) {
+                        HyperGoDivider()
+                        HyperGoSwitchItem(
+                            title = stringResource(R.string.small_screen_keep),
+                            summary = stringResource(R.string.small_screen_keep_summary),
+                            checked = mode.keepOnSwitch,
+                            onCheckedChange = { v -> onUpdate.oneHanded { it.copy(keepOnSwitch = v) } }
+                        )
+                    }
                 }
+                Spacer(Modifier.height(6.dp))
             }
-            Spacer(Modifier.height(6.dp))
         }
     }
 }

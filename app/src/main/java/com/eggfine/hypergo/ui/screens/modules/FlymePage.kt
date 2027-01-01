@@ -101,7 +101,7 @@ fun FlymePage(
                     onUpdate { it.copy(gestureNav = it.gestureNav.copy(mBackEnabled = value)) }
                 }
             }
-            if (config.gestureNav.mBackEnabled) {
+            HyperGoReveal(config.gestureNav.mBackEnabled) {
                 HyperGoFlymeSection(stringResource(R.string.fly_nav_actions))
                 MBackCard(config.gestureNav, onUpdate)
             }
@@ -110,7 +110,7 @@ fun FlymePage(
             Feature(R.string.fly_corner, R.string.fly_corner_hint, f.corners,
                 { v -> edit { it.copy(corners = v) } }) {
                 var previewRight by rememberSaveable(f.cornerSide) { mutableStateOf(f.cornerSide == 2) }
-                if (f.cornerSide == 0) {
+                HyperGoReveal(f.cornerSide == 0) {
                     FlymeTabs(listOf(stringResource(R.string.fly_left), stringResource(R.string.fly_right)), if (previewRight) 1 else 0) { previewRight = it == 1 }
                 }
                 PalettePreview(catalog, f, FlymeEdge.Kind.CORNER, previewRight)
@@ -118,8 +118,8 @@ fun FlymePage(
                 Number(R.string.fly_corner_size, f.cornerSize, 24..84, 44, "dp") { v -> edit { it.copy(cornerSize = v) } }
                 Number(R.string.fly_corner_distance, f.cornerDistance, 24..96, 50, "dp") { v -> edit { it.copy(cornerDistance = v) } }
                 Apps(R.string.fly_apps, R.string.fly_apps_hint, f.leftApps) { v -> edit { it.copy(leftApps = v) } }
-                if (f.cornerSide != 1) Apps(R.string.fly_right_apps, R.string.fly_right_hint, f.rightApps) { v ->
-                    edit { it.copy(rightApps = v) }
+                HyperGoReveal(f.cornerSide != 1) {
+                    Apps(R.string.fly_right_apps, R.string.fly_right_hint, f.rightApps) { v -> edit { it.copy(rightApps = v) } }
                 }
             }
         }
@@ -129,7 +129,7 @@ fun FlymePage(
                     edit { it.copy(light = v) }
                 }
             }
-            if (f.light) {
+            HyperGoReveal(f.light) {
                 HyperGoFlymeSection(stringResource(R.string.fly_scenes))
                 SceneChooser(f.scenes) { scenes -> edit { it.copy(scenes = scenes) } }
                 HyperGoFlymeSection(stringResource(R.string.fly_rules))
@@ -150,7 +150,7 @@ fun FlymePage(
                     selectedIndex = config.oneHanded.background,
                     onSelectedIndexChange = { v -> onUpdate.oneHanded { it.copy(background = v) } }
                 )
-                if (config.oneHanded.background == OneHandedConfig.BACKGROUND_COLOR) {
+                HyperGoReveal(config.oneHanded.background == OneHandedConfig.BACKGROUND_COLOR) {
                     ColorRow(R.string.small_screen_color, config.oneHanded.backgroundColor, 0) { color ->
                         onUpdate.oneHanded { it.copy(backgroundColor = color) }
                     }
@@ -161,15 +161,15 @@ fun FlymePage(
             Feature(R.string.fly_index, R.string.fly_index_hint, f.index,
                 { v -> edit { it.copy(index = v) } }) {
                 var previewRight by rememberSaveable(f.indexSide) { mutableStateOf(f.indexSide != 1) }
-                if (f.indexSide == 0) {
+                HyperGoReveal(f.indexSide == 0) {
                     FlymeTabs(listOf(stringResource(R.string.fly_left), stringResource(R.string.fly_right)), if (previewRight) 1 else 0) { previewRight = it == 1 }
                 }
                 PalettePreview(catalog, f, FlymeEdge.Kind.INDEX, previewRight)
                 HighlightGroup(R.string.fly_index) { Side(f.indexSide) { v -> edit { it.copy(indexSide = v) } } }
                 Number(R.string.fly_edge_width, f.edgeWidth, 8..36, 17, "dp") { v -> edit { it.copy(edgeWidth = v) } }
                 Apps(R.string.fly_pin, R.string.fly_pin_hint, f.favorites) { v -> edit { it.copy(favorites = v) } }
-                if (f.indexSide != 1) Apps(R.string.fly_pin_right, R.string.fly_right_hint, f.rightFavorites) { v ->
-                    edit { it.copy(rightFavorites = v) }
+                HyperGoReveal(f.indexSide != 1) {
+                    Apps(R.string.fly_pin_right, R.string.fly_right_hint, f.rightFavorites) { v -> edit { it.copy(rightFavorites = v) } }
                 }
                 FlymeToggle(title = stringResource(R.string.fly_hold), checked = f.holdForWindow,
                     onCheckedChange = { v -> edit { it.copy(holdForWindow = v) } })
@@ -207,7 +207,9 @@ fun FlymePage(
                 Number(R.string.fly_icon, f.iconSize, 32..56, 44, "dp") { v -> edit { it.copy(iconSize = v) } }
                 Number(R.string.fly_index_size, f.indexIconSize, 32..60, 50, "dp") { v -> edit { it.copy(indexIconSize = v) } }
                 Number(R.string.fly_dim, f.dim, 0..100, 0, "%") { v -> edit { it.copy(dim = v) } }
-                if (f.dim > 0) ColorRow(R.string.fly_backdrop, f.backdrop, FlymeConfig().backdrop) { v -> edit { it.copy(backdrop = v) } }
+                HyperGoReveal(f.dim > 0) {
+                    ColorRow(R.string.fly_backdrop, f.backdrop, FlymeConfig().backdrop) { v -> edit { it.copy(backdrop = v) } }
+                }
                 Number(R.string.fly_panel_speed, f.speed, 50..200, 100, "%") { v -> edit { it.copy(speed = v) } }
             }
         }
@@ -224,7 +226,7 @@ private fun Feature(
             FlymeToggle(title = stringResource(title), summary = stringResource(hint), checked = enabled, onCheckedChange = switch)
         }
     }
-    if (enabled) {
+    HyperGoReveal(enabled) {
         FlymeGroup { content() }
     }
 }

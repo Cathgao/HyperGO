@@ -36,6 +36,7 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoDialogTextField
 import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
 import com.eggfine.hypergo.ui.designsystem.HyperGoInfoRow
 import com.eggfine.hypergo.ui.designsystem.HyperGoPageList
+import com.eggfine.hypergo.ui.designsystem.HyperGoReveal
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.HyperGoSliderItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
@@ -70,7 +71,7 @@ fun AdvancedToolsPage(
                     checked = eng.safeModeFuseEnabled,
                     onCheckedChange = { v -> onUpdateEngineering { it.copy(safeModeFuseEnabled = v) } }
                 )
-                if (eng.safeModeFuseEnabled) {
+                HyperGoReveal(eng.safeModeFuseEnabled) {
                     HyperGoDivider()
                     HyperGoSliderItem(
                         title = stringResource(R.string.fuse_threshold),

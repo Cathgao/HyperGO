@@ -35,6 +35,7 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
 import com.eggfine.hypergo.ui.designsystem.HyperGoDropdownItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoModalDialog
 import com.eggfine.hypergo.ui.designsystem.HyperGoPageList
+import com.eggfine.hypergo.ui.designsystem.HyperGoReveal
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.HyperGoSliderItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
@@ -708,7 +709,7 @@ fun SystemSettingsPage(
                     checked = config.settingsStorage.injectSettingsEntry,
                     onCheckedChange = { v -> onUpdate.settingsStorage { it.copy(injectSettingsEntry = v) } }
                 )
-                if (config.settingsStorage.injectSettingsEntry) {
+                HyperGoReveal(config.settingsStorage.injectSettingsEntry) {
                     HyperGoDivider()
                     HyperGoTextInputItem(
                         title = stringResource(R.string.entry_title),

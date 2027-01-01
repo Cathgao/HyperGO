@@ -66,6 +66,7 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoDialogButton
 import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
 import com.eggfine.hypergo.ui.designsystem.HyperGoDropdownItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoPageList
+import com.eggfine.hypergo.ui.designsystem.HyperGoReveal
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.HyperGoSliderItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoStatusBarLivePreview
@@ -301,7 +302,7 @@ private fun ItemSettings(
                     checked = config.hasClockStyle,
                     onCheckedChange = { isOn -> onUpdate { it.withClockStyle(isOn, DateFormat.is24HourFormat(context)) } }
                 )
-                if (config.hasClockStyle) {
+                HyperGoReveal(config.hasClockStyle) {
                     HyperGoDivider()
                     SegmentTextEditor(config.clockSegments, config.batteryDetailCurrentRatio) { code -> onUpdate { it.copy(clockSegments = code) } }
                 }

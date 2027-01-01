@@ -83,6 +83,7 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
 import com.eggfine.hypergo.ui.designsystem.HyperGoDropdownItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoModalDialog
 import com.eggfine.hypergo.ui.designsystem.HyperGoPageList
+import com.eggfine.hypergo.ui.designsystem.HyperGoReveal
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.HyperGoSliderItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
@@ -180,7 +181,7 @@ fun MyDevicePage(
                     selectedIndex = style.titleMode,
                     onSelectedIndexChange = { v -> update { copy(titleMode = v) } }
                 )
-                if (style.titleMode == MyDeviceConfig.TITLE_TEXT) {
+                HyperGoReveal(style.titleMode == MyDeviceConfig.TITLE_TEXT) {
                     HyperGoDivider()
                     TextRow(R.string.my_device_title_text, style.titleText, "Xiaomi HyperOS") { v -> update { copy(titleText = v) } }
                     HyperGoDivider()
@@ -201,7 +202,7 @@ fun MyDevicePage(
                         selectedIndex = style.titleEffect,
                         onSelectedIndexChange = { v -> update { copy(titleEffect = v) } }
                     )
-                    if (style.titleEffect == MyDeviceConfig.EFFECT_GRADIENT || style.titleEffect == MyDeviceConfig.EFFECT_SHEEN) {
+                    HyperGoReveal(style.titleEffect == MyDeviceConfig.EFFECT_GRADIENT || style.titleEffect == MyDeviceConfig.EFFECT_SHEEN) {
                         HyperGoDivider()
                         ColorRow(R.string.my_device_color_start, style.titleColorStart, MyDeviceConfig().titleColorStart) { v ->
                             update { copy(titleColorStart = v) }
@@ -218,7 +219,7 @@ fun MyDevicePage(
                         onCheckedChange = { v -> update { copy(titleTwoLines = v) } }
                     )
                 }
-                if (style.titleMode == MyDeviceConfig.TITLE_IMAGE) {
+                HyperGoReveal(style.titleMode == MyDeviceConfig.TITLE_IMAGE) {
                     HyperGoDivider()
                     HyperGoActionItem(
                         title = stringResource(R.string.my_device_choose_picture),
@@ -227,7 +228,7 @@ fun MyDevicePage(
                         onClick = { pickImage(MyDeviceConfig.REMOTE_FILE_TITLE) }
                     )
                 }
-                if (style.titleMode == MyDeviceConfig.TITLE_TEXT || style.titleMode == MyDeviceConfig.TITLE_IMAGE) {
+                HyperGoReveal(style.titleMode == MyDeviceConfig.TITLE_TEXT || style.titleMode == MyDeviceConfig.TITLE_IMAGE) {
                     HyperGoDivider()
                     HyperGoSliderItem(
                         title = stringResource(R.string.my_device_size),
@@ -253,7 +254,7 @@ fun MyDevicePage(
                     checked = style.hideVersion,
                     onCheckedChange = { v -> update { copy(hideVersion = v) } }
                 )
-                if (!style.hideVersion) {
+                HyperGoReveal(!style.hideVersion) {
                     HyperGoDivider()
                     TextRow(R.string.my_device_version_text, style.versionText) { v -> update { copy(versionText = v) } }
                 }
@@ -263,7 +264,7 @@ fun MyDevicePage(
                     checked = style.hideUpdateButton,
                     onCheckedChange = { v -> update { copy(hideUpdateButton = v) } }
                 )
-                if (!style.hideUpdateButton) {
+                HyperGoReveal(!style.hideUpdateButton) {
                     HyperGoDivider()
                     TextRow(R.string.my_device_update_text, style.updateButtonText) { v -> update { copy(updateButtonText = v) } }
                 }
@@ -286,7 +287,7 @@ fun MyDevicePage(
                 when (style.backgroundMode) {
                     MyDeviceConfig.BACKGROUND_COLORS, MyDeviceConfig.BACKGROUND_SCENE -> {
                         val isScene = style.backgroundMode == MyDeviceConfig.BACKGROUND_SCENE
-                        if (isScene) {
+                        HyperGoReveal(isScene) {
                             HyperGoDivider()
                             HyperGoDropdownItem(
                                 title = stringResource(R.string.device_scene_kind),
@@ -385,7 +386,7 @@ fun MyDevicePage(
                     checked = style.tiles,
                     onCheckedChange = { v -> update { copy(tiles = v) } }
                 )
-                if (style.cardStyle == MyDeviceConfig.CARD_SOLID) {
+                HyperGoReveal(style.cardStyle == MyDeviceConfig.CARD_SOLID) {
                     HyperGoDivider()
                     HyperGoSliderItem(
                         title = stringResource(R.string.my_device_card_opacity),
@@ -432,7 +433,7 @@ fun MyDevicePage(
                 TextRow(R.string.my_device_storage, style.storage) { v -> update { copy(storage = v) } }
                 HyperGoDivider()
                 TextRow(R.string.my_device_os_version, style.osVersion) { v -> update { copy(osVersion = v) } }
-                if (!style.hideSpecs) {
+                HyperGoReveal(!style.hideSpecs) {
                     HyperGoDivider()
                     TextRow(R.string.my_device_specs_name, style.specsName) { v -> update { copy(specsName = v) } }
                     HyperGoDivider()

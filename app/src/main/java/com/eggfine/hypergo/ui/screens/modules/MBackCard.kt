@@ -52,38 +52,36 @@ import kotlinx.coroutines.delay
 @Composable
 internal fun MBackCard(nav: GestureNavConfig, onUpdate: UpdateSystem) = HyperGoFlymeTheme {
     FlymeGroup {
-        if (nav.mBackEnabled) {
-            MBackPreview(nav)
-            ActionRows(KeyTrigger.MBACK_TAP, nav.mBackTap, { v -> onUpdate.gestureNav { it.copy(mBackTap = v) } })
-            ActionRows(KeyTrigger.MBACK_HOLD, nav.mBackHold, { v -> onUpdate.gestureNav { it.copy(mBackHold = v) } })
-            FlymeToggle(
-                title = stringResource(R.string.mback_haptics),
-                checked = nav.mBackHaptics,
-                onCheckedChange = { v -> onUpdate.gestureNav { it.copy(mBackHaptics = v) } }
-            )
-            HyperGoSliderItem(
-                title = stringResource(R.string.mback_time),
-                value = nav.mBackHoldMs.toFloat(),
-                valueRange = 200f..1000f, defaultValue = 0f, unitSuffix = "ms", isInteger = true,
-                unsetPosition = nav.copy(mBackHoldMs = 0).mBackTimeout.toFloat(),
-                unsetLabel = LocalResources.current.unsetMBackTime(nav),
-                onValueChangeFinished = { v -> onUpdate.gestureNav { it.copy(mBackHoldMs = if (v < 200f) 0 else v.roundToInt()) } }
-            )
-            HyperGoSliderItem(
-                title = stringResource(R.string.mback_width),
-                value = nav.mBackWidth.toFloat(), valueRange = 48f..140f, defaultValue = 80f,
-                unitSuffix = "dp", isInteger = true, valueLabel = { "${it.roundToInt()} dp" },
-                onValueChangeFinished = { v -> onUpdate.gestureNav { it.copy(mBackWidth = v.roundToInt()) } }
-            )
-            if (nav.mBackTap != KeyTrigger.MBACK_TAP.standard || nav.mBackHold != KeyTrigger.MBACK_HOLD.standard ||
-                !nav.mBackHaptics || nav.mBackWidth != 80 || nav.mBackHoldMs != 0) {
-                val replace = LocalReplaceWithUndo.current
-                FlymeCommand(stringResource(R.string.mback_reset_options)) {
-                    replace(HyperGoApp.str(R.string.setting_restored_to_default, HyperGoApp.str(R.string.mback_title))) {
-                        onUpdate.gestureNav {
-                            it.copy(mBackTap = KeyTrigger.MBACK_TAP.standard, mBackHold = KeyTrigger.MBACK_HOLD.standard,
-                                mBackHaptics = true, mBackHoldMs = 0, mBackWidth = 80)
-                        }
+        MBackPreview(nav)
+        ActionRows(KeyTrigger.MBACK_TAP, nav.mBackTap, { v -> onUpdate.gestureNav { it.copy(mBackTap = v) } })
+        ActionRows(KeyTrigger.MBACK_HOLD, nav.mBackHold, { v -> onUpdate.gestureNav { it.copy(mBackHold = v) } })
+        FlymeToggle(
+            title = stringResource(R.string.mback_haptics),
+            checked = nav.mBackHaptics,
+            onCheckedChange = { v -> onUpdate.gestureNav { it.copy(mBackHaptics = v) } }
+        )
+        HyperGoSliderItem(
+            title = stringResource(R.string.mback_time),
+            value = nav.mBackHoldMs.toFloat(),
+            valueRange = 200f..1000f, defaultValue = 0f, unitSuffix = "ms", isInteger = true,
+            unsetPosition = nav.copy(mBackHoldMs = 0).mBackTimeout.toFloat(),
+            unsetLabel = LocalResources.current.unsetMBackTime(nav),
+            onValueChangeFinished = { v -> onUpdate.gestureNav { it.copy(mBackHoldMs = if (v < 200f) 0 else v.roundToInt()) } }
+        )
+        HyperGoSliderItem(
+            title = stringResource(R.string.mback_width),
+            value = nav.mBackWidth.toFloat(), valueRange = 48f..140f, defaultValue = 80f,
+            unitSuffix = "dp", isInteger = true, valueLabel = { "${it.roundToInt()} dp" },
+            onValueChangeFinished = { v -> onUpdate.gestureNav { it.copy(mBackWidth = v.roundToInt()) } }
+        )
+        if (nav.mBackTap != KeyTrigger.MBACK_TAP.standard || nav.mBackHold != KeyTrigger.MBACK_HOLD.standard ||
+            !nav.mBackHaptics || nav.mBackWidth != 80 || nav.mBackHoldMs != 0) {
+            val replace = LocalReplaceWithUndo.current
+            FlymeCommand(stringResource(R.string.mback_reset_options)) {
+                replace(HyperGoApp.str(R.string.setting_restored_to_default, HyperGoApp.str(R.string.mback_title))) {
+                    onUpdate.gestureNav {
+                        it.copy(mBackTap = KeyTrigger.MBACK_TAP.standard, mBackHold = KeyTrigger.MBACK_HOLD.standard,
+                            mBackHaptics = true, mBackHoldMs = 0, mBackWidth = 80)
                     }
                 }
             }

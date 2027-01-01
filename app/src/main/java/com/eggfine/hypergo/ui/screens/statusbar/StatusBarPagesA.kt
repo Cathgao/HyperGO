@@ -48,6 +48,7 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoClockTokenChips
 import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
 import com.eggfine.hypergo.ui.designsystem.HyperGoDropdownItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoPageList
+import com.eggfine.hypergo.ui.designsystem.HyperGoReveal
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.HyperGoSliderItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoStatusBarLivePreview
@@ -105,7 +106,7 @@ internal fun ClockPage(
                     checked = config.clockEnabled,
                     onCheckedChange = { v -> onUpdate { it.copy(clockEnabled = v) } }
                 )
-                if (config.clockEnabled) {
+                HyperGoReveal(config.clockEnabled) {
                     HyperGoDivider()
                     HyperGoSwitchItem(
                         title = stringResource(R.string.clock_segments),
@@ -118,73 +119,77 @@ internal fun ClockPage(
             Spacer(Modifier.height(6.dp))
         }
 
-        if (config.clockEnabled && config.clockSegmentsEnabled) item(key = "clock_segments") {
-            HyperGoCard {
-                // Its sheet has a font size of its own, which is not the one that is paused.
-                WithoutRowRules {
-                    SegmentTextEditor(config.clockSegments, config.batteryDetailCurrentRatio) { code -> onUpdate { it.copy(clockSegments = code) } }
-                }
-            }
-            Spacer(Modifier.height(6.dp))
-        }
-
-        if (config.clockEnabled) item(key = "clock_rows") {
-            HyperGoCard {
-                HyperGoSwitchItem(
-                    title = stringResource(R.string.advanced_mode),
-                    summary = stringResource(R.string.advanced_mode_summary),
-                    checked = config.clockGeekMode,
-                    onCheckedChange = { v -> onUpdate { it.copy(clockGeekMode = v) } }
-                )
-                if (!config.clockGeekMode) {
-                    HyperGoDivider()
-                    HyperGoSwitchItem(
-                        title = stringResource(R.string.show_seconds),
-                        checked = config.clockShowSeconds,
-                        onCheckedChange = { v -> onUpdate { it.copy(clockShowSeconds = v) } }
-                    )
-                    // With 24 hours there always is a zero, and no AM or PM.
-                    if (!is24Hour) {
-                        HyperGoDivider()
-                        HyperGoSwitchItem(
-                            title = stringResource(R.string.leading_zero_hours),
-                            checked = config.clockLeadingZero,
-                            onCheckedChange = { v -> onUpdate { it.copy(clockLeadingZero = v) } }
-                        )
-                        HyperGoDivider()
-                        HyperGoSwitchItem(
-                            title = stringResource(R.string.show_am_pm),
-                            checked = config.clockShowAmPm,
-                            onCheckedChange = { v -> onUpdate { it.copy(clockShowAmPm = v) } }
-                        )
+        item(key = "clock_segments") {
+            HyperGoReveal(config.clockEnabled && config.clockSegmentsEnabled) {
+                HyperGoCard {
+                    // Its sheet has a font size of its own, which is not the one that is paused.
+                    WithoutRowRules {
+                        SegmentTextEditor(config.clockSegments, config.batteryDetailCurrentRatio) { code -> onUpdate { it.copy(clockSegments = code) } }
                     }
                 }
-                HyperGoDivider()
-                HyperGoSwitchItem(
-                    title = stringResource(R.string.fixed_width_prevent_jitter),
-                    checked = config.clockFixedWidth,
-                    onCheckedChange = { v -> onUpdate { it.copy(clockFixedWidth = v) } }
-                )
-                HyperGoDivider()
-                HyperGoSwitchItem(
-                    title = stringResource(R.string.disable_transition_animation),
-                    checked = config.clockDisableAnim,
-                    onCheckedChange = { v -> onUpdate { it.copy(clockDisableAnim = v) } }
-                )
-                HyperGoDivider()
-                HyperGoSwitchItem(
-                    title = stringResource(R.string.fix_light_dark_color_issues),
-                    checked = config.clockFixColor,
-                    onCheckedChange = { v -> onUpdate { it.copy(clockFixColor = v) } }
-                )
-                HyperGoDivider()
-                HyperGoSwitchItem(
-                    title = stringResource(R.string.hide_tablet_date_clock),
-                    checked = config.clockHidePadDate,
-                    onCheckedChange = { v -> onUpdate { it.copy(clockHidePadDate = v) } }
-                )
+                Spacer(Modifier.height(6.dp))
             }
-            Spacer(Modifier.height(6.dp))
+        }
+
+        item(key = "clock_rows") {
+            HyperGoReveal(config.clockEnabled) {
+                HyperGoCard {
+                    HyperGoSwitchItem(
+                        title = stringResource(R.string.advanced_mode),
+                        summary = stringResource(R.string.advanced_mode_summary),
+                        checked = config.clockGeekMode,
+                        onCheckedChange = { v -> onUpdate { it.copy(clockGeekMode = v) } }
+                    )
+                    HyperGoReveal(!config.clockGeekMode) {
+                        HyperGoDivider()
+                        HyperGoSwitchItem(
+                            title = stringResource(R.string.show_seconds),
+                            checked = config.clockShowSeconds,
+                            onCheckedChange = { v -> onUpdate { it.copy(clockShowSeconds = v) } }
+                        )
+                        // With 24 hours there always is a zero, and no AM or PM.
+                        HyperGoReveal(!is24Hour) {
+                            HyperGoDivider()
+                            HyperGoSwitchItem(
+                                title = stringResource(R.string.leading_zero_hours),
+                                checked = config.clockLeadingZero,
+                                onCheckedChange = { v -> onUpdate { it.copy(clockLeadingZero = v) } }
+                            )
+                            HyperGoDivider()
+                            HyperGoSwitchItem(
+                                title = stringResource(R.string.show_am_pm),
+                                checked = config.clockShowAmPm,
+                                onCheckedChange = { v -> onUpdate { it.copy(clockShowAmPm = v) } }
+                            )
+                        }
+                    }
+                    HyperGoDivider()
+                    HyperGoSwitchItem(
+                        title = stringResource(R.string.fixed_width_prevent_jitter),
+                        checked = config.clockFixedWidth,
+                        onCheckedChange = { v -> onUpdate { it.copy(clockFixedWidth = v) } }
+                    )
+                    HyperGoDivider()
+                    HyperGoSwitchItem(
+                        title = stringResource(R.string.disable_transition_animation),
+                        checked = config.clockDisableAnim,
+                        onCheckedChange = { v -> onUpdate { it.copy(clockDisableAnim = v) } }
+                    )
+                    HyperGoDivider()
+                    HyperGoSwitchItem(
+                        title = stringResource(R.string.fix_light_dark_color_issues),
+                        checked = config.clockFixColor,
+                        onCheckedChange = { v -> onUpdate { it.copy(clockFixColor = v) } }
+                    )
+                    HyperGoDivider()
+                    HyperGoSwitchItem(
+                        title = stringResource(R.string.hide_tablet_date_clock),
+                        checked = config.clockHidePadDate,
+                        onCheckedChange = { v -> onUpdate { it.copy(clockHidePadDate = v) } }
+                    )
+                }
+                Spacer(Modifier.height(6.dp))
+            }
         }
 
         item(key = "center_shade_clock") {
@@ -195,7 +200,7 @@ internal fun ClockPage(
                     checked = config.centerShadeClock,
                     onCheckedChange = { value -> onUpdate { it.copy(centerShadeClock = value) } }
                 )
-                if (config.centerShadeClock) {
+                HyperGoReveal(config.centerShadeClock) {
                     if (shadeClockObstacle != null) {
                         HyperGoDivider()
                         HyperGoActionItem(
@@ -204,9 +209,8 @@ internal fun ClockPage(
                         )
                     }
                     ShadeClockPreview(config)
-                } else {
-                    HyperGoDivider()
                 }
+                if (!config.centerShadeClock) HyperGoDivider()
                 HyperGoSliderItem(
                     title = stringResource(R.string.shade_clock_size),
                     summary = stringResource(R.string.shade_clock_size_summary),
@@ -219,8 +223,8 @@ internal fun ClockPage(
                     onValueChangeFinished = { v -> onUpdate { it.copy(centerShadeClockScale = v.roundToInt() / 100f) } }
                 )
                 // Below the slider, which would move under the finger otherwise.
-                if (!config.centerShadeClock && config.centerShadeClockScale != 1f) ShadeClockPreview(config)
-                if (config.centerShadeClock) {
+                HyperGoReveal(!config.centerShadeClock && config.centerShadeClockScale != 1f) { ShadeClockPreview(config) }
+                HyperGoReveal(config.centerShadeClock) {
                     HyperGoDivider()
                     val hint = stringResource(R.string.date_pattern_hint)
                     PatternInputItem(
@@ -246,8 +250,8 @@ internal fun ClockPage(
             Spacer(Modifier.height(6.dp))
         }
 
-        if (config.clockEnabled && config.clockGeekMode) {
-            item {
+        item {
+            HyperGoReveal(config.clockEnabled && config.clockGeekMode) {
                 HyperGoSectionTitle(stringResource(R.string.patterns))
                 HyperGoCard {
                     PatternInputItem(
@@ -301,8 +305,8 @@ internal fun ClockPage(
             }
         }
 
-        if (config.clockEnabled) {
-            item {
+        item {
+            HyperGoReveal(config.clockEnabled) {
                 HyperGoSectionTitle(stringResource(R.string.typography))
                 HyperGoCard {
                     HyperGoSliderItem(
@@ -341,7 +345,7 @@ internal fun ClockPage(
                         liveUpdateWhileDragging = true,
                         onValueChangeFinished = { v -> onUpdate { it.copy(clockPaddingEndDp = v.roundToInt()) } }
                     )
-                    if (!config.clockSegmentsEnabled) {
+                    HyperGoReveal(!config.clockSegmentsEnabled) {
                         HyperGoDivider()
                         HyperGoDropdownItem(
                             title = stringResource(R.string.two_line_alignment),
@@ -428,7 +432,7 @@ fun StatusBarFontPage(
                     checked = config.fontEnabled,
                     onCheckedChange = { v -> onUpdate { it.copy(fontEnabled = v) } }
                 )
-                if (config.fontEnabled) {
+                HyperGoReveal(config.fontEnabled) {
                     HyperGoDivider()
                     HyperGoDropdownItem(
                         title = stringResource(R.string.font_source),
@@ -436,7 +440,7 @@ fun StatusBarFontPage(
                         selectedIndex = config.fontMode,
                         onSelectedIndexChange = { idx -> onUpdate { it.copy(fontMode = idx) } }
                     )
-                    if (config.fontMode == 2) {
+                    HyperGoReveal(config.fontMode == 2) {
                         HyperGoDivider()
                         HyperGoActionItem(
                             title = stringResource(R.string.import_font_file_ttf_otf),
@@ -629,7 +633,7 @@ fun StackedSignalPage(
                     checked = config.stackedSignalEnabled,
                     onCheckedChange = { v -> onUpdate { it.copy(stackedSignalEnabled = v) } }
                 )
-                if (config.stackedSignalEnabled) {
+                HyperGoReveal(config.stackedSignalEnabled) {
                     HyperGoDivider()
                     HyperGoVisualStyleSelector(
                         title = stringResource(R.string.icon_style),
@@ -638,7 +642,7 @@ fun StackedSignalPage(
                         columns = 2,
                         onSelect = { idx -> onUpdate { it.copy(stackedSignalStyle = idx) } }
                     )
-                    if (config.stackedSignalStyle == SignalIconStyle.CUSTOM_SVG.code) {
+                    HyperGoReveal(config.stackedSignalStyle == SignalIconStyle.CUSTOM_SVG.code) {
                         HyperGoDivider()
                         HyperGoActionItem(
                             title = stringResource(R.string.import_single_sim_svg),
@@ -657,8 +661,8 @@ fun StackedSignalPage(
             Spacer(Modifier.height(6.dp))
         }
 
-        if (config.stackedSignalEnabled) {
-            item {
+        item {
+            HyperGoReveal(config.stackedSignalEnabled) {
                 HyperGoSectionTitle(stringResource(R.string.size_and_opacity))
                 HyperGoCard {
                     HyperGoSliderItem(
@@ -723,8 +727,10 @@ fun StackedSignalPage(
                 }
                 Spacer(Modifier.height(6.dp))
             }
+        }
 
-            item {
+        item {
+            HyperGoReveal(config.stackedSignalEnabled) {
                 HyperGoSectionTitle(stringResource(R.string.built_in_network_type))
                 HyperGoCard {
                     HyperGoSwitchItem(
@@ -738,7 +744,7 @@ fun StackedSignalPage(
                         checked = config.stackedSignalShowLargeType,
                         onCheckedChange = { v -> onUpdate { it.copy(stackedSignalShowLargeType = v) } }
                     )
-                    if (config.stackedSignalShowLargeType) {
+                    HyperGoReveal(config.stackedSignalShowLargeType) {
                         HyperGoDivider()
                         HyperGoSliderItem(
                             title = stringResource(R.string.large_text_vertical_offset),
@@ -823,7 +829,7 @@ fun NetworkTypePage(
                     checked = config.mobileCustomTypeEnabled,
                     onCheckedChange = { v -> onUpdate { it.copy(mobileCustomTypeEnabled = v) } }
                 )
-                if (config.mobileCustomTypeEnabled) {
+                HyperGoReveal(config.mobileCustomTypeEnabled) {
                     HyperGoDivider()
                     HyperGoActionItem(
                         title = stringResource(R.string.show_5g_as_5g),
@@ -893,7 +899,7 @@ fun NetworkTypePage(
                     checked = a.enabled,
                     onCheckedChange = { v -> updateA { it.copy(enabled = v) } }
                 )
-                if (a.enabled) {
+                HyperGoReveal(a.enabled) {
                     val defaults = FiveGaStyle(enabled = true)
                     FiveGaPreview(config)
                     Amount(R.string.five_ga_size, a.size, FiveGaStyle.SIZE, defaults.size) { v -> updateA { it.copy(size = v) } }
@@ -925,7 +931,7 @@ fun NetworkTypePage(
                 )
                 val isOwnFile = config.mobileTypeFontMode == MobileTypeFontStyle.CUSTOM_FILE.code
                 val unsetWeight = LocalResources.current.unsetTypeWeight(config)
-                if (isOwnFile) {
+                HyperGoReveal(isOwnFile) {
                     HyperGoDivider()
                     HyperGoActionItem(
                         title = stringResource(R.string.import_type_font_file_ttf_otf),
@@ -1024,7 +1030,7 @@ fun WifiIconPage(
                     columns = 3,
                     onSelect = { idx -> onUpdate { it.copy(wifiCustomIconStyle = idx) } }
                 )
-                if (config.wifiCustomIconStyle == WifiIconStyle.CUSTOM_SVG.code) {
+                HyperGoReveal(config.wifiCustomIconStyle == WifiIconStyle.CUSTOM_SVG.code) {
                     HyperGoDivider()
                     HyperGoActionItem(
                         title = stringResource(R.string.import_wifi_svg),
@@ -1082,7 +1088,7 @@ fun WifiIconPage(
                     selectedIndex = config.wifiStandardMode,
                     onSelectedIndexChange = { idx -> onUpdate { it.copy(wifiStandardMode = idx) } }
                 )
-                if (config.wifiStandardMode == 3) {
+                HyperGoReveal(config.wifiStandardMode == 3) {
                     HyperGoDivider()
                     HyperGoTextInputItem(
                         title = stringResource(R.string.standard_mapping_table),
@@ -1097,7 +1103,7 @@ fun WifiIconPage(
                     checked = config.wifiHideActivity,
                     onCheckedChange = { v -> onUpdate { it.copy(wifiHideActivity = v) } }
                 )
-                if (!config.wifiHideActivity) {
+                HyperGoReveal(!config.wifiHideActivity) {
                     HyperGoDivider()
                     HyperGoSwitchItem(
                         title = stringResource(R.string.move_activity_arrows_right),
@@ -1161,7 +1167,7 @@ fun BatteryPage(
                     checked = config.batteryHideChargingIcon,
                     onCheckedChange = { v -> onUpdate { it.copy(batteryHideChargingIcon = v) } }
                 )
-                if (config.hasBattery { hasIconAndNumber }) {
+                HyperGoReveal(config.hasBattery { hasIconAndNumber }) {
                     HyperGoDivider()
                     HyperGoSwitchItem(
                         title = stringResource(R.string.swap_icon_and_percentage),
@@ -1169,7 +1175,7 @@ fun BatteryPage(
                         onCheckedChange = { v -> onUpdate { it.copy(batterySwapIconPercent = v) } }
                     )
                 }
-                if (config.hasBattery { hasNumberOutside }) {
+                HyperGoReveal(config.hasBattery { hasNumberOutside }) {
                     HyperGoDivider()
                     HyperGoDropdownItem(
                         title = stringResource(R.string.percent_sign_percent),
@@ -1198,7 +1204,7 @@ fun BatteryPage(
                         onUpdate { it.copy(batteryIconScale = pct / 100f) }
                     }
                 )
-                if (config.hasBattery { hasNumberInside }) {
+                HyperGoReveal(config.hasBattery { hasNumberInside }) {
                     HyperGoDivider()
                     HyperGoSwitchItem(
                         title = stringResource(R.string.scale_inner_percentage_with_icon),
@@ -1207,7 +1213,7 @@ fun BatteryPage(
                         onCheckedChange = { v -> onUpdate { it.copy(batteryIconScaleWithInsideText = v) } }
                     )
                 }
-                if (config.hasBattery { hasNumberOutside }) {
+                HyperGoReveal(config.hasBattery { hasNumberOutside }) {
                     HyperGoDivider()
                     HyperGoSliderItem(
                         title = stringResource(R.string.outside_percentage_font_size),
@@ -1224,7 +1230,7 @@ fun BatteryPage(
                         }
                     )
                 }
-                if (config.hasBattery { hasNumberInside }) {
+                HyperGoReveal(config.hasBattery { hasNumberInside }) {
                     HyperGoDivider()
                     HyperGoSliderItem(
                         title = stringResource(R.string.inside_percentage_font_size),
@@ -1241,7 +1247,7 @@ fun BatteryPage(
                         }
                     )
                 }
-                if (config.hasBattery { hasNumberOutside }) {
+                HyperGoReveal(config.hasBattery { hasNumberOutside }) {
                     HyperGoDivider()
                     HyperGoSliderItem(
                         title = stringResource(R.string.percent_sign_vertical_offset),
@@ -1303,14 +1309,14 @@ fun BatteryInfoPage(
                     checked = config.batteryDetailEnabled,
                     onCheckedChange = { v -> onUpdate { it.copy(batteryDetailEnabled = v) } }
                 )
-                if (config.batteryDetailEnabled) {
+                HyperGoReveal(config.batteryDetailEnabled) {
                     HyperGoDivider()
                     HyperGoSwitchItem(
                         title = stringResource(R.string.temperature_c),
                         checked = config.batteryDetailShowTemp,
                         onCheckedChange = { v -> onUpdate { it.copy(batteryDetailShowTemp = v) } }
                     )
-                    if (config.batteryDetailShowTemp) {
+                    HyperGoReveal(config.batteryDetailShowTemp) {
                         WhileVisible(Unit) {
                             while (true) {
                                 TempSourceAvailability.refreshIfNeededAsync()
@@ -1376,7 +1382,7 @@ fun BatteryInfoPage(
                         selectedIndex = config.batteryDetailPlace.ordinal,
                         onSelectedIndexChange = { idx -> onUpdate { it.withBatteryDetailPlace(BatteryDetailPlace.entries[idx]) } }
                     )
-                    if (config.batteryDetailPlace == BatteryDetailPlace.BEFORE_BATTERY) {
+                    HyperGoReveal(config.batteryDetailPlace == BatteryDetailPlace.BEFORE_BATTERY) {
                         HyperGoDivider()
                         // From the battery to the left, like the icons themselves.
                         val icons = listOf("") + config.iconPlaces.filter { it in StatusBarCatalog.batteryDetailIcons }.asReversed()

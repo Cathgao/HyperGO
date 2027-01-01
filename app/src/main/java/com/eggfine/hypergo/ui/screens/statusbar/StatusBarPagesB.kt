@@ -14,6 +14,7 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoCard
 import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
 import com.eggfine.hypergo.ui.designsystem.HyperGoDropdownItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoPageList
+import com.eggfine.hypergo.ui.designsystem.HyperGoReveal
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.HyperGoSliderItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoStatusBarLivePreview
@@ -46,7 +47,7 @@ fun NetworkSpeedPage(
                     checked = config.netSpeedEnabled,
                     onCheckedChange = { v -> onUpdate { it.copy(netSpeedEnabled = v) } }
                 )
-                if (config.netSpeedEnabled) {
+                HyperGoReveal(config.netSpeedEnabled) {
                     HyperGoDivider()
                     HyperGoVisualStyleSelector(
                         title = stringResource(R.string.display_style),
@@ -62,7 +63,7 @@ fun NetworkSpeedPage(
                         selectedIndex = config.netSpeedUnitStyle,
                         onSelectedIndexChange = { idx -> onUpdate { it.copy(netSpeedUnitStyle = idx) } }
                     )
-                    if (config.netSpeedHasTwoRows) {
+                    HyperGoReveal(config.netSpeedHasTwoRows) {
                         HyperGoDivider()
                         HyperGoDropdownItem(
                             title = stringResource(R.string.two_line_alignment),
@@ -109,8 +110,8 @@ fun NetworkSpeedPage(
             Spacer(Modifier.height(6.dp))
         }
 
-        if (config.netSpeedEnabled) {
-            item {
+        item {
+            HyperGoReveal(config.netSpeedEnabled) {
                 HyperGoSectionTitle(stringResource(R.string.auto_hide))
                 HyperGoCard {
                     HyperGoSwitchItem(
@@ -118,7 +119,7 @@ fun NetworkSpeedPage(
                         checked = config.netSpeedAutoHide,
                         onCheckedChange = { v -> onUpdate { it.copy(netSpeedAutoHide = v) } }
                     )
-                    if (config.netSpeedAutoHide) {
+                    HyperGoReveal(config.netSpeedAutoHide) {
                         HyperGoDivider()
                         HyperGoSliderItem(
                             title = stringResource(R.string.low_speed_threshold),
