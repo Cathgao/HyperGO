@@ -39,7 +39,7 @@ internal fun FlymeTonesPage(contentPadding: PaddingValues, modifier: Modifier, o
     val missing = missingPacks(RingKind.NOTICE.pack)
     if (missing.isNotEmpty()) {
         Box(modifier.fillMaxSize().padding(contentPadding), contentAlignment = Alignment.TopCenter) {
-            FlymeFetch(missing, stringResource(RingKind.NOTICE.fetchTitle), stringResource(RingKind.NOTICE.fetchText), Modifier.widthIn(max = 480.dp))
+            FlymeFetch(missing, stringResource(RingKind.NOTICE.fetchTitle), stringResource(RingKind.NOTICE.fetchText), Modifier)
         }
         return
     }

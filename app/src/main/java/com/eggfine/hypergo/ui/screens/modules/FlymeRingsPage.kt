@@ -53,7 +53,7 @@ internal fun FlymeRingsPage(kind: RingKind, contentPadding: PaddingValues, modif
     val missing = missingPacks(kind.pack)
     if (missing.isNotEmpty()) {
         Box(modifier.fillMaxSize().padding(contentPadding), contentAlignment = Alignment.TopCenter) {
-            FlymeFetch(missing, stringResource(kind.fetchTitle), stringResource(kind.fetchText), Modifier.widthIn(max = 480.dp))
+            FlymeFetch(missing, stringResource(kind.fetchTitle), stringResource(kind.fetchText), Modifier)
         }
         return
     }

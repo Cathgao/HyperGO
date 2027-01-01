@@ -102,7 +102,7 @@ internal fun FlymeIconsPage(contentPadding: PaddingValues, modifier: Modifier) {
     val missing = missingPacks(FlymePack.ICONS)
     if (missing.isNotEmpty()) {
         Box(modifier.fillMaxSize().padding(contentPadding), contentAlignment = Alignment.TopCenter) {
-            FlymeFetch(missing, stringResource(R.string.fly_fetch_icons_title), stringResource(R.string.fly_fetch_icons_text), Modifier.widthIn(max = 480.dp)) {
+            FlymeFetch(missing, stringResource(R.string.fly_fetch_icons_title), stringResource(R.string.fly_fetch_icons_text), Modifier) {
                 // Those in use can go back without the others.
                 if (active != null) FlymeTextButton(stringResource(R.string.fly_icons_back)) { change(R.string.fly_icons_back_done) { IconBridge.clear() } }
             }
