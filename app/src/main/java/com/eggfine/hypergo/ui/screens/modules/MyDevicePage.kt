@@ -83,6 +83,7 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
 import com.eggfine.hypergo.ui.designsystem.HyperGoDropdownItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoModalDialog
 import com.eggfine.hypergo.ui.designsystem.HyperGoPageList
+import com.eggfine.hypergo.ui.designsystem.HyperGoReveal
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.HyperGoSliderItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
@@ -91,6 +92,7 @@ import com.eggfine.hypergo.ui.designsystem.LocalIsDarkTheme
 import com.eggfine.hypergo.ui.designsystem.LocalReplaceWithUndo
 import com.eggfine.hypergo.ui.designsystem.formatColorCode
 import com.eggfine.hypergo.ui.designsystem.parseColorCode
+import com.eggfine.hypergo.ui.designsystem.rememberWhile
 import com.eggfine.hypergo.ui.light.canMove
 import com.eggfine.hypergo.ui.light.everyFrame
 import com.eggfine.hypergo.ui.screens.LIGHT_PALETTES
@@ -180,7 +182,7 @@ fun MyDevicePage(
                     selectedIndex = style.titleMode,
                     onSelectedIndexChange = { v -> update { copy(titleMode = v) } }
                 )
-                if (style.titleMode == MyDeviceConfig.TITLE_TEXT) {
+                HyperGoReveal(style.titleMode == MyDeviceConfig.TITLE_TEXT) {
                     HyperGoDivider()
                     TextRow(R.string.my_device_title_text, style.titleText, "Xiaomi HyperOS") { v -> update { copy(titleText = v) } }
                     HyperGoDivider()
@@ -201,7 +203,7 @@ fun MyDevicePage(
                         selectedIndex = style.titleEffect,
                         onSelectedIndexChange = { v -> update { copy(titleEffect = v) } }
                     )
-                    if (style.titleEffect == MyDeviceConfig.EFFECT_GRADIENT || style.titleEffect == MyDeviceConfig.EFFECT_SHEEN) {
+                    HyperGoReveal(style.titleEffect == MyDeviceConfig.EFFECT_GRADIENT || style.titleEffect == MyDeviceConfig.EFFECT_SHEEN) {
                         HyperGoDivider()
                         ColorRow(R.string.my_device_color_start, style.titleColorStart, MyDeviceConfig().titleColorStart) { v ->
                             update { copy(titleColorStart = v) }
@@ -218,7 +220,7 @@ fun MyDevicePage(
                         onCheckedChange = { v -> update { copy(titleTwoLines = v) } }
                     )
                 }
-                if (style.titleMode == MyDeviceConfig.TITLE_IMAGE) {
+                HyperGoReveal(style.titleMode == MyDeviceConfig.TITLE_IMAGE) {
                     HyperGoDivider()
                     HyperGoActionItem(
                         title = stringResource(R.string.my_device_choose_picture),
@@ -227,7 +229,7 @@ fun MyDevicePage(
                         onClick = { pickImage(MyDeviceConfig.REMOTE_FILE_TITLE) }
                     )
                 }
-                if (style.titleMode == MyDeviceConfig.TITLE_TEXT || style.titleMode == MyDeviceConfig.TITLE_IMAGE) {
+                HyperGoReveal(style.titleMode == MyDeviceConfig.TITLE_TEXT || style.titleMode == MyDeviceConfig.TITLE_IMAGE) {
                     HyperGoDivider()
                     HyperGoSliderItem(
                         title = stringResource(R.string.my_device_size),
@@ -253,7 +255,7 @@ fun MyDevicePage(
                     checked = style.hideVersion,
                     onCheckedChange = { v -> update { copy(hideVersion = v) } }
                 )
-                if (!style.hideVersion) {
+                HyperGoReveal(!style.hideVersion) {
                     HyperGoDivider()
                     TextRow(R.string.my_device_version_text, style.versionText) { v -> update { copy(versionText = v) } }
                 }
@@ -263,7 +265,7 @@ fun MyDevicePage(
                     checked = style.hideUpdateButton,
                     onCheckedChange = { v -> update { copy(hideUpdateButton = v) } }
                 )
-                if (!style.hideUpdateButton) {
+                HyperGoReveal(!style.hideUpdateButton) {
                     HyperGoDivider()
                     TextRow(R.string.my_device_update_text, style.updateButtonText) { v -> update { copy(updateButtonText = v) } }
                 }
@@ -283,87 +285,85 @@ fun MyDevicePage(
                     selectedIndex = style.backgroundMode,
                     onSelectedIndexChange = { v -> update { copy(backgroundMode = v) } }
                 )
-                when (style.backgroundMode) {
-                    MyDeviceConfig.BACKGROUND_COLORS, MyDeviceConfig.BACKGROUND_SCENE -> {
-                        val isScene = style.backgroundMode == MyDeviceConfig.BACKGROUND_SCENE
-                        if (isScene) {
+                val hasColors = style.backgroundMode == MyDeviceConfig.BACKGROUND_COLORS || style.backgroundMode == MyDeviceConfig.BACKGROUND_SCENE
+                val isScene = rememberWhile(hasColors, style.backgroundMode == MyDeviceConfig.BACKGROUND_SCENE)
+                HyperGoReveal(hasColors) {
+                    HyperGoReveal(isScene) {
+                        HyperGoDivider()
+                        HyperGoDropdownItem(
+                            title = stringResource(R.string.device_scene_kind),
+                            options = DeviceScene.entries.map { stringResource(it.labelRes) },
+                            selectedIndex = style.scene.ordinal,
+                            onSelectedIndexChange = { v -> update { copy(scene = DeviceScene.entries[v]) } }
+                        )
+                        if (lights.isNotEmpty()) {
                             HyperGoDivider()
-                            HyperGoDropdownItem(
-                                title = stringResource(R.string.device_scene_kind),
-                                options = DeviceScene.entries.map { stringResource(it.labelRes) },
-                                selectedIndex = style.scene.ordinal,
-                                onSelectedIndexChange = { v -> update { copy(scene = DeviceScene.entries[v]) } }
-                            )
-                            if (lights.isNotEmpty()) {
-                                HyperGoDivider()
-                                WorkshopLights(style, lights) { light ->
-                                    replace(HyperGoApp.str(R.string.preset_applied, light.name)) {
-                                        update {
-                                            copy(
-                                                scene = if (light.base == LightEffect.FLOW) DeviceScene.FLOW else DeviceScene.REFRACTION,
-                                                backgroundColors = light.colors, backgroundNightColors = light.nightColors,
-                                                sceneShape = light.shape, backgroundSpeed = light.shape.speed
-                                            )
-                                        }
+                            WorkshopLights(style, lights) { light ->
+                                replace(HyperGoApp.str(R.string.preset_applied, light.name)) {
+                                    update {
+                                        copy(
+                                            scene = if (light.base == LightEffect.FLOW) DeviceScene.FLOW else DeviceScene.REFRACTION,
+                                            backgroundColors = light.colors, backgroundNightColors = light.nightColors,
+                                            sceneShape = light.shape, backgroundSpeed = light.shape.speed
+                                        )
                                     }
                                 }
                             }
                         }
-                        HyperGoDivider()
-                        // Changes what the preview shows. Another palette is one for both modes again.
-                        val editsNight = LocalIsDarkTheme.current && style.backgroundNightColors != null
-                        val colors = style.colorsFor(editsNight)
-                        LightPalettes(colors, count = 4) { v ->
-                            val name = HyperGoApp.str(R.string.light_palette, LIGHT_PALETTES.indexOf(v) + 1)
-                            replace(HyperGoApp.str(R.string.preset_applied, name)) { update { copy(backgroundColors = v, backgroundNightColors = null) } }
-                        }
-                        val labels = listOf(R.string.zone_top_right, R.string.zone_bottom_right, R.string.zone_bottom_left, R.string.zone_top_left)
-                        // The lights of the system start at the top right; people read from the top left.
-                        val shown = when {
-                            !isScene -> listOf(3, 0, 2, 1)
-                            style.scene == DeviceScene.REFRACTION -> listOf(0, 1)
-                            else -> listOf(0, 1, 2, 3)
-                        }
-                        for (light in shown) {
-                            HyperGoDivider()
-                            ColorRow(if (isScene) SCENE_COLORS[light] else labels[light], colors[light], MyDeviceConfig.DEFAULT_COLORS[light]) { v ->
-                                val changed = colors.toMutableList().also { it[light] = v }
-                                update { if (editsNight) copy(backgroundNightColors = changed) else copy(backgroundColors = changed) }
-                            }
-                        }
-                        HyperGoDivider()
-                        val still = stringResource(R.string.light_speed_still)
-                        HyperGoSliderItem(
-                            title = stringResource(R.string.light_speed),
-                            value = (style.backgroundSpeed * 100).roundToInt().toFloat(),
-                            valueRange = 0f..MyDeviceConfig.SPEED_RANGE.endInclusive * 100,
-                            defaultValue = 100f,
-                            unitSuffix = "%",
-                            isInteger = true,
-                            valueLabel = { if (it.roundToInt() == 0) still else "${it.roundToInt()}%" },
-                            onValueChangeFinished = { v -> update { copy(backgroundSpeed = v.roundToInt() / 100f) } }
-                        )
                     }
-
-                    MyDeviceConfig.BACKGROUND_IMAGE -> {
-                        HyperGoDivider()
-                        HyperGoActionItem(
-                            title = stringResource(R.string.my_device_choose_picture),
-                            trailingText = stringResource(R.string.choose),
-                            onClick = { pickImage(MyDeviceConfig.REMOTE_FILE_BACKGROUND) }
-                        )
-                        HyperGoDivider()
-                        HyperGoSliderItem(
-                            title = stringResource(R.string.my_device_dim),
-                            value = style.backgroundDim.toFloat(),
-                            valueRange = 0f..80f,
-                            defaultValue = 0f,
-                            unitSuffix = "%",
-                            isInteger = true,
-                            valueLabel = { "${it.roundToInt()}%" },
-                            onValueChangeFinished = { v -> update { copy(backgroundDim = v.roundToInt()) } }
-                        )
+                    HyperGoDivider()
+                    // Changes what the preview shows. Another palette is one for both modes again.
+                    val editsNight = LocalIsDarkTheme.current && style.backgroundNightColors != null
+                    val colors = style.colorsFor(editsNight)
+                    LightPalettes(colors, count = 4) { v ->
+                        val name = HyperGoApp.str(R.string.light_palette, LIGHT_PALETTES.indexOf(v) + 1)
+                        replace(HyperGoApp.str(R.string.preset_applied, name)) { update { copy(backgroundColors = v, backgroundNightColors = null) } }
                     }
+                    val labels = listOf(R.string.zone_top_right, R.string.zone_bottom_right, R.string.zone_bottom_left, R.string.zone_top_left)
+                    // The lights of the system start at the top right; people read from the top left.
+                    val shown = when {
+                        !isScene -> listOf(3, 0, 2, 1)
+                        style.scene == DeviceScene.REFRACTION -> listOf(0, 1)
+                        else -> listOf(0, 1, 2, 3)
+                    }
+                    for (light in shown) {
+                        HyperGoDivider()
+                        ColorRow(if (isScene) SCENE_COLORS[light] else labels[light], colors[light], MyDeviceConfig.DEFAULT_COLORS[light]) { v ->
+                            val changed = colors.toMutableList().also { it[light] = v }
+                            update { if (editsNight) copy(backgroundNightColors = changed) else copy(backgroundColors = changed) }
+                        }
+                    }
+                    HyperGoDivider()
+                    val still = stringResource(R.string.light_speed_still)
+                    HyperGoSliderItem(
+                        title = stringResource(R.string.light_speed),
+                        value = (style.backgroundSpeed * 100).roundToInt().toFloat(),
+                        valueRange = 0f..MyDeviceConfig.SPEED_RANGE.endInclusive * 100,
+                        defaultValue = 100f,
+                        unitSuffix = "%",
+                        isInteger = true,
+                        valueLabel = { if (it.roundToInt() == 0) still else "${it.roundToInt()}%" },
+                        onValueChangeFinished = { v -> update { copy(backgroundSpeed = v.roundToInt() / 100f) } }
+                    )
+                }
+                HyperGoReveal(style.backgroundMode == MyDeviceConfig.BACKGROUND_IMAGE) {
+                    HyperGoDivider()
+                    HyperGoActionItem(
+                        title = stringResource(R.string.my_device_choose_picture),
+                        trailingText = stringResource(R.string.choose),
+                        onClick = { pickImage(MyDeviceConfig.REMOTE_FILE_BACKGROUND) }
+                    )
+                    HyperGoDivider()
+                    HyperGoSliderItem(
+                        title = stringResource(R.string.my_device_dim),
+                        value = style.backgroundDim.toFloat(),
+                        valueRange = 0f..80f,
+                        defaultValue = 0f,
+                        unitSuffix = "%",
+                        isInteger = true,
+                        valueLabel = { "${it.roundToInt()}%" },
+                        onValueChangeFinished = { v -> update { copy(backgroundDim = v.roundToInt()) } }
+                    )
                 }
             }
             Spacer(Modifier.height(6.dp))
@@ -385,7 +385,7 @@ fun MyDevicePage(
                     checked = style.tiles,
                     onCheckedChange = { v -> update { copy(tiles = v) } }
                 )
-                if (style.cardStyle == MyDeviceConfig.CARD_SOLID) {
+                HyperGoReveal(style.cardStyle == MyDeviceConfig.CARD_SOLID) {
                     HyperGoDivider()
                     HyperGoSliderItem(
                         title = stringResource(R.string.my_device_card_opacity),
@@ -432,7 +432,7 @@ fun MyDevicePage(
                 TextRow(R.string.my_device_storage, style.storage) { v -> update { copy(storage = v) } }
                 HyperGoDivider()
                 TextRow(R.string.my_device_os_version, style.osVersion) { v -> update { copy(osVersion = v) } }
-                if (!style.hideSpecs) {
+                HyperGoReveal(!style.hideSpecs) {
                     HyperGoDivider()
                     TextRow(R.string.my_device_specs_name, style.specsName) { v -> update { copy(specsName = v) } }
                     HyperGoDivider()

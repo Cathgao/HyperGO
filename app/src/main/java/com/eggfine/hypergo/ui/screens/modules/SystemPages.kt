@@ -35,6 +35,7 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
 import com.eggfine.hypergo.ui.designsystem.HyperGoDropdownItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoModalDialog
 import com.eggfine.hypergo.ui.designsystem.HyperGoPageList
+import com.eggfine.hypergo.ui.designsystem.HyperGoReveal
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.HyperGoSliderItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
@@ -103,7 +104,7 @@ fun DisplayAndSoundPage(
                     checked = config.framework.appRefreshRateOn,
                     onCheckedChange = { v -> onUpdate.framework { it.copy(appRefreshRateOn = v) } }
                 )
-                if (config.framework.appRefreshRateOn) {
+                HyperGoReveal(config.framework.appRefreshRateOn) {
                     // One setting for all of them, which has its name only where settings are listed.
                     Column(Modifier.hyperGoSearchHighlight(LocalHighlightedItemTitle.current == stringResource(R.string.app_refresh_rate_apps))) {
                         AppRefreshRateRows(config.framework.appRefreshRates) { rate, packages ->
@@ -707,7 +708,7 @@ fun SystemSettingsPage(
                     checked = config.settingsStorage.injectSettingsEntry,
                     onCheckedChange = { v -> onUpdate.settingsStorage { it.copy(injectSettingsEntry = v) } }
                 )
-                if (config.settingsStorage.injectSettingsEntry) {
+                HyperGoReveal(config.settingsStorage.injectSettingsEntry) {
                     HyperGoDivider()
                     HyperGoTextInputItem(
                         title = stringResource(R.string.entry_title),

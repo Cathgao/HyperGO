@@ -2,14 +2,12 @@ package com.eggfine.hypergo.ui.designsystem
 
 import android.os.SystemClock
 import android.text.BidiFormatter
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,10 +25,12 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.KeyboardActions
@@ -48,6 +48,7 @@ import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Button as M3Button
 import androidx.compose.material3.ButtonDefaults as M3ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator as M3CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -82,6 +83,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -92,11 +94,9 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
@@ -149,6 +149,7 @@ import top.yukonga.miuix.kmp.basic.DropdownEntry
 import top.yukonga.miuix.kmp.basic.DropdownItem
 import top.yukonga.miuix.kmp.basic.Icon as MiuixIcon
 import top.yukonga.miuix.kmp.basic.IconButton as MiuixIconButton
+import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
 import top.yukonga.miuix.kmp.basic.InputField as MiuixInputField
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold as MiuixScaffold
@@ -234,6 +235,10 @@ internal fun MiuixTopBarRestartMenu(
 ) {
     val entries = restartMenuEntries(restartTargets, onSelectRestartTarget)
     if (entries.isEmpty()) return
+    if (LocalRestartRunning.current) {
+        MiuixIconButton(onClick = rememberRestartNote(), modifier = Modifier.padding(end = 12.dp)) { RestartProgress() }
+        return
+    }
 
     OverlayIconDropdownMenu(
         entries = entries,
@@ -247,6 +252,25 @@ internal fun MiuixTopBarRestartMenu(
             tint = MiuixTheme.colorScheme.onSurface
         )
     }
+}
+
+/** In the place of the restart icon while a restart is running. */
+@Composable
+internal fun RestartProgress() {
+    val description = stringResource(R.string.restart_in_progress)
+    val modifier = Modifier.semantics { contentDescription = description }
+    when (LocalUiStyle.current) {
+        UiStyle.MIUIX -> InfiniteProgressIndicator(modifier, color = MiuixTheme.colorScheme.onSurface)
+        UiStyle.NATIVE -> M3CircularProgressIndicator(modifier.size(20.dp), strokeWidth = 2.dp)
+    }
+}
+
+/** Says that a restart is running already. */
+@Composable
+internal fun rememberRestartNote(): () -> Unit {
+    val say = LocalHyperGoFeedback.current
+    val text = stringResource(R.string.restart_in_progress)
+    return remember(say, text) { { say(text) } }
 }
 
 /** Apps to restart, and in a group of their own the ways to reboot. */
@@ -282,6 +306,10 @@ internal fun NativeTopBarRestartMenu(
     onSelectRestartTarget: (RestartTarget) -> Unit
 ) {
     if (restartTargets.isEmpty()) return
+    if (LocalRestartRunning.current) {
+        M3IconButton(onClick = rememberRestartNote()) { RestartProgress() }
+        return
+    }
     var menuExpanded by remember { mutableStateOf(false) }
     val hostTargets = remember(restartTargets) { restartTargets.filter { !it.needsConfirm } }
     val rebootTargets = remember(restartTargets) { restartTargets.filter { it.needsConfirm } }
@@ -578,10 +606,8 @@ fun HyperGoSearchBar(
                         fontWeight = FontWeight.Medium,
                         modifier = Modifier
                             .padding(end = 16.dp, top = 4.dp, bottom = 4.dp)
-                            .clickable(
-                                interactionSource = remember { MutableInteractionSource() },
-                                indication = null
-                            ) {
+                            .clip(HyperGoSquircleShape(6.dp))
+                            .clickable {
                                 setActiveExpanded(false)
                                 onQueryChange("")
                                 focusManager.clearFocus()
@@ -880,11 +906,15 @@ fun HyperGoSwitchItem(
         }
 
         UiStyle.NATIVE -> {
+            val haptics = rememberHyperGoHaptics()
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .hyperGoSearchHighlight(effectiveHighlight)
-                    .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
+                    .toggleable(value = checked, enabled = enabled, role = Role.Switch) {
+                        haptics.switch(it)
+                        onCheckedChange(it)
+                    }
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -1063,7 +1093,7 @@ fun ColumnScope.HyperGoFold(
             M3Icon(HyperGoMiuixIcons.Forward, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = arrowModifier)
         }
     }
-    AnimatedVisibility(isOpen) { Column(content = content) }
+    HyperGoReveal(isOpen, content)
 }
 
 /** Switches between a few views of the same page. */
@@ -1161,7 +1191,15 @@ fun HyperGoLinkedSwitchItem(
 
             UiStyle.NATIVE -> {
                 M3VerticalDivider(dividerModifier)
-                M3Switch(checked = checked, onCheckedChange = onCheckedChange, modifier = switchModifier)
+                val haptics = rememberHyperGoHaptics()
+                M3Switch(
+                    checked = checked,
+                    onCheckedChange = {
+                        haptics.switch(it)
+                        onCheckedChange(it)
+                    },
+                    modifier = switchModifier
+                )
             }
         }
     }
@@ -1653,7 +1691,7 @@ fun HyperGoSliderItem(
 ) = RuledRow(title) {
     val currentUiStyle = LocalUiStyle.current
     val flyme = LocalFlymeControls.current
-    val haptic = LocalHapticFeedback.current
+    val haptics = rememberHyperGoHaptics()
 
     val numbers = remember(valueRange, step, displayScale, defaultValue, unitSuffix) {
         SliderNumbers(valueRange, step, displayScale, defaultValue, unitSuffix)
@@ -1710,7 +1748,7 @@ fun HyperGoSliderItem(
         val stepNow = clamped.roundToInt()
         if (stepNow != lastHapticStep && currentUiStyle == UiStyle.NATIVE && !flyme) {
             lastHapticStep = stepNow
-            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            haptics.step()
         }
         val nowMs = SystemClock.uptimeMillis()
         if (nowMs - lastLiveDispatchMs >= 32L) {
@@ -1750,20 +1788,23 @@ fun HyperGoSliderItem(
         UiStyle.MIUIX -> {
             val reset: (@Composable RowScope.() -> Unit)? = if (resetTarget != null && canReset && enabled) {
                 {
-                    MiuixIcon(
-                        imageVector = LineIcons.Restore,
-                        contentDescription = stringResource(R.string.restore_defaults),
-                        tint = MiuixTheme.colorScheme.primary,
-                        modifier = Modifier
-                            .padding(start = 6.dp)
-                            .size(18.dp)
-                            .clickable(
-                                interactionSource = remember { MutableInteractionSource() },
-                                indication = null
-                            ) {
-                                setTo(numbers.place(resetTarget))
-                            }
-                    )
+                    Box(Modifier.padding(start = 6.dp).size(18.dp), contentAlignment = Alignment.Center) {
+                        // The circle that shows the press is larger than the room the icon takes in the row.
+                        Box(
+                            modifier = Modifier
+                                .requiredSize(30.dp)
+                                .clip(CircleShape)
+                                .clickable { setTo(numbers.place(resetTarget)) },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            MiuixIcon(
+                                imageVector = LineIcons.Restore,
+                                contentDescription = stringResource(R.string.restore_defaults),
+                                tint = MiuixTheme.colorScheme.primary,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                    }
                 }
             } else {
                 null

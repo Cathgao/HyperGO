@@ -183,12 +183,15 @@ private fun GlassMainScaffold(
                                 }
                             }
                             if (topBar.restartTargets.isNotEmpty()) {
+                                val isRestarting = LocalRestartRunning.current
+                                val sayRestarting = rememberRestartNote()
                                 GlassIconButton(
-                                    onClick = { isRestartMenuOpen = true },
+                                    onClick = { if (isRestarting) sayRestarting() else isRestartMenuOpen = true },
                                     modifier = Modifier.glassPopupAnchor(restartAnchor, GlassTopAppBarDefaults.ButtonSize / 2)
                                 ) {
                                     Box(Modifier.glassPopupAnchorContent(restartAnchor)) {
-                                        BarIcon(HyperGoMiuixIcons.Refresh, stringResource(R.string.quick_restart))
+                                        if (isRestarting) RestartProgress()
+                                        else BarIcon(HyperGoMiuixIcons.Refresh, stringResource(R.string.quick_restart))
                                     }
                                 }
                             }

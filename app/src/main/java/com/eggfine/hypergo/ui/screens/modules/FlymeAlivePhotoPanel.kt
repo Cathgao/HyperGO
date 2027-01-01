@@ -118,7 +118,7 @@ private fun EffectStrip(bench: Bench, setup: PhotoSetup) {
 private fun EffectTile(name: String, chosen: Boolean, click: () -> Unit, content: @Composable () -> Unit) {
     val c = LocalHyperGoColors.current
     val shape = RoundedCornerShape(10.dp)
-    Column(Modifier.width(TILE).selectable(chosen, remember { MutableInteractionSource() }, null, role = Role.RadioButton, onClick = click),
+    Column(Modifier.width(TILE).flymePressLayer().selectable(chosen, remember { MutableInteractionSource() }, FlymeIconPress, role = Role.RadioButton, onClick = click),
         horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.size(TILE).clip(shape).background(LocalFlymeTones.current.track), contentAlignment = Alignment.Center) {
             content()

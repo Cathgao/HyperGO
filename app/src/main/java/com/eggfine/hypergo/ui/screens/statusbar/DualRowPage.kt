@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateMapOf
@@ -34,10 +35,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -45,7 +48,6 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -64,6 +66,7 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoDialogButton
 import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
 import com.eggfine.hypergo.ui.designsystem.HyperGoDropdownItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoPageList
+import com.eggfine.hypergo.ui.designsystem.HyperGoReveal
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.HyperGoSliderItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoStatusBarLivePreview
@@ -72,6 +75,7 @@ import com.eggfine.hypergo.ui.designsystem.LocalHyperGoColors
 import com.eggfine.hypergo.ui.designsystem.LocalReplaceWithUndo
 import com.eggfine.hypergo.ui.designsystem.RuledRow
 import com.eggfine.hypergo.ui.designsystem.StatusBarLayoutDirection
+import com.eggfine.hypergo.ui.designsystem.rememberHyperGoHaptics
 import com.eggfine.hypergo.ui.preview.rememberStatusBarNow
 import com.eggfine.hypergo.ui.preview.text
 import com.eggfine.hypergo.ui.screens.SmallStatusBar
@@ -114,6 +118,9 @@ private fun RowItem.label(layout: DualRowLayout, fused: Set<String>?, currentRat
 }
 
 private const val LABEL_INTERVAL_MS = 3000L
+
+/** Between two items of a zone, where the line for a dragged one fits in. */
+private val CHIP_GAP = 6.dp
 
 /** Two rows in the status bar: what they show, where, and their size. */
 @Composable
@@ -295,7 +302,7 @@ private fun ItemSettings(
                     checked = config.hasClockStyle,
                     onCheckedChange = { isOn -> onUpdate { it.withClockStyle(isOn, DateFormat.is24HourFormat(context)) } }
                 )
-                if (config.hasClockStyle) {
+                HyperGoReveal(config.hasClockStyle) {
                     HyperGoDivider()
                     SegmentTextEditor(config.clockSegments, config.batteryDetailCurrentRatio) { code -> onUpdate { it.copy(clockSegments = code) } }
                 }
@@ -356,10 +363,12 @@ private fun ZoneEditor(
     onMove: (RowItem, RowZone, Int) -> Unit,
     onSelect: (RowItem) -> Unit
 ) {
-    val haptic = LocalHapticFeedback.current
+    val haptics = rememberHyperGoHaptics()
     val zones = remember { mutableStateMapOf<RowZone, Rect>() }
     val chips = remember { mutableStateMapOf<RowItem, Rect>() }
     val heights = remember { mutableStateMapOf<RowZone, Int>() }
+    /** Where the chips of a zone are, also when there are none. */
+    val contents = remember { mutableStateMapOf<RowZone, Rect>() }
     var origin by remember { mutableStateOf(Offset.Zero) }
     var dragged by remember { mutableStateOf<RowItem?>(null) }
     var pointer by remember { mutableStateOf(Offset.Zero) }
@@ -368,21 +377,21 @@ private fun ZoneEditor(
 
     fun zoneAt(position: Offset): RowZone? = zones.entries.firstOrNull { it.value.contains(position) }?.key
 
-    /** Chips before [position] in reading order. */
-    fun indexAt(zone: RowZone, position: Offset): Int = currentLayout.items(zone).count { item ->
-        val rect = chips[item] ?: return@count false
-        rect.bottom < position.y || (rect.top <= position.y && rect.center.x < position.x)
+    fun indexAt(zone: RowZone, position: Offset): Int = chipsBefore(currentLayout.items(zone).map { chips[it] }, position)
+
+    val place by remember {
+        derivedStateOf { dragged?.let { item -> zoneAt(pointer)?.let { currentLayout.placeOf(item, it, indexAt(it, pointer)) } } }
     }
 
     @Composable
     fun Zone(zone: RowZone, modifier: Modifier) {
-        val target = dragged != null && zoneAt(pointer) == zone
         ZoneBox(
             zone = zone,
-            isTarget = target,
+            isTarget = place?.zone == zone,
             // Both zones of a row are as tall as the one with more in it
             minHeight = maxOf(heights[zone] ?: 0, heights[zone.opposite] ?: 0),
             onHeight = { heights[zone] = it },
+            onPlaced = { contents[zone] = it },
             modifier = modifier.onGloballyPositioned { zones[zone] = it.boundsInRoot() }
         ) {
             for (item in layout.items(zone)) {
@@ -397,14 +406,19 @@ private fun ZoneEditor(
                                     onDragStart = { offset ->
                                         dragged = item
                                         pointer = (chips[item]?.topLeft ?: Offset.Zero) + offset
-                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        haptics.pickUp()
                                     },
                                     onDrag = { change, amount ->
                                         change.consume()
+                                        val before = place
                                         pointer += amount
+                                        if (place != null && place != before) haptics.step()
                                     },
                                     onDragEnd = {
-                                        zoneAt(pointer)?.let { currentOnMove(item, it, indexAt(it, pointer)) }
+                                        zoneAt(pointer)?.let {
+                                            currentOnMove(item, it, indexAt(it, pointer))
+                                            haptics.done()
+                                        }
                                         dragged = null
                                     },
                                     onDragCancel = { dragged = null }
@@ -417,11 +431,27 @@ private fun ZoneEditor(
         }
     }
 
+    val accent = LocalHyperGoColors.current.accent
     StatusBarLayoutDirection {
         Box(
             Modifier
                 .fillMaxWidth()
                 .onGloballyPositioned { origin = it.positionInRoot() }
+                .drawWithContent {
+                    drawContent()
+                    // Above the chip that is dragged, which may cover that place.
+                    val target = place ?: return@drawWithContent
+                    val height = dragged?.let { chips[it]?.height } ?: return@drawWithContent
+                    val content = contents[target.zone] ?: return@drawWithContent
+                    val middle = insertionLine(
+                        next = target.next?.let { chips[it] },
+                        last = currentLayout.items(target.zone).lastOrNull()?.let { chips[it] },
+                        empty = Rect(content.topLeft, Size(content.width, height)),
+                        gap = CHIP_GAP.toPx()
+                    ) - origin
+                    val reach = Offset(0f, height / 2f + 2.dp.toPx())
+                    drawLine(accent, middle - reach, middle + reach, strokeWidth = 3.dp.toPx(), cap = StrokeCap.Round)
+                }
                 .padding(12.dp)
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -447,7 +477,7 @@ private fun ZoneEditor(
                             val position = pointer - origin
                             IntOffset(
                                 (position.x - (size?.width ?: 0f) / 2f).roundToInt() - 12.dp.roundToPx(),
-                                (position.y - (size?.height ?: 0f)).roundToInt() - 12.dp.roundToPx()
+                                (position.y - (size?.height ?: 0f) * 1.5f).roundToInt() - 12.dp.roundToPx()
                             )
                         }
                         .graphicsLayer {
@@ -467,6 +497,7 @@ private fun ZoneBox(
     isTarget: Boolean,
     minHeight: Int,
     onHeight: (Int) -> Unit,
+    onPlaced: (Rect) -> Unit,
     modifier: Modifier,
     content: @Composable () -> Unit
 ) {
@@ -480,11 +511,15 @@ private fun ZoneBox(
             .padding(8.dp)
     ) {
         EditorText(stringResource(zone.labelRes), colors.secondaryText, Modifier.padding(start = 2.dp, bottom = 6.dp))
-        Box(Modifier.heightIn(min = maxOf(48.dp, with(LocalDensity.current) { minHeight.toDp() }))) {
+        Box(
+            Modifier
+                .heightIn(min = maxOf(48.dp, with(LocalDensity.current) { minHeight.toDp() }))
+                .onGloballyPositioned { onPlaced(it.boundsInRoot()) }
+        ) {
             FlowRow(
                 modifier = Modifier.onSizeChanged { onHeight(it.height) },
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
+                horizontalArrangement = Arrangement.spacedBy(CHIP_GAP),
+                verticalArrangement = Arrangement.spacedBy(CHIP_GAP)
             ) { content() }
         }
     }

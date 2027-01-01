@@ -124,7 +124,7 @@ fun HyperGoAppPickerItem(
     if (flyme) {
         FlymePickerWindow(showPicker, { showPicker = false }, content)
     } else {
-        HyperGoBottomSheet(showPicker, pickerTitle, { showPicker = false }, content)
+        HyperGoBottomSheet(showPicker, pickerTitle, { showPicker = false }, content = content)
     }
 
     ManualPackageInput(
