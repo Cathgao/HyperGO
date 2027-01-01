@@ -92,6 +92,7 @@ import com.eggfine.hypergo.ui.designsystem.LocalHyperGoFeedback
 import com.eggfine.hypergo.ui.designsystem.LocalOnHighlightShown
 import com.eggfine.hypergo.ui.designsystem.LocalPageCovered
 import com.eggfine.hypergo.ui.designsystem.LocalReplaceWithUndo
+import com.eggfine.hypergo.ui.designsystem.LocalRestartRunning
 import com.eggfine.hypergo.ui.offerUndo
 import com.eggfine.hypergo.ui.designsystem.BackGesture
 import com.eggfine.hypergo.ui.designsystem.HyperGoMotion
@@ -165,6 +166,7 @@ private fun HyperGoAppContent(
 ) {
     val uiStyle = appearance.theme.uiStyle
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val showsRestart by viewModel.showsRestart.collectAsStateWithLifecycle()
     // A host that is off the screen never ends its messages. They end with this scope, and the next host starts without them.
     val snackbarScope = key(uiStyle) { rememberCoroutineScope() }
     val miuixSnackbarHostState = remember(uiStyle) { SnackbarHostState() }
@@ -318,6 +320,7 @@ private fun HyperGoAppContent(
         CompositionLocalProvider(
             LocalOnHighlightShown provides viewModel::consumeHighlightedItem,
             LocalHyperGoFeedback provides showFeedback,
+            LocalRestartRunning provides showsRestart,
             LocalReplaceWithUndo provides viewModel::replace
         ) {
             val navigationBarHeight = when {

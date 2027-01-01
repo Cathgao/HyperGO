@@ -64,19 +64,34 @@ import com.eggfine.hypergo.ui.share.reportSettings
 import com.eggfine.hypergo.ui.share.undoLights
 import com.eggfine.hypergo.utils.WifiStaticIpState
 import com.eggfine.hypergo.utils.WirelessAdbActionResult
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** How long a page needs to cover the one it was opened from. */
 internal const val PAGE_TRANSITION_MS = 500L
+
+/** What ends sooner than this shows no progress, which would only flicker. */
+private const val PROGRESS_AFTER_MS = 300L
+
+/** True once something has been going on for a moment, and false as soon as it ends. */
+@OptIn(ExperimentalCoroutinesApi::class)
+internal fun Flow<Boolean>.afterAMoment(): Flow<Boolean> = transformLatest { isGoingOn ->
+    if (isGoingOn) delay(PROGRESS_AFTER_MS)
+    emit(isGoingOn)
+}.distinctUntilChanged()
 
 /** The name the phone shows for an app. */
 internal fun Context.nameOf(packageName: String): String = runCatching {
@@ -178,6 +193,10 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = localState.value
     )
+
+    /** Whether a restart takes so long that the app has to show it. */
+    val showsRestart: StateFlow<Boolean> = localState.map { it.restartInProgress }.distinctUntilChanged().afterAMoment()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
     val wifiStaticIpState: StateFlow<WifiStaticIpState> = wireless.wifiStaticIpState
     val wirelessAdbBusy: StateFlow<Boolean> = wireless.wirelessAdbBusy
@@ -919,7 +938,10 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         successMessage: (RestartResult) -> String = { it.message },
         command: suspend () -> RestartResult
     ) {
-        if (localState.value.restartInProgress) return
+        if (localState.value.restartInProgress) {
+            showMessage(HyperGoApp.str(R.string.restart_in_progress))
+            return
+        }
         finishSaving()
         // Changes made while the command runs may miss the restart, so they stay pending.
         val before = localState.value

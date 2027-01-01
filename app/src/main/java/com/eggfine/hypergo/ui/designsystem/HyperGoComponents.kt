@@ -47,6 +47,7 @@ import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Button as M3Button
 import androidx.compose.material3.ButtonDefaults as M3ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator as M3CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -144,6 +145,7 @@ import top.yukonga.miuix.kmp.basic.DropdownEntry
 import top.yukonga.miuix.kmp.basic.DropdownItem
 import top.yukonga.miuix.kmp.basic.Icon as MiuixIcon
 import top.yukonga.miuix.kmp.basic.IconButton as MiuixIconButton
+import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
 import top.yukonga.miuix.kmp.basic.InputField as MiuixInputField
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold as MiuixScaffold
@@ -228,6 +230,10 @@ internal fun MiuixTopBarRestartMenu(
 ) {
     val entries = restartMenuEntries(restartTargets, onSelectRestartTarget)
     if (entries.isEmpty()) return
+    if (LocalRestartRunning.current) {
+        MiuixIconButton(onClick = rememberRestartNote(), modifier = Modifier.padding(end = 12.dp)) { RestartProgress() }
+        return
+    }
 
     OverlayIconDropdownMenu(
         entries = entries,
@@ -241,6 +247,25 @@ internal fun MiuixTopBarRestartMenu(
             tint = MiuixTheme.colorScheme.onSurface
         )
     }
+}
+
+/** In the place of the restart icon while a restart is running. */
+@Composable
+internal fun RestartProgress() {
+    val description = stringResource(R.string.restart_in_progress)
+    val modifier = Modifier.semantics { contentDescription = description }
+    when (LocalUiStyle.current) {
+        UiStyle.MIUIX -> InfiniteProgressIndicator(modifier, color = MiuixTheme.colorScheme.onSurface)
+        UiStyle.NATIVE -> M3CircularProgressIndicator(modifier.size(20.dp), strokeWidth = 2.dp)
+    }
+}
+
+/** Says that a restart is running already. */
+@Composable
+internal fun rememberRestartNote(): () -> Unit {
+    val say = LocalHyperGoFeedback.current
+    val text = stringResource(R.string.restart_in_progress)
+    return remember(say, text) { { say(text) } }
 }
 
 /** Apps to restart, and in a group of their own the ways to reboot. */
@@ -276,6 +301,10 @@ internal fun NativeTopBarRestartMenu(
     onSelectRestartTarget: (RestartTarget) -> Unit
 ) {
     if (restartTargets.isEmpty()) return
+    if (LocalRestartRunning.current) {
+        M3IconButton(onClick = rememberRestartNote()) { RestartProgress() }
+        return
+    }
     var menuExpanded by remember { mutableStateOf(false) }
     val hostTargets = remember(restartTargets) { restartTargets.filter { !it.needsConfirm } }
     val rebootTargets = remember(restartTargets) { restartTargets.filter { it.needsConfirm } }
