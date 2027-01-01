@@ -119,7 +119,7 @@ fun SegmentTextEditor(code: String, currentRatio: Int, onCodeChange: (String) ->
     val canReorder = text.segments.size > 1
     if (reordering && canReorder) {
         HyperGoDivider()
-        SegmentOrder(text) { update(text.copy(segments = it)) }
+        SegmentOrder(text, now, currentRatio) { update(text.copy(segments = it)) }
     } else text.segments.forEachIndexed { index, segment ->
         val name = names.nameOf(segment.text)
         HyperGoDivider()
@@ -192,6 +192,7 @@ fun SegmentTextEditor(code: String, currentRatio: Int, onCodeChange: (String) ->
         var shown by remember { mutableIntStateOf(index ?: 0) }
         if (index != null) shown = index
         val segment = text.segments.getOrNull(shown) ?: return@HyperGoBottomSheet
+        val name = namesTellingApart(text.segments, now, currentRatio)[shown]
         key(opened) {
             SegmentSettings(
                 segment = segment,
@@ -218,7 +219,7 @@ fun SegmentTextEditor(code: String, currentRatio: Int, onCodeChange: (String) ->
                         isDeleted = true
                         editing = null
                         hasUnsavedText = false
-                        replace(HyperGoApp.str(R.string.item_removed, names.nameOf(segment.text))) {
+                        replace(HyperGoApp.str(R.string.item_removed, name)) {
                             update(text.copy(segments = text.segments.filterIndexed { i, _ -> i != shown }))
                         }
                     }
@@ -239,9 +240,14 @@ fun SegmentTextEditor(code: String, currentRatio: Int, onCodeChange: (String) ->
     }
 }
 
+/** See [SegmentNames.tellingApart]. */
+@Composable
+private fun namesTellingApart(segments: List<TextSegment>, now: Long, currentRatio: Int): List<String> =
+    rememberSegmentNames().tellingApart(segments.map { it.text }, segments.map { rememberRendered(it.text, now, currentRatio) })
+
 /** The segments as a list to drag. Its buttons do the same for screen readers. */
 @Composable
-private fun SegmentOrder(text: SegmentText, onChange: (List<TextSegment>) -> Unit) {
+private fun SegmentOrder(text: SegmentText, now: Long, currentRatio: Int, onChange: (List<TextSegment>) -> Unit) {
     // Two segments can be equal, so each gets a number that stays with it while it is dragged.
     fun numbered() = text.segments.mapIndexed { index, segment -> index to segment }
     var order by remember { mutableStateOf(numbered()) }
@@ -250,9 +256,9 @@ private fun SegmentOrder(text: SegmentText, onChange: (List<TextSegment>) -> Uni
         delay(300L)
         if (order.map { it.second } != text.segments) order = numbered()
     }
-    val names = rememberSegmentNames()
+    val names = namesTellingApart(order.map { it.second }, now, currentRatio)
     HyperGoDraggableReorderList(
-        items = order.map { (number, segment) -> "$number" to names.nameOf(segment.text) },
+        items = order.mapIndexed { index, (number, _) -> "$number" to names[index] },
         onMove = { from, to ->
             order = order.moved(from, to)
             onChange(order.map { it.second })

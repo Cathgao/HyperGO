@@ -569,7 +569,7 @@
     <string name="clock_segments">Personnaliser chaque partie</string>
     <string name="clock_segments_summary">Chaque partie a sa taille, sa graisse, sa couleur, sa position et son fond</string>
     <string name="segment_empty">(vide)</string>
-    <string name="segment_unknown">Non reconnu</string>
+    <string name="segment_unknown">Variable inconnue</string>
     <string name="segment_names_and">%1$s et %2$s</string>
     <string name="segment_line">Ligne %1$d</string>
     <string name="segment_size">Taille %1$s</string>
@@ -611,9 +611,14 @@
     <string name="segment_error_value">Ligne %1$d : valeur incorrecte dans %2$s</string>
     <string name="segment_error_token">Ligne %1$d : %2$s n’est pas reconnu</string>
     <string name="token_time">Heure</string>
+    <string name="token_hour">Heures</string>
+    <string name="token_minute">Minutes</string>
     <string name="token_seconds">Secondes</string>
     <string name="token_period">AM/PM</string>
     <string name="token_date">Date</string>
+    <string name="token_year">Année</string>
+    <string name="token_month">Mois</string>
+    <string name="token_day">Jour du mois</string>
     <string name="token_weekday">Jour</string>
     <string name="token_day_of_year">Jour de l’année</string>
     <string name="token_week">Numéro de semaine</string>
@@ -984,8 +989,8 @@
     <string name="slide_lock_screen_keypad_summary">Comme sur Flyme, faites glisser le doigt sur les chiffres pour les saisir. Pour deux chiffres identiques à la suite, levez le doigt et appuyez à nouveau. Pour relancer la reconnaissance faciale, balayez vers le haut en dehors des chiffres</string>
     <string name="shuffle_app_lock_keypad">Mélanger le clavier du verrouillage des applis</string>
     <string name="shuffle_app_lock_keypad_summary">Les chiffres changent de place à chaque saisie, pour que personne ne puisse lire votre code</string>
-    <string name="hide_20_percent_low_battery_dialog" formatted="false">Masquer toutes les alertes de batterie faible</string>
-    <string name="hide_20_percent_low_battery_dialog_summary" formatted="false">Ni dialogue, ni son, ni notification lorsque la batterie descend à 20 %, 10 % ou moins</string>
+    <string name="hide_20_percent_low_battery_dialog" formatted="false">Masquer les alertes de batterie faible</string>
+    <string name="hide_20_percent_low_battery_dialog_summary" formatted="false">Ni dialogue, ni son, ni notification lorsque la batterie descend à 20 %, 10 % ou moins. À 1 %, le compte à rebours avant le Mode hibernation s’affiche toujours</string>
     <string name="show_screen_usage_and_screen">Afficher la consommation de l’écran</string>
     <string name="show_screen_usage_and_screen_summary">Affiche aussi la durée d’allumage de l’écran dans les détails de la batterie</string>
     <string name="show_hidden_apps_and_system_usage">Afficher la consommation du système et des applis masquées</string>

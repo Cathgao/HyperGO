@@ -611,9 +611,14 @@
     <string name="segment_error_value">第 %1$d 行：%2$s 的值不正确</string>
     <string name="segment_error_token">第 %1$d 行：无法识别 %2$s</string>
     <string name="token_time">时间</string>
+    <string name="token_hour">小时</string>
+    <string name="token_minute">分钟</string>
     <string name="token_seconds">秒</string>
     <string name="token_period">上下午</string>
     <string name="token_date">日期</string>
+    <string name="token_year">年</string>
+    <string name="token_month">月</string>
+    <string name="token_day">日</string>
     <string name="token_weekday">星期</string>
     <string name="token_day_of_year">一年中的第几天</string>
     <string name="token_week">第几周</string>
@@ -639,7 +644,7 @@
     <string name="token_days_new_year">距元旦天数</string>
     <string name="token_days_new_year_eve">距除夕天数</string>
     <string name="token_days_until">距%1$s天数</string>
-    <string name="token_days_until_lunar">距农历 %1$s 天数</string>
+    <string name="token_days_until_lunar">距农历%1$s天数</string>
     <string name="token_days">倒数天数</string>
     <string name="value_default_0dp">0dp（默认）</string>
     <string name="down_dp">下移 %1$sdp</string>
@@ -984,8 +989,8 @@
     <string name="slide_lock_screen_keypad_summary">像 Flyme 那样，手指滑过数字就能输入，不用逐个点。连续两位相同时，抬手再按一次。上滑重试面容解锁时，要从数字以外的地方开始</string>
     <string name="shuffle_app_lock_keypad">应用锁键盘随机排列</string>
     <string name="shuffle_app_lock_keypad_summary">每次输入时数字位置都不同，防止旁人看出密码</string>
-    <string name="hide_20_percent_low_battery_dialog" formatted="false">隐藏所有低电量弹窗</string>
-    <string name="hide_20_percent_low_battery_dialog_summary" formatted="false">电量降到 20%、10% 或更低时，不再弹窗、响铃或发通知</string>
+    <string name="hide_20_percent_low_battery_dialog" formatted="false">隐藏低电量弹窗</string>
+    <string name="hide_20_percent_low_battery_dialog_summary" formatted="false">电量降到 20%、10% 或更低时，不再弹窗、响铃或发通知。降到 1% 时，进入极限续航模式的倒计时仍会显示</string>
     <string name="show_screen_usage_and_screen">耗电排行显示屏幕耗电</string>
     <string name="show_screen_usage_and_screen_summary">同时显示亮屏时长</string>
     <string name="show_hidden_apps_and_system_usage">耗电排行显示系统和隐藏应用</string>

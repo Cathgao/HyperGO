@@ -569,7 +569,7 @@
     <string name="clock_segments">Teile einzeln gestalten</string>
     <string name="clock_segments_summary">Jeder Teil hat eigene Größe, Stärke, Farbe, Position und Hintergrund</string>
     <string name="segment_empty">(leer)</string>
-    <string name="segment_unknown">Nicht erkannt</string>
+    <string name="segment_unknown">Unbekannte Variable</string>
     <string name="segment_names_and">%1$s und %2$s</string>
     <string name="segment_line">Zeile %1$d</string>
     <string name="segment_size">Größe %1$s</string>
@@ -611,9 +611,14 @@
     <string name="segment_error_value">Zeile %1$d: ungültiger Wert in %2$s</string>
     <string name="segment_error_token">Zeile %1$d: %2$s ist unbekannt</string>
     <string name="token_time">Uhrzeit</string>
+    <string name="token_hour">Stunden</string>
+    <string name="token_minute">Minuten</string>
     <string name="token_seconds">Sekunden</string>
     <string name="token_period">AM/PM</string>
     <string name="token_date">Datum</string>
+    <string name="token_year">Jahr</string>
+    <string name="token_month">Monat</string>
+    <string name="token_day">Tag des Monats</string>
     <string name="token_weekday">Wochentag</string>
     <string name="token_day_of_year">Tag des Jahres</string>
     <string name="token_week">Kalenderwoche</string>
@@ -984,8 +989,8 @@
     <string name="slide_lock_screen_keypad_summary">Wie bei Flyme über die Ziffern wischen, um sie einzugeben. Für zweimal dieselbe Ziffer hintereinander den Finger kurz abheben. Um die Gesichtserkennung erneut zu starten, neben den Ziffern nach oben wischen</string>
     <string name="shuffle_app_lock_keypad">Tastenfeld der App-Sperre mischen</string>
     <string name="shuffle_app_lock_keypad_summary">Die Ziffern wechseln jedes Mal den Platz, damit niemand die PIN abschauen kann</string>
-    <string name="hide_20_percent_low_battery_dialog" formatted="false">Alle Hinweise auf niedrigen Akkustand ausblenden</string>
-    <string name="hide_20_percent_low_battery_dialog_summary" formatted="false">Kein Dialog, kein Ton und keine Benachrichtigung, wenn der Akkustand auf 20 %, 10 % oder weniger fällt</string>
+    <string name="hide_20_percent_low_battery_dialog" formatted="false">Hinweise auf niedrigen Akkustand ausblenden</string>
+    <string name="hide_20_percent_low_battery_dialog_summary" formatted="false">Kein Dialog, kein Ton und keine Benachrichtigung, wenn der Akkustand auf 20 %, 10 % oder weniger fällt. Bei 1 % erscheint der Countdown zum Ruhezustand weiterhin</string>
     <string name="show_screen_usage_and_screen">Bildschirmverbrauch in den Akkudetails anzeigen</string>
     <string name="show_screen_usage_and_screen_summary">Zeigt auch die Display-an-Zeit an</string>
     <string name="show_hidden_apps_and_system_usage">System und versteckte Apps in den Akkudetails anzeigen</string>

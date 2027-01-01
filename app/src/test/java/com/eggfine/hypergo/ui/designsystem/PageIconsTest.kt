@@ -19,6 +19,9 @@ class PageIconsTest {
     @Test
     fun `pages have icons of lines`() {
         assertEquals(emptyList<HyperGoSubPage>(), HyperGoSubPage.entries.filter { it.miuixIcon.name.endsWith("Fill") })
-        assertEquals(emptyList<HyperGoSubPage>(), HyperGoSubPage.entries.filterNot { it.materialIcon.name.startsWith("Outlined.") })
+        assertEquals(emptyList<HyperGoSubPage>(), HyperGoSubPage.entries.filterNot { it.materialIcon.name.startsWith("Outlined.") || it.materialIcon.name.startsWith("LineIcons.Wide.") })
+        // Some of the outlined ones are filled all the same.
+        val solid = setOf("Apps", "SignalCellularAlt", "StackedBarChart", "ViewCarousel").map { "Outlined.$it" }
+        assertEquals(emptyList<HyperGoSubPage>(), HyperGoSubPage.entries.filter { it.materialIcon.name in solid })
     }
 }

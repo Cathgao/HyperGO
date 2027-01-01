@@ -31,14 +31,15 @@ class SegmentNamesTest {
     private val english = names("values", Locale.ENGLISH)
 
     private val tokens = mapOf(
-        "{HH:mm}" to "时间", "{h:mm}" to "时间", "{ss}" to "秒", "{a}" to "上下午", "{M/d}" to "日期", "{yyyy}" to "日期", "{EEE}" to "星期",
+        "{HH:mm}" to "时间", "{h:mm}" to "时间", "{ss}" to "秒", "{a}" to "上下午", "{M/d}" to "日期", "{yyyy/M}" to "日期", "{EEE}" to "星期",
+        "{HH}" to "小时", "{h}" to "小时", "{mm}" to "分钟", "{yyyy}" to "年", "{MM}" to "月", "{LLLL}" to "月", "{d}" to "日", "{dd日}" to "日",
         "{D}" to "一年中的第几天", "{w}" to "第几周", "{z}" to "时区",
         "{lunar}" to "农历", "{lunar_day}" to "农历日", "{lunar_year}" to "干支年", "{zodiac}" to "生肖", "{term}" to "节气", "{shichen}" to "时辰",
         "{battery}" to "电量", "{temp}" to "电池温度", "{power}" to "功率", "{current}" to "电流", "{volt}" to "电压",
         "{weather}" to "天气", "{weather_temp}" to "气温", "{weather_high}" to "今日最高气温", "{weather_low}" to "今日最低气温",
         "{days:L01-01}" to "距春节天数", "{days:L08-15}" to "距中秋天数", "{days:L12-last}" to "距除夕天数",
         "{days:10-01}" to "距国庆天数", "{days:01-01}" to "距元旦天数",
-        "{days:05-20}" to "距5月20日天数", "{days:L05-05}" to "距农历 5/5 天数", "{days:02-last}" to "倒数天数", "{days:06-31}" to "倒数天数"
+        "{days:05-20}" to "距5月20日天数", "{days:L05-05}" to "距农历五月初五天数", "{days:L12-08}" to "距农历腊月初八天数", "{days:02-last}" to "倒数天数", "{days:06-31}" to "倒数天数"
     )
 
     @Test
@@ -74,6 +75,26 @@ class SegmentNamesTest {
         assertEquals("Date, weekday and lunar date", english.nameOf("{M/d EEE} {lunar}"))
         assertEquals("Time and AM/PM", english.nameOf("{h:mm a}"))
         assertEquals("Datum und Wochentag", names("values-de", Locale.GERMAN).nameOf("{M/d EEE}"))
+    }
+
+    @Test
+    fun aPartOfTheTimeOrTheDateHasItsOwnName() {
+        assertEquals("小时和秒", chinese.nameOf("{HH} {ss}"))
+        assertEquals("分钟和秒", chinese.nameOf("{mm:ss}"))
+        assertEquals("月和星期", chinese.nameOf("{MMM EEE}"))
+        assertEquals("日期和小时", chinese.nameOf("{MM}{dd} {HH}"))
+        assertEquals("时间和日", chinese.nameOf("{HH} {d} {mm}"))
+        assertEquals("Hours and seconds", english.nameOf("{HH} {ss}"))
+    }
+
+    @Test
+    fun theSameNameTwiceAlsoSaysWhatIsShown() {
+        fun apart(vararg segments: Pair<String, String>) = chinese.tellingApart(segments.map { it.first }, segments.map { it.second })
+        assertEquals(listOf("小时", "分钟", "月", "日"), apart("{HH}" to "18", "{mm}" to "05", "{M月}" to "9月", "{d}" to "1"))
+        assertEquals(listOf("时间 18:05", "星期", "时间 6:05"), apart("{HH:mm}" to "18:05", "{EEE}" to "周一", "{h:mm}" to " 6:05 "))
+        // Nothing to say, and words that are their own name.
+        assertEquals(listOf("天气", "天气 晴"), apart("{weather}" to "", "{weather}" to "晴"))
+        assertEquals(listOf("|", "|"), apart("|" to "|", " | " to " | "))
     }
 
     @Test

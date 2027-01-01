@@ -123,8 +123,20 @@ object SegmentTokens {
         data object Invalid : Content
     }
 
-    /** The letters of a date pattern, those together that say the same: time, seconds, half of the day, date, weekday, day of the year, week, time zone. */
-    internal val DATE_FIELDS = listOf("HhKkm", "sS", "abB", "GyYMLdF", "Euc", "D", "wW", "zZX")
+    internal const val HOUR = "HhKk"
+    internal const val MINUTE = "m"
+    internal const val SECOND = "sS"
+    internal const val HALF_OF_DAY = "abB"
+    internal const val YEAR = "GyY"
+    internal const val MONTH = "ML"
+    internal const val DAY = "dF"
+    internal const val WEEKDAY = "Euc"
+    internal const val DAY_OF_YEAR = "D"
+    internal const val WEEK = "wW"
+    internal const val TIME_ZONE = "zZX"
+
+    /** The letters of a date pattern, those together that say the same. */
+    internal val DATE_FIELDS = listOf(HOUR, MINUTE, SECOND, HALF_OF_DAY, YEAR, MONTH, DAY, WEEKDAY, DAY_OF_YEAR, WEEK, TIME_ZONE)
 
     /** What the tokens of [text] stand for in the order they are read, everything once. Empty if it is nothing but words. */
     internal fun contentOf(text: String): List<Content> = tokensOf(text).flatMap { token ->
@@ -387,19 +399,21 @@ object SegmentTokens {
     private fun lunarDate(now: Date): String {
         val calendar = lunar(now)
         val leap = if (calendar.get(ChineseCalendar.IS_LEAP_MONTH) == 1) "闰" else ""
-        return leap + LUNAR_MONTHS[calendar.get(android.icu.util.Calendar.MONTH)] + "月" + lunarDay(calendar)
+        return leap + lunarDate(calendar.get(android.icu.util.Calendar.MONTH) + 1, calendar.get(android.icu.util.Calendar.DAY_OF_MONTH))
     }
 
-    private fun lunarDay(calendar: ChineseCalendar): String {
-        val day = calendar.get(android.icu.util.Calendar.DAY_OF_MONTH)
-        return when {
-            day <= 10 -> "初" + DIGITS[day - 1]
-            day < 20 -> "十" + DIGITS[day - 11]
-            day == 20 -> "二十"
-            day < 30 -> "廿" + DIGITS[day - 21]
-            else -> "三十"
-        }
+    private fun lunarDay(calendar: ChineseCalendar): String = lunarDay(calendar.get(android.icu.util.Calendar.DAY_OF_MONTH))
+
+    private fun lunarDay(day: Int): String = when {
+        day <= 10 -> "初" + DIGITS[day - 1]
+        day < 20 -> "十" + DIGITS[day - 11]
+        day == 20 -> "二十"
+        day < 30 -> "廿" + DIGITS[day - 21]
+        else -> "三十"
     }
+
+    /** Like "五月初五", with both numbers from 1. */
+    internal fun lunarDate(month: Int, day: Int): String = LUNAR_MONTHS[month - 1] + "月" + lunarDay(day)
 
     private fun lunarYear(now: Date): String {
         val year = lunar(now).get(android.icu.util.Calendar.YEAR) - 1

@@ -569,7 +569,7 @@
     <string name="clock_segments">Style each part separately</string>
     <string name="clock_segments_summary">Every part has its own size, weight, colour, position and background</string>
     <string name="segment_empty">Empty</string>
-    <string name="segment_unknown">Not recognized</string>
+    <string name="segment_unknown">Unknown variable</string>
     <string name="segment_names_and">%1$s and %2$s</string>
     <string name="segment_line">Line %1$d</string>
     <string name="segment_size">Size %1$s</string>
@@ -611,9 +611,14 @@
     <string name="segment_error_value">Line %1$d: %2$s has an invalid value</string>
     <string name="segment_error_token">Line %1$d: %2$s is not a known token or date pattern</string>
     <string name="token_time">Time</string>
+    <string name="token_hour">Hours</string>
+    <string name="token_minute">Minutes</string>
     <string name="token_seconds">Seconds</string>
     <string name="token_period">AM/PM</string>
     <string name="token_date">Date</string>
+    <string name="token_year">Year</string>
+    <string name="token_month">Month</string>
+    <string name="token_day">Day of the month</string>
     <string name="token_weekday">Weekday</string>
     <string name="token_day_of_year">Day of the year</string>
     <string name="token_week">Week number</string>
@@ -984,8 +989,8 @@
     <string name="slide_lock_screen_keypad_summary">Slide over the digits to type them, as in Flyme. Lift your finger to type the same digit twice in a row. To retry face unlock, swipe up from anywhere but a digit</string>
     <string name="shuffle_app_lock_keypad">Shuffle the app lock keypad</string>
     <string name="shuffle_app_lock_keypad_summary">The digits change places every time, so others can’t read your PIN</string>
-    <string name="hide_20_percent_low_battery_dialog" formatted="false">Hide all low battery dialogs</string>
-    <string name="hide_20_percent_low_battery_dialog_summary" formatted="false">No dialog, sound or notification when the battery drops to 20%, 10% or lower</string>
+    <string name="hide_20_percent_low_battery_dialog" formatted="false">Hide low battery dialogs</string>
+    <string name="hide_20_percent_low_battery_dialog_summary" formatted="false">No dialog, sound or notification when the battery drops to 20%, 10% or lower. At 1%, the countdown to Hibernation mode still shows</string>
     <string name="show_screen_usage_and_screen">Show screen usage in battery details</string>
     <string name="show_screen_usage_and_screen_summary">Also shows screen-on time</string>
     <string name="show_hidden_apps_and_system_usage">Show system and hidden apps in battery details</string>
@@ -1123,7 +1128,7 @@
     <string name="gesture_bar_bounce_summary">It gives way under the finger and swings back, without vibration</string>
     <string name="allow_floating_windows_for_all_apps">Allow floating windows for all apps</string>
     <string name="allow_floating_windows_for_all_apps_summary">Ignores the blocklist of the system and apps that opt out. Some of them may not fit the window</string>
-    <string name="hide_floating_window_gesture_bar">Hide the window bar of floating windows</string>
+    <string name="hide_floating_window_gesture_bar">Hide the bar below floating windows</string>
     <string name="hide_floating_window_gesture_bar_summary">Leaves more room for the window’s content</string>
     <string name="remove_floating_window_limit">Remove the floating window limit</string>
     <string name="remove_floating_window_limit_summary">The system closes one when you open a third. More windows use more memory</string>

@@ -35,7 +35,7 @@ internal object LineIcons {
         )
     }
 
-    val RearScreen: ImageVector by lazy { lines("RearScreen", box(5.6f, 2.8f, 18.4f, 21.2f, 2.6f), box(8.4f, 5.6f, 15.6f, 10.6f, 1.4f)) }
+    val RearScreen: ImageVector by lazy { lines("RearScreen", *rearScreen) }
 
     val Key: ImageVector by lazy { lines("Key", circle(12f, 7.2f, 4.4f), "M12 11.6V21.2M12 16.8H14.8M12 20.4H14.8") }
 
@@ -67,16 +67,58 @@ internal object LineIcons {
         )
     }
 
+    /** An arrow back above the bar that is pressed for it. */
+    val MBack: ImageVector by lazy { lines("MBack", *mBack) }
+
+    /** What is pulled down to be in reach of the thumb. */
+    val LoweredScreen: ImageVector by lazy {
+        lines("LoweredScreen", "M4.6 21.2V13.4A2.6 2.6 0 0 1 7.2 10.8H16.8A2.6 2.6 0 0 1 19.4 13.4V21.2", "M12 2.6V7M9.2 4.6L12 7.4L14.8 4.6")
+    }
+
+    /** One in front of the edges of two others. */
+    val Notifications: ImageVector by lazy {
+        lines("Notifications", box(2.8f, 3.6f, 21.2f, 13.6f, 2.8f), circle(7.3f, 8.6f, 1.5f), "M11.8 7.2H17.4M11.8 10.1H15", "M5.4 17H18.6M8.2 20.4H15.8")
+    }
+
+    /** Two round switches next to a slider. */
+    val ControlTiles: ImageVector by lazy {
+        lines("ControlTiles", circle(7.2f, 7.4f, 3.7f), circle(7.2f, 16.6f, 3.7f), box(14f, 3.7f, 20.6f, 20.3f, 3.3f), "M14 12.4H20.6")
+    }
+
+    val Pulse: ImageVector by lazy { lines("Pulse", "M2.8 12.4H7L10 5L14 19.2L16.8 12.4H21.2") }
+
+    val TwoSignals: ImageVector by lazy { lines("TwoSignals", *twoSignals) }
+
+    /** A window and the corner that changes its size. */
+    val ResizableWindow: ImageVector by lazy { lines("ResizableWindow", *resizableWindow) }
+
+    val Wifi: ImageVector by lazy {
+        lines("Wifi", "M2.8 9.6A13 13 0 0 1 21.2 9.6M6 13.1A8.5 8.5 0 0 1 18 13.1M9.1 16.4A4.1 4.1 0 0 1 14.9 16.4M12 19.5H12.1")
+    }
+
+    /** With the wider lines of the Material icons, for what those do not have. */
+    object Wide {
+        val RearScreen: ImageVector by lazy { lines("Wide.RearScreen", *rearScreen, width = 2f) }
+        val MBack: ImageVector by lazy { lines("Wide.MBack", *mBack, width = 2f) }
+        val TwoSignals: ImageVector by lazy { lines("Wide.TwoSignals", *twoSignals, width = 2f) }
+        val ResizableWindow: ImageVector by lazy { lines("Wide.ResizableWindow", *resizableWindow, width = 2f) }
+    }
+
+    private val rearScreen = arrayOf(box(5.6f, 2.8f, 18.4f, 21.2f, 2.6f), box(8.4f, 5.6f, 15.6f, 10.6f, 1.4f))
+    private val mBack = arrayOf("M10.4 3.4L6.8 7L10.4 10.6M7 7H17.2", box(3.4f, 14f, 20.6f, 20.4f, 3.2f))
+    private val resizableWindow = arrayOf(box(3.4f, 3f, 16f, 16.8f, 2.6f), "M20.4 14V17.4A3.6 3.6 0 0 1 16.8 21H12.6")
+    private val twoSignals = arrayOf("M4.8 10.4V9.2M9.6 10.4V7.4M14.4 10.4V5.4M19.2 10.4V3.2", "M4.8 20.8V19.6M9.6 20.8V17.8M14.4 20.8V15.8M19.2 20.8V13.6")
+
     private fun circle(x: Float, y: Float, r: Float) = "M${x - r} ${y}A$r $r 0 1 1 ${x + r} ${y}A$r $r 0 1 1 ${x - r} ${y}Z"
 
     private fun box(left: Float, top: Float, right: Float, bottom: Float, r: Float) =
         "M${left + r} ${top}H${right - r}A$r $r 0 0 1 $right ${top + r}V${bottom - r}A$r $r 0 0 1 ${right - r} ${bottom}" +
             "H${left + r}A$r $r 0 0 1 $left ${bottom - r}V${top + r}A$r $r 0 0 1 ${left + r} ${top}Z"
 
-    private fun lines(name: String, vararg paths: String): ImageVector =
+    private fun lines(name: String, vararg paths: String, width: Float = 1.6f): ImageVector =
         ImageVector.Builder("LineIcons.$name", defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f).apply {
             for (path in paths) addPath(
-                addPathNodes(path), stroke = SolidColor(Color.Black), strokeLineWidth = 1.6f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round
+                addPathNodes(path), stroke = SolidColor(Color.Black), strokeLineWidth = width, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round
             )
         }.build()
 }

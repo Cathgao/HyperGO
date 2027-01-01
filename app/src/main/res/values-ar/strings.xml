@@ -611,9 +611,14 @@
     <string name="segment_error_value">السطر %1$d: قيمة غير صحيحة في %2$s</string>
     <string name="segment_error_token">السطر %1$d: ‏%2$s غير معروف</string>
     <string name="token_time">الوقت</string>
+    <string name="token_hour">الساعات</string>
+    <string name="token_minute">الدقائق</string>
     <string name="token_seconds">الثواني</string>
     <string name="token_period">ص/م</string>
     <string name="token_date">التاريخ</string>
+    <string name="token_year">السنة</string>
+    <string name="token_month">الشهر</string>
+    <string name="token_day">اليوم من الشهر</string>
     <string name="token_weekday">اليوم</string>
     <string name="token_day_of_year">اليوم من السنة</string>
     <string name="token_week">رقم الأسبوع</string>
@@ -984,8 +989,8 @@
     <string name="slide_lock_screen_keypad_summary">كما في Flyme، مرّر إصبعك فوق الأرقام لإدخالها. إذا تكرر الرقم نفسه مرتين متتاليتين، ارفع إصبعك ثم اضغط مرة أخرى. لإعادة محاولة فتح القفل بالوجه، اسحب لأعلى من خارج الأرقام</string>
     <string name="shuffle_app_lock_keypad">خلط لوحة أرقام قفل التطبيقات</string>
     <string name="shuffle_app_lock_keypad_summary">تتغيّر أماكن الأرقام في كل مرة، فلا يتمكن الآخرون من معرفة رقم PIN</string>
-    <string name="hide_20_percent_low_battery_dialog" formatted="false">إخفاء كل تحذيرات انخفاض البطارية</string>
-    <string name="hide_20_percent_low_battery_dialog_summary" formatted="false">لا نافذة ولا صوت ولا إشعار عند انخفاض البطارية إلى 20% أو 10% أو أقل</string>
+    <string name="hide_20_percent_low_battery_dialog" formatted="false">إخفاء تحذيرات انخفاض البطارية</string>
+    <string name="hide_20_percent_low_battery_dialog_summary" formatted="false">لا نافذة ولا صوت ولا إشعار عند انخفاض البطارية إلى 20% أو 10% أو أقل. عند 1% يظل العد التنازلي للدخول في وضع الإسبات ظاهرًا</string>
     <string name="show_screen_usage_and_screen">إظهار استهلاك الشاشة في تفاصيل البطارية</string>
     <string name="show_screen_usage_and_screen_summary">يعرض أيضًا مدة تشغيل الشاشة</string>
     <string name="show_hidden_apps_and_system_usage">إظهار النظام والتطبيقات المخفية في تفاصيل البطارية</string>

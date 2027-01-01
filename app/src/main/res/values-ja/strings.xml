@@ -611,9 +611,14 @@
     <string name="segment_error_value">%1$d行目：%2$s の値が正しくありません</string>
     <string name="segment_error_token">%1$d行目：%2$s を認識できません</string>
     <string name="token_time">時刻</string>
+    <string name="token_hour">時</string>
+    <string name="token_minute">分</string>
     <string name="token_seconds">秒</string>
     <string name="token_period">午前/午後</string>
     <string name="token_date">日付</string>
+    <string name="token_year">年</string>
+    <string name="token_month">月</string>
+    <string name="token_day">日</string>
     <string name="token_weekday">曜日</string>
     <string name="token_day_of_year">年初からの日数</string>
     <string name="token_week">週番号</string>
@@ -984,8 +989,8 @@
     <string name="slide_lock_screen_keypad_summary">Flymeのように、数字の上で指を滑らせるだけでPINを入力できます。同じ数字が続くときは、指を離してもう一度押します。顔認証をやり直すときは、数字以外の場所から上にスワイプします</string>
     <string name="shuffle_app_lock_keypad">アプリロックのキー配列をシャッフル</string>
     <string name="shuffle_app_lock_keypad_summary">入力するたびに数字の位置が変わり、PINを盗み見されにくくなります</string>
-    <string name="hide_20_percent_low_battery_dialog" formatted="false">低バッテリーの警告をすべて非表示</string>
-    <string name="hide_20_percent_low_battery_dialog_summary" formatted="false">バッテリー残量が20%、10%、それ以下になっても、ダイアログ、音、通知を出しません</string>
+    <string name="hide_20_percent_low_battery_dialog" formatted="false">低バッテリーの警告を非表示</string>
+    <string name="hide_20_percent_low_battery_dialog_summary" formatted="false">バッテリー残量が20%、10%、それ以下になっても、ダイアログ、音、通知を出しません。1%になったときの休止モードへのカウントダウンは表示されます</string>
     <string name="show_screen_usage_and_screen">バッテリー使用量に画面の消費を表示</string>
     <string name="show_screen_usage_and_screen_summary">画面の点灯時間も表示します</string>
     <string name="show_hidden_apps_and_system_usage">バッテリー使用量にシステムと非表示アプリを表示</string>

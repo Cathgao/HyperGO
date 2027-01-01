@@ -26,13 +26,28 @@ internal class SegmentNames(
     /** What [text] shows, like "Date and weekday". Words without a token are their own name. */
     fun nameOf(text: String): String {
         if (text.isBlank()) return str(R.string.segment_empty)
-        val names = SegmentTokens.contentOf(text).map(::nameOf).distinct().ifEmpty {
+        val content = SegmentTokens.contentOf(text)
+        val names = content.map { part ->
+            WHOLES.firstOrNull { (fields) -> part in fields && content.count { it in fields } > 1 }?.let { (_, whole) -> str(whole) } ?: nameOf(part)
+        }.distinct().ifEmpty {
             // Nothing in it changes, so any time will do.
             return if (hasUnclosedToken(text)) str(R.string.segment_unknown) else SegmentTokens.render(text, Date(0L), locale, null).trim()
         }
         if (names.size == 1) return names.single()
         val later = names.drop(1).map(::insideASentence)
         return str(R.string.segment_names_and, (names.take(1) + later.dropLast(1)).joinToString(str(R.string.list_separator)), later.last())
+    }
+
+    /**
+     * The names of [texts] where nothing else is there to tell them apart. Those that have the same one also say what they
+     * show, which is in [shown].
+     */
+    fun tellingApart(texts: List<String>, shown: List<String>): List<String> {
+        val names = texts.map(::nameOf)
+        return names.mapIndexed { index, name ->
+            val value = shown[index].trim()
+            if (names.count { it == name } == 1 || value.isEmpty() || value == name) name else "$name $value"
+        }
     }
 
     /** How the segment at [index] looks, `null` if it is like the text around it. */
@@ -53,7 +68,7 @@ internal class SegmentNames(
 
     private fun nameOf(content: Content): String = when (content) {
         is Content.Named -> str(NAMED.getValue(content.token))
-        is Content.Field -> str(FIELDS[SegmentTokens.DATE_FIELDS.indexOf(content.letters)])
+        is Content.Field -> str(FIELDS.getValue(content.letters))
         is Content.Days -> nameOf(content)
         Content.Invalid -> str(R.string.segment_unknown)
     }
@@ -61,7 +76,10 @@ internal class SegmentNames(
     private fun nameOf(days: Content.Days): String {
         HOLIDAYS[days]?.let { return str(it) }
         if (days.day == 0) return str(R.string.token_days)
-        if (days.isLunar) return str(R.string.token_days_until_lunar, "${days.month}/${days.day}")
+        if (days.isLunar) return str(
+            R.string.token_days_until_lunar,
+            if (locale.language == "zh") SegmentTokens.lunarDate(days.month, days.day) else "${days.month}/${days.day}"
+        )
         // Nothing stops anyone from counting down to June 31.
         val day = runCatching { MonthDay.of(days.month, days.day) }.getOrNull() ?: return str(R.string.token_days)
         return str(R.string.token_days_until, dayText(day))
@@ -95,11 +113,25 @@ internal class SegmentNames(
             SegmentTokens.WEATHER_LOW to R.string.token_weather_low
         )
 
-        /** In the order of [SegmentTokens.DATE_FIELDS]. */
-        private val FIELDS = listOf(
-            R.string.token_time, R.string.token_seconds, R.string.token_period, R.string.token_date,
-            R.string.token_weekday, R.string.token_day_of_year, R.string.token_week, R.string.token_time_zone
+        private val FIELDS = mapOf(
+            SegmentTokens.HOUR to R.string.token_hour,
+            SegmentTokens.MINUTE to R.string.token_minute,
+            SegmentTokens.SECOND to R.string.token_seconds,
+            SegmentTokens.HALF_OF_DAY to R.string.token_period,
+            SegmentTokens.YEAR to R.string.token_year,
+            SegmentTokens.MONTH to R.string.token_month,
+            SegmentTokens.DAY to R.string.token_day,
+            SegmentTokens.WEEKDAY to R.string.token_weekday,
+            SegmentTokens.DAY_OF_YEAR to R.string.token_day_of_year,
+            SegmentTokens.WEEK to R.string.token_week,
+            SegmentTokens.TIME_ZONE to R.string.token_time_zone
         )
+
+        /** What two or more of these fields are together. */
+        private val WHOLES = listOf(
+            listOf(SegmentTokens.HOUR, SegmentTokens.MINUTE) to R.string.token_time,
+            listOf(SegmentTokens.YEAR, SegmentTokens.MONTH, SegmentTokens.DAY) to R.string.token_date
+        ).map { (fields, name) -> fields.map(Content::Field) to name }
 
         private val HOLIDAYS = mapOf(
             Content.Days(isLunar = true, 1, 1) to R.string.token_days_spring_festival,
