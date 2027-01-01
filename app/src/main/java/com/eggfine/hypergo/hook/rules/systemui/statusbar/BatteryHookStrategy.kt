@@ -39,6 +39,7 @@ import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
 import java.lang.ref.WeakReference
 import java.lang.reflect.Method
+import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -1250,7 +1251,7 @@ class BatteryHookStrategy : HookStrategy {
         if (BesideClock.of(detailTv) == null) detailTv.setTextColor(tintOf(batteryView))
     }
 
-    private class BatteryReading(val isCharging: Boolean, val temperatureC: Float, val voltageV: Float, val currentNow: Int)
+    private class BatteryReading(val isCharging: Boolean, val temperatureC: Float, val voltageV: Float, val currentNow: Int?)
 
     private fun readBattery(ctx: Context, batteryView: ViewGroup): BatteryReading {
         val sticky: Intent? = runCatching {
@@ -1258,14 +1259,13 @@ class BatteryHookStrategy : HookStrategy {
         }.getOrNull()
         val status = sticky?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
         val voltageMv = sticky?.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0) ?: 0
-        val bm = ctx.getSystemService(Context.BATTERY_SERVICE) as? BatteryManager
         return BatteryReading(
             isCharging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
                 status == BatteryManager.BATTERY_STATUS_FULL ||
                 (ReflectHelper.getFieldValue<Boolean>(batteryView, "mCharging") == true),
             temperatureC = (sticky?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) ?: 0) / 10.0f,
             voltageV = BatteryText.volts(voltageMv),
-            currentNow = runCatching { bm?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW) ?: 0 }.getOrDefault(0)
+            currentNow = BatteryText.currentNow(ctx)
         )
     }
 
@@ -1287,27 +1287,9 @@ class BatteryHookStrategy : HookStrategy {
             battery.temperatureC
         } else {
             // Never silently fall back to battery temperature when a hardware source is selected.
-            hwTempOverride?.takeIf { it.isFinite() }
+            hwTempOverride
         }
-        val currentMa = BatteryText.milliamps(battery.currentNow, sb.batteryDetailCurrentRatio)
-        val displayMa = if (sb.batteryDetailPositiveCurrent) abs(currentMa) else currentMa
-        val watts = BatteryText.watts(currentMa, battery.voltageV)
-
-        val parts = mutableListOf<String>()
-        if (sb.batteryDetailShowCurrent) {
-            val unit = if (sb.batteryDetailHideUnit) "" else "mA"
-            parts.add("${displayMa.toInt()}$unit")
-        }
-        if (sb.batteryDetailShowPower) {
-            val unit = if (sb.batteryDetailHideUnit) "" else "W"
-            parts.add("%.1f%s".format(watts, unit))
-        }
-        if (sb.batteryDetailShowTemp && tempC != null) {
-            val unit = if (sb.batteryDetailHideUnit) "" else "℃"
-            val tStr = if (sb.batteryDetailDecimalTemp) "%.1f".format(tempC) else "${tempC.toInt()}"
-            parts.add("$tStr$unit")
-        }
-
+        val parts = BatteryText.values(sb, battery.currentNow, battery.voltageV, tempC, Locale.getDefault(Locale.Category.FORMAT))
         if (parts.isEmpty()) {
             detailTv.visibility = View.GONE
             return

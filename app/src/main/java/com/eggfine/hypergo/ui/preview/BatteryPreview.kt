@@ -436,30 +436,7 @@ internal fun TrueBatteryDetailLabel(
 ) {
     if (config.batteryDetailChargingOnly && !snapshot.isCharging) return
 
-    val currentMa = BatteryText.milliamps(snapshot.rawCurrentNow, config.batteryDetailCurrentRatio)
-    val displayMa = if (config.batteryDetailPositiveCurrent) abs(currentMa) else currentMa
-    val watts = BatteryText.watts(currentMa, snapshot.voltageV)
-
-    val parts = buildList {
-        if (config.batteryDetailShowCurrent) {
-            val u = if (config.batteryDetailHideUnit) "" else "mA"
-            add("${displayMa.toInt()}$u")
-        }
-        if (config.batteryDetailShowPower) {
-            val u = if (config.batteryDetailHideUnit) "" else "W"
-            add("%.1f%s".format(Locale.US, watts, u))
-        }
-        if (config.batteryDetailShowTemp && snapshot.tempC.isFinite()) {
-            val u = if (config.batteryDetailHideUnit) "" else "℃"
-            val t = if (config.batteryDetailDecimalTemp) {
-                "%.1f".format(Locale.US, snapshot.tempC)
-            } else {
-                "${snapshot.tempC.toInt()}"
-            }
-            add("$t$u")
-        }
-    }
-
+    val parts = BatteryText.values(config, snapshot.rawCurrentNow, snapshot.voltageV, snapshot.tempC, Locale.US)
     if (parts.isEmpty()) return
 
     val lines = BatteryText.lines(parts, config)

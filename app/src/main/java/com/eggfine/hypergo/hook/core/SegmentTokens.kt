@@ -33,15 +33,11 @@ data class BatteryValues(
             val max = intent.getIntExtra(BatteryManager.EXTRA_SCALE, 100).coerceAtLeast(1)
             val millivolts = intent.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0)
             val status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
-            val raw = runCatching {
-                context.getSystemService(BatteryManager::class.java)
-                    ?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW)
-            }.getOrNull()?.takeIf { it != Int.MIN_VALUE } ?: 0
             return BatteryValues(
                 level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, 0) * 100 / max,
                 temperatureC = intent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) / 10f,
                 voltageV = BatteryText.volts(millivolts),
-                currentMa = BatteryText.milliamps(raw),
+                currentMa = BatteryText.milliamps(BatteryText.currentNow(context) ?: 0),
                 charging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
                     status == BatteryManager.BATTERY_STATUS_FULL
             )
