@@ -34,6 +34,7 @@ import kotlin.math.sqrt
 class LockSlideStrategy : HookStrategy {
     override val id = "lock_screen_slide"
     override val targetPackage = "com.android.systemui"
+    override val helpers: List<Class<*>> get() = listOf(LockSlides::class.java, Trail::class.java)
 
     override fun isEnabled(config: HookConfigStore) = config.moduleEnabled && config.system.security.lockScreenSlidePin
 

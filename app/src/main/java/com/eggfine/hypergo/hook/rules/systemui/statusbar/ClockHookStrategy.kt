@@ -123,6 +123,10 @@ class ClockHookStrategy : HookStrategy {
             // Always install updateLightDarkTint$2 hook so clockFixColor can be toggled live at runtime
             ReflectHelper.findMethodByNameOrR8(miuiClockCls, "updateLightDarkTint", 6)?.let { m ->
                 ReflectHelper.hookAfter(module, "${id}_fix_color", m) { chain, _ ->
+                    // The system only draws it again when its own colour changes, which may be just once on the way.
+                    (chain.thisObject as? TextView)?.let {
+                        if (BackgroundLight.update(it, latestConfig, chain.getArg(0), chain.getArg(1))) it.invalidate()
+                    }
                     val sb = config.statusBar
                     if (!sb.clockEnabled || !sb.clockFixColor) return@hookAfter
                     val clockView = chain.thisObject as? TextView ?: return@hookAfter
@@ -349,7 +353,7 @@ class ClockHookStrategy : HookStrategy {
             }
         }
 
-        config.addOnChangeListener { sb ->
+        config.observeStatusBar(RefreshOn::clock) { sb ->
             latestConfig = sb
             StatusBarFontHelper.update(sb)
             mainHandler.post {
@@ -555,16 +559,26 @@ class ClockHookStrategy : HookStrategy {
             if (tickerRunnable == null) {
                 val r = object : Runnable {
                     override fun run() {
+                        var pause = SCREEN_OFF_TICK_MS
+                        try {
+                            pause = tick()
+                        } finally {
+                            // One failure must not end the updates, but whoever ended them meant it.
+                            if (tickerRunnable === this) mainHandler.postDelayed(this, pause)
+                        }
+                    }
+
+                    /** Returns when to come back. */
+                    private fun tick(): Long {
                         val interval = tickInterval(latestConfig)
                         if (interval == 0L) {
                             tickerRunnable = null
-                            return
+                            return 0L
                         }
                         val ctrl = controllerRef?.get()
                         if (!isScreenInteractive()) {
                             // Screen off: nothing to show. Check again later; MIUI's own tick resumes on wake.
-                            mainHandler.postDelayed(this, SCREEN_OFF_TICK_MS)
-                            return
+                            return SCREEN_OFF_TICK_MS
                         }
                         if (ctrl != null) {
                             inSecondTick = true
@@ -575,7 +589,7 @@ class ClockHookStrategy : HookStrategy {
                             }
                         }
                         val delay = interval - (System.currentTimeMillis() % interval)
-                        mainHandler.postDelayed(this, delay.coerceIn(150L, interval))
+                        return delay.coerceIn(150L, interval)
                     }
                 }
                 tickerRunnable = r
@@ -753,7 +767,7 @@ class ClockHookStrategy : HookStrategy {
             else -> Gravity.START or Gravity.CENTER_VERTICAL
         }
         val battery = if (SegmentTokens.needsBattery(text)) BatteryValues.read(clockView.context) else null
-        val content = SegmentRenderer.build(text, now, Locale.getDefault(), battery, weather, scale)
+        val content = SegmentRenderer.build(text, now, Locale.getDefault(), battery, weather, scale) { BackgroundLight.of(clockView) }
         // The system has just written its own time, so compare with what was shown before.
         val key = Triple(text, scale, content.toString())
         if (clockView.getTag(TAG_SEGMENTS_KEY) != key || !android.text.TextUtils.equals(clockView.text, content.toString())) {

@@ -196,11 +196,13 @@
     <string name="import_failed">导入失败</string>
     <string name="root_manager_open_failed">无法打开 Root 管理器，请手动打开并允许 HyperGO</string>
     <string name="restarted_launcher">已重开%1$s。如果刚更新过模块，还需软重启一次</string>
-    <string name="restarted_scope">已重开%1$s，新设置已生效</string>
+    <string name="restarted_scope">已重开%1$s</string>
+    <string name="restarted_works">重开后没发现问题</string>
+    <string name="restarted_not_working">重开后有 %1$s 项没生效，原因见运行记录</string>
     <string name="restarted_launcher_detail">%1$s。如果刚更新过模块，还需软重启一次</string>
     <string name="port_range_error">端口号需在 1024 到 65535 之间</string>
     <string name="fixed_port_set_it_takes_effect">端口已设为 %1$s，开启固定端口后生效</string>
-    <string name="launcher_native_fuse_file_cleared">已解除桌面崩溃保护</string>
+    <string name="launcher_native_fuse_file_cleared">已恢复，重开桌面后生效</string>
     <string name="launcher_fuse_clear_failed">无法解除，请确认已允许 Root 权限</string>
     <string name="cache_generation_raised_epoch_obfuscated_host">缓存已清理（版本 %1$s），各应用下次冷启动时重新生成</string>
     <string name="running">执行中…</string>
@@ -216,7 +218,6 @@
     <string name="open_recents">打开最近任务</string>
     <string name="turn_current_app_into_floating_window">当前应用切换为小窗</string>
     <string name="launch_super_xiaoai">唤醒超级小爱</string>
-    <string name="taplus_screen_recognition">传送门 / 识屏</string>
     <string name="always_scroll_top">始终滚回顶部</string>
     <string name="follow_system_default">跟随系统默认</string>
     <string name="battery_icon_only">只显示图标</string>
@@ -382,6 +383,9 @@
 
     <!-- Status bar preview -->
     <string name="live_status_bar_preview">状态栏实时预览</string>
+    <string name="preview_sample">示例：%1$s</string>
+    <string name="preview_sample_icons">常见图标</string>
+    <string name="preview_sample_icons_and_notifications">常见图标和通知</string>
     <string name="light_background">浅色背景</string>
     <string name="dark_background">深色背景</string>
 
@@ -568,10 +572,16 @@
     <string name="clock_segments_summary">每一段都能单独设置字号、粗细、颜色、位置和背景</string>
     <string name="segment_empty">（空）</string>
     <string name="segment_add">添加一段</string>
+    <string name="segment_order">调整各段顺序</string>
     <string name="segment_edit">编辑这一段</string>
     <string name="segment_delete">删除</string>
+    <string name="segment_duplicate">复制这一段</string>
+    <string name="segment_duplicated">已复制，现在编辑的是新的一段</string>
     <string name="segment_text_hint">文字和 {变量}</string>
     <string name="segment_invalid_token">无法识别 %1$s，它不是变量，也不是日期格式</string>
+    <string name="segment_unclosed_token">有一个“{”还没有对应的“}”</string>
+    <string name="segment_text_unsaved">还没保存，改对之前仍使用原来的文字</string>
+    <string name="segment_text_discarded">文字有误，这次修改没有保存</string>
     <string name="segment_weather_hint">取自系统的天气应用，这里显示的是示例。天气应用没有数据时，天气会自动隐藏</string>
     <string name="weather_sample">晴</string>
     <string name="segment_weight">粗细</string>
@@ -589,10 +599,11 @@
     <string name="segment_line_break">后面换行</string>
     <string name="segment_edit_code">用代码编辑</string>
     <string name="segment_edit_code_summary">复制后可分享给别人，也能粘贴别人的样式</string>
+    <string name="segment_code">分段文字代码</string>
     <string name="segment_code_copied">已复制</string>
     <string name="segment_code_paste">粘贴</string>
     <string name="segment_code_empty">还没有内容</string>
-    <string name="segment_code_help">每行一段：文字 | size=字号 weight=粗细 color=颜色 x=左右 y=上下 space=字间距 bg=背景 radius=圆角 pad=左右,上下留白 br。br 表示后面换行。第一行可写 @ align=center line=0.9，设置整体对齐和行距</string>
+    <string name="segment_code_help">每行一段：文字 | size=字号 weight=粗细 color=颜色 x=左右 y=上下 space=字间距 bg=背景 radius=圆角 pad=左右,上下留白 br。br 表示后面换行。第一行可写 @ align=center line=0.9，设置整体对齐和行距。color 和 bg 可以各写两次，前一个用在浅色背景上</string>
     <string name="segment_error_option">第 %1$d 行：没有 %2$s 这个选项</string>
     <string name="segment_error_value">第 %1$d 行：%2$s 的值不正确</string>
     <string name="segment_error_token">第 %1$d 行：无法识别 %2$s</string>
@@ -628,9 +639,15 @@
 
     <!-- Status bar: clock, mobile, signal, Wi-Fi, battery -->
     <string name="center_shade_clock">通知中心大时钟居中</string>
-    <string name="center_shade_clock_summary">竖屏下拉时，日期在上，时间在下</string>
+    <string name="center_shade_clock_summary">仅竖屏有效，日期在上，时间在下</string>
     <string name="shade_clock_size">通知中心大时钟大小</string>
-    <string name="shade_clock_size_summary">空间不足时自动缩小，避免遮挡日期和运营商</string>
+    <string name="shade_clock_size_summary">仅竖屏有效，空间不足时自动缩小，避免遮挡日期和运营商</string>
+    <string name="shade_clock_not_centered">上次下拉时放不下，没有居中</string>
+    <string name="shade_clock_blocked_privacy">麦克风、相机或定位的隐私提示占了位置</string>
+    <string name="shade_clock_blocked_date">日期太长，可以换短一点的日期格式</string>
+    <string name="shade_clock_blocked_carrier">运营商名称太长</string>
+    <string name="shade_clock_blocked_time">时间太宽，可以关掉秒或 AM/PM</string>
+    <string name="shade_clock_blocked_height">状态栏下方的高度不够</string>
     <string name="custom_status_bar_clock">自定义状态栏时钟</string>
     <string name="advanced_mode">自定义时间格式</string>
     <string name="advanced_mode_summary">自己填写时间和日期的格式</string>
@@ -765,8 +782,8 @@
     <string name="right_of_battery">电池右侧</string>
     <string name="left_of_battery">电池左侧</string>
     <string name="right_of_clock">时钟右侧</string>
-    <string name="battery_info_icons_after">与电池间隔的图标数</string>
-    <string name="battery_info_icons_after_summary">0 为紧挨电池，数值越大越靠左</string>
+    <string name="battery_info_before_icon">显示在哪个图标左侧</string>
+    <string name="battery_info_before_icon_summary">这个图标没显示时，仍留在它的位置上</string>
     <string name="reverse_order">倒序排列</string>
     <string name="always_show_current_as_positive">电流始终显示为正数</string>
     <string name="current_scale_correction">电流数值换算</string>
@@ -1484,7 +1501,7 @@
     <string name="safe_mode_crash_fuse">安全模式</string>
     <string name="enable_host_crash_fuse">自动停用反复出错的功能</string>
     <string name="enable_host_crash_fuse_summary">停用后恢复系统原有行为，重开对应应用后会再次尝试</string>
-    <string name="fuse_threshold">连续出错多少次后停用</string>
+    <string name="fuse_threshold">出错多少次后停用</string>
     <string name="unit_times">次</string>
     <string name="value_times">%1$s 次</string>
     <string name="fuse_normal">正常</string>
@@ -1516,8 +1533,10 @@
     <string name="run_all_good_details">正在使用的 %1$s 项功能都已生效</string>
     <string name="run_attention_count">%1$s 项需要留意</string>
     <string name="run_others_fine">其余 %1$s 项正常</string>
+    <string name="run_others_had_errors">另有 %1$s 项出错过，其余 %2$s 项正常</string>
     <string name="run_no_answer">重启手机后可以查看</string>
     <string name="run_no_answer_details">系统里运行的还是旧版 HyperGO，或者在 LSPosed 里没有勾选「系统框架」</string>
+    <string name="run_inactive_details">模块激活后才有运行记录，启用步骤见首页</string>
     <string name="run_attention">需要留意</string>
     <string name="run_apps">正在运行的应用</string>
     <string name="run_apps_idle">没在运行的应用</string>
@@ -1535,29 +1554,40 @@
     <string name="run_line_stopped">连续出错，已恢复系统原样</string>
     <string name="run_line_none">这个版本里找不到要改的地方</string>
     <string name="run_line_failed">出错 %1$s 次，当时按系统原样处理</string>
+    <string name="run_failed_to_start">启动时出错，没有生效</string>
     <string name="run_why_stopped">这项功能连续出错，HyperGO 把它停用了，显示和系统原来一样。重启%1$s后会再试一次。</string>
     <string name="run_why_none">手机上的%1$s和适配过的版本不一样，HyperGO 找不到要改的地方，所以没有生效。不影响它正常使用。</string>
     <string name="run_why_failed">这项功能偶尔出错，出错的那几次按系统原样处理，其他时候正常。</string>
     <string name="run_todo">如果一直这样，请导出排错包发给开发者。</string>
     <string name="run_open_settings">打开这项功能的设置</string>
+    <string name="run_report_this">反馈这一项</string>
+    <string name="run_report_this_summary">打开 GitHub 表单并填好这一项，建议先导出排错包</string>
     <string name="run_details">技术细节</string>
+    <string name="run_missed">功能运行中要用、但系统里没找到的内容。只供排查问题，功能可能照常工作。</string>
     <string name="run_restart_app">重启%1$s</string>
     <string name="run_paused_title">%1$s里已暂停</string>
     <string name="run_paused_details">几分钟内崩溃了 %1$s 次。HyperGO 先停在这里，避免手机没法用。</string>
-    <string name="run_paused_system_details">手机连续 %1$s 次没能正常启动。HyperGO 先不修改系统，保证能开机。</string>
+    <string name="run_paused_system_details">系统短时间内 %1$s 次没能正常启动或中途崩溃。HyperGO 先不修改系统，保证手机能用。</string>
     <string name="run_resume">恢复运行</string>
     <string name="run_resumed">已恢复，重启%1$s后生效</string>
     <string name="run_resumed_system">已恢复，重启手机后生效</string>
+    <string name="run_launcher_details">桌面刚启动就崩溃，连续两次。HyperGO 已停止修改桌面，避免桌面没法用。</string>
     <string name="run_export">导出排错包</string>
-    <string name="run_export_summary">一个 zip 文件，反馈问题时发给开发者</string>
+    <string name="run_export_summary">一个 zip 文件，反馈问题时发给开发者。上传到 GitHub 后所有人都能下载</string>
     <string name="run_export_device">手机和版本信息</string>
     <string name="run_export_device_summary">机型、系统、LSPosed、HyperGO 版本</string>
+    <string name="run_export_modules">改同样应用的其他模块</string>
+    <string name="run_export_modules_summary">名称、包名和版本，用来判断是不是互相冲突。需要读取应用列表的权限</string>
     <string name="run_export_settings">你的 HyperGO 设置</string>
     <string name="run_export_settings_summary">名单和个人文字只写数量。时钟和双排里自己写的文字会带上，不含导入的字体和图片</string>
     <string name="run_export_results">每个应用的运行结果</string>
     <string name="run_export_log">完整日志</string>
     <string name="run_export_log_summary">需要 Root，没有也能导出其他内容</string>
     <string name="run_share">分享</string>
+    <string name="run_save">保存到手机</string>
+    <string name="run_saved">%1$s 已保存。到 GitHub 表单的「排错包」一栏上传这个文件。</string>
+    <string name="run_save_first">要上传到 GitHub，请先保存到手机。</string>
+    <string name="run_report_on_github">去 GitHub 反馈</string>
     <string name="run_exporting">正在整理…</string>
     <string name="run_export_failed">排错包生成失败</string>
     <string name="run_debug_summary">记下找不到的地方和被忽略的错误，查问题时再打开</string>
@@ -1594,6 +1624,7 @@
     <string name="import_untitled">一份配置</string>
     <string name="import_would_change">有 %1$s 项会改变，不想要的可以取消勾选</string>
     <string name="import_newer">有 %1$s 项来自更新版本的 HyperGO，会跳过</string>
+    <string name="import_damaged">备份里有 %1$s 项内容不对，会跳过</string>
     <string name="import_change">%1$s → %2$s</string>
     <string name="import_button">导入 %1$s 项</string>
     <string name="import_excluded_icons">不移到左侧的图标</string>
@@ -1621,7 +1652,7 @@
     <string name="github_repository">GitHub 仓库</string>
     <string name="github_repository_summary">查看源码、版本和进展</string>
     <string name="report_problem">反馈问题</string>
-    <string name="report_problem_summary">打开 GitHub 表单，机型和版本已自动填好</string>
+    <string name="report_problem_summary">打开 GitHub 表单，机型、版本和运行情况已自动填好，提交前可以改</string>
     <string name="suggest_feature">提建议</string>
     <string name="suggest_feature_summary">打开 GitHub 表单</string>
     <string name="no_browser">打不开网页，已复制链接</string>
@@ -1643,7 +1674,9 @@
     <string name="text_with_detail">%1$s（%2$s）</string>
     <string name="lsposed_not_connected">LSPosed 未连接</string>
     <string name="all_scopes_active">所有作用域都已激活</string>
-    <string name="scopes_requested">已申请 %1$s 个作用域</string>
+    <string name="scopes_added">已添加 %1$s 个作用域</string>
+    <string name="scopes_added_restart">已添加作用域，重开%1$s后生效</string>
+    <string name="scopes_added_reboot">已添加作用域，重启手机后生效</string>
     <string name="scope_request_rejected">申请未通过：%1$s</string>
     <string name="scope_request_error">无法申请作用域：%1$s</string>
     <string name="hot_reload_no_targets">没有正在运行且可以热重载的应用</string>
@@ -1715,6 +1748,7 @@
     <string name="list_separator">、</string>
     <string name="undo">撤销</string>
     <string name="change_undone">已撤销</string>
+    <string name="change_undone_more">已撤销，再上一次的更改也可以撤销</string>
     <string name="view">查看</string>
     <string name="system_framework">系统框架</string>
 
@@ -1791,6 +1825,8 @@
     <string name="color_brightness">亮度</string>
     <string name="color_code_invalid">请输入 6 位或 8 位代码，例如 %1$s</string>
     <string name="use_default_color">用默认颜色</string>
+    <string name="color_on_light">浅色背景时用另一个颜色</string>
+    <string name="color_on_light_summary">关闭后，浅色背景也用「深色背景」的颜色</string>
 
     <!-- Setup guide -->
     <string name="connecting_to_framework">正在连接 LSPosed…</string>
@@ -1800,6 +1836,8 @@
 
     <!-- Presets -->
     <string name="preset_applied">已应用：%1$s</string>
+    <string name="item_replaced">已替换：%1$s</string>
+    <string name="item_removed">已移除：%1$s</string>
     <string name="show_icons_hidden">显示的图标（已隐藏 %1$s 个）</string>
 
     <!-- Home page, feature pages and their sections -->
@@ -1821,6 +1859,9 @@
     <string name="page_rear_display">背屏</string>
     <string name="unsupported_device">此设备不支持</string>
     <string name="no_rear_display">这台手机没有背屏，这一页的功能无法使用。</string>
+    <string name="not_installed">未安装</string>
+    <string name="not_installed_app">未安装：%1$s</string>
+    <string name="not_installed_page">装上之前，这一页的设置没有效果</string>
     <string name="page_install_restrictions">安装限制</string>
     <string name="page_ads">隐藏广告</string>
     <string name="page_browser_downloads">浏览器与下载</string>
@@ -1855,6 +1896,12 @@
     <string name="status_add_scopes">添加缺少的作用域</string>
     <string name="status_tripped">%1$s 项已停用</string>
     <string name="status_tripped_details">多次出错\n已恢复系统原有行为</string>
+    <string name="status_not_working">%1$s 项没生效</string>
+    <string name="status_not_working_details">可能不支持这个系统版本\n其余功能不受影响</string>
+    <string name="page_may_not_work">这一页有功能可能没生效</string>
+    <string name="page_scope_missing">缺少作用域</string>
+    <string name="page_scope_missing_summary">在 LSPosed 里勾选后才会生效：%1$s</string>
+    <string name="add_scope">添加</string>
     <string name="status_show_reason">查看原因</string>
     <string name="status_waiting">待重启</string>
     <string name="status_waiting_details">LSPosed 已启用 HyperGO\n重启手机后开始运行</string>
@@ -2266,8 +2313,10 @@
     <string name="key_xiaoai_memory">小爱记忆</string>
     <string name="key_app">打开应用</string>
     <string name="key_command">执行命令</string>
+    <string name="key_more">更多动作…</string>
     <string name="key_app_which">要打开的应用</string>
     <string name="key_app_which_summary">选好之前保持系统默认</string>
+    <string name="key_app_which_none">选好之前不会执行动作</string>
     <string name="key_command_text">命令内容</string>
     <string name="key_command_text_summary">以 root 权限运行，最多 9 秒。只保存在这台手机上，不会随备份或分享带走</string>
     <string name="key_command_none">未填写</string>
@@ -2589,6 +2638,7 @@
     <string name="rule_open">去设置</string>
     <string name="rule_will_pause">以下设置会暂停</string>
     <string name="rule_will_pause_line">%1$s：由「%2$s」接管</string>
+    <string name="preset_turns_off">「%1$s」会接管并关闭：</string>
     <string name="notif_icon_look">通知图标样式</string>
     <string name="notif_icon_look_summary">「单色」用应用自带的状态栏图标。「完美通知图标」用 Flyme 画好的图标，需要先下载</string>
     <string name="notif_icon_look_original">原样</string>

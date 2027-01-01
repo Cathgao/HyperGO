@@ -64,6 +64,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.eggfine.hypergo.HyperGoApp
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.CustomLight
 import com.eggfine.hypergo.data.LightEffect
@@ -87,10 +88,12 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoSliderItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoTextInputItem
 import com.eggfine.hypergo.ui.designsystem.LocalIsDarkTheme
+import com.eggfine.hypergo.ui.designsystem.LocalReplaceWithUndo
 import com.eggfine.hypergo.ui.designsystem.formatColorCode
 import com.eggfine.hypergo.ui.designsystem.parseColorCode
 import com.eggfine.hypergo.ui.light.canMove
 import com.eggfine.hypergo.ui.light.everyFrame
+import com.eggfine.hypergo.ui.screens.LIGHT_PALETTES
 import com.eggfine.hypergo.ui.screens.LightPalettes
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
@@ -112,6 +115,7 @@ fun MyDevicePage(
     val style = config.myDevice
     val context = LocalContext.current
     fun update(change: MyDeviceConfig.() -> MyDeviceConfig) = onUpdate { it.copy(myDevice = it.myDevice.change()) }
+    val replace = LocalReplaceWithUndo.current
 
     var importing by rememberSaveable { mutableStateOf(MyDeviceConfig.REMOTE_FILE_BACKGROUND) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -149,7 +153,11 @@ fun MyDevicePage(
 
         item {
             HyperGoSectionTitle(stringResource(R.string.device_looks))
-            HyperGoCard { DeviceLooks(style) { look -> update { withLook(look) } } }
+            HyperGoCard {
+                DeviceLooks(style) { look ->
+                    replace(HyperGoApp.str(R.string.preset_applied, HyperGoApp.str(look.labelRes))) { update { withLook(look.config) } }
+                }
+            }
             Spacer(Modifier.height(6.dp))
         }
 
@@ -287,17 +295,26 @@ fun MyDevicePage(
                             if (lights.isNotEmpty()) {
                                 HyperGoDivider()
                                 WorkshopLights(style, lights) { light ->
-                                    update {
-                                        copy(
-                                            scene = if (light.base == LightEffect.FLOW) DeviceScene.FLOW else DeviceScene.REFRACTION,
-                                            backgroundColors = light.colors, sceneShape = light.shape, backgroundSpeed = light.shape.speed
-                                        )
+                                    replace(HyperGoApp.str(R.string.preset_applied, light.name)) {
+                                        update {
+                                            copy(
+                                                scene = if (light.base == LightEffect.FLOW) DeviceScene.FLOW else DeviceScene.REFRACTION,
+                                                backgroundColors = light.colors, backgroundNightColors = light.nightColors,
+                                                sceneShape = light.shape, backgroundSpeed = light.shape.speed
+                                            )
+                                        }
                                     }
                                 }
                             }
                         }
                         HyperGoDivider()
-                        LightPalettes(style.backgroundColors, count = 4) { v -> update { copy(backgroundColors = v) } }
+                        // Changes what the preview shows. Another palette is one for both modes again.
+                        val editsNight = LocalIsDarkTheme.current && style.backgroundNightColors != null
+                        val colors = style.colorsFor(editsNight)
+                        LightPalettes(colors, count = 4) { v ->
+                            val name = HyperGoApp.str(R.string.light_palette, LIGHT_PALETTES.indexOf(v) + 1)
+                            replace(HyperGoApp.str(R.string.preset_applied, name)) { update { copy(backgroundColors = v, backgroundNightColors = null) } }
+                        }
                         val labels = listOf(R.string.zone_top_right, R.string.zone_bottom_right, R.string.zone_bottom_left, R.string.zone_top_left)
                         // The lights of the system start at the top right; people read from the top left.
                         val shown = when {
@@ -307,8 +324,9 @@ fun MyDevicePage(
                         }
                         for (light in shown) {
                             HyperGoDivider()
-                            ColorRow(if (isScene) SCENE_COLORS[light] else labels[light], style.backgroundColors[light], MyDeviceConfig.DEFAULT_COLORS[light]) { v ->
-                                update { copy(backgroundColors = backgroundColors.toMutableList().also { it[light] = v }) }
+                            ColorRow(if (isScene) SCENE_COLORS[light] else labels[light], colors[light], MyDeviceConfig.DEFAULT_COLORS[light]) { v ->
+                                val changed = colors.toMutableList().also { it[light] = v }
+                                update { if (editsNight) copy(backgroundNightColors = changed) else copy(backgroundColors = changed) }
                             }
                         }
                         HyperGoDivider()
@@ -448,9 +466,14 @@ fun MyDevicePage(
         edited = edited,
         isNew = edited?.first == style.rows.size,
         onDismiss = { edited = null },
-        onDelete = { index ->
-            update { copy(rows = rows.filterIndexed { i, _ -> i != index }) }
+        onDelete = onDelete@{ index ->
+            // The button can be tapped once more while the dialog goes away.
+            if (edited == null) return@onDelete
             edited = null
+            val row = style.rows.getOrNull(index) ?: return@onDelete
+            replace(HyperGoApp.str(R.string.item_removed, row.title)) {
+                update { copy(rows = rows.filterIndexed { i, _ -> i != index }) }
+            }
         },
         onSave = { index, row ->
             update { copy(rows = if (index < rows.size) rows.toMutableList().also { it[index] = row } else rows + row) }
@@ -745,11 +768,11 @@ private fun MovingLights(style: MyDeviceConfig?, isDark: Boolean, modifier: Modi
             RuntimeShader(resources.openRawResource(id).bufferedReader().use { it.readText() })
         }.getOrNull()
     }
-    val sets = remember(style?.backgroundColors, isDark) {
+    val sets = remember(style?.colorsFor(isDark), isDark) {
         if (style == null) {
             (if (isDark) SYSTEM_NIGHT else SYSTEM_DAY).let { listOf(it, it.copyOfRange(4, 16) + it.copyOfRange(0, 4)) }
         } else {
-            listOf(0, 1).map { MyDeviceConfig.lightColors(style.backgroundColors, isDark, it) }
+            listOf(0, 1).map { MyDeviceConfig.lightColors(style.colorsFor(isDark), isDark, it) }
         }
     }
     if (shader == null) {

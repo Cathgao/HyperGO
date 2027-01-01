@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.eggfine.flymex.*
+import com.eggfine.hypergo.HyperGoApp
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.InstalledApps
 import com.eggfine.hypergo.hook.core.*
@@ -29,6 +30,7 @@ import com.eggfine.hypergo.hook.rules.gesture.FlymePalette
 import com.eggfine.hypergo.ring.RingKind
 import com.eggfine.hypergo.ui.HyperGoSubPage
 import com.eggfine.hypergo.ui.designsystem.*
+import com.eggfine.hypergo.ui.designsystem.LocalReplaceWithUndo
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
@@ -159,7 +161,7 @@ fun FlymePage(
                     FlymeTabs(listOf(stringResource(R.string.fly_left), stringResource(R.string.fly_right)), if (previewRight) 1 else 0) { previewRight = it == 1 }
                 }
                 PalettePreview(catalog, f, FlymeEdge.Kind.INDEX, previewRight)
-                Side(f.indexSide) { v -> edit { it.copy(indexSide = v) } }
+                HighlightGroup(R.string.fly_index) { Side(f.indexSide) { v -> edit { it.copy(indexSide = v) } } }
                 Number(R.string.fly_edge_width, f.edgeWidth, 8..36, 17, "dp") { v -> edit { it.copy(edgeWidth = v) } }
                 Apps(R.string.fly_pin, R.string.fly_pin_hint, f.favorites) { v -> edit { it.copy(favorites = v) } }
                 if (f.indexSide != 1) Apps(R.string.fly_pin_right, R.string.fly_right_hint, f.rightFavorites) { v ->
@@ -187,8 +189,10 @@ fun FlymePage(
         }
         if (page == HyperGoSubPage.FLYME_STYLE) item("fly_style") {
             FlymeGroup {
-                FlymeToggle(title = stringResource(R.string.mback_haptics), checked = f.haptics,
-                    onCheckedChange = { v -> edit { it.copy(haptics = v) } })
+                HighlightGroup(R.string.fly_style) {
+                    FlymeToggle(title = stringResource(R.string.mback_haptics), checked = f.haptics,
+                        onCheckedChange = { v -> edit { it.copy(haptics = v) } })
+                }
                 ColorRow(R.string.fly_accent, f.accent, FlymeConfig().accent) { v -> edit { it.copy(accent = v) } }
                 Number(R.string.fly_round, f.roundness, 0..100, 100, "%") { v -> edit { it.copy(roundness = v) } }
                 Number(R.string.fly_icon, f.iconSize, 32..56, 44, "dp") { v -> edit { it.copy(iconSize = v) } }
@@ -196,9 +200,12 @@ fun FlymePage(
                 Number(R.string.fly_dim, f.dim, 0..100, 0, "%") { v -> edit { it.copy(dim = v) } }
                 if (f.dim > 0) ColorRow(R.string.fly_backdrop, f.backdrop, FlymeConfig().backdrop) { v -> edit { it.copy(backdrop = v) } }
                 Number(R.string.fly_panel_speed, f.speed, 50..200, 100, "%") { v -> edit { it.copy(speed = v) } }
+                val replace = LocalReplaceWithUndo.current
                 FlymeCommand(stringResource(R.string.restore_defaults)) {
-                    edit { it.copy(accent = FlymeConfig().accent, backdrop = FlymeConfig().backdrop, roundness = 100,
-                        iconSize = 44, indexIconSize = 50, dim = 0, speed = 100, haptics = true) }
+                    replace(HyperGoApp.str(R.string.setting_restored_to_default, HyperGoApp.str(R.string.fly_style))) {
+                        edit { it.copy(accent = FlymeConfig().accent, backdrop = FlymeConfig().backdrop, roundness = 100,
+                            iconSize = 44, indexIconSize = 50, dim = 0, speed = 100, haptics = true) }
+                    }
                 }
             }
         }

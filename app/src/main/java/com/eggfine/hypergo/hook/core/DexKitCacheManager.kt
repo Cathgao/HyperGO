@@ -253,8 +253,7 @@ object DexKitCacheManager {
         }
 
         val elapsedNanos = (System.nanoTime() - session.startNanos).coerceAtLeast(0L)
-        if (openedBridge) {
-        }
+        if (openedBridge) HookReport.scanned(elapsedNanos / 1_000_000L)
 
         if (openedBridge || flushedToDisk) {
             val elapsedMs = elapsedNanos / 1_000_000L

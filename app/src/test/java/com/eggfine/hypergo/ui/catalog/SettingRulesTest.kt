@@ -35,7 +35,8 @@ class SettingRulesTest {
         bar { copy(clockEnabled = true, clockSegmentsEnabled = true) },
         bar { copy(clockEnabled = true, clockSegmentsEnabled = true, clockGeekMode = true) },
         system { copy(framework = framework.copy(useNativePackageInstaller = true, disableFlagSecure = true)) },
-        system { copy(updater = updater.copy(blockSotaUpdates = true)) }
+        system { copy(updater = updater.copy(blockSotaUpdates = true)) },
+        system { copy(gestureNav = gestureNav.copy(mBackEnabled = true)) }
     )
 
     @Test
@@ -150,6 +151,60 @@ class SettingRulesTest {
         assertTrue(after.clockShowSeconds)
         assertFalse(after.hasClockStyle)
         assertEquals("the segments stay for later", segments.statusBar.clockSegments, after.clockSegments)
+    }
+
+    @Test
+    fun `mBack pauses how the gesture bar looks and moves, with all that belongs to it`() {
+        fun nav(mBack: Boolean) = system {
+            copy(
+                gestureNav = gestureNav.copy(
+                    mBackEnabled = mBack, customGestureBarSize = true, gestureBarWidthScale = 1.5f, customGestureBarColorEnabled = true,
+                    gestureBarLift = true, gestureBarBounce = true, customNavBarHeightDp = 20, hideFreeformGestureBar = true
+                )
+            )
+        }
+        val page = HyperGoSubPage.GESTURE_BAR
+        fun active(config: ConfigSnapshot) = SettingCatalog.entries.filter { it.page == page && it.isActiveOn(page, config) }.map { it.titleRes }
+        assertEquals(7, active(nav(mBack = false)).size)
+        assertEquals(
+            setOf(R.string.custom_navigation_bar_height, R.string.hide_floating_window_gesture_bar), active(nav(mBack = true)).toSet()
+        )
+        assertEquals(R.string.mback_title, owner(page, R.string.gesture_bar_width, nav(mBack = true)))
+        assertEquals(listOf(R.string.mback_title), SettingRules.noticesOn(page, nav(mBack = true)).map { it.first.ownerTitle })
+    }
+
+    @Test
+    fun `the preset with seconds says what it turns off`() {
+        fun off(config: ConfigSnapshot) = SettingRules.turnedOff(config, HyperGoPreset.GEEK_STATUSBAR.applyTo(config)).map { it.titleRes }
+        assertEquals(listOf(R.string.clock_segments), off(bar { copy(clockEnabled = true, clockSegmentsEnabled = true) }))
+        assertEquals(emptyList<Int>(), off(untouched))
+        assertEquals("they were not in use", emptyList<Int>(), off(bar { copy(clockSegmentsEnabled = true) }))
+        for (preset in HyperGoPreset.entries - HyperGoPreset.GEEK_STATUSBAR) {
+            val everything = SettingCatalog.entries.fold(untouched) { config, entry -> entry.switch?.turn?.invoke(config, true) ?: config }
+            assertEquals(preset.name, emptyList<SettingEntry>(), SettingRules.turnedOff(everything, preset.applyTo(everything)))
+        }
+    }
+
+    @Test
+    fun `the preset with battery values leaves out those of the two rows`() {
+        fun applied(change: StatusBarConfig.() -> StatusBarConfig) = HyperGoPreset.GEEK_STATUSBAR.applyTo(bar(change)).statusBar
+        fun StatusBarConfig.values() = listOf(batteryDetailShowTemp, batteryDetailShowCurrent, batteryDetailShowPower)
+        val plain = applied { this }
+        assertTrue(plain.batteryDetailEnabled)
+        assertEquals(listOf(true, true, true), plain.values())
+
+        val rows = applied { copy(dualRowEnabled = true) }
+        assertTrue(rows.batteryDetailEnabled)
+        assertEquals("the two rows start with temperature and power", listOf(false, true, false), rows.values())
+        assertNull(SettingRules.repeatedValues(rows))
+
+        val own = applied { copy(dualRowEnabled = true, batteryDetailEnabled = true, batteryDetailShowPower = false) }
+        assertEquals("what was there stays", listOf(true, true, false), own.values())
+
+        val full = bar { copy(dualRowEnabled = true, dualRowLayoutCode = dualRowLayout.withText("t", "{temp} {current} {power}").encode()) }
+        val nothingToAdd = HyperGoPreset.GEEK_STATUSBAR.applyTo(full).statusBar
+        assertFalse(nothingToAdd.batteryDetailEnabled)
+        assertEquals("ready for when it is turned on by hand", listOf(true, true, true), nothingToAdd.values())
     }
 
     @Test

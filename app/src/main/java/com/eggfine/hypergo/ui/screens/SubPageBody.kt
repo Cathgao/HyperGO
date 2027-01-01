@@ -1,15 +1,24 @@
 package com.eggfine.hypergo.ui.screens
 
+import com.eggfine.hypergo.hook.rules.systemui.statusbar.ShadeClockLayout
+import com.eggfine.hypergo.hook.rules.systemui.statusbar.StatusBarRowLayoutStrategy
+import com.eggfine.hypergo.ui.designsystem.HighlightedRow
 import com.eggfine.hypergo.ui.designsystem.PageNotice
+import com.eggfine.hypergo.ui.designsystem.PageProblem
 import com.eggfine.hypergo.ui.designsystem.LocalPageNotices
+import com.eggfine.hypergo.ui.designsystem.LocalRowNotes
+import com.eggfine.hypergo.ui.designsystem.mostUrgent
 import com.eggfine.hypergo.ui.catalog.SettingRules
 import com.eggfine.hypergo.ui.catalog.SettingCatalog
+import com.eggfine.hypergo.ui.catalog.apps
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.CompositionLocalProvider
 import android.graphics.Color as AndroidColor
 import android.content.ClipData
+import android.content.res.Resources
 import android.content.ClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.layout.PaddingValues
@@ -26,6 +35,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.eggfine.hypergo.HyperGoApp
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.RestartScope
+import com.eggfine.hypergo.hook.core.SystemModuleCatalog
 import com.eggfine.hypergo.ui.HomeCategory
 import com.eggfine.hypergo.ui.HyperGoSubPage
 import com.eggfine.hypergo.ui.HyperGoUiState
@@ -33,6 +43,7 @@ import com.eggfine.hypergo.ui.HyperGoViewModel
 import com.eggfine.hypergo.ui.screens.engineering.AdvancedToolsPage
 import com.eggfine.hypergo.ui.screens.engineering.FullLogPage
 import com.eggfine.hypergo.ui.screens.engineering.RunRecordPage
+import com.eggfine.hypergo.ui.screens.engineering.appName
 import com.eggfine.hypergo.ui.screens.engineering.ScopeAndHotReloadPage
 import com.eggfine.hypergo.ui.screens.modules.ControlCenterLayoutPage
 import com.eggfine.hypergo.ui.screens.modules.SmallScreenPage
@@ -102,7 +113,7 @@ internal fun SubPageBody(
     requestFileImport: (String, Array<String>) -> Unit
 ) {
     val resources = LocalResources.current
-    val notices = remember(subPage, state.config, resources) {
+    val rules = remember(subPage, state.config, resources) {
         SettingRules.noticesOn(subPage, state.config).map { (rule, rows) ->
             PageNotice(
                 title = resources.getString(rule.effect.labelRes),
@@ -112,12 +123,74 @@ internal fun SubPageBody(
             )
         }
     }
+    val problem = mostUrgent(
+        listOfNotNull(notInstalledNotice(subPage, state), notSelectedNotice(subPage, state, viewModel), notWorkingNotice(subPage, state, viewModel))
+    )
+    val notices = listOfNotNull(problem) + rules
     CompositionLocalProvider(
         LocalPageNotices provides notices,
+        LocalRowNotes provides notInstalledRows(subPage, state),
         LocalOpenSetting provides { page, title -> SettingCatalog.find(page, title, null, null)?.let(viewModel::openSetting) }
     ) {
         PageBody(subPage, state, innerPadding, contentModifier, viewModel, requestFileImport)
     }
+}
+
+@Composable
+private fun notInstalledNotice(page: HyperGoSubPage, state: HyperGoUiState): PageNotice? {
+    if (state.unavailable(page) != R.string.not_installed) return null
+    val apps = remember(page) { SettingCatalog.onPage(page).flatMap { it.apps }.distinct() }
+    return PageNotice(
+        title = stringResource(R.string.not_installed_app, namesOfMissing(apps, LocalResources.current)),
+        text = stringResource(R.string.not_installed_page),
+        problem = PageProblem.NOT_INSTALLED
+    )
+}
+
+/** Where a page works in several apps, only the rows of those that are missing say so. */
+@Composable
+private fun notInstalledRows(page: HyperGoSubPage, state: HyperGoUiState): Map<HighlightedRow, String> {
+    val resources = LocalResources.current
+    return remember(page, state.installedApps, resources) {
+        if (state.unavailable(page) != null) return@remember emptyMap()
+        SettingCatalog.onPage(page).filterNot(state::isInstalled).associate { entry ->
+            HighlightedRow(entry.title(resources), entry.groupRes) to
+                resources.getString(R.string.not_installed_app, namesOfMissing(entry.apps, resources))
+        }
+    }
+}
+
+/** The phone cannot tell the name of an app that it does not have. */
+private fun namesOfMissing(apps: Collection<String>, resources: Resources): String =
+    SystemModuleCatalog.declaredScopes.filter { it.first in apps }.joinToString(resources.getString(R.string.list_separator)) { resources.getString(it.second) }
+
+@Composable
+private fun notSelectedNotice(page: HyperGoSubPage, state: HyperGoUiState, viewModel: HyperGoViewModel): PageNotice? {
+    val apps = remember(page, state.config, state.installedApps, state.framework, state.moduleEnabled) { state.appsToSelect(page) }
+    if (apps.isEmpty()) return null
+    return PageNotice(
+        title = stringResource(R.string.page_scope_missing),
+        text = stringResource(R.string.page_scope_missing_summary, apps.map { appName(it) }.joinToString(stringResource(R.string.list_separator))),
+        buttonText = stringResource(R.string.add_scope),
+        problem = PageProblem.NOT_IN_SCOPE,
+        onClick = { viewModel.requestMissingScopes(apps) }
+    )
+}
+
+@Composable
+private fun notWorkingNotice(page: HyperGoSubPage, state: HyperGoUiState, viewModel: HyperGoViewModel): PageNotice? {
+    if (!state.mayNotWork(page)) return null
+    val row = state.runRecord?.problemOn(page)?.let { HighlightedRow(stringResource(it.page.titleRes), R.string.run_attention) }
+    return PageNotice(
+        title = stringResource(R.string.page_may_not_work),
+        buttonText = stringResource(R.string.status_show_reason),
+        problem = PageProblem.NOT_WORKING,
+        onClick = {
+            // What is wrong with a whole app is at the top of the run record.
+            if (row == null) viewModel.openSubPage(HyperGoSubPage.DIAGNOSTICS_LOGS)
+            else viewModel.openSubPageAt(HyperGoSubPage.DIAGNOSTICS_LOGS, row)
+        }
+    )
 }
 
 @Composable
@@ -182,6 +255,8 @@ private fun PageBody(
             config = state.statusBar,
             contentPadding = innerPadding,
             modifier = contentModifier,
+            shadeClockObstacle = state.hookReports?.remarkOf(StatusBarRowLayoutStrategy.ID)?.let(ShadeClockLayout.Obstacle::of),
+            onRefreshReports = viewModel::refreshHookReports,
             onUpdate = viewModel::updateStatusBar
         )
 
@@ -552,7 +627,9 @@ private fun PageBody(
             onDebugLogEnabledChange = viewModel::setDebugLogEnabled,
             onRestartApp = viewModel::restartSingleScope,
             onResume = viewModel::resumeTarget,
-            onExport = viewModel::exportReport
+            onResumeLauncher = viewModel::clearNativeHomeFuse,
+            onShareReport = viewModel::shareReport,
+            onSaveReport = viewModel::saveReport
         )
 
         HyperGoSubPage.FULL_LOG -> FullLogPage(

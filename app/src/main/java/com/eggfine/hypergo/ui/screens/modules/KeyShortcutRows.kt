@@ -1,9 +1,17 @@
 package com.eggfine.hypergo.ui.screens.modules
 
 import android.view.KeyCharacterMap
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.RadioButton as M3RadioButton
+import androidx.compose.material3.Text as M3Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -11,19 +19,26 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.eggfine.flymex.FlymeChoice
+import com.eggfine.flymex.FlymeChoiceSheet
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.DiagnosticTools
 import com.eggfine.hypergo.data.KeyCommands
+import com.eggfine.hypergo.data.UiStyle
 import com.eggfine.hypergo.hook.core.GestureNavConfig
 import com.eggfine.hypergo.hook.core.KeyAction
+import com.eggfine.hypergo.hook.core.KeyPlace
 import com.eggfine.hypergo.hook.core.KeyShortcut
 import com.eggfine.hypergo.hook.core.KeyTrigger
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
 import com.eggfine.hypergo.ui.designsystem.HyperGoActionItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoAppPickerItem
+import com.eggfine.hypergo.ui.designsystem.HyperGoBottomSheet
 import com.eggfine.hypergo.ui.designsystem.HyperGoCard
 import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
 import com.eggfine.hypergo.ui.designsystem.HyperGoDropdownItem
@@ -31,7 +46,11 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoNotice
 import com.eggfine.hypergo.ui.designsystem.HyperGoPageList
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.HyperGoTextInputItem
+import com.eggfine.hypergo.ui.designsystem.LocalFlymeControls
+import com.eggfine.hypergo.ui.designsystem.LocalUiStyle
 import kotlinx.coroutines.launch
+import top.yukonga.miuix.kmp.preference.RadioButtonLocation
+import top.yukonga.miuix.kmp.preference.RadioButtonPreference
 
 /** The gestures on the gesture bar that nothing else uses at the moment. */
 @Composable
@@ -71,7 +90,7 @@ fun AiKeyPage(
     modifier: Modifier = Modifier,
     onUpdate: UpdateSystem
 ) {
-    val hasKey = remember { runCatching { KeyCharacterMap.deviceHasKey(KEYCODE_AI) }.getOrDefault(true) }
+    val hasKey = remember { hasAiKey() }
     HyperGoPageList(contentPadding, modifier) {
         if (!hasKey) item {
             HyperGoNotice(stringResource(R.string.ai_key_missing), stringResource(R.string.ai_key_missing_summary))
@@ -99,33 +118,72 @@ fun AiKeyPage(
 /** The key code HyperOS gives to the AI key, see `MiuiSingleKeyRuleManager`. */
 private const val KEYCODE_AI = 690
 
+@Composable
+private fun ShortcutRow(nav: GestureNavConfig, trigger: KeyTrigger, onUpdate: UpdateSystem, summary: String? = null) =
+    ActionRows(trigger, nav.shortcut(trigger), { v -> onUpdate.gestureNav { it.with(trigger, v) } }, summary)
+
+internal fun hasAiKey(): Boolean = runCatching { KeyCharacterMap.deviceHasKey(KEYCODE_AI) }.getOrDefault(true)
+
 /** An action, and below it what the action still needs to know. */
 @Composable
-private fun ShortcutRow(nav: GestureNavConfig, trigger: KeyTrigger, onUpdate: UpdateSystem, summary: String? = null) {
-    val shortcut = nav.shortcut(trigger)
-    val actions = KeyAction.entries
-    HyperGoDropdownItem(
-        title = stringResource(trigger.labelRes),
-        summary = summary,
-        options = actions.map { stringResource(it.labelRes) },
-        selectedIndex = actions.indexOf(shortcut.action),
-        onSelectedIndexChange = { i -> onUpdate.gestureNav { it.with(trigger, KeyShortcut(actions[i])) } }
-    )
+internal fun ActionRows(trigger: KeyTrigger, shortcut: KeyShortcut, onChange: (KeyShortcut) -> Unit, summary: String? = null) {
+    ActionChoice(trigger, shortcut.action, { onChange(KeyShortcut(it)) }, summary)
     when (shortcut.action) {
         KeyAction.APP -> {
             HyperGoDivider()
             HyperGoAppPickerItem(
                 title = stringResource(R.string.key_app_which),
-                summary = stringResource(R.string.key_app_which_summary),
+                // mBack has taken the place of the system already.
+                summary = stringResource(if (trigger.place == KeyPlace.MBACK) R.string.key_app_which_none else R.string.key_app_which_summary),
                 value = shortcut.app,
                 multiple = false,
                 launchable = true,
-                onValueConfirm = { app -> onUpdate.gestureNav { it.with(trigger, KeyShortcut(KeyAction.APP, app)) } }
+                onValueConfirm = { app -> onChange(KeyShortcut(KeyAction.APP, app)) }
             )
         }
         KeyAction.COMMAND -> CommandRows(trigger)
         else -> Unit
     }
+}
+
+/** The list ends with "More actions", which opens the rare ones. One that is chosen is in the first list as well. */
+@Composable
+private fun ActionChoice(trigger: KeyTrigger, chosen: KeyAction, onChoose: (KeyAction) -> Unit, summary: String?) {
+    var showRare by remember { mutableStateOf(false) }
+    val title = stringResource(trigger.labelRes)
+    val first = trigger.actions.filter { !it.isRare || it == chosen }
+    val rare = trigger.actions.filter { it.isRare }
+    val names = first.map { stringResource(trigger.labelOf(it)) } + stringResource(R.string.key_more)
+    val rareNames = rare.map { stringResource(trigger.labelOf(it)) }
+    val choose = { i: Int -> if (i < first.size) onChoose(first[i]) else showRare = true }
+    if (LocalFlymeControls.current) {
+        FlymeChoice(title, names, first.indexOf(chosen), onSelectedIndexChange = choose)
+        FlymeChoiceSheet(showRare, title, rareNames, rare.indexOf(chosen), { showRare = false }) { onChoose(rare[it]) }
+        return
+    }
+    HyperGoDropdownItem(title, summary, names, first.indexOf(chosen), choose)
+    HyperGoBottomSheet(showRare, title, { showRare = false }) {
+        Column(Modifier.verticalScroll(rememberScrollState())) {
+            rareNames.forEachIndexed { i, name ->
+                ActionRow(name, rare[i] == chosen) {
+                    showRare = false
+                    onChoose(rare[i])
+                }
+            }
+        }
+    }
+}
+
+/** Like a row of the app picker. */
+@Composable
+private fun ActionRow(name: String, isChosen: Boolean, onClick: () -> Unit) = when (LocalUiStyle.current) {
+    UiStyle.MIUIX -> RadioButtonPreference(name, isChosen, onClick, radioButtonLocation = RadioButtonLocation.End)
+    UiStyle.NATIVE -> ListItem(
+        headlineContent = { M3Text(name) },
+        trailingContent = { M3RadioButton(selected = isChosen, onClick = null) },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        modifier = Modifier.selectable(selected = isChosen, role = Role.RadioButton, onClick = onClick)
+    )
 }
 
 @Composable

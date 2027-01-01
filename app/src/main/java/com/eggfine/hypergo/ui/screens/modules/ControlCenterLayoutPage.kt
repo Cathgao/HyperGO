@@ -64,6 +64,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
+import com.eggfine.hypergo.HyperGoApp
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.hook.core.CcCell
 import com.eggfine.hypergo.hook.core.CcEntry
@@ -82,6 +83,7 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.HyperGoSliderItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
 import com.eggfine.hypergo.ui.designsystem.LocalHyperGoColors
+import com.eggfine.hypergo.ui.designsystem.LocalReplaceWithUndo
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -96,9 +98,12 @@ fun ControlCenterLayoutPage(config: SystemModulesConfig, contentPadding: Padding
     val tiles = remember(context, language) { PhoneTiles.load(context) }
     fun put(next: CcLayout) = onUpdate.notifCc { it.copy(ccLayout = next.encode()) }
     fun name(key: String): String = cardName(context, key, tiles)
-    fun use(next: CcLayout, corner: Int, square: Boolean, buttons: Boolean, devices: Boolean) {
+    val replace = LocalReplaceWithUndo.current
+    fun use(title: Int, next: CcLayout, corner: Int, square: Boolean, buttons: Boolean, devices: Boolean) {
         chosen = null
-        onUpdate.notifCc { it.copy(ccLayout = next.encode(), ccCorner = corner, ccTileSquare = square, ccTopButtons = buttons, ccHomeDevices = devices) }
+        replace(HyperGoApp.str(R.string.preset_applied, HyperGoApp.str(title))) {
+            onUpdate.notifCc { it.copy(ccLayout = next.encode(), ccCorner = corner, ccTileSquare = square, ccTopButtons = buttons, ccHomeDevices = devices) }
+        }
     }
 
     HyperGoPageList(contentPadding, modifier) {
@@ -201,13 +206,13 @@ fun ControlCenterLayoutPage(config: SystemModulesConfig, contentPadding: Padding
         item(key = "presets") {
             HyperGoSectionTitle(stringResource(R.string.cc_layout_presets))
             HyperGoCard {
-                HyperGoActionItem(stringResource(R.string.cc_layout_switches), stringResource(R.string.cc_layout_switches_summary), onClick = { use(CcLayout.SWITCHES, 36, false, true, true) })
+                HyperGoActionItem(stringResource(R.string.cc_layout_switches), stringResource(R.string.cc_layout_switches_summary), onClick = { use(R.string.cc_layout_switches, CcLayout.SWITCHES, 36, false, true, true) })
                 HyperGoDivider()
-                HyperGoActionItem(stringResource(R.string.cc_layout_blocks), stringResource(R.string.cc_layout_blocks_summary), onClick = { use(CcLayout.BLOCKS, 24, false, false, false) })
+                HyperGoActionItem(stringResource(R.string.cc_layout_blocks), stringResource(R.string.cc_layout_blocks_summary), onClick = { use(R.string.cc_layout_blocks, CcLayout.BLOCKS, 24, false, false, false) })
                 HyperGoDivider()
-                HyperGoActionItem(stringResource(R.string.cc_layout_mixed), stringResource(R.string.cc_layout_mixed_summary), onClick = { use(CcLayout.MIXED, 24, true, false, false) })
+                HyperGoActionItem(stringResource(R.string.cc_layout_mixed), stringResource(R.string.cc_layout_mixed_summary), onClick = { use(R.string.cc_layout_mixed, CcLayout.MIXED, 24, true, false, false) })
                 HyperGoDivider()
-                HyperGoActionItem(stringResource(R.string.cc_layout_stock), stringResource(R.string.cc_layout_stock_summary), onClick = { use(CcLayout.STOCK, 24, false, false, false) })
+                HyperGoActionItem(stringResource(R.string.cc_layout_stock), stringResource(R.string.cc_layout_stock_summary), onClick = { use(R.string.cc_layout_stock, CcLayout.STOCK, 24, false, false, false) })
             }
         }
     }
@@ -231,9 +236,16 @@ fun ControlCenterLayoutPage(config: SystemModulesConfig, contentPadding: Padding
             trailingText = if (size == CcSize(card.w, card.h)) stringResource(R.string.cc_layout_now) else null,
             onClick = { put(layout.with(card.key, card.x, card.y, size)); chosen = null }
         )
+        // A tile does not go away, it only is a small one again.
+        val isTile = card.key.startsWith(CcLayout.TILE)
         HyperGoActionItem(
-            title = stringResource(if (card.key.startsWith(CcLayout.TILE)) R.string.cc_layout_small else R.string.cc_layout_hide),
-            onClick = { put(layout.minus(card.key)); chosen = null }
+            title = stringResource(if (isTile) R.string.cc_layout_small else R.string.cc_layout_hide),
+            onClick = {
+                val message = if (isTile) HyperGoApp.str(R.string.preset_applied, HyperGoApp.str(R.string.cc_layout_small))
+                else HyperGoApp.str(R.string.item_removed, name(card.key))
+                replace(message) { put(layout.minus(card.key)) }
+                chosen = null
+            }
         )
         Spacer(Modifier.height(12.dp))
     }

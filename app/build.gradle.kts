@@ -103,6 +103,7 @@ android {
     testOptions.unitTests.isReturnDefaultValues = true
     // Some tests read the sources and texts themselves. Without this, a change of a translation alone would not run them again.
     testOptions.unitTests.all { it.inputs.dir("src/main").withPropertyName("sources").withPathSensitivity(PathSensitivity.RELATIVE) }
+    testOptions.unitTests.all { it.inputs.dir(rootDir.resolve(".github/ISSUE_TEMPLATE")).withPropertyName("forms").withPathSensitivity(PathSensitivity.RELATIVE) }
 
     packaging {
         jniLibs {
@@ -157,6 +158,7 @@ dependencies {
     testImplementation(libs.junit)
     // Android has its own; in tests it is only a stub. Not part of the app.
     testImplementation(libs.json)
+    testImplementation(libs.libxposed.api)
 
     // Modern LSPosed API 102: api MUST be compileOnly; service is implementation for App <-> Framework IPC
     compileOnly(libs.libxposed.api)

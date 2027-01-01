@@ -61,6 +61,10 @@ internal fun StatusBarConfig.shadeTimePattern(is24Hour: Boolean): String = when 
     else -> ""
 }
 
+/** By default the notification header stays as SystemUI makes it. */
+internal val StatusBarConfig.changesShadeClock: Boolean
+    get() = centerShadeClock || centerShadeClockScale != 1f
+
 internal val StatusBarConfig.shadeDatePattern: String
     get() = when {
         centerShadeClock && centerShadeDatePattern.isNotBlank() -> centerShadeDatePattern

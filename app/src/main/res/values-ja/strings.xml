@@ -196,11 +196,13 @@
     <string name="import_failed">インポートできませんでした</string>
     <string name="root_manager_open_failed">rootマネージャーを開けませんでした。手動で開いてHyperGOを許可してください</string>
     <string name="restarted_launcher">再起動しました: %1$s。モジュールを更新した直後の場合は、ソフト再起動も1回行ってください</string>
-    <string name="restarted_scope">再起動しました: %1$s。新しい設定が反映されました</string>
+    <string name="restarted_scope">再起動しました: %1$s</string>
+    <string name="restarted_works">再起動後、問題は見つかりませんでした</string>
+    <string name="restarted_not_working">再起動後も %1$s 件が適用されていません。原因は動作記録にあります</string>
     <string name="restarted_launcher_detail">%1$s。モジュールを更新した直後の場合は、ソフト再起動も1回行ってください</string>
     <string name="port_range_error">ポートは1024～65535の範囲で指定してください</string>
     <string name="fixed_port_set_it_takes_effect">ポートを%1$sに設定しました。固定ポートをオンにすると有効になります</string>
-    <string name="launcher_native_fuse_file_cleared">ランチャーのクラッシュ保護をリセットしました</string>
+    <string name="launcher_native_fuse_file_cleared">再開しました。ランチャーの再起動後に有効になります</string>
     <string name="launcher_fuse_clear_failed">リセットできませんでした。root権限が許可されているか確認してください</string>
     <string name="cache_generation_raised_epoch_obfuscated_host">キャッシュを消去しました（バージョン%1$s）。各アプリの次回コールドスタート時に再作成されます</string>
     <string name="running">実行中…</string>
@@ -216,7 +218,6 @@
     <string name="open_recents">最近のタスクを開く</string>
     <string name="turn_current_app_into_floating_window">現在のアプリをフローティングウィンドウで表示</string>
     <string name="launch_super_xiaoai">Super XiaoAiを起動</string>
-    <string name="taplus_screen_recognition">Taplus / 画面認識</string>
     <string name="always_scroll_top">常に先頭へスクロール</string>
     <string name="follow_system_default">システムに従う</string>
     <string name="battery_icon_only">バッテリーアイコンのみ</string>
@@ -382,6 +383,9 @@
 
     <!-- Status bar preview -->
     <string name="live_status_bar_preview">ステータスバーのリアルタイムプレビュー</string>
+    <string name="preview_sample">例：%1$s</string>
+    <string name="preview_sample_icons">よく見るアイコン</string>
+    <string name="preview_sample_icons_and_notifications">よく見るアイコンと通知</string>
     <string name="light_background">明るい背景</string>
     <string name="dark_background">暗い背景</string>
 
@@ -568,10 +572,16 @@
     <string name="clock_segments_summary">部分ごとにサイズ、太さ、色、位置、背景を設定できます</string>
     <string name="segment_empty">（空）</string>
     <string name="segment_add">部分を追加</string>
+    <string name="segment_order">順序を変更</string>
     <string name="segment_edit">部分を編集</string>
     <string name="segment_delete">削除</string>
+    <string name="segment_duplicate">この部分を複製</string>
+    <string name="segment_duplicated">複製しました。複製した部分を編集しています</string>
     <string name="segment_text_hint">文字と {変数}</string>
     <string name="segment_invalid_token">%1$s は変数でも日付の形式でもありません</string>
+    <string name="segment_unclosed_token">「{」に対応する「}」がありません</string>
+    <string name="segment_text_unsaved">保存されていません。直すまでは元の文字が使われます</string>
+    <string name="segment_text_discarded">文字に誤りがあるため、変更は保存されませんでした</string>
     <string name="segment_weather_hint">Xiaomi の天気アプリから取得します。ここでは例を表示しています。天気のデータがない間は、天気は表示されません</string>
     <string name="weather_sample">晴れ</string>
     <string name="segment_weight">太さ</string>
@@ -589,10 +599,11 @@
     <string name="segment_line_break">後ろで改行</string>
     <string name="segment_edit_code">コードで編集</string>
     <string name="segment_edit_code_summary">コピーして共有したり、他の人のスタイルを貼り付けたりできます</string>
+    <string name="segment_code">テキストのコード</string>
     <string name="segment_code_copied">コピーしました</string>
     <string name="segment_code_paste">貼り付け</string>
     <string name="segment_code_empty">表示する内容がありません</string>
-    <string name="segment_code_help">1行に1つの部分：文字 | size=サイズ weight=太さ color=色 x=左右 y=上下 space=間隔 bg=背景 radius=角 pad=左右,上下 br。br は改行です。先頭に @ align=center line=0.9 と書くと全体に適用されます</string>
+    <string name="segment_code_help">1行に1つの部分：文字 | size=サイズ weight=太さ color=色 x=左右 y=上下 space=間隔 bg=背景 radius=角 pad=左右,上下 br。br は改行です。先頭に @ align=center line=0.9 と書くと全体に適用されます。color と bg は2回書けます。1つ目は明るい背景で使われます</string>
     <string name="segment_error_option">%1$d行目：%2$s という項目はありません</string>
     <string name="segment_error_value">%1$d行目：%2$s の値が正しくありません</string>
     <string name="segment_error_token">%1$d行目：%2$s を認識できません</string>
@@ -628,9 +639,15 @@
 
     <!-- Status bar: clock, mobile, signal, Wi-Fi, battery -->
     <string name="center_shade_clock">通知パネルの大時計を中央に表示</string>
-    <string name="center_shade_clock_summary">縦向きのとき、日付を上に、時刻を下に並べて中央に表示します</string>
+    <string name="center_shade_clock_summary">縦向きのときだけ、日付を上に、時刻を下に並べて中央に表示します</string>
     <string name="shade_clock_size">通知センターの時計のサイズ</string>
-    <string name="shade_clock_size_summary">日付や通信事業者名と重ならないように自動で縮小します</string>
+    <string name="shade_clock_size_summary">縦向きのときだけ有効です。日付や通信事業者名と重ならないように自動で縮小します</string>
+    <string name="shade_clock_not_centered">前回はスペースが足りず、中央に表示できませんでした</string>
+    <string name="shade_clock_blocked_privacy">マイク、カメラ、位置情報のプライバシー表示と重なります</string>
+    <string name="shade_clock_blocked_date">日付が長すぎます。短い日付形式にしてください</string>
+    <string name="shade_clock_blocked_carrier">通信事業者名が長すぎます</string>
+    <string name="shade_clock_blocked_time">時刻の幅が広すぎます。秒や午前/午後を非表示にしてください</string>
+    <string name="shade_clock_blocked_height">ステータスバーの下の高さが足りません</string>
     <string name="custom_status_bar_clock">ステータスバーの時計をカスタマイズ</string>
     <string name="advanced_mode">時刻の書式をカスタマイズ</string>
     <string name="advanced_mode_summary">時刻と日付の書式を自分で入力します</string>
@@ -765,8 +782,8 @@
     <string name="right_of_battery">バッテリーの右</string>
     <string name="left_of_battery">バッテリーの左</string>
     <string name="right_of_clock">時計の右</string>
-    <string name="battery_info_icons_after">バッテリーとの間のアイコン数</string>
-    <string name="battery_info_icons_after_summary">0 はバッテリーのすぐ隣です。数が大きいほど左に移ります</string>
+    <string name="battery_info_before_icon">どのアイコンの左に表示するか</string>
+    <string name="battery_info_before_icon_summary">そのアイコンが表示されていない間も、同じ場所にとどまります</string>
     <string name="reverse_order">逆順で表示</string>
     <string name="always_show_current_as_positive">電流を常に正の値で表示</string>
     <string name="current_scale_correction">電流値の換算</string>
@@ -1516,8 +1533,10 @@
     <string name="run_all_good_details">使用中の %1$s 件の機能が有効です</string>
     <string name="run_attention_count">確認が必要：%1$s 件</string>
     <string name="run_others_fine">ほかの %1$s 件は正常です</string>
+    <string name="run_others_had_errors">エラーがあったもの：%1$s 件、ほかの %2$s 件は正常です</string>
     <string name="run_no_answer">再起動後に表示できます</string>
     <string name="run_no_answer_details">システムで古い HyperGO が動いているか、LSPosed で「システムフレームワーク」が選択されていません</string>
+    <string name="run_inactive_details">モジュールが有効になると表示されます。手順はホームにあります</string>
     <string name="run_attention">確認が必要</string>
     <string name="run_apps">動作中のアプリ</string>
     <string name="run_apps_idle">動作していないアプリ</string>
@@ -1535,29 +1554,40 @@
     <string name="run_line_stopped">エラーが続いたため停止しました</string>
     <string name="run_line_none">このバージョンでは変更箇所が見つかりません</string>
     <string name="run_line_failed">%1$s 回エラー、そのときは標準の動作</string>
+    <string name="run_failed_to_start">起動時にエラーが発生したため、適用されていません</string>
     <string name="run_why_stopped">エラーが続いたため HyperGO がこの機能を止めました。表示はシステム標準に戻っています。%1$s を再起動するともう一度試します。</string>
     <string name="run_why_none">お使いの %1$s は対応済みの版と異なり、変更箇所が見つからないため適用されていません。アプリはそのまま使えます。</string>
     <string name="run_why_failed">ときどきエラーが起きています。その間だけシステム標準の動作になります。</string>
     <string name="run_todo">続く場合は、レポートを開発者に送ってください。</string>
     <string name="run_open_settings">この機能の設定を開く</string>
+    <string name="run_report_this">この項目を報告</string>
+    <string name="run_report_this_summary">この項目を入力した GitHub のフォームを開きます。先にレポートを書き出すのがおすすめです</string>
     <string name="run_details">技術的な詳細</string>
+    <string name="run_missed">動作中に探して見つからなかったものです。問題を調べるための情報で、機能は正常に動いていることもあります。</string>
     <string name="run_restart_app">%1$s を再起動</string>
     <string name="run_paused_title">%1$s で一時停止中</string>
     <string name="run_paused_details">数分間に %1$s 回クラッシュしました。端末を使えるように HyperGO は動作を止めています。</string>
-    <string name="run_paused_system_details">%1$s 回続けて正常に起動できませんでした。起動できるように HyperGO はシステムを変更していません。</string>
+    <string name="run_paused_system_details">短時間に %1$s 回、システムが起動に失敗したか途中で停止しました。スマートフォンを使えるように HyperGO はシステムを変更していません。</string>
     <string name="run_resume">再開する</string>
     <string name="run_resumed">%1$s の再起動後に有効になります</string>
     <string name="run_resumed_system">端末の再起動後に有効になります</string>
+    <string name="run_launcher_details">ランチャーが起動直後に 2 回クラッシュしました。使えなくならないように HyperGO は変更を止めています。</string>
     <string name="run_export">レポートを書き出す</string>
-    <string name="run_export_summary">問題を報告するときに開発者へ送る zip ファイルです</string>
+    <string name="run_export_summary">問題を報告するときに開発者へ送る zip ファイルです。GitHub にアップロードすると誰でもダウンロードできます</string>
     <string name="run_export_device">端末とバージョン</string>
     <string name="run_export_device_summary">機種、システム、LSPosed、HyperGO</string>
+    <string name="run_export_modules">同じアプリを変更する他のモジュール</string>
+    <string name="run_export_modules_summary">名前、パッケージ名、バージョンです。競合の確認に使います。アプリ一覧を読み取る権限が必要です</string>
     <string name="run_export_settings">HyperGO の設定</string>
     <string name="run_export_settings_summary">リストと個人的な文字は件数のみです。時計と2段表示に入力した文字は含み、フォントと画像は含みません</string>
     <string name="run_export_results">各アプリの結果</string>
     <string name="run_export_log">完全なログ</string>
     <string name="run_export_log_summary">root が必要です。なくても他の内容は書き出せます</string>
     <string name="run_share">共有</string>
+    <string name="run_save">端末に保存</string>
+    <string name="run_saved">%1$s を保存しました。GitHub のフォームの「排错包」欄にこのファイルをアップロードしてください。</string>
+    <string name="run_save_first">GitHub にアップロードするには、先に端末に保存してください。</string>
+    <string name="run_report_on_github">GitHub で報告</string>
     <string name="run_exporting">収集中…</string>
     <string name="run_export_failed">レポートを作成できませんでした</string>
     <string name="run_debug_summary">見つからない箇所や無視したエラーも記録します。調査のときだけオンにしてください</string>
@@ -1594,6 +1624,7 @@
     <string name="import_untitled">共有された設定</string>
     <string name="import_would_change">%1$s 件の設定が変わります。不要なものは外してください</string>
     <string name="import_newer">%1$s 件は新しい HyperGO の設定のため省かれます</string>
+    <string name="import_damaged">このバックアップの %1$s 件は内容が正しくないため省かれます</string>
     <string name="import_change">%1$s → %2$s</string>
     <string name="import_button">%1$s 件を読み込む</string>
     <string name="import_excluded_icons">左側に移さないアイコン</string>
@@ -1621,7 +1652,7 @@
     <string name="github_repository">GitHub リポジトリ</string>
     <string name="github_repository_summary">ソースコード、リリース、進み具合</string>
     <string name="report_problem">問題を報告</string>
-    <string name="report_problem_summary">GitHub のフォームを開きます。機種と版は入力済みです</string>
+    <string name="report_problem_summary">GitHub のフォームを開きます。機種、版、動作状況は入力済みで、送信前に変更できます</string>
     <string name="suggest_feature">機能を提案</string>
     <string name="suggest_feature_summary">GitHub のフォームを開きます</string>
     <string name="no_browser">ページを開けません。リンクをコピーしました</string>
@@ -1643,7 +1674,9 @@
     <string name="text_with_detail">%1$s（%2$s）</string>
     <string name="lsposed_not_connected">LSPosedに接続されていません</string>
     <string name="all_scopes_active">すべてのスコープが有効です</string>
-    <string name="scopes_requested">スコープをリクエストしました（%1$s件）</string>
+    <string name="scopes_added">スコープを追加しました（%1$s件）</string>
+    <string name="scopes_added_restart">スコープを追加しました。再起動で反映: %1$s</string>
+    <string name="scopes_added_reboot">スコープを追加しました。端末の再起動で反映されます</string>
     <string name="scope_request_rejected">リクエストが拒否されました: %1$s</string>
     <string name="scope_request_error">スコープをリクエストできませんでした: %1$s</string>
     <string name="hot_reload_no_targets">ホットリロードできる実行中のアプリはありません</string>
@@ -1715,6 +1748,7 @@
     <string name="list_separator">、</string>
     <string name="undo">元に戻す</string>
     <string name="change_undone">元に戻しました</string>
+    <string name="change_undone_more">元に戻しました。その前の変更も元に戻せます</string>
     <string name="view">表示</string>
     <string name="system_framework">システムフレームワーク</string>
 
@@ -1791,6 +1825,8 @@
     <string name="color_brightness">明るさ</string>
     <string name="color_code_invalid">6桁または8桁で入力してください（例: %1$s）</string>
     <string name="use_default_color">デフォルトを使用</string>
+    <string name="color_on_light">明るい背景では別の色を使う</string>
+    <string name="color_on_light_summary">オフにすると、明るい背景でも「暗い背景」の色を使います</string>
 
     <!-- Setup guide -->
     <string name="connecting_to_framework">LSPosedに接続中…</string>
@@ -1800,6 +1836,8 @@
 
     <!-- Presets -->
     <string name="preset_applied">適用しました: %1$s</string>
+    <string name="item_replaced">置き換えました: %1$s</string>
+    <string name="item_removed">削除しました: %1$s</string>
     <string name="show_icons_hidden">表示するアイコン（非表示: %1$s件）</string>
 
     <!-- Home page, feature pages and their sections -->
@@ -1821,6 +1859,9 @@
     <string name="page_rear_display">背面ディスプレイ</string>
     <string name="unsupported_device">このデバイスは非対応</string>
     <string name="no_rear_display">このスマートフォンには背面ディスプレイがないため、このページの機能は使えません。</string>
+    <string name="not_installed">未インストール</string>
+    <string name="not_installed_app">未インストール: %1$s</string>
+    <string name="not_installed_page">インストールするまで、このページの設定は効果がありません</string>
     <string name="page_install_restrictions">インストールの制限</string>
     <string name="page_ads">広告を非表示</string>
     <string name="page_browser_downloads">ブラウザとダウンロード</string>
@@ -1855,6 +1896,12 @@
     <string name="status_add_scopes">不足しているスコープを追加</string>
     <string name="status_tripped">%1$s件を停止中</string>
     <string name="status_tripped_details">エラーが続いたため\nシステム本来の動作に戻しました</string>
+    <string name="status_not_working">%1$s件が未適用</string>
+    <string name="status_not_working_details">対応済みのシステムと異なる可能性があります\nほかの機能に影響はありません</string>
+    <string name="page_may_not_work">このページに適用されていない機能があるかもしれません</string>
+    <string name="page_scope_missing">スコープが不足しています</string>
+    <string name="page_scope_missing_summary">LSPosed で選択すると有効になります: %1$s</string>
+    <string name="add_scope">追加</string>
     <string name="status_show_reason">原因を見る</string>
     <string name="status_waiting">再起動待ち</string>
     <string name="status_waiting_details">LSPosedでHyperGOが有効になりました\n端末を再起動すると動作します</string>
@@ -2266,8 +2313,10 @@
     <string name="key_xiaoai_memory">小愛のメモリー</string>
     <string name="key_app">アプリを開く</string>
     <string name="key_command">コマンドを実行</string>
+    <string name="key_more">その他の動作…</string>
     <string name="key_app_which">開くアプリ</string>
     <string name="key_app_which_summary">選ぶまではシステムの動作のままです</string>
+    <string name="key_app_which_none">選ぶまでは何もしません</string>
     <string name="key_command_text">コマンドの内容</string>
     <string name="key_command_text_summary">root 権限で最長 9 秒間実行します。この端末だけに保存され、バックアップや共有には含まれません</string>
     <string name="key_command_none">未入力</string>
@@ -2589,6 +2638,7 @@
     <string name="rule_open">開く</string>
     <string name="rule_will_pause">次の設定が一時停止します</string>
     <string name="rule_will_pause_line">%1$s：「%2$s」が優先されます</string>
+    <string name="preset_turns_off">「%1$s」が優先され、次の設定はオフになります：</string>
     <string name="notif_icon_look">通知アイコンのスタイル</string>
     <string name="notif_icon_look_summary">「単色」はアプリ付属のステータスバー用アイコンを使います。Flyme のアイコンは先にダウンロードが必要です</string>
     <string name="notif_icon_look_original">元のまま</string>

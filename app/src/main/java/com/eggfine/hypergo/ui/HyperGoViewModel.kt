@@ -55,11 +55,15 @@ import com.eggfine.hypergo.hook.core.SafeModeFuse
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.SystemBridge
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
+import com.eggfine.hypergo.hook.rules.home.HomeNativeConfigBridgeStrategy
 import com.eggfine.hypergo.ui.catalog.ConfigSnapshot
 import com.eggfine.hypergo.ui.catalog.RiskySetting
+import com.eggfine.hypergo.ui.catalog.SettingApps
 import com.eggfine.hypergo.ui.catalog.SettingCatalog
 import com.eggfine.hypergo.ui.catalog.SettingEntry
 import com.eggfine.hypergo.ui.designsystem.HighlightedRow
+import com.eggfine.hypergo.ui.screens.modules.hasAiKey
+import com.eggfine.hypergo.ui.search.SearchableFeature
 import com.eggfine.hypergo.ui.share.ImportDraft
 import com.eggfine.hypergo.ui.share.QrCode
 import com.eggfine.hypergo.ui.share.ShareDraft
@@ -123,7 +127,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         ).let { it.copy(running = runningStore.load(it.system, it.moduleEnabled)) }
     )
 
-    private var undoPoint: UndoPoint? = null
+    private val undoHistory = UndoHistory<UndoPoint>()
     private var riskyAction: (() -> Unit)? = null
     private var fusesRead = false
 
@@ -218,6 +222,24 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     fun openSubPageAt(page: HyperGoSubPage, row: HighlightedRow) =
         openAt(page, row, SettingCatalog.find(page, row.title, row.group, getApplication<Application>().resources))
 
+    /** Opens what was found by the search, on a page or on a tab. */
+    fun openFeature(feature: SearchableFeature) {
+        val row = HighlightedRow(feature.title(getApplication<Application>().resources), feature.sectionRes)
+        when {
+            feature.themes?.contains(localState.value.appearance.theme) == false -> {
+                val theme = HyperGoApp.str(R.string.interface_style)
+                showPage(feature.targetPage, highlight = HighlightedRow(theme))
+                showMessage(HyperGoApp.str(R.string.change_other_setting_first, row.title, theme))
+            }
+            feature.opensPage -> openSubPage(feature.targetPage)
+            feature.tab == null -> openSubPageAt(feature.targetPage, row)
+            else -> {
+                selectTab(feature.tab)
+                localState.value = localState.value.copy(highlightedRow = row)
+            }
+        }
+    }
+
     fun openSetting(entry: SettingEntry) =
         openAt(entry.page, HighlightedRow(entry.title(getApplication<Application>().resources), entry.groupRes), entry)
 
@@ -229,7 +251,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
             showPage(target, highlight = row)
         } else {
             val gateTitle = resources.getString(gate.titleRes)
-            showPage(target, highlight = HighlightedRow(gateTitle))
+            showPage(target, highlight = HighlightedRow(gateTitle, gate.groupRes))
             showMessage(HyperGoApp.str(R.string.change_other_setting_first, row.title, gateTitle))
         }
     }
@@ -247,6 +269,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
             HyperGoSubPage.DIAGNOSTICS_LOGS -> {
                 refreshFramework()
                 refreshHookReports()
+                refreshLauncherFuse()
             }
             HyperGoSubPage.FULL_LOG -> loadFullLog()
             HyperGoSubPage.ADVANCED_TOOLS -> {
@@ -308,7 +331,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun showMessage(text: String, canUndo: Boolean = false) {
-        localState.value = localState.value.copy(feedback = HyperGoMessage(text, canUndo))
+        localState.value = localState.value.copy(feedback = HyperGoMessage(text, canUndo, undoHistory.newestId ?: 0))
     }
 
     fun setAppearance(appearance: Appearance) {
@@ -685,42 +708,68 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         finishSaving()
     }
 
-    /** The state around the last reset, preset or import. */
-    private class UndoPoint(val before: HyperGoUiState, val after: HyperGoUiState, val aliveBefore: Map<String, Any>, val aliveAfter: Map<String, Any>)
+    /** The state around a reset, preset, import or [replace]. */
+    private class UndoPoint(
+        val before: HyperGoUiState,
+        val after: HyperGoUiState,
+        val aliveBefore: Map<String, Any>,
+        val aliveAfter: Map<String, Any>,
+        /** Whether a setting that the user changed again since stays like that. */
+        val keepsEdits: Boolean
+    )
 
     private val alive get() = AliveSettings.of(getApplication())
 
     /** Runs [change] and offers to undo it. */
-    private fun undoable(message: String, change: () -> Unit) {
+    private fun undoable(message: String, keepsEdits: Boolean = true, change: () -> Unit) {
         val before = localState.value
         val aliveBefore = alive.saved()
         change()
-        undoPoint = UndoPoint(before, localState.value, aliveBefore, alive.saved())
+        val after = localState.value
+        val aliveAfter = alive.saved()
+        if (after == before && aliveAfter == aliveBefore) {
+            // A second tap on a preset must not end the offer to undo the first one.
+            if (undoHistory.newestId == null) showMessage(message)
+            return
+        }
+        undoHistory.add(UndoPoint(before, after, aliveBefore, aliveAfter, keepsEdits))
         showMessage(message, canUndo = true)
     }
 
-    /** Takes back the last reset, preset or import, but keeps what the user changed since. */
-    fun undoLastChange() {
-        val point = undoPoint ?: return
+    /**
+     * For a [change] on a page that overwrites a whole block the user may have arranged, like a preset or what was copied.
+     * Undo brings that block back as it was, even if it was edited since, and leaves all other settings alone.
+     */
+    fun replace(message: String, change: () -> Unit) = undoable(message, keepsEdits = false, change)
+
+    /** The message that offered to undo step [id] is gone. */
+    fun endUndoOffer(id: Int) = undoHistory.offerEnded(id)
+
+    /** Takes back the change that the message with [id] was about. */
+    fun undoLastChange(id: Int) {
+        val point = undoHistory.take(id) ?: return
         val before = point.before
         val after = point.after
         val current = localState.value
         val lights = undoLights(before.lights, after.lights, current.lights)
         if (lights == null) {
+            undoHistory.newestId?.let(undoHistory::offerEnded)
             showMessage(HyperGoApp.str(R.string.light_limit, CustomLight.MAX_COUNT))
             return
         }
-        undoPoint = null
         if (lights != current.lights) storeLights(lights)
         alive.undo(point.aliveBefore, point.aliveAfter)
 
-        // Restore a field only if the operation changed it and nobody changed it again.
+        // Restore a field only if the operation changed it.
         fun <T> revert(get: HyperGoUiState.() -> T, set: (T) -> Unit) {
             val was = before.get()
             val applied = after.get()
-            if (was != applied && current.get() == applied) set(was)
+            if (was != applied && (!point.keepsEdits || current.get() == applied)) set(was)
         }
-        revert({ appearance }, ::setAppearance)
+        revert({ appearance }) { was ->
+            prefs.saveLook(was)
+            setAppearance(undoAppearance(was, after.appearance, current.appearance))
+        }
         revert({ themeMode }, ::setThemeMode)
         revert({ predictiveBackEnabled }, ::setPredictiveBackEnabled)
         revert({ updateCheckEnabled }, ::setUpdateCheckEnabled)
@@ -728,17 +777,10 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         revert({ moduleEnabled }, ::setModuleEnabled)
         revert({ debugLogEnabled }, ::setDebugLogEnabled)
         revert({ festiveEnabled }, ::setFestiveEnabled)
-        val oldConfig = before.config
-        val appliedConfig = after.config
-        val currentConfig = current.config
-        restore(
-            if (currentConfig == appliedConfig) oldConfig
-            else SettingCatalog.backupEntries
-                .filter { it.differs(oldConfig, appliedConfig) && !it.differs(currentConfig, appliedConfig) }
-                .fold(currentConfig) { config, entry -> entry.copyInto(config, oldConfig) }
-        )
+        restore(undoConfig(before.config, after.config, current.config, point.keepsEdits))
         syncLauncherIcon()
-        showMessage(HyperGoApp.str(R.string.change_undone))
+        val hasMore = undoHistory.newestId != null
+        showMessage(HyperGoApp.str(if (hasMore) R.string.change_undone_more else R.string.change_undone), canUndo = hasMore)
     }
 
     /** Applies the stored launcher icon choice after the whole configuration was replaced. */
@@ -1021,6 +1063,19 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    /** The pages say what is not on this phone once that is known. */
+    fun refreshInstalledApps() {
+        viewModelScope.launch {
+            val (installed, hasKey) = withContext(Dispatchers.IO) { ModuleScopes.readInstalled() to hasAiKey() }
+            val state = localState.value
+            localState.value = state.copy(
+                // Every phone has System UI, so an answer without it says nothing about the others.
+                installedApps = installed.takeIf { "com.android.systemui" in it },
+                unsupportedPages = if (hasKey) state.unsupportedPages - HyperGoSubPage.AI_KEY else state.unsupportedPages + HyperGoSubPage.AI_KEY
+            )
+        }
+    }
+
     fun refreshFramework() {
         viewModelScope.launch(Dispatchers.IO) { Framework.refresh() }
     }
@@ -1045,18 +1100,23 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         markRestarted(RestartScope.entries.toSet(), localState.value)
     }
 
-    /** Records that the hosts of [scopes] now run with the settings of [then]. */
-    private fun markRestarted(scopes: Set<RestartScope>, then: HyperGoUiState) {
-        if (scopes.isEmpty()) return
+    /** Records that the hosts of [scopes] now run with the settings of [then], and that HyperGO is in the [started] apps. */
+    private fun markRestarted(
+        scopes: Set<RestartScope>,
+        then: HyperGoUiState,
+        started: Set<String> = scopes.flatMapTo(HashSet()) { it.allPackages + it.reportedBy }
+    ) {
+        if (scopes.isEmpty() && started.isEmpty()) return
         val current = localState.value
-        val started = RunningConfigStore.startedWith(then.system, then.moduleEnabled)
+        val loaded = RunningConfigStore.startedWith(then.system, then.moduleEnabled)
         val running = current.running.copy(
-            system = SettingCatalog.afterRestart(current.running.system, started.system, scopes),
+            system = SettingCatalog.afterRestart(current.running.system, loaded.system, scopes),
             systemUiHooked = if (RestartScope.SYSTEM_UI in scopes || RestartScope.LAUNCHER in scopes) {
-                started.systemUiHooked
+                loaded.systemUiHooked
             } else {
                 current.running.systemUiHooked
-            }
+            },
+            addedApps = current.running.addedApps - started
         )
         runningStore.save(running)
         localState.value = current.copy(running = running)
@@ -1078,6 +1138,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     /** Runs a restart command and reports how it ended, including missing root access. */
     private fun runRestart(
         restartedScopes: Set<RestartScope>,
+        restartedPackages: Set<String> = restartedScopes.flatMapTo(HashSet()) { it.allPackages },
         successMessage: (RestartResult) -> String = { it.message },
         command: suspend () -> RestartResult
     ) {
@@ -1086,16 +1147,17 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         // Changes made while the command runs may miss the restart, so they stay pending.
         val before = localState.value
         localState.value = before.copy(restartInProgress = true)
+        val startedAt = System.currentTimeMillis()
         viewModelScope.launch {
             try {
                 val result = command()
                 if (result.success) {
                     prefs.hasUsedRoot = true
-                    markRestarted(restartedScopes, before)
+                    markRestarted(restartedScopes, before, restartedPackages)
                     showMessage(successMessage(result))
                     // A hook that was turned off gets another chance in the new process.
                     if (before.nativeHomeFuseTripped) refreshLauncherFuse()
-                    refreshReportsSoon()
+                    reportRestartSoon(restartedPackages, startedAt)
                 } else {
                     if (result.isRootDenied) {
                         localState.value = localState.value.copy(
@@ -1113,9 +1175,27 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun requestMissingScopes(missing: List<String>) {
-        Framework.requestMissingScopes(missing) { _, msg ->
-            showMessage(msg)
-        }
+        Framework.requestMissingScopes(missing, onApproved = ::noteAddedScopes, onMessage = ::showMessage)
+    }
+
+    /** Apps that are running only let HyperGO in when they start the next time. */
+    private fun noteAddedScopes(approved: List<String>) {
+        val state = localState.value
+        val added = SettingApps.hostsOf(approved)
+        val running = state.running.copy(addedApps = state.running.addedApps + added)
+        runningStore.save(running)
+        localState.value = state.copy(running = running)
+        val waiting = SettingCatalog.pending(state.system, systemUiHooked = true, state.config, added).map { it.scope }
+        showMessage(
+            when {
+                waiting.isEmpty() -> HyperGoApp.str(R.string.scopes_added, approved.size)
+                waiting.any { it.needsReboot } -> HyperGoApp.str(R.string.scopes_added_reboot)
+                else -> HyperGoApp.str(
+                    R.string.scopes_added_restart,
+                    waiting.joinToString(HyperGoApp.str(R.string.list_separator)) { HyperGoApp.str(it.labelRes) }
+                )
+            }
+        )
     }
 
     fun triggerHotReload() {
@@ -1134,6 +1214,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         val pkg = packageName.trim()
         runRestart(
             restartedScopes = RestartScope.coveredBy(listOf(pkg)),
+            restartedPackages = setOf(pkg),
             successMessage = { result ->
                 if (pkg == "com.miui.home") {
                     HyperGoApp.str(R.string.restarted_launcher_detail, result.message)
@@ -1285,25 +1366,45 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    fun refreshHookReports() {
-        if (!Framework.status.value.isBound) return
+    /** The same, and then says whether everything in [restarted] works, once all of it has reported. */
+    private fun reportRestartSoon(restarted: Set<String>, startedAt: Long) {
         viewModelScope.launch {
-            val reports = HookReports.read()
-            localState.value = localState.value.copy(hookReports = reports, hookReportsRead = true)
-            if (reports != null) noticeRestarts(reports)
+            repeat(REPORT_TRIES) { attempt ->
+                delay(REPORT_DELAY_MS)
+                if (attempt == 0 && RunRecord.LAUNCHER in restarted) readLauncherFuse()
+                val reports = readHookReports() ?: return@launch
+                val state = localState.value
+                if (!state.moduleEnabled) return@launch
+                // The others have nothing to report.
+                val packages = restarted.filterTo(HashSet()) { ModuleScopes.isSelected(it, Framework.status.value.scopes) }
+                val count = RunRecord.notWorkingAfterRestart(reports, state.config, packages, startedAt, state.isLauncherStopped)
+                    ?: return@repeat
+                showMessage(
+                    if (count == 0) HyperGoApp.str(R.string.restarted_works) else HyperGoApp.str(R.string.restarted_not_working, count)
+                )
+                return@launch
+            }
         }
+    }
+
+    fun refreshHookReports() {
+        viewModelScope.launch { readHookReports() }
+    }
+
+    private suspend fun readHookReports(): HookReports? {
+        if (!Framework.status.value.isBound) return null
+        val reports = HookReports.read()
+        localState.value = localState.value.copy(hookReports = reports, hookReportsRead = true)
+        if (reports != null) noticeRestarts(reports)
+        return reports
     }
 
     /** Apps also restart without HyperGO, which leaves nothing to do for the changes that waited for it. */
     private fun noticeRestarts(reports: HookReports) {
         val state = localState.value
         if (!state.moduleEnabled) return
-        val scopes = SettingCatalog.pending(state.running.system, state.running.systemUiHooked, state.config).map { it.scope }
-        val restarted = scopes.filter { scope ->
-            val changedAt = runningStore.changedAt(scope)
-            changedAt != null && scope.reportedBy.isNotEmpty() && reports.startedAfter(scope.reportedBy, changedAt)
-        }
-        markRestarted(restarted.toSet(), state)
+        val started = state.running.startedApps(reports)
+        markRestarted(SettingCatalog.restartedSince(state.running, state.config, reports, runningStore::changedAt), state, started)
     }
 
     /** Lets HyperGO back into an app that kept crashing, from its next start on. */
@@ -1324,14 +1425,16 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     /** The launcher runs no Java code, so its state is in a file. Never makes a root prompt appear by itself. */
     private fun refreshLauncherFuse() {
         if (!prefs.hasUsedRoot) return
-        viewModelScope.launch {
-            val launcherTripped = DiagnosticTools.isLauncherFuseTripped()
-            if (launcherTripped == null) {
-                prefs.hasUsedRoot = false
-                return@launch
-            }
-            localState.value = localState.value.copy(nativeHomeFuseTripped = launcherTripped)
+        viewModelScope.launch { readLauncherFuse() }
+    }
+
+    private suspend fun readLauncherFuse() {
+        val launcherTripped = DiagnosticTools.isLauncherFuseTripped()
+        if (launcherTripped == null) {
+            prefs.hasUsedRoot = false
+            return
         }
+        localState.value = localState.value.copy(nativeHomeFuseTripped = launcherTripped)
     }
 
     private fun loadFullLog() {
@@ -1344,8 +1447,21 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    /** Collects a report file and offers it to other apps. */
-    fun exportReport() {
+    fun shareReport(withModules: Boolean) = exportReport(withModules) { app, file ->
+        val isShared = file != null && SharedFiles.share(app, file, "application/zip")
+        if (isShared) localState.value = localState.value.copy(isReportShared = true)
+        isShared
+    }
+
+    /** Needs no other app, as some cannot open what is shared with them. */
+    fun saveReport(target: Uri, withModules: Boolean) = exportReport(withModules) { app, file ->
+        val name = withContext(Dispatchers.IO) { SharedFiles.save(app, file, target) }
+        if (name != null) localState.value = localState.value.copy(savedReport = name)
+        name != null
+    }
+
+    /** Collects a report file and hands it to [deliver], without one when that failed. It tells whether the file got there. */
+    private fun exportReport(withModules: Boolean, deliver: suspend (Application, File?) -> Boolean) {
         if (localState.value.isExporting) return
         finishSaving()
         localState.value = localState.value.copy(isExporting = true)
@@ -1357,9 +1473,10 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                 "${it.packageName}：${app.getString(it.page.titleRes)}，${it.details.replace("\n", " | ")}"
             }
             val settings = withContext(Dispatchers.Default) { reportSettings(prefs.readAllLocalPrefsSnapshot()) }
-            val file = ReportExporter.create(app, settings, framework, reports, problems)
+            val file = ReportExporter.create(app, settings, framework, reports, problems, withModules)
+            val isDelivered = deliver(app, file)
             localState.value = localState.value.copy(isExporting = false, hookReports = reports)
-            if (file == null || !SharedFiles.share(app, file, "application/zip")) showMessage(HyperGoApp.str(R.string.run_export_failed))
+            if (!isDelivered) showMessage(HyperGoApp.str(R.string.run_export_failed))
         }
     }
 
@@ -1381,6 +1498,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
             val res = DiagnosticTools.runRootCommand(
                 "rm -f ${DiagnosticTools.LAUNCHER_FUSE_FILE}"
             )
+            if (res.exitCode == 0) withContext(Dispatchers.IO) { HomeNativeConfigBridgeStrategy.resetFuse() }
             val msg = if (res.exitCode == 0) {
                 HyperGoApp.str(R.string.launcher_native_fuse_file_cleared)
             } else {
@@ -1426,6 +1544,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
 
         /** An app that was restarted needs a moment until it has reported. */
         private const val REPORT_DELAY_MS = 4_000L
+        private const val REPORT_TRIES = 3
         const val PAGE_TRANSITION_MS = 500L
         const val MAX_RECENT_PAGES = 10
         const val MAX_IMAGE_SIDE = 2800f

@@ -26,6 +26,7 @@ import io.github.libxposed.api.XposedModule
 class MediaCardStrategy : HookStrategy {
     override val id: String = "media_card"
     override val targetPackage: String = "com.android.systemui"
+    override val helpers: List<Class<*>> get() = listOf(MediaCard::class.java)
 
     private val main = Handler(Looper.getMainLooper())
     private val covers = CoverMaker(main)

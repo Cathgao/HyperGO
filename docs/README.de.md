@@ -140,7 +140,7 @@ Prüfe, ob auf der Startseite „Aktiv“ steht, ob die App im Wirkungsbereich l
 
 Geräte und Systemversionen sind intern verschieden, daher wirken manche Funktionen vielleicht nicht. „Einstellungen > Laufprotokoll“ zeigt, welche das sind und warum. Root ist dafür nicht nötig.
 
-Melde es gern über „Info > Problem melden“. Gerät und Version werden automatisch eingetragen. Hänge bitte den Bericht an, den du unter „Laufprotokoll“ exportierst.
+Melde es gern über „Info > Problem melden“. Gerät, Version und Zustand von HyperGO werden automatisch eingetragen und lassen sich vor dem Absenden ändern. Hänge bitte den Bericht an, den du unter „Laufprotokoll“ exportierst.
 
 </details>
 

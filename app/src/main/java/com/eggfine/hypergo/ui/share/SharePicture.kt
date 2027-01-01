@@ -3,7 +3,10 @@ package com.eggfine.hypergo.ui.share
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
+import android.database.Cursor
 import android.net.Uri
+import android.provider.DocumentsContract
+import android.provider.OpenableColumns
 import android.graphics.Bitmap
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -38,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import com.eggfine.hypergo.R
+import com.eggfine.hypergo.data.outgoingFolder
 import com.eggfine.hypergo.ui.HomeCategory
 import com.eggfine.hypergo.ui.catalog.ConfigSnapshot
 import com.eggfine.hypergo.ui.preview.CompactStatusBar
@@ -172,18 +176,33 @@ internal fun CodeSquares(code: BitMatrix, side: Dp = 268.dp) = Canvas(Modifier.s
     }
 }
 
-/** Files that leave the app; there is only the last one of them. */
+/** Files that leave the app. */
 internal object SharedFiles {
-    private const val FOLDER = "reports"
-
     fun write(context: Context, name: String, extension: String, write: (File) -> Unit): File {
-        val folder = File(context.cacheDir, FOLDER).apply {
-            deleteRecursively()
-            mkdirs()
-        }
         val stamp = SimpleDateFormat("MMdd_HHmm", Locale.US).format(Date())
         val title = name.filter { it.isLetterOrDigit() || it == ' ' || it == '-' }.trim().ifEmpty { stamp }
-        return File(folder, "HyperGO_$title.$extension").also(write)
+        return File(outgoingFolder(context), "HyperGO_$title.$extension").apply { delete() }.also(write)
+    }
+
+    /**
+     * Writes [file] to what the user picked, which the picker has already made.
+     *
+     * @return the name it has there, which the user may have changed; `null` when it could not be written
+     */
+    fun save(context: Context, file: File?, target: Uri): String? {
+        val resolver = context.contentResolver
+        fun <T> ask(column: String, read: (Cursor) -> T): T? = runCatching {
+            resolver.query(target, arrayOf(column), null, null, null)?.use { if (it.moveToFirst() && !it.isNull(0)) read(it) else null }
+        }.getOrNull()
+        val isWritten = writeOrRemove(
+            isNew = ask(OpenableColumns.SIZE) { it.getLong(0) } == 0L,
+            write = {
+                // It may replace a longer file.
+                file!!.inputStream().use { from -> resolver.openOutputStream(target, "wt")!!.use { from.copyTo(it) } }
+            },
+            remove = { DocumentsContract.deleteDocument(resolver, target) }
+        )
+        return if (isWritten) ask(OpenableColumns.DISPLAY_NAME) { it.getString(0) } ?: file?.name else null
     }
 
     fun share(context: Context, file: File, type: String): Boolean =
@@ -198,4 +217,11 @@ internal object SharedFiles {
         send.clipData = ClipData.newRawUri(name, uri)
         context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }.isSuccess
+}
+
+/** Leaves no empty or half file behind. One that the user wanted to replace is theirs, and is never taken away. */
+internal fun writeOrRemove(isNew: Boolean, write: () -> Unit, remove: () -> Unit): Boolean {
+    if (runCatching(write).isSuccess) return true
+    if (isNew) runCatching(remove)
+    return false
 }

@@ -52,6 +52,7 @@ import kotlin.math.ceil
 class DynamicIslandAndToastStrategy : HookStrategy {
     override val id: String = "statusbar_island_and_strong_toast"
     override val targetPackage: String = "com.android.systemui"
+    override val helpers: List<Class<*>> get() = listOf(IslandBounce::class.java)
 
     private val pluginLoaders = SeenLoaders()
 
@@ -392,7 +393,7 @@ class DynamicIslandAndToastStrategy : HookStrategy {
         }
 
         // Live updates when user toggles Always-On Island or drags width/height/top-offset sliders
-        config.addOnChangeListener {
+        config.observeStatusBar(RefreshOn::island) {
             recordDiag(
                 "configChanged enabled=${config.moduleEnabled} alwaysOn=${config.statusBar.islandAlwaysOn} " +
                     "w=${config.statusBar.islandAlwaysOnWidthDp} h=${config.statusBar.islandAlwaysOnHeightDp}"
