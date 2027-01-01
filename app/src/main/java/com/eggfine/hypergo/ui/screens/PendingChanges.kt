@@ -228,6 +228,8 @@ fun PendingChangesSheet(
                         .padding(horizontal = 12.dp, vertical = 6.dp)
                 )
             }
+            // All of them are restarted, and only the phone is left.
+            if (apps.isEmpty() && restartResult != null) ResultText(restartResult, Modifier.padding(horizontal = 28.dp, vertical = 6.dp))
             if (phone.isNotEmpty()) {
                 HyperGoSectionTitle(stringResource(R.string.pending_after_phone_reboot))
                 val separator = stringResource(R.string.list_separator)
