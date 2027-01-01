@@ -847,6 +847,7 @@
     <string name="ignore_system_icon_hiding">Afficher les icônes masquées dans Paramètres</string>
     <string name="ignore_system_icon_hiding_summary">HyperOS masque par défaut l’alarme ainsi que les téléphones, tablettes, ordinateurs, TV, voitures, enceintes, lunettes et caméras associés</string>
     <string name="icon_hidden_by_system">Masquée par le système. Touchez pour l’afficher</string>
+    <string name="icon_never_in_control_center">Le centre de contrôle n’affiche jamais cette icône</string>
     <string name="setting_was_turned_on">« %1$s » est maintenant activé</string>
     <string name="maximum_notification_icons">Nombre max. d’icônes de notification</string>
     <string name="section_notification_icons">Icônes de notification</string>
@@ -1407,6 +1408,7 @@
     <string name="columns_4">4 colonnes</string>
     <string name="columns_5">5 colonnes</string>
     <string name="columns_6">6 colonnes</string>
+    <string name="tab_notifications">Notifications</string>
     <string name="section_notification_shade">Volet des notifications</string>
     <string name="expand_notifications_automatically">Développer automatiquement les notifications</string>
     <string name="expand_notifications_automatically_summary">Affiche le contenu complet à l’ouverture du volet. Les notifications Focus restent inchangées</string>
@@ -1899,6 +1901,7 @@
     <string name="item_replaced">Remplacé : %1$s</string>
     <string name="item_removed">Supprimé : %1$s</string>
     <string name="show_icons_hidden">Icônes affichées (%1$s masquées)</string>
+    <string name="icons_shown_of">Affichées : %1$s sur %2$s</string>
 
     <!-- Home page, feature pages and their sections -->
     <string name="page_status_bar">Barre d’état</string>

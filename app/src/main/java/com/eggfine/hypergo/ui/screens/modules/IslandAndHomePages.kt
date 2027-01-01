@@ -3,7 +3,13 @@ package com.eggfine.hypergo.ui.screens.modules
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
@@ -15,6 +21,7 @@ import com.eggfine.hypergo.hook.core.SystemModulesConfig
 import com.eggfine.hypergo.hook.rules.gesture.GestureAndNavHookStrategy
 import com.eggfine.hypergo.ui.HyperGoSubPage
 import com.eggfine.hypergo.ui.catalog.unsetNavBarHeight
+import com.eggfine.hypergo.ui.designsystem.HighlightedRow
 import com.eggfine.hypergo.ui.designsystem.HyperGoActionItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoAppPickerItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoCard
@@ -24,9 +31,11 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoDropdownItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoLinkedSwitchItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoPageList
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
+import com.eggfine.hypergo.ui.designsystem.HyperGoSegmentedTabs
 import com.eggfine.hypergo.ui.designsystem.HyperGoSliderItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoStatusBarLivePreview
 import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
+import com.eggfine.hypergo.ui.designsystem.LocalHighlightedRow
 import com.eggfine.hypergo.ui.screens.LocalOpenSetting
 import kotlin.math.roundToInt
 
@@ -569,6 +578,19 @@ fun RecentsAndAppVaultPage(
     }
 }
 
+/** The rows in the second tab of the page below. All others of the page are in the first. */
+internal val CONTROL_CENTER_ROWS: Set<Int> = setOf(
+    R.string.cc_layout,
+    R.string.hide_edit_button_in_control_center,
+    R.string.hide_carrier_name_in_control_center,
+    R.string.hide_control_center_after_tap,
+    R.string.cc_edit_tile_widths,
+    R.string.tiles_per_row,
+    R.string.show_brightness_and_volume_percentages,
+    R.string.tap_brightness_icon_for_auto,
+    R.string.show_5g_toggle_in_mobile_data_detail
+)
+
 @Composable
 fun NotificationsAndControlCenterPage(
     config: SystemModulesConfig,
@@ -586,219 +608,242 @@ fun NotificationsAndControlCenterPage(
         else -> 0
     }
 
-    HyperGoPageList(contentPadding, modifier) {
-        item {
-            HyperGoSectionTitle(stringResource(R.string.section_notification_shade))
-            HyperGoCard {
-                HyperGoSwitchItem(
-                    title = stringResource(R.string.expand_notifications_automatically),
-                    summary = stringResource(R.string.expand_notifications_automatically_summary),
-                    checked = config.notifCc.autoExpandNotifications,
-                    onCheckedChange = { v -> onUpdate.notifCc { it.copy(autoExpandNotifications = v) } }
-                )
-                HyperGoDivider()
-                HyperGoSwitchItem(
-                    title = stringResource(R.string.dont_fold_unimportant_and_older_notifications),
-                    summary = stringResource(R.string.dont_fold_unimportant_and_older_notifications_summary),
-                    checked = config.notifCc.disableHistoryNotifFold,
-                    onCheckedChange = { v -> onUpdate.notifCc { it.copy(disableHistoryNotifFold = v) } }
-                )
-                HyperGoDivider()
-                HyperGoSwitchItem(
-                    title = stringResource(R.string.more_notification_category_options),
-                    summary = stringResource(R.string.more_notification_category_options_summary),
-                    checked = config.settingsStorage.moreChannelOptions,
-                    onCheckedChange = { v -> onUpdate.settingsStorage { it.copy(moreChannelOptions = v) } }
-                )
-                HyperGoDivider()
-                HyperGoSwitchItem(
-                    title = stringResource(R.string.pull_down_notifications_into_floating_window),
-                    summary = stringResource(R.string.pull_down_notifications_into_floating_window_summary),
-                    checked = config.notifCc.allowNotifPullDownFreeform,
-                    onCheckedChange = { v -> onUpdate.notifCc { it.copy(allowNotifPullDownFreeform = v) } }
-                )
-                HyperGoDivider()
-                HyperGoSwitchItem(
-                    title = stringResource(R.string.remove_notification_count_limits),
-                    summary = stringResource(R.string.remove_notification_count_limits_summary),
-                    checked = config.notifCc.unlockNotifMaxCount,
-                    onCheckedChange = { v -> onUpdate.notifCc { it.copy(unlockNotifMaxCount = v) } }
-                )
-                HyperGoDivider()
-                HyperGoSwitchItem(
-                    title = stringResource(R.string.mute_notifications_while_using_phone),
-                    summary = stringResource(R.string.mute_notifications_while_using_phone_summary),
-                    checked = config.notifCc.muteNotifWhenScreenOn,
-                    onCheckedChange = { v -> onUpdate.notifCc { it.copy(muteNotifWhenScreenOn = v) } }
-                )
-                HyperGoDivider()
-                HyperGoSwitchItem(
-                    title = stringResource(R.string.unlock_bubble_notification_allowlist),
-                    summary = stringResource(R.string.unlock_bubble_notification_allowlist_summary),
-                    checked = config.security.unlockBubbleWhitelist,
-                    onCheckedChange = { v -> onUpdate.security { it.copy(unlockBubbleWhitelist = v) } }
-                )
-                HyperGoDivider()
-                HyperGoSwitchItem(
-                    title = stringResource(R.string.hide_displaying_over_other_apps_notifications),
-                    summary = stringResource(R.string.hide_displaying_over_other_apps_notifications_summary),
-                    checked = config.framework.hideOverlayAlertNotification,
-                    onCheckedChange = { v -> onUpdate.framework { it.copy(hideOverlayAlertNotification = v) } }
-                )
-            }
-            Spacer(Modifier.height(6.dp))
-        }
+    // Coming from the search, another page or the list of changed settings: show the tab that has the row.
+    val highlighted = LocalHighlightedRow.current
+    val controlCenterTitles = CONTROL_CENTER_ROWS.map { stringResource(it) }
+    fun tabOf(row: HighlightedRow) = if (row.title in controlCenterTitles) 1 else 0
+    var tab by rememberSaveable { mutableIntStateOf(highlighted?.let(::tabOf) ?: 0) }
+    LaunchedEffect(highlighted) { if (highlighted != null) tab = tabOf(highlighted) }
 
-        item {
-            HyperGoSectionTitle(stringResource(R.string.media_card))
-            HyperGoCard {
-                HyperGoSwitchItem(
-                    title = stringResource(R.string.media_cover),
-                    summary = stringResource(R.string.media_cover_summary),
-                    checked = config.notifCc.mediaCover,
-                    onCheckedChange = { v -> onUpdate.notifCc { it.copy(mediaCover = v) } }
-                )
-                HyperGoDivider()
-                // In the order of MediaProgress
-                HyperGoDropdownItem(
-                    title = stringResource(R.string.media_progress),
-                    options = listOf(
-                        stringResource(R.string.system_default), stringResource(R.string.media_progress_line), stringResource(R.string.media_progress_wave)
-                    ),
-                    selectedIndex = config.notifCc.mediaProgress,
-                    onSelectedIndexChange = { v -> onUpdate.notifCc { it.copy(mediaProgress = v) } }
-                )
-                HyperGoDivider()
-                HyperGoSwitchItem(
-                    title = stringResource(R.string.media_hide_output),
-                    summary = stringResource(R.string.media_hide_output_summary),
-                    checked = config.notifCc.mediaHideOutput,
-                    onCheckedChange = { v -> onUpdate.notifCc { it.copy(mediaHideOutput = v) } }
-                )
+    val listState = rememberLazyListState()
+    HyperGoPageList(
+        contentPadding = contentPadding,
+        modifier = modifier,
+        pinned = {
+            HyperGoSegmentedTabs(
+                options = listOf(stringResource(R.string.tab_notifications), stringResource(R.string.section_control_center)),
+                selectedIndex = tab,
+                onSelect = {
+                    if (it != tab) listState.requestScrollToItem(0)
+                    tab = it
+                }
+            )
+        },
+        listState = listState
+    ) {
+        if (tab == 0) {
+            item {
+                HyperGoSectionTitle(stringResource(R.string.section_notification_shade))
+                HyperGoCard {
+                    HyperGoSwitchItem(
+                        title = stringResource(R.string.expand_notifications_automatically),
+                        summary = stringResource(R.string.expand_notifications_automatically_summary),
+                        checked = config.notifCc.autoExpandNotifications,
+                        onCheckedChange = { v -> onUpdate.notifCc { it.copy(autoExpandNotifications = v) } }
+                    )
+                    HyperGoDivider()
+                    HyperGoSwitchItem(
+                        title = stringResource(R.string.dont_fold_unimportant_and_older_notifications),
+                        summary = stringResource(R.string.dont_fold_unimportant_and_older_notifications_summary),
+                        checked = config.notifCc.disableHistoryNotifFold,
+                        onCheckedChange = { v -> onUpdate.notifCc { it.copy(disableHistoryNotifFold = v) } }
+                    )
+                    HyperGoDivider()
+                    HyperGoSwitchItem(
+                        title = stringResource(R.string.more_notification_category_options),
+                        summary = stringResource(R.string.more_notification_category_options_summary),
+                        checked = config.settingsStorage.moreChannelOptions,
+                        onCheckedChange = { v -> onUpdate.settingsStorage { it.copy(moreChannelOptions = v) } }
+                    )
+                    HyperGoDivider()
+                    HyperGoSwitchItem(
+                        title = stringResource(R.string.pull_down_notifications_into_floating_window),
+                        summary = stringResource(R.string.pull_down_notifications_into_floating_window_summary),
+                        checked = config.notifCc.allowNotifPullDownFreeform,
+                        onCheckedChange = { v -> onUpdate.notifCc { it.copy(allowNotifPullDownFreeform = v) } }
+                    )
+                    HyperGoDivider()
+                    HyperGoSwitchItem(
+                        title = stringResource(R.string.remove_notification_count_limits),
+                        summary = stringResource(R.string.remove_notification_count_limits_summary),
+                        checked = config.notifCc.unlockNotifMaxCount,
+                        onCheckedChange = { v -> onUpdate.notifCc { it.copy(unlockNotifMaxCount = v) } }
+                    )
+                    HyperGoDivider()
+                    HyperGoSwitchItem(
+                        title = stringResource(R.string.mute_notifications_while_using_phone),
+                        summary = stringResource(R.string.mute_notifications_while_using_phone_summary),
+                        checked = config.notifCc.muteNotifWhenScreenOn,
+                        onCheckedChange = { v -> onUpdate.notifCc { it.copy(muteNotifWhenScreenOn = v) } }
+                    )
+                    HyperGoDivider()
+                    HyperGoSwitchItem(
+                        title = stringResource(R.string.unlock_bubble_notification_allowlist),
+                        summary = stringResource(R.string.unlock_bubble_notification_allowlist_summary),
+                        checked = config.security.unlockBubbleWhitelist,
+                        onCheckedChange = { v -> onUpdate.security { it.copy(unlockBubbleWhitelist = v) } }
+                    )
+                    HyperGoDivider()
+                    HyperGoSwitchItem(
+                        title = stringResource(R.string.hide_displaying_over_other_apps_notifications),
+                        summary = stringResource(R.string.hide_displaying_over_other_apps_notifications_summary),
+                        checked = config.framework.hideOverlayAlertNotification,
+                        onCheckedChange = { v -> onUpdate.framework { it.copy(hideOverlayAlertNotification = v) } }
+                    )
+                }
+                Spacer(Modifier.height(6.dp))
             }
-            Spacer(Modifier.height(6.dp))
-        }
 
-        item {
-            HyperGoSectionTitle(stringResource(R.string.section_control_center))
-            HyperGoCard {
-                HyperGoActionItem(
-                    title = stringResource(R.string.cc_layout),
-                    summary = stringResource(R.string.cc_layout_entry_summary),
-                    onClick = { onOpen(HyperGoSubPage.CC_LAYOUT) }
-                )
-                HyperGoDivider()
-                HyperGoSwitchItem(
-                    title = stringResource(R.string.hide_edit_button_in_control_center),
-                    summary = stringResource(if (config.notifCc.ccTileWidthsEditable) R.string.cc_edit_button_required
-                        else R.string.hide_edit_button_in_control_center_summary),
-                    enabled = !config.notifCc.ccTileWidthsEditable,
-                    checked = config.notifCc.ccHideEditButton && !config.notifCc.ccTileWidthsEditable,
-                    onCheckedChange = { v -> onUpdate.notifCc { it.copy(ccHideEditButton = v) } }
-                )
-                HyperGoDivider()
-                HyperGoSwitchItem(
-                    title = stringResource(R.string.hide_carrier_name_in_control_center),
-                    summary = stringResource(R.string.hide_carrier_name_in_control_center_summary),
-                    checked = config.notifCc.ccHideCarrierLabels,
-                    onCheckedChange = { v -> onUpdate.notifCc { it.copy(ccHideCarrierLabels = v) } }
-                )
-                HyperGoDivider()
-                HyperGoSwitchItem(
-                    title = stringResource(R.string.hide_control_center_after_tap),
-                    summary = stringResource(R.string.hide_control_center_after_tap_summary),
-                    checked = config.notifCc.ccHideAfterTap,
-                    onCheckedChange = { v -> onUpdate.notifCc { it.copy(ccHideAfterTap = v) } }
-                )
-                HyperGoDivider()
-                HyperGoSwitchItem(
-                    title = stringResource(R.string.cc_edit_tile_widths),
-                    summary = stringResource(arrangedBy(config.notifCc) ?: R.string.cc_edit_tile_widths_summary),
-                    enabled = !config.notifCc.ccArranged,
-                    checked = config.notifCc.ccEditTileWidths,
-                    onCheckedChange = { v -> onUpdate.notifCc { it.copy(ccEditTileWidths = v) } }
-                )
-                HyperGoDivider()
-                HyperGoDropdownItem(
-                    title = stringResource(R.string.tiles_per_row),
-                    summary = arrangedBy(config.notifCc)?.let { stringResource(it) },
-                    options = tileColumnOptions,
-                    selectedIndex = tileColumnSelectedIndex,
-                    onSelectedIndexChange = { idx ->
-                        val cols = when (idx) {
-                            1 -> 3
-                            2 -> 4
-                            3 -> 5
-                            4 -> 6
-                            else -> 0
+            item {
+                HyperGoSectionTitle(stringResource(R.string.media_card))
+                HyperGoCard {
+                    HyperGoSwitchItem(
+                        title = stringResource(R.string.media_cover),
+                        summary = stringResource(R.string.media_cover_summary),
+                        checked = config.notifCc.mediaCover,
+                        onCheckedChange = { v -> onUpdate.notifCc { it.copy(mediaCover = v) } }
+                    )
+                    HyperGoDivider()
+                    // In the order of MediaProgress
+                    HyperGoDropdownItem(
+                        title = stringResource(R.string.media_progress),
+                        options = listOf(
+                            stringResource(R.string.system_default), stringResource(R.string.media_progress_line), stringResource(R.string.media_progress_wave)
+                        ),
+                        selectedIndex = config.notifCc.mediaProgress,
+                        onSelectedIndexChange = { v -> onUpdate.notifCc { it.copy(mediaProgress = v) } }
+                    )
+                    HyperGoDivider()
+                    HyperGoSwitchItem(
+                        title = stringResource(R.string.media_hide_output),
+                        summary = stringResource(R.string.media_hide_output_summary),
+                        checked = config.notifCc.mediaHideOutput,
+                        onCheckedChange = { v -> onUpdate.notifCc { it.copy(mediaHideOutput = v) } }
+                    )
+                }
+                Spacer(Modifier.height(6.dp))
+            }
+
+            item {
+                HyperGoSectionTitle(stringResource(R.string.barrage_notifications))
+                HyperGoCard {
+                    HyperGoSwitchItem(
+                        title = stringResource(R.string.unlock_barrage_notification_allowlist),
+                        summary = stringResource(R.string.unlock_barrage_notification_allowlist_summary),
+                        checked = config.utilitiesIme.barrageUnlockAllApps,
+                        onCheckedChange = { v -> onUpdate.utilitiesIme { it.copy(barrageUnlockAllApps = v) } }
+                    )
+                    HyperGoDivider()
+                    HyperGoSwitchItem(
+                        title = stringResource(R.string.make_barrage_notifications_non_clickable),
+                        summary = stringResource(R.string.make_barrage_notifications_non_clickable_summary),
+                        checked = config.utilitiesIme.barrageNonClickable,
+                        onCheckedChange = { v -> onUpdate.utilitiesIme { it.copy(barrageNonClickable = v) } }
+                    )
+                    HyperGoDivider()
+                    HyperGoSliderItem(
+                        title = stringResource(R.string.maximum_barrage_text_length),
+                        value = config.utilitiesIme.barrageMaxLength.toFloat(),
+                        valueRange = 16f..120f,
+                        defaultValue = 0f,
+                        unitSuffix = stringResource(R.string.unit_chars),
+                        isInteger = true,
+                        liveUpdateWhileDragging = true,
+                        valueLabel = { stringResource(R.string.value_chars, it.roundToInt()) },
+                        onLiveValueChange = { raw ->
+                            val len = raw.roundToInt()
+                            val normalized = if (len < 8) 0 else len.coerceIn(16, 120)
+                            onUpdate.utilitiesIme { it.copy(barrageMaxLength = normalized) }
+                        },
+                        onValueChangeFinished = { raw ->
+                            val len = raw.roundToInt()
+                            val normalized = if (len < 8) 0 else len.coerceIn(16, 120)
+                            onUpdate.utilitiesIme { it.copy(barrageMaxLength = normalized) }
                         }
-                        onUpdate.notifCc { it.copy(ccCustomTileColumns = cols) }
-                    }
-                )
-                HyperGoDivider()
-                HyperGoSwitchItem(
-                    title = stringResource(R.string.show_brightness_and_volume_percentages),
-                    summary = stringResource(R.string.show_brightness_and_volume_percentages_summary),
-                    checked = config.notifCc.ccShowBrightnessAndVolumePct,
-                    onCheckedChange = { v -> onUpdate.notifCc { it.copy(ccShowBrightnessAndVolumePct = v) } }
-                )
-                HyperGoDivider()
-                HyperGoSwitchItem(
-                    title = stringResource(R.string.tap_brightness_icon_for_auto),
-                    summary = stringResource(R.string.tap_brightness_icon_for_auto_summary),
-                    checked = config.notifCc.ccBrightnessIconAuto,
-                    onCheckedChange = { v -> onUpdate.notifCc { it.copy(ccBrightnessIconAuto = v) } }
-                )
-                HyperGoDivider()
-                HyperGoSwitchItem(
-                    title = stringResource(R.string.show_5g_toggle_in_mobile_data_detail),
-                    summary = stringResource(R.string.show_5g_toggle_in_mobile_data_detail_summary),
-                    checked = config.notifCc.ccShow5gDetailToggle,
-                    onCheckedChange = { v -> onUpdate.notifCc { it.copy(ccShow5gDetailToggle = v) } }
-                )
+                    )
+                }
+                Spacer(Modifier.height(6.dp))
             }
-            Spacer(Modifier.height(6.dp))
-        }
-
-        item {
-            HyperGoSectionTitle(stringResource(R.string.barrage_notifications))
-            HyperGoCard {
-                HyperGoSwitchItem(
-                    title = stringResource(R.string.unlock_barrage_notification_allowlist),
-                    summary = stringResource(R.string.unlock_barrage_notification_allowlist_summary),
-                    checked = config.utilitiesIme.barrageUnlockAllApps,
-                    onCheckedChange = { v -> onUpdate.utilitiesIme { it.copy(barrageUnlockAllApps = v) } }
-                )
-                HyperGoDivider()
-                HyperGoSwitchItem(
-                    title = stringResource(R.string.make_barrage_notifications_non_clickable),
-                    summary = stringResource(R.string.make_barrage_notifications_non_clickable_summary),
-                    checked = config.utilitiesIme.barrageNonClickable,
-                    onCheckedChange = { v -> onUpdate.utilitiesIme { it.copy(barrageNonClickable = v) } }
-                )
-                HyperGoDivider()
-                HyperGoSliderItem(
-                    title = stringResource(R.string.maximum_barrage_text_length),
-                    value = config.utilitiesIme.barrageMaxLength.toFloat(),
-                    valueRange = 16f..120f,
-                    defaultValue = 0f,
-                    unitSuffix = stringResource(R.string.unit_chars),
-                    isInteger = true,
-                    liveUpdateWhileDragging = true,
-                    valueLabel = { stringResource(R.string.value_chars, it.roundToInt()) },
-                    onLiveValueChange = { raw ->
-                        val len = raw.roundToInt()
-                        val normalized = if (len < 8) 0 else len.coerceIn(16, 120)
-                        onUpdate.utilitiesIme { it.copy(barrageMaxLength = normalized) }
-                    },
-                    onValueChangeFinished = { raw ->
-                        val len = raw.roundToInt()
-                        val normalized = if (len < 8) 0 else len.coerceIn(16, 120)
-                        onUpdate.utilitiesIme { it.copy(barrageMaxLength = normalized) }
-                    }
-                )
+        } else {
+            item {
+                HyperGoCard {
+                    HyperGoActionItem(
+                        title = stringResource(R.string.cc_layout),
+                        summary = stringResource(R.string.cc_layout_entry_summary),
+                        onClick = { onOpen(HyperGoSubPage.CC_LAYOUT) }
+                    )
+                    HyperGoDivider()
+                    HyperGoSwitchItem(
+                        title = stringResource(R.string.hide_edit_button_in_control_center),
+                        summary = stringResource(if (config.notifCc.ccTileWidthsEditable) R.string.cc_edit_button_required
+                            else R.string.hide_edit_button_in_control_center_summary),
+                        enabled = !config.notifCc.ccTileWidthsEditable,
+                        checked = config.notifCc.ccHideEditButton && !config.notifCc.ccTileWidthsEditable,
+                        onCheckedChange = { v -> onUpdate.notifCc { it.copy(ccHideEditButton = v) } }
+                    )
+                    HyperGoDivider()
+                    HyperGoSwitchItem(
+                        title = stringResource(R.string.hide_carrier_name_in_control_center),
+                        summary = stringResource(R.string.hide_carrier_name_in_control_center_summary),
+                        checked = config.notifCc.ccHideCarrierLabels,
+                        onCheckedChange = { v -> onUpdate.notifCc { it.copy(ccHideCarrierLabels = v) } }
+                    )
+                    HyperGoDivider()
+                    HyperGoSwitchItem(
+                        title = stringResource(R.string.hide_control_center_after_tap),
+                        summary = stringResource(R.string.hide_control_center_after_tap_summary),
+                        checked = config.notifCc.ccHideAfterTap,
+                        onCheckedChange = { v -> onUpdate.notifCc { it.copy(ccHideAfterTap = v) } }
+                    )
+                    HyperGoDivider()
+                    HyperGoSwitchItem(
+                        title = stringResource(R.string.cc_edit_tile_widths),
+                        summary = stringResource(arrangedBy(config.notifCc) ?: R.string.cc_edit_tile_widths_summary),
+                        enabled = !config.notifCc.ccArranged,
+                        checked = config.notifCc.ccEditTileWidths,
+                        onCheckedChange = { v -> onUpdate.notifCc { it.copy(ccEditTileWidths = v) } }
+                    )
+                    HyperGoDivider()
+                    HyperGoDropdownItem(
+                        title = stringResource(R.string.tiles_per_row),
+                        summary = arrangedBy(config.notifCc)?.let { stringResource(it) },
+                        options = tileColumnOptions,
+                        selectedIndex = tileColumnSelectedIndex,
+                        onSelectedIndexChange = { idx ->
+                            val cols = when (idx) {
+                                1 -> 3
+                                2 -> 4
+                                3 -> 5
+                                4 -> 6
+                                else -> 0
+                            }
+                            onUpdate.notifCc { it.copy(ccCustomTileColumns = cols) }
+                        }
+                    )
+                    HyperGoDivider()
+                    HyperGoSwitchItem(
+                        title = stringResource(R.string.show_brightness_and_volume_percentages),
+                        summary = stringResource(R.string.show_brightness_and_volume_percentages_summary),
+                        checked = config.notifCc.ccShowBrightnessAndVolumePct,
+                        onCheckedChange = { v -> onUpdate.notifCc { it.copy(ccShowBrightnessAndVolumePct = v) } }
+                    )
+                    HyperGoDivider()
+                    HyperGoSwitchItem(
+                        title = stringResource(R.string.tap_brightness_icon_for_auto),
+                        summary = stringResource(R.string.tap_brightness_icon_for_auto_summary),
+                        checked = config.notifCc.ccBrightnessIconAuto,
+                        onCheckedChange = { v -> onUpdate.notifCc { it.copy(ccBrightnessIconAuto = v) } }
+                    )
+                    HyperGoDivider()
+                    HyperGoSwitchItem(
+                        title = stringResource(R.string.show_5g_toggle_in_mobile_data_detail),
+                        summary = stringResource(R.string.show_5g_toggle_in_mobile_data_detail_summary),
+                        checked = config.notifCc.ccShow5gDetailToggle,
+                        onCheckedChange = { v -> onUpdate.notifCc { it.copy(ccShow5gDetailToggle = v) } }
+                    )
+                }
+                Spacer(Modifier.height(6.dp))
             }
-            Spacer(Modifier.height(6.dp))
         }
     }
 }
