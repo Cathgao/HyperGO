@@ -65,23 +65,28 @@ internal fun ShadeClockPreview(config: StatusBarConfig) {
         Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
             .background(colors.primaryText.copy(alpha = .05f), RoundedCornerShape(18.dp))
             .heightIn(min = 116.dp).padding(12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+        horizontalAlignment = if (config.centerShadeClock) Alignment.CenterHorizontally else Alignment.Start,
         verticalArrangement = Arrangement.Center
     ) {
-        BasicText(
-            if (datePattern.isBlank()) date.format(now)
-            else SegmentTokens.dateText(datePattern, now, locale) ?: stringResource(R.string.invalid_pattern),
-            style = TextStyle(color = colors.secondaryText, fontSize = 14.sp, textAlign = TextAlign.Center),
-            maxLines = 2
-        )
+        val align = if (config.centerShadeClock) TextAlign.Center else TextAlign.Start
+        val dateRow = @Composable {
+            BasicText(
+                if (datePattern.isBlank()) date.format(now)
+                else SegmentTokens.dateText(datePattern, now, locale) ?: stringResource(R.string.invalid_pattern),
+                style = TextStyle(color = colors.secondaryText, fontSize = 14.sp, textAlign = align),
+                maxLines = 2
+            )
+        }
+        if (config.centerShadeClock) dateRow()
         BasicText(
             SegmentTokens.patternText(timePattern, now, locale) ?: time.format(now),
             style = TextStyle(
                 color = colors.primaryText, fontWeight = FontWeight.Normal,
-                textAlign = TextAlign.Center, fontFeatureSettings = "tnum"
+                textAlign = align, fontFeatureSettings = "tnum"
             ),
             autoSize = TextAutoSize.StepBased(16.sp, (46f * config.centerShadeClockScale).sp, 1.sp),
             maxLines = 2, softWrap = false
         )
+        if (!config.centerShadeClock) dateRow()
     }
 }

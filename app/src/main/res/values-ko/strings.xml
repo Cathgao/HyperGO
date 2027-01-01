@@ -639,9 +639,15 @@
 
     <!-- Status bar: clock, mobile, signal, Wi-Fi, battery -->
     <string name="center_shade_clock">알림창 큰 시계 가운데 정렬</string>
-    <string name="center_shade_clock_summary">세로 모드에서 날짜를 시간 위에 놓고 가운데에 표시합니다</string>
+    <string name="center_shade_clock_summary">세로 모드에서만 날짜를 시간 위에 놓고 가운데에 표시합니다</string>
     <string name="shade_clock_size">알림 센터 시계 크기</string>
-    <string name="shade_clock_size_summary">날짜나 통신사 이름과 겹치지 않도록 자동으로 줄입니다</string>
+    <string name="shade_clock_size_summary">세로 모드에서만 적용됩니다. 날짜나 통신사 이름과 겹치지 않도록 자동으로 줄입니다</string>
+    <string name="shade_clock_not_centered">지난번에는 공간이 부족해 가운데에 표시하지 못했습니다</string>
+    <string name="shade_clock_blocked_privacy">마이크, 카메라 또는 위치의 개인정보 표시가 자리를 차지합니다</string>
+    <string name="shade_clock_blocked_date">날짜가 너무 깁니다. 더 짧은 날짜 형식을 사용하세요</string>
+    <string name="shade_clock_blocked_carrier">통신사 이름이 너무 깁니다</string>
+    <string name="shade_clock_blocked_time">시간이 너무 넓습니다. 초나 오전/오후를 숨기세요</string>
+    <string name="shade_clock_blocked_height">상태 표시줄 아래 높이가 부족합니다</string>
     <string name="custom_status_bar_clock">사용자 지정 상태 표시줄 시계</string>
     <string name="advanced_mode">사용자 지정 시간 형식</string>
     <string name="advanced_mode_summary">시간과 날짜 형식을 직접 입력합니다</string>

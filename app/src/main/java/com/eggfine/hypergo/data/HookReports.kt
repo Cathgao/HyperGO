@@ -29,6 +29,9 @@ data class HookReports(
         return !silent && own.all { it.started > time }
     }
 
+    fun remarkOf(featureId: String): String =
+        processes.filter { it.isAlive }.flatMap { it.features }.firstOrNull { it.id == featureId }?.remark.orEmpty()
+
     companion object {
         /**
          * Asks the system, which needs no root. `null` when it does not answer: HyperGO is not in the
@@ -75,7 +78,8 @@ data class HookReports(
                     missed = feature.optJSONArray("missed").strings(),
                     errors = feature.optJSONArray("errors").objects().map {
                         FeatureError(it.optString("at"), it.optString("what"), it.optInt("count", 1))
-                    }
+                    },
+                    remark = feature.optString("remark")
                 )
             },
             log = json.optJSONArray("log").strings(),
@@ -139,6 +143,8 @@ data class FeatureReport(
     val hooks: Int,
     val missing: List<String>,
     val errors: List<FeatureError>,
+    /** What it could not do though it works, for its page; mostly empty. */
+    val remark: String = "",
     /** What the feature only looked for while it ran. Unlike [missing] it has no influence on the [state]. */
     val missed: List<String> = emptyList()
 )

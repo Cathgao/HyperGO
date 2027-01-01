@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -12,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -32,6 +34,7 @@ import com.eggfine.hypergo.hook.core.StatusBarCatalog
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.WifiIconStyle
 import com.eggfine.hypergo.hook.core.shadeDatePattern
+import com.eggfine.hypergo.hook.rules.systemui.statusbar.ShadeClockLayout
 import com.eggfine.hypergo.ui.HyperGoSubPage
 import com.eggfine.hypergo.ui.designsystem.HighlightGroup
 import com.eggfine.hypergo.ui.designsystem.HyperGoActionItem
@@ -60,12 +63,23 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 @Composable
-fun ClockPage(
+internal fun ClockPage(
     config: StatusBarConfig,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
+    shadeClockObstacle: ShadeClockLayout.Obstacle? = null,
+    onRefreshReports: () -> Unit = {},
     onUpdate: ((StatusBarConfig) -> StatusBarConfig) -> Unit
 ) {
+    // Pulling down the shade takes the focus. SystemUI then reports with a delay.
+    val isFocused = LocalWindowInfo.current.isWindowFocused
+    LaunchedEffect(isFocused, config.centerShadeClock) {
+        if (!isFocused || !config.centerShadeClock) return@LaunchedEffect
+        onRefreshReports()
+        delay(REPORT_WAIT_MS)
+        onRefreshReports()
+    }
+
     val context = LocalContext.current
     var is24Hour by remember { mutableStateOf(DateFormat.is24HourFormat(context)) }
     LifecycleResumeEffect(Unit) {
@@ -161,19 +175,32 @@ fun ClockPage(
                     onCheckedChange = { value -> onUpdate { it.copy(centerShadeClock = value) } }
                 )
                 if (config.centerShadeClock) {
+                    if (shadeClockObstacle != null) {
+                        HyperGoDivider()
+                        HyperGoActionItem(
+                            title = stringResource(R.string.shade_clock_not_centered),
+                            summary = stringResource(shadeClockObstacle.reasonRes)
+                        )
+                    }
                     ShadeClockPreview(config)
-                    HyperGoSliderItem(
-                        title = stringResource(R.string.shade_clock_size),
-                        summary = stringResource(R.string.shade_clock_size_summary),
-                        value = (config.centerShadeClockScale * 100f).roundToInt().toFloat(),
-                        valueRange = 70f..130f,
-                        defaultValue = 100f,
-                        unitSuffix = "%",
-                        isInteger = true,
-                        liveUpdateWhileDragging = true,
-                        valueLabel = { if (it.roundToInt() == 100) stringResource(R.string.value_default_100_percent) else "${it.roundToInt()}%" },
-                        onValueChangeFinished = { v -> onUpdate { it.copy(centerShadeClockScale = v.roundToInt() / 100f) } }
-                    )
+                } else {
+                    HyperGoDivider()
+                }
+                HyperGoSliderItem(
+                    title = stringResource(R.string.shade_clock_size),
+                    summary = stringResource(R.string.shade_clock_size_summary),
+                    value = (config.centerShadeClockScale * 100f).roundToInt().toFloat(),
+                    valueRange = 70f..130f,
+                    defaultValue = 100f,
+                    unitSuffix = "%",
+                    isInteger = true,
+                    liveUpdateWhileDragging = true,
+                    valueLabel = { if (it.roundToInt() == 100) stringResource(R.string.value_default_100_percent) else "${it.roundToInt()}%" },
+                    onValueChangeFinished = { v -> onUpdate { it.copy(centerShadeClockScale = v.roundToInt() / 100f) } }
+                )
+                // Below the slider, which would move under the finger otherwise.
+                if (!config.centerShadeClock && config.centerShadeClockScale != 1f) ShadeClockPreview(config)
+                if (config.centerShadeClock) {
                     HyperGoDivider()
                     val hint = stringResource(R.string.date_pattern_hint)
                     PatternInputItem(
@@ -365,6 +392,17 @@ private fun PatternInputItem(
         onValueConfirm = onValueConfirm
     )
 }
+
+private const val REPORT_WAIT_MS = 4_000L
+
+private val ShadeClockLayout.Obstacle.reasonRes: Int
+    get() = when (this) {
+        ShadeClockLayout.Obstacle.PRIVACY -> R.string.shade_clock_blocked_privacy
+        ShadeClockLayout.Obstacle.DATE -> R.string.shade_clock_blocked_date
+        ShadeClockLayout.Obstacle.CARRIER -> R.string.shade_clock_blocked_carrier
+        ShadeClockLayout.Obstacle.TIME -> R.string.shade_clock_blocked_time
+        ShadeClockLayout.Obstacle.HEIGHT -> R.string.shade_clock_blocked_height
+    }
 
 @Composable
 fun StatusBarFontPage(

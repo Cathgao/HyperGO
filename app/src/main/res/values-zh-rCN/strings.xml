@@ -639,9 +639,15 @@
 
     <!-- Status bar: clock, mobile, signal, Wi-Fi, battery -->
     <string name="center_shade_clock">通知中心大时钟居中</string>
-    <string name="center_shade_clock_summary">竖屏下拉时，日期在上，时间在下</string>
+    <string name="center_shade_clock_summary">仅竖屏有效，日期在上，时间在下</string>
     <string name="shade_clock_size">通知中心大时钟大小</string>
-    <string name="shade_clock_size_summary">空间不足时自动缩小，避免遮挡日期和运营商</string>
+    <string name="shade_clock_size_summary">仅竖屏有效，空间不足时自动缩小，避免遮挡日期和运营商</string>
+    <string name="shade_clock_not_centered">上次下拉时放不下，没有居中</string>
+    <string name="shade_clock_blocked_privacy">麦克风、相机或定位的隐私提示占了位置</string>
+    <string name="shade_clock_blocked_date">日期太长，可以换短一点的日期格式</string>
+    <string name="shade_clock_blocked_carrier">运营商名称太长</string>
+    <string name="shade_clock_blocked_time">时间太宽，可以关掉秒或 AM/PM</string>
+    <string name="shade_clock_blocked_height">状态栏下方的高度不够</string>
     <string name="custom_status_bar_clock">自定义状态栏时钟</string>
     <string name="advanced_mode">自定义时间格式</string>
     <string name="advanced_mode_summary">自己填写时间和日期的格式</string>

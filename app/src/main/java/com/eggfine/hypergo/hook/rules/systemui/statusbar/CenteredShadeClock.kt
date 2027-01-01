@@ -13,13 +13,17 @@ import com.eggfine.hypergo.hook.core.HookLogger
 /**
  * A portrait notification header owns both views. Keep their original parent, text, policy
  * visibility, listeners and constraints. In particular, do not resize the shade or its list.
+ *
+ * Without [isCentered] only the clock gets another size, at the place SystemUI has for it.
  */
 internal class CenteredShadeClock(
     private val header: ViewGroup,
     val clock: TextView,
     private val date: TextView,
     private val carrier: ViewGroup?,
-    private val privacy: View?
+    private val privacy: View?,
+    /** Gets what is in the way of the centered clock in the open shade, or `null` when it fits. */
+    private val onPlaced: (ShadeClockLayout.Obstacle?) -> Unit = {}
 ) : View.OnLayoutChangeListener, View.OnAttachStateChangeListener, ViewTreeObserver.OnPreDrawListener {
     private val watched = buildList {
         addAll(listOfNotNull(header, clock, date, privacy))
@@ -35,7 +39,9 @@ internal class CenteredShadeClock(
     private var placement: ShadeClockLayout? = null
     private var progress = 0f
     private var size = 1f
+    private var isCentered = true
     private var inkOffset = 0f
+    private var dateSize = 1f
     var released = false
         private set
     private val timeOffset = Offset(clock)
@@ -84,13 +90,19 @@ internal class CenteredShadeClock(
         return true
     }
 
-    fun update(expansion: Float = progress, scale: Float = size) {
+    fun update(expansion: Float = progress, scale: Float = size, centered: Boolean = isCentered) {
         if (released) return
-        if (scale != size || (progress <= .5f && expansion > .5f) || (progress < 1f && expansion >= 1f)) {
+        if (scale != size || centered != isCentered || (progress <= .5f && expansion > .5f) || (progress < 1f && expansion >= 1f)) {
             dirty = true
         }
+        if (progress <= .5f) dateSize = 1f
         progress = expansion
         size = scale
+        if (centered != isCentered) {
+            isCentered = centered
+            restore()
+            if (!centered) onPlaced(null)
+        }
         if (expansion <= .5f) {
             stopObserving()
             restore()
@@ -134,12 +146,22 @@ internal class CenteredShadeClock(
         }
         val time = timeBox(density)
         inkOffset = time.centerY - (clock.top + clock.height * .5f)
-        placement = ShadeClockLayout.fit(
-            header.width, top, header.height - header.paddingBottom,
-            maxOf(header.paddingLeft, header.paddingRight), 2f * density, time, date.box(),
-            header.layoutDirection == View.LAYOUT_DIRECTION_RTL, labels,
-            privacy?.takeIf { it.occupied() }?.box(), size
-        )
+        val bottom = header.height - header.paddingBottom
+        val inset = maxOf(header.paddingLeft, header.paddingRight)
+        val rtl = header.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        val chip = privacy?.takeIf { it.occupied() }?.box()
+        val gap = 2f * density
+        if (isCentered) {
+            placement = ShadeClockLayout.fit(header.width, top, bottom, inset, gap, time, date.box(), rtl, labels, chip, size, dateSize)
+            dateSize = placement?.dateSize ?: 1f
+            // The header can still be in between two layouts before the shade is open.
+            if (progress >= 1f) onPlaced(
+                if (placement != null) null
+                else ShadeClockLayout.obstacle(header.width, top, bottom, inset, gap, time, date.box(), rtl, labels, chip, size)
+            )
+        } else {
+            placement = ShadeClockLayout.resize(header.width, top, inset, gap, time, date.box(), rtl, labels, chip, size)
+        }
         HookLogger.debug {
             "event=shade_clock_layout size=${header.width}x${header.height} top=$top time=$time " +
                 "date=${date.box()} carriers=${labels.size} placed=${placement != null}"
@@ -169,6 +191,12 @@ internal class CenteredShadeClock(
         val target = placement
         if (target == null) {
             restore()
+            return
+        }
+        if (!target.isCentered) {
+            val factor = ShadeClockLayout.resizeFactor(expansion, target.time.scale)
+            val part = ShadeClockLayout.progress(expansion, .5f)
+            timeOffset.apply(0f, target.time.y * part + inkOffset * (1f - factor), factor)
             return
         }
         val timePart = ShadeClockLayout.progress(expansion, ShadeClockLayout.SWAP)
@@ -254,5 +282,6 @@ internal class CenteredShadeClock(
         header.removeOnAttachStateChangeListener(this)
         watched.forEach { it.removeOnLayoutChangeListener(this) }
         restore()
+        onPlaced(null)
     }
 }

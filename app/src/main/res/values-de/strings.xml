@@ -639,9 +639,15 @@
 
     <!-- Status bar: clock, mobile, signal, Wi-Fi, battery -->
     <string name="center_shade_clock">Große Uhr in der Benachrichtigungsleiste zentrieren</string>
-    <string name="center_shade_clock_summary">Im Hochformat stehen Datum und Uhrzeit mittig untereinander, das Datum oben</string>
+    <string name="center_shade_clock_summary">Nur im Hochformat: Datum und Uhrzeit stehen mittig untereinander, das Datum oben</string>
     <string name="shade_clock_size">Uhrgröße in der Benachrichtigungsleiste</string>
-    <string name="shade_clock_size_summary">Bei Platzmangel wird die Uhr automatisch verkleinert</string>
+    <string name="shade_clock_size_summary">Nur im Hochformat. Bei Platzmangel wird die Uhr automatisch verkleinert</string>
+    <string name="shade_clock_not_centered">Zuletzt war kein Platz, um die Uhr zu zentrieren</string>
+    <string name="shade_clock_blocked_privacy">Die Datenschutzanzeige für Mikrofon, Kamera oder Standort ist im Weg</string>
+    <string name="shade_clock_blocked_date">Das Datum ist zu lang. Ein kürzeres Datumsformat hilft</string>
+    <string name="shade_clock_blocked_carrier">Der Name des Anbieters ist zu lang</string>
+    <string name="shade_clock_blocked_time">Die Uhrzeit ist zu breit. Sekunden oder AM/PM weglassen</string>
+    <string name="shade_clock_blocked_height">Unter der Statusleiste ist nicht genug Platz</string>
     <string name="custom_status_bar_clock">Statusleistenuhr anpassen</string>
     <string name="advanced_mode">Zeitformat anpassen</string>
     <string name="advanced_mode_summary">Formate für Uhrzeit und Datum selbst eingeben</string>

@@ -38,11 +38,15 @@ object HookReport {
         internal val missed = LinkedHashSet<String>()
         internal val errors = LinkedHashMap<String, Failure>()
 
+        /** What a working feature could not do, in a word its page knows. */
+        internal var remark: String? = null
+
         internal fun toJson(withMissed: Boolean = true) = JSONObject().apply {
             put("id", id)
             put("state", state.code)
             if (hooks > 0) put("hooks", hooks)
             if (missing.isNotEmpty()) put("missing", JSONArray(missing.toList()))
+            remark?.let { put("remark", it) }
             if (withMissed && missed.isNotEmpty()) put("missed", JSONArray(missed.toList()))
             if (errors.isNotEmpty()) {
                 put("errors", JSONArray(errors.map { (where, failure) ->
@@ -153,6 +157,16 @@ object HookReport {
         synchronized(features) {
             if (feature.missing.size < MAX_MISSING) feature.missing += what.take(MAX_TEXT)
         }
+    }
+
+    /** `null` once there is nothing to say any more. */
+    fun remark(id: String, remark: String?) {
+        synchronized(features) {
+            val feature = features[id] ?: return
+            if (feature.remark == remark) return
+            feature.remark = remark
+        }
+        publishSoon()
     }
 
     /**

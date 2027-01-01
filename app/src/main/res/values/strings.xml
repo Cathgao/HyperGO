@@ -639,9 +639,15 @@
 
     <!-- Status bar: clock, mobile, signal, Wi-Fi, battery -->
     <string name="center_shade_clock">Center large notification clock</string>
-    <string name="center_shade_clock_summary">In portrait, center the date above the time in the notification shade</string>
+    <string name="center_shade_clock_summary">In portrait only, center the date above the time in the notification shade</string>
     <string name="shade_clock_size">Notification shade clock size</string>
-    <string name="shade_clock_size_summary">The clock shrinks to fit when space is limited</string>
+    <string name="shade_clock_size_summary">Portrait only. The clock shrinks to fit when space is limited</string>
+    <string name="shade_clock_not_centered">The clock did not fit in the center last time</string>
+    <string name="shade_clock_blocked_privacy">The privacy indicator for the microphone, camera or location is in the way</string>
+    <string name="shade_clock_blocked_date">The date is too long. Use a shorter date format</string>
+    <string name="shade_clock_blocked_carrier">The carrier name is too long</string>
+    <string name="shade_clock_blocked_time">The time is too wide. Leave out the seconds or AM/PM</string>
+    <string name="shade_clock_blocked_height">There is not enough space below the status bar</string>
     <string name="custom_status_bar_clock">Custom status bar clock</string>
     <string name="advanced_mode">Custom time format</string>
     <string name="advanced_mode_summary">Enter the time and date formats yourself</string>

@@ -639,9 +639,15 @@
 
     <!-- Status bar: clock, mobile, signal, Wi-Fi, battery -->
     <string name="center_shade_clock">توسيط الساعة الكبيرة في لوحة الإشعارات</string>
-    <string name="center_shade_clock_summary">في الوضع الرأسي يظهر التاريخ فوق الوقت في منتصف لوحة الإشعارات</string>
+    <string name="center_shade_clock_summary">في الوضع الرأسي فقط، يظهر التاريخ فوق الوقت في منتصف لوحة الإشعارات</string>
     <string name="shade_clock_size">حجم ساعة لوحة الإشعارات</string>
-    <string name="shade_clock_size_summary">يتقلص حجم الساعة تلقائيًا عندما لا توجد مساحة كافية</string>
+    <string name="shade_clock_size_summary">في الوضع الرأسي فقط، ويتقلص حجم الساعة تلقائيًا عندما لا توجد مساحة كافية</string>
+    <string name="shade_clock_not_centered">لم تكن هناك مساحة لتوسيط الساعة في المرة الأخيرة</string>
+    <string name="shade_clock_blocked_privacy">مؤشر الخصوصية للميكروفون أو الكاميرا أو الموقع يشغل المكان</string>
+    <string name="shade_clock_blocked_date">التاريخ طويل جدًا، استخدم تنسيقًا أقصر</string>
+    <string name="shade_clock_blocked_carrier">اسم المشغّل طويل جدًا</string>
+    <string name="shade_clock_blocked_time">الوقت عريض جدًا، أخفِ الثواني أو ص/م</string>
+    <string name="shade_clock_blocked_height">لا توجد مساحة كافية أسفل شريط الحالة</string>
     <string name="custom_status_bar_clock">تخصيص ساعة شريط الحالة</string>
     <string name="advanced_mode">تخصيص صيغة الوقت</string>
     <string name="advanced_mode_summary">أدخل صيغ الوقت والتاريخ بنفسك</string>
