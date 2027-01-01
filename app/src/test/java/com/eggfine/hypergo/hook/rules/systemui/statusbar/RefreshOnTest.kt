@@ -152,6 +152,16 @@ class RefreshOnTest {
         assertEquals(emptySet<String>(), toldOf("gestureSingleTapAction"))
     }
 
+    /** HyperOS asks for these only when an icon is put in, which the two rows do for those at the start of the first one. */
+    @Test
+    fun `parts of an icon at the start of the first row come back at once`() {
+        for (setting in listOf(
+            "mobileHideType", "mobileStandaloneType", "mobileHideActivity", "mobileHideRoam", "mobileHideSmallRoam",
+            "mobileDisableGlobalRoam", "mobileHideVolteNoService", "mobileHideVowifi", "mobileHideHd", "stackedSignalEnabled",
+            "wifiHideActivity", "wifiStandardMode", "wifiActivityRight"
+        )) assertTrue(setting, "dualRow" in toldOf(setting))
+    }
+
     @Test
     fun `hooks that every image passes through wait until they are needed`() {
         val upToTheHook = Regex("""\(\s*ImageView::class\.java,\s*"set\w+"[\s\S]*?ReflectHelper\.hook""")

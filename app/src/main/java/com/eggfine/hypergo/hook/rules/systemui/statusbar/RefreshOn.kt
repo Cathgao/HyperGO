@@ -17,7 +17,8 @@ internal object RefreshOn {
         sb.clockPatternStatusBar, sb.clockPatternBig, sb.clockPatternDate, sb.clockPatternLandscape, sb.clockPatternCcDate,
         sb.clockCustomSizeSp, sb.clockPaddingStartDp, sb.clockPaddingEndDp, sb.clockLineSpacing, sb.clockAlignMode,
         sb.clockSegmentsEnabled, sb.clockSegments,
-        sb.centerShadeClock, sb.centerShadeDatePattern
+        sb.centerShadeClock, sb.centerShadeDatePattern,
+        sb.dualRowEnabled, sb.dualRowLayoutCode, sb.fusedIconEnabled, sb.fusedIconCode, sb.fusedInTwoRows, sb.notifTwoLines
     )
 
     /** The large clock of the shade comes out of the small one, whose size it measures. */
@@ -55,9 +56,10 @@ internal object RefreshOn {
         sb.batteryMarkMode, sb.batteryMarkOffsetYDp, sb.batteryPaddingStartDp, sb.batteryPaddingEndDp,
         sb.batteryDetailEnabled, sb.batteryDetailShowTemp, sb.batteryDetailTempSource, sb.batteryDetailShowCurrent,
         sb.batteryDetailShowPower, sb.batteryDetailChargingOnly, sb.batteryDetailDualRow, sb.batteryDetailLeftSide,
-        sb.batteryDetailAfterClock, sb.batteryDetailIconsAfter, sb.batteryDetailReverse, sb.batteryDetailPositiveCurrent,
+        sb.batteryDetailAfterClock, sb.batteryDetailBeforeIcon, sb.batteryDetailReverse, sb.batteryDetailPositiveCurrent,
         sb.batteryDetailCurrentRatio, sb.batteryDetailDecimalTemp, sb.batteryDetailHideUnit, sb.batteryDetailRefreshSec,
-        sb.batteryDetailTextSizeSp, sb.batteryDetailBold, sb.batteryDetailFixedWidth
+        sb.batteryDetailTextSizeSp, sb.batteryDetailBold, sb.batteryDetailFixedWidth,
+        sb.iconCustomOrderEnabled, sb.iconCustomOrder, sb.wifiSwapMobile, sb.dualRowEnabled, sb.dualRowLayoutCode
     )
 
     fun netSpeed(sb: StatusBarConfig): List<Any> = fonts(sb) + listOf(
@@ -74,11 +76,19 @@ internal object RefreshOn {
         sb.dualRowEnabled, sb.dualRowLayoutCode
     )
 
-    /** The texts look like the clock, and the hardware info beside it moves into the rows. The rest is followed before every frame. */
+    /**
+     * The texts look like the clock, and the hardware info beside it moves into the rows. The rest is followed before every frame.
+     *
+     * An icon at the start of the first row is put in anew each time. Only then does HyperOS ask whether to show its parts,
+     * so what hides those is here as well.
+     */
     fun dualRow(sb: StatusBarConfig): List<Any> = clock(sb) + listOf(
         sb.dualRowEnabled, sb.dualRowLayoutCode, sb.dualRowTopScale, sb.dualRowBottomScale, sb.dualRowDistanceDp,
         sb.dualRowItemGapDp, sb.dualRowBottomInsetDp, sb.rowScale, sb.rowOffsetYDp,
-        sb.notifTwoLines, sb.fusedIconEnabled, sb.fusedInTwoRows, sb.batteryDetailEnabled, sb.batteryDetailAfterClock
+        sb.notifTwoLines, sb.fusedIconEnabled, sb.fusedInTwoRows, sb.batteryDetailEnabled, sb.batteryDetailAfterClock,
+        sb.mobileHideType, sb.mobileStandaloneType, sb.mobileHideActivity, sb.mobileHideRoam, sb.mobileHideSmallRoam,
+        sb.mobileDisableGlobalRoam, sb.mobileHideVolteNoService, sb.mobileHideVowifi, sb.mobileHideHd, sb.stackedSignalEnabled,
+        sb.wifiHideActivity, sb.wifiStandardMode, sb.wifiActivityRight
     )
 
     /** They stay level with the clock, in a row that has a scale of its own. */
@@ -89,7 +99,9 @@ internal object RefreshOn {
 
     fun fusedIcon(sb: StatusBarConfig): List<Any> = fonts(sb) + listOf(
         sb.fontWeightBattery, sb.fusedIconEnabled, sb.fusedIconCode, sb.fusedHidesOriginals, sb.fiveGa,
-        sb.mobileHideSim1, sb.mobileHideSim2, sb.mobileOnlyDataSim
+        sb.mobileHideSim1, sb.mobileHideSim2, sb.mobileOnlyDataSim,
+        sb.clockEnabled, sb.clockSegmentsEnabled, sb.clockSegments, sb.dualRowEnabled, sb.dualRowLayoutCode,
+        sb.fusedInTwoRows, sb.notifTwoLines
     )
 
     /** The space that is kept free for the island makes up for a margin that is wider on one side. */

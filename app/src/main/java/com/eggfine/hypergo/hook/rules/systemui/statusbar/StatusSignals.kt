@@ -77,6 +77,7 @@ internal object StatusSignals {
                 }?.let { handles.add(it) }
                 // What came before it: the views have the latest pictures of the system in their tags.
                 for (icon in icons) {
+                    if (!icon.isAttachedToWindow) continue
                     val image = icon.findViewById<View>(signalViewIdOf(icon.context)) as? ImageView ?: continue
                     noteLevel(image, image.tag as? Int ?: continue)
                 }
