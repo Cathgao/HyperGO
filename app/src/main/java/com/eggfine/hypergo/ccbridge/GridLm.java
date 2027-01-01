@@ -8,6 +8,7 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.eggfine.hypergo.ccapi.CcHost;
 import com.eggfine.hypergo.ccapi.CcPlan;
+import com.eggfine.hypergo.ccapi.CcStandIn;
 
 /**
  * Puts the items of the control centre where the user wants them. HyperOS keeps the items, their looks and their
@@ -16,19 +17,33 @@ import com.eggfine.hypergo.ccapi.CcPlan;
  * This package is loaded with the class loader of the control centre (see `BridgeLoader`). So there is no Kotlin here,
  * nothing of the module but `ccapi`, and no lambda, as their classes would get names outside of this package.
  */
-public final class GridLm extends GridLayoutManager {
+public final class GridLm extends GridLayoutManager implements CcStandIn {
     private static final int PASSES = 3;
 
     private final CcHost host;
+    private final GridLayoutManager original;
+    private final int spans;
     private CcPlan plan;
     private int scroll;
 
-    public GridLm(Context context, int spans, SpanSizeLookup original, CcHost host) {
+    public GridLm(Context context, int spans, GridLayoutManager original, CcHost host) {
         super(context, spans);
         this.host = host;
-        setSpanSizeLookup(new Lookup(this, original));
+        this.original = original;
+        this.spans = spans;
+        setSpanSizeLookup(new Lookup(this, original.getSpanSizeLookup()));
         // Everything is always there, so there is nothing to fetch in advance.
         setItemPrefetchEnabled(false);
+    }
+
+    @Override
+    public Object original() {
+        return original;
+    }
+
+    @Override
+    public int spans() {
+        return spans;
     }
 
     private boolean active() {
