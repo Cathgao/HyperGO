@@ -2749,24 +2749,6 @@ private fun TrueSystemStatusSlotIcon(
 }
 
 private fun buildEffectiveRightOrder(config: StatusBarConfig, showWifiInStrip: Boolean, hiddenBySystem: Set<String>): List<String> {
-    val base = if (config.iconCustomOrderEnabled && config.iconCustomOrder.isNotEmpty()) {
-        config.iconCustomOrder.toMutableList()
-    } else {
-        StatusBarCatalog.defaultIconOrder.toMutableList()
-    }
-    if (!base.contains("network_speed")) base.add(0, "network_speed")
-    if (!base.contains("wifi")) base.add("wifi")
-    if (!base.contains("mobile")) base.add("mobile")
-
-    if (config.wifiSwapMobile) {
-        val wi = base.indexOf("wifi")
-        val mi = base.indexOf("mobile")
-        if (wi >= 0 && mi >= 0) {
-            base[wi] = "mobile"
-            base[mi] = "wifi"
-        }
-    }
-
     // Representative active status icons in preview: show network_speed, wifi, mobile,
     // plus compound winner (if compoundIconEnabled) or subtle alarm/zen when custom-ordered
     val compoundGroup = setOf("zen", "volume", "alarm_clock", "location")
@@ -2776,7 +2758,7 @@ private fun buildEffectiveRightOrder(config: StatusBarConfig, showWifiInStrip: B
         null
     }
 
-    return base.filter { slot ->
+    return config.iconPlaces.filter { slot ->
         if (config.hiddenStatusBarSlots.contains(slot) || slot in config.slotsInFusedIcon) return@filter false
         if (config.leftContainerEnabled && config.leftContainerSlots.contains(slot)) return@filter false
         when {
