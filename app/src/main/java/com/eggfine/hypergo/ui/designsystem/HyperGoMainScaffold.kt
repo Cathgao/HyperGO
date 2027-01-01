@@ -29,6 +29,7 @@ import androidx.compose.material3.TopAppBar as M3TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -151,6 +152,9 @@ private fun GlassMainScaffold(
     val topAppBarState = topAppBarState(topBar, selectedTab)
     // Without a bar nothing says how far it collapses, and it would take every scroll for itself.
     val scrollBehavior = MiuixScrollBehavior(topAppBarState, canScroll = { topBar != null })
+    LocalHighlightTracker.current?.let { tracker ->
+        SideEffect { tracker.collapseTitle = { if (topBar != null) topAppBarState.heightOffset = topAppBarState.heightOffsetLimit } }
+    }
     val restartAnchor = rememberGlassPopupAnchor()
     var isRestartMenuOpen by remember { mutableStateOf(false) }
 
@@ -261,6 +265,9 @@ private fun ClassicMainScaffold(
     val topAppBarState = topAppBarState(topBar, selectedTab)
     // Without a bar nothing says how far it collapses, and it would take every scroll for itself.
     val scrollBehavior = MiuixScrollBehavior(topAppBarState, canScroll = { topBar != null })
+    LocalHighlightTracker.current?.let { tracker ->
+        SideEffect { tracker.collapseTitle = { if (topBar != null) topAppBarState.heightOffset = topAppBarState.heightOffsetLimit } }
+    }
     MiuixScaffold(
         modifier = Modifier.fillMaxSize(),
         topBar = {

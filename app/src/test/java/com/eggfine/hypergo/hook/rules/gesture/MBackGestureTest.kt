@@ -3,7 +3,9 @@ package com.eggfine.hypergo.hook.rules.gesture
 import com.eggfine.hypergo.data.MapPreferences
 import com.eggfine.hypergo.data.collectValues
 import com.eggfine.hypergo.hook.core.GestureNavConfig
-import com.eggfine.hypergo.hook.core.MBackAction
+import com.eggfine.hypergo.hook.core.KeyAction
+import com.eggfine.hypergo.hook.core.KeyShortcut
+import com.eggfine.hypergo.hook.core.KeyTrigger
 import com.eggfine.hypergo.hook.core.SystemPrefKeys
 import com.eggfine.hypergo.hook.rules.gesture.MBackGesture.Trigger
 import org.junit.Assert.*
@@ -57,7 +59,7 @@ class MBackGestureTest {
         assertEquals(240f, MBackPill.width(3f, 2424f), .01f)
         assertEquals(80f, MBackPill.width(1f, 1200f), .01f)
         assertEquals(64f, MBackPill.width(1f, 64f), .01f)
-        assertEquals(300, GestureNavConfig(mBackHold = MBackAction.HOME).mBackTimeout)
+        assertEquals(300, GestureNavConfig(mBackHold = KeyShortcut(KeyAction.HOME)).mBackTimeout)
         assertEquals(500, GestureNavConfig().mBackTimeout)
         assertEquals(620, GestureNavConfig(mBackHoldMs = 620).mBackTimeout)
         for (h in 8..48) {
@@ -80,13 +82,15 @@ class MBackGestureTest {
         for (sp in listOf(emptyMap(), mapOf(SystemPrefKeys.NAV_MBACK_TAP to "unknown", SystemPrefKeys.NAV_MBACK_HOLD to "old"))) {
             val nav = GestureNavConfig.fromPreferences(MapPreferences(sp))
             assertFalse(nav.mBackEnabled)
-            assertEquals(MBackAction.BACK, nav.mBackTap)
-            assertEquals(MBackAction.ASSISTANT, nav.mBackHold)
+            assertEquals(KeyShortcut(KeyAction.BACK), nav.mBackTap)
+            assertEquals(KeyShortcut(KeyAction.ASSISTANT), nav.mBackHold)
         }
     }
 
+    private val choices = KeyTrigger.MBACK_TAP.actions.map { KeyShortcut(it, if (it == KeyAction.APP) "com.a.b" else "") }
+
     @Test fun assignmentsAreIndependentAndMayBeIdenticalOrDisabled() {
-        for (tap in MBackAction.entries) for (hold in MBackAction.entries) {
+        for (tap in choices) for (hold in choices) {
             val nav = GestureNavConfig(mBackEnabled = true, mBackTap = tap, mBackHold = hold, mBackHaptics = false)
             val prefs = collectValues(nav::writeTo)
             assertEquals(nav, GestureNavConfig.fromPreferences(MapPreferences(prefs)))
@@ -94,16 +98,20 @@ class MBackGestureTest {
     }
 
     @Test fun restrictedActionsAndExplicitNoneStayDisabled() {
-        assertFalse(MBackAction.NONE.allowed(0, 0))
-        assertFalse(MBackAction.HOME.allowed(0x00200000, 0))
-        assertTrue(MBackAction.BACK.allowed(0x00200000, 0))
-        assertFalse(MBackAction.BACK.allowed(0x00400000, 0))
-        assertFalse(MBackAction.RECENTS.allowed(0x01000000, 0))
-        assertFalse(MBackAction.ASSISTANT.allowed(0x02000000, 0))
-        assertFalse(MBackAction.CONTROL_CENTER.allowed(0, 1))
-        assertTrue(MBackAction.NOTIFICATIONS.allowed(0, 1))
-        assertFalse(MBackAction.NOTIFICATIONS.allowed(0, 4))
-        assertFalse(MBackAction.CONTROL_CENTER.allowed(0x00010000, 0))
+        assertFalse(KeyAction.NONE.allowed(0, 0))
+        assertFalse(KeyAction.HOME.allowed(0x00200000, 0))
+        assertTrue(KeyAction.BACK.allowed(0x00200000, 0))
+        assertFalse(KeyAction.BACK.allowed(0x00400000, 0))
+        assertFalse(KeyAction.RECENTS.allowed(0x01000000, 0))
+        assertFalse(KeyAction.ASSISTANT.allowed(0x02000000, 0))
+        assertFalse(KeyAction.CONTROL_CENTER.allowed(0, 1))
+        assertTrue(KeyAction.NOTIFICATIONS.allowed(0, 1))
+        assertFalse(KeyAction.NOTIFICATIONS.allowed(0, 4))
+        assertFalse(KeyAction.CONTROL_CENTER.allowed(0x00010000, 0))
+        // Nothing may leave an app that is pinned to the screen.
+        for (action in listOf(KeyAction.APP, KeyAction.CAMERA)) assertFalse(action.allowed(0x00200000, 0))
+        assertFalse(KeyAction.XIAOAI.allowed(0x02000000, 0))
+        assertTrue(KeyAction.FLASHLIGHT.allowed(0x03e10000, 7))
     }
 
     @Test fun thePillIsPlainWhiteOrBlack() {

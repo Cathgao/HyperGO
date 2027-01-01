@@ -78,6 +78,7 @@ import com.eggfine.hypergo.hook.core.SignalIconStyle
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.WifiIconStyle
 import com.eggfine.hypergo.ui.preview.TrueBatteryStyleIcon
+import com.eggfine.hypergo.ui.preview.PreviewScene
 import com.eggfine.hypergo.ui.preview.TrueHyperOsStatusBarPreview
 import com.eggfine.hypergo.ui.preview.TrueNetSpeedStylePreview
 import com.eggfine.hypergo.ui.preview.TrueSignalStyleIcon
@@ -549,11 +550,13 @@ internal fun StatusBarLayoutDirection(content: @Composable () -> Unit) {
 @Composable
 fun HyperGoStatusBarLivePreview(
     config: StatusBarConfig,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    scene: PreviewScene = PreviewScene.LIVE
 ) {
     TrueHyperOsStatusBarPreview(
         config = config,
-        modifier = modifier
+        modifier = modifier,
+        scene = scene
     )
 }
 

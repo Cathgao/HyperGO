@@ -218,7 +218,6 @@
     <string name="open_recents">Ouvrir les applis récentes</string>
     <string name="turn_current_app_into_floating_window">Passer l’appli en fenêtre flottante</string>
     <string name="launch_super_xiaoai">Lancer Super XiaoAi</string>
-    <string name="taplus_screen_recognition">Taplus / reconnaissance d’écran</string>
     <string name="always_scroll_top">Toujours revenir en haut</string>
     <string name="follow_system_default">Suivre le système</string>
     <string name="battery_icon_only">Icône de batterie seule</string>
@@ -384,6 +383,9 @@
 
     <!-- Status bar preview -->
     <string name="live_status_bar_preview">Aperçu en direct de la barre d’état</string>
+    <string name="preview_sample">Exemple : %1$s</string>
+    <string name="preview_sample_icons">Icônes courantes</string>
+    <string name="preview_sample_icons_and_notifications">Icônes et notifications courantes</string>
     <string name="light_background">Fond clair</string>
     <string name="dark_background">Fond sombre</string>
 
@@ -597,10 +599,11 @@
     <string name="segment_line_break">Retour à la ligne après</string>
     <string name="segment_edit_code">Modifier en code</string>
     <string name="segment_edit_code_summary">Copiez pour partager votre style, ou collez celui d’un autre</string>
+    <string name="segment_code">Code du texte</string>
     <string name="segment_code_copied">Copié</string>
     <string name="segment_code_paste">Coller</string>
     <string name="segment_code_empty">Rien à afficher pour l’instant</string>
-    <string name="segment_code_help">Une partie par ligne : texte | size=13 weight=600 color=#FF8800 x=1 y=-1 space=0.05 bg=#333482FF radius=4 pad=3,0 br. « br » passe à la ligne. Une première ligne @ align=center line=0.9 s’applique à l’ensemble</string>
+    <string name="segment_code_help">Une partie par ligne : texte | size=13 weight=600 color=#FF8800 x=1 y=-1 space=0.05 bg=#333482FF radius=4 pad=3,0 br. « br » passe à la ligne. Une première ligne @ align=center line=0.9 s’applique à l’ensemble. color et bg peuvent figurer deux fois : la première valeur sert sur fond clair</string>
     <string name="segment_error_option">Ligne %1$d : option inconnue %2$s</string>
     <string name="segment_error_value">Ligne %1$d : valeur incorrecte dans %2$s</string>
     <string name="segment_error_token">Ligne %1$d : %2$s n’est pas reconnu</string>
@@ -773,8 +776,8 @@
     <string name="right_of_battery">À droite de la batterie</string>
     <string name="left_of_battery">À gauche de la batterie</string>
     <string name="right_of_clock">À droite de l’horloge</string>
-    <string name="battery_info_icons_after">Icônes entre l’affichage et la batterie</string>
-    <string name="battery_info_icons_after_summary">0 correspond à juste à côté de la batterie. Plus le nombre est grand, plus l’affichage est à gauche</string>
+    <string name="battery_info_before_icon">À gauche de quelle icône</string>
+    <string name="battery_info_before_icon_summary">Quand cette icône n’est pas affichée, l’affichage reste à sa place</string>
     <string name="reverse_order">Inverser l’ordre</string>
     <string name="always_show_current_as_positive">Toujours afficher un courant positif</string>
     <string name="current_scale_correction">Conversion de la valeur du courant</string>
@@ -1657,7 +1660,9 @@
     <string name="text_with_detail">%1$s (%2$s)</string>
     <string name="lsposed_not_connected">LSPosed non connecté</string>
     <string name="all_scopes_active">Toutes les portées sont actives</string>
-    <string name="scopes_requested">Portées demandées (%1$s)</string>
+    <string name="scopes_added">Portées ajoutées (%1$s)</string>
+    <string name="scopes_added_restart">Portée ajoutée. Active après redémarrage de : %1$s</string>
+    <string name="scopes_added_reboot">Portée ajoutée. Active après redémarrage du téléphone</string>
     <string name="scope_request_rejected">Demande refusée : %1$s</string>
     <string name="scope_request_error">Impossible de demander les portées : %1$s</string>
     <string name="hot_reload_no_targets">Aucune appli en cours ne peut être rechargée à chaud</string>
@@ -1729,6 +1734,7 @@
     <string name="list_separator">", "</string>
     <string name="undo">Annuler</string>
     <string name="change_undone">Modification annulée</string>
+    <string name="change_undone_more">Modification annulée. La précédente peut l’être aussi</string>
     <string name="view">Voir</string>
     <string name="system_framework">Framework système</string>
 
@@ -1805,6 +1811,7 @@
     <string name="color_brightness">Luminosité</string>
     <string name="color_code_invalid">Saisissez 6 ou 8 caractères, par exemple %1$s</string>
     <string name="use_default_color">Couleur par défaut</string>
+    <string name="color_on_light">Autre couleur sur fond clair</string>
 
     <!-- Setup guide -->
     <string name="connecting_to_framework">Connexion à LSPosed…</string>
@@ -1814,6 +1821,8 @@
 
     <!-- Presets -->
     <string name="preset_applied">Appliqué : %1$s</string>
+    <string name="item_replaced">Remplacé : %1$s</string>
+    <string name="item_removed">Supprimé : %1$s</string>
     <string name="show_icons_hidden">Icônes affichées (%1$s masquées)</string>
 
     <!-- Home page, feature pages and their sections -->
@@ -1835,6 +1844,9 @@
     <string name="page_rear_display">Écran arrière</string>
     <string name="unsupported_device">Non pris en charge sur cet appareil</string>
     <string name="no_rear_display">Ce téléphone n’a pas d’écran arrière, il n’y a donc rien à régler ici.</string>
+    <string name="not_installed">Non installé</string>
+    <string name="not_installed_app">Non installé : %1$s</string>
+    <string name="not_installed_page">Les réglages de cette page sont sans effet tant que l’application n’est pas installée</string>
     <string name="page_install_restrictions">Restrictions d’installation</string>
     <string name="page_ads">Masquer les publicités</string>
     <string name="page_browser_downloads">Navigateur et téléchargements</string>
@@ -1872,6 +1884,9 @@
     <string name="status_not_working">%1$s sans effet</string>
     <string name="status_not_working_details">Le système diffère peut-être des versions connues\nLe reste n’est pas concerné</string>
     <string name="page_may_not_work">Un élément de cette page est peut-être sans effet</string>
+    <string name="page_scope_missing">Portée manquante</string>
+    <string name="page_scope_missing_summary">Actif une fois sélectionné dans LSPosed : %1$s</string>
+    <string name="add_scope">Ajouter</string>
     <string name="status_show_reason">Voir pourquoi</string>
     <string name="status_waiting">À redémarrer</string>
     <string name="status_waiting_details">HyperGO est activé dans LSPosed\nRedémarrez le téléphone pour le charger</string>
@@ -2283,6 +2298,7 @@
     <string name="key_xiaoai_memory">Mémoire XiaoAi</string>
     <string name="key_app">Ouvrir une application</string>
     <string name="key_command">Exécuter une commande</string>
+    <string name="key_more">Plus d’actions…</string>
     <string name="key_app_which">Application à ouvrir</string>
     <string name="key_app_which_summary">Le comportement du système est conservé tant que rien n’est choisi</string>
     <string name="key_command_text">Commande</string>
@@ -2606,6 +2622,7 @@
     <string name="rule_open">Ouvrir</string>
     <string name="rule_will_pause">Seront mis en pause</string>
     <string name="rule_will_pause_line">%1$s, remplacé par « %2$s »</string>
+    <string name="preset_turns_off">« %1$s » remplace ces réglages et les désactive :</string>
     <string name="notif_icon_look">Style des icônes de notification</string>
     <string name="notif_icon_look_summary">« Une couleur » utilise les icônes fournies par les applications. Celles de Flyme doivent d’abord être téléchargées.</string>
     <string name="notif_icon_look_original">D’origine</string>

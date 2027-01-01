@@ -15,6 +15,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import com.eggfine.hypergo.HyperGoApp
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.AppLanguage
 import com.eggfine.hypergo.data.TempSourceAvailability
@@ -45,11 +46,13 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoStatusBarLivePreview
 import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoTextInputItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoVisualStyleSelector
+import com.eggfine.hypergo.ui.designsystem.LocalReplaceWithUndo
 import com.eggfine.hypergo.ui.designsystem.WhileVisible
 import com.eggfine.hypergo.ui.designsystem.rememberBatteryStyleOptions
 import com.eggfine.hypergo.ui.designsystem.rememberSignalStyleOptions
 import com.eggfine.hypergo.ui.designsystem.rememberWifiStyleOptions
 import com.eggfine.hypergo.ui.preview.FiveGaPreview
+import com.eggfine.hypergo.ui.preview.PreviewScene
 import com.eggfine.hypergo.ui.screens.LocalOpenSetting
 import kotlinx.coroutines.delay
 import java.util.Date
@@ -217,9 +220,15 @@ fun ClockPage(
                         onValueConfirm = { v -> onUpdate { it.copy(clockPatternStatusBar = v) } }
                     )
                     HyperGoDivider()
+                    val replace = LocalReplaceWithUndo.current
                     HyperGoClockTokenChips(
                         currentPattern = config.clockPatternStatusBar,
-                        onPatternChange = { pat -> onUpdate { it.copy(clockPatternStatusBar = pat) } }
+                        onPatternChange = { pat ->
+                            fun change() = onUpdate { it.copy(clockPatternStatusBar = pat) }
+                            // The button that empties it. The others add to what is there.
+                            if (pat.isEmpty()) replace(HyperGoApp.str(R.string.setting_restored_to_default, HyperGoApp.str(R.string.status_bar_time)), ::change)
+                            else change()
+                        }
                     )
                     HyperGoDivider()
                     PatternInputItem(
@@ -562,7 +571,7 @@ fun StackedSignalPage(
     HyperGoPageList(
         contentPadding = contentPadding,
         modifier = modifier,
-        pinned = { HyperGoStatusBarLivePreview(config = config) }
+        pinned = { HyperGoStatusBarLivePreview(config = config, scene = PreviewScene.MOBILE) }
     ) {
         item {
             HyperGoCard {
@@ -718,11 +727,12 @@ fun NetworkTypePage(
     onImportFile: (String, Array<String>) -> Unit
 ) {
     var expandTypeMap by remember { mutableStateOf(false) }
+    val replace = LocalReplaceWithUndo.current
 
     HyperGoPageList(
         contentPadding = contentPadding,
         modifier = modifier,
-        pinned = { HyperGoStatusBarLivePreview(config = config) }
+        pinned = { HyperGoStatusBarLivePreview(config = config, scene = PreviewScene.MOBILE) }
     ) {
         item {
             HyperGoSectionTitle(stringResource(R.string.display_and_behavior))
@@ -770,16 +780,18 @@ fun NetworkTypePage(
                     HyperGoActionItem(
                         title = stringResource(R.string.show_5g_as_5g),
                         onClick = {
-                            onUpdate { c ->
-                                val list = c.mobileCustomTypeNames.toMutableList()
-                                while (list.size < StatusBarCatalog.defaultMobileTypeNames.size) {
-                                    list.add(StatusBarCatalog.defaultMobileTypeNames[list.size])
+                            replace(HyperGoApp.str(R.string.preset_applied, HyperGoApp.str(R.string.show_5g_as_5g))) {
+                                onUpdate { c ->
+                                    val list = c.mobileCustomTypeNames.toMutableList()
+                                    while (list.size < StatusBarCatalog.defaultMobileTypeNames.size) {
+                                        list.add(StatusBarCatalog.defaultMobileTypeNames[list.size])
+                                    }
+                                    list[7] = "LTE+"
+                                    list[10] = "5G-A"
+                                    list[11] = "5G-A"
+                                    list[12] = "5G-A"
+                                    c.copy(mobileCustomTypeNames = list)
                                 }
-                                list[7] = "LTE+"
-                                list[10] = "5G-A"
-                                list[11] = "5G-A"
-                                list[12] = "5G-A"
-                                c.copy(mobileCustomTypeNames = list)
                             }
                         }
                     )
@@ -812,7 +824,9 @@ fun NetworkTypePage(
                         HyperGoActionItem(
                             title = stringResource(R.string.restore_default_mapping),
                             onClick = {
-                                onUpdate { it.copy(mobileCustomTypeNames = StatusBarCatalog.defaultMobileTypeNames) }
+                                replace(HyperGoApp.str(R.string.setting_restored_to_default, HyperGoApp.str(R.string.custom_network_type_text))) {
+                                    onUpdate { it.copy(mobileCustomTypeNames = StatusBarCatalog.defaultMobileTypeNames) }
+                                }
                             }
                         )
                     }
@@ -842,7 +856,9 @@ fun NetworkTypePage(
                     HyperGoDivider()
                     Amount(R.string.five_ga_spacing, a.spacing, FiveGaStyle.SPACING, defaults.spacing) { v -> updateA { it.copy(spacing = v) } }
                     HyperGoDivider()
-                    HyperGoActionItem(title = stringResource(R.string.restore_defaults), onClick = { updateA { defaults } })
+                    HyperGoActionItem(title = stringResource(R.string.restore_defaults), onClick = {
+                        replace(HyperGoApp.str(R.string.setting_restored_to_default, HyperGoApp.str(R.string.five_ga_style))) { updateA { defaults } }
+                    })
                 }
             }
             Spacer(Modifier.height(6.dp))
@@ -1230,7 +1246,7 @@ fun BatteryInfoPage(
     HyperGoPageList(
         contentPadding = contentPadding,
         modifier = modifier,
-        pinned = { HyperGoStatusBarLivePreview(config = config) }
+        pinned = { HyperGoStatusBarLivePreview(config = config, scene = if (config.batteryDetailEnabled && config.batteryDetailChargingOnly) PreviewScene.CHARGING else PreviewScene.LIVE) }
     ) {
         item {
             HyperGoCard {
@@ -1314,16 +1330,14 @@ fun BatteryInfoPage(
                     )
                     if (config.batteryDetailPlace == BatteryDetailPlace.BEFORE_BATTERY) {
                         HyperGoDivider()
-                        HyperGoSliderItem(
-                            title = stringResource(R.string.battery_info_icons_after),
-                            summary = stringResource(R.string.battery_info_icons_after_summary),
-                            value = config.batteryDetailIconsAfter.toFloat(),
-                            valueRange = 0f..12f,
-                            defaultValue = 0f,
-                            isInteger = true,
-                            liveUpdateWhileDragging = true,
-                            valueLabel = { it.roundToInt().toString() },
-                            onValueChangeFinished = { v -> onUpdate { it.copy(batteryDetailIconsAfter = v.roundToInt()) } }
+                        // From the battery to the left, like the icons themselves.
+                        val icons = listOf("") + config.iconPlaces.filter { it in StatusBarCatalog.batteryDetailIcons }.asReversed()
+                        HyperGoDropdownItem(
+                            title = stringResource(R.string.battery_info_before_icon),
+                            summary = stringResource(R.string.battery_info_before_icon_summary),
+                            options = icons.map { stringResource(StatusBarCatalog.labelOfBatteryDetailIcon(it)) },
+                            selectedIndex = icons.indexOf(config.batteryDetailBeforeIcon),
+                            onSelectedIndexChange = { idx -> onUpdate { it.copy(batteryDetailBeforeIcon = icons[idx]) } }
                         )
                     }
                     HyperGoDivider()

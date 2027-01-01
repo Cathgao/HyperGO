@@ -20,6 +20,7 @@ data class SegmentScale(val dp: Float, val sp: Float)
  */
 object SegmentRenderer {
 
+    /** @param light how light the background is when it is drawn, see [colorOn] */
     fun build(
         text: SegmentText,
         now: Date,
@@ -27,7 +28,8 @@ object SegmentRenderer {
         battery: BatteryValues?,
         weather: WeatherValues?,
         scale: SegmentScale,
-        typefaceOf: (base: Typeface?, weight: Int) -> Typeface? = ::weighted
+        typefaceOf: (base: Typeface?, weight: Int) -> Typeface? = ::weighted,
+        light: () -> Float = { 0f }
     ): CharSequence {
         val out = SpannableStringBuilder()
         text.segments.forEachIndexed { index, segment ->
@@ -35,7 +37,7 @@ object SegmentRenderer {
             if (value.isNotEmpty()) {
                 val start = out.length
                 out.append(value)
-                out.setSpan(SegmentSpan(segment, scale, typefaceOf), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                out.setSpan(SegmentSpan(segment, scale, typefaceOf, light), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             }
             if (segment.lineBreak && index < text.segments.lastIndex) out.append('\n')
         }
@@ -50,7 +52,8 @@ object SegmentRenderer {
 private class SegmentSpan(
     private val segment: TextSegment,
     private val scale: SegmentScale,
-    private val typefaceOf: (Typeface?, Int) -> Typeface?
+    private val typefaceOf: (Typeface?, Int) -> Typeface?,
+    private val light: () -> Float
 ) : ReplacementSpan() {
     private val own = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG)
     private val background = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -72,7 +75,6 @@ private class SegmentSpan(
         if (segment.letterSpacing != 0f) own.letterSpacing = segment.letterSpacing
         // Digits of the same width keep the status bar from moving every second.
         own.fontFeatureSettings = "tnum"
-        segment.color?.let { own.color = it }
         return own
     }
 
@@ -98,11 +100,13 @@ private class SegmentSpan(
         x: Float, top: Int, y: Int, bottom: Int, paint: Paint
     ) {
         val p = configure(paint)
+        val light = if (segment.hasColorsOnLight) light() else 0f
+        segment.color?.let { p.color = colorOn(light, it, segment.colorOnLight) }
         val dx = x + segment.offsetXDp * scale.dp
         val dy = y + segment.offsetYDp * scale.dp
         segment.backgroundColor?.let { color ->
             val metrics = p.fontMetrics
-            background.color = color
+            background.color = colorOn(light, color, segment.backgroundOnLight)
             box.set(
                 dx,
                 dy + metrics.ascent * TIGHT - padV,

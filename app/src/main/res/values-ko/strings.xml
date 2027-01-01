@@ -218,7 +218,6 @@
     <string name="open_recents">최근 앱 열기</string>
     <string name="turn_current_app_into_floating_window">현재 앱을 플로팅 창으로 전환</string>
     <string name="launch_super_xiaoai">Super XiaoAi 실행</string>
-    <string name="taplus_screen_recognition">Taplus / 화면 인식</string>
     <string name="always_scroll_top">항상 맨 위로 스크롤</string>
     <string name="follow_system_default">시스템 설정 따르기</string>
     <string name="battery_icon_only">배터리 아이콘만</string>
@@ -384,6 +383,9 @@
 
     <!-- Status bar preview -->
     <string name="live_status_bar_preview">상태 표시줄 실시간 미리보기</string>
+    <string name="preview_sample">예시: %1$s</string>
+    <string name="preview_sample_icons">자주 보이는 아이콘</string>
+    <string name="preview_sample_icons_and_notifications">자주 보이는 아이콘과 알림</string>
     <string name="light_background">밝은 배경</string>
     <string name="dark_background">어두운 배경</string>
 
@@ -597,10 +599,11 @@
     <string name="segment_line_break">뒤에서 줄바꿈</string>
     <string name="segment_edit_code">코드로 편집</string>
     <string name="segment_edit_code_summary">복사해서 공유하거나 다른 사람의 스타일을 붙여넣을 수 있습니다</string>
+    <string name="segment_code">텍스트 코드</string>
     <string name="segment_code_copied">복사했습니다</string>
     <string name="segment_code_paste">붙여넣기</string>
     <string name="segment_code_empty">표시할 내용이 없습니다</string>
-    <string name="segment_code_help">한 줄에 한 부분: 텍스트 | size=크기 weight=굵기 color=색상 x=좌우 y=상하 space=자간 bg=배경 radius=모서리 pad=좌우,상하 br. br은 줄바꿈입니다. 첫 줄에 @ align=center line=0.9를 쓰면 전체에 적용됩니다</string>
+    <string name="segment_code_help">한 줄에 한 부분: 텍스트 | size=크기 weight=굵기 color=색상 x=좌우 y=상하 space=자간 bg=배경 radius=모서리 pad=좌우,상하 br. br은 줄바꿈입니다. 첫 줄에 @ align=center line=0.9를 쓰면 전체에 적용됩니다. color와 bg는 두 번 쓸 수 있으며, 첫 번째는 밝은 배경에 사용됩니다</string>
     <string name="segment_error_option">%1$d번째 줄: %2$s 옵션이 없습니다</string>
     <string name="segment_error_value">%1$d번째 줄: %2$s 값이 올바르지 않습니다</string>
     <string name="segment_error_token">%1$d번째 줄: %2$s을(를) 인식할 수 없습니다</string>
@@ -773,8 +776,8 @@
     <string name="right_of_battery">배터리 오른쪽</string>
     <string name="left_of_battery">배터리 왼쪽</string>
     <string name="right_of_clock">시계 오른쪽</string>
-    <string name="battery_info_icons_after">배터리와의 사이에 있는 아이콘 수</string>
-    <string name="battery_info_icons_after_summary">0이면 배터리 바로 옆이고, 숫자가 클수록 왼쪽으로 옮겨집니다</string>
+    <string name="battery_info_before_icon">어느 아이콘 왼쪽에 표시할지</string>
+    <string name="battery_info_before_icon_summary">그 아이콘이 보이지 않을 때도 같은 자리에 있습니다</string>
     <string name="reverse_order">순서 뒤집기</string>
     <string name="always_show_current_as_positive">전류를 항상 양수로 표시</string>
     <string name="current_scale_correction">전류 값 변환</string>
@@ -1657,7 +1660,9 @@
     <string name="text_with_detail">%1$s (%2$s)</string>
     <string name="lsposed_not_connected">LSPosed 연결 안 됨</string>
     <string name="all_scopes_active">모든 적용 범위가 활성화되었습니다</string>
-    <string name="scopes_requested">적용 범위를 요청했습니다(%1$s개)</string>
+    <string name="scopes_added">적용 범위를 추가했습니다(%1$s개)</string>
+    <string name="scopes_added_restart">적용 범위를 추가했습니다. 재시작하면 적용됨: %1$s</string>
+    <string name="scopes_added_reboot">적용 범위를 추가했습니다. 휴대전화를 재부팅하면 적용됩니다</string>
     <string name="scope_request_rejected">요청 거부됨: %1$s</string>
     <string name="scope_request_error">적용 범위를 요청할 수 없습니다: %1$s</string>
     <string name="hot_reload_no_targets">실행 중인 앱 중 핫 리로드할 수 있는 앱이 없습니다</string>
@@ -1729,6 +1734,7 @@
     <string name="list_separator">", "</string>
     <string name="undo">실행취소</string>
     <string name="change_undone">실행취소했습니다</string>
+    <string name="change_undone_more">실행취소했습니다. 그 전 변경사항도 실행취소할 수 있습니다</string>
     <string name="view">보기</string>
     <string name="system_framework">시스템 프레임워크</string>
 
@@ -1805,6 +1811,7 @@
     <string name="color_brightness">밝기</string>
     <string name="color_code_invalid">6자리 또는 8자리로 입력하세요. 예: %1$s</string>
     <string name="use_default_color">기본값 사용</string>
+    <string name="color_on_light">밝은 배경에서 다른 색상 사용</string>
 
     <!-- Setup guide -->
     <string name="connecting_to_framework">LSPosed에 연결하는 중…</string>
@@ -1814,6 +1821,8 @@
 
     <!-- Presets -->
     <string name="preset_applied">적용됨: %1$s</string>
+    <string name="item_replaced">교체됨: %1$s</string>
+    <string name="item_removed">삭제됨: %1$s</string>
     <string name="show_icons_hidden">표시되는 아이콘(%1$s개 숨김)</string>
 
     <!-- Home page, feature pages and their sections -->
@@ -1835,6 +1844,9 @@
     <string name="page_rear_display">후면 디스플레이</string>
     <string name="unsupported_device">이 기기에서 지원하지 않음</string>
     <string name="no_rear_display">이 휴대전화에는 후면 디스플레이가 없어 이 페이지의 기능을 사용할 수 없습니다.</string>
+    <string name="not_installed">설치되지 않음</string>
+    <string name="not_installed_app">설치되지 않음: %1$s</string>
+    <string name="not_installed_page">설치하기 전에는 이 페이지의 설정이 적용되지 않습니다</string>
     <string name="page_install_restrictions">설치 제한</string>
     <string name="page_ads">광고 숨기기</string>
     <string name="page_browser_downloads">브라우저 및 다운로드</string>
@@ -1872,6 +1884,9 @@
     <string name="status_not_working">%1$s개 적용 안 됨</string>
     <string name="status_not_working_details">지원되는 시스템 버전과 다를 수 있습니다\n다른 기능에는 영향이 없습니다</string>
     <string name="page_may_not_work">이 페이지에 적용되지 않은 기능이 있을 수 있습니다</string>
+    <string name="page_scope_missing">적용 범위 누락</string>
+    <string name="page_scope_missing_summary">LSPosed에서 선택해야 적용됨: %1$s</string>
+    <string name="add_scope">추가</string>
     <string name="status_show_reason">원인 보기</string>
     <string name="status_waiting">재부팅 필요</string>
     <string name="status_waiting_details">LSPosed에서 HyperGO가 활성화되었습니다\n휴대전화를 재부팅하면 실행됩니다</string>
@@ -2283,6 +2298,7 @@
     <string name="key_xiaoai_memory">샤오아이 메모리</string>
     <string name="key_app">앱 열기</string>
     <string name="key_command">명령 실행</string>
+    <string name="key_more">추가 동작…</string>
     <string name="key_app_which">열 앱</string>
     <string name="key_app_which_summary">선택하기 전까지는 시스템 기본값을 유지합니다</string>
     <string name="key_command_text">명령 내용</string>
@@ -2606,6 +2622,7 @@
     <string name="rule_open">열기</string>
     <string name="rule_will_pause">다음 설정이 일시 중지됩니다</string>
     <string name="rule_will_pause_line">%1$s: ‘%2$s’이(가) 대신합니다</string>
+    <string name="preset_turns_off">‘%1$s’이(가) 대신하며 다음 설정은 꺼집니다:</string>
     <string name="notif_icon_look">알림 아이콘 스타일</string>
     <string name="notif_icon_look_summary">‘단색’은 앱에 포함된 상태 표시줄 아이콘을 사용합니다. Flyme 아이콘은 먼저 다운로드해야 합니다</string>
     <string name="notif_icon_look_original">원래대로</string>

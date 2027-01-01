@@ -480,7 +480,8 @@ class MyDevicePageStrategy : HookStrategy {
                 // Slower phones get a picture instead of moving lights.
                 val utils = page?.javaClass?.classLoader?.let { ReflectHelper.loadClassOrNull(it, "com.android.settings.MiuiUtils") }
                 if (utils == null || ReflectHelper.invokeStaticMethod(utils, "isLiteOrLowDevice") != true) return false
-                val colors = MyDeviceConfig.lightColors(style.backgroundColors, isDark(view.context), turn = 0)
+                val isDark = isDark(view.context)
+                val colors = MyDeviceConfig.lightColors(style.colorsFor(isDark), isDark, turn = 0)
                 view.background = GradientDrawable(
                     GradientDrawable.Orientation.TL_BR,
                     IntArray(4) { Color.argb(colors[it * 4 + 3], colors[it * 4], colors[it * 4 + 1], colors[it * 4 + 2]) }
@@ -497,7 +498,7 @@ class MyDevicePageStrategy : HookStrategy {
         // The page changes from one set to the next and back; the arrays are shared with what it starts with.
         for ((turn, name) in listOf("gradientColors1", "gradientColors2", "gradientColors3").withIndex()) {
             val target = ReflectHelper.getFieldValue<FloatArray>(data, name) ?: continue
-            MyDeviceConfig.lightColors(style.backgroundColors, isDark, turn).copyInto(target, endIndex = minOf(16, target.size))
+            MyDeviceConfig.lightColors(style.colorsFor(isDark), isDark, turn).copyInto(target, endIndex = minOf(16, target.size))
         }
     }
 
@@ -626,7 +627,7 @@ private class TitleDrawable(host: View, private val title: DeviceTitle) : Moving
 
 /** One of the moving backgrounds that HyperGO draws; about 30 pictures a second are enough for them. */
 private class SceneDrawable(host: View, style: MyDeviceConfig, isDark: Boolean) : MovingDrawable(host, pauseMs = 24L) {
-    private val renderer = DeviceSceneRenderer(style.scene, style.backgroundColors, style.sceneShape, isDark)
+    private val renderer = DeviceSceneRenderer(style.scene, style.colorsFor(isDark), style.sceneShape, isDark)
     private val speed = style.backgroundSpeed
     private val paint = Paint().apply { shader = renderer.shader }
 
