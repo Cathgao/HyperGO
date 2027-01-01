@@ -23,14 +23,16 @@ import android.widget.TextView
 import com.eggfine.hypergo.alive.Ease
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import io.github.libxposed.api.XposedInterface
+import java.lang.ref.WeakReference
 import kotlin.math.min
 
 /**
- * What opens behind Wi-Fi, mobile data and Bluetooth, as Flyme shows it: a sheet in the middle of the screen that the card
- * turns into, with a large title and its switch at the top and the way to the settings at the bottom.
+ * What opens behind Wi-Fi, mobile data, Bluetooth and every other tile, as Flyme shows it: a sheet in the middle of the
+ * screen that the card turns into, with a large title and its switch at the top and the way to the settings at the bottom.
  *
  * HyperOS keeps its panel, what is listed in it and what a tap does, and only gets another look, another size and another
- * pace. The rows are dressed by [FlymeSheetList]. Whatever else opens in the same panel stays as HyperOS made it.
+ * pace. The rows of the first three are dressed by [FlymeSheetList]. What another tile lists, like the speeds of the fan, is
+ * as HyperOS made it, and so is the height of its sheet.
  *
  * Sizes, colours and times are those of `CustomTileDialog` in the firmware of the Meizu 22. Read in the plugin 18.3.2.57.0
  * (HyperOS 4.0.6) and 18.3.2.91.0 (4.0.10), which are the same here.
@@ -39,6 +41,9 @@ internal class FlymeSheets(private val skin: FlymeSkin) {
     private var sheet: FlymeSheet? = null
     private var isOurs = false
     private val motion = SheetMotion()
+
+    /** The tile that a sheet was opened from, which is not to be seen meanwhile */
+    private var veiled = WeakReference<FlymeFace?>(null)
 
     fun install(handles: MutableList<XposedInterface.HookHandle>) {
         fun type(name: String) = ReflectHelper.loadClassOrNull(skin.loader, DETAILS + name, skin.module)
@@ -79,10 +84,24 @@ internal class FlymeSheets(private val skin: FlymeSkin) {
             }
         }?.let(handles::add) ?: return
         ReflectHelper.hookSafe(skin.module, "fly_sheet_frame", frame, onIntercept = ::frame)?.let(handles::add)
+        // HyperOS hides its card, but of a tile only the picture, which is not the one that is seen.
+        val visible = ReflectHelper.findMethodExactOrR8(animator, "onSecondaryVisible", Boolean::class.javaPrimitiveType!!) ?: return
+        skin.loosen(animator, "expand", "collapse", "onAnimComplete")
+        ReflectHelper.hookAfter(skin.module, "fly_sheet_tile", visible) { chain, _ ->
+            val from = ReflectHelper.getFieldValue<Any>(chain.thisObject, "fromView").takeIf { isOurs && chain.getArg(0) == true }
+            veil(FlymeFace.of(ReflectHelper.invokeMethod(from, "getItemFrame") as? View))
+        }?.let(handles::add)
+    }
+
+    private fun veil(face: FlymeFace?) {
+        veiled.get()?.takeIf { it !== face }?.visibility = View.VISIBLE
+        face?.visibility = View.INVISIBLE
+        veiled = WeakReference(face)
     }
 
     fun refresh() {
         if (skin.active()) return
+        veil(null)
         sheet?.undress()
         sheet = null
         isOurs = false
@@ -92,10 +111,10 @@ internal class FlymeSheets(private val skin: FlymeSkin) {
     /** HyperOS has everything ready and lays it out next. */
     private fun shown(panel: Any, params: Any?) {
         val adapter = ReflectHelper.invokeMethod(params, "getAdapter")
-        val spec = SPECS[ReflectHelper.invokeMethod(adapter, "getMetricsCategory") as? Int]
+        val spec = SPECS[ReflectHelper.invokeMethod(adapter, "getMetricsCategory") as? Int] ?: OTHER
         val old = sheet
         isOurs = false
-        if (spec == null || !skin.active()) {
+        if (adapter == null || !skin.active()) {
             old?.undress()
             sheet = null
             return
@@ -122,14 +141,17 @@ internal class FlymeSheets(private val skin: FlymeSkin) {
         return result
     }
 
-    private companion object {
-        const val DETAILS = "miui.systemui.controlcenter.panel.secondary."
+    companion object {
+        private const val DETAILS = "miui.systemui.controlcenter.panel.secondary."
 
         /** The categories by which HyperOS itself tells the panels apart */
-        val SPECS = mapOf(152 to "wifi", 117 to "cell", 150 to "bt")
+        private val SPECS = mapOf(152 to "wifi", 117 to "cell", 150 to "bt")
+
+        /** A tile whose list and whose name are those of HyperOS */
+        const val OTHER = ""
 
         /** The fields of the animator, in the order of [SheetMotion] */
-        val PARTS = listOf("position", "size", "color", "fromContentColor", "toContentColor")
+        private val PARTS = listOf("position", "size", "color", "fromContentColor", "toContentColor")
     }
 }
 
@@ -195,6 +217,13 @@ internal class SheetMotion {
         fun size(width: Int, height: Int, dp: Float): Pair<Int, Int> =
             if (height >= width) min(width * .908f, 440f * dp).toInt() to min(512f * dp, height * .837f).toInt()
             else min(width * .409f, 440f * dp).toInt() to (height * .837f).toInt()
+
+        /** What is in the sheet of another tile is as high as HyperOS says, which may be no number, but not higher than any other. */
+        fun height(spec: String, native: Int, full: Int): Int = when {
+            spec != FlymeSheets.OTHER -> full
+            native > 0 -> min(native, full)
+            else -> native
+        }
     }
 }
 
@@ -244,7 +273,7 @@ private class FlymeSheet(
         ReflectHelper.invokeMethod(panel, "setContentBgRadius", look.dp(CORNER))
         (box.layoutParams as? ViewGroup.MarginLayoutParams)?.let {
             it.width = width
-            it.height = height
+            it.height = SheetMotion.height(spec, it.height, height)
             it.marginStart = 0
             it.marginEnd = 0
             box.layoutParams = it
@@ -252,6 +281,8 @@ private class FlymeSheet(
 
         header.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(32f)).apply {
             topMargin = px(30f)
+            // The lists that are dressed bring their own room.
+            if (spec == FlymeSheets.OTHER) bottomMargin = look.size("qs_detail_header_margin_bottom", 16f).toInt()
             marginStart = px(24f)
             marginEnd = px(24f)
         }
@@ -293,7 +324,7 @@ private class FlymeSheet(
     /** Runs before each picture. The ring turns while the list still has to come, but not for ever. */
     private fun watch() {
         val items = ReflectHelper.getFieldValue<Array<*>>(content.getChildAt(0), "items")
-        val waits = button.isChecked && button.visibility == View.VISIBLE && items.isNullOrEmpty()
+        val waits = spec != FlymeSheets.OTHER && button.isChecked && button.visibility == View.VISIBLE && items.isNullOrEmpty()
         val now = SystemClock.uptimeMillis()
         if (!waits) emptySince = -1L else if (emptySince < 0) emptySince = now
         val turns = waits && now - emptySince < if (spec == "wifi") 8000L else 2500L
@@ -304,8 +335,9 @@ private class FlymeSheet(
     /** The card itself is hidden meanwhile, and a picture of it turns into the sheet. HyperOS would show its own card for that. */
     fun grow(params: Any?) {
         ghost = null
-        val card = ReflectHelper.invokeMethod(ReflectHelper.invokeMethod(params, "getFromView"), "getItemFrame") as? ViewGroup ?: return
-        if (card.background !is GradientDrawable || card.width == 0) return
+        val frame = ReflectHelper.invokeMethod(ReflectHelper.invokeMethod(params, "getFromView"), "getItemFrame") as? ViewGroup ?: return
+        val card = frame.takeIf { it.background is GradientDrawable } ?: FlymeFace.of(frame) ?: return
+        if (card.width == 0) return
         val tiles = ReflectHelper.invokeMethod(ReflectHelper.invokeMethod(panel, "getDelegate"), "getTilesDelegate") ?: return
         val place = ReflectHelper.getFieldValue<ViewGroup>(ReflectHelper.getFieldValue<Any>(panel, "secondaryBinding"), "fakeContainer") ?: return
         val now = FlymeGhost(card)
@@ -363,13 +395,12 @@ private class FlymeSheet(
     }
 }
 
-/** Looks like a card at the moment, on a ground that can be pulled to any size. */
+/** Looks like a card or a tile at the moment, on a ground that can be pulled to any size. */
 @SuppressLint("ViewConstructor")
-internal class FlymeGhost(private val card: ViewGroup) : FrameLayout(card.context) {
+internal class FlymeGhost(private val card: View) : FrameLayout(card.context) {
     val picture = ImageView(context).apply { scaleType = ImageView.ScaleType.FIT_XY }
 
     init {
-        background = FlymeDraw.ground(FlymeColors(context).card, PanelLook(context).dp(FlymeSkin.CORNER))
         clipToOutline = true
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         addView(picture, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
@@ -377,9 +408,16 @@ internal class FlymeGhost(private val card: ViewGroup) : FrameLayout(card.contex
     }
 
     fun take() {
+        val tile = card as? FlymeFace
+        background = FlymeDraw.ground(tile?.ground ?: FlymeColors(context).card, PanelLook(context).dp(FlymeSkin.CORNER))
         if (card.width <= 0 || card.height <= 0) return
         runCatching {
             val shot = Bitmap.createBitmap(card.width, card.height, Bitmap.Config.ARGB_8888)
+            if (tile != null) {
+                tile.write(Canvas(shot))
+                picture.setImageBitmap(shot)
+                return
+            }
             val ground = card.background
             ground?.alpha = 0
             try {
@@ -389,6 +427,23 @@ internal class FlymeGhost(private val card: ViewGroup) : FrameLayout(card.contex
             }
             picture.setImageBitmap(shot)
         }
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        centre()
+    }
+
+    override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+        super.onLayout(changed, left, top, right, bottom)
+        centre()
+    }
+
+    /** HyperOS scales what is on a card with the sheet. What is on a tile stays in the middle, and it only pulls the ground. */
+    private fun centre() {
+        if (card !is FlymeFace || picture.width == 0) return
+        picture.translationX = (width - picture.width) / 2f
+        picture.translationY = (height - picture.height) / 2f
     }
 }
 

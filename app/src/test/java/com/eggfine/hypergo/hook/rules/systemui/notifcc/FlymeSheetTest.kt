@@ -7,7 +7,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The sheets of Flyme behind Wi-Fi, mobile data and Bluetooth. */
+/** The sheets of Flyme behind Wi-Fi, mobile data, Bluetooth and the other tiles. */
 class FlymeSheetTest {
     private val shut = floatArrayOf(0f, 0f, 0f, 1f, 0f, 0f)
     private val open = floatArrayOf(1f, 1f, 1f, 0f, 1f, 1f)
@@ -70,6 +70,15 @@ class FlymeSheetTest {
         assertEquals(1107 to 1536, SheetMotion.size(1220, 2656, 3f))
         assertEquals("on its side", 1086 to 1021, SheetMotion.size(2656, 1220, 3f))
         assertEquals("not wider than a phone", 1100, SheetMotion.size(2200, 2500, 2.5f).first)
+    }
+
+    /** The speeds of the fan are few, and a sheet as high as the one of Wi-Fi would be half empty. */
+    @Test
+    fun `the sheet of another tile is as high as HyperOS says`() {
+        assertEquals(1536, SheetMotion.height("wifi", 1134, 1536))
+        assertEquals(1134, SheetMotion.height(FlymeSheets.OTHER, 1134, 1536))
+        assertEquals("but not higher than the others", 1021, SheetMotion.height(FlymeSheets.OTHER, 1134, 1021))
+        assertEquals("or as high as what is in it", -2, SheetMotion.height(FlymeSheets.OTHER, -2, 1536))
     }
 
     @Test
