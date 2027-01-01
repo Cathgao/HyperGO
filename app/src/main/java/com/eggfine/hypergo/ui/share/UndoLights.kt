@@ -11,7 +11,7 @@ internal fun undoLights(before: List<CustomLight>, after: List<CustomLight>, cur
  * item. A backup can also replace or remove old ones, so restore those in their original order.
  * Return null if doing so would displace items saved since the import.
  */
-internal fun <T> undoItems(before: List<T>, after: List<T>, current: List<T>, maxCount: Int, id: (T) -> String): List<T>? {
+internal fun <T> undoItems(before: List<T>, after: List<T>, current: List<T>, maxCount: Int, id: (T) -> Any): List<T>? {
     if (before == after) return current
     if (after == current) return before
 

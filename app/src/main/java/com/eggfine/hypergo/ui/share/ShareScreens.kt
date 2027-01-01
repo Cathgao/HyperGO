@@ -236,6 +236,22 @@ fun ImportSettingsPage(
                 HyperGoCard { HyperGoActionItem(stringResource(R.string.rule_will_pause), willPause) }
                 Spacer(Modifier.height(6.dp))
             }
+            if (draft.moduleEnabled != null) item(key = "module_enabled") {
+                HyperGoCard {
+                    CheckRow(isChecked = draft.withModuleEnabled, onChange = { onChange(draft.copy(withModuleEnabled = it)) }) {
+                        val colors = LocalHyperGoColors.current
+                        val (on, off) = stringResource(R.string.state_on) to stringResource(R.string.state_off)
+                        Column {
+                            PageText(stringResource(R.string.enable_hypergo), colors.primaryText, 16.sp)
+                            PageText(
+                                if (draft.moduleEnabled) stringResource(R.string.import_change, off, on) else stringResource(R.string.import_change, on, off),
+                                colors.secondaryText, 13.sp
+                            )
+                        }
+                    }
+                }
+                Spacer(Modifier.height(6.dp))
+            }
             if (turnsOff.isNotEmpty()) item(key = "turns_off") {
                 HyperGoCard { HyperGoActionItem(stringResource(R.string.preset_turns_off, draft.preset?.let { stringResource(it.titleRes) }.orEmpty()), turnsOff) }
                 Spacer(Modifier.height(6.dp))
@@ -248,10 +264,14 @@ fun ImportSettingsPage(
                     config = draft.imported,
                     selected = draft.selected,
                     isOpenAtFirst = draft.preset != null || pages.size <= 6,
-                    isOwn = draft.bigChange != null,
+                    isHarmless = { if (draft.bigChange != null) it !in draft.changedSince else Sharing.isPlain(it, draft.imported) },
                     onSelect = { selected, _ -> onChange(draft.copy(selected = selected)) }
                 ) { entry ->
-                    SettingRow(entry, entry.changeText(resources, draft.current, draft.imported), draft.imported, isOwn = draft.bigChange != null)
+                    val change = entry.changeText(resources, draft.current, draft.imported)
+                    SettingRow(
+                        entry, if (entry in draft.changedSince) change + "\n" + stringResource(R.string.big_change_changed_since) else change,
+                        draft.imported, isOwn = draft.bigChange != null
+                    )
                 }
             }
             if (draft.lights.isNotEmpty()) item(key = "lights") {
@@ -362,8 +382,8 @@ private fun SettingGroup(
     config: ConfigSnapshot,
     selected: Set<SettingEntry>,
     isOpenAtFirst: Boolean,
-    /** Whether the user had all of them like that before, so that none has to be looked at. */
-    isOwn: Boolean = false,
+    /** Whether it may be selected without a look at it. */
+    isHarmless: (SettingEntry) -> Boolean = { Sharing.isPlain(it, config) },
     onSelect: (Set<SettingEntry>, Boolean) -> Unit,
     row: @Composable (SettingEntry) -> Unit
 ) {
@@ -387,7 +407,7 @@ private fun SettingGroup(
             CheckMark(
                 state,
                 Modifier.triStateToggleable(state, role = Role.Checkbox) {
-                    val plain = entries.filter { isOwn || Sharing.isPlain(it, config) }
+                    val plain = entries.filter(isHarmless)
                     if (plain.isEmpty()) isOpen = true
                     onSelect(if (count > 0) selected - entries.toSet() else selected + plain, count == 0 && plain.isNotEmpty())
                 }

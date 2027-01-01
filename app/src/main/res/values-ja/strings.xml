@@ -1642,6 +1642,7 @@
     <string name="import_others">外観などアプリの設定</string>
     <string name="import_done">%1$s 件を読み込みました</string>
     <string name="big_change_restored">%1$s 件の設定を戻しました</string>
+    <string name="big_change_changed_since">その後にもう一度変更しています。戻すと今の内容は置き換わります</string>
     <string name="log_search">ログを検索</string>
     <string name="log_filter_all">すべて</string>
     <string name="log_filter_warnings">警告とエラー</string>

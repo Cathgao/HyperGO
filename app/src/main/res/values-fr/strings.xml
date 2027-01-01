@@ -1642,6 +1642,7 @@
     <string name="import_others">Apparence et autres réglages de l’app</string>
     <string name="import_done">%1$s importés</string>
     <string name="big_change_restored">%1$s réglages rétablis</string>
+    <string name="big_change_changed_since">Vous l’avez encore modifié depuis. Revenir en arrière remplace cette version</string>
     <string name="log_search">Rechercher dans le journal</string>
     <string name="log_filter_all">Tout</string>
     <string name="log_filter_warnings">Avertissements</string>

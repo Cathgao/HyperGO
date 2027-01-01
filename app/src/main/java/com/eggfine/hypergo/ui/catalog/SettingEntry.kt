@@ -93,6 +93,9 @@ class SettingEntry internal constructor(
     /** How many personal things [config] has in this setting, see [PersonalCount]. */
     fun personalCount(config: ConfigSnapshot): Int = if (isModified(config)) personal?.invoke(config) ?: 0 else 0
 
+    /** Whether it holds text, a list or the like, which takes more work to put together than a switch or a number. */
+    val isArranged: Boolean get() = personal != null
+
     /** Whether it holds text, a list or the like, but nobody has said if that is personal. */
     internal val lacksPersonalCount: Boolean
         get() = personal == null && value(DEFAULTS).let { it !is Boolean && it !is Number && it !is Enum<*> }

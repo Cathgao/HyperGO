@@ -1642,6 +1642,7 @@
     <string name="import_others">모양 등 앱 설정</string>
     <string name="import_done">%1$s개를 가져왔습니다</string>
     <string name="big_change_restored">설정 %1$s개를 되돌렸습니다</string>
+    <string name="big_change_changed_since">그 뒤에 다시 변경했습니다. 되돌리면 지금 내용이 바뀝니다</string>
     <string name="log_search">로그 검색</string>
     <string name="log_filter_all">전체</string>
     <string name="log_filter_warnings">경고 및 오류</string>

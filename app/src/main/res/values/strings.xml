@@ -1642,6 +1642,7 @@
     <string name="import_others">Appearance and other settings of the app</string>
     <string name="import_done">Imported %1$s settings</string>
     <string name="big_change_restored">Restored %1$s settings</string>
+    <string name="big_change_changed_since">You changed this again afterwards. Going back replaces that</string>
     <string name="log_search">Search the log</string>
     <string name="log_filter_all">All</string>
     <string name="log_filter_warnings">Warnings</string>

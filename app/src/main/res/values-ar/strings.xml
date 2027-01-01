@@ -1642,6 +1642,7 @@
     <string name="import_others">المظهر وإعدادات التطبيق الأخرى</string>
     <string name="import_done">تم استيراد %1$s</string>
     <string name="big_change_restored">تمت استعادة %1$s من الإعدادات</string>
+    <string name="big_change_changed_since">لقد غيّرت هذا مرة أخرى بعد ذلك. ستحل العودة محل ما لديك الآن</string>
     <string name="log_search">البحث في السجل</string>
     <string name="log_filter_all">الكل</string>
     <string name="log_filter_warnings">التحذيرات</string>

@@ -11,6 +11,7 @@ import com.eggfine.hypergo.hook.core.FusedIconStyle
 import com.eggfine.hypergo.hook.core.KeyTrigger
 import com.eggfine.hypergo.hook.core.MobileTypeFontStyle
 import com.eggfine.hypergo.hook.core.MyDeviceConfig
+import com.eggfine.hypergo.hook.core.PrefKeys
 import com.eggfine.hypergo.hook.core.SignalIconStyle
 import com.eggfine.hypergo.hook.core.WifiIconStyle
 import com.eggfine.hypergo.ui.BigChange
@@ -139,7 +140,8 @@ object Sharing {
         val values = upgraded(KeyTrigger.withStatusBarTexts(backup.values))
         val imported = settingsIn(values, own).keepFilesOf(current)
         val changes = SettingCatalog.backupEntries.filter { it.differs(current, imported) }
-        val others = values.filter { (key, value) -> key !in own && local[key] != value }
+        val others = values.filter { (key, value) -> key !in own && key != PrefKeys.MODULE_ENABLED && local[key] != value }
+        val moduleEnabled = (values[PrefKeys.MODULE_ENABLED] as? Boolean)?.takeIf { it != (local[PrefKeys.MODULE_ENABLED] ?: true) }
         return ImportDraft(
             current = current,
             imported = imported,
@@ -151,6 +153,9 @@ object Sharing {
             backup = if (others.isEmpty()) null else BackupContent(others, backup.exportedAt),
             isBackup = true,
             withOthers = others.isNotEmpty(),
+            moduleEnabled = moduleEnabled,
+            // A backup from while HyperGO was paused must not stop everything unasked.
+            withModuleEnabled = moduleEnabled == true,
             alive = if (aliveDiffers) backup.alive else emptyMap(),
             withAlive = aliveDiffers,
             skippedCount = backup.skipped
@@ -162,6 +167,7 @@ object Sharing {
 
     /**
      * What [change] did that is still different from before it. What the user changed elsewhere since is not listed, and stays.
+     * Templates saved since stay as well. Any other list or text that was changed again is only replaced if the user selects it.
      *
      * @param before see [BigChange.read], like [after]
      * @param stored what is stored now, by key
@@ -175,25 +181,37 @@ object Sharing {
         fun settingsOf(values: Map<String, Any>) = settingsIn(upgraded(KeyTrigger.withStatusBarTexts(values)), own)
         val old = settingsOf(before.values).keepFilesOf(current)
         val new = settingsOf(before.values + after.values).keepFilesOf(current)
-        val changes = SettingCatalog.backupEntries.filter { it.differs(old, new) && it.differs(current, old) }
+        fun looksIn(config: ConfigSnapshot) = config.system.myDevice.savedLooks
+        val looks = undoItems(looksIn(old), looksIn(new), looksIn(current), MyDeviceConfig.MAX_SAVED_LOOKS) { it }
+        // Without room for all of them, the user has to decide as well.
+        val back = if (looks == null) old else old.copy(system = old.system.run { copy(myDevice = myDevice.copy(savedLooks = looks)) })
+        val changes = SettingCatalog.backupEntries.filter { it.differs(old, new) && it.differs(current, back) }
+        val changedSince = changes.filterTo(HashSet()) {
+            if (it === SettingCatalog.savedLooksEntry) looks == null else it.isArranged && it.differs(new, current)
+        }
 
-        val others = ((before.values.keys + after.values.keys) - own.keys).filterTo(HashSet()) { stored[it] != before.values[it] }
-        val back = before.values.filterKeys { it in others }.toMutableMap()
+        val others = ((before.values.keys + after.values.keys) - own.keys - PrefKeys.MODULE_ENABLED).filterTo(HashSet()) { stored[it] != before.values[it] }
+        val otherValues = before.values.filterKeys { it in others }.toMutableMap()
         if (others.remove(HyperGoPreferences.KEY_LIGHTS)) {
             fun lightsIn(values: Map<String, Any?>) = (values[HyperGoPreferences.KEY_LIGHTS] as? String)?.let(CustomLightCodec::decodeAll).orEmpty()
             val lights = undoLights(lightsIn(before.values), lightsIn(after.values), lightsIn(stored))
             // They stay as they are when there is no room for those from before.
-            if (lights == null || lights == lightsIn(stored)) back -= HyperGoPreferences.KEY_LIGHTS
-            else back[HyperGoPreferences.KEY_LIGHTS] = CustomLightCodec.encodeAll(lights)
+            if (lights == null || lights == lightsIn(stored)) otherValues -= HyperGoPreferences.KEY_LIGHTS
+            else otherValues[HyperGoPreferences.KEY_LIGHTS] = CustomLightCodec.encodeAll(lights)
         }
         val removed = others - before.values.keys
+        val moduleEnabled = (before.values[PrefKeys.MODULE_ENABLED] as? Boolean)
+            ?.takeIf { PrefKeys.MODULE_ENABLED in after.values && it != stored[PrefKeys.MODULE_ENABLED] }
         return ImportDraft(
             current = current,
-            imported = old,
+            imported = back,
             changes = changes,
-            selected = changes.toSet(),
-            backup = if (back.isEmpty() && removed.isEmpty()) null else BackupContent(back, 0L, removed = removed),
-            withOthers = back.isNotEmpty() || removed.isNotEmpty(),
+            selected = changes.toSet() - changedSince,
+            changedSince = changedSince,
+            backup = if (otherValues.isEmpty() && removed.isEmpty()) null else BackupContent(otherValues, 0L, removed = removed),
+            withOthers = otherValues.isNotEmpty() || removed.isNotEmpty(),
+            moduleEnabled = moduleEnabled,
+            withModuleEnabled = moduleEnabled != null,
             alive = (after.alive + before.alive).filterKeys { it in aliveKeys },
             withAlive = aliveKeys.isNotEmpty(),
             bigChange = change
@@ -251,6 +269,9 @@ data class ImportDraft(
     /** Only for a backup: what is not a setting of a page, like the appearance of HyperGO. */
     val backup: BackupContent? = null,
     val withOthers: Boolean = false,
+    /** What the main switch of HyperGO would become; `null` when it stays. It stops everything, so it is never just one of the others. */
+    val moduleEnabled: Boolean? = null,
+    val withModuleEnabled: Boolean = false,
     /** Only for a backup: what was chosen for the Alive wallpapers. */
     val alive: Map<String, Any> = emptyMap(),
     val withAlive: Boolean = false,
@@ -258,7 +279,9 @@ data class ImportDraft(
     /** The preset that these settings are, if they are not from somebody else. */
     val preset: HyperGoPreset? = null,
     /** The same for what is from before this change. */
-    val bigChange: BigChange? = null
+    val bigChange: BigChange? = null,
+    /** What the user put together anew after [bigChange], and would lose. */
+    val changedSince: Set<SettingEntry> = emptySet()
 ) {
     @get:StringRes
     val titleRes: Int get() = when {
@@ -271,8 +294,18 @@ data class ImportDraft(
 
     val selectedOthers: BackupContent? get() = backup?.takeIf { withOthers }
     val selectedAlive: Map<String, Any> get() = if (withAlive) alive else emptyMap()
-    val count: Int get() = selected.size + selectedLights.size + selectedWallpapers.size + (if (selectedOthers != null) 1 else 0) + if (selectedAlive.isNotEmpty()) 1 else 0
-    val availableCount: Int get() = changes.size + lights.size + wallpapers.size + (if (backup != null) 1 else 0) + if (alive.isNotEmpty()) 1 else 0
+    val selectedModuleEnabled: Boolean? get() = moduleEnabled?.takeIf { withModuleEnabled }
+    val count: Int get() = selected.size + selectedLights.size + selectedWallpapers.size + listOfNotNull(selectedOthers, selectedModuleEnabled, selectedAlive.ifEmpty { null }).size
+    val availableCount: Int get() = changes.size + lights.size + wallpapers.size + listOfNotNull(backup, moduleEnabled, alive.ifEmpty { null }).size
+
+    /** As what this is kept to go back to, when [kept] is there already; `null` to leave that one alone. */
+    fun keptAs(kept: BigChange?): BigChange.Kind? = when {
+        bigChange != null -> null
+        preset != null -> BigChange.Kind.PRESET
+        // Lights and wallpapers only join those that are here.
+        kept != null && selected.size <= FEW_SETTINGS && selectedOthers == null && selectedModuleEnabled == null && selectedAlive.isEmpty() -> null
+        else -> BigChange.Kind.IMPORT
+    }
 
     /** What the user had like that before is not asked about again. */
     val risks: List<RiskySetting> get() = if (bigChange != null) emptyList() else selected.mapNotNull { Sharing.riskOf(it, imported) }.distinct()
@@ -282,4 +315,9 @@ data class ImportDraft(
         selected.fold(base) { acc, entry -> entry.copyInto(acc, imported) }
 
     val result: ConfigSnapshot get() = applyTo(current)
+
+    private companion object {
+        /** An import of no more than that is quickly put right by hand, unlike the preset or reset before it. */
+        const val FEW_SETTINGS = 2
+    }
 }

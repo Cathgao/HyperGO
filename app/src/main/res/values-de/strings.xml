@@ -1642,6 +1642,7 @@
     <string name="import_others">Aussehen und weitere App-Einstellungen</string>
     <string name="import_done">%1$s importiert</string>
     <string name="big_change_restored">%1$s Einstellungen wiederhergestellt</string>
+    <string name="big_change_changed_since">Danach hast du das erneut geändert. Beim Zurückgehen wird das ersetzt</string>
     <string name="log_search">Protokoll durchsuchen</string>
     <string name="log_filter_all">Alle</string>
     <string name="log_filter_warnings">Warnungen</string>

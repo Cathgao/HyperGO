@@ -8,6 +8,7 @@ import com.eggfine.hypergo.R
 import com.eggfine.hypergo.alive.AliveSettings
 import com.eggfine.hypergo.data.BackupAndRestoreHelper
 import com.eggfine.hypergo.data.HyperGoPreferences
+import com.eggfine.hypergo.hook.core.PrefKeys
 import com.eggfine.hypergo.ui.HyperGoPreset
 import com.eggfine.hypergo.ui.HyperGoSubPage
 import com.eggfine.hypergo.ui.HyperGoUiState
@@ -101,7 +102,8 @@ internal class ShareActions(
             }
             val backup = text?.takeIf { it.trimStart().startsWith("{") }?.let(BackupAndRestoreHelper::parse)
             if (backup != null) {
-                openImport(Sharing.preview(backup, localState.value.config, prefs.readAllLocalPrefsSnapshot(), alive.differs(backup.alive)))
+                val stored = prefs.readAllLocalPrefsSnapshot() + (PrefKeys.MODULE_ENABLED to localState.value.moduleEnabled)
+                openImport(Sharing.preview(backup, localState.value.config, stored, alive.differs(backup.alive)))
             } else {
                 readShared(text)
             }

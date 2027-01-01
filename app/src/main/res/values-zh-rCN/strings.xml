@@ -1642,6 +1642,7 @@
     <string name="import_others">HyperGO 的外观和其他应用设置</string>
     <string name="import_done">已导入 %1$s 项</string>
     <string name="big_change_restored">已恢复 %1$s 项</string>
+    <string name="big_change_changed_since">大改之后你又改过，恢复会换掉现在的内容</string>
     <string name="log_search">搜索日志</string>
     <string name="log_filter_all">全部</string>
     <string name="log_filter_warnings">警告和错误</string>

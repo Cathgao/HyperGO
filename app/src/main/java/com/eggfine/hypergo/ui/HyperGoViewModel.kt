@@ -772,7 +772,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         val result = draft.applyTo(base)
         val others = draft.selectedOthers
         val count = draft.selected.count { it.differs(base, result) } +
-            lights.size + wallpapers.size + (if (others != null) 1 else 0) + if (draft.selectedAlive.isNotEmpty()) 1 else 0
+            lights.size + wallpapers.size + listOfNotNull(others, draft.selectedModuleEnabled, draft.selectedAlive.ifEmpty { null }).size
         if (count == 0) {
             showMessage(HyperGoApp.str(R.string.import_same))
             return
@@ -785,14 +785,10 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
             draft.preset != null -> HyperGoApp.str(R.string.preset_applied, HyperGoApp.str(draft.preset.titleRes))
             else -> HyperGoApp.str(R.string.import_done, count)
         }
-        val kind = when {
-            earlier != null -> null
-            draft.preset != null -> BigChange.Kind.PRESET
-            else -> BigChange.Kind.IMPORT
-        }
-        undoable(message, kind = kind, preset = draft.preset) {
+        undoable(message, kind = draft.keptAs(current.bigChange), preset = draft.preset) {
             val before = current.system.framework
             if (others != null) restoreOthers(others)
+            draft.selectedModuleEnabled?.let(::setModuleEnabled)
             store(result.statusBar, result.system)
             if (lights.isNotEmpty()) storeLights(current.lights + lights)
             if (draft.selectedAlive.isNotEmpty()) {
@@ -809,9 +805,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
 
     /** The part of a backup that is no setting of a page. */
     private fun restoreOthers(backup: BackupContent) {
-        val wasEnabled = localState.value.moduleEnabled
         BackupAndRestoreHelper.apply(prefs, backup)
-        if (prefs.moduleEnabled != wasEnabled) runningStore.noteChange(RestartScope.entries)
         localState.value = localState.value.copy(
             appearance = prefs.readAppearance(),
             lights = prefs.lights,
@@ -822,7 +816,6 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
             update = ProjectNews.knownUpdate(prefs),
             announcementsChoice = prefs.announcementsChoice,
             announcements = ProjectNews.knownAnnouncements(prefs),
-            moduleEnabled = prefs.moduleEnabled,
             debugLogEnabled = prefs.debugLogEnabled
         )
     }
