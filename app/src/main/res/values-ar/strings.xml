@@ -816,6 +816,7 @@
     <string name="ignore_system_icon_hiding">إظهار الرموز المخفية في إعدادات النظام</string>
     <string name="ignore_system_icon_hiding_summary">يخفي HyperOS افتراضيًا رمز المنبه ورموز الأجهزة المرتبطة: الهاتف والجهاز اللوحي والكمبيوتر والتلفزيون والسيارة ومكبر الصوت والنظارات والكاميرا</string>
     <string name="maximum_notification_icons">الحد الأقصى لرموز الإشعارات</string>
+    <string name="section_notification_icons">رموز الإشعارات</string>
     <string name="notif_icons_off">النظام مضبوط على عدم عرض أيقونات الإشعارات</string>
     <string name="notif_icons_off_summary">لذلك لا تأثير لإعدادات أيقونات الإشعارات أدناه. اضغط لفتح إعدادات النظام، ثم غيّر «عدد أيقونات الإشعارات المعروضة» ضمن «تخصيص عرض الأيقونات».</string>
     <string name="notif_two_lines">أيقونات الإشعارات في سطرين</string>
@@ -936,11 +937,11 @@
     <string name="block_mitrustservice_status_reports_summary">قد تتوقف خدمات Xiaomi التي تتحقق من أمان الجهاز عن العمل</string>
     <string name="block_xiaomi_analytics_and_onetrack_telemetry">منع رفع بيانات الاستخدام</string>
     <string name="block_xiaomi_analytics_and_onetrack_telemetry_summary">لا يجمع مكوّن الإحصاءات المدمج البيانات ولا يرفعها</string>
-    <string name="permission_and_install_blocking">الأذونات والتثبيت</string>
+    <string name="permission_and_install_blocking">الأذونات</string>
     <string name="skip_5_s_10_s_high">إخفاء العد التنازلي للإجراءات عالية المخاطر</string>
     <string name="skip_5_s_10_s_high_summary">لا انتظار من 5 إلى 10 ثوانٍ عند السماح بتسهيل الاستخدام أو تصحيح أخطاء USB وما شابههما</string>
     <string name="skip_usb_install_blocking_and_accessibility">السماح بالتثبيت عبر USB دون تأكيد</string>
-    <string name="skip_usb_install_blocking_and_accessibility_summary">لا يلزم أيضًا حساب Xiaomi</string>
+    <string name="skip_usb_install_blocking_and_accessibility_summary">عندما يطلب تطبيق الأمان التأكيد، يُسمح بالتثبيت تلقائيًا. ويمكن تفعيل «التثبيت عبر USB» في خيارات المطوّر دون حساب Xiaomi</string>
     <string name="keep_accessibility_services_on">إبقاء خدمات تسهيل الاستخدام مفعّلة</string>
     <string name="keep_accessibility_services_on_summary">لن يوقف النظام الخدمات التي فعّلتها</string>
     <string name="block_app_launch_confirmation_dialogs">إخفاء تأكيد فتح التطبيقات</string>
@@ -997,15 +998,17 @@
     <string name="bypass_permission_and_shared_signature_checks_summary">لا يتم التحقق من التوقيع للأذونات المخصصة ومعرّفات المستخدم المشتركة</string>
     <string name="remove_low_target_sdk_limit">السماح بالتطبيقات القديمة جدًا</string>
     <string name="remove_low_target_sdk_limit_summary">لا يرفض النظام التطبيقات المصممة لإصدارات Android المبكرة</string>
-    <string name="app_installs_and_default_links">التثبيت والفتح</string>
+    <string name="app_installs_and_default_links">التثبيت وإلغاء التثبيت</string>
     <string name="use_native_android_installer">استخدام أداة تثبيت Android الأصلية</string>
     <string name="use_native_android_installer_summary">يسري بعد إعادة تشغيل الهاتف</string>
     <string name="allow_uninstalling_or_clearing_protected_system">السماح بإزالة تطبيقات النظام المحمية</string>
     <string name="allow_uninstalling_or_clearing_protected_system_summary">ويسمح أيضًا بمحو بياناتها</string>
     <string name="bypass_adb_and_shell_install_checks">السماح بالتثبيت عبر ADB دون تأكيد</string>
-    <string name="bypass_adb_and_shell_install_checks_summary">لا يطلب الهاتف التأكيد عند تنفيذ adb install</string>
+    <string name="bypass_adb_and_shell_install_checks_summary">لا يفحص النظام ما يثبّته adb install، لذلك لا يطلب الهاتف أي تأكيد</string>
+    <string name="section_install_from_computer">التثبيت من الكمبيوتر</string>
     <string name="disable_forced_app_link_domain_verification">السماح لأي تطبيق بفتح روابط الويب</string>
     <string name="disable_forced_app_link_domain_verification_summary">لا ترتبط الروابط بالتطبيق الرسمي، فيمكنك اختيار متصفح أو تطبيق آخر</string>
+    <string name="section_web_links">روابط الويب</string>
     <string name="scope_screenshot">لقطة شاشة النظام</string>
     <string name="screenshot_hide_status_bar">إخفاء شريط الحالة في لقطات الشاشة</string>
     <string name="screenshot_hide_status_bar_summary">يخفي شريط الحالة عند التقاط الشاشة بأكملها ويحافظ على أبعاد الصورة</string>
@@ -1123,6 +1126,7 @@
     <string name="remove_floating_window_limit_summary">يغلق النظام نافذة عند فتح الثالثة. كلما زاد عدد النوافذ زاد استخدام الذاكرة</string>
     <string name="keep_docked_floating_windows_running">إبقاء النوافذ العائمة المثبّتة على الحافة قيد التشغيل</string>
     <string name="keep_docked_floating_windows_running_summary">لا تتوقف مؤقتًا عند حافة الشاشة. يستهلك المزيد من البطارية</string>
+    <string name="section_other_window_settings">إعدادات أخرى للنوافذ العائمة</string>
     <string name="custom_navigation_bar_height">تخصيص ارتفاع منطقة شريط الإيماءات</string>
     <string name="custom_gesture_bar_size_and_opacity">تخصيص حجم شريط الإيماءات وعتامته</string>
     <string name="gesture_bar_width">عرض شريط الإيماءات</string>
@@ -1439,7 +1443,6 @@
     <string name="switch_data_automatically_during_volte_calls_summary">توفر الشريحة الثانية البيانات أثناء مكالماتها، ثم يعود الهاتف إلى الشريحة الأصلية</string>
     <string name="disable_non_data_sim_5g">حظر 5G على الشريحة غير المستخدمة للبيانات</string>
     <string name="disable_non_data_sim_5g_summary">تنتقل 5G مع تغيير شريحة البيانات. بعد إيقاف هذا الخيار تصبح حالة 5G في الشريحتين مثل شريحة البيانات</string>
-    <string name="section_share_apps">مشاركة التطبيقات</string>
     <string name="share_app_from_launcher">مشاركة حزمة التطبيق من أيقونته</string>
     <string name="share_app_from_launcher_summary">اضغط مطولًا على الأيقونة ثم اختر «مشاركة الحزمة» من القائمة. لا يظهر ذلك للتطبيقات المضمّنة في النظام إلا بعد تحديثها</string>
     <string name="share_app_item">مشاركة الحزمة</string>
@@ -1449,7 +1452,6 @@
     <string name="share_app_unreadable">تعذّرت قراءة حزمة هذا التطبيق</string>
     <string name="share_app_no_space">مساحة التخزين غير كافية. يتطلب تجهيز هذا التطبيق %1$s</string>
     <string name="share_app_failed">تعذّرت مشاركة التطبيق. حاول مرة أخرى</string>
-    <string name="section_app_icons">أيقونات التطبيقات</string>
     <string name="rename_app_icons">إعادة تسمية أيقونات التطبيقات</string>
     <string name="rename_app_icons_summary">اختر تطبيقًا واكتب له اسمًا آخر. بعد إعادة تشغيل المشغّل يظهر الاسم الجديد على الشاشة الرئيسية وفي درج التطبيقات وفي التطبيقات الأخيرة. إذا كان للتطبيق عدة أيقونات فستحمل كلها هذا الاسم</string>
     <string name="rename_app_icons_hint">اتركه فارغًا لاستخدام اسم التطبيق الأصلي</string>
@@ -1863,6 +1865,7 @@
     <string name="page_home_gestures">الشاشة الرئيسية والإيماءات</string>
     <string name="page_recents">التطبيقات الأخيرة وخزنة التطبيقات</string>
     <string name="page_floating_windows">النوافذ العائمة</string>
+    <string name="page_home_icons">أيقونات الشاشة الرئيسية</string>
     <string name="page_ai_devices">الذكاء الاصطناعي والأجهزة المتصلة</string>
     <string name="page_apps">التطبيقات والتثبيت</string>
     <string name="page_privacy">الخصوصية والأمان</string>
@@ -1890,7 +1893,7 @@
     <string name="app_vault">خزنة التطبيقات</string>
     <string name="category_status_bar_summary">التخطيط والساعة والإشارة وWi-Fi والبطارية وسرعة الشبكة</string>
     <string name="category_hyperisland_summary">الظهور الدائم وإشعارات التطبيقات والنوافذ العائمة</string>
-    <string name="category_home_gestures_summary">شريط الإيماءات وإيماءة الرجوع والتطبيقات الأخيرة وخزنة التطبيقات والنوافذ العائمة</string>
+    <string name="category_home_gestures_summary">شريط الإيماءات وإيماءة الرجوع والتطبيقات الأخيرة وخزنة التطبيقات والنوافذ العائمة والأيقونات</string>
     <string name="category_notifications_summary">الإشعارات والفقاعات والإشعارات المتحركة ومربعات مركز التحكم</string>
     <string name="category_ai_devices_summary">ميزات XiaoAi وسماعات البلوتوث والأجهزة الأخرى والسيارة والشاشة الخلفية</string>
     <string name="category_apps_summary">قيود التثبيت والإعلانات ومتجر التطبيقات وتحديثات النظام</string>

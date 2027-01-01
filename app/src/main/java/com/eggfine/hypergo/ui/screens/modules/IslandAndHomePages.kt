@@ -23,6 +23,7 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.HyperGoSliderItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoStatusBarLivePreview
 import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
+import com.eggfine.hypergo.ui.screens.LocalOpenSetting
 import kotlin.math.roundToInt
 
 @Composable
@@ -433,6 +434,19 @@ fun BackGesturePage(
     }
 }
 
+/** Settings for floating windows that belong to other pages, and where they are. */
+internal val OTHER_WINDOW_SETTINGS: List<Pair<Int, HyperGoSubPage>> = listOf(
+    R.string.enhance_hyperisland_switching_and_gestures to HyperGoSubPage.HYPERISLAND,
+    R.string.unlock_floating_windows_media_island to HyperGoSubPage.HYPERISLAND,
+    R.string.pull_down_notifications_into_floating_window to HyperGoSubPage.NOTIF_CONTROL_CENTER,
+    R.string.hide_floating_window_gesture_bar to HyperGoSubPage.GESTURE_BAR,
+    R.string.fly_window_logic to HyperGoSubPage.FLYME_WINDOWS,
+    R.string.fly_window_look to HyperGoSubPage.FLYME_WINDOWS,
+    R.string.fly_corner to HyperGoSubPage.FLYME_CORNER,
+    R.string.fly_hold to HyperGoSubPage.FLYME_INDEX,
+    R.string.fly_light to HyperGoSubPage.FLYME_LIGHT
+)
+
 @Composable
 fun FloatingWindowsPage(
     config: SystemModulesConfig,
@@ -463,6 +477,22 @@ fun FloatingWindowsPage(
                     checked = config.framework.keepPinnedFreeformActive,
                     onCheckedChange = { v -> onUpdate.framework { it.copy(keepPinnedFreeformActive = v) } }
                 )
+            }
+            Spacer(Modifier.height(6.dp))
+        }
+
+        item {
+            val openSetting = LocalOpenSetting.current
+            HyperGoSectionTitle(stringResource(R.string.section_other_window_settings))
+            HyperGoCard {
+                OTHER_WINDOW_SETTINGS.forEachIndexed { index, (title, page) ->
+                    if (index > 0) HyperGoDivider()
+                    HyperGoActionItem(
+                        title = stringResource(title),
+                        summary = stringResource(page.titleRes),
+                        onClick = { openSetting(if (page.flymeDetail) HyperGoSubPage.FLYME else page, title) }
+                    )
+                }
             }
         }
     }
@@ -758,18 +788,6 @@ fun NotificationsAndControlCenterPage(
                 )
             }
             Spacer(Modifier.height(6.dp))
-        }
-
-        item {
-            HyperGoSectionTitle(stringResource(R.string.lock_screen_flashlight))
-            HyperGoCard {
-                HyperGoSwitchItem(
-                    title = stringResource(R.string.turn_on_flashlight_as_soon),
-                    summary = stringResource(R.string.turn_on_flashlight_as_soon_summary),
-                    checked = config.island4.lockscreenFlashlightAutoOn,
-                    onCheckedChange = { v -> onUpdate.island4 { it.copy(lockscreenFlashlightAutoOn = v) } }
-                )
-            }
         }
     }
 }

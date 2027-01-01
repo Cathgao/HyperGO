@@ -816,6 +816,7 @@
     <string name="ignore_system_icon_hiding">Show icons hidden in system settings</string>
     <string name="ignore_system_icon_hiding_summary">HyperOS hides the alarm icon by default, and those of linked phones, tablets, computers, TVs, cars, speakers, glasses and cameras</string>
     <string name="maximum_notification_icons">Maximum notification icons</string>
+    <string name="section_notification_icons">Notification icons</string>
     <string name="notif_icons_off">The system shows no notification icons</string>
     <string name="notif_icons_off_summary">So the notification icon settings below have no effect. Tap to open the system settings, then change “Number of notification icons shown” under “Customize icon display”.</string>
     <string name="notif_two_lines">Notification icons in two lines</string>
@@ -936,11 +937,11 @@
     <string name="block_mitrustservice_status_reports_summary">Xiaomi services that verify device security may stop working</string>
     <string name="block_xiaomi_analytics_and_onetrack_telemetry">Block usage data uploads</string>
     <string name="block_xiaomi_analytics_and_onetrack_telemetry_summary">The built-in analytics component no longer collects or uploads data</string>
-    <string name="permission_and_install_blocking">Permissions and installs</string>
+    <string name="permission_and_install_blocking">Permissions</string>
     <string name="skip_5_s_10_s_high">Hide the countdown for high-risk actions</string>
     <string name="skip_5_s_10_s_high_summary">No 5 to 10 second wait when you allow accessibility, USB debugging and similar</string>
     <string name="skip_usb_install_blocking_and_accessibility">Allow USB installs without confirmation</string>
-    <string name="skip_usb_install_blocking_and_accessibility_summary">No Xiaomi Account needed either</string>
+    <string name="skip_usb_install_blocking_and_accessibility_summary">When the Security app asks, the install is allowed for you. “Install via USB” in the developer options can be turned on without a Xiaomi Account</string>
     <string name="keep_accessibility_services_on">Keep accessibility services on</string>
     <string name="keep_accessibility_services_on_summary">The system no longer turns off the services you enabled</string>
     <string name="block_app_launch_confirmation_dialogs">Hide app launch confirmations</string>
@@ -997,15 +998,17 @@
     <string name="bypass_permission_and_shared_signature_checks_summary">No longer checks the signature for custom permissions and shared user IDs</string>
     <string name="remove_low_target_sdk_limit">Allow very old apps</string>
     <string name="remove_low_target_sdk_limit_summary">Android no longer rejects apps made for early Android versions</string>
-    <string name="app_installs_and_default_links">Installing and opening</string>
+    <string name="app_installs_and_default_links">Installing and uninstalling</string>
     <string name="use_native_android_installer">Use the native Android installer</string>
     <string name="use_native_android_installer_summary">Takes effect after a reboot</string>
     <string name="allow_uninstalling_or_clearing_protected_system">Allow uninstalling protected system apps</string>
     <string name="allow_uninstalling_or_clearing_protected_system_summary">Also allows clearing their data</string>
     <string name="bypass_adb_and_shell_install_checks">Allow ADB installs without confirmation</string>
-    <string name="bypass_adb_and_shell_install_checks_summary">The phone no longer asks when you run adb install</string>
+    <string name="bypass_adb_and_shell_install_checks_summary">The system no longer checks what adb install brings, so nothing is asked on the phone</string>
+    <string name="section_install_from_computer">Installing from a computer</string>
     <string name="disable_forced_app_link_domain_verification">Allow any app to open web links</string>
     <string name="disable_forced_app_link_domain_verification_summary">Links are no longer tied to the official app, so you can choose a browser or another app</string>
+    <string name="section_web_links">Web links</string>
     <string name="scope_screenshot">System Screenshot</string>
     <string name="screenshot_hide_status_bar">Hide the status bar in screenshots</string>
     <string name="screenshot_hide_status_bar_summary">Omits the status bar from full-screen captures and keeps the original image size</string>
@@ -1123,6 +1126,7 @@
     <string name="remove_floating_window_limit_summary">The system closes one when you open a third. More windows use more memory</string>
     <string name="keep_docked_floating_windows_running">Keep docked floating windows running</string>
     <string name="keep_docked_floating_windows_running_summary">They no longer pause at the edge of the screen. Uses more battery</string>
+    <string name="section_other_window_settings">More floating window settings</string>
     <string name="custom_navigation_bar_height">Custom gesture bar area height</string>
     <string name="custom_gesture_bar_size_and_opacity">Custom gesture bar size and opacity</string>
     <string name="gesture_bar_width">Gesture bar width</string>
@@ -1439,7 +1443,6 @@
     <string name="switch_data_automatically_during_volte_calls_summary">The second SIM provides data during its calls, then your phone switches back</string>
     <string name="disable_non_data_sim_5g">Block 5G on the SIM not used for data</string>
     <string name="disable_non_data_sim_5g_summary">5G moves along when you change the SIM for data. After you turn this off, both SIMs have the same 5G setting as the data SIM</string>
-    <string name="section_share_apps">Share apps</string>
     <string name="share_app_from_launcher">Share an app’s package from its icon</string>
     <string name="share_app_from_launcher_summary">Long-press an icon and pick “Share package” in the menu. Apps that came with the system only have it once they were updated</string>
     <string name="share_app_item">Share package</string>
@@ -1449,7 +1452,6 @@
     <string name="share_app_unreadable">Couldn’t read this app’s package</string>
     <string name="share_app_no_space">Not enough storage. Packing this app takes %1$s</string>
     <string name="share_app_failed">Couldn’t share the app. Try again</string>
-    <string name="section_app_icons">App icons</string>
     <string name="rename_app_icons">Rename app icons</string>
     <string name="rename_app_icons_summary">Pick an app and type another name for it. The new name shows on the home screen, in the app drawer and in Recents after the launcher restarts. If an app has several icons, all of them get this name</string>
     <string name="rename_app_icons_hint">Leave empty to use the app’s own name</string>
@@ -1863,6 +1865,7 @@
     <string name="page_home_gestures">Home screen and gestures</string>
     <string name="page_recents">Recents and App Vault</string>
     <string name="page_floating_windows">Floating windows</string>
+    <string name="page_home_icons">Home screen icons</string>
     <string name="page_ai_devices">AI and connected devices</string>
     <string name="page_apps">Apps and installation</string>
     <string name="page_privacy">Privacy and security</string>
@@ -1890,7 +1893,7 @@
     <string name="app_vault">App Vault</string>
     <string name="category_status_bar_summary">Layout, clock, signal, Wi-Fi, battery, network speed</string>
     <string name="category_hyperisland_summary">Always-on display, app notifications, floating windows</string>
-    <string name="category_home_gestures_summary">Gesture bar, back gesture, recents, App Vault, floating windows</string>
+    <string name="category_home_gestures_summary">Gesture bar, back gesture, recents, App Vault, floating windows, icons</string>
     <string name="category_notifications_summary">Notifications, bubbles, barrage, Control Center tiles</string>
     <string name="category_ai_devices_summary">XiaoAi, Bluetooth headsets, other devices, car, rear display</string>
     <string name="category_apps_summary">Install restrictions, ads, App Store, system updates</string>

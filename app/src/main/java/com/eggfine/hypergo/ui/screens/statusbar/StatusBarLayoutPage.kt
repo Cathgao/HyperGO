@@ -124,6 +124,31 @@ fun StatusBarLayoutPage(
                     onCheckedChange = { v -> onUpdate { it.copy(ignoreSysIconHide = v) } }
                 )
                 HyperGoDivider()
+                HyperGoSliderItem(
+                    title = stringResource(R.string.show_alarm_only_before_it_rings),
+                    value = config.alarmPreRingHours.toFloat(),
+                    valueRange = 0f..24f,
+                    defaultValue = 0f,
+                    unitSuffix = stringResource(R.string.unit_hours),
+                    isInteger = true,
+                    liveUpdateWhileDragging = true,
+                    valueLabel = { if (it.roundToInt() == 0) stringResource(R.string.state_off_closed) else stringResource(R.string.value_hours_before, it.roundToInt()) },
+                    onValueChangeFinished = { v -> onUpdate { it.copy(alarmPreRingHours = v.roundToInt()) } }
+                )
+                HyperGoDivider()
+                HyperGoDropdownItem(
+                    title = stringResource(R.string.adaptive_light_dark_sampling),
+                    options = listOf(stringResource(R.string.default_value), stringResource(R.string.force_on), stringResource(R.string.force_off)),
+                    selectedIndex = config.regionSamplingMode,
+                    onSelectedIndexChange = { idx -> onUpdate { it.copy(regionSamplingMode = idx) } }
+                )
+            }
+            Spacer(Modifier.height(6.dp))
+        }
+
+        item {
+            HyperGoSectionTitle(stringResource(R.string.section_notification_icons))
+            HyperGoCard {
                 if (rememberNotificationIconsOff()) {
                     NotificationIconsOffItem()
                     HyperGoDivider()
@@ -177,25 +202,6 @@ fun StatusBarLayoutPage(
                             else -> openSetting(HyperGoSubPage.FLYME, R.string.fly_glyphs)
                         }
                     }
-                )
-                HyperGoDivider()
-                HyperGoSliderItem(
-                    title = stringResource(R.string.show_alarm_only_before_it_rings),
-                    value = config.alarmPreRingHours.toFloat(),
-                    valueRange = 0f..24f,
-                    defaultValue = 0f,
-                    unitSuffix = stringResource(R.string.unit_hours),
-                    isInteger = true,
-                    liveUpdateWhileDragging = true,
-                    valueLabel = { if (it.roundToInt() == 0) stringResource(R.string.state_off_closed) else stringResource(R.string.value_hours_before, it.roundToInt()) },
-                    onValueChangeFinished = { v -> onUpdate { it.copy(alarmPreRingHours = v.roundToInt()) } }
-                )
-                HyperGoDivider()
-                HyperGoDropdownItem(
-                    title = stringResource(R.string.adaptive_light_dark_sampling),
-                    options = listOf(stringResource(R.string.default_value), stringResource(R.string.force_on), stringResource(R.string.force_off)),
-                    selectedIndex = config.regionSamplingMode,
-                    onSelectedIndexChange = { idx -> onUpdate { it.copy(regionSamplingMode = idx) } }
                 )
             }
             Spacer(Modifier.height(6.dp))

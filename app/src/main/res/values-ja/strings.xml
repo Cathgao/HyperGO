@@ -816,6 +816,7 @@
     <string name="ignore_system_icon_hiding">システム設定で非表示のアイコンを表示</string>
     <string name="ignore_system_icon_hiding_summary">HyperOS は初期設定で、アラームと、連携中のスマートフォン、タブレット、パソコン、テレビ、車両、スピーカー、グラス、カメラのアイコンを非表示にしています</string>
     <string name="maximum_notification_icons">通知アイコンの最大数</string>
+    <string name="section_notification_icons">通知アイコン</string>
     <string name="notif_icons_off">システムが通知アイコンを表示しない設定です</string>
     <string name="notif_icons_off_summary">そのため、下の通知アイコンの設定は効きません。タップしてシステム設定を開き、「アイコン表示をカスタマイズ」の「表示される通知アイコンの数」を変更してください</string>
     <string name="notif_two_lines">通知アイコンを2段に</string>
@@ -936,11 +937,11 @@
     <string name="block_mitrustservice_status_reports_summary">端末の安全性を確認するXiaomiのサービスが使えなくなることがあります</string>
     <string name="block_xiaomi_analytics_and_onetrack_telemetry">使用状況データの送信をブロック</string>
     <string name="block_xiaomi_analytics_and_onetrack_telemetry_summary">システム内蔵の統計コンポーネントがデータを収集、送信しなくなります</string>
-    <string name="permission_and_install_blocking">権限とインストール</string>
+    <string name="permission_and_install_blocking">権限</string>
     <string name="skip_5_s_10_s_high">高リスク操作のカウントダウンを非表示</string>
     <string name="skip_5_s_10_s_high_summary">ユーザー補助やUSBデバッグなどを許可するときに、5～10秒待つ必要がなくなります</string>
     <string name="skip_usb_install_blocking_and_accessibility">確認なしのUSBインストールを許可</string>
-    <string name="skip_usb_install_blocking_and_accessibility_summary">Xiaomiアカウントへのログインも不要です</string>
+    <string name="skip_usb_install_blocking_and_accessibility_summary">「セキュリティ」アプリの確認を自動で許可します。開発者向けオプションの「USB経由でインストール」も、Xiaomiアカウントなしでオンにできます</string>
     <string name="keep_accessibility_services_on">ユーザー補助サービスをオンのままにする</string>
     <string name="keep_accessibility_services_on_summary">オンにしたサービスがシステムによってオフにされなくなります</string>
     <string name="block_app_launch_confirmation_dialogs">アプリ起動の確認を非表示</string>
@@ -997,15 +998,17 @@
     <string name="bypass_permission_and_shared_signature_checks_summary">カスタム権限と共有ユーザーIDの署名を確認しなくなります</string>
     <string name="remove_low_target_sdk_limit">非常に古いアプリのインストールを許可</string>
     <string name="remove_low_target_sdk_limit_summary">初期のAndroid向けに作られたアプリが拒否されなくなります</string>
-    <string name="app_installs_and_default_links">インストールと開き方</string>
+    <string name="app_installs_and_default_links">インストールとアンインストール</string>
     <string name="use_native_android_installer">Android標準のインストーラーを使用</string>
     <string name="use_native_android_installer_summary">端末の再起動後に反映されます</string>
     <string name="allow_uninstalling_or_clearing_protected_system">保護されたシステムアプリの削除を許可</string>
     <string name="allow_uninstalling_or_clearing_protected_system_summary">データの消去もできるようになります</string>
     <string name="bypass_adb_and_shell_install_checks">確認なしのADBインストールを許可</string>
-    <string name="bypass_adb_and_shell_install_checks_summary">adb installの実行時に、端末側で確認を求められなくなります</string>
+    <string name="bypass_adb_and_shell_install_checks_summary">adb installの実行時にシステムが確認を行わないため、端末側でも何も求められなくなります</string>
+    <string name="section_install_from_computer">パソコンからのインストール</string>
     <string name="disable_forced_app_link_domain_verification">任意のアプリでウェブリンクを開くことを許可</string>
     <string name="disable_forced_app_link_domain_verification_summary">リンクが公式アプリに固定されなくなり、ブラウザや他のアプリを選べます</string>
+    <string name="section_web_links">ウェブリンク</string>
     <string name="scope_screenshot">システムスクリーンショット</string>
     <string name="screenshot_hide_status_bar">スクリーンショットでステータスバーを非表示</string>
     <string name="screenshot_hide_status_bar_summary">全画面の撮影時に画像サイズを変えずにステータスバーを非表示にします</string>
@@ -1123,6 +1126,7 @@
     <string name="remove_floating_window_limit_summary">通常は3つ目を開くと1つ閉じられます。多く開くほどメモリを使います</string>
     <string name="keep_docked_floating_windows_running">端に寄せたウィンドウを動作させ続ける</string>
     <string name="keep_docked_floating_windows_running_summary">画面の端に寄せても一時停止しなくなります。電池の消費が増えます</string>
+    <string name="section_other_window_settings">その他のフローティングウィンドウ設定</string>
     <string name="custom_navigation_bar_height">ジェスチャーバー領域の高さをカスタマイズ</string>
     <string name="custom_gesture_bar_size_and_opacity">ジェスチャーバーのサイズと不透明度をカスタマイズ</string>
     <string name="gesture_bar_width">ジェスチャーバーの幅</string>
@@ -1439,7 +1443,6 @@
     <string name="switch_data_automatically_during_volte_calls_summary">通話中は副SIMが一時的にデータ通信を行い、終了すると元に戻ります</string>
     <string name="disable_non_data_sim_5g">データ通信に使わない SIM の 5G をブロック</string>
     <string name="disable_non_data_sim_5g_summary">データ通信用の SIM を変えると 5G も移ります。オフにすると、両方の SIM の 5G はデータ通信用の SIM と同じ設定になります</string>
-    <string name="section_share_apps">アプリを共有</string>
     <string name="share_app_from_launcher">ホーム画面のアイコンからAPKを共有</string>
     <string name="share_app_from_launcher_summary">アイコンを長押しし、メニューの「APKを共有」をタップします。システムに最初から入っているアプリには、更新後にだけ表示されます</string>
     <string name="share_app_item">APKを共有</string>
@@ -1449,7 +1452,6 @@
     <string name="share_app_unreadable">このアプリのAPKを読み取れませんでした</string>
     <string name="share_app_no_space">空き容量が足りません。このアプリをまとめるには%1$sが必要です</string>
     <string name="share_app_failed">アプリを共有できませんでした。もう一度お試しください</string>
-    <string name="section_app_icons">アプリアイコン</string>
     <string name="rename_app_icons">アプリアイコンの名前を変更</string>
     <string name="rename_app_icons_summary">アプリを選び、別の名前を入力します。ランチャーを再起動すると、ホーム画面、アプリドロワー、最近のタスクに新しい名前が表示されます。アイコンが複数あるアプリでは、すべて同じ名前になります</string>
     <string name="rename_app_icons_hint">空欄にするとアプリ本来の名前を使います</string>
@@ -1863,6 +1865,7 @@
     <string name="page_home_gestures">ホーム画面とジェスチャー</string>
     <string name="page_recents">最近のタスクとApp Vault</string>
     <string name="page_floating_windows">フローティングウィンドウ</string>
+    <string name="page_home_icons">ホーム画面のアイコン</string>
     <string name="page_ai_devices">AIとデバイス連携</string>
     <string name="page_apps">アプリとインストール</string>
     <string name="page_privacy">プライバシーとセキュリティ</string>
@@ -1890,7 +1893,7 @@
     <string name="app_vault">App Vault</string>
     <string name="category_status_bar_summary">レイアウト、時計、電波、Wi-Fi、バッテリー、通信速度</string>
     <string name="category_hyperisland_summary">常時表示、アプリの通知、フローティングウィンドウ</string>
-    <string name="category_home_gestures_summary">ジェスチャーバー、「戻る」ジェスチャー、最近のタスク、App Vault、フローティングウィンドウ</string>
+    <string name="category_home_gestures_summary">ジェスチャーバー、「戻る」ジェスチャー、最近のタスク、App Vault、フローティングウィンドウ、アイコン</string>
     <string name="category_notifications_summary">通知、バブル、弾幕、コントロールセンターのタイル</string>
     <string name="category_ai_devices_summary">XiaoAi、Bluetoothイヤホン、他のデバイス、車載、背面ディスプレイ</string>
     <string name="category_apps_summary">インストールの制限、広告、アプリストア、システムアップデート</string>

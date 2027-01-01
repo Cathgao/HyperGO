@@ -816,6 +816,7 @@
     <string name="ignore_system_icon_hiding">Vom System ausgeblendete Symbole anzeigen</string>
     <string name="ignore_system_icon_hiding_summary">HyperOS blendet standardmäßig den Wecker sowie verbundene Smartphones, Tablets, Computer, TVs, Autos, Lautsprecher, Brillen und Kameras aus</string>
     <string name="maximum_notification_icons">Max. Benachrichtigungssymbole</string>
+    <string name="section_notification_icons">Benachrichtigungssymbole</string>
     <string name="notif_icons_off">Das System zeigt keine Benachrichtigungssymbole</string>
     <string name="notif_icons_off_summary">Die folgenden Einstellungen dafür wirken deshalb nicht. Tippen, um die Systemeinstellungen zu öffnen, dann unter „Symbolanzeige anpassen“ die „Anzahl der angezeigten Benachrichtigungssymbole“ ändern.</string>
     <string name="notif_two_lines">Benachrichtigungssymbole in zwei Zeilen</string>
@@ -936,11 +937,11 @@
     <string name="block_mitrustservice_status_reports_summary">Xiaomi-Dienste, die die Gerätesicherheit prüfen, funktionieren eventuell nicht mehr</string>
     <string name="block_xiaomi_analytics_and_onetrack_telemetry">Upload von Nutzungsdaten blockieren</string>
     <string name="block_xiaomi_analytics_and_onetrack_telemetry_summary">Die integrierte Analysekomponente sammelt und überträgt keine Daten mehr</string>
-    <string name="permission_and_install_blocking">Berechtigungen und Installationen</string>
+    <string name="permission_and_install_blocking">Berechtigungen</string>
     <string name="skip_5_s_10_s_high">Countdown bei riskanten Aktionen ausblenden</string>
     <string name="skip_5_s_10_s_high_summary">Keine Wartezeit von 5 bis 10 Sekunden beim Erlauben von Bedienungshilfen, USB-Debugging und Ähnlichem</string>
     <string name="skip_usb_install_blocking_and_accessibility">USB-Installationen ohne Bestätigung erlauben</string>
-    <string name="skip_usb_install_blocking_and_accessibility_summary">Auch kein Xiaomi-Konto nötig</string>
+    <string name="skip_usb_install_blocking_and_accessibility_summary">Fragt die Sicherheits-App nach, wird die Installation automatisch erlaubt. „Über USB installieren“ in den Entwickleroptionen lässt sich auch ohne Xiaomi-Konto einschalten</string>
     <string name="keep_accessibility_services_on">Bedienungshilfen eingeschaltet lassen</string>
     <string name="keep_accessibility_services_on_summary">Das System schaltet die von dir aktivierten Dienste nicht mehr aus</string>
     <string name="block_app_launch_confirmation_dialogs">Rückfragen beim Öffnen anderer Apps ausblenden</string>
@@ -997,15 +998,17 @@
     <string name="bypass_permission_and_shared_signature_checks_summary">Prüft bei app-eigenen Berechtigungen und gemeinsamen Nutzer-IDs die Signatur nicht mehr</string>
     <string name="remove_low_target_sdk_limit">Sehr alte Apps erlauben</string>
     <string name="remove_low_target_sdk_limit_summary">Android lehnt Apps für frühe Android-Versionen nicht mehr ab</string>
-    <string name="app_installs_and_default_links">Installieren und Öffnen</string>
+    <string name="app_installs_and_default_links">Installieren und Deinstallieren</string>
     <string name="use_native_android_installer">Nativen Android-Installer verwenden</string>
     <string name="use_native_android_installer_summary">Wirkt nach einem Geräteneustart</string>
     <string name="allow_uninstalling_or_clearing_protected_system">Deinstallation geschützter System-Apps erlauben</string>
     <string name="allow_uninstalling_or_clearing_protected_system_summary">Erlaubt auch das Löschen ihrer Daten</string>
     <string name="bypass_adb_and_shell_install_checks">ADB-Installationen ohne Bestätigung erlauben</string>
-    <string name="bypass_adb_and_shell_install_checks_summary">Das Gerät fragt bei adb install nicht mehr nach</string>
+    <string name="bypass_adb_and_shell_install_checks_summary">Das System prüft bei adb install nicht mehr, daher fragt auch das Gerät nicht nach</string>
+    <string name="section_install_from_computer">Vom Computer installieren</string>
     <string name="disable_forced_app_link_domain_verification">Allen Apps das Öffnen von Weblinks erlauben</string>
     <string name="disable_forced_app_link_domain_verification_summary">Links sind nicht mehr an die offizielle App gebunden, Browser oder andere Apps sind frei wählbar</string>
+    <string name="section_web_links">Weblinks</string>
     <string name="scope_screenshot">System-Screenshot</string>
     <string name="screenshot_hide_status_bar">Statusleiste in Screenshots ausblenden</string>
     <string name="screenshot_hide_status_bar_summary">Blendet die Statusleiste bei Vollbildaufnahmen aus und behält die Bildgröße bei</string>
@@ -1123,6 +1126,7 @@
     <string name="remove_floating_window_limit_summary">Das System schließt eines, sobald ein drittes geöffnet wird. Mehr Fenster brauchen mehr Speicher</string>
     <string name="keep_docked_floating_windows_running">Angedockte schwebende Fenster weiterlaufen lassen</string>
     <string name="keep_docked_floating_windows_running_summary">Sie pausieren am Bildschirmrand nicht mehr. Verbraucht mehr Akku</string>
+    <string name="section_other_window_settings">Weitere Einstellungen für schwebende Fenster</string>
     <string name="custom_navigation_bar_height">Höhe des Gestenleistenbereichs anpassen</string>
     <string name="custom_gesture_bar_size_and_opacity">Größe und Deckkraft der Gestenleiste anpassen</string>
     <string name="gesture_bar_width">Breite der Gestenleiste</string>
@@ -1439,7 +1443,6 @@
     <string name="switch_data_automatically_during_volte_calls_summary">Die Zweit-SIM stellt während ihrer Anrufe die mobilen Daten bereit, danach wird zurückgewechselt</string>
     <string name="disable_non_data_sim_5g">5G auf der SIM ohne mobile Daten blockieren</string>
     <string name="disable_non_data_sim_5g_summary">5G wechselt mit, wenn du die Daten-SIM änderst. Nach dem Ausschalten haben beide SIMs dieselbe 5G-Einstellung wie die Daten-SIM</string>
-    <string name="section_share_apps">Apps teilen</string>
     <string name="share_app_from_launcher">App-Paket über das Symbol teilen</string>
     <string name="share_app_from_launcher_summary">Symbol gedrückt halten und im Menü „Paket teilen“ wählen. Mitgelieferte System-Apps haben den Eintrag erst nach einem Update</string>
     <string name="share_app_item">Paket teilen</string>
@@ -1449,7 +1452,6 @@
     <string name="share_app_unreadable">Das Paket dieser App konnte nicht gelesen werden</string>
     <string name="share_app_no_space">Zu wenig Speicherplatz. Zum Packen dieser App werden %1$s benötigt</string>
     <string name="share_app_failed">Die App konnte nicht geteilt werden. Versuche es noch einmal</string>
-    <string name="section_app_icons">App-Symbole</string>
     <string name="rename_app_icons">App-Symbole umbenennen</string>
     <string name="rename_app_icons_summary">App auswählen und einen anderen Namen eingeben. Nach einem Neustart des Launchers steht er auf dem Startbildschirm, in der App-Übersicht und in „Letzte Apps“. Hat eine App mehrere Symbole, bekommen alle diesen Namen</string>
     <string name="rename_app_icons_hint">Leer lassen, um den eigenen Namen der App zu verwenden</string>
@@ -1863,6 +1865,7 @@
     <string name="page_home_gestures">Startbildschirm und Gesten</string>
     <string name="page_recents">Letzte Apps und App Vault</string>
     <string name="page_floating_windows">Schwebende Fenster</string>
+    <string name="page_home_icons">Symbole auf dem Startbildschirm</string>
     <string name="page_ai_devices">KI und verbundene Geräte</string>
     <string name="page_apps">Apps und Installation</string>
     <string name="page_privacy">Datenschutz und Sicherheit</string>
@@ -1890,7 +1893,7 @@
     <string name="app_vault">App Vault</string>
     <string name="category_status_bar_summary">Layout, Uhr, Signal, Wi-Fi, Akku, Datenrate</string>
     <string name="category_hyperisland_summary">Daueranzeige, App-Benachrichtigungen, schwebende Fenster</string>
-    <string name="category_home_gestures_summary">Gestenleiste, Zurück-Geste, letzte Apps, App Vault, schwebende Fenster</string>
+    <string name="category_home_gestures_summary">Gestenleiste, Zurück-Geste, letzte Apps, App Vault, schwebende Fenster, Symbole</string>
     <string name="category_notifications_summary">Benachrichtigungen, Bubbles, Lauftext, Kacheln</string>
     <string name="category_ai_devices_summary">XiaoAi, Bluetooth-Headsets, andere Geräte, Auto, Rückdisplay</string>
     <string name="category_apps_summary">Installationsbeschränkungen, Werbung, App Store, Systemupdates</string>

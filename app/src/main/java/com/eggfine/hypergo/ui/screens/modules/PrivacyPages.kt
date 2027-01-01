@@ -151,13 +151,6 @@ fun PermissionsAndSecurityAppPage(
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
-                    title = stringResource(R.string.skip_usb_install_blocking_and_accessibility),
-                    summary = stringResource(R.string.skip_usb_install_blocking_and_accessibility_summary),
-                    checked = config.security.bypassUsbInstallAndA11yGuard,
-                    onCheckedChange = { v -> onUpdate.security { it.copy(bypassUsbInstallAndA11yGuard = v) } }
-                )
-                HyperGoDivider()
-                HyperGoSwitchItem(
                     title = stringResource(R.string.keep_accessibility_services_on),
                     summary = stringResource(R.string.keep_accessibility_services_on_summary),
                     checked = config.security.keepAccessibilityServices,
@@ -314,6 +307,19 @@ fun LockAndClipboardPage(
                     summary = stringResource(R.string.unlock_mi_fido_passkeys_third_party_summary),
                     checked = config.utilitiesIme.miFidoUnlockPasskeys,
                     onCheckedChange = { v -> onUpdate.utilitiesIme { it.copy(miFidoUnlockPasskeys = v) } }
+                )
+            }
+            Spacer(Modifier.height(6.dp))
+        }
+
+        item {
+            HyperGoSectionTitle(stringResource(R.string.lock_screen_flashlight))
+            HyperGoCard {
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.turn_on_flashlight_as_soon),
+                    summary = stringResource(R.string.turn_on_flashlight_as_soon_summary),
+                    checked = config.island4.lockscreenFlashlightAutoOn,
+                    onCheckedChange = { v -> onUpdate.island4 { it.copy(lockscreenFlashlightAutoOn = v) } }
                 )
             }
             Spacer(Modifier.height(6.dp))

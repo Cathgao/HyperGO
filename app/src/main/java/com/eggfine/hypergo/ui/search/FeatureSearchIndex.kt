@@ -1320,13 +1320,6 @@ object FeatureSearchIndex {
             keywordsRes = R.string.search_kw_utl_barrage_len,
             targetPage = HyperGoSubPage.NOTIF_CONTROL_CENTER
         ),
-        SearchableFeature(
-            id = "isl4_flashlight_auto",
-            titleRes = R.string.turn_on_flashlight_as_soon,
-            keywordsRes = R.string.search_kw_isl4_flashlight_auto,
-            targetPage = HyperGoSubPage.NOTIF_CONTROL_CENTER,
-            isSwitch = true
-        ),
 
         // GESTURE_BAR
         SearchableFeature(
@@ -1519,6 +1512,21 @@ object FeatureSearchIndex {
             titleRes = R.string.small_screen,
             keywordsRes = R.string.search_kw_small_screen,
             targetPage = HyperGoSubPage.SMALL_SCREEN,
+            isSwitch = true
+        ),
+
+        // HOME_ICONS
+        SearchableFeature(
+            id = "ssn_app_icon_names",
+            titleRes = R.string.rename_app_icons,
+            keywordsRes = R.string.search_kw_ssn_app_icon_names,
+            targetPage = HyperGoSubPage.HOME_ICONS
+        ),
+        SearchableFeature(
+            id = "ssn_share_app",
+            titleRes = R.string.share_app_from_launcher,
+            keywordsRes = R.string.search_kw_ssn_share_app,
+            targetPage = HyperGoSubPage.HOME_ICONS,
             isSwitch = true
         ),
 
@@ -1775,8 +1783,9 @@ object FeatureSearchIndex {
             isSwitch = true
         ),
         SearchableFeature(
-            id = "install_disable_forced_app_link_domain_verification",
-            titleRes = R.string.disable_forced_app_link_domain_verification,
+            id = "sec_usb_a11y",
+            titleRes = R.string.skip_usb_install_blocking_and_accessibility,
+            keywordsRes = R.string.search_kw_sec_usb_a11y,
             targetPage = HyperGoSubPage.INSTALL,
             isSwitch = true
         ),
@@ -2057,6 +2066,12 @@ object FeatureSearchIndex {
 
         // BROWSER
         SearchableFeature(
+            id = "install_disable_forced_app_link_domain_verification",
+            titleRes = R.string.disable_forced_app_link_domain_verification,
+            targetPage = HyperGoSubPage.BROWSER,
+            isSwitch = true
+        ),
+        SearchableFeature(
             id = "brw_block_upd",
             titleRes = R.string.disable_in_app_update_checks,
             keywordsRes = R.string.search_kw_brw_block_upd,
@@ -2261,13 +2276,6 @@ object FeatureSearchIndex {
             isSwitch = true
         ),
         SearchableFeature(
-            id = "sec_usb_a11y",
-            titleRes = R.string.skip_usb_install_blocking_and_accessibility,
-            keywordsRes = R.string.search_kw_sec_usb_a11y,
-            targetPage = HyperGoSubPage.PERMISSIONS,
-            isSwitch = true
-        ),
-        SearchableFeature(
             id = "sec_keep_a11y",
             titleRes = R.string.keep_accessibility_services_on,
             keywordsRes = R.string.search_kw_sec_keep_a11y,
@@ -2378,6 +2386,13 @@ object FeatureSearchIndex {
             id = "utl_mifido_passkey",
             titleRes = R.string.unlock_mi_fido_passkeys_third_party,
             keywordsRes = R.string.search_kw_utl_mifido_passkey,
+            targetPage = HyperGoSubPage.LOCK_PRIVACY,
+            isSwitch = true
+        ),
+        SearchableFeature(
+            id = "isl4_flashlight_auto",
+            titleRes = R.string.turn_on_flashlight_as_soon,
+            keywordsRes = R.string.search_kw_isl4_flashlight_auto,
             targetPage = HyperGoSubPage.LOCK_PRIVACY,
             isSwitch = true
         ),
@@ -2711,19 +2726,6 @@ object FeatureSearchIndex {
         ),
 
         // SHARE_SEARCH
-        SearchableFeature(
-            id = "ssn_share_app",
-            titleRes = R.string.share_app_from_launcher,
-            keywordsRes = R.string.search_kw_ssn_share_app,
-            targetPage = HyperGoSubPage.SHARE_SEARCH,
-            isSwitch = true
-        ),
-        SearchableFeature(
-            id = "ssn_app_icon_names",
-            titleRes = R.string.rename_app_icons,
-            keywordsRes = R.string.search_kw_ssn_app_icon_names,
-            targetPage = HyperGoSubPage.SHARE_SEARCH
-        ),
         SearchableFeature(
             id = "ssn_share_xiaoai",
             titleRes = R.string.block_pinned_ask_xiaoai_rear_display,
