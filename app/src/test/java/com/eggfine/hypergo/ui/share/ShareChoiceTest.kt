@@ -8,6 +8,7 @@ import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
 import com.eggfine.hypergo.ui.HyperGoSubPage
 import com.eggfine.hypergo.ui.catalog.ConfigSnapshot
+import com.eggfine.hypergo.ui.catalog.SettingEntry
 import com.eggfine.hypergo.ui.shownPage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -25,7 +26,10 @@ class ShareChoiceTest {
         )
     )
 
-    private fun draft(page: HyperGoSubPage?) = Sharing.draft(config, page, emptyList())
+    private fun draft(page: HyperGoSubPage?, config: ConfigSnapshot = this.config) = Sharing.draft(config, page, emptyList())
+
+    /** Nothing but [entry], which is when a missing tick elsewhere cannot tell that the page is not meant as a whole. */
+    private fun only(entry: SettingEntry) = entry.copyInto(ConfigSnapshot(), config)
 
     /** A tap on the mark of a group, which takes all of it or nothing. */
     private fun ShareDraft.tapGroup(page: HyperGoSubPage): ShareDraft {
@@ -44,16 +48,24 @@ class ShareChoiceTest {
             for (entry in empty.entries) {
                 val one = Sharing.choose(empty, entry.shownPage, setOf(entry), false)
                 assertEquals("$page ${entry.page} ${entry.titleRes}", emptySet<String>(), one.pages)
+
+                for (alone in draft(page, only(entry)).entries) {
+                    val off = Sharing.choose(draft(page, only(entry)), alone.shownPage, emptySet(), false)
+                    val on = Sharing.choose(off, alone.shownPage, setOf(alone), false)
+                    assertEquals("$page only ${entry.page} ${entry.titleRes}", emptySet<String>(), on.pages)
+                }
             }
         }
     }
 
     @Test fun `one setting of Flyme leaves the other features of the receiver on`() {
-        val empty = draft(HyperGoSubPage.FLYME).clear()
-        val size = empty.entries.single { it.titleRes == R.string.fly_corner_size }
-        val shared = Sharing.create(Sharing.choose(empty, size.shownPage, setOf(size), false))
+        val size = draft(HyperGoSubPage.FLYME).entries.single { it.titleRes == R.string.fly_corner_size }
         val mine = ConfigSnapshot(system = SystemModulesConfig(flyme = FlymeConfig(corners = true, hover = true, light = true)))
-        assertEquals(mine.system.flyme.copy(cornerSize = 60), Sharing.preview(shared, mine).result.system.flyme)
+        for (sender in listOf(config, only(size))) {
+            val empty = draft(HyperGoSubPage.FLYME, sender).clear()
+            val shared = Sharing.create(Sharing.choose(empty, size.shownPage, setOf(size), false))
+            assertEquals(mine.system.flyme.copy(cornerSize = 60), Sharing.preview(shared, mine).result.system.flyme)
+        }
     }
 
     @Test fun `a group that is ticked as a whole is a whole page again`() {

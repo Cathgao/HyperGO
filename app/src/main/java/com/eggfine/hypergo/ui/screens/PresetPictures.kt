@@ -79,14 +79,18 @@ internal fun SmallStatusBar(
     StatusBarLayoutDirection {
         val width = if (hasIsland) Modifier.wrapContentWidth(Alignment.End, unbounded = true).width(ISLAND_BAR_WIDTH) else Modifier
         Box(Modifier.fillMaxWidth().then(width), contentAlignment = Alignment.Center) {
-            CompactStatusBar(config, now, LocalHyperGoColors.current.primaryText, Modifier.fillMaxWidth().padding(horizontal = 8.dp))
+            CompactStatusBar(
+                config, now, LocalHyperGoColors.current.primaryText, Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                island = if (hasIsland) ISLAND_WIDTH else 0.dp
+            )
             // Black on the phone too, in light and in dark mode.
-            if (hasIsland) Spacer(Modifier.size(34.dp, 14.dp).background(Color.Black, CircleShape))
+            if (hasIsland) Spacer(Modifier.size(ISLAND_WIDTH, 14.dp).background(Color.Black, CircleShape))
         }
     }
 }
 
 private val ISLAND_BAR_WIDTH = 226.dp
+private val ISLAND_WIDTH = 34.dp
 
 private val PRESET_WIDTH = 112.dp
 private val PRESET_HEIGHT = 44.dp
