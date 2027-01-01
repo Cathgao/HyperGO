@@ -55,10 +55,9 @@ import com.eggfine.hypergo.ui.designsystem.HighlightedRow
 import com.eggfine.hypergo.ui.screens.modules.hasAiKey
 import com.eggfine.hypergo.ui.search.SearchableFeature
 import com.eggfine.hypergo.ui.share.ImportDraft
-import com.eggfine.hypergo.ui.share.QrCode
+import com.eggfine.hypergo.ui.share.ShareActions
 import com.eggfine.hypergo.ui.share.ShareDraft
 import com.eggfine.hypergo.ui.share.SharePicture
-import com.eggfine.hypergo.ui.share.SharedConfigCodec
 import com.eggfine.hypergo.ui.share.SharedFiles
 import com.eggfine.hypergo.ui.share.Sharing
 import com.eggfine.hypergo.ui.share.reportSettings
@@ -124,6 +123,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     // Above init, which already needs some of this.
     private val wireless = WirelessDebugging(application, viewModelScope, localState, prefs, ::askAboutRisk, ::showMessage)
     private val news = ProjectNews(application, viewModelScope, localState, prefs)
+    private val sharing = ShareActions(application, viewModelScope, localState, prefs, ::openSubPage, ::showMessage)
 
     init {
         news.findDownloadedUpdate()
@@ -688,93 +688,27 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         syncLauncherIcon()
     }
 
-    fun exportBackupToUri(uri: Uri) {
-        val ctx = getApplication<Application>()
-        viewModelScope.launch {
-            // A provider may well be a cloud.
-            val res = withContext(Dispatchers.IO) { BackupAndRestoreHelper.exportToUri(ctx, prefs, uri) }
-            val msg = res.fold(
-                onSuccess = { count -> HyperGoApp.str(R.string.settings_exported_items, count) },
-                onFailure = { e -> HyperGoApp.str(R.string.export_failed, e.message ?: e.javaClass.simpleName) }
-            )
-            showMessage(msg)
-        }
-    }
+    // region Sharing, see ShareActions; an import is taken over in applyImport
 
-    /** Opens the page to share settings from; [page] is where they belong, `null` offers all of them. */
-    fun openShare(page: HyperGoSubPage?) {
-        val state = localState.value
-        localState.value = state.copy(shareDraft = Sharing.draft(state.config, page, state.lights, alive.designs))
-        openSubPage(HyperGoSubPage.SHARE_SETTINGS)
-    }
+    fun exportBackupToUri(uri: Uri) = sharing.exportBackupToUri(uri)
 
-    fun updateShare(draft: ShareDraft) {
-        localState.value = localState.value.copy(shareDraft = draft)
-    }
+    fun openShare(page: HyperGoSubPage?) = sharing.openShare(page)
 
-    /** The code of what is chosen, for the clipboard. */
-    fun shareCode(): String? = localState.value.shareDraft?.let { SharedConfigCodec.encode(Sharing.create(it)) }
+    fun updateShare(draft: ShareDraft) = sharing.updateShare(draft)
 
-    fun shareAsFile() {
-        val draft = localState.value.shareDraft ?: return
-        val code = shareCode() ?: return
-        shareFile("text/plain") { app -> SharedFiles.write(app, draft.name, "txt") { it.writeText(code) } }
-    }
+    fun shareCode(): String? = sharing.shareCode()
 
-    fun shareAsPicture(picture: SharePicture) {
-        viewModelScope.launch {
-            val bitmap = runCatching { picture.toBitmap() }.getOrNull()
-                ?: return@launch showMessage(HyperGoApp.str(R.string.share_failed))
-            shareFile("image/png") { app ->
-                SharedFiles.write(app, picture.name, "png") { file ->
-                    file.outputStream().use { bitmap.copy(Bitmap.Config.ARGB_8888, false).compress(Bitmap.CompressFormat.PNG, 100, it) }
-                }
-            }
-        }
-    }
+    fun shareAsFile() = sharing.shareAsFile()
 
-    private fun shareFile(type: String, write: (Application) -> File) {
-        viewModelScope.launch {
-            val app = getApplication<Application>()
-            val file = withContext(Dispatchers.IO) { runCatching { write(app) }.getOrNull() }
-            if (file == null || !SharedFiles.share(app, file, type)) showMessage(HyperGoApp.str(R.string.share_failed))
-        }
-    }
+    fun shareAsPicture(picture: SharePicture) = sharing.shareAsPicture(picture)
 
-    /** Shows what the settings in [text] would change; nothing is taken over before the user has seen it. */
-    fun readShared(text: String?) {
-        viewModelScope.launch {
-            val shared = withContext(Dispatchers.Default) { text?.let(SharedConfigCodec::parse) }
-            if (shared == null) return@launch showMessage(HyperGoApp.str(R.string.import_no_code))
-            openImport(Sharing.preview(shared, localState.value.config))
-        }
-    }
+    fun readShared(text: String?) = sharing.readShared(text)
 
-    /** The same for a picture with a code, a file with one, or a full backup. */
-    fun readSharedFrom(uri: Uri) {
-        val app = getApplication<Application>()
-        viewModelScope.launch {
-            val isPicture = app.contentResolver.getType(uri)?.startsWith("image/") == true
-            val text = withContext(Dispatchers.IO) {
-                runCatching { if (isPicture) QrCode.read(app, uri) else BackupAndRestoreHelper.readText(app, uri) }.getOrNull()
-            }
-            val backup = text?.takeIf { it.trimStart().startsWith("{") }?.let(BackupAndRestoreHelper::parse)
-            if (backup != null) {
-                openImport(Sharing.preview(backup, localState.value.config, prefs.readAllLocalPrefsSnapshot(), alive.differs(backup.alive)))
-            } else {
-                readShared(text)
-            }
-        }
-    }
+    fun readSharedFrom(uri: Uri) = sharing.readSharedFrom(uri)
 
-    private fun openImport(draft: ImportDraft) {
-        localState.value = localState.value.copy(importDraft = draft)
-        openSubPage(HyperGoSubPage.IMPORT_SETTINGS)
-    }
+    fun updateImport(draft: ImportDraft) = sharing.updateImport(draft)
 
-    fun updateImport(draft: ImportDraft) {
-        localState.value = localState.value.copy(importDraft = draft)
-    }
+    // endregion
 
     /** Takes over what is selected. The risks in it were confirmed on the page. */
     fun applyImport() {
