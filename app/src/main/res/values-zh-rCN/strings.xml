@@ -55,20 +55,26 @@
     <string name="power_user_status_bar_preset">详细状态栏</string>
     <string name="power_user_status_bar_preset_summary">显示秒、实时网速和电池信息</string>
     <string name="page_icon_arrangement">图标排列</string>
+    <string name="page_icon_arrangement_summary">先后顺序、放到左侧、合并显示</string>
     <string name="wifi_icon">Wi-Fi 图标</string>
     <string name="battery">电池</string>
     <string name="network_speed">网速</string>
     <string name="notifications_and_control_center">通知与控制中心</string>
     <string name="page_hyperai_taplus">小爱与传送门</string>
+    <string name="page_hyper_ai_summary">识屏、AI 写作、搜索和浏览器</string>
     <string name="carwith">CarWith 车载互联</string>
     <string name="hyperconnect">跨设备互联</string>
+    <string name="page_hyper_connect_summary">应用流转、投屏和 Apple 设备</string>
     <string name="package_installer">应用安装器</string>
+    <string name="page_package_installer_summary">安装界面的检查、联网和安装来源</string>
     <string name="page_app_store">应用商店</string>
     <string name="xiaomi_browser">小米浏览器</string>
     <string name="themes">主题壁纸</string>
     <string name="messages_and_contacts">短信与通讯录</string>
     <string name="page_settings_app">系统设置</string>
+    <string name="page_system_settings_summary">HyperGO 入口，和被隐藏的系统选项</string>
     <string name="page_my_device">「我的设备」页</string>
+    <string name="page_my_device_summary">系统设置里的机型名、背景和卡片</string>
     <string name="my_device_custom">自定义「我的设备」页</string>
     <string name="my_device_custom_summary">系统设置里带 HyperOS 标志的页面。修改后重新打开该页面即可看到</string>
     <string name="my_device_open">打开这个页面</string>
@@ -161,6 +167,7 @@
     <string name="device_token_kernel">内核版本</string>
     <string name="device_token_patch">安全补丁</string>
     <string name="page_share_search">分享与搜索</string>
+    <string name="page_share_search_summary">分享面板、文字菜单和搜索引擎</string>
     <string name="scopes_and_hot_reload">作用域与热重载</string>
     <string name="scope_systemui_control_center">系统界面与控制中心</string>
     <string name="system_launcher_and_navigation">系统桌面与导航</string>
@@ -262,7 +269,7 @@
     <string name="second_space">手机分身</string>
     <string name="camera_privacy_indicator">相机与隐私提示</string>
     <string name="linked_phone">互联手机</string>
-    <string name="hyperconnect_devices">澎湃智联</string>
+    <string name="hyperconnect_devices">互联设备</string>
     <string name="linked_tablet">互联平板</string>
     <string name="linked_computer">互联电脑</string>
     <string name="linked_tv">互联电视</string>
@@ -451,13 +458,16 @@
 
     <!-- Features screen -->
     <string name="search_results">搜索结果</string>
+    <string name="search_result_pages">页面</string>
     <string name="search_no_results">没有找到「%1$s」</string>
     <string name="search_no_results_summary">换个关键词试试，例如 超级岛、录音、分享</string>
-    <string name="search_results_count">搜索结果（%1$s）</string>
+    <string name="search_settings_count">设置（%1$s）</string>
     <string name="search_results_limited">只显示前 %1$s 项，再多输入几个字可以缩小范围</string>
     <string name="search_placeholder">搜索设置</string>
     <string name="recent_pages">最近使用</string>
     <string name="suggested_pages">常用页面</string>
+    <string name="home_presets">从推荐方案开始</string>
+    <string name="home_presets_summary">几套搭配好的设置，选一套一次打开</string>
     <string name="pinned_items">已固定</string>
     <string name="pin_to_home">固定到首页</string>
     <string name="unpin_from_home">从首页取消固定</string>
@@ -479,7 +489,9 @@
     <string name="row_right_margin">整行右侧边距</string>
     <string name="row_right_margin_summary">调整离屏幕右边缘的距离，锁屏也一样。至少保留 12dp，留给相机和麦克风的提示圆点</string>
     <string name="page_dual_row">双排状态栏</string>
+    <string name="page_dual_row_summary">时间、通知和图标分两排放</string>
     <string name="fused_icon">融合图标</string>
+    <string name="page_fused_icon_summary">电量、信号和 Wi-Fi 画成一个图标</string>
     <string name="fused_icon_summary">电量、Wi-Fi 和双卡信号画成一个图标，放在电池的位置</string>
     <string name="row_item_in_fused_icon">%1$s（已融合）</string>
     <string name="dual_row_fused_hint">融合图标占两排，固定在最右侧。可以在「融合图标」页改成只占一排</string>
@@ -738,6 +750,7 @@
     <string name="hide_vowifi">隐藏 VoWiFi 图标</string>
     <string name="hide_hd_call_icon">隐藏高清通话图标（HD）</string>
     <string name="two_row_stacked_signal">双排信号</string>
+    <string name="page_stacked_signal_summary">两张卡的信号上下叠在一起</string>
     <string name="enable_stacked_signal_icon">显示双排信号图标</string>
     <string name="icon_style">图标样式</string>
     <string name="import_single_sim_svg">导入单卡 SVG</string>
@@ -783,6 +796,7 @@
     <string name="inside_percentage_font_size">图标内百分比字号</string>
     <string name="percent_sign_vertical_offset">百分号上下位置</string>
     <string name="live_battery_info_temperature_current_power">实时硬件信息</string>
+    <string name="page_battery_info_summary">温度、电流和功率</string>
     <string name="show_live_battery_info_in_status">在状态栏显示硬件信息</string>
     <string name="temperature_c">温度（℃）</string>
     <string name="temperature_source">温度来源</string>
@@ -833,8 +847,10 @@
     <string name="ignore_system_icon_hiding">显示被系统设置隐藏的图标</string>
     <string name="ignore_system_icon_hiding_summary">系统默认隐藏闹钟，以及互联的手机、平板、电脑、电视、汽车、音箱、眼镜和相机图标</string>
     <string name="icon_hidden_by_system">系统默认隐藏，点一下就能显示</string>
+    <string name="icon_never_in_control_center">控制中心不会显示这个图标</string>
     <string name="setting_was_turned_on">已打开「%1$s」</string>
     <string name="maximum_notification_icons">通知图标数量上限</string>
+    <string name="section_notification_icons">通知图标</string>
     <string name="notif_icons_off">系统已设为不显示通知图标</string>
     <string name="notif_icons_off_summary">下面和通知图标有关的几项暂时不起作用。点按打开系统设置，在「图标显示自定义」里修改「通知图标显示个数」</string>
     <string name="notif_two_lines">通知图标分两排</string>
@@ -956,11 +972,11 @@
     <string name="block_mitrustservice_status_reports_summary">需要验证设备安全的小米服务可能无法使用</string>
     <string name="block_xiaomi_analytics_and_onetrack_telemetry">阻止上传使用统计</string>
     <string name="block_xiaomi_analytics_and_onetrack_telemetry_summary">系统自带的统计组件不再收集和上传数据</string>
-    <string name="permission_and_install_blocking">权限与安装</string>
+    <string name="permission_and_install_blocking">权限</string>
     <string name="skip_5_s_10_s_high">隐藏高危操作的倒计时</string>
     <string name="skip_5_s_10_s_high_summary">开启无障碍、USB 调试等权限时，无需再等 5 到 10 秒</string>
     <string name="skip_usb_install_blocking_and_accessibility">允许 USB 安装时无需确认</string>
-    <string name="skip_usb_install_blocking_and_accessibility_summary">也无需登录小米账号</string>
+    <string name="skip_usb_install_blocking_and_accessibility_summary">手机管家弹出确认时自动点允许。在开发者选项里打开「USB 安装」也无需登录小米账号</string>
     <string name="keep_accessibility_services_on">保持无障碍服务开启</string>
     <string name="keep_accessibility_services_on_summary">系统不再关闭你开启的无障碍服务</string>
     <string name="block_app_launch_confirmation_dialogs">隐藏应用跳转确认弹窗</string>
@@ -1017,15 +1033,17 @@
     <string name="bypass_permission_and_shared_signature_checks_summary">不再检查自定义权限和共享用户 ID 的签名</string>
     <string name="remove_low_target_sdk_limit">允许安装很旧的应用</string>
     <string name="remove_low_target_sdk_limit_summary">系统不再拒绝为早期 Android 版本开发的应用</string>
-    <string name="app_installs_and_default_links">安装与打开方式</string>
+    <string name="app_installs_and_default_links">安装与卸载</string>
     <string name="use_native_android_installer">使用 Android 原生安装器</string>
     <string name="use_native_android_installer_summary">修改后需重启手机</string>
     <string name="allow_uninstalling_or_clearing_protected_system">允许卸载受保护的系统应用</string>
     <string name="allow_uninstalling_or_clearing_protected_system_summary">同时允许清除这些应用的数据</string>
     <string name="bypass_adb_and_shell_install_checks">允许 ADB 直接安装应用</string>
-    <string name="bypass_adb_and_shell_install_checks_summary">运行 adb install 时，手机上不再弹出确认</string>
+    <string name="bypass_adb_and_shell_install_checks_summary">运行 adb install 时，系统不再检查，手机上也不弹出确认</string>
+    <string name="section_install_from_computer">从电脑安装应用</string>
     <string name="disable_forced_app_link_domain_verification">允许用任意应用打开网页链接</string>
     <string name="disable_forced_app_link_domain_verification_summary">链接不再固定由官方应用打开，可以选择浏览器或其他应用</string>
+    <string name="section_web_links">网页链接</string>
     <string name="scope_screenshot">系统截屏</string>
     <string name="screenshot_hide_status_bar">截屏时隐藏状态栏</string>
     <string name="screenshot_hide_status_bar_summary">普通全屏截图不显示状态栏，保留原图尺寸</string>
@@ -1128,6 +1146,7 @@
     <string name="lock_static_ip">设置静态 IP</string>
     <string name="disable_random_mac_summary_short">使用设备固定的 MAC，减少 IP 冲突</string>
     <string name="gesture_bar_full_screen_and_floating">手势提示线</string>
+    <string name="page_gesture_bar_summary">隐藏，或调整大小、颜色和动画</string>
     <string name="hide_bottom_gesture_bar">隐藏底部手势提示线</string>
     <string name="hide_bottom_gesture_bar_summary">上滑和横滑手势照常可用</string>
     <string name="gesture_bar_lift">上滑时跟随手指轻移</string>
@@ -1143,6 +1162,7 @@
     <string name="remove_floating_window_limit_summary">系统在打开第 3 个小窗时会关掉一个。开得越多，占用内存越多</string>
     <string name="keep_docked_floating_windows_running">贴边小窗保持运行</string>
     <string name="keep_docked_floating_windows_running_summary">小窗贴到屏幕边缘后不再暂停，会增加耗电</string>
+    <string name="section_other_window_settings">其他小窗设置</string>
     <string name="custom_navigation_bar_height">自定义提示线区域高度</string>
     <string name="custom_gesture_bar_size_and_opacity">自定义提示线大小和透明度</string>
     <string name="gesture_bar_width">提示线宽度</string>
@@ -1153,7 +1173,9 @@
     <string name="gesture_bar_color_on_dark_backgrounds">深色背景下的提示线颜色</string>
     <string name="gesture_bar_color_on_light_backgrounds">浅色背景下的提示线颜色</string>
     <string name="back_gesture_area_and_haptics">侧滑返回</string>
+    <string name="page_back_gesture_summary">触发区域、距离和振动</string>
     <string name="small_screen">单手小屏</string>
+    <string name="page_small_screen_summary">把整个屏幕缩小到下方角落</string>
     <string name="small_screen_summary">在手势提示线上向下滑，整个屏幕缩小到下方角落。点空白处恢复</string>
     <string name="small_screen_replaces">「%1$s」正在用这个手势，打开这一项会关掉它</string>
     <string name="small_screen_side">小屏位置</string>
@@ -1253,6 +1275,7 @@
     <string name="restore_local_theme_import_button">显示本地主题导入按钮</string>
     <string name="restore_local_theme_import_button_summary">可在「我的」页导入 .mtz 主题包，导入的主题和字体不会再被系统还原</string>
     <string name="page_font_workshop">字体工坊</string>
+    <string name="page_font_workshop_summary">调整字体文件，导出成主题字体</string>
     <string name="workshop_open_file">打开字体文件</string>
     <string name="workshop_open_file_summary">支持 TTF、OTF、TTC</string>
     <string name="workshop_from_themes">从主题壁纸中选择</string>
@@ -1385,6 +1408,7 @@
     <string name="columns_4">4 列</string>
     <string name="columns_5">5 列</string>
     <string name="columns_6">6 列</string>
+    <string name="tab_notifications">通知</string>
     <string name="section_notification_shade">通知中心</string>
     <string name="expand_notifications_automatically">自动展开通知</string>
     <string name="expand_notifications_automatically_summary">下拉时直接显示完整内容，焦点通知不受影响</string>
@@ -1458,7 +1482,6 @@
     <string name="switch_data_automatically_during_volte_calls_summary">副卡通话时由它临时提供网络，结束后切回</string>
     <string name="disable_non_data_sim_5g">阻止非上网卡使用 5G</string>
     <string name="disable_non_data_sim_5g_summary">换上网卡时 5G 会跟着换过去。关闭这一项后，两张卡的 5G 状态与上网卡一致</string>
-    <string name="section_share_apps">分享应用</string>
     <string name="share_app_from_launcher">从桌面图标分享安装包</string>
     <string name="share_app_from_launcher_summary">长按图标，在菜单里点「分享安装包」。系统自带的应用更新过才有这一项</string>
     <string name="share_app_item">分享安装包</string>
@@ -1468,7 +1491,6 @@
     <string name="share_app_unreadable">读不到这个应用的安装包</string>
     <string name="share_app_no_space">存储空间不够，打包这个应用需要 %1$s</string>
     <string name="share_app_failed">没能分享这个应用，请再试一次</string>
-    <string name="section_app_icons">应用图标</string>
     <string name="rename_app_icons">修改桌面图标名称</string>
     <string name="rename_app_icons_summary">选一个应用，给它换个名字。重开桌面后，桌面、应用抽屉和最近任务里都会显示新名字。应用有多个图标时，每个图标都用这个名字</string>
     <string name="rename_app_icons_hint">留空则使用应用原来的名字</string>
@@ -1818,6 +1840,7 @@
     <string name="icon_place_status_bar">状态栏</string>
     <string name="icon_place_control_center">控制中心</string>
     <string name="show_icons">显示的图标</string>
+    <string name="page_icon_visibility_summary">选择哪些图标显示，哪些隐藏</string>
     <string name="combined_icon_priority">合并图标优先级</string>
 
     <!-- Restoring a backup -->
@@ -1878,18 +1901,23 @@
     <string name="item_replaced">已替换：%1$s</string>
     <string name="item_removed">已移除：%1$s</string>
     <string name="show_icons_hidden">显示的图标（已隐藏 %1$s 个）</string>
+    <string name="icons_shown_of">显示 %1$s 个，共 %2$s 个</string>
 
     <!-- Home page, feature pages and their sections -->
     <string name="page_status_bar">状态栏</string>
     <string name="page_layout">整体布局</string>
+    <string name="page_layout_summary">整行的大小、位置和边距</string>
     <string name="page_mobile_signal">移动信号</string>
     <string name="page_network_type">5G / 4G 标识</string>
     <string name="page_wifi">Wi-Fi</string>
     <string name="page_tap_gestures">点击手势</string>
+    <string name="page_tap_gestures_summary">单击、双击状态栏空白处做什么</string>
     <string name="page_hyperisland">超级岛</string>
     <string name="page_home_gestures">桌面与手势</string>
     <string name="page_recents">最近任务与负一屏</string>
     <string name="page_floating_windows">小窗</string>
+    <string name="page_home_icons">桌面图标</string>
+    <string name="page_floating_windows_summary">让所有应用都能用，不限制数量</string>
     <string name="page_ai_devices">AI 与互联</string>
     <string name="page_apps">应用与安装</string>
     <string name="page_privacy">隐私与安全</string>
@@ -1902,6 +1930,7 @@
     <string name="not_installed_app">未安装：%1$s</string>
     <string name="not_installed_page">装上之前，这一页的设置没有效果</string>
     <string name="page_install_restrictions">安装限制</string>
+    <string name="page_install_summary">放行改过的、更旧的或签名不同的应用</string>
     <string name="page_ads">隐藏广告</string>
     <string name="page_browser_downloads">浏览器与下载</string>
     <string name="page_anti_fraud">反诈与数据上传</string>
@@ -1909,6 +1938,7 @@
     <string name="page_lock_privacy">锁屏、截屏与剪贴板</string>
     <string name="page_display_sound">显示与声音</string>
     <string name="page_background">后台与性能</string>
+    <string name="page_background_summary">温控、充电、后台应用和耗电排行</string>
     <string name="page_wireless_debugging">无线调试</string>
     <string name="page_calls_messages">通话与短信</string>
     <string name="page_sim_nfc">双卡与 NFC</string>
@@ -1917,7 +1947,7 @@
     <string name="app_vault">负一屏</string>
     <string name="category_status_bar_summary">布局、时间、信号、Wi-Fi、电池、网速</string>
     <string name="category_hyperisland_summary">常驻显示、应用通知、小窗与手势</string>
-    <string name="category_home_gestures_summary">提示线、返回手势、最近任务、负一屏、小窗</string>
+    <string name="category_home_gestures_summary">提示线、返回手势、最近任务、负一屏、小窗、桌面图标</string>
     <string name="category_notifications_summary">通知、气泡、弹幕、控制中心磁贴</string>
     <string name="category_ai_devices_summary">小爱、蓝牙耳机、跨设备、车载、背屏</string>
     <string name="category_apps_summary">安装限制、广告、应用商店、系统更新</string>
@@ -1973,12 +2003,18 @@
     <string name="update_failed_signature">签名与已安装的版本不同，无法覆盖安装</string>
     <string name="update_failed_installer">无法打开应用安装器</string>
     <string name="update_ignore">忽略</string>
+    <string name="update_ignored">已忽略 %1$s</string>
     <string name="home_nothing_pinned">把常用的放在这里</string>
     <string name="home_nothing_pinned_summary">打开一个功能，点右上角的图钉</string>
 
     <!-- Updates -->
-    <string name="update_check">检查更新</string>
+    <string name="update_check">自动检查更新</string>
     <string name="update_check_summary">每天最多向 GitHub 查询一次新版本</string>
+    <string name="update_search">检查新版本</string>
+    <string name="update_searching">正在检查…</string>
+    <string name="update_up_to_date">已是最新</string>
+    <string name="update_found">有新版本</string>
+    <string name="update_search_failed">没查到，请稍后再试</string>
 
     <!-- Announcements, and the request for a star or a donation -->
     <string name="page_announcements">公告</string>
@@ -2159,6 +2195,7 @@
     <string name="mback_home">回到桌面</string>
     <string name="mback_assistant">系统助手</string>
     <string name="mback_tap">轻触</string>
+    <string name="mback_reset_options">恢复以上设置，mBack 保持开启</string>
     <string name="mback_hold">长按</string>
     <string name="mback_haptics">触感反馈</string>
     <string name="mback_preview">试按下方的手势提示线，仅预览，不执行操作</string>
@@ -2372,6 +2409,7 @@
     <string name="key_command_failed">运行失败</string>
     <string name="key_command_no_root">HyperGO 没有 root 权限，命令没有运行</string>
     <string name="ai_key">AI 键</string>
+    <string name="page_ai_key_summary">单击、双击和长按做什么</string>
     <string name="ai_key_missing">没有检测到 AI 键</string>
     <string name="ai_key_missing_summary">下面的设置只在带有 AI 键的手机上生效</string>
     <string name="ai_key_locked">锁屏时</string>

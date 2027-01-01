@@ -219,6 +219,13 @@ class HyperGoPreferences private constructor(private val localPrefs: SharedPrefe
             localPrefs.edit().putString(KEY_IGNORED_UPDATE, value).apply()
         }
 
+    /** Whether the user ever changed a setting of the module. */
+    var hasChangedSettings: Boolean
+        get() = localPrefs.getBoolean(KEY_HAS_CHANGED_SETTINGS, false)
+        set(value) {
+            if (value != hasChangedSettings) localPrefs.edit().putBoolean(KEY_HAS_CHANGED_SETTINGS, value).apply()
+        }
+
     /** Whether a root command has worked before, so that another one does not make a prompt appear. */
     var hasUsedRoot: Boolean
         get() = localPrefs.getBoolean(KEY_HAS_USED_ROOT, false)
@@ -348,6 +355,7 @@ class HyperGoPreferences private constructor(private val localPrefs: SharedPrefe
         private const val KEY_SEEN_ANNOUNCEMENTS = "_hypergo_seen_announcements"
         private const val KEY_SUPPORT_REQUEST = "_hypergo_support_request"
         private const val KEY_HAS_USED_ROOT = "_hypergo_has_used_root"
+        private const val KEY_HAS_CHANGED_SETTINGS = "_hypergo_has_changed_settings"
         private const val KEY_STARS = "_hypergo_stars"
         private const val KEY_STARS_READ = "_hypergo_stars_read"
         private const val KEY_THEME_MODE = "theme_mode"

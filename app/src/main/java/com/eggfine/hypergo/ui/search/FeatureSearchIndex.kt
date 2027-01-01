@@ -8,8 +8,10 @@ import com.eggfine.hypergo.data.AppTheme
 import com.eggfine.hypergo.hook.core.StatusBarCatalog
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
+import com.eggfine.hypergo.ui.HomeCategory
 import com.eggfine.hypergo.ui.HyperGoSubPage
 import com.eggfine.hypergo.ui.HyperGoTab
+import com.eggfine.hypergo.ui.PinnedItem
 import com.eggfine.hypergo.ui.catalog.SettingCatalog
 import com.eggfine.hypergo.ui.catalog.SettingEntry
 import com.eggfine.hypergo.ui.catalog.SettingSwitch
@@ -40,6 +42,8 @@ data class SearchableFeature(
     val tab: HyperGoTab? = null,
     /** Stands for all of [targetPage], which has no row with this title. */
     val opensPage: Boolean = false,
+    /** Opens the sheet with the presets, which no page has. */
+    val opensPresets: Boolean = false,
     /** The themes of the app in which [targetPage] has the row, if not in all. */
     val themes: Set<AppTheme>? = null,
     /** Made from the catalog, see [FeatureSearchIndex.otherSettings]. */
@@ -51,6 +55,9 @@ data class SearchableFeature(
         ownSwitch ?: if (isSwitch) SettingCatalog.find(targetPage, titleRes, titleArgRes, sectionRes)?.switch else null
     }
 
+    /** A page itself and not something on it. The results have these first, in a group of their own. */
+    val isPage: Boolean get() = opensPresets || opensPage && titleRes == targetPage.titleRes
+
     fun title(resources: Resources): String = title(textsOf(resources))
 
     internal fun title(texts: SearchTexts): String =
@@ -60,8 +67,14 @@ data class SearchableFeature(
     fun place(resources: Resources): String = place(textsOf(resources))
 
     internal fun place(texts: SearchTexts): String {
-        val page = texts.get(tab?.labelRes ?: targetPage.titleRes)
-        return (sectionRes ?: placeRes)?.let { texts.get(R.string.setting_group_value, page, texts.get(it)) } ?: page
+        val title = title(texts)
+        // Many pages have a switch with their name, and it says nothing to read that name twice.
+        val path = listOfNotNull(tab?.labelRes ?: targetPage.titleRes, sectionRes ?: placeRes).map { texts.get(it) }.distinct() - title
+        return when (path.size) {
+            0 -> texts.get(HomeCategory.parentOf(targetPage)?.titleRes ?: HyperGoTab.FEATURES.labelRes)
+            1 -> path.single()
+            else -> texts.get(R.string.setting_group_value, path[0], path[1])
+        }
     }
 
     /**
@@ -70,6 +83,11 @@ data class SearchableFeature(
      */
     internal fun rank(tokens: List<String>, words: SearchWords): Int? {
         val title = words.title
+        if (isPage && tokens.all { it in title }) return when {
+            title.split(whitespace) == tokens -> 0
+            title.startsWith(tokens.first()) -> 1
+            else -> 2
+        }
         if (tokens.all { it in title }) return when {
             !isGenerated -> 0
             title.split(whitespace) == tokens -> 1
@@ -99,11 +117,12 @@ private fun textsOf(resources: Resources) = SearchTexts { id, args ->
 internal class SearchWords(val title: String, val rest: String)
 
 private val combiningMarks = Regex("\\p{Mn}+")
+private val hyphens = Regex("[-\u2010\u2011]")
 private val whitespace = Regex("\\s+")
 
-/** Lets a query match without its accents or Arabic hamzas, which are often left out when typing. */
+/** Lets a query match without its accents, Arabic hamzas or the hyphen of Wi-Fi, which are often left out when typing. */
 private fun foldForSearch(text: String): String =
-    Normalizer.normalize(text, Normalizer.Form.NFD).replace(combiningMarks, "").lowercase()
+    Normalizer.normalize(text, Normalizer.Form.NFD).replace(combiningMarks, "").replace(hyphens, "").lowercase()
 
 private fun statusBarSwitch(
     isOn: (StatusBarConfig) -> Boolean,
@@ -159,25 +178,29 @@ object FeatureSearchIndex {
             id = "flyme_suite",
             titleRes = R.string.fly_title,
             keywordsRes = R.string.search_kw_flyme,
-            targetPage = HyperGoSubPage.FLYME
+            targetPage = HyperGoSubPage.FLYME,
+            opensPage = true
         ),
         SearchableFeature(
             id = "flyme_windows",
             titleRes = R.string.fly_window,
             keywordsRes = R.string.search_kw_flyme_windows,
-            targetPage = HyperGoSubPage.FLYME_WINDOWS
+            targetPage = HyperGoSubPage.FLYME_WINDOWS,
+            opensPage = true
         ),
         SearchableFeature(
             id = "alive_wallpaper",
             titleRes = R.string.alive_title,
             keywordsRes = R.string.search_kw_alive,
-            targetPage = HyperGoSubPage.FLYME_ALIVE
+            targetPage = HyperGoSubPage.FLYME_ALIVE,
+            opensPage = true
         ),
         SearchableFeature(
             id = "flyme_icons",
             titleRes = R.string.fly_icons,
             keywordsRes = R.string.search_kw_flyme_icons,
-            targetPage = HyperGoSubPage.FLYME_ICONS
+            targetPage = HyperGoSubPage.FLYME_ICONS,
+            opensPage = true
         ),
         SearchableFeature(
             id = "fly_glyphs",
@@ -211,13 +234,15 @@ object FeatureSearchIndex {
             id = "flyme_rings",
             titleRes = R.string.fly_rings,
             keywordsRes = R.string.search_kw_flyme_rings,
-            targetPage = HyperGoSubPage.FLYME_RINGS
+            targetPage = HyperGoSubPage.FLYME_RINGS,
+            opensPage = true
         ),
         SearchableFeature(
             id = "flyme_tones",
             titleRes = R.string.fly_tones,
             keywordsRes = R.string.search_kw_flyme_tones,
-            targetPage = HyperGoSubPage.FLYME_TONES
+            targetPage = HyperGoSubPage.FLYME_TONES,
+            opensPage = true
         ),
         SearchableFeature(
             id = "fly_corner",
@@ -1335,13 +1360,6 @@ object FeatureSearchIndex {
             keywordsRes = R.string.search_kw_utl_barrage_len,
             targetPage = HyperGoSubPage.NOTIF_CONTROL_CENTER
         ),
-        SearchableFeature(
-            id = "isl4_flashlight_auto",
-            titleRes = R.string.turn_on_flashlight_as_soon,
-            keywordsRes = R.string.search_kw_isl4_flashlight_auto,
-            targetPage = HyperGoSubPage.NOTIF_CONTROL_CENTER,
-            isSwitch = true
-        ),
 
         // GESTURE_BAR
         SearchableFeature(
@@ -1534,6 +1552,21 @@ object FeatureSearchIndex {
             titleRes = R.string.small_screen,
             keywordsRes = R.string.search_kw_small_screen,
             targetPage = HyperGoSubPage.SMALL_SCREEN,
+            isSwitch = true
+        ),
+
+        // HOME_ICONS
+        SearchableFeature(
+            id = "ssn_app_icon_names",
+            titleRes = R.string.rename_app_icons,
+            keywordsRes = R.string.search_kw_ssn_app_icon_names,
+            targetPage = HyperGoSubPage.HOME_ICONS
+        ),
+        SearchableFeature(
+            id = "ssn_share_app",
+            titleRes = R.string.share_app_from_launcher,
+            keywordsRes = R.string.search_kw_ssn_share_app,
+            targetPage = HyperGoSubPage.HOME_ICONS,
             isSwitch = true
         ),
 
@@ -1790,8 +1823,9 @@ object FeatureSearchIndex {
             isSwitch = true
         ),
         SearchableFeature(
-            id = "install_disable_forced_app_link_domain_verification",
-            titleRes = R.string.disable_forced_app_link_domain_verification,
+            id = "sec_usb_a11y",
+            titleRes = R.string.skip_usb_install_blocking_and_accessibility,
+            keywordsRes = R.string.search_kw_sec_usb_a11y,
             targetPage = HyperGoSubPage.INSTALL,
             isSwitch = true
         ),
@@ -2072,6 +2106,12 @@ object FeatureSearchIndex {
 
         // BROWSER
         SearchableFeature(
+            id = "install_disable_forced_app_link_domain_verification",
+            titleRes = R.string.disable_forced_app_link_domain_verification,
+            targetPage = HyperGoSubPage.BROWSER,
+            isSwitch = true
+        ),
+        SearchableFeature(
             id = "brw_block_upd",
             titleRes = R.string.disable_in_app_update_checks,
             keywordsRes = R.string.search_kw_brw_block_upd,
@@ -2276,13 +2316,6 @@ object FeatureSearchIndex {
             isSwitch = true
         ),
         SearchableFeature(
-            id = "sec_usb_a11y",
-            titleRes = R.string.skip_usb_install_blocking_and_accessibility,
-            keywordsRes = R.string.search_kw_sec_usb_a11y,
-            targetPage = HyperGoSubPage.PERMISSIONS,
-            isSwitch = true
-        ),
-        SearchableFeature(
             id = "sec_keep_a11y",
             titleRes = R.string.keep_accessibility_services_on,
             keywordsRes = R.string.search_kw_sec_keep_a11y,
@@ -2393,6 +2426,13 @@ object FeatureSearchIndex {
             id = "utl_mifido_passkey",
             titleRes = R.string.unlock_mi_fido_passkeys_third_party,
             keywordsRes = R.string.search_kw_utl_mifido_passkey,
+            targetPage = HyperGoSubPage.LOCK_PRIVACY,
+            isSwitch = true
+        ),
+        SearchableFeature(
+            id = "isl4_flashlight_auto",
+            titleRes = R.string.turn_on_flashlight_as_soon,
+            keywordsRes = R.string.search_kw_isl4_flashlight_auto,
             targetPage = HyperGoSubPage.LOCK_PRIVACY,
             isSwitch = true
         ),
@@ -2727,19 +2767,6 @@ object FeatureSearchIndex {
 
         // SHARE_SEARCH
         SearchableFeature(
-            id = "ssn_share_app",
-            titleRes = R.string.share_app_from_launcher,
-            keywordsRes = R.string.search_kw_ssn_share_app,
-            targetPage = HyperGoSubPage.SHARE_SEARCH,
-            isSwitch = true
-        ),
-        SearchableFeature(
-            id = "ssn_app_icon_names",
-            titleRes = R.string.rename_app_icons,
-            keywordsRes = R.string.search_kw_ssn_app_icon_names,
-            targetPage = HyperGoSubPage.SHARE_SEARCH
-        ),
-        SearchableFeature(
             id = "ssn_share_xiaoai",
             titleRes = R.string.block_pinned_ask_xiaoai_rear_display,
             keywordsRes = R.string.search_kw_ssn_share_xiaoai,
@@ -2885,7 +2912,7 @@ object FeatureSearchIndex {
         )
     ) + iconSwitches() + appRows()
 
-    val allFeatures: List<SearchableFeature> = writtenRows + otherSettings()
+    val allFeatures: List<SearchableFeature> = writtenRows + otherPages() + otherSettings()
 
     /** The words of all rows, for the language they were made in. */
     @Volatile
@@ -2906,20 +2933,58 @@ object FeatureSearchIndex {
 
     fun search(query: String, resources: Resources): List<SearchableFeature> = search(query, wordsIn(resources))
 
-    /** @param words those of [allFeatures], in their order */
+    /**
+     * What fits [query], the pages first.
+     *
+     * @param words those of [allFeatures], in their order
+     */
     internal fun search(query: String, words: List<SearchWords>): List<SearchableFeature> {
         val tokens = foldForSearch(query).split(whitespace).filter { it.isNotEmpty() }
         if (tokens.isEmpty()) return emptyList()
         return allFeatures
             .mapIndexedNotNull { i, feature -> feature.rank(tokens, words[i])?.let { feature to it } }
-            .sortedBy { (_, rank) -> rank }
+            .sortedWith(compareBy({ (feature, _) -> !feature.isPage }, { (_, rank) -> rank }))
             .map { (feature, _) -> feature }
     }
 
     /** What of [page] can be pinned. */
-    fun onPage(page: HyperGoSubPage): List<SearchableFeature> = writtenRows.filter { it.targetPage == page && it.tab == null }
+    fun onPage(page: HyperGoSubPage): List<SearchableFeature> =
+        writtenRows.filter { it.tab == null && !it.isPage && pageOf(it) == page }
+
+    /** The page that has the row of [feature]. The catalog has the settings of all Flyme pages on the first one. */
+    fun pageOf(feature: SearchableFeature): HyperGoSubPage = feature
+        .takeIf { it.targetPage == HyperGoSubPage.FLYME }
+        ?.let { SettingCatalog.find(it.targetPage, it.titleRes, it.titleArgRes, it.sectionRes) }
+        ?.let(::flymeDestination)
+        ?: feature.targetPage
 
     fun byId(id: String): SearchableFeature? = writtenRows.firstOrNull { it.id == id }
+
+    /** Every page of the features without a row above. */
+    private fun otherPages(): List<SearchableFeature> {
+        val written = writtenRows.filter { it.isPage && it.opensPage }.mapTo(HashSet()) { it.targetPage }
+        return (HomeCategory.entries.map { it.page } + HomeCategory.settingPages - written).distinct().map { page ->
+            SearchableFeature(
+                id = PinnedItem.Page(page).key,
+                titleRes = page.titleRes,
+                targetPage = page,
+                keywordsRes = otherNamesOf(page),
+                opensPage = true,
+                isGenerated = true
+            )
+        }
+    }
+
+    /** What people call a page whose name they may not know. */
+    @StringRes
+    private fun otherNamesOf(page: HyperGoSubPage): Int? = when (page) {
+        HyperGoSubPage.CLOCK -> R.string.search_kw_clock_en
+        HyperGoSubPage.WIFI -> R.string.search_kw_wifi_custom
+        HyperGoSubPage.HYPERISLAND -> R.string.search_kw_island_wl
+        HyperGoSubPage.GESTURE_BAR -> R.string.search_kw_nav_hide_bar
+        HyperGoSubPage.ICON_VISIBILITY -> R.string.search_kw_icon_visibility
+        else -> null
+    }
 
     /** Every setting without a row above, to be found by its title. */
     private fun otherSettings(): List<SearchableFeature> {
@@ -3115,6 +3180,14 @@ object FeatureSearchIndex {
             tab = HyperGoTab.SETTINGS
         ),
         SearchableFeature(
+            id = "app_presets",
+            titleRes = R.string.recommended_presets,
+            keywordsRes = R.string.search_kw_presets,
+            targetPage = HyperGoSubPage.MODIFIED,
+            tab = HyperGoTab.FEATURES,
+            opensPresets = true
+        ),
+        SearchableFeature(
             id = "app_changed_settings",
             titleRes = R.string.page_modified_settings,
             targetPage = HyperGoSubPage.MODIFIED,
@@ -3128,6 +3201,13 @@ object FeatureSearchIndex {
             targetPage = HyperGoSubPage.ANNOUNCEMENTS,
             tab = HyperGoTab.ABOUT,
             opensPage = true
+        ),
+        SearchableFeature(
+            id = "app_update_search",
+            titleRes = R.string.update_search,
+            keywordsRes = R.string.search_kw_app_update_check,
+            targetPage = HyperGoSubPage.UPDATER,
+            tab = HyperGoTab.ABOUT
         ),
         SearchableFeature(
             id = "app_github",

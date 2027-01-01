@@ -55,20 +55,26 @@
     <string name="power_user_status_bar_preset">자세한 상태 표시줄</string>
     <string name="power_user_status_bar_preset_summary">초, 실시간 네트워크 속도, 배터리 정보를 표시합니다</string>
     <string name="page_icon_arrangement">아이콘 배치</string>
+    <string name="page_icon_arrangement_summary">순서, 왼쪽 배치, 합쳐서 표시</string>
     <string name="wifi_icon">Wi-Fi 아이콘</string>
     <string name="battery">배터리</string>
     <string name="network_speed">네트워크 속도</string>
     <string name="notifications_and_control_center">알림 및 제어 센터</string>
     <string name="page_hyperai_taplus">XiaoAi 및 Taplus</string>
+    <string name="page_hyper_ai_summary">화면 인식, AI 글쓰기, 검색, 브라우저</string>
     <string name="carwith">CarWith</string>
     <string name="hyperconnect">HyperConnect</string>
+    <string name="page_hyper_connect_summary">앱 이어서 사용, 화면 전송, Apple 기기</string>
     <string name="package_installer">패키지 설치 프로그램</string>
+    <string name="page_package_installer_summary">설치 화면의 검사, 네트워크, 출처</string>
     <string name="page_app_store">Xiaomi 앱 스토어</string>
     <string name="xiaomi_browser">Xiaomi 브라우저</string>
     <string name="themes">테마</string>
     <string name="messages_and_contacts">메시지 및 연락처</string>
     <string name="page_settings_app">설정 앱</string>
+    <string name="page_system_settings_summary">HyperGO 항목과 숨겨진 옵션</string>
     <string name="page_my_device">‘내 기기’ 페이지</string>
+    <string name="page_my_device_summary">설정 앱의 기기 이름, 배경, 카드</string>
     <string name="my_device_custom">‘내 기기’ 페이지 꾸미기</string>
     <string name="my_device_custom_summary">시스템 설정에서 HyperOS 로고가 있는 페이지입니다. 다시 열면 변경 사항이 보입니다</string>
     <string name="my_device_open">페이지 열기</string>
@@ -161,6 +167,7 @@
     <string name="device_token_kernel">커널 버전</string>
     <string name="device_token_patch">보안 패치</string>
     <string name="page_share_search">공유 시트 및 통합 검색</string>
+    <string name="page_share_search_summary">공유 시트, 텍스트 선택 메뉴, 검색 엔진</string>
     <string name="scopes_and_hot_reload">적용 범위 및 핫 리로드</string>
     <string name="scope_systemui_control_center">시스템 UI 및 제어 센터</string>
     <string name="system_launcher_and_navigation">시스템 런처 및 내비게이션</string>
@@ -451,13 +458,16 @@
 
     <!-- Features screen -->
     <string name="search_results">검색 결과</string>
+    <string name="search_result_pages">페이지</string>
     <string name="search_no_results">“%1$s” 검색 결과가 없습니다</string>
     <string name="search_no_results_summary">HyperIsland, 녹음, 공유 등 다른 검색어로 시도해 보세요</string>
-    <string name="search_results_count">검색 결과(%1$s)</string>
+    <string name="search_settings_count">설정(%1$s)</string>
     <string name="search_results_limited">처음 %1$s개만 표시됩니다. 더 입력하면 범위를 좁힐 수 있습니다</string>
     <string name="search_placeholder">설정 검색</string>
     <string name="recent_pages">최근 사용</string>
     <string name="suggested_pages">자주 쓰는 페이지</string>
+    <string name="home_presets">프리셋으로 시작하기</string>
+    <string name="home_presets_summary">잘 어울리는 설정을 한 번에 켭니다</string>
     <string name="pinned_items">고정됨</string>
     <string name="pin_to_home">첫 화면에 고정</string>
     <string name="unpin_from_home">첫 화면 고정 해제</string>
@@ -479,7 +489,9 @@
     <string name="row_right_margin">전체 오른쪽 여백</string>
     <string name="row_right_margin_summary">화면 오른쪽 가장자리까지의 거리를 조절하며 잠금 화면에도 적용됩니다. 카메라와 마이크 사용을 알리는 점을 위해 12dp는 남겨 둡니다</string>
     <string name="page_dual_row">두 줄</string>
+    <string name="page_dual_row_summary">시간, 알림, 아이콘을 두 줄로 배치</string>
     <string name="fused_icon">통합 아이콘</string>
+    <string name="page_fused_icon_summary">배터리, 신호, Wi-Fi를 아이콘 하나로</string>
     <string name="fused_icon_summary">배터리, Wi-Fi, 두 SIM 신호를 하나의 아이콘으로 배터리 자리에 표시합니다</string>
     <string name="row_item_in_fused_icon">%1$s(통합됨)</string>
     <string name="dual_row_fused_hint">통합 아이콘은 두 줄 높이로 항상 끝에 있습니다. 해당 페이지에서 한 줄로 바꿀 수 있습니다</string>
@@ -738,6 +750,7 @@
     <string name="hide_vowifi">VoWiFi 아이콘 숨기기</string>
     <string name="hide_hd_call_icon">HD 통화 아이콘 숨기기</string>
     <string name="two_row_stacked_signal">2단 신호</string>
+    <string name="page_stacked_signal_summary">두 SIM의 신호를 위아래로 겹쳐 표시</string>
     <string name="enable_stacked_signal_icon">2단 신호 아이콘 표시</string>
     <string name="icon_style">아이콘 스타일</string>
     <string name="import_single_sim_svg">단일 SIM SVG 가져오기</string>
@@ -783,6 +796,7 @@
     <string name="inside_percentage_font_size">내부 백분율 글꼴 크기</string>
     <string name="percent_sign_vertical_offset">퍼센트 기호 세로 위치</string>
     <string name="live_battery_info_temperature_current_power">실시간 하드웨어 정보</string>
+    <string name="page_battery_info_summary">온도, 전류, 전력</string>
     <string name="show_live_battery_info_in_status">상태 표시줄에 실시간 하드웨어 정보 표시</string>
     <string name="temperature_c">온도(°C)</string>
     <string name="temperature_source">온도 소스</string>
@@ -833,8 +847,10 @@
     <string name="ignore_system_icon_hiding">시스템 설정에서 숨긴 아이콘 표시</string>
     <string name="ignore_system_icon_hiding_summary">HyperOS는 기본적으로 알람 아이콘과 연결된 휴대전화, 태블릿, 컴퓨터, TV, 차량, 스피커, 글라스, 카메라 아이콘을 숨깁니다</string>
     <string name="icon_hidden_by_system">시스템에서 숨긴 아이콘입니다. 탭하면 표시됩니다</string>
+    <string name="icon_never_in_control_center">제어 센터에는 이 아이콘이 표시되지 않습니다</string>
     <string name="setting_was_turned_on">‘%1$s’을(를) 켰습니다</string>
     <string name="maximum_notification_icons">최대 알림 아이콘 수</string>
+    <string name="section_notification_icons">알림 아이콘</string>
     <string name="notif_icons_off">시스템에서 알림 아이콘을 표시하지 않도록 설정됨</string>
     <string name="notif_icons_off_summary">그래서 아래의 알림 아이콘 설정이 적용되지 않습니다. 탭하여 시스템 설정을 열고 ‘아이콘 표시 맞춤설정’에서 ‘알림 아이콘 표시 수량’을 변경하세요</string>
     <string name="notif_two_lines">알림 아이콘을 두 줄로</string>
@@ -956,11 +972,11 @@
     <string name="block_mitrustservice_status_reports_summary">기기 보안을 확인하는 Xiaomi 서비스가 작동하지 않을 수 있습니다</string>
     <string name="block_xiaomi_analytics_and_onetrack_telemetry">사용 데이터 업로드 차단</string>
     <string name="block_xiaomi_analytics_and_onetrack_telemetry_summary">내장 통계 구성요소가 더 이상 데이터를 수집하거나 업로드하지 않습니다</string>
-    <string name="permission_and_install_blocking">권한 및 설치</string>
+    <string name="permission_and_install_blocking">권한</string>
     <string name="skip_5_s_10_s_high">고위험 작업 카운트다운 숨기기</string>
     <string name="skip_5_s_10_s_high_summary">접근성, USB 디버깅 등을 허용할 때 5~10초를 기다리지 않아도 됩니다</string>
     <string name="skip_usb_install_blocking_and_accessibility">확인 없이 USB 설치 허용</string>
-    <string name="skip_usb_install_blocking_and_accessibility_summary">Xiaomi 계정도 필요하지 않습니다</string>
+    <string name="skip_usb_install_blocking_and_accessibility_summary">보안 앱이 확인을 요청하면 자동으로 허용합니다. 개발자 옵션의 “USB를 통해 설치”도 Xiaomi 계정 없이 켤 수 있습니다</string>
     <string name="keep_accessibility_services_on">접근성 서비스를 켠 상태로 유지</string>
     <string name="keep_accessibility_services_on_summary">직접 켠 서비스를 시스템이 더 이상 끄지 않습니다</string>
     <string name="block_app_launch_confirmation_dialogs">앱 실행 확인 대화상자 숨기기</string>
@@ -1017,15 +1033,17 @@
     <string name="bypass_permission_and_shared_signature_checks_summary">사용자 지정 권한과 공유 사용자 ID의 서명을 더 이상 확인하지 않습니다</string>
     <string name="remove_low_target_sdk_limit">아주 오래된 앱 설치 허용</string>
     <string name="remove_low_target_sdk_limit_summary">Android가 초기 버전용으로 만든 앱을 더 이상 거부하지 않습니다</string>
-    <string name="app_installs_and_default_links">설치 및 열기</string>
+    <string name="app_installs_and_default_links">설치 및 제거</string>
     <string name="use_native_android_installer">순정 Android 설치 프로그램 사용</string>
     <string name="use_native_android_installer_summary">휴대전화를 재부팅하면 적용됩니다</string>
     <string name="allow_uninstalling_or_clearing_protected_system">보호된 시스템 앱 제거 허용</string>
     <string name="allow_uninstalling_or_clearing_protected_system_summary">앱 데이터 삭제도 허용합니다</string>
     <string name="bypass_adb_and_shell_install_checks">확인 없이 ADB 설치 허용</string>
-    <string name="bypass_adb_and_shell_install_checks_summary">adb install을 실행해도 휴대전화에서 더 이상 확인을 요청하지 않습니다</string>
+    <string name="bypass_adb_and_shell_install_checks_summary">adb install을 실행할 때 시스템이 더 이상 검사하지 않으므로 휴대전화에서도 확인을 요청하지 않습니다</string>
+    <string name="section_install_from_computer">컴퓨터에서 설치</string>
     <string name="disable_forced_app_link_domain_verification">모든 앱에서 웹 링크 열기 허용</string>
     <string name="disable_forced_app_link_domain_verification_summary">링크가 더 이상 공식 앱에 묶이지 않아 브라우저나 다른 앱을 선택할 수 있습니다</string>
+    <string name="section_web_links">웹 링크</string>
     <string name="scope_screenshot">시스템 스크린샷</string>
     <string name="screenshot_hide_status_bar">스크린샷에서 상태 표시줄 숨기기</string>
     <string name="screenshot_hide_status_bar_summary">전체 화면 캡처 시 이미지 크기를 유지하고 상태 표시줄을 숨깁니다</string>
@@ -1128,6 +1146,7 @@
     <string name="lock_static_ip">고정 IP 설정</string>
     <string name="disable_random_mac_summary_short">기기 고정 MAC을 사용하여 IP 충돌을 줄입니다</string>
     <string name="gesture_bar_full_screen_and_floating">제스처 바</string>
+    <string name="page_gesture_bar_summary">숨기기, 크기, 색상, 애니메이션</string>
     <string name="hide_bottom_gesture_bar">하단 제스처 바 숨기기</string>
     <string name="hide_bottom_gesture_bar_summary">스와이프 제스처는 계속 작동합니다</string>
     <string name="gesture_bar_lift">위로 쓸 때 막대가 따라 움직임</string>
@@ -1143,6 +1162,7 @@
     <string name="remove_floating_window_limit_summary">시스템은 세 번째 창을 열면 하나를 닫습니다. 많이 열수록 메모리를 더 사용합니다</string>
     <string name="keep_docked_floating_windows_running">가장자리에 붙인 플로팅 창 계속 실행</string>
     <string name="keep_docked_floating_windows_running_summary">화면 가장자리에 붙여도 일시중지되지 않습니다. 배터리를 더 사용합니다</string>
+    <string name="section_other_window_settings">기타 플로팅 창 설정</string>
     <string name="custom_navigation_bar_height">사용자 지정 제스처 바 영역 높이</string>
     <string name="custom_gesture_bar_size_and_opacity">사용자 지정 제스처 바 크기 및 불투명도</string>
     <string name="gesture_bar_width">제스처 바 너비</string>
@@ -1153,7 +1173,9 @@
     <string name="gesture_bar_color_on_dark_backgrounds">어두운 배경의 제스처 바 색상</string>
     <string name="gesture_bar_color_on_light_backgrounds">밝은 배경의 제스처 바 색상</string>
     <string name="back_gesture_area_and_haptics">뒤로 가기 제스처</string>
+    <string name="page_back_gesture_summary">반응 영역, 거리, 진동</string>
     <string name="small_screen">한 손 작은 화면</string>
+    <string name="page_small_screen_summary">화면 전체를 아래쪽 모서리로 축소</string>
     <string name="small_screen_summary">제스처 바를 아래로 쓸면 화면이 아래 모서리로 작아집니다. 빈 곳을 누르면 돌아갑니다</string>
     <string name="small_screen_replaces">지금은 ‘%1$s’이(가) 이 제스처를 사용합니다. 이 항목을 켜면 꺼집니다</string>
     <string name="small_screen_side">위치</string>
@@ -1253,6 +1275,7 @@
     <string name="restore_local_theme_import_button">로컬 테마 가져오기 버튼 표시</string>
     <string name="restore_local_theme_import_button_summary">마이 페이지에서 .mtz 테마 패키지를 가져올 수 있으며, 가져온 테마와 글꼴을 시스템이 되돌리지 않습니다</string>
     <string name="page_font_workshop">글꼴 공방</string>
+    <string name="page_font_workshop_summary">글꼴 파일을 조정해 테마 글꼴로 내보내기</string>
     <string name="workshop_open_file">글꼴 파일 열기</string>
     <string name="workshop_open_file_summary">TTF, OTF, TTC 지원</string>
     <string name="workshop_from_themes">테마에 가져온 글꼴</string>
@@ -1385,6 +1408,7 @@
     <string name="columns_4">4열</string>
     <string name="columns_5">5열</string>
     <string name="columns_6">6열</string>
+    <string name="tab_notifications">알림</string>
     <string name="section_notification_shade">알림창</string>
     <string name="expand_notifications_automatically">알림 자동 펼치기</string>
     <string name="expand_notifications_automatically_summary">알림창을 열면 전체 내용을 바로 표시합니다. 포커스 알림은 그대로 유지됩니다</string>
@@ -1458,7 +1482,6 @@
     <string name="switch_data_automatically_during_volte_calls_summary">보조 SIM으로 통화하는 동안 해당 SIM의 데이터를 사용하고, 통화가 끝나면 원래 SIM으로 돌아갑니다</string>
     <string name="disable_non_data_sim_5g">데이터를 사용하지 않는 SIM의 5G 차단</string>
     <string name="disable_non_data_sim_5g_summary">데이터 SIM을 바꾸면 5G도 함께 옮겨집니다. 이 항목을 끄면 두 SIM의 5G가 데이터 SIM과 같은 상태가 됩니다</string>
-    <string name="section_share_apps">앱 공유</string>
     <string name="share_app_from_launcher">홈 화면 아이콘에서 설치 파일 공유</string>
     <string name="share_app_from_launcher_summary">아이콘을 길게 누르고 메뉴에서 “설치 파일 공유”를 누르세요. 시스템에 기본으로 포함된 앱에는 업데이트한 뒤에만 표시됩니다</string>
     <string name="share_app_item">설치 파일 공유</string>
@@ -1468,7 +1491,6 @@
     <string name="share_app_unreadable">이 앱의 설치 파일을 읽을 수 없습니다</string>
     <string name="share_app_no_space">저장 공간이 부족합니다. 이 앱을 묶으려면 %1$s가 필요합니다</string>
     <string name="share_app_failed">앱을 공유하지 못했습니다. 다시 시도하세요</string>
-    <string name="section_app_icons">앱 아이콘</string>
     <string name="rename_app_icons">앱 아이콘 이름 바꾸기</string>
     <string name="rename_app_icons_summary">앱을 고르고 다른 이름을 입력하세요. 런처를 재시작하면 홈 화면, 앱 서랍, 최근 앱에 새 이름이 표시됩니다. 아이콘이 여러 개인 앱은 모든 아이콘에 같은 이름이 표시됩니다</string>
     <string name="rename_app_icons_hint">비워 두면 앱의 원래 이름을 사용합니다</string>
@@ -1818,6 +1840,7 @@
     <string name="icon_place_status_bar">상태 표시줄</string>
     <string name="icon_place_control_center">제어 센터</string>
     <string name="show_icons">표시되는 아이콘</string>
+    <string name="page_icon_visibility_summary">표시할 아이콘과 숨길 아이콘 선택</string>
     <string name="combined_icon_priority">통합 아이콘 우선순위</string>
 
     <!-- Restoring a backup -->
@@ -1878,18 +1901,23 @@
     <string name="item_replaced">교체됨: %1$s</string>
     <string name="item_removed">삭제됨: %1$s</string>
     <string name="show_icons_hidden">표시되는 아이콘(%1$s개 숨김)</string>
+    <string name="icons_shown_of">%2$s개 중 %1$s개 표시</string>
 
     <!-- Home page, feature pages and their sections -->
     <string name="page_status_bar">상태 표시줄</string>
     <string name="page_layout">레이아웃</string>
+    <string name="page_layout_summary">줄 전체의 크기, 위치, 여백</string>
     <string name="page_mobile_signal">모바일 신호</string>
     <string name="page_network_type">5G / 4G 라벨</string>
     <string name="page_wifi">Wi-Fi</string>
     <string name="page_tap_gestures">탭 제스처</string>
+    <string name="page_tap_gestures_summary">상태 표시줄을 한 번 또는 두 번 누를 때의 동작</string>
     <string name="page_hyperisland">HyperIsland</string>
     <string name="page_home_gestures">홈 화면 및 제스처</string>
     <string name="page_recents">최근 앱 및 앱 볼트</string>
     <string name="page_floating_windows">플로팅 창</string>
+    <string name="page_home_icons">홈 화면 아이콘</string>
+    <string name="page_floating_windows_summary">모든 앱에 허용하고 개수를 제한하지 않음</string>
     <string name="page_ai_devices">AI 및 기기 연결</string>
     <string name="page_apps">앱 및 설치</string>
     <string name="page_privacy">개인정보 보호 및 보안</string>
@@ -1902,6 +1930,7 @@
     <string name="not_installed_app">설치되지 않음: %1$s</string>
     <string name="not_installed_page">설치하기 전에는 이 페이지의 설정이 적용되지 않습니다</string>
     <string name="page_install_restrictions">설치 제한</string>
+    <string name="page_install_summary">수정되었거나 오래되었거나 서명이 다른 앱 허용</string>
     <string name="page_ads">광고 숨기기</string>
     <string name="page_browser_downloads">브라우저 및 다운로드</string>
     <string name="page_anti_fraud">사기 방지 및 데이터 업로드</string>
@@ -1909,6 +1938,7 @@
     <string name="page_lock_privacy">잠금, 스크린샷 및 클립보드</string>
     <string name="page_display_sound">화면 및 소리</string>
     <string name="page_background">백그라운드 및 성능</string>
+    <string name="page_background_summary">발열 제한, 충전, 백그라운드 앱, 배터리 사용량</string>
     <string name="page_wireless_debugging">무선 디버깅</string>
     <string name="page_calls_messages">통화 및 메시지</string>
     <string name="page_sim_nfc">듀얼 SIM 및 NFC</string>
@@ -1917,7 +1947,7 @@
     <string name="app_vault">앱 볼트</string>
     <string name="category_status_bar_summary">레이아웃, 시계, 신호, Wi-Fi, 배터리, 네트워크 속도</string>
     <string name="category_hyperisland_summary">상시 표시, 앱 알림, 플로팅 창</string>
-    <string name="category_home_gestures_summary">제스처 바, 뒤로 가기 제스처, 최근 앱, 앱 볼트, 플로팅 창</string>
+    <string name="category_home_gestures_summary">제스처 바, 뒤로 가기 제스처, 최근 앱, 앱 볼트, 플로팅 창, 아이콘</string>
     <string name="category_notifications_summary">알림, 버블, 흐르는 알림, 제어 센터 타일</string>
     <string name="category_ai_devices_summary">XiaoAi, 블루투스 헤드셋, 다른 기기, 차량, 후면 디스플레이</string>
     <string name="category_apps_summary">설치 제한, 광고, 앱 스토어, 시스템 업데이트</string>
@@ -1973,12 +2003,18 @@
     <string name="update_failed_signature">설치된 버전과 서명이 달라 덮어쓸 수 없습니다</string>
     <string name="update_failed_installer">설치 프로그램을 열 수 없습니다</string>
     <string name="update_ignore">무시</string>
+    <string name="update_ignored">%1$s을(를) 무시했습니다</string>
     <string name="home_nothing_pinned">자주 쓰는 항목을 여기에</string>
     <string name="home_nothing_pinned_summary">기능을 열고 위쪽의 핀을 누르세요</string>
 
     <!-- Updates -->
-    <string name="update_check">업데이트 확인</string>
+    <string name="update_check">업데이트 자동 확인</string>
     <string name="update_check_summary">하루에 최대 한 번 GitHub에서 새 버전을 확인합니다</string>
+    <string name="update_search">새 버전 확인</string>
+    <string name="update_searching">확인 중…</string>
+    <string name="update_up_to_date">최신 버전</string>
+    <string name="update_found">새 버전 있음</string>
+    <string name="update_search_failed">확인하지 못했습니다. 나중에 다시 시도하세요</string>
 
     <!-- Announcements, and the request for a star or a donation -->
     <string name="page_announcements">공지</string>
@@ -2159,6 +2195,7 @@
     <string name="mback_home">홈 화면으로 이동</string>
     <string name="mback_assistant">시스템 어시스턴트</string>
     <string name="mback_tap">탭</string>
+    <string name="mback_reset_options">위 설정 초기화, mBack은 켜진 상태 유지</string>
     <string name="mback_hold">길게 누르기</string>
     <string name="mback_haptics">햅틱 피드백</string>
     <string name="mback_preview">아래 제스처 바를 눌러 보세요. 동작은 실행되지 않습니다</string>
@@ -2372,6 +2409,7 @@
     <string name="key_command_failed">실패</string>
     <string name="key_command_no_root">HyperGO에 root 권한이 없어 명령을 실행하지 못했습니다</string>
     <string name="ai_key">AI 키</string>
+    <string name="page_ai_key_summary">한 번, 두 번, 길게 누를 때의 동작</string>
     <string name="ai_key_missing">AI 키를 찾을 수 없음</string>
     <string name="ai_key_missing_summary">아래 설정은 AI 키가 있는 휴대폰에서만 적용됩니다</string>
     <string name="ai_key_locked">잠금 상태</string>

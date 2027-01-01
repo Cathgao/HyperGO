@@ -55,20 +55,26 @@
     <string name="power_user_status_bar_preset">شريط حالة مفصّل</string>
     <string name="power_user_status_bar_preset_summary">يعرض الثواني وسرعة الشبكة المباشرة ومعلومات البطارية</string>
     <string name="page_icon_arrangement">تنسيق الرموز</string>
+    <string name="page_icon_arrangement_summary">الترتيب، والرموز على اليسار، ودمج الرموز</string>
     <string name="wifi_icon">رمز Wi-Fi</string>
     <string name="battery">البطارية</string>
     <string name="network_speed">سرعة الشبكة</string>
     <string name="notifications_and_control_center">الإشعارات ومركز التحكم</string>
     <string name="page_hyperai_taplus">ميزات XiaoAi وTaplus</string>
+    <string name="page_hyper_ai_summary">التعرّف على الشاشة والكتابة بالذكاء الاصطناعي والبحث والمتصفح</string>
     <string name="carwith">CarWith</string>
     <string name="hyperconnect">HyperConnect</string>
+    <string name="page_hyper_connect_summary">نقل التطبيقات والبث وأجهزة Apple</string>
     <string name="package_installer">أداة تثبيت الحزم</string>
+    <string name="page_package_installer_summary">الفحص والاتصال بالشبكة والمصدر في أداة التثبيت</string>
     <string name="page_app_store">متجر تطبيقات Xiaomi</string>
     <string name="xiaomi_browser">متصفح Xiaomi</string>
     <string name="themes">السمات</string>
     <string name="messages_and_contacts">الرسائل وجهات الاتصال</string>
     <string name="page_settings_app">تطبيق الإعدادات</string>
+    <string name="page_system_settings_summary">مدخل HyperGO والخيارات المخفية</string>
     <string name="page_my_device">صفحة «جهازي»</string>
+    <string name="page_my_device_summary">اسم الجهاز والخلفية والبطاقات في الإعدادات</string>
     <string name="my_device_custom">تخصيص صفحة «جهازي»</string>
     <string name="my_device_custom_summary">الصفحة التي تحمل شعار HyperOS في إعدادات النظام. أعد فتحها لرؤية التغييرات</string>
     <string name="my_device_open">فتح الصفحة</string>
@@ -161,6 +167,7 @@
     <string name="device_token_kernel">إصدار النواة</string>
     <string name="device_token_patch">تصحيح الأمان</string>
     <string name="page_share_search">لوحة المشاركة والبحث الشامل</string>
+    <string name="page_share_search_summary">لوحة المشاركة وقائمة تحديد النص ومحركات البحث</string>
     <string name="scopes_and_hot_reload">النطاقات وإعادة التحميل الفورية</string>
     <string name="scope_systemui_control_center">واجهة النظام ومركز التحكم</string>
     <string name="system_launcher_and_navigation">مشغّل النظام والتنقل</string>
@@ -451,13 +458,16 @@
 
     <!-- Features screen -->
     <string name="search_results">نتائج البحث</string>
+    <string name="search_result_pages">الصفحات</string>
     <string name="search_no_results">لا توجد نتائج عن «⁨%1$s⁩»</string>
     <string name="search_no_results_summary">جرّب كلمة أخرى، مثل HyperIsland أو التسجيل أو المشاركة</string>
-    <string name="search_results_count">نتائج البحث (⁨%1$s⁩)</string>
+    <string name="search_settings_count">الإعدادات (⁨%1$s⁩)</string>
     <string name="search_results_limited">تُعرض أول ⁨%1$s⁩ نتيجة فقط. اكتب المزيد لتضييق البحث</string>
     <string name="search_placeholder">البحث في الإعدادات</string>
     <string name="recent_pages">المستخدمة مؤخرًا</string>
     <string name="suggested_pages">صفحات للبدء</string>
+    <string name="home_presets">ابدأ بإعداد مسبق</string>
+    <string name="home_presets_summary">إعدادات متناسقة تُفعَّل دفعة واحدة</string>
     <string name="pinned_items">المثبّتة</string>
     <string name="pin_to_home">التثبيت في الصفحة الرئيسية</string>
     <string name="unpin_from_home">إلغاء التثبيت من الصفحة الرئيسية</string>
@@ -479,7 +489,9 @@
     <string name="row_right_margin">الهامش الأيمن للصف</string>
     <string name="row_right_margin_summary">يغيّر المسافة إلى الحافة اليمنى للشاشة، وعلى شاشة القفل أيضًا. عند الاقتراب الشديد من الحافة قد تُخفي الزوايا المستديرة جزءًا من المحتوى</string>
     <string name="page_dual_row">صفّان</string>
+    <string name="page_dual_row_summary">الوقت والإشعارات والرموز على سطرين</string>
     <string name="fused_icon">أيقونة مدمجة</string>
+    <string name="page_fused_icon_summary">البطارية والإشارة وWi-Fi في رمز واحد</string>
     <string name="fused_icon_summary">البطارية وWi-Fi وإشارة الشريحتين في أيقونة واحدة مكان البطارية</string>
     <string name="row_item_in_fused_icon">%1$s (مدمجة)</string>
     <string name="dual_row_fused_hint">الأيقونة المدمجة بارتفاع السطرين ودائمًا عند الطرف. يمكن جعلها في سطر واحد من صفحتها</string>
@@ -738,6 +750,7 @@
     <string name="hide_vowifi">إخفاء رمز VoWiFi</string>
     <string name="hide_hd_call_icon">إخفاء رمز مكالمات HD</string>
     <string name="two_row_stacked_signal">إشارة بصفين</string>
+    <string name="page_stacked_signal_summary">إشارتا الشريحتين، إحداهما فوق الأخرى</string>
     <string name="enable_stacked_signal_icon">إظهار رمز إشارة بصفين</string>
     <string name="icon_style">نمط الرمز</string>
     <string name="import_single_sim_svg">استيراد SVG لشريحة واحدة</string>
@@ -783,6 +796,7 @@
     <string name="inside_percentage_font_size">حجم خط النسبة الداخلية</string>
     <string name="percent_sign_vertical_offset">موضع علامة النسبة العمودي</string>
     <string name="live_battery_info_temperature_current_power">معلومات الأجهزة المباشرة</string>
+    <string name="page_battery_info_summary">درجة الحرارة والتيار والطاقة</string>
     <string name="show_live_battery_info_in_status">إظهار معلومات الأجهزة المباشرة في شريط الحالة</string>
     <string name="temperature_c">الحرارة (℃)</string>
     <string name="temperature_source">مصدر الحرارة</string>
@@ -833,8 +847,10 @@
     <string name="ignore_system_icon_hiding">إظهار الرموز المخفية في إعدادات النظام</string>
     <string name="ignore_system_icon_hiding_summary">يخفي HyperOS افتراضيًا رمز المنبه ورموز الأجهزة المرتبطة: الهاتف والجهاز اللوحي والكمبيوتر والتلفزيون والسيارة ومكبر الصوت والنظارات والكاميرا</string>
     <string name="icon_hidden_by_system">يخفيه النظام. اضغط لإظهاره</string>
+    <string name="icon_never_in_control_center">لا يعرض مركز التحكم هذا الرمز أبدًا</string>
     <string name="setting_was_turned_on">تم تشغيل «%1$s»</string>
     <string name="maximum_notification_icons">الحد الأقصى لرموز الإشعارات</string>
+    <string name="section_notification_icons">رموز الإشعارات</string>
     <string name="notif_icons_off">النظام مضبوط على عدم عرض أيقونات الإشعارات</string>
     <string name="notif_icons_off_summary">لذلك لا تأثير لإعدادات أيقونات الإشعارات أدناه. اضغط لفتح إعدادات النظام، ثم غيّر «عدد أيقونات الإشعارات المعروضة» ضمن «تخصيص عرض الأيقونات».</string>
     <string name="notif_two_lines">أيقونات الإشعارات في سطرين</string>
@@ -956,11 +972,11 @@
     <string name="block_mitrustservice_status_reports_summary">قد تتوقف خدمات Xiaomi التي تتحقق من أمان الجهاز عن العمل</string>
     <string name="block_xiaomi_analytics_and_onetrack_telemetry">منع رفع بيانات الاستخدام</string>
     <string name="block_xiaomi_analytics_and_onetrack_telemetry_summary">لا يجمع مكوّن الإحصاءات المدمج البيانات ولا يرفعها</string>
-    <string name="permission_and_install_blocking">الأذونات والتثبيت</string>
+    <string name="permission_and_install_blocking">الأذونات</string>
     <string name="skip_5_s_10_s_high">إخفاء العد التنازلي للإجراءات عالية المخاطر</string>
     <string name="skip_5_s_10_s_high_summary">لا انتظار من 5 إلى 10 ثوانٍ عند السماح بتسهيل الاستخدام أو تصحيح أخطاء USB وما شابههما</string>
     <string name="skip_usb_install_blocking_and_accessibility">السماح بالتثبيت عبر USB دون تأكيد</string>
-    <string name="skip_usb_install_blocking_and_accessibility_summary">لا يلزم أيضًا حساب Xiaomi</string>
+    <string name="skip_usb_install_blocking_and_accessibility_summary">عندما يطلب تطبيق الأمان التأكيد، يُسمح بالتثبيت تلقائيًا. ويمكن تفعيل «التثبيت عبر USB» في خيارات المطوّر دون حساب Xiaomi</string>
     <string name="keep_accessibility_services_on">إبقاء خدمات تسهيل الاستخدام مفعّلة</string>
     <string name="keep_accessibility_services_on_summary">لن يوقف النظام الخدمات التي فعّلتها</string>
     <string name="block_app_launch_confirmation_dialogs">إخفاء تأكيد فتح التطبيقات</string>
@@ -1017,15 +1033,17 @@
     <string name="bypass_permission_and_shared_signature_checks_summary">لا يتم التحقق من التوقيع للأذونات المخصصة ومعرّفات المستخدم المشتركة</string>
     <string name="remove_low_target_sdk_limit">السماح بالتطبيقات القديمة جدًا</string>
     <string name="remove_low_target_sdk_limit_summary">لا يرفض النظام التطبيقات المصممة لإصدارات Android المبكرة</string>
-    <string name="app_installs_and_default_links">التثبيت والفتح</string>
+    <string name="app_installs_and_default_links">التثبيت وإلغاء التثبيت</string>
     <string name="use_native_android_installer">استخدام أداة تثبيت Android الأصلية</string>
     <string name="use_native_android_installer_summary">يسري بعد إعادة تشغيل الهاتف</string>
     <string name="allow_uninstalling_or_clearing_protected_system">السماح بإزالة تطبيقات النظام المحمية</string>
     <string name="allow_uninstalling_or_clearing_protected_system_summary">ويسمح أيضًا بمحو بياناتها</string>
     <string name="bypass_adb_and_shell_install_checks">السماح بالتثبيت عبر ADB دون تأكيد</string>
-    <string name="bypass_adb_and_shell_install_checks_summary">لا يطلب الهاتف التأكيد عند تنفيذ adb install</string>
+    <string name="bypass_adb_and_shell_install_checks_summary">لا يفحص النظام ما يثبّته adb install، لذلك لا يطلب الهاتف أي تأكيد</string>
+    <string name="section_install_from_computer">التثبيت من الكمبيوتر</string>
     <string name="disable_forced_app_link_domain_verification">السماح لأي تطبيق بفتح روابط الويب</string>
     <string name="disable_forced_app_link_domain_verification_summary">لا ترتبط الروابط بالتطبيق الرسمي، فيمكنك اختيار متصفح أو تطبيق آخر</string>
+    <string name="section_web_links">روابط الويب</string>
     <string name="scope_screenshot">لقطة شاشة النظام</string>
     <string name="screenshot_hide_status_bar">إخفاء شريط الحالة في لقطات الشاشة</string>
     <string name="screenshot_hide_status_bar_summary">يخفي شريط الحالة عند التقاط الشاشة بأكملها ويحافظ على أبعاد الصورة</string>
@@ -1128,6 +1146,7 @@
     <string name="lock_static_ip">تعيين IP ثابت</string>
     <string name="disable_random_mac_summary_short">يستخدم عنوان MAC الثابت للجهاز لتجنّب تعارض عناوين IP</string>
     <string name="gesture_bar_full_screen_and_floating">شريط الإيماءات</string>
+    <string name="page_gesture_bar_summary">إخفاؤه أو تغيير حجمه ولونه وحركاته</string>
     <string name="hide_bottom_gesture_bar">إخفاء شريط الإيماءات السفلي</string>
     <string name="hide_bottom_gesture_bar_summary">تظل إيماءات السحب تعمل</string>
     <string name="gesture_bar_lift">الشريط يتبع السحب لأعلى</string>
@@ -1143,6 +1162,7 @@
     <string name="remove_floating_window_limit_summary">يغلق النظام نافذة عند فتح الثالثة. كلما زاد عدد النوافذ زاد استخدام الذاكرة</string>
     <string name="keep_docked_floating_windows_running">إبقاء النوافذ العائمة المثبّتة على الحافة قيد التشغيل</string>
     <string name="keep_docked_floating_windows_running_summary">لا تتوقف مؤقتًا عند حافة الشاشة. يستهلك المزيد من البطارية</string>
+    <string name="section_other_window_settings">إعدادات أخرى للنوافذ العائمة</string>
     <string name="custom_navigation_bar_height">تخصيص ارتفاع منطقة شريط الإيماءات</string>
     <string name="custom_gesture_bar_size_and_opacity">تخصيص حجم شريط الإيماءات وعتامته</string>
     <string name="gesture_bar_width">عرض شريط الإيماءات</string>
@@ -1153,7 +1173,9 @@
     <string name="gesture_bar_color_on_dark_backgrounds">لون شريط الإيماءات على الخلفيات الداكنة</string>
     <string name="gesture_bar_color_on_light_backgrounds">لون شريط الإيماءات على الخلفيات الفاتحة</string>
     <string name="back_gesture_area_and_haptics">إيماءة الرجوع</string>
+    <string name="page_back_gesture_summary">المنطقة والمسافة والاهتزاز</string>
     <string name="small_screen">شاشة صغيرة ليد واحدة</string>
+    <string name="page_small_screen_summary">تصغير الشاشة بأكملها إلى زاوية سفلية</string>
     <string name="small_screen_summary">اسحب لأسفل على شريط الإيماءات لتصغير الشاشة في زاوية. انقر بجانبها للعودة</string>
     <string name="small_screen_replaces">يستخدم «%1$s» هذه الإيماءة الآن، وتشغيل هذا الخيار يوقفه</string>
     <string name="small_screen_side">الزاوية</string>
@@ -1253,6 +1275,7 @@
     <string name="restore_local_theme_import_button">إظهار زر استيراد السمات المحلية</string>
     <string name="restore_local_theme_import_button_summary">استورد حزم سمات mtz من صفحة «حسابي». لن يعيد النظام ضبط السمات والخطوط المستوردة</string>
     <string name="page_font_workshop">ورشة الخطوط</string>
+    <string name="page_font_workshop_summary">ضبط ملف خط وتصديره كخط سمة</string>
     <string name="workshop_open_file">فتح ملف خط</string>
     <string name="workshop_open_file_summary">TTF أو OTF أو TTC</string>
     <string name="workshop_from_themes">الخطوط المستوردة في السمات</string>
@@ -1385,6 +1408,7 @@
     <string name="columns_4">4 أعمدة</string>
     <string name="columns_5">5 أعمدة</string>
     <string name="columns_6">6 أعمدة</string>
+    <string name="tab_notifications">الإشعارات</string>
     <string name="section_notification_shade">مركز الإشعارات</string>
     <string name="expand_notifications_automatically">توسيع الإشعارات تلقائيًا</string>
     <string name="expand_notifications_automatically_summary">يعرض المحتوى الكامل عند فتح مركز الإشعارات. تبقى إشعارات التركيز كما هي</string>
@@ -1458,7 +1482,6 @@
     <string name="switch_data_automatically_during_volte_calls_summary">توفر الشريحة الثانية البيانات أثناء مكالماتها، ثم يعود الهاتف إلى الشريحة الأصلية</string>
     <string name="disable_non_data_sim_5g">حظر 5G على الشريحة غير المستخدمة للبيانات</string>
     <string name="disable_non_data_sim_5g_summary">تنتقل 5G مع تغيير شريحة البيانات. بعد إيقاف هذا الخيار تصبح حالة 5G في الشريحتين مثل شريحة البيانات</string>
-    <string name="section_share_apps">مشاركة التطبيقات</string>
     <string name="share_app_from_launcher">مشاركة حزمة التطبيق من أيقونته</string>
     <string name="share_app_from_launcher_summary">اضغط مطولًا على الأيقونة ثم اختر «مشاركة الحزمة» من القائمة. لا يظهر ذلك للتطبيقات المضمّنة في النظام إلا بعد تحديثها</string>
     <string name="share_app_item">مشاركة الحزمة</string>
@@ -1468,7 +1491,6 @@
     <string name="share_app_unreadable">تعذّرت قراءة حزمة هذا التطبيق</string>
     <string name="share_app_no_space">مساحة التخزين غير كافية. يتطلب تجهيز هذا التطبيق %1$s</string>
     <string name="share_app_failed">تعذّرت مشاركة التطبيق. حاول مرة أخرى</string>
-    <string name="section_app_icons">أيقونات التطبيقات</string>
     <string name="rename_app_icons">إعادة تسمية أيقونات التطبيقات</string>
     <string name="rename_app_icons_summary">اختر تطبيقًا واكتب له اسمًا آخر. بعد إعادة تشغيل المشغّل يظهر الاسم الجديد على الشاشة الرئيسية وفي درج التطبيقات وفي التطبيقات الأخيرة. إذا كان للتطبيق عدة أيقونات فستحمل كلها هذا الاسم</string>
     <string name="rename_app_icons_hint">اتركه فارغًا لاستخدام اسم التطبيق الأصلي</string>
@@ -1818,6 +1840,7 @@
     <string name="icon_place_status_bar">شريط الحالة</string>
     <string name="icon_place_control_center">مركز التحكم</string>
     <string name="show_icons">الرموز الظاهرة</string>
+    <string name="page_icon_visibility_summary">اختر الرموز الظاهرة والمخفية</string>
     <string name="combined_icon_priority">أولوية الرمز المدمج</string>
 
     <!-- Restoring a backup -->
@@ -1878,18 +1901,23 @@
     <string name="item_replaced">تم الاستبدال: ⁨%1$s⁩</string>
     <string name="item_removed">تمت الإزالة: ⁨%1$s⁩</string>
     <string name="show_icons_hidden">الرموز الظاهرة (المخفي: ⁨%1$s⁩)</string>
+    <string name="icons_shown_of">المعروض: ⁨%1$s⁩ من ⁨%2$s⁩</string>
 
     <!-- Home page, feature pages and their sections -->
     <string name="page_status_bar">شريط الحالة</string>
     <string name="page_layout">التخطيط</string>
+    <string name="page_layout_summary">حجم الصف بأكمله وموضعه وهوامشه</string>
     <string name="page_mobile_signal">إشارة الجوال</string>
     <string name="page_network_type">علامة 5G / 4G</string>
     <string name="page_wifi">Wi-Fi</string>
     <string name="page_tap_gestures">إيماءات النقر</string>
+    <string name="page_tap_gestures_summary">ما يفعله الضغط أو الضغط المزدوج على شريط الحالة</string>
     <string name="page_hyperisland">HyperIsland</string>
     <string name="page_home_gestures">الشاشة الرئيسية والإيماءات</string>
     <string name="page_recents">التطبيقات الأخيرة وخزنة التطبيقات</string>
     <string name="page_floating_windows">النوافذ العائمة</string>
+    <string name="page_home_icons">أيقونات الشاشة الرئيسية</string>
+    <string name="page_floating_windows_summary">السماح بها لكل التطبيقات دون حد لعددها</string>
     <string name="page_ai_devices">الذكاء الاصطناعي والأجهزة المتصلة</string>
     <string name="page_apps">التطبيقات والتثبيت</string>
     <string name="page_privacy">الخصوصية والأمان</string>
@@ -1902,6 +1930,7 @@
     <string name="not_installed_app">غير مثبَّت: ⁨%1$s⁩</string>
     <string name="not_installed_page">لا تأثير لإعدادات هذه الصفحة حتى يتم تثبيته</string>
     <string name="page_install_restrictions">قيود التثبيت</string>
+    <string name="page_install_summary">السماح بالتطبيقات المعدّلة أو الأقدم أو ذات التوقيع المختلف</string>
     <string name="page_ads">إخفاء الإعلانات</string>
     <string name="page_browser_downloads">المتصفح والتنزيلات</string>
     <string name="page_anti_fraud">مكافحة الاحتيال ورفع البيانات</string>
@@ -1909,6 +1938,7 @@
     <string name="page_lock_privacy">القفل ولقطات الشاشة والحافظة</string>
     <string name="page_display_sound">الشاشة والصوت</string>
     <string name="page_background">الخلفية والأداء</string>
+    <string name="page_background_summary">حدود الحرارة والشحن وتطبيقات الخلفية واستهلاك البطارية</string>
     <string name="page_wireless_debugging">تصحيح الأخطاء اللاسلكي</string>
     <string name="page_calls_messages">المكالمات والرسائل</string>
     <string name="page_sim_nfc">شريحتا SIM وNFC</string>
@@ -1917,7 +1947,7 @@
     <string name="app_vault">خزنة التطبيقات</string>
     <string name="category_status_bar_summary">التخطيط والساعة والإشارة وWi-Fi والبطارية وسرعة الشبكة</string>
     <string name="category_hyperisland_summary">الظهور الدائم وإشعارات التطبيقات والنوافذ العائمة</string>
-    <string name="category_home_gestures_summary">شريط الإيماءات وإيماءة الرجوع والتطبيقات الأخيرة وخزنة التطبيقات والنوافذ العائمة</string>
+    <string name="category_home_gestures_summary">شريط الإيماءات وإيماءة الرجوع والتطبيقات الأخيرة وخزنة التطبيقات والنوافذ العائمة والأيقونات</string>
     <string name="category_notifications_summary">الإشعارات والفقاعات والإشعارات المتحركة ومربعات مركز التحكم</string>
     <string name="category_ai_devices_summary">ميزات XiaoAi وسماعات البلوتوث والأجهزة الأخرى والسيارة والشاشة الخلفية</string>
     <string name="category_apps_summary">قيود التثبيت والإعلانات ومتجر التطبيقات وتحديثات النظام</string>
@@ -1973,12 +2003,18 @@
     <string name="update_failed_signature">توقيعه مختلف عن الإصدار المثبت فلا يمكن استبداله</string>
     <string name="update_failed_installer">تعذر فتح مثبّت الحزم</string>
     <string name="update_ignore">تجاهل</string>
+    <string name="update_ignored">تم تجاهل ⁨%1$s⁩</string>
     <string name="home_nothing_pinned">ضع هنا أكثر ما تستخدمه</string>
     <string name="home_nothing_pinned_summary">افتح ميزة واضغط على الدبوس في الأعلى</string>
 
     <!-- Updates -->
-    <string name="update_check">التحقق من التحديثات</string>
+    <string name="update_check">التحقق من التحديثات تلقائيًا</string>
     <string name="update_check_summary">يسأل GitHub عن إصدار جديد مرة واحدة يوميًا على الأكثر</string>
+    <string name="update_search">التحقق من وجود إصدار جديد</string>
+    <string name="update_searching">جارٍ التحقق…</string>
+    <string name="update_up_to_date">أحدث إصدار</string>
+    <string name="update_found">إصدار جديد</string>
+    <string name="update_search_failed">تعذر التحقق. حاول مرة أخرى لاحقًا</string>
 
     <!-- Announcements, and the request for a star or a donation -->
     <string name="page_announcements">الإعلانات</string>
@@ -2159,6 +2195,7 @@
     <string name="mback_home">الشاشة الرئيسية</string>
     <string name="mback_assistant">مساعد النظام</string>
     <string name="mback_tap">لمسة قصيرة</string>
+    <string name="mback_reset_options">إعادة ضبط الخيارات أعلاه مع إبقاء mBack مفعّلًا</string>
     <string name="mback_hold">ضغط مطوّل</string>
     <string name="mback_haptics">استجابة لمسية</string>
     <string name="mback_preview">جرّب شريط الإيماءات أدناه للمعاينة فقط دون تنفيذ الإجراءات.</string>
@@ -2372,6 +2409,7 @@
     <string name="key_command_failed">فشل</string>
     <string name="key_command_no_root">لا يملك HyperGO صلاحية root، لذلك لم يُنفّذ الأمر</string>
     <string name="ai_key">زر الذكاء الاصطناعي</string>
+    <string name="page_ai_key_summary">ما يفعله الضغط والضغط المزدوج والمطوّل</string>
     <string name="ai_key_missing">لم يُعثر على زر الذكاء الاصطناعي</string>
     <string name="ai_key_missing_summary">لا تعمل هذه الإعدادات إلا على الهواتف المزوّدة بزر الذكاء الاصطناعي</string>
     <string name="ai_key_locked">أثناء القفل</string>

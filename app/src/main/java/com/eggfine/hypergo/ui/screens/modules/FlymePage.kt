@@ -21,7 +21,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.eggfine.flymex.*
-import com.eggfine.hypergo.HyperGoApp
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.InstalledApps
 import com.eggfine.hypergo.hook.core.*
@@ -210,13 +209,6 @@ fun FlymePage(
                 Number(R.string.fly_dim, f.dim, 0..100, 0, "%") { v -> edit { it.copy(dim = v) } }
                 if (f.dim > 0) ColorRow(R.string.fly_backdrop, f.backdrop, FlymeConfig().backdrop) { v -> edit { it.copy(backdrop = v) } }
                 Number(R.string.fly_panel_speed, f.speed, 50..200, 100, "%") { v -> edit { it.copy(speed = v) } }
-                val replace = LocalReplaceWithUndo.current
-                FlymeCommand(stringResource(R.string.restore_defaults)) {
-                    replace(HyperGoApp.str(R.string.setting_restored_to_default, HyperGoApp.str(R.string.fly_style))) {
-                        edit { it.copy(accent = FlymeConfig().accent, backdrop = FlymeConfig().backdrop, roundness = 100,
-                            iconSize = 44, indexIconSize = 50, dim = 0, speed = 100, haptics = true) }
-                    }
-                }
             }
         }
     }

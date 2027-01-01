@@ -52,7 +52,8 @@ enum class HomeCategory(
                 HyperGoSubPage.AI_KEY,
                 HyperGoSubPage.SMALL_SCREEN,
                 HyperGoSubPage.RECENTS,
-                HyperGoSubPage.FLOATING_WINDOWS
+                HyperGoSubPage.FLOATING_WINDOWS,
+                HyperGoSubPage.HOME_ICONS
             )
         )
     ),
@@ -123,10 +124,20 @@ enum class HomeCategory(
         /** Pages inside a category. It takes more than one tap to get to them from the home page. */
         val innerPages: Set<HyperGoSubPage> = entries.flatMap { it.subPages }.toSet()
 
-        /** Moving Flyme to the feature grid must keep existing page pins and recent visits valid. */
-        val shortcutPages = innerPages + HyperGoSubPage.FLYME
+        /**
+         * Every page that has settings of the module. Each can be pinned as a whole and counts as recently used.
+         * [HyperGoSubPage.FLYME_ALIVE_ALL] is the rest of a list and has the name of the page that it goes on from.
+         */
+        val settingPages: Set<HyperGoSubPage> = innerPages + entries.filter { it.subPages.isEmpty() }.map { it.page } +
+            HyperGoSubPage.CC_LAYOUT + HyperGoSubPage.entries.filter { it.flymeDetail } - HyperGoSubPage.FLYME_ALIVE_ALL
 
-        /** Every page that has settings of the module. */
-        val settingPages: Set<HyperGoSubPage> = innerPages + entries.filter { it.subPages.isEmpty() }.map { it.page }
+        /** The page that leads to [page], or `null` for what is on a tab. */
+        fun parentOf(page: HyperGoSubPage): HyperGoSubPage? = when (page) {
+            HyperGoSubPage.CC_LAYOUT -> HyperGoSubPage.NOTIF_CONTROL_CENTER
+            HyperGoSubPage.FLYME_ALIVE_ALL, HyperGoSubPage.FLYME_ALIVE_AUTO -> HyperGoSubPage.FLYME_ALIVE
+            HyperGoSubPage.FLYME_TONE_MESSAGE, HyperGoSubPage.FLYME_TONE_MAIL,
+            HyperGoSubPage.FLYME_TONE_CALENDAR, HyperGoSubPage.FLYME_TONE_OTHER -> HyperGoSubPage.FLYME_TONES
+            else -> if (page.flymeDetail) HyperGoSubPage.FLYME else entries.firstOrNull { page in it.subPages }?.page
+        }
     }
 }

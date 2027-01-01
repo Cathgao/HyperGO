@@ -29,7 +29,9 @@ import com.eggfine.hypergo.hook.core.SystemModuleCatalog
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
 import com.eggfine.hypergo.hook.core.WifiIconStyle
 import com.eggfine.hypergo.ui.HyperGoSubPage
+import com.eggfine.hypergo.ui.isShownOn
 import com.eggfine.hypergo.ui.screens.modules.labelRes
+import com.eggfine.hypergo.ui.shownPage
 import java.math.BigDecimal
 import java.util.Locale
 import kotlin.math.abs
@@ -62,6 +64,11 @@ object SettingCatalog {
 
     fun onPage(page: HyperGoSubPage): List<SettingEntry> = byPage.getValue(page)
 
+    private val byFlymePage = onPage(HyperGoSubPage.FLYME).filter { it.page != it.shownPage }.groupBy { it.shownPage }
+
+    /** As [onPage], and for a page inside of Flyme those that the catalog keeps with the rest of Flyme. */
+    fun shownOn(page: HyperGoSubPage): List<SettingEntry> = onPage(page) + byFlymePage[page].orEmpty()
+
     fun find(page: HyperGoSubPage, title: String, @StringRes group: Int?, resources: Resources): SettingEntry? =
         onPage(page).firstOrNull { it.groupRes == group && it.title(resources) == title }
 
@@ -81,7 +88,10 @@ object SettingCatalog {
     fun modified(config: ConfigSnapshot): List<SettingEntry> = entries.filter { it.isModified(config) }
 
     fun activeCounts(config: ConfigSnapshot): Map<HyperGoSubPage, Int> =
-        byPage.mapValues { (page, items) -> items.count { it.isActiveOn(page, config) } }
+        byPage.mapValues { (page, items) ->
+            if (page.flymeDetail) shownOn(page).count { it.isActiveOn(if (it.isOnPage(page)) page else HyperGoSubPage.FLYME, config) }
+            else items.count { it.isActiveOn(page, config) }
+        }
 
     /** The pages with a setting in use that works in the app [packageName], or in the "system". */
     fun pagesInUseIn(packageName: String, config: ConfigSnapshot): Set<HyperGoSubPage> =
@@ -141,8 +151,11 @@ object SettingCatalog {
         }
     }
 
+    /** Not for the page of ringtones: it is about the chosen ones, which are no settings and would stay. */
+    fun canReset(page: HyperGoSubPage): Boolean = page != HyperGoSubPage.FLYME_RINGS && shownOn(page).isNotEmpty()
+
     fun resetPage(page: HyperGoSubPage, config: ConfigSnapshot): ConfigSnapshot =
-        shareEntries.filter { it.isOnPage(page) }.fold(config) { acc, entry -> entry.restoredToDefault(acc) }
+        shareEntries.filter { it.isShownOn(page, config) }.fold(config) { acc, entry -> entry.restoredToDefault(acc) }
 
     /** Everything at its default, but what the user has made or imported stays: the templates, and which fonts and pictures there are. */
     fun resetAll(config: ConfigSnapshot): ConfigSnapshot = ConfigSnapshot(
@@ -830,12 +843,16 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
             )
             entry(R.string.small_screen_size, { scale }, { copy(scale = it) }) { "$it%" }
             entry(R.string.small_screen_margin, { marginDp }, { copy(marginDp = it) }) { "$it dp" }
-            choice(
-                R.string.small_screen_background, { background }, { copy(background = it) },
-                R.string.small_screen_wallpaper, R.string.small_screen_plain
+            // What is behind the screen is the same when Flyme pulls it down.
+            val hover = mapOf<HyperGoSubPage, (ConfigSnapshot) -> Boolean>(HyperGoSubPage.FLYME_HOVER to { it.system.flyme.hover })
+            entry(R.string.small_screen_background, { background }, { copy(background = it) }, alsoOn = hover) {
+                getString(if (it == OneHandedConfig.BACKGROUND_COLOR) R.string.small_screen_plain else R.string.small_screen_wallpaper)
+            }
+            val hoverColor = mapOf<HyperGoSubPage, (ConfigSnapshot) -> Boolean>(
+                HyperGoSubPage.FLYME_HOVER to { it.system.flyme.hover && it.system.oneHanded.background == OneHandedConfig.BACKGROUND_COLOR }
             )
             within(R.string.small_screen_background, { background == OneHandedConfig.BACKGROUND_COLOR }) {
-                entry(R.string.small_screen_color, { backgroundColor }, { copy(backgroundColor = it) }) { "#%06X".format(null, it) }
+                entry(R.string.small_screen_color, { backgroundColor }, { copy(backgroundColor = it) }, alsoOn = hoverColor) { "#%06X".format(null, it) }
             }
             switch(R.string.small_screen_keep, { keepOnSwitch }, { copy(keepOnSwitch = it) })
         }
@@ -876,6 +893,15 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
         switch(R.string.allow_floating_windows_for_all_apps, { forceFreeform }, { copy(forceFreeform = it) })
         switch(R.string.remove_floating_window_limit, { unlockFreeformLimit }, { copy(unlockFreeformLimit = it) })
         switch(R.string.keep_docked_floating_windows_running, { keepPinnedFreeformActive }, { copy(keepPinnedFreeformActive = it) })
+    }
+
+    // The launcher keeps the menu of an icon it has shown before, and looks up the names of apps when it starts.
+    system(HyperGoSubPage.HOME_ICONS, RestartScope.LAUNCHER, { shareSearchNfc }, { copy(shareSearchNfc = it) }) {
+        switch(R.string.share_app_from_launcher, { shareAppFromLauncher }, { copy(shareAppFromLauncher = it) })
+        entry(R.string.rename_app_icons, { appIconNames }, { copy(appIconNames = it) }, personal = { AppIconNames.parse(it).size.coerceAtLeast(1) }) {
+            val count = AppIconNames.parse(it).size
+            if (count == 0) getString(R.string.no_app_chosen) else getString(R.string.apps_selected, count.toString())
+        }
     }
 
     system(HyperGoSubPage.NOTIF_CONTROL_CENTER, RestartScope.SYSTEM_UI, { notifCc }, { copy(notifCc = it) }) {
@@ -948,10 +974,6 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
             if (it < 16) getString(R.string.system_default) else getString(R.string.value_chars, it.toString())
         }
     }
-
-    system(HyperGoSubPage.NOTIF_CONTROL_CENTER, RestartScope.SYSTEM_UI, { island4 }, { copy(island4 = it) }) {
-        switch(R.string.turn_on_flashlight_as_soon, { lockscreenFlashlightAutoOn }, { copy(lockscreenFlashlightAutoOn = it) })
-    }
 }
 
 private fun MutableList<SettingEntry>.aiAndDeviceEntries() {
@@ -1009,7 +1031,10 @@ private fun MutableList<SettingEntry>.appEntries() {
         switch(R.string.use_native_android_installer, { useNativePackageInstaller }, { copy(useNativePackageInstaller = it) })
         switch(R.string.allow_uninstalling_or_clearing_protected_system, { allowUninstallProtectedApps }, { copy(allowUninstallProtectedApps = it) })
         switch(R.string.bypass_adb_and_shell_install_checks, { bypassShellInstallCheck }, { copy(bypassShellInstallCheck = it) })
-        switch(R.string.disable_forced_app_link_domain_verification, { disableDomainVerification }, { copy(disableDomainVerification = it) })
+    }
+
+    system(HyperGoSubPage.INSTALL, RestartScope.SECURITY_APP, { security }, { copy(security = it) }) {
+        switch(R.string.skip_usb_install_blocking_and_accessibility, { bypassUsbInstallAndA11yGuard }, { copy(bypassUsbInstallAndA11yGuard = it) })
     }
 
     system(HyperGoSubPage.PACKAGE_INSTALLER, RestartScope.PACKAGE_INSTALLER, { packageInstaller }, { copy(packageInstaller = it) }) {
@@ -1088,6 +1113,10 @@ private fun MutableList<SettingEntry>.appEntries() {
         text(R.string.spoof_hyperos_xms_version, OWN_TEXT, { spoofOsVersion }, { copy(spoofOsVersion = it) })
     }
 
+    system(HyperGoSubPage.BROWSER, RestartScope.PHONE, { framework }, { copy(framework = it) }) {
+        switch(R.string.disable_forced_app_link_domain_verification, { disableDomainVerification }, { copy(disableDomainVerification = it) })
+    }
+
     system(HyperGoSubPage.BROWSER, RestartScope.BROWSER, { browser }, { copy(browser = it) }) {
         switch(R.string.disable_in_app_update_checks, { blockUpdateCheck }, { copy(blockUpdateCheck = it) })
         switch(R.string.hide_simple_home_page_header, { hideSimpleHomeHeader }, { copy(hideSimpleHomeHeader = it) })
@@ -1132,7 +1161,6 @@ private fun MutableList<SettingEntry>.privacyEntries() {
 
     system(HyperGoSubPage.PERMISSIONS, RestartScope.SECURITY_APP, { security }, { copy(security = it) }) {
         switch(R.string.skip_5_s_10_s_high, { skipHighRiskCountdown }, { copy(skipHighRiskCountdown = it) })
-        switch(R.string.skip_usb_install_blocking_and_accessibility, { bypassUsbInstallAndA11yGuard }, { copy(bypassUsbInstallAndA11yGuard = it) })
         switch(R.string.keep_accessibility_services_on, { keepAccessibilityServices }, { copy(keepAccessibilityServices = it) })
         switch(R.string.block_app_launch_confirmation_dialogs, { removeChainLaunchDialog }, { copy(removeChainLaunchDialog = it) })
     }
@@ -1167,6 +1195,10 @@ private fun MutableList<SettingEntry>.privacyEntries() {
 
     system(HyperGoSubPage.LOCK_PRIVACY, RestartScope.SYSTEM_TOOLS, { utilitiesIme }, { copy(utilitiesIme = it) }) {
         switch(R.string.unlock_mi_fido_passkeys_third_party, { miFidoUnlockPasskeys }, { copy(miFidoUnlockPasskeys = it) })
+    }
+
+    system(HyperGoSubPage.LOCK_PRIVACY, RestartScope.SYSTEM_UI, { island4 }, { copy(island4 = it) }) {
+        switch(R.string.turn_on_flashlight_as_soon, { lockscreenFlashlightAutoOn }, { copy(lockscreenFlashlightAutoOn = it) })
     }
 
     system(HyperGoSubPage.LOCK_PRIVACY, RestartScope.SCREENSHOT, { utilitiesIme }, { copy(utilitiesIme = it) }) {
@@ -1286,15 +1318,6 @@ private fun MutableList<SettingEntry>.systemEntries() {
     system(HyperGoSubPage.FILES_BACKUP, RestartScope.SYSTEM_TOOLS, { utilitiesIme }, { copy(utilitiesIme = it) }) {
         switch(R.string.remove_app_limits_in_backup, { backupAndHuanjiUnlockAll }, { copy(backupAndHuanjiUnlockAll = it) })
         switch(R.string.complete_xiaomi_cloud_sync_list, { cloudAndPasswordsUnlockSync }, { copy(cloudAndPasswordsUnlockSync = it) })
-    }
-
-    // The launcher keeps the menu of an icon it has shown before, and looks up the names of apps when it starts.
-    system(HyperGoSubPage.SHARE_SEARCH, RestartScope.LAUNCHER, { shareSearchNfc }, { copy(shareSearchNfc = it) }) {
-        switch(R.string.share_app_from_launcher, { shareAppFromLauncher }, { copy(shareAppFromLauncher = it) })
-        entry(R.string.rename_app_icons, { appIconNames }, { copy(appIconNames = it) }, personal = { AppIconNames.parse(it).size.coerceAtLeast(1) }) {
-            val count = AppIconNames.parse(it).size
-            if (count == 0) getString(R.string.no_app_chosen) else getString(R.string.apps_selected, count.toString())
-        }
     }
 
     system(HyperGoSubPage.SHARE_SEARCH, RestartScope.SHARE_SEARCH, { shareSearchNfc }, { copy(shareSearchNfc = it) }) {

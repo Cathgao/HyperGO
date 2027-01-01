@@ -76,6 +76,26 @@ fun InstallRestrictionsPage(
         }
 
         item {
+            HyperGoSectionTitle(stringResource(R.string.section_install_from_computer))
+            HyperGoCard {
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.bypass_adb_and_shell_install_checks),
+                    summary = stringResource(R.string.bypass_adb_and_shell_install_checks_summary),
+                    checked = config.framework.bypassShellInstallCheck,
+                    onCheckedChange = { v -> onUpdate.framework { it.copy(bypassShellInstallCheck = v) } }
+                )
+                HyperGoDivider()
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.skip_usb_install_blocking_and_accessibility),
+                    summary = stringResource(R.string.skip_usb_install_blocking_and_accessibility_summary),
+                    checked = config.security.bypassUsbInstallAndA11yGuard,
+                    onCheckedChange = { v -> onUpdate.security { it.copy(bypassUsbInstallAndA11yGuard = v) } }
+                )
+            }
+            Spacer(Modifier.height(6.dp))
+        }
+
+        item {
             HyperGoSectionTitle(stringResource(R.string.app_installs_and_default_links))
             HyperGoCard {
                 HyperGoSwitchItem(
@@ -90,20 +110,6 @@ fun InstallRestrictionsPage(
                     summary = stringResource(R.string.allow_uninstalling_or_clearing_protected_system_summary),
                     checked = config.framework.allowUninstallProtectedApps,
                     onCheckedChange = { v -> onUpdate.framework { it.copy(allowUninstallProtectedApps = v) } }
-                )
-                HyperGoDivider()
-                HyperGoSwitchItem(
-                    title = stringResource(R.string.bypass_adb_and_shell_install_checks),
-                    summary = stringResource(R.string.bypass_adb_and_shell_install_checks_summary),
-                    checked = config.framework.bypassShellInstallCheck,
-                    onCheckedChange = { v -> onUpdate.framework { it.copy(bypassShellInstallCheck = v) } }
-                )
-                HyperGoDivider()
-                HyperGoSwitchItem(
-                    title = stringResource(R.string.disable_forced_app_link_domain_verification),
-                    summary = stringResource(R.string.disable_forced_app_link_domain_verification_summary),
-                    checked = config.framework.disableDomainVerification,
-                    onCheckedChange = { v -> onUpdate.framework { it.copy(disableDomainVerification = v) } }
                 )
             }
             Spacer(Modifier.height(6.dp))
@@ -510,6 +516,19 @@ fun BrowserAndDownloadsPage(
     onUpdate: UpdateSystem
 ) {
     HyperGoPageList(contentPadding, modifier) {
+        item {
+            HyperGoSectionTitle(stringResource(R.string.section_web_links))
+            HyperGoCard {
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.disable_forced_app_link_domain_verification),
+                    summary = stringResource(R.string.disable_forced_app_link_domain_verification_summary),
+                    checked = config.framework.disableDomainVerification,
+                    onCheckedChange = { v -> onUpdate.framework { it.copy(disableDomainVerification = v) } }
+                )
+            }
+            Spacer(Modifier.height(6.dp))
+        }
+
         item {
             HyperGoSectionTitle(stringResource(R.string.xiaomi_browser))
             HyperGoCard {

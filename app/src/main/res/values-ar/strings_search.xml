@@ -4,6 +4,7 @@
     <string name="search_kw_sb_row_offset_y">شريط الحالة تحريك رفع خفض لأعلى لأسفل إزاحة عمودية رأسية موضع الرموز الصف الارتفاع محاذاة لاعلى لاسفل ازاحة راسية</string>
     <string name="search_kw_sb_row_margin">شريط الحالة هامش يسار يمين الحافة المسافة الجوانب أعرض أطول عرض الساعة البطارية اعرض اطول حافة</string>
     <string name="search_kw_sb_dual_row">صفين صفان سطرين شريط الحالة تخطيط سحب التاريخ الاشعارات الطقس حرارة خارجية عظمى صغرى</string>
+    <string name="search_kw_presets">إعداد مسبق إعدادات مسبقة مقترحة بضغطة واحدة حزمة إزالة حظر الإعلانات بلا إعلانات اعلانات dynamic island</string>
     <string name="search_kw_fused_icon">مدمجة ايقونة بطارية اشارة حلقة كبسولة شحن 5G 4G</string>
     <string name="search_kw_hide_mi_share">مشاركة الأجهزة القريبة إخفاء اخفاء</string>
     <string name="search_kw_gesture_bar_lift">شريط الإيماءات حركة رسوم</string>
@@ -73,6 +74,7 @@
     <string name="search_kw_ncc_cc_tile_cols">مركز التحكم المربعات أعمدة 5 6 3 الإعدادات السريعة الصف اعمدة الاعدادات الاشعارات</string>
     <string name="search_kw_ncc_cc_bright_vol_pct">السطوع الإضاءة نسبة مئوية مستوى الصوت مركز التحكم شريط التمرير قيمة الاضاءة اظهار الاشعارات</string>
     <string name="search_kw_ncc_cc_brightness_icon">السطوع التلقائي الاضاءة التلقائية رمز السطوع الشمس نقر تبديل مركز التحكم شريط</string>
+    <string name="search_kw_icon_visibility">أجهزة HyperConnect</string>
     <string name="search_kw_nav_hide_bar">شريط الإيماءات شريط التنقل الخط السفلي ملء الشاشة إخفاء home indicator الايماءات اخفاء الاخيرة</string>
     <string name="search_kw_nav_hide_freeform_bar">نافذة عائمة شريط الإيماءات freeform خط إخفاء الايماءات اخفاء الاخيرة</string>
     <string name="search_kw_nav_bar_height_dp">شريط التنقل ارتفاع مساحة سفلية شريط الإيماءات dp الايماءات الاخيرة</string>

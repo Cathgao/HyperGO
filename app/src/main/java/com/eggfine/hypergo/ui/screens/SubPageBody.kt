@@ -65,6 +65,7 @@ import com.eggfine.hypergo.ui.screens.modules.FlymePage
 import com.eggfine.hypergo.ui.screens.modules.FontWorkshopPage
 import com.eggfine.hypergo.ui.screens.modules.MyDevicePage
 import com.eggfine.hypergo.ui.screens.modules.GestureBarPage
+import com.eggfine.hypergo.ui.screens.modules.HomeIconsPage
 import com.eggfine.hypergo.ui.screens.modules.HyperAiPage
 import com.eggfine.hypergo.ui.screens.modules.HyperConnectPage
 import com.eggfine.hypergo.ui.screens.modules.HyperIslandPage
@@ -391,6 +392,13 @@ private fun PageBody(
         )
 
         HyperGoSubPage.FLOATING_WINDOWS -> FloatingWindowsPage(
+            config = state.system,
+            contentPadding = innerPadding,
+            modifier = contentModifier,
+            onUpdate = viewModel::updateSystem
+        )
+
+        HyperGoSubPage.HOME_ICONS -> HomeIconsPage(
             config = state.system,
             contentPadding = innerPadding,
             modifier = contentModifier,

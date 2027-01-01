@@ -55,20 +55,26 @@
     <string name="power_user_status_bar_preset">Detailed status bar</string>
     <string name="power_user_status_bar_preset_summary">Shows seconds, live network speed and battery info</string>
     <string name="page_icon_arrangement">Icon arrangement</string>
+    <string name="page_icon_arrangement_summary">Order, icons on the left, merged icons</string>
     <string name="wifi_icon">Wi-Fi icon</string>
     <string name="battery">Battery</string>
     <string name="network_speed">Network speed</string>
     <string name="notifications_and_control_center">Notifications and Control Center</string>
     <string name="page_hyperai_taplus">XiaoAi and Taplus</string>
+    <string name="page_hyper_ai_summary">Screen recognition, AI writing, search and browser</string>
     <string name="carwith">CarWith</string>
     <string name="hyperconnect">HyperConnect</string>
+    <string name="page_hyper_connect_summary">App handoff, casting and Apple devices</string>
     <string name="package_installer">Package Installer</string>
+    <string name="page_package_installer_summary">Checks, network access and source in the installer</string>
     <string name="page_app_store">Xiaomi App Store</string>
     <string name="xiaomi_browser">Xiaomi Browser</string>
     <string name="themes">Themes</string>
     <string name="messages_and_contacts">Messages and Contacts</string>
     <string name="page_settings_app">Settings app</string>
+    <string name="page_system_settings_summary">The HyperGO entry, and options the phone hides</string>
     <string name="page_my_device">“My device” page</string>
+    <string name="page_my_device_summary">Device name, background and cards in Settings</string>
     <string name="my_device_custom">Customize the “My device” page</string>
     <string name="my_device_custom_summary">The page with the HyperOS logo in the system settings. Open it again to see changes</string>
     <string name="my_device_open">Open the page</string>
@@ -161,6 +167,7 @@
     <string name="device_token_kernel">Kernel version</string>
     <string name="device_token_patch">Security patch</string>
     <string name="page_share_search">Share sheet and global search</string>
+    <string name="page_share_search_summary">Share sheet, text selection menu and search engines</string>
     <string name="scopes_and_hot_reload">Scopes and hot reload</string>
     <string name="scope_systemui_control_center">System UI and Control Center</string>
     <string name="system_launcher_and_navigation">System launcher and navigation</string>
@@ -451,13 +458,16 @@
 
     <!-- Features screen -->
     <string name="search_results">Search results</string>
+    <string name="search_result_pages">Pages</string>
     <string name="search_no_results">No results for “%1$s”</string>
     <string name="search_no_results_summary">Try another keyword, such as HyperIsland, recording or share</string>
-    <string name="search_results_count">Search results (%1$s)</string>
+    <string name="search_settings_count">Settings (%1$s)</string>
     <string name="search_results_limited">Only the first %1$s are shown. Type more to narrow them down</string>
     <string name="search_placeholder">Search settings</string>
     <string name="recent_pages">Recently used</string>
     <string name="suggested_pages">Good to start with</string>
+    <string name="home_presets">Start with a preset</string>
+    <string name="home_presets_summary">Settings that go well together, turned on in one go</string>
     <string name="pinned_items">Pinned</string>
     <string name="pin_to_home">Pin to the home page</string>
     <string name="unpin_from_home">Unpin from the home page</string>
@@ -479,7 +489,9 @@
     <string name="row_right_margin">Row right margin</string>
     <string name="row_right_margin_summary">Changes the space to the right edge of the screen, on the lock screen too. At least 12dp remain for the dot that shows camera and microphone use</string>
     <string name="page_dual_row">Two rows</string>
+    <string name="page_dual_row_summary">Time, notifications and icons on two lines</string>
     <string name="fused_icon">Combined icon</string>
+    <string name="page_fused_icon_summary">Battery, signal and Wi-Fi drawn as one icon</string>
     <string name="fused_icon_summary">Battery, Wi-Fi and signal of both SIMs in one icon, in the place of the battery</string>
     <string name="row_item_in_fused_icon">%1$s (combined)</string>
     <string name="dual_row_fused_hint">The combined icon is as high as both rows and always at the end. On its page you can put it into one row</string>
@@ -738,6 +750,7 @@
     <string name="hide_vowifi">Hide the VoWiFi icon</string>
     <string name="hide_hd_call_icon">Hide HD call icon</string>
     <string name="two_row_stacked_signal">Stacked signal</string>
+    <string name="page_stacked_signal_summary">The signal of both SIMs, one above the other</string>
     <string name="enable_stacked_signal_icon">Show a stacked signal icon</string>
     <string name="icon_style">Icon style</string>
     <string name="import_single_sim_svg">Import single-SIM SVG</string>
@@ -783,6 +796,7 @@
     <string name="inside_percentage_font_size">Inside percentage font size</string>
     <string name="percent_sign_vertical_offset">Percent sign vertical position</string>
     <string name="live_battery_info_temperature_current_power">Live hardware info</string>
+    <string name="page_battery_info_summary">Temperature, current and power</string>
     <string name="show_live_battery_info_in_status">Show live hardware info in the status bar</string>
     <string name="temperature_c">Temperature (°C)</string>
     <string name="temperature_source">Temperature source</string>
@@ -833,8 +847,10 @@
     <string name="ignore_system_icon_hiding">Show icons hidden in system settings</string>
     <string name="ignore_system_icon_hiding_summary">HyperOS hides the alarm icon by default, and those of linked phones, tablets, computers, TVs, cars, speakers, glasses and cameras</string>
     <string name="icon_hidden_by_system">Hidden by the system. Tap to show it</string>
+    <string name="icon_never_in_control_center">Control Center never shows this icon</string>
     <string name="setting_was_turned_on">“%1$s” is on now</string>
     <string name="maximum_notification_icons">Maximum notification icons</string>
+    <string name="section_notification_icons">Notification icons</string>
     <string name="notif_icons_off">The system shows no notification icons</string>
     <string name="notif_icons_off_summary">So the notification icon settings below have no effect. Tap to open the system settings, then change “Number of notification icons shown” under “Customize icon display”.</string>
     <string name="notif_two_lines">Notification icons in two lines</string>
@@ -956,11 +972,11 @@
     <string name="block_mitrustservice_status_reports_summary">Xiaomi services that verify device security may stop working</string>
     <string name="block_xiaomi_analytics_and_onetrack_telemetry">Block usage data uploads</string>
     <string name="block_xiaomi_analytics_and_onetrack_telemetry_summary">The built-in analytics component no longer collects or uploads data</string>
-    <string name="permission_and_install_blocking">Permissions and installs</string>
+    <string name="permission_and_install_blocking">Permissions</string>
     <string name="skip_5_s_10_s_high">Hide the countdown for high-risk actions</string>
     <string name="skip_5_s_10_s_high_summary">No 5 to 10 second wait when you allow accessibility, USB debugging and similar</string>
     <string name="skip_usb_install_blocking_and_accessibility">Allow USB installs without confirmation</string>
-    <string name="skip_usb_install_blocking_and_accessibility_summary">No Xiaomi Account needed either</string>
+    <string name="skip_usb_install_blocking_and_accessibility_summary">When the Security app asks, the install is allowed for you. “Install via USB” in the developer options can be turned on without a Xiaomi Account</string>
     <string name="keep_accessibility_services_on">Keep accessibility services on</string>
     <string name="keep_accessibility_services_on_summary">The system no longer turns off the services you enabled</string>
     <string name="block_app_launch_confirmation_dialogs">Hide app launch confirmations</string>
@@ -1017,15 +1033,17 @@
     <string name="bypass_permission_and_shared_signature_checks_summary">No longer checks the signature for custom permissions and shared user IDs</string>
     <string name="remove_low_target_sdk_limit">Allow very old apps</string>
     <string name="remove_low_target_sdk_limit_summary">Android no longer rejects apps made for early Android versions</string>
-    <string name="app_installs_and_default_links">Installing and opening</string>
+    <string name="app_installs_and_default_links">Installing and uninstalling</string>
     <string name="use_native_android_installer">Use the native Android installer</string>
     <string name="use_native_android_installer_summary">Takes effect after a reboot</string>
     <string name="allow_uninstalling_or_clearing_protected_system">Allow uninstalling protected system apps</string>
     <string name="allow_uninstalling_or_clearing_protected_system_summary">Also allows clearing their data</string>
     <string name="bypass_adb_and_shell_install_checks">Allow ADB installs without confirmation</string>
-    <string name="bypass_adb_and_shell_install_checks_summary">The phone no longer asks when you run adb install</string>
+    <string name="bypass_adb_and_shell_install_checks_summary">The system no longer checks what adb install brings, so nothing is asked on the phone</string>
+    <string name="section_install_from_computer">Installing from a computer</string>
     <string name="disable_forced_app_link_domain_verification">Allow any app to open web links</string>
     <string name="disable_forced_app_link_domain_verification_summary">Links are no longer tied to the official app, so you can choose a browser or another app</string>
+    <string name="section_web_links">Web links</string>
     <string name="scope_screenshot">System Screenshot</string>
     <string name="screenshot_hide_status_bar">Hide the status bar in screenshots</string>
     <string name="screenshot_hide_status_bar_summary">Omits the status bar from full-screen captures and keeps the original image size</string>
@@ -1128,6 +1146,7 @@
     <string name="lock_static_ip">Set static IP</string>
     <string name="disable_random_mac_summary_short">Uses the fixed device MAC to avoid IP conflicts</string>
     <string name="gesture_bar_full_screen_and_floating">Gesture bar</string>
+    <string name="page_gesture_bar_summary">Hide it, or change its size, color and animations</string>
     <string name="hide_bottom_gesture_bar">Hide the bottom gesture bar</string>
     <string name="hide_bottom_gesture_bar_summary">Swipe gestures keep working</string>
     <string name="gesture_bar_lift">Bar follows a swipe up</string>
@@ -1143,6 +1162,7 @@
     <string name="remove_floating_window_limit_summary">The system closes one when you open a third. More windows use more memory</string>
     <string name="keep_docked_floating_windows_running">Keep docked floating windows running</string>
     <string name="keep_docked_floating_windows_running_summary">They no longer pause at the edge of the screen. Uses more battery</string>
+    <string name="section_other_window_settings">More floating window settings</string>
     <string name="custom_navigation_bar_height">Custom gesture bar area height</string>
     <string name="custom_gesture_bar_size_and_opacity">Custom gesture bar size and opacity</string>
     <string name="gesture_bar_width">Gesture bar width</string>
@@ -1153,7 +1173,9 @@
     <string name="gesture_bar_color_on_dark_backgrounds">Gesture bar color on dark backgrounds</string>
     <string name="gesture_bar_color_on_light_backgrounds">Gesture bar color on light backgrounds</string>
     <string name="back_gesture_area_and_haptics">Back gesture</string>
+    <string name="page_back_gesture_summary">Area, distance and vibration</string>
     <string name="small_screen">One-handed small screen</string>
+    <string name="page_small_screen_summary">Shrinks the whole screen into a lower corner</string>
     <string name="small_screen_summary">Swipe down on the gesture bar to shrink the screen into a corner. Tap next to it to go back</string>
     <string name="small_screen_replaces">“%1$s” uses this gesture now. Turning this on turns it off</string>
     <string name="small_screen_side">Corner</string>
@@ -1253,6 +1275,7 @@
     <string name="restore_local_theme_import_button">Show the local theme import button</string>
     <string name="restore_local_theme_import_button_summary">Import .mtz theme packages on the “Me” page. The system no longer resets imported themes and fonts</string>
     <string name="page_font_workshop">Font workshop</string>
+    <string name="page_font_workshop_summary">Adjust a font file and export it as a theme font</string>
     <string name="workshop_open_file">Open a font file</string>
     <string name="workshop_open_file_summary">TTF, OTF or TTC</string>
     <string name="workshop_from_themes">Fonts imported into Themes</string>
@@ -1385,6 +1408,7 @@
     <string name="columns_4">4 columns</string>
     <string name="columns_5">5 columns</string>
     <string name="columns_6">6 columns</string>
+    <string name="tab_notifications">Notifications</string>
     <string name="section_notification_shade">Notification shade</string>
     <string name="expand_notifications_automatically">Expand notifications automatically</string>
     <string name="expand_notifications_automatically_summary">Shows the full content when you open the shade. Focus notifications stay as they are</string>
@@ -1458,7 +1482,6 @@
     <string name="switch_data_automatically_during_volte_calls_summary">The second SIM provides data during its calls, then your phone switches back</string>
     <string name="disable_non_data_sim_5g">Block 5G on the SIM not used for data</string>
     <string name="disable_non_data_sim_5g_summary">5G moves along when you change the SIM for data. After you turn this off, both SIMs have the same 5G setting as the data SIM</string>
-    <string name="section_share_apps">Share apps</string>
     <string name="share_app_from_launcher">Share an app’s package from its icon</string>
     <string name="share_app_from_launcher_summary">Long-press an icon and pick “Share package” in the menu. Apps that came with the system only have it once they were updated</string>
     <string name="share_app_item">Share package</string>
@@ -1468,7 +1491,6 @@
     <string name="share_app_unreadable">Couldn’t read this app’s package</string>
     <string name="share_app_no_space">Not enough storage. Packing this app takes %1$s</string>
     <string name="share_app_failed">Couldn’t share the app. Try again</string>
-    <string name="section_app_icons">App icons</string>
     <string name="rename_app_icons">Rename app icons</string>
     <string name="rename_app_icons_summary">Pick an app and type another name for it. The new name shows on the home screen, in the app drawer and in Recents after the launcher restarts. If an app has several icons, all of them get this name</string>
     <string name="rename_app_icons_hint">Leave empty to use the app’s own name</string>
@@ -1818,6 +1840,7 @@
     <string name="icon_place_status_bar">Status bar</string>
     <string name="icon_place_control_center">Control Center</string>
     <string name="show_icons">Visible icons</string>
+    <string name="page_icon_visibility_summary">Choose which icons appear and which stay hidden</string>
     <string name="combined_icon_priority">Combined icon priority</string>
 
     <!-- Restoring a backup -->
@@ -1878,18 +1901,23 @@
     <string name="item_replaced">Replaced: %1$s</string>
     <string name="item_removed">Removed: %1$s</string>
     <string name="show_icons_hidden">Visible icons (%1$s hidden)</string>
+    <string name="icons_shown_of">Shown: %1$s of %2$s</string>
 
     <!-- Home page, feature pages and their sections -->
     <string name="page_status_bar">Status bar</string>
     <string name="page_layout">Layout</string>
+    <string name="page_layout_summary">Size, position and margins of the whole row</string>
     <string name="page_mobile_signal">Mobile signal</string>
     <string name="page_network_type">5G / 4G label</string>
     <string name="page_wifi">Wi-Fi</string>
     <string name="page_tap_gestures">Tap gestures</string>
+    <string name="page_tap_gestures_summary">What a tap or double tap on the status bar does</string>
     <string name="page_hyperisland">HyperIsland</string>
     <string name="page_home_gestures">Home screen and gestures</string>
     <string name="page_recents">Recents and App Vault</string>
     <string name="page_floating_windows">Floating windows</string>
+    <string name="page_home_icons">Home screen icons</string>
+    <string name="page_floating_windows_summary">Allow them for all apps, with no limit on how many</string>
     <string name="page_ai_devices">AI and connected devices</string>
     <string name="page_apps">Apps and installation</string>
     <string name="page_privacy">Privacy and security</string>
@@ -1902,6 +1930,7 @@
     <string name="not_installed_app">Not installed: %1$s</string>
     <string name="not_installed_page">The settings on this page do nothing until it is installed</string>
     <string name="page_install_restrictions">Install restrictions</string>
+    <string name="page_install_summary">Allow modified, older or differently signed apps</string>
     <string name="page_ads">Hide ads</string>
     <string name="page_browser_downloads">Browser and downloads</string>
     <string name="page_anti_fraud">Anti-fraud and data uploads</string>
@@ -1909,6 +1938,7 @@
     <string name="page_lock_privacy">Lock screen, screenshots and clipboard</string>
     <string name="page_display_sound">Display and sound</string>
     <string name="page_background">Background and performance</string>
+    <string name="page_background_summary">Heat limits, charging, background apps and battery usage</string>
     <string name="page_wireless_debugging">Wireless debugging</string>
     <string name="page_calls_messages">Calls and messages</string>
     <string name="page_sim_nfc">Dual SIM and NFC</string>
@@ -1917,7 +1947,7 @@
     <string name="app_vault">App Vault</string>
     <string name="category_status_bar_summary">Layout, clock, signal, Wi-Fi, battery, network speed</string>
     <string name="category_hyperisland_summary">Always-on display, app notifications, floating windows</string>
-    <string name="category_home_gestures_summary">Gesture bar, back gesture, recents, App Vault, floating windows</string>
+    <string name="category_home_gestures_summary">Gesture bar, back gesture, recents, App Vault, floating windows, icons</string>
     <string name="category_notifications_summary">Notifications, bubbles, barrage, Control Center tiles</string>
     <string name="category_ai_devices_summary">XiaoAi, Bluetooth headsets, other devices, car, rear display</string>
     <string name="category_apps_summary">Install restrictions, ads, App Store, system updates</string>
@@ -1973,12 +2003,18 @@
     <string name="update_failed_signature">Signed differently from the installed version, so it can’t replace it</string>
     <string name="update_failed_installer">Couldn’t open the package installer</string>
     <string name="update_ignore">Ignore</string>
+    <string name="update_ignored">%1$s is ignored</string>
     <string name="home_nothing_pinned">Put what you use most here</string>
     <string name="home_nothing_pinned_summary">Open a feature and tap the pin at the top</string>
 
     <!-- Updates -->
-    <string name="update_check">Check for updates</string>
+    <string name="update_check">Check for updates automatically</string>
     <string name="update_check_summary">Asks GitHub for a new version at most once a day</string>
+    <string name="update_search">Check for a new version</string>
+    <string name="update_searching">Checking…</string>
+    <string name="update_up_to_date">Up to date</string>
+    <string name="update_found">New version</string>
+    <string name="update_search_failed">Couldn’t check. Try again later</string>
 
     <!-- Announcements, and the request for a star or a donation -->
     <string name="page_announcements">Announcements</string>
@@ -2159,6 +2195,7 @@
     <string name="mback_home">Home screen</string>
     <string name="mback_assistant">System assistant</string>
     <string name="mback_tap">Tap</string>
+    <string name="mback_reset_options">Reset the options above, keep mBack on</string>
     <string name="mback_hold">Press and hold</string>
     <string name="mback_haptics">Haptic feedback</string>
     <string name="mback_preview">Try the gesture bar below. Actions are only previewed.</string>
@@ -2372,6 +2409,7 @@
     <string name="key_command_failed">Failed</string>
     <string name="key_command_no_root">HyperGO has no root access, so the command did not run</string>
     <string name="ai_key">AI key</string>
+    <string name="page_ai_key_summary">What a press, double press and long press do</string>
     <string name="ai_key_missing">No AI key found</string>
     <string name="ai_key_missing_summary">These settings only work on phones that have an AI key</string>
     <string name="ai_key_locked">While locked</string>

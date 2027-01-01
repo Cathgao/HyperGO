@@ -35,6 +35,7 @@ import com.eggfine.hypergo.ui.MainLight
 import com.eggfine.hypergo.ui.designsystem.HyperGoScaffold
 import com.eggfine.hypergo.ui.designsystem.MainTopBar
 import com.eggfine.hypergo.ui.light.VersionLight
+import com.eggfine.hypergo.ui.search.SearchableFeature
 import com.eggfine.hypergo.ui.status
 import top.yukonga.miuix.kmp.basic.Scaffold as MiuixScaffold
 import top.yukonga.miuix.kmp.glass.GlassSearchOverlay
@@ -61,6 +62,23 @@ internal fun MainPages(
     val showsVersions = tab == HyperGoTab.ABOUT && version.isOpen
     val resources = LocalResources.current
 
+    val updateActions = { onIgnore: (() -> Unit)? ->
+        UpdateActions(
+            onIgnore = onIgnore,
+            onDownload = viewModel::downloadUpdate,
+            onCancel = viewModel::cancelUpdateDownload,
+            onInstall = viewModel::installUpdate
+        )
+    }
+    val openFeature: (SearchableFeature) -> Unit = { feature ->
+        if (feature.opensPresets) {
+            viewModel.closeSearch()
+            onOpenPresets()
+        } else {
+            viewModel.openFeature(feature)
+        }
+    }
+
     BackHandler(enabled = showsVersions, onBack = version::close)
     // The glass search closes itself.
     BackHandler(
@@ -86,6 +104,7 @@ internal fun MainPages(
 
         HyperGoTab.SETTINGS -> MainTopBar(
             title = stringResource(R.string.tab_settings),
+            onSearch = viewModel::openSearch,
             restartTargets = RestartTarget.entries,
             onRestart = onRestart
         )
@@ -140,16 +159,12 @@ internal fun MainPages(
                     onAddScopes = { viewModel.requestMissingScopes(ModuleScopes.missing(state.framework.scopes)) },
                     onRebootPhone = { onRestart(RestartTarget.REBOOT) }
                 ),
-                updateActions = UpdateActions(
-                    onIgnore = viewModel::ignoreUpdate,
-                    onDownload = viewModel::downloadUpdate,
-                    onCancel = viewModel::cancelUpdateDownload,
-                    onInstall = viewModel::installUpdate
-                ),
+                updateActions = updateActions(viewModel::ignoreUpdate),
                 onDismissAnnouncement = viewModel::dismissAnnouncement,
                 onAnswerSupportRequest = viewModel::answerSupportRequest,
                 onRebootPhone = { onRestart(RestartTarget.REBOOT) },
                 onOpenFeatures = { viewModel.selectTab(HyperGoTab.FEATURES) },
+                onOpenPresets = onOpenPresets,
                 onOpenSubPage = viewModel::openSubPage,
                 onOpenSubPageAt = viewModel::openSubPageAt,
                 onUpdateStatusBar = viewModel::updateStatusBar,
@@ -165,7 +180,7 @@ internal fun MainPages(
                 onOpenSearch = viewModel::openSearch,
                 onCloseSearch = viewModel::closeSearch,
                 onOpenSubPage = viewModel::openSubPage,
-                onOpenFeature = viewModel::openFeature,
+                onOpenFeature = openFeature,
                 onUpdateStatusBar = viewModel::updateStatusBar,
                 onUpdateSystem = viewModel::updateSystem
             )
@@ -198,6 +213,8 @@ internal fun MainPages(
                 version = version,
                 onRefreshFramework = viewModel::refreshFramework,
                 onRefreshStars = viewModel::refreshStars,
+                onSearchForUpdate = viewModel::searchForUpdate,
+                updateActions = updateActions(null),
                 onOpenSubPage = viewModel::openSubPage,
                 onOpenSubPageAt = viewModel::openSubPageAt,
                 onShareReport = viewModel::shareReport,
@@ -227,7 +244,7 @@ internal fun MainPages(
                     query = query,
                     state = state,
                     onOpenPage = viewModel::openSubPage,
-                    onOpenFeature = viewModel::openFeature,
+                    onOpenFeature = openFeature,
                     onUpdateStatusBar = viewModel::updateStatusBar,
                     onUpdateSystem = viewModel::updateSystem
                 )

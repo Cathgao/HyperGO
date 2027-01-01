@@ -48,6 +48,7 @@ import com.eggfine.hypergo.alive.AliveDesign
 import com.eggfine.hypergo.alive.AliveSettings
 import com.eggfine.hypergo.alive.hasFiles
 import com.eggfine.hypergo.data.CustomLight
+import com.eggfine.hypergo.ui.byWholePage
 import com.eggfine.hypergo.ui.catalog.ConfigSnapshot
 import com.eggfine.hypergo.ui.catalog.SettingEntry
 import com.eggfine.hypergo.ui.designsystem.HyperGoActionItem
@@ -65,6 +66,8 @@ import com.eggfine.hypergo.ui.screens.modules.AliveStill
 import com.eggfine.hypergo.ui.screens.modules.title
 import com.eggfine.hypergo.ui.screens.engineering.Tag
 import com.eggfine.hypergo.ui.screens.engineering.Tone
+import com.eggfine.hypergo.ui.shownPage
+import com.eggfine.hypergo.ui.titleInList
 import kotlinx.coroutines.launch
 
 /** Chooses settings and passes them on. */
@@ -79,7 +82,8 @@ fun ShareSettingsPage(
     onSharePicture: (SharePicture) -> Unit
 ) {
     var showPicture by remember { mutableStateOf(false) }
-    val pages = remember(draft.entries) { draft.entries.groupBy { it.page }.toList() }
+    val pages = remember(draft.entries) { draft.entries.groupBy { it.shownPage }.toList() }
+    val isShort = remember(draft.entries) { draft.entries.byWholePage().size <= 3 }
     val hasLeftOut = remember(draft.entries) { draft.entries.any { !Sharing.isPlain(it, draft.config) } }
 
     PageWithButtons(
@@ -118,17 +122,12 @@ fun ShareSettingsPage(
             }
             for ((page, entries) in pages) item(key = page.name) {
                 SettingGroup(
-                    title = stringResource(page.titleRes),
+                    title = page.titleInList(LocalResources.current),
                     entries = entries,
                     config = draft.config,
                     selected = draft.selected,
-                    isOpenAtFirst = draft.page != null || pages.size <= 3,
-                    onSelect = { selected, whole ->
-                        onChange(draft.copy(
-                            selected = selected,
-                            wholePages = if (whole) draft.wholePages + page else draft.wholePages - page
-                        ))
-                    }
+                    isOpenAtFirst = draft.page != null || isShort,
+                    onSelect = { selected, whole -> onChange(Sharing.choose(draft, page, selected, whole)) }
                 ) { entry -> SettingRow(entry, entry.valueText(LocalResources.current, draft.config), draft.config) }
             }
             if (draft.lights.isNotEmpty()) item(key = "lights") {
@@ -177,7 +176,8 @@ fun ImportSettingsPage(
     onImport: () -> Unit
 ) {
     var asksAboutRisks by remember { mutableStateOf(false) }
-    val pages = remember(draft.changes) { draft.changes.groupBy { it.page }.toList() }
+    val pages = remember(draft.changes) { draft.changes.groupBy { it.shownPage }.toList() }
+    val isShort = remember(draft.changes) { draft.changes.byWholePage().size <= 6 }
     val risks = draft.risks
     val room = draft.lightRoom(storedLightCount)
     val resources = LocalResources.current
@@ -259,11 +259,11 @@ fun ImportSettingsPage(
             for ((page, entries) in pages) item(key = page.name) {
                 val resources = LocalResources.current
                 SettingGroup(
-                    title = stringResource(page.titleRes),
+                    title = page.titleInList(LocalResources.current),
                     entries = entries,
                     config = draft.imported,
                     selected = draft.selected,
-                    isOpenAtFirst = draft.preset != null || pages.size <= 6,
+                    isOpenAtFirst = draft.preset != null || isShort,
                     isHarmless = { if (draft.bigChange != null) it !in draft.changedSince else Sharing.isPlain(it, draft.imported) },
                     onSelect = { selected, _ -> onChange(draft.copy(selected = selected)) }
                 ) { entry ->

@@ -5,6 +5,7 @@ import com.eggfine.hypergo.ui.search.SearchableFeature
 
 /** A page or a single setting that the user pinned to the home page. */
 sealed interface PinnedItem {
+    /** The page itself, or the one that has the setting. */
     val page: HyperGoSubPage
 
     /** What is stored for the item. */
@@ -15,7 +16,7 @@ sealed interface PinnedItem {
     }
 
     data class Setting(val feature: SearchableFeature) : PinnedItem {
-        override val page: HyperGoSubPage get() = feature.targetPage
+        override val page: HyperGoSubPage by lazy { FeatureSearchIndex.pageOf(feature) }
         override val key: String get() = feature.id
     }
 
@@ -26,9 +27,10 @@ sealed interface PinnedItem {
         fun fromKey(key: String): PinnedItem? =
             if (key.startsWith(PAGE_PREFIX)) {
                 val name = key.removePrefix(PAGE_PREFIX)
-                HomeCategory.shortcutPages.firstOrNull { it.name == name }?.let(::Page)
+                HomeCategory.settingPages.firstOrNull { it.name == name }?.let(::Page)
             } else {
-                FeatureSearchIndex.byId(key)?.let(::Setting)
+                // The Flyme page could also be pinned by the row that stands for it in the search.
+                FeatureSearchIndex.byId(key)?.let { if (it.isPage) Page(it.targetPage) else Setting(it) }
             }
     }
 }

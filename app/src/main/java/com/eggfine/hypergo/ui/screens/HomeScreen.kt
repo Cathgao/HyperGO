@@ -59,10 +59,12 @@ import com.eggfine.hypergo.ui.designsystem.HighlightedRow
 import com.eggfine.hypergo.ui.designsystem.HyperGoActionItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoCard
 import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
+import com.eggfine.hypergo.ui.designsystem.HyperGoNavEntryItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.LocalHyperGoFeedback
 import com.eggfine.hypergo.ui.designsystem.LocalIsOnLight
 import com.eggfine.hypergo.ui.designsystem.LocalUiStyle
+import com.eggfine.hypergo.ui.designsystem.presetsIcon
 import com.eggfine.hypergo.ui.festive.LocalFestivity
 import com.eggfine.hypergo.ui.festive.SnowyPage
 import com.eggfine.hypergo.ui.festive.catchesSnow
@@ -88,6 +90,7 @@ internal fun HomeScreen(
     onAnswerSupportRequest: (again: Boolean) -> Unit,
     onRebootPhone: () -> Unit,
     onOpenFeatures: () -> Unit,
+    onOpenPresets: () -> Unit,
     onOpenSubPage: (HyperGoSubPage) -> Unit,
     onOpenSubPageAt: (HyperGoSubPage, HighlightedRow) -> Unit,
     onUpdateStatusBar: ((StatusBarConfig) -> StatusBarConfig) -> Unit,
@@ -162,6 +165,17 @@ internal fun HomeScreen(
             if (recent.isNotEmpty()) PageTiles(R.string.recent_pages, recent, onOpenSubPage)
             val suggested = state.suggestedOnHome
             if (suggested.isNotEmpty()) PageTiles(R.string.suggested_pages, suggested, onOpenSubPage)
+            if (state.offersPresets) {
+                Spacer(Modifier.height(6.dp))
+                HyperGoCard(Modifier.catchesSnow()) {
+                    HyperGoNavEntryItem(
+                        icon = presetsIcon,
+                        title = stringResource(R.string.home_presets),
+                        summary = stringResource(R.string.home_presets_summary),
+                        onClick = onOpenPresets
+                    )
+                }
+            }
         }
     }
     SponsorSupportSheet(show = showSponsorSheet, onDismiss = { showSponsorSheet = false })
@@ -169,14 +183,15 @@ internal fun HomeScreen(
 
 /** What the buttons of the update card do. */
 internal class UpdateActions(
-    val onIgnore: () -> Unit,
+    /** `null` where the version is offered in any case. */
+    val onIgnore: (() -> Unit)?,
     val onDownload: () -> Unit,
     val onCancel: () -> Unit,
     val onInstall: () -> Unit
 )
 
 @Composable
-private fun UpdateCard(update: AppVersion, download: UpdateDownload, actions: UpdateActions) {
+internal fun UpdateCard(update: AppVersion, download: UpdateDownload, actions: UpdateActions) {
     val context = LocalContext.current
     val showFeedback = LocalHyperGoFeedback.current
     val openPage = {
@@ -200,10 +215,11 @@ private fun UpdateCard(update: AppVersion, download: UpdateDownload, actions: Up
         is UpdateDownload.Failed -> stringResource(download.reasonRes)
     }
     // The other choice first, then what most people want.
+    val ignore = actions.onIgnore?.let { R.string.update_ignore to it }
     val (other, main) = when (download) {
-        UpdateDownload.None -> (R.string.update_ignore to actions.onIgnore) to (R.string.update_now to actions.onDownload)
+        UpdateDownload.None -> ignore to (R.string.update_now to actions.onDownload)
         is UpdateDownload.Running -> null to (R.string.cancel to actions.onCancel)
-        UpdateDownload.Ready -> (R.string.update_ignore to actions.onIgnore) to (R.string.update_install to actions.onInstall)
+        UpdateDownload.Ready -> ignore to (R.string.update_install to actions.onInstall)
         is UpdateDownload.Failed -> (R.string.view to openPage) to (R.string.update_retry to actions.onDownload)
     }
     val isRunning = download is UpdateDownload.Running

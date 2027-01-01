@@ -48,6 +48,7 @@ enum class HyperGoSubPage(@StringRes val titleRes: Int, val flymeDetail: Boolean
     SMALL_SCREEN(R.string.small_screen),
     RECENTS(R.string.page_recents),
     FLOATING_WINDOWS(R.string.page_floating_windows),
+    HOME_ICONS(R.string.page_home_icons),
 
     // AI and connected devices
     HYPER_AI(R.string.page_hyperai_taplus),
@@ -99,7 +100,7 @@ enum class HyperGoSubPage(@StringRes val titleRes: Int, val flymeDetail: Boolean
     // Opened from the about tab
     ANNOUNCEMENTS(R.string.page_announcements),
 
-    // Separate back-stack destinations. The existing FLYME entry still owns sharing and reset.
+    // Separate back-stack destinations. The catalog keeps their settings on FLYME, see shownPage.
     FLYME_MBACK(R.string.mback_title, true),
     FLYME_INDEX(R.string.fly_index, true),
     FLYME_HOVER(R.string.fly_hover, true),

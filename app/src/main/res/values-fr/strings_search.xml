@@ -4,6 +4,7 @@
     <string name="search_kw_sb_row_offset_y">barre état monter descendre décalage vertical position icône ligne hauteur alignement haut bas etat decalage icone</string>
     <string name="search_kw_sb_row_margin">barre état marge gauche droite bord écran espace côté largeur plus large plus long horloge batterie etat ecran cote</string>
     <string name="search_kw_sb_dual_row">deux lignes double barre état disposition glisser date notifications etat météo meteo température extérieure maximale minimale</string>
+    <string name="search_kw_presets">préréglage préréglages recommandé en une touche lot ensemble supprimer bloquer publicité pub sans pub dynamic island preset</string>
     <string name="search_kw_fused_icon">icône combinée fusion batterie wifi signal anneau gélule charge 5G 4G</string>
     <string name="search_kw_hide_mi_share">mi share partage appareils à proximité masquer</string>
     <string name="search_kw_gesture_bar_lift">barre de gestes animation mouvement ressort</string>
@@ -73,6 +74,7 @@
     <string name="search_kw_ncc_cc_tile_cols">centre contrôle blocs tuiles colonnes 5 6 3 réglages rapides par ligne controle reglages</string>
     <string name="search_kw_ncc_cc_bright_vol_pct">luminosité pourcentage volume centre contrôle curseur valeur luminosite controle Pourcentages</string>
     <string name="search_kw_ncc_cc_brightness_icon">luminosité automatique adaptative icône soleil toucher centre contrôle curseur luminosite icone controle</string>
+    <string name="search_kw_icon_visibility">Appareils HyperConnect</string>
     <string name="search_kw_nav_hide_bar">barre gestes ligne navigation trait indicateur accueil plein écran masquer cacher ecran</string>
     <string name="search_kw_nav_hide_freeform_bar">fenêtre flottante barre gestes trait freeform ligne masquer cacher fenetre</string>
     <string name="search_kw_nav_bar_height_dp">barre navigation hauteur espace bas gestes dp</string>

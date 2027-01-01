@@ -51,6 +51,17 @@ internal object StatusIconRules {
         return RowZone.entries.any { it != RowZone.TOP_RIGHT && item in sb.dualRowLayout.iconSlots(it) }
     }
 
+    /** Whether the system settings keep [slot] away from a place where it could show otherwise. */
+    fun isHiddenBySystem(sb: StatusBarConfig, slot: String, hiddenBySystem: Set<String>, inControlCenter: Boolean): Boolean =
+        !sb.ignoreSysIconHide && slot in hiddenBySystem &&
+            if (inControlCenter) slot !in StatusBarCatalog.neverInControlCenter else !isPlacedByHyperGo(sb, slot)
+
+    /** How many of [slots] show in the status bar or in Control Center once they have something to say. */
+    fun countShown(sb: StatusBarConfig, slots: List<String>, hiddenBySystem: Set<String>, inControlCenter: Boolean): Int {
+        val hidden = if (inControlCenter) sb.hiddenControlCenterSlots + StatusBarCatalog.neverInControlCenter else sb.hiddenStatusBarSlots
+        return slots.count { it !in hidden && !isHiddenBySystem(sb, it, hiddenBySystem, inControlCenter) }
+    }
+
     /** The icons out of [active] that can be seen, from the start to the end. */
     fun shown(
         sb: StatusBarConfig,

@@ -11,6 +11,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.ui.HyperGoPreset
+import com.eggfine.hypergo.ui.catalog.ConfigSnapshot
 import com.eggfine.hypergo.ui.designsystem.HyperGoActionItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoBottomSheet
 import com.eggfine.hypergo.ui.designsystem.HyperGoCard
@@ -19,6 +20,7 @@ import top.yukonga.miuix.kmp.basic.Scaffold as MiuixScaffold
 @Composable
 internal fun PresetsSelectionSheet(
     show: Boolean,
+    config: ConfigSnapshot,
     onDismiss: () -> Unit,
     onSelectPreset: (HyperGoPreset) -> Unit
 ) {
@@ -32,6 +34,7 @@ internal fun PresetsSelectionSheet(
                 HyperGoActionItem(
                     title = stringResource(preset.titleRes),
                     summary = stringResource(preset.subtitleRes),
+                    leading = { PresetPicture(preset, config) },
                     onClick = { onSelectPreset(preset) }
                 )
             }

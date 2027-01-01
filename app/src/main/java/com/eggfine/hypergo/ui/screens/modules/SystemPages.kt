@@ -488,8 +488,9 @@ fun FilesAndBackupPage(
     }
 }
 
+/** The icons on the home screen: their names, and what the menu of an icon can do. */
 @Composable
-fun ShareAndSearchPage(
+fun HomeIconsPage(
     config: SystemModulesConfig,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
@@ -497,20 +498,6 @@ fun ShareAndSearchPage(
 ) {
     HyperGoPageList(contentPadding, modifier) {
         item {
-            HyperGoSectionTitle(stringResource(R.string.section_share_apps))
-            HyperGoCard {
-                HyperGoSwitchItem(
-                    title = stringResource(R.string.share_app_from_launcher),
-                    summary = stringResource(R.string.share_app_from_launcher_summary),
-                    checked = config.shareSearchNfc.shareAppFromLauncher,
-                    onCheckedChange = { v -> onUpdate.shareSearchNfc { it.copy(shareAppFromLauncher = v) } }
-                )
-            }
-            Spacer(Modifier.height(6.dp))
-        }
-
-        item {
-            HyperGoSectionTitle(stringResource(R.string.section_app_icons))
             HyperGoCard {
                 AppIconNameRows(config.shareSearchNfc.appIconNames) { packageName, name ->
                     onUpdate.shareSearchNfc { it.copy(appIconNames = AppIconNames.assign(it.appIconNames, packageName, name)) }
@@ -519,6 +506,27 @@ fun ShareAndSearchPage(
             Spacer(Modifier.height(6.dp))
         }
 
+        item {
+            HyperGoCard {
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.share_app_from_launcher),
+                    summary = stringResource(R.string.share_app_from_launcher_summary),
+                    checked = config.shareSearchNfc.shareAppFromLauncher,
+                    onCheckedChange = { v -> onUpdate.shareSearchNfc { it.copy(shareAppFromLauncher = v) } }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun ShareAndSearchPage(
+    config: SystemModulesConfig,
+    contentPadding: PaddingValues,
+    modifier: Modifier = Modifier,
+    onUpdate: UpdateSystem
+) {
+    HyperGoPageList(contentPadding, modifier) {
         item {
             HyperGoSectionTitle(stringResource(R.string.section_share_sheet))
             HyperGoCard {

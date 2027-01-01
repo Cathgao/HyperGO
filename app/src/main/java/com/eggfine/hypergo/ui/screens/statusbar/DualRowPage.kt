@@ -72,7 +72,9 @@ import com.eggfine.hypergo.ui.designsystem.LocalHyperGoColors
 import com.eggfine.hypergo.ui.designsystem.LocalReplaceWithUndo
 import com.eggfine.hypergo.ui.designsystem.RuledRow
 import com.eggfine.hypergo.ui.designsystem.StatusBarLayoutDirection
+import com.eggfine.hypergo.ui.preview.rememberStatusBarNow
 import com.eggfine.hypergo.ui.preview.text
+import com.eggfine.hypergo.ui.screens.SmallStatusBar
 import kotlin.math.roundToInt
 
 private val RowZone.labelRes: Int
@@ -144,7 +146,13 @@ fun DualRowPage(
             }
             Spacer(Modifier.height(6.dp))
         }
-        if (!config.dualRowEnabled) return@HyperGoPageList
+        if (!config.dualRowEnabled) {
+            item {
+                HyperGoSectionTitle(stringResource(R.string.preview_sample, stringResource(R.string.dual_row_status_bar)))
+                HyperGoCard { SmallStatusBar(config.copy(dualRowEnabled = true), Modifier.padding(14.dp).fillMaxWidth().height(64.dp)) }
+            }
+            return@HyperGoPageList
+        }
 
         item {
             RuledRow(stringResource(R.string.dual_row_content), inset = 28.dp) { HyperGoSectionTitle(stringResource(R.string.dual_row_content)) }
@@ -172,12 +180,15 @@ fun DualRowPage(
 
         item {
             HyperGoSectionTitle(stringResource(R.string.dual_row_presets))
+            // The pictures only differ in where things are, so they need the time and the battery once.
+            val now = rememberStatusBarNow(config)
             HyperGoCard {
                 DualRowPreset.entries.forEachIndexed { index, preset ->
                     if (index > 0) HyperGoDivider()
                     HyperGoActionItem(
                         title = stringResource(preset.labelRes),
                         trailingText = if (layout == preset.layout) stringResource(R.string.state_on) else null,
+                        leading = { SmallStatusBar(remember(config) { config.copy(dualRowLayoutCode = preset.layout.encode()) }, now = now) },
                         onClick = {
                             replace(HyperGoApp.str(R.string.preset_applied, HyperGoApp.str(preset.labelRes))) { update { preset.layout } }
                         }

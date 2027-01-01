@@ -82,6 +82,7 @@ import com.eggfine.hypergo.data.UiStyle
 import com.eggfine.hypergo.data.readSystemProp
 import com.eggfine.hypergo.ui.HyperGoSubPage
 import com.eggfine.hypergo.ui.HyperGoUiState
+import com.eggfine.hypergo.ui.UpdateSearch
 import com.eggfine.hypergo.ui.ModuleStatus
 import com.eggfine.hypergo.ui.designsystem.HyperGoNotice
 import com.eggfine.hypergo.ui.designsystem.HighlightedRow
@@ -170,6 +171,8 @@ internal fun AboutScreen(
     version: VersionLight,
     onRefreshFramework: () -> Unit,
     onRefreshStars: () -> Unit,
+    onSearchForUpdate: () -> Unit,
+    updateActions: UpdateActions,
     onOpenSubPage: (HyperGoSubPage) -> Unit,
     onOpenSubPageAt: (HyperGoSubPage, HighlightedRow) -> Unit,
     onShareReport: (withModules: Boolean) -> Unit,
@@ -188,8 +191,11 @@ internal fun AboutScreen(
     var aboutTop by remember { mutableStateOf(contentPadding.calculateTopPadding()) }
     if (!version.isOpen) aboutTop = contentPadding.calculateTopPadding()
 
-    val cards = @Composable { 
-        AboutCards(state, onRefreshFramework, onOpenSubPage, onReport = { showReportSheet = true }, onSupport = { showSponsorSheet = true })
+    val cards = @Composable {
+        AboutCards(
+            state, onRefreshFramework, onSearchForUpdate, updateActions, onOpenSubPage,
+            onReport = { showReportSheet = true }, onSupport = { showSponsorSheet = true }
+        )
     }
     val menu = @Composable {
         VersionStepper(version)
@@ -375,6 +381,8 @@ private val versionText: String
 private fun AboutCards(
     state: HyperGoUiState,
     onRefreshFramework: () -> Unit,
+    onSearchForUpdate: () -> Unit,
+    updateActions: UpdateActions,
     onOpenSubPage: (HyperGoSubPage) -> Unit,
     onReport: () -> Unit,
     onSupport: () -> Unit
@@ -405,8 +413,25 @@ private fun AboutCards(
         }
     }
     Spacer(Modifier.height(6.dp))
+    state.newestVersion?.let {
+        UpdateCard(it, state.updateDownload, updateActions)
+        // Unlike the other cards, this one has no room of its own below it in the Material theme.
+        Spacer(Modifier.height(if (LocalUiStyle.current == UiStyle.NATIVE) 14.dp else 6.dp))
+    }
     val open = rememberPageOpener()
     HyperGoCard {
+        HyperGoActionItem(
+            title = stringResource(R.string.update_search),
+            summary = if (state.updateSearch == UpdateSearch.FAILED) stringResource(R.string.update_search_failed) else null,
+            trailingText = when {
+                state.updateSearch == UpdateSearch.RUNNING -> stringResource(R.string.update_searching)
+                state.newestVersion != null -> stringResource(R.string.update_found)
+                state.updateSearch == UpdateSearch.DONE -> stringResource(R.string.update_up_to_date)
+                else -> null
+            },
+            onClick = onSearchForUpdate
+        )
+        HyperGoDivider()
         HyperGoActionItem(
             title = stringResource(R.string.page_announcements),
             summary = stringResource(R.string.announcements_about_summary),

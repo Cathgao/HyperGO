@@ -362,6 +362,7 @@ private fun PreviewedHome(state: HyperGoUiState) {
             onAnswerSupportRequest = {},
             onRebootPhone = {},
             onOpenFeatures = {},
+            onOpenPresets = {},
             onOpenSubPage = {},
             onOpenSubPageAt = { _, _ -> },
             onUpdateStatusBar = {},

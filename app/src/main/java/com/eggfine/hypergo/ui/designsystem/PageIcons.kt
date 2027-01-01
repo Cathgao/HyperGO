@@ -21,6 +21,7 @@ import androidx.compose.material.icons.outlined.CropFree
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Devices
 import androidx.compose.material.icons.outlined.DirectionsCar
+import androidx.compose.material.icons.outlined.DriveFileRenameOutline
 import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.FileOpen
 import androidx.compose.material.icons.outlined.FilterNone
@@ -83,6 +84,7 @@ import androidx.compose.material.icons.outlined.WebAsset
 import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material.icons.outlined.Wifi
 import androidx.compose.material.icons.outlined._5g
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.eggfine.hypergo.data.UiStyle
@@ -126,6 +128,7 @@ import top.yukonga.miuix.kmp.icon.symbol.OrderedList
 import top.yukonga.miuix.kmp.icon.symbol.PhoneBackupRestore
 import top.yukonga.miuix.kmp.icon.symbol.Processor
 import top.yukonga.miuix.kmp.icon.symbol.Prohibit
+import top.yukonga.miuix.kmp.icon.symbol.Rename
 import top.yukonga.miuix.kmp.icon.symbol.Replace
 import top.yukonga.miuix.kmp.icon.symbol.Report
 import top.yukonga.miuix.kmp.icon.symbol.Reset
@@ -167,6 +170,13 @@ internal val HyperGoSubPage.icon: ImageVector
     @Composable get() = when (LocalUiStyle.current) {
         UiStyle.MIUIX -> miuixIcons.getOrPut(this) { miuixIcon }
         UiStyle.NATIVE -> materialIcon
+    }
+
+/** The icon of the presets, the same as in the bar of the features tab. */
+internal val presetsIcon: ImageVector
+    @Composable get() = when (LocalUiStyle.current) {
+        UiStyle.MIUIX -> HyperGoMiuixIcons.Tune
+        UiStyle.NATIVE -> Icons.Rounded.Tune
     }
 
 // `toImageVector` builds a new image each time.
@@ -220,6 +230,7 @@ internal val HyperGoSubPage.miuixIcon: ImageVector
         HyperGoSubPage.SMALL_SCREEN -> MiuixIcons.Symbol.ZoomOutWindow.toImageVector()
         HyperGoSubPage.RECENTS -> MiuixIcons.Symbol.MultiSplitScreen.toImageVector()
         HyperGoSubPage.FLOATING_WINDOWS -> MiuixIcons.Symbol.SmallWindowPortrait.toImageVector()
+        HyperGoSubPage.HOME_ICONS -> MiuixIcons.Symbol.Rename.toImageVector()
         HyperGoSubPage.AI_DEVICES -> MiuixIcons.Symbol.SuperXiaoAi.toImageVector()
         HyperGoSubPage.HYPER_AI -> MiuixIcons.Symbol.SmartAgent.toImageVector()
         HyperGoSubPage.BLUETOOTH_AUDIO -> MiuixIcons.Symbol.Earphones.toImageVector()
@@ -310,6 +321,7 @@ internal val HyperGoSubPage.materialIcon: ImageVector
         HyperGoSubPage.SMALL_SCREEN -> Icons.Outlined.CloseFullscreen
         HyperGoSubPage.RECENTS -> Icons.Outlined.FilterNone
         HyperGoSubPage.FLOATING_WINDOWS -> Icons.Outlined.PictureInPicture
+        HyperGoSubPage.HOME_ICONS -> Icons.Outlined.DriveFileRenameOutline
         HyperGoSubPage.AI_DEVICES -> Icons.Outlined.Devices
         HyperGoSubPage.HYPER_AI -> Icons.Outlined.SmartToy
         HyperGoSubPage.BLUETOOTH_AUDIO -> Icons.Outlined.Headphones

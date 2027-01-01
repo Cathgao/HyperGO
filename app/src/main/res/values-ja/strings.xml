@@ -55,20 +55,26 @@
     <string name="power_user_status_bar_preset">詳細なステータスバー</string>
     <string name="power_user_status_bar_preset_summary">秒、リアルタイムの通信速度、バッテリー情報を表示します</string>
     <string name="page_icon_arrangement">アイコンの配置</string>
+    <string name="page_icon_arrangement_summary">並び順、左側への配置、まとめて表示</string>
     <string name="wifi_icon">Wi-Fiアイコン</string>
     <string name="battery">バッテリー</string>
     <string name="network_speed">通信速度</string>
     <string name="notifications_and_control_center">通知とコントロールセンター</string>
     <string name="page_hyperai_taplus">XiaoAiとTaplus</string>
+    <string name="page_hyper_ai_summary">画面認識、AIライティング、検索、ブラウザー</string>
     <string name="carwith">CarWith</string>
     <string name="hyperconnect">HyperConnect</string>
+    <string name="page_hyper_connect_summary">アプリの引き継ぎ、キャスト、Appleデバイス</string>
     <string name="package_installer">パッケージインストーラー</string>
+    <string name="page_package_installer_summary">インストール画面のチェック、通信、提供元</string>
     <string name="page_app_store">Xiaomiアプリストア</string>
     <string name="xiaomi_browser">Xiaomiブラウザ</string>
     <string name="themes">テーマ</string>
     <string name="messages_and_contacts">メッセージと連絡先</string>
     <string name="page_settings_app">設定アプリ</string>
+    <string name="page_system_settings_summary">HyperGOの項目と、隠れた設定</string>
     <string name="page_my_device">「マイデバイス」ページ</string>
+    <string name="page_my_device_summary">設定アプリの機種名、背景、カード</string>
     <string name="my_device_custom">「マイデバイス」ページをカスタマイズ</string>
     <string name="my_device_custom_summary">システム設定の HyperOS ロゴがあるページです。変更は開き直すと反映されます</string>
     <string name="my_device_open">ページを開く</string>
@@ -161,6 +167,7 @@
     <string name="device_token_kernel">カーネルバージョン</string>
     <string name="device_token_patch">セキュリティパッチ</string>
     <string name="page_share_search">共有シートとグローバル検索</string>
+    <string name="page_share_search_summary">共有シート、テキスト選択メニュー、検索エンジン</string>
     <string name="scopes_and_hot_reload">スコープとホットリロード</string>
     <string name="scope_systemui_control_center">システムUIとコントロールセンター</string>
     <string name="system_launcher_and_navigation">システムランチャーとナビゲーション</string>
@@ -451,13 +458,16 @@
 
     <!-- Features screen -->
     <string name="search_results">検索結果</string>
+    <string name="search_result_pages">ページ</string>
     <string name="search_no_results">「%1$s」の検索結果はありません</string>
     <string name="search_no_results_summary">HyperIsland、録音、共有など、別のキーワードをお試しください</string>
-    <string name="search_results_count">検索結果（%1$s件）</string>
+    <string name="search_settings_count">設定（%1$s件）</string>
     <string name="search_results_limited">最初の%1$s件だけを表示しています。文字を追加すると絞り込めます</string>
     <string name="search_placeholder">設定を検索</string>
     <string name="recent_pages">最近使った項目</string>
     <string name="suggested_pages">よく使われるページ</string>
+    <string name="home_presets">プリセットから始める</string>
+    <string name="home_presets_summary">相性のよい設定をまとめてオンにできます</string>
     <string name="pinned_items">固定済み</string>
     <string name="pin_to_home">トップページに固定</string>
     <string name="unpin_from_home">トップページの固定を解除</string>
@@ -479,7 +489,9 @@
     <string name="row_right_margin">全体の右余白</string>
     <string name="row_right_margin_summary">画面の右端からの距離を調整します。ロック画面にも適用されます。カメラとマイクの使用を示す点のために、12dpは残ります</string>
     <string name="page_dual_row">2段表示</string>
+    <string name="page_dual_row_summary">時刻、通知、アイコンを2段に配置</string>
     <string name="fused_icon">まとめアイコン</string>
+    <string name="page_fused_icon_summary">電池、電波、Wi-Fiを1つのアイコンに</string>
     <string name="fused_icon_summary">バッテリー、Wi-Fi、両方の SIM の電波を 1 つのアイコンにまとめ、バッテリーの場所に表示します</string>
     <string name="row_item_in_fused_icon">%1$s（まとめ済み）</string>
     <string name="dual_row_fused_hint">まとめアイコンは 2 段分の高さで、常に端にあります。専用ページで 1 段に変更できます</string>
@@ -738,6 +750,7 @@
     <string name="hide_vowifi">VoWiFiアイコンを非表示</string>
     <string name="hide_hd_call_icon">HD通話アイコンを非表示</string>
     <string name="two_row_stacked_signal">2段電波</string>
+    <string name="page_stacked_signal_summary">2枚のSIMの電波を上下に重ねて表示</string>
     <string name="enable_stacked_signal_icon">2段電波アイコンを表示</string>
     <string name="icon_style">アイコンスタイル</string>
     <string name="import_single_sim_svg">シングルSIM用SVGをインポート</string>
@@ -783,6 +796,7 @@
     <string name="inside_percentage_font_size" formatted="false">内側の%のフォントサイズ</string>
     <string name="percent_sign_vertical_offset">パーセント記号の上下位置</string>
     <string name="live_battery_info_temperature_current_power">リアルタイムのハードウェア情報</string>
+    <string name="page_battery_info_summary">温度、電流、電力</string>
     <string name="show_live_battery_info_in_status">ステータスバーにハードウェア情報を表示</string>
     <string name="temperature_c">温度（°C）</string>
     <string name="temperature_source">温度ソース</string>
@@ -833,8 +847,10 @@
     <string name="ignore_system_icon_hiding">システム設定で非表示のアイコンを表示</string>
     <string name="ignore_system_icon_hiding_summary">HyperOS は初期設定で、アラームと、連携中のスマートフォン、タブレット、パソコン、テレビ、車両、スピーカー、グラス、カメラのアイコンを非表示にしています</string>
     <string name="icon_hidden_by_system">システムが非表示にしています。タップすると表示されます</string>
+    <string name="icon_never_in_control_center">このアイコンはコントロールセンターには表示されません</string>
     <string name="setting_was_turned_on">「%1$s」をオンにしました</string>
     <string name="maximum_notification_icons">通知アイコンの最大数</string>
+    <string name="section_notification_icons">通知アイコン</string>
     <string name="notif_icons_off">システムが通知アイコンを表示しない設定です</string>
     <string name="notif_icons_off_summary">そのため、下の通知アイコンの設定は効きません。タップしてシステム設定を開き、「アイコン表示をカスタマイズ」の「表示される通知アイコンの数」を変更してください</string>
     <string name="notif_two_lines">通知アイコンを2段に</string>
@@ -956,11 +972,11 @@
     <string name="block_mitrustservice_status_reports_summary">端末の安全性を確認するXiaomiのサービスが使えなくなることがあります</string>
     <string name="block_xiaomi_analytics_and_onetrack_telemetry">使用状況データの送信をブロック</string>
     <string name="block_xiaomi_analytics_and_onetrack_telemetry_summary">システム内蔵の統計コンポーネントがデータを収集、送信しなくなります</string>
-    <string name="permission_and_install_blocking">権限とインストール</string>
+    <string name="permission_and_install_blocking">権限</string>
     <string name="skip_5_s_10_s_high">高リスク操作のカウントダウンを非表示</string>
     <string name="skip_5_s_10_s_high_summary">ユーザー補助やUSBデバッグなどを許可するときに、5～10秒待つ必要がなくなります</string>
     <string name="skip_usb_install_blocking_and_accessibility">確認なしのUSBインストールを許可</string>
-    <string name="skip_usb_install_blocking_and_accessibility_summary">Xiaomiアカウントへのログインも不要です</string>
+    <string name="skip_usb_install_blocking_and_accessibility_summary">「セキュリティ」アプリの確認を自動で許可します。開発者向けオプションの「USB経由でインストール」も、Xiaomiアカウントなしでオンにできます</string>
     <string name="keep_accessibility_services_on">ユーザー補助サービスをオンのままにする</string>
     <string name="keep_accessibility_services_on_summary">オンにしたサービスがシステムによってオフにされなくなります</string>
     <string name="block_app_launch_confirmation_dialogs">アプリ起動の確認を非表示</string>
@@ -1017,15 +1033,17 @@
     <string name="bypass_permission_and_shared_signature_checks_summary">カスタム権限と共有ユーザーIDの署名を確認しなくなります</string>
     <string name="remove_low_target_sdk_limit">非常に古いアプリのインストールを許可</string>
     <string name="remove_low_target_sdk_limit_summary">初期のAndroid向けに作られたアプリが拒否されなくなります</string>
-    <string name="app_installs_and_default_links">インストールと開き方</string>
+    <string name="app_installs_and_default_links">インストールとアンインストール</string>
     <string name="use_native_android_installer">Android標準のインストーラーを使用</string>
     <string name="use_native_android_installer_summary">端末の再起動後に反映されます</string>
     <string name="allow_uninstalling_or_clearing_protected_system">保護されたシステムアプリの削除を許可</string>
     <string name="allow_uninstalling_or_clearing_protected_system_summary">データの消去もできるようになります</string>
     <string name="bypass_adb_and_shell_install_checks">確認なしのADBインストールを許可</string>
-    <string name="bypass_adb_and_shell_install_checks_summary">adb installの実行時に、端末側で確認を求められなくなります</string>
+    <string name="bypass_adb_and_shell_install_checks_summary">adb installの実行時にシステムが確認を行わないため、端末側でも何も求められなくなります</string>
+    <string name="section_install_from_computer">パソコンからのインストール</string>
     <string name="disable_forced_app_link_domain_verification">任意のアプリでウェブリンクを開くことを許可</string>
     <string name="disable_forced_app_link_domain_verification_summary">リンクが公式アプリに固定されなくなり、ブラウザや他のアプリを選べます</string>
+    <string name="section_web_links">ウェブリンク</string>
     <string name="scope_screenshot">システムスクリーンショット</string>
     <string name="screenshot_hide_status_bar">スクリーンショットでステータスバーを非表示</string>
     <string name="screenshot_hide_status_bar_summary">全画面の撮影時に画像サイズを変えずにステータスバーを非表示にします</string>
@@ -1128,6 +1146,7 @@
     <string name="lock_static_ip">静的IPを設定</string>
     <string name="disable_random_mac_summary_short">端末固有のMACを使い、IPアドレスの競合を防ぎます</string>
     <string name="gesture_bar_full_screen_and_floating">ジェスチャーバー</string>
+    <string name="page_gesture_bar_summary">非表示、大きさ、色、アニメーション</string>
     <string name="hide_bottom_gesture_bar">下部のジェスチャーバーを非表示</string>
     <string name="hide_bottom_gesture_bar_summary">スワイプ操作はそのまま使えます</string>
     <string name="gesture_bar_lift">上スワイプでバーが指についてくる</string>
@@ -1143,6 +1162,7 @@
     <string name="remove_floating_window_limit_summary">通常は3つ目を開くと1つ閉じられます。多く開くほどメモリを使います</string>
     <string name="keep_docked_floating_windows_running">端に寄せたウィンドウを動作させ続ける</string>
     <string name="keep_docked_floating_windows_running_summary">画面の端に寄せても一時停止しなくなります。電池の消費が増えます</string>
+    <string name="section_other_window_settings">その他のフローティングウィンドウ設定</string>
     <string name="custom_navigation_bar_height">ジェスチャーバー領域の高さをカスタマイズ</string>
     <string name="custom_gesture_bar_size_and_opacity">ジェスチャーバーのサイズと不透明度をカスタマイズ</string>
     <string name="gesture_bar_width">ジェスチャーバーの幅</string>
@@ -1153,7 +1173,9 @@
     <string name="gesture_bar_color_on_dark_backgrounds">暗い背景でのジェスチャーバーの色</string>
     <string name="gesture_bar_color_on_light_backgrounds">明るい背景でのジェスチャーバーの色</string>
     <string name="back_gesture_area_and_haptics">「戻る」ジェスチャー</string>
+    <string name="page_back_gesture_summary">反応する範囲、距離、振動</string>
     <string name="small_screen">片手用の小さい画面</string>
+    <string name="page_small_screen_summary">画面全体を下の隅に縮小</string>
     <string name="small_screen_summary">ジェスチャーバーを下にスワイプすると画面が隅に縮小します。外側をタップすると戻ります</string>
     <string name="small_screen_replaces">「%1$s」がこのジェスチャーを使用中です。オンにすると「%1$s」はオフになります</string>
     <string name="small_screen_side">位置</string>
@@ -1253,6 +1275,7 @@
     <string name="restore_local_theme_import_button">ローカルテーマのインポートボタンを表示</string>
     <string name="restore_local_theme_import_button_summary">マイページで .mtz テーマパッケージをインポートできます。インポートしたテーマやフォントがシステムに戻されなくなります</string>
     <string name="page_font_workshop">フォント工房</string>
+    <string name="page_font_workshop_summary">フォントを調整し、テーマ用に書き出し</string>
     <string name="workshop_open_file">フォントファイルを開く</string>
     <string name="workshop_open_file_summary">TTF、OTF、TTC に対応</string>
     <string name="workshop_from_themes">テーマに読み込んだフォント</string>
@@ -1385,6 +1408,7 @@
     <string name="columns_4">4列</string>
     <string name="columns_5">5列</string>
     <string name="columns_6">6列</string>
+    <string name="tab_notifications">通知</string>
     <string name="section_notification_shade">通知シェード</string>
     <string name="expand_notifications_automatically">通知を自動的に展開</string>
     <string name="expand_notifications_automatically_summary">通知シェードを開くとすべての内容が表示されます。フォーカス通知は変わりません</string>
@@ -1458,7 +1482,6 @@
     <string name="switch_data_automatically_during_volte_calls_summary">通話中は副SIMが一時的にデータ通信を行い、終了すると元に戻ります</string>
     <string name="disable_non_data_sim_5g">データ通信に使わない SIM の 5G をブロック</string>
     <string name="disable_non_data_sim_5g_summary">データ通信用の SIM を変えると 5G も移ります。オフにすると、両方の SIM の 5G はデータ通信用の SIM と同じ設定になります</string>
-    <string name="section_share_apps">アプリを共有</string>
     <string name="share_app_from_launcher">ホーム画面のアイコンからAPKを共有</string>
     <string name="share_app_from_launcher_summary">アイコンを長押しし、メニューの「APKを共有」をタップします。システムに最初から入っているアプリには、更新後にだけ表示されます</string>
     <string name="share_app_item">APKを共有</string>
@@ -1468,7 +1491,6 @@
     <string name="share_app_unreadable">このアプリのAPKを読み取れませんでした</string>
     <string name="share_app_no_space">空き容量が足りません。このアプリをまとめるには%1$sが必要です</string>
     <string name="share_app_failed">アプリを共有できませんでした。もう一度お試しください</string>
-    <string name="section_app_icons">アプリアイコン</string>
     <string name="rename_app_icons">アプリアイコンの名前を変更</string>
     <string name="rename_app_icons_summary">アプリを選び、別の名前を入力します。ランチャーを再起動すると、ホーム画面、アプリドロワー、最近のタスクに新しい名前が表示されます。アイコンが複数あるアプリでは、すべて同じ名前になります</string>
     <string name="rename_app_icons_hint">空欄にするとアプリ本来の名前を使います</string>
@@ -1818,6 +1840,7 @@
     <string name="icon_place_status_bar">ステータスバー</string>
     <string name="icon_place_control_center">コントロールセンター</string>
     <string name="show_icons">表示するアイコン</string>
+    <string name="page_icon_visibility_summary">表示するアイコンと隠すアイコンを選択</string>
     <string name="combined_icon_priority">統合アイコンの優先順位</string>
 
     <!-- Restoring a backup -->
@@ -1878,18 +1901,23 @@
     <string name="item_replaced">置き換えました: %1$s</string>
     <string name="item_removed">削除しました: %1$s</string>
     <string name="show_icons_hidden">表示するアイコン（非表示: %1$s件）</string>
+    <string name="icons_shown_of">%2$s件中%1$s件を表示</string>
 
     <!-- Home page, feature pages and their sections -->
     <string name="page_status_bar">ステータスバー</string>
     <string name="page_layout">レイアウト</string>
+    <string name="page_layout_summary">行全体の大きさ、位置、余白</string>
     <string name="page_mobile_signal">モバイル電波</string>
     <string name="page_network_type">5G / 4Gマーク</string>
     <string name="page_wifi">Wi-Fi</string>
     <string name="page_tap_gestures">タップ操作</string>
+    <string name="page_tap_gestures_summary">ステータスバーをタップ、ダブルタップしたときの動作</string>
     <string name="page_hyperisland">HyperIsland</string>
     <string name="page_home_gestures">ホーム画面とジェスチャー</string>
     <string name="page_recents">最近のタスクとApp Vault</string>
     <string name="page_floating_windows">フローティングウィンドウ</string>
+    <string name="page_home_icons">ホーム画面のアイコン</string>
+    <string name="page_floating_windows_summary">すべてのアプリで許可し、数を制限しない</string>
     <string name="page_ai_devices">AIとデバイス連携</string>
     <string name="page_apps">アプリとインストール</string>
     <string name="page_privacy">プライバシーとセキュリティ</string>
@@ -1902,6 +1930,7 @@
     <string name="not_installed_app">未インストール: %1$s</string>
     <string name="not_installed_page">インストールするまで、このページの設定は効果がありません</string>
     <string name="page_install_restrictions">インストールの制限</string>
+    <string name="page_install_summary">改変、旧バージョン、署名違いのアプリを許可</string>
     <string name="page_ads">広告を非表示</string>
     <string name="page_browser_downloads">ブラウザとダウンロード</string>
     <string name="page_anti_fraud">詐欺対策とデータ送信</string>
@@ -1909,6 +1938,7 @@
     <string name="page_lock_privacy">画面ロック、スクリーンショット、クリップボード</string>
     <string name="page_display_sound">画面と音</string>
     <string name="page_background">バックグラウンドとパフォーマンス</string>
+    <string name="page_background_summary">発熱制限、充電、バックグラウンド、電池使用量</string>
     <string name="page_wireless_debugging">ワイヤレスデバッグ</string>
     <string name="page_calls_messages">通話とメッセージ</string>
     <string name="page_sim_nfc">デュアルSIMとNFC</string>
@@ -1917,7 +1947,7 @@
     <string name="app_vault">App Vault</string>
     <string name="category_status_bar_summary">レイアウト、時計、電波、Wi-Fi、バッテリー、通信速度</string>
     <string name="category_hyperisland_summary">常時表示、アプリの通知、フローティングウィンドウ</string>
-    <string name="category_home_gestures_summary">ジェスチャーバー、「戻る」ジェスチャー、最近のタスク、App Vault、フローティングウィンドウ</string>
+    <string name="category_home_gestures_summary">ジェスチャーバー、「戻る」ジェスチャー、最近のタスク、App Vault、フローティングウィンドウ、アイコン</string>
     <string name="category_notifications_summary">通知、バブル、弾幕、コントロールセンターのタイル</string>
     <string name="category_ai_devices_summary">XiaoAi、Bluetoothイヤホン、他のデバイス、車載、背面ディスプレイ</string>
     <string name="category_apps_summary">インストールの制限、広告、アプリストア、システムアップデート</string>
@@ -1973,12 +2003,18 @@
     <string name="update_failed_signature">インストール済みのものと署名が異なるため、上書きできません</string>
     <string name="update_failed_installer">インストーラーを開けませんでした</string>
     <string name="update_ignore">無視</string>
+    <string name="update_ignored">%1$s を無視しました</string>
     <string name="home_nothing_pinned">よく使うものをここに</string>
     <string name="home_nothing_pinned_summary">機能を開いて、上部のピンをタップします</string>
 
     <!-- Updates -->
-    <string name="update_check">アップデートを確認</string>
+    <string name="update_check">アップデートを自動で確認</string>
     <string name="update_check_summary">1日1回まで、GitHubで新しいバージョンを確認します</string>
+    <string name="update_search">新しいバージョンを確認</string>
+    <string name="update_searching">確認中…</string>
+    <string name="update_up_to_date">最新です</string>
+    <string name="update_found">新しいバージョンあり</string>
+    <string name="update_search_failed">確認できませんでした。時間をおいてもう一度お試しください</string>
 
     <!-- Announcements, and the request for a star or a donation -->
     <string name="page_announcements">お知らせ</string>
@@ -2159,6 +2195,7 @@
     <string name="mback_home">ホームに戻る</string>
     <string name="mback_assistant">システムアシスタント</string>
     <string name="mback_tap">タップ</string>
+    <string name="mback_reset_options">上の設定を戻す（mBack はオンのまま）</string>
     <string name="mback_hold">長押し</string>
     <string name="mback_haptics">触覚フィードバック</string>
     <string name="mback_preview">下のジェスチャーバーでお試しください。操作は実行されません</string>
@@ -2372,6 +2409,7 @@
     <string name="key_command_failed">失敗しました</string>
     <string name="key_command_no_root">HyperGO に root 権限がないため、コマンドは実行されませんでした</string>
     <string name="ai_key">AI キー</string>
+    <string name="page_ai_key_summary">1回押し、2回押し、長押しの動作</string>
     <string name="ai_key_missing">AI キーが見つかりません</string>
     <string name="ai_key_missing_summary">以下の設定は AI キーのある端末でのみ有効です</string>
     <string name="ai_key_locked">ロック中</string>

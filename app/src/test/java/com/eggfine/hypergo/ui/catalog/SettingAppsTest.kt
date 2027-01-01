@@ -97,7 +97,10 @@ class SettingAppsTest {
         // Both have settings in other apps.
         assertEquals(emptySet<HyperGoSubPage>(), SettingApps.pagesNotInstalled(all - "com.android.browser" - "com.xiaomi.market"))
         val downloads = setOf("com.android.providers.downloads", "com.android.providers.downloads.ui")
-        assertEquals(setOf(HyperGoSubPage.BROWSER), SettingApps.pagesNotInstalled(all - "com.android.browser" - downloads))
+        // Opening links with any app is left to the system.
+        assertEquals(emptySet<HyperGoSubPage>(), SettingApps.pagesNotInstalled(all - "com.android.browser" - downloads))
+        val rear = setOf("com.miui.personalassistant", "com.xiaomi.subscreencenter")
+        assertEquals(setOf(HyperGoSubPage.REAR_DISPLAY), SettingApps.pagesNotInstalled(all - rear))
     }
 
     @Test
