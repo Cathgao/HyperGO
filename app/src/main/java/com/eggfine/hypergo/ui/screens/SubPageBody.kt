@@ -130,7 +130,7 @@ internal fun SubPageBody(
     CompositionLocalProvider(
         LocalPageNotices provides notices,
         LocalRowNotes provides notInstalledRows(subPage, state),
-        LocalOpenSetting provides { page, title -> SettingCatalog.find(page, title, null, null)?.let(viewModel::openSetting) }
+        LocalOpenSetting provides { page, title -> SettingCatalog.findChanged(page, title, state.config)?.let(viewModel::openSetting) }
     ) {
         PageBody(subPage, state, innerPadding, contentModifier, viewModel, requestFileImport)
     }

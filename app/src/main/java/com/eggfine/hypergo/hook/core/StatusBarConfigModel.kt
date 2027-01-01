@@ -552,6 +552,17 @@ data class StatusBarConfig(
         return copy(hiddenStatusBarSlots = hiddenStatusBarSlots.changed(), hiddenControlCenterSlots = hiddenControlCenterSlots.changed())
     }
 
+    /** The name of the place that hides the icon for no SIM card while the other one shows it; `null` if both do the same. */
+    val onlyPlaceHidingNoSim: Int?
+        get() {
+            val inStatusBar = NO_SIM in hiddenStatusBarSlots
+            return when {
+                inStatusBar == NO_SIM in hiddenControlCenterSlots -> null
+                inStatusBar -> R.string.icon_place_status_bar
+                else -> R.string.icon_place_control_center
+            }
+        }
+
     /** Whether the battery is like that in the status bar or in Control Center, which share the sizes. */
     fun hasBattery(feature: BatteryVisualStyle.() -> Boolean): Boolean =
         listOf(batteryStyleStatusBar, batteryStyleControlCenter).any { BatteryVisualStyle.fromCode(it).feature() }

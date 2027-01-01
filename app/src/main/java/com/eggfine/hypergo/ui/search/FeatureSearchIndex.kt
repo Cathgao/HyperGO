@@ -105,8 +105,11 @@ private val whitespace = Regex("\\s+")
 private fun foldForSearch(text: String): String =
     Normalizer.normalize(text, Normalizer.Form.NFD).replace(combiningMarks, "").lowercase()
 
-private fun statusBarSwitch(isOn: (StatusBarConfig) -> Boolean, turn: (StatusBarConfig, Boolean) -> StatusBarConfig) =
-    SettingSwitch({ isOn(it.statusBar) }, { config, on -> config.copy(statusBar = turn(config.statusBar, on)) })
+private fun statusBarSwitch(
+    isOn: (StatusBarConfig) -> Boolean,
+    turn: (StatusBarConfig, Boolean) -> StatusBarConfig,
+    onlyIn: (StatusBarConfig) -> Int? = { null }
+) = SettingSwitch({ isOn(it.statusBar) }, { config, on -> config.copy(statusBar = turn(config.statusBar, on)) }, { onlyIn(it.statusBar) })
 
 private fun systemSwitch(isOn: (SystemModulesConfig) -> Boolean, turn: (SystemModulesConfig, Boolean) -> SystemModulesConfig) =
     SettingSwitch({ isOn(it.system) }, { config, on -> config.copy(system = turn(config.system, on)) })
@@ -613,7 +616,8 @@ object FeatureSearchIndex {
             targetPage = HyperGoSubPage.MOBILE,
             ownSwitch = statusBarSwitch(
                 isOn = { StatusBarConfig.NO_SIM in it.hiddenStatusBarSlots && StatusBarConfig.NO_SIM in it.hiddenControlCenterSlots },
-                turn = StatusBarConfig::withNoSimHidden
+                turn = StatusBarConfig::withNoSimHidden,
+                onlyIn = StatusBarConfig::onlyPlaceHidingNoSim
             )
         ),
         SearchableFeature(
