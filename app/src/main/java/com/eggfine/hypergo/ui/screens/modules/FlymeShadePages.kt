@@ -90,9 +90,11 @@ internal fun FlymeShadePage(
                 val isOn = config.notifGlyphs && missing.isEmpty()
                 GlyphPreview(missing.isEmpty())
                 if (rememberNotificationIconsOff()) NotificationIconsOffItem()
-                FlymeToggle(
-                    stringResource(R.string.fly_glyphs), stringResource(if (missing.isEmpty()) R.string.fly_glyphs_hint else R.string.fly_glyphs_needs), isOn
-                ) { v -> if (v && missing.isNotEmpty()) isAsking = true else onUpdate { it.copy(notifGlyphs = v) } }
+                RuledRow(stringResource(R.string.fly_glyphs)) {
+                    FlymeToggle(
+                        stringResource(R.string.fly_glyphs), stringResource(if (missing.isEmpty()) R.string.fly_glyphs_hint else R.string.fly_glyphs_needs), isOn
+                    ) { v -> if (v && missing.isNotEmpty()) isAsking = true else onUpdate { it.copy(notifGlyphs = v) } }
+                }
                 if (isOn) {
                     FlymeToggle(stringResource(R.string.fly_glyphs_own), stringResource(R.string.fly_glyphs_own_hint), config.notifGlyphOwnFirst) { v ->
                         onUpdate { it.copy(notifGlyphOwnFirst = v) }

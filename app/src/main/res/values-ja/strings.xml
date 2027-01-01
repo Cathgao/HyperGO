@@ -2695,6 +2695,8 @@
     <string name="rule_battery_status_bar">現在の「%1$s」では使われないため、ステータスバーにのみ反映されます</string>
     <string name="rule_centered_date">「%1$s」が入力されているため、通知パネルではそちらが使われます</string>
     <string name="rule_icon_off">「表示するアイコン」で「%1$s」がオフのため、ここの設定は表示に反映されません。オンにすると元に戻ります</string>
+    <string name="rule_icon_off_grey">「表示するアイコン」で「%1$s」がオフのため、このページのグレー表示の設定は表示に反映されません。オンにすると元に戻ります</string>
     <string name="rule_icon_off_status_bar">「表示するアイコン」で「%1$s」がステータスバーではオフのため、ここの設定はコントロールセンターにのみ反映されます</string>
+    <string name="rule_icon_off_status_bar_except">「表示するアイコン」で「%1$s」がステータスバーではオフのため、このページの設定はコントロールセンターにのみ反映されます。例外：%2$s</string>
     <string name="font_weight_elsewhere">「%1$s」で調整します</string>
 </resources>

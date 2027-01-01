@@ -2695,6 +2695,8 @@
     <string name="rule_battery_status_bar">Der aktuelle „%1$s“ nutzt dies nicht, es ändert also nur die Statusleiste</string>
     <string name="rule_centered_date">„%1$s“ ist ausgefüllt und wird in der Benachrichtigungsleiste angezeigt</string>
     <string name="rule_icon_off">„%1$s“ ist unter „Sichtbare Symbole“ ausgeschaltet, deshalb ist hiervon nichts zu sehen. Sobald das Symbol eingeschaltet ist, wirkt es wieder.</string>
+    <string name="rule_icon_off_grey">„%1$s“ ist unter „Sichtbare Symbole“ ausgeschaltet, deshalb ist von den ausgegrauten Einstellungen auf dieser Seite nichts zu sehen. Sobald das Symbol eingeschaltet ist, wirken sie wieder.</string>
     <string name="rule_icon_off_status_bar">„%1$s“ ist unter „Sichtbare Symbole“ für die Statusleiste ausgeschaltet, deshalb ändert dies nur das Kontrollzentrum</string>
+    <string name="rule_icon_off_status_bar_except">„%1$s“ ist unter „Sichtbare Symbole“ für die Statusleiste ausgeschaltet, deshalb ändert diese Seite nur das Kontrollzentrum. Ausgenommen: %2$s</string>
     <string name="font_weight_elsewhere">Wird unter „%1$s“ eingestellt</string>
 </resources>

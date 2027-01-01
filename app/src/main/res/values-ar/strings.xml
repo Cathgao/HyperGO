@@ -2695,6 +2695,8 @@
     <string name="rule_battery_status_bar">لا يستخدمه «%1$s» الحالي، لذا يؤثر في شريط الحالة فقط</string>
     <string name="rule_centered_date">تم ملء «%1$s»، وهو ما يظهر في لوحة الإشعارات</string>
     <string name="rule_icon_off">«%1$s» متوقف ضمن «الرموز الظاهرة»، لذا لا يظهر أثر لهذا الإعداد. ويعود تلقائيًا عند تشغيله</string>
+    <string name="rule_icon_off_grey">«%1$s» متوقف ضمن «الرموز الظاهرة»، لذا لا يظهر أثر للإعدادات الباهتة في هذه الصفحة. وتعود تلقائيًا عند تشغيله</string>
     <string name="rule_icon_off_status_bar">«%1$s» متوقف في شريط الحالة ضمن «الرموز الظاهرة»، لذا يؤثر هذا في مركز التحكم فقط</string>
+    <string name="rule_icon_off_status_bar_except">«%1$s» متوقف في شريط الحالة ضمن «الرموز الظاهرة»، لذا تؤثر هذه الصفحة في مركز التحكم فقط، باستثناء: %2$s</string>
     <string name="font_weight_elsewhere">يُضبط في «%1$s»</string>
 </resources>

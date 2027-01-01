@@ -223,6 +223,56 @@ class SettingRulesTest {
     }
 
     @Test
+    fun `what belongs to a choice was set by itself, and is counted with it`() {
+        fun paused(change: StatusBarConfig.() -> StatusBarConfig) = caused(
+            HyperGoSubPage.FUSED_ICON, fused.copy(statusBar = fused.statusBar.change())
+        ).getValue(R.string.fused_icon).getValue(RuleEffect.PAUSED)
+        assertEquals(
+            listOf(R.string.status_bar_battery_style, R.string.inside_percentage_font_size),
+            paused { copy(batteryStyleStatusBar = BatteryVisualStyle.PERCENT_INSIDE.code, batteryInsideSizeSp = 9f) }
+        )
+        assertEquals(
+            listOf(R.string.wifi_standard_badge_5_6_7, R.string.standard_mapping_table),
+            paused { copy(wifiStandardMode = 3, wifiStandardCustomMap = "7=8") }
+        )
+    }
+
+    @Test
+    fun `the fused icon leaves the swap alone while it has only one of the two`() {
+        fun swapping(style: FusedIconStyle) = fused.copy(statusBar = fused.statusBar.copy(fusedIconCode = style.encode(), wifiSwapMobile = true))
+        val onlyWifi = swapping(FusedIconStyle(top = FusedSlot.NONE, middle = FusedMiddle.WIFI, bottom = FusedSlot.NONE))
+        assertEquals(setOf("wifi"), onlyWifi.statusBar.slotsInFusedIcon)
+        val swap = R.string.swap_mobile_network_and_wifi_positions
+        assertNull("the mobile signal moves", owner(HyperGoSubPage.WIFI, swap, onlyWifi))
+        assertEquals(R.string.fused_icon, owner(HyperGoSubPage.WIFI, R.string.icon_scale, onlyWifi))
+        assertEquals("there is nothing left to swap", R.string.fused_icon, owner(HyperGoSubPage.WIFI, swap, swapping(FusedIconStyle())))
+
+        val rule = SettingRules.noticesOn(HyperGoSubPage.WIFI, onlyWifi).single().first
+        assertEquals(listOf(swap), rule.unaffected(onlyWifi).map { it.titleRes })
+        assertEquals("not the whole page", R.string.rule_paused_grey, rule.noticeText(isLeft = true))
+    }
+
+    @Test
+    fun `a page whose icon is off does not say so about what still works`() {
+        val everywhere = iconsOff.copy(statusBar = iconsOff.statusBar.copy(hiddenControlCenterSlots = iconsOff.statusBar.hiddenStatusBarSlots))
+        fun above(page: HyperGoSubPage, config: ConfigSnapshot): Pair<Int, List<Int>> {
+            val (rule, rows) = SettingRules.noticesOn(page, config).single()
+            assertTrue("$page", rule.isAboutPage(rows))
+            return rule.unaffected(config).map { it.titleRes }.let { rule.noticeText(it.isNotEmpty()) to it }
+        }
+        val name = R.string.custom_network_type_text
+        assertEquals(R.string.rule_icon_off_grey to listOf(name), above(HyperGoSubPage.NETWORK_TYPE, everywhere))
+        assertEquals("no row is pale then", R.string.rule_icon_off_status_bar_except to listOf(name), above(HyperGoSubPage.NETWORK_TYPE, iconsOff))
+        val named = iconsOff.copy(statusBar = iconsOff.statusBar.copy(mobileCustomTypeEnabled = true))
+        assertEquals("the switch stands for what belongs to it", listOf(name), above(HyperGoSubPage.NETWORK_TYPE, named).second)
+        assertEquals(R.string.rule_icon_off to emptyList<Int>(), above(HyperGoSubPage.NET_SPEED, everywhere))
+        assertEquals(R.string.rule_icon_off_status_bar to emptyList<Int>(), above(HyperGoSubPage.STACKED_SIGNAL, iconsOff))
+        val twoRows = everywhere.copy(statusBar = everywhere.statusBar.copy(dualRowEnabled = true))
+        val wifi = SettingRules.noticesOn(HyperGoSubPage.WIFI, twoRows).first { it.second.isEmpty() }.first
+        assertTrue("the two rows place it", wifi.unaffected(twoRows).isEmpty())
+    }
+
+    @Test
     fun `mBack names the rows below it, and on the page of Flyme those in use`() {
         val config = system { copy(gestureNav = gestureNav.copy(mBackEnabled = true, gestureBarBounce = true)) }
         val here = caused(HyperGoSubPage.GESTURE_BAR, config).getValue(R.string.mback_title).getValue(RuleEffect.PAUSED)
@@ -255,13 +305,13 @@ class SettingRulesTest {
     @Test
     fun `what is above a page tells a whole page from some of its rows`() {
         fun above(page: HyperGoSubPage, config: ConfigSnapshot) =
-            SettingRules.noticesOn(page, config).filter { it.first.isAboutPage(it.second) }.map { it.first.noticeText(it.second) }
+            SettingRules.noticesOn(page, config).filter { it.first.isAboutPage(it.second) }.map { it.first.noticeText(it.first.unaffected(config).isNotEmpty()) }
         assertEquals(listOf(R.string.rule_paused_grey), above(HyperGoSubPage.BATTERY, fused))
         assertEquals(listOf(R.string.rule_paused_page), above(HyperGoSubPage.WIFI, fused))
         val order = bar { copy(dualRowEnabled = true) }
         assertEquals("the rows say it", emptyList<Int>(), above(HyperGoSubPage.ICON_ARRANGEMENT, order))
         val own = SettingRules.noticesOn(HyperGoSubPage.ICON_ARRANGEMENT, order).single { it.first.effect == RuleEffect.PARTIAL }.first
-        assertEquals("a rule with words of its own keeps them", R.string.rule_icon_order, own.noticeText(emptyList()))
+        assertEquals("a rule with words of its own keeps them", R.string.rule_icon_order, own.noticeText(isLeft = false))
     }
 
     @Test
