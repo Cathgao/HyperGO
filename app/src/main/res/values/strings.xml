@@ -1555,6 +1555,7 @@
     <string name="run_todo">If it stays like this, please send the report file to the developer.</string>
     <string name="run_open_settings">Open its settings</string>
     <string name="run_details">Technical details</string>
+    <string name="run_missed">Looked for while the features ran, but not found. This is for troubleshooting; the features may still work.</string>
     <string name="run_restart_app">Restart %1$s</string>
     <string name="run_paused_title">Paused in %1$s</string>
     <string name="run_paused_details">It crashed %1$s times within minutes. HyperGO stays out so that the phone remains usable.</string>

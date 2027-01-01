@@ -79,7 +79,15 @@ object ReportExporter {
         appendLine("运行过的进程（${reports.processes.size}）")
         for (process in reports.processes) {
             val counts = process.features.groupingBy { it.state.code }.eachCount()
-            appendLine("- ${process.processName} v${process.moduleVersion}${if (process.isAlive) "" else "（已退出）"} $counts")
+            appendLine("- ${process.processName} v${process.moduleVersion}${if (process.isAlive) "" else "（已退出）"} $counts${if (process.scanMs > 0) "，含扫描的启动用时 ${process.scanMs} 毫秒" else ""}")
+        }
+        val missed = reports.processes.filter { it.missedCount > 0 }
+        if (missed.isEmpty()) return@buildString
+        appendLine()
+        appendLine("运行中没找到的成员，功能可能照常工作（${missed.sumOf { it.missedCount }}）")
+        for (process in missed) {
+            appendLine("[${process.processName}]")
+            appendLine(missedIn(listOf(process)))
         }
     }
 

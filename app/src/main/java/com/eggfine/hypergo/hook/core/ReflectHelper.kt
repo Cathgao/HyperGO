@@ -21,6 +21,9 @@ object ReflectHelper {
 
     private val classCache = ConcurrentHashMap<String, Class<*>>()
 
+    /** They are looked for again each time, as a plugin may bring them, but only reported once. */
+    private val missingClasses = ConcurrentHashMap.newKeySet<String>()
+
     /** What is known about the members of a class. Many hooks ask for the same few with every frame. */
     private class Known {
         /** A [Field], or [MISSING] where the class has none, which takes the longest to find out. */
@@ -45,6 +48,9 @@ object ReflectHelper {
 
     private data class Called(val name: String, val types: List<Class<*>?>)
 
+    /** In place of a count, for all methods of a name. */
+    private const val EVERY = -2
+
     private val MISSING = Any()
     private val known = ConcurrentHashMap<Class<*>, Known>()
     private val r8SuffixRegex = Regex("""^\$[0-9]+(?:\$[0-9]+)*$""")
@@ -53,6 +59,7 @@ object ReflectHelper {
 
     fun clearCaches() {
         classCache.clear()
+        missingClasses.clear()
         known.clear()
         flowValues.clear()
     }
@@ -69,7 +76,7 @@ object ReflectHelper {
             classCache[key] = clazz
             clazz
         } catch (t: Throwable) {
-            HookReport.missing("class $className")
+            notFound(null, className, isFirst = missingClasses.add(key)) { "class $className" }
             if (module != null) {
                 HookLogger.codedWarn(
                     module = module,
@@ -100,6 +107,7 @@ object ReflectHelper {
         }
         fields[fieldName] = MISSING
         HookLogger.debug { "event=member_missing field=${clazz.name}.$fieldName" }
+        HookReport.missed(clazz, fieldName) { "field ${clazz.name}.$fieldName" }
         return null
     }
 
@@ -177,7 +185,7 @@ object ReflectHelper {
         }
         methods[key] = MISSING
         HookLogger.debug { "event=member_missing method=${name()}" }
-        HookReport.missing { "method ${name()}" }
+        notFound(clazz, baseName) { "method ${name()}" }
         return null
     }
 
@@ -226,7 +234,7 @@ object ReflectHelper {
         methods[key] = MISSING
         val name = "${clazz.name}.$baseName" + if (paramCount < 0) "" else " with $paramCount parameters"
         HookLogger.debug { "event=member_missing method=$name" }
-        HookReport.missing { "method $name" }
+        notFound(clazz, baseName) { "method $name" }
         return null
     }
 
@@ -252,8 +260,16 @@ object ReflectHelper {
                 result.add(m)
             }
         }
-        if (result.isEmpty()) HookReport.missing("method ${clazz.name}.$baseName")
+        if (result.isEmpty()) {
+            val isFirst = of(clazz).methods.put(Named(baseName, EVERY), MISSING) == null
+            notFound(clazz, baseName, isFirst) { "method ${clazz.name}.$baseName" }
+        }
         return result
+    }
+
+    /** What a feature looks for while it is installed decides whether it works. Later on it is only noted, once. */
+    private inline fun notFound(clazz: Class<*>?, name: String, isFirst: Boolean = true, crossinline what: () -> String) {
+        if (HookReport.current != null) HookReport.missing { what() } else if (isFirst) HookReport.missed(clazz, name) { what() }
     }
 
     fun findConstructors(clazz: Class<*>, paramCount: Int = -1): List<Constructor<*>> {
@@ -318,7 +334,10 @@ object ReflectHelper {
     }
 
     /** Knows whether the original has run and how it ended, for the case that the hook fails afterwards. */
-    private class TrackedChain(private val chain: XposedInterface.Chain) : XposedInterface.Chain by chain {
+    private class TrackedChain(
+        private val chain: XposedInterface.Chain,
+        private val running: Array<Any?>
+    ) : XposedInterface.Chain by chain {
         var hasRun = false
             private set
         var result: Any? = null
@@ -334,11 +353,16 @@ object ReflectHelper {
         private inline fun track(run: () -> Any?): Any? {
             hasRun = true
             thrown = null
+            // What the system calls from here is not a part of the feature.
+            val feature = running[0]
+            running[0] = null
             try {
                 return run().also { result = it }
             } catch (t: Throwable) {
                 thrown = t
                 throw t
+            } finally {
+                running[0] = feature
             }
         }
     }
@@ -356,6 +380,8 @@ object ReflectHelper {
         onIntercept: (XposedInterface.Chain) -> Any?
     ): XposedInterface.HookHandle? {
         val feature = HookReport.current
+        // Hooks for a plugin are only placed when it is there, from within another hook.
+        val owner = feature ?: HookReport.runningFeature
         return try {
             executable.isAccessible = true
             val handle = module.hook(executable)
@@ -366,7 +392,10 @@ object ReflectHelper {
                     if (SafeModeFuse.isTripped(hookId)) {
                         return@intercept chain.proceed()
                     }
-                    val tracked = TrackedChain(chain)
+                    val running = HookReport.onThread
+                    val outer = running[0]
+                    running[0] = owner
+                    val tracked = TrackedChain(chain, running)
                     try {
                         onIntercept(tracked).also { SafeModeFuse.succeeded(hookId) }
                     } catch (t: Throwable) {
@@ -383,7 +412,9 @@ object ReflectHelper {
                             throwable = t
                         )
                         tracked.thrown?.let { throw it }
-                        if (tracked.hasRun) tracked.result else chain.proceed()
+                        if (tracked.hasRun) tracked.result else tracked.proceed()
+                    } finally {
+                        running[0] = outer
                     }
                 }
             HookReport.placed(feature)

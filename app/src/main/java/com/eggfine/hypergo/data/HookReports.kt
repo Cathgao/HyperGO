@@ -72,12 +72,16 @@ data class HookReports(
                     state = HookReport.State.entries.firstOrNull { it.code == feature.optString("state") } ?: return@mapNotNull null,
                     hooks = feature.optInt("hooks"),
                     missing = feature.optJSONArray("missing").strings(),
+                    missed = feature.optJSONArray("missed").strings(),
                     errors = feature.optJSONArray("errors").objects().map {
                         FeatureError(it.optString("at"), it.optString("what"), it.optInt("count", 1))
                     }
                 )
             },
-            log = json.optJSONArray("log").strings()
+            log = json.optJSONArray("log").strings(),
+            missed = json.optJSONArray("missed").strings(),
+            missedMore = json.optInt("missed_more"),
+            scanMs = json.optLong("scan_ms")
         )
 
         internal fun parsePaused(json: JSONObject) = json.keys().asSequence().map { name ->
@@ -103,15 +107,40 @@ data class ProcessReport(
     val features: List<FeatureReport>,
     /** Its last warnings, as "time level text". */
     val log: List<String>,
-    val isAlive: Boolean = true
-)
+    val isAlive: Boolean = true,
+    /** Like [FeatureReport.missed], where it is not known which feature asked. */
+    val missed: List<String> = emptyList(),
+    /** How many more there are than the report has room for. */
+    val missedMore: Int = 0,
+    /** How long the start took when the app had to be searched, as after an update; 0 when it had not. */
+    val scanMs: Long = 0
+) {
+    val missedCount: Int get() = features.sumOf { it.missed.size } + missed.size + missedMore
+}
+
+/**
+ * What was looked for while [processes] ran and is not there, by feature, for the developer. Features go on
+ * without it, so this does not say that one does not work.
+ */
+fun missedIn(processes: List<ProcessReport>): String = buildList {
+    processes.flatMap { it.features }.groupBy { it.id }.forEach { (id, features) ->
+        val missed = features.flatMap { it.missed }.distinct()
+        if (missed.isNotEmpty()) add("$id\n" + missed.joinToString("\n"))
+    }
+    val others = processes.flatMap { it.missed }.distinct()
+    if (others.isNotEmpty()) add("unknown feature\n" + others.joinToString("\n"))
+    val more = processes.sumOf { it.missedMore }
+    if (more > 0) add("and $more more")
+}.joinToString("\n\n")
 
 data class FeatureReport(
     val id: String,
     val state: HookReport.State,
     val hooks: Int,
     val missing: List<String>,
-    val errors: List<FeatureError>
+    val errors: List<FeatureError>,
+    /** What the feature only looked for while it ran. Unlike [missing] it has no influence on the [state]. */
+    val missed: List<String> = emptyList()
 )
 
 data class FeatureError(val where: String, val what: String, val count: Int)

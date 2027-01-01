@@ -1555,6 +1555,7 @@
     <string name="run_todo">إذا استمر ذلك فأرسل ملف التقرير إلى المطوّر.</string>
     <string name="run_open_settings">فتح إعداداتها</string>
     <string name="run_details">تفاصيل تقنية</string>
+    <string name="run_missed">عناصر بُحث عنها أثناء التشغيل ولم يُعثر عليها. هي لتشخيص المشكلات، وقد تعمل الميزات كالمعتاد.</string>
     <string name="run_restart_app">إعادة تشغيل %1$s</string>
     <string name="run_paused_title">متوقف مؤقتًا في %1$s</string>
     <string name="run_paused_details">تعطّل %1$s مرات خلال دقائق. يبقى HyperGO خارجًا ليظل الهاتف قابلًا للاستخدام.</string>
