@@ -46,12 +46,14 @@ class HyperGoPresetTest {
         for (preset in HyperGoPreset.entries) assertTrue(preset.name, Sharing.preview(preset, preset.applyTo(fresh)).changes.isEmpty())
     }
 
-    @Test fun risksAreAskedAboutUnlessTheyAreTakenOut() {
-        val draft = Sharing.preview(HyperGoPreset.FREE_INSTALL, fresh)
-        val on = RiskySetting.entries.filter { it.isOn(draft.imported.system) }
-        assertTrue(on.isNotEmpty())
-        assertEquals(on.toSet(), draft.risks.toSet())
-        assertTrue(draft.copy(selected = draft.changes.filterTo(HashSet()) { Sharing.riskOf(it, draft.imported) == null }).risks.isEmpty())
-        assertTrue(Sharing.preview(HyperGoPreset.AD_FREE, fresh).risks.isEmpty())
+    @Test fun risksWouldBeAskedAboutUnlessTheyAreTakenOut() {
+        for (preset in HyperGoPreset.entries) Sharing.preview(preset, fresh).let { draft ->
+            assertEquals(preset.name, RiskySetting.entries.filter { it.isOn(draft.imported.system) }.toSet(), draft.risks.toSet())
+        }
+        val risky = fresh.copy(system = fresh.system.copy(updater = fresh.system.updater.copy(disableOtaValidate = true)))
+        val changes = SettingCatalog.shareEntries.filter { it.differs(fresh, risky) }
+        val draft = Sharing.preview(HyperGoPreset.AD_FREE, fresh).copy(imported = risky, changes = changes, selected = changes.toSet())
+        assertEquals(1, draft.risks.size)
+        assertTrue(draft.copy(selected = emptySet()).risks.isEmpty())
     }
 }
