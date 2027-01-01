@@ -540,10 +540,12 @@ private fun PageBody(
         HyperGoSubPage.WIRELESS_DEBUGGING -> {
             val wifiStaticIpState by viewModel.wifiStaticIpState.collectAsStateWithLifecycle()
             val wirelessAdbBusy by viewModel.wirelessAdbBusy.collectAsStateWithLifecycle()
+            val staticIpResult by viewModel.staticIpResult.collectAsStateWithLifecycle()
             WirelessDebuggingPage(
                 config = state.system,
                 wifiStaticIpState = wifiStaticIpState,
                 wirelessAdbBusy = wirelessAdbBusy,
+                staticIpResult = staticIpResult,
                 contentPadding = innerPadding,
                 modifier = contentModifier,
                 onUpdate = viewModel::updateSystem,
@@ -551,7 +553,8 @@ private fun PageBody(
                 onToggleFixedTcpPort = viewModel::setFixedTcpPortEnabled,
                 onUpdateFixedTcpPortNumber = viewModel::updateFixedTcpPortNumber,
                 onApplyWifiStaticIp = viewModel::applyCurrentWifiStaticIp,
-                onRestoreWifiDhcp = viewModel::restoreCurrentWifiDhcp
+                onRestoreWifiDhcp = viewModel::restoreCurrentWifiDhcp,
+                onForgetStaticIpResult = viewModel::forgetStaticIpResult
             )
         }
 

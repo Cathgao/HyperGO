@@ -127,6 +127,7 @@ object BackupAndRestoreHelper {
     /** Overwrites the stored settings with [backup]; settings it does not contain stay as they are. */
     fun apply(prefs: HyperGoPreferences, backup: BackupContent) {
         val local = prefs.getLocalPreferences().edit().putAll(backup.values)
+        backup.removed.forEach(local::remove)
         // An older backup names only the component family, see HyperGoPreferences.theme.
         if (HyperGoPreferences.KEY_UI_STYLE in backup.values && HyperGoPreferences.KEY_APP_THEME !in backup.values) {
             local.remove(HyperGoPreferences.KEY_APP_THEME)
@@ -134,7 +135,10 @@ object BackupAndRestoreHelper {
         local.apply()
         val remote = Framework.remotePrefs
         if (remote != null) {
-            remote.editChanged { it.putAll(backup.values) }
+            remote.editChanged {
+                it.putAll(backup.values)
+                backup.removed.forEach(it::remove)
+            }
             prefs.clearNeedsRemoteSync()
         } else {
             prefs.markNeedsRemoteSync()
@@ -163,7 +167,9 @@ class BackupContent(
     /** The choices for the Alive wallpapers. A backup from before does not have them. */
     val alive: Map<String, Any> = emptyMap(),
     /** How many values were left out, as they are not of the type that the setting has. */
-    val skipped: Int = 0
+    val skipped: Int = 0,
+    /** Keys that had no value. Only known for what was kept before a big change; an exported backup does not say. */
+    val removed: Set<String> = emptySet()
 )
 
 /** Read-only preferences over a map, so a backup can be compared before it is applied. */

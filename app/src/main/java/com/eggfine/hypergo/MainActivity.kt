@@ -1,6 +1,5 @@
 package com.eggfine.hypergo
 
-import androidx.compose.ui.platform.LocalResources
 import android.graphics.Color as AndroidColor
 import android.content.ClipboardManager
 import androidx.compose.runtime.derivedStateOf
@@ -50,6 +49,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -76,14 +76,12 @@ import com.eggfine.hypergo.data.ThemeMode
 import com.eggfine.hypergo.data.UiStyle
 import com.eggfine.hypergo.ui.HomeCategory
 import com.eggfine.hypergo.ui.HyperGoMessage
-import com.eggfine.hypergo.ui.HyperGoPreset
 import com.eggfine.hypergo.ui.HyperGoSubPage
 import com.eggfine.hypergo.ui.HyperGoTab
 import com.eggfine.hypergo.ui.HyperGoUiState
 import com.eggfine.hypergo.ui.HyperGoViewModel
 import com.eggfine.hypergo.ui.ModuleStatus
 import com.eggfine.hypergo.ui.catalog.RiskySetting
-import com.eggfine.hypergo.ui.catalog.SettingRules
 import com.eggfine.hypergo.ui.catalog.SettingCatalog
 import com.eggfine.hypergo.ui.designsystem.HyperGoConfirmDialog
 import com.eggfine.hypergo.ui.designsystem.HyperGoSquircleShape
@@ -217,24 +215,14 @@ private fun HyperGoAppContent(
         }
     }
 
-    var pendingImportFileName by remember { mutableStateOf<String?>(null) }
+    // The phone may be turned, or the app closed, while the file is chosen.
+    var pendingImportFileName by rememberSaveable { mutableStateOf<String?>(null) }
     var showPresetsSheet by remember { mutableStateOf(false) }
     var showPendingSheet by remember { mutableStateOf(false) }
     var pendingBarHeight by remember { mutableStateOf(0.dp) }
-    var pendingPresetConfirm by remember { mutableStateOf<HyperGoPreset?>(null) }
     var pendingConfirmRestart by remember { mutableStateOf<RestartTarget?>(null) }
     var pendingResetSubPage by remember { mutableStateOf<HyperGoSubPage?>(null) }
     var pinSheetPage by remember { mutableStateOf<HyperGoSubPage?>(null) }
-
-    var retainedPreset by remember { mutableStateOf(HyperGoPreset.entries.first()) }
-    var presetPauses by remember { mutableStateOf("") }
-    var presetTurnsOff by remember { mutableStateOf("") }
-    pendingPresetConfirm?.let {
-        retainedPreset = it
-        val after = it.applyTo(state.config)
-        presetPauses = SettingRules.newlyPausedText(LocalResources.current, state.config, after)
-        presetTurnsOff = SettingRules.turnedOffText(LocalResources.current, state.config, after)
-    }
 
     var retainedRestartTarget by remember { mutableStateOf(RestartTarget.entries.first()) }
     pendingConfirmRestart?.let { retainedRestartTarget = it }
@@ -285,9 +273,7 @@ private fun HyperGoAppContent(
     ) { uri ->
         val fileName = pendingImportFileName
         pendingImportFileName = null
-        if (uri != null && !fileName.isNullOrBlank()) {
-            viewModel.importRemoteFileFromUri(fileName, uri)
-        }
+        if (uri != null) viewModel.importRemoteFileFromUri(fileName, uri)
     }
 
     val backupExportLauncher = rememberLauncherForActivityResult(
@@ -374,7 +360,10 @@ private fun HyperGoAppContent(
                     PendingChangesBar(
                         pending = pendingChanges,
                         modifier = Modifier.onSizeChanged { pendingBarHeight = with(density) { it.height.toDp() } },
-                        onReview = { showPendingSheet = true }
+                        onReview = {
+                            viewModel.forgetRestartResult()
+                            showPendingSheet = true
+                        }
                     )
                 }
 
@@ -541,7 +530,7 @@ private fun HyperGoAppContent(
                                         LocalHighlightedItemTitle provides highlighted?.takeIf { it.group == null }?.title
                                     ) {
                                         HyperGoSubPageScaffold(
-                                            title = stringResource(page.titleRes),
+                                            title = stringResource(state.importDraft?.takeIf { page == HyperGoSubPage.IMPORT_SETTINGS }?.titleRes ?: page.titleRes),
                                             flymeStyle = page == HyperGoSubPage.FLYME || page.flymeDetail,
                                             onBack = viewModel::navigateBack,
                                             onResetPage = { pendingResetSubPage = page }.takeIf { SettingCatalog.onPage(page).isNotEmpty() },
@@ -610,26 +599,8 @@ private fun HyperGoAppContent(
                     onDismiss = { showPresetsSheet = false },
                     onSelectPreset = { preset ->
                         showPresetsSheet = false
-                        pendingPresetConfirm = preset
+                        viewModel.openPreset(preset)
                     }
-                )
-
-                HyperGoConfirmDialog(
-                    show = pendingPresetConfirm != null,
-                    title = stringResource(R.string.apply_named, stringResource(retainedPreset.titleRes)),
-                    message = stringResource(R.string.preset_confirm_message, stringResource(retainedPreset.subtitleRes)) +
-                        presetTurnsOff.let {
-                            if (it.isEmpty()) "" else "\n\n" + stringResource(R.string.preset_turns_off, stringResource(retainedPreset.titleRes)) + "\n" + it
-                        } +
-                        presetPauses.let { if (it.isEmpty()) "" else "\n\n" + stringResource(R.string.rule_will_pause) + "\n" + it },
-                    confirmText = stringResource(R.string.apply_preset),
-                    dismissText = stringResource(R.string.cancel),
-                    onConfirm = {
-                        val target = pendingPresetConfirm
-                        pendingPresetConfirm = null
-                        if (target != null) viewModel.applyPreset(target)
-                    },
-                    onDismiss = { pendingPresetConfirm = null }
                 )
 
                 HyperGoConfirmDialog(
@@ -666,6 +637,7 @@ private fun HyperGoAppContent(
                     show = showPendingSheet,
                     pending = state.pendingChanges,
                     restartInProgress = state.restartInProgress,
+                    restartResult = state.restartResult,
                     onDismiss = { showPendingSheet = false },
                     onRestart = viewModel::restartScopes,
                     onRebootPhone = {

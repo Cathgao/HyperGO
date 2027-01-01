@@ -4,9 +4,6 @@
     <string name="tab_home">Start</string>
     <string name="tab_settings">Einstellungen</string>
     <string name="tab_about">Info</string>
-    <string name="apply_named">„%1$s“ anwenden</string>
-    <string name="preset_confirm_message">%1$s.\n\nAktiviert die empfohlenen Einstellungen, alle anderen bleiben unverändert.</string>
-    <string name="apply_preset">Anwenden</string>
     <string name="cancel">Abbrechen</string>
     <string name="restart_confirm_message">„%1$s“ jetzt ausführen? Nicht gespeicherte Daten in anderen Apps können verloren gehen.</string>
     <string name="run_now">Jetzt ausführen</string>
@@ -51,9 +48,11 @@
     <string name="dynamic_island_preset">Dynamic-Island-Stil</string>
     <string name="dynamic_island_preset_summary">Zeigt HyperIsland dauerhaft an und nutzt Signal- und Wi-Fi-Symbole im iOS-Stil</string>
     <string name="hyperos_4_flagship_connectivity_preset">Systemlimits aufheben</string>
-    <string name="hyperos_4_flagship_connectivity_preset_summary">Rückdisplay, HyperIsland, XiaoAi, Bluetooth, Auto- und geräteübergreifende Funktionen unterstützen mehr Apps</string>
+    <string name="hyperos_4_flagship_connectivity_preset_summary">Rückdisplay, HyperIsland, XiaoAi, Bluetooth, Auto- und geräteübergreifende Funktionen unterstützen mehr Apps. Blendet außerdem KI-Wasserzeichen aus, schaltet die Taschenlampe beim Öffnen ihres Panels ein und erlaubt das Aufzeichnen von Internetanrufen</string>
     <string name="clean_and_quiet_preset">Aufgeräumt und werbefrei</string>
-    <string name="clean_and_quiet_preset_summary">Blendet Werbung in System-Apps aus. Schaltet auch Risikoprüfungen bei der Installation, Warnungen vor schädlichen Apps und stille Updates von Systemkomponenten aus</string>
+    <string name="clean_and_quiet_preset_summary">Blendet Werbung und Empfehlungen in System-Apps aus und ändert sonst nichts</string>
+    <string name="free_install_preset">Weniger Hürden beim Installieren</string>
+    <string name="free_install_preset_summary">Apps werden ohne Scan, Sperre, Countdown oder Mengenlimit installiert. USB-Installationen und das Öffnen anderer Apps brauchen keine Bestätigung, Sicherheitsprüfungen, Warnungen vor schädlichen Apps und die Schaltfläche zum Melden werden ausgeblendet. Verhindert außerdem Update-Hinweise, stille Updates, Symbolwechsel des App Store und das Erfassen von Nutzungsdaten und Installationen und räumt die Ansichten für Installation, Downloads und Teilen auf</string>
     <string name="power_user_status_bar_preset">Detaillierte Statusleiste</string>
     <string name="power_user_status_bar_preset_summary">Zeigt Sekunden, aktuelle Datenrate und Akkuinfos an</string>
     <string name="page_icon_arrangement">Symbolanordnung</string>
@@ -194,6 +193,7 @@
     <string name="imported_kb">Importiert (%1$s KB)</string>
     <string name="framework_not_connected_nothing_was_written">Framework nicht verbunden. Es wurde nichts geschrieben</string>
     <string name="import_failed">Import fehlgeschlagen</string>
+    <string name="import_failed_retry">Import fehlgeschlagen. Bitte die Datei noch einmal auswählen</string>
     <string name="root_manager_open_failed">Root-Manager konnte nicht geöffnet werden. Manuell öffnen und HyperGO den Zugriff erlauben</string>
     <string name="restarted_launcher">Neu gestartet: %1$s. Falls das Modul gerade aktualisiert wurde, zusätzlich einmal einen Soft-Reboot ausführen</string>
     <string name="restarted_scope">Neu gestartet: %1$s</string>
@@ -409,11 +409,17 @@
     <string name="framework_unbound">Nicht verbunden</string>
     <string name="state_off_closed">Aus</string>
     <string name="backup_and_reset">Sichern und zurücksetzen</string>
+    <string name="before_big_change">Zurück vor die letzte große Änderung</string>
+    <string name="before_preset">%1$s, vor dem Anwenden von „%2$s“</string>
+    <string name="before_import">%1$s, vor dem Importieren von Einstellungen</string>
+    <string name="before_reset_status_bar">%1$s, vor dem Zurücksetzen der Statusleiste</string>
+    <string name="before_reset_all">%1$s, vor dem Zurücksetzen aller Einstellungen</string>
     <string name="reset_status_bar_settings">Statusleiste zurücksetzen</string>
     <string name="reset_all_settings">Alle Einstellungen zurücksetzen</string>
     <string name="reset_status_bar_message">Alle Einstellungen der Statusleiste werden sofort auf die Standardwerte zurückgesetzt.</string>
     <string name="reset">Zurücksetzen</string>
     <string name="reset_all_message">Alle Einstellungen für Statusleiste, System und Apps werden auf die Standardwerte zurückgesetzt. Deine Vorlagen für „Mein Gerät“, deine Lichter und Alive-Hintergründe sowie importierte Schriften und Bilder bleiben erhalten.</string>
+    <string name="reset_can_be_restored">Deine jetzigen Einstellungen bleiben bis zur nächsten großen Änderung gespeichert. Unter „Sichern und zurücksetzen“ kannst du zu ihnen zurück.</string>
     <string name="reset_all">Alle zurücksetzen</string>
 
     <!-- About screen -->
@@ -1598,6 +1604,7 @@
     <string name="run_saved">%1$s ist gespeichert. Lade die Datei auf GitHub im Feld „排错包“ des Formulars hoch.</string>
     <string name="run_save_first">Um den Bericht auf GitHub hochzuladen, speichere ihn zuerst auf dem Handy.</string>
     <string name="run_report_on_github">Auf GitHub melden</string>
+    <string name="report_has_file">Ich habe schon einen Bericht, direkt zu GitHub</string>
     <string name="run_exporting">Wird gesammelt …</string>
     <string name="run_export_failed">Bericht konnte nicht erstellt werden</string>
     <string name="run_debug_summary">Hält fest, was fehlt und welche Fehler übergangen werden. Nur zur Fehlersuche nötig</string>
@@ -1637,10 +1644,14 @@
     <string name="import_damaged">%1$s Einstellungen in dieser Sicherung sind beschädigt und entfallen</string>
     <string name="import_change">%1$s → %2$s</string>
     <string name="import_button">%1$s importieren</string>
+    <string name="apply_button">%1$s anwenden</string>
+    <string name="restore_button">%1$s wiederherstellen</string>
     <string name="import_excluded_icons">Nicht nach links verschobene Symbole</string>
     <string name="import_light_room">Noch Platz für %1$d Lichteffekte. Aktuell ausgewählt sind %2$d. Entferne vor dem Import überzählige Auswahlen.</string>
     <string name="import_others">Aussehen und weitere App-Einstellungen</string>
     <string name="import_done">%1$s importiert</string>
+    <string name="big_change_restored">%1$s Einstellungen wiederhergestellt</string>
+    <string name="big_change_changed_since">Danach hast du das erneut geändert. Beim Zurückgehen wird das ersetzt</string>
     <string name="log_search">Protokoll durchsuchen</string>
     <string name="log_filter_all">Alle</string>
     <string name="log_filter_warnings">Warnungen</string>
@@ -1662,7 +1673,7 @@
     <string name="github_repository">GitHub-Repository</string>
     <string name="github_repository_summary">Quellcode, Versionen und Fortschritt</string>
     <string name="report_problem">Problem melden</string>
-    <string name="report_problem_summary">Öffnet das Formular auf GitHub. Modell, Versionen und Zustand von HyperGO sind ausgefüllt und lassen sich vor dem Senden ändern</string>
+    <string name="report_problem_summary">Erst den Bericht speichern, dann das Formular auf GitHub öffnen. Modell, Versionen und Zustand von HyperGO sind schon ausgefüllt</string>
     <string name="suggest_feature">Funktion vorschlagen</string>
     <string name="suggest_feature_summary">Öffnet das Formular auf GitHub</string>
     <string name="no_browser">Seite lässt sich nicht öffnen, Link wurde kopiert</string>
@@ -1848,6 +1859,7 @@
 
     <!-- Presets -->
     <string name="preset_applied">Angewendet: %1$s</string>
+    <string name="preset_already_applied">Bei „%1$s“ ist schon alles so eingestellt</string>
     <string name="item_replaced">Ersetzt: %1$s</string>
     <string name="item_removed">Entfernt: %1$s</string>
     <string name="show_icons_hidden">Sichtbare Symbole (%1$s ausgeblendet)</string>

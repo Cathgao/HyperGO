@@ -4,9 +4,6 @@
     <string name="tab_home">首页</string>
     <string name="tab_settings">设置</string>
     <string name="tab_about">关于</string>
-    <string name="apply_named">应用「%1$s」</string>
-    <string name="preset_confirm_message">%1$s。\n\n只开启这些推荐设置，其他设置不变。</string>
-    <string name="apply_preset">应用</string>
     <string name="cancel">取消</string>
     <string name="restart_confirm_message">将立即执行「%1$s」，其他应用中未保存的内容可能会丢失。</string>
     <string name="run_now">立即执行</string>
@@ -51,9 +48,11 @@
     <string name="dynamic_island_preset">灵动岛风格</string>
     <string name="dynamic_island_preset_summary">始终显示超级岛，信号和 Wi-Fi 使用 iOS 样式</string>
     <string name="hyperos_4_flagship_connectivity_preset">放开系统限制</string>
-    <string name="hyperos_4_flagship_connectivity_preset_summary">背屏、超级岛、小爱、蓝牙、车载和跨设备功能支持更多应用</string>
+    <string name="hyperos_4_flagship_connectivity_preset_summary">背屏、超级岛、小爱、蓝牙、车载和跨设备功能支持更多应用。还会隐藏 AI 水印，打开手电筒面板时自动点亮，并允许录制网络通话</string>
     <string name="clean_and_quiet_preset">清爽无广告</string>
-    <string name="clean_and_quiet_preset_summary">隐藏系统应用的广告。同时关闭安装时的风险检查、恶意应用提醒和系统组件静默更新</string>
+    <string name="clean_and_quiet_preset_summary">隐藏系统应用里的广告和推广，不改其他设置</string>
+    <string name="free_install_preset">安装少拦截</string>
+    <string name="free_install_preset_summary">安装应用时不再扫描、拦截、倒计时或限制次数，USB 安装和应用跳转不再确认，并隐藏安全检测、恶意应用通知和举报按钮。还会阻止更新弹窗、静默更新、应用商店更换图标，以及使用统计和安装记录的收集，并整理安装、下载和分享界面</string>
     <string name="power_user_status_bar_preset">详细状态栏</string>
     <string name="power_user_status_bar_preset_summary">显示秒、实时网速和电池信息</string>
     <string name="page_icon_arrangement">图标排列</string>
@@ -194,6 +193,7 @@
     <string name="imported_kb">导入成功（%1$s KB）</string>
     <string name="framework_not_connected_nothing_was_written">框架未连接，没有写入</string>
     <string name="import_failed">导入失败</string>
+    <string name="import_failed_retry">导入失败，请再选一次</string>
     <string name="root_manager_open_failed">无法打开 Root 管理器，请手动打开并允许 HyperGO</string>
     <string name="restarted_launcher">已重开%1$s。如果刚更新过模块，还需软重启一次</string>
     <string name="restarted_scope">已重开%1$s</string>
@@ -409,11 +409,17 @@
     <string name="framework_unbound">未连接</string>
     <string name="state_off_closed">关闭</string>
     <string name="backup_and_reset">备份与重置</string>
+    <string name="before_big_change">恢复到上次大改之前</string>
+    <string name="before_preset">%1$s，应用「%2$s」之前</string>
+    <string name="before_import">%1$s，导入配置之前</string>
+    <string name="before_reset_status_bar">%1$s，重置状态栏设置之前</string>
+    <string name="before_reset_all">%1$s，重置全部设置之前</string>
     <string name="reset_status_bar_settings">重置状态栏设置</string>
     <string name="reset_all_settings">重置全部设置</string>
     <string name="reset_status_bar_message">状态栏的所有设置都会恢复默认值，并立即生效。</string>
     <string name="reset">重置</string>
     <string name="reset_all_message">状态栏、系统和应用的所有功能设置都会恢复默认值。「我的设备」里保存的模板、你做的光效和 Alive 壁纸、导入过的字体和图片都会保留。</string>
+    <string name="reset_can_be_restored">现在的设置会自动留一份，直到下次大改。之后可以在「备份与重置」里恢复。</string>
     <string name="reset_all">全部重置</string>
 
     <!-- About screen -->
@@ -1598,6 +1604,7 @@
     <string name="run_saved">%1$s 已保存。到 GitHub 表单的「排错包」一栏上传这个文件。</string>
     <string name="run_save_first">要上传到 GitHub，请先保存到手机。</string>
     <string name="run_report_on_github">去 GitHub 反馈</string>
+    <string name="report_has_file">已有排错包，直接去 GitHub</string>
     <string name="run_exporting">正在整理…</string>
     <string name="run_export_failed">排错包生成失败</string>
     <string name="run_debug_summary">记下找不到的地方和被忽略的错误，查问题时再打开</string>
@@ -1637,10 +1644,14 @@
     <string name="import_damaged">备份里有 %1$s 项内容不对，会跳过</string>
     <string name="import_change">%1$s → %2$s</string>
     <string name="import_button">导入 %1$s 项</string>
+    <string name="apply_button">应用 %1$s 项</string>
+    <string name="restore_button">恢复 %1$s 项</string>
     <string name="import_excluded_icons">不移到左侧的图标</string>
     <string name="import_light_room">还可添加 %1$d 个光效，已选 %2$d 个。请取消勾选超出数量的光效后再导入。</string>
     <string name="import_others">HyperGO 的外观和其他应用设置</string>
     <string name="import_done">已导入 %1$s 项</string>
+    <string name="big_change_restored">已恢复 %1$s 项</string>
+    <string name="big_change_changed_since">大改之后你又改过，恢复会换掉现在的内容</string>
     <string name="log_search">搜索日志</string>
     <string name="log_filter_all">全部</string>
     <string name="log_filter_warnings">警告和错误</string>
@@ -1662,7 +1673,7 @@
     <string name="github_repository">GitHub 仓库</string>
     <string name="github_repository_summary">查看源码、版本和进展</string>
     <string name="report_problem">反馈问题</string>
-    <string name="report_problem_summary">打开 GitHub 表单，机型、版本和运行情况已自动填好，提交前可以改</string>
+    <string name="report_problem_summary">先导出排错包，再打开 GitHub 表单，机型、版本和运行情况会自动填好</string>
     <string name="suggest_feature">提建议</string>
     <string name="suggest_feature_summary">打开 GitHub 表单</string>
     <string name="no_browser">打不开网页，已复制链接</string>
@@ -1848,6 +1859,7 @@
 
     <!-- Presets -->
     <string name="preset_applied">已应用：%1$s</string>
+    <string name="preset_already_applied">「%1$s」里的设置已经都是这样了</string>
     <string name="item_replaced">已替换：%1$s</string>
     <string name="item_removed">已移除：%1$s</string>
     <string name="show_icons_hidden">显示的图标（已隐藏 %1$s 个）</string>

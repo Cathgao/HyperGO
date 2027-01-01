@@ -4,9 +4,6 @@
     <string name="tab_home">الرئيسية</string>
     <string name="tab_settings">الإعدادات</string>
     <string name="tab_about">حول</string>
-    <string name="apply_named">تطبيق الإعداد «⁨%1$s⁩»</string>
-    <string name="preset_confirm_message">⁨%1$s⁩.\n\nسيؤدي ذلك إلى تفعيل الإعدادات المقترحة فقط، وتبقى الإعدادات الأخرى دون تغيير.</string>
-    <string name="apply_preset">تطبيق</string>
     <string name="cancel">إلغاء</string>
     <string name="restart_confirm_message">هل تريد تنفيذ «⁨%1$s⁩» الآن؟ قد تفقد البيانات غير المحفوظة في التطبيقات الأخرى.</string>
     <string name="run_now">تنفيذ الآن</string>
@@ -51,9 +48,11 @@
     <string name="dynamic_island_preset">نمط Dynamic Island</string>
     <string name="dynamic_island_preset_summary">يُظهر HyperIsland دائمًا ويستخدم رموز إشارة وWi-Fi بنمط iOS</string>
     <string name="hyperos_4_flagship_connectivity_preset">تخفيف قيود النظام</string>
-    <string name="hyperos_4_flagship_connectivity_preset_summary">تعمل الشاشة الخلفية وHyperIsland وXiaoAi والبلوتوث وميزات السيارة والربط بين الأجهزة مع تطبيقات أكثر</string>
+    <string name="hyperos_4_flagship_connectivity_preset_summary">تعمل الشاشة الخلفية وHyperIsland وXiaoAi والبلوتوث وميزات السيارة والربط بين الأجهزة مع تطبيقات أكثر. ويُخفي أيضًا علامات الذكاء الاصطناعي المائية، ويشغّل المصباح فور فتح لوحته، ويسمح بتسجيل مكالمات الإنترنت</string>
     <string name="clean_and_quiet_preset">واجهة نظيفة بلا إعلانات</string>
-    <string name="clean_and_quiet_preset_summary">يُخفي الإعلانات في تطبيقات النظام. ويوقف أيضًا فحص المخاطر أثناء التثبيت وتنبيهات التطبيقات الضارة والتحديث الصامت لمكوّنات النظام</string>
+    <string name="clean_and_quiet_preset_summary">يُخفي الإعلانات والعروض الترويجية في تطبيقات النظام، ولا يغيّر شيئًا آخر</string>
+    <string name="free_install_preset">عوائق أقل عند التثبيت</string>
+    <string name="free_install_preset_summary">تُثبَّت التطبيقات دون فحص أو حظر أو عدّ تنازلي أو حدود للعدد. ولا يحتاج التثبيت عبر USB وفتح التطبيقات الأخرى إلى تأكيد، وتُخفى فحوص الأمان وتنبيهات التطبيقات الضارة وزر الإبلاغ. ويمنع أيضًا نوافذ التحديث والتحديثات الصامتة وتغيير المتجر لأيقونته وجمع بيانات الاستخدام وسجلات التثبيت، ويرتّب شاشات التثبيت والتنزيل والمشاركة</string>
     <string name="power_user_status_bar_preset">شريط حالة مفصّل</string>
     <string name="power_user_status_bar_preset_summary">يعرض الثواني وسرعة الشبكة المباشرة ومعلومات البطارية</string>
     <string name="page_icon_arrangement">تنسيق الرموز</string>
@@ -194,6 +193,7 @@
     <string name="imported_kb">تم الاستيراد (⁨%1$s⁩ KB)</string>
     <string name="framework_not_connected_nothing_was_written">إطار العمل غير متصل. لم تتم كتابة أي بيانات</string>
     <string name="import_failed">فشل الاستيراد</string>
+    <string name="import_failed_retry">فشل الاستيراد. اختر الملف مرة أخرى</string>
     <string name="root_manager_open_failed">تعذر فتح مدير root. افتحه بنفسك واسمح لتطبيق HyperGO</string>
     <string name="restarted_launcher">تمت إعادة التشغيل: ⁨%1$s⁩. إذا حدّثت الوحدة للتو، فأجرِ أيضًا إعادة تشغيل خفيفة للهاتف مرة واحدة</string>
     <string name="restarted_scope">تمت إعادة التشغيل: ⁨%1$s⁩</string>
@@ -409,11 +409,17 @@
     <string name="framework_unbound">غير متصل</string>
     <string name="state_off_closed">غير مفعّل</string>
     <string name="backup_and_reset">النسخ الاحتياطي وإعادة الضبط</string>
+    <string name="before_big_change">العودة إلى ما قبل آخر تغيير كبير</string>
+    <string name="before_preset">⁨%1$s⁩، قبل تطبيق «⁨%2$s⁩»</string>
+    <string name="before_import">⁨%1$s⁩، قبل استيراد الإعدادات</string>
+    <string name="before_reset_status_bar">⁨%1$s⁩، قبل إعادة ضبط إعدادات شريط الحالة</string>
+    <string name="before_reset_all">⁨%1$s⁩، قبل إعادة ضبط كل الإعدادات</string>
     <string name="reset_status_bar_settings">إعادة ضبط إعدادات شريط الحالة</string>
     <string name="reset_all_settings">إعادة ضبط كل الإعدادات</string>
     <string name="reset_status_bar_message">ستعود كل إعدادات شريط الحالة إلى قيمها الافتراضية فورًا.</string>
     <string name="reset">إعادة ضبط</string>
     <string name="reset_all_message">ستعود كل إعدادات شريط الحالة والنظام والتطبيقات إلى قيمها الافتراضية. تبقى قوالب «جهازي» وإضاءاتك وخلفيات Alive والخطوط والصور التي استوردتها.</string>
+    <string name="reset_can_be_restored">تُحفظ نسخة من إعداداتك الحالية حتى التغيير الكبير التالي، ويمكنك العودة إليها من «النسخ الاحتياطي وإعادة الضبط».</string>
     <string name="reset_all">إعادة ضبط الكل</string>
 
     <!-- About screen -->
@@ -1598,6 +1604,7 @@
     <string name="run_saved">حُفظ الملف %1$s. ارفعه على GitHub في خانة «排错包» من النموذج.</string>
     <string name="run_save_first">لرفعه على GitHub، احفظه في الهاتف أولًا.</string>
     <string name="run_report_on_github">الإبلاغ على GitHub</string>
+    <string name="report_has_file">لدي ملف التقرير بالفعل، انتقل إلى GitHub</string>
     <string name="run_exporting">جارٍ الجمع…</string>
     <string name="run_export_failed">تعذّر إنشاء ملف التقرير</string>
     <string name="run_debug_summary">يسجّل ما لم يُعثر عليه والأخطاء المتجاهلة. فعّله فقط عند البحث عن مشكلة</string>
@@ -1637,10 +1644,14 @@
     <string name="import_damaged">%1$s من إعدادات هذه النسخة تالفة وسيتم تخطيها</string>
     <string name="import_change">%1$s ← %2$s</string>
     <string name="import_button">استيراد %1$s</string>
+    <string name="apply_button">تطبيق %1$s</string>
+    <string name="restore_button">استعادة %1$s</string>
     <string name="import_excluded_icons">الأيقونات المستثناة من الجانب الأيسر</string>
     <string name="import_light_room">المساحة المتبقية للمؤثرات الضوئية هي %1$d، وعدد المؤثرات المحدّدة هو %2$d. ألغِ تحديد الزائد قبل الاستيراد.</string>
     <string name="import_others">المظهر وإعدادات التطبيق الأخرى</string>
     <string name="import_done">تم استيراد %1$s</string>
+    <string name="big_change_restored">تمت استعادة %1$s من الإعدادات</string>
+    <string name="big_change_changed_since">لقد غيّرت هذا مرة أخرى بعد ذلك. ستحل العودة محل ما لديك الآن</string>
     <string name="log_search">البحث في السجل</string>
     <string name="log_filter_all">الكل</string>
     <string name="log_filter_warnings">التحذيرات</string>
@@ -1662,7 +1673,7 @@
     <string name="github_repository">مستودع GitHub</string>
     <string name="github_repository_summary">الشيفرة المصدرية والإصدارات والتقدم</string>
     <string name="report_problem">الإبلاغ عن مشكلة</string>
-    <string name="report_problem_summary">يفتح نموذج GitHub مع تعبئة الطراز والإصدارات وحالة تشغيل HyperGO، ويمكنك تعديلها قبل الإرسال</string>
+    <string name="report_problem_summary">احفظ ملف التقرير أولًا، ثم افتح النموذج على GitHub. يُملأ الطراز والإصدارات وحالة تشغيل HyperGO تلقائيًا</string>
     <string name="suggest_feature">اقتراح ميزة</string>
     <string name="suggest_feature_summary">يفتح النموذج على GitHub</string>
     <string name="no_browser">تعذّر فتح الصفحة، نُسخ الرابط</string>
@@ -1848,6 +1859,7 @@
 
     <!-- Presets -->
     <string name="preset_applied">تم التطبيق: ⁨%1$s⁩</string>
+    <string name="preset_already_applied">كل إعدادات «%1$s» مضبوطة هكذا بالفعل</string>
     <string name="item_replaced">تم الاستبدال: ⁨%1$s⁩</string>
     <string name="item_removed">تمت الإزالة: ⁨%1$s⁩</string>
     <string name="show_icons_hidden">الرموز الظاهرة (المخفي: ⁨%1$s⁩)</string>

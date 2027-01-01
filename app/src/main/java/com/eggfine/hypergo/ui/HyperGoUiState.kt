@@ -46,6 +46,9 @@ data class HyperGoMessage(
     val undoId: Int = 0
 )
 
+/** How something ended that the user waits for in a sheet. */
+data class ActionResult(val text: String, val isSuccess: Boolean)
+
 /** A switch that was turned on for the first time and waits for the user to accept its risk. */
 data class RiskPrompt(val setting: RiskySetting)
 
@@ -119,6 +122,8 @@ data class HyperGoUiState(
     val terminalOutput: String = "",
     val prefsSnapshot: Map<String, Any?> = emptyMap(),
     val restartInProgress: Boolean = false,
+    /** How the last restart ended, for the sheet it was started from: that one covers the messages. */
+    val restartResult: ActionResult? = null,
     val riskPrompt: RiskPrompt? = null,
     /** Settings on their way out, and in. */
     val shareDraft: ShareDraft? = null,
@@ -133,6 +138,8 @@ data class HyperGoUiState(
     /** The apps HyperGO works in, as far as this phone has them; `null` until that is known. */
     val installedApps: Set<String>? = null,
     val pinned: List<PinnedItem> = emptyList(),
+    /** What can still be taken back after the offer to undo it is gone. */
+    val bigChange: BigChange? = null,
     /** Pages opened last, newest first. */
     val recentPages: List<HyperGoSubPage> = emptyList(),
     val updateCheckEnabled: Boolean = true,

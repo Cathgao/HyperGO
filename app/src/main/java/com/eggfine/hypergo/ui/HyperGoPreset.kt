@@ -18,9 +18,13 @@ enum class HyperGoPreset(@StringRes val titleRes: Int, @StringRes val subtitleRe
         titleRes = R.string.hyperos_4_flagship_connectivity_preset,
         subtitleRes = R.string.hyperos_4_flagship_connectivity_preset_summary
     ),
-    HYPER_PURE(
+    AD_FREE(
         titleRes = R.string.clean_and_quiet_preset,
         subtitleRes = R.string.clean_and_quiet_preset_summary
+    ),
+    FREE_INSTALL(
+        titleRes = R.string.free_install_preset,
+        subtitleRes = R.string.free_install_preset_summary
     ),
     GEEK_STATUSBAR(
         titleRes = R.string.power_user_status_bar_preset,
@@ -75,18 +79,47 @@ enum class HyperGoPreset(@StringRes val titleRes: Int, @StringRes val subtitleRe
                 )
             )
 
-            HYPER_PURE -> current.copy(
+            // Only what is on the page "Hide ads", so that the name says it all.
+            AD_FREE -> current.copy(
                 system = current.system.copy(
                     market = current.system.market.copy(
                         skipSplashAd = true,
-                        blockPageAndSearchAds = true,
+                        blockPageAndSearchAds = true
+                    ),
+                    packageInstaller = current.system.packageInstaller.copy(
+                        disableAdsAndRecommend = true
+                    ),
+                    browser = current.system.browser.copy(
+                        skipSplashAndAds = true
+                    ),
+                    themeManager = current.system.themeManager.copy(
+                        skipSplashAndAds = true
+                    ),
+                    security = current.system.security.copy(
+                        cleanSecurityHomeCards = true,
+                        skipSecuritySplash = true,
+                        cleanSidebarGameVideoToolbox = true,
+                        networkAssistantBlockAds = true
+                    ),
+                    commModem = current.system.commModem.copy(
+                        mmsBlockAdsAndButtons = true,
+                        contactsBlockAds = true
+                    ),
+                    utilitiesIme = current.system.utilitiesIme.copy(
+                        remoteControllerBlockAds = true
+                    )
+                )
+            )
+
+            FREE_INSTALL -> current.copy(
+                system = current.system.copy(
+                    market = current.system.market.copy(
                         blockUpdateDialog = true,
                         hideAppSecurityCheck = true,
                         disableCustomizeIcon = true,
                         blockBgAppMonitor = true
                     ),
                     packageInstaller = current.system.packageInstaller.copy(
-                        disableAdsAndRecommend = true,
                         disableRiskAndSafeMode = true,
                         disableInstallCountLimit = true,
                         disableCloudVirusScan = true,
@@ -98,10 +131,6 @@ enum class HyperGoPreset(@StringRes val titleRes: Int, @StringRes val subtitleRe
                         removeChainLaunchDialog = true,
                         blockMalwareAppNotification = true,
                         removeAppInfoReportButton = true,
-                        cleanSecurityHomeCards = true,
-                        skipSecuritySplash = true,
-                        cleanSidebarGameVideoToolbox = true,
-                        networkAssistantBlockAds = true,
                         blockMiuiAnalytics = true
                     ),
                     updater = current.system.updater.copy(
@@ -114,18 +143,7 @@ enum class HyperGoPreset(@StringRes val titleRes: Int, @StringRes val subtitleRe
                         showFullDownloadUrl = true
                     ),
                     browser = current.system.browser.copy(
-                        skipSplashAndAds = true,
                         blockUpdateCheck = true
-                    ),
-                    themeManager = current.system.themeManager.copy(
-                        skipSplashAndAds = true
-                    ),
-                    commModem = current.system.commModem.copy(
-                        mmsBlockAdsAndButtons = true,
-                        contactsBlockAds = true
-                    ),
-                    utilitiesIme = current.system.utilitiesIme.copy(
-                        remoteControllerBlockAds = true
                     ),
                     shareSearchNfc = current.system.shareSearchNfc.copy(
                         shareBlockPinnedXiaoaiAndPin = true
