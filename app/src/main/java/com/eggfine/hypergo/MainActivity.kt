@@ -203,6 +203,13 @@ private fun HyperGoAppContent(
         }
     }
 
+    // The top bar of a Flyme page has no icon that could turn into a progress circle. Said from here, so that pages below do not say it too.
+    val restartNote = stringResource(R.string.restart_in_progress)
+    LaunchedEffect(showsRestart) {
+        val page = state.activeSubPage ?: return@LaunchedEffect
+        if (showsRestart && (page == HyperGoSubPage.FLYME || page.flymeDetail)) showFeedback(restartNote)
+    }
+
     LaunchedEffect(state.feedback, showSnackbar) {
         val message = state.feedback ?: return@LaunchedEffect
         viewModel.consumeFeedback()

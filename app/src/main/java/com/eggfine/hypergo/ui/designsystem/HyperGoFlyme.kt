@@ -11,7 +11,6 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -136,8 +135,6 @@ internal fun HyperGoFlymeScaffold(
     var restarting by remember { mutableStateOf(false) }
     val isRestarting = LocalRestartRunning.current
     val sayRestarting = rememberRestartNote()
-    // The bar of Flyme has no icon for it that could turn into a progress circle.
-    LaunchedEffect(isRestarting) { if (isRestarting) sayRestarting() }
     val actions = listOfNotNull(
         pin?.let { FlymeMenuItem(stringResource(if (pinned) R.string.unpin_from_home else R.string.pin_to_home), onClick = it) },
         share?.let { FlymeMenuItem(stringResource(R.string.share_page), onClick = it) },
