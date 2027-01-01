@@ -1,5 +1,6 @@
 package com.eggfine.hypergo.hook.rules.systemui.statusbar
 
+import com.eggfine.hypergo.R
 import com.eggfine.hypergo.hook.core.DualRowPreset
 import com.eggfine.hypergo.hook.core.StatusBarCatalog
 import com.eggfine.hypergo.hook.core.StatusBarConfig
@@ -89,5 +90,18 @@ class StatusIconRulesTest {
         assertEquals("turned off in the system", 0, NotificationLines.limit(sb.copy(notifMaxIcons = 5), 0))
         assertEquals("two lines show all", 24, NotificationLines.limit(sb.copy(notifTwoLines = true), 1))
         assertEquals(4, NotificationLines.limit(sb.copy(notifTwoLines = true, notifMaxIcons = 4), 1))
+    }
+
+    @Test
+    fun `only connected devices that can really show are counted`() {
+        val devices = StatusBarCatalog.allIconSlots.filter { it.categoryRes == R.string.hyperconnect_devices }.map { it.slot }
+        fun count(sb: StatusBarConfig, inControlCenter: Boolean = false) = StatusIconRules.countShown(sb, devices, byDefault, inControlCenter)
+        assertEquals(9, devices.size)
+        assertEquals("the system hides the others", 2, count(sb))
+        assertEquals(9, count(sb.copy(ignoreSysIconHide = true)))
+        assertEquals(7, count(sb.copy(ignoreSysIconHide = true, hiddenStatusBarSlots = setOf("phone", "stereo", "wifi"))))
+        assertEquals("next to the clock", 3, count(sb.copy(leftContainerEnabled = true, leftContainerSlots = setOf("phone"))))
+        assertEquals("Control Center leaves them out", 1, count(sb.copy(ignoreSysIconHide = true), inControlCenter = true))
+        assertEquals(0, count(sb.copy(hiddenControlCenterSlots = setOf("dist_compute")), inControlCenter = true))
     }
 }

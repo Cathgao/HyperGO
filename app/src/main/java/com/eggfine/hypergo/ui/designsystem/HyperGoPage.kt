@@ -75,9 +75,9 @@ fun HyperGoPageList(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
     pinned: (@Composable () -> Unit)? = null,
+    listState: LazyListState = rememberLazyListState(),
     content: LazyListScope.() -> Unit
 ) {
-    val listState = rememberLazyListState()
     val notices = LocalPageNotices.current
     var list by remember { mutableStateOf<LayoutCoordinates?>(null) }
     val tracker = rememberHighlightTracker(LocalHighlightedRow.current) { listState.revealHighlightedRow(it) { list } }

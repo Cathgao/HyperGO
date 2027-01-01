@@ -836,6 +836,7 @@
     <string name="ignore_system_icon_hiding">Vom System ausgeblendete Symbole anzeigen</string>
     <string name="ignore_system_icon_hiding_summary">HyperOS blendet standardmäßig den Wecker sowie verbundene Smartphones, Tablets, Computer, TVs, Autos, Lautsprecher, Brillen und Kameras aus</string>
     <string name="icon_hidden_by_system">Vom System ausgeblendet. Zum Anzeigen tippen</string>
+    <string name="icon_never_in_control_center">Das Kontrollzentrum zeigt dieses Symbol nie an</string>
     <string name="setting_was_turned_on">„%1$s“ ist jetzt eingeschaltet</string>
     <string name="maximum_notification_icons">Max. Benachrichtigungssymbole</string>
     <string name="section_notification_icons">Benachrichtigungssymbole</string>
@@ -1397,6 +1398,7 @@
     <string name="columns_4">4 Spalten</string>
     <string name="columns_5">5 Spalten</string>
     <string name="columns_6">6 Spalten</string>
+    <string name="tab_notifications">Benachrichtigungen</string>
     <string name="section_notification_shade">Benachrichtigungsleiste</string>
     <string name="expand_notifications_automatically">Benachrichtigungen automatisch ausklappen</string>
     <string name="expand_notifications_automatically_summary">Zeigt beim Öffnen der Benachrichtigungsleiste den vollständigen Inhalt. Fokus-Benachrichtigungen bleiben unverändert</string>
@@ -1888,6 +1890,7 @@
     <string name="item_replaced">Ersetzt: %1$s</string>
     <string name="item_removed">Entfernt: %1$s</string>
     <string name="show_icons_hidden">Sichtbare Symbole (%1$s ausgeblendet)</string>
+    <string name="icons_shown_of">Angezeigt: %1$s von %2$s</string>
 
     <!-- Home page, feature pages and their sections -->
     <string name="page_status_bar">Statusleiste</string>

@@ -836,6 +836,7 @@
     <string name="ignore_system_icon_hiding">시스템 설정에서 숨긴 아이콘 표시</string>
     <string name="ignore_system_icon_hiding_summary">HyperOS는 기본적으로 알람 아이콘과 연결된 휴대전화, 태블릿, 컴퓨터, TV, 차량, 스피커, 글라스, 카메라 아이콘을 숨깁니다</string>
     <string name="icon_hidden_by_system">시스템에서 숨긴 아이콘입니다. 탭하면 표시됩니다</string>
+    <string name="icon_never_in_control_center">제어 센터에는 이 아이콘이 표시되지 않습니다</string>
     <string name="setting_was_turned_on">‘%1$s’을(를) 켰습니다</string>
     <string name="maximum_notification_icons">최대 알림 아이콘 수</string>
     <string name="section_notification_icons">알림 아이콘</string>
@@ -1397,6 +1398,7 @@
     <string name="columns_4">4열</string>
     <string name="columns_5">5열</string>
     <string name="columns_6">6열</string>
+    <string name="tab_notifications">알림</string>
     <string name="section_notification_shade">알림창</string>
     <string name="expand_notifications_automatically">알림 자동 펼치기</string>
     <string name="expand_notifications_automatically_summary">알림창을 열면 전체 내용을 바로 표시합니다. 포커스 알림은 그대로 유지됩니다</string>
@@ -1888,6 +1890,7 @@
     <string name="item_replaced">교체됨: %1$s</string>
     <string name="item_removed">삭제됨: %1$s</string>
     <string name="show_icons_hidden">표시되는 아이콘(%1$s개 숨김)</string>
+    <string name="icons_shown_of">%2$s개 중 %1$s개 표시</string>
 
     <!-- Home page, feature pages and their sections -->
     <string name="page_status_bar">상태 표시줄</string>
