@@ -18,6 +18,8 @@ data class ConfigSnapshot(
 /** A setting whose rows stay hidden, or do nothing, until it is set a certain way. */
 class SettingGate internal constructor(
     @StringRes val titleRes: Int,
+    /** As for a [SettingEntry]. */
+    @StringRes val groupRes: Int?,
     val isOpen: (ConfigSnapshot) -> Boolean
 )
 
@@ -64,6 +66,8 @@ class SettingEntry internal constructor(
     /** `null` when the entry does not say, which is only right for numbers, switches and choices. */
     private val personal: ((ConfigSnapshot) -> Int)?,
     private val switchState: ((ConfigSnapshot) -> Boolean)?,
+    /** For a setting of another app that leaves some of its values to `system_server`. */
+    private val needsSystem: ((ConfigSnapshot) -> Boolean)?,
     /** For a plain switch, to turn it from another place than its page. */
     val switch: SettingSwitch?
 ) {
@@ -88,6 +92,8 @@ class SettingEntry internal constructor(
     /** Whether it holds text, a list or the like, but nobody has said if that is personal. */
     internal val lacksPersonalCount: Boolean
         get() = personal == null && value(DEFAULTS).let { it !is Boolean && it !is Number && it !is Enum<*> }
+
+    internal fun needsSystem(config: ConfigSnapshot): Boolean = needsSystem?.invoke(config) == true
 
     /** Copies only this setting from [from] into [into]. */
     fun copyInto(into: ConfigSnapshot, from: ConfigSnapshot): ConfigSnapshot = copy(into, from)
@@ -129,8 +135,8 @@ internal class SettingSection<C>(
     private val gates = ArrayDeque<SettingGate>()
 
     /** Entries added in [block] only matter while [isOpen] holds, which the setting [titleRes] controls. */
-    fun within(@StringRes titleRes: Int, isOpen: C.() -> Boolean, block: SettingSection<C>.() -> Unit) {
-        gates.addLast(SettingGate(titleRes) { read(it).isOpen() })
+    fun within(@StringRes titleRes: Int, isOpen: C.() -> Boolean, @StringRes group: Int? = null, block: SettingSection<C>.() -> Unit) {
+        gates.addLast(SettingGate(titleRes, group) { read(it).isOpen() })
         block()
         gates.removeLast()
     }
@@ -147,6 +153,7 @@ internal class SettingSection<C>(
         switch: SettingSwitch? = null,
         /** Has to be given for everything but numbers, switches and choices, see [SettingEntry.lacksPersonalCount]. */
         personal: PersonalCount<V>? = null,
+        needsSystem: ((V) -> Boolean)? = null,
         label: Resources.(V) -> String
     ) {
         out += SettingEntry(
@@ -164,6 +171,7 @@ internal class SettingSection<C>(
             value = { read(it).get() },
             personal = personal?.let { count -> { config -> count(read(config).get()) } },
             switchState = isOn?.let { on -> { config -> on(read(config).get()) } },
+            needsSystem = needsSystem?.let { needs -> { config -> needs(read(config).get()) } },
             switch = switch
         )
     }
