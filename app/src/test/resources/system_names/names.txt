@@ -190,7 +190,6 @@ com.android.systemui.shade.NotificationShadeWindowControllerImpl
 com.android.systemui.shade.NotificationShadeWindowView
 com.android.systemui.shared.plugins.PluginActionManager
 com.android.systemui.shared.plugins.PluginInstance
-com.android.systemui.shared.plugins.PluginInstance$Factory
 com.android.systemui.shared.plugins.PluginInstance$PluginFactory
 com.android.systemui.shared.system.InputChannelCompat$InputEventListener
 com.android.systemui.shared.system.InputMonitorCompat
@@ -256,6 +255,7 @@ com.android.systemui.statusbar.pipeline.wifi.ui.viewmodel.WifiViewModel
 com.android.systemui.statusbar.policy.MiuiStatusBarClockController
 com.android.systemui.statusbar.policy.NetworkSpeedController
 com.android.systemui.statusbar.policy.NetworkSpeedController$5
+com.android.systemui.statusbar.policy.NextAlarmControllerImpl
 com.android.systemui.statusbar.policy.NotificationIconObserver
 com.android.systemui.statusbar.policy.NotificationIconObserver$maxIconFlow$1
 com.android.systemui.statusbar.policy.StatusBarIconObserver
@@ -731,6 +731,7 @@ expandingFromHeadsUp
 f
 fakeContainer
 finishOnCreate
+foldEntranceController
 fragment
 fromView
 g
@@ -789,6 +790,7 @@ keyguardStateController
 l
 label
 lastActivityInOutRes
+lastEntrancePackageList
 lastMaxWidth
 launchedFromPackage
 launchingActivityFromNotification
@@ -963,6 +965,8 @@ mName
 mNavBarMode
 mNetworkSpeedNumberText
 mNetworkSpeedUnitText
+mNextAlarm
+mNm$delegate
 mNonAdaptedColor
 mNonLinearFactor
 mNotifInjector
@@ -996,6 +1000,7 @@ mSecurityManagerService
 mSenderPackageName
 mSettings
 mSettingsObserver
+mShowNetworkSpeedObserver
 mShowPassword
 mShowRotationSuggestions
 mShowing
@@ -1004,6 +1009,7 @@ mStarted
 mState
 mStatusBar
 mStatusBarIconList
+mStatusBarIconObserver
 mStatusBarLeftContainer
 mStatusBarPrivacyContainer
 mStatusIcon
@@ -1122,6 +1128,7 @@ staticTriggerThreshold
 statusBarArea
 statusBarClock
 statusBarClockSize
+statusBarIconShow
 statusBarIsland
 statusBarStateController
 statusBarStateControllerExt
@@ -1156,8 +1163,10 @@ uri
 useSeparatedPanels
 userActivityTimeout
 userId
+userTracker
 value
 view
+visible
 visibleState
 w
 wallpaperTarget
@@ -1488,6 +1497,7 @@ calculateIconXTranslations
 call
 canNotificationSlide
 canShowFocus
+cancelAsUser
 cancelBack
 captureDisplay
 changeExpand
@@ -1829,6 +1839,7 @@ getTouchableRegion
 getType
 getUseControlCenter
 getUser
+getUserHandle
 getUserId
 getUserLimitedFPSForCodec
 getVIcon
@@ -2268,6 +2279,7 @@ shouldHideViceSlotVolteDataButton
 shouldHideVoiceLinkButton
 shouldInstallTargetSdkFail
 shouldRerouteGetContentRequest
+shouldShow
 shouldShowTrafficPurchase
 shouldShowWfcModeOption
 shouldShowscamReminderDialog
@@ -2354,6 +2366,7 @@ updateMiuiRefreshRateSettingLocked
 updateMobileTypeLayoutParams
 updateMobileTypeSize
 updateNetworkSpeed
+updateNextAlarm
 updatePadding
 updateProgressBackgroundBitmap
 updatePromotedNotificationBundle

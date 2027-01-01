@@ -49,7 +49,6 @@ SettingsHookStrategy.kt	res	com_google_android_gms	older name, ic_google_setting
 BrightnessIcon.kt	class	android.view.android.hardware.display.IDisplayManager	name of the interface that the service answers to, which is not that of the class
 CellularDetailFiveGStrategy.kt	class	sun.misc.Unsafe	comes with the runtime of Android
 CellularDetailFiveGStrategy.kt	field	theUnsafe	comes with the runtime of Android
-SystemUiNotifAndCcStrategy.kt	method	cancelFoldNotification	does nothing in 4.0.6 and 4.0.10, a known fault
 SystemUiNotifAndCcStrategy.kt	field	isKeyguardHeaderLayout	older way, getKeyguardHeaderLayout comes first
 ClockHookStrategy.kt	field	mCarrierLabel	older way, mCarrierTextLayout comes first
 StatusBarGestureStrategy.kt	class	com.xiaomi.voiceassistant.LauncherActivity	last resort when nothing answers to ACTION_ASSIST; not in the archived versions
