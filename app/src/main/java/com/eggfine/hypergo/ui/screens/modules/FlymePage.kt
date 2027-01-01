@@ -113,7 +113,7 @@ fun FlymePage(
                 HyperGoReveal(f.cornerSide == 0) {
                     FlymeTabs(listOf(stringResource(R.string.fly_left), stringResource(R.string.fly_right)), if (previewRight) 1 else 0) { previewRight = it == 1 }
                 }
-                PalettePreview(catalog, f, FlymeEdge.Kind.CORNER, previewRight)
+                PalettePreview(catalog, rememberWhile(f.corners, f), FlymeEdge.Kind.CORNER, previewRight)
                 Side(f.cornerSide) { v -> edit { it.copy(cornerSide = v) } }
                 Number(R.string.fly_corner_size, f.cornerSize, 24..84, 44, "dp") { v -> edit { it.copy(cornerSize = v) } }
                 Number(R.string.fly_corner_distance, f.cornerDistance, 24..96, 50, "dp") { v -> edit { it.copy(cornerDistance = v) } }
@@ -164,7 +164,7 @@ fun FlymePage(
                 HyperGoReveal(f.indexSide == 0) {
                     FlymeTabs(listOf(stringResource(R.string.fly_left), stringResource(R.string.fly_right)), if (previewRight) 1 else 0) { previewRight = it == 1 }
                 }
-                PalettePreview(catalog, f, FlymeEdge.Kind.INDEX, previewRight)
+                PalettePreview(catalog, rememberWhile(f.index, f), FlymeEdge.Kind.INDEX, previewRight)
                 HighlightGroup(R.string.fly_index) { Side(f.indexSide) { v -> edit { it.copy(indexSide = v) } } }
                 Number(R.string.fly_edge_width, f.edgeWidth, 8..36, 17, "dp") { v -> edit { it.copy(edgeWidth = v) } }
                 Apps(R.string.fly_pin, R.string.fly_pin_hint, f.favorites) { v -> edit { it.copy(favorites = v) } }

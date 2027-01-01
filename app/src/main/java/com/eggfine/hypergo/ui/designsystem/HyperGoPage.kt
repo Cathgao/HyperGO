@@ -1,5 +1,6 @@
 package com.eggfine.hypergo.ui.designsystem
 
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Spacer
@@ -83,6 +84,10 @@ private val MIN_WINDOW_HEIGHT_FOR_PINNING = 480.dp
 /** What the camera and the navigation buttons take at the left and the right while the phone lies on its side. */
 @Composable
 internal fun sidePadding(): PaddingValues = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal).asPaddingValues()
+
+/** Keeps a bar clear of [sidePadding], without what is around it has already kept clear of. */
+@Composable
+internal fun Modifier.clearOfSides(): Modifier = windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
 
 /** The padding of a list that fills the width of the screen. Its rows stay clear of [sidePadding], the background does not. */
 @Composable

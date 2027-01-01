@@ -40,6 +40,7 @@ import com.eggfine.hypergo.hook.core.FusedSlot
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.ui.HyperGoSubPage
 import com.eggfine.hypergo.ui.catalog.ConfigSnapshot
+import com.eggfine.hypergo.ui.designsystem.rememberWhile
 import com.eggfine.hypergo.ui.share.SharedConfigCodec
 import com.eggfine.hypergo.ui.share.Sharing
 import com.eggfine.hypergo.ui.designsystem.HyperGoActionItem
@@ -399,11 +400,10 @@ private fun OwnColor(
             if (enabled) onChange(last, lastOnLight) else onChange(null, null)
         }
     )
+    val color = rememberWhile(value != null, value) ?: default
+    val colorOnLight = rememberWhile(value != null, onLight)
     HyperGoReveal(value != null) {
         HyperGoDivider()
-        // The color stays on the row until it is gone.
-        val color = value ?: last
-        val colorOnLight = if (value != null) onLight else lastOnLight
         fun colorOf(code: String) = parseColorCode(code)?.let { it.toArgb() and 0xFFFFFF }
         HyperGoBackgroundColorItem(
             title = stringResource(colorTitle),

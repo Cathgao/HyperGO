@@ -50,6 +50,14 @@ class SavedPlaceTest {
         assertNull(saver.restore("GONE"))
     }
 
+    /** Those of a library can only be kept by the name of their class. The sheets of Material keep one. */
+    @Test
+    fun `R8 leaves the names of what Compose keeps`() {
+        val rules = File("proguard-rules.pro").readText()
+        assertTrue("-keepnames class androidx.compose.** implements android.os.Parcelable" in rules)
+        assertTrue("-keepnames enum androidx.compose.**" in rules)
+    }
+
     /** Kept as it is, it would end the app when it is opened again after an update. */
     @Test
     fun `no page keeps the entry of an enum itself`() {

@@ -39,6 +39,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -387,7 +388,7 @@ private fun rememberPhotoPicker(done: () -> Unit): (Boolean) -> Unit {
 private fun SeriesTitle(title: String, all: (() -> Unit)?) {
     val c = LocalHyperGoColors.current
     Row(Modifier.fillMaxWidth().padding(start = 15.dp, end = 11.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, Modifier.weight(1f), color = c.primaryText, fontSize = 16.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium)
+        Text(title, Modifier.weight(1f).semantics { heading() }, color = c.primaryText, fontSize = 16.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium)
         if (all != null) Text(stringResource(R.string.alive_all),
             Modifier.clip(RoundedCornerShape(6.dp)).clickable(role = Role.Button, onClick = all).padding(horizontal = 4.dp, vertical = 1.dp),
             color = c.accent, fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.Medium)

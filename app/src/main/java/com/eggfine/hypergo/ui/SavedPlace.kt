@@ -12,6 +12,11 @@ private const val PAGES = "pages"
 /** They show something that is not stored anywhere yet, so after the app was ended there is nothing left to show. */
 private val PAGES_OF_A_DRAFT = setOf(HyperGoSubPage.LIGHT_WORKSHOP, HyperGoSubPage.SHARE_SETTINGS, HyperGoSubPage.IMPORT_SETTINGS)
 
+private val PROCESS = System.nanoTime()
+
+/** Goes into the key of [page] on the screen. Where such a page was scrolled to ends with its draft, and is not for the next one. */
+internal fun draftOf(page: HyperGoSubPage): Long = if (page in PAGES_OF_A_DRAFT) PROCESS else 0L
+
 /** Kept by name, as the app may have been updated in between. What it no longer knows is left out. */
 internal var SavedStateHandle.place: Place
     get() {

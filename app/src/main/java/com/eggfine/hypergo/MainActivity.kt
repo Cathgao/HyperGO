@@ -91,6 +91,8 @@ import com.eggfine.hypergo.ui.designsystem.LocalOnHighlightShown
 import com.eggfine.hypergo.ui.designsystem.LocalPageCovered
 import com.eggfine.hypergo.ui.designsystem.LocalReplaceWithUndo
 import com.eggfine.hypergo.ui.designsystem.LocalRestartRunning
+import com.eggfine.hypergo.ui.designsystem.clearOfSides
+import com.eggfine.hypergo.ui.draftOf
 import com.eggfine.hypergo.ui.nameSaver
 import com.eggfine.hypergo.ui.offerUndo
 import com.eggfine.hypergo.ui.designsystem.BackGesture
@@ -369,7 +371,7 @@ private fun HyperGoAppContent(
                     val density = LocalDensity.current
                     PendingChangesBar(
                         pending = pendingChanges,
-                        modifier = Modifier.onSizeChanged { pendingBarHeight = with(density) { it.height.toDp() } },
+                        modifier = Modifier.clearOfSides().onSizeChanged { pendingBarHeight = with(density) { it.height.toDp() } },
                         onReview = {
                             viewModel.forgetRestartResult()
                             showPendingSheet = true
@@ -434,7 +436,7 @@ private fun HyperGoAppContent(
 
                     val restoredPages = remember { state.pageStack }
                     pageLayers.forEach { page ->
-                        key(page) {
+                        key(page, draftOf(page)) {
                             val isTop = page == state.activeSubPage
                             val depth = state.pageStack.indexOf(page)
                             // Pages that were open before, for example after rotating, are simply there.
