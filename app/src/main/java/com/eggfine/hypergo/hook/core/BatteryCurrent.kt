@@ -54,20 +54,18 @@ internal class CurrentUnit {
     fun isMicro(raw: Int, isUnplugged: Boolean, now: Long): Boolean {
         val size = abs(raw)
         if (isKnownMicro) {
-            // A phone that is in use and not plugged in takes more than 20 mA. At the charger it can be less for hours.
-            if (size > LIMIT) against = 0 else if (size > 0 && isUnplugged) count(now, READINGS_TO_DOUBT)
+            // A phone that is in use and not plugged in takes more than 20 mA. At the charger it can be less for hours, and
+            // with the screen off as well. There is one reading a minute then, and those do not add up.
+            if (size > LIMIT || now - lastAgainst > MAX_GAP_MS) against = 0
+            if (size in 1..LIMIT && isUnplugged) count(now, READINGS_TO_DOUBT)
         } else {
             if (size >= CERTAIN) count(now, READINGS_TO_KNOW) else against = 0
         }
         return isKnownMicro || size > LIMIT
     }
 
-    /**
-     * Several texts read the same value at about the same time, which makes it one reading. Those far apart do not
-     * belong together: with the screen off there is one a minute, and a phone that sleeps can take less than 20 mA.
-     */
+    /** Several texts read the same value at about the same time, which makes it one reading. */
     private fun count(now: Long, needed: Int) {
-        if (now - lastAgainst > MAX_GAP_MS) against = 0
         if (against > 0 && now - lastAgainst < INTERVAL_MS) return
         lastAgainst = now
         if (++against < needed) return

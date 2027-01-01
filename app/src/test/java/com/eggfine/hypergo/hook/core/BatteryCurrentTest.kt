@@ -112,10 +112,18 @@ class BatteryCurrentTest {
     }
 
     @Test
-    fun `strange readings far apart do not add up`() {
+    fun `charging with the screen off is enough to know`() {
         val phone = Phone()
-        repeat(100) { phone.read(1_000_000, afterMs = 60_000) }
-        assertFalse(phone.read(15_000).isMicro)
+        repeat(CurrentUnit.READINGS_TO_KNOW) { phone.read(3_000_000, afterMs = 60_000) }
+        assertEquals("0.1W", phone.power(15_000))
+    }
+
+    @Test
+    fun `it also works for the text that is updated the least`() {
+        val phone = Phone(isUnplugged = true)
+        repeat(CurrentUnit.READINGS_TO_KNOW) { phone.read(-1_000_000, afterMs = 10_000) }
+        repeat(CurrentUnit.READINGS_TO_DOUBT - 1) { assertTrue(phone.read(-3_000, afterMs = 10_000).isMicro) }
+        assertFalse(phone.read(-3_000, afterMs = 10_000).isMicro)
     }
 
     @Test
