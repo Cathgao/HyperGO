@@ -5,35 +5,41 @@ import android.app.WallpaperManager
 import android.content.Context
 import android.os.Handler
 import com.eggfine.hypergo.hook.core.ReflectHelper
+import com.eggfine.hypergo.hook.core.contextOfCurrentUser
 import com.eggfine.hypergo.hook.rules.systemui.shade.ShadeInk
 import java.util.concurrent.Executor
 import kotlin.math.pow
 import kotlin.math.roundToInt
 
 /**
- * Whether the wallpaper of the home screen is bright, for the letters of the index that stand on it. It asks once and is told
- * of every new wallpaper after that. Nothing is registered before [watch] and after [leave]. Belongs to the main thread.
+ * Whether the wallpaper of the home screen is bright, for the letters of the index that stand on it. It asks once and then
+ * again for every new wallpaper. Nothing is registered before [watch] and after [leave]. Belongs to the main thread.
  */
 internal class HomeWallpaper(private val main: Handler, private val worker: Executor, private val onChange: (Boolean) -> Unit) {
     var isBright = false
         private set
     private var manager: WallpaperManager? = null
     private var turn = 0
-    private val listener = WallpaperManager.OnColorsChangedListener { colours, which ->
-        if (manager != null && which and WallpaperManager.FLAG_SYSTEM != 0) {
-            turn++
-            change(IndexInk.isBright(colours))
-        }
+    private val listener = WallpaperManager.OnColorsChangedListener { _, which ->
+        // These colours can be those of another user.
+        if (which and WallpaperManager.FLAG_SYSTEM != 0) ask()
     }
 
     fun watch(context: Context) {
         if (manager != null) return
-        val found = (context.applicationContext ?: context).getSystemService(WallpaperManager::class.java) ?: return
+        // Everybody has a wallpaper of their own. Without it the letters stay white.
+        val found = contextOfCurrentUser(context.applicationContext ?: context)?.getSystemService(WallpaperManager::class.java) ?: return
+        // The one of somebody else may be refused.
+        if (runCatching { found.addOnColorsChangedListener(listener, main) }.isFailure) return
         manager = found
-        found.addOnColorsChangedListener(listener, main)
+        ask()
+    }
+
+    private fun ask() {
+        val asked = manager ?: return
         val ticket = ++turn
         worker.execute {
-            val bright = runCatching { IndexInk.isBright(found.getWallpaperColors(WallpaperManager.FLAG_SYSTEM)) }.getOrDefault(false)
+            val bright = runCatching { IndexInk.isBright(asked.getWallpaperColors(WallpaperManager.FLAG_SYSTEM)) }.getOrDefault(false)
             // A new wallpaper may have come first.
             main.post { if (ticket == turn) change(bright) }
         }
