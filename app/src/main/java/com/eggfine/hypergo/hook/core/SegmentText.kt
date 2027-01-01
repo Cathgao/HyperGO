@@ -140,7 +140,7 @@ object SegmentCodec {
                 return@forEachIndexed
             }
 
-            val text = if (cut != null) raw.substring(0, cut) else raw
+            val text = SegmentTokens.withoutNesting(if (cut != null) raw.substring(0, cut) else raw)
             SegmentTokens.invalidTokens(text).forEach {
                 errors += SegmentError(line, SegmentError.Kind.INVALID_TOKEN, "{$it}")
             }

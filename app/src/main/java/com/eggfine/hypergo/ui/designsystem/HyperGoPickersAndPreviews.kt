@@ -73,6 +73,7 @@ import com.eggfine.hypergo.data.AppLanguage
 import com.eggfine.hypergo.data.UiStyle
 import com.eggfine.hypergo.hook.core.BatteryVisualStyle
 import com.eggfine.hypergo.hook.core.NetworkSpeedStyle
+import com.eggfine.hypergo.hook.core.SegmentTokens
 import com.eggfine.hypergo.hook.core.SignalIconStyle
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.WifiIconStyle
@@ -91,7 +92,6 @@ import top.yukonga.miuix.kmp.basic.Text as MiuixText
 import top.yukonga.miuix.kmp.basic.TextButton as MiuixTextButton
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.PressFeedbackType
-import java.text.SimpleDateFormat
 import java.util.Date
 import kotlin.math.roundToInt
 
@@ -558,7 +558,7 @@ fun HyperGoStatusBarLivePreview(
 }
 
 // ============================================================================
-// Geek Clock Format Token Chips + Live SimpleDateFormat Preview (Miuix Card + TextButton)
+// Geek Clock Format Token Chips + Live Preview (Miuix Card + TextButton)
 // ============================================================================
 
 private data class ClockTokenSpec(
@@ -588,10 +588,7 @@ fun HyperGoClockTokenChips(
     val context = LocalContext.current
     val clockLocale = remember(context) { AppLanguage.systemLocale(context) }
     val previewResult = remember(effectivePat, nowMillis, clockLocale) {
-        runCatching {
-            SimpleDateFormat(effectivePat.replace("\\n", "\n"), clockLocale)
-                .format(Date(nowMillis))
-        }
+        SegmentTokens.patternText(effectivePat, Date(nowMillis), clockLocale)
     }
 
     val tokens = remember {
@@ -656,23 +653,20 @@ fun HyperGoClockTokenChips(
                             )
                         }
                         Spacer(Modifier.width(10.dp))
-                        previewResult.fold(
-                            onSuccess = { formatted ->
-                                MiuixText(
-                                    text = formatted,
-                                    style = MiuixTheme.textStyles.headline1.merge(TabularNumStyle),
-                                    color = MiuixTheme.colorScheme.onSurface,
-                                    textAlign = TextAlign.End
-                                )
-                            },
-                            onFailure = {
-                                MiuixText(
-                                    text = stringResource(R.string.invalid_pattern),
-                                    fontSize = MiuixTheme.textStyles.footnote1.fontSize,
-                                    color = MiuixTheme.colorScheme.error
-                                )
-                            }
-                        )
+                        if (previewResult != null) {
+                            MiuixText(
+                                text = previewResult,
+                                style = MiuixTheme.textStyles.headline1.merge(TabularNumStyle),
+                                color = MiuixTheme.colorScheme.onSurface,
+                                textAlign = TextAlign.End
+                            )
+                        } else {
+                            MiuixText(
+                                text = stringResource(R.string.invalid_pattern),
+                                fontSize = MiuixTheme.textStyles.footnote1.fontSize,
+                                color = MiuixTheme.colorScheme.error
+                            )
+                        }
                     }
                 }
 
@@ -743,21 +737,18 @@ fun HyperGoClockTokenChips(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        previewResult.fold(
-                            onSuccess = { formatted ->
-                                M3Text(
-                                    text = formatted,
-                                    style = MaterialTheme.typography.bodyMedium.merge(TabularNumStyle)
-                                )
-                            },
-                            onFailure = {
-                                M3Text(
-                                    text = stringResource(R.string.invalid_pattern),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.error
-                                )
-                            }
-                        )
+                        if (previewResult != null) {
+                            M3Text(
+                                text = previewResult,
+                                style = MaterialTheme.typography.bodyMedium.merge(TabularNumStyle)
+                            )
+                        } else {
+                            M3Text(
+                                text = stringResource(R.string.invalid_pattern),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
                     }
                 }
                 Spacer(Modifier.height(8.dp))

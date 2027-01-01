@@ -92,7 +92,7 @@ internal fun previewInterval(config: StatusBarConfig): Long {
         if (config.dualRowEnabled) addAll(config.dualRowLayout.decodedTexts())
     }
     val seconds = config.clockEnabled && !config.clockSegmentsEnabled &&
-        (config.clockShowSeconds || config.clockPatternStatusBar.contains('s'))
+        (config.clockShowSeconds || SegmentTokens.dateHasSeconds(config.clockPatternStatusBar))
     return if (seconds || texts.any { SegmentTokens.paceOf(it) == SegmentTokens.Pace.SECOND }) 1000L else 3000L
 }
 

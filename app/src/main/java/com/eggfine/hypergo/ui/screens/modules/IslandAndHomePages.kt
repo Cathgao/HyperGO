@@ -223,7 +223,7 @@ fun GestureBarPage(
                 HyperGoSliderItem(
                     title = stringResource(R.string.custom_navigation_bar_height),
                     value = config.gestureNav.customNavBarHeightDp.toFloat(),
-                    valueRange = 0f..48f,
+                    valueRange = 8f..48f,
                     defaultValue = 0f,
                     unitSuffix = "dp",
                     isInteger = true,
@@ -738,7 +738,7 @@ fun NotificationsAndControlCenterPage(
                 HyperGoSliderItem(
                     title = stringResource(R.string.maximum_barrage_text_length),
                     value = config.utilitiesIme.barrageMaxLength.toFloat(),
-                    valueRange = 0f..120f,
+                    valueRange = 16f..120f,
                     defaultValue = 0f,
                     unitSuffix = stringResource(R.string.unit_chars),
                     isInteger = true,

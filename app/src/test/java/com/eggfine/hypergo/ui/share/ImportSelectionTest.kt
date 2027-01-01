@@ -48,7 +48,7 @@ class ImportSelectionTest {
         val named = mine.copy(system = mine.system.run { copy(shareSearchNfc = shareSearchNfc.copy(appIconNames = "com.a\tA")) })
         val draft = Sharing.draft(named, HyperGoSubPage.SHARE_SEARCH, emptyList())
         val names = draft.entries.single { it.titleRes == R.string.rename_app_icons }
-        assertTrue(Sharing.isPersonal(names))
+        assertTrue(Sharing.isPersonal(names, named))
         assertFalse(names in draft.selected)
         val withoutNames = Sharing.create(Sharing.draft(ConfigSnapshot(), HyperGoSubPage.SHARE_SEARCH, emptyList()))
         assertTrue(Sharing.preview(withoutNames, named).changes.isEmpty())
@@ -82,6 +82,21 @@ class ImportSelectionTest {
         assertFalse(SettingCatalog.savedLooksEntry in Sharing.draft(mine, null, emptyList()).entries)
         assertEquals(mine.system.myDevice.savedLooks,
             SettingCatalog.resetPage(HyperGoSubPage.MY_DEVICE, mine).system.myDevice.savedLooks)
+    }
+
+    @Test fun resetAllKeepsWhatTheUserStoredAndCanBeUndone() {
+        val before = mine.copy(
+            statusBar = mine.statusBar.copy(clockEnabled = true, fileRevision = 3),
+            system = mine.system.run { copy(myDevice = myDevice.copy(imageRevision = 2), gestureNav = gestureNav.copy(hiddenRecentsPackages = "com.a")) }
+        )
+        val after = SettingCatalog.resetAll(before)
+        assertEquals(listOf(SavedLook("Mine", "{}")), after.system.myDevice.savedLooks)
+        assertEquals(listOf(SettingCatalog.savedLooksEntry), SettingCatalog.backupEntries.filter { it.isModified(after) })
+        // Hooks that run would take the next import for the one that they know already.
+        assertEquals(3, after.statusBar.fileRevision)
+        assertEquals(2, after.system.myDevice.imageRevision)
+        val undone = SettingCatalog.backupEntries.filter { it.differs(before, after) }.fold(after) { config, entry -> entry.copyInto(config, before) }
+        assertEquals(before, undone)
     }
 
     @Test fun invisibleSettingsAreNotAppliedBySelectingALight() {

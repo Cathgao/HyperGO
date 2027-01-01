@@ -187,7 +187,7 @@ internal class LightLook private constructor(
             get() = when (this) {
                 ModuleStatus.CONNECTING -> LOGO_FORM
                 ModuleStatus.ACTIVE -> 0f
-                ModuleStatus.TRIPPED -> 1f
+                ModuleStatus.TRIPPED, ModuleStatus.WAITING, ModuleStatus.OUTDATED, ModuleStatus.SILENT, ModuleStatus.STOPPED -> 1f
                 ModuleStatus.PAUSED -> 2f
                 ModuleStatus.INACTIVE -> 3f
             }
@@ -195,7 +195,7 @@ internal class LightLook private constructor(
         private val ModuleStatus.speed: Float
             get() = when (this) {
                 ModuleStatus.CONNECTING, ModuleStatus.ACTIVE -> 1f
-                ModuleStatus.TRIPPED -> 0.6f
+                ModuleStatus.TRIPPED, ModuleStatus.WAITING, ModuleStatus.OUTDATED, ModuleStatus.SILENT, ModuleStatus.STOPPED -> 0.6f
                 ModuleStatus.PAUSED, ModuleStatus.INACTIVE -> 0f
             }
 
@@ -210,7 +210,7 @@ internal class LightLook private constructor(
             val bend: Float
             val slope: Float
             when (status.takeIf { scene == LightScene.STATUS }) {
-                ModuleStatus.TRIPPED -> { tipX = 0.90f; bend = 0.45f; slope = 0f }
+                ModuleStatus.TRIPPED, ModuleStatus.WAITING, ModuleStatus.OUTDATED, ModuleStatus.SILENT, ModuleStatus.STOPPED -> { tipX = 0.90f; bend = 0.45f; slope = 0f }
                 ModuleStatus.PAUSED -> { tipX = 1.10f; bend = 0.12f; slope = 0.18f }
                 ModuleStatus.INACTIVE -> { tipX = 0.90f; bend = 0f; slope = 0.75f }
                 else -> { tipX = 0.86f; bend = own?.shape?.bend ?: USUAL.bend; slope = own?.shape?.slope ?: USUAL.slope }
@@ -265,7 +265,7 @@ internal class LightLook private constructor(
                     if (isDark) listOf(if (isPage) 0x03090C else 0x0A1518, 0x0F86BA, 0x1FAE8C, 0xBFF6FF)
                     else listOf(0xF0F4F7, 0x1F86AE, 0x3DB39C, 0xFFFFFF)
 
-                ModuleStatus.TRIPPED ->
+                ModuleStatus.TRIPPED, ModuleStatus.WAITING, ModuleStatus.OUTDATED, ModuleStatus.SILENT, ModuleStatus.STOPPED ->
                     if (isDark) listOf(if (isPage) 0x0B0702 else 0x17100A, 0xC46A0C, 0xE39A2E, 0xFFE9C2)
                     else listOf(0xF9F5EF, 0xDF7A12, 0xF0A43C, 0xFFFFFF)
 
@@ -350,7 +350,7 @@ internal class LightLook private constructor(
                     if (isDark) listOf(0x0C4676, 0x0E7060, 0x0B5570, 0x357A35)
                     else listOf(0x9CCBFF, 0x97EFD6, 0x8FE6EE, 0xC4F3AE)
 
-                ModuleStatus.TRIPPED ->
+                ModuleStatus.TRIPPED, ModuleStatus.WAITING, ModuleStatus.OUTDATED, ModuleStatus.SILENT, ModuleStatus.STOPPED ->
                     if (isDark) listOf(0x5E3408, 0x8A4A0A, 0x5A2620, 0x7A5208)
                     else listOf(0xFFE2A6, 0xFFC183, 0xFFCBC0, 0xFFD795)
 
@@ -395,7 +395,7 @@ internal fun statusInk(status: ModuleStatus, isDark: Boolean): List<Color> = whe
     ModuleStatus.CONNECTING, ModuleStatus.ACTIVE ->
         if (isDark) listOf(0xFFA6E4FF, 0xFFA9F2E2, 0xFFD3F7B4) else listOf(0xFF064C74, 0xFF05564F, 0xFF265A22)
 
-    ModuleStatus.TRIPPED ->
+    ModuleStatus.TRIPPED, ModuleStatus.WAITING, ModuleStatus.OUTDATED, ModuleStatus.SILENT, ModuleStatus.STOPPED ->
         if (isDark) listOf(0xFFFFD9A0, 0xFFFFE2B8, 0xFFFFEFC2) else listOf(0xFF7C340A, 0xFF7D4000, 0xFF6A4600)
 
     ModuleStatus.PAUSED ->

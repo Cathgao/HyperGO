@@ -10,11 +10,11 @@ import javax.xml.parsers.DocumentBuilderFactory
 /** A text that is missing in a language appears in English, and one with another placeholder ends in a crash. */
 class LanguagesTest {
     private val english = texts(File("src/main/res/values"))
-    private val others = File("src/main/res").listFiles { file -> File(file, "strings.xml").exists() && file.name != "values" }!!
-        .associate { it.name to texts(it) }
+    private val folders = File("src/main/res").listFiles { file -> File(file, "strings.xml").exists() && file.name != "values" }!!
+    private val others = folders.associate { it.name to texts(it) }
 
-    private fun texts(folder: File): Map<String, String> {
-        val nodes = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(File(folder, "strings.xml")).documentElement.childNodes
+    private fun texts(folder: File, name: String = "strings.xml"): Map<String, String> {
+        val nodes = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(File(folder, name)).documentElement.childNodes
         return (0 until nodes.length).mapNotNull { nodes.item(it) as? Element }.filter { it.getAttribute("translatable") != "false" }
             .associate { it.getAttribute("name") to it.textContent }
     }
@@ -35,6 +35,21 @@ class LanguagesTest {
             assertEquals("missing in $language", emptySet<String>(), english.keys - texts.keys)
             assertEquals("only in $language", emptySet<String>(), texts.keys - english.keys)
         }
+    }
+
+    @Test
+    fun `every language has the same words to search by`() {
+        val file = "strings_search.xml"
+        val words = texts(File("src/main/res/values"), file)
+        assertTrue(words.size > 200)
+        assertEquals(6, folders.size)
+        val problems = folders.sorted().flatMap { folder ->
+            val own = texts(folder, file)
+            (words.keys - own.keys).map { "$it is missing in res/${folder.name}/$file" } +
+                (own.keys - words.keys).map { "$it is only in res/${folder.name}/$file: add it to all languages or remove it" } +
+                own.filterValues { it.isBlank() }.keys.map { "$it is empty in res/${folder.name}/$file" }
+        }
+        assertTrue(problems.joinToString("\n", "\n", "\n"), problems.isEmpty())
     }
 
     @Test

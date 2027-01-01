@@ -338,7 +338,7 @@ private fun HomePreview(state: HyperGoUiState) {
 @Composable
 private fun PreviewedHome(state: HyperGoUiState) {
     val hasPageLight = state.appearance.hasPageLight
-    val nothing = remember { StatusActions({}, {}, {}, {}) }
+    val nothing = remember { StatusActions({}, {}, {}, {}, {}) }
     HyperGoScaffold(
         topBar = MainTopBar(
             title = stringResource(R.string.app_name),

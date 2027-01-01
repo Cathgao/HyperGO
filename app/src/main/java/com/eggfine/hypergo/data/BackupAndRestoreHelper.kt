@@ -27,7 +27,7 @@ object BackupAndRestoreHelper {
 
     fun exportToUri(context: Context, prefs: HyperGoPreferences, uri: Uri): Result<Int> = runCatching {
         val alive = AliveSettings.of(context).saved()
-        val root = toJson(prefs, alive)
+        val root = toJson(prefs.readAllLocalPrefsSnapshot(), alive)
         context.contentResolver.openOutputStream(uri)?.use { out ->
             out.write(root.toString(2).toByteArray(Charsets.UTF_8))
             out.flush()
@@ -35,23 +35,26 @@ object BackupAndRestoreHelper {
         root.getJSONObject("entries").length() + alive.size
     }
 
-    /** All settings in the form of a backup. */
-    fun toJson(prefs: HyperGoPreferences, alive: Map<String, Any> = emptyMap()): JSONObject = JSONObject().apply {
+    /** The stored [values] in the form of a backup. */
+    fun toJson(values: Map<String, Any?>, alive: Map<String, Any> = emptyMap()): JSONObject = JSONObject().apply {
         put("schema", 1)
         put("app", "HyperGO")
         put("versionName", BuildConfig.VERSION_NAME)
         put("versionCode", BuildConfig.VERSION_CODE)
         put("exportedAt", System.currentTimeMillis())
-        put("entries", typed(prefs.readAllLocalPrefsSnapshot()))
+        put("entries", typed(values))
         // The wallpaper keeps its choices to itself. Older versions pass over them.
         if (alive.isNotEmpty()) put("alive", typed(alive))
     }
+
+    /** What HyperGO only remembers for itself. */
+    internal fun isInternal(key: String): Boolean = key.startsWith("_hypergo_")
 
     /** Each value with its type, as JSON does not tell all of them apart. */
     private fun typed(values: Map<String, Any?>): JSONObject {
         val entriesObj = JSONObject()
         for ((key, value) in values) {
-            if (key.startsWith("_hypergo_")) continue
+            if (isInternal(key)) continue
             val entry = JSONObject()
             when (value) {
                 is Boolean -> {
@@ -84,7 +87,7 @@ object BackupAndRestoreHelper {
     private fun untyped(entries: JSONObject): Map<String, Any> {
         val values = LinkedHashMap<String, Any>()
         for (key in entries.keys()) {
-            if (key.startsWith("_hypergo_")) continue
+            if (isInternal(key)) continue
             val entry = entries.optJSONObject(key) ?: continue
             values[key] = when (entry.optString("t")) {
                 "b" -> entry.optBoolean("v")
