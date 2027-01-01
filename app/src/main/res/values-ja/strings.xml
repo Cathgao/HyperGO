@@ -1697,6 +1697,7 @@
     <string name="adb_port_clear_failed">固定ポートをオフにできませんでした（exit=%1$s）</string>
     <string name="adb_port_cleared">固定ポートをオフにしました。ワイヤレスデバッグはシステムのデフォルトに戻りました</string>
     <string name="adb_port_clear_incomplete">固定ポートを完全には解除できませんでした（persist=%1$s, service=%2$s）</string>
+    <string name="fixed_port_kept_without_root">root権限がないため、固定デバッグポートは変更されませんでした。rootマネージャーでHyperGOを許可してから、もう一度設定してください</string>
     <string name="bridge_not_ready">先に端末を1回ソフト再起動してから、静的IPを設定してください</string>
     <string name="bridge_window_service_unavailable">システムサービスに接続できませんでした。HyperGOを再起動して、もう一度お試しください</string>
     <string name="bridge_version_mismatch">モジュールの更新後、端末がまだソフト再起動されていません（v=%1$s）。1回ソフト再起動してください</string>

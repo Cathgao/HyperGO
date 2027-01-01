@@ -1697,6 +1697,7 @@
     <string name="adb_port_clear_failed">تعذر إيقاف المنفذ الثابت (exit=⁨%1$s⁩)</string>
     <string name="adb_port_cleared">تم إيقاف المنفذ الثابت. عاد تصحيح الأخطاء اللاسلكي إلى الوضع الافتراضي للنظام</string>
     <string name="adb_port_clear_incomplete">لم تتم إزالة المنفذ الثابت بالكامل (persist=⁨%1$s⁩ / service=⁨%2$s⁩)</string>
+    <string name="fixed_port_kept_without_root">لم يتغير منفذ تصحيح الأخطاء الثابت لعدم توفر صلاحيات root. اسمح لتطبيق HyperGO في مدير root ثم اضبطه من جديد</string>
     <string name="bridge_not_ready">أجرِ إعادة تشغيل خفيفة للهاتف مرة واحدة، ثم عيّن عنوان IP الثابت</string>
     <string name="bridge_window_service_unavailable">تعذر الوصول إلى خدمة النظام. أعد تشغيل تطبيق HyperGO وحاول مرة أخرى</string>
     <string name="bridge_version_mismatch">لم تُجرَ إعادة تشغيل خفيفة للهاتف منذ تحديث الوحدة (v=⁨%1$s⁩). أجرِها مرة واحدة</string>

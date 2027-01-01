@@ -1697,6 +1697,7 @@
     <string name="adb_port_clear_failed">无法关闭固定端口（exit=%1$s）</string>
     <string name="adb_port_cleared">已关闭固定端口，恢复系统默认的无线调试</string>
     <string name="adb_port_clear_incomplete">固定端口没有完全关闭（persist=%1$s, service=%2$s）</string>
+    <string name="fixed_port_kept_without_root">没有 Root 权限，固定调试端口没有改动。请在 Root 管理器中允许 HyperGO，再重新设置</string>
     <string name="bridge_not_ready">请先软重启一次手机，再设置静态 IP</string>
     <string name="bridge_window_service_unavailable">无法连接系统服务，请重开 HyperGO 后重试</string>
     <string name="bridge_version_mismatch">模块更新后还没有软重启（v=%1$s），请软重启一次</string>
