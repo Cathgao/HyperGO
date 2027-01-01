@@ -6,6 +6,7 @@ import com.eggfine.hypergo.ui.catalog.RiskySetting
 import com.eggfine.hypergo.utils.WifiStaticIpState
 import com.eggfine.hypergo.utils.WirelessAdbActionResult
 import kotlin.coroutines.CoroutineContext
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -58,6 +59,37 @@ class WirelessDebuggingTest {
         wireless.restoreCurrentWifiDhcp()
         assertEquals(1, started)
         assertEquals(0, questions.size)
+    }
+
+    @Test
+    fun `how a change of the address ended stays until the next one`() {
+        val gate = CompletableDeferred<WirelessAdbActionResult>()
+        val answers = ArrayDeque(listOf(gate, CompletableDeferred(WirelessAdbActionResult(success = true, message = "done"))))
+        val asked = ArrayList<String?>()
+        val messages = ArrayList<String>()
+        val job = Job()
+        val wireless = WirelessDebugging(
+            app, CoroutineScope(Dispatchers.Unconfined + job), state, prefs,
+            askAboutRisk = { _, _ -> }, showMessage = { messages += it }, showPortFailure = {},
+            readSystem = { WifiStaticIpState() },
+            changeStaticIp = { ip, _ ->
+                asked += ip
+                answers.removeFirst().await()
+            }
+        )
+        fun finish() = runBlocking { job.children.toList().forEach { it.join() } }
+        wireless.applyCurrentWifiStaticIp("10.0.0.250", disableRandomMac = true)
+        assertNull(wireless.staticIpResult.value)
+        gate.complete(WirelessAdbActionResult(success = false, message = "no Wi-Fi"))
+        finish()
+        assertEquals(ActionResult("no Wi-Fi", isSuccess = false), wireless.staticIpResult.value)
+        wireless.restoreCurrentWifiDhcp()
+        finish()
+        assertEquals(ActionResult("done", isSuccess = true), wireless.staticIpResult.value)
+        assertEquals(listOf("10.0.0.250", null), asked)
+        assertEquals(listOf("no Wi-Fi", "done"), messages)
+        wireless.forgetStaticIpResult()
+        assertNull(wireless.staticIpResult.value)
     }
 
     private val closed = state.value.system.framework.copy(adbFixedTcpPortEnabled = false, adbFixedTcpPort = 5555)

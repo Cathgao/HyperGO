@@ -32,13 +32,21 @@ internal class WirelessDebugging(
     private val switchPort: suspend (Int?) -> WirelessAdbActionResult = { port ->
         if (port != null) WirelessAdbManager.enableFixedTcpPort(port) else WirelessAdbManager.disableFixedTcpPort()
     },
-    private val readSystem: suspend () -> WifiStaticIpState = { WirelessAdbManager.queryState(app) }
+    private val readSystem: suspend () -> WifiStaticIpState = { WirelessAdbManager.queryState(app) },
+    /** Keeps this address for the current Wi-Fi, or leaves it to the router again without one. */
+    private val changeStaticIp: suspend (String?, Boolean) -> WirelessAdbActionResult = { ip, disableRandomMac ->
+        if (ip != null) WirelessAdbManager.applyStaticIp(app, ip, disableRandomMac) else WirelessAdbManager.restoreDhcp(app)
+    }
 ) {
     private val _wifiStaticIpState = MutableStateFlow(WifiStaticIpState())
     val wifiStaticIpState: StateFlow<WifiStaticIpState> = _wifiStaticIpState.asStateFlow()
 
     private val _wirelessAdbBusy = MutableStateFlow(false)
     val wirelessAdbBusy: StateFlow<Boolean> = _wirelessAdbBusy.asStateFlow()
+
+    private val _staticIpResult = MutableStateFlow<ActionResult?>(null)
+    /** How the last change of the address ended; `null` while one runs. */
+    val staticIpResult: StateFlow<ActionResult?> = _staticIpResult.asStateFlow()
 
     private var isSyncingPort = false
 
@@ -110,18 +118,21 @@ internal class WirelessDebugging(
         }
     }
 
-    fun applyCurrentWifiStaticIp(targetIp: String, disableRandomMac: Boolean) {
+    fun applyCurrentWifiStaticIp(targetIp: String, disableRandomMac: Boolean) =
+        changeAddress { changeStaticIp(targetIp, disableRandomMac) }
+
+    fun restoreCurrentWifiDhcp() = changeAddress { changeStaticIp(null, false) }
+
+    /** The sheet shows the result. The message is for who has closed it in the meantime. */
+    private fun changeAddress(change: suspend () -> WirelessAdbActionResult) {
         if (_wirelessAdbBusy.value) return
         _wirelessAdbBusy.value = true
+        _staticIpResult.value = null
         scope.launch {
             try {
-                val res = withContext(Dispatchers.IO) {
-                    WirelessAdbManager.applyStaticIp(app, targetIp, disableRandomMac)
-                }
-                val latest = withContext(Dispatchers.IO) {
-                    WirelessAdbManager.queryState(app)
-                }
-                _wifiStaticIpState.value = latest
+                val res = withContext(Dispatchers.IO) { change() }
+                _wifiStaticIpState.value = withContext(Dispatchers.IO) { readSystem() }
+                _staticIpResult.value = ActionResult(res.message, res.success)
                 showMessage(res.message)
             } finally {
                 _wirelessAdbBusy.value = false
@@ -129,23 +140,9 @@ internal class WirelessDebugging(
         }
     }
 
-    fun restoreCurrentWifiDhcp() {
-        if (_wirelessAdbBusy.value) return
-        _wirelessAdbBusy.value = true
-        scope.launch {
-            try {
-                val res = withContext(Dispatchers.IO) {
-                    WirelessAdbManager.restoreDhcp(app)
-                }
-                val latest = withContext(Dispatchers.IO) {
-                    WirelessAdbManager.queryState(app)
-                }
-                _wifiStaticIpState.value = latest
-                showMessage(res.message)
-            } finally {
-                _wirelessAdbBusy.value = false
-            }
-        }
+    /** For a sheet that opens again. */
+    fun forgetStaticIpResult() {
+        _staticIpResult.value = null
     }
 
     /**

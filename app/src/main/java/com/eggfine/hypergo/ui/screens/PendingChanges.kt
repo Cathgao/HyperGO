@@ -31,11 +31,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.RestartScope
 import com.eggfine.hypergo.data.UiStyle
+import com.eggfine.hypergo.ui.ActionResult
 import com.eggfine.hypergo.ui.catalog.PendingChanges
 import com.eggfine.hypergo.ui.designsystem.HyperGoActionItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoBottomSheet
@@ -44,7 +49,11 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoCard
 import com.eggfine.hypergo.ui.designsystem.HyperGoDialogButton
 import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
+import com.eggfine.hypergo.ui.designsystem.LocalHyperGoColors
 import com.eggfine.hypergo.ui.designsystem.LocalUiStyle
+import com.eggfine.hypergo.ui.screens.engineering.PageText
+import com.eggfine.hypergo.ui.screens.engineering.Tone
+import com.eggfine.hypergo.ui.screens.engineering.colors
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.FloatingToolbar
@@ -152,12 +161,22 @@ fun PendingChangesBar(
     }
 }
 
+/** How something ended, inside the sheet where it was started. A failure stays there in red until the next try. */
+@Composable
+internal fun ResultText(result: ActionResult, modifier: Modifier = Modifier) = PageText(
+    text = result.text,
+    color = if (result.isSuccess) LocalHyperGoColors.current.primaryText else Tone.BAD.colors().first,
+    size = 14.sp,
+    modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite }
+)
+
 /** Everything that waits for a restart, split into "restart the app" and "reboot the phone". */
 @Composable
 fun PendingChangesSheet(
     show: Boolean,
     pending: List<PendingChanges>,
     restartInProgress: Boolean,
+    restartResult: ActionResult?,
     onDismiss: () -> Unit,
     onRestart: (List<RestartScope>) -> Unit,
     onRebootPhone: () -> Unit,
@@ -195,6 +214,7 @@ fun PendingChangesSheet(
                         )
                     }
                 }
+                if (restartResult != null) ResultText(restartResult, Modifier.padding(horizontal = 28.dp, vertical = 6.dp))
                 HyperGoDialogButton(
                     text = when {
                         restartInProgress -> stringResource(R.string.restart_in_progress)

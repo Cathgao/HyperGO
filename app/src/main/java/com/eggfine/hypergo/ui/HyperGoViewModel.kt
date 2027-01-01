@@ -183,6 +183,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
 
     val wifiStaticIpState: StateFlow<WifiStaticIpState> = wireless.wifiStaticIpState
     val wirelessAdbBusy: StateFlow<Boolean> = wireless.wirelessAdbBusy
+    val staticIpResult: StateFlow<ActionResult?> = wireless.staticIpResult
 
     fun selectTab(tab: HyperGoTab) {
         localState.value = localState.value.copy(
@@ -914,6 +915,11 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         ) { RootRestartHelper.restartScopes(targets) }
     }
 
+    /** For a sheet that opens: how an earlier restart ended says nothing about what waits now. */
+    fun forgetRestartResult() {
+        localState.value = localState.value.copy(restartResult = null)
+    }
+
     /** Runs a restart command and reports how it ended, including missing root access. */
     private fun runRestart(
         restartedScopes: Set<RestartScope>,
@@ -925,15 +931,17 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         finishSaving()
         // Changes made while the command runs may miss the restart, so they stay pending.
         val before = localState.value
-        localState.value = before.copy(restartInProgress = true)
+        localState.value = before.copy(restartInProgress = true, restartResult = null)
         val startedAt = System.currentTimeMillis()
         viewModelScope.launch {
             try {
                 val result = command()
+                val text = if (result.success) successMessage(result) else result.message
+                localState.value = localState.value.copy(restartResult = ActionResult(text, result.success))
+                showMessage(text)
                 if (result.success) {
                     prefs.hasUsedRoot = true
                     markRestarted(restartedScopes, before, restartedPackages)
-                    showMessage(successMessage(result))
                     // A hook that was turned off gets another chance in the new process.
                     if (before.nativeHomeFuseTripped) refreshLauncherFuse()
                     reportRestartSoon(restartedPackages, startedAt)
@@ -945,7 +953,6 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                             canRebootInstead = true
                         )
                     }
-                    showMessage(result.message)
                 }
             } finally {
                 localState.value = localState.value.copy(restartInProgress = false)
@@ -1019,6 +1026,8 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         wireless.applyCurrentWifiStaticIp(targetIp, disableRandomMac)
 
     fun restoreCurrentWifiDhcp() = wireless.restoreCurrentWifiDhcp()
+
+    fun forgetStaticIpResult() = wireless.forgetStaticIpResult()
 
     // endregion
 

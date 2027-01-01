@@ -64,6 +64,8 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoPageList
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
 import com.eggfine.hypergo.ui.designsystem.LocalUiStyle
+import com.eggfine.hypergo.ui.ActionResult
+import com.eggfine.hypergo.ui.screens.ResultText
 import com.eggfine.hypergo.utils.WifiStaticIpState
 import com.eggfine.hypergo.utils.WirelessAdbManager
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
@@ -82,6 +84,7 @@ fun WirelessDebuggingPage(
     config: SystemModulesConfig,
     wifiStaticIpState: WifiStaticIpState = WifiStaticIpState(),
     wirelessAdbBusy: Boolean = false,
+    staticIpResult: ActionResult? = null,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
     onUpdate: UpdateSystem,
@@ -89,7 +92,8 @@ fun WirelessDebuggingPage(
     onToggleFixedTcpPort: (Boolean, Int) -> Unit = { _, _ -> },
     onUpdateFixedTcpPortNumber: (Int) -> Unit = {},
     onApplyWifiStaticIp: (String, Boolean) -> Unit = { _, _ -> },
-    onRestoreWifiDhcp: () -> Unit = {}
+    onRestoreWifiDhcp: () -> Unit = {},
+    onForgetStaticIpResult: () -> Unit = {}
 ) {
     LaunchedEffect(Unit) {
         onRefreshWirelessAdb()
@@ -170,6 +174,7 @@ fun WirelessDebuggingPage(
                     trailingText = staticIpTrailing,
                     onClick = {
                         onRefreshWirelessAdb()
+                        onForgetStaticIpResult()
                         showStaticIpSheet = true
                     }
                 )
@@ -194,6 +199,7 @@ fun WirelessDebuggingPage(
         configuredFixedPort = configuredPort,
         fixedPortEnabled = fixedPortActive,
         busy = wirelessAdbBusy,
+        result = staticIpResult,
         onDismiss = { showStaticIpSheet = false },
         onRefresh = onRefreshWirelessAdb,
         onApplyStaticIp = onApplyWifiStaticIp,
@@ -307,6 +313,7 @@ private fun WifiStaticIpSheet(
     configuredFixedPort: Int,
     fixedPortEnabled: Boolean,
     busy: Boolean,
+    result: ActionResult?,
     onDismiss: () -> Unit,
     onRefresh: () -> Unit,
     onApplyStaticIp: (String, Boolean) -> Unit,
@@ -536,6 +543,8 @@ private fun WifiStaticIpSheet(
 
                     Spacer(Modifier.height(12.dp))
 
+                    if (result != null) ResultText(result, Modifier.padding(start = 4.dp, end = 4.dp, bottom = 12.dp))
+
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -713,6 +722,8 @@ private fun WifiStaticIpSheet(
                         }
 
                         Spacer(Modifier.height(10.dp))
+
+                        if (result != null) ResultText(result, Modifier.padding(bottom = 10.dp))
 
                         Row(
                             modifier = Modifier.fillMaxWidth(),

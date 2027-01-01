@@ -360,7 +360,10 @@ private fun HyperGoAppContent(
                     PendingChangesBar(
                         pending = pendingChanges,
                         modifier = Modifier.onSizeChanged { pendingBarHeight = with(density) { it.height.toDp() } },
-                        onReview = { showPendingSheet = true }
+                        onReview = {
+                            viewModel.forgetRestartResult()
+                            showPendingSheet = true
+                        }
                     )
                 }
 
@@ -634,6 +637,7 @@ private fun HyperGoAppContent(
                     show = showPendingSheet,
                     pending = state.pendingChanges,
                     restartInProgress = state.restartInProgress,
+                    restartResult = state.restartResult,
                     onDismiss = { showPendingSheet = false },
                     onRestart = viewModel::restartScopes,
                     onRebootPhone = {
