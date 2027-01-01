@@ -124,6 +124,7 @@ import top.yukonga.miuix.kmp.basic.SnackbarHostState
 import top.yukonga.miuix.kmp.basic.SnackbarResult
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.semantics.clearAndSetSemantics
 
 class MainActivity : ComponentActivity() {
     private val viewModel: HyperGoViewModel by viewModels()
@@ -376,6 +377,8 @@ private fun HyperGoAppContent(
                     )
                 }
 
+                // A screen reader would go on into what lies below the open page, even where that is not drawn.
+                val isBelowPage = state.pageStack.isNotEmpty() && !isPeeking
                 Box(modifier = Modifier.fillMaxSize()) {
                     // Layer 0: Persistent Main Tab Scaffold
                     Box(
@@ -387,11 +390,11 @@ private fun HyperGoAppContent(
                                 enabled = isMiuix || state.predictiveBackEnabled,
                                 isHidden = isHidden
                             )
+                            .then(if (isBelowPage) Modifier.clearAndSetSemantics {} else Modifier)
                     ) {
                         // The light rests while something lies on top of it.
                         val isCovered = state.pageStack.isNotEmpty() ||
                             (state.isSearching && appearance.theme == AppTheme.GLASS)
-                        val isBelowPage = state.pageStack.isNotEmpty() && !isPeeking
                         val highlighted = state.highlightedRow.takeIf { state.pageStack.isEmpty() }
                         val highlightTracker = rememberHighlightTracker(highlighted) { tracker ->
                             if (state.selectedTab == HyperGoTab.ABOUT) aboutScrollState.revealRowOfTab(tracker)
@@ -459,6 +462,7 @@ private fun HyperGoAppContent(
                                     MaterialTheme.colorScheme.background
                                 }
 
+                                val isBelow = depth >= 0 && !isTop && !isPeeking
                                 val leaving = transition.animateFloat({ HyperGoMotion.page() }, "leaving") {
                                     if (it == EnterExitState.PostExit) 1f else 0f
                                 }
@@ -492,11 +496,12 @@ private fun HyperGoAppContent(
                                             enabled = isMiuix || state.predictiveBackEnabled,
                                             isHidden = if (depth >= 0 && !isTop) isHidden else NEVER
                                         )
+                                        .then(if (isBelow) Modifier.clearAndSetSemantics {} else Modifier)
                                         .background(subPageOpaqueBg)
                                 ) {
                                     val highlighted = state.highlightedRow.takeIf { isTop }
                                     CompositionLocalProvider(
-                                        LocalPageCovered provides (depth >= 0 && !isTop && !isPeeking),
+                                        LocalPageCovered provides isBelow,
                                         LocalHighlightedRow provides highlighted,
                                         LocalHighlightedItemTitle provides highlighted?.takeIf { it.group == null }?.title
                                     ) {

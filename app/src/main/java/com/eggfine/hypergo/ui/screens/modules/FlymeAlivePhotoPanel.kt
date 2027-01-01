@@ -53,7 +53,7 @@ private fun Effects(bench: Bench) {
     // Only what changes the colours. A slider must not have them counted again.
     val shown = setup.files.home ?: setup.files.lock
     LaunchedEffect(shown) { bench.photoColors = withContext(Dispatchers.IO) { runCatching { photoColors(shown) }.getOrNull() } }
-    FlymeSection(stringResource(listOf(R.string.alive_scene_aod, R.string.alive_scene_lock, R.string.alive_scene_home)[bench.scene.ordinal]))
+    HyperGoFlymeSection(stringResource(listOf(R.string.alive_scene_aod, R.string.alive_scene_lock, R.string.alive_scene_home)[bench.scene.ordinal]))
     FlymeGroup {
         EffectStrip(bench, setup)
         key(bench.scene) { EffectSettings(bench, setup) }

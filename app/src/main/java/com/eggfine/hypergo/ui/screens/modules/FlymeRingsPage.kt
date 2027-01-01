@@ -153,7 +153,7 @@ internal fun FlymeRingsPage(kind: RingKind, contentPadding: PaddingValues, modif
             }
         }
         item("rings") {
-            FlymeSection(stringResource(if (isAsked && now == null) kind.reboot else kind.tap))
+            HyperGoFlymeSection(stringResource(if (isAsked && now == null) kind.reboot else kind.tap))
             FlymeGroup {
                 Column(Modifier.selectableGroup()) {
                     val current = now

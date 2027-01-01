@@ -37,8 +37,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
@@ -325,7 +323,7 @@ private fun SetupSteps(done: Int, onRebootPhone: () -> Unit) {
         R.string.setup_step_scope to R.string.setup_step_scope_summary,
         R.string.setup_step_reboot to R.string.setup_step_reboot_summary
     )
-    HyperGoSectionTitle(stringResource(R.string.setup_title), Modifier.semantics { heading() })
+    HyperGoSectionTitle(stringResource(R.string.setup_title))
     HyperGoCard {
         steps.forEachIndexed { index, (title, summary) ->
             if (index > 0) HyperGoDivider()

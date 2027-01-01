@@ -175,7 +175,7 @@ internal fun FlymeAlivePage(contentPadding: PaddingValues, modifier: Modifier, w
         }
         item("originals") {
             if (missing.isNotEmpty() || removable.isNotEmpty()) {
-                FlymeSection(stringResource(R.string.alive_originals))
+                HyperGoFlymeSection(stringResource(R.string.alive_originals))
                 FlymeGroup {
                     if (missing.isNotEmpty()) FlymeCommand(stringResource(R.string.alive_import),
                         stringResource(if (importer.busy) R.string.alive_importing else R.string.alive_import_hint),

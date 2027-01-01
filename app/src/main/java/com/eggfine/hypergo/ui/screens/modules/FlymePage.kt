@@ -98,7 +98,7 @@ fun FlymePage(
                 onUpdate { it.copy(gestureNav = it.gestureNav.copy(mBackEnabled = value)) }
             }
             if (config.gestureNav.mBackEnabled) {
-                FlymeSection(stringResource(R.string.fly_nav_actions))
+                HyperGoFlymeSection(stringResource(R.string.fly_nav_actions))
                 MBackCard(config.gestureNav, onUpdate, showSwitch = false)
             }
         }
@@ -126,9 +126,9 @@ fun FlymePage(
                 }
             }
             if (f.light) {
-                FlymeSection(stringResource(R.string.fly_scenes))
+                HyperGoFlymeSection(stringResource(R.string.fly_scenes))
                 SceneChooser(f.scenes) { scenes -> edit { it.copy(scenes = scenes) } }
-                FlymeSection(stringResource(R.string.fly_rules))
+                HyperGoFlymeSection(stringResource(R.string.fly_rules))
                 FlymeGroup { Rules(f, edit) }
             }
         }

@@ -103,6 +103,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -348,6 +349,12 @@ internal fun NativeTopBarRestartMenu(
     }
 }
 
+/** Makes a bar the heading of its page. Its buttons stay on their own, and the large and the small title are read as one. */
+internal fun Modifier.pageHeading(title: String) = semantics(mergeDescendants = true) {
+    heading()
+    contentDescription = title
+}
+
 /** Puts [floatingBar] above the navigation bar, or right above the keyboard while that is open. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -393,6 +400,7 @@ fun HyperGoSubPageScaffold(
                 topBar = {
                     MiuixTopAppBar(
                         title = title,
+                        modifier = Modifier.pageHeading(title),
                         scrollBehavior = scrollBehavior,
                         navigationIcon = {
                             MiuixIconButton(
@@ -494,7 +502,7 @@ fun HyperGoSubPageScaffold(
                 modifier = Modifier.fillMaxSize(),
                 topBar = {
                     M3TopAppBar(
-                        title = { M3Text(text = title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        title = { M3Text(text = title, modifier = Modifier.semantics { heading() }, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         navigationIcon = {
                             M3IconButton(onClick = onBack) {
                                 M3Icon(
@@ -757,7 +765,9 @@ fun HyperGoSectionTitle(
     modifier: Modifier = Modifier
 ) {
     // A setting can be all that is below a title, without a row of its own.
-    val highlight = Modifier.hyperGoSearchHighlight(LocalHighlightedItemTitle.current == text)
+    val highlight = Modifier
+        .hyperGoSearchHighlight(LocalHighlightedItemTitle.current == text)
+        .semantics(mergeDescendants = true) { heading() }
     when (LocalUiStyle.current) {
         UiStyle.MIUIX -> {
             SmallTitle(
