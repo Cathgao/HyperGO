@@ -19,8 +19,9 @@ class SeenLoadersTest {
 
     @Test fun holdsNoLoaderItself() {
         val gone = addOne()
+        // The reference is empty at once, the set drops its entry a moment later: wait for the later one.
         for (i in 1..50) {
-            if (gone.get() == null) break
+            if (seen.count == 0) break
             System.gc()
             Thread.sleep(20)
         }
