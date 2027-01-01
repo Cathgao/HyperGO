@@ -163,6 +163,10 @@ internal class WirelessDebugging(
         val after = localState.value.system.framework
         fun openPort(config: FrameworkCoreConfig) = config.adbFixedTcpPort.takeIf { config.adbFixedTcpPortEnabled }
         if (openPort(before) == openPort(after)) return
+        // refreshWirelessAdbState() turns the switch on when a computer opened a port. A new number alone must not make
+        // that one permanent: the user never agreed to it.
+        val onlyMoves = before.adbFixedTcpPortEnabled && after.adbFixedTcpPortEnabled
+        if (onlyMoves && !prefs.isRiskAccepted(RiskySetting.FIXED_DEBUG_PORT.name)) return
         scope.launch {
             _wifiStaticIpState.value = withContext(Dispatchers.IO) {
                 if (after.adbFixedTcpPortEnabled) {

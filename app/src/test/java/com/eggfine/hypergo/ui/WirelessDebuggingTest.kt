@@ -69,6 +69,10 @@ class WirelessDebuggingTest {
         assertFalse(changes(open, open))
         assertTrue(changes(closed, open))
         assertTrue(changes(open, closed))
+        // The switch also follows a port that a computer opened, so it may be on without a yes from the user.
+        assertFalse(changes(open, other))
+        prefs.acceptRisk(RiskySetting.FIXED_DEBUG_PORT.name)
         assertTrue(changes(open, other))
+        assertTrue(changes(other, open))
     }
 }
