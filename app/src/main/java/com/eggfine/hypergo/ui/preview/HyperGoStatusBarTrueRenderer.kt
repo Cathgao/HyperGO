@@ -1,6 +1,5 @@
 package com.eggfine.hypergo.ui.preview
 
-import androidx.compose.ui.unit.Dp
 import com.eggfine.hypergo.hook.core.FusedIconStyle
 import androidx.compose.foundation.layout.widthIn
 import com.eggfine.hypergo.hook.core.RowZone
@@ -35,7 +34,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
@@ -74,28 +72,8 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 import kotlin.math.max
 import kotlin.math.roundToInt
 
-/** Notifications in two lines reach from the first row into the second. */
+/** Notifications in two lines reach from the first row into the second, and a large icon out of its row. */
 private fun Modifier.clipAtSides() = drawWithContent { clipRect(top = -size.height, bottom = size.height * 2f) { this@drawWithContent.drawContent() } }
-
-/** A row that leaves out what has no room at its start, as System UI does with the status icons. */
-@Composable
-private fun EndRow(spacing: Dp, content: @Composable () -> Unit) = Layout(content) { measurables, constraints ->
-    val gap = spacing.roundToPx()
-    val parts = measurables.map { it.measure(Constraints(maxHeight = constraints.maxHeight)) }
-    var width = 0
-    val shown = parts.takeLastWhile { part ->
-        val wider = width + part.width + if (width > 0) gap else 0
-        (wider <= constraints.maxWidth || width == 0).also { if (it) width = wider }
-    }
-    val height = shown.maxOfOrNull { it.height } ?: 0
-    layout(width, height) {
-        var x = 0
-        for (part in shown) {
-            part.place(x, (height - part.height) / 2)
-            x += part.width + gap
-        }
-    }
-}
 
 /**
  * Both ends of the status bar as it is set up now, without the camera between them. Shrinks until
@@ -121,12 +99,8 @@ fun CompactStatusBar(config: StatusBarConfig, color: Color, modifier: Modifier =
                     }
                     if (config.isFusedIconHigh) HighFusedIcon(config, fusedStateOf(now, config), color, 1f)
                 } else {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        StartIcons(config, now, color, 1f)
-                    }
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.5.dp)) {
-                        EndIcons(config, now, color, 1f)
-                    }
+                    FittingRow(START_GAP, isAtStart = true) { StartIcons(config, now, color, 1f) }
+                    FittingRow(END_GAP, isAtStart = false) { EndIcons(config, now, color, 1f) }
                 }
             }
         ) { measurables, constraints ->
@@ -365,7 +339,7 @@ fun TrueHyperOsStatusBarPreview(
                     }
 
                     // Left cluster: True Clock + optional Left Container slots
-                    if (!config.dualRowEnabled) Row(
+                    if (!config.dualRowEnabled) Box(
                         modifier = Modifier
                             .align(Alignment.CenterStart)
                             .padding(start = scaledPadStartDp)
@@ -376,11 +350,10 @@ fun TrueHyperOsStatusBarPreview(
                                 transformOrigin = TransformOrigin(0f, 0.5f)
                             }
                             .width(leftMaxWidthDp)
-                            .clipToBounds(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(with(density) { (4.dp.toPx() * scale).toDp() })
+                            .clipAtSides(),
+                        contentAlignment = Alignment.CenterStart
                     ) {
-                        StartIcons(config, now, barFg, scale)
+                        FittingRow(START_GAP * scale, isAtStart = true) { StartIcons(config, now, barFg, scale) }
                     }
 
                     // Center 1:1 Cutout or Always-On Dynamic Island
@@ -452,6 +425,10 @@ fun TrueHyperOsStatusBarPreview(
                     }
                     if (config.dualRowEnabled) {
                         for (zone in RowZone.entries) {
+                            val zoneScale = rowScale * if (zone.isTop) config.dualRowTopScale else config.dualRowBottomScale
+                            val zoneWidth = if (zone.isLeft) leftMaxWidthDp else rightMaxWidthDp - highIconDp
+                            // The second row is measured with the space that it has at its size.
+                            val zoneRoom = if (zone.isTop) zoneWidth else (zoneWidth - config.dualRowBottomInsetDp.dp * scale) / zoneScale
                             DualRowZone(
                                 config = config,
                                 zone = zone,
@@ -459,7 +436,7 @@ fun TrueHyperOsStatusBarPreview(
                                 color = barFg,
                                 scale = scale,
                                 secondLineFrom = { space ->
-                                    if (secondRowWidth == 0) 0 else NotificationLines.indent(
+                                    if (!zone.isTop || secondRowWidth == 0) 0 else NotificationLines.indent(
                                         contentFrom = with(density) { (config.dualRowBottomInsetDp.dp.toPx() * scale).roundToInt() },
                                         contentWidth = secondRowWidth * rowScale * config.dualRowBottomScale,
                                         gap = with(density) { (4.dp.toPx() * scale).roundToInt() },
@@ -474,16 +451,15 @@ fun TrueHyperOsStatusBarPreview(
                                         end = if (zone.isLeft) 0.dp else scaledPadEndDp + highIconDp
                                     )
                                     .graphicsLayer {
-                                        val size = rowScale * if (zone.isTop) config.dualRowTopScale else config.dualRowBottomScale
-                                        scaleX = size
-                                        scaleY = size
+                                        scaleX = zoneScale
+                                        scaleY = zoneScale
                                         val half = config.dualRowDistanceDp.dp.toPx() * scale / 2f
                                         translationY = rowOffsetPx + if (zone.isTop) -half else half
                                         val inset = if (zone.isTop) 0f else config.dualRowBottomInsetDp.dp.toPx() * scale
                                         translationX = if (zone.isLeft) inset else -inset
                                         transformOrigin = TransformOrigin(if (zone.isLeft) 0f else 1f, 0.5f)
                                     }
-                                    .widthIn(max = if (zone.isLeft) leftMaxWidthDp else (rightMaxWidthDp - highIconDp).coerceAtLeast(1.dp))
+                                    .widthIn(max = zoneRoom.coerceAtLeast(1.dp))
                                     .clipAtSides()
                                     .onSizeChanged { if (zone == RowZone.BOTTOM_LEFT) secondRowWidth = it.width }
                             )
@@ -502,10 +478,10 @@ fun TrueHyperOsStatusBarPreview(
                                 transformOrigin = TransformOrigin(1f, 0.5f)
                             }
                             .width(rightMaxWidthDp)
-                            .clipToBounds(),
+                            .clipAtSides(),
                         contentAlignment = Alignment.CenterEnd
                     ) {
-                        EndRow(spacing = 3.5.dp * scale) { EndIcons(config, now, barFg, scale) }
+                        FittingRow(END_GAP * scale, isAtStart = false) { EndIcons(config, now, barFg, scale) }
                     }
                 }
             }

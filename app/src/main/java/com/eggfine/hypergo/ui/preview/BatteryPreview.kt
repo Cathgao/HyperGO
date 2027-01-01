@@ -17,15 +17,17 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.layout.layoutId
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.eggfine.hypergo.data.AppLanguage
 import com.eggfine.hypergo.data.RemoteFiles
 import com.eggfine.hypergo.hook.core.BatteryDetailPlace
 import com.eggfine.hypergo.hook.core.BatteryText
 import com.eggfine.hypergo.hook.core.BatteryVisualStyle
 import com.eggfine.hypergo.hook.core.StatusBarConfig
-import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -432,11 +434,14 @@ internal fun TrueBatteryDetailLabel(
     snapshot: RealBatterySnapshot,
     color: Color,
     scale: Float,
-    remoteVer: Int
+    remoteVer: Int,
+    modifier: Modifier = Modifier.layoutId(RowShare.KEPT)
 ) {
     if (config.batteryDetailChargingOnly && !snapshot.isCharging) return
 
-    val parts = BatteryText.values(config, snapshot.rawCurrentNow, snapshot.voltageV, snapshot.tempC, Locale.US)
+    val context = LocalContext.current
+    val locale = remember(context) { AppLanguage.systemLocale(context) }
+    val parts = BatteryText.values(config, snapshot.rawCurrentNow, snapshot.voltageV, snapshot.tempC, locale)
     if (parts.isEmpty()) return
 
     val lines = BatteryText.lines(parts, config)
@@ -468,7 +473,7 @@ internal fun TrueBatteryDetailLabel(
             textAlign = AndroidPaint.Align.CENTER
         }
     }
-    val textSp = config.batteryDetailTextSizeSp.coerceIn(6.5f, 14f)
+    val textSp = config.batteryDetailTextSizeSp
 
     val (wDp, hDp) = with(density) {
         paint.typeface = tf
@@ -481,7 +486,7 @@ internal fun TrueBatteryDetailLabel(
         maxW to h
     }
 
-    Canvas(modifier = Modifier.size(width = wDp, height = hDp)) {
+    Canvas(modifier = modifier.size(width = wDp, height = hDp)) {
         paint.typeface = tf
         paint.textSize = with(density) { textSp.sp.toPx() * scale }
         paint.color = color.toArgb()
