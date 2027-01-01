@@ -156,6 +156,23 @@ class SettingAppsTest {
     }
 
     @Test
+    fun `a page of Flyme asks for the apps of its own settings`() {
+        fun asks(page: HyperGoSubPage, selected: Set<String>, change: ConfigSnapshot.() -> ConfigSnapshot = { this }) =
+            SettingApps.notSelected(page, with(change), all, selected)
+        val withoutSystemUi = all - "com.android.systemui"
+        for (page in listOf(HyperGoSubPage.FLYME_MBACK, HyperGoSubPage.FLYME_INDEX, HyperGoSubPage.FLYME_SHADE, HyperGoSubPage.FLYME_CC)) {
+            assertTrue("$page", "com.android.systemui" in asks(page, withoutSystemUi))
+            assertEquals("$page", emptyList<String>(), asks(page, all))
+        }
+        val camera: ConfigSnapshot.() -> ConfigSnapshot =
+            { copy(system = system.copy(gestureNav = system.gestureNav.copy(mBackEnabled = true, mBackHold = KeyShortcut(KeyAction.CAMERA)))) }
+        assertEquals(listOf("system"), asks(HyperGoSubPage.FLYME_MBACK, all - "system", camera))
+        assertEquals("that is on another page", emptyList<String>(), asks(HyperGoSubPage.FLYME_CC, all - "system", camera))
+        assertEquals("no setting of the catalog is there", emptyList<String>(), asks(HyperGoSubPage.FLYME_ICONS, emptySet()))
+        assertEquals(emptyList<String>(), asks(HyperGoSubPage.MODIFIED, emptySet()))
+    }
+
+    @Test
     fun `settings in use wait for the restart of an app that was added`() {
         fun waiting(config: ConfigSnapshot, vararg added: String) =
             SettingCatalog.pending(config.system, systemUiHooked = true, config, added.toSet()).map { it.scope }

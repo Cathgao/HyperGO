@@ -4,6 +4,7 @@ import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.ModuleScopes
 import com.eggfine.hypergo.data.RestartScope
 import com.eggfine.hypergo.ui.HyperGoSubPage
+import com.eggfine.hypergo.ui.flymeDestination
 
 private const val SYSTEM = "system"
 private const val SYSTEM_UI = "com.android.systemui"
@@ -175,13 +176,18 @@ object SettingApps {
      * of them when nothing there can work. What is not [installed] cannot be selected.
      */
     fun notSelected(page: HyperGoSubPage, config: ConfigSnapshot, installed: Set<String>, selected: Collection<String>): List<String> {
-        val missing = SettingCatalog.onPage(page).filter { isInstalled(it, installed) }
+        val missing = settingsOn(page).filter { isInstalled(it, installed) }
             .associateWith { entry -> entry.appsFor(config).filter { it in installed && !ModuleScopes.isSelected(it, selected) } }
-        val inUse = missing.filterKeys { it.isActiveOn(page, config) }.values.flatten()
+        val inUse = missing.filterKeys { it.isActiveOn(if (it.isOnPage(page)) page else it.page, config) }.values.flatten()
         return when {
             inUse.isNotEmpty() -> inUse
             missing.all { (entry, apps) -> entry.apps.isNotEmpty() && apps.size == entry.appsFor(config).count { it in installed } } -> missing.values.flatten()
             else -> emptyList()
         }.distinct()
+    }
+
+    /** The catalog has the settings for Flyme on one page, and the app spreads them over several. */
+    private fun settingsOn(page: HyperGoSubPage): List<SettingEntry> = SettingCatalog.onPage(page).ifEmpty {
+        SettingCatalog.onPage(HyperGoSubPage.FLYME).filter { it.page == HyperGoSubPage.FLYME && flymeDestination(it) == page }
     }
 }
