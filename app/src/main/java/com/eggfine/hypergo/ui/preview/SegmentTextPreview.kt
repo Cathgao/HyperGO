@@ -111,7 +111,9 @@ internal fun previewInterval(config: StatusBarConfig): Long {
         if (config.clockEnabled && config.clockSegmentsEnabled) add(config.clockSegmentText)
         if (config.dualRowEnabled) addAll(config.dualRowLayout.decodedTexts())
     }
-    val seconds = config.clockEnabled && !config.clockSegmentsEnabled &&
+    // As in the status bar, the usual clock is there as well when nothing in the segments is known.
+    val isUsualClock = !config.clockSegmentsEnabled || SegmentTokens.shown(config.clockSegmentText, null, null).segments.isEmpty()
+    val seconds = config.clockEnabled && isUsualClock &&
         (config.clockShowSeconds || SegmentTokens.dateHasSeconds(config.clockPatternStatusBar))
     return if (seconds || texts.any { SegmentTokens.paceOf(it) == SegmentTokens.Pace.SECOND }) 1000L else 3000L
 }

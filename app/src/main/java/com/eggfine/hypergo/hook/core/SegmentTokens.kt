@@ -92,6 +92,9 @@ object SegmentTokens {
         }
     }
 
+    /** Of [shown], which is there instead of [text]. A value of the battery that is missing in it can be back any time. */
+    fun paceOf(text: SegmentText, shown: SegmentText): Pace = maxOf(paceOf(shown), if (needsBattery(text)) Pace.SENSOR else Pace.MINUTE)
+
     fun needsBattery(text: SegmentText): Boolean =
         text.segments.any { segment -> tokensOf(segment.text).any { it in BATTERY_TOKENS } }
 
@@ -195,7 +198,7 @@ object SegmentTokens {
     private const val GAP = "\u0000"
     private const val OPENING = "(（[【「"
     private const val CLOSING = ")）]】」"
-    private const val BETWEEN = """[\s·•|/\\,，、~–—:：-]*"""
+    private const val BETWEEN = """[\s·•|/\\,，、;；~–—:：-]*"""
     private val GAP_IN_BRACKETS = Regex("""[(（\[【「]$BETWEEN(?:$GAP$BETWEEN)+[)）\]】」]""")
     private val GAPS = Regex("""($BETWEEN)(?:$GAP$BETWEEN)+""")
     private val COLON = Regex("[:：]")

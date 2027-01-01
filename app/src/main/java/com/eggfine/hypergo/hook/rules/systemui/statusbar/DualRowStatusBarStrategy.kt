@@ -729,9 +729,7 @@ private class DualRowBar(
             var text = SegmentTokens.shown(content.text, battery, weather)
             val hasLostAll = text.segments.isEmpty() && content.text.segments.isNotEmpty()
             if (hasLostAll && item == RowItem.Clock) text = plainClockText(config, DateFormat.is24HourFormat(context))
-            // A value of the battery that is missing now can be there the next time.
-            val needed = if (SegmentTokens.needsBattery(content.text)) SegmentTokens.Pace.SENSOR else SegmentTokens.Pace.MINUTE
-            pace = maxOf(pace, needed, SegmentTokens.paceOf(text))
+            pace = maxOf(pace, SegmentTokens.paceOf(content.text, text))
             // A text that has nothing to show takes its gap to the next one along.
             view.visibility = if (hasLostAll && item != RowItem.Clock) View.GONE else View.VISIBLE
             view.show(

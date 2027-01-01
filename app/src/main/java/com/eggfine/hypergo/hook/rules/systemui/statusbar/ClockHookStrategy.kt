@@ -113,10 +113,7 @@ class ClockHookStrategy : HookStrategy {
                         }
                     }
 
-                    // The system writes its own time again with every minute. In between it would only undo ours.
-                    val res = if (inSecondTick) null else chain.proceed()
-                    applyClockAndFont(module, clockView, mode, sb)
-                    res
+                    writeClock(module, clockView, mode, sb) { chain.proceed() }
                 }?.let { handles.add(it) }
             }
 
@@ -472,6 +469,18 @@ class ClockHookStrategy : HookStrategy {
         if (left != null) applyControlCenterCarrierFont(module, left, sb)
         if (right != null) applyControlCenterCarrierFont(module, right, sb)
         StatusBarFontHelper.applyToTextView(module, sb, sepTv, sb.fontWeightCarrier)
+    }
+
+    /** [writeSystemTime] does it with every minute. In between it would only undo ours, unless ours has just lost all it can show. */
+    private fun writeClock(module: XposedModule, clockView: TextView, mode: Int, sb: StatusBarConfig, writeSystemTime: () -> Any?): Any? {
+        if (inSecondTick) {
+            val hadSegments = clockView.getTag(TAG_SEGMENTS_KEY) != null
+            applyClockAndFont(module, clockView, mode, sb)
+            if (!hadSegments || clockView.getTag(TAG_SEGMENTS_KEY) != null) return null
+        }
+        val result = writeSystemTime()
+        applyClockAndFont(module, clockView, mode, sb)
+        return result
     }
 
     private fun needsWeather(sb: StatusBarConfig) =

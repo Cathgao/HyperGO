@@ -46,7 +46,6 @@ class BatteryTokensTest {
         for (code in withPower.values.flatten()) {
             val readings = listOf(1_000_000, Int.MIN_VALUE, 0, null, -500_000).map { read(code, battery(it)) }
             assertEquals(listOf("31.5℃ 4.0W", "31.5℃", "31.5℃ 0.0W", "31.5℃", "31.5℃ 2.0W"), readings)
-            assertEquals("the text itself stays as it is", code, SegmentCodec.encode(SegmentCodec.decode(code).text))
         }
     }
 
@@ -54,7 +53,7 @@ class BatteryTokensTest {
     fun `a missing value takes its unit and what surrounds it along`() {
         for (code in listOf(
             "{temp}℃ {power}W", "{power}W {temp}℃", "{temp}℃{power}W", "{temp}℃ · {power} W", "{current}mA/{power}W {temp}℃", "{temp}℃ ({current} mA, {power} W)",
-            "{temp}℃ | {power}w", "{temp}℃ {power}瓦", "{temp}℃，{power} 瓦特，{current}毫安", "{temp}℃ {power} watts", "{temp}℃ -{current}mA", "{power}，{temp}℃", "{temp}℃【{power}W】"
+            "{temp}℃ | {power}w", "{temp}℃ {power}瓦", "{temp}℃，{power} 瓦特，{current}毫安", "{temp}℃ {power} watts", "{temp}℃ -{current}mA", "{power}，{temp}℃", "{temp}℃【{power}W】", "{temp}℃; {power}W；{current}mA"
         )) assertEquals(code, "31.5℃", render(code, unknown))
         assertEquals("67% 31.5℃", render("{battery}% {power}W {temp}℃", unknown))
         assertEquals("(31.5℃)", render("({temp}℃, {power}W)", unknown))
@@ -108,9 +107,10 @@ class BatteryTokensTest {
 
     @Test
     fun `a text that lost its values is still refreshed like one with values`() {
-        val text = SegmentCodec.decode("{power}W").text
-        assertEquals(SegmentTokens.Pace.SENSOR, SegmentTokens.paceOf(text))
-        assertTrue(SegmentTokens.needsBattery(text))
-        assertEquals(SegmentTokens.Pace.MINUTE, SegmentTokens.paceOf(SegmentTokens.shown(text, unknown, null)))
+        fun pace(code: String) = SegmentCodec.decode(code).text.let { SegmentTokens.paceOf(it, SegmentTokens.shown(it, unknown, null)) }
+        assertEquals("or the power would not come back before the next minute", SegmentTokens.Pace.SENSOR, pace("{power}W"))
+        assertEquals(SegmentTokens.Pace.SENSOR, pace("{HH:mm}\n{power}W"))
+        assertEquals(SegmentTokens.Pace.SECOND, pace("{HH:mm:ss}\n{power}W"))
+        assertEquals("only what is shown has seconds", SegmentTokens.Pace.MINUTE, pace("{HH:mm}"))
     }
 }

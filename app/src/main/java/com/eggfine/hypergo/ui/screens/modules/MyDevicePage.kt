@@ -668,7 +668,7 @@ private fun MyDevicePreview(style: MyDeviceConfig) {
                         contentAlignment = Alignment.Center
                     ) {
                         BasicText(
-                            style.updateButtonText.ifEmpty { stringResource(R.string.my_device_update_sample) },
+                            rememberTokens(style.updateButtonText.ifEmpty { stringResource(R.string.my_device_update_sample) }),
                             style = TextStyle(color = ink, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                         )
                     }
