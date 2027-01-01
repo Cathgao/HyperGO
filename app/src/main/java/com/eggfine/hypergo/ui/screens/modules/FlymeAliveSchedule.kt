@@ -68,14 +68,16 @@ internal fun AliveScheduleGroup(settings: AliveSettings, mine: List<AliveDesign>
             put(if (!it) schedule.copy(mode = Mode.OFF) else schedule.copy(mode = if (schedule.list.isEmpty()) Mode.DAILY else Mode.TIMES.takeIf { settings.int(LAST) == 2 } ?: Mode.DAILY,
                 list = schedule.list.ifEmpty { AliveSchedule.FIRST_LIST }, times = schedule.times.ifEmpty { AliveSchedule.FIRST_TIMES }))
         }
-        AnimatedVisibility(on) {
+        HyperGoReveal(on) {
             Column {
+                // Turned off it has no mode, but goes with the rows of the one it had.
+                val isByTime = if (on) schedule.mode == Mode.TIMES else settings.int(LAST) == 2
                 val modes = listOf(R.string.alive_auto_daily, R.string.alive_auto_times).map { stringResource(it) }
-                FlymeChoice(stringResource(R.string.alive_auto_mode), modes, if (schedule.mode == Mode.TIMES) 1 else 0) {
+                FlymeChoice(stringResource(R.string.alive_auto_mode), modes, if (isByTime) 1 else 0) {
                     settings.change { putInt(LAST, it + 1) }
                     put(schedule.copy(mode = if (it == 1) Mode.TIMES else Mode.DAILY))
                 }
-                if (schedule.mode == Mode.TIMES) {
+                if (isByTime) {
                     schedule.times.forEach { one ->
                         FlymeAction(one.from.text(), find(one.wallpaper)?.title() ?: stringResource(R.string.alive_auto_gone), { find(one.wallpaper)?.let { AliveStill(it, 24.dp) } }) { part = one }
                     }

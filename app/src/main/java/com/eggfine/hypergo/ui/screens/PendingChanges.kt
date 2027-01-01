@@ -1,6 +1,7 @@
 package com.eggfine.hypergo.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -35,6 +36,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.eggfine.hypergo.R
@@ -48,6 +50,7 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoButtonItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoCard
 import com.eggfine.hypergo.ui.designsystem.HyperGoDialogButton
 import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
+import com.eggfine.hypergo.ui.designsystem.HyperGoMotion
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.LocalHyperGoColors
 import com.eggfine.hypergo.ui.designsystem.LocalUiStyle
@@ -75,8 +78,8 @@ fun PendingChangesBar(
     AnimatedVisibility(
         visible = pending.isNotEmpty(),
         modifier = modifier,
-        enter = expandVertically(expandFrom = Alignment.Top) + fadeIn(),
-        exit = shrinkVertically(shrinkTowards = Alignment.Top) + fadeOut()
+        enter = expandVertically(HyperGoMotion.reveal(IntSize.VisibilityThreshold), Alignment.Top) + fadeIn(HyperGoMotion.fade()),
+        exit = shrinkVertically(HyperGoMotion.reveal(IntSize.VisibilityThreshold), Alignment.Top) + fadeOut(HyperGoMotion.fade())
     ) {
         val separator = stringResource(R.string.list_separator)
         val names = shown.map { stringResource(it.scope.labelRes) }.joinToString(separator)

@@ -43,6 +43,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import com.eggfine.hypergo.ui.catalog.half
 import com.eggfine.hypergo.ui.catalog.tens
+import com.eggfine.hypergo.ui.designsystem.HyperGoReveal
 import com.eggfine.hypergo.ui.designsystem.WhileVisible
 import com.eggfine.hypergo.HyperGoApp
 import com.eggfine.hypergo.R
@@ -131,7 +132,7 @@ fun SegmentTextEditor(code: String, currentRatio: Int, onCodeChange: (String) ->
             onClick = { open(index) }
         )
     }
-    if (canReorder) {
+    HyperGoReveal(canReorder) {
         HyperGoDivider()
         HyperGoActionItem(
             title = stringResource(if (reordering) R.string.collapse_order_list else R.string.segment_order),
@@ -147,7 +148,7 @@ fun SegmentTextEditor(code: String, currentRatio: Int, onCodeChange: (String) ->
             open(text.segments.size)
         }
     )
-    if (text.lineCount > 1) {
+    HyperGoReveal(text.lineCount > 1) {
         HyperGoDivider()
         HyperGoDropdownItem(
             title = stringResource(R.string.two_line_alignment),

@@ -30,6 +30,7 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
 import com.eggfine.hypergo.ui.designsystem.HyperGoDropdownItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoLinkedSwitchItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoPageList
+import com.eggfine.hypergo.ui.designsystem.HyperGoReveal
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.HyperGoSegmentedTabs
 import com.eggfine.hypergo.ui.designsystem.HyperGoSliderItem
@@ -58,7 +59,7 @@ fun HyperIslandPage(
                     checked = statusBar.islandAlwaysOn,
                     onCheckedChange = { v -> onUpdateStatusBar { it.copy(islandAlwaysOn = v) } }
                 )
-                if (statusBar.islandAlwaysOn) {
+                HyperGoReveal(statusBar.islandAlwaysOn) {
                     HyperGoDivider()
                     HyperGoSliderItem(
                         title = stringResource(R.string.always_on_width),
@@ -193,9 +194,11 @@ fun GestureBarPage(
             Spacer(Modifier.height(6.dp))
         }
 
-        if (!config.gestureNav.gestureBarHidden) item(key = "nav_shortcuts") {
-            BarShortcutsCard(config, onUpdate)
-            Spacer(Modifier.height(6.dp))
+        item(key = "nav_shortcuts") {
+            HyperGoReveal(!config.gestureNav.gestureBarHidden) {
+                BarShortcutsCard(config, onUpdate)
+                Spacer(Modifier.height(6.dp))
+            }
         }
 
         item {
@@ -206,7 +209,7 @@ fun GestureBarPage(
                     checked = config.gestureNav.hideGestureBar,
                     onCheckedChange = { v -> onUpdate.gestureNav { it.copy(hideGestureBar = v) } }
                 )
-                if (!config.gestureNav.hideGestureBar) {
+                HyperGoReveal(!config.gestureNav.hideGestureBar) {
                     HyperGoDivider()
                     HyperGoSwitchItem(
                         title = stringResource(R.string.gesture_bar_lift),
@@ -214,7 +217,7 @@ fun GestureBarPage(
                         checked = config.gestureNav.gestureBarLift,
                         onCheckedChange = { v -> onUpdate.gestureNav { it.copy(gestureBarLift = v) } }
                     )
-                    if (config.gestureNav.gestureBarLift) {
+                    HyperGoReveal(config.gestureNav.gestureBarLift) {
                         HyperGoDivider()
                         HyperGoSliderItem(
                             title = stringResource(R.string.gesture_bar_lift_distance),
@@ -264,14 +267,14 @@ fun GestureBarPage(
                         onUpdate.gestureNav { it.copy(customNavBarHeightDp = normalized) }
                     }
                 )
-                if (!config.gestureNav.hideGestureBar) {
+                HyperGoReveal(!config.gestureNav.hideGestureBar) {
                     HyperGoDivider()
                     HyperGoSwitchItem(
                         title = stringResource(R.string.custom_gesture_bar_size_and_opacity),
                         checked = config.gestureNav.customGestureBarSize,
                         onCheckedChange = { v -> onUpdate.gestureNav { it.copy(customGestureBarSize = v) } }
                     )
-                    if (config.gestureNav.customGestureBarSize) {
+                    HyperGoReveal(config.gestureNav.customGestureBarSize) {
                         HyperGoDivider()
                         HyperGoSliderItem(
                             title = stringResource(R.string.gesture_bar_width),
@@ -343,7 +346,7 @@ fun GestureBarPage(
                         checked = config.gestureNav.customGestureBarColorEnabled,
                         onCheckedChange = { v -> onUpdate.gestureNav { it.copy(customGestureBarColorEnabled = v) } }
                     )
-                    if (config.gestureNav.customGestureBarColorEnabled) {
+                    HyperGoReveal(config.gestureNav.customGestureBarColorEnabled) {
                         HyperGoDivider()
                         HyperGoColorItem(
                             title = stringResource(R.string.gesture_bar_color_on_dark_backgrounds),
@@ -403,7 +406,7 @@ fun BackGesturePage(
                     checked = config.gestureNav.customBackGestureZone,
                     onCheckedChange = { v -> onUpdate.gestureNav { it.copy(customBackGestureZone = v) } }
                 )
-                if (config.gestureNav.customBackGestureZone) {
+                HyperGoReveal(config.gestureNav.customBackGestureZone) {
                     HyperGoDivider()
                     HyperGoSliderItem(
                         title = stringResource(R.string.edge_trigger_width),

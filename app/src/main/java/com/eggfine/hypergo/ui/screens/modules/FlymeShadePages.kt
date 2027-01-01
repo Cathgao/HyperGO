@@ -77,12 +77,14 @@ internal fun FlymeShadePage(
                 FlymeToggle(stringResource(R.string.fly_shade_wallpaper), stringResource(R.string.fly_shade_wallpaper_hint), shade.shadeWallpaper) { v ->
                     onUpdateSystem.notifCc { it.copy(shadeWallpaper = v) }
                 }
-                if (shade.shadeWallpaper) FlymeChoice(
-                    title = stringResource(R.string.fly_shade_way),
-                    options = listOf(stringResource(R.string.fly_shade_follow), stringResource(R.string.fly_shade_fade)),
-                    selectedIndex = if (shade.shadeWallpaperFade) 1 else 0,
-                    onSelectedIndexChange = { v -> onUpdateSystem.notifCc { it.copy(shadeWallpaperFade = v == 1) } }
-                )
+                HyperGoReveal(shade.shadeWallpaper) {
+                    FlymeChoice(
+                        title = stringResource(R.string.fly_shade_way),
+                        options = listOf(stringResource(R.string.fly_shade_follow), stringResource(R.string.fly_shade_fade)),
+                        selectedIndex = if (shade.shadeWallpaperFade) 1 else 0,
+                        onSelectedIndexChange = { v -> onUpdateSystem.notifCc { it.copy(shadeWallpaperFade = v == 1) } }
+                    )
+                }
             }
         }
         item("cards") {
@@ -102,7 +104,7 @@ internal fun FlymeShadePage(
                         stringResource(R.string.fly_glyphs), stringResource(if (missing.isEmpty()) R.string.fly_glyphs_hint else R.string.fly_glyphs_needs), isOn
                     ) { v -> if (v && missing.isNotEmpty()) isAsking = true else onUpdate { it.copy(notifGlyphs = v) } }
                 }
-                if (isOn) {
+                HyperGoReveal(isOn) {
                     FlymeToggle(stringResource(R.string.fly_glyphs_own), stringResource(R.string.fly_glyphs_own_hint), config.notifGlyphOwnFirst) { v ->
                         onUpdate { it.copy(notifGlyphOwnFirst = v) }
                     }
@@ -189,12 +191,16 @@ internal fun FlymeControlCenterPage(config: NotifAndControlCenterConfig, content
                 }
             }
             // Without them the icons are those of HyperOS.
-            if (config.ccFlyme && missing.isNotEmpty()) FlymeGroup {
-                FlymeAction(stringResource(R.string.fly_fetch_panel_title), stringResource(R.string.fly_fetch_panel_text)) { isAsking = true }
+            HyperGoReveal(config.ccFlyme && missing.isNotEmpty()) {
+                FlymeGroup {
+                    FlymeAction(stringResource(R.string.fly_fetch_panel_title), stringResource(R.string.fly_fetch_panel_text)) { isAsking = true }
+                }
             }
-            if (config.ccFlyme) FlymeGroup {
-                FlymeToggle(stringResource(R.string.fly_cc_no_labels), stringResource(R.string.fly_cc_no_labels_hint), config.ccFlymeNoLabels) { v ->
-                    onUpdate.notifCc { it.copy(ccFlymeNoLabels = v) }
+            HyperGoReveal(config.ccFlyme) {
+                FlymeGroup {
+                    FlymeToggle(stringResource(R.string.fly_cc_no_labels), stringResource(R.string.fly_cc_no_labels_hint), config.ccFlymeNoLabels) { v ->
+                        onUpdate.notifCc { it.copy(ccFlymeNoLabels = v) }
+                    }
                 }
             }
         }

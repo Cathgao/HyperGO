@@ -21,10 +21,12 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
@@ -38,6 +40,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import com.eggfine.hypergo.data.UiStyle
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 
 /** Where the highlighted row is, so that the page can scroll to it. */
 @Stable
@@ -46,6 +49,9 @@ internal class HighlightTracker {
 
     /** `null` also once it has left the screen, as nothing can be asked about where it was. */
     val row: LayoutCoordinates? get() = reported?.takeIf { it.isAttached }
+
+    /** How many groups of rows are on their way in or out, so that nothing stays where it is for now. */
+    var movingRows by mutableIntStateOf(0)
 
     /** Makes the large title of a tab small, as it does not follow when the tab scrolls by itself. */
     var collapseTitle: () -> Unit = {}
@@ -189,6 +195,7 @@ internal suspend fun LazyListState.revealHighlightedRow(tracker: HighlightTracke
         scrollBy(layoutInfo.viewportSize.height * 0.8f)
         withFrameNanos {}
     }
+    snapshotFlow { tracker.movingRows }.first { it == 0 }
     val row = tracker.row
     val listCoordinates = list()?.takeIf { it.isAttached }
     if (row == null || listCoordinates == null) {

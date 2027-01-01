@@ -134,7 +134,7 @@ internal fun PlainColorRows(bench: Bench, rows: List<Pair<String, List<ColorKnob
                 val open = knobs.firstOrNull { it.key == chosen }
                 var last by remember { mutableStateOf(open) }
                 SideEffect { if (open != null) last = open }
-                AnimatedVisibility(open != null) { (open ?: last)?.let { ColorBars(bench, it, name) } }
+                HyperGoReveal(open != null) { (open ?: last)?.let { ColorBars(bench, it, name) } }
             }
         }
     }

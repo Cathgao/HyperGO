@@ -2,7 +2,6 @@ package com.eggfine.hypergo.ui.designsystem
 
 import android.os.SystemClock
 import android.text.BidiFormatter
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -1094,7 +1093,7 @@ fun ColumnScope.HyperGoFold(
             M3Icon(HyperGoMiuixIcons.Forward, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = arrowModifier)
         }
     }
-    AnimatedVisibility(isOpen) { Column(content = content) }
+    HyperGoReveal(isOpen, content)
 }
 
 /** Switches between a few views of the same page. */

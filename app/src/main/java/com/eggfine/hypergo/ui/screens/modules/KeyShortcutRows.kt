@@ -44,6 +44,7 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
 import com.eggfine.hypergo.ui.designsystem.HyperGoDropdownItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoNotice
 import com.eggfine.hypergo.ui.designsystem.HyperGoPageList
+import com.eggfine.hypergo.ui.designsystem.HyperGoReveal
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.HyperGoTextInputItem
 import com.eggfine.hypergo.ui.designsystem.LocalFlymeControls
@@ -128,22 +129,19 @@ internal fun hasAiKey(): Boolean = runCatching { KeyCharacterMap.deviceHasKey(KE
 @Composable
 internal fun ActionRows(trigger: KeyTrigger, shortcut: KeyShortcut, onChange: (KeyShortcut) -> Unit, summary: String? = null) {
     ActionChoice(trigger, shortcut.action, { onChange(KeyShortcut(it)) }, summary)
-    when (shortcut.action) {
-        KeyAction.APP -> {
-            HyperGoDivider()
-            HyperGoAppPickerItem(
-                title = stringResource(R.string.key_app_which),
-                // mBack has taken the place of the system already.
-                summary = stringResource(if (trigger.place == KeyPlace.MBACK) R.string.key_app_which_none else R.string.key_app_which_summary),
-                value = shortcut.app,
-                multiple = false,
-                launchable = true,
-                onValueConfirm = { app -> onChange(KeyShortcut(KeyAction.APP, app)) }
-            )
-        }
-        KeyAction.COMMAND -> CommandRows(trigger)
-        else -> Unit
+    HyperGoReveal(shortcut.action == KeyAction.APP) {
+        HyperGoDivider()
+        HyperGoAppPickerItem(
+            title = stringResource(R.string.key_app_which),
+            // mBack has taken the place of the system already.
+            summary = stringResource(if (trigger.place == KeyPlace.MBACK) R.string.key_app_which_none else R.string.key_app_which_summary),
+            value = shortcut.app,
+            multiple = false,
+            launchable = true,
+            onValueConfirm = { app -> onChange(KeyShortcut(KeyAction.APP, app)) }
+        )
     }
+    HyperGoReveal(shortcut.action == KeyAction.COMMAND) { CommandRows(trigger) }
 }
 
 /** The list ends with "More actions", which opens the rare ones. One that is chosen is in the first list as well. */
@@ -205,7 +203,7 @@ private fun CommandRows(trigger: KeyTrigger) {
             command = commands[trigger]
         }
     )
-    if (command.isNotEmpty()) {
+    HyperGoReveal(command.isNotEmpty()) {
         HyperGoDivider()
         val done = stringResource(R.string.key_command_done)
         val failed = stringResource(R.string.key_command_failed)
