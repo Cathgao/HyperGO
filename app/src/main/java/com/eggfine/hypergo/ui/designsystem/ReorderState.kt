@@ -5,7 +5,6 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitLongPressOrCancellation
 import androidx.compose.foundation.gestures.awaitVerticalTouchSlopOrCancellation
-import androidx.compose.foundation.gestures.drag
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -17,8 +16,11 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollDispatcher
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEventTimeoutCancellationException
+import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.PointerInputScope
+import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
+import androidx.compose.ui.input.pointer.positionChangedIgnoreConsumed
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.findRootCoordinates
@@ -198,8 +200,13 @@ internal class ReorderState(
         }
     }
 
+    /** What a button does. Nothing while a finger drags a row, as the two would pull in different directions. */
+    fun step(from: Int, to: Int) {
+        if (dragged == null) move(from, to)
+    }
+
     /** Moves a row to another place, and the rows it passes make room. */
-    fun move(from: Int, to: Int) {
+    private fun move(from: Int, to: Int) {
         if (from !in keys.indices || to !in keys.indices || from == to) return
         val before = keys.associateWith { placeOfRow(it) }
         order.move(from, to)
@@ -318,13 +325,15 @@ internal suspend fun PointerInputScope.detectReorder(state: ReorderState, isRtl:
         val down = awaitFirstDown()
         val key = state.keyAt(down.position.y) ?: return@awaitEachGesture
         val fromStart = if (isRtl) size.width - down.position.x else down.position.x
-        val start = (if (fromStart < handle) awaitDragOrLongPress(down) else awaitLongPressOrCancellation(down.id)) ?: return@awaitEachGesture
+        val start = if (fromStart < handle) awaitDragOrLongPress(down) else awaitLongPressOrCancellation(down.id)
+        // Both go on with another finger when this one is lifted, but that one lies on another row.
+        if (start?.id != down.id) return@awaitEachGesture
         haptics.pickUp()
         state.pickUp(key, start.position.y)
         var isReleased = false
         var isDropped = false
         try {
-            isReleased = drag(start.id) { change ->
+            isReleased = followOnly(down.id) { change ->
                 change.consume()
                 state.dragTo(change.position.y)
             }
@@ -336,7 +345,22 @@ internal suspend fun PointerInputScope.detectReorder(state: ReorderState, isRtl:
 }
 
 private suspend fun AwaitPointerEventScope.awaitDragOrLongPress(down: PointerInputChange): PointerInputChange? = try {
-    withTimeout(viewConfiguration.longPressTimeoutMillis) { awaitVerticalTouchSlopOrCancellation(down.id) { change, _ -> change.consume() } }
+    withTimeout(viewConfiguration.longPressTimeoutMillis) {
+        awaitVerticalTouchSlopOrCancellation(down.id) { change, _ -> if (change.id == down.id) change.consume() }
+    }
 } catch (_: PointerEventTimeoutCancellationException) {
     currentEvent.changes.firstOrNull { it.id == down.id && it.pressed }
+}
+
+/**
+ * Calls [onDrag] until the [finger] is lifted, and returns false when it was taken away instead. Unlike `drag`, it does not
+ * go on with another finger that is still down. That one keeps its touches, so it can scroll the page.
+ */
+internal suspend fun AwaitPointerEventScope.followOnly(finger: PointerId, onDrag: (PointerInputChange) -> Unit): Boolean {
+    while (true) {
+        val change = awaitPointerEvent().changes.firstOrNull { it.id == finger }
+        if (change == null || change.isConsumed) return false
+        if (change.changedToUpIgnoreConsumed()) return true
+        if (change.positionChangedIgnoreConsumed()) onDrag(change)
+    }
 }

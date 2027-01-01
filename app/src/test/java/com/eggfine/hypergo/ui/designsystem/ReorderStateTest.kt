@@ -1,6 +1,16 @@
 package com.eggfine.hypergo.ui.designsystem
 
 import androidx.compose.runtime.MonotonicFrameClock
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.AwaitPointerEventScope
+import androidx.compose.ui.input.pointer.PointerEvent
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerId
+import androidx.compose.ui.input.pointer.PointerInputChange
+import androidx.compose.ui.unit.IntSize
+import kotlin.coroutines.Continuation
+import kotlin.coroutines.EmptyCoroutineContext
+import kotlin.coroutines.startCoroutine
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertEquals
@@ -229,10 +239,10 @@ class ReorderStateTest {
 
     @Test
     fun `buttons move one place, and never off the list`() {
-        state.move(0, -1)
-        state.move(4, 5)
+        state.step(0, -1)
+        state.step(4, 5)
         assertEquals(0, steps)
-        state.move(0, 1)
+        state.step(0, 1)
         assertEquals(listOf("b", "a", "c", "d", "e"), saved)
         // Both are still drawn where they were.
         assertEquals(0f, topOf("a"), 0f)
@@ -240,6 +250,77 @@ class ReorderStateTest {
         repeat(60) { frames.draw() }
         assertEquals(100f, topOf("a"), 0.01f)
         assertEquals(0f, topOf("b"), 0.01f)
+    }
+
+    @Test
+    fun `buttons do nothing while a row is dragged`() {
+        state.pickUp("a", 50f)
+        state.dragTo(160f)
+        state.step(3, 4)
+        assertEquals(listOf("b", "a", "c", "d", "e"), saved)
+        assertEquals(110f, topOf("a"), 0.01f)
+        state.letGo()
+        state.step(3, 4)
+        assertEquals(listOf("b", "a", "c", "e", "d"), saved)
+    }
+
+    /** Hands out [events], each with the fingers it has as (id, y, whether it is down). */
+    private class Touches(events: List<List<Triple<Long, Float, Boolean>>>) : AwaitPointerEventScope {
+        private var last = emptyMap<Long, Triple<Long, Float, Boolean>>()
+        private val left = ArrayDeque(events)
+        override val size = IntSize(800, 500)
+        override val density = 1f
+        override val fontScale = 1f
+        override val viewConfiguration get() = error("not asked for")
+        override var currentEvent = PointerEvent(emptyList())
+
+        override suspend fun awaitPointerEvent(pass: PointerEventPass): PointerEvent {
+            val fingers = left.removeFirst()
+            currentEvent = PointerEvent(fingers.map { (id, y, isDown) ->
+                val before = last[id]
+                PointerInputChange(
+                    PointerId(id), 16L, Offset(20f, y), isDown, 0L, Offset(20f, before?.second ?: y), before?.third ?: false, false
+                )
+            })
+            last = fingers.associateBy { it.first }
+            return currentEvent
+        }
+    }
+
+    private fun follow(vararg events: List<Triple<Long, Float, Boolean>>, onDrag: (PointerInputChange) -> Unit): Boolean? {
+        var result: Result<Boolean>? = null
+        val block: suspend AwaitPointerEventScope.() -> Boolean = { followOnly(PointerId(1L), onDrag) }
+        block.startCoroutine(Touches(events.toList()), Continuation(EmptyCoroutineContext) { result = it })
+        return result?.getOrThrow()
+    }
+
+    @Test
+    fun `another finger on the list does not take over the row`() {
+        state.pickUp("a", 50f)
+        val isReleased = follow(
+            listOf(Triple(1L, 50f, true)),
+            listOf(Triple(1L, 110f, true), Triple(2L, 450f, true)),
+            listOf(Triple(1L, 110f, true), Triple(2L, 430f, true)),
+            listOf(Triple(1L, 110f, false), Triple(2L, 430f, true)),
+            listOf(Triple(2L, 400f, true))
+        ) { state.dragTo(it.position.y) }
+        state.letGo()
+        assertEquals(true, isReleased)
+        assertEquals(listOf("b", "a", "c", "d", "e"), saved)
+        assertEquals(1, steps)
+    }
+
+    @Test
+    fun `lifting another finger does not drop the row`() {
+        val seen = mutableListOf<Float>()
+        val isReleased = follow(
+            listOf(Triple(1L, 50f, true), Triple(2L, 450f, true)),
+            listOf(Triple(1L, 60f, true), Triple(2L, 450f, false)),
+            listOf(Triple(1L, 70f, true)),
+            listOf(Triple(1L, 70f, false))
+        ) { seen += it.position.y }
+        assertEquals(true, isReleased)
+        assertEquals(listOf(60f, 70f), seen)
     }
 
     @Test

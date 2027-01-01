@@ -885,8 +885,8 @@ private fun ReorderRow(state: ReorderState, itemKey: String, name: String, index
             .semantics(mergeDescendants = true) {
                 stateDescription = "${index + 1}"
                 customActions = listOfNotNull(
-                    CustomAccessibilityAction(moveUp) { state.move(index, index - 1); true }.takeIf { canMoveUp },
-                    CustomAccessibilityAction(moveDown) { state.move(index, index + 1); true }.takeIf { canMoveDown }
+                    CustomAccessibilityAction(moveUp) { state.step(index, index - 1); true }.takeIf { canMoveUp },
+                    CustomAccessibilityAction(moveDown) { state.step(index, index + 1); true }.takeIf { canMoveDown }
                 )
             }
     ) {
@@ -925,9 +925,9 @@ private fun ReorderRow(state: ReorderState, itemKey: String, name: String, index
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)
                 )
-                MiuixMoveButton(HyperGoMiuixIcons.MoveUp, moveUp, canMoveUp) { state.move(index, index - 1) }
+                MiuixMoveButton(HyperGoMiuixIcons.MoveUp, moveUp, canMoveUp) { state.step(index, index - 1) }
                 Spacer(Modifier.width(8.dp))
-                MiuixMoveButton(HyperGoMiuixIcons.MoveDown, moveDown, canMoveDown) { state.move(index, index + 1) }
+                MiuixMoveButton(HyperGoMiuixIcons.MoveDown, moveDown, canMoveDown) { state.step(index, index + 1) }
             }
 
             UiStyle.NATIVE -> Row(
@@ -950,10 +950,10 @@ private fun ReorderRow(state: ReorderState, itemKey: String, name: String, index
                         .clearAndSetSemantics { text = AnnotatedString(name) }
                 )
                 // Each of them takes 48dp, which keeps them apart.
-                M3IconButton(onClick = { state.move(index, index - 1) }, enabled = canMoveUp) {
+                M3IconButton(onClick = { state.step(index, index - 1) }, enabled = canMoveUp) {
                     M3Icon(Icons.Rounded.ArrowUpward, contentDescription = moveUp)
                 }
-                M3IconButton(onClick = { state.move(index, index + 1) }, enabled = canMoveDown) {
+                M3IconButton(onClick = { state.step(index, index + 1) }, enabled = canMoveDown) {
                     M3Icon(Icons.Rounded.ArrowDownward, contentDescription = moveDown)
                 }
             }
