@@ -646,8 +646,7 @@ private fun MyDevicePreview(style: MyDeviceConfig) {
                     if (!style.hideVersion) {
                         val isBadge = style.titleLayout == MyDeviceConfig.LAYOUT_BADGE
                         BasicText(
-                            text = rememberTokens(style.versionText)
-                                .ifEmpty { Build.VERSION.INCREMENTAL.removePrefix("OS").split('.').take(4).joinToString(".") },
+                            text = rememberTokens(style.versionText.ifEmpty { Build.VERSION.INCREMENTAL.removePrefix("OS").split('.').take(4).joinToString(".") }),
                             style = TextStyle(color = ink.copy(alpha = if (isBadge) 1f else 0.6f), fontSize = 14.sp),
                             modifier = if (isBadge) {
                                 Modifier

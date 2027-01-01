@@ -22,6 +22,7 @@ import com.eggfine.hypergo.hook.core.RowItem
 import com.eggfine.hypergo.hook.core.RowZone
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.clockText
+import com.eggfine.hypergo.hook.core.plainClockText
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.SystemIconExtras
 
 // The zones of the two-row status bar.
@@ -82,7 +83,8 @@ internal fun DualRowZone(
                         Box(Modifier.layoutId(RowShare.KEPT)) { TrueClockCanvas(config, nowMillis, color, scale, remoteVer) }
                     } else {
                         val text = remember(config) { clockText(config, DateFormat.is24HourFormat(context)) }
-                        SegmentTextPreview(text, nowMillis, color, scale, typeface, modifier = place)
+                        val plain = remember(config) { plainClockText(config, DateFormat.is24HourFormat(context)) }
+                        SegmentTextPreview(if (hasSomethingToShow(text, nowMillis)) text else plain, nowMillis, color, scale, typeface, modifier = place)
                     }
                     if (config.showsBatteryDetail(BatteryDetailPlace.AFTER_CLOCK)) {
                         TrueBatteryDetailLabel(config, snapshot, color, scale, remoteVer, if (zone == RowZone.TOP_LEFT) Modifier.layoutId(RowShare.OPTIONAL) else place)

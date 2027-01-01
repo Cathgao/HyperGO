@@ -19,10 +19,11 @@ data class BatteryValues(
     val level: Int,
     val temperatureC: Float,
     val voltageV: Float,
-    val currentMa: Float,
+    /** `null` if the phone does not report it, which is not the same as 0. */
+    val currentMa: Float?,
     val charging: Boolean
 ) {
-    val watts: Float get() = BatteryText.watts(currentMa, voltageV)
+    val watts: Float? get() = currentMa?.let { BatteryText.watts(it, voltageV) }
 
     companion object {
         /** Reads the sticky battery broadcast and the current sensor; cheap enough to do every few seconds. */
@@ -37,7 +38,7 @@ data class BatteryValues(
                 level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, 0) * 100 / max,
                 temperatureC = intent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) / 10f,
                 voltageV = BatteryText.volts(millivolts),
-                currentMa = BatteryText.milliamps(BatteryText.currentNow(context) ?: 0),
+                currentMa = BatteryText.currentNow(context)?.let { BatteryText.milliamps(it) },
                 charging = BatteryText.isCharging(status)
             )
         }
@@ -51,8 +52,9 @@ data class BatteryValues(
  * - `{lunar}`, `{lunar_day}` (without the month), `{lunar_year}`, `{zodiac}`, `{term}` (solar term), `{shichen}` (traditional hour)
  * - `{days:10-01}` days until a date, `{days:L01-01}` until a lunar one, `{days:L12-last}` New Year's Eve
  * - `{battery}`, `{temp}`, `{volt}`, `{current}`, `{power}`: numbers without a unit
- * - `{weather}` in words, `{weather_temp}`, `{weather_high}`, `{weather_low}` with a degree sign. They are the only ones that
- *   may have nothing to show, see [shown]
+ * - `{weather}` in words, `{weather_temp}`, `{weather_high}`, `{weather_low}` with a degree sign
+ *
+ * Those of the battery and the weather may have nothing to show, see [shown].
  */
 object SegmentTokens {
     const val LUNAR = "lunar"
@@ -118,11 +120,12 @@ object SegmentTokens {
     }
 
     /** For texts that cannot show the weather: its tokens stay as they were typed, like any other that is unknown. */
-    fun render(text: String, now: Date, locale: Locale, battery: BatteryValues?): String = fill(text, now, locale, battery, null)
+    fun render(text: String, now: Date, locale: Locale, battery: BatteryValues?): String =
+        fill(withoutMissing(text) { it !in WEATHER_TOKENS && isMissing(it, battery, null) }, now, locale, battery, null)
 
-    /** With [weather], or without what is missing of it. */
+    /** Without what is missing of [battery] and [weather]. */
     fun render(text: String, now: Date, locale: Locale, battery: BatteryValues?, weather: WeatherValues?): String =
-        fill(withoutMissing(text, weather), now, locale, battery, weather)
+        fill(withoutMissing(text) { isMissing(it, battery, weather) }, now, locale, battery, weather)
 
     private fun fill(text: String, now: Date, locale: Locale, battery: BatteryValues?, weather: WeatherValues?): String =
         TOKEN.replace(text) { match ->
@@ -130,25 +133,54 @@ object SegmentTokens {
             weatherValue(token, weather) ?: value(token, now, locale, battery) ?: match.value
         }
 
-    // region Weather
+    // region Missing values
 
     /**
-     * [text] without the segments that are only about the weather, while that is not known. Their own characters would say
-     * nothing either. A line that loses all of its segments goes as well.
+     * [text] without the segments that have nothing to say while the weather or a value of the battery is not known. A line
+     * that loses all of its segments goes as well.
      */
-    fun shown(text: SegmentText, weather: WeatherValues?): SegmentText {
-        if (text.segments.none { saysNothing(it.text, weather) }) return text
+    fun shown(text: SegmentText, battery: BatteryValues?, weather: WeatherValues?): SegmentText {
+        val isMissing = { token: String -> isMissing(token, battery, weather) }
         val kept = mutableListOf<TextSegment>()
+        // Of a missing value that the segment before ended with. It can have a segment of its own, to be smaller for example.
+        var unit: Regex? = null
         for (segment in text.segments) {
-            if (!saysNothing(segment.text, weather)) kept += segment
+            val unitEnd = unit?.matchAt(segment.text, 0)?.let { it.range.last + 1 } ?: 0
+            val rest = if (unitEnd > 0) segment.copy(text = segment.text.substring(unitEnd)) else segment
+            unit = if (segment.lineBreak) null else openUnit(segment.text, isMissing)
+            if (!saysNothing(rest.text, isMissing) && (unitEnd == 0 || rest.text.isNotBlank())) kept += rest
             else if (segment.lineBreak && kept.lastOrNull()?.lineBreak == false) kept += kept.removeAt(kept.lastIndex).copy(lineBreak = true)
         }
-        return text.copy(segments = kept)
+        return if (kept == text.segments) text else text.copy(segments = kept)
     }
 
-    private fun saysNothing(text: String, weather: WeatherValues?): Boolean {
+    /** What surrounds the weather says nothing without it. Words next to a value of the battery can be anything, so they stay. */
+    private fun saysNothing(text: String, isMissing: (String) -> Boolean): Boolean {
         val tokens = tokensOf(text)
-        return tokens.isNotEmpty() && tokens.all { it in WEATHER_TOKENS && weatherValue(it, weather) == null }
+        if (tokens.isEmpty() || !tokens.all(isMissing)) return false
+        return tokens.all { it in WEATHER_TOKENS } || withoutMissing(text, isMissing).none { it.isLetterOrDigit() }
+    }
+
+    /** The unit to expect after [text], if that ends with a missing value. */
+    private fun openUnit(text: String, isMissing: (String) -> Boolean): Regex? {
+        val last = TOKEN.findAll(text).lastOrNull() ?: return null
+        val token = last.groupValues[1]
+        return UNITS[token]?.takeIf { text.substring(last.range.last + 1).isBlank() && isMissing(token) }
+    }
+
+    private fun isMissing(token: String, battery: BatteryValues?, weather: WeatherValues?): Boolean = when (token) {
+        in BATTERY_TOKENS -> batteryValue(token, battery) == null
+        in WEATHER_TOKENS -> weatherValue(token, weather) == null
+        else -> false
+    }
+
+    private fun batteryValue(token: String, battery: BatteryValues?): String? = when (token) {
+        BATTERY -> battery?.level?.toString()
+        TEMPERATURE -> battery?.let { "%.1f".format(Locale.ROOT, it.temperatureC) }
+        VOLTAGE -> battery?.let { "%.2f".format(Locale.ROOT, it.voltageV) }
+        CURRENT -> battery?.currentMa?.let { abs(it).toInt().toString() }
+        POWER -> battery?.watts?.let { "%.1f".format(Locale.ROOT, it) }
+        else -> null
     }
 
     private fun weatherValue(token: String, weather: WeatherValues?): String? = when (token) {
@@ -161,26 +193,44 @@ object SegmentTokens {
 
     /** Stands for a value that is not there. */
     private const val GAP = "\u0000"
+    private const val OPENING = "(（[【「"
+    private const val CLOSING = ")）]】」"
     private const val BETWEEN = """[\s·•|/\\,，、~–—:：-]*"""
     private val GAP_IN_BRACKETS = Regex("""[(（\[【「]$BETWEEN(?:$GAP$BETWEEN)+[)）\]】」]""")
     private val GAPS = Regex("""($BETWEEN)(?:$GAP$BETWEEN)+""")
     private val COLON = Regex("[:：]")
 
+    /** How the units of the battery values are written behind them. Those of the weather are part of the value. */
+    private val UNITS = mapOf(
+        BATTERY to "[%％]",
+        TEMPERATURE to "℃|°C?|度",
+        VOLTAGE to "V|伏特?",
+        CURRENT to "mA|毫安",
+        POWER to "W(?:atts?)?|瓦特?"
+    ).mapValues { (_, unit) -> Regex("""\s*(?:$unit)(?![A-Za-z0-9])""", RegexOption.IGNORE_CASE) }
+
     /**
-     * Takes the weather tokens without a value out of [text]. What stood between two values stays only while there is one on
-     * either side, and a colon only in front of what it announced. The others are still tokens here, as a value can begin
-     * with what looks like a separator: the minus of a temperature.
+     * Takes the tokens without a value out of [text], and their units. What stood between two values stays only while there is
+     * one on either side, and a colon only in front of what it announced. The others are still tokens here, as a value can
+     * begin with what looks like a separator: the minus of a temperature.
      */
-    private fun withoutMissing(text: String, weather: WeatherValues?): String {
-        var isAnyMissing = false
-        val marked = TOKEN.replace(text) { match ->
+    private fun withoutMissing(text: String, isMissing: (String) -> Boolean): String {
+        val marked = StringBuilder()
+        var from = 0
+        for (match in TOKEN.findAll(text)) {
             val token = match.groupValues[1]
-            if (token in WEATHER_TOKENS && weatherValue(token, weather) == null) GAP.also { isAnyMissing = true } else match.value
+            if (!isMissing(token)) continue
+            marked.append(text, from, match.range.first).append(GAP)
+            val end = match.range.last + 1
+            from = UNITS[token]?.matchAt(text, end)?.let { it.range.last + 1 } ?: end
         }
-        if (!isAnyMissing) return text
+        if (marked.isEmpty()) return text
+        marked.append(text, from, text.length)
         val open = GAP_IN_BRACKETS.replace(marked) { GAP }
         return GAPS.replace(open) { gap ->
-            if (gap.range.first == 0 || gap.range.last == open.lastIndex) ""
+            val previous = open.getOrNull(gap.range.first - 1)
+            val next = open.getOrNull(gap.range.last + 1)
+            if (previous == null || next == null || previous in OPENING || next in CLOSING) ""
             else {
                 val before = COLON.replace(gap.groupValues[1], "")
                 val after = COLON.replace(gap.value.substringAfterLast(GAP), "")
@@ -260,11 +310,7 @@ object SegmentTokens {
         ZODIAC -> zodiac(now)
         SOLAR_TERM -> solarTerm(now)
         SHICHEN -> shichen(now)
-        BATTERY -> battery?.level?.toString().orEmpty()
-        TEMPERATURE -> battery?.let { "%.1f".format(Locale.ROOT, it.temperatureC) }.orEmpty()
-        VOLTAGE -> battery?.let { "%.2f".format(Locale.ROOT, it.voltageV) }.orEmpty()
-        CURRENT -> battery?.let { abs(it.currentMa).toInt().toString() }.orEmpty()
-        POWER -> battery?.let { "%.1f".format(Locale.ROOT, it.watts) }.orEmpty()
+        in BATTERY_TOKENS -> batteryValue(token, battery).orEmpty()
         else -> if (token.startsWith(DAYS_PREFIX)) {
             parseDays(token.removePrefix(DAYS_PREFIX))?.let { daysUntil(it, now).toString() }
         } else {
