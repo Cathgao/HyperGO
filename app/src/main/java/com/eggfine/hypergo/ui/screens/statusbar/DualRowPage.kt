@@ -70,6 +70,7 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoStatusBarLivePreview
 import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
 import com.eggfine.hypergo.ui.designsystem.LocalHyperGoColors
 import com.eggfine.hypergo.ui.designsystem.LocalReplaceWithUndo
+import com.eggfine.hypergo.ui.designsystem.RuledRow
 import com.eggfine.hypergo.ui.designsystem.StatusBarLayoutDirection
 import com.eggfine.hypergo.ui.preview.text
 import kotlin.math.roundToInt
@@ -146,7 +147,7 @@ fun DualRowPage(
         if (!config.dualRowEnabled) return@HyperGoPageList
 
         item {
-            HyperGoSectionTitle(stringResource(R.string.dual_row_content))
+            RuledRow(stringResource(R.string.dual_row_content), inset = 28.dp) { HyperGoSectionTitle(stringResource(R.string.dual_row_content)) }
             HyperGoCard {
                 ZoneEditor(
                     layout = layout,

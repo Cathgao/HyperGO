@@ -842,7 +842,7 @@ fun HyperGoSwitchItem(
     checked: Boolean,
     enabled: Boolean = true,
     onCheckedChange: (Boolean) -> Unit
-) {
+) = RuledRow(title) {
     @Suppress("NAME_SHADOWING")
     val summary = notedSummary(title, summary)
     val currentHighlighted = LocalHighlightedItemTitle.current
@@ -914,12 +914,12 @@ fun HyperGoActionItem(
     trailingText: String? = null,
     trailingContent: (@Composable RowScope.() -> Unit)? = null,
     onClick: (() -> Unit)? = null
-) {
+) = RuledRow(title) {
     @Suppress("NAME_SHADOWING")
     val summary = notedSummary(title, summary)
     if (LocalFlymeControls.current) {
         FlymeAction(title, trailingText?.ifEmpty { null } ?: summary, trailingContent, onClick = onClick)
-        return
+        return@RuledRow
     }
     val currentHighlighted = LocalHighlightedItemTitle.current
     val effectiveHighlight = currentHighlighted == title
@@ -1082,7 +1082,7 @@ fun HyperGoLinkedSwitchItem(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     onOpen: () -> Unit
-) {
+) = RuledRow(title) {
     TwoTargetRow(title = title, summary = summary, icon = icon, onClick = onOpen) {
         // The line shows that the switch is a target of its own.
         val dividerModifier = Modifier
@@ -1217,7 +1217,7 @@ fun HyperGoDropdownItem(
     options: List<String>,
     selectedIndex: Int,
     onSelectedIndexChange: (Int) -> Unit
-) {
+) = RuledRow(title) {
     @Suppress("NAME_SHADOWING")
     val summary = notedSummary(title, summary)
     val safeIndex = selectedIndex.coerceIn(0, (options.size - 1).coerceAtLeast(0))
@@ -1583,7 +1583,7 @@ fun HyperGoSliderItem(
     liveUpdateWhileDragging: Boolean = true,
     onLiveValueChange: ((Float) -> Unit)? = null,
     onValueChangeFinished: (Float) -> Unit
-) {
+) = RuledRow(title) {
     val currentUiStyle = LocalUiStyle.current
     val flyme = LocalFlymeControls.current
     val haptic = LocalHapticFeedback.current

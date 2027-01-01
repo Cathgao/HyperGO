@@ -113,7 +113,7 @@ fun HyperGoVisualStyleSelector(
     modifier: Modifier = Modifier,
     columns: Int = 2,
     onSelect: (Int) -> Unit
-) {
+) = RuledRow(title) {
     val haptic = LocalHapticFeedback.current
     val highlighted = title != null && LocalHighlightedItemTitle.current == title
     val safeSelected = selectedIndex.coerceIn(0, (options.size - 1).coerceAtLeast(0))

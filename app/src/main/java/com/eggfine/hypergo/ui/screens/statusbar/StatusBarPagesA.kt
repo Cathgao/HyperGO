@@ -51,6 +51,7 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoTextInputItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoVisualStyleSelector
 import com.eggfine.hypergo.ui.designsystem.LocalReplaceWithUndo
 import com.eggfine.hypergo.ui.designsystem.WhileVisible
+import com.eggfine.hypergo.ui.designsystem.WithoutRowRules
 import com.eggfine.hypergo.ui.designsystem.rememberBatteryStyleOptions
 import com.eggfine.hypergo.ui.designsystem.rememberSignalStyleOptions
 import com.eggfine.hypergo.ui.designsystem.rememberWifiStyleOptions
@@ -107,61 +108,76 @@ internal fun ClockPage(
                         checked = config.clockSegmentsEnabled,
                         onCheckedChange = { v -> onUpdate { it.copy(clockSegmentsEnabled = v) } }
                     )
+                }
+            }
+            Spacer(Modifier.height(6.dp))
+        }
+
+        if (config.clockEnabled && config.clockSegmentsEnabled) item(key = "clock_segments") {
+            HyperGoCard {
+                // Its sheet has a font size of its own, which is not the one that is paused.
+                WithoutRowRules {
+                    SegmentTextEditor(config.clockSegments, config.batteryDetailCurrentRatio) { code -> onUpdate { it.copy(clockSegments = code) } }
+                }
+            }
+            Spacer(Modifier.height(6.dp))
+        }
+
+        if (config.clockEnabled) item(key = "clock_rows") {
+            HyperGoCard {
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.advanced_mode),
+                    summary = stringResource(R.string.advanced_mode_summary),
+                    checked = config.clockGeekMode,
+                    onCheckedChange = { v -> onUpdate { it.copy(clockGeekMode = v) } }
+                )
+                if (!config.clockGeekMode) {
                     HyperGoDivider()
                     HyperGoSwitchItem(
-                        title = stringResource(R.string.advanced_mode),
-                        summary = stringResource(R.string.advanced_mode_summary),
-                        checked = config.clockGeekMode,
-                        onCheckedChange = { v -> onUpdate { it.copy(clockGeekMode = v) } }
+                        title = stringResource(R.string.show_seconds),
+                        checked = config.clockShowSeconds,
+                        onCheckedChange = { v -> onUpdate { it.copy(clockShowSeconds = v) } }
                     )
-                    if (!config.clockGeekMode) {
+                    // With 24 hours there always is a zero, and no AM or PM.
+                    if (!is24Hour) {
                         HyperGoDivider()
                         HyperGoSwitchItem(
-                            title = stringResource(R.string.show_seconds),
-                            checked = config.clockShowSeconds,
-                            onCheckedChange = { v -> onUpdate { it.copy(clockShowSeconds = v) } }
+                            title = stringResource(R.string.leading_zero_hours),
+                            checked = config.clockLeadingZero,
+                            onCheckedChange = { v -> onUpdate { it.copy(clockLeadingZero = v) } }
                         )
-                        // With 24 hours there always is a zero, and no AM or PM.
-                        if (!is24Hour) {
-                            HyperGoDivider()
-                            HyperGoSwitchItem(
-                                title = stringResource(R.string.leading_zero_hours),
-                                checked = config.clockLeadingZero,
-                                onCheckedChange = { v -> onUpdate { it.copy(clockLeadingZero = v) } }
-                            )
-                            HyperGoDivider()
-                            HyperGoSwitchItem(
-                                title = stringResource(R.string.show_am_pm),
-                                checked = config.clockShowAmPm,
-                                onCheckedChange = { v -> onUpdate { it.copy(clockShowAmPm = v) } }
-                            )
-                        }
+                        HyperGoDivider()
+                        HyperGoSwitchItem(
+                            title = stringResource(R.string.show_am_pm),
+                            checked = config.clockShowAmPm,
+                            onCheckedChange = { v -> onUpdate { it.copy(clockShowAmPm = v) } }
+                        )
                     }
-                    HyperGoDivider()
-                    HyperGoSwitchItem(
-                        title = stringResource(R.string.fixed_width_prevent_jitter),
-                        checked = config.clockFixedWidth,
-                        onCheckedChange = { v -> onUpdate { it.copy(clockFixedWidth = v) } }
-                    )
-                    HyperGoDivider()
-                    HyperGoSwitchItem(
-                        title = stringResource(R.string.disable_transition_animation),
-                        checked = config.clockDisableAnim,
-                        onCheckedChange = { v -> onUpdate { it.copy(clockDisableAnim = v) } }
-                    )
-                    HyperGoDivider()
-                    HyperGoSwitchItem(
-                        title = stringResource(R.string.fix_light_dark_color_issues),
-                        checked = config.clockFixColor,
-                        onCheckedChange = { v -> onUpdate { it.copy(clockFixColor = v) } }
-                    )
-                    HyperGoDivider()
-                    HyperGoSwitchItem(
-                        title = stringResource(R.string.hide_tablet_date_clock),
-                        checked = config.clockHidePadDate,
-                        onCheckedChange = { v -> onUpdate { it.copy(clockHidePadDate = v) } }
-                    )
                 }
+                HyperGoDivider()
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.fixed_width_prevent_jitter),
+                    checked = config.clockFixedWidth,
+                    onCheckedChange = { v -> onUpdate { it.copy(clockFixedWidth = v) } }
+                )
+                HyperGoDivider()
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.disable_transition_animation),
+                    checked = config.clockDisableAnim,
+                    onCheckedChange = { v -> onUpdate { it.copy(clockDisableAnim = v) } }
+                )
+                HyperGoDivider()
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.fix_light_dark_color_issues),
+                    checked = config.clockFixColor,
+                    onCheckedChange = { v -> onUpdate { it.copy(clockFixColor = v) } }
+                )
+                HyperGoDivider()
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.hide_tablet_date_clock),
+                    checked = config.clockHidePadDate,
+                    onCheckedChange = { v -> onUpdate { it.copy(clockHidePadDate = v) } }
+                )
             }
             Spacer(Modifier.height(6.dp))
         }
@@ -226,16 +242,6 @@ internal fun ClockPage(
             Spacer(Modifier.height(6.dp))
         }
 
-        if (config.clockEnabled && config.clockSegmentsEnabled) {
-            item {
-                HyperGoSectionTitle(stringResource(R.string.status_bar_time))
-                HyperGoCard {
-                    SegmentTextEditor(config.clockSegments, config.batteryDetailCurrentRatio) { code -> onUpdate { it.copy(clockSegments = code) } }
-                }
-                Spacer(Modifier.height(6.dp))
-            }
-        }
-
         if (config.clockEnabled && config.clockGeekMode) {
             item {
                 HyperGoSectionTitle(stringResource(R.string.patterns))
@@ -295,24 +301,22 @@ internal fun ClockPage(
             item {
                 HyperGoSectionTitle(stringResource(R.string.typography))
                 HyperGoCard {
-                    if (!config.clockSegmentsEnabled) {
-                        HyperGoSliderItem(
-                            title = stringResource(R.string.font_size),
-                            value = config.clockCustomSizeSp,
-                            valueRange = 1f..24f,
-                            defaultValue = 0f,
-                            unitSuffix = "sp",
-                            step = 0.5f,
-                            unsetPosition = 13.5f,
-                            liveUpdateWhileDragging = true,
-                            valueLabel = { if (it < 1f) stringResource(R.string.default_value) else "%.1f sp".format(Locale.ROOT, (it * 2f).roundToInt() / 2f) },
-                            onValueChangeFinished = { v ->
-                                val snapped = if (v < 1f) 0f else (v * 2f).roundToInt() / 2f
-                                onUpdate { it.copy(clockCustomSizeSp = snapped) }
-                            }
-                        )
-                        HyperGoDivider()
-                    }
+                    HyperGoSliderItem(
+                        title = stringResource(R.string.font_size),
+                        value = config.clockCustomSizeSp,
+                        valueRange = 1f..24f,
+                        defaultValue = 0f,
+                        unitSuffix = "sp",
+                        step = 0.5f,
+                        unsetPosition = 13.5f,
+                        liveUpdateWhileDragging = true,
+                        valueLabel = { if (it < 1f) stringResource(R.string.default_value) else "%.1f sp".format(Locale.ROOT, (it * 2f).roundToInt() / 2f) },
+                        onValueChangeFinished = { v ->
+                            val snapped = if (v < 1f) 0f else (v * 2f).roundToInt() / 2f
+                            onUpdate { it.copy(clockCustomSizeSp = snapped) }
+                        }
+                    )
+                    HyperGoDivider()
                     HyperGoSliderItem(
                         title = stringResource(R.string.left_padding),
                         value = config.clockPaddingStartDp.toFloat(),

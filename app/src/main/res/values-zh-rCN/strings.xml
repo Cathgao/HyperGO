@@ -1749,6 +1749,7 @@
 
     <!-- Shared -->
     <string name="list_separator">、</string>
+    <string name="clause_separator">，</string>
     <string name="undo">撤销</string>
     <string name="change_undone">已撤销</string>
     <string name="change_undone_more">已撤销，再上一次的更改也可以撤销</string>
@@ -2638,7 +2639,10 @@
     <string name="alive_auto_gone">不能使用，请更改</string>
     <string name="rule_paused">已暂停</string>
     <string name="rule_paused_page">「%1$s」开启时，这一页的设置不起作用。关闭它后自动恢复</string>
-    <string name="rule_paused_rows">「%1$s」开启时，以下设置不起作用：%2$s。关闭它后自动恢复</string>
+    <string name="rule_paused_grey">「%1$s」开启时，这一页变灰的设置不起作用。关闭它后自动恢复</string>
+    <string name="rule_paused_row">「%1$s」开启时不起作用</string>
+    <string name="rule_paused_count">%1$d 项不起作用</string>
+    <string name="rule_affected">受影响的设置</string>
     <string name="rule_open">去设置</string>
     <string name="rule_will_pause">以下设置会暂停</string>
     <string name="rule_will_pause_line">%1$s：由「%2$s」接管</string>
@@ -2650,11 +2654,15 @@
     <string name="notif_icon_look_plain">单色</string>
     <string name="cc_flyme_in_use">Flyme 控制中心已开启，此项不生效</string>
     <string name="rule_included">已包含</string>
-    <string name="rule_included_rows">「%1$s」已经包含：%2$s，不用单独设置</string>
+    <string name="rule_included_row">「%1$s」已经包含这一项</string>
+    <string name="rule_included_count">%1$d 项已经包含</string>
     <string name="rule_partial">部分生效</string>
-    <string name="rule_clock_segments">「%1$s」开启时，以下设置只影响下拉后的时钟：%2$s</string>
-    <string name="rule_icon_order">「%1$s」开启时，图标位置由双排布局决定。以下设置只对没有单独摆放的图标有效：%2$s</string>
+    <string name="rule_partial_row">「%1$s」开启时只有一部分起作用</string>
+    <string name="rule_partial_count">%1$d 项部分生效</string>
+    <string name="rule_clock_segments">「%1$s」开启时只影响下拉后的时钟</string>
+    <string name="rule_clock_count">%1$d 项只影响下拉后的时钟</string>
+    <string name="rule_icon_order">图标位置由「%1$s」决定，这里只对没有单独摆放的图标有效</string>
     <string name="rule_repeated">内容重复</string>
-    <string name="rule_repeated_rows">「%1$s」里也有同样的内容：%2$s</string>
+    <string name="rule_repeated_row">「%1$s」里也有同样的内容</string>
     <string name="font_weight_elsewhere">在「%1$s」里调整</string>
 </resources>

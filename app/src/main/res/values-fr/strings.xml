@@ -1749,6 +1749,7 @@
 
     <!-- Shared -->
     <string name="list_separator">", "</string>
+    <string name="clause_separator">" ; "</string>
     <string name="undo">Annuler</string>
     <string name="change_undone">Modification annulée</string>
     <string name="change_undone_more">Modification annulée. La précédente peut l’être aussi</string>
@@ -2638,7 +2639,10 @@
     <string name="alive_auto_gone">Indisponible, modifiez-le</string>
     <string name="rule_paused">En pause</string>
     <string name="rule_paused_page">Tant que « %1$s » est activé, les réglages de cette page sont sans effet. Ils reviennent dès qu’il est désactivé.</string>
-    <string name="rule_paused_rows">Tant que « %1$s » est activé, ces réglages sont sans effet : %2$s. Ils reviennent dès qu’il est désactivé.</string>
+    <string name="rule_paused_grey">Tant que « %1$s » est activé, les réglages grisés de cette page sont sans effet. Ils reviennent dès qu’il est désactivé.</string>
+    <string name="rule_paused_row">Sans effet tant que « %1$s » est activé</string>
+    <string name="rule_paused_count">Sans effet : %1$d</string>
+    <string name="rule_affected">Réglages concernés</string>
     <string name="rule_open">Ouvrir</string>
     <string name="rule_will_pause">Seront mis en pause</string>
     <string name="rule_will_pause_line">%1$s, remplacé par « %2$s »</string>
@@ -2650,11 +2654,15 @@
     <string name="notif_icon_look_plain">Une couleur</string>
     <string name="cc_flyme_in_use">Sans effet tant que le centre de contrôle de Flyme est activé</string>
     <string name="rule_included">Déjà inclus</string>
-    <string name="rule_included_rows">« %1$s » s’en charge déjà : %2$s</string>
+    <string name="rule_included_row">« %1$s » s’en charge déjà</string>
+    <string name="rule_included_count">Déjà inclus : %1$d</string>
     <string name="rule_partial">Effet partiel</string>
-    <string name="rule_clock_segments">Tant que « %1$s » est activé, ces réglages ne changent que l’horloge du volet : %2$s</string>
-    <string name="rule_icon_order">Tant que « %1$s » est activé, sa disposition place les icônes. Ceci ne trie que celles sans place attribuée : %2$s</string>
+    <string name="rule_partial_row">N’agit qu’en partie tant que « %1$s » est activé</string>
+    <string name="rule_partial_count">Effet partiel : %1$d</string>
+    <string name="rule_clock_segments">Ne change que l’horloge du volet tant que « %1$s » est activé</string>
+    <string name="rule_clock_count">Horloge du volet seulement : %1$d</string>
+    <string name="rule_icon_order">« %1$s » place les icônes. Ceci ne trie que celles sans place attribuée</string>
     <string name="rule_repeated">Affiché en double</string>
-    <string name="rule_repeated_rows">« %1$s » affiche les mêmes valeurs : %2$s</string>
+    <string name="rule_repeated_row">« %1$s » l’affiche aussi</string>
     <string name="font_weight_elsewhere">Se règle dans « %1$s »</string>
 </resources>

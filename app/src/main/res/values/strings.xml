@@ -1749,6 +1749,7 @@
 
     <!-- Shared -->
     <string name="list_separator">", "</string>
+    <string name="clause_separator">"; "</string>
     <string name="undo">Undo</string>
     <string name="change_undone">Change undone</string>
     <string name="change_undone_more">Undone. The change before it can be undone as well</string>
@@ -2638,7 +2639,10 @@
     <string name="alive_auto_gone">Not available, please change it</string>
     <string name="rule_paused">Paused</string>
     <string name="rule_paused_page">“%1$s” takes the place of the settings on this page. They work again once it is off.</string>
-    <string name="rule_paused_rows">These do nothing while “%1$s” is on: %2$s. They work again once it is off.</string>
+    <string name="rule_paused_grey">While “%1$s” is on, the greyed out settings on this page do nothing. They work again once it is off.</string>
+    <string name="rule_paused_row">Does nothing while “%1$s” is on</string>
+    <string name="rule_paused_count">No effect: %1$d</string>
+    <string name="rule_affected">Affected settings</string>
     <string name="rule_open">Go to it</string>
     <string name="rule_will_pause">This will pause</string>
     <string name="rule_will_pause_line">%1$s, replaced by “%2$s”</string>
@@ -2650,11 +2654,15 @@
     <string name="notif_icon_look_plain">One colour</string>
     <string name="cc_flyme_in_use">Has no effect while Flyme’s control centre is on</string>
     <string name="rule_included">Included</string>
-    <string name="rule_included_rows">“%1$s” already does this: %2$s</string>
+    <string name="rule_included_row">“%1$s” already does this</string>
+    <string name="rule_included_count">Already included: %1$d</string>
     <string name="rule_partial">Works in part</string>
-    <string name="rule_clock_segments">While “%1$s” is on, these only change the clock in the notification shade: %2$s</string>
-    <string name="rule_icon_order">While “%1$s” is on, its layout places the icons. This only sorts those without a place of their own: %2$s</string>
+    <string name="rule_partial_row">Only works in part while “%1$s” is on</string>
+    <string name="rule_partial_count">Works in part: %1$d</string>
+    <string name="rule_clock_segments">Only changes the clock in the notification shade while “%1$s” is on</string>
+    <string name="rule_clock_count">Only the clock in the shade: %1$d</string>
+    <string name="rule_icon_order">“%1$s” places the icons. This only sorts those without a place of their own</string>
     <string name="rule_repeated">Shown twice</string>
-    <string name="rule_repeated_rows">“%1$s” shows the same values: %2$s</string>
+    <string name="rule_repeated_row">“%1$s” shows this as well</string>
     <string name="font_weight_elsewhere">Set under “%1$s”</string>
 </resources>

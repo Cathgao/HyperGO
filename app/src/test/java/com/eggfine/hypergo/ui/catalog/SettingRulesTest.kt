@@ -173,10 +173,74 @@ class SettingRulesTest {
         assertEquals(listOf(R.string.mback_title), SettingRules.noticesOn(page, nav(mBack = true)).map { it.first.ownerTitle })
     }
 
+    /** By the title of the switch: how many rows it affects in each way. */
+    private fun caused(page: HyperGoSubPage, config: ConfigSnapshot) = SettingRules.causedOn(page, config).mapValues { (_, rules) ->
+        rules.entries.groupBy({ it.key.effect }, { it.value.map { entry -> entry.titleRes } }).mapValues { it.value.flatten() }
+    }
+
     @Test
-    fun `where a tap swaps the two, nothing above the page says to turn the other one off first`() {
-        assertTrue(SettingRules.noticesOn(HyperGoSubPage.SMALL_SCREEN, hover).isEmpty())
-        assertTrue(SettingRules.noticesOn(HyperGoSubPage.CC_LAYOUT, flymePanel).isEmpty())
+    fun `the segments name the rows of their own page, used or not`() {
+        val page = HyperGoSubPage.CLOCK
+        val segments = bar { copy(clockEnabled = true, clockSegmentsEnabled = true) }
+        val paused = listOf(R.string.fixed_width_prevent_jitter, R.string.font_size)
+        val partial = listOf(R.string.show_seconds, R.string.leading_zero_hours, R.string.show_am_pm)
+        assertEquals(mapOf(R.string.clock_segments to mapOf(RuleEffect.PARTIAL to partial, RuleEffect.PAUSED to paused)), caused(page, segments))
+
+        val said = SettingRules.affectedOn(page, segments)
+        assertEquals((paused + partial).toSet(), said.keys.map { it.titleRes }.toSet())
+        assertEquals("only these look like it", paused.toSet(), said.filter { it.value.effect.isIdle }.keys.map { it.titleRes }.toSet())
+
+        val geek = segments.copy(statusBar = segments.statusBar.copy(clockGeekMode = true))
+        assertEquals(listOf(R.string.advanced_mode), caused(page, geek).getValue(R.string.clock_segments)[RuleEffect.PARTIAL])
+        assertTrue(SettingRules.causedOn(page, untouched).isEmpty())
+    }
+
+    @Test
+    fun `a switch names what it pauses on other pages once it is in use there`() {
+        val page = HyperGoSubPage.FUSED_ICON
+        assertTrue("nobody would miss anything", caused(page, fused).isEmpty())
+        val used = fused.copy(statusBar = fused.statusBar.copy(batteryIconScale = 1.2f, stackedSignalEnabled = true, batteryPaddingStartDp = 3))
+        assertEquals(
+            "what belongs to the other signal icon is not counted again",
+            mapOf(R.string.fused_icon to mapOf(RuleEffect.PAUSED to listOf(R.string.battery_icon_size, R.string.enable_stacked_signal_icon))),
+            caused(page, used)
+        )
+        assertTrue("only the page of the switch says so", caused(HyperGoSubPage.DUAL_ROW, used).isEmpty())
+    }
+
+    @Test
+    fun `mBack names the rows below it, and on the page of Flyme those in use`() {
+        val config = system { copy(gestureNav = gestureNav.copy(mBackEnabled = true, gestureBarBounce = true)) }
+        val here = caused(HyperGoSubPage.GESTURE_BAR, config).getValue(R.string.mback_title).getValue(RuleEffect.PAUSED)
+        assertEquals(5, here.size)
+        assertEquals(listOf(R.string.gesture_bar_bounce), caused(HyperGoSubPage.FLYME_MBACK, config).getValue(R.string.mback_title)[RuleEffect.PAUSED])
+        val hidden = config.copy(system = config.system.copy(gestureNav = config.system.gestureNav.copy(hideGestureBar = true)))
+        assertEquals(
+            "the others are not there", listOf(R.string.hide_bottom_gesture_bar),
+            caused(HyperGoSubPage.GESTURE_BAR, hidden).getValue(R.string.mback_title)[RuleEffect.PAUSED]
+        )
+    }
+
+    @Test
+    fun `nothing comes up above a switch that can be turned on the same page`() {
+        val above = mutableSetOf<HyperGoSubPage>()
+        for (config in configs) for (page in HyperGoSubPage.entries) for ((rule, rows) in SettingRules.noticesOn(page, config)) {
+            if (!rule.isAboutPage(rows)) continue
+            above += page
+            assertFalse("${rule.ownerPage} on $page", rule.ownerIsOnPage)
+        }
+        assertEquals(
+            "these are taken as a whole, from elsewhere",
+            setOf(HyperGoSubPage.BATTERY, HyperGoSubPage.WIFI, HyperGoSubPage.STACKED_SIGNAL, HyperGoSubPage.NETWORK_TYPE, HyperGoSubPage.PACKAGE_INSTALLER), above
+        )
+    }
+
+    @Test
+    fun `where a tap swaps the two, the row itself says so`() {
+        assertTrue(SettingRules.affectedOn(HyperGoSubPage.SMALL_SCREEN, hover).isEmpty())
+        assertTrue(SettingRules.affectedOn(HyperGoSubPage.CC_LAYOUT, flymePanel).isEmpty())
+        val both = hover.copy(system = hover.system.copy(oneHanded = hover.system.oneHanded.copy(enabled = true)))
+        assertEquals(listOf(R.string.small_screen), caused(HyperGoSubPage.FLYME_HOVER, both).getValue(R.string.fly_hover)[RuleEffect.PAUSED])
     }
 
     @Test

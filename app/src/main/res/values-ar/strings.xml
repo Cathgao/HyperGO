@@ -1749,6 +1749,7 @@
 
     <!-- Shared -->
     <string name="list_separator">"، "</string>
+    <string name="clause_separator">"؛ "</string>
     <string name="undo">تراجع</string>
     <string name="change_undone">تم التراجع عن التغيير</string>
     <string name="change_undone_more">تم التراجع، ويمكن التراجع عن التغيير السابق أيضًا</string>
@@ -2638,7 +2639,10 @@
     <string name="alive_auto_gone">غير متاحة، يرجى تغييرها</string>
     <string name="rule_paused">متوقف مؤقتًا</string>
     <string name="rule_paused_page">لا تعمل إعدادات هذه الصفحة أثناء تشغيل «%1$s»، وتعود تلقائيًا عند إيقافه</string>
-    <string name="rule_paused_rows">لا تعمل هذه الإعدادات أثناء تشغيل «%1$s»: %2$s. وتعود تلقائيًا عند إيقافه</string>
+    <string name="rule_paused_grey">لا تعمل الإعدادات الباهتة في هذه الصفحة أثناء تشغيل «%1$s»، وتعود تلقائيًا عند إيقافه</string>
+    <string name="rule_paused_row">لا يعمل أثناء تشغيل «%1$s»</string>
+    <string name="rule_paused_count">بلا تأثير: %1$d</string>
+    <string name="rule_affected">الإعدادات المتأثرة</string>
     <string name="rule_open">فتح</string>
     <string name="rule_will_pause">ستتوقف مؤقتًا</string>
     <string name="rule_will_pause_line">%1$s، يحل محله «%2$s»</string>
@@ -2650,11 +2654,15 @@
     <string name="notif_icon_look_plain">لون واحد</string>
     <string name="cc_flyme_in_use">لا يعمل هذا أثناء تشغيل مركز تحكم Flyme</string>
     <string name="rule_included">مضمّن</string>
-    <string name="rule_included_rows">يقوم «%1$s» بذلك بالفعل: %2$s</string>
+    <string name="rule_included_row">يقوم «%1$s» بذلك بالفعل</string>
+    <string name="rule_included_count">مضمّن بالفعل: %1$d</string>
     <string name="rule_partial">يعمل جزئيًا</string>
-    <string name="rule_clock_segments">أثناء تشغيل «%1$s» تؤثر هذه الإعدادات في ساعة لوحة الإشعارات فقط: %2$s</string>
-    <string name="rule_icon_order">أثناء تشغيل «%1$s» يحدد تخطيطه أماكن الأيقونات. ولا يرتب هذا إلا الأيقونات التي ليس لها مكان محدد: %2$s</string>
+    <string name="rule_partial_row">يعمل جزئيًا فقط أثناء تشغيل «%1$s»</string>
+    <string name="rule_partial_count">يعمل جزئيًا: %1$d</string>
+    <string name="rule_clock_segments">يؤثر في ساعة لوحة الإشعارات فقط أثناء تشغيل «%1$s»</string>
+    <string name="rule_clock_count">لساعة لوحة الإشعارات فقط: %1$d</string>
+    <string name="rule_icon_order">يحدد «%1$s» أماكن الأيقونات. ولا يرتب هذا إلا الأيقونات التي ليس لها مكان محدد</string>
     <string name="rule_repeated">معروض مرتين</string>
-    <string name="rule_repeated_rows">يعرض «%1$s» القيم نفسها: %2$s</string>
+    <string name="rule_repeated_row">يعرض «%1$s» هذا أيضًا</string>
     <string name="font_weight_elsewhere">يُضبط في «%1$s»</string>
 </resources>

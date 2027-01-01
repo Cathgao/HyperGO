@@ -1749,6 +1749,7 @@
 
     <!-- Shared -->
     <string name="list_separator">", "</string>
+    <string name="clause_separator">"; "</string>
     <string name="undo">Rückgängig</string>
     <string name="change_undone">Rückgängig gemacht</string>
     <string name="change_undone_more">Rückgängig gemacht. Die Änderung davor lässt sich ebenfalls rückgängig machen</string>
@@ -2638,7 +2639,10 @@
     <string name="alive_auto_gone">Nicht verfügbar, bitte ändern</string>
     <string name="rule_paused">Pausiert</string>
     <string name="rule_paused_page">Solange „%1$s“ eingeschaltet ist, wirken die Einstellungen auf dieser Seite nicht. Danach gelten sie wieder.</string>
-    <string name="rule_paused_rows">Solange „%1$s“ eingeschaltet ist, wirken diese Einstellungen nicht: %2$s. Danach gelten sie wieder.</string>
+    <string name="rule_paused_grey">Solange „%1$s“ eingeschaltet ist, wirken die ausgegrauten Einstellungen auf dieser Seite nicht. Danach gelten sie wieder.</string>
+    <string name="rule_paused_row">Ohne Wirkung, solange „%1$s“ eingeschaltet ist</string>
+    <string name="rule_paused_count">Ohne Wirkung: %1$d</string>
+    <string name="rule_affected">Betroffene Einstellungen</string>
     <string name="rule_open">Öffnen</string>
     <string name="rule_will_pause">Wird dadurch pausiert</string>
     <string name="rule_will_pause_line">%1$s, ersetzt durch „%2$s“</string>
@@ -2650,11 +2654,15 @@
     <string name="notif_icon_look_plain">Einfarbig</string>
     <string name="cc_flyme_in_use">Ohne Wirkung, solange das Kontrollzentrum von Flyme eingeschaltet ist</string>
     <string name="rule_included">Enthalten</string>
-    <string name="rule_included_rows">„%1$s“ erledigt das bereits: %2$s</string>
+    <string name="rule_included_row">„%1$s“ erledigt das bereits</string>
+    <string name="rule_included_count">Bereits enthalten: %1$d</string>
     <string name="rule_partial">Wirkt teilweise</string>
-    <string name="rule_clock_segments">Solange „%1$s“ eingeschaltet ist, ändert dies nur die Uhr in der Benachrichtigungsleiste: %2$s</string>
-    <string name="rule_icon_order">Solange „%1$s“ eingeschaltet ist, bestimmt dessen Layout die Plätze. Dies ordnet nur Symbole ohne eigenen Platz: %2$s</string>
+    <string name="rule_partial_row">Wirkt nur teilweise, solange „%1$s“ eingeschaltet ist</string>
+    <string name="rule_partial_count">Teilweise wirksam: %1$d</string>
+    <string name="rule_clock_segments">Ändert nur die Uhr in der Benachrichtigungsleiste, solange „%1$s“ eingeschaltet ist</string>
+    <string name="rule_clock_count">Nur für die Uhr in der Leiste: %1$d</string>
+    <string name="rule_icon_order">„%1$s“ bestimmt die Plätze. Dies ordnet nur Symbole ohne eigenen Platz</string>
     <string name="rule_repeated">Doppelt angezeigt</string>
-    <string name="rule_repeated_rows">„%1$s“ zeigt dieselben Werte: %2$s</string>
+    <string name="rule_repeated_row">„%1$s“ zeigt das ebenfalls</string>
     <string name="font_weight_elsewhere">Wird unter „%1$s“ eingestellt</string>
 </resources>

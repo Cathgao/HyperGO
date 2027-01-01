@@ -1749,6 +1749,7 @@
 
     <!-- Shared -->
     <string name="list_separator">、</string>
+    <string name="clause_separator">、</string>
     <string name="undo">元に戻す</string>
     <string name="change_undone">元に戻しました</string>
     <string name="change_undone_more">元に戻しました。その前の変更も元に戻せます</string>
@@ -2638,7 +2639,10 @@
     <string name="alive_auto_gone">使用できません。変更してください</string>
     <string name="rule_paused">一時停止中</string>
     <string name="rule_paused_page">「%1$s」がオンの間、このページの設定は機能しません。オフにすると元に戻ります</string>
-    <string name="rule_paused_rows">「%1$s」がオンの間、次の設定は機能しません：%2$s。オフにすると元に戻ります</string>
+    <string name="rule_paused_grey">「%1$s」がオンの間、このページのグレー表示の設定は機能しません。オフにすると元に戻ります</string>
+    <string name="rule_paused_row">「%1$s」がオンの間は機能しません</string>
+    <string name="rule_paused_count">無効 %1$d 件</string>
+    <string name="rule_affected">影響を受ける設定</string>
     <string name="rule_open">開く</string>
     <string name="rule_will_pause">次の設定が一時停止します</string>
     <string name="rule_will_pause_line">%1$s：「%2$s」が優先されます</string>
@@ -2650,11 +2654,15 @@
     <string name="notif_icon_look_plain">単色</string>
     <string name="cc_flyme_in_use">Flyme のコントロールセンターがオンのため無効です</string>
     <string name="rule_included">含まれています</string>
-    <string name="rule_included_rows">「%1$s」に含まれているため、個別の設定は不要です：%2$s</string>
+    <string name="rule_included_row">「%1$s」に含まれています</string>
+    <string name="rule_included_count">含まれるもの %1$d 件</string>
     <string name="rule_partial">一部のみ有効</string>
-    <string name="rule_clock_segments">「%1$s」がオンの間、次の設定は通知パネルの時計にのみ反映されます：%2$s</string>
-    <string name="rule_icon_order">「%1$s」がオンの間、アイコンの位置は 2 段レイアウトで決まります。次の設定は個別に配置していないアイコンにのみ有効です：%2$s</string>
+    <string name="rule_partial_row">「%1$s」がオンの間は一部のみ有効です</string>
+    <string name="rule_partial_count">一部のみ有効 %1$d 件</string>
+    <string name="rule_clock_segments">「%1$s」がオンの間は通知パネルの時計にのみ反映されます</string>
+    <string name="rule_clock_count">通知パネルの時計のみ %1$d 件</string>
+    <string name="rule_icon_order">アイコンの位置は「%1$s」で決まります。個別に配置していないアイコンにのみ有効です</string>
     <string name="rule_repeated">重複して表示中</string>
-    <string name="rule_repeated_rows">「%1$s」にも同じ内容が表示されています：%2$s</string>
+    <string name="rule_repeated_row">「%1$s」にも同じ内容が表示されています</string>
     <string name="font_weight_elsewhere">「%1$s」で調整します</string>
 </resources>

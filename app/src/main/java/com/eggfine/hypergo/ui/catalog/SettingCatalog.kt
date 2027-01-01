@@ -734,11 +734,13 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
         switch(R.string.fly_rings_others, { ringOthers }, { copy(ringOthers = it) })
     }
     system(HyperGoSubPage.GESTURE_BAR, null, { gestureNav }, { copy(gestureNav = it) }) {
-        switch(R.string.gesture_bar_lift, { gestureBarLift }, { copy(gestureBarLift = it) })
-        within(R.string.gesture_bar_lift, { gestureBarLift }) {
-            entry(R.string.gesture_bar_lift_distance, { gestureBarLiftDp }, { copy(gestureBarLiftDp = it) }) { "$it dp" }
+        within(R.string.hide_bottom_gesture_bar, { !hideGestureBar }) {
+            switch(R.string.gesture_bar_lift, { gestureBarLift }, { copy(gestureBarLift = it) })
+            within(R.string.gesture_bar_lift, { gestureBarLift }) {
+                entry(R.string.gesture_bar_lift_distance, { gestureBarLiftDp }, { copy(gestureBarLiftDp = it) }) { "$it dp" }
+            }
+            switch(R.string.gesture_bar_bounce, { gestureBarBounce }, { copy(gestureBarBounce = it) })
         }
-        switch(R.string.gesture_bar_bounce, { gestureBarBounce }, { copy(gestureBarBounce = it) })
         shortcut(KeyTrigger.BAR_SWIPE_DOWN)
         within(R.string.mback_title, { !mBackEnabled }) {
             for (trigger in listOf(KeyTrigger.BAR_TAP, KeyTrigger.BAR_DOUBLE_TAP, KeyTrigger.BAR_HOLD)) shortcut(trigger)

@@ -7,20 +7,24 @@ import com.eggfine.hypergo.hook.core.BatteryTempSource
 import com.eggfine.hypergo.hook.core.SegmentTokens
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.ui.HyperGoSubPage
+import com.eggfine.hypergo.ui.flymeDestination
 
-/** What becomes of a setting while the other one of a rule is on. */
-enum class RuleEffect(@StringRes val labelRes: Int, @StringRes val rowsText: Int) {
+/** What becomes of a setting while the other one of a rule is on, from what matters most in a row. */
+enum class RuleEffect(@StringRes val labelRes: Int, @StringRes val rowText: Int, @StringRes val countText: Int) {
     /** It does nothing. */
-    PAUSED(R.string.rule_paused, R.string.rule_paused_rows),
+    PAUSED(R.string.rule_paused, R.string.rule_paused_row, R.string.rule_paused_count),
 
     /** The other one does the same and more. */
-    INCLUDED(R.string.rule_included, R.string.rule_included_rows),
+    INCLUDED(R.string.rule_included, R.string.rule_included_row, R.string.rule_included_count),
 
-    /** It only works in some places, which the rule has to say itself. */
-    PARTIAL(R.string.rule_partial, R.string.rule_paused_rows),
+    /** It only works in some places, which the rule can say itself. */
+    PARTIAL(R.string.rule_partial, R.string.rule_partial_row, R.string.rule_partial_count),
 
     /** Both show the same. */
-    REPEATED(R.string.rule_repeated, R.string.rule_repeated_rows)
+    REPEATED(R.string.rule_repeated, R.string.rule_repeated_row, R.string.rule_repeated);
+
+    /** Whether the row of the setting makes no difference. */
+    val isIdle: Boolean get() = this == PAUSED || this == INCLUDED
 }
 
 /**
@@ -36,14 +40,18 @@ class SettingRule internal constructor(
     /** `false` where the page itself already shows it in the row. */
     val hasNotice: Boolean = true,
     val effect: RuleEffect = RuleEffect.PAUSED,
-    /** With the name of the other setting and those of the rows. */
-    @StringRes private val rowsText: Int = effect.rowsText,
+    /** What an affected row says, with the name of the other setting. */
+    @StringRes val rowText: Int = effect.rowText,
+    /** The same for a number of rows, as the other setting says it. */
+    @StringRes val countText: Int = effect.countText,
     /** Rows within the affected ones that still work. */
     private val except: List<Int> = emptyList(),
     /** The row of the affected setting offers the other one as well, so it is only paused once it has a value of its own. */
     val isSameRow: Boolean = false,
     /** Where the affected rows are shown, for the pages within that of Flyme. */
     val noticePage: HyperGoSubPage = page,
+    /** Whether the other setting can be turned right there, so that nothing may come and go above it. */
+    val ownerIsOnPage: Boolean = ownerPage == page,
     private val affected: ConfigSnapshot.() -> List<Int>?
 ) {
     /** The titles of the affected rows, empty for the whole page; `null` while the rule does not apply. */
@@ -57,11 +65,19 @@ class SettingRule internal constructor(
 
     val owner: SettingEntry get() = SettingCatalog.entries.first { it.page == ownerPage && it.titleRes == ownerTitle }
 
+    /** Whether it is said once above the page, as it is about all of it or about more [rows] than should each repeat it. */
+    fun isAboutPage(rows: List<Int>): Boolean = !ownerIsOnPage && (rows.isEmpty() || rows.size > MAX_ROW_NOTES)
+
     /** What it says above the page. */
-    fun notice(resources: Resources, rows: List<Int>): String {
-        val owner = resources.getString(ownerTitle)
-        return if (rows.isEmpty()) resources.getString(R.string.rule_paused_page, owner)
-        else resources.getString(rowsText, owner, rows.names(resources))
+    fun notice(resources: Resources, rows: List<Int>): String =
+        resources.getString(if (rows.isEmpty()) R.string.rule_paused_page else R.string.rule_paused_grey, resources.getString(ownerTitle))
+
+    /** What it says in one of the rows. */
+    fun rowNote(resources: Resources): String = resources.getString(rowText, resources.getString(ownerTitle))
+
+    private companion object {
+        /** A page with more of them would only repeat itself. */
+        const val MAX_ROW_NOTES = 5
     }
 }
 
@@ -83,7 +99,9 @@ object SettingRules {
         },
 
         // mBack draws a bar of its own in place of this one, and has its own gestures.
-        SettingRule(HyperGoSubPage.GESTURE_BAR, HyperGoSubPage.FLYME, R.string.mback_title) { BAR_ROWS.takeIf { system.gestureNav.mBackEnabled } },
+        SettingRule(HyperGoSubPage.GESTURE_BAR, HyperGoSubPage.FLYME, R.string.mback_title, ownerIsOnPage = true) {
+            BAR_ROWS.takeIf { system.gestureNav.mBackEnabled }
+        },
 
         // CcGrid takes the layout of Flyme before any other.
         SettingRule(HyperGoSubPage.CC_LAYOUT, HyperGoSubPage.FLYME, R.string.fly_cc_on, hasNotice = false) { wholePage(system.notifCc.ccFlyme) },
@@ -117,7 +135,7 @@ object SettingRules {
         },
         SettingRule(
             HyperGoSubPage.ICON_ARRANGEMENT, HyperGoSubPage.DUAL_ROW, R.string.dual_row_status_bar,
-            effect = RuleEffect.PARTIAL, rowsText = R.string.rule_icon_order
+            effect = RuleEffect.PARTIAL, rowText = R.string.rule_icon_order
         ) { listOf(R.string.enable_custom_icon_order).takeIf { statusBar.dualRowEnabled } },
         SettingRule(HyperGoSubPage.WIFI, HyperGoSubPage.DUAL_ROW, R.string.dual_row_status_bar) {
             listOf(R.string.swap_mobile_network_and_wifi_positions).takeIf { statusBar.dualRowEnabled }
@@ -130,7 +148,7 @@ object SettingRules {
         // The segments are the whole clock of the status bar, but not the one of the shade.
         SettingRule(
             HyperGoSubPage.CLOCK, HyperGoSubPage.CLOCK, R.string.clock_segments,
-            effect = RuleEffect.PARTIAL, rowsText = R.string.rule_clock_segments
+            effect = RuleEffect.PARTIAL, rowText = R.string.rule_clock_segments, countText = R.string.rule_clock_count
         ) {
             when {
                 !statusBar.showsClockSegments -> null
@@ -198,9 +216,43 @@ object SettingRules {
     fun isShownPaused(entry: SettingEntry, config: ConfigSnapshot): Boolean =
         pausing(entry, config)?.let { !it.isSameRow || entry.isModified(config) } == true
 
-    /** What to say above [page], with the rows it is about. */
+    /** What to say on [page], with the rows it is about. */
     fun noticesOn(page: HyperGoSubPage, config: ConfigSnapshot): List<Pair<SettingRule, List<Int>>> =
         all.filter { it.noticePage == page && it.hasNotice }.mapNotNull { rule -> rule.rows(config)?.let { rule to it } }
+
+    /** The settings on [page] that are affected, each with the rule that says most about it. */
+    fun affectedOn(page: HyperGoSubPage, config: ConfigSnapshot): Map<SettingEntry, SettingRule> {
+        val rules = noticesOn(page, config).map { it.first }
+        if (rules.isEmpty()) return emptyMap()
+        return SettingCatalog.entries.mapNotNull { entry ->
+            rules.filter { it.affects(entry, config) }.minByOrNull { it.effect }?.let { entry to it }
+        }.toMap()
+    }
+
+    /**
+     * What the switches on [page] do to other settings, by the title of the switch. On the same page those are the rows
+     * that say so themselves. Elsewhere only what the user has in use counts, as the others make no difference.
+     */
+    fun causedOn(page: HyperGoSubPage, config: ConfigSnapshot): Map<Int, Map<SettingRule, List<SettingEntry>>> {
+        val caused = LinkedHashMap<Int, MutableMap<SettingRule, List<SettingEntry>>>()
+        // What is shown twice works in both places.
+        for (rule in all) if (rule.effect != RuleEffect.REPEATED) {
+            val rows = rule.rows(config) ?: continue
+            val isHere = rule.ownerIsOnPage && rule.noticePage == page
+            if (!isHere && rule.owner.shownOn != page) continue
+            val affected = if (isHere) {
+                SettingCatalog.entries.filter { it.page == rule.page && it.titleRes in rows && it.closedGate(config) == null }
+            } else {
+                val used = SettingCatalog.entries.filter { rule.affects(it, config) && it.isInUse(config) }
+                used.filterNot { entry -> entry.isWithin(used.map { it.titleRes }) }
+            }
+            if (affected.isNotEmpty()) caused.getOrPut(rule.ownerTitle) { LinkedHashMap() }[rule] = affected
+        }
+        return caused
+    }
+
+    /** The settings of Flyme have pages of their own. */
+    private val SettingEntry.shownOn: HyperGoSubPage get() = if (page == HyperGoSubPage.FLYME) flymeDestination(this) else page
 
     /** What the user has in use in [after] and what will do nothing there, unless it was like that in [before]. */
     fun newlyPaused(before: ConfigSnapshot, after: ConfigSnapshot): Map<SettingRule, List<SettingEntry>> {
