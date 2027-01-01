@@ -155,10 +155,19 @@ internal class WirelessDebugging(
     fun syncFixedPort(before: FrameworkCoreConfig) {
         val after = localState.value.system.framework
         if (before.openPort == after.openPort) return
-        // refreshWirelessAdbState() turns the switch on when a computer opened a port. A new number alone must not make
-        // that one permanent: the user never agreed to it.
-        val onlyMoves = before.adbFixedTcpPortEnabled && after.adbFixedTcpPortEnabled
-        if (onlyMoves && !prefs.isRiskAccepted(RiskySetting.FIXED_DEBUG_PORT.name)) return
+        // refreshWirelessAdbState() turns the switch on when a computer opened a port. Neither a new number nor the undo
+        // of a reset must make that one permanent: the user never agreed to it. An import has asked before.
+        if (after.adbFixedTcpPortEnabled && !prefs.isRiskAccepted(RiskySetting.FIXED_DEBUG_PORT.name)) {
+            if (!before.adbFixedTcpPortEnabled) {
+                saveFixedPort(enabled = false, port = after.adbFixedTcpPort)
+                askAboutRisk(RiskySetting.FIXED_DEBUG_PORT) {
+                    val now = localState.value.system.framework
+                    saveFixedPort(enabled = true, port = after.adbFixedTcpPort)
+                    syncFixedPort(now)
+                }
+            }
+            return
+        }
         // The command may wait for the root manager. What is changed or undone in the meantime is its next round.
         if (isSyncingPort) return
         isSyncingPort = true

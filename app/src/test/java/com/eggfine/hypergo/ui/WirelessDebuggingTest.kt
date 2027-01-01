@@ -122,13 +122,49 @@ class WirelessDebuggingTest {
         }
         assertEquals(emptyList<Int?>(), asked(closed, closed.copy(adbFixedTcpPort = 6666)))
         assertEquals(emptyList<Int?>(), asked(open, open))
-        assertEquals(listOf<Int?>(5555), asked(closed, open))
         assertEquals(listOf<Int?>(null), asked(open, closed))
         // The switch also follows a port that a computer opened, so it may be on without a yes from the user.
         assertEquals(emptyList<Int?>(), asked(open, other))
         prefs.acceptRisk(RiskySetting.FIXED_DEBUG_PORT.name)
+        assertEquals(listOf<Int?>(5555), asked(closed, open))
         assertEquals(listOf<Int?>(6666), asked(open, other))
         assertEquals(listOf<Int?>(5555), asked(other, open))
+    }
+
+    @Test
+    fun `undoing a reset asks before it opens a port that only a computer had opened`() {
+        val phone = Phone(5555, hasRoot = true)
+        phone.wireless.refreshWirelessAdbState()
+        phone.finish()
+        assertEquals(open, framework)
+        phone.changes(open, closed)
+        phone.changes(closed, open)
+        assertEquals(listOf<Int?>(null), phone.asked)
+        assertNull(phone.port)
+        assertEquals("the switch says what is true", closed, framework)
+        assertEquals("also after a restart of the app", closed, prefs.readSystemConfig().framework)
+        val (risk, yes) = questions.single()
+        prefs.acceptRisk(risk.name)
+        yes()
+        phone.finish()
+        assertEquals(5555, phone.port)
+        assertEquals(open, framework)
+    }
+
+    @Test
+    fun `it also asks while the port is still being closed`() {
+        val phone = Phone(5555, hasRoot = true)
+        phone.meanwhile = {
+            set(open)
+            phone.wireless.syncFixedPort(closed)
+            val (risk, yes) = questions.single()
+            prefs.acceptRisk(risk.name)
+            yes()
+        }
+        phone.changes(open, closed)
+        assertEquals(listOf<Int?>(null, 5555), phone.asked)
+        assertEquals(5555, phone.port)
+        assertEquals(open, framework)
     }
 
     @Test
@@ -170,6 +206,7 @@ class WirelessDebuggingTest {
 
     @Test
     fun `an undo while the root manager asks leaves the port as it was`() {
+        prefs.acceptRisk(RiskySetting.FIXED_DEBUG_PORT.name)
         for (hasRoot in listOf(true, false)) {
             val phone = Phone(null, hasRoot, readable = false)
             phone.meanwhile = {
