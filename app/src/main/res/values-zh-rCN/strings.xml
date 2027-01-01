@@ -4,9 +4,6 @@
     <string name="tab_home">首页</string>
     <string name="tab_settings">设置</string>
     <string name="tab_about">关于</string>
-    <string name="apply_named">应用「%1$s」</string>
-    <string name="preset_confirm_message">%1$s。\n\n只开启这些推荐设置，其他设置不变。</string>
-    <string name="apply_preset">应用</string>
     <string name="cancel">取消</string>
     <string name="restart_confirm_message">将立即执行「%1$s」，其他应用中未保存的内容可能会丢失。</string>
     <string name="run_now">立即执行</string>
@@ -51,9 +48,11 @@
     <string name="dynamic_island_preset">灵动岛风格</string>
     <string name="dynamic_island_preset_summary">始终显示超级岛，信号和 Wi-Fi 使用 iOS 样式</string>
     <string name="hyperos_4_flagship_connectivity_preset">放开系统限制</string>
-    <string name="hyperos_4_flagship_connectivity_preset_summary">背屏、超级岛、小爱、蓝牙、车载和跨设备功能支持更多应用</string>
+    <string name="hyperos_4_flagship_connectivity_preset_summary">背屏、超级岛、小爱、蓝牙、车载和跨设备功能支持更多应用。还会隐藏 AI 水印，打开手电筒面板时自动点亮，并允许录制网络通话</string>
     <string name="clean_and_quiet_preset">清爽无广告</string>
-    <string name="clean_and_quiet_preset_summary">隐藏系统应用的广告。同时关闭安装时的风险检查、恶意应用提醒和系统组件静默更新</string>
+    <string name="clean_and_quiet_preset_summary">隐藏系统应用里的广告和推广，不改其他设置</string>
+    <string name="free_install_preset">安装少拦截</string>
+    <string name="free_install_preset_summary">安装应用时不再扫描、拦截、倒计时或限制次数，USB 安装和应用跳转不再确认，并隐藏安全检测、恶意应用通知和举报按钮。还会阻止更新弹窗、静默更新、应用商店更换图标，以及使用统计和安装记录的收集，并整理安装、下载和分享界面</string>
     <string name="power_user_status_bar_preset">详细状态栏</string>
     <string name="power_user_status_bar_preset_summary">显示秒、实时网速和电池信息</string>
     <string name="page_icon_arrangement">图标排列</string>
@@ -194,6 +193,7 @@
     <string name="imported_kb">导入成功（%1$s KB）</string>
     <string name="framework_not_connected_nothing_was_written">框架未连接，没有写入</string>
     <string name="import_failed">导入失败</string>
+    <string name="import_failed_retry">导入失败，请再选一次</string>
     <string name="root_manager_open_failed">无法打开 Root 管理器，请手动打开并允许 HyperGO</string>
     <string name="restarted_launcher">已重开%1$s。如果刚更新过模块，还需软重启一次</string>
     <string name="restarted_scope">已重开%1$s</string>
@@ -409,11 +409,17 @@
     <string name="framework_unbound">未连接</string>
     <string name="state_off_closed">关闭</string>
     <string name="backup_and_reset">备份与重置</string>
+    <string name="before_big_change">恢复到上次大改之前</string>
+    <string name="before_preset">%1$s，应用「%2$s」之前</string>
+    <string name="before_import">%1$s，导入配置之前</string>
+    <string name="before_reset_status_bar">%1$s，重置状态栏设置之前</string>
+    <string name="before_reset_all">%1$s，重置全部设置之前</string>
     <string name="reset_status_bar_settings">重置状态栏设置</string>
     <string name="reset_all_settings">重置全部设置</string>
     <string name="reset_status_bar_message">状态栏的所有设置都会恢复默认值，并立即生效。</string>
     <string name="reset">重置</string>
     <string name="reset_all_message">状态栏、系统和应用的所有功能设置都会恢复默认值。「我的设备」里保存的模板、你做的光效和 Alive 壁纸、导入过的字体和图片都会保留。</string>
+    <string name="reset_can_be_restored">现在的设置会自动留一份，直到下次大改。之后可以在「备份与重置」里恢复。</string>
     <string name="reset_all">全部重置</string>
 
     <!-- About screen -->
@@ -661,7 +667,7 @@
     <string name="patterns">格式</string>
     <string name="status_bar_time">状态栏时间</string>
     <string name="large_notification_shade_clock">通知中心大时钟</string>
-    <string name="date_format">日期格式</string>
+    <string name="date_format">通知中心日期</string>
     <string name="date_pattern_hint">M月d日 E</string>
     <string name="landscape_time">横屏时间</string>
     <string name="control_center_date">控制中心日期</string>
@@ -815,6 +821,8 @@
     <string name="general_rules">通用</string>
     <string name="ignore_system_icon_hiding">显示被系统设置隐藏的图标</string>
     <string name="ignore_system_icon_hiding_summary">系统默认隐藏闹钟，以及互联的手机、平板、电脑、电视、汽车、音箱、眼镜和相机图标</string>
+    <string name="icon_hidden_by_system">系统默认隐藏，点一下就能显示</string>
+    <string name="setting_was_turned_on">已打开「%1$s」</string>
     <string name="maximum_notification_icons">通知图标数量上限</string>
     <string name="notif_icons_off">系统已设为不显示通知图标</string>
     <string name="notif_icons_off_summary">下面和通知图标有关的几项暂时不起作用。点按打开系统设置，在「图标显示自定义」里修改「通知图标显示个数」</string>
@@ -907,7 +915,8 @@
     <string name="block_silent_sota_component_updates_summary">系统应用不再在后台自动更新，也收不到其中的修复</string>
     <string name="filter_sota_by_package_name">只阻止指定应用的静默更新</string>
     <string name="filter_sota_by_package_name_hint">上面的开关关闭时生效</string>
-    <string name="version_check_spoofing">检查更新时使用的版本信息</string>
+    <string name="version_check_spoofing">查询其他机型的更新</string>
+    <string name="version_check_spoofing_summary">仅用于查看，不要安装其他机型的更新包</string>
     <string name="spoof_device_codename_mod_device">自定义机型代号</string>
     <string name="spoof_device_codename_mod_device_hint">留空使用本机代号，例如 pandora</string>
     <string name="spoof_android_version">自定义 Android 版本</string>
@@ -939,7 +948,9 @@
     <string name="skip_5_s_10_s_high">隐藏高危操作的倒计时</string>
     <string name="skip_5_s_10_s_high_summary">开启无障碍、USB 调试等权限时，无需再等 5 到 10 秒</string>
     <string name="skip_usb_install_blocking_and_accessibility">允许 USB 安装时无需确认</string>
-    <string name="skip_usb_install_blocking_and_accessibility_summary">也无需登录小米账号。同时阻止系统关闭你开启的无障碍服务</string>
+    <string name="skip_usb_install_blocking_and_accessibility_summary">也无需登录小米账号</string>
+    <string name="keep_accessibility_services_on">保持无障碍服务开启</string>
+    <string name="keep_accessibility_services_on_summary">系统不再关闭你开启的无障碍服务</string>
     <string name="block_app_launch_confirmation_dialogs">隐藏应用跳转确认弹窗</string>
     <string name="block_app_launch_confirmation_dialogs_summary">应用打开其他应用时不再询问</string>
     <string name="block_malicious_app_found_notifications">隐藏「发现恶意应用」通知</string>
@@ -960,9 +971,11 @@
     <string name="show_5g_toggle_in_mobile_data_detail_summary">长按控制中心的移动数据磁贴即可切换双卡 5G</string>
     <string name="dashboard_5g">使用 5G 网络</string>
     <string name="clean_up_sidebar_game_and_video">隐藏侧边栏和游戏工具箱广告</string>
-    <string name="clean_up_sidebar_game_and_video_summary">包括侧边栏推荐应用和游戏中心推广。同时取消视频工具箱的温度限制</string>
+    <string name="clean_up_sidebar_game_and_video_summary">包括侧边栏推荐应用和游戏中心推广</string>
     <string name="advanced_app_info_and_tap_launch">应用信息页显示更多详情</string>
     <string name="advanced_app_info_and_tap_launch_summary">包括安装包路径、UID 和 SDK 版本。点击图标可打开应用</string>
+    <string name="lift_video_toolbox_temperature_limit">取消视频工具箱的温度限制</string>
+    <string name="lift_video_toolbox_temperature_limit_summary">手机发热时，工具箱里的功能照常可用，手机可能更热</string>
     <string name="network_and_power_control_system_apps">允许限制系统应用联网和耗电</string>
     <string name="network_and_power_control_system_apps_summary">系统应用也能设置移动数据、Wi-Fi 和后台省电策略</string>
     <string name="unlock_bubble_notification_allowlist">允许所有应用使用气泡通知</string>
@@ -1130,6 +1143,7 @@
     <string name="back_gesture_area_and_haptics">侧滑返回</string>
     <string name="small_screen">单手小屏</string>
     <string name="small_screen_summary">在小白条上向下滑，整个屏幕缩小到下方角落。点空白处恢复</string>
+    <string name="small_screen_replaces">「%1$s」正在用这个手势，打开这一项会关掉它</string>
     <string name="small_screen_side">小屏位置</string>
     <string name="small_screen_side_follow">跟随下滑位置</string>
     <string name="small_screen_side_follow_summary">在左半边下滑到左下，右半边下滑到右下；小屏时在另一边下滑可以换边</string>
@@ -1216,7 +1230,9 @@
     <string name="sync_client_hints_when_switching_ua">切换桌面版网页时同步设备信息</string>
     <string name="sync_client_hints_when_switching_ua_summary">网站不再因为识别到手机而退回手机版</string>
     <string name="fix_back_button_and_disable_url">允许打开被浏览器拦截的网址</string>
-    <string name="fix_back_button_and_disable_url_summary">浏览器不再提醒钓鱼网站，请自行辨别。同时修复返回键有时无反应</string>
+    <string name="fix_back_button_and_disable_url_summary">浏览器不再提醒钓鱼网站，请自行辨别</string>
+    <string name="fix_browser_back_button">修复浏览器的返回键</string>
+    <string name="fix_browser_back_button_summary">解决有时按第一下没有反应的问题</string>
     <string name="enable_legacy_debug_and_staging_menu">显示浏览器调试菜单</string>
     <string name="enable_legacy_debug_and_staging_menu_summary">用于排查网页问题，包括切换到测试环境</string>
     <string name="skip_splash_screen_and_remove_themes">隐藏主题壁纸广告</string>
@@ -1399,7 +1415,9 @@
     <string name="unlock_bluetooth_pairing_pop_up_allowlist">允许更多蓝牙设备显示连接弹窗</string>
     <string name="unlock_bluetooth_pairing_pop_up_allowlist_summary">连接时在超级岛和半屏卡片中显示电量</string>
     <string name="better_airpods_battery_and_announcements">允许使用 AirPods 完整功能</string>
-    <string name="better_airpods_battery_and_announcements_summary">包括降噪、入耳检测和电量。同时允许耳机播报所有应用的通知</string>
+    <string name="better_airpods_battery_and_announcements_summary">包括降噪、入耳检测和电量</string>
+    <string name="read_out_notifications_from_every_app">允许耳机播报所有应用的通知</string>
+    <string name="read_out_notifications_from_every_app_summary">屏幕亮着时也会播报。需要先在耳机设置里开启通知播报</string>
     <string name="unlock_auracast_broadcast_audio">显示 Auracast 音频广播开关</string>
     <string name="unlock_auracast_broadcast_audio_summary">用于发送和接收蓝牙音频广播，耳机也要支持</string>
     <string name="wireless_recording_and_cross_device_audio">蓝牙收音</string>
@@ -1589,6 +1607,7 @@
     <string name="run_saved">%1$s 已保存。到 GitHub 表单的「排错包」一栏上传这个文件。</string>
     <string name="run_save_first">要上传到 GitHub，请先保存到手机。</string>
     <string name="run_report_on_github">去 GitHub 反馈</string>
+    <string name="report_has_file">已有排错包，直接去 GitHub</string>
     <string name="run_exporting">正在整理…</string>
     <string name="run_export_failed">排错包生成失败</string>
     <string name="run_debug_summary">记下找不到的地方和被忽略的错误，查问题时再打开</string>
@@ -1628,10 +1647,14 @@
     <string name="import_damaged">备份里有 %1$s 项内容不对，会跳过</string>
     <string name="import_change">%1$s → %2$s</string>
     <string name="import_button">导入 %1$s 项</string>
+    <string name="apply_button">应用 %1$s 项</string>
+    <string name="restore_button">恢复 %1$s 项</string>
     <string name="import_excluded_icons">不移到左侧的图标</string>
     <string name="import_light_room">还可添加 %1$d 个光效，已选 %2$d 个。请取消勾选超出数量的光效后再导入。</string>
     <string name="import_others">HyperGO 的外观和其他应用设置</string>
     <string name="import_done">已导入 %1$s 项</string>
+    <string name="big_change_restored">已恢复 %1$s 项</string>
+    <string name="big_change_changed_since">大改之后你又改过，恢复会换掉现在的内容</string>
     <string name="log_search">搜索日志</string>
     <string name="log_filter_all">全部</string>
     <string name="log_filter_warnings">警告和错误</string>
@@ -1653,7 +1676,7 @@
     <string name="github_repository">GitHub 仓库</string>
     <string name="github_repository_summary">查看源码、版本和进展</string>
     <string name="report_problem">反馈问题</string>
-    <string name="report_problem_summary">打开 GitHub 表单，机型、版本和运行情况已自动填好，提交前可以改</string>
+    <string name="report_problem_summary">先导出排错包，再打开 GitHub 表单，机型、版本和运行情况会自动填好</string>
     <string name="suggest_feature">提建议</string>
     <string name="suggest_feature_summary">打开 GitHub 表单</string>
     <string name="no_browser">打不开网页，已复制链接</string>
@@ -1748,6 +1771,7 @@
 
     <!-- Shared -->
     <string name="list_separator">、</string>
+    <string name="clause_separator">，</string>
     <string name="undo">撤销</string>
     <string name="change_undone">已撤销</string>
     <string name="change_undone_more">已撤销，再上一次的更改也可以撤销</string>
@@ -1804,6 +1828,7 @@
     <string name="risk_signature_checks">系统会接受被修改或重新签名的安装包。恶意安装包可能顶替已安装的应用并读取其数据。请只安装来源可信的安装包，不需要时及时关闭。</string>
     <string name="risk_protected_apps">系统必需的应用也会变得可以卸载，删错可能导致手机无法开机。操作前请先备份数据。</string>
     <string name="risk_ota_validation">系统更新将不再检查所选安装包。机型不符或已损坏的包可能导致手机无法开机，刷入前请自行核对机型和版本。</string>
+    <string name="risk_other_model">系统更新会按你填写的机型查找更新。找到的更新包不适用于这部手机，安装后可能无法开机。仅用于查看，看完后请清空机型代号。</string>
     <string name="risk_older_patch">仅在手机显示的补丁日期被其他模块改过时使用。如果更新的安全补丁确实比手机现有的旧，安装后可能无法解锁手机里的数据，只能清除数据。更新前请先备份。</string>
     <string name="risk_thermal_limits">手机发热时系统不再降频或关闭应用，机身可能明显变烫，电池老化也会加快。使用时请留意温度。</string>
     <string name="risk_fixed_debug_port">同一网络中的任何设备都可以尝试连接调试端口。请只在可信网络中使用，用完后关闭。</string>
@@ -1838,6 +1863,7 @@
 
     <!-- Presets -->
     <string name="preset_applied">已应用：%1$s</string>
+    <string name="preset_already_applied">「%1$s」里的设置已经都是这样了</string>
     <string name="item_replaced">已替换：%1$s</string>
     <string name="item_removed">已移除：%1$s</string>
     <string name="show_icons_hidden">显示的图标（已隐藏 %1$s 个）</string>
@@ -2053,6 +2079,7 @@
     <string name="cc_layout_entry_summary">移动卡片、改大小，把几个开关装进一张卡片</string>
     <string name="cc_layout_on">自定义控制中心布局</string>
     <string name="cc_layout_on_summary">只在竖屏生效。横屏和编辑磁贴时用系统排列</string>
+    <string name="cc_layout_replaces">现在由「%1$s」决定布局，打开这一项会关掉它</string>
     <string name="cc_layout_preview">布局</string>
     <string name="cc_layout_help">点按卡片改大小，长按后拖动。小磁贴按系统顺序填满空格</string>
     <string name="cc_layout_drag">选择卡片</string>
@@ -2109,7 +2136,7 @@
     <string name="fused_sample_performance">狂暴模式</string>
     <string name="fused_performance_color">狂暴模式时外圈变色</string>
     <string name="fused_performance_color_value">狂暴模式外圈颜色</string>
-    <string name="shade_date_format">通知中心日期格式</string>
+    <string name="shade_date_format">居中时的日期</string>
     <string name="five_ga_style">自定义 5GA 的 A</string>
     <string name="five_ga_summary">单独调整 5GA、5G-A 中的 A，保留 5G 原有样式</string>
     <string name="five_ga_size">A 的字号</string>
@@ -2285,6 +2312,7 @@
     <string name="fly_outside_hint">拖小以后就是自由小窗，不会被关闭</string>
     <string name="fly_tools">长按小窗横条显示工具</string>
     <string name="fly_tools_hint">可静音、恢复默认大小、收到边缘、变迷你或全屏</string>
+    <string name="fly_scale_for">从边角、侧边索引和轻量打开的小窗</string>
     <string name="fly_scale">初始小窗比例</string>
     <string name="fly_style">外观与动效</string>
     <string name="fly_icon">应用图标大小</string>
@@ -2636,10 +2664,15 @@
     <string name="alive_auto_gone">不能使用，请更改</string>
     <string name="rule_paused">已暂停</string>
     <string name="rule_paused_page">「%1$s」开启时，这一页的设置不起作用。关闭它后自动恢复</string>
-    <string name="rule_paused_rows">「%1$s」开启时，以下设置不起作用：%2$s。关闭它后自动恢复</string>
+    <string name="rule_paused_grey">「%1$s」开启时，这一页变灰的设置不起作用。关闭它后自动恢复</string>
+    <string name="rule_paused_row">「%1$s」开启时不起作用</string>
+    <string name="rule_paused_count">%1$d 项不起作用</string>
+    <string name="rule_affected">受影响的设置</string>
     <string name="rule_open">去设置</string>
     <string name="rule_will_pause">以下设置会暂停</string>
     <string name="rule_will_pause_line">%1$s：由「%2$s」接管</string>
+    <string name="other_turned_off">已关闭「%1$s」</string>
+    <string name="rule_will_pause_line_off">%1$s：「%2$s」关着</string>
     <string name="preset_turns_off">「%1$s」会接管并关闭：</string>
     <string name="notif_icon_look">通知图标样式</string>
     <string name="notif_icon_look_summary">「单色」用应用自带的状态栏图标。「完美通知图标」用 Flyme 画好的图标，需要先下载</string>
@@ -2647,11 +2680,23 @@
     <string name="notif_icon_look_plain">单色</string>
     <string name="cc_flyme_in_use">Flyme 控制中心已开启，此项不生效</string>
     <string name="rule_included">已包含</string>
-    <string name="rule_included_rows">「%1$s」已经包含：%2$s，不用单独设置</string>
+    <string name="rule_included_row">「%1$s」已经包含这一项</string>
+    <string name="rule_included_count">%1$d 项已经包含</string>
     <string name="rule_partial">部分生效</string>
-    <string name="rule_clock_segments">「%1$s」开启时，以下设置只影响下拉后的时钟：%2$s</string>
-    <string name="rule_icon_order">「%1$s」开启时，图标位置由双排布局决定。以下设置只对没有单独摆放的图标有效：%2$s</string>
+    <string name="rule_partial_row">「%1$s」开启时只有一部分起作用</string>
+    <string name="rule_partial_count">%1$d 项部分生效</string>
+    <string name="rule_clock_segments">「%1$s」开启时只影响下拉后的时钟</string>
+    <string name="rule_clock_count">%1$d 项只影响下拉后的时钟</string>
+    <string name="rule_icon_order">图标位置由「%1$s」决定，这里只对没有单独摆放的图标有效</string>
     <string name="rule_repeated">内容重复</string>
-    <string name="rule_repeated_rows">「%1$s」里也有同样的内容：%2$s</string>
+    <string name="rule_repeated_row">「%1$s」里也有同样的内容</string>
+    <string name="rule_needs">需要先打开「%1$s」</string>
+    <string name="rule_battery_control_center">现在的「%1$s」用不到它，只影响控制中心</string>
+    <string name="rule_battery_status_bar">现在的「%1$s」用不到它，只影响状态栏</string>
+    <string name="rule_centered_date">已经填了「%1$s」，通知中心以它为准</string>
+    <string name="rule_icon_off">「显示的图标」里的「%1$s」关着，这里的设置看不到效果。打开它后自动恢复</string>
+    <string name="rule_icon_off_grey">「显示的图标」里的「%1$s」关着，这一页变灰的设置看不到效果。打开它后自动恢复</string>
+    <string name="rule_icon_off_status_bar">「显示的图标」里的「%1$s」在状态栏关着，这里只影响控制中心</string>
+    <string name="rule_icon_off_status_bar_except">「显示的图标」里的「%1$s」在状态栏关着，这一页只影响控制中心，以下除外：%2$s</string>
     <string name="font_weight_elsewhere">在「%1$s」里调整</string>
 </resources>

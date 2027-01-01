@@ -7,6 +7,7 @@ import com.eggfine.hypergo.ui.designsystem.PageNotice
 import com.eggfine.hypergo.ui.designsystem.PageProblem
 import com.eggfine.hypergo.ui.designsystem.LocalPageNotices
 import com.eggfine.hypergo.ui.designsystem.LocalRowNotes
+import com.eggfine.hypergo.ui.designsystem.LocalRowRules
 import com.eggfine.hypergo.ui.designsystem.mostUrgent
 import com.eggfine.hypergo.ui.catalog.SettingRules
 import com.eggfine.hypergo.ui.catalog.SettingCatalog
@@ -114,10 +115,10 @@ internal fun SubPageBody(
 ) {
     val resources = LocalResources.current
     val rules = remember(subPage, state.config, resources) {
-        SettingRules.noticesOn(subPage, state.config).map { (rule, rows) ->
+        SettingRules.noticesOn(subPage, state.config).filter { (rule, rows) -> rule.isAboutPage(rows) }.map { (rule) ->
             PageNotice(
                 title = resources.getString(rule.effect.labelRes),
-                text = rule.notice(resources, rows),
+                text = rule.notice(resources, state.config),
                 buttonText = resources.getString(R.string.rule_open),
                 onClick = { viewModel.openSetting(rule.owner) }
             )
@@ -130,7 +131,8 @@ internal fun SubPageBody(
     CompositionLocalProvider(
         LocalPageNotices provides notices,
         LocalRowNotes provides notInstalledRows(subPage, state),
-        LocalOpenSetting provides { page, title -> SettingCatalog.find(page, title, null, null)?.let(viewModel::openSetting) }
+        LocalRowRules provides rememberRowRules(subPage, state.config, viewModel::openSetting),
+        LocalOpenSetting provides { page, title -> SettingCatalog.findChanged(page, title, state.config)?.let(viewModel::openSetting) }
     ) {
         PageBody(subPage, state, innerPadding, contentModifier, viewModel, requestFileImport)
     }
@@ -540,10 +542,12 @@ private fun PageBody(
         HyperGoSubPage.WIRELESS_DEBUGGING -> {
             val wifiStaticIpState by viewModel.wifiStaticIpState.collectAsStateWithLifecycle()
             val wirelessAdbBusy by viewModel.wirelessAdbBusy.collectAsStateWithLifecycle()
+            val staticIpResult by viewModel.staticIpResult.collectAsStateWithLifecycle()
             WirelessDebuggingPage(
                 config = state.system,
                 wifiStaticIpState = wifiStaticIpState,
                 wirelessAdbBusy = wirelessAdbBusy,
+                staticIpResult = staticIpResult,
                 contentPadding = innerPadding,
                 modifier = contentModifier,
                 onUpdate = viewModel::updateSystem,
@@ -551,7 +555,8 @@ private fun PageBody(
                 onToggleFixedTcpPort = viewModel::setFixedTcpPortEnabled,
                 onUpdateFixedTcpPortNumber = viewModel::updateFixedTcpPortNumber,
                 onApplyWifiStaticIp = viewModel::applyCurrentWifiStaticIp,
-                onRestoreWifiDhcp = viewModel::restoreCurrentWifiDhcp
+                onRestoreWifiDhcp = viewModel::restoreCurrentWifiDhcp,
+                onForgetStaticIpResult = viewModel::forgetStaticIpResult
             )
         }
 

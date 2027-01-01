@@ -227,7 +227,8 @@ class SettingContractTest {
 
         /** What only older versions of HyperGO stored. */
         val ONLY_READ = mapOf(
-            "mdev_title_gradient" to "became the effect of the title in mdev_look"
+            "mdev_title_gradient" to "became the effect of the title in mdev_look",
+            PrefKeys.MOBILE_HIDE_NO_SIM to "became one of the icons in sb_icon_hide_sb and sb_icon_hide_cc"
         )
 
         /** Properties of the settings that nobody can change. */

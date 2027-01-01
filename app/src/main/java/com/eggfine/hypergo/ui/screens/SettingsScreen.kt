@@ -43,6 +43,7 @@ fun SettingsScreen(
     onExportBackup: () -> Unit,
     onShareSettings: () -> Unit,
     onImportBackup: () -> Unit,
+    onOpenBigChange: () -> Unit,
     onResetStatusBarConfig: () -> Unit,
     onResetAllConfig: () -> Unit
 ) {
@@ -160,6 +161,14 @@ fun SettingsScreen(
         item(key = "settings_backup") {
             HyperGoSectionTitle(stringResource(R.string.backup_and_reset))
             HyperGoCard {
+                state.bigChange?.let { change ->
+                    HyperGoActionItem(
+                        title = stringResource(R.string.before_big_change),
+                        summary = change.describe(LocalContext.current),
+                        onClick = onOpenBigChange
+                    )
+                    HyperGoDivider()
+                }
                 HyperGoActionItem(
                     title = stringResource(R.string.page_share_settings),
                     summary = stringResource(R.string.page_share_settings_summary),
@@ -194,7 +203,7 @@ fun SettingsScreen(
     HyperGoConfirmDialog(
         show = showResetSbConfirm,
         title = stringResource(R.string.reset_status_bar_settings),
-        message = stringResource(R.string.reset_status_bar_message),
+        message = stringResource(R.string.reset_status_bar_message) + "\n\n" + stringResource(R.string.reset_can_be_restored),
         confirmText = stringResource(R.string.reset),
         dismissText = stringResource(R.string.cancel),
         isDestructive = true,
@@ -208,7 +217,7 @@ fun SettingsScreen(
     HyperGoConfirmDialog(
         show = showResetAllConfirm,
         title = stringResource(R.string.reset_all_settings),
-        message = stringResource(R.string.reset_all_message),
+        message = stringResource(R.string.reset_all_message) + "\n\n" + stringResource(R.string.reset_can_be_restored),
         confirmText = stringResource(R.string.reset_all),
         dismissText = stringResource(R.string.cancel),
         isDestructive = true,

@@ -35,10 +35,11 @@ import org.json.JSONObject
  *    - `com.xiaomi.bluetooth.modules.airlibrary.db.AirLocalStorage.isFeatureSupport(Context, BluetoothDevice, String)`
  *      and `com.xiaomi.bluetooth.modules.airlibrary.utils.Config` (`isSupportBasicNoise`,
  *      `isSupportConnectL2cap`, `isSupportEarDetection`): unlocks ANC, ear detection, and L2CAP features.
+ * 3. `connectAudio.btReadAllNotifications`:
  *    - `com.android.bluetooth.ble.app.headset.notificationtalk.MiHeadsetNotificationListener`:
  *      unlocks screen-on headset notification read-aloud and removes per-app whitelist filtering while respecting the user's
  *      `notificationTalkSwitch` toggle.
- * 3. `connectAudio.btUnlockAuracast`:
+ * 4. `connectAudio.btUnlockAuracast`:
  *    - `com.android.bluetooth.ble.app.headset.MiuiLeAudioManager.isLeAudioSupported(Context)`: returns `true`
  *      and caches `mLeAudioSupport = 10`.
  *    - `com.android.bluetooth.ble.app.headset.MiuiLeAudioStateManager.checkDeviceSupportLEAudio(BluetoothDevice)`:
@@ -57,6 +58,7 @@ class BluetoothExtensionHookStrategy : HookStrategy {
         val ca = config.system.connectAudio
         return ca.btUnlockIslandPopupWhitelist ||
             ca.btEnhanceAirPodsAndHeadset ||
+            ca.btReadAllNotifications ||
             ca.btUnlockAuracast
     }
 
@@ -73,6 +75,9 @@ class BluetoothExtensionHookStrategy : HookStrategy {
         }
         if (ca.btEnhanceAirPodsAndHeadset) {
             installAirPodsAndHeadsetHooks(module, classLoader, config, handles)
+        }
+        if (ca.btReadAllNotifications) {
+            installReadAllNotificationsHooks(module, classLoader, config, handles)
         }
         if (ca.btUnlockAuracast) {
             installAuracastHooks(module, classLoader, config, handles)
@@ -276,11 +281,18 @@ class BluetoothExtensionHookStrategy : HookStrategy {
                 }
             }
         }
+    }
 
-        // 4. MiHeadsetNotificationListener: screen-on read-aloud + all-app notification talk list
+    private fun installReadAllNotificationsHooks(
+        module: XposedModule,
+        classLoader: ClassLoader,
+        config: HookConfigStore,
+        handles: MutableList<XposedInterface.HookHandle>
+    ) {
+        // MiHeadsetNotificationListener: screen-on read-aloud + all-app notification talk list
         BluetoothTargets.isScreenOn.find(classLoader)?.let { m ->
             ReflectHelper.hookSafe(module, "${id}_notif_talk_screen_on", m) { chain ->
-                if (!config.moduleEnabled || !config.system.connectAudio.btEnhanceAirPodsAndHeadset) {
+                if (!config.moduleEnabled || !config.system.connectAudio.btReadAllNotifications) {
                     return@hookSafe chain.proceed()
                 }
                 false
@@ -291,7 +303,7 @@ class BluetoothExtensionHookStrategy : HookStrategy {
         val readPrefMethod = BluetoothTargets.readSetting.find(classLoader)
         if (dispatchMethod != null && readPrefMethod != null) {
             ReflectHelper.hookSafe(module, "${id}_notif_talk_dispatch", dispatchMethod) { chain ->
-                if (!config.moduleEnabled || !config.system.connectAudio.btEnhanceAirPodsAndHeadset) {
+                if (!config.moduleEnabled || !config.system.connectAudio.btReadAllNotifications) {
                     return@hookSafe chain.proceed()
                 }
                 val pkg = chain.args.getOrNull(0) as? String
@@ -305,7 +317,7 @@ class BluetoothExtensionHookStrategy : HookStrategy {
 
             ReflectHelper.hookSafe(module, "${id}_notif_talk_applist", readPrefMethod) { chain ->
                 val orig = chain.proceed()
-                if (!config.moduleEnabled || !config.system.connectAudio.btEnhanceAirPodsAndHeadset) {
+                if (!config.moduleEnabled || !config.system.connectAudio.btReadAllNotifications) {
                     return@hookSafe orig
                 }
                 val key = chain.args.getOrNull(0) as? String

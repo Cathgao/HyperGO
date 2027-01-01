@@ -18,6 +18,8 @@
     <string name="search_kw_clock_zero">小时前导补零 前导0 09 hh 时钟 小时补零</string>
     <string name="search_kw_clock_ampm">上午 下午 am pm 12小时 十二小时 时钟</string>
     <string name="search_kw_clock_geek">时钟极客格式串 自定义格式 日期 星期 双排时钟 通知中心大时钟 控制中心日期 simpledateformat 极客模式</string>
+    <string name="search_kw_clock_date_format">日期格式</string>
+    <string name="search_kw_shade_date_format">农历 通知中心日期格式</string>
     <string name="search_kw_clock_fix_color">时钟反色 颜色 深色 浅色 白底黑字 修复深浅色异常</string>
     <string name="search_kw_clock_size">时钟字号 大小 内边距 间距 padding 行距 双排对齐</string>
     <string name="search_kw_font_vf">全局可变字体与字重 粗细 misans vf wght ttf otf 运营商字重 电量字重 网速字重 启用可变字体</string>
@@ -102,7 +104,8 @@
     <string name="search_kw_hai_aivs_folder">aivs 小爱缓存目录 垃圾文件夹 重定向 重定向根目录 缓存文件夹</string>
     <string name="search_kw_hai_xiaoai_search_url">小爱搜索 自定义搜索引擎 google bing 超级小爱自定义搜索 URL</string>
     <string name="search_kw_con_bt_island">蓝牙弹窗 蓝牙超级岛 快连白名单 bluetooth 解除蓝牙快连超级岛弹窗白名单</string>
-    <string name="search_kw_con_bt_airpods">airpods 苹果耳机 蓝牙耳机电量 语音播报 响铃查找 增强 电量识别 耳机播报</string>
+    <string name="search_kw_con_bt_airpods">airpods 苹果耳机 蓝牙耳机电量 响铃查找 增强 电量识别 降噪 入耳检测</string>
+    <string name="search_kw_con_bt_read_notifs">蓝牙耳机 语音播报 耳机播报 通知播报 消息播报</string>
     <string name="search_kw_con_bt_auracast">auracast le audio 广播音频 蓝牙音频共享 解锁</string>
     <string name="search_kw_con_bt_dist_audio">蓝牙麦克风 相机蓝牙收音 跨端音频流转 distaudio 开放全机型蓝牙收音</string>
     <string name="search_kw_con_carwith_apps">carwith 车载互联 车机投屏 全应用投屏 carlink 解除车机全应用投屏白名单</string>
@@ -134,7 +137,7 @@
     <string name="search_kw_upd_block">系统更新 更新弹窗 自动下载 防更新 屏蔽新版本弹窗</string>
     <string name="search_kw_upd_sota">sota xms 静默更新 系统组件更新 拦截 静默组件更新</string>
     <string name="search_kw_upd_sota_filter">sota 细粒度 包名过滤 指定包 静默更新屏蔽 仅屏蔽指定应用的</string>
-    <string name="search_kw_upd_mod_device">机型伪装 mod_device pandora 版本检测 伪装机型代号</string>
+    <string name="search_kw_upd_mod_device">机型伪装 mod_device pandora 版本检测 伪装机型代号 其他机型</string>
     <string name="search_kw_upd_spoof_android">系统更新 伪装android版本 android17 版本号伪装</string>
     <string name="search_kw_upd_spoof_os">系统更新 伪装hyperos版本 xms版本 澎湃版本伪装 版本号</string>
     <string name="search_kw_dl_block_xldir">下载管理 xldownload 迅雷缓存目录 文件夹 垃圾目录 downloads 阻止创建</string>
@@ -145,7 +148,8 @@
     <string name="search_kw_brw_simple_header">浏览器 简洁版 主页顶栏 天气栏 顶部导航 小米浏览器 隐藏简洁版主页顶栏</string>
     <string name="search_kw_brw_search_sel">浏览器 搜索精选 热搜推荐 开关恢复 小米浏览器</string>
     <string name="search_kw_brw_client_hints">浏览器 ua useragent client hints 桌面版 电脑版 useragentdata 小米浏览器 时同步更新</string>
-    <string name="search_kw_brw_back_blacklist">浏览器 返回键劫持 网址拦截 黑名单 安全网址 小米浏览器 修复返回键 禁用网址黑名单</string>
+    <string name="search_kw_brw_back_blacklist">浏览器 网址拦截 黑名单 安全网址 钓鱼 小米浏览器 禁用网址黑名单</string>
+    <string name="search_kw_brw_back_key">浏览器 返回键劫持 小米浏览器 修复返回键 返回手势</string>
     <string name="search_kw_brw_debug_pre">浏览器 debug 调试菜单 预发环境 开发者选项 小米浏览器 启用旧版 预发切换入口</string>
     <string name="search_kw_thm_splash_ads">主题壁纸 个性主题 thememanager 开屏广告 去广告 推广横幅 跳过开屏 去除主题壁纸广告</string>
     <string name="search_kw_thm_guest_limit">主题壁纸 未登录 游客 免登录 10次限制 免费下载 未登录突破免费资源下载限制</string>
@@ -177,14 +181,16 @@
     <string name="search_kw_sec_mitrust">mitrustservice trustservice 硬件安全 状态上报 云控 遥测 拦截</string>
     <string name="search_kw_sec_analytics">analytics onetrack 遥测 统计 埋点 隐私 云控 拦截小米分析</string>
     <string name="search_kw_sec_countdown">倒计时 5秒 10秒 高危 确认 adb root 模拟点击 无障碍 手机管家 自动勾选 跳过高危确认 5s 10s</string>
-    <string name="search_kw_sec_usb_a11y">usb安装 adb装包 无障碍保活 无障碍被关 账号验证 跳过 安装拦截 无障碍查杀</string>
+    <string name="search_kw_sec_usb_a11y">usb安装 adb装包 账号验证 跳过 安装拦截</string>
+    <string name="search_kw_sec_keep_a11y">无障碍保活 无障碍被关 无障碍查杀</string>
     <string name="search_kw_sec_chain_dialog">链式启动 想要打开 跳转弹窗 二次确认 拦截应用链式启动确认弹窗</string>
     <string name="search_kw_sec_malware_notif">恶意应用 风险应用 通知 弹窗 联网拦截 禁止发送</string>
     <string name="search_kw_sec_report_btn">举报 应用详情 按钮 移除 移除应用信息页</string>
     <string name="search_kw_sec_score_100">手机管家 安全得分 100分 满分 一键优化 体检分数 锁定安全得分</string>
     <string name="search_kw_sec_clean_home">手机管家 首页卡片 大家都在用 推荐功能 红点 净化 净化首页推荐卡片 去广告</string>
     <string name="search_kw_sec_skip_splash">手机管家 启动屏 开屏动画 过渡页 直达首页 跳过手机管家启动屏 去广告</string>
-    <string name="search_kw_sec_sidebar_toolbox">全局侧边栏 游戏加速 视频工具箱 温控解除 securityadd 净化侧边栏 游戏视频工具箱 去广告</string>
+    <string name="search_kw_sec_sidebar_toolbox">全局侧边栏 游戏加速 视频工具箱 securityadd 净化侧边栏 游戏视频工具箱 去广告</string>
+    <string name="search_kw_sec_video_heat">视频工具箱 温控解除 温度限制 发热</string>
     <string name="search_kw_sec_app_info_geek">应用详情 apk路径 uid minsdk targetsdk 点击图标启动 应用信息页极客详情 点击启动</string>
     <string name="search_kw_sec_sys_app_net">系统应用断网 系统应用省电 联网控制 开放系统应用联网 省电控制</string>
     <string name="search_kw_sec_bubble_wl">气泡通知 悬浮气泡 对话气泡 白名单 手机管家 解除气泡通知应用白名单</string>

@@ -4,9 +4,6 @@
     <string name="tab_home">Start</string>
     <string name="tab_settings">Einstellungen</string>
     <string name="tab_about">Info</string>
-    <string name="apply_named">„%1$s“ anwenden</string>
-    <string name="preset_confirm_message">%1$s.\n\nAktiviert die empfohlenen Einstellungen, alle anderen bleiben unverändert.</string>
-    <string name="apply_preset">Anwenden</string>
     <string name="cancel">Abbrechen</string>
     <string name="restart_confirm_message">„%1$s“ jetzt ausführen? Nicht gespeicherte Daten in anderen Apps können verloren gehen.</string>
     <string name="run_now">Jetzt ausführen</string>
@@ -51,9 +48,11 @@
     <string name="dynamic_island_preset">Dynamic-Island-Stil</string>
     <string name="dynamic_island_preset_summary">Zeigt HyperIsland dauerhaft an und nutzt Signal- und Wi-Fi-Symbole im iOS-Stil</string>
     <string name="hyperos_4_flagship_connectivity_preset">Systemlimits aufheben</string>
-    <string name="hyperos_4_flagship_connectivity_preset_summary">Rückdisplay, HyperIsland, XiaoAi, Bluetooth, Auto- und geräteübergreifende Funktionen unterstützen mehr Apps</string>
+    <string name="hyperos_4_flagship_connectivity_preset_summary">Rückdisplay, HyperIsland, XiaoAi, Bluetooth, Auto- und geräteübergreifende Funktionen unterstützen mehr Apps. Blendet außerdem KI-Wasserzeichen aus, schaltet die Taschenlampe beim Öffnen ihres Panels ein und erlaubt das Aufzeichnen von Internetanrufen</string>
     <string name="clean_and_quiet_preset">Aufgeräumt und werbefrei</string>
-    <string name="clean_and_quiet_preset_summary">Blendet Werbung in System-Apps aus. Schaltet auch Risikoprüfungen bei der Installation, Warnungen vor schädlichen Apps und stille Updates von Systemkomponenten aus</string>
+    <string name="clean_and_quiet_preset_summary">Blendet Werbung und Empfehlungen in System-Apps aus und ändert sonst nichts</string>
+    <string name="free_install_preset">Weniger Hürden beim Installieren</string>
+    <string name="free_install_preset_summary">Apps werden ohne Scan, Sperre, Countdown oder Mengenlimit installiert. USB-Installationen und das Öffnen anderer Apps brauchen keine Bestätigung, Sicherheitsprüfungen, Warnungen vor schädlichen Apps und die Schaltfläche zum Melden werden ausgeblendet. Verhindert außerdem Update-Hinweise, stille Updates, Symbolwechsel des App Store und das Erfassen von Nutzungsdaten und Installationen und räumt die Ansichten für Installation, Downloads und Teilen auf</string>
     <string name="power_user_status_bar_preset">Detaillierte Statusleiste</string>
     <string name="power_user_status_bar_preset_summary">Zeigt Sekunden, aktuelle Datenrate und Akkuinfos an</string>
     <string name="page_icon_arrangement">Symbolanordnung</string>
@@ -194,6 +193,7 @@
     <string name="imported_kb">Importiert (%1$s KB)</string>
     <string name="framework_not_connected_nothing_was_written">Framework nicht verbunden. Es wurde nichts geschrieben</string>
     <string name="import_failed">Import fehlgeschlagen</string>
+    <string name="import_failed_retry">Import fehlgeschlagen. Bitte die Datei noch einmal auswählen</string>
     <string name="root_manager_open_failed">Root-Manager konnte nicht geöffnet werden. Manuell öffnen und HyperGO den Zugriff erlauben</string>
     <string name="restarted_launcher">Neu gestartet: %1$s. Falls das Modul gerade aktualisiert wurde, zusätzlich einmal einen Soft-Reboot ausführen</string>
     <string name="restarted_scope">Neu gestartet: %1$s</string>
@@ -409,11 +409,17 @@
     <string name="framework_unbound">Nicht verbunden</string>
     <string name="state_off_closed">Aus</string>
     <string name="backup_and_reset">Sichern und zurücksetzen</string>
+    <string name="before_big_change">Zurück vor die letzte große Änderung</string>
+    <string name="before_preset">%1$s, vor dem Anwenden von „%2$s“</string>
+    <string name="before_import">%1$s, vor dem Importieren von Einstellungen</string>
+    <string name="before_reset_status_bar">%1$s, vor dem Zurücksetzen der Statusleiste</string>
+    <string name="before_reset_all">%1$s, vor dem Zurücksetzen aller Einstellungen</string>
     <string name="reset_status_bar_settings">Statusleiste zurücksetzen</string>
     <string name="reset_all_settings">Alle Einstellungen zurücksetzen</string>
     <string name="reset_status_bar_message">Alle Einstellungen der Statusleiste werden sofort auf die Standardwerte zurückgesetzt.</string>
     <string name="reset">Zurücksetzen</string>
     <string name="reset_all_message">Alle Einstellungen für Statusleiste, System und Apps werden auf die Standardwerte zurückgesetzt. Deine Vorlagen für „Mein Gerät“, deine Lichter und Alive-Hintergründe sowie importierte Schriften und Bilder bleiben erhalten.</string>
+    <string name="reset_can_be_restored">Deine jetzigen Einstellungen bleiben bis zur nächsten großen Änderung gespeichert. Unter „Sichern und zurücksetzen“ kannst du zu ihnen zurück.</string>
     <string name="reset_all">Alle zurücksetzen</string>
 
     <!-- About screen -->
@@ -661,7 +667,7 @@
     <string name="patterns">Formate</string>
     <string name="status_bar_time">Uhrzeit in der Statusleiste</string>
     <string name="large_notification_shade_clock">Große Uhr der Benachrichtigungsleiste</string>
-    <string name="date_format">Datumsformat</string>
+    <string name="date_format">Datum in der Benachrichtigungsleiste</string>
     <string name="date_pattern_hint">EEE, d. MMM</string>
     <string name="landscape_time">Uhrzeit im Querformat</string>
     <string name="control_center_date">Datum im Kontrollzentrum</string>
@@ -815,6 +821,8 @@
     <string name="general_rules">Allgemein</string>
     <string name="ignore_system_icon_hiding">Vom System ausgeblendete Symbole anzeigen</string>
     <string name="ignore_system_icon_hiding_summary">HyperOS blendet standardmäßig den Wecker sowie verbundene Smartphones, Tablets, Computer, TVs, Autos, Lautsprecher, Brillen und Kameras aus</string>
+    <string name="icon_hidden_by_system">Vom System ausgeblendet. Zum Anzeigen tippen</string>
+    <string name="setting_was_turned_on">„%1$s“ ist jetzt eingeschaltet</string>
     <string name="maximum_notification_icons">Max. Benachrichtigungssymbole</string>
     <string name="notif_icons_off">Das System zeigt keine Benachrichtigungssymbole</string>
     <string name="notif_icons_off_summary">Die folgenden Einstellungen dafür wirken deshalb nicht. Tippen, um die Systemeinstellungen zu öffnen, dann unter „Symbolanzeige anpassen“ die „Anzahl der angezeigten Benachrichtigungssymbole“ ändern.</string>
@@ -907,7 +915,8 @@
     <string name="block_silent_sota_component_updates_summary">System-Apps werden nicht mehr im Hintergrund aktualisiert und erhalten auch die enthaltenen Fehlerbehebungen nicht</string>
     <string name="filter_sota_by_package_name">Stille Updates nur für ausgewählte Apps blockieren</string>
     <string name="filter_sota_by_package_name_hint">Gilt, wenn der Schalter darüber aus ist</string>
-    <string name="version_check_spoofing">Versionsdaten für die Update-Suche</string>
+    <string name="version_check_spoofing">Updates für andere Modelle ansehen</string>
+    <string name="version_check_spoofing_summary">Nur zum Nachsehen. Keine Pakete für andere Modelle installieren</string>
     <string name="spoof_device_codename_mod_device">Geräte-Codename anpassen</string>
     <string name="spoof_device_codename_mod_device_hint">Leer lassen für den eigenen Codenamen, z. B. pandora</string>
     <string name="spoof_android_version">Android-Version anpassen</string>
@@ -939,7 +948,9 @@
     <string name="skip_5_s_10_s_high">Countdown bei riskanten Aktionen ausblenden</string>
     <string name="skip_5_s_10_s_high_summary">Keine Wartezeit von 5 bis 10 Sekunden beim Erlauben von Bedienungshilfen, USB-Debugging und Ähnlichem</string>
     <string name="skip_usb_install_blocking_and_accessibility">USB-Installationen ohne Bestätigung erlauben</string>
-    <string name="skip_usb_install_blocking_and_accessibility_summary">Auch kein Xiaomi-Konto nötig. Verhindert außerdem, dass das System eingeschaltete Bedienungshilfen wieder ausschaltet</string>
+    <string name="skip_usb_install_blocking_and_accessibility_summary">Auch kein Xiaomi-Konto nötig</string>
+    <string name="keep_accessibility_services_on">Bedienungshilfen eingeschaltet lassen</string>
+    <string name="keep_accessibility_services_on_summary">Das System schaltet die von dir aktivierten Dienste nicht mehr aus</string>
     <string name="block_app_launch_confirmation_dialogs">Rückfragen beim Öffnen anderer Apps ausblenden</string>
     <string name="block_app_launch_confirmation_dialogs_summary">Keine Nachfrage mehr, wenn eine App eine andere öffnet</string>
     <string name="block_malicious_app_found_notifications">Hinweise „Schädliche App gefunden“ ausblenden</string>
@@ -960,9 +971,11 @@
     <string name="show_5g_toggle_in_mobile_data_detail_summary">Kachel „Mobile Daten“ im Kontrollzentrum gedrückt halten, um 5G für beide SIMs umzuschalten</string>
     <string name="dashboard_5g">5G verwenden</string>
     <string name="clean_up_sidebar_game_and_video">Werbung in Seitenleiste und Spiele-Toolbox ausblenden</string>
-    <string name="clean_up_sidebar_game_and_video_summary">Umfasst App-Empfehlungen und Werbung des Spielecenters. Hebt auch das Temperaturlimit der Video-Toolbox auf</string>
+    <string name="clean_up_sidebar_game_and_video_summary">Umfasst App-Empfehlungen und Werbung des Spielecenters</string>
     <string name="advanced_app_info_and_tap_launch">Mehr Details in den App-Infos anzeigen</string>
     <string name="advanced_app_info_and_tap_launch_summary">Umfasst APK-Pfad, UID und SDK-Versionen. Tippen auf das Symbol öffnet die App</string>
+    <string name="lift_video_toolbox_temperature_limit">Temperaturlimit der Video-Toolbox aufheben</string>
+    <string name="lift_video_toolbox_temperature_limit_summary">Ihre Funktionen bleiben auch bei warmem Gerät verfügbar. Das Gerät kann heißer werden</string>
     <string name="network_and_power_control_system_apps">Netzwerk- und Akkulimits für System-Apps erlauben</string>
     <string name="network_and_power_control_system_apps_summary">Mobile Daten, Wi-Fi und Energiesparen im Hintergrund lassen sich auch für System-Apps einstellen</string>
     <string name="unlock_bubble_notification_allowlist">Bubbles für alle Apps erlauben</string>
@@ -1130,6 +1143,7 @@
     <string name="back_gesture_area_and_haptics">Zurück-Geste</string>
     <string name="small_screen">Kleiner Bildschirm für eine Hand</string>
     <string name="small_screen_summary">Auf der Gestenleiste nach unten wischen, um den Bildschirm in eine Ecke zu verkleinern. Daneben tippen, um zurückzukehren</string>
+    <string name="small_screen_replaces">„%1$s“ nutzt diese Geste gerade und wird ausgeschaltet, wenn du dies einschaltest</string>
     <string name="small_screen_side">Ecke</string>
     <string name="small_screen_side_follow">Wo gewischt wird</string>
     <string name="small_screen_side_follow_summary">Links wischen für die linke Ecke, rechts für die rechte. Auf der anderen Seite wischen, um ihn zu verschieben</string>
@@ -1216,7 +1230,9 @@
     <string name="sync_client_hints_when_switching_ua">Geräteinfos beim Wechsel zur Desktop-Ansicht angleichen</string>
     <string name="sync_client_hints_when_switching_ua_summary">Websites fallen nicht mehr auf die Mobilversion zurück, weil sie ein Smartphone erkennen</string>
     <string name="fix_back_button_and_disable_url">Vom Browser blockierte Webadressen erlauben</string>
-    <string name="fix_back_button_and_disable_url_summary">Der Browser warnt nicht mehr vor Phishing-Seiten, daher ist Vorsicht geboten. Behebt auch, dass die Zurück-Taste manchmal nicht reagiert</string>
+    <string name="fix_back_button_and_disable_url_summary">Der Browser warnt nicht mehr vor Phishing-Seiten, daher ist Vorsicht geboten</string>
+    <string name="fix_browser_back_button">Zurück-Taste im Browser reparieren</string>
+    <string name="fix_browser_back_button_summary">Behebt, dass der erste Druck manchmal nichts bewirkt</string>
     <string name="enable_legacy_debug_and_staging_menu">Debug-Menü des Browsers anzeigen</string>
     <string name="enable_legacy_debug_and_staging_menu_summary">Für die Fehlersuche auf Webseiten. Umfasst den Wechsel zur Testumgebung</string>
     <string name="skip_splash_screen_and_remove_themes">Werbung in „Designs“ ausblenden</string>
@@ -1399,7 +1415,9 @@
     <string name="unlock_bluetooth_pairing_pop_up_allowlist">Verbindungs-Pop-ups für mehr Bluetooth-Geräte erlauben</string>
     <string name="unlock_bluetooth_pairing_pop_up_allowlist_summary">Zeigt beim Verbinden den Akkustand in HyperIsland und auf einer Karte in halber Bildschirmhöhe</string>
     <string name="better_airpods_battery_and_announcements">Alle AirPods-Funktionen erlauben</string>
-    <string name="better_airpods_battery_and_announcements_summary">Umfasst Geräuschkontrolle, Ohrerkennung und Akkustände. Lässt Headsets außerdem Benachrichtigungen aller Apps vorlesen</string>
+    <string name="better_airpods_battery_and_announcements_summary">Umfasst Geräuschkontrolle, Ohrerkennung und Akkustände</string>
+    <string name="read_out_notifications_from_every_app">Benachrichtigungen aller Apps vorlesen</string>
+    <string name="read_out_notifications_from_every_app_summary">Auch bei eingeschaltetem Display. Zuerst das Vorlesen in den Einstellungen des Headsets einschalten</string>
     <string name="unlock_auracast_broadcast_audio">Schalter für Auracast-Audioübertragung anzeigen</string>
     <string name="unlock_auracast_broadcast_audio_summary">Zum Senden und Empfangen von Bluetooth-Audioübertragungen. Das Headset muss dies ebenfalls unterstützen</string>
     <string name="wireless_recording_and_cross_device_audio">Bluetooth-Aufnahme</string>
@@ -1589,6 +1607,7 @@
     <string name="run_saved">%1$s ist gespeichert. Lade die Datei auf GitHub im Feld „排错包“ des Formulars hoch.</string>
     <string name="run_save_first">Um den Bericht auf GitHub hochzuladen, speichere ihn zuerst auf dem Handy.</string>
     <string name="run_report_on_github">Auf GitHub melden</string>
+    <string name="report_has_file">Ich habe schon einen Bericht, direkt zu GitHub</string>
     <string name="run_exporting">Wird gesammelt …</string>
     <string name="run_export_failed">Bericht konnte nicht erstellt werden</string>
     <string name="run_debug_summary">Hält fest, was fehlt und welche Fehler übergangen werden. Nur zur Fehlersuche nötig</string>
@@ -1628,10 +1647,14 @@
     <string name="import_damaged">%1$s Einstellungen in dieser Sicherung sind beschädigt und entfallen</string>
     <string name="import_change">%1$s → %2$s</string>
     <string name="import_button">%1$s importieren</string>
+    <string name="apply_button">%1$s anwenden</string>
+    <string name="restore_button">%1$s wiederherstellen</string>
     <string name="import_excluded_icons">Nicht nach links verschobene Symbole</string>
     <string name="import_light_room">Noch Platz für %1$d Lichteffekte. Aktuell ausgewählt sind %2$d. Entferne vor dem Import überzählige Auswahlen.</string>
     <string name="import_others">Aussehen und weitere App-Einstellungen</string>
     <string name="import_done">%1$s importiert</string>
+    <string name="big_change_restored">%1$s Einstellungen wiederhergestellt</string>
+    <string name="big_change_changed_since">Danach hast du das erneut geändert. Beim Zurückgehen wird das ersetzt</string>
     <string name="log_search">Protokoll durchsuchen</string>
     <string name="log_filter_all">Alle</string>
     <string name="log_filter_warnings">Warnungen</string>
@@ -1653,7 +1676,7 @@
     <string name="github_repository">GitHub-Repository</string>
     <string name="github_repository_summary">Quellcode, Versionen und Fortschritt</string>
     <string name="report_problem">Problem melden</string>
-    <string name="report_problem_summary">Öffnet das Formular auf GitHub. Modell, Versionen und Zustand von HyperGO sind ausgefüllt und lassen sich vor dem Senden ändern</string>
+    <string name="report_problem_summary">Erst den Bericht speichern, dann das Formular auf GitHub öffnen. Modell, Versionen und Zustand von HyperGO sind schon ausgefüllt</string>
     <string name="suggest_feature">Funktion vorschlagen</string>
     <string name="suggest_feature_summary">Öffnet das Formular auf GitHub</string>
     <string name="no_browser">Seite lässt sich nicht öffnen, Link wurde kopiert</string>
@@ -1748,6 +1771,7 @@
 
     <!-- Shared -->
     <string name="list_separator">", "</string>
+    <string name="clause_separator">"; "</string>
     <string name="undo">Rückgängig</string>
     <string name="change_undone">Rückgängig gemacht</string>
     <string name="change_undone_more">Rückgängig gemacht. Die Änderung davor lässt sich ebenfalls rückgängig machen</string>
@@ -1804,6 +1828,7 @@
     <string name="risk_signature_checks">Android akzeptiert dann veränderte oder neu signierte Pakete. Ein schädliches Paket könnte eine installierte App ersetzen und ihre Daten lesen. Nur Pakete aus vertrauenswürdigen Quellen installieren und die Option wieder ausschalten, wenn sie nicht mehr gebraucht wird.</string>
     <string name="risk_protected_apps">Damit lassen sich auch Apps entfernen, die das System braucht. Wird die falsche entfernt, startet das Gerät unter Umständen nicht mehr. Vorher die Daten sichern.</string>
     <string name="risk_ota_validation">Das ausgewählte Paket wird nicht mehr geprüft. Ein beschädigtes oder für ein anderes Modell bestimmtes Paket kann verhindern, dass das Gerät startet. Modell und Version vor der Installation selbst prüfen.</string>
+    <string name="risk_other_model">Gesucht wird nach Updates für das angegebene Modell. Sie sind nicht für dieses Gerät gedacht, und nach der Installation startet es möglicherweise nicht mehr. Nur zum Nachsehen verwenden und den Codenamen danach wieder löschen.</string>
     <string name="risk_older_patch">Nur verwenden, wenn ein anderes Modul das Patch-Datum geändert hat. Ist der Sicherheitspatch des Updates wirklich älter als der des Geräts, lassen sich die Daten danach eventuell nicht mehr entsperren und müssen gelöscht werden. Vorher die Daten sichern.</string>
     <string name="risk_thermal_limits">Bei Hitze drosselt oder beendet das System keine Apps mehr. Das Gerät kann sehr heiß werden und der Akku schneller altern. Die Temperatur im Blick behalten.</string>
     <string name="risk_fixed_debug_port">Jedes Gerät im selben Netzwerk kann dann versuchen, sich mit dem Debugging-Port zu verbinden. Nur in vertrauenswürdigen Netzwerken verwenden und danach ausschalten.</string>
@@ -1838,6 +1863,7 @@
 
     <!-- Presets -->
     <string name="preset_applied">Angewendet: %1$s</string>
+    <string name="preset_already_applied">Bei „%1$s“ ist schon alles so eingestellt</string>
     <string name="item_replaced">Ersetzt: %1$s</string>
     <string name="item_removed">Entfernt: %1$s</string>
     <string name="show_icons_hidden">Sichtbare Symbole (%1$s ausgeblendet)</string>
@@ -2053,6 +2079,7 @@
     <string name="cc_layout_entry_summary">Karten verschieben, Größe ändern, mehrere Schalter in eine Karte legen</string>
     <string name="cc_layout_on">Eigenes Layout für das Kontrollzentrum</string>
     <string name="cc_layout_on_summary">Gilt im Hochformat. Im Querformat und beim Bearbeiten der Kacheln gilt das Systemlayout</string>
+    <string name="cc_layout_replaces">„%1$s“ bestimmt gerade das Layout und wird ausgeschaltet, wenn du dies einschaltest</string>
     <string name="cc_layout_preview">Layout</string>
     <string name="cc_layout_help">Karte antippen, um die Größe zu ändern, halten und ziehen, um sie zu verschieben. Kleine Kacheln füllen die Lücken in Systemreihenfolge</string>
     <string name="cc_layout_drag">Karte auswählen</string>
@@ -2109,7 +2136,7 @@
     <string name="fused_sample_performance">Leistungsmodus</string>
     <string name="fused_performance_color">Ringfarbe im Leistungsmodus ändern</string>
     <string name="fused_performance_color_value">Ringfarbe im Leistungsmodus</string>
-    <string name="shade_date_format">Datumsformat im Benachrichtigungsbereich</string>
+    <string name="shade_date_format">Datum bei zentrierter Uhr</string>
     <string name="five_ga_style">A in 5GA anpassen</string>
     <string name="five_ga_summary">Nur das A in 5GA und 5G-A ändern</string>
     <string name="five_ga_size">Größe des A</string>
@@ -2285,6 +2312,7 @@
     <string name="fly_outside_hint">Ein verkleinertes Fenster bleibt offen.</string>
     <string name="fly_tools">Fensterleiste für Werkzeuge halten</string>
     <string name="fly_tools_hint">Stumm, Standardgröße, an den Rand, Mini oder Vollbild.</string>
+    <string name="fly_scale_for">Aus Eckmenü, Index und App-Links geöffnet</string>
     <string name="fly_scale">Anfangsgröße</string>
     <string name="fly_style">Design und Bewegung</string>
     <string name="fly_icon">Symbolgröße</string>
@@ -2636,10 +2664,15 @@
     <string name="alive_auto_gone">Nicht verfügbar, bitte ändern</string>
     <string name="rule_paused">Pausiert</string>
     <string name="rule_paused_page">Solange „%1$s“ eingeschaltet ist, wirken die Einstellungen auf dieser Seite nicht. Danach gelten sie wieder.</string>
-    <string name="rule_paused_rows">Solange „%1$s“ eingeschaltet ist, wirken diese Einstellungen nicht: %2$s. Danach gelten sie wieder.</string>
+    <string name="rule_paused_grey">Solange „%1$s“ eingeschaltet ist, wirken die ausgegrauten Einstellungen auf dieser Seite nicht. Danach gelten sie wieder.</string>
+    <string name="rule_paused_row">Ohne Wirkung, solange „%1$s“ eingeschaltet ist</string>
+    <string name="rule_paused_count">Ohne Wirkung: %1$d</string>
+    <string name="rule_affected">Betroffene Einstellungen</string>
     <string name="rule_open">Öffnen</string>
     <string name="rule_will_pause">Wird dadurch pausiert</string>
     <string name="rule_will_pause_line">%1$s, ersetzt durch „%2$s“</string>
+    <string name="other_turned_off">„%1$s“ ausgeschaltet</string>
+    <string name="rule_will_pause_line_off">%1$s, weil „%2$s“ ausgeschaltet ist</string>
     <string name="preset_turns_off">„%1$s“ ersetzt diese Einstellungen und schaltet sie aus:</string>
     <string name="notif_icon_look">Stil der Benachrichtigungssymbole</string>
     <string name="notif_icon_look_summary">„Einfarbig“ nutzt die Statusleistensymbole der Apps. Die Symbole von Flyme müssen zuerst geladen werden.</string>
@@ -2647,11 +2680,23 @@
     <string name="notif_icon_look_plain">Einfarbig</string>
     <string name="cc_flyme_in_use">Ohne Wirkung, solange das Kontrollzentrum von Flyme eingeschaltet ist</string>
     <string name="rule_included">Enthalten</string>
-    <string name="rule_included_rows">„%1$s“ erledigt das bereits: %2$s</string>
+    <string name="rule_included_row">„%1$s“ erledigt das bereits</string>
+    <string name="rule_included_count">Bereits enthalten: %1$d</string>
     <string name="rule_partial">Wirkt teilweise</string>
-    <string name="rule_clock_segments">Solange „%1$s“ eingeschaltet ist, ändert dies nur die Uhr in der Benachrichtigungsleiste: %2$s</string>
-    <string name="rule_icon_order">Solange „%1$s“ eingeschaltet ist, bestimmt dessen Layout die Plätze. Dies ordnet nur Symbole ohne eigenen Platz: %2$s</string>
+    <string name="rule_partial_row">Wirkt nur teilweise, solange „%1$s“ eingeschaltet ist</string>
+    <string name="rule_partial_count">Teilweise wirksam: %1$d</string>
+    <string name="rule_clock_segments">Ändert nur die Uhr in der Benachrichtigungsleiste, solange „%1$s“ eingeschaltet ist</string>
+    <string name="rule_clock_count">Nur für die Uhr in der Leiste: %1$d</string>
+    <string name="rule_icon_order">„%1$s“ bestimmt die Plätze. Dies ordnet nur Symbole ohne eigenen Platz</string>
     <string name="rule_repeated">Doppelt angezeigt</string>
-    <string name="rule_repeated_rows">„%1$s“ zeigt dieselben Werte: %2$s</string>
+    <string name="rule_repeated_row">„%1$s“ zeigt das ebenfalls</string>
+    <string name="rule_needs">Zuerst „%1$s“ einschalten</string>
+    <string name="rule_battery_control_center">Der aktuelle „%1$s“ nutzt dies nicht, es ändert also nur das Kontrollzentrum</string>
+    <string name="rule_battery_status_bar">Der aktuelle „%1$s“ nutzt dies nicht, es ändert also nur die Statusleiste</string>
+    <string name="rule_centered_date">„%1$s“ ist ausgefüllt und wird in der Benachrichtigungsleiste angezeigt</string>
+    <string name="rule_icon_off">„%1$s“ ist unter „Sichtbare Symbole“ ausgeschaltet, deshalb ist hiervon nichts zu sehen. Sobald das Symbol eingeschaltet ist, wirkt es wieder.</string>
+    <string name="rule_icon_off_grey">„%1$s“ ist unter „Sichtbare Symbole“ ausgeschaltet, deshalb ist von den ausgegrauten Einstellungen auf dieser Seite nichts zu sehen. Sobald das Symbol eingeschaltet ist, wirken sie wieder.</string>
+    <string name="rule_icon_off_status_bar">„%1$s“ ist unter „Sichtbare Symbole“ für die Statusleiste ausgeschaltet, deshalb ändert dies nur das Kontrollzentrum</string>
+    <string name="rule_icon_off_status_bar_except">„%1$s“ ist unter „Sichtbare Symbole“ für die Statusleiste ausgeschaltet, deshalb ändert diese Seite nur das Kontrollzentrum. Ausgenommen: %2$s</string>
     <string name="font_weight_elsewhere">Wird unter „%1$s“ eingestellt</string>
 </resources>

@@ -26,7 +26,9 @@ class SettingGate internal constructor(
 /** A switch that can be read and turned wherever the setting is shown. */
 class SettingSwitch internal constructor(
     val isOn: (ConfigSnapshot) -> Boolean,
-    val turn: (ConfigSnapshot, Boolean) -> ConfigSnapshot
+    val turn: (ConfigSnapshot, Boolean) -> ConfigSnapshot,
+    /** Where it is on if that is not everywhere. To turn it either way would lose that, so then only its page can change it. */
+    val onlyIn: (ConfigSnapshot) -> Int? = { null }
 )
 
 /**
@@ -75,10 +77,14 @@ class SettingEntry internal constructor(
     fun title(resources: Resources): String =
         titleArgRes?.let { resources.getString(titleRes, resources.getString(it)) } ?: resources.getString(titleRes)
 
-    fun valueText(resources: Resources, config: ConfigSnapshot): String {
-        val value = label(resources, config)
-        return groupRes?.let { resources.getString(R.string.setting_group_value, resources.getString(it), value) } ?: value
-    }
+    fun valueText(resources: Resources, config: ConfigSnapshot): String = inGroup(resources, label(resources, config))
+
+    /** The same for a setting that goes from how it is in [before] to how it is in [after]. */
+    fun changeText(resources: Resources, before: ConfigSnapshot, after: ConfigSnapshot): String =
+        inGroup(resources, resources.getString(R.string.import_change, label(resources, before), label(resources, after)))
+
+    private fun inGroup(resources: Resources, text: String): String =
+        groupRes?.let { resources.getString(R.string.setting_group_value, resources.getString(it), text) } ?: text
 
     fun isOnPage(target: HyperGoSubPage): Boolean = page == target || target in alsoOn
 
@@ -88,6 +94,9 @@ class SettingEntry internal constructor(
 
     /** How many personal things [config] has in this setting, see [PersonalCount]. */
     fun personalCount(config: ConfigSnapshot): Int = if (isModified(config)) personal?.invoke(config) ?: 0 else 0
+
+    /** Whether it holds text, a list or the like, which takes more work to put together than a switch or a number. */
+    val isArranged: Boolean get() = personal != null
 
     /** Whether it holds text, a list or the like, but nobody has said if that is personal. */
     internal val lacksPersonalCount: Boolean

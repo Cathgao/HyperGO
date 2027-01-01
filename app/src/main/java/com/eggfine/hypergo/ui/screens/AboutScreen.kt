@@ -54,6 +54,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -104,7 +105,7 @@ import com.eggfine.hypergo.ui.light.LightPlace
 import com.eggfine.hypergo.ui.light.LightScene
 import com.eggfine.hypergo.ui.light.MAX_GRAPHIC_WIDTH
 import com.eggfine.hypergo.ui.light.VersionLight
-import com.eggfine.hypergo.ui.problemForm
+import com.eggfine.hypergo.ui.screens.engineering.ReportSheet
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -170,9 +171,13 @@ internal fun AboutScreen(
     onRefreshFramework: () -> Unit,
     onRefreshStars: () -> Unit,
     onOpenSubPage: (HyperGoSubPage) -> Unit,
-    onOpenSubPageAt: (HyperGoSubPage, HighlightedRow) -> Unit
+    onOpenSubPageAt: (HyperGoSubPage, HighlightedRow) -> Unit,
+    onShareReport: (withModules: Boolean) -> Unit,
+    onSaveReport: (target: Uri, withModules: Boolean) -> Unit
 ) {
     var showSponsorSheet by remember { mutableStateOf(false) }
+    // Choosing where to save the file can take the page off the screen.
+    var showReportSheet by rememberSaveable { mutableStateOf(false) }
     val uiStyle = LocalUiStyle.current
 
     LaunchedEffect(Unit) { onRefreshStars() }
@@ -183,7 +188,9 @@ internal fun AboutScreen(
     var aboutTop by remember { mutableStateOf(contentPadding.calculateTopPadding()) }
     if (!version.isOpen) aboutTop = contentPadding.calculateTopPadding()
 
-    val cards = @Composable { AboutCards(state, onRefreshFramework, onOpenSubPage, onSupport = { showSponsorSheet = true }) }
+    val cards = @Composable { 
+        AboutCards(state, onRefreshFramework, onOpenSubPage, onReport = { showReportSheet = true }, onSupport = { showSponsorSheet = true })
+    }
     val menu = @Composable {
         VersionStepper(version)
         HiddenTools(state, onOpenSubPage, onOpenSubPageAt)
@@ -288,6 +295,14 @@ internal fun AboutScreen(
     }
 
     SponsorSupportSheet(show = showSponsorSheet, onDismiss = { showSponsorSheet = false })
+    ReportSheet(
+        show = showReportSheet,
+        state = state,
+        onDismiss = { showReportSheet = false },
+        onShareReport = onShareReport,
+        onSaveReport = onSaveReport,
+        offersForm = true
+    )
 }
 
 @Composable
@@ -361,6 +376,7 @@ private fun AboutCards(
     state: HyperGoUiState,
     onRefreshFramework: () -> Unit,
     onOpenSubPage: (HyperGoSubPage) -> Unit,
+    onReport: () -> Unit,
     onSupport: () -> Unit
 ) {
     val context = LocalContext.current
@@ -407,7 +423,7 @@ private fun AboutCards(
         HyperGoActionItem(
             title = stringResource(R.string.report_problem),
             summary = stringResource(R.string.report_problem_summary),
-            onClick = { open(state.problemForm(context)) }
+            onClick = onReport
         )
         HyperGoDivider()
         HyperGoActionItem(

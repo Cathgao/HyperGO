@@ -38,8 +38,10 @@ class SecurityCenterCleanAndPowerStrategy : HookStrategy {
                 sec.enhanceAppInfoGeekDetails ||
                 sec.hideLowBattery20Dialog ||
                 sec.cleanSidebarGameVideoToolbox ||
+                sec.liftVideoToolboxHeatLimit ||
                 sec.appLockShufflePin ||
-                sec.bypassUsbInstallAndA11yGuard
+                sec.bypassUsbInstallAndA11yGuard ||
+                sec.keepAccessibilityServices
             )
     }
 

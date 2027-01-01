@@ -105,8 +105,11 @@ private val whitespace = Regex("\\s+")
 private fun foldForSearch(text: String): String =
     Normalizer.normalize(text, Normalizer.Form.NFD).replace(combiningMarks, "").lowercase()
 
-private fun statusBarSwitch(isOn: (StatusBarConfig) -> Boolean, turn: (StatusBarConfig, Boolean) -> StatusBarConfig) =
-    SettingSwitch({ isOn(it.statusBar) }, { config, on -> config.copy(statusBar = turn(config.statusBar, on)) })
+private fun statusBarSwitch(
+    isOn: (StatusBarConfig) -> Boolean,
+    turn: (StatusBarConfig, Boolean) -> StatusBarConfig,
+    onlyIn: (StatusBarConfig) -> Int? = { null }
+) = SettingSwitch({ isOn(it.statusBar) }, { config, on -> config.copy(statusBar = turn(config.statusBar, on)) }, { onlyIn(it.statusBar) })
 
 private fun systemSwitch(isOn: (SystemModulesConfig) -> Boolean, turn: (SystemModulesConfig, Boolean) -> SystemModulesConfig) =
     SettingSwitch({ isOn(it.system) }, { config, on -> config.copy(system = turn(config.system, on)) })
@@ -291,7 +294,7 @@ object FeatureSearchIndex {
             id = "icon_ignore_sys_hide",
             titleRes = R.string.ignore_system_icon_hiding,
             keywordsRes = R.string.search_kw_icon_ignore_sys_hide,
-            targetPage = HyperGoSubPage.LAYOUT,
+            targetPage = HyperGoSubPage.ICON_VISIBILITY,
             isSwitch = true
         ),
         SearchableFeature(
@@ -303,7 +306,7 @@ object FeatureSearchIndex {
         SearchableFeature(
             id = "layout_show_alarm_only_before_it_rings",
             titleRes = R.string.show_alarm_only_before_it_rings,
-            targetPage = HyperGoSubPage.LAYOUT
+            targetPage = HyperGoSubPage.ICON_VISIBILITY
         ),
         SearchableFeature(
             id = "sb_region_sampling",
@@ -472,12 +475,13 @@ object FeatureSearchIndex {
         SearchableFeature(
             id = "shade_date_format",
             titleRes = R.string.shade_date_format,
-            keywordsRes = R.string.token_lunar,
+            keywordsRes = R.string.search_kw_shade_date_format,
             targetPage = HyperGoSubPage.CLOCK
         ),
         SearchableFeature(
             id = "clock_date_format",
             titleRes = R.string.date_format,
+            keywordsRes = R.string.search_kw_clock_date_format,
             targetPage = HyperGoSubPage.CLOCK
         ),
         SearchableFeature(
@@ -610,7 +614,11 @@ object FeatureSearchIndex {
             id = "mobile_hide_no_sim_icon",
             titleRes = R.string.hide_no_sim_icon,
             targetPage = HyperGoSubPage.MOBILE,
-            isSwitch = true
+            ownSwitch = statusBarSwitch(
+                isOn = { StatusBarConfig.NO_SIM in it.hiddenStatusBarSlots && StatusBarConfig.NO_SIM in it.hiddenControlCenterSlots },
+                turn = StatusBarConfig::withNoSimHidden,
+                onlyIn = StatusBarConfig::onlyPlaceHidingNoSim
+            )
         ),
         SearchableFeature(
             id = "mobile_real_signal_level",
@@ -1625,6 +1633,13 @@ object FeatureSearchIndex {
             isSwitch = true
         ),
         SearchableFeature(
+            id = "con_bt_read_notifs",
+            titleRes = R.string.read_out_notifications_from_every_app,
+            keywordsRes = R.string.search_kw_con_bt_read_notifs,
+            targetPage = HyperGoSubPage.BLUETOOTH_AUDIO,
+            isSwitch = true
+        ),
+        SearchableFeature(
             id = "con_bt_auracast",
             titleRes = R.string.unlock_auracast_broadcast_audio,
             keywordsRes = R.string.search_kw_con_bt_auracast,
@@ -2085,6 +2100,13 @@ object FeatureSearchIndex {
             isSwitch = true
         ),
         SearchableFeature(
+            id = "brw_back_key",
+            titleRes = R.string.fix_browser_back_button,
+            keywordsRes = R.string.search_kw_brw_back_key,
+            targetPage = HyperGoSubPage.BROWSER,
+            isSwitch = true
+        ),
+        SearchableFeature(
             id = "brw_debug_pre",
             titleRes = R.string.enable_legacy_debug_and_staging_menu,
             keywordsRes = R.string.search_kw_brw_debug_pre,
@@ -2254,6 +2276,13 @@ object FeatureSearchIndex {
             isSwitch = true
         ),
         SearchableFeature(
+            id = "sec_keep_a11y",
+            titleRes = R.string.keep_accessibility_services_on,
+            keywordsRes = R.string.search_kw_sec_keep_a11y,
+            targetPage = HyperGoSubPage.PERMISSIONS,
+            isSwitch = true
+        ),
+        SearchableFeature(
             id = "sec_chain_dialog",
             titleRes = R.string.block_app_launch_confirmation_dialogs,
             keywordsRes = R.string.search_kw_sec_chain_dialog,
@@ -2299,6 +2328,13 @@ object FeatureSearchIndex {
             id = "sec_app_info_geek",
             titleRes = R.string.advanced_app_info_and_tap_launch,
             keywordsRes = R.string.search_kw_sec_app_info_geek,
+            targetPage = HyperGoSubPage.PERMISSIONS,
+            isSwitch = true
+        ),
+        SearchableFeature(
+            id = "sec_video_heat",
+            titleRes = R.string.lift_video_toolbox_temperature_limit,
+            keywordsRes = R.string.search_kw_sec_video_heat,
             targetPage = HyperGoSubPage.PERMISSIONS,
             isSwitch = true
         ),

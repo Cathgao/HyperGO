@@ -2,7 +2,9 @@ package com.eggfine.hypergo.ui.designsystem
 
 import android.os.SystemClock
 import android.text.BidiFormatter
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -88,6 +90,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -100,8 +103,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -842,7 +847,7 @@ fun HyperGoSwitchItem(
     checked: Boolean,
     enabled: Boolean = true,
     onCheckedChange: (Boolean) -> Unit
-) {
+) = RuledRow(title) {
     @Suppress("NAME_SHADOWING")
     val summary = notedSummary(title, summary)
     val currentHighlighted = LocalHighlightedItemTitle.current
@@ -914,12 +919,12 @@ fun HyperGoActionItem(
     trailingText: String? = null,
     trailingContent: (@Composable RowScope.() -> Unit)? = null,
     onClick: (() -> Unit)? = null
-) {
+) = RuledRow(title) {
     @Suppress("NAME_SHADOWING")
     val summary = notedSummary(title, summary)
     if (LocalFlymeControls.current) {
         FlymeAction(title, trailingText?.ifEmpty { null } ?: summary, trailingContent, onClick = onClick)
-        return
+        return@RuledRow
     }
     val currentHighlighted = LocalHighlightedItemTitle.current
     val effectiveHighlight = currentHighlighted == title
@@ -1007,6 +1012,52 @@ fun HyperGoActionItem(
     }
 }
 
+/** Opens and closes the rows below it, which are [content]. For settings that few people need, within a card. */
+@Composable
+fun ColumnScope.HyperGoFold(
+    title: String,
+    summary: String? = null,
+    isOpen: Boolean,
+    onOpenChange: (Boolean) -> Unit,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    val turn by animateFloatAsState(if (isOpen) -HyperGoMiuixIcons.MOVE_ROTATION else HyperGoMiuixIcons.MOVE_ROTATION, label = "fold")
+    val rowModifier = Modifier
+        .hyperGoSearchHighlight(LocalHighlightedItemTitle.current == title)
+        .semantics {
+            if (isOpen) collapse { onOpenChange(false); true } else expand { onOpenChange(true); true }
+        }
+    val arrowModifier = Modifier.padding(start = 8.dp).size(18.dp).graphicsLayer { rotationZ = turn }
+    when (LocalUiStyle.current) {
+        UiStyle.MIUIX -> BasicComponent(
+            title = title,
+            summary = summary,
+            modifier = rowModifier,
+            endActions = {
+                MiuixIcon(HyperGoMiuixIcons.Forward, contentDescription = null, tint = MiuixTheme.colorScheme.onSurfaceVariantActions, modifier = arrowModifier)
+            },
+            onClick = { onOpenChange(!isOpen) }
+        )
+
+        UiStyle.NATIVE -> Row(
+            modifier = rowModifier
+                .fillMaxWidth()
+                .clickable { onOpenChange(!isOpen) }
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                M3Text(text = title, style = MaterialTheme.typography.bodyLarge)
+                if (!summary.isNullOrBlank()) {
+                    M3Text(text = summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            M3Icon(HyperGoMiuixIcons.Forward, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = arrowModifier)
+        }
+    }
+    AnimatedVisibility(isOpen) { Column(content = content) }
+}
+
 /** Switches between a few views of the same page. */
 @Composable
 fun HyperGoSegmentedTabs(
@@ -1082,7 +1133,7 @@ fun HyperGoLinkedSwitchItem(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     onOpen: () -> Unit
-) {
+) = RuledRow(title) {
     TwoTargetRow(title = title, summary = summary, icon = icon, onClick = onOpen) {
         // The line shows that the switch is a target of its own.
         val dividerModifier = Modifier
@@ -1217,7 +1268,7 @@ fun HyperGoDropdownItem(
     options: List<String>,
     selectedIndex: Int,
     onSelectedIndexChange: (Int) -> Unit
-) {
+) = RuledRow(title) {
     @Suppress("NAME_SHADOWING")
     val summary = notedSummary(title, summary)
     val safeIndex = selectedIndex.coerceIn(0, (options.size - 1).coerceAtLeast(0))
@@ -1583,7 +1634,7 @@ fun HyperGoSliderItem(
     liveUpdateWhileDragging: Boolean = true,
     onLiveValueChange: ((Float) -> Unit)? = null,
     onValueChangeFinished: (Float) -> Unit
-) {
+) = RuledRow(title) {
     val currentUiStyle = LocalUiStyle.current
     val flyme = LocalFlymeControls.current
     val haptic = LocalHapticFeedback.current

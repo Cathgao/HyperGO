@@ -185,6 +185,7 @@ internal fun MainPages(
                 onExportBackup = onExportBackup,
                 onShareSettings = { viewModel.openShare(null) },
                 onImportBackup = onImportBackup,
+                onOpenBigChange = viewModel::openBigChange,
                 onResetStatusBarConfig = viewModel::resetStatusBarConfig,
                 onResetAllConfig = viewModel::resetAllConfig
             )
@@ -198,7 +199,9 @@ internal fun MainPages(
                 onRefreshFramework = viewModel::refreshFramework,
                 onRefreshStars = viewModel::refreshStars,
                 onOpenSubPage = viewModel::openSubPage,
-                onOpenSubPageAt = viewModel::openSubPageAt
+                onOpenSubPageAt = viewModel::openSubPageAt,
+                onShareReport = viewModel::shareReport,
+                onSaveReport = viewModel::saveReport
             )
         }
     }

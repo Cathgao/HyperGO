@@ -4,6 +4,11 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -14,10 +19,12 @@ import com.eggfine.hypergo.ui.designsystem.HighlightGroup
 import com.eggfine.hypergo.ui.designsystem.HyperGoAppPickerItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoCard
 import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
+import com.eggfine.hypergo.ui.designsystem.HyperGoFold
 import com.eggfine.hypergo.ui.designsystem.HyperGoPageList
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoTextInputItem
+import com.eggfine.hypergo.ui.designsystem.LocalHighlightedRow
 
 @Composable
 fun InstallRestrictionsPage(
@@ -411,6 +418,13 @@ fun SystemUpdatePage(
     modifier: Modifier = Modifier,
     onUpdate: UpdateSystem
 ) {
+    // Open from the start for who has something in there, or comes from the search for one of them.
+    val inFold = listOf(R.string.spoof_device_codename_mod_device, R.string.spoof_android_version, R.string.spoof_hyperos_xms_version).map { stringResource(it) }
+    val isSought = LocalHighlightedRow.current?.title in inFold
+    var showsOtherModel by rememberSaveable {
+        mutableStateOf(isSought || with(config.updater) { spoofModDevice + spoofAndroidVersion + spoofOsVersion }.isNotBlank())
+    }
+    LaunchedEffect(isSought) { if (isSought) showsOtherModel = true }
     HyperGoPageList(contentPadding, modifier) {
         item {
             HyperGoSectionTitle(stringResource(R.string.update_control))
@@ -454,28 +468,34 @@ fun SystemUpdatePage(
         }
 
         item {
-            HyperGoSectionTitle(stringResource(R.string.version_check_spoofing))
             HyperGoCard {
-                HyperGoTextInputItem(
-                    title = stringResource(R.string.spoof_device_codename_mod_device),
-                    value = config.updater.spoofModDevice,
-                    placeholder = stringResource(R.string.spoof_device_codename_mod_device_hint),
-                    onValueConfirm = { v -> onUpdate.updater { it.copy(spoofModDevice = v.trim()) } }
-                )
-                HyperGoDivider()
-                HyperGoTextInputItem(
-                    title = stringResource(R.string.spoof_android_version),
-                    value = config.updater.spoofAndroidVersion,
-                    placeholder = stringResource(R.string.spoof_android_version_hint),
-                    onValueConfirm = { v -> onUpdate.updater { it.copy(spoofAndroidVersion = v.trim()) } }
-                )
-                HyperGoDivider()
-                HyperGoTextInputItem(
-                    title = stringResource(R.string.spoof_hyperos_xms_version),
-                    value = config.updater.spoofOsVersion,
-                    placeholder = stringResource(R.string.spoof_hyperos_xms_version_hint),
-                    onValueConfirm = { v -> onUpdate.updater { it.copy(spoofOsVersion = v.trim()) } }
-                )
+                HyperGoFold(
+                    title = stringResource(R.string.version_check_spoofing),
+                    summary = stringResource(R.string.version_check_spoofing_summary),
+                    isOpen = showsOtherModel,
+                    onOpenChange = { showsOtherModel = it }
+                ) {
+                    HyperGoTextInputItem(
+                        title = stringResource(R.string.spoof_device_codename_mod_device),
+                        value = config.updater.spoofModDevice,
+                        placeholder = stringResource(R.string.spoof_device_codename_mod_device_hint),
+                        onValueConfirm = { v -> onUpdate.updater { it.copy(spoofModDevice = v.trim()) } }
+                    )
+                    HyperGoDivider()
+                    HyperGoTextInputItem(
+                        title = stringResource(R.string.spoof_android_version),
+                        value = config.updater.spoofAndroidVersion,
+                        placeholder = stringResource(R.string.spoof_android_version_hint),
+                        onValueConfirm = { v -> onUpdate.updater { it.copy(spoofAndroidVersion = v.trim()) } }
+                    )
+                    HyperGoDivider()
+                    HyperGoTextInputItem(
+                        title = stringResource(R.string.spoof_hyperos_xms_version),
+                        value = config.updater.spoofOsVersion,
+                        placeholder = stringResource(R.string.spoof_hyperos_xms_version_hint),
+                        onValueConfirm = { v -> onUpdate.updater { it.copy(spoofOsVersion = v.trim()) } }
+                    )
+                }
             }
         }
     }
@@ -525,6 +545,13 @@ fun BrowserAndDownloadsPage(
                     summary = stringResource(R.string.fix_back_button_and_disable_url_summary),
                     checked = config.browser.fixBackKeyAndDisableBlacklist,
                     onCheckedChange = { v -> onUpdate.browser { it.copy(fixBackKeyAndDisableBlacklist = v) } }
+                )
+                HyperGoDivider()
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.fix_browser_back_button),
+                    summary = stringResource(R.string.fix_browser_back_button_summary),
+                    checked = config.browser.fixBackKey,
+                    onCheckedChange = { v -> onUpdate.browser { it.copy(fixBackKey = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(

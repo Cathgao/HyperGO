@@ -31,6 +31,7 @@ import com.eggfine.hypergo.ring.RingKind
 import com.eggfine.hypergo.ui.HyperGoSubPage
 import com.eggfine.hypergo.ui.designsystem.*
 import com.eggfine.hypergo.ui.designsystem.LocalReplaceWithUndo
+import com.eggfine.hypergo.ui.designsystem.RuledRow
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
@@ -94,8 +95,10 @@ fun FlymePage(
     }
     HyperGoPageList(contentPadding, modifier) {
         if (page == HyperGoSubPage.FLYME_MBACK) item("nav_mback") {
-            NavigationModes(config.gestureNav.mBackEnabled) { value ->
-                onUpdate { it.copy(gestureNav = it.gestureNav.copy(mBackEnabled = value)) }
+            RuledRow(stringResource(R.string.mback_title), inset = 32.dp) {
+                NavigationModes(config.gestureNav.mBackEnabled) { value ->
+                    onUpdate { it.copy(gestureNav = it.gestureNav.copy(mBackEnabled = value)) }
+                }
             }
             if (config.gestureNav.mBackEnabled) {
                 FlymeSection(stringResource(R.string.fly_nav_actions))
@@ -180,8 +183,13 @@ fun FlymePage(
                     checked = f.windowTools, onCheckedChange = { v -> edit { it.copy(windowTools = v) } })
             }
             FlymeGroup {
-                FlymeToggle(title = stringResource(R.string.fly_window_look), summary = stringResource(R.string.fly_window_look_hint),
-                    checked = f.windowLook, onCheckedChange = { v -> edit { it.copy(windowLook = v) } })
+                RuledRow(stringResource(R.string.fly_window_look)) {
+                    FlymeToggle(title = stringResource(R.string.fly_window_look), summary = stringResource(R.string.fly_window_look_hint),
+                        checked = f.windowLook, onCheckedChange = { v -> edit { it.copy(windowLook = v) } })
+                }
+            }
+            FlymeSection(stringResource(R.string.fly_scale_for))
+            FlymeGroup {
                 Number(R.string.fly_scale, f.windowScale, 42..86, 0, "%") { v ->
                     edit { it.copy(windowScale = v) }
                 }
@@ -218,7 +226,9 @@ private fun Feature(
     switch: (Boolean) -> Unit, content: @Composable () -> Unit
 ) {
     FlymeGroup {
-        FlymeToggle(title = stringResource(title), summary = stringResource(hint), checked = enabled, onCheckedChange = switch)
+        RuledRow(stringResource(title)) {
+            FlymeToggle(title = stringResource(title), summary = stringResource(hint), checked = enabled, onCheckedChange = switch)
+        }
     }
     if (enabled) {
         FlymeGroup { content() }

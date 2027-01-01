@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
+import com.eggfine.hypergo.HyperGoApp
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.hook.core.OneHandedConfig
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
@@ -38,6 +39,7 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoPageList
 import com.eggfine.hypergo.ui.designsystem.HyperGoSliderItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
 import com.eggfine.hypergo.ui.designsystem.LocalIsDarkTheme
+import com.eggfine.hypergo.ui.designsystem.LocalReplaceWithUndo
 import com.eggfine.hypergo.ui.designsystem.parseColorCode
 import kotlin.math.roundToInt
 
@@ -53,12 +55,17 @@ fun SmallScreenPage(
     HyperGoPageList(contentPadding, modifier, pinned = { SmallScreenPreview(mode, config.flyme.takeIf { it.hover }?.drop ?: 0) }) {
         item {
             HyperGoCard {
+                val replace = LocalReplaceWithUndo.current
                 HyperGoSwitchItem(
                     title = stringResource(R.string.small_screen),
-                    summary = stringResource(if (config.flyme.hover) R.string.fly_hover_hint else R.string.small_screen_summary),
+                    summary = if (config.flyme.hover) stringResource(R.string.small_screen_replaces, stringResource(R.string.fly_hover))
+                        else stringResource(R.string.small_screen_summary),
                     checked = mode.enabled && !config.flyme.hover,
                     onCheckedChange = { v ->
-                        onUpdate { it.copy(oneHanded = it.oneHanded.copy(enabled = v), flyme = it.flyme.copy(hover = false)) }
+                        // Only one of them can have the gesture.
+                        if (config.flyme.hover) replace(HyperGoApp.str(R.string.other_turned_off, HyperGoApp.str(R.string.fly_hover))) {
+                            onUpdate { it.copy(oneHanded = it.oneHanded.copy(enabled = true), flyme = it.flyme.copy(hover = false)) }
+                        } else onUpdate.oneHanded { it.copy(enabled = v) }
                     }
                 )
             }

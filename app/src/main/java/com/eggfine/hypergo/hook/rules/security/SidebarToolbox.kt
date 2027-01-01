@@ -8,7 +8,10 @@ import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
 import java.util.ArrayList
 
-/** `cleanSidebarGameVideoToolbox`: no recommended apps in the sidebar, no messages of Game Turbo, no temperature limit. */
+/**
+ * `cleanSidebarGameVideoToolbox`: no recommended apps in the sidebar and no messages of Game Turbo.
+ * `liftVideoToolboxHeatLimit`: the video toolbox takes the phone for a cool one.
+ */
 internal fun HookStrategy.installToolboxAndSidebarHooks(
     module: XposedModule,
     classLoader: ClassLoader,
@@ -44,7 +47,7 @@ internal fun HookStrategy.installToolboxAndSidebarHooks(
     // 3. Video Toolbox thermal threshold override
     SecurityCenterTargets.boardTemperature.find(classLoader)?.let { tempMethod ->
         ReflectHelper.hookSafe(module, "${id}_video_temp_normal", tempMethod) { chain ->
-            if (config.moduleEnabled && config.system.security.cleanSidebarGameVideoToolbox) {
+            if (config.moduleEnabled && config.system.security.liftVideoToolboxHeatLimit) {
                 25.0f
             } else {
                 chain.proceed()
