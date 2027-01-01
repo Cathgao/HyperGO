@@ -140,7 +140,7 @@ Vérifiez que l’accueil affiche « Activé », que l’appli concernée fait p
 
 Les modèles et les versions du système diffèrent, certaines fonctions peuvent donc ne pas marcher chez vous. « Paramètres > Journal de fonctionnement » indique lesquelles et pourquoi, sans root.
 
-Vous pouvez le signaler depuis « À propos > Signaler un problème », qui remplit le modèle et la version. Joignez le rapport exporté depuis « Journal de fonctionnement ».
+Vous pouvez le signaler depuis « À propos > Signaler un problème », qui remplit le modèle, la version et l’état de HyperGO. Vous pouvez tout modifier avant l’envoi. Joignez le rapport exporté depuis « Journal de fonctionnement ».
 
 </details>
 
