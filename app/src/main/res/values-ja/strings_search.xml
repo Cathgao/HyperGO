@@ -252,6 +252,17 @@
     <string name="search_kw_eng_scope_hot">スコープ 同期 scope api102 ホットリロード hot reload クイック再起動 スコープでホットリロード</string>
     <string name="search_kw_eng_diag">セーフモード ブレーカー ヒューズ ログ ビューア logcat lspd リフレクション キャッシュ キー インスペクター root ターミナル 診断レポート ホスト クラッシュブレーカー 有効化</string>
     <string name="search_kw_run_debug_log">動作記録 ログ エラー クラッシュ レポート</string>
+    <string name="search_kw_app_interface_style">テーマ 外観 見た目 デザイン ガラス クラシック material miuix</string>
+    <string name="search_kw_app_light_effect">背景 オーロラ 輝き エフェクト 工房 カスタム 色 外観</string>
+    <string name="search_kw_app_color_mode">ダークモード ライトモード 夜間 黒 白 暗い 明るい システムに従う</string>
+    <string name="search_kw_app_language">言語 翻訳 日本語 英語 中国語 アラビア語 ドイツ語 フランス語 韓国語 english</string>
+    <string name="search_kw_app_predictive_back">予測型 戻る ジェスチャー アニメーション スワイプ</string>
+    <string name="search_kw_app_enable">一時停止 停止 無効 オフ すべて マスタースイッチ モジュール</string>
+    <string name="search_kw_app_update_check">新しいバージョン 更新 アップグレード ダウンロード インストール 自動 github</string>
+    <string name="search_kw_app_backup">バックアップ 復元 保存 ファイル エクスポート インポート 共有コード 移行 新しいスマホ</string>
+    <string name="search_kw_app_reset">デフォルトに戻す 初期化 既定値 消去 すべて 最初から</string>
+    <string name="search_kw_app_feedback">バグ 不具合 フィードバック 連絡 ヘルプ グループ 開発者 要望 情報</string>
+    <string name="search_kw_app_framework">lsposed xposed フレームワーク api バージョン 有効 無効 有効化 モジュール</string>
     <string name="search_kw_sec_na_ads">ネットワークアシスタント 広告 バナー ポップアップ ローミング セキュリティ network assistant</string>
     <string name="search_kw_sec_na_offline">ネットワークアシスタント オフライン 制限 通信量 料金照会 自動補正 クイックコントロール offline</string>
     <string name="search_kw_ncc_cc_5g_toggle">5g モバイルデータ 詳細パネル コントロールセンター タイル スイッチ 切り替え cellular fiveg</string>

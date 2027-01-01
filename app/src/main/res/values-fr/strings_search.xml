@@ -252,6 +252,17 @@
     <string name="search_kw_eng_scope_hot">portées portée scope synchronisation api102 rechargement chaud hot reload redémarrage rapide portees portee redemarrage ordinaires</string>
     <string name="search_kw_eng_diag">mode sans échec disjoncteur fusible journal logs logcat lspd cache réflexion inspecteur clés terminal root rapport diagnostic echec reflexion cles applis hôtes</string>
     <string name="search_kw_run_debug_log">journal erreur plantage rapport export</string>
+    <string name="search_kw_app_interface_style">thème apparence style verre classique material miuix de l’application</string>
+    <string name="search_kw_app_light_effect">arrière-plan lueur aurore effet atelier de lumière couleurs personnalisé apparence</string>
+    <string name="search_kw_app_color_mode">mode sombre mode clair nuit noir blanc jour système</string>
+    <string name="search_kw_app_language">langue traduction français anglais chinois arabe allemand japonais coréen english</string>
+    <string name="search_kw_app_predictive_back">geste retour prédictif animation balayage aperçu</string>
+    <string name="search_kw_app_enable">pause arrêter désactiver interrupteur principal module tout</string>
+    <string name="search_kw_app_update_check">nouvelle version mise à niveau télécharger installer automatique github</string>
+    <string name="search_kw_app_backup">sauvegarder restaurer restauration enregistrer fichier exporter importer code transférer nouveau téléphone</string>
+    <string name="search_kw_app_reset">rétablir valeurs par défaut effacer tout recommencer</string>
+    <string name="search_kw_app_feedback">bug problème retour contact aide groupe développeur demande à propos</string>
+    <string name="search_kw_app_framework">lsposed xposed framework api version actif inactif activer module</string>
     <string name="search_kw_sec_na_ads">assistant réseau pubs publicités bannière popup itinérance sécurité network assistant</string>
     <string name="search_kw_sec_na_offline">assistant réseau hors ligne données forfait facture correction automatique contrôle rapide offline</string>
     <string name="search_kw_ncc_cc_5g_toggle">5g données mobiles panneau détails centre de contrôle tuile bouton cellular fiveg</string>

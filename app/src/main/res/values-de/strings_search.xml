@@ -252,6 +252,17 @@
     <string name="search_kw_eng_scope_hot">geltungsbereich scope abgleich sync api102 hot reload schnellneustart neustart App-Geltungsbereiche</string>
     <string name="search_kw_eng_diag">abgesicherter modus sicherer schutzschalter sicherung protokoll log anzeige logcat lspd reflection cache schlüssel inspektor root terminal diagnosebericht für Host-Apps aktivieren</string>
     <string name="search_kw_run_debug_log">protokoll log fehler absturz bericht export</string>
+    <string name="search_kw_app_interface_style">design thema aussehen stil glas klassisch material miuix der app</string>
+    <string name="search_kw_app_light_effect">hintergrund leuchten polarlicht effekt lichtwerkstatt eigene farben aussehen</string>
+    <string name="search_kw_app_color_mode">dunkelmodus dunkel heller modus hell nacht schwarz weiß tag system</string>
+    <string name="search_kw_app_language">sprache übersetzung deutsch englisch chinesisch arabisch französisch japanisch koreanisch english</string>
+    <string name="search_kw_app_predictive_back">vorausschauende zurückgeste zurück geste animation wischen</string>
+    <string name="search_kw_app_enable">pausieren anhalten ausschalten deaktivieren hauptschalter modul alles</string>
+    <string name="search_kw_app_update_check">neue version aktualisieren upgrade herunterladen installieren automatisch github</string>
+    <string name="search_kw_app_backup">sichern wiederherstellen sicherung speichern datei exportieren importieren code übertragen neues handy</string>
+    <string name="search_kw_app_reset">standard wiederherstellen standardwerte löschen alles neu beginnen</string>
+    <string name="search_kw_app_feedback">fehler problem rückmeldung feedback kontakt hilfe gruppe entwickler wunsch über</string>
+    <string name="search_kw_app_framework">lsposed xposed framework api version aktiv nicht aktiv aktivieren modul</string>
     <string name="search_kw_sec_na_ads">netzwerkassistent datenassistent werbung banner pop-up roaming sicherheit network assistant</string>
     <string name="search_kw_sec_na_offline">netzwerkassistent offline datenvolumen rechnung automatische korrektur schnellsteuerung security center</string>
     <string name="search_kw_ncc_cc_5g_toggle">5g mobile daten detailpanel kontrollzentrum kachel schalter cellular fiveg</string>

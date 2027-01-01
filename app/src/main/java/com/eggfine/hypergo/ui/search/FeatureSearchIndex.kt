@@ -8,8 +8,11 @@ import com.eggfine.hypergo.hook.core.StatusBarCatalog
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
 import com.eggfine.hypergo.ui.HyperGoSubPage
+import com.eggfine.hypergo.ui.HyperGoTab
 import com.eggfine.hypergo.ui.catalog.SettingCatalog
+import com.eggfine.hypergo.ui.catalog.SettingEntry
 import com.eggfine.hypergo.ui.catalog.SettingSwitch
+import com.eggfine.hypergo.ui.flymeDestination
 import java.text.Normalizer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -31,39 +34,62 @@ data class SearchableFeature(
     /** Whether the row can be switched in the results. The catalog knows how. */
     val isSwitch: Boolean = false,
     /** For a switch that also turns on what it belongs to, or that says the opposite of what is stored. */
-    private val ownSwitch: SettingSwitch? = null
+    private val ownSwitch: SettingSwitch? = null,
+    /** For what is listed on a tab, in the group [sectionRes]. Unless it [opensPage], [targetPage] only gives it an icon. */
+    val tab: HyperGoTab? = null,
+    /** Stands for all of [targetPage], which has no row with this title. */
+    val opensPage: Boolean = false,
+    /** Made from the catalog, see [FeatureSearchIndex.otherSettings]. */
+    internal val isGenerated: Boolean = false,
+    /** Names the part of the page in the results where the catalog has no group for it. */
+    @StringRes private val placeRes: Int? = null
 ) {
     val switch: SettingSwitch? by lazy {
         ownSwitch ?: if (isSwitch) SettingCatalog.find(targetPage, titleRes, titleArgRes, sectionRes)?.switch else null
     }
 
-    fun title(resources: Resources): String {
-        return if (titleArgRes == null) {
-            resources.getString(titleRes)
-        } else {
-            resources.getString(titleRes, resources.getString(titleArgRes))
-        }
-    }
+    fun title(resources: Resources): String = title(textsOf(resources))
+
+    internal fun title(texts: SearchTexts): String =
+        if (titleArgRes == null) texts.get(titleRes) else texts.get(titleRes, texts.get(titleArgRes))
 
     /** Where the row is, as shown below its title. */
-    fun place(resources: Resources): String {
-        val page = resources.getString(targetPage.titleRes)
-        return sectionRes?.let { resources.getString(R.string.setting_group_value, page, resources.getString(it)) } ?: page
+    fun place(resources: Resources): String = place(textsOf(resources))
+
+    internal fun place(texts: SearchTexts): String {
+        val page = texts.get(tab?.labelRes ?: targetPage.titleRes)
+        return (sectionRes ?: placeRes)?.let { texts.get(R.string.setting_group_value, page, texts.get(it)) } ?: page
     }
 
-    /** How well the row fits [tokens]: 0 when its title has all of them, 1 when it matches otherwise, `null` if it does not. */
+    /**
+     * How well the row fits [tokens], the best first, or `null` if it does not. Generated rows come after the others, but
+     * one whose whole title was typed is not left below those that only have the words elsewhere.
+     */
     internal fun rank(tokens: List<String>, words: SearchWords): Int? {
         val title = words.title
-        if (tokens.all { it in title }) return 0
+        if (tokens.all { it in title }) return when {
+            !isGenerated -> 0
+            title.split(whitespace) == tokens -> 1
+            else -> 3
+        }
         // The details of a setting would bury the others if the name of their page were enough.
         if (keywordsRes == null && tokens.none { it in title }) return null
-        return if (tokens.all { it in title || it in words.rest }) 1 else null
+        return if (tokens.all { it in title || it in words.rest }) (if (isGenerated) 3 else 2) else null
     }
 
-    internal fun words(resources: Resources) = SearchWords(
-        title = foldForSearch(title(resources)),
-        rest = foldForSearch(listOfNotNull(place(resources), keywordsRes?.let(resources::getString)).joinToString(" "))
+    internal fun words(texts: SearchTexts) = SearchWords(
+        title = foldForSearch(title(texts)),
+        rest = foldForSearch(listOfNotNull(place(texts), keywordsRes?.let { texts.get(it) }).joinToString(" "))
     )
+}
+
+/** The texts of the app in one language. */
+internal fun interface SearchTexts {
+    fun get(@StringRes id: Int, vararg args: Any): String
+}
+
+private fun textsOf(resources: Resources) = SearchTexts { id, args ->
+    if (args.isEmpty()) resources.getString(id) else resources.getString(id, *args)
 }
 
 /** What a row is found by, in the language of the app. */
@@ -83,7 +109,8 @@ private fun systemSwitch(isOn: (SystemModulesConfig) -> Boolean, turn: (SystemMo
     SettingSwitch({ isOn(it.system) }, { config, on -> config.copy(system = turn(config.system, on)) })
 
 object FeatureSearchIndex {
-    val allFeatures: List<SearchableFeature> = listOf(
+    /** The settings that have other words to find them by, or a place of their own in the results. */
+    private val writtenRows: List<SearchableFeature> = listOf(
         // LAYOUT
         SearchableFeature(
             id = "sb_row_scale",
@@ -2804,7 +2831,9 @@ object FeatureSearchIndex {
             keywordsRes = R.string.search_kw_eng_native_home_fuse_clear,
             targetPage = HyperGoSubPage.ADVANCED_TOOLS
         )
-    ) + iconSwitches()
+    ) + iconSwitches() + appRows()
+
+    val allFeatures: List<SearchableFeature> = writtenRows + otherSettings()
 
     /** The words of all rows, for the language they were made in. */
     @Volatile
@@ -2813,27 +2842,276 @@ object FeatureSearchIndex {
     private fun wordsIn(resources: Resources): List<SearchWords> {
         val locales = resources.configuration.locales
         words?.let { (known, list) -> if (known == locales) return list }
-        return allFeatures.map { it.words(resources) }.also { words = locales to it }
+        return wordsIn(textsOf(resources)).also { words = locales to it }
     }
+
+    internal fun wordsIn(texts: SearchTexts): List<SearchWords> = allFeatures.map { it.words(texts) }
 
     /** Reads all words before the first letter is typed. */
     suspend fun prepare(resources: Resources) {
         withContext(Dispatchers.Default) { wordsIn(resources) }
     }
 
-    fun search(query: String, resources: Resources): List<SearchableFeature> {
+    fun search(query: String, resources: Resources): List<SearchableFeature> = search(query, wordsIn(resources))
+
+    /** @param words those of [allFeatures], in their order */
+    internal fun search(query: String, words: List<SearchWords>): List<SearchableFeature> {
         val tokens = foldForSearch(query).split(whitespace).filter { it.isNotEmpty() }
         if (tokens.isEmpty()) return emptyList()
-        val words = wordsIn(resources)
         return allFeatures
             .mapIndexedNotNull { i, feature -> feature.rank(tokens, words[i])?.let { feature to it } }
             .sortedBy { (_, rank) -> rank }
             .map { (feature, _) -> feature }
     }
 
-    fun onPage(page: HyperGoSubPage): List<SearchableFeature> = allFeatures.filter { it.targetPage == page }
+    /** What of [page] can be pinned. */
+    fun onPage(page: HyperGoSubPage): List<SearchableFeature> = writtenRows.filter { it.targetPage == page && it.tab == null }
 
-    fun byId(id: String): SearchableFeature? = allFeatures.firstOrNull { it.id == id }
+    fun byId(id: String): SearchableFeature? = writtenRows.firstOrNull { it.id == id }
+
+    /** Every setting without a row above, to be found by its title. */
+    private fun otherSettings(): List<SearchableFeature> {
+        val written = writtenRows.mapTo(HashSet()) { listOf(it.targetPage, it.titleRes, it.titleArgRes, it.sectionRes) }
+        return SettingCatalog.entries.filter { listOf(it.page, it.titleRes, it.titleArgRes, it.groupRes) !in written }.map { entry ->
+            SearchableFeature(
+                // Another build may number the texts differently, so these rows cannot be pinned.
+                id = listOfNotNull(entry.page, entry.titleRes, entry.titleArgRes, entry.groupRes).joinToString(":"),
+                titleRes = entry.titleRes,
+                titleArgRes = entry.titleArgRes,
+                targetPage = entry.page,
+                sectionRes = entry.groupRes,
+                ownSwitch = entry.switch,
+                isGenerated = true,
+                placeRes = flymeSection(entry)
+            )
+        }
+    }
+
+    /** All settings of the Flyme pages belong to the first one, which says little about where they are. */
+    @StringRes
+    private fun flymeSection(entry: SettingEntry): Int? =
+        if (entry.page == HyperGoSubPage.FLYME) flymeDestination(entry).titleRes.takeIf { it != entry.page.titleRes } else null
+
+    /** What the app itself offers, on its tabs and the pages behind them. */
+    private fun appRows(): List<SearchableFeature> = listOf(
+        // Settings
+        SearchableFeature(
+            id = "app_interface_style",
+            titleRes = R.string.interface_style,
+            keywordsRes = R.string.search_kw_app_interface_style,
+            targetPage = HyperGoSubPage.APPEARANCE,
+            sectionRes = R.string.appearance,
+            tab = HyperGoTab.SETTINGS,
+            opensPage = true
+        ),
+        SearchableFeature(
+            id = "app_light_effect",
+            titleRes = R.string.light_effect,
+            keywordsRes = R.string.search_kw_app_light_effect,
+            targetPage = HyperGoSubPage.APPEARANCE,
+            opensPage = true
+        ),
+        SearchableFeature(
+            id = "app_festive_effect",
+            titleRes = R.string.festive_effect,
+            targetPage = HyperGoSubPage.APPEARANCE
+        ),
+        SearchableFeature(
+            id = "app_festive_gallery",
+            titleRes = R.string.festive_gallery,
+            targetPage = HyperGoSubPage.APPEARANCE
+        ),
+        SearchableFeature(
+            id = "app_festive_birthday",
+            titleRes = R.string.festive_my_birthday,
+            targetPage = HyperGoSubPage.APPEARANCE
+        ),
+        SearchableFeature(
+            id = "app_color_mode",
+            titleRes = R.string.color_mode,
+            keywordsRes = R.string.search_kw_app_color_mode,
+            targetPage = HyperGoSubPage.APPEARANCE,
+            sectionRes = R.string.appearance,
+            tab = HyperGoTab.SETTINGS
+        ),
+        SearchableFeature(
+            id = "app_language",
+            titleRes = R.string.language,
+            keywordsRes = R.string.search_kw_app_language,
+            targetPage = HyperGoSubPage.APPEARANCE,
+            sectionRes = R.string.appearance,
+            tab = HyperGoTab.SETTINGS
+        ),
+        SearchableFeature(
+            id = "app_predictive_back",
+            titleRes = R.string.predictive_back_gesture,
+            keywordsRes = R.string.search_kw_app_predictive_back,
+            targetPage = HyperGoSubPage.APPEARANCE,
+            sectionRes = R.string.appearance,
+            tab = HyperGoTab.SETTINGS
+        ),
+        SearchableFeature(
+            id = "app_enable",
+            titleRes = R.string.enable_hypergo,
+            keywordsRes = R.string.search_kw_app_enable,
+            targetPage = HyperGoSubPage.SYSTEM_SETTINGS,
+            sectionRes = R.string.module_and_entry_points,
+            tab = HyperGoTab.SETTINGS
+        ),
+        SearchableFeature(
+            id = "app_update_check",
+            titleRes = R.string.update_check,
+            keywordsRes = R.string.search_kw_app_update_check,
+            targetPage = HyperGoSubPage.UPDATER,
+            sectionRes = R.string.module_and_entry_points,
+            tab = HyperGoTab.SETTINGS
+        ),
+        SearchableFeature(
+            id = "app_announcements_setting",
+            titleRes = R.string.announcements_setting,
+            targetPage = HyperGoSubPage.ANNOUNCEMENTS,
+            sectionRes = R.string.module_and_entry_points,
+            tab = HyperGoTab.SETTINGS
+        ),
+        SearchableFeature(
+            id = "app_hide_launcher_icon",
+            titleRes = R.string.hide_launcher_icon,
+            targetPage = HyperGoSubPage.SYSTEM_SETTINGS,
+            sectionRes = R.string.module_and_entry_points,
+            tab = HyperGoTab.SETTINGS
+        ),
+        SearchableFeature(
+            id = "app_scopes",
+            titleRes = R.string.scope_sync_and_process_hot_reload,
+            keywordsRes = R.string.search_kw_eng_scope_hot,
+            targetPage = HyperGoSubPage.SCOPE_HOT_RELOAD,
+            sectionRes = R.string.engineering_and_diagnostics,
+            tab = HyperGoTab.SETTINGS,
+            opensPage = true
+        ),
+        SearchableFeature(
+            id = "app_run_record",
+            titleRes = R.string.page_run_record,
+            keywordsRes = R.string.search_kw_run_debug_log,
+            targetPage = HyperGoSubPage.DIAGNOSTICS_LOGS,
+            sectionRes = R.string.engineering_and_diagnostics,
+            tab = HyperGoTab.SETTINGS,
+            opensPage = true
+        ),
+        SearchableFeature(
+            id = "app_run_export",
+            titleRes = R.string.run_export,
+            keywordsRes = R.string.search_kw_run_debug_log,
+            targetPage = HyperGoSubPage.DIAGNOSTICS_LOGS,
+            opensPage = true
+        ),
+        SearchableFeature(
+            id = "app_full_log",
+            titleRes = R.string.run_export_log,
+            keywordsRes = R.string.search_kw_run_debug_log,
+            targetPage = HyperGoSubPage.DIAGNOSTICS_LOGS
+        ),
+        SearchableFeature(
+            id = "app_advanced_tools",
+            titleRes = R.string.page_advanced_tools,
+            targetPage = HyperGoSubPage.DIAGNOSTICS_LOGS
+        ),
+        SearchableFeature(
+            id = "app_full_backup",
+            titleRes = R.string.full_backup,
+            keywordsRes = R.string.search_kw_app_backup,
+            targetPage = HyperGoSubPage.SHARE_SETTINGS,
+            sectionRes = R.string.backup_and_reset,
+            tab = HyperGoTab.SETTINGS
+        ),
+        SearchableFeature(
+            id = "app_import_settings",
+            titleRes = R.string.page_import_settings,
+            keywordsRes = R.string.search_kw_app_backup,
+            targetPage = HyperGoSubPage.IMPORT_SETTINGS,
+            sectionRes = R.string.backup_and_reset,
+            tab = HyperGoTab.SETTINGS
+        ),
+        SearchableFeature(
+            id = "app_share_settings",
+            titleRes = R.string.page_share_settings,
+            keywordsRes = R.string.search_kw_app_backup,
+            targetPage = HyperGoSubPage.SHARE_SETTINGS,
+            sectionRes = R.string.backup_and_reset,
+            tab = HyperGoTab.SETTINGS
+        ),
+        SearchableFeature(
+            id = "app_reset_status_bar",
+            titleRes = R.string.reset_status_bar_settings,
+            keywordsRes = R.string.search_kw_app_reset,
+            targetPage = HyperGoSubPage.SHARE_SETTINGS,
+            sectionRes = R.string.backup_and_reset,
+            tab = HyperGoTab.SETTINGS
+        ),
+        SearchableFeature(
+            id = "app_reset_all",
+            titleRes = R.string.reset_all_settings,
+            keywordsRes = R.string.search_kw_app_reset,
+            targetPage = HyperGoSubPage.SHARE_SETTINGS,
+            sectionRes = R.string.backup_and_reset,
+            tab = HyperGoTab.SETTINGS
+        ),
+        SearchableFeature(
+            id = "app_changed_settings",
+            titleRes = R.string.page_modified_settings,
+            targetPage = HyperGoSubPage.MODIFIED,
+            tab = HyperGoTab.FEATURES,
+            opensPage = true
+        ),
+        // About
+        SearchableFeature(
+            id = "app_announcements",
+            titleRes = R.string.page_announcements,
+            targetPage = HyperGoSubPage.ANNOUNCEMENTS,
+            tab = HyperGoTab.ABOUT,
+            opensPage = true
+        ),
+        SearchableFeature(
+            id = "app_github",
+            titleRes = R.string.github_repository,
+            targetPage = HyperGoSubPage.ANNOUNCEMENTS,
+            tab = HyperGoTab.ABOUT
+        ),
+        SearchableFeature(
+            id = "app_report_problem",
+            titleRes = R.string.report_problem,
+            keywordsRes = R.string.search_kw_app_feedback,
+            targetPage = HyperGoSubPage.ANNOUNCEMENTS,
+            tab = HyperGoTab.ABOUT
+        ),
+        SearchableFeature(
+            id = "app_suggest_feature",
+            titleRes = R.string.suggest_feature,
+            keywordsRes = R.string.search_kw_app_feedback,
+            targetPage = HyperGoSubPage.ANNOUNCEMENTS,
+            tab = HyperGoTab.ABOUT
+        ),
+        SearchableFeature(
+            id = "app_qq_group",
+            titleRes = R.string.qq_group,
+            keywordsRes = R.string.search_kw_app_feedback,
+            targetPage = HyperGoSubPage.ANNOUNCEMENTS,
+            tab = HyperGoTab.ABOUT
+        ),
+        SearchableFeature(
+            id = "app_support",
+            titleRes = R.string.support_hypergo,
+            targetPage = HyperGoSubPage.ANNOUNCEMENTS,
+            tab = HyperGoTab.ABOUT
+        ),
+        SearchableFeature(
+            id = "app_framework_status",
+            titleRes = R.string.framework_status,
+            keywordsRes = R.string.search_kw_app_framework,
+            targetPage = HyperGoSubPage.SCOPE_HOT_RELOAD,
+            tab = HyperGoTab.ABOUT
+        )
+    )
 
     /** The switches that show or hide each icon in the status bar and in Control Center. */
     private fun iconSwitches(): List<SearchableFeature> =

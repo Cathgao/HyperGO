@@ -11,15 +11,15 @@ import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
 import com.eggfine.hypergo.ui.HyperGoSubPage
 import com.eggfine.hypergo.ui.HyperGoUiState
-import com.eggfine.hypergo.ui.designsystem.HighlightedRow
 import com.eggfine.hypergo.ui.designsystem.HyperGoActionItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoCard
 import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.search.FeatureSearchIndex
+import com.eggfine.hypergo.ui.search.SearchableFeature
 
 /** A single letter can match hundreds of rows, more than anybody reads or a phone draws in time. */
-private const val MAX_SEARCH_ROWS = 60
+internal const val MAX_SEARCH_ROWS = 60
 
 /** The settings that match [query], or the pages used last while there is no query yet. */
 @Composable
@@ -27,7 +27,7 @@ internal fun SearchResults(
     query: String,
     state: HyperGoUiState,
     onOpenPage: (HyperGoSubPage) -> Unit,
-    onOpenPageAt: (HyperGoSubPage, HighlightedRow) -> Unit,
+    onOpenFeature: (SearchableFeature) -> Unit,
     onUpdateStatusBar: ((StatusBarConfig) -> StatusBarConfig) -> Unit,
     onUpdateSystem: ((SystemModulesConfig) -> SystemModulesConfig) -> Unit
 ) {
@@ -66,7 +66,7 @@ internal fun SearchResults(
                 state = state,
                 onOpen = {
                     focusManager.clearFocus()
-                    onOpenPageAt(it.targetPage, HighlightedRow(it.title(resources), it.sectionRes))
+                    onOpenFeature(it)
                 },
                 onUpdateStatusBar = onUpdateStatusBar,
                 onUpdateSystem = onUpdateSystem
