@@ -1812,6 +1812,7 @@
     <string name="color_code_invalid">Enter 6 or 8 digits, for example %1$s</string>
     <string name="use_default_color">Use default</string>
     <string name="color_on_light">Different color on light backgrounds</string>
+    <string name="color_on_light_summary">Turn off to use the color for dark backgrounds everywhere</string>
 
     <!-- Setup guide -->
     <string name="connecting_to_framework">Connecting to LSPosed…</string>
@@ -2301,6 +2302,7 @@
     <string name="key_more">More actions…</string>
     <string name="key_app_which">App to open</string>
     <string name="key_app_which_summary">The system default stays until you choose one</string>
+    <string name="key_app_which_none">Does nothing until you choose one</string>
     <string name="key_command_text">Command</string>
     <string name="key_command_text_summary">Runs with root access for up to 9 seconds. It stays on this phone and is never part of a backup or a shared configuration</string>
     <string name="key_command_none">Not set</string>
