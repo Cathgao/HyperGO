@@ -920,6 +920,7 @@ private fun MutableList<SettingEntry>.aiAndDeviceEntries() {
     connectAudio(HyperGoSubPage.BLUETOOTH_AUDIO, RestartScope.BLUETOOTH_AUDIO) {
         switch(R.string.unlock_bluetooth_pairing_pop_up_allowlist, { btUnlockIslandPopupWhitelist }, { copy(btUnlockIslandPopupWhitelist = it) })
         switch(R.string.better_airpods_battery_and_announcements, { btEnhanceAirPodsAndHeadset }, { copy(btEnhanceAirPodsAndHeadset = it) })
+        switch(R.string.read_out_notifications_from_every_app, { btReadAllNotifications }, { copy(btReadAllNotifications = it) })
         switch(R.string.unlock_auracast_broadcast_audio, { btUnlockAuracast }, { copy(btUnlockAuracast = it) })
         switch(
             R.string.bluetooth_mic_and_cross_device_audio, { voipUnlockBtAndDistAudio }, { copy(voipUnlockBtAndDistAudio = it) },
@@ -1044,6 +1045,7 @@ private fun MutableList<SettingEntry>.appEntries() {
         switch(R.string.restore_search_picks_switch, { restoreSearchSelection }, { copy(restoreSearchSelection = it) })
         switch(R.string.sync_client_hints_when_switching_ua, { syncClientHintsUa }, { copy(syncClientHintsUa = it) })
         switch(R.string.fix_back_button_and_disable_url, { fixBackKeyAndDisableBlacklist }, { copy(fixBackKeyAndDisableBlacklist = it) })
+        switch(R.string.fix_browser_back_button, { fixBackKey }, { copy(fixBackKey = it) })
         switch(R.string.enable_legacy_debug_and_staging_menu, { enableDebugAndPreRelease }, { copy(enableDebugAndPreRelease = it) })
     }
 
@@ -1082,6 +1084,7 @@ private fun MutableList<SettingEntry>.privacyEntries() {
     system(HyperGoSubPage.PERMISSIONS, RestartScope.SECURITY_APP, { security }, { copy(security = it) }) {
         switch(R.string.skip_5_s_10_s_high, { skipHighRiskCountdown }, { copy(skipHighRiskCountdown = it) })
         switch(R.string.skip_usb_install_blocking_and_accessibility, { bypassUsbInstallAndA11yGuard }, { copy(bypassUsbInstallAndA11yGuard = it) })
+        switch(R.string.keep_accessibility_services_on, { keepAccessibilityServices }, { copy(keepAccessibilityServices = it) })
         switch(R.string.block_app_launch_confirmation_dialogs, { removeChainLaunchDialog }, { copy(removeChainLaunchDialog = it) })
     }
 
@@ -1095,6 +1098,7 @@ private fun MutableList<SettingEntry>.privacyEntries() {
         switch(R.string.remove_report_button_from_app_info, { removeAppInfoReportButton }, { copy(removeAppInfoReportButton = it) })
         switch(R.string.lock_security_score_at_100, { lockSecurityScore100 }, { copy(lockSecurityScore100 = it) })
         switch(R.string.advanced_app_info_and_tap_launch, { enhanceAppInfoGeekDetails }, { copy(enhanceAppInfoGeekDetails = it) })
+        switch(R.string.lift_video_toolbox_temperature_limit, { liftVideoToolboxHeatLimit }, { copy(liftVideoToolboxHeatLimit = it) })
         switch(R.string.network_and_power_control_system_apps, { unlockSystemAppNetworkAndBattery }, { copy(unlockSystemAppNetworkAndBattery = it) })
         switch(R.string.bypass_network_assistant_offline, { networkAssistantBypassOffline }, { copy(networkAssistantBypassOffline = it) })
     }

@@ -528,6 +528,13 @@ fun BrowserAndDownloadsPage(
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
+                    title = stringResource(R.string.fix_browser_back_button),
+                    summary = stringResource(R.string.fix_browser_back_button_summary),
+                    checked = config.browser.fixBackKey,
+                    onCheckedChange = { v -> onUpdate.browser { it.copy(fixBackKey = v) } }
+                )
+                HyperGoDivider()
+                HyperGoSwitchItem(
                     title = stringResource(R.string.enable_legacy_debug_and_staging_menu),
                     summary = stringResource(R.string.enable_legacy_debug_and_staging_menu_summary),
                     checked = config.browser.enableDebugAndPreRelease,

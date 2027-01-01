@@ -27,9 +27,20 @@ internal interface SettingStore {
     fun names(key: String, value: Set<String>): Set<String> = text(key, value, { it.joinToString(",") }, { csvList(it).toSet() })
 }
 
+/**
+ * Settings that were part of another one in older versions, by key, with the key of that one. Until such a part is
+ * stored itself it is as the whole was, so that nothing changes for who had it on.
+ */
+internal val SPLIT_FROM: Map<String, String> = mapOf(
+    "sec_lift_video_heat_limit" to "sec_clean_sidebar_game_video",
+    "sec_keep_a11y_services" to "sec_bypass_usb_install_a11y",
+    "brw_fix_back_key" to "brw_fix_back_disable_blacklist",
+    "con_bt_read_all_notifs" to "con_bt_enhance_airpods_headset"
+)
+
 /** Gives back what is stored, made to fit, or else the value it is given: on a config of defaults, the default. */
 internal class SettingReader(private val sp: SharedPreferences) : SettingStore {
-    override fun switch(key: String, value: Boolean) = sp.getBoolean(key, value)
+    override fun switch(key: String, value: Boolean) = sp.getBoolean(key, SPLIT_FROM[key]?.let { sp.getBoolean(it, value) } ?: value)
 
     override fun number(key: String, value: Int, clean: (Int) -> Int) = clean(sp.getInt(key, value))
 

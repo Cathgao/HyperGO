@@ -46,14 +46,15 @@ import java.util.concurrent.ConcurrentHashMap
  *    - `org.chromium.android_webview.AwSettings.setUserAgentString(String)V` (both bundled Browser
  *      Chromium `AwSettings` and system WebView provider `AwSettings` if loaded): syncs
  *      `setUserAgentMetadataFromMap({"MOBILE": false})` for desktop UA and `{}` for mobile UA.
- * 6. `fixBackKeyAndDisableBlacklist`:
+ * 6. `fixBackKey`:
  *    - `com.android.browser.menu.PortraitMenuDialog.onViewCreated(View, Bundle)V`: syncs
  *      `onHiddenChanged(isHidden())` so pre-attached hidden menu dialog does not intercept Back gestures.
+ * 7. `fixBackKeyAndDisableBlacklist`:
  *    - `BrowserSettings.checkSecurityUrlEnable()Z` & `SearchModuleSettings.checkSecurityUrlEnable()Z` -> `false`,
  *      `CustomTabsIntentData.getIgnoreSecurityUrl()Z` -> `true`, `SecurityUrlManager` (`phish` / `doPhish` /
  *      `loadSecurityWarningUrl` / `showSecurityWarningDialog`) -> no-op, `BlackListUtil` / `OpenAppUtil` /
  *      `OpenAppServiceImpl` blacklist checks -> `false`.
- * 7. `enableDebugAndPreRelease`:
+ * 8. `enableDebugAndPreRelease`:
  *    - `BrowserSettings.getDebugMode()Z` (`pref_key_debug_mode_203210200`) -> `true`,
  *      `BrowserSettings.getFormalDebugMode()Z` (`pref_key_debug_mode_formal`, unlocks
  *      `FormalDebugAddressFragment` pre-release switcher UI without forcing staging URLs) -> `true`,
@@ -513,7 +514,7 @@ class BrowserHookStrategy : HookStrategy {
             )
             if (onViewCreated != null && isHiddenMethod != null && onHiddenChangedMethod != null) {
                 ReflectHelper.hookAfter(module, "${id}_portrait_menu_back_fix", onViewCreated) { chain, _ ->
-                    if (!config.moduleEnabled || !config.system.browser.fixBackKeyAndDisableBlacklist) {
+                    if (!config.moduleEnabled || !config.system.browser.fixBackKey) {
                         return@hookAfter
                     }
                     val dlg = chain.thisObject ?: return@hookAfter

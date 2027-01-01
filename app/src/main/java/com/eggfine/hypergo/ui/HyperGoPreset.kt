@@ -66,6 +66,7 @@ enum class HyperGoPreset(@StringRes val titleRes: Int, @StringRes val subtitleRe
                     connectAudio = current.system.connectAudio.copy(
                         btUnlockIslandPopupWhitelist = true,
                         btEnhanceAirPodsAndHeadset = true,
+                        btReadAllNotifications = true,
                         voipUnlockAllAppsRecording = true,
                         carWithUnlockAllApps = true,
                         hcUnlockAppleWatchNotifFilter = true,

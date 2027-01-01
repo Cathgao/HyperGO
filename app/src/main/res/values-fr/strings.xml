@@ -939,7 +939,9 @@
     <string name="skip_5_s_10_s_high">Masquer le compte à rebours des actions risquées</string>
     <string name="skip_5_s_10_s_high_summary">Plus d’attente de 5 à 10 secondes pour autoriser l’accessibilité, le débogage USB ou des accès similaires</string>
     <string name="skip_usb_install_blocking_and_accessibility">Autoriser l’installation USB sans confirmation</string>
-    <string name="skip_usb_install_blocking_and_accessibility_summary">Aucun compte Xiaomi requis non plus. Empêche aussi le système de désactiver les services d’accessibilité que vous avez activés</string>
+    <string name="skip_usb_install_blocking_and_accessibility_summary">Aucun compte Xiaomi requis non plus</string>
+    <string name="keep_accessibility_services_on">Garder les services d’accessibilité activés</string>
+    <string name="keep_accessibility_services_on_summary">Le système ne désactive plus les services que vous avez activés</string>
     <string name="block_app_launch_confirmation_dialogs">Masquer la confirmation d’ouverture d’applis</string>
     <string name="block_app_launch_confirmation_dialogs_summary">Plus de confirmation lorsqu’une appli en ouvre une autre</string>
     <string name="block_malicious_app_found_notifications">Masquer les alertes d’applis malveillantes</string>
@@ -960,9 +962,11 @@
     <string name="show_5g_toggle_in_mobile_data_detail_summary">Appui long sur la tuile Données mobiles du centre de contrôle pour basculer la 5G sur les deux SIM</string>
     <string name="dashboard_5g">Utiliser la 5G</string>
     <string name="clean_up_sidebar_game_and_video">Masquer publicités de la barre latérale et des jeux</string>
-    <string name="clean_up_sidebar_game_and_video_summary">Y compris les applis suggérées et les promotions du centre de jeux. Lève aussi la limite de température de la boîte à outils vidéo</string>
+    <string name="clean_up_sidebar_game_and_video_summary">Y compris les applis suggérées et les promotions du centre de jeux</string>
     <string name="advanced_app_info_and_tap_launch">Afficher plus de détails dans les infos d’appli</string>
     <string name="advanced_app_info_and_tap_launch_summary">Y compris le chemin de l’APK, l’UID et les versions du SDK. Appuyez sur l’icône pour ouvrir l’appli</string>
+    <string name="lift_video_toolbox_temperature_limit">Lever la limite de température de la boîte à outils vidéo</string>
+    <string name="lift_video_toolbox_temperature_limit_summary">Ses fonctions restent disponibles quand le téléphone est chaud. Il peut chauffer davantage</string>
     <string name="network_and_power_control_system_apps">Autoriser la limitation des applis système</string>
     <string name="network_and_power_control_system_apps_summary">Réglez aussi les données mobiles, le Wi-Fi et l’économie d’énergie en arrière-plan des applis système</string>
     <string name="unlock_bubble_notification_allowlist">Autoriser les bulles pour toutes les applis</string>
@@ -1216,7 +1220,9 @@
     <string name="sync_client_hints_when_switching_ua">Adapter les infos d’appareil aux sites ordinateur</string>
     <string name="sync_client_hints_when_switching_ua_summary">Les sites ne reviennent plus à la version mobile parce qu’ils détectent un téléphone</string>
     <string name="fix_back_button_and_disable_url">Autoriser les adresses bloquées par le navigateur</string>
-    <string name="fix_back_button_and_disable_url_summary">Le navigateur n’avertit plus des sites d’hameçonnage, soyez donc prudent. Corrige aussi le bouton Retour, qui ne répond parfois pas</string>
+    <string name="fix_back_button_and_disable_url_summary">Le navigateur n’avertit plus des sites d’hameçonnage, soyez donc prudent</string>
+    <string name="fix_browser_back_button">Corriger le bouton Retour du navigateur</string>
+    <string name="fix_browser_back_button_summary">Pour les fois où le premier appui reste sans effet</string>
     <string name="enable_legacy_debug_and_staging_menu">Afficher le menu de débogage du navigateur</string>
     <string name="enable_legacy_debug_and_staging_menu_summary">Pour résoudre les problèmes de pages. Permet aussi de passer à l’environnement de test</string>
     <string name="skip_splash_screen_and_remove_themes">Masquer les publicités de Thèmes</string>
@@ -1399,7 +1405,9 @@
     <string name="unlock_bluetooth_pairing_pop_up_allowlist">Autoriser plus de pop-ups de connexion Bluetooth</string>
     <string name="unlock_bluetooth_pairing_pop_up_allowlist_summary">Affiche la batterie dans HyperIsland et dans une carte en demi-écran lorsque ces appareils se connectent</string>
     <string name="better_airpods_battery_and_announcements">Autoriser toutes les fonctions des AirPods</string>
-    <string name="better_airpods_battery_and_announcements_summary">Y compris le contrôle du bruit, la détection d’oreille et les niveaux de batterie. Permet aussi aux casques de lire les notifications de toutes les applis à voix haute</string>
+    <string name="better_airpods_battery_and_announcements_summary">Y compris le contrôle du bruit, la détection d’oreille et les niveaux de batterie</string>
+    <string name="read_out_notifications_from_every_app">Lire à voix haute les notifications de toutes les applis</string>
+    <string name="read_out_notifications_from_every_app_summary">Même quand l’écran est allumé. Activez d’abord la lecture des notifications dans les réglages du casque</string>
     <string name="unlock_auracast_broadcast_audio">Afficher les options de diffusion audio Auracast</string>
     <string name="unlock_auracast_broadcast_audio_summary">Pour émettre et recevoir des diffusions audio Bluetooth. Votre casque doit aussi les prendre en charge</string>
     <string name="wireless_recording_and_cross_device_audio">Enregistrement Bluetooth</string>

@@ -158,6 +158,13 @@ fun PermissionsAndSecurityAppPage(
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
+                    title = stringResource(R.string.keep_accessibility_services_on),
+                    summary = stringResource(R.string.keep_accessibility_services_on_summary),
+                    checked = config.security.keepAccessibilityServices,
+                    onCheckedChange = { v -> onUpdate.security { it.copy(keepAccessibilityServices = v) } }
+                )
+                HyperGoDivider()
+                HyperGoSwitchItem(
                     title = stringResource(R.string.block_app_launch_confirmation_dialogs),
                     summary = stringResource(R.string.block_app_launch_confirmation_dialogs_summary),
                     checked = config.security.removeChainLaunchDialog,
@@ -236,6 +243,13 @@ fun PermissionsAndSecurityAppPage(
                     summary = stringResource(R.string.advanced_app_info_and_tap_launch_summary),
                     checked = config.security.enhanceAppInfoGeekDetails,
                     onCheckedChange = { v -> onUpdate.security { it.copy(enhanceAppInfoGeekDetails = v) } }
+                )
+                HyperGoDivider()
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.lift_video_toolbox_temperature_limit),
+                    summary = stringResource(R.string.lift_video_toolbox_temperature_limit_summary),
+                    checked = config.security.liftVideoToolboxHeatLimit,
+                    onCheckedChange = { v -> onUpdate.security { it.copy(liftVideoToolboxHeatLimit = v) } }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
