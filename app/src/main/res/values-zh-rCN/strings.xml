@@ -795,6 +795,8 @@
     <string name="ignore_system_icon_hiding">显示被系统设置隐藏的图标</string>
     <string name="ignore_system_icon_hiding_summary">系统默认隐藏闹钟，以及互联的手机、平板、电脑、电视、汽车、音箱、眼镜和相机图标</string>
     <string name="maximum_notification_icons">通知图标数量上限</string>
+    <string name="notif_icons_off">系统已设为不显示通知图标</string>
+    <string name="notif_icons_off_summary">下面和通知图标有关的几项暂时不起作用。点按打开系统设置，在「图标显示自定义」里修改「通知图标显示个数」</string>
     <string name="notif_two_lines">通知图标分两排</string>
     <string name="notif_two_lines_summary">图标缩小排在时间旁边，放得下就全部显示</string>
     <string name="notif_icon_size">两排图标的大小</string>
