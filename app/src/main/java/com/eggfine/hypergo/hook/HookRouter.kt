@@ -159,7 +159,7 @@ class HookRouter {
                     }
                 } catch (t: Throwable) {
                     installedKeys.remove(guardKey)
-                    HookReport.failed(feature, "install", t)
+                    HookReport.failed(feature, HookReport.INSTALL, t)
                     HookLogger.error(
                         module,
                         "strategy_failed",
