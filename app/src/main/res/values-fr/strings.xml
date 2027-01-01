@@ -2262,6 +2262,7 @@
     <string name="fly_coin_tossing">En vol…</string>
     <string name="fly_corner">Raccourcis des coins</string>
     <string name="fly_corner_hint">Glissez en diagonale depuis un coin inférieur et relâchez sur l’appli. Les points affichent toutes les applis.</string>
+    <string name="fly_app_list">Toutes les applis</string>
     <string name="fly_index">Index de l’accueil</string>
     <string name="fly_index_hint">Glissez sur le bord de l’accueil vers une lettre et relâchez sur une icône.</string>
     <string name="fly_light">Ouvrir en petite fenêtre</string>

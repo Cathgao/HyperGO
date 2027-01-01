@@ -20,8 +20,10 @@ import android.view.Gravity
 import android.view.InputDevice
 import android.view.MotionEvent
 import android.view.View
+import android.view.WindowInsets
 import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
+import com.eggfine.hypergo.R
 import com.eggfine.hypergo.hook.core.*
 import com.eggfine.hypergo.hook.rules.framework.LIGHT_LAUNCH_ACTION
 import io.github.libxposed.api.XposedInterface
@@ -32,7 +34,7 @@ import java.util.concurrent.Executors
 class FlymeGestureStrategy : HookStrategy {
     override val id = "flyme_gestures"
     override val targetPackage = "com.android.systemui"
-    override val helpers: List<Class<*>> get() = listOf(FlymeWindows::class.java, FlymeEdgeHandles::class.java, EdgeHandle::class.java, FlymePalette::class.java)
+    override val helpers: List<Class<*>> get() = listOf(FlymeWindows::class.java, FlymeEdgeHandles::class.java, EdgeHandle::class.java, FlymePalette::class.java, FlymeAppList::class.java, HomeWallpaper::class.java)
     override fun isEnabled(config: HookConfigStore) = config.moduleEnabled
 
     private val main = Handler(Looper.getMainLooper())
@@ -60,6 +62,8 @@ class FlymeGestureStrategy : HookStrategy {
         }
     }
     private var panel: FlymePalette? = null
+    private var list: FlymeAppList? = null
+    private val wallpaper = HomeWallpaper(main, worker) { bright -> panel?.run { if (brightWallpaper != null) brightWallpaper = bright } }
     private var tracking = false
     private var allowSelection = false
     private var displayWidth = 0f
@@ -81,7 +85,7 @@ class FlymeGestureStrategy : HookStrategy {
             if (enabled && ctx != null && usable(ctx) && apps.all.isNotEmpty()) {
                 hide(true)
                 val right = if (kind == FlymeEdge.Kind.CORNER) cfg.cornerSide == 2 else cfg.indexSide != 1
-                show(ctx, kind, right, 0f)
+                show(ctx, kind, right, 0f, kind == FlymeEdge.Kind.INDEX && apps.onHome(ctx))
                 tracking = false
             }
         }
@@ -130,7 +134,7 @@ class FlymeGestureStrategy : HookStrategy {
                     hide(true)
                     windows.cancelTouch()
                 }
-                USER_SWITCHED -> { hide(true); windows.clear(); apps = FlymeApps.EMPTY; sync() }
+                USER_SWITCHED -> { hide(true); windows.clear(); wallpaper.leave(); apps = FlymeApps.EMPTY; sync() }
                 Intent.ACTION_CONFIGURATION_CHANGED -> {
                     hide(true)
                     val now = Configuration(context.resources.configuration)
@@ -161,6 +165,7 @@ class FlymeGestureStrategy : HookStrategy {
         if (cfg.panels && apps.all.isEmpty()) reload()
         if (!cfg.panels) { generation++; apps = FlymeApps.EMPTY }
         runCatching {
+            if (cfg.index) wallpaper.watch(ctx) else wallpaper.leave()
             if (cfg.windowLogic) windows.attach(ctx)
             val listens = cfg.windowLogic || cfg.panels
             if (listens != listening) {
@@ -237,6 +242,7 @@ class FlymeGestureStrategy : HookStrategy {
         main.removeCallbacks(reloadLater)
         hide(true)
         apps = FlymeApps.EMPTY
+        wallpaper.leave()
         windows.clear()
         GestureTouches.listen(id, loader, null)
         listening = false
@@ -274,6 +280,7 @@ class FlymeGestureStrategy : HookStrategy {
             }
             return
         }
+        if (list != null) return
         if (windows.observe(e)) { edge.cancel(); return }
         val physical = store.system.flyme
         if (!physical.panels || apps.all.isEmpty()) return
@@ -293,7 +300,7 @@ class FlymeGestureStrategy : HookStrategy {
                 val claimed = GestureTouches.claim()
                 if (claimed && kind == FlymeEdge.Kind.CORNER) cornerClaim.mark(SystemClock.uptimeMillis())
                 windows.cancelTouch()
-                show(ctx, kind, edge.right, e.rawY)
+                show(ctx, kind, edge.right, e.rawY, kind == FlymeEdge.Kind.INDEX)
                 // Never launch an app from a gesture we don't own.
                 allowSelection = claimed
             }
@@ -317,14 +324,15 @@ class FlymeGestureStrategy : HookStrategy {
         return runCatching { ctx.applicationContext.createWindowContext(ctx.display, LOW_PANEL_TYPE, null) }.getOrNull()?.also { lowContext = it }
     }
 
-    private fun show(ctx: Context, kind: FlymeEdge.Kind, right: Boolean, y: Float) {
+    private fun show(ctx: Context, kind: FlymeEdge.Kind, right: Boolean, y: Float, overHome: Boolean) {
         val low = if (kind == FlymeEdge.Kind.INDEX) lowContext(ctx) else null
-        if (low != null && attach(low, LOW_PANEL_TYPE, kind, right, y)) return
-        attach(ctx, PANEL_TYPE, kind, right, y)
+        if (low != null && attach(low, LOW_PANEL_TYPE, kind, right, y, overHome)) return
+        attach(ctx, PANEL_TYPE, kind, right, y, overHome)
     }
 
-    private fun attach(ctx: Context, type: Int, kind: FlymeEdge.Kind, right: Boolean, y: Float): Boolean {
+    private fun attach(ctx: Context, type: Int, kind: FlymeEdge.Kind, right: Boolean, y: Float, overHome: Boolean): Boolean {
         val view = FlymePalette(ctx)
+        if (overHome) view.brightWallpaper = wallpaper.isBright
         val params = WindowManager.LayoutParams(-1, -1, type,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT).apply {
@@ -340,6 +348,12 @@ class FlymeGestureStrategy : HookStrategy {
             }
         }
         view.onDismiss = { if (panel === view) hide(false) }
+        view.onMore = {
+            if (panel === view) {
+                hide(false)
+                if (enabled && usable(ctx)) showAll(ctx)
+            }
+        }
         return runCatching {
             val wm = ctx.getSystemService(WindowManager::class.java)!!
             // Blur the window underneath, never the icons or the alphabet drawn by this view.
@@ -368,18 +382,55 @@ class FlymeGestureStrategy : HookStrategy {
         }.isSuccess
     }
 
+    private fun showAll(ctx: Context) {
+        val low = lowContext(ctx)
+        if (low == null || !attachAll(low, LOW_PANEL_TYPE)) attachAll(ctx, PANEL_TYPE)
+    }
+
+    /** Unlike the other panels this one takes the keys, so that the way back closes it and not the app. mBack is one of them. */
+    private fun attachAll(ctx: Context, type: Int): Boolean {
+        val words = runCatching { ctx.createPackageContext("com.eggfine.hypergo", 0) }.getOrNull()
+        fun word(id: Int, fallback: String) = runCatching { words?.getString(id) }.getOrNull() ?: fallback
+        return runCatching {
+            val wm = ctx.getSystemService(WindowManager::class.java)!!
+            val bars = wm.maximumWindowMetrics.windowInsets.getInsetsIgnoringVisibility(
+                WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+            val view = FlymeAppList(ctx, apps.all, cfg, word(R.string.fly_app_list, "All apps"), word(R.string.back, "Back"), bars.top, bars.bottom)
+            view.onDismiss = { if (list === view) hide(false) }
+            view.onPick = { app, x, y ->
+                if (list === view) {
+                    hide(false)
+                    if (enabled && usable(ctx)) openApp(ctx, app, true, x, y)
+                }
+            }
+            wm.addView(view, WindowManager.LayoutParams(-1, -1, type,
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT).apply {
+                gravity = Gravity.TOP or Gravity.START
+                title = "HyperGO-Apps"
+                layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                setFitInsetsTypes(0)
+            })
+            list = view
+            view.requestFocus()
+            view.present()
+        }.onFailure { HookLogger.warn(module, "flyme_app_list_failed", "id=$id type=$type", it) }.isSuccess
+    }
+
     private fun hide(now: Boolean) {
         cornerClaim.clear()
         edge.cancel()
         tracking = false
         allowSelection = false
         main.removeCallbacks(dismiss)
-        val view = panel ?: return
+        val view = panel ?: list ?: return
         panel = null
+        list = null
         GestureBars.panelVisible = false
         val remove = Runnable { runCatching { view.context.getSystemService(WindowManager::class.java)?.removeViewImmediate(view) } }
-        if (now) remove.run() else {
-            view.dismiss(remove)
+        when {
+            now -> remove.run()
+            view is FlymePalette -> view.dismiss(remove)
+            view is FlymeAppList -> view.dismiss(remove)
         }
     }
 

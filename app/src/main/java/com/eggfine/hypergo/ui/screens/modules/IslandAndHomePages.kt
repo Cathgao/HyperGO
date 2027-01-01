@@ -18,6 +18,7 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoCard
 import com.eggfine.hypergo.ui.designsystem.HyperGoColorItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
 import com.eggfine.hypergo.ui.designsystem.HyperGoDropdownItem
+import com.eggfine.hypergo.ui.designsystem.HyperGoLinkedSwitchItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoPageList
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.HyperGoSliderItem
@@ -160,11 +161,22 @@ fun GestureBarPage(
     config: SystemModulesConfig,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
+    onOpen: (HyperGoSubPage) -> Unit,
     onUpdate: UpdateSystem
 ) {
     HyperGoPageList(contentPadding, modifier) {
         item(key = "nav_mback") {
-            MBackCard(config.gestureNav, onUpdate)
+            // Its details belong to the Flyme page, whose controls look different from the ones here.
+            HyperGoCard {
+                HyperGoLinkedSwitchItem(
+                    icon = null,
+                    title = stringResource(R.string.mback_title),
+                    summary = stringResource(R.string.mback_summary),
+                    checked = config.gestureNav.mBackEnabled,
+                    onCheckedChange = { v -> onUpdate.gestureNav { it.copy(mBackEnabled = v) } },
+                    onOpen = { onOpen(HyperGoSubPage.FLYME_MBACK) }
+                )
+            }
             Spacer(Modifier.height(6.dp))
         }
 

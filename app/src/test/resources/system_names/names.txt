@@ -1625,6 +1625,7 @@ getAdapterList
 getAdbWirelessPort
 getAdded
 getAddedTiles
+getAllColors
 getAllNotifs
 getAllowAllRotations
 getAllowedConnectionTime

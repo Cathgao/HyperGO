@@ -1,5 +1,6 @@
 package com.eggfine.hypergo.ui.screens.modules
 
+import android.widget.FrameLayout
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -24,6 +25,7 @@ import com.eggfine.hypergo.HyperGoApp
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.InstalledApps
 import com.eggfine.hypergo.hook.core.*
+import com.eggfine.hypergo.hook.rules.gesture.FlymeAppList
 import com.eggfine.hypergo.hook.rules.gesture.FlymeApps
 import com.eggfine.hypergo.hook.rules.gesture.FlymeEdge
 import com.eggfine.hypergo.hook.rules.gesture.FlymePalette
@@ -102,7 +104,7 @@ fun FlymePage(
             }
             if (config.gestureNav.mBackEnabled) {
                 FlymeSection(stringResource(R.string.fly_nav_actions))
-                MBackCard(config.gestureNav, onUpdate, showSwitch = false)
+                MBackCard(config.gestureNav, onUpdate)
             }
         }
         if (page == HyperGoSubPage.FLYME_CORNER) item("fly_corner") {
@@ -242,17 +244,30 @@ private fun PalettePreview(catalog: FlymeApps, cfg: FlymeConfig, kind: FlymeEdge
     val hint = stringResource(R.string.fly_preview)
     val small = stringResource(R.string.fly_temp)
     val full = stringResource(R.string.fly_full)
+    val allApps = stringResource(R.string.fly_app_list)
+    val back = stringResource(R.string.back)
     BasicText(picked.ifBlank { hint }, Modifier.fillMaxWidth().padding(10.dp),
         style = TextStyle(color = colors.secondaryText, fontSize = 13.sp, textAlign = TextAlign.Center))
     key(catalog, cfg, kind, right) {
         AndroidView(
             factory = { ctx ->
-                FlymePalette(ctx).apply {
+                val box = FrameLayout(ctx)
+                val palette = FlymePalette(ctx)
+                box.addView(palette)
+                with(palette) {
                     onPick = { app, window, _, _ -> picked = app.label + " → " + if (window) small else full }
                     onDismiss = { picked = ""; present(catalog, cfg, kind, right, 0f) }
+                    onMore = {
+                        val list = FlymeAppList(ctx, catalog.all, cfg, allApps, back, 0, 0)
+                        list.onPick = { app, _, _ -> picked = app.label + " → " + small }
+                        list.onDismiss = { picked = ""; list.dismiss { box.removeView(list) } }
+                        box.addView(list)
+                        list.present()
+                    }
                     present(catalog, cfg, kind, right, 0f)
                     contentDescription = hint
                 }
+                box
             },
             modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth()
                 .height(if (kind == FlymeEdge.Kind.CORNER) 286.dp else 414.dp)

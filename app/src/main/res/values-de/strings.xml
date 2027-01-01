@@ -2262,6 +2262,7 @@
     <string name="fly_coin_tossing">In der Luft…</string>
     <string name="fly_corner">Eckmenü</string>
     <string name="fly_corner_hint">Von unten diagonal zur App wischen und loslassen. Die Punkte zeigen alle Apps.</string>
+    <string name="fly_app_list">Alle Apps</string>
     <string name="fly_index">Startbildschirm-Index</string>
     <string name="fly_index_hint">Am Rand des Startbildschirms zum Buchstaben wischen und über dem Symbol loslassen.</string>
     <string name="fly_light">Im kleinen Fenster öffnen</string>
