@@ -12,6 +12,7 @@ import android.view.WindowManager
 import com.eggfine.hypergo.HyperGoApp
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.DiagnosticTools
+import com.eggfine.hypergo.data.ShellCommandOutput
 import com.eggfine.hypergo.hook.core.WirelessAdbBridgeContract
 import com.eggfine.hypergo.hook.core.WirelessAdbBridgeResult
 import kotlinx.coroutines.Dispatchers
@@ -48,7 +49,8 @@ data class WifiStaticIpState(
 
 data class WirelessAdbActionResult(
     val success: Boolean,
-    val message: String
+    val message: String,
+    val isRootDenied: Boolean = false
 )
 
 /**
@@ -57,6 +59,8 @@ data class WirelessAdbActionResult(
  */
 object WirelessAdbManager {
 
+    /** Magisk runs su for an app without root access, and it ends with EACCES. Other root managers hide su from the app. */
+    private const val EXIT_SU_DENIED = 13
 
     suspend fun queryState(context: Context): WifiStaticIpState = withContext(Dispatchers.IO) {
         val bridgeState = queryStateViaBridge(context)
@@ -113,12 +117,7 @@ object WirelessAdbManager {
         }
 
         val res = DiagnosticTools.runRootCommand(cmd)
-        if (res.exitCode == DiagnosticTools.EXIT_SU_UNAVAILABLE) {
-            return@withContext WirelessAdbActionResult(
-                success = false,
-                message = res.output.ifBlank { HyperGoApp.str(R.string.adb_root_denied) }
-            )
-        }
+        rootDenied(res)?.let { return@withContext it }
         if (res.exitCode != 0) {
             return@withContext WirelessAdbActionResult(
                 success = false,
@@ -158,12 +157,7 @@ object WirelessAdbManager {
         }
 
         val res = DiagnosticTools.runRootCommand(cmd)
-        if (res.exitCode == DiagnosticTools.EXIT_SU_UNAVAILABLE) {
-            return@withContext WirelessAdbActionResult(
-                success = false,
-                message = res.output.ifBlank { HyperGoApp.str(R.string.adb_root_denied) }
-            )
-        }
+        rootDenied(res)?.let { return@withContext it }
         if (res.exitCode != 0) {
             return@withContext WirelessAdbActionResult(
                 success = false,
@@ -187,6 +181,15 @@ object WirelessAdbManager {
                 message = HyperGoApp.str(R.string.adb_port_clear_incomplete, persistActual, serviceActual)
             )
         }
+    }
+
+    private fun rootDenied(res: ShellCommandOutput): WirelessAdbActionResult? {
+        val message = when (res.exitCode) {
+            DiagnosticTools.EXIT_SU_UNAVAILABLE -> res.output.ifBlank { HyperGoApp.str(R.string.adb_root_denied) }
+            EXIT_SU_DENIED -> HyperGoApp.str(R.string.adb_root_denied)
+            else -> return null
+        }
+        return WirelessAdbActionResult(success = false, message = message, isRootDenied = true)
     }
 
     fun isValidIpv4(ip: String): Boolean {

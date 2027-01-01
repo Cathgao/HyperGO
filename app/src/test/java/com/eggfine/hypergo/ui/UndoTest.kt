@@ -153,6 +153,22 @@ class UndoTest {
     }
 
     @Test
+    fun `a later message about the same change still offers to undo it`() {
+        val history = UndoHistory<String>()
+        val undone = mutableListOf<String>()
+        val first = CoroutineScope(Dispatchers.Unconfined)
+        history.add("import")
+        history.offer(first, undone) { awaitCancellation() }
+        history.offerAgain()
+        // The message of the import goes as the later one comes.
+        first.cancel()
+        history.offer(CoroutineScope(Dispatchers.Unconfined), undone) { true }
+        assertEquals(listOf("import"), undone)
+        history.offerAgain()
+        assertNull("the button is not there when its time was over", history.newestId)
+    }
+
+    @Test
     fun `undo never changes a theme that was chosen since`() {
         val own = Appearance(AppTheme.GLASS, LightEffect.FLOW)
         val default = Appearance.defaultFor(AppTheme.GLASS)

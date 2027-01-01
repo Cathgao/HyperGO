@@ -1697,6 +1697,7 @@
     <string name="adb_port_clear_failed">Fester Port konnte nicht deaktiviert werden (exit=%1$s)</string>
     <string name="adb_port_cleared">Fester Port ausgeschaltet. Für Debugging über Wi-Fi gilt wieder der Systemstandard</string>
     <string name="adb_port_clear_incomplete">Der feste Port wurde nicht vollständig entfernt (persist=%1$s, service=%2$s)</string>
+    <string name="fixed_port_kept_without_root">Der feste Debugging-Port wurde nicht geändert, weil der Root-Zugriff fehlt. HyperGO im Root-Manager den Zugriff erlauben, dann erneut einstellen</string>
     <string name="bridge_not_ready">Zuerst einen Soft-Reboot ausführen, dann die statische IP festlegen</string>
     <string name="bridge_window_service_unavailable">Systemdienst nicht erreichbar. HyperGO neu starten und es noch einmal versuchen</string>
     <string name="bridge_version_mismatch">Seit dem Modulupdate gab es noch keinen Soft-Reboot (v=%1$s). Einmal einen Soft-Reboot ausführen</string>

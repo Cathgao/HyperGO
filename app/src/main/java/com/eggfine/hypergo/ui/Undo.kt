@@ -18,6 +18,11 @@ internal class UndoHistory<T : Any> {
         steps.addLast(++lastId to step)
     }
 
+    /** Gives the newest step a new id, for a message that offers it in place of the one on screen. */
+    fun offerAgain() {
+        steps.removeLastOrNull()?.let { (_, step) -> add(step) }
+    }
+
     /** Removes and returns step [id], unless something newer has to be undone first. */
     fun take(id: Int): T? = if (newestId == id) steps.removeLast().second else null
 

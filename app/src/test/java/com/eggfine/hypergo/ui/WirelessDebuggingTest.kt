@@ -3,17 +3,23 @@ package com.eggfine.hypergo.ui
 import com.eggfine.hypergo.data.HyperGoPreferences
 import com.eggfine.hypergo.hook.core.FrameworkCoreConfig
 import com.eggfine.hypergo.ui.catalog.RiskySetting
+import com.eggfine.hypergo.utils.WifiStaticIpState
+import com.eggfine.hypergo.utils.WirelessAdbActionResult
 import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.Runnable
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** When a command for the system is started. None of them runs here. */
+/** When a command for the system is started, and what its end does to the settings. None of them runs here. */
 class WirelessDebuggingTest {
     private var started = 0
     private val counting = object : CoroutineDispatcher() {
@@ -27,7 +33,7 @@ class WirelessDebuggingTest {
     private val questions = ArrayList<Pair<RiskySetting, () -> Unit>>()
     private val wireless = WirelessDebugging(
         app, CoroutineScope(counting), state, prefs,
-        askAboutRisk = { risk, action -> questions += risk to action }, showMessage = {}
+        askAboutRisk = { risk, action -> questions += risk to action }, showMessage = {}, showPortFailure = {}
     )
 
     @Test
@@ -54,25 +60,155 @@ class WirelessDebuggingTest {
         assertEquals(0, questions.size)
     }
 
+    private val closed = state.value.system.framework.copy(adbFixedTcpPortEnabled = false, adbFixedTcpPort = 5555)
+    private val open = closed.copy(adbFixedTcpPortEnabled = true)
+    private val other = open.copy(adbFixedTcpPort = 6666)
+
+    private val framework get() = state.value.system.framework
+
+    private fun set(framework: FrameworkCoreConfig) {
+        state.value = state.value.copy(system = state.value.system.copy(framework = framework))
+    }
+
+    /** A phone that gives root access or not. [readable] says whether the app can see the port that is open. */
+    private inner class Phone(var port: Int?, val hasRoot: Boolean, val readable: Boolean = true) {
+        val asked = ArrayList<Int?>()
+        val failures = ArrayList<WirelessAdbActionResult>()
+
+        /** Happens while the root manager asks. */
+        var meanwhile: () -> Unit = {}
+
+        /** The command does its work and still ends with an error. */
+        var endsWithError = false
+
+        @Volatile
+        var reads = 0
+        private val job = Job()
+        val wireless = WirelessDebugging(
+            app, CoroutineScope(Dispatchers.Unconfined + job), state, prefs,
+            askAboutRisk = { risk, action -> questions += risk to action }, showMessage = {}, showPortFailure = { failures += it },
+            switchPort = { wanted ->
+                asked += wanted
+                meanwhile.also { meanwhile = {} }()
+                if (hasRoot) port = wanted
+                WirelessAdbActionResult(success = hasRoot && !endsWithError, message = "", isRootDenied = !hasRoot)
+            },
+            readSystem = {
+                WifiStaticIpState(bridgeReady = readable, persistTcpPort = port?.takeIf { readable } ?: 0).also { reads++ }
+            }
+        )
+
+        fun changes(before: FrameworkCoreConfig, after: FrameworkCoreConfig) {
+            set(after)
+            wireless.syncFixedPort(before)
+            finish()
+        }
+
+        fun finish() = runBlocking {
+            // One may start another.
+            while (true) (job.children.firstOrNull() ?: break).join()
+            assertFalse(wireless.wirelessAdbBusy.value)
+        }
+    }
+
     @Test
     fun `a reset or an import touches the port only when another one should be open`() {
-        val closed = state.value.system.framework.copy(adbFixedTcpPortEnabled = false)
-        fun changes(before: FrameworkCoreConfig, after: FrameworkCoreConfig): Boolean {
-            state.value = state.value.copy(system = state.value.system.copy(framework = after))
-            val earlier = started
-            wireless.syncFixedPort(before)
-            return started > earlier
+        fun asked(before: FrameworkCoreConfig, after: FrameworkCoreConfig): List<Int?> {
+            val phone = Phone(before.adbFixedTcpPort.takeIf { before.adbFixedTcpPortEnabled }, hasRoot = true)
+            phone.changes(before, after)
+            assertEquals(after, framework)
+            assertEquals(0, phone.failures.size)
+            return phone.asked
         }
-        val open = closed.copy(adbFixedTcpPortEnabled = true)
-        val other = open.copy(adbFixedTcpPort = open.adbFixedTcpPort + 1)
-        assertFalse(changes(closed, closed.copy(adbFixedTcpPort = closed.adbFixedTcpPort + 1)))
-        assertFalse(changes(open, open))
-        assertTrue(changes(closed, open))
-        assertTrue(changes(open, closed))
+        assertEquals(emptyList<Int?>(), asked(closed, closed.copy(adbFixedTcpPort = 6666)))
+        assertEquals(emptyList<Int?>(), asked(open, open))
+        assertEquals(listOf<Int?>(5555), asked(closed, open))
+        assertEquals(listOf<Int?>(null), asked(open, closed))
         // The switch also follows a port that a computer opened, so it may be on without a yes from the user.
-        assertFalse(changes(open, other))
+        assertEquals(emptyList<Int?>(), asked(open, other))
         prefs.acceptRisk(RiskySetting.FIXED_DEBUG_PORT.name)
-        assertTrue(changes(open, other))
-        assertTrue(changes(other, open))
+        assertEquals(listOf<Int?>(6666), asked(open, other))
+        assertEquals(listOf<Int?>(5555), asked(other, open))
+    }
+
+    @Test
+    fun `without root access the settings keep the port that is open`() {
+        prefs.acceptRisk(RiskySetting.FIXED_DEBUG_PORT.name)
+        for (readable in listOf(true, false)) {
+            fun after(port: Int?, before: FrameworkCoreConfig, after: FrameworkCoreConfig): FrameworkCoreConfig {
+                val phone = Phone(port, hasRoot = false, readable)
+                phone.changes(before, after)
+                assertTrue(phone.failures.single().isRootDenied)
+                assertEquals("also after a restart of the app", framework, prefs.readSystemConfig().framework)
+                return framework
+            }
+            assertEquals("the number is there for the next try", closed.copy(adbFixedTcpPort = 6666), after(null, closed, other))
+            assertEquals(open, after(5555, open, other))
+            assertEquals(open, after(5555, open, closed))
+        }
+        val phone = Phone(7777, hasRoot = false)
+        phone.changes(closed, other)
+        assertEquals("a computer opened one", open.copy(adbFixedTcpPort = 7777), framework)
+    }
+
+    @Test
+    fun `a switch that is on without an open port can be reset without root access`() {
+        val phone = Phone(null, hasRoot = false)
+        phone.changes(open, closed)
+        assertEquals(closed, framework)
+        assertEquals("nothing is left to report", 0, phone.failures.size)
+    }
+
+    @Test
+    fun `a command that ends with an error is reported even if the port looks right`() {
+        val phone = Phone(5555, hasRoot = true)
+        phone.endsWithError = true
+        phone.changes(open, closed)
+        assertEquals(closed, framework)
+        assertFalse(phone.failures.single().isRootDenied)
+    }
+
+    @Test
+    fun `an undo while the root manager asks leaves the port as it was`() {
+        for (hasRoot in listOf(true, false)) {
+            val phone = Phone(null, hasRoot, readable = false)
+            phone.meanwhile = {
+                set(closed)
+                phone.wireless.syncFixedPort(open)
+            }
+            phone.changes(closed, open)
+            assertEquals(closed, framework)
+            assertNull(phone.port)
+            assertEquals(if (hasRoot) listOf(5555, null) else listOf<Int?>(5555), phone.asked)
+            assertEquals("nothing is left to report", 0, phone.failures.size)
+        }
+    }
+
+    @Test
+    fun `a page opened while the port closes does not turn the switch on again`() {
+        val phone = Phone(5555, hasRoot = true)
+        phone.meanwhile = {
+            phone.wireless.refreshWirelessAdbState()
+            while (phone.reads == 0) Thread.sleep(1)
+        }
+        phone.changes(open, closed)
+        assertEquals(closed, framework)
+        phone.port = 5555
+        phone.wireless.refreshWirelessAdbState()
+        phone.finish()
+        assertEquals("a computer opened it", open, framework)
+    }
+
+    @Test
+    fun `a new number is saved only once the system listens on it`() {
+        prefs.acceptRisk(RiskySetting.FIXED_DEBUG_PORT.name)
+        for (hasRoot in listOf(true, false)) {
+            set(open)
+            val phone = Phone(5555, hasRoot)
+            phone.wireless.updateFixedTcpPortNumber(6666)
+            phone.finish()
+            assertEquals(listOf<Int?>(6666), phone.asked)
+            assertEquals(if (hasRoot) other else open, framework)
+        }
     }
 }
