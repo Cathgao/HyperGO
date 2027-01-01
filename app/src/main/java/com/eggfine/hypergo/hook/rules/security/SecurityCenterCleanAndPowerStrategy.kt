@@ -24,6 +24,7 @@ import android.widget.Toast
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.hook.compat.SecurityCenterTargets
 import com.eggfine.hypergo.hook.core.HookConfigStore
+import com.eggfine.hypergo.hook.core.HookLogger
 import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.HookStrings
 import com.eggfine.hypergo.hook.core.ReflectHelper
@@ -55,6 +56,10 @@ class SecurityCenterCleanAndPowerStrategy : HookStrategy {
     override val targetPackage: String = "com.miui.securitycenter"
     override val matchAllSubProcesses: Boolean = true
 
+    // PowerSaveService, which warns of a low battery, lives in the dot-separated remote process.
+    override fun matchesProcess(processName: String?): Boolean =
+        super.matchesProcess(processName) || processName == "$targetPackage.remote"
+
     @Volatile
     private var lastBubbleUnlockState: Int = -1
 
@@ -81,6 +86,10 @@ class SecurityCenterCleanAndPowerStrategy : HookStrategy {
         config: HookConfigStore
     ): List<XposedInterface.HookHandle> {
         val handles = mutableListOf<XposedInterface.HookHandle>()
+        if (HookLogger.process == "$targetPackage.remote") {
+            if (config.system.security.hideLowBattery20Dialog) installLowBatteryHooks(module, classLoader, config, handles)
+            return handles
+        }
 
         installSkipSplashHooks(module, classLoader, config, handles)
         installCleanHomeCardsHooks(module, classLoader, config, handles)
@@ -89,7 +98,7 @@ class SecurityCenterCleanAndPowerStrategy : HookStrategy {
         installBubbleAppListHooks(module, classLoader, config, handles)
         installSystemAppNetAndPowerHooks(module, classLoader, config, handles)
         installAppInfoDetailsHooks(module, classLoader, config, handles)
-        installLowBatteryDialogHooks(module, classLoader, config, handles)
+        installLowBatteryHooks(module, classLoader, config, handles)
         installToolboxAndSidebarHooks(module, classLoader, config, handles)
         installNumericKeypadOrderHooks(module, classLoader, config, handles)
         installUsbDialogAndA11yKeepHooks(module, classLoader, config, handles)
@@ -819,25 +828,19 @@ class SecurityCenterCleanAndPowerStrategy : HookStrategy {
         }
     }
 
-    private fun installLowBatteryDialogHooks(
+    private fun installLowBatteryHooks(
         module: XposedModule,
         classLoader: ClassLoader,
         config: HookConfigStore,
         handles: MutableList<XposedInterface.HookHandle>
     ) {
-        // PowerNoticeUI
-        SecurityCenterTargets.showLowBattery.find(classLoader)?.let { method ->
-            ReflectHelper.hookSafe(module, "${id}_low_bat_dialog", method) { chain ->
-                if (config.moduleEnabled && config.system.security.hideLowBattery20Dialog) {
-                    null
-                } else {
-                    chain.proceed()
-                }
-            }?.let(handles::add)
-        }
-
-        SecurityCenterTargets.playLowBattery.find(classLoader)?.let { method ->
-            ReflectHelper.hookSafe(module, "${id}_low_bat_sound", method) { chain ->
+        for ((name, target) in listOf(
+            "low_bat_dialog" to SecurityCenterTargets.showLowBattery,
+            "low_bat_sound" to SecurityCenterTargets.playLowBattery,
+            "low_bat_notice" to SecurityCenterTargets.notifyLowBattery
+        )) {
+            val method = target.find(classLoader) ?: continue
+            ReflectHelper.hookSafe(module, "${id}_$name", method) { chain ->
                 if (config.moduleEnabled && config.system.security.hideLowBattery20Dialog) {
                     null
                 } else {

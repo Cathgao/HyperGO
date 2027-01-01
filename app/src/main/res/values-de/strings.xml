@@ -973,7 +973,7 @@
     <string name="shuffle_app_lock_keypad">Tastenfeld der App-Sperre mischen</string>
     <string name="shuffle_app_lock_keypad_summary">Die Ziffern wechseln jedes Mal den Platz, damit niemand die PIN abschauen kann</string>
     <string name="hide_20_percent_low_battery_dialog" formatted="false">Dialog bei 20 % Akkustand ausblenden</string>
-    <string name="hide_20_percent_low_battery_dialog_summary" formatted="false">Keine Unterbrechung mehr, wenn der Akkustand auf 20 % fällt</string>
+    <string name="hide_20_percent_low_battery_dialog_summary" formatted="false">Keine Unterbrechung mehr, wenn der Akkustand auf 20 % fällt. Auch die Hinweise bei 10 % und darunter entfallen</string>
     <string name="show_screen_usage_and_screen">Bildschirmverbrauch in den Akkudetails anzeigen</string>
     <string name="show_screen_usage_and_screen_summary">Zeigt auch die Display-an-Zeit an</string>
     <string name="show_hidden_apps_and_system_usage">System und versteckte Apps in den Akkudetails anzeigen</string>

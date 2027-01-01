@@ -91,6 +91,12 @@ internal object SecurityCenterTargets : AppTargets("com.miui.securitycenter", "1
         build(OLD, "oh.v", "D0")
     }
 
+    /** What comes in place of the dialog while the screen is off or lies on its side. Its channel plays the same sound. */
+    val notifyLowBattery = method("sc_power_low_battery_notice", VOID, listOf(CONTEXT, INT), isStatic = true) {
+        like(only = true) { strings("LowBatteryNotification", "batteryNoticeNew") }
+        build(OLD, "oh.x", "f0")
+    }
+
     val sidebarApps = method("sc_sidebar_recommend_loader", ARRAY_LIST, emptyList()) {
         like(only = true) { strings("ANTI.V2RecommendLoader", " recommend apps (social=") }
         build(OLD, "f4.l0", "b")

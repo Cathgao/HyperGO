@@ -42,6 +42,9 @@ MiuiAnalyticsHookStrategy.kt	class	com.miui.analytics.TrackService	another place
 MiuiAnalyticsHookStrategy.kt	class	com.miui.analytics.WakeupService	another place for the class, the one in internal comes first
 MiuiAnalyticsHookStrategy.kt	class	com.miui.analytics.JobSchedulerService	one of several
 SecurityCenterCleanAndPowerStrategy.kt	method	onClick	MainVideoView does not have it, a click on the home page is taken elsewhere
+SecurityCenterCleanAndPowerStrategy.kt	member	low_bat_dialog	name of a hook of HyperGO itself
+SecurityCenterCleanAndPowerStrategy.kt	member	low_bat_notice	name of a hook of HyperGO itself
+SecurityCenterCleanAndPowerStrategy.kt	member	low_bat_sound	name of a hook of HyperGO itself
 SettingsHookStrategy.kt	res	ic_hypergo_brand	a drawable of HyperGO itself
 SettingsHookStrategy.kt	class	com.google.android.gms.app.settings.GoogleSettingsIALink	Google Play services, which are not archived
 SettingsHookStrategy.kt	class	com.google.android.gms.app.settings.GoogleSettingsLink	Google Play services, which are not archived

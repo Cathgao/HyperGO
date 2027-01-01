@@ -973,7 +973,7 @@
     <string name="shuffle_app_lock_keypad">앱 잠금 키패드 섞기</string>
     <string name="shuffle_app_lock_keypad_summary">입력할 때마다 숫자 위치가 바뀌어 다른 사람이 PIN을 알아볼 수 없습니다</string>
     <string name="hide_20_percent_low_battery_dialog" formatted="false">20% 배터리 부족 대화상자 숨기기</string>
-    <string name="hide_20_percent_low_battery_dialog_summary" formatted="false">배터리가 20%로 떨어져도 사용을 방해하지 않습니다</string>
+    <string name="hide_20_percent_low_battery_dialog_summary" formatted="false">배터리가 20%로 떨어져도 사용을 방해하지 않습니다. 10% 이하에서 나오는 알림도 표시되지 않습니다</string>
     <string name="show_screen_usage_and_screen">배터리 세부정보에 화면 사용량 표시</string>
     <string name="show_screen_usage_and_screen_summary">화면 켜짐 시간도 함께 표시합니다</string>
     <string name="show_hidden_apps_and_system_usage">배터리 세부정보에 시스템 및 숨겨진 앱 표시</string>

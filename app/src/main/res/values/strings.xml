@@ -973,7 +973,7 @@
     <string name="shuffle_app_lock_keypad">Shuffle the app lock keypad</string>
     <string name="shuffle_app_lock_keypad_summary">The digits change places every time, so others can’t read your PIN</string>
     <string name="hide_20_percent_low_battery_dialog" formatted="false">Hide the 20% low battery dialog</string>
-    <string name="hide_20_percent_low_battery_dialog_summary" formatted="false">No more interruption when the battery drops to 20%</string>
+    <string name="hide_20_percent_low_battery_dialog_summary" formatted="false">No more interruption when the battery drops to 20%. The reminders at 10% and below are hidden too</string>
     <string name="show_screen_usage_and_screen">Show screen usage in battery details</string>
     <string name="show_screen_usage_and_screen_summary">Also shows screen-on time</string>
     <string name="show_hidden_apps_and_system_usage">Show system and hidden apps in battery details</string>
