@@ -113,7 +113,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
             },
             unsupportedPages = if (ModuleScopes.hasRearDisplay) emptySet() else setOf(HyperGoSubPage.REAR_DISPLAY),
             pinned = prefs.pinnedKeys.mapNotNull(PinnedItem::fromKey),
-            recentPages = prefs.recentPageNames.mapNotNull { name -> HomeCategory.shortcutPages.firstOrNull { it.name == name } }
+            recentPages = prefs.recentPageNames.mapNotNull { name -> HomeCategory.settingPages.firstOrNull { it.name == name } }
         ).let { it.copy(running = runningStore.load(it.system, it.moduleEnabled)) }
     )
 
@@ -257,7 +257,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
             pageStack = if (existing >= 0) stack.take(existing + 1) else stack + page,
             highlightedRow = highlight
         )
-        if (page in HomeCategory.shortcutPages) rememberRecentPage(page)
+        if (page in HomeCategory.settingPages) rememberRecentPage(page)
         when (page) {
             HyperGoSubPage.DIAGNOSTICS_LOGS -> {
                 refreshFramework()
@@ -279,7 +279,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch {
             // Wait until the page covers the home screen, so that nothing moves under the finger.
             delay(PAGE_TRANSITION_MS)
-            val recent = (listOf(page) + (localState.value.recentPages - page)).take(MAX_RECENT_PAGES)
+            val recent = recentAfter(page, localState.value.recentPages)
             prefs.recentPageNames = recent.map { it.name }
             localState.value = localState.value.copy(recentPages = recent)
         }
@@ -1190,7 +1190,6 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         /** An app that was restarted needs a moment until it has reported. */
         private const val REPORT_DELAY_MS = 4_000L
         private const val REPORT_TRIES = 3
-        const val MAX_RECENT_PAGES = 10
         const val MAX_IMAGE_SIDE = 2800f
     }
 }

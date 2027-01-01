@@ -65,6 +65,14 @@ data class LightDraft(
 /** The home page has room for this many recent pages. */
 internal const val RECENT_PAGES_ON_HOME = 4
 
+private const val MAX_RECENT_PAGES = 10
+
+/** [recent] once [page] was opened, newest first. The list of the Flyme features is only the way to one of them. */
+internal fun recentAfter(page: HyperGoSubPage, recent: List<HyperGoSubPage>): List<HyperGoSubPage> {
+    val others = if (page.flymeDetail) recent - HyperGoSubPage.FLYME else recent
+    return (listOf(page) + (others - page)).take(MAX_RECENT_PAGES)
+}
+
 /** Pages that most people come for, the most popular first. More than fit, as opened ones are left out. */
 private val SUGGESTED_PAGES = listOf(
     HyperGoSubPage.CLOCK,

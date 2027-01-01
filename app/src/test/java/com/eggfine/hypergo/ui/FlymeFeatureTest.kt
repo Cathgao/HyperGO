@@ -23,7 +23,6 @@ class FlymeFeatureTest {
         assertEquals(page, HomeCategory.FLYME.page)
         assertFalse(page in HomeCategory.innerPages)
         assertTrue(page in HomeCategory.settingPages)
-        assertTrue(page in HomeCategory.shortcutPages)
         assertEquals(PinnedItem.Page(page), PinnedItem.fromKey("page:FLYME"))
     }
 

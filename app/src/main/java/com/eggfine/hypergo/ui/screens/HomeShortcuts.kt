@@ -72,6 +72,8 @@ internal fun PinnedItems(
                 is PinnedItem.Page -> PageEntry(
                     page = item.page,
                     activeCount = state.activeCounts[item.page] ?: 0,
+                    // Some have names like other pages, such as the control center.
+                    summary = if (item.page.flymeDetail) stringResource(HyperGoSubPage.FLYME.titleRes) else null,
                     unavailable = state.unavailable(item.page),
                     onOpen = onOpenPage
                 )

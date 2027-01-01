@@ -26,7 +26,7 @@ sealed interface PinnedItem {
         fun fromKey(key: String): PinnedItem? =
             if (key.startsWith(PAGE_PREFIX)) {
                 val name = key.removePrefix(PAGE_PREFIX)
-                HomeCategory.shortcutPages.firstOrNull { it.name == name }?.let(::Page)
+                HomeCategory.settingPages.firstOrNull { it.name == name }?.let(::Page)
             } else {
                 FeatureSearchIndex.byId(key)?.let(::Setting)
             }
