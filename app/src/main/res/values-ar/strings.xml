@@ -1545,6 +1545,8 @@
     <string name="run_why_failed">تحدث أخطاء أحيانًا، وعندها يتصرف النظام كما لو لم يكن HyperGO موجودًا.</string>
     <string name="run_todo">إذا استمر ذلك فأرسل ملف التقرير إلى المطوّر.</string>
     <string name="run_open_settings">فتح إعداداتها</string>
+    <string name="run_report_this">الإبلاغ عن هذا</string>
+    <string name="run_report_this_summary">يفتح نموذج GitHub مع تعبئة هذا البند. يُفضَّل تصدير ملف التقرير أولًا</string>
     <string name="run_details">تفاصيل تقنية</string>
     <string name="run_restart_app">إعادة تشغيل %1$s</string>
     <string name="run_paused_title">متوقف مؤقتًا في %1$s</string>
@@ -1564,6 +1566,8 @@
     <string name="run_export_log">السجل الكامل</string>
     <string name="run_export_log_summary">يحتاج إلى root، ويُصدَّر الباقي بدونه</string>
     <string name="run_share">مشاركة</string>
+    <string name="run_exported">الملف %1$s جاهز. ارفعه على GitHub في خانة «排错包» من النموذج.</string>
+    <string name="run_report_on_github">الإبلاغ على GitHub</string>
     <string name="run_exporting">جارٍ الجمع…</string>
     <string name="run_export_failed">تعذّر إنشاء ملف التقرير</string>
     <string name="run_debug_summary">يسجّل ما لم يُعثر عليه والأخطاء المتجاهلة. فعّله فقط عند البحث عن مشكلة</string>
@@ -1627,7 +1631,7 @@
     <string name="github_repository">مستودع GitHub</string>
     <string name="github_repository_summary">الشيفرة المصدرية والإصدارات والتقدم</string>
     <string name="report_problem">الإبلاغ عن مشكلة</string>
-    <string name="report_problem_summary">يفتح نموذج GitHub مع تعبئة الإصدارات</string>
+    <string name="report_problem_summary">يفتح نموذج GitHub مع تعبئة الطراز والإصدارات وحالة تشغيل HyperGO، ويمكنك تعديلها قبل الإرسال</string>
     <string name="suggest_feature">اقتراح ميزة</string>
     <string name="suggest_feature_summary">يفتح النموذج على GitHub</string>
     <string name="no_browser">تعذّر فتح الصفحة، نُسخ الرابط</string>

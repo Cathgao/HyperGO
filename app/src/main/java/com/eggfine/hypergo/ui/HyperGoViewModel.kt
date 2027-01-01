@@ -1390,7 +1390,11 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
             val settings = withContext(Dispatchers.Default) { reportSettings(prefs.readAllLocalPrefsSnapshot()) }
             val file = ReportExporter.create(app, settings, framework, reports, problems)
             localState.value = localState.value.copy(isExporting = false, hookReports = reports)
-            if (file == null || !SharedFiles.share(app, file, "application/zip")) showMessage(HyperGoApp.str(R.string.run_export_failed))
+            if (file == null || !SharedFiles.share(app, file, "application/zip")) {
+                showMessage(HyperGoApp.str(R.string.run_export_failed))
+            } else {
+                localState.value = localState.value.copy(exportedReport = file.name)
+            }
         }
     }
 

@@ -1545,6 +1545,8 @@
     <string name="run_why_failed">Das ging ab und zu schief. Dann tat das System, was es ohne HyperGO tut.</string>
     <string name="run_todo">Falls es so bleibt, schicke bitte den Bericht an den Entwickler.</string>
     <string name="run_open_settings">Einstellungen öffnen</string>
+    <string name="run_report_this">Dies melden</string>
+    <string name="run_report_this_summary">Öffnet das Formular auf GitHub und trägt dies ein. Exportiere am besten zuerst den Bericht</string>
     <string name="run_details">Technische Details</string>
     <string name="run_restart_app">%1$s neu starten</string>
     <string name="run_paused_title">In %1$s pausiert</string>
@@ -1564,6 +1566,8 @@
     <string name="run_export_log">Vollständiges Protokoll</string>
     <string name="run_export_log_summary">Braucht Root. Der Rest geht auch ohne</string>
     <string name="run_share">Teilen</string>
+    <string name="run_exported">%1$s ist fertig. Lade die Datei auf GitHub im Feld „排错包“ des Formulars hoch.</string>
+    <string name="run_report_on_github">Auf GitHub melden</string>
     <string name="run_exporting">Wird gesammelt …</string>
     <string name="run_export_failed">Bericht konnte nicht erstellt werden</string>
     <string name="run_debug_summary">Hält fest, was fehlt und welche Fehler übergangen werden. Nur zur Fehlersuche nötig</string>
@@ -1627,7 +1631,7 @@
     <string name="github_repository">GitHub-Repository</string>
     <string name="github_repository_summary">Quellcode, Versionen und Fortschritt</string>
     <string name="report_problem">Problem melden</string>
-    <string name="report_problem_summary">Öffnet das Formular auf GitHub, Versionen sind ausgefüllt</string>
+    <string name="report_problem_summary">Öffnet das Formular auf GitHub. Modell, Versionen und Zustand von HyperGO sind ausgefüllt und lassen sich vor dem Senden ändern</string>
     <string name="suggest_feature">Funktion vorschlagen</string>
     <string name="suggest_feature_summary">Öffnet das Formular auf GitHub</string>
     <string name="no_browser">Seite lässt sich nicht öffnen, Link wurde kopiert</string>

@@ -103,6 +103,7 @@ android {
     testOptions.unitTests.isReturnDefaultValues = true
     // Some tests read the sources and texts themselves. Without this, a change of a translation alone would not run them again.
     testOptions.unitTests.all { it.inputs.dir("src/main").withPropertyName("sources").withPathSensitivity(PathSensitivity.RELATIVE) }
+    testOptions.unitTests.all { it.inputs.dir(rootDir.resolve(".github/ISSUE_TEMPLATE")).withPropertyName("forms").withPathSensitivity(PathSensitivity.RELATIVE) }
 
     packaging {
         jniLibs {

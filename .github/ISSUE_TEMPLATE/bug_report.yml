@@ -25,7 +25,7 @@ body:
     id: hypergo_version
     attributes:
       label: HyperGO 版本
-      description: 从 HyperGO 的「关于」页打开这个表单时，版本和机型会自动填好
+      description: 从 HyperGO 的「关于」或「运行记录」页打开这个表单时，版本、机型和运行情况会自动填好
       placeholder: 例如 Canary 1.2.0 (4)
     validations:
       required: true
@@ -55,6 +55,12 @@ body:
       placeholder: 例如 LSPosed 1.x (API 102)
     validations:
       required: true
+
+  - type: textarea
+    id: run_status
+    attributes:
+      label: 运行情况
+      description: 从 HyperGO 打开这个表单时自动填写：有没有待重启的、没勾选的作用域、没生效或停用的功能。可以修改或删掉，没有自动填写就留空
 
   - type: input
     id: feature

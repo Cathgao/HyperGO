@@ -1545,6 +1545,8 @@
     <string name="run_why_failed">This went wrong now and then. Each time the system did what it does without HyperGO.</string>
     <string name="run_todo">If it stays like this, please send the report file to the developer.</string>
     <string name="run_open_settings">Open its settings</string>
+    <string name="run_report_this">Report this</string>
+    <string name="run_report_this_summary">Opens the form on GitHub with this filled in. Export the report file first, if you can</string>
     <string name="run_details">Technical details</string>
     <string name="run_restart_app">Restart %1$s</string>
     <string name="run_paused_title">Paused in %1$s</string>
@@ -1564,6 +1566,8 @@
     <string name="run_export_log">Full log</string>
     <string name="run_export_log_summary">Needs root. The rest is exported without it</string>
     <string name="run_share">Share</string>
+    <string name="run_exported">%1$s is ready. Upload this file on GitHub in the field “排错包” of the form.</string>
+    <string name="run_report_on_github">Report on GitHub</string>
     <string name="run_exporting">Collecting…</string>
     <string name="run_export_failed">Couldn’t create the report file</string>
     <string name="run_debug_summary">Notes what is not found and which errors are ignored. Only needed to look into a problem</string>
@@ -1627,7 +1631,7 @@
     <string name="github_repository">GitHub</string>
     <string name="github_repository_summary">Source code, releases and progress</string>
     <string name="report_problem">Report a problem</string>
-    <string name="report_problem_summary">Opens the form on GitHub with your versions filled in</string>
+    <string name="report_problem_summary">Opens the form on GitHub. Model, versions and how HyperGO runs are filled in, and you can change them before you send it</string>
     <string name="suggest_feature">Suggest a feature</string>
     <string name="suggest_feature_summary">Opens the form on GitHub</string>
     <string name="no_browser">Couldn’t open the page. The link was copied</string>

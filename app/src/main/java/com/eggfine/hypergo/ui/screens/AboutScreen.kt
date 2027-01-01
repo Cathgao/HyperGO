@@ -104,6 +104,7 @@ import com.eggfine.hypergo.ui.light.LightPlace
 import com.eggfine.hypergo.ui.light.LightScene
 import com.eggfine.hypergo.ui.light.MAX_GRAPHIC_WIDTH
 import com.eggfine.hypergo.ui.light.VersionLight
+import com.eggfine.hypergo.ui.problemForm
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -406,7 +407,7 @@ private fun AboutCards(
         HyperGoActionItem(
             title = stringResource(R.string.report_problem),
             summary = stringResource(R.string.report_problem_summary),
-            onClick = { open(Project.problemForm(framework)) }
+            onClick = { open(state.problemForm(context)) }
         )
         HyperGoDivider()
         HyperGoActionItem(

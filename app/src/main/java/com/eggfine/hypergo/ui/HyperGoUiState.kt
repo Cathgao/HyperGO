@@ -97,6 +97,8 @@ data class HyperGoUiState(
     val feedback: HyperGoMessage? = null,
     val fullLog: FullLog = FullLog.Loading,
     val isExporting: Boolean = false,
+    /** The name of the last report file, as the user looks for it when they upload it. */
+    val exportedReport: String? = null,
     /** `null` until GitHub has answered once. */
     val stars: Int? = null,
     /** What the hooked apps report; `null` while the system does not answer. */

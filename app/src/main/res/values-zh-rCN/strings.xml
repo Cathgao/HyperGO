@@ -1545,6 +1545,8 @@
     <string name="run_why_failed">这项功能偶尔出错，出错的那几次按系统原样处理，其他时候正常。</string>
     <string name="run_todo">如果一直这样，请导出排错包发给开发者。</string>
     <string name="run_open_settings">打开这项功能的设置</string>
+    <string name="run_report_this">反馈这一项</string>
+    <string name="run_report_this_summary">打开 GitHub 表单并填好这一项，建议先导出排错包</string>
     <string name="run_details">技术细节</string>
     <string name="run_restart_app">重启%1$s</string>
     <string name="run_paused_title">%1$s里已暂停</string>
@@ -1564,6 +1566,8 @@
     <string name="run_export_log">完整日志</string>
     <string name="run_export_log_summary">需要 Root，没有也能导出其他内容</string>
     <string name="run_share">分享</string>
+    <string name="run_exported">%1$s 已导出。到 GitHub 表单的「排错包」一栏上传这个文件。</string>
+    <string name="run_report_on_github">去 GitHub 反馈</string>
     <string name="run_exporting">正在整理…</string>
     <string name="run_export_failed">排错包生成失败</string>
     <string name="run_debug_summary">记下找不到的地方和被忽略的错误，查问题时再打开</string>
@@ -1627,7 +1631,7 @@
     <string name="github_repository">GitHub 仓库</string>
     <string name="github_repository_summary">查看源码、版本和进展</string>
     <string name="report_problem">反馈问题</string>
-    <string name="report_problem_summary">打开 GitHub 表单，机型和版本已自动填好</string>
+    <string name="report_problem_summary">打开 GitHub 表单，机型、版本和运行情况已自动填好，提交前可以改</string>
     <string name="suggest_feature">提建议</string>
     <string name="suggest_feature_summary">打开 GitHub 表单</string>
     <string name="no_browser">打不开网页，已复制链接</string>

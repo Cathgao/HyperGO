@@ -65,7 +65,9 @@ import com.eggfine.hypergo.ui.designsystem.LocalHyperGoColors
 import com.eggfine.hypergo.ui.designsystem.LocalHyperGoFeedback
 import com.eggfine.hypergo.ui.designsystem.LocalIsDarkTheme
 import com.eggfine.hypergo.ui.designsystem.LocalUiStyle
+import com.eggfine.hypergo.ui.problemForm
 import com.eggfine.hypergo.ui.screens.notWorkingTitle
+import com.eggfine.hypergo.ui.screens.rememberPageOpener
 import top.yukonga.miuix.kmp.basic.Text as MiuixText
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -88,6 +90,8 @@ fun RunRecordPage(
     var problem by remember { mutableStateOf<RunRecord.Problem?>(null) }
     var app by remember { mutableStateOf<RunRecord.AppRecord?>(null) }
     var isExporting by rememberSaveable { mutableStateOf(false) }
+    val context = LocalContext.current
+    val openPage = rememberPageOpener()
 
     Box(Modifier.fillMaxSize()) {
         HyperGoPageList(PaddingValues(top = contentPadding.calculateTopPadding(), bottom = contentPadding.calculateBottomPadding() + 72.dp), modifier) {
@@ -187,6 +191,7 @@ fun RunRecordPage(
                 problem = null
                 onOpenSubPage(it.page)
             },
+            onReport = { openPage(state.problemForm(context, it)) },
             onRestart = {
                 problem = null
                 onRestartApp(it.packageName)
@@ -207,7 +212,12 @@ fun RunRecordPage(
         )
     }
     HyperGoBottomSheet(show = isExporting, title = stringResource(R.string.run_export), onDismiss = { isExporting = false }) {
-        ExportContents(isWorking = state.isExporting, onShare = onExport)
+        ExportContents(
+            isWorking = state.isExporting,
+            exported = state.exportedReport,
+            onShare = onExport,
+            onReport = { openPage(state.problemForm(context)) }
+        )
     }
 }
 
@@ -323,7 +333,7 @@ private fun RunRecord.AppRecord.summary(): String {
 }
 
 @Composable
-private fun ProblemDetails(problem: RunRecord.Problem, onOpenSettings: () -> Unit, onRestart: () -> Unit) {
+private fun ProblemDetails(problem: RunRecord.Problem, onOpenSettings: () -> Unit, onReport: () -> Unit, onRestart: () -> Unit) {
     val context = LocalContext.current
     val feedback = LocalHyperGoFeedback.current
     val copied = stringResource(R.string.copied_label, stringResource(R.string.run_details))
@@ -348,6 +358,12 @@ private fun ProblemDetails(problem: RunRecord.Problem, onOpenSettings: () -> Uni
             PageText(stringResource(R.string.run_todo), colors.secondaryText, 14.sp)
         }
         HyperGoActionItem(title = stringResource(R.string.run_open_settings), onClick = onOpenSettings)
+        HyperGoDivider()
+        HyperGoActionItem(
+            title = stringResource(R.string.run_report_this),
+            summary = stringResource(R.string.run_report_this_summary),
+            onClick = onReport
+        )
         CodeText(problem.details, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
     }
     Row(
@@ -401,7 +417,7 @@ private fun AppDetails(app: RunRecord.AppRecord, onSelect: (RunRecord.PageState)
 }
 
 @Composable
-private fun ExportContents(isWorking: Boolean, onShare: () -> Unit) {
+private fun ExportContents(isWorking: Boolean, exported: String?, onShare: () -> Unit, onReport: () -> Unit) {
     PageText(
         stringResource(R.string.run_export_summary),
         LocalHyperGoColors.current.secondaryText, 14.sp,
@@ -416,15 +432,31 @@ private fun ExportContents(isWorking: Boolean, onShare: () -> Unit) {
         if (index > 0) HyperGoDivider()
         HyperGoActionItem(title = stringResource(title), summary = summary?.let { stringResource(it) })
     }
-    HyperGoDialogButton(
-        text = stringResource(if (isWorking) R.string.run_exporting else R.string.run_share),
-        onClick = onShare,
-        isPrimary = true,
-        enabled = !isWorking,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp)
+    if (exported != null) PageText(
+        stringResource(R.string.run_exported, exported),
+        LocalHyperGoColors.current.primaryText, 14.sp,
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)
     )
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        HyperGoDialogButton(
+            text = stringResource(if (isWorking) R.string.run_exporting else R.string.run_share),
+            onClick = onShare,
+            isPrimary = exported == null,
+            enabled = !isWorking,
+            modifier = Modifier.weight(1f)
+        )
+        if (exported != null) HyperGoDialogButton(
+            text = stringResource(R.string.run_report_on_github),
+            onClick = onReport,
+            isPrimary = true,
+            modifier = Modifier.weight(1f)
+        )
+    }
 }
 
 /** The name the phone shows for the app, which is shorter than the one in the list of scopes. */

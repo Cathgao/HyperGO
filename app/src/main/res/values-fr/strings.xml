@@ -1545,6 +1545,8 @@
     <string name="run_why_failed">Des erreurs surviennent parfois. Le système agit alors comme sans HyperGO.</string>
     <string name="run_todo">Si cela persiste, envoyez le rapport au développeur.</string>
     <string name="run_open_settings">Ouvrir ses réglages</string>
+    <string name="run_report_this">Signaler ce point</string>
+    <string name="run_report_this_summary">Ouvre le formulaire GitHub avec ce point déjà rempli. Exportez d’abord le rapport si possible</string>
     <string name="run_details">Détails techniques</string>
     <string name="run_restart_app">Redémarrer %1$s</string>
     <string name="run_paused_title">En pause dans %1$s</string>
@@ -1564,6 +1566,8 @@
     <string name="run_export_log">Journal complet</string>
     <string name="run_export_log_summary">Nécessite root. Le reste s’exporte sans</string>
     <string name="run_share">Partager</string>
+    <string name="run_exported">%1$s est prêt. Envoyez ce fichier sur GitHub dans le champ « 排错包 » du formulaire.</string>
+    <string name="run_report_on_github">Signaler sur GitHub</string>
     <string name="run_exporting">Collecte…</string>
     <string name="run_export_failed">Impossible de créer le rapport</string>
     <string name="run_debug_summary">Note ce qui manque et les erreurs ignorées. Utile seulement pour chercher un problème</string>
@@ -1627,7 +1631,7 @@
     <string name="github_repository">Dépôt GitHub</string>
     <string name="github_repository_summary">Code source, versions et avancement</string>
     <string name="report_problem">Signaler un problème</string>
-    <string name="report_problem_summary">Ouvre le formulaire GitHub, versions déjà remplies</string>
+    <string name="report_problem_summary">Ouvre le formulaire GitHub. Modèle, versions et état de HyperGO sont déjà remplis et modifiables avant l’envoi</string>
     <string name="suggest_feature">Proposer une fonction</string>
     <string name="suggest_feature_summary">Ouvre le formulaire GitHub</string>
     <string name="no_browser">Impossible d’ouvrir la page, lien copié</string>
