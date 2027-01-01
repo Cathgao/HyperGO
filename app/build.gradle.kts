@@ -101,6 +101,8 @@ android {
 
     // Settings that hold JSON are stored in tests as well, where Android itself is only a stub.
     testOptions.unitTests.isReturnDefaultValues = true
+    // Some tests read the sources and texts themselves. Without this, a change of a translation alone would not run them again.
+    testOptions.unitTests.all { it.inputs.dir("src/main").withPropertyName("sources").withPathSensitivity(PathSensitivity.RELATIVE) }
 
     packaging {
         jniLibs {

@@ -1,5 +1,6 @@
 package com.eggfine.hypergo.ui.screens.statusbar
 
+import android.text.format.DateFormat
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -10,9 +11,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.eggfine.hypergo.R
+import com.eggfine.hypergo.data.AppLanguage
 import com.eggfine.hypergo.data.TempSourceAvailability
 import com.eggfine.hypergo.hook.core.BatteryDetailPlace
 import com.eggfine.hypergo.hook.core.BatteryTempSource
@@ -48,6 +52,7 @@ import com.eggfine.hypergo.ui.designsystem.rememberWifiStyleOptions
 import com.eggfine.hypergo.ui.preview.FiveGaPreview
 import com.eggfine.hypergo.ui.screens.LocalOpenSetting
 import kotlinx.coroutines.delay
+import java.util.Date
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -58,6 +63,13 @@ fun ClockPage(
     modifier: Modifier = Modifier,
     onUpdate: ((StatusBarConfig) -> StatusBarConfig) -> Unit
 ) {
+    val context = LocalContext.current
+    var is24Hour by remember { mutableStateOf(DateFormat.is24HourFormat(context)) }
+    LifecycleResumeEffect(Unit) {
+        is24Hour = DateFormat.is24HourFormat(context)
+        onPauseOrDispose {}
+    }
+
     HyperGoPageList(
         contentPadding = contentPadding,
         modifier = modifier,
@@ -92,12 +104,15 @@ fun ClockPage(
                             checked = config.clockShowSeconds,
                             onCheckedChange = { v -> onUpdate { it.copy(clockShowSeconds = v) } }
                         )
-                        HyperGoDivider()
-                        HyperGoSwitchItem(
-                            title = stringResource(R.string.leading_zero_hours),
-                            checked = config.clockLeadingZero,
-                            onCheckedChange = { v -> onUpdate { it.copy(clockLeadingZero = v) } }
-                        )
+                        // With 24 hours there always is one.
+                        if (!is24Hour) {
+                            HyperGoDivider()
+                            HyperGoSwitchItem(
+                                title = stringResource(R.string.leading_zero_hours),
+                                checked = config.clockLeadingZero,
+                                onCheckedChange = { v -> onUpdate { it.copy(clockLeadingZero = v) } }
+                            )
+                        }
                         HyperGoDivider()
                         HyperGoSwitchItem(
                             title = stringResource(R.string.show_am_pm),
@@ -158,8 +173,9 @@ fun ClockPage(
                     )
                     HyperGoDivider()
                     val hint = stringResource(R.string.date_pattern_hint)
-                    HyperGoTextInputItem(
+                    PatternInputItem(
                         title = stringResource(R.string.shade_date_format),
+                        isDate = true,
                         value = config.centerShadeDatePattern,
                         placeholder = config.shadeDatePattern.ifBlank { hint },
                         onValueConfirm = { v -> onUpdate { it.copy(centerShadeDatePattern = v.trim()) } }
@@ -194,7 +210,7 @@ fun ClockPage(
             item {
                 HyperGoSectionTitle(stringResource(R.string.patterns))
                 HyperGoCard {
-                    HyperGoTextInputItem(
+                    PatternInputItem(
                         title = stringResource(R.string.status_bar_time),
                         value = config.clockPatternStatusBar,
                         placeholder = "HH:mm:ss",
@@ -206,28 +222,29 @@ fun ClockPage(
                         onPatternChange = { pat -> onUpdate { it.copy(clockPatternStatusBar = pat) } }
                     )
                     HyperGoDivider()
-                    HyperGoTextInputItem(
+                    PatternInputItem(
                         title = stringResource(R.string.large_notification_shade_clock),
                         value = config.clockPatternBig,
                         placeholder = "HH:mm:ss",
                         onValueConfirm = { v -> onUpdate { it.copy(clockPatternBig = v) } }
                     )
                     HyperGoDivider()
-                    HyperGoTextInputItem(
+                    PatternInputItem(
                         title = stringResource(R.string.date_format),
+                        isDate = true,
                         value = config.clockPatternDate,
                         placeholder = stringResource(R.string.date_pattern_hint),
                         onValueConfirm = { v -> onUpdate { it.copy(clockPatternDate = v) } }
                     )
                     HyperGoDivider()
-                    HyperGoTextInputItem(
+                    PatternInputItem(
                         title = stringResource(R.string.landscape_time),
                         value = config.clockPatternLandscape,
                         placeholder = "HH:mm",
                         onValueConfirm = { v -> onUpdate { it.copy(clockPatternLandscape = v) } }
                     )
                     HyperGoDivider()
-                    HyperGoTextInputItem(
+                    PatternInputItem(
                         title = stringResource(R.string.control_center_date),
                         value = config.clockPatternCcDate,
                         placeholder = stringResource(R.string.date_pattern_hint),
@@ -246,10 +263,11 @@ fun ClockPage(
                         HyperGoSliderItem(
                             title = stringResource(R.string.font_size),
                             value = config.clockCustomSizeSp,
-                            valueRange = 0f..24f,
+                            valueRange = 1f..24f,
                             defaultValue = 0f,
                             unitSuffix = "sp",
-                            isInteger = false,
+                            step = 0.5f,
+                            unsetPosition = 13.5f,
                             liveUpdateWhileDragging = true,
                             valueLabel = { if (it < 1f) stringResource(R.string.default_value) else "%.1f sp".format(Locale.ROOT, (it * 2f).roundToInt() / 2f) },
                             onValueChangeFinished = { v ->
@@ -262,7 +280,7 @@ fun ClockPage(
                     HyperGoSliderItem(
                         title = stringResource(R.string.left_padding),
                         value = config.clockPaddingStartDp.toFloat(),
-                        valueRange = -1f..24f,
+                        valueRange = 0f..24f,
                         defaultValue = -1f,
                         unitSuffix = "dp",
                         isInteger = true,
@@ -274,7 +292,7 @@ fun ClockPage(
                     HyperGoSliderItem(
                         title = stringResource(R.string.right_padding),
                         value = config.clockPaddingEndDp.toFloat(),
-                        valueRange = -1f..24f,
+                        valueRange = 0f..24f,
                         defaultValue = -1f,
                         unitSuffix = "dp",
                         isInteger = true,
@@ -297,7 +315,7 @@ fun ClockPage(
                             valueRange = 0.6f..1.6f,
                             defaultValue = 1.0f,
                             unitSuffix = "x",
-                            isInteger = false,
+                            step = 0.05f,
                             liveUpdateWhileDragging = true,
                             valueLabel = { "%.2fx".format(Locale.ROOT, (it * 20f).roundToInt() / 20f) },
                             onValueChangeFinished = { v ->
@@ -310,6 +328,33 @@ fun ClockPage(
             }
         }
     }
+}
+
+/** A pattern of the clock with what it shows right now, by the same function as on the phone. */
+@Composable
+private fun PatternInputItem(
+    title: String,
+    value: String,
+    placeholder: String,
+    isDate: Boolean = false,
+    onValueConfirm: (String) -> Unit
+) {
+    val context = LocalContext.current
+    val locale = remember(context) { AppLanguage.systemLocale(context) }
+    val invalid = stringResource(R.string.invalid_pattern)
+    HyperGoTextInputItem(
+        title = title,
+        value = value,
+        placeholder = placeholder,
+        result = { pattern ->
+            if (pattern.isBlank()) null else {
+                val now = Date(rememberNow(if (SegmentTokens.dateHasSeconds(pattern)) 1000L else 3000L))
+                val text = if (isDate) SegmentTokens.dateText(pattern, now, locale) else SegmentTokens.patternText(pattern, now, locale)
+                text ?: invalid
+            }
+        },
+        onValueConfirm = onValueConfirm
+    )
 }
 
 @Composable
@@ -370,10 +415,12 @@ fun StatusBarFontPage(
                             HyperGoSliderItem(
                                 title = label,
                                 value = wVal.toFloat(),
-                                valueRange = 0f..900f,
+                                valueRange = 100f..900f,
                                 defaultValue = 0f,
                                 unitSuffix = "",
                                 isInteger = true,
+                                step = 10f,
+                                unsetPosition = 400f,
                                 liveUpdateWhileDragging = true,
                                 valueLabel = {
                                     val w = (it / 10f).roundToInt() * 10
@@ -561,10 +608,11 @@ fun StackedSignalPage(
                         value = config.stackedSignalScale,
                         valueRange = 0.7f..1.4f,
                         defaultValue = 1.0f,
-                        unitSuffix = "x",
-                        isInteger = false,
+                        unitSuffix = "%",
+                        step = 0.05f,
+                        displayScale = 100f,
                         liveUpdateWhileDragging = true,
-                        valueLabel = { "%.2fx".format(Locale.ROOT, (it * 20f).roundToInt() / 20f) },
+                        valueLabel = { "${(it * 100).roundToInt()}%" },
                         onValueChangeFinished = { v ->
                             onUpdate { it.copy(stackedSignalScale = (v * 20f).roundToInt() / 20f) }
                         }
@@ -575,8 +623,9 @@ fun StackedSignalPage(
                         value = config.stackedSignalFgAlpha,
                         valueRange = 0.3f..1.0f,
                         defaultValue = 1.0f,
-                        unitSuffix = "",
-                        isInteger = false,
+                        unitSuffix = "%",
+                        step = 0.05f,
+                        displayScale = 100f,
                         liveUpdateWhileDragging = true,
                         valueLabel = { "${(it * 100).roundToInt()}%" },
                         onValueChangeFinished = { v ->
@@ -589,8 +638,9 @@ fun StackedSignalPage(
                         value = config.stackedSignalBgAlpha,
                         valueRange = 0.1f..0.8f,
                         defaultValue = 0.35f,
-                        unitSuffix = "",
-                        isInteger = false,
+                        unitSuffix = "%",
+                        step = 0.05f,
+                        displayScale = 100f,
                         liveUpdateWhileDragging = true,
                         valueLabel = { "${(it * 100).roundToInt()}%" },
                         onValueChangeFinished = { v ->
@@ -603,8 +653,9 @@ fun StackedSignalPage(
                         value = config.stackedSignalErrAlpha,
                         valueRange = 0.2f..1.0f,
                         defaultValue = 0.55f,
-                        unitSuffix = "",
-                        isInteger = false,
+                        unitSuffix = "%",
+                        step = 0.05f,
+                        displayScale = 100f,
                         liveUpdateWhileDragging = true,
                         valueLabel = { "${(it * 100).roundToInt()}%" },
                         onValueChangeFinished = { v ->
@@ -637,7 +688,7 @@ fun StackedSignalPage(
                             valueRange = -4f..4f,
                             defaultValue = 0f,
                             unitSuffix = "dp",
-                            isInteger = false,
+                            step = 0.5f,
                             liveUpdateWhileDragging = true,
                             valueLabel = { "%.1f dp".format(Locale.ROOT, (it * 2f).roundToInt() / 2f) },
                             onValueChangeFinished = { v ->
@@ -818,10 +869,12 @@ fun NetworkTypePage(
                 HyperGoSliderItem(
                     title = stringResource(R.string.type_font_weight),
                     value = config.typeFontWeight.toFloat(),
-                    valueRange = 0f..900f,
+                    valueRange = 100f..900f,
                     defaultValue = 0f,
                     unitSuffix = "",
                     isInteger = true,
+                    step = 10f,
+                    unsetPosition = 400f,
                     liveUpdateWhileDragging = true,
                     valueLabel = {
                         val w = (it / 10f).roundToInt() * 10
@@ -838,10 +891,11 @@ fun NetworkTypePage(
                     value = config.mobileTypeWidthScale,
                     valueRange = 0.70f..1.20f,
                     defaultValue = 1.0f,
-                    unitSuffix = "x",
-                    isInteger = false,
+                    unitSuffix = "%",
+                    step = 0.02f,
+                    displayScale = 100f,
                     liveUpdateWhileDragging = true,
-                    valueLabel = { "%.2fx".format(Locale.ROOT, (it * 50f).roundToInt() / 50f) },
+                    valueLabel = { "${(it * 100).roundToInt()}%" },
                     onValueChangeFinished = { v ->
                         onUpdate { it.copy(mobileTypeWidthScale = (v * 50f).roundToInt() / 50f) }
                     }
@@ -849,11 +903,12 @@ fun NetworkTypePage(
                 HyperGoDivider()
                 HyperGoSliderItem(
                     title = stringResource(R.string.type_font_size),
-                    value = if (config.mobileTypeSizeSp < 6f) 5.5f else config.mobileTypeSizeSp.coerceIn(6f, 18f),
-                    valueRange = 5.5f..18f,
-                    defaultValue = 5.5f,
+                    value = config.mobileTypeSizeSp,
+                    valueRange = 6f..18f,
+                    defaultValue = 0f,
                     unitSuffix = "sp",
-                    isInteger = false,
+                    step = 0.5f,
+                    unsetPosition = 10f,
                     liveUpdateWhileDragging = true,
                     valueLabel = { if (it < 6f) stringResource(R.string.default_value) else "%.1f sp".format(Locale.ROOT, (it * 2f).roundToInt() / 2f) },
                     onValueChangeFinished = { v ->
@@ -868,7 +923,7 @@ fun NetworkTypePage(
                     valueRange = -4f..4f,
                     defaultValue = 0f,
                     unitSuffix = "dp",
-                    isInteger = false,
+                    step = 0.5f,
                     liveUpdateWhileDragging = true,
                     valueLabel = { "%.1f dp".format(Locale.ROOT, (it * 2f).roundToInt() / 2f) },
                     onValueChangeFinished = { v ->
@@ -920,10 +975,11 @@ fun WifiIconPage(
                     value = config.wifiCustomIconScale,
                     valueRange = 0.7f..1.4f,
                     defaultValue = 1.0f,
-                    unitSuffix = "x",
-                    isInteger = false,
+                    unitSuffix = "%",
+                    step = 0.05f,
+                    displayScale = 100f,
                     liveUpdateWhileDragging = true,
-                    valueLabel = { "%.2fx".format(Locale.ROOT, (it * 20f).roundToInt() / 20f) },
+                    valueLabel = { "${(it * 100).roundToInt()}%" },
                     onValueChangeFinished = { v ->
                         onUpdate { it.copy(wifiCustomIconScale = (v * 20f).roundToInt() / 20f) }
                     }
@@ -932,7 +988,7 @@ fun WifiIconPage(
                 HyperGoSliderItem(
                     title = stringResource(R.string.left_padding),
                     value = config.wifiPaddingStartDp.toFloat(),
-                    valueRange = -1f..16f,
+                    valueRange = 0f..16f,
                     defaultValue = -1f,
                     unitSuffix = "dp",
                     isInteger = true,
@@ -944,7 +1000,7 @@ fun WifiIconPage(
                 HyperGoSliderItem(
                     title = stringResource(R.string.right_padding),
                     value = config.wifiPaddingEndDp.toFloat(),
-                    valueRange = -1f..16f,
+                    valueRange = 0f..16f,
                     defaultValue = -1f,
                     unitSuffix = "dp",
                     isInteger = true,
@@ -1092,10 +1148,11 @@ fun BatteryPage(
                 HyperGoSliderItem(
                     title = stringResource(R.string.outside_percentage_font_size),
                     value = config.batteryPercentSizeSp,
-                    valueRange = 0f..20f,
+                    valueRange = 1f..20f,
                     defaultValue = 0f,
                     unitSuffix = "sp",
-                    isInteger = false,
+                    step = 0.5f,
+                    unsetPosition = 11f,
                     liveUpdateWhileDragging = true,
                     valueLabel = { if (it < 1f) stringResource(R.string.default_value) else "%.1f sp".format(Locale.ROOT, (it * 2f).roundToInt() / 2f) },
                     onValueChangeFinished = { v ->
@@ -1107,10 +1164,11 @@ fun BatteryPage(
                 HyperGoSliderItem(
                     title = stringResource(R.string.inside_percentage_font_size),
                     value = config.batteryInsideSizeSp,
-                    valueRange = 0f..16f,
+                    valueRange = 1f..16f,
                     defaultValue = 0f,
                     unitSuffix = "sp",
-                    isInteger = false,
+                    step = 0.5f,
+                    unsetPosition = 8f,
                     liveUpdateWhileDragging = true,
                     valueLabel = { if (it < 1f) stringResource(R.string.default_value) else "%.1f sp".format(Locale.ROOT, (it * 2f).roundToInt() / 2f) },
                     onValueChangeFinished = { v ->
@@ -1125,7 +1183,7 @@ fun BatteryPage(
                     valueRange = -4f..4f,
                     defaultValue = 0f,
                     unitSuffix = "dp",
-                    isInteger = false,
+                    step = 0.5f,
                     liveUpdateWhileDragging = true,
                     valueLabel = { "%.1f dp".format(Locale.ROOT, (it * 2f).roundToInt() / 2f) },
                     onValueChangeFinished = { v ->
@@ -1136,7 +1194,7 @@ fun BatteryPage(
                 HyperGoSliderItem(
                     title = stringResource(R.string.left_padding),
                     value = config.batteryPaddingStartDp.toFloat(),
-                    valueRange = -1f..16f,
+                    valueRange = 0f..16f,
                     defaultValue = -1f,
                     unitSuffix = "dp",
                     isInteger = true,
@@ -1148,7 +1206,7 @@ fun BatteryPage(
                 HyperGoSliderItem(
                     title = stringResource(R.string.right_padding),
                     value = config.batteryPaddingEndDp.toFloat(),
-                    valueRange = -1f..16f,
+                    valueRange = 0f..16f,
                     defaultValue = -1f,
                     unitSuffix = "dp",
                     isInteger = true,
@@ -1330,7 +1388,7 @@ fun BatteryInfoPage(
                         valueRange = 6.5f..14f,
                         defaultValue = 8.0f,
                         unitSuffix = "sp",
-                        isInteger = false,
+                        step = 0.5f,
                         liveUpdateWhileDragging = true,
                         valueLabel = { "%.1f sp".format(Locale.ROOT, (it * 2f).roundToInt() / 2f) },
                         onValueChangeFinished = { v ->
