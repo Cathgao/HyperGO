@@ -140,7 +140,7 @@ Check that the home page says “Active”, that the app in question is in the s
 
 Phones and system versions differ inside, so some features may not work on yours. “Settings > Run record” lists the ones that do not work and why. It does not need root.
 
-You are welcome to report it from “About > Report a problem”, which fills in your phone and version. Please attach the report file exported from “Run record”.
+You are welcome to report it from “About > Report a problem”, which fills in your phone, version and how HyperGO is running. You can change all of it before you submit. Please attach the report file exported from “Run record”.
 
 </details>
 

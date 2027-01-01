@@ -628,7 +628,8 @@ private fun PageBody(
             onRestartApp = viewModel::restartSingleScope,
             onResume = viewModel::resumeTarget,
             onResumeLauncher = viewModel::clearNativeHomeFuse,
-            onExport = viewModel::exportReport
+            onShareReport = viewModel::shareReport,
+            onSaveReport = viewModel::saveReport
         )
 
         HyperGoSubPage.FULL_LOG -> FullLogPage(

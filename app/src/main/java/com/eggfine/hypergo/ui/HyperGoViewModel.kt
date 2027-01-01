@@ -1447,8 +1447,21 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    /** Collects a report file and offers it to other apps. */
-    fun exportReport() {
+    fun shareReport(withModules: Boolean) = exportReport(withModules) { app, file ->
+        val isShared = file != null && SharedFiles.share(app, file, "application/zip")
+        if (isShared) localState.value = localState.value.copy(isReportShared = true)
+        isShared
+    }
+
+    /** Needs no other app, as some cannot open what is shared with them. */
+    fun saveReport(target: Uri, withModules: Boolean) = exportReport(withModules) { app, file ->
+        val name = withContext(Dispatchers.IO) { SharedFiles.save(app, file, target) }
+        if (name != null) localState.value = localState.value.copy(savedReport = name)
+        name != null
+    }
+
+    /** Collects a report file and hands it to [deliver], without one when that failed. It tells whether the file got there. */
+    private fun exportReport(withModules: Boolean, deliver: suspend (Application, File?) -> Boolean) {
         if (localState.value.isExporting) return
         finishSaving()
         localState.value = localState.value.copy(isExporting = true)
@@ -1460,9 +1473,10 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                 "${it.packageName}：${app.getString(it.page.titleRes)}，${it.details.replace("\n", " | ")}"
             }
             val settings = withContext(Dispatchers.Default) { reportSettings(prefs.readAllLocalPrefsSnapshot()) }
-            val file = ReportExporter.create(app, settings, framework, reports, problems)
+            val file = ReportExporter.create(app, settings, framework, reports, problems, withModules)
+            val isDelivered = deliver(app, file)
             localState.value = localState.value.copy(isExporting = false, hookReports = reports)
-            if (file == null || !SharedFiles.share(app, file, "application/zip")) showMessage(HyperGoApp.str(R.string.run_export_failed))
+            if (!isDelivered) showMessage(HyperGoApp.str(R.string.run_export_failed))
         }
     }
 
