@@ -23,6 +23,7 @@ hook	13.8.0-261020.0.1	security_center_clean_and_power_home_cards_set_list	com.m
 hook	13.8.0-261020.0.1	security_center_clean_and_power_keep_a11y_batch	v4.c.i(java.util.List)java.util.List
 hook	13.8.0-261020.0.1	security_center_clean_and_power_keep_a11y_single	n6.a.b(android.content.Context,java.lang.String,java.lang.String)void
 hook	13.8.0-261020.0.1	security_center_clean_and_power_low_bat_dialog	oh.v.R0()void
+hook	13.8.0-261020.0.1	security_center_clean_and_power_low_bat_notice	oh.x.f0(android.content.Context,int)void
 hook	13.8.0-261020.0.1	security_center_clean_and_power_low_bat_sound	oh.v.D0()void
 hook	13.8.0-261020.0.1	security_center_clean_and_power_main_block_msg_801	com.miui.securityscan.MainFragment.A(android.os.Message)void
 hook	13.8.0-261020.0.1	security_center_clean_and_power_main_disable_optimize_click	com.miui.securityscan.MainFragment.A2(int)void
@@ -103,6 +104,7 @@ hook	13.8.1-261023.0.1	security_center_clean_and_power_home_cards_set_list	com.m
 hook	13.8.1-261023.0.1	security_center_clean_and_power_keep_a11y_batch	v4.c.i(java.util.List)java.util.List
 hook	13.8.1-261023.0.1	security_center_clean_and_power_keep_a11y_single	n6.a.b(android.content.Context,java.lang.String,java.lang.String)void
 hook	13.8.1-261023.0.1	security_center_clean_and_power_low_bat_dialog	oh.v.R0()void
+hook	13.8.1-261023.0.1	security_center_clean_and_power_low_bat_notice	oh.x.f0(android.content.Context,int)void
 hook	13.8.1-261023.0.1	security_center_clean_and_power_low_bat_sound	oh.v.D0()void
 hook	13.8.1-261023.0.1	security_center_clean_and_power_main_block_msg_801	com.miui.securityscan.MainFragment.A(android.os.Message)void
 hook	13.8.1-261023.0.1	security_center_clean_and_power_main_disable_optimize_click	com.miui.securityscan.MainFragment.A2(int)void
@@ -206,6 +208,8 @@ way	13.8.0-261020.0.1	sc_power_history_rows	build com.miui.powercenter.batteryhi
 way	13.8.0-261020.0.1	sc_power_history_rows	using "other-displayName empty"	com.miui.powercenter.batteryhistory.u
 way	13.8.0-261020.0.1	sc_power_low_battery_dialog	build oh.v.R0	oh.v.R0()void
 way	13.8.0-261020.0.1	sc_power_low_battery_dialog	using "low_battery_dialog_disabled", "PowerNoticeUI"	oh.v.R0()void
+way	13.8.0-261020.0.1	sc_power_low_battery_notice	build oh.x.f0	oh.x.f0(android.content.Context,int)void
+way	13.8.0-261020.0.1	sc_power_low_battery_notice	using "LowBatteryNotification", "batteryNoticeNew"	oh.x.f0(android.content.Context,int)void
 way	13.8.0-261020.0.1	sc_power_low_battery_sound	build oh.v.D0	oh.v.D0()void
 way	13.8.0-261020.0.1	sc_power_low_battery_sound	using "low_battery_sound", "playLowBatterySound"	oh.v.D0()void
 way	13.8.0-261020.0.1	sc_power_rank_holder	build com.miui.powercenter.legacypowerrank.f	com.miui.powercenter.legacypowerrank.f
@@ -257,6 +261,7 @@ way	13.8.1-261023.0.1	sc_power_compute_stats	in #sc_power_rank_holder; using "re
 way	13.8.1-261023.0.1	sc_power_hide_android_sys	in #sc_power_rank_holder; using "ishtar", "nuwa", "fuxi"	com.miui.powercenter.legacypowerrank.f.o()boolean
 way	13.8.1-261023.0.1	sc_power_history_rows	using "other-displayName empty"	com.miui.powercenter.batteryhistory.u
 way	13.8.1-261023.0.1	sc_power_low_battery_dialog	using "low_battery_dialog_disabled", "PowerNoticeUI"	oh.v.R0()void
+way	13.8.1-261023.0.1	sc_power_low_battery_notice	using "LowBatteryNotification", "batteryNoticeNew"	oh.x.f0(android.content.Context,int)void
 way	13.8.1-261023.0.1	sc_power_low_battery_sound	using "low_battery_sound", "playLowBatterySound"	oh.v.D0()void
 way	13.8.1-261023.0.1	sc_power_rank_holder	using "not support screenPowerSplit", "PowerRankHelperHolder"	com.miui.powercenter.legacypowerrank.f
 way	13.8.1-261023.0.1	sc_power_refresh_stats	in #sc_power_rank_holder; using "refreshStats throttled, age="	com.miui.powercenter.legacypowerrank.f.s()void
