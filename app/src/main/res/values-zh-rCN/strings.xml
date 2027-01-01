@@ -384,6 +384,9 @@
 
     <!-- Status bar preview -->
     <string name="live_status_bar_preview">状态栏实时预览</string>
+    <string name="preview_sample">示例：%1$s</string>
+    <string name="preview_sample_icons">常见图标</string>
+    <string name="preview_sample_icons_and_notifications">常见图标和通知</string>
     <string name="light_background">浅色背景</string>
     <string name="dark_background">深色背景</string>
 

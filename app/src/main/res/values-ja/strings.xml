@@ -384,6 +384,9 @@
 
     <!-- Status bar preview -->
     <string name="live_status_bar_preview">ステータスバーのリアルタイムプレビュー</string>
+    <string name="preview_sample">例：%1$s</string>
+    <string name="preview_sample_icons">よく見るアイコン</string>
+    <string name="preview_sample_icons_and_notifications">よく見るアイコンと通知</string>
     <string name="light_background">明るい背景</string>
     <string name="dark_background">暗い背景</string>
 

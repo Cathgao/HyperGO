@@ -384,6 +384,9 @@
 
     <!-- Status bar preview -->
     <string name="live_status_bar_preview">상태 표시줄 실시간 미리보기</string>
+    <string name="preview_sample">예시: %1$s</string>
+    <string name="preview_sample_icons">자주 보이는 아이콘</string>
+    <string name="preview_sample_icons_and_notifications">자주 보이는 아이콘과 알림</string>
     <string name="light_background">밝은 배경</string>
     <string name="dark_background">어두운 배경</string>
 

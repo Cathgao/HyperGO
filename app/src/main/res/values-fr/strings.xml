@@ -384,6 +384,9 @@
 
     <!-- Status bar preview -->
     <string name="live_status_bar_preview">Aperçu en direct de la barre d’état</string>
+    <string name="preview_sample">Exemple : %1$s</string>
+    <string name="preview_sample_icons">Icônes courantes</string>
+    <string name="preview_sample_icons_and_notifications">Icônes et notifications courantes</string>
     <string name="light_background">Fond clair</string>
     <string name="dark_background">Fond sombre</string>
 
