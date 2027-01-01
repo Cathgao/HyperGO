@@ -1130,6 +1130,7 @@
     <string name="back_gesture_area_and_haptics">إيماءة الرجوع</string>
     <string name="small_screen">شاشة صغيرة ليد واحدة</string>
     <string name="small_screen_summary">اسحب لأسفل على شريط الإيماءات لتصغير الشاشة في زاوية. انقر بجانبها للعودة</string>
+    <string name="small_screen_replaces">يستخدم «%1$s» هذه الإيماءة الآن، وتشغيل هذا الخيار يوقفه</string>
     <string name="small_screen_side">الزاوية</string>
     <string name="small_screen_side_follow">حيث تسحب</string>
     <string name="small_screen_side_follow_summary">النصف الأيسر للزاوية اليسرى والأيمن لليمنى. اسحب في الجهة الأخرى لنقلها</string>
@@ -2053,6 +2054,7 @@
     <string name="cc_layout_entry_summary">نقل البطاقات وتغيير حجمها وجمع عدة مفاتيح في بطاقة واحدة</string>
     <string name="cc_layout_on">تخصيص تخطيط مركز التحكم</string>
     <string name="cc_layout_on_summary">يعمل في الوضع العمودي فقط. يُستخدم تخطيط النظام في الوضع الأفقي وأثناء تعديل المربعات</string>
+    <string name="cc_layout_replaces">يحدد «%1$s» التخطيط الآن، وتشغيل هذا الخيار يوقفه</string>
     <string name="cc_layout_preview">التخطيط</string>
     <string name="cc_layout_help">اضغط على بطاقة لتغيير حجمها، واضغط مطولًا ثم اسحب لنقلها. تملأ المربعات الصغيرة الفراغات حسب ترتيب النظام</string>
     <string name="cc_layout_drag">تحديد البطاقة</string>
@@ -2640,6 +2642,7 @@
     <string name="rule_open">فتح</string>
     <string name="rule_will_pause">ستتوقف مؤقتًا</string>
     <string name="rule_will_pause_line">%1$s، يحل محله «%2$s»</string>
+    <string name="other_turned_off">تم إيقاف «%1$s»</string>
     <string name="preset_turns_off">سيحل «%1$s» محل هذه الإعدادات ويوقفها:</string>
     <string name="notif_icon_look">نمط أيقونات الإشعارات</string>
     <string name="notif_icon_look_summary">يستخدم «لون واحد» أيقونات شريط الحالة المرفقة مع التطبيقات. أما أيقونات Flyme فيجب تنزيلها أولًا</string>

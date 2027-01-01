@@ -111,11 +111,13 @@ fun ControlCenterLayoutPage(config: SystemModulesConfig, contentPadding: Padding
             HyperGoCard {
                 HyperGoSwitchItem(
                     title = stringResource(R.string.cc_layout_on),
-                    summary = stringResource(R.string.cc_layout_on_summary),
+                    summary = if (cc.ccFlyme) stringResource(R.string.cc_layout_replaces, stringResource(R.string.fly_cc_on))
+                        else stringResource(R.string.cc_layout_on_summary),
                     checked = cc.ccLayoutOn && !cc.ccFlyme,
                     onCheckedChange = { v ->
+                        fun turn() = onUpdate.notifCc { it.copy(ccLayoutOn = v, ccFlyme = false, ccLayout = it.ccLayout.ifEmpty { CcLayout.STOCK.encode() }) }
                         // Only one of them can be on. What was arranged here stays for when Flyme's is off again.
-                        onUpdate.notifCc { it.copy(ccLayoutOn = v, ccFlyme = false, ccLayout = it.ccLayout.ifEmpty { CcLayout.STOCK.encode() }) }
+                        if (cc.ccFlyme) replace(HyperGoApp.str(R.string.other_turned_off, HyperGoApp.str(R.string.fly_cc_on)), ::turn) else turn()
                     }
                 )
             }

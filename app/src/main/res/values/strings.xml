@@ -1130,6 +1130,7 @@
     <string name="back_gesture_area_and_haptics">Back gesture</string>
     <string name="small_screen">One-handed small screen</string>
     <string name="small_screen_summary">Swipe down on the gesture bar to shrink the screen into a corner. Tap next to it to go back</string>
+    <string name="small_screen_replaces">“%1$s” uses this gesture now. Turning this on turns it off</string>
     <string name="small_screen_side">Corner</string>
     <string name="small_screen_side_follow">Where you swipe</string>
     <string name="small_screen_side_follow_summary">Swipe on the left half for the left corner, on the right half for the right one. Swipe on the other side to move it</string>
@@ -2053,6 +2054,7 @@
     <string name="cc_layout_entry_summary">Move and resize cards, put several switches into one card</string>
     <string name="cc_layout_on">Custom control center layout</string>
     <string name="cc_layout_on_summary">Works in portrait. Landscape and tile editing use the system layout</string>
+    <string name="cc_layout_replaces">“%1$s” arranges the control center now. Turning this on turns it off</string>
     <string name="cc_layout_preview">Layout</string>
     <string name="cc_layout_help">Tap a card to resize it, hold and drag to move it. Small tiles fill the gaps in system order</string>
     <string name="cc_layout_drag">Select card</string>
@@ -2640,6 +2642,7 @@
     <string name="rule_open">Go to it</string>
     <string name="rule_will_pause">This will pause</string>
     <string name="rule_will_pause_line">%1$s, replaced by “%2$s”</string>
+    <string name="other_turned_off">“%1$s” turned off</string>
     <string name="preset_turns_off">“%1$s” replaces these and turns them off:</string>
     <string name="notif_icon_look">Notification icon style</string>
     <string name="notif_icon_look_summary">One colour uses the status bar icons that apps bring along. Flyme’s icons have to be downloaded first.</string>

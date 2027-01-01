@@ -73,7 +73,7 @@ object SettingRules {
     val all: List<SettingRule> = listOf(
         // Both start with a swipe down on the gesture bar. What is behind the screen is the same for both.
         SettingRule(
-            HyperGoSubPage.SMALL_SCREEN, HyperGoSubPage.FLYME, R.string.fly_hover,
+            HyperGoSubPage.SMALL_SCREEN, HyperGoSubPage.FLYME, R.string.fly_hover, hasNotice = false,
             except = listOf(R.string.small_screen_background, R.string.small_screen_color)
         ) { listOf(R.string.small_screen).takeIf { system.flyme.hover } },
 
@@ -86,7 +86,7 @@ object SettingRules {
         SettingRule(HyperGoSubPage.GESTURE_BAR, HyperGoSubPage.FLYME, R.string.mback_title) { BAR_ROWS.takeIf { system.gestureNav.mBackEnabled } },
 
         // CcGrid takes the layout of Flyme before any other.
-        SettingRule(HyperGoSubPage.CC_LAYOUT, HyperGoSubPage.FLYME, R.string.fly_cc_on) { wholePage(system.notifCc.ccFlyme) },
+        SettingRule(HyperGoSubPage.CC_LAYOUT, HyperGoSubPage.FLYME, R.string.fly_cc_on, hasNotice = false) { wholePage(system.notifCc.ccFlyme) },
         SettingRule(HyperGoSubPage.NOTIF_CONTROL_CENTER, HyperGoSubPage.FLYME, R.string.fly_cc_on, hasNotice = false) {
             TILE_ROWS.takeIf { system.notifCc.ccFlyme }
         },

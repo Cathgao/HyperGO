@@ -1130,6 +1130,7 @@
     <string name="back_gesture_area_and_haptics">「戻る」ジェスチャー</string>
     <string name="small_screen">片手用の小さい画面</string>
     <string name="small_screen_summary">ジェスチャーバーを下にスワイプすると画面が隅に縮小します。外側をタップすると戻ります</string>
+    <string name="small_screen_replaces">「%1$s」がこのジェスチャーを使用中です。オンにすると「%1$s」はオフになります</string>
     <string name="small_screen_side">位置</string>
     <string name="small_screen_side_follow">スワイプした側</string>
     <string name="small_screen_side_follow_summary">左半分で左下、右半分で右下。もう一方でスワイプすると移動します</string>
@@ -2053,6 +2054,7 @@
     <string name="cc_layout_entry_summary">カードの移動とサイズ変更、複数のスイッチを1枚のカードに</string>
     <string name="cc_layout_on">コントロールセンターのレイアウトを変更</string>
     <string name="cc_layout_on_summary">縦向きでのみ有効。横向きとタイルの編集中はシステムの配置になります</string>
+    <string name="cc_layout_replaces">現在は「%1$s」が配置を決めています。オンにすると「%1$s」はオフになります</string>
     <string name="cc_layout_preview">レイアウト</string>
     <string name="cc_layout_help">カードをタップしてサイズ変更、長押ししてドラッグで移動。小さいタイルはシステムの順に空きを埋めます</string>
     <string name="cc_layout_drag">カードを選択</string>
@@ -2640,6 +2642,7 @@
     <string name="rule_open">開く</string>
     <string name="rule_will_pause">次の設定が一時停止します</string>
     <string name="rule_will_pause_line">%1$s：「%2$s」が優先されます</string>
+    <string name="other_turned_off">「%1$s」をオフにしました</string>
     <string name="preset_turns_off">「%1$s」が優先され、次の設定はオフになります：</string>
     <string name="notif_icon_look">通知アイコンのスタイル</string>
     <string name="notif_icon_look_summary">「単色」はアプリ付属のステータスバー用アイコンを使います。Flyme のアイコンは先にダウンロードが必要です</string>

@@ -174,6 +174,12 @@ class SettingRulesTest {
     }
 
     @Test
+    fun `where a tap swaps the two, nothing above the page says to turn the other one off first`() {
+        assertTrue(SettingRules.noticesOn(HyperGoSubPage.SMALL_SCREEN, hover).isEmpty())
+        assertTrue(SettingRules.noticesOn(HyperGoSubPage.CC_LAYOUT, flymePanel).isEmpty())
+    }
+
+    @Test
     fun `the preset with seconds says what it turns off`() {
         fun off(config: ConfigSnapshot) = SettingRules.turnedOff(config, HyperGoPreset.GEEK_STATUSBAR.applyTo(config)).map { it.titleRes }
         assertEquals(listOf(R.string.clock_segments), off(bar { copy(clockEnabled = true, clockSegmentsEnabled = true) }))

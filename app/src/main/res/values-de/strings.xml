@@ -1130,6 +1130,7 @@
     <string name="back_gesture_area_and_haptics">Zurück-Geste</string>
     <string name="small_screen">Kleiner Bildschirm für eine Hand</string>
     <string name="small_screen_summary">Auf der Gestenleiste nach unten wischen, um den Bildschirm in eine Ecke zu verkleinern. Daneben tippen, um zurückzukehren</string>
+    <string name="small_screen_replaces">„%1$s“ nutzt diese Geste gerade und wird ausgeschaltet, wenn du dies einschaltest</string>
     <string name="small_screen_side">Ecke</string>
     <string name="small_screen_side_follow">Wo gewischt wird</string>
     <string name="small_screen_side_follow_summary">Links wischen für die linke Ecke, rechts für die rechte. Auf der anderen Seite wischen, um ihn zu verschieben</string>
@@ -2053,6 +2054,7 @@
     <string name="cc_layout_entry_summary">Karten verschieben, Größe ändern, mehrere Schalter in eine Karte legen</string>
     <string name="cc_layout_on">Eigenes Layout für das Kontrollzentrum</string>
     <string name="cc_layout_on_summary">Gilt im Hochformat. Im Querformat und beim Bearbeiten der Kacheln gilt das Systemlayout</string>
+    <string name="cc_layout_replaces">„%1$s“ bestimmt gerade das Layout und wird ausgeschaltet, wenn du dies einschaltest</string>
     <string name="cc_layout_preview">Layout</string>
     <string name="cc_layout_help">Karte antippen, um die Größe zu ändern, halten und ziehen, um sie zu verschieben. Kleine Kacheln füllen die Lücken in Systemreihenfolge</string>
     <string name="cc_layout_drag">Karte auswählen</string>
@@ -2640,6 +2642,7 @@
     <string name="rule_open">Öffnen</string>
     <string name="rule_will_pause">Wird dadurch pausiert</string>
     <string name="rule_will_pause_line">%1$s, ersetzt durch „%2$s“</string>
+    <string name="other_turned_off">„%1$s“ ausgeschaltet</string>
     <string name="preset_turns_off">„%1$s“ ersetzt diese Einstellungen und schaltet sie aus:</string>
     <string name="notif_icon_look">Stil der Benachrichtigungssymbole</string>
     <string name="notif_icon_look_summary">„Einfarbig“ nutzt die Statusleistensymbole der Apps. Die Symbole von Flyme müssen zuerst geladen werden.</string>

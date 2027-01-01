@@ -1130,6 +1130,7 @@
     <string name="back_gesture_area_and_haptics">뒤로 가기 제스처</string>
     <string name="small_screen">한 손 작은 화면</string>
     <string name="small_screen_summary">제스처 바를 아래로 쓸면 화면이 아래 모서리로 작아집니다. 빈 곳을 누르면 돌아갑니다</string>
+    <string name="small_screen_replaces">지금은 ‘%1$s’이(가) 이 제스처를 사용합니다. 이 항목을 켜면 꺼집니다</string>
     <string name="small_screen_side">위치</string>
     <string name="small_screen_side_follow">쓸어내린 쪽</string>
     <string name="small_screen_side_follow_summary">왼쪽 절반은 왼쪽 아래, 오른쪽 절반은 오른쪽 아래로 갑니다. 반대쪽을 쓸면 옮겨집니다</string>
@@ -2053,6 +2054,7 @@
     <string name="cc_layout_entry_summary">카드 이동과 크기 조절, 여러 스위치를 한 카드에</string>
     <string name="cc_layout_on">제어 센터 레이아웃 사용자 지정</string>
     <string name="cc_layout_on_summary">세로 화면에서만 적용됩니다. 가로 화면과 타일 편집 중에는 시스템 배치를 사용합니다</string>
+    <string name="cc_layout_replaces">지금은 ‘%1$s’이(가) 배치를 정합니다. 이 항목을 켜면 꺼집니다</string>
     <string name="cc_layout_preview">레이아웃</string>
     <string name="cc_layout_help">카드를 누르면 크기를 바꾸고, 길게 눌러 끌면 옮길 수 있습니다. 작은 타일은 시스템 순서대로 빈칸을 채웁니다</string>
     <string name="cc_layout_drag">카드 선택</string>
@@ -2640,6 +2642,7 @@
     <string name="rule_open">열기</string>
     <string name="rule_will_pause">다음 설정이 일시 중지됩니다</string>
     <string name="rule_will_pause_line">%1$s: ‘%2$s’이(가) 대신합니다</string>
+    <string name="other_turned_off">‘%1$s’을(를) 껐습니다</string>
     <string name="preset_turns_off">‘%1$s’이(가) 대신하며 다음 설정은 꺼집니다:</string>
     <string name="notif_icon_look">알림 아이콘 스타일</string>
     <string name="notif_icon_look_summary">‘단색’은 앱에 포함된 상태 표시줄 아이콘을 사용합니다. Flyme 아이콘은 먼저 다운로드해야 합니다</string>
