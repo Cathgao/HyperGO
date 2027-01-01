@@ -62,8 +62,12 @@ internal class CurrentUnit {
         return isKnownMicro || size > LIMIT
     }
 
-    /** Several texts read the same value at about the same time, which makes it one reading. */
+    /**
+     * Several texts read the same value at about the same time, which makes it one reading. Those far apart do not
+     * belong together: with the screen off there is one a minute, and a phone that sleeps can take less than 20 mA.
+     */
     private fun count(now: Long, needed: Int) {
+        if (now - lastAgainst > MAX_GAP_MS) against = 0
         if (against > 0 && now - lastAgainst < INTERVAL_MS) return
         lastAgainst = now
         if (++against < needed) return
@@ -78,9 +82,12 @@ internal class CurrentUnit {
         /** No phone has 100 A, but one that is in use soon takes 100 mA. */
         const val CERTAIN = 100_000
         const val INTERVAL_MS = 2000L
+
+        /** The texts are updated every ten seconds at the slowest. */
+        const val MAX_GAP_MS = 15_000L
         const val READINGS_TO_KNOW = 3
 
-        /** A minute of them, in which the screen is on. */
+        /** At least a minute of them. */
         const val READINGS_TO_DOUBT = 30
     }
 }

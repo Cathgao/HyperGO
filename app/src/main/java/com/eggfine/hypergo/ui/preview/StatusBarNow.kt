@@ -318,7 +318,8 @@ private val SAMPLE_ICONS = listOf("nfc", "location", "alarm_clock", "bluetooth",
 
 /** What the phone would report instead of [now] at about 4 A into the battery, in its own unit and with its own sign. */
 internal fun chargingCurrent(now: BatteryCurrent, ratio: Int): BatteryCurrent {
-    // A wrong choice of milliamperes looks as wrong here as it does in the status bar.
+    // A wrong choice of milliamperes looks as wrong here as it does in the status bar. One of microamperes cannot be told
+    // from a small current, so that is taken to be right.
     val isMicro = now.isMicro || ratio == 2
     return now.copy(raw = (if (now.raw > 0) -4000 else 4000) * if (isMicro) 1000 else 1)
 }

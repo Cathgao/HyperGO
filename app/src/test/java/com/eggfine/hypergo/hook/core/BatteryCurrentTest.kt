@@ -17,7 +17,7 @@ class BatteryCurrentTest {
 
         fun knowsMicro() = apply { repeat(CurrentUnit.READINGS_TO_KNOW) { read(1_000_000) } }
 
-        /** The power in every place that has one. They have to agree. */
+        /** The power as the hardware info, the two rows and the other texts work it out. They have to agree. */
         fun power(raw: Int, ratio: Int = 0): String {
             val current = read(raw)
             val config = StatusBarConfig(batteryDetailShowPower = true, batteryDetailShowTemp = false, batteryDetailShowCurrent = false, batteryDetailCurrentRatio = ratio)
@@ -102,6 +102,20 @@ class BatteryCurrentTest {
         repeat(CurrentUnit.READINGS_TO_DOUBT - 1) { assertTrue(phone.read(-3_000).isMicro) }
         assertEquals("12.0W", phone.power(-3_000))
         assertEquals("12.0W", phone.power(-3_000))
+    }
+
+    @Test
+    fun `a night with the screen off does not change it`() {
+        val phone = Phone(isUnplugged = true).knowsMicro()
+        repeat(600) { assertTrue(phone.read(-15_000, afterMs = 60_000).isMicro) }
+        assertEquals("0.1W", phone.power(-15_000))
+    }
+
+    @Test
+    fun `strange readings far apart do not add up`() {
+        val phone = Phone()
+        repeat(100) { phone.read(1_000_000, afterMs = 60_000) }
+        assertFalse(phone.read(15_000).isMicro)
     }
 
     @Test

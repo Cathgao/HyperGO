@@ -107,6 +107,14 @@ class RefreshOnTest {
     }
 
     @Test
+    fun `whoever shows the current goes by the unit that was chosen`() {
+        val showing = Code.uses.filter { (_, uses) -> uses.any { it.target.name == "read" && it.target.owner.substringAfterLast('/') in READ_THE_CURRENT } }
+            .keys.map { Code.sourceOf.getValue(it.owner) }.toSet() - setOf("SegmentTokens.kt", "DeviceTokens.kt")
+        assertEquals(setOf("BatteryHookStrategy.kt", "ClockHookStrategy.kt", "DualRowStatusBarStrategy.kt"), showing)
+        for (file in showing) assertTrue(file, "batteryDetailCurrentRatio" in features.single { it.file == file }.reads)
+    }
+
+    @Test
     fun `nobody else starts over with every setting`() {
         assertEquals("use observeStatusBar() and RefreshOn, or compare in the listener and say so here", TOLD_OF_ALL.keys, features.filter { it.isToldOfAll }.map { it.file }.toSet())
     }
@@ -180,6 +188,8 @@ class RefreshOnTest {
         const val STORE = "com/eggfine/hypergo/hook/core/HookConfigStore"
         const val REFRESH_ON = "com/eggfine/hypergo/hook/rules/systemui/statusbar/RefreshOn"
         val PACKAGES = setOf(CONFIG.substringBeforeLast('/'), REFRESH_ON.substringBeforeLast('/'))
+
+        val READ_THE_CURRENT = setOf("BatteryCurrent\$Companion", "BatteryValues\$Companion")
 
         /** These take all settings along without looking at any of them. */
         val AS_A_WHOLE = Regex("""copy(\${'$'}default)?|<init>|equals|hashCode|toString|component\d+|writeTo|stored|with[A-Z]\w*""")
