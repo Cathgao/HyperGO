@@ -92,6 +92,13 @@ internal class FlymePalette(context: Context) : View(context) {
     private val fade = Paint().apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_IN) }
     var onPick: (PanelApp, Boolean, Int, Int) -> Unit = { _, _, _, _ -> }
     var onDismiss: () -> Unit = {}
+    /** Whether the wallpaper behind the index is bright. Null while there is an app behind it. */
+    var brightWallpaper: Boolean? = null
+        set(value) {
+            if (field == value) return
+            field = value
+            invalidate()
+        }
     var onIndexBlur: ((Float) -> Unit)? = null
 
     fun present(catalog: FlymeApps, settings: FlymeConfig, kind: FlymeEdge.Kind, fromRight: Boolean, y: Float) {
@@ -349,11 +356,17 @@ internal class FlymePalette(context: Context) : View(context) {
     override fun onDraw(canvas: Canvas) {
         val save = canvas.save()
         canvas.scale(dp, dp)
-        // Without a blur behind it white names need a darker ground.
-        val dim = if (corner || onIndexBlur != null) config.dim else maxOf(config.dim, 45)
+        val dim = if (corner || readable()) config.dim else maxOf(config.dim, 45)
         if (dim > 0) canvas.drawColor((dim * 255 / 100 shl 24) or config.backdrop)
-        if (corner) drawFan(canvas) else grid?.let { drawIndex(canvas, it) }
+        if (corner) drawFan(canvas)
+        else grid?.let { drawIndex(canvas, it, IndexInk.isBlack(brightWallpaper == true, dim, config.backdrop)) }
         canvas.restoreToCount(save)
+    }
+
+    /** Nobody knows the colours of an app, and without a blur a wallpaper has too many details for white names. */
+    private fun readable(): Boolean {
+        val bright = brightWallpaper ?: return false
+        return onIndexBlur != null || IndexInk.isBlack(bright, config.dim, config.backdrop)
     }
 
     private fun drawFan(canvas: Canvas) {
@@ -389,11 +402,13 @@ internal class FlymePalette(context: Context) : View(context) {
         }
     }
 
-    private fun drawIndex(canvas: Canvas, g: IndexGrid) {
+    private fun drawIndex(canvas: Canvas, g: IndexGrid, black: Boolean) {
         val w = width / dp
-        // The chosen letter only turns fully white.
+        val ink = if (black) Color.BLACK else Color.WHITE
+        val faint = ink and 0xFFFFFF or (120 shl 24)
+        // ASLetterBarView: the chosen letter stands out in white, and steps back from black ones.
         for (i in alphabet.indices) label(canvas, alphabet[i], if (right) w - 10f else 10f, letterY(i),
-            min(12f, (rail.height() - 16f) / alphabet.size), if (i == group) Color.WHITE else Color.argb(120, 255, 255, 255))
+            min(12f, (rail.height() - 16f) / alphabet.size), if ((i == group) == black) faint else ink)
         g.letter?.let {
             paint.color = 0x7f000000
             canvas.drawCircle(it.x, it.y, 25f, paint)
@@ -412,7 +427,7 @@ internal class FlymePalette(context: Context) : View(context) {
             paint.color = Color.WHITE
             dst.set(pt.x - r, cy - r, pt.x + r, cy + r)
             canvas.drawBitmap(entries[i].icon, null, dst, paint)
-            label(canvas, entries[i].label, pt.x, cy + g.name, 12f, Color.WHITE, g.column - 6f)
+            label(canvas, entries[i].label, pt.x, cy + g.name, 12f, ink, g.column - 6f)
         }
         if (faded) {
             if (if (g.up) scroll < g.hidden else scroll > 0f) edge(canvas, g.listTop, g.listTop + EDGE, w)
@@ -424,7 +439,7 @@ internal class FlymePalette(context: Context) : View(context) {
             val part = if (g.up) 1f - scroll / g.hidden else scroll / g.hidden
             val y = g.listTop + 18f + (g.listBottom - g.listTop - 18f - length) * part
             val x = if (right) w - IndexGrid.SIDE - 4f else IndexGrid.SIDE
-            paint.color = 0x0dffffff
+            paint.color = ink and 0xFFFFFF or (0x0d shl 24)
             canvas.drawRoundRect(x, y, x + 4f, y + length, 2f, 2f, paint)
         }
     }
