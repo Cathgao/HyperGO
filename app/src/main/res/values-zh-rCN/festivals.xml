@@ -3,7 +3,6 @@
     <string name="festive_summary">按手机日期自动切换，节日过后恢复原样</string>
     <string name="festive_my_birthday">我的生日</string>
     <string name="festive_private">只在本机保存月日，留空则不显示</string>
-    <string name="festive_unset">未设置</string>
     <string name="festive_reply">谢谢你用 HyperGO</string>
     <string name="festive_wish">许个愿吧</string>
     <string name="festive_newyear">新年快乐</string>

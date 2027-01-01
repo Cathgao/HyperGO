@@ -1,6 +1,7 @@
 package com.eggfine.hypergo.ui.preview
 
 import com.eggfine.hypergo.hook.core.FusedIconStyle
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.widthIn
 import com.eggfine.hypergo.hook.core.RowZone
 import android.view.WindowManager
@@ -512,8 +513,9 @@ fun TrueHyperOsStatusBarPreview(
                 .padding(horizontal = 16.dp),
             shape = outerShape,
             colors = M3CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-            )
+                containerColor = MaterialTheme.colorScheme.surfaceContainer
+            ),
+            border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant)
         ) {
             Column(
                 modifier = Modifier

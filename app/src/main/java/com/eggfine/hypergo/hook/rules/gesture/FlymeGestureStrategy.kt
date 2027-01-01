@@ -34,7 +34,7 @@ import java.util.concurrent.Executors
 class FlymeGestureStrategy : HookStrategy {
     override val id = "flyme_gestures"
     override val targetPackage = "com.android.systemui"
-    override val helpers: List<Class<*>> get() = listOf(FlymeWindows::class.java, FlymeEdgeHandles::class.java, EdgeHandle::class.java, FlymePalette::class.java, FlymeAppList::class.java, HomeWallpaper::class.java)
+    override val helpers: List<Class<*>> get() = listOf(FlymeWindows::class.java, FlymeEdgeHandles::class.java, EdgeHandle::class.java, FlymePalette::class.java, FlymeAppList::class.java, FrontTask::class.java, HomeWallpaper::class.java)
     override fun isEnabled(config: HookConfigStore) = config.moduleEnabled
 
     private val main = Handler(Looper.getMainLooper())
@@ -63,6 +63,7 @@ class FlymeGestureStrategy : HookStrategy {
     }
     private var panel: FlymePalette? = null
     private var list: FlymeAppList? = null
+    private val front by lazy { FrontTask(module, loader, main) { hide(false) } }
     private val wallpaper = HomeWallpaper(main, worker) { bright -> panel?.run { if (brightWallpaper != null) brightWallpaper = bright } }
     private var tracking = false
     private var allowSelection = false
@@ -147,9 +148,9 @@ class FlymeGestureStrategy : HookStrategy {
                     } else reload()
                 }
                 Intent.ACTION_LOCALE_CHANGED -> { hide(true); reload() }
-                // An update of an app sends several of them.
+                // An update of an app sends several of them. The list of all apps stays open and is told of the new ones.
                 else -> {
-                    hide(true)
+                    if (list == null) hide(true)
                     main.removeCallbacks(reloadLater)
                     main.postDelayed(reloadLater, PACKAGE_PAUSE_MS)
                 }
@@ -232,6 +233,7 @@ class FlymeGestureStrategy : HookStrategy {
             main.post {
                 if (ticket == generation && enabled) {
                     apps = catalog
+                    list?.update(catalog.all)
                 }
             }
         }
@@ -350,7 +352,8 @@ class FlymeGestureStrategy : HookStrategy {
         view.onDismiss = { if (panel === view) hide(false) }
         view.onMore = {
             if (panel === view) {
-                hide(false)
+                // A quick swipe gets here before the launcher has given up the touch.
+                hide(false, keepsClaim = true)
                 if (enabled && usable(ctx)) showAll(ctx)
             }
         }
@@ -395,7 +398,8 @@ class FlymeGestureStrategy : HookStrategy {
             val wm = ctx.getSystemService(WindowManager::class.java)!!
             val bars = wm.maximumWindowMetrics.windowInsets.getInsetsIgnoringVisibility(
                 WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
-            val view = FlymeAppList(ctx, apps.all, cfg, word(R.string.fly_app_list, "All apps"), word(R.string.back, "Back"), bars.top, bars.bottom)
+            val view = FlymeAppList(ctx, apps.all, cfg, ctx.resources.configuration.isNightModeActive,
+                word(R.string.fly_app_list, "All apps"), word(R.string.back, "Back"), bars.top, bars.bottom)
             view.onDismiss = { if (list === view) hide(false) }
             view.onPick = { app, x, y ->
                 if (list === view) {
@@ -403,6 +407,8 @@ class FlymeGestureStrategy : HookStrategy {
                     if (enabled && usable(ctx)) openApp(ctx, app, true, x, y)
                 }
             }
+            // It has the keys until the shade, the control centre or a menu of the system takes them.
+            view.viewTreeObserver.addOnWindowFocusChangeListener { hasFocus -> if (!hasFocus && list === view) hide(false) }
             wm.addView(view, WindowManager.LayoutParams(-1, -1, type,
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT).apply {
                 gravity = Gravity.TOP or Gravity.START
@@ -413,16 +419,21 @@ class FlymeGestureStrategy : HookStrategy {
             list = view
             view.requestFocus()
             view.present()
-        }.onFailure { HookLogger.warn(module, "flyme_app_list_failed", "id=$id type=$type", it) }.isSuccess
+            front.watch(ctx)
+        }.onFailure {
+            hide(true, keepsClaim = true)
+            HookLogger.warn(module, "flyme_app_list_failed", "id=$id type=$type", it)
+        }.isSuccess
     }
 
-    private fun hide(now: Boolean) {
-        cornerClaim.clear()
+    private fun hide(now: Boolean, keepsClaim: Boolean = false) {
+        if (!keepsClaim) cornerClaim.clear()
         edge.cancel()
         tracking = false
         allowSelection = false
         main.removeCallbacks(dismiss)
         val view = panel ?: list ?: return
+        if (list != null) front.leave()
         panel = null
         list = null
         GestureBars.panelVisible = false

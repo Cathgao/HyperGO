@@ -342,7 +342,6 @@ private fun DpSlider(
     defaultValue = default,
     unitSuffix = "dp",
     step = 0.5f,
-    valueLabel = { "${(it * 2f).roundToInt() / 2f} dp" },
     onValueChangeFinished = { onChange((it * 2f).roundToInt() / 2f) }
 )
 

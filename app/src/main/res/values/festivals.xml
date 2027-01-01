@@ -3,7 +3,6 @@
     <string name="festive_summary">Follows the local calendar and returns to normal afterwards</string>
     <string name="festive_my_birthday">My birthday</string>
     <string name="festive_private">Month and day stay on this device. Leave blank to skip.</string>
-    <string name="festive_unset">Not set</string>
     <string name="festive_reply">Thanks for using HyperGO</string>
     <string name="festive_wish">Make a wish</string>
     <string name="festive_newyear">Happy New Year</string>

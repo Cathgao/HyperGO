@@ -1,6 +1,5 @@
 package com.eggfine.hypergo.hook.rules.systemui.statusbar
 
-import android.app.ActivityManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -14,10 +13,9 @@ import android.os.Looper
 import android.os.PowerManager
 import android.os.Process
 import android.os.SystemClock
-import android.os.UserHandle
 import com.eggfine.hypergo.hook.core.HookLogger
-import com.eggfine.hypergo.hook.core.ReflectHelper
 import com.eggfine.hypergo.hook.core.WeatherValues
+import com.eggfine.hypergo.hook.core.contextOfCurrentUser
 
 /**
  * The weather for the texts of the status bar, as the weather app of Xiaomi (`com.miui.weather2`) last had it. That app only
@@ -133,18 +131,11 @@ internal object WeatherSource {
         /** SystemUI runs once for all users, but each has a weather app of their own. */
         private fun switchUser() {
             stopObserving()
-            own = contextOfCurrentUser()
+            own = contextOfCurrentUser(context) ?: context
             pace = WeatherPace()
             wasTold = false
             keep(null)
         }
-
-        private fun contextOfCurrentUser(): Context = runCatching {
-            val id = ReflectHelper.invokeStaticMethod(ActivityManager::class.java, "getCurrentUser") as? Int ?: return context
-            if (id == Process.myUid() / UIDS_PER_USER) return context
-            context.javaClass.getMethod("createContextAsUser", UserHandle::class.java, Int::class.javaPrimitiveType)
-                .invoke(context, UserHandle.getUserHandleForUid(id * UIDS_PER_USER), 0) as Context
-        }.getOrDefault(context)
 
         private fun observe() {
             if (isObserving) return
@@ -229,7 +220,6 @@ internal object WeatherSource {
     private val STORED: Uri = Uri.parse("content://weather/actualWeatherData/1")
 
     private const val USER_SWITCHED = "android.intent.action.USER_SWITCHED"
-    private const val UIDS_PER_USER = 100_000
     private const val TIMEOUT_MS = 10_000L
     private const val LINGER_MS = 5 * 60_000L
     private const val KEEP_MS = 2 * 60 * 60_000L

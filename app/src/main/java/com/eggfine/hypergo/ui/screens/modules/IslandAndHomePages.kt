@@ -5,13 +5,16 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.hook.core.NotifAndControlCenterConfig
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
+import com.eggfine.hypergo.hook.rules.gesture.GestureAndNavHookStrategy
 import com.eggfine.hypergo.ui.HyperGoSubPage
+import com.eggfine.hypergo.ui.catalog.unsetNavBarHeight
 import com.eggfine.hypergo.ui.designsystem.HyperGoActionItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoAppPickerItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoCard
@@ -236,13 +239,11 @@ fun GestureBarPage(
                     value = config.gestureNav.customNavBarHeightDp.toFloat(),
                     valueRange = 8f..48f,
                     defaultValue = 0f,
+                    unsetPosition = if (config.gestureNav.mBackEnabled) GestureAndNavHookStrategy.MBACK_BAR_DP.toFloat() else 8f,
+                    unsetLabel = LocalResources.current.unsetNavBarHeight(config.gestureNav),
                     unitSuffix = "dp",
                     isInteger = true,
                     liveUpdateWhileDragging = true,
-                    valueLabel = { raw ->
-                        val dpVal = raw.roundToInt()
-                        if (dpVal < 8) stringResource(R.string.system_default) else "$dpVal dp"
-                    },
                     onLiveValueChange = { raw ->
                         val dpVal = raw.roundToInt()
                         val normalized = if (dpVal < 4) 0 else dpVal.coerceIn(8, 48)
@@ -426,7 +427,7 @@ fun BackGesturePage(
                         liveUpdateWhileDragging = true,
                         valueLabel = {
                             val p = it.roundToInt()
-                            if (p == 0) stringResource(R.string.value_none_0_percent) else stringResource(R.string.value_top_percent, p)
+                            if (p == 0) "0%" else stringResource(R.string.value_top_percent, p)
                         },
                         onLiveValueChange = { pct ->
                             onUpdate.gestureNav {
@@ -576,7 +577,7 @@ fun NotificationsAndControlCenterPage(
     onOpen: (HyperGoSubPage) -> Unit,
     onUpdate: UpdateSystem
 ) {
-    val tileColumnOptions = listOf(stringResource(R.string.columns_default_4), stringResource(R.string.columns_3), stringResource(R.string.columns_4), stringResource(R.string.columns_5), stringResource(R.string.columns_6))
+    val tileColumnOptions = listOf(stringResource(R.string.system_default), stringResource(R.string.columns_3), stringResource(R.string.columns_4), stringResource(R.string.columns_5), stringResource(R.string.columns_6))
     val tileColumnSelectedIndex = when (config.notifCc.ccCustomTileColumns) {
         3 -> 1
         4 -> 2
@@ -784,10 +785,7 @@ fun NotificationsAndControlCenterPage(
                     unitSuffix = stringResource(R.string.unit_chars),
                     isInteger = true,
                     liveUpdateWhileDragging = true,
-                    valueLabel = { raw ->
-                        val len = raw.roundToInt()
-                        if (len < 16) stringResource(R.string.system_default) else stringResource(R.string.value_chars, len)
-                    },
+                    valueLabel = { stringResource(R.string.value_chars, it.roundToInt()) },
                     onLiveValueChange = { raw ->
                         val len = raw.roundToInt()
                         val normalized = if (len < 8) 0 else len.coerceIn(16, 120)

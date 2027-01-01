@@ -36,11 +36,15 @@ object Sharing {
         HyperGoSubPage.DUAL_ROW to setOf(HyperGoSubPage.CLOCK, HyperGoSubPage.FUSED_ICON, HyperGoSubPage.LAYOUT)
     )
 
-    /** What came to its page after version [LAST_WITHOUT]: a whole page from before says nothing about it. */
+    /**
+     * What came to its page after version [LAST_WITHOUT], or took over what another row there said: a whole page from before
+     * says nothing about it.
+     */
     private val CAME_LATER = setOf(
         R.string.lift_video_toolbox_temperature_limit, R.string.ignore_system_icon_hiding, R.string.show_alarm_only_before_it_rings,
         R.string.skip_usb_install_blocking_and_accessibility, R.string.disable_forced_app_link_domain_verification,
-        R.string.turn_on_flashlight_as_soon
+        R.string.turn_on_flashlight_as_soon,
+        R.string.no_sim_card
     )
     private const val LAST_WITHOUT = 16
 
@@ -203,7 +207,8 @@ object Sharing {
         val own = current.toValues()
         fun settingsOf(values: Map<String, Any>) = settingsIn(upgraded(KeyTrigger.withStatusBarTexts(values)), own)
         val old = settingsOf(before.values).keepFilesOf(current)
-        val new = settingsOf(before.values + after.values).keepFilesOf(current)
+        // A change stores everything under the keys of today, so an older one is gone after it.
+        val new = settingsOf(before.values - OLDER.keys + after.values).keepFilesOf(current)
         fun looksIn(config: ConfigSnapshot) = config.system.myDevice.savedLooks
         val looks = undoItems(looksIn(old), looksIn(new), looksIn(current), MyDeviceConfig.MAX_SAVED_LOOKS) { it }
         // Without room for all of them, the user has to decide as well.
@@ -213,7 +218,7 @@ object Sharing {
             if (it === SettingCatalog.savedLooksEntry) looks == null else it.isArranged && it.differs(new, current)
         }
 
-        val others = ((before.values.keys + after.values.keys) - own.keys - PrefKeys.MODULE_ENABLED).filterTo(HashSet()) { stored[it] != before.values[it] }
+        val others = ((before.values.keys + after.values.keys) - own.keys - OLDER.keys - PrefKeys.MODULE_ENABLED).filterTo(HashSet()) { stored[it] != before.values[it] }
         val otherValues = before.values.filterKeys { it in others }.toMutableMap()
         if (others.remove(HyperGoPreferences.KEY_LIGHTS)) {
             fun lightsIn(values: Map<String, Any?>) = (values[HyperGoPreferences.KEY_LIGHTS] as? String)?.let(CustomLightCodec::decodeAll).orEmpty()

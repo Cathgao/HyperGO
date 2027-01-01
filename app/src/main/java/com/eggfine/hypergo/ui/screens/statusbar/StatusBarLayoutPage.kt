@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.eggfine.hypergo.HyperGoApp
@@ -29,6 +30,7 @@ import com.eggfine.hypergo.hook.core.StatusBarCatalog
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.StatusIconRules
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.SystemHiddenIcons
+import com.eggfine.hypergo.ui.catalog.unsetNotificationIcons
 import com.eggfine.hypergo.ui.designsystem.HighlightGroup
 import com.eggfine.hypergo.ui.designsystem.HyperGoActionItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoCard
@@ -80,10 +82,6 @@ fun StatusBarLayoutPage(
                     unitSuffix = "%",
                     isInteger = true,
                     liveUpdateWhileDragging = true,
-                    valueLabel = {
-                        val pct = it.roundToInt().coerceIn(60, 140)
-                        if (pct == 100) stringResource(R.string.value_default_100_percent) else "$pct%"
-                    },
                     onValueChangeFinished = { v ->
                         val pct = v.roundToInt().coerceIn(60, 140)
                         onUpdate { it.copy(rowScale = pct / 100f) }
@@ -122,7 +120,7 @@ fun StatusBarLayoutPage(
             HyperGoCard {
                 HyperGoDropdownItem(
                     title = stringResource(R.string.adaptive_light_dark_sampling),
-                    options = listOf(stringResource(R.string.default_value), stringResource(R.string.force_on), stringResource(R.string.force_off)),
+                    options = listOf(stringResource(R.string.system_default), stringResource(R.string.force_on), stringResource(R.string.force_off)),
                     selectedIndex = config.regionSamplingMode,
                     onSelectedIndexChange = { idx -> onUpdate { it.copy(regionSamplingMode = idx) } }
                 )
@@ -142,10 +140,13 @@ fun StatusBarLayoutPage(
                     value = config.notifMaxIcons.toFloat(),
                     valueRange = 1f..10f,
                     defaultValue = 0f,
+                    // Two lines take more than the slider goes to.
+                    unsetPosition = if (config.notifTwoLines) 10f else 1f,
+                    unsetLabel = LocalResources.current.unsetNotificationIcons(config),
                     unitSuffix = stringResource(R.string.unit_icons),
                     isInteger = true,
                     liveUpdateWhileDragging = true,
-                    valueLabel = { if (it.roundToInt() == 0) stringResource(R.string.default_value) else stringResource(R.string.value_count, it.roundToInt()) },
+                    valueLabel = { stringResource(R.string.value_count, it.roundToInt()) },
                     onValueChangeFinished = { v -> onUpdate { it.copy(notifMaxIcons = v.roundToInt()) } }
                 )
                 HyperGoDivider()
@@ -493,14 +494,14 @@ private fun RowMarginSlider(@StringRes title: Int, @StringRes summary: Int, valu
 
 @Composable
 private fun rowMarginLabel(dp: Float): String {
-    if (abs(dp) < 0.01f) return stringResource(R.string.value_default_0dp)
+    if (abs(dp) < 0.01f) return "0 dp"
     val amount = abs(dp).let { if (it % 1f == 0f) it.toInt().toString() else it.toString() }
     return if (dp > 0f) stringResource(R.string.inward_dp, amount) else stringResource(R.string.outward_dp, amount)
 }
 
 @Composable
 private fun rowOffsetLabel(dp: Float): String {
-    if (abs(dp) < 0.01f) return stringResource(R.string.value_default_0dp)
+    if (abs(dp) < 0.01f) return "0 dp"
     val amount = abs(dp).let { if (it % 1f == 0f) it.toInt().toString() else it.toString() }
     return if (dp > 0f) stringResource(R.string.down_dp, amount) else stringResource(R.string.up_dp, amount)
 }
