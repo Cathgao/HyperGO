@@ -531,17 +531,11 @@ fun MobileSignalPage(
                 HyperGoDivider()
                 // Hidden in one of the two places or in both, which is set where all the icons are.
                 val openSetting = LocalOpenSetting.current
-                val inStatusBar = StatusBarConfig.NO_SIM in config.hiddenStatusBarSlots
-                val inControlCenter = StatusBarConfig.NO_SIM in config.hiddenControlCenterSlots
                 HyperGoActionItem(
                     title = stringResource(R.string.hide_no_sim_icon),
                     trailingText = stringResource(
-                        when {
-                            inStatusBar && inControlCenter -> R.string.state_on
-                            inStatusBar -> R.string.icon_place_status_bar
-                            inControlCenter -> R.string.icon_place_control_center
-                            else -> R.string.state_off
-                        }
+                        config.onlyPlaceHidingNoSim
+                            ?: if (StatusBarConfig.NO_SIM in config.hiddenStatusBarSlots) R.string.state_on else R.string.state_off
                     ),
                     onClick = { openSetting(HyperGoSubPage.ICON_VISIBILITY, R.string.no_sim_card) }
                 )

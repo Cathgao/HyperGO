@@ -66,6 +66,22 @@ class NoSimIconTest {
         assertEquals("the row leads to the icon", R.string.icon_place_status_bar, row?.groupRes)
     }
 
+    @Test
+    fun `hidden in one place only, no switch can undo that, and its row leads there`() {
+        val switch = (PinnedItem.fromKey("mobile_hide_no_sim_icon") as PinnedItem.Setting).feature.switch!!
+        val statusBar = ConfigSnapshot(StatusBarConfig(hiddenStatusBarSlots = setOf("no_sim")))
+        val controlCenter = ConfigSnapshot(StatusBarConfig(hiddenControlCenterSlots = setOf("no_sim")))
+        fun place(config: ConfigSnapshot) = SettingCatalog.findChanged(HyperGoSubPage.ICON_VISIBILITY, R.string.no_sim_card, config)?.groupRes
+        for ((config, name) in listOf(statusBar to R.string.icon_place_status_bar, controlCenter to R.string.icon_place_control_center)) {
+            assertEquals(name, switch.onlyIn(config))
+            assertEquals(name, place(config))
+        }
+        for (config in listOf(ConfigSnapshot(), ConfigSnapshot(read(older)))) {
+            assertEquals("the switch says it all", null, switch.onlyIn(config))
+            assertEquals(R.string.icon_place_status_bar, place(config))
+        }
+    }
+
     /** Puts what is stored into [values]. */
     private fun editorOf(values: MutableMap<String, Any?>): SharedPreferences.Editor =
         Proxy.newProxyInstance(javaClass.classLoader, arrayOf(SharedPreferences.Editor::class.java)) { editor, method, args ->

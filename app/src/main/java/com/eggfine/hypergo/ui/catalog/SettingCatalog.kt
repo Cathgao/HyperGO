@@ -70,6 +70,13 @@ object SettingCatalog {
         return named.firstOrNull { it.groupRes == group } ?: if (group == null) named.firstOrNull() else null
     }
 
+    /** Of several with that title the one that was changed, so that a row which says so leads there. */
+    fun findChanged(page: HyperGoSubPage, @StringRes title: Int, config: ConfigSnapshot): SettingEntry? {
+        val first = find(page, title, null, null)
+        if (first?.groupRes == null) return first
+        return onPage(page).firstOrNull { it.titleRes == title && it.titleArgRes == null && it.isModified(config) } ?: first
+    }
+
     fun modified(config: ConfigSnapshot): List<SettingEntry> = entries.filter { it.isModified(config) }
 
     fun activeCounts(config: ConfigSnapshot): Map<HyperGoSubPage, Int> =

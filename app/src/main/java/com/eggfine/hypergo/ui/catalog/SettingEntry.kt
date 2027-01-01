@@ -26,7 +26,9 @@ class SettingGate internal constructor(
 /** A switch that can be read and turned wherever the setting is shown. */
 class SettingSwitch internal constructor(
     val isOn: (ConfigSnapshot) -> Boolean,
-    val turn: (ConfigSnapshot, Boolean) -> ConfigSnapshot
+    val turn: (ConfigSnapshot, Boolean) -> ConfigSnapshot,
+    /** Where it is on if that is not everywhere. To turn it either way would lose that, so then only its page can change it. */
+    val onlyIn: (ConfigSnapshot) -> Int? = { null }
 )
 
 /**
