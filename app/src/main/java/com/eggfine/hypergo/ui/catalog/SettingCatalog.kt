@@ -141,16 +141,20 @@ object SettingCatalog {
      * @param running the values the host processes were started with
      * @param systemUiHooked whether System UI was started while HyperGO was switched on; its status
      *   bar hooks follow every change live once they are installed
+     * @param added apps without HyperGO in them, so that nothing set for them works before they are restarted
      */
     fun pending(
         running: SystemModulesConfig,
         systemUiHooked: Boolean,
-        current: ConfigSnapshot
+        current: ConfigSnapshot,
+        added: Set<String> = emptySet()
     ): List<PendingChanges> {
         val before = ConfigSnapshot(StatusBarConfig(), running)
         val grouped = LinkedHashMap<RestartScope, MutableList<SettingEntry>>()
         for (entry in entries) {
+            val addedApp = if (added.isEmpty()) null else entry.apps.firstOrNull { it in added }
             val scope = when {
+                addedApp != null && entry.isInUse(current) -> entry.scope ?: RestartScope.of(addedApp)
                 entry.isStatusBar -> if (!systemUiHooked && entry.isModified(current)) RestartScope.SYSTEM_UI else null
                 entry.scope != null && entry.differs(before, current) -> entry.scope
                 else -> null

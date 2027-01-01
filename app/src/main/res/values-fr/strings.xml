@@ -1649,7 +1649,9 @@
     <string name="text_with_detail">%1$s (%2$s)</string>
     <string name="lsposed_not_connected">LSPosed non connecté</string>
     <string name="all_scopes_active">Toutes les portées sont actives</string>
-    <string name="scopes_requested">Portées demandées (%1$s)</string>
+    <string name="scopes_added">Portées ajoutées (%1$s)</string>
+    <string name="scopes_added_restart">Portée ajoutée. Active après redémarrage de : %1$s</string>
+    <string name="scopes_added_reboot">Portée ajoutée. Active après redémarrage du téléphone</string>
     <string name="scope_request_rejected">Demande refusée : %1$s</string>
     <string name="scope_request_error">Impossible de demander les portées : %1$s</string>
     <string name="hot_reload_no_targets">Aucune appli en cours ne peut être rechargée à chaud</string>
@@ -1864,6 +1866,9 @@
     <string name="status_not_working">%1$s sans effet</string>
     <string name="status_not_working_details">Le système diffère peut-être des versions connues\nLe reste n’est pas concerné</string>
     <string name="page_may_not_work">Un élément de cette page est peut-être sans effet</string>
+    <string name="page_scope_missing">Portée manquante</string>
+    <string name="page_scope_missing_summary">Actif une fois sélectionné dans LSPosed : %1$s</string>
+    <string name="add_scope">Ajouter</string>
     <string name="status_show_reason">Voir pourquoi</string>
     <string name="status_waiting">À redémarrer</string>
     <string name="status_waiting_details">HyperGO est activé dans LSPosed\nRedémarrez le téléphone pour le charger</string>

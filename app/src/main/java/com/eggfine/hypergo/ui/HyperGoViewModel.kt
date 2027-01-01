@@ -1023,6 +1023,14 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    /** LSPosed can only be asked for what is there. */
+    fun refreshInstalledApps() {
+        viewModelScope.launch {
+            val installed = withContext(Dispatchers.IO) { ModuleScopes.readInstalled() }
+            localState.value = localState.value.copy(installedApps = installed)
+        }
+    }
+
     fun refreshFramework() {
         viewModelScope.launch(Dispatchers.IO) { Framework.refresh() }
     }
@@ -1047,9 +1055,9 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         markRestarted(RestartScope.entries.toSet(), localState.value)
     }
 
-    /** Records that the hosts of [scopes] now run with the settings of [then]. */
-    private fun markRestarted(scopes: Set<RestartScope>, then: HyperGoUiState) {
-        if (scopes.isEmpty()) return
+    /** Records that the hosts of [scopes], and [packages], now run with the settings of [then]. */
+    private fun markRestarted(scopes: Set<RestartScope>, then: HyperGoUiState, packages: Set<String> = emptySet()) {
+        if (scopes.isEmpty() && packages.isEmpty()) return
         val current = localState.value
         val started = RunningConfigStore.startedWith(then.system, then.moduleEnabled)
         val running = current.running.copy(
@@ -1058,7 +1066,8 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                 started.systemUiHooked
             } else {
                 current.running.systemUiHooked
-            }
+            },
+            addedApps = current.running.addedApps - packages - scopes.flatMapTo(HashSet()) { it.allPackages + it.reportedBy }
         )
         runningStore.save(running)
         localState.value = current.copy(running = running)
@@ -1095,7 +1104,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                 val result = command()
                 if (result.success) {
                     prefs.hasUsedRoot = true
-                    markRestarted(restartedScopes, before)
+                    markRestarted(restartedScopes, before, restartedPackages)
                     showMessage(successMessage(result))
                     // A hook that was turned off gets another chance in the new process.
                     if (before.nativeHomeFuseTripped) refreshLauncherFuse()
@@ -1117,9 +1126,27 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun requestMissingScopes(missing: List<String>) {
-        Framework.requestMissingScopes(missing) { _, msg ->
-            showMessage(msg)
-        }
+        Framework.requestMissingScopes(missing, onApproved = ::noteAddedScopes, onMessage = ::showMessage)
+    }
+
+    /** Apps that are running only let HyperGO in when they start the next time. */
+    private fun noteAddedScopes(approved: List<String>) {
+        val state = localState.value
+        val added = approved.mapTo(HashSet()) { if (it == "android") "system" else it }
+        val running = state.running.copy(addedApps = state.running.addedApps + added)
+        runningStore.save(running)
+        localState.value = state.copy(running = running)
+        val waiting = SettingCatalog.pending(state.system, systemUiHooked = true, state.config, added).map { it.scope }
+        showMessage(
+            when {
+                waiting.isEmpty() -> HyperGoApp.str(R.string.scopes_added, added.size)
+                waiting.any { it.needsReboot } -> HyperGoApp.str(R.string.scopes_added_reboot)
+                else -> HyperGoApp.str(
+                    R.string.scopes_added_restart,
+                    waiting.joinToString(HyperGoApp.str(R.string.list_separator)) { HyperGoApp.str(it.labelRes) }
+                )
+            }
+        )
     }
 
     fun triggerHotReload() {
@@ -1327,12 +1354,14 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     private fun noticeRestarts(reports: HookReports) {
         val state = localState.value
         if (!state.moduleEnabled) return
+        val started = state.running.startedApps(reports)
+        val notStarted = state.running.addedApps - started
         val scopes = SettingCatalog.pending(state.running.system, state.running.systemUiHooked, state.config).map { it.scope }
         val restarted = scopes.filter { scope ->
             val changedAt = runningStore.changedAt(scope)
-            changedAt != null && scope.reportedBy.isNotEmpty() && reports.startedAfter(scope.reportedBy, changedAt)
+            changedAt != null && scope.reportedBy.none { it in notStarted } && scope.reportedBy.isNotEmpty() && reports.startedAfter(scope.reportedBy, changedAt)
         }
-        markRestarted(restarted.toSet(), state)
+        markRestarted(restarted.toSet(), state, started)
     }
 
     /** Lets HyperGO back into an app that kept crashing, from its next start on. */

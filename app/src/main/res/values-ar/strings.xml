@@ -1649,7 +1649,9 @@
     <string name="text_with_detail">%1$s (%2$s)</string>
     <string name="lsposed_not_connected">خدمة LSPosed غير متصلة</string>
     <string name="all_scopes_active">كل النطاقات نشطة</string>
-    <string name="scopes_requested">تم طلب النطاقات (⁨%1$s⁩)</string>
+    <string name="scopes_added">تمت إضافة النطاقات (⁨%1$s⁩)</string>
+    <string name="scopes_added_restart">تمت إضافة النطاق. يعمل بعد إعادة تشغيل: ⁨%1$s⁩</string>
+    <string name="scopes_added_reboot">تمت إضافة النطاق. يعمل بعد إعادة تشغيل الهاتف</string>
     <string name="scope_request_rejected">تم رفض الطلب: ⁨%1$s⁩</string>
     <string name="scope_request_error">تعذر طلب النطاقات: ⁨%1$s⁩</string>
     <string name="hot_reload_no_targets">لا توجد تطبيقات قيد التشغيل يمكن إعادة تحميلها فورًا</string>
@@ -1864,6 +1866,9 @@
     <string name="status_not_working">⁨%1$s⁩ لا تعمل</string>
     <string name="status_not_working_details">قد يختلف النظام عما يعرفه HyperGO\nلا يتأثر أي شيء آخر</string>
     <string name="page_may_not_work">قد لا يعمل شيء في هذه الصفحة</string>
+    <string name="page_scope_missing">نطاق ناقص</string>
+    <string name="page_scope_missing_summary">يعمل بعد تحديده في LSPosed: ⁨%1$s⁩</string>
+    <string name="add_scope">إضافة</string>
     <string name="status_show_reason">عرض السبب</string>
     <string name="status_waiting">بانتظار إعادة التشغيل</string>
     <string name="status_waiting_details">تم تفعيل HyperGO في LSPosed\nأعد تشغيل الهاتف لتحميله</string>

@@ -37,6 +37,7 @@ import com.eggfine.hypergo.ui.HyperGoViewModel
 import com.eggfine.hypergo.ui.screens.engineering.AdvancedToolsPage
 import com.eggfine.hypergo.ui.screens.engineering.FullLogPage
 import com.eggfine.hypergo.ui.screens.engineering.RunRecordPage
+import com.eggfine.hypergo.ui.screens.engineering.appName
 import com.eggfine.hypergo.ui.screens.engineering.ScopeAndHotReloadPage
 import com.eggfine.hypergo.ui.screens.modules.ControlCenterLayoutPage
 import com.eggfine.hypergo.ui.screens.modules.SmallScreenPage
@@ -116,7 +117,7 @@ internal fun SubPageBody(
             )
         }
     }
-    val problem = mostUrgent(listOfNotNull(notWorkingNotice(subPage, state, viewModel)))
+    val problem = mostUrgent(listOfNotNull(notSelectedNotice(subPage, state, viewModel), notWorkingNotice(subPage, state, viewModel)))
     val notices = listOfNotNull(problem) + rules
     CompositionLocalProvider(
         LocalPageNotices provides notices,
@@ -124,6 +125,19 @@ internal fun SubPageBody(
     ) {
         PageBody(subPage, state, innerPadding, contentModifier, viewModel, requestFileImport)
     }
+}
+
+@Composable
+private fun notSelectedNotice(page: HyperGoSubPage, state: HyperGoUiState, viewModel: HyperGoViewModel): PageNotice? {
+    val apps = remember(page, state.config, state.installedApps, state.framework, state.moduleEnabled) { state.appsToSelect(page) }
+    if (apps.isEmpty()) return null
+    return PageNotice(
+        title = stringResource(R.string.page_scope_missing),
+        text = stringResource(R.string.page_scope_missing_summary, apps.map { appName(it) }.joinToString(stringResource(R.string.list_separator))),
+        buttonText = stringResource(R.string.add_scope),
+        problem = PageProblem.NOT_IN_SCOPE,
+        onClick = { viewModel.requestMissingScopes(apps) }
+    )
 }
 
 @Composable

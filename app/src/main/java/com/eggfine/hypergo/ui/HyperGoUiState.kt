@@ -21,6 +21,7 @@ import com.eggfine.hypergo.hook.core.SystemModulesConfig
 import com.eggfine.hypergo.ui.catalog.ConfigSnapshot
 import com.eggfine.hypergo.ui.catalog.PendingChanges
 import com.eggfine.hypergo.ui.catalog.RiskySetting
+import com.eggfine.hypergo.ui.catalog.SettingApps
 import com.eggfine.hypergo.ui.catalog.SettingCatalog
 import com.eggfine.hypergo.ui.catalog.SettingEntry
 import com.eggfine.hypergo.ui.designsystem.HighlightedRow
@@ -118,6 +119,8 @@ data class HyperGoUiState(
     val highlightedRow: HighlightedRow? = null,
     /** Pages for hardware this phone does not have. They say so, and are not suggested anywhere. */
     val unsupportedPages: Set<HyperGoSubPage> = emptySet(),
+    /** The apps HyperGO works in, as far as this phone has them; `null` until that is known. */
+    val installedApps: Set<String>? = null,
     val pinned: List<PinnedItem> = emptyList(),
     /** Pages opened last, newest first. */
     val recentPages: List<HyperGoSubPage> = emptyList(),
@@ -164,6 +167,12 @@ data class HyperGoUiState(
         return isLauncherStopped && usesLauncher || record != null && (record.problemOn(page) != null || record.isPausedOn(page))
     }
 
+    /** The apps that have to be selected in LSPosed before [page] works; see [SettingApps.notSelected]. */
+    fun appsToSelect(page: HyperGoSubPage): List<String> {
+        val installed = installedApps?.takeIf { framework.isBound && moduleEnabled && page !in unsupportedPages } ?: return emptyList()
+        return SettingApps.notSelected(page, config, installed, framework.scopes)
+    }
+
     val activeSubPage: HyperGoSubPage? get() = pageStack.lastOrNull()
 
     val config: ConfigSnapshot get() = ConfigSnapshot(statusBar, system)
@@ -171,7 +180,7 @@ data class HyperGoUiState(
     /** Changes that wait for a restart; empty while nothing is hooked or HyperGO is paused. */
     val pendingChanges: List<PendingChanges> by lazy(LazyThreadSafetyMode.NONE) {
         if (framework.isBound && moduleEnabled) {
-            SettingCatalog.pending(running.system, running.systemUiHooked, config)
+            SettingCatalog.pending(running.system, running.systemUiHooked, config, running.addedApps)
         } else {
             emptyList()
         }
