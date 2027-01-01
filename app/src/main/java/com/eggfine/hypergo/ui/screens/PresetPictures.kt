@@ -39,7 +39,8 @@ import com.eggfine.hypergo.ui.preview.CompactStatusBar
 internal fun PresetPicture(preset: HyperGoPreset) {
     val after = remember(preset) { preset.applyTo(ConfigSnapshot()) }
     if (after.statusBar != StatusBarConfig()) {
-        SmallStatusBar(after.statusBar)
+        // The network type would only take up room here, as no preset is about it.
+        SmallStatusBar(remember(preset) { after.statusBar.copy(mobileHideType = true) })
         return
     }
     val pages = remember(preset) { mostChangedPages(after) }
