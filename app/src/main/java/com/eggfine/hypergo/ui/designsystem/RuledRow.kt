@@ -2,6 +2,7 @@ package com.eggfine.hypergo.ui.designsystem
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -82,7 +83,8 @@ internal fun RuledRow(title: String?, inset: Dp = 16.dp, content: @Composable ()
         Box(
             Modifier
                 .then(if (alpha < 1f) Modifier.graphicsLayer { this.alpha = alpha } else Modifier)
-                .then(if (idle != null) Modifier.focusProperties { canFocus = false }.clearAndSetSemantics {
+                // A switch within a row takes the focus by itself, so the row as a whole has to refuse it.
+                .then(if (idle != null) Modifier.focusProperties { canFocus = false; onEnter = { cancelFocusChange() } }.focusGroup().clearAndSetSemantics {
                     text = AnnotatedString(title.orEmpty())
                     idle.value?.let { stateDescription = it }
                     disabled()
