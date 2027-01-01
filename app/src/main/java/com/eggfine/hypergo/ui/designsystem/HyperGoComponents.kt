@@ -581,7 +581,8 @@ fun HyperGoSearchBar(
                     )
                 }
             ) {
-                expandedContent?.invoke(this)
+                // Miuix would lay its children on top of each other.
+                if (expandedContent != null) Column(content = expandedContent)
             }
         }
 
