@@ -192,10 +192,8 @@ fun SegmentTextEditor(code: String, currentRatio: Int, onCodeChange: (String) ->
         // The sheet keeps its last content while it slides out, also when that segment was deleted.
         var shown by remember { mutableIntStateOf(index ?: 0) }
         var segments by remember { mutableStateOf(text.segments) }
-        if (index != null) {
-            shown = index
-            segments = text.segments
-        }
+        if (index != null) shown = index
+        if (!isDeleted) segments = text.segments
         val segment = segments.getOrNull(shown) ?: return@HyperGoBottomSheet
         val name = namesTellingApart(segments, now, currentRatio)[shown]
         key(opened) {
