@@ -10,7 +10,6 @@
     <string name="cancel">キャンセル</string>
     <string name="restart_confirm_message">「%1$s」を今すぐ実行しますか？他のアプリの保存されていないデータは失われる可能性があります。</string>
     <string name="run_now">今すぐ実行</string>
-    <string name="reset_page_title">このページをリセット</string>
     <string name="reset_page_message">「%1$s」のすべての設定がデフォルトに戻ります。</string>
     <string name="restore_defaults">デフォルトに戻す</string>
     <string name="root_manager">rootマネージャー</string>
@@ -342,7 +341,6 @@
     <string name="quick_restart">アプリと端末の再起動</string>
     <string name="presets">プリセット</string>
     <string name="back">戻る</string>
-    <string name="reset_page">このページをリセット</string>
     <string name="search_features_and_settings">設定を検索</string>
     <string name="clear">消去</string>
     <string name="ok">OK</string>
@@ -892,6 +890,7 @@
     <string name="fast_install_by_faking_offline">インストーラーの通信をブロック</string>
     <string name="fast_install_by_faking_offline_summary">オンライン確認も広告の読み込みも行いません。スキャンだけを止めるには「インストール前のクラウドスキャンをブロック」を使います</string>
     <string name="treat_every_install_as_system_app">すべてシステムアプリとしてインストール</string>
+    <string name="treat_every_install_as_system_app_summary">プリインストールアプリと同じ扱いになります。Xiaomi への照会もウイルスやリスクの警告もなくなり、インストール前の待ち時間が短くなります</string>
     <string name="custom_installer_package_name">インストール元のアプリを指定</string>
     <string name="custom_installer_package_name_hint">アプリを選択しない場合は、元のインストール元を使用</string>
     <string name="skip_splash_ads">起動時の広告を非表示</string>
@@ -985,8 +984,8 @@
     <string name="slide_lock_screen_keypad_summary">Flymeのように、数字の上で指を滑らせるだけでPINを入力できます。同じ数字が続くときは、指を離してもう一度押します。顔認証をやり直すときは、数字以外の場所から上にスワイプします</string>
     <string name="shuffle_app_lock_keypad">アプリロックのキー配列をシャッフル</string>
     <string name="shuffle_app_lock_keypad_summary">入力するたびに数字の位置が変わり、PINを盗み見されにくくなります</string>
-    <string name="hide_20_percent_low_battery_dialog" formatted="false">残量20%の低バッテリー警告を非表示</string>
-    <string name="hide_20_percent_low_battery_dialog_summary" formatted="false">バッテリー残量が20%になっても、操作が中断されません。10%以下の通知も表示されません</string>
+    <string name="hide_20_percent_low_battery_dialog" formatted="false">低バッテリーの警告をすべて非表示</string>
+    <string name="hide_20_percent_low_battery_dialog_summary" formatted="false">バッテリー残量が20%、10%、それ以下になっても、ダイアログ、音、通知を出しません</string>
     <string name="show_screen_usage_and_screen">バッテリー使用量に画面の消費を表示</string>
     <string name="show_screen_usage_and_screen_summary">画面の点灯時間も表示します</string>
     <string name="show_hidden_apps_and_system_usage">バッテリー使用量にシステムと非表示アプリを表示</string>
@@ -2129,13 +2128,13 @@
     <string name="five_ga_lift">A の上方向の位置</string>
     <string name="five_ga_spacing">A の前の間隔</string>
     <string name="mback_title">mBack</string>
-    <string name="mback_summary">ジェスチャーナビゲーションのバーをタップまたは長押し。スワイプ操作はそのまま使えます</string>
+    <string name="mback_summary">ジェスチャーバーをタップまたは長押しします。スワイプ操作はそのまま使えます</string>
     <string name="mback_home">ホームに戻る</string>
     <string name="mback_assistant">システムアシスタント</string>
     <string name="mback_tap">タップ</string>
     <string name="mback_hold">長押し</string>
     <string name="mback_haptics">触覚フィードバック</string>
-    <string name="mback_preview">下のバーでお試しください。操作は実行されません</string>
+    <string name="mback_preview">下のジェスチャーバーでお試しください。操作は実行されません</string>
     <string name="fly_title">Flyme 機能</string>
     <string name="category_flyme_summary">mBack、アプリ索引、小窓</string>
     <string name="fly_system_gesture">システムジェスチャー</string>
@@ -2225,9 +2224,9 @@
     <string name="fly_age_corner">アプリが角から出て、小窓になる</string>
     <string name="fly_age_corner_more">斜めにスワイプして、アプリの上で離す</string>
     <string name="fly_age_float">小窓が浮かぶ</string>
-    <string name="fly_age_float_more">下のバーを上にはじき、端に押して隠す</string>
+    <string name="fly_age_float_more">小窓バーを上にはじき、端に押して隠す</string>
     <string name="fly_age_widen">小窓が画面いっぱいに広がる</string>
-    <string name="fly_age_widen_more">下のバーを引き下げる</string>
+    <string name="fly_age_widen_more">小窓バーを引き下げる</string>
     <string name="fly_age_print">解除してそのままアプリへ</string>
     <string name="fly_age_print_more">指紋を長押しして、アイコンまで滑らせる</string>
     <string name="fly_age_pinch">小窓の大きさは自由自在</string>
@@ -2252,7 +2251,7 @@
     <string name="fly_light">小窓で開く</string>
     <string name="fly_light_hint">アプリ間の移動を小窓で開きます。例外を設定できます。導入後に端末を再起動してください</string>
     <string name="fly_hover">下にスワイプして片手操作</string>
-    <string name="fly_hover_hint">バーを下にスワイプすると等倍で画面が下がります。有効中は縮小表示を一時停止</string>
+    <string name="fly_hover_hint">ジェスチャーバーを下にスワイプすると等倍で画面が下がります。有効中は縮小表示を一時停止</string>
     <string name="fly_side">起動する側</string>
     <string name="fly_both">両側</string>
     <string name="fly_left">左</string>
@@ -2290,7 +2289,7 @@
     <string name="fly_free">自由小窓</string>
     <string name="fly_window">Flyme の小窓</string>
     <string name="fly_window_logic">Flyme の小窓操作</string>
-    <string name="fly_window_logic_hint">どこから開いた小窓にも有効です。下のバーをドラッグしてサイズ変更、素早く上でミニ、下で全画面、左右で画面端にしまいます。端のハンドルをタップすると戻ります。端に残るのは最後の 1 つだけです。オフのときは HyperOS の操作のままです</string>
+    <string name="fly_window_logic_hint">どこから開いた小窓にも有効です。小窓バーをドラッグしてサイズ変更、素早く上でミニ、下で全画面、左右で画面端にしまいます。端のハンドルをタップすると戻ります。端に残るのは最後の 1 つだけです。オフのときは HyperOS の操作のままです</string>
     <string name="fly_window_look">Flyme の小窓デザイン</string>
     <string name="fly_window_look_hint">新しい小窓を Flyme のサイズと位置で開きます。タブレットと折りたたみの内側画面は変わりません</string>
     <string name="fly_outside">外側をタップして一時小窓を閉じる</string>
@@ -2313,7 +2312,7 @@
     <string name="fly_audio_error">この小窓の音量は調整できません</string>
     <string name="fly_rule_limit">ルールは64件までです</string>
     <string name="mback_time">長押し時間</string>
-    <string name="mback_width">バーの幅</string>
+    <string name="mback_width">ジェスチャーバーの幅</string>
     <string name="key_section">ジェスチャーの動作</string>
     <string name="key_double_tap">ダブルタップ</string>
     <string name="key_press">1 回押す</string>
@@ -2356,6 +2355,7 @@
     <string name="fly_backdrop">メニューの背景</string>
     <string name="fly_round">ショートカットの角丸</string>
     <string name="alive_title">Alive 壁紙</string>
+    <string name="alive_all_title">すべての壁紙</string>
     <string name="alive_summary">ロックや解除に合わせて絵が変わります</string>
     <string name="fly_icons">システムアプリのアイコン</string>
     <string name="fly_icons_summary">Flyme 1 から Flyme 12 までのデザインに</string>

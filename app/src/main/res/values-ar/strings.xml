@@ -10,7 +10,6 @@
     <string name="cancel">إلغاء</string>
     <string name="restart_confirm_message">هل تريد تنفيذ «⁨%1$s⁩» الآن؟ قد تفقد البيانات غير المحفوظة في التطبيقات الأخرى.</string>
     <string name="run_now">تنفيذ الآن</string>
-    <string name="reset_page_title">إعادة ضبط هذه الصفحة</string>
     <string name="reset_page_message">ستعود كل إعدادات «⁨%1$s⁩» إلى قيمها الافتراضية.</string>
     <string name="restore_defaults">استعادة الافتراضي</string>
     <string name="root_manager">مدير root</string>
@@ -342,7 +341,6 @@
     <string name="quick_restart">إعادة تشغيل التطبيقات والهاتف</string>
     <string name="presets">الإعدادات المسبقة</string>
     <string name="back">رجوع</string>
-    <string name="reset_page">إعادة ضبط هذه الصفحة</string>
     <string name="search_features_and_settings">البحث في الإعدادات</string>
     <string name="clear">محو</string>
     <string name="ok">حسنًا</string>
@@ -892,6 +890,7 @@
     <string name="fast_install_by_faking_offline">منع أداة التثبيت من الاتصال بالإنترنت</string>
     <string name="fast_install_by_faking_offline_summary">لا فحوص عبر الإنترنت ولا إعلانات. لإيقاف الفحص فقط استخدم «منع الفحص السحابي قبل التثبيت»</string>
     <string name="treat_every_install_as_system_app">معاملة كل تثبيت كتطبيق نظام</string>
+    <string name="treat_every_install_as_system_app_summary">يمرّر المثبّت الحزم كأنها تطبيقات مثبتة مسبقًا: لا يستعلم عنها لدى Xiaomi، ولا يعرض تحذيرات الفيروسات أو المخاطر، وينتظر وقتًا أقل قبل التثبيت</string>
     <string name="custom_installer_package_name">مصدر تثبيت مخصص</string>
     <string name="custom_installer_package_name_hint">يُستخدم المصدر الأصلي إذا لم تختر تطبيقًا</string>
     <string name="skip_splash_ads">إخفاء إعلانات البداية</string>
@@ -985,8 +984,8 @@
     <string name="slide_lock_screen_keypad_summary">كما في Flyme، مرّر إصبعك فوق الأرقام لإدخالها. إذا تكرر الرقم نفسه مرتين متتاليتين، ارفع إصبعك ثم اضغط مرة أخرى. لإعادة محاولة فتح القفل بالوجه، اسحب لأعلى من خارج الأرقام</string>
     <string name="shuffle_app_lock_keypad">خلط لوحة أرقام قفل التطبيقات</string>
     <string name="shuffle_app_lock_keypad_summary">تتغيّر أماكن الأرقام في كل مرة، فلا يتمكن الآخرون من معرفة رقم PIN</string>
-    <string name="hide_20_percent_low_battery_dialog" formatted="false">إخفاء تحذير انخفاض البطارية إلى 20%</string>
-    <string name="hide_20_percent_low_battery_dialog_summary" formatted="false">لا مقاطعة عند انخفاض شحن البطارية إلى 20%، ولا تظهر أيضًا تنبيهات 10% وما دونها</string>
+    <string name="hide_20_percent_low_battery_dialog" formatted="false">إخفاء كل تحذيرات انخفاض البطارية</string>
+    <string name="hide_20_percent_low_battery_dialog_summary" formatted="false">لا نافذة ولا صوت ولا إشعار عند انخفاض البطارية إلى 20% أو 10% أو أقل</string>
     <string name="show_screen_usage_and_screen">إظهار استهلاك الشاشة في تفاصيل البطارية</string>
     <string name="show_screen_usage_and_screen_summary">يعرض أيضًا مدة تشغيل الشاشة</string>
     <string name="show_hidden_apps_and_system_usage">إظهار النظام والتطبيقات المخفية في تفاصيل البطارية</string>
@@ -1124,7 +1123,7 @@
     <string name="gesture_bar_bounce_summary">ينضغط تحت الإصبع ثم يرتد، دون اهتزاز</string>
     <string name="allow_floating_windows_for_all_apps">السماح بالنوافذ العائمة لكل التطبيقات</string>
     <string name="allow_floating_windows_for_all_apps_summary">يتجاهل قائمة الحظر في النظام ومنع التطبيقات نفسها. قد لا يظهر بعضها كاملًا في النافذة</string>
-    <string name="hide_floating_window_gesture_bar">إخفاء شريط إيماءات النافذة العائمة</string>
+    <string name="hide_floating_window_gesture_bar">إخفاء شريط النافذة العائمة</string>
     <string name="hide_floating_window_gesture_bar_summary">يترك مساحة أكبر لمحتوى النافذة</string>
     <string name="remove_floating_window_limit">إزالة حد عدد النوافذ العائمة</string>
     <string name="remove_floating_window_limit_summary">يغلق النظام نافذة عند فتح الثالثة. كلما زاد عدد النوافذ زاد استخدام الذاكرة</string>
@@ -2129,13 +2128,13 @@
     <string name="five_ga_lift">رفع حرف A</string>
     <string name="five_ga_spacing">المسافة قبل A</string>
     <string name="mback_title">mBack</string>
-    <string name="mback_summary">المس الشريط السفلي أو اضغط عليه مطولًا في وضع التنقل بالإيماءات. تظل إيماءات السحب كما هي.</string>
+    <string name="mback_summary">المس شريط الإيماءات أو اضغط عليه مطولًا. تظل إيماءات السحب كما هي.</string>
     <string name="mback_home">الشاشة الرئيسية</string>
     <string name="mback_assistant">مساعد النظام</string>
     <string name="mback_tap">لمسة قصيرة</string>
     <string name="mback_hold">ضغط مطوّل</string>
     <string name="mback_haptics">استجابة لمسية</string>
-    <string name="mback_preview">جرّب الشريط أدناه للمعاينة فقط دون تنفيذ الإجراءات.</string>
+    <string name="mback_preview">جرّب شريط الإيماءات أدناه للمعاينة فقط دون تنفيذ الإجراءات.</string>
     <string name="fly_title">ميزات Flyme</string>
     <string name="category_flyme_summary">mBack وفهرس التطبيقات والنوافذ العائمة</string>
     <string name="fly_system_gesture">إيماءات النظام</string>
@@ -2225,9 +2224,9 @@
     <string name="fly_age_corner">يخرج التطبيق من الزاوية في نافذة صغيرة</string>
     <string name="fly_age_corner_more">اسحب بشكل مائل وارفع إصبعك فوق تطبيق</string>
     <string name="fly_age_float">تطفو النافذة الصغيرة</string>
-    <string name="fly_age_float_more">اسحب شريطها للأعلى ثم ادفعها إلى الحافة</string>
+    <string name="fly_age_float_more">اسحب شريط النافذة للأعلى ثم ادفعها إلى الحافة</string>
     <string name="fly_age_widen">تملأ النافذة الصغيرة الشاشة</string>
-    <string name="fly_age_widen_more">اسحب شريطها للأسفل</string>
+    <string name="fly_age_widen_more">اسحب شريط النافذة للأسفل</string>
     <string name="fly_age_print">افتح القفل وادخل إلى التطبيق مباشرة</string>
     <string name="fly_age_print_more">اضغط مطولًا على البصمة واسحب إلى أيقونة</string>
     <string name="fly_age_pinch">النافذة الصغيرة بأي حجم</string>
@@ -2252,7 +2251,7 @@
     <string name="fly_light">فتح في نافذة خفيفة</string>
     <string name="fly_light_hint">افتح الروابط بين التطبيقات في نوافذ مع قواعد مخصصة. أعد التشغيل بعد التثبيت</string>
     <string name="fly_hover">الوصول بيد واحدة</string>
-    <string name="fly_hover_hint">اسحب الشريط للأسفل لإنزال الشاشة دون تصغيرها. يتوقف وضع التصغير مؤقتًا</string>
+    <string name="fly_hover_hint">اسحب لأسفل على شريط الإيماءات لإنزال الشاشة دون تصغيرها. يتوقف وضع التصغير مؤقتًا</string>
     <string name="fly_side">جهة التفعيل</string>
     <string name="fly_both">الجانبان</string>
     <string name="fly_left">اليسار</string>
@@ -2290,12 +2289,12 @@
     <string name="fly_free">نافذة حرة</string>
     <string name="fly_window">نوافذ Flyme</string>
     <string name="fly_window_logic">استخدام النوافذ كما في Flyme</string>
-    <string name="fly_window_logic_hint">لكل نافذة صغيرة أيًا كان مصدرها. اسحب الشريط السفلي لتغيير الحجم. مرّر بسرعة لأعلى للنافذة المصغّرة، ولأسفل لملء الشاشة، وإلى الجانب لطيّها عند الحافة، ثم انقر المقبض هناك لإعادتها. تبقى آخر نافذة فقط عند الحافة. عند الإيقاف تعمل النوافذ كما في HyperOS</string>
+    <string name="fly_window_logic_hint">لكل نافذة صغيرة أيًا كان مصدرها. اسحب شريط النافذة لتغيير الحجم. مرّر بسرعة لأعلى للنافذة المصغّرة، ولأسفل لملء الشاشة، وإلى الجانب لطيّها عند الحافة، ثم انقر المقبض هناك لإعادتها. تبقى آخر نافذة فقط عند الحافة. عند الإيقاف تعمل النوافذ كما في HyperOS</string>
     <string name="fly_window_look">مظهر نوافذ Flyme</string>
     <string name="fly_window_look_hint">تفتح النوافذ الجديدة بحجم Flyme وموضعها. لا تتغير الأجهزة اللوحية ولا الشاشة الداخلية للأجهزة القابلة للطي</string>
     <string name="fly_outside">انقر خارج النافذة لإغلاقها</string>
     <string name="fly_outside_hint">النافذة التي صغّرتها تبقى مفتوحة</string>
-    <string name="fly_tools">اضغط مطولًا على الشريط للأدوات</string>
+    <string name="fly_tools">اضغط مطولًا على شريط النافذة للأدوات</string>
     <string name="fly_tools_hint">كتم الصوت أو الحجم الافتراضي أو الطي أو التصغير أو ملء الشاشة</string>
     <string name="fly_scale">الحجم الأولي</string>
     <string name="fly_style">الشكل والحركة</string>
@@ -2313,7 +2312,7 @@
     <string name="fly_audio_error">التحكم المنفصل بالصوت غير متاح</string>
     <string name="fly_rule_limit">الحد الأقصى 64 قاعدة</string>
     <string name="mback_time">مدة الضغط</string>
-    <string name="mback_width">عرض الشريط</string>
+    <string name="mback_width">عرض شريط الإيماءات</string>
     <string name="key_section">إجراءات الإيماءات</string>
     <string name="key_double_tap">نقر مزدوج</string>
     <string name="key_press">ضغطة واحدة</string>
@@ -2356,6 +2355,7 @@
     <string name="fly_backdrop">خلفية القائمة</string>
     <string name="fly_round">استدارة الأيقونات</string>
     <string name="alive_title">خلفيات Alive</string>
+    <string name="alive_all_title">كل الخلفيات</string>
     <string name="alive_summary">تتغير الصورة عند القفل وإلغاء القفل</string>
     <string name="fly_icons">أيقونات تطبيقات النظام</string>
     <string name="fly_icons_summary">بمظهر Flyme 1 إلى Flyme 12</string>

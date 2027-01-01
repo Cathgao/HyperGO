@@ -10,7 +10,6 @@
     <string name="cancel">Abbrechen</string>
     <string name="restart_confirm_message">„%1$s“ jetzt ausführen? Nicht gespeicherte Daten in anderen Apps können verloren gehen.</string>
     <string name="run_now">Jetzt ausführen</string>
-    <string name="reset_page_title">Diese Seite zurücksetzen</string>
     <string name="reset_page_message">Alle Einstellungen auf „%1$s“ werden auf die Standardwerte zurückgesetzt.</string>
     <string name="restore_defaults">Zurücksetzen</string>
     <string name="root_manager">Root-Manager</string>
@@ -342,7 +341,6 @@
     <string name="quick_restart">Apps und Gerät neu starten</string>
     <string name="presets">Voreinstellungen</string>
     <string name="back">Zurück</string>
-    <string name="reset_page">Diese Seite zurücksetzen</string>
     <string name="search_features_and_settings">Einstellungen durchsuchen</string>
     <string name="clear">Löschen</string>
     <string name="ok">OK</string>
@@ -892,6 +890,7 @@
     <string name="fast_install_by_faking_offline">Internetzugriff des Installers blockieren</string>
     <string name="fast_install_by_faking_offline_summary">Keine Online-Prüfungen und keine Werbung. Nur den Scan verhindert „Cloud-Scan vor der Installation blockieren“</string>
     <string name="treat_every_install_as_system_app">Alles als System-App installieren</string>
+    <string name="treat_every_install_as_system_app_summary">Der Installer lässt Pakete wie vorinstallierte Apps durch: keine Abfrage bei Xiaomi, keine Viren- und Risikowarnungen und weniger Wartezeit vor der Installation</string>
     <string name="custom_installer_package_name">Eigene Installationsquelle</string>
     <string name="custom_installer_package_name_hint">Ohne Auswahl gilt die ursprüngliche Quelle</string>
     <string name="skip_splash_ads">Werbung beim App-Start ausblenden</string>
@@ -985,8 +984,8 @@
     <string name="slide_lock_screen_keypad_summary">Wie bei Flyme über die Ziffern wischen, um sie einzugeben. Für zweimal dieselbe Ziffer hintereinander den Finger kurz abheben. Um die Gesichtserkennung erneut zu starten, neben den Ziffern nach oben wischen</string>
     <string name="shuffle_app_lock_keypad">Tastenfeld der App-Sperre mischen</string>
     <string name="shuffle_app_lock_keypad_summary">Die Ziffern wechseln jedes Mal den Platz, damit niemand die PIN abschauen kann</string>
-    <string name="hide_20_percent_low_battery_dialog" formatted="false">Dialog bei 20 % Akkustand ausblenden</string>
-    <string name="hide_20_percent_low_battery_dialog_summary" formatted="false">Keine Unterbrechung mehr, wenn der Akkustand auf 20 % fällt. Auch die Hinweise bei 10 % und darunter entfallen</string>
+    <string name="hide_20_percent_low_battery_dialog" formatted="false">Alle Hinweise auf niedrigen Akkustand ausblenden</string>
+    <string name="hide_20_percent_low_battery_dialog_summary" formatted="false">Kein Dialog, kein Ton und keine Benachrichtigung, wenn der Akkustand auf 20 %, 10 % oder weniger fällt</string>
     <string name="show_screen_usage_and_screen">Bildschirmverbrauch in den Akkudetails anzeigen</string>
     <string name="show_screen_usage_and_screen_summary">Zeigt auch die Display-an-Zeit an</string>
     <string name="show_hidden_apps_and_system_usage">System und versteckte Apps in den Akkudetails anzeigen</string>
@@ -1124,7 +1123,7 @@
     <string name="gesture_bar_bounce_summary">Sie gibt unter dem Finger nach und schwingt zurück, ohne Vibration</string>
     <string name="allow_floating_windows_for_all_apps">Schwebende Fenster für alle Apps erlauben</string>
     <string name="allow_floating_windows_for_all_apps_summary">Ignoriert die Sperrliste des Systems und Apps, die es ablehnen. Manche passen evtl. nicht ins Fenster</string>
-    <string name="hide_floating_window_gesture_bar">Gestenleiste schwebender Fenster ausblenden</string>
+    <string name="hide_floating_window_gesture_bar">Fensterleiste schwebender Fenster ausblenden</string>
     <string name="hide_floating_window_gesture_bar_summary">Schafft mehr Platz für den Fensterinhalt</string>
     <string name="remove_floating_window_limit">Anzahl schwebender Fenster nicht begrenzen</string>
     <string name="remove_floating_window_limit_summary">Das System schließt eines, sobald ein drittes geöffnet wird. Mehr Fenster brauchen mehr Speicher</string>
@@ -2129,13 +2128,13 @@
     <string name="five_ga_lift">A nach oben verschieben</string>
     <string name="five_ga_spacing">Abstand vor dem A</string>
     <string name="mback_title">mBack</string>
-    <string name="mback_summary">Bei Gestennavigation die Leiste antippen oder gedrückt halten. Wischgesten bleiben unverändert.</string>
+    <string name="mback_summary">Die Gestenleiste antippen oder gedrückt halten. Wischgesten bleiben unverändert.</string>
     <string name="mback_home">Zum Startbildschirm</string>
     <string name="mback_assistant">Systemassistent</string>
     <string name="mback_tap">Antippen</string>
     <string name="mback_hold">Gedrückt halten</string>
     <string name="mback_haptics">Haptisches Feedback</string>
-    <string name="mback_preview">Probiere die Leiste aus. Aktionen werden nur angezeigt.</string>
+    <string name="mback_preview">Probiere die Gestenleiste unten aus. Aktionen werden nur angezeigt.</string>
     <string name="fly_title">Flyme-Funktionen</string>
     <string name="category_flyme_summary">mBack, App-Index und Fenster</string>
     <string name="fly_system_gesture">Systemgesten</string>
@@ -2225,9 +2224,9 @@
     <string name="fly_age_corner">Eine App gleitet aus der Ecke in ein kleines Fenster</string>
     <string name="fly_age_corner_more">Schräg hineinwischen und auf einer App loslassen</string>
     <string name="fly_age_float">Das kleine Fenster beginnt zu schweben</string>
-    <string name="fly_age_float_more">Leiste nach oben wischen, dann an den Rand schieben</string>
+    <string name="fly_age_float_more">Fensterleiste nach oben wischen, dann an den Rand schieben</string>
     <string name="fly_age_widen">Das kleine Fenster füllt den Bildschirm</string>
-    <string name="fly_age_widen_more">Zieh die Leiste nach unten</string>
+    <string name="fly_age_widen_more">Zieh die Fensterleiste nach unten</string>
     <string name="fly_age_print">Entsperren und gleich in der App sein</string>
     <string name="fly_age_print_more">Fingerabdruck halten und zu einem Symbol wischen</string>
     <string name="fly_age_pinch">Das kleine Fenster hat jede Größe</string>
@@ -2252,7 +2251,7 @@
     <string name="fly_light">Im kleinen Fenster öffnen</string>
     <string name="fly_light_hint">App-Wechsel im Fenster öffnen. Ausnahmen sind möglich. Nach Installation neu starten.</string>
     <string name="fly_hover">Einhandansicht</string>
-    <string name="fly_hover_hint">An der Leiste nach unten wischen, um den Bildschirm ohne Verkleinerung abzusenken.</string>
+    <string name="fly_hover_hint">Auf der Gestenleiste nach unten wischen, um den Bildschirm ohne Verkleinerung abzusenken.</string>
     <string name="fly_side">Seite</string>
     <string name="fly_both">Beide Seiten</string>
     <string name="fly_left">Links</string>
@@ -2290,12 +2289,12 @@
     <string name="fly_free">Freies Fenster</string>
     <string name="fly_window">Flyme-Fenster</string>
     <string name="fly_window_logic">Fenster wie in Flyme bedienen</string>
-    <string name="fly_window_logic_hint">Gilt für jedes kleine Fenster, egal woher es kommt. Leiste unten ziehen ändert die Größe. Schnell nach oben: Mini, nach unten: Vollbild, zur Seite: an den Rand. Ein Tipp auf den Griff dort holt es zurück, nur das letzte bleibt am Rand. Aus: wie in HyperOS.</string>
+    <string name="fly_window_logic_hint">Gilt für jedes kleine Fenster, egal woher es kommt. Fensterleiste unten ziehen ändert die Größe. Schnell nach oben: Mini, nach unten: Vollbild, zur Seite: an den Rand. Ein Tipp auf den Griff dort holt es zurück, nur das letzte bleibt am Rand. Aus: wie in HyperOS.</string>
     <string name="fly_window_look">Fenster im Flyme-Stil</string>
     <string name="fly_window_look_hint">Neue Fenster bekommen Größe und Platz von Flyme. Tablets und der Innenbildschirm von Foldables bleiben gleich.</string>
     <string name="fly_outside">Außerhalb tippen zum Schließen</string>
     <string name="fly_outside_hint">Ein verkleinertes Fenster bleibt offen.</string>
-    <string name="fly_tools">Fensterleiste für Werkzeuge halten</string>
+    <string name="fly_tools">Fensterleiste für Werkzeuge gedrückt halten</string>
     <string name="fly_tools_hint">Stumm, Standardgröße, an den Rand, Mini oder Vollbild.</string>
     <string name="fly_scale">Anfangsgröße</string>
     <string name="fly_style">Design und Bewegung</string>
@@ -2313,7 +2312,7 @@
     <string name="fly_audio_error">App-Lautstärke nicht verfügbar</string>
     <string name="fly_rule_limit">Maximal 64 Regeln</string>
     <string name="mback_time">Haltedauer</string>
-    <string name="mback_width">Leistenbreite</string>
+    <string name="mback_width">Breite der Gestenleiste</string>
     <string name="key_section">Gestenaktionen</string>
     <string name="key_double_tap">Doppeltippen</string>
     <string name="key_press">Einmal drücken</string>
@@ -2356,6 +2355,7 @@
     <string name="fly_backdrop">Menühintergrund</string>
     <string name="fly_round">Rundung der Symbole</string>
     <string name="alive_title">Alive-Hintergründe</string>
+    <string name="alive_all_title">Alle Hintergründe</string>
     <string name="alive_summary">Das Bild ändert sich beim Sperren und Entsperren</string>
     <string name="fly_icons">Symbole der System-Apps</string>
     <string name="fly_icons_summary">Im Stil von Flyme 1 bis Flyme 12</string>

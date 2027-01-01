@@ -423,8 +423,8 @@ fun HyperGoSubPageScaffold(
                                     modifier = Modifier.padding(end = if (hasRestartAction) 4.dp else 12.dp)
                                 ) {
                                     MiuixIcon(
-                                        imageVector = HyperGoMiuixIcons.Reset,
-                                        contentDescription = stringResource(R.string.reset_page),
+                                        imageVector = LineIcons.Restore,
+                                        contentDescription = stringResource(R.string.restore_defaults),
                                         tint = MiuixTheme.colorScheme.onSurface
                                     )
                                 }
@@ -490,7 +490,7 @@ fun HyperGoSubPageScaffold(
                             }
                             if (onResetPage != null) {
                                 M3IconButton(onClick = onResetPage) {
-                                    M3Icon(imageVector = Icons.Rounded.Restore, contentDescription = stringResource(R.string.reset_page))
+                                    M3Icon(imageVector = Icons.Rounded.Restore, contentDescription = stringResource(R.string.restore_defaults))
                                 }
                             }
                             if (restartTargets.isNotEmpty() && onSelectRestartTarget != null) {
@@ -1684,7 +1684,7 @@ fun HyperGoSliderItem(
                 endActions = if (resetTarget != null && canReset && enabled) {
                     {
                         MiuixIcon(
-                            imageVector = HyperGoMiuixIcons.Reset,
+                            imageVector = LineIcons.Restore,
                             contentDescription = stringResource(R.string.restore_defaults),
                             tint = MiuixTheme.colorScheme.primary,
                             modifier = Modifier
