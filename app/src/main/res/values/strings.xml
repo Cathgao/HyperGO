@@ -1569,7 +1569,8 @@
     <string name="run_export_log_summary">Needs root. The rest is exported without it</string>
     <string name="run_share">Share</string>
     <string name="run_save">Save to phone</string>
-    <string name="run_exported">%1$s is ready. Upload this file on GitHub in the field “排错包” of the form.</string>
+    <string name="run_saved">%1$s is saved. Upload this file on GitHub in the field “排错包” of the form.</string>
+    <string name="run_save_first">To upload it to GitHub, save it to your phone first.</string>
     <string name="run_report_on_github">Report on GitHub</string>
     <string name="run_exporting">Collecting…</string>
     <string name="run_export_failed">Couldn’t create the report file</string>

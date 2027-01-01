@@ -1375,13 +1375,21 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    fun shareReport(withModules: Boolean) = exportReport(withModules) { app, file -> file.name.takeIf { SharedFiles.share(app, file, "application/zip") } }
+    fun shareReport(withModules: Boolean) = exportReport(withModules) { app, file ->
+        val isShared = file != null && SharedFiles.share(app, file, "application/zip")
+        if (isShared) localState.value = localState.value.copy(isReportShared = true)
+        isShared
+    }
 
     /** Needs no other app, as some cannot open what is shared with them. */
-    fun saveReport(target: Uri, withModules: Boolean) = exportReport(withModules) { app, file -> withContext(Dispatchers.IO) { SharedFiles.save(app, file, target) } }
+    fun saveReport(target: Uri, withModules: Boolean) = exportReport(withModules) { app, file ->
+        val name = withContext(Dispatchers.IO) { SharedFiles.save(app, file, target) }
+        if (name != null) localState.value = localState.value.copy(savedReport = name)
+        name != null
+    }
 
-    /** Collects a report file and hands it to [deliver], which tells what it is called there. */
-    private fun exportReport(withModules: Boolean, deliver: suspend (Application, File) -> String?) {
+    /** Collects a report file and hands it to [deliver], without one when that failed. It tells whether the file got there. */
+    private fun exportReport(withModules: Boolean, deliver: suspend (Application, File?) -> Boolean) {
         if (localState.value.isExporting) return
         finishSaving()
         localState.value = localState.value.copy(isExporting = true)
@@ -1394,9 +1402,9 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
             }
             val settings = withContext(Dispatchers.Default) { reportSettings(prefs.readAllLocalPrefsSnapshot()) }
             val file = ReportExporter.create(app, settings, framework, reports, problems, withModules)
-            val name = file?.let { deliver(app, it) }
-            localState.value = localState.value.run { copy(isExporting = false, hookReports = reports, exportedReport = name ?: exportedReport) }
-            if (name == null) showMessage(HyperGoApp.str(R.string.run_export_failed))
+            val isDelivered = deliver(app, file)
+            localState.value = localState.value.copy(isExporting = false, hookReports = reports)
+            if (!isDelivered) showMessage(HyperGoApp.str(R.string.run_export_failed))
         }
     }
 

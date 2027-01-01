@@ -1569,7 +1569,8 @@
     <string name="run_export_log_summary">يحتاج إلى root، ويُصدَّر الباقي بدونه</string>
     <string name="run_share">مشاركة</string>
     <string name="run_save">حفظ في الهاتف</string>
-    <string name="run_exported">الملف %1$s جاهز. ارفعه على GitHub في خانة «排错包» من النموذج.</string>
+    <string name="run_saved">حُفظ الملف %1$s. ارفعه على GitHub في خانة «排错包» من النموذج.</string>
+    <string name="run_save_first">لرفعه على GitHub، احفظه في الهاتف أولًا.</string>
     <string name="run_report_on_github">الإبلاغ على GitHub</string>
     <string name="run_exporting">جارٍ الجمع…</string>
     <string name="run_export_failed">تعذّر إنشاء ملف التقرير</string>

@@ -225,7 +225,8 @@ fun RunRecordPage(
     HyperGoBottomSheet(show = isExporting, title = stringResource(R.string.run_export), onDismiss = { isExporting = false }) {
         ExportContents(
             isWorking = state.isExporting,
-            exported = state.exportedReport,
+            saved = state.savedReport,
+            isShared = state.isReportShared,
             withModules = withModules,
             onModulesChange = { withModules = it },
             onSave = { savePicker.launch(ReportExporter.fileName()) },
@@ -433,7 +434,8 @@ private fun AppDetails(app: RunRecord.AppRecord, onSelect: (RunRecord.PageState)
 @Composable
 private fun ExportContents(
     isWorking: Boolean,
-    exported: String?,
+    saved: String?,
+    isShared: Boolean,
     withModules: Boolean,
     onModulesChange: (Boolean) -> Unit,
     onSave: () -> Unit,
@@ -488,21 +490,21 @@ private fun ExportContents(
             HyperGoDialogButton(
                 text = stringResource(if (isWorking) R.string.run_exporting else R.string.run_save),
                 onClick = onSave,
-                isPrimary = exported == null,
+                isPrimary = saved == null,
                 enabled = !isWorking,
                 modifier = Modifier.weight(1f)
             )
         }
-        if (exported == null) return@Column
+        if (saved == null && !isShared) return@Column
         PageText(
-            stringResource(R.string.run_exported, exported),
+            if (saved != null) stringResource(R.string.run_saved, saved) else stringResource(R.string.run_save_first),
             LocalHyperGoColors.current.primaryText, 14.sp,
             modifier = Modifier.padding(horizontal = 16.dp)
         )
         HyperGoDialogButton(
             text = stringResource(R.string.run_report_on_github),
             onClick = onReport,
-            isPrimary = true,
+            isPrimary = saved != null,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 12.dp)

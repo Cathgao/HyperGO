@@ -1569,7 +1569,8 @@
     <string name="run_export_log_summary">root が必要です。なくても他の内容は書き出せます</string>
     <string name="run_share">共有</string>
     <string name="run_save">端末に保存</string>
-    <string name="run_exported">%1$s を書き出しました。GitHub のフォームの「排错包」欄にこのファイルをアップロードしてください。</string>
+    <string name="run_saved">%1$s を保存しました。GitHub のフォームの「排错包」欄にこのファイルをアップロードしてください。</string>
+    <string name="run_save_first">GitHub にアップロードするには、先に端末に保存してください。</string>
     <string name="run_report_on_github">GitHub で報告</string>
     <string name="run_exporting">収集中…</string>
     <string name="run_export_failed">レポートを作成できませんでした</string>

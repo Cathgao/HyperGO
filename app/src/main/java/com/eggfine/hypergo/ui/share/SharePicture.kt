@@ -3,7 +3,9 @@ package com.eggfine.hypergo.ui.share
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
+import android.database.Cursor
 import android.net.Uri
+import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import android.graphics.Bitmap
 import androidx.compose.foundation.Canvas
@@ -182,16 +184,26 @@ internal object SharedFiles {
         return File(outgoingFolder(context), "HyperGO_$title.$extension").apply { delete() }.also(write)
     }
 
-    /** @return the name it has there, which the user may have changed; `null` when it could not be written */
-    fun save(context: Context, file: File, target: Uri): String? = runCatching {
+    /**
+     * Writes [file] to what the user picked, which the picker has already made.
+     *
+     * @return the name it has there, which the user may have changed; `null` when it could not be written
+     */
+    fun save(context: Context, file: File?, target: Uri): String? {
         val resolver = context.contentResolver
-        // It may replace a longer file.
-        resolver.openOutputStream(target, "wt")!!.use { out -> file.inputStream().use { it.copyTo(out) } }
-        val name = runCatching {
-            resolver.query(target, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null }
+        fun <T> ask(column: String, read: (Cursor) -> T): T? = runCatching {
+            resolver.query(target, arrayOf(column), null, null, null)?.use { if (it.moveToFirst() && !it.isNull(0)) read(it) else null }
         }.getOrNull()
-        name ?: file.name
-    }.getOrNull()
+        val isWritten = writeOrRemove(
+            isNew = ask(OpenableColumns.SIZE) { it.getLong(0) } == 0L,
+            write = {
+                // It may replace a longer file.
+                file!!.inputStream().use { from -> resolver.openOutputStream(target, "wt")!!.use { from.copyTo(it) } }
+            },
+            remove = { DocumentsContract.deleteDocument(resolver, target) }
+        )
+        return if (isWritten) ask(OpenableColumns.DISPLAY_NAME) { it.getString(0) } ?: file?.name else null
+    }
 
     fun share(context: Context, file: File, type: String): Boolean =
         runCatching { FileProvider.getUriForFile(context, "${context.packageName}.updates", file) }.getOrNull()
@@ -205,4 +217,11 @@ internal object SharedFiles {
         send.clipData = ClipData.newRawUri(name, uri)
         context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }.isSuccess
+}
+
+/** Leaves no empty or half file behind. One that the user wanted to replace is theirs, and is never taken away. */
+internal fun writeOrRemove(isNew: Boolean, write: () -> Unit, remove: () -> Unit): Boolean {
+    if (runCatching(write).isSuccess) return true
+    if (isNew) runCatching(remove)
+    return false
 }

@@ -1569,7 +1569,8 @@
     <string name="run_export_log_summary">需要 Root，没有也能导出其他内容</string>
     <string name="run_share">分享</string>
     <string name="run_save">保存到手机</string>
-    <string name="run_exported">%1$s 已导出。到 GitHub 表单的「排错包」一栏上传这个文件。</string>
+    <string name="run_saved">%1$s 已保存。到 GitHub 表单的「排错包」一栏上传这个文件。</string>
+    <string name="run_save_first">要上传到 GitHub，请先保存到手机。</string>
     <string name="run_report_on_github">去 GitHub 反馈</string>
     <string name="run_exporting">正在整理…</string>
     <string name="run_export_failed">排错包生成失败</string>
