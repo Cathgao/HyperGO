@@ -433,6 +433,7 @@ private class DualRowBar(
     }
 
     private fun showSystemClock(show: Boolean) {
+        BackgroundLight.standIn(clock, if (show) null else startBlock)
         val params = clock.layoutParams as? LinearLayout.LayoutParams ?: return
         val current = Triple(params.width, params.marginStart, params.marginEnd)
         val original = (if (params.width != 0) current else clockParams ?: return).also { clockParams = it }
@@ -517,10 +518,11 @@ private class DualRowBar(
 
         val island = islandPlace.rect(statusIcons, frame.height)
         val batteryColor = BatteryHookStrategy.tintOf(battery)
+        val clockColor = BackgroundLight.inkOf(clock)
         row.bounds = measureBounds(island)
         for ((item, view) in textViews) {
             val content = contentOf[item] ?: continue
-            val color = if (content.onStartSide) clock.currentTextColor else batteryColor
+            val color = if (content.onStartSide) clockColor else batteryColor
             if (view.currentTextColor != color) view.setTextColor(color)
             if (content.text.hasColorsOnLight) view.backgroundLight = BackgroundLight.of(if (content.onStartSide) clock else battery)
             if (content.inFirstRow) {

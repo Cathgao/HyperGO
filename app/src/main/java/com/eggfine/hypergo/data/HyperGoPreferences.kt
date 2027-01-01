@@ -48,6 +48,11 @@ class HyperGoPreferences private constructor(private val localPrefs: SharedPrefe
 
     fun saveAppearance(appearance: Appearance) {
         theme = appearance.theme
+        saveLook(appearance)
+    }
+
+    /** Stores the look for its theme, which need not be the one in use. */
+    fun saveLook(appearance: Appearance) {
         val editor = localPrefs.edit()
         when (appearance.theme) {
             AppTheme.GLASS -> editor

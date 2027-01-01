@@ -1826,6 +1826,7 @@
     <string name="color_code_invalid">أدخل 6 أو 8 خانات، مثل ⁨%1$s⁩</string>
     <string name="use_default_color">استخدام اللون الافتراضي</string>
     <string name="color_on_light">لون مختلف على الخلفيات الفاتحة</string>
+    <string name="color_on_light_summary">عطّله لاستخدام لون الخلفية الداكنة في كل مكان</string>
 
     <!-- Setup guide -->
     <string name="connecting_to_framework">جارٍ الاتصال بـ LSPosed…</string>
@@ -2315,6 +2316,7 @@
     <string name="key_more">المزيد من الإجراءات…</string>
     <string name="key_app_which">التطبيق المراد فتحه</string>
     <string name="key_app_which_summary">يبقى سلوك النظام كما هو حتى تختار تطبيقًا</string>
+    <string name="key_app_which_none">لا يحدث شيء حتى تختار تطبيقًا</string>
     <string name="key_command_text">الأمر</string>
     <string name="key_command_text_summary">يعمل بصلاحيات root لمدة 9 ثوانٍ كحد أقصى. يبقى على هذا الهاتف ولا يدخل في النسخ الاحتياطي أو المشاركة</string>
     <string name="key_command_none">غير محدد</string>

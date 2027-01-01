@@ -1826,6 +1826,7 @@
     <string name="color_code_invalid">Saisissez 6 ou 8 caractères, par exemple %1$s</string>
     <string name="use_default_color">Couleur par défaut</string>
     <string name="color_on_light">Autre couleur sur fond clair</string>
+    <string name="color_on_light_summary">Désactivez pour utiliser partout la couleur du fond sombre</string>
 
     <!-- Setup guide -->
     <string name="connecting_to_framework">Connexion à LSPosed…</string>
@@ -2315,6 +2316,7 @@
     <string name="key_more">Plus d’actions…</string>
     <string name="key_app_which">Application à ouvrir</string>
     <string name="key_app_which_summary">Le comportement du système est conservé tant que rien n’est choisi</string>
+    <string name="key_app_which_none">Rien ne se passe tant qu’aucune application n’est choisie</string>
     <string name="key_command_text">Commande</string>
     <string name="key_command_text_summary">S’exécute avec l’accès root pendant 9 secondes au plus. Reste sur ce téléphone, jamais dans une sauvegarde ni un partage</string>
     <string name="key_command_none">Non définie</string>

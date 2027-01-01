@@ -1826,6 +1826,7 @@
     <string name="color_code_invalid">请输入 6 位或 8 位代码，例如 %1$s</string>
     <string name="use_default_color">用默认颜色</string>
     <string name="color_on_light">浅色背景时用另一个颜色</string>
+    <string name="color_on_light_summary">关闭后，浅色背景也用「深色背景」的颜色</string>
 
     <!-- Setup guide -->
     <string name="connecting_to_framework">正在连接 LSPosed…</string>
@@ -2315,6 +2316,7 @@
     <string name="key_more">更多动作…</string>
     <string name="key_app_which">要打开的应用</string>
     <string name="key_app_which_summary">选好之前保持系统默认</string>
+    <string name="key_app_which_none">选好之前不会执行动作</string>
     <string name="key_command_text">命令内容</string>
     <string name="key_command_text_summary">以 root 权限运行，最多 9 秒。只保存在这台手机上，不会随备份或分享带走</string>
     <string name="key_command_none">未填写</string>

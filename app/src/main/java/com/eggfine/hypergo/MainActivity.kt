@@ -96,6 +96,7 @@ import com.eggfine.hypergo.ui.designsystem.LocalHyperGoFeedback
 import com.eggfine.hypergo.ui.designsystem.LocalOnHighlightShown
 import com.eggfine.hypergo.ui.designsystem.LocalPageCovered
 import com.eggfine.hypergo.ui.designsystem.LocalReplaceWithUndo
+import com.eggfine.hypergo.ui.offerUndo
 import com.eggfine.hypergo.ui.designsystem.PageBackHandler
 import com.eggfine.hypergo.ui.designsystem.pushedBack
 import com.eggfine.hypergo.ui.designsystem.rememberHighlightTracker
@@ -168,9 +169,10 @@ private fun HyperGoAppContent(
 ) {
     val uiStyle = appearance.theme.uiStyle
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val snackbarScope = rememberCoroutineScope()
-    val miuixSnackbarHostState = remember { SnackbarHostState() }
-    val m3SnackbarHostState = remember { M3SnackbarHostState() }
+    // A host that is off the screen never ends its messages. They end with this scope, and the next host starts without them.
+    val snackbarScope = key(uiStyle) { rememberCoroutineScope() }
+    val miuixSnackbarHostState = remember(uiStyle) { SnackbarHostState() }
+    val m3SnackbarHostState = remember(uiStyle) { M3SnackbarHostState() }
     val undoLabel = stringResource(R.string.undo)
 
     // Returns true when the user tapped undo.
@@ -207,13 +209,11 @@ private fun HyperGoAppContent(
         val message = state.feedback ?: return@LaunchedEffect
         viewModel.consumeFeedback()
         snackbarScope.launch {
-            var isTapped = false
-            try {
-                isTapped = showSnackbar(message)
-            } finally {
-                if (message.canUndo && !isTapped) viewModel.endUndoOffer(message.undoId)
-            }
-            if (isTapped) viewModel.undoLastChange(message.undoId)
+            offerUndo(
+                show = { showSnackbar(message) },
+                onUndo = { viewModel.undoLastChange(message.undoId) },
+                onEnd = { if (message.canUndo) viewModel.endUndoOffer(message.undoId) }
+            )
         }
     }
 

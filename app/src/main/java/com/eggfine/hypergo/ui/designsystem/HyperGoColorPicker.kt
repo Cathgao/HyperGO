@@ -96,6 +96,7 @@ fun HyperGoBackgroundColorItem(
             below = {
                 HyperGoSwitchItem(
                     title = stringResource(R.string.color_on_light),
+                    summary = if (light != null) stringResource(R.string.color_on_light_summary) else null,
                     checked = light != null,
                     onCheckedChange = { isOn ->
                         light = if (isOn) usual else null
