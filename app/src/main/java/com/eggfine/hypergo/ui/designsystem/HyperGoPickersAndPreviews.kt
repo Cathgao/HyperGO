@@ -854,6 +854,9 @@ fun HyperGoDraggableReorderList(
     }
 }
 
+/** How far a row is lifted when nothing below it can be seen through it any more. */
+private const val SOLID_AT = 0.4f
+
 /** The list only asks the page to scroll. */
 private val NoScroll = object : NestedScrollConnection {}
 
@@ -873,11 +876,12 @@ private fun ReorderRow(state: ReorderState, itemKey: String, name: String, index
                 translationY = state.shiftOf(itemKey)
                 scaleX = 1f + 0.015f * lift
                 scaleY = scaleX
-                shadowElevation = 4.dp.toPx() * lift.coerceAtLeast(0f)
+                // Only once the background is solid, as it would show through.
+                shadowElevation = 4.dp.toPx() * ((lift - SOLID_AT) / (1f - SOLID_AT)).coerceAtLeast(0f)
                 this.shape = shape
                 clip = lift > 0f
             }
-            .drawBehind { drawRect(colors.elevatedSurface, alpha = lift.coerceIn(0f, 1f)) }
+            .drawBehind { drawRect(colors.elevatedSurface, alpha = (lift / SOLID_AT).coerceIn(0f, 1f)) }
             .semantics(mergeDescendants = true) {
                 stateDescription = "${index + 1}"
                 customActions = listOfNotNull(
