@@ -220,6 +220,12 @@ private fun HyperGoAppContent(
     var pendingPresetConfirm by remember { mutableStateOf<HyperGoPreset?>(null) }
     var pendingConfirmRestart by remember { mutableStateOf<RestartTarget?>(null) }
     var pendingResetSubPage by remember { mutableStateOf<HyperGoSubPage?>(null) }
+    /** What a sheet leads to. It waits until the sheet is out of the way. */
+    var afterSheet by remember { mutableStateOf<(() -> Unit)?>(null) }
+    val onSheetClosed: () -> Unit = {
+        afterSheet?.invoke()
+        afterSheet = null
+    }
     var pinSheetPage by remember { mutableStateOf<HyperGoSubPage?>(null) }
 
     var retainedPreset by remember { mutableStateOf(HyperGoPreset.entries.first()) }
@@ -551,9 +557,10 @@ private fun HyperGoAppContent(
                 PresetsSelectionSheet(
                     show = showPresetsSheet,
                     onDismiss = { showPresetsSheet = false },
+                    onClosed = onSheetClosed,
                     onSelectPreset = { preset ->
                         showPresetsSheet = false
-                        pendingPresetConfirm = preset
+                        afterSheet = { pendingPresetConfirm = preset }
                     }
                 )
 
@@ -610,10 +617,11 @@ private fun HyperGoAppContent(
                     pending = state.pendingChanges,
                     restartInProgress = state.restartInProgress,
                     onDismiss = { showPendingSheet = false },
+                    onClosed = onSheetClosed,
                     onRestart = viewModel::restartScopes,
                     onRebootPhone = {
                         showPendingSheet = false
-                        pendingConfirmRestart = RestartTarget.REBOOT
+                        afterSheet = { pendingConfirmRestart = RestartTarget.REBOOT }
                     },
                     onClear = viewModel::clearPendingChanges
                 )

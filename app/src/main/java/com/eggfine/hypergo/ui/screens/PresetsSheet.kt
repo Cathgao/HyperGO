@@ -20,12 +20,14 @@ import top.yukonga.miuix.kmp.basic.Scaffold as MiuixScaffold
 internal fun PresetsSelectionSheet(
     show: Boolean,
     onDismiss: () -> Unit,
+    onClosed: () -> Unit,
     onSelectPreset: (HyperGoPreset) -> Unit
 ) {
     HyperGoBottomSheet(
         show = show,
         title = stringResource(R.string.recommended_presets),
-        onDismiss = onDismiss
+        onDismiss = onDismiss,
+        onClosed = onClosed
     ) {
         HyperGoPreset.entries.forEach { preset ->
             HyperGoCard {
