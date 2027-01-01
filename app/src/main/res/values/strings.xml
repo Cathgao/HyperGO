@@ -1809,6 +1809,7 @@
     <string name="color_code_invalid">Enter 6 or 8 digits, for example %1$s</string>
     <string name="use_default_color">Use default</string>
     <string name="color_on_light">Different color on light backgrounds</string>
+    <string name="color_on_light_summary">Turn off to use the color for dark backgrounds everywhere</string>
 
     <!-- Setup guide -->
     <string name="connecting_to_framework">Connecting to LSPosed…</string>

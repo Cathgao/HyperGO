@@ -1809,6 +1809,7 @@
     <string name="color_code_invalid">أدخل 6 أو 8 خانات، مثل ⁨%1$s⁩</string>
     <string name="use_default_color">استخدام اللون الافتراضي</string>
     <string name="color_on_light">لون مختلف على الخلفيات الفاتحة</string>
+    <string name="color_on_light_summary">عطّله لاستخدام لون الخلفية الداكنة في كل مكان</string>
 
     <!-- Setup guide -->
     <string name="connecting_to_framework">جارٍ الاتصال بـ LSPosed…</string>

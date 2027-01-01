@@ -1809,6 +1809,7 @@
     <string name="color_code_invalid">6 oder 8 Stellen eingeben, zum Beispiel %1$s</string>
     <string name="use_default_color">Standard verwenden</string>
     <string name="color_on_light">Andere Farbe auf hellem Hintergrund</string>
+    <string name="color_on_light_summary">Ausschalten, um überall die Farbe für dunklen Hintergrund zu verwenden</string>
 
     <!-- Setup guide -->
     <string name="connecting_to_framework">Verbindung mit LSPosed…</string>

@@ -1809,6 +1809,7 @@
     <string name="color_code_invalid">请输入 6 位或 8 位代码，例如 %1$s</string>
     <string name="use_default_color">用默认颜色</string>
     <string name="color_on_light">浅色背景时用另一个颜色</string>
+    <string name="color_on_light_summary">关闭后，浅色背景也用「深色背景」的颜色</string>
 
     <!-- Setup guide -->
     <string name="connecting_to_framework">正在连接 LSPosed…</string>
