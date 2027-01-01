@@ -196,11 +196,13 @@
     <string name="import_failed">فشل الاستيراد</string>
     <string name="root_manager_open_failed">تعذر فتح مدير root. افتحه بنفسك واسمح لتطبيق HyperGO</string>
     <string name="restarted_launcher">تمت إعادة التشغيل: ⁨%1$s⁩. إذا حدّثت الوحدة للتو، فأجرِ أيضًا إعادة تشغيل خفيفة للهاتف مرة واحدة</string>
-    <string name="restarted_scope">تمت إعادة التشغيل: ⁨%1$s⁩. الإعدادات الجديدة نشطة</string>
+    <string name="restarted_scope">تمت إعادة التشغيل: ⁨%1$s⁩</string>
+    <string name="restarted_works">لم تُكتشف مشكلات بعد إعادة التشغيل</string>
+    <string name="restarted_not_working">%1$s لا تعمل بعد إعادة التشغيل. السبب في سجل التشغيل</string>
     <string name="restarted_launcher_detail">⁨%1$s⁩. إذا حدّثت الوحدة للتو، فأجرِ أيضًا إعادة تشغيل خفيفة للهاتف مرة واحدة</string>
     <string name="port_range_error">يجب أن يكون المنفذ بين 1024 و65535</string>
     <string name="fixed_port_set_it_takes_effect">تم تعيين المنفذ على ⁨%1$s⁩. يسري مفعوله بعد تفعيل المنفذ الثابت</string>
-    <string name="launcher_native_fuse_file_cleared">تمت إعادة ضبط حماية المشغّل من الأعطال</string>
+    <string name="launcher_native_fuse_file_cleared">يمكن لـ HyperGO تعديل المشغّل مجددًا. يسري بعد إعادة تشغيل المشغّل</string>
     <string name="launcher_fuse_clear_failed">تعذرت إعادة الضبط. تأكد من منح صلاحيات root</string>
     <string name="cache_generation_raised_epoch_obfuscated_host">تم محو الذاكرة المؤقتة (الإصدار ⁨%1$s⁩). يعيد كل تطبيق إنشاءها عند تشغيله البارد التالي</string>
     <string name="running">جارٍ التنفيذ…</string>
@@ -1516,8 +1518,10 @@
     <string name="run_all_good_details">%1$s ميزة قيد الاستخدام</string>
     <string name="run_attention_count">%1$s تحتاج إلى انتباه</string>
     <string name="run_others_fine">البقية (%1$s) تعمل</string>
+    <string name="run_others_had_errors">واجهت %1$s أخطاء، والبقية (%2$s) تعمل</string>
     <string name="run_no_answer">متاح بعد إعادة التشغيل</string>
     <string name="run_no_answer_details">لا يزال النظام يشغّل إصدارًا أقدم من HyperGO، أو أن «إطار النظام» غير محدد في LSPosed</string>
+    <string name="run_inactive_details">يتوفر السجل بعد تفعيل الوحدة. الخطوات في الصفحة الرئيسية</string>
     <string name="run_attention">تحتاج إلى انتباه</string>
     <string name="run_apps">التطبيقات قيد التشغيل</string>
     <string name="run_apps_idle">غير مشغّلة</string>
@@ -1535,6 +1539,7 @@
     <string name="run_line_stopped">فشلت مرارًا فأُوقفت</string>
     <string name="run_line_none">غير موجودة في هذا الإصدار</string>
     <string name="run_line_failed">فشلت %1$s مرات وتولى النظام الأمر</string>
+    <string name="run_failed_to_start">فشل عند البدء، لذا لا تأثير له</string>
     <string name="run_why_stopped">فشلت هذه الميزة مرارًا فأوقفها HyperGO، وكل شيء الآن كما هو في النظام. ستُجرَّب مجددًا عند إعادة تشغيل %1$s.</string>
     <string name="run_why_none">يختلف %1$s عن الإصدارات التي يعرفها HyperGO، لذا لا تأثير لهذه الميزة. التطبيق نفسه يعمل كالمعتاد.</string>
     <string name="run_why_failed">تحدث أخطاء أحيانًا، وعندها يتصرف النظام كما لو لم يكن HyperGO موجودًا.</string>
@@ -1548,6 +1553,7 @@
     <string name="run_resume">السماح بالتشغيل</string>
     <string name="run_resumed">يسري بعد إعادة تشغيل %1$s</string>
     <string name="run_resumed_system">يسري بعد إعادة تشغيل الهاتف</string>
+    <string name="run_launcher_details">تعطّل المشغّل مرتين بعد بدء تشغيله مباشرة. توقف HyperGO عن تعديله ليظل قابلًا للاستخدام.</string>
     <string name="run_export">تصدير ملف التقرير</string>
     <string name="run_export_summary">ملف zip ترسله إلى المطوّر عند الإبلاغ عن مشكلة</string>
     <string name="run_export_device">الهاتف والإصدارات</string>
@@ -1855,6 +1861,9 @@
     <string name="status_add_scopes">إضافة النطاقات الناقصة</string>
     <string name="status_tripped">تم إيقاف ⁨%1$s⁩</string>
     <string name="status_tripped_details">فشلت عدة مرات\nعاد النظام إلى سلوكه الأصلي</string>
+    <string name="status_not_working">⁨%1$s⁩ لا تعمل</string>
+    <string name="status_not_working_details">قد يختلف النظام عما يعرفه HyperGO\nلا يتأثر أي شيء آخر</string>
+    <string name="page_may_not_work">قد لا يعمل شيء في هذه الصفحة</string>
     <string name="status_show_reason">عرض السبب</string>
     <string name="status_waiting">بانتظار إعادة التشغيل</string>
     <string name="status_waiting_details">تم تفعيل HyperGO في LSPosed\nأعد تشغيل الهاتف لتحميله</string>

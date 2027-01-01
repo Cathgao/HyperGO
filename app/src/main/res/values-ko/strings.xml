@@ -196,11 +196,13 @@
     <string name="import_failed">가져오기 실패</string>
     <string name="root_manager_open_failed">루트 관리자를 열 수 없습니다. 직접 열어 HyperGO를 허용하세요</string>
     <string name="restarted_launcher">재시작 완료: %1$s. 방금 모듈을 업데이트했다면 소프트 재부팅도 한 번 필요합니다</string>
-    <string name="restarted_scope">재시작 완료: %1$s. 새 설정이 적용되었습니다</string>
+    <string name="restarted_scope">재시작 완료: %1$s</string>
+    <string name="restarted_works">재시작 후 문제가 발견되지 않았습니다</string>
+    <string name="restarted_not_working">재시작 후 %1$s개가 적용되지 않았습니다. 원인은 실행 기록에 있습니다</string>
     <string name="restarted_launcher_detail">%1$s. 방금 모듈을 업데이트했다면 소프트 재부팅도 한 번 필요합니다</string>
     <string name="port_range_error">포트는 1024~65535 사이여야 합니다</string>
     <string name="fixed_port_set_it_takes_effect">포트 설정됨: %1$s. 고정 포트를 켜면 적용됩니다</string>
-    <string name="launcher_native_fuse_file_cleared">런처 비정상 종료 보호를 초기화했습니다</string>
+    <string name="launcher_native_fuse_file_cleared">다시 허용했습니다. 런처를 다시 시작하면 적용됩니다</string>
     <string name="launcher_fuse_clear_failed">초기화할 수 없습니다. 루트 권한이 부여되었는지 확인하세요</string>
     <string name="cache_generation_raised_epoch_obfuscated_host">캐시를 지웠습니다(버전 %1$s). 각 앱은 완전히 종료 후 다시 실행될 때 캐시를 새로 만듭니다</string>
     <string name="running">실행 중…</string>
@@ -1516,8 +1518,10 @@
     <string name="run_all_good_details">사용 중인 기능 %1$s개가 모두 적용됨</string>
     <string name="run_attention_count">확인 필요 %1$s개</string>
     <string name="run_others_fine">나머지 %1$s개는 정상</string>
+    <string name="run_others_had_errors">오류가 있었던 항목 %1$s개, 나머지 %2$s개는 정상</string>
     <string name="run_no_answer">휴대전화를 다시 시작하면 볼 수 있습니다</string>
     <string name="run_no_answer_details">시스템에서 이전 버전의 HyperGO가 실행 중이거나 LSPosed에서 ‘시스템 프레임워크’가 선택되지 않았습니다</string>
+    <string name="run_inactive_details">모듈이 활성화되면 볼 수 있습니다. 방법은 홈에 있습니다</string>
     <string name="run_attention">확인 필요</string>
     <string name="run_apps">실행 중인 앱</string>
     <string name="run_apps_idle">실행 중이 아닌 앱</string>
@@ -1535,6 +1539,7 @@
     <string name="run_line_stopped">오류가 계속되어 중지했습니다</string>
     <string name="run_line_none">이 버전에서 변경할 곳을 찾지 못했습니다</string>
     <string name="run_line_failed">오류 %1$s회, 당시에는 기본 동작</string>
+    <string name="run_failed_to_start">시작할 때 오류가 발생해 적용되지 않았습니다</string>
     <string name="run_why_stopped">오류가 계속되어 HyperGO가 이 기능을 중지했습니다. 지금은 시스템 기본 상태입니다. %1$s을(를) 다시 시작하면 다시 시도합니다.</string>
     <string name="run_why_none">설치된 %1$s이(가) 지원하는 버전과 달라 변경할 곳을 찾지 못했습니다. 앱 사용에는 영향이 없습니다.</string>
     <string name="run_why_failed">가끔 오류가 났습니다. 그때만 시스템 기본 동작을 했습니다.</string>
@@ -1548,6 +1553,7 @@
     <string name="run_resume">다시 실행</string>
     <string name="run_resumed">%1$s을(를) 다시 시작하면 적용됩니다</string>
     <string name="run_resumed_system">휴대전화를 다시 시작하면 적용됩니다</string>
+    <string name="run_launcher_details">런처가 시작 직후 두 번 비정상 종료되었습니다. 런처를 계속 쓸 수 있도록 HyperGO가 변경을 멈췄습니다.</string>
     <string name="run_export">보고서 내보내기</string>
     <string name="run_export_summary">문제를 신고할 때 개발자에게 보내는 zip 파일입니다</string>
     <string name="run_export_device">휴대전화와 버전</string>
@@ -1855,6 +1861,9 @@
     <string name="status_add_scopes">빠진 적용 범위 추가</string>
     <string name="status_tripped">%1$s개 꺼짐</string>
     <string name="status_tripped_details">여러 번 오류가 발생해\n시스템 기본 동작으로 되돌렸습니다</string>
+    <string name="status_not_working">%1$s개 적용 안 됨</string>
+    <string name="status_not_working_details">지원되는 시스템 버전과 다를 수 있습니다\n다른 기능에는 영향이 없습니다</string>
+    <string name="page_may_not_work">이 페이지에 적용되지 않은 기능이 있을 수 있습니다</string>
     <string name="status_show_reason">원인 보기</string>
     <string name="status_waiting">재부팅 필요</string>
     <string name="status_waiting_details">LSPosed에서 HyperGO가 활성화되었습니다\n휴대전화를 재부팅하면 실행됩니다</string>

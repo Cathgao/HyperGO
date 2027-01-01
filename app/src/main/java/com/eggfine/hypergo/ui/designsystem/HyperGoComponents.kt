@@ -779,16 +779,19 @@ fun HyperGoCard(
     }
 }
 
-/** Says what does not work on this phone. */
+/** Says what does not work on this phone, with a button where something can be done about it. */
 @Composable
-fun HyperGoNotice(title: String, summary: String) {
+fun HyperGoNotice(title: String, summary: String?, buttonText: String? = null, onClick: () -> Unit = {}) {
     when (LocalUiStyle.current) {
         UiStyle.MIUIX -> MiuixCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp),
             colors = MiuixCardDefaults.defaultColors(color = MiuixTheme.colorScheme.errorContainer)
-        ) { BasicComponent(title = title, summary = summary) }
+        ) {
+            if (buttonText == null) BasicComponent(title = title, summary = summary)
+            else HyperGoButtonItem(title = title, summary = summary, buttonText = buttonText, onButtonClick = onClick)
+        }
 
         UiStyle.NATIVE -> Surface(
             modifier = Modifier
@@ -797,9 +800,13 @@ fun HyperGoNotice(title: String, summary: String) {
             shape = RoundedCornerShape(16.dp),
             color = MaterialTheme.colorScheme.errorContainer
         ) {
-            Column(Modifier.padding(16.dp)) {
-                M3Text(title, style = MaterialTheme.typography.titleMedium)
-                M3Text(summary, style = MaterialTheme.typography.bodyMedium)
+            if (buttonText != null) {
+                HyperGoButtonItem(title = title, summary = summary, buttonText = buttonText, onButtonClick = onClick)
+            } else {
+                Column(Modifier.padding(16.dp)) {
+                    M3Text(title, style = MaterialTheme.typography.titleMedium)
+                    if (summary != null) M3Text(summary, style = MaterialTheme.typography.bodyMedium)
+                }
             }
         }
     }
