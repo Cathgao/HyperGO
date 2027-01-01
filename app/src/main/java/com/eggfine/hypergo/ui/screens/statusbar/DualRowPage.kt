@@ -402,26 +402,30 @@ private fun ZoneEditor(
                             .onGloballyPositioned { chips[item] = it.boundsInRoot() }
                             .alpha(if (dragged == item) 0.3f else 1f)
                             .pointerInput(item) {
+                                // A second finger on another chip does nothing, as there is one place for both.
                                 detectDragGesturesAfterLongPress(
                                     onDragStart = { offset ->
+                                        if (dragged != null) return@detectDragGesturesAfterLongPress
                                         dragged = item
                                         pointer = (chips[item]?.topLeft ?: Offset.Zero) + offset
                                         haptics.pickUp()
                                     },
                                     onDrag = { change, amount ->
                                         change.consume()
+                                        if (dragged != item) return@detectDragGesturesAfterLongPress
                                         val before = place
                                         pointer += amount
                                         if (place != null && place != before) haptics.step()
                                     },
                                     onDragEnd = {
+                                        if (dragged != item) return@detectDragGesturesAfterLongPress
                                         zoneAt(pointer)?.let {
                                             currentOnMove(item, it, indexAt(it, pointer))
                                             haptics.done()
                                         }
                                         dragged = null
                                     },
-                                    onDragCancel = { dragged = null }
+                                    onDragCancel = { if (dragged == item) dragged = null }
                                 )
                             }
                             .clickable { onSelect(item) }
