@@ -1575,7 +1575,7 @@
     <string name="run_export">보고서 내보내기</string>
     <string name="run_export_summary">문제를 신고할 때 개발자에게 보내는 zip 파일입니다. GitHub에 올리면 누구나 내려받을 수 있습니다</string>
     <string name="run_export_device">휴대전화와 버전</string>
-    <string name="run_export_device_summary">기종, 시스템, LSPosed, HyperGO</string>
+    <string name="run_export_device_summary">기종, 시스템, LSPosed, HyperGO, AOD 상태</string>
     <string name="run_export_modules">같은 앱을 바꾸는 다른 모듈</string>
     <string name="run_export_modules_summary">이름, 패키지 이름, 버전. 서로 충돌하는지 확인할 때 씁니다. 앱 목록을 읽는 권한이 필요합니다</string>
     <string name="run_export_settings">HyperGO 설정</string>

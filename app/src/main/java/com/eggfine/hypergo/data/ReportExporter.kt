@@ -65,7 +65,7 @@ object ReportExporter {
                 } else {
                     "没有选择带上"
                 }
-                add("summary.txt", summary(framework, reports, problems, modules, hasLog = log != null))
+                add("summary.txt", summary(framework, reports, problems, modules, AodState.read(context), hasLog = log != null))
                 add("settings.json", settings.toJson().toString(2))
                 add("results.json", "[" + SystemBridge.readReports().orEmpty().joinToString(",\n") + "]")
                 if (log != null) {
@@ -77,8 +77,8 @@ object ReportExporter {
         }.getOrNull()
     }
 
-    private fun summary(
-        framework: FrameworkStatus, reports: HookReports?, problems: List<String>, modules: String, hasLog: Boolean
+    internal fun summary(
+        framework: FrameworkStatus, reports: HookReports?, problems: List<String>, modules: String, aod: String, hasLog: Boolean
     ) = buildString {
         appendLine("HyperGO ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
         appendLine("手机：${DeviceInfo.model}（${Build.DEVICE}）")
@@ -88,6 +88,9 @@ object ReportExporter {
         appendLine("没勾选的作用域：${missing.joinToString().ifEmpty { "无" }}")
         appendLine("改同样应用的其他模块（装了不等于启用，没有图标和设置入口的看不到）：$modules")
         appendLine("日志：${if (hasLog) "有" else "无 Root，未包含"}")
+        appendLine()
+        appendLine("息屏状态（导出时系统里的值）")
+        appendLine(aod)
         appendLine()
         if (reports == null) {
             appendLine("system_server 没有应答：没勾选系统框架，或更新后还没重启手机。")

@@ -8,12 +8,12 @@ import com.eggfine.hypergo.data.FrameworkStatus
 object DeviceInfo {
     /** "Xiaomi 17 Pro" */
     val model: String by lazy {
-        property("ro.product.marketname").ifBlank { property("ro.product.odm.marketname") }.ifBlank { Build.MODEL }
+        property("ro.product.marketname").ifBlank { property("ro.product.odm.marketname") }.ifBlank { Build.MODEL.orEmpty() }
     }
 
     /** "OS4.0.6.0.XBLCNXM" */
     val osVersion: String by lazy {
-        property("ro.mi.os.version.incremental").ifBlank { property("ro.build.version.incremental") }.ifBlank { Build.DISPLAY }
+        property("ro.mi.os.version.incremental").ifBlank { property("ro.build.version.incremental") }.ifBlank { Build.DISPLAY.orEmpty() }
     }
 
     /** "LSPosed 2.2.3 (API 102)" */

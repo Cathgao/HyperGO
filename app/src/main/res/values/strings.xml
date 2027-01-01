@@ -1575,7 +1575,7 @@
     <string name="run_export">Export report file</string>
     <string name="run_export_summary">A zip file to send to the developer when you report a problem. Once it is on GitHub, anyone can download it</string>
     <string name="run_export_device">Phone and versions</string>
-    <string name="run_export_device_summary">Model, system, LSPosed, HyperGO</string>
+    <string name="run_export_device_summary">Model, system, LSPosed, HyperGO, state of the always-on display</string>
     <string name="run_export_modules">Other modules for the same apps</string>
     <string name="run_export_modules_summary">Name, package name and version, to see whether they get in each other’s way. Needs access to the list of apps</string>
     <string name="run_export_settings">Your HyperGO settings</string>
