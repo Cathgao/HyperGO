@@ -228,28 +228,10 @@ object PrefKeys {
     const val ISLAND_ALWAYS_ON_TOP_MARGIN_DP = "sb_island_always_on_top"
     const val ISLAND_TAP_FEEDBACK = "sb_island_tap_feedback"
 
-    const val GESTURE_SINGLE_TAP_ACTION = "sb_gesture_single" // TapAction ordinal
-    const val GESTURE_DOUBLE_TAP_ACTION = "sb_gesture_double" // TapAction ordinal
+    const val GESTURE_SINGLE_TAP_ACTION = "sb_gesture_single" // KeyAction.statusCode, or 0 and KeyTrigger.STATUS_TAP.key
+    const val GESTURE_DOUBLE_TAP_ACTION = "sb_gesture_double" // KeyAction.statusCode, or 0 and KeyTrigger.STATUS_DOUBLE_TAP.key
 
     const val REGION_SAMPLING_MODE = "sb_region_sampling" // 0=default, 1=forceOn, 2=forceOff
-}
-
-enum class StatusBarTapAction(val code: Int, @StringRes val labelRes: Int) {
-    DEFAULT(0, R.string.system_default_scroll_top),
-    NONE(1, R.string.no_action_disabled),
-    LOCK_SCREEN(2, R.string.lock_turn_off_screen),
-    SCREENSHOT(3, R.string.take_screenshot),
-    EXPAND_NOTIFICATIONS(4, R.string.open_notification_shade),
-    EXPAND_CONTROL_CENTER(5, R.string.open_control_center),
-    RECENTS(6, R.string.open_recents),
-    OPEN_MINI_FREEFORM(7, R.string.turn_current_app_into_floating_window),
-    XIAOAI(8, R.string.launch_super_xiaoai),
-    RECOGNIZE_SCREEN(9, R.string.taplus_screen_recognition),
-    SCROLL_TO_TOP(10, R.string.always_scroll_top);
-
-    companion object {
-        fun fromCode(code: Int): StatusBarTapAction = entries.firstOrNull { it.code == code } ?: DEFAULT
-    }
 }
 
 enum class BatteryTempSource(val code: Int, @StringRes val labelRes: Int) {
@@ -696,8 +678,8 @@ data class StatusBarConfig(
     /** Bounces and vibrates when the idle island is touched. */
     val islandTapFeedback: Boolean = true,
 
-    val gestureSingleTapAction: Int = StatusBarTapAction.DEFAULT.code,
-    val gestureDoubleTapAction: Int = StatusBarTapAction.DEFAULT.code,
+    val gestureSingleTap: KeyShortcut = KeyShortcut(),
+    val gestureDoubleTap: KeyShortcut = KeyShortcut(),
 
     val regionSamplingMode: Int = 0 // 0=default, 1=forceOn, 2=forceOff
 ) {
@@ -889,7 +871,7 @@ data class StatusBarConfig(
         if (leftContainerEnabled || compoundIconEnabled) count++
         if (islandUnlockWhitelist || islandUnlockMediaMiniWindow || hideStrongToast ||
             islandAlwaysOn ||
-            gestureSingleTapAction != 0 || gestureDoubleTapAction != 0 || regionSamplingMode != 0
+            gestureSingleTap.isSet || gestureDoubleTap.isSet || regionSamplingMode != 0
         ) count++
         return count
     }
@@ -1078,8 +1060,10 @@ data class StatusBarConfig(
         editor.putInt(PrefKeys.ISLAND_ALWAYS_ON_TOP_MARGIN_DP, islandAlwaysOnTopMarginDp)
         editor.putBoolean(PrefKeys.ISLAND_TAP_FEEDBACK, islandTapFeedback)
 
-        editor.putInt(PrefKeys.GESTURE_SINGLE_TAP_ACTION, gestureSingleTapAction)
-        editor.putInt(PrefKeys.GESTURE_DOUBLE_TAP_ACTION, gestureDoubleTapAction)
+        editor.putInt(PrefKeys.GESTURE_SINGLE_TAP_ACTION, gestureSingleTap.action.statusCode ?: 0)
+        editor.putString(KeyTrigger.STATUS_TAP.key, gestureSingleTap.statusBarText())
+        editor.putInt(PrefKeys.GESTURE_DOUBLE_TAP_ACTION, gestureDoubleTap.action.statusCode ?: 0)
+        editor.putString(KeyTrigger.STATUS_DOUBLE_TAP.key, gestureDoubleTap.statusBarText())
 
         editor.putInt(PrefKeys.REGION_SAMPLING_MODE, regionSamplingMode)
     }
@@ -1301,8 +1285,8 @@ data class StatusBarConfig(
                 islandAlwaysOnTopMarginDp = sp.getInt(PrefKeys.ISLAND_ALWAYS_ON_TOP_MARGIN_DP, 0).coerceIn(-6, 14),
                 islandTapFeedback = sp.getBoolean(PrefKeys.ISLAND_TAP_FEEDBACK, true),
 
-                gestureSingleTapAction = sp.getInt(PrefKeys.GESTURE_SINGLE_TAP_ACTION, 0).coerceIn(0, 10),
-                gestureDoubleTapAction = sp.getInt(PrefKeys.GESTURE_DOUBLE_TAP_ACTION, 0).coerceIn(0, 10),
+                gestureSingleTap = KeyTrigger.STATUS_TAP.readStatusBar(sp.getInt(PrefKeys.GESTURE_SINGLE_TAP_ACTION, 0), sp.getString(KeyTrigger.STATUS_TAP.key, "")),
+                gestureDoubleTap = KeyTrigger.STATUS_DOUBLE_TAP.readStatusBar(sp.getInt(PrefKeys.GESTURE_DOUBLE_TAP_ACTION, 0), sp.getString(KeyTrigger.STATUS_DOUBLE_TAP.key, "")),
 
                 regionSamplingMode = sp.getInt(PrefKeys.REGION_SAMPLING_MODE, 0).coerceIn(0, 2)
             ).run {

@@ -148,6 +148,9 @@ val SettingEntry.apps: Set<String>
         else -> scope.allPackages
     }
 
+/** Where the setting works with the value it has in [config]: some actions of System UI are left to the system. */
+internal fun SettingEntry.appsFor(config: ConfigSnapshot): Set<String> = if (needsSystem(config)) setOf(SYSTEM) + apps else apps
+
 /** What the pages need, compared with what the phone has and what is selected in LSPosed. */
 object SettingApps {
     /** One that works in several apps still does something without one of them. */
@@ -173,11 +176,11 @@ object SettingApps {
      */
     fun notSelected(page: HyperGoSubPage, config: ConfigSnapshot, installed: Set<String>, selected: Collection<String>): List<String> {
         val missing = SettingCatalog.onPage(page).filter { isInstalled(it, installed) }
-            .associateWith { entry -> entry.apps.filter { it in installed && !ModuleScopes.isSelected(it, selected) } }
+            .associateWith { entry -> entry.appsFor(config).filter { it in installed && !ModuleScopes.isSelected(it, selected) } }
         val inUse = missing.filterKeys { it.isActiveOn(page, config) }.values.flatten()
         return when {
             inUse.isNotEmpty() -> inUse
-            missing.all { (entry, apps) -> entry.apps.isNotEmpty() && apps.size == entry.apps.count { it in installed } } -> missing.values.flatten()
+            missing.all { (entry, apps) -> entry.apps.isNotEmpty() && apps.size == entry.appsFor(config).count { it in installed } } -> missing.values.flatten()
             else -> emptyList()
         }.distinct()
     }

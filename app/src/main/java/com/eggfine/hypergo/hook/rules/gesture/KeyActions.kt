@@ -1,5 +1,6 @@
 package com.eggfine.hypergo.hook.rules.gesture
 
+import android.app.KeyguardManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -22,13 +23,15 @@ import com.eggfine.hypergo.hook.core.KeyShortcut
 import com.eggfine.hypergo.hook.core.KeyTrigger
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import com.eggfine.hypergo.hook.core.SystemBridge
+import com.eggfine.hypergo.hook.core.shortcut
 import io.github.libxposed.api.XposedModule
 
 /**
- * Runs a [KeyAction] in `system_server`, for the AI key there and for the gesture bar in SystemUI.
+ * Runs a [KeyAction] in `system_server`, for the AI key there and for SystemUI, which cannot do all of them itself.
  *
  * Most of them are functions the system already has for its own keys: `ShortCutActionsUtils.triggerFunction(String
- * function, String action, Bundle, boolean haptics)` of `miui-services.jar`, HyperOS 4.0.6.0.
+ * function, String action, Bundle, boolean haptics)` of `miui-services.jar`, HyperOS 4.0.6.0
+ * and 4.0.10.0.
  */
 internal object KeyActions {
     private const val TX = 0x0048474B // "HGK"
@@ -71,8 +74,10 @@ internal object KeyActions {
         val identity = Binder.clearCallingIdentity()
         try {
             if (SYSTEM_UI_PACKAGE !in context.packageManager.getPackagesForUid(uid).orEmpty()) return false
-            val shortcut = config.system.gestureNav.shortcut(trigger)
-            val isKnown = config.moduleEnabled && shortcut.isSet
+            val shortcut = config.shortcut(trigger)
+            // An app that shows on the locked phone has the usual status bar above it.
+            val isLocked = context.getSystemService(KeyguardManager::class.java)?.isKeyguardLocked != false
+            val isKnown = config.moduleEnabled && shortcut.isPossible(isLocked)
             if (isKnown) handler.post { run(context, trigger, shortcut, haptics = false) }
             reply.writeNoException()
             reply.writeInt(if (isKnown) 1 else 0)
@@ -104,6 +109,7 @@ internal object KeyActions {
             ?.let { ReflectHelper.invokeStaticMethod(it, "getInstance", context) }
 
     private fun callSystem(context: Context, action: KeyAction, haptics: Boolean) {
+        val function = action.function ?: return
         val system = systemActions(context) ?: return
         val from = when (action) {
             KeyAction.XIAOAI_MEMORY -> FROM_AI_KEY
@@ -114,7 +120,7 @@ internal object KeyActions {
             HookLogger.warn(module, "method_missing", "method=triggerFunction")
             return
         }
-        val isDone = trigger.invoke(system, action.function, from, null, haptics)
+        val isDone = trigger.invoke(system, function, from, null, haptics)
         HookLogger.debug { "event=key_action action=$action result=$isDone" }
     }
 

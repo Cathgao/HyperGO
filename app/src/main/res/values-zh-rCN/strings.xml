@@ -218,7 +218,6 @@
     <string name="open_recents">打开最近任务</string>
     <string name="turn_current_app_into_floating_window">当前应用切换为小窗</string>
     <string name="launch_super_xiaoai">唤醒超级小爱</string>
-    <string name="taplus_screen_recognition">传送门 / 识屏</string>
     <string name="always_scroll_top">始终滚回顶部</string>
     <string name="follow_system_default">跟随系统默认</string>
     <string name="battery_icon_only">只显示图标</string>
@@ -2293,8 +2292,10 @@
     <string name="key_xiaoai_memory">小爱记忆</string>
     <string name="key_app">打开应用</string>
     <string name="key_command">执行命令</string>
+    <string name="key_more">更多动作…</string>
     <string name="key_app_which">要打开的应用</string>
     <string name="key_app_which_summary">选好之前保持系统默认</string>
+    <string name="key_app_which_none">选好之前不会执行动作</string>
     <string name="key_command_text">命令内容</string>
     <string name="key_command_text_summary">以 root 权限运行，最多 9 秒。只保存在这台手机上，不会随备份或分享带走</string>
     <string name="key_command_none">未填写</string>

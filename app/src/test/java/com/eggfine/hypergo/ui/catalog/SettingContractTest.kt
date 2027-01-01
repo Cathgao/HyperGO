@@ -5,6 +5,7 @@ import com.eggfine.hypergo.data.LightShape
 import com.eggfine.hypergo.data.MapPreferences
 import com.eggfine.hypergo.hook.core.CcLayout
 import com.eggfine.hypergo.hook.core.DeviceScene
+import com.eggfine.hypergo.hook.core.KeyShortcut
 import com.eggfine.hypergo.hook.core.MyDeviceConfig
 import com.eggfine.hypergo.hook.core.PrefKeys
 import com.eggfine.hypergo.hook.core.SavedLook
@@ -166,7 +167,7 @@ class SettingContractTest {
             if (Modifier.isStatic(field.modifiers) || field.name.endsWith("\$delegate")) continue
             field.isAccessible = true
             val value = field.get(config)
-            if (value != null && value !is Enum<*> && value.javaClass.name.startsWith("com.eggfine.")) putAll(properties(value))
+            if (value != null && value !is Enum<*> && value !is KeyShortcut && value.javaClass.name.startsWith("com.eggfine.")) putAll(properties(value))
             else put("${config.javaClass.simpleName}.${field.name}", value)
         }
     }
@@ -207,6 +208,8 @@ class SettingContractTest {
             "sb_icon_hide_cc" to "wifi",
             "mkt_hidden_tabs" to "game",
             "ncc_cc_layout" to CcLayout.STOCK.encode(),
+            "sb_gesture_single_action" to "FLASHLIGHT",
+            "sb_gesture_double_action" to "APP:com.a.b",
             "nav_mback_tap" to "HOME",
             "nav_mback_hold" to "HOME",
             "nav_key_bar_tap" to "APP:com.a.b",

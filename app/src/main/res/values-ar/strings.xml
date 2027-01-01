@@ -218,7 +218,6 @@
     <string name="open_recents">فتح التطبيقات الأخيرة</string>
     <string name="turn_current_app_into_floating_window">تحويل التطبيق الحالي إلى نافذة عائمة</string>
     <string name="launch_super_xiaoai">تشغيل Super XiaoAi</string>
-    <string name="taplus_screen_recognition">التعرف على الشاشة / Taplus</string>
     <string name="always_scroll_top">التمرير لأعلى دائمًا</string>
     <string name="follow_system_default">اتباع النظام</string>
     <string name="battery_icon_only">رمز البطارية فقط</string>
@@ -2293,8 +2292,10 @@
     <string name="key_xiaoai_memory">ذاكرة XiaoAi</string>
     <string name="key_app">فتح تطبيق</string>
     <string name="key_command">تنفيذ أمر</string>
+    <string name="key_more">المزيد من الإجراءات…</string>
     <string name="key_app_which">التطبيق المراد فتحه</string>
     <string name="key_app_which_summary">يبقى سلوك النظام كما هو حتى تختار تطبيقًا</string>
+    <string name="key_app_which_none">لا يحدث شيء حتى تختار تطبيقًا</string>
     <string name="key_command_text">الأمر</string>
     <string name="key_command_text_summary">يعمل بصلاحيات root لمدة 9 ثوانٍ كحد أقصى. يبقى على هذا الهاتف ولا يدخل في النسخ الاحتياطي أو المشاركة</string>
     <string name="key_command_none">غير محدد</string>

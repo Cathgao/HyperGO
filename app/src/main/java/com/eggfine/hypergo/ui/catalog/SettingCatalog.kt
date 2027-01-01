@@ -15,6 +15,7 @@ import com.eggfine.hypergo.hook.core.CcLayout
 import com.eggfine.hypergo.hook.core.ConnectAndAudioConfig
 import com.eggfine.hypergo.hook.core.GestureNavConfig
 import com.eggfine.hypergo.hook.core.KeyAction
+import com.eggfine.hypergo.hook.core.KeyShortcut
 import com.eggfine.hypergo.hook.core.KeyTrigger
 import com.eggfine.hypergo.hook.core.MediaProgress
 import com.eggfine.hypergo.hook.core.MobileTypeFontStyle
@@ -24,7 +25,6 @@ import com.eggfine.hypergo.hook.core.OneHandedConfig
 import com.eggfine.hypergo.hook.core.SignalIconStyle
 import com.eggfine.hypergo.hook.core.StatusBarCatalog
 import com.eggfine.hypergo.hook.core.StatusBarConfig
-import com.eggfine.hypergo.hook.core.StatusBarTapAction
 import com.eggfine.hypergo.hook.core.SystemModuleCatalog
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
 import com.eggfine.hypergo.hook.core.WifiIconStyle
@@ -161,7 +161,7 @@ object SettingCatalog {
                 entry.scope != null && entry.differs(before, current) -> entry.scope
                 else -> null
             }
-            val addedApps = if (added.isNotEmpty() && entry.isInUse(current)) entry.apps intersect added else emptySet()
+            val addedApps = if (added.isNotEmpty() && entry.isInUse(current)) entry.appsFor(current) intersect added else emptySet()
             for (each in setOfNotNull(scope) + addedApps.mapNotNull { entry.restartOf(it) }) grouped.getOrPut(each) { mutableListOf() } += entry
         }
         return grouped.entries.sortedBy { it.key.ordinal }.map { PendingChanges(it.key, it.value) }
@@ -614,12 +614,8 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
     }
 
     statusBar(HyperGoSubPage.TAP_GESTURES) {
-        entry(R.string.tap_empty_area, { gestureSingleTapAction }, { copy(gestureSingleTapAction = it) }) {
-            getString(StatusBarTapAction.fromCode(it).labelRes)
-        }
-        entry(R.string.double_tap_empty_area, { gestureDoubleTapAction }, { copy(gestureDoubleTapAction = it) }) {
-            getString(StatusBarTapAction.fromCode(it).labelRes)
-        }
+        shortcut(KeyTrigger.STATUS_TAP, { gestureSingleTap }, { copy(gestureSingleTap = it) })
+        shortcut(KeyTrigger.STATUS_DOUBLE_TAP, { gestureDoubleTap }, { copy(gestureDoubleTap = it) })
     }
 }
 
@@ -651,12 +647,13 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
     system(HyperGoSubPage.FLYME, null, { gestureNav }, { copy(gestureNav = it) }) {
         val bar = mapOf<HyperGoSubPage, (ConfigSnapshot) -> Boolean>(HyperGoSubPage.GESTURE_BAR to { true })
         switch(R.string.mback_title, { mBackEnabled }, { copy(mBackEnabled = it) }, alsoOn = bar)
+        val barWithMBack = mapOf<HyperGoSubPage, (ConfigSnapshot) -> Boolean>(HyperGoSubPage.GESTURE_BAR to { it.system.gestureNav.mBackEnabled })
         within(R.string.mback_title, { mBackEnabled }) {
-            entry(R.string.mback_tap, { mBackTap }, { copy(mBackTap = it) }, alsoOn = bar) { getString(it.labelRes) }
-            entry(R.string.mback_hold, { mBackHold }, { copy(mBackHold = it) }, alsoOn = bar) { getString(it.labelRes) }
-            switch(R.string.mback_haptics, { mBackHaptics }, { copy(mBackHaptics = it) }, alsoOn = bar)
-            entry(R.string.mback_width, { mBackWidth }, { copy(mBackWidth = it) }, alsoOn = bar) { "$it dp" }
-            entry(R.string.mback_time, { mBackHoldMs }, { copy(mBackHoldMs = it) }, alsoOn = bar) {
+            shortcut(KeyTrigger.MBACK_TAP, { mBackTap }, { copy(mBackTap = it) }, alsoOn = barWithMBack)
+            shortcut(KeyTrigger.MBACK_HOLD, { mBackHold }, { copy(mBackHold = it) }, alsoOn = barWithMBack)
+            switch(R.string.mback_haptics, { mBackHaptics }, { copy(mBackHaptics = it) }, alsoOn = barWithMBack)
+            entry(R.string.mback_width, { mBackWidth }, { copy(mBackWidth = it) }, alsoOn = barWithMBack) { "$it dp" }
+            entry(R.string.mback_time, { mBackHoldMs }, { copy(mBackHoldMs = it) }, alsoOn = barWithMBack) {
                 if (it == 0) getString(R.string.default_value) else "$it ms"
             }
         }
@@ -1360,7 +1357,18 @@ private fun MutableList<SettingEntry>.engineeringEntries() {
 
 private fun SettingSection<GestureNavConfig>.shortcut(trigger: KeyTrigger) =
     // mBack has rows with the same names on the page of the gesture bar.
-    entry(trigger.labelRes, { shortcut(trigger) }, { with(trigger, it) }, group = R.string.key_section.takeUnless { trigger.isAiKey }, personal = { if (it.app.isEmpty()) 0 else 1 }) { shortcut ->
-        val action = getString(shortcut.action.labelRes)
-        if (shortcut.action == KeyAction.APP && shortcut.app.isNotEmpty()) "$action ${shortcut.app}" else action
-    }
+    shortcut(trigger, { shortcut(trigger) }, { with(trigger, it) }, group = R.string.key_section.takeUnless { trigger.isAiKey })
+
+private fun <C> SettingSection<C>.shortcut(
+    trigger: KeyTrigger,
+    value: C.() -> KeyShortcut,
+    with: C.(KeyShortcut) -> C,
+    alsoOn: Map<HyperGoSubPage, (ConfigSnapshot) -> Boolean> = emptyMap(),
+    @StringRes group: Int? = null
+) = entry(
+    trigger.labelRes, value, with, alsoOn = alsoOn, group = group,
+    personal = { if (it.app.isEmpty()) 0 else 1 }, needsSystem = trigger::needsSystem
+) { shortcut ->
+    val action = getString(trigger.labelOf(shortcut.action))
+    if (shortcut.action == KeyAction.APP && shortcut.app.isNotEmpty()) "$action ${shortcut.app}" else action
+}

@@ -8,7 +8,11 @@ import com.eggfine.hypergo.data.RestartScope
 import com.eggfine.hypergo.data.RunningConfig
 import com.eggfine.hypergo.data.RunningTargetInfo
 import com.eggfine.hypergo.hook.HookRegistry
+import com.eggfine.hypergo.hook.core.GestureNavConfig
 import com.eggfine.hypergo.hook.core.HookStrategy
+import com.eggfine.hypergo.hook.core.KeyAction
+import com.eggfine.hypergo.hook.core.KeyShortcut
+import com.eggfine.hypergo.hook.core.KeyTrigger
 import com.eggfine.hypergo.hook.core.SystemModuleCatalog
 import com.eggfine.hypergo.ui.HyperGoSubPage
 import com.eggfine.hypergo.ui.HyperGoUiState
@@ -125,6 +129,33 @@ class SettingAppsTest {
     }
 
     @Test
+    fun `only the actions that are left to the system ask for it`() {
+        fun asks(page: HyperGoSubPage, selected: Set<String> = all - "system", change: ConfigSnapshot.() -> ConfigSnapshot) =
+            SettingApps.notSelected(page, with(change), all, selected)
+        fun tap(action: KeyAction): ConfigSnapshot.() -> ConfigSnapshot =
+            { copy(statusBar = statusBar.copy(gestureSingleTap = KeyShortcut(action))) }
+        fun nav(change: GestureNavConfig.() -> GestureNavConfig): ConfigSnapshot.() -> ConfigSnapshot =
+            { copy(system = system.copy(gestureNav = system.gestureNav.change())) }
+        assertEquals(listOf("system"), asks(HyperGoSubPage.TAP_GESTURES, change = tap(KeyAction.FLASHLIGHT)))
+        for (action in listOf(KeyAction.LOCK, KeyAction.XIAOAI, KeyAction.NONE, KeyAction.SCROLL_TO_TOP, KeyAction.DEFAULT, KeyAction.APP)) {
+            assertEquals("$action", emptyList<String>(), asks(HyperGoSubPage.TAP_GESTURES, change = tap(action)))
+        }
+        assertEquals(emptyList<String>(), asks(HyperGoSubPage.TAP_GESTURES, all, tap(KeyAction.FLASHLIGHT)))
+        assertEquals("the page needs System UI first", listOf("com.android.systemui"),
+            asks(HyperGoSubPage.TAP_GESTURES, all - "com.android.systemui", tap(KeyAction.DEFAULT)))
+
+        val camera = KeyShortcut(KeyAction.CAMERA)
+        for (page in listOf(HyperGoSubPage.FLYME, HyperGoSubPage.GESTURE_BAR)) {
+            assertEquals("$page", listOf("system"), asks(page, change = nav { copy(mBackEnabled = true, mBackHold = camera) }))
+            assertEquals("$page", emptyList<String>(), asks(page, change = nav { copy(mBackEnabled = true) }))
+            assertEquals("$page while mBack is off", emptyList<String>(), asks(page, change = nav { copy(mBackHold = camera) }))
+        }
+        assertEquals(listOf("system"), asks(HyperGoSubPage.GESTURE_BAR, change = nav { with(KeyTrigger.BAR_TAP, camera) }))
+        assertEquals("mBack has the bar", emptyList<String>(),
+            asks(HyperGoSubPage.GESTURE_BAR, change = nav { with(KeyTrigger.BAR_TAP, camera).copy(mBackEnabled = true) }))
+    }
+
+    @Test
     fun `settings in use wait for the restart of an app that was added`() {
         fun waiting(config: ConfigSnapshot, vararg added: String) =
             SettingCatalog.pending(config.system, systemUiHooked = true, config, added.toSet()).map { it.scope }
@@ -135,6 +166,9 @@ class SettingAppsTest {
         assertEquals(listOf(RestartScope.SYSTEM_UI), waiting(clock, "com.android.systemui"))
         val install = with { copy(system = system.copy(framework = system.framework.copy(corePatchAllowDowngrade = true))) }
         assertEquals(listOf(RestartScope.PHONE), waiting(install, "system"))
+        val flashlight = with { copy(statusBar = statusBar.copy(gestureSingleTap = KeyShortcut(KeyAction.FLASHLIGHT))) }
+        assertEquals(listOf(RestartScope.PHONE), waiting(flashlight, "system"))
+        assertEquals(emptyList<RestartScope>(), waiting(with { copy(statusBar = statusBar.copy(gestureSingleTap = KeyShortcut(KeyAction.LOCK))) }, "system"))
         // Settings that apply right away still need their app to start with HyperGO once.
         val channels = with { copy(system = system.copy(settingsStorage = system.settingsStorage.copy(moreChannelOptions = true))) }
         assertEquals(listOf(RestartScope.SETTINGS), waiting(channels, "com.android.settings"))
