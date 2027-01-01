@@ -152,6 +152,20 @@ class WirelessDebuggingTest {
     }
 
     @Test
+    fun `a port counts as changed by the user only when they changed it`() {
+        val phone = Phone(5555, hasRoot = true)
+        phone.wireless.refreshWirelessAdbState()
+        phone.finish()
+        assertEquals(open, framework)
+        assertFalse(state.value.hasChangedSettings)
+        phone.wireless.setFixedTcpPortEnabled(enabled = false, port = 5555)
+        phone.finish()
+        assertEquals(closed, framework)
+        assertTrue(state.value.hasChangedSettings)
+        assertTrue(prefs.hasChangedSettings)
+    }
+
+    @Test
     fun `it also asks while the port is still being closed`() {
         val phone = Phone(5555, hasRoot = true)
         phone.meanwhile = {

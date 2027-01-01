@@ -10,6 +10,7 @@ import android.graphics.ImageDecoder
 import android.graphics.Bitmap
 import android.app.Application
 import android.content.Context
+import android.content.SharedPreferences
 import android.net.Uri
 import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
@@ -129,7 +130,12 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     private val news = ProjectNews(application, viewModelScope, localState, prefs)
     private val sharing = ShareActions(application, viewModelScope, localState, prefs, ::openSubPage, ::showMessage)
 
+    /** The wallpaper keeps its own settings. This needs a place here, as they do not hold on to who listens. */
+    private val aliveListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> noteAliveSettings() }
+
     init {
+        noteAliveSettings()
+        alive.listen(aliveListener)
         news.findDownloadedUpdate()
         news.checkForUpdate()
         viewModelScope.launch {
@@ -519,6 +525,12 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    private fun noteAliveSettings() {
+        if (localState.value.hasChangedSettings || !alive.isUsed) return
+        prefs.hasChangedSettings = true
+        localState.value = localState.value.copy(hasChangedSettings = true)
+    }
+
     /** Remembers when settings that need a restart changed, see [noticeRestarts]. */
     private fun noteChanges(before: SystemModulesConfig, after: SystemModulesConfig) {
         if (before != after) runningStore.noteChange(SettingCatalog.changedScopes(before, after))
@@ -559,6 +571,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     }
 
     override fun onCleared() {
+        alive.ignore(aliveListener)
         finishSaving()
     }
 
