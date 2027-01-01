@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import com.eggfine.hypergo.alive.scene.PhotoSetup
 import com.eggfine.hypergo.alive.scene.WordSetup
+import com.eggfine.hypergo.ui.share.undoItems
 import java.io.File
 import java.time.LocalDateTime
 
@@ -81,11 +82,23 @@ class AliveSettings private constructor(context: Context) {
     /** Everything that is chosen here, for a backup or to take a change back. */
     fun saved(): Map<String, Any> = prefs.all.filterKeys { it in KINDS }.mapNotNull { (key, value) -> value?.let { key to it } }.toMap()
 
-    /** Goes back to [before] where nothing but [after] has been there since. */
-    fun undo(before: Map<String, Any>, after: Map<String, Any>) {
-        if (before == after) return
+    /** What [undo] would store, by key; `null` stands for nothing. */
+    fun undone(before: Map<String, Any>, after: Map<String, Any>): Map<String, Any?> {
+        if (before == after) return emptyMap()
         val now = saved()
         val back = (before.keys + after.keys).filter { before[it] != after[it] && now[it] == after[it] }.associateWith { before[it] }
+        if (before[DESIGNS] == after[DESIGNS] || DESIGNS in back) return back
+        // What was made since stays, next to what was there before.
+        fun read(from: Map<String, Any>) = AliveDesignText.read(from[DESIGNS] as? String ?: "")
+        val designs = undoItems(read(before), read(after), read(now), AliveDesign.MAX_STORED) { it.id } ?: return back
+        return if (designs == read(now)) back else back + (DESIGNS to AliveDesignText.write(designs))
+    }
+
+    /** Goes back to [before] where nothing but [after] has been there since. */
+    fun undo(before: Map<String, Any>, after: Map<String, Any>) {
+        val back = undone(before, after)
+        if (back.isEmpty()) return
+        val now = saved()
         val kept = AliveDesignText.read((if (DESIGNS in back) back[DESIGNS] else now[DESIGNS]) as? String ?: "")
         change {
             back.forEach { (key, value) -> put(key, value) }

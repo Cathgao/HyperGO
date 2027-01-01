@@ -409,11 +409,17 @@
     <string name="framework_unbound">未连接</string>
     <string name="state_off_closed">关闭</string>
     <string name="backup_and_reset">备份与重置</string>
+    <string name="before_big_change">恢复到上次大改之前</string>
+    <string name="before_preset">%1$s，应用「%2$s」之前</string>
+    <string name="before_import">%1$s，导入配置之前</string>
+    <string name="before_reset_status_bar">%1$s，重置状态栏设置之前</string>
+    <string name="before_reset_all">%1$s，重置全部设置之前</string>
     <string name="reset_status_bar_settings">重置状态栏设置</string>
     <string name="reset_all_settings">重置全部设置</string>
     <string name="reset_status_bar_message">状态栏的所有设置都会恢复默认值，并立即生效。</string>
     <string name="reset">重置</string>
     <string name="reset_all_message">状态栏、系统和应用的所有功能设置都会恢复默认值。「我的设备」里保存的模板、你做的光效和 Alive 壁纸、导入过的字体和图片都会保留。</string>
+    <string name="reset_can_be_restored">现在的设置会自动留一份，直到下次大改。之后可以在「备份与重置」里恢复。</string>
     <string name="reset_all">全部重置</string>
 
     <!-- About screen -->
@@ -1630,10 +1636,12 @@
     <string name="import_change">%1$s → %2$s</string>
     <string name="import_button">导入 %1$s 项</string>
     <string name="apply_button">应用 %1$s 项</string>
+    <string name="restore_button">恢复 %1$s 项</string>
     <string name="import_excluded_icons">不移到左侧的图标</string>
     <string name="import_light_room">还可添加 %1$d 个光效，已选 %2$d 个。请取消勾选超出数量的光效后再导入。</string>
     <string name="import_others">HyperGO 的外观和其他应用设置</string>
     <string name="import_done">已导入 %1$s 项</string>
+    <string name="big_change_restored">已恢复 %1$s 项</string>
     <string name="log_search">搜索日志</string>
     <string name="log_filter_all">全部</string>
     <string name="log_filter_warnings">警告和错误</string>

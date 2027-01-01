@@ -409,11 +409,17 @@
     <string name="framework_unbound">Non connecté</string>
     <string name="state_off_closed">Désactivé</string>
     <string name="backup_and_reset">Sauvegarde et réinitialisation</string>
+    <string name="before_big_change">Revenir avant la dernière grande modification</string>
+    <string name="before_preset">%1$s, avant d’appliquer « %2$s »</string>
+    <string name="before_import">%1$s, avant d’importer des réglages</string>
+    <string name="before_reset_status_bar">%1$s, avant de réinitialiser la barre d’état</string>
+    <string name="before_reset_all">%1$s, avant de tout réinitialiser</string>
     <string name="reset_status_bar_settings">Réinitialiser la barre d’état</string>
     <string name="reset_all_settings">Réinitialiser tous les paramètres</string>
     <string name="reset_status_bar_message">Toutes les options de la barre d’état reviendront immédiatement à leur valeur par défaut.</string>
     <string name="reset">Réinitialiser</string>
     <string name="reset_all_message">Toutes les options de la barre d’état, du système et des applis reviendront à leur valeur par défaut. Vos modèles « Mon appareil », vos lumières et fonds d’écran Alive, ainsi que les polices et images importées sont conservés.</string>
+    <string name="reset_can_be_restored">Vos réglages actuels sont conservés jusqu’à la prochaine grande modification. Vous pourrez y revenir dans « Sauvegarde et réinitialisation ».</string>
     <string name="reset_all">Tout réinitialiser</string>
 
     <!-- About screen -->
@@ -1630,10 +1636,12 @@
     <string name="import_change">%1$s → %2$s</string>
     <string name="import_button">Importer %1$s</string>
     <string name="apply_button">Appliquer %1$s</string>
+    <string name="restore_button">Rétablir %1$s</string>
     <string name="import_excluded_icons">Icônes exclues du côté gauche</string>
     <string name="import_light_room">Vous pouvez encore ajouter %1$d effets lumineux. Vous en avez sélectionné %2$d. Désélectionnez les effets en trop avant l’importation.</string>
     <string name="import_others">Apparence et autres réglages de l’app</string>
     <string name="import_done">%1$s importés</string>
+    <string name="big_change_restored">%1$s réglages rétablis</string>
     <string name="log_search">Rechercher dans le journal</string>
     <string name="log_filter_all">Tout</string>
     <string name="log_filter_warnings">Avertissements</string>

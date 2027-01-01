@@ -193,7 +193,14 @@ fun ImportSettingsPage(
         contentPadding = contentPadding,
         buttons = {
             HyperGoDialogButton(
-                text = stringResource(if (draft.preset != null) R.string.apply_button else R.string.import_button, draft.count),
+                text = stringResource(
+                    when {
+                        draft.bigChange != null -> R.string.restore_button
+                        draft.preset != null -> R.string.apply_button
+                        else -> R.string.import_button
+                    },
+                    draft.count
+                ),
                 onClick = { if (risks.isEmpty()) onImport() else asksAboutRisks = true },
                 isPrimary = true,
                 enabled = draft.count > 0 && draft.selectedLights.size <= room && draft.selectedWallpapers.size <= space,
@@ -206,7 +213,7 @@ fun ImportSettingsPage(
                 HyperGoCard {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         val colors = LocalHyperGoColors.current
-                        val title = draft.name.ifEmpty {
+                        val title = draft.bigChange?.describe(context) ?: draft.name.ifEmpty {
                             stringResource(draft.preset?.titleRes ?: if (draft.isBackup) R.string.full_backup else R.string.import_untitled)
                         }
                         PageText(title, colors.primaryText, 18.sp)
@@ -218,7 +225,7 @@ fun ImportSettingsPage(
                             if (draft.selectedWallpapers.size > space) stringResource(R.string.import_wallpaper_room, space, draft.selectedWallpapers.size) else null,
                             draft.unknownCount.takeIf { it > 0 }?.let { stringResource(R.string.import_newer, it) },
                             draft.skippedCount.takeIf { it > 0 }?.let { stringResource(R.string.import_damaged, it) },
-                            stringResource(R.string.share_without_files).takeIf { Sharing.needsFiles(draft.imported) && !Sharing.needsFiles(draft.current) }
+                            stringResource(R.string.share_without_files).takeIf { draft.bigChange == null && Sharing.needsFiles(draft.imported) && !Sharing.needsFiles(draft.current) }
                         )
                         PageText(lines.joinToString("\n"), colors.secondaryText, 14.sp)
                     }
@@ -241,12 +248,13 @@ fun ImportSettingsPage(
                     config = draft.imported,
                     selected = draft.selected,
                     isOpenAtFirst = draft.preset != null || pages.size <= 6,
+                    isOwn = draft.bigChange != null,
                     onSelect = { selected, _ -> onChange(draft.copy(selected = selected)) }
                 ) { entry ->
                     val change = stringResource(
                         R.string.import_change, entry.valueText(resources, draft.current), entry.valueText(resources, draft.imported)
                     )
-                    SettingRow(entry, change, draft.imported)
+                    SettingRow(entry, change, draft.imported, isOwn = draft.bigChange != null)
                 }
             }
             if (draft.lights.isNotEmpty()) item(key = "lights") {
@@ -357,6 +365,8 @@ private fun SettingGroup(
     config: ConfigSnapshot,
     selected: Set<SettingEntry>,
     isOpenAtFirst: Boolean,
+    /** Whether the user had all of them like that before, so that none has to be looked at. */
+    isOwn: Boolean = false,
     onSelect: (Set<SettingEntry>, Boolean) -> Unit,
     row: @Composable (SettingEntry) -> Unit
 ) {
@@ -380,7 +390,7 @@ private fun SettingGroup(
             CheckMark(
                 state,
                 Modifier.triStateToggleable(state, role = Role.Checkbox) {
-                    val plain = entries.filter { Sharing.isPlain(it, config) }
+                    val plain = entries.filter { isOwn || Sharing.isPlain(it, config) }
                     if (plain.isEmpty()) isOpen = true
                     onSelect(if (count > 0) selected - entries.toSet() else selected + plain, count == 0 && plain.isNotEmpty())
                 }
@@ -403,7 +413,7 @@ private fun SettingGroup(
 }
 
 @Composable
-private fun SettingRow(entry: SettingEntry, value: String, config: ConfigSnapshot) {
+private fun SettingRow(entry: SettingEntry, value: String, config: ConfigSnapshot, isOwn: Boolean = false) {
     val colors = LocalHyperGoColors.current
     val isRisky = remember(entry, config) { Sharing.riskOf(entry, config) != null }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -413,7 +423,7 @@ private fun SettingRow(entry: SettingEntry, value: String, config: ConfigSnapsho
         }
         if (isRisky) {
             Tag(stringResource(R.string.share_tag_risky), Tone.BAD)
-        } else if (Sharing.isPersonal(entry, config)) {
+        } else if (!isOwn && Sharing.isPersonal(entry, config)) {
             Tag(stringResource(R.string.share_tag_personal), Tone.WARNING)
         }
     }

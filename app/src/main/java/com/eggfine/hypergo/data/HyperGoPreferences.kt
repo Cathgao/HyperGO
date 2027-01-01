@@ -335,7 +335,7 @@ class HyperGoPreferences private constructor(private val localPrefs: SharedPrefe
         private const val KEY_GLASS_EFFECT = "glass_light_effect"
         private const val KEY_GLASS_LIGHT = "glass_custom_light"
         private const val KEY_CLASSIC_LIGHT = "classic_custom_light"
-        private const val KEY_LIGHTS = "custom_lights"
+        internal const val KEY_LIGHTS = "custom_lights"
         private const val KEY_CLASSIC_EFFECT = "classic_light_effect"
         private const val KEY_CLASSIC_AREA = "classic_light_area"
         private const val KEY_UPDATE_CHECK = "update_check_enabled"

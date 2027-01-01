@@ -61,6 +61,7 @@ import com.eggfine.hypergo.ui.share.SharePicture
 import com.eggfine.hypergo.ui.share.SharedFiles
 import com.eggfine.hypergo.ui.share.Sharing
 import com.eggfine.hypergo.ui.share.reportSettings
+import com.eggfine.hypergo.ui.share.toValues
 import com.eggfine.hypergo.ui.share.undoLights
 import com.eggfine.hypergo.utils.WifiStaticIpState
 import com.eggfine.hypergo.utils.WirelessAdbActionResult
@@ -88,6 +89,7 @@ internal fun Context.nameOf(packageName: String): String = runCatching {
 class HyperGoViewModel(application: Application) : AndroidViewModel(application) {
     private val prefs = HyperGoPreferences(application)
     private val runningStore = RunningConfigStore(application)
+    private val bigChanges = BigChangeStore(application)
 
     private val localState = MutableStateFlow(
         HyperGoUiState(
@@ -115,6 +117,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
             },
             unsupportedPages = if (ModuleScopes.hasRearDisplay) emptySet() else setOf(HyperGoSubPage.REAR_DISPLAY),
             pinned = prefs.pinnedKeys.mapNotNull(PinnedItem::fromKey),
+            bigChange = bigChanges.last,
             recentPages = prefs.recentPageNames.mapNotNull { name -> HomeCategory.shortcutPages.firstOrNull { it.name == name } }
         ).let { it.copy(running = runningStore.load(it.system, it.moduleEnabled)) }
     )
@@ -575,11 +578,30 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
 
     private val alive get() = AliveSettings.of(getApplication())
 
-    /** Runs [change] and offers to undo it. */
-    private fun undoable(message: String, keepsEdits: Boolean = true, change: () -> Unit) {
+    /** All that is stored, by key, and what is only about to be, see [save]. */
+    private fun storedNow(): BackupContent {
+        val state = localState.value
+        val values = prefs.readAllLocalPrefsSnapshot().filterKeys { !BackupAndRestoreHelper.isInternal(it) }.mapNotNull { (key, value) -> value?.let { key to it } }
+        val switches = mapOf(PrefKeys.MODULE_ENABLED to state.moduleEnabled, PrefKeys.DEBUG_LOG_ENABLED to state.debugLogEnabled)
+        return BackupContent(values.toMap() + state.config.toValues() + switches, 0L, alive.saved())
+    }
+
+    private fun keepBigChange(change: BigChange?) {
+        bigChanges.last = change
+        localState.value = localState.value.copy(bigChange = change)
+    }
+
+    /** Runs [change] and offers to undo it. One of a [kind] can also be taken back later, until the next one. */
+    private fun undoable(
+        message: String, keepsEdits: Boolean = true, kind: BigChange.Kind? = null, preset: HyperGoPreset? = null, change: () -> Unit
+    ) {
         val before = localState.value
         val aliveBefore = alive.saved()
+        val storedBefore = if (kind != null) storedNow() else null
         change()
+        if (kind != null && storedBefore != null && (localState.value != before || alive.saved() != aliveBefore)) {
+            keepBigChange(BigChange.of(kind, preset, System.currentTimeMillis(), storedBefore, storedNow(), before.config.toValues().keys))
+        }
         val after = localState.value
         val aliveAfter = alive.saved()
         if (after == before && aliveAfter == aliveBefore) {
@@ -595,7 +617,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
      * For a [change] on a page that overwrites a whole block the user may have arranged, like a preset or what was copied.
      * Undo brings that block back as it was, even if it was edited since, and leaves all other settings alone.
      */
-    fun replace(message: String, change: () -> Unit) = undoable(message, keepsEdits = false, change)
+    fun replace(message: String, change: () -> Unit) = undoable(message, keepsEdits = false, change = change)
 
     /** Takes the place of the message about the import, reset or undo that changed the port, so it offers the same undo. */
     private fun showPortFailure(result: WirelessAdbActionResult) {
@@ -639,6 +661,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         revert({ moduleEnabled }, ::setModuleEnabled)
         revert({ debugLogEnabled }, ::setDebugLogEnabled)
         revert({ festiveEnabled }, ::setFestiveEnabled)
+        revert({ bigChange }, ::keepBigChange)
         restore(undoConfig(before.config, after.config, current.config, point.keepsEdits))
         syncLauncherIcon()
         val hasMore = undoHistory.newestId != null
@@ -682,11 +705,11 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         showMessage(msg)
     }
 
-    fun resetStatusBarConfig() = undoable(HyperGoApp.str(R.string.status_bar_settings_reset)) {
+    fun resetStatusBarConfig() = undoable(HyperGoApp.str(R.string.status_bar_settings_reset), kind = BigChange.Kind.RESET_STATUS_BAR) {
         store(statusBar = SettingCatalog.resetAll(localState.value.config).statusBar)
     }
 
-    fun resetAllConfig() = undoable(HyperGoApp.str(R.string.all_module_settings_restored_defaults)) {
+    fun resetAllConfig() = undoable(HyperGoApp.str(R.string.all_module_settings_restored_defaults), kind = BigChange.Kind.RESET_ALL) {
         setModuleEnabled(true)
         setDebugLogEnabled(false)
         restore(SettingCatalog.resetAll(localState.value.config))
@@ -717,6 +740,18 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
 
     // endregion
 
+    /** Shows what would go back to how it was before the last big change. */
+    fun openBigChange() {
+        val draft = localState.value.bigChange?.let(::previewOf)
+        if (draft != null && draft.availableCount > 0) return sharing.openImport(draft)
+        keepBigChange(null)
+        showMessage(HyperGoApp.str(R.string.import_same))
+    }
+
+    private fun previewOf(change: BigChange): ImportDraft? = change.read()?.let { (before, after) ->
+        Sharing.preview(change, before, after, localState.value.config, storedNow().values, alive.undone(before.alive, after.alive).keys)
+    }
+
     /** Takes over what is selected. The risks in it were confirmed on the page. */
     fun applyImport() {
         val draft = localState.value.importDraft ?: return
@@ -744,24 +779,39 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         }
         for (risk in draft.risks) prefs.acceptRisk(risk.name)
         finishSaving()
-        val message = draft.preset?.let { HyperGoApp.str(R.string.preset_applied, HyperGoApp.str(it.titleRes)) }
-            ?: HyperGoApp.str(R.string.import_done, count)
-        undoable(message) {
+        val earlier = draft.bigChange
+        val message = when {
+            earlier != null -> HyperGoApp.str(R.string.big_change_restored, count)
+            draft.preset != null -> HyperGoApp.str(R.string.preset_applied, HyperGoApp.str(draft.preset.titleRes))
+            else -> HyperGoApp.str(R.string.import_done, count)
+        }
+        val kind = when {
+            earlier != null -> null
+            draft.preset != null -> BigChange.Kind.PRESET
+            else -> BigChange.Kind.IMPORT
+        }
+        undoable(message, kind = kind, preset = draft.preset) {
             val before = current.system.framework
             if (others != null) restoreOthers(others)
             store(result.statusBar, result.system)
             if (lights.isNotEmpty()) storeLights(current.lights + lights)
-            if (draft.selectedAlive.isNotEmpty()) alive.restore(draft.selectedAlive)
+            if (draft.selectedAlive.isNotEmpty()) {
+                if (earlier == null) alive.restore(draft.selectedAlive) else earlier.read()?.let { (before, after) -> alive.undo(before.alive, after.alive) }
+            }
             alive.add(wallpapers)
             syncLauncherIcon()
             wireless.syncFixedPort(before)
+            // Something may have been left out, to go back to later.
+            if (earlier != null && previewOf(earlier)?.availableCount == 0) keepBigChange(null)
         }
         navigateBack()
     }
 
     /** The part of a backup that is no setting of a page. */
     private fun restoreOthers(backup: BackupContent) {
+        val wasEnabled = localState.value.moduleEnabled
         BackupAndRestoreHelper.apply(prefs, backup)
+        if (prefs.moduleEnabled != wasEnabled) runningStore.noteChange(RestartScope.entries)
         localState.value = localState.value.copy(
             appearance = prefs.readAppearance(),
             lights = prefs.lights,

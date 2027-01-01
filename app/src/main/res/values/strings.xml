@@ -409,11 +409,17 @@
     <string name="framework_unbound">Not connected</string>
     <string name="state_off_closed">Off</string>
     <string name="backup_and_reset">Backup and reset</string>
+    <string name="before_big_change">Go back to before the last big change</string>
+    <string name="before_preset">%1$s, before applying “%2$s”</string>
+    <string name="before_import">%1$s, before importing settings</string>
+    <string name="before_reset_status_bar">%1$s, before resetting the status bar settings</string>
+    <string name="before_reset_all">%1$s, before resetting all settings</string>
     <string name="reset_status_bar_settings">Reset status bar settings</string>
     <string name="reset_all_settings">Reset all settings</string>
     <string name="reset_status_bar_message">All status bar settings go back to their defaults right away.</string>
     <string name="reset">Reset</string>
     <string name="reset_all_message">All status bar, system and app settings go back to their defaults. Your “My device” templates, your lights and Alive wallpapers, and the fonts and pictures you imported are kept.</string>
+    <string name="reset_can_be_restored">Your settings from now are kept until the next big change. You can go back to them under “Backup and reset”.</string>
     <string name="reset_all">Reset all</string>
 
     <!-- About screen -->
@@ -1630,10 +1636,12 @@
     <string name="import_change">%1$s → %2$s</string>
     <string name="import_button">Import %1$s</string>
     <string name="apply_button">Apply %1$s</string>
+    <string name="restore_button">Restore %1$s</string>
     <string name="import_excluded_icons">Icons excluded from the left side</string>
     <string name="import_light_room">Room for %1$d more lights. You selected %2$d. Deselect any extras before importing.</string>
     <string name="import_others">Appearance and other settings of the app</string>
     <string name="import_done">Imported %1$s settings</string>
+    <string name="big_change_restored">Restored %1$s settings</string>
     <string name="log_search">Search the log</string>
     <string name="log_filter_all">All</string>
     <string name="log_filter_warnings">Warnings</string>

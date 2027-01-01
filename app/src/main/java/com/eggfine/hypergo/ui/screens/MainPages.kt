@@ -185,6 +185,7 @@ internal fun MainPages(
                 onExportBackup = onExportBackup,
                 onShareSettings = { viewModel.openShare(null) },
                 onImportBackup = onImportBackup,
+                onOpenBigChange = viewModel::openBigChange,
                 onResetStatusBarConfig = viewModel::resetStatusBarConfig,
                 onResetAllConfig = viewModel::resetAllConfig
             )

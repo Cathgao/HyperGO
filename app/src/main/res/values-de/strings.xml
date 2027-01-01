@@ -409,11 +409,17 @@
     <string name="framework_unbound">Nicht verbunden</string>
     <string name="state_off_closed">Aus</string>
     <string name="backup_and_reset">Sichern und zurücksetzen</string>
+    <string name="before_big_change">Zurück vor die letzte große Änderung</string>
+    <string name="before_preset">%1$s, vor dem Anwenden von „%2$s“</string>
+    <string name="before_import">%1$s, vor dem Importieren von Einstellungen</string>
+    <string name="before_reset_status_bar">%1$s, vor dem Zurücksetzen der Statusleiste</string>
+    <string name="before_reset_all">%1$s, vor dem Zurücksetzen aller Einstellungen</string>
     <string name="reset_status_bar_settings">Statusleiste zurücksetzen</string>
     <string name="reset_all_settings">Alle Einstellungen zurücksetzen</string>
     <string name="reset_status_bar_message">Alle Einstellungen der Statusleiste werden sofort auf die Standardwerte zurückgesetzt.</string>
     <string name="reset">Zurücksetzen</string>
     <string name="reset_all_message">Alle Einstellungen für Statusleiste, System und Apps werden auf die Standardwerte zurückgesetzt. Deine Vorlagen für „Mein Gerät“, deine Lichter und Alive-Hintergründe sowie importierte Schriften und Bilder bleiben erhalten.</string>
+    <string name="reset_can_be_restored">Deine jetzigen Einstellungen bleiben bis zur nächsten großen Änderung gespeichert. Unter „Sichern und zurücksetzen“ kannst du zu ihnen zurück.</string>
     <string name="reset_all">Alle zurücksetzen</string>
 
     <!-- About screen -->
@@ -1630,10 +1636,12 @@
     <string name="import_change">%1$s → %2$s</string>
     <string name="import_button">%1$s importieren</string>
     <string name="apply_button">%1$s anwenden</string>
+    <string name="restore_button">%1$s wiederherstellen</string>
     <string name="import_excluded_icons">Nicht nach links verschobene Symbole</string>
     <string name="import_light_room">Noch Platz für %1$d Lichteffekte. Aktuell ausgewählt sind %2$d. Entferne vor dem Import überzählige Auswahlen.</string>
     <string name="import_others">Aussehen und weitere App-Einstellungen</string>
     <string name="import_done">%1$s importiert</string>
+    <string name="big_change_restored">%1$s Einstellungen wiederhergestellt</string>
     <string name="log_search">Protokoll durchsuchen</string>
     <string name="log_filter_all">Alle</string>
     <string name="log_filter_warnings">Warnungen</string>

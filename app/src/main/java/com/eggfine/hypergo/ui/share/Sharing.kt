@@ -4,6 +4,8 @@ import androidx.annotation.StringRes
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.alive.AliveDesign
 import com.eggfine.hypergo.data.BackupContent
+import com.eggfine.hypergo.data.CustomLightCodec
+import com.eggfine.hypergo.data.HyperGoPreferences
 import com.eggfine.hypergo.data.CustomLight
 import com.eggfine.hypergo.hook.core.FusedIconStyle
 import com.eggfine.hypergo.hook.core.KeyTrigger
@@ -11,6 +13,7 @@ import com.eggfine.hypergo.hook.core.MobileTypeFontStyle
 import com.eggfine.hypergo.hook.core.MyDeviceConfig
 import com.eggfine.hypergo.hook.core.SignalIconStyle
 import com.eggfine.hypergo.hook.core.WifiIconStyle
+import com.eggfine.hypergo.ui.BigChange
 import com.eggfine.hypergo.ui.HyperGoPreset
 import com.eggfine.hypergo.ui.HyperGoSubPage
 import com.eggfine.hypergo.ui.catalog.ConfigSnapshot
@@ -134,7 +137,7 @@ object Sharing {
     fun preview(backup: BackupContent, current: ConfigSnapshot, local: Map<String, Any?> = emptyMap(), aliveDiffers: Boolean = false): ImportDraft {
         val own = current.toValues()
         val values = upgraded(KeyTrigger.withStatusBarTexts(backup.values))
-        val imported = configOf(own + values.filterKeys { it in own }).keepFilesOf(current)
+        val imported = settingsIn(values, own).keepFilesOf(current)
         val changes = SettingCatalog.backupEntries.filter { it.differs(current, imported) }
         val others = values.filter { (key, value) -> key !in own && local[key] != value }
         return ImportDraft(
@@ -151,6 +154,49 @@ object Sharing {
             alive = if (aliveDiffers) backup.alive else emptyMap(),
             withAlive = aliveDiffers,
             skippedCount = backup.skipped
+        )
+    }
+
+    /** The settings in [values], and where it has none those in [own]. */
+    private fun settingsIn(values: Map<String, Any>, own: Map<String, Any>) = configOf(own + values.filterKeys { it in own })
+
+    /**
+     * What [change] did that is still different from before it. What the user changed elsewhere since is not listed, and stays.
+     *
+     * @param before see [BigChange.read], like [after]
+     * @param stored what is stored now, by key
+     * @param aliveKeys what would go back in the choices for the Alive wallpapers
+     */
+    fun preview(
+        change: BigChange, before: BackupContent, after: BackupContent,
+        current: ConfigSnapshot, stored: Map<String, Any?>, aliveKeys: Set<String> = emptySet()
+    ): ImportDraft {
+        val own = current.toValues()
+        fun settingsOf(values: Map<String, Any>) = settingsIn(upgraded(KeyTrigger.withStatusBarTexts(values)), own)
+        val old = settingsOf(before.values).keepFilesOf(current)
+        val new = settingsOf(before.values + after.values).keepFilesOf(current)
+        val changes = SettingCatalog.backupEntries.filter { it.differs(old, new) && it.differs(current, old) }
+
+        val others = ((before.values.keys + after.values.keys) - own.keys).filterTo(HashSet()) { stored[it] != before.values[it] }
+        val back = before.values.filterKeys { it in others }.toMutableMap()
+        if (others.remove(HyperGoPreferences.KEY_LIGHTS)) {
+            fun lightsIn(values: Map<String, Any?>) = (values[HyperGoPreferences.KEY_LIGHTS] as? String)?.let(CustomLightCodec::decodeAll).orEmpty()
+            val lights = undoLights(lightsIn(before.values), lightsIn(after.values), lightsIn(stored))
+            // They stay as they are when there is no room for those from before.
+            if (lights == null || lights == lightsIn(stored)) back -= HyperGoPreferences.KEY_LIGHTS
+            else back[HyperGoPreferences.KEY_LIGHTS] = CustomLightCodec.encodeAll(lights)
+        }
+        val removed = others - before.values.keys
+        return ImportDraft(
+            current = current,
+            imported = old,
+            changes = changes,
+            selected = changes.toSet(),
+            backup = if (back.isEmpty() && removed.isEmpty()) null else BackupContent(back, 0L, removed = removed),
+            withOthers = back.isNotEmpty() || removed.isNotEmpty(),
+            alive = (after.alive + before.alive).filterKeys { it in aliveKeys },
+            withAlive = aliveKeys.isNotEmpty(),
+            bigChange = change
         )
     }
 
@@ -188,7 +234,7 @@ data class ShareDraft(
     val shown: ConfigSnapshot get() = selected.fold(SettingEntry.DEFAULTS) { acc, entry -> entry.copyInto(acc, config) }
 }
 
-/** Settings of somebody else, a backup or a preset, before they are taken over. */
+/** Settings of somebody else, a backup, a preset or those from before a [BigChange], before they are taken over. */
 data class ImportDraft(
     val name: String = "",
     val current: ConfigSnapshot,
@@ -210,10 +256,16 @@ data class ImportDraft(
     val withAlive: Boolean = false,
     val isBackup: Boolean = false,
     /** The preset that these settings are, if they are not from somebody else. */
-    val preset: HyperGoPreset? = null
+    val preset: HyperGoPreset? = null,
+    /** The same for what is from before this change. */
+    val bigChange: BigChange? = null
 ) {
     @get:StringRes
-    val titleRes: Int get() = if (preset != null) R.string.recommended_presets else R.string.page_import_settings
+    val titleRes: Int get() = when {
+        bigChange != null -> R.string.before_big_change
+        preset != null -> R.string.recommended_presets
+        else -> R.string.page_import_settings
+    }
 
     fun lightRoom(storedCount: Int): Int = (CustomLight.MAX_COUNT - storedCount).coerceAtLeast(0)
 
@@ -222,7 +274,8 @@ data class ImportDraft(
     val count: Int get() = selected.size + selectedLights.size + selectedWallpapers.size + (if (selectedOthers != null) 1 else 0) + if (selectedAlive.isNotEmpty()) 1 else 0
     val availableCount: Int get() = changes.size + lights.size + wallpapers.size + (if (backup != null) 1 else 0) + if (alive.isNotEmpty()) 1 else 0
 
-    val risks: List<RiskySetting> get() = selected.mapNotNull { Sharing.riskOf(it, imported) }.distinct()
+    /** What the user had like that before is not asked about again. */
+    val risks: List<RiskySetting> get() = if (bigChange != null) emptyList() else selected.mapNotNull { Sharing.riskOf(it, imported) }.distinct()
 
     /** Apply a positive selection against the latest state, including for a full backup. */
     fun applyTo(base: ConfigSnapshot): ConfigSnapshot =

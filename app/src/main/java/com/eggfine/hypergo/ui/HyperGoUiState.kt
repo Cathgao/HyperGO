@@ -138,6 +138,8 @@ data class HyperGoUiState(
     /** The apps HyperGO works in, as far as this phone has them; `null` until that is known. */
     val installedApps: Set<String>? = null,
     val pinned: List<PinnedItem> = emptyList(),
+    /** What can still be taken back after the offer to undo it is gone. */
+    val bigChange: BigChange? = null,
     /** Pages opened last, newest first. */
     val recentPages: List<HyperGoSubPage> = emptyList(),
     val updateCheckEnabled: Boolean = true,

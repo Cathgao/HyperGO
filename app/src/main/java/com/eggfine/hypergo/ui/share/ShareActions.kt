@@ -114,7 +114,7 @@ internal class ShareActions(
         if (draft.changes.isEmpty()) showMessage(HyperGoApp.str(R.string.preset_already_applied, HyperGoApp.str(preset.titleRes))) else openImport(draft)
     }
 
-    private fun openImport(draft: ImportDraft) {
+    fun openImport(draft: ImportDraft) {
         localState.value = localState.value.copy(importDraft = draft)
         openSubPage(HyperGoSubPage.IMPORT_SETTINGS)
     }
