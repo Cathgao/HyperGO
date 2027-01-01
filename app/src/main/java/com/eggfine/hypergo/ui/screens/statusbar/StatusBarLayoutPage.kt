@@ -116,6 +116,7 @@ fun StatusBarLayoutPage(
             HyperGoCard {
                 HyperGoSwitchItem(
                     title = stringResource(R.string.ignore_system_icon_hiding),
+                    summary = stringResource(R.string.ignore_system_icon_hiding_summary),
                     checked = config.ignoreSysIconHide,
                     onCheckedChange = { v -> onUpdate { it.copy(ignoreSysIconHide = v) } }
                 )

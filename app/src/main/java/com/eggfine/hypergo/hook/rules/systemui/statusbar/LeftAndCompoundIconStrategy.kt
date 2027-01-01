@@ -37,7 +37,6 @@ class LeftAndCompoundIconStrategy : HookStrategy {
 
     private val mainHandler = Handler(Looper.getMainLooper())
     private val compoundStates = ConcurrentHashMap<String, Boolean>()
-    private val inCompoundSync = ThreadLocal.withInitial { false }
 
     @Volatile
     private var tintedFactoryRef: WeakReference<Any>? = null
@@ -163,7 +162,7 @@ class LeftAndCompoundIconStrategy : HookStrategy {
                     if (ctrl != null) {
                         iconCtrlRef = WeakReference(ctrl)
                     }
-                    if (inCompoundSync.get() == true) {
+                    if (isChoosing) {
                         return@hookSafe chain.proceed()
                     }
                     val slot = chain.getArg(0) as? String ?: return@hookSafe chain.proceed()
@@ -181,7 +180,7 @@ class LeftAndCompoundIconStrategy : HookStrategy {
 
                     val priority = sb.compoundIconPriority
                     seedMissingCompoundStatesFromController(ctrl, priority)
-                    val winner = priority.firstOrNull { compoundStates[it] == true }
+                    val winner = compoundWinner(sb)
 
                     inCompoundSync.set(true)
                     try {
@@ -348,6 +347,8 @@ class LeftAndCompoundIconStrategy : HookStrategy {
         // The two-row layout creates the containers of its zones itself.
         DualRowHosts.onChanged = { mainHandler.post { syncLeftContainerState(classLoader, config.statusBar) } }
 
+        SystemHiddenIcons.onChanged = { mainHandler.post { reconcileCompoundIcons(config.statusBar) } }
+
         // 7. Live preference updates for both Left Container and Compound Icon
         config.addOnChangeListener { sb ->
             mainHandler.post {
@@ -393,15 +394,11 @@ class LeftAndCompoundIconStrategy : HookStrategy {
     private fun locationOf(manager: Any?): String =
         ReflectHelper.getFieldValue<Any>(manager, "mLocation")?.toString().orEmpty()
 
-    @Volatile
-    private var hiddenBySystem: Set<String>? = null
-
     /** Slots that the system never shows on the right side of the status bar. */
-    private fun systemHiddenSlots(): Set<String> = hiddenBySystem ?: run {
-        val loader = iconCtrlRef?.get()?.javaClass?.classLoader ?: return emptySet()
+    private fun systemHiddenSlots(): List<String> {
+        val loader = iconCtrlRef?.get()?.javaClass?.classLoader ?: return emptyList()
         val utils = ReflectHelper.loadClassOrNull(loader, "com.android.systemui.statusbar.phone.MiuiIconManagerUtils")
-        val slots = utils?.let { ReflectHelper.getStaticFieldValue<Iterable<*>>(it, "RIGHT_BLOCK_LIST") }
-        slots?.filterIsInstance<String>()?.toSet().orEmpty().also { hiddenBySystem = it }
+        return utils?.let(IconTunerAndOrderStrategy::systemRightBlockList).orEmpty()
     }
 
     private fun syncLeftContainerState(classLoader: ClassLoader, sb: StatusBarConfig) {
@@ -579,6 +576,12 @@ class LeftAndCompoundIconStrategy : HookStrategy {
         }
     }
 
+    /** If the status bar hides all that are active, Control Center can still show the first of them. */
+    private fun compoundWinner(sb: StatusBarConfig): String? {
+        val isActive = { slot: String -> compoundStates[slot] == true }
+        return CompoundIcon.pick(sb, SystemHiddenIcons.current, isActive) ?: sb.compoundIconPriority.firstOrNull(isActive)
+    }
+
     private fun reconcileCompoundIcons(sb: StatusBarConfig) {
         val ctrl = iconCtrlRef?.get() ?: return
         val priority = sb.compoundIconPriority.ifEmpty { StatusBarCatalog.defaultCompoundPriority }
@@ -587,7 +590,7 @@ class LeftAndCompoundIconStrategy : HookStrategy {
         inCompoundSync.set(true)
         try {
             if (sb.compoundIconEnabled) {
-                val winner = priority.firstOrNull { compoundStates[it] == true }
+                val winner = compoundWinner(sb)
                 for (slot in priority) {
                     if (compoundStates.containsKey(slot)) {
                         ReflectHelper.invokeMethod(ctrl, "setIconVisibility", slot, slot == winner)
@@ -620,5 +623,9 @@ class LeftAndCompoundIconStrategy : HookStrategy {
     companion object {
         const val LEFT_HOST_TAG = "hypergo_left_status_icon_host"
         private val MODERN_SLOTS = listOf("wifi", "mobile")
+        private val inCompoundSync = ThreadLocal.withInitial { false }
+
+        /** Whether the visibility that is being set comes from the choice of the combined icon, not from the system. */
+        val isChoosing: Boolean get() = inCompoundSync.get() == true
     }
 }

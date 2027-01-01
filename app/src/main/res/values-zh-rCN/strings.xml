@@ -793,6 +793,7 @@
     <string name="low_speed_threshold">低于此网速时隐藏</string>
     <string name="general_rules">通用</string>
     <string name="ignore_system_icon_hiding">显示被系统设置隐藏的图标</string>
+    <string name="ignore_system_icon_hiding_summary">系统默认隐藏闹钟，以及互联的手机、平板、电脑、电视、汽车、音箱、眼镜和相机图标</string>
     <string name="maximum_notification_icons">通知图标数量上限</string>
     <string name="notif_two_lines">通知图标分两排</string>
     <string name="notif_two_lines_summary">图标缩小排在时间旁边，放得下就全部显示</string>

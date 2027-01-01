@@ -115,7 +115,9 @@ import com.eggfine.hypergo.hook.core.SignalIconStyle
 import com.eggfine.hypergo.hook.core.StatusBarCatalog
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.WifiIconStyle
+import com.eggfine.hypergo.hook.rules.systemui.statusbar.CompoundIcon
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.SignalAndWifiDrawableRenderer
+import com.eggfine.hypergo.hook.rules.systemui.statusbar.SystemHiddenIcons
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.SystemIconExtras
 import com.eggfine.hypergo.ui.designsystem.HyperGoSquircleShape
 import com.eggfine.hypergo.ui.designsystem.LocalHyperGoColors
@@ -1595,11 +1597,14 @@ private fun HighFusedIcon(config: StatusBarConfig, state: FusedIconState, color:
 @Composable
 private fun EndIcons(config: StatusBarConfig, now: StatusBarNow, color: Color, scale: Float) {
     val density = LocalDensity.current
+    val context = LocalContext.current
+    val hiddenBySystem = remember { SystemHiddenIcons.read(context) }
     val rightOrder = remember(
         config.iconCustomOrderEnabled,
         config.iconCustomOrder,
         config.wifiSwapMobile,
         config.hiddenStatusBarSlots,
+        config.ignoreSysIconHide,
         config.leftContainerEnabled,
         config.leftContainerSlots,
         config.compoundIconEnabled,
@@ -1607,7 +1612,7 @@ private fun EndIcons(config: StatusBarConfig, now: StatusBarNow, color: Color, s
         config.slotsInFusedIcon,
         now.showWifi
     ) {
-        buildEffectiveRightOrder(config, now.showWifi)
+        buildEffectiveRightOrder(config, now.showWifi, hiddenBySystem)
     }
     val shownIcons = rightOrder.filter { it != "network_speed" || config.netSpeedEnabled }.filter { it != "mobile" || now.showMobile }
     val detailAt = SystemIconExtras.firstAfter(shownIcons.size, config.batteryDetailIconsAfter)
@@ -2765,7 +2770,7 @@ private fun TrueSystemStatusSlotIcon(
     }
 }
 
-private fun buildEffectiveRightOrder(config: StatusBarConfig, showWifiInStrip: Boolean): List<String> {
+private fun buildEffectiveRightOrder(config: StatusBarConfig, showWifiInStrip: Boolean, hiddenBySystem: Set<String>): List<String> {
     val base = if (config.iconCustomOrderEnabled && config.iconCustomOrder.isNotEmpty()) {
         config.iconCustomOrder.toMutableList()
     } else {
@@ -2788,7 +2793,7 @@ private fun buildEffectiveRightOrder(config: StatusBarConfig, showWifiInStrip: B
     // plus compound winner (if compoundIconEnabled) or subtle alarm/zen when custom-ordered
     val compoundGroup = setOf("zen", "volume", "alarm_clock", "location")
     val compoundWinner = if (config.compoundIconEnabled) {
-        config.compoundIconPriority.firstOrNull { !config.hiddenStatusBarSlots.contains(it) }
+        CompoundIcon.pick(config, hiddenBySystem) { true }
     } else {
         null
     }
