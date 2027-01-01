@@ -671,13 +671,12 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
     system(HyperGoSubPage.FLYME, null, { gestureNav }, { copy(gestureNav = it) }) {
         val bar = mapOf<HyperGoSubPage, (ConfigSnapshot) -> Boolean>(HyperGoSubPage.GESTURE_BAR to { true })
         switch(R.string.mback_title, { mBackEnabled }, { copy(mBackEnabled = it) }, alsoOn = bar)
-        val barWithMBack = mapOf<HyperGoSubPage, (ConfigSnapshot) -> Boolean>(HyperGoSubPage.GESTURE_BAR to { it.system.gestureNav.mBackEnabled })
         within(R.string.mback_title, { mBackEnabled }) {
-            shortcut(KeyTrigger.MBACK_TAP, { mBackTap }, { copy(mBackTap = it) }, alsoOn = barWithMBack)
-            shortcut(KeyTrigger.MBACK_HOLD, { mBackHold }, { copy(mBackHold = it) }, alsoOn = barWithMBack)
-            switch(R.string.mback_haptics, { mBackHaptics }, { copy(mBackHaptics = it) }, alsoOn = barWithMBack)
-            entry(R.string.mback_width, { mBackWidth }, { copy(mBackWidth = it) }, alsoOn = barWithMBack) { "$it dp" }
-            entry(R.string.mback_time, { mBackHoldMs }, { copy(mBackHoldMs = it) }, alsoOn = barWithMBack) {
+            shortcut(KeyTrigger.MBACK_TAP, { mBackTap }, { copy(mBackTap = it) })
+            shortcut(KeyTrigger.MBACK_HOLD, { mBackHold }, { copy(mBackHold = it) })
+            switch(R.string.mback_haptics, { mBackHaptics }, { copy(mBackHaptics = it) })
+            entry(R.string.mback_width, { mBackWidth }, { copy(mBackWidth = it) }) { "$it dp" }
+            entry(R.string.mback_time, { mBackHoldMs }, { copy(mBackHoldMs = it) }) {
                 if (it == 0) getString(R.string.default_value) else "$it ms"
             }
         }
@@ -697,6 +696,7 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
                 getString(if (it) R.string.fly_shade_fade else R.string.fly_shade_follow)
             }
         }
+        switch(R.string.fly_shade_cards, { shadeCards }, { copy(shadeCards = it) })
         switch(R.string.fly_cc_on, { ccFlyme }, { copy(ccFlyme = it) })
         within(R.string.fly_cc_on, { ccFlyme }) {
             switch(R.string.fly_cc_no_labels, { ccFlymeNoLabels }, { copy(ccFlymeNoLabels = it) })
@@ -1386,7 +1386,7 @@ private fun MutableList<SettingEntry>.engineeringEntries() {
 }
 
 private fun SettingSection<GestureNavConfig>.shortcut(trigger: KeyTrigger) =
-    // mBack has rows with the same names on the page of the gesture bar.
+    // mBack has rows with the same names, on the pages of Flyme.
     shortcut(trigger, { shortcut(trigger) }, { with(trigger, it) }, group = R.string.key_section.takeUnless { trigger.isAiKey })
 
 private fun <C> SettingSection<C>.shortcut(

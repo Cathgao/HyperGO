@@ -69,6 +69,7 @@ internal class FlymeSkin(
     private val dnd = FlymeDndCard(this)
     private val hub = FlymeHubCard(this)
     private val sheets = FlymeSheets(this)
+    private val editor = FlymeEditor(this)
 
     private val common by lazy { ReflectHelper.loadClassOrNull(loader, "miui.systemui.util.CommonUtils", module)?.let { ReflectHelper.getStaticFieldValue<Any>(it, "INSTANCE") } }
     private var devices = WeakReference<Any>(null)
@@ -106,6 +107,7 @@ internal class FlymeSkin(
         part("motion") { motion.install(handles) }
         part("header") { header.install(handles) }
         part("sheets") { sheets.install(handles) }
+        part("editor") { editor.install(handles) }
     }
 
     /** After the switch was changed: everything native is put back, or dressed again. */
@@ -116,6 +118,7 @@ internal class FlymeSkin(
         part("motion") { motion.refresh() }
         part("header") { header.refresh() }
         part("sheets") { sheets.refresh() }
+        part("editor") { editor.refresh() }
         if (active()) glyphs.look() else release()
     }
 
@@ -236,8 +239,9 @@ internal class FlymeSkin(
 }
 
 /** The colours of Flyme for the day and for the night. */
-internal class FlymeColors(context: Context) {
-    val dark = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+internal class FlymeColors(val dark: Boolean) {
+    constructor(context: Context) :
+        this(context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES)
 
     private fun pick(light: Long, night: Long) = (if (dark) night else light).toInt()
 
@@ -245,6 +249,7 @@ internal class FlymeColors(context: Context) {
     val card = pick(0x80FFFFFF, 0x4D000000)
     val blue = pick(0xFF206CFF, 0xFF1564ED)
     val yellow = 0xFFFFBE0A.toInt()
+    private val boosted = pick(0xFFFFBE0A, 0xFFF9BD4C)
 
     val track = pick(0x80FFFFFF, 0x59000000)
     val trackAlone = pick(0x73E5E5E5, 0x59333333)
@@ -291,6 +296,9 @@ internal class FlymeColors(context: Context) {
 
     val switchOff = pick(0x404D4D4D, 0x4088888C)
     val thumb = pick(0xFFFFFFFF, 0xFFEFF6FF)
+
+    /** What rises in a slider. */
+    fun fill(isOff: Boolean, isBoosted: Boolean) = if (isOff) iconNone else if (isBoosted) boosted else blue
 }
 
 /** The colours of a view, which change within 200 ms like those of Flyme. */

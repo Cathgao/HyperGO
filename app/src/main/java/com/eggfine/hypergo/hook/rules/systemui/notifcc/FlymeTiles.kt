@@ -14,6 +14,7 @@ import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import android.widget.ImageView
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import com.eggfine.hypergo.hook.core.SafeModeFuse
 import io.github.libxposed.api.XposedInterface
@@ -24,18 +25,24 @@ import java.util.WeakHashMap
  * The small tiles: filled completely, with the picture and the name inside.
  *
  * Only a view is laid into the tile of HyperOS. That tile keeps the taps, the long presses, the haptics, the scale while
- * it is touched and everything that TalkBack reads. While the tiles are edited the view is gone and the tile is as HyperOS
- * made it.
+ * it is touched and everything that TalkBack reads. While the tiles are edited it also keeps its badge, which only gets
+ * another picture and another place, and what a tap on either of them does.
  */
 internal class FlymeTiles(private val skin: FlymeSkin) {
     /** Every small tile of the panel */
     private val tiles: MutableSet<View> = Collections.newSetFromMap(WeakHashMap())
+    private val badges = FlymeBadges(::mark, ::unmark)
 
     fun install(handles: MutableList<XposedInterface.HookHandle>) {
         val tile = ReflectHelper.loadClassOrNull(skin.loader, "miui.systemui.controlcenter.qs.tileview.QSTileItemView", skin.module) ?: return
         skin.after(handles, tile, "updateState", 3) { view, chain -> sync(view as View, chain.getArg(2) == true) }
-        for ((method, count) in listOf("onModeChanged" to 2, "onStyleChanged" to 1, "onTextModeChanged" to 2, "onConfigurationChanged" to 1, "updateSize" to 0)) {
+        skin.after(handles, tile, "onModeChanged", 2) { view, chain -> sync(view as View, chain.getArg(1) == true) }
+        for ((method, count) in listOf("onStyleChanged" to 1, "onTextModeChanged" to 2, "onConfigurationChanged" to 1, "updateSize" to 0)) {
             skin.after(handles, tile, method, count) { view, _ -> sync(view as View, false) }
+        }
+        // What only matters while the tiles are edited
+        for (method in listOf("updateAdded", "updateRemovable", "updateCustomizeState")) {
+            skin.after(handles, tile, method, 2) { view, chain -> if (skin.active() && mode(view as View) == EDIT) sync(view, chain.getArg(1) == true) }
         }
 
         val click = ReflectHelper.loadClassOrNull(skin.loader, FlymeSkin.PANEL + "qs.QSRecord\$clickAction\$1", skin.module)
@@ -58,7 +65,7 @@ internal class FlymeTiles(private val skin: FlymeSkin) {
         ReflectHelper.findMethodExactOrR8(holder ?: return, "setScaleFactor", Float::class.javaPrimitiveType!!)?.let { method ->
             ReflectHelper.hookSafe(skin.module, "fly_tile_press", method) { chain ->
                 val view = ReflectHelper.getFieldValue<View>(chain.thisObject, "itemView")
-                if (view != null && face(view) != null) chain.proceed(arrayOf<Any?>(press(view))) else chain.proceed()
+                if (view != null && FlymeFace.of(view) != null) chain.proceed(arrayOf<Any?>(press(view))) else chain.proceed()
             }?.let(handles::add)
         }
         skin.loosen(ReflectHelper.loadClassOrNull(skin.loader, FlymeSkin.PANEL + "MainPanelContent"), "onSpreadChange")
@@ -68,9 +75,9 @@ internal class FlymeTiles(private val skin: FlymeSkin) {
         for (view in tiles.toList()) sync(view, true)
     }
 
-    private fun face(view: View) = (view as? ViewGroup)?.getChildAt(0) as? FlymeFace
+    private fun mode(view: View) = ReflectHelper.getFieldValue<Enum<*>>(view, "mode")?.name
 
-    private fun press(view: View) = .1f * maxOf(view.width, view.height, side(view))
+    private fun press(view: View) = (if (mode(view) == EDIT) .05f else .1f) * maxOf(view.width, view.height, side(view))
 
     /** The height of a tile with the room around it, which is as wide as it is high. */
     private fun side(view: View) = ReflectHelper.getFieldValue<Int>(view, "containerHeight") ?: 0
@@ -78,7 +85,7 @@ internal class FlymeTiles(private val skin: FlymeSkin) {
     private fun holder(view: View) = ReflectHelper.invokeMethod(view, "getTouchAnimator")
 
     private fun wanted(view: View): Boolean = skin.active() && !SafeModeFuse.isTripped(FUSE) &&
-        ReflectHelper.getFieldValue<Enum<*>>(view, "mode")?.name == "NORMAL" &&
+        mode(view).let { it == "NORMAL" || it == EDIT && !SafeModeFuse.isTripped(EDIT_FUSE) } &&
         skin.suits(ReflectHelper.getFieldValue<Any>(view, "style"))
 
     private fun sync(view: View, animate: Boolean) {
@@ -87,20 +94,29 @@ internal class FlymeTiles(private val skin: FlymeSkin) {
             if (holder(view)?.javaClass?.simpleName != "QSItemViewHolder") return
             tiles += view
         }
-        val worn = face(view)
+        val worn = FlymeFace.of(view)
         try {
-            if (!wanted(view)) {
+            val isWanted = wanted(view)
+            // A view that showed a tile to be added may be used again for one of the panel, of which nothing is known yet.
+            if (!isWanted || edit(view) == FlymeFace.Edit.NOT) badges.sync(view, FlymeFace.Edit.NOT)
+            if (!isWanted) {
                 if (worn != null) undress(view, worn)
                 return
             }
-            val state = ReflectHelper.getFieldValue<Any>(view, "state") ?: return
-            show(view, worn ?: dress(view as ViewGroup), state, animate)
+            val states = states(view).ifEmpty { return }
+            show(view, worn ?: dress(view as ViewGroup), states, animate)
         } catch (error: Throwable) {
             skin.warn("tile", error)
-            val isOver = SafeModeFuse.recordFailure(skin.module, FUSE, error)
-            for (other in if (isOver) tiles.toList() else listOf(view)) face(other)?.let { runCatching { undress(other, it) } }
+            // Without the editor the tiles can still be those of Flyme.
+            val isOver = SafeModeFuse.recordFailure(skin.module, if (mode(view) == EDIT) EDIT_FUSE else FUSE, error)
+            for (other in if (isOver) tiles.toList() else listOf(view)) FlymeFace.of(other)?.let { runCatching { undress(other, it) } }
         }
     }
+
+    private fun edit(view: View) = FlymeFace.Edit.of(mode(view), ReflectHelper.getFieldValue<Boolean>(view, "added"))
+
+    private fun states(view: View): List<Any> =
+        edit(view).states(ReflectHelper.getFieldValue<Any>(view, "state")) { ReflectHelper.getFieldValue<Any>(view, "customizeState") }
 
     private fun parts(view: View) = ReflectHelper.invokeMethod(view, "getBinding").let {
         ReflectHelper.getFieldValue<View>(it, "iconFrame") to ReflectHelper.getFieldValue<View>(it, "tileLabel")
@@ -116,7 +132,7 @@ internal class FlymeTiles(private val skin: FlymeSkin) {
         return face
     }
 
-    private fun show(view: View, face: FlymeFace, state: Any, animate: Boolean) {
+    private fun show(view: View, face: FlymeFace, states: List<Any>, animate: Boolean) {
         val (icon, label) = parts(view)
         // TalkBack reads the icon, and only as long as it is not quite invisible.
         checkNotNull(icon).alpha = HIDDEN
@@ -125,7 +141,42 @@ internal class FlymeTiles(private val skin: FlymeSkin) {
         val margin = (face.layoutParams as ViewGroup.MarginLayoutParams).topMargin
         size(view, height)
         size(face, height - 2 * margin)
-        face.show(state, animate && view.isShown)
+        val edit = edit(view)
+        badges.sync(view, edit)
+        val isOther = (face.edit == FlymeFace.Edit.NOT) != (edit == FlymeFace.Edit.NOT)
+        face.show(states, edit, animate && view.isShown)
+        if (isOther) ReflectHelper.invokeMethod(holder(view), "setScaleFactor", press(view))
+    }
+
+    private fun badge(view: View) = ReflectHelper.getFieldValue<ImageView>(ReflectHelper.invokeMethod(view, "getBinding"), "mark")
+
+    /** HyperOS shows and hides it, and puts its own picture back whenever the tile goes from one list to the other. */
+    private fun mark(view: View, isAdded: Boolean) {
+        val mark = badge(view) ?: return
+        val look = PanelLook(view.context)
+        if ((mark.drawable as? FlymeBadge)?.isAdded != isAdded) mark.setImageDrawable(FlymeBadge(isAdded))
+        val margin = look.size("control_center_universal_margin", 7f).toInt()
+        place(mark, look.dp(FlymeBadge.SIDE).toInt(), margin - look.dp(FlymeBadge.BEYOND).toInt())
+    }
+
+    /** The picture may be that of HyperOS again by now, but the size and the place are not. */
+    private fun unmark(view: View) {
+        val mark = badge(view) ?: return
+        val look = PanelLook(view.context)
+        (mark.drawable as? FlymeBadge)?.let { ours ->
+            look.drawable(if (ours.isAdded) "ic_qs_tile_mark_remove" else "ic_qs_tile_mark_add")?.let(mark::setImageDrawable)
+        }
+        place(mark, look.size("qs_tile_item_edit_mark_size", 26f).toInt(), look.size("qs_tile_item_edit_margin", 3.67f).toInt())
+    }
+
+    private fun place(mark: View, side: Int, margin: Int) {
+        val lp = mark.layoutParams as? ViewGroup.MarginLayoutParams ?: return
+        if (lp.width == side && lp.topMargin == margin && lp.marginEnd == margin) return
+        lp.width = side
+        lp.height = side
+        lp.topMargin = margin
+        lp.marginEnd = margin
+        mark.layoutParams = lp
     }
 
     private fun size(view: View, height: Int) {
@@ -138,6 +189,7 @@ internal class FlymeTiles(private val skin: FlymeSkin) {
     private fun undress(view: View, face: FlymeFace) {
         (view as ViewGroup).removeView(face)
         parts(view).first?.alpha = 1f
+        badges.sync(view, FlymeFace.Edit.NOT)
         // The name and the height, as the mode and the style of HyperOS want them.
         ReflectHelper.invokeMethod(view, "changeExpand")
         ReflectHelper.invokeMethod(holder(view), "setScaleFactor", PanelLook(view.context).size("scale_factor", 13f))
@@ -145,6 +197,8 @@ internal class FlymeTiles(private val skin: FlymeSkin) {
 
     private companion object {
         const val FUSE = "fly_tiles"
+        const val EDIT_FUSE = "fly_tiles_edit"
+        const val EDIT = "EDIT"
 
         const val MUTE = "mute"
 
@@ -153,9 +207,48 @@ internal class FlymeTiles(private val skin: FlymeSkin) {
     }
 }
 
+/** Remembers of which tiles the badge was changed, as neither the tile nor the badge itself tells for sure. */
+internal class FlymeBadges<T : Any>(private val mark: (T, isAdded: Boolean) -> Unit, private val unmark: (T) -> Unit) {
+    private val marked: MutableSet<T> = Collections.newSetFromMap(WeakHashMap())
+
+    fun sync(tile: T, edit: FlymeFace.Edit) {
+        if (edit != FlymeFace.Edit.NOT) {
+            // First of all, as it may fail half way.
+            marked += tile
+            mark(tile, edit == FlymeFace.Edit.ADDED)
+        } else if (marked.remove(tile)) unmark(tile)
+    }
+}
+
 /** What a small tile of Flyme looks like. T is the side of the tile. */
 @SuppressLint("ViewConstructor")
 internal class FlymeFace(context: Context, private val skin: FlymeSkin) : View(context) {
+    /** Whether the tile is edited, and whether it is in the panel then or one of those below that can be added */
+    enum class Edit {
+        NOT, ADDED, OFFERED;
+
+        /**
+         * Flyme leaves the tiles of the panel as they are while it is edited. One that cannot be used at the moment can be
+         * moved nevertheless, and one that is not in the panel is never on.
+         */
+        fun level(now: Int): Int = when (this) {
+            NOT -> now
+            ADDED -> now.coerceAtLeast(1)
+            OFFERED -> 1
+        }
+
+        /** What the tile says, and what the editor of HyperOS found out about it, which is all there is about one that was never added. */
+        fun states(own: Any?, listed: () -> Any?): List<Any> = when (this) {
+            NOT -> listOfNotNull(own)
+            ADDED -> listOfNotNull(own, listed())
+            OFFERED -> listOfNotNull(listed(), own)
+        }
+
+        companion object {
+            fun of(mode: String?, isAdded: Boolean?): Edit = if (mode != "EDIT") NOT else if (isAdded == false) OFFERED else ADDED
+        }
+    }
+
     private val look = PanelLook(context)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val ink = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -167,6 +260,11 @@ internal class FlymeFace(context: Context, private val skin: FlymeSkin) : View(c
     private val fade = FlymeFade(this, 3)
     private var spec: String? = null
     private var generation = -1
+    var edit = Edit.NOT
+        private set
+
+    /** The colour of the tile at the moment */
+    val ground: Int get() = fade[0]
 
     /** Flyme's name for the picture, and the picture. */
     private var art: String? = null
@@ -188,13 +286,16 @@ internal class FlymeFace(context: Context, private val skin: FlymeSkin) : View(c
         isClickable = false
     }
 
-    fun show(state: Any, animate: Boolean) {
-        val next = ReflectHelper.getFieldValue<String>(state, "spec").orEmpty()
+    /** The first of [states] counts, and the others only for what it does not say. */
+    fun show(states: List<Any>, edit: Edit, animate: Boolean) {
+        this.edit = edit
+        fun words(field: String) = states.firstNotNullOfOrNull { ReflectHelper.getFieldValue<CharSequence>(it, field)?.takeIf(CharSequence::isNotBlank) }?.toString().orEmpty()
+        val next = words("spec")
         val isSame = next == spec && generation == skin.generation
         // Flyme has one tile for all that the ringer can do, which is never off.
         val ringer = if (next == "mute" && skin.glyphs.has("bell")) skin.ringer.state(context) else -1
         val nextArt = if (ringer >= 0) RINGER[ringer] else FlymeFiles.nameOf(next)
-        val nextLevel = if (ringer >= 0) 2 else ReflectHelper.getFieldValue<Int>(state, "state") ?: 0
+        val nextLevel = edit.level(if (ringer >= 0) 2 else ReflectHelper.getFieldValue<Int>(states.first(), "state") ?: 0)
         if (!isSame) film = null
         else if (nextArt != art || nextLevel != level) {
             film = skin.film(next, if (ringer >= 0) nextArt.orEmpty() else nextArt + if (nextLevel == 2) "_on" else "_off")
@@ -205,16 +306,17 @@ internal class FlymeFace(context: Context, private val skin: FlymeSkin) : View(c
         generation = skin.generation
         art = nextArt
         level = nextLevel
-        picture = own ?: skin.picture(state)
+        picture = own ?: states.firstNotNullOfOrNull(skin::picture)
         val colors = FlymeColors(context)
         when (level) {
             2 -> fade.show(animate && isSame, if (next in YELLOW) colors.yellow else colors.blue, WHITE, WHITE)
             1 -> fade.show(animate && isSame, colors.card, colors.iconOff, colors.nameOff)
             else -> fade.show(animate && isSame, colors.card, colors.iconNone, colors.nameNone)
         }
-        name = (if (ringer >= 0) skin.word(RINGER[ringer]) else null) ?: ReflectHelper.getFieldValue<CharSequence>(state, "label")?.toString().orEmpty()
+        name = (if (ringer >= 0) skin.word(RINGER[ringer]) else null) ?: words("label")
         fit()
-        label(if (skin.noLabels) 0f else 1f, animate && isSame)
+        // Nobody could tell the tiles that can be added apart without their names.
+        label(if (skin.noLabels && edit == Edit.NOT) 0f else 1f, animate && isSame)
         invalidate()
     }
 
@@ -245,12 +347,16 @@ internal class FlymeFace(context: Context, private val skin: FlymeSkin) : View(c
     }
 
     override fun onDraw(canvas: Canvas) {
+        val corner = look.dp(FlymeSkin.CORNER)
+        paint.color = ground
+        canvas.drawRoundRect(0f, 0f, width.toFloat(), height.toFloat(), corner, corner, paint)
+        write(canvas)
+    }
+
+    /** The picture and the name, without the ground */
+    fun write(canvas: Canvas) {
         val w = width.toFloat()
         val t = height.toFloat()
-        val corner = look.dp(FlymeSkin.CORNER)
-        paint.color = fade[0]
-        canvas.drawRoundRect(0f, 0f, w, t, corner, corner, paint)
-
         val isLarge = resources.configuration.fontScale > 1.18f
         val metrics = ink.fontMetrics
         val bottom = t * (1f - if (isLarge) .13f else .16f) - metrics.descent
@@ -280,13 +386,16 @@ internal class FlymeFace(context: Context, private val skin: FlymeSkin) : View(c
 
     override fun hasOverlappingRendering() = false
 
-    private companion object {
-        const val WHITE = -1
+    companion object {
+        private const val WHITE = -1
+
+        /** The view that lies in a tile of HyperOS, if there is one */
+        fun of(tile: View?) = (tile as? ViewGroup)?.getChildAt(0) as? FlymeFace
 
         /** The ones that are yellow when they are on */
-        val YELLOW = setOf("autobrightness", "batterysaver", "powersaver", "papermode", "flashlight")
+        private val YELLOW = setOf("autobrightness", "batterysaver", "powersaver", "papermode", "flashlight")
 
         /** The pictures and the words for silent, vibrating and ringing */
-        val RINGER = listOf("mute", "shake", "bell")
+        private val RINGER = listOf("mute", "shake", "bell")
     }
 }

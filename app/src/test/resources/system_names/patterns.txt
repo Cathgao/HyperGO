@@ -5,9 +5,10 @@
 class	"(?!com\.eggfine\.)((?:[a-z]\w*\.)+[A-Z](?![A-Z_0-9]*")[\w$]*)"
 method	\b(?:findMethodExactOrR8|findMethodByNameOrR8|findAllMethodsByNameOrR8|invokeMethod|invokeStaticMethod|replaceMethod)\s*\((?:\s*module\s*,)?\s*([^"(),]*(?:\([^()]*(?:\([^()]*(?:\([^()]*(?:\([^()]*\)[^()]*)*\)[^()]*)*\)[^()]*)*\)[^"(),]*)*),\s*"([\w$<>]+)"
 method	(?:\b(\w+)\??\s*\.\s*)?\b(?:getDeclaredMethod|getMethod|declaredMethod)\s*\(\s*"([\w$<>]+)"
-method	\b(?:after|around|watch|replace|hook|find|onPress)\s*\(\s*(?:([^"(),]*(?:\([^()]*(?:\([^()]*(?:\([^()]*(?:\([^()]*\)[^()]*)*\)[^()]*)*\)[^()]*)*\)[^"(),]*)*),\s*)?"([a-z][\w$]+)"\s*,\s*\d+\s*[,)]
+method	\b(?:after|around|watch|replace|hook|find|onPress)\s*\(\s*(?:handles\s*,\s*)?(?:([^"(),]*(?:\([^()]*(?:\([^()]*(?:\([^()]*(?:\([^()]*\)[^()]*)*\)[^()]*)*\)[^()]*)*\)[^"(),]*)*),\s*)?"([a-z][\w$]+)"\s*,\s*\d+\s*[,)]
 field	\b(?:getFieldValue|getStaticFieldValue|setFieldValue|setStaticFieldValue|findFieldOrNull|requireField)\s*(?:<[^()\n]*>)?\s*\(\s*([^"(),]*(?:\([^()]*(?:\([^()]*(?:\([^()]*(?:\([^()]*\)[^()]*)*\)[^()]*)*\)[^()]*)*\)[^"(),]*)*),\s*"([\w$]+)"
 field	(?:\b(\w+)\??\s*\.\s*)?\b(?:getDeclaredField|getField)\s*\(\s*"([\w$]+)"
+field	\bwords\s*\(\s*"(\w+)"
 res	\bfor\s*\(id\w*\s*in\s*listOf\(([^()]*(?:\([^()]*(?:\([^()]*\)[^()]*)*\)[^()]*)*)\)	"([a-zA-Z]\w{2,})"
 member	\bfor\s*\(\(?(?!id)\w*(?:[nN]ame|[mM]ethod|[gG]etter|[lL]ifecycle)\b[^()]*\)?\s*in\s*listOf\(([^()]*(?:\([^()]*(?:\([^()]*\)[^()]*)*\)[^()]*)*)\)	"([A-Za-z][\w$]{2,})"
 member	\b(?:it|m|method)\.name\s*==\s*"([a-z][\w$]{2,})"

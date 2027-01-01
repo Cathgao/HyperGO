@@ -170,7 +170,8 @@ class KeyShortcutTest {
     @Test fun everyShortcutHasItsRow() {
         for (trigger in KeyTrigger.entries) {
             val page = when (trigger.place) {
-                KeyPlace.GESTURE_BAR, KeyPlace.MBACK -> HyperGoSubPage.GESTURE_BAR
+                KeyPlace.GESTURE_BAR -> HyperGoSubPage.GESTURE_BAR
+                KeyPlace.MBACK -> HyperGoSubPage.FLYME
                 KeyPlace.AI_KEY -> HyperGoSubPage.AI_KEY
                 KeyPlace.STATUS_BAR -> HyperGoSubPage.TAP_GESTURES
             }

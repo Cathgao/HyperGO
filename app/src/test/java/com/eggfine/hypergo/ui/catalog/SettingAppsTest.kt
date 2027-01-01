@@ -145,11 +145,11 @@ class SettingAppsTest {
             asks(HyperGoSubPage.TAP_GESTURES, all - "com.android.systemui", tap(KeyAction.DEFAULT)))
 
         val camera = KeyShortcut(KeyAction.CAMERA)
-        for (page in listOf(HyperGoSubPage.FLYME, HyperGoSubPage.GESTURE_BAR)) {
-            assertEquals("$page", listOf("system"), asks(page, change = nav { copy(mBackEnabled = true, mBackHold = camera) }))
-            assertEquals("$page", emptyList<String>(), asks(page, change = nav { copy(mBackEnabled = true) }))
-            assertEquals("$page while mBack is off", emptyList<String>(), asks(page, change = nav { copy(mBackHold = camera) }))
-        }
+        assertEquals(listOf("system"), asks(HyperGoSubPage.FLYME, change = nav { copy(mBackEnabled = true, mBackHold = camera) }))
+        assertEquals(emptyList<String>(), asks(HyperGoSubPage.FLYME, change = nav { copy(mBackEnabled = true) }))
+        assertEquals("while mBack is off", emptyList<String>(), asks(HyperGoSubPage.FLYME, change = nav { copy(mBackHold = camera) }))
+        assertEquals("what mBack does is on its own page", emptyList<String>(),
+            asks(HyperGoSubPage.GESTURE_BAR, change = nav { copy(mBackEnabled = true, mBackHold = camera) }))
         assertEquals(listOf("system"), asks(HyperGoSubPage.GESTURE_BAR, change = nav { with(KeyTrigger.BAR_TAP, camera) }))
         assertEquals("mBack has the bar", emptyList<String>(),
             asks(HyperGoSubPage.GESTURE_BAR, change = nav { with(KeyTrigger.BAR_TAP, camera).copy(mBackEnabled = true) }))

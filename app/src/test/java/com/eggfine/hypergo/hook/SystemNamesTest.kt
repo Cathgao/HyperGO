@@ -114,11 +114,13 @@ class SystemNamesTest {
             for (name in listOf("first", "second")) use(name)
             for ((name, count) in listOf("third" to 1)) use(name, count)
             watch("onWatched", 2)
+            skin.after(handles, tile, "onHandled", 2) { view, _ -> sync(view) }
+            val spec = words("inWords")
             startActivity("com.example.action.VIEW_IT")
         """.trimIndent()
         assertEquals(
             setOf("class com.android.wm.Windows\$Inner", "field mOuter", "method getInner", "method onSeveralLines",
-                "member first", "member second", "member third", "method onWatched"),
+                "member first", "member second", "member third", "method onWatched", "method onHandled", "field inWords"),
             usesIn(mapOf(File("hook/Some.kt") to code)).keys.map { "${it.kind} ${it.name}" }.toSet()
         )
     }

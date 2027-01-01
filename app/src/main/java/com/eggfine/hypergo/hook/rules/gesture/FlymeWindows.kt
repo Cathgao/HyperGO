@@ -4,11 +4,9 @@ import android.animation.ValueAnimator
 import android.app.ActivityManager
 import android.app.KeyguardManager
 import android.content.Context
-import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.PointF
 import android.graphics.Rect
-import android.graphics.drawable.GradientDrawable
 import android.os.Handler
 import android.os.SystemClock
 import android.view.Gravity
@@ -19,8 +17,6 @@ import android.view.ViewConfiguration
 import android.view.WindowInsets
 import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
-import android.widget.LinearLayout
-import android.widget.TextView
 import android.widget.Toast
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.hook.core.FlymeConfig
@@ -766,46 +762,33 @@ internal class FlymeWindows(
         val wm = ctx.getSystemService(WindowManager::class.java) ?: return
         dismissMenu()
         val res = runCatching { ctx.createPackageContext("com.eggfine.hypergo", 0) }.getOrNull()
-        val box = object : LinearLayout(ctx) {
+        val box = object : FlymeWindowMenu(ctx) {
             override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
                 if (ev.actionMasked == MotionEvent.ACTION_OUTSIDE) { menuLeft = ev.downTime; dismissMenu(); return true }
                 return super.dispatchTouchEvent(ev)
             }
         }
-        val dark = ctx.resources.configuration.isNightModeActive
-        box.background = GradientDrawable().apply {
-            setColor(if (dark) 0xFA303036.toInt() else 0xFAFFFFFF.toInt())
-            cornerRadius = 24f * dp
-        }
-        box.elevation = 8f * dp
-        fun item(label: Int, fallback: String, run: () -> Unit) {
-            box.addView(TextView(ctx).apply {
-                text = runCatching { res?.getString(label) }.getOrNull() ?: fallback
-                textSize = 12f
-                setTextColor(if (dark) Color.WHITE else Color.BLACK)
-                gravity = Gravity.CENTER
-                setOnClickListener {
-                    dismissMenu()
-                    runCatching { if (tracked[w.id]?.pkg == w.pkg) run() }
-                        .onFailure { HookLogger.warn(module, "flyme_tool_failed", "window", it) }
-                }
-            }, LinearLayout.LayoutParams(0, (48 * dp).toInt(), 1f))
+        fun item(sign: WindowSign, label: Int, fallback: String, run: () -> Unit) {
+            box.add(sign, runCatching { res?.getString(label) }.getOrNull() ?: fallback) {
+                dismissMenu()
+                runCatching { if (tracked[w.id]?.pkg == w.pkg) run() }
+                    .onFailure { HookLogger.warn(module, "flyme_tool_failed", "window", it) }
+            }
         }
         val muted = audio?.isMuted(w.id) == true
-        item(if (muted) R.string.fly_unmute else R.string.fly_mute, if (muted) "Unmute" else "Mute") {
+        item(if (muted) WindowSign.UNMUTE else WindowSign.MUTE, if (muted) R.string.fly_unmute else R.string.fly_mute, if (muted) "Unmute" else "Mute") {
             if (audio?.toggle(w.id, w.uid, w.pkg) != true) {
                 Toast.makeText(ctx, res?.getString(R.string.fly_audio_error) ?: "Audio unavailable", Toast.LENGTH_SHORT).show()
             }
         }
-        if (!w.mini) item(R.string.fly_default, "Default") { restore(w) }
-        if (isUpright()) item(R.string.fly_edge, "Edge") {
-            putAway(w, right = w.rect.centerX() * 2 >= ctx.resources.displayMetrics.widthPixels)
-        }
-        if (!w.mini) item(R.string.fly_mini, "Mini") { shrink(w) }
-        item(R.string.fly_full, "Full") { fill(w) }
-        item(R.string.fly_close, "Close") { close(w) }
-        val width = min((340 * dp).toInt(), ctx.resources.displayMetrics.widthPixels - (16 * dp).toInt())
-        val lp = WindowManager.LayoutParams(width, -2, FlymeGestureStrategy.PANEL_TYPE,
+        if (!w.mini) item(WindowSign.RESTORE, R.string.fly_default, "Default") { restore(w) }
+        val right = w.rect.centerX() * 2 >= ctx.resources.displayMetrics.widthPixels
+        if (isUpright()) item(if (right) WindowSign.EDGE_RIGHT else WindowSign.EDGE_LEFT, R.string.fly_edge, "Edge") { putAway(w, right) }
+        if (!w.mini) item(WindowSign.MINI, R.string.fly_mini, "Mini") { shrink(w) }
+        item(WindowSign.FULL, R.string.fly_full, "Full") { fill(w) }
+        item(WindowSign.CLOSE, R.string.fly_close, "Close") { close(w) }
+        val width = box.childCount * box.size
+        val lp = WindowManager.LayoutParams(width, box.size, FlymeGestureStrategy.PANEL_TYPE,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH or
                 WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL, PixelFormat.TRANSLUCENT).apply {
             gravity = Gravity.TOP or Gravity.LEFT

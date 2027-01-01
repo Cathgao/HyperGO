@@ -308,7 +308,9 @@ data class NotifAndControlCenterConfig(
     val ccFlymeNoLabels: Boolean = false,
     /** The wallpaper of the lock screen behind the notifications. It follows the finger, or only fades in. */
     val shadeWallpaper: Boolean = false,
-    val shadeWallpaperFade: Boolean = false
+    val shadeWallpaperFade: Boolean = false,
+    /** Notifications and the button that clears them look like those of Flyme. */
+    val shadeCards: Boolean = false
 ) {
     /** The module puts the cards of the control centre in their places. */
     val ccArranged get() = ccLayoutOn || ccFlyme
@@ -321,7 +323,8 @@ data class NotifAndControlCenterConfig(
     fun isAnyActive(): Boolean = autoExpandNotifications || disableHistoryNotifFold ||
         allowNotifPullDownFreeform || unlockNotifMaxCount || muteNotifWhenScreenOn || changesMediaCard ||
         ccHideEditButton || ccHideCarrierLabels || ccHideAfterTap || ccEditTileWidths || ccCustomTileColumns > 0 ||
-        ccShowBrightnessAndVolumePct || ccBrightnessIconAuto || ccShow5gDetailToggle || ccLayoutOn || ccFlyme || shadeWallpaper
+        ccShowBrightnessAndVolumePct || ccBrightnessIconAuto || ccShow5gDetailToggle || ccLayoutOn || ccFlyme || shadeWallpaper ||
+        shadeCards
 
     internal fun stored(store: SettingStore) = copy(
         autoExpandNotifications = store.switch("ncc_auto_expand_notifs", autoExpandNotifications),
@@ -349,7 +352,8 @@ data class NotifAndControlCenterConfig(
         ccFlyme = store.switch("ncc_cc_flyme", ccFlyme),
         ccFlymeNoLabels = store.switch("ncc_cc_flyme_no_labels", ccFlymeNoLabels),
         shadeWallpaper = store.switch("ncc_shade_wallpaper", shadeWallpaper),
-        shadeWallpaperFade = store.switch("ncc_shade_wallpaper_fade", shadeWallpaperFade)
+        shadeWallpaperFade = store.switch("ncc_shade_wallpaper_fade", shadeWallpaperFade),
+        shadeCards = store.switch("ncc_shade_cards", shadeCards)
     )
 }
 

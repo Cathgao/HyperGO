@@ -64,7 +64,7 @@ internal fun FlymeDirectory(
             FlymeSection(stringResource(R.string.fly_group_shade))
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 16.dp).height(IntrinsicSize.Min),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                MainTile(HyperGoSubPage.FLYME_SHADE, statusBar.notifGlyphs || config.notifCc.shadeWallpaper, Modifier.weight(1f).fillMaxHeight(), onOpen)
+                MainTile(HyperGoSubPage.FLYME_SHADE, statusBar.notifGlyphs || config.notifCc.shadeWallpaper || config.notifCc.shadeCards, Modifier.weight(1f).fillMaxHeight(), onOpen)
                 MainTile(HyperGoSubPage.FLYME_CC, config.notifCc.ccFlyme, Modifier.weight(1f).fillMaxHeight(), onOpen)
             }
         }

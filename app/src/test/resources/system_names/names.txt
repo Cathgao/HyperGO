@@ -190,6 +190,7 @@ com.android.systemui.qs.QSDetailContent$Adapter
 com.android.systemui.qs.QSDetailContent$ToggleItemHolder
 com.android.systemui.qs.tileimpl.QSTileImpl
 com.android.systemui.qs.tiles.MiuiCellularTile$CellularDetailAdapter
+com.android.systemui.shade.NotificationDismissViewController
 com.android.systemui.shade.NotificationPanelExpandController
 com.android.systemui.shade.NotificationShadeWindowControllerImpl
 com.android.systemui.shade.NotificationShadeWindowView
@@ -198,8 +199,11 @@ com.android.systemui.shared.plugins.PluginInstance
 com.android.systemui.shared.plugins.PluginInstance$PluginFactory
 com.android.systemui.shared.system.InputChannelCompat$InputEventListener
 com.android.systemui.shared.system.InputMonitorCompat
+com.android.systemui.shared.system.TaskStackChangeListener
+com.android.systemui.shared.system.TaskStackChangeListeners
 com.android.systemui.statusbar.DarkIconDispatcherExt
 com.android.systemui.statusbar.MiuiStatusBarIconViewHelper
+com.android.systemui.statusbar.NotificationShelf
 com.android.systemui.statusbar.StatusBarIslandControllerImpl
 com.android.systemui.statusbar.StatusBarStateControllerImpl
 com.android.systemui.statusbar.notification.DynamicIslandPluginController
@@ -214,11 +218,47 @@ com.android.systemui.statusbar.notification.mediacontrol.MiuiMediaNotificationCo
 com.android.systemui.statusbar.notification.mediacontrol.MiuiMediaViewControllerImpl
 com.android.systemui.statusbar.notification.mediaisland.MiuiIslandMediaViewBinderImpl
 com.android.systemui.statusbar.notification.mediaisland.PlayerIslandConstraintLayout
+com.android.systemui.statusbar.notification.modal.ModalWindowView
 com.android.systemui.statusbar.notification.policy.AppMiniWindowManagerImpl
 com.android.systemui.statusbar.notification.policy.MiuiAlertManager
 com.android.systemui.statusbar.notification.row.ExpandableNotificationRow
+com.android.systemui.statusbar.notification.row.ExpandableNotificationRowInjector$MiuiRowFullAodListener
+com.android.systemui.statusbar.notification.row.ExpandableView
+com.android.systemui.statusbar.notification.row.NotificationBackgroundViewInjectorImpl$outlineProvider$1
+com.android.systemui.statusbar.notification.stack.NotificationChildrenContainer
+com.android.systemui.statusbar.notification.stack.NotificationStackScrollLayout
+com.android.systemui.statusbar.notification.stack.NotificationStackScrollLayoutControllerInjectorImpl
+com.android.systemui.statusbar.notification.stack.NotificationStackSizeCalculator
+com.android.systemui.statusbar.notification.style.vieweffect.FocusNotificationBlurEffect
+com.android.systemui.statusbar.notification.style.vieweffect.FocusNotificationBlurOnKeyguardEffect
+com.android.systemui.statusbar.notification.style.vieweffect.FocusNotificationGlassCustomBgEffect
+com.android.systemui.statusbar.notification.style.vieweffect.FocusNotificationGlassEffect
+com.android.systemui.statusbar.notification.style.vieweffect.FocusNotificationGlassFullAodEffect
+com.android.systemui.statusbar.notification.style.vieweffect.FocusNotificationGlassOnKeyguardEffect
+com.android.systemui.statusbar.notification.style.vieweffect.FocusNotificationGlassOnKeyguardLightWallPaperEffect
+com.android.systemui.statusbar.notification.style.vieweffect.FocusNotificationNormalCustomBgEffect
+com.android.systemui.statusbar.notification.style.vieweffect.FocusNotificationNormalEffect
+com.android.systemui.statusbar.notification.style.vieweffect.HeadsUpNotificationBlurEffect
+com.android.systemui.statusbar.notification.style.vieweffect.HeadsUpNotificationGlassDarkEffect
+com.android.systemui.statusbar.notification.style.vieweffect.HeadsUpNotificationGlassEffect
+com.android.systemui.statusbar.notification.style.vieweffect.HeadsUpNotificationNormalEffect
+com.android.systemui.statusbar.notification.style.vieweffect.HeadsUpNotificationNormalTransparentEffect
+com.android.systemui.statusbar.notification.style.vieweffect.NotificationDismissViewBlurEffect
+com.android.systemui.statusbar.notification.style.vieweffect.NotificationDismissViewGlassEffect
+com.android.systemui.statusbar.notification.style.vieweffect.NotificationDismissViewNormalEffect
+com.android.systemui.statusbar.notification.style.vieweffect.NotificationRowBlurEffect
+com.android.systemui.statusbar.notification.style.vieweffect.NotificationRowBlurOnKeyguardEffect
+com.android.systemui.statusbar.notification.style.vieweffect.NotificationRowGlassEffect
+com.android.systemui.statusbar.notification.style.vieweffect.NotificationRowGlassFullAodEffect
+com.android.systemui.statusbar.notification.style.vieweffect.NotificationRowGlassOnKeyguardEffect
+com.android.systemui.statusbar.notification.style.vieweffect.NotificationRowGlassOnKeyguardLightWallPaperEffect
+com.android.systemui.statusbar.notification.style.vieweffect.NotificationRowNormalEffect
+com.android.systemui.statusbar.notification.style.vieweffect.NotificationViewEffectHelper
 com.android.systemui.statusbar.notification.utils.NotifImageUtil
 com.android.systemui.statusbar.notification.utils.NotificationUtil
+com.android.systemui.statusbar.notification.utils.NotificationUtil$1
+com.android.systemui.statusbar.notification.utils.NotificationUtil$2
+com.android.systemui.statusbar.notification.utils.NotificationUtil$RoundRectDimensCache
 com.android.systemui.statusbar.phone.MiuiIconManagerUtils
 com.android.systemui.statusbar.phone.MiuiKeyguardStatusBarView
 com.android.systemui.statusbar.phone.MiuiLightDarkIconManager
@@ -397,6 +437,7 @@ com.miui.systemui.controlcenter.container.ControlCenterExpandControllerDelegate
 com.miui.systemui.interfacesmanager.InterfacesImplManager
 com.miui.systemui.notification.MiuiBaseNotifUtil
 com.miui.systemui.notification.NotificationSettingsManager
+com.miui.systemui.notification.domain.interactor.NotificationStackingInteractor
 com.miui.systemui.notification.view.viewmodel.NotificationContainerViewModel
 com.miui.systemui.plugin.PluginInstanceInjector
 com.miui.systemui.shade.ShadeSwitchControllerImpl
@@ -409,6 +450,8 @@ com.miui.systemui.statusbar.StatusBarClickTool
 com.miui.systemui.statusbar.core.StatusBarRegionSamplingInteractor
 com.miui.systemui.statusbar.core.StatusBarRegionSamplingInteractor$regionSampling$1
 com.miui.systemui.statusbar.views.MobileTypeDrawable
+com.miui.systemui.util.MiBlurCompat
+com.miui.systemui.util.MiGlassCompat
 com.miui.utils.configs.MiuiConfigs
 com.miui.wakepath.ui.ConfirmStartActivity
 com.mobile.businesshall.bean.CommonProduct
@@ -490,6 +533,7 @@ detail.DetailPanelController
 detail.DetailPanelTilesDelegate
 devicecenter.entry.DeviceCenterEntryController
 devicecontrol.DeviceControlsEntryController
+header.CustomizeHeaderController
 kotlin.Pair
 kotlin.Triple
 kotlin.Unit
@@ -653,6 +697,7 @@ a
 activePlayerPkgName
 activityStarter
 adInfo
+added
 ads
 androidPromptInfo
 applicationContext
@@ -684,6 +729,7 @@ clickHappen
 combinedBlendBackground
 combinedBlurProvider
 commandQueue
+completeButton
 componentName
 configuration
 containerHeight
@@ -708,6 +754,9 @@ cornerRadiusTranX
 cornerRadiusTranY
 currentPlugin
 currentState
+customizeHeader
+customizeState
+customizeTitle
 d
 dateView
 defaultSelectedBottomTabIndex
@@ -719,8 +768,10 @@ detailViews
 deviceControlsPresenter
 deviceLyout
 disableState
+dismissView
 displayId
 displaySize
+dividerHeight$delegate
 drainType
 dualTarget
 dynamicIslandWindowState
@@ -796,6 +847,7 @@ l
 label
 lastActivityInOutRes
 lastEntrancePackageList
+lastMaterialType
 lastMaxWidth
 launchedFromPackage
 launchingActivityFromNotification
@@ -824,6 +876,7 @@ mAudioManager
 mAudioRecordingCallback
 mAutomaticAvailable
 mBackAnimation
+mBackDrawable
 mBackSwipeLinearThreshold
 mBackend
 mBackgroundView
@@ -840,6 +893,7 @@ mBatteryStyle
 mBgEffectData
 mBgEffectView
 mBgHandler
+mBgRadius
 mBigTime
 mBindEventManager
 mBlockList
@@ -879,6 +933,7 @@ mDateView
 mDebuggingManager
 mDefaultDisplayBounds
 mDeviceNameText
+mDiameter
 mDigitText
 mDisabledFlags1
 mDisabledFlags2
@@ -921,6 +976,7 @@ mIconState
 mIconStates
 mImportance
 mInLongPress
+mInitialized
 mInjector
 mInputMethodClipboardAdapter
 mInputMonitor
@@ -975,9 +1031,13 @@ mNextAlarm
 mNm$delegate
 mNonAdaptedColor
 mNonLinearFactor
+mNormalDrawable
 mNotifInjector
+mNotificationBackgroundViewInjector
 mNotificationIconArea
+mNotificationItemBgRadius
 mNumViews
+mOnKeyguard
 mOneHandedSettingsUtil
 mOperatorConfigs
 mOperators
@@ -986,6 +1046,7 @@ mOwnerUid
 mPackageManager
 mPackageName
 mPackages
+mPaddingBetweenElements
 mPaint
 mPasswordEntry
 mPerformanceMode
@@ -1029,6 +1090,8 @@ mSupportedModesByDisplay
 mTargetPkg
 mTaskId
 mThirdPartyHeadsetEnable
+mTickPathLength
+mTickPathMeasure
 mTimeoutHandler
 mTintColor
 mToken
@@ -1046,6 +1109,7 @@ mVersionLayout
 mVersionNameText
 mView
 mViewHost
+mViewRect
 mViews
 mVisibleByController
 mWidth
@@ -1058,6 +1122,9 @@ mainHandler
 mainPanelController
 mainPanelHeaderController
 mainPanelStyleController
+mapMaterialTypeToNotifEffectType
+mark
+materialType
 maxRadius
 mediaData
 miFlashlightManager
@@ -1071,11 +1138,14 @@ modeController
 moreButton
 muted
 notifCollection
+notifStyle
 notifUnoccludedManager
 notificationBigTime
 notificationBlurProvider
 notificationCallback
 notificationDateTime
+notificationMaterialStateInteractor
+notificationRowEffectsMap
 notificationSettingsManager
 o
 originatingPendingIntent
@@ -1105,6 +1175,7 @@ redPointView
 regionFlow
 registerFlow
 releaseTransYEase
+resources
 resultTo
 rightCarrierTextView
 rightHeaderSpace
@@ -1112,6 +1183,7 @@ roamSettingBlock
 s
 sClassLoaders
 sInstance
+sRoundRectCache
 scaleContent
 screenPower
 secondaryLabel
@@ -1316,7 +1388,11 @@ loadGridRecommend
 mContext
 mDisplayModeDirector
 mLock
+mMinimumPaddings
+mNotificationStackSizeCalculator
 mSettingsObserver
+mShelf
+mSidePaddings
 mTopHideWhenLockedWallpaper
 mTopShowWhenLockedWallpaper
 manufacturer_settings
@@ -1339,9 +1415,9 @@ onInitFiveGData
 onLayout
 onListenerConnected
 onLoadFinished
+onMaterialModeChanged
 onMeasure
 onMiuiThemeChanged
-onModeChanged
 onPackageAdded
 onPackageChanged
 onPackageModified
@@ -1361,6 +1437,8 @@ onSimStateChanged
 onStyleChanged
 onSwitchProgressChanged
 onSwitchingChanged
+onTaskMovedToFront
+onTaskStackChanged
 onTextModeChanged
 onUnbind
 onedrive_account
@@ -1399,6 +1477,7 @@ setRecommendData
 setRecommendGroup
 setSeamless
 setTextSize
+setTopTextVisible
 setView
 shadeBlurController
 shadeSwitchController
@@ -1420,6 +1499,7 @@ startShortcut
 statusBarState
 titleText
 totalTimeView
+transitionFrom
 triggerFunction
 tryAdSplash
 tryInitGridRecommend
@@ -1428,11 +1508,13 @@ tryShowRecallReCommend
 tryShowRecommend
 trySplash
 trySplashWhenApplicationForeground
+updateAdded
 updateArrowState
 updateBatteryBrightness
 updateBlendBlur
 updateBrightnessByBatteryLevelAndPlugged
 updateChargeAndText
+updateCustomizeState
 updateCutoutLocation
 updateDimens
 updateForegroundColors
@@ -1445,6 +1527,7 @@ updateLayoutParamsNoCutout
 updateLightDarkTint
 updateMode
 updatePaddings
+updateRemovable
 updateResources
 updateSafeInsets
 updateSize
@@ -1530,6 +1613,7 @@ checkShown
 checkSignatures
 chooseAppropriateUI
 chooseBestActivity
+clear
 clearCustomizedIcons
 clearMiBlurBlendEffect
 clearMusicPackageList
@@ -1579,6 +1663,8 @@ emit
 enableADBdWifi
 enableSDCard
 enableTextBlur
+ensureOutlineProvider
+ensureRoundRectDimens
 executeAddPin
 expand
 expandNotificationsPanel
@@ -1614,6 +1700,8 @@ getAdapterList
 getAdbWirelessPort
 getAdded
 getAddedTiles
+getAdditionalInsetBottom
+getAllColors
 getAllNotifs
 getAllowAllRotations
 getAllowedConnectionTime
@@ -1627,6 +1715,7 @@ getAppId
 getAppInfo
 getApplicationContext
 getArguments
+getBackgroundNormal
 getBarLayoutParamsForRotation
 getBaseAnimTarget
 getBinding
@@ -1679,6 +1768,7 @@ getExtras
 getFileName
 getFirst
 getFitScreenWallpaperPreview
+getFixUiModeContext
 getFocusProtocolVersion
 getFoldImportance
 getFreeformArg
@@ -1702,6 +1792,7 @@ getInIdleState
 getIncrementalStatesInfo
 getIndex
 getInitialCallingPackage
+getInjector
 getInoutLeft
 getInputMethodWindowVisibleHeight
 getInputReceiver
@@ -1724,6 +1815,7 @@ getLaunchWindowingMode
 getLaunchedFromUid
 getLayerId
 getLayoutManager
+getLayoutParams
 getLeftBound
 getList
 getListItems
@@ -1755,6 +1847,7 @@ getMusicPackageList
 getMusicVolumeStep
 getNoExpiredClipboardData
 getNotification
+getOutline
 getOwner
 getOwningUid
 getPackage
@@ -1876,6 +1969,7 @@ getXiaoai_recognize_appblacklist
 goToSleep
 h
 handleChangeSpreadRow
+handleHeader
 handleMessage
 handleNotifyChanged
 handleSetItems
@@ -1896,6 +1990,7 @@ initAdapterSettings
 initBubbleApps
 initColumn
 initData
+initDimens
 initDirs
 initFirewallData
 initPagerTabInfo
@@ -2057,6 +2152,7 @@ onAttachedToWindow
 onBatteryStyleChanged
 onBind
 onBindViewHolder
+onBlurRatioChanged
 onBottomCaptionHandleMotionEvents
 onCapabilitiesChanged
 onClick
@@ -2093,6 +2189,7 @@ onMiuiLongPress
 onMiuiMultiPress
 onMiuiPress
 onMiuiThemeChanged
+onModeChanged
 onMotionEvent
 onNewIntent
 onNotificationUpdated
@@ -2148,6 +2245,7 @@ refreshIconGroup
 refreshStatus
 register
 registerContentObserver
+registerTaskStackListener
 relayUserSetLimitedFPS
 removeBubble
 removeCallback
@@ -2184,6 +2282,7 @@ setBackgroundBlurRadius
 setBaseAnimTargetParam
 setBlockList
 setBlocked
+setBlurOutlineEnable
 setBottomCaptionActionMode
 setCastType
 setChecked
@@ -2195,6 +2294,7 @@ setContentBgRadius
 setCornerRadius
 setCrbtTitleViewVisibility
 setCurrentFunctions
+setCustomBackground
 setDarkIconManager
 setDarkIntensity
 setDarkModeAppDetailInfoList
@@ -2212,6 +2312,7 @@ setFakeView
 setFakeViewScaleContent
 setFold
 setFreeformScale
+setGlassOutlineEnable
 setHideButton
 setHolder
 setIcon
@@ -2232,13 +2333,16 @@ setListening
 setMatrix
 setMaxHeight
 setMeasuredDimension
+setMiBackgroundBlendColors
 setMiShadow
+setMiViewMaterialTypeCompat
 setMiniRestoreScaleX
 setMiniRestoreScaleY
 setMiuiConfigFlag
 setMiuiStatusBarTypeface
 setModelList
 setNewMobileIconSubIds
+setOnKeyguard
 setOnPreferenceChangeListener
 setOnPreferenceClickListener
 setOneHandedEnabled
@@ -2273,6 +2377,7 @@ setSystemAppWifiRuleAllow
 setSystemExpanded
 setTaskChangeToExit
 setTextSize
+setTickColor
 setTitle
 setTopTextVisible
 setUnPinAnimInfo
@@ -2351,6 +2456,7 @@ tryFetchPromotionPopupOnEntry
 tryShowNightUpgradeDialogFromMinePage
 unbind
 unregister
+unregisterTaskStackListener
 unsafeGetCertsWithoutVerification
 unsubscribe
 update
@@ -2358,6 +2464,7 @@ updateAll
 updateBackAnimationThresholds
 updateBaseAnimParam
 updateBlendBlur
+updateBlendStyle
 updateCarrierAndPrivacyVisible
 updateChannel
 updateChargeAndText
@@ -2373,10 +2480,12 @@ updateDisableState
 updateFirstBitmap
 updateFloatViewState
 updateForegroundColors
+updateFullAodAnimState
 updateHeaderList
 updateIcon
 updateIconsSafe
 updateItems
+updateLayout
 updateLightDarkTint
 updateList
 updateMiuiOperatorConfig
@@ -2385,9 +2494,11 @@ updateMobileTypeLayoutParams
 updateMobileTypeSize
 updateNetworkSpeed
 updateNextAlarm
+updateOrientation
 updatePadding
 updateProgressBackgroundBitmap
 updatePromotedNotificationBundle
+updateResource
 updateResources
 updateSafeInsets
 updateSamplingRect
@@ -2396,6 +2507,8 @@ updateSettings
 updateSize
 updateSpanCount
 updateSpread
+updateState
+updateStyle
 updateTabs
 updateText
 updateTextAppearance

@@ -45,20 +45,11 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoSliderItem
 import kotlin.math.roundToInt
 import com.eggfine.hypergo.ui.designsystem.LocalHyperGoColors
 import com.eggfine.hypergo.ui.designsystem.LocalReplaceWithUndo
-import com.eggfine.hypergo.ui.designsystem.RuledRow
 import kotlinx.coroutines.delay
 
 @Composable
-internal fun MBackCard(nav: GestureNavConfig, onUpdate: UpdateSystem, showSwitch: Boolean = true) = HyperGoFlymeTheme {
+internal fun MBackCard(nav: GestureNavConfig, onUpdate: UpdateSystem) = HyperGoFlymeTheme {
     FlymeGroup {
-        if (showSwitch) RuledRow(stringResource(R.string.mback_title)) {
-            FlymeToggle(
-                title = stringResource(R.string.mback_title),
-                summary = stringResource(R.string.mback_summary),
-                checked = nav.mBackEnabled,
-                onCheckedChange = { v -> onUpdate.gestureNav { it.copy(mBackEnabled = v) } }
-            )
-        }
         if (nav.mBackEnabled) {
             MBackPreview(nav)
             ActionRows(KeyTrigger.MBACK_TAP, nav.mBackTap, { v -> onUpdate.gestureNav { it.copy(mBackTap = v) } })

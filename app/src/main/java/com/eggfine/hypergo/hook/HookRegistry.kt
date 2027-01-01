@@ -94,6 +94,7 @@ import com.eggfine.hypergo.hook.rules.systemui.media.MediaCardStrategy
 import com.eggfine.hypergo.hook.rules.systemui.notifcc.CellularDetailFiveGStrategy
 import com.eggfine.hypergo.hook.rules.systemui.notifcc.PluginControlCenterStrategy
 import com.eggfine.hypergo.hook.rules.systemui.notifcc.SystemUiNotifAndCcStrategy
+import com.eggfine.hypergo.hook.rules.systemui.shade.ShadeCardsStrategy
 import com.eggfine.hypergo.hook.rules.systemui.shade.ShadeWallpaperStrategy
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.BatteryHookStrategy
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.CellularTypeAndVisibilityStrategy
@@ -257,6 +258,7 @@ internal object HookRegistry {
             NotificationLinesStrategy(),
             NotificationGlyphStrategy(),
             ShadeWallpaperStrategy(),
+            ShadeCardsStrategy(),
             FusedIconStrategy(),
             statusBarGestures,
             RegionSamplingStrategy(),

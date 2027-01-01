@@ -2164,6 +2164,9 @@
     <string name="fly_shade_follow">Folgt dem Finger</string>
     <string name="fly_shade_fade">Blendet ein</string>
     <string name="search_kw_fly_shade_wallpaper">Flyme Benachrichtigungen Hintergrundbild Sperrbildschirm</string>
+    <string name="fly_shade_cards">Benachrichtigungskarten von Flyme</string>
+    <string name="fly_shade_cards_hint">Benachrichtigungen und die Schaltfläche zum Löschen sehen aus wie bei Flyme. Auf dem Sperrbildschirm ändern sich nur Ecken und Abstände</string>
+    <string name="search_kw_fly_shade_cards">Flyme Benachrichtigungen Karten Ecken Radius Abstand Rand Hintergrund alle löschen</string>
     <string name="fly_glyphs">Perfekte Benachrichtigungssymbole</string>
     <string name="fly_glyphs_needs">Dafür müssen zuerst die Benachrichtigungssymbole von Flyme geladen werden</string>
     <string name="fly_glyphs_hint">Zeigt Benachrichtigungssymbole in der Statusleiste einfarbig, je nach Hintergrund schwarz oder weiß. Verbreitete Apps erhalten das Symbol von Flyme, alle anderen werden neu gezeichnet</string>
@@ -2262,6 +2265,7 @@
     <string name="fly_coin_tossing">In der Luft…</string>
     <string name="fly_corner">Eckmenü</string>
     <string name="fly_corner_hint">Von unten diagonal zur App wischen und loslassen. Die Punkte zeigen alle Apps.</string>
+    <string name="fly_app_list">Alle Apps</string>
     <string name="fly_index">Startbildschirm-Index</string>
     <string name="fly_index_hint">Am Rand des Startbildschirms zum Buchstaben wischen und über dem Symbol loslassen.</string>
     <string name="fly_light">Im kleinen Fenster öffnen</string>
