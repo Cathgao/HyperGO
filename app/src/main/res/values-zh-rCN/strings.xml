@@ -2297,6 +2297,7 @@
     <string name="key_more">更多动作…</string>
     <string name="key_app_which">要打开的应用</string>
     <string name="key_app_which_summary">选好之前保持系统默认</string>
+    <string name="key_app_which_none">选好之前不会执行动作</string>
     <string name="key_command_text">命令内容</string>
     <string name="key_command_text_summary">以 root 权限运行，最多 9 秒。只保存在这台手机上，不会随备份或分享带走</string>
     <string name="key_command_none">未填写</string>

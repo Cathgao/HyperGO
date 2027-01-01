@@ -311,7 +311,9 @@ class StatusBarGestureStrategy : HookStrategy {
                 }
 
                 KeyAction.XIAOAI -> {
-                    if (!KeyActions.request(trigger) && ctx != null) {
+                    // The answer comes before the action, so it does not say whether there is a XiaoAi to start.
+                    val isAsked = (ctx == null || isEnabled(ctx, "com.miui.voiceassist")) && KeyActions.request(trigger)
+                    if (!isAsked && ctx != null) {
                         val launchedXiaoAi = runCatching {
                             ctx.startActivity(
                                 Intent(Intent.ACTION_ASSIST).apply {
@@ -346,7 +348,7 @@ class StatusBarGestureStrategy : HookStrategy {
                     }
                 }
 
-                KeyAction.FLASHLIGHT, KeyAction.CAMERA, KeyAction.XIAOAI_SCREEN, KeyAction.XIAOAI_MEMORY, KeyAction.APP, KeyAction.COMMAND ->
+                in KeyAction.ONLY_SYSTEM ->
                     if (!KeyActions.request(trigger)) HookLogger.warn(module, "key_action_refused", "trigger=$trigger")
 
                 else -> Unit
@@ -362,6 +364,9 @@ class StatusBarGestureStrategy : HookStrategy {
             )
         }
     }
+
+    private fun isEnabled(ctx: Context, packageName: String): Boolean =
+        runCatching { ctx.packageManager.getApplicationInfo(packageName, 0).enabled }.getOrDefault(false)
 
     private fun tryOpenHyperOsControlCenter(): Boolean {
         val ccCtrl = controlCenterControllerRef?.get() ?: return false
