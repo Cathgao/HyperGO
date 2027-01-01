@@ -625,10 +625,10 @@
     <string name="token_days_mid_autumn">距中秋天数</string>
     <string name="token_days_national_day">距国庆天数</string>
     <string name="token_days_new_year">距元旦天数</string>
-    <string name="down_dp">下移 %1$sdp</string>
-    <string name="up_dp">上移 %1$sdp</string>
-    <string name="outward_dp">向外 %1$sdp</string>
-    <string name="inward_dp">向内 %1$sdp</string>
+    <string name="down_dp">下移 %1$s dp</string>
+    <string name="up_dp">上移 %1$s dp</string>
+    <string name="outward_dp">向外 %1$s dp</string>
+    <string name="inward_dp">向内 %1$s dp</string>
 
     <!-- Status bar: clock, mobile, signal, Wi-Fi, battery -->
     <string name="center_shade_clock">通知中心大时钟居中</string>

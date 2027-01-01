@@ -625,10 +625,10 @@
     <string name="token_days_mid_autumn">추석까지</string>
     <string name="token_days_national_day">10월 1일까지</string>
     <string name="token_days_new_year">새해까지</string>
-    <string name="down_dp">아래로 %1$sdp</string>
-    <string name="up_dp">위로 %1$sdp</string>
-    <string name="outward_dp">바깥쪽으로 %1$sdp</string>
-    <string name="inward_dp">안쪽으로 %1$sdp</string>
+    <string name="down_dp">아래로 %1$s dp</string>
+    <string name="up_dp">위로 %1$s dp</string>
+    <string name="outward_dp">바깥쪽으로 %1$s dp</string>
+    <string name="inward_dp">안쪽으로 %1$s dp</string>
 
     <!-- Status bar: clock, mobile, signal, Wi-Fi, battery -->
     <string name="center_shade_clock">알림창 큰 시계 가운데 정렬</string>
