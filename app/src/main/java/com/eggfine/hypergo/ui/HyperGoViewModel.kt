@@ -224,6 +224,11 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     fun openFeature(feature: SearchableFeature) {
         val row = HighlightedRow(feature.title(getApplication<Application>().resources), feature.sectionRes)
         when {
+            feature.themes?.contains(localState.value.appearance.theme) == false -> {
+                val theme = HyperGoApp.str(R.string.interface_style)
+                showPage(feature.targetPage, highlight = HighlightedRow(theme))
+                showMessage(HyperGoApp.str(R.string.change_other_setting_first, row.title, theme))
+            }
             feature.opensPage -> openSubPage(feature.targetPage)
             feature.tab == null -> openSubPageAt(feature.targetPage, row)
             else -> {
@@ -244,7 +249,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
             showPage(target, highlight = row)
         } else {
             val gateTitle = resources.getString(gate.titleRes)
-            showPage(target, highlight = HighlightedRow(gateTitle))
+            showPage(target, highlight = HighlightedRow(gateTitle, gate.groupRes))
             showMessage(HyperGoApp.str(R.string.change_other_setting_first, row.title, gateTitle))
         }
     }

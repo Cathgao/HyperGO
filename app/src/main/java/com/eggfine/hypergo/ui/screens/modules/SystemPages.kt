@@ -2,6 +2,7 @@ package com.eggfine.hypergo.ui.screens.modules
 
 import android.hardware.display.DisplayManager
 import android.view.Display
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -38,6 +39,8 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.HyperGoSliderItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoTextInputItem
+import com.eggfine.hypergo.ui.designsystem.LocalHighlightedItemTitle
+import com.eggfine.hypergo.ui.designsystem.hyperGoSearchHighlight
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -101,8 +104,11 @@ fun DisplayAndSoundPage(
                     onCheckedChange = { v -> onUpdate.framework { it.copy(appRefreshRateOn = v) } }
                 )
                 if (config.framework.appRefreshRateOn) {
-                    AppRefreshRateRows(config.framework.appRefreshRates) { rate, packages ->
-                        onUpdate.framework { it.copy(appRefreshRates = AppRefreshRates.assign(it.appRefreshRates, rate, packages)) }
+                    // One setting for all of them, which has its name only where settings are listed.
+                    Column(Modifier.hyperGoSearchHighlight(LocalHighlightedItemTitle.current == stringResource(R.string.app_refresh_rate_apps))) {
+                        AppRefreshRateRows(config.framework.appRefreshRates) { rate, packages ->
+                            onUpdate.framework { it.copy(appRefreshRates = AppRefreshRates.assign(it.appRefreshRates, rate, packages)) }
+                        }
                     }
                 }
             }
