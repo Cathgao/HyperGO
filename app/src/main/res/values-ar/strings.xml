@@ -2151,6 +2151,7 @@
     <string name="mback_home">الشاشة الرئيسية</string>
     <string name="mback_assistant">مساعد النظام</string>
     <string name="mback_tap">لمسة قصيرة</string>
+    <string name="mback_reset_options">إعادة ضبط الخيارات أعلاه مع إبقاء mBack مفعّلًا</string>
     <string name="mback_hold">ضغط مطوّل</string>
     <string name="mback_haptics">استجابة لمسية</string>
     <string name="mback_preview">جرّب الشريط أدناه للمعاينة فقط دون تنفيذ الإجراءات.</string>

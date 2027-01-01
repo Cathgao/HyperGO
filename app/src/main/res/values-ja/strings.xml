@@ -2151,6 +2151,7 @@
     <string name="mback_home">ホームに戻る</string>
     <string name="mback_assistant">システムアシスタント</string>
     <string name="mback_tap">タップ</string>
+    <string name="mback_reset_options">上の設定を戻す（mBack はオンのまま）</string>
     <string name="mback_hold">長押し</string>
     <string name="mback_haptics">触覚フィードバック</string>
     <string name="mback_preview">下のバーでお試しください。操作は実行されません</string>

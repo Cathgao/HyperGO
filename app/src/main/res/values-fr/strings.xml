@@ -2151,6 +2151,7 @@
     <string name="mback_home">Écran d’accueil</string>
     <string name="mback_assistant">Assistant système</string>
     <string name="mback_tap">Appui bref</string>
+    <string name="mback_reset_options">Réinitialiser les options ci-dessus, garder mBack activé</string>
     <string name="mback_hold">Appui long</string>
     <string name="mback_haptics">Retour haptique</string>
     <string name="mback_preview">Testez la barre ci-dessous. Les actions ne seront pas exécutées.</string>

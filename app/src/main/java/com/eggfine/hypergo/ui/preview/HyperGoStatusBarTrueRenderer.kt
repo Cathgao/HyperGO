@@ -52,6 +52,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.eggfine.hypergo.R
@@ -80,8 +81,12 @@ internal fun Modifier.clipAtSides() = drawWithContent { clipRect(top = -size.hei
  * everything fits, but is never larger than on the phone.
  */
 @Composable
-fun CompactStatusBar(config: StatusBarConfig, color: Color, modifier: Modifier = Modifier) {
-    val now = rememberStatusBarNow(config)
+fun CompactStatusBar(config: StatusBarConfig, color: Color, modifier: Modifier = Modifier) =
+    CompactStatusBar(config, rememberStatusBarNow(config), color, modifier)
+
+/** With a [now] that several of them on one page can have in common, and with [island] left free in the middle. */
+@Composable
+internal fun CompactStatusBar(config: StatusBarConfig, now: StatusBarNow, color: Color, modifier: Modifier = Modifier, island: Dp = 0.dp) {
     StatusBarLayoutDirection {
         Layout(
             modifier = modifier,
@@ -115,9 +120,12 @@ fun CompactStatusBar(config: StatusBarConfig, color: Color, modifier: Modifier =
             } else {
                 listOf(rowScale * config.dualRowTopScale, rowScale * config.dualRowBottomScale)
             }
-            val gap = 10.dp.toPx()
+            val hasIsland = island > 0.dp
+            val gap = (island + if (hasIsland) 16.dp else 10.dp).toPx()
             val fit = rows.indices.minOf { row ->
-                val wanted = rows[row].sumOf { it.width } * sizes[row] + taken
+                // Neither end can have what the other one leaves of its side of the island.
+                val wanted = if (hasIsland) 2 * maxOf(rows[row].first().width * sizes[row], rows[row].last().width * sizes[row] + taken)
+                else rows[row].sumOf { it.width } * sizes[row] + taken
                 if (wanted > 0f) ((constraints.maxWidth - gap) / wanted) else 1f
             }.coerceIn(0.2f, 1f)
             val heights = rows.indices.map { row -> rows[row].maxOf { it.height } * sizes[row] * fit }

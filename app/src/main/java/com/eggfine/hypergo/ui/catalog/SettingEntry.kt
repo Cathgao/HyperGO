@@ -88,6 +88,9 @@ class SettingEntry internal constructor(
 
     fun isOnPage(target: HyperGoSubPage): Boolean = page == target || target in alsoOn
 
+    /** With [config], where a page that is not its own only counts while it has the row. */
+    fun isOnPage(target: HyperGoSubPage, config: ConfigSnapshot): Boolean = page == target || alsoOn[target]?.invoke(config) == true
+
     fun differs(a: ConfigSnapshot, b: ConfigSnapshot): Boolean = !same(a, b)
 
     fun isModified(config: ConfigSnapshot): Boolean = differs(config, DEFAULTS)

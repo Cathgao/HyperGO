@@ -2151,6 +2151,7 @@
     <string name="mback_home">Home screen</string>
     <string name="mback_assistant">System assistant</string>
     <string name="mback_tap">Tap</string>
+    <string name="mback_reset_options">Reset the options above, keep mBack on</string>
     <string name="mback_hold">Press and hold</string>
     <string name="mback_haptics">Haptic feedback</string>
     <string name="mback_preview">Try the bar below. Actions are only previewed.</string>

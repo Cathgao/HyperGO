@@ -29,7 +29,9 @@ import com.eggfine.hypergo.hook.core.SystemModuleCatalog
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
 import com.eggfine.hypergo.hook.core.WifiIconStyle
 import com.eggfine.hypergo.ui.HyperGoSubPage
+import com.eggfine.hypergo.ui.isShownOn
 import com.eggfine.hypergo.ui.screens.modules.labelRes
+import com.eggfine.hypergo.ui.shownPage
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -60,6 +62,11 @@ object SettingCatalog {
         HyperGoSubPage.entries.associateWith { page -> entries.filter { it.isOnPage(page) } }
 
     fun onPage(page: HyperGoSubPage): List<SettingEntry> = byPage.getValue(page)
+
+    private val byFlymePage = onPage(HyperGoSubPage.FLYME).filter { it.page != it.shownPage }.groupBy { it.shownPage }
+
+    /** As [onPage], and for a page inside of Flyme those that the catalog keeps with the rest of Flyme. */
+    fun shownOn(page: HyperGoSubPage): List<SettingEntry> = onPage(page) + byFlymePage[page].orEmpty()
 
     fun find(page: HyperGoSubPage, title: String, @StringRes group: Int?, resources: Resources): SettingEntry? =
         onPage(page).firstOrNull { it.groupRes == group && it.title(resources) == title }
@@ -140,8 +147,11 @@ object SettingCatalog {
         }
     }
 
+    /** Not for the page of ringtones: it is about the chosen ones, which are no settings and would stay. */
+    fun canReset(page: HyperGoSubPage): Boolean = page != HyperGoSubPage.FLYME_RINGS && shownOn(page).isNotEmpty()
+
     fun resetPage(page: HyperGoSubPage, config: ConfigSnapshot): ConfigSnapshot =
-        shareEntries.filter { it.isOnPage(page) }.fold(config) { acc, entry -> entry.restoredToDefault(acc) }
+        shareEntries.filter { it.isShownOn(page, config) }.fold(config) { acc, entry -> entry.restoredToDefault(acc) }
 
     /** Everything at its default, but what the user has made or imported stays: the templates, and which fonts and pictures there are. */
     fun resetAll(config: ConfigSnapshot): ConfigSnapshot = ConfigSnapshot(
@@ -806,12 +816,13 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
             )
             entry(R.string.small_screen_size, { scale }, { copy(scale = it) }) { "$it%" }
             entry(R.string.small_screen_margin, { marginDp }, { copy(marginDp = it) }) { "$it dp" }
-            choice(
-                R.string.small_screen_background, { background }, { copy(background = it) },
-                R.string.small_screen_wallpaper, R.string.small_screen_plain
-            )
+            // What is behind the screen is the same when Flyme pulls it down.
+            val hover = mapOf<HyperGoSubPage, (ConfigSnapshot) -> Boolean>(HyperGoSubPage.FLYME_HOVER to { it.system.flyme.hover })
+            entry(R.string.small_screen_background, { background }, { copy(background = it) }, alsoOn = hover) {
+                getString(if (it == OneHandedConfig.BACKGROUND_COLOR) R.string.small_screen_plain else R.string.small_screen_wallpaper)
+            }
             within(R.string.small_screen_background, { background == OneHandedConfig.BACKGROUND_COLOR }) {
-                entry(R.string.small_screen_color, { backgroundColor }, { copy(backgroundColor = it) }) { "#%06X".format(null, it) }
+                entry(R.string.small_screen_color, { backgroundColor }, { copy(backgroundColor = it) }, alsoOn = hover) { "#%06X".format(null, it) }
             }
             switch(R.string.small_screen_keep, { keepOnSwitch }, { copy(keepOnSwitch = it) })
         }

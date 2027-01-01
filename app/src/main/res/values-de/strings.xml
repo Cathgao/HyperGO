@@ -2151,6 +2151,7 @@
     <string name="mback_home">Zum Startbildschirm</string>
     <string name="mback_assistant">Systemassistent</string>
     <string name="mback_tap">Antippen</string>
+    <string name="mback_reset_options">Optionen oben zurücksetzen, mBack bleibt an</string>
     <string name="mback_hold">Gedrückt halten</string>
     <string name="mback_haptics">Haptisches Feedback</string>
     <string name="mback_preview">Probiere die Leiste aus. Aktionen werden nur angezeigt.</string>

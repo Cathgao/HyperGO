@@ -17,11 +17,14 @@ import com.eggfine.hypergo.hook.core.WifiIconStyle
 import com.eggfine.hypergo.ui.BigChange
 import com.eggfine.hypergo.ui.HyperGoPreset
 import com.eggfine.hypergo.ui.HyperGoSubPage
+import com.eggfine.hypergo.ui.belongsTo
 import com.eggfine.hypergo.ui.catalog.ConfigSnapshot
 import com.eggfine.hypergo.ui.catalog.RiskySetting
 import com.eggfine.hypergo.ui.catalog.SettingCatalog
 import com.eggfine.hypergo.ui.catalog.SettingEntry
+import com.eggfine.hypergo.ui.isShownOn
 import com.eggfine.hypergo.ui.share.SharedConfigCodec.changedValues
+import com.eggfine.hypergo.ui.shownPage
 
 /** Which settings can be passed on, and what taking them over would change. */
 object Sharing {
@@ -41,7 +44,7 @@ object Sharing {
     )
     private const val LAST_WITHOUT = 16
 
-    fun canShare(page: HyperGoSubPage): Boolean = page !in OWN_PAGES && SettingCatalog.onPage(page).isNotEmpty()
+    fun canShare(page: HyperGoSubPage): Boolean = page !in OWN_PAGES && SettingCatalog.shownOn(page).isNotEmpty()
 
     /** Whether [config] has something in [entry] that the user typed in, or that says something about the phone or its owner. */
     fun isPersonal(entry: SettingEntry, config: ConfigSnapshot): Boolean = entry.personalCount(config) > 0
@@ -55,12 +58,14 @@ object Sharing {
     /** Neither risky nor personal, so it may be selected without a look at it. */
     fun isPlain(entry: SettingEntry, config: ConfigSnapshot) = !isPersonal(entry, config) && riskOf(entry, config) == null
 
+    private fun pagesWith(page: HyperGoSubPage): Set<HyperGoSubPage> = RELATED[page].orEmpty() + page
+
     /** What can be shared of [page], or of everything. */
     fun draft(config: ConfigSnapshot, page: HyperGoSubPage?, lights: List<CustomLight>, wallpapers: List<AliveDesign> = emptyList()): ShareDraft {
-        val pages = page?.let { RELATED[it].orEmpty() + it }
+        val pages = page?.let(::pagesWith)
         val entries = SettingCatalog.shareEntries.filter { entry ->
-            entry.page !in OWN_PAGES && (pages == null || pages.any(entry::isOnPage)) && entry.isModified(config)
-        }.sortedBy { if (page != null && it.page != page) 1 else 0 }
+            entry.page !in OWN_PAGES && (pages == null || pages.any { entry.isShownOn(it, config) }) && entry.isModified(config)
+        }.sortedBy { if (page != null && !it.belongsTo(page)) 1 else 0 }
         return ShareDraft(
             config = config,
             entries = entries,
@@ -72,6 +77,16 @@ object Sharing {
         )
     }
 
+    /** [draft] with [selected] after a change in its group for [page], where [whole] says that the group was ticked as such. */
+    fun choose(draft: ShareDraft, page: HyperGoSubPage, selected: Set<SettingEntry>, whole: Boolean): ShareDraft {
+        val group = draft.entries.filter { it.shownPage == page }
+        // Flyme as a whole is not complete any more either when something is missing on one of its pages.
+        val others = draft.wholePages.filterNotTo(LinkedHashSet()) { other -> group.any { it.belongsTo(other) } }
+        // Of a page that only has a few rows in common with the one they were opened from, the rest is not in the draft.
+        val isComplete = draft.page == null || page in pagesWith(draft.page) || group.all { it.belongsTo(draft.page) }
+        return draft.copy(selected = selected, wholePages = if (whole && isComplete) others + page else others)
+    }
+
     fun create(draft: ShareDraft): SharedConfig {
         val config = draft.config
         val selected = draft.selected
@@ -79,8 +94,8 @@ object Sharing {
         // other preferences, even if the sender has only changed one setting on this page.
         // The same goes for a page where something was left out: it would look like a default.
         val complete = draft.wholePages.filter { page ->
-            selected.any { it.page == page } && SettingCatalog.shareEntries.none {
-                it.page == page && it !in selected && it.isModified(config)
+            selected.any { it.belongsTo(page) } && SettingCatalog.shareEntries.none {
+                it.belongsTo(page) && it !in selected && it.isModified(config)
             }
         }
         return SharedConfig(
@@ -122,7 +137,7 @@ object Sharing {
         val changes = SettingCatalog.shareEntries.filter { entry ->
             // A whole page without a list may just as well mean that the sender left the list out, so the own one is not touched.
             entry.page !in OWN_PAGES && entry.differs(current, source) &&
-                (entry.isModified(source) || entry.page in pages && isPlain(entry, current) && !(shared.version <= LAST_WITHOUT && entry.titleRes in CAME_LATER))
+                (entry.isModified(source) || pages.any(entry::belongsTo) && isPlain(entry, current) && !(shared.version <= LAST_WITHOUT && entry.titleRes in CAME_LATER))
         }
         val imported = changes.fold(current) { acc, entry -> entry.copyInto(acc, source) }
         return ImportDraft(

@@ -134,7 +134,7 @@ internal fun HyperGoFlymeScaffold(
     val actions = listOfNotNull(
         pin?.let { FlymeMenuItem(stringResource(if (pinned) R.string.unpin_from_home else R.string.pin_to_home), onClick = it) },
         share?.let { FlymeMenuItem(stringResource(R.string.share_page), onClick = it) },
-        reset?.let { FlymeMenuItem(stringResource(R.string.reset_page), onClick = it) },
+        reset?.let { FlymeMenuItem(stringResource(R.string.restore_defaults), onClick = it) },
         if (restart == null || restartTargets.isEmpty()) null
         else FlymeMenuItem(stringResource(R.string.quick_restart)) { restarting = true }
     )
