@@ -24,6 +24,7 @@ import kotlin.math.roundToInt
 internal object SharedPluginControlCenterInstaller {
     private const val TAG_CC_SLIDER_PCT = "hypergo_cc_slider_pct"
     private const val TAG_VOL_COL_PCT = "hypergo_vol_col_pct"
+    private const val TAG_ICON_SCALED = 0x7A080004
     private const val ITEM_TYPE_QS_TILE = 8453
 
     private val installedLoaders: MutableSet<ClassLoader> = Collections.newSetFromMap(WeakHashMap())
@@ -190,7 +191,8 @@ internal object SharedPluginControlCenterInstaller {
                         val adapter = chain.thisObject ?: return@hookSafe chain.proceed()
                         val holder = chain.getArg(0) ?: return@hookSafe chain.proceed()
                         val currentSpan = ReflectHelper.getFieldValue<Int>(adapter, "span") ?: 4
-                        if (currentSpan == 4) {
+                        // Without columns from here, any other number is that of a changed plugin, which knows its own rows.
+                        if (currentSpan == 4 || resolveCustomCols(config) == 0) {
                             return@hookSafe chain.proceed()
                         }
                         val lm = ReflectHelper.getFieldValue<Any>(adapter, "layoutManager")
@@ -295,7 +297,9 @@ internal object SharedPluginControlCenterInstaller {
         val iconView = ReflectHelper.invokeMethod(tileView, "getIcon") as? View ?: return
         val cols = resolveCustomCols(config)
         if (cols < 5 || cellWidthPx <= 0 || iconView.width <= 0) {
-            if (iconView.scaleX != 1f || iconView.scaleY != 1f) {
+            // Another size than the one from here belongs to a changed plugin.
+            if (iconView.getTag(TAG_ICON_SCALED) == true) {
+                iconView.setTag(TAG_ICON_SCALED, null)
                 iconView.scaleX = 1f
                 iconView.scaleY = 1f
             }
@@ -304,6 +308,7 @@ internal object SharedPluginControlCenterInstaller {
         val padPx = dpToPx(tileView.context, 6f)
         val availablePx = (cellWidthPx - padPx).coerceAtLeast(1)
         val scale = (availablePx.toFloat() / iconView.width.toFloat()).coerceIn(0.68f, 1f)
+        iconView.setTag(TAG_ICON_SCALED, true)
         if (kotlin.math.abs(iconView.scaleX - scale) > 0.005f) {
             iconView.pivotX = iconView.width * 0.5f
             iconView.pivotY = iconView.height * 0.5f
