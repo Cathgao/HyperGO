@@ -57,20 +57,26 @@
     <string name="power_user_status_bar_preset">Barre d’état détaillée</string>
     <string name="power_user_status_bar_preset_summary">Affiche les secondes, le débit réseau en direct et les infos de la batterie</string>
     <string name="page_icon_arrangement">Disposition des icônes</string>
+    <string name="page_icon_arrangement_summary">Ordre, icônes à gauche, icônes regroupées</string>
     <string name="wifi_icon">Icône Wi-Fi</string>
     <string name="battery">Batterie</string>
     <string name="network_speed">Débit réseau</string>
     <string name="notifications_and_control_center">Notifications et centre de contrôle</string>
     <string name="page_hyperai_taplus">XiaoAi et Taplus</string>
+    <string name="page_hyper_ai_summary">Reconnaissance de l’écran, écriture IA, recherche et navigateur</string>
     <string name="carwith">CarWith</string>
     <string name="hyperconnect">HyperConnect</string>
+    <string name="page_hyper_connect_summary">Transfert d’applis, diffusion et appareils Apple</string>
     <string name="package_installer">Installateur d’applis</string>
+    <string name="page_package_installer_summary">Vérifications, accès réseau et source dans l’installateur</string>
     <string name="page_app_store">Boutique d’applis Xiaomi</string>
     <string name="xiaomi_browser">Navigateur Xiaomi</string>
     <string name="themes">Thèmes</string>
     <string name="messages_and_contacts">Messages et Contacts</string>
     <string name="page_settings_app">Appli Paramètres</string>
+    <string name="page_system_settings_summary">L’entrée HyperGO et les options masquées</string>
     <string name="page_my_device">Page « Mon appareil »</string>
+    <string name="page_my_device_summary">Nom de l’appareil, fond et cartes dans les Paramètres</string>
     <string name="my_device_custom">Personnaliser la page « Mon appareil »</string>
     <string name="my_device_custom_summary">La page avec le logo HyperOS dans les réglages. Rouvrez-la pour voir les changements</string>
     <string name="my_device_open">Ouvrir la page</string>
@@ -163,6 +169,7 @@
     <string name="device_token_kernel">Version du noyau</string>
     <string name="device_token_patch">Correctif de sécurité</string>
     <string name="page_share_search">Partage et recherche globale</string>
+    <string name="page_share_search_summary">Panneau de partage, menu de sélection et moteurs de recherche</string>
     <string name="scopes_and_hot_reload">Portées et rechargement à chaud</string>
     <string name="scope_systemui_control_center">Interface système et centre de contrôle</string>
     <string name="system_launcher_and_navigation">Lanceur système et navigation</string>
@@ -481,7 +488,9 @@
     <string name="row_right_margin">Marge droite de la ligne</string>
     <string name="row_right_margin_summary">Modifie la distance au bord droit de l’écran, y compris sur l’écran de verrouillage. Au moins 12 dp restent libres pour le point qui signale la caméra et le micro</string>
     <string name="page_dual_row">Deux lignes</string>
+    <string name="page_dual_row_summary">Heure, notifications et icônes sur deux lignes</string>
     <string name="fused_icon">Icône combinée</string>
+    <string name="page_fused_icon_summary">Batterie, signal et Wi-Fi en une seule icône</string>
     <string name="fused_icon_summary">Batterie, Wi-Fi et signal des deux SIM en une icône, à la place de la batterie</string>
     <string name="row_item_in_fused_icon">%1$s (combinée)</string>
     <string name="dual_row_fused_hint">L’icône combinée occupe les deux lignes, toujours au bord. Sa page permet de la mettre sur une ligne</string>
@@ -724,6 +733,7 @@
     <string name="hide_vowifi">Masquer l’icône VoWiFi</string>
     <string name="hide_hd_call_icon">Masquer l’icône d’appel HD</string>
     <string name="two_row_stacked_signal">Signal empilé</string>
+    <string name="page_stacked_signal_summary">Le signal des deux SIM, l’un au-dessus de l’autre</string>
     <string name="enable_stacked_signal_icon">Afficher une icône de signal empilé</string>
     <string name="icon_style">Style d’icône</string>
     <string name="import_single_sim_svg">Importer un SVG simple SIM</string>
@@ -769,6 +779,7 @@
     <string name="inside_percentage_font_size">Taille du pourcentage intérieur</string>
     <string name="percent_sign_vertical_offset" formatted="false">Position verticale du symbole %</string>
     <string name="live_battery_info_temperature_current_power">Infos matériel en direct</string>
+    <string name="page_battery_info_summary">Température, courant et puissance</string>
     <string name="show_live_battery_info_in_status">Afficher les infos matériel dans la barre d’état</string>
     <string name="temperature_c">Température (°C)</string>
     <string name="temperature_source">Source de température</string>
@@ -1106,6 +1117,7 @@
     <string name="lock_static_ip">Définir l’IP statique</string>
     <string name="disable_random_mac_summary_short">Utilise l’adresse MAC fixe de l’appareil pour éviter les conflits d’IP</string>
     <string name="gesture_bar_full_screen_and_floating">Barre de gestes</string>
+    <string name="page_gesture_bar_summary">La masquer ou changer sa taille, sa couleur et ses animations</string>
     <string name="hide_bottom_gesture_bar">Masquer la barre de gestes du bas</string>
     <string name="hide_bottom_gesture_bar_summary">Les gestes de balayage continuent de fonctionner</string>
     <string name="gesture_bar_lift">La barre suit le balayage vers le haut</string>
@@ -1131,7 +1143,9 @@
     <string name="gesture_bar_color_on_dark_backgrounds">Couleur de la barre de gestes sur fond sombre</string>
     <string name="gesture_bar_color_on_light_backgrounds">Couleur de la barre de gestes sur fond clair</string>
     <string name="back_gesture_area_and_haptics">Geste Retour</string>
+    <string name="page_back_gesture_summary">Zone, distance et vibration</string>
     <string name="small_screen">Petit écran à une main</string>
+    <string name="page_small_screen_summary">Réduit tout l’écran dans un coin inférieur</string>
     <string name="small_screen_summary">Balayez la barre de gestes vers le bas pour réduire l’écran dans un coin. Touchez à côté pour revenir</string>
     <string name="small_screen_side">Coin</string>
     <string name="small_screen_side_follow">Là où vous balayez</string>
@@ -1229,6 +1243,7 @@
     <string name="restore_local_theme_import_button">Afficher le bouton d’importation de thèmes locaux</string>
     <string name="restore_local_theme_import_button_summary">Importez des packages de thème .mtz depuis la page Moi. Le système ne réinitialise plus les thèmes et polices importés</string>
     <string name="page_font_workshop">Atelier de polices</string>
+    <string name="page_font_workshop_summary">Ajuster un fichier de police et l’exporter pour les thèmes</string>
     <string name="workshop_open_file">Ouvrir un fichier de police</string>
     <string name="workshop_open_file_summary">TTF, OTF ou TTC</string>
     <string name="workshop_from_themes">Polices importées dans Thèmes</string>
@@ -1786,6 +1801,7 @@
     <string name="icon_place_status_bar">Barre d’état</string>
     <string name="icon_place_control_center">Centre de contrôle</string>
     <string name="show_icons">Icônes affichées</string>
+    <string name="page_icon_visibility_summary">Choisir les icônes affichées et masquées</string>
     <string name="combined_icon_priority">Priorité de l’icône combinée</string>
 
     <!-- Restoring a backup -->
@@ -1848,14 +1864,17 @@
     <!-- Home page, feature pages and their sections -->
     <string name="page_status_bar">Barre d’état</string>
     <string name="page_layout">Disposition</string>
+    <string name="page_layout_summary">Taille, position et marges de toute la ligne</string>
     <string name="page_mobile_signal">Signal mobile</string>
     <string name="page_network_type">Libellé 5G / 4G</string>
     <string name="page_wifi">Wi-Fi</string>
     <string name="page_tap_gestures">Gestes d’appui</string>
+    <string name="page_tap_gestures_summary">Action d’un ou deux appuis sur la barre d’état</string>
     <string name="page_hyperisland">HyperIsland</string>
     <string name="page_home_gestures">Écran d’accueil et gestes</string>
     <string name="page_recents">Applis récentes et App Vault</string>
     <string name="page_floating_windows">Fenêtres flottantes</string>
+    <string name="page_floating_windows_summary">Les applis autorisées et le nombre de fenêtres</string>
     <string name="page_ai_devices">IA et appareils connectés</string>
     <string name="page_apps">Applis et installation</string>
     <string name="page_privacy">Confidentialité et sécurité</string>
@@ -1868,6 +1887,7 @@
     <string name="not_installed_app">Non installé : %1$s</string>
     <string name="not_installed_page">Les réglages de cette page sont sans effet tant que l’application n’est pas installée</string>
     <string name="page_install_restrictions">Restrictions d’installation</string>
+    <string name="page_install_summary">Autoriser les applis modifiées, plus anciennes ou signées autrement</string>
     <string name="page_ads">Masquer les publicités</string>
     <string name="page_browser_downloads">Navigateur et téléchargements</string>
     <string name="page_anti_fraud">Antifraude et envoi de données</string>
@@ -1875,6 +1895,7 @@
     <string name="page_lock_privacy">Verrouillage, captures et presse-papiers</string>
     <string name="page_display_sound">Affichage et son</string>
     <string name="page_background">Arrière-plan et performances</string>
+    <string name="page_background_summary">Limites thermiques, charge, applis en arrière-plan et consommation</string>
     <string name="page_wireless_debugging">Débogage sans fil</string>
     <string name="page_calls_messages">Appels et messages</string>
     <string name="page_sim_nfc">Double SIM et NFC</string>
@@ -2332,6 +2353,7 @@
     <string name="key_command_failed">Échec</string>
     <string name="key_command_no_root">HyperGO n’a pas l’accès root, la commande n’a pas été exécutée</string>
     <string name="ai_key">Touche IA</string>
+    <string name="page_ai_key_summary">Action d’un appui, d’un double appui et d’un appui long</string>
     <string name="ai_key_missing">Aucune touche IA détectée</string>
     <string name="ai_key_missing_summary">Ces réglages ne fonctionnent que sur les téléphones dotés d’une touche IA</string>
     <string name="ai_key_locked">Téléphone verrouillé</string>

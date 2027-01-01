@@ -57,20 +57,26 @@
     <string name="power_user_status_bar_preset">자세한 상태 표시줄</string>
     <string name="power_user_status_bar_preset_summary">초, 실시간 네트워크 속도, 배터리 정보를 표시합니다</string>
     <string name="page_icon_arrangement">아이콘 배치</string>
+    <string name="page_icon_arrangement_summary">순서, 왼쪽 배치, 합쳐서 표시</string>
     <string name="wifi_icon">Wi-Fi 아이콘</string>
     <string name="battery">배터리</string>
     <string name="network_speed">네트워크 속도</string>
     <string name="notifications_and_control_center">알림 및 제어 센터</string>
     <string name="page_hyperai_taplus">XiaoAi 및 Taplus</string>
+    <string name="page_hyper_ai_summary">화면 인식, AI 글쓰기, 검색, 브라우저</string>
     <string name="carwith">CarWith</string>
     <string name="hyperconnect">HyperConnect</string>
+    <string name="page_hyper_connect_summary">앱 이어서 사용, 화면 전송, Apple 기기</string>
     <string name="package_installer">패키지 설치 프로그램</string>
+    <string name="page_package_installer_summary">설치 화면의 검사, 네트워크, 출처</string>
     <string name="page_app_store">Xiaomi 앱 스토어</string>
     <string name="xiaomi_browser">Xiaomi 브라우저</string>
     <string name="themes">테마</string>
     <string name="messages_and_contacts">메시지 및 연락처</string>
     <string name="page_settings_app">설정 앱</string>
+    <string name="page_system_settings_summary">HyperGO 항목과 숨겨진 옵션</string>
     <string name="page_my_device">‘내 기기’ 페이지</string>
+    <string name="page_my_device_summary">설정 앱의 기기 이름, 배경, 카드</string>
     <string name="my_device_custom">‘내 기기’ 페이지 꾸미기</string>
     <string name="my_device_custom_summary">시스템 설정에서 HyperOS 로고가 있는 페이지입니다. 다시 열면 변경 사항이 보입니다</string>
     <string name="my_device_open">페이지 열기</string>
@@ -163,6 +169,7 @@
     <string name="device_token_kernel">커널 버전</string>
     <string name="device_token_patch">보안 패치</string>
     <string name="page_share_search">공유 시트 및 통합 검색</string>
+    <string name="page_share_search_summary">공유 시트, 텍스트 선택 메뉴, 검색 엔진</string>
     <string name="scopes_and_hot_reload">적용 범위 및 핫 리로드</string>
     <string name="scope_systemui_control_center">시스템 UI 및 제어 센터</string>
     <string name="system_launcher_and_navigation">시스템 런처 및 내비게이션</string>
@@ -481,7 +488,9 @@
     <string name="row_right_margin">전체 오른쪽 여백</string>
     <string name="row_right_margin_summary">화면 오른쪽 가장자리까지의 거리를 조절하며 잠금 화면에도 적용됩니다. 카메라와 마이크 사용을 알리는 점을 위해 12dp는 남겨 둡니다</string>
     <string name="page_dual_row">두 줄</string>
+    <string name="page_dual_row_summary">시간, 알림, 아이콘을 두 줄로 배치</string>
     <string name="fused_icon">통합 아이콘</string>
+    <string name="page_fused_icon_summary">배터리, 신호, Wi-Fi를 아이콘 하나로</string>
     <string name="fused_icon_summary">배터리, Wi-Fi, 두 SIM 신호를 하나의 아이콘으로 배터리 자리에 표시합니다</string>
     <string name="row_item_in_fused_icon">%1$s(통합됨)</string>
     <string name="dual_row_fused_hint">통합 아이콘은 두 줄 높이로 항상 끝에 있습니다. 해당 페이지에서 한 줄로 바꿀 수 있습니다</string>
@@ -724,6 +733,7 @@
     <string name="hide_vowifi">VoWiFi 아이콘 숨기기</string>
     <string name="hide_hd_call_icon">HD 통화 아이콘 숨기기</string>
     <string name="two_row_stacked_signal">2단 신호</string>
+    <string name="page_stacked_signal_summary">두 SIM의 신호를 위아래로 겹쳐 표시</string>
     <string name="enable_stacked_signal_icon">2단 신호 아이콘 표시</string>
     <string name="icon_style">아이콘 스타일</string>
     <string name="import_single_sim_svg">단일 SIM SVG 가져오기</string>
@@ -769,6 +779,7 @@
     <string name="inside_percentage_font_size">내부 백분율 글꼴 크기</string>
     <string name="percent_sign_vertical_offset">퍼센트 기호 세로 위치</string>
     <string name="live_battery_info_temperature_current_power">실시간 하드웨어 정보</string>
+    <string name="page_battery_info_summary">온도, 전류, 전력</string>
     <string name="show_live_battery_info_in_status">상태 표시줄에 실시간 하드웨어 정보 표시</string>
     <string name="temperature_c">온도(°C)</string>
     <string name="temperature_source">온도 소스</string>
@@ -1106,6 +1117,7 @@
     <string name="lock_static_ip">고정 IP 설정</string>
     <string name="disable_random_mac_summary_short">기기 고정 MAC을 사용하여 IP 충돌을 줄입니다</string>
     <string name="gesture_bar_full_screen_and_floating">제스처 바</string>
+    <string name="page_gesture_bar_summary">숨기기, 크기, 색상, 애니메이션</string>
     <string name="hide_bottom_gesture_bar">하단 제스처 바 숨기기</string>
     <string name="hide_bottom_gesture_bar_summary">스와이프 제스처는 계속 작동합니다</string>
     <string name="gesture_bar_lift">위로 쓸 때 막대가 따라 움직임</string>
@@ -1131,7 +1143,9 @@
     <string name="gesture_bar_color_on_dark_backgrounds">어두운 배경의 제스처 바 색상</string>
     <string name="gesture_bar_color_on_light_backgrounds">밝은 배경의 제스처 바 색상</string>
     <string name="back_gesture_area_and_haptics">뒤로 가기 제스처</string>
+    <string name="page_back_gesture_summary">반응 영역, 거리, 진동</string>
     <string name="small_screen">한 손 작은 화면</string>
+    <string name="page_small_screen_summary">화면 전체를 아래쪽 모서리로 축소</string>
     <string name="small_screen_summary">제스처 바를 아래로 쓸면 화면이 아래 모서리로 작아집니다. 빈 곳을 누르면 돌아갑니다</string>
     <string name="small_screen_side">위치</string>
     <string name="small_screen_side_follow">쓸어내린 쪽</string>
@@ -1229,6 +1243,7 @@
     <string name="restore_local_theme_import_button">로컬 테마 가져오기 버튼 표시</string>
     <string name="restore_local_theme_import_button_summary">마이 페이지에서 .mtz 테마 패키지를 가져올 수 있으며, 가져온 테마와 글꼴을 시스템이 되돌리지 않습니다</string>
     <string name="page_font_workshop">글꼴 공방</string>
+    <string name="page_font_workshop_summary">글꼴 파일을 조정해 테마 글꼴로 내보내기</string>
     <string name="workshop_open_file">글꼴 파일 열기</string>
     <string name="workshop_open_file_summary">TTF, OTF, TTC 지원</string>
     <string name="workshop_from_themes">테마에 가져온 글꼴</string>
@@ -1786,6 +1801,7 @@
     <string name="icon_place_status_bar">상태 표시줄</string>
     <string name="icon_place_control_center">제어 센터</string>
     <string name="show_icons">표시되는 아이콘</string>
+    <string name="page_icon_visibility_summary">표시할 아이콘과 숨길 아이콘 선택</string>
     <string name="combined_icon_priority">통합 아이콘 우선순위</string>
 
     <!-- Restoring a backup -->
@@ -1848,14 +1864,17 @@
     <!-- Home page, feature pages and their sections -->
     <string name="page_status_bar">상태 표시줄</string>
     <string name="page_layout">레이아웃</string>
+    <string name="page_layout_summary">줄 전체의 크기, 위치, 여백</string>
     <string name="page_mobile_signal">모바일 신호</string>
     <string name="page_network_type">5G / 4G 라벨</string>
     <string name="page_wifi">Wi-Fi</string>
     <string name="page_tap_gestures">탭 제스처</string>
+    <string name="page_tap_gestures_summary">상태 표시줄을 한 번 또는 두 번 누를 때의 동작</string>
     <string name="page_hyperisland">HyperIsland</string>
     <string name="page_home_gestures">홈 화면 및 제스처</string>
     <string name="page_recents">최근 앱 및 앱 볼트</string>
     <string name="page_floating_windows">플로팅 창</string>
+    <string name="page_floating_windows_summary">사용할 수 있는 앱과 동시에 열 수 있는 수</string>
     <string name="page_ai_devices">AI 및 기기 연결</string>
     <string name="page_apps">앱 및 설치</string>
     <string name="page_privacy">개인정보 보호 및 보안</string>
@@ -1868,6 +1887,7 @@
     <string name="not_installed_app">설치되지 않음: %1$s</string>
     <string name="not_installed_page">설치하기 전에는 이 페이지의 설정이 적용되지 않습니다</string>
     <string name="page_install_restrictions">설치 제한</string>
+    <string name="page_install_summary">수정되었거나 오래되었거나 서명이 다른 앱 허용</string>
     <string name="page_ads">광고 숨기기</string>
     <string name="page_browser_downloads">브라우저 및 다운로드</string>
     <string name="page_anti_fraud">사기 방지 및 데이터 업로드</string>
@@ -1875,6 +1895,7 @@
     <string name="page_lock_privacy">잠금, 스크린샷 및 클립보드</string>
     <string name="page_display_sound">화면 및 소리</string>
     <string name="page_background">백그라운드 및 성능</string>
+    <string name="page_background_summary">발열 제한, 충전, 백그라운드 앱, 배터리 사용량</string>
     <string name="page_wireless_debugging">무선 디버깅</string>
     <string name="page_calls_messages">통화 및 메시지</string>
     <string name="page_sim_nfc">듀얼 SIM 및 NFC</string>
@@ -2332,6 +2353,7 @@
     <string name="key_command_failed">실패</string>
     <string name="key_command_no_root">HyperGO에 root 권한이 없어 명령을 실행하지 못했습니다</string>
     <string name="ai_key">AI 키</string>
+    <string name="page_ai_key_summary">한 번, 두 번, 길게 누를 때의 동작</string>
     <string name="ai_key_missing">AI 키를 찾을 수 없음</string>
     <string name="ai_key_missing_summary">아래 설정은 AI 키가 있는 휴대폰에서만 적용됩니다</string>
     <string name="ai_key_locked">잠금 상태</string>

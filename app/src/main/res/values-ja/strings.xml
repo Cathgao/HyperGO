@@ -57,20 +57,26 @@
     <string name="power_user_status_bar_preset">詳細なステータスバー</string>
     <string name="power_user_status_bar_preset_summary">秒、リアルタイムの通信速度、バッテリー情報を表示します</string>
     <string name="page_icon_arrangement">アイコンの配置</string>
+    <string name="page_icon_arrangement_summary">並び順、左側への配置、まとめて表示</string>
     <string name="wifi_icon">Wi-Fiアイコン</string>
     <string name="battery">バッテリー</string>
     <string name="network_speed">通信速度</string>
     <string name="notifications_and_control_center">通知とコントロールセンター</string>
     <string name="page_hyperai_taplus">XiaoAiとTaplus</string>
+    <string name="page_hyper_ai_summary">画面認識、AIライティング、検索、ブラウザー</string>
     <string name="carwith">CarWith</string>
     <string name="hyperconnect">HyperConnect</string>
+    <string name="page_hyper_connect_summary">アプリの引き継ぎ、キャスト、Appleデバイス</string>
     <string name="package_installer">パッケージインストーラー</string>
+    <string name="page_package_installer_summary">インストール画面のチェック、通信、提供元</string>
     <string name="page_app_store">Xiaomiアプリストア</string>
     <string name="xiaomi_browser">Xiaomiブラウザ</string>
     <string name="themes">テーマ</string>
     <string name="messages_and_contacts">メッセージと連絡先</string>
     <string name="page_settings_app">設定アプリ</string>
+    <string name="page_system_settings_summary">HyperGOの項目と、隠れた設定</string>
     <string name="page_my_device">「マイデバイス」ページ</string>
+    <string name="page_my_device_summary">設定アプリの機種名、背景、カード</string>
     <string name="my_device_custom">「マイデバイス」ページをカスタマイズ</string>
     <string name="my_device_custom_summary">システム設定の HyperOS ロゴがあるページです。変更は開き直すと反映されます</string>
     <string name="my_device_open">ページを開く</string>
@@ -163,6 +169,7 @@
     <string name="device_token_kernel">カーネルバージョン</string>
     <string name="device_token_patch">セキュリティパッチ</string>
     <string name="page_share_search">共有シートとグローバル検索</string>
+    <string name="page_share_search_summary">共有シート、テキスト選択メニュー、検索エンジン</string>
     <string name="scopes_and_hot_reload">スコープとホットリロード</string>
     <string name="scope_systemui_control_center">システムUIとコントロールセンター</string>
     <string name="system_launcher_and_navigation">システムランチャーとナビゲーション</string>
@@ -481,7 +488,9 @@
     <string name="row_right_margin">全体の右余白</string>
     <string name="row_right_margin_summary">画面の右端からの距離を調整します。ロック画面にも適用されます。カメラとマイクの使用を示す点のために、12dpは残ります</string>
     <string name="page_dual_row">2段表示</string>
+    <string name="page_dual_row_summary">時刻、通知、アイコンを2段に配置</string>
     <string name="fused_icon">まとめアイコン</string>
+    <string name="page_fused_icon_summary">電池、電波、Wi-Fiを1つのアイコンに</string>
     <string name="fused_icon_summary">バッテリー、Wi-Fi、両方の SIM の電波を 1 つのアイコンにまとめ、バッテリーの場所に表示します</string>
     <string name="row_item_in_fused_icon">%1$s（まとめ済み）</string>
     <string name="dual_row_fused_hint">まとめアイコンは 2 段分の高さで、常に端にあります。専用ページで 1 段に変更できます</string>
@@ -724,6 +733,7 @@
     <string name="hide_vowifi">VoWiFiアイコンを非表示</string>
     <string name="hide_hd_call_icon">HD通話アイコンを非表示</string>
     <string name="two_row_stacked_signal">2段電波</string>
+    <string name="page_stacked_signal_summary">2枚のSIMの電波を上下に重ねて表示</string>
     <string name="enable_stacked_signal_icon">2段電波アイコンを表示</string>
     <string name="icon_style">アイコンスタイル</string>
     <string name="import_single_sim_svg">シングルSIM用SVGをインポート</string>
@@ -769,6 +779,7 @@
     <string name="inside_percentage_font_size" formatted="false">内側の%のフォントサイズ</string>
     <string name="percent_sign_vertical_offset">パーセント記号の上下位置</string>
     <string name="live_battery_info_temperature_current_power">リアルタイムのハードウェア情報</string>
+    <string name="page_battery_info_summary">温度、電流、電力</string>
     <string name="show_live_battery_info_in_status">ステータスバーにハードウェア情報を表示</string>
     <string name="temperature_c">温度（°C）</string>
     <string name="temperature_source">温度ソース</string>
@@ -1106,6 +1117,7 @@
     <string name="lock_static_ip">静的IPを設定</string>
     <string name="disable_random_mac_summary_short">端末固有のMACを使い、IPアドレスの競合を防ぎます</string>
     <string name="gesture_bar_full_screen_and_floating">ジェスチャーバー</string>
+    <string name="page_gesture_bar_summary">非表示、大きさ、色、アニメーション</string>
     <string name="hide_bottom_gesture_bar">下部のジェスチャーバーを非表示</string>
     <string name="hide_bottom_gesture_bar_summary">スワイプ操作はそのまま使えます</string>
     <string name="gesture_bar_lift">上スワイプでバーが指についてくる</string>
@@ -1131,7 +1143,9 @@
     <string name="gesture_bar_color_on_dark_backgrounds">暗い背景でのジェスチャーバーの色</string>
     <string name="gesture_bar_color_on_light_backgrounds">明るい背景でのジェスチャーバーの色</string>
     <string name="back_gesture_area_and_haptics">「戻る」ジェスチャー</string>
+    <string name="page_back_gesture_summary">反応する範囲、距離、振動</string>
     <string name="small_screen">片手用の小さい画面</string>
+    <string name="page_small_screen_summary">画面全体を下の隅に縮小</string>
     <string name="small_screen_summary">ジェスチャーバーを下にスワイプすると画面が隅に縮小します。外側をタップすると戻ります</string>
     <string name="small_screen_side">位置</string>
     <string name="small_screen_side_follow">スワイプした側</string>
@@ -1229,6 +1243,7 @@
     <string name="restore_local_theme_import_button">ローカルテーマのインポートボタンを表示</string>
     <string name="restore_local_theme_import_button_summary">マイページで .mtz テーマパッケージをインポートできます。インポートしたテーマやフォントがシステムに戻されなくなります</string>
     <string name="page_font_workshop">フォント工房</string>
+    <string name="page_font_workshop_summary">フォントを調整し、テーマ用に書き出し</string>
     <string name="workshop_open_file">フォントファイルを開く</string>
     <string name="workshop_open_file_summary">TTF、OTF、TTC に対応</string>
     <string name="workshop_from_themes">テーマに読み込んだフォント</string>
@@ -1786,6 +1801,7 @@
     <string name="icon_place_status_bar">ステータスバー</string>
     <string name="icon_place_control_center">コントロールセンター</string>
     <string name="show_icons">表示するアイコン</string>
+    <string name="page_icon_visibility_summary">表示するアイコンと隠すアイコンを選択</string>
     <string name="combined_icon_priority">統合アイコンの優先順位</string>
 
     <!-- Restoring a backup -->
@@ -1848,14 +1864,17 @@
     <!-- Home page, feature pages and their sections -->
     <string name="page_status_bar">ステータスバー</string>
     <string name="page_layout">レイアウト</string>
+    <string name="page_layout_summary">行全体の大きさ、位置、余白</string>
     <string name="page_mobile_signal">モバイル電波</string>
     <string name="page_network_type">5G / 4Gマーク</string>
     <string name="page_wifi">Wi-Fi</string>
     <string name="page_tap_gestures">タップ操作</string>
+    <string name="page_tap_gestures_summary">ステータスバーをタップ、ダブルタップしたときの動作</string>
     <string name="page_hyperisland">HyperIsland</string>
     <string name="page_home_gestures">ホーム画面とジェスチャー</string>
     <string name="page_recents">最近のタスクとApp Vault</string>
     <string name="page_floating_windows">フローティングウィンドウ</string>
+    <string name="page_floating_windows_summary">使えるアプリと同時に開ける数</string>
     <string name="page_ai_devices">AIとデバイス連携</string>
     <string name="page_apps">アプリとインストール</string>
     <string name="page_privacy">プライバシーとセキュリティ</string>
@@ -1868,6 +1887,7 @@
     <string name="not_installed_app">未インストール: %1$s</string>
     <string name="not_installed_page">インストールするまで、このページの設定は効果がありません</string>
     <string name="page_install_restrictions">インストールの制限</string>
+    <string name="page_install_summary">改変、旧バージョン、署名違いのアプリを許可</string>
     <string name="page_ads">広告を非表示</string>
     <string name="page_browser_downloads">ブラウザとダウンロード</string>
     <string name="page_anti_fraud">詐欺対策とデータ送信</string>
@@ -1875,6 +1895,7 @@
     <string name="page_lock_privacy">画面ロック、スクリーンショット、クリップボード</string>
     <string name="page_display_sound">画面と音</string>
     <string name="page_background">バックグラウンドとパフォーマンス</string>
+    <string name="page_background_summary">発熱制限、充電、バックグラウンド、電池使用量</string>
     <string name="page_wireless_debugging">ワイヤレスデバッグ</string>
     <string name="page_calls_messages">通話とメッセージ</string>
     <string name="page_sim_nfc">デュアルSIMとNFC</string>
@@ -2332,6 +2353,7 @@
     <string name="key_command_failed">失敗しました</string>
     <string name="key_command_no_root">HyperGO に root 権限がないため、コマンドは実行されませんでした</string>
     <string name="ai_key">AI キー</string>
+    <string name="page_ai_key_summary">1回押し、2回押し、長押しの動作</string>
     <string name="ai_key_missing">AI キーが見つかりません</string>
     <string name="ai_key_missing_summary">以下の設定は AI キーのある端末でのみ有効です</string>
     <string name="ai_key_locked">ロック中</string>

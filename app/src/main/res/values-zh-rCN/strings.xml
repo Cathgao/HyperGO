@@ -57,20 +57,26 @@
     <string name="power_user_status_bar_preset">详细状态栏</string>
     <string name="power_user_status_bar_preset_summary">显示秒、实时网速和电池信息</string>
     <string name="page_icon_arrangement">图标排列</string>
+    <string name="page_icon_arrangement_summary">先后顺序、放到左侧、合并显示</string>
     <string name="wifi_icon">Wi-Fi 图标</string>
     <string name="battery">电池</string>
     <string name="network_speed">网速</string>
     <string name="notifications_and_control_center">通知与控制中心</string>
     <string name="page_hyperai_taplus">小爱与传送门</string>
+    <string name="page_hyper_ai_summary">识屏、AI 写作、搜索和浏览器</string>
     <string name="carwith">CarWith 车载互联</string>
     <string name="hyperconnect">跨设备互联</string>
+    <string name="page_hyper_connect_summary">应用流转、投屏和 Apple 设备</string>
     <string name="package_installer">应用安装器</string>
+    <string name="page_package_installer_summary">安装界面的检查、联网和安装来源</string>
     <string name="page_app_store">应用商店</string>
     <string name="xiaomi_browser">小米浏览器</string>
     <string name="themes">主题壁纸</string>
     <string name="messages_and_contacts">短信与通讯录</string>
     <string name="page_settings_app">系统设置</string>
+    <string name="page_system_settings_summary">HyperGO 入口，和被隐藏的系统选项</string>
     <string name="page_my_device">「我的设备」页</string>
+    <string name="page_my_device_summary">系统设置里的机型名、背景和卡片</string>
     <string name="my_device_custom">自定义「我的设备」页</string>
     <string name="my_device_custom_summary">系统设置里带 HyperOS 标志的页面。修改后重新打开该页面即可看到</string>
     <string name="my_device_open">打开这个页面</string>
@@ -163,6 +169,7 @@
     <string name="device_token_kernel">内核版本</string>
     <string name="device_token_patch">安全补丁</string>
     <string name="page_share_search">分享与搜索</string>
+    <string name="page_share_search_summary">分享面板、文字菜单和搜索引擎</string>
     <string name="scopes_and_hot_reload">作用域与热重载</string>
     <string name="scope_systemui_control_center">系统界面与控制中心</string>
     <string name="system_launcher_and_navigation">系统桌面与导航</string>
@@ -481,7 +488,9 @@
     <string name="row_right_margin">整行右侧边距</string>
     <string name="row_right_margin_summary">调整离屏幕右边缘的距离，锁屏也一样。至少保留 12dp，留给相机和麦克风的提示圆点</string>
     <string name="page_dual_row">双排状态栏</string>
+    <string name="page_dual_row_summary">时间、通知和图标分两排放</string>
     <string name="fused_icon">融合图标</string>
+    <string name="page_fused_icon_summary">电量、信号和 Wi-Fi 画成一个图标</string>
     <string name="fused_icon_summary">电量、Wi-Fi 和双卡信号画成一个图标，放在电池的位置</string>
     <string name="row_item_in_fused_icon">%1$s（已融合）</string>
     <string name="dual_row_fused_hint">融合图标占两排，固定在最右侧。可以在「融合图标」页改成只占一排</string>
@@ -724,6 +733,7 @@
     <string name="hide_vowifi">隐藏 VoWiFi 图标</string>
     <string name="hide_hd_call_icon">隐藏高清通话图标（HD）</string>
     <string name="two_row_stacked_signal">双排信号</string>
+    <string name="page_stacked_signal_summary">两张卡的信号上下叠在一起</string>
     <string name="enable_stacked_signal_icon">显示双排信号图标</string>
     <string name="icon_style">图标样式</string>
     <string name="import_single_sim_svg">导入单卡 SVG</string>
@@ -769,6 +779,7 @@
     <string name="inside_percentage_font_size">图标内百分比字号</string>
     <string name="percent_sign_vertical_offset">百分号上下位置</string>
     <string name="live_battery_info_temperature_current_power">实时硬件信息</string>
+    <string name="page_battery_info_summary">温度、电流和功率</string>
     <string name="show_live_battery_info_in_status">在状态栏显示硬件信息</string>
     <string name="temperature_c">温度（℃）</string>
     <string name="temperature_source">温度来源</string>
@@ -1106,6 +1117,7 @@
     <string name="lock_static_ip">设置静态 IP</string>
     <string name="disable_random_mac_summary_short">使用设备固定的 MAC，减少 IP 冲突</string>
     <string name="gesture_bar_full_screen_and_floating">手势提示线</string>
+    <string name="page_gesture_bar_summary">隐藏，或调整大小、颜色和动画</string>
     <string name="hide_bottom_gesture_bar">隐藏底部手势提示线</string>
     <string name="hide_bottom_gesture_bar_summary">上滑和横滑手势照常可用</string>
     <string name="gesture_bar_lift">上滑时跟随手指轻移</string>
@@ -1131,7 +1143,9 @@
     <string name="gesture_bar_color_on_dark_backgrounds">深色背景下的提示线颜色</string>
     <string name="gesture_bar_color_on_light_backgrounds">浅色背景下的提示线颜色</string>
     <string name="back_gesture_area_and_haptics">侧滑返回</string>
+    <string name="page_back_gesture_summary">触发区域、距离和振动</string>
     <string name="small_screen">单手小屏</string>
+    <string name="page_small_screen_summary">把整个屏幕缩小到下方角落</string>
     <string name="small_screen_summary">在小白条上向下滑，整个屏幕缩小到下方角落。点空白处恢复</string>
     <string name="small_screen_side">小屏位置</string>
     <string name="small_screen_side_follow">跟随下滑位置</string>
@@ -1229,6 +1243,7 @@
     <string name="restore_local_theme_import_button">显示本地主题导入按钮</string>
     <string name="restore_local_theme_import_button_summary">可在「我的」页导入 .mtz 主题包，导入的主题和字体不会再被系统还原</string>
     <string name="page_font_workshop">字体工坊</string>
+    <string name="page_font_workshop_summary">调整字体文件，导出成主题字体</string>
     <string name="workshop_open_file">打开字体文件</string>
     <string name="workshop_open_file_summary">支持 TTF、OTF、TTC</string>
     <string name="workshop_from_themes">从主题壁纸中选择</string>
@@ -1786,6 +1801,7 @@
     <string name="icon_place_status_bar">状态栏</string>
     <string name="icon_place_control_center">控制中心</string>
     <string name="show_icons">显示的图标</string>
+    <string name="page_icon_visibility_summary">选择哪些图标显示，哪些隐藏</string>
     <string name="combined_icon_priority">合并图标优先级</string>
 
     <!-- Restoring a backup -->
@@ -1848,14 +1864,17 @@
     <!-- Home page, feature pages and their sections -->
     <string name="page_status_bar">状态栏</string>
     <string name="page_layout">整体布局</string>
+    <string name="page_layout_summary">整行的大小、位置和边距</string>
     <string name="page_mobile_signal">移动信号</string>
     <string name="page_network_type">5G / 4G 标识</string>
     <string name="page_wifi">Wi-Fi</string>
     <string name="page_tap_gestures">点击手势</string>
+    <string name="page_tap_gestures_summary">单击、双击状态栏空白处做什么</string>
     <string name="page_hyperisland">超级岛</string>
     <string name="page_home_gestures">桌面与手势</string>
     <string name="page_recents">最近任务与负一屏</string>
     <string name="page_floating_windows">小窗</string>
+    <string name="page_floating_windows_summary">哪些应用能用，能同时开几个</string>
     <string name="page_ai_devices">AI 与互联</string>
     <string name="page_apps">应用与安装</string>
     <string name="page_privacy">隐私与安全</string>
@@ -1868,6 +1887,7 @@
     <string name="not_installed_app">未安装：%1$s</string>
     <string name="not_installed_page">装上之前，这一页的设置没有效果</string>
     <string name="page_install_restrictions">安装限制</string>
+    <string name="page_install_summary">放行改过的、更旧的或签名不同的应用</string>
     <string name="page_ads">隐藏广告</string>
     <string name="page_browser_downloads">浏览器与下载</string>
     <string name="page_anti_fraud">反诈与数据上传</string>
@@ -1875,6 +1895,7 @@
     <string name="page_lock_privacy">锁屏、截屏与剪贴板</string>
     <string name="page_display_sound">显示与声音</string>
     <string name="page_background">后台与性能</string>
+    <string name="page_background_summary">温控、充电、后台应用和耗电排行</string>
     <string name="page_wireless_debugging">无线调试</string>
     <string name="page_calls_messages">通话与短信</string>
     <string name="page_sim_nfc">双卡与 NFC</string>
@@ -2332,6 +2353,7 @@
     <string name="key_command_failed">运行失败</string>
     <string name="key_command_no_root">HyperGO 没有 root 权限，命令没有运行</string>
     <string name="ai_key">AI 键</string>
+    <string name="page_ai_key_summary">单击、双击和长按做什么</string>
     <string name="ai_key_missing">没有检测到 AI 键</string>
     <string name="ai_key_missing_summary">下面的设置只在带有 AI 键的手机上生效</string>
     <string name="ai_key_locked">锁屏时</string>
