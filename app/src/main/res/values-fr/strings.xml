@@ -571,6 +571,11 @@
     <string name="clock_segments">Personnaliser chaque partie</string>
     <string name="clock_segments_summary">Chaque partie a sa taille, sa graisse, sa couleur, sa position et son fond</string>
     <string name="segment_empty">(vide)</string>
+    <string name="segment_unknown">Non reconnu</string>
+    <string name="segment_names_and">%1$s et %2$s</string>
+    <string name="segment_line">Ligne %1$d</string>
+    <string name="segment_size">Taille %1$s</string>
+    <string name="segment_bold">Gras</string>
     <string name="segment_add">Ajouter une partie</string>
     <string name="segment_order">Modifier l’ordre</string>
     <string name="segment_edit">Modifier la partie</string>
@@ -612,6 +617,9 @@
     <string name="token_period">AM/PM</string>
     <string name="token_date">Date</string>
     <string name="token_weekday">Jour</string>
+    <string name="token_day_of_year">Jour de l’année</string>
+    <string name="token_week">Numéro de semaine</string>
+    <string name="token_time_zone">Fuseau horaire</string>
     <string name="token_lunar">Date lunaire</string>
     <string name="token_lunar_day">Jour lunaire</string>
     <string name="token_lunar_year">Année lunaire</string>
@@ -631,6 +639,10 @@
     <string name="token_days_mid_autumn">Jours avant la mi-automne</string>
     <string name="token_days_national_day">Jours avant le 1er octobre</string>
     <string name="token_days_new_year">Jours avant le Nouvel An</string>
+    <string name="token_days_new_year_eve">Jours avant la veille du Nouvel An lunaire</string>
+    <string name="token_days_until">Jours avant le %1$s</string>
+    <string name="token_days_until_lunar">Jours avant le %1$s lunaire</string>
+    <string name="token_days">Compte à rebours en jours</string>
     <string name="value_default_0dp">0 dp (par défaut)</string>
     <string name="down_dp">%1$s dp plus bas</string>
     <string name="up_dp">%1$s dp plus haut</string>

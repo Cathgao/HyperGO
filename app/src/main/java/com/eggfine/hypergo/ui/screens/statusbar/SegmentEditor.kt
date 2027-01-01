@@ -95,6 +95,7 @@ fun SegmentTextEditor(code: String, currentRatio: Int, onCodeChange: (String) ->
     var opened by remember { mutableIntStateOf(0) }
     var hasUnsavedText by remember { mutableStateOf(false) }
     var isDeleted by remember { mutableStateOf(false) }
+    val names = rememberSegmentNames()
     val feedback = LocalHyperGoFeedback.current
     val duplicated = stringResource(R.string.segment_duplicated)
     val discarded = stringResource(R.string.segment_text_discarded)
@@ -120,11 +121,13 @@ fun SegmentTextEditor(code: String, currentRatio: Int, onCodeChange: (String) ->
         HyperGoDivider()
         SegmentOrder(text) { update(text.copy(segments = it)) }
     } else text.segments.forEachIndexed { index, segment ->
+        val name = names.nameOf(segment.text)
         HyperGoDivider()
         HyperGoActionItem(
-            title = segment.text.ifBlank { stringResource(R.string.segment_empty) },
-            summary = segmentSummary(segment, isLast = index == text.segments.lastIndex),
-            trailingText = rememberRendered(segment.text, now, currentRatio),
+            title = name,
+            summary = names.styleOf(text, index),
+            // Words alone are their own name.
+            trailingText = rememberRendered(segment.text, now, currentRatio).takeIf { it.trim() != name },
             onClick = { open(index) }
         )
     }
@@ -215,7 +218,7 @@ fun SegmentTextEditor(code: String, currentRatio: Int, onCodeChange: (String) ->
                         isDeleted = true
                         editing = null
                         hasUnsavedText = false
-                        replace(HyperGoApp.str(R.string.item_removed, segment.text.ifBlank { HyperGoApp.str(R.string.segment_empty) })) {
+                        replace(HyperGoApp.str(R.string.item_removed, names.nameOf(segment.text))) {
                             update(text.copy(segments = text.segments.filterIndexed { i, _ -> i != shown }))
                         }
                     }
@@ -247,9 +250,9 @@ private fun SegmentOrder(text: SegmentText, onChange: (List<TextSegment>) -> Uni
         delay(300L)
         if (order.map { it.second } != text.segments) order = numbered()
     }
-    val empty = stringResource(R.string.segment_empty)
+    val names = rememberSegmentNames()
     HyperGoDraggableReorderList(
-        items = order.map { (number, segment) -> "$number" to segment.text.ifBlank { empty } },
+        items = order.map { (number, segment) -> "$number" to names.nameOf(segment.text) },
         onMove = { from, to ->
             order = order.moved(from, to)
             onChange(order.map { it.second })
@@ -609,14 +612,6 @@ internal fun rememberRendered(text: String, now: Long, currentRatio: Int): Strin
         SegmentTokens.render(text, Date(now), AppLanguage.systemLocale(context), battery, weather)
     }
 }
-
-@Composable
-private fun segmentSummary(segment: TextSegment, isLast: Boolean): String? = listOfNotNull(
-    segment.sizeSp.takeIf { it > 0f }?.let { "${half(it)} sp" },
-    segment.weight.takeIf { it > 0 }?.toString(),
-    segment.color?.let { listOfNotNull(it, segment.colorOnLight).joinToString(" / ", transform = ::colorCode) },
-    stringResource(R.string.segment_line_break).takeIf { segment.lineBreak && !isLast }
-).joinToString(stringResource(R.string.list_separator)).ifEmpty { null }
 
 @Composable
 internal fun SmallText(text: String, isError: Boolean = false) {

@@ -571,6 +571,11 @@
     <string name="clock_segments">部分ごとにカスタマイズ</string>
     <string name="clock_segments_summary">部分ごとにサイズ、太さ、色、位置、背景を設定できます</string>
     <string name="segment_empty">（空）</string>
+    <string name="segment_unknown">認識できない変数</string>
+    <string name="segment_names_and">%1$sと%2$s</string>
+    <string name="segment_line">%1$d行目</string>
+    <string name="segment_size">サイズ %1$s</string>
+    <string name="segment_bold">太字</string>
     <string name="segment_add">部分を追加</string>
     <string name="segment_order">順序を変更</string>
     <string name="segment_edit">部分を編集</string>
@@ -612,6 +617,9 @@
     <string name="token_period">午前/午後</string>
     <string name="token_date">日付</string>
     <string name="token_weekday">曜日</string>
+    <string name="token_day_of_year">年初からの日数</string>
+    <string name="token_week">週番号</string>
+    <string name="token_time_zone">タイムゾーン</string>
     <string name="token_lunar">旧暦</string>
     <string name="token_lunar_day">旧暦の日</string>
     <string name="token_lunar_year">干支の年</string>
@@ -631,6 +639,10 @@
     <string name="token_days_mid_autumn">中秋節まで</string>
     <string name="token_days_national_day">10月1日まで</string>
     <string name="token_days_new_year">元日まで</string>
+    <string name="token_days_new_year_eve">旧暦の大晦日まで</string>
+    <string name="token_days_until">%1$sまで</string>
+    <string name="token_days_until_lunar">旧暦%1$sまで</string>
+    <string name="token_days">カウントダウンの日数</string>
     <string name="value_default_0dp">0dp（デフォルト）</string>
     <string name="down_dp">下へ%1$sdp</string>
     <string name="up_dp">上へ%1$sdp</string>

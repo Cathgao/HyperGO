@@ -571,6 +571,11 @@
     <string name="clock_segments">تخصيص كل جزء على حدة</string>
     <string name="clock_segments_summary">لكل جزء حجمه وسماكته ولونه وموضعه وخلفيته</string>
     <string name="segment_empty">(فارغ)</string>
+    <string name="segment_unknown">متغير غير معروف</string>
+    <string name="segment_names_and">%1$s و%2$s</string>
+    <string name="segment_line">السطر %1$d</string>
+    <string name="segment_size">الحجم %1$s</string>
+    <string name="segment_bold">عريض</string>
     <string name="segment_add">إضافة جزء</string>
     <string name="segment_order">تغيير الترتيب</string>
     <string name="segment_edit">تعديل الجزء</string>
@@ -612,6 +617,9 @@
     <string name="token_period">ص/م</string>
     <string name="token_date">التاريخ</string>
     <string name="token_weekday">اليوم</string>
+    <string name="token_day_of_year">اليوم من السنة</string>
+    <string name="token_week">رقم الأسبوع</string>
+    <string name="token_time_zone">المنطقة الزمنية</string>
     <string name="token_lunar">التاريخ القمري الصيني</string>
     <string name="token_lunar_day">اليوم القمري فقط</string>
     <string name="token_lunar_year">السنة القمرية الصينية</string>
@@ -631,6 +639,10 @@
     <string name="token_days_mid_autumn">الأيام حتى منتصف الخريف</string>
     <string name="token_days_national_day">الأيام حتى 1 أكتوبر</string>
     <string name="token_days_new_year">الأيام حتى رأس السنة</string>
+    <string name="token_days_new_year_eve">الأيام حتى ليلة رأس السنة القمرية</string>
+    <string name="token_days_until">الأيام حتى %1$s</string>
+    <string name="token_days_until_lunar">الأيام حتى %1$s القمري</string>
+    <string name="token_days">العد التنازلي بالأيام</string>
     <string name="value_default_0dp">الافتراضي (0dp)</string>
     <string name="down_dp">لأسفل ⁨%1$s⁩dp</string>
     <string name="up_dp">لأعلى ⁨%1$s⁩dp</string>

@@ -571,6 +571,11 @@
     <string name="clock_segments">分段自定义</string>
     <string name="clock_segments_summary">每一段都能单独设置字号、粗细、颜色、位置和背景</string>
     <string name="segment_empty">（空）</string>
+    <string name="segment_unknown">无法识别的变量</string>
+    <string name="segment_names_and">%1$s和%2$s</string>
+    <string name="segment_line">第 %1$d 行</string>
+    <string name="segment_size">字号 %1$s</string>
+    <string name="segment_bold">加粗</string>
     <string name="segment_add">添加一段</string>
     <string name="segment_order">调整各段顺序</string>
     <string name="segment_edit">编辑这一段</string>
@@ -612,6 +617,9 @@
     <string name="token_period">上下午</string>
     <string name="token_date">日期</string>
     <string name="token_weekday">星期</string>
+    <string name="token_day_of_year">一年中的第几天</string>
+    <string name="token_week">第几周</string>
+    <string name="token_time_zone">时区</string>
     <string name="token_lunar">农历</string>
     <string name="token_lunar_day">农历日</string>
     <string name="token_lunar_year">干支年</string>
@@ -631,6 +639,10 @@
     <string name="token_days_mid_autumn">距中秋天数</string>
     <string name="token_days_national_day">距国庆天数</string>
     <string name="token_days_new_year">距元旦天数</string>
+    <string name="token_days_new_year_eve">距除夕天数</string>
+    <string name="token_days_until">距%1$s天数</string>
+    <string name="token_days_until_lunar">距农历 %1$s 天数</string>
+    <string name="token_days">倒数天数</string>
     <string name="value_default_0dp">0dp（默认）</string>
     <string name="down_dp">下移 %1$sdp</string>
     <string name="up_dp">上移 %1$sdp</string>

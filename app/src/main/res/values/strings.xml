@@ -571,6 +571,11 @@
     <string name="clock_segments">Style each part separately</string>
     <string name="clock_segments_summary">Every part has its own size, weight, colour, position and background</string>
     <string name="segment_empty">Empty</string>
+    <string name="segment_unknown">Not recognized</string>
+    <string name="segment_names_and">%1$s and %2$s</string>
+    <string name="segment_line">Line %1$d</string>
+    <string name="segment_size">Size %1$s</string>
+    <string name="segment_bold">Bold</string>
     <string name="segment_add">Add a part</string>
     <string name="segment_order">Change the order</string>
     <string name="segment_edit">Edit part</string>
@@ -612,6 +617,9 @@
     <string name="token_period">AM/PM</string>
     <string name="token_date">Date</string>
     <string name="token_weekday">Weekday</string>
+    <string name="token_day_of_year">Day of the year</string>
+    <string name="token_week">Week number</string>
+    <string name="token_time_zone">Time zone</string>
     <string name="token_lunar">Lunar date</string>
     <string name="token_lunar_day">Lunar day only</string>
     <string name="token_lunar_year">Lunar year</string>
@@ -631,6 +639,10 @@
     <string name="token_days_mid_autumn">Days to Mid-Autumn</string>
     <string name="token_days_national_day">Days to October 1</string>
     <string name="token_days_new_year">Days to New Year</string>
+    <string name="token_days_new_year_eve">Days to Lunar New Year’s Eve</string>
+    <string name="token_days_until">Days to %1$s</string>
+    <string name="token_days_until_lunar">Days to lunar %1$s</string>
+    <string name="token_days">Countdown in days</string>
     <string name="value_default_0dp">0dp (default)</string>
     <string name="down_dp">Down %1$sdp</string>
     <string name="up_dp">Up %1$sdp</string>

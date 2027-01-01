@@ -571,6 +571,11 @@
     <string name="clock_segments">Teile einzeln gestalten</string>
     <string name="clock_segments_summary">Jeder Teil hat eigene Größe, Stärke, Farbe, Position und Hintergrund</string>
     <string name="segment_empty">(leer)</string>
+    <string name="segment_unknown">Nicht erkannt</string>
+    <string name="segment_names_and">%1$s und %2$s</string>
+    <string name="segment_line">Zeile %1$d</string>
+    <string name="segment_size">Größe %1$s</string>
+    <string name="segment_bold">Fett</string>
     <string name="segment_add">Teil hinzufügen</string>
     <string name="segment_order">Reihenfolge ändern</string>
     <string name="segment_edit">Teil bearbeiten</string>
@@ -612,6 +617,9 @@
     <string name="token_period">AM/PM</string>
     <string name="token_date">Datum</string>
     <string name="token_weekday">Wochentag</string>
+    <string name="token_day_of_year">Tag des Jahres</string>
+    <string name="token_week">Kalenderwoche</string>
+    <string name="token_time_zone">Zeitzone</string>
     <string name="token_lunar">Mondkalender</string>
     <string name="token_lunar_day">Nur Mondtag</string>
     <string name="token_lunar_year">Mondjahr</string>
@@ -631,6 +639,10 @@
     <string name="token_days_mid_autumn">Tage bis zum Mittherbstfest</string>
     <string name="token_days_national_day">Tage bis zum 1. Oktober</string>
     <string name="token_days_new_year">Tage bis Neujahr</string>
+    <string name="token_days_new_year_eve">Tage bis zum chinesischen Silvester</string>
+    <string name="token_days_until">Tage bis %1$s</string>
+    <string name="token_days_until_lunar">Tage bis %1$s im Mondkalender</string>
+    <string name="token_days">Countdown in Tagen</string>
     <string name="value_default_0dp">0 dp (Standard)</string>
     <string name="down_dp">%1$s dp nach unten</string>
     <string name="up_dp">%1$s dp nach oben</string>

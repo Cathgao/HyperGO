@@ -571,6 +571,11 @@
     <string name="clock_segments">부분별로 꾸미기</string>
     <string name="clock_segments_summary">부분마다 크기, 굵기, 색상, 위치, 배경을 따로 설정합니다</string>
     <string name="segment_empty">(비어 있음)</string>
+    <string name="segment_unknown">인식할 수 없는 변수</string>
+    <string name="segment_names_and">%1$s 및 %2$s</string>
+    <string name="segment_line">%1$d번째 줄</string>
+    <string name="segment_size">크기 %1$s</string>
+    <string name="segment_bold">굵게</string>
     <string name="segment_add">부분 추가</string>
     <string name="segment_order">순서 변경</string>
     <string name="segment_edit">부분 편집</string>
@@ -612,6 +617,9 @@
     <string name="token_period">오전/오후</string>
     <string name="token_date">날짜</string>
     <string name="token_weekday">요일</string>
+    <string name="token_day_of_year">올해의 몇째 날</string>
+    <string name="token_week">주차</string>
+    <string name="token_time_zone">시간대</string>
     <string name="token_lunar">음력</string>
     <string name="token_lunar_day">음력 일</string>
     <string name="token_lunar_year">간지년</string>
@@ -631,6 +639,10 @@
     <string name="token_days_mid_autumn">추석까지</string>
     <string name="token_days_national_day">10월 1일까지</string>
     <string name="token_days_new_year">새해까지</string>
+    <string name="token_days_new_year_eve">섣달그믐까지</string>
+    <string name="token_days_until">%1$s까지</string>
+    <string name="token_days_until_lunar">음력 %1$s까지</string>
+    <string name="token_days">남은 날짜 수</string>
     <string name="value_default_0dp">0dp(기본값)</string>
     <string name="down_dp">아래로 %1$sdp</string>
     <string name="up_dp">위로 %1$sdp</string>

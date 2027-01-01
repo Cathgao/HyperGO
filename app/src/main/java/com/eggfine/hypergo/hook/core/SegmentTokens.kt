@@ -109,6 +109,42 @@ object SegmentTokens {
 
     private fun tokensOf(text: String): List<String> = TOKEN.findAll(text).map { it.groupValues[1] }.toList()
 
+    /** What a token stands for, to name it in words. */
+    internal sealed interface Content {
+        /** One of the tokens with a name, like [BATTERY]. */
+        data class Named(val token: String) : Content
+
+        /** [letters] of a date pattern that say the same, see [DATE_FIELDS]. */
+        data class Field(val letters: String) : Content
+
+        /** Days until a date. [day] is 0 for the last one of the month. */
+        data class Days(val isLunar: Boolean, val month: Int, val day: Int) : Content
+
+        data object Invalid : Content
+    }
+
+    /** The letters of a date pattern, those together that say the same: time, seconds, half of the day, date, weekday, day of the year, week, time zone. */
+    internal val DATE_FIELDS = listOf("HhKkm", "sS", "abB", "GyYMLdF", "Euc", "D", "wW", "zZX")
+
+    /** What the tokens of [text] stand for in the order they are read, everything once. Empty if it is nothing but words. */
+    internal fun contentOf(text: String): List<Content> = tokensOf(text).flatMap { token ->
+        when {
+            !isValid(token) -> listOf(Content.Invalid)
+            token in NAMED -> listOf(Content.Named(token))
+            token.startsWith(DAYS_PREFIX) -> parseDays(token.removePrefix(DAYS_PREFIX))!!.let { listOf(Content.Days(it.lunar, it.month, it.day)) }
+            else -> DATE_FIELDS.mapNotNull { letters -> token.positionOf(letters)?.let { it to Content.Field(letters) } }.sortedBy { it.first }.map { it.second }
+        }
+    }.distinct()
+
+    /** Where a date pattern has the first of [letters] outside of quotes. */
+    private fun String.positionOf(letters: String): Int? {
+        var quoted = false
+        for ((index, c) in withIndex()) {
+            if (c == '\'') quoted = !quoted else if (c in letters && !quoted) return index
+        }
+        return null
+    }
+
     private fun isValid(token: String): Boolean = when {
         token in NAMED -> true
         token.startsWith(DAYS_PREFIX) -> parseDays(token.removePrefix(DAYS_PREFIX)) != null
@@ -117,13 +153,7 @@ object SegmentTokens {
     }
 
     /** Whether a date pattern contains [letter] outside of quotes. */
-    private fun patternHas(pattern: String, letter: Char): Boolean {
-        var quoted = false
-        for (c in pattern) {
-            if (c == '\'') quoted = !quoted else if (c == letter && !quoted) return true
-        }
-        return false
-    }
+    private fun patternHas(pattern: String, letter: Char): Boolean = pattern.positionOf("$letter") != null
 
     /** For texts that cannot show the weather: its tokens stay as they were typed, like any other that is unknown. */
     fun render(text: String, now: Date, locale: Locale, battery: BatteryValues?): String =
