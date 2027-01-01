@@ -31,11 +31,11 @@ import com.eggfine.hypergo.hook.core.FlymeConfig
  * MoreAppWindow of Flyme 12.7, behind the dots of the corner menu: all apps in four columns, and a tap opens one in a small
  * window. There it is an activity; here it has to be a view in front of the apps, so it also needs the way back itself.
  *
- * @param top how much of the screen the status bar and the camera take, in pixels, as [bottom] for the gesture bar
+ * @param above how much of the screen the status bar and the camera take, in pixels, as [below] for the gesture bar
  */
 internal class FlymeAppList(
     context: Context, private val apps: List<PanelApp>, private val config: FlymeConfig,
-    title: String, back: String, top: Int, private val bottom: Int
+    title: String, back: String, above: Int, below: Int
 ) : LinearLayout(context) {
     private val dp = resources.displayMetrics.density
     private val dark = resources.configuration.isNightModeActive
@@ -49,7 +49,7 @@ internal class FlymeAppList(
     var onPick: (PanelApp, Int, Int) -> Unit = { _, _, _ -> }
 
     val grid = GridView(context).apply {
-        setPaddingRelative(px(27f), 0, px(13f), bottom + px(8f))
+        setPaddingRelative(px(27f), 0, px(13f), below + px(8f))
         // The last line comes to rest above the gesture bar, and the others pass below it.
         clipToPadding = false
         verticalSpacing = px(4f)
@@ -74,8 +74,8 @@ internal class FlymeAppList(
             setColor(if (dark) 0xFF17171A.toInt() else Color.WHITE)
             val round = ROUND_DP * dp
             cornerRadii = floatArrayOf(round, round, round, round, 0f, 0f, 0f, 0f)
-        }, 0, top, 0, 0)
-        setPadding(0, top, 0, 0)
+        }, 0, above, 0, 0)
+        setPadding(0, above, 0, 0)
         isClickable = true
         isFocusableInTouchMode = true
         defaultFocusHighlightEnabled = false
