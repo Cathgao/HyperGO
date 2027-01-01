@@ -1811,6 +1811,7 @@
     <string name="color_code_invalid">6자리 또는 8자리로 입력하세요. 예: %1$s</string>
     <string name="use_default_color">기본값 사용</string>
     <string name="color_on_light">밝은 배경에서 다른 색상 사용</string>
+    <string name="color_on_light_summary">끄면 밝은 배경에서도 어두운 배경의 색상을 사용합니다</string>
 
     <!-- Setup guide -->
     <string name="connecting_to_framework">LSPosed에 연결하는 중…</string>
@@ -2300,6 +2301,7 @@
     <string name="key_more">추가 동작…</string>
     <string name="key_app_which">열 앱</string>
     <string name="key_app_which_summary">선택하기 전까지는 시스템 기본값을 유지합니다</string>
+    <string name="key_app_which_none">선택하기 전까지는 아무 동작도 하지 않습니다</string>
     <string name="key_command_text">명령 내용</string>
     <string name="key_command_text_summary">root 권한으로 최대 9초 동안 실행됩니다. 이 휴대폰에만 저장되며 백업이나 공유에 포함되지 않습니다</string>
     <string name="key_command_none">입력 안 함</string>

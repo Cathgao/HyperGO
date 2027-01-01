@@ -36,7 +36,8 @@ import kotlin.math.ceil
  * Verified against HyperOS 4.0.6.0: `MiuiBatteryMeterView.onMeasure`, `onLayout` (both only know the views
  * of the system), `mLayoutFromTag` (0 status bar, 1 lock screen, 5 the copy that moves into Control Center,
  * 6 Control Center) and `ModernStatusBarView.isIconVisible`, on which `MiuiStatusIconContainer` leaves
- * out an icon.
+ * out an icon. `updateLightDarkTint(ArrayList, float, int, int, int, boolean)`, in 4.0.10.0 as well: only its second
+ * argument follows the fade into the always-on display (`doAnimateColor`), `mDarkIntensity` does not.
  */
 class FusedIconStrategy : HookStrategy {
     override val id: String = "statusbar_fused_icon"
@@ -78,9 +79,16 @@ class FusedIconStrategy : HookStrategy {
         after("onMeasure", int, int) { battery, chain -> FusedIcons.of(battery)?.measureIn(battery, chain.getArg(1) as Int) }
         after("onLayout", bool, int, int, int, int) { battery, _ -> FusedIcons.of(battery)?.layoutIn(battery) }
         after("updateChargeAndText") { battery, _ -> FusedIcons.refresh(battery) }
-        after("onDarkChangedInternal") { battery, _ ->
+        val before = handles.size
+        // It runs `onDarkChangedInternal` first. While the phone goes to sleep only what is passed on here changes.
+        after("updateLightDarkTint", ArrayList::class.java, Float::class.javaPrimitiveType!!, int, int, int, bool) { battery, chain ->
             // Texts in two rows look at it before the next frame.
-            if (BackgroundLight.update(battery, effective())) battery.invalidate()
+            if (BackgroundLight.update(battery, effective(), chain.getArg(0), chain.getArg(1))) battery.invalidate()
+            FusedIcons.refresh(battery)
+        }
+        val isTold = handles.size > before
+        after("onDarkChangedInternal") { battery, _ ->
+            if (!isTold && BackgroundLight.update(battery, effective())) battery.invalidate()
             FusedIcons.refresh(battery)
         }
         after("onPowerSaveChanged", bool) { battery, _ -> FusedIcons.refresh(battery) }
