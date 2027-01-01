@@ -93,6 +93,7 @@ import com.eggfine.hypergo.ui.designsystem.LocalOnHighlightShown
 import com.eggfine.hypergo.ui.designsystem.LocalPageCovered
 import com.eggfine.hypergo.ui.designsystem.LocalReplaceWithUndo
 import com.eggfine.hypergo.ui.designsystem.LocalRestartRunning
+import com.eggfine.hypergo.ui.nameSaver
 import com.eggfine.hypergo.ui.offerUndo
 import com.eggfine.hypergo.ui.designsystem.BackGesture
 import com.eggfine.hypergo.ui.designsystem.HyperGoMotion
@@ -231,16 +232,16 @@ private fun HyperGoAppContent(
     val hasPendingChanges = state.pendingChanges.isNotEmpty()
     LaunchedEffect(hasPendingChanges) { if (!hasPendingChanges) showPendingSheet = false }
     var pendingBarHeight by remember { mutableStateOf(0.dp) }
-    var pendingPresetConfirm by rememberSaveable { mutableStateOf<HyperGoPreset?>(null) }
-    var pendingConfirmRestart by rememberSaveable { mutableStateOf<RestartTarget?>(null) }
-    var pendingResetSubPage by rememberSaveable { mutableStateOf<HyperGoSubPage?>(null) }
+    var pendingPresetConfirm by rememberSaveable(stateSaver = nameSaver<HyperGoPreset>()) { mutableStateOf(null) }
+    var pendingConfirmRestart by rememberSaveable(stateSaver = nameSaver<RestartTarget>()) { mutableStateOf(null) }
+    var pendingResetSubPage by rememberSaveable(stateSaver = nameSaver<HyperGoSubPage>()) { mutableStateOf(null) }
     /** What a sheet leads to. It waits until the sheet is out of the way. */
     var afterSheet by remember { mutableStateOf<(() -> Unit)?>(null) }
     val onSheetClosed: () -> Unit = {
         afterSheet?.invoke()
         afterSheet = null
     }
-    var pinSheetPage by rememberSaveable { mutableStateOf<HyperGoSubPage?>(null) }
+    var pinSheetPage by rememberSaveable(stateSaver = nameSaver<HyperGoSubPage>()) { mutableStateOf(null) }
 
     var retainedPreset by remember { mutableStateOf(HyperGoPreset.entries.first()) }
     var presetPauses by remember { mutableStateOf("") }

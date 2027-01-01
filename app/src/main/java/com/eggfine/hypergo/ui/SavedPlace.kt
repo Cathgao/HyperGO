@@ -1,5 +1,6 @@
 package com.eggfine.hypergo.ui
 
+import androidx.compose.runtime.saveable.Saver
 import androidx.lifecycle.SavedStateHandle
 
 /** Where the user is in the app. */
@@ -26,3 +27,7 @@ internal var SavedStateHandle.place: Place
         set(TAB, value.tab.name)
         set(PAGES, value.pages.mapTo(ArrayList()) { it.name })
     }
+
+/** Keeps a choice by its name, as [place] does. The entry itself would be kept with the name of its class, which R8 makes up anew for every version. */
+internal inline fun <reified T : Enum<T>> nameSaver(): Saver<T?, String> =
+    Saver({ it?.name }, { name -> enumValues<T>().firstOrNull { it.name == name } })

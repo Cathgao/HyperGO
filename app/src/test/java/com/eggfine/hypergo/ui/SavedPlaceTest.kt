@@ -1,7 +1,9 @@
 package com.eggfine.hypergo.ui
 
+import androidx.compose.runtime.saveable.SaverScope
 import androidx.lifecycle.SavedStateHandle
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class SavedPlaceTest {
@@ -34,5 +36,15 @@ class SavedPlaceTest {
             val saved = SavedStateHandle().also { it.place = Place(HyperGoTab.SETTINGS, listOf(HyperGoSubPage.APPEARANCE, page)) }
             assertEquals(Place(HyperGoTab.SETTINGS, listOf(HyperGoSubPage.APPEARANCE)), saved.afterRestart().place)
         }
+    }
+
+    @Test
+    fun `a choice is kept by its name`() {
+        val saver = nameSaver<HyperGoSubPage>()
+        val scope = SaverScope { true }
+        assertEquals("BATTERY", with(saver) { scope.save(HyperGoSubPage.BATTERY) })
+        assertNull(with(saver) { scope.save(null) })
+        assertEquals(HyperGoSubPage.BATTERY, saver.restore("BATTERY"))
+        assertNull(saver.restore("GONE"))
     }
 }
