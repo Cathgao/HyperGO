@@ -1,6 +1,7 @@
 package com.eggfine.hypergo.ui
 
 import com.eggfine.hypergo.data.HyperGoPreferences
+import com.eggfine.hypergo.hook.core.FrameworkCoreConfig
 import com.eggfine.hypergo.ui.catalog.RiskySetting
 import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.CoroutineDispatcher
@@ -54,11 +55,24 @@ class WirelessDebuggingTest {
     }
 
     @Test
-    fun `a reset touches the port only when its switch changed`() {
-        val before = state.value.system.framework
-        wireless.syncFixedPort(before.copy(adbFixedTcpPort = before.adbFixedTcpPort + 1))
-        assertEquals(0, started)
-        wireless.syncFixedPort(before.copy(adbFixedTcpPortEnabled = !before.adbFixedTcpPortEnabled))
-        assertEquals(1, started)
+    fun `a reset or an import touches the port only when another one should be open`() {
+        val closed = state.value.system.framework.copy(adbFixedTcpPortEnabled = false)
+        fun changes(before: FrameworkCoreConfig, after: FrameworkCoreConfig): Boolean {
+            state.value = state.value.copy(system = state.value.system.copy(framework = after))
+            val earlier = started
+            wireless.syncFixedPort(before)
+            return started > earlier
+        }
+        val open = closed.copy(adbFixedTcpPortEnabled = true)
+        val other = open.copy(adbFixedTcpPort = open.adbFixedTcpPort + 1)
+        assertFalse(changes(closed, closed.copy(adbFixedTcpPort = closed.adbFixedTcpPort + 1)))
+        assertFalse(changes(open, open))
+        assertTrue(changes(closed, open))
+        assertTrue(changes(open, closed))
+        // The switch also follows a port that a computer opened, so it may be on without a yes from the user.
+        assertFalse(changes(open, other))
+        prefs.acceptRisk(RiskySetting.FIXED_DEBUG_PORT.name)
+        assertTrue(changes(open, other))
+        assertTrue(changes(other, open))
     }
 }
