@@ -7,7 +7,6 @@
     <string name="cancel">キャンセル</string>
     <string name="restart_confirm_message">「%1$s」を今すぐ実行しますか？他のアプリの保存されていないデータは失われる可能性があります。</string>
     <string name="run_now">今すぐ実行</string>
-    <string name="reset_page_title">このページをリセット</string>
     <string name="reset_page_message">「%1$s」のすべての設定がデフォルトに戻ります。</string>
     <string name="restore_defaults">デフォルトに戻す</string>
     <string name="root_manager">rootマネージャー</string>
@@ -28,7 +27,7 @@
 
     <!-- Process restart -->
     <string name="restart_system_ui">システムUIを再起動</string>
-    <string name="restart_installer_app_store_and_updater">インストーラー、アプリストア、アップデーターを再起動</string>
+    <string name="restart_installer_app_store_and_updater">インストーラー、ストア、更新を再起動</string>
     <string name="restart_security_and_related_services">セキュリティと関連サービスを再起動</string>
     <string name="restart_settings_and_file_manager">設定とファイルマネージャーを再起動</string>
     <string name="restart_all_active_scopes">有効なアプリをすべて再起動</string>
@@ -219,13 +218,6 @@
     <string name="turn_current_app_into_floating_window">現在のアプリをフローティングウィンドウで表示</string>
     <string name="launch_super_xiaoai">Super XiaoAiを起動</string>
     <string name="always_scroll_top">常に先頭へスクロール</string>
-    <string name="follow_system_default">システムに従う</string>
-    <string name="battery_icon_only">バッテリーアイコンのみ</string>
-    <string name="percentage_inside_icon" formatted="false">アイコンの内側に%を表示</string>
-    <string name="percentage_outside_icon" formatted="false">アイコンの外側に%を表示</string>
-    <string name="percentage_only" formatted="false">%のみ</string>
-    <string name="thin_line_at_top">上部の細いライン</string>
-    <string name="fully_hidden">非表示</string>
     <string name="hyperos_3_rounded_capsule">HyperOS 3カプセル（角丸）</string>
     <string name="ios_26_classic_bars">iOS 26クラシックバー</string>
     <string name="ios_27_slim_capsule">iOS 27スリムカプセル</string>
@@ -240,6 +232,9 @@
     <string name="ios_26_compact_arcs">iOS 26コンパクトアーク</string>
     <string name="ios_27_soft_arcs">iOS 27ソフトアーク</string>
     <string name="system_default">システムのデフォルト</string>
+    <string name="same_as_clock">時計と同じ</string>
+    <string name="same_as_status_bar_font">ステータスバーのフォントと同じ</string>
+    <string name="same_as_font_file">フォントファイルのまま</string>
     <string name="single_line_value_plus_unit">1行（数値 + 単位）</string>
     <string name="two_lines_value_above_unit">2行（上に数値、下に単位）</string>
     <string name="separate_upload_download">上り / 下りを分けて表示</string>
@@ -342,7 +337,6 @@
     <string name="quick_restart">アプリと端末の再起動</string>
     <string name="presets">プリセット</string>
     <string name="back">戻る</string>
-    <string name="reset_page">このページをリセット</string>
     <string name="search_features_and_settings">設定を検索</string>
     <string name="clear">消去</string>
     <string name="ok">OK</string>
@@ -350,6 +344,8 @@
     <string name="slider_input_invalid">数値を入力してください</string>
     <string name="slider_input_adjusted">%1$s に設定されます</string>
     <string name="default_value">デフォルト</string>
+    <string name="value_default">%1$s（デフォルト）</string>
+    <string name="not_set">未設定</string>
     <string name="move_up">上へ移動</string>
     <string name="move_down">下へ移動</string>
 
@@ -476,7 +472,6 @@
     <string name="row_adjustments">全体の調整</string>
     <string name="row_size">全体のサイズ</string>
     <string name="row_size_summary">時計、通知アイコン、システムアイコンをまとめて拡大、縮小します。ロック画面も同じ大きさになります。アイコンごとのサイズ設定は、これに重ねて適用されます</string>
-    <string name="value_default_100_percent" formatted="false">100%（デフォルト）</string>
     <string name="row_vertical_position">全体の上下位置</string>
     <string name="row_vertical_position_summary">正の値で下、負の値で上に移動します。ロック画面のステータスバーも一緒に動き、コントロールセンターは変わりません</string>
     <string name="row_left_margin">全体の左余白</string>
@@ -577,6 +572,11 @@
     <string name="clock_segments">部分ごとにカスタマイズ</string>
     <string name="clock_segments_summary">部分ごとにサイズ、太さ、色、位置、背景を設定できます</string>
     <string name="segment_empty">（空）</string>
+    <string name="segment_unknown">認識できない変数</string>
+    <string name="segment_names_and">%1$sと%2$s</string>
+    <string name="segment_line">%1$d行目</string>
+    <string name="segment_size">サイズ %1$s</string>
+    <string name="segment_bold">太字</string>
     <string name="segment_add">部分を追加</string>
     <string name="segment_order">順序を変更</string>
     <string name="segment_edit">部分を編集</string>
@@ -614,10 +614,18 @@
     <string name="segment_error_value">%1$d行目：%2$s の値が正しくありません</string>
     <string name="segment_error_token">%1$d行目：%2$s を認識できません</string>
     <string name="token_time">時刻</string>
+    <string name="token_hour">時</string>
+    <string name="token_minute">分</string>
     <string name="token_seconds">秒</string>
     <string name="token_period">午前/午後</string>
     <string name="token_date">日付</string>
+    <string name="token_year">年</string>
+    <string name="token_month">月</string>
+    <string name="token_day">日</string>
     <string name="token_weekday">曜日</string>
+    <string name="token_day_of_year">年初からの日数</string>
+    <string name="token_week">週番号</string>
+    <string name="token_time_zone">タイムゾーン</string>
     <string name="token_lunar">旧暦</string>
     <string name="token_lunar_day">旧暦の日</string>
     <string name="token_lunar_year">干支の年</string>
@@ -637,11 +645,14 @@
     <string name="token_days_mid_autumn">中秋節まで</string>
     <string name="token_days_national_day">10月1日まで</string>
     <string name="token_days_new_year">元日まで</string>
-    <string name="value_default_0dp">0dp（デフォルト）</string>
-    <string name="down_dp">下へ%1$sdp</string>
-    <string name="up_dp">上へ%1$sdp</string>
-    <string name="outward_dp">外側へ%1$sdp</string>
-    <string name="inward_dp">内側へ%1$sdp</string>
+    <string name="token_days_new_year_eve">旧暦の大晦日まで</string>
+    <string name="token_days_until">%1$sまで</string>
+    <string name="token_days_until_lunar">旧暦%1$sまで</string>
+    <string name="token_days">カウントダウンの日数</string>
+    <string name="down_dp">下へ%1$s dp</string>
+    <string name="up_dp">上へ%1$s dp</string>
+    <string name="outward_dp">外側へ%1$s dp</string>
+    <string name="inward_dp">内側へ%1$s dp</string>
 
     <!-- Status bar: clock, mobile, signal, Wi-Fi, battery -->
     <string name="center_shade_clock">通知パネルの大時計を中央に表示</string>
@@ -809,7 +820,7 @@
     <string name="custom_network_speed">通信速度の表示をカスタマイズ</string>
     <string name="display_style">表示スタイル</string>
     <string name="unit_format">単位の形式</string>
-    <string name="speed_unit_default">デフォルト（K/s）</string>
+    <string name="speed_unit_default">K/s（デフォルト）</string>
     <string name="speed_unit_minimal">最小限（K）</string>
     <string name="speed_unit_short">短縮（KB）</string>
     <string name="speed_unit_full">省略なし（KB/s）</string>
@@ -888,6 +899,7 @@
     <string name="fast_install_by_faking_offline">インストーラーの通信をブロック</string>
     <string name="fast_install_by_faking_offline_summary">オンライン確認も広告の読み込みも行いません。スキャンだけを止めるには「インストール前のクラウドスキャンをブロック」を使います</string>
     <string name="treat_every_install_as_system_app">すべてシステムアプリとしてインストール</string>
+    <string name="treat_every_install_as_system_app_summary">プリインストールアプリと同じ扱いになります。Xiaomi への照会もウイルスやリスクの警告もなくなり、インストール前の待ち時間が短くなります</string>
     <string name="custom_installer_package_name">インストール元のアプリを指定</string>
     <string name="custom_installer_package_name_hint">アプリを選択しない場合は、元のインストール元を使用</string>
     <string name="skip_splash_ads">起動時の広告を非表示</string>
@@ -986,8 +998,8 @@
     <string name="slide_lock_screen_keypad_summary">Flymeのように、数字の上で指を滑らせるだけでPINを入力できます。同じ数字が続くときは、指を離してもう一度押します。顔認証をやり直すときは、数字以外の場所から上にスワイプします</string>
     <string name="shuffle_app_lock_keypad">アプリロックのキー配列をシャッフル</string>
     <string name="shuffle_app_lock_keypad_summary">入力するたびに数字の位置が変わり、PINを盗み見されにくくなります</string>
-    <string name="hide_20_percent_low_battery_dialog" formatted="false">残量20%の低バッテリー警告を非表示</string>
-    <string name="hide_20_percent_low_battery_dialog_summary" formatted="false">バッテリー残量が20%になっても、操作が中断されません。10%以下の通知も表示されません</string>
+    <string name="hide_20_percent_low_battery_dialog" formatted="false">低バッテリーの警告を非表示</string>
+    <string name="hide_20_percent_low_battery_dialog_summary" formatted="false">バッテリー残量が20%、10%、それ以下になっても、ダイアログ、音、通知を出しません。1%になったときの休止モードへのカウントダウンは表示されます</string>
     <string name="show_screen_usage_and_screen">バッテリー使用量に画面の消費を表示</string>
     <string name="show_screen_usage_and_screen_summary">画面の点灯時間も表示します</string>
     <string name="show_hidden_apps_and_system_usage">バッテリー使用量にシステムと非表示アプリを表示</string>
@@ -1166,7 +1178,6 @@
     <string name="custom_back_gesture_area_summary">左右の端で反応する幅と、上部の反応しない範囲を調整します</string>
     <string name="edge_trigger_width">端の反応幅</string>
     <string name="inactive_area_at_top">上部の反応しない範囲</string>
-    <string name="value_none_0_percent" formatted="false">なし（0%）</string>
     <string name="value_top_percent">上部%1$s%%</string>
     <string name="recents_and_zero_dex_launcher_engine">最近のタスク</string>
     <string name="remove_privacy_mask_on_recents_cards">保護されたアプリの画面を最近のタスクに表示</string>
@@ -1370,7 +1381,6 @@
     <string name="remove_phrase_and_clipboard_limits_summary">20件の上限をなくします。クリップボードの履歴が期限切れで消えることもなくなります</string>
 
     <!-- Control Center, Bluetooth, connectivity, share, NFC -->
-    <string name="columns_default_4">システムのデフォルト（4列）</string>
     <string name="columns_3">3列</string>
     <string name="columns_4">4列</string>
     <string name="columns_5">5列</string>
@@ -1650,6 +1660,7 @@
     <string name="apply_button">%1$s 件を適用</string>
     <string name="restore_button">%1$s 件を戻す</string>
     <string name="import_excluded_icons">左側に移さないアイコン</string>
+    <string name="no_icon_excluded">なし</string>
     <string name="import_light_room">追加できる光の効果はあと %1$d 件です。現在 %2$d 件を選択しています。上限を超える分の選択を解除してください。</string>
     <string name="import_others">外観などアプリの設定</string>
     <string name="import_done">%1$s 件を読み込みました</string>
@@ -2144,13 +2155,13 @@
     <string name="five_ga_lift">A の上方向の位置</string>
     <string name="five_ga_spacing">A の前の間隔</string>
     <string name="mback_title">mBack</string>
-    <string name="mback_summary">ジェスチャーナビゲーションのバーをタップまたは長押し。スワイプ操作はそのまま使えます</string>
+    <string name="mback_summary">ジェスチャーバーをタップまたは長押しします。スワイプ操作はそのまま使えます</string>
     <string name="mback_home">ホームに戻る</string>
     <string name="mback_assistant">システムアシスタント</string>
     <string name="mback_tap">タップ</string>
     <string name="mback_hold">長押し</string>
     <string name="mback_haptics">触覚フィードバック</string>
-    <string name="mback_preview">下のバーでお試しください。操作は実行されません</string>
+    <string name="mback_preview">下のジェスチャーバーでお試しください。操作は実行されません</string>
     <string name="fly_title">Flyme 機能</string>
     <string name="category_flyme_summary">mBack、アプリ索引、小窓</string>
     <string name="fly_system_gesture">システムジェスチャー</string>
@@ -2243,9 +2254,9 @@
     <string name="fly_age_corner">アプリが角から出て、小窓になる</string>
     <string name="fly_age_corner_more">斜めにスワイプして、アプリの上で離す</string>
     <string name="fly_age_float">小窓が浮かぶ</string>
-    <string name="fly_age_float_more">下のバーを上にはじき、端に押して隠す</string>
+    <string name="fly_age_float_more">小窓バーを上にはじき、端に押して隠す</string>
     <string name="fly_age_widen">小窓が画面いっぱいに広がる</string>
-    <string name="fly_age_widen_more">下のバーを引き下げる</string>
+    <string name="fly_age_widen_more">小窓バーを引き下げる</string>
     <string name="fly_age_print">解除してそのままアプリへ</string>
     <string name="fly_age_print_more">指紋を長押しして、アイコンまで滑らせる</string>
     <string name="fly_age_pinch">小窓の大きさは自由自在</string>
@@ -2271,7 +2282,7 @@
     <string name="fly_light">小窓で開く</string>
     <string name="fly_light_hint">アプリ間の移動を小窓で開きます。例外を設定できます。導入後に端末を再起動してください</string>
     <string name="fly_hover">下にスワイプして片手操作</string>
-    <string name="fly_hover_hint">バーを下にスワイプすると等倍で画面が下がります。有効中は縮小表示を一時停止</string>
+    <string name="fly_hover_hint">ジェスチャーバーを下にスワイプすると等倍で画面が下がります。有効中は縮小表示を一時停止</string>
     <string name="fly_side">起動する側</string>
     <string name="fly_both">両側</string>
     <string name="fly_left">左</string>
@@ -2309,7 +2320,7 @@
     <string name="fly_free">自由小窓</string>
     <string name="fly_window">Flyme の小窓</string>
     <string name="fly_window_logic">Flyme の小窓操作</string>
-    <string name="fly_window_logic_hint">どこから開いた小窓にも有効です。下のバーをドラッグしてサイズ変更、素早く上でミニ、下で全画面、左右で画面端にしまいます。端のハンドルをタップすると戻ります。端に残るのは最後の 1 つだけです。オフのときは HyperOS の操作のままです</string>
+    <string name="fly_window_logic_hint">どこから開いた小窓にも有効です。小窓バーをドラッグしてサイズ変更、素早く上でミニ、下で全画面、左右で画面端にしまいます。端のハンドルをタップすると戻ります。端に残るのは最後の 1 つだけです。オフのときは HyperOS の操作のままです</string>
     <string name="fly_window_look">Flyme の小窓デザイン</string>
     <string name="fly_window_look_hint">新しい小窓を Flyme のサイズと位置で開きます。タブレットと折りたたみの内側画面は変わりません</string>
     <string name="fly_outside">外側をタップして一時小窓を閉じる</string>
@@ -2333,7 +2344,7 @@
     <string name="fly_audio_error">この小窓の音量は調整できません</string>
     <string name="fly_rule_limit">ルールは64件までです</string>
     <string name="mback_time">長押し時間</string>
-    <string name="mback_width">バーの幅</string>
+    <string name="mback_width">ジェスチャーバーの幅</string>
     <string name="key_section">ジェスチャーの動作</string>
     <string name="key_double_tap">ダブルタップ</string>
     <string name="key_press">1 回押す</string>
@@ -2376,6 +2387,7 @@
     <string name="fly_backdrop">メニューの背景</string>
     <string name="fly_round">ショートカットの角丸</string>
     <string name="alive_title">Alive 壁紙</string>
+    <string name="alive_all_title">すべての壁紙</string>
     <string name="alive_summary">ロックや解除に合わせて絵が変わります</string>
     <string name="fly_icons">システムアプリのアイコン</string>
     <string name="fly_icons_summary">Flyme 1 から Flyme 12 までのデザインに</string>

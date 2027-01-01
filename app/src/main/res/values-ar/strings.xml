@@ -7,7 +7,6 @@
     <string name="cancel">إلغاء</string>
     <string name="restart_confirm_message">هل تريد تنفيذ «⁨%1$s⁩» الآن؟ قد تفقد البيانات غير المحفوظة في التطبيقات الأخرى.</string>
     <string name="run_now">تنفيذ الآن</string>
-    <string name="reset_page_title">إعادة ضبط هذه الصفحة</string>
     <string name="reset_page_message">ستعود كل إعدادات «⁨%1$s⁩» إلى قيمها الافتراضية.</string>
     <string name="restore_defaults">استعادة الافتراضي</string>
     <string name="root_manager">مدير root</string>
@@ -28,7 +27,7 @@
 
     <!-- Process restart -->
     <string name="restart_system_ui">إعادة تشغيل واجهة النظام</string>
-    <string name="restart_installer_app_store_and_updater">إعادة تشغيل أداة التثبيت ومتجر التطبيقات وأداة التحديث</string>
+    <string name="restart_installer_app_store_and_updater">إعادة تشغيل المثبّت والمتجر والمحدّث</string>
     <string name="restart_security_and_related_services">إعادة تشغيل الأمان والخدمات المرتبطة به</string>
     <string name="restart_settings_and_file_manager">إعادة تشغيل الإعدادات ومدير الملفات</string>
     <string name="restart_all_active_scopes">إعادة تشغيل كل التطبيقات المفعّلة</string>
@@ -219,13 +218,6 @@
     <string name="turn_current_app_into_floating_window">تحويل التطبيق الحالي إلى نافذة عائمة</string>
     <string name="launch_super_xiaoai">تشغيل Super XiaoAi</string>
     <string name="always_scroll_top">التمرير لأعلى دائمًا</string>
-    <string name="follow_system_default">اتباع النظام</string>
-    <string name="battery_icon_only">رمز البطارية فقط</string>
-    <string name="percentage_inside_icon">النسبة داخل الرمز</string>
-    <string name="percentage_outside_icon">النسبة خارج الرمز</string>
-    <string name="percentage_only">النسبة فقط</string>
-    <string name="thin_line_at_top">خط رفيع في الأعلى</string>
-    <string name="fully_hidden">مخفي</string>
     <string name="hyperos_3_rounded_capsule">كبسولة HyperOS 3 المستديرة</string>
     <string name="ios_26_classic_bars">أشرطة iOS 26 الكلاسيكية</string>
     <string name="ios_27_slim_capsule">كبسولة iOS 27 الرفيعة</string>
@@ -240,6 +232,9 @@
     <string name="ios_26_compact_arcs">أقواس iOS 26 المتقاربة</string>
     <string name="ios_27_soft_arcs">أقواس iOS 27 الناعمة</string>
     <string name="system_default">افتراضي النظام</string>
+    <string name="same_as_clock">مثل الساعة</string>
+    <string name="same_as_status_bar_font">مثل خط شريط الحالة</string>
+    <string name="same_as_font_file">كما في ملف الخط</string>
     <string name="single_line_value_plus_unit">سطر واحد (القيمة + الوحدة)</string>
     <string name="two_lines_value_above_unit">سطران (القيمة فوق الوحدة)</string>
     <string name="separate_upload_download">فصل الرفع / التنزيل</string>
@@ -342,7 +337,6 @@
     <string name="quick_restart">إعادة تشغيل التطبيقات والهاتف</string>
     <string name="presets">الإعدادات المسبقة</string>
     <string name="back">رجوع</string>
-    <string name="reset_page">إعادة ضبط هذه الصفحة</string>
     <string name="search_features_and_settings">البحث في الإعدادات</string>
     <string name="clear">محو</string>
     <string name="ok">حسنًا</string>
@@ -350,6 +344,8 @@
     <string name="slider_input_invalid">أدخل رقمًا</string>
     <string name="slider_input_adjusted">سيتم التعيين إلى ⁨%1$s⁩</string>
     <string name="default_value">افتراضي</string>
+    <string name="value_default">الافتراضي (⁨%1$s⁩)</string>
+    <string name="not_set">غير محدد</string>
     <string name="move_up">نقل لأعلى</string>
     <string name="move_down">نقل لأسفل</string>
 
@@ -476,7 +472,6 @@
     <string name="row_adjustments">تعديلات الصف</string>
     <string name="row_size">حجم الصف</string>
     <string name="row_size_summary">يغيّر حجم الساعة ورموز الإشعارات ورموز النظام معًا، وعلى شاشة القفل أيضًا. ويُضاف إليه الحجم الخاص بكل رمز</string>
-    <string name="value_default_100_percent" formatted="false">الافتراضي (100%)</string>
     <string name="row_vertical_position">الموضع العمودي للصف</string>
     <string name="row_vertical_position_summary">القيم الموجبة تحرّك إلى الأسفل والسالبة إلى الأعلى. يتحرّك شريط الحالة على شاشة القفل معه، ولا يتغيّر مركز التحكم</string>
     <string name="row_left_margin">الهامش الأيسر للصف</string>
@@ -577,6 +572,11 @@
     <string name="clock_segments">تخصيص كل جزء على حدة</string>
     <string name="clock_segments_summary">لكل جزء حجمه وسماكته ولونه وموضعه وخلفيته</string>
     <string name="segment_empty">(فارغ)</string>
+    <string name="segment_unknown">متغير غير معروف</string>
+    <string name="segment_names_and">%1$s و%2$s</string>
+    <string name="segment_line">السطر %1$d</string>
+    <string name="segment_size">الحجم %1$s</string>
+    <string name="segment_bold">عريض</string>
     <string name="segment_add">إضافة جزء</string>
     <string name="segment_order">تغيير الترتيب</string>
     <string name="segment_edit">تعديل الجزء</string>
@@ -614,10 +614,18 @@
     <string name="segment_error_value">السطر %1$d: قيمة غير صحيحة في %2$s</string>
     <string name="segment_error_token">السطر %1$d: ‏%2$s غير معروف</string>
     <string name="token_time">الوقت</string>
+    <string name="token_hour">الساعات</string>
+    <string name="token_minute">الدقائق</string>
     <string name="token_seconds">الثواني</string>
     <string name="token_period">ص/م</string>
     <string name="token_date">التاريخ</string>
+    <string name="token_year">السنة</string>
+    <string name="token_month">الشهر</string>
+    <string name="token_day">اليوم من الشهر</string>
     <string name="token_weekday">اليوم</string>
+    <string name="token_day_of_year">اليوم من السنة</string>
+    <string name="token_week">رقم الأسبوع</string>
+    <string name="token_time_zone">المنطقة الزمنية</string>
     <string name="token_lunar">التاريخ القمري الصيني</string>
     <string name="token_lunar_day">اليوم القمري فقط</string>
     <string name="token_lunar_year">السنة القمرية الصينية</string>
@@ -637,11 +645,14 @@
     <string name="token_days_mid_autumn">الأيام حتى منتصف الخريف</string>
     <string name="token_days_national_day">الأيام حتى 1 أكتوبر</string>
     <string name="token_days_new_year">الأيام حتى رأس السنة</string>
-    <string name="value_default_0dp">الافتراضي (0dp)</string>
-    <string name="down_dp">لأسفل ⁨%1$s⁩dp</string>
-    <string name="up_dp">لأعلى ⁨%1$s⁩dp</string>
-    <string name="outward_dp">للخارج ⁨%1$s⁩dp</string>
-    <string name="inward_dp">للداخل ⁨%1$s⁩dp</string>
+    <string name="token_days_new_year_eve">الأيام حتى ليلة رأس السنة القمرية</string>
+    <string name="token_days_until">الأيام حتى %1$s</string>
+    <string name="token_days_until_lunar">الأيام حتى %1$s القمري</string>
+    <string name="token_days">العد التنازلي بالأيام</string>
+    <string name="down_dp">لأسفل ⁨%1$s dp⁩</string>
+    <string name="up_dp">لأعلى ⁨%1$s dp⁩</string>
+    <string name="outward_dp">للخارج ⁨%1$s dp⁩</string>
+    <string name="inward_dp">للداخل ⁨%1$s dp⁩</string>
 
     <!-- Status bar: clock, mobile, signal, Wi-Fi, battery -->
     <string name="center_shade_clock">توسيط الساعة الكبيرة في لوحة الإشعارات</string>
@@ -809,7 +820,7 @@
     <string name="custom_network_speed">تخصيص عرض سرعة الشبكة</string>
     <string name="display_style">نمط العرض</string>
     <string name="unit_format">صيغة الوحدة</string>
-    <string name="speed_unit_default">افتراضي (K/s)</string>
+    <string name="speed_unit_default">الافتراضي (⁨K/s⁩)</string>
     <string name="speed_unit_minimal">مختصر جدًا (K)</string>
     <string name="speed_unit_short">مختصر (KB)</string>
     <string name="speed_unit_full">كامل (KB/s)</string>
@@ -888,6 +899,7 @@
     <string name="fast_install_by_faking_offline">منع أداة التثبيت من الاتصال بالإنترنت</string>
     <string name="fast_install_by_faking_offline_summary">لا فحوص عبر الإنترنت ولا إعلانات. لإيقاف الفحص فقط استخدم «منع الفحص السحابي قبل التثبيت»</string>
     <string name="treat_every_install_as_system_app">معاملة كل تثبيت كتطبيق نظام</string>
+    <string name="treat_every_install_as_system_app_summary">يمرّر المثبّت الحزم كأنها تطبيقات مثبتة مسبقًا: لا يستعلم عنها لدى Xiaomi، ولا يعرض تحذيرات الفيروسات أو المخاطر، وينتظر وقتًا أقل قبل التثبيت</string>
     <string name="custom_installer_package_name">مصدر تثبيت مخصص</string>
     <string name="custom_installer_package_name_hint">يُستخدم المصدر الأصلي إذا لم تختر تطبيقًا</string>
     <string name="skip_splash_ads">إخفاء إعلانات البداية</string>
@@ -986,8 +998,8 @@
     <string name="slide_lock_screen_keypad_summary">كما في Flyme، مرّر إصبعك فوق الأرقام لإدخالها. إذا تكرر الرقم نفسه مرتين متتاليتين، ارفع إصبعك ثم اضغط مرة أخرى. لإعادة محاولة فتح القفل بالوجه، اسحب لأعلى من خارج الأرقام</string>
     <string name="shuffle_app_lock_keypad">خلط لوحة أرقام قفل التطبيقات</string>
     <string name="shuffle_app_lock_keypad_summary">تتغيّر أماكن الأرقام في كل مرة، فلا يتمكن الآخرون من معرفة رقم PIN</string>
-    <string name="hide_20_percent_low_battery_dialog" formatted="false">إخفاء تحذير انخفاض البطارية إلى 20%</string>
-    <string name="hide_20_percent_low_battery_dialog_summary" formatted="false">لا مقاطعة عند انخفاض شحن البطارية إلى 20%، ولا تظهر أيضًا تنبيهات 10% وما دونها</string>
+    <string name="hide_20_percent_low_battery_dialog" formatted="false">إخفاء تحذيرات انخفاض البطارية</string>
+    <string name="hide_20_percent_low_battery_dialog_summary" formatted="false">لا نافذة ولا صوت ولا إشعار عند انخفاض البطارية إلى 20% أو 10% أو أقل. عند 1% يظل العد التنازلي للدخول في وضع الإسبات ظاهرًا</string>
     <string name="show_screen_usage_and_screen">إظهار استهلاك الشاشة في تفاصيل البطارية</string>
     <string name="show_screen_usage_and_screen_summary">يعرض أيضًا مدة تشغيل الشاشة</string>
     <string name="show_hidden_apps_and_system_usage">إظهار النظام والتطبيقات المخفية في تفاصيل البطارية</string>
@@ -1125,7 +1137,7 @@
     <string name="gesture_bar_bounce_summary">ينضغط تحت الإصبع ثم يرتد، دون اهتزاز</string>
     <string name="allow_floating_windows_for_all_apps">السماح بالنوافذ العائمة لكل التطبيقات</string>
     <string name="allow_floating_windows_for_all_apps_summary">يتجاهل قائمة الحظر في النظام ومنع التطبيقات نفسها. قد لا يظهر بعضها كاملًا في النافذة</string>
-    <string name="hide_floating_window_gesture_bar">إخفاء شريط إيماءات النافذة العائمة</string>
+    <string name="hide_floating_window_gesture_bar">إخفاء شريط النافذة العائمة</string>
     <string name="hide_floating_window_gesture_bar_summary">يترك مساحة أكبر لمحتوى النافذة</string>
     <string name="remove_floating_window_limit">إزالة حد عدد النوافذ العائمة</string>
     <string name="remove_floating_window_limit_summary">يغلق النظام نافذة عند فتح الثالثة. كلما زاد عدد النوافذ زاد استخدام الذاكرة</string>
@@ -1166,7 +1178,6 @@
     <string name="custom_back_gesture_area_summary">ضبط عرض منطقة التفعيل عند الحافتين اليسرى واليمنى والمنطقة غير النشطة في الأعلى</string>
     <string name="edge_trigger_width">عرض منطقة التفعيل عند الحافة</string>
     <string name="inactive_area_at_top">المنطقة غير النشطة في الأعلى</string>
-    <string name="value_none_0_percent" formatted="false">بدون (0%)</string>
     <string name="value_top_percent">أعلى ⁨%1$s⁩%%</string>
     <string name="recents_and_zero_dex_launcher_engine">التطبيقات الأخيرة</string>
     <string name="remove_privacy_mask_on_recents_cards">إظهار محتوى التطبيقات المحمية في التطبيقات الأخيرة</string>
@@ -1370,7 +1381,6 @@
     <string name="remove_phrase_and_clipboard_limits_summary">يلغي حد 20 عنصرًا، ولا تنتهي صلاحية سجل الحافظة</string>
 
     <!-- Control Center, Bluetooth, connectivity, share, NFC -->
-    <string name="columns_default_4">افتراضي النظام (4 أعمدة)</string>
     <string name="columns_3">3 أعمدة</string>
     <string name="columns_4">4 أعمدة</string>
     <string name="columns_5">5 أعمدة</string>
@@ -1522,7 +1532,7 @@
     <string name="enable_host_crash_fuse_summary">يعود السلوك الأصلي، وتُعاد المحاولة بعد إعادة تشغيل التطبيق المتأثر</string>
     <string name="fuse_threshold">عدد الأخطاء قبل الإيقاف</string>
     <string name="unit_times">مرات</string>
-    <string name="value_times">%1$s×</string>
+    <string name="value_times">⁨%1$s×⁩</string>
     <string name="fuse_normal">عادي</string>
     <string name="dexkit_persistent_obfuscation_cache">ذاكرة DexKit المؤقتة</string>
     <string name="enable_cross_process_dexkit_disk_cache">استخدام الذاكرة المؤقتة على القرص</string>
@@ -1645,11 +1655,12 @@
     <string name="import_would_change">سيتغير %1$s من الإعدادات. ألغِ تحديد ما لا تريده</string>
     <string name="import_newer">%1$s من إصدار أحدث من HyperGO وسيتم تخطيها</string>
     <string name="import_damaged">%1$s من إعدادات هذه النسخة تالفة وسيتم تخطيها</string>
-    <string name="import_change">%1$s ← %2$s</string>
+    <string name="import_change">⁨%1$s⁩ ← ⁨%2$s⁩</string>
     <string name="import_button">استيراد %1$s</string>
     <string name="apply_button">تطبيق %1$s</string>
     <string name="restore_button">استعادة %1$s</string>
     <string name="import_excluded_icons">الأيقونات المستثناة من الجانب الأيسر</string>
+    <string name="no_icon_excluded">لا يوجد</string>
     <string name="import_light_room">المساحة المتبقية للمؤثرات الضوئية هي %1$d، وعدد المؤثرات المحدّدة هو %2$d. ألغِ تحديد الزائد قبل الاستيراد.</string>
     <string name="import_others">المظهر وإعدادات التطبيق الأخرى</string>
     <string name="import_done">تم استيراد %1$s</string>
@@ -1695,7 +1706,7 @@
     <string name="language_summary">تسري على تطبيق HyperGO فقط. النصوص المضافة إلى النظام والتطبيقات الأخرى تتبع لغة النظام</string>
 
     <!-- Framework, backup and shell results -->
-    <string name="text_with_detail">%1$s (%2$s)</string>
+    <string name="text_with_detail">⁨%1$s⁩ (⁨%2$s⁩)</string>
     <string name="lsposed_not_connected">خدمة LSPosed غير متصلة</string>
     <string name="all_scopes_active">كل النطاقات نشطة</string>
     <string name="scopes_added">تمت إضافة النطاقات (⁨%1$s⁩)</string>
@@ -2144,13 +2155,13 @@
     <string name="five_ga_lift">رفع حرف A</string>
     <string name="five_ga_spacing">المسافة قبل A</string>
     <string name="mback_title">mBack</string>
-    <string name="mback_summary">المس الشريط السفلي أو اضغط عليه مطولًا في وضع التنقل بالإيماءات. تظل إيماءات السحب كما هي.</string>
+    <string name="mback_summary">المس شريط الإيماءات أو اضغط عليه مطولًا. تظل إيماءات السحب كما هي.</string>
     <string name="mback_home">الشاشة الرئيسية</string>
     <string name="mback_assistant">مساعد النظام</string>
     <string name="mback_tap">لمسة قصيرة</string>
     <string name="mback_hold">ضغط مطوّل</string>
     <string name="mback_haptics">استجابة لمسية</string>
-    <string name="mback_preview">جرّب الشريط أدناه للمعاينة فقط دون تنفيذ الإجراءات.</string>
+    <string name="mback_preview">جرّب شريط الإيماءات أدناه للمعاينة فقط دون تنفيذ الإجراءات.</string>
     <string name="fly_title">ميزات Flyme</string>
     <string name="category_flyme_summary">mBack وفهرس التطبيقات والنوافذ العائمة</string>
     <string name="fly_system_gesture">إيماءات النظام</string>
@@ -2243,9 +2254,9 @@
     <string name="fly_age_corner">يخرج التطبيق من الزاوية في نافذة صغيرة</string>
     <string name="fly_age_corner_more">اسحب بشكل مائل وارفع إصبعك فوق تطبيق</string>
     <string name="fly_age_float">تطفو النافذة الصغيرة</string>
-    <string name="fly_age_float_more">اسحب شريطها للأعلى ثم ادفعها إلى الحافة</string>
+    <string name="fly_age_float_more">اسحب شريط النافذة للأعلى ثم ادفعها إلى الحافة</string>
     <string name="fly_age_widen">تملأ النافذة الصغيرة الشاشة</string>
-    <string name="fly_age_widen_more">اسحب شريطها للأسفل</string>
+    <string name="fly_age_widen_more">اسحب شريط النافذة للأسفل</string>
     <string name="fly_age_print">افتح القفل وادخل إلى التطبيق مباشرة</string>
     <string name="fly_age_print_more">اضغط مطولًا على البصمة واسحب إلى أيقونة</string>
     <string name="fly_age_pinch">النافذة الصغيرة بأي حجم</string>
@@ -2271,7 +2282,7 @@
     <string name="fly_light">فتح في نافذة خفيفة</string>
     <string name="fly_light_hint">افتح الروابط بين التطبيقات في نوافذ مع قواعد مخصصة. أعد التشغيل بعد التثبيت</string>
     <string name="fly_hover">الوصول بيد واحدة</string>
-    <string name="fly_hover_hint">اسحب الشريط للأسفل لإنزال الشاشة دون تصغيرها. يتوقف وضع التصغير مؤقتًا</string>
+    <string name="fly_hover_hint">اسحب لأسفل على شريط الإيماءات لإنزال الشاشة دون تصغيرها. يتوقف وضع التصغير مؤقتًا</string>
     <string name="fly_side">جهة التفعيل</string>
     <string name="fly_both">الجانبان</string>
     <string name="fly_left">اليسار</string>
@@ -2309,12 +2320,12 @@
     <string name="fly_free">نافذة حرة</string>
     <string name="fly_window">نوافذ Flyme</string>
     <string name="fly_window_logic">استخدام النوافذ كما في Flyme</string>
-    <string name="fly_window_logic_hint">لكل نافذة صغيرة أيًا كان مصدرها. اسحب الشريط السفلي لتغيير الحجم. مرّر بسرعة لأعلى للنافذة المصغّرة، ولأسفل لملء الشاشة، وإلى الجانب لطيّها عند الحافة، ثم انقر المقبض هناك لإعادتها. تبقى آخر نافذة فقط عند الحافة. عند الإيقاف تعمل النوافذ كما في HyperOS</string>
+    <string name="fly_window_logic_hint">لكل نافذة صغيرة أيًا كان مصدرها. اسحب شريط النافذة لتغيير الحجم. مرّر بسرعة لأعلى للنافذة المصغّرة، ولأسفل لملء الشاشة، وإلى الجانب لطيّها عند الحافة، ثم انقر المقبض هناك لإعادتها. تبقى آخر نافذة فقط عند الحافة. عند الإيقاف تعمل النوافذ كما في HyperOS</string>
     <string name="fly_window_look">مظهر نوافذ Flyme</string>
     <string name="fly_window_look_hint">تفتح النوافذ الجديدة بحجم Flyme وموضعها. لا تتغير الأجهزة اللوحية ولا الشاشة الداخلية للأجهزة القابلة للطي</string>
     <string name="fly_outside">انقر خارج النافذة لإغلاقها</string>
     <string name="fly_outside_hint">النافذة التي صغّرتها تبقى مفتوحة</string>
-    <string name="fly_tools">اضغط مطولًا على الشريط للأدوات</string>
+    <string name="fly_tools">اضغط مطولًا على شريط النافذة للأدوات</string>
     <string name="fly_tools_hint">كتم الصوت أو الحجم الافتراضي أو الطي أو التصغير أو ملء الشاشة</string>
     <string name="fly_scale_for">نوافذ الزوايا والفهرس والفتح الخفيف</string>
     <string name="fly_scale">الحجم الأولي</string>
@@ -2333,7 +2344,7 @@
     <string name="fly_audio_error">التحكم المنفصل بالصوت غير متاح</string>
     <string name="fly_rule_limit">الحد الأقصى 64 قاعدة</string>
     <string name="mback_time">مدة الضغط</string>
-    <string name="mback_width">عرض الشريط</string>
+    <string name="mback_width">عرض شريط الإيماءات</string>
     <string name="key_section">إجراءات الإيماءات</string>
     <string name="key_double_tap">نقر مزدوج</string>
     <string name="key_press">ضغطة واحدة</string>
@@ -2376,6 +2387,7 @@
     <string name="fly_backdrop">خلفية القائمة</string>
     <string name="fly_round">استدارة الأيقونات</string>
     <string name="alive_title">خلفيات Alive</string>
+    <string name="alive_all_title">كل الخلفيات</string>
     <string name="alive_summary">تتغير الصورة عند القفل وإلغاء القفل</string>
     <string name="fly_icons">أيقونات تطبيقات النظام</string>
     <string name="fly_icons_summary">بمظهر Flyme 1 إلى Flyme 12</string>

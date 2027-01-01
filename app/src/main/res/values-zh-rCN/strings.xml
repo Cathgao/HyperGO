@@ -7,7 +7,6 @@
     <string name="cancel">取消</string>
     <string name="restart_confirm_message">将立即执行「%1$s」，其他应用中未保存的内容可能会丢失。</string>
     <string name="run_now">立即执行</string>
-    <string name="reset_page_title">重置本页</string>
     <string name="reset_page_message">「%1$s」的所有设置都会恢复默认值。</string>
     <string name="restore_defaults">恢复默认</string>
     <string name="root_manager">Root 管理器</string>
@@ -28,7 +27,7 @@
 
     <!-- Process restart -->
     <string name="restart_system_ui">重开系统界面</string>
-    <string name="restart_installer_app_store_and_updater">重开安装器、应用商店和系统更新</string>
+    <string name="restart_installer_app_store_and_updater">重开安装器、商店和系统更新</string>
     <string name="restart_security_and_related_services">重开手机管家和安全组件</string>
     <string name="restart_settings_and_file_manager">重开系统设置和文件管理</string>
     <string name="restart_all_active_scopes">重开全部已激活的应用</string>
@@ -219,13 +218,6 @@
     <string name="turn_current_app_into_floating_window">当前应用切换为小窗</string>
     <string name="launch_super_xiaoai">唤醒超级小爱</string>
     <string name="always_scroll_top">始终滚回顶部</string>
-    <string name="follow_system_default">跟随系统默认</string>
-    <string name="battery_icon_only">只显示图标</string>
-    <string name="percentage_inside_icon">百分比在图标内</string>
-    <string name="percentage_outside_icon">百分比在图标外</string>
-    <string name="percentage_only">只显示百分比</string>
-    <string name="thin_line_at_top">顶部细条</string>
-    <string name="fully_hidden">完全隐藏</string>
     <string name="hyperos_3_rounded_capsule">HyperOS 3 胶囊圆角</string>
     <string name="ios_26_classic_bars">iOS 26 经典阶梯</string>
     <string name="ios_27_slim_capsule">iOS 27 纤细胶囊</string>
@@ -240,6 +232,9 @@
     <string name="ios_26_compact_arcs">iOS 26 紧凑圆弧</string>
     <string name="ios_27_soft_arcs">iOS 27 柔和扇弧</string>
     <string name="system_default">系统默认</string>
+    <string name="same_as_clock">跟随时钟</string>
+    <string name="same_as_status_bar_font">跟随状态栏字体</string>
+    <string name="same_as_font_file">跟随字体文件</string>
     <string name="single_line_value_plus_unit">单行（数值 + 单位）</string>
     <string name="two_lines_value_above_unit">双行（数值在上，单位在下）</string>
     <string name="separate_upload_download">上传和下载分开</string>
@@ -342,7 +337,6 @@
     <string name="quick_restart">重开与重启</string>
     <string name="presets">推荐方案</string>
     <string name="back">返回</string>
-    <string name="reset_page">重置本页</string>
     <string name="search_features_and_settings">搜索设置</string>
     <string name="clear">清空</string>
     <string name="ok">确定</string>
@@ -350,6 +344,8 @@
     <string name="slider_input_invalid">请输入数字</string>
     <string name="slider_input_adjusted">点确定后会设为 %1$s</string>
     <string name="default_value">默认</string>
+    <string name="value_default">%1$s（默认）</string>
+    <string name="not_set">未设置</string>
     <string name="move_up">上移</string>
     <string name="move_down">下移</string>
 
@@ -476,7 +472,6 @@
     <string name="row_adjustments">整行调整</string>
     <string name="row_size">整行大小</string>
     <string name="row_size_summary">时钟、通知图标和系统图标一起缩放，锁屏也一样。单个图标的大小在此基础上再调整</string>
-    <string name="value_default_100_percent" formatted="false">100%（默认）</string>
     <string name="row_vertical_position">整行垂直位置</string>
     <string name="row_vertical_position_summary">正值向下，负值向上。锁屏的状态栏一起移动，控制中心不变</string>
     <string name="row_left_margin">整行左侧边距</string>
@@ -577,6 +572,11 @@
     <string name="clock_segments">分段自定义</string>
     <string name="clock_segments_summary">每一段都能单独设置字号、粗细、颜色、位置和背景</string>
     <string name="segment_empty">（空）</string>
+    <string name="segment_unknown">无法识别的变量</string>
+    <string name="segment_names_and">%1$s和%2$s</string>
+    <string name="segment_line">第 %1$d 行</string>
+    <string name="segment_size">字号 %1$s</string>
+    <string name="segment_bold">加粗</string>
     <string name="segment_add">添加一段</string>
     <string name="segment_order">调整各段顺序</string>
     <string name="segment_edit">编辑这一段</string>
@@ -614,10 +614,18 @@
     <string name="segment_error_value">第 %1$d 行：%2$s 的值不正确</string>
     <string name="segment_error_token">第 %1$d 行：无法识别 %2$s</string>
     <string name="token_time">时间</string>
+    <string name="token_hour">小时</string>
+    <string name="token_minute">分钟</string>
     <string name="token_seconds">秒</string>
     <string name="token_period">上下午</string>
     <string name="token_date">日期</string>
+    <string name="token_year">年</string>
+    <string name="token_month">月</string>
+    <string name="token_day">日</string>
     <string name="token_weekday">星期</string>
+    <string name="token_day_of_year">一年中的第几天</string>
+    <string name="token_week">第几周</string>
+    <string name="token_time_zone">时区</string>
     <string name="token_lunar">农历</string>
     <string name="token_lunar_day">农历日</string>
     <string name="token_lunar_year">干支年</string>
@@ -637,11 +645,14 @@
     <string name="token_days_mid_autumn">距中秋天数</string>
     <string name="token_days_national_day">距国庆天数</string>
     <string name="token_days_new_year">距元旦天数</string>
-    <string name="value_default_0dp">0dp（默认）</string>
-    <string name="down_dp">下移 %1$sdp</string>
-    <string name="up_dp">上移 %1$sdp</string>
-    <string name="outward_dp">向外 %1$sdp</string>
-    <string name="inward_dp">向内 %1$sdp</string>
+    <string name="token_days_new_year_eve">距除夕天数</string>
+    <string name="token_days_until">距%1$s天数</string>
+    <string name="token_days_until_lunar">距农历%1$s天数</string>
+    <string name="token_days">倒数天数</string>
+    <string name="down_dp">下移 %1$s dp</string>
+    <string name="up_dp">上移 %1$s dp</string>
+    <string name="outward_dp">向外 %1$s dp</string>
+    <string name="inward_dp">向内 %1$s dp</string>
 
     <!-- Status bar: clock, mobile, signal, Wi-Fi, battery -->
     <string name="center_shade_clock">通知中心大时钟居中</string>
@@ -809,7 +820,7 @@
     <string name="custom_network_speed">自定义网速显示</string>
     <string name="display_style">显示样式</string>
     <string name="unit_format">单位格式</string>
-    <string name="speed_unit_default">默认（K/s）</string>
+    <string name="speed_unit_default">K/s（默认）</string>
     <string name="speed_unit_minimal">极简（K）</string>
     <string name="speed_unit_short">缩写（KB）</string>
     <string name="speed_unit_full">完整（KB/s）</string>
@@ -888,6 +899,7 @@
     <string name="fast_install_by_faking_offline">阻止安装器联网</string>
     <string name="fast_install_by_faking_offline_summary">不再进行联网检查，也不加载广告。只想停掉扫描，用「阻止安装前的云端扫描」</string>
     <string name="treat_every_install_as_system_app">所有安装包按系统应用处理</string>
+    <string name="treat_every_install_as_system_app_summary">安装器会像对待系统自带的应用一样放行：不联网查询安装包，不再提示病毒和风险，安装前等待更短</string>
     <string name="custom_installer_package_name">自定义安装来源</string>
     <string name="custom_installer_package_name_hint">不选则使用原本的来源</string>
     <string name="skip_splash_ads">隐藏开屏广告</string>
@@ -986,8 +998,8 @@
     <string name="slide_lock_screen_keypad_summary">像 Flyme 那样，手指滑过数字就能输入，不用逐个点。连续两位相同时，抬手再按一次。上滑重试面容解锁时，要从数字以外的地方开始</string>
     <string name="shuffle_app_lock_keypad">应用锁键盘随机排列</string>
     <string name="shuffle_app_lock_keypad_summary">每次输入时数字位置都不同，防止旁人看出密码</string>
-    <string name="hide_20_percent_low_battery_dialog" formatted="false">隐藏 20% 低电量弹窗</string>
-    <string name="hide_20_percent_low_battery_dialog_summary" formatted="false">电量降到 20% 时不再打断操作，10% 等更低电量的提醒也不再出现</string>
+    <string name="hide_20_percent_low_battery_dialog" formatted="false">隐藏低电量弹窗</string>
+    <string name="hide_20_percent_low_battery_dialog_summary" formatted="false">电量降到 20%、10% 或更低时，不再弹窗、响铃或发通知。降到 1% 时，进入极限续航模式的倒计时仍会显示</string>
     <string name="show_screen_usage_and_screen">耗电排行显示屏幕耗电</string>
     <string name="show_screen_usage_and_screen_summary">同时显示亮屏时长</string>
     <string name="show_hidden_apps_and_system_usage">耗电排行显示系统和隐藏应用</string>
@@ -1119,13 +1131,13 @@
     <string name="hide_bottom_gesture_bar">隐藏底部手势提示线</string>
     <string name="hide_bottom_gesture_bar_summary">上滑和横滑手势照常可用</string>
     <string name="gesture_bar_lift">上滑时跟随手指轻移</string>
-    <string name="gesture_bar_lift_summary">小白条轻轻上移，松手后弹回</string>
+    <string name="gesture_bar_lift_summary">手势提示线轻轻上移，松手后弹回</string>
     <string name="gesture_bar_lift_distance">上移幅度</string>
     <string name="gesture_bar_bounce">点击时弹动</string>
     <string name="gesture_bar_bounce_summary">按下时微微压缩，松手后弹回，不振动</string>
     <string name="allow_floating_windows_for_all_apps">强制允许小窗</string>
     <string name="allow_floating_windows_for_all_apps_summary">忽略系统黑名单和应用自己的禁用，个别应用在小窗里可能显示不全</string>
-    <string name="hide_floating_window_gesture_bar">隐藏小窗底部提示线</string>
+    <string name="hide_floating_window_gesture_bar">隐藏小窗横条</string>
     <string name="hide_floating_window_gesture_bar_summary">小窗可以显示更多内容</string>
     <string name="remove_floating_window_limit">不限制小窗数量</string>
     <string name="remove_floating_window_limit_summary">系统在打开第 3 个小窗时会关掉一个。开得越多，占用内存越多</string>
@@ -1142,7 +1154,7 @@
     <string name="gesture_bar_color_on_light_backgrounds">浅色背景下的提示线颜色</string>
     <string name="back_gesture_area_and_haptics">侧滑返回</string>
     <string name="small_screen">单手小屏</string>
-    <string name="small_screen_summary">在小白条上向下滑，整个屏幕缩小到下方角落。点空白处恢复</string>
+    <string name="small_screen_summary">在手势提示线上向下滑，整个屏幕缩小到下方角落。点空白处恢复</string>
     <string name="small_screen_replaces">「%1$s」正在用这个手势，打开这一项会关掉它</string>
     <string name="small_screen_side">小屏位置</string>
     <string name="small_screen_side_follow">跟随下滑位置</string>
@@ -1166,7 +1178,6 @@
     <string name="custom_back_gesture_area_summary">调整左右边缘的触发宽度和顶部不响应的范围</string>
     <string name="edge_trigger_width">边缘触发宽度</string>
     <string name="inactive_area_at_top">顶部不响应范围</string>
-    <string name="value_none_0_percent" formatted="false">无（0%）</string>
     <string name="value_top_percent">顶部 %1$s%%</string>
     <string name="recents_and_zero_dex_launcher_engine">最近任务</string>
     <string name="remove_privacy_mask_on_recents_cards">最近任务显示隐私应用画面</string>
@@ -1370,7 +1381,6 @@
     <string name="remove_phrase_and_clipboard_limits_summary">取消 20 条上限，剪贴板记录不再自动过期</string>
 
     <!-- Control Center, Bluetooth, connectivity, share, NFC -->
-    <string name="columns_default_4">系统默认（4 列）</string>
     <string name="columns_3">3 列</string>
     <string name="columns_4">4 列</string>
     <string name="columns_5">5 列</string>
@@ -1650,6 +1660,7 @@
     <string name="apply_button">应用 %1$s 项</string>
     <string name="restore_button">恢复 %1$s 项</string>
     <string name="import_excluded_icons">不移到左侧的图标</string>
+    <string name="no_icon_excluded">无</string>
     <string name="import_light_room">还可添加 %1$d 个光效，已选 %2$d 个。请取消勾选超出数量的光效后再导入。</string>
     <string name="import_others">HyperGO 的外观和其他应用设置</string>
     <string name="import_done">已导入 %1$s 项</string>
@@ -2144,14 +2155,14 @@
     <string name="five_ga_lift">A 的上移幅度</string>
     <string name="five_ga_spacing">A 的前间距</string>
     <string name="mback_title">mBack</string>
-    <string name="mback_summary">在全面屏手势下轻触或长按底部横条，原有滑动手势保持不变</string>
+    <string name="mback_summary">在全面屏手势下轻触或长按手势提示线，原有滑动手势保持不变</string>
     <string name="mback_home">回到桌面</string>
     <string name="mback_assistant">系统助手</string>
     <string name="mback_tap">轻触</string>
     <string name="mback_hold">长按</string>
     <string name="mback_haptics">触感反馈</string>
-    <string name="mback_preview">试按下方横条，仅预览，不执行操作</string>
-    <string name="fly_title">Flyme 专项复刻专题</string>
+    <string name="mback_preview">试按下方的手势提示线，仅预览，不执行操作</string>
+    <string name="fly_title">Flyme 专题</string>
     <string name="category_flyme_summary">mBack、侧边索引与小窗</string>
     <string name="fly_system_gesture">系统手势</string>
     <string name="fly_group_nav">导航与桌面</string>
@@ -2243,9 +2254,9 @@
     <string name="fly_age_corner">应用从底角滑出，变成小窗</string>
     <string name="fly_age_corner_more">斜着滑上来，停在应用上松手</string>
     <string name="fly_age_float">小窗变成悬浮窗</string>
-    <string name="fly_age_float_more">上滑底部横条，再推到边缘藏起来</string>
+    <string name="fly_age_float_more">上滑小窗横条，再推到边缘藏起来</string>
     <string name="fly_age_widen">小窗铺满屏幕</string>
-    <string name="fly_age_widen_more">下拉底部横条</string>
+    <string name="fly_age_widen_more">下拉小窗横条</string>
     <string name="fly_age_print">解锁后直接到应用</string>
     <string name="fly_age_print_more">长按指纹，滑到图标上松手</string>
     <string name="fly_age_pinch">小窗可大可小</string>
@@ -2271,7 +2282,7 @@
     <string name="fly_light">轻量打开</string>
     <string name="fly_light_hint">跨应用跳转优先用小窗，可为特定应用单独设规则。安装模块后首次使用需重启手机</string>
     <string name="fly_hover">下拉悬停</string>
-    <string name="fly_hover_hint">在底部横条向下滑，整屏下移且保持原尺寸。启用时暂停单手小屏</string>
+    <string name="fly_hover_hint">在手势提示线上向下滑，整屏下移且保持原尺寸。启用时暂停单手小屏</string>
     <string name="fly_side">触发位置</string>
     <string name="fly_both">左右两侧</string>
     <string name="fly_left">左侧</string>
@@ -2309,7 +2320,7 @@
     <string name="fly_free">自由小窗</string>
     <string name="fly_window">Flyme 小窗</string>
     <string name="fly_window_logic">Flyme 小窗操作</string>
-    <string name="fly_window_logic_hint">不管小窗从哪里打开都生效。拖底部横条调大小，快速上滑变迷你，快速下滑全屏，快速横滑收到屏幕边缘，点细条恢复，边缘只留最近收起的一个。关闭时按系统原来的方式操作</string>
+    <string name="fly_window_logic_hint">不管小窗从哪里打开都生效。拖小窗横条调大小，快速上滑变迷你，快速下滑全屏，快速横滑收到屏幕边缘，点细条恢复，边缘只留最近收起的一个。关闭时按系统原来的方式操作</string>
     <string name="fly_window_look">Flyme 小窗外观</string>
     <string name="fly_window_look_hint">新打开的小窗用 Flyme 的大小和位置。平板和折叠屏内屏不变</string>
     <string name="fly_outside">点按外部关闭临时小窗</string>
@@ -2333,7 +2344,7 @@
     <string name="fly_audio_error">当前小窗无法单独调节声音</string>
     <string name="fly_rule_limit">已达 64 条规则上限</string>
     <string name="mback_time">长按触发时长</string>
-    <string name="mback_width">横条宽度</string>
+    <string name="mback_width">提示线宽度</string>
     <string name="key_section">手势动作</string>
     <string name="key_double_tap">双击</string>
     <string name="key_press">单击</string>
@@ -2376,6 +2387,7 @@
     <string name="fly_backdrop">菜单背景颜色</string>
     <string name="fly_round">边角图标圆角</string>
     <string name="alive_title">Alive 壁纸</string>
+    <string name="alive_all_title">全部壁纸</string>
     <string name="alive_summary">画面随息屏、锁屏和解锁变化</string>
     <string name="fly_icons">系统应用图标</string>
     <string name="fly_icons_summary">换成 Flyme 1 到 Flyme 12 的样子</string>

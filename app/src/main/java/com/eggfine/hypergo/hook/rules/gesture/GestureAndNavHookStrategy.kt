@@ -298,7 +298,7 @@ class GestureAndNavHookStrategy(
                 val nav = config.system.gestureNav
                 val heightDp = if (nav.mBackEnabled && nav.customNavBarHeightDp == 0 &&
                     ReflectHelper.getFieldValue<Int>(navBar, "mNavBarMode") == 2 && chain.getArg(0) in listOf(0, 2)
-                ) 25 else nav.customNavBarHeightDp
+                ) MBACK_BAR_DP else nav.customNavBarHeightDp
                 if (heightDp !in 8..48) return@hookAfter
                 if (lp.gravity != Gravity.BOTTOM || lp.width != ViewGroup.LayoutParams.MATCH_PARENT || lp.height <= 0) {
                     return@hookAfter
@@ -853,5 +853,10 @@ class GestureAndNavHookStrategy(
         val g = (Color.green(c1) * inv + Color.green(c2) * t).roundToInt().coerceIn(0, 255)
         val b = (Color.blue(c1) * inv + Color.blue(c2) * t).roundToInt().coerceIn(0, 255)
         return Color.argb(a, r, g, b)
+    }
+
+    companion object {
+        /** The height of the navigation bar with mBack, unless the user has set one. */
+        const val MBACK_BAR_DP = 25
     }
 }
