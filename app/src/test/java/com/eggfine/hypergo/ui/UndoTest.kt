@@ -6,7 +6,8 @@ import com.eggfine.hypergo.hook.core.DualRowPreset
 import com.eggfine.hypergo.hook.core.FiveGaStyle
 import com.eggfine.hypergo.hook.core.FlymeConfig
 import com.eggfine.hypergo.hook.core.FusedIconPreset
-import com.eggfine.hypergo.hook.core.MBackAction
+import com.eggfine.hypergo.hook.core.KeyAction
+import com.eggfine.hypergo.hook.core.KeyShortcut
 import com.eggfine.hypergo.hook.core.MyDeviceRow
 import com.eggfine.hypergo.hook.core.SavedLook
 import com.eggfine.hypergo.hook.core.StatusBarConfig
@@ -39,10 +40,10 @@ class UndoTest {
         copy(
             notifCc = notifCc.copy(ccLayoutOn = true, ccLayout = CcLayout.MIXED.encode(), ccCorner = 31, ccHomeDevices = true),
             myDevice = myDevice.copy(
-                enabled = true, titleText = "Mine", backgroundColors = listOf(1, 2, 3, 4),
+                enabled = true, titleText = "Mine", backgroundColors = listOf(1, 2, 3, 4), backgroundNightColors = listOf(5, 6, 7, 8),
                 rows = listOf(MyDeviceRow("a", "1"), MyDeviceRow("b", "2")), savedLooks = listOf(SavedLook("x", "{}"))
             ),
-            gestureNav = gestureNav.copy(mBackEnabled = true, mBackTap = MBackAction.LOCK, mBackWidth = 120),
+            gestureNav = gestureNav.copy(mBackEnabled = true, mBackTap = KeyShortcut(KeyAction.LOCK), mBackWidth = 120),
             flyme = flyme.copy(accent = 0x123456, roundness = 20, iconSize = 50, dim = 30, speed = 150)
         )
     }
@@ -60,10 +61,10 @@ class UndoTest {
         { it.bar { copy(fiveGa = FiveGaStyle(enabled = true)) } },
         { it.system { copy(notifCc = notifCc.copy(ccLayout = CcLayout.SWITCHES.encode(), ccCorner = 36, ccTopButtons = true, ccHomeDevices = false)) } },
         { it.system { copy(myDevice = myDevice.withLook(DeviceLook.NEON.config)) } },
-        { it.system { copy(myDevice = myDevice.copy(backgroundColors = listOf(9, 8, 7, 6))) } },
+        { it.system { copy(myDevice = myDevice.copy(backgroundColors = listOf(9, 8, 7, 6), backgroundNightColors = null)) } },
         { it.system { copy(myDevice = myDevice.copy(rows = myDevice.rows.drop(1))) } },
         { it.system { copy(myDevice = myDevice.copy(savedLooks = emptyList())) } },
-        { it.system { copy(gestureNav = gestureNav.copy(mBackTap = MBackAction.BACK, mBackWidth = 80)) } },
+        { it.system { copy(gestureNav = gestureNav.copy(mBackTap = KeyShortcut(KeyAction.BACK), mBackWidth = 80)) } },
         { it.system { copy(flyme = FlymeConfig()) } }
     )
 
