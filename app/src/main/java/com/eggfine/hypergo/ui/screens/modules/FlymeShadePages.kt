@@ -45,6 +45,7 @@ import com.eggfine.hypergo.hook.rules.systemui.statusbar.GlyphPack
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.GlyphPicture
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.NotificationGlyphs
 import com.eggfine.hypergo.ui.designsystem.*
+import com.eggfine.hypergo.ui.designsystem.RuledRow
 import com.eggfine.hypergo.ui.screens.statusbar.NotificationIconsOffItem
 import com.eggfine.hypergo.ui.screens.statusbar.rememberNotificationIconsOff
 import kotlin.math.roundToInt
@@ -171,9 +172,11 @@ internal fun FlymeControlCenterPage(config: NotifAndControlCenterConfig, content
     HyperGoPageList(contentPadding, modifier) {
         item("cc") {
             FlymeGroup {
-                FlymeToggle(stringResource(R.string.fly_cc_on), stringResource(R.string.fly_cc_on_hint), config.ccFlyme) { on ->
-                    if (on && missing.isNotEmpty()) isAsking = true
-                    turn(on)
+                RuledRow(stringResource(R.string.fly_cc_on)) {
+                    FlymeToggle(stringResource(R.string.fly_cc_on), stringResource(R.string.fly_cc_on_hint), config.ccFlyme) { on ->
+                        if (on && missing.isNotEmpty()) isAsking = true
+                        turn(on)
+                    }
                 }
             }
             // Without them the icons are those of HyperOS.

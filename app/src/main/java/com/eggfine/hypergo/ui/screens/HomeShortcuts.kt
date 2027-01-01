@@ -111,7 +111,8 @@ internal fun FeatureRow(
     val works = unavailable == null && effect == null && entry?.closedGate(state.config) == null
 
     val switch = feature.switch
-    if (switch != null && works) {
+    val onlyIn = switch?.onlyIn?.invoke(state.config)
+    if (switch != null && works && onlyIn == null) {
         HyperGoLinkedSwitchItem(
             icon = feature.targetPage.icon,
             title = title,
@@ -131,6 +132,7 @@ internal fun FeatureRow(
             trailingText = when {
                 unavailable != null -> stringResource(unavailable)
                 effect != null -> stringResource(effect.labelRes)
+                onlyIn != null -> stringResource(onlyIn)
                 else -> null
             },
             summary = place,

@@ -20,12 +20,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.eggfine.hypergo.HyperGoApp
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.hook.core.StatusBarCatalog
 import com.eggfine.hypergo.hook.core.StatusBarConfig
+import com.eggfine.hypergo.hook.rules.systemui.statusbar.StatusIconRules
+import com.eggfine.hypergo.hook.rules.systemui.statusbar.SystemHiddenIcons
 import com.eggfine.hypergo.ui.designsystem.HighlightGroup
 import com.eggfine.hypergo.ui.designsystem.HyperGoActionItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoCard
@@ -117,13 +120,6 @@ fun StatusBarLayoutPage(
         item {
             HyperGoSectionTitle(stringResource(R.string.general_rules))
             HyperGoCard {
-                HyperGoSwitchItem(
-                    title = stringResource(R.string.ignore_system_icon_hiding),
-                    summary = stringResource(R.string.ignore_system_icon_hiding_summary),
-                    checked = config.ignoreSysIconHide,
-                    onCheckedChange = { v -> onUpdate { it.copy(ignoreSysIconHide = v) } }
-                )
-                HyperGoDivider()
                 if (rememberNotificationIconsOff()) {
                     NotificationIconsOffItem()
                     HyperGoDivider()
@@ -177,18 +173,6 @@ fun StatusBarLayoutPage(
                             else -> openSetting(HyperGoSubPage.FLYME, R.string.fly_glyphs)
                         }
                     }
-                )
-                HyperGoDivider()
-                HyperGoSliderItem(
-                    title = stringResource(R.string.show_alarm_only_before_it_rings),
-                    value = config.alarmPreRingHours.toFloat(),
-                    valueRange = 0f..24f,
-                    defaultValue = 0f,
-                    unitSuffix = stringResource(R.string.unit_hours),
-                    isInteger = true,
-                    liveUpdateWhileDragging = true,
-                    valueLabel = { if (it.roundToInt() == 0) stringResource(R.string.state_off_closed) else stringResource(R.string.value_hours_before, it.roundToInt()) },
-                    onValueChangeFinished = { v -> onUpdate { it.copy(alarmPreRingHours = v.roundToInt()) } }
                 )
                 HyperGoDivider()
                 HyperGoDropdownItem(
@@ -365,6 +349,8 @@ fun IconVisibilityPage(
     onUpdate: ((StatusBarConfig) -> StatusBarConfig) -> Unit
 ) {
     var targetTab by remember { mutableIntStateOf(0) }
+    val replace = LocalReplaceWithUndo.current
+    val hiddenBySystem = SystemHiddenIcons.read(LocalContext.current)
 
     // Coming from the list of changed settings: show the place where the icon is hidden.
     val highlighted = LocalHighlightedRow.current
@@ -380,6 +366,20 @@ fun IconVisibilityPage(
     ) {
         val place = ICON_PLACES[targetTab]
         val hiddenSlots = if (targetTab == 0) config.hiddenStatusBarSlots else config.hiddenControlCenterSlots
+        fun isHiddenBySystem(slot: String) = !config.ignoreSysIconHide && slot in hiddenBySystem &&
+            if (targetTab == 0) !StatusIconRules.isPlacedByHyperGo(config, slot) else slot !in StatusBarCatalog.neverInControlCenter
+
+        item(key = "hidden_by_system") {
+            HyperGoCard {
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.ignore_system_icon_hiding),
+                    summary = stringResource(R.string.ignore_system_icon_hiding_summary),
+                    checked = config.ignoreSysIconHide,
+                    onCheckedChange = { v -> onUpdate { it.copy(ignoreSysIconHide = v) } }
+                )
+            }
+            Spacer(Modifier.height(6.dp))
+        }
 
         stickyHeader(key = "icon_place") {
             Column(
@@ -408,24 +408,42 @@ fun IconVisibilityPage(
             item(key = categoryRes) {
                 HyperGoSectionTitle(stringResource(categoryRes))
                 HyperGoCard {
-                    HighlightGroup(place) {
-                        specs.forEachIndexed { idx, spec ->
-                            if (idx > 0) HyperGoDivider()
-                            val shown = spec.slot !in hiddenSlots
-                            HyperGoSwitchItem(
-                                title = stringResource(spec.labelRes),
-                                summary = if (shown) null else stringResource(R.string.state_hidden),
-                                checked = shown,
-                                onCheckedChange = { show ->
-                                    onUpdate { c ->
-                                        if (targetTab == 0) {
-                                            c.copy(hiddenStatusBarSlots = c.hiddenStatusBarSlots.with(spec.slot, !show))
-                                        } else {
-                                            c.copy(hiddenControlCenterSlots = c.hiddenControlCenterSlots.with(spec.slot, !show))
+                    specs.forEachIndexed { idx, spec ->
+                        if (idx > 0) HyperGoDivider()
+                        val shown = spec.slot !in hiddenSlots
+                        HighlightGroup(place) {
+                            if (shown && isHiddenBySystem(spec.slot)) {
+                                // A switch that is on would say that it shows.
+                                HyperGoActionItem(
+                                    title = stringResource(spec.labelRes),
+                                    summary = stringResource(R.string.icon_hidden_by_system),
+                                    onClick = {
+                                        replace(HyperGoApp.str(R.string.setting_was_turned_on, HyperGoApp.str(R.string.ignore_system_icon_hiding))) {
+                                            onUpdate { it.copy(ignoreSysIconHide = true) }
                                         }
                                     }
-                                }
-                            )
+                                )
+                            } else {
+                                HyperGoSwitchItem(
+                                    title = stringResource(spec.labelRes),
+                                    summary = if (shown) null else stringResource(R.string.state_hidden),
+                                    checked = shown,
+                                    onCheckedChange = { show ->
+                                        onUpdate { c ->
+                                            if (targetTab == 0) {
+                                                c.copy(hiddenStatusBarSlots = c.hiddenStatusBarSlots.with(spec.slot, !show))
+                                            } else {
+                                                c.copy(hiddenControlCenterSlots = c.hiddenControlCenterSlots.with(spec.slot, !show))
+                                            }
+                                        }
+                                    }
+                                )
+                            }
+                        }
+                        // For both places, so it is not one of the group.
+                        if (spec.slot == "alarm_clock") {
+                            HyperGoDivider()
+                            AlarmHoursSlider(config.alarmPreRingHours) { hours -> onUpdate { it.copy(alarmPreRingHours = hours) } }
                         }
                     }
                 }
@@ -434,6 +452,19 @@ fun IconVisibilityPage(
         }
     }
 }
+
+@Composable
+private fun AlarmHoursSlider(hours: Int, onChange: (Int) -> Unit) = HyperGoSliderItem(
+    title = stringResource(R.string.show_alarm_only_before_it_rings),
+    value = hours.toFloat(),
+    valueRange = 0f..24f,
+    defaultValue = 0f,
+    unitSuffix = stringResource(R.string.unit_hours),
+    isInteger = true,
+    liveUpdateWhileDragging = true,
+    valueLabel = { if (it.roundToInt() == 0) stringResource(R.string.state_off_closed) else stringResource(R.string.value_hours_before, it.roundToInt()) },
+    onValueChangeFinished = { onChange(it.roundToInt()) }
+)
 
 private fun Set<String>.with(slot: String, present: Boolean): Set<String> = if (present) this + slot else this - slot
 

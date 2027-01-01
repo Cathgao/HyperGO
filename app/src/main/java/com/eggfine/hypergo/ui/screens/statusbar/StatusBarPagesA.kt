@@ -51,6 +51,7 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoTextInputItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoVisualStyleSelector
 import com.eggfine.hypergo.ui.designsystem.LocalReplaceWithUndo
 import com.eggfine.hypergo.ui.designsystem.WhileVisible
+import com.eggfine.hypergo.ui.designsystem.WithoutRowRules
 import com.eggfine.hypergo.ui.designsystem.rememberBatteryStyleOptions
 import com.eggfine.hypergo.ui.designsystem.rememberSignalStyleOptions
 import com.eggfine.hypergo.ui.designsystem.rememberWifiStyleOptions
@@ -107,61 +108,76 @@ internal fun ClockPage(
                         checked = config.clockSegmentsEnabled,
                         onCheckedChange = { v -> onUpdate { it.copy(clockSegmentsEnabled = v) } }
                     )
+                }
+            }
+            Spacer(Modifier.height(6.dp))
+        }
+
+        if (config.clockEnabled && config.clockSegmentsEnabled) item(key = "clock_segments") {
+            HyperGoCard {
+                // Its sheet has a font size of its own, which is not the one that is paused.
+                WithoutRowRules {
+                    SegmentTextEditor(config.clockSegments, config.batteryDetailCurrentRatio) { code -> onUpdate { it.copy(clockSegments = code) } }
+                }
+            }
+            Spacer(Modifier.height(6.dp))
+        }
+
+        if (config.clockEnabled) item(key = "clock_rows") {
+            HyperGoCard {
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.advanced_mode),
+                    summary = stringResource(R.string.advanced_mode_summary),
+                    checked = config.clockGeekMode,
+                    onCheckedChange = { v -> onUpdate { it.copy(clockGeekMode = v) } }
+                )
+                if (!config.clockGeekMode) {
                     HyperGoDivider()
                     HyperGoSwitchItem(
-                        title = stringResource(R.string.advanced_mode),
-                        summary = stringResource(R.string.advanced_mode_summary),
-                        checked = config.clockGeekMode,
-                        onCheckedChange = { v -> onUpdate { it.copy(clockGeekMode = v) } }
+                        title = stringResource(R.string.show_seconds),
+                        checked = config.clockShowSeconds,
+                        onCheckedChange = { v -> onUpdate { it.copy(clockShowSeconds = v) } }
                     )
-                    if (!config.clockGeekMode) {
+                    // With 24 hours there always is a zero, and no AM or PM.
+                    if (!is24Hour) {
                         HyperGoDivider()
                         HyperGoSwitchItem(
-                            title = stringResource(R.string.show_seconds),
-                            checked = config.clockShowSeconds,
-                            onCheckedChange = { v -> onUpdate { it.copy(clockShowSeconds = v) } }
+                            title = stringResource(R.string.leading_zero_hours),
+                            checked = config.clockLeadingZero,
+                            onCheckedChange = { v -> onUpdate { it.copy(clockLeadingZero = v) } }
                         )
-                        // With 24 hours there always is a zero, and no AM or PM.
-                        if (!is24Hour) {
-                            HyperGoDivider()
-                            HyperGoSwitchItem(
-                                title = stringResource(R.string.leading_zero_hours),
-                                checked = config.clockLeadingZero,
-                                onCheckedChange = { v -> onUpdate { it.copy(clockLeadingZero = v) } }
-                            )
-                            HyperGoDivider()
-                            HyperGoSwitchItem(
-                                title = stringResource(R.string.show_am_pm),
-                                checked = config.clockShowAmPm,
-                                onCheckedChange = { v -> onUpdate { it.copy(clockShowAmPm = v) } }
-                            )
-                        }
+                        HyperGoDivider()
+                        HyperGoSwitchItem(
+                            title = stringResource(R.string.show_am_pm),
+                            checked = config.clockShowAmPm,
+                            onCheckedChange = { v -> onUpdate { it.copy(clockShowAmPm = v) } }
+                        )
                     }
-                    HyperGoDivider()
-                    HyperGoSwitchItem(
-                        title = stringResource(R.string.fixed_width_prevent_jitter),
-                        checked = config.clockFixedWidth,
-                        onCheckedChange = { v -> onUpdate { it.copy(clockFixedWidth = v) } }
-                    )
-                    HyperGoDivider()
-                    HyperGoSwitchItem(
-                        title = stringResource(R.string.disable_transition_animation),
-                        checked = config.clockDisableAnim,
-                        onCheckedChange = { v -> onUpdate { it.copy(clockDisableAnim = v) } }
-                    )
-                    HyperGoDivider()
-                    HyperGoSwitchItem(
-                        title = stringResource(R.string.fix_light_dark_color_issues),
-                        checked = config.clockFixColor,
-                        onCheckedChange = { v -> onUpdate { it.copy(clockFixColor = v) } }
-                    )
-                    HyperGoDivider()
-                    HyperGoSwitchItem(
-                        title = stringResource(R.string.hide_tablet_date_clock),
-                        checked = config.clockHidePadDate,
-                        onCheckedChange = { v -> onUpdate { it.copy(clockHidePadDate = v) } }
-                    )
                 }
+                HyperGoDivider()
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.fixed_width_prevent_jitter),
+                    checked = config.clockFixedWidth,
+                    onCheckedChange = { v -> onUpdate { it.copy(clockFixedWidth = v) } }
+                )
+                HyperGoDivider()
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.disable_transition_animation),
+                    checked = config.clockDisableAnim,
+                    onCheckedChange = { v -> onUpdate { it.copy(clockDisableAnim = v) } }
+                )
+                HyperGoDivider()
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.fix_light_dark_color_issues),
+                    checked = config.clockFixColor,
+                    onCheckedChange = { v -> onUpdate { it.copy(clockFixColor = v) } }
+                )
+                HyperGoDivider()
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.hide_tablet_date_clock),
+                    checked = config.clockHidePadDate,
+                    onCheckedChange = { v -> onUpdate { it.copy(clockHidePadDate = v) } }
+                )
             }
             Spacer(Modifier.height(6.dp))
         }
@@ -226,16 +242,6 @@ internal fun ClockPage(
             Spacer(Modifier.height(6.dp))
         }
 
-        if (config.clockEnabled && config.clockSegmentsEnabled) {
-            item {
-                HyperGoSectionTitle(stringResource(R.string.status_bar_time))
-                HyperGoCard {
-                    SegmentTextEditor(config.clockSegments, config.batteryDetailCurrentRatio) { code -> onUpdate { it.copy(clockSegments = code) } }
-                }
-                Spacer(Modifier.height(6.dp))
-            }
-        }
-
         if (config.clockEnabled && config.clockGeekMode) {
             item {
                 HyperGoSectionTitle(stringResource(R.string.patterns))
@@ -295,24 +301,22 @@ internal fun ClockPage(
             item {
                 HyperGoSectionTitle(stringResource(R.string.typography))
                 HyperGoCard {
-                    if (!config.clockSegmentsEnabled) {
-                        HyperGoSliderItem(
-                            title = stringResource(R.string.font_size),
-                            value = config.clockCustomSizeSp,
-                            valueRange = 1f..24f,
-                            defaultValue = 0f,
-                            unitSuffix = "sp",
-                            step = 0.5f,
-                            unsetPosition = 13.5f,
-                            liveUpdateWhileDragging = true,
-                            valueLabel = { if (it < 1f) stringResource(R.string.default_value) else "%.1f sp".format(Locale.ROOT, (it * 2f).roundToInt() / 2f) },
-                            onValueChangeFinished = { v ->
-                                val snapped = if (v < 1f) 0f else (v * 2f).roundToInt() / 2f
-                                onUpdate { it.copy(clockCustomSizeSp = snapped) }
-                            }
-                        )
-                        HyperGoDivider()
-                    }
+                    HyperGoSliderItem(
+                        title = stringResource(R.string.font_size),
+                        value = config.clockCustomSizeSp,
+                        valueRange = 1f..24f,
+                        defaultValue = 0f,
+                        unitSuffix = "sp",
+                        step = 0.5f,
+                        unsetPosition = 13.5f,
+                        liveUpdateWhileDragging = true,
+                        valueLabel = { if (it < 1f) stringResource(R.string.default_value) else "%.1f sp".format(Locale.ROOT, (it * 2f).roundToInt() / 2f) },
+                        onValueChangeFinished = { v ->
+                            val snapped = if (v < 1f) 0f else (v * 2f).roundToInt() / 2f
+                            onUpdate { it.copy(clockCustomSizeSp = snapped) }
+                        }
+                    )
+                    HyperGoDivider()
                     HyperGoSliderItem(
                         title = stringResource(R.string.left_padding),
                         value = config.clockPaddingStartDp.toFloat(),
@@ -525,10 +529,15 @@ fun MobileSignalPage(
                     onCheckedChange = { v -> onUpdate { it.copy(mobileHideOnWifi = v) } }
                 )
                 HyperGoDivider()
-                HyperGoSwitchItem(
+                // Hidden in one of the two places or in both, which is set where all the icons are.
+                val openSetting = LocalOpenSetting.current
+                HyperGoActionItem(
                     title = stringResource(R.string.hide_no_sim_icon),
-                    checked = config.mobileHideNoSim,
-                    onCheckedChange = { v -> onUpdate { it.copy(mobileHideNoSim = v) } }
+                    trailingText = stringResource(
+                        config.onlyPlaceHidingNoSim
+                            ?: if (StatusBarConfig.NO_SIM in config.hiddenStatusBarSlots) R.string.state_on else R.string.state_off
+                    ),
+                    onClick = { openSetting(HyperGoSubPage.ICON_VISIBILITY, R.string.no_sim_card) }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(
@@ -1154,19 +1163,23 @@ fun BatteryPage(
                     checked = config.batteryHideChargingIcon,
                     onCheckedChange = { v -> onUpdate { it.copy(batteryHideChargingIcon = v) } }
                 )
-                HyperGoDivider()
-                HyperGoSwitchItem(
-                    title = stringResource(R.string.swap_icon_and_percentage),
-                    checked = config.batterySwapIconPercent,
-                    onCheckedChange = { v -> onUpdate { it.copy(batterySwapIconPercent = v) } }
-                )
-                HyperGoDivider()
-                HyperGoDropdownItem(
-                    title = stringResource(R.string.percent_sign_percent),
-                    options = listOf(stringResource(R.string.default_value), stringResource(R.string.match_digit_size), stringResource(R.string.hide)),
-                    selectedIndex = config.batteryMarkMode,
-                    onSelectedIndexChange = { idx -> onUpdate { it.copy(batteryMarkMode = idx) } }
-                )
+                if (config.hasBattery { hasIconAndNumber }) {
+                    HyperGoDivider()
+                    HyperGoSwitchItem(
+                        title = stringResource(R.string.swap_icon_and_percentage),
+                        checked = config.batterySwapIconPercent,
+                        onCheckedChange = { v -> onUpdate { it.copy(batterySwapIconPercent = v) } }
+                    )
+                }
+                if (config.hasBattery { hasNumberOutside }) {
+                    HyperGoDivider()
+                    HyperGoDropdownItem(
+                        title = stringResource(R.string.percent_sign_percent),
+                        options = listOf(stringResource(R.string.default_value), stringResource(R.string.match_digit_size), stringResource(R.string.hide)),
+                        selectedIndex = config.batteryMarkMode,
+                        onSelectedIndexChange = { idx -> onUpdate { it.copy(batteryMarkMode = idx) } }
+                    )
+                }
             }
             Spacer(Modifier.height(6.dp))
         }
@@ -1191,59 +1204,67 @@ fun BatteryPage(
                         onUpdate { it.copy(batteryIconScale = pct / 100f) }
                     }
                 )
-                HyperGoDivider()
-                HyperGoSwitchItem(
-                    title = stringResource(R.string.scale_inner_percentage_with_icon),
-                    summary = stringResource(R.string.scale_inner_percentage_with_icon_summary),
-                    checked = config.batteryIconScaleWithInsideText,
-                    onCheckedChange = { v -> onUpdate { it.copy(batteryIconScaleWithInsideText = v) } }
-                )
-                HyperGoDivider()
-                HyperGoSliderItem(
-                    title = stringResource(R.string.outside_percentage_font_size),
-                    value = config.batteryPercentSizeSp,
-                    valueRange = 1f..20f,
-                    defaultValue = 0f,
-                    unitSuffix = "sp",
-                    step = 0.5f,
-                    unsetPosition = 11f,
-                    liveUpdateWhileDragging = true,
-                    valueLabel = { if (it < 1f) stringResource(R.string.default_value) else "%.1f sp".format(Locale.ROOT, (it * 2f).roundToInt() / 2f) },
-                    onValueChangeFinished = { v ->
-                        val snapped = if (v < 1f) 0f else (v * 2f).roundToInt() / 2f
-                        onUpdate { it.copy(batteryPercentSizeSp = snapped) }
-                    }
-                )
-                HyperGoDivider()
-                HyperGoSliderItem(
-                    title = stringResource(R.string.inside_percentage_font_size),
-                    value = config.batteryInsideSizeSp,
-                    valueRange = 1f..16f,
-                    defaultValue = 0f,
-                    unitSuffix = "sp",
-                    step = 0.5f,
-                    unsetPosition = 8f,
-                    liveUpdateWhileDragging = true,
-                    valueLabel = { if (it < 1f) stringResource(R.string.default_value) else "%.1f sp".format(Locale.ROOT, (it * 2f).roundToInt() / 2f) },
-                    onValueChangeFinished = { v ->
-                        val snapped = if (v < 1f) 0f else (v * 2f).roundToInt() / 2f
-                        onUpdate { it.copy(batteryInsideSizeSp = snapped) }
-                    }
-                )
-                HyperGoDivider()
-                HyperGoSliderItem(
-                    title = stringResource(R.string.percent_sign_vertical_offset),
-                    value = config.batteryMarkOffsetYDp,
-                    valueRange = -4f..4f,
-                    defaultValue = 0f,
-                    unitSuffix = "dp",
-                    step = 0.5f,
-                    liveUpdateWhileDragging = true,
-                    valueLabel = { "%.1f dp".format(Locale.ROOT, (it * 2f).roundToInt() / 2f) },
-                    onValueChangeFinished = { v ->
-                        onUpdate { it.copy(batteryMarkOffsetYDp = (v * 2f).roundToInt() / 2f) }
-                    }
-                )
+                if (config.hasBattery { hasNumberInside }) {
+                    HyperGoDivider()
+                    HyperGoSwitchItem(
+                        title = stringResource(R.string.scale_inner_percentage_with_icon),
+                        summary = stringResource(R.string.scale_inner_percentage_with_icon_summary),
+                        checked = config.batteryIconScaleWithInsideText,
+                        onCheckedChange = { v -> onUpdate { it.copy(batteryIconScaleWithInsideText = v) } }
+                    )
+                }
+                if (config.hasBattery { hasNumberOutside }) {
+                    HyperGoDivider()
+                    HyperGoSliderItem(
+                        title = stringResource(R.string.outside_percentage_font_size),
+                        value = config.batteryPercentSizeSp,
+                        valueRange = 1f..20f,
+                        defaultValue = 0f,
+                        unitSuffix = "sp",
+                        step = 0.5f,
+                        unsetPosition = 11f,
+                        liveUpdateWhileDragging = true,
+                        valueLabel = { if (it < 1f) stringResource(R.string.default_value) else "%.1f sp".format(Locale.ROOT, (it * 2f).roundToInt() / 2f) },
+                        onValueChangeFinished = { v ->
+                            val snapped = if (v < 1f) 0f else (v * 2f).roundToInt() / 2f
+                            onUpdate { it.copy(batteryPercentSizeSp = snapped) }
+                        }
+                    )
+                }
+                if (config.hasBattery { hasNumberInside }) {
+                    HyperGoDivider()
+                    HyperGoSliderItem(
+                        title = stringResource(R.string.inside_percentage_font_size),
+                        value = config.batteryInsideSizeSp,
+                        valueRange = 1f..16f,
+                        defaultValue = 0f,
+                        unitSuffix = "sp",
+                        step = 0.5f,
+                        unsetPosition = 8f,
+                        liveUpdateWhileDragging = true,
+                        valueLabel = { if (it < 1f) stringResource(R.string.default_value) else "%.1f sp".format(Locale.ROOT, (it * 2f).roundToInt() / 2f) },
+                        onValueChangeFinished = { v ->
+                            val snapped = if (v < 1f) 0f else (v * 2f).roundToInt() / 2f
+                            onUpdate { it.copy(batteryInsideSizeSp = snapped) }
+                        }
+                    )
+                }
+                if (config.hasBattery { hasNumberOutside }) {
+                    HyperGoDivider()
+                    HyperGoSliderItem(
+                        title = stringResource(R.string.percent_sign_vertical_offset),
+                        value = config.batteryMarkOffsetYDp,
+                        valueRange = -4f..4f,
+                        defaultValue = 0f,
+                        unitSuffix = "dp",
+                        step = 0.5f,
+                        liveUpdateWhileDragging = true,
+                        valueLabel = { "%.1f dp".format(Locale.ROOT, (it * 2f).roundToInt() / 2f) },
+                        onValueChangeFinished = { v ->
+                            onUpdate { it.copy(batteryMarkOffsetYDp = (v * 2f).roundToInt() / 2f) }
+                        }
+                    )
+                }
                 HyperGoDivider()
                 HyperGoSliderItem(
                     title = stringResource(R.string.left_padding),

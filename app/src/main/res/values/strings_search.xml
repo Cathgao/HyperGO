@@ -18,6 +18,8 @@
     <string name="search_kw_clock_zero">leading zero hour pad 09 hh</string>
     <string name="search_kw_clock_ampm">am pm morning afternoon 12-hour 12 hour</string>
     <string name="search_kw_clock_geek">clock pattern custom format date weekday two-line clock large clock control center date simpledateformat geek Advanced mode</string>
+    <string name="search_kw_clock_date_format">Date format</string>
+    <string name="search_kw_shade_date_format">Lunar date Shade date format</string>
     <string name="search_kw_clock_fix_color">clock invert color dark light black text white background Fix light/dark issues</string>
     <string name="search_kw_clock_size">clock font size padding margin spacing line height two-line alignment</string>
     <string name="search_kw_font_vf">global variable font weight bold thin misans vf wght ttf otf carrier battery network speed weight Enable</string>

@@ -64,9 +64,11 @@ internal fun notedSummary(title: String, summary: String?): String? {
 fun HighlightGroup(@StringRes group: Int, content: @Composable () -> Unit) {
     val row = LocalHighlightedRow.current
     val notes = LocalRowNotes.current
+    val rules = LocalRowRules.current
     CompositionLocalProvider(
         LocalHighlightedItemTitle provides row?.takeIf { it.group == group }?.title,
         LocalRowNotes provides remember(notes, group) { notes.filterKeys { it.group == group }.mapKeys { HighlightedRow(it.key.title) } },
+        LocalRowRules provides remember(rules, group) { rules.filterKeys { it.group == group }.mapKeys { HighlightedRow(it.key.title) } },
         content = content
     )
 }

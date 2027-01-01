@@ -21,7 +21,6 @@ import java.util.WeakHashMap
  * Module 1.4a:
  * - Ignore HyperOS system icon hide settings (`StatusBarIconObserver.loadStatusBarIcon`, `statusBarIconShow`)
  * - Fine-grained Status Bar (`RIGHT_BLOCK_LIST` / `MINI_RIGHT_BLOCK_LIST`) & Control Center (`CONTROL_CENTER_BLOCK_LIST`) icon hiding
- * - Hide `no_sim` icon
  * - Alarm icon only shown within N hours before next alarm trigger
  * - Swap mobile & Wi-Fi order + Custom icon slot order + Auto-move invisible icons (`StatusBarIconList`)
  *
@@ -87,8 +86,7 @@ class IconTunerAndOrderStrategy : HookStrategy {
 
     private fun hasAnyBlockListTweak(sb: StatusBarConfig): Boolean {
         return sb.hiddenStatusBarSlots.isNotEmpty() ||
-            sb.hiddenControlCenterSlots.isNotEmpty() ||
-            sb.mobileHideNoSim
+            sb.hiddenControlCenterSlots.isNotEmpty()
     }
 
     override fun install(
@@ -125,7 +123,7 @@ class IconTunerAndOrderStrategy : HookStrategy {
         }
 
         // 3. Hook StatusBarIconControllerImpl constructor (captures mStatusBarIconList since StatusBarIconList has 0 ctors in DEX!)
-        //    & setIconVisibility(String, boolean) for no_sim / alarm N-hours / auto-move-invisible
+        //    & setIconVisibility(String, boolean) for alarm N-hours / auto-move-invisible
         val ctrlCls = ReflectHelper.loadClassOrNull(
             classLoader,
             "com.android.systemui.statusbar.phone.ui.StatusBarIconControllerImpl",
@@ -163,7 +161,7 @@ class IconTunerAndOrderStrategy : HookStrategy {
                     val effectiveVisible = when {
                         LeftAndCompoundIconStrategy.isChoosing -> visible
                         slot == "alarm_clock" -> showsAlarm(ctrl, visible, sb.alarmPreRingHours)
-                        else -> visible && !(sb.mobileHideNoSim && slot == "no_sim")
+                        else -> visible
                     }
 
                     val res = if (effectiveVisible != visible) {
@@ -294,9 +292,6 @@ class IconTunerAndOrderStrategy : HookStrategy {
         // If user explicitly wants to ignore system hides or un-hide, keep baseList minus anything not hidden,
         // and add user-selected hidden slots:
         merged.addAll(extraBlocked)
-        if (sb.mobileHideNoSim) {
-            merged.add("no_sim")
-        }
         return ArrayList(merged)
     }
 
@@ -312,13 +307,12 @@ class IconTunerAndOrderStrategy : HookStrategy {
         val rightList = ReflectHelper.getStaticFieldValue<MutableList<String>>(utilsCls, "RIGHT_BLOCK_LIST")
         val miniRightList = ReflectHelper.getStaticFieldValue<MutableList<String>>(utilsCls, "MINI_RIGHT_BLOCK_LIST")
         val ccList = ReflectHelper.getStaticFieldValue<MutableList<String>>(utilsCls, "CONTROL_CENTER_BLOCK_LIST")
-        addedSlots = addedSlots + sb.hiddenStatusBarSlots + sb.hiddenControlCenterSlots + "no_sim"
+        addedSlots = addedSlots + sb.hiddenStatusBarSlots + sb.hiddenControlCenterSlots
 
         if (rightList != null) {
             val base = origRightBlockList ?: ArrayList(rightList).also { origRightBlockList = it }
             val updated = LinkedHashSet(base)
             updated.addAll(sb.hiddenStatusBarSlots)
-            if (sb.mobileHideNoSim) updated.add("no_sim")
             synchronized(rightList) {
                 rightList.clear()
                 rightList.addAll(updated)
@@ -328,7 +322,6 @@ class IconTunerAndOrderStrategy : HookStrategy {
             val base = origMiniRightBlockList ?: ArrayList(miniRightList).also { origMiniRightBlockList = it }
             val updated = LinkedHashSet(base)
             updated.addAll(sb.hiddenStatusBarSlots)
-            if (sb.mobileHideNoSim) updated.add("no_sim")
             synchronized(miniRightList) {
                 miniRightList.clear()
                 miniRightList.addAll(updated)
@@ -338,7 +331,6 @@ class IconTunerAndOrderStrategy : HookStrategy {
             val base = origCcBlockList ?: ArrayList(ccList).also { origCcBlockList = it }
             val updated = LinkedHashSet(base)
             updated.addAll(sb.hiddenControlCenterSlots)
-            if (sb.mobileHideNoSim) updated.add("no_sim")
             synchronized(ccList) {
                 ccList.clear()
                 ccList.addAll(updated)

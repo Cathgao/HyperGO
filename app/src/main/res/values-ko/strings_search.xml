@@ -18,6 +18,8 @@
     <string name="search_kw_clock_zero">앞자리 0 시간 두 자리 채우기 09 hh</string>
     <string name="search_kw_clock_ampm">오전 오후 am pm 12시간 12시간제 24시간</string>
     <string name="search_kw_clock_geek">시계 패턴 사용자 지정 형식 날짜 요일 두 줄 시계 알림창 큰 시계 제어 센터 날짜 고급 모드 simpledateformat pattern</string>
+    <string name="search_kw_clock_date_format">날짜 형식</string>
+    <string name="search_kw_shade_date_format">음력 알림창 날짜 형식</string>
     <string name="search_kw_clock_fix_color">시계 색상 반전 어두운 밝은 검은 글자 흰 배경 다크 라이트 오류 수정</string>
     <string name="search_kw_clock_size">시계 글꼴 폰트 크기 여백 간격 줄 간격 행간 두 줄 정렬 padding</string>
     <string name="search_kw_font_vf">가변 글꼴 폰트 서체 두께 굵기 굵게 얇게 misans vf wght ttf otf 이동통신사 통신사 배터리 네트워크 속도 두께</string>

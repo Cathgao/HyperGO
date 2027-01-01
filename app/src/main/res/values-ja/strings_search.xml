@@ -18,6 +18,8 @@
     <string name="search_kw_clock_zero">時計 ゼロ埋め 先頭のゼロ 2桁 09 hh</string>
     <string name="search_kw_clock_ampm">午前 午後 am pm 12時間 12時間制 12時間表示</string>
     <string name="search_kw_clock_geek">時計 書式 パターン フォーマット 日付 曜日 2行 大きな時計 通知シェード コントロールセンター 上級者 simpledateformat 上級者モード</string>
+    <string name="search_kw_clock_date_format">日付の書式</string>
+    <string name="search_kw_shade_date_format">旧暦 通知パネルの日付形式</string>
     <string name="search_kw_clock_fix_color">時計 色 反転 ダーク ライト 黒 白 文字色 背景 見えない 不具合 修正</string>
     <string name="search_kw_clock_size">時計 フォントサイズ 文字サイズ 余白 間隔 行間 2行 配置 揃え padding</string>
     <string name="search_kw_font_vf">可変フォント バリアブルフォント 太さ 太字 細字 ウェイト misans vf wght ttf otf キャリア バッテリー 通信速度 書体 有効化</string>

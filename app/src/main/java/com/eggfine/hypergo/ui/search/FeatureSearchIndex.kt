@@ -105,8 +105,11 @@ private val whitespace = Regex("\\s+")
 private fun foldForSearch(text: String): String =
     Normalizer.normalize(text, Normalizer.Form.NFD).replace(combiningMarks, "").lowercase()
 
-private fun statusBarSwitch(isOn: (StatusBarConfig) -> Boolean, turn: (StatusBarConfig, Boolean) -> StatusBarConfig) =
-    SettingSwitch({ isOn(it.statusBar) }, { config, on -> config.copy(statusBar = turn(config.statusBar, on)) })
+private fun statusBarSwitch(
+    isOn: (StatusBarConfig) -> Boolean,
+    turn: (StatusBarConfig, Boolean) -> StatusBarConfig,
+    onlyIn: (StatusBarConfig) -> Int? = { null }
+) = SettingSwitch({ isOn(it.statusBar) }, { config, on -> config.copy(statusBar = turn(config.statusBar, on)) }, { onlyIn(it.statusBar) })
 
 private fun systemSwitch(isOn: (SystemModulesConfig) -> Boolean, turn: (SystemModulesConfig, Boolean) -> SystemModulesConfig) =
     SettingSwitch({ isOn(it.system) }, { config, on -> config.copy(system = turn(config.system, on)) })
@@ -291,7 +294,7 @@ object FeatureSearchIndex {
             id = "icon_ignore_sys_hide",
             titleRes = R.string.ignore_system_icon_hiding,
             keywordsRes = R.string.search_kw_icon_ignore_sys_hide,
-            targetPage = HyperGoSubPage.LAYOUT,
+            targetPage = HyperGoSubPage.ICON_VISIBILITY,
             isSwitch = true
         ),
         SearchableFeature(
@@ -303,7 +306,7 @@ object FeatureSearchIndex {
         SearchableFeature(
             id = "layout_show_alarm_only_before_it_rings",
             titleRes = R.string.show_alarm_only_before_it_rings,
-            targetPage = HyperGoSubPage.LAYOUT
+            targetPage = HyperGoSubPage.ICON_VISIBILITY
         ),
         SearchableFeature(
             id = "sb_region_sampling",
@@ -472,12 +475,13 @@ object FeatureSearchIndex {
         SearchableFeature(
             id = "shade_date_format",
             titleRes = R.string.shade_date_format,
-            keywordsRes = R.string.token_lunar,
+            keywordsRes = R.string.search_kw_shade_date_format,
             targetPage = HyperGoSubPage.CLOCK
         ),
         SearchableFeature(
             id = "clock_date_format",
             titleRes = R.string.date_format,
+            keywordsRes = R.string.search_kw_clock_date_format,
             targetPage = HyperGoSubPage.CLOCK
         ),
         SearchableFeature(
@@ -610,7 +614,11 @@ object FeatureSearchIndex {
             id = "mobile_hide_no_sim_icon",
             titleRes = R.string.hide_no_sim_icon,
             targetPage = HyperGoSubPage.MOBILE,
-            isSwitch = true
+            ownSwitch = statusBarSwitch(
+                isOn = { StatusBarConfig.NO_SIM in it.hiddenStatusBarSlots && StatusBarConfig.NO_SIM in it.hiddenControlCenterSlots },
+                turn = StatusBarConfig::withNoSimHidden,
+                onlyIn = StatusBarConfig::onlyPlaceHidingNoSim
+            )
         ),
         SearchableFeature(
             id = "mobile_real_signal_level",
