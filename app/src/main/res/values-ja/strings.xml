@@ -1560,6 +1560,9 @@
     <string name="run_export_summary">問題を報告するときに開発者へ送る zip ファイルです</string>
     <string name="run_export_device">端末とバージョン</string>
     <string name="run_export_device_summary">機種、システム、LSPosed、HyperGO</string>
+    <string name="run_export_modules">同じアプリを変更する他のモジュール</string>
+    <string name="run_export_modules_summary">名前とバージョンです。競合の確認に使います</string>
+    <string name="run_export_modules_permission">タップするとアプリ一覧の読み取りを許可できます。許可しなくても他の内容は書き出せます</string>
     <string name="run_export_settings">HyperGO の設定</string>
     <string name="run_export_settings_summary">リストと個人的な文字は件数のみです。時計と2段表示に入力した文字は含み、フォントと画像は含みません</string>
     <string name="run_export_results">各アプリの結果</string>

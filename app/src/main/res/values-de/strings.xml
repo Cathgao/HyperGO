@@ -1560,6 +1560,9 @@
     <string name="run_export_summary">Eine zip-Datei für den Entwickler, wenn du ein Problem meldest</string>
     <string name="run_export_device">Handy und Versionen</string>
     <string name="run_export_device_summary">Modell, System, LSPosed, HyperGO</string>
+    <string name="run_export_modules">Andere Module für dieselben Apps</string>
+    <string name="run_export_modules_summary">Name und Version, um Konflikte zu erkennen</string>
+    <string name="run_export_modules_permission">Tippe, um das Lesen der App-Liste zu erlauben. Der Rest geht auch ohne</string>
     <string name="run_export_settings">Deine HyperGO-Einstellungen</string>
     <string name="run_export_settings_summary">Listen und persönliche Texte nur als Anzahl. Texte in Uhr und zwei Zeilen sind enthalten, Schriften und Bilder nicht</string>
     <string name="run_export_results">Ergebnisse aller Apps</string>

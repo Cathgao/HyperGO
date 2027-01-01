@@ -1560,6 +1560,9 @@
     <string name="run_export_summary">一个 zip 文件，反馈问题时发给开发者</string>
     <string name="run_export_device">手机和版本信息</string>
     <string name="run_export_device_summary">机型、系统、LSPosed、HyperGO 版本</string>
+    <string name="run_export_modules">改同样应用的其他模块</string>
+    <string name="run_export_modules_summary">名称和版本，用来判断是不是互相冲突</string>
+    <string name="run_export_modules_permission">点这里允许读取应用列表，不允许也能导出其他内容</string>
     <string name="run_export_settings">你的 HyperGO 设置</string>
     <string name="run_export_settings_summary">名单和个人文字只写数量。时钟和双排里自己写的文字会带上，不含导入的字体和图片</string>
     <string name="run_export_results">每个应用的运行结果</string>

@@ -5,6 +5,7 @@ import android.os.Build
 import com.eggfine.hypergo.BuildConfig
 import com.eggfine.hypergo.data.FrameworkStatus
 import com.eggfine.hypergo.hook.core.SystemBridge
+import com.eggfine.hypergo.hook.core.SystemModuleCatalog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -58,7 +59,8 @@ object ReportExporter {
                     zip.write(text.toByteArray())
                     zip.closeEntry()
                 }
-                add("summary.txt", summary(framework, reports, problems, hasLog = log != null))
+                val modules = OtherModules.describe(OtherModules.find(context), SystemModuleCatalog.declaredScopes.mapTo(HashSet()) { it.first })
+                add("summary.txt", summary(framework, reports, problems, modules, hasLog = log != null))
                 add("settings.json", settings.toJson().toString(2))
                 add("results.json", "[" + SystemBridge.readReports().orEmpty().joinToString(",\n") + "]")
                 if (log != null) {
@@ -70,13 +72,16 @@ object ReportExporter {
         }.getOrNull()
     }
 
-    private fun summary(framework: FrameworkStatus, reports: HookReports?, problems: List<String>, hasLog: Boolean) = buildString {
+    private fun summary(
+        framework: FrameworkStatus, reports: HookReports?, problems: List<String>, modules: String, hasLog: Boolean
+    ) = buildString {
         appendLine("HyperGO ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
         appendLine("手机：${DeviceInfo.model}（${Build.DEVICE}）")
         appendLine("系统：${DeviceInfo.osVersion}，Android ${Build.VERSION.RELEASE}（SDK ${Build.VERSION.SDK_INT}）")
         appendLine("框架：${DeviceInfo.describe(framework)}")
         val missing = if (framework.isBound) ModuleScopes.missing(framework.scopes) else emptyList()
         appendLine("没勾选的作用域：${missing.joinToString().ifEmpty { "无" }}")
+        appendLine("改同样应用的其他模块（装了不等于启用，没有图标和设置入口的看不到）：$modules")
         appendLine("日志：${if (hasLog) "有" else "无 Root，未包含"}")
         appendLine()
         if (reports == null) {

@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.eggfine.hypergo.R
+import com.eggfine.hypergo.data.InstalledApps
 import com.eggfine.hypergo.data.ModuleScopes
 import com.eggfine.hypergo.data.PausedTarget
 import com.eggfine.hypergo.data.ReportExporter
@@ -430,14 +431,23 @@ private fun ExportContents(isWorking: Boolean, exported: String?, onSave: () -> 
         LocalHyperGoColors.current.secondaryText, 14.sp,
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
     )
+    val context = LocalContext.current
+    var canSeeApps by remember { mutableStateOf(!InstalledApps.needsPermission(context)) }
+    val permissionRequest = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { canSeeApps = it }
     listOf(
         R.string.run_export_device to R.string.run_export_device_summary,
+        R.string.run_export_modules to if (canSeeApps) R.string.run_export_modules_summary else R.string.run_export_modules_permission,
         R.string.run_export_settings to R.string.run_export_settings_summary,
         R.string.run_export_results to null,
         R.string.run_export_log to R.string.run_export_log_summary
     ).forEachIndexed { index, (title, summary) ->
         if (index > 0) HyperGoDivider()
-        HyperGoActionItem(title = stringResource(title), summary = summary?.let { stringResource(it) })
+        val asks = title == R.string.run_export_modules && !canSeeApps
+        HyperGoActionItem(
+            title = stringResource(title),
+            summary = summary?.let { stringResource(it) },
+            onClick = if (asks) ({ permissionRequest.launch(InstalledApps.LIST_PERMISSION) }) else null
+        )
     }
     Row(
         Modifier
