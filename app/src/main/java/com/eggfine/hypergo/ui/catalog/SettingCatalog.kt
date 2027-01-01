@@ -30,6 +30,7 @@ import com.eggfine.hypergo.hook.core.SystemModulesConfig
 import com.eggfine.hypergo.hook.core.WifiIconStyle
 import com.eggfine.hypergo.ui.HyperGoSubPage
 import com.eggfine.hypergo.ui.screens.modules.labelRes
+import java.math.BigDecimal
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -94,7 +95,7 @@ object SettingCatalog {
         }
         statusBar(HyperGoSubPage.ICON_ARRANGEMENT) {
             entry(R.string.import_excluded_icons, { leftContainerBlockSlots }, { copy(leftContainerBlockSlots = it) }, personal = NOTHING_PERSONAL) { slots ->
-                slots.sorted().joinToString(getString(R.string.list_separator)).ifEmpty { getString(R.string.default_value) }
+                slots.sorted().joinToString(getString(R.string.list_separator)).ifEmpty { getString(R.string.system_default) }
             }
         }
         system(HyperGoSubPage.MY_DEVICE, null, { myDevice }, { copy(myDevice = it) }) {
@@ -248,27 +249,30 @@ private fun rgb(color: Int) = "#%06X".format(Locale.ROOT, color and 0xFFFFFF)
 
 private fun percent(value: Float): String = "${(value * 100f).roundToInt()}%"
 
-private fun times(value: Float): String = "%.2fx".format(Locale.ROOT, value)
+/** At most two decimals, and none that are zero. */
+private fun short(value: Float): String = BigDecimal("%.2f".format(Locale.ROOT, value)).let { if (it.signum() == 0) "0" else it.stripTrailingZeros().toPlainString() }
+
+private fun times(value: Float): String = "${short(value)}x"
 
 private fun Resources.spOrDefault(value: Float, min: Float): String =
-    if (value < min) getString(R.string.default_value) else "%.1f sp".format(Locale.ROOT, half(value))
+    if (value < min) getString(R.string.system_default) else "${short(half(value))} sp"
 
 private fun Resources.marginChange(value: Float): String {
     val amount = abs(value).let { if (it % 1f == 0f) it.toInt().toString() else it.toString() }
     return when {
         value > 0f -> getString(R.string.inward_dp, amount)
         value < 0f -> getString(R.string.outward_dp, amount)
-        else -> getString(R.string.value_default_0dp)
+        else -> "0 dp"
     }
 }
 
-private fun halfDp(value: Float): String = "%.1f dp".format(Locale.ROOT, half(value))
+private fun halfDp(value: Float): String = "${short(half(value))} dp"
 
 private fun Resources.dpOrDefault(value: Int): String =
-    if (value < 0) getString(R.string.default_value) else "$value dp"
+    if (value < 0) getString(R.string.system_default) else "$value dp"
 
 private fun Resources.weightOrDefault(value: Int): String =
-    if (value < 100) getString(R.string.default_value) else "$value"
+    if (value < 100) getString(R.string.system_default) else "$value"
 
 private fun Set<String>.with(item: String, included: Boolean): Set<String> = if (included) this + item else this - item
 
@@ -280,14 +284,14 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
             when {
                 it > 0f -> getString(R.string.down_dp, amount)
                 it < 0f -> getString(R.string.up_dp, amount)
-                else -> getString(R.string.value_default_0dp)
+                else -> "0 dp"
             }
         }
         entry(R.string.row_left_margin, { rowLeftMarginDp }, { copy(rowLeftMarginDp = it) }) { marginChange(it) }
         entry(R.string.row_right_margin, { rowRightMarginDp }, { copy(rowRightMarginDp = it) }) { marginChange(it) }
         switch(R.string.ignore_system_icon_hiding, { ignoreSysIconHide }, { copy(ignoreSysIconHide = it) })
         entry(R.string.maximum_notification_icons, { notifMaxIcons }, { copy(notifMaxIcons = it) }) {
-            if (it == 0) getString(R.string.default_value) else getString(R.string.value_count, it.toString())
+            if (it == 0) getString(R.string.system_default) else getString(R.string.value_count, it.toString())
         }
         switch(R.string.notif_two_lines, { notifTwoLines }, { copy(notifTwoLines = it) })
         within(R.string.notif_two_lines, { notifTwoLines }) {
@@ -302,7 +306,7 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
         }
         choice(
             R.string.adaptive_light_dark_sampling, { regionSamplingMode }, { copy(regionSamplingMode = it) },
-            R.string.default_value, R.string.force_on, R.string.force_off
+            R.string.system_default, R.string.force_on, R.string.force_off
         )
     }
 
@@ -468,7 +472,7 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
     statusBar(HyperGoSubPage.NETWORK_TYPE) {
         choice(
             R.string.standalone_network_type_icon, { mobileStandaloneType }, { copy(mobileStandaloneType = it) },
-            R.string.default_value, R.string.force_always_on, R.string.force_always_off
+            R.string.system_default, R.string.force_always_on, R.string.force_always_off
         )
         switch(R.string.move_network_type_right_signal, { mobileSwapTypeSignal }, { copy(mobileSwapTypeSignal = it) })
         switch(R.string.hide_network_type_5g_4g, { mobileHideType }, { copy(mobileHideType = it) })
@@ -509,7 +513,7 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
         entry(R.string.right_padding, { wifiPaddingEndDp }, { copy(wifiPaddingEndDp = it) }) { dpOrDefault(it) }
         choice(
             R.string.wifi_standard_badge_5_6_7, { wifiStandardMode }, { copy(wifiStandardMode = it) },
-            R.string.default_value, R.string.always_show, R.string.hide, R.string.custom_mapping
+            R.string.system_default, R.string.always_show, R.string.hide, R.string.custom_mapping
         )
         within(R.string.wifi_standard_badge_5_6_7, { wifiStandardMode == 3 }) {
             text(R.string.standard_mapping_table, NOTHING_PERSONAL, { wifiStandardCustomMap }, { copy(wifiStandardCustomMap = it) })
@@ -533,7 +537,7 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
         switch(R.string.swap_icon_and_percentage, { batterySwapIconPercent }, { copy(batterySwapIconPercent = it) })
         choice(
             R.string.percent_sign_percent, { batteryMarkMode }, { copy(batteryMarkMode = it) },
-            R.string.default_value, R.string.match_digit_size, R.string.hide
+            R.string.system_default, R.string.match_digit_size, R.string.hide
         )
         entry(R.string.battery_icon_size, { batteryIconScale }, { copy(batteryIconScale = it) }) { percent(it) }
         switch(
@@ -655,7 +659,7 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
             switch(R.string.mback_haptics, { mBackHaptics }, { copy(mBackHaptics = it) }, alsoOn = barWithMBack)
             entry(R.string.mback_width, { mBackWidth }, { copy(mBackWidth = it) }, alsoOn = barWithMBack) { "$it dp" }
             entry(R.string.mback_time, { mBackHoldMs }, { copy(mBackHoldMs = it) }, alsoOn = barWithMBack) {
-                if (it == 0) getString(R.string.default_value) else "$it ms"
+                if (it == 0) getString(R.string.system_default) else "$it ms"
             }
         }
     }
@@ -804,7 +808,7 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
             entry(R.string.edge_trigger_width, { backGestureWidthScale }, { copy(backGestureWidthScale = it) }) { percent(it) }
             entry(R.string.inactive_area_at_top, { backGestureTopLimitRatio }, { copy(backGestureTopLimitRatio = it) }) {
                 val pct = (it * 100f).roundToInt()
-                if (pct == 0) getString(R.string.value_none_0_percent) else getString(R.string.value_top_percent, pct.toString())
+                if (pct == 0) "0%" else getString(R.string.value_top_percent, pct.toString())
             }
         }
     }
@@ -857,7 +861,7 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
                     4 -> R.string.columns_4
                     5 -> R.string.columns_5
                     6 -> R.string.columns_6
-                    else -> R.string.columns_default_4
+                    else -> R.string.system_default
                 }
             )
         }

@@ -3,7 +3,6 @@
     <string name="festive_summary">日付に合わせて自動で切り替わります</string>
     <string name="festive_my_birthday">誕生日</string>
     <string name="festive_private">月日のみ端末に保存。未設定なら表示しません</string>
-    <string name="festive_unset">未設定</string>
     <string name="festive_reply">HyperGO を使ってくれてありがとう</string>
     <string name="festive_wish">願い事をどうぞ</string>
     <string name="festive_newyear">明けましておめでとう</string>

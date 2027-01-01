@@ -126,10 +126,7 @@ fun DisplayAndSoundPage(
                     unitSuffix = stringResource(R.string.unit_steps),
                     isInteger = true,
                     liveUpdateWhileDragging = true,
-                    valueLabel = { raw ->
-                        val steps = raw.roundToInt()
-                        if (steps < 15) stringResource(R.string.system_default) else stringResource(R.string.value_steps, steps)
-                    },
+                    valueLabel = { stringResource(R.string.value_steps, it.roundToInt()) },
                     onLiveValueChange = { raw ->
                         val steps = raw.roundToInt()
                         val normalized = if (steps < 8) 0 else steps.coerceIn(15, 60)

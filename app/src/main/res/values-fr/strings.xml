@@ -343,6 +343,8 @@
     <string name="slider_input_invalid">Saisissez un nombre</string>
     <string name="slider_input_adjusted">Sera réglé sur %1$s</string>
     <string name="default_value">Par défaut</string>
+    <string name="value_default">%1$s (par défaut)</string>
+    <string name="not_set">Non défini</string>
     <string name="move_up">Monter</string>
     <string name="move_down">Descendre</string>
 
@@ -463,7 +465,6 @@
     <string name="row_adjustments">Réglages de la ligne</string>
     <string name="row_size">Taille de la ligne</string>
     <string name="row_size_summary">Redimensionne ensemble l’horloge, les icônes de notification et les icônes système, y compris sur l’écran de verrouillage. La taille propre à chaque icône s’applique en plus</string>
-    <string name="value_default_100_percent" formatted="false">100 % (par défaut)</string>
     <string name="row_vertical_position">Position verticale de la ligne</string>
     <string name="row_vertical_position_summary">Une valeur positive déplace vers le bas, une valeur négative vers le haut. La barre d’état de l’écran de verrouillage suit, le centre de contrôle ne change pas</string>
     <string name="row_left_margin">Marge gauche de la ligne</string>
@@ -624,7 +625,6 @@
     <string name="token_days_mid_autumn">Jours avant la mi-automne</string>
     <string name="token_days_national_day">Jours avant le 1er octobre</string>
     <string name="token_days_new_year">Jours avant le Nouvel An</string>
-    <string name="value_default_0dp">0 dp (par défaut)</string>
     <string name="down_dp">%1$s dp plus bas</string>
     <string name="up_dp">%1$s dp plus haut</string>
     <string name="outward_dp">%1$s dp vers l’extérieur</string>
@@ -796,7 +796,7 @@
     <string name="custom_network_speed">Personnaliser l’affichage du débit</string>
     <string name="display_style">Style d’affichage</string>
     <string name="unit_format">Format de l’unité</string>
-    <string name="speed_unit_default">Par défaut (K/s)</string>
+    <string name="speed_unit_default">K/s (par défaut)</string>
     <string name="speed_unit_minimal">Minimal (K)</string>
     <string name="speed_unit_short">Court (KB)</string>
     <string name="speed_unit_full">Complet (KB/s)</string>
@@ -1145,7 +1145,6 @@
     <string name="custom_back_gesture_area_summary">Régler la largeur de déclenchement sur les bords gauche et droit et la zone inactive en haut</string>
     <string name="edge_trigger_width">Largeur de déclenchement au bord</string>
     <string name="inactive_area_at_top">Zone inactive en haut</string>
-    <string name="value_none_0_percent" formatted="false">Aucune (0 %)</string>
     <string name="value_top_percent">%1$s %% en haut</string>
     <string name="recents_and_zero_dex_launcher_engine">Applis récentes</string>
     <string name="remove_privacy_mask_on_recents_cards">Afficher les applis protégées dans les applis récentes</string>
@@ -1347,7 +1346,6 @@
     <string name="remove_phrase_and_clipboard_limits_summary">Supprime la limite de 20 éléments, et l’historique du presse-papiers n’expire plus</string>
 
     <!-- Control Center, Bluetooth, connectivity, share, NFC -->
-    <string name="columns_default_4">Par défaut (4 colonnes)</string>
     <string name="columns_3">3 colonnes</string>
     <string name="columns_4">4 colonnes</string>
     <string name="columns_5">5 colonnes</string>

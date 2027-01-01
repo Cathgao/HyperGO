@@ -195,7 +195,7 @@ internal class SettingSection<C>(
     fun choice(@StringRes title: Int, get: C.() -> Int, set: C.(Int) -> C, @StringRes vararg options: Int) =
         entry(title, get, set) { index -> getString(options.getOrElse(index) { options[0] }) }
 
-    /** Free text; blank means the system decides. */
+    /** Free text. */
     fun text(@StringRes title: Int, personal: PersonalCount<String>, get: C.() -> String, set: C.(String) -> C) =
-        entry(title, get, set, personal = personal) { value -> value.ifBlank { getString(R.string.default_value) } }
+        entry(title, get, set, personal = personal) { value -> value.ifBlank { getString(R.string.not_set) } }
 }

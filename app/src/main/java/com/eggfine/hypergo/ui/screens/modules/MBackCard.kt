@@ -70,10 +70,7 @@ internal fun MBackCard(nav: GestureNavConfig, onUpdate: UpdateSystem, showSwitch
                 value = nav.mBackHoldMs.toFloat(),
                 valueRange = 200f..1000f, defaultValue = 0f, unitSuffix = "ms", isInteger = true,
                 unsetPosition = nav.copy(mBackHoldMs = 0).mBackTimeout.toFloat(),
-                valueLabel = {
-                    if (it < 200f) stringResource(R.string.default_value) + " " + nav.copy(mBackHoldMs = 0).mBackTimeout + " ms"
-                    else "${it.roundToInt()} ms"
-                },
+                unsetLabel = "${nav.copy(mBackHoldMs = 0).mBackTimeout} ms",
                 onValueChangeFinished = { v -> onUpdate.gestureNav { it.copy(mBackHoldMs = if (v < 200f) 0 else v.roundToInt()) } }
             )
             HyperGoSliderItem(

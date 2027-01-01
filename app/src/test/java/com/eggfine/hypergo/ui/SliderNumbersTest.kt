@@ -8,6 +8,7 @@ import com.eggfine.hypergo.hook.core.OneHandedConfig
 import com.eggfine.hypergo.hook.core.SegmentText
 import com.eggfine.hypergo.hook.core.TextSegment
 import com.eggfine.hypergo.ui.designsystem.SliderNumbers
+import com.eggfine.hypergo.ui.designsystem.zeroOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -106,6 +107,40 @@ class SliderNumbersTest {
         assertFalse(opacity.isUnset(0.1f))
         assertFalse(SliderNumbers(33.6f..66.7f, 1f, default = 33f).isUnset(33f))
         assertEquals("30", opacity.text(0.1f))
+    }
+
+    @Test
+    fun `a value is written with its unit and no empty decimals`() {
+        assertEquals("100%", opacity.withUnit(1f))
+        assertEquals("0 dp", offset.withUnit(0f))
+        assertEquals("-7.5 dp", offset.withUnit(-7.5f))
+        assertEquals("13 sp", size.withUnit(13f))
+        assertEquals("400", weight.withUnit(400f))
+        assertEquals("1x", SliderNumbers(0.6f..1.6f, 0.05f, unit = "x").withUnit(1f))
+        assertEquals("1.05x", SliderNumbers(0.6f..1.6f, 0.05f, unit = "x").withUnit(1.05f))
+    }
+
+    @Test
+    fun `only the default counts as untouched`() {
+        assertTrue(opacity.isDefault(1f) && !opacity.isDefault(0.95f))
+        assertTrue(padding.isDefault(-1f) && !padding.isDefault(0f))
+        assertTrue(SliderNumbers(-8f..8f, 0.5f, default = 0f).isDefault(-0f))
+        assertFalse("without a default nothing is one", offset.isDefault(0f))
+    }
+
+    /** It says 100% (default) or System default itself, the same way on every page. */
+    @Test
+    fun `no slider writes its default in its own words`() {
+        assertTrue(calls.any { "valueLabel" in it } && calls.any { "valueLabel" !in it })
+        val own = calls.filter { Regex("""R\.string\.\w*default|%\.\d+f""").containsMatchIn(it) }
+        assertEquals(emptyList<String>(), own)
+    }
+
+    @Test
+    fun `a slider that goes both ways is filled from its zero`() {
+        assertEquals(0.5f, zeroOf(-8f..8f)!!, 0f)
+        assertEquals(0.3f, zeroOf(-6f..14f)!!, 0.0001f)
+        for (range in listOf(0f..24f, 60f..120f, -8f..0f)) assertNull(zeroOf(range))
     }
 
     @Test

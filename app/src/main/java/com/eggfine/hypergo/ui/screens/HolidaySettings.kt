@@ -52,7 +52,7 @@ internal fun HolidaySettings(state: HyperGoUiState, enable: (Boolean) -> Unit, s
         HyperGoActionItem(
             title = title, summary = privacy,
             trailingText = state.birthday?.format(DateTimeFormatter.ofPattern(pattern, locale))
-                ?: stringResource(R.string.festive_unset),
+                ?: stringResource(R.string.not_set),
             onClick = { editing = true }
         )
     }

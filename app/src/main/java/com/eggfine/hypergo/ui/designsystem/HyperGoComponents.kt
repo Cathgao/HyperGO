@@ -1564,7 +1564,9 @@ private fun DialogInputNote(text: String, isError: Boolean = false) = M3Text(
 
 /**
  * [step] and [displayScale] decide how the value is shown, typed and rounded, see [SliderNumbers].
- * A [defaultValue] below [valueRange] takes no place on the slider: the row shows its label, and the thumb waits at [unsetPosition].
+ * [valueLabel] is for values that are more than a number with its unit. The slider itself says which one is the default.
+ * A [defaultValue] below [valueRange] takes no place on the slider, as the system decides: the thumb waits at [unsetPosition].
+ * What that comes to goes into [unsetLabel], if it is known.
  */
 @Composable
 fun HyperGoSliderItem(
@@ -1572,7 +1574,7 @@ fun HyperGoSliderItem(
     summary: String? = null,
     value: Float,
     valueRange: ClosedFloatingPointRange<Float>,
-    valueLabel: @Composable (Float) -> String,
+    valueLabel: (@Composable (Float) -> String)? = null,
     enabled: Boolean = true,
     defaultValue: Float? = null,
     unitSuffix: String = "",
@@ -1580,6 +1582,7 @@ fun HyperGoSliderItem(
     step: Float = if (isInteger) 1f else 0.01f,
     displayScale: Float = 1f,
     unsetPosition: Float = valueRange.start,
+    unsetLabel: String? = null,
     liveUpdateWhileDragging: Boolean = true,
     onLiveValueChange: ((Float) -> Unit)? = null,
     onValueChangeFinished: (Float) -> Unit
@@ -1618,7 +1621,14 @@ fun HyperGoSliderItem(
     } else {
         sliderPos
     }
-    val valueText = keepValueOrder(valueLabel(numbers.snap(sliderPos)))
+    @Composable
+    fun label(at: Float): String {
+        val isUnset = numbers.isUnset(at)
+        val value = if (isUnset) unsetLabel ?: return stringResource(R.string.system_default)
+        else valueLabel?.invoke(at) ?: numbers.withUnit(at)
+        return if (isUnset || numbers.isDefault(at)) stringResource(R.string.value_default, value) else value
+    }
+    val valueText = keepValueOrder(label(numbers.snap(sliderPos)))
 
     var exactInputDraft by remember { mutableStateOf(TextFieldValue("")) }
     var exactInputFailed by remember { mutableStateOf(false) }
@@ -1665,6 +1675,7 @@ fun HyperGoSliderItem(
         onValueChangeFinished(next)
     }
 
+    val zero = remember(valueRange) { zeroOf(valueRange) }
     if (LocalFlymeControls.current) {
         FlymeSeekBar(
             title, thumbPos, valueRange, valueText,
@@ -1674,33 +1685,36 @@ fun HyperGoSliderItem(
         )
     } else when (LocalUiStyle.current) {
         UiStyle.MIUIX -> {
-            SliderPreference(
+            val reset: (@Composable RowScope.() -> Unit)? = if (resetTarget != null && canReset && enabled) {
+                {
+                    MiuixIcon(
+                        imageVector = HyperGoMiuixIcons.Reset,
+                        contentDescription = stringResource(R.string.restore_defaults),
+                        tint = MiuixTheme.colorScheme.primary,
+                        modifier = Modifier
+                            .padding(start = 6.dp)
+                            .size(18.dp)
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null
+                            ) {
+                                setTo(numbers.place(resetTarget))
+                            }
+                    )
+                }
+            } else {
+                null
+            }
+            if (zero != null) BasicSliderRow(title, summary, valueText, reset, if (enabled) openExactInput else null, enabled, Modifier.hyperGoSearchHighlight(effectiveHighlight)) {
+                MiuixZeroSlider(zero, thumbPos, valueRange, enabled, isDragging, handleDragChange, handleDragFinished)
+            } else SliderPreference(
                 value = thumbPos,
                 onValueChange = handleDragChange,
                 modifier = Modifier.hyperGoSearchHighlight(effectiveHighlight),
                 title = title,
                 summary = summary,
                 valueText = valueText,
-                endActions = if (resetTarget != null && canReset && enabled) {
-                    {
-                        MiuixIcon(
-                            imageVector = HyperGoMiuixIcons.Reset,
-                            contentDescription = stringResource(R.string.restore_defaults),
-                            tint = MiuixTheme.colorScheme.primary,
-                            modifier = Modifier
-                                .padding(start = 6.dp)
-                                .size(18.dp)
-                                .clickable(
-                                    interactionSource = remember { MutableInteractionSource() },
-                                    indication = null
-                                ) {
-                                    setTo(numbers.place(resetTarget))
-                                }
-                        )
-                    }
-                } else {
-                    null
-                },
+                endActions = reset,
                 onClick = if (enabled) openExactInput else null,
                 enabled = enabled,
                 valueRange = valueRange,
@@ -1751,8 +1765,8 @@ fun HyperGoSliderItem(
                             .padding(horizontal = 6.dp, vertical = 4.dp)
                     )
                 }
-                @Suppress("DEPRECATION")
-                M3Slider(
+                if (zero != null) MaterialZeroSlider(zero, thumbPos, valueRange, enabled, handleDragChange, handleDragFinished)
+                else @Suppress("DEPRECATION") M3Slider(
                     value = thumbPos,
                     onValueChange = handleDragChange,
                     valueRange = valueRange,
@@ -1812,7 +1826,7 @@ fun HyperGoSliderItem(
             if (exactInputFailed) {
                 DialogInputNote(stringResource(R.string.slider_input_invalid), isError = true)
             } else if (adjusted != null) {
-                DialogInputNote(stringResource(R.string.slider_input_adjusted, keepValueOrder(valueLabel(adjusted))))
+                DialogInputNote(stringResource(R.string.slider_input_adjusted, keepValueOrder(label(adjusted))))
             }
         },
         actions = {
@@ -1844,6 +1858,29 @@ fun HyperGoSliderItem(
     )
 }
 
+/** Looks like a [SliderPreference], with a [slider] of its own. */
+@Composable
+private fun BasicSliderRow(
+    title: String, summary: String?, valueText: String, reset: (@Composable RowScope.() -> Unit)?,
+    onClick: (() -> Unit)?, enabled: Boolean, modifier: Modifier, slider: @Composable () -> Unit
+) {
+    val value: @Composable RowScope.() -> Unit = {
+        MiuixText(
+            text = valueText,
+            fontSize = MiuixTheme.textStyles.body2.fontSize,
+            color = MiuixTheme.colorScheme.run { if (enabled) onSurfaceVariantActions else disabledOnSecondaryVariant }
+        )
+        reset?.invoke(this)
+    }
+    if (onClick != null) {
+        ArrowPreference(
+            title = title, modifier = modifier, summary = summary, endActions = value, bottomAction = slider, onClick = onClick, enabled = enabled
+        )
+    } else {
+        BasicComponent(title = title, modifier = modifier, summary = summary, endActions = value, bottomAction = slider, enabled = enabled)
+    }
+}
+
 @Composable
 fun HyperGoTextInputItem(
     title: String,
@@ -1870,7 +1907,7 @@ fun HyperGoTextInputItem(
     HyperGoActionItem(
         title = title,
         summary = result?.invoke(value) ?: summary,
-        trailingText = value.ifBlank { placeholder.ifBlank { stringResource(R.string.default_value) } },
+        trailingText = value.ifBlank { placeholder.ifBlank { stringResource(R.string.not_set) } },
         onClick = { showDialog = true }
     )
 

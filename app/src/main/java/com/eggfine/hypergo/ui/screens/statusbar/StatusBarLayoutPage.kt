@@ -77,10 +77,6 @@ fun StatusBarLayoutPage(
                     unitSuffix = "%",
                     isInteger = true,
                     liveUpdateWhileDragging = true,
-                    valueLabel = {
-                        val pct = it.roundToInt().coerceIn(60, 140)
-                        if (pct == 100) stringResource(R.string.value_default_100_percent) else "$pct%"
-                    },
                     onValueChangeFinished = { v ->
                         val pct = v.roundToInt().coerceIn(60, 140)
                         onUpdate { it.copy(rowScale = pct / 100f) }
@@ -136,7 +132,7 @@ fun StatusBarLayoutPage(
                     unitSuffix = stringResource(R.string.unit_icons),
                     isInteger = true,
                     liveUpdateWhileDragging = true,
-                    valueLabel = { if (it.roundToInt() == 0) stringResource(R.string.default_value) else stringResource(R.string.value_count, it.roundToInt()) },
+                    valueLabel = { stringResource(R.string.value_count, it.roundToInt()) },
                     onValueChangeFinished = { v -> onUpdate { it.copy(notifMaxIcons = v.roundToInt()) } }
                 )
                 HyperGoDivider()
@@ -193,7 +189,7 @@ fun StatusBarLayoutPage(
                 HyperGoDivider()
                 HyperGoDropdownItem(
                     title = stringResource(R.string.adaptive_light_dark_sampling),
-                    options = listOf(stringResource(R.string.default_value), stringResource(R.string.force_on), stringResource(R.string.force_off)),
+                    options = listOf(stringResource(R.string.system_default), stringResource(R.string.force_on), stringResource(R.string.force_off)),
                     selectedIndex = config.regionSamplingMode,
                     onSelectedIndexChange = { idx -> onUpdate { it.copy(regionSamplingMode = idx) } }
                 )
@@ -456,14 +452,14 @@ private fun RowMarginSlider(@StringRes title: Int, @StringRes summary: Int, valu
 
 @Composable
 private fun rowMarginLabel(dp: Float): String {
-    if (abs(dp) < 0.01f) return stringResource(R.string.value_default_0dp)
+    if (abs(dp) < 0.01f) return "0 dp"
     val amount = abs(dp).let { if (it % 1f == 0f) it.toInt().toString() else it.toString() }
     return if (dp > 0f) stringResource(R.string.inward_dp, amount) else stringResource(R.string.outward_dp, amount)
 }
 
 @Composable
 private fun rowOffsetLabel(dp: Float): String {
-    if (abs(dp) < 0.01f) return stringResource(R.string.value_default_0dp)
+    if (abs(dp) < 0.01f) return "0 dp"
     val amount = abs(dp).let { if (it % 1f == 0f) it.toInt().toString() else it.toString() }
     return if (dp > 0f) stringResource(R.string.down_dp, amount) else stringResource(R.string.up_dp, amount)
 }

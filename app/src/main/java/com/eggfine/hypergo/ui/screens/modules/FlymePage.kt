@@ -256,8 +256,6 @@ private fun Number(@StringRes label: Int, value: Int, range: IntRange, default: 
     HyperGoSliderItem(title = stringResource(label), value = value.toFloat(),
         valueRange = range.first.toFloat()..range.last.toFloat(), defaultValue = default.toFloat(),
         unitSuffix = unit, isInteger = true,
-        valueLabel = { if (it < range.first) stringResource(R.string.system_default)
-            else it.roundToInt().toString() + if (unit == "%") "%" else " $unit" },
         onValueChangeFinished = { set(it.roundToInt()) })
 }
 

@@ -226,10 +226,6 @@ fun GestureBarPage(
                     unitSuffix = "dp",
                     isInteger = true,
                     liveUpdateWhileDragging = true,
-                    valueLabel = { raw ->
-                        val dpVal = raw.roundToInt()
-                        if (dpVal < 8) stringResource(R.string.system_default) else "$dpVal dp"
-                    },
                     onLiveValueChange = { raw ->
                         val dpVal = raw.roundToInt()
                         val normalized = if (dpVal < 4) 0 else dpVal.coerceIn(8, 48)
@@ -413,7 +409,7 @@ fun BackGesturePage(
                         liveUpdateWhileDragging = true,
                         valueLabel = {
                             val p = it.roundToInt()
-                            if (p == 0) stringResource(R.string.value_none_0_percent) else stringResource(R.string.value_top_percent, p)
+                            if (p == 0) "0%" else stringResource(R.string.value_top_percent, p)
                         },
                         onLiveValueChange = { pct ->
                             onUpdate.gestureNav {
@@ -533,7 +529,7 @@ fun NotificationsAndControlCenterPage(
     onOpen: (HyperGoSubPage) -> Unit,
     onUpdate: UpdateSystem
 ) {
-    val tileColumnOptions = listOf(stringResource(R.string.columns_default_4), stringResource(R.string.columns_3), stringResource(R.string.columns_4), stringResource(R.string.columns_5), stringResource(R.string.columns_6))
+    val tileColumnOptions = listOf(stringResource(R.string.system_default), stringResource(R.string.columns_3), stringResource(R.string.columns_4), stringResource(R.string.columns_5), stringResource(R.string.columns_6))
     val tileColumnSelectedIndex = when (config.notifCc.ccCustomTileColumns) {
         3 -> 1
         4 -> 2
@@ -741,10 +737,7 @@ fun NotificationsAndControlCenterPage(
                     unitSuffix = stringResource(R.string.unit_chars),
                     isInteger = true,
                     liveUpdateWhileDragging = true,
-                    valueLabel = { raw ->
-                        val len = raw.roundToInt()
-                        if (len < 16) stringResource(R.string.system_default) else stringResource(R.string.value_chars, len)
-                    },
+                    valueLabel = { stringResource(R.string.value_chars, it.roundToInt()) },
                     onLiveValueChange = { raw ->
                         val len = raw.roundToInt()
                         val normalized = if (len < 8) 0 else len.coerceIn(16, 120)

@@ -343,6 +343,8 @@
     <string name="slider_input_invalid">数値を入力してください</string>
     <string name="slider_input_adjusted">%1$s に設定されます</string>
     <string name="default_value">デフォルト</string>
+    <string name="value_default">%1$s（デフォルト）</string>
+    <string name="not_set">未設定</string>
     <string name="move_up">上へ移動</string>
     <string name="move_down">下へ移動</string>
 
@@ -463,7 +465,6 @@
     <string name="row_adjustments">全体の調整</string>
     <string name="row_size">全体のサイズ</string>
     <string name="row_size_summary">時計、通知アイコン、システムアイコンをまとめて拡大、縮小します。ロック画面も同じ大きさになります。アイコンごとのサイズ設定は、これに重ねて適用されます</string>
-    <string name="value_default_100_percent" formatted="false">100%（デフォルト）</string>
     <string name="row_vertical_position">全体の上下位置</string>
     <string name="row_vertical_position_summary">正の値で下、負の値で上に移動します。ロック画面のステータスバーも一緒に動き、コントロールセンターは変わりません</string>
     <string name="row_left_margin">全体の左余白</string>
@@ -624,7 +625,6 @@
     <string name="token_days_mid_autumn">中秋節まで</string>
     <string name="token_days_national_day">10月1日まで</string>
     <string name="token_days_new_year">元日まで</string>
-    <string name="value_default_0dp">0dp（デフォルト）</string>
     <string name="down_dp">下へ%1$sdp</string>
     <string name="up_dp">上へ%1$sdp</string>
     <string name="outward_dp">外側へ%1$sdp</string>
@@ -796,7 +796,7 @@
     <string name="custom_network_speed">通信速度の表示をカスタマイズ</string>
     <string name="display_style">表示スタイル</string>
     <string name="unit_format">単位の形式</string>
-    <string name="speed_unit_default">デフォルト（K/s）</string>
+    <string name="speed_unit_default">K/s（デフォルト）</string>
     <string name="speed_unit_minimal">最小限（K）</string>
     <string name="speed_unit_short">短縮（KB）</string>
     <string name="speed_unit_full">省略なし（KB/s）</string>
@@ -1145,7 +1145,6 @@
     <string name="custom_back_gesture_area_summary">左右の端で反応する幅と、上部の反応しない範囲を調整します</string>
     <string name="edge_trigger_width">端の反応幅</string>
     <string name="inactive_area_at_top">上部の反応しない範囲</string>
-    <string name="value_none_0_percent" formatted="false">なし（0%）</string>
     <string name="value_top_percent">上部%1$s%%</string>
     <string name="recents_and_zero_dex_launcher_engine">最近のタスク</string>
     <string name="remove_privacy_mask_on_recents_cards">保護されたアプリの画面を最近のタスクに表示</string>
@@ -1347,7 +1346,6 @@
     <string name="remove_phrase_and_clipboard_limits_summary">20件の上限をなくします。クリップボードの履歴が期限切れで消えることもなくなります</string>
 
     <!-- Control Center, Bluetooth, connectivity, share, NFC -->
-    <string name="columns_default_4">システムのデフォルト（4列）</string>
     <string name="columns_3">3列</string>
     <string name="columns_4">4列</string>
     <string name="columns_5">5列</string>

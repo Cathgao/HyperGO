@@ -164,7 +164,6 @@ fun SegmentTextEditor(code: String, currentRatio: Int, onCodeChange: (String) ->
             defaultValue = 1f,
             unitSuffix = "x",
             step = 0.05f,
-            valueLabel = { "%.2fx".format(Locale.ROOT, it) },
             onValueChangeFinished = { update(text.copy(lineSpacing = (it * 20f).roundToInt() / 20f)) }
         )
     }
@@ -316,7 +315,6 @@ private fun SegmentSettings(
             unitSuffix = "sp",
             step = 0.5f,
             unsetPosition = 13.5f,
-            valueLabel = { if (it < TextSegment.SIZE_RANGE.start) stringResource(R.string.default_value) else "${half(it)} sp" },
             onValueChangeFinished = { onChange(segment.copy(sizeSp = if (it < TextSegment.SIZE_RANGE.start) 0f else half(it))) }
         )
         HyperGoDivider()
@@ -328,7 +326,6 @@ private fun SegmentSettings(
             isInteger = true,
             step = 10f,
             unsetPosition = 400f,
-            valueLabel = { if (it < 100f) stringResource(R.string.default_value) else "${tens(it)}" },
             onValueChangeFinished = { onChange(segment.copy(weight = if (it < 100f) 0 else tens(it))) }
         )
         HyperGoDivider()
@@ -394,7 +391,6 @@ private fun SegmentSettings(
             defaultValue = 0f,
             unitSuffix = "em",
             step = 0.02f,
-            valueLabel = { "%.2f em".format(Locale.ROOT, it) },
             onValueChangeFinished = { onChange(segment.copy(letterSpacing = (it * 50f).roundToInt() / 50f)) }
         )
         if (position < count - 1) {
@@ -440,7 +436,6 @@ private fun DpSlider(
     defaultValue = default,
     unitSuffix = "dp",
     step = 0.5f,
-    valueLabel = { "${half(it)} dp" },
     onValueChangeFinished = { onChange(half(it)) }
 )
 
