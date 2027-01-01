@@ -89,7 +89,7 @@ fun HyperAiPage(
                 HyperGoTextInputItem(
                     title = stringResource(R.string.super_xiaoai_custom_search_url),
                     value = config.hyperAi.xiaoaiCustomSearchEngineUrl,
-                    placeholder = stringResource(R.string.super_xiaoai_custom_search_url_hint),
+                    hint = stringResource(R.string.super_xiaoai_custom_search_url_hint),
                     onValueConfirm = { v -> onUpdate.hyperAi { it.copy(xiaoaiCustomSearchEngineUrl = v.trim()) } }
                 )
             }

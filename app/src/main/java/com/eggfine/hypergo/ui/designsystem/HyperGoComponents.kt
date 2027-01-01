@@ -1886,7 +1886,10 @@ fun HyperGoTextInputItem(
     title: String,
     summary: String? = null,
     value: String,
+    /** What an empty text stands for. */
     placeholder: String = "",
+    /** How to fill it in, for the line below the title and the empty field. */
+    hint: String? = null,
     /** What a text comes to, shown below the title and, while typing, below the field. */
     result: (@Composable (String) -> String?)? = null,
     onValueConfirm: (String) -> Unit
@@ -1906,7 +1909,7 @@ fun HyperGoTextInputItem(
 
     HyperGoActionItem(
         title = title,
-        summary = result?.invoke(value) ?: summary,
+        summary = result?.invoke(value) ?: summary ?: hint,
         trailingText = value.ifBlank { placeholder.ifBlank { stringResource(R.string.not_set) } },
         onClick = { showDialog = true }
     )
@@ -1925,7 +1928,7 @@ fun HyperGoTextInputItem(
             HyperGoDialogTextField(
                 value = draft,
                 onValueChange = { draft = it },
-                placeholder = placeholder,
+                placeholder = placeholder.ifEmpty { hint.orEmpty() },
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { commit() }),
                 singleLine = true,

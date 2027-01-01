@@ -590,14 +590,14 @@ fun ShareAndSearchPage(
                 HyperGoTextInputItem(
                     title = stringResource(R.string.custom_search_engine_name),
                     value = config.shareSearchNfc.searchCustomEngineName,
-                    placeholder = stringResource(R.string.custom_search_engine_name_hint),
+                    hint = stringResource(R.string.custom_search_engine_name_hint),
                     onValueConfirm = { v -> onUpdate.shareSearchNfc { it.copy(searchCustomEngineName = v.trim()) } }
                 )
                 HyperGoDivider()
                 HyperGoTextInputItem(
                     title = stringResource(R.string.custom_search_engine_url_template),
                     value = config.shareSearchNfc.searchCustomEngineUrl,
-                    placeholder = stringResource(R.string.custom_search_engine_url_template_hint),
+                    hint = stringResource(R.string.custom_search_engine_url_template_hint),
                     onValueConfirm = { v -> onUpdate.shareSearchNfc { it.copy(searchCustomEngineUrl = v.trim()) } }
                 )
             }
