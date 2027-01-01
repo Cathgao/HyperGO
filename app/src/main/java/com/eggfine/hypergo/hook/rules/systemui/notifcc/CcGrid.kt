@@ -28,7 +28,8 @@ import java.lang.ref.WeakReference
  *
  * The list, its items and all their animations stay those of HyperOS. Only its layout manager is replaced by `GridLm`,
  * which goes by [CcLayout] while the phone is upright and nobody edits the tiles, and otherwise leaves everything to
- * HyperOS. Only the look of Flyme also has a layout for the phone on its side. Without a layout, and after an error, the control centre is as HyperOS made it.
+ * HyperOS. Only the look of Flyme also has a layout for the phone on its side. Without a layout, and after an error, the
+ * control centre has its own layout manager and is as HyperOS, or whoever changed the plugin, made it.
  *
  * Read in the plugin 18.3.2.57.0 (HyperOS 4.0.6) and 18.3.2.91.0 (4.0.10), which are the same here.
  */
@@ -54,6 +55,8 @@ internal class CcGrid(private val module: XposedModule, private val loader: Clas
     }
     private val cards: Map<String, CcCard> get() = if (skin.active()) skin.cards else own
     private var contents = emptyMap<CcCard, Any>()
+    private val lists = PanelLists(::manager)
+    private val kinds = TileKinds()
 
     /** On its side a wide foldable shows something else on the outer screen. */
     private val turns by lazy {
@@ -266,24 +269,25 @@ internal class CcGrid(private val module: XposedModule, private val loader: Clas
     private fun dress(record: Any, layout: CcLayout?) {
         if (record.javaClass.simpleName != "QSRecord") return
         val spec = ReflectHelper.invokeMethod(record, "getSpec") as? String ?: return
-        val wide = layout?.get(CcLayout.TILE + spec) != null
-        if (ReflectHelper.invokeMethod(record, "isCard") == wide) return
-        ReflectHelper.setFieldValue(record, "isCard", wide)
-        ReflectHelper.setFieldValue(record, "type", if (wide) CARD else TILE)
+        kinds.set(record, layout?.let { it[CcLayout.TILE + spec] != null })
     }
 
     /** Before the adapter is given to its list. The controllers must not be asked for anything yet. */
     fun attach(adapter: Any) {
+        ReflectHelper.getFieldValue<Context>(adapter, "context")?.let(shape::attach)
+        lists.add(adapter)
+        arrange()
+    }
+
+    private fun arrange() {
+        val isOurs = config.moduleEnabled && config.system.notifCc.ccArranged && !SafeModeFuse.isTripped(FUSE)
+        lists.arrange(isOurs) { HookLogger.warn(module, "cc_grid_attach", "layout manager not replaced", it) }
+    }
+
+    private fun manager(adapter: Any, original: Any, spans: Int): Any {
+        val context = requireNotNull(ReflectHelper.getFieldValue<Context>(adapter, "context"))
         val isRight = ReflectHelper.getFieldValue<Boolean>(adapter, "isRightPanel") == true
-        runCatching {
-            val old = requireNotNull(ReflectHelper.getFieldValue<Any>(adapter, "layoutManager"))
-            val lookup = requireNotNull(ReflectHelper.invokeMethod(old, "getSpanSizeLookup"))
-            val context = requireNotNull(ReflectHelper.getFieldValue<Context>(adapter, "context"))
-            shape.attach(context)
-            val type = bridge.bridge("GridLm")
-            val made = type.constructors.single().newInstance(context, ReflectHelper.getFieldValue<Int>(adapter, "span") ?: CcLayout.COLUMNS, lookup, Host(adapter, context, isRight))
-            check(ReflectHelper.setFieldValue(adapter, "layoutManager", made))
-        }.onFailure { HookLogger.warn(module, "cc_grid_attach", "layout manager not replaced", it) }
+        return bridge.bridge("GridLm").constructors.single().newInstance(context, spans, original, Host(adapter, context, isRight))
     }
 
     private var shown = ""
@@ -328,6 +332,7 @@ internal class CcGrid(private val module: XposedModule, private val loader: Clas
     }
 
     private fun redo() {
+        arrange()
         val host = distributor.get() ?: return
         network.release()
         groups.values.forEach(GroupCard::release)
@@ -440,8 +445,8 @@ internal class CcGrid(private val module: XposedModule, private val loader: Clas
 
         // Item types of the panel
         private const val HEADER = 432337
-        private const val TILE = 8453
-        private const val CARD = 2273
+        const val TILE = 8453
+        const val CARD = 2273
         private const val MEDIA = 63342
         private const val MEDIA_WIDE = 63343
         private const val BRIGHTNESS = 274442
