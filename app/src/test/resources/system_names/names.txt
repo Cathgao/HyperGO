@@ -107,7 +107,9 @@ com.android.server.notification.NotificationRecord
 com.android.server.pm.IPackageManagerBase
 com.android.server.pm.InstallPackageHelper
 com.android.server.pm.LauncherAppsService$LauncherAppsImpl
+com.android.server.pm.PackageInstallerSession
 com.android.server.pm.PackageManagerException
+com.android.server.pm.PackageManagerService
 com.android.server.pm.PackageManagerServiceImpl
 com.android.server.pm.PackageManagerServiceUtils
 com.android.server.pm.ResolveIntentHelper
@@ -864,6 +866,7 @@ mContext
 mCornerRadiusTranX
 mCornerRadiusTranY
 mCurrentImeClipboardList
+mCurrentPackageInstaller
 mCurrentState
 mCurrentUserId
 mCurrentView
@@ -982,11 +985,13 @@ mOuterRef
 mOwnerUid
 mPackageManager
 mPackageName
+mPackages
 mPaint
 mPasswordEntry
 mPerformanceMode
 mPinnedStatus
 mPkg
+mPkgSettings
 mPolicyVisibility
 mPowerSave
 mProgressPaddingOffset
@@ -1251,6 +1256,8 @@ getOutline
 getPkgs
 getPkgsFromJson
 getRecentTasks
+getRequiredInstallerLPr
+getRequiredUninstallerLPr
 getRightAdapter
 getShortcutIconFd
 getShortcuts
@@ -1640,7 +1647,6 @@ getContext
 getCornerRadius
 getCurrentBounds
 getCurrentFunctions
-getCurrentPackageInstaller
 getCurrentTemperaturesWithType
 getCurrentUser
 getCurrentWifiApInfo
@@ -1699,6 +1705,7 @@ getInitialCallingPackage
 getInoutLeft
 getInputMethodWindowVisibleHeight
 getInputReceiver
+getInstalled
 getInstalledPkgList
 getInstance
 getInt
@@ -1755,6 +1762,7 @@ getPackageContext
 getPackageInfoAsUser
 getPackageName
 getPackageNameFromUid
+getPackageUid
 getPackagesForUid
 getPassWindowBlurEnabled
 getPath
@@ -1907,7 +1915,7 @@ isAllowFreeze
 isAllowedSensitive
 isAodOn
 isAvailable
-isCTS
+isCallerAllowedToSilentlyUninstall
 isCallingBetweenCustomIME
 isCard
 isChannelConfigurable
@@ -2158,6 +2166,8 @@ scheduleOffset
 screenshotWallpaper
 sendDownAndUpKeyEvents
 sendNavigationBroadcast
+sendOnUserActionRequired
+sendPendingUserActionIntent
 sendProposedRotationChangeToStatusBarInternal
 sendThemeConfigurationChangeMsg
 setActionMode
@@ -2210,6 +2220,7 @@ setIgnoredSlots
 setImageResource
 setImageViewResId
 setInsetsSize
+setInstalled
 setIsVideoCrs
 setItems
 setKey
@@ -2354,6 +2365,7 @@ updateControlViewAlpha
 updateCurrentUserResources
 updateCutoutLocation
 updateData
+updateDefaultPkgInstallerLocked
 updateDependents
 updateDisableState
 updateFirstBitmap
