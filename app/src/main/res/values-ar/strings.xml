@@ -787,6 +787,7 @@
     <string name="reverse_order">ترتيب معكوس</string>
     <string name="always_show_current_as_positive">إظهار التيار موجبًا دائمًا</string>
     <string name="current_scale_correction">تحويل قيمة التيار</string>
+    <string name="current_scale_correction_summary">يُطبَّق على التيار والقدرة في معلومات الأجهزة والنصوص المخصصة وصفحة «جهازي». إذا كانت قيمة القدرة غير صحيحة بوضوح، فاختر الوحدة هنا</string>
     <string name="auto_detect">رصد تلقائي</string>
     <string name="current_scale_raw">القيمة الأولية (mA)</string>
     <string name="current_scale_microamp">القسمة على 1000 (μA)</string>

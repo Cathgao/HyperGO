@@ -787,6 +787,7 @@
     <string name="reverse_order">逆順で表示</string>
     <string name="always_show_current_as_positive">電流を常に正の値で表示</string>
     <string name="current_scale_correction">電流値の換算</string>
+    <string name="current_scale_correction_summary">ハードウェア情報、カスタムテキスト、「マイデバイス」ページの電流と電力に適用されます。電力の値が明らかにおかしい場合は、ここで単位を選んでください</string>
     <string name="auto_detect">自動検出</string>
     <string name="current_scale_raw">元の値（mA）</string>
     <string name="current_scale_microamp">÷1000（μA）</string>

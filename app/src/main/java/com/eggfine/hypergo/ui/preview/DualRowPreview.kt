@@ -84,14 +84,17 @@ internal fun DualRowZone(
                     } else {
                         val text = remember(config) { clockText(config, DateFormat.is24HourFormat(context)) }
                         val plain = remember(config) { plainClockText(config, DateFormat.is24HourFormat(context)) }
-                        SegmentTextPreview(if (hasSomethingToShow(text, nowMillis)) text else plain, nowMillis, color, scale, typeface, modifier = place)
+                        val shown = if (hasSomethingToShow(text, nowMillis, config.batteryDetailCurrentRatio)) text else plain
+                        SegmentTextPreview(shown, nowMillis, color, scale, typeface, config.batteryDetailCurrentRatio, modifier = place)
                     }
                     if (config.showsBatteryDetail(BatteryDetailPlace.AFTER_CLOCK)) {
                         TrueBatteryDetailLabel(config, snapshot, color, scale, remoteVer, if (zone == RowZone.TOP_LEFT) Modifier.layoutId(RowShare.OPTIONAL) else place)
                     }
                 }
 
-                is RowItem.Text -> SegmentTextPreview(remember(layout, item) { layout.text(item) }, nowMillis, color, scale, typeface, modifier = place)
+                is RowItem.Text -> SegmentTextPreview(
+                    remember(layout, item) { layout.text(item) }, nowMillis, color, scale, typeface, config.batteryDetailCurrentRatio, modifier = place
+                )
 
                 RowItem.Notifications -> if (now.notifications != null) {
                     NotificationIcons(config, now.notifications, color, scale, secondLineFrom)

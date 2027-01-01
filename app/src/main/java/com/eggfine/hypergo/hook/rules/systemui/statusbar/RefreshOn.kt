@@ -16,7 +16,7 @@ internal object RefreshOn {
         sb.clockFixedWidth, sb.clockDisableAnim, sb.clockFixColor, sb.clockHidePadDate,
         sb.clockPatternStatusBar, sb.clockPatternBig, sb.clockPatternDate, sb.clockPatternLandscape, sb.clockPatternCcDate,
         sb.clockCustomSizeSp, sb.clockPaddingStartDp, sb.clockPaddingEndDp, sb.clockLineSpacing, sb.clockAlignMode,
-        sb.clockSegmentsEnabled, sb.clockSegments,
+        sb.clockSegmentsEnabled, sb.clockSegments, sb.batteryDetailCurrentRatio,
         sb.centerShadeClock, sb.centerShadeDatePattern,
         sb.dualRowEnabled, sb.dualRowLayoutCode, sb.fusedIconEnabled, sb.fusedIconCode, sb.fusedInTwoRows, sb.notifTwoLines
     )

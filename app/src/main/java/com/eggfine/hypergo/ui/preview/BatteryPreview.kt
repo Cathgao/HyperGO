@@ -441,7 +441,7 @@ internal fun TrueBatteryDetailLabel(
 
     val context = LocalContext.current
     val locale = remember(context) { AppLanguage.systemLocale(context) }
-    val parts = BatteryText.values(config, snapshot.rawCurrentNow, snapshot.voltageV, snapshot.tempC, locale)
+    val parts = BatteryText.values(config, snapshot.current, snapshot.voltageV, snapshot.tempC, locale)
     if (parts.isEmpty()) return
 
     val lines = BatteryText.lines(parts, config)

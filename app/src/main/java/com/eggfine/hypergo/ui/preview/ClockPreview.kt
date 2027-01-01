@@ -57,8 +57,8 @@ internal fun TrueClockCanvas(
         )
     }
 
-    if (config.clockEnabled && config.clockSegmentsEnabled && hasSomethingToShow(config.clockSegmentText, nowMillis)) {
-        SegmentTextPreview(config.clockSegmentText, nowMillis, color, scale, clockTf)
+    if (config.clockEnabled && config.clockSegmentsEnabled && hasSomethingToShow(config.clockSegmentText, nowMillis, config.batteryDetailCurrentRatio)) {
+        SegmentTextPreview(config.clockSegmentText, nowMillis, color, scale, clockTf, config.batteryDetailCurrentRatio)
         return
     }
 

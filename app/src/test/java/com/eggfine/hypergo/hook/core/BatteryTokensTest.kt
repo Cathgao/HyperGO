@@ -15,7 +15,7 @@ class BatteryTokensTest {
     /** As [BatteryValues.read] makes it of what the system answers. */
     private fun battery(answer: Int?) = BatteryValues(
         level = 67, temperatureC = 31.5f, voltageV = 4f,
-        currentMa = BatteryText.reported(answer)?.let { BatteryText.milliamps(it) }, charging = false
+        currentMa = BatteryCurrent.reported(answer)?.let { BatteryCurrent(it, isMicro = true).milliamps(0) }, charging = false
     )
 
     private fun render(text: String, battery: BatteryValues?) = SegmentTokens.render(text, noon, Locale.ROOT, battery, null)

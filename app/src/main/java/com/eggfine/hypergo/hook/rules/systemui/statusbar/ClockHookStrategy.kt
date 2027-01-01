@@ -656,7 +656,7 @@ class ClockHookStrategy : HookStrategy {
 
         if (mode == 0 && sb.clockSegmentsEnabled && sb.clockSegmentText.segments.isNotEmpty()) {
             val weather = if (needsWeather(sb)) WeatherSource.follow(ctx, this, refreshClocks) else null
-            val battery = if (SegmentTokens.needsBattery(sb.clockSegmentText)) BatteryValues.read(ctx) else null
+            val battery = if (SegmentTokens.needsBattery(sb.clockSegmentText)) BatteryValues.read(ctx, sb.batteryDetailCurrentRatio) else null
             val shown = SegmentTokens.shown(sb.clockSegmentText, battery, weather)
             // With nothing in it that is known, the clock of the system stays.
             if (shown.segments.isNotEmpty()) {

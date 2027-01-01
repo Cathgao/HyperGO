@@ -19,14 +19,15 @@ object DeviceTokens {
 
     fun hasTokens(text: String): Boolean = '{' in text
 
-    fun render(context: Context, text: String): String {
+    /** [currentRatio] is the setting for the unit of the current, see [BatteryCurrent.milliamps]. */
+    fun render(context: Context, text: String, currentRatio: Int): String {
         if (!hasTokens(text)) return text
         var out = text
         if (UPTIME in out) out = out.replace(UPTIME, uptime())
         if (MEMORY in out) out = out.replace(MEMORY, memory(context))
         if (KERNEL in out) out = out.replace(KERNEL, System.getProperty("os.version").orEmpty())
         if (PATCH in out) out = out.replace(PATCH, Build.VERSION.SECURITY_PATCH)
-        return if (hasTokens(out)) SegmentTokens.render(out, Date(), Locale.getDefault(), BatteryValues.read(context)) else out
+        return if (hasTokens(out)) SegmentTokens.render(out, Date(), Locale.getDefault(), BatteryValues.read(context, currentRatio)) else out
     }
 
     private fun uptime(): String {

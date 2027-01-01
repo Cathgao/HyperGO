@@ -26,8 +26,11 @@ data class BatteryValues(
     val watts: Float? get() = currentMa?.let { BatteryText.watts(it, voltageV) }
 
     companion object {
-        /** Reads the sticky battery broadcast and the current sensor; cheap enough to do every few seconds. */
-        fun read(context: Context): BatteryValues? {
+        /**
+         * Reads the sticky battery broadcast and the current sensor; cheap enough to do every few seconds.
+         * [currentRatio] is the setting for the unit of the current, see [BatteryCurrent.milliamps].
+         */
+        fun read(context: Context, currentRatio: Int): BatteryValues? {
             val intent = runCatching {
                 context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
             }.getOrNull() ?: return null
@@ -38,7 +41,7 @@ data class BatteryValues(
                 level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, 0) * 100 / max,
                 temperatureC = intent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) / 10f,
                 voltageV = BatteryText.volts(millivolts),
-                currentMa = BatteryText.currentNow(context)?.let { BatteryText.milliamps(it) },
+                currentMa = BatteryCurrent.read(context, intent)?.milliamps(currentRatio),
                 charging = BatteryText.isCharging(status)
             )
         }

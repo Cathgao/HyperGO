@@ -107,6 +107,8 @@ fun MyDevicePage(
     config: SystemModulesConfig,
     /** The lights of the light workshop. */
     lights: List<CustomLight>,
+    /** The setting for the unit of the current, which a text can show. */
+    currentRatio: Int,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
     onUpdate: UpdateSystem,
@@ -131,7 +133,7 @@ fun MyDevicePage(
     HyperGoPageList(
         contentPadding = contentPadding,
         modifier = modifier,
-        pinned = if (style.enabled) ({ MyDevicePreview(style) }) else null
+        pinned = if (style.enabled) ({ MyDevicePreview(style, currentRatio) }) else null
     ) {
         item {
             HyperGoCard {
@@ -447,7 +449,7 @@ fun MyDevicePage(
             HyperGoCard {
                 style.rows.forEachIndexed { index, row ->
                     if (index > 0) HyperGoDivider()
-                    HyperGoActionItem(title = row.title, trailingText = rememberTokens(row.value), onClick = { edited = index to row })
+                    HyperGoActionItem(title = row.title, trailingText = rememberTokens(row.value, currentRatio), onClick = { edited = index to row })
                 }
                 if (style.rows.size < MyDeviceConfig.MAX_ROWS) {
                     if (style.rows.isNotEmpty()) HyperGoDivider()
@@ -569,7 +571,7 @@ private const val PREVIEW_SCALE = 0.42f
 
 /** The top of the page with the sizes it has in the system settings, only smaller. */
 @Composable
-private fun MyDevicePreview(style: MyDeviceConfig) {
+private fun MyDevicePreview(style: MyDeviceConfig, currentRatio: Int) {
     val isDark = LocalIsDarkTheme.current
     val context = LocalContext.current
     val shape = RoundedCornerShape(18.dp)
@@ -646,7 +648,7 @@ private fun MyDevicePreview(style: MyDeviceConfig) {
                     if (!style.hideVersion) {
                         val isBadge = style.titleLayout == MyDeviceConfig.LAYOUT_BADGE
                         BasicText(
-                            text = rememberTokens(style.versionText.ifEmpty { Build.VERSION.INCREMENTAL.removePrefix("OS").split('.').take(4).joinToString(".") }),
+                            text = rememberTokens(style.versionText.ifEmpty { Build.VERSION.INCREMENTAL.removePrefix("OS").split('.').take(4).joinToString(".") }, currentRatio),
                             style = TextStyle(color = ink.copy(alpha = if (isBadge) 1f else 0.6f), fontSize = 14.sp),
                             modifier = if (isBadge) {
                                 Modifier
@@ -668,26 +670,26 @@ private fun MyDevicePreview(style: MyDeviceConfig) {
                         contentAlignment = Alignment.Center
                     ) {
                         BasicText(
-                            rememberTokens(style.updateButtonText.ifEmpty { stringResource(R.string.my_device_update_sample) }),
+                            rememberTokens(style.updateButtonText.ifEmpty { stringResource(R.string.my_device_update_sample) }, currentRatio),
                             style = TextStyle(color = ink, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                         )
                     }
                 }
-                PreviewRows(style, isDark, ink, Modifier.offset(y = 512.dp))
+                PreviewRows(style, isDark, ink, currentRatio, Modifier.offset(y = 512.dp))
             }
         }
     }
 }
 
 @Composable
-private fun PreviewRows(style: MyDeviceConfig, isDark: Boolean, ink: Color, modifier: Modifier) {
+private fun PreviewRows(style: MyDeviceConfig, isDark: Boolean, ink: Color, currentRatio: Int, modifier: Modifier) {
     val context = LocalContext.current
     val name = remember(context) { Settings.Global.getString(context.contentResolver, "device_name") ?: Build.MODEL }
     val rows = listOf(
         stringResource(R.string.my_device_name) to style.deviceName.ifEmpty { name },
         stringResource(R.string.my_device_storage) to style.storage.ifEmpty { "128GB/512GB" },
         stringResource(R.string.my_device_os_version) to style.osVersion.ifEmpty { Build.VERSION.INCREMENTAL.removePrefix("OS") }
-    ).map { (title, value) -> title to rememberTokens(value) } + style.rows.map { it.title to rememberTokens(it.value) }
+    ).map { (title, value) -> title to rememberTokens(value, currentRatio) } + style.rows.map { it.title to rememberTokens(it.value, currentRatio) }
     val corner = if (style.cardCorner == MyDeviceConfig.CORNER_SYSTEM) 20 else style.cardCorner
     val shape = RoundedCornerShape(corner.dp)
     val card = when (style.cardStyle) {

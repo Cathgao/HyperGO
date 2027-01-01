@@ -787,6 +787,7 @@
     <string name="reverse_order">Reverse order</string>
     <string name="always_show_current_as_positive">Always show current as positive</string>
     <string name="current_scale_correction">Current value conversion</string>
+    <string name="current_scale_correction_summary">Used for the current and power in the hardware info, in custom texts and on the “My device” page. If the power looks far too high or too low, choose the unit here</string>
     <string name="auto_detect">Auto-detect</string>
     <string name="current_scale_raw">Raw value (mA)</string>
     <string name="current_scale_microamp">÷1000 (μA)</string>

@@ -71,6 +71,7 @@ class MyDevicePageStrategy : HookStrategy {
         config: HookConfigStore
     ): List<XposedInterface.HookHandle> {
         val handles = mutableListOf<XposedInterface.HookHandle>()
+        currentRatio = { config.statusBar.batteryDetailCurrentRatio }
         fun active(): MyDeviceConfig? = config.system.myDevice.takeIf { config.moduleEnabled && it.enabled }
 
         fun after(className: String, methodName: String, action: (Any, List<Any?>, MyDeviceConfig) -> Unit) {
@@ -142,10 +143,13 @@ class MyDevicePageStrategy : HookStrategy {
         }
     }
 
+    /** The setting for the unit of the current, as it is right now. */
+    private var currentRatio: () -> Int = { 0 }
+
     /** Texts with live values are kept up to date while they can be seen. */
     private fun setText(view: TextView?, text: String) {
         if (view == null || text.isEmpty()) return
-        view.text = DeviceTokens.render(view.context, text)
+        view.text = DeviceTokens.render(view.context, text, currentRatio())
         (view.getTag(TAG_LIVE) as? Runnable)?.let(view::removeCallbacks)
         view.setTag(TAG_LIVE, null)
         if (!DeviceTokens.hasTokens(text)) return
@@ -153,7 +157,7 @@ class MyDevicePageStrategy : HookStrategy {
             override fun run() {
                 if (!isWanted() || SafeModeFuse.isStopped(ID)) return
                 try {
-                    if (view.isShown) view.text = DeviceTokens.render(view.context, text)
+                    if (view.isShown) view.text = DeviceTokens.render(view.context, text, currentRatio())
                 } finally {
                     // One failure must not end the updates.
                     if (isWanted()) view.postDelayed(this, LIVE_INTERVAL_MS)

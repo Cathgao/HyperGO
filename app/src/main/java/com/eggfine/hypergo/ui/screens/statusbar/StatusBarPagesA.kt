@@ -230,7 +230,7 @@ internal fun ClockPage(
             item {
                 HyperGoSectionTitle(stringResource(R.string.status_bar_time))
                 HyperGoCard {
-                    SegmentTextEditor(config.clockSegments) { code -> onUpdate { it.copy(clockSegments = code) } }
+                    SegmentTextEditor(config.clockSegments, config.batteryDetailCurrentRatio) { code -> onUpdate { it.copy(clockSegments = code) } }
                 }
                 Spacer(Modifier.height(6.dp))
             }
@@ -1391,13 +1391,6 @@ fun BatteryInfoPage(
                         onCheckedChange = { v -> onUpdate { it.copy(batteryDetailPositiveCurrent = v) } }
                     )
                     HyperGoDivider()
-                    HyperGoDropdownItem(
-                        title = stringResource(R.string.current_scale_correction),
-                        options = listOf(stringResource(R.string.auto_detect), stringResource(R.string.current_scale_raw), stringResource(R.string.current_scale_microamp)),
-                        selectedIndex = config.batteryDetailCurrentRatio,
-                        onSelectedIndexChange = { idx -> onUpdate { it.copy(batteryDetailCurrentRatio = idx) } }
-                    )
-                    HyperGoDivider()
                     HyperGoSwitchItem(
                         title = stringResource(R.string.show_temperature_decimals),
                         checked = config.batteryDetailDecimalTemp,
@@ -1448,6 +1441,20 @@ fun BatteryInfoPage(
                         }
                     )
                 }
+            }
+            Spacer(Modifier.height(6.dp))
+        }
+
+        item {
+            // Without this text there can still be others that show the current.
+            HyperGoCard {
+                HyperGoDropdownItem(
+                    title = stringResource(R.string.current_scale_correction),
+                    summary = stringResource(R.string.current_scale_correction_summary),
+                    options = listOf(stringResource(R.string.auto_detect), stringResource(R.string.current_scale_raw), stringResource(R.string.current_scale_microamp)),
+                    selectedIndex = config.batteryDetailCurrentRatio,
+                    onSelectedIndexChange = { idx -> onUpdate { it.copy(batteryDetailCurrentRatio = idx) } }
+                )
             }
         }
     }

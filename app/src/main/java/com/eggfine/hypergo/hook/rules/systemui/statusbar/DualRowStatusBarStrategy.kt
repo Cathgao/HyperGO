@@ -720,7 +720,7 @@ private class DualRowBar(
             dp = metrics.density,
             sp = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 1f, metrics)
         )
-        val battery = if (contentOf.values.any { SegmentTokens.needsBattery(it.text) }) BatteryValues.read(context) else null
+        val battery = if (contentOf.values.any { SegmentTokens.needsBattery(it.text) }) BatteryValues.read(context, config.batteryDetailCurrentRatio) else null
         pace = SegmentTokens.Pace.MINUTE
         for ((item, content) in contentOf) {
             val view = textViews[item] ?: continue

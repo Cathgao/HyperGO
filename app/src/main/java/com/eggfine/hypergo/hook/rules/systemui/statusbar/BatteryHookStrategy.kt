@@ -23,6 +23,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import com.eggfine.hypergo.hook.core.BatteryDetailPlace
 import com.eggfine.hypergo.hook.core.BatteryTempSource
+import com.eggfine.hypergo.hook.core.BatteryCurrent
 import com.eggfine.hypergo.hook.core.BatteryText
 import com.eggfine.hypergo.hook.core.BatteryVisualStyle
 import com.eggfine.hypergo.hook.core.HardwareTempReader
@@ -1251,7 +1252,7 @@ class BatteryHookStrategy : HookStrategy {
         if (BesideClock.of(detailTv) == null) detailTv.setTextColor(tintOf(batteryView))
     }
 
-    private class BatteryReading(val isCharging: Boolean, val temperatureC: Float, val voltageV: Float, val currentNow: Int?)
+    private class BatteryReading(val isCharging: Boolean, val temperatureC: Float, val voltageV: Float, val current: BatteryCurrent?)
 
     private fun readBattery(ctx: Context, batteryView: ViewGroup): BatteryReading {
         val sticky: Intent? = runCatching {
@@ -1264,7 +1265,7 @@ class BatteryHookStrategy : HookStrategy {
                 (ReflectHelper.getFieldValue<Boolean>(batteryView, "mCharging") == true),
             temperatureC = (sticky?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) ?: 0) / 10.0f,
             voltageV = BatteryText.volts(voltageMv),
-            currentNow = BatteryText.currentNow(ctx)
+            current = BatteryCurrent.read(ctx, sticky)
         )
     }
 
@@ -1288,7 +1289,7 @@ class BatteryHookStrategy : HookStrategy {
             // Never silently fall back to battery temperature when a hardware source is selected.
             hwTempOverride
         }
-        val parts = BatteryText.values(sb, battery.currentNow, battery.voltageV, tempC, Locale.getDefault(Locale.Category.FORMAT))
+        val parts = BatteryText.values(sb, battery.current, battery.voltageV, tempC, Locale.getDefault(Locale.Category.FORMAT))
         if (parts.isEmpty()) {
             detailTv.visibility = View.GONE
             return

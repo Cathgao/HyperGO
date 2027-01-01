@@ -787,6 +787,7 @@
     <string name="reverse_order">순서 뒤집기</string>
     <string name="always_show_current_as_positive">전류를 항상 양수로 표시</string>
     <string name="current_scale_correction">전류 값 변환</string>
+    <string name="current_scale_correction_summary">하드웨어 정보, 사용자 지정 텍스트, ‘내 기기’ 페이지의 전류와 전력에 적용됩니다. 전력 값이 확실히 이상하면 여기에서 단위를 직접 선택하세요</string>
     <string name="auto_detect">자동 감지</string>
     <string name="current_scale_raw">원시값(mA)</string>
     <string name="current_scale_microamp">÷1000 (μA)</string>

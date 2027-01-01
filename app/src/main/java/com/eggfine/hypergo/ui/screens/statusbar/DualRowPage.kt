@@ -90,13 +90,13 @@ private val DualRowPreset.labelRes: Int
     }
 
 @Composable
-private fun RowItem.label(layout: DualRowLayout, fused: Set<String>?): String = when (this) {
+private fun RowItem.label(layout: DualRowLayout, fused: Set<String>?, currentRatio: Int): String = when (this) {
     RowItem.Clock -> stringResource(R.string.clock)
     RowItem.Notifications -> stringResource(R.string.row_item_notifications)
     RowItem.Battery -> stringResource(if (fused != null) R.string.fused_icon else R.string.battery)
     is RowItem.Text -> {
         val text = remember(layout, id) { layout.text(this).segments.joinToString("") { it.text } }
-        rememberRendered(text, rememberNow(LABEL_INTERVAL_MS)).trim().let { if (it.length > 14) it.take(13) + "…" else it }
+        rememberRendered(text, rememberNow(LABEL_INTERVAL_MS), currentRatio).trim().let { if (it.length > 14) it.take(13) + "…" else it }
             .ifEmpty { stringResource(R.string.segment_empty) }
     }
     is RowItem.Icon -> stringResource(
@@ -151,6 +151,7 @@ fun DualRowPage(
                 ZoneEditor(
                     layout = layout,
                     fused = fused,
+                    currentRatio = config.batteryDetailCurrentRatio,
                     onMove = { item, zone, index -> update { it.moved(item, zone, index) } },
                     onSelect = { selected = it }
                 )
@@ -209,7 +210,7 @@ fun DualRowPage(
     }
 
     val item = selected
-    val name = item?.label(layout, fused) ?: ""
+    val name = item?.label(layout, fused, config.batteryDetailCurrentRatio) ?: ""
     HyperGoBottomSheet(
         show = item != null,
         title = name,
@@ -262,7 +263,7 @@ private fun ItemSettings(
             is RowItem.Text -> {
                 val code = layout.texts[item.id] ?: return@Column
                 HyperGoDivider()
-                SegmentTextEditor(code) { onTextChange(item.id, it) }
+                SegmentTextEditor(code, config.batteryDetailCurrentRatio) { onTextChange(item.id, it) }
                 HyperGoDialogButton(
                     text = stringResource(R.string.dual_row_delete_text),
                     onClick = { onDelete(item.id) },
@@ -284,7 +285,7 @@ private fun ItemSettings(
                 )
                 if (config.hasClockStyle) {
                     HyperGoDivider()
-                    SegmentTextEditor(config.clockSegments) { code -> onUpdate { it.copy(clockSegments = code) } }
+                    SegmentTextEditor(config.clockSegments, config.batteryDetailCurrentRatio) { code -> onUpdate { it.copy(clockSegments = code) } }
                 }
             }
 
@@ -339,6 +340,8 @@ private fun ZoneEditor(
     layout: DualRowLayout,
     /** Status icons that are part of the fused icon, or `null` without it. */
     fused: Set<String>?,
+    /** The setting for the unit of the current. */
+    currentRatio: Int,
     onMove: (RowItem, RowZone, Int) -> Unit,
     onSelect: (RowItem) -> Unit
 ) {
@@ -374,7 +377,7 @@ private fun ZoneEditor(
             for (item in layout.items(zone)) {
                 key(item) {
                     ItemChip(
-                        text = item.label(layout, fused),
+                        text = item.label(layout, fused, currentRatio),
                         modifier = Modifier
                             .onGloballyPositioned { chips[item] = it.boundsInRoot() }
                             .alpha(if (dragged == item) 0.3f else 1f)
@@ -426,7 +429,7 @@ private fun ZoneEditor(
             dragged?.let { item ->
                 val size = chips[item]?.size
                 ItemChip(
-                    text = item.label(layout, fused),
+                    text = item.label(layout, fused, currentRatio),
                     modifier = Modifier
                         .zIndex(1f)
                         .offset {

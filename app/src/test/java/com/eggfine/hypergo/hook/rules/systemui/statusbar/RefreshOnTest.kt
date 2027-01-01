@@ -153,6 +153,7 @@ class RefreshOnTest {
         assertEquals(setOf("mobile"), toldOf("stackedSignalScale"))
         assertEquals(setOf("margins", "island"), toldOf("rowLeftMarginDp"))
         assertEquals(emptySet<String>(), toldOf("gestureSingleTap"))
+        assertEquals("for the current in the texts", setOf("battery", "clock", "rows", "dualRow"), toldOf("batteryDetailCurrentRatio"))
     }
 
     /** HyperOS asks for these only when an icon is put in, which the two rows do for those at the start of the first one. */
