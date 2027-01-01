@@ -24,8 +24,7 @@ class StoredSettingsTest {
     fun `a size that is not a number gives the default`() {
         val sizes = defaults.toValues().filterValues { it is Float }.keys
         assertTrue(sizes.size > 20)
-        // The looks of "My device" are text, which has no such numbers.
-        for (key in sizes.filterNot { it.startsWith("mdev_") }) {
+        for (key in sizes) {
             for (size in listOf(Float.NaN, Float.POSITIVE_INFINITY)) assertEquals(key, defaults, configOf(mapOf(key to size)))
         }
     }
