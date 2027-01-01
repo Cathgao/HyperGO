@@ -570,10 +570,16 @@
     <string name="clock_segments_summary">部分ごとにサイズ、太さ、色、位置、背景を設定できます</string>
     <string name="segment_empty">（空）</string>
     <string name="segment_add">部分を追加</string>
+    <string name="segment_order">順序を変更</string>
     <string name="segment_edit">部分を編集</string>
     <string name="segment_delete">削除</string>
+    <string name="segment_duplicate">この部分を複製</string>
+    <string name="segment_duplicated">複製しました。複製した部分を編集しています</string>
     <string name="segment_text_hint">文字と {変数}</string>
     <string name="segment_invalid_token">%1$s は変数でも日付の形式でもありません</string>
+    <string name="segment_unclosed_token">「{」に対応する「}」がありません</string>
+    <string name="segment_text_unsaved">保存されていません。直すまでは元の文字が使われます</string>
+    <string name="segment_text_discarded">文字に誤りがあるため、変更は保存されませんでした</string>
     <string name="segment_weather_hint">Xiaomi の天気アプリから取得します。ここでは例を表示しています。天気のデータがない間は、天気は表示されません</string>
     <string name="weather_sample">晴れ</string>
     <string name="segment_weight">太さ</string>
