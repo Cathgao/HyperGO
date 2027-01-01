@@ -1132,6 +1132,7 @@ slider
 slot
 slotId
 span
+spec
 spreadRow
 startToEnd
 startToStart
@@ -2068,6 +2069,7 @@ onAttachedToWindow
 onBatteryStyleChanged
 onBind
 onBindViewHolder
+onBlurRatioChanged
 onBottomCaptionHandleMotionEvents
 onCapabilitiesChanged
 onClick
@@ -2104,6 +2106,7 @@ onMiuiLongPress
 onMiuiMultiPress
 onMiuiPress
 onMiuiThemeChanged
+onModeChanged
 onMotionEvent
 onNewIntent
 onNotificationUpdated
@@ -2408,6 +2411,8 @@ updateSettings
 updateSize
 updateSpanCount
 updateSpread
+updateState
+updateStyle
 updateTabs
 updateText
 updateTextAppearance
