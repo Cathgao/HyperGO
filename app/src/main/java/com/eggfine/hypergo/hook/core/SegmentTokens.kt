@@ -22,7 +22,7 @@ data class BatteryValues(
     val currentMa: Float,
     val charging: Boolean
 ) {
-    val watts: Float get() = abs(currentMa) * voltageV / 1000f
+    val watts: Float get() = BatteryText.watts(currentMa, voltageV)
 
     companion object {
         /** Reads the sticky battery broadcast and the current sensor; cheap enough to do every few seconds. */
@@ -40,9 +40,8 @@ data class BatteryValues(
             return BatteryValues(
                 level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, 0) * 100 / max,
                 temperatureC = intent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) / 10f,
-                voltageV = if (millivolts > 100) millivolts / 1000f else millivolts.toFloat(),
-                // Most phones report microamperes, some milliamperes.
-                currentMa = if (abs(raw) > 20_000) raw / 1000f else raw.toFloat(),
+                voltageV = BatteryText.volts(millivolts),
+                currentMa = BatteryText.milliamps(raw),
                 charging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
                     status == BatteryManager.BATTERY_STATUS_FULL
             )

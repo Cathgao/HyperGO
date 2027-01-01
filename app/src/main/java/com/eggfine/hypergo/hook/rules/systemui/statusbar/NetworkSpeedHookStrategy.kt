@@ -434,12 +434,8 @@ class NetworkSpeedHookStrategy : HookStrategy {
         downIcon: String,
         sb: StatusBarConfig
     ) {
-        val upVal = NetSpeedText.compact(currentUpBytesPerSec, sb.netSpeedUnitStyle)
-        val downVal = NetSpeedText.compact(currentDownBytesPerSec, sb.netSpeedUnitStyle)
-        val topLine = if (sb.netSpeedSwapIcon) "$upVal$upIcon" else "$upIcon$upVal"
-        val botLine = if (sb.netSpeedSwapIcon) "$downVal$downIcon" else "$downIcon$downVal"
-        numTv?.text = topLine
-        unitTv?.text = botLine
+        numTv?.text = NetSpeedText.directional(currentUpBytesPerSec, upIcon, sb.netSpeedUnitStyle, sb.netSpeedSwapIcon)
+        unitTv?.text = NetSpeedText.directional(currentDownBytesPerSec, downIcon, sb.netSpeedUnitStyle, sb.netSpeedSwapIcon)
         unitTv?.visibility = View.VISIBLE
         // Keep a consistent compact trailing gap instead of a full font-width space character.
         val container = numTv?.parent as? View ?: return
@@ -478,21 +474,8 @@ class NetworkSpeedHookStrategy : HookStrategy {
             unitTv?.fontFeatureSettings = "tnum"
             val style = NetworkSpeedStyle.fromCode(sb.netSpeedStyle)
             if (sb.netSpeedScale != 1.0f || style != NetworkSpeedStyle.DEFAULT) {
-                val baseNumSp = when (style) {
-                    NetworkSpeedStyle.SINGLE_LINE -> 11.0f
-                    NetworkSpeedStyle.SEPARATED,
-                    NetworkSpeedStyle.ARROW,
-                    NetworkSpeedStyle.FILLED_TRIANGLE,
-                    NetworkSpeedStyle.OUTLINE_TRIANGLE -> 8.2f
-                    else -> 8.8f
-                }
-                val baseUnitSp = when (style) {
-                    NetworkSpeedStyle.SEPARATED,
-                    NetworkSpeedStyle.ARROW,
-                    NetworkSpeedStyle.FILLED_TRIANGLE,
-                    NetworkSpeedStyle.OUTLINE_TRIANGLE -> 8.2f
-                    else -> 6.8f
-                }
+                val baseNumSp = NetSpeedText.upperSp(style)
+                val baseUnitSp = NetSpeedText.lowerSp(style)
                 numTv?.setTextSize(TypedValue.COMPLEX_UNIT_SP, baseNumSp * sb.netSpeedScale)
                 unitTv?.setTextSize(TypedValue.COMPLEX_UNIT_SP, baseUnitSp * sb.netSpeedScale)
                 invalidateWidthCache = true
