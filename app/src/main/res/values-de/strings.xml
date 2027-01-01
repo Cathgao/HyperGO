@@ -602,7 +602,7 @@
     <string name="segment_code_copied">Kopiert</string>
     <string name="segment_code_paste">Einfügen</string>
     <string name="segment_code_empty">Noch nichts anzuzeigen</string>
-    <string name="segment_code_help">Ein Teil pro Zeile: Text | size=13 weight=600 color=#FF8800 x=1 y=-1 space=0.05 bg=#333482FF radius=4 pad=3,0 br. „br“ beginnt eine neue Zeile. Eine erste Zeile @ align=center line=0.9 gilt für alles</string>
+    <string name="segment_code_help">Ein Teil pro Zeile: Text | size=13 weight=600 color=#FF8800 x=1 y=-1 space=0.05 bg=#333482FF radius=4 pad=3,0 br. „br“ beginnt eine neue Zeile. Eine erste Zeile @ align=center line=0.9 gilt für alles. color und bg können zweimal vorkommen: Der erste Wert gilt für helle Hintergründe</string>
     <string name="segment_error_option">Zeile %1$d: unbekannte Option %2$s</string>
     <string name="segment_error_value">Zeile %1$d: ungültiger Wert in %2$s</string>
     <string name="segment_error_token">Zeile %1$d: %2$s ist unbekannt</string>
@@ -1808,6 +1808,8 @@
     <string name="color_brightness">Helligkeit</string>
     <string name="color_code_invalid">6 oder 8 Stellen eingeben, zum Beispiel %1$s</string>
     <string name="use_default_color">Standard verwenden</string>
+    <string name="color_on_light">Andere Farbe auf hellem Hintergrund</string>
+    <string name="color_on_light_summary">Ausschalten, um überall die Farbe für dunklen Hintergrund zu verwenden</string>
 
     <!-- Setup guide -->
     <string name="connecting_to_framework">Verbindung mit LSPosed…</string>

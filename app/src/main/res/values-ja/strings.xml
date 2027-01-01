@@ -602,7 +602,7 @@
     <string name="segment_code_copied">コピーしました</string>
     <string name="segment_code_paste">貼り付け</string>
     <string name="segment_code_empty">表示する内容がありません</string>
-    <string name="segment_code_help">1行に1つの部分：文字 | size=サイズ weight=太さ color=色 x=左右 y=上下 space=間隔 bg=背景 radius=角 pad=左右,上下 br。br は改行です。先頭に @ align=center line=0.9 と書くと全体に適用されます</string>
+    <string name="segment_code_help">1行に1つの部分：文字 | size=サイズ weight=太さ color=色 x=左右 y=上下 space=間隔 bg=背景 radius=角 pad=左右,上下 br。br は改行です。先頭に @ align=center line=0.9 と書くと全体に適用されます。color と bg は2回書けます。1つ目は明るい背景で使われます</string>
     <string name="segment_error_option">%1$d行目：%2$s という項目はありません</string>
     <string name="segment_error_value">%1$d行目：%2$s の値が正しくありません</string>
     <string name="segment_error_token">%1$d行目：%2$s を認識できません</string>
@@ -1808,6 +1808,8 @@
     <string name="color_brightness">明るさ</string>
     <string name="color_code_invalid">6桁または8桁で入力してください（例: %1$s）</string>
     <string name="use_default_color">デフォルトを使用</string>
+    <string name="color_on_light">明るい背景では別の色を使う</string>
+    <string name="color_on_light_summary">オフにすると、明るい背景でも「暗い背景」の色を使います</string>
 
     <!-- Setup guide -->
     <string name="connecting_to_framework">LSPosedに接続中…</string>

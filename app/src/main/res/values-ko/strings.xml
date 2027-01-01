@@ -602,7 +602,7 @@
     <string name="segment_code_copied">복사했습니다</string>
     <string name="segment_code_paste">붙여넣기</string>
     <string name="segment_code_empty">표시할 내용이 없습니다</string>
-    <string name="segment_code_help">한 줄에 한 부분: 텍스트 | size=크기 weight=굵기 color=색상 x=좌우 y=상하 space=자간 bg=배경 radius=모서리 pad=좌우,상하 br. br은 줄바꿈입니다. 첫 줄에 @ align=center line=0.9를 쓰면 전체에 적용됩니다</string>
+    <string name="segment_code_help">한 줄에 한 부분: 텍스트 | size=크기 weight=굵기 color=색상 x=좌우 y=상하 space=자간 bg=배경 radius=모서리 pad=좌우,상하 br. br은 줄바꿈입니다. 첫 줄에 @ align=center line=0.9를 쓰면 전체에 적용됩니다. color와 bg는 두 번 쓸 수 있으며, 첫 번째는 밝은 배경에 사용됩니다</string>
     <string name="segment_error_option">%1$d번째 줄: %2$s 옵션이 없습니다</string>
     <string name="segment_error_value">%1$d번째 줄: %2$s 값이 올바르지 않습니다</string>
     <string name="segment_error_token">%1$d번째 줄: %2$s을(를) 인식할 수 없습니다</string>
@@ -1808,6 +1808,8 @@
     <string name="color_brightness">밝기</string>
     <string name="color_code_invalid">6자리 또는 8자리로 입력하세요. 예: %1$s</string>
     <string name="use_default_color">기본값 사용</string>
+    <string name="color_on_light">밝은 배경에서 다른 색상 사용</string>
+    <string name="color_on_light_summary">끄면 밝은 배경에서도 어두운 배경의 색상을 사용합니다</string>
 
     <!-- Setup guide -->
     <string name="connecting_to_framework">LSPosed에 연결하는 중…</string>

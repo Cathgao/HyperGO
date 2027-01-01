@@ -602,7 +602,7 @@
     <string name="segment_code_copied">已复制</string>
     <string name="segment_code_paste">粘贴</string>
     <string name="segment_code_empty">还没有内容</string>
-    <string name="segment_code_help">每行一段：文字 | size=字号 weight=粗细 color=颜色 x=左右 y=上下 space=字间距 bg=背景 radius=圆角 pad=左右,上下留白 br。br 表示后面换行。第一行可写 @ align=center line=0.9，设置整体对齐和行距</string>
+    <string name="segment_code_help">每行一段：文字 | size=字号 weight=粗细 color=颜色 x=左右 y=上下 space=字间距 bg=背景 radius=圆角 pad=左右,上下留白 br。br 表示后面换行。第一行可写 @ align=center line=0.9，设置整体对齐和行距。color 和 bg 可以各写两次，前一个用在浅色背景上</string>
     <string name="segment_error_option">第 %1$d 行：没有 %2$s 这个选项</string>
     <string name="segment_error_value">第 %1$d 行：%2$s 的值不正确</string>
     <string name="segment_error_token">第 %1$d 行：无法识别 %2$s</string>
@@ -1808,6 +1808,8 @@
     <string name="color_brightness">亮度</string>
     <string name="color_code_invalid">请输入 6 位或 8 位代码，例如 %1$s</string>
     <string name="use_default_color">用默认颜色</string>
+    <string name="color_on_light">浅色背景时用另一个颜色</string>
+    <string name="color_on_light_summary">关闭后，浅色背景也用「深色背景」的颜色</string>
 
     <!-- Setup guide -->
     <string name="connecting_to_framework">正在连接 LSPosed…</string>

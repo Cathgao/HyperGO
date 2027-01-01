@@ -195,7 +195,7 @@ class SettingContractTest {
             titleScale = 1.2f, titleWeight = 700, titleEffect = MyDeviceConfig.EFFECT_GLASS, titleLayout = MyDeviceConfig.LAYOUT_LOW,
             titleTwoLines = true, titleColorStart = 0x112233, titleColorEnd = 0x445566, backgroundMode = MyDeviceConfig.BACKGROUND_SCENE,
             scene = DeviceScene.FLOW, sceneShape = LightShape(bend = .5f, slope = .6f, height = .7f, gap = .8f, folds = 3f, foldDepth = .4f),
-            backgroundColors = listOf(1, 2, 3, 4), backgroundSpeed = 2f, cardStyle = MyDeviceConfig.CARD_GLASS, tiles = true,
+            backgroundColors = listOf(1, 2, 3, 4), backgroundNightColors = listOf(5, 6, 7, 8), backgroundSpeed = 2f, cardStyle = MyDeviceConfig.CARD_GLASS, tiles = true,
             cardOpacity = 50, cardCorner = 20, savedLooks = listOf(SavedLook("Mine", "{}"))
         )
 
