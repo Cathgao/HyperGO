@@ -48,6 +48,7 @@ import com.eggfine.hypergo.ui.designsystem.LocalHighlightedRow
 import com.eggfine.hypergo.ui.designsystem.LocalHyperGoColors
 import com.eggfine.hypergo.ui.designsystem.LocalHyperGoFeedback
 import com.eggfine.hypergo.ui.designsystem.LocalUiStyle
+import com.eggfine.hypergo.ui.preview.PreviewScene
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -86,7 +87,7 @@ fun StatusBarLayoutPage(
     HyperGoPageList(
         contentPadding = contentPadding,
         modifier = modifier,
-        pinned = { HyperGoStatusBarLivePreview(config = config) }
+        pinned = { HyperGoStatusBarLivePreview(config = config, scene = PreviewScene.ICONS_AND_NOTIFICATIONS) }
     ) {
         item {
             HyperGoSectionTitle(stringResource(R.string.row_adjustments))
@@ -252,7 +253,7 @@ fun IconArrangementPage(
     HyperGoPageList(
         contentPadding = contentPadding,
         modifier = modifier,
-        pinned = { HyperGoStatusBarLivePreview(config = config) }
+        pinned = { HyperGoStatusBarLivePreview(config = config, scene = PreviewScene.ICONS) }
     ) {
         item {
             HyperGoSectionTitle(stringResource(R.string.custom_order))
@@ -402,7 +403,7 @@ fun IconVisibilityPage(
     HyperGoPageList(
         contentPadding = contentPadding,
         modifier = modifier,
-        pinned = { HyperGoStatusBarLivePreview(config = config) }
+        pinned = { HyperGoStatusBarLivePreview(config = config, scene = PreviewScene.ICONS) }
     ) {
         val place = ICON_PLACES[targetTab]
         val hiddenSlots = if (targetTab == 0) config.hiddenStatusBarSlots else config.hiddenControlCenterSlots

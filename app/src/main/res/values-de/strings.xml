@@ -382,6 +382,9 @@
 
     <!-- Status bar preview -->
     <string name="live_status_bar_preview">Live-Vorschau der Statusleiste</string>
+    <string name="preview_sample">Beispiel: %1$s</string>
+    <string name="preview_sample_icons">Häufige Symbole</string>
+    <string name="preview_sample_icons_and_notifications">Häufige Symbole und Benachrichtigungen</string>
     <string name="light_background">Heller Hintergrund</string>
     <string name="dark_background">Dunkler Hintergrund</string>
 

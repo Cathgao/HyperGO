@@ -382,6 +382,9 @@
 
     <!-- Status bar preview -->
     <string name="live_status_bar_preview">معاينة مباشرة لشريط الحالة</string>
+    <string name="preview_sample">مثال: %1$s</string>
+    <string name="preview_sample_icons">رموز شائعة</string>
+    <string name="preview_sample_icons_and_notifications">رموز وإشعارات شائعة</string>
     <string name="light_background">خلفية فاتحة</string>
     <string name="dark_background">خلفية داكنة</string>
 

@@ -50,6 +50,7 @@ import com.eggfine.hypergo.ui.designsystem.rememberBatteryStyleOptions
 import com.eggfine.hypergo.ui.designsystem.rememberSignalStyleOptions
 import com.eggfine.hypergo.ui.designsystem.rememberWifiStyleOptions
 import com.eggfine.hypergo.ui.preview.FiveGaPreview
+import com.eggfine.hypergo.ui.preview.PreviewScene
 import com.eggfine.hypergo.ui.screens.LocalOpenSetting
 import kotlinx.coroutines.delay
 import java.util.Date
@@ -562,7 +563,7 @@ fun StackedSignalPage(
     HyperGoPageList(
         contentPadding = contentPadding,
         modifier = modifier,
-        pinned = { HyperGoStatusBarLivePreview(config = config) }
+        pinned = { HyperGoStatusBarLivePreview(config = config, scene = PreviewScene.MOBILE) }
     ) {
         item {
             HyperGoCard {
@@ -722,7 +723,7 @@ fun NetworkTypePage(
     HyperGoPageList(
         contentPadding = contentPadding,
         modifier = modifier,
-        pinned = { HyperGoStatusBarLivePreview(config = config) }
+        pinned = { HyperGoStatusBarLivePreview(config = config, scene = PreviewScene.MOBILE) }
     ) {
         item {
             HyperGoSectionTitle(stringResource(R.string.display_and_behavior))
@@ -1230,7 +1231,7 @@ fun BatteryInfoPage(
     HyperGoPageList(
         contentPadding = contentPadding,
         modifier = modifier,
-        pinned = { HyperGoStatusBarLivePreview(config = config) }
+        pinned = { HyperGoStatusBarLivePreview(config = config, scene = if (config.batteryDetailEnabled && config.batteryDetailChargingOnly) PreviewScene.CHARGING else PreviewScene.LIVE) }
     ) {
         item {
             HyperGoCard {
