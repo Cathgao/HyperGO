@@ -2,7 +2,6 @@ package com.eggfine.hypergo.ui
 
 import com.eggfine.hypergo.data.Framework
 import com.eggfine.hypergo.data.RemoteFiles
-import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.MonthDay
 import java.io.ByteArrayOutputStream
@@ -15,14 +14,11 @@ import android.net.Uri
 import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.eggfine.hypergo.BuildConfig
 import com.eggfine.hypergo.HyperGoApp
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.ModuleScopes
 import com.eggfine.hypergo.data.Announcement
-import com.eggfine.hypergo.data.Announcements
 import com.eggfine.hypergo.data.AppTheme
-import com.eggfine.hypergo.data.AppVersion
 import com.eggfine.hypergo.data.CustomLight
 import com.eggfine.hypergo.data.Festival
 import com.eggfine.hypergo.data.Appearance
@@ -34,7 +30,6 @@ import com.eggfine.hypergo.data.DiagnosticTools
 import com.eggfine.hypergo.data.HookReports
 import com.eggfine.hypergo.data.LogEntry
 import com.eggfine.hypergo.data.ModuleLog
-import com.eggfine.hypergo.data.Project
 import com.eggfine.hypergo.data.ReportExporter
 import com.eggfine.hypergo.data.HyperGoPreferences
 import com.eggfine.hypergo.data.LauncherIconHelper
@@ -45,10 +40,6 @@ import com.eggfine.hypergo.data.RootRestartHelper
 import com.eggfine.hypergo.data.RunningConfig
 import com.eggfine.hypergo.data.RunningConfigStore
 import com.eggfine.hypergo.data.ThemeMode
-import com.eggfine.hypergo.data.UpdateChecker
-import com.eggfine.hypergo.data.UpdateDownload
-import com.eggfine.hypergo.data.UpdateDownloader
-import com.eggfine.hypergo.data.UpdateException
 import com.eggfine.hypergo.hook.core.PrefKeys
 import com.eggfine.hypergo.hook.core.SafeModeFuse
 import com.eggfine.hypergo.hook.core.StatusBarConfig
@@ -73,7 +64,6 @@ import com.eggfine.hypergo.ui.share.Sharing
 import com.eggfine.hypergo.ui.share.reportSettings
 import com.eggfine.hypergo.ui.share.undoLights
 import com.eggfine.hypergo.utils.WifiStaticIpState
-import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -84,6 +74,9 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
+/** How long a page needs to cover the one it was opened from. */
+internal const val PAGE_TRANSITION_MS = 500L
 
 /** The name the phone shows for an app. */
 internal fun Context.nameOf(packageName: String): String = runCatching {
@@ -104,9 +97,9 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
             festiveEnabled = prefs.festiveEnabled,
             predictiveBackEnabled = prefs.predictiveBackEnabled,
             updateCheckEnabled = prefs.updateCheckEnabled,
-            update = knownUpdate(),
+            update = ProjectNews.knownUpdate(prefs),
             announcementsChoice = prefs.announcementsChoice,
-            announcements = knownAnnouncements(),
+            announcements = ProjectNews.knownAnnouncements(prefs),
             seenAnnouncements = prefs.seenAnnouncements,
             moduleEnabled = prefs.moduleEnabled,
             debugLogEnabled = prefs.debugLogEnabled,
@@ -130,10 +123,11 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
 
     // Above init, which already needs some of this.
     private val wireless = WirelessDebugging(application, viewModelScope, localState, prefs, ::askAboutRisk, ::showMessage)
+    private val news = ProjectNews(application, viewModelScope, localState, prefs)
 
     init {
-        findDownloadedUpdate()
-        checkForUpdate()
+        news.findDownloadedUpdate()
+        news.checkForUpdate()
         viewModelScope.launch {
             delay(FRAMEWORK_CONNECT_GRACE_MS)
             localState.value = localState.value.copy(frameworkChecked = true)
@@ -274,7 +268,7 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
                 refreshLauncherFuse()
             }
             HyperGoSubPage.SCOPE_HOT_RELOAD -> refreshFramework()
-            HyperGoSubPage.ANNOUNCEMENTS -> checkForAnnouncements()
+            HyperGoSubPage.ANNOUNCEMENTS -> news.checkForAnnouncements()
             else -> Unit
         }
     }
@@ -432,172 +426,31 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         localState.value = localState.value.copy(predictiveBackEnabled = enabled)
     }
 
-    fun setUpdateCheckEnabled(enabled: Boolean) {
-        prefs.updateCheckEnabled = enabled
-        localState.value = localState.value.copy(updateCheckEnabled = enabled, update = knownUpdate())
-        if (enabled) checkForUpdate()
-        showAnnouncements()
-        checkForAnnouncements()
-    }
+    // region News about HyperGO itself, see ProjectNews
 
-    /** With `null` they go with the update check again. */
-    fun setAnnouncementsEnabled(enabled: Boolean?) {
-        prefs.announcementsChoice = enabled
-        showAnnouncements()
-        checkForAnnouncements()
-    }
+    fun setUpdateCheckEnabled(enabled: Boolean) = news.setUpdateCheckEnabled(enabled)
 
-    /** Whenever the app comes to the front: it may have been in the background for days. */
-    fun refreshNews() {
-        showAnnouncements()
-        checkForAnnouncements()
-        countDayOfUse()
-    }
+    fun setAnnouncementsEnabled(enabled: Boolean?) = news.setAnnouncementsEnabled(enabled)
 
-    private fun knownAnnouncements(): List<Announcement> = prefs.announcements?.takeIf { prefs.announcementsEnabled }
-        ?.let { Announcements.parse(it, BuildConfig.VERSION_CODE, LocalDate.now()) }.orEmpty()
+    fun refreshNews() = news.refreshNews()
 
-    private fun showAnnouncements() {
-        localState.value = localState.value.copy(
-            announcementsChoice = prefs.announcementsChoice,
-            announcements = knownAnnouncements(),
-            seenAnnouncements = prefs.seenAnnouncements
-        )
-    }
+    fun markAnnouncementsSeen() = news.markAnnouncementsSeen()
 
-    private var announcementsJob: Job? = null
+    fun dismissAnnouncement(shown: Announcement) = news.dismissAnnouncement(shown)
 
-    /** Asks GitHub every few hours at most. Without an answer everything stays as it is. */
-    private fun checkForAnnouncements() {
-        val sinceLastCheck = System.currentTimeMillis() - prefs.lastAnnouncementCheck
-        if (!prefs.announcementsEnabled || sinceLastCheck in 0..PROJECT_AGE_MS || announcementsJob?.isActive == true) return
-        announcementsJob = viewModelScope.launch {
-            prefs.announcements = Project.announcements(
-                onReached = { prefs.lastAnnouncementCheck = System.currentTimeMillis() }
-            ) ?: return@launch
-            showAnnouncements()
-        }
-    }
+    fun answerSupportRequest(again: Boolean) = news.answerSupportRequest(again)
 
-    /** For the page with all of them. */
-    fun markAnnouncementsSeen() {
-        viewModelScope.launch {
-            // Wait until the page covers the home screen, so that its card does not vanish in view.
-            delay(PAGE_TRANSITION_MS)
-            markSeen { true }
-        }
-    }
+    fun ignoreUpdate() = news.ignoreUpdate()
 
-    /** Closes the card on the home page. What is older and was not shown is no news any more either. */
-    fun dismissAnnouncement(shown: Announcement) = markSeen { it.id == shown.id || it.date < shown.date }
+    fun downloadUpdate() = news.downloadUpdate()
 
-    private fun markSeen(isSeen: (Announcement) -> Boolean) {
-        // Turned off there are none to see, which says nothing about those seen before.
-        if (!localState.value.announcementsEnabled) return
-        val before = localState.value.seenAnnouncements
-        // Those that are gone from the file need no memory.
-        val seen = localState.value.announcements.filter { it.id in before || isSeen(it) }.map { it.id }.toSet()
-        if (seen == before) return
-        prefs.seenAnnouncements = seen
-        localState.value = localState.value.copy(seenAnnouncements = seen)
-    }
+    fun cancelUpdateDownload() = news.cancelUpdateDownload()
 
-    private fun countDayOfUse() {
-        val today = LocalDate.now().toEpochDay()
-        val request = prefs.supportRequest.usedOn(today)
-        if (request != prefs.supportRequest) prefs.supportRequest = request
-        localState.value = localState.value.copy(asksForSupport = request.isDue(today))
-    }
+    fun installUpdate() = news.installUpdate()
 
-    /** [again] asks once more after a while; who has helped, or was asked twice, is left in peace. */
-    fun answerSupportRequest(again: Boolean) {
-        val request = prefs.supportRequest
-        prefs.supportRequest = if (again) request.later(LocalDate.now().toEpochDay()) else request.never()
-        localState.value = localState.value.copy(asksForSupport = false)
-    }
+    fun refreshStars() = news.refreshStars()
 
-    fun ignoreUpdate() {
-        cancelUpdateDownload()
-        prefs.ignoredUpdate = localState.value.update?.tag
-        localState.value = localState.value.copy(update = null)
-        UpdateDownloader.clean(getApplication(), null)
-    }
-
-    private var downloadJob: Job? = null
-
-    /** Downloads the newer version and opens the installer with it. */
-    fun downloadUpdate() {
-        val update = localState.value.update ?: return
-        if (localState.value.updateDownload is UpdateDownload.Running) return
-        val previous = downloadJob
-        showDownload(UpdateDownload.Running(0, 0))
-        downloadJob = viewModelScope.launch {
-            // Two of them would write into the same file.
-            previous?.cancelAndJoin()
-            try {
-                UpdateDownloader.download(getApplication(), update) { done, total ->
-                    showDownload(UpdateDownload.Running(done, total))
-                }
-                showDownload(UpdateDownload.Ready)
-                installUpdate()
-            } catch (e: UpdateException) {
-                showDownload(UpdateDownload.Failed(e.reasonRes))
-            }
-        }
-    }
-
-    /** What is there already stays for the next attempt. */
-    fun cancelUpdateDownload() {
-        downloadJob?.cancel()
-        showDownload(UpdateDownload.None)
-    }
-
-    fun installUpdate() {
-        val update = localState.value.update ?: return
-        if (!UpdateDownloader.install(getApplication(), update)) {
-            showDownload(UpdateDownload.Failed(R.string.update_failed_installer))
-        }
-    }
-
-    private fun showDownload(download: UpdateDownload) {
-        localState.value = localState.value.copy(updateDownload = download)
-    }
-
-    /** Offers what was downloaded before the app was closed, and removes files of other versions. */
-    private fun findDownloadedUpdate() {
-        val update = localState.value.update
-        viewModelScope.launch(Dispatchers.IO) {
-            UpdateDownloader.clean(getApplication(), update)
-            if (update == null || !UpdateDownloader.isReady(getApplication(), update)) return@launch
-            withContext(Dispatchers.Main) {
-                if (localState.value.updateDownload == UpdateDownload.None) showDownload(UpdateDownload.Ready)
-            }
-        }
-    }
-
-    /** What the last check found, if it is newer than this version and not ignored. */
-    private fun knownUpdate(): AppVersion? = prefs.knownUpdate
-        ?.takeIf { prefs.updateCheckEnabled && it != prefs.ignoredUpdate }
-        ?.let(AppVersion::parse)
-        ?.takeIf { it.isUpdateFor(AppVersion.current) }
-
-    /** Asks GitHub at most once a day. Without an answer everything stays as it is. */
-    private fun checkForUpdate() {
-        val sinceLastCheck = System.currentTimeMillis() - prefs.lastUpdateCheck
-        if (!prefs.updateCheckEnabled || sinceLastCheck in 0 until UPDATE_CHECK_INTERVAL_MS) return
-        viewModelScope.launch {
-            val newest = UpdateChecker.newestVersion(
-                onReached = { prefs.lastUpdateCheck = System.currentTimeMillis() }
-            ) ?: return@launch
-            prefs.knownUpdate = newest.tag
-            val before = localState.value.update
-            localState.value = localState.value.copy(update = knownUpdate())
-            if (localState.value.update != before) {
-                cancelUpdateDownload()
-                findDownloadedUpdate()
-            }
-        }
-    }
+    // endregion
 
     fun setModuleEnabled(enabled: Boolean) {
         prefs.moduleEnabled = enabled
@@ -973,9 +826,9 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
             festiveEnabled = prefs.festiveEnabled,
             predictiveBackEnabled = prefs.predictiveBackEnabled,
             updateCheckEnabled = prefs.updateCheckEnabled,
-            update = knownUpdate(),
+            update = ProjectNews.knownUpdate(prefs),
             announcementsChoice = prefs.announcementsChoice,
-            announcements = knownAnnouncements(),
+            announcements = ProjectNews.knownAnnouncements(prefs),
             moduleEnabled = prefs.moduleEnabled,
             debugLogEnabled = prefs.debugLogEnabled
         )
@@ -1345,19 +1198,6 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    /** For the about page; asks at most every few hours, and never when HyperGO may not look for updates. */
-    fun refreshStars() {
-        val known = prefs.stars
-        localState.value = localState.value.copy(stars = known)
-        val age = System.currentTimeMillis() - prefs.starsReadAt
-        if (!prefs.updateCheckEnabled || known != null && age in 0..PROJECT_AGE_MS) return
-        viewModelScope.launch {
-            val stars = Project.stars() ?: return@launch
-            prefs.stars = stars
-            localState.value = localState.value.copy(stars = stars)
-        }
-    }
-
     fun clearNativeHomeFuse() {
         viewModelScope.launch {
             val res = DiagnosticTools.runRootCommand(
@@ -1404,15 +1244,10 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
         const val FRAMEWORK_CONNECT_GRACE_MS = 1_500L
         private const val SAVE_INTERVAL_MS = 120L
 
-        /** What GitHub says about the project, its stars and announcements, is good for this long. */
-        private const val PROJECT_AGE_MS = 6 * 60 * 60_000L
-
         /** An app that was restarted needs a moment until it has reported. */
         private const val REPORT_DELAY_MS = 4_000L
         private const val REPORT_TRIES = 3
-        const val PAGE_TRANSITION_MS = 500L
         const val MAX_RECENT_PAGES = 10
         const val MAX_IMAGE_SIDE = 2800f
-        const val UPDATE_CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000L
     }
 }
