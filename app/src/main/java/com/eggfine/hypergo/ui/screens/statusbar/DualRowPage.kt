@@ -23,6 +23,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateMapOf
@@ -216,18 +217,22 @@ fun DualRowPage(
     ) {
         var shown by remember { mutableStateOf(item) }
         if (item != null) shown = item
-        ItemSettings(
-            item = shown ?: return@HyperGoBottomSheet,
-            layout = layout,
-            config = config,
-            onUpdate = onUpdate,
-            onMove = { zone -> shown?.let { target -> update { it.moved(target, zone, Int.MAX_VALUE) } } },
-            onTextChange = { id, code -> update { it.withText(id, code) } },
-            onDelete = { id ->
-                selected = null
-                replace(HyperGoApp.str(R.string.item_removed, name)) { update { it.withoutText(id) } }
-            }
-        )
+        val shownItem = shown ?: return@HyperGoBottomSheet
+        // The sheet would cover the message with the undo button.
+        CompositionLocalProvider(LocalReplaceWithUndo provides { message, change -> selected = null; replace(message, change) }) {
+            ItemSettings(
+                item = shownItem,
+                layout = layout,
+                config = config,
+                onUpdate = onUpdate,
+                onMove = { zone -> shown?.let { target -> update { it.moved(target, zone, Int.MAX_VALUE) } } },
+                onTextChange = { id, code -> update { it.withText(id, code) } },
+                onDelete = { id ->
+                    selected = null
+                    replace(HyperGoApp.str(R.string.item_removed, name)) { update { it.withoutText(id) } }
+                }
+            )
+        }
     }
 }
 

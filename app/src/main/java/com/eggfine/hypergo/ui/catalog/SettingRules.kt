@@ -82,7 +82,7 @@ object SettingRules {
             listOf(R.string.fly_scale).takeIf { system.flyme.windowLook && system.flyme.windowScale > 0 }
         },
 
-        // mBack draws a bar of its own in place of this one. Only the height of the area and floating windows are left to the user.
+        // mBack draws a bar of its own in place of this one, and has its own gestures.
         SettingRule(HyperGoSubPage.GESTURE_BAR, HyperGoSubPage.FLYME, R.string.mback_title) { BAR_ROWS.takeIf { system.gestureNav.mBackEnabled } },
 
         // CcGrid takes the layout of Flyme before any other.
