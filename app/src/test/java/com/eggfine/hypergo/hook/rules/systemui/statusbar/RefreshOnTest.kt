@@ -149,6 +149,15 @@ class RefreshOnTest {
         assertEquals(emptySet<String>(), toldOf("gestureSingleTapAction"))
     }
 
+    @Test
+    fun `hooks that every image passes through wait until they are needed`() {
+        val upToTheHook = Regex("""\(\s*ImageView::class\.java,\s*"set\w+"[\s\S]*?ReflectHelper\.hook""")
+        val found = File("src/main/java/${REFRESH_ON.substringBeforeLast('/')}").walk().filter { it.extension == "kt" }
+            .flatMap { file -> upToTheHook.findAll(file.readText()).map { file.name to it.value } }.toList()
+        assertEquals(4, found.size)
+        assertEquals(emptyList<String>(), found.filter { "config.whenNeeded(" !in it.second }.map { it.first })
+    }
+
     private companion object {
         const val CONFIG = "com/eggfine/hypergo/hook/core/StatusBarConfig"
         const val STORE = "com/eggfine/hypergo/hook/core/HookConfigStore"

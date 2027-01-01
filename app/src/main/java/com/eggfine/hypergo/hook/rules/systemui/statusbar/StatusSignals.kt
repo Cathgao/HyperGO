@@ -41,7 +41,14 @@ internal object StatusSignals {
 
     private var shownOf: (Collection<Int>) -> List<Int> = { it.toList() }
 
-    fun install(module: XposedModule, classLoader: ClassLoader, id: String, config: HookConfigStore): List<XposedInterface.HookHandle> {
+    /** [icons] are the views of the system for signal and Wi-Fi that are in use. */
+    fun install(
+        module: XposedModule,
+        classLoader: ClassLoader,
+        id: String,
+        config: HookConfigStore,
+        icons: Set<View>
+    ): List<XposedInterface.HookHandle> {
         shownOf = { sims -> if (config.moduleEnabled) MobileSignalRule.shownNow(config.statusBar, sims) else sims.toList() }
         CellularTypeAndVisibilityStrategy.onDataSimChanged += ::update
         val handles = mutableListOf<XposedInterface.HookHandle>()
@@ -61,14 +68,19 @@ internal object StatusSignals {
 
         // Outside of the strategies that replace the images and then do not call the original.
         ReflectHelper.findMethodExactOrR8(ImageView::class.java, "setImageResource", Int::class.javaPrimitiveType!!)?.let { m ->
-            ReflectHelper.hookAfter(module, "${id}_signal", m, XposedInterface.PRIORITY_HIGHEST) { chain, _ ->
-                val image = chain.thisObject as? ImageView ?: return@hookAfter
-                if (image.id == View.NO_ID || image.id != signalViewIdOf(image.context)) return@hookAfter
-                val resource = (image.tag as? Int)?.takeIf { it != 0 } ?: chain.getArg(0) as? Int ?: return@hookAfter
-                val subId = subIdOf(image) ?: return@hookAfter
-                val level = signalLevel(image.context, resource) ?: return@hookAfter
-                if (levels.put(subId, level) != level) update()
-            }?.let { handles.add(it) }
+            // Every image of the process passes through this hook.
+            config.whenNeeded({ it.fusedIconEnabled }) {
+                ReflectHelper.hookAfter(module, "${id}_signal", m, XposedInterface.PRIORITY_HIGHEST) { chain, _ ->
+                    val image = chain.thisObject as? ImageView ?: return@hookAfter
+                    if (image.id == View.NO_ID || image.id != signalViewIdOf(image.context)) return@hookAfter
+                    noteLevel(image, (image.tag as? Int)?.takeIf { it != 0 } ?: chain.getArg(0) as? Int ?: return@hookAfter)
+                }?.let { handles.add(it) }
+                // What came before it: the views have the latest pictures of the system in their tags.
+                for (icon in icons) {
+                    val image = icon.findViewById<View>(signalViewIdOf(icon.context)) as? ImageView ?: continue
+                    noteLevel(image, image.tag as? Int ?: continue)
+                }
+            }
         }
 
         ReflectHelper.loadClassOrNull(
@@ -104,6 +116,12 @@ internal object StatusSignals {
             }
         }
         return handles
+    }
+
+    private fun noteLevel(image: ImageView, resource: Int) {
+        val subId = subIdOf(image) ?: return
+        val level = signalLevel(image.context, resource) ?: return
+        if (levels.put(subId, level) != level) update()
     }
 
     /** Several images change at once, for instance when airplane mode is switched on. */

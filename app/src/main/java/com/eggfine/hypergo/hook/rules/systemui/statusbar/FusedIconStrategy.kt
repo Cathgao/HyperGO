@@ -96,7 +96,7 @@ class FusedIconStrategy : HookStrategy {
             }
         }
 
-        handles += StatusSignals.install(module, classLoader, id, config)
+        handles += StatusSignals.install(module, classLoader, id, config, signalIcons)
         StatusSignals.onChanged = { FusedIcons.refreshAll() }
 
         config.observeStatusBar(RefreshOn::fusedIcon) {
