@@ -773,8 +773,8 @@
     <string name="right_of_battery">Right of the battery</string>
     <string name="left_of_battery">Left of the battery</string>
     <string name="right_of_clock">Right of the clock</string>
-    <string name="battery_info_icons_after">Icons between it and the battery</string>
-    <string name="battery_info_icons_after_summary">0 is right next to the battery. Higher numbers move it further left</string>
+    <string name="battery_info_before_icon">Left of which icon</string>
+    <string name="battery_info_before_icon_summary">While that icon is not shown, the info stays where the icon would be</string>
     <string name="reverse_order">Reverse order</string>
     <string name="always_show_current_as_positive">Always show current as positive</string>
     <string name="current_scale_correction">Current value conversion</string>

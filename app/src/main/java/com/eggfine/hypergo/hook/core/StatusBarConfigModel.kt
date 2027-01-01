@@ -153,7 +153,8 @@ object PrefKeys {
     const val BATTERY_DETAIL_DUAL_ROW = "sb_bat_detail_dual_row"
     const val BATTERY_DETAIL_LEFT_SIDE = "sb_bat_detail_left"
     const val BATTERY_DETAIL_AFTER_CLOCK = "sb_bat_detail_clock"
-    const val BATTERY_DETAIL_ICONS_AFTER = "sb_bat_detail_icons_after" // 0..12
+    const val BATTERY_DETAIL_BEFORE_ICON = "sb_bat_detail_before_icon" // slot, or empty for the battery
+    const val BATTERY_DETAIL_ICONS_AFTER = "sb_bat_detail_icons_after" // 0..12, only from versions without the one above
     const val BATTERY_DETAIL_REVERSE = "sb_bat_detail_reverse"
     const val BATTERY_DETAIL_POSITIVE_CURRENT = "sb_bat_detail_pos_curr"
     const val BATTERY_DETAIL_CURRENT_RATIO = "sb_bat_detail_curr_ratio" // 0=auto, 1=mA, 2=uA(/1000)
@@ -433,6 +434,25 @@ object StatusBarCatalog {
         "no_sim"
     )
 
+    /** `config_statusBarIcons` of System UI, from the start to the end. The same in HyperOS 4.0.6 and 4.0.10. */
+    val systemIconOrder: List<String> = listOf(
+        "handle", "network_speed", "mute", "micphone", "headset", "mikey", "privacy_mode", "nfc", "gps", "missed_call",
+        "managed_profile", "second_space", "ime", "cast", "location", "stealth", "tty", "alarm_clock", "vpn", "ethernet",
+        "handle_battery", "bluetooth", "bluetooth_handsfree_battery", "hotspot", "sound_box_group", "stereo",
+        "sound_box_screen", "sound_box", "wireless_headset", "zen", "volume", "dist_compute", "camera", "glasses", "car", "tv",
+        "pc", "pad", "phone", "hd", "airplane", "mobile", "demo_mobile", "no_sim", "wifi", "demo_wifi"
+    )
+
+    /** What the hardware info can be put left of. Other icons are rare, or the system never shows them at the top right. */
+    val batteryDetailIcons: List<String> = listOf(
+        "network_speed", "location", "alarm_clock", "vpn", "bluetooth", "hotspot", "wireless_headset", "zen", "volume",
+        "airplane", "mobile", "wifi"
+    )
+
+    /** The name of one of [batteryDetailIcons], or of the battery for none. */
+    @StringRes
+    fun labelOfBatteryDetailIcon(slot: String): Int = allIconSlots.firstOrNull { it.slot == slot }?.labelRes ?: R.string.battery
+
     val defaultCompoundPriority: List<String> = listOf(
         "zen",
         "volume",
@@ -587,8 +607,8 @@ data class StatusBarConfig(
     val batteryDetailLeftSide: Boolean = false,
     /** On the other side of the status bar. [batteryDetailLeftSide] keeps its meaning wherever there is no clock. */
     val batteryDetailAfterClock: Boolean = false,
-    /** On the left side: how many icons stand between the text and the battery. */
-    val batteryDetailIconsAfter: Int = 0,
+    /** On the left side: the slot of the icon that the text stands before, or empty for right next to the battery. */
+    val batteryDetailBeforeIcon: String = "",
     val batteryDetailReverse: Boolean = false,
     val batteryDetailPositiveCurrent: Boolean = true,
     val batteryDetailCurrentRatio: Int = 0, // 0=auto, 1=raw(mA), 2=/1000(uA)
@@ -731,6 +751,29 @@ data class StatusBarConfig(
         batteryDetailLeftSide = if (place == BatteryDetailPlace.AFTER_CLOCK) batteryDetailLeftSide else place == BatteryDetailPlace.BEFORE_BATTERY
     )
 
+    /**
+     * The slots that come after the text on the left side of the battery. It stands before the first of them that has an
+     * icon to show, so it keeps its place while the chosen one is away. Without any, it is next to the battery.
+     */
+    val slotsAfterBatteryDetail: List<String> get() = iconPlaces.dropWhile { it != batteryDetailBeforeIcon }
+
+    /**
+     * For what older versions stored: [count] icons between the text and the battery, whichever were there. Only Wi-Fi and the
+     * mobile signal nearly always are, and with two SIM cards the signal is there twice, which makes up 1 to 3. More than 10 icons
+     * do not fit, so from there on the text was before all of them. What is between cannot be told, so it goes next to the battery.
+     */
+    private fun withIconsAfterBatteryDetail(count: Int): StatusBarConfig {
+        val icon = when (count) {
+            in 1..3 -> iconPlaces.filter { it in STEADY_ICONS && isAtTopRight(it) }.asReversed().getOrNull(minOf(count, 2) - 1)
+            in 10..Int.MAX_VALUE -> iconPlaces.first { it in StatusBarCatalog.batteryDetailIcons }
+            else -> null
+        }
+        return if (icon == null) this else copy(batteryDetailBeforeIcon = icon)
+    }
+
+    private fun isAtTopRight(slot: String): Boolean = slot !in hiddenStatusBarSlots && slot !in slotsInFusedIcon &&
+        (!dualRowEnabled || slot in dualRowLayout.iconSlots(RowZone.TOP_RIGHT))
+
     /** Whether the clock of the status bar has a style of its own. */
     val hasClockStyle: Boolean get() = clockEnabled && clockSegmentsEnabled
 
@@ -787,6 +830,22 @@ data class StatusBarConfig(
                 order.addAll(0, slots.take(split))
                 order.addAll(slots.drop(split + 1))
             }
+        }
+        order
+    }
+
+    /**
+     * All slots from the start to the end, whether or not they have an icon at the moment. `IconTunerAndOrderStrategy` sorts them
+     * like this, except that it can also put those without an icon first.
+     */
+    val iconPlaces: List<String> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        val chosen = if (hasIconOrder) effectiveIconOrder else emptyList()
+        val order = (chosen + (StatusBarCatalog.systemIconOrder - chosen.toSet())).toMutableList()
+        val wifi = order.indexOf("wifi")
+        val mobile = order.indexOf("mobile")
+        if (wifiSwapMobile && !dualRowEnabled) {
+            order[wifi] = "mobile"
+            order[mobile] = "wifi"
         }
         order
     }
@@ -950,7 +1009,7 @@ data class StatusBarConfig(
         editor.putBoolean(PrefKeys.BATTERY_DETAIL_DUAL_ROW, batteryDetailDualRow)
         editor.putBoolean(PrefKeys.BATTERY_DETAIL_LEFT_SIDE, batteryDetailLeftSide)
         editor.putBoolean(PrefKeys.BATTERY_DETAIL_AFTER_CLOCK, batteryDetailAfterClock)
-        editor.putInt(PrefKeys.BATTERY_DETAIL_ICONS_AFTER, batteryDetailIconsAfter)
+        editor.putString(PrefKeys.BATTERY_DETAIL_BEFORE_ICON, batteryDetailBeforeIcon)
         editor.putBoolean(PrefKeys.BATTERY_DETAIL_REVERSE, batteryDetailReverse)
         editor.putBoolean(PrefKeys.BATTERY_DETAIL_POSITIVE_CURRENT, batteryDetailPositiveCurrent)
         editor.putInt(PrefKeys.BATTERY_DETAIL_CURRENT_RATIO, batteryDetailCurrentRatio)
@@ -1026,6 +1085,8 @@ data class StatusBarConfig(
     }
 
     companion object {
+        private val STEADY_ICONS = setOf("wifi", "mobile")
+
         const val DEFAULT_CLOCK_SEGMENTS = "{HH:mm} | size=13 weight=600 br\n{M/d EEE} | size=8.5 weight=500"
         const val DEFAULT_DUAL_ROW_DISTANCE_DP = 19f
         const val MAX_NET_SPEED_THRESHOLD_KB = 2048
@@ -1048,6 +1109,7 @@ data class StatusBarConfig(
         fun fromPreferences(sp: SharedPreferences): StatusBarConfig {
             val defaultA = FiveGaStyle()
             val leftSlotsRaw = sp.getString(PrefKeys.LEFT_CONTAINER_SLOTS, null)
+            val beforeIcon = sp.getString(PrefKeys.BATTERY_DETAIL_BEFORE_ICON, null)
             return StatusBarConfig(
                 centerShadeClock = sp.getBoolean(PrefKeys.CENTER_SHADE_CLOCK, false),
                 centerShadeClockScale = sp.getFloat(PrefKeys.CENTER_SHADE_CLOCK_SCALE, 1f)
@@ -1169,7 +1231,7 @@ data class StatusBarConfig(
                 batteryDetailDualRow = sp.getBoolean(PrefKeys.BATTERY_DETAIL_DUAL_ROW, true),
                 batteryDetailLeftSide = sp.getBoolean(PrefKeys.BATTERY_DETAIL_LEFT_SIDE, false),
                 batteryDetailAfterClock = sp.getBoolean(PrefKeys.BATTERY_DETAIL_AFTER_CLOCK, false),
-                batteryDetailIconsAfter = sp.getInt(PrefKeys.BATTERY_DETAIL_ICONS_AFTER, 0).coerceIn(0, 12),
+                batteryDetailBeforeIcon = beforeIcon?.takeIf { it in StatusBarCatalog.batteryDetailIcons }.orEmpty(),
                 batteryDetailReverse = sp.getBoolean(PrefKeys.BATTERY_DETAIL_REVERSE, false),
                 batteryDetailPositiveCurrent = sp.getBoolean(PrefKeys.BATTERY_DETAIL_POSITIVE_CURRENT, true),
                 batteryDetailCurrentRatio = sp.getInt(PrefKeys.BATTERY_DETAIL_CURRENT_RATIO, 0).coerceIn(0, 2),
@@ -1243,7 +1305,9 @@ data class StatusBarConfig(
                 gestureDoubleTapAction = sp.getInt(PrefKeys.GESTURE_DOUBLE_TAP_ACTION, 0).coerceIn(0, 10),
 
                 regionSamplingMode = sp.getInt(PrefKeys.REGION_SAMPLING_MODE, 0).coerceIn(0, 2)
-            )
+            ).run {
+                if (beforeIcon == null) withIconsAfterBatteryDetail(sp.getInt(PrefKeys.BATTERY_DETAIL_ICONS_AFTER, 0)) else this
+            }
         }
     }
 }

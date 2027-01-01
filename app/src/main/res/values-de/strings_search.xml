@@ -39,6 +39,7 @@
     <string name="search_kw_bat_hide_chg">laden ladeblitz blitz akku batterie symbol prozentzeichen</string>
     <string name="search_kw_bat_detail">temperatur strom stromstärke leistung verbrauch watt w ma laden ladeinfo live akku batterie details</string>
     <string name="search_kw_battery_info_position">hardwareinfos temperatur platz links rechts vom akku neben uhr</string>
+    <string name="search_kw_battery_info_before_icon">hardwareinfos temperatur platz position symbole zwischen anzeige und akku neben wlan wi-fi signal symbol</string>
     <string name="search_kw_netspeed_en">datenrate netzwerkgeschwindigkeit internetgeschwindigkeit netzgeschwindigkeit verbindungsgeschwindigkeit speed einzeilig zweizeilig upload download getrennt aktualisierungsintervall einheit pfeile dreiecke kb mb</string>
     <string name="search_kw_netspeed_autohide">datenrate netzwerkgeschwindigkeit ausblenden niedrig langsam schwelle schwellenwert leerlauf automatisch</string>
     <string name="search_kw_notif_max_icons">benachrichtigungssymbole benachrichtigungen symbole limit anzahl maximum mehr zusammenfassen punkt</string>

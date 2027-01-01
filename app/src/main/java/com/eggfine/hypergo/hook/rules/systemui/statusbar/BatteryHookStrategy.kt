@@ -1223,8 +1223,9 @@ class BatteryHookStrategy : HookStrategy {
         // The container lays out nothing but its own children, so the text needs a reserved place.
         val padOuter = ReflectHelper.dpToPx(parent.context, 3f)
         val padInner = ReflectHelper.dpToPx(parent.context, 0.5f)
+        val after = sb.slotsAfterBatteryDetail
         if (sb.batteryDetailLeftSide) {
-            detailTv.setPaddingRelative(if (sb.batteryDetailIconsAfter > 0) padOuter else padInner, 0, padOuter, 0)
+            detailTv.setPaddingRelative(if (after.isNotEmpty()) padOuter else padInner, 0, padOuter, 0)
         } else {
             detailTv.setPaddingRelative(padOuter, 0, padInner, 0)
         }
@@ -1234,8 +1235,8 @@ class BatteryHookStrategy : HookStrategy {
             SystemIconExtras.Place.AFTER_BATTERY
         }
         SystemIconExtras.obtain(parent).run {
-            if (iconsAfter != sb.batteryDetailIconsAfter) {
-                iconsAfter = sb.batteryDetailIconsAfter
+            if (slotsAfter != after) {
+                slotsAfter = after
                 parent.requestLayout()
             }
             put(parent, DETAIL_VIEW_TAG, detailTv, place)

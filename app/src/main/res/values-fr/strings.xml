@@ -773,8 +773,8 @@
     <string name="right_of_battery">À droite de la batterie</string>
     <string name="left_of_battery">À gauche de la batterie</string>
     <string name="right_of_clock">À droite de l’horloge</string>
-    <string name="battery_info_icons_after">Icônes entre l’affichage et la batterie</string>
-    <string name="battery_info_icons_after_summary">0 correspond à juste à côté de la batterie. Plus le nombre est grand, plus l’affichage est à gauche</string>
+    <string name="battery_info_before_icon">À gauche de quelle icône</string>
+    <string name="battery_info_before_icon_summary">Quand cette icône n’est pas affichée, l’affichage reste à sa place</string>
     <string name="reverse_order">Inverser l’ordre</string>
     <string name="always_show_current_as_positive">Toujours afficher un courant positif</string>
     <string name="current_scale_correction">Conversion de la valeur du courant</string>

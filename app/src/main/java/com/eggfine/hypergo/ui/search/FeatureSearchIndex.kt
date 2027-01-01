@@ -1004,6 +1004,12 @@ object FeatureSearchIndex {
             targetPage = HyperGoSubPage.BATTERY_INFO
         ),
         SearchableFeature(
+            id = "battery_info_before_icon",
+            titleRes = R.string.battery_info_before_icon,
+            keywordsRes = R.string.search_kw_battery_info_before_icon,
+            targetPage = HyperGoSubPage.BATTERY_INFO
+        ),
+        SearchableFeature(
             id = "battery_info_reverse_order",
             titleRes = R.string.reverse_order,
             targetPage = HyperGoSubPage.BATTERY_INFO,

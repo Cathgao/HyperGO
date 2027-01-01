@@ -773,8 +773,8 @@
     <string name="right_of_battery">بعد البطارية</string>
     <string name="left_of_battery">قبل البطارية</string>
     <string name="right_of_clock">بعد الساعة</string>
-    <string name="battery_info_icons_after">عدد الأيقونات بينها وبين البطارية</string>
-    <string name="battery_info_icons_after_summary">0 يعني بجوار البطارية مباشرة. كلما زاد الرقم ابتعدت عنها</string>
+    <string name="battery_info_before_icon">الأيقونة التي تظهر المعلومات قبلها</string>
+    <string name="battery_info_before_icon_summary">عندما لا تظهر هذه الأيقونة، تبقى المعلومات في مكانها</string>
     <string name="reverse_order">ترتيب معكوس</string>
     <string name="always_show_current_as_positive">إظهار التيار موجبًا دائمًا</string>
     <string name="current_scale_correction">تحويل قيمة التيار</string>
