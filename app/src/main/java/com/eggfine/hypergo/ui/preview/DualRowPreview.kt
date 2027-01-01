@@ -72,7 +72,7 @@ internal fun DualRowZone(
             val place = when {
                 item.isAtBattery() -> Modifier.layoutId(RowShare.KEPT)
                 // Here a text is cut off where the space ends.
-                zone == RowZone.TOP_LEFT -> Modifier.layoutId(RowShare.SHRINKS)
+                zone == RowZone.TOP_LEFT -> Modifier.layoutId(RowShare.SHRINKS).clipAtSides()
                 else -> Modifier
             }
             if (showDetail && item == detailBefore) TrueBatteryDetailLabel(config, snapshot, color, scale, remoteVer)

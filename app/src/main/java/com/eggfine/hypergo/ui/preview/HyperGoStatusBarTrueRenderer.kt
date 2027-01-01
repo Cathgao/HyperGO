@@ -73,7 +73,7 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 /** Notifications in two lines reach from the first row into the second, and a large icon out of its row. */
-private fun Modifier.clipAtSides() = drawWithContent { clipRect(top = -size.height, bottom = size.height * 2f) { this@drawWithContent.drawContent() } }
+internal fun Modifier.clipAtSides() = drawWithContent { clipRect(top = -size.height, bottom = size.height * 2f) { this@drawWithContent.drawContent() } }
 
 /**
  * Both ends of the status bar as it is set up now, without the camera between them. Shrinks until
