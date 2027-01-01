@@ -198,6 +198,7 @@ class SettingContractTest {
             "sb_mobile_type_font_weight" to 500,
             "sb_left_container_slots" to "alarm_clock,zen",
             "sb_icon_hide_sb" to "wifi",
+            "sb_bat_detail_before_icon" to "wifi",
             "sb_icon_hide_cc" to "wifi",
             "mkt_hidden_tabs" to "game",
             "ncc_cc_layout" to CcLayout.STOCK.encode(),
@@ -218,7 +219,8 @@ class SettingContractTest {
 
         /** What only older versions of HyperGO stored. */
         val ONLY_READ = mapOf(
-            "mdev_title_gradient" to "became the effect of the title in mdev_look"
+            "mdev_title_gradient" to "became the effect of the title in mdev_look",
+            "sb_bat_detail_icons_after" to "a number of icons, which became the icon in sb_bat_detail_before_icon"
         )
 
         /** Properties of the settings that nobody can change. */
@@ -253,9 +255,6 @@ class SettingContractTest {
             ),
             HyperGoSubPage.NETWORK_TYPE to listOf(
                 R.string.five_ga_size, R.string.five_ga_width, R.string.five_ga_lift, R.string.five_ga_spacing
-            ),
-            HyperGoSubPage.BATTERY_INFO to listOf(
-                R.string.battery_info_icons_after
             ),
             HyperGoSubPage.HYPERISLAND to listOf(
                 R.string.island_tap_feedback

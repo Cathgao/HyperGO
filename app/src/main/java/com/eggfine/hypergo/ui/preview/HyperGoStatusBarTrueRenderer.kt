@@ -1615,7 +1615,7 @@ private fun EndIcons(config: StatusBarConfig, now: StatusBarNow, color: Color, s
         buildEffectiveRightOrder(config, now.showWifi, hiddenBySystem)
     }
     val shownIcons = rightOrder.filter { it != "network_speed" || config.netSpeedEnabled }.filter { it != "mobile" || now.showMobile }
-    val detailAt = SystemIconExtras.firstAfter(shownIcons.size, config.batteryDetailIconsAfter)
+    val detailAt = SystemIconExtras.placeAmong(shownIcons, config.slotsAfterBatteryDetail)
     val detail: @Composable () -> Unit = {
         if (config.showsBatteryDetail(BatteryDetailPlace.BEFORE_BATTERY)) {
             TrueBatteryDetailLabel(config = config, snapshot = now.battery, color = color, scale = scale, remoteVer = now.remoteVer)
@@ -2209,8 +2209,8 @@ private fun DualRowZone(
         horizontalArrangement = Arrangement.spacedBy(with(density) { (config.dualRowItemGapDp.dp.toPx() * scale).toDp() })
     ) {
         // The text goes with the battery, and in its zone it can stand before some of the icons.
-        val shownIcons = layout.items(zone).filter {
-            it is RowItem.Icon && it.slot !in config.hiddenStatusBarSlots && it.slot !in config.slotsInFusedIcon && when (it.slot) {
+        val shownIcons = layout.items(zone).filterIsInstance<RowItem.Icon>().filter {
+            it.slot !in config.hiddenStatusBarSlots && it.slot !in config.slotsInFusedIcon && when (it.slot) {
                 "network_speed" -> config.netSpeedEnabled
                 "wifi" -> showWifi
                 "mobile" -> showMobile
@@ -2219,8 +2219,8 @@ private fun DualRowZone(
         }
         val showDetail = config.showsBatteryDetail(BatteryDetailPlace.BEFORE_BATTERY) && zone.isTop && !config.isFusedIconHigh &&
             RowItem.Battery in layout.items(zone)
-        val detailBefore = shownIcons.getOrNull(SystemIconExtras.firstAfter(shownIcons.size, config.batteryDetailIconsAfter))
-            ?: RowItem.Battery
+        val shownSlots = shownIcons.map { if (it.slot == RowItem.Icon.OTHERS) SAMPLE_OTHER_SLOT else it.slot }
+        val detailBefore = shownIcons.getOrNull(SystemIconExtras.placeAmong(shownSlots, config.slotsAfterBatteryDetail)) ?: RowItem.Battery
         for (item in layout.items(zone)) {
             if (showDetail && item == detailBefore) TrueBatteryDetailLabel(config, snapshot, color, scale, remoteVer)
             when (item) {
@@ -2278,13 +2278,15 @@ private fun DualRowZone(
                             remoteVer = remoteVer, allowMobileType = allowMobileType
                         )
                     }
-                    RowItem.Icon.OTHERS -> TrueSystemStatusSlotIcon(slot = "alarm_clock", color = color, scale = scale)
+                    RowItem.Icon.OTHERS -> TrueSystemStatusSlotIcon(slot = SAMPLE_OTHER_SLOT, color = color, scale = scale)
                     else -> TrueSystemStatusSlotIcon(slot = item.slot, color = color, scale = scale)
                 }
             }
         }
     }
 }
+
+private const val SAMPLE_OTHER_SLOT = "alarm_clock"
 
 private val SAMPLE_NOTIFICATION_COLORS = listOf(Color(0xFF34C759), Color(0xFF3482FF), Color(0xFFFF9500))
 

@@ -765,8 +765,8 @@
     <string name="right_of_battery">Rechts vom Akku</string>
     <string name="left_of_battery">Links vom Akku</string>
     <string name="right_of_clock">Rechts von der Uhr</string>
-    <string name="battery_info_icons_after">Symbole zwischen Anzeige und Akku</string>
-    <string name="battery_info_icons_after_summary">0 ist direkt neben dem Akku. Höhere Werte rücken die Anzeige weiter nach links</string>
+    <string name="battery_info_before_icon">Links von welchem Symbol</string>
+    <string name="battery_info_before_icon_summary">Wird das Symbol nicht angezeigt, bleibt die Anzeige an dessen Stelle</string>
     <string name="reverse_order">Umgekehrte Reihenfolge</string>
     <string name="always_show_current_as_positive">Stromstärke immer positiv anzeigen</string>
     <string name="current_scale_correction">Umrechnung der Stromstärke</string>
