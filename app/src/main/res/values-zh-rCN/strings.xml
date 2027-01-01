@@ -2711,6 +2711,8 @@
     <string name="rule_battery_status_bar">现在的「%1$s」用不到它，只影响状态栏</string>
     <string name="rule_centered_date">已经填了「%1$s」，通知中心以它为准</string>
     <string name="rule_icon_off">「显示的图标」里的「%1$s」关着，这里的设置看不到效果。打开它后自动恢复</string>
+    <string name="rule_icon_off_grey">「显示的图标」里的「%1$s」关着，这一页变灰的设置看不到效果。打开它后自动恢复</string>
     <string name="rule_icon_off_status_bar">「显示的图标」里的「%1$s」在状态栏关着，这里只影响控制中心</string>
+    <string name="rule_icon_off_status_bar_except">「显示的图标」里的「%1$s」在状态栏关着，这一页只影响控制中心，以下除外：%2$s</string>
     <string name="font_weight_elsewhere">在「%1$s」里调整</string>
 </resources>

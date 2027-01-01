@@ -2711,6 +2711,8 @@
     <string name="rule_battery_status_bar">The present “%1$s” has no use for this, so it only changes the status bar</string>
     <string name="rule_centered_date">“%1$s” is filled in and is what the notification shade shows</string>
     <string name="rule_icon_off">“%1$s” is off under “Visible icons”, so this has no visible effect. It works again once the icon is on.</string>
+    <string name="rule_icon_off_grey">“%1$s” is off under “Visible icons”, so the greyed out settings on this page have no visible effect. They work again once the icon is on.</string>
     <string name="rule_icon_off_status_bar">“%1$s” is off for the status bar under “Visible icons”, so this only changes Control Center</string>
+    <string name="rule_icon_off_status_bar_except">“%1$s” is off for the status bar under “Visible icons”, so this page only changes Control Center, except for: %2$s</string>
     <string name="font_weight_elsewhere">Set under “%1$s”</string>
 </resources>

@@ -157,7 +157,7 @@ class ShadeCardsStrategy : HookStrategy {
                 val context = chain.getArg(1) as? Context ?: return@follow
                 val isBlurred = "Normal" !in name
                 dropsIn(card, false)
-                if (isOn && ShadeCards.isPainted(isBlurred, isLocked(card))) paint(card, context, isBlurred) else giveBack(card)
+                if (isOn && ShadeCards.isPainted(isBlurred, isLocked(card), isFocus(card))) paint(card, context, isBlurred) else giveBack(card)
             }
         }
         for (name in listOf(
@@ -178,6 +178,14 @@ class ShadeCardsStrategy : HookStrategy {
                 giveBack(card)
             }
         }
+        // On the way to the always-on display HyperOS brings the glass back by itself, without any of these effects.
+        ReflectHelper.loadClassOrNull(classLoader, "$ROW.ExpandableNotificationRowInjector\$MiuiRowFullAodListener", module)?.let { listener ->
+            ReflectHelper.findMethodByNameOrR8(listener, "updateFullAodAnimState", 14)?.let { method ->
+                ReflectHelper.hookBefore(module, "${id}_always_on", method) { chain ->
+                    if (blurred.isNotEmpty()) ReflectHelper.getFieldValue<View>(ReflectHelper.getFieldValue<Any>(chain.thisObject, "this\$0"), "view")?.let(::giveBack)
+                }?.let(handles::add)
+            }
+        }
         // Without blur the effect stays the same when the lock screen comes and goes.
         val row = rows ?: return
         ReflectHelper.findMethodExactOrR8(row, "setOnKeyguard", Boolean::class.javaPrimitiveType!!)?.let { method ->
@@ -193,13 +201,15 @@ class ShadeCardsStrategy : HookStrategy {
 
     private fun isLocked(card: View?) = ReflectHelper.getFieldValue<Boolean>(card, "mOnKeyguard") == true
 
+    private fun isFocus(card: View) =
+        ReflectHelper.getFieldValue<Boolean>(ReflectHelper.getFieldValue<Any>(ReflectHelper.invokeMethod(card, "getEntry"), "mSbn"), "mIsFocusNotification") == true
+
     private fun groundOf(card: View) = ReflectHelper.invokeMethod(ReflectHelper.invokeMethod(card, "getInjector"), "getBackgroundNormal") as? View
 
     /** Lets HyperOS paint [card] once more, and [paint] after it, unless the card has one of the looks that stay. */
     private fun paintAgain(card: View, isPlainOnly: Boolean = false) {
         if (card in headsUp || ReflectHelper.invokeMethod(card, "isHeadsUpState") == true) return
-        val note = ReflectHelper.getFieldValue<Any>(ReflectHelper.invokeMethod(card, "getEntry"), "mSbn") ?: return
-        if (ReflectHelper.getFieldValue<Boolean>(note, "mIsFocusNotification") == true) return
+        if (isFocus(card)) return
         val state = ReflectHelper.getFieldValue<Any>(ReflectHelper.invokeMethod(card, "getInjector"), "notificationMaterialStateInteractor") ?: return
         val material = ReflectHelper.getFieldValue<Enum<*>>(state, "materialType") ?: return
         val isBlurred = material.ordinal != 0
@@ -269,7 +279,10 @@ class ShadeCardsStrategy : HookStrategy {
             }
         }
         val view = expandables ?: return
-        for (made in ReflectHelper.findConstructors(view)) follow(handles, "card_made", made) { it, _ -> if (isOn && it is View) round(it) }
+        // Cards are made on other threads too, where the one that is made cannot have dropped in yet.
+        for (made in ReflectHelper.findConstructors(view)) follow(handles, "card_made", made) { it, _ ->
+            if (isOn && it is View) ReflectHelper.setFieldValue(it, "mBgRadius", it.resources.px(ShadeCards.CORNER).toFloat())
+        }
         follow(handles, "card_changed", ReflectHelper.findMethodExactOrR8(view, "onConfigurationChanged", Configuration::class.java)) { it, _ -> if (isOn && it is View) round(it) }
     }
 

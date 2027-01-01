@@ -2711,6 +2711,8 @@
     <string name="rule_battery_status_bar">현재 ‘%1$s’에서는 쓰이지 않아 상태 표시줄에만 적용됩니다</string>
     <string name="rule_centered_date">‘%1$s’이(가) 입력되어 있어 알림창에는 그 값이 표시됩니다</string>
     <string name="rule_icon_off">‘표시되는 아이콘’에서 ‘%1$s’이(가) 꺼져 있어 여기의 설정이 보이지 않습니다. 켜면 다시 적용됩니다</string>
+    <string name="rule_icon_off_grey">‘표시되는 아이콘’에서 ‘%1$s’이(가) 꺼져 있어 이 페이지에서 흐리게 표시된 설정은 효과가 보이지 않습니다. 켜면 다시 적용됩니다</string>
     <string name="rule_icon_off_status_bar">‘표시되는 아이콘’에서 상태 표시줄의 ‘%1$s’이(가) 꺼져 있어 제어 센터에만 적용됩니다</string>
+    <string name="rule_icon_off_status_bar_except">‘표시되는 아이콘’에서 상태 표시줄의 ‘%1$s’이(가) 꺼져 있어 이 페이지는 제어 센터에만 적용됩니다. 예외: %2$s</string>
     <string name="font_weight_elsewhere">‘%1$s’에서 조정합니다</string>
 </resources>

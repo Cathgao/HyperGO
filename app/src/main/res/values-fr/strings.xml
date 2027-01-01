@@ -2711,6 +2711,8 @@
     <string name="rule_battery_status_bar">Le réglage actuel de « %1$s » ne s’en sert pas : ceci ne change que la barre d’état</string>
     <string name="rule_centered_date">« %1$s » est rempli : c’est lui qu’affiche le volet de notifications</string>
     <string name="rule_icon_off">« %1$s » est désactivé dans « Icônes affichées » : ceci n’a donc aucun effet visible. Tout revient dès que l’icône est activée.</string>
+    <string name="rule_icon_off_grey">« %1$s » est désactivé dans « Icônes affichées » : les réglages grisés de cette page n’ont donc aucun effet visible. Tout revient dès que l’icône est activée.</string>
     <string name="rule_icon_off_status_bar">« %1$s » est désactivé pour la barre d’état dans « Icônes affichées » : ceci ne change donc que le centre de contrôle</string>
+    <string name="rule_icon_off_status_bar_except">« %1$s » est désactivé pour la barre d’état dans « Icônes affichées » : cette page ne change donc que le centre de contrôle, sauf : %2$s</string>
     <string name="font_weight_elsewhere">Se règle dans « %1$s »</string>
 </resources>
