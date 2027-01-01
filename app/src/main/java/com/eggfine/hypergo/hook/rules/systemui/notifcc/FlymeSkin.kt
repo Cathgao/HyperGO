@@ -239,8 +239,9 @@ internal class FlymeSkin(
 }
 
 /** The colours of Flyme for the day and for the night. */
-internal class FlymeColors(context: Context) {
-    val dark = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+internal class FlymeColors(val dark: Boolean) {
+    constructor(context: Context) :
+        this(context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES)
 
     private fun pick(light: Long, night: Long) = (if (dark) night else light).toInt()
 

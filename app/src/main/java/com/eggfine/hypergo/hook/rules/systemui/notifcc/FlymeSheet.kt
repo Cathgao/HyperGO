@@ -32,7 +32,7 @@ import kotlin.math.min
  *
  * HyperOS keeps its panel, what is listed in it and what a tap does, and only gets another look, another size and another
  * pace. The rows of the first three are dressed by [FlymeSheetList]. What another tile lists, like the speeds of the fan, is
- * as HyperOS made it, and so is the height of its sheet.
+ * as HyperOS made it, and so is the height of its sheet, which is dark by day as well.
  *
  * Sizes, colours and times are those of `CustomTileDialog` in the firmware of the Meizu 22. Read in the plugin 18.3.2.57.0
  * (HyperOS 4.0.6) and 18.3.2.91.0 (4.0.10), which are the same here.
@@ -150,6 +150,15 @@ internal class FlymeSheets(private val skin: FlymeSkin) {
         /** A tile whose list and whose name are those of HyperOS */
         const val OTHER = ""
 
+        /**
+         * HyperOS has dark panels by day as well, and what it lists on them is white. Only the lists that [FlymeSheetList]
+         * dresses can be read on the light sheet of Flyme, so that every other one gets the sheet of the night.
+         */
+        fun colors(spec: String, now: FlymeColors): FlymeColors = if (spec == OTHER && !now.dark) FlymeColors(true) else now
+
+        /** What is behind the sheet is lighter by day, and would show through the one of the night. */
+        fun ground(spec: String, now: FlymeColors): Int = if (spec == OTHER && !now.dark) 0xF01A1A1A.toInt() else now.sheet
+
         /** The fields of the animator, in the order of [SheetMotion] */
         private val PARTS = listOf("position", "size", "color", "fromContentColor", "toContentColor")
     }
@@ -262,14 +271,15 @@ private class FlymeSheet(
         this.spec = spec
         isDressed = true
         emptySince = -1L
-        val colors = FlymeColors(context)
+        val now = FlymeColors(context)
+        val colors = FlymeSheets.colors(spec, now)
         val screen = box.rootView
         val metrics = context.resources.displayMetrics
         val (width, height) = SheetMotion.size(
             screen.width.takeIf { it > 0 } ?: metrics.widthPixels, screen.height.takeIf { it > 0 } ?: metrics.heightPixels, look.dp(1f)
         )
         skin.plain(box)
-        box.background = FlymeDraw.ground(colors.sheet, look.dp(CORNER))
+        box.background = FlymeDraw.ground(FlymeSheets.ground(spec, now), look.dp(CORNER))
         ReflectHelper.invokeMethod(panel, "setContentBgRadius", look.dp(CORNER))
         (box.layoutParams as? ViewGroup.MarginLayoutParams)?.let {
             it.width = width

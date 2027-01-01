@@ -81,6 +81,45 @@ class FlymeSheetTest {
         assertEquals("or as high as what is in it", -2, SheetMotion.height(FlymeSheets.OTHER, -2, 1536))
     }
 
+    /** [over] as it is seen on [under], which nothing shows through. */
+    private fun mix(over: Int, under: Int): Int {
+        val part = (over ushr 24) / 255f
+        return listOf(16, 8, 0).fold(255) { all, at -> all shl 8 or ((over shr at and 255) * part + (under shr at and 255) * (1 - part)).toInt() }
+    }
+
+    private fun contrast(one: Int, other: Int): Double {
+        fun light(argb: Int) = listOf(16 to .2126, 8 to .7152, 0 to .0722).sumOf { (at, part) ->
+            val it = (argb shr at and 255) / 255.0
+            part * if (it <= .04045) it / 12.92 else Math.pow((it + .055) / 1.055, 2.4)
+        }
+        val (dark, bright) = listOf(light(one), light(other)).sorted()
+        return (bright + .05) / (dark + .05)
+    }
+
+    /** HyperOS writes in white on all of its panels, by day as well. */
+    @Test
+    fun `what HyperOS lists can be read by day and by night`() {
+        for (isNight in listOf(false, true)) {
+            val now = FlymeColors(isNight)
+            val colors = FlymeSheets.colors(FlymeSheets.OTHER, now)
+            val sheet = mix(FlymeSheets.ground(FlymeSheets.OTHER, now), if (isNight) 0xFF4D4D4D.toInt() else 0xFFCCCCCC.toInt())
+            val foot = mix(colors.foot, sheet)
+            val row = mix(0x0FFFFFFF, sheet)
+            assertTrue("a row", contrast(-1, row) > 7 && contrast(mix(0x99FFFFFF.toInt(), row), row) > 4.5)
+            assertTrue("the title", contrast(mix(colors.label, sheet), sheet) > 7)
+            assertTrue("the button ${contrast(colors.discOn, foot)}", contrast(colors.discOn, foot) > 2.8)
+        }
+    }
+
+    @Test
+    fun `the lists of Flyme go with the day`() {
+        for (spec in listOf("wifi", "cell", "bt")) for (isNight in listOf(false, true)) {
+            val now = FlymeColors(isNight)
+            assertEquals(now, FlymeSheets.colors(spec, now))
+            assertEquals(now.sheet, FlymeSheets.ground(spec, now))
+        }
+    }
+
     @Test
     fun `the ring goes on without a jump`() {
         val (start, sweep) = FlymeRing.arc(0f)

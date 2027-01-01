@@ -31,6 +31,7 @@ import java.util.WeakHashMap
 internal class FlymeTiles(private val skin: FlymeSkin) {
     /** Every small tile of the panel */
     private val tiles: MutableSet<View> = Collections.newSetFromMap(WeakHashMap())
+    private val badges = FlymeBadges(::mark, ::unmark)
 
     fun install(handles: MutableList<XposedInterface.HookHandle>) {
         val tile = ReflectHelper.loadClassOrNull(skin.loader, "miui.systemui.controlcenter.qs.tileview.QSTileItemView", skin.module) ?: return
@@ -95,7 +96,10 @@ internal class FlymeTiles(private val skin: FlymeSkin) {
         }
         val worn = FlymeFace.of(view)
         try {
-            if (!wanted(view)) {
+            val isWanted = wanted(view)
+            // A view that showed a tile to be added may be used again for one of the panel, of which nothing is known yet.
+            if (!isWanted || edit(view) == FlymeFace.Edit.NOT) badges.sync(view, FlymeFace.Edit.NOT)
+            if (!isWanted) {
                 if (worn != null) undress(view, worn)
                 return
             }
@@ -138,25 +142,31 @@ internal class FlymeTiles(private val skin: FlymeSkin) {
         size(view, height)
         size(face, height - 2 * margin)
         val edit = edit(view)
-        badge(view, edit, margin)
+        badges.sync(view, edit)
         val isOther = (face.edit == FlymeFace.Edit.NOT) != (edit == FlymeFace.Edit.NOT)
         face.show(states, edit, animate && view.isShown)
         if (isOther) ReflectHelper.invokeMethod(holder(view), "setScaleFactor", press(view))
     }
 
+    private fun badge(view: View) = ReflectHelper.getFieldValue<ImageView>(ReflectHelper.invokeMethod(view, "getBinding"), "mark")
+
     /** HyperOS shows and hides it, and puts its own picture back whenever the tile goes from one list to the other. */
-    private fun badge(view: View, edit: FlymeFace.Edit, margin: Int) {
-        val mark = ReflectHelper.getFieldValue<ImageView>(ReflectHelper.invokeMethod(view, "getBinding"), "mark") ?: return
+    private fun mark(view: View, isAdded: Boolean) {
+        val mark = badge(view) ?: return
         val look = PanelLook(view.context)
-        val old = mark.drawable as? FlymeBadge
-        if (edit != FlymeFace.Edit.NOT) {
-            val isAdded = edit == FlymeFace.Edit.ADDED
-            if (old?.isAdded != isAdded) mark.setImageDrawable(FlymeBadge(isAdded))
-            place(mark, look.dp(FlymeBadge.SIDE).toInt(), margin - look.dp(FlymeBadge.BEYOND).toInt())
-        } else if (old != null) {
-            look.drawable(if (old.isAdded) "ic_qs_tile_mark_remove" else "ic_qs_tile_mark_add")?.let(mark::setImageDrawable)
-            place(mark, look.size("qs_tile_item_edit_mark_size", 26f).toInt(), look.size("qs_tile_item_edit_margin", 3.67f).toInt())
+        if ((mark.drawable as? FlymeBadge)?.isAdded != isAdded) mark.setImageDrawable(FlymeBadge(isAdded))
+        val margin = look.size("control_center_universal_margin", 7f).toInt()
+        place(mark, look.dp(FlymeBadge.SIDE).toInt(), margin - look.dp(FlymeBadge.BEYOND).toInt())
+    }
+
+    /** The picture may be that of HyperOS again by now, but the size and the place are not. */
+    private fun unmark(view: View) {
+        val mark = badge(view) ?: return
+        val look = PanelLook(view.context)
+        (mark.drawable as? FlymeBadge)?.let { ours ->
+            look.drawable(if (ours.isAdded) "ic_qs_tile_mark_remove" else "ic_qs_tile_mark_add")?.let(mark::setImageDrawable)
         }
+        place(mark, look.size("qs_tile_item_edit_mark_size", 26f).toInt(), look.size("qs_tile_item_edit_margin", 3.67f).toInt())
     }
 
     private fun place(mark: View, side: Int, margin: Int) {
@@ -179,7 +189,7 @@ internal class FlymeTiles(private val skin: FlymeSkin) {
     private fun undress(view: View, face: FlymeFace) {
         (view as ViewGroup).removeView(face)
         parts(view).first?.alpha = 1f
-        badge(view, FlymeFace.Edit.NOT, 0)
+        badges.sync(view, FlymeFace.Edit.NOT)
         // The name and the height, as the mode and the style of HyperOS want them.
         ReflectHelper.invokeMethod(view, "changeExpand")
         ReflectHelper.invokeMethod(holder(view), "setScaleFactor", PanelLook(view.context).size("scale_factor", 13f))
@@ -194,6 +204,19 @@ internal class FlymeTiles(private val skin: FlymeSkin) {
 
         /** Drawn as nothing. A view with an alpha of 0 is not there for TalkBack. */
         const val HIDDEN = .003f
+    }
+}
+
+/** Remembers of which tiles the badge was changed, as neither the tile nor the badge itself tells for sure. */
+internal class FlymeBadges<T : Any>(private val mark: (T, isAdded: Boolean) -> Unit, private val unmark: (T) -> Unit) {
+    private val marked: MutableSet<T> = Collections.newSetFromMap(WeakHashMap())
+
+    fun sync(tile: T, edit: FlymeFace.Edit) {
+        if (edit != FlymeFace.Edit.NOT) {
+            // First of all, as it may fail half way.
+            marked += tile
+            mark(tile, edit == FlymeFace.Edit.ADDED)
+        } else if (marked.remove(tile)) unmark(tile)
     }
 }
 

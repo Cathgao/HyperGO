@@ -15,6 +15,7 @@ import android.widget.TextView
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import io.github.libxposed.api.XposedInterface
 import java.lang.ref.WeakReference
+import java.util.WeakHashMap
 import kotlin.math.ceil
 
 /**
@@ -28,6 +29,9 @@ import kotlin.math.ceil
 internal class FlymeEditor(private val skin: FlymeSkin) {
     /** `CustomizeHeaderController`, once it was dressed */
     private var dressed = WeakReference<Any?>(null)
+
+    /** The room between the lines of the title, which no text appearance brings back */
+    private val lines = FlymeKept<TextView, Pair<Float, Float>>(0f to 1f)
 
     fun install(handles: MutableList<XposedInterface.HookHandle>) {
         val owner = ReflectHelper.loadClassOrNull(skin.loader, FlymeSkin.PANEL + "header.CustomizeHeaderController", skin.module)
@@ -66,6 +70,7 @@ internal class FlymeEditor(private val skin: FlymeSkin) {
         box.setPadding(side, box.paddingTop, side, box.paddingBottom)
         skin.word("edit")?.let(title::setText)
         title.setTextSize(TypedValue.COMPLEX_UNIT_PX, look.dp(20f))
+        lines.keep(title, title.lineSpacingExtra to title.lineSpacingMultiplier)
         title.setLineSpacing(0f, 1f)
         title.typeface = FlymeDraw.weight(500)
         title.setTextColor(ink)
@@ -83,12 +88,26 @@ internal class FlymeEditor(private val skin: FlymeSkin) {
         box.setPadding(side, box.paddingTop, side, box.paddingBottom)
         look.text("qs_customize_header_title").takeIf { it.isNotBlank() }?.let(title::setText)
         look.style("TextAppearance.Header.Title").takeIf { it != 0 }?.let(title::setTextAppearance)
+        lines.take(title)?.let { (extra, factor) -> title.setLineSpacing(extra, factor) }
         button.scaleType = ImageView.ScaleType.FIT_CENTER
         button.setImageDrawable(look.drawable("ic_header_edit_mode_complete"))
         button.background = look.drawable("ic_header_edit_mode_complete_background")
         // Its material, which needs more than a picture
         ReflectHelper.invokeMethod(controller, "updateBlendStyle", true)
     }
+}
+
+/** What something of HyperOS was like before it became [ours], for as long as the view is there. */
+internal class FlymeKept<K : Any, V>(private val ours: V) {
+    private val kept = WeakHashMap<K, V>()
+
+    /** Called before each change. What is ours already says nothing about how it was. */
+    fun keep(key: K, now: V) {
+        if (now != ours) kept[key] = now
+    }
+
+    /** How it was, if that is not how it is. */
+    fun take(key: K): V? = kept.remove(key)
 }
 
 /** A word on a light ground with round ends, as on the button that ends the editing. */
