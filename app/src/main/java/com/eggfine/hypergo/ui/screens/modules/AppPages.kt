@@ -158,6 +158,7 @@ fun PackageInstallerPage(
                 HyperGoDivider()
                 HyperGoSwitchItem(
                     title = stringResource(R.string.treat_every_install_as_system_app),
+                    summary = stringResource(R.string.treat_every_install_as_system_app_summary),
                     checked = config.packageInstaller.treatAllAsSystemApp,
                     onCheckedChange = { v -> onUpdate.packageInstaller { it.copy(treatAllAsSystemApp = v) } }
                 )

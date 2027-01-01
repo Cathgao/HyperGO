@@ -7,7 +7,6 @@
     <string name="cancel">Annuler</string>
     <string name="restart_confirm_message">Exécuter « %1$s » maintenant ? Les données non enregistrées des autres applis risquent d’être perdues.</string>
     <string name="run_now">Exécuter</string>
-    <string name="reset_page_title">Réinitialiser cette page</string>
     <string name="reset_page_message">Toutes les options de la page « %1$s » reviendront à leur valeur par défaut.</string>
     <string name="restore_defaults">Rétablir par défaut</string>
     <string name="root_manager">Gestionnaire root</string>
@@ -338,7 +337,6 @@
     <string name="quick_restart">Redémarrer applis et téléphone</string>
     <string name="presets">Préréglages</string>
     <string name="back">Retour</string>
-    <string name="reset_page">Réinitialiser cette page</string>
     <string name="search_features_and_settings">Rechercher un paramètre</string>
     <string name="clear">Effacer</string>
     <string name="ok">OK</string>
@@ -574,6 +572,11 @@
     <string name="clock_segments">Personnaliser chaque partie</string>
     <string name="clock_segments_summary">Chaque partie a sa taille, sa graisse, sa couleur, sa position et son fond</string>
     <string name="segment_empty">(vide)</string>
+    <string name="segment_unknown">Variable inconnue</string>
+    <string name="segment_names_and">%1$s et %2$s</string>
+    <string name="segment_line">Ligne %1$d</string>
+    <string name="segment_size">Taille %1$s</string>
+    <string name="segment_bold">Gras</string>
     <string name="segment_add">Ajouter une partie</string>
     <string name="segment_order">Modifier l’ordre</string>
     <string name="segment_edit">Modifier la partie</string>
@@ -611,10 +614,18 @@
     <string name="segment_error_value">Ligne %1$d : valeur incorrecte dans %2$s</string>
     <string name="segment_error_token">Ligne %1$d : %2$s n’est pas reconnu</string>
     <string name="token_time">Heure</string>
+    <string name="token_hour">Heures</string>
+    <string name="token_minute">Minutes</string>
     <string name="token_seconds">Secondes</string>
     <string name="token_period">AM/PM</string>
     <string name="token_date">Date</string>
+    <string name="token_year">Année</string>
+    <string name="token_month">Mois</string>
+    <string name="token_day">Jour du mois</string>
     <string name="token_weekday">Jour</string>
+    <string name="token_day_of_year">Jour de l’année</string>
+    <string name="token_week">Numéro de semaine</string>
+    <string name="token_time_zone">Fuseau horaire</string>
     <string name="token_lunar">Date lunaire</string>
     <string name="token_lunar_day">Jour lunaire</string>
     <string name="token_lunar_year">Année lunaire</string>
@@ -634,6 +645,10 @@
     <string name="token_days_mid_autumn">Jours avant la mi-automne</string>
     <string name="token_days_national_day">Jours avant le 1er octobre</string>
     <string name="token_days_new_year">Jours avant le Nouvel An</string>
+    <string name="token_days_new_year_eve">Jours avant la veille du Nouvel An lunaire</string>
+    <string name="token_days_until">Jours avant le %1$s</string>
+    <string name="token_days_until_lunar">Jours avant le %1$s lunaire</string>
+    <string name="token_days">Compte à rebours en jours</string>
     <string name="down_dp">%1$s dp plus bas</string>
     <string name="up_dp">%1$s dp plus haut</string>
     <string name="outward_dp">%1$s dp vers l’extérieur</string>
@@ -884,6 +899,7 @@
     <string name="fast_install_by_faking_offline">Bloquer l’accès Internet de l’installateur</string>
     <string name="fast_install_by_faking_offline_summary">Aucune vérification en ligne et aucune publicité. Pour ne couper que l’analyse, utilisez « Bloquer l’analyse cloud avant installation »</string>
     <string name="treat_every_install_as_system_app">Traiter chaque installation comme appli système</string>
+    <string name="treat_every_install_as_system_app_summary">L’installateur laisse passer les paquets comme des applis préinstallées : aucune vérification auprès de Xiaomi, aucune alerte de virus ou de risque, et moins d’attente avant l’installation</string>
     <string name="custom_installer_package_name">Source d’installation personnalisée</string>
     <string name="custom_installer_package_name_hint">Sans sélection, la source d’origine est utilisée</string>
     <string name="skip_splash_ads">Masquer les publicités à l’ouverture</string>
@@ -982,8 +998,8 @@
     <string name="slide_lock_screen_keypad_summary">Comme sur Flyme, faites glisser le doigt sur les chiffres pour les saisir. Pour deux chiffres identiques à la suite, levez le doigt et appuyez à nouveau. Pour relancer la reconnaissance faciale, balayez vers le haut en dehors des chiffres</string>
     <string name="shuffle_app_lock_keypad">Mélanger le clavier du verrouillage des applis</string>
     <string name="shuffle_app_lock_keypad_summary">Les chiffres changent de place à chaque saisie, pour que personne ne puisse lire votre code</string>
-    <string name="hide_20_percent_low_battery_dialog" formatted="false">Masquer l’alerte de batterie faible à 20 %</string>
-    <string name="hide_20_percent_low_battery_dialog_summary" formatted="false">Plus d’interruption lorsque la batterie descend à 20 %. Les rappels à 10 % et moins sont aussi masqués</string>
+    <string name="hide_20_percent_low_battery_dialog" formatted="false">Masquer les alertes de batterie faible</string>
+    <string name="hide_20_percent_low_battery_dialog_summary" formatted="false">Ni dialogue, ni son, ni notification lorsque la batterie descend à 20 %, 10 % ou moins. À 1 %, le compte à rebours avant le Mode hibernation s’affiche toujours</string>
     <string name="show_screen_usage_and_screen">Afficher la consommation de l’écran</string>
     <string name="show_screen_usage_and_screen_summary">Affiche aussi la durée d’allumage de l’écran dans les détails de la batterie</string>
     <string name="show_hidden_apps_and_system_usage">Afficher la consommation du système et des applis masquées</string>
@@ -1121,7 +1137,7 @@
     <string name="gesture_bar_bounce_summary">Elle cède sous le doigt puis revient, sans vibration</string>
     <string name="allow_floating_windows_for_all_apps">Autoriser les fenêtres flottantes pour toutes les applis</string>
     <string name="allow_floating_windows_for_all_apps_summary">Ignore la liste de blocage du système et le refus des applis. Certaines peuvent mal s’afficher</string>
-    <string name="hide_floating_window_gesture_bar">Masquer la barre de gestes des fenêtres flottantes</string>
+    <string name="hide_floating_window_gesture_bar">Masquer la barre des fenêtres flottantes</string>
     <string name="hide_floating_window_gesture_bar_summary">Laisse plus de place au contenu de la fenêtre</string>
     <string name="remove_floating_window_limit">Ne pas limiter le nombre de fenêtres flottantes</string>
     <string name="remove_floating_window_limit_summary">Le système en ferme une à l’ouverture de la troisième. Plus de fenêtres utilisent plus de mémoire</string>
@@ -2139,13 +2155,13 @@
     <string name="five_ga_lift">Décalage du A vers le haut</string>
     <string name="five_ga_spacing">Espacement avant le A</string>
     <string name="mback_title">mBack</string>
-    <string name="mback_summary">En navigation par gestes, touchez la barre ou maintenez le doigt dessus. Les balayages restent inchangés.</string>
+    <string name="mback_summary">Touchez la barre de gestes ou maintenez le doigt dessus. Les balayages restent inchangés.</string>
     <string name="mback_home">Écran d’accueil</string>
     <string name="mback_assistant">Assistant système</string>
     <string name="mback_tap">Appui bref</string>
     <string name="mback_hold">Appui long</string>
     <string name="mback_haptics">Retour haptique</string>
-    <string name="mback_preview">Testez la barre ci-dessous. Les actions ne seront pas exécutées.</string>
+    <string name="mback_preview">Testez la barre de gestes ci-dessous. Les actions ne seront pas exécutées.</string>
     <string name="fly_title">Fonctions Flyme</string>
     <string name="category_flyme_summary">mBack, index des applis et fenêtres flottantes</string>
     <string name="fly_system_gesture">Gestes système</string>
@@ -2238,9 +2254,9 @@
     <string name="fly_age_corner">Une appli sort du coin en petite fenêtre</string>
     <string name="fly_age_corner_more">Balayez en diagonale et relâchez sur une appli</string>
     <string name="fly_age_float">La petite fenêtre se met à flotter</string>
-    <string name="fly_age_float_more">Balayez sa barre vers le haut, puis poussez-la au bord</string>
+    <string name="fly_age_float_more">Balayez la barre de la fenêtre vers le haut, puis poussez-la au bord</string>
     <string name="fly_age_widen">La petite fenêtre remplit l’écran</string>
-    <string name="fly_age_widen_more">Tirez sa barre vers le bas</string>
+    <string name="fly_age_widen_more">Tirez la barre de la fenêtre vers le bas</string>
     <string name="fly_age_print">Déverrouiller et arriver dans l’appli</string>
     <string name="fly_age_print_more">Maintenez l’empreinte et glissez vers une icône</string>
     <string name="fly_age_pinch">La petite fenêtre prend toute taille</string>
@@ -2266,7 +2282,7 @@
     <string name="fly_light">Ouvrir en petite fenêtre</string>
     <string name="fly_light_hint">Ouvrez les liens entre applis en fenêtre. Ajoutez des exceptions. Redémarrez après installation.</string>
     <string name="fly_hover">Accès à une main</string>
-    <string name="fly_hover_hint">Glissez vers le bas sur la barre pour abaisser l’écran sans réduire sa taille.</string>
+    <string name="fly_hover_hint">Balayez la barre de gestes vers le bas pour abaisser l’écran sans réduire sa taille.</string>
     <string name="fly_side">Bord actif</string>
     <string name="fly_both">Les deux côtés</string>
     <string name="fly_left">Gauche</string>
@@ -2304,12 +2320,12 @@
     <string name="fly_free">Fenêtre libre</string>
     <string name="fly_window">Fenêtres Flyme</string>
     <string name="fly_window_logic">Utiliser les fenêtres comme sur Flyme</string>
-    <string name="fly_window_logic_hint">Pour toute petite fenêtre, d’où qu’elle vienne. Tirez la barre du bas pour la redimensionner. Vite vers le haut : mini, vers le bas : plein écran, sur le côté : rangée au bord ; touchez la poignée pour la rappeler. Seule la dernière reste au bord. Désactivé : comme dans HyperOS.</string>
+    <string name="fly_window_logic_hint">Pour toute petite fenêtre, d’où qu’elle vienne. Tirez la barre de la fenêtre pour la redimensionner. Vite vers le haut : mini, vers le bas : plein écran, sur le côté : rangée au bord ; touchez la poignée pour la rappeler. Seule la dernière reste au bord. Désactivé : comme dans HyperOS.</string>
     <string name="fly_window_look">Fenêtres au style Flyme</string>
     <string name="fly_window_look_hint">Les nouvelles fenêtres prennent la taille et la place de Flyme. Les tablettes et l’écran intérieur des pliables ne changent pas.</string>
     <string name="fly_outside">Toucher à côté pour fermer</string>
     <string name="fly_outside_hint">Une fenêtre que vous avez réduite reste ouverte.</string>
-    <string name="fly_tools">Maintenir la barre pour les outils</string>
+    <string name="fly_tools">Maintenir la barre de la fenêtre pour les outils</string>
     <string name="fly_tools_hint">Muet, taille par défaut, ranger au bord, mini ou plein écran.</string>
     <string name="fly_scale_for">Ouvertes depuis les coins, l’index ou un lien</string>
     <string name="fly_scale">Échelle initiale</string>
@@ -2328,7 +2344,7 @@
     <string name="fly_audio_error">Volume individuel indisponible</string>
     <string name="fly_rule_limit">Limite de 64 règles atteinte</string>
     <string name="mback_time">Durée de l’appui</string>
-    <string name="mback_width">Largeur de la barre</string>
+    <string name="mback_width">Largeur de la barre de gestes</string>
     <string name="key_section">Actions des gestes</string>
     <string name="key_double_tap">Double appui</string>
     <string name="key_press">Appui simple</string>
@@ -2371,6 +2387,7 @@
     <string name="fly_backdrop">Fond du menu</string>
     <string name="fly_round">Arrondi des icônes</string>
     <string name="alive_title">Fonds d’écran Alive</string>
+    <string name="alive_all_title">Tous les fonds d’écran</string>
     <string name="alive_summary">L’image change quand vous verrouillez et déverrouillez</string>
     <string name="fly_icons">Icônes des applis système</string>
     <string name="fly_icons_summary">Dans le style de Flyme 1 à Flyme 12</string>

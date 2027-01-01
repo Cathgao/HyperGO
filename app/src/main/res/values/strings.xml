@@ -7,7 +7,6 @@
     <string name="cancel">Cancel</string>
     <string name="restart_confirm_message">Run “%1$s” now? Unsaved data in other apps may be lost.</string>
     <string name="run_now">Run now</string>
-    <string name="reset_page_title">Reset this page</string>
     <string name="reset_page_message">Every setting on “%1$s” goes back to its default.</string>
     <string name="restore_defaults">Restore defaults</string>
     <string name="root_manager">Root manager</string>
@@ -338,7 +337,6 @@
     <string name="quick_restart">Restart and reboot</string>
     <string name="presets">Presets</string>
     <string name="back">Back</string>
-    <string name="reset_page">Reset this page</string>
     <string name="search_features_and_settings">Search settings</string>
     <string name="clear">Clear</string>
     <string name="ok">OK</string>
@@ -574,6 +572,11 @@
     <string name="clock_segments">Style each part separately</string>
     <string name="clock_segments_summary">Every part has its own size, weight, colour, position and background</string>
     <string name="segment_empty">Empty</string>
+    <string name="segment_unknown">Unknown variable</string>
+    <string name="segment_names_and">%1$s and %2$s</string>
+    <string name="segment_line">Line %1$d</string>
+    <string name="segment_size">Size %1$s</string>
+    <string name="segment_bold">Bold</string>
     <string name="segment_add">Add a part</string>
     <string name="segment_order">Change the order</string>
     <string name="segment_edit">Edit part</string>
@@ -611,10 +614,18 @@
     <string name="segment_error_value">Line %1$d: %2$s has an invalid value</string>
     <string name="segment_error_token">Line %1$d: %2$s is not a known token or date pattern</string>
     <string name="token_time">Time</string>
+    <string name="token_hour">Hours</string>
+    <string name="token_minute">Minutes</string>
     <string name="token_seconds">Seconds</string>
     <string name="token_period">AM/PM</string>
     <string name="token_date">Date</string>
+    <string name="token_year">Year</string>
+    <string name="token_month">Month</string>
+    <string name="token_day">Day of the month</string>
     <string name="token_weekday">Weekday</string>
+    <string name="token_day_of_year">Day of the year</string>
+    <string name="token_week">Week number</string>
+    <string name="token_time_zone">Time zone</string>
     <string name="token_lunar">Lunar date</string>
     <string name="token_lunar_day">Lunar day only</string>
     <string name="token_lunar_year">Lunar year</string>
@@ -634,6 +645,10 @@
     <string name="token_days_mid_autumn">Days to Mid-Autumn</string>
     <string name="token_days_national_day">Days to October 1</string>
     <string name="token_days_new_year">Days to New Year</string>
+    <string name="token_days_new_year_eve">Days to Lunar New Year’s Eve</string>
+    <string name="token_days_until">Days to %1$s</string>
+    <string name="token_days_until_lunar">Days to lunar %1$s</string>
+    <string name="token_days">Countdown in days</string>
     <string name="down_dp">Down %1$s dp</string>
     <string name="up_dp">Up %1$s dp</string>
     <string name="outward_dp">%1$s dp outward</string>
@@ -884,6 +899,7 @@
     <string name="fast_install_by_faking_offline">Block the installer from going online</string>
     <string name="fast_install_by_faking_offline_summary">No online checks and no ads. To stop only the scan, use “Block the cloud scan before installs”</string>
     <string name="treat_every_install_as_system_app">Treat every install as a system app</string>
+    <string name="treat_every_install_as_system_app_summary">The installer lets packages through like preinstalled apps: it does not ask Xiaomi about them, shows no virus or risk warnings, and waits less before installing</string>
     <string name="custom_installer_package_name">Custom installation source</string>
     <string name="custom_installer_package_name_hint">The original source is used if no app is chosen</string>
     <string name="skip_splash_ads">Hide splash ads</string>
@@ -982,8 +998,8 @@
     <string name="slide_lock_screen_keypad_summary">Slide over the digits to type them, as in Flyme. Lift your finger to type the same digit twice in a row. To retry face unlock, swipe up from anywhere but a digit</string>
     <string name="shuffle_app_lock_keypad">Shuffle the app lock keypad</string>
     <string name="shuffle_app_lock_keypad_summary">The digits change places every time, so others can’t read your PIN</string>
-    <string name="hide_20_percent_low_battery_dialog" formatted="false">Hide the 20% low battery dialog</string>
-    <string name="hide_20_percent_low_battery_dialog_summary" formatted="false">No more interruption when the battery drops to 20%. The reminders at 10% and below are hidden too</string>
+    <string name="hide_20_percent_low_battery_dialog" formatted="false">Hide low battery dialogs</string>
+    <string name="hide_20_percent_low_battery_dialog_summary" formatted="false">No dialog, sound or notification when the battery drops to 20%, 10% or lower. At 1%, the countdown to Hibernation mode still shows</string>
     <string name="show_screen_usage_and_screen">Show screen usage in battery details</string>
     <string name="show_screen_usage_and_screen_summary">Also shows screen-on time</string>
     <string name="show_hidden_apps_and_system_usage">Show system and hidden apps in battery details</string>
@@ -1121,7 +1137,7 @@
     <string name="gesture_bar_bounce_summary">It gives way under the finger and swings back, without vibration</string>
     <string name="allow_floating_windows_for_all_apps">Allow floating windows for all apps</string>
     <string name="allow_floating_windows_for_all_apps_summary">Ignores the blocklist of the system and apps that opt out. Some of them may not fit the window</string>
-    <string name="hide_floating_window_gesture_bar">Hide the floating window gesture bar</string>
+    <string name="hide_floating_window_gesture_bar">Hide the bar below floating windows</string>
     <string name="hide_floating_window_gesture_bar_summary">Leaves more room for the window’s content</string>
     <string name="remove_floating_window_limit">Remove the floating window limit</string>
     <string name="remove_floating_window_limit_summary">The system closes one when you open a third. More windows use more memory</string>
@@ -2139,13 +2155,13 @@
     <string name="five_ga_lift">A position from baseline to top</string>
     <string name="five_ga_spacing">Space before A</string>
     <string name="mback_title">mBack</string>
-    <string name="mback_summary">Tap or hold the bar in gesture navigation. Swipe gestures stay the same.</string>
+    <string name="mback_summary">Tap or hold the gesture bar. Swipe gestures stay the same.</string>
     <string name="mback_home">Home screen</string>
     <string name="mback_assistant">System assistant</string>
     <string name="mback_tap">Tap</string>
     <string name="mback_hold">Press and hold</string>
     <string name="mback_haptics">Haptic feedback</string>
-    <string name="mback_preview">Try the bar below. Actions are only previewed.</string>
+    <string name="mback_preview">Try the gesture bar below. Actions are only previewed.</string>
     <string name="fly_title">Flyme features</string>
     <string name="category_flyme_summary">mBack, app index and floating windows</string>
     <string name="fly_system_gesture">System gestures</string>
@@ -2238,9 +2254,9 @@
     <string name="fly_age_corner">An app slides out of the corner into a small window</string>
     <string name="fly_age_corner_more">Swipe in diagonally and let go on an app</string>
     <string name="fly_age_float">The small window starts to float</string>
-    <string name="fly_age_float_more">Swipe its bar up, then push it to the edge</string>
+    <string name="fly_age_float_more">Swipe its window bar up, then push it to the edge</string>
     <string name="fly_age_widen">The small window fills the screen</string>
-    <string name="fly_age_widen_more">Pull its bar down</string>
+    <string name="fly_age_widen_more">Pull its window bar down</string>
     <string name="fly_age_print">Unlock straight into an app</string>
     <string name="fly_age_print_more">Hold the fingerprint and slide to an icon</string>
     <string name="fly_age_pinch">The small window takes any size</string>
@@ -2266,7 +2282,7 @@
     <string name="fly_light">Open in a light window</string>
     <string name="fly_light_hint">Open selected cross-app links in windows. Set exceptions below. Reboot after installing the module.</string>
     <string name="fly_hover">Pull down for reachability</string>
-    <string name="fly_hover_hint">Swipe down at the bar to lower the screen at full size. Replaces corner scaling while enabled.</string>
+    <string name="fly_hover_hint">Swipe down on the gesture bar to lower the screen at full size. Replaces corner scaling while enabled.</string>
     <string name="fly_side">Trigger side</string>
     <string name="fly_both">Both sides</string>
     <string name="fly_left">Left</string>
@@ -2304,7 +2320,7 @@
     <string name="fly_free">Free window</string>
     <string name="fly_window">Flyme windows</string>
     <string name="fly_window_logic">Use windows like in Flyme</string>
-    <string name="fly_window_logic_hint">For every small window, whoever opened it. Drag the bar below to resize. Flick it up for a mini window, down for full screen, or to a side to put it away; tap the handle at the edge to bring it back. Only the latest one is kept there. When off, windows work as in HyperOS.</string>
+    <string name="fly_window_logic_hint">For every small window, whoever opened it. Drag the window bar below to resize. Flick it up for a mini window, down for full screen, or to a side to put it away; tap the handle at the edge to bring it back. Only the latest one is kept there. When off, windows work as in HyperOS.</string>
     <string name="fly_window_look">Flyme window look</string>
     <string name="fly_window_look_hint">New windows get the size and position of Flyme. Tablets and the inner screen of foldables stay as they are.</string>
     <string name="fly_outside">Dismiss a light window by tapping outside</string>
@@ -2328,7 +2344,7 @@
     <string name="fly_audio_error">Individual audio control unavailable</string>
     <string name="fly_rule_limit">Limit of 64 rules reached</string>
     <string name="mback_time">Hold duration</string>
-    <string name="mback_width">Bar width</string>
+    <string name="mback_width">Gesture bar width</string>
     <string name="key_section">Gesture actions</string>
     <string name="key_double_tap">Double tap</string>
     <string name="key_press">Press</string>
@@ -2371,6 +2387,7 @@
     <string name="fly_backdrop">Menu background</string>
     <string name="fly_round">Shortcut icon rounding</string>
     <string name="alive_title">Alive wallpapers</string>
+    <string name="alive_all_title">All wallpapers</string>
     <string name="alive_summary">The picture changes as you lock and unlock</string>
     <string name="fly_icons">System app icons</string>
     <string name="fly_icons_summary">In the look of Flyme 1 to Flyme 12</string>

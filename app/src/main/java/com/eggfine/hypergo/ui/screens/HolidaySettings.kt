@@ -1,10 +1,8 @@
 package com.eggfine.hypergo.ui.screens
 
 import android.text.format.DateFormat
-import android.view.ContextThemeWrapper
-import android.widget.NumberPicker
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -14,7 +12,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.semantics.stateDescription
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.ui.HyperGoUiState
 import com.eggfine.hypergo.ui.designsystem.HyperGoActionItem
@@ -24,10 +26,14 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
 import com.eggfine.hypergo.ui.designsystem.HyperGoModalDialog
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
-import com.eggfine.hypergo.ui.designsystem.LocalIsDarkTheme
+import com.eggfine.hypergo.ui.designsystem.LocalHyperGoColors
+import top.yukonga.miuix.kmp.basic.NumberPicker
+import top.yukonga.miuix.kmp.basic.NumberPickerDefaults
+import java.time.Month
 import java.time.MonthDay
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
+import kotlin.math.roundToInt
 
 @Composable
 internal fun HolidaySettings(state: HyperGoUiState, enable: (Boolean) -> Unit, save: (MonthDay?) -> Unit) {
@@ -61,35 +67,16 @@ internal fun HolidaySettings(state: HyperGoUiState, enable: (Boolean) -> Unit, s
     }
     if (browsing) FestivalGallery(state) { browsing = false }
     if (!editing) return
-    val dark = LocalIsDarkTheme.current
-    val pickerTheme = if (dark) android.R.style.Theme_Material else android.R.style.Theme_Material_Light
     var date by remember { mutableStateOf(state.birthday ?: MonthDay.now()) }
     HyperGoModalDialog(
         show = true, title = title, summary = privacy, onDismissRequest = { editing = false },
         content = {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                val monthFirst = pattern.indexOfAny(charArrayOf('M', 'L')) < pattern.indexOf('d')
-                for (month in listOf(monthFirst, !monthFirst)) {
-                    AndroidView(
-                        factory = { context ->
-                            NumberPicker(ContextThemeWrapper(context, pickerTheme)).apply {
-                                textColor = if (dark) android.graphics.Color.WHITE else android.graphics.Color.BLACK
-                                descendantFocusability = NumberPicker.FOCUS_BLOCK_DESCENDANTS
-                                minValue = 1
-                                maxValue = if (month) 12 else date.month.maxLength()
-                                if (month) displayedValues = java.time.Month.values().map {
-                                    it.getDisplayName(TextStyle.SHORT_STANDALONE, locale)
-                                }.toTypedArray()
-                                setOnValueChangedListener { _, _, n ->
-                                    date = if (month) date.withMonth(n) else date.withDayOfMonth(n)
-                                }
-                            }
-                        },
-                        update = {
-                            if (!month) it.maxValue = date.month.maxLength()
-                            it.value = if (month) date.monthValue else date.dayOfMonth
-                        }
-                    )
+            val months = remember(locale) { Month.entries.map { it.getDisplayName(TextStyle.SHORT_STANDALONE, locale) } }
+            val monthFirst = pattern.indexOfAny(charArrayOf('M', 'L')) < pattern.indexOf('d')
+            Row(Modifier.fillMaxWidth()) {
+                for (isMonth in listOf(monthFirst, !monthFirst)) {
+                    if (isMonth) Wheel(date.monthValue, 1..12, label = { months[it - 1] }) { date = date.withMonth(it) }
+                    else Wheel(date.dayOfMonth, 1..date.month.maxLength(), label = Int::toString) { date = date.onDay(it) }
                 }
             }
         },
@@ -100,5 +87,27 @@ internal fun HolidaySettings(state: HyperGoUiState, enable: (Boolean) -> Unit, s
             HyperGoDialogButton(stringResource(R.string.cancel), { editing = false }, Modifier.weight(1f))
             HyperGoDialogButton(stringResource(R.string.ok), { save(date); editing = false }, Modifier.weight(1f), isPrimary = true)
         }
+    )
+}
+
+/** The day wheel can still be turning when the month next to it gets shorter. */
+internal fun MonthDay.onDay(day: Int): MonthDay = withDayOfMonth(day.coerceAtMost(month.maxLength()))
+
+@Composable
+private fun RowScope.Wheel(value: Int, range: IntRange, label: (Int) -> String, onChange: (Int) -> Unit) {
+    val colors = LocalHyperGoColors.current
+    NumberPicker(
+        value = value,
+        onValueChange = onChange,
+        // It has nothing for screen readers.
+        modifier = Modifier.weight(1f).clearAndSetSemantics {
+            stateDescription = label(value)
+            progressBarRangeInfo = ProgressBarRangeInfo(value.toFloat(), range.first.toFloat()..range.last.toFloat(), range.last - range.first - 1)
+            setProgress { onChange(it.roundToInt().coerceIn(range)); true }
+        },
+        range = range,
+        label = label,
+        wrapAround = true,
+        colors = NumberPickerDefaults.colors(selectedTextColor = colors.primaryText, unselectedTextColor = colors.secondaryText)
     )
 }

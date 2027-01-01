@@ -7,7 +7,6 @@
     <string name="cancel">취소</string>
     <string name="restart_confirm_message">“%1$s” 작업을 지금 실행하시겠습니까? 다른 앱에서 저장하지 않은 데이터가 손실될 수 있습니다.</string>
     <string name="run_now">지금 실행</string>
-    <string name="reset_page_title">이 페이지 초기화</string>
     <string name="reset_page_message">“%1$s”의 모든 설정이 기본값으로 돌아갑니다.</string>
     <string name="restore_defaults">기본값 복원</string>
     <string name="root_manager">루트 관리자</string>
@@ -338,7 +337,6 @@
     <string name="quick_restart">재시작 및 재부팅</string>
     <string name="presets">프리셋</string>
     <string name="back">뒤로</string>
-    <string name="reset_page">이 페이지 초기화</string>
     <string name="search_features_and_settings">설정 검색</string>
     <string name="clear">지우기</string>
     <string name="ok">확인</string>
@@ -574,6 +572,11 @@
     <string name="clock_segments">부분별로 꾸미기</string>
     <string name="clock_segments_summary">부분마다 크기, 굵기, 색상, 위치, 배경을 따로 설정합니다</string>
     <string name="segment_empty">(비어 있음)</string>
+    <string name="segment_unknown">인식할 수 없는 변수</string>
+    <string name="segment_names_and">%1$s 및 %2$s</string>
+    <string name="segment_line">%1$d번째 줄</string>
+    <string name="segment_size">크기 %1$s</string>
+    <string name="segment_bold">굵게</string>
     <string name="segment_add">부분 추가</string>
     <string name="segment_order">순서 변경</string>
     <string name="segment_edit">부분 편집</string>
@@ -611,10 +614,18 @@
     <string name="segment_error_value">%1$d번째 줄: %2$s 값이 올바르지 않습니다</string>
     <string name="segment_error_token">%1$d번째 줄: %2$s을(를) 인식할 수 없습니다</string>
     <string name="token_time">시간</string>
+    <string name="token_hour">시</string>
+    <string name="token_minute">분</string>
     <string name="token_seconds">초</string>
     <string name="token_period">오전/오후</string>
     <string name="token_date">날짜</string>
+    <string name="token_year">연도</string>
+    <string name="token_month">월</string>
+    <string name="token_day">일</string>
     <string name="token_weekday">요일</string>
+    <string name="token_day_of_year">올해의 몇째 날</string>
+    <string name="token_week">주차</string>
+    <string name="token_time_zone">시간대</string>
     <string name="token_lunar">음력</string>
     <string name="token_lunar_day">음력 일</string>
     <string name="token_lunar_year">간지년</string>
@@ -634,6 +645,10 @@
     <string name="token_days_mid_autumn">추석까지</string>
     <string name="token_days_national_day">10월 1일까지</string>
     <string name="token_days_new_year">새해까지</string>
+    <string name="token_days_new_year_eve">섣달그믐까지</string>
+    <string name="token_days_until">%1$s까지</string>
+    <string name="token_days_until_lunar">음력 %1$s까지</string>
+    <string name="token_days">남은 날짜 수</string>
     <string name="down_dp">아래로 %1$s dp</string>
     <string name="up_dp">위로 %1$s dp</string>
     <string name="outward_dp">바깥쪽으로 %1$s dp</string>
@@ -884,6 +899,7 @@
     <string name="fast_install_by_faking_offline">설치 프로그램의 인터넷 연결 차단</string>
     <string name="fast_install_by_faking_offline_summary">온라인 검사를 하지 않고 광고도 불러오지 않습니다. 검사만 중지하려면 ‘설치 전 클라우드 검사 차단’을 사용하세요</string>
     <string name="treat_every_install_as_system_app">모든 설치를 시스템 앱으로 처리</string>
+    <string name="treat_every_install_as_system_app_summary">설치 프로그램이 기본 앱처럼 통과시킵니다. Xiaomi에 조회하지 않고, 바이러스나 위험 경고를 표시하지 않으며, 설치 전 대기 시간이 짧아집니다</string>
     <string name="custom_installer_package_name">사용자 지정 설치 출처</string>
     <string name="custom_installer_package_name_hint">앱을 선택하지 않으면 원래 출처를 사용</string>
     <string name="skip_splash_ads">시작 화면 광고 숨기기</string>
@@ -982,8 +998,8 @@
     <string name="slide_lock_screen_keypad_summary">Flyme처럼 숫자 위로 손가락을 밀어 PIN을 입력합니다. 같은 숫자가 이어지면 손가락을 뗐다가 다시 누르세요. 얼굴 인식을 다시 시도하려면 숫자가 아닌 곳에서 위로 미세요</string>
     <string name="shuffle_app_lock_keypad">앱 잠금 키패드 섞기</string>
     <string name="shuffle_app_lock_keypad_summary">입력할 때마다 숫자 위치가 바뀌어 다른 사람이 PIN을 알아볼 수 없습니다</string>
-    <string name="hide_20_percent_low_battery_dialog" formatted="false">20% 배터리 부족 대화상자 숨기기</string>
-    <string name="hide_20_percent_low_battery_dialog_summary" formatted="false">배터리가 20%로 떨어져도 사용을 방해하지 않습니다. 10% 이하에서 나오는 알림도 표시되지 않습니다</string>
+    <string name="hide_20_percent_low_battery_dialog" formatted="false">배터리 부족 대화상자 숨기기</string>
+    <string name="hide_20_percent_low_battery_dialog_summary" formatted="false">배터리가 20%, 10% 또는 그 아래로 떨어져도 대화상자, 소리, 알림이 나오지 않습니다. 1%에서 최대 절전 모드로 들어가는 카운트다운은 계속 표시됩니다</string>
     <string name="show_screen_usage_and_screen">배터리 세부정보에 화면 사용량 표시</string>
     <string name="show_screen_usage_and_screen_summary">화면 켜짐 시간도 함께 표시합니다</string>
     <string name="show_hidden_apps_and_system_usage">배터리 세부정보에 시스템 및 숨겨진 앱 표시</string>
@@ -1121,7 +1137,7 @@
     <string name="gesture_bar_bounce_summary">누르면 살짝 눌렸다가 떼면 튕겨 돌아옵니다. 진동은 없습니다</string>
     <string name="allow_floating_windows_for_all_apps">모든 앱에 플로팅 창 허용</string>
     <string name="allow_floating_windows_for_all_apps_summary">시스템 차단 목록과 앱의 금지 설정을 무시합니다. 일부 앱은 창에 맞지 않을 수 있습니다</string>
-    <string name="hide_floating_window_gesture_bar">플로팅 창 제스처 바 숨기기</string>
+    <string name="hide_floating_window_gesture_bar">플로팅 창의 창 바 숨기기</string>
     <string name="hide_floating_window_gesture_bar_summary">창 안의 콘텐츠를 더 많이 볼 수 있습니다</string>
     <string name="remove_floating_window_limit">플로팅 창 개수 제한 해제</string>
     <string name="remove_floating_window_limit_summary">시스템은 세 번째 창을 열면 하나를 닫습니다. 많이 열수록 메모리를 더 사용합니다</string>
@@ -2139,13 +2155,13 @@
     <string name="five_ga_lift">A 위쪽 이동</string>
     <string name="five_ga_spacing">A 앞 간격</string>
     <string name="mback_title">mBack</string>
-    <string name="mback_summary">제스처 탐색에서 하단 바를 탭하거나 길게 누릅니다. 스와이프는 그대로 사용할 수 있습니다</string>
+    <string name="mback_summary">제스처 바를 탭하거나 길게 누릅니다. 스와이프는 그대로 사용할 수 있습니다</string>
     <string name="mback_home">홈 화면으로 이동</string>
     <string name="mback_assistant">시스템 어시스턴트</string>
     <string name="mback_tap">탭</string>
     <string name="mback_hold">길게 누르기</string>
     <string name="mback_haptics">햅틱 피드백</string>
-    <string name="mback_preview">아래 바를 눌러 보세요. 동작은 실행되지 않습니다</string>
+    <string name="mback_preview">아래 제스처 바를 눌러 보세요. 동작은 실행되지 않습니다</string>
     <string name="fly_title">Flyme 기능</string>
     <string name="category_flyme_summary">mBack, 앱 색인 및 작은 창</string>
     <string name="fly_system_gesture">시스템 제스처</string>
@@ -2238,9 +2254,9 @@
     <string name="fly_age_corner">앱이 모서리에서 나와 작은 창이 된다</string>
     <string name="fly_age_corner_more">비스듬히 밀어 앱 위에서 떼세요</string>
     <string name="fly_age_float">작은 창이 떠오른다</string>
-    <string name="fly_age_float_more">아래 막대를 위로 튕기고, 가장자리로 밀어 숨기세요</string>
+    <string name="fly_age_float_more">창 바를 위로 튕기고, 가장자리로 밀어 숨기세요</string>
     <string name="fly_age_widen">작은 창이 화면을 채운다</string>
-    <string name="fly_age_widen_more">아래 막대를 끌어 내리세요</string>
+    <string name="fly_age_widen_more">창 바를 끌어 내리세요</string>
     <string name="fly_age_print">잠금을 풀고 바로 앱으로</string>
     <string name="fly_age_print_more">지문을 길게 누른 채 아이콘으로 미세요</string>
     <string name="fly_age_pinch">작은 창의 크기는 마음대로</string>
@@ -2266,7 +2282,7 @@
     <string name="fly_light">작은 창으로 열기</string>
     <string name="fly_light_hint">앱 간 이동을 작은 창으로 엽니다. 예외 규칙을 지정할 수 있습니다. 설치 후 재부팅하세요</string>
     <string name="fly_hover">아래로 당겨 한 손 모드</string>
-    <string name="fly_hover_hint">하단 바에서 아래로 밀면 크기를 유지한 채 화면이 내려옵니다. 축소 모드는 잠시 중지됩니다</string>
+    <string name="fly_hover_hint">제스처 바를 아래로 쓸면 크기를 유지한 채 화면이 내려옵니다. 축소 모드는 잠시 중지됩니다</string>
     <string name="fly_side">실행 위치</string>
     <string name="fly_both">양쪽</string>
     <string name="fly_left">왼쪽</string>
@@ -2304,7 +2320,7 @@
     <string name="fly_free">자유 창</string>
     <string name="fly_window">Flyme 작은 창</string>
     <string name="fly_window_logic">Flyme 창 조작</string>
-    <string name="fly_window_logic_hint">어디에서 연 작은 창이든 적용됩니다. 아래쪽 바를 드래그해 크기를 바꾸고, 빠르게 위로 밀면 미니, 아래로 밀면 전체 화면, 옆으로 밀면 화면 가장자리로 접힙니다. 가장자리 손잡이를 누르면 돌아오며, 마지막 하나만 남습니다. 끄면 HyperOS 방식 그대로입니다</string>
+    <string name="fly_window_logic_hint">어디에서 연 작은 창이든 적용됩니다. 창 바를 드래그해 크기를 바꾸고, 빠르게 위로 밀면 미니, 아래로 밀면 전체 화면, 옆으로 밀면 화면 가장자리로 접힙니다. 가장자리 손잡이를 누르면 돌아오며, 마지막 하나만 남습니다. 끄면 HyperOS 방식 그대로입니다</string>
     <string name="fly_window_look">Flyme 창 모양</string>
     <string name="fly_window_look_hint">새 작은 창을 Flyme의 크기와 위치로 엽니다. 태블릿과 폴더블 안쪽 화면은 그대로입니다</string>
     <string name="fly_outside">바깥을 탭하여 임시 창 닫기</string>
@@ -2328,7 +2344,7 @@
     <string name="fly_audio_error">개별 음량 조절 불가</string>
     <string name="fly_rule_limit">규칙은 최대 64개입니다</string>
     <string name="mback_time">길게 누르기 시간</string>
-    <string name="mback_width">막대 너비</string>
+    <string name="mback_width">제스처 바 너비</string>
     <string name="key_section">제스처 동작</string>
     <string name="key_double_tap">두 번 탭</string>
     <string name="key_press">한 번 누르기</string>
@@ -2371,6 +2387,7 @@
     <string name="fly_backdrop">메뉴 배경</string>
     <string name="fly_round">바로가기 둥글기</string>
     <string name="alive_title">Alive 배경화면</string>
+    <string name="alive_all_title">모든 배경화면</string>
     <string name="alive_summary">잠금과 해제에 따라 그림이 바뀝니다</string>
     <string name="fly_icons">시스템 앱 아이콘</string>
     <string name="fly_icons_summary">Flyme 1부터 Flyme 12까지의 모습으로</string>
