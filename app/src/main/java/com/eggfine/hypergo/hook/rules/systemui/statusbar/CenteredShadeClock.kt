@@ -41,6 +41,7 @@ internal class CenteredShadeClock(
     private var size = 1f
     private var isCentered = true
     private var inkOffset = 0f
+    private var dateSize = 1f
     var released = false
         private set
     private val timeOffset = Offset(clock)
@@ -94,6 +95,7 @@ internal class CenteredShadeClock(
         if (scale != size || centered != isCentered || (progress <= .5f && expansion > .5f) || (progress < 1f && expansion >= 1f)) {
             dirty = true
         }
+        if (progress <= .5f) dateSize = 1f
         progress = expansion
         size = scale
         if (centered != isCentered) {
@@ -150,7 +152,8 @@ internal class CenteredShadeClock(
         val chip = privacy?.takeIf { it.occupied() }?.box()
         val gap = 2f * density
         if (isCentered) {
-            placement = ShadeClockLayout.fit(header.width, top, bottom, inset, gap, time, date.box(), rtl, labels, chip, size)
+            placement = ShadeClockLayout.fit(header.width, top, bottom, inset, gap, time, date.box(), rtl, labels, chip, size, dateSize)
+            dateSize = placement?.dateSize ?: 1f
             // The header can still be in between two layouts before the shade is open.
             if (progress >= 1f) onPlaced(
                 if (placement != null) null

@@ -192,7 +192,7 @@ class ShadeClockLayoutTest {
         val saved = collectValues(original::writeTo)
         assertEquals(1.2f, StatusBarConfig.fromPreferences(MapPreferences(saved)).centerShadeClockScale, 0f)
         for ((value, expected) in listOf(.1f to .7f, 4f to 1.3f, Float.NaN to 1f)) {
-            val read = StatusBarConfig.fromPreferences(MapPreferences(mapOf(PrefKeys.CENTER_SHADE_CLOCK_SCALE to value)))
+            val read = StatusBarConfig.fromPreferences(MapPreferences(mapOf(PrefKeys.SHADE_CLOCK_SCALE to value)))
             assertEquals(expected, read.centerShadeClockScale, 0f)
         }
         val clock = Box(26, 42, 130, 42)
@@ -224,6 +224,24 @@ class ShadeClockLayoutTest {
         assertEquals(timeTop - 2f, dateTop + dateHeight, .01f)
         assertEquals(180f, date.centerX + small.date.x, .01f)
         assertNull(fit(66))
+    }
+
+    @Test fun dateSizeStaysSteadyAtTheLimit() {
+        val clock = Box(26, 53, 130, 38)
+        val chip = Box(284, 50, 50, 20)
+        var last = 1f
+        fun size(width: Int): Float =
+            requireNotNull(ShadeClockLayout.fit(360, 44, 115, 26, 2f, clock, Box(28, 98, width, 17), false, privacy = chip, lastDateSize = last))
+                .dateSize.also { last = it }
+        // 200 is just as wide as the room beside the chip allows.
+        assertEquals(1f, size(199), 0f)
+        val small = size(201)
+        assertEquals(.93f, small, .001f)
+        for (width in listOf(199, 201, 200, 199)) assertEquals(small, size(width), 0f)
+        assertEquals("with room to spare it is back", 1f, size(196), 0f)
+        for (width in listOf(197, 199)) assertEquals(1f, size(width), 0f)
+        assertTrue(size(225) < small)
+        assertEquals(small, size(208), 0f)
     }
 
     @Test fun smallerDateStaysClearOfThePrivacyChip() {

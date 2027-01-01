@@ -8,6 +8,8 @@ internal data class ShadeClockLayout(
     /** Outer edge to keep fixed when the carrier shares the centered date row. */
     val carrierEdge: Int? = null,
     val carrierDy: Float = 0f,
+    /** The step that was chosen for the date, which a row shared with the carrier can shrink further. */
+    val dateSize: Float = 1f,
     /** Otherwise only the clock has another size, and everything stays at the start edge. */
     val isCentered: Boolean = true
 ) {
@@ -48,7 +50,7 @@ internal data class ShadeClockLayout(
         fun fit(
             width: Int, top: Int, bottom: Int, sideInset: Int, gap: Float,
             clock: Box, date: Box, rtl: Boolean, carriers: List<Box> = emptyList(), privacy: Box? = null,
-            size: Float = 1f
+            size: Float = 1f, lastDateSize: Float = 1f
         ): ShadeClockLayout? {
             val available = width - 2 * sideInset
             if (available <= 0 || clock.width <= 0 || clock.height <= 0 || date.width <= 0 || date.height <= 0) return null
@@ -116,7 +118,15 @@ internal data class ShadeClockLayout(
                 return place(bottom.toFloat(), minOf(available.toFloat(), width - 2 * inset), dateSize)
             }
             // A smaller date is better than none in the center.
-            for (step in 0..DATE_STEPS) place(1f - step * (1f - MIN_DATE) / DATE_STEPS)?.let { return it }
+            for (step in 0..DATE_STEPS) {
+                val dateSize = 1f - step * (1f - MIN_DATE) / DATE_STEPS
+                val placed = place(dateSize) ?: continue
+                // At the limit, a date that gets a little wider and narrower would jump between two sizes.
+                if (lastDateSize < dateSize && place(dateSize * (1f + gap / date.width)) == null) {
+                    place(lastDateSize)?.let { return it }
+                }
+                return placed
+            }
             return null
         }
 
@@ -180,7 +190,8 @@ internal data class ShadeClockLayout(
                 date = Shift(center - date.centerX, bottom - clockHeight - gap - date.height * dateSize * .5f - date.centerY, dateScale),
                 aboveClock = clock.top - gap - date.height - date.top,
                 carrierEdge = carrierEdge,
-                carrierDy = carrierDy
+                carrierDy = carrierDy,
+                dateSize = dateSize
             )
         }
 
