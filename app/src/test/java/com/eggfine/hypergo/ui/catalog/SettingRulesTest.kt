@@ -27,6 +27,8 @@ class SettingRulesTest {
     private val glyphs = bar { copy(notifGlyphs = true, notifPlainIcons = true) }
     private val fused = bar { copy(fusedIconEnabled = true, fusedHidesOriginals = true) }
 
+    private val iconsOff = bar { copy(hiddenStatusBarSlots = setOf("wifi", "mobile", "network_speed")) }
+
     /** One for each rule at least, so that a new rule has to come with its own. */
     private val configs = listOf(hover, flymePanel, layout, glyphs, fused) + listOf(
         bar { copy(dualRowEnabled = true, batteryDetailEnabled = true, batteryDetailShowTemp = true, batteryDetailShowPower = true) },
@@ -36,7 +38,11 @@ class SettingRulesTest {
         bar { copy(clockEnabled = true, clockSegmentsEnabled = true, clockGeekMode = true) },
         system { copy(framework = framework.copy(useNativePackageInstaller = true, disableFlagSecure = true)) },
         system { copy(updater = updater.copy(blockSotaUpdates = true)) },
-        system { copy(gestureNav = gestureNav.copy(mBackEnabled = true)) }
+        system { copy(gestureNav = gestureNav.copy(mBackEnabled = true)) },
+        system { copy(island4 = island4.copy(enhanceIslandGestures = true), shareSearchNfc = shareSearchNfc.copy(shareUseAospStyle = true)) },
+        bar { copy(mobileHideType = true) },
+        iconsOff,
+        iconsOff.copy(statusBar = iconsOff.statusBar.copy(hiddenControlCenterSlots = iconsOff.statusBar.hiddenStatusBarSlots))
     )
 
     @Test
@@ -216,6 +222,77 @@ class SettingRulesTest {
         val reset = SettingCatalog.resetPage(HyperGoSubPage.NETWORK_TYPE, ConfigSnapshot(old)).statusBar
         assertEquals("resetting the page counts as well", 0, reset.typeFontWeight)
         assertEquals("it belongs to the other fonts", 0, old.copy(fontEnabled = false).typeFontWeight)
+    }
+
+    @Test
+    fun `an icon that is hidden everywhere pauses its page, and one that Control Center still shows does not`() {
+        val rows = listOf(
+            HyperGoSubPage.WIFI to R.string.custom_wifi_icon, HyperGoSubPage.MOBILE to R.string.hide_sim_1,
+            HyperGoSubPage.STACKED_SIGNAL to R.string.enable_stacked_signal_icon, HyperGoSubPage.NETWORK_TYPE to R.string.type_font_size,
+            HyperGoSubPage.NET_SPEED to R.string.custom_network_speed
+        )
+        val slots = iconsOff.statusBar.hiddenStatusBarSlots
+        val everywhere = bar { copy(hiddenStatusBarSlots = slots, hiddenControlCenterSlots = slots) }
+        val controlCenter = bar { copy(hiddenControlCenterSlots = slots) }
+        for ((page, title) in rows) {
+            val rule = SettingRules.pausing(entry(page, title), everywhere)
+            assertEquals("$page", HyperGoSubPage.ICON_VISIBILITY, rule?.ownerPage)
+            assertEquals("$page", listOf(RuleEffect.PAUSED), SettingRules.noticesOn(page, everywhere).map { it.first.effect })
+            assertNull("$page", owner(page, title, iconsOff))
+            assertEquals("$page", listOf(RuleEffect.PARTIAL), SettingRules.noticesOn(page, iconsOff).map { it.first.effect })
+            assertTrue("$page", SettingRules.noticesOn(page, controlCenter).isEmpty())
+        }
+        assertEquals("the switch that brings it back", R.string.icon_place_status_bar, SettingRules.pausing(entry(HyperGoSubPage.WIFI, R.string.icon_scale), everywhere)?.owner?.groupRes)
+        assertNull("the mobile signal moves", owner(HyperGoSubPage.WIFI, R.string.swap_mobile_network_and_wifi_positions, everywhere))
+        assertNull("the name may be elsewhere", owner(HyperGoSubPage.NETWORK_TYPE, R.string.custom_network_type_text, everywhere))
+    }
+
+    @Test
+    fun `a hidden icon pauses nothing where it is shown in another way`() {
+        fun off(change: StatusBarConfig.() -> StatusBarConfig) = bar {
+            copy(hiddenStatusBarSlots = iconsOff.statusBar.hiddenStatusBarSlots, hiddenControlCenterSlots = iconsOff.statusBar.hiddenStatusBarSlots).change()
+        }
+        val moved = off { copy(leftContainerEnabled = true, leftContainerSlots = setOf("network_speed")) }
+        assertNull("the icons on the left are always there", owner(HyperGoSubPage.NET_SPEED, R.string.custom_network_speed, moved))
+        val rows = moved.copy(statusBar = moved.statusBar.copy(dualRowEnabled = true))
+        assertEquals(R.string.network_speed, owner(HyperGoSubPage.NET_SPEED, R.string.custom_network_speed, rows))
+        val both = off { copy(fusedIconEnabled = true) }
+        assertNull("the fused icon has the same cards", owner(HyperGoSubPage.MOBILE, R.string.hide_sim_1, both))
+        assertEquals("it has the signal, hidden or not", R.string.fused_icon, owner(HyperGoSubPage.STACKED_SIGNAL, R.string.enable_stacked_signal_icon, both))
+    }
+
+    @Test
+    fun `without the network type its looks do nothing`() {
+        val off = bar { copy(mobileHideType = true, stackedSignalEnabled = true, stackedSignalShowLargeType = true) }
+        for (title in listOf(R.string.small_built_in_network_type, R.string.large_standalone_network_type, R.string.large_text_vertical_offset)) {
+            assertEquals(R.string.hide_network_type_5g_4g, owner(HyperGoSubPage.STACKED_SIGNAL, title, off))
+        }
+        assertNull(owner(HyperGoSubPage.STACKED_SIGNAL, R.string.scale, off))
+        for (title in listOf(R.string.type_font, R.string.type_font_weight, R.string.type_font_size, R.string.five_ga_size)) {
+            assertEquals(R.string.hide_network_type_5g_4g, owner(HyperGoSubPage.NETWORK_TYPE, title, off))
+        }
+        assertNull("it has to be turned off again", owner(HyperGoSubPage.NETWORK_TYPE, R.string.hide_network_type_5g_4g, off))
+    }
+
+    @Test
+    fun `small windows for every app include those for media`() {
+        val both = ConfigSnapshot(
+            StatusBarConfig(islandUnlockMediaMiniWindow = true),
+            SystemModulesConfig().run { copy(island4 = island4.copy(enhanceIslandGestures = true)) }
+        )
+        val media = entry(HyperGoSubPage.HYPERISLAND, R.string.unlock_floating_windows_media_island)
+        assertEquals(RuleEffect.INCLUDED, SettingRules.labelOf(media, both))
+        assertNull(SettingRules.labelOf(media, both.copy(system = SystemModulesConfig())))
+    }
+
+    @Test
+    fun `the native share sheet has no parts of Xiaomi to hide, but still has apps`() {
+        val native = system { copy(shareSearchNfc = shareSearchNfc.copy(shareUseAospStyle = true, shareHideMiShare = true, sharePinnedPackages = "a.b")) }
+        for (title in listOf(R.string.hide_mi_share, R.string.block_pinned_ask_xiaoai_rear_display)) {
+            assertEquals(R.string.use_clean_aosp_share_sheet, owner(HyperGoSubPage.SHARE_SEARCH, title, native))
+        }
+        assertNull(owner(HyperGoSubPage.SHARE_SEARCH, R.string.packages_pinned_in_share_sheet, native))
+        assertNull(owner(HyperGoSubPage.SHARE_SEARCH, R.string.packages_hidden_from_share_sheet, native))
     }
 
     @Test

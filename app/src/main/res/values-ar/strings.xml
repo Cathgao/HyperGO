@@ -2640,6 +2640,7 @@
     <string name="rule_open">فتح</string>
     <string name="rule_will_pause">ستتوقف مؤقتًا</string>
     <string name="rule_will_pause_line">%1$s، يحل محله «%2$s»</string>
+    <string name="rule_will_pause_line_off">%1$s، لأن «%2$s» متوقف</string>
     <string name="preset_turns_off">سيحل «%1$s» محل هذه الإعدادات ويوقفها:</string>
     <string name="notif_icon_look">نمط أيقونات الإشعارات</string>
     <string name="notif_icon_look_summary">يستخدم «لون واحد» أيقونات شريط الحالة المرفقة مع التطبيقات. أما أيقونات Flyme فيجب تنزيلها أولًا</string>
@@ -2653,5 +2654,7 @@
     <string name="rule_icon_order">أثناء تشغيل «%1$s» يحدد تخطيطه أماكن الأيقونات. ولا يرتب هذا إلا الأيقونات التي ليس لها مكان محدد: %2$s</string>
     <string name="rule_repeated">معروض مرتين</string>
     <string name="rule_repeated_rows">يعرض «%1$s» القيم نفسها: %2$s</string>
+    <string name="rule_icon_off">«%1$s» متوقف ضمن «الرموز الظاهرة»، لذا لا يظهر أثر لهذا الإعداد. ويعود تلقائيًا عند تشغيله</string>
+    <string name="rule_icon_off_status_bar">«%1$s» متوقف في شريط الحالة ضمن «الرموز الظاهرة»، لذا يؤثر هذا في مركز التحكم فقط</string>
     <string name="font_weight_elsewhere">يُضبط في «%1$s»</string>
 </resources>

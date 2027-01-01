@@ -6,6 +6,7 @@ import com.eggfine.hypergo.R
 import com.eggfine.hypergo.hook.core.BatteryTempSource
 import com.eggfine.hypergo.hook.core.SegmentTokens
 import com.eggfine.hypergo.hook.core.StatusBarConfig
+import com.eggfine.hypergo.hook.rules.systemui.statusbar.StatusIconRules
 import com.eggfine.hypergo.ui.HyperGoSubPage
 
 /** What becomes of a setting while the other one of a rule is on. */
@@ -44,6 +45,8 @@ class SettingRule internal constructor(
     val isSameRow: Boolean = false,
     /** Where the affected rows are shown, for the pages within that of Flyme. */
     val noticePage: HyperGoSubPage = page,
+    /** The other way round: it is while the owner is off that the rule applies. [rowsText] has to say so. */
+    private val isOwnerOff: Boolean = false,
     private val affected: ConfigSnapshot.() -> List<Int>?
 ) {
     /** The titles of the affected rows, empty for the whole page; `null` while the rule does not apply. */
@@ -60,9 +63,13 @@ class SettingRule internal constructor(
     /** What it says above the page. */
     fun notice(resources: Resources, rows: List<Int>): String {
         val owner = resources.getString(ownerTitle)
-        return if (rows.isEmpty()) resources.getString(R.string.rule_paused_page, owner)
+        return if (rows.isEmpty() && rowsText == effect.rowsText) resources.getString(R.string.rule_paused_page, owner)
         else resources.getString(rowsText, owner, rows.names(resources))
     }
+
+    /** What it does to [names], where something else turns the owner on or off. */
+    internal fun line(resources: Resources, names: String): String =
+        resources.getString(if (isOwnerOff) R.string.rule_will_pause_line_off else R.string.rule_will_pause_line, names, resources.getString(ownerTitle))
 }
 
 /**
@@ -166,8 +173,62 @@ object SettingRules {
         SettingRule(
             HyperGoSubPage.UPDATER, HyperGoSubPage.UPDATER, R.string.block_silent_sota_component_updates,
             effect = RuleEffect.INCLUDED
-        ) { listOf(R.string.filter_sota_by_package_name).takeIf { system.updater.blockSotaUpdates } }
-    )
+        ) { listOf(R.string.filter_sota_by_package_name).takeIf { system.updater.blockSotaUpdates } },
+
+        // Both let every app through the two checks for small windows.
+        SettingRule(
+            HyperGoSubPage.HYPERISLAND, HyperGoSubPage.HYPERISLAND, R.string.enhance_hyperisland_switching_and_gestures,
+            effect = RuleEffect.INCLUDED
+        ) { listOf(R.string.unlock_floating_windows_media_island).takeIf { system.island4.enhanceIslandGestures } },
+
+        // Mi Share and the fixed places are parts of the share sheet of Xiaomi, which is not even set up then.
+        SettingRule(HyperGoSubPage.SHARE_SEARCH, HyperGoSubPage.SHARE_SEARCH, R.string.use_clean_aosp_share_sheet) {
+            listOf(R.string.block_pinned_ask_xiaoai_rear_display, R.string.hide_mi_share).takeIf { system.shareSearchNfc.shareUseAospStyle }
+        },
+
+        // Where the fused icon has the signal, nothing else shows the type.
+        SettingRule(HyperGoSubPage.STACKED_SIGNAL, HyperGoSubPage.NETWORK_TYPE, R.string.hide_network_type_5g_4g) {
+            STACKED_TYPE_ROWS.takeIf { hidesType }
+        },
+        SettingRule(HyperGoSubPage.NETWORK_TYPE, HyperGoSubPage.NETWORK_TYPE, R.string.hide_network_type_5g_4g) {
+            (TYPE_ROWS + MORE_TYPE_ROWS).takeIf { hidesType }
+        }
+    ) + iconRules(
+        HyperGoSubPage.WIFI, "wifi", R.string.wifi_icon,
+        // It still moves the mobile signal.
+        except = listOf(R.string.swap_mobile_network_and_wifi_positions)
+    ) { wholePage("wifi" !in statusBar.slotsInFusedIcon) } + iconRules(HyperGoSubPage.MOBILE, "mobile", R.string.mobile_signal) {
+        // The fused icon goes by the same cards and levels.
+        wholePage(!(statusBar.fusedIconEnabled && statusBar.fusedIconStyle.showsSignal))
+    } + iconRules(HyperGoSubPage.STACKED_SIGNAL, "mobile", R.string.mobile_signal) {
+        wholePage("mobile" !in statusBar.slotsInFusedIcon)
+    } + iconRules(HyperGoSubPage.NETWORK_TYPE, "mobile", R.string.mobile_signal) {
+        // The names of the types may be shown elsewhere as well.
+        (listOf(R.string.hide_network_type_5g_4g) + TYPE_ROWS + MORE_TYPE_ROWS).takeIf { "mobile" !in statusBar.slotsInFusedIcon }
+    } + iconRules(HyperGoSubPage.NET_SPEED, "network_speed", R.string.network_speed) { wholePage(true) }
+
+    private val ConfigSnapshot.hidesType: Boolean get() = statusBar.mobileHideType && "mobile" !in statusBar.slotsInFusedIcon
+
+    /** What is set for the icon [slot] cannot be seen while it is hidden, or only in Control Center if it still shows there. */
+    private fun iconRules(
+        page: HyperGoSubPage,
+        slot: String,
+        @StringRes title: Int,
+        except: List<Int> = emptyList(),
+        affected: ConfigSnapshot.() -> List<Int>?
+    ): List<SettingRule> {
+        fun ConfigSnapshot.rows(isInControlCenter: Boolean) =
+            affected().takeIf { StatusIconRules.isHidden(statusBar, slot) && isInControlCenter == slot !in statusBar.hiddenControlCenterSlots }
+        return listOf(
+            SettingRule(
+                page, HyperGoSubPage.ICON_VISIBILITY, title, rowsText = R.string.rule_icon_off, except = except, isOwnerOff = true
+            ) { rows(isInControlCenter = false) },
+            SettingRule(
+                page, HyperGoSubPage.ICON_VISIBILITY, title, effect = RuleEffect.PARTIAL, rowsText = R.string.rule_icon_off_status_bar,
+                except = except, isOwnerOff = true
+            ) { rows(isInControlCenter = true) }
+        )
+    }
 
     /** The battery values that a text of the two rows shows as well. */
     internal fun repeatedValues(statusBar: StatusBarConfig): List<Int>? {
@@ -219,7 +280,7 @@ object SettingRules {
         newlyPaused(before, after).map { (rule, entries) ->
             val isPage = rule.rows(after).isNullOrEmpty()
             val names = if (isPage) resources.getString(rule.page.titleRes) else entries.map { it.titleRes }.distinct().names(resources)
-            resources.getString(R.string.rule_will_pause_line, names, resources.getString(rule.ownerTitle))
+            rule.line(resources, names)
         }.joinToString("\n")
 
     /** Switches in use in [before] that are off in [after], which the user would not expect of something that turns settings on. */
@@ -248,6 +309,10 @@ object SettingRules {
     private val TYPE_ROWS = listOf(
         R.string.standalone_network_type_icon, R.string.move_network_type_right_signal, R.string.type_font,
         R.string.type_font_weight, R.string.font_width, R.string.type_font_size, R.string.vertical_offset
+    )
+    private val MORE_TYPE_ROWS = listOf(R.string.hide_network_type_on_wifi, R.string.five_ga_style)
+    private val STACKED_TYPE_ROWS = listOf(
+        R.string.small_built_in_network_type, R.string.large_standalone_network_type, R.string.hide_type_when_disconnected
     )
 }
 

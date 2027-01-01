@@ -2640,6 +2640,7 @@
     <string name="rule_open">去设置</string>
     <string name="rule_will_pause">以下设置会暂停</string>
     <string name="rule_will_pause_line">%1$s：由「%2$s」接管</string>
+    <string name="rule_will_pause_line_off">%1$s：「%2$s」关着</string>
     <string name="preset_turns_off">「%1$s」会接管并关闭：</string>
     <string name="notif_icon_look">通知图标样式</string>
     <string name="notif_icon_look_summary">「单色」用应用自带的状态栏图标。「完美通知图标」用 Flyme 画好的图标，需要先下载</string>
@@ -2653,5 +2654,7 @@
     <string name="rule_icon_order">「%1$s」开启时，图标位置由双排布局决定。以下设置只对没有单独摆放的图标有效：%2$s</string>
     <string name="rule_repeated">内容重复</string>
     <string name="rule_repeated_rows">「%1$s」里也有同样的内容：%2$s</string>
+    <string name="rule_icon_off">「显示的图标」里的「%1$s」关着，这里的设置看不到效果。打开它后自动恢复</string>
+    <string name="rule_icon_off_status_bar">「显示的图标」里的「%1$s」在状态栏关着，这里只影响控制中心</string>
     <string name="font_weight_elsewhere">在「%1$s」里调整</string>
 </resources>

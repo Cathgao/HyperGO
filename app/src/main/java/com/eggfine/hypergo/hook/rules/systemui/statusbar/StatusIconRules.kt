@@ -65,10 +65,10 @@ internal object StatusIconRules {
         }
     }
 
-    private fun isShown(sb: StatusBarConfig, slot: String, hiddenBySystem: Set<String>): Boolean = when {
-        // The group on the left shows all that was put there.
-        !sb.dualRowEnabled && slot in leftSlots(sb) -> true
-        slot in sb.hiddenStatusBarSlots -> false
-        else -> sb.ignoreSysIconHide || slot !in hiddenBySystem || isPlacedByHyperGo(sb, slot)
-    }
+    /** Whether the user hides [slot] in the status bar. The group on the left shows all that was put there. */
+    fun isHidden(sb: StatusBarConfig, slot: String): Boolean =
+        slot in sb.hiddenStatusBarSlots && (sb.dualRowEnabled || slot !in leftSlots(sb))
+
+    private fun isShown(sb: StatusBarConfig, slot: String, hiddenBySystem: Set<String>): Boolean =
+        !isHidden(sb, slot) && (sb.ignoreSysIconHide || slot !in hiddenBySystem || isPlacedByHyperGo(sb, slot))
 }

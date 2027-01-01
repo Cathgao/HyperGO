@@ -64,9 +64,11 @@ object SettingCatalog {
     fun find(page: HyperGoSubPage, title: String, @StringRes group: Int?, resources: Resources): SettingEntry? =
         onPage(page).firstOrNull { it.groupRes == group && it.title(resources) == title }
 
-    /** The same without the words, for a row that names its texts. */
-    fun find(page: HyperGoSubPage, @StringRes title: Int, @StringRes titleArg: Int?, @StringRes group: Int?): SettingEntry? =
-        onPage(page).firstOrNull { it.titleRes == title && it.titleArgRes == titleArg && it.groupRes == group }
+    /** The same without the words, for a row that names its texts. Without a [group] it is the first of several. */
+    fun find(page: HyperGoSubPage, @StringRes title: Int, @StringRes titleArg: Int?, @StringRes group: Int?): SettingEntry? {
+        val named = onPage(page).filter { it.titleRes == title && it.titleArgRes == titleArg }
+        return named.firstOrNull { it.groupRes == group } ?: if (group == null) named.firstOrNull() else null
+    }
 
     fun modified(config: ConfigSnapshot): List<SettingEntry> = entries.filter { it.isModified(config) }
 
@@ -434,7 +436,6 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
         switch(R.string.hide_sim_1, { mobileHideSim1 }, { copy(mobileHideSim1 = it) })
         switch(R.string.hide_sim_2, { mobileHideSim2 }, { copy(mobileHideSim2 = it) })
         switch(R.string.mobile_hide_on_wifi, { mobileHideOnWifi }, { copy(mobileHideOnWifi = it) })
-        switch(R.string.hide_no_sim_icon, { mobileHideNoSim }, { copy(mobileHideNoSim = it) })
         switch(R.string.mobile_real_signal_level, { mobileRealSignalLevel }, { copy(mobileRealSignalLevel = it) })
         switch(R.string.hide_data_activity_arrows, { mobileHideActivity }, { copy(mobileHideActivity = it) })
         switch(R.string.hide_roaming_icon, { mobileHideRoam }, { copy(mobileHideRoam = it) })

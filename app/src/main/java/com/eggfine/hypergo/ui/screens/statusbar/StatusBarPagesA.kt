@@ -525,10 +525,21 @@ fun MobileSignalPage(
                     onCheckedChange = { v -> onUpdate { it.copy(mobileHideOnWifi = v) } }
                 )
                 HyperGoDivider()
-                HyperGoSwitchItem(
+                // Hidden in one of the two places or in both, which is set where all the icons are.
+                val openSetting = LocalOpenSetting.current
+                val inStatusBar = StatusBarConfig.NO_SIM in config.hiddenStatusBarSlots
+                val inControlCenter = StatusBarConfig.NO_SIM in config.hiddenControlCenterSlots
+                HyperGoActionItem(
                     title = stringResource(R.string.hide_no_sim_icon),
-                    checked = config.mobileHideNoSim,
-                    onCheckedChange = { v -> onUpdate { it.copy(mobileHideNoSim = v) } }
+                    trailingText = stringResource(
+                        when {
+                            inStatusBar && inControlCenter -> R.string.state_on
+                            inStatusBar -> R.string.icon_place_status_bar
+                            inControlCenter -> R.string.icon_place_control_center
+                            else -> R.string.state_off
+                        }
+                    ),
+                    onClick = { openSetting(HyperGoSubPage.ICON_VISIBILITY, R.string.no_sim_card) }
                 )
                 HyperGoDivider()
                 HyperGoSwitchItem(

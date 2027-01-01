@@ -2640,6 +2640,7 @@
     <string name="rule_open">開く</string>
     <string name="rule_will_pause">次の設定が一時停止します</string>
     <string name="rule_will_pause_line">%1$s：「%2$s」が優先されます</string>
+    <string name="rule_will_pause_line_off">%1$s：「%2$s」がオフです</string>
     <string name="preset_turns_off">「%1$s」が優先され、次の設定はオフになります：</string>
     <string name="notif_icon_look">通知アイコンのスタイル</string>
     <string name="notif_icon_look_summary">「単色」はアプリ付属のステータスバー用アイコンを使います。Flyme のアイコンは先にダウンロードが必要です</string>
@@ -2653,5 +2654,7 @@
     <string name="rule_icon_order">「%1$s」がオンの間、アイコンの位置は 2 段レイアウトで決まります。次の設定は個別に配置していないアイコンにのみ有効です：%2$s</string>
     <string name="rule_repeated">重複して表示中</string>
     <string name="rule_repeated_rows">「%1$s」にも同じ内容が表示されています：%2$s</string>
+    <string name="rule_icon_off">「表示するアイコン」で「%1$s」がオフのため、ここの設定は表示に反映されません。オンにすると元に戻ります</string>
+    <string name="rule_icon_off_status_bar">「表示するアイコン」で「%1$s」がステータスバーではオフのため、ここの設定はコントロールセンターにのみ反映されます</string>
     <string name="font_weight_elsewhere">「%1$s」で調整します</string>
 </resources>

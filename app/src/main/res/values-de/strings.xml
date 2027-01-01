@@ -2640,6 +2640,7 @@
     <string name="rule_open">Öffnen</string>
     <string name="rule_will_pause">Wird dadurch pausiert</string>
     <string name="rule_will_pause_line">%1$s, ersetzt durch „%2$s“</string>
+    <string name="rule_will_pause_line_off">%1$s, weil „%2$s“ ausgeschaltet ist</string>
     <string name="preset_turns_off">„%1$s“ ersetzt diese Einstellungen und schaltet sie aus:</string>
     <string name="notif_icon_look">Stil der Benachrichtigungssymbole</string>
     <string name="notif_icon_look_summary">„Einfarbig“ nutzt die Statusleistensymbole der Apps. Die Symbole von Flyme müssen zuerst geladen werden.</string>
@@ -2653,5 +2654,7 @@
     <string name="rule_icon_order">Solange „%1$s“ eingeschaltet ist, bestimmt dessen Layout die Plätze. Dies ordnet nur Symbole ohne eigenen Platz: %2$s</string>
     <string name="rule_repeated">Doppelt angezeigt</string>
     <string name="rule_repeated_rows">„%1$s“ zeigt dieselben Werte: %2$s</string>
+    <string name="rule_icon_off">„%1$s“ ist unter „Sichtbare Symbole“ ausgeschaltet, deshalb ist hiervon nichts zu sehen. Sobald das Symbol eingeschaltet ist, wirkt es wieder.</string>
+    <string name="rule_icon_off_status_bar">„%1$s“ ist unter „Sichtbare Symbole“ für die Statusleiste ausgeschaltet, deshalb ändert dies nur das Kontrollzentrum</string>
     <string name="font_weight_elsewhere">Wird unter „%1$s“ eingestellt</string>
 </resources>
