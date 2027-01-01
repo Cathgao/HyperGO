@@ -12,6 +12,7 @@ import com.eggfine.hypergo.hook.rules.browser.BrowserHookStrategy
 import com.eggfine.hypergo.hook.rules.connect.BluetoothExtensionHookStrategy
 import com.eggfine.hypergo.hook.rules.security.SecurityAddToolboxStrategy
 import com.eggfine.hypergo.hook.rules.security.SecurityCenterCleanAndPowerStrategy
+import com.eggfine.hypergo.ui.HyperGoSubPage
 import com.eggfine.hypergo.ui.catalog.ConfigSnapshot
 import com.eggfine.hypergo.ui.catalog.SettingCatalog
 import com.eggfine.hypergo.ui.search.FeatureSearchIndex
@@ -124,6 +125,17 @@ class SplitSwitchesTest {
             assertEquals(key, sent, result)
         }
         assertEquals(emptyMap<String, Any>(), ConfigSnapshot().changedValues())
+    }
+
+    @Test
+    fun `a whole page of an older version leaves alone what it did not have`() {
+        val limit = R.string.lift_video_toolbox_temperature_limit
+        val mine = listOf(limit, R.string.keep_accessibility_services_on).fold(ConfigSnapshot()) { config, title -> switchOf(title).turn(config, true) }
+        fun received(version: Int) = Sharing.preview(SharedConfig(version = version, pages = setOf(HyperGoSubPage.PERMISSIONS.name)), mine).result
+        assertTrue(received(version = 16).has(limit))
+        // This one was there, as part of another.
+        assertFalse(received(version = 16).has(R.string.keep_accessibility_services_on))
+        assertFalse(received(version = 17).has(limit))
     }
 
     @Test
