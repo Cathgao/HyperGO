@@ -23,6 +23,7 @@ import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.RemoteFiles
 import com.eggfine.hypergo.data.TempSourceAvailability
 import com.eggfine.hypergo.hook.core.BatteryTempSource
+import com.eggfine.hypergo.hook.core.BatteryText
 import com.eggfine.hypergo.hook.core.StatusBarCatalog
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.WifiIconStyle
@@ -139,7 +140,7 @@ private fun readBatterySnapshotOnce(context: Context, broadcastIntent: Intent? =
     val tempTenth = sticky?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 325) ?: 325
     val tempC = tempTenth / 10f
     val voltageMv = sticky?.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 4200) ?: 4200
-    val voltageV = if (voltageMv > 100) voltageMv / 1000f else voltageMv.toFloat()
+    val voltageV = BatteryText.volts(voltageMv)
 
     val bm = context.getSystemService(Context.BATTERY_SERVICE) as? BatteryManager
     val currentNow = runCatching {

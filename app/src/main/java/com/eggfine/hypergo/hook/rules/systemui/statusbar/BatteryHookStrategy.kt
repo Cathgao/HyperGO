@@ -23,6 +23,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import com.eggfine.hypergo.hook.core.BatteryDetailPlace
 import com.eggfine.hypergo.hook.core.BatteryTempSource
+import com.eggfine.hypergo.hook.core.BatteryText
 import com.eggfine.hypergo.hook.core.BatteryVisualStyle
 import com.eggfine.hypergo.hook.core.HardwareTempReader
 import com.eggfine.hypergo.hook.core.HookConfigStore
@@ -1263,7 +1264,7 @@ class BatteryHookStrategy : HookStrategy {
                 status == BatteryManager.BATTERY_STATUS_FULL ||
                 (ReflectHelper.getFieldValue<Boolean>(batteryView, "mCharging") == true),
             temperatureC = (sticky?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) ?: 0) / 10.0f,
-            voltageV = if (voltageMv > 100) voltageMv / 1000.0f else voltageMv.toFloat(),
+            voltageV = BatteryText.volts(voltageMv),
             currentNow = runCatching { bm?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW) ?: 0 }.getOrDefault(0)
         )
     }
@@ -1288,14 +1289,9 @@ class BatteryHookStrategy : HookStrategy {
             // Never silently fall back to battery temperature when a hardware source is selected.
             hwTempOverride?.takeIf { it.isFinite() }
         }
-        val rawNow = battery.currentNow
-        val currentMa = when (sb.batteryDetailCurrentRatio) {
-            1 -> rawNow.toFloat()
-            2 -> rawNow / 1000.0f
-            else -> if (abs(rawNow) > 20_000) rawNow / 1000.0f else rawNow.toFloat()
-        }
+        val currentMa = BatteryText.milliamps(battery.currentNow, sb.batteryDetailCurrentRatio)
         val displayMa = if (sb.batteryDetailPositiveCurrent) abs(currentMa) else currentMa
-        val watts = abs(currentMa) * battery.voltageV / 1000.0f
+        val watts = BatteryText.watts(currentMa, battery.voltageV)
 
         val parts = mutableListOf<String>()
         if (sb.batteryDetailShowCurrent) {
@@ -1316,14 +1312,8 @@ class BatteryHookStrategy : HookStrategy {
             detailTv.visibility = View.GONE
             return
         }
-        if (sb.batteryDetailReverse) parts.reverse()
 
-        val text = if (sb.batteryDetailDualRow && parts.size >= 2) {
-            val splitIdx = (parts.size + 1) / 2
-            parts.take(splitIdx).joinToString(" ") + "\n" + parts.drop(splitIdx).joinToString(" ")
-        } else {
-            parts.joinToString(" ")
-        }
+        val text = BatteryText.lines(parts, sb).joinToString("\n")
 
         detailTv.visibility = View.VISIBLE
         // setMaxLines requests a layout even when unchanged; the other setters already no-op on equal values.
@@ -1364,14 +1354,8 @@ class BatteryHookStrategy : HookStrategy {
         val fontKey = "${sb.fontEnabled}|${sb.fontMode}|${sb.fontWeightBattery}|${sb.fontWeightNetSpeed}|${sb.fontWeightClock}|${sb.batteryDetailBold}|$refId"
         if (detailTv.getTag(DETAIL_FONT_KEY_TAG) == fontKey) return
 
-        val explicitWeight = when {
-            sb.fontWeightBattery >= 100 -> sb.fontWeightBattery
-            sb.fontWeightNetSpeed >= 100 -> sb.fontWeightNetSpeed
-            sb.fontWeightClock >= 100 -> sb.fontWeightClock
-            else -> 0
-        }
-        if (sb.fontEnabled && (explicitWeight >= 100 || sb.fontMode != 0)) {
-            val weight = if (explicitWeight >= 100) explicitWeight else if (sb.batteryDetailBold) 700 else 630
+        val weight = BatteryText.weight(sb)
+        if (weight != null) {
             StatusBarFontHelper.applyToTextView(module, sb, detailTv, weight)
         } else {
             val targetFamily = if (sb.batteryDetailBold) "mipro-heavy" else "mipro-bold"

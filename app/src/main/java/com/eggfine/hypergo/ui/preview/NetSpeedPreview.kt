@@ -73,16 +73,16 @@ fun TrueNetSpeedStylePreview(
                 NetSpeedText.compact(upBps, unitStyle) to NetSpeedText.compact(downBps, unitStyle)
             }
             NetworkSpeedStyle.ARROW -> {
-                formatDirectionalLine(upBps, "↑", unitStyle, swapIcon) to
-                    formatDirectionalLine(downBps, "↓", unitStyle, swapIcon)
+                NetSpeedText.directional(upBps, "↑", unitStyle, swapIcon) to
+                    NetSpeedText.directional(downBps, "↓", unitStyle, swapIcon)
             }
             NetworkSpeedStyle.FILLED_TRIANGLE -> {
-                formatDirectionalLine(upBps, "▲", unitStyle, swapIcon) to
-                    formatDirectionalLine(downBps, "▼", unitStyle, swapIcon)
+                NetSpeedText.directional(upBps, "▲", unitStyle, swapIcon) to
+                    NetSpeedText.directional(downBps, "▼", unitStyle, swapIcon)
             }
             NetworkSpeedStyle.OUTLINE_TRIANGLE -> {
-                formatDirectionalLine(upBps, "△", unitStyle, swapIcon) to
-                    formatDirectionalLine(downBps, "▽", unitStyle, swapIcon)
+                NetSpeedText.directional(upBps, "△", unitStyle, swapIcon) to
+                    NetSpeedText.directional(downBps, "▽", unitStyle, swapIcon)
             }
         }
     }
@@ -98,21 +98,8 @@ fun TrueNetSpeedStylePreview(
         }
     }
 
-    val baseTopSp = when (style) {
-        NetworkSpeedStyle.SINGLE_LINE -> 11.0f
-        NetworkSpeedStyle.SEPARATED,
-        NetworkSpeedStyle.ARROW,
-        NetworkSpeedStyle.FILLED_TRIANGLE,
-        NetworkSpeedStyle.OUTLINE_TRIANGLE -> 8.2f
-        else -> 8.8f
-    }
-    val baseBotSp = when (style) {
-        NetworkSpeedStyle.SEPARATED,
-        NetworkSpeedStyle.ARROW,
-        NetworkSpeedStyle.FILLED_TRIANGLE,
-        NetworkSpeedStyle.OUTLINE_TRIANGLE -> 8.2f
-        else -> 6.8f
-    }
+    val baseTopSp = NetSpeedText.upperSp(style)
+    val baseBotSp = NetSpeedText.lowerSp(style)
 
     val (intrinsicW, intrinsicH) = with(density) {
         topPaint.typeface = speedTf
@@ -185,14 +172,4 @@ fun TrueNetSpeedStylePreview(
             nc.restore()
         }
     }
-}
-
-private fun formatDirectionalLine(
-    bytesPerSec: Long,
-    icon: String,
-    unitStyle: Int,
-    swapIcon: Boolean
-): String {
-    val v = NetSpeedText.compact(bytesPerSec, unitStyle)
-    return if (swapIcon) "$v$icon" else "$icon$v"
 }

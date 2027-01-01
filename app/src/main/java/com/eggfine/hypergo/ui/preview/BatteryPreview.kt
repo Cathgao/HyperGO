@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.eggfine.hypergo.data.RemoteFiles
 import com.eggfine.hypergo.hook.core.BatteryDetailPlace
+import com.eggfine.hypergo.hook.core.BatteryText
 import com.eggfine.hypergo.hook.core.BatteryVisualStyle
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import java.util.Locale
@@ -435,13 +436,9 @@ internal fun TrueBatteryDetailLabel(
 ) {
     if (config.batteryDetailChargingOnly && !snapshot.isCharging) return
 
-    val currentMa = when (config.batteryDetailCurrentRatio) {
-        1 -> snapshot.rawCurrentNow.toFloat()
-        2 -> snapshot.rawCurrentNow / 1000f
-        else -> if (abs(snapshot.rawCurrentNow) > 20_000) snapshot.rawCurrentNow / 1000f else snapshot.rawCurrentNow.toFloat()
-    }
+    val currentMa = BatteryText.milliamps(snapshot.rawCurrentNow, config.batteryDetailCurrentRatio)
     val displayMa = if (config.batteryDetailPositiveCurrent) abs(currentMa) else currentMa
-    val watts = abs(currentMa) * snapshot.voltageV / 1000f
+    val watts = BatteryText.watts(currentMa, snapshot.voltageV)
 
     val parts = buildList {
         if (config.batteryDetailShowCurrent) {
@@ -461,16 +458,11 @@ internal fun TrueBatteryDetailLabel(
             }
             add("$t$u")
         }
-    }.let { if (config.batteryDetailReverse) it.reversed() else it }
+    }
 
     if (parts.isEmpty()) return
 
-    val lines = if (config.batteryDetailDualRow && parts.size >= 2) {
-        val split = (parts.size + 1) / 2
-        listOf(parts.take(split).joinToString(" "), parts.drop(split).joinToString(" "))
-    } else {
-        listOf(parts.joinToString(" "))
-    }
+    val lines = BatteryText.lines(parts, config)
 
     val density = LocalDensity.current
     val tf = remember(
@@ -482,19 +474,9 @@ internal fun TrueBatteryDetailLabel(
         config.batteryDetailBold,
         remoteVer
     ) {
-        val explicitWeight = when {
-            config.fontWeightBattery >= 100 -> config.fontWeightBattery
-            config.fontWeightNetSpeed >= 100 -> config.fontWeightNetSpeed
-            config.fontWeightClock >= 100 -> config.fontWeightClock
-            else -> 0
-        }
-        if (config.fontEnabled && (explicitWeight >= 100 || config.fontMode != 0)) {
-            PreviewAssetCache.resolveGlobalTypeface(
-                config,
-                if (explicitWeight >= 100) explicitWeight else if (config.batteryDetailBold) 700 else 630,
-                630,
-                remoteVer
-            )
+        val weight = BatteryText.weight(config)
+        if (weight != null) {
+            PreviewAssetCache.resolveGlobalTypeface(config, weight, 630, remoteVer)
         } else {
             PreviewAssetCache.resolveGlobalTypeface(
                 config = null,

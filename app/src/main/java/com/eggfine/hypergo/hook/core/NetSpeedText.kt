@@ -27,5 +27,30 @@ internal object NetSpeedText {
 
     fun compact(bytesPerSec: Long, unitStyle: Int): String = of(bytesPerSec, unitStyle).let { (number, unit) -> number + unit }
 
+    /** With an arrow for upload or download. */
+    fun directional(bytesPerSec: Long, arrow: String, unitStyle: Int, arrowLast: Boolean): String {
+        val speed = compact(bytesPerSec, unitStyle)
+        return if (arrowLast) "$speed$arrow" else "$arrow$speed"
+    }
+
+    /** Size of the number, or of the upper line. */
+    fun upperSp(style: NetworkSpeedStyle): Float = when (style) {
+        NetworkSpeedStyle.SINGLE_LINE -> 11.0f
+        NetworkSpeedStyle.SEPARATED,
+        NetworkSpeedStyle.ARROW,
+        NetworkSpeedStyle.FILLED_TRIANGLE,
+        NetworkSpeedStyle.OUTLINE_TRIANGLE -> 8.2f
+        else -> 8.8f
+    }
+
+    /** Size of the unit, or of the lower line. */
+    fun lowerSp(style: NetworkSpeedStyle): Float = when (style) {
+        NetworkSpeedStyle.SEPARATED,
+        NetworkSpeedStyle.ARROW,
+        NetworkSpeedStyle.FILLED_TRIANGLE,
+        NetworkSpeedStyle.OUTLINE_TRIANGLE -> 8.2f
+        else -> 6.8f
+    }
+
     private fun format(pattern: String, value: Double) = String.format(Locale.US, pattern, value)
 }
