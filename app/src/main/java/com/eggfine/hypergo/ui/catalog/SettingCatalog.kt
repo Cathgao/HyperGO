@@ -537,7 +537,9 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
             switch(R.string.only_while_charging, { batteryDetailChargingOnly }, { copy(batteryDetailChargingOnly = it) })
             switch(R.string.two_line_display, { batteryDetailDualRow }, { copy(batteryDetailDualRow = it) })
             entry(R.string.dual_row_position, { batteryDetailPlace }, { withBatteryDetailPlace(it) }) { getString(it.labelRes) }
-            entry(R.string.battery_info_icons_after, { batteryDetailIconsAfter }, { copy(batteryDetailIconsAfter = it) }) { it.toString() }
+            entry(R.string.battery_info_before_icon, { batteryDetailBeforeIcon }, { copy(batteryDetailBeforeIcon = it) }, personal = NOTHING_PERSONAL) {
+                getString(StatusBarCatalog.labelOfBatteryDetailIcon(it))
+            }
             switch(R.string.reverse_order, { batteryDetailReverse }, { copy(batteryDetailReverse = it) })
             switch(R.string.always_show_current_as_positive, { batteryDetailPositiveCurrent }, { copy(batteryDetailPositiveCurrent = it) })
             choice(
