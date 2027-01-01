@@ -2137,6 +2137,9 @@
     <string name="fly_shade_follow">تتبع الإصبع</string>
     <string name="fly_shade_fade">ظهور تدريجي</string>
     <string name="search_kw_fly_shade_wallpaper">Flyme الإشعارات خلفية شاشة القفل</string>
+    <string name="fly_shade_cards">بطاقات إشعارات Flyme</string>
+    <string name="fly_shade_cards_hint">تظهر الإشعارات وزر المسح كما في Flyme. على شاشة القفل تتغير الزوايا والمسافات فقط</string>
+    <string name="search_kw_fly_shade_cards">Flyme الإشعارات بطاقات زوايا مستديرة هوامش مسافات خلفية مسح الكل</string>
     <string name="fly_glyphs">أيقونات إشعارات مثالية</string>
     <string name="fly_glyphs_needs">يلزم تنزيل أيقونات إشعارات Flyme أولًا لتشغيله</string>
     <string name="fly_glyphs_hint">يعرض أيقونات الإشعارات في شريط الحالة بلون واحد، أسود أو أبيض حسب الخلفية. تستخدم التطبيقات الشائعة أيقونات Flyme، ويعاد رسم الباقي تلقائيًا</string>

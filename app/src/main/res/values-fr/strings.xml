@@ -2137,6 +2137,9 @@
     <string name="fly_shade_follow">Suit le doigt</string>
     <string name="fly_shade_fade">En fondu</string>
     <string name="search_kw_fly_shade_wallpaper">Flyme notifications fond d’écran verrouillage</string>
+    <string name="fly_shade_cards">Cartes de notification Flyme</string>
+    <string name="fly_shade_cards_hint">Les notifications et le bouton pour tout effacer prennent l’apparence de Flyme. Sur l’écran verrouillé, seuls les coins et les espacements changent</string>
+    <string name="search_kw_fly_shade_cards">Flyme notifications cartes coins arrondis marges espacement fond tout effacer</string>
     <string name="fly_glyphs">Icônes de notification parfaites</string>
     <string name="fly_glyphs_needs">Il faut d’abord télécharger les icônes de notification de Flyme</string>
     <string name="fly_glyphs_hint">Affiche les icônes de notification de la barre d’état en une seule couleur, noire ou blanche selon le fond. Les applications courantes prennent l’icône de Flyme, les autres sont redessinées</string>

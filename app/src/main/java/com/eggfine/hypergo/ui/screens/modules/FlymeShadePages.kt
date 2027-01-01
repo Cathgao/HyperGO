@@ -84,6 +84,13 @@ internal fun FlymeShadePage(
                 )
             }
         }
+        item("cards") {
+            FlymeGroup {
+                FlymeToggle(stringResource(R.string.fly_shade_cards), stringResource(R.string.fly_shade_cards_hint), shade.shadeCards) { v ->
+                    onUpdateSystem.notifCc { it.copy(shadeCards = v) }
+                }
+            }
+        }
         item("glyphs") {
             FlymeGroup {
                 val isOn = config.notifGlyphs && missing.isEmpty()

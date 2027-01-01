@@ -2137,6 +2137,9 @@
     <string name="fly_shade_follow">指に合わせて下げる</string>
     <string name="fly_shade_fade">フェードイン</string>
     <string name="search_kw_fly_shade_wallpaper">Flyme 通知 壁紙 ロック画面 背景</string>
+    <string name="fly_shade_cards">Flyme の通知カード</string>
+    <string name="fly_shade_cards_hint">通知と消去ボタンを Flyme の見た目にします。ロック画面では角の丸みと間隔だけが変わります</string>
+    <string name="search_kw_fly_shade_cards">Flyme 通知 カード 角丸 余白 間隔 背景 すべて消去</string>
     <string name="fly_glyphs">完璧な通知アイコン</string>
     <string name="fly_glyphs_needs">オンにするには、先に Flyme の通知アイコンをダウンロードする必要があります</string>
     <string name="fly_glyphs_hint">ステータスバーの通知アイコンを単色で表示し、背景に合わせて黒か白になります。よく使われるアプリは Flyme のアイコン、ほかは自動で描き直します</string>

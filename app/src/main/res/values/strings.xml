@@ -2137,6 +2137,9 @@
     <string name="fly_shade_follow">Follows the finger</string>
     <string name="fly_shade_fade">Fades in</string>
     <string name="search_kw_fly_shade_wallpaper">flyme notification shade wallpaper lock screen alive background</string>
+    <string name="fly_shade_cards">Flyme notification cards</string>
+    <string name="fly_shade_cards_hint">Notifications and the clear button look like those of Flyme. On the lock screen only corners and spacing change</string>
+    <string name="search_kw_fly_shade_cards">flyme notification card corner radius margin spacing gap background clear all button</string>
     <string name="fly_glyphs">Perfect notification icons</string>
     <string name="fly_glyphs_needs">Needs the notification icons of Flyme, which have to be downloaded first</string>
     <string name="fly_glyphs_hint">Shows notification icons in the status bar in one color, black or white to match the background. Common apps get the icon that Flyme has for them, all others are redrawn</string>

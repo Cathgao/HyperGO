@@ -2137,6 +2137,9 @@
     <string name="fly_shade_follow">손가락을 따라 내려옴</string>
     <string name="fly_shade_fade">서서히 나타남</string>
     <string name="search_kw_fly_shade_wallpaper">Flyme 알림 배경화면 잠금 화면</string>
+    <string name="fly_shade_cards">Flyme 알림 카드</string>
+    <string name="fly_shade_cards_hint">알림과 지우기 버튼을 Flyme 모양으로 바꿉니다. 잠금 화면에서는 모서리와 간격만 바뀝니다</string>
+    <string name="search_kw_fly_shade_cards">Flyme 알림 카드 모서리 둥글기 여백 간격 배경 모두 지우기</string>
     <string name="fly_glyphs">완벽한 알림 아이콘</string>
     <string name="fly_glyphs_needs">켜려면 먼저 Flyme 알림 아이콘을 내려받아야 합니다</string>
     <string name="fly_glyphs_hint">상태 표시줄의 알림 아이콘을 단색으로 표시하고 배경에 따라 검은색이나 흰색으로 바꿉니다. 자주 쓰는 앱은 Flyme 아이콘을 쓰고 나머지는 자동으로 다시 그립니다</string>
