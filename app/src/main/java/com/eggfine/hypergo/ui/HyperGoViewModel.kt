@@ -13,6 +13,7 @@ import android.content.Context
 import android.net.Uri
 import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.eggfine.hypergo.HyperGoApp
 import com.eggfine.hypergo.R
@@ -79,6 +80,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.yield
 
 /** How long a page needs to cover the one it was opened from. */
 internal const val PAGE_TRANSITION_MS = 500L
@@ -98,7 +100,7 @@ internal fun Context.nameOf(packageName: String): String = runCatching {
     packageManager.getApplicationLabel(packageManager.getApplicationInfo(packageName, 0)).toString()
 }.getOrDefault(packageName)
 
-class HyperGoViewModel(application: Application) : AndroidViewModel(application) {
+class HyperGoViewModel(application: Application, savedState: SavedStateHandle) : AndroidViewModel(application) {
     private val prefs = HyperGoPreferences(application)
     private val runningStore = RunningConfigStore(application)
 
@@ -128,7 +130,9 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
             },
             unsupportedPages = if (ModuleScopes.hasRearDisplay) emptySet() else setOf(HyperGoSubPage.REAR_DISPLAY),
             pinned = prefs.pinnedKeys.mapNotNull(PinnedItem::fromKey),
-            recentPages = prefs.recentPageNames.mapNotNull { name -> HomeCategory.shortcutPages.firstOrNull { it.name == name } }
+            recentPages = prefs.recentPageNames.mapNotNull { name -> HomeCategory.shortcutPages.firstOrNull { it.name == name } },
+            selectedTab = savedState.place.tab,
+            pageStack = savedState.place.pages
         ).let { it.copy(running = runningStore.load(it.system, it.moduleEnabled)) }
     )
 
@@ -145,6 +149,12 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
     init {
         news.findDownloadedUpdate()
         news.checkForUpdate()
+        viewModelScope.launch {
+            // Not before everything below is there as well.
+            yield()
+            localState.value.pageStack.forEach(::loadFor)
+            localState.map { Place(it.selectedTab, it.pageStack) }.distinctUntilChanged().collect { savedState.place = it }
+        }
         viewModelScope.launch {
             delay(FRAMEWORK_CONNECT_GRACE_MS)
             localState.value = localState.value.copy(frameworkChecked = true)
@@ -277,6 +287,11 @@ class HyperGoViewModel(application: Application) : AndroidViewModel(application)
             highlightedRow = highlight
         )
         if (page in HomeCategory.shortcutPages) rememberRecentPage(page)
+        loadFor(page)
+    }
+
+    /** Reads what [page] shows and nobody else needs. */
+    private fun loadFor(page: HyperGoSubPage) {
         when (page) {
             HyperGoSubPage.DIAGNOSTICS_LOGS -> {
                 refreshFramework()

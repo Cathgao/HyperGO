@@ -170,6 +170,7 @@ import top.yukonga.miuix.kmp.squircle.SquircleDefaults
 import top.yukonga.miuix.kmp.squircle.addSquircleRect
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.overScrollVertical
+import androidx.compose.runtime.saveable.rememberSaveable
 
 /**
  * HyperOS G2 continuous-curvature squircle Shape powered by Miuix `addSquircleRect`.
@@ -1635,7 +1636,7 @@ fun HyperGoSliderItem(
     var isDragging by remember { mutableStateOf(false) }
     var lastHapticStep by remember { mutableIntStateOf(sliderPos.roundToInt()) }
     var lastLiveDispatchMs by remember { mutableLongStateOf(0L) }
-    var showExactInputDialog by remember { mutableStateOf(false) }
+    var showExactInputDialog by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(value) {
         if (!isDragging) {
@@ -1659,7 +1660,7 @@ fun HyperGoSliderItem(
     }
     val valueText = keepValueOrder(valueLabel(numbers.snap(sliderPos)))
 
-    var exactInputDraft by remember { mutableStateOf(TextFieldValue("")) }
+    var exactInputDraft by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue("")) }
     var exactInputFailed by remember { mutableStateOf(false) }
 
     val openExactInput = {
@@ -1896,24 +1897,24 @@ fun HyperGoTextInputItem(
     result: (@Composable (String) -> String?)? = null,
     onValueConfirm: (String) -> Unit
 ) {
-    var showDialog by remember { mutableStateOf(false) }
-    var draft by remember(value) {
+    var showDialog by rememberSaveable { mutableStateOf(false) }
+    var draft by rememberSaveable(value, stateSaver = TextFieldValue.Saver) {
         mutableStateOf(TextFieldValue(value, TextRange(value.length)))
     }
     val focusRequester = remember { FocusRequester() }
 
     LaunchedEffect(showDialog) {
-        if (showDialog) {
-            draft = TextFieldValue(value, TextRange(value.length))
-            runCatching { focusRequester.requestFocus() }
-        }
+        if (showDialog) runCatching { focusRequester.requestFocus() }
     }
 
     HyperGoActionItem(
         title = title,
         summary = result?.invoke(value) ?: summary,
         trailingText = value.ifBlank { placeholder.ifBlank { stringResource(R.string.default_value) } },
-        onClick = { showDialog = true }
+        onClick = {
+            draft = TextFieldValue(value, TextRange(value.length))
+            showDialog = true
+        }
     )
 
     val commit = {

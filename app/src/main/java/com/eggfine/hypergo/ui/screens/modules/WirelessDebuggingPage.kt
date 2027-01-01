@@ -77,6 +77,7 @@ import top.yukonga.miuix.kmp.basic.TextButton as MiuixTextButton
 import top.yukonga.miuix.kmp.overlay.OverlayBottomSheet
 import top.yukonga.miuix.kmp.preference.SwitchPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import androidx.compose.runtime.saveable.rememberSaveable
 
 @Composable
 fun WirelessDebuggingPage(
@@ -96,8 +97,8 @@ fun WirelessDebuggingPage(
         onRefreshWirelessAdb()
     }
 
-    var showPortDialog by remember { mutableStateOf(false) }
-    var showStaticIpSheet by remember { mutableStateOf(false) }
+    var showPortDialog by rememberSaveable { mutableStateOf(false) }
+    var showStaticIpSheet by rememberSaveable { mutableStateOf(false) }
 
     val configuredPort = config.framework.adbFixedTcpPort.coerceIn(1024, 65535)
     val effectiveFixedPort = wifiStaticIpState.serviceTcpPort.takeIf { it in 1024..65535 }
@@ -315,12 +316,18 @@ private fun WifiStaticIpSheet(
 ) {
     val uiStyle = LocalUiStyle.current
     val focusManager = LocalFocusManager.current
-    var ipDraft by remember { mutableStateOf(TextFieldValue("")) }
-    var userEditedIp by remember { mutableStateOf(false) }
-    var disableRandomMac by remember { mutableStateOf(true) }
+    var ipDraft by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue("")) }
+    var userEditedIp by rememberSaveable { mutableStateOf(false) }
+    var disableRandomMac by rememberSaveable { mutableStateOf(true) }
+
+    // True while the sheet is open, and still true when the screen was built anew below it.
+    var isPrepared by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(show) {
-        if (show) {
+        if (!show) {
+            isPrepared = false
+        } else if (!isPrepared) {
+            isPrepared = true
             userEditedIp = false
             disableRandomMac = true
             val initial = state.ip

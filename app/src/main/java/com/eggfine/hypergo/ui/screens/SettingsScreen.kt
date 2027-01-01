@@ -26,6 +26,7 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
 import com.eggfine.hypergo.ui.designsystem.HyperGoDropdownItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoSectionTitle
 import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
+import androidx.compose.runtime.saveable.rememberSaveable
 
 @Composable
 fun SettingsScreen(
@@ -46,8 +47,8 @@ fun SettingsScreen(
     onResetStatusBarConfig: () -> Unit,
     onResetAllConfig: () -> Unit
 ) {
-    var showResetSbConfirm by remember { mutableStateOf(false) }
-    var showResetAllConfirm by remember { mutableStateOf(false) }
+    var showResetSbConfirm by rememberSaveable { mutableStateOf(false) }
+    var showResetAllConfirm by rememberSaveable { mutableStateOf(false) }
     val fw = state.framework
 
     LazyColumn(

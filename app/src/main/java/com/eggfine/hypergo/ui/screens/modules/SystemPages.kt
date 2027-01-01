@@ -44,6 +44,7 @@ import com.eggfine.hypergo.ui.designsystem.hyperGoSearchHighlight
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import androidx.compose.runtime.saveable.rememberSaveable
 
 @Composable
 fun DisplayAndSoundPage(
@@ -613,7 +614,7 @@ fun ShareAndSearchPage(
 private fun AppIconNameRows(stored: String, onChange: (packageName: String, name: String) -> Unit) {
     val context = LocalContext.current
     val names = remember(stored) { AppIconNames.parse(stored) }
-    var edited by remember { mutableStateOf<String?>(null) }
+    var edited by rememberSaveable { mutableStateOf<String?>(null) }
     val labels by produceState(emptyMap<String, String>(), names.keys) {
         value = withContext(Dispatchers.IO) { names.keys.associateWith { InstalledApps.label(context, it) } }
     }

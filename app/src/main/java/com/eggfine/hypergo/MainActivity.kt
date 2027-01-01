@@ -123,6 +123,7 @@ import top.yukonga.miuix.kmp.basic.SnackbarHost
 import top.yukonga.miuix.kmp.basic.SnackbarHostState
 import top.yukonga.miuix.kmp.basic.SnackbarResult
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import androidx.compose.runtime.saveable.rememberSaveable
 
 class MainActivity : ComponentActivity() {
     private val viewModel: HyperGoViewModel by viewModels()
@@ -216,19 +217,19 @@ private fun HyperGoAppContent(
     }
 
     var pendingImportFileName by remember { mutableStateOf<String?>(null) }
-    var showPresetsSheet by remember { mutableStateOf(false) }
-    var showPendingSheet by remember { mutableStateOf(false) }
+    var showPresetsSheet by rememberSaveable { mutableStateOf(false) }
+    var showPendingSheet by rememberSaveable { mutableStateOf(false) }
     var pendingBarHeight by remember { mutableStateOf(0.dp) }
-    var pendingPresetConfirm by remember { mutableStateOf<HyperGoPreset?>(null) }
-    var pendingConfirmRestart by remember { mutableStateOf<RestartTarget?>(null) }
-    var pendingResetSubPage by remember { mutableStateOf<HyperGoSubPage?>(null) }
+    var pendingPresetConfirm by rememberSaveable { mutableStateOf<HyperGoPreset?>(null) }
+    var pendingConfirmRestart by rememberSaveable { mutableStateOf<RestartTarget?>(null) }
+    var pendingResetSubPage by rememberSaveable { mutableStateOf<HyperGoSubPage?>(null) }
     /** What a sheet leads to. It waits until the sheet is out of the way. */
     var afterSheet by remember { mutableStateOf<(() -> Unit)?>(null) }
     val onSheetClosed: () -> Unit = {
         afterSheet?.invoke()
         afterSheet = null
     }
-    var pinSheetPage by remember { mutableStateOf<HyperGoSubPage?>(null) }
+    var pinSheetPage by rememberSaveable { mutableStateOf<HyperGoSubPage?>(null) }
 
     var retainedPreset by remember { mutableStateOf(HyperGoPreset.entries.first()) }
     var presetPauses by remember { mutableStateOf("") }
@@ -252,7 +253,7 @@ private fun HyperGoAppContent(
     var retainedRisk by remember { mutableStateOf(RiskySetting.entries.first()) }
     state.riskPrompt?.let { retainedRisk = it.setting }
 
-    var showImportSheet by remember { mutableStateOf(false) }
+    var showImportSheet by rememberSaveable { mutableStateOf(false) }
     val clipboardContext = LocalContext.current
     val pasteShared: () -> Unit = {
         val clipboard = clipboardContext.getSystemService(ClipboardManager::class.java)
