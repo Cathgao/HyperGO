@@ -33,4 +33,10 @@ class HyperGoRevealTest {
         // That pattern is the one of the system as soon as the clock is not centered any more.
         assertTrue("config.shadeDatePattern" !in clock && "centered.shadeDatePattern" in clock)
     }
+
+    @Test
+    fun `rows fade without a buffer of their own, which was empty for a frame`() {
+        val reveal = File("src/main/java/com/eggfine/hypergo/ui/designsystem/HyperGoReveal.kt").readText()
+        assertTrue("CompositingStrategy.ModulateAlpha" in reveal && !Regex("""\bfade(In|Out)\(""").containsMatchIn(reveal))
+    }
 }
