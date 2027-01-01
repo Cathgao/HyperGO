@@ -68,6 +68,9 @@ internal class FlymeHeader(private val skin: FlymeSkin, private val arrived: () 
     private var stock: Stock? = null
     private var bar: FlymeHeaderBar? = null
 
+    /** What can be read on the wallpaper */
+    val ink: Int get() = bar?.ink ?: FlymeHeaderBar.LIGHT
+
     /** The bar is in its place, and has the button that opens the editor. */
     val isThere: Boolean get() = bar?.parent != null
 
@@ -240,7 +243,7 @@ internal class FlymeHeader(private val skin: FlymeSkin, private val arrived: () 
             }.getOrDefault(false)
             main.post {
                 if (this.bar !== bar) return@post
-                bar.ink = if (isBright) 0xCC000000.toInt() else 0xE6FFFFFF.toInt()
+                bar.ink = if (isBright) 0xCC000000.toInt() else FlymeHeaderBar.LIGHT
                 stock.ink.update(if (isBright) 1f else 0f)
             }
         }
@@ -302,7 +305,7 @@ internal class FlymeHeaderBar(context: Context, private val skin: FlymeSkin, edi
     private val editor = button("edit", look.text("qs_customize_entry_button_text")) { edit() }
     private var isListening = false
 
-    var ink = 0xE6FFFFFF.toInt()
+    var ink = LIGHT
         set(value) {
             field = value
             colour()
@@ -396,5 +399,9 @@ internal class FlymeHeaderBar(context: Context, private val skin: FlymeSkin, edi
     private fun colour() {
         for (it in listOf(clock, date, lunar)) it.setTextColor(ink)
         for (it in listOf(settings, editor)) it.drawable?.setTint(ink)
+    }
+
+    companion object {
+        const val LIGHT = 0xE6FFFFFF.toInt()
     }
 }

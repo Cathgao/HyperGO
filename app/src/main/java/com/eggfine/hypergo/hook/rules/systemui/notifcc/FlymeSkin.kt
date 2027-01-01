@@ -69,6 +69,7 @@ internal class FlymeSkin(
     private val dnd = FlymeDndCard(this)
     private val hub = FlymeHubCard(this)
     private val sheets = FlymeSheets(this)
+    private val editor = FlymeEditor(this)
 
     private val common by lazy { ReflectHelper.loadClassOrNull(loader, "miui.systemui.util.CommonUtils", module)?.let { ReflectHelper.getStaticFieldValue<Any>(it, "INSTANCE") } }
     private var devices = WeakReference<Any>(null)
@@ -106,6 +107,7 @@ internal class FlymeSkin(
         part("motion") { motion.install(handles) }
         part("header") { header.install(handles) }
         part("sheets") { sheets.install(handles) }
+        part("editor") { editor.install(handles) }
     }
 
     /** After the switch was changed: everything native is put back, or dressed again. */
@@ -116,6 +118,7 @@ internal class FlymeSkin(
         part("motion") { motion.refresh() }
         part("header") { header.refresh() }
         part("sheets") { sheets.refresh() }
+        part("editor") { editor.refresh() }
         if (active()) glyphs.look() else release()
     }
 
