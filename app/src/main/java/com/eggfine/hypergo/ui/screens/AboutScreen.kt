@@ -396,7 +396,8 @@ private fun AboutCards(
     Spacer(Modifier.height(6.dp))
     state.newestVersion?.let {
         UpdateCard(it, state.updateDownload, updateActions)
-        Spacer(Modifier.height(6.dp))
+        // Unlike the other cards, this one has no room of its own below it in the Material theme.
+        Spacer(Modifier.height(if (LocalUiStyle.current == UiStyle.NATIVE) 14.dp else 6.dp))
     }
     val open = rememberPageOpener()
     HyperGoCard {
