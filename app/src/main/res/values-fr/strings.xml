@@ -2121,6 +2121,7 @@
     <string name="mback_home">Écran d’accueil</string>
     <string name="mback_assistant">Assistant système</string>
     <string name="mback_tap">Appui bref</string>
+    <string name="mback_reset_options">Réinitialiser les options ci-dessus, garder mBack activé</string>
     <string name="mback_hold">Appui long</string>
     <string name="mback_haptics">Retour haptique</string>
     <string name="mback_preview">Testez la barre ci-dessous. Les actions ne seront pas exécutées.</string>
@@ -2302,7 +2303,6 @@
     <string name="fly_rule_limit">Limite de 64 règles atteinte</string>
     <string name="mback_time">Durée de l’appui</string>
     <string name="mback_width">Largeur de la barre</string>
-    <string name="mback_reset_bar">Réinitialiser la barre, garder mBack activé</string>
     <string name="key_section">Actions des gestes</string>
     <string name="key_double_tap">Double appui</string>
     <string name="key_press">Appui simple</string>

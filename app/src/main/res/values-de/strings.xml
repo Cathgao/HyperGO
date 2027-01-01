@@ -2121,6 +2121,7 @@
     <string name="mback_home">Zum Startbildschirm</string>
     <string name="mback_assistant">Systemassistent</string>
     <string name="mback_tap">Antippen</string>
+    <string name="mback_reset_options">Optionen oben zurücksetzen, mBack bleibt an</string>
     <string name="mback_hold">Gedrückt halten</string>
     <string name="mback_haptics">Haptisches Feedback</string>
     <string name="mback_preview">Probiere die Leiste aus. Aktionen werden nur angezeigt.</string>
@@ -2302,7 +2303,6 @@
     <string name="fly_rule_limit">Maximal 64 Regeln</string>
     <string name="mback_time">Haltedauer</string>
     <string name="mback_width">Leistenbreite</string>
-    <string name="mback_reset_bar">Leiste zurücksetzen, mBack bleibt an</string>
     <string name="key_section">Gestenaktionen</string>
     <string name="key_double_tap">Doppeltippen</string>
     <string name="key_press">Einmal drücken</string>

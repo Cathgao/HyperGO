@@ -2121,6 +2121,7 @@
     <string name="mback_home">回到桌面</string>
     <string name="mback_assistant">系统助手</string>
     <string name="mback_tap">轻触</string>
+    <string name="mback_reset_options">恢复以上设置，mBack 保持开启</string>
     <string name="mback_hold">长按</string>
     <string name="mback_haptics">触感反馈</string>
     <string name="mback_preview">试按下方横条，仅预览，不执行操作</string>
@@ -2302,7 +2303,6 @@
     <string name="fly_rule_limit">已达 64 条规则上限</string>
     <string name="mback_time">长按触发时长</string>
     <string name="mback_width">横条宽度</string>
-    <string name="mback_reset_bar">恢复横条设置，mBack 保持开启</string>
     <string name="key_section">手势动作</string>
     <string name="key_double_tap">双击</string>
     <string name="key_press">单击</string>

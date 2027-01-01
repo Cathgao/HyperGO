@@ -2121,6 +2121,7 @@
     <string name="mback_home">홈 화면으로 이동</string>
     <string name="mback_assistant">시스템 어시스턴트</string>
     <string name="mback_tap">탭</string>
+    <string name="mback_reset_options">위 설정 초기화, mBack은 켜진 상태 유지</string>
     <string name="mback_hold">길게 누르기</string>
     <string name="mback_haptics">햅틱 피드백</string>
     <string name="mback_preview">아래 바를 눌러 보세요. 동작은 실행되지 않습니다</string>
@@ -2302,7 +2303,6 @@
     <string name="fly_rule_limit">규칙은 최대 64개입니다</string>
     <string name="mback_time">길게 누르기 시간</string>
     <string name="mback_width">막대 너비</string>
-    <string name="mback_reset_bar">막대 설정 초기화, mBack은 켜진 상태 유지</string>
     <string name="key_section">제스처 동작</string>
     <string name="key_double_tap">두 번 탭</string>
     <string name="key_press">한 번 누르기</string>

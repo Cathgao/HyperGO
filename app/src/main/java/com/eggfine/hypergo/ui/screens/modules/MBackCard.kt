@@ -85,7 +85,7 @@ internal fun MBackCard(nav: GestureNavConfig, onUpdate: UpdateSystem, showSwitch
             if (nav.mBackTap != KeyTrigger.MBACK_TAP.standard || nav.mBackHold != KeyTrigger.MBACK_HOLD.standard ||
                 !nav.mBackHaptics || nav.mBackWidth != 80 || nav.mBackHoldMs != 0) {
                 val replace = LocalReplaceWithUndo.current
-                FlymeCommand(stringResource(R.string.mback_reset_bar)) {
+                FlymeCommand(stringResource(R.string.mback_reset_options)) {
                     replace(HyperGoApp.str(R.string.setting_restored_to_default, HyperGoApp.str(R.string.mback_title))) {
                         onUpdate.gestureNav {
                             it.copy(mBackTap = KeyTrigger.MBACK_TAP.standard, mBackHold = KeyTrigger.MBACK_HOLD.standard,

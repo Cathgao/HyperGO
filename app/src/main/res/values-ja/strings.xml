@@ -2121,6 +2121,7 @@
     <string name="mback_home">ホームに戻る</string>
     <string name="mback_assistant">システムアシスタント</string>
     <string name="mback_tap">タップ</string>
+    <string name="mback_reset_options">上の設定を戻す（mBack はオンのまま）</string>
     <string name="mback_hold">長押し</string>
     <string name="mback_haptics">触覚フィードバック</string>
     <string name="mback_preview">下のバーでお試しください。操作は実行されません</string>
@@ -2302,7 +2303,6 @@
     <string name="fly_rule_limit">ルールは64件までです</string>
     <string name="mback_time">長押し時間</string>
     <string name="mback_width">バーの幅</string>
-    <string name="mback_reset_bar">バーの設定を戻す（mBack はオンのまま）</string>
     <string name="key_section">ジェスチャーの動作</string>
     <string name="key_double_tap">ダブルタップ</string>
     <string name="key_press">1 回押す</string>

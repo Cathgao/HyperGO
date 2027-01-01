@@ -2121,6 +2121,7 @@
     <string name="mback_home">الشاشة الرئيسية</string>
     <string name="mback_assistant">مساعد النظام</string>
     <string name="mback_tap">لمسة قصيرة</string>
+    <string name="mback_reset_options">إعادة ضبط الخيارات أعلاه مع إبقاء mBack مفعّلًا</string>
     <string name="mback_hold">ضغط مطوّل</string>
     <string name="mback_haptics">استجابة لمسية</string>
     <string name="mback_preview">جرّب الشريط أدناه للمعاينة فقط دون تنفيذ الإجراءات.</string>
@@ -2302,7 +2303,6 @@
     <string name="fly_rule_limit">الحد الأقصى 64 قاعدة</string>
     <string name="mback_time">مدة الضغط</string>
     <string name="mback_width">عرض الشريط</string>
-    <string name="mback_reset_bar">إعادة ضبط الشريط مع إبقاء mBack مفعّلًا</string>
     <string name="key_section">إجراءات الإيماءات</string>
     <string name="key_double_tap">نقر مزدوج</string>
     <string name="key_press">ضغطة واحدة</string>
