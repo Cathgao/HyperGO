@@ -17,6 +17,7 @@
     <string name="root_access_required">Root-Zugriff erforderlich</string>
     <string name="root_required_message_installed">Zum Neustarten von Apps ist Root-Zugriff nötig. HyperGO in %1$s den Zugriff erlauben und es dann noch einmal versuchen.</string>
     <string name="root_required_message">Zum Neustarten von Apps ist Root-Zugriff nötig. HyperGO in SukiSU Ultra, KernelSU, APatch oder Magisk den Zugriff erlauben und es dann noch einmal versuchen.</string>
+    <string name="root_reboot_instead">Ohne Root das Handy einfach selbst neu starten. Die Änderungen wirken dann genauso.</string>
     <string name="open_root_manager">%1$s öffnen</string>
     <string name="action_got_it">OK</string>
     <string name="later">Später</string>
@@ -345,6 +346,8 @@
     <string name="clear">Löschen</string>
     <string name="ok">OK</string>
     <string name="valid_range">Gültiger Bereich: %1$s</string>
+    <string name="slider_input_invalid">Geben Sie eine Zahl ein</string>
+    <string name="slider_input_adjusted">Wird auf %1$s gesetzt</string>
     <string name="default_value">Standard</string>
     <string name="move_up">Nach oben</string>
     <string name="move_down">Nach unten</string>
@@ -406,7 +409,7 @@
     <string name="reset_all_settings">Alle Einstellungen zurücksetzen</string>
     <string name="reset_status_bar_message">Alle Einstellungen der Statusleiste werden sofort auf die Standardwerte zurückgesetzt.</string>
     <string name="reset">Zurücksetzen</string>
-    <string name="reset_all_message">Alle Einstellungen für Statusleiste, System und Apps werden auf die Standardwerte zurückgesetzt.</string>
+    <string name="reset_all_message">Alle Einstellungen für Statusleiste, System und Apps werden auf die Standardwerte zurückgesetzt. Deine Vorlagen für „Mein Gerät“, deine Lichter und Alive-Hintergründe sowie importierte Schriften und Bilder bleiben erhalten.</string>
     <string name="reset_all">Alle zurücksetzen</string>
 
     <!-- About screen -->
@@ -799,7 +802,10 @@
     <string name="low_speed_threshold">Unterhalb dieser Rate ausblenden</string>
     <string name="general_rules">Allgemein</string>
     <string name="ignore_system_icon_hiding">Vom System ausgeblendete Symbole anzeigen</string>
+    <string name="ignore_system_icon_hiding_summary">HyperOS blendet standardmäßig den Wecker sowie verbundene Smartphones, Tablets, Computer, TVs, Autos, Lautsprecher, Brillen und Kameras aus</string>
     <string name="maximum_notification_icons">Max. Benachrichtigungssymbole</string>
+    <string name="notif_icons_off">Das System zeigt keine Benachrichtigungssymbole</string>
+    <string name="notif_icons_off_summary">Die folgenden Einstellungen dafür wirken deshalb nicht. Tippen, um die Systemeinstellungen zu öffnen, dann unter „Symbolanzeige anpassen“ die „Anzahl der angezeigten Benachrichtigungssymbole“ ändern.</string>
     <string name="notif_two_lines">Benachrichtigungssymbole in zwei Zeilen</string>
     <string name="notif_two_lines_summary">Kleiner neben der Uhr und alle, für die Platz ist</string>
     <string name="notif_icon_size">Größe der Symbole in zwei Zeilen</string>
@@ -1553,7 +1559,7 @@
     <string name="run_export_device">Handy und Versionen</string>
     <string name="run_export_device_summary">Modell, System, LSPosed, HyperGO</string>
     <string name="run_export_settings">Deine HyperGO-Einstellungen</string>
-    <string name="run_export_settings_summary">Mit deinen Texten, ohne Schriften und Bilder</string>
+    <string name="run_export_settings_summary">Listen und persönliche Texte nur als Anzahl. Texte in Uhr und zwei Zeilen sind enthalten, Schriften und Bilder nicht</string>
     <string name="run_export_results">Ergebnisse aller Apps</string>
     <string name="run_export_log">Vollständiges Protokoll</string>
     <string name="run_export_log_summary">Braucht Root. Der Rest geht auch ohne</string>
@@ -1856,6 +1862,17 @@
     <string name="status_tripped">%1$s gestoppt</string>
     <string name="status_tripped_details">Mehrmals fehlgeschlagen\nDas System läuft dort normal</string>
     <string name="status_show_reason">Grund ansehen</string>
+    <string name="status_waiting">Neustart nötig</string>
+    <string name="status_waiting_details">HyperGO ist in LSPosed aktiviert\nGerät neu starten, um es zu laden</string>
+    <string name="status_waiting_system_details">Im System-Framework läuft HyperGO noch nicht\nDafür das Gerät neu starten</string>
+    <string name="status_old_version">Alte Version</string>
+    <string name="status_old_version_details">Im System läuft noch das alte HyperGO\nNach einem Geräteneustart läuft das neue</string>
+    <string name="status_other_version">Andere Version</string>
+    <string name="status_other_version_details">Im System läuft eine andere Version von HyperGO\nNach einem Geräteneustart läuft die installierte</string>
+    <string name="status_silent">Läuft nicht</string>
+    <string name="status_silent_details">HyperGO ist im System nicht gestartet\nNach mehreren Fehlstarts schaltet es sich ab\nGerät neu starten und erneut prüfen</string>
+    <string name="status_stopped">Gestoppt</string>
+    <string name="status_stopped_details">Das Handy ist mehrmals nicht gestartet\nHyperGO lässt das System-Framework in Ruhe</string>
     <string name="status_paused">Pausiert</string>
     <string name="status_paused_details">Keine Funktion wirkt\nDeine Einstellungen bleiben erhalten</string>
     <string name="status_resume">Wieder einschalten</string>

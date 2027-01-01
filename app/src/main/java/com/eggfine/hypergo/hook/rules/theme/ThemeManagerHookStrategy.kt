@@ -22,7 +22,7 @@ import java.util.Collections
  *    - `ThemeResourceTabActivity.trySplash()` -> no-op.
  *    - `miui.drm.DrmManager`: `isSupportAd(...)Z` -> `false`, `setSupportAd(...)V` -> forces `false`.
  *    - `com.android.thememanager.basemodule.ad.model.AdInfoResponse`:
- *      `isAdValid(...)Z` -> `false`, `getAdInfo` -> `null`, `getAdInfos` -> `emptyList()`.
+ *      `isAdValid(...)Z` -> `false`, `getAdInfo(Z)` -> `null`, `getAdInfos(Z)` -> `emptyList()`.
  *    - `SelfFontItemAdViewHolder` & `SelfRingtoneItemAdViewHolder` constructors: collapses ad `itemView` to `0x0` `GONE`.
  * 2. `unlockFreeAndGuestLimit`:
  *    - `com.android.thememanager.detail.theme.util.AnonymousUseManager` (`"anonymous_use_resources"`):
@@ -134,38 +134,27 @@ class ThemeManagerHookStrategy : HookStrategy {
             classLoader,
             "com.android.thememanager.basemodule.ad.model.AdInfoResponse"
         )?.let { adRespCls ->
+            val gate = AdGate()
+            val isShut = { gate.isShut(config.moduleEnabled && config.system.themeManager.skipSplashAndAds) }
             for (m in ReflectHelper.findAllMethodsByNameOrR8(adRespCls, "isAdValid")) {
                 if (m.returnType == Boolean::class.javaPrimitiveType) {
                     ReflectHelper.hookSafe(module, "${id}_ad_is_valid_${m.parameterCount}", m) { chain ->
-                        if (config.moduleEnabled && config.system.themeManager.skipSplashAndAds) {
-                            false
-                        } else {
-                            chain.proceed()
-                        }
+                        if (isShut()) false else chain.proceed()
                     }?.let { handles.add(it) }
                 }
             }
 
-            ReflectHelper.findMethodExactOrR8(adRespCls, "getAdInfo")?.let { m ->
+            // These return the same without ads, so every card can do with it.
+            AdGetters.one(adRespCls)?.let { m ->
                 ReflectHelper.hookSafe(module, "${id}_ad_get_info", m) { chain ->
-                    if (config.moduleEnabled && config.system.themeManager.skipSplashAndAds) {
-                        null
-                    } else {
-                        chain.proceed()
-                    }
+                    if (isShut()) null else chain.proceed()
                 }?.let { handles.add(it) }
             }
 
-            ReflectHelper.findMethodExactOrR8(adRespCls, "getAdInfos")?.let { m ->
-                if (List::class.java.isAssignableFrom(m.returnType)) {
-                    ReflectHelper.hookSafe(module, "${id}_ad_get_infos", m) { chain ->
-                        if (config.moduleEnabled && config.system.themeManager.skipSplashAndAds) {
-                            Collections.emptyList<Any>()
-                        } else {
-                            chain.proceed()
-                        }
-                    }?.let { handles.add(it) }
-                }
+            AdGetters.all(adRespCls)?.let { m ->
+                ReflectHelper.hookSafe(module, "${id}_ad_get_infos", m) { chain ->
+                    if (isShut()) Collections.emptyList<Any>() else chain.proceed()
+                }?.let { handles.add(it) }
             }
         }
 

@@ -88,10 +88,11 @@ fun NetworkSpeedPage(
                         value = config.netSpeedScale,
                         valueRange = 0.7f..1.4f,
                         defaultValue = 1.0f,
-                        unitSuffix = "x",
-                        isInteger = false,
+                        unitSuffix = "%",
+                        step = 0.05f,
+                        displayScale = 100f,
                         liveUpdateWhileDragging = true,
-                        valueLabel = { "%.2fx".format(Locale.ROOT, (it * 20f).roundToInt() / 20f) },
+                        valueLabel = { "${(it * 100).roundToInt()}%" },
                         onValueChangeFinished = { v ->
                             onUpdate { it.copy(netSpeedScale = (v * 20f).roundToInt() / 20f) }
                         }

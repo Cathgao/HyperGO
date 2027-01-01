@@ -2,6 +2,7 @@ package com.eggfine.hypergo.hook.rules.systemui.statusbar
 
 import android.app.AlarmManager
 import android.content.Context
+import android.content.Intent
 import android.os.Handler
 import android.os.Looper
 import android.view.View
@@ -18,7 +19,7 @@ import java.util.WeakHashMap
 
 /**
  * Module 1.4a:
- * - Ignore HyperOS system icon hide settings (`StatusBarIconObserver.loadStatusBarIcon`)
+ * - Ignore HyperOS system icon hide settings (`StatusBarIconObserver.loadStatusBarIcon`, `statusBarIconShow`)
  * - Fine-grained Status Bar (`RIGHT_BLOCK_LIST` / `MINI_RIGHT_BLOCK_LIST`) & Control Center (`CONTROL_CENTER_BLOCK_LIST`) icon hiding
  * - Hide `no_sim` icon
  * - Alarm icon only shown within N hours before next alarm trigger
@@ -29,6 +30,7 @@ import java.util.WeakHashMap
  * - `MiuiIconManagerUtils.{RIGHT_BLOCK_LIST, MINI_RIGHT_BLOCK_LIST, CONTROL_CENTER_BLOCK_LIST}`
  * - `StatusBarIconControllerImpl`: 11-arg `<init>`, `mContext`, `mStatusBarIconList`, `mIconGroups`,
  *   `setIconVisibility(String, Z)`, `refreshIconGroup(IconManager)`
+ * - `NextAlarmControllerImpl`: `mNextAlarm`, `updateNextAlarm()`, `onReceive(Context, Intent)`
  * - `StatusBarIconList`: `mSlots`, `findOrInsertSlot(String)I` (Note: 0 `<init>` constructors in DEX due to R8!)
  * - `StatusBarIconList$Slot`: `mName`, `mHolder`, `mSubSlots`
  */
@@ -42,16 +44,42 @@ class IconTunerAndOrderStrategy : HookStrategy {
     private var iconCtrlRef: WeakReference<Any>? = null
 
     @Volatile
-    private var origRightBlockList: List<String>? = null
-
-    @Volatile
     private var origMiniRightBlockList: List<String>? = null
 
     @Volatile
     private var origCcBlockList: List<String>? = null
 
+    /** All that [applyStaticBlockLists] may have added to the lists of the system so far. */
+    @Volatile
+    private var addedSlots: Set<String> = emptySet()
+
     @Volatile
     private var defaultSlotOrder: List<String>? = null
+
+    /** Which of both [reloadSystemHiddenIcons] was last done for. */
+    private var showsSystemHidden = false
+
+    /** What the system wants for the alarm icon. It says so once, and not again when the alarm moves to another time. */
+    @Volatile
+    private var isAlarmSet: Boolean? = null
+
+    @Volatile
+    private var nextAlarmRef: WeakReference<Any>? = null
+
+    /** Set once the system had a time for an alarm. Before that, no time may just as well mean that the clock app keeps it to itself. */
+    @Volatile
+    private var tellsAlarmTimes = false
+
+    /** When [alarmTimer] runs. There is only ever this one timer, and it does not wake the phone. */
+    @Volatile
+    private var alarmLookAt: Long? = null
+
+    private val alarmTimer = AlarmManager.OnAlarmListener {
+        alarmLookAt = null
+        refreshAlarmIcon()
+    }
+
+    private val alarmRefresh = Runnable { refreshAlarmIcon() }
 
     private val managerBaseBlockLists = Collections.synchronizedMap(WeakHashMap<Any, List<String>>())
 
@@ -71,6 +99,7 @@ class IconTunerAndOrderStrategy : HookStrategy {
         val handles = mutableListOf<XposedInterface.HookHandle>()
 
         // 1. Ignore system icon hide settings
+        showsSystemHidden = config.statusBar.ignoreSysIconHide
         val observerCls = ReflectHelper.loadClassOrNull(
             classLoader,
             "com.android.systemui.statusbar.policy.StatusBarIconObserver",
@@ -79,7 +108,9 @@ class IconTunerAndOrderStrategy : HookStrategy {
         if (observerCls != null) {
             ReflectHelper.findMethodExactOrR8(observerCls, "loadStatusBarIcon")?.let { m ->
                 ReflectHelper.hookSafe(module, "${id}_ignore_sys_hide", m) { chain ->
-                    if (config.statusBar.ignoreSysIconHide) "" else chain.proceed()
+                    val hidden = chain.proceed()
+                    (hidden as? String)?.let(SystemHiddenIcons::update)
+                    if (config.statusBar.ignoreSysIconHide) "" else hidden
                 }?.let { handles.add(it) }
             }
         }
@@ -128,16 +159,11 @@ class IconTunerAndOrderStrategy : HookStrategy {
                     val slot = chain.getArg(0) as? String ?: return@hookSafe chain.proceed()
                     val visible = (chain.getArg(1) as? Boolean) ?: return@hookSafe chain.proceed()
 
-                    var effectiveVisible = visible
-                    if (visible) {
-                        if (sb.mobileHideNoSim && slot == "no_sim") {
-                            effectiveVisible = false
-                        } else if (slot == "alarm_clock" && sb.alarmPreRingHours > 0) {
-                            val ctx = ReflectHelper.getFieldValue<Context>(ctrl, "mContext")
-                            if (ctx != null && shouldHideFarAlarm(ctx, sb.alarmPreRingHours)) {
-                                effectiveVisible = false
-                            }
-                        }
+                    // The combined icon hides and shows again what has already been through here.
+                    val effectiveVisible = when {
+                        LeftAndCompoundIconStrategy.isChoosing -> visible
+                        slot == "alarm_clock" -> showsAlarm(ctrl, visible, sb.alarmPreRingHours)
+                        else -> visible && !(sb.mobileHideNoSim && slot == "no_sim")
                     }
 
                     val res = if (effectiveVisible != visible) {
@@ -153,6 +179,31 @@ class IconTunerAndOrderStrategy : HookStrategy {
                         }
                     }
                     res
+                }?.let { handles.add(it) }
+            }
+        }
+
+        // The icon may have to change when the alarm, the user or the clock does. System UI listens to all three.
+        val nextAlarmCls = ReflectHelper.loadClassOrNull(
+            classLoader,
+            "com.android.systemui.statusbar.policy.NextAlarmControllerImpl",
+            module
+        )
+        if (nextAlarmCls != null) {
+            ReflectHelper.findMethodExactOrR8(nextAlarmCls, "updateNextAlarm")?.let { m ->
+                ReflectHelper.hookAfter(module, "${id}_next_alarm", m) { chain, _ ->
+                    nextAlarmRef = chain.thisObject?.let { WeakReference(it) }
+                    refreshAlarmIconSoon(config.statusBar)
+                }?.let { handles.add(it) }
+            }
+            ReflectHelper.findMethodExactOrR8(
+                nextAlarmCls,
+                "onReceive",
+                Context::class.java,
+                Intent::class.java
+            )?.let { m ->
+                ReflectHelper.hookAfter(module, "${id}_clock_set", m) { chain, _ ->
+                    if ((chain.getArg(1) as? Intent)?.action == Intent.ACTION_TIME_CHANGED) refreshAlarmIconSoon(config.statusBar)
                 }?.let { handles.add(it) }
             }
         }
@@ -174,7 +225,7 @@ class IconTunerAndOrderStrategy : HookStrategy {
 
                      val incoming = (chain.getArg(0) as? Collection<*>)?.filterIsInstance<String>()
                         ?: return@hookSafe chain.proceed()
-                    managerBaseBlockLists[mgr] = ArrayList(incoming)
+                    managerBaseBlockLists[mgr] = withoutUserHidden(incoming)
                     if (!config.moduleEnabled || !hasAnyBlockListTweak(config.statusBar)) {
                         return@hookSafe chain.proceed()
                     }
@@ -249,11 +300,19 @@ class IconTunerAndOrderStrategy : HookStrategy {
         return ArrayList(merged)
     }
 
+    /** The system fills an icon manager from one of its lists, which already have what the user hides when it starts. */
+    internal fun withoutUserHidden(blocked: List<String>): List<String> {
+        val right = origRightBlockList ?: return ArrayList(blocked)
+        val original = if (blocked.containsAll(right)) right else origCcBlockList.orEmpty()
+        return blocked.filter { it in original || it !in addedSlots }
+    }
+
     @Suppress("UNCHECKED_CAST")
-    private fun applyStaticBlockLists(utilsCls: Class<*>, sb: StatusBarConfig) {
+    internal fun applyStaticBlockLists(utilsCls: Class<*>, sb: StatusBarConfig) {
         val rightList = ReflectHelper.getStaticFieldValue<MutableList<String>>(utilsCls, "RIGHT_BLOCK_LIST")
         val miniRightList = ReflectHelper.getStaticFieldValue<MutableList<String>>(utilsCls, "MINI_RIGHT_BLOCK_LIST")
         val ccList = ReflectHelper.getStaticFieldValue<MutableList<String>>(utilsCls, "CONTROL_CENTER_BLOCK_LIST")
+        addedSlots = addedSlots + sb.hiddenStatusBarSlots + sb.hiddenControlCenterSlots + "no_sim"
 
         if (rightList != null) {
             val base = origRightBlockList ?: ArrayList(rightList).also { origRightBlockList = it }
@@ -290,11 +349,17 @@ class IconTunerAndOrderStrategy : HookStrategy {
     @Suppress("UNCHECKED_CAST")
     private fun refreshLiveControllerState(sb: StatusBarConfig) {
         val ctrl = iconCtrlRef?.get() ?: return
+        if (sb.ignoreSysIconHide != showsSystemHidden) {
+            showsSystemHidden = sb.ignoreSysIconHide
+            reloadSystemHiddenIcons(ctrl)
+        }
         val iconListObj = ReflectHelper.getFieldValue<Any>(ctrl, "mStatusBarIconList")
         if (iconListObj != null) {
             captureDefaultSlotOrder(iconListObj)
             reorderSlotsAndSyncViews(ctrl, iconListObj, sb)
         }
+
+        refreshAlarmIcon()
 
         val groups = ReflectHelper.getFieldValue<Iterable<*>>(ctrl, "mIconGroups") ?: return
         for (mgr in groups) {
@@ -318,12 +383,54 @@ class IconTunerAndOrderStrategy : HookStrategy {
         }
     }
 
-    private fun shouldHideFarAlarm(context: Context, maxHours: Int): Boolean {
-        val am = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return false
-        val next = runCatching { am.nextAlarmClock }.getOrNull() ?: return false
-        val remainingMs = next.triggerTime - System.currentTimeMillis()
-        val thresholdMs = maxHours.toLong() * 3_600_000L
-        return remainingMs > thresholdMs
+    /** The system only reads its list when it starts and when the list changes. This is what it does then. */
+    private fun reloadSystemHiddenIcons(ctrl: Any) {
+        val observer = ReflectHelper.getFieldValue<Any>(ctrl, "mStatusBarIconObserver") ?: return
+        val hidden = ReflectHelper.invokeMethod(observer, "loadStatusBarIcon") as? String ?: return
+        ReflectHelper.invokeMethod(ReflectHelper.getFieldValue<Any>(observer, "statusBarIconShow"), "setValue", hidden)
+    }
+
+    private fun refreshAlarmIconSoon(sb: StatusBarConfig) {
+        if (sb.alarmPreRingHours <= 0) return
+        mainHandler.removeCallbacks(alarmRefresh)
+        mainHandler.post(alarmRefresh)
+    }
+
+    /** Asks again for what the system wants, which goes through [showsAlarm]. */
+    private fun refreshAlarmIcon() {
+        val isSet = isAlarmSet ?: return
+        ReflectHelper.invokeMethod(iconCtrlRef?.get(), "setIconVisibility", "alarm_clock", isSet)
+    }
+
+    private fun showsAlarm(ctrl: Any?, isSet: Boolean, hoursBefore: Int): Boolean {
+        isAlarmSet = isSet
+        val alarms = ReflectHelper.getFieldValue<Context>(ctrl, "mContext")?.getSystemService(AlarmManager::class.java) ?: return isSet
+        val ringsAt = if (isSet && hoursBefore > 0) nextAlarm(alarms)?.triggerTime else null
+        val answer = AlarmIconRule.at(System.currentTimeMillis(), isSet, ringsAt, hoursBefore, isTimeKnown = tellsAlarmTimes)
+        // Without the timer the icon would stay away for good.
+        return if (setAlarmTimer(alarms, answer.nextLookAt)) answer.isShown else isSet
+    }
+
+    /** System UI knows which user is in front, while [AlarmManager] only tells the alarm of the first one. */
+    private fun nextAlarm(alarms: AlarmManager): AlarmManager.AlarmClockInfo? {
+        val controller = nextAlarmRef?.get()
+        val next = if (controller != null) {
+            ReflectHelper.getFieldValue<AlarmManager.AlarmClockInfo>(controller, "mNextAlarm")
+        } else {
+            runCatching { alarms.nextAlarmClock }.getOrNull()
+        }
+        if (next != null) tellsAlarmTimes = true
+        return next
+    }
+
+    private fun setAlarmTimer(alarms: AlarmManager, at: Long?): Boolean {
+        if (at == alarmLookAt) return true
+        alarmLookAt = null
+        return runCatching {
+            alarms.cancel(alarmTimer)
+            if (at != null) alarms.setExact(AlarmManager.RTC, at, "HyperGO:alarm_icon", alarmTimer, mainHandler)
+            alarmLookAt = at
+        }.isSuccess
     }
 
     @Suppress("UNCHECKED_CAST")
@@ -448,5 +555,14 @@ class IconTunerAndOrderStrategy : HookStrategy {
             }
         }
         return false
+    }
+
+    companion object {
+        @Volatile
+        private var origRightBlockList: List<String>? = null
+
+        /** What the system itself never shows on the right side. Its own list also has what the user hides, once that was added. */
+        fun systemRightBlockList(utilsCls: Class<*>): List<String> =
+            origRightBlockList ?: ReflectHelper.getStaticFieldValue<List<String>>(utilsCls, "RIGHT_BLOCK_LIST")?.toList().orEmpty()
     }
 }

@@ -180,8 +180,8 @@ fun FlymePage(
             FlymeGroup {
                 FlymeToggle(title = stringResource(R.string.fly_window_look), summary = stringResource(R.string.fly_window_look_hint),
                     checked = f.windowLook, onCheckedChange = { v -> edit { it.copy(windowLook = v) } })
-                Number(R.string.fly_scale, f.windowScale.takeIf { it > 0 } ?: 41, 41..86, 41, "%", true) { v ->
-                    edit { it.copy(windowScale = if (v == 41) 0 else v) }
+                Number(R.string.fly_scale, f.windowScale, 42..86, 0, "%") { v ->
+                    edit { it.copy(windowScale = v) }
                 }
             }
         }
@@ -245,12 +245,11 @@ private fun PalettePreview(catalog: FlymeApps, cfg: FlymeConfig, kind: FlymeEdge
 }
 
 @Composable
-private fun Number(@StringRes label: Int, value: Int, range: IntRange, default: Int, unit: String,
-                   auto: Boolean = false, set: (Int) -> Unit) {
+private fun Number(@StringRes label: Int, value: Int, range: IntRange, default: Int, unit: String, set: (Int) -> Unit) {
     HyperGoSliderItem(title = stringResource(label), value = value.toFloat(),
         valueRange = range.first.toFloat()..range.last.toFloat(), defaultValue = default.toFloat(),
         unitSuffix = unit, isInteger = true,
-        valueLabel = { if (auto && it.roundToInt() == range.first) stringResource(R.string.system_default)
+        valueLabel = { if (it < range.first) stringResource(R.string.system_default)
             else it.roundToInt().toString() + if (unit == "%") "%" else " $unit" },
         onValueChangeFinished = { set(it.roundToInt()) })
 }

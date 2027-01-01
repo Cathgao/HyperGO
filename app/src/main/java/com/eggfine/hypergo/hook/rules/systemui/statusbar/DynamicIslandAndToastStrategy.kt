@@ -53,7 +53,7 @@ class DynamicIslandAndToastStrategy : HookStrategy {
     override val id: String = "statusbar_island_and_strong_toast"
     override val targetPackage: String = "com.android.systemui"
 
-    private val pluginHooked = AtomicBoolean(false)
+    private val pluginLoaders = SeenLoaders()
 
     private val phoneStatusBarViews: MutableSet<ViewGroup> =
         Collections.newSetFromMap(WeakHashMap())
@@ -139,17 +139,14 @@ class DynamicIslandAndToastStrategy : HookStrategy {
         handles += installTapHooks(module, classLoader, config)
 
         val tryBridgeFromPluginInstance: (Any?, String) -> Unit = { pluginInstance, source ->
-            if (pluginInstance != null && !pluginHooked.get()) {
+            if (pluginInstance != null) {
                 val factory = ReflectHelper.getFieldValue<Any>(pluginInstance, "pluginFactory")
                 val pkg = ReflectHelper.getFieldValue<String>(pluginInstance, "packageName")
                     ?: ReflectHelper.getFieldValue<ApplicationInfo>(factory, "pluginAppInfo")?.packageName
                     ?: ReflectHelper.getFieldValue<ComponentName>(factory, "componentName")?.packageName
                 if (pkg == "miui.systemui.plugin" && factory != null) {
                     val pluginCl = ReflectHelper.invokeMethod(factory, "createClassLoader") as? ClassLoader
-                    if (pluginCl != null && pluginHooked.compareAndSet(false, true)) {
-                        recordDiag("bridged via $source pkg=$pkg cl=${pluginCl.javaClass.simpleName}")
-                        installPluginIslandHooks(module, pluginCl, config)
-                    }
+                    bridgePlugin(module, pluginCl, config, source)
                 }
             }
         }
@@ -167,7 +164,8 @@ class DynamicIslandAndToastStrategy : HookStrategy {
             }
         }
 
-        // 1b. Bridge via PluginInstance.loadPlugin & PluginInstance$Factory.create
+        // 1b. Bridge via PluginInstance.loadPlugin. Not when the instance is made: that is on another thread, and asking for
+        // the loader there writes to a map of SystemUI that has no lock.
         val pluginInstanceCls = ReflectHelper.loadClassOrNull(
             classLoader,
             "com.android.systemui.shared.plugins.PluginInstance"
@@ -176,18 +174,6 @@ class DynamicIslandAndToastStrategy : HookStrategy {
             ReflectHelper.findMethodExactOrR8(pluginInstanceCls, "loadPlugin")?.let { m ->
                 ReflectHelper.hookBefore(module, "${id}_plugin_instance_load", m) { chain ->
                     tryBridgeFromPluginInstance(chain.thisObject, "PluginInstance.loadPlugin")
-                }?.let { handles.add(it) }
-            }
-        }
-
-        val pluginInstanceFactoryCls = ReflectHelper.loadClassOrNull(
-            classLoader,
-            "com.android.systemui.shared.plugins.PluginInstance\$Factory"
-        )
-        if (pluginInstanceFactoryCls != null) {
-            ReflectHelper.findMethodByNameOrR8(pluginInstanceFactoryCls, "create", 5)?.let { m ->
-                ReflectHelper.hookAfter(module, "${id}_pi_factory_create", m) { _, result ->
-                    tryBridgeFromPluginInstance(result, "PluginInstance\$Factory.create")
                 }?.let { handles.add(it) }
             }
         }
@@ -209,10 +195,7 @@ class DynamicIslandAndToastStrategy : HookStrategy {
                 ReflectHelper.hookAfter(module, "${id}_plugin_cl_bridge", m) { chain, result ->
                     val pluginCl = result as? ClassLoader ?: return@hookAfter
                     val pkg = resolvePluginPackage(chain.thisObject, null)
-                    if (pkg == "miui.systemui.plugin" && pluginHooked.compareAndSet(false, true)) {
-                        recordDiag("bridged via createClassLoader pkg=$pkg")
-                        installPluginIslandHooks(module, pluginCl, config)
-                    }
+                    if (pkg == "miui.systemui.plugin") bridgePlugin(module, pluginCl, config, "createClassLoader")
                 }?.let { handles.add(it) }
             }
 
@@ -220,13 +203,7 @@ class DynamicIslandAndToastStrategy : HookStrategy {
                 ReflectHelper.hookAfter(module, "${id}_plugin_bridge", m) { chain, result ->
                     val ctx = result as? Context ?: return@hookAfter
                     val pkg = resolvePluginPackage(chain.thisObject, ctx)
-                    if (pkg == "miui.systemui.plugin") {
-                        val pluginCl = ctx.classLoader ?: return@hookAfter
-                        if (pluginHooked.compareAndSet(false, true)) {
-                            recordDiag("bridged via createPluginContext pkg=$pkg")
-                            installPluginIslandHooks(module, pluginCl, config)
-                        }
-                    }
+                    if (pkg == "miui.systemui.plugin") bridgePlugin(module, ctx.classLoader, config, "createPluginContext")
                 }?.let { handles.add(it) }
             }
 
@@ -235,11 +212,7 @@ class DynamicIslandAndToastStrategy : HookStrategy {
                     val pkg = resolvePluginPackage(chain.thisObject, null)
                     if (pkg == "miui.systemui.plugin") {
                         val raw = ReflectHelper.getFieldValue<Any>(result, "mInstance") ?: result
-                        val pluginCl = raw?.javaClass?.classLoader
-                        if (pluginCl != null && pluginHooked.compareAndSet(false, true)) {
-                            recordDiag("bridged via createPlugin pkg=$pkg")
-                            installPluginIslandHooks(module, pluginCl, config)
-                        }
+                        bridgePlugin(module, raw?.javaClass?.classLoader, config, "createPlugin")
                     }
                 }?.let { handles.add(it) }
             }
@@ -270,10 +243,7 @@ class DynamicIslandAndToastStrategy : HookStrategy {
                     val pluginCtx = chain.getArg(1) as? Context
                     val rawPlugin = ReflectHelper.getFieldValue<Any>(plugin, "mInstance") ?: plugin
                     val pluginCl = pluginCtx?.classLoader ?: rawPlugin?.javaClass?.classLoader
-                    if (pluginCl != null && pluginHooked.compareAndSet(false, true)) {
-                        recordDiag("bridged via onPluginLoaded cl=${pluginCl.javaClass.simpleName}")
-                        installPluginIslandHooks(module, pluginCl, config)
-                    }
+                    bridgePlugin(module, pluginCl, config, "onPluginLoaded")
                     val res = chain.proceed()
                     captureCreatorFromPlugin(rawPlugin, module, config, delayMs = 150L)
                     mainHandler.postDelayed({ probeFromPluginController(module, config) }, 500L)
@@ -454,19 +424,31 @@ class DynamicIslandAndToastStrategy : HookStrategy {
         }
     }
 
+    /** Hooks the plugin that [pluginCl] loads, once. HyperOS makes a new loader when the plugin was updated. */
+    private fun bridgePlugin(module: XposedModule, pluginCl: ClassLoader?, config: HookConfigStore, source: String) {
+        // A plugin that comes wrapped has the loader of SystemUI.
+        if (pluginCl == null || pluginCl === hostClassLoaderRef?.get()) return
+        if (!pluginLoaders.add(pluginCl)) return
+        // What is left of the plugin before the update would be taken for the island that shows now.
+        islandWindowViewCreatorRef = null
+        islandWindowControllerRef = null
+        islandWindowViewRef = null
+        lastNaturalVisibility = View.INVISIBLE
+        lastNaturalHeight = 0
+        recordDiag("bridged via $source cl=${pluginCl.javaClass.simpleName} loaders=${pluginLoaders.count}")
+        installPluginIslandHooks(module, pluginCl, config)
+    }
+
     private fun tryBridgeFromInjectorCache(module: XposedModule, config: HookConfigStore) {
-        if (pluginHooked.get()) return
         val hostCl = hostClassLoaderRef?.get() ?: return
         val injectorCls = ReflectHelper.loadClassOrNull(
             hostCl,
             "com.miui.systemui.plugin.PluginInstanceInjector"
         ) ?: return
         val map = ReflectHelper.getStaticFieldValue<Map<*, *>>(injectorCls, "sClassLoaders") ?: return
-        val pluginCl = map["miui.systemui.plugin"] as? ClassLoader ?: return
-        if (pluginHooked.compareAndSet(false, true)) {
-            recordDiag("bridged via PluginInstanceInjector.sClassLoaders cl=${pluginCl.javaClass.simpleName}")
-            installPluginIslandHooks(module, pluginCl, config)
-        }
+        // SystemUI may be changing the map on another thread.
+        val pluginCl = runCatching { map["miui.systemui.plugin"] as? ClassLoader }.getOrNull()
+        bridgePlugin(module, pluginCl, config, "PluginInstanceInjector.sClassLoaders")
     }
 
     private fun attachWindowViewInvalidator(wv: ViewGroup, config: HookConfigStore? = null) {
@@ -518,11 +500,7 @@ class DynamicIslandAndToastStrategy : HookStrategy {
             val holder = ReflectHelper.readStateFlowValue(stateFlow) ?: return
             val plugin = ReflectHelper.getFieldValue<Any>(holder, "plugin")
             val rawPlugin = ReflectHelper.getFieldValue<Any>(plugin, "mInstance") ?: plugin
-            val pluginCl = rawPlugin?.javaClass?.classLoader
-            if (pluginCl != null && pluginHooked.compareAndSet(false, true)) {
-                recordDiag("probeFromPluginController bridged cl=${pluginCl.javaClass.simpleName}")
-                installPluginIslandHooks(module, pluginCl, config)
-            }
+            bridgePlugin(module, rawPlugin?.javaClass?.classLoader, config, "probeFromPluginController")
             captureCreatorFromPlugin(rawPlugin, module, config, delayMs = 0L)
             val creator = islandWindowViewCreatorRef?.get()
             val wv = (ReflectHelper.invokeMethod(creator, "getWindowView") as? ViewGroup)
@@ -1167,7 +1145,7 @@ class DynamicIslandAndToastStrategy : HookStrategy {
                 "w=${sb.islandAlwaysOnWidthDp}dp h=${sb.islandAlwaysOnHeightDp}dp top=${sb.islandAlwaysOnTopMarginDp}dp"
         )
         pw.println(
-            "  refs: pluginHooked=${pluginHooked.get()} diPluginCtrl=${diPluginControllerRef?.get() != null} " +
+            "  refs: pluginLoaders=${pluginLoaders.count} diPluginCtrl=${diPluginControllerRef?.get() != null} " +
                 "creator=${islandWindowViewCreatorRef?.get() != null} winCtrl=${ctrl != null} winView=${wv != null}"
         )
         if (wv != null) {

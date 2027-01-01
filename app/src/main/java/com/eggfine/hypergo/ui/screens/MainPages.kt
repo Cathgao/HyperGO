@@ -137,7 +137,8 @@ internal fun MainPages(
                     },
                     onResume = { viewModel.setModuleEnabled(true) },
                     onCheckAgain = viewModel::refreshFramework,
-                    onAddScopes = { viewModel.requestMissingScopes(ModuleScopes.missing(state.framework.scopes)) }
+                    onAddScopes = { viewModel.requestMissingScopes(ModuleScopes.missing(state.framework.scopes)) },
+                    onRebootPhone = { onRestart(RestartTarget.REBOOT) }
                 ),
                 updateActions = UpdateActions(
                     onIgnore = viewModel::ignoreUpdate,

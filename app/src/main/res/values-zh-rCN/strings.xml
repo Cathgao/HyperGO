@@ -17,6 +17,7 @@
     <string name="root_access_required">需要 Root 权限</string>
     <string name="root_required_message_installed">重开应用需要 Root 权限。请在 %1$s 中允许 HyperGO，然后重试。</string>
     <string name="root_required_message">重开应用需要 Root 权限。请在 SukiSU Ultra、KernelSU、APatch 或 Magisk 中允许 HyperGO，然后重试。</string>
+    <string name="root_reboot_instead">没有 Root 时，自己重启手机也一样，改动都会生效。</string>
     <string name="open_root_manager">打开 %1$s</string>
     <string name="action_got_it">知道了</string>
     <string name="later">稍后</string>
@@ -345,6 +346,8 @@
     <string name="clear">清空</string>
     <string name="ok">确定</string>
     <string name="valid_range">有效范围：%1$s</string>
+    <string name="slider_input_invalid">请输入数字</string>
+    <string name="slider_input_adjusted">点确定后会设为 %1$s</string>
     <string name="default_value">默认</string>
     <string name="move_up">上移</string>
     <string name="move_down">下移</string>
@@ -406,7 +409,7 @@
     <string name="reset_all_settings">重置全部设置</string>
     <string name="reset_status_bar_message">状态栏的所有设置都会恢复默认值，并立即生效。</string>
     <string name="reset">重置</string>
-    <string name="reset_all_message">状态栏、系统和应用的所有功能设置都会恢复默认值。</string>
+    <string name="reset_all_message">状态栏、系统和应用的所有功能设置都会恢复默认值。「我的设备」里保存的模板、你做的光效和 Alive 壁纸、导入过的字体和图片都会保留。</string>
     <string name="reset_all">全部重置</string>
 
     <!-- About screen -->
@@ -799,7 +802,10 @@
     <string name="low_speed_threshold">低于此网速时隐藏</string>
     <string name="general_rules">通用</string>
     <string name="ignore_system_icon_hiding">显示被系统设置隐藏的图标</string>
+    <string name="ignore_system_icon_hiding_summary">系统默认隐藏闹钟，以及互联的手机、平板、电脑、电视、汽车、音箱、眼镜和相机图标</string>
     <string name="maximum_notification_icons">通知图标数量上限</string>
+    <string name="notif_icons_off">系统已设为不显示通知图标</string>
+    <string name="notif_icons_off_summary">下面和通知图标有关的几项暂时不起作用。点按打开系统设置，在「图标显示自定义」里修改「通知图标显示个数」</string>
     <string name="notif_two_lines">通知图标分两排</string>
     <string name="notif_two_lines_summary">图标缩小排在时间旁边，放得下就全部显示</string>
     <string name="notif_icon_size">两排图标的大小</string>
@@ -1553,7 +1559,7 @@
     <string name="run_export_device">手机和版本信息</string>
     <string name="run_export_device_summary">机型、系统、LSPosed、HyperGO 版本</string>
     <string name="run_export_settings">你的 HyperGO 设置</string>
-    <string name="run_export_settings_summary">包含你填写的文字，不含导入的字体和图片</string>
+    <string name="run_export_settings_summary">名单和个人文字只写数量。时钟和双排里自己写的文字会带上，不含导入的字体和图片</string>
     <string name="run_export_results">每个应用的运行结果</string>
     <string name="run_export_log">完整日志</string>
     <string name="run_export_log_summary">需要 Root，没有也能导出其他内容</string>
@@ -1856,6 +1862,17 @@
     <string name="status_tripped">%1$s 项已停用</string>
     <string name="status_tripped_details">多次出错\n已恢复系统原有行为</string>
     <string name="status_show_reason">查看原因</string>
+    <string name="status_waiting">待重启</string>
+    <string name="status_waiting_details">LSPosed 已启用 HyperGO\n重启手机后开始运行</string>
+    <string name="status_waiting_system_details">系统框架部分还没有运行\n重启手机后生效</string>
+    <string name="status_old_version">旧版运行中</string>
+    <string name="status_old_version_details">系统里运行的还是旧版 HyperGO\n重启手机后换成新版</string>
+    <string name="status_other_version">版本不一致</string>
+    <string name="status_other_version_details">系统里运行的是另一个版本\n重启手机后换成现在安装的版本</string>
+    <string name="status_silent">没有运行</string>
+    <string name="status_silent_details">HyperGO 没有在系统里启动\n手机连续启动失败时它会停用\n请重启手机后再看</string>
+    <string name="status_stopped">已自动停用</string>
+    <string name="status_stopped_details">手机连续几次没能正常启动\nHyperGO 已停止修改系统框架</string>
     <string name="status_paused">已暂停</string>
     <string name="status_paused_details">所有功能都不生效\n你的设置会保留</string>
     <string name="status_resume">重新开启</string>

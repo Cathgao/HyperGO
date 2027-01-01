@@ -20,7 +20,9 @@ data class RunningTargetInfo(
     val pid: Int,
     val uid: Int,
     val processName: String,
-    val stateName: String
+    val stateName: String,
+    /** The version of HyperGO in it; 0 when LSPosed does not say. */
+    val moduleVersion: Long = 0
 )
 
 data class FrameworkStatus(
@@ -97,7 +99,8 @@ object Framework : XposedServiceHelper.OnServiceListener {
                 pid = runCatching { t.pid }.getOrDefault(0),
                 uid = runCatching { t.uid }.getOrDefault(0),
                 processName = runCatching { t.processName }.getOrDefault(""),
-                stateName = runCatching { t.state.name }.getOrDefault("UNKNOWN")
+                stateName = runCatching { t.state.name }.getOrDefault("UNKNOWN"),
+                moduleVersion = runCatching { t.loadedVersionCode }.getOrDefault(0)
             )
         }
     }.getOrDefault(emptyList())

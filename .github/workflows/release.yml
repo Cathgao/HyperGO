@@ -58,6 +58,10 @@ jobs:
 
       - uses: ./.github/actions/setup-build
 
+      # Before the key is there: a version that fails its tests is not signed and not released.
+      - name: Test
+        run: ./gradlew testDebugUnitTest --stacktrace
+
       - name: Restore signing key
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}

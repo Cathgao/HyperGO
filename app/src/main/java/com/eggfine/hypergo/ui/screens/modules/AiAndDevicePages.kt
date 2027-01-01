@@ -266,7 +266,7 @@ fun RearDisplayPage(
                 HyperGoSliderItem(
                     title = stringResource(R.string.custom_rear_display_timeout_seconds),
                     value = config.subScreen.customDisplayTimeoutSec.toFloat(),
-                    valueRange = 0f..300f,
+                    valueRange = 15f..300f,
                     defaultValue = 0f,
                     unitSuffix = "s",
                     isInteger = true,
