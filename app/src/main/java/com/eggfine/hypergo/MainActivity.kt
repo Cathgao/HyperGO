@@ -227,6 +227,9 @@ private fun HyperGoAppContent(
     var pendingImportFileName by remember { mutableStateOf<String?>(null) }
     var showPresetsSheet by rememberSaveable { mutableStateOf(false) }
     var showPendingSheet by rememberSaveable { mutableStateOf(false) }
+    // Otherwise the sheet would open by itself with the next change. After the app was ended the list starts empty as well.
+    val hasPendingChanges = state.pendingChanges.isNotEmpty()
+    LaunchedEffect(hasPendingChanges) { if (!hasPendingChanges) showPendingSheet = false }
     var pendingBarHeight by remember { mutableStateOf(0.dp) }
     var pendingPresetConfirm by rememberSaveable { mutableStateOf<HyperGoPreset?>(null) }
     var pendingConfirmRestart by rememberSaveable { mutableStateOf<RestartTarget?>(null) }
