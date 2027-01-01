@@ -89,7 +89,7 @@ fun AiKeyPage(
     modifier: Modifier = Modifier,
     onUpdate: UpdateSystem
 ) {
-    val hasKey = remember { runCatching { KeyCharacterMap.deviceHasKey(KEYCODE_AI) }.getOrDefault(true) }
+    val hasKey = remember { hasAiKey() }
     HyperGoPageList(contentPadding, modifier) {
         if (!hasKey) item {
             HyperGoNotice(stringResource(R.string.ai_key_missing), stringResource(R.string.ai_key_missing_summary))
@@ -120,6 +120,7 @@ private const val KEYCODE_AI = 690
 @Composable
 private fun ShortcutRow(nav: GestureNavConfig, trigger: KeyTrigger, onUpdate: UpdateSystem, summary: String? = null) =
     ActionRows(trigger, nav.shortcut(trigger), { v -> onUpdate.gestureNav { it.with(trigger, v) } }, summary)
+internal fun hasAiKey(): Boolean = runCatching { KeyCharacterMap.deviceHasKey(KEYCODE_AI) }.getOrDefault(true)
 
 /** An action, and below it what the action still needs to know. */
 @Composable

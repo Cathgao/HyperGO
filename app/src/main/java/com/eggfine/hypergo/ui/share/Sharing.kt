@@ -130,9 +130,10 @@ object Sharing {
     /** Include the other app preferences only when they would actually change local storage. */
     fun preview(backup: BackupContent, current: ConfigSnapshot, local: Map<String, Any?> = emptyMap(), aliveDiffers: Boolean = false): ImportDraft {
         val own = current.toValues()
-        val imported = configOf(own + KeyTrigger.withStatusBarTexts(backup.values).filterKeys { it in own }).keepFilesOf(current)
+        val values = upgraded(KeyTrigger.withStatusBarTexts(backup.values))
+        val imported = configOf(own + values.filterKeys { it in own }).keepFilesOf(current)
         val changes = SettingCatalog.backupEntries.filter { it.differs(current, imported) }
-        val others = backup.values.filter { (key, value) -> key !in own && local[key] != value }
+        val others = values.filter { (key, value) -> key !in own && local[key] != value }
         return ImportDraft(
             current = current,
             imported = imported,

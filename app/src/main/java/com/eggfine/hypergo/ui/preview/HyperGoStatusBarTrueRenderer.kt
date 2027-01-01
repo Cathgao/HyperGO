@@ -35,8 +35,10 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.TrafficStats
 import android.os.BatteryManager
+import android.provider.Settings
 import android.text.format.DateFormat
 import android.view.WindowManager
+import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -56,14 +58,19 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Chat
 import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.rounded.AirplanemodeActive
 import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.Bluetooth
+import androidx.compose.material.icons.rounded.Email
+import androidx.compose.material.icons.rounded.Event
 import androidx.compose.material.icons.rounded.Headset
 import androidx.compose.material.icons.rounded.LocationOn
+import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Nfc
 import androidx.compose.material.icons.rounded.NotificationsOff
+import androidx.compose.material.icons.rounded.ShoppingCart
 import androidx.compose.material.icons.rounded.VpnKey
 import androidx.compose.material.icons.rounded.WifiTethering
 import androidx.compose.material3.Card as M3Card
@@ -75,6 +82,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -83,6 +91,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.CornerRadius
@@ -90,11 +99,13 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -116,8 +127,9 @@ import com.eggfine.hypergo.hook.core.SignalIconStyle
 import com.eggfine.hypergo.hook.core.StatusBarCatalog
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.WifiIconStyle
-import com.eggfine.hypergo.hook.rules.systemui.statusbar.CompoundIcon
+import com.eggfine.hypergo.hook.rules.systemui.statusbar.NotificationLines
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.SignalAndWifiDrawableRenderer
+import com.eggfine.hypergo.hook.rules.systemui.statusbar.StatusIconRules
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.SystemHiddenIcons
 import com.eggfine.hypergo.hook.rules.systemui.statusbar.SystemIconExtras
 import com.eggfine.hypergo.ui.designsystem.HyperGoSquircleShape
@@ -212,6 +224,10 @@ private object PreviewAssetCache {
         }
         return (38f * context.resources.displayMetrics.density).roundToInt()
     }
+
+    fun systemIconOrder(context: Context): List<String> = getSystemUiResources(context)?.let { res ->
+        runCatching { res.getStringArray(res.getIdentifier("config_statusBarIcons", "array", "com.android.systemui")).toList() }.getOrNull()
+    } ?: StatusIconRules.SYSTEM_ORDER
 
     fun loadNativeWifiDrawable(context: Context): Drawable? {
         val sysRes = getSystemUiResources(context) ?: return null
@@ -751,13 +767,14 @@ fun TrueBatteryStyleIcon(
     styleCode: Int,
     color: Color,
     config: StatusBarConfig? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isCharging: Boolean = false
 ) {
     val density = LocalDensity.current
     val remoteVer by RemoteFiles.version.collectAsState()
     val cfg = config ?: StatusBarConfig()
     val style = BatteryVisualStyle.fromCode(styleCode)
-    val bat = rememberCharge()
+    val bat = rememberCharge().let { if (isCharging) it.copy(isCharging = true) else it }
 
     val batteryTf = remember(cfg.fontEnabled, cfg.fontMode, cfg.fontWeightBattery, remoteVer) {
         PreviewAssetCache.resolveGlobalTypeface(
@@ -793,8 +810,8 @@ fun TrueBatteryStyleIcon(
     val scaleInsideText = if (config != null) cfg.batteryIconScaleWithInsideText else true
     val levelStr = bat.level.toString()
     val showChargingBolt = bat.isCharging && !cfg.batteryHideChargingIcon
-    val pctSp = if (cfg.batteryPercentSizeSp >= 1f) cfg.batteryPercentSizeSp.coerceIn(7f, 18f) else 11.2f
-    val baseInsideSp = if (cfg.batteryInsideSizeSp >= 1f) cfg.batteryInsideSizeSp.coerceIn(6f, 13f) else 8.2f
+    val pctSp = if (cfg.batteryPercentSizeSp >= 1f) cfg.batteryPercentSizeSp else 11.2f
+    val baseInsideSp = if (cfg.batteryInsideSizeSp >= 1f) cfg.batteryInsideSizeSp else 8.2f
     val insideSp = if (scaleInsideText) baseInsideSp * iconScale else baseInsideSp
     val markMode = cfg.batteryMarkMode // 0=default small, 1=match digit, 2=hide
 
@@ -832,7 +849,7 @@ fun TrueBatteryStyleIcon(
             BatteryVisualStyle.ICON_ONLY ->
                 iconCapsuleW + 2.dp.toPx()
             BatteryVisualStyle.PERCENT_OUTSIDE ->
-                iconCapsuleW + 3.dp.toPx() + numW + markW + outsideBoltW
+                iconCapsuleW + 3.5.dp.toPx() + numW + markW + outsideBoltW
             BatteryVisualStyle.TEXT_ONLY ->
                 numW + markW + outsideBoltW + 2.dp.toPx()
             BatteryVisualStyle.TOP_LINE -> 28.dp.toPx()
@@ -840,7 +857,8 @@ fun TrueBatteryStyleIcon(
         }
         val textMinH = when (style) {
             BatteryVisualStyle.DEFAULT, BatteryVisualStyle.PERCENT_INSIDE -> insideSp.sp.toPx() + 2.dp.toPx()
-            BatteryVisualStyle.PERCENT_OUTSIDE, BatteryVisualStyle.TEXT_ONLY -> pctSp.sp.toPx() + 2.dp.toPx()
+            BatteryVisualStyle.PERCENT_OUTSIDE, BatteryVisualStyle.TEXT_ONLY ->
+                pctSp.sp.toPx() + 2.dp.toPx() + if (markMode == 2) 0f else 2f * abs(cfg.batteryMarkOffsetYDp).dp.toPx()
             else -> 0f
         }
         val minBaseH = if (style == BatteryVisualStyle.TOP_LINE || style == BatteryVisualStyle.HIDDEN) {
@@ -1026,7 +1044,7 @@ fun TrueBatteryStyleIcon(
                 if (markMode != 2) {
                     val markPx = if (markMode == 1) mainPx else mainPx * 0.74f
                     fgTextPaint.textSize = markPx
-                    val offY = with(density) { (cfg.batteryMarkOffsetYDp * 0.65f).dp.toPx() }
+                    val offY = with(density) { cfg.batteryMarkOffsetYDp.dp.toPx() }
                     nc.drawText("%", curX + with(density) { 0.5.dp.toPx() }, base + offY, fgTextPaint)
                     curX += fgTextPaint.measureText("%") + with(density) { 0.5.dp.toPx() }
                 }
@@ -1455,20 +1473,44 @@ private fun isWifiTransportActiveSafe(context: Context, broadcastIntent: Intent?
     }.getOrDefault(false)
 }
 
+/** What the preview shows: the phone as it is, or a sample in which the settings of a page can be seen. */
+enum class PreviewScene(@StringRes val labelRes: Int?) {
+    LIVE(null),
+    MOBILE(R.string.fused_sample_mobile),
+    CHARGING(R.string.fused_sample_charging),
+    ICONS(R.string.preview_sample_icons),
+    ICONS_AND_NOTIFICATIONS(R.string.preview_sample_icons_and_notifications);
+
+    val isAboutIcons: Boolean get() = this == ICONS || this == ICONS_AND_NOTIFICATIONS
+}
+
 /** What the status bar shows besides its settings. */
 private class StatusBarNow(
+    /** What is shown in the end, as a phone that is charging needs no sample of that. */
+    val scene: PreviewScene,
     val millis: Long,
     val battery: RealBatterySnapshot,
     val showWifi: Boolean,
     val showMobile: Boolean,
     val allowMobileType: Boolean,
+    /** The status icons from the start to the end, with those next to the clock. */
+    val icons: List<String>,
+    /** The most notification icons there can be, null if the scene is not about them. */
+    val notifications: Int?,
     val remoteVer: Int
 )
 
+/** Active in the sample of the icons: the system hides one of them until the user changes that, and two can be merged. */
+private val SAMPLE_ICONS = listOf("nfc", "location", "alarm_clock", "bluetooth", "zen")
+
+/** What the phone would report at about 4 A into the battery, in its own unit and with its own sign. */
+internal fun chargingCurrent(raw: Int): Int = (if (raw > 0) -4000 else 4000) * if (abs(raw) > 20_000) 1000 else 1
+
 @Composable
-private fun rememberStatusBarNow(config: StatusBarConfig): StatusBarNow {
+private fun rememberStatusBarNow(config: StatusBarConfig, scene: PreviewScene = PreviewScene.LIVE): StatusBarNow {
+    val context = LocalContext.current
     val remoteVer by RemoteFiles.version.collectAsState()
-    val isWifiConnected = rememberWifiConnectedState()
+    val isWifiConnected = rememberWifiConnectedState() && scene != PreviewScene.MOBILE
     val mobileAlwaysShowType = config.mobileStandaloneType == 1 &&
         !config.mobileHideTypeOnWifi &&
         !config.stackedSignalHideOnWifi
@@ -1481,22 +1523,50 @@ private fun rememberStatusBarNow(config: StatusBarConfig): StatusBarNow {
             delay(tickMs)
         }
     }
+    val battery = rememberRealBatterySnapshot(
+        refreshSec = config.batteryDetailRefreshSec,
+        tempSourceCode = if (config.batteryDetailEnabled && config.batteryDetailShowTemp) {
+            config.batteryDetailTempSource
+        } else {
+            BatteryTempSource.BATTERY.code
+        }
+    )
+    val isLive = scene == PreviewScene.LIVE || (scene == PreviewScene.CHARGING && battery.isCharging)
+    val showWifi = isWifiConnected || (scene != PreviewScene.MOBILE && config.wifiCustomIconStyle != WifiIconStyle.DEFAULT.code)
+    val showMobile = !(config.mobileHideSim1 && config.mobileHideSim2) && !(config.mobileHideOnWifi && isWifiConnected)
+    val hiddenBySystem = SystemHiddenIcons.read(context)
+    val icons = remember(config, scene, showWifi, showMobile, hiddenBySystem) {
+        val active = buildSet {
+            // Those on the left are drawn whether they are active or not, to show what the place looks like.
+            addAll(StatusIconRules.leftSlots(config) - listOf("network_speed", "wifi", "mobile"))
+            if (scene.isAboutIcons) addAll(SAMPLE_ICONS) else if (config.compoundIconEnabled) addAll(StatusBarCatalog.defaultCompoundPriority)
+            if (config.dualRowEnabled) add("bluetooth")
+            if (config.netSpeedEnabled) add("network_speed")
+            if (showWifi) add("wifi")
+            if (showMobile) add("mobile")
+        }
+        StatusIconRules.shown(config, active, hiddenBySystem, PreviewAssetCache.systemIconOrder(context))
+    }
     return StatusBarNow(
+        scene = if (isLive) PreviewScene.LIVE else scene,
         millis = millis,
-        battery = rememberRealBatterySnapshot(
-            refreshSec = config.batteryDetailRefreshSec,
-            tempSourceCode = if (config.batteryDetailEnabled && config.batteryDetailShowTemp) {
-                config.batteryDetailTempSource
-            } else {
-                BatteryTempSource.BATTERY.code
-            }
-        ),
-        showWifi = isWifiConnected || config.wifiCustomIconStyle != WifiIconStyle.DEFAULT.code,
-        showMobile = !(config.mobileHideSim1 && config.mobileHideSim2) && !(config.mobileHideOnWifi && isWifiConnected),
+        battery = if (scene == PreviewScene.CHARGING && !battery.isCharging) {
+            battery.copy(isCharging = true, rawCurrentNow = chargingCurrent(battery.rawCurrentNow))
+        } else {
+            battery
+        },
+        showWifi = showWifi,
+        showMobile = showMobile,
         allowMobileType = !config.mobileHideType && (!isWifiConnected || mobileAlwaysShowType),
+        icons = icons,
+        notifications = if (scene == PreviewScene.ICONS_AND_NOTIFICATIONS) NotificationLines.limit(config, notificationIconSetting(context)) else null,
         remoteVer = remoteVer
     )
 }
+
+/** How many notification icons HyperOS itself is set to show. */
+private fun notificationIconSetting(context: Context): Int =
+    runCatching { Settings.System.getInt(context.contentResolver, "status_bar_show_notification_icon", 1) }.getOrDefault(1)
 
 /** The clock and the icons next to it, in a single row. */
 @Composable
@@ -1510,56 +1580,104 @@ private fun StartIcons(config: StatusBarConfig, now: StatusBarNow, color: Color,
     )
     if (config.showsBatteryDetail(BatteryDetailPlace.AFTER_CLOCK)) TrueBatteryDetailLabel(config, now.battery, color, scale, now.remoteVer)
 
-    if (config.leftContainerEnabled) {
-        val leftSlots = remember(config.leftContainerSlots, config.hiddenStatusBarSlots) {
-            config.leftContainerSlots.filter { !config.hiddenStatusBarSlots.contains(it) }
-        }
-        leftSlots.forEach { slot ->
-            when (slot) {
-                "network_speed" -> {
-                    if (config.netSpeedEnabled) {
-                        ScaledSlotBox(scale = scale) {
-                            TrueNetSpeedStylePreview(
-                                styleCode = config.netSpeedStyle,
-                                color = color,
-                                config = config,
-                                useLiveTraffic = true
-                            )
-                        }
-                    }
-                }
+    val leftSlots = StatusIconRules.leftSlots(config)
+    now.icons.filter { it in leftSlots }.forEach { StatusSlot(it, config, now, color, scale) }
+    if (now.notifications != null) NotificationIcons(config, now.notifications, color, scale)
+}
 
-                "wifi" -> {
-                    if (now.showWifi) {
-                        TrueStatusBarWifiCluster(
-                            config = config,
-                            color = color,
-                            scale = scale
-                        )
-                    }
-                }
+/** What the sample notifications look like in one colour, and on which ground if they keep their own. */
+private val SAMPLE_NOTIFICATIONS = listOf(
+    Icons.AutoMirrored.Rounded.Chat to Color(0xFF34C759),
+    Icons.Rounded.Email to Color(0xFF3482FF),
+    Icons.Rounded.MusicNote to Color(0xFFFF9500),
+    Icons.Rounded.ShoppingCart to Color(0xFFFF3B30),
+    Icons.Rounded.Event to Color(0xFF8E5CF7)
+)
 
-                "mobile" -> {
-                    if (now.showMobile) {
-                        TrueStatusBarMobileCluster(
-                            config = config,
-                            color = color,
-                            scale = scale,
-                            remoteVer = now.remoteVer,
-                            allowMobileType = now.allowMobileType
-                        )
-                    }
-                }
+/** As many as the largest number on the page. */
+private const val SAMPLE_NOTIFICATION_COUNT = 10
 
-                else -> {
-                    TrueSystemStatusSlotIcon(
-                        slot = slot,
-                        color = color,
-                        scale = scale
-                    )
-                }
+/**
+ * Notification icons after the clock, as many as [most] and the space allow. [secondLineFrom] tells where the second
+ * line starts, from the start of the first one and with the space the icons have.
+ */
+@Composable
+private fun NotificationIcons(config: StatusBarConfig, most: Int, color: Color, scale: Float, secondLineFrom: (Int) -> Int = { 0 }) {
+    val inTwoLines = config.notifTwoLines
+    val cell = (16f * scale * if (inTwoLines) config.notifIconScale else 1f).dp
+    Layout(content = {
+        repeat(min(most, SAMPLE_NOTIFICATION_COUNT)) { index ->
+            val (icon, ground) = SAMPLE_NOTIFICATIONS[index % SAMPLE_NOTIFICATIONS.size]
+            val isPlain = config.notifPlainIcons || config.notifGlyphs
+            Box(Modifier.size(cell).padding(cell * 0.08f), contentAlignment = Alignment.Center) {
+                if (!isPlain) Box(Modifier.fillMaxSize().clip(RoundedCornerShape(30)).background(ground))
+                Icon(icon, null, Modifier.fillMaxSize(if (isPlain) 0.9f else 0.66f), if (isPlain) color else Color.White)
             }
         }
+    }) { measurables, constraints ->
+        val icons = measurables.map { it.measure(Constraints()) }
+        val step = icons.firstOrNull()?.width ?: return@Layout layout(0, 0) {}
+        val width = if (constraints.hasBoundedWidth) constraints.maxWidth else step * icons.size
+        val indent = if (inTwoLines && constraints.hasBoundedWidth) secondLineFrom(width) else 0
+        val (first, second) = NotificationLines.split(icons.size, width.toFloat(), if (inTwoLines) (width - indent).toFloat() else 0f, step.toFloat())
+        val rowScale = config.rowScale.coerceIn(0.6f, 1.4f) * if (config.dualRowEnabled) config.dualRowTopScale else 1f
+        val distance = if (inTwoLines) (config.dualRowDistanceDp.dp.toPx() * scale / rowScale).roundToInt() else 0
+        // With two rows, the first line stays level with the clock and the second one reaches out. Otherwise the clock is between both.
+        val height = if (config.dualRowEnabled) step else step + distance
+        layout(max(first * step, if (second > 0) indent + second * step else 0), height) {
+            for (i in 0 until first + second) {
+                if (i < first) icons[i].place(i * step, 0) else icons[i].place(indent + (i - first) * step, distance)
+            }
+        }
+    }
+}
+
+/** Notifications in two lines reach from the first row into the second. */
+private fun Modifier.clipAtSides() = drawWithContent { clipRect(top = -size.height, bottom = size.height * 2f) { this@drawWithContent.drawContent() } }
+
+/** A row that leaves out what has no room at its start, as System UI does with the status icons. */
+@Composable
+private fun EndRow(spacing: Dp, content: @Composable () -> Unit) = Layout(content) { measurables, constraints ->
+    val gap = spacing.roundToPx()
+    val parts = measurables.map { it.measure(Constraints(maxHeight = constraints.maxHeight)) }
+    var width = 0
+    val shown = parts.takeLastWhile { part ->
+        val wider = width + part.width + if (width > 0) gap else 0
+        (wider <= constraints.maxWidth || width == 0).also { if (it) width = wider }
+    }
+    val height = shown.maxOfOrNull { it.height } ?: 0
+    layout(width, height) {
+        var x = 0
+        for (part in shown) {
+            part.place(x, (height - part.height) / 2)
+            x += part.width + gap
+        }
+    }
+}
+
+@Composable
+private fun StatusSlot(slot: String, config: StatusBarConfig, now: StatusBarNow, color: Color, scale: Float) {
+    when (slot) {
+        "network_speed" -> ScaledSlotBox(scale = scale) {
+            TrueNetSpeedStylePreview(
+                styleCode = config.netSpeedStyle,
+                color = color,
+                config = config,
+                useLiveTraffic = true
+            )
+        }
+
+        "wifi" -> TrueStatusBarWifiCluster(config = config, color = color, scale = scale)
+
+        "mobile" -> TrueStatusBarMobileCluster(
+            config = config,
+            color = color,
+            scale = scale,
+            remoteVer = now.remoteVer,
+            allowMobileType = now.allowMobileType
+        )
+
+        else -> TrueSystemStatusSlotIcon(slot = slot, color = color, scale = scale)
     }
 }
 
@@ -1597,25 +1715,9 @@ private fun HighFusedIcon(config: StatusBarConfig, state: FusedIconState, color:
 @Composable
 private fun EndIcons(config: StatusBarConfig, now: StatusBarNow, color: Color, scale: Float) {
     val density = LocalDensity.current
-    val context = LocalContext.current
-    val hiddenBySystem = remember { SystemHiddenIcons.read(context) }
-    val rightOrder = remember(
-        config.iconCustomOrderEnabled,
-        config.iconCustomOrder,
-        config.wifiSwapMobile,
-        config.hiddenStatusBarSlots,
-        config.ignoreSysIconHide,
-        config.leftContainerEnabled,
-        config.leftContainerSlots,
-        config.compoundIconEnabled,
-        config.compoundIconPriority,
-        config.slotsInFusedIcon,
-        now.showWifi
-    ) {
-        buildEffectiveRightOrder(config, now.showWifi, hiddenBySystem)
-    }
-    val shownIcons = rightOrder.filter { it != "network_speed" || config.netSpeedEnabled }.filter { it != "mobile" || now.showMobile }
-    val detailAt = SystemIconExtras.firstAfter(shownIcons.size, config.batteryDetailIconsAfter)
+    val leftSlots = StatusIconRules.leftSlots(config)
+    val shownIcons = now.icons.filter { it !in leftSlots }
+    val detailAt = SystemIconExtras.placeAmong(shownIcons, config.slotsAfterBatteryDetail)
     val detail: @Composable () -> Unit = {
         if (config.showsBatteryDetail(BatteryDetailPlace.BEFORE_BATTERY)) {
             TrueBatteryDetailLabel(config = config, snapshot = now.battery, color = color, scale = scale, remoteVer = now.remoteVer)
@@ -1624,44 +1726,7 @@ private fun EndIcons(config: StatusBarConfig, now: StatusBarNow, color: Color, s
 
     shownIcons.forEachIndexed { index, slot ->
         if (index == detailAt) detail()
-        when (slot) {
-            "network_speed" -> {
-                ScaledSlotBox(scale = scale) {
-                    TrueNetSpeedStylePreview(
-                        styleCode = config.netSpeedStyle,
-                        color = color,
-                        config = config,
-                        useLiveTraffic = true
-                    )
-                }
-            }
-
-            "wifi" -> {
-                TrueStatusBarWifiCluster(
-                    config = config,
-                    color = color,
-                    scale = scale
-                )
-            }
-
-            "mobile" -> {
-                TrueStatusBarMobileCluster(
-                    config = config,
-                    color = color,
-                    scale = scale,
-                    remoteVer = now.remoteVer,
-                    allowMobileType = now.allowMobileType
-                )
-            }
-
-            else -> {
-                TrueSystemStatusSlotIcon(
-                    slot = slot,
-                    color = color,
-                    scale = scale
-                )
-            }
-        }
+        StatusSlot(slot, config, now, color, scale)
     }
 
     if (detailAt == shownIcons.size) detail()
@@ -1686,7 +1751,8 @@ private fun EndIcons(config: StatusBarConfig, now: StatusBarNow, color: Color, s
                     TrueBatteryStyleIcon(
                         styleCode = config.batteryStyleStatusBar,
                         color = color,
-                        config = config
+                        config = config,
+                        isCharging = now.battery.isCharging
                     )
                 }
             }
@@ -1720,14 +1786,9 @@ fun CompactStatusBar(config: StatusBarConfig, color: Color, modifier: Modifier =
                         DualRowZone(
                             config = config,
                             zone = zone,
-                            nowMillis = now.millis,
+                            now = now,
                             color = color,
                             scale = 1f,
-                            remoteVer = now.remoteVer,
-                            snapshot = now.battery,
-                            showWifi = now.showWifi,
-                            showMobile = now.showMobile,
-                            allowMobileType = now.allowMobileType,
                             modifier = Modifier
                         )
                     }
@@ -1787,16 +1848,20 @@ fun CompactStatusBar(config: StatusBarConfig, color: Color, modifier: Modifier =
 @Composable
 fun TrueHyperOsStatusBarPreview(
     config: StatusBarConfig,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    scene: PreviewScene = PreviewScene.LIVE
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
     val rootView = LocalView.current
     val appDark = LocalIsDarkTheme.current
     val isMiuix = LocalUiStyle.current == UiStyle.MIUIX
-    val now = rememberStatusBarNow(config)
+    val now = rememberStatusBarNow(config, scene)
+    val title = now.scene.labelRes?.let { stringResource(R.string.preview_sample, stringResource(it)) }
+        ?: stringResource(R.string.live_status_bar_preview)
 
     var previewDarkBg by remember(appDark) { mutableStateOf(appDark) }
+    var secondRowWidth by remember { mutableIntStateOf(0) }
 
     val physicalScreenWidthPx = remember(context) {
         val wm = context.getSystemService(WindowManager::class.java)
@@ -1828,14 +1893,16 @@ fun TrueHyperOsStatusBarPreview(
         ) {
             if (isMiuix) {
                 MiuixText(
-                    text = stringResource(R.string.live_status_bar_preview),
+                    text = title,
+                    modifier = Modifier.weight(1f, fill = false),
                     fontSize = MiuixTheme.textStyles.footnote1.fontSize,
                     fontWeight = FontWeight.Medium,
                     color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                 )
             } else {
                 Text(
-                    text = stringResource(R.string.live_status_bar_preview),
+                    text = title,
+                    modifier = Modifier.weight(1f, fill = false),
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -2061,14 +2128,18 @@ fun TrueHyperOsStatusBarPreview(
                             DualRowZone(
                                 config = config,
                                 zone = zone,
-                                nowMillis = now.millis,
+                                now = now,
                                 color = barFg,
                                 scale = scale,
-                                remoteVer = now.remoteVer,
-                                snapshot = now.battery,
-                                showWifi = now.showWifi,
-                                showMobile = now.showMobile,
-                                allowMobileType = now.allowMobileType,
+                                secondLineFrom = { space ->
+                                    if (secondRowWidth == 0) 0 else NotificationLines.indent(
+                                        contentFrom = with(density) { (config.dualRowBottomInsetDp.dp.toPx() * scale).roundToInt() },
+                                        contentWidth = secondRowWidth * rowScale * config.dualRowBottomScale,
+                                        gap = with(density) { (4.dp.toPx() * scale).roundToInt() },
+                                        iconsFrom = with(density) { leftMaxWidthDp.roundToPx() } - space,
+                                        iconsScale = rowScale * config.dualRowTopScale
+                                    )
+                                },
                                 modifier = Modifier
                                     .align(if (zone.isLeft) Alignment.CenterStart else Alignment.CenterEnd)
                                     .padding(
@@ -2086,7 +2157,8 @@ fun TrueHyperOsStatusBarPreview(
                                         transformOrigin = TransformOrigin(if (zone.isLeft) 0f else 1f, 0.5f)
                                     }
                                     .widthIn(max = if (zone.isLeft) leftMaxWidthDp else (rightMaxWidthDp - highIconDp).coerceAtLeast(1.dp))
-                                    .clipToBounds()
+                                    .clipAtSides()
+                                    .onSizeChanged { if (zone == RowZone.BOTTOM_LEFT) secondRowWidth = it.width }
                             )
                         }
                     }
@@ -2106,12 +2178,7 @@ fun TrueHyperOsStatusBarPreview(
                             .clipToBounds(),
                         contentAlignment = Alignment.CenterEnd
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(with(density) { (3.5.dp.toPx() * scale).toDp() })
-                        ) {
-                            EndIcons(config, now, barFg, scale)
-                        }
+                        EndRow(spacing = 3.5.dp * scale) { EndIcons(config, now, barFg, scale) }
                     }
                 }
             }
@@ -2187,41 +2254,42 @@ private fun ScaledSlotBox(
 private fun DualRowZone(
     config: StatusBarConfig,
     zone: RowZone,
-    nowMillis: Long,
+    now: StatusBarNow,
     color: Color,
     scale: Float,
-    remoteVer: Int,
-    snapshot: RealBatterySnapshot,
-    showWifi: Boolean,
-    showMobile: Boolean,
-    allowMobileType: Boolean,
-    modifier: Modifier
+    modifier: Modifier,
+    secondLineFrom: (Int) -> Int = { 0 }
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
+    val nowMillis = now.millis
+    val remoteVer = now.remoteVer
+    val snapshot = now.battery
     val layout = config.shownRowLayout
     val typeface = remember(config.fontEnabled, config.fontMode, config.fontWeightClock, remoteVer) {
         PreviewAssetCache.resolveGlobalTypeface(config, config.fontWeightClock, 560, remoteVer)
     }
+    // Otherwise one icon stands for all that are not placed on their own.
+    val others = if (now.scene.isAboutIcons) now.icons - RowItem.ICON_SLOTS.toSet() else listOf("alarm_clock")
     Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(with(density) { (config.dualRowItemGapDp.dp.toPx() * scale).toDp() })
     ) {
-        // The text goes with the battery, and in its zone it can stand before some of the icons.
-        val shownIcons = layout.items(zone).filter {
-            it is RowItem.Icon && it.slot !in config.hiddenStatusBarSlots && it.slot !in config.slotsInFusedIcon && when (it.slot) {
-                "network_speed" -> config.netSpeedEnabled
-                "wifi" -> showWifi
-                "mobile" -> showMobile
-                else -> true
+        val items = layout.items(zone).flatMap { item ->
+            when {
+                item !is RowItem.Icon -> listOf(item)
+                item.slot == RowItem.Icon.OTHERS -> others.map { RowItem.Icon(it) }
+                else -> listOf(item).filter { it.slot in now.icons }
             }
         }
+        // The text goes with the battery, and in its zone it can stand before some of the icons.
+        val shownIcons = items.filterIsInstance<RowItem.Icon>()
         val showDetail = config.showsBatteryDetail(BatteryDetailPlace.BEFORE_BATTERY) && zone.isTop && !config.isFusedIconHigh &&
-            RowItem.Battery in layout.items(zone)
-        val detailBefore = shownIcons.getOrNull(SystemIconExtras.firstAfter(shownIcons.size, config.batteryDetailIconsAfter))
+            RowItem.Battery in items
+        val detailBefore = shownIcons.getOrNull(SystemIconExtras.placeAmong(shownIcons.map { it.slot }, config.slotsAfterBatteryDetail))
             ?: RowItem.Battery
-        for (item in layout.items(zone)) {
+        for (item in items) {
             if (showDetail && item == detailBefore) TrueBatteryDetailLabel(config, snapshot, color, scale, remoteVer)
             when (item) {
                 RowItem.Clock -> {
@@ -2238,7 +2306,9 @@ private fun DualRowZone(
 
                 is RowItem.Text -> SegmentTextPreview(remember(layout, item) { layout.text(item) }, nowMillis, color, scale, typeface)
 
-                RowItem.Notifications -> repeat(3) { index ->
+                RowItem.Notifications -> if (now.notifications != null) {
+                    NotificationIcons(config, now.notifications, color, scale, secondLineFrom)
+                } else repeat(3) { index ->
                     Box(
                         Modifier
                             .size(with(density) { (15.dp.toPx() * scale).toDp() })
@@ -2252,12 +2322,12 @@ private fun DualRowZone(
                     if (config.fusedIconEnabled) {
                         val state = FusedIconState(
                             level = snapshot.level, isCharging = snapshot.isCharging,
-                            wifi = if (showWifi) 4 else null, fiveGa = config.fiveGa
+                            wifi = if (now.showWifi) 4 else null, fiveGa = config.fiveGa
                         ).withSims(config)
                         FusedIconPreview(config.fusedIconStyle, state, color, (FusedIconStyle.HEIGHT_DP * config.fusedIconStyle.size / 100f * scale).dp)
                     } else if (style != BatteryVisualStyle.HIDDEN && style != BatteryVisualStyle.TOP_LINE) {
                         ScaledSlotBox(scale = scale) {
-                            TrueBatteryStyleIcon(styleCode = config.batteryStyleStatusBar, color = color, config = config)
+                            TrueBatteryStyleIcon(styleCode = config.batteryStyleStatusBar, color = color, config = config, isCharging = snapshot.isCharging)
                         }
                     }
                     if (config.showsBatteryDetail(BatteryDetailPlace.AFTER_BATTERY) && zone.isTop) {
@@ -2265,22 +2335,7 @@ private fun DualRowZone(
                     }
                 }
 
-                is RowItem.Icon -> if (item.slot !in config.hiddenStatusBarSlots && item.slot !in config.slotsInFusedIcon) when (item.slot) {
-                    "network_speed" -> if (config.netSpeedEnabled) {
-                        ScaledSlotBox(scale = scale) {
-                            TrueNetSpeedStylePreview(config.netSpeedStyle, color, config = config, useLiveTraffic = true)
-                        }
-                    }
-                    "wifi" -> if (showWifi) TrueStatusBarWifiCluster(config = config, color = color, scale = scale)
-                    "mobile" -> if (showMobile) {
-                        TrueStatusBarMobileCluster(
-                            config = config, color = color, scale = scale,
-                            remoteVer = remoteVer, allowMobileType = allowMobileType
-                        )
-                    }
-                    RowItem.Icon.OTHERS -> TrueSystemStatusSlotIcon(slot = "alarm_clock", color = color, scale = scale)
-                    else -> TrueSystemStatusSlotIcon(slot = item.slot, color = color, scale = scale)
-                }
+                is RowItem.Icon -> StatusSlot(item.slot, config, now, color, scale)
             }
         }
     }
@@ -2331,7 +2386,7 @@ private fun TrueClockCanvas(
     val lines = remember(formatted) { formatted.split('\n').take(2) }
     val multiline = lines.size > 1
     val baseSp = when {
-        config.clockEnabled && config.clockCustomSizeSp >= 1f -> config.clockCustomSizeSp.coerceIn(7f, 24f)
+        config.clockEnabled && config.clockCustomSizeSp >= 1f -> config.clockCustomSizeSp
         multiline -> 9.8f
         else -> 13.6f
     }
@@ -2743,46 +2798,6 @@ private fun TrueSystemStatusSlotIcon(
             tint = color.copy(alpha = 0.90f),
             modifier = Modifier.size(sizeDp)
         )
-    }
-}
-
-private fun buildEffectiveRightOrder(config: StatusBarConfig, showWifiInStrip: Boolean, hiddenBySystem: Set<String>): List<String> {
-    val base = if (config.iconCustomOrderEnabled && config.iconCustomOrder.isNotEmpty()) {
-        config.iconCustomOrder.toMutableList()
-    } else {
-        StatusBarCatalog.defaultIconOrder.toMutableList()
-    }
-    if (!base.contains("network_speed")) base.add(0, "network_speed")
-    if (!base.contains("wifi")) base.add("wifi")
-    if (!base.contains("mobile")) base.add("mobile")
-
-    if (config.wifiSwapMobile) {
-        val wi = base.indexOf("wifi")
-        val mi = base.indexOf("mobile")
-        if (wi >= 0 && mi >= 0) {
-            base[wi] = "mobile"
-            base[mi] = "wifi"
-        }
-    }
-
-    // Representative active status icons in preview: show network_speed, wifi, mobile,
-    // plus compound winner (if compoundIconEnabled) or subtle alarm/zen when custom-ordered
-    val compoundGroup = setOf("zen", "volume", "alarm_clock", "location")
-    val compoundWinner = if (config.compoundIconEnabled) {
-        CompoundIcon.pick(config, hiddenBySystem) { true }
-    } else {
-        null
-    }
-
-    return base.filter { slot ->
-        if (config.hiddenStatusBarSlots.contains(slot) || slot in config.slotsInFusedIcon) return@filter false
-        if (config.leftContainerEnabled && config.leftContainerSlots.contains(slot)) return@filter false
-        when {
-            slot == "wifi" -> showWifiInStrip
-            slot == "network_speed" || slot == "mobile" -> true
-            config.compoundIconEnabled && slot in compoundGroup -> slot == compoundWinner
-            else -> false
-        }
     }
 }
 

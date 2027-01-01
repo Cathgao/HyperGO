@@ -141,16 +141,20 @@ object SettingCatalog {
      * @param running the values the host processes were started with
      * @param systemUiHooked whether System UI was started while HyperGO was switched on; its status
      *   bar hooks follow every change live once they are installed
+     * @param added apps without HyperGO in them, so that nothing set for them works before they are restarted
      */
     fun pending(
         running: SystemModulesConfig,
         systemUiHooked: Boolean,
-        current: ConfigSnapshot
+        current: ConfigSnapshot,
+        added: Set<String> = emptySet()
     ): List<PendingChanges> {
         val before = ConfigSnapshot(StatusBarConfig(), running)
         val grouped = LinkedHashMap<RestartScope, MutableList<SettingEntry>>()
         for (entry in entries) {
+            val addedApp = if (added.isEmpty()) null else entry.apps.firstOrNull { it in added }
             val scope = when {
+                addedApp != null && entry.isInUse(current) -> entry.scope ?: RestartScope.of(addedApp)
                 entry.isStatusBar -> if (!systemUiHooked && entry.isModified(current)) RestartScope.SYSTEM_UI else null
                 entry.scope != null && entry.differs(before, current) -> entry.scope
                 else -> null
@@ -537,7 +541,9 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
             switch(R.string.only_while_charging, { batteryDetailChargingOnly }, { copy(batteryDetailChargingOnly = it) })
             switch(R.string.two_line_display, { batteryDetailDualRow }, { copy(batteryDetailDualRow = it) })
             entry(R.string.dual_row_position, { batteryDetailPlace }, { withBatteryDetailPlace(it) }) { getString(it.labelRes) }
-            entry(R.string.battery_info_icons_after, { batteryDetailIconsAfter }, { copy(batteryDetailIconsAfter = it) }) { it.toString() }
+            entry(R.string.battery_info_before_icon, { batteryDetailBeforeIcon }, { copy(batteryDetailBeforeIcon = it) }, personal = NOTHING_PERSONAL) {
+                getString(StatusBarCatalog.labelOfBatteryDetailIcon(it))
+            }
             switch(R.string.reverse_order, { batteryDetailReverse }, { copy(batteryDetailReverse = it) })
             switch(R.string.always_show_current_as_positive, { batteryDetailPositiveCurrent }, { copy(batteryDetailPositiveCurrent = it) })
             choice(
@@ -673,6 +679,7 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
         switch(R.string.fly_hover, { hover }, { copy(hover = it) })
         within(R.string.fly_hover, { hover }) {
             entry(R.string.fly_drop, { drop }, { copy(drop = it) }) { "$it%" }
+            entry(R.string.fly_hover_time, { duration }, { copy(duration = it) }) { "$it ms" }
             switch(R.string.fly_return, { returnOnTap }, { copy(returnOnTap = it) })
         }
         switch(R.string.fly_light, { light }, { copy(light = it) })
@@ -691,9 +698,10 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
         entry(R.string.fly_index_size, { indexIconSize }, { copy(indexIconSize = it) }) { "$it dp" }
         entry(R.string.fly_dim, { dim }, { copy(dim = it) }) { "$it%" }
         entry(R.string.fly_accent, { accent }, { copy(accent = it) }) { rgb(it) }
-        entry(R.string.fly_backdrop, { backdrop }, { copy(backdrop = it) }) { rgb(it) }
+        within(R.string.fly_dim, { dim > 0 }) {
+            entry(R.string.fly_backdrop, { backdrop }, { copy(backdrop = it) }) { rgb(it) }
+        }
         entry(R.string.fly_round, { roundness }, { copy(roundness = it) }) { "$it%" }
-        entry(R.string.fly_hover_time, { duration }, { copy(duration = it) }) { "$it ms" }
         entry(R.string.fly_panel_speed, { speed }, { copy(speed = it) }) { "$it%" }
         switch(R.string.mback_haptics, { haptics }, { copy(haptics = it) }, group = R.string.fly_style)
         switch(R.string.fly_rings_others, { ringOthers }, { copy(ringOthers = it) })

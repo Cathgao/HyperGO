@@ -39,6 +39,7 @@
     <string name="search_kw_bat_hide_chg">充電 稲妻 雷 マーク バッテリー 電池 アイコン パーセント記号</string>
     <string name="search_kw_bat_detail">温度 電流 電力 消費電力 ワット w ma 充電 情報 リアルタイム バッテリー 電池 詳細</string>
     <string name="search_kw_battery_info_position">ハードウェア情報 温度 場所 バッテリーの左 右 時計の横 時計の右</string>
+    <string name="search_kw_battery_info_before_icon">ハードウェア情報 温度 位置 場所 バッテリーとの間のアイコン数 Wi-Fi 電波 アイコンの左 横</string>
     <string name="search_kw_netspeed_en">通信速度 ネットワーク速度 ネット速度 1行 2行 上り 下り アップロード ダウンロード 分離 更新間隔 単位 矢印 三角 kb mb</string>
     <string name="search_kw_netspeed_autohide">通信速度 ネットワーク速度 非表示 低速 しきい値 閾値 アイドル 自動</string>
     <string name="search_kw_notif_max_icons">通知アイコン 上限 最大数 個数 件数 増やす まとめる 折りたたみ 点 ドット</string>
@@ -252,6 +253,17 @@
     <string name="search_kw_eng_scope_hot">スコープ 同期 scope api102 ホットリロード hot reload クイック再起動 スコープでホットリロード</string>
     <string name="search_kw_eng_diag">セーフモード ブレーカー ヒューズ ログ ビューア logcat lspd リフレクション キャッシュ キー インスペクター root ターミナル 診断レポート ホスト クラッシュブレーカー 有効化</string>
     <string name="search_kw_run_debug_log">動作記録 ログ エラー クラッシュ レポート</string>
+    <string name="search_kw_app_interface_style">テーマ 外観 見た目 デザイン ガラス クラシック material miuix</string>
+    <string name="search_kw_app_light_effect">背景 オーロラ 輝き エフェクト 工房 カスタム 色 外観</string>
+    <string name="search_kw_app_color_mode">ダークモード ライトモード 夜間 黒 白 暗い 明るい システムに従う</string>
+    <string name="search_kw_app_language">言語 翻訳 日本語 英語 中国語 アラビア語 ドイツ語 フランス語 韓国語 english</string>
+    <string name="search_kw_app_predictive_back">予測型 戻る ジェスチャー アニメーション スワイプ</string>
+    <string name="search_kw_app_enable">一時停止 停止 無効 オフ すべて マスタースイッチ モジュール</string>
+    <string name="search_kw_app_update_check">新しいバージョン 更新 アップグレード ダウンロード インストール 自動 github</string>
+    <string name="search_kw_app_backup">バックアップ 復元 保存 ファイル エクスポート インポート 共有コード 移行 新しいスマホ</string>
+    <string name="search_kw_app_reset">デフォルトに戻す 初期化 既定値 消去 すべて 最初から</string>
+    <string name="search_kw_app_feedback">バグ 不具合 フィードバック 連絡 ヘルプ グループ 開発者 要望 情報</string>
+    <string name="search_kw_app_framework">lsposed xposed フレームワーク api バージョン 有効 無効 有効化 モジュール</string>
     <string name="search_kw_sec_na_ads">ネットワークアシスタント 広告 バナー ポップアップ ローミング セキュリティ network assistant</string>
     <string name="search_kw_sec_na_offline">ネットワークアシスタント オフライン 制限 通信量 料金照会 自動補正 クイックコントロール offline</string>
     <string name="search_kw_ncc_cc_5g_toggle">5g モバイルデータ 詳細パネル コントロールセンター タイル スイッチ 切り替え cellular fiveg</string>

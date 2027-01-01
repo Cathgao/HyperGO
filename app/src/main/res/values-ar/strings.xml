@@ -383,6 +383,9 @@
 
     <!-- Status bar preview -->
     <string name="live_status_bar_preview">معاينة مباشرة لشريط الحالة</string>
+    <string name="preview_sample">مثال: %1$s</string>
+    <string name="preview_sample_icons">رموز شائعة</string>
+    <string name="preview_sample_icons_and_notifications">رموز وإشعارات شائعة</string>
     <string name="light_background">خلفية فاتحة</string>
     <string name="dark_background">خلفية داكنة</string>
 
@@ -772,8 +775,8 @@
     <string name="right_of_battery">بعد البطارية</string>
     <string name="left_of_battery">قبل البطارية</string>
     <string name="right_of_clock">بعد الساعة</string>
-    <string name="battery_info_icons_after">عدد الأيقونات بينها وبين البطارية</string>
-    <string name="battery_info_icons_after_summary">0 يعني بجوار البطارية مباشرة. كلما زاد الرقم ابتعدت عنها</string>
+    <string name="battery_info_before_icon">الأيقونة التي تظهر المعلومات قبلها</string>
+    <string name="battery_info_before_icon_summary">عندما لا تظهر هذه الأيقونة، تبقى المعلومات في مكانها</string>
     <string name="reverse_order">ترتيب معكوس</string>
     <string name="always_show_current_as_positive">إظهار التيار موجبًا دائمًا</string>
     <string name="current_scale_correction">تحويل قيمة التيار</string>
@@ -1655,7 +1658,9 @@
     <string name="text_with_detail">%1$s (%2$s)</string>
     <string name="lsposed_not_connected">خدمة LSPosed غير متصلة</string>
     <string name="all_scopes_active">كل النطاقات نشطة</string>
-    <string name="scopes_requested">تم طلب النطاقات (⁨%1$s⁩)</string>
+    <string name="scopes_added">تمت إضافة النطاقات (⁨%1$s⁩)</string>
+    <string name="scopes_added_restart">تمت إضافة النطاق. يعمل بعد إعادة تشغيل: ⁨%1$s⁩</string>
+    <string name="scopes_added_reboot">تمت إضافة النطاق. يعمل بعد إعادة تشغيل الهاتف</string>
     <string name="scope_request_rejected">تم رفض الطلب: ⁨%1$s⁩</string>
     <string name="scope_request_error">تعذر طلب النطاقات: ⁨%1$s⁩</string>
     <string name="hot_reload_no_targets">لا توجد تطبيقات قيد التشغيل يمكن إعادة تحميلها فورًا</string>
@@ -1833,6 +1838,9 @@
     <string name="page_rear_display">الشاشة الخلفية</string>
     <string name="unsupported_device">غير مدعوم على هذا الجهاز</string>
     <string name="no_rear_display">لا يحتوي هذا الهاتف على شاشة خلفية، لذا لا يمكن استخدام ميزات هذه الصفحة.</string>
+    <string name="not_installed">غير مثبَّت</string>
+    <string name="not_installed_app">غير مثبَّت: ⁨%1$s⁩</string>
+    <string name="not_installed_page">لا تأثير لإعدادات هذه الصفحة حتى يتم تثبيته</string>
     <string name="page_install_restrictions">قيود التثبيت</string>
     <string name="page_ads">إخفاء الإعلانات</string>
     <string name="page_browser_downloads">المتصفح والتنزيلات</string>
@@ -1870,6 +1878,9 @@
     <string name="status_not_working">⁨%1$s⁩ لا تعمل</string>
     <string name="status_not_working_details">قد يختلف النظام عما يعرفه HyperGO\nلا يتأثر أي شيء آخر</string>
     <string name="page_may_not_work">قد لا يعمل شيء في هذه الصفحة</string>
+    <string name="page_scope_missing">نطاق ناقص</string>
+    <string name="page_scope_missing_summary">يعمل بعد تحديده في LSPosed: ⁨%1$s⁩</string>
+    <string name="add_scope">إضافة</string>
     <string name="status_show_reason">عرض السبب</string>
     <string name="status_waiting">بانتظار إعادة التشغيل</string>
     <string name="status_waiting_details">تم تفعيل HyperGO في LSPosed\nأعد تشغيل الهاتف لتحميله</string>

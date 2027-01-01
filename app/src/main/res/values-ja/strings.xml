@@ -383,6 +383,9 @@
 
     <!-- Status bar preview -->
     <string name="live_status_bar_preview">ステータスバーのリアルタイムプレビュー</string>
+    <string name="preview_sample">例：%1$s</string>
+    <string name="preview_sample_icons">よく見るアイコン</string>
+    <string name="preview_sample_icons_and_notifications">よく見るアイコンと通知</string>
     <string name="light_background">明るい背景</string>
     <string name="dark_background">暗い背景</string>
 
@@ -772,8 +775,8 @@
     <string name="right_of_battery">バッテリーの右</string>
     <string name="left_of_battery">バッテリーの左</string>
     <string name="right_of_clock">時計の右</string>
-    <string name="battery_info_icons_after">バッテリーとの間のアイコン数</string>
-    <string name="battery_info_icons_after_summary">0 はバッテリーのすぐ隣です。数が大きいほど左に移ります</string>
+    <string name="battery_info_before_icon">どのアイコンの左に表示するか</string>
+    <string name="battery_info_before_icon_summary">そのアイコンが表示されていない間も、同じ場所にとどまります</string>
     <string name="reverse_order">逆順で表示</string>
     <string name="always_show_current_as_positive">電流を常に正の値で表示</string>
     <string name="current_scale_correction">電流値の換算</string>
@@ -1655,7 +1658,9 @@
     <string name="text_with_detail">%1$s（%2$s）</string>
     <string name="lsposed_not_connected">LSPosedに接続されていません</string>
     <string name="all_scopes_active">すべてのスコープが有効です</string>
-    <string name="scopes_requested">スコープをリクエストしました（%1$s件）</string>
+    <string name="scopes_added">スコープを追加しました（%1$s件）</string>
+    <string name="scopes_added_restart">スコープを追加しました。再起動で反映: %1$s</string>
+    <string name="scopes_added_reboot">スコープを追加しました。端末の再起動で反映されます</string>
     <string name="scope_request_rejected">リクエストが拒否されました: %1$s</string>
     <string name="scope_request_error">スコープをリクエストできませんでした: %1$s</string>
     <string name="hot_reload_no_targets">ホットリロードできる実行中のアプリはありません</string>
@@ -1833,6 +1838,9 @@
     <string name="page_rear_display">背面ディスプレイ</string>
     <string name="unsupported_device">このデバイスは非対応</string>
     <string name="no_rear_display">このスマートフォンには背面ディスプレイがないため、このページの機能は使えません。</string>
+    <string name="not_installed">未インストール</string>
+    <string name="not_installed_app">未インストール: %1$s</string>
+    <string name="not_installed_page">インストールするまで、このページの設定は効果がありません</string>
     <string name="page_install_restrictions">インストールの制限</string>
     <string name="page_ads">広告を非表示</string>
     <string name="page_browser_downloads">ブラウザとダウンロード</string>
@@ -1870,6 +1878,9 @@
     <string name="status_not_working">%1$s件が未適用</string>
     <string name="status_not_working_details">対応済みのシステムと異なる可能性があります\nほかの機能に影響はありません</string>
     <string name="page_may_not_work">このページに適用されていない機能があるかもしれません</string>
+    <string name="page_scope_missing">スコープが不足しています</string>
+    <string name="page_scope_missing_summary">LSPosed で選択すると有効になります: %1$s</string>
+    <string name="add_scope">追加</string>
     <string name="status_show_reason">原因を見る</string>
     <string name="status_waiting">再起動待ち</string>
     <string name="status_waiting_details">LSPosedでHyperGOが有効になりました\n端末を再起動すると動作します</string>
