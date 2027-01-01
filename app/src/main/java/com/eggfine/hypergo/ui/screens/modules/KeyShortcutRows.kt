@@ -32,6 +32,7 @@ import com.eggfine.hypergo.data.KeyCommands
 import com.eggfine.hypergo.data.UiStyle
 import com.eggfine.hypergo.hook.core.GestureNavConfig
 import com.eggfine.hypergo.hook.core.KeyAction
+import com.eggfine.hypergo.hook.core.KeyPlace
 import com.eggfine.hypergo.hook.core.KeyShortcut
 import com.eggfine.hypergo.hook.core.KeyTrigger
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
@@ -120,6 +121,7 @@ private const val KEYCODE_AI = 690
 @Composable
 private fun ShortcutRow(nav: GestureNavConfig, trigger: KeyTrigger, onUpdate: UpdateSystem, summary: String? = null) =
     ActionRows(trigger, nav.shortcut(trigger), { v -> onUpdate.gestureNav { it.with(trigger, v) } }, summary)
+
 internal fun hasAiKey(): Boolean = runCatching { KeyCharacterMap.deviceHasKey(KEYCODE_AI) }.getOrDefault(true)
 
 /** An action, and below it what the action still needs to know. */
@@ -131,7 +133,8 @@ internal fun ActionRows(trigger: KeyTrigger, shortcut: KeyShortcut, onChange: (K
             HyperGoDivider()
             HyperGoAppPickerItem(
                 title = stringResource(R.string.key_app_which),
-                summary = stringResource(R.string.key_app_which_summary),
+                // mBack has taken the place of the system already.
+                summary = stringResource(if (trigger.place == KeyPlace.MBACK) R.string.key_app_which_none else R.string.key_app_which_summary),
                 value = shortcut.app,
                 multiple = false,
                 launchable = true,

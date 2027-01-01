@@ -2295,6 +2295,7 @@
     <string name="key_more">その他の動作…</string>
     <string name="key_app_which">開くアプリ</string>
     <string name="key_app_which_summary">選ぶまではシステムの動作のままです</string>
+    <string name="key_app_which_none">選ぶまでは何もしません</string>
     <string name="key_command_text">コマンドの内容</string>
     <string name="key_command_text_summary">root 権限で最長 9 秒間実行します。この端末だけに保存され、バックアップや共有には含まれません</string>
     <string name="key_command_none">未入力</string>

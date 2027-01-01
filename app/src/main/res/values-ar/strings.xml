@@ -2295,6 +2295,7 @@
     <string name="key_more">المزيد من الإجراءات…</string>
     <string name="key_app_which">التطبيق المراد فتحه</string>
     <string name="key_app_which_summary">يبقى سلوك النظام كما هو حتى تختار تطبيقًا</string>
+    <string name="key_app_which_none">لا يحدث شيء حتى تختار تطبيقًا</string>
     <string name="key_command_text">الأمر</string>
     <string name="key_command_text_summary">يعمل بصلاحيات root لمدة 9 ثوانٍ كحد أقصى. يبقى على هذا الهاتف ولا يدخل في النسخ الاحتياطي أو المشاركة</string>
     <string name="key_command_none">غير محدد</string>

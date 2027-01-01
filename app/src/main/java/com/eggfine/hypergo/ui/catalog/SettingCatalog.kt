@@ -152,7 +152,7 @@ object SettingCatalog {
         val before = ConfigSnapshot(StatusBarConfig(), running)
         val grouped = LinkedHashMap<RestartScope, MutableList<SettingEntry>>()
         for (entry in entries) {
-            val addedApp = if (added.isEmpty()) null else entry.apps.firstOrNull { it in added }
+            val addedApp = if (added.isEmpty()) null else entry.appsFor(current).firstOrNull { it in added }
             val scope = when {
                 addedApp != null && entry.isInUse(current) -> entry.scope ?: RestartScope.of(addedApp)
                 entry.isStatusBar -> if (!systemUiHooked && entry.isModified(current)) RestartScope.SYSTEM_UI else null
@@ -626,12 +626,13 @@ private fun MutableList<SettingEntry>.islandAndHomeEntries() {
     system(HyperGoSubPage.FLYME, null, { gestureNav }, { copy(gestureNav = it) }) {
         val bar = mapOf<HyperGoSubPage, (ConfigSnapshot) -> Boolean>(HyperGoSubPage.GESTURE_BAR to { true })
         switch(R.string.mback_title, { mBackEnabled }, { copy(mBackEnabled = it) }, alsoOn = bar)
+        val barWithMBack = mapOf<HyperGoSubPage, (ConfigSnapshot) -> Boolean>(HyperGoSubPage.GESTURE_BAR to { it.system.gestureNav.mBackEnabled })
         within(R.string.mback_title, { mBackEnabled }) {
-            shortcut(KeyTrigger.MBACK_TAP, { mBackTap }, { copy(mBackTap = it) }, alsoOn = bar)
-            shortcut(KeyTrigger.MBACK_HOLD, { mBackHold }, { copy(mBackHold = it) }, alsoOn = bar)
-            switch(R.string.mback_haptics, { mBackHaptics }, { copy(mBackHaptics = it) }, alsoOn = bar)
-            entry(R.string.mback_width, { mBackWidth }, { copy(mBackWidth = it) }, alsoOn = bar) { "$it dp" }
-            entry(R.string.mback_time, { mBackHoldMs }, { copy(mBackHoldMs = it) }, alsoOn = bar) {
+            shortcut(KeyTrigger.MBACK_TAP, { mBackTap }, { copy(mBackTap = it) }, alsoOn = barWithMBack)
+            shortcut(KeyTrigger.MBACK_HOLD, { mBackHold }, { copy(mBackHold = it) }, alsoOn = barWithMBack)
+            switch(R.string.mback_haptics, { mBackHaptics }, { copy(mBackHaptics = it) }, alsoOn = barWithMBack)
+            entry(R.string.mback_width, { mBackWidth }, { copy(mBackWidth = it) }, alsoOn = barWithMBack) { "$it dp" }
+            entry(R.string.mback_time, { mBackHoldMs }, { copy(mBackHoldMs = it) }, alsoOn = barWithMBack) {
                 if (it == 0) getString(R.string.default_value) else "$it ms"
             }
         }
@@ -1321,7 +1322,10 @@ private fun <C> SettingSection<C>.shortcut(
     with: C.(KeyShortcut) -> C,
     alsoOn: Map<HyperGoSubPage, (ConfigSnapshot) -> Boolean> = emptyMap(),
     @StringRes group: Int? = null
-) = entry(trigger.labelRes, value, with, alsoOn = alsoOn, group = group, personal = { if (it.app.isEmpty()) 0 else 1 }) { shortcut ->
+) = entry(
+    trigger.labelRes, value, with, alsoOn = alsoOn, group = group,
+    personal = { if (it.app.isEmpty()) 0 else 1 }, needsSystem = trigger::needsSystem
+) { shortcut ->
     val action = getString(trigger.labelOf(shortcut.action))
     if (shortcut.action == KeyAction.APP && shortcut.app.isNotEmpty()) "$action ${shortcut.app}" else action
 }
