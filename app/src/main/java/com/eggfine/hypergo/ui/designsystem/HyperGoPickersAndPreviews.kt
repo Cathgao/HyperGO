@@ -5,14 +5,18 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -69,6 +73,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -97,9 +102,11 @@ import top.yukonga.miuix.kmp.basic.IconButton as MiuixIconButton
 import top.yukonga.miuix.kmp.basic.Text as MiuixText
 import top.yukonga.miuix.kmp.basic.TextButton as MiuixTextButton
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.utils.PressFeedbackType
 import java.util.Date
 import kotlin.math.roundToInt
+import top.yukonga.miuix.kmp.basic.CardColors
+import top.yukonga.miuix.kmp.utils.SinkFeedback
+import top.yukonga.miuix.kmp.utils.pressable
 
 data class VisualStyleOption(
     val index: Int,
@@ -115,7 +122,43 @@ private fun Modifier.choice(isSelected: Boolean) = semantics {
 }
 
 /**
- * Visual style selector using official Miuix `Card` (`PressFeedbackType.Sink`) + `MiuixText`.
+ * A miuix card to press. With the `onClick` of the library the click is on a node inside of the card, where a screen reader
+ * hears nothing of a role or a state given to the card.
+ */
+@Composable
+internal fun MiuixPressCard(
+    role: Role,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    isSelected: Boolean? = null,
+    cornerRadius: Dp = CardDefaults.CornerRadius,
+    insideMargin: PaddingValues = PaddingValues(8.dp),
+    colors: CardColors = CardDefaults.defaultColors(),
+    /** Gives way under the finger and gets darker. */
+    sinks: Boolean = false,
+    onLongPress: (() -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    val interaction = remember { MutableInteractionSource() }
+    val sink = remember { SinkFeedback() }
+    MiuixCard(
+        modifier = if (sinks) modifier.pressable(interaction, sink, delay = null) else modifier,
+        cornerRadius = cornerRadius,
+        insideMargin = PaddingValues(),
+        colors = colors
+    ) {
+        Column(
+            modifier = Modifier
+                .semantics { if (isSelected != null) selected = isSelected }
+                .combinedClickable(interaction, if (sinks) LocalIndication.current else null, role = role, onLongClick = onLongPress, onClick = onClick)
+                .padding(insideMargin),
+            content = content
+        )
+    }
+}
+
+/**
+ * Visual style selector using official Miuix `Card` (with `SinkFeedback`) + `MiuixText`.
  */
 @Composable
 fun HyperGoVisualStyleSelector(
@@ -156,16 +199,16 @@ fun HyperGoVisualStyleSelector(
                         MiuixTheme.colorScheme.surfaceContainerHigh
                     }
 
-                    MiuixCard(
+                    MiuixPressCard(
+                        role = Role.RadioButton,
+                        isSelected = selected,
                         // In light mode both containers are the same gray, so the frame has to tell.
                         modifier = tileModifier
-                            .border(SELECTED_BORDER, if (selected) MiuixTheme.colorScheme.primary else Color.Transparent, RoundedCornerShape(12.dp))
-                            .choice(selected),
+                            .border(SELECTED_BORDER, if (selected) MiuixTheme.colorScheme.primary else Color.Transparent, RoundedCornerShape(12.dp)),
                         cornerRadius = 12.dp,
                         insideMargin = PaddingValues(10.dp),
                         colors = CardDefaults.defaultColors(color = containerColor),
-                        pressFeedbackType = PressFeedbackType.Sink,
-                        showIndication = true,
+                        sinks = true,
                         onClick = {
                             if (!selected) {
                                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
