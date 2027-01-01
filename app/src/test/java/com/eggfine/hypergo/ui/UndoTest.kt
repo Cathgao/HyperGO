@@ -13,6 +13,11 @@ import com.eggfine.hypergo.hook.core.SavedLook
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
 import com.eggfine.hypergo.ui.catalog.ConfigSnapshot
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
@@ -109,6 +114,39 @@ class UndoTest {
         assertEquals("second", history.take(second))
         assertEquals("first", history.take(history.newestId!!))
         assertNull(history.newestId)
+    }
+
+    private fun UndoHistory<String>.offer(scope: CoroutineScope, undone: MutableList<String>, show: suspend () -> Boolean) {
+        val id = newestId!!
+        scope.launch { offerUndo(show, onUndo = { take(id)?.let { undone += it } }, onEnd = { offerEnded(id) }) }
+    }
+
+    @Test
+    fun `a message that goes with its theme leaves nothing to undo`() {
+        val history = UndoHistory<String>()
+        val undone = mutableListOf<String>()
+        val theme = CoroutineScope(Dispatchers.Unconfined)
+        history.add("first")
+        history.offer(theme, undone) { awaitCancellation() }
+        assertEquals("it is still offered", 1, history.newestId)
+        theme.cancel()
+        assertNull(history.newestId)
+
+        history.add("second")
+        history.offer(CoroutineScope(Dispatchers.Unconfined), undone) { true }
+        assertEquals(listOf("second"), undone)
+        assertNull("the first one does not come back", history.newestId)
+    }
+
+    @Test
+    fun `a replacement that changes the theme itself can be undone`() {
+        val history = UndoHistory<String>()
+        val theme = CoroutineScope(Dispatchers.Unconfined)
+        history.add("first")
+        history.offer(theme, mutableListOf()) { awaitCancellation() }
+        history.add("backup")
+        theme.cancel()
+        assertEquals("backup", history.take(history.newestId!!))
     }
 
     @Test

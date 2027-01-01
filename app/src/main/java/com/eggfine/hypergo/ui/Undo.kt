@@ -26,6 +26,17 @@ internal class UndoHistory<T : Any> {
     }
 }
 
+/** Calls [onUndo] when [show] says that the button was tapped. However else the message goes, also with its coroutine, [onEnd] is called. */
+internal suspend fun offerUndo(show: suspend () -> Boolean, onUndo: () -> Unit, onEnd: () -> Unit) {
+    var isTapped = false
+    try {
+        isTapped = show()
+    } finally {
+        if (!isTapped) onEnd()
+    }
+    if (isTapped) onUndo()
+}
+
 /**
  * [current] without what an operation changed from [before] to [after]. Settings that it did not touch stay as they are now,
  * and with [keepsEdits] also those that were changed again since.
