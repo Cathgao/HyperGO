@@ -3,10 +3,11 @@ package com.eggfine.hypergo.hook.core
 import android.app.ActivityManager
 import android.app.ApplicationExitInfo
 import android.content.Context
+import android.os.Build
+import android.os.SystemClock
 import android.os.UserHandle
 import android.util.AtomicFile
 import io.github.libxposed.api.XposedModule
-import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 
@@ -22,10 +23,9 @@ internal object CrashGuard {
 
     private const val FILE = "/data/system/hypergo_guard.json"
 
-    /** A start of the system counts as good after this time. */
-    private const val SETTLED_MS = 120_000L
-    private const val BOOT_WINDOW_MS = 20 * 60_000L
-    private const val MAX_BOOTS = 3
+    /** Where the system notes its own crashes and starts. */
+    private const val DROPBOX = "/data/system/dropbox"
+    private const val TOMBSTONES = "/data/tombstones"
 
     /** When even the bridge alone does not start, HyperGO stays out completely. */
     private const val MAX_BOOTS_WITH_BRIDGE = 5
@@ -43,8 +43,8 @@ internal object CrashGuard {
     private var isEnabled = true
 
     /**
-     * Called first of all when the system starts. Starts that did not last long enough are still in the
-     * file, as nothing removed them.
+     * Called first of all when the system starts. Only now it can be told how the last start ended, see
+     * [StartHistory].
      */
     @Synchronized
     fun onBoot(module: XposedModule, isEnabled: Boolean): Boot {
@@ -56,27 +56,46 @@ internal object CrashGuard {
             return Boot.NORMAL
         }
         val now = System.currentTimeMillis()
-        val failed = state.optJSONArray("boots").orEmpty().filter { kotlin.math.abs(now - it) < BOOT_WINDOW_MS }
-        state.put("boots", JSONArray(failed + now))
-        if (failed.size >= MAX_BOOTS && !isPaused(SYSTEM)) {
-            pause(SYSTEM, failed.size, "")
-            HookLogger.error(module, "crash_guard", "target=system boots=${failed.size} result=paused")
+        val startedAt = SystemClock.elapsedRealtime()
+        val begun = StartHistory.begin(StartHistory.read(state, Build.VERSION.INCREMENTAL.orEmpty()), now, bootId(), traces())
+        keep(begun.starts)
+        if (begun.isTooMuch && !isPaused(SYSTEM)) {
+            pause(SYSTEM, maxOf(begun.failed, begun.crashes), "")
+            HookLogger.error(module, "crash_guard", "target=system boots=${begun.failed} crashes=${begun.crashes} result=paused")
         }
         // Without this note the next start could not tell that this one failed.
         val isNoted = save()
         Thread({
-            runCatching { Thread.sleep(SETTLED_MS) }
+            runCatching { Thread.sleep(StartHistory.SETTLED_MS) }
             synchronized(this) {
-                state.put("boots", JSONArray())
+                val at = System.currentTimeMillis() - (SystemClock.elapsedRealtime() - startedAt)
+                keep(StartHistory.settled(StartHistory.read(state, Build.VERSION.INCREMENTAL.orEmpty()), now, at))
                 save()
             }
         }, "HyperGO-guard").apply { isDaemon = true }.start()
         if (!isNoted) HookLogger.warn(module, "crash_guard", "result=not_saved file=$FILE")
         return when {
-            failed.size >= MAX_BOOTS_WITH_BRIDGE -> Boot.NOTHING
+            begun.failed >= MAX_BOOTS_WITH_BRIDGE -> Boot.NOTHING
             isPaused(SYSTEM) -> Boot.ONLY_BRIDGE
             else -> Boot.NORMAL
         }
+    }
+
+    private fun keep(starts: List<StartHistory.Start>) = StartHistory.write(state, starts, Build.VERSION.INCREMENTAL.orEmpty())
+
+    /** Another one each time the kernel starts. */
+    private fun bootId() = runCatching { File("/proc/sys/kernel/random/boot_id").readText().trim() }.getOrDefault("")
+
+    private fun traces(): StartHistory.Traces {
+        val entries = runCatching { File(DROPBOX).list() }.getOrNull().orEmpty().asList()
+        return StartHistory.Traces(
+            bootReason = runCatching {
+                Class.forName("android.os.SystemProperties").getMethod("get", String::class.java).invoke(null, "sys.boot.reason") as String
+            }.getOrDefault(""),
+            crashes = StartHistory.entryTimes(entries, "system_server_crash", "system_server_watchdog"),
+            completed = StartHistory.entryTimes(entries, "SYSTEM_BOOT", "SYSTEM_RESTART"),
+            tombstones = runCatching { File(TOMBSTONES).listFiles()?.map { it.lastModified() } }.getOrNull().orEmpty()
+        )
     }
 
     /** Asked by every hooked app when it starts. The system remembers why the last ones ended. */
@@ -116,7 +135,7 @@ internal object CrashGuard {
     @Synchronized
     fun resume(packageName: String) {
         state.optJSONObject("paused")?.remove(packageName)
-        if (packageName == SYSTEM) state.put("boots", JSONArray())
+        if (packageName == SYSTEM) keep(emptyList())
         val resumed = state.optJSONObject("resumed") ?: JSONObject().also { state.put("resumed", it) }
         resumed.put(packageName, System.currentTimeMillis())
         save()
@@ -139,6 +158,4 @@ internal object CrashGuard {
             file.finishWrite(out)
         }.onFailure { file.failWrite(out) }.isSuccess
     }
-
-    private fun JSONArray?.orEmpty(): List<Long> = if (this == null) emptyList() else (0 until length()).map { optLong(it) }
 }

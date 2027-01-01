@@ -17,6 +17,11 @@
 # Preserve HookStrategy implementation names for diagnostics & verification while allowing R8 shrinking
 -keepnames class * implements com.eggfine.hypergo.hook.core.HookStrategy
 
+# PostGuard finds out from a stack trace whose task failed. R8 merges the lambdas of all files into a few
+# classes, so what they do has to stay in the class it was written in, and that needs its name.
+-keepnames class com.eggfine.hypergo.hook.**
+-keepclassmembers,allowshrinking,allowobfuscation class com.eggfine.hypergo.hook.** { *** *$lambda$*(...); }
+
 # Retain source file & line numbers for coded LSPosed diagnostic logs
 -keepattributes SourceFile,LineNumberTable
 

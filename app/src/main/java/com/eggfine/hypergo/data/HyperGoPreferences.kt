@@ -7,9 +7,11 @@ import com.eggfine.hypergo.hook.core.PrefKeys
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import com.eggfine.hypergo.hook.core.SystemModulesConfig
 
-class HyperGoPreferences(context: Context) {
-    private val localPrefs: SharedPreferences =
-        context.applicationContext.getSharedPreferences(LOCAL_PREFS_NAME, Context.MODE_PRIVATE)
+class HyperGoPreferences private constructor(private val localPrefs: SharedPreferences, birthdays: () -> SharedPreferences) {
+    constructor(context: Context) : this(
+        context.applicationContext.getSharedPreferences(LOCAL_PREFS_NAME, Context.MODE_PRIVATE),
+        { context.applicationContext.getSharedPreferences(BIRTHDAY_PREFS_NAME, Context.MODE_PRIVATE) }
+    )
 
     var theme: AppTheme
         get() = readEnum(KEY_APP_THEME)
@@ -82,9 +84,7 @@ class HyperGoPreferences(context: Context) {
     val starsReadAt: Long get() = localPrefs.getLong(KEY_STARS_READ, 0L)
 
     // Separate from both shared configurations and Android cloud / device transfer backups.
-    private val birthdayPrefs by lazy {
-        context.applicationContext.getSharedPreferences(BIRTHDAY_PREFS_NAME, Context.MODE_PRIVATE)
-    }
+    private val birthdayPrefs by lazy(birthdays)
     var birthday: MonthDay?
         get() = birthdayPrefs.getString("month_day", null)?.let { runCatching { MonthDay.parse(it) }.getOrNull() }
         set(value) {
@@ -304,6 +304,21 @@ class HyperGoPreferences(context: Context) {
     companion object {
         private const val LOCAL_PREFS_NAME = "hypergo_ui_prefs"
         private const val BIRTHDAY_PREFS_NAME = "birthday"
+
+        /** Reads from [prefs] all that a backup has besides the settings of the pages, see [SettingTypes]. */
+        internal fun readOwn(prefs: SharedPreferences) {
+            val own = HyperGoPreferences(prefs) { prefs }
+            own.theme
+            AppTheme.entries.forEach(own::readAppearance)
+            own.lights
+            own.themeMode
+            own.predictiveBackEnabled
+            own.festiveEnabled
+            own.updateCheckEnabled
+            own.announcementsChoice
+            prefs.getBoolean(PrefKeys.MODULE_ENABLED, true)
+            prefs.getBoolean(PrefKeys.DEBUG_LOG_ENABLED, false)
+        }
 
         /** Starts to read the files that the first page needs. */
         fun preload(context: Context) {

@@ -17,6 +17,7 @@ import com.eggfine.hypergo.hook.core.FusedIconStyle
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookStrategy
 import com.eggfine.hypergo.hook.core.ReflectHelper
+import com.eggfine.hypergo.hook.core.SafeModeFuse
 import com.eggfine.hypergo.hook.core.StatusBarConfig
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
@@ -40,6 +41,9 @@ import kotlin.math.ceil
 class FusedIconStrategy : HookStrategy {
     override val id: String = "statusbar_fused_icon"
     override val targetPackage: String = "com.android.systemui"
+    override val helpers: List<Class<*>> get() = listOf(StatusSignals::class.java, FusedIcons::class.java, FusedIconView::class.java)
+
+    override fun switchedOff(config: StatusBarConfig) = config.copy(fusedIconEnabled = false)
 
     private val mainHandler = Handler(Looper.getMainLooper())
     private val signalIcons: MutableSet<View> = Collections.newSetFromMap(WeakHashMap())
@@ -227,7 +231,7 @@ internal class FusedIconView(context: Context) : View(context) {
 
     fun layoutIn(battery: ViewGroup) = layout(battery.paddingLeft, 0, battery.width - battery.paddingRight, battery.height)
 
-    override fun onDraw(canvas: Canvas) {
+    override fun onDraw(canvas: Canvas) = SafeModeFuse.draw(canvas, "statusbar_fused_icon") {
         painter.draw(canvas, width / 2f, height / 2f, iconHeight, style, state, ink, flow)
     }
 

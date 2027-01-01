@@ -29,6 +29,9 @@ object HookReport {
     class Feature internal constructor(val id: String) {
         internal var state = State.OFF
         internal var hooks = 0
+
+        /** Every hook so far; [hooks] only has those that the strategy has handed over. */
+        internal var placed = 0
         internal val missing = LinkedHashSet<String>()
         internal val errors = LinkedHashMap<String, Failure>()
 
@@ -48,6 +51,9 @@ object HookReport {
             }
         }
     }
+
+    /** Where a feature failed that threw instead of placing its hooks. */
+    const val INSTALL = "install"
 
     internal class Failure(val what: String, var count: Int = 1)
 
@@ -97,6 +103,22 @@ object HookReport {
         }
     }
 
+    fun placed(feature: Feature?) {
+        if (feature != null) synchronized(features) { feature.placed++ }
+    }
+
+    /** Runs [install] for a feature that was installed without it, as its setting was off then. */
+    fun recordLate(id: String, install: () -> Unit) = record(id) { feature ->
+        val before = feature.placed
+        install()
+        val added = feature.placed - before
+        if (added > 0) {
+            val isFailing = feature.state == State.FAILED || feature.state == State.STOPPED
+            setState(id, if (isFailing) feature.state else State.WORKING, added)
+            publishSoon()
+        }
+    }
+
     fun setState(id: String, state: State, hooks: Int = 0) = synchronized(features) {
         features.getOrPut(id) { Feature(id) }.let {
             it.state = state
@@ -142,6 +164,12 @@ object HookReport {
             if (isStopped) feature.state = State.STOPPED else if (feature.state != State.STOPPED) feature.state = State.FAILED
         }
         publishSoon()
+    }
+
+    /** The same for a [feature] that is only known by its id, or not at all: then the log has to do. */
+    internal fun failed(feature: String?, where: String, cause: Throwable, isStopped: Boolean) {
+        val known = feature?.let { synchronized(features) { features[it] } }
+        if (known != null) failed(known, where, cause, isStopped) else publishSoon()
     }
 
     /** The exception and the first own line in its stack, which says where to look. */
