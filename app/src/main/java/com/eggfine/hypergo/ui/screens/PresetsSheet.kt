@@ -32,6 +32,7 @@ internal fun PresetsSelectionSheet(
                 HyperGoActionItem(
                     title = stringResource(preset.titleRes),
                     summary = stringResource(preset.subtitleRes),
+                    leading = { PresetPicture(preset) },
                     onClick = { onSelectPreset(preset) }
                 )
             }

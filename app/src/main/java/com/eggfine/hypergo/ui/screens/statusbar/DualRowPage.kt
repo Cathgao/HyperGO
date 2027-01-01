@@ -72,6 +72,7 @@ import com.eggfine.hypergo.ui.designsystem.LocalHyperGoColors
 import com.eggfine.hypergo.ui.designsystem.LocalReplaceWithUndo
 import com.eggfine.hypergo.ui.designsystem.StatusBarLayoutDirection
 import com.eggfine.hypergo.ui.preview.text
+import com.eggfine.hypergo.ui.screens.SmallStatusBar
 import kotlin.math.roundToInt
 
 private val RowZone.labelRes: Int
@@ -143,7 +144,13 @@ fun DualRowPage(
             }
             Spacer(Modifier.height(6.dp))
         }
-        if (!config.dualRowEnabled) return@HyperGoPageList
+        if (!config.dualRowEnabled) {
+            item {
+                HyperGoSectionTitle(stringResource(R.string.preview_sample, stringResource(R.string.dual_row_status_bar)))
+                HyperGoCard { SmallStatusBar(config.copy(dualRowEnabled = true), Modifier.padding(14.dp).fillMaxWidth().height(64.dp)) }
+            }
+            return@HyperGoPageList
+        }
 
         item {
             HyperGoSectionTitle(stringResource(R.string.dual_row_content))
@@ -177,6 +184,7 @@ fun DualRowPage(
                     HyperGoActionItem(
                         title = stringResource(preset.labelRes),
                         trailingText = if (layout == preset.layout) stringResource(R.string.state_on) else null,
+                        leading = { SmallStatusBar(remember(config) { config.copy(dualRowLayoutCode = preset.layout.encode()) }) },
                         onClick = {
                             replace(HyperGoApp.str(R.string.preset_applied, HyperGoApp.str(preset.labelRes))) { update { preset.layout } }
                         }

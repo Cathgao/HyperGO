@@ -40,7 +40,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
@@ -121,7 +120,20 @@ fun ControlCenterLayoutPage(config: SystemModulesConfig, contentPadding: Padding
             }
             Spacer(Modifier.height(6.dp))
         }
-        if (!cc.ccLayoutOn || cc.ccFlyme) return@HyperGoPageList
+        if (!cc.ccLayoutOn || cc.ccFlyme) {
+            item(key = "example") {
+                // What was arranged here before, or one that looks different from HyperOS.
+                val own = layout != CcLayout.STOCK
+                HyperGoSectionTitle(stringResource(R.string.preview_sample, stringResource(if (own) R.string.cc_layout else R.string.cc_layout_switches)))
+                HyperGoCard {
+                    Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
+                        val size = Modifier.size(190.dp, 330.dp)
+                        if (own) CcLayoutPicture(layout, cc.ccCorner, cc.ccTileSquare, size) else CcLayoutPicture(CcLayout.SWITCHES, 36, false, size)
+                    }
+                }
+            }
+            return@HyperGoPageList
+        }
 
         item(key = "panel") {
             HyperGoSectionTitle(stringResource(R.string.cc_layout_preview))
@@ -206,13 +218,13 @@ fun ControlCenterLayoutPage(config: SystemModulesConfig, contentPadding: Padding
         item(key = "presets") {
             HyperGoSectionTitle(stringResource(R.string.cc_layout_presets))
             HyperGoCard {
-                HyperGoActionItem(stringResource(R.string.cc_layout_switches), stringResource(R.string.cc_layout_switches_summary), onClick = { use(R.string.cc_layout_switches, CcLayout.SWITCHES, 36, false, true, true) })
+                HyperGoActionItem(stringResource(R.string.cc_layout_switches), stringResource(R.string.cc_layout_switches_summary), leading = { CcLayoutPicture(CcLayout.SWITCHES, 36, false) }, onClick = { use(R.string.cc_layout_switches, CcLayout.SWITCHES, 36, false, true, true) })
                 HyperGoDivider()
-                HyperGoActionItem(stringResource(R.string.cc_layout_blocks), stringResource(R.string.cc_layout_blocks_summary), onClick = { use(R.string.cc_layout_blocks, CcLayout.BLOCKS, 24, false, false, false) })
+                HyperGoActionItem(stringResource(R.string.cc_layout_blocks), stringResource(R.string.cc_layout_blocks_summary), leading = { CcLayoutPicture(CcLayout.BLOCKS, 24, false) }, onClick = { use(R.string.cc_layout_blocks, CcLayout.BLOCKS, 24, false, false, false) })
                 HyperGoDivider()
-                HyperGoActionItem(stringResource(R.string.cc_layout_mixed), stringResource(R.string.cc_layout_mixed_summary), onClick = { use(R.string.cc_layout_mixed, CcLayout.MIXED, 24, true, false, false) })
+                HyperGoActionItem(stringResource(R.string.cc_layout_mixed), stringResource(R.string.cc_layout_mixed_summary), leading = { CcLayoutPicture(CcLayout.MIXED, 24, true) }, onClick = { use(R.string.cc_layout_mixed, CcLayout.MIXED, 24, true, false, false) })
                 HyperGoDivider()
-                HyperGoActionItem(stringResource(R.string.cc_layout_stock), stringResource(R.string.cc_layout_stock_summary), onClick = { use(R.string.cc_layout_stock, CcLayout.STOCK, 24, false, false, false) })
+                HyperGoActionItem(stringResource(R.string.cc_layout_stock), stringResource(R.string.cc_layout_stock_summary), leading = { CcLayoutPicture(CcLayout.STOCK, 24, false) }, onClick = { use(R.string.cc_layout_stock, CcLayout.STOCK, 24, false, false, false) })
             }
         }
     }
@@ -376,7 +388,7 @@ private fun Panel(
     Column(Modifier.fillMaxWidth().padding(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         BoxWithConstraints(
             Modifier.widthIn(max = 380.dp).fillMaxWidth()
-                .background(Brush.linearGradient(listOf(Color(0xFF3F5F8E), Color(0xFF4C5A56), Color(0xFF3A4A2C))), RoundedCornerShape(28.dp))
+                .background(CC_BACKDROP, RoundedCornerShape(28.dp))
                 .padding(horizontal = 14.dp, vertical = 18.dp)
         ) {
             val density = LocalDensity.current

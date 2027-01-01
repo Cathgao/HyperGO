@@ -913,6 +913,8 @@ fun HyperGoActionItem(
     summary: String? = null,
     trailingText: String? = null,
     trailingContent: (@Composable RowScope.() -> Unit)? = null,
+    /** A small picture in front of the title. */
+    leading: (@Composable () -> Unit)? = null,
     onClick: (() -> Unit)? = null
 ) {
     @Suppress("NAME_SHADOWING")
@@ -943,12 +945,14 @@ fun HyperGoActionItem(
             } else {
                 null
             }
+            val startSlot: (@Composable () -> Unit)? = leading?.let { picture -> { Box(Modifier.padding(end = 6.dp)) { picture() } } }
 
             if (onClick != null) {
                 ArrowPreference(
                     title = title,
                     summary = summary,
                     modifier = Modifier.hyperGoSearchHighlight(effectiveHighlight),
+                    startAction = startSlot,
                     endActions = endSlot ?: {},
                     onClick = onClick
                 )
@@ -957,6 +961,7 @@ fun HyperGoActionItem(
                     title = title,
                     summary = summary,
                     modifier = Modifier.hyperGoSearchHighlight(effectiveHighlight),
+                    startAction = startSlot,
                     endActions = endSlot
                 )
             }
@@ -971,6 +976,10 @@ fun HyperGoActionItem(
                     .padding(horizontal = 16.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                if (leading != null) {
+                    leading()
+                    Spacer(Modifier.width(14.dp))
+                }
                 Column(modifier = Modifier.weight(1f)) {
                     M3Text(text = title, style = MaterialTheme.typography.bodyLarge)
                     if (!summary.isNullOrBlank()) {
