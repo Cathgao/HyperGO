@@ -219,13 +219,6 @@
     <string name="turn_current_app_into_floating_window">現在のアプリをフローティングウィンドウで表示</string>
     <string name="launch_super_xiaoai">Super XiaoAiを起動</string>
     <string name="always_scroll_top">常に先頭へスクロール</string>
-    <string name="follow_system_default">システムに従う</string>
-    <string name="battery_icon_only">バッテリーアイコンのみ</string>
-    <string name="percentage_inside_icon" formatted="false">アイコンの内側に%を表示</string>
-    <string name="percentage_outside_icon" formatted="false">アイコンの外側に%を表示</string>
-    <string name="percentage_only" formatted="false">%のみ</string>
-    <string name="thin_line_at_top">上部の細いライン</string>
-    <string name="fully_hidden">非表示</string>
     <string name="hyperos_3_rounded_capsule">HyperOS 3カプセル（角丸）</string>
     <string name="ios_26_classic_bars">iOS 26クラシックバー</string>
     <string name="ios_27_slim_capsule">iOS 27スリムカプセル</string>

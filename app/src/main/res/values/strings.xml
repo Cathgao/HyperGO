@@ -219,13 +219,6 @@
     <string name="turn_current_app_into_floating_window">Turn current app into a floating window</string>
     <string name="launch_super_xiaoai">Launch Super XiaoAi</string>
     <string name="always_scroll_top">Always scroll to top</string>
-    <string name="follow_system_default">Follow system</string>
-    <string name="battery_icon_only">Battery icon only</string>
-    <string name="percentage_inside_icon">Percentage inside the icon</string>
-    <string name="percentage_outside_icon">Percentage outside the icon</string>
-    <string name="percentage_only">Percentage only</string>
-    <string name="thin_line_at_top">Thin line at the top</string>
-    <string name="fully_hidden">Hidden</string>
     <string name="hyperos_3_rounded_capsule">HyperOS 3 rounded capsule</string>
     <string name="ios_26_classic_bars">iOS 26 classic bars</string>
     <string name="ios_27_slim_capsule">iOS 27 slim capsule</string>

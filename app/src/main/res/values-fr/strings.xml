@@ -219,13 +219,6 @@
     <string name="turn_current_app_into_floating_window">Passer l’appli en fenêtre flottante</string>
     <string name="launch_super_xiaoai">Lancer Super XiaoAi</string>
     <string name="always_scroll_top">Toujours revenir en haut</string>
-    <string name="follow_system_default">Suivre le système</string>
-    <string name="battery_icon_only">Icône de batterie seule</string>
-    <string name="percentage_inside_icon">Pourcentage dans l’icône</string>
-    <string name="percentage_outside_icon">Pourcentage hors de l’icône</string>
-    <string name="percentage_only">Pourcentage seul</string>
-    <string name="thin_line_at_top">Ligne fine en haut</string>
-    <string name="fully_hidden">Tout masquer</string>
     <string name="hyperos_3_rounded_capsule">Capsule arrondie HyperOS 3</string>
     <string name="ios_26_classic_bars">Barres classiques iOS 26</string>
     <string name="ios_27_slim_capsule">Capsule fine iOS 27</string>

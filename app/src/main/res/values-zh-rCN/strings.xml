@@ -219,13 +219,6 @@
     <string name="turn_current_app_into_floating_window">当前应用切换为小窗</string>
     <string name="launch_super_xiaoai">唤醒超级小爱</string>
     <string name="always_scroll_top">始终滚回顶部</string>
-    <string name="follow_system_default">跟随系统默认</string>
-    <string name="battery_icon_only">只显示图标</string>
-    <string name="percentage_inside_icon">百分比在图标内</string>
-    <string name="percentage_outside_icon">百分比在图标外</string>
-    <string name="percentage_only">只显示百分比</string>
-    <string name="thin_line_at_top">顶部细条</string>
-    <string name="fully_hidden">完全隐藏</string>
     <string name="hyperos_3_rounded_capsule">HyperOS 3 胶囊圆角</string>
     <string name="ios_26_classic_bars">iOS 26 经典阶梯</string>
     <string name="ios_27_slim_capsule">iOS 27 纤细胶囊</string>

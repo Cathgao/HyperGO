@@ -61,13 +61,13 @@ enum class BatteryDetailPlace(@StringRes val labelRes: Int) {
 }
 
 enum class BatteryVisualStyle(val code: Int, @StringRes val labelRes: Int) {
-    DEFAULT(0, R.string.follow_system_default),
-    ICON_ONLY(1, R.string.battery_icon_only),
-    PERCENT_INSIDE(2, R.string.percentage_inside_icon),
-    PERCENT_OUTSIDE(3, R.string.percentage_outside_icon),
-    TEXT_ONLY(4, R.string.percentage_only),
-    TOP_LINE(5, R.string.thin_line_at_top),
-    HIDDEN(6, R.string.fully_hidden);
+    DEFAULT(0, R.string.system_default),
+    ICON_ONLY(1, R.string.battery_style_icon_only),
+    PERCENT_INSIDE(2, R.string.battery_style_percent_inside),
+    PERCENT_OUTSIDE(3, R.string.battery_style_percent_outside),
+    TEXT_ONLY(4, R.string.battery_style_number_only),
+    TOP_LINE(5, R.string.battery_style_top_line),
+    HIDDEN(6, R.string.battery_style_hidden);
 
     companion object {
         fun fromCode(code: Int): BatteryVisualStyle = entries.firstOrNull { it.code == code } ?: DEFAULT
@@ -86,7 +86,7 @@ enum class SignalIconStyle(val code: Int, @StringRes val labelRes: Int) {
 }
 
 enum class MobileTypeFontStyle(val code: Int, @StringRes val labelRes: Int) {
-    DEFAULT(0, R.string.follow_system_default),
+    DEFAULT(0, R.string.system_default),
     MI_SANS(1, R.string.misans_variable),
     MI_SANS_CONDENSED(2, R.string.misans_condensed),
     ROBOTO_FLEX(3, R.string.roboto_flex_similar_sf_pro),
@@ -106,7 +106,7 @@ internal fun StatusBarConfig.withStackedTypeFont(): StatusBarConfig {
 }
 
 enum class WifiIconStyle(val code: Int, @StringRes val labelRes: Int) {
-    DEFAULT(0, R.string.follow_system_default),
+    DEFAULT(0, R.string.system_default),
     HYPEROS2(1, R.string.hyperos_2_classic_arcs),
     HYPEROS3(2, R.string.hyperos_3_solid_fan),
     IOS26(3, R.string.ios_26_compact_arcs),

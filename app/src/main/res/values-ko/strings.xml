@@ -219,13 +219,6 @@
     <string name="turn_current_app_into_floating_window">현재 앱을 플로팅 창으로 전환</string>
     <string name="launch_super_xiaoai">Super XiaoAi 실행</string>
     <string name="always_scroll_top">항상 맨 위로 스크롤</string>
-    <string name="follow_system_default">시스템 설정 따르기</string>
-    <string name="battery_icon_only">배터리 아이콘만</string>
-    <string name="percentage_inside_icon">아이콘 안에 백분율</string>
-    <string name="percentage_outside_icon">아이콘 밖에 백분율</string>
-    <string name="percentage_only">백분율만</string>
-    <string name="thin_line_at_top">상단의 얇은 선</string>
-    <string name="fully_hidden">숨김</string>
     <string name="hyperos_3_rounded_capsule">HyperOS 3 둥근 캡슐</string>
     <string name="ios_26_classic_bars">iOS 26 클래식 막대</string>
     <string name="ios_27_slim_capsule">iOS 27 슬림 캡슐</string>

@@ -219,13 +219,6 @@
     <string name="turn_current_app_into_floating_window">Aktuelle App als schwebendes Fenster</string>
     <string name="launch_super_xiaoai">Super XiaoAi starten</string>
     <string name="always_scroll_top">Immer nach oben scrollen</string>
-    <string name="follow_system_default">Wie System</string>
-    <string name="battery_icon_only">Nur Akkusymbol</string>
-    <string name="percentage_inside_icon">Prozent im Symbol</string>
-    <string name="percentage_outside_icon">Prozent neben dem Symbol</string>
-    <string name="percentage_only">Nur Prozent</string>
-    <string name="thin_line_at_top">Dünne Linie oben</string>
-    <string name="fully_hidden">Ausgeblendet</string>
     <string name="hyperos_3_rounded_capsule">HyperOS 3: runde Kapsel</string>
     <string name="ios_26_classic_bars">iOS 26: klassische Balken</string>
     <string name="ios_27_slim_capsule">iOS 27: schmale Kapsel</string>

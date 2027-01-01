@@ -219,13 +219,6 @@
     <string name="turn_current_app_into_floating_window">تحويل التطبيق الحالي إلى نافذة عائمة</string>
     <string name="launch_super_xiaoai">تشغيل Super XiaoAi</string>
     <string name="always_scroll_top">التمرير لأعلى دائمًا</string>
-    <string name="follow_system_default">اتباع النظام</string>
-    <string name="battery_icon_only">رمز البطارية فقط</string>
-    <string name="percentage_inside_icon">النسبة داخل الرمز</string>
-    <string name="percentage_outside_icon">النسبة خارج الرمز</string>
-    <string name="percentage_only">النسبة فقط</string>
-    <string name="thin_line_at_top">خط رفيع في الأعلى</string>
-    <string name="fully_hidden">مخفي</string>
     <string name="hyperos_3_rounded_capsule">كبسولة HyperOS 3 المستديرة</string>
     <string name="ios_26_classic_bars">أشرطة iOS 26 الكلاسيكية</string>
     <string name="ios_27_slim_capsule">كبسولة iOS 27 الرفيعة</string>

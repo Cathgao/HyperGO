@@ -6,6 +6,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.horizontalScroll
@@ -60,6 +61,10 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -102,6 +107,13 @@ data class VisualStyleOption(
     val preview: @Composable (isSelected: Boolean, fgColor: Color, accentColor: Color) -> Unit
 )
 
+private val SELECTED_BORDER = 2.dp
+
+private fun Modifier.choice(isSelected: Boolean) = semantics {
+    role = Role.RadioButton
+    selected = isSelected
+}
+
 /**
  * Visual style selector using official Miuix `Card` (`PressFeedbackType.Sink`) + `MiuixText`.
  */
@@ -109,6 +121,7 @@ data class VisualStyleOption(
 fun HyperGoVisualStyleSelector(
     title: String? = null,
     options: List<VisualStyleOption>,
+    /** A value of none of the [options] selects nothing, as after a preset has been changed. */
     selectedIndex: Int,
     modifier: Modifier = Modifier,
     columns: Int = 2,
@@ -116,7 +129,6 @@ fun HyperGoVisualStyleSelector(
 ) {
     val haptic = LocalHapticFeedback.current
     val highlighted = title != null && LocalHighlightedItemTitle.current == title
-    val safeSelected = selectedIndex.coerceIn(0, (options.size - 1).coerceAtLeast(0))
 
     when (LocalUiStyle.current) {
         UiStyle.MIUIX -> {
@@ -137,27 +149,25 @@ fun HyperGoVisualStyleSelector(
 
                 @Composable
                 fun MiuixStyleTile(option: VisualStyleOption, tileModifier: Modifier) {
-                    val selected = option.index == safeSelected
+                    val selected = option.index == selectedIndex
                     val containerColor = if (selected) {
                         MiuixTheme.colorScheme.secondaryContainer
                     } else {
                         MiuixTheme.colorScheme.surfaceContainerHigh
                     }
-                    val labelColor = if (selected) {
-                        MiuixTheme.colorScheme.primary
-                    } else {
-                        MiuixTheme.colorScheme.onSurface
-                    }
 
                     MiuixCard(
-                        modifier = tileModifier,
+                        // In light mode both containers are the same gray, so the frame has to tell.
+                        modifier = tileModifier
+                            .border(SELECTED_BORDER, if (selected) MiuixTheme.colorScheme.primary else Color.Transparent, RoundedCornerShape(12.dp))
+                            .choice(selected),
                         cornerRadius = 12.dp,
                         insideMargin = PaddingValues(10.dp),
                         colors = CardDefaults.defaultColors(color = containerColor),
                         pressFeedbackType = PressFeedbackType.Sink,
                         showIndication = true,
                         onClick = {
-                            if (option.index != safeSelected) {
+                            if (!selected) {
                                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             }
                             onSelect(option.index)
@@ -183,8 +193,8 @@ fun HyperGoVisualStyleSelector(
                             MiuixText(
                                 text = option.label,
                                 fontSize = MiuixTheme.textStyles.footnote1.fontSize,
-                                fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal,
-                                color = labelColor,
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                                color = MiuixTheme.colorScheme.onSurface,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                                 textAlign = TextAlign.Center
@@ -243,10 +253,10 @@ fun HyperGoVisualStyleSelector(
 
                 @Composable
                 fun M3StyleTile(option: VisualStyleOption, tileModifier: Modifier) {
-                    val selected = option.index == safeSelected
+                    val selected = option.index == selectedIndex
                     Surface(
                         onClick = { onSelect(option.index) },
-                        modifier = tileModifier,
+                        modifier = tileModifier.choice(selected),
                         shape = RoundedCornerShape(12.dp),
                         color = if (selected) {
                             MaterialTheme.colorScheme.secondaryContainer
@@ -254,7 +264,7 @@ fun HyperGoVisualStyleSelector(
                             MaterialTheme.colorScheme.surfaceContainerHigh
                         },
                         border = if (selected) {
-                            BorderStroke(1.dp, MaterialTheme.colorScheme.primary)
+                            BorderStroke(SELECTED_BORDER, MaterialTheme.colorScheme.primary)
                         } else {
                             null
                         }
@@ -281,11 +291,8 @@ fun HyperGoVisualStyleSelector(
                             M3Text(
                                 text = option.label,
                                 style = MaterialTheme.typography.labelMedium,
-                                color = if (selected) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    MaterialTheme.colorScheme.onSurface
-                                },
+                                fontWeight = if (selected) FontWeight.Bold else null,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                                 textAlign = TextAlign.Center
@@ -421,49 +428,49 @@ fun rememberBatteryStyleOptions(
     val resources = LocalResources.current
     return remember(config, resources) {
         listOf(
-            VisualStyleOption(BatteryVisualStyle.DEFAULT.code, resources.getString(R.string.system_default)) { _, fg, _ ->
+            VisualStyleOption(BatteryVisualStyle.DEFAULT.code, resources.getString(BatteryVisualStyle.DEFAULT.labelRes)) { _, fg, _ ->
                 TrueBatteryStyleIcon(
                     styleCode = BatteryVisualStyle.DEFAULT.code,
                     color = fg,
                     config = config
                 )
             },
-            VisualStyleOption(BatteryVisualStyle.ICON_ONLY.code, resources.getString(R.string.battery_style_icon_only)) { _, fg, _ ->
+            VisualStyleOption(BatteryVisualStyle.ICON_ONLY.code, resources.getString(BatteryVisualStyle.ICON_ONLY.labelRes)) { _, fg, _ ->
                 TrueBatteryStyleIcon(
                     styleCode = BatteryVisualStyle.ICON_ONLY.code,
                     color = fg,
                     config = config
                 )
             },
-            VisualStyleOption(BatteryVisualStyle.PERCENT_INSIDE.code, resources.getString(R.string.battery_style_percent_inside)) { _, fg, _ ->
+            VisualStyleOption(BatteryVisualStyle.PERCENT_INSIDE.code, resources.getString(BatteryVisualStyle.PERCENT_INSIDE.labelRes)) { _, fg, _ ->
                 TrueBatteryStyleIcon(
                     styleCode = BatteryVisualStyle.PERCENT_INSIDE.code,
                     color = fg,
                     config = config
                 )
             },
-            VisualStyleOption(BatteryVisualStyle.PERCENT_OUTSIDE.code, resources.getString(R.string.battery_style_percent_outside)) { _, fg, _ ->
+            VisualStyleOption(BatteryVisualStyle.PERCENT_OUTSIDE.code, resources.getString(BatteryVisualStyle.PERCENT_OUTSIDE.labelRes)) { _, fg, _ ->
                 TrueBatteryStyleIcon(
                     styleCode = BatteryVisualStyle.PERCENT_OUTSIDE.code,
                     color = fg,
                     config = config
                 )
             },
-            VisualStyleOption(BatteryVisualStyle.TEXT_ONLY.code, resources.getString(R.string.battery_style_number_only)) { _, fg, _ ->
+            VisualStyleOption(BatteryVisualStyle.TEXT_ONLY.code, resources.getString(BatteryVisualStyle.TEXT_ONLY.labelRes)) { _, fg, _ ->
                 TrueBatteryStyleIcon(
                     styleCode = BatteryVisualStyle.TEXT_ONLY.code,
                     color = fg,
                     config = config
                 )
             },
-            VisualStyleOption(BatteryVisualStyle.TOP_LINE.code, resources.getString(R.string.battery_style_top_line)) { _, fg, _ ->
+            VisualStyleOption(BatteryVisualStyle.TOP_LINE.code, resources.getString(BatteryVisualStyle.TOP_LINE.labelRes)) { _, fg, _ ->
                 TrueBatteryStyleIcon(
                     styleCode = BatteryVisualStyle.TOP_LINE.code,
                     color = fg,
                     config = config
                 )
             },
-            VisualStyleOption(BatteryVisualStyle.HIDDEN.code, resources.getString(R.string.battery_style_hidden)) { _, fg, _ ->
+            VisualStyleOption(BatteryVisualStyle.HIDDEN.code, resources.getString(BatteryVisualStyle.HIDDEN.labelRes)) { _, fg, _ ->
                 TrueBatteryStyleIcon(
                     styleCode = BatteryVisualStyle.HIDDEN.code,
                     color = fg,
