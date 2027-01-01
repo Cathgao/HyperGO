@@ -793,8 +793,8 @@ fun TrueBatteryStyleIcon(
     val scaleInsideText = if (config != null) cfg.batteryIconScaleWithInsideText else true
     val levelStr = bat.level.toString()
     val showChargingBolt = bat.isCharging && !cfg.batteryHideChargingIcon
-    val pctSp = if (cfg.batteryPercentSizeSp >= 1f) cfg.batteryPercentSizeSp.coerceIn(7f, 18f) else 11.2f
-    val baseInsideSp = if (cfg.batteryInsideSizeSp >= 1f) cfg.batteryInsideSizeSp.coerceIn(6f, 13f) else 8.2f
+    val pctSp = if (cfg.batteryPercentSizeSp >= 1f) cfg.batteryPercentSizeSp else 11.2f
+    val baseInsideSp = if (cfg.batteryInsideSizeSp >= 1f) cfg.batteryInsideSizeSp else 8.2f
     val insideSp = if (scaleInsideText) baseInsideSp * iconScale else baseInsideSp
     val markMode = cfg.batteryMarkMode // 0=default small, 1=match digit, 2=hide
 
@@ -832,7 +832,7 @@ fun TrueBatteryStyleIcon(
             BatteryVisualStyle.ICON_ONLY ->
                 iconCapsuleW + 2.dp.toPx()
             BatteryVisualStyle.PERCENT_OUTSIDE ->
-                iconCapsuleW + 3.dp.toPx() + numW + markW + outsideBoltW
+                iconCapsuleW + 3.5.dp.toPx() + numW + markW + outsideBoltW
             BatteryVisualStyle.TEXT_ONLY ->
                 numW + markW + outsideBoltW + 2.dp.toPx()
             BatteryVisualStyle.TOP_LINE -> 28.dp.toPx()
@@ -840,7 +840,8 @@ fun TrueBatteryStyleIcon(
         }
         val textMinH = when (style) {
             BatteryVisualStyle.DEFAULT, BatteryVisualStyle.PERCENT_INSIDE -> insideSp.sp.toPx() + 2.dp.toPx()
-            BatteryVisualStyle.PERCENT_OUTSIDE, BatteryVisualStyle.TEXT_ONLY -> pctSp.sp.toPx() + 2.dp.toPx()
+            BatteryVisualStyle.PERCENT_OUTSIDE, BatteryVisualStyle.TEXT_ONLY ->
+                pctSp.sp.toPx() + 2.dp.toPx() + if (markMode == 2) 0f else 2f * abs(cfg.batteryMarkOffsetYDp).dp.toPx()
             else -> 0f
         }
         val minBaseH = if (style == BatteryVisualStyle.TOP_LINE || style == BatteryVisualStyle.HIDDEN) {
@@ -1026,7 +1027,7 @@ fun TrueBatteryStyleIcon(
                 if (markMode != 2) {
                     val markPx = if (markMode == 1) mainPx else mainPx * 0.74f
                     fgTextPaint.textSize = markPx
-                    val offY = with(density) { (cfg.batteryMarkOffsetYDp * 0.65f).dp.toPx() }
+                    val offY = with(density) { cfg.batteryMarkOffsetYDp.dp.toPx() }
                     nc.drawText("%", curX + with(density) { 0.5.dp.toPx() }, base + offY, fgTextPaint)
                     curX += fgTextPaint.measureText("%") + with(density) { 0.5.dp.toPx() }
                 }
@@ -2331,7 +2332,7 @@ private fun TrueClockCanvas(
     val lines = remember(formatted) { formatted.split('\n').take(2) }
     val multiline = lines.size > 1
     val baseSp = when {
-        config.clockEnabled && config.clockCustomSizeSp >= 1f -> config.clockCustomSizeSp.coerceIn(7f, 24f)
+        config.clockEnabled && config.clockCustomSizeSp >= 1f -> config.clockCustomSizeSp
         multiline -> 9.8f
         else -> 13.6f
     }
