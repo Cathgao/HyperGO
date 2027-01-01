@@ -138,8 +138,11 @@ object SettingCatalog {
         }
     }
 
+    /** Not for the page of ringtones: it is about the chosen ones, which are no settings and would stay. */
+    fun canReset(page: HyperGoSubPage): Boolean = page != HyperGoSubPage.FLYME_RINGS && shownOn(page).isNotEmpty()
+
     fun resetPage(page: HyperGoSubPage, config: ConfigSnapshot): ConfigSnapshot =
-        shareEntries.filter { it.isShownOn(page) }.fold(config) { acc, entry -> entry.restoredToDefault(acc) }
+        shareEntries.filter { it.isShownOn(page, config) }.fold(config) { acc, entry -> entry.restoredToDefault(acc) }
 
     /** Everything at its default, but what the user has made or imported stays: the templates, and which fonts and pictures there are. */
     fun resetAll(config: ConfigSnapshot): ConfigSnapshot = ConfigSnapshot(

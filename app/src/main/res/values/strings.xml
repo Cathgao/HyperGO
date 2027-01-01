@@ -2302,6 +2302,7 @@
     <string name="fly_rule_limit">Limit of 64 rules reached</string>
     <string name="mback_time">Hold duration</string>
     <string name="mback_width">Bar width</string>
+    <string name="mback_reset_bar">Reset the bar, keep mBack on</string>
     <string name="key_section">Gesture actions</string>
     <string name="key_double_tap">Double tap</string>
     <string name="key_press">Press</string>

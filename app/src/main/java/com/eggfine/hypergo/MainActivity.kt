@@ -544,7 +544,7 @@ private fun HyperGoAppContent(
                                             title = stringResource(page.titleRes),
                                             flymeStyle = page == HyperGoSubPage.FLYME || page.flymeDetail,
                                             onBack = viewModel::navigateBack,
-                                            onResetPage = { pendingResetSubPage = page }.takeIf { SettingCatalog.shownOn(page).isNotEmpty() },
+                                            onResetPage = { pendingResetSubPage = page }.takeIf { SettingCatalog.canReset(page) },
                                             onPin = { pinSheetPage = page }.takeIf { page in HomeCategory.settingPages },
                                             isPinned = state.pinned.any { it.page == page },
                                             onShare = { viewModel.openShare(page) }.takeIf { Sharing.canShare(page) },
@@ -607,6 +607,7 @@ private fun HyperGoAppContent(
 
                 PresetsSelectionSheet(
                     show = showPresetsSheet,
+                    config = state.config,
                     onDismiss = { showPresetsSheet = false },
                     onSelectPreset = { preset ->
                         showPresetsSheet = false

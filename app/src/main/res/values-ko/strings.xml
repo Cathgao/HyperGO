@@ -2302,6 +2302,7 @@
     <string name="fly_rule_limit">규칙은 최대 64개입니다</string>
     <string name="mback_time">길게 누르기 시간</string>
     <string name="mback_width">막대 너비</string>
+    <string name="mback_reset_bar">막대 설정 초기화, mBack은 켜진 상태 유지</string>
     <string name="key_section">제스처 동작</string>
     <string name="key_double_tap">두 번 탭</string>
     <string name="key_press">한 번 누르기</string>

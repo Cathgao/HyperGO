@@ -29,7 +29,7 @@ class FlymePagesTest {
         )
     )
 
-    @Test fun `every setting of Flyme is reset on exactly one page`() {
+    @Test fun `every setting of Flyme belongs to exactly one page`() {
         for (entry in SettingCatalog.shareEntries.filter { it.page == HyperGoSubPage.FLYME }) {
             assertEquals("$entry ${entry.titleRes}", 1, featurePages.count { entry in SettingCatalog.shownOn(it) })
         }
@@ -57,6 +57,33 @@ class FlymePagesTest {
             oneHanded = OneHandedConfig(scale = 60, background = OneHandedConfig.BACKGROUND_COLOR, backgroundColor = 0x123456)
         ))
         assertEquals(SystemModulesConfig(oneHanded = OneHandedConfig(scale = 60)), SettingCatalog.resetPage(HyperGoSubPage.FLYME_HOVER, config).system)
+    }
+
+    @Test fun `while it is not shown there, that background is neither reset nor shared with the page`() {
+        val off = ConfigSnapshot(system = SystemModulesConfig(
+            flyme = FlymeConfig(drop = 50),
+            oneHanded = OneHandedConfig(enabled = true, background = OneHandedConfig.BACKGROUND_COLOR, backgroundColor = 0x123456)
+        ))
+        assertEquals(SystemModulesConfig(oneHanded = off.system.oneHanded), SettingCatalog.resetPage(HyperGoSubPage.FLYME_HOVER, off).system)
+        val titles = { config: ConfigSnapshot -> Sharing.draft(config, HyperGoSubPage.FLYME_HOVER, emptyList()).entries.map { it.titleRes } }
+        assertEquals(listOf(R.string.fly_drop), titles(off))
+        val on = off.copy(system = off.system.copy(flyme = FlymeConfig(hover = true)))
+        assertEquals(listOf(R.string.fly_hover, R.string.small_screen_background, R.string.small_screen_color), titles(on))
+    }
+
+    @Test fun `the page of ringtones does not offer to reset what would stay`() {
+        assertFalse(SettingCatalog.canReset(HyperGoSubPage.FLYME_RINGS))
+        assertTrue((featurePages - HyperGoSubPage.FLYME_RINGS).all(SettingCatalog::canReset))
+        // The switch on it goes with the rest of Flyme.
+        assertFalse(SettingCatalog.resetPage(HyperGoSubPage.FLYME, everything).system.flyme.ringOthers)
+    }
+
+    @Test fun `all of Flyme is one page where there is little room`() {
+        val changed = SettingCatalog.modified(everything.copy(statusBar = StatusBarConfig(notifGlyphs = true, clockShowSeconds = true)))
+        assertEquals(setOf(HyperGoSubPage.CLOCK, HyperGoSubPage.FLYME), changed.byWholePage().mapTo(HashSet()) { it.first })
+        assertEquals(changed.toSet(), changed.byWholePage().flatMapTo(HashSet()) { it.second })
+        val corners = changed.filter { it.shownPage == HyperGoSubPage.FLYME_CORNER }
+        assertEquals(listOf(HyperGoSubPage.FLYME_CORNER to corners), corners.byWholePage())
     }
 
     @Test fun `a page is shared without the rest of Flyme`() {

@@ -25,9 +25,9 @@ import com.eggfine.hypergo.hook.core.CcSlots
 /** What shines through the control centre on the page for its layout. */
 internal val CC_BACKDROP = Brush.linearGradient(listOf(Color(0xFF3F5F8E), Color(0xFF4C5A56), Color(0xFF3A4A2C)))
 
-/** The panel of the page for the layout, too small for names. What is below the end of the picture is not shown. */
+/** The panel of the page for the layout, too small for names, with [devices] on the card for them. What is below the end of the picture is not shown. */
 @Composable
-internal fun CcLayoutPicture(layout: CcLayout, corner: Int, square: Boolean, modifier: Modifier = Modifier.size(60.dp, 74.dp)) {
+internal fun CcLayoutPicture(layout: CcLayout, corner: Int, square: Boolean, devices: Boolean, modifier: Modifier = Modifier.size(60.dp, 74.dp)) {
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val plan = remember(layout, rtl) {
         CcPlanner.plan(
@@ -49,7 +49,8 @@ internal fun CcLayoutPicture(layout: CcLayout, corner: Int, square: Boolean, mod
             if (card == null) continue
             val slots = CcSize(card.w, card.h)
             val unit = box.width / CcSlots.width(slots)
-            for (slot in CcSlots.place(slots, layout.shown(card.key).size)) drawCircle(
+            val count = if (devices && card.key == CcLayout.HOME) CcSlots.room(slots) else layout.shown(card.key).size
+            for (slot in CcSlots.place(slots, count)) drawCircle(
                 Color.White.copy(.5f), unit * slot.size / 2, at + Offset(unit * slot.x, box.height / 2 + unit * (slot.y - CcSlots.height(slots) / 2))
             )
         }

@@ -2302,6 +2302,7 @@
     <string name="fly_rule_limit">الحد الأقصى 64 قاعدة</string>
     <string name="mback_time">مدة الضغط</string>
     <string name="mback_width">عرض الشريط</string>
+    <string name="mback_reset_bar">إعادة ضبط الشريط مع إبقاء mBack مفعّلًا</string>
     <string name="key_section">إجراءات الإيماءات</string>
     <string name="key_double_tap">نقر مزدوج</string>
     <string name="key_press">ضغطة واحدة</string>

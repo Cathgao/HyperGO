@@ -2302,6 +2302,7 @@
     <string name="fly_rule_limit">Maximal 64 Regeln</string>
     <string name="mback_time">Haltedauer</string>
     <string name="mback_width">Leistenbreite</string>
+    <string name="mback_reset_bar">Leiste zurücksetzen, mBack bleibt an</string>
     <string name="key_section">Gestenaktionen</string>
     <string name="key_double_tap">Doppeltippen</string>
     <string name="key_press">Einmal drücken</string>

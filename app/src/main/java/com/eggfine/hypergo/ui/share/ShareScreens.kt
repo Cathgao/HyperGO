@@ -48,6 +48,7 @@ import com.eggfine.hypergo.alive.AliveDesign
 import com.eggfine.hypergo.alive.AliveSettings
 import com.eggfine.hypergo.alive.hasFiles
 import com.eggfine.hypergo.data.CustomLight
+import com.eggfine.hypergo.ui.byWholePage
 import com.eggfine.hypergo.ui.catalog.ConfigSnapshot
 import com.eggfine.hypergo.ui.catalog.SettingEntry
 import com.eggfine.hypergo.ui.designsystem.HyperGoActionItem
@@ -82,6 +83,7 @@ fun ShareSettingsPage(
 ) {
     var showPicture by remember { mutableStateOf(false) }
     val pages = remember(draft.entries) { draft.entries.groupBy { it.shownPage }.toList() }
+    val isShort = remember(draft.entries) { draft.entries.byWholePage().size <= 3 }
     val hasLeftOut = remember(draft.entries) { draft.entries.any { !Sharing.isPlain(it, draft.config) } }
 
     PageWithButtons(
@@ -124,13 +126,8 @@ fun ShareSettingsPage(
                     entries = entries,
                     config = draft.config,
                     selected = draft.selected,
-                    isOpenAtFirst = draft.page != null || pages.size <= 3,
-                    onSelect = { selected, whole ->
-                        onChange(draft.copy(
-                            selected = selected,
-                            wholePages = if (whole) draft.wholePages + page else draft.wholePages - page
-                        ))
-                    }
+                    isOpenAtFirst = draft.page != null || isShort,
+                    onSelect = { selected, whole -> onChange(Sharing.choose(draft, page, selected, whole)) }
                 ) { entry -> SettingRow(entry, entry.valueText(LocalResources.current, draft.config), draft.config) }
             }
             if (draft.lights.isNotEmpty()) item(key = "lights") {
@@ -180,6 +177,7 @@ fun ImportSettingsPage(
 ) {
     var asksAboutRisks by remember { mutableStateOf(false) }
     val pages = remember(draft.changes) { draft.changes.groupBy { it.shownPage }.toList() }
+    val isShort = remember(draft.changes) { draft.changes.byWholePage().size <= 6 }
     val risks = draft.risks
     val room = draft.lightRoom(storedLightCount)
     val resources = LocalResources.current
@@ -233,7 +231,7 @@ fun ImportSettingsPage(
                     entries = entries,
                     config = draft.imported,
                     selected = draft.selected,
-                    isOpenAtFirst = pages.size <= 6,
+                    isOpenAtFirst = isShort,
                     onSelect = { selected, _ -> onChange(draft.copy(selected = selected)) }
                 ) { entry ->
                     val change = stringResource(

@@ -80,8 +80,12 @@ internal fun Modifier.clipAtSides() = drawWithContent { clipRect(top = -size.hei
  * everything fits, but is never larger than on the phone.
  */
 @Composable
-fun CompactStatusBar(config: StatusBarConfig, color: Color, modifier: Modifier = Modifier) {
-    val now = rememberStatusBarNow(config)
+fun CompactStatusBar(config: StatusBarConfig, color: Color, modifier: Modifier = Modifier) =
+    CompactStatusBar(config, rememberStatusBarNow(config), color, modifier)
+
+/** With a [now] that several of them on one page can have in common. */
+@Composable
+internal fun CompactStatusBar(config: StatusBarConfig, now: StatusBarNow, color: Color, modifier: Modifier = Modifier) {
     StatusBarLayoutDirection {
         Layout(
             modifier = modifier,

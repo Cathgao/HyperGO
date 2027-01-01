@@ -31,19 +31,22 @@ import com.eggfine.hypergo.ui.HyperGoSubPage
 import com.eggfine.hypergo.ui.catalog.ConfigSnapshot
 import com.eggfine.hypergo.ui.catalog.SettingCatalog
 import com.eggfine.hypergo.ui.designsystem.LocalHyperGoColors
+import com.eggfine.hypergo.ui.designsystem.StatusBarLayoutDirection
 import com.eggfine.hypergo.ui.designsystem.icon
 import com.eggfine.hypergo.ui.preview.CompactStatusBar
+import com.eggfine.hypergo.ui.preview.StatusBarNow
+import com.eggfine.hypergo.ui.preview.rememberStatusBarNow
 
-/** What [preset] does: the status bar as it will be, or the pages on which it changes the most. */
+/** What [preset] does to [config]: the status bar as it will be, or the pages on which it changes the most. */
 @Composable
-internal fun PresetPicture(preset: HyperGoPreset) {
-    val after = remember(preset) { preset.applyTo(ConfigSnapshot()) }
-    if (after.statusBar != StatusBarConfig()) {
-        // The network type would only take up room here, as no preset is about it.
-        SmallStatusBar(remember(preset) { after.statusBar.copy(mobileHideType = true) })
+internal fun PresetPicture(preset: HyperGoPreset, config: ConfigSnapshot) {
+    // What it is about, which stays the same once it has been applied.
+    val own = remember(preset) { preset.applyTo(ConfigSnapshot()) }
+    if (own.statusBar != StatusBarConfig()) {
+        SmallStatusBar(remember(preset, config) { statusBarWith(preset, config) }, hasIsland = own.statusBar.islandAlwaysOn)
         return
     }
-    val pages = remember(preset) { mostChangedPages(after) }
+    val pages = remember(preset) { mostChangedPages(own) }
     val colors = LocalHyperGoColors.current
     SmallPicture(Modifier.size(PRESET_WIDTH, PRESET_HEIGHT)) {
         Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -57,15 +60,29 @@ internal fun PresetPicture(preset: HyperGoPreset) {
 internal fun mostChangedPages(config: ConfigSnapshot): List<HyperGoSubPage> =
     SettingCatalog.modified(config).groupBy { it.page }.entries.sortedByDescending { it.value.size }.take(3).map { it.key }
 
-/** The status bar that [config] makes, as the one of this phone would look with it. */
+/** The network type would only take up room in the picture, as no preset is about it. */
+internal fun statusBarWith(preset: HyperGoPreset, config: ConfigSnapshot): StatusBarConfig =
+    preset.applyTo(config).statusBar.copy(mobileHideType = true)
+
+/**
+ * The status bar that [config] makes, as the one of this phone would look with it. [hasIsland] is for a picture that is
+ * about the island, and shows only what is right of its middle: with both ends there would be no room for it.
+ */
 @Composable
-internal fun SmallStatusBar(config: StatusBarConfig, modifier: Modifier = Modifier.size(PRESET_WIDTH, PRESET_HEIGHT)) = SmallPicture(modifier) {
-    // With an island there is only room for one end of it, or both would be tiny.
-    val width = if (config.islandAlwaysOn) Modifier.wrapContentWidth(Alignment.End, unbounded = true).width(ISLAND_BAR_WIDTH) else Modifier
-    Box(Modifier.fillMaxWidth().then(width), contentAlignment = Alignment.Center) {
-        CompactStatusBar(config, LocalHyperGoColors.current.primaryText, Modifier.fillMaxWidth().padding(horizontal = 8.dp))
-        // Black on the phone too, in light and in dark mode.
-        if (config.islandAlwaysOn) Spacer(Modifier.size(34.dp, 14.dp).background(Color.Black, CircleShape))
+internal fun SmallStatusBar(
+    config: StatusBarConfig,
+    modifier: Modifier = Modifier.size(PRESET_WIDTH, PRESET_HEIGHT),
+    now: StatusBarNow = rememberStatusBarNow(config),
+    hasIsland: Boolean = false
+) = SmallPicture(modifier) {
+    // Left and right are the same in every language.
+    StatusBarLayoutDirection {
+        val width = if (hasIsland) Modifier.wrapContentWidth(Alignment.End, unbounded = true).width(ISLAND_BAR_WIDTH) else Modifier
+        Box(Modifier.fillMaxWidth().then(width), contentAlignment = Alignment.Center) {
+            CompactStatusBar(config, now, LocalHyperGoColors.current.primaryText, Modifier.fillMaxWidth().padding(horizontal = 8.dp))
+            // Black on the phone too, in light and in dark mode.
+            if (hasIsland) Spacer(Modifier.size(34.dp, 14.dp).background(Color.Black, CircleShape))
+        }
     }
 }
 

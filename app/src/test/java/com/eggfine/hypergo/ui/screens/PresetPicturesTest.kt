@@ -27,4 +27,10 @@ class PresetPicturesTest {
         assertEquals(2, mostChangedPages(changed).size)
         assertTrue(mostChangedPages(ConfigSnapshot()).isEmpty())
     }
+
+    @Test fun `the picture of a preset keeps what has been set up already`() {
+        val mine = ConfigSnapshot(StatusBarConfig(clockShowSeconds = true, dualRowEnabled = true))
+        val shown = statusBarWith(HyperGoPreset.IPHONE_ISLAND, mine)
+        assertTrue(shown.clockShowSeconds && shown.dualRowEnabled && shown.islandAlwaysOn)
+    }
 }

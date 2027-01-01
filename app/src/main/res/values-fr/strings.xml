@@ -2302,6 +2302,7 @@
     <string name="fly_rule_limit">Limite de 64 règles atteinte</string>
     <string name="mback_time">Durée de l’appui</string>
     <string name="mback_width">Largeur de la barre</string>
+    <string name="mback_reset_bar">Réinitialiser la barre, garder mBack activé</string>
     <string name="key_section">Actions des gestes</string>
     <string name="key_double_tap">Double appui</string>
     <string name="key_press">Appui simple</string>

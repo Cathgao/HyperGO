@@ -2302,6 +2302,7 @@
     <string name="fly_rule_limit">ルールは64件までです</string>
     <string name="mback_time">長押し時間</string>
     <string name="mback_width">バーの幅</string>
+    <string name="mback_reset_bar">バーの設定を戻す（mBack はオンのまま）</string>
     <string name="key_section">ジェスチャーの動作</string>
     <string name="key_double_tap">ダブルタップ</string>
     <string name="key_press">1 回押す</string>

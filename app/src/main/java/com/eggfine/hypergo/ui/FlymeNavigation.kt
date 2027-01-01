@@ -2,6 +2,7 @@ package com.eggfine.hypergo.ui
 
 import android.content.res.Resources
 import com.eggfine.hypergo.R
+import com.eggfine.hypergo.ui.catalog.ConfigSnapshot
 import com.eggfine.hypergo.ui.catalog.SettingEntry
 
 /** Search, pinned settings and modified-setting links all use the original catalogue entries. */
@@ -34,8 +35,12 @@ internal val SettingEntry.shownPage: HyperGoSubPage get() = if (page == HyperGoS
 /** Whether [target] is the page of this setting, and not just one that shows it as well. All of Flyme also belongs to its first page. */
 internal fun SettingEntry.belongsTo(target: HyperGoSubPage): Boolean = page == target || shownPage == target
 
-/** Whether [target] shows this setting, so that it is reset and shared with that page. */
-internal fun SettingEntry.isShownOn(target: HyperGoSubPage): Boolean = isOnPage(target) || shownPage == target
+/** Whether [target] shows this setting with [config], so that it is reset and shared with that page. */
+internal fun SettingEntry.isShownOn(target: HyperGoSubPage, config: ConfigSnapshot): Boolean = isOnPage(target, config) || shownPage == target
+
+/** By page with all of Flyme as one, for where its many pages would leave no room for others. A single one of them keeps its own name. */
+internal fun Collection<SettingEntry>.byWholePage(): List<Pair<HyperGoSubPage, List<SettingEntry>>> =
+    groupBy { it.page }.map { (page, entries) -> (entries.map { it.shownPage }.distinct().singleOrNull() ?: page) to entries }
 
 /** The name of this page in a list with all others, where "Control center" alone would not say that it is the one of Flyme. */
 internal fun HyperGoSubPage.titleInList(resources: Resources): String = resources.getString(titleRes).let { title ->

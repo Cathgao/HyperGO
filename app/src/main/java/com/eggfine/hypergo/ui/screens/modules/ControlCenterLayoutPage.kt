@@ -128,7 +128,8 @@ fun ControlCenterLayoutPage(config: SystemModulesConfig, contentPadding: Padding
                 HyperGoCard {
                     Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
                         val size = Modifier.size(190.dp, 330.dp)
-                        if (own) CcLayoutPicture(layout, cc.ccCorner, cc.ccTileSquare, size) else CcLayoutPicture(CcLayout.SWITCHES, 36, false, size)
+                        if (own) CcLayoutPicture(layout, cc.ccCorner, cc.ccTileSquare, cc.ccHomeDevices, size)
+                        else CcLayoutPicture(CcLayout.SWITCHES, 36, square = false, devices = true, size)
                     }
                 }
             }
@@ -218,13 +219,13 @@ fun ControlCenterLayoutPage(config: SystemModulesConfig, contentPadding: Padding
         item(key = "presets") {
             HyperGoSectionTitle(stringResource(R.string.cc_layout_presets))
             HyperGoCard {
-                HyperGoActionItem(stringResource(R.string.cc_layout_switches), stringResource(R.string.cc_layout_switches_summary), leading = { CcLayoutPicture(CcLayout.SWITCHES, 36, false) }, onClick = { use(R.string.cc_layout_switches, CcLayout.SWITCHES, 36, false, true, true) })
+                HyperGoActionItem(stringResource(R.string.cc_layout_switches), stringResource(R.string.cc_layout_switches_summary), leading = { CcLayoutPicture(CcLayout.SWITCHES, 36, square = false, devices = true) }, onClick = { use(R.string.cc_layout_switches, CcLayout.SWITCHES, 36, false, true, true) })
                 HyperGoDivider()
-                HyperGoActionItem(stringResource(R.string.cc_layout_blocks), stringResource(R.string.cc_layout_blocks_summary), leading = { CcLayoutPicture(CcLayout.BLOCKS, 24, false) }, onClick = { use(R.string.cc_layout_blocks, CcLayout.BLOCKS, 24, false, false, false) })
+                HyperGoActionItem(stringResource(R.string.cc_layout_blocks), stringResource(R.string.cc_layout_blocks_summary), leading = { CcLayoutPicture(CcLayout.BLOCKS, 24, square = false, devices = false) }, onClick = { use(R.string.cc_layout_blocks, CcLayout.BLOCKS, 24, false, false, false) })
                 HyperGoDivider()
-                HyperGoActionItem(stringResource(R.string.cc_layout_mixed), stringResource(R.string.cc_layout_mixed_summary), leading = { CcLayoutPicture(CcLayout.MIXED, 24, true) }, onClick = { use(R.string.cc_layout_mixed, CcLayout.MIXED, 24, true, false, false) })
+                HyperGoActionItem(stringResource(R.string.cc_layout_mixed), stringResource(R.string.cc_layout_mixed_summary), leading = { CcLayoutPicture(CcLayout.MIXED, 24, square = true, devices = false) }, onClick = { use(R.string.cc_layout_mixed, CcLayout.MIXED, 24, true, false, false) })
                 HyperGoDivider()
-                HyperGoActionItem(stringResource(R.string.cc_layout_stock), stringResource(R.string.cc_layout_stock_summary), leading = { CcLayoutPicture(CcLayout.STOCK, 24, false) }, onClick = { use(R.string.cc_layout_stock, CcLayout.STOCK, 24, false, false, false) })
+                HyperGoActionItem(stringResource(R.string.cc_layout_stock), stringResource(R.string.cc_layout_stock_summary), leading = { CcLayoutPicture(CcLayout.STOCK, 24, square = false, devices = false) }, onClick = { use(R.string.cc_layout_stock, CcLayout.STOCK, 24, false, false, false) })
             }
         }
     }

@@ -17,6 +17,7 @@ import com.eggfine.hypergo.ui.catalog.SettingCatalog
 import com.eggfine.hypergo.ui.catalog.SettingEntry
 import com.eggfine.hypergo.ui.isShownOn
 import com.eggfine.hypergo.ui.share.SharedConfigCodec.changedValues
+import com.eggfine.hypergo.ui.shownPage
 
 /** Which settings can be passed on, and what taking them over would change. */
 object Sharing {
@@ -42,11 +43,13 @@ object Sharing {
     /** Neither risky nor personal, so it may be selected without a look at it. */
     fun isPlain(entry: SettingEntry, config: ConfigSnapshot) = !isPersonal(entry, config) && riskOf(entry, config) == null
 
+    private fun pagesWith(page: HyperGoSubPage): Set<HyperGoSubPage> = RELATED[page].orEmpty() + page
+
     /** What can be shared of [page], or of everything. */
     fun draft(config: ConfigSnapshot, page: HyperGoSubPage?, lights: List<CustomLight>, wallpapers: List<AliveDesign> = emptyList()): ShareDraft {
-        val pages = page?.let { RELATED[it].orEmpty() + it }
+        val pages = page?.let(::pagesWith)
         val entries = SettingCatalog.shareEntries.filter { entry ->
-            entry.page !in OWN_PAGES && (pages == null || pages.any(entry::isShownOn)) && entry.isModified(config)
+            entry.page !in OWN_PAGES && (pages == null || pages.any { entry.isShownOn(it, config) }) && entry.isModified(config)
         }.sortedBy { if (page != null && !it.belongsTo(page)) 1 else 0 }
         return ShareDraft(
             config = config,
@@ -57,6 +60,16 @@ object Sharing {
             page = page,
             wholePages = pages.orEmpty()
         )
+    }
+
+    /** [draft] with [selected] after a change in its group for [page], where [whole] says that the group was ticked as such. */
+    fun choose(draft: ShareDraft, page: HyperGoSubPage, selected: Set<SettingEntry>, whole: Boolean): ShareDraft {
+        val group = draft.entries.filter { it.shownPage == page }
+        // Flyme as a whole is not complete any more either when something is missing on one of its pages.
+        val others = draft.wholePages.filterNotTo(LinkedHashSet()) { other -> group.any { it.belongsTo(other) } }
+        // Of a page that only has a few rows in common with the one they were opened from, the rest is not in the draft.
+        val isComplete = draft.page == null || page in pagesWith(draft.page) || group.all { it.belongsTo(draft.page) }
+        return draft.copy(selected = selected, wholePages = if (whole && isComplete) others + page else others)
     }
 
     fun create(draft: ShareDraft): SharedConfig {
