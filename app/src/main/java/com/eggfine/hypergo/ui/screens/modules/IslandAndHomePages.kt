@@ -489,7 +489,8 @@ fun FloatingWindowsPage(
                     if (index > 0) HyperGoDivider()
                     HyperGoActionItem(
                         title = stringResource(title),
-                        summary = stringResource(page.titleRes),
+                        // A page named like its setting would only say the same again.
+                        summary = stringResource(page.titleRes).takeIf { it != stringResource(title) } ?: stringResource(HyperGoSubPage.FLYME.titleRes),
                         onClick = { openSetting(if (page.flymeDetail) HyperGoSubPage.FLYME else page, title) }
                     )
                 }
