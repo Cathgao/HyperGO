@@ -20,7 +20,7 @@ class HookConfigStoreTest {
         return HookConfigStore(module).apply { init() }
     }
 
-    private val shared = store(PrefKeys.FUSED_ICON_ENABLED to true, PrefKeys.CLOCK_ENABLED to true)
+    private val shared = store("sb_fused_icon" to true, "sb_clock_enabled" to true)
     private val fused = shared.forFeature()
     private val clock = shared.forFeature()
 

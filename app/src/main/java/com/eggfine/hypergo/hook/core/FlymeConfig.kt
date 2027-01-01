@@ -100,41 +100,45 @@ data class FlymeConfig(
     fun apps(right: Boolean) = packages(if (right && rightApps.isNotBlank()) rightApps else leftApps)
     fun pinned(right: Boolean) = if (right && rightFavorites.isNotBlank()) rightFavorites else favorites
 
-    fun writeTo(e: SharedPreferences.Editor) {
-        e.putBoolean("fly_corners", corners)
-        e.putInt("fly_corner_side", cornerSide)
-        e.putInt("fly_corner_size", cornerSize)
-        e.putInt("fly_corner_distance", cornerDistance)
-        e.putString("fly_left", leftApps)
-        e.putString("fly_right", rightApps)
-        e.putBoolean("fly_index", index)
-        e.putInt("fly_index_side", indexSide)
-        e.putInt("fly_index_width", edgeWidth)
-        e.putString("fly_favorites", favorites)
-        e.putString("fly_pinned_right", rightFavorites)
-        e.putBoolean("fly_index_hold", holdForWindow)
-        e.putBoolean("fly_hover", hover)
-        e.putInt("fly_drop", drop)
-        e.putBoolean("fly_restore", returnOnTap)
-        e.putBoolean("fly_light", light)
-        e.putString("fly_scenes", scenes.joinToString(",") { it.name })
-        e.putString("fly_rules", rules.joinToString("\n") { it.encode() })
-        e.putBoolean("fly_window_logic", windowLogic)
-        e.putBoolean("fly_window_look", windowLook)
-        e.putBoolean("fly_outside", dismissOutside)
-        e.putBoolean("fly_tools", windowTools)
-        e.putInt("fly_scale", windowScale)
-        e.putInt("fly_icon", iconSize)
-        e.putInt("fly_index_icon", indexIconSize)
-        e.putInt("fly_dim", dim)
-        e.putInt("fly_more_color", accent)
-        e.putInt("fly_backdrop", backdrop)
-        e.putInt("fly_round", roundness)
-        e.putInt("fly_duration", duration)
-        e.putInt("fly_speed", speed)
-        e.putBoolean("fly_haptics", haptics)
-        e.putBoolean("fly_ring_others", ringOthers)
-    }
+    internal fun stored(store: SettingStore) = copy(
+        corners = store.switch("fly_corners", corners),
+        cornerSide = store.number("fly_corner_side", cornerSide, 0..2),
+        cornerSize = store.number("fly_corner_size", cornerSize, 24..84),
+        cornerDistance = store.number("fly_corner_distance", cornerDistance, 24..96),
+        leftApps = store.text("fly_left", leftApps) { packages(it).joinToString(",") },
+        rightApps = store.text("fly_right", rightApps) { packages(it).joinToString(",") },
+        index = store.switch("fly_index", index),
+        indexSide = store.number("fly_index_side", indexSide, 0..2),
+        edgeWidth = store.number("fly_index_width", edgeWidth, 8..36),
+        favorites = store.text("fly_favorites", favorites) { packages(it).joinToString(",") },
+        rightFavorites = store.text("fly_pinned_right", rightFavorites) { packages(it).joinToString(",") },
+        holdForWindow = store.switch("fly_index_hold", holdForWindow),
+        hover = store.switch("fly_hover", hover),
+        drop = store.number("fly_drop", drop, 25..60),
+        returnOnTap = store.switch("fly_restore", returnOnTap),
+        light = store.switch("fly_light", light),
+        scenes = store.text("fly_scenes", scenes, { it.joinToString(",") { scene -> scene.name } }) { text ->
+            text.split(',').let { saved -> DEFAULT_SCENES.filterTo(linkedSetOf()) { it.name in saved } }
+        },
+        rules = store.text("fly_rules", rules, { it.joinToString("\n", transform = WindowRule::encode) }) {
+            it.lineSequence().take(MAX_RULES).mapNotNull(WindowRule::decode).toList()
+        },
+        windowLogic = store.switch("fly_window_logic", windowLogic),
+        windowLook = store.switch("fly_window_look", windowLook),
+        dismissOutside = store.switch("fly_outside", dismissOutside),
+        windowTools = store.switch("fly_tools", windowTools),
+        windowScale = store.numberOrZero("fly_scale", windowScale, 42..86),
+        iconSize = store.number("fly_icon", iconSize, 32..56),
+        indexIconSize = store.number("fly_index_icon", indexIconSize, 32..60),
+        dim = store.number("fly_dim", dim, 0..100),
+        accent = store.number("fly_more_color", accent) { it and 0xFFFFFF },
+        backdrop = store.number("fly_backdrop", backdrop) { it and 0xFFFFFF },
+        roundness = store.number("fly_round", roundness, 0..100),
+        duration = store.number("fly_duration", duration, 120..950),
+        speed = store.number("fly_speed", speed, 50..200),
+        haptics = store.switch("fly_haptics", haptics),
+        ringOthers = store.switch("fly_ring_others", ringOthers)
+    )
 
     companion object {
         const val MAX_APPS = 6
@@ -145,44 +149,5 @@ data class FlymeConfig(
             "com.android.packageinstaller", "com.miui.securitycenter", "com.android.incallui", "com.android.phone")
 
         fun packages(csv: String) = csvList(csv).distinct().take(MAX_APPS)
-        fun fromPreferences(sp: SharedPreferences): FlymeConfig {
-            fun apps(key: String) = packages(sp.getString(key, "").orEmpty()).joinToString(",")
-            val saved = sp.getString("fly_scenes", null)?.split(',')
-            return FlymeConfig(
-                corners = sp.getBoolean("fly_corners", false),
-                cornerSide = sp.getInt("fly_corner_side", 0).coerceIn(0, 2),
-                cornerSize = sp.getInt("fly_corner_size", 44).coerceIn(24, 84),
-                cornerDistance = sp.getInt("fly_corner_distance", 50).coerceIn(24, 96),
-                leftApps = apps("fly_left"), rightApps = apps("fly_right"),
-                index = sp.getBoolean("fly_index", false),
-                indexSide = sp.getInt("fly_index_side", 0).coerceIn(0, 2),
-                edgeWidth = sp.getInt("fly_index_width", 17).coerceIn(8, 36),
-                favorites = apps("fly_favorites"),
-                rightFavorites = apps("fly_pinned_right"),
-                holdForWindow = sp.getBoolean("fly_index_hold", true),
-                hover = sp.getBoolean("fly_hover", false),
-                drop = sp.getInt("fly_drop", 40).coerceIn(25, 60),
-                returnOnTap = sp.getBoolean("fly_restore", true),
-                light = sp.getBoolean("fly_light", false),
-                scenes = if (saved == null) DEFAULT_SCENES else DEFAULT_SCENES.filterTo(linkedSetOf()) { it.name in saved },
-                rules = sp.getString("fly_rules", null).orEmpty().lineSequence()
-                    .take(MAX_RULES).mapNotNull(WindowRule::decode).toList(),
-                windowLogic = sp.getBoolean("fly_window_logic", false),
-                windowLook = sp.getBoolean("fly_window_look", false),
-                dismissOutside = sp.getBoolean("fly_outside", true),
-                windowTools = sp.getBoolean("fly_tools", true),
-                windowScale = sp.getInt("fly_scale", 0).let { if (it <= 0) 0 else it.coerceIn(42, 86) },
-                iconSize = sp.getInt("fly_icon", 44).coerceIn(32, 56),
-                indexIconSize = sp.getInt("fly_index_icon", 50).coerceIn(32, 60),
-                dim = sp.getInt("fly_dim", 0).coerceIn(0, 100),
-                accent = sp.getInt("fly_more_color", 0x1F7FFB) and 0xFFFFFF,
-                backdrop = sp.getInt("fly_backdrop", 0) and 0xFFFFFF,
-                roundness = sp.getInt("fly_round", 100).coerceIn(0, 100),
-                duration = sp.getInt("fly_duration", 600).coerceIn(120, 950),
-                speed = sp.getInt("fly_speed", 100).coerceIn(50, 200),
-                haptics = sp.getBoolean("fly_haptics", true),
-                ringOthers = sp.getBoolean("fly_ring_others", false)
-            )
-        }
     }
 }

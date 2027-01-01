@@ -3,18 +3,19 @@ package com.eggfine.hypergo.hook.rules.systemui.notifcc
 import com.eggfine.hypergo.data.MapPreferences
 import com.eggfine.hypergo.data.collectValues
 import com.eggfine.hypergo.hook.core.NotifAndControlCenterConfig
-import com.eggfine.hypergo.hook.core.SystemPrefKeys
+import com.eggfine.hypergo.hook.core.SettingReader
+import com.eggfine.hypergo.hook.core.SettingWriter
 import org.junit.Assert.*
 import org.junit.Test
 
 class TileWidthsTest {
     @Test fun switchIsOffByDefaultAndSurvivesPreferenceRoundTrip() {
-        val defaults = NotifAndControlCenterConfig.fromPreferences(MapPreferences(emptyMap()))
+        val defaults = NotifAndControlCenterConfig().stored(SettingReader(MapPreferences(emptyMap())))
         assertFalse(defaults.ccEditTileWidths)
         val config = defaults.copy(ccEditTileWidths = true, ccCustomTileColumns = 5)
-        val saved = collectValues(config::writeTo)
-        assertEquals(true, saved[SystemPrefKeys.NCC_CC_EDIT_TILE_WIDTHS])
-        assertEquals(config, NotifAndControlCenterConfig.fromPreferences(MapPreferences(saved)))
+        val saved = collectValues { config.stored(SettingWriter(it)) }
+        assertEquals(true, saved["ncc_cc_edit_tile_widths"])
+        assertEquals(config, NotifAndControlCenterConfig().stored(SettingReader(MapPreferences(saved))))
         assertTrue(defaults.copy(ccEditTileWidths = true).isAnyActive())
     }
 

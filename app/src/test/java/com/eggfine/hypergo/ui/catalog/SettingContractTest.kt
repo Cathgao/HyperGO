@@ -61,16 +61,16 @@ class SettingContractTest {
         SystemModulesConfig.fromPreferences(recording)
         assertTrue(stored.size > 450)
         report(
-            (read - stored.keys - ONLY_READ.keys).map { "${place(it)} is read but never written: add it to writeTo()" } +
-                (stored.keys - read).map { "${place(it)} is written but never read: add it to fromPreferences()" } +
+            (read - stored.keys - ONLY_READ.keys).map { "${place(it)} is read but never written: read it from the SettingStore in stored()" } +
+                (stored.keys - read).map { "${place(it)} is written but never read: write it to the SettingStore in stored()" } +
                 (ONLY_READ.keys - (read - stored.keys)).map { "$it is no longer only read: take it out of ONLY_READ in this test" }
         )
     }
 
     @Test
     fun `every key brings back what was stored`() = report((stored.keys - changed.keys).map {
-        "${place(it)} does not come back as it was stored (tried ${candidates(it, stored.getValue(it))}): read it from its own key in " +
-            "fromPreferences(), or, if it only takes certain texts or numbers, add a valid one to SAMPLES in this test"
+        "${place(it)} does not come back as it was stored (tried ${candidates(it, stored.getValue(it))}): give its line in " +
+            "stored() the property that it sets, or, if it only takes certain texts or numbers, add a valid one to SAMPLES in this test"
     })
 
     @Test
@@ -82,7 +82,7 @@ class SettingContractTest {
         val lost = before.keys.filter { before[it] == after[it] }
         report((lost - NOT_STORED.keys).map { name ->
             val owner = name.substringBefore('.')
-            "$name keeps its default whatever is stored: write it in writeTo() and read it in fromPreferences() in ${fileWith("class $owner(")}"
+            "$name keeps its default whatever is stored: give it a line in stored() in ${fileWith("class $owner(")}"
         } + (NOT_STORED.keys - lost.toSet()).map { "$it is stored now or is gone: take it out of NOT_STORED in this test" })
     }
 
@@ -227,8 +227,7 @@ class SettingContractTest {
 
         /** What only older versions of HyperGO stored. */
         val ONLY_READ = mapOf(
-            "mdev_title_gradient" to "became the effect of the title in mdev_look",
-            "sb_bat_detail_icons_after" to "a number of icons, which became the icon in sb_bat_detail_before_icon"
+            "mdev_title_gradient" to "became the effect of the title in mdev_look"
         )
 
         /** Properties of the settings that nobody can change. */

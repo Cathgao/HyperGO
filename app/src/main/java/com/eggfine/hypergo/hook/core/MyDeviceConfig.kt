@@ -273,12 +273,13 @@ data class MyDeviceConfig(
 
         fun fromPreferences(sp: SharedPreferences): MyDeviceConfig {
             val usual = MyDeviceConfig()
+            val stored = SettingReader(sp)
             fun text(key: String) = sp.getString(key, null).orEmpty()
             return MyDeviceConfig(
                 enabled = sp.getBoolean("mdev_enabled", false),
                 titleMode = sp.getInt("mdev_title_mode", TITLE_SYSTEM).coerceIn(TITLE_SYSTEM, TITLE_HIDDEN),
                 titleText = text("mdev_title_text"),
-                titleScale = sp.getFloat("mdev_title_scale", 1f).coerceIn(TITLE_SCALE_RANGE),
+                titleScale = stored.number("mdev_title_scale", 1f, TITLE_SCALE_RANGE),
                 titleWeight = sp.getInt("mdev_title_weight", usual.titleWeight).coerceIn(100, 900),
                 // Before there were looks, colours of one's own were the only effect.
                 titleEffect = if (sp.getBoolean("mdev_title_gradient", false)) EFFECT_GRADIENT else EFFECT_BLEND,
@@ -289,7 +290,7 @@ data class MyDeviceConfig(
                 backgroundMode = sp.getInt("mdev_bg_mode", BACKGROUND_SYSTEM).coerceIn(BACKGROUND_SYSTEM, BACKGROUND_SCENE),
                 backgroundColors = text("mdev_bg_colors").split(',').mapNotNull { it.toIntOrNull(16) }
                     .takeIf { it.size == 4 } ?: DEFAULT_COLORS,
-                backgroundSpeed = sp.getFloat("mdev_bg_speed", 1f).coerceIn(SPEED_RANGE),
+                backgroundSpeed = stored.number("mdev_bg_speed", 1f, SPEED_RANGE),
                 backgroundDim = sp.getInt("mdev_bg_dim", 0).coerceIn(0, 80),
                 imageRevision = sp.getInt("mdev_image_revision", 0),
                 updateButtonText = text("mdev_update_text"),
@@ -306,7 +307,7 @@ data class MyDeviceConfig(
                 specsProcessor = text("mdev_specs_processor"),
                 hideSpecs = sp.getBoolean("mdev_specs_hide", false),
                 savedLooks = savedLooksFrom(sp.getString("mdev_saved_looks", null))
-            ).let { stored -> sp.getString("mdev_look", null)?.let { lookFrom(it, stored) } ?: stored }
+            ).let { older -> sp.getString("mdev_look", null)?.let { lookFrom(it, older) } ?: older }
         }
     }
 }

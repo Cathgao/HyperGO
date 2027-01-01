@@ -3,6 +3,8 @@ package com.eggfine.hypergo.hook.rules.gesture
 import com.eggfine.hypergo.data.MapPreferences
 import com.eggfine.hypergo.data.collectValues
 import com.eggfine.hypergo.hook.core.*
+import com.eggfine.hypergo.hook.core.SettingReader
+import com.eggfine.hypergo.hook.core.SettingWriter
 import com.eggfine.hypergo.hook.rules.framework.lightScene
 import com.eggfine.hypergo.ui.HyperGoSubPage
 import com.eggfine.hypergo.ui.catalog.ConfigSnapshot
@@ -281,12 +283,12 @@ class FlymeSuiteTest {
     }
 
     @Test fun preferenceRoundtripRetainsEmptyScenesAndMirrorsOnlyEmptyRightList() {
-        val legacy = FlymeConfig.fromPreferences(MapPreferences(emptyMap()))
+        val legacy = FlymeConfig().stored(SettingReader(MapPreferences(emptyMap())))
         assertFalse(legacy.any)
         val custom = active.copy(leftApps = "app.b,app.a", favorites = "app.maps", scenes = emptySet(),
             rules = listOf(WindowRule("chat", "browser", WindowScene.LINK, WindowChoice.FREE)),
             windowScale = 65, edgeWidth = 12, iconSize = 48, dim = 83, duration = 290, accent = 0xCE3B81)
-        val saved = FlymeConfig.fromPreferences(MapPreferences(collectValues(custom::writeTo)))
+        val saved = FlymeConfig().stored(SettingReader(MapPreferences(collectValues { custom.stored(SettingWriter(it)) })))
         assertEquals(custom, saved)
         assertEquals(listOf("app.b", "app.a"), saved.apps(true))
         assertEquals(listOf("other"), saved.copy(rightApps = "other").apps(true))
@@ -294,11 +296,11 @@ class FlymeSuiteTest {
     }
 
     @Test fun badRulesDoNotBecomeCatchAllAndSliderImportsAreBounded() {
-        val f = FlymeConfig.fromPreferences(MapPreferences(mapOf(
+        val f = FlymeConfig().stored(SettingReader(MapPreferences(mapOf(
             "fly_rules" to "bad\n||ANY|FREE\nchat|browser|NONE|SYSTEM\n|||xx\na.*|to|LINK|LIGHT",
             "fly_drop" to 200, "fly_index_width" to -3, "fly_corner_size" to 500,
             "fly_left" to "a,b,c,b,d,e,f,g", "fly_duration" to 0
-        )))
+        ))))
         assertTrue(f.rules.isEmpty())
         assertEquals(60, f.drop)
         assertEquals(8, f.edgeWidth)

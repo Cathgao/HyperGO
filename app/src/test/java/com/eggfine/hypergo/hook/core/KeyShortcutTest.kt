@@ -17,8 +17,8 @@ class KeyShortcutTest {
         .with(KeyTrigger.AI_PRESS, KeyShortcut(KeyAction.COMMAND))
 
     @Test fun whatIsStoredComesBack() {
-        val stored = collectValues(nav::writeTo)
-        assertEquals(nav, GestureNavConfig.fromPreferences(MapPreferences(stored)))
+        val stored = collectValues { nav.stored(SettingWriter(it)) }
+        assertEquals(nav, GestureNavConfig().stored(SettingReader(MapPreferences(stored))))
         assertTrue(KeyTrigger.entries.filter { it.place != KeyPlace.STATUS_BAR }.all { it.key in stored })
         assertEquals(GestureNavConfig(), nav.shortcuts.keys.fold(nav) { c, t -> c.with(t, KeyShortcut()) })
     }
@@ -26,7 +26,7 @@ class KeyShortcutTest {
     @Test fun aCommandNeverTravelsWithTheSettings() {
         assertEquals("COMMAND", KeyShortcut(KeyAction.COMMAND, "rm -rf /data").encode())
         assertEquals(KeyShortcut(KeyAction.COMMAND), KeyShortcut.decode("COMMAND:rm -rf /data"))
-        assertFalse(collectValues(nav::writeTo).values.any { it is String && "rm" in it })
+        assertFalse(collectValues { nav.stored(SettingWriter(it)) }.values.any { it is String && "rm" in it })
     }
 
     @Test fun nonsenseFromOthersMeansTheDefault() {
@@ -76,9 +76,9 @@ class KeyShortcutTest {
         return when (trigger) {
             KeyTrigger.STATUS_TAP -> StatusBarConfig.fromPreferences(sp).gestureSingleTap
             KeyTrigger.STATUS_DOUBLE_TAP -> StatusBarConfig.fromPreferences(sp).gestureDoubleTap
-            KeyTrigger.MBACK_TAP -> GestureNavConfig.fromPreferences(sp).mBackTap
-            KeyTrigger.MBACK_HOLD -> GestureNavConfig.fromPreferences(sp).mBackHold
-            else -> GestureNavConfig.fromPreferences(sp).shortcut(trigger)
+            KeyTrigger.MBACK_TAP -> GestureNavConfig().stored(SettingReader(sp)).mBackTap
+            KeyTrigger.MBACK_HOLD -> GestureNavConfig().stored(SettingReader(sp)).mBackHold
+            else -> GestureNavConfig().stored(SettingReader(sp)).shortcut(trigger)
         }
     }
 
@@ -87,9 +87,9 @@ class KeyShortcutTest {
         return when (trigger) {
             KeyTrigger.STATUS_TAP -> collectValues(StatusBarConfig(gestureSingleTap = shortcut)::writeTo)
             KeyTrigger.STATUS_DOUBLE_TAP -> collectValues(StatusBarConfig(gestureDoubleTap = shortcut)::writeTo)
-            KeyTrigger.MBACK_TAP -> collectValues(nav.copy(mBackTap = shortcut)::writeTo)
-            KeyTrigger.MBACK_HOLD -> collectValues(nav.copy(mBackHold = shortcut)::writeTo)
-            else -> collectValues(nav.with(trigger, shortcut)::writeTo)
+            KeyTrigger.MBACK_TAP -> collectValues { nav.copy(mBackTap = shortcut).stored(SettingWriter(it)) }
+            KeyTrigger.MBACK_HOLD -> collectValues { nav.copy(mBackHold = shortcut).stored(SettingWriter(it)) }
+            else -> collectValues { nav.with(trigger, shortcut).stored(SettingWriter(it)) }
         }
     }
 
