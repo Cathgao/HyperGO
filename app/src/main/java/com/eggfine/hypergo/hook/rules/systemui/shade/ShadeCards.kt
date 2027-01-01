@@ -48,6 +48,7 @@ internal object ShadeCards {
  * HyperOS turns and fades its picture before the tick comes. Only the cross goes then, and the disc is filled.
  */
 internal class ClearGlyph(private val side: Int, rim: Float) : Drawable() {
+    private val whole = Path()
     private val disc = Path()
     private val cross = Path()
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -67,8 +68,8 @@ internal class ClearGlyph(private val side: Int, rim: Float) : Drawable() {
             style = Paint.Style.STROKE
             strokeWidth = 3f * part
         }.getFillPath(lines, cross)
-        disc.addCircle(middle, middle, 23f * part, Path.Direction.CW)
-        disc.op(cross, Path.Op.DIFFERENCE)
+        whole.addCircle(middle, middle, 23f * part, Path.Direction.CW)
+        disc.op(whole, cross, Path.Op.DIFFERENCE)
     }
 
     override fun getIntrinsicWidth() = side
@@ -77,8 +78,9 @@ internal class ClearGlyph(private val side: Int, rim: Float) : Drawable() {
     override fun draw(canvas: Canvas) {
         val save = canvas.save()
         canvas.translate(bounds.left.toFloat(), bounds.top.toFloat())
-        fill(canvas, disc, 0xFFFFFF, .8f)
-        fill(canvas, cross, 0xFFFFFF, .8f * (255 - shown) / 255f)
+        // The two parts would leave a fine line where they meet.
+        fill(canvas, if (shown == 0) whole else disc, 0xFFFFFF, .8f)
+        if (shown > 0) fill(canvas, cross, 0xFFFFFF, .8f * (255 - shown) / 255f)
         fill(canvas, cross, 0x000000, .2f * shown / 255f)
         canvas.restoreToCount(save)
     }
