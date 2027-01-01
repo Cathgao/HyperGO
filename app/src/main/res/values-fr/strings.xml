@@ -2593,6 +2593,7 @@
     <string name="rule_open">Ouvrir</string>
     <string name="rule_will_pause">Seront mis en pause</string>
     <string name="rule_will_pause_line">%1$s, remplacé par « %2$s »</string>
+    <string name="preset_turns_off">« %1$s » remplace ces réglages et les désactive :</string>
     <string name="notif_icon_look">Style des icônes de notification</string>
     <string name="notif_icon_look_summary">« Une couleur » utilise les icônes fournies par les applications. Celles de Flyme doivent d’abord être téléchargées.</string>
     <string name="notif_icon_look_original">D’origine</string>

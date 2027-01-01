@@ -2593,6 +2593,7 @@
     <string name="rule_open">Go to it</string>
     <string name="rule_will_pause">This will pause</string>
     <string name="rule_will_pause_line">%1$s, replaced by “%2$s”</string>
+    <string name="preset_turns_off">“%1$s” replaces these and turns them off:</string>
     <string name="notif_icon_look">Notification icon style</string>
     <string name="notif_icon_look_summary">One colour uses the status bar icons that apps bring along. Flyme’s icons have to be downloaded first.</string>
     <string name="notif_icon_look_original">Original</string>

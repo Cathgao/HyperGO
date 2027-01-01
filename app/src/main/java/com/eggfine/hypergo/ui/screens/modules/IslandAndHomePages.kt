@@ -175,44 +175,42 @@ fun GestureBarPage(
 
         item {
             HyperGoCard {
-                if (!config.gestureNav.mBackEnabled) {
+                HyperGoSwitchItem(
+                    title = stringResource(R.string.hide_bottom_gesture_bar),
+                    summary = stringResource(R.string.hide_bottom_gesture_bar_summary),
+                    checked = config.gestureNav.hideGestureBar,
+                    onCheckedChange = { v -> onUpdate.gestureNav { it.copy(hideGestureBar = v) } }
+                )
+                if (!config.gestureNav.hideGestureBar) {
+                    HyperGoDivider()
                     HyperGoSwitchItem(
-                        title = stringResource(R.string.hide_bottom_gesture_bar),
-                        summary = stringResource(R.string.hide_bottom_gesture_bar_summary),
-                        checked = config.gestureNav.hideGestureBar,
-                        onCheckedChange = { v -> onUpdate.gestureNav { it.copy(hideGestureBar = v) } }
+                        title = stringResource(R.string.gesture_bar_lift),
+                        summary = stringResource(R.string.gesture_bar_lift_summary),
+                        checked = config.gestureNav.gestureBarLift,
+                        onCheckedChange = { v -> onUpdate.gestureNav { it.copy(gestureBarLift = v) } }
                     )
-                    if (!config.gestureNav.hideGestureBar) {
+                    if (config.gestureNav.gestureBarLift) {
                         HyperGoDivider()
-                        HyperGoSwitchItem(
-                            title = stringResource(R.string.gesture_bar_lift),
-                            summary = stringResource(R.string.gesture_bar_lift_summary),
-                            checked = config.gestureNav.gestureBarLift,
-                            onCheckedChange = { v -> onUpdate.gestureNav { it.copy(gestureBarLift = v) } }
-                        )
-                        if (config.gestureNav.gestureBarLift) {
-                            HyperGoDivider()
-                            HyperGoSliderItem(
-                                title = stringResource(R.string.gesture_bar_lift_distance),
-                                value = config.gestureNav.gestureBarLiftDp.toFloat(),
-                                valueRange = 2f..9f,
-                                defaultValue = 6f,
-                                unitSuffix = "dp",
-                                isInteger = true,
-                                valueLabel = { "${it.roundToInt()} dp" },
-                                onValueChangeFinished = { v -> onUpdate.gestureNav { it.copy(gestureBarLiftDp = v.roundToInt()) } }
-                            )
-                        }
-                        HyperGoDivider()
-                        HyperGoSwitchItem(
-                            title = stringResource(R.string.gesture_bar_bounce),
-                            summary = stringResource(R.string.gesture_bar_bounce_summary),
-                            checked = config.gestureNav.gestureBarBounce,
-                            onCheckedChange = { v -> onUpdate.gestureNav { it.copy(gestureBarBounce = v) } }
+                        HyperGoSliderItem(
+                            title = stringResource(R.string.gesture_bar_lift_distance),
+                            value = config.gestureNav.gestureBarLiftDp.toFloat(),
+                            valueRange = 2f..9f,
+                            defaultValue = 6f,
+                            unitSuffix = "dp",
+                            isInteger = true,
+                            valueLabel = { "${it.roundToInt()} dp" },
+                            onValueChangeFinished = { v -> onUpdate.gestureNav { it.copy(gestureBarLiftDp = v.roundToInt()) } }
                         )
                     }
                     HyperGoDivider()
+                    HyperGoSwitchItem(
+                        title = stringResource(R.string.gesture_bar_bounce),
+                        summary = stringResource(R.string.gesture_bar_bounce_summary),
+                        checked = config.gestureNav.gestureBarBounce,
+                        onCheckedChange = { v -> onUpdate.gestureNav { it.copy(gestureBarBounce = v) } }
+                    )
                 }
+                HyperGoDivider()
                 HyperGoSwitchItem(
                     title = stringResource(R.string.hide_floating_window_gesture_bar),
                     summary = stringResource(R.string.hide_floating_window_gesture_bar_summary),
@@ -243,7 +241,7 @@ fun GestureBarPage(
                         onUpdate.gestureNav { it.copy(customNavBarHeightDp = normalized) }
                     }
                 )
-                if (!config.gestureNav.hideGestureBar && !config.gestureNav.mBackEnabled) {
+                if (!config.gestureNav.hideGestureBar) {
                     HyperGoDivider()
                     HyperGoSwitchItem(
                         title = stringResource(R.string.custom_gesture_bar_size_and_opacity),

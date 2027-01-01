@@ -225,9 +225,12 @@ private fun HyperGoAppContent(
 
     var retainedPreset by remember { mutableStateOf(HyperGoPreset.entries.first()) }
     var presetPauses by remember { mutableStateOf("") }
+    var presetTurnsOff by remember { mutableStateOf("") }
     pendingPresetConfirm?.let {
         retainedPreset = it
-        presetPauses = SettingRules.newlyPausedText(LocalResources.current, state.config, it.applyTo(state.config))
+        val after = it.applyTo(state.config)
+        presetPauses = SettingRules.newlyPausedText(LocalResources.current, state.config, after)
+        presetTurnsOff = SettingRules.turnedOffText(LocalResources.current, state.config, after)
     }
 
     var retainedRestartTarget by remember { mutableStateOf(RestartTarget.entries.first()) }
@@ -604,6 +607,9 @@ private fun HyperGoAppContent(
                     show = pendingPresetConfirm != null,
                     title = stringResource(R.string.apply_named, stringResource(retainedPreset.titleRes)),
                     message = stringResource(R.string.preset_confirm_message, stringResource(retainedPreset.subtitleRes)) +
+                        presetTurnsOff.let {
+                            if (it.isEmpty()) "" else "\n\n" + stringResource(R.string.preset_turns_off, stringResource(retainedPreset.titleRes)) + "\n" + it
+                        } +
                         presetPauses.let { if (it.isEmpty()) "" else "\n\n" + stringResource(R.string.rule_will_pause) + "\n" + it },
                     confirmText = stringResource(R.string.apply_preset),
                     dismissText = stringResource(R.string.cancel),

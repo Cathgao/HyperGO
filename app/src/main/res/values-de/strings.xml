@@ -2593,6 +2593,7 @@
     <string name="rule_open">Öffnen</string>
     <string name="rule_will_pause">Wird dadurch pausiert</string>
     <string name="rule_will_pause_line">%1$s, ersetzt durch „%2$s“</string>
+    <string name="preset_turns_off">„%1$s“ ersetzt diese Einstellungen und schaltet sie aus:</string>
     <string name="notif_icon_look">Stil der Benachrichtigungssymbole</string>
     <string name="notif_icon_look_summary">„Einfarbig“ nutzt die Statusleistensymbole der Apps. Die Symbole von Flyme müssen zuerst geladen werden.</string>
     <string name="notif_icon_look_original">Original</string>

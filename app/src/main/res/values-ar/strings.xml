@@ -2593,6 +2593,7 @@
     <string name="rule_open">فتح</string>
     <string name="rule_will_pause">ستتوقف مؤقتًا</string>
     <string name="rule_will_pause_line">%1$s، يحل محله «%2$s»</string>
+    <string name="preset_turns_off">سيحل «%1$s» محل هذه الإعدادات ويوقفها:</string>
     <string name="notif_icon_look">نمط أيقونات الإشعارات</string>
     <string name="notif_icon_look_summary">يستخدم «لون واحد» أيقونات شريط الحالة المرفقة مع التطبيقات. أما أيقونات Flyme فيجب تنزيلها أولًا</string>
     <string name="notif_icon_look_original">الأصلي</string>

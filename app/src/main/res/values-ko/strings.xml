@@ -2593,6 +2593,7 @@
     <string name="rule_open">열기</string>
     <string name="rule_will_pause">다음 설정이 일시 중지됩니다</string>
     <string name="rule_will_pause_line">%1$s: ‘%2$s’이(가) 대신합니다</string>
+    <string name="preset_turns_off">‘%1$s’이(가) 대신하며 다음 설정은 꺼집니다:</string>
     <string name="notif_icon_look">알림 아이콘 스타일</string>
     <string name="notif_icon_look_summary">‘단색’은 앱에 포함된 상태 표시줄 아이콘을 사용합니다. Flyme 아이콘은 먼저 다운로드해야 합니다</string>
     <string name="notif_icon_look_original">원래대로</string>
