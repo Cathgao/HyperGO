@@ -113,10 +113,7 @@ class ClockHookStrategy : HookStrategy {
                         }
                     }
 
-                    // The system writes its own time again with every minute. In between it would only undo ours.
-                    val res = if (inSecondTick) null else chain.proceed()
-                    applyClockAndFont(module, clockView, mode, sb)
-                    res
+                    writeClock(module, clockView, mode, sb) { chain.proceed() }
                 }?.let { handles.add(it) }
             }
 
@@ -474,6 +471,18 @@ class ClockHookStrategy : HookStrategy {
         StatusBarFontHelper.applyToTextView(module, sb, sepTv, sb.fontWeightCarrier)
     }
 
+    /** [writeSystemTime] does it with every minute. In between it would only undo ours, unless ours has just lost all it can show. */
+    private fun writeClock(module: XposedModule, clockView: TextView, mode: Int, sb: StatusBarConfig, writeSystemTime: () -> Any?): Any? {
+        if (inSecondTick) {
+            val hadSegments = clockView.getTag(TAG_SEGMENTS_KEY) != null
+            applyClockAndFont(module, clockView, mode, sb)
+            if (!hadSegments || clockView.getTag(TAG_SEGMENTS_KEY) != null) return null
+        }
+        val result = writeSystemTime()
+        applyClockAndFont(module, clockView, mode, sb)
+        return result
+    }
+
     private fun needsWeather(sb: StatusBarConfig) =
         sb.clockEnabled && sb.clockSegmentsEnabled && SegmentTokens.needsWeather(sb.clockSegmentText)
 
@@ -538,8 +547,8 @@ class ClockHookStrategy : HookStrategy {
         val segmentPace = if (sb.clockSegmentsEnabled) SegmentTokens.paceOf(sb.clockSegmentText) else null
         val geek = sb.clockGeekMode
         val statusBarSeconds = when {
-            // Without the weather there may be nothing left of them, and the usual clock is shown.
-            segmentPace != null && SegmentTokens.shown(sb.clockSegmentText, null).segments.isNotEmpty() ->
+            // Without the weather and the battery there may be nothing left of them, and the usual clock is shown.
+            segmentPace != null && SegmentTokens.shown(sb.clockSegmentText, null, null).segments.isNotEmpty() ->
                 segmentPace == SegmentTokens.Pace.SECOND
             geek -> SegmentTokens.dateHasSeconds(sb.clockPatternStatusBar)
             else -> sb.clockShowSeconds
@@ -647,10 +656,11 @@ class ClockHookStrategy : HookStrategy {
 
         if (mode == 0 && sb.clockSegmentsEnabled && sb.clockSegmentText.segments.isNotEmpty()) {
             val weather = if (needsWeather(sb)) WeatherSource.follow(ctx, this, refreshClocks) else null
-            val shown = SegmentTokens.shown(sb.clockSegmentText, weather)
-            // With nothing but the weather in it, and that unknown, the clock of the system stays.
+            val battery = if (SegmentTokens.needsBattery(sb.clockSegmentText)) BatteryValues.read(ctx) else null
+            val shown = SegmentTokens.shown(sb.clockSegmentText, battery, weather)
+            // With nothing in it that is known, the clock of the system stays.
             if (shown.segments.isNotEmpty()) {
-                applySegments(clockView, shown, now, weather)
+                applySegments(clockView, shown, now, battery, weather)
                 applyClockPadding(clockView, sb)
                 return
             }
@@ -748,7 +758,7 @@ class ClockHookStrategy : HookStrategy {
         }
     }
 
-    private fun applySegments(clockView: TextView, text: SegmentText, now: Date, weather: WeatherValues?) {
+    private fun applySegments(clockView: TextView, text: SegmentText, now: Date, battery: BatteryValues?, weather: WeatherValues?) {
         val metrics = clockView.resources.displayMetrics
         val scale = SegmentScale(
             dp = metrics.density,
@@ -766,7 +776,6 @@ class ClockHookStrategy : HookStrategy {
             2 -> Gravity.END or Gravity.CENTER_VERTICAL
             else -> Gravity.START or Gravity.CENTER_VERTICAL
         }
-        val battery = if (SegmentTokens.needsBattery(text)) BatteryValues.read(clockView.context) else null
         val content = SegmentRenderer.build(text, now, Locale.getDefault(), battery, weather, scale) { BackgroundLight.of(clockView) }
         // The system has just written its own time, so compare with what was shown before.
         val key = Triple(text, scale, content.toString())

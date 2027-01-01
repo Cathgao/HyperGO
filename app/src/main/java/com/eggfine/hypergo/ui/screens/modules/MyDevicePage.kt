@@ -646,8 +646,7 @@ private fun MyDevicePreview(style: MyDeviceConfig) {
                     if (!style.hideVersion) {
                         val isBadge = style.titleLayout == MyDeviceConfig.LAYOUT_BADGE
                         BasicText(
-                            text = rememberTokens(style.versionText)
-                                .ifEmpty { Build.VERSION.INCREMENTAL.removePrefix("OS").split('.').take(4).joinToString(".") },
+                            text = rememberTokens(style.versionText.ifEmpty { Build.VERSION.INCREMENTAL.removePrefix("OS").split('.').take(4).joinToString(".") }),
                             style = TextStyle(color = ink.copy(alpha = if (isBadge) 1f else 0.6f), fontSize = 14.sp),
                             modifier = if (isBadge) {
                                 Modifier
@@ -669,7 +668,7 @@ private fun MyDevicePreview(style: MyDeviceConfig) {
                         contentAlignment = Alignment.Center
                     ) {
                         BasicText(
-                            style.updateButtonText.ifEmpty { stringResource(R.string.my_device_update_sample) },
+                            rememberTokens(style.updateButtonText.ifEmpty { stringResource(R.string.my_device_update_sample) }),
                             style = TextStyle(color = ink, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                         )
                     }

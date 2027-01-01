@@ -15,7 +15,7 @@ class WeatherTokensTest {
     private val noon = Date(1_767_182_400_000L)
 
     private fun render(text: String, weather: WeatherValues?) = SegmentTokens.render(text, noon, Locale.ROOT, null, weather)
-    private fun shown(code: String, weather: WeatherValues?) = SegmentCodec.encode(SegmentTokens.shown(SegmentCodec.decode(code).text, weather))
+    private fun shown(code: String, weather: WeatherValues?) = SegmentCodec.encode(SegmentTokens.shown(SegmentCodec.decode(code).text, null, weather))
     private fun read(vararg columns: Pair<String, String?>) = WeatherValues.of { columns.toMap()[it] }
 
     @Test
@@ -92,7 +92,7 @@ class WeatherTokensTest {
     fun `there is a time without the weather as well`() {
         val sb = StatusBarConfig(clockEnabled = true, clockSegmentsEnabled = true, clockSegments = "{weather}\n{weather_temp}")
         assertEquals("{weather}", clockText(sb, true).segments.first().text)
-        assertTrue(SegmentTokens.shown(clockText(sb, true), null).segments.isEmpty())
+        assertTrue(SegmentTokens.shown(clockText(sb, true), null, null).segments.isEmpty())
         assertEquals(clockText(sb.copy(clockSegmentsEnabled = false), true), plainClockText(sb, true))
         assertTrue("mm" in plainClockText(sb, true).segments.single().text)
     }
@@ -102,10 +102,10 @@ class WeatherTokensTest {
         val clock = "{HH:mm} | size=15"
         assertEquals("$clock\n{EEE}", shown("$clock\n天气 {weather} | bg=#FF000000\n{EEE}", null))
         val mixed = SegmentCodec.decode("{EEE} {weather}\n{weather}!").text
-        assertSame(mixed, SegmentTokens.shown(mixed, sunny))
+        assertSame(mixed, SegmentTokens.shown(mixed, null, sunny))
         assertEquals("{EEE} {weather}", shown("{EEE} {weather}\n{weather}!", null))
         assertEquals("a text of its own stays", "weather", shown("weather\n{weather}", null))
-        assertTrue(SegmentTokens.shown(SegmentCodec.decode("{weather}\n{weather_temp}").text, null).segments.isEmpty())
+        assertTrue(SegmentTokens.shown(SegmentCodec.decode("{weather}\n{weather_temp}").text, null, null).segments.isEmpty())
         assertEquals("{weather_temp}", shown("{weather}\n{weather_temp}", sunny.copy(condition = null)))
     }
 
@@ -116,7 +116,7 @@ class WeatherTokensTest {
         // A line of its own leaves no empty one behind, wherever it was.
         assertEquals("{HH:mm} | br\n{EEE}", shown("{HH:mm} | br\n{weather} | br\n{EEE}", null))
         assertEquals("{HH:mm}", shown("{weather} | br\n{HH:mm}", null))
-        val below = SegmentTokens.shown(SegmentCodec.decode("{HH:mm} | br\n{weather}\n{weather_temp}").text, null)
+        val below = SegmentTokens.shown(SegmentCodec.decode("{HH:mm} | br\n{weather}\n{weather_temp}").text, null, null)
         assertEquals(1, below.lineCount)
         assertEquals(1, below.segments.size)
     }

@@ -48,14 +48,14 @@ fun SegmentTextPreview(
     val context = LocalContext.current
     val density = LocalDensity.current
     val locale = remember(context) { AppLanguage.systemLocale(context) }
-    val battery = remember(text, nowMillis / 3000L) {
-        if (SegmentTokens.needsBattery(text)) BatteryValues.read(context) else null
-    }
+    val battery = rememberBattery(text, nowMillis)
     val weather = sampleWeather()
-    val layout = remember(text, nowMillis, color, scale, typeface, battery, weather, density) {
+    val shown = remember(text, battery, weather) { SegmentTokens.shown(text, battery, weather) }
+    if (shown.segments.isEmpty()) return
+    val layout = remember(shown, nowMillis, color, scale, typeface, battery, weather, density) {
         val sp = density.density * density.fontScale * scale
         val content = SegmentRenderer.build(
-            text, Date(nowMillis), locale, battery, weather, SegmentScale(density.density * scale, sp)
+            shown, Date(nowMillis), locale, battery, weather, SegmentScale(density.density * scale, sp)
         ) { backgroundLightFor(color) }
         val paint = TextPaint(TextPaint.ANTI_ALIAS_FLAG or TextPaint.SUBPIXEL_TEXT_FLAG).apply {
             this.typeface = typeface
@@ -65,9 +65,9 @@ fun SegmentTextPreview(
         val width = ceil(Layout.getDesiredWidth(content, paint)).toInt().coerceAtLeast(1)
         StaticLayout.Builder.obtain(content, 0, content.length, paint, width)
             .setIncludePad(false)
-            .setLineSpacing(0f, text.lineSpacing)
+            .setLineSpacing(0f, shown.lineSpacing)
             .setAlignment(
-                when (text.align) {
+                when (shown.align) {
                     1 -> Layout.Alignment.ALIGN_CENTER
                     2 -> Layout.Alignment.ALIGN_OPPOSITE
                     else -> Layout.Alignment.ALIGN_NORMAL
@@ -79,6 +79,20 @@ fun SegmentTextPreview(
     Canvas(modifier.size(size.first, size.second)) {
         drawIntoCanvas { layout.draw(it.nativeCanvas) }
     }
+}
+
+@Composable
+private fun rememberBattery(text: SegmentText, nowMillis: Long): BatteryValues? {
+    val context = LocalContext.current
+    return remember(text, nowMillis / 3000L) { if (SegmentTokens.needsBattery(text)) BatteryValues.read(context) else null }
+}
+
+/** Whether anything in [text] is known. Otherwise the status bar has the clock without its segments. */
+@Composable
+internal fun hasSomethingToShow(text: SegmentText, nowMillis: Long): Boolean {
+    val battery = rememberBattery(text, nowMillis)
+    val weather = sampleWeather()
+    return remember(text, battery, weather) { SegmentTokens.shown(text, battery, weather).segments.isNotEmpty() }
 }
 
 /** The background of a preview that is drawn in [ink], as the status bar would see it. */
@@ -97,7 +111,9 @@ internal fun previewInterval(config: StatusBarConfig): Long {
         if (config.clockEnabled && config.clockSegmentsEnabled) add(config.clockSegmentText)
         if (config.dualRowEnabled) addAll(config.dualRowLayout.decodedTexts())
     }
-    val seconds = config.clockEnabled && !config.clockSegmentsEnabled &&
+    // As in the status bar, the usual clock is there as well when nothing in the segments is known.
+    val isUsualClock = !config.clockSegmentsEnabled || SegmentTokens.shown(config.clockSegmentText, null, null).segments.isEmpty()
+    val seconds = config.clockEnabled && isUsualClock &&
         (config.clockShowSeconds || SegmentTokens.dateHasSeconds(config.clockPatternStatusBar))
     return if (seconds || texts.any { SegmentTokens.paceOf(it) == SegmentTokens.Pace.SECOND }) 1000L else 3000L
 }
