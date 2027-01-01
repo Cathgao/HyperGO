@@ -108,7 +108,7 @@ internal fun FeatureRow(
         if (feature.isPage) null else SettingCatalog.find(feature.targetPage, title, feature.sectionRes, resources)
     }
     // A switch that waits for another setting would do nothing, so its row only leads to the page.
-    val unavailable = state.unavailable(feature.targetPage)
+    val unavailable = state.unavailable(feature)
         ?: R.string.not_installed.takeIf { entry != null && !state.isInstalled(entry) }
     // The same while another one takes its place or includes it; the page says which.
     val effect = entry?.let { SettingRules.labelOf(it, state.config) }

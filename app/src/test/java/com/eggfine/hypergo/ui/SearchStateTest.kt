@@ -1,9 +1,12 @@
 package com.eggfine.hypergo.ui
 
+import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.AppTheme
 import com.eggfine.hypergo.data.Appearance
+import com.eggfine.hypergo.ui.search.FeatureSearchIndex
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -28,6 +31,15 @@ class SearchStateTest {
     fun `a tab that was chosen during the search stays`() {
         val searching = on(AppTheme.CLASSIC, HyperGoTab.HOME).withSearch()
         assertEquals(HyperGoTab.ABOUT, searching.onTab(HyperGoTab.ABOUT).withoutSearch().selectedTab)
+    }
+
+    @Test
+    fun `what the app itself offers needs no other app`() {
+        val state = HyperGoUiState(installedApps = emptySet())
+        assertEquals(R.string.not_installed, state.unavailable(HyperGoSubPage.UPDATER))
+        val rows = FeatureSearchIndex.allFeatures.associateBy { it.id }
+        for (id in listOf("app_update_search", "app_update_check")) assertNull(id, state.unavailable(rows.getValue(id)))
+        assertEquals(R.string.not_installed, state.unavailable(rows.getValue("page:UPDATER")))
     }
 
     @Test

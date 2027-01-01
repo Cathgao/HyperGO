@@ -28,6 +28,7 @@ import com.eggfine.hypergo.ui.catalog.SettingApps
 import com.eggfine.hypergo.ui.catalog.SettingCatalog
 import com.eggfine.hypergo.ui.catalog.SettingEntry
 import com.eggfine.hypergo.ui.designsystem.HighlightedRow
+import com.eggfine.hypergo.ui.search.SearchableFeature
 import com.eggfine.hypergo.ui.share.ImportDraft
 import com.eggfine.hypergo.ui.share.ShareDraft
 import kotlinx.coroutines.launch
@@ -216,6 +217,10 @@ data class HyperGoUiState(
     }
 
     /** Whether the phone has the app that [entry] works in. */
+    /** The same for a row that leads to [feature]. What is on a tab only has its icon from a page. */
+    @StringRes
+    fun unavailable(feature: SearchableFeature): Int? = if (feature.tab != null) null else unavailable(feature.targetPage)
+
     fun isInstalled(entry: SettingEntry): Boolean = installedApps?.let { SettingApps.isInstalled(entry, it) } ?: true
 
     /** The apps that have to be selected in LSPosed before [page] works; see [SettingApps.notSelected]. */
