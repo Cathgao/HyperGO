@@ -75,10 +75,14 @@ class SettingEntry internal constructor(
     fun title(resources: Resources): String =
         titleArgRes?.let { resources.getString(titleRes, resources.getString(it)) } ?: resources.getString(titleRes)
 
-    fun valueText(resources: Resources, config: ConfigSnapshot): String {
-        val value = label(resources, config)
-        return groupRes?.let { resources.getString(R.string.setting_group_value, resources.getString(it), value) } ?: value
-    }
+    fun valueText(resources: Resources, config: ConfigSnapshot): String = inGroup(resources, label(resources, config))
+
+    /** The same for a setting that goes from how it is in [before] to how it is in [after]. */
+    fun changeText(resources: Resources, before: ConfigSnapshot, after: ConfigSnapshot): String =
+        inGroup(resources, resources.getString(R.string.import_change, label(resources, before), label(resources, after)))
+
+    private fun inGroup(resources: Resources, text: String): String =
+        groupRes?.let { resources.getString(R.string.setting_group_value, resources.getString(it), text) } ?: text
 
     fun isOnPage(target: HyperGoSubPage): Boolean = page == target || target in alsoOn
 

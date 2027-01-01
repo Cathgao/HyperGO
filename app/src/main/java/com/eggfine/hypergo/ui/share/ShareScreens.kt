@@ -251,10 +251,7 @@ fun ImportSettingsPage(
                     isOwn = draft.bigChange != null,
                     onSelect = { selected, _ -> onChange(draft.copy(selected = selected)) }
                 ) { entry ->
-                    val change = stringResource(
-                        R.string.import_change, entry.valueText(resources, draft.current), entry.valueText(resources, draft.imported)
-                    )
-                    SettingRow(entry, change, draft.imported, isOwn = draft.bigChange != null)
+                    SettingRow(entry, entry.changeText(resources, draft.current, draft.imported), draft.imported, isOwn = draft.bigChange != null)
                 }
             }
             if (draft.lights.isNotEmpty()) item(key = "lights") {
