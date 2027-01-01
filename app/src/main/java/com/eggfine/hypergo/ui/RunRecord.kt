@@ -6,6 +6,7 @@ import com.eggfine.hypergo.data.HookReports
 import com.eggfine.hypergo.data.PausedTarget
 import com.eggfine.hypergo.data.ProcessReport
 import com.eggfine.hypergo.data.RestartScope
+import com.eggfine.hypergo.data.missedIn
 import com.eggfine.hypergo.hook.core.HookReport
 import com.eggfine.hypergo.hook.core.HookReport.State
 import com.eggfine.hypergo.ui.catalog.ConfigSnapshot
@@ -36,7 +37,9 @@ class RunRecord(
         val features: List<PageState>,
         val isPaused: Boolean,
         /** Started before HyperGO was updated. */
-        val isOutdated: Boolean
+        val isOutdated: Boolean,
+        /** For the developer, see [missedIn]. */
+        val missed: String = ""
     ) {
         val workingCount: Int get() = features.count { it.state == State.WORKING }
         val problemCount: Int get() = features.count { it.state.isProblem }
@@ -70,6 +73,7 @@ class RunRecord(
                 add("${report.id}, ${report.state.code}, hooks=${report.hooks}")
                 report.errors.forEach { add("${it.where} ×${it.count}\n${it.what}") }
                 if (report.missing.isNotEmpty()) add("not found:\n" + report.missing.joinToString("\n"))
+                if (report.missed.isNotEmpty()) add("not found while running:\n" + report.missed.joinToString("\n"))
             }.joinToString("\n\n")
     }
 
@@ -92,7 +96,8 @@ class RunRecord(
                     packageName = name,
                     features = pageStates(name, processes, config, active),
                     isPaused = name in pausedNames || processes.any { it.isPaused },
-                    isOutdated = processes.any { it.moduleVersion != BuildConfig.VERSION_CODE }
+                    isOutdated = processes.any { it.moduleVersion != BuildConfig.VERSION_CODE },
+                    missed = missedIn(processes)
                 )
             }.sortedWith(compareByDescending<AppRecord> { it.isPaused }.thenByDescending { it.problemCount }.thenByDescending { it.workingCount })
             return RunRecord(

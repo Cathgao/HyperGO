@@ -29,13 +29,13 @@ import com.eggfine.hypergo.hook.core.SystemModulesConfig
 import com.eggfine.hypergo.ui.HomeCategory
 import com.eggfine.hypergo.ui.HyperGoSubPage
 import com.eggfine.hypergo.ui.HyperGoUiState
-import com.eggfine.hypergo.ui.designsystem.HighlightedRow
 import com.eggfine.hypergo.ui.designsystem.HyperGoActionItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoCard
 import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
 import com.eggfine.hypergo.ui.designsystem.HyperGoSearchBar
 import com.eggfine.hypergo.ui.designsystem.LocalAppearance
 import com.eggfine.hypergo.ui.designsystem.LocalUiStyle
+import com.eggfine.hypergo.ui.search.SearchableFeature
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.glass.GlassCard
@@ -53,7 +53,7 @@ fun FeaturesScreen(
     onOpenSearch: () -> Unit,
     onCloseSearch: () -> Unit,
     onOpenSubPage: (HyperGoSubPage) -> Unit,
-    onOpenSubPageAt: (HyperGoSubPage, HighlightedRow) -> Unit,
+    onOpenFeature: (SearchableFeature) -> Unit,
     onUpdateStatusBar: ((StatusBarConfig) -> StatusBarConfig) -> Unit,
     onUpdateSystem: ((SystemModulesConfig) -> SystemModulesConfig) -> Unit
 ) {
@@ -66,7 +66,7 @@ fun FeaturesScreen(
             query = state.searchQuery,
             state = state,
             onOpenPage = onOpenSubPage,
-            onOpenPageAt = onOpenSubPageAt,
+            onOpenFeature = onOpenFeature,
             onUpdateStatusBar = onUpdateStatusBar,
             onUpdateSystem = onUpdateSystem
         )

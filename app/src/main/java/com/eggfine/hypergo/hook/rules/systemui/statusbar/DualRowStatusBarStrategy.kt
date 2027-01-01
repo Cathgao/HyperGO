@@ -522,6 +522,7 @@ private class DualRowBar(
             val content = contentOf[item] ?: continue
             val color = if (content.onStartSide) clock.currentTextColor else batteryColor
             if (view.currentTextColor != color) view.setTextColor(color)
+            if (content.text.hasColorsOnLight) view.backgroundLight = BackgroundLight.of(if (content.onStartSide) clock else battery)
             if (content.inFirstRow) {
                 val visible = island == null || !overlaps(view, island)
                 view.alpha = when {
@@ -730,7 +731,7 @@ private class DualRowBar(
             // A text that had nothing but the weather takes its gap to the next one along.
             view.visibility = if (hasLostAll && item != RowItem.Clock) View.GONE else View.VISIBLE
             view.show(
-                content = SegmentRenderer.build(text, now, locale, battery, weather, scale),
+                content = SegmentRenderer.build(text, now, locale, battery, weather, scale) { view.backgroundLight },
                 lines = text.lineCount,
                 align = text.align,
                 spacing = text.lineSpacing,

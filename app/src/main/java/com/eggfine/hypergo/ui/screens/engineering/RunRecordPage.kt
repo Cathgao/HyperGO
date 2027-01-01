@@ -390,6 +390,14 @@ private fun AppDetails(app: RunRecord.AppRecord, onSelect: (RunRecord.PageState)
                 onClick = { onSelect(feature) }
             )
         }
+        if (app.missed.isNotEmpty()) {
+            PageText(
+                stringResource(R.string.run_missed),
+                LocalHyperGoColors.current.secondaryText, 14.sp,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp)
+            )
+            CodeText(app.missed, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+        }
     }
     if (app.packageName != SYSTEM) HyperGoDialogButton(
         text = stringResource(R.string.run_restart_app, appName(app.packageName)),

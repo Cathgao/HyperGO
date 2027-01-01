@@ -52,6 +52,12 @@ data class FusedIconStyle(
     val chargingColor: Int? = 0x30D158,
     val saverColor: Int? = 0xFFB03A,
     val performanceColor: Int? = null,
+    /** Used instead of the colours above on a light background; `null` for the same everywhere. */
+    val colorOnLight: Int? = null,
+    val lowOnLight: Int? = null,
+    val chargingOnLight: Int? = null,
+    val saverOnLight: Int? = null,
+    val performanceOnLight: Int? = null,
     /** Percent of opacity of whatever is not reached. */
     val dim: Int = 30
 ) {
@@ -71,16 +77,23 @@ data class FusedIconStyle(
         get() = listOf(top, bottom).any { it == FusedSlot.SIM1 || it == FusedSlot.SIM2 || it == FusedSlot.BOTH } ||
             edge == FusedLine.SIGNAL || (shape == FusedShape.DOUBLE && inner == FusedLine.SIGNAL)
 
-    /** Keep charging and battery warnings visible when more than one mode is active. */
-    internal fun edgeColor(state: FusedIconState, ink: Int): Int {
-        val rgb = when {
-            state.isCharging && chargingColor != null -> chargingColor
-            state.level <= 20 && lowColor != null -> lowColor
-            state.isSaving && saverColor != null -> saverColor
-            state.isPerformanceMode && performanceColor != null -> performanceColor
-            else -> color
+    val hasColorsOnLight: Boolean
+        get() = listOf(colorOnLight, lowOnLight, chargingOnLight, saverOnLight, performanceOnLight).any { it != null }
+
+    /**
+     * Keep charging and battery warnings visible when more than one mode is active.
+     *
+     * @param light how light the background is, see [colorOn]
+     */
+    internal fun edgeColor(state: FusedIconState, ink: Int, light: Float = 0f): Int {
+        val (rgb, onLight) = when {
+            state.isCharging && chargingColor != null -> chargingColor to chargingOnLight
+            state.level <= 20 && lowColor != null -> lowColor to lowOnLight
+            state.isSaving && saverColor != null -> saverColor to saverOnLight
+            state.isPerformanceMode && performanceColor != null -> performanceColor to performanceOnLight
+            else -> color to colorOnLight
         }
-        return rgb?.or(0xFF000000.toInt()) ?: ink
+        return rgb?.let { colorOn(light, it, onLight) or 0xFF000000.toInt() } ?: ink
     }
 
     fun encode(): String = JSONObject().apply {
@@ -102,6 +115,12 @@ data class FusedIconStyle(
         put("charging", hex(chargingColor))
         put("saver", hex(saverColor))
         put("performance", hex(performanceColor))
+        // Older versions leave these out, so only what is used is there.
+        colorOnLight?.let { put("colorOnLight", hex(it)) }
+        lowOnLight?.let { put("lowOnLight", hex(it)) }
+        chargingOnLight?.let { put("chargingOnLight", hex(it)) }
+        saverOnLight?.let { put("saverOnLight", hex(it)) }
+        performanceOnLight?.let { put("performanceOnLight", hex(it)) }
         put("dim", dim)
     }.toString()
 
@@ -159,6 +178,11 @@ data class FusedIconStyle(
                 chargingColor = color("charging", usual.chargingColor),
                 saverColor = color("saver", usual.saverColor),
                 performanceColor = color("performance", usual.performanceColor),
+                colorOnLight = color("colorOnLight", null),
+                lowOnLight = color("lowOnLight", null),
+                chargingOnLight = color("chargingOnLight", null),
+                saverOnLight = color("saverOnLight", null),
+                performanceOnLight = color("performanceOnLight", null),
                 dim = number("dim", usual.dim, DIM)
             )
         } catch (_: JSONException) {
@@ -243,11 +267,17 @@ class FusedIconPainter {
             if (value != null && text.typeface !== value) text.typeface = value
         }
 
-    /** @param flow how far the light that runs along the edge while charging has come, or below 0 for none */
-    fun draw(canvas: Canvas, centerX: Float, centerY: Float, height: Float, style: FusedIconStyle, state: FusedIconState, ink: Int, flow: Float = -1f) {
+    /**
+     * @param flow how far the light that runs along the edge while charging has come, or below 0 for none
+     * @param light how light the background is, see [colorOn]
+     */
+    fun draw(
+        canvas: Canvas, centerX: Float, centerY: Float, height: Float, style: FusedIconStyle, state: FusedIconState, ink: Int,
+        flow: Float = -1f, light: Float = 0f
+    ) {
         val count = canvas.save()
         canvas.translate(centerX, centerY)
-        Drawing(canvas, height, style, state, ink).run {
+        Drawing(canvas, height, style, state, ink, light).run {
             edge(flow)
             slot(top, isTop = true)
             slot(bottom, isTop = false)
@@ -261,7 +291,8 @@ class FusedIconPainter {
         val h: Float,
         val style: FusedIconStyle,
         val state: FusedIconState,
-        val ink: Int
+        val ink: Int,
+        val light: Float
     ) {
         val stroke = h * style.stroke / 100f
         val sims = listOfNotNull(state.sim1, state.sim2)
@@ -304,7 +335,7 @@ class FusedIconPainter {
             }.filter { it.second > it.first }
             val total = parts.sumOf { (it.second - it.first).toDouble() }.toFloat()
 
-            val color = style.edgeColor(state, ink)
+            val color = style.edgeColor(state, ink, light)
             line.strokeWidth = stroke
             var left = total * fractionOf(style.edge)
             for ((start, end) in parts) {

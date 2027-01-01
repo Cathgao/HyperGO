@@ -4,6 +4,7 @@ import com.eggfine.hypergo.alive.AliveDesign
 import com.eggfine.hypergo.data.BackupContent
 import com.eggfine.hypergo.data.CustomLight
 import com.eggfine.hypergo.hook.core.FusedIconStyle
+import com.eggfine.hypergo.hook.core.KeyTrigger
 import com.eggfine.hypergo.hook.core.MobileTypeFontStyle
 import com.eggfine.hypergo.hook.core.MyDeviceConfig
 import com.eggfine.hypergo.hook.core.SignalIconStyle
@@ -129,7 +130,7 @@ object Sharing {
     /** Include the other app preferences only when they would actually change local storage. */
     fun preview(backup: BackupContent, current: ConfigSnapshot, local: Map<String, Any?> = emptyMap(), aliveDiffers: Boolean = false): ImportDraft {
         val own = current.toValues()
-        val values = upgraded(backup.values)
+        val values = upgraded(KeyTrigger.withStatusBarTexts(backup.values))
         val imported = configOf(own + values.filterKeys { it in own }).keepFilesOf(current)
         val changes = SettingCatalog.backupEntries.filter { it.differs(current, imported) }
         val others = values.filter { (key, value) -> key !in own && local[key] != value }

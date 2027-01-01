@@ -130,6 +130,7 @@ class HookRouter {
         classLoader: ClassLoader,
         config: HookConfigStore
     ) {
+        HookReport.know(matched)
         for (strategy in matched) {
             if (!strategy.isEnabled(config)) {
                 if (!strategy.isInternal) HookReport.setState(strategy.id, HookReport.State.OFF)

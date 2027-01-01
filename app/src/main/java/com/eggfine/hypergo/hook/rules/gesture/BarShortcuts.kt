@@ -12,11 +12,16 @@ import android.view.ViewConfiguration
 import com.eggfine.hypergo.hook.core.HookConfigStore
 import com.eggfine.hypergo.hook.core.HookLogger
 import com.eggfine.hypergo.hook.core.KeyAction
+import com.eggfine.hypergo.hook.core.KeyPlace
+import com.eggfine.hypergo.hook.core.KeyShortcut
 import com.eggfine.hypergo.hook.core.KeyTrigger
 import com.eggfine.hypergo.hook.core.ReflectHelper
 import io.github.libxposed.api.XposedModule
 import java.lang.ref.WeakReference
 import kotlin.math.min
+
+/** Does what SystemUI can do by itself, and asks `system_server` for the rest. */
+internal typealias PerformAction = (XposedModule, Context, KeyTrigger, KeyShortcut) -> Unit
 
 /**
  * The actions the user has given to the gesture bar of the system. While mBack is on, tapping and holding are its own,
@@ -25,7 +30,7 @@ import kotlin.math.min
 internal class BarShortcuts(
     private val module: XposedModule,
     private val config: HookConfigStore,
-    private val goBack: (Context) -> Unit
+    private val perform: PerformAction
 ) {
     private val handler = Handler(Looper.getMainLooper())
     private lateinit var loader: ClassLoader
@@ -34,7 +39,7 @@ internal class BarShortcuts(
     private var bar = WeakReference<View>(null)
     private var downTime = -1L
     private val location = IntArray(2)
-    private val timeout = Runnable { gesture?.timeout(SystemClock.uptimeMillis())?.let(::perform) }
+    private val timeout = Runnable { gesture?.timeout(SystemClock.uptimeMillis())?.let(::act) }
 
     fun install(loader: ClassLoader) {
         this.loader = loader
@@ -48,7 +53,7 @@ internal class BarShortcuts(
         val nav = system.gestureNav
         if (!config.moduleEnabled || nav.gestureBarHidden) return emptySet()
         return KeyTrigger.entries.filterTo(HashSet()) { trigger ->
-            !trigger.isAiKey && nav.shortcut(trigger).isSet && if (trigger == KeyTrigger.BAR_SWIPE_DOWN) {
+            trigger.place == KeyPlace.GESTURE_BAR && nav.shortcut(trigger).isSet && if (trigger == KeyTrigger.BAR_SWIPE_DOWN) {
                 !system.oneHanded.enabled && !system.flyme.hover
             } else {
                 !nav.mBackEnabled
@@ -77,7 +82,7 @@ internal class BarShortcuts(
             downTime = -1L
             val view = barUnder(event) ?: return run {
                 handler.removeCallbacks(timeout)
-                gesture?.leave()?.let(::perform)
+                gesture?.leave()?.let(::act)
             }
             val gesture = gesture ?: BarGesture(
                 slop = ViewConfiguration.get(view.context).scaledTouchSlop.toFloat(),
@@ -86,7 +91,7 @@ internal class BarShortcuts(
             bar = WeakReference(view)
             downTime = event.downTime
             val wanted = wanted()
-            gesture.down(event.rawX, event.rawY, event.eventTime, wanted)?.let(::perform)
+            gesture.down(event.rawX, event.rawY, event.eventTime, wanted)?.let(::act)
             if (KeyTrigger.BAR_TAP in wanted || KeyTrigger.BAR_DOUBLE_TAP in wanted) BarTouches.keep()
             schedule(gesture)
             return
@@ -99,7 +104,7 @@ internal class BarShortcuts(
             else -> null.also { gesture.cancel() }
         }
         schedule(gesture)
-        result?.let(::perform)
+        result?.let(::act)
     }
 
     private fun schedule(gesture: BarGesture) {
@@ -121,7 +126,7 @@ internal class BarShortcuts(
         return view.takeIf { event.rawX in middle - half..middle + half && event.rawY in top..bottom && GestureBars.canAct(it) }
     }
 
-    private fun perform(trigger: KeyTrigger) {
+    private fun act(trigger: KeyTrigger) {
         val view = bar.get() ?: return
         // Nobody else may take the rest of this touch for something of its own.
         if (trigger == KeyTrigger.BAR_HOLD || trigger == KeyTrigger.BAR_SWIPE_DOWN) {
@@ -134,7 +139,7 @@ internal class BarShortcuts(
             if (trigger == KeyTrigger.BAR_HOLD) HapticFeedbackConstants.LONG_PRESS else HapticFeedbackConstants.VIRTUAL_KEY
         )
         // SystemUI knows its own way back, also with a keyboard on the screen.
-        if (shortcut.action == KeyAction.BACK) goBack(view.context)
+        if (shortcut.action == KeyAction.BACK) perform(module, view.context, trigger, shortcut)
         else if (!KeyActions.request(trigger)) HookLogger.warn(module, "key_action_refused", "trigger=$trigger")
     }
 

@@ -39,6 +39,7 @@
     <string name="search_kw_bat_hide_chg" formatted="false">charge éclair foudre batterie icône symbole pourcentage % eclair icone</string>
     <string name="search_kw_bat_detail">température courant puissance consommation watts w ma charge informations infos batterie temps réel direct détails temperature reel details</string>
     <string name="search_kw_battery_info_position">infos matériel température emplacement gauche droite de la batterie à côté horloge materiel temperature cote</string>
+    <string name="search_kw_battery_info_before_icon">infos matériel température emplacement position icônes entre l’affichage et la batterie à côté signal wi-fi materiel temperature icones cote</string>
     <string name="search_kw_netspeed_en">débit réseau vitesse connexion internet une ligne deux lignes envoi réception séparé intervalle actualisation unité flèche triangle kb mb ko mo debit reseau reception separe unite fleche</string>
     <string name="search_kw_netspeed_autohide">masquer débit réseau vitesse faible seuil lent inactif cacher debit reseau</string>
     <string name="search_kw_notif_max_icons">notification icônes limite nombre maximum plus notifications replier point icones</string>
@@ -50,7 +51,7 @@
     <string name="search_kw_island_wl">hyperisland dynamic island notification focus liste blanche autorisation toute appli application super île ile notifications</string>
     <string name="search_kw_island_media_mw">îlot multimédia musique média island tirer bas fenêtre flottante liste blanche autorisation ilot multimedia media fenetre l’îlot</string>
     <string name="search_kw_island_hide_toast">toast état strongtoast bulle haut message bloquer popup pop-up masquer etat toasts</string>
-    <string name="search_kw_sb_tap_gesture">barre état geste appui double toucher tapoter verrouiller éteindre écran capture fenêtre flottante xiaoai taplus reconnaissance revenir haut défilement etat eteindre ecran fenetre defilement</string>
+    <string name="search_kw_sb_tap_gesture">barre état geste appui double toucher tapoter verrouiller éteindre écran capture fenêtre flottante xiaoai reconnaissance revenir haut défilement etat eteindre ecran fenetre defilement lampe appareil photo application commande</string>
     <string name="search_kw_sb_region_sampling">échantillonnage zone inverser couleur barre état texte noir blanc echantillonnage etat adaptatif clair/sombre</string>
     <string name="search_kw_isl4_bridge_progress">hyperisland 4.0 live updates notification direct temps réel progression livraison repas vtc taxi course téléchargement super island reel telechargement état tierces</string>
     <string name="search_kw_isl4_ai_focus">notification focus résumé ia ai liste blanche autorisation miui.notification resume Débloquer</string>
@@ -252,6 +253,17 @@
     <string name="search_kw_eng_scope_hot">portées portée scope synchronisation api102 rechargement chaud hot reload redémarrage rapide portees portee redemarrage ordinaires</string>
     <string name="search_kw_eng_diag">mode sans échec disjoncteur fusible journal logs logcat lspd cache réflexion inspecteur clés terminal root rapport diagnostic echec reflexion cles applis hôtes</string>
     <string name="search_kw_run_debug_log">journal erreur plantage rapport export</string>
+    <string name="search_kw_app_interface_style">thème apparence style verre classique material miuix de l’application</string>
+    <string name="search_kw_app_light_effect">arrière-plan lueur aurore effet atelier de lumière couleurs personnalisé apparence</string>
+    <string name="search_kw_app_color_mode">mode sombre mode clair nuit noir blanc jour système</string>
+    <string name="search_kw_app_language">langue traduction français anglais chinois arabe allemand japonais coréen english</string>
+    <string name="search_kw_app_predictive_back">geste retour prédictif animation balayage aperçu</string>
+    <string name="search_kw_app_enable">pause arrêter désactiver interrupteur principal module tout</string>
+    <string name="search_kw_app_update_check">nouvelle version mise à niveau télécharger installer automatique github</string>
+    <string name="search_kw_app_backup">sauvegarder restaurer restauration enregistrer fichier exporter importer code transférer nouveau téléphone</string>
+    <string name="search_kw_app_reset">rétablir valeurs par défaut effacer tout recommencer</string>
+    <string name="search_kw_app_feedback">bug problème retour contact aide groupe développeur demande à propos</string>
+    <string name="search_kw_app_framework">lsposed xposed framework api version actif inactif activer module</string>
     <string name="search_kw_sec_na_ads">assistant réseau pubs publicités bannière popup itinérance sécurité network assistant</string>
     <string name="search_kw_sec_na_offline">assistant réseau hors ligne données forfait facture correction automatique contrôle rapide offline</string>
     <string name="search_kw_ncc_cc_5g_toggle">5g données mobiles panneau détails centre de contrôle tuile bouton cellular fiveg</string>
@@ -259,14 +271,14 @@
     <string name="search_kw_eng_dexkit_rebuild">dexkit recréer reconstruire cache vider génération epoch recreer generation diagnostic</string>
     <string name="search_kw_eng_native_home_probe">zéro sans dex lanceur natif native sonde hypergo_native_probe disjoncteur zero complet diagnostic</string>
     <string name="search_kw_eng_native_home_fuse_clear">lanceur disjoncteur fusible hypergo_native_fuse réarmer réinitialiser correctif rearmer reinitialiser natif diagnostic</string>
-    <string name="search_kw_mback">mBack Flyme Meizu barre de navigation retour appui long accueil</string>
+    <string name="search_kw_mback">mBack Flyme Meizu barre de navigation retour appui long accueil lampe appareil photo application commande</string>
     <string name="search_kw_flyme">Flyme Meizu fenêtres index coins</string>
     <string name="search_kw_flyme_windows">Flyme fenêtre flottante mini bord taille coins</string>
     <string name="search_kw_alive">flyme fond animé planète visage bulles musique fleur photo texte écran verrouillé personnaliser couleurs créer hasard quotidien automatique partager importer photo texte police</string>
     <string name="search_kw_flyme_icons">icône thème écran d’accueil classique icon</string>
     <string name="search_kw_flyme_rings">sonnerie appel vibration haptique son ringtone</string>
     <string name="search_kw_flyme_tones">notification son SMS message e-mail agenda vibration haptique Meizu</string>
-    <string name="search_kw_bar_shortcuts">barre de gestes action lampe appareil photo application commande shell appui</string>
+    <string name="search_kw_bar_shortcuts">barre de gestes action lampe appareil photo application commande shell appui fenêtre flottante fenetre</string>
     <string name="search_kw_ai_key">touche ia bouton action lampe appareil photo application commande</string>
     <string name="search_kw_mobile_hide_on_wifi">wifi masquer automatiquement signal sim icône</string>
     <string name="search_kw_mobile_real_signal_level">réel force signal niveau barres aosp rsrp 5g 4g</string>

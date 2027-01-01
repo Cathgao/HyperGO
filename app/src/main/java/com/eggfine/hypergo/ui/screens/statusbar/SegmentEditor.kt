@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import com.eggfine.hypergo.ui.catalog.half
 import com.eggfine.hypergo.ui.catalog.tens
 import com.eggfine.hypergo.ui.designsystem.WhileVisible
+import com.eggfine.hypergo.HyperGoApp
 import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.AppLanguage
 import com.eggfine.hypergo.data.UiStyle
@@ -54,8 +55,8 @@ import com.eggfine.hypergo.hook.core.SegmentText
 import com.eggfine.hypergo.hook.core.SegmentTokens
 import com.eggfine.hypergo.hook.core.TextSegment
 import com.eggfine.hypergo.ui.designsystem.HyperGoActionItem
+import com.eggfine.hypergo.ui.designsystem.HyperGoBackgroundColorItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoBottomSheet
-import com.eggfine.hypergo.ui.designsystem.HyperGoColorItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoDialogButton
 import com.eggfine.hypergo.ui.designsystem.HyperGoDialogTextField
 import com.eggfine.hypergo.ui.designsystem.HyperGoDivider
@@ -65,6 +66,7 @@ import com.eggfine.hypergo.ui.designsystem.HyperGoSliderItem
 import com.eggfine.hypergo.ui.designsystem.HyperGoSwitchItem
 import com.eggfine.hypergo.ui.designsystem.LocalHyperGoColors
 import com.eggfine.hypergo.ui.designsystem.LocalHyperGoFeedback
+import com.eggfine.hypergo.ui.designsystem.LocalReplaceWithUndo
 import com.eggfine.hypergo.ui.designsystem.LocalUiStyle
 import com.eggfine.hypergo.ui.preview.SegmentTextPreview
 import com.eggfine.hypergo.ui.preview.sampleWeather
@@ -101,6 +103,7 @@ fun SegmentTextEditor(code: String, onCodeChange: (String) -> Unit) {
         editing = index
     }
 
+    val replace = LocalReplaceWithUndo.current
     val now = rememberNow(if (SegmentTokens.paceOf(text) == SegmentTokens.Pace.SECOND) 1000L else 3000L)
     TextPreviewBox(text, now)
 
@@ -198,7 +201,9 @@ fun SegmentTextEditor(code: String, onCodeChange: (String) -> Unit) {
                 onDelete = {
                     editing = null
                     hasUnsavedText = false
-                    update(text.copy(segments = text.segments.filterIndexed { i, _ -> i != shown }))
+                    replace(HyperGoApp.str(R.string.item_removed, segment.text.ifBlank { HyperGoApp.str(R.string.segment_empty) })) {
+                        update(text.copy(segments = text.segments.filterIndexed { i, _ -> i != shown }))
+                    }
                 }
             )
         }
@@ -211,7 +216,7 @@ fun SegmentTextEditor(code: String, onCodeChange: (String) -> Unit) {
     ) {
         CodeEditor(code) {
             showCode = false
-            onCodeChange(it)
+            replace(HyperGoApp.str(R.string.item_replaced, HyperGoApp.str(R.string.segment_code))) { onCodeChange(it) }
         }
     }
 }
@@ -316,33 +321,39 @@ private fun SegmentSettings(
             title = stringResource(R.string.segment_own_color),
             summary = stringResource(R.string.segment_own_color_summary),
             checked = segment.color != null,
-            onCheckedChange = { on -> onChange(segment.copy(color = if (on) SegmentCodec.parseColor(DEFAULT_TEXT_COLOR) else null)) }
+            onCheckedChange = { on -> onChange(segment.copy(color = if (on) SegmentCodec.parseColor(DEFAULT_TEXT_COLOR) else null, colorOnLight = null)) }
         )
         segment.color?.let { color ->
             HyperGoDivider()
-            HyperGoColorItem(
+            HyperGoBackgroundColorItem(
                 title = stringResource(R.string.segment_color),
                 value = colorCode(color),
-                defaultValue = DEFAULT_TEXT_COLOR,
-                onValueConfirm = { code -> SegmentCodec.parseColor(code)?.let { onChange(segment.copy(color = it)) } }
-            )
+                onLight = segment.colorOnLight?.let(::colorCode),
+                defaultValue = DEFAULT_TEXT_COLOR
+            ) { code, light ->
+                SegmentCodec.parseColor(code)?.let { onChange(segment.copy(color = it, colorOnLight = light?.let(SegmentCodec::parseColor))) }
+            }
         }
         HyperGoDivider()
         HyperGoSwitchItem(
             title = stringResource(R.string.segment_background),
             checked = segment.backgroundColor != null,
             onCheckedChange = { on ->
-                onChange(segment.copy(backgroundColor = if (on) SegmentCodec.parseColor(DEFAULT_BACKGROUND_COLOR) else null))
+                onChange(segment.copy(backgroundColor = if (on) SegmentCodec.parseColor(DEFAULT_BACKGROUND_COLOR) else null, backgroundOnLight = null))
             }
         )
         segment.backgroundColor?.let { color ->
             HyperGoDivider()
-            HyperGoColorItem(
+            HyperGoBackgroundColorItem(
                 title = stringResource(R.string.segment_background_color),
                 value = colorCode(color),
-                defaultValue = DEFAULT_BACKGROUND_COLOR,
-                onValueConfirm = { code -> SegmentCodec.parseColor(code)?.let { onChange(segment.copy(backgroundColor = it)) } }
-            )
+                onLight = segment.backgroundOnLight?.let(::colorCode),
+                defaultValue = DEFAULT_BACKGROUND_COLOR
+            ) { code, light ->
+                SegmentCodec.parseColor(code)?.let {
+                    onChange(segment.copy(backgroundColor = it, backgroundOnLight = light?.let(SegmentCodec::parseColor)))
+                }
+            }
             HyperGoDivider()
             DpSlider(R.string.segment_corner, segment.cornerDp, TextSegment.CORNER_RANGE, TextSegment.DEFAULT_CORNER_DP) {
                 onChange(segment.copy(cornerDp = it))
@@ -538,17 +549,24 @@ private fun errorText(error: SegmentError): String = stringResource(
 internal fun TextPreviewBox(text: SegmentText, nowMillis: Long) {
     val colors = LocalHyperGoColors.current
     val typeface = remember { Typeface.create(Typeface.DEFAULT, 560, false) }
-    Box(
+    // With colours for both, both have to be seen to choose them.
+    val looks = if (text.hasColorsOnLight) listOf(Color.White to Color(0xFF1D1F23), Color(0xFF101216) to Color.White)
+    else listOf(colors.elevatedSurface to colors.primaryText)
+    Column(
         Modifier
-            .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 10.dp)
             .clip(RoundedCornerShape(12.dp))
-            .background(colors.elevatedSurface)
-            .heightIn(min = 64.dp)
-            .padding(12.dp),
-        contentAlignment = Alignment.Center
     ) {
-        SegmentTextPreview(text, nowMillis, colors.primaryText, PREVIEW_SCALE, typeface)
+        for ((background, ink) in looks) Box(
+            Modifier
+                .fillMaxWidth()
+                .background(background)
+                .heightIn(min = if (looks.size > 1) 48.dp else 64.dp)
+                .padding(if (looks.size > 1) 8.dp else 12.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            SegmentTextPreview(text, nowMillis, ink, PREVIEW_SCALE, typeface)
+        }
     }
 }
 
@@ -581,7 +599,7 @@ internal fun rememberRendered(text: String, now: Long): String {
 private fun segmentSummary(segment: TextSegment, isLast: Boolean): String? = listOfNotNull(
     segment.sizeSp.takeIf { it > 0f }?.let { "${half(it)} sp" },
     segment.weight.takeIf { it > 0 }?.toString(),
-    segment.color?.let(::colorCode),
+    segment.color?.let { listOfNotNull(it, segment.colorOnLight).joinToString(" / ", transform = ::colorCode) },
     stringResource(R.string.segment_line_break).takeIf { segment.lineBreak && !isLast }
 ).joinToString(stringResource(R.string.list_separator)).ifEmpty { null }
 

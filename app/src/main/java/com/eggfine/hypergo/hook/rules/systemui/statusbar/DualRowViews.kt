@@ -83,6 +83,14 @@ internal object DualRowHosts {
 internal class StatusBarTextView(context: Context) : TextView(context) {
     var contentKey: Any? = null
 
+    /** See [BackgroundLight]. */
+    var backgroundLight = 0f
+        set(value) {
+            if (field == value) return
+            field = value
+            invalidate()
+        }
+
     init {
         includeFontPadding = false
         gravity = Gravity.CENTER_VERTICAL

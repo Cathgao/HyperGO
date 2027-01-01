@@ -59,12 +59,16 @@ internal fun configOf(values: Map<String, Any>): ConfigSnapshot = MapPreferences
 }
 
 /** What older versions stored under keys that are only read now. */
-private val OLDER: Map<String, Any> = mapOf(PrefKeys.CENTER_SHADE_CLOCK_SCALE to 1f)
+private val OLDER: Map<String, Any> = mapOf(PrefKeys.BATTERY_DETAIL_ICONS_AFTER to 0, PrefKeys.CENTER_SHADE_CLOCK_SCALE to 1f)
 
 /** [values] of an older version under the keys of today. The own settings have those as well, and would win over the older ones. */
 internal fun upgraded(values: Map<String, Any>): Map<String, Any> {
-    if (PrefKeys.CENTER_SHADE_CLOCK_SCALE !in values) return values
-    return values - OLDER.keys + (PrefKeys.SHADE_CLOCK_SCALE to configOf(values).statusBar.centerShadeClockScale)
+    if (OLDER.keys.none { it in values }) return values
+    val read = configOf(values).statusBar
+    var result = values - OLDER.keys
+    if (PrefKeys.BATTERY_DETAIL_ICONS_AFTER in values) result = result + (PrefKeys.BATTERY_DETAIL_BEFORE_ICON to read.batteryDetailBeforeIcon)
+    if (PrefKeys.CENTER_SHADE_CLOCK_SCALE in values) result = result + (PrefKeys.SHADE_CLOCK_SCALE to read.centerShadeClockScale)
+    return result
 }
 
 /**
