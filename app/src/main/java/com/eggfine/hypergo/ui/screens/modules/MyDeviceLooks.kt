@@ -308,14 +308,14 @@ internal fun LiveValues(onAdd: (String) -> Unit) {
     }
 }
 
-/** [text] with its live values filled in. */
+/** [text] with its live values filled in. [currentRatio] is the setting for the unit of the current. */
 @Composable
-internal fun rememberTokens(text: String): String {
+internal fun rememberTokens(text: String, currentRatio: Int): String {
     val context = LocalContext.current
     if (!DeviceTokens.hasTokens(text)) return text
-    val value by produceState(DeviceTokens.render(context, text), text) {
+    val value by produceState(DeviceTokens.render(context, text, currentRatio), text, currentRatio) {
         while (true) {
-            this.value = DeviceTokens.render(context, text)
+            this.value = DeviceTokens.render(context, text, currentRatio)
             delay(3000)
         }
     }

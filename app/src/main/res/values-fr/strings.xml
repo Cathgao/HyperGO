@@ -787,6 +787,7 @@
     <string name="reverse_order">Inverser l’ordre</string>
     <string name="always_show_current_as_positive">Toujours afficher un courant positif</string>
     <string name="current_scale_correction">Conversion de la valeur du courant</string>
+    <string name="current_scale_correction_summary">S’applique au courant et à la puissance dans les infos matériel, les textes personnalisés et la page « Mon appareil ». Si la puissance est manifestement fausse, choisissez l’unité ici</string>
     <string name="auto_detect">Détection auto</string>
     <string name="current_scale_raw">Valeur brute (mA)</string>
     <string name="current_scale_microamp">÷1000 (μA)</string>

@@ -568,10 +568,6 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
             }
             switch(R.string.reverse_order, { batteryDetailReverse }, { copy(batteryDetailReverse = it) })
             switch(R.string.always_show_current_as_positive, { batteryDetailPositiveCurrent }, { copy(batteryDetailPositiveCurrent = it) })
-            choice(
-                R.string.current_scale_correction, { batteryDetailCurrentRatio }, { copy(batteryDetailCurrentRatio = it) },
-                R.string.auto_detect, R.string.current_scale_raw, R.string.current_scale_microamp
-            )
             switch(R.string.show_temperature_decimals, { batteryDetailDecimalTemp }, { copy(batteryDetailDecimalTemp = it) })
             switch(R.string.hide_units, { batteryDetailHideUnit }, { copy(batteryDetailHideUnit = it) })
             switch(R.string.bold_text, { batteryDetailBold }, { copy(batteryDetailBold = it) })
@@ -581,6 +577,10 @@ private fun MutableList<SettingEntry>.statusBarEntries() {
             }
             entry(R.string.font_size, { batteryDetailTextSizeSp }, { copy(batteryDetailTextSizeSp = it) }) { spOrDefault(it, 1f) }
         }
+        choice(
+            R.string.current_scale_correction, { batteryDetailCurrentRatio }, { copy(batteryDetailCurrentRatio = it) },
+            R.string.auto_detect, R.string.current_scale_raw, R.string.current_scale_microamp
+        )
     }
 
     statusBar(HyperGoSubPage.NET_SPEED) {

@@ -787,6 +787,7 @@
     <string name="reverse_order">Umgekehrte Reihenfolge</string>
     <string name="always_show_current_as_positive">Stromstärke immer positiv anzeigen</string>
     <string name="current_scale_correction">Umrechnung der Stromstärke</string>
+    <string name="current_scale_correction_summary">Gilt für Stromstärke und Leistung in den Hardwareinfos, in eigenen Texten und auf der Seite „Mein Gerät“. Ist die Leistung offensichtlich falsch, hier die Einheit wählen</string>
     <string name="auto_detect">Automatisch</string>
     <string name="current_scale_raw">Rohwert (mA)</string>
     <string name="current_scale_microamp">÷1000 (μA)</string>

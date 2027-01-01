@@ -17,16 +17,16 @@ class BatteryTextTest {
         else -> if (abs(rawNow) > 20_000) rawNow / 1000.0f else rawNow.toFloat()
     }
 
-    private fun milliampsOfToken(raw: Int) = if (abs(raw) > 20_000) raw / 1000f else raw.toFloat()
+    /** As the first reading of all. */
+    private fun first(raw: Int) = BatteryCurrent(raw, CurrentUnit().isMicro(raw, isUnplugged = true, now = 0))
 
     @Test
-    fun `the current is what it was for every reading and every setting`() {
-        for (raw in readings) {
-            for (ratio in -1..3) assertEquals(milliampsOfHook(raw, ratio), BatteryText.milliamps(raw, ratio), 0f)
-            assertEquals(milliampsOfToken(raw), BatteryText.milliamps(raw), 0f)
+    fun `the first current is what it was for every reading and every setting`() {
+        for (raw in readings) if (raw != Int.MIN_VALUE) {
+            for (ratio in -1..3) assertEquals(milliampsOfHook(raw, ratio), first(raw).milliamps(ratio), 0f)
         }
-        assertEquals(3456f, BatteryText.milliamps(3_456_000), 0f)
-        assertEquals(-320f, BatteryText.milliamps(-320), 0f)
+        assertEquals(3456f, first(3_456_000).milliamps(0), 0f)
+        assertEquals(-320f, first(-320).milliamps(0), 0f)
     }
 
     @Test
@@ -40,7 +40,7 @@ class BatteryTextTest {
     }
 
     private fun valuesOfHook(rawNow: Int, volts: Float, tempC: Float?, sb: StatusBarConfig, locale: Locale): List<String> {
-        val currentMa = BatteryText.milliamps(rawNow, sb.batteryDetailCurrentRatio)
+        val currentMa = milliampsOfHook(rawNow, sb.batteryDetailCurrentRatio)
         val displayMa = if (sb.batteryDetailPositiveCurrent) abs(currentMa) else currentMa
         val watts = BatteryText.watts(currentMa, volts)
         val parts = mutableListOf<String>()
@@ -76,16 +76,16 @@ class BatteryTextTest {
     fun `the values are what they were where the phone reports the current`() {
         for (config in choices) for (locale in listOf(Locale.US, Locale.GERMANY)) for (temperature in listOf(null, 38.74f, -3.2f)) {
             for (raw in listOf(0, 1, -320, 20_000, 20_001, -3_456_000, Int.MAX_VALUE, Int.MIN_VALUE + 1)) {
-                val reported = BatteryText.reported(raw)
+                val reported = BatteryCurrent.reported(raw)
                 assertEquals(raw, reported)
                 assertEquals(
                     valuesOfHook(raw, 4.321f, temperature, config, locale),
-                    BatteryText.values(config, reported, 4.321f, temperature, locale)
+                    BatteryText.values(config, first(reported!!), 4.321f, temperature, locale)
                 )
             }
         }
         val all = StatusBarConfig(batteryDetailShowTemp = true, batteryDetailShowCurrent = true, batteryDetailShowPower = true)
-        assertEquals(listOf("3456mA", "14.9W", "38.7℃"), BatteryText.values(all, -3_456_000, 4.321f, 38.74f, Locale.US))
+        assertEquals(listOf("3456mA", "14.9W", "38.7℃"), BatteryText.values(all, first(-3_456_000), 4.321f, 38.74f, Locale.US))
     }
 
     @Test
@@ -93,13 +93,13 @@ class BatteryTextTest {
         val before = StatusBarConfig(batteryDetailPositiveCurrent = false)
         assertEquals("-2147483648mA", valuesOfHook(Int.MIN_VALUE, 4.321f, null, before, Locale.US).first())
         for (answer in listOf(Int.MIN_VALUE, null)) {
-            val reported = BatteryText.reported(answer)
+            val reported = BatteryCurrent.reported(answer)
             assertNull(reported)
             for (config in choices) {
                 val temperatureOnly = config.copy(batteryDetailShowCurrent = false, batteryDetailShowPower = false)
                 assertEquals(
-                    BatteryText.values(temperatureOnly, -320, 4.321f, 38.74f, Locale.US),
-                    BatteryText.values(config, reported, 4.321f, 38.74f, Locale.US)
+                    BatteryText.values(temperatureOnly, first(-320), 4.321f, 38.74f, Locale.US),
+                    BatteryText.values(config, null, 4.321f, 38.74f, Locale.US)
                 )
             }
         }
@@ -109,8 +109,8 @@ class BatteryTextTest {
     fun `a temperature that cannot be read is left out`() {
         for (config in choices) for (temperature in listOf(null, Float.NaN, Float.POSITIVE_INFINITY)) {
             assertEquals(
-                BatteryText.values(config.copy(batteryDetailShowTemp = false), -320, 4.321f, 38.74f, Locale.US),
-                BatteryText.values(config, -320, 4.321f, temperature, Locale.US)
+                BatteryText.values(config.copy(batteryDetailShowTemp = false), first(-320), 4.321f, 38.74f, Locale.US),
+                BatteryText.values(config, first(-320), 4.321f, temperature, Locale.US)
             )
         }
     }

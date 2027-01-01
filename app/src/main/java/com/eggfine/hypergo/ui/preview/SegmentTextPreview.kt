@@ -35,7 +35,10 @@ import kotlin.math.ceil
 /** Size of the status bar clock, which custom texts use unless a segment has its own. */
 private const val CLOCK_SIZE_SP = 13.6f
 
-/** Draws [text] with the renderer of the status bar. [scale] is the size compared to the real one. */
+/**
+ * Draws [text] with the renderer of the status bar. [scale] is the size compared to the real one, and [currentRatio]
+ * the setting for the unit of the current.
+ */
 @Composable
 fun SegmentTextPreview(
     text: SegmentText,
@@ -43,12 +46,13 @@ fun SegmentTextPreview(
     color: Color,
     scale: Float,
     typeface: Typeface,
+    currentRatio: Int,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
     val locale = remember(context) { AppLanguage.systemLocale(context) }
-    val battery = rememberBattery(text, nowMillis)
+    val battery = rememberBattery(text, nowMillis, currentRatio)
     val weather = sampleWeather()
     val shown = remember(text, battery, weather) { SegmentTokens.shown(text, battery, weather) }
     if (shown.segments.isEmpty()) return
@@ -82,15 +86,17 @@ fun SegmentTextPreview(
 }
 
 @Composable
-private fun rememberBattery(text: SegmentText, nowMillis: Long): BatteryValues? {
+private fun rememberBattery(text: SegmentText, nowMillis: Long, currentRatio: Int): BatteryValues? {
     val context = LocalContext.current
-    return remember(text, nowMillis / 3000L) { if (SegmentTokens.needsBattery(text)) BatteryValues.read(context) else null }
+    return remember(text, nowMillis / 3000L, currentRatio) {
+        if (SegmentTokens.needsBattery(text)) BatteryValues.read(context, currentRatio) else null
+    }
 }
 
 /** Whether anything in [text] is known. Otherwise the status bar has the clock without its segments. */
 @Composable
-internal fun hasSomethingToShow(text: SegmentText, nowMillis: Long): Boolean {
-    val battery = rememberBattery(text, nowMillis)
+internal fun hasSomethingToShow(text: SegmentText, nowMillis: Long, currentRatio: Int): Boolean {
+    val battery = rememberBattery(text, nowMillis, currentRatio)
     val weather = sampleWeather()
     return remember(text, battery, weather) { SegmentTokens.shown(text, battery, weather).segments.isNotEmpty() }
 }

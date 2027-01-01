@@ -23,6 +23,7 @@ import com.eggfine.hypergo.R
 import com.eggfine.hypergo.data.RemoteFiles
 import com.eggfine.hypergo.data.TempSourceAvailability
 import com.eggfine.hypergo.hook.core.BatteryTempSource
+import com.eggfine.hypergo.hook.core.BatteryCurrent
 import com.eggfine.hypergo.hook.core.BatteryText
 import com.eggfine.hypergo.hook.core.StatusBarCatalog
 import com.eggfine.hypergo.hook.core.StatusBarConfig
@@ -35,7 +36,6 @@ import java.io.File
 import java.net.NetworkInterface
 import java.util.Locale
 import kotlin.coroutines.resume
-import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -48,7 +48,7 @@ internal data class RealBatterySnapshot(
     val tempC: Float = 32.5f,
     val voltageV: Float = 4.25f,
     /** Null if the phone does not report it. */
-    val rawCurrentNow: Int? = -320
+    val current: BatteryCurrent? = BatteryCurrent(-320, isMicro = false)
 )
 
 internal data class Charge(val level: Int, val isCharging: Boolean)
@@ -144,7 +144,7 @@ private fun readBatterySnapshotOnce(context: Context, broadcastIntent: Intent? =
         isCharging = BatteryText.isCharging(status),
         tempC = tempC,
         voltageV = voltageV,
-        rawCurrentNow = BatteryText.currentNow(context)
+        current = BatteryCurrent.read(context, sticky)
     )
 }
 
@@ -316,8 +316,13 @@ internal class StatusBarNow(
 /** Active in the sample of the icons: the system hides one of them until the user changes that, and two can be merged. */
 private val SAMPLE_ICONS = listOf("nfc", "location", "alarm_clock", "bluetooth", "zen")
 
-/** What the phone would report at about 4 A into the battery, in its own unit and with its own sign. */
-internal fun chargingCurrent(raw: Int): Int = (if (raw > 0) -4000 else 4000) * if (abs(raw) > 20_000) 1000 else 1
+/** What the phone would report instead of [now] at about 4 A into the battery, in its own unit and with its own sign. */
+internal fun chargingCurrent(now: BatteryCurrent, ratio: Int): BatteryCurrent {
+    // A wrong choice of milliamperes looks as wrong here as it does in the status bar. One of microamperes cannot be told
+    // from a small current, so that is taken to be right.
+    val isMicro = now.isMicro || ratio == 2
+    return now.copy(raw = (if (now.raw > 0) -4000 else 4000) * if (isMicro) 1000 else 1)
+}
 
 @Composable
 internal fun rememberStatusBarNow(config: StatusBarConfig, scene: PreviewScene = PreviewScene.LIVE): StatusBarNow {
@@ -364,7 +369,7 @@ internal fun rememberStatusBarNow(config: StatusBarConfig, scene: PreviewScene =
         scene = if (isLive) PreviewScene.LIVE else scene,
         millis = millis,
         battery = if (scene == PreviewScene.CHARGING && !battery.isCharging) {
-            battery.copy(isCharging = true, rawCurrentNow = battery.rawCurrentNow?.let(::chargingCurrent))
+            battery.copy(isCharging = true, current = battery.current?.let { chargingCurrent(it, config.batteryDetailCurrentRatio) })
         } else {
             battery
         },

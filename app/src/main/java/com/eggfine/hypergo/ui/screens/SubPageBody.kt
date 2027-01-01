@@ -593,6 +593,7 @@ private fun PageBody(
         HyperGoSubPage.MY_DEVICE -> MyDevicePage(
             config = state.system,
             lights = state.lights,
+            currentRatio = state.statusBar.batteryDetailCurrentRatio,
             contentPadding = innerPadding,
             modifier = contentModifier,
             onUpdate = viewModel::updateSystem,

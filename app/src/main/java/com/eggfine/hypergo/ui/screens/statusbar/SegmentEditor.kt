@@ -83,9 +83,10 @@ private const val DEFAULT_BACKGROUND_COLOR = "#333482FF"
 /**
  * Edits a custom text: a preview, its segments, how lines are put together, and the same as code.
  * Belongs into a card or a sheet; the rows take the full width.
+ * [currentRatio] is the setting for the unit of the current.
  */
 @Composable
-fun SegmentTextEditor(code: String, onCodeChange: (String) -> Unit) {
+fun SegmentTextEditor(code: String, currentRatio: Int, onCodeChange: (String) -> Unit) {
     val text = remember(code) { SegmentCodec.decode(code).text }
     var editing by remember { mutableStateOf<Int?>(null) }
     var showCode by remember { mutableStateOf(false) }
@@ -112,7 +113,7 @@ fun SegmentTextEditor(code: String, onCodeChange: (String) -> Unit) {
 
     val replace = LocalReplaceWithUndo.current
     val now = rememberNow(if (SegmentTokens.paceOf(text) == SegmentTokens.Pace.SECOND) 1000L else 3000L)
-    TextPreviewBox(text, now)
+    TextPreviewBox(text, now, currentRatio)
 
     val canReorder = text.segments.size > 1
     if (reordering && canReorder) {
@@ -123,7 +124,7 @@ fun SegmentTextEditor(code: String, onCodeChange: (String) -> Unit) {
         HyperGoActionItem(
             title = segment.text.ifBlank { stringResource(R.string.segment_empty) },
             summary = segmentSummary(segment, isLast = index == text.segments.lastIndex),
-            trailingText = rememberRendered(segment.text, now),
+            trailingText = rememberRendered(segment.text, now, currentRatio),
             onClick = { open(index) }
         )
     }
@@ -191,7 +192,7 @@ fun SegmentTextEditor(code: String, onCodeChange: (String) -> Unit) {
         key(opened) {
             SegmentSettings(
                 segment = segment,
-                preview = { TextPreviewBox(text, now) },
+                preview = { TextPreviewBox(text, now, currentRatio) },
                 position = shown,
                 count = text.segments.size,
                 onUnsavedTextChange = { hasUnsavedText = it },
@@ -228,7 +229,7 @@ fun SegmentTextEditor(code: String, onCodeChange: (String) -> Unit) {
         title = stringResource(R.string.segment_edit_code),
         onDismiss = { showCode = false }
     ) {
-        CodeEditor(code) {
+        CodeEditor(code, currentRatio) {
             showCode = false
             replace(HyperGoApp.str(R.string.item_replaced, HyperGoApp.str(R.string.segment_code))) { onCodeChange(it) }
         }
@@ -498,7 +499,7 @@ private fun TokenChips(onAdd: (String) -> Unit) {
 }
 
 @Composable
-private fun CodeEditor(code: String, onConfirm: (String) -> Unit) {
+private fun CodeEditor(code: String, currentRatio: Int, onConfirm: (String) -> Unit) {
     val context = LocalContext.current
     val feedback = LocalHyperGoFeedback.current
     val copied = stringResource(R.string.segment_code_copied)
@@ -507,7 +508,7 @@ private fun CodeEditor(code: String, onConfirm: (String) -> Unit) {
     val clipboard = remember { context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager }
     val now = rememberNow(1000L)
 
-    TextPreviewBox(result.text, now)
+    TextPreviewBox(result.text, now, currentRatio)
     Column(
         Modifier
             .padding(horizontal = 16.dp, vertical = 8.dp)
@@ -560,7 +561,7 @@ private fun errorText(error: SegmentError): String = stringResource(
 )
 
 @Composable
-internal fun TextPreviewBox(text: SegmentText, nowMillis: Long) {
+internal fun TextPreviewBox(text: SegmentText, nowMillis: Long, currentRatio: Int) {
     val colors = LocalHyperGoColors.current
     val typeface = remember { Typeface.create(Typeface.DEFAULT, 560, false) }
     // With colours for both, both have to be seen to choose them.
@@ -579,7 +580,7 @@ internal fun TextPreviewBox(text: SegmentText, nowMillis: Long) {
                 .padding(if (looks.size > 1) 8.dp else 12.dp),
             contentAlignment = Alignment.Center
         ) {
-            SegmentTextPreview(text, nowMillis, ink, PREVIEW_SCALE, typeface)
+            SegmentTextPreview(text, nowMillis, ink, PREVIEW_SCALE, typeface, currentRatio)
         }
     }
 }
@@ -599,12 +600,12 @@ internal fun rememberNow(intervalMs: Long): Long {
 }
 
 @Composable
-internal fun rememberRendered(text: String, now: Long): String {
+internal fun rememberRendered(text: String, now: Long, currentRatio: Int): String {
     val context = LocalContext.current
     val weather = sampleWeather()
-    return remember(text, now, weather) {
+    return remember(text, now, weather, currentRatio) {
         val single = SegmentText(listOf(TextSegment(text)))
-        val battery = if (SegmentTokens.needsBattery(single)) BatteryValues.read(context) else null
+        val battery = if (SegmentTokens.needsBattery(single)) BatteryValues.read(context, currentRatio) else null
         SegmentTokens.render(text, Date(now), AppLanguage.systemLocale(context), battery, weather)
     }
 }
